@@ -40,7 +40,10 @@ return [
         'image_sizes_saved_new_images' => 'Đã lưu kích thước ảnh. Ảnh mới được tạo dần khi có người xem.',
     ],
     'image_sizes' => [
+        'crop_needs_height' => 'Nhập chiều cao để cắt ảnh theo khung.',
+        'custom_code_in_use' => 'Một plugin đã sử dụng mã kích thước này.',
         'keep_original_ratio' => 'Giữ tỉ lệ gốc',
+        'product_height_limit' => 'Ở tỉ lệ đã chọn, bề rộng :width px sẽ cho ảnh cao hơn :max px.',
         'product_widthpx' => 'Sản phẩm :widthpx',
         'requires_1' => 'Cần 1–',
         'text_11_square' => '1:1 (vuông)',

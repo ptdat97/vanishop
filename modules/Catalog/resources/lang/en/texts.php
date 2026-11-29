@@ -40,7 +40,10 @@ return [
         'image_sizes_saved_new_images' => 'Image sizes saved. New images are generated gradually as people view them.',
     ],
     'image_sizes' => [
+        'crop_needs_height' => 'Enter a height to crop the image.',
+        'custom_code_in_use' => 'A plugin already declares this size code.',
         'keep_original_ratio' => 'Keep the original ratio',
+        'product_height_limit' => 'At the selected ratio, a width of :width px would produce a height above :max px.',
         'product_widthpx' => 'Product :widthpx',
         'requires_1' => 'Requires 1–',
         'text_11_square' => '1:1 (square)',

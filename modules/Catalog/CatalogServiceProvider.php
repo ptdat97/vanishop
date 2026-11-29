@@ -97,8 +97,8 @@ final class CatalogServiceProvider extends ModuleServiceProvider
     public function register(): void
     {
         $this->app->bind(MediaLibrary::class, fn ($app): MediaLibrary => new MediaLibrary((string) config('vanishop.media.disk', 'public'), $app->make(ImageCache::class)));
-        $this->app->singleton(ImageSizes::class);
-        $this->app->singleton(ImageCache::class, fn ($app): ImageCache => new ImageCache(
+        $this->app->scoped(ImageSizes::class);
+        $this->app->scoped(ImageCache::class, fn ($app): ImageCache => new ImageCache(
             ImageManager::usingDriver(extension_loaded('imagick') ? ImagickDriver::class : GdDriver::class),
             $app->make(Extensions::class),
             $app->make(ImageSizes::class),

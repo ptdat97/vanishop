@@ -175,3 +175,56 @@ it('điểm lấy nét yêu cầu quyền quản lý ảnh, tọa độ hợp l�
     $this->postJson("/admin/media/items/{$video->id}/focal-point", ['x' => 70, 'y' => 30])->assertUnprocessable()->assertJsonValidationErrors('image');
     expect($media->refresh()->focalPoint())->toBeNull();
 });
+
+it('lưu bề rộng sản phẩm riêng và tạo ảnh đúng kích thước tự tạo qua URL', function () {
+    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'media.view', 'media.manage'])->create(), 'staff');
+    $media = $this->library->store(UploadedFile::fake()->image('banner.png', 1200, 1800));
+    $presets = [
+        ['code' => 'mobile-banner', 'label' => 'Banner mobile', 'width' => 300, 'height' => 500, 'crop' => true],
+        ['code' => 'fit-banner', 'label' => 'Banner giữ tỉ lệ', 'width' => 300, 'height' => 240, 'crop' => false],
+    ];
+    $payload = ['widths' => [320, 640, 4000], 'product_widths' => [480, 240], 'product_ratio' => '2:3', 'quality' => 80, 'custom_sizes' => $presets];
+
+    $this->putJson('/admin/media/sizes', $payload)->assertRedirect();
+    $this->get('/admin/media/sizes')->assertInertia(fn ($page) => $page
+        ->where('widths', [320, 640, 4000])->where('productWidths', [240, 480])->where('customSizes', $presets));
+
+    expect($media->url(350))->toEndWith('-w640.png')
+        ->and($media->url(350, 'product'))->toEndWith('-w480h720c.png')
+        ->and($media->srcset('product'))->toContain(' 240w', ' 480w')->not->toContain(' 320w', ' 640w');
+    foreach (['custom.mobile-banner' => [300, 500], 'custom.fit-banner' => [160, 240]] as $name => $dimensions) {
+        $response = $this->get(parse_url($media->url($name), PHP_URL_PATH))->assertOk();
+        expect(getimagesize($response->baseResponse->getFile()->getPathname()))->toMatchArray($dimensions);
+    }
+
+    $this->putJson('/admin/media/sizes', array_replace($payload, ['product_widths' => null, 'custom_sizes' => []]))->assertRedirect();
+    $this->get('/admin/media/sizes')->assertInertia(fn ($page) => $page
+        ->where('productWidths', null)->where('customSizes', [])->has('productSizes', 2));
+    expect($media->url(350, 'product'))->toEndWith('-w640h960c.png')
+        ->and($media->url('custom.mobile-banner'))->toBe($media->url());
+});
+
+it('từ chối cấu hình resize sai trước khi lưu bất kỳ kích thước nào', function (array $fields, string $error) {
+    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'media.view', 'media.manage'])->create(), 'staff');
+    $payload = ['widths' => [500], 'product_ratio' => '2:3', 'quality' => 80];
+
+    $this->putJson('/admin/media/sizes', array_replace($payload, $fields))
+        ->assertUnprocessable()->assertJsonValidationErrors($error);
+    expect(app(ImageSizes::class)->widths())->toBe([400, 800, 1600]);
+})->with([
+    'tỉ lệ làm ảnh vượt chiều cao tối đa' => [['product_widths' => [400, 3000]], 'product_widths.1'],
+    'cắt khung thiếu chiều cao' => [['custom_sizes' => [
+        ['code' => 'crop', 'label' => 'Banner', 'width' => 400, 'height' => null, 'crop' => true],
+    ]], 'custom_sizes.0.height'],
+    'mã kích thước trùng' => [['custom_sizes' => [
+        ['code' => 'banner', 'label' => 'Banner 1', 'width' => 400, 'crop' => false],
+        ['code' => 'banner', 'label' => 'Banner 2', 'width' => 500, 'crop' => false],
+    ]], 'custom_sizes.1.code'],
+]);
+
+it('chỉ cho nhân viên có quyền quản lý ảnh lưu cấu hình resize', function () {
+    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'media.view'])->create(), 'staff');
+
+    $this->get('/admin/media/sizes')->assertInertia(fn ($page) => $page->where('canManage', false));
+    $this->putJson('/admin/media/sizes', ['widths' => [320], 'product_ratio' => '2:3', 'quality' => 80])->assertForbidden();
+});

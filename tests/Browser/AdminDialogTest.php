@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Modules\Catalog\Application\Media\MediaLibrary;
 use Modules\Catalog\Persistence\Models\Category;
@@ -102,4 +103,26 @@ it('đặt điểm lấy nét bằng bàn phím trong Thư viện ảnh và mở
         ->assertNoJavaScriptErrors();
 
     expect($media->refresh()->focalPoint())->toBe(['x' => 100, 'y' => 0]);
+});
+
+it('lưu bề rộng sản phẩm và kích thước ảnh tự tạo từ Admin', function () {
+    $page = visit('/admin/media/sizes')
+        ->click('label:has-text("Dùng bề rộng chung cho ảnh sản phẩm")')
+        ->fill('#product-image-widths', '240, 480')
+        ->assertSeeIn('[data-product-sizes]', '480×720')
+        ->click('Thêm kích thước')
+        ->fill('#custom-size-0-label', 'Banner di động')
+        ->fill('#custom-size-0-code', 'banner-mobile')
+        ->fill('#custom-size-0-width', '360')
+        ->press('Lưu')
+        ->assertSee('Đã lưu kích thước ảnh.')
+        ->assertNoJavaScriptErrors();
+
+    expect(DB::table('settings')->where('namespace', 'core')->where('key', 'media.product_widths')->value('value'))->toBe('[240,480]');
+
+    $page->refresh()
+        ->assertValue('#product-image-widths', '240, 480')
+        ->assertValue('#custom-size-0-width', '360')
+        ->assertSee('custom.banner-mobile')
+        ->assertNoJavaScriptErrors();
 });
