@@ -228,8 +228,10 @@ return [
         'yes_no' => 'Có / Không',
     ],
     'products_import' => [
+        'all_products' => 'Tất cả: :total',
         'apply_create_create_update_update' => 'Áp dụng: tạo :create, cập nhật :update',
         'back' => 'Quay lại',
+        'choose_another_file' => 'Chọn file khác',
         'errors_error' => 'Lỗi: :error',
         'file_has_no_product_rows' => 'File không có dòng sản phẩm nào.',
         'lines' => 'Dòng',
@@ -248,6 +250,9 @@ return [
         'updates_update' => 'Cập nhật: :update',
     ],
     'products_index' => [
+        'clear_filters' => 'Xóa bộ lọc',
+        'clear_selection' => 'Bỏ chọn tất cả',
+        'select_results_failed' => 'Không thể chọn kết quả. Hãy thử lại.',
         'actual_stock_warehouse_before_subtracting' => 'Số tồn thực tế trong kho (chưa trừ hàng đang giữ cho đơn).',
         'add_product' => 'Thêm sản phẩm',
         'all_brands' => 'Mọi thương hiệu',

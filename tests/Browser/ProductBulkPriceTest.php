@@ -52,3 +52,30 @@ it('chọn bảng giá và xem trước rồi áp dụng ngay tại danh sách s
     expect($sale->prices()->orderBy('amount')->pluck('amount')->all())->toBe([180_000, 270_000])
         ->and($this->base->prices()->orderBy('amount')->pluck('amount')->all())->toBe([200_000, 300_000]);
 });
+
+it('tự lọc, chọn toàn bộ kết quả một lần và giữ bộ lọc khi quay lại từ trang sửa', function () {
+    foreach (range(1, 31) as $number) {
+        T::product(null, ['product_code' => sprintf('OPS%02d', $number)]);
+    }
+    $search = 'input[aria-label="Tìm sản phẩm"]';
+
+    $page = visit('/admin/catalog/products')->fill($search, 'OPS');
+    $page->waitForText('Chọn tất cả 31 sản phẩm khớp bộ lọc')
+        ->assertQueryStringHas('q', 'OPS')
+        ->click('[data-select-matching] button')
+        ->assertSee('Đã chọn tất cả 31 sản phẩm khớp bộ lọc')
+        ->fill($search, 'OPS31')
+        ->waitForText('Đang xem 1–1 trên 1 kết quả')
+        ->assertDontSee('OPS30')
+        ->assertQueryStringHas('q', 'OPS31')
+        ->assertSee('Đã chọn 0')
+        ->click('tr[aria-label="Mở OPS31"]')
+        ->assertSee('Sửa: OPS31')
+        ->click('a >> text=Quay lại')
+        ->assertQueryStringHas('q', 'OPS31')
+        ->assertValue($search, 'OPS31')
+        ->click('button >> text=Xóa bộ lọc')
+        ->waitForText('Chọn tất cả 32 sản phẩm khớp bộ lọc')
+        ->assertQueryStringMissing('q')
+        ->assertNoJavaScriptErrors();
+});

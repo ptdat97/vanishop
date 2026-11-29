@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Storage;
 use Modules\Catalog\Application\Products\ProductOptions;
 use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Persistence\Models\OptionValue;
@@ -64,13 +65,32 @@ it('sản phẩm đơn: nhập giá → Lưu tạo sản phẩm kèm một SKU t
         ->type('form > div:last-child input >> nth=0', 'LM-ONE-01')
         ->type('form > div:last-child input >> nth=1', 'ao-thun-tron')
         ->type('[data-single-variant] input[aria-label="Giá bán (niêm yết)"]', '250000')
-        ->press('Lưu')
+        ->assertScript('document.querySelector("[data-product-save]").getBoundingClientRect().bottom <= innerHeight')
+        ->click('[data-product-save]')
         ->assertSee('Sửa: LM-ONE-01')
         ->assertPresent('[data-single-variant]')
         ->assertNotPresent('[data-product-kind]')
         ->assertNoJavaScriptErrors();
 
     expect(T::seed(fn () => Variant::query()->where('sku', 'LM-ONE-01')->exists()))->toBeTrue();
+});
+
+it('xem riêng dòng nhập bị lỗi và quay lại chọn file khác trong một lần bấm', function () {
+    $files = Storage::fake('product-import-fixtures');
+    $files->put('products.csv', "Mã sản phẩm;Tên sản phẩm\nIMP-OK;Áo nhập\nIMP-ERROR;\n");
+
+    visit('/admin/catalog/products')
+        ->click('[data-import-toggle]')
+        ->attach('[data-import] input[type="file"]', $files->path('products.csv'))
+        ->click('[data-import] button[type="submit"]')
+        ->assertSee('IMP-OK')
+        ->click('button >> text=Lỗi: 1')
+        ->assertSee('IMP-ERROR')
+        ->assertDontSee('IMP-OK')
+        ->click('a >> text=Chọn file khác')
+        ->assertPathIs('/admin/catalog/products')
+        ->assertVisible('[data-import] input[type="file"]')
+        ->assertNoJavaScriptErrors();
 });
 
 it('Thiết lập biến thể khi thêm mới: chọn màu → có ô Ảnh theo màu ngay trong popup (lưu cùng nút Lưu)', function () {

@@ -228,8 +228,10 @@ return [
         'yes_no' => 'Yes / No',
     ],
     'products_import' => [
+        'all_products' => 'All: :total',
         'apply_create_create_update_update' => 'Apply: create :create, update :update',
         'back' => 'Back',
+        'choose_another_file' => 'Choose another file',
         'errors_error' => 'Errors: :error',
         'file_has_no_product_rows' => 'The file has no product rows.',
         'lines' => 'Lines',
@@ -248,6 +250,9 @@ return [
         'updates_update' => 'Updates: :update',
     ],
     'products_index' => [
+        'clear_filters' => 'Clear filters',
+        'clear_selection' => 'Clear selection',
+        'select_results_failed' => 'Could not select results. Try again.',
         'actual_stock_warehouse_before_subtracting' => 'Actual stock in the warehouse (before subtracting stock reserved for orders).',
         'add_product' => 'Add product',
         'all_brands' => 'All brands',

@@ -78,6 +78,10 @@ const productUrl = computed(() => (props.product ? `${baseUrl.value}/${props.pro
 const linkTypesUrl = computed(() => props.nav.find((item) => item.key === 'link-types')?.url ?? '');
 const { locales, defaultLocale } = useStoreLocales();
 const page = usePage();
+const listUrl = computed(() => {
+    const query = new URLSearchParams(new URLSearchParams(page.url.split('?')[1]).get('list_query') ?? '').toString();
+    return query ? `${baseUrl.value}?${query}` : baseUrl.value;
+});
 const locale = ref(defaultLocale);
 const categoryOptions = computed(() => recordOptions(props.categories));
 const primaryCategoryOptions = computed(() => recordOptions(props.categories.filter((category) => form.category_ids.includes(category.id))));
@@ -264,282 +268,288 @@ async function destroy(): Promise<void> {
 </script>
 
 <template>
-    <Head :title="product ? t('catalog::admin.products_form.edit_product') : t('catalog::admin.products_form.add_product')" />
-    <CatalogTabs :nav="nav" active="products" />
-    <PageHeader :title="product ? t('catalog::admin.products_form.edit_product_code', { product_code: product.product_code }) : t('catalog::admin.products_form.add_product')">
-        <Link :href="baseUrl" :class="secondaryButton">{{ t('catalog::admin.products_form.back') }}</Link>
-        <Link v-if="stockUrl" :href="stockUrl" :class="secondaryButton" data-stock-link>{{ t('catalog::admin.products_form.inventory') }}</Link>
-        <button v-if="product" type="button" :class="secondaryButton" data-duplicate @click="duplicate">{{ t('catalog::admin.products_form.duplicate') }}</button>
-        <button v-if="product && product.status === 'draft'" type="button" :class="dangerButton" @click="destroy">{{ t('catalog::admin.products_form.delete') }}</button>
-    </PageHeader>
+    <div>
+        <Head :title="product ? t('catalog::admin.products_form.edit_product') : t('catalog::admin.products_form.add_product')" />
+        <CatalogTabs :nav="nav" active="products" />
+        <PageHeader :title="product ? t('catalog::admin.products_form.edit_product_code', { product_code: product.product_code }) : t('catalog::admin.products_form.add_product')">
+            <Link :href="listUrl" :class="secondaryButton">{{ t('catalog::admin.products_form.back') }}</Link>
+            <Link v-if="stockUrl" :href="stockUrl" :class="secondaryButton" data-stock-link>{{ t('catalog::admin.products_form.inventory') }}</Link>
+            <button v-if="product" type="button" :class="secondaryButton" data-duplicate @click="duplicate">{{ t('catalog::admin.products_form.duplicate') }}</button>
+            <button v-if="product && product.status === 'draft'" type="button" :class="dangerButton" @click="destroy">{{ t('catalog::admin.products_form.delete') }}</button>
+        </PageHeader>
 
-    <div v-if="missing.length" role="status" class="mb-4 flex gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" data-missing-details>
-        <svg viewBox="0 0 24 24" class="mt-0.5 size-5 shrink-0 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg>
-        <div>
-            <p class="font-medium">{{ t('catalog::admin.products_form.missing_data_title') }}</p>
-            <ul class="mt-1 list-disc pl-5">
-                <li v-for="item in missing" :key="item">{{ item }}</li>
-            </ul>
-            <p class="mt-1 text-xs text-amber-800">{{ t('catalog::admin.products_form.missing_data_hint') }}</p>
+        <div v-if="missing.length" role="status" class="mb-4 flex gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" data-missing-details>
+            <svg viewBox="0 0 24 24" class="mt-0.5 size-5 shrink-0 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg>
+            <div>
+                <p class="font-medium">{{ t('catalog::admin.products_form.missing_data_title') }}</p>
+                <ul class="mt-1 list-disc pl-5">
+                    <li v-for="item in missing" :key="item">{{ item }}</li>
+                </ul>
+                <p class="mt-1 text-xs text-amber-800">{{ t('catalog::admin.products_form.missing_data_hint') }}</p>
+            </div>
         </div>
-    </div>
 
 
-    <form class="grid gap-6 lg:grid-cols-3" @submit.prevent="submit">
-        <div class="space-y-6 lg:col-span-2">
-            <div class="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
-                <div class="flex gap-2 text-sm">
-                    <button v-for="option in locales" :key="option.code" type="button" class="rounded px-2 py-1" :class="locale === option.code ? 'bg-slate-900 text-white' : 'bg-slate-100'" @click="locale = option.code">
-                        {{ option.label }}
-                    </button>
-                </div>
-                <FormField :label="locale === defaultLocale ? t('catalog::admin.products_form.product_name_required') : t('catalog::admin.products_form.product_name')" :error="errors[`translations.${locale}.name`]">
-                    <input v-model="form.translations[locale].name" :class="inputClass" />
-                </FormField>
-                <FormField v-if="locale !== defaultLocale" :label="t('catalog::admin.products_form.slug_language')" :hint="t('catalog::admin.products_form.empty_use_base_slug_changing')" :error="errors[`translations.${locale}.slug`]">
-                    <div class="flex gap-2">
-                        <input v-model="form.translations[locale].slug" :class="inputClass" :placeholder="slugify(form.translations[locale].name ?? '') || form.slug" />
-                        <button type="button" :class="secondaryButton" :disabled="!form.translations[locale].name" @click="form.translations[locale].slug = slugify(form.translations[locale].name ?? '')">{{ t('catalog::admin.products_form.generate_from_name') }}</button>
+        <form id="catalog-product-form" class="grid gap-6 lg:grid-cols-3" @submit.prevent="submit">
+            <div class="space-y-6 lg:col-span-2">
+                <div class="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
+                    <div class="flex gap-2 text-sm">
+                        <button v-for="option in locales" :key="option.code" type="button" class="rounded px-2 py-1" :class="locale === option.code ? 'bg-slate-900 text-white' : 'bg-slate-100'" @click="locale = option.code">
+                            {{ option.label }}
+                        </button>
                     </div>
-                </FormField>
-                <FormField :label="t('catalog::admin.products_form.description')" :error="errors[`translations.${locale}.description`]">
-                    <textarea v-model="form.translations[locale].description" :class="inputClass" rows="6" />
-                </FormField>
-                <FormField :label="t('catalog::admin.products_form.care_instructions')" :error="errors[`translations.${locale}.care_instructions`]">
-                    <textarea v-model="form.translations[locale].care_instructions" :class="inputClass" rows="3" />
-                </FormField>
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <FormField label="Meta title"><input v-model="form.translations[locale].meta_title" :class="inputClass" /></FormField>
-                    <FormField label="Meta description"><input v-model="form.translations[locale].meta_description" :class="inputClass" /></FormField>
-                </div>
-            </div>
-
-            <div class="grid gap-4 rounded-lg border border-slate-200 bg-white p-5 sm:grid-cols-2">
-                <div class="flex flex-wrap items-center justify-between gap-2 sm:col-span-2">
-                    <h2 class="text-sm font-medium">{{ t('catalog::admin.products_form.attributes') }}</h2>
-                    <div class="flex items-center gap-3 text-xs">
-                        <button type="button" class="text-indigo-600 underline" @click="quickAttribute.open = !quickAttribute.open">{{ t('catalog::admin.products_form.new_attribute') }}</button>
-                        <a :href="attributeUrls.index" target="_blank" class="text-indigo-600 underline">{{ t('catalog::admin.products_form.manage_attributes') }}</a>
+                    <FormField :label="locale === defaultLocale ? t('catalog::admin.products_form.product_name_required') : t('catalog::admin.products_form.product_name')" :error="errors[`translations.${locale}.name`]">
+                        <input v-model="form.translations[locale].name" :class="inputClass" />
+                    </FormField>
+                    <FormField v-if="locale !== defaultLocale" :label="t('catalog::admin.products_form.slug_language')" :hint="t('catalog::admin.products_form.empty_use_base_slug_changing')" :error="errors[`translations.${locale}.slug`]">
+                        <div class="flex gap-2">
+                            <input v-model="form.translations[locale].slug" :class="inputClass" :placeholder="slugify(form.translations[locale].name ?? '') || form.slug" />
+                            <button type="button" :class="secondaryButton" :disabled="!form.translations[locale].name" @click="form.translations[locale].slug = slugify(form.translations[locale].name ?? '')">{{ t('catalog::admin.products_form.generate_from_name') }}</button>
+                        </div>
+                    </FormField>
+                    <FormField :label="t('catalog::admin.products_form.description')" :error="errors[`translations.${locale}.description`]">
+                        <textarea v-model="form.translations[locale].description" :class="inputClass" rows="6" />
+                    </FormField>
+                    <FormField :label="t('catalog::admin.products_form.care_instructions')" :error="errors[`translations.${locale}.care_instructions`]">
+                        <textarea v-model="form.translations[locale].care_instructions" :class="inputClass" rows="3" />
+                    </FormField>
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <FormField label="Meta title"><input v-model="form.translations[locale].meta_title" :class="inputClass" /></FormField>
+                        <FormField label="Meta description"><input v-model="form.translations[locale].meta_description" :class="inputClass" /></FormField>
                     </div>
                 </div>
-                <p v-if="!attributeDefinitions.length && !quickAttribute.open" class="text-sm text-slate-500 sm:col-span-2">{{ t('catalog::admin.products_form.no_attributes_yet_material_fit') }}</p>
-                <div v-if="quickAttribute.open" class="flex flex-wrap items-end gap-2 rounded-md bg-slate-50 p-3 sm:col-span-2">
-                    <FormField :label="t('catalog::admin.products_form.attribute_name')" :error="quickAttributeErrors.code ?? quickAttributeErrors[`translations.${defaultLocale}.name`]">
-                        <input v-model="quickAttribute.name" :class="inputClass" :placeholder="t('catalog::admin.products_form.material')" @keydown.enter.prevent="createAttribute" />
+
+                <div class="grid gap-4 rounded-lg border border-slate-200 bg-white p-5 sm:grid-cols-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 sm:col-span-2">
+                        <h2 class="text-sm font-medium">{{ t('catalog::admin.products_form.attributes') }}</h2>
+                        <div class="flex items-center gap-3 text-xs">
+                            <button type="button" class="text-indigo-600 underline" @click="quickAttribute.open = !quickAttribute.open">{{ t('catalog::admin.products_form.new_attribute') }}</button>
+                            <a :href="attributeUrls.index" target="_blank" class="text-indigo-600 underline">{{ t('catalog::admin.products_form.manage_attributes') }}</a>
+                        </div>
+                    </div>
+                    <p v-if="!attributeDefinitions.length && !quickAttribute.open" class="text-sm text-slate-500 sm:col-span-2">{{ t('catalog::admin.products_form.no_attributes_yet_material_fit') }}</p>
+                    <div v-if="quickAttribute.open" class="flex flex-wrap items-end gap-2 rounded-md bg-slate-50 p-3 sm:col-span-2">
+                        <FormField :label="t('catalog::admin.products_form.attribute_name')" :error="quickAttributeErrors.code ?? quickAttributeErrors[`translations.${defaultLocale}.name`]">
+                            <input v-model="quickAttribute.name" :class="inputClass" :placeholder="t('catalog::admin.products_form.material')" @keydown.enter.prevent="createAttribute" />
+                        </FormField>
+                        <FormField :label="t('catalog::admin.products_form.type')"><Select v-model="quickAttribute.input_type" :options="attributeTypes" /></FormField>
+                        <FormField v-if="['select', 'multiselect'].includes(quickAttribute.input_type)" :label="t('catalog::admin.products_form.values_comma_separated')" class="min-w-60 flex-1">
+                            <input v-model="quickAttribute.values" :class="inputClass" :placeholder="t('catalog::admin.products_form.cotton_silk_linen')" @keydown.enter.prevent="createAttribute" />
+                        </FormField>
+                        <button type="button" :class="secondaryButton" :disabled="quickAttribute.busy || !quickAttribute.name.trim()" @click="createAttribute">{{ t('catalog::admin.products_form.create') }}</button>
+                        <p v-for="(message, field) in quickAttributeErrors" :key="field" class="w-full text-xs text-red-600">{{ message }}</p>
+                    </div>
+                    <FormField v-for="definition in attributeDefinitions" :key="definition.id" :label="`${definition.name}${definition.kind === 'internal' ? t('catalog::admin.products_form.internal') : ''}`" :error="errors[`attributes.${definition.id}`]">
+                        <Select
+                            v-if="definition.input_type === 'select'"
+                            v-model="form.attributes[definition.id] as number | null"
+                            :options="recordOptions(definition.values, (value) => value.label ?? String(value.id))"
+                            empty-label="—"
+                            :empty-value="null"
+                        />
+                        <MultiSelect
+                            v-else-if="definition.input_type === 'multiselect'"
+                            v-model="form.attributes[definition.id] as number[]"
+                            :options="recordOptions(definition.values, (value) => value.label ?? String(value.id))"
+                        />
+                        <Select v-else-if="definition.input_type === 'boolean'" v-model="form.attributes[definition.id] as boolean | null" :options="booleanOptions" empty-label="—" :empty-value="null" />
+                        <input v-else v-model="form.attributes[definition.id]" :class="inputClass" />
                     </FormField>
-                    <FormField :label="t('catalog::admin.products_form.type')"><Select v-model="quickAttribute.input_type" :options="attributeTypes" /></FormField>
-                    <FormField v-if="['select', 'multiselect'].includes(quickAttribute.input_type)" :label="t('catalog::admin.products_form.values_comma_separated')" class="min-w-60 flex-1">
-                        <input v-model="quickAttribute.values" :class="inputClass" :placeholder="t('catalog::admin.products_form.cotton_silk_linen')" @keydown.enter.prevent="createAttribute" />
-                    </FormField>
-                    <button type="button" :class="secondaryButton" :disabled="quickAttribute.busy || !quickAttribute.name.trim()" @click="createAttribute">{{ t('catalog::admin.products_form.create') }}</button>
-                    <p v-for="(message, field) in quickAttributeErrors" :key="field" class="w-full text-xs text-red-600">{{ message }}</p>
                 </div>
-                <FormField v-for="definition in attributeDefinitions" :key="definition.id" :label="`${definition.name}${definition.kind === 'internal' ? t('catalog::admin.products_form.internal') : ''}`" :error="errors[`attributes.${definition.id}`]">
-                    <Select
-                        v-if="definition.input_type === 'select'"
-                        v-model="form.attributes[definition.id] as number | null"
-                        :options="recordOptions(definition.values, (value) => value.label ?? String(value.id))"
-                        empty-label="—"
-                        :empty-value="null"
+
+                <!-- Loại sản phẩm: đơn (một SKU, không màu/size) hoặc có biến thể (ma trận) — hai khối độc lập, lưu khối đang chọn. -->
+                <fieldset v-if="canChangeKind" class="rounded-lg border border-slate-200 bg-white p-5" data-product-kind>
+                    <legend class="sr-only">{{ t('catalog::admin.products_form.product_type') }}</legend>
+                    <h2 class="text-sm font-medium">{{ t('catalog::admin.products_form.product_type') }}</h2>
+                    <div class="mt-3 grid gap-2 sm:grid-cols-2">
+                        <label
+                            v-for="option in kindOptions"
+                            :key="option.value"
+                            class="flex cursor-pointer items-start gap-2 rounded-md border p-3 text-sm"
+                            :class="productKind === option.value ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 hover:bg-slate-50'"
+                        >
+                            <input v-model="productKind" type="radio" name="product-kind" :value="option.value" class="mt-0.5" />
+                            <span>
+                                <span class="block font-medium text-slate-900">{{ option.label }}</span>
+                                <span class="block text-xs text-slate-500">{{ option.hint }}</span>
+                            </span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <!-- Sản phẩm đơn: một SKU ngay trên form. -->
+                <section v-show="productKind === 'single'" class="space-y-3 rounded-lg border border-slate-200 bg-white p-5" aria-labelledby="single-variant-title">
+                    <div>
+                        <h2 id="single-variant-title" class="text-sm font-medium">
+                            {{ t('catalog::admin.products_form.sku_price') }}
+                            <span v-if="defaultVariant?.dirty && product" class="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-normal text-amber-800">{{ t('catalog::admin.products_form.unsaved') }}</span>
+                        </h2>
+                        <p class="mt-1 text-sm text-slate-600">{{ t('catalog::admin.products_form.simple_product_one_sku_no') }} <template v-if="!product">{{ t('catalog::admin.products_form.leave_empty_save_product_without') }}</template></p>
+                        <div v-if="collapseTo !== null" class="mt-2 flex flex-wrap items-center gap-2 rounded-md bg-indigo-50 p-3 text-sm text-indigo-900" data-collapsing>
+                            <span>{{ t('catalog::admin.products_form.converting_simple_product_keeping_sku', { sku: singleVariant?.sku, variants: variants.length - 1 }) }}</span>
+                            <button type="button" class="ml-auto underline" @click="cancelCollapse">{{ t('catalog::admin.products_form.cancel_conversion') }}</button>
+                        </div>
+                        <button v-else-if="singleVariant" type="button" class="mt-2 text-sm text-indigo-600 underline" data-convert-to-variants @click="startConversion">
+                            {{ t('catalog::admin.products_form.convert_variants_sku_becomes_one') }}
+                        </button>
+                    </div>
+                    <DefaultVariantEditor
+                        ref="defaultVariant"
+                        v-model:media-ids="form.media_ids"
+                        :product-url="productUrl"
+                        :product-code="form.product_code || suggestedProductCode || 'SKU'"
+                        :variant="singleVariant"
+                        :values="singleValues"
+                        :columns="variantMatrix.columns"
+                        :status-labels="labels.variant_status"
+                        :default-weight-gram="defaultWeightGram"
                     />
-                    <MultiSelect
-                        v-else-if="definition.input_type === 'multiselect'"
-                        v-model="form.attributes[definition.id] as number[]"
-                        :options="recordOptions(definition.values, (value) => value.label ?? String(value.id))"
+                </section>
+
+                <!-- Có biến thể: thẻ tóm tắt trên form; quản lý trong popup toàn màn hình (một nút Lưu chung). -->
+                <section v-show="productKind === 'variants'" class="rounded-lg border border-slate-200 bg-white p-5" aria-labelledby="variants-card-title">
+                    <div class="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                            <h2 id="variants-card-title" class="text-sm font-medium">
+                                {{ t('catalog::admin.products_form.variants_2') }}
+                                <span v-if="variantSummary?.dirty" class="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-normal text-amber-800">{{ t('catalog::admin.products_form.unsaved') }}</span>
+                            </h2>
+                            <p class="mt-1 text-sm text-slate-600">
+                                <template v-if="variantSummary && variantSummary.active + variantSummary.inactive > 0">
+                                    <span class="font-medium text-slate-900">{{ variantSummary.active }}</span> {{ t('catalog::admin.products_form.skus_sale') }}<template v-if="variantSummary.inactive"> {{ t('catalog::admin.products_form.inactive_discontinued', { inactive: variantSummary.inactive }) }}</template>
+                                    <template v-if="product && variantSummary.withoutImages"> · <span class="text-amber-700">{{ t('catalog::admin.products_form.without_images_without_images', { without_images: variantSummary.withoutImages }) }}</span></template>
+                                </template>
+                                <template v-else>{{ t('catalog::admin.products_form.no_variants_yet_choose_colours') }}</template>
+                            </p>
+                        </div>
+                        <button type="button" :class="primaryButton" data-open-variants @click="variantsOpen = true">
+                            {{ variantSummary && variantSummary.active + variantSummary.inactive > 0 ? t('catalog::admin.products_form.manage_variants') : t('catalog::admin.products_form.set_up_variants') }}
+                        </button>
+                    </div>
+                    <div v-if="converting" class="mt-3 flex flex-wrap items-center gap-2 rounded-md bg-indigo-50 p-3 text-sm text-indigo-900">
+                        <span>{{ t('catalog::admin.products_form.converting_variants_sku_sku_become', { sku: singleVariant?.sku }) }}</span>
+                        <button type="button" class="ml-auto underline" @click="cancelConversion">{{ t('catalog::admin.products_form.cancel_conversion') }}</button>
+                    </div>
+                    <details v-if="product && hasOptionVariants && !converting" class="mt-3 text-sm" data-collapse-to-single>
+                        <summary class="cursor-pointer text-indigo-600">{{ t('catalog::admin.products_form.convert_simple_product') }}</summary>
+                        <div class="mt-2 space-y-2 rounded-md border border-slate-200 p-3">
+                            <template v-if="collapseCandidates.length">
+                                <p class="text-slate-600">
+                                    {{ t('catalog::admin.products_form.keep_one_sku_drops_colour') }}
+                                    <template v-if="usedVariants.length === 1">{{ t('catalog::admin.products_form.only_sku_kept_because_sku', { sku: usedVariants[0].sku }) }}</template>
+                                </p>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <div class="w-72"><Select v-model="pickedCollapse" :options="collapseCandidates" :placeholder="t('catalog::admin.products_form.choose_sku_keep')" :aria-label="t('catalog::admin.products_form.sku_keep')" /></div>
+                                    <button type="button" :class="secondaryButton" :disabled="pickedCollapse === null" @click="startCollapse">{{ t('catalog::admin.products_form.convert') }}</button>
+                                </div>
+                            </template>
+                            <p v-else class="text-amber-800">
+                                {{ t('catalog::admin.products_form.cannot_convert_count_skus_have', { count: usedVariants.length }) }}
+                            </p>
+                        </div>
+                    </details>
+                    <div v-if="variantSummary?.axes.length" class="mt-3 space-y-1.5">
+                        <div v-for="axis in variantSummary.axes" :key="axis.name" class="flex flex-wrap items-center gap-1.5 text-xs">
+                            <span class="w-16 shrink-0 font-medium text-slate-500">{{ axis.name }}</span>
+                            <span v-for="value in axis.values" :key="value.name" class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5">
+                                <span v-if="axis.swatch" class="inline-block h-3 w-3 rounded-full border border-slate-300" :style="{ background: value.hex ?? 'transparent' }" />
+                                {{ value.name }}
+                            </span>
+                        </div>
+                    </div>
+                    <div v-if="variantSummary?.images.length" class="mt-3 flex gap-2">
+                        <img v-for="image in variantSummary.images" :key="image.id" :src="image.url" alt="" class="h-14 w-11 rounded object-cover" loading="lazy" />
+                    </div>
+                </section>
+                <FullscreenDialog
+                    v-model:open="variantsOpen"
+                    :title="t('catalog::admin.products_form.variants_i', { i: form.translations[defaultLocale]?.name || form.product_code || t('catalog::admin.products_form.new_product_fallback') })"
+                    :subtitle="t('catalog::admin.products_form.choose_options_turn_combinations_sell')"
+                >
+                    <VariantMatrixEditor
+                        ref="matrix"
+                        :product-url="productUrl"
+                        :urls="variantMatrix.urls"
+                        :product-code="form.product_code || suggestedProductCode || 'SKU'"
+                        :axes="variantMatrix.axes"
+                        :option-types="variantMatrix.optionTypes"
+                        :variants="variants"
+                        :columns="variantMatrix.columns"
+                        :values="variantMatrix.values"
+                        :status-labels="labels.variant_status"
+                        :default-weight-gram="defaultWeightGram"
+                        :adopt-variant="converting ? singleVariant : null"
                     />
-                    <Select v-else-if="definition.input_type === 'boolean'" v-model="form.attributes[definition.id] as boolean | null" :options="booleanOptions" empty-label="—" :empty-value="null" />
-                    <input v-else v-model="form.attributes[definition.id]" :class="inputClass" />
-                </FormField>
+                    <template #footer>
+                        <span v-if="variantSummary?.dirty" class="text-sm text-amber-700">{{ t('catalog::admin.products_form.unsaved_changes') }}</span>
+                        <span v-else class="text-sm text-slate-500">{{ t('catalog::admin.products_form.no_changes') }}</span>
+                        <span class="ml-auto" />
+                        <button type="button" :class="secondaryButton" @click="variantsOpen = false">{{ t('catalog::admin.products_form.close_keep_draft') }}</button>
+                        <button type="button" :class="primaryButton" :disabled="form.processing" data-save-variants @click="submit">{{ product ? t('catalog::admin.products_form.save') : t('catalog::admin.products_form.save_product') }}</button>
+                    </template>
+                </FullscreenDialog>
+                <ProductVideos v-if="product" :product-url="productUrl" :videos="product.videos" :drivers="videoDrivers" />
+                <ProductLinks v-if="product" :product-url="productUrl" :links="product.links" :link-types="linkTypes" :link-types-url="linkTypesUrl" />
+                <template v-else>
+                    <section v-if="productKind === 'variants'" class="space-y-3 rounded-lg border border-slate-200 bg-white p-5" aria-labelledby="new-product-images-title" data-new-product-images>
+                        <div>
+                            <h2 id="new-product-images-title" class="text-sm font-medium">{{ t('catalog::admin.products_form.product_images') }}</h2>
+                            <p class="mt-1 text-sm text-slate-600">{{ t('catalog::admin.products_form.choose_upload_images_drag_reorder') }}</p>
+                        </div>
+                        <FormField :label="t('catalog::admin.products_form.image')" :error="errors.media_ids ?? errors.images">
+                            <MediaField v-model="form.media_ids" kind="any" multiple :max="20" />
+                        </FormField>
+                    </section>
+                    <p class="text-sm text-slate-500">{{ t('catalog::admin.products_form.videos_linked_products_added_after') }}</p>
+                </template>
+                <ExtensionFormSections v-model="form.extensions" :sections="extensionSections" :errors="errors" />
             </div>
 
-            <!-- Loại sản phẩm: đơn (một SKU, không màu/size) hoặc có biến thể (ma trận) — hai khối độc lập, lưu khối đang chọn. -->
-            <fieldset v-if="canChangeKind" class="rounded-lg border border-slate-200 bg-white p-5" data-product-kind>
-                <legend class="sr-only">{{ t('catalog::admin.products_form.product_type') }}</legend>
-                <h2 class="text-sm font-medium">{{ t('catalog::admin.products_form.product_type') }}</h2>
-                <div class="mt-3 grid gap-2 sm:grid-cols-2">
-                    <label
-                        v-for="option in kindOptions"
-                        :key="option.value"
-                        class="flex cursor-pointer items-start gap-2 rounded-md border p-3 text-sm"
-                        :class="productKind === option.value ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 hover:bg-slate-50'"
-                    >
-                        <input v-model="productKind" type="radio" name="product-kind" :value="option.value" class="mt-0.5" />
+            <div class="space-y-4 rounded-lg border border-slate-200 bg-white p-5 self-start">
+                <FormField
+                    :label="t('catalog::admin.products_form.product_code')"
+                    :hint="product ? t('catalog::admin.products_form.uppercase_letters_digits') : t('catalog::admin.products_form.empty_use_suggested_code')"
+                    :error="errors.product_code"
+                >
+                    <input v-model="form.product_code" :class="inputClass" class="uppercase" :placeholder="suggestedProductCode ?? ''" data-product-code @blur="form.product_code = form.product_code.trim().toUpperCase()" />
+                </FormField>
+                <FormField :label="t('catalog::admin.products_form.slug_path')" :hint="t('catalog::admin.products_form.empty_slug_from_name')" :error="errors.slug">
+                    <input v-model="form.slug" :class="inputClass" :placeholder="slugify(form.translations[defaultLocale]?.name ?? '')" data-slug />
+                </FormField>
+                <FormField :label="t('catalog::admin.products_form.status')" :error="errors.status">
+                    <Select v-model="form.status" :options="codeOptions(statuses, labels.product_status)" />
+                </FormField>
+                <div>
+                    <label class="flex items-start gap-2 text-sm">
+                        <input v-model="form.track_inventory" type="checkbox" class="mt-0.5" data-track-inventory />
                         <span>
-                            <span class="block font-medium text-slate-900">{{ option.label }}</span>
-                            <span class="block text-xs text-slate-500">{{ option.hint }}</span>
+                            <span class="font-medium text-slate-700">{{ t('catalog::admin.products_form.track_stock') }}</span>
+                            <span class="block text-xs text-slate-500">{{ t('catalog::admin.products_form.uncheck_made_order_dropship_services') }}</span>
                         </span>
                     </label>
+                    <p v-if="errors.track_inventory" class="mt-1 text-sm text-red-600">{{ errors.track_inventory }}</p>
                 </div>
-            </fieldset>
-
-            <!-- Sản phẩm đơn: một SKU ngay trên form. -->
-            <section v-show="productKind === 'single'" class="space-y-3 rounded-lg border border-slate-200 bg-white p-5" aria-labelledby="single-variant-title">
-                <div>
-                    <h2 id="single-variant-title" class="text-sm font-medium">
-                        {{ t('catalog::admin.products_form.sku_price') }}
-                        <span v-if="defaultVariant?.dirty && product" class="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-normal text-amber-800">{{ t('catalog::admin.products_form.unsaved') }}</span>
-                    </h2>
-                    <p class="mt-1 text-sm text-slate-600">{{ t('catalog::admin.products_form.simple_product_one_sku_no') }} <template v-if="!product">{{ t('catalog::admin.products_form.leave_empty_save_product_without') }}</template></p>
-                    <div v-if="collapseTo !== null" class="mt-2 flex flex-wrap items-center gap-2 rounded-md bg-indigo-50 p-3 text-sm text-indigo-900" data-collapsing>
-                        <span>{{ t('catalog::admin.products_form.converting_simple_product_keeping_sku', { sku: singleVariant?.sku, variants: variants.length - 1 }) }}</span>
-                        <button type="button" class="ml-auto underline" @click="cancelCollapse">{{ t('catalog::admin.products_form.cancel_conversion') }}</button>
-                    </div>
-                    <button v-else-if="singleVariant" type="button" class="mt-2 text-sm text-indigo-600 underline" data-convert-to-variants @click="startConversion">
-                        {{ t('catalog::admin.products_form.convert_variants_sku_becomes_one') }}
-                    </button>
-                </div>
-                <DefaultVariantEditor
-                    ref="defaultVariant"
-                    v-model:media-ids="form.media_ids"
-                    :product-url="productUrl"
-                    :product-code="form.product_code || suggestedProductCode || 'SKU'"
-                    :variant="singleVariant"
-                    :values="singleValues"
-                    :columns="variantMatrix.columns"
-                    :status-labels="labels.variant_status"
-                    :default-weight-gram="defaultWeightGram"
-                />
-            </section>
-
-            <!-- Có biến thể: thẻ tóm tắt trên form; quản lý trong popup toàn màn hình (một nút Lưu chung). -->
-            <section v-show="productKind === 'variants'" class="rounded-lg border border-slate-200 bg-white p-5" aria-labelledby="variants-card-title">
-                <div class="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                        <h2 id="variants-card-title" class="text-sm font-medium">
-                            {{ t('catalog::admin.products_form.variants_2') }}
-                            <span v-if="variantSummary?.dirty" class="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-normal text-amber-800">{{ t('catalog::admin.products_form.unsaved') }}</span>
-                        </h2>
-                        <p class="mt-1 text-sm text-slate-600">
-                            <template v-if="variantSummary && variantSummary.active + variantSummary.inactive > 0">
-                                <span class="font-medium text-slate-900">{{ variantSummary.active }}</span> {{ t('catalog::admin.products_form.skus_sale') }}<template v-if="variantSummary.inactive"> {{ t('catalog::admin.products_form.inactive_discontinued', { inactive: variantSummary.inactive }) }}</template>
-                                <template v-if="product && variantSummary.withoutImages"> · <span class="text-amber-700">{{ t('catalog::admin.products_form.without_images_without_images', { without_images: variantSummary.withoutImages }) }}</span></template>
-                            </template>
-                            <template v-else>{{ t('catalog::admin.products_form.no_variants_yet_choose_colours') }}</template>
-                        </p>
-                    </div>
-                    <button type="button" :class="primaryButton" data-open-variants @click="variantsOpen = true">
-                        {{ variantSummary && variantSummary.active + variantSummary.inactive > 0 ? t('catalog::admin.products_form.manage_variants') : t('catalog::admin.products_form.set_up_variants') }}
-                    </button>
-                </div>
-                <div v-if="converting" class="mt-3 flex flex-wrap items-center gap-2 rounded-md bg-indigo-50 p-3 text-sm text-indigo-900">
-                    <span>{{ t('catalog::admin.products_form.converting_variants_sku_sku_become', { sku: singleVariant?.sku }) }}</span>
-                    <button type="button" class="ml-auto underline" @click="cancelConversion">{{ t('catalog::admin.products_form.cancel_conversion') }}</button>
-                </div>
-                <details v-if="product && hasOptionVariants && !converting" class="mt-3 text-sm" data-collapse-to-single>
-                    <summary class="cursor-pointer text-indigo-600">{{ t('catalog::admin.products_form.convert_simple_product') }}</summary>
-                    <div class="mt-2 space-y-2 rounded-md border border-slate-200 p-3">
-                        <template v-if="collapseCandidates.length">
-                            <p class="text-slate-600">
-                                {{ t('catalog::admin.products_form.keep_one_sku_drops_colour') }}
-                                <template v-if="usedVariants.length === 1">{{ t('catalog::admin.products_form.only_sku_kept_because_sku', { sku: usedVariants[0].sku }) }}</template>
-                            </p>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <div class="w-72"><Select v-model="pickedCollapse" :options="collapseCandidates" :placeholder="t('catalog::admin.products_form.choose_sku_keep')" :aria-label="t('catalog::admin.products_form.sku_keep')" /></div>
-                                <button type="button" :class="secondaryButton" :disabled="pickedCollapse === null" @click="startCollapse">{{ t('catalog::admin.products_form.convert') }}</button>
-                            </div>
-                        </template>
-                        <p v-else class="text-amber-800">
-                            {{ t('catalog::admin.products_form.cannot_convert_count_skus_have', { count: usedVariants.length }) }}
-                        </p>
-                    </div>
-                </details>
-                <div v-if="variantSummary?.axes.length" class="mt-3 space-y-1.5">
-                    <div v-for="axis in variantSummary.axes" :key="axis.name" class="flex flex-wrap items-center gap-1.5 text-xs">
-                        <span class="w-16 shrink-0 font-medium text-slate-500">{{ axis.name }}</span>
-                        <span v-for="value in axis.values" :key="value.name" class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5">
-                            <span v-if="axis.swatch" class="inline-block h-3 w-3 rounded-full border border-slate-300" :style="{ background: value.hex ?? 'transparent' }" />
-                            {{ value.name }}
-                        </span>
-                    </div>
-                </div>
-                <div v-if="variantSummary?.images.length" class="mt-3 flex gap-2">
-                    <img v-for="image in variantSummary.images" :key="image.id" :src="image.url" alt="" class="h-14 w-11 rounded object-cover" loading="lazy" />
-                </div>
-            </section>
-            <FullscreenDialog
-                v-model:open="variantsOpen"
-                :title="t('catalog::admin.products_form.variants_i', { i: form.translations[defaultLocale]?.name || form.product_code || t('catalog::admin.products_form.new_product_fallback') })"
-                :subtitle="t('catalog::admin.products_form.choose_options_turn_combinations_sell')"
-            >
-                <VariantMatrixEditor
-                    ref="matrix"
-                    :product-url="productUrl"
-                    :urls="variantMatrix.urls"
-                    :product-code="form.product_code || suggestedProductCode || 'SKU'"
-                    :axes="variantMatrix.axes"
-                    :option-types="variantMatrix.optionTypes"
-                    :variants="variants"
-                    :columns="variantMatrix.columns"
-                    :values="variantMatrix.values"
-                    :status-labels="labels.variant_status"
-                    :default-weight-gram="defaultWeightGram"
-                    :adopt-variant="converting ? singleVariant : null"
-                />
-                <template #footer>
-                    <span v-if="variantSummary?.dirty" class="text-sm text-amber-700">{{ t('catalog::admin.products_form.unsaved_changes') }}</span>
-                    <span v-else class="text-sm text-slate-500">{{ t('catalog::admin.products_form.no_changes') }}</span>
-                    <span class="ml-auto" />
-                    <button type="button" :class="secondaryButton" @click="variantsOpen = false">{{ t('catalog::admin.products_form.close_keep_draft') }}</button>
-                    <button type="button" :class="primaryButton" :disabled="form.processing" data-save-variants @click="submit">{{ product ? t('catalog::admin.products_form.save') : t('catalog::admin.products_form.save_product') }}</button>
-                </template>
-            </FullscreenDialog>
-            <ProductVideos v-if="product" :product-url="productUrl" :videos="product.videos" :drivers="videoDrivers" />
-            <ProductLinks v-if="product" :product-url="productUrl" :links="product.links" :link-types="linkTypes" :link-types-url="linkTypesUrl" />
-            <template v-else>
-                <section v-if="productKind === 'variants'" class="space-y-3 rounded-lg border border-slate-200 bg-white p-5" aria-labelledby="new-product-images-title" data-new-product-images>
-                    <div>
-                        <h2 id="new-product-images-title" class="text-sm font-medium">{{ t('catalog::admin.products_form.product_images') }}</h2>
-                        <p class="mt-1 text-sm text-slate-600">{{ t('catalog::admin.products_form.choose_upload_images_drag_reorder') }}</p>
-                    </div>
-                    <FormField :label="t('catalog::admin.products_form.image')" :error="errors.media_ids ?? errors.images">
-                        <MediaField v-model="form.media_ids" kind="any" multiple :max="20" />
-                    </FormField>
-                </section>
-                <p class="text-sm text-slate-500">{{ t('catalog::admin.products_form.videos_linked_products_added_after') }}</p>
-            </template>
-            <ExtensionFormSections v-model="form.extensions" :sections="extensionSections" :errors="errors" />
-        </div>
-
-        <div class="space-y-4 rounded-lg border border-slate-200 bg-white p-5 self-start">
-            <FormField
-                :label="t('catalog::admin.products_form.product_code')"
-                :hint="product ? t('catalog::admin.products_form.uppercase_letters_digits') : t('catalog::admin.products_form.empty_use_suggested_code')"
-                :error="errors.product_code"
-            >
-                <input v-model="form.product_code" :class="inputClass" class="uppercase" :placeholder="suggestedProductCode ?? ''" data-product-code @blur="form.product_code = form.product_code.trim().toUpperCase()" />
-            </FormField>
-            <FormField :label="t('catalog::admin.products_form.slug_path')" :hint="t('catalog::admin.products_form.empty_slug_from_name')" :error="errors.slug">
-                <input v-model="form.slug" :class="inputClass" :placeholder="slugify(form.translations[defaultLocale]?.name ?? '')" data-slug />
-            </FormField>
-            <FormField :label="t('catalog::admin.products_form.status')" :error="errors.status">
-                <Select v-model="form.status" :options="codeOptions(statuses, labels.product_status)" />
-            </FormField>
-            <div>
-                <label class="flex items-start gap-2 text-sm">
-                    <input v-model="form.track_inventory" type="checkbox" class="mt-0.5" data-track-inventory />
-                    <span>
-                        <span class="font-medium text-slate-700">{{ t('catalog::admin.products_form.track_stock') }}</span>
-                        <span class="block text-xs text-slate-500">{{ t('catalog::admin.products_form.uncheck_made_order_dropship_services') }}</span>
-                    </span>
-                </label>
-                <p v-if="errors.track_inventory" class="mt-1 text-sm text-red-600">{{ errors.track_inventory }}</p>
+                <FormField :label="t('catalog::admin.products_form.visible_from')" :error="errors.published_from">
+                    <DateInput v-model="form.published_from" with-time />
+                </FormField>
+                <FormField :label="t('catalog::admin.products_form.visible_until')" :error="errors.published_to">
+                    <DateInput v-model="form.published_to" with-time />
+                </FormField>
+                <FormField :label="t('catalog::admin.products_form.category')" :error="errors.category_ids">
+                    <MultiSelect v-model="form.category_ids" :options="categoryOptions" :placeholder="t('catalog::admin.products_form.type_search_categories')" />
+                </FormField>
+                <FormField :label="t('catalog::admin.products_form.brand')" :error="errors.brand_id">
+                    <Select v-model="form.brand_id" :options="recordOptions(brands)" :empty-label="t('catalog::admin.products_form.none')" :empty-value="null" />
+                </FormField>
+                <FormField :label="t('catalog::admin.products_form.primary_category_breadcrumb')" :error="errors.primary_category_id">
+                    <Select v-model="form.primary_category_id" :options="primaryCategoryOptions" empty-label="—" :empty-value="null" />
+                </FormField>
             </div>
-            <FormField :label="t('catalog::admin.products_form.visible_from')" :error="errors.published_from">
-                <DateInput v-model="form.published_from" with-time />
-            </FormField>
-            <FormField :label="t('catalog::admin.products_form.visible_until')" :error="errors.published_to">
-                <DateInput v-model="form.published_to" with-time />
-            </FormField>
-            <FormField :label="t('catalog::admin.products_form.category')" :error="errors.category_ids">
-                <MultiSelect v-model="form.category_ids" :options="categoryOptions" :placeholder="t('catalog::admin.products_form.type_search_categories')" />
-            </FormField>
-            <FormField :label="t('catalog::admin.products_form.brand')" :error="errors.brand_id">
-                <Select v-model="form.brand_id" :options="recordOptions(brands)" :empty-label="t('catalog::admin.products_form.none')" :empty-value="null" />
-            </FormField>
-            <FormField :label="t('catalog::admin.products_form.primary_category_breadcrumb')" :error="errors.primary_category_id">
-                <Select v-model="form.primary_category_id" :options="primaryCategoryOptions" empty-label="—" :empty-value="null" />
-            </FormField>
-            <button type="submit" :class="primaryButton" class="w-full" :disabled="form.processing">{{ t('catalog::admin.products_form.save') }}</button>
+        </form>
+        <div class="sticky bottom-0 z-20 mt-4 flex justify-end border-t border-slate-200 bg-white px-4 py-3">
+            <button type="submit" form="catalog-product-form" :class="primaryButton" :disabled="form.processing" data-product-save>
+                {{ form.processing ? t('catalog::admin.products_index.saving') : t('catalog::admin.products_form.save') }}
+            </button>
         </div>
-    </form>
+    </div>
 </template>

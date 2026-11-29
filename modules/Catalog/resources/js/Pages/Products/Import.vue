@@ -25,12 +25,19 @@ const columns = [
     { key: 'skus', label: 'SKU' },
     { key: 'action', label: t('catalog::admin.products_import.result') },
 ];
-const onlyErrors = ref(false);
-const shown = computed(() => (onlyErrors.value ? props.preview.products.filter((product) => product.action === 'error') : props.preview.products).slice(0, 1000));
+const view = ref<Product['action'] | 'all'>(props.urls.apply ? 'all' : 'error');
+const results = computed(() => view.value === 'all' ? props.preview.products : props.preview.products.filter((product) => product.action === view.value));
+const shown = computed(() => results.value.slice(0, 1000));
+const filters = computed(() => [
+    { key: 'all', label: t('catalog::admin.products_import.all_products', { total: props.preview.products.length }), count: props.preview.products.length },
+    { key: 'create', label: t('catalog::admin.products_import.new_create', { create: props.preview.summary.create }), count: props.preview.summary.create },
+    { key: 'update', label: t('catalog::admin.products_import.updates_update', { update: props.preview.summary.update }), count: props.preview.summary.update },
+    { key: 'error', label: t('catalog::admin.products_import.errors_error', { error: props.preview.summary.error }), count: props.preview.summary.error },
+] as const);
 const applying = ref(false);
 
 function apply(): void {
-    if (!props.urls.apply) return;
+    if (!props.urls.apply || applying.value) return;
     applying.value = true;
     router.post(props.urls.apply, {}, { onFinish: () => (applying.value = false) });
 }
@@ -41,38 +48,41 @@ function lineRange(lines: number[]): string {
 </script>
 
 <template>
-    <Head :title="t('catalog::admin.products_import.product_import_preview')" />
-    <CatalogTabs :nav="nav" active="products" />
-    <PageHeader :title="t('catalog::admin.products_import.preview_file', { file: preview.file })" :subtitle="t('catalog::admin.products_import.nothing_written_yet_check_then')">
-        <Link :href="urls.back" :class="secondaryButton">{{ t('catalog::admin.products_import.back') }}</Link>
-        <button v-if="urls.apply" type="button" :class="primaryButton" :disabled="applying" data-apply @click="apply">
-            {{ t('catalog::admin.products_import.apply_create_create_update_update', { create: preview.summary.create, update: preview.summary.update }) }}
-        </button>
-    </PageHeader>
+    <div>
+        <Head :title="t('catalog::admin.products_import.product_import_preview')" />
+        <CatalogTabs :nav="nav" active="products" />
+        <PageHeader :title="t('catalog::admin.products_import.preview_file', { file: preview.file })" :subtitle="t('catalog::admin.products_import.nothing_written_yet_check_then')">
+            <Link :href="urls.back" :data="{ import: 1 }" :class="secondaryButton">{{ t('catalog::admin.products_import.choose_another_file') }}</Link>
+            <button v-if="urls.apply" type="button" :class="primaryButton" :disabled="applying" data-apply @click="apply">
+                {{ t('catalog::admin.products_import.apply_create_create_update_update', { create: preview.summary.create, update: preview.summary.update }) }}
+            </button>
+        </PageHeader>
 
-    <div class="mb-4 flex flex-wrap gap-2 text-sm">
-        <span class="rounded-full bg-emerald-50 px-3 py-1 text-emerald-800">{{ t('catalog::admin.products_import.new_create', { create: preview.summary.create }) }}</span>
-        <span class="rounded-full bg-slate-100 px-3 py-1">{{ t('catalog::admin.products_import.updates_update', { update: preview.summary.update }) }}</span>
-        <span class="rounded-full px-3 py-1" :class="preview.summary.error ? 'bg-red-50 text-red-700' : 'bg-slate-100'">{{ t('catalog::admin.products_import.errors_error', { error: preview.summary.error }) }}</span>
+        <div class="mb-4 flex flex-wrap gap-2">
+            <button v-for="filter in filters" :key="filter.key" type="button" :aria-pressed="view === filter.key"
+                :disabled="filter.count === 0 && filter.key !== view" :class="[secondaryButton, view === filter.key ? 'ring-2 ring-indigo-500' : '']"
+                @click="view = filter.key">
+                {{ filter.label }}
+            </button>
+        </div>
+        <p v-if="!urls.apply" class="mb-4 text-sm text-slate-600">{{ t('catalog::admin.products_import.no_product_written_fix_errors') }}</p>
+
+        <DataTable :columns="columns" :rows="shown" :row-key="(product) => product.code" :row-label="(product) => product.code" :empty-text="t('catalog::admin.products_import.file_has_no_product_rows')">
+            <template #cell-name="{ row }">{{ row.name ?? '—' }}</template>
+            <template #cell-lines="{ row }">{{ lineRange(row.lines) }}</template>
+            <template #cell-skus="{ row }">
+                <span v-if="row.new_skus">{{ t('catalog::admin.products_import.new_skus_new', { new_skus: row.new_skus }) }}</span>
+                <span v-if="row.new_skus && row.updated_skus">, </span>
+                <span v-if="row.updated_skus">{{ t('catalog::admin.products_import.updated_skus_updated', { updated_skus: row.updated_skus }) }}</span>
+            </template>
+            <template #cell-action="{ row }">
+                <span :class="row.action === 'error' ? 'text-red-600' : row.action === 'create' ? 'text-emerald-700' : 'text-indigo-700'">{{ actionLabels[row.action] }}</span>
+                <ul v-if="row.errors.length || row.notes.length" class="mt-1 list-inside list-disc text-xs">
+                    <li v-for="error in row.errors" :key="error" class="text-red-600">{{ error }}</li>
+                    <li v-for="note in row.notes" :key="note" class="text-slate-500">{{ note }}</li>
+                </ul>
+            </template>
+        </DataTable>
+        <p v-if="results.length > shown.length" class="mt-2 text-xs text-slate-500">{{ t('catalog::admin.products_import.only_first_1000_products_shown') }}</p>
     </div>
-    <p v-if="!urls.apply" class="mb-4 text-sm text-slate-600">{{ t('catalog::admin.products_import.no_product_written_fix_errors') }}</p>
-    <label class="mb-2 flex items-center gap-2 text-sm"><input v-model="onlyErrors" type="checkbox" /> {{ t('catalog::admin.products_import.show_only_products_errors') }}</label>
-
-    <DataTable :columns="columns" :rows="shown" :row-key="(product) => product.code" :row-label="(product) => product.code" :empty-text="t('catalog::admin.products_import.file_has_no_product_rows')">
-        <template #cell-name="{ row }">{{ row.name ?? '—' }}</template>
-        <template #cell-lines="{ row }">{{ lineRange(row.lines) }}</template>
-        <template #cell-skus="{ row }">
-            <span v-if="row.new_skus">{{ t('catalog::admin.products_import.new_skus_new', { new_skus: row.new_skus }) }}</span>
-            <span v-if="row.new_skus && row.updated_skus">, </span>
-            <span v-if="row.updated_skus">{{ t('catalog::admin.products_import.updated_skus_updated', { updated_skus: row.updated_skus }) }}</span>
-        </template>
-        <template #cell-action="{ row }">
-            <span :class="row.action === 'error' ? 'text-red-600' : row.action === 'create' ? 'text-emerald-700' : 'text-indigo-700'">{{ actionLabels[row.action] }}</span>
-            <ul v-if="row.errors.length || row.notes.length" class="mt-1 list-inside list-disc text-xs">
-                <li v-for="error in row.errors" :key="error" class="text-red-600">{{ error }}</li>
-                <li v-for="note in row.notes" :key="note" class="text-slate-500">{{ note }}</li>
-            </ul>
-        </template>
-    </DataTable>
-    <p v-if="preview.products.length > 1000" class="mt-2 text-xs text-slate-500">{{ t('catalog::admin.products_import.only_first_1000_products_shown') }}</p>
 </template>
