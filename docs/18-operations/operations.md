@@ -95,13 +95,15 @@ ALTER TABLE stock_movements REORGANIZE PARTITION pmax INTO (
 - Có CDN (`VANI_PAGE_CACHE=cdn`): thêm `s-maxage` ngắn (300s) + `stale-while-revalidate` và header tag; chưa có plugin xoá CDN theo tag (L4).
 - **Bật/tắt bảo trì storefront hoặc đổi chế độ hiện giá** (`core`/`storefront.maintenance`, `core`/`storefront.price_visibility`, [storefront §5](../14-storefront/storefront.md)): cache trong ứng dụng xoá ngay. CDN vẫn phục vụ bản đã cache tới khi hết `s-maxage` + `stale-while-revalidate` — sau khi đổi, **xoá cache CDN** của trang storefront (chưa có plugin xoá tự động). IPN cổng thanh toán và webhook vận chuyển vẫn chạy trong lúc bảo trì.
 
-### Ảnh thu nhỏ (`public/cache`, 0.3.28)
+### Ảnh thu nhỏ
 
-- `Media::url($size, $group)` trỏ tới `/cache/media/{ab}/{checksum}-{kích thước}.{ext}`, kích thước `w400` (thu nhỏ giữ tỉ lệ), `w400h600c` (cắt khung — ảnh sản phẩm, tỉ lệ mặc định 2:3), `w600h900` (vừa khung). File có sẵn → web server trả tĩnh; chưa có → request rơi vào `index.php`, Laravel resize một lần (khoá file, ghi atomic; disk local đọc thẳng file gốc) rồi lưu lại. Chỉ kích thước trong cấu hình (0.3.87: **Admin → Thư viện ảnh → Kích thước ảnh** — bề rộng, tỉ lệ ảnh sản phẩm, chất lượng, kích thước có tên của plugin; mặc định theo `vanishop.media.cache.*`) và không phóng to mới được tạo (URL tuỳ ý → 404). Đổi kích thước = đổi URL, không cần xoá cache; nút "Xoá cache ảnh" dọn file cũ.
-- Trong Thư viện ảnh, chọn một ảnh rồi mở **Điểm lấy nét**. Bản cắt theo nhóm ảnh sản phẩm có URL riêng cho điểm đã chọn. Khi đặt lại về giữa, hệ thống dùng URL cắt giữa mặc định.
-- Nginx: location ảnh tĩnh phải fallback về Laravel, ví dụ `location /cache/ { try_files $uri /index.php?$query_string; expires 1y; }` — KHÔNG dùng `try_files $uri =404` cho `/cache/`.
-- Định dạng: giữ như gốc; bật plugin `vani.media-webp` để xuất WebP. Đổi định dạng/chất lượng → `php artisan vani:media:cache --clear` (dọn file cũ; bản mới tự tạo dần) hoặc `--warm` để tạo trước sau deploy (bản cắt tỉ lệ sản phẩm chỉ tạo cho ảnh trong gallery sản phẩm).
-- Nhiều app server: mỗi server có cache riêng (an toàn vì tên file theo checksum, nội dung không đổi); đặt CDN phía trước để giảm số lần resize.
+- Chỉnh bề rộng chung, bề rộng và tỉ lệ ảnh sản phẩm, kích thước tự tạo, kích thước plugin và chất lượng ở **Admin → Thư viện ảnh → Kích thước ảnh**. [Thông số và giới hạn cấu hình](../03-domains/catalog-pricing.md#41-kích-thước-ảnh-trong-admin)
+- URL có dạng `/cache/media/{ab}/{checksum}-{kích thước}.{ext}`. Ví dụ `w400` là thu theo bề rộng, `w600h900` là thu vừa khung giữ tỉ lệ, `w400h600c` là cắt theo khung. Web server trả file tĩnh nếu đã có. Khi chưa có file, Laravel chỉ tạo kích thước nằm trong cấu hình và chỉ thu nhỏ ảnh. Bản thu nhỏ được ghi vào đường dẫn `VANI_MEDIA_CACHE_PATH`, mặc định là `public/cache`.
+- Chọn **Điểm lấy nét** trên từng ảnh trong Thư viện ảnh. Bản cắt thuộc nhóm ảnh sản phẩm dùng URL riêng theo điểm lấy nét. Đặt điểm về giữa sẽ dùng URL cắt giữa mặc định.
+- Đổi kích thước làm đổi URL khi kích thước đầu ra thay đổi. Có thể dùng nút **Xoá cache ảnh** trong Admin hoặc `php artisan vani:media:cache --clear` để dọn file cũ. File tĩnh đã tạo vẫn có thể được phục vụ cho URL cũ cho tới khi dọn cache.
+- Hệ thống giữ định dạng gốc theo mặc định. Plugin `vani.media-webp` đổi đầu ra sang WebP. Khi đổi chất lượng hoặc định dạng, dọn cache ảnh trên máy chủ. Nếu đầu ra vẫn dùng cùng URL, CDN cần xoá bản đang giữ hoặc chờ hết hạn. Trình duyệt đã tải URL đó có thể giữ bản riêng đến hết hạn.
+- Chạy `php artisan vani:media:cache --warm` để tạo trước các bản theo bề rộng chung và kích thước có tên. Lệnh tạo thêm các bản thuộc nhóm ảnh sản phẩm cho ảnh trong gallery SKU. Có thể chạy `--clear --warm` để dọn rồi tạo trước trong cùng một lượt.
+- Nginx cần chuyển request `/cache/` chưa có file về Laravel, ví dụ `location /cache/ { try_files $uri /index.php?$query_string; expires 1y; }`. Khi mỗi app server dùng cache riêng, chạy lệnh dọn hoặc tạo trước trên từng máy. [Cấu hình Nginx production](production.md#7-nginx-mẫu)
 
 ## 6. Giám sát & cảnh báo
 

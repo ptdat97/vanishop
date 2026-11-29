@@ -173,9 +173,11 @@ StorefrontExtras có block `extras_featured_collection` tại Admin → Giao di�
 
 > **Implemented** (Core 0.3.67, [reference-parity §3.16-5](../20-roadmap/reference-parity-refactor.md)).
 
-- Thẻ sản phẩm (danh sách, Storefront API, khối, sản phẩm liên kết) có `image_srcset`: các bản thu nhỏ Core tạo (bề rộng ở Admin → Thư viện ảnh → Kích thước ảnh, định dạng theo `ImageFormat`), tính từ kích thước đã lưu trong DB — không đọc file lúc render. `null` khi ảnh không có bản thu nhỏ. Từ 0.3.87 ảnh sản phẩm **cắt theo tỉ lệ cấu hình (mặc định 2:3)** và `srcset` không kèm ảnh gốc khác tỉ lệ; theme dựng khung bằng `vani_product_ratio()`. PDP: `images[].srcset`, `images[].thumb_url` (160px), ảnh chính `fetchpriority="high"`. Ảnh khác (logo, banner, bài viết) giữ tỉ lệ gốc; khối trang chủ chỉ chọn ảnh Thư viện ảnh qua trường `media` (srcset; 0.3.90 bỏ ô URL ảnh — cấu hình cũ tự chuyển sang id ảnh khi URL thuộc Thư viện ảnh); logo thương hiệu cũng chọn từ Thư viện ảnh. Plugin cần kích thước riêng khai báo `ImageSizeProvider` rồi dùng `vani_image($id, 'tên')`.
+- Thẻ sản phẩm ở danh sách, Storefront API, khối và sản phẩm liên kết có `image_srcset`. Core tính các bản từ kích thước ảnh đã lưu và danh sách bề rộng sản phẩm trong Admin. Danh sách này có thể kế thừa bề rộng chung. `image_srcset` là `null` khi ảnh không có bản thu nhỏ.
+- Với tỉ lệ ảnh sản phẩm khác **Giữ tỉ lệ gốc**, Core cắt ảnh theo tỉ lệ đã chọn và chỉ đưa các bản cùng tỉ lệ vào `srcset`. Theme lấy tỉ lệ khung qua `vani_product_ratio()`. PDP dùng `images[].srcset` và `images[].thumb_url` (yêu cầu bề rộng 160 px, phân giải theo cấu hình). Ảnh chính dùng `fetchpriority="high"`.
+- Logo, banner và ảnh nội dung thường dùng bề rộng chung và giữ tỉ lệ gốc. Theme có thể gọi `vani_image($id, 'custom.banner-mobile')` để dùng kích thước do Admin tự tạo. Plugin có thể đăng ký kích thước mặc định qua `ImageSizeProvider` rồi dùng tên khai báo. [Cấu hình kích thước ảnh](../03-domains/catalog-pricing.md#41-kích-thước-ảnh-trong-admin)
 - `Storefront\View\ResponsiveImage::sizes(vùng chứa px|null, cột desktop, cột mobile, breakpoint = 768)` sinh `sizes`; partial `theme::partials.image` (`src`, `srcset`, `layout = [vùng chứa, cột, cột mobile]`, `width`/`height`). `vani-base`: lưới 4/2 trong khung 1152px (trang chủ, khối sản phẩm, sản phẩm liên kết), 3/2 cạnh cột lọc (≈ 896px).
-- Khối "Banner chính" vẫn nhận ảnh theo URL nên chưa có `srcset` (cần kiểu trường chọn ảnh từ thư viện cho `FieldDefinition`).
+- Khối **Banner chính** chọn ảnh từ Thư viện ảnh qua trường `media` và xuất `srcset`. Cấu hình cũ còn giữ `image_url` chỉ dùng URL đã lưu nếu ảnh chưa được chuyển sang ID thư viện.
 
 ## 4b. Đầu & chân trang theo schema theme
 

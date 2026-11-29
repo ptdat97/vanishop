@@ -34,38 +34,19 @@ Tổng tiền là kết quả của chuỗi **calculator** có thứ tự. Mỗi
 
 ```mermaid
 flowchart LR
-    A[Subtotal<br/>core] --> B[Promotion engine<br/>core + rule plugin]
-    B --> C[Calculator plugin<br/>loyalty, phí…]
-    C --> D[Shipping<br/>core + carrier]
-    D --> E[Tax<br/>TaxCalculator]
-    E --> F[Rounding + guard<br/>core]
+    A[Subtotal · 100] --> B[Giảm tiền hàng · 200]
+    B --> C[Calculator plugin · 300–399]
+    C --> D[Chọn cước và áp ưu đãi phí giao · 500]
+    D --> E[Tách thuế · 800]
+    E --> F[Hook totals]
+    F --> G[Guard · 900]
 ```
 
-```php
-interface TotalsCalculator
-{
-    public function code(): string;
-    public function priority(): int;                               // subtotal=100, promotion=200, plugin 300-399, shipping=500, tax=800, rounding=900
-    public function calculate(TotalsContext $context): TotalsContext; // trả context mới (bất biến), thêm adjustment
-}
+- [`TotalsCalculator`](../../modules/Checkout/Contracts/TotalsCalculator.php) trả về `TotalsContext` mới. [`TaxCalculator`](../../modules/Checkout/Contracts/TaxCalculator.php) trả thuế suất và số tiền thuế theo khoá dòng sau khi tính giảm giá.
+- Ưu đãi tiền hàng cấp đơn được phân bổ xuống dòng. Ở bước giao hàng, Checkout chọn phương thức từ danh sách báo cước rồi áp `ShippingPromotionAction` nếu đủ điều kiện. Báo giá hiển thị phí sau giảm trên phương thức đã chọn. [Promotion](promotion.md)
+- Guard chặn giảm giá dòng ngoài khoảng từ 0 đến thành tiền dòng. `grandTotal` bằng tổng thành tiền các dòng sau giảm cộng phí giao sau ưu đãi. `Adjustment` lưu chi tiết để truy vết mức giảm.
 
-interface TaxCalculator
-{
-    public function code(): string;
-    /** Tách thuế theo từng dòng sau khi đã trừ giảm giá phân bổ */
-    public function calculate(TaxableLines $lines): TaxBreakdown;
-}
-```
-
-| Guard (Core, sau mỗi calculator) | Hành vi |
-|---|---|
-| Tổng dòng không âm | Cắt giảm giá ở mức 0, ghi log cảnh báo plugin |
-| Adjustment phải có `source` (core/plugin id) và `Money` cùng tiền tệ | Exception, fail flow |
-| Adjustment cấp đơn được phân bổ xuống dòng | `Money::allocate` ([money](../02-architecture/money.md)) |
-
-Cùng một pipeline dùng cho: xem giỏ, checkout, `PlaceOrder`, và tính lại khi Admin sửa đơn trước khi xác nhận.
-
-Thứ tự chạy thật lấy từ `TotalsPipeline::steps()` (calculator theo priority, hook `vani.service.checkout.totals` chen ngay trước guard). Xem trên cửa hàng đang chạy: `php artisan vani:flows checkout.quote` / `checkout.place_order` — kèm calculator/validator của plugin nào, listener hook và bước nào trong transaction (0.5.65). Calculator của plugin ngoài dải 300–399 hoặc trùng mã → `vani:plugin:doctor` cảnh báo `totals_calculator_priority`.
+Báo giá và đặt đơn dùng chung `TotalsPipeline`. Xem thứ tự từ mã đang chạy bằng `php artisan vani:flows checkout.quote` hoặc `php artisan vani:flows checkout.place_order`. `vani:plugin:doctor` cảnh báo nếu calculator của plugin trùng mã hoặc có priority ngoài dải 300–399.
 
 ## 3. Checkout flow
 

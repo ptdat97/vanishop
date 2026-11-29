@@ -2,7 +2,7 @@
 
 > Trạng thái: **Partially Implemented** (slice 1). Context: Catalog, Pricing ([bounded-contexts](../02-architecture/bounded-contexts.md)).
 >
-> **Định hướng [ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)**: một catalog cho cả cửa hàng; **brand là thực thể của Catalog** (§1.1). Cột "Trạng thái" dưới đây mô tả code hiện tại (sau slice 12, 2026-10-02).
+> **Định hướng [ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)**: một catalog cho cả cửa hàng; **brand là thực thể của Catalog** (§1.1). Bảng dưới đây tóm tắt các phần của Catalog và Pricing.
 >
 > | Phần | Trạng thái |
 > |---|---|
@@ -19,7 +19,7 @@
 > | Giá thành viên theo nhóm khách (0.3.35): bảng giá gắn `customer_group_id` (loại `member` bắt buộc), `PricingContext.customerId` → `PriceResolver` tự tra nhóm qua `Pricing\Contracts\CustomerGroupDirectory` (module Customer cung cấp); giỏ/checkout của khách đăng nhập tính giá nhóm; trang công khai (cache) hiện giá chung, giá thành viên qua `GET /api/storefront/v1/me/prices` (JS của theme gọi bằng phiên cùng nguồn, ADR-044) | Implemented |
 > | Giá theo số lượng, import Excel giá | Designed |
 > | Bộ sưu tập theo luật, merchandising ghim vị trí trong Admin | Designed |
-> | Resize ảnh: bản thu nhỏ tạo khi có request đầu tiên, cache tại `public/cache` (`ImageCache`, 0.3.28); WebP qua plugin `vani.media-webp`; kích thước cấu hình ở Admin (tỉ lệ ảnh sản phẩm mặc định 2:3, kích thước có tên của plugin qua `ImageSizeProvider` — 0.3.87); ô chọn ảnh dùng chung `MediaField` | Implemented |
+> | Resize ảnh: tạo bản thu nhỏ khi có request đầu tiên. Admin cấu hình bề rộng chung, bề rộng và tỉ lệ ảnh sản phẩm, kích thước tự tạo và kích thước do plugin khai báo. Xem [§4](#4-nội-dung--media) | Implemented |
 
 ## 1. Mô hình sản phẩm
 
@@ -85,9 +85,24 @@ Brand là nhóm sản phẩm theo thương hiệu, **không** là phạm vi dữ
 ## 4. Nội dung & media
 
 - Nội dung dịch được (tên, mô tả, hướng dẫn giặt, SEO) lưu `product_translations(locale, ...)`.
-- Media lưu trên S3; bảng `media` đa hình qua `mediables` (SKU, danh mục, banner). Có `alt`, `sort_order`, `role` (`main`, `hover`, `lookbook`, `video`).
-- Ảnh phục vụ qua CDN có resize theo tham số (`w`, `h`, `fit`, `format=webp/avif`).
-- Khuyến nghị chuẩn ảnh: 4:5, ≥ 1600px cạnh dài.
+- Ảnh gốc lưu trên disk cấu hình bằng `VANI_MEDIA_DISK`. Mặc định dùng disk `public`, production có thể dùng S3-compatible. Bảng `media` khử trùng lặp theo SHA-256. Bảng `mediables` liên kết ảnh với SKU, danh mục và các nội dung khác.
+- Thư viện ảnh dùng chung `MediaField` và `MediaPicker` để chọn theo ID ảnh. Mở **Admin → Thư viện ảnh → Kích thước ảnh** để xem cấu hình với quyền `media.view`. Quyền `media.manage` cho phép lưu cấu hình và xoá cache ảnh.
+
+### 4.1 Kích thước ảnh trong Admin
+
+| Cấu hình | Cách áp dụng |
+|---|---|
+| Bề rộng chung | Từ 1 đến 8 bề rộng, mỗi giá trị nằm trong khoảng 16–4000 px. Mặc định gồm 160, 400, 800 và 1600 px. Ảnh được thu theo bề rộng và giữ tỉ lệ gốc. |
+| Ảnh sản phẩm | Kế thừa bề rộng chung hoặc dùng danh sách riêng. Có thể giữ tỉ lệ gốc hoặc chọn 2:3, 3:4, 4:5, 1:1. Mặc định là 2:3. Admin xem trước kích thước theo tỉ lệ đã chọn. Nếu chiều cao tính ra vượt 4000 px, hệ thống bỏ qua bề rộng kế thừa tương ứng và báo lỗi khi bề rộng đó được nhập trong danh sách riêng. |
+| Kích thước tự tạo | Tối đa 12 mục, mỗi mục có tên hiển thị, mã, bề rộng và chiều cao tuỳ chọn. Có thể thu ảnh vừa khung và giữ tỉ lệ hoặc cắt để lấp đầy khung. Cắt khung yêu cầu cả hai chiều. Mã có tối đa 48 ký tự, bắt đầu bằng chữ thường hoặc số, các ký tự còn lại có thể gồm dấu gạch ngang. |
+| Kích thước của plugin | Plugin khai báo qua `ImageSizeProvider`. Admin có thể ghi đè bề rộng, chiều cao và chế độ cắt, hoặc trả về mặc định của plugin. |
+| Chất lượng | Từ 30 đến 100, mặc định 80. Giá trị dùng cho encoder hỗ trợ chất lượng, chẳng hạn JPEG hoặc WebP. |
+
+Cấu hình lưu theo cửa hàng qua `Settings` trong namespace `core`. Các khoá tương ứng là `media.widths`, `media.product_widths`, `media.product_ratio`, `media.custom_sizes`, `media.size_overrides` và `media.quality`. Khi `media.product_widths` chưa có hoặc bằng `null`, ảnh sản phẩm kế thừa bề rộng chung.
+
+Theme có thể dùng `vani_image($mediaId, 'custom.banner-mobile')`. Plugin gọi `MediaUrls::url($mediaId, 'custom.banner-mobile')` với cùng mã. Tên kích thước đã khai báo của plugin cũng dùng được với hai API này.
+
+`ImageCache` tạo bản thu nhỏ theo các kích thước cấu hình và giữ nguyên ảnh gốc. Nếu ảnh quá nhỏ để tạo bản yêu cầu, hệ thống dùng ảnh gốc. Xem cách tạo trước và dọn bản thu nhỏ trong [Vận hành ảnh thu nhỏ](../18-operations/operations.md#ảnh-thu-nhỏ).
 
 ## 5. Mã hàng & đồng bộ với ERP
 
