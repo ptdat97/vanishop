@@ -109,12 +109,14 @@ async function flush(): Promise<void> {
 <template>
     <div>
         <Head :title="t('catalog::admin.media_sizes.image_sizes')" />
-        <PageHeader :title="t('catalog::admin.media_sizes.image_sizes')" :subtitle="t('catalog::admin.media_sizes.thumbnails_generated_first_view_then')">
+        <PageHeader :title="t('catalog::admin.media_sizes.image_sizes')" :subtitle="t('catalog::admin.media_sizes.thumbnails_generated_first_view_then')"
+            :save="canManage ? { form: 'media-sizes-form', label: t('catalog::admin.media_sizes.save'), disabled: form.processing } : null"
+        >
             <AdminButton as-child><Link :href="urls.library">{{ t('catalog::admin.media_sizes.media_library') }}</Link></AdminButton>
             <AdminButton v-if="canManage" @click="flush">{{ t('catalog::admin.media_sizes.clear_image_cache') }}</AdminButton>
         </PageHeader>
 
-        <form class="grid max-w-4xl gap-6" @submit.prevent="save">
+        <form id="media-sizes-form" class="grid max-w-4xl gap-6" @submit.prevent="save">
             <AdminPanel as="section" class="grid gap-4 p-5 md:grid-cols-2">
                 <FormField for="product-image-ratio" :label="t('catalog::admin.media_sizes.product_image_ratio')" :hint="t('catalog::admin.media_sizes.product_gallery_images_cropped_centred')" :error="errors.product_ratio">
                     <Select id="product-image-ratio" v-model="form.product_ratio" :options="ratios" :disabled="!canManage" />
@@ -203,7 +205,6 @@ async function flush(): Promise<void> {
                 </DataTable>
             </section>
 
-            <div v-if="canManage"><AdminButton type="submit" variant="primary" :disabled="form.processing">{{ t('catalog::admin.media_sizes.save') }}</AdminButton></div>
         </form>
     </div>
 </template>

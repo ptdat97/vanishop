@@ -9,7 +9,7 @@ import PageHeader from '@admin/Components/PageHeader.vue';
 import Select from '@admin/Components/Select.vue';
 import { confirmAction } from '@admin/confirm';
 import { useStoreLocales } from '@admin/locales';
-import { dangerButton, inputClass, primaryButton, secondaryButton } from '@admin/styles';
+import { dangerButton, inputClass, secondaryButton } from '@admin/styles';
 import type { MediaItem } from '@admin/types';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
@@ -108,12 +108,14 @@ async function destroy(): Promise<void> {
 
 <template>
     <Head :title="chart ? t('vani-size-chart::admin.form.edit_size_chart') : t('vani-size-chart::admin.form.add_size_chart')" />
-    <PageHeader :title="chart ? t('vani-size-chart::admin.form.edit_size_chart') : t('vani-size-chart::admin.form.add_size_chart')">
+    <PageHeader :title="chart ? t('vani-size-chart::admin.form.edit_size_chart') : t('vani-size-chart::admin.form.add_size_chart')"
+        :save="can.manage ? { form: 'size-chart-form', label: t('vani-size-chart::admin.form.save'), disabled: form.processing } : null"
+    >
         <Link :href="urls.base" :class="secondaryButton">{{ t('vani-size-chart::admin.form.back') }}</Link>
         <button v-if="chart && can.manage" type="button" :class="dangerButton" @click="destroy">{{ t('vani-size-chart::admin.form.delete') }}</button>
     </PageHeader>
 
-    <form class="grid gap-6 lg:grid-cols-3" @submit.prevent="submit">
+    <form id="size-chart-form" class="grid gap-6 lg:grid-cols-3" @submit.prevent="submit">
         <div class="space-y-6 lg:col-span-2">
             <section class="space-y-3 rounded-lg border border-slate-200 bg-white p-5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
@@ -198,7 +200,6 @@ async function destroy(): Promise<void> {
             </FormField>
             <label class="flex items-center gap-2 text-sm"><input v-model="form.is_default" type="checkbox" /> {{ t('vani-size-chart::admin.form.store_default_chart') }}</label>
             <label class="flex items-center gap-2 text-sm"><input v-model="form.active" type="checkbox" /> {{ t('vani-size-chart::admin.form.active') }}</label>
-            <button v-if="can.manage" type="submit" :class="primaryButton" class="w-full" :disabled="form.processing">{{ t('vani-size-chart::admin.form.save') }}</button>
         </div>
     </form>
 </template>

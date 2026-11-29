@@ -4,6 +4,7 @@ import PageHeader from '@admin/Components/PageHeader.vue';
 import Select from '@admin/Components/Select.vue';
 import { secondaryButton } from '@admin/styles';
 import { Head, Link, router } from '@inertiajs/vue3';
+import { useElementSize } from '@vueuse/core';
 import { computed, ref } from 'vue';
 import SettingGroupIcon from '../../Components/SettingGroupIcon.vue';
 import SettingsForm, { type SettingField } from '../../Components/SettingsForm.vue';
@@ -32,6 +33,9 @@ const mobileOptions = computed(() => [
 ]);
 // Nút thao tác của nhóm (vd. "Gửi email thử"): POST, kết quả hiện qua toast. Lưu form trước rồi mới thử.
 const running = ref<string | null>(null);
+const settingsForm = ref<InstanceType<typeof SettingsForm> | null>(null);
+const pageHeader = ref<InstanceType<typeof PageHeader> | null>(null);
+const { height: pageHeaderHeight } = useElementSize(pageHeader, undefined, { box: 'border-box' });
 function runAction(url: string): void {
     running.value = url;
     router.post(url, {}, { preserveScroll: true, onFinish: () => (running.value = null) });
@@ -49,12 +53,17 @@ const linkClass = (active: boolean): string =>
 <template>
     <div>
         <Head :title="t('extension::admin.settings_show.settings_title', { title: section.title })" />
-        <PageHeader :title="section.title" :subtitle="section.description">
+        <PageHeader
+            ref="pageHeader"
+            :title="section.title"
+            :subtitle="section.description"
+            :save="fields.length ? { form: 'settings-form', label: t('extension::admin.settings_form.save'), disabled: settingsForm?.processing } : null"
+        >
             <Link :href="baseUrl" :class="secondaryButton">{{ t('extension::admin.settings_show.back_list') }}</Link>
         </PageHeader>
 
         <div class="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-            <nav :aria-label="t('extension::admin.settings_show.settings_navigation')" data-settings-nav>
+            <nav :aria-label="t('extension::admin.settings_show.settings_navigation')" :style="{ '--settings-header-height': `${fields.length ? pageHeaderHeight : 0}px` }" data-settings-nav>
                 <div class="lg:hidden">
                     <Select
                         :model-value="active"
@@ -63,7 +72,7 @@ const linkClass = (active: boolean): string =>
                         @update:model-value="go"
                     />
                 </div>
-                <div class="hidden space-y-5 lg:sticky lg:top-4 lg:block">
+                <div class="hidden space-y-5 lg:sticky lg:top-[calc(var(--admin-topbar-height,0px)+var(--settings-header-height)+1rem)] lg:block">
                     <div v-if="nav.system.length">
                         <p class="mb-1 px-3 text-xs font-semibold uppercase tracking-wide text-slate-400">{{ t('extension::admin.settings_index.system_settings') }}</p>
                         <ul class="space-y-0.5">
@@ -106,7 +115,7 @@ const linkClass = (active: boolean): string =>
                     </div>
                 </div>
                 <!-- key: phòng khi chuyển trang giữ state (preserveState) — form luôn theo nhóm/plugin đang mở. -->
-                <SettingsForm :key="active" :action="action" :namespace="namespace" :fields="fields" />
+                <SettingsForm :key="active" ref="settingsForm" form-id="settings-form" :action="action" :namespace="namespace" :fields="fields" />
             </div>
         </div>
     </div>

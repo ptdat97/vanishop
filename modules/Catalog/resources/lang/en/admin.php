@@ -261,6 +261,16 @@ return [
         'updated_skus_updated' => ':updated_skus updated',
         'updates_update' => 'Updates: :update',
     ],
+    'bulk_classification' => [
+        'title' => 'Bulk classification',
+        'keep_brand' => 'Keep current brand',
+        'remove_brand' => 'Remove brand',
+        'category_add' => 'Add to categories',
+        'category_remove' => 'Remove from categories',
+        'collection_add' => 'Add to collections',
+        'collection_remove' => 'Remove from collections',
+        'conflict' => 'Choose either add or remove for each category or collection in the same update.',
+    ],
     'products_index' => [
         'clear_filters' => 'Clear filters',
         'clear_selection' => 'Clear selection',

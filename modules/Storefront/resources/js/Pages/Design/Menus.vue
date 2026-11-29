@@ -86,7 +86,7 @@ async function restore(version: number): Promise<void> {
     <Head title="Menu" />
     <p class="mb-2 text-sm text-slate-500">{{ t('storefront::admin.design_menus.storefront_design') }}</p>
     <PageHeader title="Menu" :subtitle="t('storefront::admin.design_menus.menus_locations_theme_declares_save')">
-        <template v-if="location">
+        <template v-if="location" #save>
             <button v-if="menu?.has_changes && menu.published_at" type="button" :class="dangerButton" @click="discard">{{ t('storefront::admin.design_menus.discard_changes') }}</button>
             <button type="button" :class="secondaryButton" :disabled="processing" @click="save()">{{ t('storefront::admin.design_menus.save_draft') }}</button>
             <button type="button" :class="primaryButton" :disabled="processing" @click="publish">{{ t('storefront::admin.design_menus.publish') }}</button>

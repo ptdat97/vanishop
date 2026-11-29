@@ -17,6 +17,7 @@ import type { ExtensionList } from '@admin/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import CatalogTabs from '../../Components/CatalogTabs.vue';
+import ProductBulkClassification from '../../Components/ProductBulkClassification.vue';
 import type { CatalogLabels, NavItem } from '../../types';
 
 const props = defineProps<{
@@ -37,6 +38,7 @@ const props = defineProps<{
         per_page: number;
     };
     canManage: boolean;
+    classificationUrl: string | null;
     canManagePrices: boolean;
     fileUrls: { export: string; import: string };
     extensions: ExtensionList;
@@ -74,6 +76,11 @@ function updateSelection(ids: number[]): void {
     selectionRevision++;
     matching.value = null;
     selected.value = resultsReady.value ? ids : [];
+}
+
+function keepVisibleSelection(): void {
+    const visible = new Set(props.products.data.map((product) => product.id));
+    updateSelection(selected.value.filter((id) => visible.has(id)));
 }
 
 watch(
@@ -313,6 +320,7 @@ onBeforeUnmount(() => {
 
         <div v-if="extensions.actions.length" class="mb-2 flex flex-wrap items-center gap-2 text-sm">
             <span class="text-slate-500" data-selected-count>{{ t('catalog::admin.products_index.count_selected', { count: actionIds.length }) }}</span>
+            <ProductBulkClassification v-if="classificationUrl" :ids="actionIds" :url="classificationUrl" :options="filterOptions" @saved="keepVisibleSelection" />
             <ExtensionActions :actions="extensions.actions" :ids="actionIds" :selection-description="t('catalog::admin.products_index.products_2')" />
         </div>
         <div v-if="matching" class="mb-2 rounded-md border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm text-indigo-900" data-select-matching>

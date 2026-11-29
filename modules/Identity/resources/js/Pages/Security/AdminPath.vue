@@ -3,7 +3,7 @@ import { t } from '@admin/i18n';
 import FormField from '@admin/Components/FormField.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import { confirmAction } from '@admin/confirm';
-import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
+import { inputClass, secondaryButton } from '@admin/styles';
 import { Head, useForm } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
@@ -35,9 +35,11 @@ function useDefault(): void {
 
 <template>
     <Head :title="t('identity::admin.admin_path.title')" />
-    <PageHeader :title="t('identity::admin.admin_path.title')" :subtitle="t('identity::admin.admin_path.subtitle')" />
+    <PageHeader :title="t('identity::admin.admin_path.title')" :subtitle="t('identity::admin.admin_path.subtitle')"
+        :save="{ form: 'admin-path-form', label: t('identity::admin.admin_path.save'), disabled: form.processing || unchanged }"
+    />
 
-    <form class="max-w-2xl space-y-4 rounded-lg border border-slate-200 bg-white p-5" data-admin-path-form @submit.prevent="save">
+    <form id="admin-path-form" class="max-w-2xl space-y-4 rounded-lg border border-slate-200 bg-white p-5" data-admin-path-form @submit.prevent="save">
         <p class="text-sm text-slate-600">
             {{ t('identity::admin.admin_path.current') }}
             <code class="rounded bg-slate-100 px-1.5 py-0.5">{{ baseUrl }}{{ path }}</code>
@@ -50,7 +52,6 @@ function useDefault(): void {
         </FormField>
         <p class="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">{{ t('identity::admin.admin_path.warning') }}</p>
         <div class="flex flex-wrap gap-2">
-            <button type="submit" :class="primaryButton" :disabled="form.processing || unchanged">{{ t('identity::admin.admin_path.save') }}</button>
             <button v-if="path !== defaultPath" type="button" :class="secondaryButton" :disabled="form.processing" @click="useDefault">
                 {{ t('identity::admin.admin_path.use_default', { path: defaultPath }) }}
             </button>

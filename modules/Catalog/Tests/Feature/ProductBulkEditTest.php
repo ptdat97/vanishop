@@ -46,7 +46,8 @@ it('lọc theo danh mục (gồm danh mục con), thương hiệu (cả "chưa c
     $this->get('/admin/catalog/products')->assertInertia(fn (Assert $page) => $page
         ->where('filterOptions.categories.1.label', '— '.$this->dresses->translate('name'))
         ->has('filterOptions.collections', 1)
-        ->where('extensions.actions', fn ($actions): bool => collect($actions)->pluck('key')->intersect(['category_add', 'brand', 'collection_add', 'delete'])->count() === 4));
+        ->where('classificationUrl', route('admin.catalog.products.bulk-classify'))
+        ->where('extensions.actions', fn ($actions): bool => collect($actions)->pluck('key')->contains('delete')));
     $this->get('/admin/catalog/products?brand=abc')->assertSessionHasErrors('brand');
 });
 
@@ -92,6 +93,80 @@ it('dữ liệu sai: thiếu/không có danh mục, thao tác lạ → lỗi, kh
     expect($this->shirt->fresh()->lock_version)->toBe(0);
 });
 
+it('lưu nhiều thay đổi phân loại và phát một lần cập nhật cho mỗi sản phẩm thực sự đổi', function () {
+    [$extra, $newCollection] = T::seed(function () {
+        $this->sale->products()->attach($this->dress->id, ['position' => 0]);
+
+        return [
+            Category::factory()->create(),
+            ProductCollection::query()->create(['slug' => 'mua-moi', 'status' => 'active', 'position' => 0]),
+        ];
+    });
+    Event::fake([ProductUpdated::class]);
+    $payload = [
+        'ids' => [$this->dress->id, $this->shirt->id, $this->shirt->id],
+        'changes' => [
+            'brand_id' => $this->urbanx->id,
+            'category_add' => [$this->women->id, $extra->id],
+            'category_remove' => [$this->dresses->id],
+            'collection_add' => [$newCollection->id],
+            'collection_remove' => [$this->sale->id],
+        ],
+    ];
+
+    $this->from('/admin/catalog/products?q=DAM')->post('/admin/catalog/products/bulk-classify', $payload)
+        ->assertRedirect('/admin/catalog/products?q=DAM')
+        ->assertSessionHas('success', 'Đã cập nhật 2 sản phẩm.');
+
+    foreach ([$this->dress, $this->shirt] as $item) {
+        $product = $item->fresh();
+        expect($product->brand_id)->toBe($this->urbanx->id)
+            ->and($product->primary_category_id)->toBe($this->women->id)
+            ->and($product->categories()->orderBy('categories.id')->pluck('categories.id')->all())->toBe([$this->women->id, $extra->id])
+            ->and($product->collections()->pluck('collections.id')->all())->toBe([$newCollection->id])
+            ->and($product->lock_version)->toBe(1);
+    }
+    expect($this->plain->fresh()->lock_version)->toBe(0);
+
+    $this->post('/admin/catalog/products/bulk-classify', $payload)->assertSessionHas('success', 'Đã cập nhật 0 sản phẩm.');
+    Event::assertDispatchedTimes(ProductUpdated::class, 2);
+    expect($this->dress->fresh()->lock_version)->toBe(1);
+});
+
+it('giữ thương hiệu khi bỏ qua trường và chỉ gỡ thương hiệu khi gửi null', function () {
+    $ids = [$this->shirt->id];
+    $this->post('/admin/catalog/products/bulk-classify', ['ids' => $ids, 'changes' => ['category_add' => [$this->women->id]]])
+        ->assertSessionHasNoErrors();
+    expect($this->shirt->fresh()->brand_id)->toBe($this->urbanx->id);
+
+    $this->post('/admin/catalog/products/bulk-classify', ['ids' => $ids, 'changes' => ['brand_id' => null]])
+        ->assertSessionHasNoErrors();
+    expect($this->shirt->fresh()->brand_id)->toBeNull()
+        ->and($this->shirt->fresh()->primary_category_id)->toBe($this->women->id);
+});
+
+it('từ chối toàn bộ thay đổi phân loại khi mục tiêu bị trùng thao tác hoặc không tồn tại', function () {
+    $ids = [$this->shirt->id];
+    $this->post('/admin/catalog/products/bulk-classify', ['ids' => $ids, 'changes' => [
+        'brand_id' => null,
+        'category_add' => [$this->women->id],
+        'category_remove' => [$this->women->id],
+    ]])->assertSessionHasErrors('changes.category_remove');
+
+    $this->post('/admin/catalog/products/bulk-classify', ['ids' => $ids, 'changes' => [
+        'brand_id' => null,
+        'category_add' => [$this->women->id],
+        'collection_add' => [999_999],
+    ]])->assertSessionHasErrors('target_id');
+    $this->post('/admin/catalog/products/bulk-classify', ['ids' => $ids, 'changes' => []])->assertSessionHasErrors('changes');
+    $this->post('/admin/catalog/products/bulk-classify', ['ids' => $ids, 'changes' => ['category_add' => ['target' => $this->women->id]]])
+        ->assertSessionHasErrors('changes.category_add');
+
+    expect($this->shirt->fresh()->brand_id)->toBe($this->urbanx->id)
+        ->and($this->shirt->fresh()->categories()->count())->toBe(0)
+        ->and($this->shirt->fresh()->lock_version)->toBe(0);
+});
+
 it('xoá hàng loạt chỉ xoá bản nháp, báo số sản phẩm bỏ qua', function () {
     $this->post('/admin/catalog/products/bulk-delete', ['ids' => [$this->plain->id, $this->shirt->id]])
         ->assertSessionHas('success', 'Đã xoá 1 sản phẩm nháp; bỏ qua 1 sản phẩm đã mở bán hoặc ngừng bán (dùng "Ngừng bán" để ẩn).');
@@ -102,7 +177,10 @@ it('xoá hàng loạt chỉ xoá bản nháp, báo số sản phẩm bỏ qua', 
 it('chỉ xem catalog: không có thao tác hàng loạt, gọi trực tiếp bị 403', function () {
     $this->actingAs(T::staff(['admin.access', 'catalog.view']), 'staff');
 
-    $this->get('/admin/catalog/products')->assertInertia(fn (Assert $page) => $page->where('extensions.actions', fn ($actions): bool => ! collect($actions)->pluck('key')->contains('category_add')));
+    $this->get('/admin/catalog/products')->assertInertia(fn (Assert $page) => $page
+        ->where('classificationUrl', null)
+        ->where('extensions.actions', fn ($actions): bool => ! collect($actions)->pluck('key')->contains('delete')));
+    $this->post('/admin/catalog/products/bulk-classify', ['ids' => [$this->shirt->id], 'changes' => ['brand_id' => null]])->assertForbidden();
     $this->post('/admin/catalog/products/bulk-edit', ['ids' => [$this->shirt->id], 'action' => 'brand', 'target_id' => $this->lumiere->id])->assertForbidden();
     $this->post('/admin/catalog/products/bulk-delete', ['ids' => [$this->plain->id]])->assertForbidden();
     expect($this->shirt->fresh()->brand_id)->toBe($this->urbanx->id);

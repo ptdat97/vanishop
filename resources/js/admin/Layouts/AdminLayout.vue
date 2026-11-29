@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
+import { useElementSize } from '@vueuse/core';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { t } from '@admin/i18n';
 import AdminButton from '../Components/AdminButton.vue';
@@ -18,6 +19,8 @@ const mobileNavigationOpen = ref(false);
 const isMobileViewport = ref(false);
 const mobileNavigationButton = ref<HTMLButtonElement | null>(null);
 const navigationAside = ref<HTMLElement | null>(null);
+const topbar = ref<HTMLElement | null>(null);
+const { height: topbarHeight } = useElementSize(topbar, undefined, { box: 'border-box' });
 let mobileViewportQuery: MediaQueryList | null = null;
 
 /**
@@ -224,8 +227,8 @@ function logout(): void {
                 </template>
             </nav>
         </aside>
-        <div class="flex flex-1 flex-col">
-            <header class="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 py-3 text-sm backdrop-blur sm:px-8 md:justify-end">
+        <div class="flex min-w-0 flex-1 flex-col">
+            <header ref="topbar" class="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 py-3 text-sm backdrop-blur max-md:flex-wrap max-md:gap-2 sm:px-8 md:justify-end" data-admin-topbar>
                 <button
                     ref="mobileNavigationButton"
                     type="button"
@@ -236,7 +239,7 @@ function logout(): void {
                 >
                     {{ t('shared::admin.layout.open_menu') }}
                 </button>
-                <div class="flex items-center justify-end gap-4">
+                <div class="flex min-w-0 items-center justify-end gap-4 max-md:flex-wrap max-md:gap-2">
                     <LocaleSwitcher />
                     <a href="/" target="_blank" rel="noopener noreferrer" class="text-slate-600 hover:text-slate-900">{{ t('shared::admin.layout.view_store') }}</a>
                     <Link v-if="page.props.urls.profile" :href="page.props.urls.profile" class="text-slate-600 hover:text-slate-900">{{ staff?.name }}</Link>
@@ -244,7 +247,7 @@ function logout(): void {
                     <AdminButton variant="muted" @click="logout">{{ t('shared::admin.layout.sign_out') }}</AdminButton>
                 </div>
             </header>
-            <main class="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-8 sm:py-8">
+            <main class="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-8 sm:py-8" :style="{ '--admin-topbar-height': `${topbarHeight}px` }">
                 <slot />
             </main>
         </div>

@@ -33,7 +33,7 @@ it('trang Thêm sản phẩm mở được, chọn "Có biến thể" mở đư�
     expect(T::seed(fn () => Product::query()->where('product_code', 'LM-NEW-01')->exists()))->toBeTrue();
 });
 
-it('mặc định là sản phẩm đơn: dòng SKU không màu / size, nút Thêm ảnh ở cột Ảnh mở Thư viện ảnh', function () {
+it('mặc định là sản phẩm đơn: SKU không màu / size, nút Thêm ảnh trong khu ảnh mở Thư viện ảnh', function () {
     $this->actingAs(T::staff(['admin.access', 'catalog.view', 'catalog.manage', 'media.view', 'media.manage']), 'staff');
 
     visit('/admin/catalog/products/create')
@@ -43,6 +43,36 @@ it('mặc định là sản phẩm đơn: dòng SKU không màu / size, nút Th�
         ->click('[data-single-variant] >> text=Thêm ảnh')
         ->assertSee('Chọn ảnh từ thư viện')
         ->assertSee('Tải ảnh lên')
+        ->assertNoJavaScriptErrors();
+});
+
+it('hiện đủ ô SKU, barcode, khối lượng, trạng thái và giá trong form sản phẩm đơn trên màn hình hẹp và rộng', function () {
+    $fieldsFit = <<<'JS'
+        (() => {
+            const editor = document.querySelector('[data-single-variant]');
+            const bounds = editor.getBoundingClientRect();
+            const fields = [
+                'input[aria-label="SKU"]',
+                'input[aria-label="Barcode"]',
+                'input[aria-label="Khối lượng (g)"]',
+                'button[role="combobox"]',
+                'input[aria-label="Giá bán (niêm yết)"]',
+                'input[aria-label="Giá so sánh"]',
+            ];
+
+            return document.documentElement.scrollWidth <= innerWidth && fields.every((selector) => {
+                const field = editor.querySelector(selector)?.getBoundingClientRect();
+                return field && field.width >= 180 && field.left >= bounds.left
+                    && field.right <= Math.min(bounds.right, innerWidth);
+            });
+        })()
+        JS;
+
+    visit('/admin/catalog/products/create')
+        ->resize(390, 844)
+        ->assertScript($fieldsFit)
+        ->resize(1280, 844)
+        ->assertScript($fieldsFit)
         ->assertNoJavaScriptErrors();
 });
 
@@ -60,13 +90,27 @@ it('ô khối lượng sản phẩm đơn báo số gram mặc định khi để
 });
 
 it('sản phẩm đơn: nhập giá → Lưu tạo sản phẩm kèm một SKU theo mã sản phẩm; trang sửa vẫn là sản phẩm đơn', function () {
+    $saveIsSticky = <<<'JS'
+        (() => {
+            window.scrollTo(0, 640);
+            const topbar = document.querySelector('[data-admin-topbar]').getBoundingClientRect();
+            const save = document.querySelector('[data-page-save]');
+            const header = save.closest('[data-page-header]').getBoundingClientRect();
+            return window.scrollY > 0 && Math.abs(header.top - topbar.bottom) <= 1
+                && header.bottom <= innerHeight && save.form?.id === 'catalog-product-form';
+        })()
+        JS;
+
     $page = visit('/admin/catalog/products/create');
     $page->type('form input >> nth=0', 'Áo thun trơn')
         ->type('form > div:last-child input >> nth=0', 'LM-ONE-01')
         ->type('form > div:last-child input >> nth=1', 'ao-thun-tron')
         ->type('[data-single-variant] input[aria-label="Giá bán (niêm yết)"]', '250000')
-        ->assertScript('document.querySelector("[data-product-save]").getBoundingClientRect().bottom <= innerHeight')
-        ->click('[data-product-save]')
+        ->resize(1280, 844)
+        ->assertScript($saveIsSticky)
+        ->resize(390, 844)
+        ->assertScript($saveIsSticky)
+        ->click('[data-page-save]')
         ->assertSee('Sửa: LM-ONE-01')
         ->assertPresent('[data-single-variant]')
         ->assertNotPresent('[data-product-kind]')

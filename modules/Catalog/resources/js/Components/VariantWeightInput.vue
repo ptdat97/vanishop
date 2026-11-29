@@ -3,7 +3,7 @@ import { t } from '@admin/i18n';
 import { inputClass } from '@admin/styles';
 import { computed, useId } from 'vue';
 
-defineProps<{ defaultGrams: number }>();
+defineProps<{ defaultGrams: number; id?: string }>();
 const weight = defineModel<number | null>({ required: true });
 const helpId = useId();
 const usesDefault = computed(() => weight.value === null || weight.value <= 0);
@@ -15,13 +15,15 @@ function updateWeight(event: Event): void {
 </script>
 
 <template>
-    <div class="w-24">
+    <div>
         <input
+            :id="id"
             type="number"
             min="0"
             :value="weight"
             :placeholder="String(defaultGrams)"
             :class="inputClass"
+            class="tabular-nums"
             :aria-label="t('catalog::admin.variant_weight_input.label')"
             :aria-describedby="usesDefault ? helpId : undefined"
             @input="updateWeight"

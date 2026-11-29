@@ -705,7 +705,7 @@ const enabledCount = computed(() => rows.value.length);
                     <button type="button" :class="secondaryButton" :disabled="!batch.target" @click="applyBatch">{{ t('catalog::admin.variant_matrix_editor.apply') }}</button>
                 </div>
 
-                <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                <div class="min-w-0 overflow-hidden rounded-lg border border-slate-200 bg-white">
                     <DataTable
                         :columns="tableColumns"
                         :rows="rows"
@@ -720,19 +720,19 @@ const enabledCount = computed(() => rows.value.length);
                             <button
                                 v-if="row.draft.variantId && variantById.get(row.draft.variantId)"
                                 type="button"
-                                class="flex items-center gap-1 text-xs underline"
+                                class="flex items-center gap-2 text-sm whitespace-nowrap underline"
                                 :class="variantById.get(row.draft.variantId)!.images.length ? 'text-slate-600' : 'text-amber-700'"
                                 @click="imageVariantId = row.draft.variantId"
                             >
-                                <img v-if="variantById.get(row.draft.variantId)!.images.length" :src="variantById.get(row.draft.variantId)!.images[0].url" alt="" class="h-8 w-6 rounded object-cover" />
+                                <img v-if="variantById.get(row.draft.variantId)!.images.length" :src="variantById.get(row.draft.variantId)!.images[0].url" alt="" class="h-12 w-9 rounded object-cover" />
                                 {{ variantById.get(row.draft.variantId)!.images.length ? t('catalog::admin.variant_matrix_editor.count_images', { count: variantById.get(row.draft.variantId)!.images.length }) : t('catalog::admin.variant_matrix_editor.add_photos') }}
                             </button>
                             <span v-else class="text-xs text-slate-400" :title="t('catalog::admin.variant_matrix_editor.save_variants_first_then_add')">—</span>
                         </template>
-                        <template #cell-sku="{ row }"><input v-model="row.draft.sku" :class="[inputClass, 'w-44 font-mono text-xs']" :aria-label="`SKU ${row.label}`" /></template>
-                        <template #cell-barcode="{ row }"><input v-model="row.draft.barcode" :class="[inputClass, 'w-32 font-mono text-xs']" aria-label="Barcode" /></template>
-                        <template #cell-weight_gram="{ row }"><VariantWeightInput v-model="row.draft.weight_gram" :default-grams="defaultWeightGram" /></template>
-                        <template #cell-status="{ row }"><div class="w-32"><Select v-model="row.draft.status" :options="labelOptions(statusLabels)" :aria-label="t('catalog::admin.variant_matrix_editor.status')" /></div></template>
+                        <template #cell-sku="{ row }"><input v-model="row.draft.sku" :class="inputClass" class="min-w-60 font-mono" :aria-label="`SKU ${row.label}`" /></template>
+                        <template #cell-barcode="{ row }"><input v-model="row.draft.barcode" :class="inputClass" class="min-w-44 font-mono" aria-label="Barcode" /></template>
+                        <template #cell-weight_gram="{ row }"><VariantWeightInput v-model="row.draft.weight_gram" class="min-w-36" :default-grams="defaultWeightGram" /></template>
+                        <template #cell-status="{ row }"><div class="min-w-40"><Select v-model="row.draft.status" :options="labelOptions(statusLabels)" :aria-label="t('catalog::admin.variant_matrix_editor.status')" /></div></template>
                         <template v-for="{ key: columnKey, column, field } in fieldColumns" :key="columnKey" #[`cell-${columnKey}`]="{ row }">
                             <input
                                 v-if="field.type === 'bool'"
@@ -742,14 +742,14 @@ const enabledCount = computed(() => rows.value.length);
                                 :aria-label="field.label"
                                 @change="setField(row.draft, column, field, ($event.target as HTMLInputElement).checked)"
                             />
-                            <div v-else-if="field.type === 'select'" class="w-32">
+                            <div v-else-if="field.type === 'select'" class="min-w-40">
                                 <Select :model-value="fieldValue(row.draft, column, field) as string | null" :options="labelOptions(field.options)" :disabled="!column.editable" :aria-label="field.label" @change="setField(row.draft, column, field, $event)" />
                             </div>
                             <input
                                 v-else
                                 :value="fieldValue(row.draft, column, field) ?? ''"
                                 :type="field.type === 'int' ? 'number' : 'text'"
-                                :class="[inputClass, field.type === 'int' ? 'w-28' : 'w-40']"
+                                :class="[inputClass, field.type === 'int' ? 'min-w-36 tabular-nums' : 'min-w-44']"
                                 :disabled="!column.editable"
                                 :aria-label="field.label"
                                 :title="field.help ?? undefined"

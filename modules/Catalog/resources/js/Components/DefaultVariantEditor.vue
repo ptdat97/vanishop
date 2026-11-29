@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { t } from '@admin/i18n';
-import DataTable from '@admin/Components/DataTable.vue';
+import AdminButton from '@admin/Components/AdminButton.vue';
+import FormField from '@admin/Components/FormField.vue';
 import MediaField from '@admin/Components/Media/MediaField.vue';
 import MediaPicker from '@admin/Components/Media/MediaPicker.vue';
 import Select from '@admin/Components/Select.vue';
@@ -9,12 +10,12 @@ import { labelOptions } from '@admin/options';
 import { inputClass } from '@admin/styles';
 import type { MediaItem } from '@admin/types';
 import { router, usePage } from '@inertiajs/vue3';
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, useId, watch } from 'vue';
 import VariantWeightInput from './VariantWeightInput.vue';
 
 /**
  * Sản phẩm đơn: một SKU không màu, size… (ma trận 0 trục, một ô `values: []` — VariantMatrix). Ảnh, SKU, barcode, khối lượng,
- * trạng thái và cột do module góp (giá niêm yết, giá so sánh…) trên một dòng. Gửi kèm form sản phẩm (một nút Lưu) qua
+ * trạng thái và trường do module góp (giá niêm yết, giá so sánh…). Gửi kèm form sản phẩm (một nút Lưu) qua
  * `payload()`; null = không đổi. Thêm mới: ảnh theo `media_ids` của form; đã lưu: ảnh của chính SKU (lưu ngay khi thao tác).
  */
 type FieldValue = string | number | boolean | null;
@@ -38,6 +39,7 @@ const props = defineProps<{
 const mediaIds = defineModel<number[]>('mediaIds', { default: () => [] });
 
 const page = usePage<{ errors: Record<string, string> }>();
+const fieldId = useId();
 const draft = reactive<Draft>({ sku: '', barcode: null, weight_gram: null, status: 'active', fields: {} });
 /** SKU theo mã sản phẩm đến khi sửa tay (thêm mới). */
 const skuEdited = ref(false);
@@ -62,16 +64,12 @@ const sku = computed({
     },
 });
 
-const fieldColumns = computed(() => props.columns.flatMap((column) => column.fields.map((field) => ({ key: `f:${column.code}.${field.key}`, column, field }))));
-const tableColumns = computed(() => [
-    { key: 'images', label: t('catalog::admin.default_variant_editor.image') },
-    { key: 'sku', label: 'SKU' },
-    { key: 'barcode', label: 'Barcode' },
-    { key: 'weight_gram', label: t('catalog::admin.default_variant_editor.weight') },
-    { key: 'status', label: t('catalog::admin.default_variant_editor.status') },
-    ...fieldColumns.value.map(({ key, column, field }) => ({ key, label: column.editable ? field.label : t('catalog::admin.default_variant_editor.label_view_only', { label: field.label }) })),
-]);
-const rows = [{ key: 'single' }];
+const extensionFields = computed(() => props.columns.flatMap((column) => column.fields.map((field) => ({
+    id: `${fieldId}-${column.code}.${field.key}`,
+    label: column.editable ? field.label : t('catalog::admin.default_variant_editor.label_view_only', { label: field.label }),
+    column,
+    field,
+}))));
 
 const fieldValue = (column: Column, field: Field): FieldValue => draft.fields[column.code]?.[field.key] ?? null;
 function setField(column: Column, field: Field, value: FieldValue): void {
@@ -114,47 +112,55 @@ function removeImage(imageId: number): void {
 </script>
 
 <template>
-    <div class="overflow-x-auto rounded-lg border border-slate-200" data-single-variant>
-        <DataTable :columns="tableColumns" :rows="rows" :row-key="(row) => row.key" :row-label="() => 'SKU'" :row-class="() => 'align-top'" :expanded="() => rowError !== null" bare>
-            <template #cell-images>
-                <div v-if="variant" class="flex w-48 flex-wrap items-center gap-1">
-                    <span v-for="image in variant.images" :key="image.id" class="group relative">
-                        <img :src="image.url" alt="" class="h-12 w-9 rounded object-cover" />
-                        <button type="button" class="absolute -top-1 -right-1 hidden rounded-full bg-white px-1 text-xs text-red-600 shadow group-hover:block" :aria-label="t('catalog::admin.default_variant_editor.delete_image')" @click="removeImage(image.id)">✕</button>
-                    </span>
-                    <button type="button" class="text-xs text-indigo-600 underline" @click="picking = true">{{ t('catalog::admin.default_variant_editor.image_2') }}</button>
-                </div>
-                <div v-else class="w-48"><MediaField v-model="mediaIds" multiple :max="20" /></div>
-            </template>
-            <template #cell-sku><input v-model="sku" :class="[inputClass, 'w-44 font-mono text-xs']" aria-label="SKU" /></template>
-            <template #cell-barcode><input v-model="draft.barcode" :class="[inputClass, 'w-32 font-mono text-xs']" aria-label="Barcode" /></template>
-            <template #cell-weight_gram><VariantWeightInput v-model="draft.weight_gram" :default-grams="defaultWeightGram" /></template>
-            <template #cell-status><div class="w-32"><Select v-model="draft.status" :options="labelOptions(statusLabels)" :aria-label="t('catalog::admin.default_variant_editor.status')" /></div></template>
-            <template v-for="{ key: columnKey, column, field } in fieldColumns" :key="columnKey" #[`cell-${columnKey}`]>
+    <div class="@container min-w-0 space-y-4" data-single-variant>
+        <div class="grid gap-4 @sm:grid-cols-2 @3xl:grid-cols-3">
+            <FormField :for="`${fieldId}-sku`" label="SKU">
+                <input :id="`${fieldId}-sku`" v-model="sku" :class="inputClass" class="font-mono" aria-label="SKU" />
+            </FormField>
+            <FormField :for="`${fieldId}-barcode`" label="Barcode">
+                <input :id="`${fieldId}-barcode`" v-model="draft.barcode" :class="inputClass" class="font-mono" aria-label="Barcode" />
+            </FormField>
+            <FormField :for="`${fieldId}-weight`" :label="t('catalog::admin.default_variant_editor.weight')">
+                <VariantWeightInput :id="`${fieldId}-weight`" v-model="draft.weight_gram" :default-grams="defaultWeightGram" />
+            </FormField>
+            <FormField :for="`${fieldId}-status`" :label="t('catalog::admin.default_variant_editor.status')">
+                <Select :id="`${fieldId}-status`" v-model="draft.status" :options="labelOptions(statusLabels)" />
+            </FormField>
+            <FormField v-for="{ id, label, column, field } in extensionFields" :key="id" :for="id" :label="label" :hint="field.help ?? undefined" class="min-w-0">
                 <input
                     v-if="field.type === 'bool'"
+                    :id="id"
                     type="checkbox"
                     :checked="Boolean(fieldValue(column, field))"
                     :disabled="!column.editable"
                     :aria-label="field.label"
                     @change="setField(column, field, ($event.target as HTMLInputElement).checked)"
                 />
-                <div v-else-if="field.type === 'select'" class="w-32">
-                    <Select :model-value="fieldValue(column, field) as string | null" :options="labelOptions(field.options)" :disabled="!column.editable" :aria-label="field.label" @change="setField(column, field, $event)" />
-                </div>
+                <Select v-else-if="field.type === 'select'" :id="id" :model-value="fieldValue(column, field) as string | null" :options="labelOptions(field.options)" :disabled="!column.editable" :aria-label="field.label" @change="setField(column, field, $event)" />
                 <input
                     v-else
+                    :id="id"
                     :value="fieldValue(column, field) ?? ''"
                     :type="field.type === 'int' ? 'number' : 'text'"
-                    :class="[inputClass, field.type === 'int' ? 'w-28' : 'w-40']"
+                    :class="[inputClass, field.type === 'int' && 'tabular-nums']"
                     :disabled="!column.editable"
                     :aria-label="field.label"
-                    :title="field.help ?? undefined"
                     @input="setField(column, field, field.type === 'int' && ($event.target as HTMLInputElement).value !== '' ? Number(($event.target as HTMLInputElement).value) : ($event.target as HTMLInputElement).value)"
                 />
-            </template>
-            <template #expanded><p class="text-xs text-red-600">{{ rowError }}</p></template>
-        </DataTable>
+            </FormField>
+        </div>
+        <p v-if="rowError" class="text-sm text-red-600" role="alert">{{ rowError }}</p>
+        <div class="space-y-2 border-t border-slate-200 pt-4" role="group" :aria-labelledby="`${fieldId}-images`">
+            <h3 :id="`${fieldId}-images`" class="text-[13px] font-medium text-slate-700">{{ t('catalog::admin.default_variant_editor.image') }}</h3>
+            <div v-if="variant" class="flex flex-wrap items-start gap-2">
+                <div v-for="image in variant.images" :key="image.id" class="relative">
+                    <img :src="image.url" alt="" class="h-24 w-18 rounded border border-slate-200 object-cover" />
+                    <AdminButton variant="plain" class="absolute top-1 right-1 grid size-6 place-items-center rounded-full bg-white text-xs text-red-700 shadow" :aria-label="t('catalog::admin.default_variant_editor.delete_image')" @click="removeImage(image.id)">✕</AdminButton>
+                </div>
+                <AdminButton @click="picking = true">{{ t('catalog::admin.default_variant_editor.image_2') }}</AdminButton>
+            </div>
+            <MediaField v-else v-model="mediaIds" class="max-w-xl" multiple :max="20" />
+        </div>
         <MediaPicker v-if="variant" :open="picking" :title="t('catalog::admin.default_variant_editor.image_sku')" @update:open="(value) => !value && (picking = false)" @select="attach" />
     </div>
 </template>

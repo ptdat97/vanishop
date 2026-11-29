@@ -132,13 +132,15 @@ const issuedColumns = [
 <template>
     <div>
         <Head :title="coupon ? coupon.name : t('vani-coupon-code::admin.form.add')" />
-        <PageHeader :title="coupon ? coupon.name : t('vani-coupon-code::admin.form.add')">
+        <PageHeader :title="coupon ? coupon.name : t('vani-coupon-code::admin.form.add')"
+            :save="can.manage ? { form: 'coupon-form', label: t('vani-coupon-code::admin.form.save'), disabled: form.processing } : null"
+        >
             <Link :href="couponUrls.index" :class="secondaryButton">{{ t('vani-coupon-code::admin.form.list') }}</Link>
             <Link v-if="coupon?.promotion_url" :href="coupon.promotion_url" :class="secondaryButton">{{ t('vani-coupon-code::admin.form.promotion') }}</Link>
             <button v-if="coupon && can.manage" type="button" :class="dangerButton" @click="destroy">{{ t('vani-coupon-code::admin.form.delete') }}</button>
         </PageHeader>
 
-        <form class="grid max-w-3xl gap-4" @submit.prevent="submit">
+        <form id="coupon-form" class="grid max-w-3xl gap-4" @submit.prevent="submit">
             <fieldset :disabled="!can.manage" class="contents">
                 <section class="grid gap-4 rounded-lg border border-slate-200 bg-white p-5 sm:grid-cols-2">
                     <FormField v-if="!coupon" class="sm:col-span-2" :label="t('vani-coupon-code::admin.form.kind')" :hint="t(`vani-coupon-code::admin.form.kind_${form.kind}_hint`)">
@@ -206,7 +208,6 @@ const issuedColumns = [
                     <label v-if="form.kind === 'shared'" class="flex items-center gap-2 text-sm sm:col-span-2"><input v-model="form.public" type="checkbox" /> {{ t('vani-coupon-code::admin.form.public') }}</label>
                 </section>
 
-                <div v-if="can.manage"><button type="submit" :class="primaryButton" :disabled="form.processing">{{ t('vani-coupon-code::admin.form.save') }}</button></div>
             </fieldset>
         </form>
 

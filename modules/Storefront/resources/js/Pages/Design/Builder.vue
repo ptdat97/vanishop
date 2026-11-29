@@ -487,13 +487,9 @@ async function reset(): Promise<void> {
                 {{ t('storefront::admin.design_home_blocks.use_default') }}
             </button>
 
-            <button type="button" :class="primaryButton" :disabled="busy" @click="save">
-                {{
-                    t(
-                        'storefront::admin.design_home_blocks.save',
-                    )
-                }}
-            </button>
+            <template #save>
+                <button type="button" :class="primaryButton" :disabled="busy" @click="save">{{ t('storefront::admin.design_home_blocks.save') }}</button>
+            </template>
         </PageHeader>
 
         <!-- Design navigation -->

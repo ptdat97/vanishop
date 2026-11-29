@@ -308,6 +308,14 @@ onBeforeUnmount(() => runTimer && clearTimeout(runTimer));
         <button v-if="canAdjust && locations.length" type="button" :class="secondaryButton" @click="showImport = !showImport">{{ t('inventory::admin.stock_index.import_csv') }}</button>
         <Link v-for="link in links" :key="link.url" :href="link.url" :class="secondaryButton">{{ link.label }}</Link>
         <button v-if="urls.main_location" type="button" :class="secondaryButton" @click="editingLocation = !editingLocation">{{ t('inventory::admin.stock_index.main_warehouse') }}</button>
+        <template v-if="dirty" #save>
+            <div class="flex flex-wrap items-center gap-2" data-stock-savebar>
+                <span class="text-sm font-medium">{{ t('inventory::admin.stock_index.dirty_cells_edited', { dirty }) }}</span>
+                <input v-model="reason" :class="[inputClass, 'max-w-xs']" :placeholder="t('inventory::admin.stock_index.reason_optional_november_stock_count')" maxlength="255" />
+                <button type="button" :class="primaryButton" :disabled="saving" @click="save">{{ t('inventory::admin.stock_index.save') }}</button>
+                <button type="button" :class="secondaryButton" @click="discard">{{ t('inventory::admin.stock_index.cancel') }}</button>
+            </div>
+        </template>
     </PageHeader>
     <ExtensionTools :tools="extensions.tools ?? []" />
     <section v-if="run" class="mb-4 rounded-lg border border-slate-200 bg-white p-4 text-sm" role="status" aria-live="polite" data-bulk-run>
@@ -441,13 +449,6 @@ onBeforeUnmount(() => runTimer && clearTimeout(runTimer));
     </div>
     <p class="mt-2 text-xs text-slate-500">{{ t('inventory::admin.stock_index.total_products_variants_skus', { total: pagination.total, variants: pagination.variants }) }}</p>
     <Pagination :current="pagination.page" :last="lastPage" :from="firstResult" :to="lastResult" :total="pagination.total" :per-page="pagination.per_page" :per-page-options="perPageOptions" @change="(target) => visit(params({ page: target }))" @per-page-change="changePageSize" />
-
-    <div v-if="dirty" class="sticky bottom-0 mt-4 flex flex-wrap items-center gap-2 rounded-lg border border-indigo-200 bg-white p-3 shadow-lg" data-stock-savebar>
-        <span class="text-sm font-medium">{{ t('inventory::admin.stock_index.dirty_cells_edited', { dirty }) }}</span>
-        <input v-model="reason" :class="[inputClass, 'max-w-xs']" :placeholder="t('inventory::admin.stock_index.reason_optional_november_stock_count')" maxlength="255" />
-        <button type="button" :class="primaryButton" :disabled="saving" @click="save">{{ t('inventory::admin.stock_index.save') }}</button>
-        <button type="button" :class="secondaryButton" @click="discard">{{ t('inventory::admin.stock_index.cancel') }}</button>
-    </div>
 
     <form v-if="advanced" class="mt-4 grid max-w-xl gap-3 rounded-lg border border-slate-200 bg-white p-5" @submit.prevent="submitAdvanced">
         <p class="font-medium">{{ t('inventory::admin.stock_index.sku_location', { sku: advanced.sku, location: advanced.location }) }}</p>

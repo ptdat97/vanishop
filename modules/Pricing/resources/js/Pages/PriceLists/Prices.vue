@@ -244,6 +244,9 @@ const warningLabel = (warning: string): string => (warning === 'over_cap' ? t('p
         <a :href="`${listUrl}/export`" :class="secondaryButton" data-export>{{ t('pricing::admin.price_lists_prices.export_file') }}</a>
         <button v-if="editable" type="button" :class="secondaryButton" data-import @click="importOpen = true">{{ t('pricing::admin.price_lists_prices.import_prices') }}</button>
         <Link v-if="readOnly && !managed" :href="productsUrl" :class="primaryButton">{{ t('pricing::admin.price_lists_prices.edit_prices_product_list') }}</Link>
+        <template v-if="editable && dirtyRows.length" #save>
+            <button type="button" :class="primaryButton" :disabled="saveForm.processing" data-save-edits @click="saveEdits">{{ t('pricing::admin.price_lists_prices.save_count_edited_prices', { count: dirtyRows.length }) }}</button>
+        </template>
     </PageHeader>
 
     <div v-if="managed" class="mb-3 rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-900" data-read-only>
@@ -302,10 +305,7 @@ const warningLabel = (warning: string): string => (warning === 'over_cap' ? t('p
         </template>
     </DataTable>
     <p v-for="(message, key) in saveForm.errors" :key="key" class="mt-2 text-sm text-red-600">{{ message }}</p>
-    <div v-if="editable && dirtyRows.length" class="sticky bottom-0 mt-3 flex items-center gap-3 border-t border-slate-200 bg-white/95 py-3">
-        <button type="button" :class="primaryButton" :disabled="saveForm.processing" data-save-edits @click="saveEdits">{{ t('pricing::admin.price_lists_prices.save_count_edited_prices', { count: dirtyRows.length }) }}</button>
-        <span class="text-xs text-slate-500">{{ t('pricing::admin.price_lists_prices.empty_price_remove_sku_from') }}</span>
-    </div>
+    <p v-if="editable && dirtyRows.length" class="mt-2 text-xs text-slate-500">{{ t('pricing::admin.price_lists_prices.empty_price_remove_sku_from') }}</p>
     <Pagination :current="pagination.page" :last="pagination.last_page" :from="pagination.from" :to="pagination.to" :total="pagination.total" :per-page="pagination.per_page" :per-page-options="perPageOptions" @change="(page) => visit(page)" @per-page-change="(perPage) => visit(undefined, perPage)" />
 
     <Dialog v-model:open="importOpen" :title="t('pricing::admin.price_lists_prices.import_prices')" :dirty="importForm.isDirty && !importForm.processing">

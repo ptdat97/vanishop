@@ -10,7 +10,7 @@ import PageHeader from '@admin/Components/PageHeader.vue';
 import Sortable from '@admin/Components/Sortable.vue';
 import SortHandle from '@admin/Components/SortHandle.vue';
 import { confirmAction } from '@admin/confirm';
-import { dangerButton, inputClass, primaryButton, secondaryButton } from '@admin/styles';
+import { dangerButton, inputClass, secondaryButton } from '@admin/styles';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
@@ -84,12 +84,14 @@ async function destroy(): Promise<void> {
 <template>
     <div>
         <Head :title="bundle ? bundle.name : t('vani-bundles::admin.form.add')" />
-        <PageHeader :title="bundle ? bundle.name : t('vani-bundles::admin.form.add')">
+        <PageHeader :title="bundle ? bundle.name : t('vani-bundles::admin.form.add')"
+            :save="can.manage ? { form: 'bundle-form', label: t('vani-bundles::admin.form.save'), disabled: form.processing } : null"
+        >
             <Link :href="bundleUrls.index" :class="secondaryButton">{{ t('vani-bundles::admin.form.list') }}</Link>
             <button v-if="bundle && can.manage" type="button" :class="dangerButton" @click="destroy">{{ t('vani-bundles::admin.form.delete') }}</button>
         </PageHeader>
 
-        <form class="grid max-w-3xl gap-4" @submit.prevent="submit">
+        <form id="bundle-form" class="grid max-w-3xl gap-4" @submit.prevent="submit">
             <fieldset :disabled="!can.manage" class="contents">
                 <section class="grid gap-4 rounded-lg border border-slate-200 bg-white p-5 sm:grid-cols-2">
                     <FormField :label="t('vani-bundles::admin.form.name') + ' *'" :error="errors.name">
@@ -142,7 +144,6 @@ async function destroy(): Promise<void> {
                     <p v-if="errors.image_media_id" class="mt-2 text-sm text-red-600">{{ errors.image_media_id }}</p>
                 </section>
 
-                <div v-if="can.manage"><button type="submit" :class="primaryButton" :disabled="form.processing">{{ t('vani-bundles::admin.form.save') }}</button></div>
             </fieldset>
         </form>
     </div>

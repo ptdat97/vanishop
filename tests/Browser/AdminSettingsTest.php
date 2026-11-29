@@ -29,6 +29,11 @@ it('ô tìm lọc thẻ theo tên mục cấu hình (gõ không dấu), mở nh�
     $page->click('[data-settings-card="system:inventory"]')->assertPresent('[data-setting="inventory.low_stock_threshold"]')->assertDontSee('Cách tính thuế');
     expect($value($page, LowStockThreshold::SETTING))->toBe('7');
 
+    $page->fill('[data-setting="inventory.low_stock_threshold"] input', '9')
+        ->click('[data-page-header] [data-page-save]')
+        ->assertSee('Đã lưu cấu hình.');
+    expect(T::seed(fn () => app(Settings::class)->get('core', LowStockThreshold::SETTING)))->toEqual(9);
+
     $page->click('[data-settings-nav] a[href$="/admin/settings/system/store"]')->assertPresent('[data-setting="storefront.per_page"]');
     expect($value($page, 'storefront.per_page'))->toBe('30');
     $page->assertNoJavaScriptErrors();

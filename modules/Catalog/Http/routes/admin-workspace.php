@@ -29,6 +29,7 @@ Route::resource('link-types', LinkTypeController::class)->only(['index', 'store'
 
 Route::post('products/bulk-status', [ProductController::class, 'bulkStatus'])->name('products.bulk-status');
 Route::post('products/bulk-edit', [ProductController::class, 'bulkEdit'])->name('products.bulk-edit');
+Route::post('products/bulk-classify', [ProductController::class, 'bulkClassify'])->name('products.bulk-classify');
 Route::post('products/bulk-delete', [ProductController::class, 'bulkDelete'])->name('products.bulk-delete');
 Route::get('products/ids', [ProductController::class, 'ids'])->name('products.ids');
 Route::get('products/export', [ProductController::class, 'export'])->name('products.export');

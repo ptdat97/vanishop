@@ -79,6 +79,7 @@ final class ProductController
         // Lượt xem 30 ngày (§3.5-2), một truy vấn cho cả trang; dữ liệu còn thiếu (A4) vài truy vấn cho cả trang.
         $viewCounts = $views->counts($products->getCollection()->pluck('id')->all());
         $missing = $this->queries->missingData($products->getCollection()->pluck('id')->map(fn ($id): int => (int) $id)->all());
+        $canManage = Gate::allows('catalog.manage');
 
         return Inertia::render('Catalog::Products/Index', [
             'nav' => CatalogNavigation::all(),
@@ -87,7 +88,7 @@ final class ProductController
             'filterOptions' => [...$options, 'missing' => array_map(fn (string $label): string => __($label), AdminQueries::MISSING)],
             'sort' => $sort?->toArray(),
             // Lượt nhập file chạy nền vừa bắt đầu (applyImport chuyển về đây với ?import_run=…).
-            'importRunUrl' => is_string($request->query('import_run')) && preg_match('/^[0-9a-z-]{36}$/', (string) $request->query('import_run')) === 1 && Gate::allows('catalog.manage')
+            'importRunUrl' => is_string($request->query('import_run')) && preg_match('/^[0-9a-z-]{36}$/', (string) $request->query('import_run')) === 1 && $canManage
                 ? route('admin.catalog.products.import.runs.show', (string) $request->query('import_run')) : null,
             'products' => [
                 'data' => $products->getCollection()->map(fn (Product $product): array => [
@@ -108,14 +109,15 @@ final class ProductController
                 'total' => $products->total(),
                 'per_page' => $products->perPage(),
             ],
-            'canManage' => Gate::allows('catalog.manage'),
+            'canManage' => $canManage,
+            'classificationUrl' => $canManage ? route('admin.catalog.products.bulk-classify') : null,
             'canManagePrices' => Gate::allows('pricing.manage'),
             'fileUrls' => ['export' => route('admin.catalog.products.export'), 'import' => route('admin.catalog.products.import')],
             'extensions' => [
                 ...$this->columns($screen, $products->getCollection()->pluck('id')->all()),
                 'filters' => $screen->filters('product'),
                 'filterValues' => (array) $request->query('ext', []),
-                'actions' => $this->bulkActions($screen, $options),
+                'actions' => $this->bulkActions($screen, $canManage),
             ],
         ]);
     }
@@ -199,31 +201,15 @@ final class ProductController
     }
 
     /**
-     * Thao tác hàng loạt: Mở bán / Ngừng bán (0.3.103), gán/gỡ danh mục, đổi thương hiệu, thêm/gỡ bộ sưu tập, xoá bản nháp
-     * (stabilization A4) + module Core (đổi giá…) + plugin.
+     * Thao tác hàng loạt cho trạng thái, xoá bản nháp, xuất file, module Core và plugin.
      *
-     * @param  array{categories: list<array{id: int, label: string}>, brands: list<array{id: int, label: string}>, collections: list<array{id: int, label: string}>}  $options
      * @return list<array<string, mixed>>
      */
-    private function bulkActions(AdminScreen $screen, array $options): array
+    private function bulkActions(AdminScreen $screen, bool $canManage): array
     {
-        $choices = fn (array $items): array => array_map(fn (array $item): array => ['value' => (string) $item['id'], 'label' => $item['label']], $items);
-        $edit = fn (string $key, string $label, string $action, string $field, array $values): array => [
-            'key' => $key, 'label' => $label, 'url' => route('admin.catalog.products.bulk-edit'), 'confirm' => true, 'data' => ['action' => $action],
-            'fields' => [['key' => 'target_id', 'label' => $field, 'required' => $action !== 'brand', 'options' => $values]],
-        ];
-        $actions = Gate::allows('catalog.manage') ? [
+        $actions = $canManage ? [
             ['key' => 'activate', 'label' => __('catalog::texts.product_controller.put_sale'), 'url' => route('admin.catalog.products.bulk-status'), 'confirm' => true, 'data' => ['status' => 'active']],
             ['key' => 'archive', 'label' => __('catalog::texts.product_controller.stop_selling_hide_from_store'), 'url' => route('admin.catalog.products.bulk-status'), 'confirm' => true, 'data' => ['status' => 'archived']],
-            ...($options['categories'] === [] ? [] : [
-                $edit('category_add', __('catalog::texts.product_controller.add_category'), 'category_add', __('catalog::texts.product_controller.category'), $choices($options['categories'])),
-                $edit('category_remove', __('catalog::texts.product_controller.remove_from_category'), 'category_remove', __('catalog::texts.product_controller.category'), $choices($options['categories'])),
-            ]),
-            $edit('brand', __('catalog::texts.product_controller.change_brand'), 'brand', __('catalog::texts.product_controller.brand_leave_empty_remove_brand'), $choices($options['brands'])),
-            ...($options['collections'] === [] ? [] : [
-                $edit('collection_add', __('catalog::texts.product_controller.add_collection'), 'collection_add', __('catalog::texts.product_controller.collections'), $choices($options['collections'])),
-                $edit('collection_remove', __('catalog::texts.product_controller.remove_from_collection'), 'collection_remove', __('catalog::texts.product_controller.collections'), $choices($options['collections'])),
-            ]),
             ['key' => 'delete', 'label' => __('catalog::texts.product_controller.delete_draft'), 'url' => route('admin.catalog.products.bulk-delete'), 'confirm' => true],
         ] : [];
         $actions[] = ['key' => 'export', 'label' => __('catalog::texts.product_controller.export_file'), 'url' => route('admin.catalog.products.export'), 'confirm' => false, 'method' => 'get'];
@@ -247,6 +233,42 @@ final class ProductController
             'target_id' => [Rule::requiredIf($request->input('action') !== 'brand'), 'nullable', 'integer', 'min:1'],
         ]);
         $changed = $editor->apply(array_map('intval', $data['ids']), $data['action'], isset($data['target_id']) ? (int) $data['target_id'] : null);
+
+        return back()->with('success', __('catalog::messages.bulk_edited', ['count' => $changed]));
+    }
+
+    public function bulkClassify(Request $request, ProductBulkEditor $editor): RedirectResponse
+    {
+        Gate::authorize('catalog.manage');
+
+        $rules = [
+            'ids' => ['required', 'array', 'list', 'max:'.self::BULK_MAX],
+            'ids.*' => ['integer', 'min:1'],
+            'changes' => ['required', 'array:brand_id,'.implode(',', ProductBulkEditor::CLASSIFICATION_LISTS)],
+            'changes.brand_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
+        ];
+        foreach (ProductBulkEditor::CLASSIFICATION_LISTS as $action) {
+            $rules["changes.$action"] = ['sometimes', 'required', 'array', 'list', 'max:50'];
+            $rules["changes.$action.*"] = ['integer', 'min:1', 'distinct'];
+        }
+
+        $data = $request->validate($rules);
+        $changes = $data['changes'];
+        foreach (['category', 'collection'] as $type) {
+            if (array_intersect($changes[$type.'_add'] ?? [], $changes[$type.'_remove'] ?? []) !== []) {
+                throw ValidationException::withMessages(['changes.'.$type.'_remove' => __('catalog::admin.bulk_classification.conflict')]);
+            }
+        }
+        if (isset($changes['brand_id'])) {
+            $changes['brand_id'] = (int) $changes['brand_id'];
+        }
+        foreach (ProductBulkEditor::CLASSIFICATION_LISTS as $action) {
+            if (isset($changes[$action])) {
+                $changes[$action] = array_map('intval', $changes[$action]);
+            }
+        }
+
+        $changed = $editor->classify(array_map('intval', $data['ids']), $changes);
 
         return back()->with('success', __('catalog::messages.bulk_edited', ['count' => $changed]));
     }

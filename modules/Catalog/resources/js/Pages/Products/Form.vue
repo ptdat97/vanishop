@@ -271,7 +271,10 @@ async function destroy(): Promise<void> {
     <div>
         <Head :title="product ? t('catalog::admin.products_form.edit_product') : t('catalog::admin.products_form.add_product')" />
         <CatalogTabs :nav="nav" active="products" />
-        <PageHeader :title="product ? t('catalog::admin.products_form.edit_product_code', { product_code: product.product_code }) : t('catalog::admin.products_form.add_product')">
+        <PageHeader
+            :title="product ? t('catalog::admin.products_form.edit_product_code', { product_code: product.product_code }) : t('catalog::admin.products_form.add_product')"
+            :save="{ form: 'catalog-product-form', label: form.processing ? t('catalog::admin.products_index.saving') : t('catalog::admin.products_form.save'), disabled: form.processing }"
+        >
             <Link :href="listUrl" :class="secondaryButton">{{ t('catalog::admin.products_form.back') }}</Link>
             <Link v-if="stockUrl" :href="stockUrl" :class="secondaryButton" data-stock-link>{{ t('catalog::admin.products_form.inventory') }}</Link>
             <button v-if="product" type="button" :class="secondaryButton" data-duplicate @click="duplicate">{{ t('catalog::admin.products_form.duplicate') }}</button>
@@ -291,7 +294,7 @@ async function destroy(): Promise<void> {
 
 
         <form id="catalog-product-form" class="grid gap-6 lg:grid-cols-3" @submit.prevent="submit">
-            <div class="space-y-6 lg:col-span-2">
+            <div class="min-w-0 space-y-6 lg:col-span-2">
                 <div class="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
                     <div class="flex gap-2 text-sm">
                         <button v-for="option in locales" :key="option.code" type="button" class="rounded px-2 py-1" :class="locale === option.code ? 'bg-slate-900 text-white' : 'bg-slate-100'" @click="locale = option.code">
@@ -546,10 +549,5 @@ async function destroy(): Promise<void> {
                 </FormField>
             </div>
         </form>
-        <div class="sticky bottom-0 z-20 mt-4 flex justify-end border-t border-slate-200 bg-white px-4 py-3">
-            <button type="submit" form="catalog-product-form" :class="primaryButton" :disabled="form.processing" data-product-save>
-                {{ form.processing ? t('catalog::admin.products_index.saving') : t('catalog::admin.products_form.save') }}
-            </button>
-        </div>
     </div>
 </template>

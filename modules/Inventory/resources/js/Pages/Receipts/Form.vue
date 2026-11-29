@@ -153,6 +153,10 @@ async function cancel(): Promise<void> {
         <StatusBadge v-if="receipt" :label="statusLabels[receipt.status] ?? receipt.status" :tone="receipt.status === 'received' ? 'success' : receipt.status === 'draft' ? 'warning' : 'neutral'" />
         <Link :href="urls.index" :class="secondaryButton">{{ t('inventory::admin.receipts_form.receipt_list') }}</Link>
         <button v-if="editable && receipt" type="button" :class="dangerButton" data-cancel @click="cancel">{{ t('inventory::admin.receipts_form.cancel_transfer') }}</button>
+        <template v-if="editable" #save>
+            <button type="button" :class="secondaryButton" :disabled="inputsPending || form.processing || !form.lines.length" data-save @click="save(false)">{{ t('inventory::admin.receipts_form.save_draft') }}</button>
+            <button type="button" :class="primaryButton" :disabled="inputsPending || form.processing || !form.lines.length" data-receive @click="saveAndReceive">{{ t('inventory::admin.receipts_form.save_receive') }}</button>
+        </template>
     </PageHeader>
 
     <div class="grid gap-6 lg:grid-cols-3">
@@ -217,10 +221,6 @@ async function cancel(): Promise<void> {
                 <textarea v-if="editable" v-model="form.note" :class="inputClass" rows="3" maxlength="500"></textarea>
                 <span v-else>{{ receipt?.note ?? '—' }}</span>
             </label>
-            <div v-if="editable" class="flex flex-wrap gap-2 pt-2">
-                <button type="button" :class="secondaryButton" :disabled="inputsPending || form.processing || !form.lines.length" data-save @click="save(false)">{{ t('inventory::admin.receipts_form.save_draft') }}</button>
-                <button type="button" :class="primaryButton" :disabled="inputsPending || form.processing || !form.lines.length" data-receive @click="saveAndReceive">{{ t('inventory::admin.receipts_form.save_receive') }}</button>
-            </div>
         </aside>
     </div>
     </div>

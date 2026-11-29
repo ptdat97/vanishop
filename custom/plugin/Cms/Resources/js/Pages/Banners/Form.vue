@@ -8,7 +8,7 @@ import Combobox from '@admin/Components/Combobox.vue';
 import { getJson } from '@admin/http';
 import { confirmAction } from '@admin/confirm';
 import { useStoreLocales } from '@admin/locales';
-import { dangerButton, inputClass, primaryButton, secondaryButton } from '@admin/styles';
+import { dangerButton, inputClass, secondaryButton } from '@admin/styles';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
@@ -69,11 +69,13 @@ async function destroy(): Promise<void> {
 
 <template>
     <Head :title="banner ? t('vani-cms::admin.banners_form.edit_category_banner') : t('vani-cms::admin.banners_form.add_category_banner')" />
-    <PageHeader :title="banner ? (banner.content[defaultLocale]?.title || t('vani-cms::admin.banners_form.edit_category_banner')) : t('vani-cms::admin.banners_form.add_category_banner')">
+    <PageHeader :title="banner ? (banner.content[defaultLocale]?.title || t('vani-cms::admin.banners_form.edit_category_banner')) : t('vani-cms::admin.banners_form.add_category_banner')"
+        :save="can.manage ? { form: 'cms-banner-form', label: t('vani-cms::admin.banners_form.save'), disabled: form.processing } : null"
+    >
         <Link :href="urls.index" :class="secondaryButton">{{ t('vani-cms::admin.banners_form.list') }}</Link>
     </PageHeader>
 
-    <form class="grid gap-6 lg:grid-cols-[1fr_20rem]" @submit.prevent="submit">
+    <form id="cms-banner-form" class="grid gap-6 lg:grid-cols-[1fr_20rem]" @submit.prevent="submit">
         <div class="space-y-4">
             <section v-for="locale in locales" :key="locale.code" class="space-y-3 rounded-lg border border-slate-200 bg-white p-5">
                 <h2 class="text-sm font-medium">{{ locale.label }}</h2>
@@ -99,7 +101,6 @@ async function destroy(): Promise<void> {
                 </FormField>
                 <label class="flex items-center gap-2 text-sm"><input v-model="form.active" type="checkbox" :disabled="!can.manage" /> {{ t('vani-cms::admin.banners_form.active') }}</label>
                 <div v-if="can.manage" class="flex gap-2">
-                    <button type="submit" :class="primaryButton" :disabled="form.processing">{{ t('vani-cms::admin.banners_form.save') }}</button>
                     <button v-if="banner" type="button" :class="dangerButton" @click="destroy">{{ t('vani-cms::admin.banners_form.delete') }}</button>
                 </div>
             </section>

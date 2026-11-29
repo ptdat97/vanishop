@@ -4,7 +4,7 @@ import DataTable from '@admin/Components/DataTable.vue';
 import FormField from '@admin/Components/FormField.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import { confirmAction } from '@admin/confirm';
-import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
+import { inputClass, secondaryButton } from '@admin/styles';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
@@ -60,7 +60,9 @@ async function destroy(group: GroupRow): Promise<void> {
 
 <template>
     <Head :title="t('customer::admin.customers_groups.customer_groups')" />
-    <PageHeader :title="t('customer::admin.customers_groups.customer_groups')" :subtitle="t('customer::admin.customers_groups.each_customer_belongs_most_one')">
+    <PageHeader :title="t('customer::admin.customers_groups.customer_groups')" :subtitle="t('customer::admin.customers_groups.each_customer_belongs_most_one')"
+        :save="canManage ? { form: 'customer-group-form', label: t('customer::admin.customers_groups.save'), disabled: form.processing } : null"
+    >
         <Link :href="customersUrl" :class="secondaryButton">{{ t('customer::admin.customers_groups.customers') }}</Link>
     </PageHeader>
 
@@ -83,7 +85,7 @@ async function destroy(group: GroupRow): Promise<void> {
             </DataTable>
         </div>
 
-        <form v-if="canManage" class="space-y-3 rounded-lg border border-slate-200 bg-white p-5" @submit.prevent="submit">
+        <form id="customer-group-form" v-if="canManage" class="space-y-3 rounded-lg border border-slate-200 bg-white p-5" @submit.prevent="submit">
             <h2 class="text-sm font-medium">{{ editingId ? t('customer::admin.customers_groups.edit_group') : t('customer::admin.customers_groups.add_group') }}</h2>
             <p v-if="errors.group" class="text-xs text-red-600">{{ errors.group }}</p>
             <FormField :label="t('customer::admin.customers_groups.name')" :error="errors.name"><input v-model="form.name" :class="inputClass" placeholder="vd. VIP" /></FormField>
@@ -91,7 +93,6 @@ async function destroy(group: GroupRow): Promise<void> {
             <FormField :label="t('customer::admin.customers_groups.description')" :error="errors.description"><input v-model="form.description" :class="inputClass" /></FormField>
             <FormField :label="t('customer::admin.customers_groups.order')" :error="errors.position"><input v-model.number="form.position" :class="inputClass" type="number" min="0" /></FormField>
             <div class="flex gap-2">
-                <button type="submit" :class="primaryButton" :disabled="form.processing">{{ t('customer::admin.customers_groups.save') }}</button>
                 <button v-if="editingId" type="button" :class="secondaryButton" @click="cancel">{{ t('customer::admin.customers_groups.cancel') }}</button>
             </div>
         </form>

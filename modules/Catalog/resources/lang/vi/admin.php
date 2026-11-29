@@ -261,6 +261,16 @@ return [
         'updated_skus_updated' => ':updated_skus cập nhật',
         'updates_update' => 'Cập nhật: :update',
     ],
+    'bulk_classification' => [
+        'title' => 'Phân loại hàng loạt',
+        'keep_brand' => 'Giữ thương hiệu hiện tại',
+        'remove_brand' => 'Bỏ thương hiệu',
+        'category_add' => 'Thêm vào danh mục',
+        'category_remove' => 'Gỡ khỏi danh mục',
+        'collection_add' => 'Thêm vào bộ sưu tập',
+        'collection_remove' => 'Gỡ khỏi bộ sưu tập',
+        'conflict' => 'Một danh mục hoặc bộ sưu tập chỉ có thể được thêm hoặc gỡ trong cùng một lần lưu.',
+    ],
     'products_index' => [
         'clear_filters' => 'Xóa bộ lọc',
         'clear_selection' => 'Bỏ chọn tất cả',

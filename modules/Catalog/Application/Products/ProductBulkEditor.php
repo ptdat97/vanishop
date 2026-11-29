@@ -26,6 +26,8 @@ final class ProductBulkEditor
 {
     public const ACTIONS = ['category_add', 'category_remove', 'brand', 'collection_add', 'collection_remove'];
 
+    public const CLASSIFICATION_LISTS = ['category_add', 'category_remove', 'collection_add', 'collection_remove'];
+
     public function __construct(
         private readonly AuditLogger $audit,
         private readonly ProductService $products,
@@ -38,7 +40,32 @@ final class ProductBulkEditor
      */
     public function apply(array $productIds, string $action, ?int $targetId): int
     {
-        $change = match ($action) {
+        return $this->applyChanges($productIds, [$this->change($action, $targetId)], ['action' => $action, 'target_id' => $targetId]);
+    }
+
+    /**
+     * @param  list<int>  $productIds
+     * @param  array{brand_id?: ?int, category_add?: list<int>, category_remove?: list<int>, collection_add?: list<int>, collection_remove?: list<int>}  $classification
+     */
+    public function classify(array $productIds, array $classification): int
+    {
+        $changes = [];
+        if (array_key_exists('brand_id', $classification)) {
+            $changes[] = $this->change('brand', $classification['brand_id']);
+        }
+        foreach (self::CLASSIFICATION_LISTS as $action) {
+            foreach ($classification[$action] ?? [] as $targetId) {
+                $changes[] = $this->change($action, $targetId);
+            }
+        }
+
+        return $this->applyChanges($productIds, $changes, ['changes' => $classification]);
+    }
+
+    /** @return Closure(Product): bool */
+    private function change(string $action, ?int $targetId): Closure
+    {
+        return match ($action) {
             'category_add' => $this->addCategory($this->category($targetId)),
             'category_remove' => $this->removeCategory($this->category($targetId)),
             'brand' => $this->setBrand($targetId === null ? null : $this->brand($targetId)),
@@ -46,19 +73,37 @@ final class ProductBulkEditor
             'collection_remove' => $this->removeFromCollection($this->collection($targetId)),
             default => throw ValidationException::withMessages(['action' => __('validation.in', ['attribute' => 'action'])]),
         };
+    }
 
+    /**
+     * @param  list<int>  $productIds
+     * @param  list<Closure(Product): bool>  $changes
+     * @param  array<string, mixed>  $auditContext
+     */
+    private function applyChanges(array $productIds, array $changes, array $auditContext): int
+    {
         $changed = 0;
-        foreach (array_values(array_unique($productIds)) as $productId) {
-            $changed += DB::transaction(function () use ($productId, $change, $action, $targetId): int {
+        foreach (array_unique($productIds) as $productId) {
+            $changed += DB::transaction(function () use ($productId, $changes, $auditContext): int {
                 $product = Product::query()->whereKey($productId)->lockForUpdate()->first();
-                if ($product === null || ! $change($product)) {
+                if ($product === null) {
+                    return 0;
+                }
+
+                $changed = false;
+                foreach ($changes as $change) {
+                    if ($change($product)) {
+                        $changed = true;
+                    }
+                }
+                if (! $changed) {
                     return 0;
                 }
                 $product->lock_version++;
                 $product->save();
 
                 Hook::action('vani.product.after_save', $product->id);
-                $this->audit->record('catalog.product.bulk_edited', 'product', $product->id, ['product_code' => $product->product_code, 'action' => $action, 'target_id' => $targetId]);
+                $this->audit->record('catalog.product.bulk_edited', 'product', $product->id, ['product_code' => $product->product_code, ...$auditContext]);
                 event(new ProductUpdated($product->id, $product->product_code));
                 $this->listing->project($product->id);
 
