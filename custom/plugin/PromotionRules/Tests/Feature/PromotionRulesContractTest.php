@@ -1,6 +1,9 @@
 <?php
 
+use Modules\Promotion\Testing\PromotionActionContract;
 use Modules\Promotion\Testing\PromotionRuleContract;
+use Plugin\PromotionRules\Domain\Actions\BuyXGetYAction;
+use Plugin\PromotionRules\Domain\Actions\FreeShippingAction;
 use Plugin\PromotionRules\Domain\Rules\ExcludeOnSaleRule;
 use Plugin\PromotionRules\Domain\Rules\FirstOrderOnlyRule;
 use Plugin\PromotionRules\Domain\Rules\InBrandsRule;
@@ -18,3 +21,8 @@ PromotionRuleContract::define('vani.promotion-rules in_brands', fn () => app(InB
 PromotionRuleContract::define('vani.promotion-rules in_products', fn () => app(InProductsRule::class), ['product_ids' => [11]], ['product_ids' => ['a']]);
 PromotionRuleContract::define('vani.promotion-rules in_categories', fn () => app(InCategoriesRule::class), ['category_ids' => [3]], ['category_ids' => []]);
 PromotionRuleContract::define('vani.promotion-rules exclude_on_sale', fn () => app(ExcludeOnSaleRule::class), [], ['x' => 1]);
+
+PromotionActionContract::define('vani.promotion-rules buy_x_get_y', fn () => new BuyXGetYAction, [
+    'buy_product_ids' => [10], 'buy_quantity' => 2, 'get_product_ids' => [11], 'get_quantity' => 1, 'basis_points' => 5000,
+], ['buy_product_ids' => [], 'buy_quantity' => 0]);
+PromotionActionContract::define('vani.promotion-rules free_shipping', fn () => new FreeShippingAction, [], ['shipping_methods' => [], 'max_shipping_fee' => -1]);

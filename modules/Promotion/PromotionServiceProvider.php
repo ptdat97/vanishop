@@ -12,7 +12,11 @@ use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Pricing\Contracts\Data\DiscountCap;
 use Modules\Promotion\Application\Actions\AmountOffAction;
+use Modules\Promotion\Application\Actions\AmountOffOrderAction;
+use Modules\Promotion\Application\Actions\AmountOffProductAction;
 use Modules\Promotion\Application\Actions\PercentOffAction;
+use Modules\Promotion\Application\Actions\PercentOffOrderAction;
+use Modules\Promotion\Application\Actions\PercentOffProductAction;
 use Modules\Promotion\Application\CampaignService;
 use Modules\Promotion\Application\Listeners\MergeCustomerPromotions;
 use Modules\Promotion\Application\ManagedPromotionService;
@@ -42,7 +46,11 @@ final class PromotionServiceProvider extends ModuleServiceProvider
         $this->app->bind(Campaigns::class, CampaignService::class);
         $this->app->bind(ManagedPromotions::class, ManagedPromotionService::class);
         $this->app->bind(Vouchers::class, VoucherService::class);
-        $this->app->make(Extensions::class)->tag([PercentOffAction::class, AmountOffAction::class], PromotionRegistry::ACTIONS_TAG);
+        $this->app->make(Extensions::class)->tag([
+            PercentOffOrderAction::class, AmountOffOrderAction::class,
+            PercentOffProductAction::class, AmountOffProductAction::class,
+            PercentOffAction::class, AmountOffAction::class,
+        ], PromotionRegistry::ACTIONS_TAG);
         $this->app->make(Extensions::class)->kindContract('promotion', PromotionRule::TAG);
         $this->app->bind(PromotionEngine::class, fn ($app): PromotionEvaluator => new PromotionEvaluator(
             $app->make(PromotionRegistry::class),

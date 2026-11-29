@@ -25,7 +25,8 @@ const props = defineProps<{
         status: string;
         running: boolean;
         action_type: string;
-        action_config: Record<string, number>;
+        action_label: string | null;
+        action_config: Record<string, unknown>;
         requires_voucher: boolean;
         stacking: string;
         priority: number;
@@ -56,10 +57,16 @@ const columns = [
     { key: 'vouchers', label: 'Voucher' },
 ];
 
-function describe(type: string, config: Record<string, number>): string {
-    if (type === 'percent_off') return t('promotion::admin.promotions_index.basis_points_off', { basis_points: (config.basis_points ?? 0) / 100 });
-    if (type === 'amount_off') return t('promotion::admin.promotions_index.amount_off', { amount: money(config.amount ?? 0) });
-    return type;
+function describe(type: string, label: string | null, config: Record<string, unknown>): string {
+    if (type === 'percent_off' || type === 'percent_off_product' || type === 'percent_off_order') {
+        const discount = t('promotion::admin.promotions_index.basis_points_off', { basis_points: Number(config.basis_points ?? 0) / 100 });
+        return type !== 'percent_off' && label ? `${label} · ${discount}` : discount;
+    }
+    if (type === 'amount_off' || type === 'amount_off_product' || type === 'amount_off_order') {
+        const discount = t('promotion::admin.promotions_index.amount_off', { amount: money(Number(config.amount ?? 0)) });
+        return type !== 'amount_off' && label ? `${label} · ${discount}` : discount;
+    }
+    return label ?? type;
 }
 
 /** Mở dòng: khuyến mãi do plugin quản lý → màn hình sửa của plugin (plugin tự kiểm quyền); còn lại cần quyền sửa khuyến mãi. */
@@ -94,7 +101,7 @@ function openPromotion(promotion: { managed: boolean; edit_url: string }): void 
                 {{ row.stacking === 'exclusive' ? t('promotion::admin.promotions_index.exclusive') : t('promotion::admin.promotions_index.stackable') }} · priority {{ row.priority }}
             </div>
         </template>
-        <template #cell-action="{ row }">{{ describe(row.action_type, row.action_config) }}</template>
+        <template #cell-action="{ row }">{{ describe(row.action_type, row.action_label, row.action_config) }}</template>
         <template #cell-period="{ row }">{{ row.starts_at ?? '—' }} → {{ row.ends_at ?? '—' }}</template>
         <template #cell-usage="{ row }">{{ row.usage_count }}<span v-if="row.usage_limit"> / {{ row.usage_limit }}</span></template>
         <template #cell-vouchers="{ row }">{{ row.requires_voucher ? row.vouchers_count : t('promotion::admin.promotions_index.automatic') }}</template>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Checkout\Application;
 
+use Modules\Checkout\Contracts\Data\ShippingOption;
 use Modules\Checkout\Contracts\Data\Totals;
 use Modules\Checkout\Contracts\Data\TotalsContext;
 use Modules\Checkout\Contracts\Data\TotalsLine;
@@ -37,6 +38,12 @@ final class TotalsPipeline
         $sum = fn (callable $pick): Money => array_reduce($context->lines, fn (Money $carry, TotalsLine $line): Money => $carry->add($pick($line)), $context->money(0));
         $shipping = $context->shipping?->fee ?? $context->money(0);
 
+        $selected = $context->shipping;
+        $options = array_map(
+            fn (ShippingOption $option): ShippingOption => $selected !== null && $selected->code === $option->code && $selected->source === $option->source ? $selected : $option,
+            $context->shippingOptions,
+        );
+
         return new Totals(
             currencyCode: $context->currencyCode,
             lines: $context->lines,
@@ -48,6 +55,7 @@ final class TotalsPipeline
             grandTotal: $context->linesTotal()->add($shipping),
             rejectedVouchers: $context->promotions->rejectedVouchers ?? [],
             promotions: $context->promotions,
+            shippingOptions: $options,
         );
     }
 

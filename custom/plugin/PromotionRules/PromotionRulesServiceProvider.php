@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Plugin\PromotionRules;
 
 use Modules\Extension\PluginServiceProvider;
+use Modules\Promotion\Contracts\PromotionAction;
 use Modules\Promotion\Contracts\PromotionRule;
+use Plugin\PromotionRules\Domain\Actions\BuyXGetYAction;
+use Plugin\PromotionRules\Domain\Actions\FreeShippingAction;
 use Plugin\PromotionRules\Domain\Rules\CustomerHasTagsRule;
 use Plugin\PromotionRules\Domain\Rules\ExcludeOnSaleRule;
 use Plugin\PromotionRules\Domain\Rules\FirstOrderOnlyRule;
@@ -27,6 +30,8 @@ final class PromotionRulesServiceProvider extends PluginServiceProvider
     public function boot(): void
     {
         $this->translations($this->pluginPath('Resources/lang'), 'vani-promotion-rules');
+        $this->contribute(PromotionAction::TAG, BuyXGetYAction::class);
+        $this->contribute(PromotionAction::TAG, FreeShippingAction::class);
         $this->contribute(PromotionRule::TAG, MinOrderSubtotalRule::class);
         $this->contribute(PromotionRule::TAG, MinQuantityRule::class);
         $this->contribute(PromotionRule::TAG, InCollectionsRule::class);

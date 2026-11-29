@@ -6,6 +6,12 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## Extension API 1.58.0 — 2026-11-29
+
+- `ShippingPromotionAction` dùng tag `vani.promotion.actions` để đề xuất giảm phí của phương thức giao đã chọn. `PromotionContext` nhận thêm phí giao, kết quả giảm tiền hàng và cờ hoãn kiểm tra voucher khi chưa có thông tin giao hàng; `PromotionResult::shippingDiscount()` trả phần giảm phí giao.
+- `DescribesPromotionActionConfig` cho phép action đưa ví dụ JSON vào form của Admin. `vani.promotion-rules` dùng contract này cho `buy_x_get_y` và `free_shipping`.
+- `TotalsContext` và `Totals` giữ danh sách phương thức giao từ cùng lượt tính cước. Phương thức đã chọn trong báo giá hiển thị phí sau ưu đãi.
+
 ## Extension API 1.57.0 — 2026-11-29
 
 - Slot `vani.storefront.plp.card_badges.right` nhận dữ liệu thẻ sản phẩm và đặt nhãn hoặc nút bấm ở góc trên bên phải ảnh. Wishlist dùng slot này cho nút tim trên thẻ.

@@ -2,18 +2,18 @@
 
 > Trạng thái: **Partially Implemented**. Theo [ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md), khuyến mãi thuộc phạm vi toàn cửa hàng; giới hạn theo brand (nếu có) là rule điều kiện, không phải data scope.
 >
-> **Đã có:** module `modules/Promotion`: `promotions` (phạm vi cửa hàng, priority, `exclusive`/`combinable`, cần voucher hay tự động, giới hạn lượt, ngân sách, khung giờ, `lock_version`), `promotion_rules` (rule của plugin), `vouchers` (mã chữ hoa duy nhất, giới hạn lượt, hết hạn, bật/tắt), `promotion_usages`; `PromotionEngine` (đánh giá chỉ đọc; `recordUsage` bằng UPDATE có điều kiện; `revertUsage` idempotent), action `percent_off` / `amount_off`, extension point `PromotionRule` / `PromotionAction`, giá sàn `VANI_PROMOTION_MAX_DISCOUNT_BP` (mặc định 50%), Admin khuyến mãi/voucher cấp cửa hàng, concurrency test voucher.
+> **Đã có:** module `modules/Promotion`: `promotions` (phạm vi cửa hàng, priority, `exclusive`/`combinable`, cần voucher hay tự động, giới hạn lượt, ngân sách, khung giờ, `lock_version`), `promotion_rules` (rule của plugin), `vouchers` (mã chữ hoa duy nhất, giới hạn lượt, hết hạn, bật/tắt), `promotion_usages`; `PromotionEngine` (đánh giá chỉ đọc; `recordUsage` bằng UPDATE có điều kiện; `revertUsage` idempotent), action theo sản phẩm, đơn và phí giao, extension point `PromotionRule` / `PromotionAction`, giá sàn `VANI_PROMOTION_MAX_DISCOUNT_BP` (mặc định 50%), Admin khuyến mãi/voucher cấp cửa hàng, concurrency test voucher.
 >
-> **Khác thiết kế:** mỗi khuyến mãi **một action** (cột `action_type` + `action_config`). **Giới hạn hiện tại:** framework không có Admin tổng quát để cấu hình rule của từng plugin; rule cụ thể do plugin cung cấp ([commerce-kernel](../02-architecture/commerce-kernel.md)).
+> **Khác thiết kế:** mỗi khuyến mãi **một action** (cột `action_type` + `action_config`). **Cấu hình:** Admin nhập JSON cho rule và action do plugin cung cấp ([commerce-kernel](../02-architecture/commerce-kernel.md)).
 
 ## 1. Trách nhiệm
 
 | Core (`modules/Promotion`) | Plugin (ví dụ `vani.promotion-rules`) |
 |---|---|
-| Mô hình promotion: phạm vi, thời gian, ưu tiên, stacking, ngân sách, giới hạn lượt | Rule điều kiện cụ thể: BxGy, giảm theo **brand**/collection/danh mục, đơn đầu tiên, VIP, flash sale |
+| Mô hình promotion: phạm vi, thời gian, ưu tiên, stacking, ngân sách, giới hạn lượt | Điều kiện theo sản phẩm, **brand**, bộ sưu tập, danh mục, đơn đầu tiên hoặc nhóm khách |
 | Voucher: mã, sinh hàng loạt, giới hạn lượt, gán khách | Hành động đặc thù: tặng quà, đồng giá combo |
 | `PromotionEngine`: đánh giá rule, áp action, chống chồng, phân bổ | Admin UI cho rule của plugin |
-| Action primitive: `percent_off`, `amount_off` (trên dòng/đơn/phí ship) | |
+| Action giảm số tiền hoặc phần trăm trên dòng hoặc đơn, contract giảm phí giao | `buy_x_get_y`, `free_shipping` |
 | Ghi nhận sử dụng (usage) atomic, hoàn lượt khi huỷ đơn | |
 | `PromotionCalculator` trong totals pipeline | |
 
@@ -21,38 +21,10 @@ Không viết từng loại khuyến mãi vào Order/Checkout service (rule R1).
 
 ## 2. Contract
 
-```php
-namespace Modules\Promotion\Contracts;
-
-interface PromotionRule
-{
-    public function type(): string;                                  // 'buy_x_get_y', 'first_order', ...
-    public function configSchema(): array;                           // JSON Schema cho Admin
-    /** Trả về các dòng đủ điều kiện (rỗng = không áp dụng) */
-    public function evaluate(PromotionContext $context, RuleConfig $config): Eligibility;
-}
-
-interface PromotionAction
-{
-    public function type(): string;                                  // 'percent_off', 'amount_off', 'free_gift'...
-    public function configSchema(): array;
-    /** @return list<AdjustmentData> — luôn là Money, luôn ≤ 0 với giảm giá */
-    public function apply(PromotionContext $context, Eligibility $eligibility, ActionConfig $config): array;
-}
-
-final readonly class PromotionContext
-{
-    public function __construct(
-        public ?CustomerData $customer,       // null = khách vãng lai
-        public CartSnapshot $cart,            // dòng, giá, brandId, collection, category của từng dòng (brand là thuộc tính catalog)
-        public Money $subtotal,
-        public ?Money $shippingFee,
-        public array $voucherCodes,
-        public CarbonImmutable $now,
-        public array $attributes = [],        // plugin bổ sung qua hook (ví dụ mã giới thiệu, UTM)
-    ) {}
-}
-```
+- [`PromotionRule`](../../modules/Promotion/Contracts/PromotionRule.php) dùng tag `vani.promotion.rules`. `evaluate($context, $config, $candidates)` trả về tập dòng đủ điều kiện. Các rule được áp lần lượt lên kết quả của rule trước.
+- [`PromotionAction`](../../modules/Promotion/Contracts/PromotionAction.php) dùng tag `vani.promotion.actions`. `apply($remaining, $config, $currencyCode)` đề xuất giảm giá dưới dạng `Money` dương theo khoá dòng. Action cần số lượng hoặc sản phẩm triển khai `ContextualPromotionAction`. Action giảm phí giao triển khai `ShippingPromotionAction`.
+- Cả rule và action cung cấp `type()`, `label()` và `validateConfig()`. Action có thể triển khai `DescribesPromotionActionConfig` để hiển thị JSON mẫu trong Admin.
+- [`PromotionContext`](../../modules/Promotion/Contracts/Data/PromotionContext.php) chứa khách, tiền tệ, các dòng đã chọn, mã voucher, thời điểm và thuộc tính do plugin bổ sung. Bước phí giao truyền thêm phương thức và phí đã được báo.
 
 ## 3. Dữ liệu (Core)
 
@@ -65,19 +37,19 @@ vouchers(id, promotion_id, code UNIQUE, usage_limit, used_count, expires_at, sta
 promotion_usages(promotion_id, voucher_id NULL, order_id, customer_id NULL, discount_amount, status[applied|reverted])
 ```
 
-Nếu một `rule_type` thuộc plugin đang bị tắt thì promotion đó **không áp dụng** (engine bỏ qua và ghi log), không gây lỗi.
+Nếu rule hoặc action thuộc plugin đang tắt, engine bỏ qua khuyến mãi. Engine ghi log khi khuyến mãi dùng rule chưa đăng ký.
 
 ## 4. Flow đánh giá
 
 ```mermaid
 flowchart LR
-    A[PromotionContext] --> B[Lấy promotion đang hiệu lực<br/>của cửa hàng — cache]
+    A[PromotionContext] --> B[Lấy promotion đang hiệu lực<br/>của cửa hàng]
     B --> C[Lọc theo voucher, thời gian,<br/>giới hạn lượt, ngân sách]
     C --> D[Rule.evaluate]
     D --> E[Sắp theo priority;<br/>áp stacking]
-    E --> F[Action.apply → Adjustments]
-    F --> G[Kiểm tra giá sàn,<br/>tổng không âm]
-    G --> H[Phân bổ adjustment cấp đơn<br/>xuống dòng]
+    E --> F[Action đề xuất giảm theo dòng<br/>hoặc phí giao]
+    F --> G[Kiểm tra giá sàn, phí còn lại<br/>và ngân sách]
+    G --> H[Ghi nhận mức giảm trong kết quả]
 ```
 
 - **Stacking**: `exclusive` có priority cao nhất thắng và dừng; `combinable` cộng dồn theo thứ tự priority, mỗi action tính trên giá **sau** action trước.
@@ -98,6 +70,21 @@ flowchart LR
 - `ContextualPromotionAction` (mở rộng `PromotionAction`): `applyInContext(PromotionContext, $remaining, $config)` nhận số lượng, đơn giá và sản phẩm của từng dòng. Evaluator và `recheck()` gọi hàm này thay cho `apply()`; kết quả vẫn bị kẹp theo số tiền còn lại và giá sàn.
 - `ManagedPromotions`: plugin tạo/cập nhật khuyến mãi qua `sync(owner, key, ManagedPromotion)`, cùng validate rule/action, audit, lock version như Admin. Cột `promotions.managed_by`, `managed_key`, `managed_route`. Admin → Khuyến mãi hiện nhãn "Plugin", form chỉ xem, không xoá được; `remove()` xoá khi chưa có lượt dùng, đã dùng thì chuyển sang tắt để giữ lịch sử đơn.
 - Tham chiếu: `vani.bundles` — mỗi combo là một khuyến mãi cộng dồn với rule `bundle_complete` (`CartContentRule`) và action `bundle_percent` (giảm cho số bộ đủ món, SKU rẻ nhất trước).
+
+### Loại ưu đãi trong Admin
+
+| Loại | Phạm vi | Cách tính |
+|---|---|---|
+| `amount_off_product` | Sản phẩm / bộ sưu tập | `amount` trên mỗi đơn vị đủ điều kiện |
+| `amount_off_order` | Đơn | `amount` một lần, phân bổ trên toàn bộ tiền hàng |
+| `percent_off_product` | Sản phẩm / bộ sưu tập | `basis_points` trên số tiền còn lại của từng dòng đủ điều kiện, có thể giới hạn bằng `max_amount` |
+| `percent_off_order` | Đơn | `basis_points` trên tổng tiền hàng còn lại, có thể giới hạn bằng `max_amount`; làm tròn một lần rồi phân bổ |
+| `buy_x_get_y` | Sản phẩm / giỏ | Plugin chọn các đơn vị Y rẻ nhất có thể nhận sau khi dành đủ đơn vị X |
+| `free_shipping` | Giao hàng | Plugin giảm hết phí của phương thức đủ điều kiện đã được chọn |
+
+Với giảm theo sản phẩm, dùng các rule `in_products` hoặc `in_collections` của plugin để giới hạn dòng nhận ưu đãi. Với giảm trên đơn, các rule quyết định đơn có đủ điều kiện. Engine phân bổ giảm trên toàn bộ tiền hàng và dồn phần vượt giá sàn của một dòng sang các dòng còn đủ dư địa. Hai mã `amount_off` và `percent_off` tiếp tục dùng cách tính trước đây cho khuyến mãi đã lưu.
+
+Phí giao được báo sau khi tính giảm tiền hàng, nên ưu đãi tiền hàng có thứ tự trước ưu đãi giao hàng. Trong mỗi bước dùng priority như thường lệ. Ưu đãi tiền hàng độc quyền chặn ưu đãi phí giao. Ưu đãi phí giao độc quyền chỉ áp dụng khi chưa có ưu đãi nào. Mức giảm phí giao dùng chung quy trình kiểm voucher, giới hạn lượt và ngân sách. Có thể gắn voucher phí giao vào giỏ trước khi chọn phương thức hoặc nhập địa chỉ. Checkout kiểm tra lại theo cước thực tế. Đơn lưu phí giao sau giảm và một dòng điều chỉnh có `meta.target = shipping`. Huỷ một phần giữ phí giao đã chốt. Huỷ toàn đơn hoàn lượt và ngân sách.
 
 ## 5.1 Campaign (Implemented, 0.3.36)
 

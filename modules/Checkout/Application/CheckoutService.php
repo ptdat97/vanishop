@@ -67,7 +67,6 @@ final class CheckoutService implements Checkout, VoucherPreview
         private readonly Carts $carts,
         private readonly TotalsPipeline $pipeline,
         private readonly PaymentMethods $payments,
-        private readonly ShippingOptions $shipping,
         private readonly InventoryReservation $inventory,
         private readonly OrderWriter $orders,
         private readonly PromotionEngine $promotions,
@@ -89,7 +88,7 @@ final class CheckoutService implements Checkout, VoucherPreview
         $context = $this->context($cart, $request, $this->signedInCustomer());
         $totals = $this->pipeline->run($context);
 
-        return vani_filter('vani.service.checkout.quote', new CheckoutQuote($totals, $this->shipping->for($context), $this->payments->available($totals, $request), $cart->isCheckoutReady()), $request);
+        return vani_filter('vani.service.checkout.quote', new CheckoutQuote($totals, $totals->shippingOptions, $this->payments->available($totals, $request), $cart->isCheckoutReady()), $request);
     }
 
     public function forCart(CartKey $cart, array $codes): array
@@ -127,7 +126,8 @@ final class CheckoutService implements Checkout, VoucherPreview
                     $discount += $applied->total->amount;
                 }
             }
-            $results[] = new VoucherPreviewResult($code, Money::of($discount, $totals->currencyCode), $totals->discount, $rejection, in_array($code, $attached, true));
+            $shippingDiscount = $totals->promotions?->shippingDiscount($totals->currencyCode) ?? Money::zero($totals->currencyCode);
+            $results[] = new VoucherPreviewResult($code, Money::of($discount, $totals->currencyCode), $totals->discount->add($shippingDiscount), $rejection, in_array($code, $attached, true));
         }
 
         return $results;

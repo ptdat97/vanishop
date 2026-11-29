@@ -20,6 +20,7 @@ final readonly class TotalsContext
      * @param  list<Adjustment>  $adjustments
      * @param  list<string>  $voucherCodes
      * @param  array<string, mixed>  $attributes
+     * @param  list<ShippingOption>  $shippingOptions
      */
     public function __construct(
         public ?int $customerId,
@@ -33,6 +34,7 @@ final readonly class TotalsContext
         public ?ShippingOption $shipping = null,
         public ?PromotionResult $promotions = null,
         public array $attributes = [],
+        public array $shippingOptions = [],
     ) {}
 
     /**
@@ -41,19 +43,20 @@ final readonly class TotalsContext
     public function withLines(array $lines): self
     {
         return new self($this->customerId, $this->currencyCode, $lines, $this->adjustments, $this->voucherCodes,
-            $this->shippingMethod, $this->shippingAddress, $this->now, $this->shipping, $this->promotions, $this->attributes);
+            $this->shippingMethod, $this->shippingAddress, $this->now, $this->shipping, $this->promotions, $this->attributes, $this->shippingOptions);
     }
 
     public function withAdjustment(Adjustment $adjustment): self
     {
         return new self($this->customerId, $this->currencyCode, $this->lines, [...$this->adjustments, $adjustment], $this->voucherCodes,
-            $this->shippingMethod, $this->shippingAddress, $this->now, $this->shipping, $this->promotions, $this->attributes);
+            $this->shippingMethod, $this->shippingAddress, $this->now, $this->shipping, $this->promotions, $this->attributes, $this->shippingOptions);
     }
 
-    public function withShipping(?ShippingOption $shipping): self
+    /** @param  list<ShippingOption>|null  $options */
+    public function withShipping(?ShippingOption $shipping, ?array $options = null): self
     {
         return new self($this->customerId, $this->currencyCode, $this->lines, $this->adjustments, $this->voucherCodes,
-            $this->shippingMethod, $this->shippingAddress, $this->now, $shipping, $this->promotions, $this->attributes);
+            $this->shippingMethod, $this->shippingAddress, $this->now, $shipping, $this->promotions, $this->attributes, $options ?? $this->shippingOptions);
     }
 
     /**
@@ -62,13 +65,13 @@ final readonly class TotalsContext
     public function withVoucherCodes(array $voucherCodes): self
     {
         return new self($this->customerId, $this->currencyCode, $this->lines, $this->adjustments, $voucherCodes,
-            $this->shippingMethod, $this->shippingAddress, $this->now, $this->shipping, $this->promotions, $this->attributes);
+            $this->shippingMethod, $this->shippingAddress, $this->now, $this->shipping, $this->promotions, $this->attributes, $this->shippingOptions);
     }
 
     public function withPromotions(PromotionResult $promotions): self
     {
         return new self($this->customerId, $this->currencyCode, $this->lines, $this->adjustments, $this->voucherCodes,
-            $this->shippingMethod, $this->shippingAddress, $this->now, $this->shipping, $promotions, $this->attributes);
+            $this->shippingMethod, $this->shippingAddress, $this->now, $this->shipping, $promotions, $this->attributes, $this->shippingOptions);
     }
 
     public function money(int $amount): Money

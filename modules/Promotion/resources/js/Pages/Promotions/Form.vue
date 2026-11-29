@@ -14,7 +14,7 @@ import { codeOptions, labelOptions } from '@admin/options';
 import { dangerButton, inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import type { SharedProps } from '@admin/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
-import { ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 import type { PromotionLabels } from '../../labels';
 
 /**
@@ -36,7 +36,7 @@ const props = defineProps<{
         stacking: string;
         requires_voucher: boolean;
         action_type: string;
-        action_config: Record<string, number>;
+        action_config: Record<string, RuleValue>;
         usage_limit: number | null;
         recurrence: WeeklyWindow[] | null;
         usage_limit_per_customer: number | null;
@@ -54,7 +54,7 @@ const props = defineProps<{
     vouchersTotal: number;
     voucherFilters: { q: string };
     voucherPagination: { page: number; last_page: number; from: number | null; to: number | null; total: number; per_page: number } | null;
-    actions: Array<{ type: string; label: string }>;
+    actions: Array<{ type: string; label: string; config_example: Record<string, RuleValue> | null }>;
     ruleTypes: Array<{ type: string; label: string }>;
     stackings: string[];
 }>();
@@ -69,9 +69,9 @@ const voucherColumns = [
     { key: 'expires_at', label: t('promotion::admin.promotions_form.expired'), class: 'text-xs' },
     { key: 'actions', label: '', align: 'right' as const },
 ];
-const percent = ref(props.promotion?.action_config.basis_points ? props.promotion.action_config.basis_points / 100 : 10);
-const amount = ref(props.promotion?.action_config.amount ?? 50000);
-const maxAmount = ref<number | null>(props.promotion?.action_config.max_amount ?? null);
+const percent = ref(Number(props.promotion?.action_config.basis_points ?? 1000) / 100);
+const amount = ref(Number(props.promotion?.action_config.amount ?? 50000));
+const maxAmount = ref<number | null>(Number(props.promotion?.action_config.max_amount) || null);
 
 const { form, save } = useAdminForm({
     name: props.promotion?.name ?? '',
@@ -82,8 +82,8 @@ const { form, save } = useAdminForm({
     priority: props.promotion?.priority ?? 0,
     stacking: props.promotion?.stacking ?? 'combinable',
     requires_voucher: props.promotion?.requires_voucher ?? true,
-    action_type: props.promotion?.action_type ?? 'percent_off',
-    action_config: {} as Record<string, number>,
+    action_type: props.promotion?.action_type ?? 'percent_off_order',
+    action_config: {} as Record<string, RuleValue>,
     rules: [] as RuleInput[],
     usage_limit: props.promotion?.usage_limit ?? null,
     usage_limit_per_customer: props.promotion?.usage_limit_per_customer ?? null,
@@ -120,16 +120,41 @@ function collectRules(): boolean {
     return true;
 }
 
-watch([() => form.action_type, percent, amount, maxAmount], () => {
-    form.action_config = form.action_type === 'percent_off'
-        ? { basis_points: Math.round(Number(percent.value) * 100), ...(maxAmount.value ? { max_amount: Number(maxAmount.value) } : {}) }
-        : form.action_type === 'amount_off' ? { amount: Number(amount.value) } : {};
-}, { immediate: true });
+const percentageAction = computed(() => ['percent_off', 'percent_off_product', 'percent_off_order'].includes(form.action_type));
+const amountAction = computed(() => ['amount_off', 'amount_off_product', 'amount_off_order'].includes(form.action_type));
+const actionConfig = ref<Record<string, string>>(props.promotion ? {
+    [props.promotion.action_type]: JSON.stringify({ ...props.promotion.action_config }, null, 2),
+} : {});
+const actionExample = computed(() => JSON.stringify(props.actions.find((action) => action.type === form.action_type)?.config_example ?? {}, null, 2));
+const actionError = ref<string | null>(null);
+
+function collectActionConfig(): boolean {
+    actionError.value = null;
+    if (percentageAction.value) {
+        form.action_config = { basis_points: Math.round(Number(percent.value) * 100), ...(maxAmount.value ? { max_amount: Number(maxAmount.value) } : {}) };
+        return true;
+    }
+    if (amountAction.value) {
+        form.action_config = { amount: Number(amount.value) };
+        return true;
+    }
+    try {
+        const parsed: unknown = JSON.parse(actionConfig.value[form.action_type]?.trim() || '{}');
+        if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+            throw new Error();
+        }
+        form.action_config = parsed as Record<string, RuleValue>;
+        return true;
+    } catch {
+        actionError.value = t('promotion::admin.promotions_form.invalid_action_config');
+        return false;
+    }
+}
 
 const voucherForm = useForm({ code: '', prefix: '', count: null as number | null, usage_limit: 1 as number | null, expires_at: null as string | null });
 
 function submit(): void {
-    if (!collectRules()) {
+    if (!collectActionConfig() || !collectRules()) {
         return;
     }
 
@@ -183,14 +208,17 @@ function toggleVoucher(voucher: { id: number; status: string }): void {
         <FormField :label="t('promotion::admin.promotions_form.discount_type')" :error="form.errors.action_type">
             <Select v-model="form.action_type" :options="actionOptions" />
         </FormField>
-        <FormField v-if="form.action_type === 'percent_off' || (promotion?.managed && promotion.action_config.basis_points !== undefined)" :label="t('promotion::admin.promotions_form.discount_percentage')" :error="form.errors.action_config">
+        <FormField v-if="percentageAction" :label="t('promotion::admin.promotions_form.discount_percentage')" :error="form.errors.action_config">
             <input v-model.number="percent" :class="inputClass" type="number" step="0.01" min="0.01" max="100" />
         </FormField>
-        <FormField v-if="form.action_type === 'percent_off'" :label="t('promotion::admin.promotions_form.max_discount_symbol', { symbol })" :hint="t('promotion::admin.promotions_form.leave_empty_unlimited')">
+        <FormField v-if="percentageAction" :label="t('promotion::admin.promotions_form.max_discount_symbol', { symbol })" :hint="t('promotion::admin.promotions_form.leave_empty_unlimited')">
             <input v-model.number="maxAmount" :class="inputClass" type="number" min="1" />
         </FormField>
-        <FormField v-else-if="form.action_type === 'amount_off'" :label="t('promotion::admin.promotions_form.discount_amount_symbol', { symbol })" :error="form.errors.action_config">
+        <FormField v-else-if="amountAction" :label="form.action_type === 'amount_off_product' ? t('promotion::admin.promotions_form.unit_discount_amount', { symbol }) : t('promotion::admin.promotions_form.discount_amount_symbol', { symbol })" :error="form.errors.action_config">
             <input v-model.number="amount" :class="inputClass" type="number" min="1" />
+        </FormField>
+        <FormField v-else :label="t('promotion::admin.promotions_form.action_config')" :error="actionError ?? form.errors.action_config">
+            <textarea v-model="actionConfig[form.action_type]" :class="[inputClass, 'font-mono text-xs']" :placeholder="actionExample" rows="5" />
         </FormField>
         <FormField :label="t('promotion::admin.promotions_form.valid_from')" :error="form.errors.starts_at"><DateInput v-model="form.starts_at" with-time /></FormField>
         <FormField :label="t('promotion::admin.promotions_form.valid_until')" :error="form.errors.ends_at"><DateInput v-model="form.ends_at" with-time /></FormField>

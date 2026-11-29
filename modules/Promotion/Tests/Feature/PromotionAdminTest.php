@@ -62,7 +62,10 @@ it('tạo, sửa khuyến mãi với optimistic lock và audit', function () {
     $promotion = T::seed(fn () => Promotion::query()->sole());
 
     $this->get("{$this->base}/{$promotion->id}/edit")->assertInertia(fn (Assert $page) => $page->component('Promotion::Promotions/Form')
-        ->where('promotion.action_config.basis_points', 1500)->has('actions', 2));
+        ->where('promotion.action_config.basis_points', 1500)
+        ->where('actions', fn ($actions): bool => $actions->pluck('type')->all() === [
+            'percent_off_order', 'amount_off_order', 'percent_off_product', 'amount_off_product', 'percent_off', 'amount_off',
+        ]));
 
     $this->put("{$this->base}/{$promotion->id}", promotionPayload(['action_type' => 'amount_off', 'action_config' => ['amount' => 50_000], 'lock_version' => 0]))->assertSessionHasNoErrors();
     $this->put("{$this->base}/{$promotion->id}", promotionPayload(['lock_version' => 0]))->assertSessionHasErrors('lock_version');

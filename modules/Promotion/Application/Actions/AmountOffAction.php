@@ -11,7 +11,7 @@ use Modules\Shared\Domain\Money\Money;
 /**
  * Giảm một số tiền cho cả nhóm dòng đủ điều kiện, phân bổ theo tỷ trọng. Config: {amount: > 0 (minor unit)}.
  */
-final class AmountOffAction implements PromotionAction
+class AmountOffAction implements PromotionAction
 {
     public function type(): string
     {

@@ -22,6 +22,9 @@ final readonly class PromotionContext
         public array $voucherCodes,
         public int $now,
         public array $attributes = [],
+        public ?PromotionShipping $shipping = null,
+        public ?PromotionResult $merchandisePromotions = null,
+        public bool $deferShippingVouchers = false,
     ) {}
 
     public function subtotal(): Money

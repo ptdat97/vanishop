@@ -14,7 +14,10 @@ use Modules\Checkout\Contracts\TotalsCalculator;
  */
 final class ShippingCalculator implements TotalsCalculator
 {
-    public function __construct(private readonly ShippingOptions $options) {}
+    public function __construct(
+        private readonly ShippingOptions $options,
+        private readonly PromotionCalculator $promotions,
+    ) {}
 
     public function code(): string
     {
@@ -33,6 +36,10 @@ final class ShippingCalculator implements TotalsCalculator
             ? ($options[0] ?? null)
             : (array_values(array_filter($options, fn ($option): bool => $option->code === $context->shippingMethod))[0] ?? null);
 
-        return $context->withShipping($selected);
+        $context = $context->withShipping($selected, $options);
+
+        return $selected !== null && $selected->fee->isPositive()
+            ? $this->promotions->calculateShipping($context, $selected)
+            : $context;
     }
 }

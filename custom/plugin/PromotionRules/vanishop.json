@@ -4,11 +4,11 @@
         "vi": "Bộ điều kiện khuyến mãi",
         "en": "Promotion Rules Pack"
     },
-    "version": "0.5.0",
+    "version": "0.5.1",
     "kind": "promotion",
     "provider": "Plugin\\PromotionRules\\PromotionRulesServiceProvider",
     "requires": {
-        "extension_api": "^1.47",
+        "extension_api": "^1.58",
         "plugins": {}
     },
     "conflicts": [],

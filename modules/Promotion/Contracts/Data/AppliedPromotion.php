@@ -23,5 +23,6 @@ final readonly class AppliedPromotion
         public array $lineDiscounts,
         public Money $total,
         public ?array $recheckConfig = null,
+        public ?Money $shippingDiscount = null,
     ) {}
 }

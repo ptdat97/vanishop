@@ -39,6 +39,9 @@ return [
         'status' => 'Trạng thái',
     ],
     'promotions_form' => [
+        'action_config' => 'Cấu hình giảm giá (JSON)',
+        'invalid_action_config' => 'Nhập một đối tượng JSON hợp lệ.',
+        'unit_discount_amount' => 'Giảm mỗi sản phẩm (:symbol)',
         'managed_note' => 'Khuyến mãi này do plugin :owner quản lý. Sửa nội dung, lịch chạy và trạng thái tại màn hình của plugin.',
         'managed_open' => 'Mở màn hình của plugin',
         'add_condition' => 'Thêm điều kiện',

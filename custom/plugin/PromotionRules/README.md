@@ -1,6 +1,6 @@
 # vani.promotion-rules
 
-Plugin mở rộng bộ điều kiện áp dụng khuyến mãi cho VaniShop, minh hoạ extension point `vani.promotion.rules`.
+Plugin cung cấp điều kiện và cách tính giảm giá qua `vani.promotion.rules` và `vani.promotion.actions`.
 
 ## Các điều kiện hỗ trợ
 
@@ -14,15 +14,27 @@ Plugin mở rộng bộ điều kiện áp dụng khuyến mãi cho VaniShop, mi
 | `exclude_on_sale` | Không áp cho hàng đang giảm giá | `{}` | Bỏ dòng có giá sale/thành viên hoặc giá gạch |
 | `first_order_only` | Đơn hàng đầu tiên | `{"scope": "brand"}` | Chỉ áp dụng nếu khách chưa từng có đơn hợp lệ nào (không tính huỷ) |
 
+## Cách tính giảm giá
+
+| Mã | Cấu hình mẫu trong Admin |
+|---|---|
+| `buy_x_get_y` | `{"buy_product_ids":[12],"buy_quantity":2,"get_product_ids":[15],"get_quantity":1,"basis_points":10000,"max_applications":1}` |
+| `free_shipping` | `{"shipping_methods":["standard"],"max_shipping_fee":50000}` |
+
+- **Mua X nhận Y.** Khách thêm cả X và Y vào các dòng được chọn của giỏ. Có thể dùng chung sản phẩm cho hai nhóm, mỗi đơn vị chỉ đếm vào một nhóm. Engine chọn Y rẻ nhất trong các lựa chọn vẫn dành đủ X, sau đó giảm theo `basis_points` và trần giảm giá của cửa hàng. Dùng `10000` để đề xuất giảm toàn bộ giá Y. Bỏ `max_applications` để áp dụng cho mọi bộ đủ điều kiện. Khi huỷ một phần, engine kiểm tra lại với cấu hình đã lưu lúc đặt đơn.
+- **Miễn phí giao.** Bỏ `shipping_methods` để áp cho mọi phương thức. Bỏ `max_shipping_fee` để áp cho mọi mức phí. Có thể ghép thêm rule `min_order_subtotal` để xét ngưỡng tiền hàng còn lại sau giảm giá. Plugin giảm phí khi đã có cước giao dương.
+- Khi tạo ưu đãi giảm theo sản phẩm của Core, thêm rule `in_products` hoặc `in_collections` để chọn nhóm hàng.
+
 ## Cách cài & kích hoạt
 
 ```bash
 php artisan vani:plugin:install vani.promotion-rules
-php artisan vani:plugin:enable vani.promotion-rules                # phạm vi toàn bộ hệ thống
-php artisan vani:plugin:enable vani.promotion-rules --scope=brand:1 # hoặc theo brand cụ thể
+php artisan vani:plugin:enable vani.promotion-rules
 ```
 
-Khi được bật, các điều kiện trên tự động xuất hiện trong form tạo/sửa khuyến mãi tại trang Admin.
+Nếu plugin đã được cài, chạy `php artisan vani:plugin:upgrade vani.promotion-rules` để nâng lên 0.5.1.
+
+Khi được bật, các điều kiện và cách tính giảm giá tự động xuất hiện trong form tạo/sửa khuyến mãi tại trang Admin.
 
 ## Kiểm tra lại khi khách bớt hàng (0.2.0, Core 0.3.31)
 

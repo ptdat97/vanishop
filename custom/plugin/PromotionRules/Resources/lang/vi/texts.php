@@ -3,6 +3,17 @@
 // Chuỗi hiển thị từ server (ADR-049): nhãn định nghĩa, thông báo, lỗi — đọc bằng __('<namespace>::texts.<mục>.<khoá>').
 
 return [
+    'buy_x_get_y' => [
+        'label' => 'Mua X nhận Y',
+        'product_ids' => ':field cần danh sách ID sản phẩm.',
+        'quantity' => ':field phải là số nguyên dương.',
+        'basis_points' => 'basis_points phải trong khoảng 1–10000. Dùng 10000 để tặng Y.',
+    ],
+    'free_shipping' => [
+        'label' => 'Miễn phí vận chuyển',
+        'shipping_methods' => 'shipping_methods cần danh sách mã phương thức giao hàng.',
+        'max_shipping_fee' => 'max_shipping_fee phải là số nguyên dương.',
+    ],
     'customer_has_tags_rule' => [
         'customer_has_tag' => 'Khách có tag',
         'enter_least_one_tag_tags' => 'Nhập ít nhất một tag (tags).',

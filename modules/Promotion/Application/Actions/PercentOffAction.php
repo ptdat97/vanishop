@@ -11,7 +11,7 @@ use Modules\Shared\Domain\Money\Money;
 /**
  * Giảm theo % trên từng dòng đủ điều kiện. Config: {basis_points: 1..10000 (1000 = 10%), max_amount?: tổng giảm tối đa (minor unit, 0.5.109)}.
  */
-final class PercentOffAction implements PromotionAction
+class PercentOffAction implements PromotionAction
 {
     public function type(): string
     {

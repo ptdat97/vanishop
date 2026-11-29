@@ -39,6 +39,9 @@ return [
         'status' => 'Status',
     ],
     'promotions_form' => [
+        'action_config' => 'Discount configuration (JSON)',
+        'invalid_action_config' => 'Enter a valid JSON object.',
+        'unit_discount_amount' => 'Discount per item (:symbol)',
         'managed_note' => 'This promotion is managed by plugin :owner. Edit content, schedule and status on the plugin screen.',
         'managed_open' => 'Open plugin screen',
         'add_condition' => 'Add condition',

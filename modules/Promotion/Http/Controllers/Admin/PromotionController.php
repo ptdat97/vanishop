@@ -16,6 +16,7 @@ use Modules\Promotion\Application\AdminQueries;
 use Modules\Promotion\Application\PromotionRegistry;
 use Modules\Promotion\Application\PromotionService;
 use Modules\Promotion\Contracts\ContextualPromotionAction;
+use Modules\Promotion\Contracts\DescribesPromotionActionConfig;
 use Modules\Promotion\Contracts\PromotionAction;
 use Modules\Promotion\Domain\Stacking;
 use Modules\Promotion\Http\Requests\PromotionRequest;
@@ -36,13 +37,15 @@ final class PromotionController
         return redirect()->route('admin.promotion.promotions.index');
     }
 
-    public function index(Request $request, AdminScreen $screen): Response
+    public function index(Request $request, AdminScreen $screen, PromotionRegistry $registry): Response
     {
         Gate::authorize('promotion.view');
         $extensionFilters = array_filter((array) $request->query('ext', []), 'is_string');
         $extensionIds = $screen->filterIds('promotion', $extensionFilters);
         $sort = ListSort::fromRequest($request, ['name' => 'name', 'period' => 'starts_at', 'usage' => 'usage_count']);
         $promotions = $this->queries->promotions($extensionIds, $sort);
+
+        $actions = $registry->actions();
 
         return Inertia::render('Promotion::Promotions/Index', [
             'baseUrl' => route('admin.promotion.promotions.index'),
@@ -57,6 +60,7 @@ final class PromotionController
                 'status' => $promotion->status,
                 'running' => $promotion->isRunningAt(now()->getTimestamp()),
                 'action_type' => $promotion->action_type,
+                'action_label' => ($actions[$promotion->action_type] ?? null)?->label(),
                 'action_config' => $promotion->action_config,
                 'requires_voucher' => $promotion->requires_voucher,
                 'stacking' => $promotion->stacking->value,
@@ -153,6 +157,7 @@ final class PromotionController
     private function form(?Promotion $promotion, PromotionRegistry $registry, ?Request $request): Response
     {
         $actions = array_filter($registry->actions(), fn (PromotionAction $action): bool => ! $action instanceof ContextualPromotionAction
+            || $action instanceof DescribesPromotionActionConfig
             || $action->type() === $promotion?->action_type);
         $voucherQuery = trim((string) $request?->query('voucher_q', ''));
         $vouchers = $promotion?->vouchers()
@@ -190,7 +195,11 @@ final class PromotionController
                 'page' => $vouchers->currentPage(), 'last_page' => $vouchers->lastPage(), 'from' => $vouchers->firstItem(),
                 'to' => $vouchers->lastItem(), 'total' => $vouchers->total(), 'per_page' => $vouchers->perPage(),
             ],
-            'actions' => array_map(fn (PromotionAction $action): array => ['type' => $action->type(), 'label' => $action->label()], array_values($actions)),
+            'actions' => array_map(fn (PromotionAction $action): array => [
+                'type' => $action->type(),
+                'label' => $action->label(),
+                'config_example' => $action instanceof DescribesPromotionActionConfig ? $action->configExample() : null,
+            ], array_values($actions)),
             'ruleTypes' => array_map(fn ($rule): array => ['type' => $rule->type(), 'label' => $rule->label()], array_values($registry->rules())),
             'stackings' => array_column(Stacking::cases(), 'value'),
         ]);

@@ -133,3 +133,28 @@ it('ghi nhận sử dụng có điều kiện: hết lượt thì ném lỗi; ho
         ->and($promotion->fresh()->budget_used_amount)->toBe(0)
         ->and(DB::table('promotion_usages')->where('order_id', 1001)->value('status'))->toBe('reverted');
 });
+
+it('phân biệt giảm theo số lượng sản phẩm và giảm một lần trên cả đơn', function (string $type, array $config, array $expected) {
+    C::promotion(['action_type' => $type, 'action_config' => $config]);
+    $context = new PromotionContext(null, 'VND', [
+        new PromotionLine(1, null, 10, 3, Money::vnd(1001), Money::vnd(3003)),
+        new PromotionLine(2, null, 11, 1, Money::vnd(1001), Money::vnd(1001)),
+    ], [], now()->getTimestamp());
+
+    expect($this->engine->evaluate($context)->discountByLine())->toBe($expected);
+})->with([
+    'amount per unit' => ['amount_off_product', ['amount' => 100], [1 => 300, 2 => 100]],
+    'amount per order' => ['amount_off_order', ['amount' => 100], [1 => 75, 2 => 25]],
+    'percentage rounded per line' => ['percent_off_product', ['basis_points' => 1250], [1 => 375, 2 => 125]],
+    'percentage rounded on the order' => ['percent_off_order', ['basis_points' => 1250], [1 => 376, 2 => 125]],
+]);
+
+it('chuyển phần giảm cấp đơn vượt giá sàn sang dòng còn dư địa', function () {
+    C::promotion(['action_type' => 'amount_off_order', 'action_config' => ['amount' => 100_000]]);
+    $context = new PromotionContext(null, 'VND', [
+        new PromotionLine(1, null, 10, 1, Money::vnd(200_000), Money::vnd(200_000), compareAt: Money::vnd(400_000)),
+        new PromotionLine(2, null, 11, 1, Money::vnd(300_000), Money::vnd(300_000)),
+    ], [], now()->getTimestamp());
+
+    expect($this->engine->evaluate($context)->discountByLine())->toBe([2 => 100_000]);
+});

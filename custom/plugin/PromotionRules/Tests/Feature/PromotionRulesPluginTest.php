@@ -1,9 +1,11 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Contracts\CollectionDirectory;
 use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Persistence\Models\Category;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
+use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Application\CustomerSegmentService;
 use Modules\Customer\Contracts\Customers;
 use Modules\Customer\Persistence\Models\Customer;
@@ -11,10 +13,13 @@ use Modules\Customer\Persistence\Models\CustomerGroup;
 use Modules\Extension\Application\Plugins\PluginActivation;
 use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Ordering\Contracts\OrderReader;
+use Modules\Ordering\Persistence\Models\Order;
 use Modules\Promotion\Application\PromotionRegistry;
 use Modules\Promotion\Contracts\Data\Eligibility;
 use Modules\Promotion\Contracts\Data\PromotionContext;
 use Modules\Promotion\Contracts\Data\PromotionLine;
+use Modules\Promotion\Contracts\Data\PromotionShipping;
+use Modules\Promotion\Contracts\PromotionEngine;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Domain\Money\Money;
@@ -29,6 +34,8 @@ use Plugin\PromotionRules\Domain\Rules\InProductsRule;
 use Plugin\PromotionRules\Domain\Rules\MinOrderSubtotalRule;
 use Plugin\PromotionRules\Domain\Rules\MinQuantityRule;
 use Plugin\PromotionRules\PromotionRulesServiceProvider;
+
+require_once __DIR__.'/../../../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
 beforeEach(function () {
     $this->brand = Brand::factory()->create(['slug' => 'brand-promo']);
@@ -234,8 +241,145 @@ it('tích hợp: plugin đăng ký rule vào PromotionRegistry chỉ khi đượ
     };
 
     installPromotionRules(enable: false);
-    expect($types())->not->toContain('min_order_subtotal', 'min_quantity', 'in_collections', 'first_order_only', 'in_brands');
+    expect($types())->not->toContain('min_order_subtotal', 'min_quantity', 'in_collections', 'first_order_only', 'in_brands')
+        ->and(array_keys(app(PromotionRegistry::class)->actions()))->not->toContain('buy_x_get_y', 'free_shipping');
 
     app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(PluginManager::class)->enable('vani.promotion-rules'));
-    expect($types())->toContain('min_order_subtotal', 'min_quantity', 'in_collections', 'first_order_only', 'in_brands', 'in_products', 'in_categories', 'exclude_on_sale');
+    expect($types())->toContain('min_order_subtotal', 'min_quantity', 'in_collections', 'first_order_only', 'in_brands', 'in_products', 'in_categories', 'exclude_on_sale')
+        ->and(array_keys(app(PromotionRegistry::class)->actions()))->toContain('buy_x_get_y', 'free_shipping');
 });
+
+it('Admin lưu cấu hình action plugin dạng JSON và kiểm tra cấu hình sai', function () {
+    installPromotionRules();
+    $this->actingAs(T::staff(['admin.access', 'promotion.view', 'promotion.manage']), 'staff');
+    $buy = [
+        'buy_product_ids' => [12], 'buy_quantity' => 2,
+        'get_product_ids' => [15], 'get_quantity' => 1, 'basis_points' => 5000,
+    ];
+    $payload = [
+        'name' => 'Ưu đãi', 'status' => 'active', 'priority' => 0, 'stacking' => 'combinable', 'requires_voucher' => false,
+        'action_type' => 'buy_x_get_y', 'action_config' => $buy,
+    ];
+    $base = '/admin/promotion/promotions';
+    $this->postJson($base, $payload)->assertRedirect();
+    $this->postJson($base, array_replace($payload, ['action_config' => array_replace($buy, ['get_quantity' => 0])]))
+        ->assertUnprocessable()->assertJsonValidationErrors('action_config');
+    $this->postJson($base, array_replace($payload, ['action_type' => 'free_shipping', 'action_config' => (object) []]))->assertRedirect();
+
+    expect(DB::table('promotions')->pluck('action_config', 'action_type')->map(fn (string $config): array => json_decode($config, true))->all())
+        ->toBe(['buy_x_get_y' => $buy, 'free_shipping' => []]);
+});
+
+it('giảm theo sản phẩm hoặc collection qua rule plugin, còn giảm cấp đơn phân bổ trên toàn bộ đơn', function (string $type, string $rule, array $config, array $expected) {
+    installPromotionRules();
+    app()->instance(CollectionDirectory::class, new class implements CollectionDirectory
+    {
+        public function slugsForProducts(array $productIds): array
+        {
+            return [10 => ['featured'], 11 => ['regular']];
+        }
+    });
+    $promotion = C::promotion(['action_type' => $type, 'action_config' => $config]);
+    T::seed(fn () => $promotion->rules()->create([
+        'rule_type' => $rule,
+        'config' => $rule === 'in_products' ? ['product_ids' => [10]] : ['slugs' => ['featured']],
+    ]));
+    $result = app(PromotionEngine::class)->evaluate(makeContext([
+        makeLine(1, null, 10, 2, 100_000),
+        makeLine(2, null, 11, 1, 300_000),
+    ], null));
+
+    expect($result->discountByLine())->toBe($expected);
+})->with([
+    'fixed amount on selected products' => ['amount_off_product', 'in_products', ['amount' => 20_000], [1 => 40_000]],
+    'percentage on selected collections' => ['percent_off_product', 'in_collections', ['basis_points' => 2000], [1 => 40_000]],
+    'order discount with product eligibility' => ['amount_off_order', 'in_products', ['amount' => 50_000], [1 => 20_000, 2 => 30_000]],
+]);
+
+it('Buy X Get Y dùng đơn vị riêng cho X và Y, chọn Y rẻ nhất và tính lại khi khách bớt X', function () {
+    installPromotionRules();
+    $promotion = C::promotion(['action_type' => 'buy_x_get_y', 'action_config' => [
+        'buy_product_ids' => [10, 11], 'buy_quantity' => 2,
+        'get_product_ids' => [11, 12], 'get_quantity' => 1,
+        'basis_points' => 10_000, 'max_applications' => 1,
+    ]]);
+    $x = makeLine(1, null, 10, 2, 100_000);
+    $overlap = makeLine(2, null, 11, 1, 60_000);
+    $y = makeLine(3, null, 12, 2, 80_000);
+    $engine = app(PromotionEngine::class);
+
+    $result = $engine->evaluate(makeContext([$x, $overlap, $y], null));
+    expect($result->discountByLine())->toBe([2 => 30_000]); // Giá sàn 50% của cửa hàng.
+
+    DB::transaction(fn () => $engine->recordUsage(1001, null, 'VND', $result));
+    $promotion->update(['action_config' => ['buy_quantity' => 999]]);
+    $rechecked = $engine->recheck(makeContext([makeLine(1, null, 10, 1, 100_000), $overlap, $y], null), [$promotion->id], 1001);
+    expect(array_keys($rechecked[$promotion->id]))->toBe([3])
+        ->and($rechecked[$promotion->id][3]->amount)->toBe(80_000)
+        ->and($engine->recheck(makeContext([$overlap, $y], null), [$promotion->id], 1001))->toBe([$promotion->id => []]);
+});
+
+it('voucher miễn phí giao giảm phí ở báo giá và đặt đơn, hoàn lượt và ngân sách khi huỷ', function () {
+    installPromotionRules();
+    ['s' => $variant] = C::store();
+    config(['vani.shipping-flat-rate.fee' => 30_000, 'vani.shipping-flat-rate.free_over' => null]);
+    $promotion = C::promotion(['action_type' => 'free_shipping', 'action_config' => [
+        'shipping_methods' => ['standard'], 'max_shipping_fee' => 20_000,
+    ], 'budget_amount' => 30_000], ['FREESHIP' => 1]);
+    C::promotion(['action_type' => 'percent_off_order', 'action_config' => ['basis_points' => 1000]]);
+    $created = $this->postJson('/api/storefront/v1/carts')->assertCreated();
+    $headers = ['X-Vani-Cart-Token' => $created->json('meta.token')];
+    $cart = $created->json('data.id');
+    $this->postJson("/api/storefront/v1/carts/{$cart}/lines", ['variant_id' => $variant->id, 'quantity' => 1], $headers)->assertOk();
+    $base = "/api/storefront/v1/checkout/{$cart}";
+    $this->putJson("/api/storefront/v1/carts/{$cart}/vouchers", ['voucher_codes' => ['FREESHIP']], $headers)->assertOk();
+    $request = C::orderPayload();
+
+    $this->postJson("{$base}/quote", $request, $headers)->assertOk()
+        ->assertJsonPath('data.shipping_fee.amount', 30_000)
+        ->assertJsonPath('data.rejected_vouchers.0.code', 'FREESHIP');
+    $promotion->update(['action_config' => ['shipping_methods' => ['standard'], 'max_shipping_fee' => 30_000]]);
+
+    $this->postJson("{$base}/quote", $request, $headers)->assertOk()
+        ->assertJsonPath('data.shipping_fee.amount', 0)
+        ->assertJsonPath('data.shipping_options.0.fee.amount', 0)
+        ->assertJsonPath('data.discount.amount', 30_000)
+        ->assertJsonPath('data.total.amount', 270_000)
+        ->assertJsonPath('data.rejected_vouchers', []);
+    expect($promotion->fresh()->budget_used_amount)->toBe(0);
+
+    $this->postJson("{$base}/orders", $request + ['expected_total' => 270_000], [...$headers, 'Idempotency-Key' => "free-shipping-{$cart}"])->assertCreated();
+    $order = Order::query()->sole();
+    $adjustment = DB::table('order_adjustments')->where('order_id', $order->id)->where('code', 'FREESHIP')->sole();
+    expect($order->shipping_amount)->toBe(0)
+        ->and($order->discount_amount)->toBe(30_000)
+        ->and($order->total_amount)->toBe(270_000)
+        ->and((int) $adjustment->amount)->toBe(-30_000)
+        ->and(json_decode($adjustment->meta, true)['target'])->toBe('shipping')
+        ->and($promotion->fresh()->budget_used_amount)->toBe(30_000)
+        ->and($promotion->vouchers()->sole()->used_count)->toBe(1);
+
+    $this->actingAs(T::staff(['admin.access', 'orders.view', 'orders.manage', 'orders.cancel']), 'staff');
+    $this->post("/admin/orders/orders/{$order->id}/cancel", ['reason' => 'Khách đổi ý'])->assertSessionHasNoErrors();
+    expect($promotion->fresh()->budget_used_amount)->toBe(0)
+        ->and($promotion->vouchers()->sole()->used_count)->toBe(0);
+});
+
+it('voucher miễn phí giao cần cước dương, đúng phương thức và không vượt phí tối đa', function (?int $fee, string $method) {
+    installPromotionRules();
+    C::promotion(['action_type' => 'free_shipping', 'action_config' => [
+        'shipping_methods' => ['standard'], 'max_shipping_fee' => 30_000,
+    ]], ['FREESHIP' => 1]);
+    $result = app(PromotionEngine::class)->evaluate(new PromotionContext(
+        null, 'VND', [makeLine(1, null, 12, 1, 100_000)], ['FREESHIP'], now()->getTimestamp(),
+        shipping: $fee === null ? null : new PromotionShipping($method, Money::vnd($fee)),
+    ));
+
+    expect($result->applied)->toBe([])
+        ->and($result->rejectedVouchers[0]->reason)->toBe('not_applicable');
+})->with([
+    'no selected rate' => [null, 'standard'],
+    'already free' => [0, 'standard'],
+    'unsupported method' => [30_000, 'express'],
+    'above maximum fee' => [40_000, 'standard'],
+]);

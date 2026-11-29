@@ -19,6 +19,7 @@ final readonly class Totals
      * @param  list<TotalsLine>  $lines
      * @param  list<Adjustment>  $adjustments
      * @param  list<VoucherRejection>  $rejectedVouchers
+     * @param  list<ShippingOption>  $shippingOptions
      */
     public function __construct(
         public string $currencyCode,
@@ -31,6 +32,7 @@ final readonly class Totals
         public Money $grandTotal,
         public array $rejectedVouchers,
         public ?PromotionResult $promotions = null,
+        public array $shippingOptions = [],
     ) {}
 
     public function shippingFee(): Money

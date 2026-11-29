@@ -1,4 +1,4 @@
-Extension API 1.57.0
+Extension API 1.58.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -145,14 +145,16 @@ class Modules\Checkout\Contracts\Data\CheckoutRequest
 class Modules\Checkout\Contracts\Data\ShippingOption
   __construct(string $code, string $label, Modules\Shared\Domain\Money\Money $fee, string $source = 'core')
 class Modules\Checkout\Contracts\Data\Totals
-  __construct(string $currencyCode, array $lines, array $adjustments, Modules\Shared\Domain\Money\Money $subtotal, Modules\Shared\Domain\Money\Money $discount, ?Modules\Checkout\Contracts\Data\ShippingOption $shipping, Modules\Shared\Domain\Money\Money $tax, Modules\Shared\Domain\Money\Money $grandTotal, array $rejectedVouchers, ?Modules\Promotion\Contracts\Data\PromotionResult $promotions = NULL)
+  __construct(string $currencyCode, array $lines, array $adjustments, Modules\Shared\Domain\Money\Money $subtotal, Modules\Shared\Domain\Money\Money $discount, ?Modules\Checkout\Contracts\Data\ShippingOption $shipping, Modules\Shared\Domain\Money\Money $tax, Modules\Shared\Domain\Money\Money $grandTotal, array $rejectedVouchers, ?Modules\Promotion\Contracts\Data\PromotionResult $promotions = NULL, array $shippingOptions = array (
+))
   shippingFee(): Modules\Shared\Domain\Money\Money
 class Modules\Checkout\Contracts\Data\TotalsContext
   __construct(?int $customerId, string $currencyCode, array $lines, array $adjustments, array $voucherCodes, ?string $shippingMethod, ?array $shippingAddress, int $now, ?Modules\Checkout\Contracts\Data\ShippingOption $shipping = NULL, ?Modules\Promotion\Contracts\Data\PromotionResult $promotions = NULL, array $attributes = array (
+), array $shippingOptions = array (
 ))
   withLines(array $lines): self
   withAdjustment(Modules\Checkout\Contracts\Data\Adjustment $adjustment): self
-  withShipping(?Modules\Checkout\Contracts\Data\ShippingOption $shipping): self
+  withShipping(?Modules\Checkout\Contracts\Data\ShippingOption $shipping, ?array $options = NULL): self
   withVoucherCodes(array $voucherCodes): self
   withPromotions(Modules\Promotion\Contracts\Data\PromotionResult $promotions): self
   money(int $amount): Modules\Shared\Domain\Money\Money
@@ -200,6 +202,7 @@ interface Modules\Customer\Contracts\CustomerSegments
   assignGroup(int $customerId, ?int $groupId, string $source): void
 interface Modules\Customer\Contracts\Customers
   find(int $customerId): ?Modules\Customer\Contracts\Data\CustomerData
+  idByPhone(string $e164): ?int
   resolveForCheckout(string $phone, string $fullName, ?string $email): int
   hasConsent(int $customerId, string $channel, string $purpose): bool
 class Modules\Customer\Contracts\Data\CustomerContact
@@ -896,7 +899,7 @@ class Modules\Promotion\Contracts\Data\ManagedPromotionUsage
   __construct(int $promotionId, int $usageCount, int $discountAmount)
 class Modules\Promotion\Contracts\Data\PromotionContext
   __construct(?int $customerId, string $currencyCode, array $lines, array $voucherCodes, int $now, array $attributes = array (
-))
+), ?Modules\Promotion\Contracts\Data\PromotionShipping $shipping = NULL, ?Modules\Promotion\Contracts\Data\PromotionResult $merchandisePromotions = NULL, bool $deferShippingVouchers = false)
   subtotal(): Modules\Shared\Domain\Money\Money
   line(int $key): ?Modules\Promotion\Contracts\Data\PromotionLine
 class Modules\Promotion\Contracts\Data\PromotionLine
@@ -907,10 +910,15 @@ class Modules\Promotion\Contracts\Data\PromotionResult
   __construct(array $applied, array $rejectedVouchers)
   discountByLine(): array
   total(string $currencyCode): Modules\Shared\Domain\Money\Money
+  shippingDiscount(string $currencyCode): Modules\Shared\Domain\Money\Money
+class Modules\Promotion\Contracts\Data\PromotionShipping
+  __construct(string $method, Modules\Shared\Domain\Money\Money $fee)
 class Modules\Promotion\Contracts\Data\VoucherData
   __construct(int $id, int $promotionId, string $code, ?int $customerId, ?int $usageLimit, int $usedCount, ?int $expiresAt, bool $active)
 class Modules\Promotion\Contracts\Data\VoucherRejection
   __construct(string $code, string $reason, ?string $hint = NULL, ?Modules\Shared\Domain\Money\Money $shortfall = NULL)
+interface Modules\Promotion\Contracts\DescribesPromotionActionConfig
+  configExample(): array
 interface Modules\Promotion\Contracts\ExplainsIneligibility
   explain(Modules\Promotion\Contracts\Data\PromotionContext $context, array $config, Modules\Promotion\Contracts\Data\Eligibility $candidates): ?Modules\Promotion\Contracts\Data\Ineligibility
 interface Modules\Promotion\Contracts\ManagedPromotions
@@ -930,10 +938,13 @@ interface Modules\Promotion\Contracts\PromotionRule
   label(): string
   validateConfig(array $config): array
   evaluate(Modules\Promotion\Contracts\Data\PromotionContext $context, array $config, Modules\Promotion\Contracts\Data\Eligibility $candidates): Modules\Promotion\Contracts\Data\Eligibility
+interface Modules\Promotion\Contracts\ShippingPromotionAction
+  applyToShipping(Modules\Promotion\Contracts\Data\PromotionContext $context, Modules\Shared\Domain\Money\Money $remainingFee, array $config): Modules\Shared\Domain\Money\Money
 interface Modules\Promotion\Contracts\Vouchers
   create(int $promotionId, string $code, ?int $usageLimit = NULL, ?int $expiresAt = NULL, ?int $customerId = NULL): int
   generate(int $promotionId, string $prefix, int $count, ?int $usageLimit = NULL, ?int $expiresAt = NULL, ?int $customerId = NULL): array
   ofPromotion(int $promotionId): array
+  issuedCustomerIds(int $promotionId, array $customerIds): array
   forCustomer(int $customerId): array
   setActive(int $voucherId, bool $active): void
   remove(int $voucherId): void

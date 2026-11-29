@@ -3,6 +3,17 @@
 // Chuỗi hiển thị từ server (ADR-049): nhãn định nghĩa, thông báo, lỗi — đọc bằng __('<namespace>::texts.<mục>.<khoá>').
 
 return [
+    'buy_x_get_y' => [
+        'label' => 'Buy X Get Y',
+        'product_ids' => ':field requires a list of product IDs.',
+        'quantity' => ':field must be a positive integer.',
+        'basis_points' => 'basis_points must be between 1 and 10000. Use 10000 for a free item.',
+    ],
+    'free_shipping' => [
+        'label' => 'Free shipping',
+        'shipping_methods' => 'shipping_methods requires a list of shipping method codes.',
+        'max_shipping_fee' => 'max_shipping_fee must be a positive integer.',
+    ],
     'customer_has_tags_rule' => [
         'customer_has_tag' => 'Customer has tag',
         'enter_least_one_tag_tags' => 'Enter at least one tag (tags).',

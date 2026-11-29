@@ -36,6 +36,18 @@ final readonly class PromotionResult
 
     public function total(string $currencyCode): Money
     {
-        return Money::of(array_sum($this->discountByLine()), $currencyCode);
+        return Money::of(array_sum($this->discountByLine()), $currencyCode)->add($this->shippingDiscount($currencyCode));
+    }
+
+    public function shippingDiscount(string $currencyCode): Money
+    {
+        $total = Money::zero($currencyCode);
+        foreach ($this->applied as $promotion) {
+            if ($promotion->shippingDiscount !== null) {
+                $total = $total->add($promotion->shippingDiscount);
+            }
+        }
+
+        return $total;
     }
 }
