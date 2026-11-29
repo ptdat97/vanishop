@@ -53,14 +53,14 @@ beforeEach(function () {
 
 afterEach(fn () => File::deleteDirectory($this->assets));
 
-it('thẻ sản phẩm hiện nút tim có nhãn trợ năng trong hook thao tác', function () {
+it('thẻ sản phẩm hiện nút tim có nhãn trợ năng trong slot phía phải ảnh', function () {
     $this->get('/tim-kiem?q=dam')->assertOk()->assertSeeInOrder([
-        'class="vani-product-card-link"',
-        'data-slot="vani.storefront.plp.card.actions"',
+        'data-slot="vani.storefront.plp.card_badges.right"',
         'data-vani-wishlist="'.$this->product->id.'"',
         'data-vani-wishlist-button',
         'data-vani-wishlist-label',
         'Yêu thích',
+        'class="vani-product-card-link"',
     ], false);
 });
 

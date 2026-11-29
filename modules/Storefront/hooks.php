@@ -33,7 +33,14 @@ return [
         'visibility' => 'public',
         'since' => '0.3',
         'args' => ['product' => 'array<string, mixed> (một phần tử ProductViews::listing items)'],
-        'description' => 'Nhãn trên thẻ sản phẩm ở danh sách ("Mới", "Freeship").',
+        'description' => 'Nhãn phía trái ảnh trên thẻ sản phẩm ở danh sách ("Mới", "Freeship").',
+    ],
+    'vani.storefront.plp.card_badges.right' => [
+        'type' => 'slot',
+        'visibility' => 'public',
+        'since' => '0.5.119',
+        'args' => ['product' => 'array<string, mixed> (một phần tử ProductViews::listing items)'],
+        'description' => 'Góc trên bên phải ảnh trên thẻ sản phẩm, hỗ trợ nhãn và nút bấm (yêu thích).',
     ],
     'vani.storefront.pdp.after_title' => [
         'type' => 'slot',
@@ -41,6 +48,13 @@ return [
         'since' => '0.3',
         'args' => ['product' => 'array<string, mixed> (ProductViews::detail)'],
         'description' => 'Dưới tên sản phẩm (đánh giá sao).',
+    ],
+    'vani.storefront.pdp.badges' => [
+        'type' => 'slot',
+        'visibility' => 'public',
+        'since' => '0.5.119',
+        'args' => ['product' => 'array<string, mixed> (ProductViews::detail)'],
+        'description' => 'Hàng nhãn dưới tên sản phẩm trên trang chi tiết.',
     ],
     'vani.storefront.pdp.before_gallery' => [
         'type' => 'slot',

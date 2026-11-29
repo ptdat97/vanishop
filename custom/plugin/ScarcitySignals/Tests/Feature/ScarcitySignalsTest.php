@@ -73,15 +73,19 @@ it('"Đã bán N trong X ngày": số từ đơn đã thu tiền/đã giao; dư�
     expect(($this->extension)())->toBeNull();
 });
 
-it('nhãn "Sắp hết" ở thẻ sản phẩm theo tổng số bán được của mọi size; còn nhiều hoặc tắt thì không có', function () {
+it('nhãn "Sắp hết" trên thẻ và trang sản phẩm theo tổng số bán được của mọi size; còn nhiều hoặc tắt thì không có', function () {
     $search = fn () => $this->get('/tim-kiem?q='.urlencode('Đầm'))->assertOk()->getContent();
+    $detail = fn () => $this->get('/san-pham/'.$this->product->slug)->assertOk();
     expect($search())->toContain('data-scarcity-badge'); // 2 + 2 = 4 ≤ 5
+    $detail()->assertSeeInOrder(['data-slot="vani.storefront.pdp.badges"', 'data-scarcity-badge'], false);
 
     ($this->set)(['low_stock_threshold' => 3]);
     expect($search())->not->toContain('data-scarcity-badge');
+    $detail()->assertDontSee('data-scarcity-badge', false);
 
     ($this->set)(['low_stock_threshold' => 5, 'show_list_label' => false]);
     expect($search())->not->toContain('data-scarcity-badge');
+    $detail()->assertDontSee('data-scarcity-badge', false);
 });
 
 it('dòng ngưỡng riêng sai định dạng bị bỏ; ngưỡng bị kẹp trong 1–100', function () {

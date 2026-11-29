@@ -5,7 +5,7 @@
 return [
     'scarcity_signals_service_provider' => [
         'based_total_sellable_quantity_every' => 'Theo tổng số bán được của mọi size và ngưỡng chung.',
-        'low_stock_badge_product_cards' => 'Nhãn "Sắp hết" ở thẻ sản phẩm',
+        'low_stock_badge_product_cards' => 'Nhãn "Sắp hết" trên thẻ và trang sản phẩm',
         'low_stock_threshold_1_100' => 'Ngưỡng "sắp hết" (1–100)',
         'one_category_threshold_per_line' => 'Mỗi dòng "danh mục = ngưỡng", danh mục là đường dẫn hoặc id, vd. "ao-thun = 10", "vay-cuoi = 1". Áp cho danh mục chính và danh mục cha của sản phẩm; nhiều ngưỡng thì lấy nhỏ nhất.',
         'only_orders_paid_handed_carrier' => 'Chỉ đơn đã thu tiền hoặc đã giao cho hãng vận chuyển; tính lại mỗi giờ.',

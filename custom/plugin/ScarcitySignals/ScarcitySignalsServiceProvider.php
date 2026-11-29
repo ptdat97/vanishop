@@ -13,7 +13,7 @@ use Plugin\ScarcitySignals\Infrastructure\ProductSignalsEnricher;
 
 /**
  * Tín hiệu khan hiếm (docs/05-plugin/specs/scarcity-signals.md): "Chỉ còn N" theo size đang chọn, "Đã bán N trong X ngày"
- * (đơn đã thu tiền hoặc đã rời kho), nhãn "Sắp hết" ở thẻ sản phẩm. Không có chế độ bịa số, không có "N người đang xem".
+ * (đơn đã thu tiền hoặc đã rời kho), nhãn "Sắp hết" trên thẻ và trang sản phẩm. Không có chế độ bịa số, không có "N người đang xem".
  */
 final class ScarcitySignalsServiceProvider extends PluginServiceProvider
 {
@@ -49,8 +49,19 @@ final class ScarcitySignalsServiceProvider extends PluginServiceProvider
         $this->onSlot('vani.storefront.pdp.after_price', fn (array $product): ?SlotView => ($sold = $product['extensions'][self::ID]['sold'] ?? null) === null
             ? null
             : new SlotView('vani-scarcity::pdp-sold', ['sold' => $sold]));
-        $this->onSlot('vani.storefront.plp.card_badges', fn (array $product): ?SlotView => ($product['extensions'][self::ID]['low_stock'] ?? false) === true
-            ? new SlotView('vani-scarcity::card-badge')
-            : null);
+        $badge = fn (bool $lowStock): ?SlotView => $lowStock ? new SlotView('vani-scarcity::card-badge') : null;
+        $this->onSlot('vani.storefront.plp.card_badges', fn (array $product): ?SlotView => $badge(($product['extensions'][self::ID]['low_stock'] ?? false) === true));
+        $this->onSlot('vani.storefront.pdp.badges', function (array $product) use ($badge): ?SlotView {
+            if (! $product['in_stock']) {
+                return null;
+            }
+
+            $activeVariants = array_filter($product['variants'], fn (array $variant): bool => $variant['is_active']);
+            $signals = $this->app->make(CardSignalsEnricher::class)->enrich([
+                ['id' => $product['id'], 'variant_ids' => array_column($activeVariants, 'id')],
+            ], $this->app->getLocale());
+
+            return $badge($signals[$product['id']]['low_stock'] ?? false);
+        });
     }
 }

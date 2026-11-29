@@ -61,11 +61,21 @@ final class PricingCampaignServiceProvider extends PluginServiceProvider
             is_array($product['price']['price_list_codes'] ?? null) ? $product['price']['price_list_codes'] : null,
             includeUpcoming: $includeUpcoming,
         );
-        $this->onSlot('vani.storefront.plp.card_badges', function (array $product) use ($offer): ?SlotView {
+        $badge = function (array $product) use ($offer): ?SlotView {
             $deal = $offer($product, false);
+            if ($deal === null || ! $deal['running'] || $deal['remaining'] === 0) {
+                return null;
+            }
 
-            return $deal === null || ! $deal['running'] || $deal['remaining'] === 0 ? null : new SlotView('vani-pricing-campaign::badge', ['offer' => $deal]);
-        });
+            $text = $deal['badge'];
+            if ($deal['show_stock'] && $deal['remaining'] !== null) {
+                $text .= ' · '.__('vani-pricing-campaign::texts.storefront.remaining_short', ['count' => $deal['remaining']]);
+            }
+
+            return new SlotView('vani-pricing-campaign::badge', ['offer' => $deal, 'text' => $text]);
+        };
+        $this->onSlot('vani.storefront.plp.card_badges', $badge);
+        $this->onSlot('vani.storefront.pdp.badges', $badge);
         $this->onSlot('vani.storefront.pdp.after_price', function (array $product) use ($offer): ?SlotView {
             $deal = $offer($product, true);
 

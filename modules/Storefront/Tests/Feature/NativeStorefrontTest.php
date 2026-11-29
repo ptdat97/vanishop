@@ -373,9 +373,24 @@ it('thẻ sản phẩm hiển thị số màu, nhãn hết hàng và nhãn plugi
     $hooks->onSlot('vani.storefront.plp.card_badges', fn () => new HtmlString('<span>Nhãn ưu tiên</span>'), 10);
 
     $this->get('/tim-kiem?q=ao+khoac+thu+nhan')->assertOk()
-        ->assertSeeInOrder(['1 màu', 'data-vani-stock-label="out-of-stock"', 'Hết hàng', 'data-slot="vani.storefront.plp.card_badges"', 'Nhãn ưu tiên', 'Chỉ bán &lt;online&gt;'], false)
+        ->assertSeeInOrder([
+            'data-vani-stock-label="out-of-stock"',
+            'Hết hàng',
+            'data-slot="vani.storefront.plp.card_badges"',
+            'Nhãn ưu tiên',
+            'Chỉ bán &lt;online&gt;',
+            'class="vani-product-card-link"',
+            '1 màu',
+        ], false)
         ->assertSee('style="background-color: #a02245"', false)
         ->assertDontSee('Chỉ bán <online>', false);
+});
+
+it('trang sản phẩm hết hàng có badge trong cột thông tin trước giá', function () {
+    $product = T::product($this->urbanx->id, ['name' => 'Áo khoác hết hàng']);
+
+    $this->get(route('storefront.product', $product->slug))->assertOk()
+        ->assertSeeInOrder(['class="min-w-0 break-words md:sticky md:top-24"', 'data-vani-stock-label="out-of-stock"', 'Hết hàng', 'data-product-price'], false);
 });
 
 it('theme slots xuất hiện đúng vị trí trên PDP, danh sách rỗng, danh sách thương hiệu và giỏ rỗng', function () {

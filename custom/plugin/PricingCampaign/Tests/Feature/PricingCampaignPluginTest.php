@@ -94,8 +94,10 @@ it('storefront: trang sản phẩm có đếm ngược và suất còn lại, tr
     $pluginDir = dirname(__DIR__, 2);
 
     $this->get(route('storefront.product', $this->s->product->slug))->assertOk()
+        ->assertSeeInOrder(['class="min-w-0 break-words md:sticky md:top-24"', 'data-slot="vani.storefront.pdp.badges"', 'data-vani-campaign-badge', 'Flash sale · còn 10', 'data-product-price'], false)
         ->assertSee('data-vani-campaign-offer', false)->assertSee('data-vani-countdown', false)->assertSee('Còn 10 suất')->assertSee('Mỗi khách tối đa 2');
-    $this->get('/uu-dai')->assertOk()->assertSee('Flash sale')->assertSee('data-vani-campaign=', false)->assertSee('data-vani-campaign-badge', false);
+    $this->get('/uu-dai')->assertOk()->assertSee('data-vani-campaign=', false)
+        ->assertSeeInOrder(['data-vani-campaign-badge', 'Flash sale · còn 10'], false);
     StorefrontApiContract::assertRoutesDocumented($pluginDir);
     StorefrontApiContract::assertResponse($this->getJson('/api/storefront/v1/x/vani-pricing-campaign/campaigns'), $pluginDir, '/campaigns', 'GET')
         ->assertJsonPath('data.0.running', true)->assertJsonPath('data.0.products.0.id', $this->s->product_id);
@@ -174,6 +176,7 @@ it('trang sản phẩm hiển thị giá dự kiến của chiến dịch mở g
 
     auth('staff')->logout();
     $this->get(route('storefront.product', $this->s->product->slug))->assertOk()
+        ->assertDontSee('data-vani-campaign-badge', false)
         ->assertSee('Bắt đầu sau')->assertSee('Giá dự kiến: 150.000 ₫ – 225.000 ₫');
     $this->getJson("/api/storefront/v1/x/vani-pricing-campaign/products/{$this->s->product_id}")->assertOk()
         ->assertJsonPath('data.running', false)->assertJsonPath('data.expected_price', '150.000 ₫ – 225.000 ₫');
@@ -194,7 +197,7 @@ it('trang sản phẩm báo hết suất khi suất chung đã hết dù suất 
     app()->forgetInstance(CampaignPresenter::class);
 
     expect(($this->price)($this->s))->toBe(300_000);
-    $this->get(route('storefront.product', $this->s->product->slug))->assertOk()->assertSee('Đã hết suất giá ưu đãi');
+    $this->get(route('storefront.product', $this->s->product->slug))->assertOk()->assertSee('Đã hết suất giá ưu đãi')->assertDontSee('data-vani-campaign-badge', false);
     $this->get('/uu-dai')->assertOk()->assertDontSee('data-vani-campaign-badge', false);
     $this->getJson("{$url}?campaign_id={$campaign->id}")->assertOk()
         ->assertJsonPath('data.remaining', 0)->assertJsonPath('data.sold_percent', 100);
@@ -202,7 +205,7 @@ it('trang sản phẩm báo hết suất khi suất chung đã hết dù suất 
         ->assertJsonPath('error.code', 'validation.failed')->assertJsonPath('error.details.0.field', 'campaign_id');
 });
 
-it('badge trên thẻ sản phẩm chỉ hiện khi bảng giá chiến dịch đang thắng giá (L79)', function () {
+it('badge trên thẻ và trang sản phẩm chỉ hiện khi bảng giá chiến dịch đang thắng giá (L79)', function () {
     $this->post($this->base, ($this->payload)(['priority' => 10]))->assertSessionHasNoErrors();
 
     // Tạo bảng giá sale ưu tiên cao hơn (priority 50) với giá thấp hơn → thẻ sản phẩm dùng bảng giá đó, không hiện badge chiến dịch.
@@ -220,4 +223,5 @@ it('badge trên thẻ sản phẩm chỉ hiện khi bảng giá chiến dịch �
     auth('staff')->logout();
 
     $this->get('/uu-dai')->assertOk()->assertDontSee('data-vani-campaign-badge', false);
+    $this->get(route('storefront.product', $this->s->product->slug))->assertOk()->assertDontSee('data-vani-campaign-badge', false);
 });

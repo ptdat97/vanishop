@@ -179,11 +179,13 @@ Từ 0.5.87 slot không nhận block Builder (Builder chỉ cho trang chủ): n�
 | `vani.storefront.layout.head` | Cuối `<head>` | Pixel tracking, meta xác minh |
 | `vani.storefront.layout.body_start` | Đầu `<body>`, trước header (0.3.43); HTML có cache, không dùng dữ liệu riêng của khách | Thanh thông báo |
 | `vani.storefront.layout.body_end` | Cuối `<body>` | Chat, script đo lường |
-| `vani.storefront.plp.card_badges` | Nhãn trên thẻ sản phẩm ở danh sách | "Mới", "Bán chạy", "Freeship" |
+| `vani.storefront.plp.card_badges` | Nhãn phía trái ảnh trên thẻ sản phẩm ở danh sách | "Mới", "Bán chạy", "Freeship" |
+| `vani.storefront.plp.card_badges.right` | Góc trên bên phải ảnh trên thẻ sản phẩm; hỗ trợ nút bấm | Wishlist |
 | `vani.storefront.plp.empty` | Trạng thái danh sách không có sản phẩm; nhận context và listing | Gợi ý tìm kiếm, sản phẩm thay thế |
 | `vani.storefront.brands.before_list` / `brands.after_list` | Trước điều hướng chữ cái / sau danh sách thương hiệu (0.3.105); args: brandGroups | Nội dung chiến dịch, liên kết bổ sung |
 | `vani.storefront.pdp.before_gallery` | Trước thư viện ảnh; args: product (0.3.105) | Thông báo chiến dịch |
 | `vani.storefront.pdp.after_title` | Dưới tên sản phẩm | Đánh giá sao |
+| `vani.storefront.pdp.badges` | Hàng nhãn dưới tên sản phẩm, nhận dữ liệu `ProductViews::detail` | Nhãn chiến dịch, sắp hết hàng |
 | `vani.storefront.pdp.after_price` | Dưới giá | Trả góp, điểm thưởng dự kiến |
 | `vani.storefront.pdp.before_add_to_cart` | Sau giá, trước form thêm giỏ; args: product (0.3.105) | Ưu đãi, thông tin giao hàng |
 | `vani.storefront.pdp.after_add_to_cart` | Dưới nút thêm giỏ | Bảng size, cam kết đổi trả |
@@ -201,7 +203,7 @@ Từ 0.5.87 slot không nhận block Builder (Builder chỉ cho trang chủ): n�
 | `vani.storefront.home.before_blocks` / `home.after_blocks` | Trước / sau các block trang chủ, kể cả page builder (0.3.105) | Banner chiến dịch, nội dung plugin |
 | `vani.storefront.plp.before_listing` | Đầu trang danh sách, trên bộ lọc và lưới (0.3.43); args: ngữ cảnh `{type: category\|brand\|search, category, brand}`, listing | Banner danh mục |
 | `vani.storefront.plp.filters` | Bộ lọc bổ sung trang danh sách (0.3.1) | Lọc theo dữ liệu plugin |
-| `vani.storefront.plp.card.actions` | Khu vực thao tác dưới mỗi thẻ sản phẩm, bên ngoài link PDP (0.3.105); args: product | Yêu thích, so sánh |
+| `vani.storefront.plp.card.actions` | Khu vực thao tác dưới mỗi thẻ sản phẩm, bên ngoài link PDP (0.3.105); args: product | So sánh |
 | `vani.storefront.plp.after_listing` | Sau bộ lọc, lưới và phân trang (0.3.105); args: context, listing | Banner cuối danh sách, điều khoản |
 | `vani.storefront.pdp.gallery_after` | Dưới ảnh sản phẩm (0.3.1) | Video, 360° |
 | `vani.storefront.cart.empty` | Sau thông báo giỏ hàng trống (0.3.105) | Gợi ý sản phẩm, liên kết mua sắm |

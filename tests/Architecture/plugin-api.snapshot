@@ -1,4 +1,4 @@
-Extension API 1.55.0
+Extension API 1.57.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -1229,6 +1229,7 @@ hook vani.storefront.pdp.after_price slot(product: array<string, mixed> (Product
 hook vani.storefront.pdp.after_related_products slot(product: array<string, mixed> (ProductViews::detail))
 hook vani.storefront.pdp.after_title slot(product: array<string, mixed> (ProductViews::detail))
 hook vani.storefront.pdp.after_videos slot(product: array<string, mixed> (ProductViews::detail))
+hook vani.storefront.pdp.badges slot(product: array<string, mixed> (ProductViews::detail))
 hook vani.storefront.pdp.before_add_to_cart slot(product: array<string, mixed> (ProductViews::detail))
 hook vani.storefront.pdp.before_gallery slot(product: array<string, mixed> (ProductViews::detail))
 hook vani.storefront.pdp.gallery_after slot(product: array<string, mixed> (ProductViews::detail))
@@ -1236,6 +1237,7 @@ hook vani.storefront.plp.after_listing slot(context: array{type: "category"|"bra
 hook vani.storefront.plp.before_listing slot(context: array{type: "category"|"brand"|"collection"|"search", category: array<string, mixed>|null, brand: array<string, mixed>|null, collection?: array<string, mixed>|null}, listing: array<string, mixed> (ProductViews::listing))
 hook vani.storefront.plp.card.actions slot(product: array<string, mixed> (một phần tử ProductViews::listing items))
 hook vani.storefront.plp.card_badges slot(product: array<string, mixed> (một phần tử ProductViews::listing items))
+hook vani.storefront.plp.card_badges.right slot(product: array<string, mixed> (một phần tử ProductViews::listing items))
 hook vani.storefront.plp.empty slot(context: array{type: "category"|"brand"|"collection"|"search", category: array<string, mixed>|null, brand: array<string, mixed>|null, collection?: array<string, mixed>|null}, listing: array<string, mixed> (ProductViews::listing))
 hook vani.storefront.plp.filters slot(listing: array<string, mixed> (ProductViews::listing))
 hook vani.storefront.plp.header slot(context: array{type: "category"|"brand"|"collection", category: array<string, mixed>|null, brand: array<string, mixed>|null, collection?: array<string, mixed>|null})

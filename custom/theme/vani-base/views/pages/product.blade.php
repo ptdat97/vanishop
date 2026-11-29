@@ -73,6 +73,12 @@
                 <a href="{{ vani_route('storefront.brand', $product['brand']['slug']) }}" class="vani-text-link text-xs uppercase tracking-[0.14em] text-accent">{{ $product['brand']['name'] }}</a>
             @endif
             <h1 class="vani-product-title mt-1">{{ $product['name'] }}</h1>
+            <div class="mt-2 hidden flex-wrap items-start gap-1.5 has-[>*]:flex">
+                @unless ($product['in_stock'])
+                    <x-vani::product-card-label :text="__('theme::product.out_of_stock')" data-vani-stock-label="out-of-stock" />
+                @endunless
+                <x-vani::hook-slot name="vani.storefront.pdp.badges" :args="[$product]" class="contents" />
+            </div>
             <x-vani::hook-slot name="vani.storefront.pdp.after_title" :args="[$product]" />
 
             <p class="mt-2 text-lg md:mt-3" aria-live="polite" aria-atomic="true" data-product-price data-vani-value="in_stock" data-vani-code="{{ $product['in_stock'] ? '1' : '0' }}">@include('theme::partials.price', ['price' => $product['price'], 'product' => $product])</p>

@@ -229,10 +229,20 @@ it('thẻ sản phẩm mở ảnh, lưu yêu thích và mở đăng nhập xem g
     });
     app()->register(WishlistServiceProvider::class);
     $card = '[data-vani-product="'.$this->product->slug.'"]';
-    $wishlist = $card.' [data-vani-wishlist-button]';
+    $wishlist = $card.' [data-slot="vani.storefront.plp.card_badges.right"] [data-vani-wishlist-button]';
     $page = visit('/danh-muc/dam')->resize(390, 844);
 
-    $page->assertAttribute($wishlist, 'aria-pressed', 'false')
+    $page->assertScript(<<<'JS'
+        (() => {
+            const card = document.querySelector('[data-vani-product]');
+            const image = card.querySelector('img').getBoundingClientRect();
+            const button = card.querySelector('[data-vani-wishlist-button]').getBoundingClientRect();
+            return button.left >= image.left && button.right <= image.right
+                && button.top >= image.top && button.top - image.top <= 8
+                && image.right - button.right <= 8;
+        })()
+        JS, true)
+        ->assertAttribute($wishlist, 'aria-pressed', 'false')
         ->click($wishlist)
         ->assertAttribute($wishlist, 'aria-pressed', 'true')
         ->assertPathIs('/danh-muc/dam');
