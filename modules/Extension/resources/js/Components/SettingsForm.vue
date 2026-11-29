@@ -5,7 +5,6 @@ import MediaField from '@admin/Components/Media/MediaField.vue';
 import Select from '@admin/Components/Select.vue';
 import { labelOptions } from '@admin/options';
 import { inputClass, primaryButton } from '@admin/styles';
-import { computed } from 'vue';
 
 export type SettingField = {
     key: string;
@@ -21,7 +20,7 @@ export type SettingField = {
 };
 
 /** Form cấu hình theo SettingDefinition — dùng ở Admin → Cài đặt và trang cấu hình riêng của plugin. */
-const props = defineProps<{ action: string; namespace: string; fields: SettingField[]; title?: string; subtitle?: string; formId?: string }>();
+const props = defineProps<{ action: string; namespace: string; fields: SettingField[]; title?: string; subtitle?: string }>();
 
 const toInput = (field: SettingField): string => {
     if (!field.is_set || field.value === null || field.value === undefined) return '';
@@ -41,12 +40,10 @@ const display = (value: unknown): string => (value === null || value === undefin
 function submit(): void {
     save('put', props.action);
 }
-
-defineExpose({ processing: computed(() => form.processing) });
 </script>
 
 <template>
-    <form :id="formId" class="min-w-0 space-y-4 rounded-xl border border-slate-200 bg-white p-5 text-sm shadow-sm" @submit.prevent="submit">
+    <form class="min-w-0 space-y-4 rounded-xl border border-slate-200 bg-white p-5 text-sm shadow-sm" @submit.prevent="submit">
         <div v-if="title" class="border-b border-slate-100 pb-4">
             <h2 class="text-base font-semibold text-slate-900">{{ title }}</h2>
             <p v-if="subtitle" class="mt-1 font-mono text-xs text-slate-500">{{ subtitle }}</p>
@@ -89,6 +86,6 @@ defineExpose({ processing: computed(() => form.processing) });
             </div>
         </div>
         <p v-if="!fields.length" class="text-slate-500">{{ t('extension::admin.settings_form.no_settings') }}</p>
-        <button v-if="fields.length && !formId" type="submit" :class="primaryButton" :disabled="form.processing">{{ t('extension::admin.settings_form.save') }}</button>
+        <button v-if="fields.length" type="submit" :class="primaryButton" :disabled="form.processing">{{ t('extension::admin.settings_form.save') }}</button>
     </form>
 </template>

@@ -1,5 +1,7 @@
 <?php
 
+use Modules\Catalog\Persistence\Models\Category;
+use Modules\Catalog\Persistence\Models\ProductCollection;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Pricing\Persistence\Models\Price;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
@@ -17,10 +19,34 @@ beforeEach(function () {
     $this->base = P::priceList(['code' => 'base'], [$s->id => [300_000], $m->id => [200_000]]);
 });
 
+it('xếp nút cạnh tiêu đề và giữ đủ bộ lọc trên cùng hàng ở màn hình rộng', function () {
+    T::seed(function () {
+        Category::factory()->create();
+        ProductCollection::query()->create(['slug' => 'mua-he', 'status' => 'active', 'position' => 0]);
+    });
+
+    $page = visit('/admin/catalog/products')->resize(1440, 900);
+    $page->assertScript(<<<'JS'
+        (() => {
+            const title = document.querySelector('[data-page-info]').getBoundingClientRect();
+            const actions = document.querySelector('[data-page-actions]').getBoundingClientRect();
+            const filters = [...document.querySelectorAll('[data-product-filters] :is(input[type="search"], [role="combobox"])')];
+            const rowTop = filters[0].getBoundingClientRect().top;
+            return actions.top < title.bottom && actions.left >= title.right
+                && filters.length === 6 && filters.every((filter) => Math.abs(filter.getBoundingClientRect().top - rowTop) <= 1);
+        })()
+        JS)
+        ->resize(390, 844)
+        ->assertScript('document.documentElement.scrollWidth <= innerWidth')
+        ->assertNoJavaScriptErrors();
+});
+
 it('chọn sản phẩm → Đổi giá (giảm 10%) → xem trước số SKU và khoảng giá → xác nhận thì mới ghi', function () {
     $page = visit('/admin/catalog/products');
 
-    $page->click('input[aria-label="Chọn DAM01"]')
+    $page->assertMissing('[data-product-bulk-bar]:visible')
+        ->click('input[aria-label="Chọn DAM01"]')
+        ->assertVisible('[data-product-bulk-bar]')
         ->click('[data-extension-action="price"]')
         ->click('[role="alertdialog"] button[type="submit"]')
         ->assertSee('1 sản phẩm, 2 SKU: giá niêm yết 200.000 ₫ – 300.000 ₫ → 180.000 ₫ – 270.000 ₫.');
@@ -68,7 +94,7 @@ it('tự lọc, chọn toàn bộ kết quả một lần và giữ bộ lọc k
         ->waitForText('Đang xem 1–1 trên 1 kết quả')
         ->assertDontSee('OPS30')
         ->assertQueryStringHas('q', 'OPS31')
-        ->assertSee('Đã chọn 0')
+        ->assertMissing('[data-product-bulk-bar]:visible')
         ->click('tr[aria-label="Mở OPS31"]')
         ->assertSee('Sửa: OPS31')
         ->click('a >> text=Quay lại')

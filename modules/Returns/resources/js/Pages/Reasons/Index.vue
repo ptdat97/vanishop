@@ -6,7 +6,7 @@ import PageHeader from '@admin/Components/PageHeader.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { confirmAction } from '@admin/confirm';
 import { useStoreLocales } from '@admin/locales';
-import { inputClass, secondaryButton } from '@admin/styles';
+import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
@@ -68,9 +68,7 @@ async function destroy(reason: Reason): Promise<void> {
 <template>
     <Head :title="t('returns::admin.reasons_index.return_reasons')" />
     <p class="mb-2 text-sm text-slate-500">{{ t('returns::admin.reasons_index.returns') }}</p>
-    <PageHeader :title="t('returns::admin.reasons_index.return_reasons')" :subtitle="t('returns::admin.reasons_index.customers_choose_one_when_sending')"
-        :save="canManage ? { form: 'return-reason-form', label: t('returns::admin.reasons_index.save'), disabled: form.processing } : null"
-    >
+    <PageHeader :title="t('returns::admin.reasons_index.return_reasons')" :subtitle="t('returns::admin.reasons_index.customers_choose_one_when_sending')">
         <Link :href="returnsUrl" :class="secondaryButton">{{ t('returns::admin.reasons_index.return_requests') }}</Link>
     </PageHeader>
 
@@ -89,7 +87,7 @@ async function destroy(reason: Reason): Promise<void> {
             </DataTable>
         </div>
 
-        <form id="return-reason-form" v-if="canManage" class="space-y-3 rounded-lg border border-slate-200 bg-white p-5" @submit.prevent="submit">
+        <form v-if="canManage" class="space-y-3 rounded-lg border border-slate-200 bg-white p-5" @submit.prevent="submit">
             <h2 class="text-sm font-medium">{{ editing ? t('returns::admin.reasons_index.edit_reason') : t('returns::admin.reasons_index.add_reason') }}</h2>
             <FormField v-for="locale in locales" :key="locale.code" :label="t('returns::admin.reasons_index.name_label', { label: locale.label }) + (locale.code === defaultLocale ? ' *' : '')" :error="errors[`names.${locale.code}`]">
                 <input v-model="form.names[locale.code]" :class="inputClass" />
@@ -101,6 +99,7 @@ async function destroy(reason: Reason): Promise<void> {
             <label class="flex items-center gap-2 text-sm"><input v-model="form.is_active" type="checkbox" /> {{ t('returns::admin.reasons_index.selectable_customers') }}</label>
             <label class="flex items-center gap-2 text-sm"><input v-model="form.store_fault" type="checkbox" /> {{ t('returns::admin.reasons_index.store_s_fault_used_return') }}</label>
             <div class="flex gap-2">
+                <button type="submit" :class="primaryButton" :disabled="form.processing">{{ t('returns::admin.reasons_index.save') }}</button>
                 <button v-if="editing" type="button" :class="secondaryButton" @click="cancel">{{ t('returns::admin.reasons_index.cancel') }}</button>
             </div>
         </form>

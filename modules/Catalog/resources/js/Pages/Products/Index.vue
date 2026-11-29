@@ -307,19 +307,23 @@ onBeforeUnmount(() => {
             <div><button type="submit" :class="primaryButton" :disabled="!importForm.file || importForm.processing">{{ t('catalog::admin.products_index.preview') }}</button></div>
         </form>
 
-        <form class="mb-4 flex flex-wrap gap-2" @submit.prevent="search()">
-            <input v-model="filters.q" :class="inputClass" class="max-w-xs" type="search" :placeholder="t('catalog::admin.products_index.search_name_code_accents_optional')" :aria-label="t('catalog::admin.products_index.search_products')" />
-            <div class="w-44"><Select v-model="filters.status" :options="labelOptions(labels.product_status)" :empty-label="t('catalog::admin.products_index.all_statuses')" :aria-label="t('catalog::admin.products_index.status')" /></div>
-            <div v-if="filterOptions.categories.length" class="w-52"><Select v-model="filters.category" :options="recordOptions(filterOptions.categories)" :empty-label="t('catalog::admin.products_index.all_categories')" :aria-label="t('catalog::admin.products_index.category_including_subcategories')" /></div>
-            <div class="w-48"><Select v-model="filters.brand" :options="brandOptions" :empty-label="t('catalog::admin.products_index.all_brands')" :aria-label="t('catalog::admin.products_index.brand')" /></div>
-            <div class="w-48"><Select v-model="filters.missing" :options="labelOptions(filterOptions.missing)" :empty-label="t('catalog::admin.products_index.complete_missing_data')" :aria-label="t('catalog::admin.products_index.missing_data')" /></div>
-            <div v-if="filterOptions.collections.length" class="w-48"><Select v-model="filters.collection" :options="recordOptions(filterOptions.collections)" :empty-label="t('catalog::admin.products_index.all_collections')" :aria-label="t('catalog::admin.products_index.collections')" /></div>
-            <ExtensionFilters v-model="filters.ext" :filters="extensions.filters" />
-            <button v-if="Object.keys(filterQuery).length" type="button" :class="secondaryButton" @click="clearFilters">{{ t('catalog::admin.products_index.clear_filters') }}</button>
+        <form class="@container mb-3 space-y-2" data-product-filters @submit.prevent="search()">
+            <div class="flex flex-wrap gap-2">
+                <div class="min-w-0 basis-full @5xl:flex-[2_1_15rem]"><input v-model="filters.q" :class="inputClass" type="search" :placeholder="t('catalog::admin.products_index.search_name_code_accents_optional')" :aria-label="t('catalog::admin.products_index.search_products')" /></div>
+                <div class="min-w-0 flex-[1_1_8.5rem]"><Select v-model="filters.status" :options="labelOptions(labels.product_status)" :empty-label="t('catalog::admin.products_index.all_statuses')" :aria-label="t('catalog::admin.products_index.status')" /></div>
+                <div v-if="filterOptions.categories.length" class="min-w-0 flex-[1_1_8.5rem]"><Select v-model="filters.category" :options="recordOptions(filterOptions.categories)" :empty-label="t('catalog::admin.products_index.all_categories')" :aria-label="t('catalog::admin.products_index.category_including_subcategories')" /></div>
+                <div class="min-w-0 flex-[1_1_8.5rem]"><Select v-model="filters.brand" :options="brandOptions" :empty-label="t('catalog::admin.products_index.all_brands')" :aria-label="t('catalog::admin.products_index.brand')" /></div>
+                <div v-if="filterOptions.collections.length" class="min-w-0 flex-[1_1_8.5rem]"><Select v-model="filters.collection" :options="recordOptions(filterOptions.collections)" :empty-label="t('catalog::admin.products_index.all_collections')" :aria-label="t('catalog::admin.products_index.collections')" /></div>
+                <div class="min-w-0 flex-[1_1_8.5rem]"><Select v-model="filters.missing" :options="labelOptions(filterOptions.missing)" :empty-label="t('catalog::admin.products_index.complete_missing_data')" :aria-label="t('catalog::admin.products_index.missing_data')" /></div>
+            </div>
+            <div v-if="extensions.filters.length || Object.keys(filterQuery).length" class="flex flex-wrap items-center gap-2 [&>button[role=combobox]]:w-auto">
+                <ExtensionFilters v-model="filters.ext" :filters="extensions.filters" />
+                <button v-if="Object.keys(filterQuery).length" type="button" :class="secondaryButton" @click="clearFilters">{{ t('catalog::admin.products_index.clear_filters') }}</button>
+            </div>
         </form>
 
-        <div v-if="extensions.actions.length" class="mb-2 flex flex-wrap items-center gap-2 text-sm">
-            <span class="text-slate-500" data-selected-count>{{ t('catalog::admin.products_index.count_selected', { count: actionIds.length }) }}</span>
+        <div v-show="actionIds.length" class="mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-white p-2 text-sm" data-product-bulk-bar>
+            <span v-if="!matching" class="px-2 font-medium text-slate-700">{{ t('catalog::admin.products_index.count_selected', { count: actionIds.length }) }}</span>
             <ProductBulkClassification v-if="classificationUrl" :ids="actionIds" :url="classificationUrl" :options="filterOptions" @saved="keepVisibleSelection" />
             <ExtensionActions :actions="extensions.actions" :ids="actionIds" :selection-description="t('catalog::admin.products_index.products_2')" />
         </div>

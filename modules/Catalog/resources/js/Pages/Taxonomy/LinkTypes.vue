@@ -5,7 +5,7 @@ import FormField from '@admin/Components/FormField.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { confirmAction } from '@admin/confirm';
-import { inputClass, secondaryButton } from '@admin/styles';
+import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import { translationsFor, useStoreLocales } from '@admin/locales';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
@@ -69,9 +69,7 @@ async function destroy(type: LinkTypeRow): Promise<void> {
 <template>
     <Head :title="t('catalog::admin.taxonomy_link_types.link_type')" />
     <CatalogTabs :nav="nav" active="link-types" />
-    <PageHeader :title="t('catalog::admin.taxonomy_link_types.link_type')" :subtitle="t('catalog::admin.taxonomy_link_types.groups_suggested_products_product_page')"
-        :save="canManage ? { form: 'link-type-form', label: t('catalog::admin.taxonomy_link_types.save'), disabled: form.processing } : null"
-    />
+    <PageHeader :title="t('catalog::admin.taxonomy_link_types.link_type')" :subtitle="t('catalog::admin.taxonomy_link_types.groups_suggested_products_product_page')" />
 
 
     <div class="grid gap-6 lg:grid-cols-3">
@@ -88,7 +86,7 @@ async function destroy(type: LinkTypeRow): Promise<void> {
             </DataTable>
         </div>
 
-        <form id="link-type-form" v-if="canManage" class="space-y-3 rounded-lg border border-slate-200 bg-white p-5" @submit.prevent="submit">
+        <form v-if="canManage" class="space-y-3 rounded-lg border border-slate-200 bg-white p-5" @submit.prevent="submit">
             <h2 class="text-sm font-medium">{{ editingId ? t('catalog::admin.taxonomy_link_types.edit_link_type') : t('catalog::admin.taxonomy_link_types.add_link_type') }}</h2>
             <FormField v-for="option in locales" :key="option.code" :label="t('catalog::admin.taxonomy_link_types.display_name_label', { label: option.label })" :error="errors[`translations.${option.code}.name`]">
                 <input v-model="form.translations[option.code].name" :class="inputClass" />
@@ -97,6 +95,7 @@ async function destroy(type: LinkTypeRow): Promise<void> {
             <FormField :label="t('catalog::admin.taxonomy_link_types.order_product_page')" :error="errors.position"><input v-model.number="form.position" :class="inputClass" type="number" min="0" /></FormField>
             <label class="flex items-center gap-2 text-sm"><input v-model="form.is_active" type="checkbox" /> {{ t('catalog::admin.taxonomy_link_types.shown_storefront') }}</label>
             <div class="flex gap-2">
+                <button type="submit" :class="primaryButton" :disabled="form.processing">{{ t('catalog::admin.taxonomy_link_types.save') }}</button>
                 <button v-if="editingId" type="button" :class="secondaryButton" @click="cancel">{{ t('catalog::admin.taxonomy_link_types.cancel') }}</button>
             </div>
         </form>

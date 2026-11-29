@@ -40,9 +40,7 @@ function save(): void {
     <Head :title="t('catalog::admin.taxonomy_filters.filters')" />
     <CatalogTabs :nav="nav" active="filters" />
     <PageHeader :title="t('catalog::admin.taxonomy_filters.filters')" :subtitle="t('catalog::admin.taxonomy_filters.filters_category_brand_search_pages')">
-        <template v-if="canManage" #save>
-            <button type="button" :class="primaryButton" :disabled="form.processing" @click="save">{{ t('catalog::admin.taxonomy_filters.save') }}</button>
-        </template>
+        <button v-if="canManage" type="button" :class="primaryButton" :disabled="form.processing" @click="save">{{ t('catalog::admin.taxonomy_filters.save') }}</button>
     </PageHeader>
 
     <p class="mb-4 text-sm text-slate-500">{{ t('catalog::admin.taxonomy_filters.add_attribute_filters_turn_use') }}</p>

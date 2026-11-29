@@ -6,7 +6,7 @@ import PageHeader from '@admin/Components/PageHeader.vue';
 import Select from '@admin/Components/Select.vue';
 import { confirmAction } from '@admin/confirm';
 import { codeOptions } from '@admin/options';
-import { dangerButton, inputClass, secondaryButton } from '@admin/styles';
+import { dangerButton, inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import { translationsFor, useStoreLocales } from '@admin/locales';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { computed } from 'vue';
@@ -82,14 +82,12 @@ async function destroy(): Promise<void> {
 <template>
     <Head :title="attribute ? t('catalog::admin.taxonomy_attribute_form.edit_attribute') : t('catalog::admin.taxonomy_attribute_form.add_attribute')" />
     <CatalogTabs :nav="nav" active="attributes" />
-    <PageHeader :title="attribute ? t('catalog::admin.taxonomy_attribute_form.edit_attribute') : t('catalog::admin.taxonomy_attribute_form.add_attribute')"
-        :save="{ form: 'attribute-form', label: t('catalog::admin.taxonomy_attribute_form.save'), disabled: form.processing }"
-    >
+    <PageHeader :title="attribute ? t('catalog::admin.taxonomy_attribute_form.edit_attribute') : t('catalog::admin.taxonomy_attribute_form.add_attribute')">
         <Link :href="baseUrl" :class="secondaryButton">{{ t('catalog::admin.taxonomy_attribute_form.back') }}</Link>
         <button v-if="attribute" type="button" :class="dangerButton" @click="destroy">{{ t('catalog::admin.taxonomy_attribute_form.delete') }}</button>
     </PageHeader>
 
-    <form id="attribute-form" class="max-w-3xl space-y-6" @submit.prevent="submit">
+    <form class="max-w-3xl space-y-6" @submit.prevent="submit">
         <div class="grid gap-4 rounded-lg border border-slate-200 bg-white p-5 sm:grid-cols-2">
             <FormField v-for="option in locales" :key="option.code" :label="t('catalog::admin.taxonomy_attribute_form.name_label_default_locale', { label: option.label, default_locale: option.code === defaultLocale ? ' *' : '' })" :error="errors[`translations.${option.code}.name`]">
                 <input v-model="form.translations[option.code].name" :class="inputClass" type="text" />
@@ -129,5 +127,6 @@ async function destroy(): Promise<void> {
             </div>
         </div>
 
+        <button type="submit" :class="primaryButton" :disabled="form.processing">{{ t('catalog::admin.taxonomy_attribute_form.save') }}</button>
     </form>
 </template>

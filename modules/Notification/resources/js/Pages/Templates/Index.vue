@@ -110,14 +110,12 @@ async function remove(template: Template): Promise<void> {
 
 <template>
     <Head :title="t('notification::admin.templates_index.message_templates')" />
-    <PageHeader :title="t('notification::admin.templates_index.message_templates')" :subtitle="t('notification::admin.templates_index.transactional_messages_type_channel_variables')"
-        :save="(creating || editing) ? { form: 'notification-template-form', label: t('notification::admin.templates_index.save'), disabled: form.processing } : null"
-    >
+    <PageHeader :title="t('notification::admin.templates_index.message_templates')" :subtitle="t('notification::admin.templates_index.transactional_messages_type_channel_variables')">
         <Link :href="baseUrl.replace(/templates$/, 'logs')" :class="secondaryButton">{{ t('notification::admin.templates_index.send_log') }}</Link>
         <button v-if="can.manage" :class="primaryButton" @click="open(null)">{{ t('notification::admin.templates_index.add_template') }}</button>
     </PageHeader>
 
-    <form id="notification-template-form" v-if="creating || editing" class="mb-6 space-y-3 rounded-lg border border-slate-200 bg-white p-4 text-sm" @submit.prevent="submit">
+    <form v-if="creating || editing" class="mb-6 space-y-3 rounded-lg border border-slate-200 bg-white p-4 text-sm" @submit.prevent="submit">
         <div class="grid gap-3 md:grid-cols-3">
             <label>
                 {{ t('notification::admin.templates_index.message_type') }}
@@ -154,6 +152,7 @@ async function remove(template: Template): Promise<void> {
         <p class="text-xs text-slate-500">{{ t('notification::admin.templates_index.available_variables_variable_hint', { variable_hint: variableHint }) }}</p>
         <label class="flex items-center gap-2"><input v-model="form.active" type="checkbox" /> {{ t('notification::admin.templates_index.use') }}</label>
         <div class="flex gap-2">
+            <button type="submit" :class="primaryButton" :disabled="form.processing">{{ t('notification::admin.templates_index.save') }}</button>
             <button type="button" :class="secondaryButton" @click="((editing = null), (creating = false))">{{ t('notification::admin.templates_index.cancel') }}</button>
         </div>
     </form>

@@ -4,7 +4,7 @@ import DataTable from '@admin/Components/DataTable.vue';
 import FormField from '@admin/Components/FormField.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import { confirmAction } from '@admin/confirm';
-import { inputClass, secondaryButton } from '@admin/styles';
+import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
@@ -65,9 +65,7 @@ async function destroy(category: Category): Promise<void> {
 
 <template>
     <Head :title="t('vani-cms::admin.categories_index.news_categories')" />
-    <PageHeader :title="t('vani-cms::admin.categories_index.news_categories')" :subtitle="t('vani-cms::admin.categories_index.tin_tuc_path_shared_posts')"
-        :save="can.manage ? { form: 'cms-category-form', label: t('vani-cms::admin.categories_index.save'), disabled: form.processing } : null"
-    >
+    <PageHeader :title="t('vani-cms::admin.categories_index.news_categories')" :subtitle="t('vani-cms::admin.categories_index.tin_tuc_path_shared_posts')">
         <Link :href="urls.posts" :class="secondaryButton">{{ t('vani-cms::admin.categories_index.posts') }}</Link>
         <Link :href="urls.pages" :class="secondaryButton">Trang</Link>
     </PageHeader>
@@ -85,7 +83,7 @@ async function destroy(category: Category): Promise<void> {
             </DataTable>
         </div>
 
-        <form id="cms-category-form" v-if="can.manage" class="space-y-3 rounded-lg border border-slate-200 bg-white p-5" @submit.prevent="submit">
+        <form v-if="can.manage" class="space-y-3 rounded-lg border border-slate-200 bg-white p-5" @submit.prevent="submit">
             <h2 class="text-sm font-medium">{{ editing ? t('vani-cms::admin.categories_index.edit_category') : t('vani-cms::admin.categories_index.add_category') }}</h2>
             <FormField :label="t('vani-cms::admin.categories_index.name_2')" :error="errors.name"><input v-model="form.name" :class="inputClass" maxlength="120" /></FormField>
             <FormField :label="t('vani-cms::admin.categories_index.path_tin_tuc')" :error="errors.slug"><input v-model="form.slug" :class="inputClass" maxlength="120" :placeholder="t('vani-cms::admin.categories_index.leave_empty_generated_from_name')" /></FormField>
@@ -94,6 +92,7 @@ async function destroy(category: Category): Promise<void> {
             <FormField :label="t('vani-cms::admin.categories_index.seo_description')" :error="errors.meta_description"><textarea v-model="form.meta_description" :class="inputClass" rows="2" maxlength="300" /></FormField>
             <FormField :label="t('vani-cms::admin.categories_index.order')" :error="errors.sort_order"><input v-model.number="form.sort_order" :class="inputClass" type="number" min="0" /></FormField>
             <div class="flex gap-2">
+                <button type="submit" :class="primaryButton" :disabled="form.processing">{{ t('vani-cms::admin.categories_index.save') }}</button>
                 <button v-if="editing" type="button" :class="secondaryButton" @click="cancel">{{ t('vani-cms::admin.categories_index.cancel') }}</button>
             </div>
         </form>

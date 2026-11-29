@@ -63,7 +63,7 @@ it('chọn hai dòng đối soát rồi đánh dấu cả hai bằng một ghi c
 
 it('chọn tình trạng từng dòng trong hộp thoại nhận hàng trả', function () {
     C::autoConfirmCod();
-    $this->actingAs(T::staff(['admin.access', 'returns.view', 'returns.manage']), 'staff');
+    $this->actingAs(T::staff(['admin.access', 'orders.view', 'returns.view', 'returns.manage']), 'staff');
     $cart = $this->postJson('/api/storefront/v1/carts')->assertCreated();
     $id = $cart->json('data.id');
     $headers = ['X-Vani-Cart-Token' => $cart->json('meta.token')];
@@ -85,7 +85,7 @@ it('chọn tình trạng từng dòng trong hộp thoại nhận hàng trả', f
     $sellable = $return->lines()->where('variant_id', $this->s->id)->sole();
     $damaged = $return->lines()->where('variant_id', $this->m->id)->sole();
 
-    visit('/admin/returns/returns')
+    $page = visit('/admin/returns/returns')
         ->click('input[aria-label="Chọn '.$return->number.'"]')
         ->click('[data-extension-action="receive_mixed"]')
         ->assertSee($this->m->sku)
@@ -100,4 +100,23 @@ it('chọn tình trạng từng dòng trong hộp thoại nhận hàng trả', f
     expect($return->fresh()->status)->toBe(ReturnStatus::Received)
         ->and($sellable->fresh()->condition)->toBe('sellable')
         ->and($damaged->fresh()->condition)->toBe('damaged');
+
+    $page->script(<<<'JS'
+        () => {
+            window.orderConsoleErrors = [];
+            const originalError = console.error;
+            console.error = (...args) => {
+                window.orderConsoleErrors.push(args.map(String).join(' '));
+                originalError.apply(console, args);
+            };
+        }
+        JS);
+
+    $orderPath = "/admin/orders/orders/{$order->id}";
+    $page->click("a[href$=\"{$orderPath}\"]")
+        ->assertPathIs($orderPath)
+        ->assertSee("Đơn {$order->number}")
+        ->assertSee($return->number)
+        ->assertScript('window.orderConsoleErrors', [])
+        ->assertNoJavaScriptErrors();
 });

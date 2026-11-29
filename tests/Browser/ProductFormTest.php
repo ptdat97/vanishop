@@ -95,9 +95,11 @@ it('sản phẩm đơn: nhập giá → Lưu tạo sản phẩm kèm một SKU t
             window.scrollTo(0, 640);
             const topbar = document.querySelector('[data-admin-topbar]').getBoundingClientRect();
             const save = document.querySelector('[data-page-save]');
-            const header = save.closest('[data-page-header]').getBoundingClientRect();
-            return window.scrollY > 0 && Math.abs(header.top - topbar.bottom) <= 1
-                && header.bottom <= innerHeight && save.form?.id === 'catalog-product-form';
+            const actions = save.closest('[data-page-actions]').getBoundingClientRect();
+            const info = document.querySelector('[data-page-info]').getBoundingClientRect();
+            return window.scrollY > 0 && info.bottom <= topbar.top
+                && Math.abs(actions.top - topbar.bottom) <= 1
+                && actions.bottom <= innerHeight && save.form?.id === 'catalog-product-form';
         })()
         JS;
 

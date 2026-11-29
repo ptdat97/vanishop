@@ -24,6 +24,6 @@ it('bấm mẫu "Phân tích dữ liệu": điền tên/mã, tích quyền xem v
         ->and($checked('customers.pii'))->toBeFalse()
         ->and($checked('orders.manage'))->toBeFalse();
 
-    $page->click('[data-page-save]')->assertSee('Phân tích dữ liệu')->assertNoJavaScriptErrors();
+    $page->click('form button[type=submit]')->assertSee('Phân tích dữ liệu')->assertNoJavaScriptErrors();
     expect(Role::query()->where('code', 'analyst')->exists())->toBeTrue();
 });

@@ -79,7 +79,7 @@ it('chọn ảnh banner trong form danh mục và lưu cùng nội dung banner',
         ->assertVisible($section.' img[alt="banner-danh-muc.jpg"]')
         ->fill('#ext-vani-cms-banner-title-vi', 'Đầm cuối tuần')
         ->click('#ext-vani-cms-banner-active')
-        ->click('[data-page-save]')
+        ->click('form button[type="submit"]')
         ->assertSee(__('catalog::messages.saved'))
         ->assertNoJavaScriptErrors();
 

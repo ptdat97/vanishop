@@ -187,6 +187,8 @@ const history = computed(() =>
     ].sort((a, b) => a.ts - b.ts),
 );
 // Lỗi của thao tác ở bảng điều khiển (nhập qua hộp thoại, không có ô trên trang) → toast lỗi.
+const page = usePage();
+const errors = computed(() => page.props.errors as Record<string, string>);
 watch(
     () => ['tracking_number', 'service_code', 'amount', 'idempotency_key', 'status', 'order_id'].map((key) => errors.value[key]).filter((message): message is string => Boolean(message)),
     (messages) => messages.forEach((message) => toast(message, 'error')),
@@ -223,7 +225,6 @@ function changeStatus(): void {
 }
 const actionClass = (action: PanelAction): string => (action.tone === 'primary' ? primaryButton : action.tone === 'danger' ? dangerButton : secondaryButton);
 const url = computed(() => `${props.baseUrl}/${props.order.id}`);
-const errors = computed(() => usePage().props.errors as Record<string, string>);
 const editingAddress = ref(false);
 const addressData = () => ({
     street_line: props.order.shippingAddress.street_line ?? '',

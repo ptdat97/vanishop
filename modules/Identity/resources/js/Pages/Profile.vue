@@ -29,17 +29,16 @@ function savePassword(): void {
 
 <template>
     <Head :title="t('identity::admin.profile.my_profile')" />
-    <PageHeader :title="t('identity::admin.profile.my_profile')" :subtitle="props.profile.email"
-        :save="{ form: 'profile-form', label: t('identity::admin.profile.save'), disabled: profile.processing }"
-    />
+    <PageHeader :title="t('identity::admin.profile.my_profile')" :subtitle="props.profile.email" />
 
     <div class="grid gap-6 lg:grid-cols-2">
-        <form id="profile-form" class="space-y-3 rounded-lg border border-slate-200 bg-white p-5" @submit.prevent="saveProfile">
+        <form class="space-y-3 rounded-lg border border-slate-200 bg-white p-5" @submit.prevent="saveProfile">
             <h2 class="text-sm font-medium">{{ t('identity::admin.profile.information') }}</h2>
             <FormField :label="t('identity::admin.profile.display_name')" for="profile-name" :error="profile.errors.name"><input id="profile-name" v-model="profile.name" :class="inputClass" /></FormField>
             <FormField :label="t('identity::admin.profile.admin_language')" :hint="t('identity::admin.profile.language_notifications_errors_status_labels')" :error="profile.errors.locale">
                 <Select v-model="profile.locale" :options="localeOptions" :empty-label="t('identity::admin.profile.store_default_default_label', { default_label: defaultLabel })" :empty-value="null" />
             </FormField>
+            <button type="submit" :class="primaryButton" :disabled="profile.processing">{{ t('identity::admin.profile.save') }}</button>
         </form>
 
         <form class="space-y-3 rounded-lg border border-slate-200 bg-white p-5" @submit.prevent="savePassword">

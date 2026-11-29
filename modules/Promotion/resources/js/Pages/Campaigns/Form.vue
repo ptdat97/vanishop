@@ -78,9 +78,7 @@ async function destroy(): Promise<void> {
 
 <template>
     <Head :title="campaign ? campaign.name : t('promotion::admin.campaigns_form.add_campaign')" />
-    <PageHeader :title="campaign ? campaign.name : t('promotion::admin.campaigns_form.add_campaign')"
-        :save="editable ? { form: 'campaign-form', label: t('promotion::admin.campaigns_form.save'), disabled: form.processing } : null"
-    >
+    <PageHeader :title="campaign ? campaign.name : t('promotion::admin.campaigns_form.add_campaign')">
         <StatusBadge v-if="campaign" :label="labels.campaign_state[campaign.state] ?? campaign.state" :tone="campaignStateTone(campaign.state)" />
         <Link :href="baseUrl" :class="secondaryButton">{{ t('promotion::admin.campaigns_form.list') }}</Link>
         <template v-if="campaign && can.manage">
@@ -94,7 +92,7 @@ async function destroy(): Promise<void> {
     <!-- Kết quả chiến dịch: tab do plugin báo cáo góp vào (vd. vani.reports). -->
     <div v-if="extensions.tabs.length" class="mb-6"><ExtensionTabs :tabs="extensions.tabs" /></div>
 
-    <form id="campaign-form" class="grid gap-6 lg:grid-cols-2" @submit.prevent="submit">
+    <form class="grid gap-6 lg:grid-cols-2" @submit.prevent="submit">
         <div class="space-y-3 rounded-lg border border-slate-200 bg-white p-5">
             <FormField :label="t('promotion::admin.campaigns_form.name')" :error="errors.name"><input v-model="form.name" :class="inputClass" :disabled="!editable" placeholder="vd. Sale 11.11" /></FormField>
             <FormField :label="t('promotion::admin.campaigns_form.code')" :hint="t('promotion::admin.campaigns_form.lowercase_sale_1111')" :error="errors.code"><input v-model="form.code" :class="inputClass" :disabled="!editable" /></FormField>
@@ -102,6 +100,7 @@ async function destroy(): Promise<void> {
             <FormField :label="t('promotion::admin.campaigns_form.starts_store_time')" :error="errors.starts_at"><DateInput v-model="form.starts_at" with-time :disabled="!editable" /></FormField>
             <FormField :label="t('promotion::admin.campaigns_form.ends_store_time')" :error="errors.ends_at"><DateInput v-model="form.ends_at" with-time :disabled="!editable" /></FormField>
             <div class="sm:col-span-2"><WeeklyScheduleInput v-model="form.recurrence" :disabled="!editable" :error="errors.recurrence" /></div>
+            <button v-if="editable" type="submit" :class="primaryButton" :disabled="form.processing">{{ t('promotion::admin.campaigns_form.save') }}</button>
             <p class="text-xs text-slate-500">{{ t('promotion::admin.campaigns_form.campaign_controls_schedule_status_all') }}</p>
         </div>
 
