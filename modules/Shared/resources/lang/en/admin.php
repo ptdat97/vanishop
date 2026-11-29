@@ -162,7 +162,9 @@ return [
     ],
     'pagination' => [
         'list_pagination' => 'List pagination',
+        'next_page' => 'Next page',
         'no_results' => 'No results',
+        'per_page_option' => ':value / page',
         'previous_page' => 'Previous page',
         'rows' => 'Rows',
         'rows_per_page' => 'Rows per page',

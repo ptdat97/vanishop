@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AdminPanel from '@admin/Components/AdminPanel.vue';
+import PageHeader from '@admin/Components/PageHeader.vue';
 import { t } from '@admin/i18n';
 import InsightView from '@admin/Components/Insights/InsightView.vue';
 import type { InsightData } from '@admin/Components/Insights/types';
@@ -33,39 +35,41 @@ const span: Record<number, string> = {
 </script>
 
 <template>
-    <Head :title="t('shared::admin.dashboard.overview')" />
-    <h1 class="mb-6 text-xl font-semibold">{{ t('shared::admin.dashboard.overview') }}</h1>
-    <section v-if="tasks.length" class="mb-8" aria-labelledby="tasks-heading">
-        <h2 id="tasks-heading" class="mb-3 flex items-baseline gap-2 font-semibold">
-            {{ t('shared::admin.dashboard.do') }}
-            <span class="text-sm font-normal text-slate-500">{{ pending ? t('shared::admin.dashboard.pending_queues_have_work', { pending }) : t('shared::admin.dashboard.nothing_pending') }}</span>
-        </h2>
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            <Link
-                v-for="task in tasks"
-                :key="task.key"
-                :href="task.url"
-                class="flex flex-col rounded-lg border p-4 transition hover:shadow-sm"
-                :class="task.count > 0 ? toneClass[task.tone] ?? toneClass.warning : 'border-slate-200 bg-white text-slate-400'"
-                :data-task="task.key"
-            >
-                <span class="text-2xl font-semibold tabular-nums">{{ task.count }}</span>
-                <span class="text-sm font-medium" :class="task.count > 0 ? '' : 'text-slate-500'">{{ task.label }}</span>
-                <span v-if="task.hint" class="mt-1 text-xs opacity-75">{{ task.hint }}</span>
-            </Link>
-        </div>
-    </section>
-    <div v-if="widgets.length || cards.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <section v-for="widget in widgets" :key="widget.key" class="rounded-lg border border-slate-200 bg-white p-5" :class="span[widget.width]">
-            <h2 class="mb-3 text-sm font-medium text-slate-500">
-                {{ widget.label }}
+    <div>
+        <Head :title="t('shared::admin.dashboard.overview')" />
+        <PageHeader :title="t('shared::admin.dashboard.overview')" />
+        <section v-if="tasks.length" class="mb-8" aria-labelledby="tasks-heading">
+            <h2 id="tasks-heading" class="mb-3 flex items-baseline gap-2 font-semibold">
+                {{ t('shared::admin.dashboard.do') }}
+                <span class="text-sm font-normal text-slate-500">{{ pending ? t('shared::admin.dashboard.pending_queues_have_work', { pending }) : t('shared::admin.dashboard.nothing_pending') }}</span>
             </h2>
-            <InsightView :data="widget.data" />
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                <Link
+                    v-for="task in tasks"
+                    :key="task.key"
+                    :href="task.url"
+                    class="flex flex-col rounded-lg border p-4 transition hover:shadow-sm"
+                    :class="task.count > 0 ? toneClass[task.tone] ?? toneClass.warning : 'border-slate-200 bg-white text-slate-400'"
+                    :data-task="task.key"
+                >
+                    <span class="text-2xl font-semibold tabular-nums">{{ task.count }}</span>
+                    <span class="text-sm font-medium" :class="task.count > 0 ? '' : 'text-slate-500'">{{ task.label }}</span>
+                    <span v-if="task.hint" class="mt-1 text-xs opacity-75">{{ task.hint }}</span>
+                </Link>
+            </div>
         </section>
-        <div v-for="(card, index) in cards" :key="index" class="rounded-lg border border-slate-200 bg-white p-5">
-            <h2 class="font-medium">{{ card.title }}</h2>
-            <p class="mt-2 text-sm text-slate-600">{{ card.body }}</p>
+        <div v-if="widgets.length || cards.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <AdminPanel v-for="widget in widgets" :key="widget.key" as="section" class="p-5" :class="span[widget.width]">
+                <h2 class="mb-3 text-sm font-medium text-slate-500">
+                    {{ widget.label }}
+                </h2>
+                <InsightView :data="widget.data" />
+            </AdminPanel>
+            <AdminPanel v-for="(card, index) in cards" :key="index" class="p-5">
+                <h2 class="font-medium">{{ card.title }}</h2>
+                <p class="mt-2 text-sm text-slate-600">{{ card.body }}</p>
+            </AdminPanel>
         </div>
+        <p v-else-if="!tasks.length" class="text-sm text-slate-500">{{ t('shared::admin.dashboard.no_content_yet_enable_reports') }}</p>
     </div>
-    <p v-else-if="!tasks.length" class="text-sm text-slate-500">{{ t('shared::admin.dashboard.no_content_yet_enable_reports') }}</p>
 </template>

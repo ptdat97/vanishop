@@ -4,6 +4,7 @@ let openCount = 0;
 </script>
 
 <script setup lang="ts">
+import AdminButton from '@admin/Components/AdminButton.vue';
 import { t } from '@admin/i18n';
 import { confirmAction } from '@admin/confirm';
 import { nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
@@ -117,7 +118,7 @@ defineExpose({ close });
                         <p v-if="subtitle" class="truncate text-xs text-slate-500">{{ subtitle }}</p>
                     </div>
                     <slot name="actions" />
-                    <button type="button" class="rounded px-2 text-2xl leading-none text-slate-500 hover:bg-slate-100 hover:text-slate-800" :aria-label="t('shared::admin.dialog.close')" @click="close">×</button>
+                    <AdminButton variant="plain" class="rounded px-2 text-2xl leading-none text-slate-500 hover:bg-slate-100 hover:text-slate-800" :aria-label="t('shared::admin.dialog.close')" @click="close">×</AdminButton>
                 </header>
                 <div class="min-h-0 flex-1 overflow-y-auto" :class="size === 'large' ? 'flex flex-col p-3' : 'p-4 sm:p-6'">
                     <slot :close="close" />

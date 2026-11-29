@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { t } from '@admin/i18n';
+import { controlClass, optionClass, popupClass } from '@admin/styles';
 import { matchesSearch, useAsyncOptions } from '@admin/search';
 import type { Option } from '@admin/types';
 import { ComboboxAnchor, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxItemIndicator, ComboboxPortal, ComboboxRoot, ComboboxTrigger, ComboboxViewport } from 'reka-ui';
@@ -59,19 +60,19 @@ function onOpen(open: boolean): void {
 
 <template>
     <ComboboxRoot v-model="selected" :disabled="disabled" ignore-filter open-on-click reset-search-term-on-blur @update:open="onOpen">
-        <ComboboxAnchor class="flex w-full items-center rounded-md border border-slate-300 bg-white text-sm focus-within:border-indigo-500">
+        <ComboboxAnchor :class="controlClass" class="flex items-center data-disabled:bg-slate-50 data-disabled:text-slate-500" :data-disabled="disabled || undefined">
             <ComboboxInput
                 :id="id"
                 :aria-label="ariaLabel"
                 :display-value="(value: string) => labels.get(value) ?? ''"
                 :placeholder="placeholder"
-                class="w-full rounded-md bg-transparent px-3 py-2 focus:outline-none disabled:opacity-50"
+                class="w-full rounded-md bg-transparent px-3 py-2 focus:outline-hidden"
                 @update:model-value="onSearch"
             />
             <ComboboxTrigger class="px-2 text-slate-400" :aria-label="t('shared::admin.combobox.open_list')">▾</ComboboxTrigger>
         </ComboboxAnchor>
         <ComboboxPortal>
-            <ComboboxContent position="popper" :side-offset="4" class="z-50 max-h-72 w-(--reka-combobox-trigger-width) overflow-y-auto rounded-md border border-slate-200 bg-white shadow-lg">
+            <ComboboxContent position="popper" :side-offset="4" :class="popupClass" class="max-h-72 w-(--reka-combobox-trigger-width) overflow-y-auto">
                 <ComboboxViewport class="p-1">
                     <p v-if="remote?.loading.value" class="px-3 py-2 text-sm text-slate-500" aria-live="polite">{{ t('shared::admin.combobox.searching') }}</p>
                     <p v-else-if="remote?.failed.value" class="px-3 py-2 text-sm text-red-600" aria-live="polite">{{ t('shared::admin.combobox.nothing_found_type_again_retry') }}</p>
@@ -81,7 +82,7 @@ function onOpen(open: boolean): void {
                         :key="option.value"
                         :value="option.value"
                         :text-value="option.label"
-                        class="relative flex cursor-pointer items-center rounded px-7 py-1.5 text-sm text-slate-700 outline-none select-none data-highlighted:bg-indigo-50 data-highlighted:text-indigo-700"
+                        :class="optionClass"
                     >
                         <ComboboxItemIndicator class="absolute left-2 text-indigo-600">✓</ComboboxItemIndicator>
                         {{ option.label }}

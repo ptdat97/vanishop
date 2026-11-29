@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AdminPanel from '@admin/Components/AdminPanel.vue';
 import DateInput from '@admin/Components/DateInput.vue';
 import FormField from '@admin/Components/FormField.vue';
 import MediaField from '@admin/Components/Media/MediaField.vue';
@@ -15,7 +16,7 @@ const error = (section: ExtensionSection, field: string): string | undefined => 
 </script>
 
 <template>
-    <section v-for="section in sections" :key="`${section.plugin}:${section.key}`" class="space-y-3 rounded-lg border border-slate-200 bg-white p-4" :data-extension="`${section.plugin}:${section.key}`">
+    <AdminPanel as="section" v-for="section in sections" :key="`${section.plugin}:${section.key}`" class="space-y-3 p-4" :data-extension="`${section.plugin}:${section.key}`">
         <h2 class="font-semibold">{{ section.label }}</h2>
         <FormField v-for="field in section.fields" :key="field.key" :label="field.label + (field.required ? ' *' : '')" :for="id(section, field.key)" :hint="field.help ?? undefined" :error="error(section, field.key)">
             <textarea v-if="field.type === 'text'" :id="id(section, field.key)" v-model="values[section.input][section.key][field.key] as string | null" :class="inputClass" rows="3" />
@@ -32,5 +33,5 @@ const error = (section: ExtensionSection, field: string): string | undefined => 
             <MediaField v-else-if="field.type === 'media' || field.type === 'video'" v-model="values[section.input][section.key][field.key] as number | null" :kind="field.type === 'video' ? 'video' : 'image'" :label="field.label.toLowerCase()" />
             <input v-else :id="id(section, field.key)" v-model="values[section.input][section.key][field.key] as string | null" :class="inputClass" :type="field.type === 'int' ? 'number' : 'text'" />
         </FormField>
-    </section>
+    </AdminPanel>
 </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { secondaryButton } from '@admin/styles';
+import AdminButton from '@admin/Components/AdminButton.vue';
 import type { ExtensionLink } from '@admin/types';
 import { Link } from '@inertiajs/vue3';
 
@@ -8,5 +8,7 @@ defineProps<{ links: ExtensionLink[] }>();
 </script>
 
 <template>
-    <Link v-for="link in links" :key="link.key" :href="link.url" :class="secondaryButton" :data-extension-link="link.key">{{ link.label }}</Link>
+    <AdminButton v-for="link in links" :key="link.key" as-child>
+        <Link :href="link.url" :data-extension-link="link.key">{{ link.label }}</Link>
+    </AdminButton>
 </template>

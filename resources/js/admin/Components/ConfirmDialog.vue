@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import AdminButton from '@admin/Components/AdminButton.vue';
 import { t } from '@admin/i18n';
 import Select from '@admin/Components/Select.vue';
 import { confirmState, settleConfirm } from '@admin/confirm';
-import { dangerButton, inputClass, primaryButton, secondaryButton } from '@admin/styles';
+import { inputClass } from '@admin/styles';
 import { AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogOverlay, AlertDialogPortal, AlertDialogRoot, AlertDialogTitle } from 'reka-ui';
 import { computed, reactive, watch } from 'vue';
 
@@ -63,8 +64,10 @@ function accept(): void {
                         />
                     </label>
                     <div class="mt-5 flex justify-end gap-2">
-                        <AlertDialogCancel type="button" :class="secondaryButton">{{ t('shared::admin.confirm_dialog.never_mind') }}</AlertDialogCancel>
-                        <button type="submit" :class="options.tone === 'danger' ? dangerButton : primaryButton" :disabled="blocked">{{ options.confirmLabel ?? t('shared::admin.confirm_dialog.consented') }}</button>
+                        <AdminButton as-child>
+                            <AlertDialogCancel type="button">{{ t('shared::admin.confirm_dialog.never_mind') }}</AlertDialogCancel>
+                        </AdminButton>
+                        <AdminButton type="submit" :variant="options.tone === 'danger' ? 'danger' : 'primary'" :disabled="blocked">{{ options.confirmLabel ?? t('shared::admin.confirm_dialog.consented') }}</AdminButton>
                     </div>
                 </form>
             </AlertDialogContent>

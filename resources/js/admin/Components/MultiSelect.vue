@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="T extends string | number">
 import { t } from '@admin/i18n';
+import { controlClass, optionClass, popupClass } from '@admin/styles';
 import { matchesSearch, useAsyncOptions } from '@admin/search';
 import { ComboboxAnchor, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxItemIndicator, ComboboxPortal, ComboboxRoot, ComboboxTrigger, ComboboxViewport } from 'reka-ui';
 import { computed, reactive, ref, watch } from 'vue';
@@ -52,7 +53,7 @@ function onBackspace(event: KeyboardEvent): void {
 
 <template>
     <ComboboxRoot v-model="model" multiple :disabled="disabled" ignore-filter open-on-click reset-search-term-on-select @update:open="onOpen">
-        <ComboboxAnchor class="flex w-full flex-wrap items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm focus-within:border-indigo-500">
+        <ComboboxAnchor :class="controlClass" class="flex flex-wrap items-center gap-1 px-2 py-1.5 data-disabled:bg-slate-50 data-disabled:text-slate-500" :data-disabled="disabled || undefined">
             <span v-for="value in model" :key="value" class="inline-flex items-center gap-1 rounded bg-indigo-50 px-2 py-0.5 text-xs text-indigo-700">
                 {{ labels.get(value) ?? value }}
                 <button v-if="!disabled" type="button" class="text-indigo-400 hover:text-indigo-700" :aria-label="t('shared::admin.multi_select.remove_get', { get: labels.get(value) ?? value })" @click.stop="remove(value)">✕</button>
@@ -61,14 +62,14 @@ function onBackspace(event: KeyboardEvent): void {
                 :id="id"
                 :aria-label="ariaLabel"
                 :placeholder="model.length ? '' : (placeholder ?? t('shared::admin.multi_select.type_search'))"
-                class="min-w-24 flex-1 bg-transparent px-1 py-0.5 focus:outline-none"
+                class="min-w-24 flex-1 bg-transparent px-1 py-0.5 focus:outline-hidden"
                 @update:model-value="onSearch"
                 @keydown.backspace="onBackspace"
             />
             <ComboboxTrigger class="px-1 text-slate-400" :aria-label="t('shared::admin.multi_select.open_list')">▾</ComboboxTrigger>
         </ComboboxAnchor>
         <ComboboxPortal>
-            <ComboboxContent position="popper" :side-offset="4" class="z-50 max-h-72 w-(--reka-combobox-trigger-width) overflow-y-auto rounded-md border border-slate-200 bg-white shadow-lg">
+            <ComboboxContent position="popper" :side-offset="4" :class="popupClass" class="max-h-72 w-(--reka-combobox-trigger-width) overflow-y-auto">
                 <ComboboxViewport class="p-1">
                     <p v-if="remote?.loading.value" class="px-3 py-2 text-sm text-slate-500" aria-live="polite">{{ t('shared::admin.multi_select.searching') }}</p>
                     <p v-else-if="remote?.failed.value" class="px-3 py-2 text-sm text-red-600" aria-live="polite">{{ t('shared::admin.multi_select.nothing_found_type_again_retry') }}</p>
@@ -78,7 +79,7 @@ function onBackspace(event: KeyboardEvent): void {
                         :key="option.value"
                         :value="option.value"
                         :text-value="option.label"
-                        class="relative flex cursor-pointer items-center rounded py-1.5 pr-3 pl-7 text-sm text-slate-700 outline-none select-none data-highlighted:bg-indigo-50 data-highlighted:text-indigo-700"
+                        :class="optionClass"
                     >
                         <ComboboxItemIndicator class="absolute left-2 text-indigo-600">✓</ComboboxItemIndicator>
                         {{ option.label }}

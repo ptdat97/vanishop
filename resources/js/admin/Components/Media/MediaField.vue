@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import AdminButton from '@admin/Components/AdminButton.vue';
 import { t } from '@admin/i18n';
-import { secondaryButton } from '@admin/styles';
 import type { MediaItem, SharedProps } from '@admin/types';
 import { usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
@@ -91,9 +91,9 @@ function remove(id: number): void {
                 </div>
         </Sortable>
         <p v-else class="text-xs text-slate-500">{{ t('shared::admin.media_media_field.no_label_chosen', { label }) }}</p>
-        <button v-if="!disabled && libraryUrl && (!multiple || ids.length < max)" type="button" :class="secondaryButton" @click="picking = true">
+        <AdminButton v-if="!disabled && libraryUrl && (!multiple || ids.length < max)" @click="picking = true">
             {{ multiple ? t('shared::admin.media_media_field.add_label', { label }) : ids.length ? t('shared::admin.media_media_field.change_label', { label }) : t('shared::admin.media_media_field.choose_label', { label }) }}
-        </button>
+        </AdminButton>
         <p v-if="!libraryUrl" class="text-xs text-slate-500">{{ t('shared::admin.media_media_field.you_need_permission_view_media', { label }) }}</p>
         <MediaPicker v-model:open="picking" :title="t('shared::admin.media_media_field.choose_label_from_library', { label })" :multiple="multiple" :kind="kind" @select="pick" />
     </div>

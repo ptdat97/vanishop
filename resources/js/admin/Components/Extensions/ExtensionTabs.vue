@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AdminPanel from '@admin/Components/AdminPanel.vue';
 import { t } from '@admin/i18n';
 import type { ExtensionDetail } from '@admin/types';
 import { ref } from 'vue';
@@ -9,7 +10,7 @@ const active = ref(props.tabs[0]?.key ?? '');
 </script>
 
 <template>
-    <section v-if="tabs.length" class="rounded-lg border border-slate-200 bg-white">
+    <AdminPanel as="section" v-if="tabs.length">
         <nav class="flex gap-1 border-b border-slate-100 px-2" role="tablist">
             <button v-for="tab in tabs" :key="tab.key" type="button" role="tab" :aria-selected="active === tab.key" class="px-3 py-2 text-sm" :class="active === tab.key ? 'border-b-2 border-slate-900 font-medium text-slate-900' : 'text-slate-500 hover:text-slate-900'" @click="active = tab.key">
                 {{ tab.label }}
@@ -21,5 +22,5 @@ const active = ref(props.tabs[0]?.key ?? '');
                 <p v-if="!tab.rows.length" class="text-slate-500">{{ t('shared::admin.extensions_extension_tabs.no_data_yet') }}</p>
             </dl>
         </template>
-    </section>
+    </AdminPanel>
 </template>

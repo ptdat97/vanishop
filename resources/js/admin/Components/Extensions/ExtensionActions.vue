@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import AdminButton from '@admin/Components/AdminButton.vue';
 import { t } from '@admin/i18n';
 import { confirmAction, promptFields } from '@admin/confirm';
 import { HttpError, postJson } from '@admin/http';
-import { secondaryButton } from '@admin/styles';
 import type { ExtensionAction } from '@admin/types';
 import { router } from '@inertiajs/vue3';
 
@@ -62,9 +62,9 @@ async function run(action: ExtensionAction): Promise<void> {
 <template>
     <template v-for="action in actions" :key="action.key">
         <slot :name="`action-${action.key}`" :action="action">
-            <button type="button" :class="secondaryButton" :disabled="ids.length === 0" :data-extension-action="action.key" @click="run(action)">
+            <AdminButton :disabled="ids.length === 0" :data-extension-action="action.key" @click="run(action)">
                 {{ action.label }}
-            </button>
+            </AdminButton>
         </slot>
     </template>
 </template>

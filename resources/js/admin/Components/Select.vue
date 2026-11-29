@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="T extends string | number | boolean | null">
 import { t } from '@admin/i18n';
+import { controlClass, optionClass, popupClass } from '@admin/styles';
 import { SelectContent, SelectItem, SelectItemIndicator, SelectItemText, SelectPortal, SelectRoot, SelectTrigger, SelectValue, SelectViewport } from 'reka-ui';
 import { computed } from 'vue';
 
@@ -45,20 +46,21 @@ const selected = computed({
         <SelectTrigger
             :id="id"
             :aria-label="ariaLabel"
-            class="flex w-full items-center justify-between gap-2 rounded-md border border-slate-300 bg-white px-3 py-2 text-left text-sm focus:border-indigo-500 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 data-placeholder:text-slate-400"
+            :class="controlClass"
+            class="flex items-center justify-between gap-2 px-3 py-2 text-left focus:outline-hidden disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 data-placeholder:text-slate-400"
         >
             <SelectValue :placeholder="placeholder ?? t('shared::admin.select.choose')" class="truncate" />
             <span aria-hidden="true" class="text-slate-400">▾</span>
         </SelectTrigger>
         <SelectPortal>
-            <SelectContent position="popper" :side-offset="4" class="z-50 max-h-72 min-w-(--reka-select-trigger-width) overflow-hidden rounded-md border border-slate-200 bg-white shadow-lg">
+            <SelectContent position="popper" :side-offset="4" :class="popupClass" class="max-h-72 min-w-(--reka-select-trigger-width) overflow-hidden">
                 <SelectViewport class="p-1">
                     <SelectItem
                         v-for="item in items"
                         :key="item.key"
                         :value="item.key"
                         :disabled="item.disabled"
-                        class="relative flex cursor-pointer items-center rounded py-1.5 pr-3 pl-7 text-sm text-slate-700 outline-none select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:bg-indigo-50 data-highlighted:text-indigo-700"
+                        :class="optionClass"
                     >
                         <SelectItemIndicator class="absolute left-2 text-indigo-600">✓</SelectItemIndicator>
                         <SelectItemText>{{ item.label }}</SelectItemText>

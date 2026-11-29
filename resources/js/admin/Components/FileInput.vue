@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AdminButton from '@admin/Components/AdminButton.vue';
+import ProgressBar from '@admin/Components/ProgressBar.vue';
 import { t } from '@admin/i18n';
 import { secondaryButton } from '@admin/styles';
 import { formatSize, partitionFiles } from '@admin/upload';
@@ -45,19 +47,17 @@ defineExpose({ clear, open: () => input.value?.click() });
 <template>
     <div class="text-sm" :data-file-input="id">
         <div class="flex flex-wrap items-center gap-2">
-            <label :for="id" :class="[compact ? '' : secondaryButton, disabled ? 'pointer-events-none opacity-50' : 'cursor-pointer']">
+            <input :id="id" ref="input" type="file" class="peer sr-only" :accept="accept || undefined" :multiple="multiple" :disabled="disabled" @change="onChange" />
+            <label :for="id" :class="[compact ? '' : secondaryButton, disabled ? 'pointer-events-none opacity-50' : 'cursor-pointer']" class="peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-indigo-600">
                 <slot>{{ label }}</slot>
             </label>
-            <input :id="id" ref="input" type="file" class="sr-only" :accept="accept || undefined" :multiple="multiple" :disabled="disabled" @change="onChange" />
             <template v-if="!compact">
                 <span v-if="files.length" class="truncate text-slate-700">{{ files.map((file) => `${file.name} (${formatSize(file.size)})`).join(', ') }}</span>
-                <button v-if="files.length && !sending" type="button" class="text-xs text-slate-500 hover:underline" @click="clear">{{ t('shared::admin.file_input.remove') }}</button>
+                <AdminButton v-if="files.length && !sending" variant="muted" class="text-xs" :disabled="disabled" @click="clear">{{ t('shared::admin.file_input.remove') }}</AdminButton>
                 <span v-else-if="!files.length && hint" class="text-xs text-slate-500">{{ hint }}</span>
             </template>
         </div>
-        <div v-if="sending" class="mt-2 h-1.5 w-full max-w-xs overflow-hidden rounded bg-slate-200" role="progressbar" :aria-valuenow="progress ?? undefined" aria-valuemin="0" aria-valuemax="100">
-            <div class="h-full bg-indigo-600 transition-all" :style="{ width: `${progress}%` }" />
-        </div>
+        <ProgressBar v-if="sending" class="mt-2 w-full max-w-xs" :value="progress ?? 0" :label="label" />
         <p v-for="message in localErrors" :key="message" class="mt-1 text-red-600">{{ message }}</p>
         <p v-if="error" class="mt-1 text-red-600">{{ error }}</p>
     </div>

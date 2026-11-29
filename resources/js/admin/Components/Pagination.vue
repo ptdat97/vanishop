@@ -2,19 +2,21 @@
 import { t } from '@admin/i18n';
 import { PaginationEllipsis, PaginationList, PaginationListItem, PaginationNext, PaginationPrev, PaginationRoot } from 'reka-ui';
 import Select from '@admin/Components/Select.vue';
+import { actionFocusClass } from '@admin/styles';
 import { computed } from 'vue';
 
 /** Phân trang server-side; khoảng kết quả được truyền từ paginator để không phải ước lượng. */
-const props = defineProps<{ current: number; last: number; from?: number | null; to?: number | null; total?: number; perPage?: number; perPageOptions?: number[] }>();
+const props = defineProps<{ current: number; last: number; from?: number | null; to?: number | null; total?: number; perPage?: number; perPageOptions?: number[]; compact?: boolean }>();
 const emit = defineEmits<{ change: [page: number]; perPageChange: [perPage: number] }>();
 
-const item = 'min-w-9 rounded-md border px-3 py-1.5 text-sm';
-const perPageChoices = computed(() => (props.perPageOptions ?? []).map((value) => ({ value, label: `${value} / trang` })));
+const item = `${actionFocusClass} min-w-9 rounded-md border px-3 py-1.5 text-sm`;
+const inactiveItem = 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40';
+const perPageChoices = computed(() => (props.perPageOptions ?? []).map((value) => ({ value, label: t('shared::admin.pagination.per_page_option', { value }) })));
 </script>
 
 <template>
-    <div v-if="last > 1 || total !== undefined" class="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-4">
+    <div v-if="last > 1 || total !== undefined" class="flex flex-wrap items-center justify-between gap-3" :class="{ 'mt-4': !compact }">
+        <div v-if="total !== undefined || (perPage !== undefined && perPageOptions?.length)" class="flex flex-wrap items-center gap-4">
             <p v-if="total !== undefined" class="text-sm text-slate-500" aria-live="polite">
                 <template v-if="total === 0">{{ t('shared::admin.pagination.no_results') }}</template>
                 <template v-else>{{ t('shared::admin.pagination.showing_from_total_results', { from: from ?? '—', to: to ?? '—', total }) }}</template>
@@ -26,21 +28,21 @@ const perPageChoices = computed(() => (props.perPageOptions ?? []).map((value) =
                 </div>
             </label>
         </div>
-        <nav v-if="last > 1" :aria-label="t('shared::admin.pagination.list_pagination')">
+        <nav v-if="last > 1" :class="{ 'ml-auto': !compact }" :aria-label="t('shared::admin.pagination.list_pagination')">
             <PaginationRoot :page="current" :total="last" :items-per-page="1" :sibling-count="1" show-edges @update:page="emit('change', $event)">
                 <PaginationList v-slot="{ items }" class="flex flex-wrap items-center gap-1">
-                    <PaginationPrev :class="[item, 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40']" :aria-label="t('shared::admin.pagination.previous_page')">‹</PaginationPrev>
+                    <PaginationPrev :class="[item, inactiveItem]" :aria-label="t('shared::admin.pagination.previous_page')">‹</PaginationPrev>
                     <template v-for="(entry, index) in items" :key="index">
                         <PaginationListItem
                             v-if="entry.type === 'page'"
                             :value="entry.value"
-                            :class="[item, entry.value === current ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50']"
+                            :class="[item, entry.value === current ? 'border-slate-900 bg-slate-900 text-white' : inactiveItem]"
                         >
                             {{ entry.value }}
                         </PaginationListItem>
                         <PaginationEllipsis v-else :index="index" class="px-2 text-slate-400">…</PaginationEllipsis>
                     </template>
-                    <PaginationNext :class="[item, 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40']" aria-label="Trang sau">›</PaginationNext>
+                    <PaginationNext :class="[item, inactiveItem]" :aria-label="t('shared::admin.pagination.next_page')">›</PaginationNext>
                 </PaginationList>
             </PaginationRoot>
         </nav>

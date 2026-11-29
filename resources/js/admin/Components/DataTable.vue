@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="Row extends object">
+import { panelClass } from '@admin/styles';
 import { t } from '@admin/i18n';
 import { nextSort, type ListSortState } from '@admin/list';
 import type { ExtensionList } from '@admin/types';
@@ -140,7 +141,7 @@ function handleRowClick(event: MouseEvent, row: Row): void {
         :aria-label="t('shared::admin.data_table.data_table_scroll_horizontally_see')"
         tabindex="0"
         :aria-busy="loading || undefined"
-        :class="[bare ? '' : 'rounded-lg border border-slate-200 bg-white', loading ? 'pointer-events-none opacity-60' : '']"
+        :class="[bare ? '' : panelClass, loading ? 'pointer-events-none opacity-60' : '']"
     >
         <table class="w-full max-sm:min-w-max text-sm">
             <thead class="border-b border-slate-200 bg-slate-50 text-left text-[11px] tracking-[0.08em] text-slate-500 uppercase">

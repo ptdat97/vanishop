@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { controlClass, popupClass } from '@admin/styles';
 import { t } from '@admin/i18n';
 import type { SharedProps } from '@admin/types';
 import { type DateValue, parseDate, parseDateTime } from '@internationalized/date';
@@ -53,7 +54,8 @@ const value = computed<DateValue | undefined>({
             :id="id"
             v-slot="{ segments }"
             :aria-label="ariaLabel"
-            class="flex w-full items-center rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus-within:border-indigo-500 data-disabled:bg-slate-50 data-disabled:text-slate-500"
+            :class="controlClass"
+            class="flex items-center px-3 py-2 data-disabled:bg-slate-50 data-disabled:text-slate-500"
         >
             <div class="flex flex-1 items-center">
                 <template v-for="segment in segments" :key="segment.part">
@@ -63,7 +65,7 @@ const value = computed<DateValue | undefined>({
             </div>
             <DatePickerTrigger class="ml-2 text-slate-400 hover:text-slate-700" :aria-label="t('shared::admin.date_input.open_calendar')">📅</DatePickerTrigger>
         </DatePickerField>
-        <DatePickerContent :side-offset="4" class="z-50 rounded-md border border-slate-200 bg-white p-3 shadow-lg">
+        <DatePickerContent :side-offset="4" :class="popupClass" class="p-3">
             <DatePickerCalendar v-slot="{ weekDays, grid }">
                 <DatePickerHeader class="mb-2 flex items-center justify-between">
                     <DatePickerPrev class="rounded px-2 py-1 text-slate-600 hover:bg-slate-100" :aria-label="t('shared::admin.date_input.previous_month')">‹</DatePickerPrev>

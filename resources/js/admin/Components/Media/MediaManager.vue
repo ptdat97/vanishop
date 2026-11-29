@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import AdminButton from '@admin/Components/AdminButton.vue';
+import AdminPanel from '@admin/Components/AdminPanel.vue';
+import Pagination from '@admin/Components/Pagination.vue';
+import ProgressBar from '@admin/Components/ProgressBar.vue';
 import { t } from '@admin/i18n';
 import { toast } from '@admin/toast';
 import Dialog from '@admin/Components/Dialog.vue';
@@ -7,7 +11,7 @@ import Sortable from '@admin/Components/Sortable.vue';
 import SortHandle from '@admin/Components/SortHandle.vue';
 import { confirmAction } from '@admin/confirm';
 import { getJson, HttpError, postJson, uploadJson } from '@admin/http';
-import { dangerButton, inputClass, primaryButton, secondaryButton } from '@admin/styles';
+import { inputClass } from '@admin/styles';
 import type { MediaItem } from '@admin/types';
 import { capturePoster } from '@admin/videoPoster';
 import { checkFile, formatSize } from '@admin/upload';
@@ -66,6 +70,7 @@ interface UploadItem {
 const queue = ref<UploadItem[]>([]);
 let nextUploadKey = 0;
 let draining = false;
+const fileInput = ref<HTMLInputElement | null>(null);
 const uploading = computed(() => queue.value.some((item) => item.status !== 'error'));
 const dragging = ref(false);
 const moveTarget = ref('');
@@ -370,7 +375,7 @@ onMounted(load);
 
 <template>
     <div class="flex h-full min-h-0 flex-col gap-3 lg:flex-row">
-        <aside class="shrink-0 space-y-1 rounded-lg border border-slate-200 bg-white p-3 text-sm lg:w-60 lg:overflow-y-auto">
+        <AdminPanel as="aside" class="shrink-0 space-y-1 p-3 text-sm lg:w-60 lg:overflow-y-auto">
             <button
                 v-for="path in ['', ...folders]"
                 :key="path || '/'"
@@ -383,24 +388,26 @@ onMounted(load);
                 {{ path === '' ? '🗂' : '📁' }} {{ folderName(path) }}
             </button>
             <div v-if="canManage" class="flex flex-wrap gap-x-3 gap-y-1 border-t border-slate-100 pt-2 text-xs">
-                <button type="button" class="text-indigo-600 hover:underline" @click="createFolder">{{ t('shared::admin.media_media_manager.folder') }}</button>
+                <AdminButton variant="text" @click="createFolder">{{ t('shared::admin.media_media_manager.folder') }}</AdminButton>
                 <template v-if="folder && !searching">
-                    <button type="button" class="text-indigo-600 hover:underline" @click="renameFolder">{{ t('shared::admin.media_media_manager.rename') }}</button>
-                    <button type="button" class="text-red-600 hover:underline" @click="deleteFolder">{{ t('shared::admin.media_media_manager.delete') }}</button>
+                    <AdminButton variant="text" @click="renameFolder">{{ t('shared::admin.media_media_manager.rename') }}</AdminButton>
+                    <AdminButton variant="danger-text" @click="deleteFolder">{{ t('shared::admin.media_media_manager.delete') }}</AdminButton>
                 </template>
             </div>
-        </aside>
+        </AdminPanel>
 
-        <section class="flex min-h-0 flex-1 flex-col rounded-lg border border-slate-200 bg-white">
+        <AdminPanel as="section" class="flex min-h-0 flex-1 flex-col">
             <div class="flex flex-wrap items-center gap-2 border-b border-slate-100 p-3">
                 <form class="flex flex-1 gap-2" @submit.prevent="search">
                     <input v-model="keyword" :class="inputClass" class="max-w-xs" type="search" :placeholder="t('shared::admin.media_media_manager.search_name_every_folder')" />
                     <div class="w-40"><Select v-model="sort" :options="sorts" :aria-label="t('shared::admin.media_media_manager.sort')" @change="search" /></div>
                 </form>
-                <label v-if="canManage" :class="primaryButton" class="cursor-pointer">
-                    {{ uploading ? t('shared::admin.media_media_manager.uploading') : t('shared::admin.media_media_manager.upload_noun', { noun }) }}
-                    <input type="file" class="hidden" :accept="acceptedTypes.join(',')" multiple @change="onFileInput" />
-                </label>
+                <template v-if="canManage">
+                    <AdminButton variant="primary" @click="fileInput?.click()">
+                        {{ uploading ? t('shared::admin.media_media_manager.uploading') : t('shared::admin.media_media_manager.upload_noun', { noun }) }}
+                    </AdminButton>
+                    <input ref="fileInput" type="file" class="hidden" :accept="acceptedTypes.join(',')" multiple @change="onFileInput" />
+                </template>
             </div>
 
             <p class="px-3 pt-2 text-xs text-slate-500">
@@ -414,13 +421,11 @@ onMounted(load);
                     <span class="w-48 shrink-0 truncate" :title="entry.file.name">{{ entry.file.name }}</span>
                     <template v-if="entry.status === 'error'">
                         <span class="min-w-0 flex-1 truncate text-red-600" :title="entry.error ?? ''">{{ entry.error }}</span>
-                        <button type="button" class="text-indigo-600 hover:underline" @click="retryUpload(entry)">{{ t('shared::admin.media_media_manager.retry') }}</button>
-                        <button type="button" class="text-slate-500 hover:underline" @click="dismissUpload(entry)">{{ t('shared::admin.media_media_manager.remove') }}</button>
+                        <AdminButton variant="text" @click="retryUpload(entry)">{{ t('shared::admin.media_media_manager.retry') }}</AdminButton>
+                        <AdminButton variant="muted" @click="dismissUpload(entry)">{{ t('shared::admin.media_media_manager.remove') }}</AdminButton>
                     </template>
                     <template v-else>
-                        <div class="h-1.5 flex-1 overflow-hidden rounded bg-slate-200" role="progressbar" :aria-valuenow="entry.progress" aria-valuemin="0" aria-valuemax="100" :aria-label="entry.file.name">
-                            <div class="h-full bg-indigo-600 transition-all" :style="{ width: `${entry.progress}%` }" />
-                        </div>
+                        <ProgressBar class="flex-1" :value="entry.progress" :label="entry.file.name" />
                         <span class="w-10 text-right text-slate-500">{{ entry.status === 'waiting' ? t('shared::admin.media_media_manager.waiting') : `${entry.progress}%` }}</span>
                     </template>
                 </li>
@@ -486,30 +491,28 @@ onMounted(load);
                 </Sortable>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2 border-t border-slate-100 p-3 text-sm">
-                <button type="button" :class="secondaryButton" :disabled="meta.page <= 1" @click="goTo(meta.page - 1)">←</button>
-                <span class="text-slate-500">Trang {{ meta.page }}/{{ meta.last_page }}</span>
-                <button type="button" :class="secondaryButton" :disabled="meta.page >= meta.last_page" @click="goTo(meta.page + 1)">→</button>
+            <div v-if="meta.last_page > 1 || selected.size || pick" class="flex flex-wrap items-center gap-2 border-t border-slate-100 p-3 text-sm">
+                <Pagination :current="meta.page" :last="meta.last_page" compact @change="goTo" />
 
-                <button v-if="selected.size === 1" type="button" :class="secondaryButton" @click="previewing = selectedItems[0]">Xem</button>
+                <AdminButton v-if="selected.size === 1" @click="previewing = selectedItems[0]">Xem</AdminButton>
                 <template v-if="canManage && selected.size">
                     <span class="ml-2 text-slate-500">{{ t('shared::admin.media_media_manager.selected_selected', { selected: selected.size }) }}</span>
-                    <button v-if="selected.size === 1" type="button" :class="secondaryButton" @click="renameItem">{{ t('shared::admin.media_media_manager.rename') }}</button>
-                    <button v-if="selected.size === 1 && selectedItems[0].supports_focal_point" type="button" :class="secondaryButton" data-edit-focal-point @click="editFocalPoint(selectedItems[0])">{{ t('shared::admin.media_media_manager.focal_point') }}</button>
+                    <AdminButton v-if="selected.size === 1" @click="renameItem">{{ t('shared::admin.media_media_manager.rename') }}</AdminButton>
+                    <AdminButton v-if="selected.size === 1 && selectedItems[0].supports_focal_point" data-edit-focal-point @click="editFocalPoint(selectedItems[0])">{{ t('shared::admin.media_media_manager.focal_point') }}</AdminButton>
                     <div class="w-44">
                         <Select v-model="moveTarget" :options="['', ...folders].map((path) => ({ value: path, label: `→ ${path || t('shared::admin.media_media_manager.root_folder')}` }))" :aria-label="t('shared::admin.media_media_manager.go_folder')" />
                     </div>
-                    <button type="button" :class="secondaryButton" @click="moveItems">{{ t('shared::admin.media_media_manager.convert') }}</button>
-                    <button type="button" :class="dangerButton" @click="deleteItems">{{ t('shared::admin.media_media_manager.delete') }}</button>
+                    <AdminButton @click="moveItems">{{ t('shared::admin.media_media_manager.convert') }}</AdminButton>
+                    <AdminButton variant="danger" @click="deleteItems">{{ t('shared::admin.media_media_manager.delete') }}</AdminButton>
                 </template>
-                <button v-else-if="selected.size" type="button" class="text-slate-500 hover:underline" @click="selected = new Map()">{{ t('shared::admin.media_media_manager.deselect') }}</button>
+                <AdminButton v-else-if="selected.size" variant="muted" @click="selected = new Map()">{{ t('shared::admin.media_media_manager.deselect') }}</AdminButton>
 
                 <div v-if="pick" class="ml-auto flex gap-2">
-                    <button type="button" :class="secondaryButton" @click="emit('cancel')">{{ t('shared::admin.media_media_manager.cancel') }}</button>
-                    <button type="button" :class="primaryButton" :disabled="!selected.size" @click="emit('select', selectedItems)">{{ t('shared::admin.media_media_manager.choose_selected_noun', { selected: selected.size || '', noun }) }}</button>
+                    <AdminButton @click="emit('cancel')">{{ t('shared::admin.media_media_manager.cancel') }}</AdminButton>
+                    <AdminButton variant="primary" :disabled="!selected.size" @click="emit('select', selectedItems)">{{ t('shared::admin.media_media_manager.choose_selected_noun', { selected: selected.size || '', noun }) }}</AdminButton>
                 </div>
             </div>
-        </section>
+        </AdminPanel>
         <Dialog :open="previewing !== null" :title="previewing?.name ?? ''" :subtitle="previewing ? [previewing.width ? `${previewing.width}×${previewing.height}` : '', size(previewing.size_bytes)].filter(Boolean).join(' · ') : ''" size="large" @update:open="(value) => !value && (previewing = null)">
             <div v-if="previewing" class="flex min-h-0 flex-1 items-center justify-center bg-slate-100">
                 <video v-if="previewing.kind === 'video'" :src="previewing.url" :poster="previewing.poster_url ?? undefined" controls class="max-h-full max-w-full" />
@@ -537,8 +540,8 @@ onMounted(load);
                 </div>
             </div>
             <template #footer>
-                <button type="button" :class="secondaryButton" :disabled="savingFocalPoint" @click="focalPoint = { x: 50, y: 50 }">{{ t('shared::admin.media_media_manager.focal_reset') }}</button>
-                <button type="button" :class="primaryButton" :disabled="savingFocalPoint || !focalDirty" data-save-focal-point @click="saveFocalPoint">{{ t('shared::admin.media_media_manager.focal_save') }}</button>
+                <AdminButton :disabled="savingFocalPoint" @click="focalPoint = { x: 50, y: 50 }">{{ t('shared::admin.media_media_manager.focal_reset') }}</AdminButton>
+                <AdminButton variant="primary" :disabled="savingFocalPoint || !focalDirty" data-save-focal-point @click="saveFocalPoint">{{ t('shared::admin.media_media_manager.focal_save') }}</AdminButton>
             </template>
         </Dialog>
     </div>

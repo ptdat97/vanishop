@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import AdminPanel from '@admin/Components/AdminPanel.vue';
+import AdminButton from '@admin/Components/AdminButton.vue';
 import FileInput from '@admin/Components/FileInput.vue';
-import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
+import { inputClass } from '@admin/styles';
 import type { ExtensionTool } from '@admin/types';
 import { useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
@@ -41,10 +43,10 @@ function submit(tool: ExtensionTool): void {
 <template>
     <div v-if="tools.length" class="mb-4 space-y-2" data-extension-tools>
         <div class="flex flex-wrap gap-2">
-            <button v-for="tool in tools" :key="tool.key" type="button" :class="secondaryButton" :aria-expanded="open === tool.key" @click="toggle(tool.key)">{{ tool.label }}</button>
+            <AdminButton v-for="tool in tools" :key="tool.key" :aria-expanded="open === tool.key" @click="toggle(tool.key)">{{ tool.label }}</AdminButton>
         </div>
         <template v-for="tool in tools" :key="`panel-${tool.key}`">
-            <form v-if="open === tool.key" class="space-y-2 rounded-lg border border-slate-200 bg-white p-4 text-sm" :data-tool="tool.key" @submit.prevent="submit(tool)">
+            <AdminPanel as="form" v-if="open === tool.key" class="space-y-2 p-4 text-sm" :data-tool="tool.key" @submit.prevent="submit(tool)">
                 <p v-if="tool.help" class="text-slate-500">{{ tool.help }}</p>
                 <div class="flex flex-wrap items-end gap-3">
                     <div class="flex flex-col gap-1">
@@ -55,9 +57,9 @@ function submit(tool: ExtensionTool): void {
                         <span>{{ field.label }}</span>
                         <input v-model="form[field.key] as string" :class="inputClass" :placeholder="field.placeholder" />
                     </label>
-                    <button type="submit" :class="primaryButton" :disabled="form.processing || !form.file">{{ tool.label }}</button>
+                    <AdminButton type="submit" variant="primary" :disabled="form.processing || !form.file">{{ tool.label }}</AdminButton>
                 </div>
-            </form>
+            </AdminPanel>
         </template>
         <ul v-if="errors.length" class="space-y-1 rounded bg-red-50 p-3 text-sm text-red-700" role="alert">
             <li v-for="message in errors" :key="message">{{ message }}</li>

@@ -2,6 +2,7 @@
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { t } from '@admin/i18n';
+import AdminButton from '../Components/AdminButton.vue';
 import ConfirmDialog from '../Components/ConfirmDialog.vue';
 import LocaleSwitcher from '../Components/LocaleSwitcher.vue';
 import Toaster from '../Components/Toaster.vue';
@@ -240,7 +241,7 @@ function logout(): void {
                     <a href="/" target="_blank" rel="noopener noreferrer" class="text-slate-600 hover:text-slate-900">{{ t('shared::admin.layout.view_store') }}</a>
                     <Link v-if="page.props.urls.profile" :href="page.props.urls.profile" class="text-slate-600 hover:text-slate-900">{{ staff?.name }}</Link>
                     <span v-else class="text-slate-600">{{ staff?.name }}</span>
-                    <button type="button" class="text-slate-500 hover:text-slate-900" @click="logout">{{ t('shared::admin.layout.sign_out') }}</button>
+                    <AdminButton variant="muted" @click="logout">{{ t('shared::admin.layout.sign_out') }}</AdminButton>
                 </div>
             </header>
             <main class="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-8 sm:py-8">

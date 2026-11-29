@@ -3,8 +3,9 @@ export type WeeklyWindow = { days: number[]; from: string; to: string };
 </script>
 
 <script setup lang="ts">
+import AdminButton from '@admin/Components/AdminButton.vue';
 import { t } from '@admin/i18n';
-import { inputClass, secondaryButton } from '@admin/styles';
+import { inputClass } from '@admin/styles';
 import { computed } from 'vue';
 
 /**
@@ -59,7 +60,7 @@ function removeWindow(index: number): void {
                 <input v-model="window.to" type="time" :class="[inputClass, 'w-28']" :disabled="disabled" :aria-label="t('shared::admin.weekly_schedule.to')" />
                 <button v-if="!disabled" type="button" class="text-xs text-red-600 hover:underline" @click="removeWindow(index)">{{ t('shared::admin.weekly_schedule.remove') }}</button>
             </div>
-            <button v-if="!disabled && model.length < MAX_WINDOWS" type="button" :class="secondaryButton" @click="addWindow">{{ t('shared::admin.weekly_schedule.add_window') }}</button>
+            <AdminButton v-if="!disabled && model.length < MAX_WINDOWS" @click="addWindow">{{ t('shared::admin.weekly_schedule.add_window') }}</AdminButton>
             <p class="text-xs text-slate-500">{{ t('shared::admin.weekly_schedule.hint') }}</p>
         </template>
         <p v-if="error" class="text-sm text-red-600">{{ error }}</p>

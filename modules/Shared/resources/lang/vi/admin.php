@@ -162,7 +162,9 @@ return [
     ],
     'pagination' => [
         'list_pagination' => 'Phân trang danh sách',
+        'next_page' => 'Trang sau',
         'no_results' => 'Không có kết quả',
+        'per_page_option' => ':value / trang',
         'previous_page' => 'Trang trước',
         'rows' => 'Số dòng',
         'rows_per_page' => 'Số dòng mỗi trang',
