@@ -1,4 +1,4 @@
-<script setup lang="ts" generic="Row extends object">
+<script setup lang="ts" generic="Row extends object, SelectionKey extends string | number = number">
 import { panelClass } from '@admin/styles';
 import { t } from '@admin/i18n';
 import { nextSort, type ListSortState } from '@admin/list';
@@ -36,6 +36,8 @@ const props = withDefaults(
         rowClick?: (row: Row) => void;
         /** Id số của dòng cho cột/thao tác của plugin (mặc định `row.id`). */
         extensionId?: (row: Row) => number;
+        /** Khoá riêng cho lựa chọn của trang khi id không phải kiểu số. */
+        selectionKey?: (row: Row) => SelectionKey;
         /** Dòng đang mở chi tiết (slot `expanded`, chiếm cả chiều ngang bảng). */
         expanded?: (row: Row) => boolean;
         /** Không viền/nền ngoài — khi bảng nằm trong khung đã có viền. */
@@ -59,13 +61,13 @@ const props = withDefaults(
         loading: false,
     },
 );
-const selected = defineModel<number[]>('selected', { default: () => [] });
+const selected = defineModel<SelectionKey[]>('selected', { default: () => [] });
 const emit = defineEmits<{ sort: [sort: ListSortState | null] }>();
 
 const extensionColumns = computed(() => props.extensions?.columns ?? []);
 const canSelect = computed(() => props.selectable || (props.extensions?.actions.length ?? 0) > 0);
 const span = computed(() => props.columns.length + extensionColumns.value.length + (canSelect.value ? 1 : 0));
-const idOf = (row: Row): number => props.extensionId(row);
+const idOf = (row: Row): SelectionKey => props.selectionKey?.(row) ?? (props.extensionId(row) as SelectionKey);
 const allSelected = computed(() => props.rows.length > 0 && props.rows.every((row) => selected.value.includes(idOf(row))));
 
 // Đổi trang/lọc: bỏ khỏi lựa chọn các dòng không còn hiển thị (thao tác hàng loạt không chạm dòng người dùng không thấy).
@@ -189,11 +191,11 @@ function handleRowClick(event: MouseEvent, row: Row): void {
                             :name="`cell-${column.key}`"
                             :row="row"
                             :index="index"
-                            :value="extensions?.values[idOf(row)]?.[column.key] ?? '—'"
-                            :edit-value="extensions?.editValues?.[idOf(row)]?.[column.key] ?? null"
-                            :url="extensions?.urls?.[idOf(row)]?.[column.key]"
+                            :value="extensions?.values[extensionId(row)]?.[column.key] ?? '—'"
+                            :edit-value="extensions?.editValues?.[extensionId(row)]?.[column.key] ?? null"
+                            :url="extensions?.urls?.[extensionId(row)]?.[column.key]"
                         >
-                            {{ extensions?.values[idOf(row)]?.[column.key] ?? '—' }}
+                            {{ extensions?.values[extensionId(row)]?.[column.key] ?? '—' }}
                         </slot>
                     </td>
                 </tr>

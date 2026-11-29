@@ -33,3 +33,22 @@ it('ô tìm lọc thẻ theo tên mục cấu hình (gõ không dấu), mở nh�
     expect($value($page, 'storefront.per_page'))->toBe('30');
     $page->assertNoJavaScriptErrors();
 });
+
+it('chọn nhiều plugin rồi cài, kích hoạt, tắt và gỡ từ cùng một danh sách chọn', function () {
+    $this->actingAs(T::staff(['admin.access', 'extension.plugins.view', 'extension.plugins.manage']), 'staff');
+
+    $page = visit('/admin/plugins')
+        ->click('input[type="checkbox"][value="vani.wishlist"]')
+        ->click('input[type="checkbox"][value="vani.size-chart"]');
+
+    foreach (['install' => 'Cài đặt', 'enable' => 'Kích hoạt', 'disable' => 'Tắt', 'uninstall' => 'Gỡ'] as $action => $label) {
+        $page->click("[data-plugin-bulk=\"{$action}\"]")
+            ->assertSeeIn('[role="alertdialog"]', '2 plugin được chọn.')
+            ->click('[role="alertdialog"] button[type="submit"]')
+            ->assertSeeIn('[data-plugin-bulk-result]', "{$label} đã chọn — 2 thành công, 0 bỏ qua, 0 thất bại.");
+    }
+
+    $page->assertMissing('[data-bulk-bar]')->assertNoJavaScriptErrors();
+    $this->assertDatabaseMissing('plugins', ['id' => 'vani.wishlist']);
+    $this->assertDatabaseMissing('plugins', ['id' => 'vani.size-chart']);
+});

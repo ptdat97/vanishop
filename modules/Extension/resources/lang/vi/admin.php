@@ -4,6 +4,15 @@
 
 return [
     'plugins_index' => [
+        'bulk_install' => 'Cài đặt đã chọn',
+        'bulk_enable' => 'Kích hoạt đã chọn',
+        'bulk_disable' => 'Tắt đã chọn',
+        'bulk_uninstall' => 'Gỡ đã chọn',
+        'bulk_confirm' => ':count plugin được chọn. Plugin có trạng thái không phù hợp sẽ được bỏ qua.',
+        'bulk_keep_data' => 'Gỡ plugin sẽ giữ lại dữ liệu của plugin.',
+        'bulk_limit' => 'Có thể xử lý tối đa :limit plugin mỗi lần.',
+        'bulk_summary' => ':action — :completed thành công, :skipped bỏ qua, :failed thất bại.',
+        'bulk_skipped' => 'Bỏ qua do trạng thái không phù hợp: :ids',
         'all_statuses' => 'Mọi trạng thái',
         'all_types' => 'Mọi loại',
         'details' => 'Chi tiết',

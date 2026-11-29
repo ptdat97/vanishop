@@ -44,6 +44,8 @@ return [
         'tag_type_kind' => ':tag (loại :kind)',
     ],
     'plugin_controller' => [
+        'bulk_unexpected_error' => 'Có lỗi khi xử lý plugin. Kiểm tra trạng thái hiện tại và nhật ký hệ thống.',
+        'lifecycle_busy' => 'Đang có thao tác quản lý plugin. Thử lại sau khi thao tác đó kết thúc.',
         'disabled_plugin' => 'Đã tắt :plugin.',
         'disabled_plugin_immediately_pending_work' => 'Đã tắt ngay :plugin. Việc dở dang cần xử lý tay.',
         'enabled_plugin' => 'Đã bật :plugin.',

@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -99,6 +101,82 @@ describe('quản lý plugin trên Admin', function () {
         expect(PluginRecord::query()->find('fixture.greeting'))->toBeNull()
             ->and(AuditLog::query()->where('subject_id', 'fixture.greeting')->pluck('action')->all())
             ->toBe(['extension.plugin.installed', 'extension.plugin.enabled', 'extension.plugin.disabled', 'extension.plugin.uninstalled']);
+    });
+
+    it('cài và kích hoạt phụ thuộc trước, tắt và gỡ theo chiều ngược lại, giữ dữ liệu khi gỡ hàng loạt', function () {
+        FixturePlugins::withMigration($this->root, 'Base');
+        $ids = ['fixture.child', 'fixture.base'];
+
+        foreach (['install', 'enable', 'disable', 'uninstall'] as $action) {
+            $ordered = in_array($action, ['install', 'enable'], true) ? array_reverse($ids) : $ids;
+            $this->post('/admin/plugins/bulk', ['action' => $action, 'ids' => $ids, 'purge' => true])
+                ->assertRedirect('/admin/plugins')
+                ->assertInertiaFlash('pluginBulkResult', ['action' => $action, 'completed' => $ordered, 'skipped' => [], 'failed' => []]);
+
+            if ($action === 'install') {
+                DB::table('plg_fixture_items')->insert(['id' => 42]);
+            }
+        }
+
+        $this->assertDatabaseMissing('plugins', ['id' => 'fixture.child']);
+        $this->assertDatabaseMissing('plugins', ['id' => 'fixture.base']);
+        $this->assertDatabaseHas('plg_fixture_items', ['id' => 42]);
+        expect(AuditLog::query()->where('subject_id', 'fixture.base')->orderBy('id')->pluck('action')->all())
+            ->toBe(['extension.plugin.installed', 'extension.plugin.enabled', 'extension.plugin.disabled', 'extension.plugin.uninstalled']);
+    });
+
+    it('báo từng plugin lỗi hoặc bị bỏ qua và hoàn thành các plugin còn lại', function () {
+        app(PluginManager::class)->install('fixture.greeting');
+
+        $this->post('/admin/plugins/bulk', [
+            'action' => 'install', 'ids' => ['fixture.greeting', 'fixture.future', 'fixture.base', 'fixture.unknown'],
+        ])->assertRedirect('/admin/plugins')
+            ->assertInertiaFlash('pluginBulkResult.completed', ['fixture.base'])
+            ->assertInertiaFlash('pluginBulkResult.skipped', ['fixture.greeting'])
+            ->assertInertiaFlash('pluginBulkResult.failed.0.id', 'fixture.unknown')
+            ->assertInertiaFlash('pluginBulkResult.failed.1.id', 'fixture.future');
+        $this->assertDatabaseHas('plugins', ['id' => 'fixture.base', 'status' => 'installed']);
+        $this->assertDatabaseMissing('plugins', ['id' => 'fixture.future']);
+    });
+
+    it('báo lỗi cho các plugin trong vòng phụ thuộc và vẫn cài plugin độc lập', function () {
+        foreach (['Base' => 'fixture.child', 'Child' => 'fixture.base'] as $directory => $dependency) {
+            $path = "{$this->root}/{$directory}/vanishop.json";
+            $manifest = json_decode(File::get($path), true, flags: JSON_THROW_ON_ERROR);
+            $manifest['requires']['plugins'] = [$dependency => '^1.0'];
+            File::put($path, json_encode($manifest, JSON_THROW_ON_ERROR));
+        }
+        app()->instance(ManifestRepository::class, new ManifestRepository($this->root));
+
+        $this->post('/admin/plugins/bulk', ['action' => 'install', 'ids' => ['fixture.child', 'fixture.greeting', 'fixture.base']])
+            ->assertRedirect('/admin/plugins')
+            ->assertInertiaFlash('pluginBulkResult.completed', ['fixture.greeting'])
+            ->assertInertiaFlash('pluginBulkResult.failed.0.id', 'fixture.base')
+            ->assertInertiaFlash('pluginBulkResult.failed.1.id', 'fixture.child');
+        $this->assertDatabaseMissing('plugins', ['id' => 'fixture.child']);
+        $this->assertDatabaseMissing('plugins', ['id' => 'fixture.base']);
+    });
+
+    it('kiểm tra thao tác, danh sách id và quyền trước khi xử lý hàng loạt', function () {
+        $this->postJson('/admin/plugins/bulk', ['action' => 'upgrade', 'ids' => ['fixture.base', 'fixture.base', '../fixture']])
+            ->assertUnprocessable()->assertJsonValidationErrors(['action', 'ids.0', 'ids.1', 'ids.2']);
+
+        $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'extension.plugins.view'])->create(), 'staff');
+        $this->get('/admin/plugins')->assertInertia(fn (Assert $page) => $page->where('canManage', false));
+        $this->postJson('/admin/plugins/bulk', ['action' => 'install', 'ids' => ['fixture.base']])->assertForbidden();
+        $this->assertDatabaseMissing('plugins', ['id' => 'fixture.base']);
+    });
+
+    it('không chạy đồng thời thao tác đơn và hàng loạt từ Admin', function () {
+        $lock = Cache::lock('vani:plugins:lifecycle-admin', 60);
+
+        $lock->get(function (): void {
+            $this->post('/admin/plugins/fixture.base/install')->assertSessionHasErrors('business');
+            $this->post('/admin/plugins/bulk', ['action' => 'install', 'ids' => ['fixture.greeting']])->assertSessionHasErrors('business');
+        });
+
+        $this->assertDatabaseMissing('plugins', ['id' => 'fixture.base']);
+        $this->assertDatabaseMissing('plugins', ['id' => 'fixture.greeting']);
     });
 
     it('lỗi của PluginManager hiện thành lỗi nghiệp vụ; không tắt plugin còn plugin khác phụ thuộc khi gỡ', function () {

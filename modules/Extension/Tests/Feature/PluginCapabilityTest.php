@@ -2,11 +2,13 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Modules\Extension\Application\Plugins\BulkPluginOperations;
 use Modules\Extension\Application\Plugins\PluginDoctor;
 use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Application\Plugins\PluginOperationFailed;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Domain\Plugin\InvalidManifest;
+use Modules\Extension\Domain\Plugin\PluginBulkAction;
 use Modules\Extension\Domain\Plugin\PluginManifest;
 use Modules\Extension\Tests\Fixtures\FixturePlugins;
 use Modules\Shared\Context\ContextScope;
@@ -104,4 +106,16 @@ it('doctor báo capability_missing khi plugin đang chạy không còn nguồn (
     DB::table('plugins')->where('id', 'fixture.widgets-a')->update(['status' => 'disabled']);
     $issue = collect(app(PluginDoctor::class)->diagnose())->firstWhere('code', 'capability_missing');
     expect($issue)->toMatchArray(['plugin' => 'fixture.shop', 'level' => 'error'])->and($issue['message'])->toContain('fixture.widgets');
+});
+
+it('thử lại sau khi nhóm đã bật nguồn hoặc tắt plugin cần capability', function () {
+    $bulk = app(BulkPluginOperations::class);
+    $ids = ['fixture.shop', 'fixture.widgets-a'];
+
+    expect($bulk->run(PluginBulkAction::Enable, $ids))->toBe([
+        'action' => 'enable', 'completed' => ['fixture.widgets-a', 'fixture.shop'], 'skipped' => [], 'failed' => [],
+    ]);
+    expect($bulk->run(PluginBulkAction::Disable, $ids))->toBe([
+        'action' => 'disable', 'completed' => ['fixture.shop', 'fixture.widgets-a'], 'skipped' => [], 'failed' => [],
+    ]);
 });

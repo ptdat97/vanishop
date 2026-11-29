@@ -4,6 +4,15 @@
 
 return [
     'plugins_index' => [
+        'bulk_install' => 'Install selected',
+        'bulk_enable' => 'Enable selected',
+        'bulk_disable' => 'Disable selected',
+        'bulk_uninstall' => 'Uninstall selected',
+        'bulk_confirm' => ':count plugins selected. Plugins that do not support this action in their current state will be skipped.',
+        'bulk_keep_data' => 'Uninstalling keeps the plugin data.',
+        'bulk_limit' => 'You can process up to :limit plugins at a time.',
+        'bulk_summary' => ':action — :completed succeeded, :skipped skipped, :failed failed.',
+        'bulk_skipped' => 'Skipped because of current state: :ids',
         'all_statuses' => 'All statuses',
         'all_types' => 'All types',
         'details' => 'Details',

@@ -9,6 +9,7 @@ use Modules\Extension\Http\Controllers\Admin\ReportController;
 use Modules\Extension\Http\Controllers\Admin\SettingsController;
 
 Route::get('plugins', [PluginController::class, 'index'])->name('plugins.index');
+Route::post('plugins/bulk', [PluginController::class, 'bulk'])->name('plugins.bulk');
 // Admin → Plugin (plugin-system §5b). Id plugin dạng vendor.name.
 Route::prefix('plugins/{plugin}')->where(['plugin' => '[a-z0-9-]+\\.[a-z0-9-]+'])->name('plugins.')->group(function (): void {
     Route::get('/', [PluginController::class, 'show'])->name('show');

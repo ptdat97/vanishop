@@ -7,14 +7,18 @@ namespace Modules\Extension\Http\Controllers\Admin;
 use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\Extension\Application\Plugins\BulkPluginOperations;
 use Modules\Extension\Application\Plugins\ManifestRepository;
 use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Application\Plugins\PluginOperationFailed;
 use Modules\Extension\Application\Plugins\PluginOverview;
 use Modules\Extension\Application\Settings\SettingsAdmin;
+use Modules\Extension\Domain\Plugin\PluginBulkAction;
 use Modules\Extension\Domain\Plugin\PluginManifest;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -30,11 +34,31 @@ final class PluginController
 
         return Inertia::render('Extension::Plugins/Index', [
             'baseUrl' => route('admin.plugins.index'),
+            'bulkUrl' => route('admin.plugins.bulk'),
+            'bulkLimit' => BulkPluginOperations::MAX_SELECTION,
+            'canManage' => Gate::allows('extension.plugins.manage'),
             'labels' => __('extension::labels'),
             'plugins' => $overview->rows(app()->getLocale()),
             'kinds' => PluginManifest::KINDS,
             'invalid' => array_values($manifests->invalid()),
         ]);
+    }
+
+    public function bulk(Request $request, BulkPluginOperations $operations): RedirectResponse
+    {
+        Gate::authorize('extension.plugins.manage');
+
+        $data = $request->validate([
+            'action' => ['required', Rule::enum(PluginBulkAction::class)],
+            'ids' => ['required', 'array', 'list', 'min:1', 'max:'.BulkPluginOperations::MAX_SELECTION],
+            'ids.*' => ['required', 'string', 'max:128', 'distinct', 'regex:'.PluginManifest::ID_PATTERN],
+        ]);
+
+        return $this->withLifecycleLock(function () use ($operations, $data): RedirectResponse {
+            Inertia::flash('pluginBulkResult', $operations->run(PluginBulkAction::from($data['action']), $data['ids']));
+
+            return redirect()->route('admin.plugins.index');
+        });
     }
 
     public function show(string $plugin, PluginOverview $overview, SettingsAdmin $settings): Response
@@ -147,12 +171,24 @@ final class PluginController
     {
         Gate::authorize('extension.plugins.manage');
 
-        try {
-            $operation();
-        } catch (PluginOperationFailed $exception) {
-            return back()->withErrors(['business' => $exception->getMessage()]);
-        }
+        return $this->withLifecycleLock(function () use ($operation, $success, $redirectToIndex): RedirectResponse {
+            try {
+                $operation();
+            } catch (PluginOperationFailed $exception) {
+                return back()->withErrors(['business' => $exception->getMessage()]);
+            }
 
-        return ($redirectToIndex ? redirect()->route('admin.plugins.index') : back())->with('success', $success);
+            return ($redirectToIndex ? redirect()->route('admin.plugins.index') : back())->with('success', $success);
+        });
+    }
+
+    /** @param Closure(): RedirectResponse $operation */
+    private function withLifecycleLock(Closure $operation): RedirectResponse
+    {
+        $response = Cache::lock('vani:plugins:lifecycle-admin', 300)->get($operation);
+
+        return $response instanceof RedirectResponse
+            ? $response
+            : back()->withErrors(['business' => __('extension::texts.plugin_controller.lifecycle_busy')]);
     }
 }

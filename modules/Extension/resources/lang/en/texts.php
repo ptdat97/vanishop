@@ -44,6 +44,8 @@ return [
         'tag_type_kind' => ':tag (type :kind)',
     ],
     'plugin_controller' => [
+        'bulk_unexpected_error' => 'An error occurred while processing the plugin. Check its current state and the system log.',
+        'lifecycle_busy' => 'A plugin operation is in progress. Try again when it finishes.',
         'disabled_plugin' => 'Disabled :plugin.',
         'disabled_plugin_immediately_pending_work' => 'Disabled :plugin immediately. Pending work must be handled manually.',
         'enabled_plugin' => 'Enabled :plugin.',

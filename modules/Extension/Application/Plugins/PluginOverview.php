@@ -9,6 +9,7 @@ use Illuminate\Support\Collection;
 use Modules\Extension\Application\Hooks\HookManager;
 use Modules\Extension\Domain\Plugin\DependencyProblem;
 use Modules\Extension\Domain\Plugin\DependencyResolver;
+use Modules\Extension\Domain\Plugin\PluginBulkAction;
 use Modules\Extension\Domain\Plugin\PluginManifest;
 use Modules\Extension\Domain\Plugin\PluginStatus;
 use Modules\Extension\Persistence\Models\PluginRecord;
@@ -62,6 +63,7 @@ final class PluginOverview
                 'has_icon' => $manifest->iconPath() !== null,
                 'upgrade_available' => $this->upgradeAvailable($manifest, $record),
                 'has_settings' => isset($withSettings[$manifest->id]),
+                'actions' => $this->actions($manifest, $record),
             ];
         }, $this->manifests->all()));
     }
@@ -106,7 +108,6 @@ final class PluginOverview
             'in_use' => $active ? $this->plugins->inUse($pluginId) : [],
             'hooks' => array_keys(array_filter($this->hooks->listenerOwners(), fn (array $owners): bool => in_array($pluginId, $owners, true))),
             'admin_pages' => $active ? $this->navigation->forPlugin($pluginId) : [],
-            'actions' => $this->actions($manifest, $record),
         ];
     }
 
@@ -117,16 +118,12 @@ final class PluginOverview
      */
     private function actions(PluginManifest $manifest, ?PluginRecord $record): array
     {
-        if ($record === null) {
-            return ['install'];
+        $actions = [];
+        foreach (PluginBulkAction::cases() as $action) {
+            if ($action->supports($record?->status)) {
+                $actions[] = $action->value;
+            }
         }
-
-        $actions = match ($record->status) {
-            PluginStatus::Installed, PluginStatus::Disabled => ['enable', 'uninstall'],
-            PluginStatus::Enabled => ['disable'],
-            PluginStatus::Draining => ['enable', 'disable'],
-            PluginStatus::Failed => ['uninstall'],
-        };
 
         return $this->upgradeAvailable($manifest, $record) ? [...$actions, 'upgrade'] : $actions;
     }
