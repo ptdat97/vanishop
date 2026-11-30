@@ -791,6 +791,8 @@ interface Modules\Identity\Contracts\PermissionRegistry
   has(string $code): bool
   all(): array
   preset(string $preset): array
+interface Modules\Identity\Contracts\StaffDirectory
+  eligibleFor(string $permission): array
 interface Modules\Identity\Contracts\StaffNames
   names(array $staffIds): array
 class Modules\Identity\Contracts\StaffRejected extends Modules\Shared\Domain\BusinessRuleViolation

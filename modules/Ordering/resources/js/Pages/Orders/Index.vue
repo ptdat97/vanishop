@@ -19,6 +19,7 @@ import Select from '@admin/Components/Select.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import ExtensionActions from '@admin/Components/Extensions/ExtensionActions.vue';
 import ExtensionFilters from '@admin/Components/Extensions/ExtensionFilters.vue';
+import OrderWorkDialog from '../../Components/OrderWorkDialog.vue';
 
 import {
     customerRiskFlag,
@@ -44,6 +45,8 @@ type Filters = {
     from: string;
     to: string;
     q: string;
+    work_label: string;
+    assignee: string;
 };
 
 type OrderItem = {
@@ -54,6 +57,8 @@ type OrderItem = {
 type Order = {
     id: number;
     number: string;
+    work_labels: string[];
+    assignee: string | null;
     placed_at: string;
     age_hours: number | null;
     customer: string;
@@ -129,6 +134,7 @@ const props = defineProps<{
     agedCount: number;
 
     statuses: string[];
+    work: { url: string | null; labels: string[]; assignees: Record<string, string>; filterAssignees: Record<string, string> };
 
     bulkStatus: {
         canOverride: boolean;
@@ -174,6 +180,8 @@ const advancedFilterKeys: Array<keyof Filters> = [
     'source',
     'from',
     'to',
+    'work_label',
+    'assignee',
 ];
 
 const moreFilters = ref(
@@ -243,6 +251,11 @@ const sourceOptions = computed(() =>
 const statusOptions = computed(() =>
     makeOptions(props.statuses, props.labels.order_status),
 );
+const workLabelOptions = computed(() => props.work.labels.map((label) => ({ value: label, label })));
+const workAssigneeOptions = computed(() => [
+    { value: 'unassigned', label: t('ordering::admin.order_work.unassigned') },
+    ...makeOptions(props.work.filterAssignees, props.work.filterAssignees),
+]);
 
 const hasActiveFilters = computed(
     () =>
@@ -362,6 +375,8 @@ function clearFilters(): void {
         from: '',
         to: '',
         q: '',
+        work_label: '',
+        assignee: '',
     };
 
     Object.assign(form, emptyFilters);
@@ -829,6 +844,8 @@ function submitBulkStatus(): void {
 
             <DateInput v-model="form.to" :aria-label="t('ordering::admin.orders_index.placed')
                 " />
+            <Select v-model="form.work_label" :options="workLabelOptions" :empty-label="t('ordering::admin.order_work.all_labels')" :aria-label="t('ordering::admin.order_work.label')" />
+            <Select v-model="form.assignee" :options="workAssigneeOptions" :empty-label="t('ordering::admin.order_work.all_assignees')" :aria-label="t('ordering::admin.order_work.assignee')" />
         </div>
     </form>
 
@@ -843,6 +860,7 @@ function submitBulkStatus(): void {
             }}
         </span>
 
+        <OrderWorkDialog v-if="work.url" :url="work.url" :ids="selected" :labels="work.labels" :assignees="work.assignees" @saved="selected = []" />
         <ExtensionActions :actions="extensions.actions" :ids="selected" :selection-description="t(
             'ordering::admin.orders_index.orders_current_page',
         )
@@ -925,6 +943,10 @@ function submitBulkStatus(): void {
                 <template v-if="row.source !== 'web'">
                     · {{ labels.source[row.source] ?? row.source }}
                 </template>
+            </div>
+            <p v-if="row.assignee" class="mt-1 text-xs text-slate-600">{{ row.assignee }}</p>
+            <div v-if="row.work_labels.length" class="mt-1 flex flex-wrap gap-1">
+                <StatusBadge v-for="label in row.work_labels" :key="label" :label="label" tone="neutral" class="break-all" />
             </div>
         </template>
 

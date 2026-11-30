@@ -4,11 +4,21 @@ declare(strict_types=1);
 
 namespace Modules\Identity\Application;
 
+use Modules\Identity\Contracts\PermissionRegistry;
+use Modules\Identity\Contracts\StaffDirectory;
 use Modules\Identity\Contracts\StaffNames;
 use Modules\Identity\Persistence\Models\StaffUser;
 
-final class EloquentStaffNames implements StaffNames
+final class EloquentStaffNames implements StaffDirectory, StaffNames
 {
+    public function eligibleFor(string $permission): array
+    {
+        return StaffUser::query()->where('status', StaffUser::STATUS_ACTIVE)
+            ->whereHas('roleAssignments.role.permissions', fn ($query) => $query->whereIn('permission', ['admin.access', PermissionRegistry::WILDCARD]))
+            ->whereHas('roleAssignments.role.permissions', fn ($query) => $query->whereIn('permission', [$permission, PermissionRegistry::WILDCARD]))
+            ->orderBy('name')->orderBy('id')->pluck('name', 'id')->all();
+    }
+
     public function names(array $staffIds): array
     {
         if ($staffIds === []) {

@@ -186,6 +186,11 @@ final class OrderQueries
             ->when($value('payment_status') !== '', fn ($query) => $query->where('payment_status', $value('payment_status')))
             ->when($value('payment_method') !== '', fn ($query) => $query->where('payment_method', $value('payment_method')))
             ->when($value('source') !== '', fn ($query) => $query->where('source', $value('source')))
+            ->when($value('assignee') === 'unassigned', fn ($query) => $query->whereNull('assignee_id'))
+            ->when(ctype_digit($value('assignee')), fn ($query) => $query->where('assignee_id', (int) $value('assignee')))
+            ->when($value('work_label') !== '', fn ($query) => $query->whereExists(fn ($labels) => $labels->selectRaw('1')
+                ->from('order_labels')->whereColumn('order_labels.order_id', 'orders.id')
+                ->where('label', OrderWork::normalizeLabel($value('work_label')))))
             ->when(in_array($stage, OrderStage::STAGES, true), fn ($query) => $query->where('stage', $stage))
             ->when($value('actionable') === '1', fn ($query) => $query->whereIn('stage', OrderStage::ACTIONABLE))
             // `aged` (giờ): đơn đang chờ xác nhận / chờ giao hãng đặt quá N giờ — chưa được xử lý kịp.
@@ -202,7 +207,7 @@ final class OrderQueries
      * @param  bool  $masked  trang tra cứu của khách: che liên hệ, bỏ ghi chú và sự kiện nội bộ
      * @param  bool  $maskContacts  Admin không có quyền `customers.pii`: chỉ che liên hệ
      */
-    public function detail(Order $order, bool $masked = false, bool $maskContacts = false): OrderDetail
+    public function detail(Order $order, bool $masked = false, bool $maskContacts = false, bool $includeWorkHistory = false): OrderDetail
     {
         $customer = (array) $order->customer_snapshot;
         $address = array_map('strval', (array) $order->shipping_address);
@@ -247,7 +252,7 @@ final class OrderQueries
             adjustments: $order->adjustments->map(fn (OrderAdjustment $adjustment): array => [
                 'type' => $adjustment->type, 'code' => $adjustment->code, 'label' => $adjustment->label, 'amount' => $adjustment->amount,
             ])->all(),
-            events: $this->events($order->id, internal: ! $masked),
+            events: $this->events($order->id, internal: ! $masked, includeWorkHistory: $includeWorkHistory),
             cancellableByCustomer: OrderPolicy::customerCanCancel($order->order_status, (string) $order->fulfillment_status),
             lockVersion: $order->lock_version,
             source: (string) $order->source,
@@ -259,10 +264,11 @@ final class OrderQueries
     /**
      * @return list<array<string, mixed>>
      */
-    private function events(int $orderId, bool $internal): array
+    private function events(int $orderId, bool $internal, bool $includeWorkHistory): array
     {
         return DB::table('order_events')->where('order_id', $orderId)
             ->when(! $internal, fn ($query) => $query->whereIn('type', ['placed', 'status_changed']))
+            ->when(! $includeWorkHistory, fn ($query) => $query->where('type', '!=', 'work_updated'))
             ->orderBy('id')->get()
             ->map(fn (object $event): array => [
                 'type' => $event->type,

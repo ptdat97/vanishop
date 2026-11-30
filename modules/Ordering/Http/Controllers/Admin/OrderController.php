@@ -19,12 +19,14 @@ use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Facades\Hook;
 use Modules\Identity\Contracts\AuditLogger;
+use Modules\Identity\Contracts\StaffNames;
 use Modules\Ordering\Application\AdminQueries;
 use Modules\Ordering\Application\CancellationReasons;
 use Modules\Ordering\Application\CustomerStatusLabel;
 use Modules\Ordering\Application\OrderCommands;
 use Modules\Ordering\Application\OrderQueries;
 use Modules\Ordering\Application\OrderStatusChanger;
+use Modules\Ordering\Application\OrderWork;
 use Modules\Ordering\Contracts\ConfirmationChannel;
 use Modules\Ordering\Contracts\Data\LineCancellationCause;
 use Modules\Ordering\Contracts\Data\OrderDetail;
@@ -58,6 +60,8 @@ use Throwable;
 
 final class OrderController
 {
+    private const LIST_FILTER_KEYS = ['stage', 'aged', 'actionable', 'status', 'payment_status', 'payment_method', 'source', 'from', 'to', 'q', 'work_label', 'assignee'];
+
     public function __construct(private readonly Extensions $extensions, private readonly AdminQueries $queries) {}
 
     public function home(): RedirectResponse
@@ -75,7 +79,7 @@ final class OrderController
     {
         Gate::authorize('orders.export');
         $mode = $request->validate(['mode' => ['sometimes', Rule::in(['orders', 'lines'])]])['mode'] ?? 'orders';
-        $keys = ['stage', 'aged', 'actionable', 'status', 'payment_status', 'payment_method', 'source', 'from', 'to', 'q'];
+        $keys = self::LIST_FILTER_KEYS;
         $filters = array_map(fn (mixed $value): string => is_scalar($value) ? (string) $value : '', array_replace(array_fill_keys($keys, ''), $request->only($keys)));
         // Không có quyền xem liên hệ: cột tên/SĐT/email/địa chỉ bị che (file vẫn đủ số liệu cho phân tích).
         $contacts = Gate::allows(OrderPermissions::CUSTOMER_CONTACTS);
@@ -90,7 +94,7 @@ final class OrderController
         ])->deleteFileAfterSend();
     }
 
-    public function index(Request $request, OrderQueries $queries, AdminScreen $screen, OrderStatusChanger $changer): Response
+    public function index(Request $request, OrderQueries $queries, AdminScreen $screen, OrderStatusChanger $changer, OrderWork $work, StaffNames $staff): Response
     {
         Gate::authorize('orders.view');
         $validated = $request->validate([
@@ -98,7 +102,7 @@ final class OrderController
             'per_page' => ['sometimes', 'integer', Rule::in([30, 50, 100])],
         ]);
         $perPage = (int) ($validated['per_page'] ?? 30);
-        $keys = ['stage', 'aged', 'actionable', 'status', 'payment_status', 'payment_method', 'source', 'from', 'to', 'q'];
+        $keys = self::LIST_FILTER_KEYS;
         $filters = array_map(fn (mixed $value): string => is_scalar($value) ? (string) $value : '', array_replace(array_fill_keys($keys, ''), $request->only($keys)));
         $extensionFilters = (array) $request->query('ext', []);
         $scoped = [...$filters, 'ids' => $screen->filterIds('order', $extensionFilters)];
@@ -108,6 +112,10 @@ final class OrderController
         $stageCounts = $queries->stageCounts($scoped);
         $page = $queries->search($scoped, $perPage, $sort, in_array($filters['stage'], OrderStage::STAGES, true) ? $stageCounts[$filters['stage']] : array_sum($stageCounts));
         $ids = collect($page->items())->pluck('id')->all();
+        $workLabels = $work->labelsFor($ids);
+        $assignees = $work->assignees();
+        $assignedNames = $staff->names(array_values(array_diff($work->assignedIds(), array_keys($assignees))));
+        $filterAssignees = $assignees + $assignedNames;
 
         // Cột và thao tác hàng loạt: plugin (AdminScreen) + module Core (slot vani.admin.order.list_columns / bulk_actions).
         $extensionColumns = $screen->columns('order', $ids);
@@ -154,6 +162,12 @@ final class OrderController
             'stageCounts' => $stageCounts,
             'agedCount' => $queries->agedCount(24),
             'statuses' => array_column(OrderStatus::cases(), 'value'),
+            'work' => [
+                'url' => $canManage ? route('admin.orders.orders.bulk-work') : null,
+                'labels' => $work->labels(),
+                'assignees' => $assignees,
+                'filterAssignees' => $filterAssignees,
+            ],
             'bulkStatus' => $canManage ? [
                 'canOverride' => Gate::allows('orders.override_status'),
                 'options' => array_values(array_map(fn (OrderStatus $status): array => [
@@ -173,6 +187,8 @@ final class OrderController
             'orders' => collect($page->items())->map(fn (Order $order): array => $this->maskRow($contacts, [
                 'id' => $order->id,
                 'number' => $order->number,
+                'work_labels' => $workLabels[$order->id] ?? [],
+                'assignee' => $filterAssignees[$order->assignee_id] ?? null,
                 'placed_at' => StoreClock::format($order->placed_at),
                 'age_hours' => (int) floor($order->placed_at->diffInMinutes(now()) / 60),
                 'customer' => (string) ($order->customer_snapshot['full_name'] ?? ''),
@@ -203,11 +219,34 @@ final class OrderController
         ]);
     }
 
+    public function bulkWork(Request $request, OrderWork $work): RedirectResponse
+    {
+        Gate::authorize('orders.view');
+        Gate::authorize('orders.manage');
+
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'list', 'max:100'],
+            'ids.*' => ['required', 'integer', 'min:1', 'distinct'],
+            'assignee_id' => ['sometimes', 'nullable', 'integer', 'min:1'],
+            'add_labels' => ['sometimes', 'array', 'list', 'max:10'],
+            'add_labels.*' => ['required', 'string', 'max:60'],
+            'remove_labels' => ['sometimes', 'array', 'list', 'max:10'],
+            'remove_labels.*' => ['required', 'string', 'max:60'],
+        ]);
+        $ids = array_map('intval', $data['ids']);
+        unset($data['ids']);
+        if (isset($data['assignee_id'])) {
+            $data['assignee_id'] = (int) $data['assignee_id'];
+        }
+
+        return back()->with('success', __('ordering::messages.work_updated', $work->apply($ids, $data)));
+    }
+
     public function show(Order $order, Request $request, OrderQueries $queries, AdminScreen $screen, ShippingAddresses $addresses, OrderReader $reader, OrderStatusChanger $changer): Response
     {
         Gate::authorize('orders.view');
         $contacts = Gate::allows(OrderPermissions::CUSTOMER_CONTACTS);
-        $detail = $queries->detail($order->loadMissing(['lines', 'adjustments']), maskContacts: ! $contacts);
+        $detail = $queries->detail($order->loadMissing(['lines', 'adjustments']), maskContacts: ! $contacts, includeWorkHistory: true);
         $canManage = Gate::allows('orders.manage');
 
         return Inertia::render('Ordering::Orders/Show', [
@@ -403,7 +442,7 @@ final class OrderController
     private function ordersListUrl(Request $request): string
     {
         $query = [];
-        foreach (['stage', 'aged', 'actionable', 'status', 'payment_status', 'payment_method', 'source', 'from', 'to', 'q', 'page', 'per_page'] as $key) {
+        foreach ([...self::LIST_FILTER_KEYS, 'page', 'per_page'] as $key) {
             $value = $request->query($key);
             if (is_scalar($value) && (string) $value !== '') {
                 $query[$key] = $value;

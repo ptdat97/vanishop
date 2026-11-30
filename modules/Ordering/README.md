@@ -18,6 +18,7 @@
 - `order_lines`
 - `order_adjustments`
 - `order_events`
+- `order_labels`
 
 ## Contract công bố
 

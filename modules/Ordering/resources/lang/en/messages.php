@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'work_assignee_invalid' => 'Choose an active staff member with permission to view orders.',
+    'work_labels_invalid' => 'Labels must have a value and may only be added or removed once per update.',
+    'work_changes_required' => 'Choose at least one change to save.',
+    'work_updated' => 'Updated :updated orders, :unchanged unchanged, :missing not found.',
     'invalid_status_reason' => 'The selected reason does not apply to the new status.',
     'status_override_note_required' => 'Enter a note when changing an order status out of sequence.',
     'invalid_cancellation_reason' => 'The selected cancellation reason is invalid.',

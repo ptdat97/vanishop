@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'work_assignee_invalid' => 'Người được chọn phải có tài khoản Admin đang hoạt động và có quyền xem đơn.',
+    'work_labels_invalid' => 'Nhãn phải có nội dung và mỗi nhãn chỉ được thêm hoặc gỡ trong một lần lưu.',
+    'work_changes_required' => 'Chọn ít nhất một thay đổi để lưu.',
+    'work_updated' => 'Đã cập nhật :updated đơn, :unchanged đơn giữ nguyên, :missing đơn không tìm thấy.',
     'invalid_status_reason' => 'Lý do đã chọn không phù hợp với trạng thái mới.',
     'status_override_note_required' => 'Nhập ghi chú khi đổi trạng thái ngoài trình tự.',
     'invalid_cancellation_reason' => 'Lý do huỷ đã chọn không hợp lệ.',

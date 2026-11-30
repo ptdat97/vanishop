@@ -88,3 +88,27 @@ it('đổi trạng thái riêng lẻ và hàng loạt tải đúng lý do theo t
     expect($single->fresh()->order_status)->toBe(OrderStatus::Cancelled)
         ->and($bulk->fresh()->order_status)->toBe(OrderStatus::Cancelled);
 });
+
+it('gắn nhãn, phân công và lọc đơn từ danh sách Admin', function () {
+    [$first, $second] = [($this->place)(), ($this->place)()];
+    $assignee = T::staff(['admin.access', 'orders.view']);
+    $this->actingAs(T::staff(['admin.access', 'orders.view', 'orders.manage']), 'staff');
+
+    visit('/admin/orders/orders')
+        ->click('input[aria-label="Chọn '.$first->number.'"]')
+        ->click('[data-bulk-order-work]')
+        ->click('#order-work-assignee')->click('[role="option"] >> text='.$assignee->name)
+        ->fill('#order-work-add-labels', "Ưu tiên\nĐóng gói riêng")
+        ->click('button[form="order-work-form"]')
+        ->assertSee('Đã cập nhật 1 đơn')
+        ->assertSee('ưu tiên')
+        ->click('button[aria-expanded="false"] >> text=Bộ lọc')
+        ->click('[aria-label="Nhãn đơn"]')->click('[role="option"] >> text=ưu tiên')
+        ->click('form button[type="submit"]')
+        ->assertQueryStringHas('work_label', 'ưu tiên')
+        ->assertSee($first->number)
+        ->assertDontSee($second->number)
+        ->assertNoJavaScriptErrors();
+
+    expect($first->fresh()->assignee_id)->toBe($assignee->id);
+});

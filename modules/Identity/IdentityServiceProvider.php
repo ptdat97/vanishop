@@ -21,6 +21,7 @@ use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Identity\Contracts\Authorizer;
 use Modules\Identity\Contracts\PermissionRegistry;
+use Modules\Identity\Contracts\StaffDirectory;
 use Modules\Identity\Contracts\StaffNames;
 use Modules\Identity\Http\Middleware\ConfigureAdminSession;
 use Modules\Identity\Http\Middleware\ResolveStaffContext;
@@ -46,6 +47,7 @@ final class IdentityServiceProvider extends ModuleServiceProvider
         $this->app->scoped(Authorizer::class, RbacAuthorizer::class);
         $this->app->scoped(AuditLogger::class, DatabaseAuditLogger::class);
         $this->app->bind(StaffNames::class, EloquentStaffNames::class);
+        $this->app->bind(StaffDirectory::class, EloquentStaffNames::class);
         // Chụp khi config đã nạp và trước mọi request; dùng để trả phiên về mặc định cho request storefront.
         $this->app->singleton(ConfigureAdminSession::DEFAULTS_BINDING, fn (): array => ConfigureAdminSession::snapshotDefaults());
         // Sau khi mọi provider đã đăng ký (cache, DB sẵn sàng), trước khi provider nào boot (route, Horizon, Pulse).

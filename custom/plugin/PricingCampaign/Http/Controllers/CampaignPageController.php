@@ -23,6 +23,11 @@ final class CampaignPageController
             'campaigns' => $presenter->listing(App::getLocale(), now()->getTimestamp(), $status, $sort),
             'status' => $status ?? 'all',
             'sort' => $sort,
+            'statusUrls' => [
+                'all' => $request->fullUrlWithQuery(['status' => null]),
+                'running' => $request->fullUrlWithQuery(['status' => 'running']),
+                'upcoming' => $request->fullUrlWithQuery(['status' => 'upcoming']),
+            ],
             'scriptSrc' => vani_asset(PricingCampaignServiceProvider::ID, 'campaigns.js'),
         ]);
     }

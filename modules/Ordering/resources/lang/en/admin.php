@@ -3,6 +3,20 @@
 // Chuỗi giao diện Vue của Admin (ADR-049) — đọc bằng t('<namespace>::admin.<trang>.<khoá>').
 
 return [
+    'order_work' => [
+        'title' => 'Update selected orders',
+        'label' => 'Order label',
+        'all_labels' => 'All labels',
+        'assignee' => 'Assignee',
+        'all_assignees' => 'All assignees',
+        'unassigned' => 'Unassigned',
+        'keep_assignee' => 'Keep current assignee',
+        'add_labels' => 'Add labels',
+        'add_hint' => 'Enter one label per line.',
+        'remove_labels' => 'Remove labels',
+        'save' => 'Save',
+        'cancel' => 'Cancel',
+    ],
     'status_change' => [
         'submit' => 'Change status',
         'new_status' => 'New status',
@@ -53,6 +67,9 @@ return [
         'total_orders' => ':total orders',
     ],
     'orders_show' => [
+        'action_failed' => 'Unable to perform the action.',
+        'cancel_quantity_invalid' => 'The cancellation quantity is invalid or exceeds the remaining quantity.',
+        'loading_wards' => 'Loading wards...',
         'add' => 'Add',
         'adjustment_history_count' => 'Adjustment history (:count)',
         'amount' => 'Amount',

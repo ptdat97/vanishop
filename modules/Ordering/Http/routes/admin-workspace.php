@@ -10,6 +10,7 @@ Route::post('orders/bulk-confirm', [OrderController::class, 'bulkConfirm'])->nam
 Route::get('orders/print', [OrderController::class, 'print'])->name('orders.print');
 Route::get('orders/export', [OrderController::class, 'export'])->name('orders.export');
 Route::post('orders/bulk-status', [OrderStatusController::class, 'bulkStatus'])->name('orders.bulk-status');
+Route::post('orders/bulk-work', [OrderController::class, 'bulkWork'])->name('orders.bulk-work');
 Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
 Route::post('orders/{order}/confirm', [OrderController::class, 'confirm'])->name('orders.confirm');
 Route::post('orders/{order}/confirmation/{channel}', [OrderController::class, 'requestConfirmation'])->where('channel', '[a-z0-9_-]+')->name('orders.confirmation');

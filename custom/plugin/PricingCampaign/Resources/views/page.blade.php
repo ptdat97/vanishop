@@ -8,7 +8,7 @@
         <form method="get" class="flex flex-wrap items-center gap-2 text-sm">
             <div class="flex rounded border border-border overflow-hidden">
                 @foreach (['all' => 'filter_all', 'running' => 'filter_running', 'upcoming' => 'filter_upcoming'] as $key => $labelKey)
-                    <a href="{{ request()->fullUrlWithQuery(['status' => $key === 'all' ? null : $key]) }}"
+                    <a href="{{ $statusUrls[$key] }}"
                        class="px-3 py-1.5 {{ ($status ?? 'all') === $key ? 'bg-slate-900 text-white' : 'hover:bg-slate-100' }}">
                         {{ __('vani-pricing-campaign::texts.storefront.' . $labelKey) }}
                     </a>

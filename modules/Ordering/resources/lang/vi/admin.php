@@ -3,6 +3,20 @@
 // Chuỗi giao diện Vue của Admin (ADR-049) — đọc bằng t('<namespace>::admin.<trang>.<khoá>').
 
 return [
+    'order_work' => [
+        'title' => 'Xử lý đơn hàng loạt',
+        'label' => 'Nhãn đơn',
+        'all_labels' => 'Mọi nhãn',
+        'assignee' => 'Người phụ trách',
+        'all_assignees' => 'Mọi người phụ trách',
+        'unassigned' => 'Chưa phân công',
+        'keep_assignee' => 'Giữ người phụ trách hiện tại',
+        'add_labels' => 'Thêm nhãn',
+        'add_hint' => 'Nhập mỗi nhãn trên một dòng.',
+        'remove_labels' => 'Gỡ nhãn',
+        'save' => 'Lưu',
+        'cancel' => 'Hủy',
+    ],
     'status_change' => [
         'submit' => 'Đổi trạng thái',
         'new_status' => 'Trạng thái mới',
@@ -53,6 +67,9 @@ return [
         'total_orders' => ':total đơn',
     ],
     'orders_show' => [
+        'action_failed' => 'Không thể thực hiện thao tác.',
+        'cancel_quantity_invalid' => 'Số lượng hủy không hợp lệ hoặc vượt số lượng còn lại.',
+        'loading_wards' => 'Đang tải danh sách phường/xã...',
         'add' => 'Thêm',
         'adjustment_history_count' => 'Lịch sử điều chỉnh (:count)',
         'amount' => 'Thành tiền',

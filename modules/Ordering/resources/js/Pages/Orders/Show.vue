@@ -436,7 +436,7 @@ async function runAction(action: PanelAction): Promise<void> {
         );
     } catch {
         actionPending.value = false;
-        toast('Không thể thực hiện thao tác.', 'error');
+        toast(t('ordering::admin.orders_show.action_failed'), 'error');
     }
 }
 
@@ -1248,8 +1248,7 @@ function addNote(): void {
                     </button>
 
                     <p v-if="!validCancelQuantities" class="w-full text-xs text-red-600">
-                        Số lượng hủy không hợp lệ hoặc vượt
-                        số lượng còn lại.
+                        {{ t('ordering::admin.orders_show.cancel_quantity_invalid') }}
                     </p>
 
                     <p class="w-full text-xs text-slate-500">
@@ -1925,7 +1924,7 @@ function addNote(): void {
                         </FormField>
 
                         <p v-if="wardsLoading" class="text-xs text-slate-500" role="status">
-                            Đang tải danh sách phường/xã...
+                            {{ t('ordering::admin.orders_show.loading_wards') }}
                         </p>
                     </template>
 
