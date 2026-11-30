@@ -30,7 +30,7 @@ it('ô tìm lọc thẻ theo tên mục cấu hình (gõ không dấu), mở nh�
     expect($value($page, LowStockThreshold::SETTING))->toBe('7');
 
     $page->fill('[data-setting="inventory.low_stock_threshold"] input', '9')
-        ->click('[data-page-header] [data-page-save]')
+        ->click('form button[type="submit"]')
         ->assertSee('Đã lưu cấu hình.');
     expect(T::seed(fn () => app(Settings::class)->get('core', LowStockThreshold::SETTING)))->toEqual(9);
 

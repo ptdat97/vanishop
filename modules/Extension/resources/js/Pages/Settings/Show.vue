@@ -63,7 +63,7 @@ const linkClass = (active: boolean): string =>
                         @update:model-value="go"
                     />
                 </div>
-                <div class="hidden space-y-5 lg:sticky lg:top-4 lg:block">
+                <div class="hidden space-y-5 lg:sticky lg:top-[calc(var(--admin-topbar-height,0px)+1rem)] lg:block">
                     <div v-if="nav.system.length">
                         <p class="mb-1 px-3 text-xs font-semibold uppercase tracking-wide text-slate-400">{{ t('extension::admin.settings_index.system_settings') }}</p>
                         <ul class="space-y-0.5">

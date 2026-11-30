@@ -93,13 +93,10 @@ it('sản phẩm đơn: nhập giá → Lưu tạo sản phẩm kèm một SKU t
     $saveIsSticky = <<<'JS'
         (() => {
             window.scrollTo(0, 640);
-            const topbar = document.querySelector('[data-admin-topbar]').getBoundingClientRect();
-            const save = document.querySelector('[data-page-save]');
-            const actions = save.closest('[data-page-actions]').getBoundingClientRect();
-            const info = document.querySelector('[data-page-info]').getBoundingClientRect();
-            return window.scrollY > 0 && info.bottom <= topbar.top
-                && Math.abs(actions.top - topbar.bottom) <= 1
-                && actions.bottom <= innerHeight && save.form?.id === 'catalog-product-form';
+            const save = document.querySelector('[data-product-save]');
+            const bar = save.parentElement.getBoundingClientRect();
+            return window.scrollY > 0 && Math.abs(bar.bottom - innerHeight) <= 1
+                && save.form?.id === 'catalog-product-form';
         })()
         JS;
 
@@ -112,7 +109,7 @@ it('sản phẩm đơn: nhập giá → Lưu tạo sản phẩm kèm một SKU t
         ->assertScript($saveIsSticky)
         ->resize(390, 844)
         ->assertScript($saveIsSticky)
-        ->click('[data-page-save]')
+        ->click('[data-product-save]')
         ->assertSee('Sửa: LM-ONE-01')
         ->assertPresent('[data-single-variant]')
         ->assertNotPresent('[data-product-kind]')

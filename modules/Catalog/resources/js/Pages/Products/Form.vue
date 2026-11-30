@@ -271,10 +271,7 @@ async function destroy(): Promise<void> {
     <div>
         <Head :title="product ? t('catalog::admin.products_form.edit_product') : t('catalog::admin.products_form.add_product')" />
         <CatalogTabs :nav="nav" active="products" />
-        <PageHeader
-            :title="product ? t('catalog::admin.products_form.edit_product_code', { product_code: product.product_code }) : t('catalog::admin.products_form.add_product')"
-            :save="{ form: 'catalog-product-form', label: form.processing ? t('catalog::admin.products_index.saving') : t('catalog::admin.products_form.save'), disabled: form.processing }"
-        >
+        <PageHeader :title="product ? t('catalog::admin.products_form.edit_product_code', { product_code: product.product_code }) : t('catalog::admin.products_form.add_product')">
             <Link :href="listUrl" :class="secondaryButton">{{ t('catalog::admin.products_form.back') }}</Link>
             <Link v-if="stockUrl" :href="stockUrl" :class="secondaryButton" data-stock-link>{{ t('catalog::admin.products_form.inventory') }}</Link>
             <button v-if="product" type="button" :class="secondaryButton" data-duplicate @click="duplicate">{{ t('catalog::admin.products_form.duplicate') }}</button>
@@ -549,5 +546,10 @@ async function destroy(): Promise<void> {
                 </FormField>
             </div>
         </form>
+        <div class="sticky bottom-0 z-20 mt-4 flex justify-end border-t border-slate-200 bg-white px-4 py-3">
+            <button type="submit" form="catalog-product-form" :class="primaryButton" :disabled="form.processing" data-product-save>
+                {{ form.processing ? t('catalog::admin.products_index.saving') : t('catalog::admin.products_form.save') }}
+            </button>
+        </div>
     </div>
 </template>
