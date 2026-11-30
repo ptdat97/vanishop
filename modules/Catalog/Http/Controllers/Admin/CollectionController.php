@@ -4,24 +4,29 @@ declare(strict_types=1);
 
 namespace Modules\Catalog\Http\Controllers\Admin;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Catalog\Application\AdminQueries;
+use Modules\Catalog\Application\Categories\CategoryTreeQuery;
+use Modules\Catalog\Application\Collections\CollectionRules;
 use Modules\Catalog\Application\Collections\CollectionService;
 use Modules\Catalog\Http\Requests\Admin\CollectionRequest;
+use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Persistence\Models\ProductCollection;
 use Modules\Extension\Contracts\AdminScreen;
 
 /**
- * Bộ sưu tập thủ công. Cùng khuôn Admin với thương hiệu và danh mục: danh sách + trang sửa riêng.
+ * Bộ sưu tập thủ công và tự động.
  */
 final class CollectionController
 {
     use ConvertsDomainErrors;
 
-    public function __construct(private readonly AdminQueries $queries) {}
+    public function __construct(private readonly AdminQueries $queries, private readonly CategoryTreeQuery $tree) {}
 
     public function index(): Response
     {
@@ -39,6 +44,7 @@ final class CollectionController
                 'status' => $collection->status,
                 'image_url' => $collection->image_media_id === null ? null : $images->get($collection->image_media_id)?->url(200),
                 'products_count' => (int) $collection->getAttribute('products_count'),
+                'automatic' => $collection->rules !== null,
             ])->all(),
             'canManage' => Gate::allows('catalog.manage'),
         ]);
@@ -64,7 +70,20 @@ final class CollectionController
     {
         Gate::authorize('catalog.manage');
 
-        return $this->form($collection->load(['translations', 'products']), $screen);
+        $collection->load('translations')->loadCount('products');
+        if ($collection->rules === null) {
+            $collection->load('products');
+        }
+
+        return $this->form($collection, $screen);
+    }
+
+    public function preview(Request $request, CollectionRules $rules): JsonResponse
+    {
+        Gate::authorize('catalog.manage');
+        $data = $request->validate(CollectionRequest::membershipRules(required: true));
+
+        return response()->json($rules->preview(CollectionRequest::normalizeRules($data['rules'])));
     }
 
     public function update(ProductCollection $collection, CollectionRequest $request, CollectionService $collections, AdminScreen $screen): RedirectResponse
@@ -89,6 +108,11 @@ final class CollectionController
         return Inertia::render('Catalog::Collections/Form', [
             'nav' => CatalogNavigation::all(),
             'labels' => __('catalog::labels'),
+            'previewUrl' => route('admin.catalog.collections.preview'),
+            'ruleOptions' => [
+                'categories' => $this->tree->options(),
+                'brands' => $this->queries->brands()->map(fn (Brand $brand): array => ['id' => $brand->id, 'label' => $brand->name])->all(),
+            ],
             'collection' => $collection === null ? null : [
                 'id' => $collection->id,
                 'slug' => $collection->slug,
@@ -97,8 +121,9 @@ final class CollectionController
                 'image_media_id' => $collection->image_media_id,
                 'lock_version' => $collection->lock_version,
                 'translations' => $collection->translationsByLocale(),
-                'product_codes' => $collection->products->pluck('product_code')->implode("\n"),
-                'products_count' => $collection->products->count(),
+                'rules' => $collection->rules,
+                'product_codes' => $collection->rules === null ? $collection->products->pluck('product_code')->implode("\n") : '',
+                'products_count' => (int) $collection->getAttribute('products_count'),
             ],
             'extensionSections' => $screen->formSections('collection', $collection?->id),
             'extensionLinks' => $collection === null ? [] : $screen->links('collection', $collection->id),

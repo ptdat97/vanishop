@@ -12,7 +12,7 @@ use Modules\Shared\Persistence\Concerns\HasTranslations;
 use Modules\Shared\Support\StoreLocale;
 
 /**
- * Bộ sưu tập thủ công (landing page, campaign). Bộ sưu tập theo luật: Designed.
+ * Bộ sưu tập thủ công hoặc tự động theo danh mục và thương hiệu.
  *
  * @property int $id
  * @property string $slug
@@ -20,6 +20,7 @@ use Modules\Shared\Support\StoreLocale;
  * @property int $position
  * @property int|null $image_media_id
  * @property int $lock_version
+ * @property array{category_ids?: list<int>, brand_ids?: list<int>}|null $rules
  */
 final class ProductCollection extends Model
 {
@@ -28,11 +29,11 @@ final class ProductCollection extends Model
 
     protected $table = 'collections';
 
-    protected $fillable = ['slug', 'status', 'position', 'image_media_id'];
+    protected $fillable = ['slug', 'status', 'position', 'image_media_id', 'rules'];
 
     protected function casts(): array
     {
-        return ['position' => 'integer', 'lock_version' => 'integer'];
+        return ['position' => 'integer', 'lock_version' => 'integer', 'rules' => 'array'];
     }
 
     protected function translationModel(): string
@@ -65,6 +66,6 @@ final class ProductCollection extends Model
      */
     public function products(): BelongsToMany
     {
-        return $this->belongsToMany(Product::class, 'collection_product', 'collection_id', 'product_id')->withPivot('position')->orderByPivot('position');
+        return $this->belongsToMany(Product::class, 'collection_product', 'collection_id', 'product_id')->withPivot('position')->orderByPivot('position')->orderBy('products.id');
     }
 }

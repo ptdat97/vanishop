@@ -53,4 +53,5 @@ Route::post('products/{product}/videos', [ProductVideoController::class, 'store'
 Route::put('products/{product}/videos/order', [ProductVideoController::class, 'reorder'])->name('products.videos.order');
 Route::delete('products/{product}/videos/{video}', [ProductVideoController::class, 'destroy'])->name('products.videos.destroy');
 
+Route::post('collections/preview', [CollectionController::class, 'preview'])->name('collections.preview');
 Route::resource('collections', CollectionController::class)->except('show');

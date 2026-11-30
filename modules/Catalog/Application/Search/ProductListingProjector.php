@@ -6,6 +6,7 @@ namespace Modules\Catalog\Application\Search;
 
 use Closure;
 use Illuminate\Support\Facades\DB;
+use Modules\Catalog\Application\Collections\CollectionRules;
 use Modules\Catalog\Domain\VariantStatus;
 use Modules\Catalog\Events\ProductListingProjected;
 
@@ -40,7 +41,7 @@ final class ProductListingProjector
             return;
         }
         foreach (array_chunk($ids, self::CHUNK) as $chunk) {
-            $this->rebuild($chunk);
+            DB::transaction(fn () => $this->rebuild($chunk), 3);
         }
         app(ListingCacheVersion::class)->bump();
         event(new ProductListingProjected($ids));
@@ -156,6 +157,7 @@ final class ProductListingProjector
                 $add('category', $categoryId, (int) $row->product_id);
             }
         }
+        app(CollectionRules::class)->refreshProducts($found);
         foreach (DB::table('collection_product')->whereIn('product_id', $found)->get(['product_id', 'collection_id']) as $row) {
             $add('collection', (string) $row->collection_id, (int) $row->product_id);
         }

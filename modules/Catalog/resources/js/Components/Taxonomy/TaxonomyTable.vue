@@ -23,6 +23,7 @@ const columns = [
                 <img v-if="row.image_url" :src="row.image_url" alt="" class="h-9 w-9 rounded object-cover" />
                 <span v-else class="h-9 w-9 rounded bg-slate-100" aria-hidden="true" />
                 <span>{{ row.name ?? row.slug }}</span>
+                <StatusBadge v-if="row.automatic" :label="t('catalog::admin.collections.automatic')" tone="neutral" />
             </span>
         </template>
         <template #cell-slug="{ row }">/{{ row.slug }}</template>

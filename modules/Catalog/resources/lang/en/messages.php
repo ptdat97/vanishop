@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'collection_rules_required' => 'Select at least one category or brand.',
+    'collection_automatic_edit' => 'This automatic collection gets its products from the configured rules.',
     'media_focal_point_saved' => 'Focal point saved.',
     'media_focal_point_requires_image' => 'A focal point requires an image with valid dimensions.',
     'bulk_status_changed' => 'Moved :count products to ":status".',

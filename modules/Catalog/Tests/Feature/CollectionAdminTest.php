@@ -3,6 +3,7 @@
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Contracts\CollectionDirectory;
 use Modules\Catalog\Persistence\Models\Brand;
+use Modules\Catalog\Persistence\Models\Category;
 use Modules\Catalog\Persistence\Models\Media;
 use Modules\Catalog\Persistence\Models\Mediable;
 use Modules\Catalog\Persistence\Models\Product;
@@ -56,6 +57,57 @@ it('danh sách bộ sưu tập', function () {
 
     $this->get('/admin/catalog/collections')
         ->assertInertia(fn (Assert $page) => $page->component('Catalog::Collections/Index')->where('collections.0.products_count', 1));
+});
+
+it('xem trước theo danh mục và thương hiệu rồi cập nhật thành viên khi dữ liệu sản phẩm đổi', function () {
+    $category = Category::factory()->create();
+    $otherCategory = Category::factory()->create();
+    $matched = T::product($this->brand->id, ['product_code' => 'MATCH', 'name' => 'Đầm Lumiere', 'category_ids' => [$category->id]]);
+    $sameCategory = T::product($this->other->id, ['product_code' => 'CATEGORY', 'name' => 'Chân váy', 'category_ids' => [$category->id]]);
+    $draft = T::product($this->brand->id, ['product_code' => 'DRAFT', 'category_ids' => [$category->id], 'status' => 'draft']);
+    $rules = ['category_ids' => [$category->id, $otherCategory->id], 'brand_ids' => [$this->brand->id]];
+    $base = '/admin/catalog/collections';
+    $members = fn (ProductCollection $collection): array => $collection->products()->pluck('product_code')->sort()->values()->all();
+
+    $this->postJson($base.'/preview', ['rules' => $rules])->assertOk()
+        ->assertJsonPath('total', 1)->assertJsonPath('products.0.code', 'MATCH');
+    $this->assertDatabaseCount('collections', 0);
+    $this->post($base, [...collectionPayload(''), 'rules' => $rules])->assertSessionHasNoErrors();
+    $collection = ProductCollection::query()->sole();
+    expect($members($collection))->toBe(['MATCH']);
+    $this->get('/bo-suu-tap/he-2026')->assertOk()->assertSee('Đầm Lumiere')->assertDontSee('Chân váy');
+
+    $products = '/admin/catalog/products';
+    $this->post($products.'/bulk-edit', ['ids' => [$matched->id], 'action' => 'collection_remove', 'target_id' => $collection->id])
+        ->assertSessionHasErrors('target_id');
+    $this->post($products.'/bulk-edit', ['ids' => [$sameCategory->id], 'action' => 'brand', 'target_id' => $this->brand->id])
+        ->assertSessionHasNoErrors();
+    $this->post($products.'/bulk-status', ['ids' => [$draft->id], 'status' => 'active'])->assertSessionHasNoErrors();
+    $this->post($products.'/bulk-edit', ['ids' => [$matched->id], 'action' => 'category_remove', 'target_id' => $category->id])
+        ->assertSessionHasNoErrors();
+    expect($members($collection))->toBe(['CATEGORY', 'DRAFT']);
+    expect(app(CollectionDirectory::class)->slugsForProducts([$matched->id, $sameCategory->id]))->toBe([$sameCategory->id => ['he-2026']]);
+    $this->assertDatabaseMissing('product_facet_values', ['product_id' => $matched->id, 'facet' => 'collection', 'token' => (string) $collection->id]);
+    $this->assertDatabaseHas('product_facet_values', ['product_id' => $sameCategory->id, 'facet' => 'collection', 'token' => (string) $collection->id]);
+    $this->get('/bo-suu-tap/he-2026')->assertOk()->assertSee('Chân váy')->assertDontSee('Đầm Lumiere');
+
+    $this->put("{$base}/{$collection->id}", [...collectionPayload(''), 'rules' => ['brand_ids' => [$this->other->id]], 'lock_version' => 0])
+        ->assertSessionHasNoErrors();
+    expect($members($collection))->toBe(['UX01']);
+
+    $this->put("{$base}/{$collection->id}", [...collectionPayload('LM02, LM01'), 'rules' => null, 'lock_version' => 1])
+        ->assertSessionHasNoErrors();
+    expect($collection->fresh()->rules)->toBeNull()
+        ->and($collection->products()->pluck('product_code')->all())->toBe(['LM02', 'LM01']);
+});
+
+it('từ chối quy tắc trống hoặc tham chiếu sai và yêu cầu quyền quản lý khi xem trước', function () {
+    $base = '/admin/catalog/collections';
+    $this->postJson($base.'/preview', ['rules' => ['brand_ids' => []]])->assertUnprocessable()->assertJsonValidationErrors('rules');
+    $this->post($base, [...collectionPayload(''), 'rules' => ['brand_ids' => [999_999]]])->assertSessionHasErrors('rules.brand_ids.0');
+    $this->actingAs(T::staff(['admin.access', 'catalog.view']), 'staff');
+    $this->postJson($base.'/preview', ['rules' => ['brand_ids' => [$this->brand->id]]])->assertForbidden();
+    $this->assertDatabaseCount('collections', 0);
 });
 
 it('cùng khuôn với danh mục: ảnh bìa từ Thư viện ảnh, SEO theo ngôn ngữ, chống ghi đè khi hai người cùng sửa', function () {

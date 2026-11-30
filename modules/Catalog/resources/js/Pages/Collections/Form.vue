@@ -4,9 +4,11 @@ import { useAdminForm } from '@admin/forms';
 import ExtensionFormSections from '@admin/Components/Extensions/ExtensionFormSections.vue';
 import FormField from '@admin/Components/FormField.vue';
 import MediaField from '@admin/Components/Media/MediaField.vue';
+import MultiSelect from '@admin/Components/MultiSelect.vue';
 import Select from '@admin/Components/Select.vue';
 import { confirmAction } from '@admin/confirm';
-import { labelOptions } from '@admin/options';
+import { postJson } from '@admin/http';
+import { labelOptions, recordOptions } from '@admin/options';
 import { inputClass, secondaryButton } from '@admin/styles';
 import { initialExtensionValues, type ExtensionLink, type ExtensionSection } from '@admin/types';
 import { translationsFor, useStoreLocales } from '@admin/locales';
@@ -20,10 +22,14 @@ import TaxonomyFormLayout from '../../Components/Taxonomy/TaxonomyFormLayout.vue
 import type { CatalogLabels, NavItem, Translations } from '../../types';
 
 type Fields = 'name' | 'slug' | 'description' | 'meta_title' | 'meta_description';
+type Rules = { category_ids: number[]; brand_ids: number[] };
+type Preview = { total: number; products: Array<{ code: string; name: string | null }> };
 
 const props = defineProps<{
     nav: NavItem[];
     labels: CatalogLabels;
+    previewUrl: string;
+    ruleOptions: Record<'categories' | 'brands', Array<{ id: number; label: string }>>;
     collection: null | {
         id: number;
         slug: string;
@@ -33,6 +39,7 @@ const props = defineProps<{
         lock_version: number;
         translations: Translations<Fields>;
         product_codes: string;
+        rules: Rules | null;
         products_count: number;
     };
     extensionSections: ExtensionSection[];
@@ -53,11 +60,42 @@ const { form, save } = useAdminForm({
     lock_version: props.collection?.lock_version ?? null,
     translations: translationsFor(locales, emptyTranslation, props.collection?.translations),
     product_codes: props.collection?.product_codes ?? '',
+    mode: props.collection?.rules ? 'automatic' : 'manual',
+    rules: props.collection?.rules ?? { category_ids: [], brand_ids: [] },
     extensions: initialExtensionValues(props.extensionSections),
 }, { lockVersion: () => props.collection?.lock_version });
 const errors = computed(() => form.errors as Record<string, string | undefined>);
+const ruleErrors = computed(() => [...new Set(Object.entries(errors.value)
+    .filter(([key, message]) => message && (key === 'rules' || key.startsWith('rules.')))
+    .map(([, message]) => message))]);
+const modeOptions = computed(() => [
+    { value: 'manual', label: t('catalog::admin.collections.manual') },
+    { value: 'automatic', label: t('catalog::admin.collections.automatic') },
+]);
+const canPreview = computed(() => form.rules.category_ids.length > 0 || form.rules.brand_ids.length > 0);
+const rulesKey = computed(() => JSON.stringify([form.mode, form.rules]));
+const previewState = ref<{ key: string; result?: Preview; error?: string } | null>(null);
+const preview = computed(() => previewState.value?.key === rulesKey.value ? previewState.value : null);
+const previewing = ref(false);
+
+async function previewRules(): Promise<void> {
+    if (!canPreview.value || previewing.value) return;
+
+    const key = rulesKey.value;
+    previewState.value = null;
+    previewing.value = true;
+    try {
+        const result = await postJson<Preview>(props.previewUrl, { rules: form.rules });
+        previewState.value = { key, result };
+    } catch (error) {
+        previewState.value = { key, error: error instanceof Error ? error.message : t('catalog::admin.collections.preview_failed') };
+    } finally {
+        previewing.value = false;
+    }
+}
 
 function submit(): void {
+    form.transform(({ mode, ...data }) => ({ ...data, rules: mode === 'automatic' ? data.rules : null, product_codes: mode === 'manual' ? data.product_codes : '' }));
     if (props.collection) {
         save('put', `${baseUrl.value}/${props.collection.id}`);
     } else {
@@ -92,10 +130,40 @@ async function destroy(): Promise<void> {
             </FormField>
         </div>
         <div class="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
-            <FormField :label="t('catalog::admin.collections.product_codes')" :hint="t('catalog::admin.collections.product_codes_hint')" :error="errors.product_codes">
+            <FormField for="collection-membership" :label="t('catalog::admin.collections.membership')">
+                <Select id="collection-membership" v-model="form.mode" :options="modeOptions" />
+            </FormField>
+            <FormField v-if="form.mode === 'manual'" :label="t('catalog::admin.collections.product_codes')" :hint="t('catalog::admin.collections.product_codes_hint')" :error="errors.product_codes">
                 <textarea v-model="form.product_codes" :class="inputClass" class="font-mono" rows="8" />
             </FormField>
-            <p v-if="collection" class="text-xs text-slate-500">{{ t('catalog::admin.taxonomy.products_count', { count: collection.products_count }) }}</p>
+            <template v-else>
+                <p class="text-sm text-slate-600">{{ t('catalog::admin.collections.rules_hint') }}</p>
+                <div class="grid gap-3 sm:grid-cols-2">
+                    <FormField for="collection-rule-categories" :label="t('catalog::admin.collections.rule_categories')">
+                        <MultiSelect id="collection-rule-categories" v-model="form.rules.category_ids" :options="recordOptions(ruleOptions.categories)" />
+                    </FormField>
+                    <FormField for="collection-rule-brands" :label="t('catalog::admin.collections.rule_brands')">
+                        <MultiSelect id="collection-rule-brands" v-model="form.rules.brand_ids" :options="recordOptions(ruleOptions.brands)" />
+                    </FormField>
+                </div>
+                <p v-for="error in ruleErrors" :key="error" class="text-sm text-red-600" role="alert">{{ error }}</p>
+                <button type="button" :class="secondaryButton" :disabled="!canPreview || previewing" data-collection-preview @click="previewRules">
+                    {{ previewing ? t('catalog::admin.collections.previewing') : t('catalog::admin.collections.preview_rules') }}
+                </button>
+                <p v-if="preview?.error" class="text-sm text-red-600" role="alert">{{ preview.error }}</p>
+                <div v-if="preview?.result" class="space-y-2 rounded-md border border-slate-200 bg-slate-50 p-3 text-sm" aria-live="polite" data-collection-preview-result>
+                    <p>{{ t('catalog::admin.collections.preview_count', { count: preview.result.total }) }}</p>
+                    <ul v-if="preview.result.products.length" class="max-h-48 space-y-1 overflow-auto">
+                        <li v-for="product in preview.result.products" :key="product.code">
+                            <span class="font-mono">{{ product.code }}</span><span v-if="product.name"> · {{ product.name }}</span>
+                        </li>
+                    </ul>
+                    <p v-if="preview.result.total > preview.result.products.length" class="text-xs text-slate-500">
+                        {{ t('catalog::admin.collections.preview_limit', { shown: preview.result.products.length }) }}
+                    </p>
+                </div>
+            </template>
+            <p v-if="collection && !preview?.result" class="text-xs text-slate-500">{{ t('catalog::admin.taxonomy.products_count', { count: collection.products_count }) }}</p>
         </div>
         <SeoFields v-model:title="form.translations[locale].meta_title" v-model:description="form.translations[locale].meta_description" :title-error="errors[`translations.${locale}.meta_title`]" :description-error="errors[`translations.${locale}.meta_description`]" />
         <ExtensionFormSections v-model="form.extensions" :sections="extensionSections" :errors="errors" />

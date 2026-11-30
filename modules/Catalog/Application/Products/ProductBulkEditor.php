@@ -222,6 +222,11 @@ final class ProductBulkEditor
 
     private function collection(?int $id): ProductCollection
     {
-        return ($id === null ? null : ProductCollection::query()->find($id)) ?? throw ValidationException::withMessages(['target_id' => __('catalog::messages.collection_not_found')]);
+        $collection = ($id === null ? null : ProductCollection::query()->find($id)) ?? throw ValidationException::withMessages(['target_id' => __('catalog::messages.collection_not_found')]);
+        if ($collection->rules !== null) {
+            throw ValidationException::withMessages(['target_id' => __('catalog::messages.collection_automatic_edit')]);
+        }
+
+        return $collection;
     }
 }

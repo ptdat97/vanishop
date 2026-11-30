@@ -33,6 +33,27 @@ final class CategoryTreeQuery
         return $this->memo[($activeOnly ? 'active' : 'all').'|'.$locale] ??= $this->load($activeOnly, $locale);
     }
 
+    /** @return list<array{id: int, label: string}> */
+    public function options(): array
+    {
+        return $this->flattenOptions($this->tree());
+    }
+
+    /**
+     * @param  list<CategoryNode>  $nodes
+     * @return list<array{id: int, label: string}>
+     */
+    private function flattenOptions(array $nodes): array
+    {
+        $options = [];
+        foreach ($nodes as $node) {
+            $options[] = ['id' => $node['id'], 'label' => str_repeat('— ', $node['depth'] - 1).($node['name'] ?? $node['slug'])];
+            $options = [...$options, ...$this->flattenOptions($node['children'])];
+        }
+
+        return $options;
+    }
+
     /**
      * @return list<CategoryNode>
      */

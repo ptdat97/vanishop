@@ -24,7 +24,7 @@ const props = defineProps<{
     nav: NavItem[];
     labels: CatalogLabels;
     filters: { q: string; status: string | null; category: number | null; brand: string | null; collection: number | null; missing: string | null };
-    filterOptions: Record<'categories' | 'brands' | 'collections', Array<{ id: number; label: string }>> & { missing: Record<string, string> };
+    filterOptions: Record<'categories' | 'brands' | 'collections', Array<{ id: number; label: string; automatic?: boolean }>> & { missing: Record<string, string> };
     sort: ListSortState | null;
     /** Lượt nhập file chạy nền vừa bắt đầu — hỏi tiến độ ở URL này. */
     importRunUrl: string | null;
@@ -63,6 +63,7 @@ const appliedKey = computed(() => filterKey(cleanQuery(appliedFilters.value)));
 const list = useListQuery(() => baseUrl.value);
 const resultsReady = computed(() => draftKey.value === appliedKey.value && !list.loading.value);
 const brandOptions = computed(() => [{ value: 'none', label: t('catalog::admin.products_index.no_brand') }, ...props.filterOptions.brands.map((item) => ({ value: String(item.id), label: item.label }))]);
+const classificationOptions = computed(() => ({ ...props.filterOptions, collections: props.filterOptions.collections.filter((collection) => !collection.automatic) }));
 const perPageOptions = [30, 50, 100];
 const selected = ref<number[]>([]);
 // "Chọn tất cả kết quả lọc" (A5): id mọi sản phẩm khớp bộ lọc đang áp dụng (tối đa 2000) — thao tác hàng loạt nhận danh sách này.
@@ -324,7 +325,7 @@ onBeforeUnmount(() => {
 
         <div v-show="actionIds.length" class="mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-white p-2 text-sm" data-product-bulk-bar>
             <span v-if="!matching" class="px-2 font-medium text-slate-700">{{ t('catalog::admin.products_index.count_selected', { count: actionIds.length }) }}</span>
-            <ProductBulkClassification v-if="classificationUrl" :ids="actionIds" :url="classificationUrl" :options="filterOptions" @saved="keepVisibleSelection" />
+            <ProductBulkClassification v-if="classificationUrl" :ids="actionIds" :url="classificationUrl" :options="classificationOptions" @saved="keepVisibleSelection" />
             <ExtensionActions :actions="extensions.actions" :ids="actionIds" :selection-description="t('catalog::admin.products_index.products_2')" />
         </div>
         <div v-if="matching" class="mb-2 rounded-md border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm text-indigo-900" data-select-matching>

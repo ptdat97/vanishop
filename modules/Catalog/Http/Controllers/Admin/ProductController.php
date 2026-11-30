@@ -71,9 +71,9 @@ final class ProductController
 
         $products = $this->queries->products($search, is_string($status) ? ProductStatus::tryFrom($status) : null, $taxonomy, $pluginIds, $sort, $perPage);
         $options = [
-            'categories' => $this->categoryOptions($tree->tree()),
+            'categories' => $tree->options(),
             'brands' => $this->queries->brands()->map(fn (Brand $brand): array => ['id' => $brand->id, 'label' => $brand->name])->all(),
-            'collections' => $this->queries->collections()->map(fn (ProductCollection $collection): array => ['id' => $collection->id, 'label' => $collection->translate('name') ?? $collection->slug])->all(),
+            'collections' => $this->queries->collections()->map(fn (ProductCollection $collection): array => ['id' => $collection->id, 'label' => $collection->translate('name') ?? $collection->slug, 'automatic' => $collection->rules !== null])->all(),
         ];
 
         // Lượt xem 30 ngày (§3.5-2), một truy vấn cho cả trang; dữ liệu còn thiếu (A4) vài truy vấn cho cả trang.
@@ -614,7 +614,7 @@ final class ProductController
             'extensionSections' => app(AdminScreen::class)->formSections('product', $product?->id),
             // Lưới tồn kho lọc theo sản phẩm (module Inventory — link theo tên route, Catalog không phụ thuộc Inventory).
             'stockUrl' => $product !== null && Route::has('admin.inventory.stock.index') && Gate::allows('inventory.view') ? route('admin.inventory.stock.index', ['product' => $product->product_code]) : null,
-            'categories' => $this->categoryOptions($tree->tree()),
+            'categories' => $tree->options(),
             'brands' => $this->queries->brands()->map(fn (Brand $brand): array => ['id' => $brand->id, 'label' => $brand->name])->all(),
             // Khối Thuộc tính luôn hiện (kể cả khi chưa có thuộc tính): tạo nhanh tại form, link tới trang quản lý.
             'attributeUrls' => ['index' => route('admin.catalog.attributes.index'), 'store' => route('admin.catalog.attributes.store')],
@@ -669,20 +669,5 @@ final class ProductController
                 'products' => array_values(array_filter(array_map(fn (int $id): ?array => $products->has($id)
                     ? ['id' => $id, 'product_code' => $products[$id]->product_code, 'name' => $products[$id]->translate('name')] : null, $linked[$type->id]))),
             ])->values()->all();
-    }
-
-    /**
-     * @param  list<array<string, mixed>>  $nodes
-     * @return list<array{id: int, label: string}>
-     */
-    private function categoryOptions(array $nodes): array
-    {
-        $options = [];
-        foreach ($nodes as $node) {
-            $options[] = ['id' => $node['id'], 'label' => str_repeat('— ', $node['depth'] - 1).$node['name']];
-            $options = [...$options, ...$this->categoryOptions($node['children'])];
-        }
-
-        return $options;
     }
 }

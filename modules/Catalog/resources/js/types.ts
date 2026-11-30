@@ -23,6 +23,7 @@ export interface TaxonomyRow {
     status: string;
     image_url: string | null;
     products_count: number;
+    automatic?: boolean;
     code?: string;
 }
 

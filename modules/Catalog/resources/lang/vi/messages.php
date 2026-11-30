@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'collection_rules_required' => 'Chọn ít nhất một danh mục hoặc thương hiệu.',
+    'collection_automatic_edit' => 'Bộ sưu tập tự động lấy sản phẩm theo điều kiện đã lưu.',
     'media_focal_point_saved' => 'Đã lưu điểm lấy nét.',
     'media_focal_point_requires_image' => 'Điểm lấy nét cần ảnh có kích thước hợp lệ.',
     'bulk_status_changed' => 'Đã chuyển :count sản phẩm sang ":status".',
