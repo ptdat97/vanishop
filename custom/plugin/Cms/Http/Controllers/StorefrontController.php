@@ -70,7 +70,7 @@ final class StorefrontController
             ->orderByDesc('published_at')->orderByDesc('id')->paginate(min(50, max(1, (int) $request->query('per_page', self::PER_PAGE))));
 
         return response()->json([
-            'data' => $posts->getCollection()->map(fn (Post $post): array => $this->presenter->postSummary($post))->all(),
+            'data' => $this->presenter->postSummaries($posts->getCollection()->all()),
             'meta' => ['page' => $posts->currentPage(), 'per_page' => $posts->perPage(), 'total' => $posts->total()],
         ]);
     }
@@ -93,7 +93,7 @@ final class StorefrontController
             ->orderByDesc('published_at')->orderByDesc('id')->paginate(self::PER_PAGE)->withQueryString();
 
         return view('vani-cms::pages.blog', [
-            'posts' => $posts->getCollection()->map(fn (Post $post): array => $this->presenter->postSummary($post))->all(),
+            'posts' => $this->presenter->postSummaries($posts->getCollection()->all()),
             'paginator' => $posts,
             'category' => $category === null ? null : $this->presenter->category($category),
             'categories' => Category::query()->whereHas('posts', fn ($query) => $query->published())->orderBy('sort_order')->orderBy('name')->get()

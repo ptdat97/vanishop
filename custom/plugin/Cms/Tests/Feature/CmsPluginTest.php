@@ -1,8 +1,10 @@
 <?php
 
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -216,6 +218,40 @@ it('khối "Bài viết mới" cho page builder trang chủ', function () {
 
     app(BuilderEngine::class)->save([['type' => 'cms_latest_posts', 'config' => ['title' => 'Góc thời trang', 'limit' => 3]]]);
     $this->get('/')->assertOk()->assertSee('Góc thời trang')->assertSee('Bộ sưu tập thu');
+});
+
+it('tải ảnh bìa bài viết mới nhất theo batch trên trang chủ', function () {
+    foreach (range(1, 3) as $index) {
+        $media = Media::query()->create([
+            'disk' => 'public',
+            'path' => "cms/post-cover-{$index}.jpg",
+            'original_name' => "post-cover-{$index}.jpg",
+            'mime_type' => 'image/jpeg',
+            'size_bytes' => 1,
+            'checksum' => hash('sha256', "post-cover-{$index}"),
+        ]);
+        cmsPost([
+            'slug' => "bai-viet-{$index}",
+            'title' => "Bài viết {$index}",
+            'cover_media_id' => $media->id,
+        ]);
+    }
+
+    app(BuilderEngine::class)->save([['type' => 'cms_latest_posts', 'config' => ['title' => 'Bài mới', 'limit' => 3]]]);
+
+    $mediaQueries = 0;
+    $captureQueries = true;
+    DB::listen(function (QueryExecuted $query) use (&$captureQueries, &$mediaQueries): void {
+        if ($captureQueries && preg_match('/\bfrom\s+[`"]?media[`"]?\s+where\b/i', $query->sql) === 1) {
+            $mediaQueries++;
+        }
+    });
+
+    $response = $this->get('/');
+    $captureQueries = false;
+
+    $response->assertOk()->assertSee('Bài viết 1')->assertSee('Bài viết 2')->assertSee('Bài viết 3');
+    expect($mediaQueries)->toBe(1);
 });
 
 it('trang và tin tức có bản tiếng Anh dưới /en/pages, /en/news (ADR-038)', function () {

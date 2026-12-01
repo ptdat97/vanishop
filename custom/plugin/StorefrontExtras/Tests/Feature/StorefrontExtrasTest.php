@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -180,6 +181,41 @@ it('lặp slide kiểm tra ảnh từng mục, bỏ khoá lạ và theo dõi ả
     $this->assertDatabaseHas('mediables', ['media_id' => $image->id, 'mediable_type' => 'storefront.builder', 'role' => 'home']);
     $this->get($url)->assertInertia(fn ($page) => $page->where('blocks.0.config.slides.0', ['media' => $image->id, 'title' => 'Mùa hè']));
     $this->get('/')->assertSee('Mùa hè');
+});
+
+it('tải ảnh slideshow và banner theo batch, vẫn giữ URL ảnh cũ', function () {
+    $media = fn (string $name): Media => Media::query()->create([
+        'disk' => 'public',
+        'path' => "media/{$name}",
+        'folder' => '',
+        'original_name' => $name,
+        'mime_type' => 'image/jpeg',
+        'size_bytes' => 1,
+        'width' => null,
+        'height' => null,
+        'checksum' => hash('sha256', $name),
+    ]);
+    $slideIds = [$media('slide-1.jpg')->id, $media('slide-2.jpg')->id, $media('slide-3.jpg')->id];
+    $bannerIds = [$media('banner-1.jpg')->id, $media('banner-2.jpg')->id];
+    $mediaQueries = 0;
+    DB::listen(function (QueryExecuted $query) use (&$mediaQueries): void {
+        if (preg_match('/\bfrom\s+[`"]?media[`"]?\s+where\b/i', $query->sql) === 1) {
+            $mediaQueries++;
+        }
+    });
+
+    $slides = app(SlideshowBlock::class)->resolve([
+        'slides' => array_map(fn (int $id): array => ['media' => $id], $slideIds),
+    ], 'vi')['slides'];
+    $cells = app(BannerGridBlock::class)->resolve([
+        'layout' => '3',
+        'cells' => [...array_map(fn (int $id): array => ['media' => $id], $bannerIds), ['image' => '/legacy.jpg']],
+    ], 'vi')['cells'];
+
+    expect($mediaQueries)->toBe(2)
+        ->and($slides)->toHaveCount(3)
+        ->and($cells)->toHaveCount(3)
+        ->and($cells[2]['image'])->toBe('/legacy.jpg');
 });
 
 it('lưới danh mục trang chủ giữ thứ tự đã chọn trên Blade và API, bỏ danh mục ẩn hoặc bị xoá', function () {

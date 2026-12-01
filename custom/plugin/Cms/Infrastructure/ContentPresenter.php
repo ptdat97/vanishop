@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Plugin\Cms\Infrastructure;
 
 use Illuminate\Support\Facades\App;
+use Modules\Catalog\Contracts\Data\MediaData;
 use Modules\Shared\Support\StoreClock;
 use Modules\Storefront\Contracts\ProductCards;
 use Plugin\Cms\Persistence\Category;
@@ -53,8 +54,28 @@ final class ContentPresenter
      */
     public function postSummary(Post $post): array
     {
-        $cover = $this->media->cover($post);
+        return $this->postSummaryWithCover($post, $this->media->cover($post));
+    }
 
+    /**
+     * @param  list<Post>  $posts
+     * @return list<array<string, mixed>>
+     */
+    public function postSummaries(array $posts): array
+    {
+        $covers = $this->media->covers($posts);
+
+        return array_map(
+            fn (Post $post): array => $this->postSummaryWithCover($post, $covers[$post->cover_media_id ?? 0] ?? null),
+            $posts,
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function postSummaryWithCover(Post $post, ?MediaData $cover): array
+    {
         return [
             'slug' => $post->slug, 'title' => $post->title,
             'excerpt' => $post->excerpt ?: $this->markdown->plain($post->body, 200),

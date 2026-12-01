@@ -36,11 +36,11 @@ final class LatestPostsBlock implements StorefrontBlock
     public function resolve(array $config, string $locale): array
     {
         $limit = max(1, min(12, (int) ($config['limit'] ?? 3)));
+        $posts = Post::query()->published()->with('category')->orderByDesc('published_at')->limit($limit)->get();
 
         return [
             'title' => (string) ($config['title'] ?? ''),
-            'posts' => Post::query()->published()->with('category')->orderByDesc('published_at')->limit($limit)->get()
-                ->map(fn (Post $post): array => $this->presenter->postSummary($post))->all(),
+            'posts' => $this->presenter->postSummaries($posts->all()),
         ];
     }
 

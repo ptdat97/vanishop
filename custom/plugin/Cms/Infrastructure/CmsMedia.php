@@ -29,6 +29,20 @@ final class CmsMedia
         return $id === null ? null : ($this->media->find([$id])[$id] ?? null);
     }
 
+    /**
+     * @param  list<Post>  $posts
+     * @return array<int, MediaData>
+     */
+    public function covers(array $posts): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map(
+            fn (Post $post): ?int => $post->cover_media_id,
+            $posts,
+        ))));
+
+        return $ids === [] ? [] : $this->media->find($ids);
+    }
+
     public function coverUrl(Post $post, int|string $size = 1600): ?string
     {
         if ($post->cover_media_id !== null) {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Plugin\StorefrontExtras\Infrastructure;
 
 use Modules\Catalog\Contracts\Data\ProductFilters;
+use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Storefront\Contracts\ProductCards;
 
 /**
@@ -16,6 +17,7 @@ final class Products
 
     public function __construct(
         private readonly ProductCards $cards,
+        private readonly MediaDirectory $media,
     ) {}
 
     /**
@@ -49,6 +51,30 @@ final class Products
     public function byIds(array $productIds, string $locale): array
     {
         return $productIds === [] ? [] : $this->cards->forIds($productIds, $locale);
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $rows
+     * @return list<array{string, string}>
+     */
+    public function images(array $rows, int $width): array
+    {
+        $mediaIds = array_values(array_unique(array_filter(array_map(
+            fn (array $row): ?int => is_numeric($row['media'] ?? null) && (int) $row['media'] > 0 ? (int) $row['media'] : null,
+            $rows,
+        ))));
+        $media = $mediaIds === [] ? [] : $this->media->find($mediaIds);
+        $images = [];
+
+        foreach ($rows as $row) {
+            $mediaId = is_numeric($row['media'] ?? null) && (int) $row['media'] > 0 ? (int) $row['media'] : null;
+            $image = $mediaId === null ? null : ($media[$mediaId] ?? null);
+            $images[] = $image === null
+                ? self::image($row['media'] ?? null, $row['image'] ?? '', $width)
+                : [$image->urlFor($width), $image->srcset()];
+        }
+
+        return $images;
     }
 
     /** Link nội bộ (`/…`) hoặc http(s) — chặn `javascript:`… */

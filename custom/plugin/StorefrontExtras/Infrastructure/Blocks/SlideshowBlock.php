@@ -16,6 +16,8 @@ final class SlideshowBlock implements NormalizesBlockConfiguration
 {
     public const SLIDES = 5;
 
+    public function __construct(private readonly Products $products) {}
+
     public function type(): string
     {
         return 'extras_slideshow';
@@ -48,9 +50,11 @@ final class SlideshowBlock implements NormalizesBlockConfiguration
 
     public function resolve(array $config, string $locale): array
     {
+        $rows = $this->normalize($config)['slides'] ?? [];
+        $images = $this->products->images($rows, 1600);
         $slides = [];
-        foreach (($this->normalize($config)['slides'] ?? []) as $row) {
-            [$image, $srcset] = Products::image($row['media'] ?? null, $row['image'] ?? '', 1600);
+        foreach ($rows as $index => $row) {
+            [$image, $srcset] = $images[$index];
             if ($image !== '') {
                 $slides[] = [
                     'image' => $image, 'srcset' => $srcset, 'title' => (string) ($row['title'] ?? ''), 'text' => (string) ($row['text'] ?? ''),
