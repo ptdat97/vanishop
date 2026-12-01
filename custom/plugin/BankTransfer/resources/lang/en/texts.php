@@ -7,7 +7,9 @@ return [
         'account_holder' => 'Account holder',
         'account_number' => 'Account number',
         'bank' => 'Bank',
+        'leave_empty_use_default' => 'Default: 24 hours.',
         'missing_account_number_method_hidden' => 'Missing account number → the method is hidden at checkout.',
+        'payment_timeout_seconds' => 'Payment timeout (seconds)',
     ],
     'manual_bank_transfer_gateway' => [
         'manual_bank_transfer_has_no' => 'Manual bank transfer has no callback.',

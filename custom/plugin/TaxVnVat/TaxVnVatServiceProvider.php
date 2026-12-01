@@ -30,7 +30,7 @@ final class TaxVnVatServiceProvider extends PluginServiceProvider
     {
         $this->translations($this->pluginPath('Resources/lang'), 'vani-tax-vn-vat');
         $this->settings([
-            ['key' => 'rate_bp', 'label' => 'vani-tax-vn-vat::texts.tax_vn_vat_service_provider.tax_rate_basis_points', 'type' => 'int', 'help' => 'vani-tax-vn-vat::texts.tax_vn_vat_service_provider.text_1000_10_leave_empty_use'],
+            ['key' => 'rate_bp', 'label' => 'vani-tax-vn-vat::texts.tax_vn_vat_service_provider.tax_rate_basis_points', 'type' => 'int', 'default' => config('vani.tax-vn-vat.rate_bp', 1_000), 'help' => 'vani-tax-vn-vat::texts.tax_vn_vat_service_provider.text_1000_10_leave_empty_use'],
         ]);
 
         $this->contribute(TaxCalculator::TAG, VnVatInclusiveTax::class);

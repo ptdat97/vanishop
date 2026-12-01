@@ -24,7 +24,7 @@ beforeEach(function () {
     };
 });
 
-it('VAT gồm trong giá theo thuế suất cấu hình; Admin ghi đè .env', function () {
+it('VAT gồm trong giá theo thuế suất cấu hình; Admin ghi đè giá trị mặc định', function () {
     expect(($this->tax)())->toBe(27_273); // 300.000 × 10/110
 
     T::seed(fn () => app(Settings::class)->set('vani.tax-vn-vat', 'rate_bp', 800));

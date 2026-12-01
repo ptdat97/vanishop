@@ -8,7 +8,7 @@ use Plugin\ShippingFlatRate\Infrastructure\FlatRateShipping;
 
 ShippingRateProviderContract::define('vani.shipping-flat-rate', fn () => app(FlatRateShipping::class));
 
-it('phí và ngưỡng miễn phí theo cấu hình; Admin ghi đè .env', function () {
+it('phí và ngưỡng miễn phí theo cấu hình; Admin ghi đè giá trị mặc định', function () {
     config(['vani.shipping-flat-rate.fee' => 30_000, 'vani.shipping-flat-rate.free_over' => null]);
     $options = fn () => app(FlatRateShipping::class)->options(Samples::totalsContext());
 

@@ -24,7 +24,7 @@
 | Đa ngôn ngữ | Chuỗi dịch theo khoá ở mọi nơi, Admin chọn ngôn ngữ (ADR-049; L2, L9) — cửa hàng chạy chỉ `vi` | 0.5.37–0.5.46 |
 | Backlog §6b | L5, L10, L13, L15, L16, L20, L22, L31, L32, L34, L40 (email), L44 xong; L37 phần giao trước + COD theo kiện | 0.5.22–0.5.36 |
 | Storefront | Bỏ thiết kế cho trình duyệt tắt JS (giữ SSR vì SEO/tốc độ, ADR-025 sửa đổi) | 0.5.50 |
-| Cài đặt | Admin → Cài đặt chia "Cài đặt hệ thống" (8 nhóm) / "Cài đặt Plugin"; Email gửi đi (SMTP + gửi thử); 16 cấu hình nghiệp vụ từ `.env` vào Admin; khối lượng mặc định; gợi ý mã sản phẩm | 0.5.51–0.5.53, 0.5.57, 0.5.59 |
+| Cài đặt | Admin → Cài đặt chia "Cài đặt hệ thống" (8 nhóm) / "Cài đặt Plugin"; Email gửi đi (SMTP + gửi thử); 16 cấu hình nghiệp vụ Core; plugin COD, chuyển khoản, phí giao, VAT, VNPay, VietQR, Zalo ZNS cấu hình tại trang plugin (secret mã hoá), không đọc biến môi trường plugin; khối lượng mặc định; gợi ý mã sản phẩm | 0.5.51–0.5.53, 0.5.57, 0.5.59 |
 | Phân quyền | Vai trò mẫu cho 4 team, quyền cài đặt theo nhóm/plugin, `orders.export`, `customers.pii` (che liên hệ khách); gỡ phạm vi `location` (quyền luôn toàn cửa hàng) | 0.5.54–0.5.55 |
 | Catalog Admin | Dữ liệu thiếu thành icon + chi tiết ở trang sửa; form thêm sản phẩm tự sinh mã/slug/danh mục chính | 0.5.56, 0.5.58 |
 | Thanh toán | Payment abstraction: `PaymentGateway` chỉ phần lõi, nhận IPN/tra cứu/hoàn tiền là interface tuỳ chọn; hoàn tiền ba kết quả + `vani:payment:refunds`; cổng nhận đủ ngữ cảnh, Return URL chung | 0.5.60–0.5.62 |

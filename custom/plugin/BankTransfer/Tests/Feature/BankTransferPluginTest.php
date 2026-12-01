@@ -13,7 +13,7 @@ PaymentGatewayContract::define('vani.bank-transfer', function () {
     return app(ManualBankTransferGateway::class);
 });
 
-it('thiếu số tài khoản → ẩn; tài khoản đặt trong Admin ghi đè .env', function () {
+it('thiếu số tài khoản → ẩn; tài khoản đặt trong Admin ghi đè giá trị mặc định', function () {
     config(['vani.bank-transfer.account' => ['bank' => '', 'account_number' => '', 'account_name' => '']]);
     $gateway = app(ManualBankTransferGateway::class);
     $context = new PaymentContext(Money::vnd(330_000));
@@ -28,4 +28,10 @@ it('thiếu số tài khoản → ẩn; tài khoản đặt trong Admin ghi đè
 
     expect($gateway->isAvailable($context))->toBeTrue()
         ->and($gateway->capabilities()->manualConfirmation)->toBeTrue();
+});
+
+it('đọc thời hạn thanh toán từ Admin', function () {
+    T::seed(fn () => app(Settings::class)->set('vani.bank-transfer', 'ttl', 7_200));
+
+    expect(app(ManualBankTransferGateway::class)->capabilities()->paymentTtlSeconds)->toBe(7_200);
 });

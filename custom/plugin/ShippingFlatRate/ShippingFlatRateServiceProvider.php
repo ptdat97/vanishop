@@ -37,8 +37,8 @@ final class ShippingFlatRateServiceProvider extends PluginServiceProvider
     private function definitions(): array
     {
         $definitions = [
-            ['key' => 'fee', 'label' => 'vani-shipping-flat-rate::texts.shipping_flat_rate_service_provider.shipping_fee', 'type' => 'int', 'help' => 'vani-shipping-flat-rate::texts.shipping_flat_rate_service_provider.leave_empty_use_vani_shipping'],
-            ['key' => 'free_over', 'label' => 'vani-shipping-flat-rate::texts.shipping_flat_rate_service_provider.free_shipping_from', 'type' => 'int', 'help' => 'vani-shipping-flat-rate::texts.shipping_flat_rate_service_provider.merchandise_total_after_discounts_leave'],
+            ['key' => 'fee', 'label' => 'vani-shipping-flat-rate::texts.shipping_flat_rate_service_provider.shipping_fee', 'type' => 'int', 'default' => config('vani.shipping-flat-rate.fee', 30_000), 'help' => 'vani-shipping-flat-rate::texts.shipping_flat_rate_service_provider.leave_empty_use_vani_shipping'],
+            ['key' => 'free_over', 'label' => 'vani-shipping-flat-rate::texts.shipping_flat_rate_service_provider.free_shipping_from', 'type' => 'int', 'default' => config('vani.shipping-flat-rate.free_over', 500_000), 'help' => 'vani-shipping-flat-rate::texts.shipping_flat_rate_service_provider.merchandise_total_after_discounts_leave'],
             // Phụ phí theo khối lượng (1.2.0): khối lượng giỏ (gram, dòng đã chọn) do Checkout truyền vào.
             ['key' => 'included_grams', 'label' => 'vani-shipping-flat-rate::texts.shipping_flat_rate_service_provider.weight_included_shipping_fee_grams', 'type' => 'int', 'help' => 'vani-shipping-flat-rate::texts.shipping_flat_rate_service_provider.above_surcharge_per_kg_rounded', 'rules' => ['min:0']],
             ['key' => 'fee_per_extra_kg', 'label' => 'vani-shipping-flat-rate::texts.shipping_flat_rate_service_provider.surcharge_per_extra_kg', 'type' => 'int', 'rules' => ['min:0']],

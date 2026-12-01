@@ -1,18 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Strict comparison using \=\=\= between 20000000\|bool\|string and null will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: custom/plugin/Cod/Config/cod.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between 500000\|bool\|string and null will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: custom/plugin/ShippingFlatRate/Config/shipping-flat-rate.php
-
-		-
 			message: '#^Call to an undefined method Illuminate\\Contracts\\Cache\\Repository\:\:lock\(\)\.$#'
 			identifier: method.notFound
 			count: 1

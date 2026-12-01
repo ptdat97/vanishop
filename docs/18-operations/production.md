@@ -51,12 +51,14 @@ Bắt đầu từ `.env.example`, đổi/thêm các giá trị sau. **Sau khi `c
 | `MAIL_*` | SMTP/dịch vụ email thật — hoặc để chủ shop tự đặt SMTP ở Admin → Cài đặt → Email gửi đi (ưu tiên hơn `.env`, có nút gửi thử) | Email đơn hàng, cảnh báo backup, cảnh báo vận hành |
 | `VANI_ALERT_EMAILS` | Email người trực, phân tách dấu phẩy | Nhận cảnh báo tự động (`vani:alerts:check`); trống = chỉ ghi log và hiện trên Tổng quan Admin |
 | `VANI_LOAD_TEST_IPS` | **Để trống** | Chỉ đặt trên staging khi load test (IP máy k6 bỏ qua rate limit); `vani:security:check` báo lỗi nếu còn ở production |
-| `VNPAY_SANDBOX` | `false` (khi đã có hợp đồng) | Cùng `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` thật |
+| VNPay (Admin → Plugin → `vani.vnpay`) | Tắt sandbox khi đã có hợp đồng; nhập TMN Code và Hash Secret thật | Secret Admin được mã hoá bằng `APP_KEY` |
 | `VANI_PLUGINS_SAFE_MODE` | `false` | Chỉ bật khi xử lý sự cố — §10 |
 | `VANI_TIMEZONE` | Giữ mặc định `Asia/Ho_Chi_Minh` | Giờ hiển thị/nhập trong Admin, email cảnh báo, số đơn theo tháng, kỳ báo cáo; mặc định cho `APP_SCHEDULE_TIMEZONE`. Dữ liệu vẫn lưu UTC |
 | `APP_SCHEDULE_TIMEZONE` | Không đặt (theo `VANI_TIMEZONE`) | Lịch hằng đêm (backup 02:00, đối soát 03:30/04:00) |
 
 Không đặt `VANI_OTP_LOG_SENDER=true` ở production (ghi OTP ra log).
+
+**Nâng cấp cấu hình plugin:** các biến môi trường cấu hình plugin cũ không còn được đọc. Sau khi deploy bản này, nhập lại giá trị đang dùng trong Admin → Plugins trước khi bật/tiếp tục dùng plugin tương ứng. Giữ nguyên `APP_KEY` để giải mã các secret đã lưu.
 
 ### Thông số thị trường và vận hành (0.3.41)
 
@@ -75,7 +77,7 @@ Core không ghi cứng các giá trị dưới đây — tất cả nằm trong 
 | Giao hàng (menu) | `fulfillment.admin_menu` (`VANI_FULFILLMENT_MENU`): `auto` — menu "Giao hàng" chỉ hiện khi có hãng API hoặc ≥ 2 kho giao online (ADR-043); `always` / `never` | `auto` |
 | Ảnh, thanh toán | `media.max_upload_kb` (`VANI_MEDIA_MAX_UPLOAD_KB`), `media.max_video_kb` (`VANI_MEDIA_MAX_VIDEO_KB`, video MP4/WebM), `media.max_files_per_upload`, `payment.reconcile_after_minutes` | 10240 KB, 102400 KB, 20 tệp; 5 phút |
 
-**Cấu hình nghiệp vụ chủ shop tự đổi ở Admin → Cài đặt** (0.5.53; biến môi trường chỉ còn là giá trị mặc định khi Admin để trống):
+**Cấu hình nghiệp vụ Core chủ shop tự đổi ở Admin → Cài đặt** (0.5.53; các mặc định Core bên dưới có thể được đặt qua môi trường):
 
 | Nhóm trong Admin | Mục (biến môi trường mặc định) | Mặc định |
 |---|---|---|

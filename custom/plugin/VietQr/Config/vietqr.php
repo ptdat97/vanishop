@@ -1,21 +1,21 @@
 <?php
 
 /*
- * Cấu hình plugin vani.vietqr — nạp qua PluginServiceProvider::register().
+ * Giá trị mặc định cho vani.vietqr; cấu hình thực tế quản lý tại Admin → Plugin.
  * Tài khoản nhận tiền của cửa hàng.
  */
 
 return [
     'account' => [
-        'bank_id' => env('VIETQR_BANK_ID', '970436'),
-        'account_no' => env('VIETQR_ACCOUNT_NO', ''),
-        'account_name' => env('VIETQR_ACCOUNT_NAME', ''),
-        'template' => env('VIETQR_TEMPLATE', 'compact2'),
+        'bank_id' => '970436',
+        'account_no' => '',
+        'account_name' => '',
+        'template' => 'compact2',
     ],
 
-    // Khoá HMAC dùng xác minh webhook/IPN. Bắt buộc đặt ở môi trường thật.
-    'secret' => env('VIETQR_SECRET', ''),
+    // Khoá HMAC dùng xác minh webhook/IPN. Bắt buộc cấu hình trong Admin ở môi trường thật.
+    'secret' => '',
 
     // Thời gian khách được quét QR (giây).
-    'ttl' => (int) env('VIETQR_TTL', 900),
+    'ttl' => 900,
 ];

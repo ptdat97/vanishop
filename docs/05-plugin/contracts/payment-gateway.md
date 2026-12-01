@@ -110,7 +110,7 @@ Cổng xác nhận thu bằng IPN `paid` sau đó cũng được: Core bỏ qua 
 | So chữ ký bằng `==` | Timing attack | `hash_equals` |
 | `initiate()` tạo giao dịch mới mỗi lần gọi | Khách bấm lại tạo nhiều mã QR/giao dịch | Khoá idempotent theo `payment->publicId` |
 | `isAvailable()` gọi mạng không timeout | Làm chậm/hỏng trang checkout (dù Core bọc lỗi) | Timeout ngắn + cache health |
-| Secret trong code hoặc log | R21 | `settings()` type `secret` hoặc `.env`; `maskedPayload` đã che |
+| Secret trong code hoặc log | R21 | `settings()` type `secret`; `maskedPayload` đã che |
 | Plugin tự so `paymentMethod === 'cod'` để suy ra thu tiền khi giao | Sai với cổng thu hộ khác | Đọc `collectsOnDelivery` |
 
 ## 6. Checklist
@@ -121,10 +121,10 @@ Cổng xác nhận thu bằng IPN `paid` sau đó cũng được: Core bỏ qua 
 - [ ] `initiate()` idempotent, chạy được sau commit
 - [ ] `verifyCallback()` xác minh chữ ký bằng `hash_equals`, ném `InvalidCallback` khi sai, không ghi DB
 - [ ] `refund()` idempotent theo `$idempotencyKey`, trả `RefundResult` đúng sự thật (`Pending` nếu tiền chưa về; cổng hoàn bất đồng bộ cài `TracksRefunds`)
-- [ ] Secret qua `settings()` (secret) hoặc `.env`; không log dữ liệu thẻ/tài khoản
+- [ ] Secret cấu hình qua `settings()` (secret); không log dữ liệu thẻ/tài khoản
 - [ ] Chạy `PaymentGatewayContract` + test callback trùng/sai chữ ký/sai số tiền
 
 ## Giới hạn hiện tại
 
-- `vani.vietqr` đọc cấu hình từ `Config/vietqr.php` + `.env`, chưa chỉnh được trong Admin qua `Settings`.
+- `vani.vietqr` cấu hình trong Admin qua `Settings` (secret được mã hoá); `Config/vietqr.php` chỉ cung cấp mặc định.
 - Phê duyệt hoàn tiền 2 bước: chưa có.

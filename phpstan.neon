@@ -15,12 +15,6 @@ parameters:
         - custom/plugin/*/Database/migrations/*
     tmpDir: storage/framework/phpstan
     ignoreErrors:
-        # Config của plugin (Config/*.php, nạp bằng mergeConfigFrom) là file cấu hình thật: env() được đánh giá khi
-        # dựng config cache như config/ — Larastan chỉ biết thư mục config/.
-        -
-            identifier: larastan.noEnvCallsOutsideOfConfig
-            paths:
-                - custom/plugin/*/Config/*
         # View storefront `theme::…` (theme đang bật, UseActiveTheme) và view của plugin (`storefrontViews()`, chỉ đăng ký
         # khi plugin bật) thuộc namespace đăng ký lúc chạy — Larastan không suy ra được view-string. Chỉ áp cho controller và
         # view-model trang storefront render partial của theme (ProductPage: giá từng SKU).

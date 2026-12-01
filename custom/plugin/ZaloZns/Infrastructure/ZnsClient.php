@@ -25,6 +25,12 @@ final class ZnsClient
 
     private const REFRESH_KEY = 'vani.zalo-zns.refresh_token';
 
+    private readonly string $accessCacheKey;
+
+    private readonly string $refreshCacheKey;
+
+    private readonly string $cacheNamespace;
+
     public function __construct(
         private readonly Repository $cache,
         private readonly string $apiBase,
@@ -33,11 +39,26 @@ final class ZnsClient
         private readonly string $appSecret,
         private readonly string $initialRefreshToken,
         private readonly string $mode = 'production',
-    ) {}
+        bool $migrateLegacyRefreshToken = true,
+    ) {
+        $this->cacheNamespace = hash('sha256', implode("\0", [$this->appId, $this->appSecret, $this->initialRefreshToken]));
+        $this->accessCacheKey = self::ACCESS_KEY.'.'.$this->cacheNamespace;
+        $this->refreshCacheKey = self::REFRESH_KEY.'.'.$this->cacheNamespace;
+
+        if ($migrateLegacyRefreshToken) {
+            $legacyRefreshToken = $this->cache->get(self::REFRESH_KEY);
+            if (is_string($legacyRefreshToken) && $legacyRefreshToken !== '' && ! $this->cache->has($this->refreshCacheKey)) {
+                $this->cache->forever($this->refreshCacheKey, $legacyRefreshToken);
+            }
+        }
+
+        $this->cache->forget(self::ACCESS_KEY);
+        $this->cache->forget(self::REFRESH_KEY);
+    }
 
     public function configured(): bool
     {
-        return $this->appId !== '' && $this->appSecret !== '' && ($this->initialRefreshToken !== '' || $this->cache->has(self::REFRESH_KEY));
+        return $this->appId !== '' && $this->appSecret !== '' && ($this->initialRefreshToken !== '' || $this->cache->has($this->refreshCacheKey));
     }
 
     /**
@@ -104,20 +125,20 @@ final class ZnsClient
     private function accessToken(bool $forceRefresh): ?string
     {
         if (! $forceRefresh) {
-            $cached = $this->cache->get(self::ACCESS_KEY);
+            $cached = $this->cache->get($this->accessCacheKey);
             if (is_string($cached) && $cached !== '') {
                 return $cached;
             }
         }
 
-        return $this->cache->lock('vani.zalo-zns.refresh', 10)->block(5, function () use ($forceRefresh): ?string {
+        return $this->cache->lock('vani.zalo-zns.refresh.'.$this->cacheNamespace, 10)->block(5, function () use ($forceRefresh): ?string {
             // Worker khác vừa làm mới trong lúc chờ khoá → dùng luôn.
-            $cached = $this->cache->get(self::ACCESS_KEY);
+            $cached = $this->cache->get($this->accessCacheKey);
             if (! $forceRefresh && is_string($cached) && $cached !== '') {
                 return $cached;
             }
 
-            $refresh = (string) ($this->cache->get(self::REFRESH_KEY) ?? $this->initialRefreshToken);
+            $refresh = (string) ($this->cache->get($this->refreshCacheKey) ?? $this->initialRefreshToken);
 
             try {
                 $response = Http::connectTimeout(3)->timeout(10)->asForm()->withHeaders(['secret_key' => $this->appSecret])
@@ -133,8 +154,8 @@ final class ZnsClient
                 return null;
             }
 
-            $this->cache->forever(self::REFRESH_KEY, (string) $response->json('refresh_token', $refresh));
-            $this->cache->put(self::ACCESS_KEY, $access, max(60, (int) $response->json('expires_in', 3600) - 300));
+            $this->cache->forever($this->refreshCacheKey, (string) $response->json('refresh_token', $refresh));
+            $this->cache->put($this->accessCacheKey, $access, max(60, (int) $response->json('expires_in', 3600) - 300));
 
             return $access;
         });

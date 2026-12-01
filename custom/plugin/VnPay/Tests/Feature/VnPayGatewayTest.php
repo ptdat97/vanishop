@@ -18,6 +18,7 @@ use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Tenancy\Contracts\Settings;
 use Plugin\VnPay\Infrastructure\VnPayGateway;
+use Plugin\VnPay\Infrastructure\VnPaySettings;
 use Plugin\VnPay\Infrastructure\VnPaySigner;
 use Plugin\VnPay\VnPayServiceProvider;
 
@@ -218,8 +219,14 @@ describe('vani.vnpay', function () {
         expect($gateway->isAvailable(new PaymentContext(Money::vnd(330_000))))->toBeTrue()
             ->and($gateway->isAvailable(new PaymentContext(Money::vnd(4_000))))->toBeFalse();
 
-        config(['vani.vnpay.hash_secret' => '']);
+        app(Settings::class)->set(VnPayServiceProvider::ID, 'hash_secret', '');
         expect($gateway->isAvailable(new PaymentContext(Money::vnd(330_000))))->toBeFalse();
+    });
+
+    it('dùng Return URL tuỳ chỉnh trong Admin thay cho Return URL chung', function () {
+        app(Settings::class)->set(VnPayServiceProvider::ID, 'return_url', 'https://shop.example/checkout/complete');
+
+        expect(app(VnPaySettings::class)->returnUrl())->toBe('https://shop.example/checkout/complete');
     });
 
     it('tra cứu querydr: đã trả / lỗi / chữ ký phản hồi sai → chờ', function () {

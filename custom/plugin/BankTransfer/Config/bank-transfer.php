@@ -7,11 +7,11 @@
 
 return [
     'account' => [
-        'bank' => env('VANI_BANK_TRANSFER_BANK', ''),
-        'account_number' => env('VANI_BANK_TRANSFER_ACCOUNT', ''),
-        'account_name' => env('VANI_BANK_TRANSFER_NAME', ''),
+        'bank' => '',
+        'account_number' => '',
+        'account_name' => '',
     ],
 
     // Thời gian chờ khách chuyển khoản (giây) trước khi thanh toán hết hạn.
-    'ttl' => (int) env('VANI_BANK_TRANSFER_TTL', 86400),
+    'ttl' => 86_400,
 ];

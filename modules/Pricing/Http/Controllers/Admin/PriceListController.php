@@ -142,7 +142,7 @@ final class PriceListController
     public function deactivate(PriceList $priceList, PluginDirectory $plugins): RedirectResponse
     {
         Gate::authorize('pricing.manage');
-        if (! $priceList->isManaged() || ($plugins->find((string) $priceList->managed_by)?->enabled ?? false)) {
+        if (! $priceList->isManaged() || ($plugins->find((string) $priceList->managed_by)->enabled ?? false)) {
             abort(403);
         }
         $priceList->forceFill(['status' => 'inactive'])->save();
@@ -181,7 +181,7 @@ final class PriceListController
             'managed' => $priceList->isManaged() ? [
                 'owner' => $priceList->managed_by,
                 'url' => $priceList->managedUrl(),
-                'plugin_enabled' => $plugins->find((string) $priceList->managed_by)?->enabled ?? false,
+                'plugin_enabled' => $plugins->find((string) $priceList->managed_by)->enabled ?? false,
             ] : null,
             'productsUrl' => route('admin.catalog.products.index'),
             // Cột/lọc/thao tác/công cụ của plugin theo SKU (EP v3 X1) — vd. cột giá vốn/biên lợi nhuận.

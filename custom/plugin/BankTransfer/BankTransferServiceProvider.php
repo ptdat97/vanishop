@@ -32,6 +32,7 @@ final class BankTransferServiceProvider extends PluginServiceProvider
             ['key' => 'bank', 'label' => 'vani-bank-transfer::texts.bank_transfer_service_provider.bank'],
             ['key' => 'account_number', 'label' => 'vani-bank-transfer::texts.bank_transfer_service_provider.account_number', 'help' => 'vani-bank-transfer::texts.bank_transfer_service_provider.missing_account_number_method_hidden'],
             ['key' => 'account_name', 'label' => 'vani-bank-transfer::texts.bank_transfer_service_provider.account_holder'],
+            ['key' => 'ttl', 'label' => 'vani-bank-transfer::texts.bank_transfer_service_provider.payment_timeout_seconds', 'type' => 'int', 'default' => config('vani.bank-transfer.ttl', 86_400), 'help' => 'vani-bank-transfer::texts.bank_transfer_service_provider.leave_empty_use_default'],
         ]);
 
         $this->contribute(PaymentGateway::TAG, ManualBankTransferGateway::class);

@@ -117,8 +117,10 @@ abstract class PluginServiceProvider extends ServiceProvider
      *   $this->pageCacheModels([Page::class, Post::class]);
      *   $this->pageCacheModels([Page::class], fn (Page $page): array => ["vani.cms:page:{$page->id}"]);
      *
-     * @param  list<class-string<Model>>  $models
-     * @param  (Closure(Model): list<string>)|null  $tags
+     * @template TModel of Model
+     *
+     * @param  list<class-string<TModel>>  $models
+     * @param  (Closure(TModel): list<string>)|null  $tags
      */
     protected function pageCacheModels(array $models, ?Closure $tags = null): void
     {

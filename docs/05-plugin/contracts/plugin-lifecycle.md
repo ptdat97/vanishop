@@ -121,4 +121,4 @@ MySQL không rollback DDL: migration lỗi giữa chừng → plugin `failed`; s
 
 ## Giới hạn hiện tại
 
-- Plugin `VietQr` vẫn đọc cấu hình từ `Config/*.php` + `.env`; 4 plugin hệ thống đọc `Settings` trước, thiếu thì theo `.env`.
+- `vani.cod`, `vani.bank-transfer`, `vani.shipping-flat-rate`, `vani.tax-vn-vat`, `vani.vnpay`, `vani.vietqr` và `vani.zalo-zns` khai báo cấu hình trong Admin qua `settings()`; `Config/*.php` chỉ giữ giá trị mặc định, không đọc cấu hình plugin từ `.env`.

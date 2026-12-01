@@ -8,7 +8,7 @@ use Modules\Tenancy\Contracts\Settings;
 use Plugin\VnPay\VnPayServiceProvider;
 
 /**
- * Cấu hình đang hiệu lực: Admin → Cài đặt (vani.vnpay) trước, rồi config/env.
+ * Cấu hình đang hiệu lực: Admin → Cài đặt (vani.vnpay), với mặc định trong file config.
  */
 final class VnPaySettings
 {
@@ -48,10 +48,10 @@ final class VnPaySettings
         return self::API_URL[$this->environment()];
     }
 
-    /** Return URL ghi đè (`VNPAY_RETURN_URL`, storefront headless); null = Return URL chung của Core. */
+    /** Return URL ghi đè trong Admin; null = Return URL chung của Core. */
     public function returnUrl(): ?string
     {
-        $configured = trim((string) config('vani.vnpay.return_url', ''));
+        $configured = trim((string) $this->get('return_url'));
 
         return $configured !== '' ? $configured : null;
     }

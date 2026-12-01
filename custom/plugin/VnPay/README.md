@@ -4,15 +4,15 @@ Cổng thanh toán VNPay, giao thức v2.1.0 (`kind: payment_gateway`). Khách t
 
 ## Cấu hình
 
-Vào Admin → Cài đặt → `vani.vnpay`. Giá trị để trống thì lấy theo `.env`.
+Vào Admin → Cài đặt → Plugin → `vani.vnpay`. TMN Code và Hash Secret phải được nhập tại đây; secret được mã hoá.
 
-| Khoá | Ý nghĩa | `.env` |
-|---|---|---|
-| `tmn_code` | Mã website VNPay cấp | `VNPAY_TMN_CODE` |
-| `hash_secret` | Khoá bí mật, lưu mã hoá | `VNPAY_HASH_SECRET` |
-| `sandbox` | Dùng môi trường thử `sandbox.vnpayment.vn`. Tắt khi chạy thật | `VNPAY_SANDBOX` |
-| `ttl` | Thời gian chờ thanh toán (giây), tối thiểu 300 | `VNPAY_TTL` |
-| — | Return URL ghi đè cho storefront headless (trống = Return URL chung của Core) | `VNPAY_RETURN_URL` |
+| Khoá | Ý nghĩa |
+|---|---|
+| `tmn_code` | Mã website VNPay cấp |
+| `hash_secret` | Khoá bí mật, lưu mã hoá |
+| `sandbox` | Dùng môi trường thử `sandbox.vnpayment.vn`; mặc định bật |
+| `ttl` | Thời gian chờ thanh toán (giây), mặc định 900 và tối thiểu 300 |
+| `return_url` | Return URL ghi đè cho storefront headless (trống = Return URL chung của Core) |
 
 Đăng ký với VNPay:
 - **IPN URL:** `https://<domain>/api/payments/vnpay/callback`

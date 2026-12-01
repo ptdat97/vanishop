@@ -21,7 +21,7 @@ use RuntimeException;
  * Cổng thanh toán VietQR động: tạo payload VietQR (URL / mã QR theo chuẩn NAPAS)
  * và tiếp nhận webhook/IPN tự động xác nhận sao kê.
  *
- * Chỉ khả dụng khi có **cả** tài khoản nhận tiền và khoá ký callback (`VIETQR_SECRET`): khoá rỗng thì ai cũng ký được
+ * Chỉ khả dụng khi có **cả** tài khoản nhận tiền và khoá ký callback trong Admin: khoá rỗng thì ai cũng ký được
  * callback "đã trả". Không tra cứu và không hoàn tiền qua cổng (chuyển khoản ngân hàng) — khoản hoàn chờ nhân viên/kênh
  * chuyển trả (`RefundPayout`).
  */

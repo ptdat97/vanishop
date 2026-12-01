@@ -35,7 +35,14 @@ final class ManualBankTransferGateway implements PaymentGateway
 
     public function capabilities(): GatewayCapabilities
     {
-        return new GatewayCapabilities(manualConfirmation: true, paymentTtlSeconds: (int) config('vani.bank-transfer.ttl', 86_400));
+        return new GatewayCapabilities(
+            manualConfirmation: true,
+            paymentTtlSeconds: (int) $this->settings->get(
+                BankTransferServiceProvider::ID,
+                'ttl',
+                config('vani.bank-transfer.ttl', 86_400),
+            ),
+        );
     }
 
     public function isAvailable(PaymentContext $context): bool
@@ -55,16 +62,16 @@ final class ManualBankTransferGateway implements PaymentGateway
     }
 
     /**
-     * Tài khoản nhận tiền: cấu hình trong Admin, thiếu thì theo .env.
+     * Tài khoản nhận tiền: cấu hình trong Admin, thiếu thì dùng mặc định trống.
      *
      * @return array{bank: string, account_number: string, account_name: string}|null
      */
     private function account(): ?array
     {
-        $fallback = (array) config('vani.bank-transfer.account', []);
+        $defaults = (array) config('vani.bank-transfer.account', []);
         $account = [];
         foreach (self::FIELDS as $field) {
-            $account[$field] = (string) ($this->settings->get(BankTransferServiceProvider::ID, $field) ?? ($fallback[$field] ?? ''));
+            $account[$field] = (string) ($this->settings->get(BankTransferServiceProvider::ID, $field) ?? ($defaults[$field] ?? ''));
         }
 
         return $account['account_number'] === '' ? null : $account;

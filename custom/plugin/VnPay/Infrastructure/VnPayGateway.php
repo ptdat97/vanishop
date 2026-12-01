@@ -37,7 +37,7 @@ use Modules\Shared\Domain\Money\Money;
  * - vnp_TxnRef = public id của payment; thời điểm tạo lấy từ gateway_reference (lần đầu: hạn thanh toán − TTL) → URL
  *   giống nhau mỗi lần (idempotent).
  * - IPN luôn trả HTTP 200 + RspCode theo kết quả Core ghi nhận (CallbackResponder).
- * - Return URL: Return URL chung của Core (`PaymentData::$returnUrl`, `HandlesReturn`); `VNPAY_RETURN_URL` ghi đè cho
+ * - Return URL: Return URL chung của Core (`PaymentData::$returnUrl`, `HandlesReturn`); cấu hình Admin ghi đè cho
  *   storefront headless.
  * - Phản hồi API có chữ ký sai/không đọc được → coi như chưa xác định (query: pending; refund: thất bại → hoàn tay).
  */

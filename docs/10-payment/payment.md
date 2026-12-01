@@ -2,13 +2,13 @@
 
 > Trạng thái: **Partially Implemented (slice 7)**.
 >
-> **Đã có:** module `modules/Payment`: `payments` (theo đơn + pháp nhân, `expires_at`, `refunded_amount`, CHECK số tiền), `payment_transactions` (append-only, unique `(gateway_code, gateway_transaction_id, type)` chống IPN trùng), `refunds` (unique `idempotency_key`); contract `PaymentGateway` (tag `vani.payment.gateways`; khả năng tuỳ chọn `ReceivesCallbacks`, `QueriesStatus`, `RefundsPayments`/`TracksRefunds`, `CapturesLater` — 0.5.60) + `GatewayCapabilities` (partial refund, xác nhận thủ công, TTL, `collectsOnDelivery` — thu tiền khi giao, Core không suy từ mã cổng); cổng Core `cod` (giới hạn `VANI_COD_MAX_AMOUNT`, tự xác nhận đơn `VANI_COD_AUTO_CONFIRM`) và `manual_bank_transfer` (tài khoản theo pháp nhân, nội dung = số đơn, nhân viên xác nhận); IPN chung `/api/payments/{gateway}/callback` (xác minh ở cổng, ghi nhận ở Core, so số tiền, trùng → trả OK, không xử lý lại); `vani:payment:expire` (mỗi phút: hết hạn → huỷ đơn → nhả hàng + hoàn lượt khuyến mãi), `vani:payment:reconcile` (mỗi phút: chỉ hỏi các cổng triển khai `QueriesStatus` về giao dịch treo > 5 phút); IPN đến sau khi huỷ → ghi nhận rồi tự hoàn tiền; hoàn tiền một phần/toàn bộ (tự động qua cổng nếu hỗ trợ, không thì chờ nhân viên chuyển trả; cổng hoàn bất đồng bộ → "đang hoàn", `vani:payment:refunds` 5 phút/lần chốt — 0.5.61); Admin brand workspace (xác nhận chuyển khoản, hoàn tiền, danh sách chờ hoàn); **bộ contract test** `Modules\Payment\Testing\PaymentGatewayContract` (§8); concurrency test IPN trùng.
+> **Đã có:** module `modules/Payment`: `payments` (theo đơn + pháp nhân, `expires_at`, `refunded_amount`, CHECK số tiền), `payment_transactions` (append-only, unique `(gateway_code, gateway_transaction_id, type)` chống IPN trùng), `refunds` (unique `idempotency_key`); contract `PaymentGateway` (tag `vani.payment.gateways`; khả năng tuỳ chọn `ReceivesCallbacks`, `QueriesStatus`, `RefundsPayments`/`TracksRefunds`, `CapturesLater` — 0.5.60) + `GatewayCapabilities` (partial refund, xác nhận thủ công, TTL, `collectsOnDelivery` — thu tiền khi giao, Core không suy từ mã cổng); cổng Core `cod` (giới hạn và chế độ tự xác nhận trong Admin → Plugin) và `manual_bank_transfer` (tài khoản trong Admin, nội dung = số đơn, nhân viên xác nhận); IPN chung `/api/payments/{gateway}/callback` (xác minh ở cổng, ghi nhận ở Core, so số tiền, trùng → trả OK, không xử lý lại); `vani:payment:expire` (mỗi phút: hết hạn → huỷ đơn → nhả hàng + hoàn lượt khuyến mãi), `vani:payment:reconcile` (mỗi phút: chỉ hỏi các cổng triển khai `QueriesStatus` về giao dịch treo > 5 phút); IPN đến sau khi huỷ → ghi nhận rồi tự hoàn tiền; hoàn tiền một phần/toàn bộ (tự động qua cổng nếu hỗ trợ, không thì chờ nhân viên chuyển trả; cổng hoàn bất đồng bộ → "đang hoàn", `vani:payment:refunds` 5 phút/lần chốt — 0.5.61); Admin brand workspace (xác nhận chuyển khoản, hoàn tiền, danh sách chờ hoàn); **bộ contract test** `Modules\Payment\Testing\PaymentGatewayContract` (§8); concurrency test IPN trùng.
 >
 > **Slice 9b:** `Payments::refundOrder` — hoàn theo đơn cho đổi/trả (chọn payment đã thu, ≤ số còn hoàn được).
 >
 > **Slice 9:** giao thành công vận đơn có COD → payment `paid`, đơn `cod_collected` (idempotent theo vận đơn).
 >
-> **Chưa có / chưa xác nhận:** ngưỡng phê duyệt hoàn tiền 2 bước, credential cổng mã hoá trong settings cấp cửa hàng, khách chọn lại phương thức sau khi thanh toán lỗi, xác nhận tích hợp cổng với nhà cung cấp/sandbox thật. Plugin `vani.vietqr` (slice 10) đã có tạo QR động và xác minh callback HMAC, nhưng chưa có truy vấn giao dịch/hoàn tiền qua cổng; cấu hình hiện đọc từ biến môi trường `VIETQR_*`, chưa phải credential mã hoá theo cửa hàng.
+> **Chưa có / chưa xác nhận:** ngưỡng phê duyệt hoàn tiền 2 bước, khách chọn lại phương thức sau khi thanh toán lỗi, xác nhận tích hợp cổng với nhà cung cấp/sandbox thật, và cấu hình credential riêng theo pháp nhân. Plugin `vani.vietqr` (slice 10) đã có tạo QR động và xác minh callback HMAC; tài khoản và khoá ký cấu hình trong Admin (`Settings`, secret mã hoá); chưa có truy vấn giao dịch/hoàn tiền qua cổng.
 
 ## 1. Trách nhiệm
 
@@ -32,7 +32,7 @@ interface PaymentGateway
 }
 ```
 
-Callback, query và refund không phải phương thức bắt buộc của `PaymentGateway`: plugin khai báo riêng qua `ReceivesCallbacks`, `QueriesStatus`, `RefundsPayments` khi hỗ trợ. Đối chiếu credentials theo cửa hàng và mã hoá trong settings là mục tiêu còn thiếu; VietQR hiện cấu hình qua biến môi trường `VIETQR_*`.
+Callback, query và refund không phải phương thức bắt buộc của `PaymentGateway`: plugin khai báo riêng qua `ReceivesCallbacks`, `QueriesStatus`, `RefundsPayments` khi hỗ trợ. Settings hiện lưu cấu hình một cấp theo cửa hàng; secret VNPay/VietQR được mã hoá, còn profile credential tách theo pháp nhân chưa có.
 
 ## 3. Dữ liệu và invariant
 
