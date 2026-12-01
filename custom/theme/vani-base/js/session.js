@@ -107,23 +107,11 @@ export function createSession({ urls, cartPage, t }) {
             status.hidden = false;
         }
         current = session;
-        fillHiddenPrices(document);
-        const memberPrice = document.querySelector('[data-vani-member-price]');
-        const variantIds = [...document.querySelectorAll('input[name="variant_id"], select[name="variant_id"] option')].map((input) => input.value);
-        if (session.signed_in && memberPrice && variantIds.length) {
-            const query = new URLSearchParams(variantIds.map((id) => ['variant_ids[]', id]));
-            fetch(`${memberPrice.dataset.route}?${query}`, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
-                .then((response) => (response.ok ? response.json() : null))
-                .then((json) => {
-                    const data = json?.data;
-                    const prices = Object.values(data?.prices || {});
-                    if (!prices.length) return;
-                    const lowest = prices.reduce((min, price) => (price.amount < min.amount ? price : min));
-                    memberPrice.textContent = t(prices.length < variantIds.length ? 'member_price_from' : 'member_price', { group: data.group ?? t('member'), price: lowest.formatted });
-                    memberPrice.hidden = false;
-                })
-                .catch(() => {});
-        }
+        const memberPrice = session.signed_in ? document.querySelector('[data-vani-member-price]') : null;
+        const variantIds = memberPrice
+            ? [...new Set([...document.querySelectorAll('input[name="variant_id"], select[name="variant_id"] option')].map((input) => input.value).filter(Boolean))]
+            : [];
+        fillCustomerPrices(document, memberPrice, variantIds);
         Object.entries(session.flash?.errors || {}).forEach(([field, message]) => {
             const target = document.querySelector(`[data-vani-error-for="${field}"]`) || document.querySelector('[data-vani-error-for="business"]');
             if (target && message) {
@@ -134,16 +122,25 @@ export function createSession({ urls, cartPage, t }) {
     }
 
     /**
-     * Cửa hàng ẩn giá với khách chưa đăng nhập: HTML cache luôn là bản "Đăng nhập để xem giá" → điền giá cho khách đã đăng
-     * nhập trong `root`. Gọi lại cho vùng DOM thay sau (lọc danh sách, giỏ mini, plugin) qua `vani:content-updated`.
+     * Gộp giá ẩn theo sản phẩm và giá thành viên theo biến thể vào một Storefront API request.
+     * Vùng DOM thay sau vẫn có thể gọi riêng qua `vani:content-updated`.
      */
-    function fillHiddenPrices(root) {
+    function fillCustomerPrices(root, memberPrice = null, variantIds = []) {
         const session = current;
         if (!session?.signed_in || !session.prices_url || !(root instanceof Element || root instanceof Document)) return;
         const hiddenPrices = [...root.querySelectorAll('[data-vani-price-for]:not([data-vani-price-loading])')];
-        if (!hiddenPrices.length) return;
+        const memberVariantIds = memberPrice && variantIds.length && !memberPrice.hasAttribute('data-vani-member-price-loading')
+            ? [...new Set(variantIds)]
+            : [];
+        if (!hiddenPrices.length && !memberVariantIds.length) return;
+
         hiddenPrices.forEach((el) => el.setAttribute('data-vani-price-loading', ''));
-        const query = new URLSearchParams([...new Set(hiddenPrices.map((el) => el.dataset.vaniPriceFor))].map((id) => ['product_ids[]', id]));
+        if (memberVariantIds.length) memberPrice.setAttribute('data-vani-member-price-loading', '');
+
+        const query = new URLSearchParams();
+        [...new Set(hiddenPrices.map((el) => el.dataset.vaniPriceFor).filter(Boolean))]
+            .forEach((id) => query.append('product_ids[]', id));
+        memberVariantIds.forEach((id) => query.append('variant_ids[]', id));
         // Storefront API bằng phiên cùng nguồn (ADR-044): trình duyệt gửi Sec-Fetch-Site: same-origin.
         fetch(`${session.prices_url}?${query}`, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
             .then((response) => (response.ok ? response.json() : null))
@@ -158,12 +155,23 @@ export function createSession({ urls, cartPage, t }) {
                     span.textContent = price.max.amount !== price.min.amount ? `${price.min.formatted} – ${price.max.formatted}` : price.min.formatted;
                     el.replaceWith(span);
                 });
+                if (memberVariantIds.length) {
+                    memberPrice.removeAttribute('data-vani-member-price-loading');
+                    const prices = Object.values(data?.prices || {});
+                    if (!prices.length) return;
+                    const lowest = prices.reduce((min, price) => (price.amount < min.amount ? price : min));
+                    memberPrice.textContent = t(prices.length < memberVariantIds.length ? 'member_price_from' : 'member_price', { group: data.group ?? t('member'), price: lowest.formatted });
+                    memberPrice.hidden = false;
+                }
             })
-            .catch(() => hiddenPrices.forEach((el) => el.removeAttribute('data-vani-price-loading')));
+            .catch(() => {
+                hiddenPrices.forEach((el) => el.removeAttribute('data-vani-price-loading'));
+                memberPrice?.removeAttribute('data-vani-member-price-loading');
+            });
     }
 
     function mount({ updateCartCount, dispatchCartChange }) {
-        document.addEventListener('vani:content-updated', (event) => fillHiddenPrices(event.detail?.element));
+        document.addEventListener('vani:content-updated', (event) => fillCustomerPrices(event.detail?.element));
         const apply = (session) => applySession(session, updateCartCount, dispatchCartChange);
         applyLoaded = apply;
         // Back/forward cache: trang hiện lại nguyên trạng cũ (số món, tài khoản) → lấy lại phiên; đăng nhập/đăng xuất ở nơi
