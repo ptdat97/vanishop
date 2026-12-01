@@ -2,7 +2,7 @@
 
 > Trạng thái: **Partially Implemented**. Theo [ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md), khuyến mãi thuộc phạm vi toàn cửa hàng; giới hạn theo brand (nếu có) là rule điều kiện, không phải data scope.
 >
-> **Đã có:** module `modules/Promotion`: `promotions` (phạm vi cửa hàng, priority, `exclusive`/`combinable`, cần voucher hay tự động, giới hạn lượt, ngân sách, khung giờ, `lock_version`), `promotion_rules` (rule của plugin), `vouchers` (mã chữ hoa duy nhất, giới hạn lượt, hết hạn, bật/tắt), `promotion_usages`; `PromotionEngine` (đánh giá chỉ đọc; `recordUsage` bằng UPDATE có điều kiện; `revertUsage` idempotent), action theo sản phẩm, đơn và phí giao, extension point `PromotionRule` / `PromotionAction`, giá sàn `VANI_PROMOTION_MAX_DISCOUNT_BP` (mặc định 50%), Admin khuyến mãi/voucher cấp cửa hàng, concurrency test voucher.
+> **Đã có:** module `modules/Promotion`: `promotions` (phạm vi cửa hàng, priority, `exclusive`/`combinable`, cần voucher hay tự động, giới hạn lượt, ngân sách, khung giờ, `lock_version`), `promotion_rules` (rule của plugin), `vouchers` (mã chữ hoa duy nhất, giới hạn lượt, hết hạn, bật/tắt), `promotion_usages`; `PromotionEngine` (đánh giá chỉ đọc; `recordUsage` bằng UPDATE có điều kiện; `revertUsage` idempotent), action theo sản phẩm, đơn và phí giao (`ShippingPromotionAction`, Extension API 1.58.0), extension point `PromotionRule` / `PromotionAction`, giá sàn `VANI_PROMOTION_MAX_DISCOUNT_BP` (mặc định 50%), Admin khuyến mãi/voucher cấp cửa hàng, concurrency test voucher.
 >
 > **Khác thiết kế:** mỗi khuyến mãi **một action** (cột `action_type` + `action_config`). **Cấu hình:** Admin nhập JSON cho rule và action do plugin cung cấp ([commerce-kernel](../02-architecture/commerce-kernel.md)).
 
@@ -61,7 +61,7 @@ flowchart LR
 - Đánh giá khi xem giỏ/checkout: **không** ghi gì.
 - Trong `PlaceOrder`: đánh giá lại → `promotion_usages` insert + `vouchers.used_count` tăng bằng `UPDATE … SET used_count = used_count + 1 WHERE id = ? AND (usage_limit IS NULL OR used_count < usage_limit)`; không có dòng nào được cập nhật thì báo lỗi `promotion.voucher_exhausted` và rollback.
 - Ngân sách: tương tự, `budget_used_amount + x <= budget_amount` trong câu `UPDATE` có điều kiện.
-- Flash sale đông khách: cổng chặn Redis counter trước.
+- Flash sale đông khách: **Redis counter chưa triển khai**. Tính đúng hiện dựa vào transaction MySQL và cập nhật quota/lượt có điều kiện; chưa có số đo tải staging để kết luận về năng lực throughput.
 - `OrderCancelled` → usage `reverted`, trả lượt voucher (idempotent theo `order_id`).
 - **Huỷ một phần (0.3.31)**: `adjustUsage` đưa `promotion_usages.discount_amount` + ngân sách về giảm giá còn trên đơn. Khách bớt hàng → `recheck` (chỉ rule đánh dấu `CartContentRule`, áp lại action theo thứ tự đã áp, không xét trạng thái/lượt/ngân sách hiện tại) để Ordering thu hồi phần không còn đủ điều kiện ([order §2.1](../09-order/order.md)). Rule plugin chỉ phụ thuộc dòng hàng nên `implements CartContentRule`; rule phụ thuộc lịch sử khách/thời điểm/nguồn thì không.
 

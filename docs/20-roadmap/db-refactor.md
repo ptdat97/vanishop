@@ -93,7 +93,7 @@ DB_DATABASE=vanishop_bench php -d memory_limit=2G artisan vani:bench:measure [--
 - Biến, thuộc tính, request field, Vue prop, TS type: `style_code` → `product_code`, `styleId` → `productId`, `suggestedStyleCode` → `suggestedProductCode`, `data-style-code` → `data-product-code`.
 - Chuỗi dịch: khoá `products_form.product_code_style_code` → `products_form.product_code`, nhãn "Mã sản phẩm" / "Product code". Rà các khoá còn chữ `style` trong `modules/*/resources/lang`.
 - Phạm vi đo được (2026-11-26): khoảng 190 file PHP nhắc tới model `Style`; `style_id` xuất hiện trong ~36 file Catalog, 34 file plugin, 9 Storefront, 8 Pricing, 5 Ordering, 3 Inventory, 2 Promotion và các test.
-- Migration plugin có `style_id`: Bundles, Cms (`plg_cms_extra_content`), HelloWorld, Wishlist. Rà thêm bằng `grep -rn "style" custom/plugin`.
+- Migration plugin có `style_id`: Bundles, Cms (`plg_cms_extra_content`), Wishlist. Plugin mẫu HelloWorld đã bị gỡ; rà soát phần còn lại bằng `grep -rn "style" custom/plugin`.
 
 ### 3.3 Hợp đồng ra ngoài
 

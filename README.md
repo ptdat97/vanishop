@@ -39,6 +39,12 @@ Khách hàng có thể:
 
 VaniShop ưu tiên mô hình SME trước: giao diện quản trị đơn giản, tối ưu các thao tác vận hành hằng ngày và giữ sẵn các điểm mở rộng khi doanh nghiệp phát triển.
 
+## Trạng thái hiện tại
+
+Snapshot source ngày 2026-11-30: Core `0.5.119`, Extension API `1.58.0`, 18 module và 31 plugin. Extension API vẫn ở giai đoạn `dev`; API Admin v1 chưa triển khai, Integration API v1 mới có một phần endpoint. Plugin chạy cùng process PHP, không phải sandbox.
+
+**Chưa sẵn sàng mở bán production.** Còn cần xác minh tích hợp được chọn trên sandbox/OA thật, load test staging, pentest/CSP, diễn tập khôi phục trên hạ tầng/bucket thực, điều kiện pháp lý và hosting. Tình trạng theo module/plugin, P0/P1/P2 và bằng chứng nằm trong [docs/00-overview/status.md](docs/00-overview/status.md); lịch sử API plugin ở [CHANGELOG-extension](docs/04-extension/CHANGELOG-extension.md).
+
 ## Tính năng
 
 ### 1. Catalog & Product Management
@@ -49,6 +55,7 @@ VaniShop ưu tiên mô hình SME trước: giao diện quản trị đơn giản
 - Quản lý hình ảnh và thư viện media.
 - Bộ sưu tập sản phẩm.
 - Quản lý giá niêm yết, giá khuyến mãi và bảng giá thành viên.
+- Bộ sưu tập thủ công hoặc tự động theo danh mục/thương hiệu.
 - Quản lý trạng thái kinh doanh của sản phẩm.
 - Tìm kiếm, lọc và sắp xếp sản phẩm.
 
@@ -68,6 +75,7 @@ VaniShop ưu tiên mô hình SME trước: giao diện quản trị đơn giản
 - Gộp giỏ hàng sau khi đăng nhập.
 - Quản lý số lượng và sản phẩm trong giỏ.
 - Tính toán giá, khuyến mãi, VAT và phí giao hàng.
+- Khuyến mãi có thể giảm phí giao hàng qua plugin `vani.promotion-rules`.
 - Áp dụng voucher.
 - Kiểm tra tồn kho trước khi đặt hàng.
 - Hỗ trợ đặt hàng idempotent.
@@ -193,6 +201,8 @@ Không triển khai microservices ở giai đoạn hiện tại. Các module ch�
 │ Settings · Permissions · Audit · Money        │
 └───────────────────────────────────────────────┘
 ```
+
+Sơ đồ thể hiện các loại capability, không phải danh sách plugin đã triển khai: Loyalty chưa có implementation; ERP connector đang đóng băng theo roadmap Phase 9.
 
 ### Nguyên tắc kiến trúc
 

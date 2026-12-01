@@ -88,7 +88,7 @@ Chi tiết nghiệp vụ: [cart-checkout](../03-domains/cart-checkout.md), [cons
 
 ## 4. Tác vụ định kỳ và hàng đợi
 
-Core đăng ký lịch trong provider của module (`withoutOverlapping()->onOneServer()`); plugin dùng `PluginServiceProvider::schedule()`, tác vụ chỉ chạy khi plugin bật ở ít nhất một scope.
+Core đăng ký lịch trong provider của module (`withoutOverlapping()->onOneServer()`); plugin dùng `PluginServiceProvider::schedule()`, tác vụ chỉ chạy khi plugin được bật ở phạm vi toàn cửa hàng (ADR-028).
 
 | Lệnh | Tần suất | Module |
 |---|---|---|

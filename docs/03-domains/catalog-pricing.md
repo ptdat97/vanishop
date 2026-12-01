@@ -12,13 +12,14 @@
 > | Loại tuỳ chọn biến thể dùng chung ([ADR-045](../19-adr/ADR-045-flexible-variant-options.md), 0.4.25–0.4.28): Màu, Size là hai loại có sẵn, thêm được Chất liệu, Dung tích…; mỗi sản phẩm 1–3 trục; ảnh theo SKU; lọc danh mục `opt[<mã>]`; giỏ/đơn chụp `variant_options` | Implemented |
 > | Media: thư viện dùng chung, khử trùng lặp theo SHA-256 + `mediables` (gắn đa hình theo `role`); disk `VANI_MEDIA_DISK` | Implemented |
 > | Thư viện ảnh dùng chung `/{admin}/media` (2026-10-08): thư mục ảo `media_folders` + `media.folder` (slug, lồng tối đa 4 cấp, đổi tên kéo theo con, chỉ xoá thư mục rỗng), tải lên/kéo thả (jpg/png/webp ≤ 10 MB, 20 ảnh/lần), tìm theo tên mọi thư mục, sắp xếp, đổi tên hiển thị, chuyển thư mục, xoá chỉ ảnh không còn dùng (kèm file gốc + bản thu nhỏ). Modal chọn ảnh `MediaPicker` (`resources/js/admin/Components/Media`) ở ảnh SKU và ảnh danh mục. Quyền `media.view` (xem/chọn), `media.manage` (ghi) | Implemented |
-> | Product (mã `product_code`, slug, trạng thái, khung giờ hiển thị, bản dịch, danh mục + danh mục chính, thuộc tính), bộ sưu tập thủ công. Tên bảng/model `Style` đổi thành `Product` ở 0.5.89 ([ADR-050](../19-adr/ADR-050-product-replaces-style.md)) | Implemented (slice 2) |
+> | Product (mã `product_code`, slug, trạng thái, khung giờ hiển thị, bản dịch, danh mục + danh mục chính, thuộc tính), bộ sưu tập thủ công hoặc tự động theo category/brand. Tên bảng/model `Style` đổi thành `Product` ở 0.5.89 ([ADR-050](../19-adr/ADR-050-product-replaces-style.md)) | Implemented (slice 2; automatic collections 2026-11-30) |
 > | Tìm kiếm: `ProductSearch` (truy vấn SQL trên read model `product_listing` + `product_facet_values` từ 0.5.90 — tìm không dấu qua `products.search_text` (FULLTEXT ngram trên MySQL), lọc danh mục gồm danh mục con, loại tuỳ chọn biến thể, thuộc tính, giá; facet). Dự án chỉ tìm bằng SQL: plugin `vani.search-meilisearch` gỡ 2026-11-12, extension point `SearchProvider` + `vani:search:reindex` gỡ ở 0.5.63. Đo 10.000 sản phẩm / 50.000 SKU: 5–16 ms mỗi truy vấn.
 > | **Nhập/xuất file sản phẩm** (mỗi SKU một dòng, xem trước rồi áp dụng): xuất 10.000 sản phẩm / 50.000 SKU ≈ 6 s, số truy vấn không tăng theo số sản phẩm; nhập tối đa `ProductFile::MAX_ROWS` = 60.000 dòng (file tới 20 MB) — xem trước 50.000 dòng ≈ 3 s; quá 200 sản phẩm ghi được thì áp dụng **chạy nền** theo lô 100 sản phẩm (`ApplyProductImportChunkJob`, `Shared\Support\BulkRun`, cần queue worker `default`), trang danh sách hiện tiến độ và lỗi (0.5.63).
 > | Variant/SKU (tổ hợp giá trị tuỳ chọn, SKU/barcode duy nhất, sinh ma trận), bảng giá cấp cửa hàng (có thể gắn nhóm khách), `PricingStrategy` `price_list_priority`, `price_history` | Implemented (slice 3) |
 > | Giá thành viên theo nhóm khách (0.3.35): bảng giá gắn `customer_group_id` (loại `member` bắt buộc), `PricingContext.customerId` → `PriceResolver` tự tra nhóm qua `Pricing\Contracts\CustomerGroupDirectory` (module Customer cung cấp); giỏ/checkout của khách đăng nhập tính giá nhóm; trang công khai (cache) hiện giá chung, giá thành viên qua `GET /api/storefront/v1/me/prices` (JS của theme gọi bằng phiên cùng nguồn, ADR-044) | Implemented |
 > | Giá theo số lượng, import Excel giá | Designed |
-> | Bộ sưu tập theo luật, merchandising ghim vị trí trong Admin | Designed |
+> | Bộ sưu tập tự động | Implemented (2026-11-30): luật giới hạn ở `category_ids` và `brand_ids`; điều kiện OR trong từng nhóm, AND giữa nhóm category và brand; chỉ sản phẩm active. Không phải rule builder tuỳ ý. |
+> | Merchandising ghim vị trí trong Admin | Designed |
 > | Resize ảnh: tạo bản thu nhỏ khi có request đầu tiên. Admin cấu hình bề rộng chung, bề rộng và tỉ lệ ảnh sản phẩm, kích thước tự tạo và kích thước do plugin khai báo. Xem [§4](#4-nội-dung--media) | Implemented |
 
 ## 1. Mô hình sản phẩm
@@ -78,7 +79,7 @@ Brand là nhóm sản phẩm theo thương hiệu, **không** là phạm vi dữ
 ## 3. Danh mục, bộ sưu tập, merchandising
 
 - **Category**: **một cây** cho cả cửa hàng (dùng `parent_id` + đường dẫn materialized `path`), chứa sản phẩm của mọi brand. Duyệt theo brand dùng trang brand + bộ lọc, không dùng cây riêng.
-- **Collection**: tập hợp **thủ công** hoặc **theo luật** (ví dụ: `season = FW24 AND tag = best-seller`), dùng cho landing page, campaign.
+- **Collection**: tập hợp thủ công hoặc tự động. Tự động hiện chỉ hỗ trợ danh sách `category_ids` và `brand_ids`: khớp bất kỳ category được chọn và bất kỳ brand được chọn; nếu có cả hai nhóm thì sản phẩm phải khớp cả hai. Chỉ sản phẩm `active` được đưa vào; khi thay rule hoặc thông tin sản phẩm liên quan, Catalog cập nhật membership `collection_product` và read model. Không hỗ trợ điều kiện tag, mùa, tồn kho hay biểu thức tuỳ ý. Dùng cho landing page và campaign.
 - **Merchandising**: ghim vị trí sản phẩm, sắp xếp theo doanh số/tồn/mới; ẩn sản phẩm hết size chủ lực.
 - **Taxonomy Google/Meta**: ánh xạ category → `google_product_category` để xuất feed quảng cáo.
 

@@ -1,6 +1,6 @@
 # Database
 
-> Cột, kiểu, index, khoá ngoại thực tế của từng bảng: [schema.generated.md](schema.generated.md) (sinh bởi `php artisan vani:docs:schema`). Lệnh `php artisan vani:docs:schema --check` hiện báo lệch trong môi trường đang mở; chỉ cập nhật snapshot từ một MySQL tạm đã migrate theo migrations hiện tại, không dùng DB có dữ liệu cần giữ.
+> Cột, kiểu, index, khoá ngoại thực tế của từng bảng: [schema.generated.md](schema.generated.md) (sinh bởi `php artisan vani:docs:schema`). Snapshot hiện tại đã lỗi thời: thiếu cột `collections.rules` do migration Catalog ngày 2026-11-30. Chạy `--check` và cập nhật snapshot từ MySQL tạm đã migrate theo migrations hiện tại; không dùng DB có dữ liệu cần giữ.
 
 > Trạng thái: **Partially Implemented**. Migrations nằm trong 18 module Core và trong plugin sở hữu dữ liệu; không còn module/bảng tenant Brand hay Channel. Brand là thuộc tính Catalog (`products.brand_id`) và snapshot trên dòng đơn (`order_lines.brand_id`), không phải phạm vi dữ liệu ([ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)). Quyết định DB: [ADR-016](../19-adr/ADR-016-mysql.md); tình trạng capability: [status](../00-overview/status.md).
 

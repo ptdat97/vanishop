@@ -87,7 +87,7 @@ modules/Inventory/
 │   ├── Controllers/{Storefront,Admin,Api}/
 │   ├── Requests/  Resources/
 │   └── routes/{storefront,admin,api}.php
-├── Policies/           # Laravel Policy (phân quyền theo scope)
+├── Policies/           # Laravel Policy (phân quyền; hiện không có RBAC theo location)
 ├── resources/{views,lang,js/Pages}/
 ├── hooks.php           # Khai báo hook công khai của module
 ├── Tests/{Unit,Feature}/

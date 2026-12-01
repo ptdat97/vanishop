@@ -1,6 +1,6 @@
 # Cart & Checkout
 
-> Trạng thái: **Cart Implemented (slice 5)**, **Checkout Implemented (slice 6)** — xem cuối khối này.
+> Trạng thái: **Cart Completed trong phạm vi hiện tại**, **Checkout Partial** — xem [status](../00-overview/status.md) và [go-live gate](../20-roadmap/roadmap.md#5-go-live-gate).
 >
 > **Cart đã có:** module `modules/Cart` (`carts`, `cart_lines`), contract `Carts` (create, view, addLine cộng dồn, updateLine, removeLine, merge), lỗi công khai `CartRejected` (mã `cart.*`), giới hạn số lượng/dòng (`vanishop.cart.*`), giá chụp khi thêm + cờ `price_changed`, cờ `insufficient_stock`/`unavailable` trên dòng, `subtotal` theo giá hiện tại, hook `vani.cart.validate_line`, event `CartUpdated`, lệnh `vani:cart:prune` (hằng ngày), Storefront API `/carts`. Định danh giỏ: [ADR-022](../19-adr/ADR-022-guest-cart-token.md).
 >
@@ -8,7 +8,7 @@
 >
 > **Checkout đã có:** module `modules/Checkout`, contract `Checkout` (`quote`, `placeOrder`), totals pipeline, `CoreCheckoutValidator`, hook checkout, `PlaceOrder` một transaction + `Idempotency-Key` + `expected_total` ([ADR-023](../19-adr/ADR-023-stateless-checkout.md)). Thuế, phí giao hàng và phương thức thanh toán được cung cấp qua extension points/plugin hệ thống; giỏ nhiều brand vẫn tạo một đơn.
 >
-> **Giới hạn hiện tại:** các carrier/cổng ngoài cần kiểm thử tài khoản sandbox thật; một số adapter (như GHN) hiện vẫn mô phỏng API nhà cung cấp. Các giới hạn go-live được theo dõi trong [roadmap](../20-roadmap/roadmap.md).
+> **Giới hạn hiện tại:** các cổng/thông báo bên thứ ba cần kiểm thử sandbox/OA thật; chưa có carrier thương mại thật được chốt trong repo (GHN mock đã bị gỡ). Các giới hạn go-live được theo dõi trong [roadmap](../20-roadmap/roadmap.md).
 
 ## 1. Cart
 
@@ -62,7 +62,7 @@ Validation: `CheckoutValidator` (core: giá, tồn, địa chỉ) + hook `vani.c
 
 ## 4. `PlaceOrder`: transaction boundary
 
-> Code thật: `CheckoutService::place()`; danh sách bước và ranh giới transaction cập nhật theo code ở `php artisan vani:flows checkout.place_order` (thứ tự hook được `CheckoutFlowsTest` đối chiếu với lần đặt hàng thật). Đoạn dưới là thiết kế ban đầu.
+> Code thật: `CheckoutService::place()`; danh sách bước và ranh giới transaction cập nhật theo code ở `php artisan vani:flows checkout.place_order` (thứ tự hook được `CheckoutFlowsTest` đối chiếu với lần đặt hàng thật). Đoạn dưới là tóm tắt luồng, không phải implementation thay thế.
 
 ```php
 final class PlaceOrder
@@ -85,17 +85,19 @@ final class PlaceOrder
                 $this->promotions->recordUsage($order, $totals);                  // UPDATE có điều kiện
                 Hook::action('vani.order.after_create', OrderData::from($order)); // plugin ghi DB, không I/O
                 $this->carts->markOrdered($cart, $order, $cart->selectedLines()); // chỉ dòng đã chọn rời giỏ
-                $this->outbox->record(OrderPlacedMessage::from($order));
 
                 return new PlaceOrderResult($order, $payment);
             }, attempts: 3);
 
-            event(new OrderPlaced(OrderData::from($result->order)));             // afterCommit
+            // OrderFactory dispatches OrderPlaced inside the transaction;
+            // ShouldDispatchAfterCommit defers its listeners until commit.
             return $result->withInitiation($this->payments->initiate($result->payment)); // sau commit: URL/QR
         });
     }
 }
 ```
+
+`OrderPlaced` không ghi Integration outbox trong transaction này. Listener `PublishDomainEvents` ghi event feed/outbox sau commit trong transaction riêng; xem [consistency](../02-architecture/consistency.md) về khe hở và reconciliation.
 
 | Lỗi | Kết quả |
 |---|---|

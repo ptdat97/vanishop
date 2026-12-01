@@ -45,7 +45,7 @@ Vòng theo [commerce-kernel §1](commerce-kernel.md): Shared, Tenancy, Identity,
 | Nhóm | Module | Vai trò |
 |---|---|---|
 | Vòng 0 — nền tảng | Shared, Tenancy, Identity | Money, context, settings, nhân viên + RBAC + audit |
-| Vòng 0 — microkernel | **Extension** | Hook registry, plugin loader, lifecycle, kích hoạt theo scope, registry implementation (`Extensions`) |
+| Vòng 0 — microkernel | **Extension** | Hook registry, plugin loader, lifecycle, kích hoạt toàn cửa hàng, registry implementation (`Extensions`) |
 | Vòng 1 — thương mại | Catalog, Pricing, Inventory, Cart, Promotion, Ordering, Customer, Payment, Checkout, Fulfillment, Returns | Primitives + invariants |
 | Vòng 1 — khung dùng chung | Notification, Integration | Extension point + primitive cho nhiều plugin |
 | Vòng 1 — tầng ghép | Storefront | Ghép dữ liệu từ contract của nhiều module cho bề mặt khách, không có bảng |

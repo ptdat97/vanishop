@@ -5,14 +5,14 @@
 ## 1. Transaction boundary
 
 - **Một Application Command = tối đa một DB transaction.** Transaction mở ở Application layer, không mở trong Controller, Domain hay Listener.
-- Trong transaction **không** gọi HTTP, không gửi mail, không đẩy queue trực tiếp. Việc ra ngoài ghi vào **outbox**; domain event dispatch với `afterCommit`.
+- Trong transaction **không** gọi HTTP, không gửi mail, không đẩy queue trực tiếp. Việc giao tiếp đối tác được gửi qua **outbox**. Domain event dispatch sau commit; listener Integration mới ghi event feed/outbox trong transaction riêng, nên không nguyên tử với transaction nghiệp vụ.
 - Transaction chạm nhiều context chỉ được phép khi context gọi (Checkout) điều phối qua **Contract đồng bộ** và tất cả nằm cùng DB. Hiện chỉ có một trường hợp như vậy: `PlaceOrder`.
 
 | Command | Phạm vi transaction | Ghi chú |
 |---|---|---|
-| `PlaceOrder` | Cart (khoá) + Inventory reserve + Ordering create + Payment intent + Promotion usage + Outbox | Transaction duy nhất đi qua nhiều context |
+| `PlaceOrder` | Cart (khoá) + Inventory reserve + Ordering create + Payment intent + Promotion usage | Transaction duy nhất đi qua nhiều context. `OrderPlaced` dispatch sau commit; listener Integration ghi event feed/outbox trong transaction riêng. |
 | `ConfirmPayment` (IPN) | Payment + `OrderTransitions` + Inventory commit reservation | Idempotent theo mã giao dịch cổng |
-| `CancelOrder` | Ordering + Inventory release + Outbox | Hoàn tiền qua event, bất đồng bộ |
+| `CancelOrder` | Ordering + Inventory release | Domain event dispatch sau commit; Integration ghi event feed/outbox ở transaction riêng. Hoàn tiền qua event, bất đồng bộ. |
 | `CreateShipment` | Fulfillment + `OrderTransitions` | Tạo vận đơn ở hãng thực hiện **sau commit** bằng job |
 | `AdjustStock` | Inventory (stock level + movement) | |
 | `ApplyInboundInventory` | Inventory | Kiểm tra `version` để chặn bản cũ |
@@ -22,14 +22,14 @@
 ```php
 DB::transaction(function () use ($command) {
     $order = $this->orders->create(/* ... */);
-    $this->outbox->record(OrderPlacedMessage::from($order));   // cùng transaction
-    event(new OrderPlaced(OrderData::from($order)));            // listener chạy afterCommit
+    event(new OrderPlaced(/* dữ liệu bất biến của đơn */)); // event implements ShouldDispatchAfterCommit
 });
 ```
 
 - Event là **DTO bất biến**, không phải Eloquent model.
-- Listener nội bộ cần xử lý ngay (ví dụ cập nhật read model) dùng `ShouldHandleEventsAfterCommit`; listener nặng hoặc có I/O thì chạy qua queue.
-- Việc nào **bắt buộc không được mất** (gửi ERP, webhook đối tác) phải đi qua **outbox**, không dựa vào queue listener.
+- `OrderPlaced` cùng các domain event tương tự implements `ShouldDispatchAfterCommit`; listener không chạy trước khi transaction nghiệp vụ commit.
+- Listener Integration sau commit dựng payload, rồi ghi event feed và fan-out outbox trong **transaction riêng**. Có khe hở nếu tiến trình dừng sau commit nghiệp vụ nhưng trước khi listener ghi feed; `vani:integration:reconcile-orders` bù các event thuộc phạm vi hỗ trợ. Đây là giới hạn đã biết, không phải outbox nguyên tử với PlaceOrder.
+- Việc gửi webhook/đối tác chạy từ outbox; không gọi I/O bên ngoài trong transaction nghiệp vụ.
 
 ## 3. Idempotency
 
@@ -70,4 +70,4 @@ Cùng một key nhưng body khác (khác `request_hash`) → trả `409 idempote
 
 - Concurrency test chạy trên MySQL thật: N tiến trình cùng reserve SKU có tồn = 1 → đúng 1 thành công ([testing](../17-testing/testing.md)).
 - Test idempotency: gửi cùng request 2 lần → một bản ghi, response giống nhau.
-- Test outbox: rollback transaction thì không có message; commit thì có đúng 1 message.
+- Test ghi feed/outbox: rollback transaction ghi feed/outbox thì không có message; commit transaction đó thì có đúng 1 message. Đây không kiểm thử tính nguyên tử với transaction nghiệp vụ đặt đơn.

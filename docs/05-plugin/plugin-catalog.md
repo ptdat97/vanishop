@@ -1,6 +1,6 @@
 # Danh mục plugin
 
-> Trạng thái (Core 0.4.67, 2026-11-16): 29 plugin có trong `custom/plugin/` — plugin hệ thống, ba plugin chứng minh kiến trúc (slice 10), plugin chuyển từ VaniCommerce và plugin tham chiếu của EP v3 (X1–X7). Dòng đánh dấu ✅ / **Implemented** đã có code + test; dòng chỉ ghi đợt (P1–P3, Later) là **Planned** ([status](../00-overview/status.md)). Tài liệu này chốt **phạm vi** và **extension point** mỗi plugin dùng; đặc tả chi tiết nằm trong `custom/plugin/<Name>/README.md`.
+> Snapshot source (Core 0.5.119, Extension API 1.58.0, 2026-11-30): 31 plugin có trong `custom/plugin/` — plugin hệ thống, plugin nghiệp vụ và plugin tham chiếu EP v3. Dòng đánh dấu ✅ / **Implemented** có code + test; dòng chỉ ghi đợt (P1–P3, Later) là **Planned** ([status](../00-overview/status.md)). Tài liệu này chốt **phạm vi** và **extension point** mỗi plugin dùng; đặc tả chi tiết ở README của plugin nếu có. Hiện thiếu README ở 7 plugin: Lookbook, PhoneOtpLogin, ScarcitySignals, SizeChart, StorefrontExtras, Warehouse, Wishlist.
 
 > Plugin chuyển từ `VaniCommerce/plugins/` (43 plugin của Owner): phân loại, đợt M1–M3 và quy trình đặc tả → viết lại ở [vanicommerce-plugin-migration](vanicommerce-plugin-migration.md). Plugin mới phát sinh từ đó (`vani.size-chart`, `vani.storefront-extras`, `vani.ghtk`, `vani.twilio-verify`, `vani.product-qna`, `vani.reviews`, `vani.product-compare`, `vani.scarcity-signals`, `vani.pre-order`, `vani.workflow`, `vani.marketing-automation`) được thêm vào bảng dưới khi bắt đầu đặc tả.
 
@@ -33,7 +33,7 @@ Mục tiêu: chứng minh **thêm capability thật mà không sửa Commerce Co
 | `vani.vietqr` | `custom/plugin/VietQr` | `PaymentGateway` (tag `PaymentGateway::TAG`) | Cổng QR động (payload QR theo số tiền/số đơn), IPN HMAC qua route chung `/api/payments/vietqr/callback` (`ReceivesCallbacks`; chỉ khả dụng khi có khoá ký `VIETQR_SECRET`), không hoàn qua cổng (hoàn tay/`RefundPayout`), cấu hình tài khoản theo pháp nhân |
 | `vani.zalo-zns` | `custom/plugin/ZaloZns` | `NotificationChannel` (`zns`) + `OtpSender` | ZNS theo template đã duyệt (tham số render từ biến), tự làm mới access token (refresh token xoay vòng), OTP ưu tiên ZNS rồi dự phòng SMS |
 
-Cả ba đều chạy bộ contract test của Core (`PaymentGatewayContract`, `ShippingCarrierContract`) và chỉ đóng góp implementation cho extension point khi plugin được bật.
+Mỗi plugin chạy contract test phù hợp với contract mình triển khai: `PaymentGatewayContract` cho VietQR, contract khuyến mãi cho PromotionRules và contract kênh thông báo/OTP cho ZaloZns. Plugin chỉ đóng góp implementation khi được bật toàn cửa hàng.
 
 ## 3. Danh mục theo nhóm
 

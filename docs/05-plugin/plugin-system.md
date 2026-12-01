@@ -1,6 +1,6 @@
 # Plugin System
 
-> Trạng thái: **Partially Implemented** (slice 0). Vị trí trong mô hình microkernel (vòng 0 Extension nạp plugin vòng 2–3): [commerce-kernel](../02-architecture/commerce-kernel.md). Đã có: manifest, dependency resolver, lifecycle, loader, cache, safe mode, `PluginServiceProvider`, CLI chính, plugin mẫu. Chi tiết từng phần ghi ngay trong các mục bên dưới. Quyết định: [ADR-003](../19-adr/ADR-003-plugin-architecture.md), [ADR-026](../19-adr/ADR-026-plugin-deploy-via-code.md) (chỉ triển khai qua mã nguồn), [ADR-027](../19-adr/ADR-027-plugin-data-no-core-columns.md) (dữ liệu plugin). **Viết plugin: đọc [contracts/](contracts/README.md)** (chữ ký chính xác, lỗi thường gặp, checklist).
+> Trạng thái: **Partial** (slice 0). Vị trí trong mô hình microkernel (vòng 0 Extension nạp plugin vòng 2–3): [commerce-kernel](../02-architecture/commerce-kernel.md). Đã có: manifest, dependency resolver, lifecycle, loader, cache, safe mode, `PluginServiceProvider`, CLI chính và 31 plugin nội bộ. Không còn plugin mẫu HelloWorld; contract test fixture trong module không phải plugin production. Chi tiết từng phần ghi ngay trong các mục bên dưới. Quyết định: [ADR-003](../19-adr/ADR-003-plugin-architecture.md), [ADR-026](../19-adr/ADR-026-plugin-deploy-via-code.md) (chỉ triển khai qua mã nguồn), [ADR-027](../19-adr/ADR-027-plugin-data-no-core-columns.md) (dữ liệu plugin). **Viết plugin: đọc [contracts/](contracts/README.md)** (chữ ký chính xác, lỗi thường gặp, checklist).
 
 > **Chỉ plugin nội bộ** (Owner, 2026-11-05 — [ADR-033 mục 5](../19-adr/ADR-033-out-of-scope.md)): hiện cấm phát triển plugin cho bên thứ ba, chưa làm plugin SDK. Mọi plugin trong `custom/plugin/` do đội VaniShop viết, review, triển khai cùng mã nguồn.
 
@@ -222,32 +222,7 @@ API đã có (**Implemented**, `modules/Extension/PluginServiceProvider.php`). M
 | `storefrontPages($file, $prefix, $cacheable)`, `accountRoutes($file, $segment)` | Implemented | Trang Blade của plugin (`/p/{slug}/…` hoặc tiền tố riêng; `/tai-khoan/{segment}/…`). Phải đi kèm `storefrontRoutes()` cho cùng dữ liệu — [§10b](#10b-storefront-api-first-cho-plugin-adr-044) |
 | `adminApiRoutes()`, `scheduledTasks()`… | Designed | Xem [extension-point-catalog §5](../04-extension/extension-point-catalog.md) |
 
-`{slug}` là plugin id với dấu `.` đổi thành `-` (ví dụ `vani.hello-world` → `vani-hello-world`).
-
-```php
-namespace Plugin\HelloWorld;
-
-use Modules\Extension\PluginServiceProvider;
-
-final class HelloWorldServiceProvider extends PluginServiceProvider
-{
-    protected function pluginId(): string
-    {
-        return 'vani.hello-world';
-    }
-
-    public function boot(): void
-    {
-        $this->permissions(['hello-world.view' => 'Xem trang Hello World']);
-        $this->onSlot('vani.admin.dashboard.cards', fn (): array => ['title' => 'Hello World', 'body' => '…']);
-        $this->adminMenu('hello-world', 'Hello World', 'admin.plugins.vani-hello-world.index', 'hello-world.view');
-        $this->adminRoutes($this->pluginPath('Http/routes/admin.php'));
-        $this->adminPages('HelloWorld', $this->pluginPath('Resources/js/Pages'));
-    }
-}
-```
-
-Plugin mẫu đầy đủ (kèm test): `custom/plugin/HelloWorld/`.
+`{slug}` là plugin id với dấu `.` đổi thành `-` (ví dụ `vani.promotion-rules` → `vani-promotion-rules`). Plugin mẫu `HelloWorld` đã bị xoá; không dùng nó làm implementation tham chiếu. Xem plugin đang được duy trì tại [`custom/plugin/PromotionRules/README.md`](../../custom/plugin/PromotionRules/README.md) và contract test mẫu trong `modules/*/Tests`.
 
 ## 9b. Plugin công bố extension point cho plugin khác
 
