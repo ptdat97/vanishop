@@ -1,8 +1,10 @@
 <?php
 
 use Illuminate\Foundation\Testing\DatabaseTruncation;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Concurrency;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Modules\Cart\Contracts\Carts;
 use Modules\Checkout\Contracts\Checkout;
 use Modules\Checkout\Contracts\Data\CheckoutRequest;
@@ -19,6 +21,7 @@ use Tests\Support\KeepsReferenceData;
 
 /*
 | Khách bấm gửi yêu cầu trả nhiều lần/nhiều thiết bị cùng lúc → tổng trả không vượt số đã giao (khoá dòng đơn).
+| Gửi thêm ảnh từ nhiều thiết bị cùng lúc → không vượt số ảnh tối đa của yêu cầu (khoá dòng yêu cầu, L81).
 */
 
 require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
@@ -53,7 +56,8 @@ function returnTasks(int $count, int $orderId, int $lineId): array
     return $tasks;
 }
 
-it('4 yêu cầu trả toàn bộ gửi cùng lúc → chỉ một được tạo', function () {
+function deliveredOrderForReturn(): void
+{
     ['s' => $variant] = C::store();
     app(CurrentContext::class)->set(new ContextScope(Actor::guest(), 'vi'));
     $key = app(Carts::class)->create('VND')->key;
@@ -68,9 +72,53 @@ it('4 yêu cầu trả toàn bộ gửi cùng lúc → chỉ một được tạ
         $service->updateStatus($shipment->id, ShipmentStatus::PickedUp, 'e1', 'staff');
         $service->updateStatus($shipment->id, ShipmentStatus::Delivered, 'e2', 'staff');
     });
+}
+
+it('4 yêu cầu trả toàn bộ gửi cùng lúc → chỉ một được tạo', function () {
+    deliveredOrderForReturn();
 
     $results = Concurrency::driver('process')->run(returnTasks(4, (int) DB::table('orders')->value('id'), (int) DB::table('order_lines')->value('id')));
 
     expect(array_count_values($results))->toEqualCanonicalizing(['ok' => 1, 'return.quantity_exceeded' => 3])
         ->and((int) DB::table('return_lines')->sum('quantity'))->toBe(2);
+});
+
+/**
+ * @return list<Closure>
+ */
+function returnPhotoTasks(int $count, int $orderId, string $returnPublicId): array
+{
+    $tasks = [];
+    for ($i = 0; $i < $count; $i++) {
+        $tasks[] = static function () use ($orderId, $returnPublicId): string {
+            Storage::fake('local');
+            $photos = [];
+            foreach ([1, 2] as $n) {
+                $path = tempnam(sys_get_temp_dir(), 'vani-photo');
+                file_put_contents($path, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='));
+                $photos[] = new UploadedFile($path, "photo-{$n}.png", 'image/png', null, true);
+            }
+            try {
+                app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(Returns::class)->attachPhotos($orderId, $returnPublicId, $photos, 'customer'));
+
+                return 'ok';
+            } catch (ReturnRejected $exception) {
+                return $exception->errorCode();
+            }
+        };
+    }
+
+    return $tasks;
+}
+
+it('4 thiết bị cùng gửi thêm 2 ảnh cho một yêu cầu → tổng ảnh không vượt tối đa (L81)', function () {
+    deliveredOrderForReturn();
+    $orderId = (int) DB::table('orders')->value('id');
+    $return = app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(Returns::class)->request($orderId, [(int) DB::table('order_lines')->value('id') => 1], 'wrong_size', null, 'customer'));
+
+    $results = Concurrency::driver('process')->run(returnPhotoTasks(4, $orderId, $return->publicId));
+
+    expect(array_count_values($results)['ok'] ?? 0)->toBe(2)
+        ->and((int) DB::table('return_attachments')->count())->toBe(4)
+        ->and((int) DB::table('return_attachments')->count())->toBeLessThanOrEqual(Returns::MAX_ATTACHMENTS);
 });

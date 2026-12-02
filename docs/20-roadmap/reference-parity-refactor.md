@@ -484,7 +484,7 @@ Tổng hợp giới hạn đã biết của các lát R1–R3. Không làm trong
 | L78 ✅ | Sau đăng ký tức thì hoặc bằng OTP, storefront nhắc khách xác minh email trong Hồ sơ. Email marketing cần consent và đúng địa chỉ đã xác minh, kiểm lại cả khi job gửi. | Customer, Notification, Storefront | — |
 | L79 🟡 | Thẻ sản phẩm hiển thị badge theo bảng giá thắng. Admin tắt được bảng giá do plugin quản lý sau khi plugin đã tắt. | Pricing, vani.pricing-campaign | Còn giao diện chỉnh suất trực tiếp cho bảng giá Core. |
 | L80 ✅ (2026-12-02) | Job hết hạn thanh toán chạy chậm quá 10 phút, hàng giữ đã tự nhả rồi IPN mới về: thu/giữ tiền cho đơn còn chờ giữ lại hàng theo dòng đơn (cùng khoá giữ hàng, không hạn) rồi mới xác nhận; không đủ hàng → huỷ đơn (`stock_unavailable_after_payment`), tự hoàn tiền / huỷ giữ tiền. | Inventory, Payment | — |
-| L81 (2026-12-02) | Giới hạn số ảnh của yêu cầu đổi trả (`attachPhotos`) đếm ngoài khoá: hai lần tải ảnh song song có thể vượt `MAX_ATTACHMENTS`. Không ảnh hưởng tiền/tồn. | Returns | Đếm và ghi ảnh trong khoá dòng `return_requests` |
+| L81 ✅ (2026-12-02) | Gửi thêm ảnh đổi trả từ nhiều thiết bị cùng lúc: file lưu ngoài transaction, trạng thái và số ảnh kiểm lại trong khoá dòng `return_requests` rồi mới ghi — không vượt `MAX_ATTACHMENTS`; bị từ chối thì xoá file vừa lưu (concurrency test MySQL). | Returns | — |
 
 ## 7. Quyết định của Owner (2026-11-03)
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Returns\Application;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Extension\Contracts\Extensions;
@@ -209,13 +210,31 @@ final class ReturnService implements Returns
             throw ReturnRejected::attachmentsInvalid('too_many');
         }
 
+        // Lưu file ngoài transaction (không giữ khoá dòng trong lúc ghi đĩa); trạng thái và số ảnh được kiểm lại trong khoá
+        // dòng yêu cầu — nhiều thiết bị gửi ảnh cùng lúc không vượt MAX_ATTACHMENTS (L81). Bị từ chối/lỗi → xoá file vừa lưu.
         $disk = (string) config('vanishop.returns.attachments_disk', 'local');
-        foreach ($photos as $photo) {
-            $path = $photo->storeAs("returns/{$return->public_id}", Str::ulid().'.'.($photo->guessExtension() ?? 'jpg'), $disk);
-            ReturnAttachment::query()->create([
-                'return_request_id' => $return->id, 'disk' => $disk, 'path' => (string) $path, 'mime_type' => (string) $photo->getMimeType(),
-                'size_bytes' => (int) $photo->getSize(), 'source' => $source, 'created_at' => now(),
-            ]);
+        $stored = [];
+        try {
+            foreach ($photos as $photo) {
+                $stored[] = ['path' => (string) $photo->storeAs("returns/{$return->public_id}", Str::ulid().'.'.($photo->guessExtension() ?? 'jpg'), $disk), 'mime_type' => (string) $photo->getMimeType(), 'size_bytes' => (int) $photo->getSize()];
+            }
+
+            DB::transaction(function () use ($return, $stored, $disk, $source): void {
+                $locked = ReturnRequest::query()->whereKey($return->id)->lockForUpdate()->firstOrFail();
+                if (! $locked->status->acceptsAttachments()) {
+                    throw ReturnRejected::attachmentsInvalid('closed');
+                }
+                if (ReturnAttachment::query()->where('return_request_id', $locked->id)->count() + count($stored) > self::MAX_ATTACHMENTS) {
+                    throw ReturnRejected::attachmentsInvalid('too_many');
+                }
+                foreach ($stored as $file) {
+                    ReturnAttachment::query()->create(['return_request_id' => $locked->id, 'disk' => $disk, ...$file, 'source' => $source, 'created_at' => now()]);
+                }
+            });
+        } catch (\Throwable $exception) {
+            Storage::disk($disk)->delete(array_column($stored, 'path'));
+
+            throw $exception;
         }
 
         return $this->records->view($return->fresh());
