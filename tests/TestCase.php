@@ -64,13 +64,15 @@ abstract class TestCase extends BaseTestCase
      */
     public function createApplication(): Application
     {
-        // Chạy song song (`--parallel`): mỗi tiến trình một file cache plugin — tiến trình khác xoá/ghi file chung giữa lúc
-        // tiến trình này `require` sẽ làm test lỗi ngẫu nhiên. Tiến trình con của Concurrency kế thừa biến môi trường.
+        // Test không ghi vào cache plugin / public/plugins thật. Chạy song song (`--parallel`): mỗi tiến trình một file cache
+        // plugin và một thư mục tài nguyên plugin — tiến trình khác xoá/ghi chung giữa lúc tiến trình này `require` file
+        // hay publish thư mục sẽ làm test lỗi ngẫu nhiên (§6b L83). Tiến trình con của Concurrency kế thừa biến môi trường.
         $token = getenv('TEST_TOKEN');
-        if (is_string($token) && $token !== '') {
-            $path = "storage/framework/testing/vanishop-plugins-{$token}.php";
-            putenv("VANI_PLUGINS_CACHE={$path}");
-            $_ENV['VANI_PLUGINS_CACHE'] = $_SERVER['VANI_PLUGINS_CACHE'] = $path;
+        $suffix = is_string($token) && $token !== '' ? "-{$token}" : '';
+        $testing = dirname(__DIR__).'/storage/framework/testing';
+        self::setTestEnv('VANI_PLUGINS_ASSETS_PATH', "{$testing}/plugin-assets{$suffix}");
+        if ($suffix !== '') {
+            self::setTestEnv('VANI_PLUGINS_CACHE', "storage/framework/testing/vanishop-plugins{$suffix}.php");
         }
 
         $app = parent::createApplication();
@@ -106,5 +108,11 @@ abstract class TestCase extends BaseTestCase
 
         PluginActivation::forgetCache();
         $this->app->make(PluginActivation::class)->flush();
+    }
+
+    private static function setTestEnv(string $name, string $value): void
+    {
+        putenv("{$name}={$value}");
+        $_ENV[$name] = $_SERVER[$name] = $value;
     }
 }
