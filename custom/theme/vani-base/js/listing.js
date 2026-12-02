@@ -20,9 +20,8 @@ export async function listing(url, { push = true, focus = null, scrollToResults 
     const status = document.querySelector('[data-vani-listing-status]');
     if (status) status.textContent = '';
     try {
-        const response = await fetch(url, { credentials: 'same-origin', headers: { Accept: 'text/html' }, signal: request.signal });
-        if (!response.ok) throw new Error(String(response.status));
-        const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const html = await window.vani.request('GET', url, null, { as: 'text', signal: request.signal });
+        const page = new DOMParser().parseFromString(html, 'text/html');
         const next = page.querySelector('[data-vani-listing]');
         if (!next) throw new Error('no listing');
         if (request.signal.aborted) return;

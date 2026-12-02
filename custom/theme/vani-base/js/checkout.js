@@ -35,16 +35,13 @@ export function mountCheckout() {
             const data = new FormData(form);
             data.set('action', 'quote');
             data.delete('voucher_code');
-            const response = await fetch(form.getAttribute('action'), {
-                method: 'POST',
-                body: data,
-                credentials: 'same-origin',
+            const html = await window.vani.request('POST', form.getAttribute('action'), data, {
+                as: 'text',
                 redirect: 'error',
-                headers: { Accept: 'text/html', 'X-Vani-Checkout-View': 'quote' },
+                headers: { 'X-Vani-Checkout-View': 'quote' },
                 signal: request.signal,
             });
-            if (!response.ok) throw new Error(String(response.status));
-            const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const page = new DOMParser().parseFromString(html, 'text/html');
             if (request.signal.aborted) return;
             const currentTotal = form.querySelector('input[name="expected_total"]');
             const quotedTotal = page.querySelector('input[name="expected_total"]');

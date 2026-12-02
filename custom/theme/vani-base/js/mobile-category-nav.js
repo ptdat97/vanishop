@@ -240,9 +240,7 @@ export function mountMobileCategoryNav(root) {
         if (errorBox) errorBox.hidden = true;
         setLoading(true);
         try {
-            const response = await fetch(root.dataset.source, { headers: { Accept: 'application/json', 'X-Vani-Locale': root.dataset.locale || '' } });
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            const json = await response.json();
+            const json = await window.vani.request('GET', root.dataset.source);
             render(fromCatalog(Array.isArray(json.data) ? json.data : [], categoryUrl));
         } catch (error) {
             console.error('Không tải được danh mục.', error);

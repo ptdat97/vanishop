@@ -105,8 +105,7 @@ export function mountSearchSuggestions(t) {
             timer = setTimeout(() => {
                 const request = new AbortController();
                 controller = request;
-                fetch(`${form.dataset.vaniSuggest}?${new URLSearchParams({ q: query })}`, { headers: { Accept: 'application/json', 'X-Vani-Locale': form.dataset.locale || '' }, signal: request.signal })
-                    .then((response) => (response.ok ? response.json() : null))
+                window.vani.request('GET', form.dataset.vaniSuggest, { q: query }, { signal: request.signal })
                     .then((json) => {
                         if (request.signal.aborted) return;
                         const data = json?.data;

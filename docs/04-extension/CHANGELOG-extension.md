@@ -6,6 +6,12 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.134 — 2026-12-02 · Extension API 1.65.0 (không đổi)
+
+- `window.vani.request(method, url, data, options)` (theme vani-base) nhận thêm `options`: `as` (`'json'` | `'text'`), `signal`, `timeout`, `headers`, `keepalive`, `redirect`, `csrf: false`; GET nhận `data` làm query string; tự gắn `X-Vani-Locale`. Lỗi HTTP chỉ đọc JSON khi phản hồi là JSON. Không dùng axios (đánh giá: +13–14 KB gzip, gần gấp đôi JS storefront, không hỗ trợ `keepalive`). Hợp đồng: [storefront §5](../14-storefront/storefront.md).
+- Theme: checkout (tính lại báo giá), danh sách (lọc/phân trang), gợi ý tìm kiếm, phường/xã, menu danh mục mobile, giá thành viên chuyển sang `request` — chỉ `/_vani/phien` còn gọi `fetch` trực tiếp.
+- `vani.wishlist` 1.5.3: thêm/bỏ, gộp danh sách và xem trước của khách vãng lai qua `window.vani.request` — hết phiên (419) tự lấy token mới và thử lại (trước đó hỏng im lặng). `vani.recently-viewed` 1.0.1, `vani.pricing-campaign` 0.1.9: đọc API qua `window.vani.request`. Theme không có `window.vani.request` → plugin bỏ qua phần tải dữ liệu.
+
 ## 0.5.133 — 2026-12-02 · Extension API 1.65.0 (không đổi)
 
 - `Cart\Contracts\CartLineUpdater::updateLineWithDetails(CartKey, int $lineId, int $quantity): CartLineUpdate` mới (dữ liệu `CartLineUpdate`: giỏ sau khi đổi, dòng, số lượng trước khi đổi; 0 = xoá dòng như `CartLineRemover`): đổi số lượng trên giỏ Blade không còn dựng giỏ trước khi sửa chỉ để lấy số lượng cũ (§6b L96). `CartLineRemover` (thêm ở 0.5.132, chưa ghi) cũng nằm trong public API.

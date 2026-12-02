@@ -46,12 +46,28 @@ export function createSession({ urls, cartPage, t }) {
         return csrfToken ?? '';
     }
 
-    async function request(method, url, data = null, retried = false) {
-        const headers = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
-        if (cartPage) headers['X-Vani-Cart-View'] = 'page';
+    /**
+     * Gọi route web hoặc Storefront API cùng nguồn — mọi request của theme và plugin đi qua đây (`window.vani.request`).
+     * Tự gắn `X-Vani-Locale` (ngôn ngữ trang), `X-CSRF-TOKEN` cho request ghi (hết phiên 419 → lấy token mới, thử lại một
+     * lần). GET: `data` (object hoặc URLSearchParams) thành query string; ghi: FormData giữ nguyên, còn lại gửi JSON.
+     *
+     * Tuỳ chọn: `as` 'json' (mặc định, trả object) | 'text' (trả chuỗi, vd. HTML) · `signal` (huỷ) · `timeout` (ms) ·
+     * `headers` (thêm/đè, vd. `Accept`) · `keepalive` · `redirect` · `csrf: false` (endpoint không cần token, vd. beacon).
+     * Lỗi HTTP: Error có `status`, `errors` (theo trường), `code`. Huỷ/hết giờ: lỗi của `fetch` (AbortError/TimeoutError).
+     */
+    async function request(method, url, data = null, options = {}) {
+        const { as = 'json', signal, timeout, headers: extra = {}, keepalive = false, redirect = 'follow', csrf: withCsrf = true } = options;
+        const headers = { Accept: as === 'json' ? 'application/json' : 'text/html', 'X-Vani-Locale': document.documentElement.lang || '' };
+        if (as === 'json') {
+            headers['X-Requested-With'] = 'XMLHttpRequest';
+            if (cartPage) headers['X-Vani-Cart-View'] = 'page';
+        }
         let body;
-        if (method !== 'GET') {
-            headers['X-CSRF-TOKEN'] = await csrf();
+        if (method === 'GET') {
+            const query = data === null ? '' : String(data instanceof URLSearchParams ? data : new URLSearchParams(data));
+            if (query) url += (url.includes('?') ? '&' : '?') + query;
+        } else {
+            if (withCsrf) headers['X-CSRF-TOKEN'] = await csrf();
             if (data instanceof FormData) {
                 body = data;
             } else {
@@ -59,20 +75,32 @@ export function createSession({ urls, cartPage, t }) {
                 body = JSON.stringify(data ?? {});
             }
         }
-        const response = await fetch(url, { method, headers, body, credentials: 'same-origin' });
+        const signals = [signal, timeout ? AbortSignal.timeout(timeout) : null].filter(Boolean);
+        const response = await fetch(url, {
+            method,
+            headers: { ...headers, ...extra },
+            body,
+            credentials: 'same-origin',
+            keepalive,
+            redirect,
+            signal: signals.length > 1 ? AbortSignal.any(signals) : signals[0],
+        });
         // Phiên hết hạn (419): lấy token mới, thử lại một lần.
-        if (response.status === 419 && !retried) {
+        if (response.status === 419 && withCsrf && !options.retried) {
             await csrf(true);
-            return request(method, url, data, true);
+            return request(method, url, method === 'GET' ? null : data, { ...options, retried: true });
         }
-        const json = await response.json().catch(() => ({}));
+        const isJson = (response.headers.get('Content-Type') || '').includes('json');
         if (!response.ok) {
+            const json = isJson ? await response.json().catch(() => ({})) : {};
             const error = new Error(json.message || json.error?.message || t('request_failed'));
             error.status = response.status;
             error.errors = json.errors || {};
             error.code = json.error?.code ?? null;
             throw error;
         }
+        if (as !== 'json') return response.text();
+        const json = await response.json().catch(() => ({}));
         if (json.csrf_token) csrfToken = json.csrf_token;
         return json;
     }
@@ -142,8 +170,7 @@ export function createSession({ urls, cartPage, t }) {
             .forEach((id) => query.append('product_ids[]', id));
         memberVariantIds.forEach((id) => query.append('variant_ids[]', id));
         // Storefront API bằng phiên cùng nguồn (ADR-044): trình duyệt gửi Sec-Fetch-Site: same-origin.
-        fetch(`${session.prices_url}?${query}`, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
-            .then((response) => (response.ok ? response.json() : null))
+        request('GET', session.prices_url, query)
             .then((json) => {
                 const data = json?.data;
                 hiddenPrices.forEach((el) => {

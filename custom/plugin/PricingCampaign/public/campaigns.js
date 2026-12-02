@@ -14,6 +14,9 @@
     } catch {
         // giữ mặc định
     }
+
+    // Request qua theme (window.vani.request: CSRF, ngôn ngữ, lỗi thống nhất); theme không có → lỗi, chỗ gọi tự bỏ qua.
+    const request = window.vani?.request ?? (() => Promise.reject(new Error('window.vani.request')));
     const pad = (value) => String(value).padStart(2, '0');
 
     const tick = () => {
@@ -30,8 +33,7 @@
     setInterval(tick, 1000);
 
     document.querySelectorAll('[data-vani-campaign-offer][data-live-url]').forEach((box) => {
-        fetch(box.dataset.liveUrl, { headers: { Accept: 'application/json' } })
-            .then((response) => (response.ok ? response.json() : null))
+        request('GET', box.dataset.liveUrl)
             .then((json) => {
                 const offer = json?.data;
                 const remaining = box.querySelector('[data-vani-campaign-remaining]');

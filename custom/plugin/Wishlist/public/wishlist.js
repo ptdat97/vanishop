@@ -6,6 +6,8 @@
     const KEY = 'vani.wishlist';
     const MAX = 100;
     const config = script.dataset;
+    // Request qua theme (window.vani.request: CSRF, ngôn ngữ, lỗi thống nhất); theme không có → lỗi, chỗ gọi tự bỏ qua.
+    const request = window.vani?.request ?? (() => Promise.reject(new Error('window.vani.request')));
     let ids = new Set();
     let session = null;
 
@@ -25,14 +27,9 @@
             // trình duyệt chặn lưu trữ: bỏ qua
         }
     };
-    // Storefront API bằng phiên cùng nguồn (ADR-044): cookie phiên + X-CSRF-TOKEN của trang, phản hồi `{data: {...}}`.
-    const call = (method, url, body = null) =>
-        fetch(url, {
-            method,
-            credentials: 'same-origin',
-            headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': session?.csrf_token || '' },
-            body: body === null ? null : JSON.stringify(body),
-        }).then((response) => (response.ok ? response.json() : null)).then((json) => json?.data ?? null);
+    // Storefront API bằng phiên cùng nguồn (ADR-044) qua window.vani.request của theme (CSRF, thử lại khi hết phiên 419),
+    // phản hồi `{data: {...}}`; lỗi → null.
+    const call = (method, url, body = null) => request(method, url, body).then((json) => json?.data ?? null, () => null);
 
     const render = () => {
         document.querySelectorAll('[data-vani-wishlist]').forEach((wrapper) => {
@@ -62,21 +59,18 @@
             items.replaceChildren();
             return;
         }
-        const request = new AbortController();
-        pendingPreview = request;
+        const controller = new AbortController();
+        pendingPreview = controller;
         try {
-            const response = await fetch(guest.dataset.wishlistGuest, {
-                method: 'POST', credentials: 'same-origin', signal: request.signal,
-                headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': session.csrf_token },
-                body: JSON.stringify({ product_ids: [...ids].reverse() }),
+            // Trả HTML; Accept JSON để lỗi kiểm tra dữ liệu trả 422 thay vì chuyển trang.
+            const html = await request('POST', guest.dataset.wishlistGuest, { product_ids: [...ids].reverse() }, {
+                as: 'text', signal: controller.signal, headers: { Accept: 'application/json' },
             });
-            if (!response.ok) throw new Error(String(response.status));
-            const html = await response.text();
-            if (request.signal.aborted) return;
+            if (controller.signal.aborted) return;
             items.innerHTML = html;
             document.dispatchEvent(new CustomEvent('vani:content-updated', { detail: { element: items } }));
         } catch {
-            if (!request.signal.aborted) retry.hidden = false;
+            if (!controller.signal.aborted) retry.hidden = false;
         }
     };
     guest?.querySelector('[data-guest-retry]').addEventListener('click', loadGuest);

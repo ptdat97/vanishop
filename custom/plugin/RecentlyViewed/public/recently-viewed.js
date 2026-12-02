@@ -1,5 +1,7 @@
 // vani.recently-viewed — browser-local history, PDP beacon and recommendation cards.
 (function () {
+    // Request qua theme (window.vani.request: CSRF, ngôn ngữ, lỗi thống nhất); theme không có → lỗi, chỗ gọi tự bỏ qua.
+    const request = window.vani?.request ?? (() => Promise.reject(new Error('window.vani.request')));
     function productViewViewerId() {
         try {
             const key = 'vani.product_viewer';
@@ -34,11 +36,10 @@
         const viewerId = productViewViewerId();
         if (viewerId) body.append('viewer_id', viewerId);
         if (!(navigator.sendBeacon && navigator.sendBeacon(recent.dataset.viewUrl, body))) {
-            fetch(recent.dataset.viewUrl, { method: 'POST', body, credentials: 'same-origin', keepalive: true }).catch(() => {});
+            request('POST', recent.dataset.viewUrl, body, { as: 'text', keepalive: true, csrf: false }).catch(() => {});
         }
         if (others.length) {
-            fetch(`${recent.dataset.productsUrl}?ids=${others.join(',')}`, { headers: { Accept: 'application/json', 'X-Vani-Locale': recent.dataset.locale || '' } })
-                .then((response) => (response.ok ? response.json() : null))
+            request('GET', recent.dataset.productsUrl, { ids: others.join(',') })
                 .then((json) => {
                     const cards = (json?.data || []).map((product) => {
                         const link = document.createElement('a');
@@ -84,8 +85,7 @@
         if (!viewed.length) return;
         const exclude = new Set((box.dataset.excludeSlugs || '').split(',').filter(Boolean));
         const limit = Number(box.dataset.limit) || 8;
-        fetch(`${box.dataset.productsUrl}?ids=${viewed.slice(0, 30).join(',')}`, { headers: { Accept: 'application/json', 'X-Vani-Locale': box.dataset.locale || '' } })
-            .then((response) => (response.ok ? response.json() : null))
+        request('GET', box.dataset.productsUrl, { ids: viewed.slice(0, 30).join(',') })
             .then((json) => {
                 const products = (json?.data || []).filter((product) => !exclude.has(product.slug)).slice(0, limit);
                 if (!products.length) return;

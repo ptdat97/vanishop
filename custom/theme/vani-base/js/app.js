@@ -33,7 +33,7 @@ const t = (key, replace = {}) => Object.entries(replace).reduce((text, [name, va
  *   vani.cart.get() · add(variantId, quantity, options) · addItems([{variant_id, quantity}]) · update(lineId, quantity) · remove(lineId) · select(lineIds)
  *   vani.cart.applyVoucher(code) · removeVoucher() · open(state?) · close()
  *   vani.auth.login(email, password) · logout()
- *   vani.search.suggest(q) · listing(url)        vani.request(method, url, data)
+ *   vani.search.suggest(q) · listing(url)        vani.request(method, url, data, { as, signal, timeout, headers, keepalive, redirect, csrf })
  * Sự kiện: `vani:session` (có thể nhiều lần), `vani:cart` (detail = trạng thái giỏ), `vani:cart-updated` (mỗi thay đổi đúng một
  * lần, 0.3.43), `vani:content-updated` (đã thay HTML, detail.element). Hợp đồng đầy đủ: docs/14-storefront/storefront.md §5.
  */
@@ -56,10 +56,7 @@ mountDialogs();
 const { cart, mountCartPage, mountMiniCart, mountProductCart } = createCart({ urls, request, cartPage, firstError });
 
 const search = {
-    suggest: (query) =>
-        fetch(`${urls.search_suggestions}?${new URLSearchParams({ q: query })}`, { headers: { Accept: 'application/json', 'X-Vani-Locale': document.documentElement.lang || '' } })
-            .then((response) => (response.ok ? response.json() : { data: null }))
-            .then((json) => json.data),
+    suggest: (query) => request('GET', urls.search_suggestions, { q: query }).then((json) => json.data ?? null, () => null),
     listing,
 };
 
@@ -291,8 +288,8 @@ document.querySelectorAll('[data-province-select]').forEach((province) => {
     };
     province.vaniLoadWards = async (selected = '') => {
         wardRequest?.abort();
-        const request = new AbortController();
-        wardRequest = request;
+        const controller = new AbortController();
+        wardRequest = controller;
         if (!province.value) {
             if (retry) retry.hidden = true;
             ward.replaceChildren(new Option(t('province_first'), ''));
@@ -304,21 +301,16 @@ document.querySelectorAll('[data-province-select]').forEach((province) => {
         if (filter) filter.hidden = true;
         setLoading(true);
         try {
-            const response = await fetch(`${province.dataset.wardsUrl}/${encodeURIComponent(province.value)}/wards`, {
-                headers: { Accept: 'application/json' },
-                signal: request.signal,
-            });
-            if (!response.ok) throw new Error(String(response.status));
-            const { data } = await response.json();
-            if (request.signal.aborted) return;
+            const { data } = await request('GET', `${province.dataset.wardsUrl}/${encodeURIComponent(province.value)}/wards`, null, { signal: controller.signal });
+            if (controller.signal.aborted) return;
             ward.replaceChildren(new Option(t('choose_ward'), ''), ...data.map((item) => new Option(item.name, item.code, false, item.code === selected)));
             if (retry) retry.hidden = true;
         } catch {
-            if (request.signal.aborted) return;
+            if (controller.signal.aborted) return;
             ward.replaceChildren(new Option(t('wards_failed'), ''));
             if (retry) retry.hidden = false;
         } finally {
-            if (!request.signal.aborted) {
+            if (!controller.signal.aborted) {
                 rememberWards();
                 setLoading(false);
             }
