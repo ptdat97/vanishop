@@ -24,7 +24,8 @@ final class StockLedger
 
     /**
      * Khoá (FOR UPDATE) các dòng tồn theo thứ tự (location_id, variant_id) cố định để tránh deadlock.
-     * Dòng chưa tồn tại được tạo với tồn thực tế và số giữ bằng 0 trước khi khoá.
+     * Dòng chưa tồn tại được tạo với tồn thực tế và số giữ bằng 0 rồi khoá. Chỉ INSERT dòng còn thiếu: `INSERT IGNORE` trúng
+     * dòng đã có vẫn lấy khoá chia sẻ trên dòng đó, hai giao dịch cùng giữ khoá chia sẻ rồi cùng xin khoá ghi → deadlock.
      *
      * @param  list<array{0: int, 1: int}>  $pairs  [location_id, variant_id]
      * @return array<string, StockLevelRecord> "loc:variant" => record
@@ -35,10 +36,24 @@ final class StockLedger
             return [];
         }
 
+        $records = $this->lockExisting($pairs);
         if ($createMissing) {
-            $this->ensure($pairs);
+            $missing = array_values(array_filter($pairs, fn (array $pair): bool => ! isset($records[$pair[0].':'.$pair[1]])));
+            if ($missing !== []) {
+                $this->ensure($missing);
+                $records = $this->lockExisting($pairs);
+            }
         }
 
+        return $records;
+    }
+
+    /**
+     * @param  list<array{0: int, 1: int}>  $pairs
+     * @return array<string, StockLevelRecord>
+     */
+    private function lockExisting(array $pairs): array
+    {
         $locationIds = array_values(array_unique(array_column($pairs, 0)));
         $variantIds = array_values(array_unique(array_column($pairs, 1)));
 

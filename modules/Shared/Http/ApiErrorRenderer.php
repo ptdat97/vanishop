@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Shared\Http;
 
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\DetectsConcurrencyErrors;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Context;
@@ -16,7 +17,7 @@ use Throwable;
 /**
  * Định dạng lỗi chuẩn cho /api/*: {"error": {"code", "message", "details", "correlation_id"}}.
  * - `code` ổn định: `validation.failed`, mã nghiệp vụ `<module>.<lý_do>`, `auth.unauthenticated`, lỗi HTTP chung
- *   `http.<status>`, `server.error`.
+ *   `http.<status>`, `server.busy` (503 + `Retry-After`: tranh chấp khoá dữ liệu, gửi lại được), `server.error`.
  * - `message` theo locale của request; lỗi HTTP do framework sinh (không tìm thấy model, không có quyền, quá tần suất, hết
  *   phiên…) dùng câu chung trong `shared::errors` — không lộ tên class hay câu mặc định tiếng Anh. Thông điệp ứng dụng tự
  *   đặt khi `abort(404, '…')` được giữ nguyên.
@@ -26,6 +27,11 @@ use Throwable;
  */
 final class ApiErrorRenderer
 {
+    use DetectsConcurrencyErrors;
+
+    /** Giây client nên chờ trước khi gửi lại khi máy chủ bận tranh chấp khoá dữ liệu. */
+    public const BUSY_RETRY_AFTER_SECONDS = 1;
+
     /** Câu mặc định (tiếng Anh) của framework cho lỗi HTTP không đi kèm exception gốc. */
     private const FRAMEWORK_MESSAGES = ['Too Many Attempts.', 'This action is unauthorized.', 'CSRF token mismatch.', 'Unauthenticated.', 'Service Unavailable'];
 
@@ -40,9 +46,15 @@ final class ApiErrorRenderer
             $exception instanceof BusinessRuleViolation => [$exception->status(), $exception->errorCode(), $exception->getMessage(), $exception->details()],
             $exception instanceof AuthenticationException => [401, 'auth.unauthenticated', __('shared::errors.http.401'), []],
             $exception instanceof HttpExceptionInterface => [$exception->getStatusCode(), 'http.'.$exception->getStatusCode(), $this->httpMessage($exception), []],
+            // Deadlock / chờ khoá quá hạn sau khi transaction đã thử lại: tạm thời, không phải lỗi dữ liệu — client gửi lại.
+            $this->causedByConcurrencyError($exception) => [503, 'server.busy', __('shared::errors.busy'), []],
             default => null,
         } ?? [500, 'server.error', config('app.debug') ? $exception->getMessage() : __('shared::errors.server'), []];
-        $headers = $exception instanceof HttpExceptionInterface ? $exception->getHeaders() : [];
+        $headers = match (true) {
+            $exception instanceof HttpExceptionInterface => $exception->getHeaders(),
+            $code === 'server.busy' => ['Retry-After' => (string) self::BUSY_RETRY_AFTER_SECONDS],
+            default => [],
+        };
 
         return new JsonResponse([
             'error' => array_filter([

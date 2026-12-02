@@ -6,6 +6,7 @@
 return [
     'validation' => 'Dữ liệu không hợp lệ.',
     'validation_row' => 'dòng :number',
+    'busy' => 'Hệ thống đang bận, vui lòng thử lại.',
     'server' => 'Đã có lỗi xảy ra. Vui lòng thử lại sau.',
     'http' => [
         400 => 'Yêu cầu không hợp lệ.',

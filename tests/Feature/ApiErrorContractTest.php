@@ -2,6 +2,7 @@
 
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +24,7 @@ beforeEach(function () {
         Route::get('throttle', fn () => throw new ThrottleRequestsException('Too Many Attempts.', null, ['Retry-After' => 30]));
         Route::get('auth', fn () => throw new AuthenticationException);
         Route::get('validation', fn () => throw ValidationException::withMessages(['email' => 'Email không hợp lệ.']));
+        Route::get('deadlock', fn () => throw new QueryException('mysql', 'select * from stock_levels for update', [], new PDOException('SQLSTATE[40001]: Serialization failure: 1213 Deadlock found when trying to get lock; try restarting transaction')));
         Route::get('rule', fn () => throw CartRejected::closed());
         Route::get('crash', fn () => throw new RuntimeException('SQLSTATE secret detail'));
     });
@@ -65,4 +67,13 @@ it('vi phạm quy tắc nghiệp vụ (4xx cho khách) ghi log mức info; lỗi
 
     Log::shouldHaveReceived('info')->withArgs(fn (string $message) => str_contains($message, 'đã đóng'))->once();
     Log::shouldHaveReceived('error')->withArgs(fn (string $message) => $message === 'SQLSTATE secret detail')->once();
+});
+
+it('deadlock / chờ khoá quá hạn → 503 server.busy kèm Retry-After, không lộ câu SQL', function () {
+    $response = $this->getJson('/api/__contract/deadlock')->assertStatus(503)
+        ->assertJsonPath('error.code', 'server.busy')
+        ->assertJsonPath('error.message', 'Hệ thống đang bận, vui lòng thử lại.')
+        ->assertHeader('Retry-After', '1');
+
+    expect($response->getContent())->not->toContain('stock_levels')->not->toContain('Deadlock');
 });

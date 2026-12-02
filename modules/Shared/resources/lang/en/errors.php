@@ -3,6 +3,7 @@
 return [
     'validation' => 'The given data was invalid.',
     'validation_row' => 'row :number',
+    'busy' => 'The system is busy, please try again.',
     'server' => 'Something went wrong. Please try again later.',
     'http' => [
         400 => 'Bad request.',

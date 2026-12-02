@@ -5,10 +5,12 @@ use Illuminate\Support\Facades\Concurrency;
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
+use Modules\Inventory\Application\StockAdjustmentService;
 use Modules\Inventory\Contracts\Data\ReservationLine;
 use Modules\Inventory\Contracts\Data\ReservationRequest;
 use Modules\Inventory\Contracts\InventoryReservation;
 use Modules\Inventory\Contracts\StockUnavailable;
+use Modules\Inventory\Persistence\Models\Location;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Shared\Context\Actor;
@@ -98,3 +100,47 @@ it('không deadlock khi các đơn giữ nhiều SKU theo thứ tự ngược nh
         ->and((int) DB::table('stock_levels')->where('variant_id', $this->a->id)->value('reserved'))->toBe(10)
         ->and((int) DB::table('stock_levels')->where('variant_id', $this->b->id)->value('reserved'))->toBe(10);
 });
+
+it('nhiều tiến trình cùng điều chỉnh tồn một dòng đã có (nhập kho, kiểm kê, đồng bộ) → không deadlock, cộng đủ', function () {
+    I::stock($this->location, $this->a->id, 10);
+    $locationId = $this->location->id;
+    $variantId = $this->a->id;
+
+    $tasks = adjustmentTasks(12, $locationId, $variantId);
+
+    expect(array_count_values(Concurrency::driver('process')->run($tasks)))->toBe(['ok' => 12])
+        ->and((int) DB::table('stock_levels')->where('variant_id', $variantId)->value('on_hand'))->toBe(22)
+        ->and((int) DB::table('stock_movements')->where('variant_id', $variantId)->where('type', 'adjust')->count())->toBe(12);
+});
+
+it('dòng tồn chưa có: nhiều tiến trình cùng tạo + điều chỉnh lần đầu → một dòng, cộng đủ', function () {
+    $variantId = $this->b->id;
+    DB::table('stock_levels')->where('variant_id', $variantId)->delete();
+
+    expect(array_count_values(Concurrency::driver('process')->run(adjustmentTasks(12, $this->location->id, $variantId))))->toBe(['ok' => 12])
+        ->and(DB::table('stock_levels')->where('variant_id', $variantId)->count())->toBe(1)
+        ->and((int) DB::table('stock_levels')->where('variant_id', $variantId)->value('on_hand'))->toBe(12);
+});
+
+/**
+ * Tác vụ cộng 1 vào tồn của một dòng đã có, mỗi tác vụ một tiến trình. Trả "ok" hoặc tên lỗi.
+ *
+ * @return list<Closure>
+ */
+function adjustmentTasks(int $count, int $locationId, int $variantId): array
+{
+    $tasks = [];
+    for ($i = 0; $i < $count; $i++) {
+        $tasks[] = static function () use ($locationId, $variantId): string {
+            try {
+                app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(StockAdjustmentService::class)->adjust(Location::query()->findOrFail($locationId), $variantId, 1, 'concurrency'));
+
+                return 'ok';
+            } catch (Throwable $exception) {
+                return $exception::class;
+            }
+        };
+    }
+
+    return $tasks;
+}
