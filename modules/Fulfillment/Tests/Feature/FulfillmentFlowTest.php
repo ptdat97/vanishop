@@ -12,6 +12,7 @@ use Modules\Extension\Facades\Hook;
 use Modules\Fulfillment\Application\CarrierRegistry;
 use Modules\Fulfillment\Application\FulfillmentService;
 use Modules\Fulfillment\Application\Listeners\CreateShipmentsOnConfirm;
+use Modules\Fulfillment\Application\Listeners\RebuildShipmentsOnLinesCancelled;
 use Modules\Fulfillment\Contracts\FulfillmentRejected;
 use Modules\Fulfillment\Contracts\ShipmentBooking;
 use Modules\Fulfillment\Persistence\Models\Shipment;
@@ -20,6 +21,7 @@ use Modules\Fulfillment\Tests\Feature\Fixtures\FakeApiRates;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Ordering\Events\OrderCompleted;
 use Modules\Ordering\Events\OrderConfirmed;
+use Modules\Ordering\Events\OrderLinesCancelled;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Returns\Persistence\Models\ReturnRequest;
 use Modules\Tenancy\Contracts\Settings;
@@ -142,6 +144,18 @@ it('khách huỷ ngay sau xác nhận, listener tạo vận đơn chạy sau →
     app(CreateShipmentsOnConfirm::class)->handle(new OrderConfirmed($order->id, $order->public_id, 'payment_captured'));
 
     Log::shouldNotHaveReceived('warning');
+    expect(Shipment::query()->withoutGlobalScopes()->where('status', '!=', 'cancelled')->count())->toBe(0);
+});
+
+it('khách huỷ cả đơn ngay sau khi shop huỷ một phần, listener dựng lại vận đơn chạy sau → bỏ qua, không báo lỗi cho nhân viên', function () {
+    $token = ($this->place)()->json('data.access_token');
+    $order = ($this->order)();
+    $this->postJson("{$this->api}/orders/{$order->public_id}/cancel", ['reason' => 'Đổi ý'], [...$this->headers, 'X-Vani-Order-Token' => $token])->assertOk();
+    Log::spy();
+
+    app(RebuildShipmentsOnLinesCancelled::class)->handle(new OrderLinesCancelled($order->id, $order->public_id, 'cancel-1', [], 0, 'hết size', 'staff'));
+
+    Log::shouldNotHaveReceived('error');
     expect(Shipment::query()->withoutGlobalScopes()->where('status', '!=', 'cancelled')->count())->toBe(0);
 });
 
