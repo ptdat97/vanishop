@@ -70,7 +70,10 @@ it('quote liệt kê các cổng khả dụng', function () {
     $methods = $this->postJson("{$this->api}/checkout/{$created->json('data.id')}/quote", [], $headers)->json('data.payment_methods');
     expect(array_column($methods, 'code'))->toBe(['manual_bank_transfer', 'cod', 'fake_online']);
 
-    config(['vani.cod.max_amount' => 100_000, 'vani.bank-transfer.account.account_number' => '']);
+    T::seed(function () {
+        app(Settings::class)->set('vani.cod', 'max_amount', 100_000);
+        app(Settings::class)->set('vani.bank-transfer', 'account_number', '');
+    });
     $methods = $this->postJson("{$this->api}/checkout/{$created->json('data.id')}/quote", [], $headers)->json('data.payment_methods');
     expect(array_column($methods, 'code'))->toBe(['fake_online']);
 });
