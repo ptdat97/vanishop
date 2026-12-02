@@ -59,6 +59,8 @@ Module ghi qua `Modules\Shared\Contracts\Metrics` (`increment`, `gauge`), không
 
 Xem tại Admin → Hệ thống → Pulse (quyền `system.monitor`), thẻ "Thương mại" ở đầu dashboard. Thẻ đỏ các counter lỗi khi > 0.
 
+Production đặt `PULSE_INGEST_DRIVER=redis`: request chỉ ghi vào Redis, scheduler chạy `vani:pulse:digest` mỗi phút để đưa vào DB ([production §2](../18-operations/production.md)). Thẻ Cache của Pulse bỏ khoá phiên bản tag cache trang (`vani:page-cache:tag:*`, hàng chục khoá mỗi lượt xem — tỉ lệ trúng cache trang xem ở `page_cache.requests`) và gom khoá theo trang/khách/phút (`vani:page:*`, `vani:settings:*:{namespace}`, `rate-limiter:*`) để `pulse_aggregates` không phình theo số URL.
+
 ### 4.2 Health check
 
 `GET /health` (throttle 60/phút) gồm các kiểm tra: `database`, `cache`, `required_extensions`, `integration_outbox` (tồn > 1.000 hoặc có lỗi/dead thì `degraded`), `scheduler` (nhịp do `vani:metrics:snapshot` ghi, quá 5 phút thì `degraded`). Kết quả tổng hợp: `ok` / `degraded` → HTTP 200, `fail` → 503 để LB rút node. Chi tiết từng kiểm tra chỉ trả khi header `X-Health-Token` khớp `VANI_HEALTH_TOKEN`. `/up` của Laravel vẫn giữ, chỉ kiểm tra ứng dụng boot được.

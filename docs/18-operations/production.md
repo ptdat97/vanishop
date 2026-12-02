@@ -40,6 +40,7 @@ Bắt đầu từ `.env.example`, đổi/thêm các giá trị sau. **Sau khi `c
 | `LOG_STACK` | `json` | Mỗi dòng log một JSON có `extra.correlation_id` — đẩy vào hệ thu log, lọc theo một luồng đặt hàng |
 | `DB_*` | User riêng, chỉ quyền trên DB của app | |
 | `CACHE_STORE` / `SESSION_DRIVER` / `QUEUE_CONNECTION` | `redis` / `redis` / `redis` | Nhiều web node dùng chung; Horizon cần queue Redis |
+| `PULSE_INGEST_DRIVER` | `redis` | Mặc định `storage` ghi Pulse thẳng vào MySQL ở **mỗi request** (cả lượt trúng cache trang): các request chờ khoá dòng `pulse_aggregates` của nhau — thử tải trang chủ trúng cache 97 req/s so với ~650 req/s khi ingest qua Redis (0.5.124). Scheduler chạy `vani:pulse:digest` mỗi phút để đưa số liệu vào DB, không cần thêm tiến trình `pulse:work`; dashboard Pulse chậm tối đa ~1 phút. `vani:production:check` cảnh báo khi chưa đặt |
 | `SESSION_SECURE_COOKIE` | `true` | Cookie chỉ gửi qua HTTPS |
 | `VANI_TRUSTED_PROXIES` | IP/CIDR của load balancer/CDN, hoặc `*` nếu app chỉ nhận traffic qua LB | Thiếu → IP khách là IP của LB (allowlist Admin, giới hạn OTP sai) và app không biết request là HTTPS |
 | Đường dẫn Admin (không còn ở `.env`) | Chuỗi khó đoán, vd. `quan-tri-8f3k`: super admin đổi ở Admin → Đường dẫn Admin hoặc `php artisan vani:admin-path quan-tri-8f3k` | [ADR-020](../19-adr/ADR-020-admin-path-no-2fa.md) |
@@ -201,7 +202,7 @@ Lịch của Core (giờ VN; plugin đang bật có thêm lệnh riêng — xem 
 
 | Tần suất | Lệnh |
 |---|---|
-| Mỗi phút | `vani:inventory:release-expired` (trả hàng giữ quá hạn), `vani:payment:expire`, `vani:payment:reconcile`, `vani:integration:dispatch`, `vani:integration:process-inbox`, `vani:page-cache:invalidate` (lô xoá cache trang, ADR-051), `vani:catalog:flush-views`, `vani:metrics:snapshot` (kèm nhịp tim scheduler cho `/health`), `vani:alerts:check` (cảnh báo tự động) |
+| Mỗi phút | `vani:inventory:release-expired` (trả hàng giữ quá hạn), `vani:payment:expire`, `vani:payment:reconcile`, `vani:integration:dispatch`, `vani:integration:process-inbox`, `vani:page-cache:invalidate` (lô xoá cache trang, ADR-051), `vani:catalog:flush-views`, `vani:metrics:snapshot` (kèm nhịp tim scheduler cho `/health`), `vani:alerts:check` (cảnh báo tự động), `vani:pulse:digest` (khi `PULSE_INGEST_DRIVER=redis`; thêm `--trim` lúc phút 50 mỗi giờ để dọn số liệu quá 7 ngày) |
 | 5 phút | `vani:cart:detect-abandoned`, `vani:payment:refunds`, `vani:plugin:finish-draining`, `horizon:snapshot` |
 | 15 phút | `vani:plugin:health` |
 | Hằng giờ | `vani:integration:reconcile-orders`, `vani:orders:complete-delivered`, `vani:idempotency:prune`, `vani:cache:prune-durable` (dọn dòng hết hạn của bảng `cache_durable` và `cache`) |

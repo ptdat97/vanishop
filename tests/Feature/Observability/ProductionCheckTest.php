@@ -1,6 +1,7 @@
 <?php
 
 use App\Observability\HealthCheck;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
@@ -92,4 +93,17 @@ it('cảnh báo cache trang dùng store file (mỗi server một bản, lô xoá
 
     expect($report['checks']['page_cache']['status'])->toBe('warning')
         ->and($report['checks']['page_cache']['detail'])->toContain('CACHE_STORE=redis');
+});
+
+it('cảnh báo Pulse ghi thẳng DB ở mỗi request; ingest qua Redis thì scheduler đưa số liệu vào DB', function () {
+    config(['pulse.enabled' => true, 'pulse.ingest.driver' => 'storage']);
+    Artisan::call('vani:production:check', ['--json' => true]);
+    expect(json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR)['checks']['pulse'])
+        ->status->toBe('warning')->detail->toContain('PULSE_INGEST_DRIVER=redis');
+
+    config(['pulse.ingest.driver' => 'redis']);
+    Artisan::call('vani:production:check', ['--json' => true]);
+    $commands = collect(app(Schedule::class)->events())->map(fn ($event): string => (string) $event->command);
+    expect(json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR)['checks']['pulse']['status'])->toBe('ok')
+        ->and($commands->filter(fn (string $command): bool => str_contains($command, 'vani:pulse:digest'))->count())->toBe(2);
 });

@@ -31,6 +31,7 @@ final class ProductionCheckCommand extends Command
             'plugins' => $this->probe(fn (): array => $this->plugins($doctor)),
             'assets' => $this->probe($this->assets(...)),
             'page_cache' => $this->probe($this->pageCache(...)),
+            'pulse' => $this->probe($this->pulse(...)),
         ];
 
         foreach ($health->run()['checks'] as $name => $check) {
@@ -124,6 +125,21 @@ final class ProductionCheckCommand extends Command
         return in_array($driver, ['file', 'array'], true)
             ? ['status' => 'warning', 'detail' => "Cache trang dùng store {$driver}: chỉ đúng khi chạy một server. Nhiều server cần CACHE_STORE=redis hoặc database."]
             : $this->passed();
+    }
+
+    /**
+     * Pulse ghi thẳng DB (`storage`): mỗi request (cả lượt trúng cache trang) ghi MySQL và chờ khoá dòng `pulse_aggregates`
+     * của request khác — thử tải trang chủ trúng cache chỉ còn ~1/6 thông lượng so với ingest qua Redis.
+     *
+     * @return array{status: string, detail: string}
+     */
+    private function pulse(): array
+    {
+        if (! config('pulse.enabled') || config('pulse.ingest.driver') === 'redis') {
+            return $this->passed();
+        }
+
+        return ['status' => 'warning', 'detail' => 'Pulse ghi thẳng DB ở mỗi request. Đặt PULSE_INGEST_DRIVER=redis (scheduler chạy vani:pulse:digest mỗi phút).'];
     }
 
     /** @return array{status: string, detail: string} */

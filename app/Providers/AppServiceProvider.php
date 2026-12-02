@@ -63,6 +63,10 @@ class AppServiceProvider extends ServiceProvider
             $schedule->command('vani:metrics:snapshot')->everyMinute()->withoutOverlapping()->onOneServer();
             $schedule->command('vani:alerts:check')->everyMinute()->withoutOverlapping()->onOneServer();
             $schedule->command('vani:cache:prune-durable')->hourly()->withoutOverlapping()->onOneServer();
+            if (config('pulse.enabled') && config('pulse.ingest.driver') === 'redis') {
+                $schedule->command('vani:pulse:digest')->everyMinute()->withoutOverlapping()->onOneServer();
+                $schedule->command('vani:pulse:digest --trim')->hourlyAt(50)->withoutOverlapping()->onOneServer();
+            }
         });
         // Cảnh báo tự động: kênh email của Core; plugin thêm kênh qua AlertChannel::TAG.
         $this->app->make(Extensions::class)->tag([MailAlertChannel::class], AlertChannel::TAG);

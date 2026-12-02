@@ -142,12 +142,19 @@ return [
         Recorders\CacheInteractions::class => [
             'enabled' => env('PULSE_CACHE_INTERACTIONS_ENABLED', true),
             'sample_rate' => env('PULSE_CACHE_INTERACTIONS_SAMPLE_RATE', 1),
+            // VaniShop: một lượt trúng cache trang đọc phiên bản của hàng chục tag (ADR-051) — ghi từng khoá vào Pulse làm mỗi
+            // lượt xem thêm hàng chục dòng và hàng nghìn khoá trong pulse_aggregates. Tỉ lệ trúng cache trang đã có metric
+            // `vani.page_cache.requests`; khoá theo trang/khách/phút gom về một nhóm.
             'ignore' => [
                 ...Pulse::defaultVendorCacheKeys(),
+                '/^vani:page-cache:tag:/',
             ],
             'groups' => [
                 '/^job-exceptions:.*/' => 'job-exceptions:*',
-                // '/:\d+/' => ':*',
+                '/^vani:page:.*/' => 'vani:page:*',
+                '/^vani:settings:[A-Za-z0-9]{16}:(.+)$/' => 'vani:settings:*:$1',
+                '/^vani:(recent|views|heartbeat|health:probe):.*/' => 'vani:$1:*',
+                '/^[0-9a-f]{32}(:timer)?$/' => 'rate-limiter:*',
             ],
         ],
 
