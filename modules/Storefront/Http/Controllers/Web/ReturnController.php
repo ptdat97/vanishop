@@ -7,10 +7,12 @@ namespace Modules\Storefront\Http\Controllers\Web;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Modules\Customer\Contracts\CustomerSessions;
 use Modules\Ordering\Contracts\CustomerOrders;
 use Modules\Ordering\Contracts\Data\OrderDetail;
 use Modules\Returns\Contracts\Returns;
+use Modules\Storefront\Application\ReturnSubmission;
 use Modules\Storefront\Http\Requests\ReturnPhotosRequest;
 use Modules\Storefront\Http\Requests\ReturnRequestForm;
 use Modules\Storefront\Http\Requests\ReturnShippedRequest;
@@ -24,20 +26,19 @@ final class ReturnController
     public function __construct(
         private readonly CustomerOrders $orders,
         private readonly Returns $returns,
+        private readonly ReturnSubmission $submission,
     ) {}
 
     public function store(ReturnRequestForm $request, string $order, Session $session): RedirectResponse
     {
-        // Cùng hợp đồng đầu vào với Storefront API (ADR-044): form Blade được đổi sang dạng chuẩn trong ReturnRequestForm.
+        // Cùng hợp đồng đầu vào và cùng luồng với Storefront API (ADR-044): form Blade được đổi sang dạng chuẩn trong
+        // ReturnRequestForm. Khoá idempotency là trường ẩn sinh khi hiện form — bấm gửi hai lần chỉ tạo một yêu cầu.
         $detail = $this->detail($request, $order, $session);
-        $input = $request->toReturnInput();
+        $key = (string) ($request->validated('idempotency_key') ?? Str::ulid());
 
-        $return = $this->returns->request($detail->id, $input['lines'], $input['reason_code'], $input['note'], 'customer', $input['exchanges']);
-        if ($input['photos'] !== []) {
-            $this->returns->attachPhotos($detail->id, $return->publicId, $input['photos'], 'customer');
-        }
+        $return = $this->submission->submit($detail->id, $request->toReturnInput(), $key);
 
-        return back()->with('status', __('storefront::messages.return_requested', ['number' => $return->number]));
+        return back()->with('status', __('storefront::messages.return_requested', ['number' => $return['number']]));
     }
 
     public function cancel(Request $request, string $order, string $return, Session $session): RedirectResponse

@@ -71,6 +71,7 @@
                 <summary class="cursor-pointer font-medium">{{ __('theme::order.request_return_exchange') }}</summary>
                 <form action="{{ vani_route('storefront.order.returns.store', $order['id']) }}" method="post" class="mt-4 space-y-4 text-sm" enctype="multipart/form-data">
                     @csrf
+                    <input type="hidden" name="idempotency_key" value="{{ old('idempotency_key', (string) \Illuminate\Support\Str::ulid()) }}">
                     @if ($returnForm['deadline_label'])
                         <p class="text-slate-500">{{ __('theme::order.return_deadline_date', ['date' => $returnForm['deadline_label']]) }}</p>
                     @endif

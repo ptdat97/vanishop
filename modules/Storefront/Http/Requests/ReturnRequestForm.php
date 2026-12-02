@@ -59,6 +59,8 @@ final class ReturnRequestForm extends FormRequest
             // Mã lý do trong danh mục đang bật (Admin → Đổi trả → Lý do).
             'reason_code' => ['required', 'string', Rule::in(array_column($this->container->make(Returns::class)->reasons(App::getLocale()), 'code'))],
             'note' => ['nullable', 'string', 'max:500'],
+            // Form Blade: khoá idempotency sinh khi hiện form (API gửi ở header `Idempotency-Key`).
+            'idempotency_key' => ['nullable', 'string', 'regex:/^[A-Za-z0-9_-]{8,128}$/'],
             // Ảnh đính kèm, kiểm trước khi tạo yêu cầu để không tạo yêu cầu rồi mới báo ảnh lỗi.
             ...self::photoRules(),
         ];
