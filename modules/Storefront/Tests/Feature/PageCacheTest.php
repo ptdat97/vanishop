@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Cache\Events\KeyWritten;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -45,6 +46,24 @@ it('lượt đầu MISS, lượt sau HIT cùng HTML, không truy vấn DB; khôn
         ->and($second->getContent())->toBe($first->getContent())
         ->and($second->headers->getCookies())->toBe([])
         ->and($first->getContent())->not->toContain('name="_token"');
+});
+
+it('bản lưu nén (store nhỏ chứa được nhiều trang); bản hỏng = render lại, không lỗi', function () {
+    $stored = [];
+    Event::listen(KeyWritten::class, function (KeyWritten $event) use (&$stored): void {
+        if (str_starts_with($event->key, 'vani:page:') && ! str_ends_with($event->key, ':lock')) {
+            $stored[$event->key] = $event->value;
+        }
+    });
+    $html = $this->get($this->product)->assertHeader('X-Vani-Cache', 'MISS')->getContent();
+
+    [$key, $entry] = [array_key_first($stored), reset($stored)];
+    expect(strlen($entry['content']))->toBeLessThan(intdiv(strlen($html), 3))
+        ->and($entry['content'])->not->toContain('<html');
+    $this->get($this->product)->assertHeader('X-Vani-Cache', 'HIT')->assertContent($html);
+
+    Cache::put($key, ['content' => 'không phải base64'] + $entry, 3600);
+    $this->get($this->product)->assertOk()->assertHeader('X-Vani-Cache', 'MISS')->assertContent($html);
 });
 
 it('tham số theo dõi không tạo bản cache riêng; query khác thứ tự dùng chung một bản', function () {

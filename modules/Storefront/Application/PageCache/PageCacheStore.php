@@ -20,12 +20,20 @@ use Throwable;
  * **Lỗi store không làm hỏng trang** (Redis mất kết nối, bảng `cache` lỗi): đọc lỗi = không có bản cache, ghi lỗi = không
  * lưu, khoá lỗi = render luôn; `failed()` cho biết để trả `X-Vani-Cache-Reason: cache_error`. Mỗi request log một lần.
  *
+ * **Nội dung nén** (deflate + base64): HTML/JSON nén ~7 lần (trang chủ demo 165 KB → 23 KB) — store cache của SME (Redis nhỏ
+ * hoặc bảng `cache`) chứa được nhiều trang hơn, đọc từ store ít byte hơn; giải nén ~0,1 ms. base64 vì store `database` trên
+ * MySQL lưu vào cột văn bản (byte nhị phân không hợp lệ utf8mb4). Bản lưu không đúng định dạng = không có cache.
+ *
  * @phpstan-type Entry array{content: string, status: int, headers: array<string, string>, tags: list<string>, versions: array<string, string>, stored_at: int, expires_at: int}
  */
 final class PageCacheStore
 {
     /** Đổi mỗi lần lô xoá chạy: render bắt đầu trước lô mà lưu sau lô thì bỏ (có thể đã đọc dữ liệu cũ). */
     private const GENERATION_KEY = 'vani:page-cache:generation';
+
+    private const ENCODING = 'deflate-base64';
+
+    private const COMPRESSION_LEVEL = 6;
 
     private bool $failed = false;
 
@@ -56,7 +64,7 @@ final class PageCacheStore
     private function read(string $key, ?bool &$schedulerStale): ?array
     {
         $entry = $this->cache->get($key);
-        if (! is_array($entry) || ! isset($entry['content'], $entry['tags'], $entry['versions'], $entry['expires_at'])) {
+        if (! is_array($entry) || ! isset($entry['content'], $entry['tags'], $entry['versions'], $entry['expires_at']) || ($entry['encoding'] ?? null) !== self::ENCODING) {
             return null;
         }
         // Hết hạn theo mốc đã tính lúc lưu (lịch bảng giá, khung giờ sản phẩm), không chỉ dựa vào TTL của store.
@@ -67,7 +75,13 @@ final class PageCacheStore
         $processedAt = $extra[BatchedPageCacheInvalidator::PROCESSED_AT_KEY] ?? null;
         $schedulerStale = ! is_numeric($processedAt) || now()->getTimestamp() - (int) $processedAt > BatchedPageCacheInvalidator::STALE_AFTER_SECONDS;
 
-        return $current === $entry['versions'] ? $entry : null;
+        if ($current !== $entry['versions']) {
+            return null;
+        }
+        $content = self::decode((string) $entry['content']);
+        unset($entry['encoding']);
+
+        return $content === null ? null : ['content' => $content] + $entry;
     }
 
     public function generation(): mixed
@@ -89,8 +103,13 @@ final class PageCacheStore
                 return false;
             }
 
+            $encoded = self::encode($content);
+            if ($encoded === null) {
+                return false;
+            }
+
             return $this->cache->put($key, [
-                'content' => $content, 'status' => $status, 'headers' => $headers, 'tags' => $tags, 'versions' => $versions, 'stored_at' => now()->getTimestamp(),
+                'content' => $encoded, 'encoding' => self::ENCODING, 'status' => $status, 'headers' => $headers, 'tags' => $tags, 'versions' => $versions, 'stored_at' => now()->getTimestamp(),
                 'expires_at' => now()->getTimestamp() + $ttl,
             ], $ttl);
         }, false);
@@ -138,6 +157,21 @@ final class PageCacheStore
         }
 
         return $render(false);
+    }
+
+    private static function encode(string $content): ?string
+    {
+        $compressed = gzdeflate($content, self::COMPRESSION_LEVEL);
+
+        return $compressed === false ? null : base64_encode($compressed);
+    }
+
+    private static function decode(string $stored): ?string
+    {
+        $compressed = base64_decode($stored, true);
+        $content = $compressed === false ? false : @gzinflate($compressed);
+
+        return $content === false ? null : $content;
     }
 
     /**

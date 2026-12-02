@@ -108,7 +108,7 @@ Chưa xử lý (chấp nhận): không hỗ trợ Octane — dự án không dù
 - Trang công khai trúng cache trả về trong vài ms, không truy vấn DB, cho mọi khách vãng lai, kể cả khi không có CDN.
 - Thay đổi hiện ra sau tối đa ~1 phút (lô xoá). Riêng các thay đổi "xoá ngay" thì tức thì. Tài liệu vận hành và Admin phải nói rõ điều này.
 - Presenter, khối Builder và slot của plugin phải ghi tag đúng. Sót tag thì trang cũ tối đa bằng hạn của bản cache (1 giờ). Plugin có khối hoặc slot hiển thị dữ liệu cần ghi tag, hoặc đánh dấu không cache; checklist plugin thêm mục này.
-- Store mặc định lớn thêm khoảng (số trang được xem × kích thước HTML, ~50–150 KB). Với store `database`, cần dọn dòng hết hạn của bảng `cache` (mở rộng lệnh dọn của L57).
+- Store mặc định lớn thêm khoảng (số trang được xem × kích thước bản lưu). Từ 0.5.124 bản lưu nén deflate + base64 (base64 vì store `database` trên MySQL lưu cột văn bản): trang chủ demo 165 KB → 23 KB, giải nén ~0,1 ms. Với store `database`, cần dọn dòng hết hạn của bảng `cache` (mở rộng lệnh dọn của L57).
 - Test mặc định chạy với cache trang tắt; có test riêng cho HIT/MISS, xoá theo tag, khoá cache và việc không lộ dữ liệu cá nhân.
 - **Clean-room:** ADR này viết ở vai trò nghiên cứu sau khi đọc mã tham chiếu. Việc code phải làm ở phiên khác, chỉ đọc ADR này và tài liệu VaniShop (clean-room §3.4).
 
