@@ -236,3 +236,22 @@ it('cache trang: mã hẹn giờ hiện trên trang sản phẩm đúng lúc b�
     Cache::put(BatchedPageCacheInvalidator::PROCESSED_AT_KEY, now()->getTimestamp(), 3600);
     $this->get(route('storefront.product', 'tui-da'))->assertHeader('X-Vani-Cache', 'MISS')->assertSee('data-vani-coupon-copy="SAP10"', false);
 });
+
+it('trang giỏ có ví mã: giỏ, khuyến mãi đang bật, voucher mỗi thứ tra một lần dù tính thử từng mã', function () {
+    manageCoupons($this);
+    $this->post($this->base, couponPayload(['code' => 'GIAM10']))->assertSessionHasNoErrors();
+    $this->post($this->base, couponPayload(['code' => 'GIAM20', 'discount_value' => 20]))->assertSessionHasNoErrors();
+    auth('staff')->logout();
+    $this->post(route('storefront.cart.add'), ['variant_id' => $this->s->id, 'quantity' => 1])->assertRedirect();
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    $this->get(route('storefront.cart'))->assertOk()->assertSee('data-vani-coupon-use="GIAM20"', false);
+    $queries = array_column(DB::getQueryLog(), 'query');
+    $count = fn (string $pattern): int => count(array_filter($queries, fn (string $sql): bool => (bool) preg_match($pattern, $sql)));
+
+    expect($count('/^select \* from "carts" where "public_id"/'))->toBe(1)
+        ->and($count('/^select \* from "promotions" where "status"/'))->toBe(1)
+        ->and($count('/from "promotion_rules"/'))->toBe(1)
+        ->and($count('/from "vouchers"/'))->toBe(1);
+});

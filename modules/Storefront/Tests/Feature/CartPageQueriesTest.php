@@ -33,6 +33,7 @@ it('trang giỏ dựng giỏ một lần: dòng giỏ, giá, tồn mỗi thứ m
     $count = fn (string $table): int => count(array_filter($queries, fn (string $sql): bool => (bool) preg_match('/^select .* from "'.$table.'"/', $sql)));
 
     expect($count('cart_lines'))->toBe(1)
+        ->and($count('carts'))->toBe(1)
         ->and($count('prices'))->toBe(1)
         ->and($count('stock_levels'))->toBe(1);
 });

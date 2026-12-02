@@ -10,6 +10,7 @@ use Illuminate\Http\Response as IlluminateResponse;
 use Modules\Inventory\Contracts\AvailabilityReader;
 use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
 use Modules\Shared\Application\PageCache\RequestPageTags;
+use Modules\Shared\Context\ReadOnlyRequest;
 use Modules\Shared\Contracts\Metrics;
 use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Storefront\Application\Maintenance;
@@ -37,6 +38,7 @@ final class CachedResponses
         private readonly Metrics $metrics,
         private readonly PriceVisibility $prices,
         private readonly AvailabilityReader $availability,
+        private readonly ReadOnlyRequest $readOnly,
     ) {}
 
     /**
@@ -149,7 +151,9 @@ final class CachedResponses
     private function render(Request $request, Closure $next, bool $api): Response
     {
         // Trang/GET công khai chỉ đọc: tồn của mỗi SKU tra một lần cho cả trang (giá/tồn, nhãn plugin, thẻ liên kết).
-        $response = $request->isMethodSafe() ? $this->availability->readOnly(fn (): Response => $next($request)) : $next($request);
+        $response = $request->isMethodSafe()
+            ? $this->readOnly->run(fn (): Response => $this->availability->readOnly(fn (): Response => $next($request)))
+            : $next($request);
         if (! $api) {
             $this->withoutCookies($response);
         }

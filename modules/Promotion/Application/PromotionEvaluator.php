@@ -26,6 +26,7 @@ use Modules\Promotion\Domain\Stacking;
 use Modules\Promotion\Persistence\Models\Promotion;
 use Modules\Promotion\Persistence\Models\PromotionRuleRecord;
 use Modules\Promotion\Persistence\Models\Voucher;
+use Modules\Shared\Context\ReadOnlyRequest;
 use Modules\Shared\Domain\Money\Money;
 
 /**
@@ -38,9 +39,13 @@ final class PromotionEvaluator implements PromotionEngine
     /** Trần 100% giá dòng — không giới hạn ngoài tổng không âm (mặc định trung lập của Core, ADR-029). */
     public const NO_CAP_BP = 10_000;
 
+    /** Khoá nhớ trong `ReadOnlyRequest`. */
+    private const MEMO = 'promotion:';
+
     public function __construct(
         private readonly PromotionRegistry $registry,
         private readonly int $maxDiscountBasisPoints,
+        private readonly ReadOnlyRequest $readOnly,
     ) {}
 
     public function evaluate(PromotionContext $context): PromotionResult
@@ -68,12 +73,7 @@ final class PromotionEvaluator implements PromotionEngine
         [$voucherByPromotion, $rejected] = $this->vouchers($context, $customerUsed);
 
         /** @var Collection<int, Promotion> $candidates */
-        $candidates = Promotion::query()
-            ->with('rules')
-            ->where('status', 'active')
-            ->where(fn ($query) => $query->where('requires_voucher', false)->orWhereIn('id', array_keys($voucherByPromotion)))
-            ->orderByDesc('priority')->orderBy('id')
-            ->get()
+        $candidates = $this->activePromotions(array_keys($voucherByPromotion))
             ->filter(fn (Promotion $promotion): bool => $promotion->isRunningAt($context->now) && ! $this->exhausted($promotion)
                 && ! $this->customerExhausted($promotion, $customerUsed));
 
@@ -290,7 +290,11 @@ final class PromotionEvaluator implements PromotionEngine
             return [[], []];
         }
 
-        $vouchers = Voucher::query()->with('promotion')->whereIn('code', $codes)->get()->keyBy('code');
+        // Ví mã ở trang giỏ tính thử từng mã: trong request chỉ đọc, tra voucher của cả danh sách sắp tính thử một lần (§6b L93).
+        $lookahead = $this->readOnly->active() ? array_filter(array_map(Voucher::normalize(...), array_filter((array) ($context->attributes[PromotionContext::VOUCHER_LOOKAHEAD] ?? []), 'is_string'))) : [];
+        $found = $this->readOnly->rememberMany(self::MEMO.'voucher:', array_values(array_unique([...$codes, ...$lookahead])),
+            fn (array $missing): array => Voucher::query()->with('promotion')->whereIn('code', $missing)->get()->keyBy('code')->all());
+        $vouchers = collect(array_filter(array_intersect_key($found, array_flip($codes))));
         $byPromotion = [];
         $rejected = [];
 
@@ -333,8 +337,30 @@ final class PromotionEvaluator implements PromotionEngine
      */
     private function customerUsage(?int $customerId): array
     {
-        return $customerId === null ? [] : DB::table('promotion_customer_usages')->where('customer_id', $customerId)->where('used_count', '>', 0)
-            ->pluck('used_count', 'promotion_id')->map(fn (mixed $count): int => (int) $count)->all();
+        return $customerId === null ? [] : $this->readOnly->remember(self::MEMO.'usage:'.$customerId, fn (): array => DB::table('promotion_customer_usages')->where('customer_id', $customerId)->where('used_count', '>', 0)
+            ->pluck('used_count', 'promotion_id')->map(fn (mixed $count): int => (int) $count)->all());
+    }
+
+    /**
+     * Khuyến mãi đang bật không cần mã, cùng khuyến mãi của voucher hợp lệ — ưu tiên cao trước. Trong request chỉ đọc (trang
+     * giỏ tính tổng cho tiền hàng, phí giao và từng mã của ví) nạp mọi khuyến mãi đang bật một lần rồi lọc (§6b L93).
+     *
+     * @param  list<int>  $voucherPromotionIds
+     * @return Collection<int, Promotion>
+     */
+    private function activePromotions(array $voucherPromotionIds): Collection
+    {
+        if (! $this->readOnly->active()) {
+            return Promotion::query()->with('rules')->where('status', 'active')
+                ->where(fn ($query) => $query->where('requires_voucher', false)->orWhereIn('id', $voucherPromotionIds))
+                ->orderByDesc('priority')->orderBy('id')->get();
+        }
+
+        $withVoucher = array_fill_keys($voucherPromotionIds, true);
+
+        return $this->readOnly->remember(self::MEMO.'active', fn (): Collection => Promotion::query()->with('rules')->where('status', 'active')
+            ->orderByDesc('priority')->orderBy('id')->get())
+            ->filter(fn (Promotion $promotion): bool => ! $promotion->requires_voucher || isset($withVoucher[$promotion->id]))->values();
     }
 
     /**

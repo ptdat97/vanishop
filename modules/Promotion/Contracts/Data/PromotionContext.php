@@ -11,6 +11,12 @@ use Modules\Shared\Domain\Money\Money;
 final readonly class PromotionContext
 {
     /**
+     * `attributes[...]`: mã sắp được tính thử trong cùng request (ví mã ở trang giỏ, 0.5.130) — engine tra voucher của cả
+     * danh sách một lần thay vì mỗi mã một lần. Chỉ là gợi ý đọc trước, không đổi kết quả.
+     */
+    public const VOUCHER_LOOKAHEAD = 'voucher_lookahead';
+
+    /**
      * @param  list<PromotionLine>  $lines
      * @param  list<string>  $voucherCodes
      * @param  array<string, mixed>  $attributes  dữ liệu bổ sung (vd. mã giới thiệu, UTM) do plugin đặt

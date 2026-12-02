@@ -31,6 +31,7 @@ use Modules\Pricing\Contracts\Data\ResolvedPrice;
 use Modules\Pricing\Contracts\PriceResolver;
 use Modules\Shared\Context\ActorType;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Context\ReadOnlyRequest;
 
 /**
  * Mọi thay đổi giỏ khoá dòng `carts` (FOR UPDATE) trước → hai tab cùng sửa một giỏ được xếp hàng,
@@ -45,6 +46,9 @@ final class CartService implements Carts
      */
     private array $guarded = [];
 
+    /** Khoá nhớ giỏ theo `public_id` trong `ReadOnlyRequest`. */
+    private const MEMO = 'cart:';
+
     public function __construct(
         private readonly CurrentContext $context,
         private readonly CartViewBuilder $views,
@@ -53,6 +57,7 @@ final class CartService implements Carts
         private readonly AvailabilityReader $availability,
         private readonly CartLimits $limits,
         private readonly Extensions $extensions,
+        private readonly ReadOnlyRequest $readOnly,
     ) {}
 
     public function create(string $currencyCode): NewCart
@@ -246,6 +251,7 @@ final class CartService implements Carts
     public function markConverted(CartKey $key, string $orderPublicId): void
     {
         $cart = $this->find($key);
+        $this->readOnly->forget(self::MEMO);
         $cart->update([
             'status' => CartStatus::Converted,
             'meta' => [...($cart->meta ?? []), 'order_id' => $orderPublicId],
@@ -380,7 +386,8 @@ final class CartService implements Carts
 
     private function find(CartKey $key): Cart
     {
-        $cart = Cart::query()->where('public_id', $key->publicId)->first();
+        // Trang giỏ đọc cùng giỏ ở nhiều chỗ (giỏ, mã giảm giá, báo giá, ví mã, giỏ mini): trong request chỉ đọc tra một lần.
+        $cart = $this->readOnly->remember(self::MEMO.$key->publicId, fn (): ?Cart => Cart::query()->where('public_id', $key->publicId)->first());
 
         // Token sai và giỏ không tồn tại trả cùng một lỗi → không dò được public_id hợp lệ.
         // Giỏ của khách hàng: chính khách đó (phiên đăng nhập) truy cập được mà không cần token.
@@ -522,6 +529,7 @@ final class CartService implements Carts
 
     private function touch(Cart $cart): void
     {
+        $this->readOnly->forget(self::MEMO);
         $cart->update(['lock_version' => $cart->lock_version + 1, 'last_activity_at' => now()]);
         event(new CartUpdated($cart->public_id, $cart->customer_id));
     }

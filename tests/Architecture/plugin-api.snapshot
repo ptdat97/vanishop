@@ -1,4 +1,4 @@
-Extension API 1.63.0
+Extension API 1.64.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -155,6 +155,7 @@ class Modules\Checkout\Contracts\Data\TotalsContext
   withLines(array $lines): self
   withAdjustment(Modules\Checkout\Contracts\Data\Adjustment $adjustment): self
   withShipping(?Modules\Checkout\Contracts\Data\ShippingOption $shipping, ?array $options = NULL): self
+  withAttributes(array $attributes): self
   withVoucherCodes(array $voucherCodes): self
   withPromotions(Modules\Promotion\Contracts\Data\PromotionResult $promotions): self
   money(int $amount): Modules\Shared\Domain\Money\Money
@@ -899,6 +900,7 @@ class Modules\Promotion\Contracts\Data\ManagedPromotion
 class Modules\Promotion\Contracts\Data\ManagedPromotionUsage
   __construct(int $promotionId, int $usageCount, int $discountAmount)
 class Modules\Promotion\Contracts\Data\PromotionContext
+  const VOUCHER_LOOKAHEAD = 'voucher_lookahead'
   __construct(?int $customerId, string $currencyCode, array $lines, array $voucherCodes, int $now, array $attributes = array (
 ), ?Modules\Promotion\Contracts\Data\PromotionShipping $shipping = NULL, ?Modules\Promotion\Contracts\Data\PromotionResult $merchandisePromotions = NULL, bool $deferShippingVouchers = false)
   subtotal(): Modules\Shared\Domain\Money\Money

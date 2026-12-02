@@ -28,6 +28,7 @@ use Modules\Promotion\Contracts\ManagedPromotions;
 use Modules\Promotion\Contracts\PromotionEngine;
 use Modules\Promotion\Contracts\PromotionRule;
 use Modules\Promotion\Contracts\Vouchers;
+use Modules\Shared\Context\ReadOnlyRequest;
 use Modules\Shared\Support\ModuleServiceProvider;
 use Modules\Tenancy\Contracts\Settings;
 
@@ -57,6 +58,7 @@ final class PromotionServiceProvider extends ModuleServiceProvider
             // Giá sàn là bất biến của engine; mức trần do cửa hàng cấu hình (VN: 50%, NĐ 81/2018) — Admin → Cài đặt → Bán
             // hàng & thuế, đọc lúc dùng (mặc định VANI_PROMOTION_MAX_DISCOUNT_BP).
             DiscountCap::basisPoints($app->make(Settings::class)->get('core', DiscountCap::SETTING)),
+            $app->make(ReadOnlyRequest::class),
         ));
     }
 

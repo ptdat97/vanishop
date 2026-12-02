@@ -60,6 +60,17 @@ final readonly class TotalsContext
     }
 
     /**
+     * Thêm/ghi đè thuộc tính ngữ cảnh cho khuyến mãi (0.5.130).
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    public function withAttributes(array $attributes): self
+    {
+        return new self($this->customerId, $this->currencyCode, $this->lines, $this->adjustments, $this->voucherCodes,
+            $this->shippingMethod, $this->shippingAddress, $this->now, $this->shipping, $this->promotions, [...$this->attributes, ...$attributes], $this->shippingOptions);
+    }
+
+    /**
      * @param  list<string>  $voucherCodes
      */
     public function withVoucherCodes(array $voucherCodes): self

@@ -21,6 +21,7 @@ use Modules\Shared\Console\InvalidatePageCacheCommand;
 use Modules\Shared\Console\PruneIdempotencyKeysCommand;
 use Modules\Shared\Context\ActorType;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Context\ReadOnlyRequest;
 use Modules\Shared\Contracts\PageCacheInvalidator;
 use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Shared\Http\LocalizedValidator;
@@ -47,6 +48,7 @@ final class SharedServiceProvider extends ModuleServiceProvider
     public function register(): void
     {
         $this->app->scoped(CurrentContext::class);
+        $this->app->scoped(ReadOnlyRequest::class);
         // Cache trang (ADR-051): bộ gom tag theo request, hàng đợi xoá dùng chung.
         $this->app->scoped(RequestPageTags::class);
         $this->app->alias(RequestPageTags::class, PageCacheTags::class);

@@ -41,6 +41,7 @@ use Modules\Payment\Contracts\Payments;
 use Modules\Pricing\Contracts\Data\QuotaLine;
 use Modules\Pricing\Contracts\Data\QuotaViolation;
 use Modules\Pricing\Contracts\PriceQuotas;
+use Modules\Promotion\Contracts\Data\PromotionContext;
 use Modules\Promotion\Contracts\Data\PromotionResult;
 use Modules\Promotion\Contracts\Data\VoucherRejection;
 use Modules\Promotion\Contracts\PromotionEngine;
@@ -109,7 +110,7 @@ final class CheckoutService implements Checkout, VoucherPreview
         $attached = array_map(fn (string $code): string => strtoupper((string) preg_replace('/\s+/', '', $code)), $view->voucherCodes);
         $base = $this->context($view, new CheckoutRequest(
             cart: $cart, contact: null, shippingAddress: null, shippingMethod: null, paymentMethod: null, voucherCodes: [], note: null, expectedTotal: null,
-        ), $this->signedInCustomer());
+        ), $this->signedInCustomer())->withAttributes([PromotionContext::VOUCHER_LOOKAHEAD => $normalized]);
 
         $results = [];
         foreach ($normalized as $code) {

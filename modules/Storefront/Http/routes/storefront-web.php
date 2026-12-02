@@ -43,14 +43,14 @@ foreach (StoreLocale::supported() as $locale) {
                 Route::get($p('product'), [ProductController::class, 'show'])->name('product');
             });
             if ($locale === StoreLocale::default()) {
-                Route::get('/_vani/phien', SessionController::class)->name('session');
+                Route::get('/_vani/phien', SessionController::class)->middleware('vani.read-only')->name('session');
                 // Return URL chung của cổng thanh toán (`HandlesReturn`): chỉ đưa khách về trang đơn, không ghi nhận thanh toán.
                 Route::get('/_vani/payments/{gateway}/return', PaymentReturnController::class)->where('gateway', '[a-z0-9_.-]+')->name('payment.return');
             }
 
             // Ẩn giá với khách chưa đăng nhập (`storefront.price_visibility`): giỏ và checkout chuyển sang đăng nhập.
             Route::middleware('vani.prices-visible')->group(function () use ($p): void {
-                Route::get($p('cart'), [CartController::class, 'show'])->name('cart');
+                Route::get($p('cart'), [CartController::class, 'show'])->middleware('vani.read-only')->name('cart');
                 Route::middleware(['throttle:vani-cart-create', 'vani.same-origin'])->post($p('cart'), [CartController::class, 'add'])->name('cart.add');
                 Route::post($p('cart.update'), [CartController::class, 'update'])->whereNumber('line')->name('cart.update');
                 Route::post($p('cart.remove'), [CartController::class, 'remove'])->whereNumber('line')->name('cart.remove');
