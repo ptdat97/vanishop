@@ -22,7 +22,6 @@ use Modules\Shared\Support\StoreClock;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\Cms\Infrastructure\CmsMedia;
 use Plugin\Cms\Infrastructure\Markdown;
-use Plugin\Cms\Infrastructure\Navigation;
 use Plugin\Cms\Persistence\Category;
 use Plugin\Cms\Persistence\Content;
 use Plugin\Cms\Persistence\Page;
@@ -108,7 +107,6 @@ final class ContentController
             $item->delete();
             $this->media->releaseUsages($this->ownerType($kind), $item->id);
         });
-        Navigation::forget();
 
         return redirect()->route("admin.plugins.vani-cms.{$kind}.index")->with('success', __('vani-cms::texts.content_controller.deleted'));
     }
@@ -248,7 +246,6 @@ final class ContentController
                 $this->media->syncUsages(CmsMedia::POST, $item->id, 'cover', $item->cover_media_id === null ? [] : [$item->cover_media_id]);
             }
         });
-        Navigation::forget();
     }
 
     private function ownerType(string $kind): string

@@ -13,6 +13,7 @@ use Modules\Catalog\Persistence\Models\Media;
 use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Testing\StorefrontApiContract as Api;
 use Modules\Identity\Persistence\Models\StaffUser;
+use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Storefront\Application\Builder\BuilderEngine;
@@ -23,6 +24,7 @@ use Plugin\Cms\CmsServiceProvider;
 use Plugin\Cms\Infrastructure\ArticleLinkType;
 use Plugin\Cms\Infrastructure\CmsSitemap;
 use Plugin\Cms\Infrastructure\PageLinkType;
+use Plugin\Cms\Persistence\Category;
 use Plugin\Cms\Persistence\Page;
 use Plugin\Cms\Persistence\Post;
 
@@ -218,6 +220,99 @@ it('khối "Bài viết mới" cho page builder trang chủ', function () {
 
     app(BuilderEngine::class)->save([['type' => 'cms_latest_posts', 'config' => ['title' => 'Góc thời trang', 'limit' => 3]]]);
     $this->get('/')->assertOk()->assertSee('Góc thời trang')->assertSee('Bộ sưu tập thu');
+});
+
+it('tag cache CMS theo trang, bài viết, chuyên mục và các trang phụ thuộc', function () {
+    config(['vanishop.storefront.page_cache.mode' => 'app']);
+    $page = cmsPage();
+    $category = Category::query()->create(['slug' => 'phong-cach', 'name' => 'Phong cách']);
+    $post = cmsPost(['category_id' => $category->id]);
+    app(BuilderEngine::class)->save([['type' => 'cms_latest_posts', 'config' => ['title' => 'Bài mới', 'limit' => 3]]]);
+    Cache::put(BatchedPageCacheInvalidator::PROCESSED_AT_KEY, now()->getTimestamp(), 3600);
+    $runBatch = fn () => $this->artisan('vani:page-cache:invalidate')->assertSuccessful();
+    $paths = ['/', '/trang/gioi-thieu', '/tin-tuc', '/tin-tuc/phong-cach', '/tin-tuc/bo-suu-tap-thu'];
+    $load = fn (string $path) => $this->get($path);
+
+    $runBatch();
+    foreach ($paths as $path) {
+        $load($path)->assertOk()->assertHeader('X-Vani-Cache', 'MISS');
+        $load($path)->assertOk()->assertHeader('X-Vani-Cache', 'HIT');
+    }
+    expect(Cache::has('plg:cms:navigation'))->toBeTrue();
+
+    $page->update(['body' => 'Nội dung trang đã sửa.']);
+    $runBatch();
+
+    $load('/trang/gioi-thieu')->assertHeader('X-Vani-Cache', 'MISS')->assertSee('Nội dung trang đã sửa.');
+    $load('/')->assertHeader('X-Vani-Cache', 'HIT');
+    $load('/tin-tuc')->assertHeader('X-Vani-Cache', 'HIT');
+    $load('/tin-tuc/bo-suu-tap-thu')->assertHeader('X-Vani-Cache', 'HIT');
+
+    $this->actingAs($this->editor, 'staff')->put("{$this->admin}/pages/{$page->id}", [
+        'title' => 'Giới thiệu cửa hàng', 'slug' => 'gioi-thieu', 'body' => 'Nội dung trang đã sửa.',
+        'status' => 'published', 'show_in_header' => true, 'show_in_footer' => false, 'sort_order' => 1,
+    ])->assertSessionHasNoErrors();
+    $runBatch();
+
+    $this->assertDatabaseHas('plg_cms_pages', ['id' => $page->id, 'show_in_header' => true]);
+    expect(Cache::has('plg:cms:navigation'))->toBeFalse();
+    $load('/')->assertHeader('X-Vani-Cache', 'MISS');
+    $load('/tin-tuc')->assertHeader('X-Vani-Cache', 'MISS');
+    $load('/trang/gioi-thieu')->assertHeader('X-Vani-Cache', 'MISS');
+
+    $post->update(['body' => 'Nội dung bài viết đã sửa.']);
+    $runBatch();
+
+    $load('/')->assertHeader('X-Vani-Cache', 'MISS')->assertSee('Nội dung bài viết đã sửa.');
+    $load('/tin-tuc')->assertHeader('X-Vani-Cache', 'MISS')->assertSee('Nội dung bài viết đã sửa.');
+    $load('/tin-tuc/phong-cach')->assertHeader('X-Vani-Cache', 'MISS')->assertSee('Nội dung bài viết đã sửa.');
+    $load('/tin-tuc/bo-suu-tap-thu')->assertHeader('X-Vani-Cache', 'MISS')->assertSee('Nội dung bài viết đã sửa.');
+    $load('/trang/gioi-thieu')->assertHeader('X-Vani-Cache', 'HIT');
+
+    $category->update(['name' => 'Phong cách mới']);
+    $runBatch();
+
+    $load('/tin-tuc')->assertHeader('X-Vani-Cache', 'MISS')->assertSee('Phong cách mới');
+    $load('/tin-tuc/phong-cach')->assertHeader('X-Vani-Cache', 'MISS')->assertSee('Phong cách mới');
+    $load('/tin-tuc/bo-suu-tap-thu')->assertHeader('X-Vani-Cache', 'MISS')->assertSee('Phong cách mới');
+    $load('/trang/gioi-thieu')->assertHeader('X-Vani-Cache', 'HIT');
+
+    $this->actingAs($this->editor, 'staff')->delete("{$this->admin}/categories/{$category->id}")->assertRedirect();
+    $runBatch();
+
+    $this->assertDatabaseMissing('plg_cms_categories', ['id' => $category->id]);
+    expect($post->refresh()->category_id)->toBeNull();
+    $load('/tin-tuc/phong-cach')->assertNotFound();
+    $load('/tin-tuc/bo-suu-tap-thu')->assertHeader('X-Vani-Cache', 'MISS')->assertDontSee('Phong cách mới');
+    $load('/')->assertHeader('X-Vani-Cache', 'MISS')->assertSee('Nội dung bài viết đã sửa.');
+    $load('/tin-tuc')->assertHeader('X-Vani-Cache', 'MISS')->assertSee('Nội dung bài viết đã sửa.');
+    $load('/trang/gioi-thieu')->assertHeader('X-Vani-Cache', 'HIT');
+
+    $this->actingAs($this->editor, 'staff')->delete("{$this->admin}/posts/{$post->id}")->assertRedirect();
+    $runBatch();
+
+    $load('/')->assertHeader('X-Vani-Cache', 'MISS')->assertDontSee('Nội dung bài viết đã sửa.');
+    $load('/tin-tuc')->assertHeader('X-Vani-Cache', 'MISS')->assertDontSee('Nội dung bài viết đã sửa.');
+    $load('/trang/gioi-thieu')->assertHeader('X-Vani-Cache', 'HIT');
+});
+
+it('danh sách CMS rỗng vẫn ghi tag để bài viết đầu tiên làm mới trang chủ và blog', function () {
+    config(['vanishop.storefront.page_cache.mode' => 'app']);
+    app(BuilderEngine::class)->save([['type' => 'cms_latest_posts', 'config' => ['title' => 'Bài mới', 'limit' => 3]]]);
+    Cache::put(BatchedPageCacheInvalidator::PROCESSED_AT_KEY, now()->getTimestamp(), 3600);
+    $runBatch = fn () => $this->artisan('vani:page-cache:invalidate')->assertSuccessful();
+    $runBatch();
+
+    $this->get('/')->assertOk()->assertHeader('X-Vani-Cache', 'MISS')->assertDontSee('Bộ sưu tập thu');
+    $this->get('/')->assertHeader('X-Vani-Cache', 'HIT');
+    $this->get('/tin-tuc')->assertOk()->assertHeader('X-Vani-Cache', 'MISS');
+    $this->get('/tin-tuc')->assertHeader('X-Vani-Cache', 'HIT');
+
+    cmsPost();
+    $runBatch();
+
+    $this->get('/')->assertHeader('X-Vani-Cache', 'MISS')->assertSee('Bộ sưu tập thu');
+    $this->get('/tin-tuc')->assertHeader('X-Vani-Cache', 'MISS')->assertSee('Bộ sưu tập thu');
 });
 
 it('tải ảnh bìa bài viết mới nhất theo batch trên trang chủ', function () {

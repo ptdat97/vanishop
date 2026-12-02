@@ -6,8 +6,10 @@ namespace Plugin\Cms\Infrastructure;
 
 use Illuminate\Support\Facades\App;
 use Modules\Catalog\Contracts\Data\MediaData;
+use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Shared\Support\StoreClock;
 use Modules\Storefront\Contracts\ProductCards;
+use Plugin\Cms\CmsServiceProvider;
 use Plugin\Cms\Persistence\Category;
 use Plugin\Cms\Persistence\Page;
 use Plugin\Cms\Persistence\Post;
@@ -28,6 +30,8 @@ final class ContentPresenter
      */
     public function category(Category $category): array
     {
+        app(PageCacheTags::class)->add(CmsServiceProvider::TAG_CATEGORY.$category->id);
+
         return [
             'slug' => $category->slug, 'name' => $category->name, 'description' => $category->description,
             'url' => vani_route('storefront.p.vani-cms.post', $category->slug),
@@ -40,6 +44,8 @@ final class ContentPresenter
      */
     public function page(Page $page): array
     {
+        app(PageCacheTags::class)->add(CmsServiceProvider::TAG_PAGE.$page->id);
+
         return [
             'slug' => $page->slug, 'title' => $page->title, 'html' => $this->markdown->html($page->body),
             'meta_title' => $page->meta_title ?: $page->title,
@@ -63,6 +69,7 @@ final class ContentPresenter
      */
     public function postSummaries(array $posts): array
     {
+        app(PageCacheTags::class)->add(CmsServiceProvider::TAG_POSTS);
         $covers = $this->media->covers($posts);
 
         return array_map(
@@ -76,6 +83,12 @@ final class ContentPresenter
      */
     private function postSummaryWithCover(Post $post, ?MediaData $cover): array
     {
+        $tags = [CmsServiceProvider::TAG_POST.$post->id];
+        if ($post->category_id !== null) {
+            $tags[] = CmsServiceProvider::TAG_CATEGORY.$post->category_id;
+        }
+        app(PageCacheTags::class)->add(...$tags);
+
         return [
             'slug' => $post->slug, 'title' => $post->title,
             'excerpt' => $post->excerpt ?: $this->markdown->plain($post->body, 200),

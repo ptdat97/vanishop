@@ -15,6 +15,7 @@ Plugin nội dung (`kind: content`). Đây là implementation tham chiếu cho `
   - Bài tạo ở 1.0 (ảnh tải riêng vào thư mục `cms/`, cột `cover_path`) vẫn hiển thị. Chọn ảnh bìa mới từ thư viện sẽ thay ảnh cũ.
   - Nâng từ 1.0: `php artisan vani:plugin:upgrade vani.cms`.
 - **Khối page builder** `cms_latest_posts` (bài viết mới) dùng cho trang chủ.
+- **Cache trang công khai** (ADR-051): trang và bài viết gắn tag theo ID; danh sách bài viết và khối bài mới ghi tag bộ sưu tập kể cả khi rỗng; chuyên mục và menu có tag riêng. Lưu/xoá chỉ làm mới các trang phụ thuộc ở lô kế tiếp, không xoá toàn bộ cache.
 - **Sitemap:** các trang và bài đã đăng được đưa vào `/sitemap.xml`.
 - **Link cho menu** (từ 1.3.0, Core 0.3.58): loại link `page` (Trang nội dung) và `article` (Bài viết) cho Admin → Giao diện → Menu. Chỉ nội dung đang công khai mới hiện; nháp/hẹn giờ chưa tới thì mục menu tự ẩn.
 - **Chuyên mục tin tức** (từ 1.4.0): Admin → Nội dung → Bài viết → Chuyên mục. Một cấp, URL `/tin-tuc/{chuyên-mục}` dùng chung không gian đường dẫn với bài viết (lưu bị từ chối nếu trùng). Trang tin tức có thanh chuyên mục (chỉ chuyên mục có bài công khai); xoá chuyên mục thì bài của nó thành "không chuyên mục". Link menu `article_category`; chuyên mục vào sitemap.

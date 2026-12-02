@@ -6,11 +6,13 @@ namespace Plugin\Cms\Infrastructure;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
+use Modules\Shared\Contracts\PageCacheTags;
+use Plugin\Cms\CmsServiceProvider;
 use Plugin\Cms\Persistence\Page;
 
 /**
  * Link trang CMS ở header/footer storefront.
- * Cache 5 phút; lưu/xoá nội dung xoá cache. Scoped: đọc cache một lần mỗi request.
+ * Cache 5 phút; đổi thuộc tính điều hướng hoặc xoá trang sẽ forget(). Scoped: đọc cache một lần mỗi request.
  */
 final class Navigation
 {
@@ -24,6 +26,7 @@ final class Navigation
      */
     public function links(): array
     {
+        app(PageCacheTags::class)->add(CmsServiceProvider::TAG_NAVIGATION);
         if ($this->links !== null) {
             return $this->links;
         }

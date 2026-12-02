@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Plugin\Cms;
 
 use Database\Seeders\Demo\DemoContent;
+use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Contracts\ImageSizeProvider;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Extension\PluginServiceProvider;
@@ -29,7 +30,6 @@ use Plugin\Cms\Infrastructure\PageLinkType;
 use Plugin\Cms\Infrastructure\ProductExtrasEnricher;
 use Plugin\Cms\Persistence\Category;
 use Plugin\Cms\Persistence\CategoryBanner;
-use Plugin\Cms\Persistence\Content;
 use Plugin\Cms\Persistence\Page;
 use Plugin\Cms\Persistence\Post;
 use Plugin\Cms\Persistence\ProductExtra;
@@ -46,6 +46,16 @@ final class CmsServiceProvider extends PluginServiceProvider
 {
     public const ID = 'vani.cms';
 
+    public const TAG_CATEGORY = self::ID.':category:';
+
+    public const TAG_NAVIGATION = self::ID.':navigation';
+
+    public const TAG_PAGE = self::ID.':page:';
+
+    public const TAG_POST = self::ID.':post:';
+
+    public const TAG_POSTS = self::ID.':posts';
+
     protected function pluginId(): string
     {
         return self::ID;
@@ -60,8 +70,22 @@ final class CmsServiceProvider extends PluginServiceProvider
 
     public function boot(): void
     {
-        // Dữ liệu hiện trên trang công khai: lưu/xoá → cache trang hết hiệu lực trong lô kế tiếp (ADR-051).
-        $this->pageCacheModels([Category::class, Content::class, Page::class, Post::class]);
+        // Dữ liệu hiện trên storefront: vô hiệu hoá theo thực thể và bộ sưu tập, không xoá toàn bộ cache (ADR-051).
+        $this->pageCacheModels([Category::class], fn (Category $category): array => [self::TAG_CATEGORY.$category->id]);
+        $this->pageCacheModels([Page::class], function (Page $page): array {
+            $tags = [self::TAG_PAGE.$page->id];
+            if (! $page->exists || $page->wasChanged(['title', 'slug', 'status', 'published_at', 'show_in_header', 'show_in_footer', 'sort_order'])) {
+                $tags[] = self::TAG_NAVIGATION;
+                DB::afterCommit(static fn () => Navigation::forget());
+            }
+
+            return $tags;
+        });
+        $this->pageCacheModels([Post::class], fn (Post $post): array => [
+            self::TAG_POSTS,
+            self::TAG_POST.$post->id,
+            ...$this->postCategoryTags($post),
+        ]);
         $this->pageCacheModels([ProductExtra::class], fn (ProductExtra $extra): array => [self::ID.':product:'.$extra->product_id]);
         $this->pageCacheModels([CategoryBanner::class], fn (CategoryBanner $banner): array => [
             self::ID.':banner:'.$banner->category_id,
@@ -92,6 +116,19 @@ final class CmsServiceProvider extends PluginServiceProvider
         $this->adminMenu('cms', 'vani-cms::texts.cms_service_provider.content', 'admin.plugins.vani-cms.pages.index', 'cms.view', 620, 'content');
         $this->adminRoutes($this->pluginPath('Http/routes/admin.php'));
         $this->adminPages('Cms', $this->pluginPath('Resources/js/Pages'));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function postCategoryTags(Post $post): array
+    {
+        $categoryIds = array_values(array_unique(array_filter([
+            (int) $post->getRawOriginal('category_id'),
+            (int) $post->category_id,
+        ], static fn (int $categoryId): bool => $categoryId > 0)));
+
+        return array_map(static fn (int $categoryId): string => self::TAG_CATEGORY.$categoryId, $categoryIds);
     }
 
     private function extraContent(): void
