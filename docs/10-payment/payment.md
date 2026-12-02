@@ -67,11 +67,12 @@ sequenceDiagram
 | IPN sai chữ ký / sai số tiền | Từ chối, ghi `security` log, cảnh báo |
 | Không nhận được IPN | `vani:payment:reconcile` mỗi phút gọi `query()` cho payment treo > 5 phút, chỉ với gateway triển khai `QueriesStatus` |
 | IPN đến sau khi đơn đã huỷ vì hết hạn | Ghi nhận `paid`, tự tạo refund, cảnh báo CSKH |
+| IPN đến khi đơn còn chờ nhưng hàng giữ đã tự nhả (job hết hạn thanh toán chạy chậm) | Giữ lại hàng theo dòng đơn rồi xác nhận; không đủ hàng → huỷ đơn (`stock_unavailable_after_payment`), tự hoàn tiền / huỷ giữ tiền — không xác nhận đơn không có hàng |
 | Khách thanh toán lại, lượt cũ vẫn báo đã trả (hoặc hai lượt cùng trả) | Lượt về trước thắng: đơn `paid`, các lượt còn chờ bị huỷ, không mở thêm lượt thanh toán lại. Lượt về sau ghi nhận `paid` rồi tự hoàn (`duplicate_payment`); trạng thái thanh toán của đơn giữ theo lượt đã thu |
 | Cổng báo giữ tiền (`authorized`) cho khoản đã huỷ/hết hạn, cho đơn đã huỷ, hoặc khi đơn đã có lượt thu/giữ tiền khác | Huỷ giữ tiền ở cổng sau commit (`void`, một lần), không xác nhận đơn. Khoản `failed` (khách thử lại trên trang cổng) vẫn được chuyển `authorized` |
 | `initiate` lỗi | Đơn vẫn `pending`; khách thử lại/chọn phương thức khác |
 
-Reservation online được giữ đến khi hết hạn thanh toán cộng 10 phút dự phòng. Khi payment được ủy quyền hoặc thu thành công, Inventory xoá hạn tự nhả hàng trong cùng transaction; hàng chỉ được commit khi mọi vận đơn rời kho.
+Reservation online được giữ đến khi hết hạn thanh toán cộng 10 phút dự phòng. Khi payment được ủy quyền hoặc thu thành công, Inventory xoá hạn tự nhả hàng trong cùng transaction (đã tự nhả thì giữ lại, xem bảng trên); hàng chỉ được commit khi mọi vận đơn rời kho.
 
 ## 5. COD và chuyển khoản thủ công (Core)
 

@@ -135,6 +135,38 @@ it('online: thanh toán thành công giữ reservation khỏi job hết hạn', 
         ->and(($this->reserved)())->toBe(1);
 });
 
+it('online: job hết hạn thanh toán chậm, hàng giữ đã tự nhả rồi IPN mới về → giữ lại hàng, xác nhận đơn (L80)', function () {
+    $paymentId = ($this->order)('fake_online')->assertCreated()->json('data.payment.id');
+    DB::table('stock_reservations')->update(['expires_at' => now()->subMinute()]);
+    $this->artisan('vani:inventory:release-expired')->assertSuccessful();
+    expect(($this->reserved)())->toBe(0)->and(($this->orderRow)()->order_status->value)->toBe('pending');
+
+    ($this->callback)($paymentId, 'TXN-AFTER-RELEASE')->assertOk();
+
+    $order = ($this->orderRow)();
+    expect(($this->reserved)())->toBe(1)
+        ->and(DB::table('stock_reservations')->where('reservation_key', $order->reservation_key)->where('status', 'active')->value('expires_at'))->toBeNull()
+        ->and($order->order_status->value)->not->toBe('pending')->not->toBe('cancelled')
+        ->and($order->payment_status)->toBe('paid')
+        ->and(DB::table('refunds')->count())->toBe(0);
+});
+
+it('online: hàng giữ đã tự nhả và đã bán hết trước khi IPN về → huỷ đơn, tự hoàn tiền, không xác nhận im lặng (L80)', function () {
+    $paymentId = ($this->order)('fake_online')->assertCreated()->json('data.payment.id');
+    DB::table('stock_reservations')->update(['expires_at' => now()->subMinute()]);
+    $this->artisan('vani:inventory:release-expired')->assertSuccessful();
+    DB::table('stock_levels')->where('variant_id', $this->s->id)->update(['reserved' => DB::raw('on_hand')]);
+
+    ($this->callback)($paymentId, 'TXN-SOLD-OUT')->assertOk();
+
+    $order = ($this->orderRow)();
+    expect($order->order_status->value)->toBe('cancelled')
+        ->and(DB::table('order_events')->where('order_id', $order->id)->where('to_status', 'cancelled')->value('reason'))->toBe('stock_unavailable_after_payment')
+        ->and(Payment::query()->withoutGlobalScopes()->sole()->status->value)->toBe('refunded')
+        ->and(DB::table('refunds')->value('status'))->toBe('completed')
+        ->and(DB::table('stock_reservations')->where('reservation_key', $order->reservation_key)->where('status', 'active')->count())->toBe(0);
+});
+
 it('online: callback pending được cập nhật thành paid khi cổng giữ nguyên mã giao dịch', function () {
     $paymentId = ($this->order)('fake_online')->assertCreated()->json('data.payment.id');
 

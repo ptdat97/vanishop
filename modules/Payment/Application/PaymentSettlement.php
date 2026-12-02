@@ -9,10 +9,13 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Modules\Identity\Contracts\AuditLogger;
+use Modules\Inventory\Contracts\Data\ReservationLine;
+use Modules\Inventory\Contracts\Data\ReservationRequest;
 use Modules\Inventory\Contracts\InventoryReservation;
+use Modules\Inventory\Contracts\StockUnavailable;
+use Modules\Ordering\Contracts\Data\OrderData;
 use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Ordering\Contracts\OrderReader;
-use Modules\Ordering\Contracts\OrderTransitionRejected;
 use Modules\Ordering\Contracts\OrderTransitions;
 use Modules\Payment\Contracts\CapturesLater;
 use Modules\Payment\Contracts\Data\CallbackOutcome;
@@ -315,21 +318,11 @@ final class PaymentSettlement
         }
 
         $this->transitions->setPaymentStatus($order->id, $orderPaymentStatus, "payment:{$payment->public_id}", $source);
-        $cancelled = $order->status === OrderStatus::Cancelled;
-        if ($order->status === OrderStatus::Pending) {
-            try {
-                $this->transitions->transition($order->id, OrderStatus::Confirmed, 'payment_captured', $source);
-            } catch (OrderTransitionRejected $exception) {
-                // Đơn vừa bị huỷ giữa lúc đọc và lúc khoá đơn (khách huỷ đúng lúc IPN đến): xử lý như thanh toán muộn.
-                $cancelled = $this->orders->find($payment->order_id)?->status === OrderStatus::Cancelled ? true : throw $exception;
-            }
-        }
-        if ($cancelled) {
-            // IPN đến sau khi đơn đã huỷ: đã thu tiền → hoàn phần còn lại (huỷ đơn có thể đã hoàn trước), CSKH theo dõi.
+        if ($this->confirmOrder($order, 'payment_captured', $source)) {
+            // Đơn đã huỷ (trước đó, đúng lúc IPN đến, hoặc vì hết hàng): đã thu tiền → hoàn phần còn lại (huỷ đơn có thể đã
+            // hoàn trước — tính trong khoá payment, không hoàn hai lần), CSKH theo dõi.
             Log::warning('Thanh toán về sau khi đơn đã huỷ — tạo yêu cầu hoàn tiền.', ['payment' => $payment->public_id, 'order' => $order->number]);
             DB::afterCommit(fn () => $this->refunds->refundRemaining($payment->id, 'late_payment_after_cancel', "late-payment:{$payment->id}"));
-        } else {
-            $this->inventory->retain($order->reservationKey);
         }
     }
 
@@ -372,20 +365,72 @@ final class PaymentSettlement
             return;
         }
         $this->transitions->setPaymentStatus($order->id, 'authorized', "payment:{$payment->public_id}", $source);
-        $cancelled = $order->status === OrderStatus::Cancelled;
-        if ($order->status === OrderStatus::Pending) {
-            try {
-                $this->transitions->transition($order->id, OrderStatus::Confirmed, 'payment_authorized', $source);
-            } catch (OrderTransitionRejected $exception) {
-                // Khách huỷ đúng lúc IPN đến: listener huỷ đơn sẽ thấy khoản đang giữ tiền và huỷ giữ tiền.
-                $cancelled = $this->orders->find($payment->order_id)?->status === OrderStatus::Cancelled ? true : throw $exception;
+        if ($this->confirmOrder($order, 'payment_authorized', $source)) {
+            DB::afterCommit(fn () => $this->voidAuthorization($payment->id, 'order_cancelled'));
+        }
+    }
+
+    /**
+     * Sau khi thu/giữ tiền: đơn còn chờ → giữ hàng rồi xác nhận; đơn đã qua bước chờ → chỉ bỏ hạn tự nhả hàng. Khoá đơn
+     * trước khi quyết định (khách huỷ đúng lúc IPN đến không chen giữa). Trả true khi đơn đã huỷ — kể cả huỷ ở đây vì hàng
+     * giữ đã tự nhả (job hết hạn thanh toán chạy chậm) mà không còn đủ hàng để giữ lại (L80): listener huỷ đơn hoàn tiền /
+     * huỷ giữ tiền, không xác nhận một đơn không có hàng.
+     */
+    private function confirmOrder(OrderData $order, string $reason, string $source): bool
+    {
+        $this->transitions->lock($order->id);
+        $order = $this->orders->find($order->id) ?? $order;
+        if ($order->status === OrderStatus::Cancelled) {
+            return true;
+        }
+        if ($order->status !== OrderStatus::Pending) {
+            $this->inventory->retain($order->reservationKey);
+
+            return false;
+        }
+        if (! $this->holdStock($order)) {
+            Log::warning('Hàng giữ của đơn đã tự nhả và không còn đủ hàng khi tiền về — huỷ đơn, hoàn tiền.', ['order' => $order->number]);
+            $this->transitions->transition($order->id, OrderStatus::Cancelled, 'stock_unavailable_after_payment', 'system');
+
+            return true;
+        }
+        $this->transitions->transition($order->id, OrderStatus::Confirmed, $reason, $source);
+
+        return false;
+    }
+
+    /**
+     * Giữ hàng cho đơn đã thu/giữ tiền, không hạn tự nhả. Hàng giữ lúc đặt đã tự nhả (quá hạn) → giữ lại theo dòng đơn
+     * với cùng khoá giữ hàng; không đủ hàng → false.
+     */
+    private function holdStock(OrderData $order): bool
+    {
+        $this->inventory->retain($order->reservationKey);
+        if ($this->inventory->reservedLines($order->reservationKey) !== []) {
+            return true;
+        }
+
+        $quantities = [];
+        foreach ($this->orders->lines($order->id) as $line) {
+            if ($line->quantity > 0) {
+                $quantities[$line->variantId] = ($quantities[$line->variantId] ?? 0) + $line->quantity;
             }
         }
-        if ($cancelled) {
-            DB::afterCommit(fn () => $this->voidAuthorization($payment->id, 'order_cancelled'));
-        } else {
-            $this->inventory->retain($order->reservationKey);
+        if ($quantities === []) {
+            return true;
         }
+
+        try {
+            $this->inventory->reserve(new ReservationRequest(
+                $order->reservationKey,
+                array_map(fn (int $variantId, int $quantity): ReservationLine => new ReservationLine($variantId, $quantity), array_keys($quantities), $quantities),
+            ));
+        } catch (StockUnavailable) {
+            return false;
+        }
+        Log::warning('Hàng giữ của đơn đã tự nhả trước khi tiền về — đã giữ lại hàng.', ['order' => $order->number]);
+
+        return true;
     }
 
     private function fail(Payment $payment, string $source): void
