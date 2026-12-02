@@ -1,7 +1,11 @@
-VaniShop 0.5.132
+VaniShop 0.5.133
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
+interface Modules\Cart\Contracts\CartLineRemover
+  removeLineWithDetails(Modules\Cart\Contracts\Data\CartKey $key, int $lineId): Modules\Cart\Contracts\Data\CartRemoval
+interface Modules\Cart\Contracts\CartLineUpdater
+  updateLineWithDetails(Modules\Cart\Contracts\Data\CartKey $key, int $lineId, int $quantity): Modules\Cart\Contracts\Data\CartLineUpdate
 class Modules\Cart\Contracts\CartRejected extends Modules\Shared\Domain\BusinessRuleViolation
   static notFound(): self
   static closed(): self
@@ -45,6 +49,8 @@ class Modules\Cart\Contracts\Data\CartKey
 class Modules\Cart\Contracts\Data\CartLineDraft
   __construct(string $cartId, ?int $customerId, int $variantId, ?int $brandId, int $quantity, int $unitPrice, array $options = array (
 ))
+class Modules\Cart\Contracts\Data\CartLineUpdate
+  __construct(Modules\Cart\Contracts\Data\CartView $cart, Modules\Cart\Contracts\Data\CartLineView $line, int $previousQuantity)
 class Modules\Cart\Contracts\Data\CartLineView
   const ISSUE_UNAVAILABLE = 'unavailable'
   const ISSUE_INSUFFICIENT_STOCK = 'insufficient_stock'
@@ -52,6 +58,8 @@ class Modules\Cart\Contracts\Data\CartLineView
   __construct(int $id, int $variantId, int $quantity, ?Modules\Catalog\Contracts\Data\SellableVariant $variant, ?Modules\Shared\Domain\Money\Money $unitPrice, ?Modules\Shared\Domain\Money\Money $compareAt, ?Modules\Shared\Domain\Money\Money $snapshotPrice, ?Modules\Shared\Domain\Money\Money $lineTotal, array $issues, array $options = array (
 ), ?string $priceListCode = NULL, bool $selected = true)
   blocksCheckout(): bool
+class Modules\Cart\Contracts\Data\CartRemoval
+  __construct(Modules\Cart\Contracts\Data\CartView $cart, Modules\Cart\Contracts\Data\CartLineView $removedLine)
 class Modules\Cart\Contracts\Data\CartSettings
   const MAX_LINE_QUANTITY = 'cart.max_line_quantity'
   const MAX_LINES = 'cart.max_lines'

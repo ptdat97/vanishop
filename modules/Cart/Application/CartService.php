@@ -10,10 +10,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Modules\Cart\Contracts\CartLineOption;
 use Modules\Cart\Contracts\CartLineRemover;
+use Modules\Cart\Contracts\CartLineUpdater;
 use Modules\Cart\Contracts\CartRejected;
 use Modules\Cart\Contracts\Carts;
 use Modules\Cart\Contracts\Data\CartKey;
 use Modules\Cart\Contracts\Data\CartLineDraft;
+use Modules\Cart\Contracts\Data\CartLineUpdate;
+use Modules\Cart\Contracts\Data\CartLineView;
 use Modules\Cart\Contracts\Data\CartRemoval;
 use Modules\Cart\Contracts\Data\CartView;
 use Modules\Cart\Contracts\Data\NewCart;
@@ -39,7 +42,7 @@ use Modules\Shared\Context\ReadOnlyRequest;
  * Mọi thay đổi giỏ khoá dòng `carts` (FOR UPDATE) trước → hai tab cùng sửa một giỏ được xếp hàng,
  * không mất cập nhật. Giỏ không giữ hàng (docs/03-domains/cart-checkout.md §1).
  */
-final class CartService implements CartLineRemover, Carts
+final class CartService implements CartLineRemover, CartLineUpdater, Carts
 {
     /**
      * SKU đã đọc trong thao tác đang chạy (`mutate`: SKU cần kiểm + SKU đã có trong giỏ) — dựng giỏ sau thao tác dùng lại.
@@ -152,14 +155,40 @@ final class CartService implements CartLineRemover, Carts
             return $this->removeLine($key, $lineId);
         }
 
-        return $this->mutate($key, function (Cart $cart) use ($lineId, $quantity): void {
-            $line = $this->line($cart, $lineId);
-            $this->assertQuantity($quantity);
-            if ($quantity > $line->quantity) {
-                $this->guard($cart, $line->variant_id, $quantity, $this->otherLinesQuantity($cart, $line->variant_id, $line->id), (array) ($line->meta['options'] ?? []));
-            }
-            $line->update(['quantity' => $quantity]);
+        return $this->mutate($key, fn (Cart $cart): int => $this->changeQuantity($cart, $lineId, $quantity));
+    }
+
+    public function updateLineWithDetails(CartKey $key, int $lineId, int $quantity): CartLineUpdate
+    {
+        if ($quantity === 0) {
+            $removal = $this->removeLineWithDetails($key, $lineId);
+
+            return new CartLineUpdate($removal->cart, $removal->removedLine, $removal->removedLine->quantity);
+        }
+
+        $previousQuantity = 0;
+        $view = $this->mutate($key, function (Cart $cart) use ($lineId, $quantity, &$previousQuantity): void {
+            $previousQuantity = $this->changeQuantity($cart, $lineId, $quantity);
         });
+        $line = collect($view->lines)->first(fn (CartLineView $line): bool => $line->id === $lineId) ?? throw CartRejected::lineNotFound();
+
+        return new CartLineUpdate($view, $line, $previousQuantity);
+    }
+
+    /**
+     * Đặt số lượng dòng (> 0), trả số lượng trước khi đổi.
+     */
+    private function changeQuantity(Cart $cart, int $lineId, int $quantity): int
+    {
+        $line = $this->line($cart, $lineId);
+        $previousQuantity = $line->quantity;
+        $this->assertQuantity($quantity);
+        if ($quantity > $previousQuantity) {
+            $this->guard($cart, $line->variant_id, $quantity, $this->otherLinesQuantity($cart, $line->variant_id, $line->id), (array) ($line->meta['options'] ?? []));
+        }
+        $line->update(['quantity' => $quantity]);
+
+        return $previousQuantity;
     }
 
     public function removeLine(CartKey $key, int $lineId): CartView
@@ -340,11 +369,10 @@ final class CartService implements CartLineRemover, Carts
      */
     private function mutate(CartKey $key, \Closure $change): CartView
     {
-        $this->find($key);
-
         return DB::transaction(function () use ($key, $change): CartView {
             $this->guarded = [];
-            $cart = Cart::query()->where('public_id', $key->publicId)->lockForUpdate()->firstOrFail();
+            // Khoá và kiểm quyền trong cùng một lần đọc (giỏ không tồn tại / sai token → CartRejected::notFound).
+            $cart = $this->findLocked($key);
             $this->assertOpen($cart);
             $change($cart);
             $this->touch($cart);

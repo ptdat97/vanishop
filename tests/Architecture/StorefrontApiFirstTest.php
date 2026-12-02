@@ -264,6 +264,8 @@ const STOREFRONT_SERVICE_DIFFERENCES = [
     'storefront.checkout.store' => 'form checkout Blade có ô mã giảm giá ghi vào giỏ (CartVoucher) — app gọi PUT /carts/{id}/vouchers riêng; đặt hàng/báo giá cùng Checkout',
     'storefront.account.authenticate' => 'gộp giỏ vãng lai vào khách: Blade theo giỏ trong phiên (CustomerSignIn → NativeCart), API theo cart_id + token (Carts::attachToCustomer); đăng nhập cùng CustomerSessions',
     'storefront.account.register.store' => 'tự chấp nhận đăng ký (0.5.114) đăng nhập ngay: gộp giỏ như đăng nhập — Blade CustomerSignIn, API Carts::attachToCustomer; đăng ký cùng CustomerSessions',
+    'storefront.cart.update' => 'giỏ mini Blade cần dòng và số lượng trước khi đổi để báo thay đổi (CartLineUpdater, không dựng giỏ trước khi sửa) — API chỉ trả giỏ (Carts::updateLine); cùng CartService',
+    'storefront.cart.remove' => 'giỏ mini Blade cần dòng vừa xoá để báo thay đổi (CartLineRemover) — API chỉ trả giỏ (Carts::removeLine); cùng CartService',
     'storefront.account.register.otp.verify' => 'như đăng nhập: gộp giỏ — Blade CustomerSignIn, API Carts::attachToCustomer; xác minh cùng CustomerSessions',
 ];
 

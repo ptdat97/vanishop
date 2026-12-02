@@ -10,9 +10,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Modules\Cart\Contracts\CartLineRemover;
+use Modules\Cart\Contracts\CartLineUpdater;
 use Modules\Cart\Contracts\Carts;
 use Modules\Cart\Contracts\Data\CartKey;
-use Modules\Cart\Contracts\Data\CartLineView;
 use Modules\Cart\Contracts\Data\CartView;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Application\CartPresenter;
@@ -40,6 +40,7 @@ final class CartController
     public function __construct(
         private readonly Carts $carts,
         private readonly CartLineRemover $lineRemover,
+        private readonly CartLineUpdater $lineUpdater,
         private readonly NativeCart $cart,
         private readonly CartPresenter $presenter,
         private readonly CartVoucher $voucher,
@@ -77,7 +78,7 @@ final class CartController
 
         // Mua ngay (§3.8): chỉ dòng vừa thêm được chọn, đi thẳng tới checkout; các dòng khác ở lại giỏ.
         if ($request->expectsJson()) {
-            return $this->payload($change, __('storefront::messages.added_to_cart'), $buyNow ? LocalizedUrls::route('storefront.checkout') : null);
+            return $this->payload($change, __('storefront::messages.added_to_cart'), $buyNow ? LocalizedUrls::route('storefront.checkout') : null, cartView: $view, cartKey: $key);
         }
         $redirect = $buyNow
             ? redirect()->to(LocalizedUrls::route('storefront.checkout'))
@@ -93,7 +94,8 @@ final class CartController
      */
     private function addMany(array $items, bool $json): RedirectResponse|JsonResponse
     {
-        $view = $this->carts->addLines($this->cart->keyOrCreate(), $items);
+        $key = $this->cart->keyOrCreate();
+        $view = $this->carts->addLines($key, $items);
         $quantities = [];
         foreach ($items as $item) {
             $id = $item['variant_id'];
@@ -109,7 +111,7 @@ final class CartController
         }
         $change = $changes[0] ?? null;
         if ($json) {
-            return $this->payload($change, __('storefront::messages.added_items_to_cart', ['count' => count($items)]), changes: $changes);
+            return $this->payload($change, __('storefront::messages.added_items_to_cart', ['count' => count($items)]), changes: $changes, cartView: $view, cartKey: $key);
         }
 
         return redirect()->to(LocalizedUrls::route('storefront.cart'))
@@ -125,16 +127,16 @@ final class CartController
         $key = $this->cart->key();
         abort_if($key === null, 404);
 
-        match ($request->mode()) {
+        $view = match ($request->mode()) {
             'select' => $this->carts->select($key, $request->lineIds()),
             'deselect' => $this->carts->deselect($key, $request->lineIds()),
             default => $this->carts->selectOnly($key, $request->lineIds()),
         };
         // `checkout=1` (0.3.95): nút "Thanh toán" khi giỏ chưa sẵn sàng — chọn các dòng mua được rồi sang checkout ngay.
-        $next = $request->boolean('checkout') && $this->cart->current()?->isCheckoutReady() ? LocalizedUrls::route('storefront.checkout') : null;
+        $next = $request->boolean('checkout') && $view->isCheckoutReady() ? LocalizedUrls::route('storefront.checkout') : null;
 
         if ($request->expectsJson()) {
-            return $this->payload(null, null, $next);
+            return $this->payload(null, null, $next, cartView: $view, cartKey: $key);
         }
 
         return redirect()->to($next ?? LocalizedUrls::route('storefront.cart'));
@@ -146,13 +148,12 @@ final class CartController
         $key = $this->cart->key();
         abort_if($key === null, 404);
 
-        $before = $this->line($line);
-        $this->carts->updateLine($key, $line, (int) $data['quantity']);
-        $delta = (int) $data['quantity'] - ($before->quantity ?? 0);
-        $change = $before === null || $delta === 0 ? null : $this->presenter->change($delta > 0 ? 'add' : 'remove', $before, abs($delta));
+        $update = $this->lineUpdater->updateLineWithDetails($key, $line, (int) $data['quantity']);
+        $delta = (int) $data['quantity'] - $update->previousQuantity;
+        $change = $delta === 0 ? null : $this->presenter->change($delta > 0 ? 'add' : 'remove', $update->line, abs($delta));
 
         return $request->expectsJson()
-            ? $this->payload($change, __('storefront::messages.cart_updated'))
+            ? $this->payload($change, __('storefront::messages.cart_updated'), cartView: $update->cart, cartKey: $key)
             : redirect()->to(LocalizedUrls::route('storefront.cart'))->with(self::CHANGE_FLASH, $change);
     }
 
@@ -231,10 +232,5 @@ final class CartController
             'message' => $message,
             'redirect' => $redirect,
         ])->header('Cache-Control', 'private, no-store');
-    }
-
-    private function line(int $lineId): ?CartLineView
-    {
-        return collect($this->cart->current()->lines ?? [])->firstWhere('id', $lineId);
     }
 }

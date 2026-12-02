@@ -6,6 +6,12 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.133 — 2026-12-02 · Extension API 1.65.0 (không đổi)
+
+- `Cart\Contracts\CartLineUpdater::updateLineWithDetails(CartKey, int $lineId, int $quantity): CartLineUpdate` mới (dữ liệu `CartLineUpdate`: giỏ sau khi đổi, dòng, số lượng trước khi đổi; 0 = xoá dòng như `CartLineRemover`): đổi số lượng trên giỏ Blade không còn dựng giỏ trước khi sửa chỉ để lấy số lượng cũ (§6b L96). `CartLineRemover` (thêm ở 0.5.132, chưa ghi) cũng nằm trong public API.
+- Mọi thao tác sửa giỏ (`Carts::addLine`, `updateLine`, `select`…) khoá và kiểm quyền giỏ trong cùng một lần đọc (`FOR UPDATE`): giỏ không tồn tại/sai token trong lúc sửa ném `CartRejected::notFound` (trước đó có thể là `ModelNotFoundException`).
+- Giỏ Blade: thêm vào giỏ, đổi số lượng, chọn dòng trả JSON từ giỏ vừa sửa — không đọc lại giỏ của khách và giỏ theo `public_id`.
+
 ## 0.5.132 — 2026-12-02 · Extension API 1.65.0
 
 - `Cart\Contracts\Carts::voucherCodes(CartKey): list<string>` mới: mã đang gắn với giỏ, không dựng giỏ (một truy vấn). Đặt hàng (`POST /thanh-toan`) không còn dựng giỏ ngoài khoá: kiểm tra còn giỏ bằng `NativeCart::exists()`, ô mã trống không ghi lại giỏ (§6b L95). **Plugin cần cập nhật** nếu tự cài `Carts` (không có plugin nào trong repo).

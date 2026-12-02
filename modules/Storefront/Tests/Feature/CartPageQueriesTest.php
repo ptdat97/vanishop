@@ -88,6 +88,29 @@ it('xóa dòng giỏ bằng AJAX không đọc lại cùng truy vấn', function
         ->and($duplicates->every(fn (string $sql): bool => str_contains($sql, 'from "carts"')))->toBeTrue();
 });
 
+it('đổi số lượng và thêm vào giỏ bằng AJAX (khách đăng nhập): dựng giỏ một lần, không đọc lại giỏ của khách', function (string $action) {
+    H::fakeOtp();
+    ['s' => $s, 'm' => $m] = C::store();
+    H::webLogin($this);
+    $lineId = $this->postJson('/gio-hang', ['variant_id' => $s->id, 'quantity' => 1])->assertOk()->json('cart.lines.0.id');
+
+    app()->forgetScopedInstances();
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    $response = $action === 'update'
+        ? $this->postJson("/gio-hang/{$lineId}", ['quantity' => 3])
+        : $this->postJson('/gio-hang', ['variant_id' => $m->id, 'quantity' => 2]);
+    $queries = array_column(DB::getQueryLog(), 'query');
+    $count = fn (string $pattern): int => count(array_filter($queries, fn (string $sql): bool => (bool) preg_match($pattern, $sql)));
+
+    $response->assertOk()->assertJsonPath('count', 3)
+        ->assertJsonPath('change.action', 'add')->assertJsonPath('change.quantity', 2);
+    expect($count('/^select \* from "cart_lines" where "cart_lines"."cart_id"/'))->toBe(1)
+        ->and($count('/^select \* from "products"/'))->toBe(1)
+        ->and($count('/^select .* from "prices"/'))->toBe(1)
+        ->and($count('/^select \* from "carts" where "customer_id"/'))->toBe(1);
+})->with(['update', 'add']);
+
 it('trang sản phẩm khi giỏ có hàng (cache MISS): tồn của trang đọc một lần', function () {
     config(['vanishop.storefront.page_cache.mode' => 'app']);
     ['s' => $s] = C::store();
