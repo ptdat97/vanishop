@@ -6,13 +6,14 @@ namespace Plugin\StorefrontExtras\Infrastructure\Blocks;
 
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Storefront\Contracts\NormalizesBlockConfiguration;
+use Modules\Storefront\Contracts\PrefetchesProductCards;
 use Plugin\StorefrontExtras\Infrastructure\Products;
 
 /**
  * Sản phẩm theo tab (reference-parity §3.16-4): tối đa TABS tab, mỗi tab một nguồn (mới nhất, danh mục, bộ sưu tập,
  * thương hiệu, chọn tay). HTML xếp dọc các tab, JS chuyển thành tab. Tab không có sản phẩm bị bỏ.
  */
-final class ProductTabsBlock implements NormalizesBlockConfiguration
+final class ProductTabsBlock implements NormalizesBlockConfiguration, PrefetchesProductCards
 {
     public const TABS = 4;
 
@@ -45,23 +46,43 @@ final class ProductTabsBlock implements NormalizesBlockConfiguration
         return RepeaterRows::normalize($config, 'tabs', 'tab', self::TABS, ['label', 'source', 'value']);
     }
 
+    public function productIds(array $config, string $locale): array
+    {
+        $limit = max(1, min(24, (int) ($config['limit'] ?? 8) ?: 8));
+        $ids = [];
+        foreach ($this->tabs($config) as $row) {
+            $ids = [...$ids, ...$this->products->ids((string) $row['source'], (string) ($row['value'] ?? ''), $limit, $locale)];
+        }
+
+        return $ids;
+    }
+
     public function resolve(array $config, string $locale): array
     {
         $limit = max(1, min(24, (int) ($config['limit'] ?? 8) ?: 8));
         $tabs = [];
-        foreach (($this->normalize($config)['tabs'] ?? []) as $row) {
-            $label = trim((string) ($row['label'] ?? ''));
-            $source = (string) ($row['source'] ?? '');
-            if ($label === '' || ! isset(Products::SOURCES[$source])) {
-                continue;
-            }
-            $products = $this->products->from($source, (string) ($row['value'] ?? ''), $limit, $locale);
+        foreach ($this->tabs($config) as $row) {
+            $products = $this->products->from((string) $row['source'], (string) ($row['value'] ?? ''), $limit, $locale);
             if ($products !== []) {
-                $tabs[] = ['label' => $label, 'products' => $products];
+                $tabs[] = ['label' => trim((string) $row['label']), 'products' => $products];
             }
         }
 
         return ['title' => (string) ($config['title'] ?? ''), 'tabs' => $tabs];
+    }
+
+    /**
+     * Tab hợp lệ (có nhãn, nguồn đã biết).
+     *
+     * @param  array<string, mixed>  $config
+     * @return list<array<string, mixed>>
+     */
+    private function tabs(array $config): array
+    {
+        return array_values(array_filter(
+            (array) ($this->normalize($config)['tabs'] ?? []),
+            fn (mixed $row): bool => is_array($row) && trim((string) ($row['label'] ?? '')) !== '' && isset(Products::SOURCES[(string) ($row['source'] ?? '')]),
+        ));
     }
 
     public function view(): string

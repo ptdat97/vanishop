@@ -16,6 +16,7 @@ use Modules\Storefront\Application\Blocks\RichTextBlock;
 use Modules\Storefront\Application\Blocks\RichTextRenderer;
 use Modules\Storefront\Application\Builder\SystemFirst;
 use Modules\Storefront\Contracts\NormalizesBlockConfiguration;
+use Modules\Storefront\Contracts\PrefetchesProductCards;
 use Modules\Storefront\Contracts\StorefrontBlock;
 use Throwable;
 
@@ -30,6 +31,7 @@ final class PageBlocks
     public function __construct(
         private readonly Extensions $extensions,
         private readonly MediaDirectory $media,
+        private readonly ProductViews $cards,
     ) {}
 
     /**
@@ -198,25 +200,52 @@ final class PageBlocks
             return [];
         }
         $types = $this->types();
-        $resolved = [];
+        $locale = App::getLocale();
+        $prepared = [];
         foreach ($blocks as $block) {
             $type = $types[$block['type']] ?? null;
             if ($type === null) {
                 continue;
             }
             try {
-                $config = $type instanceof NormalizesBlockConfiguration ? $type->normalize($block['config']) : $block['config'];
-                $data = $this->extensions->call($type, fn (): array => $type->resolve($config, App::getLocale()), null, 'storefront.block');
-                if ($data !== null) {
-                    $resolved[] = ['type' => $type->type(), 'data' => $data];
-                }
+                $prepared[] = [$type, $type instanceof NormalizesBlockConfiguration ? $type->normalize($block['config']) : $block['config']];
             } catch (Throwable $exception) {
                 report($exception);
                 Log::warning('Dựng khối storefront lỗi, bỏ qua.', ['type' => $block['type']]);
             }
         }
 
-        return $resolved;
+        // Khối có thẻ sản phẩm khai báo trước: dựng thẻ một lần cho cả trang (§6b L66).
+        return $this->cards->prefetching($locale, function () use ($prepared, $locale): array {
+            $productIds = [];
+            foreach ($prepared as [$type, $config]) {
+                if ($type instanceof PrefetchesProductCards) {
+                    try {
+                        $declared = $this->extensions->call($type, fn (): array => $type->productIds($config, $locale), [], 'storefront.block') ?? [];
+                        $productIds = [...$productIds, ...array_map('intval', $declared)];
+                    } catch (Throwable $exception) {
+                        report($exception);
+                    }
+                }
+            }
+
+            return $productIds;
+        }, function () use ($prepared, $locale): array {
+            $resolved = [];
+            foreach ($prepared as [$type, $config]) {
+                try {
+                    $data = $this->extensions->call($type, fn (): array => $type->resolve($config, $locale), null, 'storefront.block');
+                    if ($data !== null) {
+                        $resolved[] = ['type' => $type->type(), 'data' => $data];
+                    }
+                } catch (Throwable $exception) {
+                    report($exception);
+                    Log::warning('Dựng khối storefront lỗi, bỏ qua.', ['type' => $type->type()]);
+                }
+            }
+
+            return $resolved;
+        });
     }
 
     /**

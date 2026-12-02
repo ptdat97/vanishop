@@ -7,9 +7,10 @@ namespace Modules\Storefront\Application\Blocks;
 use Modules\Catalog\Contracts\Data\ProductFilters;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Storefront\Application\ProductViews;
+use Modules\Storefront\Contracts\PrefetchesProductCards;
 use Modules\Storefront\Contracts\StorefrontBlock;
 
-final class ProductGridBlock implements StorefrontBlock
+final class ProductGridBlock implements PrefetchesProductCards, StorefrontBlock
 {
     public function __construct(private readonly ProductViews $products) {}
 
@@ -33,20 +34,31 @@ final class ProductGridBlock implements StorefrontBlock
         ];
     }
 
+    public function productIds(array $config, string $locale): array
+    {
+        return $this->products->productIds(self::filters($config), $locale);
+    }
+
     public function resolve(array $config, string $locale): array
     {
-        $now = now()->getTimestamp();
+        return ['title' => (string) ($config['title'] ?? ''), 'products' => $this->products->forFilters(self::filters($config), $locale)];
+    }
+
+    /**
+     * @param  array<string, mixed>  $config
+     */
+    private static function filters(array $config): ProductFilters
+    {
         $slug = trim((string) ($config['slug'] ?? ''));
         $source = (string) ($config['source'] ?? 'newest');
-        $filters = new ProductFilters(
-            now: $now,
+
+        return new ProductFilters(
+            now: now()->getTimestamp(),
             categorySlug: $source === 'category' && $slug !== '' ? $slug : null,
             collectionSlug: $source === 'collection' && $slug !== '' ? $slug : null,
             perPage: max(1, min(24, (int) ($config['limit'] ?? 8))),
             brandSlugs: $source === 'brand' && $slug !== '' ? [$slug] : [],
         );
-
-        return ['title' => (string) ($config['title'] ?? ''), 'products' => $this->products->forFilters($filters, $locale)];
     }
 
     public function view(): string

@@ -26,6 +26,7 @@ Tầng ghép storefront: Storefront API v1 + Blade, theme, menu, block trang ch�
 | `LinkResolver` | interface | plugin |
 | `LinkType` | interface | tag `vani.storefront.link_types`, plugin |
 | `PageSeo` | interface | plugin |
+| `PrefetchesProductCards` | interface | plugin; khối khai báo trước sản phẩm (0.5.125) |
 | `ProductCards` | interface | plugin |
 | `ScopedBuilderSurface` | interface | tag `vani.storefront.builder_surfaces`, plugin; nội dung riêng từng đối tượng |
 | `SitemapProvider` | interface | tag `vani.storefront.sitemap`, plugin |

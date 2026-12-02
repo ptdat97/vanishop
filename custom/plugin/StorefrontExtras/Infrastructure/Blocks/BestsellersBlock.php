@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Illuminate\Support\Facades\Cache;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Ordering\Contracts\OrderStatistics;
+use Modules\Storefront\Contracts\PrefetchesProductCards;
 use Modules\Storefront\Contracts\StorefrontBlock;
 use Plugin\StorefrontExtras\Infrastructure\Products;
 
@@ -15,7 +16,7 @@ use Plugin\StorefrontExtras\Infrastructure\Products;
  * Bán chạy (đặc tả §3.1): xếp theo số lượng đã bán trong N ngày (đơn huỷ/dòng huỷ không tính), chỉ sản phẩm còn bán;
  * thiếu dữ liệu → bù sản phẩm mới nhất. Danh sách id cache 1 giờ (không phụ thuộc khách).
  */
-final class BestsellersBlock implements StorefrontBlock
+final class BestsellersBlock implements PrefetchesProductCards, StorefrontBlock
 {
     public function __construct(
         private readonly OrderStatistics $statistics,
@@ -41,17 +42,27 @@ final class BestsellersBlock implements StorefrontBlock
         ];
     }
 
+    /**
+     * Khai báo trước (Core dựng thẻ cả trang một lần): `limit` sản phẩm bán chạy đầu, thiếu thì thêm phần bù sản phẩm mới
+     * nhất đúng như `resolve()` sẽ lấy khi mọi sản phẩm bán chạy còn hiển thị.
+     */
+    public function productIds(array $config, string $locale): array
+    {
+        $limit = self::limit($config);
+        $ids = array_slice($this->bestsellerIds($config), 0, $limit);
+
+        return count($ids) < $limit ? [...$ids, ...$this->products->ids('newest', '', $limit + count($ids), $locale)] : $ids;
+    }
+
     public function resolve(array $config, string $locale): array
     {
-        $limit = max(1, min(24, (int) ($config['limit'] ?? 8) ?: 8));
-        $days = in_array((string) ($config['days'] ?? '30'), ['7', '30', '90'], true) ? (int) $config['days'] : 30;
-
-        // Tươi 1 giờ, sau đó trả bản cũ trong lúc tính lại nền (chống dồn tải, §6b L59).
-        $ids = Cache::flexible("vani-extras:bestsellers:{$days}", [3600, 7200], fn (): array => array_column(
-            $this->statistics->topProducts(new DateTimeImmutable("-{$days} days"), new DateTimeImmutable, 60),
-            'product_id',
-        ), ['seconds' => 60]);
-        $products = array_slice($this->products->byIds(array_slice($ids, 0, 60), $locale), 0, $limit);
+        $limit = self::limit($config);
+        $ids = array_slice($this->bestsellerIds($config), 0, 60);
+        // `limit` id đầu trước (đã dựng sẵn); chỉ khi có sản phẩm đã ẩn mới xét tiếp phần còn lại.
+        $products = $this->products->byIds(array_slice($ids, 0, $limit), $locale);
+        if (count($products) < $limit && count($ids) > $limit) {
+            $products = array_slice([...$products, ...$this->products->byIds(array_slice($ids, $limit), $locale)], 0, $limit);
+        }
         if (count($products) < $limit) {
             $taken = array_column($products, 'id');
             foreach ($this->products->from('newest', '', $limit + count($taken), $locale) as $card) {
@@ -62,6 +73,30 @@ final class BestsellersBlock implements StorefrontBlock
         }
 
         return ['title' => (string) ($config['title'] ?? ''), 'products' => $products];
+    }
+
+    /**
+     * @param  array<string, mixed>  $config
+     */
+    private static function limit(array $config): int
+    {
+        return max(1, min(24, (int) ($config['limit'] ?? 8) ?: 8));
+    }
+
+    /**
+     * Tươi 1 giờ, sau đó trả bản cũ trong lúc tính lại nền (chống dồn tải, §6b L59).
+     *
+     * @param  array<string, mixed>  $config
+     * @return list<int>
+     */
+    private function bestsellerIds(array $config): array
+    {
+        $days = in_array((string) ($config['days'] ?? '30'), ['7', '30', '90'], true) ? (int) $config['days'] : 30;
+
+        return array_map('intval', Cache::flexible("vani-extras:bestsellers:{$days}", [3600, 7200], fn (): array => array_column(
+            $this->statistics->topProducts(new DateTimeImmutable("-{$days} days"), new DateTimeImmutable, 60),
+            'product_id',
+        ), ['seconds' => 60]));
     }
 
     public function view(): string

@@ -6,11 +6,13 @@ namespace Modules\Storefront\Testing;
 
 use Closure;
 use Modules\Extension\Contracts\Data\FieldDefinition;
+use Modules\Storefront\Contracts\PrefetchesProductCards;
 use Modules\Storefront\Contracts\StorefrontBlock;
 
 /**
  * Contract test cho StorefrontBlock: mã ổn định + nhãn; fields() là FieldDefinition không trùng khoá; cấu hình mẫu →
- * resolve trả mảng; view tồn tại và render được với dữ liệu đó.
+ * resolve trả mảng; view tồn tại và render được với dữ liệu đó; khối khai báo trước sản phẩm (PrefetchesProductCards) khai
+ * báo đủ mọi thẻ `resolve()` hiện.
  *
  *   StorefrontBlockContract::define('vani.lookbook', fn () => app(LookbookBlock::class), config: ['title' => 'Hè']);
  */
@@ -39,6 +41,42 @@ final class StorefrontBlockContract
 
                 expect($data)->toBeArray()->and(view($instance->view(), $data)->render())->toBeString();
             });
+
+            it('khai báo trước đủ sản phẩm resolve() hiện (nếu khối có thẻ sản phẩm)', function () use ($block, $config): void {
+                $instance = $block();
+                if (! $instance instanceof PrefetchesProductCards) {
+                    expect($instance)->toBeInstanceOf(StorefrontBlock::class);
+
+                    return;
+                }
+                $declared = $instance->productIds($config, 'vi');
+
+                expect($declared)->each->toBeInt()
+                    ->and(array_values(array_diff(StorefrontBlockContract::cardIds($instance->resolve($config, 'vi')), $declared)))->toBe([]);
+            });
         });
+    }
+
+    /**
+     * Id của các thẻ sản phẩm trong dữ liệu khối (mảng có `id` và `price_hidden`, ở bất kỳ độ sâu nào).
+     *
+     * @param  array<mixed>  $data
+     * @return list<int>
+     */
+    public static function cardIds(array $data): array
+    {
+        $ids = [];
+        foreach ($data as $value) {
+            if (! is_array($value)) {
+                continue;
+            }
+            if (isset($value['id']) && array_key_exists('price_hidden', $value)) {
+                $ids[] = (int) $value['id'];
+            } else {
+                $ids = [...$ids, ...self::cardIds($value)];
+            }
+        }
+
+        return $ids;
     }
 }

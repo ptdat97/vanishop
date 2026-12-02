@@ -27,21 +27,46 @@ final class Products
     {
         $limit = max(1, min(24, $limit));
         if ($source === 'ids') {
-            $ids = array_values(array_filter(array_map('intval', preg_split('/[\s,]+/', $value) ?: []), fn (int $id): bool => $id > 0));
-
-            return $this->cards->forIds(array_slice($ids, 0, $limit), $locale);
+            return $this->cards->forIds(self::pickedIds($value, $limit), $locale);
         }
 
+        // Chỉ tìm id rồi dựng thẻ (Core 0.5.100) — không đếm tổng, không facet, không nạp sản phẩm hai lần.
+        return $this->cards->forFilters(self::filters($source, $value, $limit), $locale);
+    }
+
+    /**
+     * Id sản phẩm {@see self::from()} sẽ hiện — khai báo trước để Core dựng thẻ của cả trang một lần (Core 0.5.124).
+     *
+     * @return list<int>
+     */
+    public function ids(string $source, string $value, int $limit, string $locale): array
+    {
+        $limit = max(1, min(24, $limit));
+
+        return $source === 'ids' ? self::pickedIds($value, $limit) : $this->cards->productIds(self::filters($source, $value, $limit), $locale);
+    }
+
+    /**
+     * @return list<int>
+     */
+    private static function pickedIds(string $value, int $limit): array
+    {
+        $ids = array_values(array_filter(array_map('intval', preg_split('/[\s,]+/', $value) ?: []), fn (int $id): bool => $id > 0));
+
+        return array_slice($ids, 0, $limit);
+    }
+
+    private static function filters(string $source, string $value, int $limit): ProductFilters
+    {
         $value = trim($value);
 
-        // Chỉ tìm id rồi dựng thẻ (Core 0.5.100) — không đếm tổng, không facet, không nạp sản phẩm hai lần.
-        return $this->cards->forFilters(new ProductFilters(
+        return new ProductFilters(
             now: now()->getTimestamp(),
             categorySlug: $source === 'category' && $value !== '' ? $value : null,
             collectionSlug: $source === 'collection' && $value !== '' ? $value : null,
             perPage: $limit,
             brandSlugs: $source === 'brand' && $value !== '' ? [$value] : [],
-        ), $locale);
+        );
     }
 
     /**

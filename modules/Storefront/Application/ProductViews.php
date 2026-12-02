@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Storefront\Application;
 
+use Closure;
 use Modules\Cart\Contracts\Data\CartSettings;
 use Modules\Catalog\Contracts\CatalogReader;
 use Modules\Catalog\Contracts\Data\ProductFilters;
@@ -20,6 +21,7 @@ use Modules\Shared\Support\MoneyFormatter;
 use Modules\Storefront\Contracts\CustomerProductPrices;
 use Modules\Storefront\Contracts\ProductCards;
 use Modules\Tenancy\Contracts\Settings;
+use Throwable;
 
 /**
  * Ghép dữ liệu sản phẩm cho storefront từ các module Core qua contract (Catalog + Pricing + Inventory).
@@ -40,7 +42,11 @@ final class ProductViews implements CustomerProductPrices, ProductCards
         private readonly Settings $settings,
         private readonly Extensions $extensions,
         private readonly CustomerGroupDirectory $groups,
+        private readonly ProductCardBatch $batch,
     ) {}
+
+    /** Trần số thẻ dựng trước cho một trang (30 khối × tối đa 24 sản phẩm thì phần vượt dựng khi khối cần). */
+    private const MAX_PREFETCH = 240;
 
     /**
      * @return array{items: list<array<string, mixed>>, total: int, page: int, per_page: int, facets: array<string, mixed>, filters: list<array<string, mixed>>, sortable_by_price: bool}
@@ -62,7 +68,39 @@ final class ProductViews implements CustomerProductPrices, ProductCards
 
     public function forFilters(ProductFilters $filters, string $locale): array
     {
-        return $this->forIds($this->catalog->productIds($this->withoutHiddenPrice($filters), $locale), $locale);
+        return $this->forIds($this->productIds($filters, $locale), $locale);
+    }
+
+    public function productIds(ProductFilters $filters, string $locale): array
+    {
+        $filters = $this->withoutHiddenPrice($filters);
+
+        return $this->batch->ids($filters, $locale, fn (): array => $this->catalog->productIds($filters, $locale));
+    }
+
+    /**
+     * Dựng thẻ của mọi khối trên trang một lần (§6b L66): `$declare` trả id các khối sẽ cần (id theo bộ lọc tìm trong
+     * lúc này được nhớ), Core dựng thẻ cho cả danh sách, rồi trong `$render` `forIds()`/`forFilters()` lấy thẻ đã dựng —
+     * chỉ dựng thêm id chưa khai báo. Dựng trước lỗi thì bỏ qua: khối tự dựng như khi không có lô.
+     *
+     * @template T
+     *
+     * @param  Closure(): list<int>  $declare
+     * @param  Closure(): T  $render
+     * @return T
+     */
+    public function prefetching(string $locale, Closure $declare, Closure $render): mixed
+    {
+        return $this->batch->open($locale, function () use ($locale, $declare, $render): mixed {
+            $productIds = $declare();
+            try {
+                $this->fill(array_slice(array_values(array_unique($productIds)), 0, self::MAX_PREFETCH), $locale);
+            } catch (Throwable $exception) {
+                report($exception);
+            }
+
+            return $render();
+        });
     }
 
     /**
@@ -84,10 +122,28 @@ final class ProductViews implements CustomerProductPrices, ProductCards
 
     public function forIds(array $productIds, string $locale): array
     {
-        $now = now()->getTimestamp();
         $ids = array_slice($productIds, 0, self::MAX_IDS);
+        if (! $this->batch->active($locale)) {
+            $now = now()->getTimestamp();
 
-        return $this->cards($this->catalog->productsByIds($ids, $locale, $now), $now);
+            return $this->cards($this->catalog->productsByIds($ids, $locale, $now), $now);
+        }
+        $this->fill($ids, $locale);
+
+        return $this->batch->cards($ids);
+    }
+
+    /**
+     * @param  list<int>  $productIds
+     */
+    private function fill(array $productIds, string $locale): void
+    {
+        $missing = $this->batch->missing($productIds);
+        if ($missing === []) {
+            return;
+        }
+        $now = now()->getTimestamp();
+        $this->batch->put($missing, $this->cards($this->catalog->productsByIds($missing, $locale, $now), $now));
     }
 
     /**

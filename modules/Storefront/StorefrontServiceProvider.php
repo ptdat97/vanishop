@@ -41,6 +41,7 @@ use Modules\Storefront\Application\NativeCustomerSignIn;
 use Modules\Storefront\Application\PageCache\PageCacheStore;
 use Modules\Storefront\Application\PopularSearches;
 use Modules\Storefront\Application\PriceVisibility;
+use Modules\Storefront\Application\ProductCardBatch;
 use Modules\Storefront\Application\ProductViews;
 use Modules\Storefront\Application\Seo\PageAlternates;
 use Modules\Storefront\Application\Seo\SitemapFilesCache;
@@ -93,6 +94,7 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
     public function register(): void
     {
         $this->app->scoped(BuilderEngine::class);
+        $this->app->scoped(ProductCardBatch::class);
         $this->app->singleton(StorefrontRouteMiddleware::class, fn (): StorefrontRouteMiddleware => new StorefrontRouteMiddleware(
             api: ['api', 'vani.first-party-session', 'throttle:storefront-api', 'vani.storefront-context', 'vani.maintenance'],
             page: ['web', 'vani.storefront-context:{locale}', 'vani.customer-session', 'vani.theme', 'vani.maintenance'],
