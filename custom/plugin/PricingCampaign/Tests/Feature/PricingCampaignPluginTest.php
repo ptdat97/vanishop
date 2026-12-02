@@ -103,7 +103,10 @@ it('storefront: trang sản phẩm có đếm ngược và suất còn lại, tr
         ->assertJsonPath('data.0.running', true)->assertJsonPath('data.0.products.0.id', $this->s->product_id);
     StorefrontApiContract::assertResponse($this->getJson("/api/storefront/v1/x/vani-pricing-campaign/products/{$this->s->product_id}"), $pluginDir, '/products/{product}', 'GET')
         ->assertJsonPath('data.remaining', 10)->assertJsonPath('data.per_customer', 2);
-    expect(app(CampaignBlock::class)->resolve(['campaign' => '0'], 'vi')['campaign']['label'])->toBe('Flash sale');
+    $block = app(CampaignBlock::class)->resolve(['campaign' => '0'], 'vi');
+    expect($block['campaign']['label'])->toBe('Flash sale')
+        // khai báo trước đúng sản phẩm khối hiện (Core dựng thẻ cả trang một lần)
+        ->and(app(CampaignBlock::class)->productIds(['campaign' => '0'], 'vi'))->toBe(array_column($block['campaign']['products'], 'id'));
 
     // Chỉ chạy khung 01:00–02:00 hằng ngày (giờ cửa hàng) → ngoài khung.
     $campaign = PricingCampaign::query()->sole();

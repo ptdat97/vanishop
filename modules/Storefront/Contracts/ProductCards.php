@@ -32,7 +32,7 @@ interface ProductCards
     public function forFilters(ProductFilters $filters, string $locale): array;
 
     /**
-     * Id sản phẩm `forFilters()` sẽ hiện, theo đúng thứ tự (0.5.124) — cho `PrefetchesProductCards::productIds()`. Khi
+     * Id sản phẩm `forFilters()` sẽ hiện, theo đúng thứ tự (0.5.125) — cho `PrefetchesProductCards::productIds()`. Khi
      * trang đang dựng thẻ theo lô, `forFilters()` cùng bộ lọc dùng lại kết quả này.
      *
      * @return list<int>

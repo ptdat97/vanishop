@@ -8,11 +8,14 @@ use Modules\Catalog\Contracts\CatalogLookup;
 use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Shared\Support\LocalizedUrls;
+use Modules\Storefront\Contracts\PrefetchesProductCards;
 use Modules\Storefront\Contracts\StorefrontBlock;
 use Plugin\StorefrontExtras\Infrastructure\Products;
 
-final class FeaturedCollectionBlock implements StorefrontBlock
+final class FeaturedCollectionBlock implements PrefetchesProductCards, StorefrontBlock
 {
+    private const PRODUCTS = 2;
+
     public function __construct(
         private readonly CatalogLookup $catalog,
         private readonly MediaDirectory $media,
@@ -41,10 +44,16 @@ final class FeaturedCollectionBlock implements StorefrontBlock
         ];
     }
 
+    public function productIds(array $config, string $locale): array
+    {
+        $collection = $this->collection($config, $locale);
+
+        return $collection === null ? [] : $this->products->ids('collection', $collection['slug'], self::PRODUCTS, $locale);
+    }
+
     public function resolve(array $config, string $locale): array
     {
-        $id = (int) ($config['collection'] ?? 0);
-        $collection = $id > 0 ? ($this->catalog->visible('collection', [$id], $locale)[$id] ?? null) : null;
+        $collection = $this->collection($config, $locale);
         $imageId = (int) ($config['image'] ?? 0);
         $media = $collection !== null && $imageId > 0 ? ($this->media->find([$imageId])[$imageId] ?? null) : null;
         $image = $media === null ? null : ['url' => $media->urlFor(800), 'srcset' => $media->srcset(), 'width' => $media->width, 'height' => $media->height];
@@ -55,12 +64,25 @@ final class FeaturedCollectionBlock implements StorefrontBlock
             'description' => trim((string) ($config['description'] ?? '')),
             'image' => $image,
             'alt' => trim((string) ($config['image_alt'] ?? '')),
-            'products' => $collection === null ? [] : $this->products->from('collection', $collection['slug'], 2, $locale),
+            'products' => $collection === null ? [] : $this->products->from('collection', $collection['slug'], self::PRODUCTS, $locale),
         ];
     }
 
     public function view(): string
     {
         return 'vani-storefront-extras::blocks.featured-collection';
+    }
+
+    /**
+     * Bộ sưu tập đang hiển thị (khai báo và `resolve()` cùng gọi; mỗi lần một truy vấn nhỏ theo id).
+     *
+     * @param  array<string, mixed>  $config
+     * @return array<string, mixed>|null
+     */
+    private function collection(array $config, string $locale): ?array
+    {
+        $id = (int) ($config['collection'] ?? 0);
+
+        return $id > 0 ? ($this->catalog->visible('collection', [$id], $locale)[$id] ?? null) : null;
     }
 }

@@ -22,6 +22,7 @@ use Plugin\Bundles\BundlesServiceProvider;
 use Plugin\Bundles\Domain\BundleConfig;
 use Plugin\Bundles\Domain\BundleMath;
 use Plugin\Bundles\Persistence\Bundle;
+use Plugin\Bundles\Persistence\BundleItem;
 
 /**
  * Dữ liệu hiển thị combo ở storefront: thẻ sản phẩm của từng món (Core ProductCards), biến thể để khách chọn size/màu,
@@ -82,6 +83,17 @@ final class BundlePresenter
             ->where(fn (Builder $query) => $query->whereNull('starts_at')->orWhere('starts_at', '<=', $now))
             ->where(fn (Builder $query) => $query->whereNull('ends_at')->orWhere('ends_at', '>', $now))
             ->orderBy('position')->orderBy('id');
+    }
+
+    /**
+     * Id sản phẩm của combo `find()` sẽ hiện — khối khai báo trước cho Core dựng thẻ cả trang một lần (Core 0.5.125). Chỉ
+     * đọc cột product_id; combo hết hạn thì khai báo thừa, không sao.
+     *
+     * @return list<int>
+     */
+    public function productIds(int $bundleId): array
+    {
+        return array_map('intval', BundleItem::query()->where('bundle_id', $bundleId)->orderBy('id')->pluck('product_id')->all());
     }
 
     /** @return array<string, mixed>|null */

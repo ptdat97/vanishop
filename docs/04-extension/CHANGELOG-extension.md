@@ -6,6 +6,10 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.126 — 2026-12-02 · Extension API 1.60.0 (không đổi)
+
+- Các khối còn lại có thẻ sản phẩm cài `PrefetchesProductCards`: `vani.storefront-extras` 1.9.1 (bộ sưu tập nổi bật), `vani.pricing-campaign` 0.1.7 (khối chiến dịch — dùng lại danh sách chiến dịch đã nạp, không thêm truy vấn), `vani.bundles` 1.5.0 (khối combo — một truy vấn nhẹ lấy id sản phẩm của combo). Cả ba cần Extension API ^1.60.
+
 ## 0.5.125 — 2026-12-02 · Extension API 1.60.0
 
 - `Storefront\Contracts\PrefetchesProductCards` mới: `StorefrontBlock` có thẻ sản phẩm khai báo trước `productIds(array $config, string $locale): list<int>`; Core dựng thẻ của mọi khối trên trang một lần trước khi gọi `resolve()` (§6b L66). Không bắt buộc — khối không cài vẫn chạy như cũ.

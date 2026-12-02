@@ -6,11 +6,12 @@ namespace Plugin\Bundles\Infrastructure;
 
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Shared\Support\StoreLocale;
+use Modules\Storefront\Contracts\PrefetchesProductCards;
 use Modules\Storefront\Contracts\StorefrontBlock;
 use Plugin\Bundles\Persistence\Bundle;
 
 /** Block "Combo sản phẩm" cho Builder Engine (trang chủ, bộ sưu tập, slot): hiện một combo đã chọn. */
-final class BundleBlock implements StorefrontBlock
+final class BundleBlock implements PrefetchesProductCards, StorefrontBlock
 {
     public const TYPE = 'bundle';
 
@@ -37,6 +38,11 @@ final class BundleBlock implements StorefrontBlock
             FieldDefinition::string('title', __('vani-bundles::texts.block_title'), max: 120),
             FieldDefinition::select('bundle', __('vani-bundles::texts.block_bundle'), $choices, required: true),
         ];
+    }
+
+    public function productIds(array $config, string $locale): array
+    {
+        return is_numeric($config['bundle'] ?? null) ? $this->presenter->productIds((int) $config['bundle']) : [];
     }
 
     public function resolve(array $config, string $locale): array

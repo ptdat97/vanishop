@@ -35,7 +35,7 @@ final class Products
     }
 
     /**
-     * Id sản phẩm {@see self::from()} sẽ hiện — khai báo trước để Core dựng thẻ của cả trang một lần (Core 0.5.124).
+     * Id sản phẩm {@see self::from()} sẽ hiện — khai báo trước để Core dựng thẻ của cả trang một lần (Core 0.5.125).
      *
      * @return list<int>
      */

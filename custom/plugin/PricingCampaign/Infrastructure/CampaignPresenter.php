@@ -158,6 +158,31 @@ final class CampaignPresenter
     }
 
     /**
+     * Id sản phẩm `find()` sẽ dựng thẻ — khối khai báo trước cho Core dựng thẻ cả trang một lần (Core 0.5.125). Danh sách
+     * chiến dịch đã nạp được dùng lại, không thêm truy vấn.
+     *
+     * @return list<int>
+     */
+    public function productIds(int $id, int $now, int $limit = 8): array
+    {
+        foreach ($this->active($now) as $campaign) {
+            if (($id === 0 && $campaign->isRunningAt($now)) || $campaign->id === $id) {
+                return $this->campaignProductIds($campaign, $limit);
+            }
+        }
+
+        return [];
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function campaignProductIds(PricingCampaign $campaign, int $limit): array
+    {
+        return array_map('intval', array_slice($campaign->items->pluck('product_id')->all(), 0, $limit));
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function campaign(PricingCampaign $campaign, string $locale, int $now, int $limit = ProductCards::MAX_IDS): array
@@ -183,7 +208,7 @@ final class CampaignPresenter
             'limit' => $status?->limit,
             'sold' => $status === null ? 0 : $status->sold,
             'remaining' => $status?->remaining(),
-            'products' => $this->cards->forIds(array_slice($campaign->items->pluck('product_id')->all(), 0, $limit), $locale),
+            'products' => $this->cards->forIds($this->campaignProductIds($campaign, $limit), $locale),
         ];
     }
 

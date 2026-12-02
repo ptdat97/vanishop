@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Plugin\PricingCampaign\Infrastructure;
 
 use Modules\Extension\Contracts\Data\FieldDefinition;
+use Modules\Storefront\Contracts\PrefetchesProductCards;
 use Modules\Storefront\Contracts\StorefrontBlock;
 use Plugin\PricingCampaign\Persistence\PricingCampaign;
 use Plugin\PricingCampaign\PricingCampaignServiceProvider;
 
 /** Block Builder "Chiến dịch giá": một chiến dịch, hoặc tự động chọn chiến dịch đang chạy ưu tiên cao nhất. */
-final class CampaignBlock implements StorefrontBlock
+final class CampaignBlock implements PrefetchesProductCards, StorefrontBlock
 {
     public const TYPE = 'pricing_campaign';
 
@@ -40,9 +41,14 @@ final class CampaignBlock implements StorefrontBlock
         ];
     }
 
+    public function productIds(array $config, string $locale): array
+    {
+        return $this->presenter->productIds((int) ($config['campaign'] ?? 0), now()->getTimestamp(), self::limit($config));
+    }
+
     public function resolve(array $config, string $locale): array
     {
-        $limit = max(1, min(24, (int) ($config['limit'] ?? 8) ?: 8));
+        $limit = self::limit($config);
 
         return [
             'title' => (string) ($config['title'] ?? ''),
@@ -54,5 +60,13 @@ final class CampaignBlock implements StorefrontBlock
     public function view(): string
     {
         return 'vani-pricing-campaign::blocks.campaign';
+    }
+
+    /**
+     * @param  array<string, mixed>  $config
+     */
+    private static function limit(array $config): int
+    {
+        return max(1, min(24, (int) ($config['limit'] ?? 8) ?: 8));
     }
 }
