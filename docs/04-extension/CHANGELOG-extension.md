@@ -11,6 +11,7 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 - `Cart\Contracts\CartLineUpdater::updateLineWithDetails(CartKey, int $lineId, int $quantity): CartLineUpdate` mới (dữ liệu `CartLineUpdate`: giỏ sau khi đổi, dòng, số lượng trước khi đổi; 0 = xoá dòng như `CartLineRemover`): đổi số lượng trên giỏ Blade không còn dựng giỏ trước khi sửa chỉ để lấy số lượng cũ (§6b L96). `CartLineRemover` (thêm ở 0.5.132, chưa ghi) cũng nằm trong public API.
 - Mọi thao tác sửa giỏ (`Carts::addLine`, `updateLine`, `select`…) khoá và kiểm quyền giỏ trong cùng một lần đọc (`FOR UPDATE`): giỏ không tồn tại/sai token trong lúc sửa ném `CartRejected::notFound` (trước đó có thể là `ModelNotFoundException`).
 - Giỏ Blade: thêm vào giỏ, đổi số lượng, chọn dòng trả JSON từ giỏ vừa sửa — không đọc lại giỏ của khách và giỏ theo `public_id`.
+- `vani.coupon-code` 0.1.5: không đặt hạn cache trang theo mốc mã công khai khi cache trang tắt. `vani.storefront-extras` 1.9.2: bỏ khối "Đã xem" và thanh "Đã xem" ở giỏ (chuyển sang plugin riêng). Hai plugin đổi code mà chưa tăng version.
 
 ## 0.5.132 — 2026-12-02 · Extension API 1.65.0
 
