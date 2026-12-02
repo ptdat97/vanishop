@@ -177,6 +177,10 @@ final class CouponPresenter
     /** Trang có danh sách mã: bản cache hết hạn khi mã công khai bắt đầu hoặc kết thúc. */
     private function limitPageCache(int $now): void
     {
+        if (config('vanishop.storefront.page_cache.mode') === 'off') {
+            return;
+        }
+
         $next = null;
         foreach ($this->publicCoupons() as $coupon) {
             foreach ([$coupon->starts_at, $coupon->ends_at] as $at) {

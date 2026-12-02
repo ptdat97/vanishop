@@ -2,11 +2,13 @@
 
 use Illuminate\Support\Facades\Event;
 use Modules\Cart\Application\CartViewBuilder;
+use Modules\Cart\Contracts\CartLineRemover;
 use Modules\Cart\Contracts\CartRejected;
 use Modules\Cart\Contracts\Carts;
 use Modules\Cart\Contracts\Data\CartKey;
 use Modules\Cart\Events\CartUpdated;
 use Modules\Cart\Persistence\Models\Cart;
+use Modules\Cart\Persistence\Models\CartLine;
 use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Extension\Facades\Hook;
@@ -95,6 +97,31 @@ it('sửa số lượng, xoá bằng số lượng 0; giảm số lượng luôn
         ->and(rejectedCode(fn () => $this->carts->updateLine($key, $lineId, 11)))->toBe('cart.quantity_limit')
         ->and($this->carts->updateLine($key, $lineId, 0)->lines)->toBe([])
         ->and(rejectedCode(fn () => $this->carts->removeLine($key, $lineId)))->toBe('cart.line_not_found');
+});
+
+it('xóa một dòng thì cập nhật lại tình trạng tồn của các dòng cùng variant', function () {
+    $key = $this->carts->create('VND')->key;
+    $this->carts->addLine($key, $this->m->id, 1);
+    $cart = Cart::query()->where('public_id', $key->publicId)->firstOrFail();
+    $removed = CartLine::query()->where('cart_id', $cart->id)->firstOrFail();
+    $removed->update(['options_hash' => 'option-one']);
+    CartLine::query()->create([
+        'cart_id' => $cart->id,
+        'variant_id' => $this->m->id,
+        'options_hash' => 'option-two',
+        'quantity' => 1,
+        'selected' => true,
+        'unit_price_snapshot' => 500_000,
+        'meta' => [],
+    ]);
+    I::stock($this->warehouse, $this->m->id, 1);
+    cartTestsNewRequest();
+
+    $result = app(CartLineRemover::class)->removeLineWithDetails($key, $removed->id);
+
+    expect($result->removedLine->id)->toBe($removed->id)
+        ->and($result->cart->lines)->toHaveCount(1)
+        ->and($result->cart->lines[0]->issues)->toBe([]);
 });
 
 it('báo giá đổi, hết hàng, ngừng bán trên dòng giỏ; subtotal bỏ dòng không bán được', function () {

@@ -7,6 +7,8 @@ namespace Modules\Shared;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Database\DatabaseManager;
 use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
@@ -14,6 +16,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Session;
 use Illuminate\Validation\Factory as ValidationFactory;
 use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
 use Modules\Shared\Application\PageCache\RequestPageTags;
@@ -29,6 +32,7 @@ use Modules\Shared\Http\Middleware\FirstPartySession;
 use Modules\Shared\Http\Middleware\ResolveStorefrontContext;
 use Modules\Shared\Http\RateLimits;
 use Modules\Shared\Support\CompiledPhpFiles;
+use Modules\Shared\Support\DatabaseSessionHandler;
 use Modules\Shared\Support\ExternalCalls;
 use Modules\Shared\Support\ModuleServiceProvider;
 use Modules\Shared\Support\MoneyFormatter;
@@ -59,6 +63,17 @@ final class SharedServiceProvider extends ModuleServiceProvider
 
     public function boot(Router $router): void
     {
+        Session::extend('database', function (Application $app): DatabaseSessionHandler {
+            $config = $app->make('config');
+
+            return new DatabaseSessionHandler(
+                $app->make(DatabaseManager::class)->connection($config->get('session.connection')),
+                $config->get('session.table'),
+                (int) $config->get('session.lifetime'),
+                $app,
+            );
+        });
+
         $router->aliasMiddleware('vani.storefront-context', ResolveStorefrontContext::class);
         $router->aliasMiddleware('vani.first-party-session', FirstPartySession::class);
         // Tên trường dễ đọc cho khoá lồng nhau (translations.vi.name, cells.0.sku) trong thông báo validation.

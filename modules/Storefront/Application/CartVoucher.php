@@ -75,9 +75,9 @@ final class CartVoucher
      *
      * @return array{code: ?string, discount: array<string, mixed>, total: array<string, mixed>, rejection: null}|null
      */
-    public function preview(CartKey $cart, bool $includeAutomatic = false): ?array
+    public function preview(CartKey $cart, bool $includeAutomatic = false, ?CartView $view = null): ?array
     {
-        $codes = $this->carts->view($cart)->voucherCodes;
+        $codes = ($view ?? $this->carts->view($cart))->voucherCodes;
         if ($codes === [] && ! $includeAutomatic) {
             return null;
         }

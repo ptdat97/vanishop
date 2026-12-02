@@ -24,6 +24,9 @@ final class CartViewBuilder
     /** @var array<string, CartView> giỏ đã dựng trong request (scoped), theo trạng thái giỏ */
     private array $built = [];
 
+    /** @var array<int, array<int, int>> tồn kho theo snapshot CartView */
+    private array $stockByView = [];
+
     public function __construct(
         private readonly CatalogReader $catalog,
         private readonly PriceResolver $prices,
@@ -104,7 +107,66 @@ final class CartViewBuilder
             );
         }
 
-        return $this->built[self::key($cart, $locale, $now)] = new CartView($cart->public_id, $cart->status->value, $cart->currency_code, $views, $subtotal, $itemCount, (array) ($cart->voucher_codes ?? []));
+        $view = new CartView($cart->public_id, $cart->status->value, $cart->currency_code, $views, $subtotal, $itemCount, (array) ($cart->voucher_codes ?? []));
+        $this->built[self::key($cart, $locale, $now)] = $view;
+        $this->stockByView[spl_object_id($view)] = $stock;
+
+        return $view;
+    }
+
+    /**
+     * Reuses catalog and price data while recalculating stock issues for the remaining quantities.
+     */
+    public function withoutLine(Cart $cart, CartView $view, int $lineId, string $locale, int $now): CartView
+    {
+        $stock = $this->stockByView[spl_object_id($view)] ?? throw new \LogicException('The cart view has no stock snapshot.');
+        $lines = array_values(array_filter($view->lines, fn (CartLineView $line): bool => $line->id !== $lineId));
+        if (count($lines) === count($view->lines)) {
+            throw new \LogicException('The cart view does not contain the removed line.');
+        }
+
+        $variantQuantities = [];
+        foreach ($lines as $line) {
+            $variantQuantities[$line->variantId] = ($variantQuantities[$line->variantId] ?? 0) + $line->quantity;
+        }
+
+        $lines = array_map(function (CartLineView $line) use ($stock, $variantQuantities): CartLineView {
+            $issues = array_values(array_filter($line->issues, fn (string $issue): bool => $issue !== CartLineView::ISSUE_INSUFFICIENT_STOCK));
+            if ($line->variant !== null && ($stock[$line->variantId] ?? 0) < $variantQuantities[$line->variantId]) {
+                $position = array_search(CartLineView::ISSUE_PRICE_CHANGED, $issues, true);
+                array_splice($issues, $position === false ? count($issues) : $position, 0, [CartLineView::ISSUE_INSUFFICIENT_STOCK]);
+            }
+
+            return new CartLineView(
+                id: $line->id,
+                variantId: $line->variantId,
+                quantity: $line->quantity,
+                variant: $line->variant,
+                unitPrice: $line->unitPrice,
+                compareAt: $line->compareAt,
+                snapshotPrice: $line->snapshotPrice,
+                lineTotal: $line->lineTotal,
+                issues: $issues,
+                options: $line->options,
+                priceListCode: $line->priceListCode,
+                selected: $line->selected,
+            );
+        }, $lines);
+
+        $subtotal = Money::zero($cart->currency_code);
+        $itemCount = 0;
+        foreach ($lines as $line) {
+            if ($line->lineTotal !== null && $line->variant !== null) {
+                $subtotal = $subtotal->add($line->lineTotal);
+                $itemCount += $line->quantity;
+            }
+        }
+
+        $updated = new CartView($cart->public_id, $cart->status->value, $cart->currency_code, $lines, $subtotal, $itemCount, $view->voucherCodes);
+        $this->built[self::key($cart, $locale, $now)] = $updated;
+        $this->stockByView[spl_object_id($updated)] = $stock;
+
+        return $updated;
     }
 
     /**

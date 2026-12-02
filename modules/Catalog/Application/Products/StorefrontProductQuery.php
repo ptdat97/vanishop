@@ -41,6 +41,9 @@ final class StorefrontProductQuery
     /** @var array<int, Brand> */
     private array $brands = [];
 
+    /** @var array<int, Product> Sản phẩm đã nạp chi tiết, dùng lại khi dựng giỏ trong cùng request. */
+    private array $detailedProducts = [];
+
     /** @var array<int, OptionType> */
     private array $optionTypes = [];
 
@@ -135,6 +138,8 @@ final class StorefrontProductQuery
             return null;
         }
 
+        $this->detailedProducts[(int) $product->id] = $product;
+
         return [
             // Swatch của thẻ (`colors`) thay bằng trục chọn `options` ở trang chi tiết.
             ...array_diff_key($this->summary($product, $locale), ['colors' => true]),
@@ -179,14 +184,26 @@ final class StorefrontProductQuery
     {
         $at = new \DateTimeImmutable("@{$now}");
         $defaultWeight = DefaultWeight::grams($this->settings);
+        $variantIds = array_values(array_unique(array_map('intval', $variantIds)));
+        $variants = $this->detailedVariants($variantIds);
+        $missingVariantIds = array_values(array_diff($variantIds, $variants->modelKeys()));
 
-        return Variant::query()
-            // Không nạp `product.options.type`: thứ tự trục chỉ cần `option_type_id`; loại (kèm bản dịch) đã có qua giá trị.
-            ->with(['product.translations', 'product.brand', 'gallery.media.poster', 'optionValues.type.translations', 'optionValues.translations', 'product.options', 'product.optionValues'])
-            ->whereIn('id', $variantIds)
-            ->where('status', VariantStatus::Active)
-            ->get()
-            ->filter(fn (Variant $variant): bool => PublishWindow::isVisible($variant->product->status, $variant->product->publishWindow(), $at))
+        if ($missingVariantIds !== []) {
+            $variants = new EloquentCollection([
+                ...$variants->all(),
+                ...Variant::query()
+                    // Không nạp `product.options.type`: thứ tự trục chỉ cần `option_type_id`; loại (kèm bản dịch) đã có qua giá trị.
+                    ->with(['product.translations', 'product.brand', 'gallery.media.poster', 'optionValues.type.translations', 'optionValues.translations', 'product.options', 'product.optionValues'])
+                    ->whereIn('id', $missingVariantIds)
+                    ->where('status', VariantStatus::Active)
+                    ->get()
+                    ->all(),
+            ]);
+        }
+
+        return $variants
+            ->filter(fn (Variant $variant): bool => $variant->status === VariantStatus::Active
+                && PublishWindow::isVisible($variant->product->status, $variant->product->publishWindow(), $at))
             ->mapWithKeys(fn (Variant $variant): array => [$variant->id => new SellableVariant(
                 id: $variant->id,
                 brandId: $variant->product->brand_id,
@@ -201,6 +218,48 @@ final class StorefrontProductQuery
                 options: VariantOptions::present($variant, $locale),
             )])
             ->all();
+    }
+
+    /**
+     * Dùng lại sản phẩm và biến thể đã nạp ở trang chi tiết để dựng giỏ mà không truy vấn lại các quan hệ.
+     *
+     * @param  list<int>  $variantIds
+     * @return EloquentCollection<int, Variant>
+     */
+    private function detailedVariants(array $variantIds): EloquentCollection
+    {
+        $wanted = array_fill_keys($variantIds, true);
+        $variants = new EloquentCollection;
+
+        foreach ($this->detailedProducts as $product) {
+            $productVariants = $product->variants->filter(fn (Variant $variant): bool => isset($wanted[(int) $variant->id]));
+            if ($productVariants->isEmpty()) {
+                continue;
+            }
+
+            $types = $product->options->mapWithKeys(fn (ProductOption $option): array => [$option->option_type_id => $option->type]);
+            $values = $product->optionValues->mapWithKeys(fn (ProductOptionValue $optionValue): array => [$optionValue->option_value_id => $optionValue->value]);
+
+            foreach ($productVariants as $variant) {
+                $variant->setRelation('product', $product);
+                $optionValues = $variant->optionValues->map(function (OptionValue $optionValue) use ($types, $values): OptionValue {
+                    $loaded = $values->get($optionValue->id);
+                    if ($loaded === null) {
+                        return $optionValue;
+                    }
+
+                    $loaded->setRelation('type', $types->get($loaded->option_type_id));
+
+                    return $loaded;
+                });
+                $optionValues = new EloquentCollection($optionValues->all());
+                $optionValues->loadMissing(['type.translations', 'translations']);
+                $variant->setRelation('optionValues', $optionValues);
+                $variants->push($variant);
+            }
+        }
+
+        return $variants;
     }
 
     /**

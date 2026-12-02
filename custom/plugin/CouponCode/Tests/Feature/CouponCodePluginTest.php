@@ -222,6 +222,21 @@ it('cache trang: danh sách mã công khai tra một lần cho các trang; nhân
     expect($couponReads($this->s->product->slug, true, 'DAM10'))->toBe(1);
 });
 
+it('tắt cache trang: mã công khai không bị đọc lại để tính hạn cache', function () {
+    config(['vanishop.storefront.page_cache.mode' => 'off']);
+    manageCoupons($this);
+    $this->post($this->base, couponPayload(['scope_type' => 'products', 'scope_values' => [$this->s->product_id]]))->assertSessionHasNoErrors();
+    auth('staff')->logout();
+    $slug = $this->s->product->slug;
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+
+    $this->get(route('storefront.product', $slug))->assertOk()->assertSee('data-vani-coupon-copy="GIAM10"', false);
+
+    $reads = count(array_filter(array_column(DB::getQueryLog(), 'query'), fn (string $sql): bool => str_contains($sql, 'from "plg_coupons"')));
+    expect($reads)->toBe(1);
+});
+
 it('cache trang: mã hẹn giờ hiện trên trang sản phẩm đúng lúc bắt đầu', function () {
     config(['vanishop.storefront.page_cache.mode' => 'app']);
     manageCoupons($this);

@@ -12,6 +12,8 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ViewErrorBag;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Modules\Inventory\Contracts\AvailabilityReader;
+use Modules\Shared\Context\ReadOnlyRequest;
 use Modules\Shared\Http\SessionlessRoutes;
 use Modules\Storefront\Application\PageCache\CachedResponses;
 use Symfony\Component\HttpFoundation\Response;
@@ -54,6 +56,8 @@ final class PublicPageCache
     public function __construct(
         private readonly Router $router,
         private readonly CachedResponses $responses,
+        private readonly AvailabilityReader $availability,
+        private readonly ReadOnlyRequest $readOnly,
     ) {}
 
     public static function mode(): string
@@ -89,10 +93,13 @@ final class PublicPageCache
     {
         $customerSession = $this->router->getMiddleware()['vani.customer-session'];
 
-        $response = (new Pipeline(app()))
+        $run = fn (): Response => (new Pipeline(app()))
             ->send($request)
             ->through([StartSession::class, ShareErrorsFromSession::class, $customerSession])
             ->then($next);
+        $response = $request->isMethodSafe()
+            ? $this->readOnly->run(fn (): Response => $this->availability->readOnly($run))
+            : $run();
         $response->headers->set('Cache-Control', 'private, no-store');
 
         return $response;

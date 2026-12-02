@@ -18,6 +18,7 @@ use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Shared\Context\Actor;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Context\ReadOnlyRequest;
 
 require_once __DIR__.'/InventoryTestHelpers.php';
 
@@ -105,4 +106,23 @@ it('IncomingStock ghi, đọc, xoá khi số lượng ≤ 0; ngày sai dạng b�
 
     $incoming->set($this->s->id, 0, null, 'staff');
     expect($incoming->forVariants([$this->s->id]))->toBe([]);
+});
+
+it('đọc hàng đang về một lần trong phạm vi chỉ đọc dù dịch vụ được dựng lại', function () {
+    app(IncomingStock::class)->set($this->s->id, 8, null, 'staff');
+    $readOnly = app(ReadOnlyRequest::class);
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+
+    $readOnly->run(function (): void {
+        app(IncomingStock::class)->forVariants([$this->s->id]);
+        app(IncomingStock::class)->forVariants([$this->s->id]);
+    });
+
+    $reads = count(array_filter(
+        array_column(DB::getQueryLog(), 'query'),
+        fn (string $sql): bool => str_contains($sql, 'from "incoming_stock"'),
+    ));
+
+    expect($reads)->toBe(1);
 });

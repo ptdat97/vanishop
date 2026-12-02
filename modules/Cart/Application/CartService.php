@@ -9,10 +9,12 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Modules\Cart\Contracts\CartLineOption;
+use Modules\Cart\Contracts\CartLineRemover;
 use Modules\Cart\Contracts\CartRejected;
 use Modules\Cart\Contracts\Carts;
 use Modules\Cart\Contracts\Data\CartKey;
 use Modules\Cart\Contracts\Data\CartLineDraft;
+use Modules\Cart\Contracts\Data\CartRemoval;
 use Modules\Cart\Contracts\Data\CartView;
 use Modules\Cart\Contracts\Data\NewCart;
 use Modules\Cart\Contracts\InvalidCartLineOption;
@@ -37,7 +39,7 @@ use Modules\Shared\Context\ReadOnlyRequest;
  * Mọi thay đổi giỏ khoá dòng `carts` (FOR UPDATE) trước → hai tab cùng sửa một giỏ được xếp hàng,
  * không mất cập nhật. Giỏ không giữ hàng (docs/03-domains/cart-checkout.md §1).
  */
-final class CartService implements Carts
+final class CartService implements CartLineRemover, Carts
 {
     /**
      * SKU đã đọc trong thao tác đang chạy (`mutate`: SKU cần kiểm + SKU đã có trong giỏ) — dựng giỏ sau thao tác dùng lại.
@@ -165,6 +167,27 @@ final class CartService implements Carts
         return $this->mutate($key, fn (Cart $cart) => $this->line($cart, $lineId)->delete());
     }
 
+    public function removeLineWithDetails(CartKey $key, int $lineId): CartRemoval
+    {
+        return DB::transaction(function () use ($key, $lineId): CartRemoval {
+            $cart = $this->findLocked($key);
+            $this->assertOpen($cart);
+            $locale = $this->locale();
+            $now = $this->now();
+            $before = $this->views->cached($cart, $locale, $now);
+            $removedLine = collect($before->lines)->firstWhere('id', $lineId);
+            if ($removedLine === null) {
+                throw CartRejected::lineNotFound();
+            }
+
+            $this->line($cart, $lineId)->delete();
+            $this->touch($cart);
+            $view = $this->views->withoutLine($cart, $before, $lineId, $locale, $now);
+
+            return new CartRemoval($view, $removedLine);
+        }, attempts: 3);
+    }
+
     public function merge(CartKey $source, CartKey $target): CartView
     {
         if ($source->publicId === $target->publicId) {
@@ -210,14 +233,16 @@ final class CartService implements Carts
 
     private function customerCart(int $customerId, string $currencyCode): Cart
     {
-        return $this->openCartOf($customerId) ?? Cart::query()->create([
-            'public_id' => (string) Str::ulid(),
-            'token_hash' => hash('sha256', Str::random(48)), // không ai giữ token: chỉ truy cập qua phiên khách
-            'customer_id' => $customerId,
-            'currency_code' => $currencyCode,
-            'status' => CartStatus::Active,
-            'last_activity_at' => now(),
-        ]);
+        return $this->readOnly->remember(self::MEMO.'customer:'.$customerId, function () use ($customerId, $currencyCode): Cart {
+            return $this->openCartOf($customerId) ?? Cart::query()->create([
+                'public_id' => (string) Str::ulid(),
+                'token_hash' => hash('sha256', Str::random(48)), // không ai giữ token: chỉ truy cập qua phiên khách
+                'customer_id' => $customerId,
+                'currency_code' => $currencyCode,
+                'status' => CartStatus::Active,
+                'last_activity_at' => now(),
+            ]);
+        });
     }
 
     public function attachToCustomer(CartKey $guestCart, int $customerId): CartView
@@ -394,6 +419,18 @@ final class CartService implements Carts
         // Trang giỏ đọc cùng giỏ ở nhiều chỗ (giỏ, mã giảm giá, báo giá, ví mã, giỏ mini): trong request chỉ đọc tra một lần.
         $cart = $this->readOnly->remember(self::MEMO.$key->publicId, fn (): ?Cart => Cart::query()->where('public_id', $key->publicId)->first());
 
+        return $this->authorizedCart($cart, $key);
+    }
+
+    private function findLocked(CartKey $key): Cart
+    {
+        $cart = Cart::query()->where('public_id', $key->publicId)->lockForUpdate()->first();
+
+        return $this->authorizedCart($cart, $key);
+    }
+
+    private function authorizedCart(?Cart $cart, CartKey $key): Cart
+    {
         // Token sai và giỏ không tồn tại trả cùng một lỗi → không dò được public_id hợp lệ.
         // Giỏ của khách hàng: chính khách đó (phiên đăng nhập) truy cập được mà không cần token.
         $ownedByActor = $cart !== null && $cart->customer_id !== null && $cart->customer_id === $this->customerId();

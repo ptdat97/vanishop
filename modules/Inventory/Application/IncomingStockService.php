@@ -9,12 +9,15 @@ use InvalidArgumentException;
 use Modules\Inventory\Contracts\Data\IncomingStockData;
 use Modules\Inventory\Contracts\IncomingStock;
 use Modules\Inventory\Events\AvailabilityChanged;
+use Modules\Shared\Context\ReadOnlyRequest;
 
 /**
  * Hàng đang về theo SKU (bảng `incoming_stock`, ADR-047).
  */
 final class IncomingStockService implements IncomingStock
 {
+    public function __construct(private readonly ReadOnlyRequest $readOnly) {}
+
     public function set(int $variantId, int $quantity, ?string $expectedOn, string $source): void
     {
         if ($quantity <= 0) {
@@ -43,10 +46,13 @@ final class IncomingStockService implements IncomingStock
             return [];
         }
 
-        return DB::table('incoming_stock')->whereIn('variant_id', $variantIds)->get()
+        $stock = $this->readOnly->rememberMany('inventory.incoming-stock:', $variantIds, fn (array $missing): array => DB::table('incoming_stock')
+            ->whereIn('variant_id', $missing)->get()
             ->mapWithKeys(fn (object $row): array => [(int) $row->variant_id => new IncomingStockData(
                 (int) $row->variant_id, (int) $row->quantity, $row->expected_on === null ? null : substr((string) $row->expected_on, 0, 10), (string) $row->source,
-            )])->all();
+            )])->all());
+
+        return array_filter($stock, fn (mixed $item): bool => $item instanceof IncomingStockData);
     }
 
     public function dueBy(string $date): array

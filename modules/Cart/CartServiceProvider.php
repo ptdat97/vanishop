@@ -10,6 +10,7 @@ use Modules\Cart\Application\CartService;
 use Modules\Cart\Application\CartViewBuilder;
 use Modules\Cart\Console\DetectAbandonedCartsCommand;
 use Modules\Cart\Console\PruneCartsCommand;
+use Modules\Cart\Contracts\CartLineRemover;
 use Modules\Cart\Contracts\Carts;
 use Modules\Cart\Contracts\Data\CartSettings;
 use Modules\Cart\Domain\CartLimits;
@@ -32,6 +33,7 @@ final class CartServiceProvider extends ModuleServiceProvider
         // Ma trận biến thể: SKU đã có ở Cart chỉ ngừng bán, không xoá (variant-matrix §3.2).
         $this->app->make(Extensions::class)->tag([CartedVariants::class], VariantUsage::TAG);
         $this->app->bind(Carts::class, CartService::class);
+        $this->app->bind(CartLineRemover::class, CartService::class);
         // Ghi nhớ giỏ đã dựng trong request (trang giỏ, mã giảm giá, báo giá cùng đọc một giỏ).
         $this->app->scoped(CartViewBuilder::class);
         // Giới hạn đọc lúc dùng (Admin → Cài đặt → Bán hàng & thuế; mặc định .env).

@@ -2,12 +2,18 @@
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Modules\Catalog\Contracts\CatalogReader;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
+use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
+use Modules\Extension\Application\Hooks\HookManager;
+use Modules\Inventory\Contracts\AvailabilityReader;
 use Modules\Pricing\Contracts\PriceListSchedule;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
+use Modules\Storefront\Contracts\Data\SlotView;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
+require_once __DIR__.'/../../../Customer/Tests/Feature/CustomerTestHelpers.php';
 
 /*
 | Trang giỏ: giỏ, mã giảm giá và báo giá checkout cùng đọc một giỏ trong một request — giỏ chỉ được dựng một lần.
@@ -52,6 +58,36 @@ it('thêm vào giỏ đã có món: giá, tồn, SKU mỗi thứ một truy vấ
         ->and($count('variants'))->toBe(2); // SKU bán được + SKU không theo dõi tồn (thuộc phần đọc tồn)
 });
 
+it('xóa dòng giỏ bằng AJAX không đọc lại cùng truy vấn', function () {
+    ['s' => $s, 'm' => $m] = C::store();
+    $added = $this->postJson('/gio-hang', ['items' => [['variant_id' => $s->id], ['variant_id' => $m->id, 'quantity' => 2]]])->assertOk()->json();
+    $lineId = $added['cart']['lines'][0]['id'];
+    $remainingLineId = $added['cart']['lines'][1]['id'];
+
+    app()->forgetScopedInstances();
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    $this->postJson("/gio-hang/{$lineId}/xoa")->assertOk()
+        ->assertJsonPath('count', 2)
+        ->assertJsonPath('cart.lines.0.id', $remainingLineId)
+        ->assertJsonPath('cart.lines.0.variant_id', $m->id)
+        ->assertJsonPath('cart.subtotal.amount', 400_000);
+    $queries = DB::getQueryLog();
+    $duplicates = collect($queries)
+        ->groupBy(fn (array $query): string => serialize([$query['query'], $query['bindings']]))
+        ->filter(fn ($group): bool => $group->count() > 1)
+        ->map(fn ($group): string => $group->first()['query'])
+        ->values();
+    $count = cartQueryCounter();
+
+    $this->assertDatabaseMissing('cart_lines', ['id' => $lineId]);
+    $this->assertDatabaseHas('cart_lines', ['id' => $remainingLineId, 'variant_id' => $m->id]);
+    expect($count('carts'))->toBe(2)
+        ->and($count('prices'))->toBe(1)
+        ->and($count('stock_levels'))->toBe(1)
+        ->and($duplicates->every(fn (string $sql): bool => str_contains($sql, 'from "carts"')))->toBeTrue();
+});
+
 it('trang sản phẩm khi giỏ có hàng (cache MISS): tồn của trang đọc một lần', function () {
     config(['vanishop.storefront.page_cache.mode' => 'app']);
     ['s' => $s] = C::store();
@@ -62,6 +98,73 @@ it('trang sản phẩm khi giỏ có hàng (cache MISS): tồn của trang đọ
     $this->get('/san-pham/'.$s->product->slug)->assertOk()->assertHeader('X-Vani-Cache', 'MISS');
 
     expect(cartQueryCounter()('stock_levels'))->toBe(1);
+});
+
+it('trang sản phẩm khi tắt cache vẫn gộp lần đọc tồn của plugin trong cùng request', function () {
+    config(['vanishop.storefront.page_cache.mode' => 'off']);
+    ['s' => $s] = C::store();
+    $slug = $s->product->slug;
+
+    app(HookManager::class)->onSlot('vani.storefront.pdp.after_price', function (array $product): ?SlotView {
+        app(AvailabilityReader::class)->forVariants(array_map('intval', array_column($product['variants'], 'id')));
+
+        return null;
+    });
+    app()->forgetScopedInstances();
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+
+    $this->get('/san-pham/'.$slug)->assertOk()->assertHeader('Cache-Control', 'no-store, private');
+
+    expect(cartQueryCounter()('stock_levels'))->toBe(1);
+});
+
+it('trang sản phẩm cache off không đọc lại session mới', function () {
+    config(['vanishop.storefront.page_cache.mode' => 'off', 'session.driver' => 'database']);
+    ['s' => $s] = C::store();
+    $existingSessions = DB::table('sessions')->count();
+    app()->forgetScopedInstances();
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+
+    $this->get('/san-pham/'.$s->product->slug)->assertOk();
+    $sessionReads = count(array_filter(DB::getQueryLog(), fn (array $query): bool => (bool) preg_match('/^select .* from "sessions"/', $query['query'])));
+
+    expect($sessionReads)->toBe(1)
+        ->and(DB::table('sessions')->count())->toBe($existingSessions + 1);
+});
+
+it('trang sản phẩm không tải lại quan hệ SKU và giỏ khách đang mở', function () {
+    H::fakeOtp();
+    ['s' => $s] = C::store();
+    $this->post('/gio-hang', ['variant_id' => $s->id, 'quantity' => 1])->assertRedirect();
+    $customer = H::webLogin($this);
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    $this->get('/san-pham/'.$s->product->slug)->assertOk();
+    $queries = DB::getQueryLog();
+    $productTranslationReads = count(array_filter($queries, fn (array $query): bool => str_contains($query['query'], 'from "product_translations"')
+        && str_contains($query['query'], '"product_translations"."product_id" in ('.$s->product_id.')')));
+    $customerCartReads = count(array_filter($queries, fn (array $query): bool => str_contains($query['query'], 'from "carts" where "customer_id"')
+        && in_array($customer->id, $query['bindings'], true)));
+    $duplicateQueries = collect($queries)
+        ->countBy(fn (array $query): string => serialize([$query['query'], $query['bindings']]))
+        ->filter(fn (int $count): bool => $count > 1)
+        ->all();
+
+    expect($productTranslationReads)->toBe(1)
+        ->and($customerCartReads)->toBe(1)
+        ->and($duplicateQueries)->toBe([]);
+});
+
+it('không trả SKU ngừng bán khi tái sử dụng biến thể đã nạp ở trang chi tiết', function () {
+    ['s' => $s] = C::store();
+    $s->update(['status' => 'inactive']);
+    $catalog = app(CatalogReader::class);
+    $catalog->productDetail($s->product->slug, 'vi', now()->getTimestamp());
+
+    expect($catalog->sellableVariants([$s->id], 'vi', now()->getTimestamp()))->toBe([]);
 });
 
 it('/_vani/phien: giỏ không đổi thì không dựng lại giỏ mini; thêm món và đổi giá (sau lô xoá cache) thấy ngay', function () {

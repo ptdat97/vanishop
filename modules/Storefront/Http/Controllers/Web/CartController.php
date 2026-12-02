@@ -9,8 +9,11 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Modules\Cart\Contracts\CartLineRemover;
 use Modules\Cart\Contracts\Carts;
+use Modules\Cart\Contracts\Data\CartKey;
 use Modules\Cart\Contracts\Data\CartLineView;
+use Modules\Cart\Contracts\Data\CartView;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Application\CartPresenter;
 use Modules\Storefront\Application\CartVoucher;
@@ -36,6 +39,7 @@ final class CartController
 
     public function __construct(
         private readonly Carts $carts,
+        private readonly CartLineRemover $lineRemover,
         private readonly NativeCart $cart,
         private readonly CartPresenter $presenter,
         private readonly CartVoucher $voucher,
@@ -48,7 +52,7 @@ final class CartController
         }
         $view = $this->cart->current();
         $key = $view === null ? null : $this->cart->key();
-        $summary = $key === null || $view->lines === [] ? null : $this->voucher->preview($key, includeAutomatic: true);
+        $summary = $key === null || $view->lines === [] ? null : $this->voucher->preview($key, includeAutomatic: true, view: $view);
 
         return view('theme::pages.cart', [
             'cart' => $view === null ? null : $this->presenter->present($view),
@@ -157,12 +161,11 @@ final class CartController
         $key = $this->cart->key();
         abort_if($key === null, 404);
 
-        $before = $this->line($line);
-        $this->carts->removeLine($key, $line);
-        $change = $before === null ? null : $this->presenter->change('remove', $before, $before->quantity);
+        $removal = $this->lineRemover->removeLineWithDetails($key, $line);
+        $change = $this->presenter->change('remove', $removal->removedLine, $removal->removedLine->quantity);
 
         return $request->expectsJson()
-            ? $this->payload($change, __('storefront::messages.cart_line_removed'))
+            ? $this->payload($change, __('storefront::messages.cart_line_removed'), cartView: $removal->cart, cartKey: $key)
             : redirect()->to(LocalizedUrls::route('storefront.cart'))->with(self::CHANGE_FLASH, $change);
     }
 
@@ -200,18 +203,26 @@ final class CartController
      *
      * @param  list<array<string, mixed>>  $changes
      */
-    private function payload(?array $change = null, ?string $message = null, ?string $redirect = null, array $changes = []): JsonResponse
-    {
-        $view = $this->cart->current();
-        $key = $view === null ? null : $this->cart->key();
-        $cart = $view === null ? null : $this->presenter->present($view);
-        $summary = $key === null || $view->lines === [] ? null : $this->voucher->preview($key, includeAutomatic: true);
+    private function payload(
+        ?array $change = null,
+        ?string $message = null,
+        ?string $redirect = null,
+        array $changes = [],
+        ?CartView $cartView = null,
+        ?CartKey $cartKey = null,
+    ): JsonResponse {
+        if ($cartView === null) {
+            $cartView = $this->cart->current();
+            $cartKey = $cartView === null ? null : $this->cart->key();
+        }
+        $cart = $cartView === null ? null : $this->presenter->present($cartView);
+        $summary = $cartKey === null || $cartView->lines === [] ? null : $this->voucher->preview($cartKey, includeAutomatic: true, view: $cartView);
         $voucher = isset($summary['code']) ? $summary : null;
         $data = ['cart' => $cart, 'voucher' => $voucher, 'discountSummary' => $summary];
 
         return response()->json([
             'cart' => $cart,
-            'count' => $view->itemCount ?? 0,
+            'count' => $cartView->itemCount ?? 0,
             'voucher' => $voucher,
             'html' => view('theme::partials.mini-cart', $data)->render(),
             'page_html' => request()->header(self::VIEW_HEADER) === 'page' ? view('theme::partials.cart-page', $data)->render() : null,
