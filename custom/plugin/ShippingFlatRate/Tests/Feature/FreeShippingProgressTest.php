@@ -14,8 +14,9 @@ require_once __DIR__.'/../../../../../modules/Checkout/Tests/Feature/CheckoutTes
 
 beforeEach(function () {
     ['s' => $this->s] = C::store(); // S: 300.000 ₫
-    config(['vani.shipping-flat-rate.fee' => 30_000, 'vani.shipping-flat-rate.free_over' => 500_000]);
     $this->set = fn (string $key, mixed $value) => T::seed(fn () => app(Settings::class)->set('vani.shipping-flat-rate', $key, $value));
+    ($this->set)('fee', 30_000);
+    ($this->set)('free_over', 500_000);
 });
 
 it('tính còn thiếu / phần trăm / đã đạt theo ngưỡng free_over; không ngưỡng hoặc tắt → không có', function () {
@@ -30,6 +31,8 @@ it('tính còn thiếu / phần trăm / đã đạt theo ngưỡng free_over; kh
     expect($progress->forAmount(320_000, 'VND'))->toBeNull();
     ($this->set)('progress_enabled', true);
 
+    // Ô ngưỡng để trống và không có giá trị dự phòng trong config → không có ngưỡng.
+    ($this->set)('free_over', null);
     config(['vani.shipping-flat-rate.free_over' => null]);
     expect($progress->forAmount(320_000, 'VND'))->toBeNull();
 });

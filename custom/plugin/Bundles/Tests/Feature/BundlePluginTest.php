@@ -227,7 +227,9 @@ it('hiện combo đang chạy trên PDP và block Combo ở trang chủ với gi
 });
 
 it('chỉ giảm giá cho phần mua đủ bộ từ nhiều SKU và ghi nhận mức giảm trên đơn', function () {
-    config(['vani.shipping-flat-rate.fee' => 30_000, 'vani.shipping-flat-rate.free_over' => null]);
+    app(Settings::class)->set('vani.shipping-flat-rate', 'fee', 30_000);
+    app(Settings::class)->set('vani.shipping-flat-rate', 'free_over', null);
+    config(['vani.shipping-flat-rate.free_over' => null]);
     [$shirt, $lowStockShirt, $skirt] = bundleProducts();
     manageBundles($this);
     $this->post(route('admin.plugins.vani-bundles.store'), bundlePayload($shirt->product_id, $skirt->product_id))->assertSessionHasNoErrors();
@@ -285,7 +287,7 @@ it('danh sách combo và ưu đãi trên giỏ cùng bắt đầu và kết thú
 
 it('khi khách bớt món, tính lại ưu đãi theo số lượng của combo lúc đặt đơn', function () {
     Checkout::autoConfirmCod();
-    config(['vani.shipping-flat-rate.fee' => 0]);
+    app(Settings::class)->set('vani.shipping-flat-rate', 'fee', 0);
     [$shirt, , $skirt] = bundleProducts();
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'bundles.manage', 'orders.manage', 'orders.cancel'])->create(), 'staff');
     $payload = bundlePayload($shirt->product_id, $skirt->product_id);

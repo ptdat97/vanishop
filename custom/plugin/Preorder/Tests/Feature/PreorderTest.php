@@ -89,6 +89,7 @@ it('đổi lịch và xoá hàng đang về cập nhật trang sản phẩm đã
 });
 
 it('đơn đặt trước: thẻ "chờ hàng" trên trang đơn, không đẩy lên hãng được; nhập kho trừ số đang về và mở chốt', function () {
+    $this->travelTo('2026-11-25 10:00'); // trước ngày dự kiến về 30/11 (đơn quá ngày có test riêng bên dưới)
     C::autoConfirmCod();
     T::seed(fn () => app(IncomingStock::class)->set($this->s->id, 3, '2026-11-30', 'staff'));
     $order = ($this->place)();

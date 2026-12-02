@@ -6,6 +6,12 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.120 — 2026-12-02 · Extension API 1.59.0
+
+- `Shared\Contracts\PageCacheTags::SITEMAP` (`storefront:sitemap`): tag hết hạn sitemap linh hoạt; plugin đổi dữ liệu URL (vd. `vani.cms`) thêm tag này vào lượt vô hiệu hoá cache sau commit.
+- `Inventory\Contracts\InventoryReservation::retain(string $key)`: bỏ hạn tự nhả của reservation khi đơn đã thu/giữ tiền; `releaseExpired(string $key)`: chỉ nhả các dòng còn quá hạn (kiểm lại trong khoá).
+- Plugin tăng patch vì đổi code đợt chuyển cấu hình sang cài đặt Admin: `vani.bank-transfer`, `vani.cms`, `vani.cod`, `vani.shipping-flat-rate`, `vani.storefront-extras`, `vani.tax-vn-vat`, `vani.vietqr`, `vani.vnpay`, `vani.zalo-zns`.
+
 ## Extension API 1.58.0 — 2026-11-29
 
 - `ShippingPromotionAction` dùng tag `vani.promotion.actions` để đề xuất giảm phí của phương thức giao đã chọn. `PromotionContext` nhận thêm phí giao, kết quả giảm tiền hàng và cờ hoãn kiểm tra voucher khi chưa có thông tin giao hàng; `PromotionResult::shippingDiscount()` trả phần giảm phí giao.

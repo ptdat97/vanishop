@@ -1,4 +1,4 @@
-Extension API 1.58.0
+Extension API 1.59.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -989,6 +989,7 @@ interface Modules\Shared\Contracts\PageCacheTags [experimental]
   const CATALOG_LISTING = 'catalog:listing'
   const CATALOG_TAXONOMY = 'catalog:taxonomy'
   const EVERYTHING = '*'
+  const SITEMAP = 'storefront:sitemap'
   add(string ...$tags): void
   products(iterable $productIds): void
   uncacheable(string $reason): void

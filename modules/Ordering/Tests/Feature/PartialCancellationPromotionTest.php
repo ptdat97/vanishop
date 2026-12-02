@@ -10,6 +10,7 @@ use Modules\Promotion\Contracts\PromotionRule;
 use Modules\Promotion\Persistence\Models\Promotion;
 use Modules\Promotion\Tests\Fixtures\FirstOrderFixtureRule;
 use Modules\Promotion\Tests\Fixtures\MinSubtotalFixtureRule;
+use Modules\Tenancy\Contracts\Settings;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
@@ -30,7 +31,7 @@ beforeEach(function () {
     C::autoConfirmCod();
     FirstOrderFixtureRule::$passes = true;
     app(Extensions::class)->tag([MinSubtotalFixtureRule::class, FirstOrderFixtureRule::class], PromotionRule::TAG);
-    config(['vani.shipping-flat-rate.fee' => 0]);
+    app(Settings::class)->set('vani.shipping-flat-rate', 'fee', 0);
     ['s' => $this->s, 'm' => $this->m] = C::store(); // S 300.000đ, M 200.000đ
     $this->place = function (array $quantities, int $expected): Order {
         $created = $this->postJson('/api/storefront/v1/carts')->assertCreated();
