@@ -6,6 +6,11 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.127 — 2026-12-02 · Extension API 1.61.0
+
+- `Cart\Contracts\Carts::customerCartKey(int $customerId, string $currencyCode): CartKey` mới: khoá giỏ đang mở của khách hàng (tạo nếu chưa có) mà không dựng giỏ; `Carts::isOpen(CartKey): bool` mới: giỏ còn dùng được (tồn tại, đúng token, đang mở) — một truy vấn. Thêm vào giỏ không còn dựng giỏ hai lần (§6b L90). **Plugin cần cập nhật** nếu tự cài `Carts` (không có plugin nào trong repo).
+- `Inventory\Contracts\AvailabilityReader::readOnly(Closure $read): mixed` mới: trong phạm vi chỉ đọc, tồn mỗi SKU tra một lần, lần đọc sau dùng lại. Core bọc lượt render trang/API công khai (GET) — plugin đọc tồn trong lúc dựng trang (nhãn "sắp hết", thẻ liên kết) không tốn thêm truy vấn. Ngoài phạm vi (giỏ, giữ hàng) luôn đọc mới. **Plugin cần cập nhật** nếu tự cài `AvailabilityReader` (không có plugin nào trong repo).
+
 ## 0.5.126 — 2026-12-02 · Extension API 1.60.0 (không đổi)
 
 - Các khối còn lại có thẻ sản phẩm cài `PrefetchesProductCards`: `vani.storefront-extras` 1.9.1 (bộ sưu tập nổi bật), `vani.pricing-campaign` 0.1.7 (khối chiến dịch — dùng lại danh sách chiến dịch đã nạp, không thêm truy vấn), `vani.bundles` 1.5.0 (khối combo — một truy vấn nhẹ lấy id sản phẩm của combo). Cả ba cần Extension API ^1.60.

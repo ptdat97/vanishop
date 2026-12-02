@@ -94,6 +94,17 @@ interface Carts
     public function forCustomer(int $customerId, string $currencyCode): CartView;
 
     /**
+     * Khoá giỏ đang mở của khách hàng (tạo mới nếu chưa có) — như `forCustomer()` nhưng không dựng giỏ (0.5.127): nơi chỉ
+     * cần khoá để sửa giỏ (thêm vào giỏ) không phải tra catalog/giá/tồn của mọi dòng.
+     */
+    public function customerCartKey(int $customerId, string $currencyCode): CartKey;
+
+    /**
+     * Giỏ còn dùng được: tồn tại, đúng token (hoặc của khách đang đăng nhập), đang mở. Một truy vấn, không dựng giỏ (0.5.127).
+     */
+    public function isOpen(CartKey $key): bool;
+
+    /**
      * Khi khách đăng nhập: gắn giỏ vãng lai (xác thực bằng token) vào khách. Khách đã có giỏ mở trên kênh →
      * gộp vào giỏ đó; chưa có → giỏ vãng lai thành giỏ của khách và token cũ bị vô hiệu.
      */

@@ -8,6 +8,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as IlluminateResponse;
 use Modules\Catalog\Contracts\PublicationSchedule;
+use Modules\Inventory\Contracts\AvailabilityReader;
 use Modules\Pricing\Contracts\PriceListSchedule;
 use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
 use Modules\Shared\Application\PageCache\RequestPageTags;
@@ -37,6 +38,7 @@ final class CachedResponses
         private readonly RequestPageTags $tags,
         private readonly Metrics $metrics,
         private readonly PriceVisibility $prices,
+        private readonly AvailabilityReader $availability,
     ) {}
 
     /**
@@ -148,7 +150,8 @@ final class CachedResponses
      */
     private function render(Request $request, Closure $next, bool $api): Response
     {
-        $response = $next($request);
+        // Trang/GET công khai chỉ đọc: tồn của mỗi SKU tra một lần cho cả trang (giá/tồn, nhãn plugin, thẻ liên kết).
+        $response = $request->isMethodSafe() ? $this->availability->readOnly(fn (): Response => $next($request)) : $next($request);
         if (! $api) {
             $this->withoutCookies($response);
         }
@@ -181,14 +184,23 @@ final class CachedResponses
     private function ttl(Request $request): int
     {
         $now = now()->getTimestamp();
+        $ttl = (int) config('vanishop.storefront.page_cache.ttl', 3600);
         $until = array_filter([
             PublicPageExpiry::timestamp($request),
-            app(PriceListSchedule::class)->nextChangeAfter($now),
-            app(PublicationSchedule::class)->nextChangeAfter($now),
+            $this->store->nextScheduledChange($now, $ttl, fn (): ?int => self::earliest(
+                app(PriceListSchedule::class)->nextChangeAfter($now),
+                app(PublicationSchedule::class)->nextChangeAfter($now),
+            )),
         ], fn (?int $at): bool => $at !== null);
-        $ttl = (int) config('vanishop.storefront.page_cache.ttl', 3600);
 
         return $until === [] ? $ttl : min($ttl, min($until) - $now);
+    }
+
+    private static function earliest(?int ...$timestamps): ?int
+    {
+        $timestamps = array_filter($timestamps, fn (?int $at): bool => $at !== null);
+
+        return $timestamps === [] ? null : min($timestamps);
     }
 
     /**

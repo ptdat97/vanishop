@@ -6,6 +6,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Modules\Cart\Application\CartViewBuilder;
 use Modules\Extension\Application\Plugins\ManifestRepository;
 use Modules\Extension\Application\Plugins\PluginActivation;
 use Modules\Extension\Application\Plugins\PluginManager;
@@ -46,6 +47,23 @@ abstract class TestCase extends BaseTestCase
         if (str_starts_with($cache, $testing) && is_file($cache)) {
             @unlink($cache);
         }
+    }
+
+    /**
+     * Mỗi request production chạy trong tiến trình PHP-FPM sạch; test gửi nhiều request trong một tiến trình. Bỏ bộ nhớ
+     * theo request (giỏ đã dựng — `CartViewBuilder`) trước mỗi request để request sau không dùng giỏ dựng ở request trước
+     * khi test sửa giá/tồn/giỏ thẳng trong DB.
+     *
+     * @param  array<string, mixed>  $parameters
+     * @param  array<string, mixed>  $cookies
+     * @param  array<string, mixed>  $files
+     * @param  array<string, mixed>  $server
+     */
+    public function call($method, $uri, $parameters = [], $cookies = [], $files = [], $server = [], $content = null)
+    {
+        $this->app->forgetInstance(CartViewBuilder::class);
+
+        return parent::call($method, $uri, $parameters, $cookies, $files, $server, $content);
     }
 
     /**

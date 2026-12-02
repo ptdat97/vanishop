@@ -38,6 +38,13 @@ use Modules\Shared\Context\CurrentContext;
  */
 final class CartService implements Carts
 {
+    /**
+     * SKU đã đọc trong thao tác đang chạy (`mutate`: SKU cần kiểm + SKU đã có trong giỏ) — dựng giỏ sau thao tác dùng lại.
+     *
+     * @var array{sellable?: array<int, SellableVariant>, prices?: array<int, ResolvedPrice>, stock?: array<int, int>, checked?: list<int>}
+     */
+    private array $guarded = [];
+
     public function __construct(
         private readonly CurrentContext $context,
         private readonly CartViewBuilder $views,
@@ -172,19 +179,33 @@ final class CartService implements Carts
 
     public function forCustomer(int $customerId, string $currencyCode): CartView
     {
-        $cart = $this->openCartOf($customerId);
-        if ($cart === null) {
-            $cart = Cart::query()->create([
-                'public_id' => (string) Str::ulid(),
-                'token_hash' => hash('sha256', Str::random(48)), // không ai giữ token: chỉ truy cập qua phiên khách
-                'customer_id' => $customerId,
-                'currency_code' => $currencyCode,
-                'status' => CartStatus::Active,
-                'last_activity_at' => now(),
-            ]);
-        }
+        return $this->views->cached($this->customerCart($customerId, $currencyCode), $this->locale(), $this->now());
+    }
 
-        return $this->views->cached($cart, $this->locale(), $this->now());
+    public function customerCartKey(int $customerId, string $currencyCode): CartKey
+    {
+        return new CartKey($this->customerCart($customerId, $currencyCode)->public_id, '');
+    }
+
+    public function isOpen(CartKey $key): bool
+    {
+        try {
+            return $this->find($key)->status->isOpen();
+        } catch (CartRejected) {
+            return false;
+        }
+    }
+
+    private function customerCart(int $customerId, string $currencyCode): Cart
+    {
+        return $this->openCartOf($customerId) ?? Cart::query()->create([
+            'public_id' => (string) Str::ulid(),
+            'token_hash' => hash('sha256', Str::random(48)), // không ai giữ token: chỉ truy cập qua phiên khách
+            'customer_id' => $customerId,
+            'currency_code' => $currencyCode,
+            'status' => CartStatus::Active,
+            'last_activity_at' => now(),
+        ]);
     }
 
     public function attachToCustomer(CartKey $guestCart, int $customerId): CartView
@@ -284,12 +305,18 @@ final class CartService implements Carts
         $this->find($key);
 
         return DB::transaction(function () use ($key, $change): CartView {
+            $this->guarded = [];
             $cart = Cart::query()->where('public_id', $key->publicId)->lockForUpdate()->firstOrFail();
             $this->assertOpen($cart);
             $change($cart);
             $this->touch($cart);
 
-            return $this->build($cart);
+            try {
+                // SKU vừa kiểm ở guard (cùng transaction, cùng thời điểm): không tra lại catalog/giá/tồn của SKU đó.
+                return $this->views->build($cart, $this->locale(), $this->now(), $this->guarded);
+            } finally {
+                $this->guarded = [];
+            }
         }, attempts: 3);
     }
 
@@ -304,12 +331,14 @@ final class CartService implements Carts
     {
         $this->assertQuantity($quantity);
 
-        $variant = $this->catalog->sellableVariants([$variantId], $this->locale(), $this->now())[$variantId] ?? null;
-        $price = $this->prices->forVariants([$variantId], new PricingContext($this->now(), customerId: $cart->customer_id))[$variantId] ?? null;
+        $this->readForGuard($cart, $variantId);
+        $variant = $this->guarded['sellable'][$variantId] ?? null;
+        $price = $this->guarded['prices'][$variantId] ?? null;
         if ($variant === null || $price === null) {
             throw CartRejected::variantUnavailable($variantId);
         }
-        if (($this->availability->forVariants([$variantId])[$variantId] ?? 0) < $quantity + $otherLines) {
+        $stock = $this->guarded['stock'][$variantId] ?? 0;
+        if ($stock < $quantity + $otherLines) {
             throw CartRejected::insufficientStock($variantId);
         }
 
@@ -319,6 +348,24 @@ final class CartService implements Carts
         }
 
         return [$variant, $price];
+    }
+
+    /**
+     * Đọc catalog/giá/tồn của SKU cần kiểm cùng các SKU đã có trong giỏ trong một lượt: giỏ dựng ngay sau thao tác
+     * (`mutate`) dùng lại, không tra lại từng phần. SKU đã đọc trong thao tác này không đọc lại.
+     */
+    private function readForGuard(Cart $cart, int $variantId): void
+    {
+        if (in_array($variantId, $this->guarded['checked'] ?? [], true)) {
+            return;
+        }
+        $inCart = CartLine::query()->where('cart_id', $cart->id)->distinct()->pluck('variant_id')->map(fn (mixed $id): int => (int) $id)->all();
+        $ids = array_values(array_diff(array_unique([$variantId, ...$inCart]), $this->guarded['checked'] ?? []));
+
+        $this->guarded['sellable'] = ($this->guarded['sellable'] ?? []) + $this->catalog->sellableVariants($ids, $this->locale(), $this->now());
+        $this->guarded['prices'] = ($this->guarded['prices'] ?? []) + $this->prices->forVariants($ids, new PricingContext($this->now(), customerId: $cart->customer_id));
+        $this->guarded['stock'] = ($this->guarded['stock'] ?? []) + $this->availability->forVariants($ids);
+        $this->guarded['checked'] = [...$this->guarded['checked'] ?? [], ...$ids];
     }
 
     private function assertQuantity(int $quantity): void

@@ -1,4 +1,4 @@
-Extension API 1.60.0
+Extension API 1.61.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -451,6 +451,7 @@ interface Modules\Integration\Contracts\InboundHandler
 interface Modules\Inventory\Contracts\AvailabilityReader
   const UNLIMITED = 1000000
   forVariants(array $variantIds): array
+  readOnly(Closure $read): mixed
 interface Modules\Inventory\Contracts\BackorderPolicy [experimental]
   const TAG = 'vani.inventory.backorder_policies'
   allowances(array $variantIds): array

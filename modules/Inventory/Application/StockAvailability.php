@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Inventory\Application;
 
+use Closure;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use Modules\Catalog\Contracts\VariantDirectory;
@@ -26,14 +27,30 @@ final class StockAvailability implements AvailabilityReader
         private readonly VariantDirectory $variants,
         private readonly OnlineLocations $locations,
         private readonly BackorderService $backorders,
+        private readonly AvailabilitySnapshot $snapshot,
     ) {}
 
     public function forVariants(array $variantIds): array
     {
-        $variantIds = array_values(array_unique($variantIds));
+        $variantIds = array_values(array_unique(array_map('intval', $variantIds)));
         if ($variantIds === []) {
             return [];
         }
+
+        return $this->snapshot->read($variantIds, $this->load(...));
+    }
+
+    public function readOnly(Closure $read): mixed
+    {
+        return $this->snapshot->open($read);
+    }
+
+    /**
+     * @param  list<int>  $variantIds
+     * @return array<int, int>
+     */
+    private function load(array $variantIds): array
+    {
 
         $rows = DB::table('stock_levels')
             ->join('locations', 'locations.id', '=', 'stock_levels.location_id')

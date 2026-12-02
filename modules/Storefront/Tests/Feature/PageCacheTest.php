@@ -144,6 +144,29 @@ it('bảng giá hẹn giờ: bản cache hết hạn đúng lúc sale bắt đ�
     $this->get($this->product)->assertHeader('X-Vani-Cache', 'MISS')->assertSee('250.000');
 });
 
+it('mốc lịch bảng giá tính một lần cho các trang; đổi lịch (có lượt xoá) thì tính lại', function () {
+    $sale = P::priceList(['type' => 'sale', 'priority' => 10, 'starts_at' => now()->addMinutes(30)], [$this->s->id => [250_000]]);
+    $scheduleReads = function (string $url): int {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->get($url)->assertHeader('X-Vani-Cache', 'MISS');
+
+        return count(array_filter(array_column(DB::getQueryLog(), 'query'), fn (string $sql): bool => str_contains($sql, 'from "price_lists" where "status"')));
+    };
+
+    expect($scheduleReads($this->product))->toBeGreaterThan(0)
+        ->and($scheduleReads('/'))->toBe(0);
+
+    app(PriceListSchedule::class)->schedule($sale->id, now()->addMinutes(5), null, true, 'sale');
+    ($this->runBatch)();
+    expect($scheduleReads($this->product))->toBeGreaterThan(0);
+
+    $this->travel(6)->minutes();
+    Cache::put(BatchedPageCacheInvalidator::PROCESSED_AT_KEY, now()->getTimestamp(), 3600);
+    $this->get('/')->assertHeader('X-Vani-Cache', 'MISS');
+    $this->get($this->product)->assertHeader('X-Vani-Cache', 'MISS')->assertSee('250.000');
+});
+
 it('đổi tên thương hiệu: trang thương hiệu render lại sau lô xoá', function () {
     $this->get('/thuong-hieu/'.$this->brand->slug)->assertOk();
 

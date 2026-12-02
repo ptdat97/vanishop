@@ -17,6 +17,7 @@ use Modules\Extension\Facades\Hook;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Inventory\Application\AuthoritySyncService;
+use Modules\Inventory\Application\AvailabilitySnapshot;
 use Modules\Inventory\Application\BackorderService;
 use Modules\Inventory\Application\EloquentLocationRegistry;
 use Modules\Inventory\Application\IncomingStockService;
@@ -90,6 +91,7 @@ final class InventoryServiceProvider extends ModuleServiceProvider
         $this->app->make(Extensions::class)->tag([StockedVariants::class], VariantUsage::TAG);
         $this->app->make(Extensions::class)->requires(InventoryStrategy::TAG, Requirement::ExactlyOne, 'inventory::texts.inventory_service_provider.sellable_stock_strategy');
         $this->app->scoped(OnlineLocations::class);
+        $this->app->scoped(AvailabilitySnapshot::class);
         $this->app->bind(AvailabilityReader::class, fn ($app): StockAvailability => new StockAvailability(
             $app->make(Extensions::class),
             $app->make(Settings::class),
@@ -97,6 +99,7 @@ final class InventoryServiceProvider extends ModuleServiceProvider
             $app->make(VariantDirectory::class),
             $app->make(OnlineLocations::class),
             $app->make(BackorderService::class),
+            $app->make(AvailabilitySnapshot::class),
         ));
         // Đặt trước có giới hạn và hàng đang về (ADR-047, EP v3 X7).
         $this->app->bind(Backorders::class, BackorderService::class);

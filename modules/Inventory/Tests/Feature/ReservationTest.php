@@ -179,3 +179,25 @@ it('phát AvailabilityChanged sau commit transaction', function () {
 
     Event::assertDispatched(AvailabilityChanged::class, fn ($event) => $event->variantIds === [$this->s->id]);
 });
+
+it('phạm vi chỉ đọc: mỗi SKU tra tồn một lần; ngoài phạm vi luôn đọc mới', function () {
+    I::stock($this->hn, $this->s->id, 5);
+    I::stock($this->hn, $this->m->id, 3);
+    $reader = app(AvailabilityReader::class);
+    $stockReads = function (Closure $run): int {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $run();
+
+        return count(array_filter(array_column(DB::getQueryLog(), 'query'), fn (string $sql): bool => str_contains($sql, 'from "stock_levels"')));
+    };
+
+    expect($stockReads(fn () => $reader->readOnly(function () use ($reader): void {
+        expect($reader->forVariants([$this->s->id]))->toBe([$this->s->id => 5])
+            ->and($reader->forVariants([$this->m->id, $this->s->id]))->toBe([$this->s->id => 5, $this->m->id => 3])
+            ->and($reader->forVariants([$this->s->id]))->toBe([$this->s->id => 5]);
+    })))->toBe(2); // lần 2 chỉ tra SKU m, lần 3 không tra
+
+    I::stock($this->hn, $this->s->id, 1);
+    expect($reader->forVariants([$this->s->id]))->toBe([$this->s->id => 1]); // phạm vi đã đóng → đọc mới
+});

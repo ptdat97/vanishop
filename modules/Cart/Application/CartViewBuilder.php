@@ -9,8 +9,10 @@ use Modules\Cart\Contracts\Data\CartView;
 use Modules\Cart\Persistence\Models\Cart;
 use Modules\Cart\Persistence\Models\CartLine;
 use Modules\Catalog\Contracts\CatalogReader;
+use Modules\Catalog\Contracts\Data\SellableVariant;
 use Modules\Inventory\Contracts\AvailabilityReader;
 use Modules\Pricing\Contracts\Data\PricingContext;
+use Modules\Pricing\Contracts\Data\ResolvedPrice;
 use Modules\Pricing\Contracts\PriceResolver;
 use Modules\Shared\Domain\Money\Money;
 
@@ -34,15 +36,18 @@ final class CartViewBuilder
      */
     public function cached(Cart $cart, string $locale, int $now): CartView
     {
-        $key = implode('|', [$cart->id, $cart->lock_version, $cart->status->value, (int) $cart->customer_id, $locale, intdiv($now, 60)]);
-
-        return $this->built[$key] ??= $this->build($cart, $locale, $now);
+        return $this->built[self::key($cart, $locale, $now)] ?? $this->build($cart, $locale, $now);
     }
 
     /**
-     * Dựng mới (sau khi sửa giỏ, khi khoá giỏ để đặt hàng: luôn kiểm giá và tồn tại thời điểm đó).
+     * Dựng mới (sau khi sửa giỏ, khi khoá giỏ để đặt hàng: luôn kiểm giá và tồn tại thời điểm đó). Bản dựng được nhớ cho
+     * các lần đọc sau trong request với cùng trạng thái giỏ: thêm vào giỏ rồi trả giỏ mini/mã giảm giá không dựng lại.
+     *
+     * `$known`: SKU vừa đọc trong cùng thao tác (kiểm dòng trước khi thêm) — chỉ tra phần còn thiếu.
+     *
+     * @param  array{sellable?: array<int, SellableVariant>, prices?: array<int, ResolvedPrice>, stock?: array<int, int>, checked?: list<int>}  $known  `checked`: SKU đã tra (vắng trong kết quả = không bán được/không giá)
      */
-    public function build(Cart $cart, string $locale, int $now): CartView
+    public function build(Cart $cart, string $locale, int $now, array $known = []): CartView
     {
         /** @var list<CartLine> $lines */
         $lines = $cart->lines()->get()->all();
@@ -53,10 +58,10 @@ final class CartViewBuilder
             $variantQuantities[$line->variant_id] = ($variantQuantities[$line->variant_id] ?? 0) + $line->quantity;
         }
 
-        $sellable = $variantIds === [] ? [] : $this->catalog->sellableVariants($variantIds, $locale, $now);
+        $sellable = self::fill($known['sellable'] ?? [], $known['checked'] ?? [], $variantIds, fn (array $ids): array => $this->catalog->sellableVariants($ids, $locale, $now));
         // Giỏ của khách đăng nhập → giá theo nhóm khách (giá thành viên); giỏ vãng lai → giá chung.
-        $prices = $variantIds === [] ? [] : $this->prices->forVariants($variantIds, new PricingContext($now, customerId: $cart->customer_id));
-        $stock = $variantIds === [] ? [] : $this->availability->forVariants($variantIds);
+        $prices = self::fill($known['prices'] ?? [], $known['checked'] ?? [], $variantIds, fn (array $ids): array => $this->prices->forVariants($ids, new PricingContext($now, customerId: $cart->customer_id)));
+        $stock = self::fill($known['stock'] ?? [], $known['checked'] ?? [], $variantIds, fn (array $ids): array => $this->availability->forVariants($ids));
 
         $subtotal = Money::zero($cart->currency_code);
         $itemCount = 0;
@@ -99,6 +104,33 @@ final class CartViewBuilder
             );
         }
 
-        return new CartView($cart->public_id, $cart->status->value, $cart->currency_code, $views, $subtotal, $itemCount, (array) ($cart->voucher_codes ?? []));
+        return $this->built[self::key($cart, $locale, $now)] = new CartView($cart->public_id, $cart->status->value, $cart->currency_code, $views, $subtotal, $itemCount, (array) ($cart->voucher_codes ?? []));
+    }
+
+    /**
+     * Khoá gồm `lock_version` (mọi thay đổi giỏ đều tăng), trạng thái, khách, ngôn ngữ, phút.
+     */
+    private static function key(Cart $cart, string $locale, int $now): string
+    {
+        return implode('|', [$cart->id, $cart->lock_version, $cart->status->value, (int) $cart->customer_id, $locale, intdiv($now, 60)]);
+    }
+
+    /**
+     * Giá trị đã biết của SKU trong giỏ, tra thêm SKU còn thiếu (một truy vấn cho cả phần thiếu).
+     *
+     * @template T
+     *
+     * @param  array<int, T>  $known
+     * @param  list<int>  $checked  SKU đã tra, không có trong `$known` = không có giá trị
+     * @param  list<int>  $variantIds
+     * @param  \Closure(list<int>): array<int, T>  $load
+     * @return array<int, T>
+     */
+    private static function fill(array $known, array $checked, array $variantIds, \Closure $load): array
+    {
+        $known = array_intersect_key($known, array_flip($variantIds));
+        $missing = array_values(array_diff($variantIds, array_keys($known), $checked));
+
+        return $missing === [] ? $known : $known + $load($missing);
     }
 }

@@ -181,7 +181,8 @@ final class StorefrontProductQuery
         $defaultWeight = DefaultWeight::grams($this->settings);
 
         return Variant::query()
-            ->with(['product.translations', 'product.brand', 'gallery.media.poster', ...VariantOptions::relations()])
+            // Không nạp `product.options.type`: thứ tự trục chỉ cần `option_type_id`; loại (kèm bản dịch) đã có qua giá trị.
+            ->with(['product.translations', 'product.brand', 'gallery.media.poster', 'optionValues.type.translations', 'optionValues.translations', 'product.options', 'product.optionValues'])
             ->whereIn('id', $variantIds)
             ->where('status', VariantStatus::Active)
             ->get()

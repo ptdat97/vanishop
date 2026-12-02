@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Event;
+use Modules\Cart\Application\CartViewBuilder;
 use Modules\Cart\Contracts\CartRejected;
 use Modules\Cart\Contracts\Carts;
 use Modules\Cart\Contracts\Data\CartKey;
@@ -105,6 +106,7 @@ it('báo giá đổi, hết hàng, ngừng bán trên dòng giỏ; subtotal bỏ
     P::priceList(['code' => 'sale', 'type' => 'sale', 'priority' => 10], [$this->s->id => [400_000]]);
     I::stock($this->warehouse, $this->m->id, 1);
     T::seed(fn () => $this->l->update(['status' => 'inactive']));
+    cartTestsNewRequest();
 
     $view = $this->carts->view($key);
     $issues = collect($view->lines)->mapWithKeys(fn ($line) => [$line->variantId => $line->issues]);
@@ -123,6 +125,7 @@ it('dòng ngừng bán không tính là đã chọn và không chặn thanh toá
     $this->carts->addLine($key, $this->l->id, 1);
     I::stock($this->warehouse, $this->m->id, 1);
     T::seed(fn () => $this->l->update(['status' => 'inactive']));
+    cartTestsNewRequest();
 
     $selected = fn () => collect($this->carts->view($key)->lines)->mapWithKeys(fn ($line) => [$line->variantId => $line->selected])->all();
     expect($selected())->toBe([$this->s->id => true, $this->m->id => true, $this->l->id => false])
@@ -198,3 +201,13 @@ it('dọn giỏ không hoạt động, giữ giỏ đã đặt hàng', function 
     expect(Cart::query()->pluck('public_id')->sort()->values()->all())->toBe(collect([$converted->publicId, $fresh->publicId])->sort()->values()->all())
         ->and(DB::table('cart_lines')->count())->toBe(0);
 });
+
+/**
+ * Giá/tồn/trạng thái đổi ngoài giỏ rồi khách tải lại trang: request mới — giỏ dựng trong request trước (lúc thêm vào giỏ)
+ * không dùng lại. Test chạy trong một tiến trình nên phải bỏ bộ dựng giỏ (`scoped`) như đầu một request.
+ */
+function cartTestsNewRequest(): void
+{
+    app()->forgetInstance(CartViewBuilder::class);
+    test()->carts = app(Carts::class);
+}

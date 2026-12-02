@@ -32,7 +32,7 @@ final class NativeCart implements CurrentCart
     {
         $customerId = $this->customerId();
         if ($customerId !== null) {
-            return new CartKey($this->carts->forCustomer($customerId, $this->currency())->id, '');
+            return $this->carts->customerCartKey($customerId, $this->currency());
         }
 
         $stored = $this->session->get(self::SESSION_KEY);
@@ -77,10 +77,14 @@ final class NativeCart implements CurrentCart
         return $view;
     }
 
+    /**
+     * Khoá giỏ để sửa (thêm vào giỏ): chỉ kiểm giỏ còn mở, không dựng giỏ — thao tác sửa tự dựng giỏ sau khi đổi.
+     */
     public function keyOrCreate(): CartKey
     {
-        if ($this->current() !== null) {
-            return $this->key();
+        $key = $this->key();
+        if ($key !== null && ($this->customerId() !== null || $this->carts->isOpen($key))) {
+            return $key;
         }
 
         $created = $this->carts->create($this->currency());

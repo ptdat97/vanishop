@@ -31,6 +31,9 @@ final class PageCacheStore
     /** Đổi mỗi lần lô xoá chạy: render bắt đầu trước lô mà lưu sau lô thì bỏ (có thể đã đọc dữ liệu cũ). */
     private const GENERATION_KEY = 'vani:page-cache:generation';
 
+    /** Mốc đổi nội dung theo lịch, nhớ theo generation (`nextScheduledChange`). */
+    private const SCHEDULE_KEY = 'vani:page-cache:schedule:';
+
     private const ENCODING = 'deflate-base64';
 
     private const COMPRESSION_LEVEL = 6;
@@ -113,6 +116,30 @@ final class PageCacheStore
                 'expires_at' => now()->getTimestamp() + $ttl,
             ], $ttl);
         }, false);
+    }
+
+    /**
+     * Mốc đổi nội dung theo lịch chung mọi trang (bảng giá bắt đầu/kết thúc, khung giờ bán sản phẩm): tính một lần rồi dùng
+     * lại cho các lượt render sau tới khi mốc qua hoặc có lượt xoá cache. Đổi lịch luôn kéo theo xoá cache (`PriceChanged`,
+     * `ProductListingProjected`) → generation đổi → tính lại. Store lỗi = tính mỗi lần.
+     *
+     * @param  Closure(): ?int  $compute  Unix timestamp, null = không có mốc
+     */
+    public function nextScheduledChange(int $now, int $maxTtl, Closure $compute): ?int
+    {
+        $key = self::SCHEDULE_KEY.md5(serialize($this->generation()));
+        $cached = $this->guard(fn (): mixed => $this->cache->get($key), null);
+        if (is_array($cached) && array_key_exists('at', $cached) && (int) ($cached['until'] ?? 0) > $now && ($cached['at'] === null || (int) $cached['at'] > $now)) {
+            return $cached['at'] === null ? null : (int) $cached['at'];
+        }
+
+        $at = $compute();
+        $until = min($at ?? PHP_INT_MAX, $now + max(1, $maxTtl));
+        if ($until > $now) {
+            $this->guard(fn (): bool => $this->cache->put($key, ['at' => $at, 'until' => $until], $until - $now), false);
+        }
+
+        return $at;
     }
 
     /**
