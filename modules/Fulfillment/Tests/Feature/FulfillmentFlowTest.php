@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Contracts\ShippingRateProvider;
@@ -10,6 +11,7 @@ use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Facades\Hook;
 use Modules\Fulfillment\Application\CarrierRegistry;
 use Modules\Fulfillment\Application\FulfillmentService;
+use Modules\Fulfillment\Application\Listeners\CreateShipmentsOnConfirm;
 use Modules\Fulfillment\Contracts\FulfillmentRejected;
 use Modules\Fulfillment\Contracts\ShipmentBooking;
 use Modules\Fulfillment\Persistence\Models\Shipment;
@@ -17,6 +19,7 @@ use Modules\Fulfillment\Tests\Feature\Fixtures\FakeApiCarrier;
 use Modules\Fulfillment\Tests\Feature\Fixtures\FakeApiRates;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Ordering\Events\OrderCompleted;
+use Modules\Ordering\Events\OrderConfirmed;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Returns\Persistence\Models\ReturnRequest;
 use Modules\Tenancy\Contracts\Settings;
@@ -128,6 +131,18 @@ it('huỷ đơn khi vận đơn chưa lấy hàng → huỷ vận đơn, nhả h
     expect(Shipment::query()->withoutGlobalScopes()->sole()->status->value)->toBe('cancelled')
         ->and(($this->level)($this->s)->reserved)->toEqual(0)
         ->and(($this->order)()->fulfillment_status)->toBe('unfulfilled');
+});
+
+it('khách huỷ ngay sau xác nhận, listener tạo vận đơn chạy sau → bỏ qua, không cảnh báo "nhân viên xử lý thủ công"', function () {
+    $token = ($this->place)()->json('data.access_token');
+    $order = ($this->order)();
+    $this->postJson("{$this->api}/orders/{$order->public_id}/cancel", ['reason' => 'Đổi ý'], [...$this->headers, 'X-Vani-Order-Token' => $token])->assertOk();
+    Log::spy();
+
+    app(CreateShipmentsOnConfirm::class)->handle(new OrderConfirmed($order->id, $order->public_id, 'payment_captured'));
+
+    Log::shouldNotHaveReceived('warning');
+    expect(Shipment::query()->withoutGlobalScopes()->where('status', '!=', 'cancelled')->count())->toBe(0);
 });
 
 it('hãng có API, booking = on_create (điểm mở rộng): đặt vận đơn tự động sau commit; webhook trùng và sai thứ tự không làm lùi trạng thái', function () {

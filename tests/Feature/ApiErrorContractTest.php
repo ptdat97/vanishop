@@ -3,8 +3,10 @@
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
+use Modules\Cart\Contracts\CartRejected;
 use Modules\Catalog\Persistence\Models\Product;
 
 /*
@@ -21,6 +23,7 @@ beforeEach(function () {
         Route::get('throttle', fn () => throw new ThrottleRequestsException('Too Many Attempts.', null, ['Retry-After' => 30]));
         Route::get('auth', fn () => throw new AuthenticationException);
         Route::get('validation', fn () => throw ValidationException::withMessages(['email' => 'Email không hợp lệ.']));
+        Route::get('rule', fn () => throw CartRejected::closed());
         Route::get('crash', fn () => throw new RuntimeException('SQLSTATE secret detail'));
     });
 });
@@ -52,4 +55,14 @@ it('chưa đăng nhập, dữ liệu không hợp lệ, lỗi máy chủ: mã ri
 
     $crash = $this->getJson('/api/__contract/crash')->assertServerError()->assertJsonPath('error.code', 'server.error');
     expect($crash->getContent())->not->toContain('SQLSTATE');
+});
+
+it('vi phạm quy tắc nghiệp vụ (4xx cho khách) ghi log mức info; lỗi máy chủ vẫn mức error', function () {
+    Log::spy();
+
+    $this->getJson('/api/__contract/rule')->assertConflict()->assertJsonPath('error.code', 'cart.closed');
+    $this->getJson('/api/__contract/crash')->assertServerError();
+
+    Log::shouldHaveReceived('info')->withArgs(fn (string $message) => str_contains($message, 'đã đóng'))->once();
+    Log::shouldHaveReceived('error')->withArgs(fn (string $message) => $message === 'SQLSTATE secret detail')->once();
 });

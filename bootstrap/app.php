@@ -11,12 +11,14 @@ use Modules\Identity\Http\Middleware\AdminGate;
 use Modules\Identity\Http\Middleware\ConfigureAdminSession;
 use Modules\Identity\Http\Middleware\ResolveStaffContext;
 use Modules\Identity\Http\Middleware\UseAdminLocale;
+use Modules\Shared\Domain\BusinessRuleViolation;
 use Modules\Shared\Http\ApiErrorRenderer;
 use Modules\Shared\Http\Middleware\AssignCorrelationId;
 use Modules\Shared\Http\Middleware\ResolveStorefrontContext;
 use Modules\Shared\Http\WebBusinessRuleRenderer;
 use Modules\Shared\Support\AdminPath;
 use Modules\Storefront\Application\Maintenance;
+use Psr\Log\LogLevel;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -45,6 +47,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+        // Vi phạm quy tắc nghiệp vụ (hết hàng, giỏ đã đóng, khoá idempotency trùng…) là phản hồi 4xx bình thường cho khách:
+        // ghi mức info, không phải error — đợt flash sale không làm ngập log lỗi và che lỗi thật.
+        $exceptions->level(BusinessRuleViolation::class, LogLevel::INFO);
         $exceptions->render(new ApiErrorRenderer);
         $exceptions->render(new WebBusinessRuleRenderer);
     })->create();

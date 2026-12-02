@@ -33,6 +33,12 @@ final class CreateShipmentsOnConfirm
         try {
             $this->context->runAs(ContextScope::system('create shipments'), fn () => $this->fulfillment->createForOrder($event->orderId));
         } catch (FulfillmentRejected $exception) {
+            // Khách/nhân viên huỷ ngay sau xác nhận (listener chạy sau commit): không có gì để giao, không báo nhân viên.
+            if ($exception->errorCode() === 'shipment.order_not_ready' && ($exception->details()['status'] ?? null) === 'cancelled') {
+                Log::info('Đơn đã huỷ trước khi tạo vận đơn — bỏ qua.', ['order_id' => $event->orderId]);
+
+                return;
+            }
             Log::warning('Không tạo được shipment khi xác nhận đơn — nhân viên xử lý thủ công.', ['order_id' => $event->orderId, 'code' => $exception->errorCode()]);
         } catch (Throwable $exception) {
             // Đơn đã commit: lỗi hãng/hạ tầng không được làm hỏng phản hồi đặt hàng. Vận đơn vẫn ở pending_booking.
