@@ -13,6 +13,7 @@ use Modules\Extension\Domain\Plugin\PluginStatus;
 use Modules\Extension\Persistence\Models\PluginRecord;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Shared\Contracts\PageCacheInvalidator;
+use Modules\Shared\Support\RouteCache;
 use Throwable;
 
 /**
@@ -347,10 +348,15 @@ final class PluginManager
     }
 
     /**
-     * Ghi lại file cache nạp plugin theo thứ tự phụ thuộc.
+     * Ghi lại file cache nạp plugin theo thứ tự phụ thuộc. Tập plugin được nạp đổi (cài, gỡ, failed) mà route đang cache
+     * → dựng lại route cache và báo worker queue khởi động lại: route của plugin chỉ đăng ký khi chưa có cache, thiếu bước
+     * này thì plugin cài từ Admin trên production không có route (trang theme gọi `route()` của plugin lỗi 500) tới lần
+     * deploy sau.
      */
     public function rebuildCache(): void
     {
+        $loadedBefore = array_column($this->cache->read(), 'id');
+
         $manifests = $this->manifests->all();
         $records = PluginRecord::query()->get()->keyBy('id');
 
@@ -376,6 +382,13 @@ final class PluginManager
         }
 
         $this->cache->write($entries);
+
+        if (array_column($entries, 'id') !== $loadedBefore) {
+            RouteCache::rebuildIfCached();
+            // Worker queue (Horizon) chạy lâu, giữ tập provider lúc khởi động: báo khởi động lại để job của plugin vừa cài
+            // chạy với provider của nó (bật/tắt không cần — PluginActivation đọc lại mỗi job).
+            $this->console->call('queue:restart');
+        }
     }
 
     /**

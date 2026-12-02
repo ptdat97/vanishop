@@ -64,6 +64,15 @@ abstract class TestCase extends BaseTestCase
      */
     public function createApplication(): Application
     {
+        // Chạy song song (`--parallel`): mỗi tiến trình một file cache plugin — tiến trình khác xoá/ghi file chung giữa lúc
+        // tiến trình này `require` sẽ làm test lỗi ngẫu nhiên. Tiến trình con của Concurrency kế thừa biến môi trường.
+        $token = getenv('TEST_TOKEN');
+        if (is_string($token) && $token !== '') {
+            $path = "storage/framework/testing/vanishop-plugins-{$token}.php";
+            putenv("VANI_PLUGINS_CACHE={$path}");
+            $_ENV['VANI_PLUGINS_CACHE'] = $_SERVER['VANI_PLUGINS_CACHE'] = $path;
+        }
+
         $app = parent::createApplication();
         $migrator = $app->make('migrator');
         foreach ($app->make(ManifestRepository::class)->all() as $manifest) {

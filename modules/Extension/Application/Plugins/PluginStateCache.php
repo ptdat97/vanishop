@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Extension\Application\Plugins;
 
 use Illuminate\Filesystem\Filesystem;
+use Modules\Shared\Support\RouteCache;
 
 /**
  * File cache trạng thái plugin để lúc boot không cần truy vấn DB.
@@ -39,11 +40,14 @@ final class PluginStateCache
     public function write(array $plugins): void
     {
         $this->files->ensureDirectoryExists(dirname($this->path));
-        $this->files->put($this->path, '<?php return '.var_export($plugins, true).';'.PHP_EOL, true);
+        // Ghi file tạm rồi đổi tên (nguyên tử): request đang khởi động không `require` phải file ghi dở.
+        $this->files->replace($this->path, '<?php return '.var_export($plugins, true).';'.PHP_EOL);
+        RouteCache::forgetCompiled($this->path);
     }
 
     public function forget(): void
     {
         $this->files->delete($this->path);
+        RouteCache::forgetCompiled($this->path);
     }
 }

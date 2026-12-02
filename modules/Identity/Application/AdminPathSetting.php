@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Modules\Identity\Application;
 
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route as Router;
 use Illuminate\Validation\ValidationException;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Shared\Support\AdminPath;
+use Modules\Shared\Support\RouteCache;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Tenancy\Contracts\Settings;
 use Throwable;
@@ -76,9 +76,7 @@ final class AdminPathSetting
         Cache::forget(self::CACHE_KEY);
         app(AuditLogger::class)->record('identity.admin_path.changed', 'staff', $actorId ?? 0, ['from' => $previous, 'to' => $path]);
 
-        if (app()->routesAreCached()) {
-            Artisan::call('route:cache');
-        }
+        RouteCache::rebuildIfCached();
     }
 
     /** Lý do không dùng được đường dẫn; null = hợp lệ. */

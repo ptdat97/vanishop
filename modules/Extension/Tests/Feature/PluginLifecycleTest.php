@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Modules\Extension\Application\Hooks\HookRegistry;
@@ -43,6 +44,22 @@ it('cài plugin, ghi audit và cache nạp theo thứ tự phụ thuộc', funct
     expect(PluginRecord::query()->find('fixture.base')->status)->toBe(PluginStatus::Installed)
         ->and(AuditLog::query()->where('action', 'extension.plugin.installed')->count())->toBe(2)
         ->and(array_column(app(PluginStateCache::class)->read(), 'id'))->toBe(['fixture.base', 'fixture.greeting']);
+});
+
+it('cài/gỡ plugin: dựng lại route cache (nếu đang cache) và khởi động lại worker queue; bật/tắt thì không (route plugin luôn đăng ký, chặn bằng middleware)', function () {
+    app()->instance('routes.cached', true);
+    Artisan::spy();
+    $this->plugins = app(PluginManager::class);
+
+    $this->plugins->install('fixture.greeting');
+    $this->plugins->enable('fixture.greeting');
+    $this->plugins->disable('fixture.greeting');
+    Artisan::shouldHaveReceived('call')->with('route:cache')->once();
+    Artisan::shouldHaveReceived('call')->with('queue:restart')->once();
+
+    $this->plugins->uninstall('fixture.greeting');
+    Artisan::shouldHaveReceived('call')->with('route:cache')->twice();
+    Artisan::shouldHaveReceived('call')->with('queue:restart')->twice();
 });
 
 it('từ chối cài khi Core không tương thích, thiếu phụ thuộc hoặc đã cài', function () {
