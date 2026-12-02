@@ -418,8 +418,7 @@ it('theme slots xuất hiện đúng vị trí trên PDP, danh sách rỗng, dan
         ->and($cart)->toContain('Giỏ hàng trống.')
         ->and(strpos($product, 'PDP-BEFORE-GALLERY'))->toBeLessThan(strpos($product, 'data-product-gallery'))
         ->and(strpos($product, 'PDP-BEFORE-PURCHASE'))->toBeLessThan(strpos($product, 'data-variant-form'))
-        ->and(strpos($product, 'PDP-AFTER-VIDEOS'))->toBeLessThan(strpos($product, 'PDP-AFTER-RELATED'))
-        ->and(strpos($product, 'PDP-AFTER-RELATED'))->toBeLessThan(strpos($product, 'data-vani-recently-viewed'));
+        ->and(strpos($product, 'PDP-AFTER-VIDEOS'))->toBeLessThan(strpos($product, 'PDP-AFTER-RELATED'));
 });
 
 it('order.before_summary nhận đơn và xuất hiện trước tóm tắt ở trang cảm ơn', function () {

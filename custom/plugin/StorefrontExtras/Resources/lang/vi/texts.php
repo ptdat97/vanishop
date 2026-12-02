@@ -75,15 +75,6 @@ return [
         'manual_pick_product_ids' => 'Chọn tay (id sản phẩm)',
         'newest' => 'Mới nhất',
     ],
-    'recently_viewed_block' => [
-        'default_8' => 'Mặc định 8.',
-        'display_style' => 'Kiểu hiển thị',
-        'grid' => 'Lưới',
-        'horizontal_slider' => 'Trượt ngang',
-        'number_products_1_20' => 'Số sản phẩm (1–20)',
-        'recently_viewed_products' => 'Sản phẩm đã xem',
-        'title' => 'Tiêu đề',
-    ],
     'slideshow_block' => [
         'auto_advance_after_seconds' => 'Tự chuyển sau (giây)',
         'from_media_library_responsive_versions' => 'Từ Thư viện ảnh (tự có bản vừa màn hình).',
@@ -94,10 +85,6 @@ return [
         'slide_i_link' => 'Slide :i: đường dẫn',
         'slide_i_title' => 'Slide :i: tiêu đề',
         'text_0_no_auto_advance_default' => '0 = không tự chuyển. Mặc định 6.',
-    ],
-    'storefront_extras_service_provider' => [
-        'products_cart_recently_viewed_bar' => 'Số sản phẩm thanh "Đã xem" ở giỏ (1–20)',
-        'recently_viewed_bar_cart_page' => 'Thanh "Đã xem" ở trang giỏ',
     ],
     'video_hero_block' => [
         'autoplay_muted' => 'Tự phát (tắt tiếng)',

@@ -75,7 +75,6 @@ final class StorefrontSeeder extends Seeder
             ['extras_bestsellers', ['title' => 'Bán chạy', 'limit' => 4, 'days' => '30']],
             ['lookbook_latest', ['title' => 'Lookbook', 'limit' => 3]],
             ['cms_latest_posts', ['title' => 'Tin tức & phối đồ', 'limit' => 3]],
-            ['extras_recently_viewed', ['title' => 'Bạn đã xem', 'limit' => 8, 'layout' => 'scroll']],
         ];
 
         $result = [];

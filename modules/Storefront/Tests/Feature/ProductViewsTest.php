@@ -82,10 +82,9 @@ it('thống kê: tổng theo khoảng ngày, xem nhiều nhất', function () {
         ->and(app(ProductViewStatistics::class)->counts([$this->product->id], 60))->toBe([$this->product->id => 103]);
 });
 
-it('PDP có khung "Đã xem gần đây" + beacon (HTML không phụ thuộc khách); Admin hiện lượt xem 30 ngày', function () {
+it('PDP không chứa markup của plugin Đã xem khi plugin chưa bật; Admin hiện lượt xem 30 ngày', function () {
     $this->get('/san-pham/'.$this->product->slug)->assertOk()
-        ->assertSee('data-vani-recently-viewed', false)
-        ->assertSee('data-view-url="'.route('api.storefront.v1.products.views').'"', false);
+        ->assertDontSee('data-vani-recently-viewed', false);
 
     DB::table('product_view_stats')->insert(['product_id' => $this->product->id, 'hour' => now()->utc()->startOfHour(), 'views' => 7]);
     $this->actingAs(T::staff(['admin.access', 'catalog.view']), 'staff')

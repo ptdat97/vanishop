@@ -1,18 +1,18 @@
 # Đặc tả: Khối storefront bổ sung (`vani.storefront-extras`)
 
-> Trạng thái: **Implemented** (plugin 1.0.0, Core ≥ 0.3.81, 2026-11-05) — kèm khối §3.16-4 của [reference-parity](../../20-roadmap/reference-parity-refactor.md): trình chiếu, lưới banner 1–4 ô, sản phẩm theo tab, biểu tượng + chữ, nội dung Markdown (tường thương hiệu dùng khối Core `brand_grid`). Thanh "Đã xem" ở trang sản phẩm do theme `vani-base` làm sẵn (Core 0.3.79), plugin chỉ thêm ở giỏ (`recent_on_cart`, `recent_on_cart_limit`); danh sách trong trình duyệt là khoá `vani.recently_viewed` (tối đa 30) dùng chung với theme. Ảnh của khối nhập theo URL (chưa có kiểu trường chọn ảnh — roadmap §6b L6). Đặc tả gốc — Owner đã duyệt 2026-10-14 (M0). Nguồn: plugin StorefrontBlocks 1.0.0 và Bestseller 1.0.1 của VaniCommerce (Owner xác nhận có quyền). Đợt: M1. Hai plugin cũ gộp thành một plugin VaniShop.
+> Trạng thái: **Implemented** (plugin 1.0.0, Core ≥ 0.3.81, 2026-11-05) — kèm khối §3.16-4 của [reference-parity](../../20-roadmap/reference-parity-refactor.md): trình chiếu, lưới banner 1–4 ô, sản phẩm theo tab, biểu tượng + chữ, nội dung Markdown (tường thương hiệu dùng khối Core `brand_grid`). Tính năng "Đã xem gần đây" đã được tách thành plugin độc lập `vani.recently-viewed`. Ảnh của khối nhập theo URL (chưa có kiểu trường chọn ảnh — roadmap §6b L6). Đặc tả gốc — Owner đã duyệt 2026-10-14 (M0). Nguồn: plugin StorefrontBlocks 1.0.0 và Bestseller 1.0.1 của VaniCommerce (Owner xác nhận có quyền). Đợt: M1. Hai plugin cũ gộp thành một plugin VaniShop.
 
 ## 1. Mục tiêu
 
-Thêm khối cho page builder trang chủ và các vị trí gợi ý mua thêm: **Bán chạy**, **Sản phẩm đã xem**, **Video hero**.
+Thêm khối cho page builder trang chủ và các vị trí gợi ý mua thêm: **Bán chạy**, **Video hero**. "Đã xem gần đây" thuộc plugin độc lập `vani.recently-viewed`, không có block trang chủ.
 
 ## 2. Kiểm kê plugin cũ và quyết định
 
 | Tính năng cũ | Quyết định |
 |---|---|
 | Khối "Bán chạy nhất" trang chủ, chọn số lượng (mặc định 8, tối đa 50), xếp theo tổng số đã bán từ trước tới nay, cache 5 phút | **Chuyển**, đổi cách tính: theo số lượng đã bán trong N ngày gần nhất (§3.1) |
-| Khối "Sản phẩm đã xem" trang chủ (lưới hoặc trượt ngang, 1–20 sản phẩm) | **Chuyển** |
-| Thanh "Đã xem" cuối trang sản phẩm (loại sản phẩm đang xem) và cuối trang giỏ (loại sản phẩm đã trong giỏ), bật/tắt và giới hạn riêng (1–20, mặc định 12) | **Chuyển** |
+| Khối "Sản phẩm đã xem" trang chủ (lưới hoặc trượt ngang, 1–20 sản phẩm) | **Không triển khai**: plugin độc lập chỉ hiển thị trên PDP và giỏ |
+| Thanh "Đã xem" cuối trang sản phẩm và cuối trang giỏ | **Tách** sang plugin độc lập `vani.recently-viewed` |
 | Lịch sử xem lưu trên server theo khách đăng nhập hoặc phiên | **Đổi**: lưu trong trình duyệt (§3.2) |
 | Khối "Video trang chủ": video máy tính và di động, nội dung phủ, nút CTA (chữ + link), tự phát, lặp, tắt tiếng, nút phát/dừng (bắt buộc khi không tự phát) | **Chuyển** |
 | Trang "Sản phẩm mới nhất" | **Đã có**: danh sách sản phẩm mặc định sắp mới nhất; khối Core "Lưới sản phẩm" có nguồn "Mới nhất" |
@@ -25,11 +25,11 @@ Thêm khối cho page builder trang chủ và các vị trí gợi ý mua thêm:
 - Xếp sản phẩm theo **tổng số lượng** trên dòng đơn đã đặt trong khoảng, trừ phần đã huỷ; chỉ lấy sản phẩm còn bán được. Thiếu dữ liệu (cửa hàng mới) → bù bằng sản phẩm mới nhất để khối không trống.
 - Kết quả cache 1 giờ (không phụ thuộc khách) — khối nằm trong HTML có cache CDN.
 
-### 3.2 "Sản phẩm đã xem"
+### 3.2 "Sản phẩm đã xem" (plugin độc lập)
 
 - Trang sản phẩm ghi id công khai của sản phẩm vào danh sách trong `localStorage` của trình duyệt (mới nhất trước, bỏ trùng, tối đa 30). Không gửi về server, không lưu DB, không cần đăng nhập; xoá dữ liệu trình duyệt là mất.
-- Khối/thanh "Đã xem" render khung rỗng trong HTML (cache được), JS lấy danh sách id rồi gọi Storefront API để lấy thẻ sản phẩm (chỉ sản phẩm còn bán), loại sản phẩm đang xem (trang sản phẩm) hoặc đã trong giỏ (trang giỏ), cắt theo giới hạn. Danh sách rỗng → ẩn khối.
-- Kiểu hiển thị: lưới hoặc trượt ngang.
+- Mục "Đã xem" trên PDP và thanh ở giỏ render khung rỗng trong HTML (cache được); JS lấy danh sách id rồi gọi Storefront API để lấy thẻ sản phẩm (chỉ sản phẩm còn bán), loại sản phẩm đang xem hoặc đã trong giỏ, cắt theo giới hạn. Danh sách rỗng → ẩn mục. Không có block "Đã xem" ở trang chủ.
+- Thanh giỏ có thể bật/tắt và giới hạn 1–20 sản phẩm; PDP hiển thị tối đa 6 sản phẩm.
 
 ### 3.3 Khối "Video hero"
 
@@ -39,29 +39,28 @@ Thêm khối cho page builder trang chủ và các vị trí gợi ý mua thêm:
 
 ## 4. Dữ liệu
 
-Không có bảng. Cấu hình khối lưu trong page builder của Core; cấu hình vị trí "Đã xem" ở settings.
+Không có bảng. Cấu hình khối StorefrontExtras lưu trong page builder của Core; cài đặt thanh giỏ "Đã xem" thuộc plugin `vani.recently-viewed`.
 
-## 5. Cấu hình plugin
+## 5. Cấu hình thanh giỏ của plugin `vani.recently-viewed`
 
 | Khoá | Kiểu | Mặc định |
 |---|---|---|
-| `recent_on_product`, `recent_on_product_limit` (1–20) | bool, số | bật, 12 |
 | `recent_on_cart`, `recent_on_cart_limit` (1–20) | bool, số | bật, 12 |
 
 ## 6. Extension point
 
 | Nhu cầu | Extension point | Có sẵn? |
 |---|---|---|
-| Ba khối page builder | `StorefrontBlock` | ✅ |
+| Các khối page builder của StorefrontExtras | `StorefrontBlock` | ✅ |
 | **Thẻ sản phẩm theo danh sách id** cho khối và cho API "đã xem" | Service contract trả thẻ sản phẩm (giá, ảnh, nhãn) giống lưới Core | ✅ 0.3.43 `Storefront\Contracts\ProductCards::forIds(list<int> $productIds, locale)`; khối theo nguồn (mới nhất, danh mục, bộ sưu tập, thương hiệu) dùng `forFilters(ProductFilters, locale)` (0.5.100 — chỉ tìm id rồi dựng thẻ, không đếm/facet) |
 | Lấy thẻ sản phẩm cho JS "đã xem" | Storefront API `GET /api/storefront/v1/products?ids=…` (tối đa 30) | ✅ 0.3.43 |
 | Top sản phẩm theo số lượng bán | `OrderStatistics` | ✅ 0.3.43 `OrderStatistics::topProducts(from, to, limit)` (id sản phẩm chụp ở `order_lines.product_id`; số lượng sau huỷ một phần; bỏ đơn huỷ, đơn đổi hàng) |
-| Thanh "Đã xem" trang sản phẩm / giỏ | Slot `vani.storefront.pdp.after_details`, `vani.storefront.cart.after_lines` | ✅ |
+| Mục "Đã xem" PDP / giỏ | Slot `vani.storefront.pdp.after_related_products`, `vani.storefront.cart.after_lines` | ✅ plugin `vani.recently-viewed` |
 | Poster | Thư viện ảnh | ✅ |
 
 ## 7. Quyền
 
-Không có màn hình riêng; khối cấu hình trong page builder (quyền hiện có), settings trong Admin → Cài đặt.
+Khối StorefrontExtras cấu hình trong page builder (quyền hiện có); cài đặt thanh giỏ "Đã xem" trong Admin → Cài đặt của plugin `vani.recently-viewed`.
 
 ## 8. Tiêu chí chấp nhận
 

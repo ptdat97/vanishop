@@ -21,7 +21,6 @@ use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Storefront\Application\Builder\BuilderEngine;
 use Modules\Storefront\Testing\StorefrontBlockContract;
-use Modules\Tenancy\Contracts\Settings;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\BannerGridBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\BestsellersBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\CategoryGridBlock;
@@ -29,7 +28,6 @@ use Plugin\StorefrontExtras\Infrastructure\Blocks\FeaturedCollectionBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\FeaturesBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\MarkdownBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\ProductTabsBlock;
-use Plugin\StorefrontExtras\Infrastructure\Blocks\RecentlyViewedBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\SlideshowBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\VideoHeroBlock;
 use Plugin\StorefrontExtras\StorefrontExtrasServiceProvider;
@@ -37,7 +35,6 @@ use Plugin\StorefrontExtras\StorefrontExtrasServiceProvider;
 require_once __DIR__.'/../../../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
 StorefrontBlockContract::define('vani.storefront-extras bestsellers', fn () => app(BestsellersBlock::class), config: ['title' => 'Bán chạy', 'limit' => 4, 'days' => '30']);
-StorefrontBlockContract::define('vani.storefront-extras recently viewed', fn () => app(RecentlyViewedBlock::class), config: ['title' => 'Đã xem', 'layout' => 'scroll']);
 StorefrontBlockContract::define('vani.storefront-extras video hero', fn () => app(VideoHeroBlock::class), config: ['video_url' => 'https://cdn.shop.test/hero.mp4', 'title' => 'Hè', 'autoplay' => true]);
 StorefrontBlockContract::define('vani.storefront-extras slideshow', fn () => app(SlideshowBlock::class), config: ['slide_1_image' => 'https://cdn.shop.test/1.jpg', 'slide_1_title' => 'Mới']);
 StorefrontBlockContract::define('vani.storefront-extras banner grid', fn () => app(BannerGridBlock::class), config: ['layout' => '3', 'cell_1_image' => '/img/a.jpg', 'cell_2_image' => '/img/b.jpg']);
@@ -142,20 +139,15 @@ it('Sản phẩm theo tab: tab thiếu tên/nguồn hoặc không có sản ph�
     expect(array_column($tabs, 'label'))->toBe(['Chọn']);
 });
 
-it('trang chủ render khối của plugin + script; giỏ có thanh "Đã xem" (khung rỗng, bỏ sản phẩm trong giỏ), tắt được', function () {
+it('trang chủ render khối StorefrontExtras và script của plugin', function () {
     T::seed(fn () => app(BuilderEngine::class)->save([
         ['type' => 'extras_features', 'config' => ['item_1_icon' => 'truck', 'item_1_title' => 'Giao nhanh 2h']],
-        ['type' => 'extras_recently_viewed', 'config' => ['title' => 'Bạn đã xem gần đây']],
     ]));
-    $this->get('/')->assertOk()->assertSee('Giao nhanh 2h')->assertSee('data-extras-recent', false)
+    $this->get('/')->assertOk()->assertSee('Giao nhanh 2h')
         ->assertSee('<path d="M3 7h11v8H3z', false) // đường SVG biểu tượng do khối dựng sẵn
         ->assertSee('https://shop.test/plugins/vani.storefront-extras/extras.', false);
 
-    $this->post('/gio-hang', ['variant_id' => $this->s->id, 'quantity' => 1]);
-    $this->get('/gio-hang')->assertOk()->assertSee('data-exclude-slugs="'.$this->s->product->slug.'"', false);
-
-    T::seed(fn () => app(Settings::class)->set(StorefrontExtrasServiceProvider::ID, 'recent_on_cart', false));
-    $this->get('/gio-hang')->assertOk()->assertDontSee('data-extras-recent', false);
+    $this->get('/san-pham/'.$this->s->product->slug)->assertOk()->assertDontSee('data-vani-recently-viewed', false);
 });
 
 it('lưới banner: ô lớn (bố cục 1 ô, ô đầu của bố cục 3 ô) rộng cả khung, ô khác nửa khung — partial ảnh của theme tính sizes', function () {

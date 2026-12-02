@@ -1,0 +1,22 @@
+{
+    "id": "vani.recently-viewed",
+    "name": {
+        "vi": "Đã xem gần đây",
+        "en": "Recently viewed"
+    },
+    "description": {
+        "vi": "Lịch sử xem sản phẩm lưu trong trình duyệt; mục gợi ý ở trang sản phẩm và giỏ hàng.",
+        "en": "Browser-local product viewing history with recommendations on product and cart pages."
+    },
+    "version": "1.0.0",
+    "kind": "feature",
+    "provider": "Plugin\\RecentlyViewed\\RecentlyViewedServiceProvider",
+    "requires": {
+        "extension_api": "^1.60",
+        "plugins": {}
+    },
+    "conflicts": [],
+    "permissions": [],
+    "author": "VaniShop Team",
+    "assets": "public"
+}

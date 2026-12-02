@@ -17,5 +17,4 @@ return [
     'out_of_stock_lower' => 'out of stock',
     'out_of_stock_parenthesized' => '(out of stock)',
     'product_no_longer_available' => 'This product is no longer available',
-    'recently_viewed' => 'Recently viewed',
 ];

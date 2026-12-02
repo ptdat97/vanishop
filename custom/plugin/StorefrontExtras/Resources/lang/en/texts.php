@@ -75,15 +75,6 @@ return [
         'manual_pick_product_ids' => 'Manual pick (product ids)',
         'newest' => 'Newest',
     ],
-    'recently_viewed_block' => [
-        'default_8' => 'Default 8.',
-        'display_style' => 'Display style',
-        'grid' => 'Grid',
-        'horizontal_slider' => 'Horizontal slider',
-        'number_products_1_20' => 'Number of products (1–20)',
-        'recently_viewed_products' => 'Recently viewed products',
-        'title' => 'Title',
-    ],
     'slideshow_block' => [
         'auto_advance_after_seconds' => 'Auto-advance after (seconds)',
         'from_media_library_responsive_versions' => 'From the Media library (responsive versions included).',
@@ -94,10 +85,6 @@ return [
         'slide_i_link' => 'Slide :i: link',
         'slide_i_title' => 'Slide :i: title',
         'text_0_no_auto_advance_default' => '0 = no auto-advance. Default 6.',
-    ],
-    'storefront_extras_service_provider' => [
-        'products_cart_recently_viewed_bar' => 'Products in the cart "Recently viewed" bar (1–20)',
-        'recently_viewed_bar_cart_page' => '"Recently viewed" bar on the cart page',
     ],
     'video_hero_block' => [
         'autoplay_muted' => 'Autoplay (muted)',

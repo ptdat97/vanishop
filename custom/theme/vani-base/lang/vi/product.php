@@ -17,5 +17,4 @@ return [
     'out_of_stock_lower' => 'hết hàng',
     'out_of_stock_parenthesized' => '(hết hàng)',
     'product_no_longer_available' => 'Sản phẩm đã ngừng bán',
-    'recently_viewed' => 'Đã xem gần đây',
 ];
