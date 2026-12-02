@@ -47,9 +47,14 @@ beforeEach(function () {
 
         return [Order::query()->latest('id')->first(), ['X-Vani-Order-Token' => $placed->json('data.access_token')]];
     };
-    $this->requestExchange = fn (Order $order, array $headers, ?int $variantId) => $this->postJson("{$this->api}/orders/{$order->public_id}/returns", [
-        'lines' => [['order_line_id' => $order->lines()->value('id'), 'quantity' => 1, 'exchange_variant_id' => $variantId]], 'reason_code' => 'wrong_size',
-    ], $headers);
+    $returnSequence = 0;
+    $this->requestExchange = function (Order $order, array $headers, ?int $variantId) use (&$returnSequence) {
+        $returnSequence++;
+
+        return $this->postJson("{$this->api}/orders/{$order->public_id}/returns", [
+            'lines' => [['order_line_id' => $order->lines()->value('id'), 'quantity' => 1, 'exchange_variant_id' => $variantId]], 'reason_code' => 'wrong_size',
+        ], [...$headers, 'Idempotency-Key' => 'exchange-return-'.str_pad((string) $returnSequence, 4, '0', STR_PAD_LEFT)]);
+    };
     // Duyệt → nhận hàng (bán được) qua Admin.
     $this->receive = function (ReturnRequest $return): void {
         $this->post("{$this->admin}/{$return->id}/transition", ['to' => 'approved', 'lock_version' => $return->fresh()->lock_version])->assertSessionHasNoErrors();

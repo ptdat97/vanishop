@@ -150,6 +150,17 @@ final class ReservationService implements InventoryReservation
         $this->finish($key, ReservationStatus::Released, $reason);
     }
 
+    public function retain(string $key): void
+    {
+        StockReservation::query()->where('reservation_key', $key)->where('status', ReservationStatus::Active)
+            ->whereNotNull('expires_at')->update(['expires_at' => null]);
+    }
+
+    public function releaseExpired(string $key): void
+    {
+        $this->finish($key, ReservationStatus::Released, 'expired', onlyExpired: true);
+    }
+
     public function commit(string $key): void
     {
         $this->finish($key, ReservationStatus::Committed, null);
@@ -196,11 +207,14 @@ final class ReservationService implements InventoryReservation
             ->all();
     }
 
-    private function finish(string $key, ReservationStatus $to, ?string $reason): void
+    private function finish(string $key, ReservationStatus $to, ?string $reason, bool $onlyExpired = false): void
     {
-        DB::transaction(function () use ($key, $to, $reason): void {
-            $rows = StockReservation::query()->where('reservation_key', $key)->where('status', ReservationStatus::Active)
-                ->orderBy('location_id')->orderBy('variant_id')->lockForUpdate()->get();
+        DB::transaction(function () use ($key, $to, $reason, $onlyExpired): void {
+            $query = StockReservation::query()->where('reservation_key', $key)->where('status', ReservationStatus::Active);
+            if ($onlyExpired) {
+                $query->whereNotNull('expires_at')->where('expires_at', '<', now());
+            }
+            $rows = $query->orderBy('location_id')->orderBy('variant_id')->lockForUpdate()->get();
             if ($rows->isEmpty()) {
                 return;
             }

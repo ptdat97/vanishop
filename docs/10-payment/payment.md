@@ -56,7 +56,7 @@ sequenceDiagram
     P-->>K: trang thanh toán / QR
     P-->>V: IPN (webhook)
     V->>G: verifyCallback (chữ ký, số tiền, mã đơn)
-    V->>V: transaction: ghi transaction (unique) → payment paid → OrderTransitions(confirmed) → commit reservation
+    V->>V: transaction: ghi transaction (unique) → payment paid → OrderTransitions(confirmed) → retain reservation
     V-->>P: phản hồi theo format cổng
     K->>V: return URL (chỉ hiển thị trạng thái, KHÔNG xác nhận thanh toán)
 ```
@@ -68,6 +68,8 @@ sequenceDiagram
 | Không nhận được IPN | `vani:payment:reconcile` mỗi phút gọi `query()` cho payment treo > 5 phút, chỉ với gateway triển khai `QueriesStatus` |
 | IPN đến sau khi đơn đã huỷ vì hết hạn | Ghi nhận `paid`, tự tạo refund, cảnh báo CSKH |
 | `initiate` lỗi | Đơn vẫn `pending`; khách thử lại/chọn phương thức khác |
+
+Reservation online được giữ đến khi hết hạn thanh toán cộng 10 phút dự phòng. Khi payment được ủy quyền hoặc thu thành công, Inventory xoá hạn tự nhả hàng trong cùng transaction; hàng chỉ được commit khi mọi vận đơn rời kho.
 
 ## 5. COD và chuyển khoản thủ công (Core)
 

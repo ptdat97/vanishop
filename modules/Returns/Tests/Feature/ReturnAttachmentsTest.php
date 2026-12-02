@@ -38,9 +38,14 @@ beforeEach(function () {
     });
     $this->order = Order::query()->withoutGlobalScopes()->latest('id')->first();
     $this->headers = ['X-Vani-Order-Token' => $placed->json('data.access_token')];
-    $this->request = fn (array $photos) => $this->post("{$this->api}/orders/{$this->order->public_id}/returns", [
-        'lines' => [['order_line_id' => $this->order->lines()->value('id'), 'quantity' => 1]], 'reason_code' => 'defective', 'photos' => $photos,
-    ], [...$this->headers, 'Accept' => 'application/json']);
+    $returnSequence = 0;
+    $this->request = function (array $photos) use (&$returnSequence) {
+        $returnSequence++;
+
+        return $this->post("{$this->api}/orders/{$this->order->public_id}/returns", [
+            'lines' => [['order_line_id' => $this->order->lines()->value('id'), 'quantity' => 1]], 'reason_code' => 'defective', 'photos' => $photos,
+        ], [...$this->headers, 'Accept' => 'application/json', 'Idempotency-Key' => 'return-photos-'.str_pad((string) $returnSequence, 4, '0', STR_PAD_LEFT)]);
+    };
 });
 
 it('khách gửi ảnh cùng yêu cầu: lưu disk riêng tư, link có chữ ký mới xem được; quá 5 ảnh hoặc sai loại thì từ chối trước khi tạo yêu cầu', function () {

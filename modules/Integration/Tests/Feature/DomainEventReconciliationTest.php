@@ -50,7 +50,9 @@ beforeEach(function () {
         $service->updateStatus($this->shipment->id, ShipmentStatus::PickedUp, 'e1', 'staff');
         $service->updateStatus($this->shipment->id, ShipmentStatus::Delivered, 'e2', 'staff');
     });
-    $this->postJson("/api/storefront/v1/orders/{$this->cod->public_id}/returns", ['lines' => [['order_line_id' => $this->cod->lines()->value('id'), 'quantity' => 1]], 'reason_code' => 'wrong_size'], $headers)->assertCreated();
+    $this->postJson("/api/storefront/v1/orders/{$this->cod->public_id}/returns", ['lines' => [['order_line_id' => $this->cod->lines()->value('id'), 'quantity' => 1]], 'reason_code' => 'wrong_size'], [
+        ...$headers, 'Idempotency-Key' => 'event-reconciliation-return-0001',
+    ])->assertCreated();
     $return = ReturnRequest::query()->sole();
     $this->actingAs(T::staff(['admin.access', 'returns.view', 'returns.manage', 'returns.refund']), 'staff');
     $this->post("/admin/returns/returns/{$return->id}/transition", ['to' => 'approved', 'lock_version' => 0])->assertSessionHasNoErrors();

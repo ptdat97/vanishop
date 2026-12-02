@@ -131,6 +131,19 @@ it('lệnh release-expired giải phóng reservation quá hạn', function () {
         ->and(($this->level)($this->hn, $this->s)->reserved)->toBe(1);
 });
 
+it('không nhả reservation đã được giữ lại sau khi hết hạn', function () {
+    I::stock($this->hn, $this->s->id, 5);
+    $this->reservations->reserve(($this->request)('order:retained', [[$this->s->id, 2]], ttl: 60));
+    $this->travel(5)->minutes();
+    $this->reservations->retain('order:retained');
+
+    $this->reservations->releaseExpired('order:retained');
+
+    expect(StockReservation::query()->where('reservation_key', 'order:retained')->value('status')->value)->toBe('active')
+        ->and(StockReservation::query()->where('reservation_key', 'order:retained')->value('expires_at'))->toBeNull()
+        ->and(($this->level)($this->hn, $this->s)->reserved)->toBe(2);
+});
+
 it('ATS cộng các location giao online, trừ giữ hàng và tồn an toàn; strategy chỉ được giảm', function () {
     I::stock($this->hn, $this->s->id, 5, safetyStock: 1);
     I::stock($this->hcm, $this->s->id, 3);

@@ -39,8 +39,14 @@ beforeEach(function () {
     });
     $this->order = Order::query()->withoutGlobalScopes()->latest('id')->first();
     $this->headers = ['X-Vani-Order-Token' => $placed->json('data.access_token')];
-    $this->request = fn (string $reason) => $this->postJson("{$this->api}/orders/{$this->order->public_id}/returns",
-        ['lines' => [['order_line_id' => $this->order->lines()->value('id'), 'quantity' => 1]], 'reason_code' => $reason], $this->headers);
+    $returnSequence = 0;
+    $this->request = function (string $reason) use (&$returnSequence) {
+        $returnSequence++;
+
+        return $this->postJson("{$this->api}/orders/{$this->order->public_id}/returns",
+            ['lines' => [['order_line_id' => $this->order->lines()->value('id'), 'quantity' => 1]], 'reason_code' => $reason],
+            [...$this->headers, 'Idempotency-Key' => 'return-reason-'.str_pad((string) $returnSequence, 4, '0', STR_PAD_LEFT)]);
+    };
 });
 
 it('danh mục ban đầu lấy từ danh sách cũ, có tên theo ngôn ngữ và cờ lỗi do cửa hàng', function () {

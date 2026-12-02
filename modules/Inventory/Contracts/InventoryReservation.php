@@ -26,6 +26,16 @@ interface InventoryReservation
     public function release(string $key, string $reason): void;
 
     /**
+     * Bỏ thời hạn tự động nhả hàng sau khi khoản thanh toán được uỷ quyền hoặc thu thành công.
+     */
+    public function retain(string $key): void;
+
+    /**
+     * Nhả các dòng còn active mà thời hạn đã hết; kiểm tra lại hạn trong transaction.
+     */
+    public function releaseExpired(string $key): void;
+
+    /**
      * Xuất kho: chuyển reservation sang committed. Idempotent.
      */
     public function commit(string $key): void;

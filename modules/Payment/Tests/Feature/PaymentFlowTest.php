@@ -119,6 +119,19 @@ it('online: redirect → IPN hợp lệ → đơn đã thanh toán + xác nhận
     $this->getJson("{$this->api}/payments/{$paymentId}", $this->headers)->assertOk()->assertJsonPath('data.status', 'paid')->assertJsonPath('data.order.number', $order->number)->assertJsonPath('data.action', null);
 });
 
+it('online: thanh toán thành công giữ reservation khỏi job hết hạn', function () {
+    $paymentId = ($this->order)('fake_online')->assertCreated()->json('data.payment.id');
+    $reservationKey = (string) ($this->orderRow)()->reservation_key;
+    DB::table('stock_reservations')->where('reservation_key', $reservationKey)->update(['expires_at' => now()->subMinute()]);
+
+    ($this->callback)($paymentId, 'TXN-RETAIN')->assertOk();
+    $this->artisan('vani:inventory:release-expired')->assertSuccessful();
+
+    expect(DB::table('stock_reservations')->where('reservation_key', $reservationKey)->value('status'))->toBe('active')
+        ->and(DB::table('stock_reservations')->where('reservation_key', $reservationKey)->value('expires_at'))->toBeNull()
+        ->and(($this->reserved)())->toBe(1);
+});
+
 it('online: callback pending được cập nhật thành paid khi cổng giữ nguyên mã giao dịch', function () {
     $paymentId = ($this->order)('fake_online')->assertCreated()->json('data.payment.id');
 

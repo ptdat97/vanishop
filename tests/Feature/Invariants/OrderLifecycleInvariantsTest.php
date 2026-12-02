@@ -165,7 +165,7 @@ it('hàng hoàn về kho rồi huỷ đơn: nhập lại đúng 1 lần, COD kh�
 it('đổi trả: nhận lại hàng bán được thì nhập kho, hỏng thì không; tiền hoàn ≤ đã thu', function (string $condition, int $expectedOnHand) {
     [$order, $headers] = ($this->place)(2);
     ($this->ship)(Shipment::query()->sole(), ShipmentStatus::PickedUp, ShipmentStatus::Delivered);
-    $this->postJson("{$this->api}/orders/{$order->public_id}/returns", ['lines' => [['order_line_id' => $order->lines()->value('id'), 'quantity' => 1]], 'reason_code' => 'wrong_size'], $headers)->assertCreated();
+    $this->postJson("{$this->api}/orders/{$order->public_id}/returns", ['lines' => [['order_line_id' => $order->lines()->value('id'), 'quantity' => 1]], 'reason_code' => 'wrong_size'], [...$headers, 'Idempotency-Key' => 'order-lifecycle-return-0001'])->assertCreated();
     $return = ReturnRequest::query()->sole();
 
     $this->actingAs(T::staff(['admin.access', 'returns.view', 'returns.manage', 'returns.refund']), 'staff');
@@ -288,7 +288,7 @@ it('đổi hàng cùng mẫu: hàng trả nhập kho, đơn thay thế 0đ giữ
     ($this->ship)(Shipment::query()->sole(), ShipmentStatus::PickedUp, ShipmentStatus::Delivered);
     $this->postJson("{$this->api}/orders/{$order->public_id}/returns", [
         'lines' => [['order_line_id' => $order->lines()->value('id'), 'quantity' => 1, 'exchange_variant_id' => $this->m->id]], 'reason_code' => 'wrong_size',
-    ], $headers)->assertCreated();
+    ], [...$headers, 'Idempotency-Key' => 'order-lifecycle-return-0002'])->assertCreated();
     $return = ReturnRequest::query()->sole();
 
     $this->actingAs(T::staff(['admin.access', 'returns.view', 'returns.manage', 'returns.refund']), 'staff');

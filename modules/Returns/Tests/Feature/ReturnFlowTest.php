@@ -52,11 +52,16 @@ beforeEach(function () {
 
         return [$order, [...$this->headers, 'X-Vani-Order-Token' => $placed->json('data.access_token')]];
     };
-    $this->requestReturn = fn (Order $order, array $headers, int $quantity, string $reason = 'wrong_size') => $this->postJson(
-        "{$this->api}/orders/{$order->public_id}/returns",
-        ['lines' => [['order_line_id' => $order->lines()->value('id'), 'quantity' => $quantity]], 'reason_code' => $reason, 'note' => 'Chật quá'],
-        $headers,
-    );
+    $returnSequence = 0;
+    $this->requestReturn = function (Order $order, array $headers, int $quantity, string $reason = 'wrong_size') use (&$returnSequence) {
+        $returnSequence++;
+
+        return $this->postJson(
+            "{$this->api}/orders/{$order->public_id}/returns",
+            ['lines' => [['order_line_id' => $order->lines()->value('id'), 'quantity' => $quantity]], 'reason_code' => $reason, 'note' => 'Chật quá'],
+            [...$headers, 'Idempotency-Key' => 'return-flow-'.str_pad((string) $returnSequence, 4, '0', STR_PAD_LEFT)],
+        );
+    };
     $this->onHand = fn () => (int) DB::table('stock_levels')->where('variant_id', $this->s->id)->where('location_id', $this->location->id)->value('on_hand');
     $this->staff = fn (array $permissions = ['admin.access', 'returns.view', 'returns.manage', 'returns.refund']) => $this->actingAs(T::staff($permissions), 'staff');
 });

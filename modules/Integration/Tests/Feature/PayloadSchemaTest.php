@@ -63,7 +63,9 @@ it('event phát từ các luồng thật (đặt, xác nhận, giao, thu tiền,
         $service->updateStatus($shipment->id, ShipmentStatus::PickedUp, 'e1', 'staff');
         $service->updateStatus($shipment->id, ShipmentStatus::Delivered, 'e2', 'staff');
     });
-    $this->postJson("/api/storefront/v1/orders/{$cod->public_id}/returns", ['lines' => [['order_line_id' => $cod->lines()->value('id'), 'quantity' => 1]], 'reason_code' => 'wrong_size'], $headers)->assertCreated();
+    $this->postJson("/api/storefront/v1/orders/{$cod->public_id}/returns", ['lines' => [['order_line_id' => $cod->lines()->value('id'), 'quantity' => 1]], 'reason_code' => 'wrong_size'], [
+        ...$headers, 'Idempotency-Key' => 'payload-schema-return-0001',
+    ])->assertCreated();
     $return = ReturnRequest::query()->sole();
     $this->actingAs(T::staff(['admin.access', 'returns.view', 'returns.manage', 'returns.refund']), 'staff');
     $this->post("/admin/returns/returns/{$return->id}/transition", ['to' => 'approved', 'lock_version' => 0])->assertSessionHasNoErrors();

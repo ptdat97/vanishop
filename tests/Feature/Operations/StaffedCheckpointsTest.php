@@ -65,7 +65,9 @@ beforeEach(function () {
         $this->postJson('/api/shipping/fake_api/webhook', FakeApiCarrier::webhook($tracking, 'delivered', "E-{$order->id}"))->assertOk();
 
         // ③ Đổi trả: khách gửi, CSKH duyệt (hoặc chính sách tự duyệt), CSKH nhận hàng và chuyển trả tiền.
-        $this->postJson("{$api}/orders/{$order->public_id}/returns", ['lines' => [['order_line_id' => $order->lines()->value('id'), 'quantity' => 1]], 'reason_code' => 'wrong_size'], ['X-Vani-Order-Token' => $placed->json('data.access_token')])->assertCreated();
+        $this->postJson("{$api}/orders/{$order->public_id}/returns", ['lines' => [['order_line_id' => $order->lines()->value('id'), 'quantity' => 1]], 'reason_code' => 'wrong_size'], [
+            'X-Vani-Order-Token' => $placed->json('data.access_token'), 'Idempotency-Key' => 'staffed-checkpoint-return-0001',
+        ])->assertCreated();
         $return = ReturnRequest::query()->where('order_id', $order->id)->sole();
         expect($return->status->value)->toBe($automated ? 'approved' : 'requested');
         if (! $automated) {

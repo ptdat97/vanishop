@@ -74,6 +74,17 @@ it('giữ tiền → xác nhận đơn; vận đơn rời kho → thu tiền (m�
         ->and(DB::table('payment_transactions')->where('type', 'capture')->count())->toBe(1);
 });
 
+it('giữ tiền thành công thì reservation không bị job hết hạn nhả', function () {
+    $reservationKey = (string) ($this->order)()->reservation_key;
+    DB::table('stock_reservations')->where('reservation_key', $reservationKey)->update(['expires_at' => now()->subMinute()]);
+
+    ($this->authorize)();
+    $this->artisan('vani:inventory:release-expired')->assertSuccessful();
+
+    expect(DB::table('stock_reservations')->where('reservation_key', $reservationKey)->value('status'))->toBe('active')
+        ->and(DB::table('stock_reservations')->where('reservation_key', $reservationKey)->value('expires_at'))->toBeNull();
+});
+
 it('cổng từ chối thu khi rời kho → vẫn giữ tiền; nhân viên thu lại từ Admin; capture_on = manual thì không tự thu', function () {
     app(Settings::class)->set('core', 'payment.capture_on', 'manual');
     ($this->authorize)();

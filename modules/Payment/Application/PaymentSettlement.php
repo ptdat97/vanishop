@@ -7,6 +7,7 @@ namespace Modules\Payment\Application;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Modules\Identity\Contracts\AuditLogger;
+use Modules\Inventory\Contracts\InventoryReservation;
 use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Contracts\OrderTransitionRejected;
@@ -35,6 +36,7 @@ final class PaymentSettlement
 {
     public function __construct(
         private readonly GatewayRegistry $gateways,
+        private readonly InventoryReservation $inventory,
         private readonly OrderReader $orders,
         private readonly OrderTransitions $transitions,
         private readonly AuditLogger $audit,
@@ -300,6 +302,8 @@ final class PaymentSettlement
             // IPN đến sau khi đơn đã huỷ: đã thu tiền → hoàn phần còn lại (huỷ đơn có thể đã hoàn trước), CSKH theo dõi.
             Log::warning('Thanh toán về sau khi đơn đã huỷ — tạo yêu cầu hoàn tiền.', ['payment' => $payment->public_id, 'order' => $order->number]);
             DB::afterCommit(fn () => $this->refunds->refundRemaining($payment->id, 'late_payment_after_cancel', "late-payment:{$payment->id}"));
+        } else {
+            $this->inventory->retain($order->reservationKey);
         }
     }
 
@@ -326,6 +330,9 @@ final class PaymentSettlement
             $this->transitions->setPaymentStatus($order->id, 'authorized', "payment:{$payment->public_id}", $source);
             if ($order->status === OrderStatus::Pending) {
                 $this->transitions->transition($order->id, OrderStatus::Confirmed, 'payment_authorized', $source);
+            }
+            if ($order->status !== OrderStatus::Cancelled) {
+                $this->inventory->retain($order->reservationKey);
             }
         }
     }

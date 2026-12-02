@@ -11,7 +11,7 @@
 | Command | Phạm vi transaction | Ghi chú |
 |---|---|---|
 | `PlaceOrder` | Cart (khoá) + Inventory reserve + Ordering create + Payment intent + Promotion usage | Transaction duy nhất đi qua nhiều context. `OrderPlaced` dispatch sau commit; listener Integration ghi event feed/outbox trong transaction riêng. |
-| `ConfirmPayment` (IPN) | Payment + `OrderTransitions` + Inventory commit reservation | Idempotent theo mã giao dịch cổng |
+| `ConfirmPayment` (IPN) | Payment + `OrderTransitions` + Inventory retain reservation | Idempotent theo mã giao dịch cổng; retain xoá hạn tự nhả hàng sau khi thu/ủy quyền thành công, còn commit diễn ra khi mọi vận đơn rời kho |
 | `CancelOrder` | Ordering + Inventory release | Domain event dispatch sau commit; Integration ghi event feed/outbox ở transaction riêng. Hoàn tiền qua event, bất đồng bộ. |
 | `CreateShipment` | Fulfillment + `OrderTransitions` | Tạo vận đơn ở hãng thực hiện **sau commit** bằng job |
 | `AdjustStock` | Inventory (stock level + movement) | |

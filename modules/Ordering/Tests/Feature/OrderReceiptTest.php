@@ -67,7 +67,9 @@ it('đã giao: xác nhận + không đổi trả → chặn đổi trả, ghi s�
         ->and(DB::table('order_events')->where('order_id', $this->order->id)->where('type', 'received_confirmed')->value('source'))->toBe('customer')
         ->and($this->order->fresh()->order_status->value)->toBe('processing');
 
-    $this->postJson("{$this->api}/orders/{$this->order->public_id}/returns", ['lines' => [['order_line_id' => $this->order->lines()->value('id'), 'quantity' => 1]], 'reason_code' => 'wrong_size'], $this->headers)
+    $this->postJson("{$this->api}/orders/{$this->order->public_id}/returns", ['lines' => [['order_line_id' => $this->order->lines()->value('id'), 'quantity' => 1]], 'reason_code' => 'wrong_size'], [
+        ...$this->headers, 'Idempotency-Key' => 'order-receipt-return-0001',
+    ])
         ->assertStatus(422)->assertJsonPath('error.details.reason', 'waived');
 });
 

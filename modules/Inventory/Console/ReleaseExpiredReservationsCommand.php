@@ -32,7 +32,7 @@ final class ReleaseExpiredReservationsCommand extends Command
 
         $context->runAs(ContextScope::system('release expired reservations'), function () use ($keys, $reservations): void {
             foreach ($keys as $key) {
-                $reservations->release((string) $key, 'expired');
+                $reservations->releaseExpired((string) $key);
             }
         });
 
