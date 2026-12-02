@@ -104,7 +104,8 @@ final class CheckoutController
             });
         }
 
-        if ($this->cart->current() === null) {
+        // Đặt hàng dựng giỏ trong khoá (`lockForCheckout`): ở đây chỉ cần biết còn giỏ, không dựng giỏ (§6b L95).
+        if (! $this->cart->exists()) {
             return redirect()->to(LocalizedUrls::route('storefront.checkout'))->withInput();
         }
 

@@ -31,7 +31,15 @@ use Illuminate\Database\Eloquent\Model;
  */
 final class OrderLine extends Model
 {
-    protected $guarded = ['id'];
+    /**
+     * Liệt kê cột thay vì `$guarded`: `$guarded` khiến Eloquent đọc danh sách cột từ CSDL ở lần gán đầu tiên của mỗi
+     * tiến trình — mỗi request đặt hàng thêm một truy vấn information_schema (§6b L95).
+     */
+    protected $fillable = [
+        'order_id', 'variant_id', 'product_id', 'sku', 'product_name', 'brand_id', 'brand_name', 'variant_options',
+        'image_url', 'quantity', 'cancelled_quantity', 'unit_amount', 'compare_at_amount', 'price_list_code',
+        'subtotal_amount', 'discount_amount', 'total_amount', 'tax_rate_bp', 'tax_amount', 'meta',
+    ];
 
     protected function casts(): array
     {

@@ -107,6 +107,15 @@ interface Carts
     public function revision(CartKey $key): ?int;
 
     /**
+     * Mã giảm giá đang gắn với giỏ — như `view()->voucherCodes` nhưng không dựng giỏ (0.5.132): một truy vấn.
+     *
+     * @return list<string>
+     *
+     * @throws CartRejected giỏ không tồn tại hoặc sai token
+     */
+    public function voucherCodes(CartKey $key): array;
+
+    /**
      * Khi khách đăng nhập: gắn giỏ vãng lai (xác thực bằng token) vào khách. Khách đã có giỏ mở trên kênh →
      * gộp vào giỏ đó; chưa có → giỏ vãng lai thành giỏ của khách và token cũ bị vô hiệu.
      */

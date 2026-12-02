@@ -47,7 +47,17 @@ use Modules\Ordering\Contracts\Data\OrderStatus;
  */
 final class Order extends Model
 {
-    protected $guarded = ['id'];
+    /**
+     * Liệt kê cột thay vì `$guarded`: `$guarded` khiến Eloquent đọc danh sách cột từ CSDL ở lần gán đầu tiên của mỗi
+     * tiến trình — mỗi request đặt hàng thêm một truy vấn information_schema (§6b L95).
+     */
+    protected $fillable = [
+        'public_id', 'number', 'source', 'locale', 'customer_id', 'currency_code', 'order_status', 'payment_status',
+        'fulfillment_status', 'delivery_issue', 'return_status', 'payment_method', 'subtotal_amount',
+        'discount_amount', 'shipping_amount', 'tax_amount', 'total_amount', 'customer_snapshot', 'customer_phone',
+        'access_token_hash', 'shipping_address', 'shipping_method', 'note', 'reservation_key', 'source_cart_id',
+        'parent_order_id', 'meta', 'lock_version', 'placed_at', 'assignee_id',
+    ];
 
     protected function casts(): array
     {

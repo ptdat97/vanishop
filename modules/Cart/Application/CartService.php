@@ -192,6 +192,11 @@ final class CartService implements Carts
         return new CartKey($this->customerCart($customerId, $currencyCode)->public_id, '');
     }
 
+    public function voucherCodes(CartKey $key): array
+    {
+        return array_values(array_map('strval', (array) ($this->find($key)->voucher_codes ?? [])));
+    }
+
     public function revision(CartKey $key): ?int
     {
         try {

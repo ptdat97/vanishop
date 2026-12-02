@@ -32,12 +32,15 @@ final class CartVoucher
      */
     public function code(CartKey $cart): ?string
     {
-        return $this->carts->view($cart)->voucherCodes[0] ?? null;
+        return $this->carts->voucherCodes($cart)[0] ?? null;
     }
 
+    /** Bỏ mã của giỏ; giỏ không có mã thì không ghi (đặt hàng với ô mã trống không dựng lại giỏ, §6b L95). */
     public function forget(CartKey $cart): void
     {
-        $this->carts->setVoucherCodes($cart, []);
+        if ($this->carts->voucherCodes($cart) !== []) {
+            $this->carts->setVoucherCodes($cart, []);
+        }
     }
 
     /**

@@ -26,7 +26,14 @@ use Modules\Payment\Domain\PaymentStatus;
  */
 final class Payment extends Model
 {
-    protected $guarded = ['id'];
+    /**
+     * Liệt kê cột thay vì `$guarded`: `$guarded` khiến Eloquent đọc danh sách cột từ CSDL ở lần gán đầu tiên của mỗi
+     * tiến trình — mỗi request đặt hàng thêm một truy vấn information_schema (§6b L95).
+     */
+    protected $fillable = [
+        'public_id', 'order_id', 'gateway_code', 'amount', 'refunded_amount', 'currency_code', 'status',
+        'gateway_reference', 'expires_at', 'paid_at', 'meta', 'lock_version',
+    ];
 
     protected function casts(): array
     {

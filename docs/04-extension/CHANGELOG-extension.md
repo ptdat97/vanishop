@@ -6,6 +6,11 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.132 — 2026-12-02 · Extension API 1.65.0
+
+- `Cart\Contracts\Carts::voucherCodes(CartKey): list<string>` mới: mã đang gắn với giỏ, không dựng giỏ (một truy vấn). Đặt hàng (`POST /thanh-toan`) không còn dựng giỏ ngoài khoá: kiểm tra còn giỏ bằng `NativeCart::exists()`, ô mã trống không ghi lại giỏ (§6b L95). **Plugin cần cập nhật** nếu tự cài `Carts` (không có plugin nào trong repo).
+- `Order`, `OrderLine`, `Payment` liệt kê `$fillable` thay `$guarded` (không đọc danh sách cột từ CSDL ở mỗi request đặt hàng); cột mới của các bảng này phải thêm vào `$fillable` (có test).
+
 ## 0.5.131 — 2026-12-02 · Extension API 1.64.0 (không đổi)
 
 - Trang checkout (`GET /thanh-toan`, middleware `vani.read-only`) và lượt tính lại báo giá (POST `action=quote`) chạy trong `ReadOnlyRequest` (§6b L94): giỏ, khuyến mãi đang bật, voucher tra một lần mỗi request.

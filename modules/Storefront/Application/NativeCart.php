@@ -48,6 +48,25 @@ final class NativeCart implements CurrentCart
     /**
      * Giỏ hiện tại (null nếu chưa có hoặc giỏ cũ không dùng được nữa — đã đặt hàng, hết hạn).
      */
+    /**
+     * Có giỏ dùng được — như `current() !== null` nhưng không dựng giỏ (một truy vấn, §6b L95): khách hàng luôn có giỏ;
+     * khách vãng lai: giỏ trong phiên còn mở (không thì quên khoá).
+     */
+    public function exists(): bool
+    {
+        if ($this->customerId() !== null) {
+            return true;
+        }
+        $key = $this->key();
+        if ($key !== null && $this->carts->revision($key) === null) {
+            $this->forget();
+
+            return false;
+        }
+
+        return $key !== null;
+    }
+
     public function current(): ?CartView
     {
         $customerId = $this->customerId();
