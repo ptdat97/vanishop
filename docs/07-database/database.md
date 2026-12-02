@@ -36,7 +36,7 @@
 | Order line bất biến | | Không có API sửa; review |
 | Σ shipment qty ≤ order qty | | Khoá `order_lines` khi tạo shipment |
 | Σ refund ≤ số đã thu | | Khoá `payments` khi tạo refund |
-| IPN không xử lý hai lần | `UNIQUE(payment_transactions.gateway_code, gateway_transaction_id, type)` | |
+| IPN cùng trạng thái không xử lý hai lần | `UNIQUE(payment_transactions.gateway_code, gateway_transaction_id, type, status)` | Trạng thái mới của cùng giao dịch được ghi riêng; sai số tiền không tiêu thụ khóa dedupe |
 | Idempotency request | `UNIQUE(idempotency_keys.scope, key)` | So `request_hash` |
 | Inbox không trùng | `UNIQUE(integration_inbox.system, external_event_id)` | |
 | Voucher không vượt lượt | `CHECK(used_count >= 0)` | `UPDATE … WHERE used_count < usage_limit` |

@@ -36,8 +36,9 @@ DB::transaction(function () use ($command) {
 | Nơi | Khoá idempotency | Lưu ở |
 |---|---|---|
 | `POST /checkout/.../orders` | Header `Idempotency-Key` (bắt buộc) | `idempotency_keys(scope, key, request_hash, status, response_*, expires_at)` 24h. **Implemented** (`Modules\Shared\Application\IdempotencyStore`: claim ngoài transaction, `complete` trong transaction nghiệp vụ, lỗi thì nhả key; bản ghi `processing` quá 5 phút cho chạy lại; dọn bằng `vani:idempotency:prune` mỗi giờ) |
-| API tạo tài nguyên (refund, shipment…) | `Idempotency-Key` | như trên |
-| IPN / webhook cổng thanh toán | `(gateway, gateway_transaction_id, type)` | unique trên `payment_transactions` + khoá dòng `payments`. **Implemented** (concurrency test: 6 IPN trùng → 1 lần ghi nhận) |
+| `POST /orders/{id}/returns` | Header `Idempotency-Key` (bắt buộc); hash gồm đơn, dòng, lý do, ghi chú và nội dung ảnh | Cùng bảng, scope theo order; ID tài nguyên được lưu cùng transaction tạo yêu cầu. Response view chạy sau commit vì order-detail hooks không transaction-safe; retry khôi phục từ ID nếu tiến trình dừng trước khi lưu response đầy đủ. **Implemented** |
+| API tạo tài nguyên khác (refund, shipment…) | `Idempotency-Key` | như trên |
+| IPN / webhook cổng thanh toán | `(gateway, gateway_transaction_id, type, status)` | unique trên `payment_transactions` + khoá dòng `payments`; cùng trạng thái bị dedupe, chuyển trạng thái được ghi nhận riêng. Số tiền được xác minh trước khi tiêu thụ khoá; mismatch vào đối soát. **Implemented** (concurrency test: 6 IPN trùng → 1 lần ghi nhận) |
 | Webhook / inbox tích hợp | `(system, external_event_id)` | unique trên `integration_inbox` |
 | Outbox gửi đi | `message_id` (uuid) gửi kèm header `Idempotency-Key` | phía nhận |
 | Job | Thiết kế idempotent (kiểm tra trạng thái trước khi làm) | — |
@@ -51,7 +52,7 @@ Cùng một key nhưng body khác (khác `request_hash`) → trả `409 idempote
 | Nhiều khách cùng mua SKU cuối | Pessimistic lock `SELECT … FOR UPDATE` trên `stock_levels`, khoá theo thứ tự `(location_id, variant_id)` tăng dần để tránh deadlock ([inventory](../08-inventory/inventory.md)) |
 | Flash sale | *Planned* — cổng chặn bằng counter Redis `DECRBY` trước khi vào transaction DB (chưa có; hiện chỉ dùng khoá dòng ở trên) |
 | Admin sửa cùng một bản ghi | Optimistic lock: cột `lock_version`, `UPDATE … WHERE id = ? AND lock_version = ?`, nếu không có dòng nào được cập nhật thì trả `409 stale_record` |
-| Hai IPN đến cùng lúc | Unique `(gateway, gateway_transaction_id)` + khoá dòng `payments` |
+| Hai IPN đến cùng lúc | Unique `(gateway, gateway_transaction_id, type, status)` + khoá dòng `payments`; khác trạng thái có thể tiến triển payment state machine |
 | Inbound tồn từ ERP đến sai thứ tự | So `version`/`occurred_at`; bản cũ bị bỏ qua và ghi log |
 | Outbox dispatcher nhiều worker | `SELECT … FOR UPDATE SKIP LOCKED`; một aggregate chỉ xử lý tuần tự |
 | Sinh số đơn | `number_sequences` + `FOR UPDATE` |

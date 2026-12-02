@@ -263,7 +263,16 @@ it('sau khi giao: xác nhận đã nhận, đổi trả (gửi, huỷ, báo đã
     $order = Order::query()->withoutGlobalScopes()->latest('id')->first();
     $headers = ['X-Vani-Order-Token' => $placed->json('data.access_token')];
     $base = "{$this->api}/orders/{$order->public_id}";
-    $request = fn () => $this->postJson("{$base}/returns", ['lines' => [['order_line_id' => $order->lines()->value('id'), 'quantity' => 1]], 'reason_code' => 'wrong_size'], $headers);
+    $returnRequest = 0;
+    $request = function () use ($base, $headers, $order, &$returnRequest) {
+        $returnRequest++;
+
+        return $this->postJson(
+            "{$base}/returns",
+            ['lines' => [['order_line_id' => $order->lines()->value('id'), 'quantity' => 1]], 'reason_code' => 'wrong_size'],
+            [...$headers, 'Idempotency-Key' => 'return-contract-'.str_pad((string) $returnRequest, 4, '0', STR_PAD_LEFT)],
+        );
+    };
 
     $shown = assertStorefrontContract($this->getJson($base, $headers)->assertOk(), '/orders/{order}', 'GET');
     expect($shown->json('data.placed_at'))->toEndWith(StoreClock::now()->format('P'))

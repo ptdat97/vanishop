@@ -119,17 +119,36 @@ it('online: redirect → IPN hợp lệ → đơn đã thanh toán + xác nhận
     $this->getJson("{$this->api}/payments/{$paymentId}", $this->headers)->assertOk()->assertJsonPath('data.status', 'paid')->assertJsonPath('data.order.number', $order->number)->assertJsonPath('data.action', null);
 });
 
-it('online: chữ ký sai → 400; sai số tiền → không ghi nhận', function () {
+it('online: callback pending được cập nhật thành paid khi cổng giữ nguyên mã giao dịch', function () {
+    $paymentId = ($this->order)('fake_online')->assertCreated()->json('data.payment.id');
+
+    ($this->callback)($paymentId, 'TXN-1', 'pending')->assertOk();
+    ($this->callback)($paymentId, 'TXN-1', 'paid')->assertOk();
+    ($this->callback)($paymentId, 'TXN-1', 'paid')->assertOk();
+
+    expect(Payment::query()->withoutGlobalScopes()->sole()->status->value)->toBe('paid')
+        ->and(DB::table('payment_transactions')->where('gateway_transaction_id', 'TXN-1')->count())->toBe(2)
+        ->and(DB::table('payment_transactions')->where('gateway_transaction_id', 'TXN-1')->where('status', 'paid')->count())->toBe(1)
+        ->and(($this->orderRow)()->payment_status)->toBe('paid');
+});
+
+it('online: chữ ký sai bị từ chối; sai số tiền vào đối soát và lần đúng được nhận', function () {
     $paymentId = ($this->order)('fake_online')->json('data.payment.id');
 
     $this->postJson('/api/payments/fake_online/callback', [...FakeOnlineGateway::callbackPayload($paymentId, 'TXN-1', 'paid', 330_000), 'amount' => '1'])
         ->assertStatus(400)->assertJsonPath('error.code', 'payment.invalid_callback');
     ($this->callback)($paymentId, 'TXN-2', 'paid', 1_000)->assertOk();
+
+    expect(DB::table('payment_transactions')->where('gateway_transaction_id', 'TXN-2')->exists())->toBeFalse()
+        ->and(DB::table('reconciliation_entries')->where('source', 'payment')->where('reference', "amount:{$paymentId}:1000VND")->exists())->toBeTrue();
+
+    ($this->callback)($paymentId, 'TXN-2', 'paid', 330_000)->assertOk();
     $this->postJson('/api/payments/cod/callback', [])->assertNotFound();
     $this->postJson('/api/payments/khong-co/callback', [])->assertNotFound();
 
-    expect(Payment::query()->withoutGlobalScopes()->sole()->status->value)->toBe('pending')
-        ->and(($this->orderRow)()->payment_status)->toBe('unpaid');
+    expect(Payment::query()->withoutGlobalScopes()->sole()->status->value)->toBe('paid')
+        ->and(($this->orderRow)()->payment_status)->toBe('paid')
+        ->and(DB::table('payment_transactions')->where('gateway_transaction_id', 'TXN-2')->count())->toBe(1);
 });
 
 it('online: hết hạn thanh toán → huỷ đơn, nhả hàng, hoàn lượt voucher; IPN muộn → tự hoàn tiền', function () {

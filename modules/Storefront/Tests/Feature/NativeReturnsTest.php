@@ -158,7 +158,11 @@ it('đổi/trả qua Blade và qua API cho cùng kết quả', function (string 
     $lineId = $order->lines()->value('id');
     $token = (string) session("vani.orders.{$order->public_id}.token");
     $lines = $quantity === 0 ? [] : [['order_line_id' => $lineId, 'quantity' => $quantity, ...($withVariant ? ['exchange_variant_id' => $this->m->id] : [])]];
-    $response = $this->postJson("/api/storefront/v1/orders/{$order->public_id}/returns", ['resolution' => $resolution, 'lines' => $lines, 'reason_code' => 'wrong_size'], ['X-Vani-Order-Token' => $token]);
+    $response = $this->postJson(
+        "/api/storefront/v1/orders/{$order->public_id}/returns",
+        ['resolution' => $resolution, 'lines' => $lines, 'reason_code' => 'wrong_size'],
+        ['X-Vani-Order-Token' => $token, 'Idempotency-Key' => 'parity-return-api-0001'],
+    );
     $apiErrors = match (true) {
         $response->status() === 201 => [],
         $response->json('error.code') === 'validation.failed' => array_map(fn (string $field): string => explode('.', $field)[0], array_column((array) $response->json('error.details'), 'field')),
@@ -168,3 +172,23 @@ it('đổi/trả qua Blade và qua API cho cùng kết quả', function (string 
 
     expect($blade)->toBe($api)->and($api)->toBe($expected);
 })->with('return scenarios');
+
+it('API returns the original return request on retry and rejects a different body for the same key', function () {
+    $order = ($this->placeDelivered)('native-return-idempotency');
+    $lineId = $order->lines()->value('id');
+    $token = (string) session("vani.orders.{$order->public_id}.token");
+    $url = "/api/storefront/v1/orders/{$order->public_id}/returns";
+    $headers = ['X-Vani-Order-Token' => $token, 'Idempotency-Key' => 'return-key-0001'];
+    $payload = ['resolution' => 'refund', 'lines' => [['order_line_id' => $lineId, 'quantity' => 1]], 'reason_code' => 'wrong_size'];
+
+    $this->postJson($url, $payload, ['X-Vani-Order-Token' => $token])->assertBadRequest();
+    expect(ReturnRequest::query()->count())->toBe(0);
+
+    $created = $this->postJson($url, $payload, $headers)->assertCreated();
+    $replayed = $this->postJson($url, $payload, $headers)->assertCreated()->assertHeader('Idempotent-Replayed', 'true');
+    $this->postJson($url, [...$payload, 'note' => 'different'], $headers)
+        ->assertStatus(409)->assertJsonPath('error.code', 'idempotency.conflict');
+
+    expect($replayed->json())->toBe($created->json())
+        ->and(ReturnRequest::query()->count())->toBe(1);
+});

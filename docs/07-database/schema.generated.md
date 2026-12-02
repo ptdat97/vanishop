@@ -14,9 +14,10 @@
 | [`backup_drills`](#backup_drills) | 8 |
 | [`brands`](#brands) | 14 |
 | [`cache`](#cache) | 3 |
+| [`cache_durable`](#cache_durable) | 3 |
 | [`cache_locks`](#cache_locks) | 3 |
 | [`campaign_price_lists`](#campaign_price_lists) | 5 |
-| [`campaigns`](#campaigns) | 11 |
+| [`campaigns`](#campaigns) | 15 |
 | [`cart_lines`](#cart_lines) | 10 |
 | [`carts`](#carts) | 13 |
 | [`categories`](#categories) | 10 |
@@ -24,7 +25,7 @@
 | [`category_translations`](#category_translations) | 8 |
 | [`collection_product`](#collection_product) | 3 |
 | [`collection_translations`](#collection_translations) | 8 |
-| [`collections`](#collections) | 8 |
+| [`collections`](#collections) | 9 |
 | [`customer_addresses`](#customer_addresses) | 13 |
 | [`customer_consent_events`](#customer_consent_events) | 9 |
 | [`customer_consents`](#customer_consents) | 9 |
@@ -68,8 +69,9 @@
 | [`option_values`](#option_values) | 10 |
 | [`order_adjustments`](#order_adjustments) | 10 |
 | [`order_events`](#order_events) | 12 |
+| [`order_labels`](#order_labels) | 2 |
 | [`order_lines`](#order_lines) | 23 |
-| [`orders`](#orders) | 33 |
+| [`orders`](#orders) | 34 |
 | [`password_reset_tokens`](#password_reset_tokens) | 3 |
 | [`payment_reconciliation_lines`](#payment_reconciliation_lines) | 10 |
 | [`payment_reconciliations`](#payment_reconciliations) | 7 |
@@ -78,7 +80,10 @@
 | [`plugin_seeders`](#plugin_seeders) | 3 |
 | [`plugins`](#plugins) | 7 |
 | [`price_history`](#price_history) | 11 |
-| [`price_lists`](#price_lists) | 13 |
+| [`price_lists`](#price_lists) | 17 |
+| [`price_quota_customers`](#price_quota_customers) | 5 |
+| [`price_quota_usages`](#price_quota_usages) | 8 |
+| [`price_quotas`](#price_quotas) | 9 |
 | [`price_variant_index`](#price_variant_index) | 7 |
 | [`prices`](#prices) | 8 |
 | [`product_attribute_values`](#product_attribute_values) | 6 |
@@ -92,9 +97,10 @@
 | [`product_video`](#product_video) | 3 |
 | [`product_view_stats`](#product_view_stats) | 3 |
 | [`products`](#products) | 14 |
+| [`promotion_customer_usages`](#promotion_customer_usages) | 5 |
 | [`promotion_rules`](#promotion_rules) | 6 |
 | [`promotion_usages`](#promotion_usages) | 11 |
-| [`promotions`](#promotions) | 21 |
+| [`promotions`](#promotions) | 23 |
 | [`pulse_aggregates`](#pulse_aggregates) | 9 |
 | [`pulse_entries`](#pulse_entries) | 6 |
 | [`pulse_values`](#pulse_values) | 6 |
@@ -130,7 +136,7 @@
 | [`variant_option_values`](#variant_option_values) | 3 |
 | [`variants`](#variants) | 11 |
 | [`videos`](#videos) | 7 |
-| [`vouchers`](#vouchers) | 9 |
+| [`vouchers`](#vouchers) | 10 |
 
 ## alert_states
 
@@ -290,6 +296,16 @@ Index: unique (code); unique (slug); index (status, position); PK (id)
 
 Index: index (expiration); PK (key)
 
+## cache_durable
+
+| Cột | Kiểu | Null | Mặc định |
+|---|---|---|---|
+| `key` | varchar(255) |  |  |
+| `value` | mediumtext |  |  |
+| `expiration` | bigint |  |  |
+
+Index: index (expiration); PK (key)
+
 ## cache_locks
 
 | Cột | Kiểu | Null | Mặc định |
@@ -324,13 +340,17 @@ Khoá ngoại: campaign_id → campaigns(id) on delete cascade
 | `description` | varchar(500) | có |  |
 | `starts_at` | timestamp |  |  |
 | `ends_at` | timestamp |  |  |
+| `recurrence` | json | có |  |
 | `status` | varchar(16) |  | `draft` |
+| `managed_by` | varchar(64) | có |  |
+| `managed_key` | varchar(64) | có |  |
+| `managed_route` | varchar(128) | có |  |
 | `stopped_at` | timestamp | có |  |
 | `lock_version` | int unsigned |  | `0` |
 | `created_at` | timestamp | có |  |
 | `updated_at` | timestamp | có |  |
 
-Index: unique (code); index (status, starts_at); PK (id)
+Index: unique (code); unique (managed_by, managed_key); index (status, starts_at); PK (id)
 
 ## cart_lines
 
@@ -460,6 +480,7 @@ Khoá ngoại: collection_id → collections(id) on delete cascade
 | `lock_version` | int unsigned |  | `0` |
 | `created_at` | timestamp | có |  |
 | `updated_at` | timestamp | có |  |
+| `rules` | json | có |  |
 
 Index: unique (slug); PK (id)
 
@@ -1199,6 +1220,17 @@ Index: index (order_id, id); PK (id)
 
 Khoá ngoại: order_id → orders(id) on delete cascade
 
+## order_labels
+
+| Cột | Kiểu | Null | Mặc định |
+|---|---|---|---|
+| `order_id` | bigint unsigned |  |  |
+| `label` | varchar(60) |  |  |
+
+Index: index (label, order_id); PK (order_id, label)
+
+Khoá ngoại: order_id → orders(id) on delete cascade
+
 ## order_lines
 
 | Cột | Kiểu | Null | Mặc định |
@@ -1268,10 +1300,11 @@ Khoá ngoại: order_id → orders(id) on delete cascade
 | `created_at` | timestamp | có |  |
 | `updated_at` | timestamp | có |  |
 | `stage` | varchar(24) | có |  |
+| `assignee_id` | bigint unsigned | có |  |
 
-Index: index (customer_id, placed_at); index (customer_phone); unique (number); index (order_status, payment_status); index (parent_order_id); index (placed_at); unique (public_id); index (source_cart_id); index (source, placed_at); index (stage, placed_at, id); index (updated_at, id); PK (id)
+Index: index (assignee_id); index (customer_id, placed_at); index (customer_phone); unique (number); index (order_status, payment_status); index (parent_order_id); index (placed_at); unique (public_id); index (source_cart_id); index (source, placed_at); index (stage, placed_at, id); index (updated_at, id); PK (id)
 
-Khoá ngoại: parent_order_id → orders(id)
+Khoá ngoại: assignee_id → staff_users(id) on delete set null; parent_order_id → orders(id)
 
 ## password_reset_tokens
 
@@ -1331,7 +1364,7 @@ Index: PK (id)
 | `correlation_id` | varchar(64) | có |  |
 | `created_at` | timestamp(6) |  |  |
 
-Index: index (payment_id); unique (gateway_code, gateway_transaction_id, type); PK (id)
+Index: index (payment_id); unique (gateway_code, gateway_transaction_id, type, status); PK (id)
 
 Khoá ngoại: payment_id → payments(id)
 
@@ -1414,12 +1447,65 @@ Index: index (price_list_id, created_at); index (variant_id, created_at); PK (id
 | `priority` | int |  | `0` |
 | `starts_at` | datetime | có |  |
 | `ends_at` | datetime | có |  |
+| `recurrence` | json | có |  |
 | `status` | varchar(16) |  | `active` |
+| `managed_by` | varchar(64) | có |  |
+| `managed_key` | varchar(64) | có |  |
+| `managed_route` | varchar(128) | có |  |
 | `lock_version` | int unsigned |  | `0` |
 | `created_at` | timestamp | có |  |
 | `updated_at` | timestamp | có |  |
 
-Index: unique (code); PK (id)
+Index: unique (code); unique (managed_by, managed_key); PK (id)
+
+## price_quota_customers
+
+| Cột | Kiểu | Null | Mặc định |
+|---|---|---|---|
+| `price_quota_id` | bigint unsigned |  |  |
+| `customer_id` | bigint unsigned |  |  |
+| `used` | int unsigned |  | `0` |
+| `created_at` | timestamp | có |  |
+| `updated_at` | timestamp | có |  |
+
+Index: PK (price_quota_id, customer_id)
+
+Khoá ngoại: price_quota_id → price_quotas(id) on delete cascade
+
+## price_quota_usages
+
+| Cột | Kiểu | Null | Mặc định |
+|---|---|---|---|
+| `id` | bigint unsigned |  |  |
+| `price_quota_id` | bigint unsigned |  |  |
+| `order_id` | bigint unsigned |  |  |
+| `variant_id` | bigint unsigned |  |  |
+| `customer_id` | bigint unsigned | có |  |
+| `quantity` | int unsigned |  |  |
+| `created_at` | timestamp | có |  |
+| `updated_at` | timestamp | có |  |
+
+Index: index (order_id); index (price_quota_id); PK (id)
+
+Khoá ngoại: price_quota_id → price_quotas(id) on delete cascade
+
+## price_quotas
+
+| Cột | Kiểu | Null | Mặc định |
+|---|---|---|---|
+| `id` | bigint unsigned |  |  |
+| `price_list_id` | bigint unsigned |  |  |
+| `scope` | varchar(16) |  |  |
+| `scope_id` | bigint unsigned |  | `0` |
+| `quota_limit` | int unsigned | có |  |
+| `sold` | int unsigned |  | `0` |
+| `per_customer_limit` | int unsigned | có |  |
+| `created_at` | timestamp | có |  |
+| `updated_at` | timestamp | có |  |
+
+Index: unique (price_list_id, scope, scope_id); PK (id)
+
+Khoá ngoại: price_list_id → price_lists(id) on delete cascade
 
 ## price_variant_index
 
@@ -1616,6 +1702,20 @@ Index: index (search_text); PK (id); index (brand_id); index (primary_category_i
 
 Khoá ngoại: brand_id → brands(id); primary_category_id → categories(id) on delete set null
 
+## promotion_customer_usages
+
+| Cột | Kiểu | Null | Mặc định |
+|---|---|---|---|
+| `promotion_id` | bigint unsigned |  |  |
+| `customer_id` | bigint unsigned |  |  |
+| `used_count` | int unsigned |  | `0` |
+| `created_at` | timestamp | có |  |
+| `updated_at` | timestamp | có |  |
+
+Index: PK (promotion_id, customer_id); index (customer_id)
+
+Khoá ngoại: promotion_id → promotions(id) on delete cascade
+
 ## promotion_rules
 
 | Cột | Kiểu | Null | Mặc định |
@@ -1664,6 +1764,7 @@ Khoá ngoại: promotion_id → promotions(id); voucher_id → vouchers(id)
 | `status` | varchar(16) |  | `active` |
 | `starts_at` | datetime | có |  |
 | `ends_at` | datetime | có |  |
+| `recurrence` | json | có |  |
 | `priority` | int |  | `0` |
 | `stacking` | varchar(16) |  | `combinable` |
 | `requires_voucher` | tinyint(1) |  | `1` |
@@ -1671,6 +1772,7 @@ Khoá ngoại: promotion_id → promotions(id); voucher_id → vouchers(id)
 | `action_config` | json |  |  |
 | `usage_limit` | int unsigned | có |  |
 | `usage_count` | int unsigned |  | `0` |
+| `usage_limit_per_customer` | int unsigned | có |  |
 | `budget_amount` | bigint | có |  |
 | `budget_used_amount` | bigint |  | `0` |
 | `lock_version` | int unsigned |  | `0` |
@@ -2259,6 +2361,7 @@ Index: PK (id); unique (driver, reference)
 |---|---|---|---|
 | `id` | bigint unsigned |  |  |
 | `promotion_id` | bigint unsigned |  |  |
+| `customer_id` | bigint unsigned | có |  |
 | `code` | varchar(64) |  |  |
 | `usage_limit` | int unsigned | có |  |
 | `used_count` | int unsigned |  | `0` |
@@ -2267,6 +2370,6 @@ Index: PK (id); unique (driver, reference)
 | `created_at` | timestamp | có |  |
 | `updated_at` | timestamp | có |  |
 
-Index: PK (id); unique (code); index (promotion_id)
+Index: PK (id); unique (code); index (customer_id); index (promotion_id)
 
 Khoá ngoại: promotion_id → promotions(id) on delete cascade

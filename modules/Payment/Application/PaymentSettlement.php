@@ -28,8 +28,8 @@ use Modules\Shared\Support\ExternalCalls;
 
 /**
  * Ghi nhận tiền vào/ra của khoản thanh toán (docs/10-payment/payment.md): callback/IPN, thu khoản giữ tiền, xác nhận tay,
- * thu COD, hết hạn, đơn huỷ. Luôn: khoá payment → ghi giao dịch (unique chống trùng) → so số tiền → đổi trạng thái theo
- * máy trạng thái của Domain → cập nhật đơn, trong cùng transaction. Gọi cổng ngoài transaction.
+ * thu COD, hết hạn, đơn huỷ. Luôn: khoá payment → xác minh số tiền → ghi giao dịch (unique chống trùng) → đổi trạng thái
+ * theo máy trạng thái của Domain → cập nhật đơn, trong cùng transaction. Gọi cổng ngoài transaction.
  */
 final class PaymentSettlement
 {
@@ -55,15 +55,16 @@ final class PaymentSettlement
             // Đã từng thu (kể cả đã hoàn hết) → IPN "đã trả" khác mã giao dịch là bản trùng, không ghi nhận lại.
             $collectedBefore = $payment->status->everCollected();
 
+            if ($callback->status->settles() && ! PaymentAmount::matches((int) $payment->amount, $payment->currency_code, $callback->amount)) {
+                Log::warning('Số tiền thanh toán không khớp — không ghi nhận, cần kiểm tra.', ['payment' => $payment->public_id, 'expected' => $payment->amount, 'received' => $callback->amount->amount]);
+                $this->records->amountMismatch($payment, $callback->amount, __('payment::texts.payment_settlement.captured_amount_does_not_match'));
+
+                return CallbackOutcome::AmountMismatch;
+            }
             if (! $this->records->recordTransaction($payment, $type, $callback->gatewayTransactionId, $callback->amount->amount, $callback->status->value, $callback->maskedPayload)) {
                 return CallbackOutcome::Duplicate;
             }
 
-            if ($callback->status->settles() && ! PaymentAmount::matches((int) $payment->amount, $payment->currency_code, $callback->amount)) {
-                Log::warning('Số tiền thanh toán không khớp — không ghi nhận, cần kiểm tra.', ['payment' => $payment->public_id, 'expected' => $payment->amount, 'received' => $callback->amount->amount]);
-
-                return CallbackOutcome::AmountMismatch;
-            }
             if ($collectedBefore) {
                 return CallbackOutcome::Duplicate;
             }

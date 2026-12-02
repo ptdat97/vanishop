@@ -36,7 +36,7 @@ final class PaymentRecords
     ) {}
 
     /**
-     * Ghi một giao dịch; bản trùng (cùng cổng + mã giao dịch + loại) → false.
+     * Ghi một giao dịch; bản trùng (cùng cổng + mã giao dịch + loại + trạng thái) → false.
      *
      * @param  array<string, mixed>  $payload
      */

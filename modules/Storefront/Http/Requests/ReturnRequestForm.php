@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Storefront\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\App;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -109,7 +110,7 @@ final class ReturnRequestForm extends FormRequest
     /**
      * Đầu vào cho `Returns::request()`: số lượng theo dòng đơn (dòng lặp được cộng dồn), hàng đổi theo dòng.
      *
-     * @return array{lines: array<int, int>, exchanges: array<int, int>, reason_code: string, note: string|null, photos: list<mixed>}
+     * @return array{lines: array<int, int>, exchanges: array<int, int>, reason_code: string, note: string|null, photos: list<UploadedFile>}
      */
     public function toReturnInput(): array
     {
