@@ -214,7 +214,12 @@ final class RefundService
             $refunded = $payment->refunded_amount + $decision->amount;
             $status = $payment->status->transitionTo(RefundRules::statusAfterRefund((int) $payment->amount, $refunded));
             $payment->update(['refunded_amount' => $refunded, 'status' => $status, 'lock_version' => $payment->lock_version + 1]);
-            $this->transitions->setPaymentStatus($payment->order_id, $status->value, "refund:{$refund->public_id}", 'system');
+            // Hoàn lượt thu trùng: đơn vẫn được trả bằng lượt khác → trạng thái thanh toán của đơn giữ theo lượt đó.
+            $paidByAnother = Payment::query()->where('order_id', $payment->order_id)->whereKeyNot($payment->id)->get()
+                ->contains(fn (Payment $other): bool => $other->status->hasCollected());
+            if (! $paidByAnother) {
+                $this->transitions->setPaymentStatus($payment->order_id, $status->value, "refund:{$refund->public_id}", 'system');
+            }
             $this->audit->record('payment.refund_created', 'payment', $payment->id, ['refund' => $refund->public_id, 'amount' => $decision->amount, 'reason' => $reason]);
             event(new RefundCreated($refund->id, $payment->id, $payment->order_id, $decision->amount, $refund->status));
 

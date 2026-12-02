@@ -9,6 +9,8 @@ use Modules\Extension\Contracts\Extensions;
 use Modules\Fulfillment\Application\FulfillmentService;
 use Modules\Fulfillment\Domain\ShipmentStatus;
 use Modules\Fulfillment\Persistence\Models\Shipment;
+use Modules\Ordering\Contracts\Data\OrderStatus;
+use Modules\Ordering\Contracts\OrderTransitions;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Payment\Application\GatewayRegistry;
 use Modules\Payment\Events\PaymentAuthorized;
@@ -110,4 +112,31 @@ it('đơn huỷ khi đang giữ tiền → huỷ giữ tiền ở cổng, paymen
     expect(($this->payment)()->status)->toBe('cancelled')
         ->and(FakeCardGateway::$voids)->toHaveCount(1)
         ->and(DB::table('refunds')->count())->toBe(0);
+});
+
+it('đơn huỷ khi khoản còn chờ, cổng báo giữ tiền muộn → huỷ giữ tiền ở cổng một lần, đơn vẫn huỷ', function () {
+    app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(OrderTransitions::class)->transition(($this->order)()->id, OrderStatus::Cancelled, 'customer_request', 'customer'));
+    expect(($this->payment)()->status)->toBe('cancelled');
+
+    ($this->authorize)();
+    ($this->authorize)(); // IPN trùng
+
+    expect(($this->payment)()->status)->toBe('cancelled')
+        ->and(FakeCardGateway::$voids)->toHaveCount(1)
+        ->and(DB::table('payment_transactions')->where('type', 'void')->count())->toBe(1)
+        ->and(($this->order)()->order_status->value)->toBe('cancelled')
+        ->and(DB::table('refunds')->count())->toBe(0);
+});
+
+it('cổng báo lỗi rồi báo giữ tiền thành công (khách thử lại trên trang cổng) → ghi nhận giữ tiền, xác nhận đơn', function () {
+    $paymentId = ($this->payment)()->public_id;
+    $this->postJson('/api/payments/fake_card/callback', FakeOnlineGateway::callbackPayload($paymentId, 'AUTH-FAIL', 'failed', 330_000))->assertOk();
+    expect(($this->payment)()->status)->toBe('failed');
+
+    ($this->authorize)();
+
+    expect(($this->payment)()->status)->toBe('authorized')
+        ->and(($this->order)()->payment_status)->toBe('authorized')
+        ->and(($this->order)()->order_status->value)->not->toBe('pending')
+        ->and(FakeCardGateway::$voids)->toBe([]);
 });

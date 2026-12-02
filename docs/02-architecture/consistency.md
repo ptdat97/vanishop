@@ -53,6 +53,7 @@ Cùng một key nhưng body khác (khác `request_hash`) → trả `409 idempote
 | Flash sale | *Planned* — cổng chặn bằng counter Redis `DECRBY` trước khi vào transaction DB (chưa có; hiện chỉ dùng khoá dòng ở trên) |
 | Admin sửa cùng một bản ghi | Optimistic lock: cột `lock_version`, `UPDATE … WHERE id = ? AND lock_version = ?`, nếu không có dòng nào được cập nhật thì trả `409 stale_record` |
 | Hai IPN đến cùng lúc | Unique `(gateway, gateway_transaction_id, type, status)` + khoá dòng `payments`; khác trạng thái có thể tiến triển payment state machine |
+| Nhiều lượt thanh toán của một đơn (thanh toán lại) cùng báo đã trả | Ghi nhận tiền và thanh toán lại khoá **mọi** dòng `payments` của đơn theo id tăng dần; lượt thắng huỷ lượt còn chờ, lượt về sau tự hoàn/huỷ giữ tiền |
 | Inbound tồn từ ERP đến sai thứ tự | So `version`/`occurred_at`; bản cũ bị bỏ qua và ghi log |
 | Outbox dispatcher nhiều worker | `SELECT … FOR UPDATE SKIP LOCKED`; một aggregate chỉ xử lý tuần tự |
 | Sinh số đơn | `number_sequences` + `FOR UPDATE` |

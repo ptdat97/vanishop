@@ -483,6 +483,8 @@ Tổng hợp giới hạn đã biết của các lát R1–R3. Không làm trong
 | L77 (2026-11-28, Core 0.5.114) | Đăng ký mà SĐT đang thuộc hồ sơ khách vãng lai khác nhưng khách chỉ chứng minh email: tài khoản tạo **chưa có SĐT** (không lấy SĐT/lịch sử đơn chưa chứng minh); đơn của hồ sơ SĐT đó chưa về tài khoản. | Customer | Bước xác minh SĐT trong Hồ sơ (OTP) rồi gộp hồ sơ (`AccountLifecycle::merge`) |
 | L78 ✅ | Sau đăng ký tức thì hoặc bằng OTP, storefront nhắc khách xác minh email trong Hồ sơ. Email marketing cần consent và đúng địa chỉ đã xác minh, kiểm lại cả khi job gửi. | Customer, Notification, Storefront | — |
 | L79 🟡 | Thẻ sản phẩm hiển thị badge theo bảng giá thắng. Admin tắt được bảng giá do plugin quản lý sau khi plugin đã tắt. | Pricing, vani.pricing-campaign | Còn giao diện chỉnh suất trực tiếp cho bảng giá Core. |
+| L80 (2026-12-02) | Giữ hàng online hết hạn = hạn thanh toán + 10 phút. Nếu job hết hạn thanh toán ngừng chạy quá 10 phút mà IPN về đúng lúc đó, `retain` không còn reservation để giữ: đơn được xác nhận nhưng hàng đã nhả (có thể bán vượt). Hiện chỉ dựa vào lịch chạy mỗi phút của hai job. | Inventory, Payment | Khi ghi nhận tiền mà reservation của đơn đã nhả: giữ lại hàng (hoặc đưa đơn vào đối soát/cảnh báo) thay vì xác nhận im lặng |
+| L81 (2026-12-02) | Giới hạn số ảnh của yêu cầu đổi trả (`attachPhotos`) đếm ngoài khoá: hai lần tải ảnh song song có thể vượt `MAX_ATTACHMENTS`. Không ảnh hưởng tiền/tồn. | Returns | Đếm và ghi ảnh trong khoá dòng `return_requests` |
 
 ## 7. Quyết định của Owner (2026-11-03)
 

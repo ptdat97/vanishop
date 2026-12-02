@@ -153,9 +153,15 @@ final class PaymentService implements Payments
         return Payment::query()->where('public_id', $result->paymentPublicId)->where('gateway_code', $gatewayCode)->exists() ? $result : null;
     }
 
+    /**
+     * Khoản đại diện cho đơn: lượt đã thu/đang giữ tiền (có thể không phải lượt mới nhất — lượt cũ báo trả muộn sau khi
+     * khách thanh toán lại), không có thì lượt mới nhất.
+     */
     public function latestForOrder(int $orderId): ?PaymentView
     {
-        $payment = Payment::query()->where('order_id', $orderId)->latest('id')->first();
+        $payments = Payment::query()->where('order_id', $orderId)->orderByDesc('id')->get();
+        $payment = $payments->first(fn (Payment $payment): bool => $payment->status->everCollected() || $payment->status === PaymentStatus::Authorized)
+            ?? $payments->first();
 
         return $payment === null ? null : $this->records->toView($payment);
     }
@@ -163,7 +169,13 @@ final class PaymentService implements Payments
     public function retry(int $orderId, ?string $gatewayCode = null): PaymentView
     {
         $publicId = DB::transaction(function () use ($orderId, $gatewayCode): string {
-            $current = Payment::query()->where('order_id', $orderId)->latest('id')->lockForUpdate()->first() ?? throw PaymentRejected::notFound();
+            // Khoá mọi lượt của đơn theo id (cùng thứ tự với PaymentSettlement): lượt cũ vừa báo đã trả → không mở lượt mới.
+            $payments = $this->records->lockOrderPayments($orderId);
+            $current = $payments->last() ?? throw PaymentRejected::notFound();
+            $settled = $payments->first(fn (Payment $payment): bool => $payment->status->everCollected() || $payment->status === PaymentStatus::Authorized);
+            if ($settled !== null) {
+                throw PaymentRejected::invalidState($settled->status->value);
+            }
             if (! $current->status->canRetry()) {
                 throw PaymentRejected::invalidState($current->status->value);
             }

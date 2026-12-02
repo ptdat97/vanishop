@@ -38,7 +38,7 @@ Callback, query và refund không phải phương thức bắt buộc của `Pay
 
 | Bảng | Invariant |
 |---|---|
-| `payments(order_id, gateway_code, amount, currency_code, status, expires_at, lock_version)` | DB: `amount > 0`; App: Σ payment `paid` của đơn ≤ tổng đơn |
+| `payments(order_id, gateway_code, amount, currency_code, status, expires_at, lock_version)` | DB: `amount > 0`; App: Σ payment `paid` của đơn ≤ tổng đơn — một đơn chỉ có một lượt thu/giữ tiền được giữ lại: ghi nhận tiền khoá mọi payment của đơn theo id tăng dần; lượt về sau tự hoàn/huỷ giữ tiền |
 | `payment_transactions(payment_id, type[initiate|callback|query|capture|refund], gateway_transaction_id, amount, status, raw_payload_masked, correlation_id)` | DB: unique `(gateway_code, gateway_transaction_id, type, status)` → khử callback cùng trạng thái, lưu riêng chuyển trạng thái; sai tiền được đưa vào đối soát trước khi ghi giao dịch; append-only |
 | `refunds(payment_id, amount, status, reason, idempotency_key, requested_by)` | DB: unique `idempotency_key`; App: Σ refund ≤ số đã thu (khoá `payments` khi tạo refund) |
 
@@ -67,6 +67,8 @@ sequenceDiagram
 | IPN sai chữ ký / sai số tiền | Từ chối, ghi `security` log, cảnh báo |
 | Không nhận được IPN | `vani:payment:reconcile` mỗi phút gọi `query()` cho payment treo > 5 phút, chỉ với gateway triển khai `QueriesStatus` |
 | IPN đến sau khi đơn đã huỷ vì hết hạn | Ghi nhận `paid`, tự tạo refund, cảnh báo CSKH |
+| Khách thanh toán lại, lượt cũ vẫn báo đã trả (hoặc hai lượt cùng trả) | Lượt về trước thắng: đơn `paid`, các lượt còn chờ bị huỷ, không mở thêm lượt thanh toán lại. Lượt về sau ghi nhận `paid` rồi tự hoàn (`duplicate_payment`); trạng thái thanh toán của đơn giữ theo lượt đã thu |
+| Cổng báo giữ tiền (`authorized`) cho khoản đã huỷ/hết hạn, cho đơn đã huỷ, hoặc khi đơn đã có lượt thu/giữ tiền khác | Huỷ giữ tiền ở cổng sau commit (`void`, một lần), không xác nhận đơn. Khoản `failed` (khách thử lại trên trang cổng) vẫn được chuyển `authorized` |
 | `initiate` lỗi | Đơn vẫn `pending`; khách thử lại/chọn phương thức khác |
 
 Reservation online được giữ đến khi hết hạn thanh toán cộng 10 phút dự phòng. Khi payment được ủy quyền hoặc thu thành công, Inventory xoá hạn tự nhả hàng trong cùng transaction; hàng chỉ được commit khi mọi vận đơn rời kho.
@@ -108,4 +110,4 @@ Bộ test kiểm tra: mã cổng hợp lệ; `initiate` idempotent; callback đ�
 
 - Contract test `PaymentGateway`: chữ ký sai bị từ chối, callback trùng idempotent, `refund` với cùng idempotency key chỉ hoàn một lần.
 - Feature: COD end-to-end; online paid; hết hạn thanh toán; IPN muộn; hoàn tiền một phần.
-- Concurrency: hai IPN cùng giao dịch đến đồng thời → một lần ghi nhận.
+- Concurrency: hai IPN cùng giao dịch đến đồng thời → một lần ghi nhận; lượt cũ và lượt thanh toán lại cùng báo đã trả → đơn thu một lần, lượt còn lại tự hoàn.

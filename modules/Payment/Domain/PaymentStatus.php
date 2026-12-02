@@ -23,8 +23,9 @@ enum PaymentStatus: string
     /** @var array<string, list<string>> từ => các trạng thái được tới */
     private const TRANSITIONS = [
         'pending' => ['authorized', 'paid', 'failed', 'cancelled', 'expired'],
-        // Lỗi/hết hạn vẫn có thể nhận tiền muộn (IPN đến sau, nhân viên xác nhận chuyển khoản).
-        'failed' => ['paid', 'cancelled', 'expired'],
+        // Lỗi/hết hạn vẫn có thể nhận tiền muộn (IPN đến sau, nhân viên xác nhận chuyển khoản); khách thử lại trên trang
+        // cổng sau một lần lỗi → cổng báo giữ tiền.
+        'failed' => ['authorized', 'paid', 'cancelled', 'expired'],
         'expired' => ['paid'],
         'authorized' => ['paid', 'cancelled'],
         'paid' => ['partially_refunded', 'refunded'],

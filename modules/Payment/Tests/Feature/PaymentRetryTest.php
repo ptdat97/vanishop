@@ -1,10 +1,12 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Payment\Application\GatewayRegistry;
+use Modules\Payment\Contracts\Payments;
 use Modules\Payment\Persistence\Models\Payment;
 use Modules\Payment\Tests\Feature\Fixtures\FakeOnlineGateway;
 
@@ -75,4 +77,30 @@ it('trang đơn native: hiện nút thanh toán theo khoản mới nhất (khôn
 
     T::seed(fn () => $latest->update(['status' => 'paid']));
     $this->get("/don-hang/{$order->public_id}")->assertSee('Đã nhận thanh toán.')->assertDontSee('data-payment-retry', false);
+});
+
+it('thanh toán lại rồi khoản cũ báo đã trả muộn, khoản mới cũng được trả → đơn thu một lần, khoản trùng tự hoàn', function () {
+    FakeOnlineGateway::$refunds = [];
+    [$order, $headers, $paymentId] = ($this->place)();
+    ($this->fail)($paymentId)->assertOk();
+    $retriedId = ($this->retry)($order, $headers)->assertOk()->json('data.id');
+    $callback = fn (string $id, string $txn) => $this->postJson('/api/payments/fake_online/callback', FakeOnlineGateway::callbackPayload($id, $txn, 'paid', 330_000))->assertOk();
+    $status = fn (string $id): string => Payment::query()->where('public_id', $id)->sole()->status->value;
+
+    $callback($paymentId, 'TXN-LATE');
+
+    expect($status($paymentId))->toBe('paid')
+        ->and($status($retriedId))->toBe('cancelled')
+        ->and($order->fresh()->payment_status)->toBe('paid')
+        ->and(app(Payments::class)->latestForOrder($order->id)->publicId)->toBe($paymentId);
+    ($this->retry)($order, $headers)->assertStatus(409)->assertJsonPath('error.code', 'payment.invalid_state');
+
+    $callback($retriedId, 'TXN-SECOND');
+
+    expect($status($retriedId))->toBe('refunded')
+        ->and($status($paymentId))->toBe('paid')
+        ->and(DB::table('refunds')->pluck('reason')->all())->toBe(['duplicate_payment'])
+        ->and(FakeOnlineGateway::$refunds)->toHaveCount(1)
+        ->and($order->fresh()->payment_status)->toBe('paid')
+        ->and($order->fresh()->order_status->value)->not->toBe('cancelled');
 });

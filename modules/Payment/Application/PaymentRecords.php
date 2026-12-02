@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Payment\Application;
 
 use DateTimeImmutable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\DB;
@@ -53,6 +54,21 @@ final class PaymentRecords
         } catch (UniqueConstraintViolationException) {
             return false;
         }
+    }
+
+    /**
+     * Khoá mọi khoản thanh toán của đơn theo id tăng dần — thứ tự chung của mọi lần ghi nhận tiền và thanh toán lại, nên
+     * các lượt của cùng đơn xử lý tuần tự, không deadlock. Khoá theo khoá chính (không quét index `order_id` bằng locking
+     * read: quét chạm cả dòng lân cận của đơn khác → deadlock khi nhiều đơn cùng nhận IPN).
+     *
+     * @param  list<int>  $exceptIds
+     * @return Collection<int, Payment>
+     */
+    public function lockOrderPayments(int $orderId, array $exceptIds = []): Collection
+    {
+        $ids = Payment::query()->where('order_id', $orderId)->whereKeyNot($exceptIds)->orderBy('id')->pluck('id')->all();
+
+        return $ids === [] ? new Collection : Payment::query()->whereKey($ids)->orderBy('id')->lockForUpdate()->get();
     }
 
     /**

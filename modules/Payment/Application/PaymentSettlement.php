@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Payment\Application;
 
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Modules\Identity\Contracts\AuditLogger;
@@ -31,6 +33,10 @@ use Modules\Shared\Support\ExternalCalls;
  * Ghi nhận tiền vào/ra của khoản thanh toán (docs/10-payment/payment.md): callback/IPN, thu khoản giữ tiền, xác nhận tay,
  * thu COD, hết hạn, đơn huỷ. Luôn: khoá payment → xác minh số tiền → ghi giao dịch (unique chống trùng) → đổi trạng thái
  * theo máy trạng thái của Domain → cập nhật đơn, trong cùng transaction. Gọi cổng ngoài transaction.
+ *
+ * Một đơn có thể có nhiều lượt thanh toán (thanh toán lại, đổi cổng). Mọi lần ghi nhận tiền khoá **tất cả** khoản của đơn
+ * theo id tăng dần: các lượt được xử lý tuần tự, đơn chỉ thu một lần — lượt về sau khi đơn đã được trả bằng lượt khác tự
+ * hoàn (`duplicate_payment`) hoặc huỷ giữ tiền; lượt thắng huỷ các lượt còn chờ.
  */
 final class PaymentSettlement
 {
@@ -52,8 +58,9 @@ final class PaymentSettlement
     public function processCallback(string $gatewayCode, GatewayCallback $callback, string $type = 'callback'): CallbackOutcome
     {
         return DB::transaction(function () use ($gatewayCode, $callback, $type): CallbackOutcome {
-            $payment = Payment::query()->where('public_id', $callback->paymentPublicId)->where('gateway_code', $gatewayCode)->lockForUpdate()->first()
+            $paymentId = Payment::query()->where('public_id', $callback->paymentPublicId)->where('gateway_code', $gatewayCode)->value('id')
                 ?? throw PaymentRejected::notFound();
+            $payment = $this->lockWithSiblings((int) $paymentId);
             // Đã từng thu (kể cả đã hoàn hết) → IPN "đã trả" khác mã giao dịch là bản trùng, không ghi nhận lại.
             $collectedBefore = $payment->status->everCollected();
 
@@ -106,7 +113,7 @@ final class PaymentSettlement
         }
 
         DB::transaction(function () use ($paymentId, $amount, $result, $source): void {
-            $payment = Payment::query()->whereKey($paymentId)->lockForUpdate()->firstOrFail();
+            $payment = $this->lockWithSiblings($paymentId);
             if ($this->records->recordTransaction($payment, 'capture', $result->gatewayReference ?? "capture:{$payment->public_id}", $amount->amount, GatewayPaymentStatus::Paid->value, [])) {
                 $this->capture($payment, $amount, $source);
             }
@@ -116,7 +123,7 @@ final class PaymentSettlement
     public function confirmManually(int $paymentId, string $note): void
     {
         DB::transaction(function () use ($paymentId, $note): void {
-            $payment = Payment::query()->whereKey($paymentId)->lockForUpdate()->firstOrFail();
+            $payment = $this->lockWithSiblings($paymentId);
             $gateway = $this->gateways->get($payment->gateway_code);
             if ($payment->status->everCollected()) {
                 return;
@@ -140,7 +147,7 @@ final class PaymentSettlement
     public function collectCod(int $orderId, int $amount, string $shipmentReference, ?int $expected = null): void
     {
         DB::transaction(function () use ($orderId, $amount, $shipmentReference, $expected): void {
-            $payment = Payment::query()->where('order_id', $orderId)->lockForUpdate()->get()
+            $payment = $this->records->lockOrderPayments($orderId)
                 ->first(fn (Payment $candidate): bool => $this->records->collectsOnDelivery($candidate->gateway_code));
             if ($payment === null || $payment->status->everCollected()) {
                 return;
@@ -174,7 +181,7 @@ final class PaymentSettlement
     public function collectCodManually(int $paymentId, string $note): void
     {
         DB::transaction(function () use ($paymentId, $note): void {
-            $payment = Payment::query()->whereKey($paymentId)->lockForUpdate()->firstOrFail();
+            $payment = $this->lockWithSiblings($paymentId);
             if ($payment->status->everCollected()) {
                 return;
             }
@@ -233,7 +240,7 @@ final class PaymentSettlement
                 return $payment;
             });
             if ($payment->status === PaymentStatus::Authorized) {
-                $this->voidAuthorization($payment, $reason);
+                $this->voidAuthorization($payment->id, $reason);
             } elseif ($payment->status->hasCollected()) {
                 $this->refunds->refundRemaining($payment->id, "order_cancelled:{$reason}", "order-cancel:{$orderId}:{$payment->id}");
             }
@@ -247,10 +254,15 @@ final class PaymentSettlement
     }
 
     /**
-     * Đơn huỷ khi đang giữ tiền: yêu cầu cổng huỷ giữ tiền. Cổng từ chối → giữ trạng thái authorized + log để CSKH xử lý.
+     * Huỷ giữ tiền ở cổng: đơn huỷ khi đang giữ tiền, lượt khác của đơn đã thắng, hoặc cổng báo giữ tiền sau khi khoản đã
+     * đóng. Idempotent: khoản đã thu hoặc đã huỷ giữ tiền → bỏ qua. Cổng từ chối → giữ nguyên + log để CSKH xử lý.
      */
-    private function voidAuthorization(Payment $payment, string $reason): void
+    private function voidAuthorization(int $paymentId, string $reason): void
     {
+        $payment = Payment::query()->whereKey($paymentId)->firstOrFail();
+        if ($payment->status->everCollected() || DB::table('payment_transactions')->where('payment_id', $paymentId)->where('type', 'void')->exists()) {
+            return;
+        }
         $gateway = $this->gateways->get($payment->gateway_code);
         ExternalCalls::guard("payment.void:{$payment->gateway_code}");
         $result = $gateway instanceof CapturesLater ? $gateway->void($this->records->toData($payment), "void:{$payment->public_id}") : null;
@@ -262,7 +274,10 @@ final class PaymentSettlement
 
         DB::transaction(function () use ($payment, $result, $reason): void {
             $locked = Payment::query()->whereKey($payment->id)->lockForUpdate()->firstOrFail();
-            if ($locked->status === PaymentStatus::Authorized && $this->records->recordTransaction($locked, 'void', $result->gatewayReference ?? "void:{$locked->public_id}", $locked->amount, 'voided', ['reason' => $reason])) {
+            if ($locked->status->everCollected() || ! $this->records->recordTransaction($locked, 'void', $result->gatewayReference ?? "void:{$locked->public_id}", $locked->amount, 'voided', ['reason' => $reason])) {
+                return;
+            }
+            if ($locked->status === PaymentStatus::Authorized) {
                 $this->move($locked, PaymentStatus::Cancelled);
             }
         });
@@ -279,9 +294,20 @@ final class PaymentSettlement
         if ($payment->status->everCollected()) {
             return;
         }
+        $siblings = $this->siblings($payment);
 
         $this->move($payment, PaymentStatus::Paid, ['paid_at' => now()]);
         event(new PaymentCaptured($payment->id, $payment->order_id, $payment->amount, $payment->gateway_code, $payment->public_id));
+
+        if ($siblings->contains(fn (Payment $sibling): bool => $sibling->status->everCollected())) {
+            // Đơn đã được trả bằng lượt khác (khách thanh toán lại rồi lượt cũ mới báo về): tiền thu trùng → tự hoàn,
+            // trạng thái thanh toán của đơn giữ theo lượt đã thu.
+            Log::warning('Đơn đã được thanh toán bằng lượt khác — tự hoàn khoản thu trùng.', ['payment' => $payment->public_id, 'order_id' => $payment->order_id]);
+            DB::afterCommit(fn () => $this->refunds->refundRemaining($payment->id, 'duplicate_payment', "duplicate-payment:{$payment->id}"));
+
+            return;
+        }
+        $this->closeSiblings($siblings);
 
         $order = $this->orders->find($payment->order_id);
         if ($order === null) {
@@ -318,22 +344,47 @@ final class PaymentSettlement
 
             return;
         }
-        if ($payment->status !== PaymentStatus::Pending) {
+        if (! in_array($payment->status, [PaymentStatus::Pending, PaymentStatus::Failed], true)) {
+            if (in_array($payment->status, [PaymentStatus::Cancelled, PaymentStatus::Expired], true)) {
+                // Giữ tiền về sau khi khoản đã đóng (đơn huỷ, đã thanh toán lại bằng lượt khác, hết hạn): không ai thu
+                // khoản này → huỷ giữ tiền, không để tiền của khách bị giữ tới khi cổng tự nhả.
+                Log::warning('Cổng báo giữ tiền cho khoản đã đóng — huỷ giữ tiền.', ['payment' => $payment->public_id, 'status' => $payment->status->value]);
+                DB::afterCommit(fn () => $this->voidAuthorization($payment->id, 'late_authorization'));
+            }
+
             return;
         }
+        $siblings = $this->siblings($payment);
 
         $this->move($payment, PaymentStatus::Authorized);
         event(new PaymentAuthorized($payment->id, $payment->order_id, $payment->amount, $payment->gateway_code));
 
+        if ($siblings->contains(fn (Payment $sibling): bool => $sibling->status->everCollected() || $sibling->status === PaymentStatus::Authorized)) {
+            Log::warning('Đơn đã được thanh toán bằng lượt khác — huỷ khoản giữ tiền trùng.', ['payment' => $payment->public_id, 'order_id' => $payment->order_id]);
+            DB::afterCommit(fn () => $this->voidAuthorization($payment->id, 'duplicate_authorization'));
+
+            return;
+        }
+        $this->closeSiblings($siblings);
+
         $order = $this->orders->find($payment->order_id);
-        if ($order !== null) {
-            $this->transitions->setPaymentStatus($order->id, 'authorized', "payment:{$payment->public_id}", $source);
-            if ($order->status === OrderStatus::Pending) {
+        if ($order === null) {
+            return;
+        }
+        $this->transitions->setPaymentStatus($order->id, 'authorized', "payment:{$payment->public_id}", $source);
+        $cancelled = $order->status === OrderStatus::Cancelled;
+        if ($order->status === OrderStatus::Pending) {
+            try {
                 $this->transitions->transition($order->id, OrderStatus::Confirmed, 'payment_authorized', $source);
+            } catch (OrderTransitionRejected $exception) {
+                // Khách huỷ đúng lúc IPN đến: listener huỷ đơn sẽ thấy khoản đang giữ tiền và huỷ giữ tiền.
+                $cancelled = $this->orders->find($payment->order_id)?->status === OrderStatus::Cancelled ? true : throw $exception;
             }
-            if ($order->status !== OrderStatus::Cancelled) {
-                $this->inventory->retain($order->reservationKey);
-            }
+        }
+        if ($cancelled) {
+            DB::afterCommit(fn () => $this->voidAuthorization($payment->id, 'order_cancelled'));
+        } else {
+            $this->inventory->retain($order->reservationKey);
         }
     }
 
@@ -346,6 +397,45 @@ final class PaymentSettlement
         $this->move($payment, PaymentStatus::Failed);
         $this->transitions->setPaymentStatus($payment->order_id, 'failed', "payment:{$payment->public_id}", $source);
         event(new PaymentFailed($payment->id, $payment->order_id, $payment->gateway_code));
+    }
+
+    /**
+     * Khoá mọi khoản thanh toán của đơn theo id tăng dần (thứ tự cố định → không deadlock giữa các lượt) và trả khoản cần
+     * xử lý. Ai ghi nhận tiền cũng đi qua đây trước khi gọi capture()/authorize() — hai lượt của cùng đơn không cùng thắng.
+     */
+    private function lockWithSiblings(int $paymentId): Payment
+    {
+        $orderId = Payment::query()->whereKey($paymentId)->value('order_id')
+            ?? throw (new ModelNotFoundException)->setModel(Payment::class, [$paymentId]);
+
+        return $this->records->lockOrderPayments((int) $orderId)->firstWhere('id', $paymentId)
+            ?? throw (new ModelNotFoundException)->setModel(Payment::class, [$paymentId]);
+    }
+
+    /**
+     * Các khoản khác của đơn, đọc mới trong khoá (đã khoá bởi lockWithSiblings).
+     *
+     * @return Collection<int, Payment>
+     */
+    private function siblings(Payment $payment): Collection
+    {
+        return $this->records->lockOrderPayments((int) $payment->order_id, [$payment->id]);
+    }
+
+    /**
+     * Lượt này đã thắng: lượt còn chờ/lỗi bị huỷ (khách không trả thêm lần nữa), lượt đang giữ tiền được huỷ giữ tiền sau commit.
+     *
+     * @param  Collection<int, Payment>  $siblings
+     */
+    private function closeSiblings(Collection $siblings): void
+    {
+        foreach ($siblings as $sibling) {
+            if ($sibling->status->closesWithoutCollection()) {
+                $this->move($sibling, PaymentStatus::Cancelled);
+            } elseif ($sibling->status === PaymentStatus::Authorized) {
+                DB::afterCommit(fn () => $this->voidAuthorization($sibling->id, 'superseded_by_payment'));
+            }
+        }
     }
 
     /**
