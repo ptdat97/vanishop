@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Payment\Application\GatewayRegistry;
@@ -45,11 +46,11 @@ it('khớp với cổng → không chênh lệch; COD/chuyển khoản tay bị 
 });
 
 it('cổng báo chưa thu, sai số tiền, hoàn khác → ghi đúng loại; không đổi trạng thái thanh toán; chạy lại không ghi trùng', function () {
-    FakeOnlineGateway::$queryResult = new GatewayStatus(GatewayPaymentStatus::Pending, null, Money::vnd(300_000), refunded: Money::vnd(30_000));
+    FakeOnlineGateway::$queryResult = new GatewayStatus(GatewayPaymentStatus::Failed, 'TXN-VERIFY-1', Money::vnd(300_000), refunded: Money::vnd(30_000));
 
     $this->artisan('vani:payment:verify')->assertFailed();
     expect(($this->lines)())->toBe([
-        ['issue' => 'gateway_not_captured', 'expected' => 'paid', 'actual' => 'pending'],
+        ['issue' => 'gateway_not_captured', 'expected' => 'paid', 'actual' => 'failed'],
         ['issue' => 'amount_mismatch', 'expected' => '330000', 'actual' => '300000'],
         ['issue' => 'refund_mismatch', 'expected' => '0', 'actual' => '30000'],
     ])->and($this->online->fresh()->status->value)->toBe('paid')
@@ -64,4 +65,13 @@ it('lỗi gọi cổng → bỏ qua khoản đó (đếm skipped), không dừng
     FakeOnlineGateway::$queryException = new RuntimeException('cổng timeout');
 
     $this->artisan('vani:payment:verify')->expectsOutputToContain('bỏ qua 1')->assertSuccessful();
+});
+
+it('cổng trả Pending cho khoản đã thu (không xác định được: lỗi API, sai chữ ký phản hồi) → bỏ qua, không báo "cổng chưa thu"', function () {
+    FakeOnlineGateway::$queryResult = new GatewayStatus(GatewayPaymentStatus::Pending);
+    Log::spy();
+
+    $this->artisan('vani:payment:verify')->expectsOutputToContain('bỏ qua 1')->assertSuccessful();
+    expect(($this->lines)())->toBe([]);
+    Log::shouldHaveReceived('warning')->withArgs(fn (string $message, array $context) => str_contains($message, 'không xác minh được') && $context['skipped'] === 1)->once();
 });

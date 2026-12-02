@@ -17,7 +17,8 @@ use Throwable;
 /**
  * Đối soát khoản ĐÃ THU với cổng (khác `vani:payment:reconcile` — khoản chờ, cổng là authority và được áp kết quả).
  * Phát hiện, chỉ ghi lại để xử lý tay:
- * - `gateway_not_captured`: VaniShop đã thu, cổng báo chưa thu/thất bại;
+ * - `gateway_not_captured`: VaniShop đã thu, cổng báo thất bại (hoặc chỉ giữ tiền); cổng trả `Pending` = không xác minh
+ *   được → bỏ qua (đếm skipped), không ghi chênh lệch;
  * - `amount_mismatch`: số tiền cổng báo ≠ số tiền khoản thanh toán;
  * - `refund_mismatch`: tổng hoàn cổng báo ≠ tổng hoàn VaniShop (khi cổng tra được tổng hoàn).
  * Không đổi trạng thái thanh toán/đơn; một lỗi đang mở cho cùng payment + loại không ghi lặp mỗi lần chạy.
@@ -56,6 +57,13 @@ final class PaymentVerifier
 
                         continue;
                     }
+                    // Hợp đồng QueriesStatus: không xác định được (cổng lỗi, sai chữ ký phản hồi…) → `Pending`. Khoản đã thu
+                    // không quay về chờ ở cổng, nên `Pending` là "không xác minh được", không phải "cổng chưa thu".
+                    if ($status->status === GatewayPaymentStatus::Pending) {
+                        $skipped++;
+
+                        continue;
+                    }
                     $checked++;
 
                     $found = [];
@@ -86,6 +94,9 @@ final class PaymentVerifier
         DB::table('payment_reconciliations')->where('id', $runId)->update(['checked' => $checked, 'skipped' => $skipped, 'issues' => $issues, 'finished_at' => now()]);
         if ($issues > 0) {
             Log::warning('Đối soát thanh toán với cổng có chênh lệch — cần xử lý tay.', ['run_id' => $runId, 'issues' => $issues]);
+        }
+        if ($skipped > 0) {
+            Log::warning('Đối soát thanh toán: có khoản không xác minh được với cổng — kiểm tra kết nối/cấu hình API cổng.', ['run_id' => $runId, 'skipped' => $skipped, 'checked' => $checked]);
         }
 
         $this->metrics->increment('payments.reconciliation_mismatch', $issues);
