@@ -91,3 +91,24 @@ it('/_vani/phien: giỏ không đổi thì không dựng lại giỏ mini; thêm
     $this->artisan('vani:page-cache:invalidate')->assertSuccessful();
     expect($session()[0]['subtotal']['amount'])->toBe(650_000);
 });
+
+it('trang checkout và lượt tính lại báo giá: giỏ và khuyến mãi đang bật mỗi thứ tra một lần', function () {
+    ['s' => $s] = C::store();
+    $this->post('/gio-hang', ['variant_id' => $s->id, 'quantity' => 1]);
+    $count = function (Closure $request): array {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $request();
+        $queries = array_column(DB::getQueryLog(), 'query');
+
+        return array_map(fn (string $pattern): int => count(array_filter($queries, fn (string $sql): bool => (bool) preg_match($pattern, $sql))),
+            ['carts' => '/^select \* from "carts" where "public_id"/', 'promotions' => '/^select \* from "promotions" where "status"/']);
+    };
+
+    expect($count(fn () => $this->get('/thanh-toan')->assertOk()))->toBe(['carts' => 1, 'promotions' => 1])
+        ->and($count(fn () => $this->post('/thanh-toan', [
+            'contact' => ['full_name' => 'Nguyễn Thị Lan', 'phone' => '0912345678'],
+            'shipping_address' => ['province_code' => '29', 'ward_code' => '70101065', 'street_line' => '12 Lê Lợi'],
+            'shipping_method' => 'standard', 'payment_method' => 'cod', 'action' => 'quote',
+        ], ['X-Vani-Checkout-View' => 'quote'])->assertOk()))->toBe(['carts' => 1, 'promotions' => 1]);
+});

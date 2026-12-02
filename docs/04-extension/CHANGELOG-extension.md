@@ -6,6 +6,10 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.131 — 2026-12-02 · Extension API 1.64.0 (không đổi)
+
+- Trang checkout (`GET /thanh-toan`, middleware `vani.read-only`) và lượt tính lại báo giá (POST `action=quote`) chạy trong `ReadOnlyRequest` (§6b L94): giỏ, khuyến mãi đang bật, voucher tra một lần mỗi request.
+
 ## 0.5.130 — 2026-12-02 · Extension API 1.64.0
 
 - `Promotion\Contracts\Data\PromotionContext::VOUCHER_LOOKAHEAD` mới: thuộc tính gợi ý các mã sắp tính thử trong cùng request — engine tra voucher của cả danh sách một lần (ví mã trang giỏ, §6b L93). `Checkout\Contracts\Data\TotalsContext::withAttributes(array)` mới.

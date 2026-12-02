@@ -16,6 +16,7 @@ use Modules\Checkout\Contracts\Checkout;
 use Modules\Checkout\Contracts\CheckoutRejected;
 use Modules\Customer\Contracts\CustomerSessions;
 use Modules\Payment\Contracts\Data\PaymentInitiation;
+use Modules\Shared\Context\ReadOnlyRequest;
 use Modules\Shared\Http\Middleware\ResolveStorefrontContext;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Application\AddressOptions;
@@ -39,6 +40,7 @@ final class CheckoutController
         private readonly AddressOptions $addresses,
         private readonly CartVoucher $voucher,
         private readonly CheckoutForm $form,
+        private readonly ReadOnlyRequest $readOnly,
     ) {}
 
     public function show(Request $request): View|RedirectResponse
@@ -82,22 +84,28 @@ final class CheckoutController
         // Cùng hợp đồng đầu vào với Storefront API (ADR-044): luật validate và cách dựng CheckoutRequest ở CheckoutRequestForm.
         $data = $request->validated();
 
-        if ($this->cart->current() === null) {
-            return redirect()->to(LocalizedUrls::route('storefront.checkout'))->withInput();
+        if ($request->input('action') === 'quote' && $request->header('X-Vani-Checkout-View') === 'quote') {
+            // Tính lại báo giá khi khách đổi địa chỉ/phương thức (gọi nhiều lần): chỉ đọc — giỏ, khuyến mãi, voucher tra một lần (§6b L94).
+            return $this->readOnly->run(function () use ($request, $data): RedirectResponse|Response {
+                if ($this->cart->current() === null) {
+                    return redirect()->to(LocalizedUrls::route('storefront.checkout'))->withInput();
+                }
+                $key = $this->cart->key();
+                $quote = $this->presenter->quote($this->checkout->quote($request->toCheckoutRequest($key)));
+                $voucherNotice = $this->customerLimitNotice($quote['rejected_vouchers']);
+                $quote['rejected_vouchers'] = [];
+
+                return response()->view('theme::partials.checkout-quote', [
+                    'quote' => $quote,
+                    'values' => Arr::dot($data),
+                    'voucherCode' => $this->voucher->code($key) ?? '',
+                    'voucherNotice' => $voucherNotice,
+                ])->header('Cache-Control', 'private, no-store');
+            });
         }
 
-        if ($request->input('action') === 'quote' && $request->header('X-Vani-Checkout-View') === 'quote') {
-            $key = $this->cart->key();
-            $quote = $this->presenter->quote($this->checkout->quote($request->toCheckoutRequest($key)));
-            $voucherNotice = $this->customerLimitNotice($quote['rejected_vouchers']);
-            $quote['rejected_vouchers'] = [];
-
-            return response()->view('theme::partials.checkout-quote', [
-                'quote' => $quote,
-                'values' => Arr::dot($data),
-                'voucherCode' => $this->voucher->code($key) ?? '',
-                'voucherNotice' => $voucherNotice,
-            ])->header('Cache-Control', 'private, no-store');
+        if ($this->cart->current() === null) {
+            return redirect()->to(LocalizedUrls::route('storefront.checkout'))->withInput();
         }
 
         // Ô mã giảm giá ghi vào giỏ như ô mã ở trang giỏ (một mô hình, ADR-044). Mã không dùng được không lưu: "Áp dụng" →

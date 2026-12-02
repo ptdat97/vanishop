@@ -57,7 +57,7 @@ foreach (StoreLocale::supported() as $locale) {
                 Route::post($p('cart.select'), [CartController::class, 'select'])->name('cart.select');
                 Route::middleware('throttle:vani-voucher')->post($p('cart.voucher'), [CartController::class, 'voucher'])->name('cart.voucher');
 
-                Route::get($p('checkout'), [CheckoutController::class, 'show'])->middleware('vani.checkout-sign-in')->name('checkout');
+                Route::get($p('checkout'), [CheckoutController::class, 'show'])->middleware(['vani.checkout-sign-in', 'vani.read-only'])->name('checkout');
                 Route::middleware(['vani.checkout-sign-in', 'throttle:vani-checkout'])->post($p('checkout'), [CheckoutController::class, 'store'])->name('checkout.store');
             });
 
