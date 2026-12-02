@@ -27,6 +27,9 @@ interface PageCacheTags
     /** Có ở mọi trang đã cache: xoá tag này là xoá toàn bộ cache trang. */
     public const EVERYTHING = '*';
 
+    /** Tín hiệu vô hiệu hoá cache URL sitemap; không gắn vào tag của response trang. */
+    public const SITEMAP = 'storefront:sitemap';
+
     public function add(string ...$tags): void;
 
     /**

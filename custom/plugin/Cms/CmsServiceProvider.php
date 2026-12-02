@@ -10,6 +10,7 @@ use Modules\Catalog\Contracts\ImageSizeProvider;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Identity\Contracts\PermissionRegistry;
+use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Storefront\Contracts\Data\SlotView;
 use Modules\Storefront\Contracts\LinkType;
@@ -71,21 +72,38 @@ final class CmsServiceProvider extends PluginServiceProvider
     public function boot(): void
     {
         // Dữ liệu hiện trên storefront: vô hiệu hoá theo thực thể và bộ sưu tập, không xoá toàn bộ cache (ADR-051).
-        $this->pageCacheModels([Category::class], fn (Category $category): array => [self::TAG_CATEGORY.$category->id]);
+        $this->pageCacheModels([Category::class], function (Category $category): array {
+            $tags = [self::TAG_CATEGORY.$category->id];
+            if (! $category->exists || $category->wasChanged(['slug', 'sort_order'])) {
+                $tags[] = PageCacheTags::SITEMAP;
+            }
+
+            return $tags;
+        });
         $this->pageCacheModels([Page::class], function (Page $page): array {
             $tags = [self::TAG_PAGE.$page->id];
             if (! $page->exists || $page->wasChanged(['title', 'slug', 'status', 'published_at', 'show_in_header', 'show_in_footer', 'sort_order'])) {
                 $tags[] = self::TAG_NAVIGATION;
                 DB::afterCommit(static fn () => Navigation::forget());
             }
+            if (! $page->exists || $page->wasChanged(['slug', 'status', 'published_at'])) {
+                $tags[] = PageCacheTags::SITEMAP;
+            }
 
             return $tags;
         });
-        $this->pageCacheModels([Post::class], fn (Post $post): array => [
-            self::TAG_POSTS,
-            self::TAG_POST.$post->id,
-            ...$this->postCategoryTags($post),
-        ]);
+        $this->pageCacheModels([Post::class], function (Post $post): array {
+            $tags = [
+                self::TAG_POSTS,
+                self::TAG_POST.$post->id,
+                ...$this->postCategoryTags($post),
+            ];
+            if (! $post->exists || $post->wasChanged(['slug', 'status', 'published_at', 'category_id'])) {
+                $tags[] = PageCacheTags::SITEMAP;
+            }
+
+            return $tags;
+        });
         $this->pageCacheModels([ProductExtra::class], fn (ProductExtra $extra): array => [self::ID.':product:'.$extra->product_id]);
         $this->pageCacheModels([CategoryBanner::class], fn (CategoryBanner $banner): array => [
             self::ID.':banner:'.$banner->category_id,

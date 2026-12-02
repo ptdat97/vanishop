@@ -18,6 +18,7 @@ use Illuminate\View\View as ViewInstance;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\PermissionRegistry;
+use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Shared\Events\PageCacheTagsInvalidated;
 use Modules\Shared\Http\RateLimits;
 use Modules\Shared\Http\StorefrontRouteMiddleware;
@@ -42,6 +43,7 @@ use Modules\Storefront\Application\PopularSearches;
 use Modules\Storefront\Application\PriceVisibility;
 use Modules\Storefront\Application\ProductViews;
 use Modules\Storefront\Application\Seo\PageAlternates;
+use Modules\Storefront\Application\Seo\SitemapFilesCache;
 use Modules\Storefront\Application\Seo\StoreShare;
 use Modules\Storefront\Application\StoreProfile;
 use Modules\Storefront\Application\Theme\Theme;
@@ -224,7 +226,13 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
         $this->loadAdminSectionRoutes('storefront', $this->modulePath('Http/routes/admin-workspace.php'));
         // Cache trang (ADR-051): cấu hình đổi → tag; lô xoá chạy → bỏ bản đang render dở (có thể đã đọc dữ liệu cũ).
         Event::listen(SettingChanged::class, InvalidatePageCacheOnSettingChange::class);
-        Event::listen(PageCacheTagsInvalidated::class, fn () => $this->app->make(PageCacheStore::class)->advanceGeneration());
+        Event::listen(PageCacheTagsInvalidated::class, function (PageCacheTagsInvalidated $event): void {
+            $this->app->make(PageCacheStore::class)->advanceGeneration();
+
+            if ($event->everything() || in_array(PageCacheTags::SITEMAP, $event->tags, true)) {
+                $this->app->make(SitemapFilesCache::class)->forget();
+            }
+        });
         if ($this->app->runningInConsole()) {
             $this->commands([PageCacheTagsCommand::class]);
         }

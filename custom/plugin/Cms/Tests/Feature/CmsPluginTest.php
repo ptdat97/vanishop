@@ -16,8 +16,10 @@ use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Contracts\PageCacheInvalidator;
 use Modules\Storefront\Application\Builder\BuilderEngine;
 use Modules\Storefront\Application\PageBlocks;
+use Modules\Storefront\Application\Seo\SitemapFilesCache;
 use Modules\Storefront\Testing\LinkTypeContract;
 use Modules\Storefront\Testing\SitemapProviderContract;
 use Plugin\Cms\CmsServiceProvider;
@@ -111,6 +113,45 @@ it('tin tức: danh sách mới nhất trước, phân trang, bài chi tiết; l
     $sitemap = $this->get('/sitemap.xml')->assertOk()->getContent();
     expect($sitemap)->toContain(url('/trang/gioi-thieu'))->toContain(url('/tin-tuc/bo-suu-tap-thu'))->toContain(url('/tin-tuc').'</loc>')
         ->not->toContain('tuong-lai');
+});
+
+it('làm mới sitemap theo lô khi URL CMS thay đổi, nhưng giữ cache khi chỉ sửa nội dung', function () {
+    $page = cmsPage();
+    $category = Category::query()->create(['slug' => 'phong-cach', 'name' => 'Phong cách']);
+    $post = cmsPost(['category_id' => $category->id]);
+    Cache::put(BatchedPageCacheInvalidator::PROCESSED_AT_KEY, now()->getTimestamp(), 3600);
+    $runBatch = fn () => $this->artisan('vani:page-cache:invalidate')->assertSuccessful();
+    $runBatch();
+
+    $sitemap = $this->get('/sitemap.xml')->assertOk()->getContent();
+    expect($sitemap)->toContain(url('/trang/gioi-thieu'))
+        ->toContain(url('/tin-tuc/phong-cach'))
+        ->toContain(url('/tin-tuc/bo-suu-tap-thu'));
+
+    $page->update(['body' => 'Nội dung trang mới.']);
+    $runBatch();
+    expect(Cache::has(SitemapFilesCache::FILES_KEY))->toBeTrue();
+
+    $page->update(['slug' => 've-chung-toi']);
+    $runBatch();
+    $sitemap = $this->get('/sitemap.xml')->assertOk()->getContent();
+    expect($sitemap)->toContain(url('/trang/ve-chung-toi'))
+        ->not->toContain(url('/trang/gioi-thieu'));
+
+    $post->update(['slug' => 'bo-suu-tap-mua-thu']);
+    $runBatch();
+    $sitemap = $this->get('/sitemap.xml')->assertOk()->getContent();
+    expect($sitemap)->toContain(url('/tin-tuc/bo-suu-tap-mua-thu'))
+        ->not->toContain(url('/tin-tuc/bo-suu-tap-thu'));
+
+    $category->update(['slug' => 'xu-huong']);
+    $runBatch();
+    $sitemap = $this->get('/sitemap.xml')->assertOk()->getContent();
+    expect($sitemap)->toContain(url('/tin-tuc/xu-huong'))
+        ->not->toContain(url('/tin-tuc/phong-cach'));
+
+    app(PageCacheInvalidator::class)->flush();
+    expect(Cache::has(SitemapFilesCache::FILES_KEY))->toBeFalse();
 });
 
 it('Storefront API (headless): trang, danh sách và chi tiết bài viết', function () {

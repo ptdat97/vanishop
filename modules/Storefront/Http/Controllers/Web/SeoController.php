@@ -14,6 +14,7 @@ use Modules\Extension\Contracts\Extensions;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Storefront\Application\Seo\PageAlternates;
+use Modules\Storefront\Application\Seo\SitemapFilesCache;
 use Modules\Storefront\Contracts\SitemapProvider;
 
 /**
@@ -71,7 +72,7 @@ final class SeoController
     {
         // Tươi 1 giờ; quá hạn thì vẫn trả bản cũ (tối đa thêm 1 giờ) trong lúc một request dựng lại sau khi trả response —
         // nhiều bot cùng đọc lúc hết hạn không dựng lại đồng loạt (§6b L59).
-        return Cache::flexible('vani:sitemap:files', [3600, 7200], fn (): array => $this->build($catalog, $collections, $extensions), ['seconds' => 120]);
+        return Cache::flexible(SitemapFilesCache::FILES_KEY, [3600, 7200], fn (): array => $this->build($catalog, $collections, $extensions), ['seconds' => 120]);
     }
 
     private function xml(string $xml): Response
