@@ -7,9 +7,7 @@ namespace Modules\Storefront\Application\PageCache;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as IlluminateResponse;
-use Modules\Catalog\Contracts\PublicationSchedule;
 use Modules\Inventory\Contracts\AvailabilityReader;
-use Modules\Pricing\Contracts\PriceListSchedule;
 use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
 use Modules\Shared\Application\PageCache\RequestPageTags;
 use Modules\Shared\Contracts\Metrics;
@@ -187,20 +185,10 @@ final class CachedResponses
         $ttl = (int) config('vanishop.storefront.page_cache.ttl', 3600);
         $until = array_filter([
             PublicPageExpiry::timestamp($request),
-            $this->store->nextScheduledChange($now, $ttl, fn (): ?int => self::earliest(
-                app(PriceListSchedule::class)->nextChangeAfter($now),
-                app(PublicationSchedule::class)->nextChangeAfter($now),
-            )),
+            app(ContentSchedule::class)->nextChange($now),
         ], fn (?int $at): bool => $at !== null);
 
         return $until === [] ? $ttl : min($ttl, min($until) - $now);
-    }
-
-    private static function earliest(?int ...$timestamps): ?int
-    {
-        $timestamps = array_filter($timestamps, fn (?int $at): bool => $at !== null);
-
-        return $timestamps === [] ? null : min($timestamps);
     }
 
     /**

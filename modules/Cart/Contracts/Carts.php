@@ -100,9 +100,11 @@ interface Carts
     public function customerCartKey(int $customerId, string $currencyCode): CartKey;
 
     /**
-     * Giỏ còn dùng được: tồn tại, đúng token (hoặc của khách đang đăng nhập), đang mở. Một truy vấn, không dựng giỏ (0.5.127).
+     * Phiên bản của giỏ còn dùng được (tồn tại, đúng token hoặc của khách đang đăng nhập, đang mở), null nếu không: mọi thay
+     * đổi giỏ tăng phiên bản. Một truy vấn, không dựng giỏ (0.5.128; thay `isOpen()` của 0.5.127) — dùng để biết giỏ còn
+     * mở, hoặc làm khoá nhớ dữ liệu dựng từ giỏ (giỏ mini).
      */
-    public function isOpen(CartKey $key): bool;
+    public function revision(CartKey $key): ?int;
 
     /**
      * Khi khách đăng nhập: gắn giỏ vãng lai (xác thực bằng token) vào khách. Khách đã có giỏ mở trên kênh →

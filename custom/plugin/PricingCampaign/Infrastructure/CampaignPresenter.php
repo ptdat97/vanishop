@@ -17,6 +17,7 @@ use Modules\Pricing\Contracts\PriceResolver;
 use Modules\Shared\Support\MoneyFormatter;
 use Modules\Shared\Support\StoreClock;
 use Modules\Storefront\Contracts\ProductCards;
+use Modules\Storefront\Contracts\SharedPageData;
 use Plugin\PricingCampaign\Persistence\PricingCampaign;
 use Plugin\PricingCampaign\Persistence\PricingCampaignItem;
 use Plugin\PricingCampaign\PricingCampaignServiceProvider;
@@ -49,6 +50,7 @@ final class CampaignPresenter
         private readonly VariantDirectory $variants,
         private readonly PriceResolver $prices,
         private readonly MoneyFormatter $money,
+        private readonly SharedPageData $shared,
     ) {}
 
     /**
@@ -315,10 +317,31 @@ final class CampaignPresenter
      */
     private function active(int $now): array
     {
-        return $this->active ??= PricingCampaign::query()->where('status', 'active')->where('ends_at', '>', Carbon::createFromTimestamp($now))
-            ->whereNull('customer_group_id')
+        return $this->active ??= array_values(array_filter($this->publicCampaigns(),
+            fn (PricingCampaign $campaign): bool => $campaign->ends_at->getTimestamp() > $now && ($campaign->isRunningAt($now) || $campaign->nextStartAt($now) !== null)));
+    }
+
+    /**
+     * Chiến dịch công khai đang bật kèm sản phẩm: giống nhau ở mọi trang, nhớ qua `SharedPageData` (§6b L92) — lưu chiến
+     * dịch xoá toàn bộ cache trang (`pageCacheModels`) nên lượt dựng sau tính lại. Lưu dạng mảng (store cache không đọc lại
+     * object), lọc theo giờ lúc đọc.
+     *
+     * @return list<PricingCampaign>
+     */
+    private function publicCampaigns(): array
+    {
+        $rows = $this->shared->remember(PricingCampaignServiceProvider::ID.':public', fn (): array => PricingCampaign::query()
+            ->where('status', 'active')->where('ends_at', '>', now())->whereNull('customer_group_id')
             ->with('items')->orderByDesc('priority')->orderBy('starts_at')->get()
-            ->filter(fn (PricingCampaign $campaign): bool => $campaign->isRunningAt($now) || $campaign->nextStartAt($now) !== null)
-            ->values()->all();
+            ->map(fn (PricingCampaign $campaign): array => [
+                'campaign' => $campaign->getAttributes(),
+                'items' => $campaign->items->map(fn (PricingCampaignItem $item): array => $item->getAttributes())->all(),
+            ])->all());
+
+        return array_map(function (array $row): PricingCampaign {
+            $campaign = (new PricingCampaign)->newFromBuilder($row['campaign']);
+
+            return $campaign->setRelation('items', PricingCampaignItem::hydrate($row['items']));
+        }, $rows);
     }
 }

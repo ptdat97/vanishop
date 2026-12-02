@@ -1,7 +1,11 @@
 <?php
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
+use Modules\Pricing\Contracts\PriceListSchedule;
+use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
+use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
@@ -57,4 +61,32 @@ it('trang sản phẩm khi giỏ có hàng (cache MISS): tồn của trang đọ
     $this->get('/san-pham/'.$s->product->slug)->assertOk()->assertHeader('X-Vani-Cache', 'MISS');
 
     expect(cartQueryCounter()('stock_levels'))->toBe(1);
+});
+
+it('/_vani/phien: giỏ không đổi thì không dựng lại giỏ mini; thêm món và đổi giá (sau lô xoá cache) thấy ngay', function () {
+    config(['vanishop.storefront.page_cache.mode' => 'app']);
+    Cache::put(BatchedPageCacheInvalidator::PROCESSED_AT_KEY, now()->getTimestamp(), 3600);
+    ['s' => $s, 'm' => $m] = C::store();
+    $sale = P::priceList(['type' => 'sale', 'priority' => 10, 'status' => 'inactive'], [$s->id => [250_000]]);
+    $this->post('/gio-hang', ['variant_id' => $s->id, 'quantity' => 1]);
+    $this->artisan('vani:page-cache:invalidate')->assertSuccessful();
+    $session = function (): array {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $cart = $this->getJson('/_vani/phien')->assertOk()->json('cart');
+
+        return [$cart, cartQueryCounter()('prices')];
+    };
+
+    [$first, $firstReads] = $session();
+    [$second, $secondReads] = $session();
+    expect($first['count'])->toBe(1)->and($first['subtotal']['amount'])->toBe(300_000)->and($firstReads)->toBe(1)
+        ->and($second)->toBe($first)->and($secondReads)->toBe(0);
+
+    $this->post('/gio-hang', ['variant_id' => $m->id, 'quantity' => 2]);
+    expect($session()[0]['count'])->toBe(3);
+
+    app(PriceListSchedule::class)->schedule($sale->id, null, null, true, 'sale');
+    $this->artisan('vani:page-cache:invalidate')->assertSuccessful();
+    expect($session()[0]['subtotal']['amount'])->toBe(650_000);
 });

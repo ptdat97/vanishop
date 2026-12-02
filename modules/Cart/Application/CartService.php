@@ -187,13 +187,15 @@ final class CartService implements Carts
         return new CartKey($this->customerCart($customerId, $currencyCode)->public_id, '');
     }
 
-    public function isOpen(CartKey $key): bool
+    public function revision(CartKey $key): ?int
     {
         try {
-            return $this->find($key)->status->isOpen();
+            $cart = $this->find($key);
         } catch (CartRejected) {
-            return false;
+            return null;
         }
+
+        return $cart->status->isOpen() ? (int) $cart->lock_version : null;
     }
 
     private function customerCart(int $customerId, string $currencyCode): Cart

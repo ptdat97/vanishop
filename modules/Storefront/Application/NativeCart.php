@@ -83,7 +83,7 @@ final class NativeCart implements CurrentCart
     public function keyOrCreate(): CartKey
     {
         $key = $this->key();
-        if ($key !== null && ($this->customerId() !== null || $this->carts->isOpen($key))) {
+        if ($key !== null && ($this->customerId() !== null || $this->carts->revision($key) !== null)) {
             return $key;
         }
 

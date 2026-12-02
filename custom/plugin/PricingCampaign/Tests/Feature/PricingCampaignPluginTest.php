@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as Catalog;
@@ -16,6 +17,7 @@ use Modules\Pricing\Contracts\PriceQuotas;
 use Modules\Pricing\Contracts\PriceResolver;
 use Modules\Pricing\Persistence\Models\PriceList;
 use Modules\Promotion\Persistence\Models\Campaign;
+use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
 use Plugin\PricingCampaign\Infrastructure\CampaignBlock;
 use Plugin\PricingCampaign\Infrastructure\CampaignPresenter;
 use Plugin\PricingCampaign\Persistence\PricingCampaign;
@@ -227,4 +229,32 @@ it('badge trên thẻ và trang sản phẩm chỉ hiện khi bảng giá chiế
 
     $this->get('/uu-dai')->assertOk()->assertDontSee('data-vani-campaign-badge', false);
     $this->get(route('storefront.product', $this->s->product->slug))->assertOk()->assertDontSee('data-vani-campaign-badge', false);
+});
+
+it('cache trang: chiến dịch đang bật tra một lần cho các trang; sửa chiến dịch thì trang thấy ngay', function () {
+    config(['vanishop.storefront.page_cache.mode' => 'app']);
+    Cache::put(BatchedPageCacheInvalidator::PROCESSED_AT_KEY, now()->getTimestamp(), 3600);
+    $this->post($this->base, ($this->payload)())->assertSessionHasNoErrors();
+    auth('staff')->logout();
+    $this->artisan('vani:page-cache:invalidate')->assertSuccessful();
+    $campaignReads = function (Closure $request): int {
+        app()->forgetInstance(CampaignPresenter::class); // production: mỗi request một instance
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $request();
+
+        return count(array_filter(array_column(DB::getQueryLog(), 'query'), fn (string $sql): bool => str_contains($sql, 'from "plg_pricing_campaigns"')));
+    };
+    $page = route('storefront.product', $this->s->product->slug);
+
+    expect($campaignReads(fn () => $this->get($page)->assertHeader('X-Vani-Cache', 'MISS')->assertSee('Flash sale · còn 10')))->toBe(1)
+        ->and($campaignReads(fn () => $this->get('/uu-dai')->assertOk()->assertSee('Flash sale · còn 10')))->toBe(0);
+
+    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'pricing_campaign.view', 'pricing_campaign.manage', 'media.view'])->create(), 'staff');
+    $campaign = PricingCampaign::query()->sole();
+    $this->put("{$this->base}/{$campaign->id}", ($this->payload)(['label' => 'Giờ vàng', 'badge' => 'Giờ vàng', 'lock_version' => $campaign->lock_version]))->assertSessionHasNoErrors();
+    auth('staff')->logout();
+    app()->forgetInstance(CampaignPresenter::class); // production: mỗi request một instance
+
+    $this->get($page)->assertHeader('X-Vani-Cache', 'MISS')->assertSee('Giờ vàng · còn 10');
 });

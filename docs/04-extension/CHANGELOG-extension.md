@@ -6,6 +6,11 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.129 — 2026-12-02 · Extension API 1.63.0
+
+- `Cart\Contracts\Carts::revision(CartKey): ?int` thay `isOpen()` (thêm ở 0.5.127): phiên bản của giỏ còn dùng được (null = không tồn tại, sai token hoặc đã đóng); mọi thay đổi giỏ tăng phiên bản. Một truy vấn, không dựng giỏ. `GET /_vani/phien` nhớ giỏ mini theo phiên bản này (§6b L92). **Plugin cần cập nhật** nếu gọi `isOpen()` hoặc tự cài `Carts` (không có plugin nào trong repo).
+- `vani.pricing-campaign` 0.1.8 (cần Extension API ^1.62): chiến dịch công khai đang bật qua `SharedPageData` — mỗi lượt cache trang MISS không tra lại chiến dịch và sản phẩm của chiến dịch.
+
 ## 0.5.128 — 2026-12-02 · Extension API 1.62.0
 
 - `Storefront\Contracts\SharedPageData` mới: `remember(string $key, Closure $compute)` — dữ liệu dựng trang công khai giống nhau ở mọi trang (menu, danh sách mã công khai…) tính một lần, các lượt cache trang MISS sau dùng lại tới lượt xoá cache trang kế tiếp, tới mốc `PublicPageExpiry` đặt lúc tính hoặc hết hạn cache trang; tag và mốc ghi lúc tính được ghi lại cho trang dùng lại (§6b L91). Chỉ lưu mảng/giá trị vô hướng (có object → `InvalidArgumentException`). Điều kiện: dữ liệu đổi thì xoá cache trang (vd. `pageCacheModels`).
