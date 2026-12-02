@@ -12,6 +12,7 @@ use Modules\Extension\Application\Plugins\PluginActivation;
 use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Domain\Plugin\PluginStatus;
 use Modules\Extension\Persistence\Models\PluginRecord;
+use Modules\Storefront\Contracts\SharedPageData;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -51,7 +52,7 @@ abstract class TestCase extends BaseTestCase
 
     /**
      * Mỗi request production chạy trong tiến trình PHP-FPM sạch; test gửi nhiều request trong một tiến trình. Bỏ bộ nhớ
-     * theo request (giỏ đã dựng — `CartViewBuilder`) trước mỗi request để request sau không dùng giỏ dựng ở request trước
+     * theo request (giỏ đã dựng — `CartViewBuilder`, dữ liệu trang dùng chung — `SharedPageData`) trước mỗi request để request sau không dùng giỏ dựng ở request trước
      * khi test sửa giá/tồn/giỏ thẳng trong DB.
      *
      * @param  array<string, mixed>  $parameters
@@ -62,6 +63,7 @@ abstract class TestCase extends BaseTestCase
     public function call($method, $uri, $parameters = [], $cookies = [], $files = [], $server = [], $content = null)
     {
         $this->app->forgetInstance(CartViewBuilder::class);
+        $this->app->forgetInstance(SharedPageData::class);
 
         return parent::call($method, $uri, $parameters, $cookies, $files, $server, $content);
     }

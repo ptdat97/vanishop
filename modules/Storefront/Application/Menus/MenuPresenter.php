@@ -12,6 +12,7 @@ use Modules\Storefront\Contracts\Data\LinkTarget;
 use Modules\Storefront\Contracts\Data\ResolvedLink;
 use Modules\Storefront\Contracts\LinkResolver;
 use Modules\Storefront\Contracts\PublicPageExpiry;
+use Modules\Storefront\Contracts\SharedPageData;
 
 /**
  * Menu đã xuất bản để theme render: phân giải mọi link của menu một lần (một truy vấn mỗi loại), bỏ mục tắt, ngoài
@@ -30,6 +31,7 @@ final class MenuPresenter
         private readonly LinkResolver $links,
         private readonly MediaDirectory $media,
         private readonly PageCacheTags $pageTags,
+        private readonly SharedPageData $shared,
     ) {}
 
     /**
@@ -43,9 +45,19 @@ final class MenuPresenter
             return $this->memo[$key];
         }
 
+        // Menu giống nhau ở mọi trang: dựng một lần cho các trang MISS sau (§6b L91) — link (danh mục, bộ sưu tập, sản phẩm,
+        // trang nội dung) và ảnh không tra lại ở mỗi trang.
+        return $this->memo[$key] = $this->shared->remember("storefront:menu:{$location}:{$locale}", fn (): ?array => $this->build($location, $locale));
+    }
+
+    /**
+     * @return list<array{label: string, url: ?string, badge: ?string, image_url: ?string, children: list<mixed>}>|null
+     */
+    private function build(string $location, string $locale): ?array
+    {
         $items = $this->menus->published($location);
         if ($items === null) {
-            return $this->memo[$key] = null;
+            return null;
         }
 
         $targets = [];
@@ -57,7 +69,7 @@ final class MenuPresenter
         $now = StoreClock::now()->format('Y-m-d\TH:i');
         $this->limitPageCache($items, $now);
 
-        return $this->memo[$key] = $this->present($items, $resolved, $images, $locale, $now);
+        return $this->present($items, $resolved, $images, $locale, $now);
     }
 
     /**

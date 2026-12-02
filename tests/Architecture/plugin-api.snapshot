@@ -1,4 +1,4 @@
-Extension API 1.61.0
+Extension API 1.62.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -1079,7 +1079,10 @@ interface Modules\Storefront\Contracts\ProductCards
   productIds(Modules\Catalog\Contracts\Data\ProductFilters $filters, string $locale): array
 class Modules\Storefront\Contracts\PublicPageExpiry
   static limit(Illuminate\Http\Request $request, DateTimeInterface $at): void
+  static capture(Illuminate\Http\Request $request, Closure $run): array
   static timestamp(Illuminate\Http\Request $request): ?int
+interface Modules\Storefront\Contracts\SharedPageData
+  remember(string $key, Closure $compute): mixed
 interface Modules\Storefront\Contracts\SitemapProvider
   const TAG = 'vani.storefront.sitemap'
   urls(int $limit): array

@@ -39,6 +39,7 @@ use Modules\Storefront\Application\Links\UrlLinkType;
 use Modules\Storefront\Application\NativeCart;
 use Modules\Storefront\Application\NativeCustomerSignIn;
 use Modules\Storefront\Application\PageCache\PageCacheStore;
+use Modules\Storefront\Application\PageCache\SharedPageDataCache;
 use Modules\Storefront\Application\PopularSearches;
 use Modules\Storefront\Application\PriceVisibility;
 use Modules\Storefront\Application\ProductCardBatch;
@@ -58,6 +59,7 @@ use Modules\Storefront\Contracts\LinkResolver;
 use Modules\Storefront\Contracts\LinkType;
 use Modules\Storefront\Contracts\PageSeo;
 use Modules\Storefront\Contracts\ProductCards;
+use Modules\Storefront\Contracts\SharedPageData;
 use Modules\Storefront\Contracts\StorefrontBlock;
 use Modules\Storefront\Http\LocalizedPaths;
 use Modules\Storefront\Http\Middleware\PublicApiCache;
@@ -95,6 +97,7 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
     {
         $this->app->scoped(BuilderEngine::class);
         $this->app->scoped(ProductCardBatch::class);
+        $this->app->scoped(SharedPageData::class, SharedPageDataCache::class);
         $this->app->singleton(StorefrontRouteMiddleware::class, fn (): StorefrontRouteMiddleware => new StorefrontRouteMiddleware(
             api: ['api', 'vani.first-party-session', 'throttle:storefront-api', 'vani.storefront-context', 'vani.maintenance'],
             page: ['web', 'vani.storefront-context:{locale}', 'vani.customer-session', 'vani.theme', 'vani.maintenance'],

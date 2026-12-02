@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as Catalog;
@@ -16,6 +18,8 @@ use Modules\Pricing\Tests\Feature\PricingTestHelpers as Pricing;
 use Modules\Promotion\Contracts\Vouchers;
 use Modules\Promotion\Persistence\Models\Promotion;
 use Modules\Promotion\Persistence\Models\Voucher;
+use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
+use Modules\Shared\Support\StoreClock;
 use Plugin\CouponCode\CouponCodeServiceProvider;
 use Plugin\CouponCode\Infrastructure\IssueCouponCodes;
 use Plugin\CouponCode\Persistence\Coupon;
@@ -190,4 +194,45 @@ it('mã mẫu: phát mã riêng cho khách chọn (không phát trùng), cả nh
         ->assertOk()->assertJsonPath('data.usable.0.code', $lanCode->code);
     $this->post(route('storefront.cart.add'), ['variant_id' => $this->s->id, 'quantity' => 1])->assertRedirect();
     $this->get(route('storefront.cart'))->assertSee('data-vani-coupon-use="'.$lanCode->code.'"', false);
+});
+
+it('cache trang: danh sách mã công khai tra một lần cho các trang; nhân viên lưu mã thì trang thấy mã mới ngay', function () {
+    config(['vanishop.storefront.page_cache.mode' => 'app']);
+    Cache::put(BatchedPageCacheInvalidator::PROCESSED_AT_KEY, now()->getTimestamp(), 3600);
+    manageCoupons($this);
+    $this->post($this->base, couponPayload(['code' => 'TUI10', 'scope_type' => 'products', 'scope_values' => [$this->bag->product_id]]))->assertSessionHasNoErrors();
+    auth('staff')->logout();
+    $this->artisan('vani:page-cache:invalidate')->assertSuccessful();
+    $couponReads = function (string $slug, bool $sees, string $code): int {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $response = $this->get(route('storefront.product', $slug))->assertOk()->assertHeader('X-Vani-Cache', 'MISS');
+        $sees ? $response->assertSee('data-vani-coupon-copy="'.$code.'"', false) : $response->assertDontSee('data-vani-coupon-copy="'.$code.'"', false);
+
+        return count(array_filter(array_column(DB::getQueryLog(), 'query'), fn (string $sql): bool => str_contains($sql, 'from "plg_coupons"')));
+    };
+
+    expect($couponReads('tui-da', true, 'TUI10'))->toBe(1)
+        ->and($couponReads($this->s->product->slug, false, 'TUI10'))->toBe(0);
+
+    manageCoupons($this);
+    $this->post($this->base, couponPayload(['code' => 'DAM10', 'scope_type' => 'products', 'scope_values' => [$this->s->product_id]]))->assertSessionHasNoErrors();
+    auth('staff')->logout();
+
+    expect($couponReads($this->s->product->slug, true, 'DAM10'))->toBe(1);
+});
+
+it('cache trang: mã hẹn giờ hiện trên trang sản phẩm đúng lúc bắt đầu', function () {
+    config(['vanishop.storefront.page_cache.mode' => 'app']);
+    manageCoupons($this);
+    $this->post($this->base, couponPayload(['code' => 'SAP10', 'starts_at' => StoreClock::toInput(now()->addMinutes(10))]))->assertSessionHasNoErrors();
+    auth('staff')->logout();
+    $this->artisan('vani:page-cache:invalidate')->assertSuccessful();
+
+    $this->get(route('storefront.product', 'tui-da'))->assertHeader('X-Vani-Cache', 'MISS')->assertDontSee('SAP10');
+    $this->get(route('storefront.product', 'tui-da'))->assertHeader('X-Vani-Cache', 'HIT');
+
+    $this->travel(11)->minutes();
+    Cache::put(BatchedPageCacheInvalidator::PROCESSED_AT_KEY, now()->getTimestamp(), 3600);
+    $this->get(route('storefront.product', 'tui-da'))->assertHeader('X-Vani-Cache', 'MISS')->assertSee('data-vani-coupon-copy="SAP10"', false);
 });

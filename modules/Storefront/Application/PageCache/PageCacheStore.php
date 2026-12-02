@@ -34,6 +34,9 @@ final class PageCacheStore
     /** Mốc đổi nội dung theo lịch, nhớ theo generation (`nextScheduledChange`). */
     private const SCHEDULE_KEY = 'vani:page-cache:schedule:';
 
+    /** Dữ liệu dựng trang dùng chung (`SharedPageData`), theo generation. */
+    private const SHARED_KEY = 'vani:page-cache:shared:';
+
     private const ENCODING = 'deflate-base64';
 
     private const COMPRESSION_LEVEL = 6;
@@ -140,6 +143,31 @@ final class PageCacheStore
         }
 
         return $at;
+    }
+
+    /**
+     * @return array{value: mixed, tags: list<string>, expires_at: ?int}|null
+     */
+    public function shared(string $key): ?array
+    {
+        $entry = $this->guard(fn (): mixed => $this->cache->get(self::sharedKey($key, $this->generation())), null);
+
+        return is_array($entry) && array_key_exists('value', $entry) && is_array($entry['tags'] ?? null) && array_key_exists('expires_at', $entry) ? $entry : null;
+    }
+
+    /**
+     * Lưu theo generation đọc **trước** khi tính: có lượt xoá trong lúc tính thì bản này không còn ai đọc.
+     *
+     * @param  array{value: mixed, tags: list<string>, expires_at: ?int}  $entry
+     */
+    public function putShared(string $key, array $entry, int $ttl, mixed $generation): void
+    {
+        $this->guard(fn (): bool => $this->cache->put(self::sharedKey($key, $generation), $entry, $ttl), false);
+    }
+
+    private static function sharedKey(string $key, mixed $generation): string
+    {
+        return self::SHARED_KEY.md5($key.'|'.serialize($generation));
     }
 
     /**

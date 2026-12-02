@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Persistence\Models\Brand;
@@ -9,6 +10,8 @@ use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Identity\Persistence\Models\AuditLog;
 use Modules\Identity\Persistence\Models\StaffUser;
+use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
+use Modules\Shared\Support\StoreClock;
 use Modules\Storefront\Application\Links\BrandLinkType;
 use Modules\Storefront\Application\Links\CategoryLinkType;
 use Modules\Storefront\Application\Links\CollectionLinkType;
@@ -196,4 +199,44 @@ it('tìm đối tượng cho bộ chọn link; cần quyền storefront.manage',
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access'])->create(), 'staff');
     $this->getJson("{$this->url}/links?type=category")->assertForbidden();
     $this->put("{$this->url}/header", ['items' => []])->assertForbidden();
+});
+
+it('cache trang bật: menu dựng một lần cho các trang; mục hẹn giờ hiện đúng mốc; xuất bản menu thì trang thấy ngay', function () {
+    config(['vanishop.storefront.page_cache.mode' => 'app']);
+    $collection = T::seed(function () {
+        $collection = ProductCollection::query()->create(['slug' => 'he-2026', 'status' => 'active']);
+        $collection->syncTranslations(['vi' => ['name' => 'Hè 2026']]);
+
+        return $collection;
+    });
+    $this->put("{$this->url}/header", ['items' => [
+        ($this->item)(['link' => ['type' => 'collection', 'value' => (string) $collection->id]]),
+        ($this->item)(['link' => ['type' => 'route', 'value' => 'storefront.track'], 'label' => ['vi' => 'Sắp mở'], 'visible_from' => StoreClock::toInput(now()->addMinutes(10))]),
+    ]])->assertSessionHasNoErrors();
+    $this->post("{$this->url}/header/publish")->assertSessionHasNoErrors();
+    auth('staff')->logout();
+    $this->artisan('vani:page-cache:invalidate')->assertSuccessful();
+    $render = function (string $url): array {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $response = $this->get($url)->assertOk();
+        $html = $response->assertHeader('X-Vani-Cache', 'MISS')->getContent();
+
+        return [$html, count(array_filter(array_column(DB::getQueryLog(), 'query'), fn (string $sql): bool => str_contains($sql, 'from "collection')))];
+    };
+
+    [$home, $homeReads] = $render('/');
+    [$brands, $brandsReads] = $render('/thuong-hieu');
+    expect($home)->toContain('Hè 2026')->not->toContain('Sắp mở')->and($homeReads)->toBeGreaterThan(0)
+        ->and($brands)->toContain('Hè 2026')->and($brandsReads)->toBe(0);
+
+    $this->travel(11)->minutes();
+    Cache::put(BatchedPageCacheInvalidator::PROCESSED_AT_KEY, now()->getTimestamp(), 3600);
+    expect($render('/')[0])->toContain('Sắp mở');
+
+    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'storefront.manage'])->create(), 'staff');
+    $this->put("{$this->url}/header", ['items' => [($this->item)(['link' => ['type' => 'route', 'value' => 'storefront.track'], 'label' => ['vi' => 'Menu mới']])]])->assertSessionHasNoErrors();
+    $this->post("{$this->url}/header/publish")->assertSessionHasNoErrors();
+    auth('staff')->logout();
+    expect($render('/')[0])->toContain('Menu mới')->not->toContain('Hè 2026');
 });

@@ -65,9 +65,10 @@ final class StoreClock
         return Carbon::parse($local, self::timezone())->utc();
     }
 
+    /** Giờ hiện tại theo múi giờ cửa hàng — theo đồng hồ của Carbon (test `travel()` có tác dụng). */
     public static function now(): DateTimeImmutable
     {
-        return new DateTimeImmutable('now', self::zone());
+        return CarbonImmutable::now(self::zone());
     }
 
     private static function local(DateTimeInterface|string|null $at): ?CarbonImmutable

@@ -6,6 +6,13 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.128 — 2026-12-02 · Extension API 1.62.0
+
+- `Storefront\Contracts\SharedPageData` mới: `remember(string $key, Closure $compute)` — dữ liệu dựng trang công khai giống nhau ở mọi trang (menu, danh sách mã công khai…) tính một lần, các lượt cache trang MISS sau dùng lại tới lượt xoá cache trang kế tiếp, tới mốc `PublicPageExpiry` đặt lúc tính hoặc hết hạn cache trang; tag và mốc ghi lúc tính được ghi lại cho trang dùng lại (§6b L91). Chỉ lưu mảng/giá trị vô hướng (có object → `InvalidArgumentException`). Điều kiện: dữ liệu đổi thì xoá cache trang (vd. `pageCacheModels`).
+- `PublicPageExpiry::capture(Request, Closure): array{0: mixed, 1: ?int}` mới: chạy closure với mốc riêng, trả mốc closure đặt.
+- `Shared\Support\StoreClock::now()` theo đồng hồ Carbon (`travel()` trong test có tác dụng); kiểu trả vẫn là `DateTimeImmutable`.
+- Menu storefront dựng qua `SharedPageData`. `vani.coupon-code` 0.1.4 (cần Extension API ^1.62): danh sách mã công khai và số lượt đã dùng trên trang sản phẩm qua `SharedPageData`; danh mục/bộ sưu tập của sản phẩm chỉ tra khi có mã theo phạm vi đó; bản cache trang sản phẩm hết hạn đúng lúc mã công khai bắt đầu/kết thúc.
+
 ## 0.5.127 — 2026-12-02 · Extension API 1.61.0
 
 - `Cart\Contracts\Carts::customerCartKey(int $customerId, string $currencyCode): CartKey` mới: khoá giỏ đang mở của khách hàng (tạo nếu chưa có) mà không dựng giỏ; `Carts::isOpen(CartKey): bool` mới: giỏ còn dùng được (tồn tại, đúng token, đang mở) — một truy vấn. Thêm vào giỏ không còn dựng giỏ hai lần (§6b L90). **Plugin cần cập nhật** nếu tự cài `Carts` (không có plugin nào trong repo).
