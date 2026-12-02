@@ -7,12 +7,10 @@ namespace Modules\Shared\Support;
 use Illuminate\Support\Facades\Artisan;
 
 /**
- * Dựng lại file cache PHP khi đổi cấu hình lúc chạy (Admin), không chờ deploy.
+ * Dựng lại route cache khi đổi cấu hình lúc chạy (Admin hoặc lệnh CLI), không chờ deploy.
  *
- * Production chạy `php artisan optimize` (route cache) và thường bật opcache với `validate_timestamps=0`: route mới của
- * plugin vừa cài hay đường dẫn Admin vừa đổi không có hiệu lực cho tới khi dựng lại route cache, và worker PHP-FPM vẫn
- * dùng bản biên dịch cũ của file vừa ghi cho tới khi file bị loại khỏi opcache. Lệnh chạy từ CLI không loại được opcache
- * của PHP-FPM (bộ nhớ riêng) — sau lệnh CLI vẫn phải reload PHP-FPM như khi deploy.
+ * Production chạy `php artisan optimize` (route cache): route mới của plugin vừa cài hay đường dẫn Admin vừa đổi không có
+ * hiệu lực cho tới khi dựng lại route cache. File mới ghi được báo cho PHP-FPM qua CompiledPhpFiles (opcache).
  */
 final class RouteCache
 {
@@ -26,16 +24,6 @@ final class RouteCache
         }
 
         Artisan::call('route:cache');
-        self::forgetCompiled(app()->getCachedRoutesPath());
-    }
-
-    /**
-     * Loại file PHP vừa ghi lại khỏi opcache (mọi worker PHP-FPM dùng chung bộ nhớ opcache).
-     */
-    public static function forgetCompiled(string $path): void
-    {
-        if (function_exists('opcache_invalidate')) {
-            opcache_invalidate($path, true);
-        }
+        CompiledPhpFiles::changed(app()->getCachedRoutesPath());
     }
 }

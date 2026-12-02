@@ -27,6 +27,7 @@ use Modules\Shared\Http\LocalizedValidator;
 use Modules\Shared\Http\Middleware\FirstPartySession;
 use Modules\Shared\Http\Middleware\ResolveStorefrontContext;
 use Modules\Shared\Http\RateLimits;
+use Modules\Shared\Support\CompiledPhpFiles;
 use Modules\Shared\Support\ExternalCalls;
 use Modules\Shared\Support\ModuleServiceProvider;
 use Modules\Shared\Support\MoneyFormatter;
@@ -85,6 +86,10 @@ final class SharedServiceProvider extends ModuleServiceProvider
         // Deploy (`optimize`, `view:cache`…) có thể đổi view/cấu hình mà không đổi version hay asset: xoá ngay cache trang và
         // báo CDN. Bảng cache chưa có (cài mới, chạy optimize trước migrate) thì bỏ qua, không làm hỏng lệnh deploy.
         Event::listen(CommandFinished::class, function (CommandFinished $event): void {
+            // `route:cache` chạy tay từ CLI: báo PHP-FPM đọc lại route cache dù opcache không kiểm thời gian sửa file.
+            if ($event->exitCode === 0 && $event->command === 'route:cache') {
+                CompiledPhpFiles::changed($this->app->getCachedRoutesPath());
+            }
             if ($event->exitCode !== 0 || ! in_array($event->command, self::PAGE_CACHE_FLUSHING_COMMANDS, true)) {
                 return;
             }

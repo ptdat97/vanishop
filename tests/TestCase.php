@@ -64,13 +64,14 @@ abstract class TestCase extends BaseTestCase
      */
     public function createApplication(): Application
     {
-        // Test không ghi vào cache plugin / public/plugins thật. Chạy song song (`--parallel`): mỗi tiến trình một file cache
+        // Test không ghi vào cache plugin / public/plugins / dấu opcache thật. Chạy song song (`--parallel`): mỗi tiến trình một file cache
         // plugin và một thư mục tài nguyên plugin — tiến trình khác xoá/ghi chung giữa lúc tiến trình này `require` file
         // hay publish thư mục sẽ làm test lỗi ngẫu nhiên (§6b L83). Tiến trình con của Concurrency kế thừa biến môi trường.
         $token = getenv('TEST_TOKEN');
         $suffix = is_string($token) && $token !== '' ? "-{$token}" : '';
         $testing = dirname(__DIR__).'/storage/framework/testing';
         self::setTestEnv('VANI_PLUGINS_ASSETS_PATH', "{$testing}/plugin-assets{$suffix}");
+        self::setTestEnv('VANI_OPCACHE_STAMP_PATH', "{$testing}/opcache-stamp{$suffix}");
         if ($suffix !== '') {
             self::setTestEnv('VANI_PLUGINS_CACHE', "storage/framework/testing/vanishop-plugins{$suffix}.php");
         }

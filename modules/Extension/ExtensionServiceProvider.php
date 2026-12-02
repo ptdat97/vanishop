@@ -75,6 +75,7 @@ use Modules\Extension\Http\Middleware\EnsurePluginActive;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Identity\Contracts\PermissionRegistry;
+use Modules\Shared\Support\CompiledPhpFiles;
 use Modules\Shared\Support\ModuleServiceProvider;
 use Modules\Tenancy\Contracts\Data\SettingGroup;
 use Throwable;
@@ -158,6 +159,8 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
         $this->app->bind(PluginDirectory::class, PluginDirectoryService::class);
 
         // Nạp plugin đã cài: đặt ở register() để provider của plugin được boot cùng vòng với Core.
+        // Cache plugin/route do lệnh CLI ghi lại từ lần trước: PHP-FPM bỏ bản biên dịch cũ trước khi `require`.
+        CompiledPhpFiles::refresh();
         $this->app->make(PluginLoader::class)->load();
     }
 

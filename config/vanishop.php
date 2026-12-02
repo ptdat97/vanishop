@@ -27,6 +27,9 @@ return [
     // theo trong cùng commit. `stable` = đã chốt: xoá/đổi phần stable bắt tăng major (ADR-048 §5).
     'extension_api_stage' => env('VANI_EXTENSION_API_STAGE', 'dev'),
 
+    // Dấu báo PHP-FPM đọc lại file cache PHP do CLI ghi lại (opcache `validate_timestamps=0`) — Shared\Support\CompiledPhpFiles.
+    'opcache_stamp_path' => $relativeToBase(env('VANI_OPCACHE_STAMP_PATH', 'bootstrap/cache')),
+
     'plugins' => [
         'path' => $relativeToBase(env('VANI_PLUGINS_PATH', 'custom/plugin')),
         'cache' => $relativeToBase(env('VANI_PLUGINS_CACHE', 'bootstrap/cache/vanishop-plugins.php')),
