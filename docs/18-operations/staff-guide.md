@@ -1,0 +1,97 @@
+# Hướng dẫn thao tác cho nhân viên cửa hàng
+
+> Trạng thái: **Implemented** — mô tả màn hình Admin hiện có (Core `0.5.134`), cho cửa hàng vận hành **không kết nối ngoài**: COD, chuyển khoản, hãng vận chuyển nhập tay, thông báo qua email ([go-live-sme](../20-roadmap/go-live-sme.md)). Tên menu, hàng đợi và nút ghi đúng như trên giao diện tiếng Việt. Khi bật cổng thanh toán online hoặc hãng có API, một số bước tay ở đây sẽ tự động.
+
+## 1. Vai trò và quyền
+
+Owner tạo tài khoản ở **Nhân viên** và chọn vai trò. Có 4 vai trò mẫu; Owner có thể tạo vai trò riêng từ đó.
+
+| Vai trò mẫu | Làm được | Không làm được |
+|---|---|---|
+| **Vận hành đơn** | Xác nhận, huỷ đơn; tạo và cập nhật vận đơn; duyệt, từ chối, nhận hàng đổi/trả; xác nhận đã nhận tiền chuyển khoản/COD; điều chỉnh tồn, phiếu nhập, kiểm kê; xem liên hệ khách, gộp khách trùng | Hoàn tiền, hoàn tất đổi/trả có hoàn tiền, sửa giá, đổi trạng thái đơn ngoài thứ tự |
+| **Marketing** | Khuyến mãi, mã giảm giá, nhóm khách, mẫu tin nhắn, báo cáo | Thấy SĐT/email khách |
+| **Nội dung** | Sản phẩm, danh mục, ảnh, giao diện cửa hàng, trang/bài viết | Sửa giá |
+| **Phân tích dữ liệu** | Xem đơn, khách, sản phẩm, tồn, giá, khuyến mãi, báo cáo; xuất Excel | Mọi thao tác ghi; liên hệ khách bị che |
+
+Các quyền **không nằm trong vai trò mẫu nào** — mặc định chỉ Owner làm, hoặc Owner tạo vai trò riêng (ví dụ "Quản lý cửa hàng" = Vận hành đơn + các quyền dưới):
+
+- Hoàn tiền (**Thanh toán**) và hoàn tất đổi/trả có hoàn tiền (**Đổi/trả**).
+- Sửa giá bán (**Giá bán**).
+- Đổi trạng thái đơn ngoài thứ tự, ẩn danh khách, quản lý nhân viên, plugin.
+
+## 2. Việc mỗi ngày
+
+Mở **Tổng quan**: ô "Việc cần làm" đếm các hàng đợi, bấm vào là tới danh sách đã lọc. Mục **Đơn hàng** chia đơn theo giai đoạn: Cần xác nhận · Chờ thanh toán · Chờ đóng gói · Đang giao · Sự cố giao hàng · Đổi/trả · Đã giao · Hoàn tất · Đã huỷ.
+
+| Thời điểm | Vận hành đơn | Owner / quản lý |
+|---|---|---|
+| Đầu ca | Xử lý **Cần xác nhận** (ưu tiên đơn quá giờ); kiểm **Chờ thanh toán** với sao kê | Xem cảnh báo trên Tổng quan |
+| Trước giờ hãng lấy hàng | **Chờ đóng gói**: in phiếu, đóng gói, xuất file cho hãng, nhập mã vận đơn | |
+| Khi shipper lấy hàng | **Đã bàn giao cho hãng** các đơn đã có mã | |
+| Cuối ngày | Cập nhật trạng thái giao/hoàn theo trang của hãng; xử lý **Sự cố giao hàng**, **Đổi/trả** | Hoàn tiền đang chờ; đối soát lệch |
+| Khi hãng gửi bảng kê COD | **Nhập bảng kê COD** | Kiểm tổng tiền về tài khoản |
+
+## 3. Đơn COD — từ đặt hàng đến thu tiền
+
+1. **Xác nhận đơn** — Đơn hàng → Cần xác nhận. Gọi khách nếu cần, rồi **Xác nhận** (từng đơn, hoặc chọn nhiều rồi xác nhận hàng loạt). Đơn có nhãn rủi ro (SĐT hay bom hàng) cần gọi kỹ; SĐT trong danh sách đen bị chặn xác nhận.
+   Sau khi xác nhận, hệ thống tự tạo vận đơn nháp và đơn sang **Chờ đóng gói**.
+2. **Đóng gói** — Chờ đóng gói → chọn đơn → in phiếu giao → đóng gói.
+3. **Tạo đơn ở hãng** — Đơn hàng → Chờ đóng gói → chọn đơn → **Xuất file cho hãng**, dán vào mẫu của hãng trên web hãng.
+4. **Nhập mã vận đơn** — Đơn hàng → **Nhập mã vận đơn từ file** (file hãng trả về, hoặc file vừa xuất đã điền mã); hoặc từng vận đơn ở **Giao hàng** bằng nút **Nhập mã vận đơn**. Vận đơn sang "Đã có mã".
+5. **Bàn giao** — khi shipper lấy hàng: Đơn hàng → chọn đơn → **Đã bàn giao cho hãng**, hoặc Giao hàng → chọn vận đơn → **Bàn giao**. Lúc này tồn kho mới bị trừ.
+6. **Cập nhật đã giao / hoàn** — Giao hàng → **Cập nhật theo mã vận đơn**: dán các mã hãng báo đã giao (copy từ trang của hãng), chọn **Đã giao** → **Cập nhật**. Làm tương tự với **Giao không thành công**, **Đang hoàn**, **Đã hoàn về**. Hoặc chọn nhiều vận đơn trên danh sách rồi bấm trạng thái ở thanh thao tác.
+   - "Đã giao" ghi nhận tiền COD đã thu trên đơn.
+   - "Đã hoàn về" nhập lại hàng vào kho.
+   - Mã không tìm thấy được báo lại để xử lý từng vận đơn.
+7. **Đối soát COD** — khi hãng gửi bảng kê: Giao hàng → **Nhập bảng kê COD** (file .xlsx/.csv có cột mã vận đơn, số tiền, phí) → xem trước → áp dụng. Dòng lệch số tiền vào mục đối soát ở **Thanh toán**. Vận đơn chưa ở "Đã giao" sẽ báo chưa giao — cập nhật bước 6 trước.
+
+Đơn tự sang **Hoàn tất** khi mọi kiện đã giao và hết hạn đổi trả.
+
+## 4. Đơn chuyển khoản
+
+- Đơn chưa trả tiền nằm ở **Chờ thanh toán**, không vào Cần xác nhận.
+- Khi tiền về: Thanh toán → khoản của đơn → **Xác nhận đã nhận tiền** (ghi mã giao dịch vào ghi chú). Đơn tự sang xác nhận và Chờ đóng gói.
+- Nhiều giao dịch: trên trang **Thanh toán** dùng công cụ nhập sao kê ngân hàng — hệ thống khớp theo số đơn và số tiền; dòng không khớp vào đối soát để xử lý tay.
+- Đơn quá hạn thanh toán tự huỷ và trả hàng về kho.
+
+## 5. Huỷ đơn
+
+- Huỷ được khi hàng **chưa rời kho** (chưa bàn giao). Trang đơn → huỷ, ghi lý do. Có thể huỷ một phần dòng hàng.
+- Huỷ đơn tự: nhả hàng đang giữ, huỷ vận đơn chưa bàn giao, trả lượt dùng mã giảm giá.
+- Đơn đã trả tiền rồi huỷ: hệ thống tự tạo khoản hoàn tiền **chờ xử lý** (không có cổng online nên không tự chuyển tiền) → chuyển khoản tay cho khách và bấm **Đã chuyển trả** (mục 7).
+
+## 6. Đổi / trả
+
+1. Khách gửi yêu cầu trên web (trang đơn), hoặc CSKH tạo hộ từ trang đơn khi khách gọi.
+2. **Đổi/trả** → yêu cầu "Chờ duyệt" → **Duyệt** hoặc **Từ chối** (ghi lý do). Duyệt được nhiều yêu cầu một lúc.
+3. Khi hàng về: **Xác nhận đã nhận hàng**, ghi tình trạng từng món — món bán lại được tự nhập kho, món hư hỏng không nhập.
+4. Hoàn tất (quyền hoàn tiền — Owner/quản lý):
+   - **Trả hàng hoàn tiền**: **Hoàn tất và hoàn tiền**. Ghi phí ship hàng gửi về và ai chịu (khách chịu thì trừ vào tiền hoàn). Có thể hoàn ít hơn để trừ phí hư hỏng, không hoàn nhiều hơn số tính được.
+   - **Đổi size/màu**: hệ thống tạo đơn thay thế, tự xác nhận và tạo vận đơn. Cùng mẫu không tính chênh; khác mẫu bù trừ theo giá hiện tại.
+5. Đơn COD hoặc chuyển khoản: hoàn tiền là **chuyển khoản tay cho khách**, rồi bấm **Đã chuyển trả** (mục 7).
+
+## 7. Hoàn tiền (Owner / quản lý)
+
+- **Thanh toán** → khoản của đơn → **Hoàn tiền** (số tiền ≤ số đã thu).
+- Không có cổng online nên hoàn tiền luôn là thủ công: chuyển khoản cho khách bằng ngân hàng → quay lại bấm **Đã chuyển trả**, ghi mã giao dịch chuyển trả.
+- Kiểm danh sách hoàn tiền đang chờ mỗi cuối ngày.
+
+## 8. Tồn kho
+
+| Việc | Ở đâu | Ghi chú |
+|---|---|---|
+| Nhập hàng mới | Tồn kho → phiếu nhập → tạo (dán danh sách SKU + số lượng) → **Nhập kho** | Phiếu đã nhập không sửa được; nhập sai thì sửa tồn trên lưới tồn (có ghi sổ biến động) |
+| Sửa tồn một SKU | Tồn kho → lưới tồn | Mỗi lần sửa ghi vào sổ biến động |
+| Kiểm kê | Tồn kho → **Kiểm kê** → tạo phiên → nhập số đếm → **Áp dụng** | Hệ thống chỉ ghi phần chênh, hàng bán trong lúc đếm không bị ghi đè |
+| Xem lịch sử | Tồn kho → sổ biến động | Ai đổi, lúc nào, vì sao |
+| Đối soát | Tồn kho → đối soát | Hệ thống tự kiểm hằng đêm; dòng lệch cần quản lý xem |
+
+## 9. Khi có sự cố
+
+| Dấu hiệu | Việc làm |
+|---|---|
+| Đơn kẹt ở **Sự cố giao hàng** (giao không thành công, hoàn về) | Gọi khách; giao lại thì cập nhật theo hãng; hoàn về thì "Đã hoàn về" để nhập kho, rồi huỷ đơn |
+| Bảng kê COD có dòng lệch | Thanh toán → đối soát → xem từng dòng, ghi cách xử lý |
+| Khách báo chuyển khoản nhưng chưa thấy | Kiểm sao kê; khớp thì **Xác nhận đã nhận tiền**; không khớp thì giữ ở Chờ thanh toán và hỏi khách |
+| Không bấm được nút (bị ẩn hoặc báo lỗi quyền) | Báo Owner kiểm vai trò ở **Nhân viên** |
+| Trang lỗi hoặc không đặt được đơn | Báo người phụ trách kỹ thuật kèm số đơn và giờ xảy ra; không thử đặt lại nhiều lần |

@@ -33,7 +33,7 @@ Ký hiệu: ✅ xong · ⬜ chưa làm.
 |---|---|---|
 | O1 | Duyệt ma trận plugin §2, phí giao và ngưỡng miễn phí, tài khoản nhận chuyển khoản, hạn đổi trả (`VANI_RETURN_WINDOW_DAYS`), trần khuyến mãi | ⬜ |
 | O2 | Nội dung chính sách giao hàng, thanh toán, đổi trả, bảo mật; thông tin pháp nhân, liên hệ | ⬜ |
-| O3 | Phân vai nhân viên theo 4 vai trò mẫu (quản lý, CSKH, kho, kế toán) | ⬜ |
+| O3 | Phân vai nhân viên theo 4 vai trò mẫu (Vận hành đơn, Marketing, Nội dung, Phân tích dữ liệu); quyết định ai giữ các quyền ngoài vai trò mẫu: hoàn tiền, sửa giá, đổi trạng thái đơn ngoài thứ tự ([staff-guide §1](../18-operations/staff-guide.md#1-vai-trò-và-quyền)) | ⬜ |
 | O4 | **Ngưỡng tải cho SME.** NFR hiện tại (500 đơn/phút, 5.000 request/s ở edge — [overview §7](../02-architecture/overview.md)) là mức doanh nghiệp lớn và đang chặn gate. Đề xuất ngưỡng mở bán ≈ 30 đơn/phút, giữ mục tiêu p95 và không vượt tồn; Owner chốt bằng ADR | ⬜ |
 
 ### Giai đoạn 1 — Hoàn thiện cho vận hành tay (1–2 tuần, dev)
@@ -41,9 +41,9 @@ Ký hiệu: ✅ xong · ⬜ chưa làm.
 | # | Việc | Lý do | Trạng thái |
 |---|---|---|---|
 | G1 | Cập nhật trạng thái vận đơn hàng loạt: chọn nhiều hoặc dán mã vận đơn (`shipments/bulk-status`) | Trước đây chỉ đổi được từng vận đơn; nhập mã vận đơn không đổi trạng thái; bảng kê COD báo `not_delivered` khi vận đơn chưa `delivered` — thu COD, đối soát, tự hoàn tất đơn phụ thuộc thao tác từng đơn. Chi tiết: [fulfillment](../09-order/fulfillment.md) | ✅ 2026-12-03 |
-| G2 | Nhập đủ khối lượng SKU (L11) — danh sách sản phẩm lọc được SKU thiếu khối lượng | Phí giao và file gửi hãng | ⬜ |
+| G2 | Nhập đủ khối lượng SKU (L11). Không cần code: Catalog → Sản phẩm lọc được "SKU chưa nhập khối lượng (đang dùng mặc định)"; xuất/nhập file sản phẩm có cột "Khối lượng (g)". Làm cùng giai đoạn 2. Phần còn lại của L11 (gửi khối lượng qua API hãng) là kết nối ngoài | Phí giao và file gửi hãng | ⬜ (nhập dữ liệu) |
 | G3 | Sửa tài liệu lệch code ghi ở [module-features — Phát hiện khi rà soát](../00-overview/module-features.md#phát-hiện-khi-rà-soát) | Tránh hiểu sai khi vận hành | ✅ 2026-12-03 |
-| G4 | Hướng dẫn thao tác theo vai trò, theo ba chốt có người ([ADR-046](../19-adr/ADR-046-staffed-operations-vietnam.md)) | Đào tạo nhân viên | ⬜ |
+| G4 | Hướng dẫn thao tác theo vai trò, theo ba chốt có người ([ADR-046](../19-adr/ADR-046-staffed-operations-vietnam.md)): [staff-guide](../18-operations/staff-guide.md) | Đào tạo nhân viên | ✅ 2026-12-03 |
 
 ### Giai đoạn 2 — Dữ liệu thật (song song giai đoạn 1)
 
@@ -77,7 +77,7 @@ Mỗi kịch bản lưu mã đơn và đối chiếu sổ (ma trận nghiệm th
 
 ## 4. Điều kiện mở bán
 
-- [ ] Giai đoạn 0–4 xong; G1–G4 ✅ (còn G2, G4).
+- [ ] Giai đoạn 0–4 xong; G1–G4 ✅ (còn G2 — nhập dữ liệu).
 - [ ] Bảy kịch bản giai đoạn 3 đạt trên staging, có mã đơn và đối chiếu sổ.
 - [ ] Backup khôi phục được trên môi trường tách biệt; có người nhận cảnh báo.
 - [ ] Pháp lý và nội dung chính sách đã duyệt.
