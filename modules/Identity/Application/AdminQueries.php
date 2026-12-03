@@ -33,10 +33,10 @@ final class AdminQueries
     {
         return StaffUser::query()
             ->with('roleAssignments.role')
-            ->when($search !== '', fn ($query) => $query->where(fn (Builder $query) => $query->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%")))
-            ->when($role > 0, fn ($query) => $query->whereHas('roleAssignments', fn (Builder $query) => $query->where('role_id', $role)))
-            ->when(in_array($status, [StaffUser::STATUS_ACTIVE, StaffUser::STATUS_INVITED, StaffUser::STATUS_LOCKED], true), fn ($query) => $query->where('status', $status))
-            ->when($sort !== null, fn ($query) => $sort->apply($query), fn ($query) => $query->orderBy('name'))
+            ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $query) => $query->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%")))
+            ->when($role > 0, fn (Builder $query) => $query->whereHas('roleAssignments', fn (Builder $query) => $query->where('role_id', $role)))
+            ->when(in_array($status, [StaffUser::STATUS_ACTIVE, StaffUser::STATUS_INVITED, StaffUser::STATUS_LOCKED], true), fn (Builder $query) => $query->where('status', $status))
+            ->when($sort !== null, fn (Builder $query) => $sort->apply($query), fn (Builder $query) => $query->orderBy('name'))
             ->paginate($perPage)
             ->withQueryString();
     }

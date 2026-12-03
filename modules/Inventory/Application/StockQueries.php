@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Inventory\Application;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Modules\Inventory\Contracts\StockJournal;
 use Modules\Inventory\Persistence\Models\Location;
@@ -47,7 +48,7 @@ final class StockQueries implements StockJournal
             ->groupBy('variant_id')
             ->selectRaw('variant_id, sum(on_hand - reserved - safety_stock) as sellable')
             ->pluck('sellable', 'variant_id')
-            ->map(fn ($sellable): int => (int) $sellable)
+            ->map(fn (mixed $sellable): int => (int) $sellable)
             ->all();
     }
 
@@ -72,7 +73,7 @@ final class StockQueries implements StockJournal
         $codes = Location::query()->pluck('code', 'id');
 
         return StockMovement::query()->where('variant_id', $variantId)
-            ->when($locationId !== null, fn ($query) => $query->where('location_id', $locationId))
+            ->when($locationId !== null, fn (Builder $query) => $query->where('location_id', $locationId))
             ->orderByDesc('id')->limit(max(1, min($limit, self::MAX_ENTRIES)))->get()
             ->map(fn (StockMovement $movement): array => [
                 'id' => $movement->id,

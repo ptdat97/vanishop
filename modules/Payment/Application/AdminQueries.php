@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Payment\Application;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\Payment\Domain\RefundStatus;
@@ -26,10 +27,10 @@ final class AdminQueries
     public function payments(string $status, ?int $orderId, ?array $ids, int $perPage, ?ListSort $sort = null): LengthAwarePaginator
     {
         return DeferredPage::paginate(Payment::query()
-            ->when($status !== '', fn ($query) => $query->where('status', $status))
-            ->when($orderId !== null, fn ($query) => $query->where('order_id', $orderId))
-            ->when($ids !== null, fn ($query) => $query->whereIn('id', $ids))
-            ->when($sort !== null, fn ($query) => $sort->apply($query), fn ($query) => $query->orderByDesc('id')), $perPage); // trang sâu nhanh (L54)
+            ->when($status !== '', fn (Builder $query) => $query->where('status', $status))
+            ->when($orderId !== null, fn (Builder $query) => $query->where('order_id', $orderId))
+            ->when($ids !== null, fn (Builder $query) => $query->whereIn('id', $ids))
+            ->when($sort !== null, fn (Builder $query) => $sort->apply($query), fn (Builder $query) => $query->orderByDesc('id')), $perPage); // trang sâu nhanh (L54)
     }
 
     /**
@@ -39,7 +40,7 @@ final class AdminQueries
      */
     public function refundsAwaitingPayout(?int $orderId = null): Collection
     {
-        return Refund::query()->whereIn('payment_id', Payment::query()->select('id')->when($orderId !== null, fn ($query) => $query->where('order_id', $orderId)))
+        return Refund::query()->whereIn('payment_id', Payment::query()->select('id')->when($orderId !== null, fn (Builder $query) => $query->where('order_id', $orderId)))
             ->whereIn('status', [RefundStatus::Requested->value, RefundStatus::PayingOut->value])->orderBy('id')->get();
     }
 
@@ -49,7 +50,7 @@ final class AdminQueries
      */
     public function paymentOrders(array $paymentIds): array
     {
-        return Payment::query()->whereKey($paymentIds)->pluck('order_id', 'id')->map(fn ($id): int => (int) $id)->all();
+        return Payment::query()->whereKey($paymentIds)->pluck('order_id', 'id')->map(fn (mixed $id): int => (int) $id)->all();
     }
 
     public function paymentExists(int $paymentId): bool

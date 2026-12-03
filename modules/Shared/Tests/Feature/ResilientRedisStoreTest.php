@@ -26,7 +26,7 @@ function brokenRedis(bool $failOnConnect = false): Factory
 
         public function __construct(private readonly bool $failOnConnect) {}
 
-        public function connection($name = null)
+        public function connection($name = null): object
         {
             $this->connections++;
             if ($this->failOnConnect) {
@@ -104,7 +104,7 @@ it('RateLimiter (gọi thẳng kết nối Redis) chạy trên store dự phòng
 it('lỗi không phải của Redis thì ném tiếp, không mở cầu dao', function () {
     $redis = new class implements Factory
     {
-        public function connection($name = null)
+        public function connection($name = null): never
         {
             throw new LogicException('lỗi lập trình');
         }

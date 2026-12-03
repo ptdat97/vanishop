@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\Cms\Infrastructure;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Modules\Storefront\Contracts\SitemapProvider;
 use Plugin\Cms\Persistence\Category;
 use Plugin\Cms\Persistence\Page;
@@ -19,7 +20,7 @@ final class CmsSitemap implements SitemapProvider
         if (count($urls) < $limit && Post::query()->published()->exists()) {
             $urls[] = vani_route('storefront.p.vani-cms.blog');
             // Chuyên mục có bài công khai (1.4.0).
-            foreach (Category::query()->whereHas('posts', fn ($query) => $query->published())->orderBy('sort_order')->limit($limit - count($urls))->pluck('slug') as $slug) {
+            foreach (Category::query()->whereHas('posts', fn (Builder $query) => $query->published())->orderBy('sort_order')->limit($limit - count($urls))->pluck('slug') as $slug) {
                 $urls[] = vani_route('storefront.p.vani-cms.post', $slug);
             }
             $posts = Post::query()->published()->orderByDesc('published_at')->limit(max(0, $limit - count($urls)))->pluck('slug');

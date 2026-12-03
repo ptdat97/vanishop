@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Catalog\Console;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Application\Search\ProductListingProjector;
 
@@ -32,8 +33,8 @@ final class RebuildListingCommand extends Command
         }
 
         $count = 0;
-        DB::table('products')->select('id')->orderBy('id')->chunkById(self::CHUNK, function ($rows) use ($listing, &$count): void {
-            $listing->project($rows->pluck('id')->map(fn ($id): int => (int) $id)->all());
+        DB::table('products')->select('id')->orderBy('id')->chunkById(self::CHUNK, function (Collection $rows) use ($listing, &$count): void {
+            $listing->project($rows->pluck('id')->map(fn (mixed $id): int => (int) $id)->all());
             $count += $rows->count();
         });
         // Sản phẩm đã xoá mà còn dòng (dựng lại sau khi khôi phục dữ liệu không qua ứng dụng).

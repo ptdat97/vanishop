@@ -78,7 +78,7 @@ final class ProductController
 
         // Lượt xem 30 ngày (§3.5-2), một truy vấn cho cả trang; dữ liệu còn thiếu (A4) vài truy vấn cho cả trang.
         $viewCounts = $views->counts($products->getCollection()->pluck('id')->all());
-        $missing = $this->queries->missingData($products->getCollection()->pluck('id')->map(fn ($id): int => (int) $id)->all());
+        $missing = $this->queries->missingData($products->getCollection()->pluck('id')->map(fn (mixed $id): int => (int) $id)->all());
         $canManage = Gate::allows('catalog.manage');
 
         return Inertia::render('Catalog::Products/Index', [
@@ -100,7 +100,7 @@ final class ProductController
                     'status' => $product->status->value,
                     'brand' => $product->brand?->name,
                     'skus' => $product->variants->count(),
-                    'image_url' => $product->variants->flatMap(fn (Variant $variant) => $variant->gallery)->map(fn ($item): ?string => $item->media->isVideo() ? $item->media->posterUrl(160) : $item->media->url(160))->filter()->first(),
+                    'image_url' => $product->variants->flatMap(fn (Variant $variant) => $variant->gallery)->map(fn (mixed $item): ?string => $item->media->isVideo() ? $item->media->posterUrl(160) : $item->media->url(160))->filter()->first(),
                 ])->all(),
                 'current' => $products->currentPage(),
                 'last' => $products->lastPage(),
@@ -425,7 +425,7 @@ final class ProductController
                 $this->attachInitialImages($product, $request, $images);
 
                 return $product;
-            }, fn ($product): int => $product->id);
+            }, fn (mixed $product): int => $product->id);
         });
 
         return $this->withFieldErrors(redirect()->route('admin.catalog.products.edit', ['product' => $product->id])->with('success', __('catalog::messages.saved')), $fieldErrors);
@@ -595,7 +595,7 @@ final class ProductController
                         'weight_gram' => $variant->weight_gram,
                         'values' => array_map(fn (OptionValue $value): int => $value->id, VariantOptions::ordered($variant)),
                         'label' => implode(' / ', array_map(fn (OptionValue $value): string => $value->label(), VariantOptions::ordered($variant))),
-                        'images' => $variant->gallery->map(fn ($image): array => ['id' => $image->id, 'url' => $image->media->isVideo() ? ($image->media->posterUrl(400) ?? $image->media->url()) : $image->media->url(400), 'kind' => $image->media->kind()])->all(),
+                        'images' => $variant->gallery->map(fn (mixed $image): array => ['id' => $image->id, 'url' => $image->media->isVideo() ? ($image->media->posterUrl(400) ?? $image->media->url()) : $image->media->url(400), 'kind' => $image->media->kind()])->all(),
                     ])->values()->all(),
                 'links' => $this->linkFormValues($product, $linkTypes),
                 // Driver đã tắt/gỡ: vẫn liệt kê để gỡ được, storefront không hiện.
@@ -610,7 +610,7 @@ final class ProductController
                 ])->all(),
             ],
             'linkTypes' => $linkTypes->map(fn (LinkType $type): array => ['id' => $type->id, 'label' => $type->translate('name') ?? $type->code, 'is_active' => $type->is_active])->all(),
-            'videoDrivers' => array_values(array_map(fn ($driver): array => ['code' => $driver->code(), 'label' => $driver->label(), 'hint' => $driver->inputHint()], $videoDrivers->all())),
+            'videoDrivers' => array_values(array_map(fn (mixed $driver): array => ['code' => $driver->code(), 'label' => $driver->label(), 'hint' => $driver->inputHint()], $videoDrivers->all())),
             'extensionSections' => app(AdminScreen::class)->formSections('product', $product?->id),
             // Lưới tồn kho lọc theo sản phẩm (module Inventory — link theo tên route, Catalog không phụ thuộc Inventory).
             'stockUrl' => $product !== null && Route::has('admin.inventory.stock.index') && Gate::allows('inventory.view') ? route('admin.inventory.stock.index', ['product' => $product->product_code]) : null,
@@ -624,7 +624,7 @@ final class ProductController
                 'name' => $attribute->translate('name'),
                 'kind' => $attribute->kind->value,
                 'input_type' => $attribute->input_type->value,
-                'values' => $attribute->values->map(fn ($value): array => ['id' => $value->id, 'label' => $value->translate('label')])->all(),
+                'values' => $attribute->values->map(fn (mixed $value): array => ['id' => $value->id, 'label' => $value->translate('label')])->all(),
             ])->all(),
             'statuses' => array_column(ProductStatus::cases(), 'value'),
         ]);
@@ -634,7 +634,7 @@ final class ProductController
      * @param  Collection<int, Attribute>  $attributes
      * @return array<int, mixed>
      */
-    private function attributeFormValues(Product $product, $attributes): array
+    private function attributeFormValues(Product $product, iterable $attributes): array
     {
         $rows = $product->attributeValues->groupBy('attribute_id');
         $values = [];

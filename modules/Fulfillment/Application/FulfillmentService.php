@@ -220,7 +220,7 @@ final class FulfillmentService implements ShipmentBooking
     {
         $shipment = $shipment instanceof Shipment ? $shipment : Shipment::query()->findOrFail($shipment);
 
-        return array_values(array_filter(Hook::collect('vani.fulfillment.before_push', $this->data($shipment)), fn ($message): bool => is_string($message) && $message !== ''));
+        return array_values(array_filter(Hook::collect('vani.fulfillment.before_push', $this->data($shipment)), fn (mixed $message): bool => is_string($message) && $message !== ''));
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Catalog\Application;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Modules\Catalog\Application\Categories\CategoryTreeQuery;
@@ -202,7 +203,7 @@ final class StorefrontCatalog implements CatalogReader
             : (ProductCollection::query()->wherePublishedSlug($filters->collectionSlug, $locale)->value('id') ?? -1);
 
         $brandIds = $filters->brandSlugs === [] ? []
-            : (Brand::query()->whereIn('slug', $filters->brandSlugs)->where('status', Brand::ACTIVE)->pluck('id')->map(fn ($id): int => (int) $id)->all() ?: [-1]);
+            : (Brand::query()->whereIn('slug', $filters->brandSlugs)->where('status', Brand::ACTIVE)->pluck('id')->map(fn (mixed $id): int => (int) $id)->all() ?: [-1]);
 
         $attributeValueIds = [];
         foreach ($filters->attributes as $code => $valueCodes) {
@@ -315,7 +316,7 @@ final class StorefrontCatalog implements CatalogReader
             return [];
         }
 
-        $types = OptionType::query()->with(['translations', 'values' => fn ($query) => $query->orderBy('group')->orderBy('position'), 'values.translations'])
+        $types = OptionType::query()->with(['translations', 'values' => fn (Builder $query) => $query->orderBy('group')->orderBy('position'), 'values.translations'])
             ->where('is_filterable', true)->whereIn('code', array_map('strval', array_keys($counts)))->orderBy('position')->orderBy('code')->get();
         $facets = [];
         foreach ($types as $type) {
@@ -356,7 +357,7 @@ final class StorefrontCatalog implements CatalogReader
             ->orderBy('position')
             ->get()
             ->groupBy('attribute_id')
-            ->map(fn ($values): array => [
+            ->map(fn (mixed $values): array => [
                 'code' => $values->first()->attribute->code,
                 'name' => $values->first()->attribute->translate('name', $locale),
                 'values' => $values->map(fn (AttributeValue $value): array => [

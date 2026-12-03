@@ -37,7 +37,7 @@ final class QueueServerPurchase
             return;
         }
         $currency = ['currency' => $order->currencyCode];
-        $items = array_map(fn ($line): array => Payloads::item($line->sku, $line->productName, $line->brandName, [...$currency, 'amount' => $line->unitAmount], $line->quantity), $this->orders->lines($order->id));
+        $items = array_map(fn (mixed $line): array => Payloads::item($line->sku, $line->productName, $line->brandName, [...$currency, 'amount' => $line->unitAmount], $line->quantity), $this->orders->lines($order->id));
         $breakdown = $this->orders->priceBreakdown($order->id);
 
         SendServerPurchase::dispatch([

@@ -81,7 +81,7 @@ final class PluginOverview
         $records = $this->records();
         $record = $records->get($pluginId);
         $status = $this->status($record);
-        $installed = $records->keys()->map(fn ($id): string => (string) $id)->all();
+        $installed = $records->keys()->map(fn (mixed $id): string => (string) $id)->all();
         $active = in_array($status, [PluginStatus::Enabled->value, PluginStatus::Draining->value], true);
         $row = array_values(array_filter($this->rows($locale), fn (array $row): bool => $row['id'] === $pluginId))[0];
 

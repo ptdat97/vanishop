@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\Lookbook\Http\Controllers\Admin;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,7 +39,7 @@ final class LookbookController
         $perPage = (int) ($validated['per_page'] ?? 20);
         $search = trim((string) $request->query('q', ''));
         $paginator = Lookbook::query()->withCount('images')
-            ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner->where('slug', 'like', '%'.addcslashes($search, '%_\\').'%')->orWhere('translations', 'like', '%'.addcslashes($search, '%_\\').'%')))
+            ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $inner) => $inner->where('slug', 'like', '%'.addcslashes($search, '%_\\').'%')->orWhere('translations', 'like', '%'.addcslashes($search, '%_\\').'%')))
             ->orderBy('position')->orderByDesc('id')->paginate($perPage)->withQueryString();
         $covers = $this->media->find(array_values(array_filter($paginator->getCollection()->pluck('cover_media_id')->all())));
 

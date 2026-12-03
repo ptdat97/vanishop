@@ -98,7 +98,7 @@ final class BuyXGetYAction implements ContextualPromotionAction, DescribesPromot
         $rewardUnits = $applications * $getQuantity;
         $overlapAvailable = $buyUnits - $applications * $buyQuantity;
 
-        usort($rewards, fn ($a, $b): int => [$a->unitPrice->amount, $a->key] <=> [$b->unitPrice->amount, $b->key]);
+        usort($rewards, fn (mixed $a, mixed $b): int => [$a->unitPrice->amount, $a->key] <=> [$b->unitPrice->amount, $b->key]);
         $discounts = [];
         foreach ($rewards as $line) {
             if ($rewardUnits === 0) {

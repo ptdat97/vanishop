@@ -9,6 +9,8 @@ use App\Observability\PulseMetrics;
 use App\Observability\QueueWait;
 use App\Observability\RecordCommerceMetrics;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
@@ -39,8 +41,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(Metrics::class, PulseMetrics::class);
         // Luật số điện thoại của thị trường (0.3.42): implementation đang bật theo cấu hình; không có hiệu lực → `international`.
         // Danh mục địa giới (vòng 0, cùng mẫu PhoneNumberPolicy): AddressDirectory đầu tiên đang bật; không có → địa chỉ tự do.
-        $this->app->bind(ShippingAddresses::class, fn ($app): ShippingAddresses => new Addresses(fn (): iterable => $app->make(Extensions::class)->tagged(AddressDirectory::TAG)));
-        $this->app->bind(PhoneNumberPolicy::class, fn ($app): PhoneNumberPolicy => $app->make(Extensions::class)->select(
+        $this->app->bind(ShippingAddresses::class, fn (Application $app): ShippingAddresses => new Addresses(fn (): iterable => $app->make(Extensions::class)->tagged(AddressDirectory::TAG)));
+        $this->app->bind(PhoneNumberPolicy::class, fn (Application $app): PhoneNumberPolicy => $app->make(Extensions::class)->select(
             PhoneNumberPolicy::TAG, (string) config('vanishop.locale.phone_policy', InternationalPhonePolicy::CODE), InternationalPhonePolicy::CODE,
         ) ?? new InternationalPhonePolicy);
     }
@@ -54,7 +56,7 @@ class AppServiceProvider extends ServiceProvider
         self::useAppUrlOrigin((string) config('app.url'), (string) $this->app->environment());
         // Dashboard vận hành (Horizon, Pulse — ADR-032): chỉ nhân viên có quyền system.monitor.
         $permissions->register('system.monitor', 'shared::texts.app_service_provider.view_operations_dashboard_queues_performance');
-        Gate::define('viewPulse', fn ($user = null): bool => $user !== null && Gate::forUser($user)->allows('system.monitor'));
+        Gate::define('viewPulse', fn (?Authenticatable $user = null): bool => $user !== null && Gate::forUser($user)->allows('system.monitor'));
         // Backup DB + file dữ liệu hằng đêm, dọn bản cũ, kiểm tra sức khoẻ backup (go-live gate).
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('backup:clean')->dailyAt('01:30')->onOneServer();

@@ -6,6 +6,7 @@ namespace Modules\Integration;
 
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Event;
@@ -76,16 +77,16 @@ final class IntegrationServiceProvider extends ModuleServiceProvider
             array_values(array_map('intval', (array) config('vanishop.integration.retry_delays', [60, 300, 900, 3600, 21600, 86400]))),
             (float) config('vanishop.integration.retry_jitter', 0.2),
         ));
-        $this->app->bind(CircuitBreaker::class, fn ($app): CircuitBreaker => new CircuitBreaker(
+        $this->app->bind(CircuitBreaker::class, fn (Application $app): CircuitBreaker => new CircuitBreaker(
             $app->make('cache')->store(),
             (int) config('vanishop.integration.circuit_threshold', 5),
             (int) config('vanishop.integration.circuit_cooldown', 60),
         ));
         $this->app->bind(WebhookSender::class, fn (): WebhookSender => new WebhookSender((int) config('vanishop.integration.webhook_pause_after_hours', 24)));
-        $this->app->bind(OutboxWorker::class, fn ($app): OutboxWorker => new OutboxWorker(
+        $this->app->bind(OutboxWorker::class, fn (Application $app): OutboxWorker => new OutboxWorker(
             $app->make(MessageRouter::class), $app->make(RetryPolicy::class), $app->make(Metrics::class), (int) config('vanishop.integration.processing_timeout', 600),
         ));
-        $this->app->bind(InboxProcessor::class, fn ($app): InboxProcessor => new InboxProcessor(
+        $this->app->bind(InboxProcessor::class, fn (Application $app): InboxProcessor => new InboxProcessor(
             $app->make(ConnectorRegistry::class), $app->make(RetryPolicy::class), (int) config('vanishop.integration.processing_timeout', 600),
         ));
     }

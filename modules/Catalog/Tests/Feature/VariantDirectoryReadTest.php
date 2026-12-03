@@ -40,9 +40,9 @@ it('find, ofProducts, findBySkus khớp đường đọc qua model, theo cả ha
     $directory = app(VariantDirectory::class);
     $viaModels = $directory->ofProductCode('DR-01');
 
-    expect(array_map(fn ($variant) => $variant->sku, $viaModels))->toBe(['DR-01-S', 'DR-01-L'])
+    expect(array_map(fn (mixed $variant) => $variant->sku, $viaModels))->toBe(['DR-01-S', 'DR-01-L'])
         ->and($directory->ofProducts([$this->product->id, $this->single->id]))->toEqual([$this->product->id => $viaModels, $this->single->id => $directory->ofProductCode('TS-01')])
-        ->and(array_values($directory->find(array_map(fn ($variant) => $variant->id, $viaModels))))->toEqualCanonicalizing($viaModels)
+        ->and(array_values($directory->find(array_map(fn (mixed $variant) => $variant->id, $viaModels))))->toEqualCanonicalizing($viaModels)
         ->and($directory->findBySkus(['DR-01-L'])['DR-01-L'])->toEqual($viaModels[1])
         ->and($viaModels[0]->productName)->toBe($name)
         ->and($viaModels[0]->options)->toBe([

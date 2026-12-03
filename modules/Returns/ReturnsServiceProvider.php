@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Returns;
 
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Event;
 use Modules\Catalog\Contracts\VariantUsage;
 use Modules\Customer\Events\CustomerAnonymized;
@@ -45,7 +46,7 @@ final class ReturnsServiceProvider extends ModuleServiceProvider
         $this->app->make(AdminScreen::class)->declareResource('return');
         $this->app->bind(Returns::class, ReturnService::class);
         $this->app->bind(ReturnStatistics::class, EloquentReturnStatistics::class);
-        $this->app->bind(DaysWindowPolicy::class, fn ($app): DaysWindowPolicy => new DaysWindowPolicy((int) $app->make(Settings::class)->get('core', OrderSettings::RETURN_WINDOW_DAYS)));
+        $this->app->bind(DaysWindowPolicy::class, fn (Application $app): DaysWindowPolicy => new DaysWindowPolicy((int) $app->make(Settings::class)->get('core', OrderSettings::RETURN_WINDOW_DAYS)));
         $this->app->make(Extensions::class)->tag([DaysWindowPolicy::class], ReturnPolicy::TAG);
         $this->app->make(Extensions::class)->tag([ReturnedVariants::class], VariantUsage::TAG);
         $this->app->make(Extensions::class)->requires(ReturnPolicy::TAG, Requirement::ExactlyOne, 'returns::texts.returns_service_provider.return_policy');

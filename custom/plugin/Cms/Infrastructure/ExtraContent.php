@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Plugin\Cms\Infrastructure;
 
 use DateTimeImmutable;
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Contracts\MediaDirectory;
@@ -225,7 +226,7 @@ final class ExtraContent
      */
     public function saveBanner(?CategoryBanner $banner, int $categoryId, array $data): CategoryBanner
     {
-        if (CategoryBanner::query()->where('category_id', $categoryId)->when($banner !== null, fn ($query) => $query->whereKeyNot($banner->id))->exists()) {
+        if (CategoryBanner::query()->where('category_id', $categoryId)->when($banner !== null, fn (Builder $query) => $query->whereKeyNot($banner->id))->exists()) {
             throw ValidationException::withMessages(['category_id' => __('vani-cms::texts.extra_content.category_already_has_banner')]);
         }
         $url = trim((string) ($data['button_url'] ?? ''));

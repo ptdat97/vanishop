@@ -129,9 +129,9 @@ it('L37: đơn COD có món có hàng + món đặt trước → "Giao trước 
     expect(collect($panels)->flatMap(fn (array $panel): array => $panel['rows'] ?? [])->pluck('value')->implode(' '))->toContain('Quá ngày dự kiến');
 
     // Trang đơn có thao tác tách, mỗi dòng một ô "giao sau".
-    $actions = collect($this->get("/admin/orders/orders/{$order->id}")->viewData('page')['props']['panels'])->flatMap(fn ($panel) => $panel['actions'] ?? [])->keyBy('key');
+    $actions = collect($this->get("/admin/orders/orders/{$order->id}")->viewData('page')['props']['panels'])->flatMap(fn (mixed $panel) => $panel['actions'] ?? [])->keyBy('key');
     $split = $actions["{$shipment->id}-split"];
-    expect(collect($split['fields'])->pluck('key')->sort()->values()->all())->toBe(collect(DB::table('order_lines')->where('order_id', $order->id)->pluck('id'))->map(fn ($id) => "move_{$id}")->sort()->values()->all());
+    expect(collect($split['fields'])->pluck('key')->sort()->values()->all())->toBe(collect(DB::table('order_lines')->where('order_id', $order->id)->pluck('id'))->map(fn (mixed $id) => "move_{$id}")->sort()->values()->all());
 
     $sLine = (int) DB::table('order_lines')->where('order_id', $order->id)->where('variant_id', $this->s->id)->value('id');
     $this->post($split['url'], ["move_{$sLine}" => '1'])->assertSessionHasNoErrors();

@@ -20,6 +20,7 @@ use Modules\Tenancy\Contracts\Settings;
 use Plugin\Bundles\Application\Bundles;
 use Plugin\Bundles\BundlesServiceProvider;
 use Plugin\Bundles\Persistence\Bundle;
+use Tests\TestCase;
 
 require_once dirname(__DIR__, 5).'/modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
@@ -56,7 +57,7 @@ function bundlePayload(int $firstProduct, int $secondProduct): array
     ];
 }
 
-function manageBundles($test): void
+function manageBundles(TestCase $test): void
 {
     $test->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'bundles.view', 'bundles.manage', 'media.view', 'promotion.view', 'storefront.manage'])->create(), 'staff');
 }
@@ -94,7 +95,7 @@ it('lưu, sửa và xoá combo cùng khuyến mãi được quản lý trong Adm
     expect($promotion->action_config)->toBe(['items' => [$first->product_id => 2, $second->product_id => 1], 'basis_points' => 1000]);
 
     $this->get(route('admin.plugins.vani-bundles.index'))->assertInertia(fn (Assert $page) => $page->component('Bundles::Index')
-        ->where('navigation', fn ($items) => collect($items)->pluck('group', 'key')->get('bundles') === 'catalog')
+        ->where('navigation', fn (mixed $items) => collect($items)->pluck('group', 'key')->get('bundles') === 'catalog')
         ->where('urls.media', route('admin.media.index'))
         ->where('bundleUrls.create', route('admin.plugins.vani-bundles.create'))
         ->where('bundleUrls.storefront', route('storefront.p.vani-bundles.index'))

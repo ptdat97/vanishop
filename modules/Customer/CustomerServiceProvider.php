@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Customer;
 
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Event;
@@ -41,6 +42,7 @@ use Modules\Extension\Contracts\Requirement;
 use Modules\Extension\Facades\Hook;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\PermissionRegistry;
+use Modules\Ordering\Contracts\Data\OrderDetail;
 use Modules\Ordering\Events\OrderCancelled;
 use Modules\Ordering\Events\OrderLinesCancelled;
 use Modules\Ordering\Events\OrderPlaced;
@@ -74,10 +76,10 @@ final class CustomerServiceProvider extends ModuleServiceProvider
         $this->app->alias(CustomerSegmentService::class, CustomerSegments::class);
         // EP v3 X6: ghi chú CSKH theo khách.
         $this->app->bind(CustomerNotes::class, CustomerNoteService::class);
-        $this->app->bind(CustomerGroupDirectory::class, fn ($app): CustomerGroupDirectory => $app->make(CustomerSegmentService::class));
+        $this->app->bind(CustomerGroupDirectory::class, fn (Application $app): CustomerGroupDirectory => $app->make(CustomerSegmentService::class));
         $this->app->bind(CustomerSessions::class, CustomerSessionService::class);
         $this->app->bind(CustomerAccounts::class, CustomerAccountService::class);
-        $this->app->bind(OtpService::class, fn ($app): OtpService => new OtpService(
+        $this->app->bind(OtpService::class, fn (Application $app): OtpService => new OtpService(
             $app->make(Extensions::class),
             $app->make(CustomerService::class),
             (string) config('app.key'),
@@ -87,7 +89,7 @@ final class CustomerServiceProvider extends ModuleServiceProvider
             (int) config('vanishop.customer.otp.ttl', 300),
             (int) config('vanishop.customer.otp.max_attempts', 5),
         ));
-        $this->app->bind(AuthService::class, fn ($app): AuthService => new AuthService(
+        $this->app->bind(AuthService::class, fn (Application $app): AuthService => new AuthService(
             $app->make(OtpService::class), $app->make(CustomerService::class), $app->make(AccountEmails::class), $app->make(ConsentService::class),
             $app->make(Settings::class),
             (int) config('vanishop.customer.token_ttl_days', 90),
@@ -126,7 +128,7 @@ final class CustomerServiceProvider extends ModuleServiceProvider
 
         Event::listen(OrderPlaced::class, RefreshCustomerStats::class);
         Event::listen(OrderPlaced::class, RememberPreferredLocale::class);
-        Hook::onSlot('vani.admin.order.sidebar', fn ($order) => $this->app->make(OrderCustomerNotesPanel::class)($order), priority: 120);
+        Hook::onSlot('vani.admin.order.sidebar', fn (OrderDetail $order) => $this->app->make(OrderCustomerNotesPanel::class)($order), priority: 120);
         Event::listen(OrderCancelled::class, RefreshCustomerStats::class);
         Event::listen(OrderLinesCancelled::class, RefreshCustomerStats::class);
 

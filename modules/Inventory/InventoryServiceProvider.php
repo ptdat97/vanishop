@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Inventory;
 
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Event;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Catalog\Contracts\VariantFieldProvider;
@@ -92,7 +93,7 @@ final class InventoryServiceProvider extends ModuleServiceProvider
         $this->app->make(Extensions::class)->requires(InventoryStrategy::TAG, Requirement::ExactlyOne, 'inventory::texts.inventory_service_provider.sellable_stock_strategy');
         $this->app->scoped(OnlineLocations::class);
         $this->app->scoped(AvailabilitySnapshot::class);
-        $this->app->bind(AvailabilityReader::class, fn ($app): StockAvailability => new StockAvailability(
+        $this->app->bind(AvailabilityReader::class, fn (Application $app): StockAvailability => new StockAvailability(
             $app->make(Extensions::class),
             $app->make(Settings::class),
             (string) config('vanishop.inventory.strategy', 'standard'),

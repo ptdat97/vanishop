@@ -178,7 +178,7 @@ it('gán một bộ ảnh cho nhiều SKU cùng lúc: giữ thứ tự đã ch�
     $product = T::product();
     [$small, $medium, $large] = PricingTestHelpers::variants($product, ['S', 'M', 'L']);
     $url = "/admin/catalog/products/{$product->id}/images/assign";
-    $gallery = fn ($variant): array => T::seed(fn () => $variant->gallery()->pluck('media_id')->all());
+    $gallery = fn (mixed $variant): array => T::seed(fn () => $variant->gallery()->pluck('media_id')->all());
 
     $this->post("/admin/catalog/products/{$product->id}/variants/{$small->id}/images/library", ['media_ids' => [$ids[1]]])->assertSessionHasNoErrors();
     $this->post($url, ['media_ids' => [$ids[1], $ids[0]], 'variant_ids' => [$small->id, $medium->id]])->assertSessionHasNoErrors()->assertSessionHas('success');
@@ -315,7 +315,7 @@ it('thêm sản phẩm kèm ảnh: ảnh gắn cho mọi SKU theo thứ tự đ�
 
     $variants = T::seed(fn () => Product::query()->where('product_code', 'NEW-01')->sole()->variants()->with('gallery')->get());
     expect($variants)->toHaveCount(2)
-        ->and($variants->map(fn ($variant): array => $variant->gallery->pluck('media_id')->all())->all())->toBe([[$ids[1], $ids[0]], [$ids[1], $ids[0]]]);
+        ->and($variants->map(fn (mixed $variant): array => $variant->gallery->pluck('media_id')->all())->all())->toBe([[$ids[1], $ids[0]], [$ids[1], $ids[0]]]);
 });
 
 it('thêm sản phẩm kèm ảnh theo màu trong một lần Lưu: màu có ảnh riêng dùng ảnh riêng, màu còn lại dùng ảnh chung; màu không có SKU thì không tạo gì', function () {
@@ -341,7 +341,7 @@ it('thêm sản phẩm kèm ảnh theo màu trong một lần Lưu: màu có ả
 
     $this->post('/admin/catalog/products', $payload('NEW-01', [['value_id' => $ivory->id, 'media_ids' => [$b, $a]]]))->assertSessionHasNoErrors()->assertRedirect();
     $gallery = T::seed(fn () => Product::query()->where('product_code', 'NEW-01')->sole()->variants()->with('gallery')->get()
-        ->mapWithKeys(fn ($variant): array => [$variant->sku => $variant->gallery->pluck('media_id')->all()])->all());
+        ->mapWithKeys(fn (mixed $variant): array => [$variant->sku => $variant->gallery->pluck('media_id')->all()])->all());
     expect($gallery)->toBe([
         'NEW-IVR-S' => [$b, $a],
         'NEW-IVR-M' => [$b, $a],

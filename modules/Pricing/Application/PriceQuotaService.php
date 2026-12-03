@@ -102,7 +102,7 @@ final class PriceQuotaService implements PriceQuotas
             if ($customerId !== null) {
                 DB::table('price_quota_customers')->insertOrIgnore(['price_quota_id' => $quotaId, 'customer_id' => $customerId, 'used' => 0, 'created_at' => now(), 'updated_at' => now()]);
                 $updated = DB::table('price_quota_customers')->where('price_quota_id', $quotaId)->where('customer_id', $customerId)
-                    ->when($quota->per_customer_limit !== null, fn ($query) => $query->whereRaw('used + ? <= ?', [$quantity, (int) $quota->per_customer_limit]))
+                    ->when($quota->per_customer_limit !== null, fn (Builder $query) => $query->whereRaw('used + ? <= ?', [$quantity, (int) $quota->per_customer_limit]))
                     ->increment('used', $quantity, ['updated_at' => now()]);
                 if ($updated === 0) {
                     throw new PriceQuotaExceeded;

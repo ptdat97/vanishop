@@ -69,7 +69,7 @@ final class ProductVideoService
     public function reorder(Product $product, array $videoIds): void
     {
         DB::transaction(function () use ($product, $videoIds): void {
-            $current = DB::table('product_video')->where('product_id', $product->id)->pluck('video_id')->map(fn ($id): int => (int) $id)->all();
+            $current = DB::table('product_video')->where('product_id', $product->id)->pluck('video_id')->map(fn (mixed $id): int => (int) $id)->all();
             if (array_diff($videoIds, $current) !== [] || count(array_unique($videoIds)) !== count($current)) {
                 throw ValidationException::withMessages(['business' => __('catalog::messages.video_order_invalid')]);
             }

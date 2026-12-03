@@ -42,7 +42,7 @@ final class ReturnFormPresenter
 
         $siblingsByProduct = [];
         foreach ($ownVariants as $variant) {
-            $siblingsByProduct[$variant->productCode] ??= array_map(fn ($sibling): int => $sibling->id, $this->variants->ofProductCode($variant->productCode));
+            $siblingsByProduct[$variant->productCode] ??= array_map(fn (mixed $sibling): int => $sibling->id, $this->variants->ofProductCode($variant->productCode));
         }
         $candidateIds = array_values(array_unique(array_merge(...array_values($siblingsByProduct ?: [[]]))));
         $sellable = $candidateIds === [] ? [] : $this->catalog->sellableVariants($candidateIds, app()->getLocale(), now()->getTimestamp());

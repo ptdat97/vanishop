@@ -191,7 +191,7 @@ it('quyền, khoá lạc quan, panel trên trang đơn', function () {
     ($this->staff)(['admin.access', 'returns.view', 'orders.view']);
     $this->get("{$this->admin}/{$return->id}")->assertOk();
     $this->post("{$this->admin}/{$return->id}/transition", ['to' => 'approved', 'lock_version' => 0])->assertForbidden();
-    $this->get("/admin/orders/orders/{$order->id}")->assertInertia(fn ($page) => $page->where('panels', fn ($panels) => collect($panels)->pluck('title')->contains('Đổi/trả')));
+    $this->get("/admin/orders/orders/{$order->id}")->assertInertia(fn (mixed $page) => $page->where('panels', fn (mixed $panels) => collect($panels)->pluck('title')->contains('Đổi/trả')));
 
     ($this->staff)();
     $this->post("{$this->admin}/{$return->id}/transition", ['to' => 'approved', 'lock_version' => 5])->assertSessionHasErrors('business');
@@ -215,7 +215,7 @@ it('chính sách của plugin tự duyệt (điểm mở rộng ADR-046): duyệ
 it('hook vani.returns.before_approve (EP v3 X2): chặn CSKH duyệt và cả tự duyệt của chính sách plugin', function () {
     app(Extensions::class)->tag([AutoApproveWrongSizePolicy::class], ReturnPolicy::TAG);
     T::seed(fn () => app(Settings::class)->set('core', 'returns.policy', 'test_auto_wrong_size'));
-    Hook::onValidate('vani.returns.before_approve', fn ($view): array => $view->attachments === [] ? ['Khách chưa gửi ảnh'] : []);
+    Hook::onValidate('vani.returns.before_approve', fn (mixed $view): array => $view->attachments === [] ? ['Khách chưa gửi ảnh'] : []);
     [$order, $headers] = ($this->placeAndDeliver)();
 
     ($this->requestReturn)($order, $headers, 1)->assertCreated()->assertJsonPath('data.returns.0.status', 'requested');

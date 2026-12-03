@@ -37,7 +37,7 @@ beforeEach(function () {
 
     ['s' => $this->s, 'm' => $this->m] = Checkout::store(); // Đầm lụa: S 300.000, M 200.000
     $this->base = '/admin/plugins/vani-pricing-campaign';
-    $this->price = fn ($variant): int => app(PriceResolver::class)->forVariants([$variant->id], new PricingContext(now()->getTimestamp()))[$variant->id]->amount->amount;
+    $this->price = fn (mixed $variant): int => app(PriceResolver::class)->forVariants([$variant->id], new PricingContext(now()->getTimestamp()))[$variant->id]->amount->amount;
     $this->payload = fn (array $overrides = [], array $item = []) => array_replace([
         'template' => 'flash_sale', 'name' => 'Flash sale 12.12', 'label' => 'Flash sale', 'badge' => 'Flash sale', 'content' => '', 'badge_style' => 'danger',
         'accent_color' => null, 'banner_media_id' => null, 'show_countdown' => true, 'show_stock' => true, 'priority' => 40, 'customer_group_id' => null,

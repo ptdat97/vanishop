@@ -36,7 +36,7 @@ it('nhân viên tạo yêu cầu đổi/trả hộ khách: nguồn staff, theo s
     $this->actingAs(T::staff(['admin.access', 'orders.view', 'returns.view', 'returns.manage']), 'staff');
 
     $this->get("/admin/orders/orders/{$this->order->id}")->assertInertia(fn (Assert $page) => $page
-        ->where('panels', fn ($panels) => collect($panels)->contains(fn ($panel) => $panel['title'] === 'Đổi/trả' && str_ends_with($panel['link']['url'], "/returns/create/{$this->order->id}"))));
+        ->where('panels', fn (mixed $panels) => collect($panels)->contains(fn (mixed $panel) => $panel['title'] === 'Đổi/trả' && str_ends_with($panel['link']['url'], "/returns/create/{$this->order->id}"))));
     $this->get("/admin/returns/returns/create/{$this->order->id}")->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('Returns::Returns/Create')->where('lines.0.returnable', 2));
 
@@ -55,7 +55,7 @@ it('nhân viên tạo yêu cầu đổi/trả hộ khách: nguồn staff, theo s
 
     // Hết hàng trả được → panel chuyển sang mở yêu cầu đang có.
     $this->get("/admin/orders/orders/{$this->order->id}")->assertInertia(fn (Assert $page) => $page
-        ->where('panels', fn ($panels) => collect($panels)->contains(fn ($panel) => $panel['title'] === 'Đổi/trả' && $panel['link']['label'] === 'Mở yêu cầu đổi/trả')));
+        ->where('panels', fn (mixed $panels) => collect($panels)->contains(fn (mixed $panel) => $panel['title'] === 'Đổi/trả' && $panel['link']['label'] === 'Mở yêu cầu đổi/trả')));
 });
 
 it('cần quyền returns.manage', function () {

@@ -63,7 +63,7 @@ it('tạo, sửa khuyến mãi với optimistic lock và audit', function () {
 
     $this->get("{$this->base}/{$promotion->id}/edit")->assertInertia(fn (Assert $page) => $page->component('Promotion::Promotions/Form')
         ->where('promotion.action_config.basis_points', 1500)
-        ->where('actions', fn ($actions): bool => $actions->pluck('type')->all() === [
+        ->where('actions', fn (mixed $actions): bool => $actions->pluck('type')->all() === [
             'percent_off_order', 'amount_off_order', 'percent_off_product', 'amount_off_product', 'percent_off', 'amount_off',
         ]));
 
@@ -98,7 +98,7 @@ it('tạo voucher cụ thể và sinh hàng loạt, mã duy nhất', function ()
 
     $codes = Voucher::query()->pluck('code');
     expect($codes)->toHaveCount(26)->and($codes)->toContain('SALE10')
-        ->and($codes->filter(fn ($code) => str_starts_with($code, 'LM') && strlen($code) === 10))->toHaveCount(25);
+        ->and($codes->filter(fn (mixed $code) => str_starts_with($code, 'LM') && strlen($code) === 10))->toHaveCount(25);
 });
 
 it('form khuyến mãi: voucher phân trang 50 mã/trang, tìm theo mã (không phân biệt hoa thường, ký tự % là chữ thường) — L32', function () {

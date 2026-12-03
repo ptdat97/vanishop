@@ -66,7 +66,7 @@ final class StorefrontController
     public function apiPosts(Request $request): JsonResponse
     {
         $category = $request->filled('category') ? Category::query()->where('slug', (string) $request->query('category'))->first() ?? abort(404) : null;
-        $posts = Post::query()->published()->with('category')->when($category !== null, fn ($query) => $query->where('category_id', $category->id))
+        $posts = Post::query()->published()->with('category')->when($category !== null, fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->where('category_id', $category->id))
             ->orderByDesc('published_at')->orderByDesc('id')->paginate(min(50, max(1, (int) $request->query('per_page', self::PER_PAGE))));
 
         return response()->json([
@@ -89,14 +89,14 @@ final class StorefrontController
 
     private function listing(?Category $category): View
     {
-        $posts = Post::query()->published()->with('category')->when($category !== null, fn ($query) => $query->where('category_id', $category->id))
+        $posts = Post::query()->published()->with('category')->when($category !== null, fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->where('category_id', $category->id))
             ->orderByDesc('published_at')->orderByDesc('id')->paginate(self::PER_PAGE)->withQueryString();
 
         return view('vani-cms::pages.blog', [
             'posts' => $this->presenter->postSummaries($posts->getCollection()->all()),
             'paginator' => $posts,
             'category' => $category === null ? null : $this->presenter->category($category),
-            'categories' => Category::query()->whereHas('posts', fn ($query) => $query->published())->orderBy('sort_order')->orderBy('name')->get()
+            'categories' => Category::query()->whereHas('posts', fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->published())->orderBy('sort_order')->orderBy('name')->get()
                 ->map(fn (Category $item): array => $this->presenter->category($item))->all(),
         ]);
     }
@@ -107,7 +107,7 @@ final class StorefrontController
      * @param  Builder<T>  $query
      * @return T
      */
-    private function visible($query, Request $request, string $slug): Content
+    private function visible(Builder $query, Request $request, string $slug): Content
     {
         $item = $query->where('slug', $slug)->first();
         abort_if($item === null || (! $item->isPublic() && ! $request->hasValidSignature()), 404);

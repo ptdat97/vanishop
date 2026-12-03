@@ -84,7 +84,7 @@ it('event phát từ các luồng thật (đặt, xác nhận, giao, thu tiền,
     $records = IntegrationEventRecord::query()->orderBy('id')->get();
     expect($records->pluck('event_type')->unique()->values()->all())->toEqualCanonicalizing([
         'order.created', 'order.confirmed', 'order.cancelled', 'order.lines_cancelled', 'payment.captured', 'payment.refunded', 'return.created', 'return.resolved', 'shipment.status_changed',
-    ])->and($records->contains(fn ($record) => ($record->payload['reconciled'] ?? false) === true))->toBeTrue();
+    ])->and($records->contains(fn (mixed $record) => ($record->payload['reconciled'] ?? false) === true))->toBeTrue();
 
     foreach ($records as $record) {
         // Qua JSON như khi gửi đi (webhook/GET /events), không kiểm mảng PHP trực tiếp.

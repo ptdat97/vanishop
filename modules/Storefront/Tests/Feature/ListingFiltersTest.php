@@ -50,8 +50,8 @@ it('mặc định: thương hiệu, loại tuỳ chọn lọc được (màu the
 it('Admin → Catalog → Bộ lọc: đổi thứ tự, tắt, ô màu → storefront theo cấu hình; khoá lạ bị từ chối', function () {
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'catalog.view', 'catalog.manage'])->create(), 'staff');
     $this->get('/admin/catalog/filters')->assertOk()->assertInertia(fn (Assert $page) => $page->component('Catalog::Taxonomy/Filters')
-        ->where('facets.4.key', 'attr:material')->where('facets.1', fn ($facet) => $facet['key'] === 'price' && $facet['displays'] === ['range'])
-        ->where('facets.2', fn ($facet) => $facet['key'] === 'opt:color' && $facet['type'] === 'option' && $facet['displays'] === ['swatch', 'list'])->where('facets.3.displays', ['list']));
+        ->where('facets.4.key', 'attr:material')->where('facets.1', fn (mixed $facet) => $facet['key'] === 'price' && $facet['displays'] === ['range'])
+        ->where('facets.2', fn (mixed $facet) => $facet['key'] === 'opt:color' && $facet['type'] === 'option' && $facet['displays'] === ['swatch', 'list'])->where('facets.3.displays', ['list']));
 
     $this->put('/admin/catalog/filters', ['facets' => [['key' => 'khong-co', 'enabled' => true, 'display' => 'list']]])->assertSessionHasErrors('facets.0.key');
     $this->put('/admin/catalog/filters', ['facets' => [['key' => 'brand', 'enabled' => true, 'display' => 'swatch']]])->assertSessionHasErrors('facets.0.display');
@@ -117,7 +117,7 @@ it('lọc theo size: sản phẩm có biến thể đang bán thuộc size đã 
         $options->createVariant($shirtM->product, [$shirtM->valueOf('color')->id, $extraLarge->id], ['sku' => 'SHIRT-XL', 'status' => 'inactive']);
     });
     $list = fn (string $query = '') => $this->getJson('/api/storefront/v1/products'.$query)->assertOk();
-    $slugs = fn ($response) => collect($response->json('data'))->pluck('slug')->sort()->values()->all();
+    $slugs = fn (mixed $response) => collect($response->json('data'))->pluck('slug')->sort()->values()->all();
 
     $sizes = collect($list()->json('meta.filters'))->firstWhere('key', 'opt:size');
     expect($sizes)->toMatchArray(['param' => 'opt.size', 'label' => 'Size', 'display' => 'list'])
@@ -143,7 +143,7 @@ it('lọc và sắp xếp theo giá niêm yết: khoảng giá của kết quả
     T::seed(fn () => app(PriceListService::class)->setPrices($base, [['variant_id' => $shirt->id, 'amount' => 150_000, 'compare_at_amount' => null]]));
     $this->artisan('vani:pricing:sync-list-prices')->assertSuccessful();
     $list = fn (string $query = '') => $this->getJson('/api/storefront/v1/products'.$query)->assertOk();
-    $slugs = fn ($response) => collect($response->json('data'))->pluck('slug')->all();
+    $slugs = fn (mixed $response) => collect($response->json('data'))->pluck('slug')->all();
 
     $price = collect($list()->json('meta.filters'))->firstWhere('key', 'price');
     expect($price)->toMatchArray(['param' => 'price', 'label' => 'Giá', 'display' => 'range', 'options' => [], 'range' => ['min' => 150_000, 'max' => 300_000]])

@@ -136,7 +136,7 @@ it('báo giá đổi, hết hàng, ngừng bán trên dòng giỏ; subtotal bỏ
     cartTestsNewRequest();
 
     $view = $this->carts->view($key);
-    $issues = collect($view->lines)->mapWithKeys(fn ($line) => [$line->variantId => $line->issues]);
+    $issues = collect($view->lines)->mapWithKeys(fn (mixed $line) => [$line->variantId => $line->issues]);
 
     expect($issues[$this->s->id])->toBe(['price_changed'])
         ->and($issues[$this->m->id])->toBe(['insufficient_stock'])
@@ -154,7 +154,7 @@ it('dòng ngừng bán không tính là đã chọn và không chặn thanh toá
     T::seed(fn () => $this->l->update(['status' => 'inactive']));
     cartTestsNewRequest();
 
-    $selected = fn () => collect($this->carts->view($key)->lines)->mapWithKeys(fn ($line) => [$line->variantId => $line->selected])->all();
+    $selected = fn () => collect($this->carts->view($key)->lines)->mapWithKeys(fn (mixed $line) => [$line->variantId => $line->selected])->all();
     expect($selected())->toBe([$this->s->id => true, $this->m->id => true, $this->l->id => false])
         ->and($this->carts->view($key)->isCheckoutReady())->toBeFalse();
 
@@ -176,7 +176,7 @@ it('token sai và giỏ đã đóng', function () {
 });
 
 it('plugin chặn dòng giỏ qua hook vani.cart.validate_line', function () {
-    Hook::onValidate('vani.cart.validate_line', fn ($draft) => $draft->quantity > 2 ? ['Mỗi khách tối đa 2 sản phẩm này.'] : []);
+    Hook::onValidate('vani.cart.validate_line', fn (mixed $draft) => $draft->quantity > 2 ? ['Mỗi khách tối đa 2 sản phẩm này.'] : []);
     $key = $this->carts->create('VND')->key;
     $this->carts->addLine($key, $this->s->id, 2);
 

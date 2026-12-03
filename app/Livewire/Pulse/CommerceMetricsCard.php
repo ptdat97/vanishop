@@ -56,7 +56,7 @@ final class CommerceMetricsCard extends Card
         foreach (array_keys(self::GAUGES) as $name) {
             $values = $this->values(PulseMetrics::PREFIX.$name);
             $gauges[$name] = $name === 'plugin.active_transactions'
-                ? $values->map(fn ($value): string => $value->key.': '.$value->value)->values()->implode(', ')
+                ? $values->map(fn (mixed $value): string => $value->key.': '.$value->value)->values()->implode(', ')
                 : (string) ($values['all']->value ?? '—');
         }
 

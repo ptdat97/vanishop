@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\PricingCampaign\Application;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Contracts\Data\VariantData;
@@ -166,7 +167,7 @@ final class PricingCampaigns
             return;
         }
         $campaigns = PricingCampaign::query()->where('status', '!=', 'stopped')->where('ends_at', '>', now())
-            ->whereHas('items', fn ($query) => $query->whereIn('product_id', $productIds))->with('items')->get();
+            ->whereHas('items', fn (Builder $query) => $query->whereIn('product_id', $productIds))->with('items')->get();
         foreach ($campaigns as $campaign) {
             try {
                 DB::transaction(fn () => $this->sync($campaign));

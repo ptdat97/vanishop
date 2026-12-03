@@ -55,7 +55,7 @@ it('OrderActions: plugin xác nhận, ghi chú, huỷ với nguồn system:<plug
 
 it('hook vani.order.before_confirm chặn mọi đường xác nhận; tín hiệu rủi ro của plugin lỗi bị bỏ, trang vẫn mở', function () {
     $order = ($this->place)();
-    Hook::onValidate('vani.order.before_confirm', fn ($data): array => $data->id === $order->id ? ['Chưa gọi khách'] : []);
+    Hook::onValidate('vani.order.before_confirm', fn (mixed $data): array => $data->id === $order->id ? ['Chưa gọi khách'] : []);
     app(Extensions::class)->tag([BrokenRiskSignal::class, FixedRiskSignal::class], OrderRiskSignal::TAG);
 
     expect(fn () => app(OrderActions::class)->confirm($order->id, 'x', 'system:test'))->toThrow(OrderActionRejected::class, 'Chưa xác nhận được đơn: Chưa gọi khách')

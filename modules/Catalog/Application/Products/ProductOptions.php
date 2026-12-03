@@ -56,7 +56,7 @@ final class ProductOptions
             }
         }
 
-        $current = $product->options()->pluck('option_type_id')->map(fn ($id): int => (int) $id)->all();
+        $current = $product->options()->pluck('option_type_id')->map(fn (mixed $id): int => (int) $id)->all();
         $hasVariants = $product->variants()->exists();
         if ($hasVariants && ! ($fromSingle && $current === []) && (array_diff($current, $typeIds) !== [] || array_diff($typeIds, $current) !== [])) {
             throw ValidationException::withMessages(['axes' => __('catalog::messages.axes_locked')]);
@@ -70,7 +70,7 @@ final class ProductOptions
 
             $wanted = array_merge([], ...array_column($axes, 'value_ids'));
             $used = DB::table('variant_option_values')->join('variants', 'variants.id', '=', 'variant_option_values.variant_id')
-                ->where('variants.product_id', $product->id)->distinct()->pluck('option_value_id')->map(fn ($id): int => (int) $id)->all();
+                ->where('variants.product_id', $product->id)->distinct()->pluck('option_value_id')->map(fn (mixed $id): int => (int) $id)->all();
             if (($missing = array_diff($used, $wanted)) !== []) {
                 throw ValidationException::withMessages(['axes' => __('catalog::messages.option_value_in_use', ['count' => count($missing)])]);
             }
@@ -101,7 +101,7 @@ final class ProductOptions
      */
     public function createVariant(Product $product, array $valueIds, array $data = []): Variant
     {
-        $typeIds = $product->options()->pluck('option_type_id')->map(fn ($id): int => (int) $id)->all();
+        $typeIds = $product->options()->pluck('option_type_id')->map(fn (mixed $id): int => (int) $id)->all();
         $values = OptionValue::query()->whereIn('id', $valueIds)->get()->keyBy('id');
         $variant = Variant::query()->create([
             'product_id' => $product->id, 'option_key' => Variant::keyFor($valueIds),
@@ -125,7 +125,7 @@ final class ProductOptions
      */
     public function adoptSingleVariant(Product $product, Variant $variant, array $valueIds): void
     {
-        $typeIds = $product->options()->pluck('option_type_id')->map(fn ($id): int => (int) $id)->all();
+        $typeIds = $product->options()->pluck('option_type_id')->map(fn (mixed $id): int => (int) $id)->all();
         foreach ($valueIds as $index => $valueId) {
             DB::table('variant_option_values')->insert(['variant_id' => $variant->id, 'option_type_id' => $typeIds[$index], 'option_value_id' => $valueId]);
         }
@@ -151,7 +151,7 @@ final class ProductOptions
     /** Tính lại khoá tổ hợp theo thứ tự trục hiện tại (sau khi đổi thứ tự trục). */
     private function rekey(Product $product): void
     {
-        $order = $product->options()->pluck('option_type_id')->map(fn ($id): int => (int) $id)->all();
+        $order = $product->options()->pluck('option_type_id')->map(fn (mixed $id): int => (int) $id)->all();
         $rows = DB::table('variant_option_values')->join('variants', 'variants.id', '=', 'variant_option_values.variant_id')
             ->where('variants.product_id', $product->id)->get(['variant_option_values.variant_id', 'option_type_id', 'option_value_id'])->groupBy('variant_id');
         foreach ($rows as $variantId => $values) {

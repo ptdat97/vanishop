@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Catalog\Application\Media;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Contracts\Data\MediaData;
 use Modules\Catalog\Contracts\MediaDirectory;
@@ -46,6 +47,6 @@ final class EloquentMediaDirectory implements MediaDirectory
 
     public function releaseUsages(string $ownerType, ?int $ownerId = null): void
     {
-        Mediable::query()->where('mediable_type', $ownerType)->when($ownerId !== null, fn ($query) => $query->where('mediable_id', $ownerId))->delete();
+        Mediable::query()->where('mediable_type', $ownerType)->when($ownerId !== null, fn (Builder $query) => $query->where('mediable_id', $ownerId))->delete();
     }
 }

@@ -103,9 +103,9 @@ final class OrderFactory implements OrderWriter
      */
     private function assertBalanced(OrderDraft $draft): void
     {
-        $lines = array_sum(array_map(fn ($line): int => $line->totalAmount, $draft->lines));
-        $subtotal = array_sum(array_map(fn ($line): int => $line->subtotalAmount, $draft->lines));
-        $discount = array_sum(array_map(fn ($line): int => $line->discountAmount, $draft->lines));
+        $lines = array_sum(array_map(fn (mixed $line): int => $line->totalAmount, $draft->lines));
+        $subtotal = array_sum(array_map(fn (mixed $line): int => $line->subtotalAmount, $draft->lines));
+        $discount = array_sum(array_map(fn (mixed $line): int => $line->discountAmount, $draft->lines));
 
         if ($draft->lines === [] || $subtotal !== $draft->subtotalAmount || $discount !== $draft->discountAmount
             || $lines + $draft->shippingAmount !== $draft->totalAmount || $draft->totalAmount < 0) {

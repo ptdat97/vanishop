@@ -175,6 +175,6 @@ final class ReturnRecords
      */
     public function approveBlockers(ReturnRequest $return): array
     {
-        return array_values(array_filter(Hook::collect('vani.returns.before_approve', $this->view($return->refresh())), fn ($message): bool => is_string($message) && $message !== ''));
+        return array_values(array_filter(Hook::collect('vani.returns.before_approve', $this->view($return->refresh())), fn (mixed $message): bool => is_string($message) && $message !== ''));
     }
 }

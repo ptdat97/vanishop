@@ -40,7 +40,7 @@ final class CarrierSelection
         if ($order !== null) {
             $context = new CarrierAssignmentContext(
                 $order->id, $order->number, $order->shippingAddress, $order->paymentStatus === 'cod_pending' ? $order->totalAmount : 0, $order->totalAmount,
-                array_sum(array_map(fn ($line): int => $line->quantity, $this->orders->lines($orderId))), $method,
+                array_sum(array_map(fn (mixed $line): int => $line->quantity, $this->orders->lines($orderId))), $method,
             );
             foreach ($this->extensions->implementations(CarrierAssignment::TAG, CarrierAssignment::class, fn (CarrierAssignment $rule): string => $rule::class) as $rule) {
                 $choice = $this->extensions->call($rule, fn (): ?CarrierChoice => $rule->assign($context), null, 'carrier.assign');

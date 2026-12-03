@@ -24,6 +24,6 @@ final class SubtotalCalculator implements TotalsCalculator
 
     public function calculate(TotalsContext $context): TotalsContext
     {
-        return $context->withLines(array_map(fn ($line) => $line->withDiscount($context->money(0))->withTax(0, $context->money(0)), $context->lines));
+        return $context->withLines(array_map(fn (mixed $line) => $line->withDiscount($context->money(0))->withTax(0, $context->money(0)), $context->lines));
     }
 }

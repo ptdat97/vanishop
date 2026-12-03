@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Fulfillment\Application;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\Fulfillment\Domain\ShipmentStatus;
@@ -25,10 +26,10 @@ final class AdminQueries
     public function shipments(string $status, ?int $orderId, ?array $ids, int $perPage, ?ListSort $sort = null): LengthAwarePaginator
     {
         return DeferredPage::paginate(Shipment::query()->with('lines')
-            ->when($status !== '', fn ($query) => $query->where('status', $status))
-            ->when($orderId !== null, fn ($query) => $query->where('order_id', $orderId))
-            ->when($ids !== null, fn ($query) => $query->whereIn('id', $ids))
-            ->when($sort !== null, fn ($query) => $sort->apply($query), fn ($query) => $query->orderByDesc('id')), $perPage); // trang sâu nhanh (L54)
+            ->when($status !== '', fn (Builder $query) => $query->where('status', $status))
+            ->when($orderId !== null, fn (Builder $query) => $query->where('order_id', $orderId))
+            ->when($ids !== null, fn (Builder $query) => $query->whereIn('id', $ids))
+            ->when($sort !== null, fn (Builder $query) => $sort->apply($query), fn (Builder $query) => $query->orderByDesc('id')), $perPage); // trang sâu nhanh (L54)
     }
 
     public function hasActiveShipments(int $orderId): bool

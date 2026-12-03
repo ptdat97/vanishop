@@ -17,7 +17,7 @@ final class CostPrices
      */
     public function of(array $variantIds): array
     {
-        return $variantIds === [] ? [] : DB::table('plg_cost_prices')->whereIn('variant_id', $variantIds)->pluck('amount', 'variant_id')->map(fn ($amount): int => (int) $amount)->all();
+        return $variantIds === [] ? [] : DB::table('plg_cost_prices')->whereIn('variant_id', $variantIds)->pluck('amount', 'variant_id')->map(fn (mixed $amount): int => (int) $amount)->all();
     }
 
     public function set(int $variantId, int $amount): void

@@ -109,7 +109,7 @@ it('Admin → Kích thước ảnh: đổi bề rộng/tỉ lệ đổi URL; kí
     $media = $this->library->store(UploadedFile::fake()->image('dam.jpg', 1200, 1800));
     $base = '/cache/media/'.substr($media->checksum, 0, 2).'/'.$media->checksum;
 
-    $this->get('/admin/media/sizes')->assertInertia(fn ($page) => $page->component('Catalog::Media/Sizes')
+    $this->get('/admin/media/sizes')->assertInertia(fn (mixed $page) => $page->component('Catalog::Media/Sizes')
         ->where('widths', [400, 800, 1600])->where('productRatio', '2:3')->where('productSizes.0.height', 600));
 
     $this->put('/admin/media/sizes', ['widths' => [300, 600], 'product_ratio' => '3:4', 'quality' => 75])->assertSessionHasNoErrors();
@@ -186,7 +186,7 @@ it('lưu bề rộng sản phẩm riêng và tạo ảnh đúng kích thước t
     $payload = ['widths' => [320, 640, 4000], 'product_widths' => [480, 240], 'product_ratio' => '2:3', 'quality' => 80, 'custom_sizes' => $presets];
 
     $this->putJson('/admin/media/sizes', $payload)->assertRedirect();
-    $this->get('/admin/media/sizes')->assertInertia(fn ($page) => $page
+    $this->get('/admin/media/sizes')->assertInertia(fn (mixed $page) => $page
         ->where('widths', [320, 640, 4000])->where('productWidths', [240, 480])->where('customSizes', $presets));
 
     expect($media->url(350))->toEndWith('-w640.png')
@@ -198,7 +198,7 @@ it('lưu bề rộng sản phẩm riêng và tạo ảnh đúng kích thước t
     }
 
     $this->putJson('/admin/media/sizes', array_replace($payload, ['product_widths' => null, 'custom_sizes' => []]))->assertRedirect();
-    $this->get('/admin/media/sizes')->assertInertia(fn ($page) => $page
+    $this->get('/admin/media/sizes')->assertInertia(fn (mixed $page) => $page
         ->where('productWidths', null)->where('customSizes', [])->has('productSizes', 2));
     expect($media->url(350, 'product'))->toEndWith('-w640h960c.png')
         ->and($media->url('custom.mobile-banner'))->toBe($media->url());
@@ -225,6 +225,6 @@ it('từ chối cấu hình resize sai trước khi lưu bất kỳ kích thư�
 it('chỉ cho nhân viên có quyền quản lý ảnh lưu cấu hình resize', function () {
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'media.view'])->create(), 'staff');
 
-    $this->get('/admin/media/sizes')->assertInertia(fn ($page) => $page->where('canManage', false));
+    $this->get('/admin/media/sizes')->assertInertia(fn (mixed $page) => $page->where('canManage', false));
     $this->putJson('/admin/media/sizes', ['widths' => [320], 'product_ratio' => '2:3', 'quality' => 80])->assertForbidden();
 });

@@ -70,7 +70,7 @@ beforeEach(function () {
 
 it('bù đúng một lần mọi event payment/return/shipment/lines_cancelled bị mất, payload khớp schema, không tạo giao dịch mới', function () {
     $original = IntegrationEventRecord::query()->whereIn('event_type', $this->related)->get()
-        ->map(fn ($record) => [$record->event_type, collect($record->payload)->except('order')->all()])->all();
+        ->map(fn (mixed $record) => [$record->event_type, collect($record->payload)->except('order')->all()])->all();
     $deleted = DB::table('integration_events')->whereIn('event_type', $this->related)->delete();
     $before = ($this->business)();
 
@@ -78,12 +78,12 @@ it('bù đúng một lần mọi event payment/return/shipment/lines_cancelled b
 
     $repaired = IntegrationEventRecord::query()->whereIn('event_type', $this->related)->get();
     expect(($this->business)())->toBe($before) // không chạm trạng thái nghiệp vụ
-        ->and($repaired->every(fn ($record) => ($record->payload['reconciled'] ?? null) === true))->toBeTrue()
+        ->and($repaired->every(fn (mixed $record) => ($record->payload['reconciled'] ?? null) === true))->toBeTrue()
         ->and($repaired->pluck('event_type')->unique()->values()->all())->toEqualCanonicalizing($this->related);
 
     // Mỗi thực thể đúng một event; trùng nội dung với bản gốc (trừ ảnh chụp đơn và cờ reconciled, và chuỗi
     // shipment chỉ còn trạng thái hiện tại).
-    $rebuilt = $repaired->map(fn ($record) => [$record->event_type, collect($record->payload)->except(['order', 'reconciled'])->all()])->all();
+    $rebuilt = $repaired->map(fn (mixed $record) => [$record->event_type, collect($record->payload)->except(['order', 'reconciled'])->all()])->all();
     foreach ($rebuilt as [$type, $data]) {
         if ($type === 'shipment.status_changed' && $data['to'] === 'delivered') {
             // Vận đơn đã giao: bên nhận mất cả picked_up lẫn delivered → chuyển từ trạng thái đầu sang trạng thái hiện tại.

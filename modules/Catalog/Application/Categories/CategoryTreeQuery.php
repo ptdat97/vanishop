@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Catalog\Application\Categories;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Modules\Catalog\Domain\CategoryStatus;
 use Modules\Catalog\Persistence\Models\Category;
@@ -61,7 +62,7 @@ final class CategoryTreeQuery
     {
         $categories = Category::query()
             ->with(['translations', 'media.media'])
-            ->when($activeOnly, fn ($query) => $query->where('status', CategoryStatus::Active))
+            ->when($activeOnly, fn (Builder $query) => $query->where('status', CategoryStatus::Active))
             ->orderBy('depth')
             ->orderBy('position')
             ->orderBy('id')

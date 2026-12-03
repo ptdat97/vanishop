@@ -16,7 +16,7 @@ beforeEach(function () {
     $this->pants = T::product(null, ['product_code' => 'PANTS', 'slug' => 'quan']);
     $this->skirt = T::product(null, ['product_code' => 'SKIRT', 'slug' => 'vay']);
     $this->draft = T::product(null, ['product_code' => 'DRAFT', 'slug' => 'nhap', 'status' => 'draft']);
-    $this->url = fn ($product) => "/admin/catalog/products/{$product->id}/links";
+    $this->url = fn (mixed $product) => "/admin/catalog/products/{$product->id}/links";
 });
 
 function linkedSlugs(string $slug, string $code): array

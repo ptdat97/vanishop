@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Catalog\Application\Products;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Str;
 use Modules\Catalog\Persistence\Models\Product;
 use Modules\Tenancy\Contracts\Settings;
@@ -20,7 +21,7 @@ final class ProductIdentifiers
     {
         $base = Str::limit(Str::slug($name) ?: Str::slug($productCode), 150, '');
         $slug = $base;
-        for ($suffix = 2; Product::query()->withoutGlobalScopes()->where('slug', $slug)->when($ignoreProductId, fn ($query) => $query->whereKeyNot($ignoreProductId))->exists(); $suffix++) {
+        for ($suffix = 2; Product::query()->withoutGlobalScopes()->where('slug', $slug)->when($ignoreProductId, fn (Builder $query) => $query->whereKeyNot($ignoreProductId))->exists(); $suffix++) {
             $slug = "{$base}-{$suffix}";
         }
 

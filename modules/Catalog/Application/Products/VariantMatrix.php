@@ -48,7 +48,7 @@ final class VariantMatrix
     public function columns(?Product $product, Closure $can): array
     {
         // Sản phẩm mới (chưa lưu): chỉ có cột, chưa có giá trị.
-        $variantIds = $product === null ? [] : $product->variants()->pluck('id')->map(fn ($id): int => (int) $id)->all();
+        $variantIds = $product === null ? [] : $product->variants()->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
         $columns = [];
         $values = [];
         foreach ($this->providers() as $code => $provider) {
@@ -91,7 +91,7 @@ final class VariantMatrix
     public function save(Product $product, array $input, Closure $can): array
     {
         $product->load('variants.optionValues');
-        $existing = $product->variants->keyBy(fn (Variant $variant): string => self::canonical($variant->optionValues->mapWithKeys(fn ($value): array => [$value->option_type_id => $value->id])->all()));
+        $existing = $product->variants->keyBy(fn (Variant $variant): string => self::canonical($variant->optionValues->mapWithKeys(fn (mixed $value): array => [$value->option_type_id => $value->id])->all()));
         $providers = array_filter($this->providers(), fn (VariantFieldProvider $provider): bool => $can($provider->permission() ?? 'catalog.manage'));
         [$single, $adopt, $existing] = $this->adoption($product, $input, $existing);
         [$kept, $others, $existing] = $this->collapsing($product, $input, $existing);
@@ -309,12 +309,12 @@ final class VariantMatrix
         $labels = [];
         foreach ($providers as $code => $provider) {
             foreach ($this->fields($provider) as $field) {
-                $rules["cells.*.fields.{$code}.{$field->key}"] = array_map(fn ($rule) => $rule === 'required' ? 'nullable' : $rule, $field->rules());
+                $rules["cells.*.fields.{$code}.{$field->key}"] = array_map(fn (mixed $rule) => $rule === 'required' ? 'nullable' : $rule, $field->rules());
                 $labels["cells.*.fields.{$code}.{$field->key}"] = $field->label;
             }
         }
         // SKU nhập tay: bỏ khoảng trắng, viết hoa trước khi kiểm tra dạng.
-        $input['cells'] = array_map(fn ($cell) => is_array($cell) && is_string($cell['sku'] ?? null) ? [...$cell, 'sku' => strtoupper(trim($cell['sku']))] : $cell, (array) ($input['cells'] ?? []));
+        $input['cells'] = array_map(fn (mixed $cell) => is_array($cell) && is_string($cell['sku'] ?? null) ? [...$cell, 'sku' => strtoupper(trim($cell['sku']))] : $cell, (array) ($input['cells'] ?? []));
         $data = Validator::make($input, $rules, [], $labels)->validate();
 
         $axes = array_map(fn (array $axis): array => ['option_type_id' => (int) $axis['option_type_id'], 'value_ids' => array_values(array_map('intval', $axis['value_ids']))], array_values($data['axes']));

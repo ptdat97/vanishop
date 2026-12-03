@@ -103,7 +103,7 @@ final class AttributeController
                 'position' => $attribute->position,
                 'lock_version' => $attribute->lock_version,
                 'translations' => $attribute->translationsByLocale(),
-                'values' => $attribute->values->map(fn ($value): array => [
+                'values' => $attribute->values->map(fn (mixed $value): array => [
                     'code' => $value->code,
                     'translations' => $value->translationsByLocale(),
                 ])->all(),

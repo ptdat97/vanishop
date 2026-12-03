@@ -20,6 +20,7 @@ use Modules\Promotion\Contracts\Data\PromotionContext;
 use Modules\Promotion\Contracts\Data\PromotionLine;
 use Modules\Promotion\Contracts\Data\PromotionShipping;
 use Modules\Promotion\Contracts\PromotionEngine;
+use Modules\Promotion\Contracts\PromotionRule;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Domain\Money\Money;
@@ -237,7 +238,7 @@ it('tích hợp: plugin đăng ký rule vào PromotionRegistry chỉ khi đượ
     $types = function (): array {
         app(PluginActivation::class)->flush();
 
-        return array_map(fn ($r) => $r->type(), array_values(app(PromotionRegistry::class)->rules()));
+        return array_map(fn (PromotionRule $r) => $r->type(), array_values(app(PromotionRegistry::class)->rules()));
     };
 
     installPromotionRules(enable: false);

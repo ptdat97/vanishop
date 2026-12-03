@@ -39,9 +39,9 @@ final class PriceHistoryController
         $page = $queries->priceHistory($variantIds, isset($data['price_list']) ? (int) $data['price_list'] : null, (int) ($data['per_page'] ?? 50));
 
         $rows = $page->getCollection();
-        $found = $variants->find($rows->pluck('variant_id')->map(fn ($id): int => (int) $id)->unique()->values()->all());
+        $found = $variants->find($rows->pluck('variant_id')->map(fn (mixed $id): int => (int) $id)->unique()->values()->all());
         $lists = $queries->priceListsById();
-        $names = $staff->names($rows->where('actor_type', 'staff')->pluck('actor_id')->filter()->map(fn ($id): int => (int) $id)->unique()->values()->all());
+        $names = $staff->names($rows->where('actor_type', 'staff')->pluck('actor_id')->filter()->map(fn (mixed $id): int => (int) $id)->unique()->values()->all());
         $format = fn (?int $amount, ?string $currency): ?string => $amount === null ? null : $money->formatAmount($amount, (string) $currency);
 
         return Inertia::render('Pricing::History/Index', [

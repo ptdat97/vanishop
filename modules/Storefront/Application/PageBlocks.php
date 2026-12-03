@@ -113,7 +113,7 @@ final class PageBlocks
             }
             $validator = Validator::make($config, $this->fieldRules($fields));
             if ($validator->fails()) {
-                throw ValidationException::withMessages(collect($validator->errors()->messages())->mapWithKeys(fn ($messages, $key): array => ["blocks.{$index}.config.{$key}" => $messages])->all());
+                throw ValidationException::withMessages(collect($validator->errors()->messages())->mapWithKeys(fn (mixed $messages, mixed $key): array => ["blocks.{$index}.config.{$key}" => $messages])->all());
             }
             if ($type instanceof RichTextBlock && RichTextRenderer::textLength((string) ($config['body'] ?? '')) > RichTextBlock::MAX_TEXT_LENGTH) {
                 throw ValidationException::withMessages([

@@ -99,11 +99,11 @@ it('server-side: chỉ gửi khi bật và khách đã đồng ý cookie; job b�
     $job = Queue::pushed(SendServerPurchase::class)->first();
     $job->handle(app(TrackingSettings::class));
 
-    Http::assertSent(fn ($request): bool => str_contains($request->url(), 'graph.facebook.com/v19.0/123456789012345/events')
+    Http::assertSent(fn (mixed $request): bool => str_contains($request->url(), 'graph.facebook.com/v19.0/123456789012345/events')
         && $request['data'][0]['user_data']['em'] === [hash('sha256', 'lan@example.com')]
         && $request['data'][0]['user_data']['ph'] === [hash('sha256', '84912345678')]
         && $request['data'][0]['event_id'] === "purchase-{$order->public_id}" && $request['access_token'] === 'tok');
-    Http::assertSent(fn ($request): bool => str_contains($request->url(), 'mp/collect') && $request['client_id'] === '111.222' && $request['events'][0]['params']['transaction_id'] === $order->number);
+    Http::assertSent(fn (mixed $request): bool => str_contains($request->url(), 'mp/collect') && $request['client_id'] === '111.222' && $request['events'][0]['params']['transaction_id'] === $order->number);
 });
 
 it('nền tảng lỗi: job ném lỗi để thử lại, hết lượt thì dừng không ném', function () {

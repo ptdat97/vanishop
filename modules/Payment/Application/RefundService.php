@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Payment\Application;
 
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -58,7 +59,7 @@ final class RefundService
     public function refund(int $paymentId, Money $amount, string $reason, string $idempotencyKey): void
     {
         $payment = Payment::query()->findOrFail($paymentId);
-        $blocked = array_values(array_filter(Hook::collect('vani.payment.before_refund', $this->records->toView($payment), $amount, $reason), fn ($message): bool => is_string($message) && $message !== ''));
+        $blocked = array_values(array_filter(Hook::collect('vani.payment.before_refund', $this->records->toView($payment), $amount, $reason), fn (mixed $message): bool => is_string($message) && $message !== ''));
         if ($blocked !== []) {
             throw PaymentRejected::refundBlocked($blocked);
         }
@@ -241,7 +242,7 @@ final class RefundService
     {
         $settled = 0;
         Refund::query()->where('status', RefundStatus::Processing->value)->where('updated_at', '<', now()->subMinutes($olderThanMinutes))
-            ->orderBy('id')->chunkById(100, function ($batch) use (&$settled): void {
+            ->orderBy('id')->chunkById(100, function (Collection $batch) use (&$settled): void {
                 foreach ($batch as $refund) {
                     $payment = Payment::query()->whereKey($refund->payment_id)->firstOrFail();
                     $gateway = $this->gateways->get($payment->gateway_code);

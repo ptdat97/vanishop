@@ -54,7 +54,7 @@ final class ReturnController
         $perPage = in_array((int) $request->query('per_page'), self::PER_PAGE_OPTIONS, true) ? (int) $request->query('per_page') : self::PER_PAGE_OPTIONS[0];
         $sort = ListSort::fromRequest($request, ['number' => 'return_requests.created_at', 'refund_amount' => 'return_requests.refund_amount']);
         $page = $this->queries->returns($status, $search, $search === '' ? null : ($orders->findByNumber($search)->id ?? 0), $extensionIds, $perPage, $sort);
-        $numbers = $orders->numbers(collect($page->items())->pluck('order_id')->map(fn ($id): int => (int) $id)->all());
+        $numbers = $orders->numbers(collect($page->items())->pluck('order_id')->map(fn (mixed $id): int => (int) $id)->all());
 
         return Inertia::render('Returns::Returns/Index', [
             'labels' => $this->labels(),
@@ -73,7 +73,7 @@ final class ReturnController
                 ['key' => 'receive_mixed', 'label' => __('returns::admin.bulk_receive.title'), 'url' => route('admin.returns.returns.bulk-receive', ['condition' => 'mixed']), 'preview_url' => route('admin.returns.returns.bulk-receive.preview')],
             ] : [],
             // Cột/lọc/thao tác hàng loạt/công cụ của plugin (EP v3 X1); thao tác hàng loạt của plugin nối sau của Core.
-            'extensions' => $screen->listProps('return', collect($page->items())->pluck('id')->map(fn ($id): int => (int) $id)->all(), $extensionFilters),
+            'extensions' => $screen->listProps('return', collect($page->items())->pluck('id')->map(fn (mixed $id): int => (int) $id)->all(), $extensionFilters),
             'counts' => $this->queries->countsByStatus(),
             'pagination' => ['page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'from' => $page->firstItem(), 'to' => $page->lastItem(), 'total' => $page->total(), 'per_page' => $page->perPage()],
             'perPageOptions' => self::PER_PAGE_OPTIONS,
@@ -103,7 +103,7 @@ final class ReturnController
             'orderUrl' => route('admin.orders.orders.show', ['order' => $order]),
             'order' => ['id' => $data->id, 'number' => $data->number],
             'deadline' => $returnable['deadline'],
-            'lines' => array_map(fn ($line): array => [
+            'lines' => array_map(fn (mixed $line): array => [
                 'id' => $line->id, 'sku' => $line->sku, 'name' => $line->productName, 'variant' => VariantOptionsText::label($line->variantOptions),
                 'ordered' => $line->quantity, 'returnable' => (int) ($returnable['lines'][$line->id] ?? 0),
             ], $orders->lines($order)),
@@ -351,6 +351,6 @@ final class ReturnController
      */
     private function labels(): array
     {
-        return [...(array) __('returns::labels'), 'reason' => array_map(fn ($reason): string => $this->reasons->label($reason->code, App::getLocale()), $this->reasons->all())];
+        return [...(array) __('returns::labels'), 'reason' => array_map(fn (mixed $reason): string => $this->reasons->label($reason->code, App::getLocale()), $this->reasons->all())];
     }
 }

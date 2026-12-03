@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\DB;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
@@ -44,7 +45,7 @@ it('đăng xuất trên Blade: API cùng nguồn coi là khách vãng lai, route
 /** Laravel tắt kiểm CSRF khi chạy test — bật lại để kiểm đúng hành vi production (stabilization R5). */
 function enforceCsrf(): void
 {
-    app()->bind(ValidateCsrfToken::class, fn ($app) => new class($app, $app['encrypter']) extends ValidateCsrfToken
+    app()->bind(ValidateCsrfToken::class, fn (Application $app) => new class($app, $app['encrypter']) extends ValidateCsrfToken
     {
         protected function runningUnitTests(): bool
         {

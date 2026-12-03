@@ -4,6 +4,7 @@ use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
+use Tests\TestCase;
 
 require_once __DIR__.'/../../../Inventory/Tests/Feature/InventoryTestHelpers.php';
 
@@ -18,7 +19,7 @@ beforeEach(function () {
     $this->headers = [];
 });
 
-function newCart($test): array
+function newCart(TestCase $test): array
 {
     $response = $test->postJson('/api/storefront/v1/carts', [], $test->headers)->assertCreated();
 

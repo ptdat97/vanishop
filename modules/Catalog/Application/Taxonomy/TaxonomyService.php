@@ -150,7 +150,7 @@ final class TaxonomyService
         $attribute->values()->whereNotIn('code', $codes)->delete();
         // Read model trang danh sách (db-refactor §4.3): bỏ facet của giá trị đã xoá (product_attribute_values xoá theo cascade).
         DB::table('product_facet_values')->where('facet', "attribute:{$attribute->id}")
-            ->whereNotIn('token', $attribute->values()->pluck('id')->map(fn ($id): string => (string) $id)->all())->delete();
+            ->whereNotIn('token', $attribute->values()->pluck('id')->map(fn (mixed $id): string => (string) $id)->all())->delete();
         app(ListingCacheVersion::class)->bump();
 
         foreach (array_values($values) as $position => $value) {

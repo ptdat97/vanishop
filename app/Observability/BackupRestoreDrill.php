@@ -158,7 +158,7 @@ final class BackupRestoreDrill
                 $entries[] = $name;
             }
         }
-        $live = count(array_filter(File::allFiles(storage_path('app'), true), fn ($file): bool => ! str_contains($file->getPathname(), 'backup-drill-')
+        $live = count(array_filter(File::allFiles(storage_path('app'), true), fn (mixed $file): bool => ! str_contains($file->getPathname(), 'backup-drill-')
             && ! str_contains($file->getPathname(), '/'.config('backup.backup.name').'/')));
         $details['files'] = ['archived' => count($entries), 'live' => $live];
 
@@ -204,7 +204,7 @@ final class BackupRestoreDrill
     private function compare(string $connection, array &$details): void
     {
         $restored = DB::connection('backup_drill');
-        $restoredTables = array_map(fn ($row): string => (string) array_values((array) $row)[0], $restored->select('SHOW TABLES'));
+        $restoredTables = array_map(fn (mixed $row): string => (string) array_values((array) $row)[0], $restored->select('SHOW TABLES'));
 
         if (! in_array('migrations', $restoredTables, true)) {
             $details['anomalies'][] = ['fatal' => true, 'message' => 'Bản khôi phục không có bảng migrations.'];

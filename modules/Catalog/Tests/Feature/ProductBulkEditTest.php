@@ -47,7 +47,7 @@ it('lọc theo danh mục (gồm danh mục con), thương hiệu (cả "chưa c
         ->where('filterOptions.categories.1.label', '— '.$this->dresses->translate('name'))
         ->has('filterOptions.collections', 1)
         ->where('classificationUrl', route('admin.catalog.products.bulk-classify'))
-        ->where('extensions.actions', fn ($actions): bool => collect($actions)->pluck('key')->contains('delete')));
+        ->where('extensions.actions', fn (mixed $actions): bool => collect($actions)->pluck('key')->contains('delete')));
     $this->get('/admin/catalog/products?brand=abc')->assertSessionHasErrors('brand');
 });
 
@@ -179,7 +179,7 @@ it('chỉ xem catalog: không có thao tác hàng loạt, gọi trực tiếp b�
 
     $this->get('/admin/catalog/products')->assertInertia(fn (Assert $page) => $page
         ->where('classificationUrl', null)
-        ->where('extensions.actions', fn ($actions): bool => ! collect($actions)->pluck('key')->contains('delete')));
+        ->where('extensions.actions', fn (mixed $actions): bool => ! collect($actions)->pluck('key')->contains('delete')));
     $this->post('/admin/catalog/products/bulk-classify', ['ids' => [$this->shirt->id], 'changes' => ['brand_id' => null]])->assertForbidden();
     $this->post('/admin/catalog/products/bulk-edit', ['ids' => [$this->shirt->id], 'action' => 'brand', 'target_id' => $this->lumiere->id])->assertForbidden();
     $this->post('/admin/catalog/products/bulk-delete', ['ids' => [$this->plain->id]])->assertForbidden();

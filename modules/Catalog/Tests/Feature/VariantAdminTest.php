@@ -98,7 +98,7 @@ beforeEach(function () {
         ['option_type_id' => $this->colorType, 'value_ids' => $colors ?? [$this->ivory->id, $this->black->id]],
         ['option_type_id' => $this->sizeType, 'value_ids' => [$this->s->id, $this->m->id]],
     ], 'cells' => $cells]]);
-    $this->colorOrder = fn (): array => T::seed(fn () => $this->product->optionValues()->whereIn('option_value_id', [$this->ivory->id, $this->black->id])->pluck('option_value_id')->map(fn ($id): int => (int) $id)->all());
+    $this->colorOrder = fn (): array => T::seed(fn () => $this->product->optionValues()->whereIn('option_value_id', [$this->ivory->id, $this->black->id])->pluck('option_value_id')->map(fn (mixed $id): int => (int) $id)->all());
 });
 
 it('màn hình sửa sản phẩm có cột góp vào (giá, tồn ở kho duy nhất) và giá trị hiện tại theo SKU', function () {

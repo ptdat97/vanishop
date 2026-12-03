@@ -49,7 +49,7 @@ final class TransferController
         abort_if($from === null || $to === null, 404);
 
         $lines = collect($data['lines']);
-        $found = $variants->findBySkus($lines->pluck('sku')->map(fn ($sku): string => trim((string) $sku))->all());
+        $found = $variants->findBySkus($lines->pluck('sku')->map(fn (mixed $sku): string => trim((string) $sku))->all());
 
         $quantities = [];
         $errors = [];
@@ -84,7 +84,7 @@ final class TransferController
     {
         Gate::authorize('warehouse.transfer');
         $data = $request->validate(['received' => ['nullable', 'array'], 'received.*' => ['integer', 'min:0', 'max:1000000']]);
-        $received = array_map(fn ($quantity): int => (int) $quantity, $data['received'] ?? []);
+        $received = array_map(fn (mixed $quantity): int => (int) $quantity, $data['received'] ?? []);
         $transfers->receive($transfer, $received);
 
         return back()->with('success', __('vani-warehouse::messages.transfer_received'));

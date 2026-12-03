@@ -79,7 +79,7 @@ it('gọi HTTP trong transaction chưa commit bị chặn (listener hook transac
 });
 
 it('plugin không được nghe hook internal', function () {
-    Hook::onFilter('test.internal', fn ($v) => $v, pluginId: 'vani.some-plugin');
+    Hook::onFilter('test.internal', fn (mixed $v) => $v, pluginId: 'vani.some-plugin');
 })->throws(HookNotPublic::class);
 
 it('listener của plugin không chạy khi plugin chưa bật', function () {

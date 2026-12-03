@@ -7,6 +7,7 @@ namespace Modules\Shared\Support;
 use Closure;
 use Illuminate\Cache\Lock;
 use Illuminate\Cache\RedisStore;
+use Illuminate\Contracts\Cache\Lock as LockContract;
 use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Contracts\Cache\Store;
 use Illuminate\Contracts\Redis\Factory as Redis;
@@ -122,7 +123,7 @@ final class ResilientRedisStore extends RedisStore
      * không phải `PhpRedisConnection` nên RateLimiter đi nhánh thường qua các thao tác ở trên (store dự phòng); lệnh gọi
      * thẳng lên kết nối giả ném RedisException.
      */
-    public function connection()
+    public function connection(): object
     {
         if (! $this->redisUsable()) {
             return self::unavailableConnection();
@@ -138,32 +139,32 @@ final class ResilientRedisStore extends RedisStore
         }
     }
 
-    public function get($key)
+    public function get($key): mixed
     {
         return $this->attempt(fn () => parent::get($key), fn (Store $store) => $store->get($key));
     }
 
-    public function many(array $keys)
+    public function many(array $keys): array
     {
         return $this->attempt(fn () => parent::many($keys), fn (Store $store) => $store->many($keys));
     }
 
-    public function manyViaPipeline(array $keys)
+    public function manyViaPipeline(array $keys): array
     {
         return $this->attempt(fn () => parent::manyViaPipeline($keys), fn (Store $store) => $store->many($keys));
     }
 
-    public function put($key, $value, $seconds)
+    public function put($key, $value, $seconds): bool
     {
         return $this->attempt(fn () => parent::put($key, $value, $seconds), fn (Store $store) => $store->put($key, $value, $seconds));
     }
 
-    public function putMany(array $values, $seconds)
+    public function putMany(array $values, $seconds): bool
     {
         return $this->attempt(fn () => parent::putMany($values, $seconds), fn (Store $store) => $store->putMany($values, $seconds));
     }
 
-    public function foreverMany(array $values)
+    public function foreverMany(array $values): array|bool
     {
         return $this->attempt(fn () => parent::foreverMany($values), function (Store $store) use ($values): bool {
             $stored = true;
@@ -175,7 +176,7 @@ final class ResilientRedisStore extends RedisStore
         });
     }
 
-    public function add($key, $value, $seconds)
+    public function add($key, $value, $seconds): bool
     {
         return $this->attempt(fn () => parent::add($key, $value, $seconds), function (Store $store) use ($key, $value, $seconds): bool {
             if (method_exists($store, 'add')) {
@@ -186,42 +187,42 @@ final class ResilientRedisStore extends RedisStore
         });
     }
 
-    public function increment($key, $value = 1)
+    public function increment($key, $value = 1): int|bool
     {
         return $this->attempt(fn () => parent::increment($key, $value), fn (Store $store) => $store->increment($key, $value));
     }
 
-    public function decrement($key, $value = 1)
+    public function decrement($key, $value = 1): int|bool
     {
         return $this->attempt(fn () => parent::decrement($key, $value), fn (Store $store) => $store->decrement($key, $value));
     }
 
-    public function forever($key, $value)
+    public function forever($key, $value): bool
     {
         return $this->attempt(fn () => parent::forever($key, $value), fn (Store $store) => $store->forever($key, $value));
     }
 
-    public function touch($key, $seconds)
+    public function touch($key, $seconds): bool
     {
         return $this->attempt(fn () => parent::touch($key, $seconds), fn (Store $store) => $store->touch($key, $seconds));
     }
 
-    public function forget($key)
+    public function forget($key): bool
     {
         return $this->attempt(fn () => parent::forget($key), fn (Store $store) => $store->forget($key));
     }
 
-    public function forgetManyKeys(array $keys)
+    public function forgetManyKeys(array $keys): array
     {
         return $this->attempt(fn () => parent::forgetManyKeys($keys), fn (Store $store) => array_map(fn (string $key): bool => $store->forget($key), array_values($keys)));
     }
 
-    public function flush()
+    public function flush(): bool
     {
         return $this->attempt(fn () => parent::flush(), fn (Store $store) => $store->flush());
     }
 
-    public function lock($name, $seconds = 0, $owner = null)
+    public function lock($name, $seconds = 0, $owner = null): LockContract
     {
         $owner ??= Str::random();
         $fallback = fn (string $name, int $seconds, string $owner): Lock => $this->fallbackLock($name, $seconds, $owner);
@@ -244,7 +245,7 @@ final class ResilientRedisStore extends RedisStore
         return new ResilientRedisLock($primary, $this->failed(...), $fallback, $name, (int) $seconds, $owner);
     }
 
-    public function restoreLock($name, $owner)
+    public function restoreLock($name, $owner): LockContract
     {
         return $this->lock($name, 0, $owner);
     }
@@ -327,12 +328,12 @@ final class ResilientRedisStore extends RedisStore
     {
         return new class extends Connection
         {
-            public function command($method, array $parameters = [])
+            public function command($method, array $parameters = []): never
             {
                 throw new RedisException('Redis của cache đang lỗi, dùng store dự phòng (ADR-053).'); // i18n-ignore: lỗi kỹ thuật, bị bắt ngay
             }
 
-            public function createSubscription($channels, Closure $callback, $method = 'subscribe')
+            public function createSubscription($channels, Closure $callback, $method = 'subscribe'): never
             {
                 throw new RedisException('Redis của cache đang lỗi, dùng store dự phòng (ADR-053).'); // i18n-ignore: lỗi kỹ thuật, bị bắt ngay
             }

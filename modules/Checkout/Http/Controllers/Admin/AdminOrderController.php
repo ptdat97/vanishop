@@ -50,7 +50,7 @@ final class AdminOrderController
         Gate::authorize('orders.manage');
         $text = trim((string) $request->validate(['q' => ['required', 'string', 'max:100']])['q']);
 
-        return response()->json(['data' => array_map($this->variantRow(...), array_values(array_filter($variants->search($text, 40), fn ($variant): bool => $variant->status === 'active')))]);
+        return response()->json(['data' => array_map($this->variantRow(...), array_values(array_filter($variants->search($text, 40), fn (mixed $variant): bool => $variant->status === 'active')))]);
     }
 
     public function resolveVariants(Request $request, VariantDirectory $variants): JsonResponse
@@ -83,7 +83,7 @@ final class AdminOrderController
         $key = $orders->syncCart(isset($data['cart_id'], $data['cart_token']) ? new CartKey($data['cart_id'], $data['cart_token']) : null, $this->lines($data));
         $quote = $orders->quote($key, $this->contact($data), $this->address($data), $data['shipping_method'] ?? null, $data['payment_method'] ?? null, $data['note'] ?? null);
         $totals = $quote->totals;
-        $format = fn ($amount): string => $money->format($amount);
+        $format = fn (mixed $amount): string => $money->format($amount);
 
         return response()->json([
             'cart' => ['id' => $key->publicId, 'token' => $key->token],

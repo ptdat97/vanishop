@@ -56,8 +56,8 @@ beforeEach(function () {
 it('Admin: vị trí theo theme; lưu nháp không đổi cửa hàng; xuất bản thì header đọc menu, link theo slug hiện tại', function () {
     $this->get($this->url)->assertInertia(fn (Assert $page) => $page->component('Storefront::Design/Menus')
         ->where('location', 'header')
-        ->where('locations', fn ($locations) => collect($locations)->pluck('code')->all() === ['header', 'mobile', 'footer_1', 'footer_2', 'footer_3', 'footer_4'])
-        ->where('linkTypes', fn ($types) => collect($types)->pluck('type')->contains('category')));
+        ->where('locations', fn (mixed $locations) => collect($locations)->pluck('code')->all() === ['header', 'mobile', 'footer_1', 'footer_2', 'footer_3', 'footer_4'])
+        ->where('linkTypes', fn (mixed $types) => collect($types)->pluck('type')->contains('category')));
 
     $this->put("{$this->url}/header", ['items' => [
         ($this->item)(['link' => ['type' => 'category', 'value' => (string) $this->category->id], 'badge' => 'sale', 'children' => [
@@ -176,7 +176,7 @@ it('phiên bản: xuất bản đẩy bản cũ vào lịch sử; khôi phục v
 it('phân giải theo lô: số truy vấn không tăng theo số link cùng loại', function () {
     $categories = T::seed(fn () => Category::factory()->count(6)->create());
     $queries = function (int $count) use ($categories): int {
-        $this->put("{$this->url}/header", ['items' => $categories->take($count)->map(fn ($category) => ($this->item)(['link' => ['type' => 'category', 'value' => (string) $category->id]]))->values()->all()]);
+        $this->put("{$this->url}/header", ['items' => $categories->take($count)->map(fn (mixed $category) => ($this->item)(['link' => ['type' => 'category', 'value' => (string) $category->id]]))->values()->all()]);
         $this->post("{$this->url}/header/publish");
         // Mỗi lần đo như một request mới (cây danh mục, ảnh ghi nhớ trong request), sau một lượt làm nóng cache cài đặt.
         app(MenuPresenter::class)->items('header', 'vi');

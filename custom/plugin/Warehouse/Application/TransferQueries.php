@@ -37,7 +37,7 @@ final class TransferQueries
                 'cancel_reason' => $transfer->cancel_reason,
                 'items' => (int) $transfer->lines->sum('quantity'),
                 'at' => StoreClock::format($transfer->received_at ?? $transfer->shipped_at ?? $transfer->created_at),
-                'lines' => $transfer->lines->map(fn ($line): array => [
+                'lines' => $transfer->lines->map(fn (mixed $line): array => [
                     'variant_id' => (int) $line->variant_id,
                     'quantity' => (int) $line->quantity,
                     'received_quantity' => $line->received_quantity === null ? null : (int) $line->received_quantity,

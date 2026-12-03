@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Payment\Application;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Modules\Identity\Contracts\AuditLogger;
@@ -78,7 +79,7 @@ final class ReconciliationLedger implements Reconciliations
     public function open(int $limit = 50, ?int $orderId = null): array
     {
         return DB::table('reconciliation_entries')->where('status', 'mismatch')
-            ->when($orderId !== null, fn ($query) => $query->where('order_id', $orderId))
+            ->when($orderId !== null, fn (Builder $query) => $query->where('order_id', $orderId))
             ->orderByDesc('id')->limit($limit)
             ->get(['id', 'source', 'reference', 'order_id', 'expected', 'actual', 'note', 'created_at'])
             ->map(fn (object $row): array => [

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Payment\Application;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Modules\Payment\Contracts\Data\GatewayPaymentStatus;
@@ -42,7 +43,7 @@ final class PaymentVerifier
 
         Payment::query()->whereIn('status', [PaymentStatus::Paid, PaymentStatus::PartiallyRefunded, PaymentStatus::Refunded])
             ->where('updated_at', '>=', $from)->orderBy('id')
-            ->chunkById(100, function ($batch) use ($runId, &$checked, &$skipped, &$issues): void {
+            ->chunkById(100, function (Collection $batch) use ($runId, &$checked, &$skipped, &$issues): void {
                 foreach ($batch as $payment) {
                     $gateway = $this->gateways->get($payment->gateway_code);
                     if (! $gateway instanceof QueriesStatus || $gateway->capabilities()->collectsOnDelivery || $gateway->capabilities()->manualConfirmation) {

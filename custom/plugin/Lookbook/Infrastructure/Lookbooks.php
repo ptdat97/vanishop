@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\Lookbook\Infrastructure;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -42,7 +43,7 @@ final class Lookbooks
         }
 
         $slug = Str::slug((string) (($data['slug'] ?? '') ?: $translations[$default]['name']));
-        if ($slug === '' || Lookbook::query()->where('slug', $slug)->when($lookbook !== null, fn ($query) => $query->whereKeyNot($lookbook->id))->exists()) {
+        if ($slug === '' || Lookbook::query()->where('slug', $slug)->when($lookbook !== null, fn (Builder $query) => $query->whereKeyNot($lookbook->id))->exists()) {
             throw ValidationException::withMessages(['slug' => __('vani-lookbook::texts.lookbooks.path_empty_already_used_another')]);
         }
 

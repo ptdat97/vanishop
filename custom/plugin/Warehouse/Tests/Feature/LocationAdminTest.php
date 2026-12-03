@@ -71,7 +71,7 @@ it('tắt plugin: trang Tồn kho ẩn nút Chuyển kho, Kho & cửa hàng và 
     T::seed(fn () => Location::query()->where('code', '!=', 'WH-HN')->delete());
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'inventory.view', 'inventory.locations.manage', 'warehouse.locations.manage', 'warehouse.transfer'])->create(), 'staff');
     $page = fn () => $this->get('/admin/inventory/stock')->assertOk()->viewData('page')['props'];
-    $menu = fn (array $props): array => collect($props['navigation'])->pluck('url')->filter(fn ($url) => str_contains((string) $url, 'vani-warehouse'))->values()->all();
+    $menu = fn (array $props): array => collect($props['navigation'])->pluck('url')->filter(fn (mixed $url) => str_contains((string) $url, 'vani-warehouse'))->values()->all();
 
     $on = $page();
     expect(array_column($on['links'], 'label'))->toBe(['Chuyển kho', 'Kho & cửa hàng'])

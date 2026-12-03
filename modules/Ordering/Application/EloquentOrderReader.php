@@ -28,7 +28,7 @@ final class EloquentOrderReader implements OrderReader
     public function numbers(array $orderIds): array
     {
         return $orderIds === [] ? [] : Order::query()->whereIn('id', array_values(array_unique($orderIds)))->pluck('number', 'id')
-            ->map(fn ($number): string => (string) $number)->all();
+            ->map(fn (mixed $number): string => (string) $number)->all();
     }
 
     public function priceBreakdown(int $orderId): ?PriceBreakdown
@@ -73,7 +73,7 @@ final class EloquentOrderReader implements OrderReader
             return [];
         }
         $ids = array_values(array_unique(array_map('intval', $orderIds)));
-        $result = array_fill_keys(Order::query()->whereIn('id', $ids)->pluck('id')->map(fn ($id): int => (int) $id)->all(), []);
+        $result = array_fill_keys(Order::query()->whereIn('id', $ids)->pluck('id')->map(fn (mixed $id): int => (int) $id)->all(), []);
         foreach (OrderLine::query()->whereIn('order_id', array_keys($result))->orderBy('id')->get() as $line) {
             $result[(int) $line->order_id][] = new OrderLineData($line->id, $line->variant_id, $line->sku, $line->product_name, $line->quantity, $line->total_amount, (array) ($line->variant_options ?? []), $line->brand_name, (array) ($line->meta['options'] ?? []), $line->unit_amount);
         }
@@ -118,7 +118,7 @@ final class EloquentOrderReader implements OrderReader
         }
         $row = Order::query()
             ->where('customer_phone', $parsed->e164)
-            ->when($exceptOrderId !== null, fn ($query) => $query->whereKeyNot($exceptOrderId))
+            ->when($exceptOrderId !== null, fn (Builder $query) => $query->whereKeyNot($exceptOrderId))
             ->selectRaw("count(*) as orders, sum(case when fulfillment_status = 'delivered' then 1 else 0 end) as delivered, sum(case when fulfillment_status = 'returned_to_sender' then 1 else 0 end) as returned, sum(case when order_status = 'cancelled' then 1 else 0 end) as cancelled")
             ->toBase()
             ->first();
@@ -154,7 +154,7 @@ final class EloquentOrderReader implements OrderReader
     public function changedSince(?DateTimeInterface $since, ?int $afterId, int $limit): array
     {
         return Order::query()
-            ->when($since !== null, fn ($query) => $query->where(fn (Builder $query) => $query
+            ->when($since !== null, fn (Builder $query) => $query->where(fn (Builder $query) => $query
                 ->where('updated_at', '>', $since)
                 ->orWhere(fn (Builder $query) => $query->where('updated_at', $since)->where('id', '>', $afterId ?? 0))))
             ->orderBy('updated_at')

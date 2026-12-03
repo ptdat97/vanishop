@@ -39,7 +39,7 @@ final class CatalogTestHelpers
     /** Dựng lại read model trang danh sách của mọi sản phẩm (sau khi test ghi thẳng DB). */
     public static function project(): void
     {
-        app(ProductListingProjector::class)->project(Product::query()->withoutGlobalScopes()->pluck('id')->map(fn ($id): int => (int) $id)->all());
+        app(ProductListingProjector::class)->project(Product::query()->withoutGlobalScopes()->pluck('id')->map(fn (mixed $id): int => (int) $id)->all());
     }
 
     /**
@@ -74,7 +74,7 @@ final class CatalogTestHelpers
             $axes = [];
             foreach ($product->options()->get() as $axis) {
                 $axes[$axis->option_type_id] = $product->optionValues()->whereHas('value', fn (Builder $query) => $query->where('option_type_id', $axis->option_type_id))
-                    ->pluck('option_value_id')->map(fn ($id): int => (int) $id)->all();
+                    ->pluck('option_value_id')->map(fn (mixed $id): int => (int) $id)->all();
             }
             foreach ($values as $value) {
                 $axes[$value->option_type_id][] = $value->id;

@@ -15,7 +15,7 @@ beforeEach(function () {
     $created = $this->postJson("{$this->api}/carts")->assertCreated();
     $this->cart = $created->json('data.id');
     $this->cartHeaders = ['X-Vani-Cart-Token' => $created->json('meta.token')];
-    $this->add = fn ($variant, int $quantity, array $extra = []) => $this->postJson("{$this->api}/carts/{$this->cart}/lines", ['variant_id' => $variant->id, 'quantity' => $quantity, ...$extra], $this->cartHeaders)->assertOk();
+    $this->add = fn (mixed $variant, int $quantity, array $extra = []) => $this->postJson("{$this->api}/carts/{$this->cart}/lines", ['variant_id' => $variant->id, 'quantity' => $quantity, ...$extra], $this->cartHeaders)->assertOk();
     $this->select = fn (array $body) => $this->putJson("{$this->api}/carts/{$this->cart}/selection", $body, $this->cartHeaders);
     $this->place = fn (array $body, string $key) => $this->postJson("{$this->api}/checkout/{$this->cart}/orders", $body, [...$this->cartHeaders, 'Idempotency-Key' => $key]);
 });

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Modules\Catalog\Console;
 
 use Illuminate\Console\Command;
+use Illuminate\Contracts\Database\Query\Builder;
+use Illuminate\Support\Collection;
 use Modules\Catalog\Application\Media\ImageCache;
 use Modules\Catalog\Persistence\Models\Media;
 use Modules\Catalog\Persistence\Models\Variant;
@@ -37,8 +39,8 @@ final class MediaCacheCommand extends Command
         if ($this->option('warm')) {
             [$files, $failed] = [0, 0];
             $galleryType = (new Variant)->getMorphClass();
-            Media::query()->withExists(['usages as in_product_gallery' => fn ($query) => $query->where('mediable_type', $galleryType)])
-                ->orderBy('id')->chunkById(100, function ($items) use ($cache, &$files, &$failed): void {
+            Media::query()->withExists(['usages as in_product_gallery' => fn (Builder $query) => $query->where('mediable_type', $galleryType)])
+                ->orderBy('id')->chunkById(100, function (Collection $items) use ($cache, &$files, &$failed): void {
                     foreach ($items as $media) {
                         try {
                             $files += count($cache->warm($media, (bool) $media->in_product_gallery));

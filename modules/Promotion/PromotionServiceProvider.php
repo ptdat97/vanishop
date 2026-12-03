@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Promotion;
 
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Event;
 use Modules\Customer\Events\CustomerMerged;
 use Modules\Extension\Contracts\AdminScreen;
@@ -53,7 +54,7 @@ final class PromotionServiceProvider extends ModuleServiceProvider
             PercentOffAction::class, AmountOffAction::class,
         ], PromotionRegistry::ACTIONS_TAG);
         $this->app->make(Extensions::class)->kindContract('promotion', PromotionRule::TAG);
-        $this->app->bind(PromotionEngine::class, fn ($app): PromotionEvaluator => new PromotionEvaluator(
+        $this->app->bind(PromotionEngine::class, fn (Application $app): PromotionEvaluator => new PromotionEvaluator(
             $app->make(PromotionRegistry::class),
             // Giá sàn là bất biến của engine; mức trần do cửa hàng cấu hình (VN: 50%, NĐ 81/2018) — Admin → Cài đặt → Bán
             // hàng & thuế, đọc lúc dùng (mặc định VANI_PROMOTION_MAX_DISCOUNT_BP).

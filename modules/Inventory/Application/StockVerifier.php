@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Inventory\Application;
 
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Modules\Inventory\Domain\MovementType;
 use Modules\Inventory\Domain\ReservationStatus;
@@ -34,14 +35,14 @@ final class StockVerifier
         $issues = [];
 
         DB::table('stock_levels')->orderBy('location_id')->orderBy('variant_id')->select(['location_id', 'variant_id', 'on_hand', 'reserved'])
-            ->chunk(self::CHUNK, function ($levels) use (&$checked, &$issues, &$repaired, $repairReserved): void {
+            ->chunk(self::CHUNK, function (Collection $levels) use (&$checked, &$issues, &$repaired, $repairReserved): void {
                 $variantIds = $levels->pluck('variant_id')->unique()->all();
                 $active = DB::table('stock_reservations')->where('status', ReservationStatus::Active->value)->whereIn('variant_id', $variantIds)
                     ->groupBy('location_id', 'variant_id')->selectRaw('location_id, variant_id, sum(quantity) as total')->get()
-                    ->keyBy(fn ($row): string => "{$row->location_id}:{$row->variant_id}");
+                    ->keyBy(fn (mixed $row): string => "{$row->location_id}:{$row->variant_id}");
                 $last = DB::table('stock_movements')->whereIn('id', DB::table('stock_movements')->whereIn('variant_id', $variantIds)->groupBy('location_id', 'variant_id')->selectRaw('max(id)'))
                     ->get(['location_id', 'variant_id', 'on_hand_after', 'reserved_after'])
-                    ->keyBy(fn ($row): string => "{$row->location_id}:{$row->variant_id}");
+                    ->keyBy(fn (mixed $row): string => "{$row->location_id}:{$row->variant_id}");
 
                 foreach ($levels as $level) {
                     $checked++;

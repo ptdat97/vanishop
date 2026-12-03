@@ -28,7 +28,7 @@ it('Admin: form sinh từ schema của theme; lưu được, sai định dạng 
 
     $this->get($this->url)->assertOk()->assertInertia(fn (Assert $page) => $page->component('Storefront::Design/ThemeSettings')
         ->where('sections.0.code', 'header')
-        ->where('sections.1.fields', fn ($fields) => collect($fields)->firstWhere('key', 'facebook_url')['format'] === 'url'
+        ->where('sections.1.fields', fn (mixed $fields) => collect($fields)->firstWhere('key', 'facebook_url')['format'] === 'url'
             && collect($fields)->firstWhere('key', 'copyright')['translatable'] === true));
 
     $this->put($this->url, ['settings' => ($this->settings)(['footer' => ['facebook_url' => 'javascript:alert(1)', 'contact_email' => 'khong-phai-email', 'copyright' => ['en' => str_repeat('x', 201)]]])])
@@ -88,7 +88,7 @@ describe('theme con', function () {
 
         T::seed(fn () => app(Settings::class)->set('core', 'theme', 'own'));
         expect(array_keys(app(ThemeSettings::class)->sections()))->toBe(['footer'])
-            ->and(array_map(fn ($field) => $field->key, app(ThemeSettings::class)->sections()['footer']->fields))->toBe(['hotline'])
+            ->and(array_map(fn (mixed $field) => $field->key, app(ThemeSettings::class)->sections()['footer']->fields))->toBe(['hotline'])
             ->and(app(ThemeSettings::class)->values('vi'))->toBe(['footer' => ['hotline' => null]]);
     });
 });

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Catalog\Application\Products;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Modules\Catalog\Application\Media\ImageSizes;
@@ -130,7 +131,7 @@ final class StorefrontProductQuery
         $product = Product::query()
             ->with(['translations', 'brand', 'options.type.translations', 'optionValues.value.translations', 'primaryCategory', 'attributeValues.attribute.translations', 'attributeValues.value.translations', 'videos',
                 // Mọi SKU (cả ngừng bán) cho `variants`; thẻ và tổng hợp chỉ tính SKU đang bán.
-                'variants' => fn ($query) => $query->with(['optionValues', 'gallery.media.poster'])])
+                'variants' => fn (Builder $query) => $query->with(['optionValues', 'gallery.media.poster'])])
             ->whereLocalizedSlug($slug, $locale)
             ->first();
 
@@ -271,7 +272,7 @@ final class StorefrontProductQuery
     private static function summaryRelations(): array
     {
         return ['translations', 'options', 'optionValues',
-            'variants' => fn ($query) => $query->where('status', 'active')->with(['optionValues', 'gallery.media.poster'])];
+            'variants' => fn (\Illuminate\Contracts\Database\Eloquent\Builder $query) => $query->where('status', 'active')->with(['optionValues', 'gallery.media.poster'])];
     }
 
     /**
@@ -283,12 +284,12 @@ final class StorefrontProductQuery
      */
     private function withReferences(EloquentCollection $products): EloquentCollection
     {
-        $brandIds = array_diff(array_unique(array_filter($products->pluck('brand_id')->map(fn ($id): int => (int) $id)->all())), array_keys($this->brands));
+        $brandIds = array_diff(array_unique(array_filter($products->pluck('brand_id')->map(fn (mixed $id): int => (int) $id)->all())), array_keys($this->brands));
         if ($brandIds !== []) {
             $this->brands += Brand::query()->whereIn('id', $brandIds)->get()->keyBy('id')->all();
         }
         $options = $products->flatMap(fn (Product $product) => $product->options);
-        $typeIds = array_diff(array_unique($options->pluck('option_type_id')->map(fn ($id): int => (int) $id)->all()), array_keys($this->optionTypes));
+        $typeIds = array_diff(array_unique($options->pluck('option_type_id')->map(fn (mixed $id): int => (int) $id)->all()), array_keys($this->optionTypes));
         if ($typeIds !== []) {
             $this->optionTypes += OptionType::query()->whereIn('id', $typeIds)->get()->keyBy('id')->all();
         }
@@ -299,7 +300,7 @@ final class StorefrontProductQuery
             $option->setRelation('type', $this->optionTypes[(int) $option->option_type_id] ?? null);
         }
         $rows = $products->flatMap(fn (Product $product) => $product->optionValues);
-        $valueIds = array_diff(array_unique($rows->pluck('option_value_id')->map(fn ($id): int => (int) $id)->all()), array_keys($this->optionValues));
+        $valueIds = array_diff(array_unique($rows->pluck('option_value_id')->map(fn (mixed $id): int => (int) $id)->all()), array_keys($this->optionValues));
         if ($valueIds !== []) {
             $this->optionValues += OptionValue::query()->with('translations')->whereIn('id', $valueIds)->get()->keyBy('id')->all();
         }
@@ -314,8 +315,8 @@ final class StorefrontProductQuery
     {
         // Ảnh đại diện của thẻ: ảnh đầu tiên của gallery; gallery chỉ có video → poster của video đầu tiên có poster (L24).
         $items = $product->variants->flatMap(fn (Variant $variant) => $variant->gallery);
-        $firstImage = $items->first(fn ($item): bool => ! $item->media->isVideo());
-        $firstPoster = $firstImage === null ? $items->map(fn ($item) => $item->media->poster)->filter()->first() : null;
+        $firstImage = $items->first(fn (mixed $item): bool => ! $item->media->isVideo());
+        $firstPoster = $firstImage === null ? $items->map(fn (mixed $item) => $item->media->poster)->filter()->first() : null;
         $cover = $firstImage === null ? $firstPoster : $firstImage->media;
 
         return [
@@ -419,7 +420,7 @@ final class StorefrontProductQuery
             'variants' => $variants->map(fn (Variant $variant): array => [
                 'id' => $variant->id, 'sku' => $variant->sku, 'is_active' => $variant->status === VariantStatus::Active,
                 'option_values' => array_map(fn (OptionValue $value): array => ['option' => $types[$value->option_type_id], 'value_id' => $value->id], $ordered($variant)),
-                'media' => ['primary_image_id' => $variant->gallery->first()?->media_id, 'image_ids' => $variant->gallery->pluck('media_id')->map(fn ($id): int => (int) $id)->values()->all()],
+                'media' => ['primary_image_id' => $variant->gallery->first()?->media_id, 'image_ids' => $variant->gallery->pluck('media_id')->map(fn (mixed $id): int => (int) $id)->values()->all()],
             ])->all(),
             'media' => ['gallery' => array_values($gallery)],
         ];
@@ -455,7 +456,7 @@ final class StorefrontProductQuery
                 $attribute = $group->first()->attribute;
 
                 $value = match ($attribute->input_type) {
-                    AttributeInputType::Multiselect => $group->map(fn ($row) => $row->value?->translate('label', $locale))->values()->all(),
+                    AttributeInputType::Multiselect => $group->map(fn (mixed $row) => $row->value?->translate('label', $locale))->values()->all(),
                     AttributeInputType::Select => $group->first()->value?->translate('label', $locale),
                     AttributeInputType::Boolean => (bool) $group->first()->value_bool,
                     AttributeInputType::Text => $group->first()->value_text,

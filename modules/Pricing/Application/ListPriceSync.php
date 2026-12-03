@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Pricing\Application;
 
+use Illuminate\Support\Collection;
 use Modules\Catalog\Contracts\ListPrices;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Pricing\Persistence\Models\Price;
@@ -33,7 +34,7 @@ final class ListPriceSync
     public function forVariants(array $variantIds): void
     {
         foreach (array_chunk(array_values(array_unique($variantIds)), self::CHUNK) as $chunk) {
-            $productIds = array_values(array_unique(array_map(fn ($variant): int => $variant->productId, $this->variants->find($chunk))));
+            $productIds = array_values(array_unique(array_map(fn (mixed $variant): int => $variant->productId, $this->variants->find($chunk))));
             $this->forProducts($productIds);
         }
     }
@@ -51,9 +52,9 @@ final class ListPriceSync
         }
 
         $count = 0;
-        Price::query()->where('price_list_id', $baseId)->where('min_qty', 1)->select(['id', 'variant_id'])->chunkById(self::CHUNK, function ($prices) use (&$count): void {
+        Price::query()->where('price_list_id', $baseId)->where('min_qty', 1)->select(['id', 'variant_id'])->chunkById(self::CHUNK, function (Collection $prices) use (&$count): void {
             $count += $prices->count();
-            $this->forVariants($prices->pluck('variant_id')->map(fn ($id): int => (int) $id)->all());
+            $this->forVariants($prices->pluck('variant_id')->map(fn (mixed $id): int => (int) $id)->all());
         });
 
         return $count;
@@ -69,14 +70,14 @@ final class ListPriceSync
         }
 
         $byProduct = $this->variants->ofProducts($productIds);
-        $variantIds = array_merge([], ...array_map(fn (array $variants): array => array_map(fn ($variant): int => $variant->id, $variants), array_values($byProduct)));
+        $variantIds = array_merge([], ...array_map(fn (array $variants): array => array_map(fn (mixed $variant): int => $variant->id, $variants), array_values($byProduct)));
         $baseId = $this->baseListId();
         $amounts = $baseId === null || $variantIds === [] ? collect()
             : Price::query()->where('price_list_id', $baseId)->where('min_qty', 1)->whereIn('variant_id', $variantIds)->pluck('amount', 'variant_id');
 
         $minimums = array_fill_keys($productIds, null);
         foreach ($byProduct as $productId => $variants) {
-            $found = array_values(array_filter(array_map(fn ($variant): ?int => $amounts->has($variant->id) ? (int) $amounts->get($variant->id) : null, $variants), fn (?int $amount): bool => $amount !== null));
+            $found = array_values(array_filter(array_map(fn (mixed $variant): ?int => $amounts->has($variant->id) ? (int) $amounts->get($variant->id) : null, $variants), fn (?int $amount): bool => $amount !== null));
             $minimums[$productId] = $found === [] ? null : min($found);
         }
 

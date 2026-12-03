@@ -98,7 +98,7 @@ final class ProductListingProjector
      */
     public function productsUsingOptionType(int $optionTypeId): array
     {
-        return DB::table('product_options')->where('option_type_id', $optionTypeId)->distinct()->pluck('product_id')->map(fn ($id): int => (int) $id)->all();
+        return DB::table('product_options')->where('option_type_id', $optionTypeId)->distinct()->pluck('product_id')->map(fn (mixed $id): int => (int) $id)->all();
     }
 
     /**
@@ -107,7 +107,7 @@ final class ProductListingProjector
     public function productsUsingOptionValue(int $optionValueId): array
     {
         return DB::table('variant_option_values')->join('variants', 'variants.id', '=', 'variant_option_values.variant_id')
-            ->where('variant_option_values.option_value_id', $optionValueId)->distinct()->pluck('variants.product_id')->map(fn ($id): int => (int) $id)->all();
+            ->where('variant_option_values.option_value_id', $optionValueId)->distinct()->pluck('variants.product_id')->map(fn (mixed $id): int => (int) $id)->all();
     }
 
     /**
@@ -118,7 +118,7 @@ final class ProductListingProjector
      */
     public function productsInCategories(array $categoryIds): array
     {
-        return $categoryIds === [] ? [] : DB::table('category_product')->whereIn('category_id', $categoryIds)->distinct()->pluck('product_id')->map(fn ($id): int => (int) $id)->all();
+        return $categoryIds === [] ? [] : DB::table('category_product')->whereIn('category_id', $categoryIds)->distinct()->pluck('product_id')->map(fn (mixed $id): int => (int) $id)->all();
     }
 
     /**
@@ -127,7 +127,7 @@ final class ProductListingProjector
     private function rebuild(array $ids): void
     {
         $products = DB::table('products')->whereIn('id', $ids)->get(['id', 'status', 'published_from', 'published_to', 'brand_id', 'created_at']);
-        $found = $products->pluck('id')->map(fn ($id): int => (int) $id)->all();
+        $found = $products->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
 
         DB::table('product_facet_values')->whereIn('product_id', $ids)->delete();
         if (($gone = array_diff($ids, $found)) !== []) {

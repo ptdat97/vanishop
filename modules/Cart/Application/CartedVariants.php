@@ -19,7 +19,7 @@ final class CartedVariants implements VariantUsage
 
     public function used(array $variantIds): array
     {
-        return DB::table('cart_lines')->whereIn('variant_id', $variantIds)->distinct()->pluck('variant_id')->map(fn ($id): int => (int) $id)->all();
+        return DB::table('cart_lines')->whereIn('variant_id', $variantIds)->distinct()->pluck('variant_id')->map(fn (mixed $id): int => (int) $id)->all();
     }
 
     public function release(array $variantIds): void {}

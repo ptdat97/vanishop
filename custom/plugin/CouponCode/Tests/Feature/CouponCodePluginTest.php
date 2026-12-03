@@ -24,6 +24,7 @@ use Plugin\CouponCode\CouponCodeServiceProvider;
 use Plugin\CouponCode\Infrastructure\IssueCouponCodes;
 use Plugin\CouponCode\Persistence\Coupon;
 use Plugin\PromotionRules\PromotionRulesServiceProvider;
+use Tests\TestCase;
 
 require_once dirname(__DIR__, 5).'/modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 require_once dirname(__DIR__, 5).'/modules/Customer/Tests/Feature/CustomerTestHelpers.php';
@@ -49,7 +50,7 @@ beforeEach(function () {
     $this->base = '/admin/plugins/vani-coupon-code';
 });
 
-function manageCoupons($test, array $permissions = ['admin.access', 'coupon_code.view', 'coupon_code.manage', 'promotion.view']): void
+function manageCoupons(TestCase $test, array $permissions = ['admin.access', 'coupon_code.view', 'coupon_code.manage', 'promotion.view']): void
 {
     $test->actingAs(StaffUser::factory()->withPermissions($permissions)->create(), 'staff');
 }
@@ -65,7 +66,7 @@ function couponPayload(array $overrides = []): array
 }
 
 /** Giỏ qua Storefront API: trả [id, header]. */
-function apiCart($test, int $variantId, int $quantity = 1): array
+function apiCart(TestCase $test, int $variantId, int $quantity = 1): array
 {
     $created = $test->postJson('/api/storefront/v1/carts')->assertCreated();
     $headers = ['X-Vani-Cart-Token' => $created->json('meta.token')];

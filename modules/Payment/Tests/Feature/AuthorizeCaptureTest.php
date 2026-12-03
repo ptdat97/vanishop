@@ -27,8 +27,8 @@ require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 PaymentGatewayContract::define(
     'fake_card (CapturesLater)',
     fn () => new FakeCardGateway,
-    validCallback: fn ($payment) => Request::create('/callback', 'POST', FakeOnlineGateway::callbackPayload($payment->publicId, 'T1', 'authorized', $payment->amount->amount)),
-    tamperedCallback: fn ($payment) => Request::create('/callback', 'POST', [...FakeOnlineGateway::callbackPayload($payment->publicId, 'T1', 'authorized', $payment->amount->amount), 'amount' => '1']),
+    validCallback: fn (mixed $payment) => Request::create('/callback', 'POST', FakeOnlineGateway::callbackPayload($payment->publicId, 'T1', 'authorized', $payment->amount->amount)),
+    tamperedCallback: fn (mixed $payment) => Request::create('/callback', 'POST', [...FakeOnlineGateway::callbackPayload($payment->publicId, 'T1', 'authorized', $payment->amount->amount), 'amount' => '1']),
 );
 
 beforeEach(function () {

@@ -65,7 +65,7 @@ describe('quản lý plugin trên Admin', function () {
             ->where('plugins.3.author', 'Owner')
             ->where('plugins.3.has_icon', true)
             ->where('plugins.3.status', 'discovered')
-            ->where('invalid', fn ($invalid) => str_contains((string) collect($invalid)->first(), 'icon')));
+            ->where('invalid', fn (mixed $invalid) => str_contains((string) collect($invalid)->first(), 'icon')));
 
         $this->get('/admin/plugins/fixture.greeting/icon')->assertOk()
             ->assertHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox");
@@ -76,7 +76,7 @@ describe('quản lý plugin trên Admin', function () {
         $this->get('/admin/plugins/fixture.future')->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('Extension::Plugins/Show')
             ->where('plugin.actions', ['install'])
-            ->where('plugin.problems', fn ($problems) => collect($problems)->contains(fn (string $message): bool => str_contains($message, '^9.0'))));
+            ->where('plugin.problems', fn (mixed $problems) => collect($problems)->contains(fn (string $message): bool => str_contains($message, '^9.0'))));
 
         app(PluginManager::class)->install('fixture.base');
         app(PluginManager::class)->enable('fixture.base');
@@ -229,7 +229,7 @@ describe('quản lý plugin trên Admin', function () {
 
         $this->get('/admin/plugins')->assertInertia(fn (Assert $page) => $page->where('plugins.3.has_settings', true));
         $this->get('/admin/settings')->assertInertia(fn (Assert $page) => $page
-            ->where('plugins', fn ($cards) => collect($cards)->contains(fn (array $card): bool => $card['namespace'] === 'fixture.greeting'
+            ->where('plugins', fn (mixed $cards) => collect($cards)->contains(fn (array $card): bool => $card['namespace'] === 'fixture.greeting'
                 && $card['title'] === 'fixture.greeting'
                 && $card['url'] === route('admin.settings.show', 'fixture.greeting')
                 && $card['count'] === 1

@@ -171,7 +171,7 @@ it('lặp slide kiểm tra ảnh từng mục, bỏ khoá lạ và theo dõi ả
 
     $this->put($url, $block([['media' => $image->id, 'title' => 'Mùa hè', 'unknown' => 'bỏ']]))->assertSessionHasNoErrors();
     $this->assertDatabaseHas('mediables', ['media_id' => $image->id, 'mediable_type' => 'storefront.builder', 'role' => 'home']);
-    $this->get($url)->assertInertia(fn ($page) => $page->where('blocks.0.config.slides.0', ['media' => $image->id, 'title' => 'Mùa hè']));
+    $this->get($url)->assertInertia(fn (mixed $page) => $page->where('blocks.0.config.slides.0', ['media' => $image->id, 'title' => 'Mùa hè']));
     $this->get('/')->assertSee('Mùa hè');
 });
 

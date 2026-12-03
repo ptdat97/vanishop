@@ -41,7 +41,7 @@ final class ProductLinkService
         }
 
         $current = $this->linkedProductIds($product->id)[$type->id] ?? [];
-        $new = array_values(array_diff($targets->map(fn ($id): int => (int) $id)->values()->all(), [...$current, $product->id]));
+        $new = array_values(array_diff($targets->map(fn (mixed $id): int => (int) $id)->values()->all(), [...$current, $product->id]));
         if (count($current) + count($new) > self::MAX_LINKS_PER_TYPE) {
             throw ValidationException::withMessages(['product_codes' => __('catalog::messages.too_many_links', ['max' => self::MAX_LINKS_PER_TYPE])]);
         }
@@ -119,8 +119,8 @@ final class ProductLinkService
             ->where('link_type_id', $type->id)
             ->when(
                 $oneWay,
-                fn ($query) => $query->where('root_product_id', $product->id),
-                fn ($query) => $query->whereNull('root_product_id')->whereHas('items', fn (Builder $items) => $items->where('product_id', $product->id)),
+                fn (Builder $query) => $query->where('root_product_id', $product->id),
+                fn (Builder $query) => $query->whereNull('root_product_id')->whereHas('items', fn (Builder $items) => $items->where('product_id', $product->id)),
             )
             ->orderBy('id')
             ->first();

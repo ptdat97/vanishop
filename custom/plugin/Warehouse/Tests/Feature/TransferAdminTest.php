@@ -20,7 +20,7 @@ beforeEach(function () {
         app(PluginManager::class)->enable(WarehouseServiceProvider::ID);
     });
     app()->register(WarehouseServiceProvider::class);
-    $this->data = fn ($location) => app(LocationRegistry::class)->find($location->id);
+    $this->data = fn (mixed $location) => app(LocationRegistry::class)->find($location->id);
     $this->brand = Brand::factory()->create();
     $this->product = T::product($this->brand->id, ['product_code' => 'LM-DR01']);
     [$this->s, $this->m] = P::variants($this->product);

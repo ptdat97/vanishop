@@ -97,7 +97,7 @@ final class CollectionService
             foreach ($products as $product) {
                 event(new ProductUpdated($product->id, $product->product_code));
             }
-            $this->listing->projectLater($products->pluck('id')->map(fn ($id): int => (int) $id)->all());
+            $this->listing->projectLater($products->pluck('id')->map(fn (mixed $id): int => (int) $id)->all());
         });
     }
 }

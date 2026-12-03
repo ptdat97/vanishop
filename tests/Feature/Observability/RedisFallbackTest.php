@@ -1,6 +1,7 @@
 <?php
 
 use App\Observability\AlertRules;
+use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -90,7 +91,7 @@ it('queue database (một web node): không lịch Horizon, không worker dự p
     $commands = function (): array {
         app()->forgetInstance(Schedule::class);
 
-        return array_map(fn ($event): string => (string) $event->command, app(Schedule::class)->events());
+        return array_map(fn (Event $event): string => (string) $event->command, app(Schedule::class)->events());
     };
 
     config(['queue.default' => 'database']);

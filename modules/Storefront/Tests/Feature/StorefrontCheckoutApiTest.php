@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
+use Modules\Customer\Contracts\Customers;
 use Modules\Extension\Facades\Hook;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Ordering\Events\OrderPlaced;
@@ -20,7 +21,7 @@ beforeEach(function () {
     $created = $this->postJson("{$this->api}/carts", [], $this->headers)->assertCreated();
     $this->cart = $created->json('data.id');
     $this->cartHeaders = [...$this->headers, 'X-Vani-Cart-Token' => $created->json('meta.token')];
-    $this->add = fn ($variant, int $quantity) => $this->postJson("{$this->api}/carts/{$this->cart}/lines", ['variant_id' => $variant->id, 'quantity' => $quantity], $this->cartHeaders)->assertOk();
+    $this->add = fn (mixed $variant, int $quantity) => $this->postJson("{$this->api}/carts/{$this->cart}/lines", ['variant_id' => $variant->id, 'quantity' => $quantity], $this->cartHeaders)->assertOk();
     $this->quote = fn (array $body = []) => $this->postJson("{$this->api}/checkout/{$this->cart}/quote", $body, $this->cartHeaders);
     $this->vouchers = fn (array $codes) => $this->putJson("{$this->api}/carts/{$this->cart}/vouchers", ['voucher_codes' => $codes], $this->cartHeaders);
     $this->place = fn (array $body, string $key = 'order-key-0001') => $this->postJson("{$this->api}/checkout/{$this->cart}/orders", $body, [...$this->cartHeaders, 'Idempotency-Key' => $key]);
@@ -147,7 +148,7 @@ it('giỏ có dòng thiếu hàng → 422 cart_not_ready, không tạo đơn (tr
 
 it('báo giá theo điện thoại nhận ra mã đã hết lượt của khách vãng lai, số khác vẫn được giảm', function () {
     $promotion = C::promotion(['usage_limit_per_customer' => 1], ['LAN1' => null]);
-    $customerId = app(\Modules\Customer\Contracts\Customers::class)->resolveForCheckout('0912345678', 'Lan', null);
+    $customerId = app(Customers::class)->resolveForCheckout('0912345678', 'Lan', null);
     DB::table('promotion_customer_usages')->insert(['promotion_id' => $promotion->id, 'customer_id' => $customerId, 'used_count' => 1]);
     ($this->add)($this->s, 1);
     ($this->vouchers)(['LAN1'])->assertOk();
@@ -191,7 +192,7 @@ it('validate liên hệ, địa chỉ, thanh toán; plugin chặn qua hook', fun
         ->assertStatus(422)->assertJsonPath('error.code', 'checkout.invalid');
     expect(collect($response->json('error.details.issues'))->pluck('field')->all())->toContain('contact.phone', 'shipping_address.ward_code', 'payment_method');
 
-    Hook::onValidate('vani.checkout.after_validate', fn ($request, $totals) => $totals->grandTotal->amount < 500_000 ? ['Đơn COD tối thiểu 500.000 ₫.'] : []);
+    Hook::onValidate('vani.checkout.after_validate', fn (mixed $request, mixed $totals) => $totals->grandTotal->amount < 500_000 ? ['Đơn COD tối thiểu 500.000 ₫.'] : []);
     ($this->place)(C::orderPayload(['expected_total' => 330_000]), 'order-key-0003')
         ->assertStatus(422)->assertJsonPath('error.message', 'Đơn COD tối thiểu 500.000 ₫.');
 });
@@ -209,7 +210,7 @@ it('lỗi sau khi đã giữ hàng (listener vani.order.after_create hỏng) →
     ($this->add)($this->m, 1);
     $total = ($this->quote)()->assertOk()->json('data.total.amount');
     $state = fn (): array => [
-        'levels' => DB::table('stock_levels')->orderBy('id')->get(['variant_id', 'on_hand', 'reserved'])->map(fn ($row): array => (array) $row)->all(),
+        'levels' => DB::table('stock_levels')->orderBy('id')->get(['variant_id', 'on_hand', 'reserved'])->map(fn (mixed $row): array => (array) $row)->all(),
         'reservations' => DB::table('stock_reservations')->count(),
         'movements' => DB::table('stock_movements')->count(),
         'orders' => Order::query()->withoutGlobalScopes()->count(),
@@ -230,7 +231,7 @@ it('lỗi sau khi đã giữ hàng (listener vani.order.after_create hỏng) →
 
     $failing = false;
     ($this->place)(C::orderPayload(['expected_total' => $total]))->assertCreated();
-    $reserved = fn ($variant): int => (int) DB::table('stock_levels')->where('variant_id', $variant->id)->value('reserved');
+    $reserved = fn (mixed $variant): int => (int) DB::table('stock_levels')->where('variant_id', $variant->id)->value('reserved');
     expect(Order::query()->withoutGlobalScopes()->count())->toBe(1)
         ->and($reserved($this->s))->toBe(2)
         ->and($reserved($this->m))->toBe(1);

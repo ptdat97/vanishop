@@ -106,7 +106,7 @@ final class CampaignService implements Campaigns
      */
     public function priceListIds(Campaign $campaign): array
     {
-        return DB::table('campaign_price_lists')->where('campaign_id', $campaign->id)->orderBy('price_list_id')->pluck('price_list_id')->map(fn ($id): int => (int) $id)->all();
+        return DB::table('campaign_price_lists')->where('campaign_id', $campaign->id)->orderBy('price_list_id')->pluck('price_list_id')->map(fn (mixed $id): int => (int) $id)->all();
     }
 
     /**
@@ -124,7 +124,7 @@ final class CampaignService implements Campaigns
 
         return new CampaignUsage(
             campaignId: $campaign->id,
-            promotionOrderIds: (clone $usages)->distinct()->pluck('order_id')->map(fn ($id): int => (int) $id)->values()->all(),
+            promotionOrderIds: (clone $usages)->distinct()->pluck('order_id')->map(fn (mixed $id): int => (int) $id)->values()->all(),
             promotionDiscount: (int) (clone $usages)->sum('discount_amount'),
             usages: (clone $usages)->count(),
             priceListCodes: array_values(array_map(fn (array $list): string => $list['code'], $this->priceLists->describe($listIds))),
@@ -222,7 +222,7 @@ final class CampaignService implements Campaigns
 
     public function ids(string $owner): array
     {
-        return Campaign::query()->where('managed_by', $owner)->whereNotNull('managed_key')->pluck('id', 'managed_key')->map(fn ($id): int => (int) $id)->all();
+        return Campaign::query()->where('managed_by', $owner)->whereNotNull('managed_key')->pluck('id', 'managed_key')->map(fn (mixed $id): int => (int) $id)->all();
     }
 
     /** Campaign của plugin (`sync`): chỉ plugin sửa, Admin chỉ xem. */

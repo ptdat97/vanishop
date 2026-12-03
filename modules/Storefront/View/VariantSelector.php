@@ -44,7 +44,7 @@ final class VariantSelector
                 $valuesById[$option['code']][$value['id']] = $value;
             }
         }
-        $images = fn (array $variant): array => collect((array) ($variant['media']['image_ids'] ?? []))->map(fn ($id) => $gallery->get($id))->filter()->values()->all();
+        $images = fn (array $variant): array => collect((array) ($variant['media']['image_ids'] ?? []))->map(fn (mixed $id) => $gallery->get($id))->filter()->values()->all();
         $hidePrice = ! empty($product['price_hidden']);
         $sku = fn (array $variant, string $label): array => [
             'id' => (int) $variant['id'], 'sku' => (string) $variant['sku'], 'label' => $label !== '' ? $label : (string) $variant['sku'],

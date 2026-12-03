@@ -48,7 +48,7 @@ beforeEach(function () {
 
     $this->reserve = fn (string $key, int $quantity) => app(InventoryReservation::class)->reserve(new ReservationRequest($key, [new ReservationLine($this->s->id, $quantity)]));
     $this->ats = fn () => app(AvailabilityReader::class)->forVariants([$this->s->id, $this->m->id]);
-    $this->level = fn ($location) => DB::table('stock_levels')->where('location_id', $location->id)->where('variant_id', $this->s->id)->first();
+    $this->level = fn (mixed $location) => DB::table('stock_levels')->where('location_id', $location->id)->where('variant_id', $this->s->id)->first();
 });
 
 it('hết hàng thật vẫn bán được tới hạn mức ở kho bù tồn; vượt hạn mức thì báo hết; huỷ đơn trả suất', function () {

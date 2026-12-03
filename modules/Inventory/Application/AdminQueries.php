@@ -28,8 +28,8 @@ final class AdminQueries
     public function receipts(string $search, ?string $status, int $perPage): LengthAwarePaginator
     {
         return StockReceipt::query()->with('location:id,code,name')->withCount('lines')->withSum('lines', 'quantity')
-            ->when($search !== '', fn ($query) => $query->where(fn (Builder $match) => $match->where('number', 'like', '%'.addcslashes($search, '%_\\').'%')->orWhere('supplier', 'like', '%'.addcslashes($search, '%_\\').'%')))
-            ->when($status !== null, fn ($query) => $query->where('status', $status))
+            ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $match) => $match->where('number', 'like', '%'.addcslashes($search, '%_\\').'%')->orWhere('supplier', 'like', '%'.addcslashes($search, '%_\\').'%')))
+            ->when($status !== null, fn (Builder $query) => $query->where('status', $status))
             ->orderByDesc('id')
             ->paginate($perPage)
             ->withQueryString();
@@ -53,7 +53,7 @@ final class AdminQueries
     public function counts(?string $status, int $perPage): LengthAwarePaginator
     {
         return StockCount::query()->with('location:id,code,name')->withCount('lines')
-            ->when($status !== null, fn ($query) => $query->where('status', $status))
+            ->when($status !== null, fn (Builder $query) => $query->where('status', $status))
             ->orderByDesc('id')
             ->paginate($perPage)
             ->withQueryString();

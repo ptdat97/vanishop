@@ -25,7 +25,7 @@ final class PricedVariants implements VariantUsage
     {
         return DB::table('prices')->join('price_lists', 'price_lists.id', '=', 'prices.price_list_id')
             ->whereIn('prices.variant_id', $variantIds)->where('price_lists.code', '!=', ListPriceSync::BASE_CODE)
-            ->distinct()->pluck('prices.variant_id')->map(fn ($id): int => (int) $id)->all();
+            ->distinct()->pluck('prices.variant_id')->map(fn (mixed $id): int => (int) $id)->all();
     }
 
     public function release(array $variantIds): void

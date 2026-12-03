@@ -20,11 +20,11 @@ final class VnPaySigner
      */
     public function query(array $params): string
     {
-        $params = array_filter($params, fn ($value, $key): bool => str_starts_with((string) $key, 'vnp_')
+        $params = array_filter($params, fn (mixed $value, mixed $key): bool => str_starts_with((string) $key, 'vnp_')
             && ! in_array($key, ['vnp_SecureHash', 'vnp_SecureHashType'], true) && $value !== null && $value !== '', ARRAY_FILTER_USE_BOTH);
         ksort($params);
 
-        return implode('&', array_map(fn ($key, $value): string => urlencode((string) $key).'='.urlencode((string) $value), array_keys($params), $params));
+        return implode('&', array_map(fn (mixed $key, mixed $value): string => urlencode((string) $key).'='.urlencode((string) $value), array_keys($params), $params));
     }
 
     /**
@@ -50,7 +50,7 @@ final class VnPaySigner
      */
     public function signPipe(array $values): string
     {
-        return hash_hmac('sha512', implode('|', array_map(fn ($value): string => (string) $value, $values)), $this->secret);
+        return hash_hmac('sha512', implode('|', array_map(fn (mixed $value): string => (string) $value, $values)), $this->secret);
     }
 
     /**

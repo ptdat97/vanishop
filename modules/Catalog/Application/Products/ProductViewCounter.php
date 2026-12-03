@@ -133,14 +133,14 @@ final class ProductViewCounter implements ProductViewStatistics
 
         return DB::table('product_view_stats')->whereIn('product_id', $productIds)->where('hour', '>=', $this->since($days))
             ->groupBy('product_id')->selectRaw('product_id, sum(views) as total')->pluck('total', 'product_id')
-            ->map(fn ($total): int => (int) $total)->all();
+            ->map(fn (mixed $total): int => (int) $total)->all();
     }
 
     public function top(int $days = 30, int $limit = 10): array
     {
         return DB::table('product_view_stats')->where('hour', '>=', $this->since($days))
             ->groupBy('product_id')->selectRaw('product_id, sum(views) as total')->orderByDesc('total')->limit(max(1, $limit))
-            ->pluck('total', 'product_id')->map(fn ($total): int => (int) $total)->all();
+            ->pluck('total', 'product_id')->map(fn (mixed $total): int => (int) $total)->all();
     }
 
     private function since(int $days): string

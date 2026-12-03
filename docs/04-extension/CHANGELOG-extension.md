@@ -6,6 +6,18 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.141 — 2026-12-03 · Extension API 1.65.0 (không đổi)
+
+Đợt bảo trì L97, không đổi hành vi. Type coverage 97,4% → **100%** (`app/`, `modules/`, `custom/plugin/`, test).
+
+- Tham số closure có kiểu:
+  - Closure query (`when`, subquery `whereExists`): `Illuminate\Contracts\Database\Query\Builder`. Ràng buộc eager-load gọi `with()`: `Illuminate\Contracts\Database\Eloquent\Builder`.
+  - Binding container: `Illuminate\Contracts\Foundation\Application`. Callback `chunk`/`chunkById`: `Illuminate\Support\Collection`.
+  - Slot `vani.admin.order.sidebar|timeline`: `OrderDetail`.
+  - Giá trị lấy từ mảng, collection hay kết quả hook mà kiểu chỉ có ở PHPDoc (closure tự kiểm `is_string`, `!== null`, ép kiểu): `mixed`, không đổi hành vi.
+- `ResilientRedisStore`: các method override có kiểu trả về (`bool`, `int|bool`, `array`, `Lock`; `connection(): object` vì `Redis\Factory` chỉ hứa kiểu trong PHPDoc).
+- Plugin tăng patch version: `vani.bundles` 1.5.2, `vani.cms` 1.9.6, `vani.cost-price` 1.1.3, `vani.lookbook` 1.3.4, `vani.pricing-campaign` 0.1.11, `vani.promotion-rules` 0.5.3, `vani.size-chart` 1.2.4, `vani.tracking-pixels` 1.1.2, `vani.vietqr` 0.2.3, `vani.vnpay` 1.1.3, `vani.warehouse` 1.1.5, `vani.wishlist` 1.5.5, `vani.zalo-zns` 0.1.3.
+
 ## 0.5.140 — 2026-12-03 · Extension API 1.65.0 (không đổi)
 
 Đợt bảo trì L97, không đổi hành vi. Type coverage 95,5% → 97,4% (đạt cổng CI `--min=97`).

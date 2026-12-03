@@ -24,7 +24,7 @@ final class Wishlists
      */
     public function ids(int $customerId): array
     {
-        return WishlistItem::query()->where('customer_id', $customerId)->orderByDesc('id')->pluck('product_id')->map(fn ($id): int => (int) $id)->all();
+        return WishlistItem::query()->where('customer_id', $customerId)->orderByDesc('id')->pluck('product_id')->map(fn (mixed $id): int => (int) $id)->all();
     }
 
     public function remove(int $customerId, int $productId): void

@@ -61,7 +61,7 @@ it('nhân bản: bản nháp với mã/tên mới, cùng phân loại, thuộc t
         ->and($copies->pluck('sku')->every(fn (string $sku): bool => str_starts_with($sku, 'DAM02-')))->toBeTrue()
         ->and($copies[1])->weight_gram->toBe(350)->barcode->toBeNull()
         ->and($copies[0]->gallery()->value('media_id'))->toBe($this->media->id)
-        ->and(DB::table('prices')->whereIn('variant_id', $copies->pluck('id'))->orderBy('variant_id')->get(['amount', 'compare_at_amount'])->map(fn ($row): array => [(int) $row->amount, $row->compare_at_amount === null ? null : (int) $row->compare_at_amount])->all())
+        ->and(DB::table('prices')->whereIn('variant_id', $copies->pluck('id'))->orderBy('variant_id')->get(['amount', 'compare_at_amount'])->map(fn (mixed $row): array => [(int) $row->amount, $row->compare_at_amount === null ? null : (int) $row->compare_at_amount])->all())
         ->toBe([[500_000, 650_000], [520_000, null]])
         ->and(PriceHistory::query()->whereIn('variant_id', $copies->pluck('id'))->count())->toBe(2)
         ->and(DB::table('stock_levels')->whereIn('variant_id', $copies->pluck('id'))->sum('on_hand'))->toEqual(0);

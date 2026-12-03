@@ -29,7 +29,7 @@ final class OnlineLocations
             ->orderByDesc('priority')
             ->orderBy('id')
             ->pluck('id')
-            ->map(fn ($id): int => (int) $id)
+            ->map(fn (mixed $id): int => (int) $id)
             ->all();
     }
 

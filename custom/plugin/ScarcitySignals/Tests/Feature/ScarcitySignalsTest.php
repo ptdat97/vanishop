@@ -25,7 +25,7 @@ beforeEach(function () {
     app()->register(ScarcitySignalsServiceProvider::class);
     Cache::flush();
     $this->sold = [];
-    app()->instance(OrderStatistics::class, Mockery::mock(OrderStatistics::class, fn ($mock) => $mock->shouldReceive('confirmedQuantitiesByProduct')->andReturnUsing(fn () => $this->sold)));
+    app()->instance(OrderStatistics::class, Mockery::mock(OrderStatistics::class, fn (mixed $mock) => $mock->shouldReceive('confirmedQuantitiesByProduct')->andReturnUsing(fn () => $this->sold)));
     $this->set = fn (array $values) => T::seed(function () use ($values) {
         foreach ($values as $key => $value) {
             app(Settings::class)->set(ScarcitySignalsServiceProvider::ID, $key, $value);

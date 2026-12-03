@@ -180,7 +180,7 @@ it('cửa hàng chưa có kho: trang tồn cảnh báo, nút tạo Kho chính; l
     T::seed(fn () => Location::query()->delete());
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'inventory.view', 'inventory.locations.manage'])->create(), 'staff');
 
-    $this->get($this->stockUrl)->assertInertia(fn (Assert $page) => $page->where('warnings.no_location', true)->where('urls.default_location', fn ($url) => $url !== null));
+    $this->get($this->stockUrl)->assertInertia(fn (Assert $page) => $page->where('warnings.no_location', true)->where('urls.default_location', fn (mixed $url) => $url !== null));
     $this->post("{$this->stockUrl}/default-location")->assertSessionHas('success');
     $location = T::seed(fn () => Location::query()->sole());
     expect($location->only(['code', 'name', 'ships_online_orders', 'accepts_returns', 'stock_authority', 'status']))
@@ -330,7 +330,7 @@ it('cửa hàng lớn (6.000 biến thể): lưới tồn, Tổng quan, "chọn 
         ->assertSessionHasNoErrors()->assertSessionHas('success', fn (string $message) => str_contains($message, (string) ($total - 1)));
     parse_str((string) parse_url((string) $response->headers->get('Location'), PHP_URL_QUERY), $query);
     expect(DB::table('stock_levels')->where('location_id', $this->hn->id)->where('safety_stock', 1)->count())->toBe($total - 1);
-    $this->get("{$this->stockUrl}?run={$query['run']}")->assertOk()->assertInertia(fn ($page) => $page->where('bulkRun.url', route('admin.inventory.stock.runs.show', ['run' => $query['run']])));
+    $this->get("{$this->stockUrl}?run={$query['run']}")->assertOk()->assertInertia(fn (mixed $page) => $page->where('bulkRun.url', route('admin.inventory.stock.runs.show', ['run' => $query['run']])));
     $this->getJson(route('admin.inventory.stock.runs.show', ['run' => $query['run']]))->assertOk()
         ->assertJsonPath('data.finished', true)->assertJsonPath('data.progress', 100)
         ->assertJsonPath('data.counts.updated', $total - 1)->assertJsonPath('data.failed_jobs', 0);

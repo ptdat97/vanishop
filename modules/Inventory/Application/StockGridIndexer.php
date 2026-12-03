@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Inventory\Application;
 
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Contracts\Data\VariantIndexRows;
 use Modules\Catalog\Contracts\VariantDirectory;
@@ -31,7 +32,7 @@ final class StockGridIndexer
     {
         foreach (array_chunk(array_values(array_unique($productIds)), self::CHUNK) as $chunk) {
             $byProduct = $this->variants->ofProducts($chunk);
-            $old = DB::table('stock_grid_index')->whereIn('product_id', $chunk)->pluck('variant_id')->map(fn ($id): int => (int) $id)->all();
+            $old = DB::table('stock_grid_index')->whereIn('product_id', $chunk)->pluck('variant_id')->map(fn (mixed $id): int => (int) $id)->all();
             $rows = [];
             $options = [];
             foreach (VariantIndexRows::from($byProduct) as $row) {
@@ -81,8 +82,8 @@ final class StockGridIndexer
     public function syncAllSellable(): int
     {
         $count = 0;
-        DB::table('stock_grid_index')->select('variant_id')->orderBy('variant_id')->chunkById(self::CHUNK * 4, function ($rows) use (&$count): void {
-            $this->syncSellable($rows->pluck('variant_id')->map(fn ($id): int => (int) $id)->all());
+        DB::table('stock_grid_index')->select('variant_id')->orderBy('variant_id')->chunkById(self::CHUNK * 4, function (Collection $rows) use (&$count): void {
+            $this->syncSellable($rows->pluck('variant_id')->map(fn (mixed $id): int => (int) $id)->all());
             $count += $rows->count();
         }, 'variant_id');
 

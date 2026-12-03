@@ -60,7 +60,7 @@ final class StockAvailability implements AvailabilityReader
             ->get(['stock_levels.variant_id', 'stock_levels.location_id', 'stock_levels.on_hand', 'stock_levels.reserved', 'stock_levels.safety_stock']);
 
         $topUpLocation = $this->locations->topUpLocation();
-        $allowances = $topUpLocation === null ? [] : array_map(fn ($allowance): int => $allowance->limit, $this->backorders->allowances($variantIds));
+        $allowances = $topUpLocation === null ? [] : array_map(fn (mixed $allowance): int => $allowance->limit, $this->backorders->allowances($variantIds));
         $standard = array_fill_keys($variantIds, 0);
         $backorderCounted = [];
         foreach ($rows as $row) {

@@ -101,12 +101,12 @@ final class ProductFile
         $statusLabels = (array) __('catalog::labels.product_status');
 
         Product::query()->withoutGlobalScopes()->with(['translations', 'brand', 'categories', 'options', ...VariantOptions::relations('variants.')])
-            ->when($productIds !== null, fn ($query) => $query->whereKey($productIds))
+            ->when($productIds !== null, fn (Builder $query) => $query->whereKey($productIds))
             ->orderBy('product_code')
             ->chunk(200, function (Collection $products) use (&$rows, $fields, $statusLabels): void {
                 $types = OptionType::query()->with('translations')->get()->keyBy('id');
                 // Cột của module/plugin: một lần cho cả lô (không N+1 theo sản phẩm).
-                $values = $this->fieldValues($fields, 0, $products->flatMap(fn (Product $product) => $product->variants->pluck('id'))->map(fn ($id): int => (int) $id)->all());
+                $values = $this->fieldValues($fields, 0, $products->flatMap(fn (Product $product) => $product->variants->pluck('id'))->map(fn (mixed $id): int => (int) $id)->all());
                 foreach ($products as $product) {
                     /** @var Product $product */
                     $variants = $product->variants->sortBy(fn (Variant $variant): string => VariantOptions::sortKey($variant))->values();
@@ -341,7 +341,7 @@ final class ProductFile
             $type === null ? $errors[] = __('catalog::messages.import_option_type_missing', ['name' => $name]) : $types[$index] = $type;
         }
         $typeIds = array_map(fn (OptionType $type): int => $type->id, array_values($types));
-        $currentTypes = $product?->options->pluck('option_type_id')->map(fn ($id): int => (int) $id)->all() ?? [];
+        $currentTypes = $product?->options->pluck('option_type_id')->map(fn (mixed $id): int => (int) $id)->all() ?? [];
         if ($product !== null && $product->variants->isNotEmpty() && $typeIds !== [] && $currentTypes !== [] && array_diff($currentTypes, $typeIds) + array_diff($typeIds, $currentTypes) !== []) {
             $errors[] = __('catalog::messages.import_axes_locked');
         }
@@ -398,7 +398,7 @@ final class ProductFile
                     continue;
                 }
                 $value = $this->fieldValue($field['field'], $field['raw']);
-                if ($value === null || Validator::make(['v' => $value], ['v' => array_map(fn ($rule) => $rule === 'required' ? 'nullable' : $rule, $field['field']->rules())])->fails()) {
+                if ($value === null || Validator::make(['v' => $value], ['v' => array_map(fn (mixed $rule) => $rule === 'required' ? 'nullable' : $rule, $field['field']->rules())])->fails()) {
                     $errors[] = __('catalog::messages.import_field_invalid', ['line' => $line, 'field' => $field['header']]);
 
                     continue;
@@ -433,7 +433,7 @@ final class ProductFile
                 $current = $this->products->inputFor($product);
                 $translations = $current->translations;
                 $locale = StoreLocale::default();
-                $translations[$locale] = array_replace($translations[$locale] ?? [], array_filter(['name' => $plan['name'], 'description' => $plan['description']], fn ($value): bool => $value !== null));
+                $translations[$locale] = array_replace($translations[$locale] ?? [], array_filter(['name' => $plan['name'], 'description' => $plan['description']], fn (mixed $value): bool => $value !== null));
                 $categoryIds = $plan['category_ids'] ?? $current->categoryIds;
                 $product = $this->products->update($product, new ProductInput(
                     productCode: $current->productCode, slug: $current->slug, status: $plan['status'] ?? $current->status, translations: $translations,
@@ -452,7 +452,7 @@ final class ProductFile
                     }
                 }
                 $product->load('optionValues');
-                $current = $product->optionValues->pluck('option_value_id')->map(fn ($id): int => (int) $id)->all();
+                $current = $product->optionValues->pluck('option_value_id')->map(fn (mixed $id): int => (int) $id)->all();
                 $typeOf = OptionValue::query()->whereIn('id', $current)->pluck('option_type_id', 'id');
                 $this->options->syncAxes($product, array_map(fn (int $typeId): array => [
                     'option_type_id' => $typeId,
@@ -467,7 +467,7 @@ final class ProductFile
             $updated = false;
             foreach ($variants as $variant) {
                 $valueIds = array_map('intval', array_column($variant['values'], 'id'));
-                $data = array_filter(['sku' => $variant['sku'], 'barcode' => $variant['barcode'], 'weight_gram' => $variant['weight'] === '' ? null : (int) $variant['weight']], fn ($value): bool => $value !== null && $value !== '');
+                $data = array_filter(['sku' => $variant['sku'], 'barcode' => $variant['barcode'], 'weight_gram' => $variant['weight'] === '' ? null : (int) $variant['weight']], fn (mixed $value): bool => $value !== null && $value !== '');
                 $model = $variant['variant_id'] === null ? null : Variant::query()->find($variant['variant_id']);
                 if ($model === null) {
                     $model = $this->options->createVariant($product, $valueIds, $data);
@@ -624,7 +624,7 @@ final class ProductFile
         }
         $skus = array_values(array_unique(array_filter(array_map(fn (Closure $cell): string => Str::upper($cell('sku')), $cells))));
         foreach (array_chunk($skus, 1000) as $chunk) {
-            $this->memo['sku_owners'] += Variant::query()->whereIn('sku', $chunk)->pluck('product_id', 'sku')->map(fn ($id): int => (int) $id)->all();
+            $this->memo['sku_owners'] += Variant::query()->whereIn('sku', $chunk)->pluck('product_id', 'sku')->map(fn (mixed $id): int => (int) $id)->all();
         }
         $barcodes = array_values(array_unique(array_filter(array_map(fn (Closure $cell): string => $cell('barcode'), $cells))));
         foreach (array_chunk($barcodes, 1000) as $chunk) {

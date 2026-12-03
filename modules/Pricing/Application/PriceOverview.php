@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Pricing\Application;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Extension\Facades\Hook;
 use Modules\Pricing\Domain\PriceListType;
@@ -61,14 +62,14 @@ final class PriceOverview
         // SKU đang bán chưa có giá niêm yết — đếm bằng SQL trên read model SKU (db-refactor L55).
         $base = PriceList::query()->where('code', 'base')->value('id');
         $missing = $this->search->matching()->where('i.status', 'active')
-            ->when($base !== null, fn ($query) => $query->whereNotExists(fn ($prices) => $prices->selectRaw('1')->from('prices as p')
+            ->when($base !== null, fn (Builder $query) => $query->whereNotExists(fn (Builder $prices) => $prices->selectRaw('1')->from('prices as p')
                 ->whereColumn('p.variant_id', 'i.variant_id')->where('p.price_list_id', $base)->where('p.min_qty', 1)));
         $count = (clone $missing)->count();
-        $found = $this->variants->find($this->search->ordered($missing)->limit(self::SAMPLES)->pluck('i.variant_id')->map(fn ($id): int => (int) $id)->all());
+        $found = $this->variants->find($this->search->ordered($missing)->limit(self::SAMPLES)->pluck('i.variant_id')->map(fn (mixed $id): int => (int) $id)->all());
 
         return [
             'count' => $count,
-            'samples' => array_values(array_map(fn ($variant): array => ['sku' => $variant->sku, 'product' => $variant->productName, 'product_id' => $variant->productId], $found)),
+            'samples' => array_values(array_map(fn (mixed $variant): array => ['sku' => $variant->sku, 'product' => $variant->productName, 'product_id' => $variant->productId], $found)),
         ];
     }
 

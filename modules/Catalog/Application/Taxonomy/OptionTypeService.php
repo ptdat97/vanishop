@@ -51,7 +51,7 @@ final class OptionTypeService
     public function usage(): array
     {
         $count = fn (string $table, string $column): array => DB::table($table)->select($column, DB::raw('count(*) as total'))->groupBy($column)
-            ->pluck('total', $column)->mapWithKeys(fn ($total, $id): array => [(int) $id => (int) $total])->all();
+            ->pluck('total', $column)->mapWithKeys(fn (mixed $total, mixed $id): array => [(int) $id => (int) $total])->all();
 
         return ['types' => $count('product_options', 'option_type_id'), 'values' => $count('product_option_values', 'option_value_id')];
     }

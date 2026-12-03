@@ -155,9 +155,9 @@ final class StockController
         return [
             'q' => trim((string) ($input['q'] ?? '')), 'product' => trim((string) ($input['product'] ?? '')),
             'filter' => in_array($filter, StockGrid::FILTERS, true) ? $filter : 'all',
-            'options' => array_filter(array_map(fn ($code): string => trim(is_scalar($code) ? (string) $code : ''), array_slice((array) ($input['opt'] ?? $input['options'] ?? []), 0, 3, true)), fn (string $code): bool => $code !== '' && mb_strlen($code) <= 32),
+            'options' => array_filter(array_map(fn (mixed $code): string => trim(is_scalar($code) ? (string) $code : ''), array_slice((array) ($input['opt'] ?? $input['options'] ?? []), 0, 3, true)), fn (string $code): bool => $code !== '' && mb_strlen($code) <= 32),
             // Bộ lọc của plugin (EP v3 X1): `plugin:key` => giá trị.
-            'ext' => array_filter((array) ($input['ext'] ?? []), fn ($value): bool => is_string($value) && $value !== ''),
+            'ext' => array_filter((array) ($input['ext'] ?? []), fn (mixed $value): bool => is_string($value) && $value !== ''),
         ];
     }
 

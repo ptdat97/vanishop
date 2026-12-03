@@ -102,7 +102,7 @@ beforeEach(function () {
             ['values' => [$this->black->id], 'enabled' => true, 'status' => 'active', 'sku' => 'LM-CVT-BLK', 'fields' => ['pricing' => ['price' => 300_000]]],
         ]])->assertSessionHasNoErrors();
 
-        return T::seed(fn () => Variant::query()->pluck('id', 'sku')->map(fn ($id): int => (int) $id)->all());
+        return T::seed(fn () => Variant::query()->pluck('id', 'sku')->map(fn (mixed $id): int => (int) $id)->all());
     };
     $this->collapse = fn (int $keep) => ($this->put)(['axes' => [], 'collapse_to' => $keep, 'cells' => [
         ['values' => [], 'enabled' => true, 'status' => 'active', 'sku' => 'LM-CVT', 'fields' => ['pricing' => ['price' => 280_000]]],
@@ -229,5 +229,5 @@ it('tắt ô ma trận: SKU chỉ có giữ hàng đã nhả hoặc nằm trong 
         ['values' => [$this->black->id], 'enabled' => false, 'status' => 'active', 'sku' => 'LM-CVT-BLK', 'fields' => []],
     ]])->assertSessionHasNoErrors();
 
-    expect(T::seed(fn () => Variant::query()->orderBy('id')->pluck('status')->map(fn ($status) => $status->value)->all()))->toBe(['inactive', 'inactive']);
+    expect(T::seed(fn () => Variant::query()->orderBy('id')->pluck('status')->map(fn (mixed $status) => $status->value)->all()))->toBe(['inactive', 'inactive']);
 });

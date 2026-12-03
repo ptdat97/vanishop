@@ -163,7 +163,7 @@ describe('vai trò', function () {
         app(PermissionRegistry::class)->register('plugin.demo', 'Quyền của plugin');
 
         $this->actingAs($this->owner, 'staff')->get('/admin/staff/roles/create')
-            ->assertInertia(fn (Assert $page) => $page->component('Identity::Roles/Form')->where('groups', fn ($groups) => collect($groups)->contains('key', 'plugin')));
+            ->assertInertia(fn (Assert $page) => $page->component('Identity::Roles/Form')->where('groups', fn (mixed $groups) => collect($groups)->contains('key', 'plugin')));
         $this->post('/admin/staff/roles', ['code' => 'kho', 'name' => 'Kho', 'permissions' => ['*']])->assertSessionHasErrors('permissions.0');
         $this->post('/admin/staff/roles', ['code' => 'kho', 'name' => 'Kho', 'permissions' => ['admin.access', 'plugin.demo']])->assertSessionHasNoErrors();
         $role = Role::query()->where('code', 'kho')->sole();

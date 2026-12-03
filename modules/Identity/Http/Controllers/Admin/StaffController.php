@@ -50,7 +50,7 @@ final class StaffController
                     'name' => $member->name,
                     'email' => $member->email,
                     'status' => $member->status,
-                    'roles' => $member->roleAssignments->map(fn ($assignment): string => $assignment->role->name)->unique()->values()->all(),
+                    'roles' => $member->roleAssignments->map(fn (mixed $assignment): string => $assignment->role->name)->unique()->values()->all(),
                     'last_login_at' => $member->last_login_at?->toIso8601String(),
                 ])->all(),
                 'current_page' => $staff->currentPage(),

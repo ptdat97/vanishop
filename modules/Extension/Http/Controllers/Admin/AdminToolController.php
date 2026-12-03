@@ -30,7 +30,7 @@ final class AdminToolController
             $fieldRules[(string) $field['key']] = ['nullable', 'string', 'max:255'];
         }
         $data = $request->validate(['file' => ['required', 'file', 'max:'.(int) $tool['maxKb'], 'extensions:'.$extensionsList], ...$fieldRules]);
-        $fields = array_map('strval', array_filter(array_diff_key($data, ['file' => true]), fn ($value): bool => $value !== null));
+        $fields = array_map('strval', array_filter(array_diff_key($data, ['file' => true]), fn (mixed $value): bool => $value !== null));
 
         try {
             $message = ($tool['handle'])($request->file('file'), $fields);

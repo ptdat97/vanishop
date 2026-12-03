@@ -14,6 +14,7 @@ use Modules\Promotion\Contracts\Data\AppliedPromotion;
 use Modules\Promotion\Contracts\Data\Eligibility;
 use Modules\Promotion\Contracts\Data\Ineligibility;
 use Modules\Promotion\Contracts\Data\PromotionContext;
+use Modules\Promotion\Contracts\Data\PromotionLine;
 use Modules\Promotion\Contracts\Data\PromotionResult;
 use Modules\Promotion\Contracts\Data\VoucherRejection;
 use Modules\Promotion\Contracts\ExplainsIneligibility;
@@ -384,7 +385,7 @@ final class PromotionEvaluator implements PromotionEngine
             'promotion_id' => $applied->promotionId, 'customer_id' => $customerId, 'used_count' => 0, 'created_at' => now(), 'updated_at' => now(),
         ]);
         $updated = DB::table('promotion_customer_usages')->where('promotion_id', $applied->promotionId)->where('customer_id', $customerId)
-            ->when($limit !== null, fn ($query) => $query->where('used_count', '<', (int) $limit))
+            ->when($limit !== null, fn (Builder $query) => $query->where('used_count', '<', (int) $limit))
             ->increment('used_count', 1, ['updated_at' => now()]);
         if ($updated === 0) {
             throw PromotionUnavailable::customerLimitReached($applied->name);
@@ -488,7 +489,7 @@ final class PromotionEvaluator implements PromotionEngine
     private function eligibility(int $promotionId, array $rules, PromotionContext $context, bool $cartContentOnly = false, ?array &$failure = null): ?Eligibility
     {
         $failure = null;
-        $eligibility = new Eligibility(array_map(fn ($line): int => $line->key, $context->lines));
+        $eligibility = new Eligibility(array_map(fn (PromotionLine $line): int => $line->key, $context->lines));
 
         foreach ($rules as $record) {
             $rule = $this->registry->rule($record['type']);

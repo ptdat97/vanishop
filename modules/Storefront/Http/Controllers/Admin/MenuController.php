@@ -58,8 +58,8 @@ final class MenuController
             ],
             'linkTypes' => $links->types(),
             // Nhãn hiện tại của link đã chọn (theo ngôn ngữ mặc định) và ảnh — để trình sửa hiển thị đúng đối tượng.
-            'linkLabels' => array_map(fn ($resolved): array => ['label' => $resolved->label, 'exists' => $resolved->exists], $links->resolveMany($targets, $locale)),
-            'images' => array_map(fn ($image): string => $image->urlFor(160), $media->find(array_values(array_unique($mediaIds)))),
+            'linkLabels' => array_map(fn (mixed $resolved): array => ['label' => $resolved->label, 'exists' => $resolved->exists], $links->resolveMany($targets, $locale)),
+            'images' => array_map(fn (mixed $image): string => $image->urlFor(160), $media->find(array_values(array_unique($mediaIds)))),
         ]);
     }
 

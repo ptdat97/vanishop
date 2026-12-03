@@ -69,9 +69,9 @@ final class ReplayService
         return DB::transaction(function () use ($query, $filter, $targetColumn, $restart, $box, $statuses, $timestampColumn): int {
             $records = $query
                 ->whereIn('status', array_map(fn (MessageStatus $status): string => $status->value, $statuses))
-                ->when(isset($filter['ids']), fn ($query) => $query->whereIn('id', $filter['ids'] ?? []))
-                ->when(($filter['target'] ?? '') !== '', fn ($query) => $query->where($targetColumn, $filter['target']))
-                ->when(isset($filter['since']), fn ($query) => $query->where($timestampColumn, '>=', $filter['since']))
+                ->when(isset($filter['ids']), fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->whereIn('id', $filter['ids'] ?? []))
+                ->when(($filter['target'] ?? '') !== '', fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->where($targetColumn, $filter['target']))
+                ->when(isset($filter['since']), fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->where($timestampColumn, '>=', $filter['since']))
                 ->orderBy('id')
                 ->limit(self::MAX_PER_CALL)
                 ->lockForUpdate()

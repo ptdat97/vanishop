@@ -34,7 +34,7 @@ final class ShippingCalculator implements TotalsCalculator
         $options = $this->options->for($context);
         $selected = $context->shippingMethod === null
             ? ($options[0] ?? null)
-            : (array_values(array_filter($options, fn ($option): bool => $option->code === $context->shippingMethod))[0] ?? null);
+            : (array_values(array_filter($options, fn (mixed $option): bool => $option->code === $context->shippingMethod))[0] ?? null);
 
         $context = $context->withShipping($selected, $options);
 

@@ -36,7 +36,7 @@ final class TotalsCalculatorContract
             it('không đổi dòng/tiền tệ; adjustment cùng tiền tệ; xác định', function () use ($calculator, $context): void {
                 $input = $context();
                 $output = $calculator()->calculate($input);
-                $shape = fn (TotalsContext $totals): array => array_map(fn ($line): array => [$line->key, $line->variantId, $line->quantity, $line->unitPrice->amount], $totals->lines);
+                $shape = fn (TotalsContext $totals): array => array_map(fn (mixed $line): array => [$line->key, $line->variantId, $line->quantity, $line->unitPrice->amount], $totals->lines);
 
                 expect($output)->toBeInstanceOf(TotalsContext::class)
                     ->and($output->currencyCode)->toBe($input->currencyCode)

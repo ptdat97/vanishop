@@ -334,7 +334,7 @@ it('COD: nhân viên ghi nhận đã thu tiền (shop tự giao) — cần quy�
     expect($payment->fresh()->status->value)->toBe('paid')
         ->and(($this->orderRow)()->payment_status)->toBe('cod_collected')
         ->and(DB::table('payment_transactions')->where('type', 'cod_collected')->pluck('gateway_transaction_id')->all())->toBe(["manual:{$payment->public_id}"]);
-    $this->get("{$base}/payments")->assertInertia(fn ($page) => $page->where('payments.0.can_collect', false)->where('payments.0.can_refund', true));
+    $this->get("{$base}/payments")->assertInertia(fn (mixed $page) => $page->where('payments.0.can_collect', false)->where('payments.0.can_refund', true));
 });
 
 it('COD: đơn đã huỷ thì không ghi nhận đã thu được; danh sách tìm theo số đơn', function () {
@@ -342,8 +342,8 @@ it('COD: đơn đã huỷ thì không ghi nhận đã thu được; danh sách t
     $order = ($this->orderRow)();
     $payment = Payment::query()->withoutGlobalScopes()->sole();
     $this->actingAs(T::staff(['admin.access', 'payments.view', 'payments.confirm']), 'staff');
-    $this->get("/admin/payment/payments?q={$order->number}")->assertInertia(fn ($page) => $page->has('payments', 1)->where('payments.0.can_collect', true)->where('payments.0.order_url', route('admin.orders.orders.show', ['order' => $order->id])));
-    $this->get('/admin/payment/payments?q=VN0000-999999')->assertInertia(fn ($page) => $page->has('payments', 0));
+    $this->get("/admin/payment/payments?q={$order->number}")->assertInertia(fn (mixed $page) => $page->has('payments', 1)->where('payments.0.can_collect', true)->where('payments.0.order_url', route('admin.orders.orders.show', ['order' => $order->id])));
+    $this->get('/admin/payment/payments?q=VN0000-999999')->assertInertia(fn (mixed $page) => $page->has('payments', 0));
     app(OrderCommands::class)->cancel($order->id, 'Khách đổi ý', 'staff');
 
     $this->post("/admin/payment/payments/{$payment->id}/collect", ['note' => 'x'])->assertSessionHasErrors('business');
@@ -359,7 +359,7 @@ it('hook vani.payment.before_refund (EP v3 X2): chặn hoàn tiền do nhân vi�
     $payment = Payment::query()->withoutGlobalScopes()->sole();
     $this->actingAs(T::staff(['admin.access', 'payments.view', 'payments.confirm', 'payments.refund']), 'staff');
     $this->post("/admin/payment/payments/{$payment->id}/collect", ['note' => 'thu tại quầy'])->assertSessionHasNoErrors();
-    Hook::onValidate('vani.payment.before_refund', fn ($view, $amount): array => $amount->amount > 100_000 ? ['Trên 100.000đ cần quản lý duyệt'] : []);
+    Hook::onValidate('vani.payment.before_refund', fn (mixed $view, mixed $amount): array => $amount->amount > 100_000 ? ['Trên 100.000đ cần quản lý duyệt'] : []);
 
     $this->post("/admin/payment/payments/{$payment->id}/refunds", ['amount' => 200_000, 'reason' => 'x', 'idempotency_key' => 'r1'])->assertSessionHasErrors(['business' => 'Chưa hoàn tiền được: Trên 100.000đ cần quản lý duyệt']);
     $this->post("/admin/payment/payments/{$payment->id}/refunds", ['amount' => 50_000, 'reason' => 'x', 'idempotency_key' => 'r2'])->assertSessionHasNoErrors();
@@ -378,7 +378,7 @@ it('RefundPayout (EP v3 X5): "Chuyển trả qua …" ghi nhận đã chuyển t
     $this->post("/admin/payment/payments/{$payment->id}/refunds", ['amount' => 50_000, 'reason' => 'x', 'idempotency_key' => 'r1'])->assertSessionHasNoErrors();
     $refund = DB::table('refunds')->sole();
 
-    $this->get('/admin/payment/payments')->assertInertia(fn ($page) => $page->where('payouts', [['code' => 'test-limited', 'label' => 'Chi thử có hạn mức']]));
+    $this->get('/admin/payment/payments')->assertInertia(fn (mixed $page) => $page->where('payouts', [['code' => 'test-limited', 'label' => 'Chi thử có hạn mức']]));
     $this->post("/admin/payment/refunds/{$refund->id}/payout/test-limited")->assertSessionHas('success', fn (string $message) => str_starts_with($message, 'Đã chuyển trả qua Chi thử có hạn mức (mã TEST-'));
 
     expect(DB::table('refunds')->value('status'))->toBe('completed')
@@ -400,7 +400,7 @@ it('RefundPayout: khoản hoàn đang được chuyển trả không gọi kênh
     DB::table('refunds')->where('id', $refund->id)->update(['status' => 'paying_out']);
 
     $this->post("/admin/payment/refunds/{$refund->id}/payout/test-limited")->assertSessionHasErrors('business');
-    $this->get('/admin/payment/payments')->assertInertia(fn ($page) => $page->where('refunds.0.paying_out', true));
+    $this->get('/admin/payment/payments')->assertInertia(fn (mixed $page) => $page->where('refunds.0.paying_out', true));
 
     $this->post("/admin/payment/refunds/{$refund->id}/complete", ['note' => 'Đã kiểm tra sao kê'])->assertSessionHasNoErrors();
     expect(DB::table('refunds')->value('status'))->toBe('completed');
@@ -415,7 +415,7 @@ it('hãng báo thu COD khác số tiền của đơn: không ghi nhận đã thu
     app(Payments::class)->collectCod($payment->order_id, 300_000, 'shipment:1');
 
     expect($payment->refresh()->status->value)->toBe('pending')
-        ->and(DB::table('reconciliation_entries')->get(['source', 'status', 'order_id', 'expected', 'actual'])->map(fn ($row) => (array) $row)->all())
+        ->and(DB::table('reconciliation_entries')->get(['source', 'status', 'order_id', 'expected', 'actual'])->map(fn (mixed $row) => (array) $row)->all())
         ->toBe([['source' => 'payment', 'status' => 'mismatch', 'order_id' => $payment->order_id, 'expected' => 330_000, 'actual' => 300_000]]);
 });
 

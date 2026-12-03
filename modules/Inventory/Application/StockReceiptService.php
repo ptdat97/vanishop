@@ -102,7 +102,7 @@ final class StockReceiptService
                 throw ValidationException::withMessages(['location_id' => __('inventory::messages.external_authority', ['authority' => $location->stock_authority])]);
             }
 
-            $quantities = $receipt->lines->mapWithKeys(fn ($line): array => [$line->variant_id => $line->quantity])->all();
+            $quantities = $receipt->lines->mapWithKeys(fn (mixed $line): array => [$line->variant_id => $line->quantity])->all();
             $records = $this->ledger->lock(array_map(fn (int $variantId): array => [$location->id, $variantId], array_keys($quantities)), createMissing: true);
             $reason = __('inventory::messages.receipt_reason', ['number' => $receipt->number]);
             foreach ($quantities as $variantId => $quantity) {

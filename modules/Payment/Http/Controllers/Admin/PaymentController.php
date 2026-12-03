@@ -55,7 +55,7 @@ final class PaymentController
         $refundOrders = $this->queries->paymentOrders($refunds->pluck('payment_id')->all());
         $reconciliation = app(ReconciliationLedger::class)->open(orderId: $orderId);
         $numbers = $orders->numbers(array_values(array_unique([
-            ...$payments->pluck('order_id')->map(fn ($id): int => (int) $id)->all(),
+            ...$payments->pluck('order_id')->map(fn (mixed $id): int => (int) $id)->all(),
             ...array_values($refundOrders),
             ...array_filter(array_column($reconciliation, 'order_id')),
         ])));
@@ -86,7 +86,7 @@ final class PaymentController
             'pagination' => ['page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'from' => $page->firstItem(), 'to' => $page->lastItem(), 'total' => $page->total(), 'per_page' => $page->perPage()],
             'perPageOptions' => self::PER_PAGE_OPTIONS,
             // EP v3 X5: kênh chuyển trả của plugin; dòng đối soát lệch chờ xử lý.
-            'payouts' => array_values(array_map(fn ($payout): array => ['code' => $payout->code(), 'label' => $payout->label()], $service->payouts())),
+            'payouts' => array_values(array_map(fn (mixed $payout): array => ['code' => $payout->code(), 'label' => $payout->label()], $service->payouts())),
             'reconciliationUrl' => route('admin.payment.reconciliation.bulk-resolve'),
             'reconciliation' => array_map(fn (array $entry): array => $entry + [
                 'order_number' => $numbers[$entry['order_id']] ?? null,
@@ -103,7 +103,7 @@ final class PaymentController
                 'refund' => Gate::allows('payments.refund'),
             ],
             // Cột/lọc/thao tác hàng loạt/công cụ tải file của plugin (EP v3 X1) — vd. nhập sao kê ngân hàng.
-            'extensions' => $screen->listProps('payment', $payments->pluck('id')->map(fn ($id): int => (int) $id)->all(), $extensionFilters),
+            'extensions' => $screen->listProps('payment', $payments->pluck('id')->map(fn (mixed $id): int => (int) $id)->all(), $extensionFilters),
         ]);
     }
 

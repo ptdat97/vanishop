@@ -131,9 +131,9 @@ it('danh sách: hiện số đơn (mở trang đơn), tìm theo số đơn hoặ
     $byOrder = $this->get('/admin/returns/returns?q='.strtolower($orderA->number));
     $byNumber = $this->get("/admin/returns/returns?q={$b->number}");
 
-    $byOrder->assertInertia(fn ($page) => $page->has('returns', 1)->where('returns.0.id', $a->id)->where('returns.0.order_number', $orderA->number)->where('returns.0.order_url', route('admin.orders.orders.show', ['order' => $orderA->id])));
-    $byNumber->assertInertia(fn ($page) => $page->has('returns', 1)->where('returns.0.id', $b->id));
-    $this->get('/admin/returns/returns?q=KHONG-CO')->assertInertia(fn ($page) => $page->has('returns', 0));
+    $byOrder->assertInertia(fn (mixed $page) => $page->has('returns', 1)->where('returns.0.id', $a->id)->where('returns.0.order_number', $orderA->number)->where('returns.0.order_url', route('admin.orders.orders.show', ['order' => $orderA->id])));
+    $byNumber->assertInertia(fn (mixed $page) => $page->has('returns', 1)->where('returns.0.id', $b->id));
+    $this->get('/admin/returns/returns?q=KHONG-CO')->assertInertia(fn (mixed $page) => $page->has('returns', 0));
 });
 
 it('nhận hàng theo từng dòng: chỉ nhập kho hàng còn bán được và bỏ qua yêu cầu chưa duyệt hoặc đã nhận', function () {

@@ -34,11 +34,11 @@ final class ChunkedPrune
             }
             $afterId = (int) $rows->last()->id;
             $candidates = $rows->filter(fn (object $row): bool => $row->{$timeColumn} !== null && (string) $row->{$timeColumn} < $before->format('Y-m-d H:i:s'))
-                ->pluck('id')->map(fn ($id): int => (int) $id)->all();
+                ->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
             if ($candidates === []) {
                 continue;
             }
-            $ids = DB::table($table)->whereIn('id', $candidates)->when($scope !== null, fn (Builder $query) => $scope($query))->pluck('id')->map(fn ($id): int => (int) $id)->all();
+            $ids = DB::table($table)->whereIn('id', $candidates)->when($scope !== null, fn (Builder $query) => $scope($query))->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
             if ($ids === []) {
                 continue;
             }

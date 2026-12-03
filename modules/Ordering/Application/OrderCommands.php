@@ -58,7 +58,7 @@ final class OrderCommands implements OrderActions
     {
         $order = $this->orders->find($orderId);
         if ($order !== null) {
-            $blocked = array_values(array_filter(Hook::collect('vani.order.before_confirm', $order), fn ($message): bool => is_string($message) && $message !== ''));
+            $blocked = array_values(array_filter(Hook::collect('vani.order.before_confirm', $order), fn (mixed $message): bool => is_string($message) && $message !== ''));
             if ($blocked !== []) {
                 throw OrderActionRejected::confirmBlocked($blocked);
             }

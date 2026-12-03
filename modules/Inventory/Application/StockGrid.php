@@ -46,7 +46,7 @@ final class StockGrid
             ->get(['g.variant_id', 'g.product_code', 'g.status', 'g.tracked', 'g.sellable']);
 
         // Chỉ phần đang hiển thị mới đọc đủ dữ liệu (tên, SKU) và số liệu từng kho.
-        $ids = $pageRows->pluck('variant_id')->map(fn ($id): int => (int) $id)->all();
+        $ids = $pageRows->pluck('variant_id')->map(fn (mixed $id): int => (int) $id)->all();
         $variants = $ids === [] ? [] : $this->variants->find($ids);
         $levels = $ids === [] ? [] : $this->queries->levels($ids);
         $products = [];
@@ -80,7 +80,7 @@ final class StockGrid
      */
     public function variantIds(array $criteria): array
     {
-        return $this->matching($criteria)->orderBy('g.variant_id')->limit(self::MAX_BULK_VARIANTS + 1)->pluck('g.variant_id')->map(fn ($id): int => (int) $id)->all();
+        return $this->matching($criteria)->orderBy('g.variant_id')->limit(self::MAX_BULK_VARIANTS + 1)->pluck('g.variant_id')->map(fn (mixed $id): int => (int) $id)->all();
     }
 
     /**
@@ -143,7 +143,7 @@ final class StockGrid
             ->when($filter === 'out', fn (Builder $q) => $q->where('g.tracked', true)->where('g.sellable', 0))
             ->when($filter === 'low', fn (Builder $q) => $q->where('g.tracked', true)->where('g.sellable', '>', 0)->where('g.sellable', '<=', $threshold));
         if ($withOptions) {
-            foreach (array_filter(array_map(fn ($code): string => trim((string) $code), (array) ($criteria['options'] ?? [])), fn (string $code): bool => $code !== '') as $type => $code) {
+            foreach (array_filter(array_map(fn (mixed $code): string => trim((string) $code), (array) ($criteria['options'] ?? [])), fn (string $code): bool => $code !== '') as $type => $code) {
                 $query->whereExists(fn (Builder $q) => $q->select(DB::raw(1))->from('stock_grid_options as o')
                     ->whereColumn('o.variant_id', 'g.variant_id')->where('o.type_code', (string) $type)->where('o.value_code', $code));
             }

@@ -44,8 +44,8 @@ final class OrderQueries
         return DeferredPage::paginate($this->filtered($filters)
             ->with('lines')
             ->when($sort,
-                fn ($query) => $sort->apply($query, 'orders.id'),
-                fn ($query) => (int) ($filters['aged'] ?? 0) > 0 || (string) ($filters['actionable'] ?? '') === '1'
+                fn (\Illuminate\Contracts\Database\Query\Builder $query) => $sort->apply($query, 'orders.id'),
+                fn (\Illuminate\Contracts\Database\Query\Builder $query) => (int) ($filters['aged'] ?? 0) > 0 || (string) ($filters['actionable'] ?? '') === '1'
                     ? $query->orderBy('placed_at')->orderBy('id')
                     : $query->orderByDesc('placed_at')->orderByDesc('id')), $perPage, $total);
     }
@@ -182,25 +182,25 @@ final class OrderQueries
         };
 
         return Order::query()
-            ->when($value('status') !== '', fn ($query) => $query->where('order_status', $value('status')))
-            ->when($value('payment_status') !== '', fn ($query) => $query->where('payment_status', $value('payment_status')))
-            ->when($value('payment_method') !== '', fn ($query) => $query->where('payment_method', $value('payment_method')))
-            ->when($value('source') !== '', fn ($query) => $query->where('source', $value('source')))
-            ->when($value('assignee') === 'unassigned', fn ($query) => $query->whereNull('assignee_id'))
-            ->when(ctype_digit($value('assignee')), fn ($query) => $query->where('assignee_id', (int) $value('assignee')))
-            ->when($value('work_label') !== '', fn ($query) => $query->whereExists(fn ($labels) => $labels->selectRaw('1')
+            ->when($value('status') !== '', fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->where('order_status', $value('status')))
+            ->when($value('payment_status') !== '', fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->where('payment_status', $value('payment_status')))
+            ->when($value('payment_method') !== '', fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->where('payment_method', $value('payment_method')))
+            ->when($value('source') !== '', fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->where('source', $value('source')))
+            ->when($value('assignee') === 'unassigned', fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->whereNull('assignee_id'))
+            ->when(ctype_digit($value('assignee')), fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->where('assignee_id', (int) $value('assignee')))
+            ->when($value('work_label') !== '', fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->whereExists(fn (\Illuminate\Contracts\Database\Query\Builder $labels) => $labels->selectRaw('1')
                 ->from('order_labels')->whereColumn('order_labels.order_id', 'orders.id')
                 ->where('label', OrderWork::normalizeLabel($value('work_label')))))
-            ->when(in_array($stage, OrderStage::STAGES, true), fn ($query) => $query->where('stage', $stage))
-            ->when($value('actionable') === '1', fn ($query) => $query->whereIn('stage', OrderStage::ACTIONABLE))
+            ->when(in_array($stage, OrderStage::STAGES, true), fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->where('stage', $stage))
+            ->when($value('actionable') === '1', fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->whereIn('stage', OrderStage::ACTIONABLE))
             // `aged` (giờ): đơn đang chờ xác nhận / chờ giao hãng đặt quá N giờ — chưa được xử lý kịp.
-            ->when((int) $value('aged') > 0, fn ($query) => $query->whereIn('stage', ['to_confirm', 'to_ship'])->where('placed_at', '<', now()->subHours((int) $value('aged'))))
-            ->when($date('from', false) !== null, fn ($query) => $query->where('placed_at', '>=', $date('from', false)->utc()))
-            ->when($date('to', true) !== null, fn ($query) => $query->where('placed_at', '<', $date('to', true)->utc()))
-            ->when($q !== '', fn ($query) => $phone !== null
+            ->when((int) $value('aged') > 0, fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->whereIn('stage', ['to_confirm', 'to_ship'])->where('placed_at', '<', now()->subHours((int) $value('aged'))))
+            ->when($date('from', false) !== null, fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->where('placed_at', '>=', $date('from', false)->utc()))
+            ->when($date('to', true) !== null, fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->where('placed_at', '<', $date('to', true)->utc()))
+            ->when($q !== '', fn (\Illuminate\Contracts\Database\Query\Builder $query) => $phone !== null
                 ? $query->where('customer_phone', $phone->e164)
                 : $query->where('number', strtoupper($q)))
-            ->when(isset($filters['ids']), fn ($query) => $query->whereIn('id', $filters['ids']));
+            ->when(isset($filters['ids']), fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->whereIn('id', $filters['ids']));
     }
 
     /**
@@ -267,8 +267,8 @@ final class OrderQueries
     private function events(int $orderId, bool $internal, bool $includeWorkHistory): array
     {
         return DB::table('order_events')->where('order_id', $orderId)
-            ->when(! $internal, fn ($query) => $query->whereIn('type', ['placed', 'status_changed']))
-            ->when(! $includeWorkHistory, fn ($query) => $query->where('type', '!=', 'work_updated'))
+            ->when(! $internal, fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->whereIn('type', ['placed', 'status_changed']))
+            ->when(! $includeWorkHistory, fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->where('type', '!=', 'work_updated'))
             ->orderBy('id')->get()
             ->map(fn (object $event): array => [
                 'type' => $event->type,

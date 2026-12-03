@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
@@ -26,7 +27,7 @@ beforeEach(function () {
     [$this->subscription, $this->secret] = H::subscription('erp-main', ['*'], 'https://erp.example/hooks');
     $this->work = fn (): int => app(OutboxWorker::class)->run();
     $this->row = fn (string $aggregate = 'LU-1', ?string $type = null) => OutboxRecord::query()->where('aggregate_id', $aggregate)
-        ->when($type !== null, fn ($query) => $query->where('message_type', $type))->sole();
+        ->when($type !== null, fn (Builder $query) => $query->where('message_type', $type))->sole();
 });
 
 it('gửi webhook có envelope, chữ ký HMAC, Idempotency-Key = message_id, correlation id', function () {

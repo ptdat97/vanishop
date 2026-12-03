@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -34,7 +35,7 @@ return new class extends Migration
         $now = now();
         DB::table('promotion_usages')->where('status', 'applied')->whereNotNull('customer_id')
             ->selectRaw('promotion_id, customer_id, COUNT(*) as used_count')->groupBy('promotion_id', 'customer_id')->orderBy('promotion_id')
-            ->chunk(500, function ($rows) use ($now): void {
+            ->chunk(500, function (Collection $rows) use ($now): void {
                 DB::table('promotion_customer_usages')->insert($rows->map(fn (object $row): array => [
                     'promotion_id' => $row->promotion_id, 'customer_id' => $row->customer_id, 'used_count' => $row->used_count, 'created_at' => $now, 'updated_at' => $now,
                 ])->all());

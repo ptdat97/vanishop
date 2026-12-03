@@ -32,9 +32,9 @@ final class AdminQueries
     public function logs(string $status, string $search, int $perPage, ?ListSort $sort = null): LengthAwarePaginator
     {
         return NotificationLog::query()
-            ->when($status !== '', fn ($query) => $query->where('status', $status))
-            ->when($search !== '', fn ($query) => $query->where(fn (Builder $query) => $query->where('recipient', 'like', "%{$search}%")->orWhere('idempotency_key', 'like', "%{$search}%")))
-            ->when($sort !== null, fn ($query) => $sort->apply($query), fn ($query) => $query->orderByDesc('id'))
+            ->when($status !== '', fn (Builder $query) => $query->where('status', $status))
+            ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $query) => $query->where('recipient', 'like', "%{$search}%")->orWhere('idempotency_key', 'like', "%{$search}%")))
+            ->when($sort !== null, fn (Builder $query) => $sort->apply($query), fn (Builder $query) => $query->orderByDesc('id'))
             ->paginate($perPage)->withQueryString();
     }
 }

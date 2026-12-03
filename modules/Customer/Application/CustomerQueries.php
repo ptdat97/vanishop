@@ -27,14 +27,14 @@ final class CustomerQueries
 
         // Trang sâu nhanh (db-refactor L54): id qua index phủ rồi nạp dòng của trang.
         return DeferredPage::paginate(Customer::query()
-            ->when($status !== null && $status !== '', fn ($query) => $query->where('status', $status))
-            ->when($q !== '', fn ($query) => $query->where(fn (Builder $query) => $phone !== null
+            ->when($status !== null && $status !== '', fn (Builder $query) => $query->where('status', $status))
+            ->when($q !== '', fn (Builder $query) => $query->where(fn (Builder $query) => $phone !== null
                 ? $query->where('phone', $phone->e164)
                 : $query->where('email', 'like', '%'.mb_strtolower($q).'%')->orWhere('full_name', 'like', "%{$q}%")->orWhere('public_id', strtoupper($q))))
-            ->when($ids !== null, fn ($query) => $query->whereIn('id', $ids))
-            ->when($groupId !== null, fn ($query) => $query->where('customer_group_id', $groupId))
-            ->when($tag !== null && $tag !== '', fn ($query) => $query->whereIn('id', fn ($sub) => $sub->select('customer_id')->from('customer_tags')->where('tag', $tag)))
-            ->when($sort !== null, fn ($query) => $sort->apply($query), fn ($query) => $query->orderByDesc('id')), $perPage);
+            ->when($ids !== null, fn (Builder $query) => $query->whereIn('id', $ids))
+            ->when($groupId !== null, fn (Builder $query) => $query->where('customer_group_id', $groupId))
+            ->when($tag !== null && $tag !== '', fn (Builder $query) => $query->whereIn('id', fn (Builder $sub) => $sub->select('customer_id')->from('customer_tags')->where('tag', $tag)))
+            ->when($sort !== null, fn (Builder $query) => $sort->apply($query), fn (Builder $query) => $query->orderByDesc('id')), $perPage);
     }
 
     public function byPublicId(string $publicId): ?Customer

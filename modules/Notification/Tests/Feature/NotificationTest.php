@@ -134,7 +134,7 @@ it('giao hàng: tin "đang giao" và "đã giao" kèm hãng + mã vận đơn, m
         ShipmentStatusChanged::dispatch($shipmentId, $order->id, 'created', $to, 0);
     }
 
-    $subjects = array_map(fn ($mail): string => $mail->getOriginalMessage()->getSubject(), ($this->mails)());
+    $subjects = array_map(fn (mixed $mail): string => $mail->getOriginalMessage()->getSubject(), ($this->mails)());
     expect($subjects)->toHaveCount(3)
         ->and($subjects[1])->toContain('đang được giao')
         ->and($subjects[2])->toContain('đã giao thành công')
@@ -190,6 +190,6 @@ it('đơn lưu ngôn ngữ lúc đặt; email theo mẫu ngôn ngữ của đơn
 
     expect($vi->locale)->toBe('vi')->and($en->locale)->toBe('en')
         ->and(Customer::query()->find($en->customer_id)?->preferred_locale)->toBe('en');
-    $subjects = array_map(fn ($mail) => $mail->getOriginalMessage()->getSubject(), ($this->mails)());
+    $subjects = array_map(fn (mixed $mail) => $mail->getOriginalMessage()->getSubject(), ($this->mails)());
     expect($subjects)->toContain(config('app.name').": đã nhận đơn {$vi->number}")->toContain("Order {$en->number} received");
 });

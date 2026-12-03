@@ -147,7 +147,7 @@ final class StockReceiptController
     {
         $variants = app(VariantDirectory::class);
         $receipt?->load(['lines', 'location']);
-        $quantities = $receipt === null ? [] : $receipt->lines->mapWithKeys(fn ($line): array => [$line->variant_id => $line->quantity])->all();
+        $quantities = $receipt === null ? [] : $receipt->lines->mapWithKeys(fn (mixed $line): array => [$line->variant_id => $line->quantity])->all();
 
         return Inertia::render('Inventory::Receipts/Form', [
             'receipt' => $receipt === null ? null : [

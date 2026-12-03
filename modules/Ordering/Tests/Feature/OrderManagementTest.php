@@ -90,7 +90,7 @@ it('Admin: chi tiết đơn có panel thanh toán do module Payment cung cấp',
             ->where('listUrl', route('admin.orders.orders.index', ['stage' => 'to_ship', 'page' => 3, 'per_page' => 50, 'ext' => ['carrier' => 'ready']]))
             ->where('order.number', ($this->order)()->number)
             ->where('order.customerStatus.code', 'preparing')
-            ->where('panels', fn ($panels) => collect($panels)->pluck('title')->sort()->values()->all() === ['Giao hàng', 'Thanh toán'])
+            ->where('panels', fn (mixed $panels) => collect($panels)->pluck('title')->sort()->values()->all() === ['Giao hàng', 'Thanh toán'])
             ->where('can.cancel', true)
             ->where('can.confirm', false)
             ->where('labels.event_type.placed', 'Đặt hàng'));

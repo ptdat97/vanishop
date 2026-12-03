@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Catalog\Application\Products;
 
 use Illuminate\Contracts\Database\Query\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Contracts\Data\VariantData;
 use Modules\Catalog\Contracts\VariantDirectory;
@@ -19,7 +20,7 @@ final class EloquentVariantDirectory implements VariantDirectory
         return Variant::query()
             ->whereHas('product', fn (Builder $query) => $query->where('product_code', $productCode))
             ->get()
-            ->tap(fn ($variants) => VariantOptions::load($variants))
+            ->tap(fn (\Illuminate\Database\Eloquent\Collection $variants) => VariantOptions::load($variants))
             ->sortBy(fn (Variant $variant): string => VariantOptions::sortKey($variant))
             ->map(fn (Variant $variant): VariantData => $this->toData($variant))
             ->values()
@@ -78,11 +79,11 @@ final class EloquentVariantDirectory implements VariantDirectory
             return [];
         }
 
-        $variantIds = $variants->pluck('id')->map(fn ($id): int => (int) $id)->all();
-        $productIds = $variants->pluck('product_id')->map(fn ($id): int => (int) $id)->unique()->values()->all();
+        $variantIds = $variants->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
+        $productIds = $variants->pluck('product_id')->map(fn (mixed $id): int => (int) $id)->unique()->values()->all();
         $locale = app()->getLocale();
         $fallback = StoreLocale::default();
-        $pick = function ($translations) use ($locale, $fallback): ?string {
+        $pick = function (Collection $translations) use ($locale, $fallback): ?string {
             $translation = $translations->firstWhere('locale', $locale) ?? $translations->firstWhere('locale', $fallback) ?? $translations->first();
 
             return $translation?->name === null ? null : (string) $translation->name;
@@ -90,7 +91,7 @@ final class EloquentVariantDirectory implements VariantDirectory
 
         $names = DB::table('product_translations')->whereIn('product_id', $productIds)->orderBy('id')->get(['product_id', 'locale', 'name'])->groupBy('product_id')->map($pick);
         $axes = DB::table('product_options')->whereIn('product_id', $productIds)->orderBy('position')->orderBy('id')->get(['product_id', 'option_type_id'])
-            ->groupBy('product_id')->map(fn ($rows): array => $rows->pluck('option_type_id')->map(fn ($id): int => (int) $id)->all());
+            ->groupBy('product_id')->map(fn (mixed $rows): array => $rows->pluck('option_type_id')->map(fn (mixed $id): int => (int) $id)->all());
         $positions = [];
         foreach (DB::table('product_option_values as pov')->join('product_options as po', 'po.id', '=', 'pov.product_option_id')->whereIn('po.product_id', $productIds)
             ->orderBy('pov.position')->orderBy('pov.id')->get(['po.product_id', 'pov.option_value_id', 'pov.position']) as $row) {
@@ -155,13 +156,13 @@ final class EloquentVariantDirectory implements VariantDirectory
         $like = '%'.addcslashes($text, '%_\\').'%';
 
         return Variant::query()
-            ->when($text !== '', fn ($query) => $query->where(fn (Builder $inner) => $inner
+            ->when($text !== '', fn (Builder $query) => $query->where(fn (Builder $inner) => $inner
                 ->where('sku', 'like', $like)
                 ->orWhereHas('product', fn (Builder $product) => $product->where('product_code', 'like', $like)
                     ->orWhereHas('translations', fn (Builder $translation) => $translation->where('name', 'like', $like)))))
             ->limit(max(1, $limit))
             ->get()
-            ->tap(fn ($variants) => VariantOptions::load($variants))
+            ->tap(fn (\Illuminate\Database\Eloquent\Collection $variants) => VariantOptions::load($variants))
             ->sortBy(fn (Variant $variant): string => mb_strtolower((string) $variant->product->translate('name')).'|'.$variant->product->product_code.'|'.VariantOptions::sortKey($variant))
             ->map(fn (Variant $variant): VariantData => $this->toData($variant))
             ->values()

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\VietQr;
 
+use Illuminate\Contracts\Foundation\Application;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Payment\Contracts\PaymentGateway;
 use Modules\Tenancy\Contracts\Settings;
@@ -22,7 +23,7 @@ final class VietQrServiceProvider extends PluginServiceProvider
     {
         $this->mergeConfigFrom($this->pluginPath('Config/vietqr.php'), 'vani.vietqr');
 
-        $this->app->bind(VietQrGateway::class, function ($app): VietQrGateway {
+        $this->app->bind(VietQrGateway::class, function (Application $app): VietQrGateway {
             $settings = $app->make(Settings::class);
 
             return new VietQrGateway(

@@ -28,7 +28,7 @@ beforeEach(function () {
     $this->variants = P::variants($this->dress, ['S', 'M']);
     P::priceList(['code' => 'base'], [$this->variants[0]->id => [500_000], $this->variants[1]->id => [500_000]]);
     $this->csv = function (array $rows): UploadedFile {
-        $lines = array_map(fn (array $row): string => implode(',', array_map(fn ($cell): string => '"'.str_replace('"', '""', (string) $cell).'"', $row)), $rows);
+        $lines = array_map(fn (array $row): string => implode(',', array_map(fn (mixed $cell): string => '"'.str_replace('"', '""', (string) $cell).'"', $row)), $rows);
 
         return UploadedFile::fake()->createWithContent('san-pham.csv', implode("\n", $lines));
     };

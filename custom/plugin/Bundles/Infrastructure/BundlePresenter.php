@@ -52,7 +52,7 @@ final class BundlePresenter
     {
         $result = [];
         $this->running()
-            ->whereHas('items', fn ($query) => $query->where('product_id', $productId))
+            ->whereHas('items', fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->where('product_id', $productId))
             ->chunk(self::PER_PRODUCT, function (Collection $bundles) use (&$result, $locale): bool {
                 array_push($result, ...$this->present($bundles->all(), $locale));
 

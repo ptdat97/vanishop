@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
@@ -56,7 +57,7 @@ it('thẻ hàng đợi: số đếm và lọc theo giai đoạn vận hành; c�
         ->where('pagination.to', 5)
         ->where('orders.0.province', 'Thành phố Hồ Chí Minh')
         ->where('orders.0.age_hours', 0)
-        ->where('extensions.actions', fn ($actions) => collect($actions)->pluck('key')->all() === ['confirm', 'print', 'status', 'create_shipments', 'hand_over', 'export'])
+        ->where('extensions.actions', fn (mixed $actions) => collect($actions)->pluck('key')->all() === ['confirm', 'print', 'status', 'create_shipments', 'hand_over', 'export'])
         ->where('extensions.columns.0.label', 'Vận đơn')
         ->where('tools.0.key', 'import_tracking'));
 
@@ -95,7 +96,7 @@ it('Fulfillment hàng loạt: tạo vận đơn cho đơn đã xác nhận chưa
 
     // Chỉ xem đơn: vẫn thấy cột Vận đơn, chỉ in phiếu được; không có thao tác ghi, không có công cụ nhập file.
     $this->actingAs(T::staff(['admin.access', 'orders.view']), 'staff');
-    $this->get($this->url)->assertInertia(fn (Assert $page) => $page->where('extensions.actions', fn ($actions) => collect($actions)->pluck('key')->all() === ['print'])
+    $this->get($this->url)->assertInertia(fn (Assert $page) => $page->where('extensions.actions', fn (mixed $actions) => collect($actions)->pluck('key')->all() === ['print'])
         ->where('extensions.columns.0.label', 'Vận đơn')->where('tools', []));
     $this->post('/admin/fulfillment/shipments/bulk-create', ['ids' => [$b->id]])->assertForbidden();
 });
@@ -161,10 +162,10 @@ it('"Cần xác nhận": mỗi dòng kèm lịch sử nhận hàng của SĐT (�
     ($this->place)('cod', '0987 000 222');
 
     $this->get($this->url.'?stage=to_confirm')->assertInertia(fn (Assert $page) => $page->has('orders', 3)
-        ->where('orders', fn ($orders) => collect($orders)->keyBy('id')->pipe(fn ($rows) => $rows[$repeat->id]['history'] === ['orders' => 2, 'delivered' => 1, 'returned_to_sender' => 1, 'cancelled' => 0]
+        ->where('orders', fn (mixed $orders) => collect($orders)->keyBy('id')->pipe(fn (mixed $rows) => $rows[$repeat->id]['history'] === ['orders' => 2, 'delivered' => 1, 'returned_to_sender' => 1, 'cancelled' => 0]
             && $rows[$newcomer->id]['history'] === ['orders' => 0, 'delivered' => 0, 'returned_to_sender' => 0, 'cancelled' => 0])));
     $this->get($this->url.'?stage=shipping')->assertInertia(fn (Assert $page) => $page->has('orders', 0));
-    $this->get($this->url)->assertInertia(fn (Assert $page) => $page->where('orders', fn ($orders) => collect($orders)->firstWhere('id', $delivered->id)['history'] === null));
+    $this->get($this->url)->assertInertia(fn (Assert $page) => $page->where('orders', fn (mixed $orders) => collect($orders)->firstWhere('id', $delivered->id)['history'] === null));
     expect($queries())->toBe($before);
 });
 
@@ -172,7 +173,7 @@ it('lựa chọn cách thanh toán lấy từ cổng đang cài và mã trên tr
     $order = ($this->place)();
     DB::table('orders')->where('id', $order->id)->update(['payment_method' => 'cong_da_go']);
     $queries = [];
-    DB::listen(function ($query) use (&$queries): void {
+    DB::listen(function (QueryExecuted $query) use (&$queries): void {
         $queries[] = $query->sql;
     });
 

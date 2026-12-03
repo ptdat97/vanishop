@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Customer\Application;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Modules\Customer\Contracts\CustomerDirectory;
 use Modules\Customer\Contracts\Data\CustomerSummary;
 use Modules\Customer\Domain\CustomerStatus;
@@ -33,8 +34,8 @@ final class CustomerDirectoryService implements CustomerDirectory
         return Customer::query()
             ->where('status', CustomerStatus::Active)
             ->where('id', '>', $afterId)
-            ->when($groupId !== null, fn ($query) => $query->where('customer_group_id', $groupId))
-            ->when($tag !== null && $tag !== '', fn ($query) => $query->whereIn('id', fn ($sub) => $sub->select('customer_id')->from('customer_tags')->where('tag', $tag)))
+            ->when($groupId !== null, fn (Builder $query) => $query->where('customer_group_id', $groupId))
+            ->when($tag !== null && $tag !== '', fn (Builder $query) => $query->whereIn('id', fn (Builder $sub) => $sub->select('customer_id')->from('customer_tags')->where('tag', $tag)))
             ->orderBy('id')->limit(max(1, min(CustomerDirectory::MAX_BATCH, $limit)))
             ->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
     }

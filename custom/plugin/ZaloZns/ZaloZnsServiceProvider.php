@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\ZaloZns;
 
+use Illuminate\Contracts\Foundation\Application;
 use Modules\Customer\Contracts\OtpSender;
 use Modules\Extension\Contracts\PluginHealthCheck;
 use Modules\Extension\PluginServiceProvider;
@@ -27,7 +28,7 @@ final class ZaloZnsServiceProvider extends PluginServiceProvider
     {
         $this->mergeConfigFrom($this->pluginPath('Config/zalo-zns.php'), 'vani.zalo-zns');
 
-        $this->app->bind(ZnsClient::class, function ($app): ZnsClient {
+        $this->app->bind(ZnsClient::class, function (Application $app): ZnsClient {
             $settings = $app->make(Settings::class);
             $explicit = $settings->explicit(self::ID);
             $credentialsMatchDefaults = true;
@@ -50,7 +51,7 @@ final class ZaloZnsServiceProvider extends PluginServiceProvider
                 $credentialsMatchDefaults,
             );
         });
-        $this->app->bind(ZnsOtpSender::class, function ($app): ZnsOtpSender {
+        $this->app->bind(ZnsOtpSender::class, function (Application $app): ZnsOtpSender {
             $settings = $app->make(Settings::class);
 
             return new ZnsOtpSender(

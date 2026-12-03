@@ -46,7 +46,7 @@ it('Admin: nút huỷ một phần, giảm dòng + tổng, ghi lịch sử; kho�
     expect([$order->total_amount, $sLine->fresh()->quantity, $sLine->fresh()->cancelled_quantity])->toBe([200_000, 0, 1])
         ->and(Shipment::query()->where('status', '!=', 'cancelled')->sole()->lines()->pluck('quantity', 'variant_id')->all())->toEqual([$this->m->id => 1])
         ->and(DB::table('order_events')->where('order_id', $order->id)->where('type', 'lines_cancelled')->exists())->toBeTrue();
-    $this->get(($this->admin)($order))->assertInertia(fn (Assert $page) => $page->where('order.lines', fn ($lines) => collect($lines)->firstWhere('id', $sLine->id)['cancelled_quantity'] === 1));
+    $this->get(($this->admin)($order))->assertInertia(fn (Assert $page) => $page->where('order.lines', fn (mixed $lines) => collect($lines)->firstWhere('id', $sLine->id)['cancelled_quantity'] === 1));
 });
 
 it('từ chối: huỷ hết (phải huỷ cả đơn), vượt số lượng, dòng lạ, online chưa trả, hàng đã rời kho, thiếu quyền', function () {

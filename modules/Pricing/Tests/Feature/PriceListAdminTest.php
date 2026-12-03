@@ -105,10 +105,10 @@ it('trang làm việc: mọi SKU đang có trong bảng giá, tìm theo tên/mã
         ->where('priceList.state', 'scheduled')
         ->has('rows', 3)
         ->where('summary', ['products' => 2, 'variants' => 3, 'warnings' => ['zero' => 1, 'over_cap' => 1, 'not_lower' => 1]])
-        ->where('rows', fn ($rows) => collect($rows)->keyBy('variant_id')->pipe(fn ($rows) => $rows[$this->s->id]['list_amount'] === 500_000 && $rows[$this->s->id]['percent'] === 30 && $rows[$this->s->id]['warnings'] === []
+        ->where('rows', fn (mixed $rows) => collect($rows)->keyBy('variant_id')->pipe(fn (mixed $rows) => $rows[$this->s->id]['list_amount'] === 500_000 && $rows[$this->s->id]['percent'] === 30 && $rows[$this->s->id]['warnings'] === []
             && $rows[$this->m->id]['warnings'] === ['zero', 'over_cap'] && $rows[$dress->id]['warnings'] === ['not_lower'])));
     $this->get("{$this->base}/{$sale->id}/prices?q=LM-DR02")->assertInertia(fn (Assert $page) => $page->has('rows', 1)->where('rows.0.variant_id', $dress->id));
-    $this->get($this->base)->assertInertia(fn (Assert $page) => $page->where('priceLists', fn ($lists) => collect($lists)->firstWhere('id', $sale->id)['state'] === 'scheduled'));
+    $this->get($this->base)->assertInertia(fn (Assert $page) => $page->where('priceLists', fn (mixed $lists) => collect($lists)->firstWhere('id', $sale->id)['state'] === 'scheduled'));
 });
 
 it('thêm sản phẩm: tìm theo tên/mã, xem trước giảm 30% (làm tròn 1.000đ), áp dụng ghi lịch sử giá; SKU chưa có giá niêm yết bị bỏ qua', function () {
@@ -158,7 +158,7 @@ function manySkusInSale(object $test, int $count, int $saleId, int $baseId): arr
     foreach (array_chunk(range(1, $count), 500) as $chunk) {
         DB::table('variants')->insert(array_map(fn (int $i): array => ['sku' => "BULK-{$i}", 'option_key' => "bulk-{$i}", 'barcode' => null] + $template, $chunk));
     }
-    $ids = DB::table('variants')->where('sku', 'like', 'BULK-%')->pluck('id')->map(fn ($id): int => (int) $id)->all();
+    $ids = DB::table('variants')->where('sku', 'like', 'BULK-%')->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
     T::project(); // ghi thẳng DB: dựng read model SKU (Catalog → bảng giá)
     foreach ([$baseId => 200_000, $saleId => 180_000] as $listId => $amount) {
         foreach (array_chunk($ids, 500) as $chunk) {

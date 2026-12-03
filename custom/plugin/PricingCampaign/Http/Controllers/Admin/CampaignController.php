@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Plugin\PricingCampaign\Http\Controllers\Admin;
 
 use Closure;
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -216,7 +217,7 @@ final class CampaignController
         }
         $overlap = PricingCampaign::query()->whereKeyNot($campaign->id)->where('status', 'active')
             ->where('starts_at', '<', $campaign->ends_at)->where('ends_at', '>', $campaign->starts_at)
-            ->whereHas('items', fn ($query) => $query->whereIn('product_id', $campaign->items->pluck('product_id')))->pluck('name')->all();
+            ->whereHas('items', fn (Builder $query) => $query->whereIn('product_id', $campaign->items->pluck('product_id')))->pluck('name')->all();
         if ($overlap !== []) {
             $warnings[] = __('vani-pricing-campaign::texts.warning_overlap', ['names' => implode(', ', $overlap)]);
         }

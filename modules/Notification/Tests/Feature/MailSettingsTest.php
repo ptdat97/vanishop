@@ -55,14 +55,14 @@ describe('Admin', function () {
 
     it('trang nhóm Email gửi đi có đủ mục và nút "Gửi email thử"; mật khẩu là secret; email người gửi sai bị từ chối', function () {
         $this->get('/admin/settings/system/mail')->assertOk()->assertInertia(fn (Assert $page) => $page
-            ->where('fields', fn ($fields) => collect($fields)->pluck('key')->all() === [MailSettings::TRANSPORT, MailSettings::HOST, MailSettings::PORT, MailSettings::ENCRYPTION, MailSettings::USERNAME, MailSettings::PASSWORD, MailSettings::FROM_ADDRESS, MailSettings::FROM_NAME]
+            ->where('fields', fn (mixed $fields) => collect($fields)->pluck('key')->all() === [MailSettings::TRANSPORT, MailSettings::HOST, MailSettings::PORT, MailSettings::ENCRYPTION, MailSettings::USERNAME, MailSettings::PASSWORD, MailSettings::FROM_ADDRESS, MailSettings::FROM_NAME]
                 && collect($fields)->firstWhere('key', MailSettings::PASSWORD)['type'] === 'secret')
             ->where('actions', [['label' => 'Gửi email thử', 'url' => route('admin.notifications.mail.test')]]));
 
         $this->put('/admin/settings', ['namespace' => 'core', 'values' => [MailSettings::FROM_ADDRESS => 'khong-phai-email']])->assertSessionHasErrors('values.'.MailSettings::FROM_ADDRESS);
         $this->put('/admin/settings', ['namespace' => 'core', 'values' => [MailSettings::PASSWORD => 'mat-khau-ung-dung']])->assertSessionHasNoErrors();
         $this->get('/admin/settings/system/mail')->assertInertia(fn (Assert $page) => $page
-            ->where('fields', fn ($fields) => collect($fields)->firstWhere('key', MailSettings::PASSWORD)['value'] === null));
+            ->where('fields', fn (mixed $fields) => collect($fields)->firstWhere('key', MailSettings::PASSWORD)['value'] === null));
     });
 
     it('gửi email thử tới email của nhân viên đang đăng nhập', function () {

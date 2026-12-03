@@ -38,7 +38,7 @@ beforeEach(function () {
     $this->men = ($this->as)(fn () => $categories->create(new CategoryInput('nam', CategoryStatus::Active, ['vi' => ['name' => 'Nam']])));
     $this->product = T::product(null, ['product_code' => 'DL01', 'category_ids' => [$this->dresses->id]]);
     $this->facets = fn (string $prefix): array => DB::table('product_facet_values')->where('product_id', $this->product->id)->where('facet', 'like', $prefix.'%')
-        ->orderBy('facet')->orderBy('token')->get()->map(fn ($row): string => "{$row->facet}={$row->token}")->all();
+        ->orderBy('facet')->orderBy('token')->get()->map(fn (mixed $row): string => "{$row->facet}={$row->token}")->all();
     $this->listing = fn (): object => DB::table('product_listing')->where('product_id', $this->product->id)->sole();
 });
 

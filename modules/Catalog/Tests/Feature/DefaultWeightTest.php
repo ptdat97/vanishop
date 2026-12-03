@@ -16,7 +16,7 @@ it('SKU chưa nhập khối lượng → khối lượng mặc định (theo cà
         app(ProductOptions::class)->createVariant(T::product(null, ['status' => 'active']), [], ['sku' => 'ZERO-WEIGHT', 'weight_gram' => 0]),
         app(ProductOptions::class)->createVariant(T::product(null, ['status' => 'active']), [], ['sku' => 'HAS-WEIGHT', 'weight_gram' => 450]),
     ]);
-    $weights = fn (): array => array_map(fn ($variant): ?int => $variant->weightGram, app(CatalogReader::class)->sellableVariants([$withoutWeight->id, $zeroWeight->id, $withWeight->id], 'vi', time()));
+    $weights = fn (): array => array_map(fn (mixed $variant): ?int => $variant->weightGram, app(CatalogReader::class)->sellableVariants([$withoutWeight->id, $zeroWeight->id, $withWeight->id], 'vi', time()));
 
     expect($weights())->toBe([$withoutWeight->id => 300, $zeroWeight->id => 300, $withWeight->id => 450]);
 

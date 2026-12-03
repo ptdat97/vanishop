@@ -23,9 +23,9 @@ it('chỉ settings.seo: thấy và sửa đúng nhóm SEO; nhóm khác, plugin, 
     ($this->as)(['settings.seo']);
 
     $this->get('/admin/settings')->assertOk()->assertInertia(fn (Assert $page) => $page
-        ->where('system', fn ($groups) => collect($groups)->pluck('code')->all() === ['system:seo'])->where('plugins', []));
+        ->where('system', fn (mixed $groups) => collect($groups)->pluck('code')->all() === ['system:seo'])->where('plugins', []));
     $this->get('/admin/settings/core')->assertRedirect(route('admin.settings.system', 'seo'));
-    $this->get('/admin/settings/system/seo')->assertOk()->assertInertia(fn (Assert $page) => $page->where('nav.system', fn ($links) => count($links) === 1));
+    $this->get('/admin/settings/system/seo')->assertOk()->assertInertia(fn (Assert $page) => $page->where('nav.system', fn (mixed $links) => count($links) === 1));
     $this->get('/admin/settings/system/sales')->assertForbidden();
     $this->get('/admin/settings/test.plugin')->assertForbidden();
 
@@ -47,7 +47,7 @@ it('quyền cài đặt của plugin: sửa ô thường được; ô bí mật 
 
     $this->get('/admin/settings')->assertInertia(fn (Assert $page) => $page->where('system', [])->where('plugins.0.namespace', 'test.plugin'));
     $this->get('/admin/settings/test.plugin')->assertOk()->assertInertia(fn (Assert $page) => $page
-        ->where('fields', fn ($fields) => collect($fields)->firstWhere('key', 'api_key')['editable'] === false && collect($fields)->firstWhere('key', 'pixel_id')['editable'] === true));
+        ->where('fields', fn (mixed $fields) => collect($fields)->firstWhere('key', 'api_key')['editable'] === false && collect($fields)->firstWhere('key', 'pixel_id')['editable'] === true));
     $this->put('/admin/settings', ['namespace' => 'test.plugin', 'values' => ['pixel_id' => '123']])->assertSessionHasNoErrors();
     $this->put('/admin/settings', ['namespace' => 'test.plugin', 'values' => ['api_key' => 'bi-mat']])->assertForbidden();
     // Ô bí mật để trống = giữ nguyên: form gửi cả ô khoá vẫn lưu được ô thường.

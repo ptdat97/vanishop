@@ -7,6 +7,7 @@ namespace Modules\Extension;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Artisan;
@@ -107,7 +108,7 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
             return $registry;
         });
 
-        $this->app->singleton(HookManager::class, fn ($app): HookManager => new HookManager(
+        $this->app->singleton(HookManager::class, fn (Application $app): HookManager => new HookManager(
             $app->make(Events::class),
             $app->make(HookRegistry::class),
             fn (): PluginActivation => $app->make(PluginActivation::class),
@@ -120,28 +121,28 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
         $this->app->alias('eventy', Events::class);
 
         $this->app->scoped(PluginActivation::class);
-        $this->app->singleton(ScopedExtensions::class, fn ($app): ScopedExtensions => new ScopedExtensions($app, fn (): PluginActivation => $app->make(PluginActivation::class)));
+        $this->app->singleton(ScopedExtensions::class, fn (Application $app): ScopedExtensions => new ScopedExtensions($app, fn (): PluginActivation => $app->make(PluginActivation::class)));
         $this->app->alias(ScopedExtensions::class, Extensions::class);
         $this->app->singleton(PluginViews::class, PluginViewRegistry::class);
         $this->app->singleton(StorefrontPrefixes::class);
         $this->app->singleton(SettingActions::class, SettingActionRegistry::class);
         $this->app->singleton(Flows::class, FlowRegistry::class);
-        $this->app->singleton(AccountPages::class, fn ($app): AccountPages => new AccountPageRegistry(fn (): PluginActivation => $app->make(PluginActivation::class)));
+        $this->app->singleton(AccountPages::class, fn (Application $app): AccountPages => new AccountPageRegistry(fn (): PluginActivation => $app->make(PluginActivation::class)));
         $this->app->singleton(CallerPlugin::class);
         // Điểm mở rộng tự động cho mọi trang Admin (ADR-031).
         $this->app->singleton(ResponseFactory::class, HookedInertiaFactory::class);
-        $this->app->singleton(AdminExtensions::class, fn ($app): AdminExtensions => new AdminExtensions(fn (): PluginActivation => $app->make(PluginActivation::class), $app->make(PluginBreaker::class)));
+        $this->app->singleton(AdminExtensions::class, fn (Application $app): AdminExtensions => new AdminExtensions(fn (): PluginActivation => $app->make(PluginActivation::class), $app->make(PluginBreaker::class)));
         $this->app->alias(AdminExtensions::class, AdminScreen::class);
-        $this->app->singleton(AdminNavigation::class, fn ($app): AdminNavigation => new AdminMenuRegistry(fn (): PluginActivation => $app->make(PluginActivation::class)));
+        $this->app->singleton(AdminNavigation::class, fn (Application $app): AdminNavigation => new AdminMenuRegistry(fn (): PluginActivation => $app->make(PluginActivation::class)));
         $this->app->singleton(DependencyResolver::class, fn (): DependencyResolver => new DependencyResolver((string) config('vanishop.extension_api')));
-        $this->app->bind(PluginDoctor::class, fn ($app): PluginDoctor => new PluginDoctor(
+        $this->app->bind(PluginDoctor::class, fn (Application $app): PluginDoctor => new PluginDoctor(
             $app->make(ManifestRepository::class), $app->make(DependencyResolver::class), $app->make(PluginLoader::class), $app->make(RequiredExtensions::class), $app->make(Extensions::class), $app->make(PluginHealth::class), (string) config('vanishop.version'), $app->make(PluginCapabilities::class), $app->make(PluginSeeders::class), $app->make(DeprecationScanner::class), $app->make(PluginBreaker::class),
         ));
         $this->app->singleton(ManifestRepository::class, fn (): ManifestRepository => new ManifestRepository((string) config('vanishop.plugins.path')));
-        $this->app->singleton(PluginStateCache::class, fn ($app): PluginStateCache => new PluginStateCache($app->make(Filesystem::class), (string) config('vanishop.plugins.cache')));
-        $this->app->singleton(PluginLoader::class, fn ($app): PluginLoader => new PluginLoader($app, $app->make(PluginStateCache::class), (bool) config('vanishop.plugins.safe_mode')));
+        $this->app->singleton(PluginStateCache::class, fn (Application $app): PluginStateCache => new PluginStateCache($app->make(Filesystem::class), (string) config('vanishop.plugins.cache')));
+        $this->app->singleton(PluginLoader::class, fn (Application $app): PluginLoader => new PluginLoader($app, $app->make(PluginStateCache::class), (bool) config('vanishop.plugins.safe_mode')));
         $this->app->when(PluginOverview::class)->needs('$coreVersion')->give(fn (): string => (string) config('vanishop.version'));
-        $this->app->bind(PluginManager::class, fn ($app): PluginManager => new PluginManager(
+        $this->app->bind(PluginManager::class, fn (Application $app): PluginManager => new PluginManager(
             $app->make(ManifestRepository::class),
             $app->make(DependencyResolver::class),
             $app->make(PluginStateCache::class),

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Cart;
 
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Foundation\Application;
 use Modules\Cart\Application\CartedVariants;
 use Modules\Cart\Application\CartService;
 use Modules\Cart\Application\CartViewBuilder;
@@ -39,7 +40,7 @@ final class CartServiceProvider extends ModuleServiceProvider
         // Ghi nhớ giỏ đã dựng trong request (trang giỏ, mã giảm giá, báo giá cùng đọc một giỏ).
         $this->app->scoped(CartViewBuilder::class);
         // Giới hạn đọc lúc dùng (Admin → Cài đặt → Bán hàng & thuế; mặc định .env).
-        $this->app->bind(CartLimits::class, fn ($app): CartLimits => new CartLimits(
+        $this->app->bind(CartLimits::class, fn (Application $app): CartLimits => new CartLimits(
             (int) $app->make(Settings::class)->get('core', CartSettings::MAX_LINE_QUANTITY),
             (int) $app->make(Settings::class)->get('core', CartSettings::MAX_LINES),
         ));

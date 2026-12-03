@@ -52,7 +52,7 @@ final class VariantStockFields implements VariantFieldProvider
         }
 
         return DB::table('stock_levels')->where('location_id', $location->id)->whereIn('variant_id', $variantIds)->pluck('on_hand', 'variant_id')
-            ->map(fn ($onHand): array => ['on_hand' => (int) $onHand])->all();
+            ->map(fn (mixed $onHand): array => ['on_hand' => (int) $onHand])->all();
     }
 
     public function save(int $productId, array $values): array

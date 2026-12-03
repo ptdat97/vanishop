@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Cart\Console;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Collection;
 use Modules\Cart\Contracts\Data\CartSettings;
 use Modules\Cart\Domain\CartStatus;
 use Modules\Cart\Persistence\Models\Cart;
@@ -27,7 +28,7 @@ final class PruneCartsCommand extends Command
         Cart::query()
             ->whereIn('status', [CartStatus::Active, CartStatus::Merged])
             ->where('last_activity_at', '<', now()->subDays($days))
-            ->chunkById(500, function ($carts) use (&$deleted): void {
+            ->chunkById(500, function (Collection $carts) use (&$deleted): void {
                 $deleted += Cart::query()->whereKey($carts->modelKeys())->delete();
             });
 

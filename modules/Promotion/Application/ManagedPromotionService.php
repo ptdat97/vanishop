@@ -65,7 +65,7 @@ final class ManagedPromotionService implements ManagedPromotions
     public function ids(string $owner): array
     {
         return Promotion::query()->where('managed_by', $owner)->whereNotNull('managed_key')
-            ->pluck('id', 'managed_key')->map(fn ($id): int => (int) $id)->all();
+            ->pluck('id', 'managed_key')->map(fn (mixed $id): int => (int) $id)->all();
     }
 
     public function usage(string $owner): array

@@ -68,7 +68,7 @@ final class SendServerPurchase implements ShouldQueue
             'em' => self::hashed(strtolower(trim((string) $customer['email']))),
             'ph' => self::hashed(preg_replace('/\D+/', '', (string) $customer['phone']) ?? ''),
             'external_id' => self::hashed((string) $customer['id']),
-        ], fn ($value): bool => $value !== null && $value !== '' && $value !== []);
+        ], fn (mixed $value): bool => $value !== null && $value !== '' && $value !== []);
 
         $body = [
             'data' => [[

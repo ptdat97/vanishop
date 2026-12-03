@@ -112,7 +112,7 @@ it('Tổng quan: widget theo thứ tự + quyền, widget lỗi bị bỏ, slot 
 it('Báo cáo: menu chỉ hiện khi có báo cáo xem được; trang danh sách + chi tiết theo khoảng thời gian', function () {
     $staff = StaffUser::factory()->withPermissions(['admin.access'])->create();
     $this->actingAs($staff, 'staff')->get('/admin')
-        ->assertInertia(fn (Assert $page) => $page->where('navigation', fn ($items) => ! collect($items)->pluck('key')->contains('reports')));
+        ->assertInertia(fn (Assert $page) => $page->where('navigation', fn (mixed $items) => ! collect($items)->pluck('key')->contains('reports')));
 
     $seen = null;
     registerInsight(ReportProvider::TAG, 'test.r.sales', testReport('sales', function (ReportPeriod $period) use (&$seen) {
@@ -127,7 +127,7 @@ it('Báo cáo: menu chỉ hiện khi có báo cáo xem được; trang danh sác
     registerInsight(ReportProvider::TAG, 'test.r.secret', testReport('secret', fn () => throw new LogicException('không được gọi'), 'reports.secret'));
 
     $this->actingAs($staff, 'staff')->get('/admin')
-        ->assertInertia(fn (Assert $page) => $page->where('navigation', fn ($items) => collect($items)->pluck('key')->contains('reports')));
+        ->assertInertia(fn (Assert $page) => $page->where('navigation', fn (mixed $items) => collect($items)->pluck('key')->contains('reports')));
     $this->actingAs($staff, 'staff')->get('/admin/reports')->assertOk()
         ->assertInertia(fn (Assert $page) => $page->component('Extension::Reports/Index')->has('reports', 1)->where('reports.0.key', 'sales'));
 

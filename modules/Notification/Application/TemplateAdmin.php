@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Notification\Application;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\Identity\Contracts\AuditLogger;
@@ -69,7 +70,7 @@ final class TemplateAdmin
     {
         $exists = NotificationTemplate::query()
             ->where('type', $data['type'])->where('channel', $data['channel'])->where('locale', $data['locale'] ?? StoreLocale::default())
-            ->when($exceptId !== null, fn ($query) => $query->whereKeyNot($exceptId))
+            ->when($exceptId !== null, fn (Builder $query) => $query->whereKeyNot($exceptId))
             ->exists();
         if ($exists) {
             throw ValidationException::withMessages(['type' => __('notification::messages.duplicate')]);

@@ -21,8 +21,8 @@ final class AdminQueries
      */
     public function promotions(?array $ids, ?ListSort $sort = null): Collection
     {
-        return Promotion::query()->withCount('vouchers')->when($ids !== null, fn ($query) => $query->whereIn('id', $ids))
-            ->when($sort !== null, fn ($query) => $sort->apply($query), fn ($query) => $query->orderByDesc('priority')->orderByDesc('id'))->get();
+        return Promotion::query()->withCount('vouchers')->when($ids !== null, fn (Builder $query) => $query->whereIn('id', $ids))
+            ->when($sort !== null, fn (Builder $query) => $sort->apply($query), fn (Builder $query) => $query->orderByDesc('priority')->orderByDesc('id'))->get();
     }
 
     /**
@@ -40,7 +40,7 @@ final class AdminQueries
      */
     public function promotionsForCampaign(?int $campaignId): Collection
     {
-        return Promotion::query()->where(fn (Builder $query) => $query->whereNull('campaign_id')->when($campaignId !== null, fn ($q) => $q->orWhere('campaign_id', $campaignId)))
+        return Promotion::query()->where(fn (Builder $query) => $query->whereNull('campaign_id')->when($campaignId !== null, fn (Builder $q) => $q->orWhere('campaign_id', $campaignId)))
             ->orderByDesc('id')->get(['id', 'name', 'requires_voucher']);
     }
 }

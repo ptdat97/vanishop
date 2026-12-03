@@ -68,8 +68,8 @@ final class ProductImporter implements CatalogImporter
             $sizeType = OptionType::query()->where('code', OptionType::SIZE)->firstOrFail();
             $colorIds = array_map(fn (array $data, int $position): int => $this->value($colorType, $data['code'], $position, [StoreLocale::default() => $data['name']], $data['hex'], $data['family'] ?? 'multi')->id, $import->colors, array_keys($import->colors));
             $sizeIds = array_map(fn (string $code, int $position): int => $this->value($sizeType, $code, $position, [], null, null, 'alpha')->id, $import->sizes, array_keys($import->sizes));
-            $current = $product->optionValues()->pluck('option_value_id')->map(fn ($id): int => (int) $id)->all();
-            $existingOf = fn (OptionType $type): array => OptionValue::query()->whereIn('id', $current)->where('option_type_id', $type->id)->pluck('id')->map(fn ($id): int => (int) $id)->all();
+            $current = $product->optionValues()->pluck('option_value_id')->map(fn (mixed $id): int => (int) $id)->all();
+            $existingOf = fn (OptionType $type): array => OptionValue::query()->whereIn('id', $current)->where('option_type_id', $type->id)->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
             $this->options->syncAxes($product, [
                 ['option_type_id' => $colorType->id, 'value_ids' => array_values(array_unique([...$existingOf($colorType), ...$colorIds]))],
                 ['option_type_id' => $sizeType->id, 'value_ids' => array_values(array_unique([...$existingOf($sizeType), ...$sizeIds]))],
@@ -109,7 +109,7 @@ final class ProductImporter implements CatalogImporter
 
             return new ImportedProduct(
                 $product->id, $product->slug, $created, $imagesAdded,
-                DB::table('variants')->where('product_id', $product->id)->orderBy('id')->pluck('sku')->map(fn ($sku): string => (string) $sku)->all(),
+                DB::table('variants')->where('product_id', $product->id)->orderBy('id')->pluck('sku')->map(fn (mixed $sku): string => (string) $sku)->all(),
             );
         }));
     }

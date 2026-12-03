@@ -48,7 +48,7 @@ final class QueuePageCacheInvalidation
         $scopes = DB::table('product_facet_values')->whereIn('product_id', $productIds)->whereIn('facet', ['category', 'collection'])
             ->distinct()->get(['facet', 'token'])->map(fn (object $row): string => $row->facet.':'.$row->token)->all();
         $brands = DB::table('product_listing')->whereIn('product_id', $productIds)->whereNotNull('brand_id')->distinct()
-            ->pluck('brand_id')->map(fn ($id): string => 'brand:'.$id)->all();
+            ->pluck('brand_id')->map(fn (mixed $id): string => 'brand:'.$id)->all();
 
         $this->invalidator->invalidate(PageCacheTags::CATALOG_LISTING, ...$this->productTags($productIds), ...$scopes, ...$brands);
     }
@@ -59,7 +59,7 @@ final class QueuePageCacheInvalidation
      */
     private function productsOf(array $variantIds): array
     {
-        return $variantIds === [] ? [] : DB::table('variants')->whereIn('id', $variantIds)->distinct()->pluck('product_id')->map(fn ($id): int => (int) $id)->all();
+        return $variantIds === [] ? [] : DB::table('variants')->whereIn('id', $variantIds)->distinct()->pluck('product_id')->map(fn (mixed $id): int => (int) $id)->all();
     }
 
     /**

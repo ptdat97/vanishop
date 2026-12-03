@@ -17,6 +17,6 @@ final class StockGridOverview implements StockOverview
         return DB::table('stock_grid_index')->where('variant_id', '>', $afterVariantId)
             ->where('status', 'active')->where('tracked', true)->where('sellable', '>', 0)
             ->orderBy('variant_id')->limit(max(1, $limit))
-            ->pluck('sellable', 'variant_id')->map(fn ($sellable): int => (int) $sellable)->all();
+            ->pluck('sellable', 'variant_id')->map(fn (mixed $sellable): int => (int) $sellable)->all();
     }
 }

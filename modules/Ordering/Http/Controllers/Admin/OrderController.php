@@ -146,7 +146,7 @@ final class OrderController
         }
         array_push($actions, ...$screen->actions('order', 'bulk'));
 
-        $toConfirm = collect($page->items())->filter(fn (Order $order): bool => $order->getAttribute('stage') === 'to_confirm')->pluck('id')->map(fn ($id): int => (int) $id)->all();
+        $toConfirm = collect($page->items())->filter(fn (Order $order): bool => $order->getAttribute('stage') === 'to_confirm')->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
         // Tín hiệu rủi ro của plugin (EP v3 X2, OrderRiskSignal) cho dòng "Cần xác nhận" — một lần cho cả trang.
         $risks = app(OrderRisks::class)->forOrders($toConfirm);
         $histories = $queries->deliveryHistoryByPhone(collect($page->items())->filter(fn (Order $order): bool => $order->getAttribute('stage') === 'to_confirm')->map(fn (Order $order): string => (string) $order->customer_phone)->values()->all());

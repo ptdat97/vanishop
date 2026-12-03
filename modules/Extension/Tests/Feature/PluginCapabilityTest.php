@@ -46,7 +46,7 @@ beforeEach(function () {
             $action();
             $this->fail('Đáng lẽ phải bị chặn.');
         } catch (PluginOperationFailed $exception) {
-            expect($exception->getMessage().' '.implode(' ', array_map(fn ($problem) => $problem->code.' '.$problem->message, $exception->problems)))->toContain($contains);
+            expect($exception->getMessage().' '.implode(' ', array_map(fn (mixed $problem) => $problem->code.' '.$problem->message, $exception->problems)))->toContain($contains);
         }
     };
 });

@@ -513,7 +513,7 @@ final class CartService implements CartLineRemover, CartLineUpdater, Carts
     private function otherLinesQuantity(Cart $cart, int $variantId, ?int $exceptLineId): int
     {
         return (int) CartLine::query()->where('cart_id', $cart->id)->where('variant_id', $variantId)
-            ->when($exceptLineId !== null, fn ($query) => $query->whereKeyNot($exceptLineId))->sum('quantity');
+            ->when($exceptLineId !== null, fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->whereKeyNot($exceptLineId))->sum('quantity');
     }
 
     /**

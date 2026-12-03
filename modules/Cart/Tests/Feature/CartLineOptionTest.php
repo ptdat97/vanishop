@@ -74,12 +74,12 @@ it('đặt hàng: tuỳ chọn chụp sang dòng đơn, giữ hàng cộng theo 
     app(Extensions::class)->tag(['test.needs_ref'], PromotionRegistry::RULES_TAG);
     $promotion = C::promotion(['requires_voucher' => false]);
     PromotionRuleRecord::query()->create(['promotion_id' => $promotion->id, 'rule_type' => 'needs_ref', 'config' => []]);
-    app(HookManager::class)->onFilter('vani.checkout.context', fn (array $attributes, $request): array => [...$attributes, 'vani.cod.ref' => 'REF1'], 10, 'vani.cod');
+    app(HookManager::class)->onFilter('vani.checkout.context', fn (array $attributes, mixed $request): array => [...$attributes, 'vani.cod.ref' => 'REF1'], 10, 'vani.cod');
 
     $this->postJson("/api/storefront/v1/checkout/{$this->cartId}/orders", C::orderPayload(['expected_total' => 540_000]), [...$this->headers, 'Idempotency-Key' => 'options-order-1'])->assertCreated();
 
     $order = Order::query()->withoutGlobalScopes()->sole();
-    expect($order->lines()->orderBy('id')->get()->map(fn ($line) => $line->meta['options'] ?? null)->all())->toBe([null, ['vani.cod' => ['text' => 'LAN']]])
+    expect($order->lines()->orderBy('id')->get()->map(fn (mixed $line) => $line->meta['options'] ?? null)->all())->toBe([null, ['vani.cod' => ['text' => 'LAN']]])
         ->and((int) $order->discount_amount)->toBe(60_000)
         ->and((int) DB::table('stock_levels')->where('variant_id', $this->s->id)->value('reserved'))->toBe(2);
 });

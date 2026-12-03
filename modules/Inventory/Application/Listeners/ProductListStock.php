@@ -39,7 +39,7 @@ final class ProductListStock
             return null;
         }
         $variantsByProduct = $this->variants->ofProducts($productIds);
-        $byProduct = array_map(fn (array $variants): array => array_map(fn ($variant): int => $variant->id, $variants), $variantsByProduct);
+        $byProduct = array_map(fn (array $variants): array => array_map(fn (mixed $variant): int => $variant->id, $variants), $variantsByProduct);
         $threshold = $this->lowStock->value();
         $urls = [];
         foreach ($variantsByProduct as $productId => $variants) {

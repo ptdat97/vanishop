@@ -75,8 +75,8 @@ it('xóa dòng giỏ bằng AJAX không đọc lại cùng truy vấn', function
     $queries = DB::getQueryLog();
     $duplicates = collect($queries)
         ->groupBy(fn (array $query): string => serialize([$query['query'], $query['bindings']]))
-        ->filter(fn ($group): bool => $group->count() > 1)
-        ->map(fn ($group): string => $group->first()['query'])
+        ->filter(fn (mixed $group): bool => $group->count() > 1)
+        ->map(fn (mixed $group): string => $group->first()['query'])
         ->values();
     $count = cartQueryCounter();
 

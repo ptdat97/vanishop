@@ -92,7 +92,7 @@ final class BackorderService implements Backorders
             return [];
         }
         $variantIds = DB::table('stock_reservations')->where('reservation_key', $reservationKey)->where('status', ReservationStatus::Active->value)
-            ->where('location_id', $location)->distinct()->pluck('variant_id')->map(fn ($id): int => (int) $id)->all();
+            ->where('location_id', $location)->distinct()->pluck('variant_id')->map(fn (mixed $id): int => (int) $id)->all();
         if ($variantIds === []) {
             return [];
         }

@@ -58,7 +58,7 @@ describe('bảo trì', function () {
             ->assertInertia(fn (Assert $page) => $page->where('previewUrl', route('admin.storefront.maintenance.preview')));
 
         $cookie = collect($this->get(route('admin.storefront.maintenance.preview'))->assertRedirect(route('storefront.home'))->headers->getCookies())
-            ->firstOrFail(fn ($cookie): bool => $cookie->getName() === Maintenance::COOKIE);
+            ->firstOrFail(fn (mixed $cookie): bool => $cookie->getName() === Maintenance::COOKIE);
         expect($cookie->getPath())->toBe('/')->and($cookie->isHttpOnly())->toBeTrue()
             ->and(AuditLog::query()->where('action', 'storefront.maintenance_preview')->exists())->toBeTrue();
 

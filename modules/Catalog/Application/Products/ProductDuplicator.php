@@ -46,7 +46,7 @@ final class ProductDuplicator
                 slug: ProductIdentifiers::uniqueSlug($name, $productCode),
                 status: ProductStatus::Draft,
                 translations: $translations,
-                categoryIds: $source->categories()->pluck('categories.id')->map(fn ($id): int => (int) $id)->all(),
+                categoryIds: $source->categories()->pluck('categories.id')->map(fn (mixed $id): int => (int) $id)->all(),
                 primaryCategoryId: $source->primary_category_id,
                 brandId: $source->brand_id,
                 trackInventory: $source->track_inventory,
@@ -57,11 +57,11 @@ final class ProductDuplicator
 
             if ($source->options->isNotEmpty()) {
                 $typeOf = OptionValue::query()->whereIn('id', $source->optionValues->pluck('option_value_id'))->pluck('option_type_id', 'id');
-                $this->options->syncAxes($product, $source->options->map(fn ($axis): array => [
+                $this->options->syncAxes($product, $source->options->map(fn (mixed $axis): array => [
                     'option_type_id' => (int) $axis->option_type_id,
                     'value_ids' => $source->optionValues
-                        ->filter(fn ($value): bool => (int) $typeOf->get($value->option_value_id) === (int) $axis->option_type_id)
-                        ->pluck('option_value_id')->map(fn ($id): int => (int) $id)->values()->all(),
+                        ->filter(fn (mixed $value): bool => (int) $typeOf->get($value->option_value_id) === (int) $axis->option_type_id)
+                        ->pluck('option_value_id')->map(fn (mixed $id): int => (int) $id)->values()->all(),
                 ])->values()->all());
             }
 
@@ -70,7 +70,7 @@ final class ProductDuplicator
                 $copy = $this->options->createVariant($product, array_map(fn (OptionValue $value): int => $value->id, VariantOptions::ordered($variant)), [
                     'status' => $variant->status->value, 'weight_gram' => $variant->weight_gram,
                 ]);
-                $media = $variant->gallery->sortBy('position')->pluck('media_id')->map(fn ($id): int => (int) $id)->all();
+                $media = $variant->gallery->sortBy('position')->pluck('media_id')->map(fn (mixed $id): int => (int) $id)->all();
                 if ($media !== []) {
                     $this->images->attachMedia($product, $copy, $media);
                 }

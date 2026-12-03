@@ -103,7 +103,7 @@ final class PriceListWorkspace
      */
     public function variantIds(PriceList $list, string $text = '', ?array $only = null): array
     {
-        return $this->search->ordered($this->inList($list, $text, $only))->pluck('i.variant_id')->map(fn ($id): int => (int) $id)->all();
+        return $this->search->ordered($this->inList($list, $text, $only))->pluck('i.variant_id')->map(fn (mixed $id): int => (int) $id)->all();
     }
 
     /**
@@ -113,7 +113,7 @@ final class PriceListWorkspace
     {
         $query = $this->inList($list, $text, $only);
         $total = (clone $query)->count();
-        $slice = $this->search->ordered($query)->offset(max(0, $page - 1) * $perPage)->limit($perPage)->pluck('i.variant_id')->map(fn ($id): int => (int) $id)->all();
+        $slice = $this->search->ordered($query)->offset(max(0, $page - 1) * $perPage)->limit($perPage)->pluck('i.variant_id')->map(fn (mixed $id): int => (int) $id)->all();
 
         return new LengthAwarePaginator($this->describe($list, $slice), $total, $perPage, $page, ['path' => $path, 'query' => array_filter(['q' => $text])]);
     }
@@ -138,7 +138,7 @@ final class PriceListWorkspace
      */
     public function summary(PriceList $list): array
     {
-        $prices = Price::query()->where('price_list_id', $list->id)->where('min_qty', 1)->pluck('amount', 'variant_id')->map(fn ($amount): int => (int) $amount)->all();
+        $prices = Price::query()->where('price_list_id', $list->id)->where('min_qty', 1)->pluck('amount', 'variant_id')->map(fn (mixed $amount): int => (int) $amount)->all();
         $base = $this->listAmounts(array_keys($prices), $list);
         $warnings = [];
         foreach ($prices as $variantId => $amount) {
@@ -176,7 +176,7 @@ final class PriceListWorkspace
         $ids = array_merge([], ...array_values($byProduct));
         $found = $this->variants->find($ids);
         $base = $this->baseAmounts($ids);
-        $inList = Price::query()->where('price_list_id', $list->id)->where('min_qty', 1)->whereIn('variant_id', $ids)->pluck('amount', 'variant_id')->map(fn ($amount): int => (int) $amount)->all();
+        $inList = Price::query()->where('price_list_id', $list->id)->where('min_qty', 1)->whereIn('variant_id', $ids)->pluck('amount', 'variant_id')->map(fn (mixed $amount): int => (int) $amount)->all();
         $money = fn (int $amount): string => $this->money->formatAmount($amount, (string) $list->currency_code);
 
         $result = [];
@@ -293,7 +293,7 @@ final class PriceListWorkspace
      */
     public function remove(PriceList $list, array $variantIds): int
     {
-        $existing = Price::query()->where('price_list_id', $list->id)->where('min_qty', 1)->whereIn('variant_id', $variantIds)->pluck('variant_id')->map(fn ($id): int => (int) $id)->all();
+        $existing = Price::query()->where('price_list_id', $list->id)->where('min_qty', 1)->whereIn('variant_id', $variantIds)->pluck('variant_id')->map(fn (mixed $id): int => (int) $id)->all();
 
         return $existing === [] ? 0 : $this->lists->setPrices($list, array_map(fn (int $id): array => ['variant_id' => $id, 'amount' => null, 'compare_at_amount' => null], $existing));
     }
@@ -380,7 +380,7 @@ final class PriceListWorkspace
         // (cả bảng 3.000 SKU khi tóm tắt) nên bỏ qua hẳn khi không plugin nào nghe.
         $extra = Hook::hasListeners('vani.pricing.bulk.warnings') ? Hook::filter('vani.pricing.bulk.warnings', [], $variantId, $listAmount, $amount, $list->code) : [];
 
-        return array_values(array_unique([...$core, ...array_filter(is_array($extra) ? $extra : [], fn ($warning): bool => is_string($warning) && $warning !== '')]));
+        return array_values(array_unique([...$core, ...array_filter(is_array($extra) ? $extra : [], fn (mixed $warning): bool => is_string($warning) && $warning !== '')]));
     }
 
     /**
@@ -394,7 +394,7 @@ final class PriceListWorkspace
         $baseId = $variantIds === [] ? null : PriceList::query()->where('code', ListPriceSync::BASE_CODE)->value('id');
 
         return $baseId === null ? [] : Price::query()->where('price_list_id', $baseId)->where('min_qty', 1)->whereIn('variant_id', $variantIds)
-            ->pluck('amount', 'variant_id')->map(fn ($amount): int => (int) $amount)->all();
+            ->pluck('amount', 'variant_id')->map(fn (mixed $amount): int => (int) $amount)->all();
     }
 
     /**

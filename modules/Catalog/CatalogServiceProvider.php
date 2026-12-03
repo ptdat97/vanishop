@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Catalog;
 
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Event;
@@ -96,9 +97,9 @@ final class CatalogServiceProvider extends ModuleServiceProvider
 
     public function register(): void
     {
-        $this->app->bind(MediaLibrary::class, fn ($app): MediaLibrary => new MediaLibrary((string) config('vanishop.media.disk', 'public'), $app->make(ImageCache::class)));
+        $this->app->bind(MediaLibrary::class, fn (Application $app): MediaLibrary => new MediaLibrary((string) config('vanishop.media.disk', 'public'), $app->make(ImageCache::class)));
         $this->app->scoped(ImageSizes::class);
-        $this->app->scoped(ImageCache::class, fn ($app): ImageCache => new ImageCache(
+        $this->app->scoped(ImageCache::class, fn (Application $app): ImageCache => new ImageCache(
             ImageManager::usingDriver(extension_loaded('imagick') ? ImagickDriver::class : GdDriver::class),
             $app->make(Extensions::class),
             $app->make(ImageSizes::class),

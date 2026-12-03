@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\Cms\Http\Controllers\Admin;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -50,7 +51,7 @@ final class ContentController
         $perPage = (int) ($validated['per_page'] ?? 20);
         $search = trim((string) $request->query('q', ''));
         $items = $this->model($kind)->newQuery()
-            ->when($search !== '', fn ($query) => $query->where('title', 'like', '%'.$search.'%'))
+            ->when($search !== '', fn (Builder $query) => $query->where('title', 'like', '%'.$search.'%'))
             ->orderByDesc($kind === 'posts' ? 'published_at' : 'updated_at')->orderByDesc('id')
             ->paginate($perPage)->withQueryString();
 

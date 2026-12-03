@@ -93,7 +93,7 @@ final class Payloads
     {
         return array_filter([
             'item_id' => $id, 'item_name' => $name, 'item_brand' => $brand, 'item_variant' => $variant === '' ? null : $variant, 'price' => self::major($price), 'quantity' => $quantity,
-        ], fn ($value): bool => $value !== null);
+        ], fn (string|float|int|null $value): bool => $value !== null);
     }
 
     /**

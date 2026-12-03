@@ -60,7 +60,7 @@ final class CategoryService
             if ($input->parentId !== $category->parent_id) {
                 $this->moveSubtree($category, $input->parentId);
                 // Facet danh mục lưu cả danh mục cha: sản phẩm trong cây con dựng lại theo cây mới.
-                $subtree = Category::query()->where('path', 'like', $category->refresh()->path.'%')->pluck('id')->map(fn ($id): int => (int) $id)->all();
+                $subtree = Category::query()->where('path', 'like', $category->refresh()->path.'%')->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
                 $this->listing->projectLater($this->listing->productsInCategories($subtree));
             }
 

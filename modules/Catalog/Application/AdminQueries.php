@@ -104,7 +104,7 @@ final class AdminQueries
     {
         return $this->productQuery($search, $status, $filters, $pluginIds)
             ->with(['translations', 'brand:id,name', 'variants.gallery.media'])
-            ->when($sort, fn ($query) => $sort->apply($query), fn ($query) => $query->orderByDesc('updated_at')->orderByDesc('id'))
+            ->when($sort, fn (\Illuminate\Contracts\Database\Query\Builder $query) => $sort->apply($query), fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->orderByDesc('updated_at')->orderByDesc('id'))
             ->paginate($perPage)
             ->withQueryString();
     }
@@ -121,7 +121,7 @@ final class AdminQueries
         $query = $this->productQuery($search, $status, $filters, $pluginIds);
 
         return [
-            'ids' => (clone $query)->orderByDesc('updated_at')->orderByDesc('id')->limit($limit)->pluck('id')->map(fn ($id): int => (int) $id)->all(),
+            'ids' => (clone $query)->orderByDesc('updated_at')->orderByDesc('id')->limit($limit)->pluck('id')->map(fn (mixed $id): int => (int) $id)->all(),
             'total' => $query->count(),
         ];
     }
@@ -139,14 +139,14 @@ final class AdminQueries
         $missing = $filters['missing'] ?? null;
 
         return Product::query()
-            ->when($search !== '', fn ($query) => SearchTextMatch::apply($query, VietnameseText::tokens($search), 'search_text'))
-            ->when($status !== null, fn ($query) => $query->where('status', $status))
-            ->when($category !== null, fn ($query) => $query->whereIn('id', DB::table('category_product')->whereIn('category_id', $this->categoryWithDescendants((int) $category))->select('product_id')))
-            ->when($brand === 'none', fn ($query) => $query->whereNull('brand_id'))
-            ->when(is_int($brand), fn ($query) => $query->where('brand_id', $brand))
-            ->when($collection !== null, fn ($query) => $query->whereIn('id', DB::table('collection_product')->where('collection_id', $collection)->select('product_id')))
-            ->when($missing !== null, fn ($query) => $this->whereMissing($query, (string) $missing))
-            ->when($pluginIds !== null, fn ($query) => $query->whereIn('id', $pluginIds));
+            ->when($search !== '', fn (\Illuminate\Contracts\Database\Query\Builder $query) => SearchTextMatch::apply($query, VietnameseText::tokens($search), 'search_text'))
+            ->when($status !== null, fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->where('status', $status))
+            ->when($category !== null, fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->whereIn('id', DB::table('category_product')->whereIn('category_id', $this->categoryWithDescendants((int) $category))->select('product_id')))
+            ->when($brand === 'none', fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->whereNull('brand_id'))
+            ->when(is_int($brand), fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->where('brand_id', $brand))
+            ->when($collection !== null, fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->whereIn('id', DB::table('collection_product')->where('collection_id', $collection)->select('product_id')))
+            ->when($missing !== null, fn (\Illuminate\Contracts\Database\Query\Builder $query) => $this->whereMissing($query, (string) $missing))
+            ->when($pluginIds !== null, fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->whereIn('id', $pluginIds));
     }
 
     /**
@@ -209,7 +209,7 @@ final class AdminQueries
         $ids = [$categoryId];
         $frontier = [$categoryId];
         while ($frontier !== []) {
-            $frontier = array_values(array_diff(Category::query()->whereIn('parent_id', $frontier)->pluck('id')->map(fn ($id): int => (int) $id)->all(), $ids));
+            $frontier = array_values(array_diff(Category::query()->whereIn('parent_id', $frontier)->pluck('id')->map(fn (mixed $id): int => (int) $id)->all(), $ids));
             $ids = [...$ids, ...$frontier];
         }
 

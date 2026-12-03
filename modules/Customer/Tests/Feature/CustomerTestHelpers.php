@@ -85,7 +85,7 @@ final class CustomerTestHelpers
     {
         $messages = array_filter(
             iterator_to_array(Mail::mailer('array')->getSymfonyTransport()->messages()),
-            fn (SentMessage $sent): bool => in_array($email, array_map(fn ($address): string => $address->getAddress(), $sent->getOriginalMessage()->getTo()), true),
+            fn (SentMessage $sent): bool => in_array($email, array_map(fn (mixed $address): string => $address->getAddress(), $sent->getOriginalMessage()->getTo()), true),
         );
         $body = (string) end($messages)?->getOriginalMessage()->getTextBody();
         preg_match('#https?://\S+#', $body, $match);

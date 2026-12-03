@@ -12,7 +12,7 @@ it('giảm theo % trên từng dòng, làm tròn half-up', function () {
 it('giảm số tiền: phân bổ bảo toàn tổng, không vượt tổng còn lại', function () {
     $result = DiscountMath::amountOff([1 => Money::vnd(100_000), 2 => Money::vnd(200_000), 3 => Money::vnd(100_000)], Money::vnd(10_001));
 
-    expect(array_map(fn ($money) => $money->amount, $result))->toBe([1 => 2_500, 2 => 5_001, 3 => 2_500]);
+    expect(array_map(fn (mixed $money) => $money->amount, $result))->toBe([1 => 2_500, 2 => 5_001, 3 => 2_500]);
 
     $capped = DiscountMath::amountOff([1 => Money::vnd(30_000)], Money::vnd(50_000));
     expect($capped[1]->amount)->toBe(30_000);

@@ -40,9 +40,9 @@ final class CollectionRules
         $brands = $rules['brand_ids'] ?? [];
 
         return Product::query()->where('products.status', ProductStatus::Active->value)
-            ->when($categories === [] && $brands === [], fn ($query) => $query->whereRaw('1 = 0'))
-            ->when($brands !== [], fn ($query) => $query->whereIntegerInRaw('products.brand_id', $brands))
-            ->when($categories !== [], fn ($query) => $query->whereExists(fn ($membership) => $membership
+            ->when($categories === [] && $brands === [], fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->whereRaw('1 = 0'))
+            ->when($brands !== [], fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->whereIntegerInRaw('products.brand_id', $brands))
+            ->when($categories !== [], fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->whereExists(fn (\Illuminate\Contracts\Database\Query\Builder $membership) => $membership
                 ->selectRaw('1')->from('category_product')->whereColumn('category_product.product_id', 'products.id')
                 ->whereIntegerInRaw('category_product.category_id', $categories)));
     }
@@ -68,7 +68,7 @@ final class CollectionRules
         }
 
         $scope = DB::table('collection_product')->where('collection_id', $collection->id)
-            ->when($productIds !== null, fn ($pivot) => $pivot->whereIntegerInRaw('product_id', $productIds));
+            ->when($productIds !== null, fn (\Illuminate\Contracts\Database\Query\Builder $pivot) => $pivot->whereIntegerInRaw('product_id', $productIds));
         $before = $scope->pluck('product_id')->map('intval')->all();
         $matching = $this->matching($collection->rules)
             ->when($productIds !== null, fn (Builder $query) => $query->whereIntegerInRaw('products.id', $productIds))

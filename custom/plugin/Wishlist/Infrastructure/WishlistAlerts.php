@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\Wishlist\Infrastructure;
 
+use Modules\Catalog\Contracts\Data\VariantData;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Customer\Contracts\Customers;
 use Modules\Notification\Contracts\Data\NotificationRequest;
@@ -41,7 +42,7 @@ final class WishlistAlerts
      */
     public function variantsChanged(array $variantIds): void
     {
-        $productIds = array_values(array_unique(array_map(fn ($variant): int => $variant->productId, $this->variants->find($variantIds))));
+        $productIds = array_values(array_unique(array_map(fn (VariantData $variant): int => $variant->productId, $this->variants->find($variantIds))));
         $items = $productIds === [] ? collect() : WishlistItem::query()->whereIn('product_id', $productIds)->get();
         if ($items->isEmpty()) {
             return;

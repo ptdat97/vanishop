@@ -179,7 +179,7 @@ final class ProductSearch
      */
     private function optionFacets(Builder $base, ProductSearchQuery $query): array
     {
-        $filterable = DB::table('option_types')->where('is_filterable', true)->pluck('code')->map(fn ($code): string => (string) $code)->all();
+        $filterable = DB::table('option_types')->where('is_filterable', true)->pluck('code')->map(fn (mixed $code): string => (string) $code)->all();
         $filtered = array_values(array_intersect(array_map('strval', array_keys(array_filter($query->options, fn (array $tokens): bool => $tokens !== []))), $filterable));
         $facets = [];
         $count = function (Builder $scope, array $typeCodes) use (&$facets): void {
@@ -212,7 +212,7 @@ final class ProductSearch
             ->groupBy('pl.brand_id')
             ->selectRaw('pl.brand_id as brand_id, count(*) as total')
             ->pluck('total', 'brand_id')
-            ->mapWithKeys(fn ($total, $brandId): array => [(int) $brandId => (int) $total])
+            ->mapWithKeys(fn (mixed $total, mixed $brandId): array => [(int) $brandId => (int) $total])
             ->all();
     }
 
@@ -224,7 +224,7 @@ final class ProductSearch
     private function attributeFacet(Builder $base, ProductSearchQuery $query): array
     {
         $attributes = DB::table('attributes')->where('kind', 'spec')->where('is_filterable', true)->pluck('id')
-            ->map(fn ($id): string => "attribute:{$id}")->all();
+            ->map(fn (mixed $id): string => "attribute:{$id}")->all();
 
         $facets = [];
         foreach ($this->facetCounts($this->scoped($base, $query, except: 'attribute'), $attributes) as $row) {

@@ -45,7 +45,7 @@ final class CartLineRequest extends FormRequest
     public function after(): array
     {
         return [function (Validator $validator): void {
-            $selected = array_filter((array) $this->input('axis', []), fn ($code): bool => is_string($code) && $code !== '');
+            $selected = array_filter((array) $this->input('axis', []), fn (mixed $code): bool => is_string($code) && $code !== '');
             if ($selected === [] || $validator->errors()->isNotEmpty()) {
                 return;
             }

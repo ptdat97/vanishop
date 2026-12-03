@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Promotion\Http\Controllers\Admin;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -74,7 +75,7 @@ final class PromotionController
             'canManage' => Gate::allows('promotion.manage'),
             'campaignsUrl' => route('admin.promotion.campaigns.index'),
             // Cột/lọc/thao tác hàng loạt/công cụ của plugin (EP v3 X1).
-            'extensions' => $screen->listProps('promotion', $promotions->pluck('id')->map(fn ($id): int => (int) $id)->all(), $extensionFilters),
+            'extensions' => $screen->listProps('promotion', $promotions->pluck('id')->map(fn (mixed $id): int => (int) $id)->all(), $extensionFilters),
         ]);
     }
 
@@ -161,7 +162,7 @@ final class PromotionController
             || $action->type() === $promotion?->action_type);
         $voucherQuery = trim((string) $request?->query('voucher_q', ''));
         $vouchers = $promotion?->vouchers()
-            ->when($voucherQuery !== '', fn ($query) => $query->where('code', 'like', '%'.addcslashes(Voucher::normalize($voucherQuery), '%_\\').'%'))
+            ->when($voucherQuery !== '', fn (Builder $query) => $query->where('code', 'like', '%'.addcslashes(Voucher::normalize($voucherQuery), '%_\\').'%'))
             ->orderByDesc('id')
             ->paginate(self::VOUCHERS_PER_PAGE, pageName: 'voucher_page')
             ->withQueryString();
@@ -177,7 +178,7 @@ final class PromotionController
                 'recurrence' => $promotion->recurrence,
                 // Do plugin quản lý (ManagedPromotions): Admin chỉ xem, sửa tại màn hình của plugin.
                 'managed' => $promotion->isManaged() ? ['owner' => $promotion->managed_by, 'url' => $promotion->managedUrl()] : null,
-                'rules' => $promotion->rules->map(fn ($rule): array => ['type' => $rule->rule_type, 'label' => $registry->rule($rule->rule_type)?->label(), 'config' => $rule->config])->all(),
+                'rules' => $promotion->rules->map(fn (mixed $rule): array => ['type' => $rule->rule_type, 'label' => $registry->rule($rule->rule_type)?->label(), 'config' => $rule->config])->all(),
             ],
             'vouchers' => $vouchers === null ? [] : collect($vouchers->items())->map(fn (Voucher $voucher): array => [
                 'id' => $voucher->id,
@@ -200,7 +201,7 @@ final class PromotionController
                 'label' => $action->label(),
                 'config_example' => $action instanceof DescribesPromotionActionConfig ? $action->configExample() : null,
             ], array_values($actions)),
-            'ruleTypes' => array_map(fn ($rule): array => ['type' => $rule->type(), 'label' => $rule->label()], array_values($registry->rules())),
+            'ruleTypes' => array_map(fn (mixed $rule): array => ['type' => $rule->type(), 'label' => $rule->label()], array_values($registry->rules())),
             'stackings' => array_column(Stacking::cases(), 'value'),
         ]);
     }

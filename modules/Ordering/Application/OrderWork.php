@@ -51,7 +51,7 @@ final class OrderWork
     public function labelsFor(array $ids): array
     {
         return DB::table('order_labels')->whereIn('order_id', $ids)->orderBy('label')->get()
-            ->groupBy('order_id')->map(fn ($rows): array => $rows->pluck('label')->all())->all();
+            ->groupBy('order_id')->map(fn (mixed $rows): array => $rows->pluck('label')->all())->all();
     }
 
     /**

@@ -53,7 +53,7 @@ beforeEach(function () {
         return $this->postJson("{$this->api}/checkout/{$cart}/orders", C::orderPayload(['expected_total' => $expected]), [...$headers, 'Idempotency-Key' => "k-{$cart}"])->assertCreated();
     };
     $this->order = fn () => Order::query()->withoutGlobalScopes()->latest('id')->first();
-    $this->level = fn ($variant, $location = null) => DB::table('stock_levels')->where('variant_id', $variant->id)->where('location_id', ($location ?? $this->location)->id)->first();
+    $this->level = fn (mixed $variant, mixed $location = null) => DB::table('stock_levels')->where('variant_id', $variant->id)->where('location_id', ($location ?? $this->location)->id)->first();
     $this->asStaff = fn () => $this->actingAs(T::staff(['admin.access', 'fulfillment.view', 'fulfillment.manage', 'orders.view', 'orders.cancel']), 'staff');
 });
 
@@ -192,7 +192,7 @@ it('hãng có API, mặc định booking = manual (ADR-046 chốt ②): xác nh�
     $manual = Shipment::query()->withoutGlobalScopes()->whereKeyNot($api->id)->sole();
     ($this->asStaff)();
     expect($api->status->value)->toBe('pending_booking')->and(FakeApiCarrier::$booked)->toBe([]);
-    $this->get("/admin/orders/orders/{$api->order_id}")->assertInertia(fn (Assert $page) => $page->where('panels', fn ($panels) => collect($panels)->flatMap(fn ($panel) => $panel['actions'] ?? [])->contains(fn ($action) => $action['key'] === "{$api->id}-push" && $action['primary'])));
+    $this->get("/admin/orders/orders/{$api->order_id}")->assertInertia(fn (Assert $page) => $page->where('panels', fn (mixed $panels) => collect($panels)->flatMap(fn (mixed $panel) => $panel['actions'] ?? [])->contains(fn (mixed $action) => $action['key'] === "{$api->id}-push" && $action['primary'])));
 
     $this->post("{$this->ship}/bulk-push", ['ids' => [$api->order_id, $manual->order_id]])
         ->assertSessionHas('success', fn (string $message) => str_contains($message, 'Đã đẩy 1 vận đơn') && str_contains($message, 'Bỏ qua 1'));
@@ -211,7 +211,7 @@ it('đẩy lên hãng bị lỗi → booking_failed; "Đẩy lại lên hãng" t
     $shipment = Shipment::query()->withoutGlobalScopes()->sole();
     app(FulfillmentService::class)->bookAutomatically($shipment->id, 1);
     ($this->asStaff)();
-    $this->get("/admin/orders/orders/{$shipment->order_id}")->assertInertia(fn (Assert $page) => $page->where('panels', fn ($panels) => collect($panels)->flatMap(fn ($panel) => $panel['actions'] ?? [])->contains(fn ($action) => $action['key'] === "{$shipment->id}-push" && $action['label'] === 'Đẩy lại lên hãng')));
+    $this->get("/admin/orders/orders/{$shipment->order_id}")->assertInertia(fn (Assert $page) => $page->where('panels', fn (mixed $panels) => collect($panels)->flatMap(fn (mixed $panel) => $panel['actions'] ?? [])->contains(fn (mixed $action) => $action['key'] === "{$shipment->id}-push" && $action['label'] === 'Đẩy lại lên hãng')));
     FakeApiCarrier::$failBooking = false;
 
     $this->post("{$this->ship}/{$shipment->id}/push")->assertSessionHasNoErrors();
@@ -407,7 +407,7 @@ it('hàng đang hoàn về và đã hoàn về đều nằm ở hàng đợi "S�
 it('hook vani.fulfillment.before_push (EP v3 X2): chặn đẩy lên hãng ở nút, hàng loạt, on_create và nhập mã tay; vận đơn giữ "Chờ đóng gói"', function () {
     app(Settings::class)->set('core', 'fulfillment.default_carrier', 'fake_api');
     app(Settings::class)->set('core', 'fulfillment.booking', 'on_create');
-    Hook::onValidate('vani.fulfillment.before_push', fn ($data): array => ['Thiếu khối lượng kiện']);
+    Hook::onValidate('vani.fulfillment.before_push', fn (mixed $data): array => ['Thiếu khối lượng kiện']);
     ($this->place)();
     $api = Shipment::query()->withoutGlobalScopes()->sole();
     app(Settings::class)->set('core', 'fulfillment.default_carrier', 'manual');

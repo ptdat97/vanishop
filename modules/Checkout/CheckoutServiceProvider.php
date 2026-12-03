@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Checkout;
 
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Event;
 use Modules\Checkout\Application\Calculators\GuardCalculator;
 use Modules\Checkout\Application\Calculators\PromotionCalculator;
@@ -62,7 +63,7 @@ final class CheckoutServiceProvider extends ModuleServiceProvider
 
             return $misplaced === [] ? null : __('checkout::texts.checkout_service_provider.misplaced_calculators', ['calculators' => implode(', ', $misplaced)]);
         });
-        $this->app->bind(TaxCalculator::class, fn ($app): TaxCalculator => new ConfiguredTaxCalculator(
+        $this->app->bind(TaxCalculator::class, fn (Application $app): TaxCalculator => new ConfiguredTaxCalculator(
             $app->make(Extensions::class), $app->make(Settings::class), (string) config('vanishop.tax.calculator', NoTax::CODE),
         ));
     }

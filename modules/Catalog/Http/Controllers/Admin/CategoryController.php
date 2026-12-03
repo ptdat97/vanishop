@@ -50,7 +50,7 @@ final class CategoryController
         Gate::authorize('catalog.manage');
         $request->validate($screen->validationRules('category'));
 
-        $category = $this->orFormError(fn () => $screen->saving('category', (array) $request->input('extensions', []), fn () => $categories->create($request->toInput()), fn ($category): int => $category->id));
+        $category = $this->orFormError(fn () => $screen->saving('category', (array) $request->input('extensions', []), fn () => $categories->create($request->toInput()), fn (mixed $category): int => $category->id));
 
         return redirect()->route('admin.catalog.categories.edit', ['category' => $category->id])->with('success', __('catalog::messages.saved'));
     }

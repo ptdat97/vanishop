@@ -27,6 +27,6 @@ final class EloquentStaffNames implements StaffDirectory, StaffNames
         }
 
         return StaffUser::query()->whereKey(array_values(array_unique($staffIds)))->pluck('name', 'id')
-            ->mapWithKeys(fn ($name, $id): array => [(int) $id => (string) $name])->all();
+            ->mapWithKeys(fn (mixed $name, mixed $id): array => [(int) $id => (string) $name])->all();
     }
 }

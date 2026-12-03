@@ -63,7 +63,7 @@ it('đổi đơn vị: số trong ô (trừ hàng/cột tiêu đề) theo tỉ l
     ($this->chart)('B', ['is_default' => true]);
     expect(SizeChart::query()->where('is_default', true)->pluck('names')->all())->toBe([['vi' => 'B']]);
 
-    T::seed(fn () => $this->charts->assign('product', $this->product->id, SizeChart::query()->get()->first(fn ($chart) => $chart->names['vi'] === 'A')->id));
+    T::seed(fn () => $this->charts->assign('product', $this->product->id, SizeChart::query()->get()->first(fn (mixed $chart) => $chart->names['vi'] === 'A')->id));
     expect(($this->extension)()['blocks'][0])->toMatchArray(['rows' => [['Size', 'Ngực'], ['S', '80'], ['M', '84']], 'converted' => [['Size', 'Ngực'], ['S', '31.5'], ['M', '33.1']]]);
 });
 
@@ -97,7 +97,7 @@ it('Admin: tạo, sửa (xung đột lock_version), xoá bỏ mọi gán; gán b
 
     // Gán ở form sản phẩm (lựa chọn đọc lúc mở form).
     $this->get("/admin/catalog/products/{$this->product->id}/edit")->assertInertia(fn (Assert $page) => $page
-        ->where('extensionSections', fn ($sections) => collect($sections)->firstWhere('plugin', 'vani.size-chart')['fields'][0]['options'] === [(string) $chart->id => 'Váy nữ']));
+        ->where('extensionSections', fn (mixed $sections) => collect($sections)->firstWhere('plugin', 'vani.size-chart')['fields'][0]['options'] === [(string) $chart->id => 'Váy nữ']));
     $category = T::seed(fn () => Category::factory()->create(['slug' => 'ao']));
     $this->put("/admin/catalog/categories/{$category->id}", ['slug' => 'ao', 'parent_id' => null, 'status' => 'active', 'position' => 0, 'lock_version' => $category->fresh()->lock_version,
         'translations' => ['vi' => ['name' => 'Áo']], 'extensions' => ['vani-size-chart' => ['chart' => ['chart' => (string) $chart->id]]]])->assertSessionHasNoErrors();

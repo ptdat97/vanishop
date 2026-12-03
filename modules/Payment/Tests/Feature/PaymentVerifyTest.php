@@ -30,7 +30,7 @@ beforeEach(function () {
     $this->online = Payment::query()->where('public_id', $online['id'])->sole();
     $place('cod', 'verify-cod-1');
     Payment::query()->where('gateway_code', 'cod')->update(['status' => 'paid']); // COD đã thu: không có giao dịch phía cổng để tra
-    $this->lines = fn () => DB::table('payment_reconciliation_lines')->orderBy('id')->get(['issue', 'expected', 'actual'])->map(fn ($line) => (array) $line)->all();
+    $this->lines = fn () => DB::table('payment_reconciliation_lines')->orderBy('id')->get(['issue', 'expected', 'actual'])->map(fn (mixed $line) => (array) $line)->all();
 });
 
 afterEach(function () {

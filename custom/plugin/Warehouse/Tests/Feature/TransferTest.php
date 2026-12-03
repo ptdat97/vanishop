@@ -25,14 +25,14 @@ beforeEach(function () {
         app(PluginManager::class)->enable(WarehouseServiceProvider::ID);
     });
     app()->register(WarehouseServiceProvider::class);
-    $this->data = fn ($location) => app(LocationRegistry::class)->find($location->id);
+    $this->data = fn (mixed $location) => app(LocationRegistry::class)->find($location->id);
     $this->brand = Brand::factory()->create();
     [$this->s, $this->m] = P::variants(T::product($this->brand->id));
     $this->hn = I::location(['code' => 'WH-HN', 'priority' => 10]);
     $this->hcm = I::location(['code' => 'WH-HCM', 'priority' => 5]);
     app(CurrentContext::class)->set(ContextScope::system('test'));
     $this->service = app(TransferService::class);
-    $this->level = fn ($location, $variant) => DB::table('stock_levels')->where('location_id', $location->id)->where('variant_id', $variant->id)->first();
+    $this->level = fn (mixed $location, mixed $variant) => DB::table('stock_levels')->where('location_id', $location->id)->where('variant_id', $variant->id)->first();
     $this->movements = fn () => DB::table('stock_movements')->orderBy('id')->pluck('type')->all();
 });
 

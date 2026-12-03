@@ -211,6 +211,6 @@ final class TransferService
      */
     private function variantIds(Collection $lines): array
     {
-        return $lines->pluck('variant_id')->map(fn ($id): int => (int) $id)->values()->all();
+        return $lines->pluck('variant_id')->map(fn (mixed $id): int => (int) $id)->values()->all();
     }
 }

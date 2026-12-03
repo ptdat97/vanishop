@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\SizeChart\Infrastructure;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -124,9 +125,9 @@ final class SizeCharts
         $assigned = DB::table('plg_size_chart_assignments')
             ->join('plg_size_charts', 'plg_size_charts.id', '=', 'plg_size_chart_assignments.chart_id')
             ->where('plg_size_charts.active', true)
-            ->where(function ($query) use ($candidates): void {
+            ->where(function (Builder $query) use ($candidates): void {
                 foreach ($candidates as [$type, $id]) {
-                    $query->orWhere(fn ($match) => $match->where('target_type', $type)->where('target_id', $id));
+                    $query->orWhere(fn (Builder $match) => $match->where('target_type', $type)->where('target_id', $id));
                 }
             })
             ->get(['target_type', 'target_id', 'chart_id'])
@@ -226,7 +227,7 @@ final class SizeCharts
             $result[] = match ($block['type'] ?? null) {
                 'image' => ['type' => 'image', 'media_id' => (int) $block['media_id'], 'alt' => trim((string) ($block['alt'] ?? ''))],
                 'text' => ['type' => 'text', 'markdown' => trim((string) ($block['markdown'] ?? ''))],
-                'table' => ['type' => 'table', 'rows' => array_values(array_map(fn ($row): array => array_values(array_map(fn ($cell): string => trim((string) $cell), (array) $row)), (array) ($block['rows'] ?? [])))],
+                'table' => ['type' => 'table', 'rows' => array_values(array_map(fn (mixed $row): array => array_values(array_map(fn (mixed $cell): string => trim((string) $cell), (array) $row)), (array) ($block['rows'] ?? [])))],
                 default => null,
             };
         }

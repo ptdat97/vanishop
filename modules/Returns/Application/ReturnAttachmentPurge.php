@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Returns\Application;
 
 use DateTimeInterface;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Modules\Returns\Domain\ReturnStatus;
 use Modules\Returns\Persistence\Models\ReturnAttachment;
@@ -45,7 +46,7 @@ final class ReturnAttachmentPurge
     private function purge(array $returnIds): int
     {
         $deleted = 0;
-        ReturnAttachment::query()->whereIn('return_request_id', $returnIds)->chunkById(200, function ($attachments) use (&$deleted): void {
+        ReturnAttachment::query()->whereIn('return_request_id', $returnIds)->chunkById(200, function (Collection $attachments) use (&$deleted): void {
             foreach ($attachments as $attachment) {
                 Storage::disk($attachment->disk)->delete($attachment->path);
                 $attachment->delete();

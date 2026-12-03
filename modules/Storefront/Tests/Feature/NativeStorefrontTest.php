@@ -478,7 +478,7 @@ it('PDP có ảnh đầu ưu tiên và ảnh sau tải lười, liên kết phó
         UploadedFile::fake()->image('truoc.jpg', 300, 400),
         UploadedFile::fake()->image('sau.jpg', 310, 410),
     ]));
-    $urls = $productColor->gallery()->with('media')->orderBy('position')->get()->map(fn ($image) => $image->media->url(800))->all();
+    $urls = $productColor->gallery()->with('media')->orderBy('position')->get()->map(fn (mixed $image) => $image->media->url(800))->all();
 
     $html = $this->get("/san-pham/{$this->product->slug}")->assertOk()
         ->assertSee('data-gallery-main src="'.e($urls[0]).'"', false)

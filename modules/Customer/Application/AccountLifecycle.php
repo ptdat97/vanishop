@@ -187,7 +187,7 @@ final class AccountLifecycle
                 ->map(fn (CustomerIdentity $identity): array => ['provider' => $identity->provider, 'linked_at' => StoreClock::iso($identity->created_at)])->all(),
             'consent_history' => DB::table('customer_consent_events')->where('customer_id', $customerId)->orderBy('id')
                 ->get(['channel', 'purpose', 'action', 'source', 'created_at'])->map(fn (object $row): array => [...(array) $row, 'created_at' => StoreClock::iso($row->created_at)])->all(),
-            'orders' => array_map(fn ($order): array => [
+            'orders' => array_map(fn (mixed $order): array => [
                 'number' => $order->number, 'placed_at' => $order->placedAt, 'status' => $order->customerStatus['label'],
                 'total' => $order->amounts['total'], 'currency' => $order->currencyCode,
                 'shipping_address' => $order->shippingAddress, 'lines' => $order->lines,

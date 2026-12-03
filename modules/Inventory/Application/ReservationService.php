@@ -71,10 +71,10 @@ final class ReservationService implements InventoryReservation
             // Sản phẩm không theo dõi tồn: bù tồn ở location giao online đầu tiên do VaniShop quản lý tồn (tạo dòng tồn nếu chưa có).
             // Không có location như vậy (mọi kho online do hệ thống ngoài quản lý) → giữ hàng như sản phẩm thường.
             $topUpLocation = $this->locations->topUpLocation();
-            $untracked = $topUpLocation === null ? [] : array_keys(array_filter($variants, fn ($variant): bool => ! $variant->tracksInventory));
+            $untracked = $topUpLocation === null ? [] : array_keys(array_filter($variants, fn (mixed $variant): bool => ! $variant->tracksInventory));
             $untracked = array_values(array_intersect($untracked, array_keys($quantities)));
             // Hạn mức đặt trước (ADR-047) ở kho bù tồn; dòng tồn ở đó phải có để khoá và giữ vượt tồn thật.
-            $backorders = $topUpLocation === null ? [] : array_map(fn ($allowance): int => $allowance->limit, $this->backorders->allowances(array_keys($quantities)));
+            $backorders = $topUpLocation === null ? [] : array_map(fn (mixed $allowance): int => $allowance->limit, $this->backorders->allowances(array_keys($quantities)));
             foreach (array_keys($backorders) as $variantId) {
                 if (! in_array($topUpLocation, $candidates[$variantId], true)) {
                     unset($backorders[$variantId]);

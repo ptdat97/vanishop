@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Integration\Application\Api;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Modules\Integration\Persistence\Models\IntegrationClient;
 use Modules\Integration\Persistence\Models\IntegrationEventRecord;
 
@@ -19,7 +20,7 @@ final class EventFeed
     {
         $rows = IntegrationEventRecord::query()
             ->where('id', '>', $after)
-            ->when($type !== null && $type !== '', fn ($query) => $query->where('event_type', $type))
+            ->when($type !== null && $type !== '', fn (Builder $query) => $query->where('event_type', $type))
             ->orderBy('id')
             ->limit($limit + 1)
             ->get();

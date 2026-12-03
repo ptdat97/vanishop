@@ -41,7 +41,7 @@ final class PriceListPriorityStrategy implements PricingStrategy
         $rows = DB::table('prices')
             ->join('price_lists', 'price_lists.id', '=', 'prices.price_list_id')
             ->where(fn (Builder $query) => $query->whereNull('price_lists.customer_group_id')
-                ->when($context->customerGroupId !== null, fn ($q) => $q->orWhere('price_lists.customer_group_id', $context->customerGroupId)))
+                ->when($context->customerGroupId !== null, fn (Builder $q) => $q->orWhere('price_lists.customer_group_id', $context->customerGroupId)))
             ->where('price_lists.status', 'active')
             ->where(fn (Builder $query) => $query->whereNull('price_lists.starts_at')->orWhere('price_lists.starts_at', '<=', $now))
             ->where(fn (Builder $query) => $query->whereNull('price_lists.ends_at')->orWhere('price_lists.ends_at', '>', $now))

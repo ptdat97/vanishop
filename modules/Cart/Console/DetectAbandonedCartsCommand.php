@@ -6,6 +6,7 @@ namespace Modules\Cart\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Database\Query\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Modules\Cart\Contracts\Data\CartSettings;
 use Modules\Cart\Domain\CartStatus;
@@ -34,7 +35,7 @@ final class DetectAbandonedCartsCommand extends Command
             ->where('last_activity_at', '<', now()->subMinutes($minutes))
             ->where(fn (Builder $query) => $query->whereNull('abandoned_notified_at')->orWhereColumn('abandoned_notified_at', '<', 'last_activity_at'))
             ->whereHas('lines')
-            ->chunkById(200, function ($carts) use (&$count): void {
+            ->chunkById(200, function (Collection $carts) use (&$count): void {
                 foreach ($carts as $cart) {
                     $count += $this->notify($cart) ? 1 : 0;
                 }
@@ -62,7 +63,7 @@ final class DetectAbandonedCartsCommand extends Command
                 $cart->public_id,
                 (int) $cart->customer_id,
                 (int) $lines->sum('quantity'),
-                (int) $lines->sum(fn ($line): int => $line->quantity * $line->unit_price_snapshot),
+                (int) $lines->sum(fn (mixed $line): int => $line->quantity * $line->unit_price_snapshot),
                 (string) $cart->currency_code,
                 $cart->last_activity_at->toIso8601String(),
             ));

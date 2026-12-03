@@ -43,7 +43,7 @@ it('gắn nhãn và giao việc nhiều đơn, lọc theo cả hai tiêu chí r�
         ->where('pagination.total', 2)->where('orders.0.work_labels', ['ưu tiên'])
         ->where('orders.0.assignee', $this->assignee->name));
     $this->get("{$this->url}/{$first->id}?".parse_url($filter, PHP_URL_QUERY))->assertInertia(fn (Assert $page) => $page
-        ->where('listUrl', url($filter))->where('order.events', fn ($events) => collect($events)->contains('type', 'work_updated')));
+        ->where('listUrl', url($filter))->where('order.events', fn (mixed $events) => collect($events)->contains('type', 'work_updated')));
 
     expect(DB::table('order_events')->where('type', 'work_updated')->count())->toBe(2)
         ->and(DB::table('audit_logs')->where('action', 'orders.work_updated')->count())->toBe(2)

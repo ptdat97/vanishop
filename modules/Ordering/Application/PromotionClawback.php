@@ -37,9 +37,9 @@ final class PromotionClawback
     {
         $none = ['total' => 0, 'lines' => [], 'promotions' => [], 'detail' => []];
         $promotionIds = DB::table('order_adjustments')->where('order_id', $order->id)->where('type', 'promotion')->orderBy('id')->pluck('meta')
-            ->map(fn ($meta): mixed => json_decode((string) $meta, true))
-            ->reject(fn ($meta): bool => ($meta['target'] ?? null) === 'shipping')
-            ->map(fn ($meta): int => (int) ($meta['promotion_id'] ?? 0))->filter()->unique()->values()->all();
+            ->map(fn (mixed $meta): mixed => json_decode((string) $meta, true))
+            ->reject(fn (mixed $meta): bool => ($meta['target'] ?? null) === 'shipping')
+            ->map(fn (mixed $meta): int => (int) ($meta['promotion_id'] ?? 0))->filter()->unique()->values()->all();
         if ($promotionIds === [] || $cancelledTotal <= 0) {
             return $none;
         }

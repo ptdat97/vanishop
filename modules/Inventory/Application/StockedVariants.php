@@ -27,7 +27,7 @@ final class StockedVariants implements VariantUsage
             // Giữ hàng ở mọi trạng thái (đang giữ, đã chốt, đã nhả) là lịch sử của đơn/checkout; hàng đang về là kế hoạch nhập.
             ->merge(DB::table('stock_reservations')->whereIn('variant_id', $variantIds)->distinct()->pluck('variant_id'))
             ->merge(DB::table('incoming_stock')->whereIn('variant_id', $variantIds)->where('quantity', '>', 0)->pluck('variant_id'))
-            ->map(fn ($id): int => (int) $id)->unique()->values()->all();
+            ->map(fn (mixed $id): int => (int) $id)->unique()->values()->all();
     }
 
     public function release(array $variantIds): void

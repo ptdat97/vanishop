@@ -122,11 +122,11 @@ it('Admin → Cài đặt: form (lựa chọn lấy từ extension point), lưu/
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'settings.manage'])->create(), 'staff');
 
     $this->get('/admin/settings')->assertInertia(fn (Assert $page) => $page->component('Extension::Settings/Index')
-        ->where('system', fn ($groups) => collect($groups)->pluck('code')->all() === ['system:store', 'system:appearance', 'system:seo', 'system:sales', 'system:inventory', 'system:orders', 'system:mail', 'system:other']
+        ->where('system', fn (mixed $groups) => collect($groups)->pluck('code')->all() === ['system:store', 'system:appearance', 'system:seo', 'system:sales', 'system:inventory', 'system:orders', 'system:mail', 'system:other']
             && collect($groups)->firstWhere('code', 'system:sales')['url'] === route('admin.settings.system', 'sales')
             && collect($groups)->firstWhere('code', 'system:sales')['count'] === 10
             && ! array_key_exists('fields', collect($groups)->first()))
-        ->where('plugins', fn ($plugins) => ! collect($plugins)->contains('namespace', 'core')));
+        ->where('plugins', fn (mixed $plugins) => ! collect($plugins)->contains('namespace', 'core')));
 
     // `core` không còn là một trang dài: mở nhóm đầu; mỗi nhóm chỉ có cấu hình của nhóm đó.
     $this->get('/admin/settings/core')->assertRedirect(route('admin.settings.system', 'store'));
@@ -134,7 +134,7 @@ it('Admin → Cài đặt: form (lựa chọn lấy từ extension point), lưu/
         ->where('namespace', 'core')
         ->where('active', 'system:sales')
         ->where('nav.system.3.code', 'system:sales')
-        ->where('fields', fn ($fields) => collect($fields)->pluck('key')->sort()->values()->all() === ['cart.abandoned_after_minutes', 'cart.max_line_quantity', 'cart.max_lines', 'cart.ttl_days', 'customer.registration_verification', 'payment.capture_on', 'pricing.max_discount_percent', 'pricing.strategy', 'storefront.guest_checkout', 'tax.calculator']
+        ->where('fields', fn (mixed $fields) => collect($fields)->pluck('key')->sort()->values()->all() === ['cart.abandoned_after_minutes', 'cart.max_line_quantity', 'cart.max_lines', 'cart.ttl_days', 'customer.registration_verification', 'payment.capture_on', 'pricing.max_discount_percent', 'pricing.strategy', 'storefront.guest_checkout', 'tax.calculator']
             && collect($fields)->firstWhere('key', 'tax.calculator')['options'] === ['none' => 'none', 'vn_vat_inclusive' => 'vn_vat_inclusive', 'zero_tax' => 'zero_tax']));
     $this->get('/admin/settings/system/khong-co')->assertNotFound();
     $this->get('/admin/settings/system/other')->assertOk(); // lưu giữ dữ liệu (db-refactor G3) nằm ở nhóm Khác
@@ -148,10 +148,10 @@ it('Admin → Cài đặt: form (lựa chọn lấy từ extension point), lưu/
     $this->put('/admin/settings', ['namespace' => 'core', 'values' => ['khong.co' => 'x']])->assertSessionHasErrors();
 
     $this->put('/admin/settings', ['namespace' => 'test', 'values' => ['api_key' => 'bi-mat']])->assertSessionHasNoErrors();
-    $this->get('/admin/settings')->assertInertia(fn (Assert $page) => $page->where('plugins', fn ($plugins) => collect($plugins)->firstWhere('namespace', 'test')['customized'] === 1));
+    $this->get('/admin/settings')->assertInertia(fn (Assert $page) => $page->where('plugins', fn (mixed $plugins) => collect($plugins)->firstWhere('namespace', 'test')['customized'] === 1));
     $this->get('/admin/settings/test')->assertInertia(fn (Assert $page) => $page
         ->where('active', 'plugin:test')
-        ->where('fields', fn ($fields) => collect($fields)->firstWhere('key', 'api_key')['value'] === null
+        ->where('fields', fn (mixed $fields) => collect($fields)->firstWhere('key', 'api_key')['value'] === null
             && collect($fields)->firstWhere('key', 'api_key')['is_set'] === true));
     $this->get('/admin/settings/unknown')->assertNotFound();
     $this->put('/admin/settings', ['namespace' => 'test', 'values' => ['api_key' => '']])->assertSessionHasNoErrors();
@@ -168,9 +168,9 @@ it('cấu hình hệ thống không khai nhóm → nhóm "Khác" (cuối danh s�
     app(Settings::class)->define(new SettingDefinition('core', 'test.ungrouped', 'Chưa xếp nhóm'));
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'settings.manage'])->create(), 'staff');
 
-    $this->get('/admin/settings')->assertInertia(fn (Assert $page) => $page->where('system', fn ($groups) => collect($groups)->last()['code'] === 'system:other'
+    $this->get('/admin/settings')->assertInertia(fn (Assert $page) => $page->where('system', fn (mixed $groups) => collect($groups)->last()['code'] === 'system:other'
         && in_array('Chưa xếp nhóm', collect($groups)->last()['labels'], true)));
-    $this->get('/admin/settings/system/other')->assertOk()->assertInertia(fn (Assert $page) => $page->where('fields', fn ($fields) => collect($fields)->contains('key', 'test.ungrouped')));
+    $this->get('/admin/settings/system/other')->assertOk()->assertInertia(fn (Assert $page) => $page->where('fields', fn (mixed $fields) => collect($fields)->contains('key', 'test.ungrouped')));
 });
 
 it('rule validate thêm của cấu hình (0.3.43): sai → lỗi theo trường, không lưu; rỗng = đặt lại không bị kiểm tra', function () {

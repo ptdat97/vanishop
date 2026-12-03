@@ -25,10 +25,10 @@ beforeEach(function () {
     I::stock($this->location, $this->s->id, 10);
     I::stock($this->location, $this->m->id, 4);
     I::stock($this->location, $this->l->id, 7);
-    $this->onHand = fn ($variant): int => (int) DB::table('stock_levels')->where('location_id', $this->location->id)->where('variant_id', $variant->id)->value('on_hand');
+    $this->onHand = fn (mixed $variant): int => (int) DB::table('stock_levels')->where('location_id', $this->location->id)->where('variant_id', $variant->id)->value('on_hand');
     $this->post('/admin/inventory/counts', ['location_id' => $this->location->id, 'note' => 'Kệ A'])->assertRedirect();
     $this->count = StockCount::query()->sole();
-    $this->sell = fn ($variant, int $quantity) => app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(StockAdjustmentService::class)->adjust($this->location, $variant->id, -$quantity, 'bán'));
+    $this->sell = fn (mixed $variant, int $quantity) => app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(StockAdjustmentService::class)->adjust($this->location, $variant->id, -$quantity, 'bán'));
 });
 
 it('quét cộng dồn, sửa số đếm; bán trong lúc đếm → áp dụng chỉ ghi phần chênh; SKU chưa đếm không đổi', function () {
@@ -43,7 +43,7 @@ it('quét cộng dồn, sửa số đếm; bán trong lúc đếm → áp dụng
 
     $this->get("/admin/inventory/counts/{$this->count->id}")->assertInertia(fn (Assert $page) => $page
         ->component('Inventory::Counts/Show')
-        ->where('lines', fn ($lines): bool => collect($lines)->keyBy('sku')->map(fn (array $line): array => [$line['counted'], $line['on_hand_at_count'], $line['on_hand'], $line['delta'], $line['new_on_hand']])->all() === [
+        ->where('lines', fn (mixed $lines): bool => collect($lines)->keyBy('sku')->map(fn (array $line): array => [$line['counted'], $line['on_hand_at_count'], $line['on_hand'], $line['delta'], $line['new_on_hand']])->all() === [
             $this->m->sku => [5, 4, 3, 1, 4],
             $this->s->sku => [8, 10, 7, -2, 5],
         ]));

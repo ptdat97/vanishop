@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Customer\Application;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
@@ -99,7 +100,7 @@ final class CustomerService implements Customers
     public function emailInUse(string $email, ?int $exceptId = null): bool
     {
         return Customer::query()->where('email_normalized', mb_strtolower(trim($email)))
-            ->when($exceptId !== null, fn ($query) => $query->whereKeyNot($exceptId))->exists();
+            ->when($exceptId !== null, fn (Builder $query) => $query->whereKeyNot($exceptId))->exists();
     }
 
     /**

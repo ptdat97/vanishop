@@ -67,5 +67,5 @@ it('xoá SKU (tắt ô ma trận, về sản phẩm đơn): giá vốn không gi
 
     expect($usage)->not->toBeNull()->and($usage->used([$this->s->id, $this->m->id]))->toBe([]);
     T::seed(fn () => $usage->release([$this->m->id]));
-    expect(T::seed(fn () => DB::table('plg_cost_prices')->pluck('variant_id')->map(fn ($id): int => (int) $id)->all()))->toBe([$this->s->id]);
+    expect(T::seed(fn () => DB::table('plg_cost_prices')->pluck('variant_id')->map(fn (mixed $id): int => (int) $id)->all()))->toBe([$this->s->id]);
 });

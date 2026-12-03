@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Inventory\Application;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\Identity\Contracts\AuditLogger;
@@ -38,7 +39,7 @@ final class LocationService
      */
     public function save(array $data, ?Location $location = null, ?int $expectedLockVersion = null): Location
     {
-        if (isset($data['code']) && Location::query()->where('code', $data['code'])->when($location !== null, fn ($query) => $query->whereKeyNot($location->id))->exists()) {
+        if (isset($data['code']) && Location::query()->where('code', $data['code'])->when($location !== null, fn (Builder $query) => $query->whereKeyNot($location->id))->exists()) {
             throw ValidationException::withMessages(['code' => __('validation.unique', ['attribute' => 'code'])]);
         }
 

@@ -24,10 +24,10 @@ final class AdminQueries
      */
     public function returns(string $status, string $search, ?int $orderId, ?array $ids, int $perPage, ?ListSort $sort = null): LengthAwarePaginator
     {
-        return DeferredPage::paginate(ReturnRequest::query()->withCount('lines')->when($status !== '', fn ($query) => $query->where('status', $status))
-            ->when($search !== '', fn ($query) => $query->where(fn (Builder $match) => $match->where('number', $search)->orWhere('order_id', $orderId ?? 0)))
-            ->when($ids !== null, fn ($query) => $query->whereIn('id', $ids))
-            ->when($sort !== null, fn ($query) => $sort->apply($query), fn ($query) => $query->orderByDesc('id')), $perPage); // trang sâu nhanh (L54)
+        return DeferredPage::paginate(ReturnRequest::query()->withCount('lines')->when($status !== '', fn (Builder $query) => $query->where('status', $status))
+            ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $match) => $match->where('number', $search)->orWhere('order_id', $orderId ?? 0)))
+            ->when($ids !== null, fn (Builder $query) => $query->whereIn('id', $ids))
+            ->when($sort !== null, fn (Builder $query) => $sort->apply($query), fn (Builder $query) => $query->orderByDesc('id')), $perPage); // trang sâu nhanh (L54)
     }
 
     /**
@@ -35,7 +35,7 @@ final class AdminQueries
      */
     public function countsByStatus(): array
     {
-        return ReturnRequest::query()->toBase()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status')->map(fn ($total): int => (int) $total)->all();
+        return ReturnRequest::query()->toBase()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status')->map(fn (mixed $total): int => (int) $total)->all();
     }
 
     /**
@@ -44,6 +44,6 @@ final class AdminQueries
      */
     public function returnsByIds(array $ids, bool $withLines = false): Collection
     {
-        return ReturnRequest::query()->when($withLines, fn ($query) => $query->with('lines'))->whereIn('id', $ids)->get();
+        return ReturnRequest::query()->when($withLines, fn (Builder $query) => $query->with('lines'))->whereIn('id', $ids)->get();
     }
 }

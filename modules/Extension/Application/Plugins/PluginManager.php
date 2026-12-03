@@ -94,7 +94,7 @@ final class PluginManager
         $active = array_values(array_diff($this->enabledIds(), [$pluginId]));
         $problems = array_values(array_filter(
             $this->resolver->problemsFor($pluginId, $this->manifests->all(), $active, $this->coreVersion),
-            fn ($problem): bool => $problem->code !== 'not_found',
+            fn (mixed $problem): bool => $problem->code !== 'not_found',
         ));
         $manifest = $this->manifests->find($pluginId);
         if ($manifest !== null) {

@@ -32,7 +32,7 @@ beforeEach(function () {
     $this->reservations = app(InventoryReservation::class);
     $this->request = fn (string $key, array $lines, ?int $ttl = null) => new ReservationRequest($key,
         array_map(fn (array $line) => new ReservationLine($line[0], $line[1]), $lines), $ttl);
-    $this->level = fn ($location, $variant) => DB::table('stock_levels')->where('location_id', $location->id)->where('variant_id', $variant->id)->first();
+    $this->level = fn (mixed $location, mixed $variant) => DB::table('stock_levels')->where('location_id', $location->id)->where('variant_id', $variant->id)->first();
 });
 
 it('giữ hàng ở location ưu tiên cao nhất, ghi sổ biến động', function () {
@@ -177,7 +177,7 @@ it('phát AvailabilityChanged sau commit transaction', function () {
 
     $this->reservations->reserve(($this->request)('order:1', [[$this->s->id, 1]]));
 
-    Event::assertDispatched(AvailabilityChanged::class, fn ($event) => $event->variantIds === [$this->s->id]);
+    Event::assertDispatched(AvailabilityChanged::class, fn (mixed $event) => $event->variantIds === [$this->s->id]);
 });
 
 it('phạm vi chỉ đọc: mỗi SKU tra tồn một lần; ngoài phạm vi luôn đọc mới', function () {

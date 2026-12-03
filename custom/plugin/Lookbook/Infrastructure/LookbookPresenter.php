@@ -62,7 +62,7 @@ final class LookbookPresenter
             'meta_title' => $lookbook->text('meta_title', $locale) ?? $name,
             'meta_description' => $lookbook->text('meta_description', $locale) ?? ($description === null ? null : Str::limit(strip_tags($description), 160)),
             'cover_url' => $cover?->urlFor(1600),
-            'images' => $lookbook->images->filter(fn ($image): bool => isset($media[$image->media_id]))->map(fn ($image): array => [
+            'images' => $lookbook->images->filter(fn (mixed $image): bool => isset($media[$image->media_id]))->map(fn (mixed $image): array => [
                 'url' => $media[$image->media_id]->urlFor(800), 'full_url' => $media[$image->media_id]->url,
                 'srcset' => $media[$image->media_id]->srcset() ?: null,
                 'alt' => (string) ($image->alt[$locale] ?? $image->alt[StoreLocale::default()] ?? $name),

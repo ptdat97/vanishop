@@ -103,7 +103,7 @@ it('Admin dùng cookie phiên riêng giới hạn theo đường dẫn Admin', f
     config(['session.driver' => 'file']);
 
     $admin = $this->get('/admin/login');
-    $adminSession = collect($admin->headers->getCookies())->keyBy(fn ($cookie) => $cookie->getName());
+    $adminSession = collect($admin->headers->getCookies())->keyBy(fn (mixed $cookie) => $cookie->getName());
 
     expect($adminSession)->toHaveKey('vanishop_admin_session')
         ->and($adminSession['vanishop_admin_session']->getPath())->toBe('/admin')
@@ -111,7 +111,7 @@ it('Admin dùng cookie phiên riêng giới hạn theo đường dẫn Admin', f
 
     // Trang có phiên của storefront (trang công khai như trang chủ chạy không phiên — storefront §5).
     $storefront = $this->get('/gio-hang');
-    $storefrontCookies = collect($storefront->headers->getCookies())->keyBy(fn ($cookie) => $cookie->getName());
+    $storefrontCookies = collect($storefront->headers->getCookies())->keyBy(fn (mixed $cookie) => $cookie->getName());
 
     expect($storefrontCookies)->not->toHaveKey('vanishop_admin_session')
         ->and($storefrontCookies[config('session.cookie')]->getPath())->toBe('/');

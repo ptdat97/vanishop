@@ -52,7 +52,7 @@ final class StockCsv
         $lastKey = null;
         while (true) {
             $ids = DB::table('stock_grid_index')
-                ->when($lastKey !== null, fn ($query) => $query->where(fn (Builder $q) => $q->where('name_sort', '>', $lastKey[0])
+                ->when($lastKey !== null, fn (Builder $query) => $query->where(fn (Builder $q) => $q->where('name_sort', '>', $lastKey[0])
                     ->orWhere(fn (Builder $q) => $q->where('name_sort', $lastKey[0])->where('product_code', '>', $lastKey[1]))
                     ->orWhere(fn (Builder $q) => $q->where('name_sort', $lastKey[0])->where('product_code', $lastKey[1])->where('product_id', '>', $lastKey[2]))
                     ->orWhere(fn (Builder $q) => $q->where('name_sort', $lastKey[0])->where('product_code', $lastKey[1])->where('product_id', $lastKey[2])->where('variant_rank', '>', $lastKey[3]))))
@@ -63,7 +63,7 @@ final class StockCsv
             }
             $last = $ids->last();
             $lastKey = [$last->name_sort, $last->product_code, $last->product_id, $last->variant_rank];
-            $ids = $ids->pluck('variant_id')->map(fn ($id): int => (int) $id)->all();
+            $ids = $ids->pluck('variant_id')->map(fn (mixed $id): int => (int) $id)->all();
             $levels = $this->queries->levels($ids);
             $chunk = $this->variants->find($ids);
             foreach ($ids as $id) {

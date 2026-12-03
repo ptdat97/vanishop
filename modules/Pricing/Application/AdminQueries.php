@@ -37,8 +37,8 @@ final class AdminQueries
     public function priceHistory(Builder|array|null $variantIds, ?int $priceListId, int $perPage): LengthAwarePaginator
     {
         return PriceHistory::query()
-            ->when($variantIds !== null, fn ($query) => $query->whereIn('variant_id', $variantIds))
-            ->when($priceListId !== null, fn ($query) => $query->where('price_list_id', $priceListId))
+            ->when($variantIds !== null, fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->whereIn('variant_id', $variantIds))
+            ->when($priceListId !== null, fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->where('price_list_id', $priceListId))
             ->orderByDesc('created_at')->orderByDesc('id')
             ->paginate($perPage)
             ->withQueryString();
