@@ -25,6 +25,7 @@ use Modules\Extension\Contracts\AdminScreen;
 use Modules\Ordering\Contracts\CustomerOrders;
 use Modules\Ordering\Contracts\Data\OrderDetail;
 use Modules\Ordering\Contracts\Data\OrderPermissions;
+use Modules\Shared\Http\ListFilters;
 use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\ContactMask;
 use Modules\Shared\Support\StoreClock;
@@ -178,22 +179,6 @@ final class CustomerController
 
     private function customerListUrl(Request $request): string
     {
-        $query = [];
-        foreach (['q', 'status', 'group', 'tag', 'page', 'per_page'] as $key) {
-            $value = $request->query($key);
-            if (is_scalar($value) && (string) $value !== '') {
-                $query[$key] = $value;
-            }
-        }
-
-        $extensionFilters = $request->query('ext');
-        if (is_array($extensionFilters)) {
-            $extensionFilters = array_filter($extensionFilters, static fn (mixed $value): bool => is_scalar($value) && (string) $value !== '');
-            if ($extensionFilters !== []) {
-                $query['ext'] = $extensionFilters;
-            }
-        }
-
-        return route('admin.customers.index', $query);
+        return route('admin.customers.index', ListFilters::retained($request, ['q', 'status', 'group', 'tag']));
     }
 }

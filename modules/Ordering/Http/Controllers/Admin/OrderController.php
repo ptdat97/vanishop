@@ -48,6 +48,7 @@ use Modules\Ordering\Persistence\Models\Order;
 use Modules\Ordering\Persistence\Models\OrderLine;
 use Modules\Shared\Contracts\ShippingAddresses;
 use Modules\Shared\Domain\BusinessRuleViolation;
+use Modules\Shared\Http\ListFilters;
 use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\Code128;
 use Modules\Shared\Support\ContactMask;
@@ -441,23 +442,7 @@ final class OrderController
      */
     private function ordersListUrl(Request $request): string
     {
-        $query = [];
-        foreach ([...self::LIST_FILTER_KEYS, 'page', 'per_page'] as $key) {
-            $value = $request->query($key);
-            if (is_scalar($value) && (string) $value !== '') {
-                $query[$key] = $value;
-            }
-        }
-
-        $extensionFilters = $request->query('ext');
-        if (is_array($extensionFilters)) {
-            $extensionFilters = array_filter($extensionFilters, static fn (mixed $value): bool => is_scalar($value) && (string) $value !== '');
-            if ($extensionFilters !== []) {
-                $query['ext'] = $extensionFilters;
-            }
-        }
-
-        return route('admin.orders.orders.index', $query);
+        return route('admin.orders.orders.index', ListFilters::retained($request, self::LIST_FILTER_KEYS));
     }
 
     /**
