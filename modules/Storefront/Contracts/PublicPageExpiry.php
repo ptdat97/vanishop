@@ -13,7 +13,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 final class PublicPageExpiry
 {
-    private const ATTRIBUTE = 'vani.public_page_expires_at';
+    private const string ATTRIBUTE = 'vani.public_page_expires_at';
 
     public static function limit(Request $request, DateTimeInterface $at): void
     {

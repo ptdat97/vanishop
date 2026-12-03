@@ -12,7 +12,7 @@ use Modules\Tenancy\Contracts\Settings;
  */
 final class LowStockThreshold
 {
-    public const SETTING = 'inventory.low_stock_threshold';
+    public const string SETTING = 'inventory.low_stock_threshold';
 
     public function __construct(private readonly Settings $settings) {}
 

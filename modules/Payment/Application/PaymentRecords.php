@@ -28,7 +28,7 @@ use Modules\Shared\Support\StoreClock;
 final class PaymentRecords
 {
     /** Return URL chung của cổng (`HandlesReturn`), do Storefront đăng ký; không có Storefront (headless) → null. */
-    private const RETURN_ROUTE = 'storefront.payment.return';
+    private const string RETURN_ROUTE = 'storefront.payment.return';
 
     public function __construct(
         private readonly GatewayRegistry $gateways,

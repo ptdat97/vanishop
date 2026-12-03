@@ -22,7 +22,7 @@ final class CollectionService
     public function __construct(private readonly AuditLogger $audit, private readonly MediaDirectory $media, private readonly ProductListingProjector $listing, private readonly CollectionRules $rules) {}
 
     /** Chủ sở hữu ghi nhận ảnh bìa đang dùng (Thư viện ảnh không cho xoá). */
-    public const MEDIA_OWNER = 'collection';
+    public const string MEDIA_OWNER = 'collection';
 
     /**
      * @param  array{slug: string, status: string, position: int, rules?: array{category_ids?: list<int>, brand_ids?: list<int>}|null, image_media_id?: int|null, translations: array<string, array{name: string, description?: string|null, meta_title?: string|null, meta_description?: string|null}>}  $data

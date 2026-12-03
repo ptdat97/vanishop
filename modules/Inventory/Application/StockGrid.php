@@ -17,10 +17,10 @@ use Modules\Inventory\Persistence\Models\Location;
  */
 final class StockGrid
 {
-    public const FILTERS = ['all', 'out', 'low'];
+    public const array FILTERS = ['all', 'out', 'low'];
 
     /** Trần an toàn của "mọi kết quả lọc" khi sửa hàng loạt (quá `StockBulkRun::SYNC_LIMIT` thì chạy nền — L20). */
-    public const MAX_BULK_VARIANTS = 100000;
+    public const int MAX_BULK_VARIANTS = 100000;
 
     public function __construct(
         private readonly VariantDirectory $variants,

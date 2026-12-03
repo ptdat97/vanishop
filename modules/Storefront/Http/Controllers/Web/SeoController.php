@@ -25,7 +25,7 @@ use Modules\Storefront\Contracts\SitemapProvider;
 final class SeoController
 {
     /** URL mỗi file sitemap (dưới giới hạn 50 000 của giao thức). */
-    public const PER_FILE = 45_000;
+    public const int PER_FILE = 45_000;
 
     /** Trần tổng số URL (20 file) — chặn dựng sitemap vô hạn. */
     private const MAX_URLS = self::PER_FILE * 20;

@@ -10,7 +10,7 @@ use Modules\Tenancy\Contracts\Settings;
 
 final class EloquentMediaUrls implements MediaUrls
 {
-    public const PLACEHOLDER_SETTING = 'storefront.placeholder_image';
+    public const string PLACEHOLDER_SETTING = 'storefront.placeholder_image';
 
     public function __construct(
         private readonly ImageCache $cache,

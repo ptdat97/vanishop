@@ -13,7 +13,7 @@ namespace Modules\Shared\Support;
  */
 final class RedisCacheBreaker
 {
-    private const PREFIX = 'redis-down-';
+    private const string PREFIX = 'redis-down-';
 
     public function __construct(private readonly string $connection, private readonly int $retryAfter) {}
 

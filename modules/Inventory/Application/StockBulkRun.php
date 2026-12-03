@@ -14,11 +14,11 @@ use Modules\Shared\Support\BulkRun;
 final class StockBulkRun
 {
     /** Tới mức này vẫn chạy ngay trong request (nhanh, có kết quả liền). */
-    public const SYNC_LIMIT = 1000;
+    public const int SYNC_LIMIT = 1000;
 
-    public const CHUNK = 500;
+    public const int CHUNK = 500;
 
-    private const COUNTERS = ['updated', 'unchanged', 'skipped', 'conflicts'];
+    private const array COUNTERS = ['updated', 'unchanged', 'skipped', 'conflicts'];
 
     /**
      * @param  list<object>  $jobs  job dùng `Batchable`, mỗi job một lô

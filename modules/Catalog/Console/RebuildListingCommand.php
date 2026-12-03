@@ -20,7 +20,7 @@ final class RebuildListingCommand extends Command
 
     protected $description = 'Dựng lại read model trang danh sách sản phẩm (chạy lại an toàn)';
 
-    private const CHUNK = 500;
+    private const int CHUNK = 500;
 
     public function handle(ProductListingProjector $listing): int
     {

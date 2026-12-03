@@ -18,7 +18,7 @@ use Throwable;
  */
 final class PluginSeeders
 {
-    public const TABLE = 'plugin_seeders';
+    public const string TABLE = 'plugin_seeders';
 
     public function __construct(private readonly Container $container) {}
 

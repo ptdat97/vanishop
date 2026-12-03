@@ -15,7 +15,7 @@ use Modules\Shared\Support\MoneyFormatter;
  */
 final class MemberPrices
 {
-    public const MAX_VARIANTS = 100;
+    public const int MAX_VARIANTS = 100;
 
     public function __construct(
         private readonly PriceResolver $prices,

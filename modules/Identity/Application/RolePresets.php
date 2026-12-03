@@ -12,7 +12,7 @@ use Modules\Identity\Contracts\PermissionRegistry;
  */
 final class RolePresets
 {
-    public const KEYS = [
+    public const array KEYS = [
         PermissionRegistry::PRESET_ORDER_OPS,
         PermissionRegistry::PRESET_MARKETING,
         PermissionRegistry::PRESET_CONTENT,

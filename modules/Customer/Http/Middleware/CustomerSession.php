@@ -20,7 +20,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class CustomerSession
 {
-    public const SESSION_KEY = 'vani.customer_token';
+    public const string SESSION_KEY = 'vani.customer_token';
 
     public function __construct(
         private readonly AuthService $auth,

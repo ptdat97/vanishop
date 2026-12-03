@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Pricing\Application;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Modules\Pricing\Contracts\Data\PricingContext;
@@ -39,11 +40,11 @@ final class PriceListPriorityStrategy implements PricingStrategy
 
         $rows = DB::table('prices')
             ->join('price_lists', 'price_lists.id', '=', 'prices.price_list_id')
-            ->where(fn ($query) => $query->whereNull('price_lists.customer_group_id')
+            ->where(fn (Builder $query) => $query->whereNull('price_lists.customer_group_id')
                 ->when($context->customerGroupId !== null, fn ($q) => $q->orWhere('price_lists.customer_group_id', $context->customerGroupId)))
             ->where('price_lists.status', 'active')
-            ->where(fn ($query) => $query->whereNull('price_lists.starts_at')->orWhere('price_lists.starts_at', '<=', $now))
-            ->where(fn ($query) => $query->whereNull('price_lists.ends_at')->orWhere('price_lists.ends_at', '>', $now))
+            ->where(fn (Builder $query) => $query->whereNull('price_lists.starts_at')->orWhere('price_lists.starts_at', '<=', $now))
+            ->where(fn (Builder $query) => $query->whereNull('price_lists.ends_at')->orWhere('price_lists.ends_at', '>', $now))
             ->whereIn('prices.variant_id', $variantIds)
             ->where('prices.min_qty', 1)
             ->get(['prices.variant_id', 'prices.amount', 'prices.compare_at_amount', 'price_lists.id as list_id', 'price_lists.code', 'price_lists.type', 'price_lists.priority', 'price_lists.currency_code', 'price_lists.recurrence']);

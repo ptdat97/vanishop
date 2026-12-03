@@ -13,20 +13,20 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 final readonly class Alert
 {
-    public const CRITICAL = 'critical';
+    public const string CRITICAL = 'critical';
 
-    public const HIGH = 'high';
+    public const string HIGH = 'high';
 
-    public const NORMAL = 'normal';
+    public const string NORMAL = 'normal';
 
     /** Mới phát sinh. */
-    public const FIRING = 'firing';
+    public const string FIRING = 'firing';
 
     /** Vẫn còn, nhắc lại theo chu kỳ của mức độ. */
-    public const REMINDER = 'reminder';
+    public const string REMINDER = 'reminder';
 
     /** Đã hết. */
-    public const RESOLVED = 'resolved';
+    public const string RESOLVED = 'resolved';
 
     public function __construct(
         public string $key,

@@ -14,7 +14,7 @@ use Modules\Tenancy\Contracts\Settings;
  */
 final class CarrierRegistry
 {
-    public const CARRIERS_TAG = ShippingCarrier::CARRIERS_TAG;
+    public const string CARRIERS_TAG = ShippingCarrier::CARRIERS_TAG;
 
     public function __construct(
         private readonly Extensions $extensions,

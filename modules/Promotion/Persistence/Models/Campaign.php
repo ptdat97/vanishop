@@ -26,11 +26,11 @@ use Illuminate\Support\Facades\Route;
  */
 final class Campaign extends Model
 {
-    public const DRAFT = 'draft';
+    public const string DRAFT = 'draft';
 
-    public const ACTIVE = 'active';
+    public const string ACTIVE = 'active';
 
-    public const STOPPED = 'stopped';
+    public const string STOPPED = 'stopped';
 
     protected $fillable = ['code', 'name', 'description', 'starts_at', 'ends_at', 'recurrence', 'status', 'stopped_at', 'lock_version', 'managed_by', 'managed_key', 'managed_route'];
 

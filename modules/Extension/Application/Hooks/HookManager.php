@@ -30,10 +30,10 @@ final class HookManager
      * Priority mặc định cho mọi loại hook (filter, action, validate, slot). Số nhỏ chạy trước. 100 chừa chỗ hai phía:
      * cần chạy trước listener mặc định dùng < 100, cần chạy sau dùng > 100 (0.3.54; trước đó 10).
      */
-    public const DEFAULT_PRIORITY = 100;
+    public const int DEFAULT_PRIORITY = 100;
 
     /** Số tham số tối đa truyền cho listener (eventy yêu cầu khai báo trước). */
-    private const MAX_ARGUMENTS = 16;
+    private const int MAX_ARGUMENTS = 16;
 
     /** @var array<string, list<string|null>> */
     private array $listenerOwners = [];

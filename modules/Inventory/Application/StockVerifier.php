@@ -18,7 +18,7 @@ use Modules\Shared\Contracts\Metrics;
  */
 final class StockVerifier
 {
-    private const CHUNK = 500;
+    private const int CHUNK = 500;
 
     public function __construct(
         private readonly StockLedger $ledger,

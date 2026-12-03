@@ -9,7 +9,7 @@ namespace Modules\Customer\Domain;
  */
 final class OtpCode
 {
-    public const LENGTH = 6;
+    public const int LENGTH = 6;
 
     public static function generate(): string
     {

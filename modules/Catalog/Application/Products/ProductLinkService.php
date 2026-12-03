@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Catalog\Application\Products;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -22,7 +23,7 @@ use Modules\Identity\Contracts\AuditLogger;
  */
 final class ProductLinkService
 {
-    public const MAX_LINKS_PER_TYPE = 24;
+    public const int MAX_LINKS_PER_TYPE = 24;
 
     public function __construct(private readonly AuditLogger $audit) {}
 
@@ -104,7 +105,7 @@ final class ProductLinkService
         return ProductLinkGroup::query()
             ->with('items')
             ->whereIn('id', ProductLinkGroupItem::query()->select('product_link_group_id')->where('product_id', $productId))
-            ->where(fn ($query) => $query->whereNull('root_product_id')->orWhere('root_product_id', $productId))
+            ->where(fn (Builder $query) => $query->whereNull('root_product_id')->orWhere('root_product_id', $productId))
             ->orderBy('id')
             ->get();
     }
@@ -119,7 +120,7 @@ final class ProductLinkService
             ->when(
                 $oneWay,
                 fn ($query) => $query->where('root_product_id', $product->id),
-                fn ($query) => $query->whereNull('root_product_id')->whereHas('items', fn ($items) => $items->where('product_id', $product->id)),
+                fn ($query) => $query->whereNull('root_product_id')->whereHas('items', fn (Builder $items) => $items->where('product_id', $product->id)),
             )
             ->orderBy('id')
             ->first();

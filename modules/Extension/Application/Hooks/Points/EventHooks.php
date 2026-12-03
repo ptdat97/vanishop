@@ -14,7 +14,7 @@ use Modules\Extension\Application\Hooks\HookManager;
  */
 final class EventHooks
 {
-    public const PATTERN = 'Modules\\*\\Events\\*';
+    public const string PATTERN = 'Modules\\*\\Events\\*';
 
     public function __construct(private readonly HookManager $hooks) {}
 

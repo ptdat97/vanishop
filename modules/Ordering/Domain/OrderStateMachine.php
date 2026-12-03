@@ -11,7 +11,7 @@ use Modules\Ordering\Contracts\Data\OrderStatus;
  */
 final class OrderStateMachine
 {
-    private const TRANSITIONS = [
+    private const array TRANSITIONS = [
         'pending' => ['confirmed', 'cancelled'],
         'confirmed' => ['processing', 'cancelled'],
         'processing' => ['completed', 'cancelled'],
@@ -25,7 +25,7 @@ final class OrderStateMachine
     }
 
     /** Thứ tự tiến của đơn (đã huỷ không nằm trong thứ tự). */
-    private const RANK = ['pending' => 0, 'confirmed' => 1, 'processing' => 2, 'completed' => 3];
+    private const array RANK = ['pending' => 0, 'confirmed' => 1, 'processing' => 2, 'completed' => 3];
 
     /**
      * Nhảy tới trước ngoài trình tự (0.3.99, nhân viên có quyền + lý do): từ trạng thái chưa kết thúc tới trạng thái sau nó

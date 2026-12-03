@@ -14,11 +14,11 @@ use Symfony\Component\HttpFoundation\Cookie;
  */
 final class Maintenance
 {
-    public const COOKIE = 'vani_maintenance_bypass';
+    public const string COOKIE = 'vani_maintenance_bypass';
 
-    public const SETTING = 'storefront.maintenance';
+    public const string SETTING = 'storefront.maintenance';
 
-    public const BYPASS_HOURS = 12;
+    public const int BYPASS_HOURS = 12;
 
     public function __construct(private readonly Settings $settings) {}
 

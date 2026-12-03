@@ -62,7 +62,7 @@ final class Media extends Model
         return app(ImageCache::class)->srcset($this, $group);
     }
 
-    public const VIDEO_TYPES = ['video/mp4' => 'mp4', 'video/webm' => 'webm'];
+    public const array VIDEO_TYPES = ['video/mp4' => 'mp4', 'video/webm' => 'webm'];
 
     /**
      * MIME chuẩn hoá khi lưu: một số bản libmagic nhận MP4 là `application/mp4`.

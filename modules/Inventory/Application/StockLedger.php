@@ -18,7 +18,7 @@ use Modules\Tenancy\Contracts\Settings;
  */
 final class StockLedger
 {
-    public const DEFAULT_SAFETY_STOCK = 'inventory.default_safety_stock';
+    public const string DEFAULT_SAFETY_STOCK = 'inventory.default_safety_stock';
 
     public function __construct(private readonly CurrentContext $context, private readonly Settings $settings) {}
 

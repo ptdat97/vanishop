@@ -22,7 +22,7 @@ use Modules\Shared\Domain\Text\VietnameseText;
 final class ProductSearch
 {
     /** Số đếm + facet giống nhau giữa các trang/cách sắp xếp của cùng bộ lọc — cache theo phiên bản read model (L56). */
-    private const COUNTS_TTL = 600;
+    private const int COUNTS_TTL = 600;
 
     public function __construct(private readonly Cache $cache, private readonly ListingCacheVersion $version) {}
 

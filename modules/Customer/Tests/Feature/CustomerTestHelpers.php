@@ -19,10 +19,10 @@ require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
 final class CustomerTestHelpers
 {
-    public const API = '/api/storefront/v1';
+    public const string API = '/api/storefront/v1';
 
     /** Header chung của Storefront API (không còn header kênh — ADR-028). */
-    public const CHANNEL = [];
+    public const array CHANNEL = [];
 
     public static function fakeOtp(): void
     {
@@ -31,7 +31,7 @@ final class CustomerTestHelpers
         app(Extensions::class)->tag([FakeOtpSender::class], OtpSender::TAG);
     }
 
-    public const PASSWORD = 'mat-khau-123';
+    public const string PASSWORD = 'mat-khau-123';
 
     /**
      * Tài khoản đã đăng ký (email đã xác minh) có SĐT `$phone` — nhận hồ sơ khách vãng lai cùng SĐT nếu có, như khách đã đặt

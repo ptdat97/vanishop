@@ -17,7 +17,7 @@ use DateTimeZone;
  */
 final readonly class WeeklySchedule
 {
-    public const MAX_WINDOWS = 3;
+    public const int MAX_WINDOWS = 3;
 
     /**
      * @param  list<Window>  $windows

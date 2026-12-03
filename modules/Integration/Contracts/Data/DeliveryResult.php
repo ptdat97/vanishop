@@ -13,13 +13,13 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 final readonly class DeliveryResult
 {
-    private const OK = 'ok';
+    private const string OK = 'ok';
 
-    private const RETRYABLE = 'retryable';
+    private const string RETRYABLE = 'retryable';
 
-    private const PERMANENT = 'permanent';
+    private const string PERMANENT = 'permanent';
 
-    private const STALE = 'stale';
+    private const string STALE = 'stale';
 
     private function __construct(
         public string $kind,

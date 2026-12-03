@@ -12,7 +12,7 @@ use Modules\Extension\Contracts\Data\FieldDefinition;
  */
 final readonly class ThemeSettingSection
 {
-    public const FORMATS = ['url', 'email'];
+    public const array FORMATS = ['url', 'email'];
 
     /**
      * @param  list<FieldDefinition>  $fields

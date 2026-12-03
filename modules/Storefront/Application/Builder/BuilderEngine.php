@@ -16,12 +16,12 @@ use Modules\Tenancy\Contracts\Settings;
  */
 final class BuilderEngine
 {
-    public const HOME = 'home';
+    public const string HOME = 'home';
 
     /** Chủ sở hữu ghi nhận ảnh đang dùng (Thư viện ảnh không cho xoá); role = `home`. */
-    public const MEDIA_OWNER = 'storefront.builder';
+    public const string MEDIA_OWNER = 'storefront.builder';
 
-    private const SETTING = 'storefront.builder.'.self::HOME;
+    private const string SETTING = 'storefront.builder.'.self::HOME;
 
     /** @var list<array{type: string, config: array<string, mixed>}>|null */
     private ?array $stored = null;

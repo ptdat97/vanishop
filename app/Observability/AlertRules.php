@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Observability;
 
 use Closure;
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
@@ -128,7 +129,7 @@ final class AlertRules
             'integration.outbox_backlog' => function () use ($config): ?array {
                 $backlog = DB::table('integration_outbox')->whereIn('status', ['pending', 'processing'])->count();
                 $oldest = DB::table('integration_outbox')->where('status', 'pending')
-                    ->where(fn ($query) => $query->whereNull('next_attempt_at')->orWhere('next_attempt_at', '<=', now()))->min('created_at');
+                    ->where(fn (Builder $query) => $query->whereNull('next_attempt_at')->orWhere('next_attempt_at', '<=', now()))->min('created_at');
                 $lagging = $oldest !== null && now()->diffInMinutes($oldest, true) > (int) $config['outbox_lag_minutes'];
                 if ($backlog <= (int) $config['outbox_backlog'] && ! $lagging) {
                     return null;

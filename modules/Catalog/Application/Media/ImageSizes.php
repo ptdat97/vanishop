@@ -28,17 +28,17 @@ use Throwable;
  */
 final class ImageSizes
 {
-    public const PRODUCT = 'product';
+    public const string PRODUCT = 'product';
 
-    public const RATIOS = ['original' => 'catalog::texts.image_sizes.keep_original_ratio', '2:3' => 'catalog::texts.image_sizes.text_23_portrait_fashion', '3:4' => '3:4', '4:5' => '4:5', '1:1' => 'catalog::texts.image_sizes.text_11_square'];
+    public const array RATIOS = ['original' => 'catalog::texts.image_sizes.keep_original_ratio', '2:3' => 'catalog::texts.image_sizes.text_23_portrait_fashion', '3:4' => '3:4', '4:5' => '4:5', '1:1' => 'catalog::texts.image_sizes.text_11_square'];
 
-    public const DEFAULT_RATIO = '2:3';
+    public const string DEFAULT_RATIO = '2:3';
 
-    public const MAX_WIDTHS = 8;
+    public const int MAX_WIDTHS = 8;
 
-    public const MAX_CUSTOM_SIZES = 12;
+    public const int MAX_CUSTOM_SIZES = 12;
 
-    private const NAMESPACE = 'core';
+    private const string NAMESPACE = 'core';
 
     /** @var array{widths: list<int>, productWidths: ?list<int>, ratio: ?array{int, int}, custom: list<CustomSize>, named: array<string, ImageSize>, variants: array<string, ImageSize>}|null */
     private ?array $memo = null;

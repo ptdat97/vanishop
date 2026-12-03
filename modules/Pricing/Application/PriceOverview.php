@@ -18,13 +18,13 @@ use Modules\Shared\Support\StoreClock;
  */
 final class PriceOverview
 {
-    public const ENDING_SOON_DAYS = 3;
+    public const int ENDING_SOON_DAYS = 3;
 
-    public const UPCOMING_DAYS = 7;
+    public const int UPCOMING_DAYS = 7;
 
-    public const WARNING_CHECK_LIMIT = 500;
+    public const int WARNING_CHECK_LIMIT = 500;
 
-    private const SAMPLES = 10;
+    private const int SAMPLES = 10;
 
     public function __construct(private readonly VariantDirectory $variants, private readonly PriceVariantSearch $search) {}
 

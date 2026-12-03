@@ -25,13 +25,13 @@ use Modules\Shared\Contracts\PageCacheInvalidator;
 final class MediaManager
 {
     /** Vai trò ghi nhận ảnh poster đang được video dùng (mediables). */
-    public const POSTER_ROLE = 'poster';
+    public const string POSTER_ROLE = 'poster';
 
-    public const MAX_DEPTH = 4;
+    public const int MAX_DEPTH = 4;
 
-    public const PER_PAGE = 40;
+    public const int PER_PAGE = 40;
 
-    public const SORTS = ['created_at', 'original_name', 'size_bytes'];
+    public const array SORTS = ['created_at', 'original_name', 'size_bytes'];
 
     public function __construct(
         private readonly MediaLibrary $library,

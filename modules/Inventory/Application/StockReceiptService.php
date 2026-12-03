@@ -25,7 +25,7 @@ use Modules\Shared\Support\StoreClock;
  */
 final class StockReceiptService
 {
-    public const MAX_LINES = 500;
+    public const int MAX_LINES = 500;
 
     public function __construct(
         private readonly StockLedger $ledger,

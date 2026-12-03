@@ -16,9 +16,9 @@ use Modules\Pricing\Persistence\Models\PriceList;
  */
 final class ListPriceSync
 {
-    public const BASE_CODE = 'base';
+    public const string BASE_CODE = 'base';
 
-    private const CHUNK = 500;
+    private const int CHUNK = 500;
 
     public function __construct(
         private readonly VariantDirectory $variants,

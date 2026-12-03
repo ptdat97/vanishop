@@ -10,7 +10,7 @@ namespace Modules\Ordering\Domain;
  */
 final class PaymentStatus
 {
-    public const VALUES = ['unpaid', 'authorized', 'paid', 'partially_refunded', 'refunded', 'cod_pending', 'cod_collected', 'failed', 'voided'];
+    public const array VALUES = ['unpaid', 'authorized', 'paid', 'partially_refunded', 'refunded', 'cod_pending', 'cod_collected', 'failed', 'voided'];
 
     public static function isValid(string $status): bool
     {

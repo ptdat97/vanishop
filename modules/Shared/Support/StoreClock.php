@@ -17,7 +17,7 @@ use Illuminate\Support\Carbon;
 final class StoreClock
 {
     /** Định dạng của `<input type="datetime-local">` (chuẩn HTML, không theo thị trường). */
-    public const INPUT_FORMAT = 'Y-m-d\TH:i';
+    public const string INPUT_FORMAT = 'Y-m-d\TH:i';
 
     public static function timezone(): string
     {

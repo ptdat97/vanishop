@@ -19,13 +19,13 @@ use Modules\Shared\Domain\Money\Money;
 final class TotalsPipeline
 {
     /** Từ priority này trở lên là chốt chặn: hook `vani.service.checkout.totals` chạy ngay trước. */
-    public const GUARD_PRIORITY = 900;
+    public const int GUARD_PRIORITY = 900;
 
     /** Hook plugin sửa kết quả: chạy sau mọi calculator, trước chốt chặn (guard ≥ 900) — giảm giá sai vẫn bị cắt. */
-    public const TOTALS_HOOK = 'vani.service.checkout.totals';
+    public const string TOTALS_HOOK = 'vani.service.checkout.totals';
 
     /** Dải priority dành cho calculator của plugin (sau khuyến mãi, trước phí giao). */
-    public const PLUGIN_PRIORITIES = [300, 399];
+    public const array PLUGIN_PRIORITIES = [300, 399];
 
     public function __construct(private readonly Extensions $extensions) {}
 

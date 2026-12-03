@@ -15,7 +15,7 @@ namespace Modules\Integration\Domain;
  */
 final class HmacSignature
 {
-    public const TOLERANCE_SECONDS = 300;
+    public const int TOLERANCE_SECONDS = 300;
 
     public static function header(string $secret, string $payload, int $timestamp): string
     {

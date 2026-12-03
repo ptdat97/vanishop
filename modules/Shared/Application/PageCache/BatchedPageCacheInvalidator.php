@@ -24,21 +24,21 @@ use Throwable;
 final class BatchedPageCacheInvalidator implements PageCacheInvalidator
 {
     /** Thời điểm chạy lô gần nhất (store mặc định) — middleware đọc cùng lượt với phiên bản tag. */
-    public const PROCESSED_AT_KEY = 'vani:page-cache:processed-at';
+    public const string PROCESSED_AT_KEY = 'vani:page-cache:processed-at';
 
-    public const STALE_AFTER_SECONDS = 120;
+    public const int STALE_AFTER_SECONDS = 120;
 
-    private const PENDING_KEY = 'vani:page-cache:pending';
+    private const string PENDING_KEY = 'vani:page-cache:pending';
 
-    private const PENDING_LOCK = 'vani:page-cache:pending-lock';
+    private const string PENDING_LOCK = 'vani:page-cache:pending-lock';
 
-    private const FALLBACK_LOCK = 'vani:page-cache:fallback';
+    private const string FALLBACK_LOCK = 'vani:page-cache:fallback';
 
     /** Hàng đợi chưa chạy quá hạn này (cron và request đều không chạy) thì bỏ: bản cache đã hết hạn tối đa. */
-    private const PENDING_TTL_SECONDS = 86400;
+    private const int PENDING_TTL_SECONDS = 86400;
 
     /** Bộ nhớ đệm quá số tag này thì ghi hàng đợi ngay. */
-    private const BUFFER_LIMIT = 1000;
+    private const int BUFFER_LIMIT = 1000;
 
     /** @var array<string, true> */
     private array $buffer = [];

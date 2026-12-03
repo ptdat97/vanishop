@@ -16,10 +16,10 @@ use Modules\Catalog\Contracts\MediaUrls;
 final class ProductPage
 {
     /** Bề rộng ảnh phóng to khi ảnh không có srcset. */
-    private const ZOOM_FALLBACK_WIDTH = 800;
+    private const int ZOOM_FALLBACK_WIDTH = 800;
 
     /** `sizes` của ảnh gallery theo bố cục 2 cột của PDP (khung 1152px). */
-    private const GALLERY_SIZES = '(min-width: 1152px) 560px, (min-width: 768px) 50vw, 100vw';
+    private const string GALLERY_SIZES = '(min-width: 1152px) 560px, (min-width: 768px) 50vw, 100vw';
 
     public function __construct(private readonly MediaUrls $media) {}
 

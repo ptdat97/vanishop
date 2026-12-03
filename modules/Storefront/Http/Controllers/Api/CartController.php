@@ -22,7 +22,7 @@ use Modules\Storefront\Http\Requests\CartVouchersRequest;
  */
 final class CartController
 {
-    public const TOKEN_HEADER = 'X-Vani-Cart-Token';
+    public const string TOKEN_HEADER = 'X-Vani-Cart-Token';
 
     public function __construct(
         private readonly Carts $carts,

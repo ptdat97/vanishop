@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Cart\Console;
 
 use Illuminate\Console\Command;
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Modules\Cart\Contracts\Data\CartSettings;
 use Modules\Cart\Domain\CartStatus;
@@ -31,7 +32,7 @@ final class DetectAbandonedCartsCommand extends Command
             ->where('status', CartStatus::Active)
             ->whereNotNull('customer_id')
             ->where('last_activity_at', '<', now()->subMinutes($minutes))
-            ->where(fn ($query) => $query->whereNull('abandoned_notified_at')->orWhereColumn('abandoned_notified_at', '<', 'last_activity_at'))
+            ->where(fn (Builder $query) => $query->whereNull('abandoned_notified_at')->orWhereColumn('abandoned_notified_at', '<', 'last_activity_at'))
             ->whereHas('lines')
             ->chunkById(200, function ($carts) use (&$count): void {
                 foreach ($carts as $cart) {
@@ -50,7 +51,7 @@ final class DetectAbandonedCartsCommand extends Command
             // Cập nhật có điều kiện: hai tiến trình chạy chồng không phát trùng; giỏ vừa hoạt động lại thì bỏ.
             $claimed = Cart::query()->whereKey($cart->id)
                 ->where('last_activity_at', $cart->last_activity_at)
-                ->where(fn ($query) => $query->whereNull('abandoned_notified_at')->orWhereColumn('abandoned_notified_at', '<', 'last_activity_at'))
+                ->where(fn (Builder $query) => $query->whereNull('abandoned_notified_at')->orWhereColumn('abandoned_notified_at', '<', 'last_activity_at'))
                 ->update(['abandoned_notified_at' => now()]);
             if ($claimed === 0) {
                 return false;

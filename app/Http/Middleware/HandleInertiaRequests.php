@@ -23,7 +23,7 @@ use Symfony\Component\HttpFoundation\Response;
 final class HandleInertiaRequests extends Middleware
 {
     /** Khoá session của thông báo (theo tone của toast). */
-    public const TOAST_TONES = ['success', 'warning', 'error', 'info'];
+    public const array TOAST_TONES = ['success', 'warning', 'error', 'info'];
 
     /**
      * The root template that's loaded on the first page visit.

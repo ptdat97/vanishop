@@ -14,9 +14,9 @@ use Illuminate\Support\Facades\Bus;
  */
 final class BulkRun
 {
-    public const MAX_ERRORS = 200;
+    public const int MAX_ERRORS = 200;
 
-    private const TTL_HOURS = 24;
+    private const int TTL_HOURS = 24;
 
     /**
      * @param  list<object>  $jobs  job dùng `Batchable`, mỗi job một lô

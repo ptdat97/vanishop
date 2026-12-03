@@ -17,7 +17,7 @@ use Modules\Tenancy\Contracts\Settings;
  */
 final class ThemeSettings
 {
-    private const SETTING = 'storefront.theme_settings.';
+    private const string SETTING = 'storefront.theme_settings.';
 
     public function __construct(
         private readonly Themes $themes,

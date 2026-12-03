@@ -27,11 +27,11 @@ use Illuminate\Support\Carbon;
  */
 final class StockReceipt extends Model
 {
-    public const DRAFT = 'draft';
+    public const string DRAFT = 'draft';
 
-    public const RECEIVED = 'received';
+    public const string RECEIVED = 'received';
 
-    public const CANCELLED = 'cancelled';
+    public const string CANCELLED = 'cancelled';
 
     protected $fillable = ['number', 'location_id', 'supplier', 'note', 'status', 'created_by_type', 'created_by_id', 'received_at', 'lock_version'];
 

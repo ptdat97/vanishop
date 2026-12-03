@@ -28,7 +28,7 @@ use Modules\Shared\Domain\Money\Money;
  */
 final class FakeOnlineGateway implements HandlesReturn, PaymentGateway, QueriesStatus, ReceivesCallbacks, TracksRefunds
 {
-    public const SECRET = 'fake-secret';
+    public const string SECRET = 'fake-secret';
 
     /** @var array<string, string> */
     public static array $refunds = [];

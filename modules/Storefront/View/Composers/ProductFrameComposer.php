@@ -13,7 +13,7 @@ use Modules\Catalog\Contracts\MediaUrls;
  */
 final class ProductFrameComposer
 {
-    private const CARD_WIDTH = 300;
+    private const int CARD_WIDTH = 300;
 
     public function __construct(private readonly MediaUrls $media) {}
 

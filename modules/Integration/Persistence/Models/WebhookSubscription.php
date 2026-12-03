@@ -20,7 +20,7 @@ use Illuminate\Support\Carbon;
  */
 final class WebhookSubscription extends Model
 {
-    public const TARGET_PREFIX = 'webhook:';
+    public const string TARGET_PREFIX = 'webhook:';
 
     protected $table = 'integration_webhook_subscriptions';
 

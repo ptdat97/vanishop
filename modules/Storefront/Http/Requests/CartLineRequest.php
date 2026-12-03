@@ -15,7 +15,7 @@ use Modules\Catalog\Contracts\VariantDirectory;
  */
 final class CartLineRequest extends FormRequest
 {
-    public const MAX_ITEMS = 10;
+    public const int MAX_ITEMS = 10;
 
     /**
      * @return array<string, list<mixed>>

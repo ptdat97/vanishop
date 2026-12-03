@@ -152,7 +152,7 @@ final class PromotionController
     }
 
     /** Số mã giảm giá mỗi trang trong form khuyến mãi (backlog L32: trước chỉ hiện 200 mã mới nhất, không tìm được). */
-    private const VOUCHERS_PER_PAGE = 50;
+    private const int VOUCHERS_PER_PAGE = 50;
 
     private function form(?Promotion $promotion, PromotionRegistry $registry, ?Request $request): Response
     {

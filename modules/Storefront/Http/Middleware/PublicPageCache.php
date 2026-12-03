@@ -34,24 +34,24 @@ use Symfony\Component\HttpFoundation\Response;
 final class PublicPageCache
 {
     /** Có mặt khi trang chạy không phiên (`app`, `cdn`): HTML chung cho mọi khách. */
-    public const ATTRIBUTE = 'vani.page_cache';
+    public const string ATTRIBUTE = 'vani.page_cache';
 
     /** Có mặt trên mọi trang công khai, ở mọi chế độ (SEO: canonical, hreflang). */
-    public const PUBLIC_PAGE = 'vani.public_page';
+    public const string PUBLIC_PAGE = 'vani.public_page';
 
     /** Middleware bỏ khỏi route trang công khai. */
-    public const SESSIONLESS = [...SessionlessRoutes::MIDDLEWARE, 'vani.customer-session'];
+    public const array SESSIONLESS = [...SessionlessRoutes::MIDDLEWARE, 'vani.customer-session'];
 
-    public const MODE_APP = 'app';
+    public const string MODE_APP = 'app';
 
-    public const MODE_CDN = 'cdn';
+    public const string MODE_CDN = 'cdn';
 
-    public const MODE_OFF = 'off';
+    public const string MODE_OFF = 'off';
 
-    public const HEADER = 'X-Vani-Cache';
+    public const string HEADER = 'X-Vani-Cache';
 
     /** Tag của trang trả về (gỡ lỗi: `vani:page-cache:tags`). */
-    public const TAGS_ATTRIBUTE = 'vani.page_cache.tags';
+    public const string TAGS_ATTRIBUTE = 'vani.page_cache.tags';
 
     public function __construct(
         private readonly Router $router,

@@ -31,13 +31,13 @@ final class NotificationLog extends Model
 {
     public const UPDATED_AT = null;
 
-    public const QUEUED = 'queued';
+    public const string QUEUED = 'queued';
 
-    public const SENT = 'sent';
+    public const string SENT = 'sent';
 
-    public const FAILED = 'failed';
+    public const string FAILED = 'failed';
 
-    public const SKIPPED = 'skipped';
+    public const string SKIPPED = 'skipped';
 
     protected $guarded = [];
 

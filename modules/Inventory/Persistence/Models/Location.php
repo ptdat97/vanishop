@@ -26,7 +26,7 @@ use Modules\Inventory\Domain\LocationType;
  */
 final class Location extends Model
 {
-    public const AUTHORITY_VANISHOP = 'vanishop';
+    public const string AUTHORITY_VANISHOP = 'vanishop';
 
     protected $fillable = ['code', 'name', 'type', 'address', 'province_code', 'ships_online_orders', 'allows_pickup', 'accepts_returns', 'stock_authority', 'priority', 'status', 'lock_version'];
 

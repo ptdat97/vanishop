@@ -62,7 +62,7 @@ use Throwable;
  */
 final class CheckoutService implements Checkout, VoucherPreview
 {
-    public const GUEST_CHECKOUT = 'storefront.guest_checkout';
+    public const string GUEST_CHECKOUT = 'storefront.guest_checkout';
 
     public function __construct(
         private readonly Carts $carts,

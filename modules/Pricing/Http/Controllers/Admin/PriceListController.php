@@ -40,7 +40,7 @@ final class PriceListController
     public function __construct(private readonly AdminQueries $queries) {}
 
     /** Số SKU mỗi trang ở trang làm việc bảng giá (mặc định là giá trị đầu). */
-    private const PER_PAGE_OPTIONS = [50, 100, 200];
+    private const array PER_PAGE_OPTIONS = [50, 100, 200];
 
     public function home(): RedirectResponse
     {

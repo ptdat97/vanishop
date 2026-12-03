@@ -17,7 +17,7 @@ use Modules\Storefront\Http\Requests\CheckoutRequestForm;
  */
 final class CheckoutController
 {
-    public const IDEMPOTENCY_HEADER = 'Idempotency-Key';
+    public const string IDEMPOTENCY_HEADER = 'Idempotency-Key';
 
     public function quote(CheckoutRequestForm $request, string $cart, Checkout $checkout, CheckoutPresenter $presenter): JsonResponse
     {

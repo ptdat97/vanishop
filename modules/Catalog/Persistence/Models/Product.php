@@ -46,7 +46,7 @@ final class Product extends Model
     use RecordsSlugRedirects;
 
     /** Loại bản ghi trong `slug_redirects` (đổi slug → link cũ chuyển hướng 301). */
-    public const SLUG_SUBJECT = CatalogReader::SLUG_PRODUCT;
+    public const string SLUG_SUBJECT = CatalogReader::SLUG_PRODUCT;
 
     protected $fillable = ['brand_id', 'product_code', 'slug', 'status', 'published_from', 'published_to', 'primary_category_id', 'search_text', 'meta', 'lock_version', 'track_inventory'];
 

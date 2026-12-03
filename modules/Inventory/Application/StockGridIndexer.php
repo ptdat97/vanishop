@@ -17,7 +17,7 @@ use Modules\Inventory\Persistence\Models\Location;
  */
 final class StockGridIndexer
 {
-    private const CHUNK = 500;
+    private const int CHUNK = 500;
 
     public function __construct(
         private readonly VariantDirectory $variants,

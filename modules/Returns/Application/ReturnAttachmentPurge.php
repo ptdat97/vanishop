@@ -17,7 +17,7 @@ use Modules\Returns\Persistence\Models\ReturnRequest;
  */
 final class ReturnAttachmentPurge
 {
-    private const CLOSED = [ReturnStatus::Resolved, ReturnStatus::Rejected, ReturnStatus::Cancelled];
+    private const array CLOSED = [ReturnStatus::Resolved, ReturnStatus::Rejected, ReturnStatus::Cancelled];
 
     /** Yêu cầu đóng trước `$closedBefore` (thời điểm hoàn tất, hoặc lần cập nhật cuối với yêu cầu từ chối/huỷ). */
     public function closedBefore(DateTimeInterface $closedBefore): int

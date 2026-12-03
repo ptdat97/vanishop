@@ -23,7 +23,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class AuthenticateCustomer
 {
-    public const ATTRIBUTE = CustomerSessions::REQUEST_ATTRIBUTE;
+    public const string ATTRIBUTE = CustomerSessions::REQUEST_ATTRIBUTE;
 
     public function __construct(
         private readonly AuthService $auth,

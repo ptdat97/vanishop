@@ -12,11 +12,11 @@ use Modules\Shared\Domain\Money\Money;
  */
 final readonly class CartLineView
 {
-    public const ISSUE_UNAVAILABLE = 'unavailable';
+    public const string ISSUE_UNAVAILABLE = 'unavailable';
 
-    public const ISSUE_INSUFFICIENT_STOCK = 'insufficient_stock';
+    public const string ISSUE_INSUFFICIENT_STOCK = 'insufficient_stock';
 
-    public const ISSUE_PRICE_CHANGED = 'price_changed';
+    public const string ISSUE_PRICE_CHANGED = 'price_changed';
 
     /**
      * @param  SellableVariant|null  $variant  null khi sản phẩm đã ngừng bán/ẩn

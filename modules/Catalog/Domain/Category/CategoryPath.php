@@ -11,7 +11,7 @@ use InvalidArgumentException;
  */
 final readonly class CategoryPath
 {
-    public const MAX_DEPTH = 5;
+    public const int MAX_DEPTH = 5;
 
     /**
      * @param  list<int>  $ids  id từ gốc tới chính nó

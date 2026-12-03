@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class StorefrontMaintenance
 {
-    public const RETRY_AFTER = 600;
+    public const int RETRY_AFTER = 600;
 
     public function __construct(private readonly Maintenance $maintenance) {}
 

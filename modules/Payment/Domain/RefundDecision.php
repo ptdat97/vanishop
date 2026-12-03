@@ -9,13 +9,13 @@ namespace Modules\Payment\Domain;
  */
 final readonly class RefundDecision
 {
-    public const SKIP = 'skip';
+    public const string SKIP = 'skip';
 
-    public const NOT_COLLECTED = 'not_collected';
+    public const string NOT_COLLECTED = 'not_collected';
 
-    public const EXCEEDS = 'exceeds';
+    public const string EXCEEDS = 'exceeds';
 
-    public const ACCEPT = 'accept';
+    public const string ACCEPT = 'accept';
 
     private function __construct(public string $outcome, public int $amount = 0, public int $refundable = 0) {}
 

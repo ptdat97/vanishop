@@ -26,7 +26,7 @@ use Modules\Storefront\Application\AddressOptions;
  */
 final class AccountSettingsController
 {
-    private const TOKEN = 'vani.customer_token';
+    private const string TOKEN = 'vani.customer_token';
 
     public function __construct(
         private readonly CustomerSessions $sessions,

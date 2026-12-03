@@ -11,14 +11,14 @@ namespace Modules\Ordering\Contracts\Data;
 final class OrderSettings
 {
     /** Tiền tố mã đơn (vd. VN → VN2611-00001). Đổi chỉ áp dụng cho đơn mới. */
-    public const NUMBER_PREFIX = 'orders.number_prefix';
+    public const string NUMBER_PREFIX = 'orders.number_prefix';
 
     /** Số ngày sau khi giao: khách còn được đổi trả; hết hạn thì đơn chuyển "Hoàn tất". */
-    public const RETURN_WINDOW_DAYS = 'orders.return_window_days';
+    public const string RETURN_WINDOW_DAYS = 'orders.return_window_days';
 
     /** Khách bấm "Đã nhận hàng" được khi đơn đang giao quá số ngày này (đã giao hết thì bấm được ngay). */
-    public const CONFIRM_RECEIPT_AFTER_DAYS = 'orders.confirm_receipt_after_days';
+    public const string CONFIRM_RECEIPT_AFTER_DAYS = 'orders.confirm_receipt_after_days';
 
     /** Đơn chưa xác nhận/chưa gửi quá số giờ này → "đơn tồn đọng" ở trang tổng quan. */
-    public const AGED_HOURS = 'orders.aged_hours';
+    public const string AGED_HOURS = 'orders.aged_hours';
 }

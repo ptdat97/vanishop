@@ -15,7 +15,7 @@ use Throwable;
 final class RecentCounters
 {
     /** Metric được giữ theo phút (tên → giữ bao nhiêu phút). */
-    public const TRACKED = ['checkout.attempts' => 15, 'checkout.errors' => 15];
+    public const array TRACKED = ['checkout.attempts' => 15, 'checkout.errors' => 15];
 
     public function __construct(private readonly Repository $cache) {}
 

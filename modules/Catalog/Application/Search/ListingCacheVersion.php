@@ -13,7 +13,7 @@ use Illuminate\Contracts\Cache\Repository as Cache;
  */
 final class ListingCacheVersion
 {
-    private const KEY = 'catalog:listing:version';
+    private const string KEY = 'catalog:listing:version';
 
     public function __construct(private readonly Cache $cache) {}
 

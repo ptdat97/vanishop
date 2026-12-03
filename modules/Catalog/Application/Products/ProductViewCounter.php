@@ -21,9 +21,9 @@ use Modules\Shared\Support\CacheLocks;
  */
 final class ProductViewCounter implements ProductViewStatistics
 {
-    private const DEDUPE_MINUTES = 30;
+    private const int DEDUPE_MINUTES = 30;
 
-    private const PREFIX = 'vani:views:';
+    private const string PREFIX = 'vani:views:';
 
     public function __construct(private readonly Cache $cache) {}
 

@@ -15,7 +15,7 @@ use Throwable;
  */
 final class PulseMetrics implements Metrics
 {
-    public const PREFIX = 'vani.';
+    public const string PREFIX = 'vani.';
 
     public function __construct(private readonly RecentCounters $recent) {}
 

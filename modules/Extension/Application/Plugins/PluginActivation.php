@@ -14,9 +14,9 @@ use Modules\Extension\Persistence\Models\PluginRecord;
  */
 final class PluginActivation
 {
-    private const CACHE_KEY = 'vani:plugins:enabled';
+    private const string CACHE_KEY = 'vani:plugins:enabled';
 
-    private const TTL_SECONDS = 86400;
+    private const int TTL_SECONDS = 86400;
 
     /** @var array<string, string>|null plugin id => trạng thái (enabled | draining) */
     private ?array $enabled = null;

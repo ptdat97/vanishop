@@ -13,11 +13,11 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 final readonly class PriceQuotaRule
 {
-    public const SCOPE_LIST = 'list';
+    public const string SCOPE_LIST = 'list';
 
-    public const SCOPE_PRODUCT = 'product';
+    public const string SCOPE_PRODUCT = 'product';
 
-    public const SCOPE_VARIANT = 'variant';
+    public const string SCOPE_VARIANT = 'variant';
 
     public function __construct(
         public string $scope,

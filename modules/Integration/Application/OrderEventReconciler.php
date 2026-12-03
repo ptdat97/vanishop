@@ -38,11 +38,11 @@ use Modules\Shared\Contracts\Metrics;
  */
 final class OrderEventReconciler
 {
-    public const TYPE = 'order_events';
+    public const string TYPE = 'order_events';
 
-    private const PAGE = 200;
+    private const int PAGE = 200;
 
-    private const MAX_DETAILS = 100;
+    private const int MAX_DETAILS = 100;
 
     public function __construct(
         private readonly OrderReader $orders,

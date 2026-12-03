@@ -16,7 +16,7 @@ use Illuminate\Contracts\Translation\Loader;
  */
 final class ThemeTranslationLoader implements Loader
 {
-    public const NAMESPACE = 'theme';
+    public const string NAMESPACE = 'theme';
 
     /** @var list<string>|null thư mục `lang` theo thứ tự cha → con */
     private ?array $themePaths = null;

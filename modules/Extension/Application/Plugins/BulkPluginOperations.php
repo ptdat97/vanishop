@@ -13,7 +13,7 @@ use Throwable;
 
 final class BulkPluginOperations
 {
-    public const MAX_SELECTION = 50;
+    public const int MAX_SELECTION = 50;
 
     public function __construct(
         private readonly ManifestRepository $manifests,

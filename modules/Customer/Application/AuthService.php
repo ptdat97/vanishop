@@ -33,25 +33,25 @@ use Modules\Tenancy\Contracts\Settings;
  */
 final class AuthService
 {
-    private const REGISTRATION_KEY = 'vani:customer-registration:';
+    private const string REGISTRATION_KEY = 'vani:customer-registration:';
 
-    private const REGISTRATION_OTP_KEY = 'vani:customer-registration-otp:';
+    private const string REGISTRATION_OTP_KEY = 'vani:customer-registration-otp:';
 
     /** Cài đặt cửa hàng: xác minh khi đăng ký — `none` (tạo ngay) | `email` (link, mặc định) | `otp` (mã qua SĐT, cần plugin). */
-    public const VERIFICATION_SETTING = 'customer.registration_verification';
+    public const string VERIFICATION_SETTING = 'customer.registration_verification';
 
-    public const VERIFY_NONE = 'none';
+    public const string VERIFY_NONE = 'none';
 
-    public const VERIFY_EMAIL = 'email';
+    public const string VERIFY_EMAIL = 'email';
 
-    public const VERIFY_OTP = 'otp';
+    public const string VERIFY_OTP = 'otp';
 
-    private const RESET_KEY = 'vani:customer-password-reset:';
+    private const string RESET_KEY = 'vani:customer-password-reset:';
 
-    private const EMAIL_VERIFY_KEY = 'vani:customer-email-verify:';
+    private const string EMAIL_VERIFY_KEY = 'vani:customer-email-verify:';
 
     /** Số email đăng ký/đặt lại gửi tới một địa chỉ trong 10 phút (chống dùng cửa hàng để spam hộp thư). */
-    private const EMAILS_PER_ADDRESS = 3;
+    private const int EMAILS_PER_ADDRESS = 3;
 
     public function __construct(
         private readonly OtpService $otp,

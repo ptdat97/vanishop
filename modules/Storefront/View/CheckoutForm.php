@@ -20,7 +20,7 @@ use Modules\Customer\Contracts\Data\CustomerData;
 final class CheckoutForm
 {
     /** Ô của form → id phần tử trong `theme::pages.checkout` (đích của link trong tóm tắt lỗi). */
-    private const FIELD_IDS = [
+    private const array FIELD_IDS = [
         'contact.full_name' => 'contact.full_name',
         'contact.phone' => 'contact.phone',
         'contact.email' => 'contact.email',

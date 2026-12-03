@@ -30,7 +30,7 @@ final class CustomerStatus
         return ['code' => $code, 'label' => self::LABELS[$code]];
     }
 
-    private const LABELS = [
+    private const array LABELS = [
         'cancelled' => 'Đã huỷ',
         'returning' => 'Đang đổi/trả',
         'returned' => 'Đã trả hàng',

@@ -10,12 +10,12 @@ namespace Modules\Shared\Support;
  */
 final class Code128
 {
-    private const START_B = 104;
+    private const int START_B = 104;
 
-    private const STOP = 106;
+    private const int STOP = 106;
 
     /** Độ rộng thanh/khoảng trắng xen kẽ (bắt đầu bằng thanh) của từng giá trị 0–106 theo ISO/IEC 15417. */
-    private const PATTERNS = [
+    private const array PATTERNS = [
         '212222', '222122', '222221', '121223', '121322', '131222', '122213', '122312', '132212', '221213',
         '221312', '231212', '112232', '122132', '122231', '113222', '123122', '123221', '223211', '221132',
         '221231', '213212', '223112', '312131', '311222', '321122', '321221', '312212', '322112', '322211',

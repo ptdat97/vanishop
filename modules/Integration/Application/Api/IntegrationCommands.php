@@ -20,7 +20,7 @@ use Throwable;
  */
 final class IntegrationCommands
 {
-    public const MAX_LEVELS = 500;
+    public const int MAX_LEVELS = 500;
 
     public function __construct(
         private readonly OrderReader $orders,

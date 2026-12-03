@@ -24,7 +24,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class AuthenticateIntegrationClient
 {
-    public const ATTRIBUTE = 'integration_client';
+    public const string ATTRIBUTE = 'integration_client';
 
     public function __construct(private readonly CurrentContext $context) {}
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Inventory\Application;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -24,12 +25,12 @@ use Modules\Shared\Support\DurableCache;
 final class StockCsv
 {
     /** Trần an toàn của một file (đọc vào bộ nhớ); quá `StockBulkRun::SYNC_LIMIT` dòng đổi thì ghi chạy nền (L20). */
-    public const MAX_ROWS = 50000;
+    public const int MAX_ROWS = 50000;
 
     /** Số dòng trả về trang xem trước (ưu tiên dòng lỗi/đổi); tổng theo trạng thái vẫn tính trên mọi dòng. */
-    public const PREVIEW_LINES = 1000;
+    public const int PREVIEW_LINES = 1000;
 
-    private const CACHE_PREFIX = 'inventory:stock-import:';
+    private const string CACHE_PREFIX = 'inventory:stock-import:';
 
     public function __construct(
         private readonly VariantDirectory $variants,
@@ -51,10 +52,10 @@ final class StockCsv
         $lastKey = null;
         while (true) {
             $ids = DB::table('stock_grid_index')
-                ->when($lastKey !== null, fn ($query) => $query->where(fn ($q) => $q->where('name_sort', '>', $lastKey[0])
-                    ->orWhere(fn ($q) => $q->where('name_sort', $lastKey[0])->where('product_code', '>', $lastKey[1]))
-                    ->orWhere(fn ($q) => $q->where('name_sort', $lastKey[0])->where('product_code', $lastKey[1])->where('product_id', '>', $lastKey[2]))
-                    ->orWhere(fn ($q) => $q->where('name_sort', $lastKey[0])->where('product_code', $lastKey[1])->where('product_id', $lastKey[2])->where('variant_rank', '>', $lastKey[3]))))
+                ->when($lastKey !== null, fn ($query) => $query->where(fn (Builder $q) => $q->where('name_sort', '>', $lastKey[0])
+                    ->orWhere(fn (Builder $q) => $q->where('name_sort', $lastKey[0])->where('product_code', '>', $lastKey[1]))
+                    ->orWhere(fn (Builder $q) => $q->where('name_sort', $lastKey[0])->where('product_code', $lastKey[1])->where('product_id', '>', $lastKey[2]))
+                    ->orWhere(fn (Builder $q) => $q->where('name_sort', $lastKey[0])->where('product_code', $lastKey[1])->where('product_id', $lastKey[2])->where('variant_rank', '>', $lastKey[3]))))
                 ->orderBy('name_sort')->orderBy('product_code')->orderBy('product_id')->orderBy('variant_rank')
                 ->limit(500)->get(['variant_id', 'name_sort', 'product_code', 'product_id', 'variant_rank']);
             if ($ids->isEmpty()) {

@@ -14,25 +14,25 @@ use Modules\Tenancy\Contracts\Settings;
  */
 final class MailSettings
 {
-    public const TRANSPORT = 'mail.transport';
+    public const string TRANSPORT = 'mail.transport';
 
-    public const HOST = 'mail.smtp_host';
+    public const string HOST = 'mail.smtp_host';
 
-    public const PORT = 'mail.smtp_port';
+    public const string PORT = 'mail.smtp_port';
 
-    public const ENCRYPTION = 'mail.smtp_encryption';
+    public const string ENCRYPTION = 'mail.smtp_encryption';
 
-    public const USERNAME = 'mail.smtp_username';
+    public const string USERNAME = 'mail.smtp_username';
 
-    public const PASSWORD = 'mail.smtp_password';
+    public const string PASSWORD = 'mail.smtp_password';
 
-    public const FROM_ADDRESS = 'mail.from_address';
+    public const string FROM_ADDRESS = 'mail.from_address';
 
-    public const FROM_NAME = 'mail.from_name';
+    public const string FROM_NAME = 'mail.from_name';
 
-    public const SERVER = 'server';
+    public const string SERVER = 'server';
 
-    public const SMTP = 'smtp';
+    public const string SMTP = 'smtp';
 
     public function __construct(private readonly Settings $settings) {}
 

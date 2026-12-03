@@ -40,7 +40,7 @@ use Modules\Shared\Domain\Money\Money;
 final class ReplacementOrderService implements ReplacementOrders
 {
     /** Không phải trả thêm (giá trị hàng trả đã bù đủ). */
-    public const NO_PAYMENT = 'exchange';
+    public const string NO_PAYMENT = 'exchange';
 
     public function __construct(
         private readonly OrderReader $orders,

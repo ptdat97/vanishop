@@ -22,11 +22,11 @@ final readonly class ReportPeriod
      * dùng giá trị đó. Gỡ ở 1.0.
      */
     #[\Deprecated(message: 'múi giờ lấy từ cấu hình cửa hàng (vanishop.locale.timezone); gỡ ở Extension API 2.0', since: '0.3.41')]
-    public const TIMEZONE = 'Asia/Ho_Chi_Minh';
+    public const string TIMEZONE = 'Asia/Ho_Chi_Minh';
 
     public string $timezone;
 
-    public const PRESETS = ['today' => 'extension::texts.report_period.today', '7d' => 'extension::texts.report_period.text_7_days', '30d' => 'extension::texts.report_period.text_30_days', 'this_month' => 'extension::texts.report_period.month', 'last_month' => 'extension::texts.report_period.previous_month', 'custom' => 'extension::texts.report_period.custom'];
+    public const array PRESETS = ['today' => 'extension::texts.report_period.today', '7d' => 'extension::texts.report_period.text_7_days', '30d' => 'extension::texts.report_period.text_30_days', 'this_month' => 'extension::texts.report_period.month', 'last_month' => 'extension::texts.report_period.previous_month', 'custom' => 'extension::texts.report_period.custom'];
 
     public function __construct(
         public DateTimeImmutable $from,

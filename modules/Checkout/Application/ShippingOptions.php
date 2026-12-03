@@ -12,7 +12,7 @@ use Modules\Extension\Facades\Hook;
 
 final class ShippingOptions
 {
-    public const TAG = ShippingRateProvider::TAG;
+    public const string TAG = ShippingRateProvider::TAG;
 
     public function __construct(private readonly Extensions $extensions) {}
 

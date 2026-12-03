@@ -10,11 +10,11 @@ namespace Modules\Ordering\Contracts\Data;
 final class OrderPermissions
 {
     /** Xuất danh sách đơn ra Excel (tách khỏi `orders.view`). */
-    public const EXPORT = 'orders.export';
+    public const string EXPORT = 'orders.export';
 
     /**
      * Xem thông tin liên hệ của khách: họ tên, SĐT, email, số nhà/đường — trên đơn hàng, khách hàng, file xuất, phiếu giao.
      * Không có quyền: hiện dạng che ("N. T. Lan", "091****678"); tỉnh/phường và số liệu vẫn hiện.
      */
-    public const CUSTOMER_CONTACTS = 'customers.pii';
+    public const string CUSTOMER_CONTACTS = 'customers.pii';
 }

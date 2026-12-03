@@ -16,11 +16,11 @@ use Modules\Extension\Contracts\Extensions;
  */
 final class CheckoutFlows
 {
-    public const QUOTE = 'checkout.quote';
+    public const string QUOTE = 'checkout.quote';
 
-    public const PLACE_ORDER = 'checkout.place_order';
+    public const string PLACE_ORDER = 'checkout.place_order';
 
-    private const KEY = 'checkout::texts.flows.';
+    private const string KEY = 'checkout::texts.flows.';
 
     public function __construct(
         private readonly TotalsPipeline $pipeline,

@@ -20,7 +20,7 @@ use Tests\Support\JsonSchemaSubset;
  */
 final class StorefrontApiContract
 {
-    public const ERROR_SCHEMA = 'docs/api/schemas/integration/error.v1.json';
+    public const string ERROR_SCHEMA = 'docs/api/schemas/integration/error.v1.json';
 
     /**
      * @return array<string, mixed>

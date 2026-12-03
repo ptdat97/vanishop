@@ -12,9 +12,9 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 final readonly class LocationData
 {
-    public const AUTHORITY_VANISHOP = 'vanishop';
+    public const string AUTHORITY_VANISHOP = 'vanishop';
 
-    public const TYPES = ['warehouse', 'store', 'virtual'];
+    public const array TYPES = ['warehouse', 'store', 'virtual'];
 
     public function __construct(
         public int $id,

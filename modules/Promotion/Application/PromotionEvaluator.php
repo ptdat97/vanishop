@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Promotion\Application;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -37,10 +38,10 @@ use Modules\Shared\Domain\Money\Money;
 final class PromotionEvaluator implements PromotionEngine
 {
     /** Trần 100% giá dòng — không giới hạn ngoài tổng không âm (mặc định trung lập của Core, ADR-029). */
-    public const NO_CAP_BP = 10_000;
+    public const int NO_CAP_BP = 10_000;
 
     /** Khoá nhớ trong `ReadOnlyRequest`. */
-    private const MEMO = 'promotion:';
+    private const string MEMO = 'promotion:';
 
     public function __construct(
         private readonly PromotionRegistry $registry,
@@ -174,7 +175,7 @@ final class PromotionEvaluator implements PromotionEngine
         foreach ($result->applied as $applied) {
             if ($applied->voucherId !== null) {
                 $updated = DB::table('vouchers')->where('id', $applied->voucherId)
-                    ->where(fn ($query) => $query->whereNull('usage_limit')->orWhereColumn('used_count', '<', 'usage_limit'))
+                    ->where(fn (Builder $query) => $query->whereNull('usage_limit')->orWhereColumn('used_count', '<', 'usage_limit'))
                     ->increment('used_count');
                 if ($updated === 0) {
                     throw PromotionUnavailable::voucherExhausted((string) $applied->voucherCode);
@@ -182,8 +183,8 @@ final class PromotionEvaluator implements PromotionEngine
             }
 
             $updated = DB::table('promotions')->where('id', $applied->promotionId)
-                ->where(fn ($query) => $query->whereNull('usage_limit')->orWhereColumn('usage_count', '<', 'usage_limit'))
-                ->where(fn ($query) => $query->whereNull('budget_amount')->orWhereRaw('budget_used_amount + ? <= budget_amount', [$applied->total->amount]))
+                ->where(fn (Builder $query) => $query->whereNull('usage_limit')->orWhereColumn('usage_count', '<', 'usage_limit'))
+                ->where(fn (Builder $query) => $query->whereNull('budget_amount')->orWhereRaw('budget_used_amount + ? <= budget_amount', [$applied->total->amount]))
                 ->update([
                     'usage_count' => DB::raw('usage_count + 1'),
                     'budget_used_amount' => DB::raw('budget_used_amount + '.(int) $applied->total->amount),
@@ -352,7 +353,7 @@ final class PromotionEvaluator implements PromotionEngine
     {
         if (! $this->readOnly->active()) {
             return Promotion::query()->with('rules')->where('status', 'active')
-                ->where(fn ($query) => $query->where('requires_voucher', false)->orWhereIn('id', $voucherPromotionIds))
+                ->where(fn (Builder $query) => $query->where('requires_voucher', false)->orWhereIn('id', $voucherPromotionIds))
                 ->orderByDesc('priority')->orderBy('id')->get();
         }
 

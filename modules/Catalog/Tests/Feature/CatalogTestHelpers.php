@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Catalog\Tests\Feature;
 
 use Closure;
+use Illuminate\Contracts\Database\Query\Builder;
 use Modules\Catalog\Application\Products\ProductInput;
 use Modules\Catalog\Application\Products\ProductOptions;
 use Modules\Catalog\Application\Products\ProductService;
@@ -72,7 +73,7 @@ final class CatalogTestHelpers
         self::seed(function () use ($product, $values): void {
             $axes = [];
             foreach ($product->options()->get() as $axis) {
-                $axes[$axis->option_type_id] = $product->optionValues()->whereHas('value', fn ($query) => $query->where('option_type_id', $axis->option_type_id))
+                $axes[$axis->option_type_id] = $product->optionValues()->whereHas('value', fn (Builder $query) => $query->where('option_type_id', $axis->option_type_id))
                     ->pluck('option_value_id')->map(fn ($id): int => (int) $id)->all();
             }
             foreach ($values as $value) {

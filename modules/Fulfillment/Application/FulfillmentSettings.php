@@ -15,11 +15,11 @@ use Modules\Tenancy\Contracts\Settings;
  */
 final class FulfillmentSettings
 {
-    public const AUTO_CREATE = 'fulfillment.auto_create';
+    public const string AUTO_CREATE = 'fulfillment.auto_create';
 
-    public const BOOKING = 'fulfillment.booking';
+    public const string BOOKING = 'fulfillment.booking';
 
-    public const DEFAULT_CARRIER = 'fulfillment.default_carrier';
+    public const string DEFAULT_CARRIER = 'fulfillment.default_carrier';
 
     public function __construct(private readonly Settings $settings) {}
 

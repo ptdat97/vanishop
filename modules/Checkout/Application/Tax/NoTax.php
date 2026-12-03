@@ -12,7 +12,7 @@ use Modules\Checkout\Contracts\TaxCalculator;
  */
 final class NoTax implements TaxCalculator
 {
-    public const CODE = 'none';
+    public const string CODE = 'none';
 
     public function code(): string
     {

@@ -17,9 +17,9 @@ use Modules\Pricing\Persistence\Models\PriceList;
  */
 final class BulkBasePrice
 {
-    public const MODES = ['set', 'percent_down', 'percent_up', 'amount_down', 'clear_compare'];
+    public const array MODES = ['set', 'percent_down', 'percent_up', 'amount_down', 'clear_compare'];
 
-    private const ROUND = 1000;
+    private const int ROUND = 1000;
 
     public function __construct(
         private readonly PriceListService $lists,

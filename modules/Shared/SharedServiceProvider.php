@@ -46,7 +46,7 @@ use Throwable;
 final class SharedServiceProvider extends ModuleServiceProvider
 {
     /** Lệnh deploy/bảo trì làm cache trang hết hiệu lực (ADR-051). */
-    public const PAGE_CACHE_FLUSHING_COMMANDS = ['optimize', 'optimize:clear', 'view:cache', 'view:clear', 'config:cache', 'config:clear', 'cache:clear'];
+    public const array PAGE_CACHE_FLUSHING_COMMANDS = ['optimize', 'optimize:clear', 'view:cache', 'view:clear', 'config:cache', 'config:clear', 'cache:clear'];
 
     protected function moduleName(): string
     {

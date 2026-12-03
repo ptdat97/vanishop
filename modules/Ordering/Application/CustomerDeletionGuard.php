@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Ordering\Application;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Ordering\Persistence\Models\Order;
 
@@ -13,7 +14,7 @@ use Modules\Ordering\Persistence\Models\Order;
  */
 final class CustomerDeletionGuard
 {
-    private const OPEN_RETURN = ['requested', 'in_progress'];
+    private const array OPEN_RETURN = ['requested', 'in_progress'];
 
     /**
      * @return list<array{type: string, reference: string, label: string}>
@@ -22,7 +23,7 @@ final class CustomerDeletionGuard
     {
         $blockers = [];
         $orders = Order::query()->withoutGlobalScopes()->where('customer_id', $customerId)
-            ->where(fn ($query) => $query
+            ->where(fn (Builder $query) => $query
                 ->whereNotIn('order_status', [OrderStatus::Completed->value, OrderStatus::Cancelled->value])
                 ->orWhereIn('return_status', self::OPEN_RETURN))
             ->orderBy('id')

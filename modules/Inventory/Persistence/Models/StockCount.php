@@ -25,11 +25,11 @@ use Illuminate\Support\Carbon;
  */
 final class StockCount extends Model
 {
-    public const COUNTING = 'counting';
+    public const string COUNTING = 'counting';
 
-    public const APPLIED = 'applied';
+    public const string APPLIED = 'applied';
 
-    public const CANCELLED = 'cancelled';
+    public const string CANCELLED = 'cancelled';
 
     protected $fillable = ['number', 'location_id', 'note', 'status', 'created_by_type', 'created_by_id', 'applied_at'];
 

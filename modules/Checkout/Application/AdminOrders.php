@@ -19,7 +19,7 @@ use RuntimeException;
  */
 final class AdminOrders
 {
-    public const SOURCE = 'admin';
+    public const string SOURCE = 'admin';
 
     public function __construct(
         private readonly Carts $carts,

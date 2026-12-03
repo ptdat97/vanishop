@@ -29,17 +29,17 @@ use Throwable;
 final class PageCacheStore
 {
     /** Đổi mỗi lần lô xoá chạy: render bắt đầu trước lô mà lưu sau lô thì bỏ (có thể đã đọc dữ liệu cũ). */
-    private const GENERATION_KEY = 'vani:page-cache:generation';
+    private const string GENERATION_KEY = 'vani:page-cache:generation';
 
     /** Mốc đổi nội dung theo lịch, nhớ theo generation (`nextScheduledChange`). */
-    private const SCHEDULE_KEY = 'vani:page-cache:schedule:';
+    private const string SCHEDULE_KEY = 'vani:page-cache:schedule:';
 
     /** Dữ liệu dựng trang dùng chung (`SharedPageData`), theo generation. */
-    private const SHARED_KEY = 'vani:page-cache:shared:';
+    private const string SHARED_KEY = 'vani:page-cache:shared:';
 
-    private const ENCODING = 'deflate-base64';
+    private const string ENCODING = 'deflate-base64';
 
-    private const COMPRESSION_LEVEL = 6;
+    private const int COMPRESSION_LEVEL = 6;
 
     private bool $failed = false;
 

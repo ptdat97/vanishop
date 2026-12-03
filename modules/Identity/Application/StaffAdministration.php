@@ -200,7 +200,7 @@ final class StaffAdministration
     {
         return StaffUser::query()
             ->where('status', StaffUser::STATUS_ACTIVE)
-            ->whereHas('roleAssignments', fn ($query) => $query
+            ->whereHas('roleAssignments', fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query
                 ->whereIn('role_id', RolePermission::query()->select('role_id')->where('permission', PermissionRegistry::WILDCARD)));
     }
 }

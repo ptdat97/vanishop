@@ -21,7 +21,7 @@ use Modules\Storefront\Http\Middleware\PublicPageCache;
  */
 final class PageAlternates implements PageSeo
 {
-    private const ATTRIBUTE = 'vani.seo';
+    private const string ATTRIBUTE = 'vani.seo';
 
     public function __construct(private readonly Request $request) {}
 

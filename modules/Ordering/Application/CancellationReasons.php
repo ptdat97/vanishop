@@ -9,7 +9,7 @@ use Modules\Tenancy\Contracts\Settings;
 
 final class CancellationReasons
 {
-    public const SETTING = 'orders.cancellation_reasons';
+    public const string SETTING = 'orders.cancellation_reasons';
 
     public function __construct(private readonly Settings $settings) {}
 

@@ -12,11 +12,11 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 final readonly class HealthStatus
 {
-    public const OK = 'ok';
+    public const string OK = 'ok';
 
-    public const WARNING = 'warning';
+    public const string WARNING = 'warning';
 
-    public const ERROR = 'error';
+    public const string ERROR = 'error';
 
     public function __construct(
         public string $status,

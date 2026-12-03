@@ -20,9 +20,9 @@ use Throwable;
  */
 final class PluginDoctor
 {
-    public const ERROR = 'error';
+    public const string ERROR = 'error';
 
-    public const WARNING = 'warning';
+    public const string WARNING = 'warning';
 
     public function __construct(
         private readonly ManifestRepository $manifests,

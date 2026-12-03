@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Customer\Application;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Modules\Customer\Persistence\Models\Customer;
 use Modules\Shared\Http\ListSort;
@@ -27,7 +28,7 @@ final class CustomerQueries
         // Trang sâu nhanh (db-refactor L54): id qua index phủ rồi nạp dòng của trang.
         return DeferredPage::paginate(Customer::query()
             ->when($status !== null && $status !== '', fn ($query) => $query->where('status', $status))
-            ->when($q !== '', fn ($query) => $query->where(fn ($query) => $phone !== null
+            ->when($q !== '', fn ($query) => $query->where(fn (Builder $query) => $phone !== null
                 ? $query->where('phone', $phone->e164)
                 : $query->where('email', 'like', '%'.mb_strtolower($q).'%')->orWhere('full_name', 'like', "%{$q}%")->orWhere('public_id', strtoupper($q))))
             ->when($ids !== null, fn ($query) => $query->whereIn('id', $ids))

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Route;
  */
 final class LocalizedUrls
 {
-    private const PREFIX = 'storefront.';
+    private const string PREFIX = 'storefront.';
 
     /**
      * @param  mixed  $parameters  như tham số của `route()`

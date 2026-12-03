@@ -34,16 +34,16 @@ final class ShipmentController
     public function __construct(private readonly AdminQueries $queries) {}
 
     /** Số dòng mỗi trang (mặc định là giá trị đầu) — như danh sách đơn hàng. */
-    private const PER_PAGE_OPTIONS = [30, 50, 100];
+    private const array PER_PAGE_OPTIONS = [30, 50, 100];
 
     /** Trạng thái nhân viên cập nhật tay (các trạng thái đặt vận đơn đi qua thao tác "nhập mã"). */
     /**
      * Trạng thái nhân viên ghi tay (0.3.96: rút gọn — đã bàn giao, giao không thành công, đã giao, đang hoàn, đã hoàn về).
      * "Đang vận chuyển"/"Đang giao" chỉ đến từ hãng có kết nối (webhook); route vẫn nhận để không vỡ thao tác cũ.
      */
-    private const MANUAL_STATUSES = [ShipmentStatus::PickedUp, ShipmentStatus::FailedAttempt, ShipmentStatus::Delivered, ShipmentStatus::Returning, ShipmentStatus::Returned];
+    private const array MANUAL_STATUSES = [ShipmentStatus::PickedUp, ShipmentStatus::FailedAttempt, ShipmentStatus::Delivered, ShipmentStatus::Returning, ShipmentStatus::Returned];
 
-    private const ACCEPTED_STATUSES = [...self::MANUAL_STATUSES, ShipmentStatus::InTransit, ShipmentStatus::OutForDelivery];
+    private const array ACCEPTED_STATUSES = [...self::MANUAL_STATUSES, ShipmentStatus::InTransit, ShipmentStatus::OutForDelivery];
 
     public function home(): RedirectResponse
     {

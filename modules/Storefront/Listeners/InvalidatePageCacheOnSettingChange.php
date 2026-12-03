@@ -22,7 +22,7 @@ use Modules\Tenancy\Events\SettingChanged;
 final class InvalidatePageCacheOnSettingChange
 {
     /** Cấu hình đổi thì khách phải thấy ngay. */
-    public const IMMEDIATE = [Maintenance::SETTING, PriceVisibility::SETTING, 'theme'];
+    public const array IMMEDIATE = [Maintenance::SETTING, PriceVisibility::SETTING, 'theme'];
 
     public function __construct(private readonly PageCacheInvalidator $invalidator) {}
 

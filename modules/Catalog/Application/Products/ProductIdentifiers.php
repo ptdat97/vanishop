@@ -28,10 +28,10 @@ final class ProductIdentifiers
     }
 
     /** Tiền tố mã sản phẩm (Admin → Cài đặt → Cửa hàng); trống = tăng số cuối của mã gần nhất. */
-    public const PREFIX_SETTING = 'catalog.product_code_prefix';
+    public const string PREFIX_SETTING = 'catalog.product_code_prefix';
 
     /** Số chữ số phần số thứ tự của mã gợi ý. */
-    public const DIGITS_SETTING = 'catalog.product_code_digits';
+    public const string DIGITS_SETTING = 'catalog.product_code_digits';
 
     /**
      * Mã gợi ý cho sản phẩm mới. Có tiền tố (vd. `SP`, 4 chữ số): tiền tố + số lớn nhất của các mã dạng `SP<số>` cộng 1

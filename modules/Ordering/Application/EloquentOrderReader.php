@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Ordering\Application;
 
 use DateTimeInterface;
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Modules\Ordering\Contracts\Data\OrderData;
 use Modules\Ordering\Contracts\Data\OrderLineData;
@@ -153,9 +154,9 @@ final class EloquentOrderReader implements OrderReader
     public function changedSince(?DateTimeInterface $since, ?int $afterId, int $limit): array
     {
         return Order::query()
-            ->when($since !== null, fn ($query) => $query->where(fn ($query) => $query
+            ->when($since !== null, fn ($query) => $query->where(fn (Builder $query) => $query
                 ->where('updated_at', '>', $since)
-                ->orWhere(fn ($query) => $query->where('updated_at', $since)->where('id', '>', $afterId ?? 0))))
+                ->orWhere(fn (Builder $query) => $query->where('updated_at', $since)->where('id', '>', $afterId ?? 0))))
             ->orderBy('updated_at')
             ->orderBy('id')
             ->limit($limit)

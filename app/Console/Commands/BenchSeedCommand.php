@@ -27,10 +27,10 @@ final class BenchSeedCommand extends Command
 
     protected $description = 'Sinh dữ liệu quy mô lớn vào DB đo hiệu năng (*_bench, MySQL)';
 
-    private const CHUNK = 250_000;
+    private const int CHUNK = 250_000;
 
     /** @var list<array{0: string, 1: string, 2: string}> mã, tên, nhóm màu */
-    private const COLORS = [
+    private const array COLORS = [
         ['TRG', 'Trắng', 'white'], ['NGA', 'Trắng ngà', 'white'], ['DEN', 'Đen', 'black'], ['XAM', 'Xám', 'grey'], ['GHI', 'Ghi', 'grey'],
         ['BE', 'Be', 'beige'], ['KEM', 'Kem', 'beige'], ['NAU', 'Nâu', 'brown'], ['CAF', 'Cà phê', 'brown'], ['DO', 'Đỏ', 'red'],
         ['DOD', 'Đỏ đô', 'red'], ['HONG', 'Hồng', 'pink'], ['HPA', 'Hồng phấn', 'pink'], ['CAM', 'Cam', 'orange'], ['VANG', 'Vàng', 'yellow'],
@@ -38,16 +38,16 @@ final class BenchSeedCommand extends Command
         ['TIM', 'Tím', 'purple'], ['OAI', 'Tím oải hương', 'purple'], ['BAC', 'Bạc', 'grey'], ['VDO', 'Vàng đồng', 'yellow'],
     ];
 
-    private const SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'];
+    private const array SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'];
 
     /** @var list<array{0: string, 1: string}> tên có dấu, không dấu */
-    private const KINDS = [
+    private const array KINDS = [
         ['Áo sơ mi', 'ao so mi'], ['Áo thun', 'ao thun'], ['Quần jean', 'quan jean'], ['Đầm', 'dam'], ['Chân váy', 'chan vay'], ['Áo khoác', 'ao khoac'],
         ['Quần short', 'quan short'], ['Áo len', 'ao len'], ['Váy liền', 'vay lien'], ['Áo polo', 'ao polo'], ['Quần tây', 'quan tay'], ['Áo blazer', 'ao blazer'],
     ];
 
     /** @var list<array{0: string, 1: string}> */
-    private const TRAITS = [
+    private const array TRAITS = [
         ['lụa', 'lua'], ['cotton', 'cotton'], ['linen', 'linen'], ['dáng suông', 'dang suong'], ['xếp ly', 'xep ly'],
         ['oversize', 'oversize'], ['basic', 'basic'], ['cổ tròn', 'co tron'], ['kẻ sọc', 'ke soc'], ['họa tiết', 'hoa tiet'],
     ];

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Catalog\Application\Products;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Contracts\Data\VariantData;
 use Modules\Catalog\Contracts\VariantDirectory;
@@ -16,7 +17,7 @@ final class EloquentVariantDirectory implements VariantDirectory
     public function ofProductCode(string $productCode): array
     {
         return Variant::query()
-            ->whereHas('product', fn ($query) => $query->where('product_code', $productCode))
+            ->whereHas('product', fn (Builder $query) => $query->where('product_code', $productCode))
             ->get()
             ->tap(fn ($variants) => VariantOptions::load($variants))
             ->sortBy(fn (Variant $variant): string => VariantOptions::sortKey($variant))
@@ -154,10 +155,10 @@ final class EloquentVariantDirectory implements VariantDirectory
         $like = '%'.addcslashes($text, '%_\\').'%';
 
         return Variant::query()
-            ->when($text !== '', fn ($query) => $query->where(fn ($inner) => $inner
+            ->when($text !== '', fn ($query) => $query->where(fn (Builder $inner) => $inner
                 ->where('sku', 'like', $like)
-                ->orWhereHas('product', fn ($product) => $product->where('product_code', 'like', $like)
-                    ->orWhereHas('translations', fn ($translation) => $translation->where('name', 'like', $like)))))
+                ->orWhereHas('product', fn (Builder $product) => $product->where('product_code', 'like', $like)
+                    ->orWhereHas('translations', fn (Builder $translation) => $translation->where('name', 'like', $like)))))
             ->limit(max(1, $limit))
             ->get()
             ->tap(fn ($variants) => VariantOptions::load($variants))

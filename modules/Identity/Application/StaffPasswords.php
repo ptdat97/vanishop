@@ -21,9 +21,9 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
  */
 final class StaffPasswords
 {
-    public const RESET = 'staff';
+    public const string RESET = 'staff';
 
-    public const INVITE = 'staff_invites';
+    public const string INVITE = 'staff_invites';
 
     public function __construct(
         private readonly PasswordBrokerFactory $brokers,

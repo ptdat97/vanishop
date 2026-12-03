@@ -14,7 +14,7 @@ use RoundingMode;
  */
 final readonly class Money
 {
-    private const BASIS_POINTS = 10_000;
+    private const int BASIS_POINTS = 10_000;
 
     private function __construct(
         public int $amount,

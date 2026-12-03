@@ -16,9 +16,9 @@ use Modules\Integration\Persistence\Models\WebhookSubscription;
  */
 final class ClientProvisioning
 {
-    public const SCOPES = ['events:read', 'orders:read', 'orders:write', 'inventory:write'];
+    public const array SCOPES = ['events:read', 'orders:read', 'orders:write', 'inventory:write'];
 
-    public const MAX_ACTIVE_KEYS = 2;
+    public const int MAX_ACTIVE_KEYS = 2;
 
     public function __construct(private readonly AuditLogger $audit) {}
 

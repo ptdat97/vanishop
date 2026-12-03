@@ -15,9 +15,9 @@ use Throwable;
  */
 final class PluginHealth
 {
-    private const CACHE_KEY = 'vani:plugins:health';
+    private const string CACHE_KEY = 'vani:plugins:health';
 
-    private const TTL_SECONDS = 86400;
+    private const int TTL_SECONDS = 86400;
 
     public function __construct(private readonly Extensions $extensions) {}
 

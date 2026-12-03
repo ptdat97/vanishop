@@ -173,7 +173,7 @@ final class AdminQueries
     }
 
     /** Loại dữ liệu thiếu có thể lọc, theo thứ tự ưu tiên khi hiển thị. */
-    public const MISSING = [
+    public const array MISSING = [
         'variants' => 'catalog::texts.admin_queries.no_sku',
         'image' => 'catalog::texts.admin_queries.no_image',
         'category' => 'catalog::texts.admin_queries.no_category',
@@ -194,7 +194,7 @@ final class AdminQueries
             'image' => $query->whereNotExists(DB::table('mediables')->join('variants', 'variants.id', '=', 'mediables.mediable_id')
                 ->where('mediables.mediable_type', 'catalog.variant')->where('mediables.role', 'gallery')->whereColumn('variants.product_id', 'products.id')),
             'category' => $query->whereNotExists(DB::table('category_product')->whereColumn('category_product.product_id', 'products.id')),
-            'weight' => $query->whereExists($variants()->where('variants.status', 'active')->where(fn ($weight) => $weight->whereNull('variants.weight_gram')->orWhere('variants.weight_gram', '<=', 0))),
+            'weight' => $query->whereExists($variants()->where('variants.status', 'active')->where(fn (\Illuminate\Contracts\Database\Query\Builder $weight) => $weight->whereNull('variants.weight_gram')->orWhere('variants.weight_gram', '<=', 0))),
             'description' => $query->whereNotExists(DB::table('product_translations')->whereColumn('product_translations.product_id', 'products.id')
                 ->where('product_translations.locale', StoreLocale::default())->whereNotNull('description')->where('description', '!=', '')),
             default => $query,

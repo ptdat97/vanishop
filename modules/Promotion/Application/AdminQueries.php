@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Promotion\Application;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\Promotion\Persistence\Models\Campaign;
 use Modules\Promotion\Persistence\Models\Promotion;
@@ -39,7 +40,7 @@ final class AdminQueries
      */
     public function promotionsForCampaign(?int $campaignId): Collection
     {
-        return Promotion::query()->where(fn ($query) => $query->whereNull('campaign_id')->when($campaignId !== null, fn ($q) => $q->orWhere('campaign_id', $campaignId)))
+        return Promotion::query()->where(fn (Builder $query) => $query->whereNull('campaign_id')->when($campaignId !== null, fn ($q) => $q->orWhere('campaign_id', $campaignId)))
             ->orderByDesc('id')->get(['id', 'name', 'requires_voucher']);
     }
 }

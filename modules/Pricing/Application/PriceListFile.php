@@ -19,16 +19,16 @@ use Modules\Pricing\Persistence\Models\PriceList;
  */
 final class PriceListFile
 {
-    public const HEADER = ['SKU', 'Sản phẩm', 'Tuỳ chọn', 'Giá niêm yết', 'Giá', 'Giá gạch']; // i18n-ignore: tiêu đề cột file
+    public const array HEADER = ['SKU', 'Sản phẩm', 'Tuỳ chọn', 'Giá niêm yết', 'Giá', 'Giá gạch']; // i18n-ignore: tiêu đề cột file
 
-    private const SKU_HEADERS = ['sku', 'ma sku', 'ma bien the'];
+    private const array SKU_HEADERS = ['sku', 'ma sku', 'ma bien the'];
 
-    private const PRICE_HEADERS = ['gia', 'gia ban', 'gia moi', 'gia trong bang', 'price', 'amount'];
+    private const array PRICE_HEADERS = ['gia', 'gia ban', 'gia moi', 'gia trong bang', 'price', 'amount'];
 
-    private const COMPARE_HEADERS = ['gia gach', 'gia goc', 'compare_at', 'compare at'];
+    private const array COMPARE_HEADERS = ['gia gach', 'gia goc', 'compare_at', 'compare at'];
 
     /** Số SKU mỗi lần ghi (giới hạn một lô của setPrices). */
-    private const CHUNK = 500;
+    private const int CHUNK = 500;
 
     public function __construct(
         private readonly PriceListWorkspace $workspace,

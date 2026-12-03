@@ -6,6 +6,16 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.139 — 2026-12-03 · Extension API 1.65.0 (không đổi)
+
+Đợt bảo trì, không đổi hành vi nghiệp vụ.
+
+- Hằng class trong `app/` và `modules/` (kể cả `Contracts/`) có khai báo kiểu (PHP 8.3, Rector `AddTypeToConstRector`). Giá trị không đổi. Plugin khai lại hằng của interface/lớp Core phải ghi cùng kiểu; không plugin nào trong repo làm vậy.
+- Closure `where`/`whereHas` trong `app/` và `modules/` có kiểu `Illuminate\Contracts\Database\Query\Builder` (Eloquent và Query Builder đều implement).
+- `Shared\Http\ListFilters::retained()`: dựng `listUrl` giữ bộ lọc, phân trang và `ext[...]` của plugin. Đơn hàng và Khách hàng dùng chung, thay hai bản chép tay.
+- PHPStan sạch lại (trước đó 6 lỗi trên main); baseline từ 21 xuống 16 mục. `custom/plugin/*/Config` khai là thư mục config cho Larastan (nạp bằng `mergeConfigFrom`, nằm trong `config:cache`).
+- Arch test mới `MoneyLedgerTest`: R16 (không cột FLOAT/DOUBLE/DECIMAL trong migration module/plugin) và R17 (không UPDATE/DELETE hàng loạt trên bảng sổ, trừ chuyển sang `*_archive`).
+
 ## 0.5.138 — 2026-12-03 · Extension API 1.65.0 (không đổi)
 
 - [ADR-053](../19-adr/ADR-053-redis-with-fallback.md) Redis/Horizon có dự phòng:

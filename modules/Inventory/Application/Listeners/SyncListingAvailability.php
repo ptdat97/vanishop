@@ -28,7 +28,7 @@ final class SyncListingAvailability implements ShouldQueue
     /** @var list<int> */
     public array $backoff = [10, 60, 300];
 
-    private const CHUNK = 500;
+    private const int CHUNK = 500;
 
     public function __construct(
         private readonly VariantDirectory $variants,

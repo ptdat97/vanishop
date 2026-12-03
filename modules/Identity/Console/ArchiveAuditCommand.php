@@ -15,7 +15,7 @@ use Modules\Tenancy\Contracts\Settings;
  */
 final class ArchiveAuditCommand extends Command
 {
-    public const SETTING = 'identity.audit_archive_months';
+    public const string SETTING = 'identity.audit_archive_months';
 
     protected $signature = 'vani:audit:archive';
 

@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
  */
 final class PageMeta
 {
-    public const DESCRIPTION_LIMIT = 160;
+    public const int DESCRIPTION_LIMIT = 160;
 
     /**
      * Danh mục, thương hiệu… (mảng có `name`, `meta_title`, `meta_description`, `description`).

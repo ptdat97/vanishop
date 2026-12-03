@@ -13,7 +13,7 @@ use Normalizer;
  */
 final class BrandIndex
 {
-    public const OTHER = '#';
+    public const string OTHER = '#';
 
     /**
      * @param  list<array<string, mixed>>  $brands  mỗi phần tử có `name`

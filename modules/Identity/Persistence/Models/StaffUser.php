@@ -25,13 +25,13 @@ final class StaffUser extends Authenticatable
     /** @use HasFactory<StaffUserFactory> */
     use HasFactory;
 
-    public const STATUS_ACTIVE = 'active';
+    public const string STATUS_ACTIVE = 'active';
 
     /** Đã mời, chưa đặt mật khẩu qua link — không đăng nhập được. */
-    public const STATUS_INVITED = 'invited';
+    public const string STATUS_INVITED = 'invited';
 
     /** Bị khoá bởi quản trị — không đăng nhập, không nhận link đặt lại mật khẩu. Không xoá cứng nhân viên (audit). */
-    public const STATUS_LOCKED = 'locked';
+    public const string STATUS_LOCKED = 'locked';
 
     protected $fillable = ['name', 'email', 'password', 'status', 'locale', 'last_login_at'];
 

@@ -13,7 +13,7 @@ use InvalidArgumentException;
 final readonly class Weight
 {
     /** Gram mỗi đơn vị nhập liệu được nhận. */
-    public const UNITS = ['g' => 1.0, 'kg' => 1000.0, 'lb' => 453.59237, 'oz' => 28.349523125];
+    public const array UNITS = ['g' => 1.0, 'kg' => 1000.0, 'lb' => 453.59237, 'oz' => 28.349523125];
 
     private function __construct(public int $grams) {}
 

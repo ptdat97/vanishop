@@ -25,7 +25,7 @@ use Illuminate\Support\Carbon;
 final class InventoryReconciliation extends Model
 {
     /** source của lần đối soát nội bộ (vani:inventory:verify). */
-    public const SOURCE_INTERNAL_VERIFY = 'internal_verify';
+    public const string SOURCE_INTERNAL_VERIFY = 'internal_verify';
 
     protected $guarded = ['id'];
 

@@ -11,7 +11,7 @@ namespace Modules\Shared\Support;
  */
 final class ContactMask
 {
-    public const HIDDEN = '***';
+    public const string HIDDEN = '***';
 
     public static function name(?string $name): string
     {

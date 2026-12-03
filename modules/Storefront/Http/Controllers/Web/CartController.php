@@ -30,12 +30,12 @@ use Modules\Storefront\Http\Requests\CartVouchersRequest;
 final class CartController
 {
     /** Flash một lần: thay đổi giỏ gần nhất (đọc ở layout hoặc /_vani/phien). */
-    public const CHANGE_FLASH = 'vani.cart_change';
+    public const string CHANGE_FLASH = 'vani.cart_change';
 
-    public const CHANGES_FLASH = 'vani.cart_changes';
+    public const string CHANGES_FLASH = 'vani.cart_changes';
 
     /** Header JS gửi để nhận thêm HTML thân trang giỏ (`page_html`). */
-    public const VIEW_HEADER = 'X-Vani-Cart-View';
+    public const string VIEW_HEADER = 'X-Vani-Cart-View';
 
     public function __construct(
         private readonly Carts $carts,

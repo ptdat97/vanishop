@@ -9,5 +9,5 @@ namespace Modules\Ordering\Domain;
  */
 final class FulfillmentStatus
 {
-    public const VALUES = ['unfulfilled', 'allocated', 'partially_shipped', 'shipped', 'delivered', 'returned_to_sender'];
+    public const array VALUES = ['unfulfilled', 'allocated', 'partially_shipped', 'shipped', 'delivered', 'returned_to_sender'];
 }

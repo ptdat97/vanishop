@@ -21,7 +21,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class ConfigureAdminSession
 {
-    public const DEFAULTS_BINDING = 'vanishop.session.defaults';
+    public const string DEFAULTS_BINDING = 'vanishop.session.defaults';
 
     public function __construct(
         private readonly SessionManager $sessions,

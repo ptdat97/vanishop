@@ -25,9 +25,9 @@ use Modules\Storefront\Http\Requests\TrackOrderRequest;
  */
 final class OrderController
 {
-    public const TOKEN_HEADER = 'X-Vani-Order-Token';
+    public const string TOKEN_HEADER = 'X-Vani-Order-Token';
 
-    private const IDEMPOTENCY_HEADER = 'Idempotency-Key';
+    private const string IDEMPOTENCY_HEADER = 'Idempotency-Key';
 
     public function __construct(
         private readonly CustomerOrders $orders,

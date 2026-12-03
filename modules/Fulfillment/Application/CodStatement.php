@@ -21,18 +21,18 @@ use Modules\Shared\Support\DurableCache;
  */
 final class CodStatement
 {
-    public const SOURCE = 'cod_statement';
+    public const string SOURCE = 'cod_statement';
 
     /** Dòng chỉ hiện ở xem trước, không ghi vào sổ. */
-    private const SKIPPED = ['already', 'duplicate', 'invalid', 'header_missing', 'ambiguous', 'fee_conflict'];
+    private const array SKIPPED = ['already', 'duplicate', 'invalid', 'header_missing', 'ambiguous', 'fee_conflict'];
 
-    private const CACHE_PREFIX = 'payment:cod-statement:';
+    private const string CACHE_PREFIX = 'payment:cod-statement:';
 
-    private const TRACKING_HEADERS = ['ma van don', 'van don', 'ma vd', 'tracking', 'tracking number', 'ma don hang hang van chuyen', 'ma don hvc', 'label', 'ma label'];
+    private const array TRACKING_HEADERS = ['ma van don', 'van don', 'ma vd', 'tracking', 'tracking number', 'ma don hang hang van chuyen', 'ma don hvc', 'label', 'ma label'];
 
-    private const AMOUNT_HEADERS = ['tien thu ho', 'thu ho', 'cod', 'tien cod', 'so tien thu ho', 'so tien cod', 'amount', 'cod amount'];
+    private const array AMOUNT_HEADERS = ['tien thu ho', 'thu ho', 'cod', 'tien cod', 'so tien thu ho', 'so tien cod', 'amount', 'cod amount'];
 
-    private const FEE_HEADERS = ['phi', 'phi van chuyen', 'phi ship', 'cuoc', 'cuoc phi', 'phi giao hang', 'tong phi', 'fee'];
+    private const array FEE_HEADERS = ['phi', 'phi van chuyen', 'phi ship', 'cuoc', 'cuoc phi', 'phi giao hang', 'tong phi', 'fee'];
 
     public function __construct(
         private readonly Payments $payments,

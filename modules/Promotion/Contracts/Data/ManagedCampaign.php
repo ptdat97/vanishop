@@ -16,11 +16,11 @@ use Modules\Shared\Domain\Schedule\WeeklySchedule;
 #[PluginApi(PluginApi::EXPERIMENTAL)]
 final readonly class ManagedCampaign
 {
-    public const DRAFT = 'draft';
+    public const string DRAFT = 'draft';
 
-    public const ACTIVE = 'active';
+    public const string ACTIVE = 'active';
 
-    public const STOPPED = 'stopped';
+    public const string STOPPED = 'stopped';
 
     /**
      * @param  string  $status  DRAFT | ACTIVE | STOPPED

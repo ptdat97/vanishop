@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
  */
 final class PageCacheTagVersions
 {
-    private const PREFIX = 'vani:page-cache:tag:';
+    private const string PREFIX = 'vani:page-cache:tag:';
 
     /** Khoá phiên bản sống lâu hơn nhiều so với hạn của bản cache trang. */
     private const TTL_SECONDS = 7 * 86400;

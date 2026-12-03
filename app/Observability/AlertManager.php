@@ -22,7 +22,7 @@ use Throwable;
  */
 final class AlertManager
 {
-    private const DATABASE_DOWN_KEY = 'vani:alerts:database-down';
+    private const string DATABASE_DOWN_KEY = 'vani:alerts:database-down';
 
     public function __construct(
         private readonly AlertRules $rules,

@@ -24,10 +24,10 @@ use Throwable;
  */
 final class DatabaseSettings implements Settings
 {
-    private const VERSION_KEY = 'vani:settings:version';
+    private const string VERSION_KEY = 'vani:settings:version';
 
     /** Lưới an toàn: khoá phiên bản cũ tự hết hạn. */
-    private const TTL_SECONDS = 86400;
+    private const int TTL_SECONDS = 86400;
 
     /** @var array<string, array<string, mixed>> namespace => key => value */
     private array $loaded = [];

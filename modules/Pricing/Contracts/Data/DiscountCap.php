@@ -10,7 +10,7 @@ namespace Modules\Pricing\Contracts\Data;
  */
 final class DiscountCap
 {
-    public const SETTING = 'pricing.max_discount_percent';
+    public const string SETTING = 'pricing.max_discount_percent';
 
     /** Phần trăm cấu hình → basis point (100% = 10 000 = không giới hạn). */
     public static function basisPoints(mixed $percent): int

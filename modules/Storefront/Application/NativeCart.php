@@ -20,7 +20,7 @@ use Modules\Storefront\Contracts\CurrentCart;
  */
 final class NativeCart implements CurrentCart
 {
-    private const SESSION_KEY = 'vani.cart';
+    private const string SESSION_KEY = 'vani.cart';
 
     public function __construct(
         private readonly Carts $carts,

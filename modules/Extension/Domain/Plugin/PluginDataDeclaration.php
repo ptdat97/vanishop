@@ -13,9 +13,9 @@ namespace Modules\Extension\Domain\Plugin;
  */
 final readonly class PluginDataDeclaration
 {
-    private const TABLE = '/^plg_[a-z0-9_]+$/';
+    private const string TABLE = '/^plg_[a-z0-9_]+$/';
 
-    private const COLUMN = '/^[a-z0-9_]+\.[a-z0-9_]+$/';
+    private const string COLUMN = '/^[a-z0-9_]+\.[a-z0-9_]+$/';
 
     /**
      * @param  list<string>  $owned

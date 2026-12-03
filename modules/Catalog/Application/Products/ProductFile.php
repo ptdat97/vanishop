@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Catalog\Application\Products;
 
 use Closure;
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -39,24 +40,24 @@ use Modules\Shared\Support\StoreLocale;
  */
 final class ProductFile
 {
-    public const MAX_AXES = 3;
+    public const int MAX_AXES = 3;
 
-    private const CACHE_PREFIX = 'catalog:product-import:';
+    private const string CACHE_PREFIX = 'catalog:product-import:';
 
     /** Tối đa số dòng của file nhập (xuất 10.000 sản phẩm × 5 SKU vẫn nhập lại được). */
-    public const MAX_ROWS = 60_000;
+    public const int MAX_ROWS = 60_000;
 
     /** Tới mức này (sản phẩm ghi được) áp dụng ngay trong request; lớn hơn chạy nền theo lô (BulkRun). */
-    public const SYNC_PRODUCTS = 200;
+    public const int SYNC_PRODUCTS = 200;
 
     /** Số sản phẩm mỗi lô chạy nền. */
-    public const CHUNK_PRODUCTS = 100;
+    public const int CHUNK_PRODUCTS = 100;
 
     /** Bộ đếm kết quả của lượt nhập chạy nền. */
-    public const RUN_COUNTERS = ['created', 'updated', 'failed_rows'];
+    public const array RUN_COUNTERS = ['created', 'updated', 'failed_rows'];
 
     /** Cột của Catalog: khoá => [tiêu đề khi xuất, các tiêu đề nhận khi nhập (đã bỏ dấu, chữ thường)]. */
-    private const COLUMNS = [
+    private const array COLUMNS = [
         'code' => ['Mã sản phẩm', ['ma san pham', 'ma', 'product code', 'product_code']], // i18n-ignore: tiêu đề cột file (định dạng file)
         'name' => ['Tên sản phẩm', ['ten san pham', 'ten', 'name']], // i18n-ignore: tiêu đề cột file (định dạng file)
         'status' => ['Trạng thái', ['trang thai', 'status']], // i18n-ignore: tiêu đề cột file (định dạng file)
@@ -336,7 +337,7 @@ final class ProductFile
                 continue;
             }
             $type = $this->remember('type:'.mb_strtolower($name), fn (): ?OptionType => OptionType::query()->whereRaw('LOWER(code) = ?', [Str::lower($name)])->first()
-                ?? OptionType::query()->whereHas('translations', fn ($query) => $query->whereRaw('LOWER(name) = ?', [mb_strtolower($name)]))->first());
+                ?? OptionType::query()->whereHas('translations', fn (Builder $query) => $query->whereRaw('LOWER(name) = ?', [mb_strtolower($name)]))->first());
             $type === null ? $errors[] = __('catalog::messages.import_option_type_missing', ['name' => $name]) : $types[$index] = $type;
         }
         $typeIds = array_map(fn (OptionType $type): int => $type->id, array_values($types));
@@ -599,7 +600,7 @@ final class ProductFile
             return $this->memo['lookups'][$key];
         }
         $value = OptionValue::query()->where('option_type_id', $type->id)->whereRaw('LOWER(code) = ?', [Str::lower($label)])->first()
-            ?? OptionValue::query()->where('option_type_id', $type->id)->whereHas('translations', fn ($query) => $query->whereRaw('LOWER(name) = ?', [mb_strtolower($label)]))->first();
+            ?? OptionValue::query()->where('option_type_id', $type->id)->whereHas('translations', fn (Builder $query) => $query->whereRaw('LOWER(name) = ?', [mb_strtolower($label)]))->first();
         if ($value !== null) {
             $this->memo['lookups'][$key] = $value;
         }

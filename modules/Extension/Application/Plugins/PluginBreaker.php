@@ -19,7 +19,7 @@ use Modules\Shared\Contracts\PageCacheTags;
 final class PluginBreaker
 {
     /** Giữ kết quả đọc cache trong tiến trình vài giây: slot/filter gọi rất nhiều lần mỗi trang, không hỏi cache mỗi listener. */
-    private const MEMO_SECONDS = 5;
+    private const int MEMO_SECONDS = 5;
 
     /** @var array<string, array{0: bool, 1: int}> plugin => [đang mở, hết hạn (timestamp)] */
     private array $memo = [];

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 return new class extends Migration
 {
     /** Loại khối → [khoá URL cũ → khoá id ảnh]. */
-    private const FIELDS = [
+    private const array FIELDS = [
         'hero' => ['image_url' => 'image'],
         'extras_video_hero' => ['poster_url' => 'poster'],
         'extras_slideshow' => ['slide_1_image' => 'slide_1_media', 'slide_2_image' => 'slide_2_media', 'slide_3_image' => 'slide_3_media', 'slide_4_image' => 'slide_4_media', 'slide_5_image' => 'slide_5_media'],

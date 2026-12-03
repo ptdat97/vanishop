@@ -12,7 +12,7 @@ use Modules\Shared\Contracts\PhoneNumberPolicy;
  */
 final class InternationalPhonePolicy implements PhoneNumberPolicy
 {
-    public const CODE = 'international';
+    public const string CODE = 'international';
 
     public function code(): string
     {

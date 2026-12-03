@@ -16,7 +16,7 @@ use Modules\Tenancy\Contracts\Settings;
  */
 final class PruneCommand extends Command
 {
-    public const SETTING = 'integration.retention_months';
+    public const string SETTING = 'integration.retention_months';
 
     protected $signature = 'vani:integration:prune';
 

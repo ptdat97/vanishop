@@ -34,7 +34,7 @@ use Modules\Tenancy\Contracts\Settings;
 final class IdentityServiceProvider extends ModuleServiceProvider
 {
     /** Gate chỉ super admin qua được (`Authorizer::isSuperAdmin`). */
-    public const SUPER_ADMIN = 'identity.super_admin';
+    public const string SUPER_ADMIN = 'identity.super_admin';
 
     protected function moduleName(): string
     {

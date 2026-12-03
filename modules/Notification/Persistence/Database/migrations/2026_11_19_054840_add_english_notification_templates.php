@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
  */
 return new class extends Migration
 {
-    private const TEMPLATES = [
+    private const array TEMPLATES = [
         'order_placed' => ['{{ store_name }}: order {{ order_number }} received',
             "Hi {{ customer_name }},\n\n{{ store_name }} has received order {{ order_number }}, total {{ total }}.\nWe will let you know when the order is handed to the carrier.\n\nThank you for shopping with us!"],
         'order_cancelled' => ['{{ store_name }}: order {{ order_number }} cancelled',

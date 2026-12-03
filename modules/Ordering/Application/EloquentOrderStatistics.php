@@ -19,10 +19,10 @@ use Modules\Ordering\Contracts\OrderStatistics;
 final class EloquentOrderStatistics implements OrderStatistics
 {
     /** Đơn được coi là bán chắc chắn: đã thu tiền… */
-    private const CONFIRMED_PAYMENT = ['authorized', 'paid', 'partially_refunded', 'cod_collected'];
+    private const array CONFIRMED_PAYMENT = ['authorized', 'paid', 'partially_refunded', 'cod_collected'];
 
     /** …hoặc hàng đã rời kho (COD đang giao). */
-    private const CONFIRMED_FULFILLMENT = ['partially_shipped', 'shipped', 'delivered'];
+    private const array CONFIRMED_FULFILLMENT = ['partially_shipped', 'shipped', 'delivered'];
 
     public function __construct(private readonly CancellationReasons $cancellationReasons) {}
 

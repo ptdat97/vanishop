@@ -21,7 +21,7 @@ use Modules\Shared\Context\CurrentContext;
  */
 final class PriceListService
 {
-    public const MAX_AMOUNT = 1_000_000_000_000;
+    public const int MAX_AMOUNT = 1_000_000_000_000;
 
     public function __construct(
         private readonly AuditLogger $audit,

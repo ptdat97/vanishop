@@ -14,7 +14,7 @@ final class LocationService
 {
     public function __construct(private readonly AuditLogger $audit, private readonly StockGridIndexer $grid) {}
 
-    public const DEFAULT_CODE = 'KHO-CHINH';
+    public const string DEFAULT_CODE = 'KHO-CHINH';
 
     /**
      * Cửa hàng chưa có kho nào → tạo "Kho chính" (giao đơn online, nhận hàng trả, VaniShop quản lý tồn). Đã có kho thì

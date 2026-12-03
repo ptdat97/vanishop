@@ -43,11 +43,11 @@ final class StockAdjustmentService
         }, attempts: 3);
     }
 
-    public const UPDATED = 'updated';
+    public const string UPDATED = 'updated';
 
-    public const UNCHANGED = 'unchanged';
+    public const string UNCHANGED = 'unchanged';
 
-    public const CONFLICT = 'conflict';
+    public const string CONFLICT = 'conflict';
 
     /**
      * Kiểm kê: đặt tồn vật lý về số đếm được. `$expectedOnHand` (lưới tồn sửa nhiều ô, nhập CSV đã xem trước): tồn hiện tại

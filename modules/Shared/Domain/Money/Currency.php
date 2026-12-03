@@ -10,7 +10,7 @@ namespace Modules\Shared\Domain\Money;
 final readonly class Currency
 {
     /** @var array<string, int> */
-    private const EXPONENTS = [
+    private const array EXPONENTS = [
         'VND' => 0,
         'USD' => 2,
     ];

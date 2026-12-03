@@ -16,18 +16,18 @@ use InvalidArgumentException;
  */
 final readonly class BulkPriceRule
 {
-    public const MODES = ['percent', 'amount', 'fixed'];
+    public const array MODES = ['percent', 'amount', 'fixed'];
 
-    public const ROUNDINGS = [0, 1000];
+    public const array ROUNDINGS = [0, 1000];
 
     /** Cảnh báo theo dòng (không chặn lưu). */
-    public const WARN_NO_BASE = 'no_base';
+    public const string WARN_NO_BASE = 'no_base';
 
-    public const WARN_ZERO = 'zero';
+    public const string WARN_ZERO = 'zero';
 
-    public const WARN_NOT_LOWER = 'not_lower';
+    public const string WARN_NOT_LOWER = 'not_lower';
 
-    public const WARN_OVER_CAP = 'over_cap';
+    public const string WARN_OVER_CAP = 'over_cap';
 
     public function __construct(public string $mode, public int $value, public int $roundTo = 1000)
     {

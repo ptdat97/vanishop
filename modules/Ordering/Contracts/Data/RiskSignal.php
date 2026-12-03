@@ -14,7 +14,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi(PluginApi::EXPERIMENTAL)]
 final readonly class RiskSignal
 {
-    public const LEVELS = ['low', 'medium', 'high'];
+    public const array LEVELS = ['low', 'medium', 'high'];
 
     public function __construct(public string $level, public string $label, public ?string $reason = null, public string $source = '')
     {

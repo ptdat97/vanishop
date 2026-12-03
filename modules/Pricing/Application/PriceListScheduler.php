@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Pricing\Application;
 
 use DateTimeInterface;
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -57,7 +58,7 @@ final class PriceListScheduler implements PriceListSchedule
             array_filter([$active()->where('starts_at', '>', $at)->min('starts_at'), $active()->where('ends_at', '>', $at)->min('ends_at')]));
 
         // Lịch lặp (0.5.116): mốc mở/đóng kế tiếp của bảng giá đang bật, chưa hết hạn.
-        $recurring = $active()->whereNotNull('recurrence')->where(fn ($query) => $query->whereNull('ends_at')->orWhere('ends_at', '>', $at))->get(['id', 'recurrence']);
+        $recurring = $active()->whereNotNull('recurrence')->where(fn (Builder $query) => $query->whereNull('ends_at')->orWhere('ends_at', '>', $at))->get(['id', 'recurrence']);
         foreach ($recurring as $list) {
             $boundary = $list->schedule()?->nextBoundaryAfter($now, StoreClock::zone());
             if ($boundary !== null) {

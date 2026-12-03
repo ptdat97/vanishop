@@ -33,13 +33,13 @@ use Modules\Shared\Contracts\PageCacheTags;
 final class ImageCache
 {
     /** MIME nguồn xử lý được → đuôi file khi giữ định dạng gốc. */
-    public const SOURCES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+    public const array SOURCES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
 
     /** Đuôi file đầu ra hợp lệ (khớp route). */
-    public const EXTENSIONS = ['jpg', 'png', 'webp', 'avif'];
+    public const array EXTENSIONS = ['jpg', 'png', 'webp', 'avif'];
 
     /** Mẫu khoá kích thước trong tên file (khớp route). */
-    public const KEY_PATTERN = 'w[0-9]{1,4}(?:h[0-9]{1,4}(?:c(?:-f[0-9]{1,3}-[0-9]{1,3}-[0-9a-f]{20})?)?)?';
+    public const string KEY_PATTERN = 'w[0-9]{1,4}(?:h[0-9]{1,4}(?:c(?:-f[0-9]{1,3}-[0-9]{1,3}-[0-9a-f]{20})?)?)?';
 
     public function __construct(
         private readonly ImageManagerInterface $images,

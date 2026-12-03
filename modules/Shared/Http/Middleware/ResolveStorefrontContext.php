@@ -21,11 +21,11 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class ResolveStorefrontContext
 {
-    public const LOCALE_HEADER = 'X-Vani-Locale';
+    public const string LOCALE_HEADER = 'X-Vani-Locale';
 
-    public const SOURCE_HEADER = 'X-Vani-Source';
+    public const string SOURCE_HEADER = 'X-Vani-Source';
 
-    public const SOURCE_ATTRIBUTE = 'order_source';
+    public const string SOURCE_ATTRIBUTE = 'order_source';
 
     public function __construct(private readonly CurrentContext $context) {}
 

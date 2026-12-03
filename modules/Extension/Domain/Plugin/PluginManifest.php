@@ -11,18 +11,18 @@ namespace Modules\Extension\Domain\Plugin;
  */
 final readonly class PluginManifest
 {
-    public const ID_PATTERN = '/^[a-z0-9]+(?:-[a-z0-9]+)*\.[a-z0-9]+(?:-[a-z0-9]+)*$/';
+    public const string ID_PATTERN = '/^[a-z0-9]+(?:-[a-z0-9]+)*\.[a-z0-9]+(?:-[a-z0-9]+)*$/';
 
-    private const VERSION_PATTERN = '/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/';
+    private const string VERSION_PATTERN = '/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/';
 
     /** Icon hiển thị trong Admin → Plugin: file ảnh trong thư mục plugin (không ra ngoài thư mục). */
-    private const ICON_PATTERN = '/^(?!.*\.\.)[A-Za-z0-9_\/-]+\.(?:svg|png|webp|jpe?g)$/';
+    private const string ICON_PATTERN = '/^(?!.*\.\.)[A-Za-z0-9_\/-]+\.(?:svg|png|webp|jpe?g)$/';
 
     /**
      * Loại plugin (ADR-030 §4.H). Loại gắn với một extension point (vd. `payment_gateway`) được module sở hữu contract
      * khai báo qua `Extensions::kindContract()`; doctor cảnh báo khi plugin không đóng góp contract đó.
      */
-    public const KINDS = [
+    public const array KINDS = [
         'payment_gateway', 'shipping_carrier', 'shipping_rate', 'tax', 'promotion', 'notification_channel', 'search',
         'integration', 'image_format', 'video', 'marketing', 'analytics', 'customer_service', 'content', 'theme_extension', 'language', 'feature',
     ];

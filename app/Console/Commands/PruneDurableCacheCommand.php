@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class PruneDurableCacheCommand extends Command
 {
-    private const CHUNK = 5000;
+    private const int CHUNK = 5000;
 
     protected $signature = 'vani:cache:prune-durable';
 

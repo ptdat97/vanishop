@@ -21,7 +21,7 @@ use Modules\Catalog\Events\ProductListingProjected;
  */
 final class ProductListingProjector
 {
-    private const CHUNK = 500;
+    private const int CHUNK = 500;
 
     /** @var array<int, true>|null id chờ dựng khi đang trong deferring() */
     private ?array $pending = null;

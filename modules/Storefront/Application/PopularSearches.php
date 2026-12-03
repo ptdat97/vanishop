@@ -11,9 +11,9 @@ use Modules\Tenancy\Contracts\Settings;
  */
 final class PopularSearches
 {
-    public const SETTING = 'storefront.popular_searches';
+    public const string SETTING = 'storefront.popular_searches';
 
-    public const MAX = 10;
+    public const int MAX = 10;
 
     /**
      * @return list<string>

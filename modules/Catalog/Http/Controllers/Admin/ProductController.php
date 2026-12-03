@@ -59,7 +59,7 @@ final class ProductController
     use ConvertsDomainErrors;
 
     /** Tối đa số sản phẩm một thao tác hàng loạt ("Chọn tất cả kết quả lọc", A5). */
-    public const BULK_MAX = 2000;
+    public const int BULK_MAX = 2000;
 
     public function index(Request $request, AdminScreen $screen, ProductViewStatistics $views, CategoryTreeQuery $tree): Response
     {

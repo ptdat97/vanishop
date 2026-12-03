@@ -16,10 +16,10 @@ use Modules\Tenancy\Contracts\Settings;
  */
 final class Themes
 {
-    public const BASE = 'vani-base';
+    public const string BASE = 'vani-base';
 
     /** Giới hạn độ sâu chuỗi theme cha (chống vòng lặp do khai báo sai). */
-    private const MAX_DEPTH = 5;
+    private const int MAX_DEPTH = 5;
 
     /** @var array<string, Theme>|null */
     private ?array $themes = null;

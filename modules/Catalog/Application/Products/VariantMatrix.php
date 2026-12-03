@@ -28,9 +28,9 @@ use Modules\Identity\Contracts\AuditLogger;
  */
 final class VariantMatrix
 {
-    public const SKU_PATTERN = '/^[A-Z0-9][A-Z0-9._-]*$/';
+    public const string SKU_PATTERN = '/^[A-Z0-9][A-Z0-9._-]*$/';
 
-    public const BARCODE_PATTERN = '/^[0-9A-Za-z-]+$/';
+    public const string BARCODE_PATTERN = '/^[0-9A-Za-z-]+$/';
 
     public function __construct(
         private readonly Extensions $extensions,

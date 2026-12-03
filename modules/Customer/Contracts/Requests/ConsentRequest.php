@@ -13,9 +13,9 @@ use Illuminate\Validation\Rule;
  */
 final class ConsentRequest extends FormRequest
 {
-    public const CHANNEL_PATTERN = '/^[a-z][a-z0-9_]{1,31}$/';
+    public const string CHANNEL_PATTERN = '/^[a-z][a-z0-9_]{1,31}$/';
 
-    public const PURPOSES = ['marketing'];
+    public const array PURPOSES = ['marketing'];
 
     /**
      * @return array<string, list<mixed>>

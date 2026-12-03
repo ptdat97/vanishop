@@ -19,7 +19,7 @@ use Modules\Shared\Contracts\Metrics;
  */
 final class ReplayService
 {
-    public const MAX_PER_CALL = 1000;
+    public const int MAX_PER_CALL = 1000;
 
     public function __construct(
         private readonly AuditLogger $audit,

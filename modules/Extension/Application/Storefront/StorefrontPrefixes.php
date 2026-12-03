@@ -16,7 +16,7 @@ use Modules\Shared\Support\StoreLocale;
 final class StorefrontPrefixes
 {
     /** Đường dẫn hệ thống. Mã ngôn ngữ của cửa hàng và tiền tố Admin cũng bị giữ chỗ. */
-    public const RESERVED = [
+    public const array RESERVED = [
         'p', 'api', 'storage', 'build', 'vendor', 'up', 'health', 'robots.txt', 'sitemap.xml', 'sitemap', 'favicon.ico', 'livewire', 'sanctum', 'cache', '_vani',
     ];
 

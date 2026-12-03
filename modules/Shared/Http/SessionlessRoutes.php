@@ -12,5 +12,5 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 /** Middleware phiên của framework cần bỏ khi route tự quyết định cách mở phiên. */
 final class SessionlessRoutes
 {
-    public const MIDDLEWARE = [StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class, ValidateCsrfToken::class];
+    public const array MIDDLEWARE = [StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class, ValidateCsrfToken::class];
 }

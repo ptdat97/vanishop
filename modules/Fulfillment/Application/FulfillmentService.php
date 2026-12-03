@@ -43,7 +43,7 @@ use Throwable;
 final class FulfillmentService implements ShipmentBooking
 {
     /** Thời hạn giữ chỗ khi đặt vận đơn — dài hơn timeout HTTP của plugin hãng (thường 30 giây). */
-    private const BOOKING_LEASE_SECONDS = 120;
+    private const int BOOKING_LEASE_SECONDS = 120;
 
     public function __construct(
         private readonly CarrierRegistry $registry,

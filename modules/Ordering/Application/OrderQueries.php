@@ -26,9 +26,9 @@ use Modules\Shared\Support\StoreClock;
 final class OrderQueries
 {
     /** Bước đã kết thúc — số đếm khi không lọc được cache (db-refactor L56). */
-    private const TERMINAL_STAGES = ['completed', 'cancelled'];
+    private const array TERMINAL_STAGES = ['completed', 'cancelled'];
 
-    private const TERMINAL_COUNT_TTL = 60;
+    private const int TERMINAL_COUNT_TTL = 60;
 
     /**
      * Danh sách đơn Admin. Lọc: `status`, `payment_status`, `stage` (OrderStage), `aged` (giờ), `payment_method`, `source`, `from`/`to`
@@ -51,7 +51,7 @@ final class OrderQueries
     }
 
     /** Tối đa số đơn một lần xuất file (A8). */
-    public const EXPORT_MAX = 10_000;
+    public const int EXPORT_MAX = 10_000;
 
     /**
      * Xuất đơn ra file theo đúng bộ lọc của danh sách (A8): `orders` mỗi đơn một dòng, `lines` mỗi dòng SKU một dòng (cho kế

@@ -137,7 +137,7 @@ final class FixturePluginExtension implements FixtureExtension
  */
 final class ContributingPluginProvider extends PluginServiceProvider
 {
-    public const TAG = 'test.scoped_extensions';
+    public const string TAG = 'test.scoped_extensions';
 
     protected function pluginId(): string
     {

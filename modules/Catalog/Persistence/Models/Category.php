@@ -37,7 +37,7 @@ final class Category extends Model
     use RecordsSlugRedirects;
 
     /** Loại bản ghi trong `slug_redirects` (đổi slug → link cũ chuyển hướng 301). */
-    public const SLUG_SUBJECT = CatalogReader::SLUG_CATEGORY;
+    public const string SLUG_SUBJECT = CatalogReader::SLUG_CATEGORY;
 
     protected $fillable = ['parent_id', 'slug', 'path', 'depth', 'position', 'status', 'lock_version'];
 

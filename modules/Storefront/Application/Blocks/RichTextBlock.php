@@ -13,7 +13,7 @@ use Modules\Storefront\Contracts\StorefrontBlock;
  */
 final class RichTextBlock implements StorefrontBlock
 {
-    public const MAX_TEXT_LENGTH = 5000;
+    public const int MAX_TEXT_LENGTH = 5000;
 
     public function type(): string
     {

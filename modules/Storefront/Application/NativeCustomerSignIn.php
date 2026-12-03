@@ -11,7 +11,7 @@ use Modules\Storefront\Contracts\CustomerSignIn;
 final class NativeCustomerSignIn implements CustomerSignIn
 {
     /** Khoá phiên chứa token khách — middleware `vani.customer-session` đọc cùng khoá. */
-    public const TOKEN = 'vani.customer_token';
+    public const string TOKEN = 'vani.customer_token';
 
     public function __construct(private readonly NativeCart $cart) {}
 

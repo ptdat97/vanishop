@@ -46,7 +46,7 @@ final class ProductViews implements CustomerProductPrices, ProductCards
     ) {}
 
     /** Trần số thẻ dựng trước cho một trang (30 khối × tối đa 24 sản phẩm thì phần vượt dựng khi khối cần). */
-    private const MAX_PREFETCH = 240;
+    private const int MAX_PREFETCH = 240;
 
     /**
      * @return array{items: list<array<string, mixed>>, total: int, page: int, per_page: int, facets: array<string, mixed>, filters: list<array<string, mixed>>, sortable_by_price: bool}

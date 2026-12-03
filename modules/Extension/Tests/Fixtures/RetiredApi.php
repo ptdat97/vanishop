@@ -12,5 +12,5 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi(deprecated: 'dùng RetiredApi2; gỡ ở Extension API 2.0')]
 final class RetiredApi
 {
-    public const VERSION = 1;
+    public const int VERSION = 1;
 }

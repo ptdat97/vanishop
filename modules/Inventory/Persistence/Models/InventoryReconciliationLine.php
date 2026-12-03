@@ -32,13 +32,13 @@ use Illuminate\Support\Carbon;
  */
 final class InventoryReconciliationLine extends Model
 {
-    public const CLASSIFICATION_EXTERNAL_MISMATCH = 'external_mismatch';
+    public const string CLASSIFICATION_EXTERNAL_MISMATCH = 'external_mismatch';
 
-    public const RESOLUTION_REPAIRED = 'repaired';
+    public const string RESOLUTION_REPAIRED = 'repaired';
 
-    public const RESOLUTION_APPLIED = 'applied';
+    public const string RESOLUTION_APPLIED = 'applied';
 
-    public const RESOLUTION_REJECTED = 'rejected';
+    public const string RESOLUTION_REJECTED = 'rejected';
 
     protected $guarded = ['id'];
 

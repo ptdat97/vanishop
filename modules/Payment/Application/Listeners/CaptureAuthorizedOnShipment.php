@@ -21,7 +21,7 @@ use Modules\Tenancy\Contracts\Settings;
 final class CaptureAuthorizedOnShipment
 {
     /** Thu khoản giữ tiền: `shipped` = khi vận đơn rời kho, `manual` = nhân viên bấm thu (Admin → Cài đặt → Bán hàng & thuế). */
-    public const SETTING = 'payment.capture_on';
+    public const string SETTING = 'payment.capture_on';
 
     public function __construct(
         private readonly PaymentService $payments,

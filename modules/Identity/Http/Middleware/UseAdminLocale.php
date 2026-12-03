@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class UseAdminLocale
 {
-    public const SESSION_KEY = 'admin_locale';
+    public const string SESSION_KEY = 'admin_locale';
 
     public function handle(Request $request, Closure $next): Response
     {

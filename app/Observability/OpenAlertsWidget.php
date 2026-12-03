@@ -15,7 +15,7 @@ use Modules\Shared\Support\StoreClock;
  */
 final class OpenAlertsWidget implements DashboardWidget
 {
-    private const LEVELS = ['critical' => 'Khẩn', 'high' => 'Cao', 'normal' => 'Thường'];
+    private const array LEVELS = ['critical' => 'Khẩn', 'high' => 'Cao', 'normal' => 'Thường'];
 
     public function key(): string
     {

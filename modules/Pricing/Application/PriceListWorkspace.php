@@ -29,14 +29,14 @@ use Modules\Tenancy\Contracts\Settings;
 final class PriceListWorkspace
 {
     /** Số dòng xem trước trả về (tóm tắt tính trên mọi dòng). */
-    public const PREVIEW_ROWS = 100;
+    public const int PREVIEW_ROWS = 100;
 
     /**
      * Tối đa SKU mỗi lần xem trước/áp giá hàng loạt (chạy đồng bộ trong request; ghi theo lô — 3.000 SKU ≈ 2 s). Vượt mức →
      * báo lỗi để thu hẹp ô tìm, **không** cắt bớt âm thầm (trước 0.4.69 cắt về 2.000 SKU đầu: bảng 3.000 SKU chỉ đổi giá
      * 2.000 SKU mà vẫn báo thành công). Bằng mức sửa tồn hàng loạt (`StockGrid::MAX_BULK_VARIANTS`).
      */
-    public const MAX_BULK = 5000;
+    public const int MAX_BULK = 5000;
 
     public function __construct(
         private readonly VariantDirectory $variants,

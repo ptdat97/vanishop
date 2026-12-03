@@ -22,7 +22,7 @@ use RuntimeException;
  */
 final class FakeApiCarrier implements ReturnPickup, ShippingCarrier
 {
-    public const SECRET = 'carrier-secret';
+    public const string SECRET = 'carrier-secret';
 
     public static bool $failBooking = false;
 

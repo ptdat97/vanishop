@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
 final class IdempotencyStore
 {
     /** Bản ghi "processing" quá thời gian này coi như tiến trình trước đã chết → cho chạy lại. */
-    private const STALE_SECONDS = 300;
+    private const int STALE_SECONDS = 300;
 
     public function claim(string $scope, string $key, string $requestHash, int $ttlHours = 24): ?StoredResponse
     {

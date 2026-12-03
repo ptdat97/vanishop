@@ -14,7 +14,7 @@ use Modules\Shared\Contracts\PluginApi;
 final readonly class FieldDefinition
 {
     /** `media` (0.3.87): id ảnh của Thư viện ảnh; `video` (0.3.91): id video của Thư viện ảnh — ô chọn dùng chung. */
-    public const TYPES = ['string', 'text', 'int', 'bool', 'select', 'date', 'media', 'video', 'repeater'];
+    public const array TYPES = ['string', 'text', 'int', 'bool', 'select', 'date', 'media', 'video', 'repeater'];
 
     /**
      * @param  array<array-key, string>  $options  (select) giá trị => nhãn

@@ -9,9 +9,9 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 final readonly class NotificationRequest
 {
-    public const TRANSACTIONAL = 'transactional';
+    public const string TRANSACTIONAL = 'transactional';
 
-    public const MARKETING = 'marketing';
+    public const string MARKETING = 'marketing';
 
     /**
      * @param  string  $key  khoá idempotency của sự việc (vd. "order_placed:123"); cùng key + kênh chỉ gửi một lần

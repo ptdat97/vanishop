@@ -18,10 +18,10 @@ use Modules\Shared\Domain\BusinessRuleViolation;
 final class BulkShipmentStatus
 {
     /** Trạng thái được cập nhật hàng loạt. Bàn giao (`picked_up`) đi qua "Bàn giao" vì cần mã vận đơn. */
-    public const STATUSES = [ShipmentStatus::Delivered, ShipmentStatus::FailedAttempt, ShipmentStatus::Returning, ShipmentStatus::Returned];
+    public const array STATUSES = [ShipmentStatus::Delivered, ShipmentStatus::FailedAttempt, ShipmentStatus::Returning, ShipmentStatus::Returned];
 
     /** Số vận đơn tối đa mỗi lần — như các thao tác hàng loạt khác. */
-    public const MAX_SHIPMENTS = 200;
+    public const int MAX_SHIPMENTS = 200;
 
     public function __construct(private readonly FulfillmentService $fulfillment) {}
 

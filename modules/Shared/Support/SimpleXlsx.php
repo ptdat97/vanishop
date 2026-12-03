@@ -16,7 +16,7 @@ use ZipArchive;
 final class SimpleXlsx
 {
     /** Giới hạn khi đọc file tải lên: số dòng và kích thước XML giải nén của sheet. */
-    public const MAX_ROWS = 5000;
+    public const int MAX_ROWS = 5000;
 
     private const MAX_SHEET_BYTES = 20 * 1024 * 1024;
 

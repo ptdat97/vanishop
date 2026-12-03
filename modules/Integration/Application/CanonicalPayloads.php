@@ -17,7 +17,7 @@ use Modules\Ordering\Contracts\OrderReader;
  */
 final class CanonicalPayloads
 {
-    public const ORDER_SCHEMA = 'vanishop.order.v1';
+    public const string ORDER_SCHEMA = 'vanishop.order.v1';
 
     public function __construct(private readonly OrderReader $orders) {}
 

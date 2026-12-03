@@ -52,7 +52,7 @@ final class CartService implements CartLineRemover, CartLineUpdater, Carts
     private array $guarded = [];
 
     /** Khoá nhớ giỏ theo `public_id` trong `ReadOnlyRequest`. */
-    private const MEMO = 'cart:';
+    private const string MEMO = 'cart:';
 
     public function __construct(
         private readonly CurrentContext $context,

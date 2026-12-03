@@ -16,9 +16,9 @@ use Modules\Shared\Domain\Schedule\WeeklySchedule;
 #[PluginApi]
 final readonly class ManagedPriceList
 {
-    public const TYPE_SALE = 'sale';
+    public const string TYPE_SALE = 'sale';
 
-    public const TYPE_MEMBER = 'member';
+    public const string TYPE_MEMBER = 'member';
 
     /**
      * @param  string  $type  TYPE_SALE | TYPE_MEMBER (giá trị khác bị từ chối khi sync)

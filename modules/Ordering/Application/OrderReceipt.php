@@ -19,7 +19,7 @@ use Modules\Tenancy\Contracts\Settings;
  */
 final class OrderReceipt
 {
-    public const SETTING_COMPLETE = 'ordering.complete_on_customer_confirm';
+    public const string SETTING_COMPLETE = 'ordering.complete_on_customer_confirm';
 
     public static function canConfirm(Order $order): bool
     {

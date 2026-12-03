@@ -26,7 +26,7 @@ use Throwable;
  */
 final class PageBlocks
 {
-    public const MAX_BLOCKS = 30;
+    public const int MAX_BLOCKS = 30;
 
     public function __construct(
         private readonly Extensions $extensions,

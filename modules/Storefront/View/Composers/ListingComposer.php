@@ -17,7 +17,7 @@ use Modules\Storefront\View\ListingUrl;
  */
 final class ListingComposer
 {
-    private const PRICE_PARAMS = ['price_min', 'price_max'];
+    private const array PRICE_PARAMS = ['price_min', 'price_max'];
 
     public function __construct(
         private readonly Request $request,

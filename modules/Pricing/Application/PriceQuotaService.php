@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Pricing\Application;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Contracts\Data\VariantData;
@@ -93,7 +94,7 @@ final class PriceQuotaService implements PriceQuotas
     {
         foreach ($this->demand($lines) as $quotaId => ['quota' => $quota, 'quantity' => $quantity, 'byVariant' => $byVariant]) {
             $updated = DB::table('price_quotas')->where('id', $quotaId)
-                ->where(fn ($query) => $query->whereNull('quota_limit')->orWhereRaw('sold + ? <= quota_limit', [$quantity]))
+                ->where(fn (Builder $query) => $query->whereNull('quota_limit')->orWhereRaw('sold + ? <= quota_limit', [$quantity]))
                 ->increment('sold', $quantity, ['updated_at' => now()]);
             if ($updated === 0) {
                 throw new PriceQuotaExceeded;

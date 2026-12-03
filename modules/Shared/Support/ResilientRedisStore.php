@@ -36,7 +36,7 @@ use Throwable;
 final class ResilientRedisStore extends RedisStore
 {
     /** Giữ kết luận "Redis dùng được không" trong tiến trình bấy nhiêu giây (không stat file ở mỗi thao tác). */
-    private const DECISION_SECONDS = 1.0;
+    private const float DECISION_SECONDS = 1.0;
 
     private readonly string $cacheConnection;
 

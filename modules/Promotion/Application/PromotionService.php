@@ -16,7 +16,7 @@ use Modules\Promotion\Persistence\Models\Voucher;
  */
 final class PromotionService
 {
-    private const VOUCHER_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    private const string VOUCHER_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
     public function __construct(
         private readonly AuditLogger $audit,

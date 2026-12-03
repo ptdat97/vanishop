@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Notification\Application;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\Notification\Persistence\Models\NotificationLog;
@@ -32,7 +33,7 @@ final class AdminQueries
     {
         return NotificationLog::query()
             ->when($status !== '', fn ($query) => $query->where('status', $status))
-            ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query->where('recipient', 'like', "%{$search}%")->orWhere('idempotency_key', 'like', "%{$search}%")))
+            ->when($search !== '', fn ($query) => $query->where(fn (Builder $query) => $query->where('recipient', 'like', "%{$search}%")->orWhere('idempotency_key', 'like', "%{$search}%")))
             ->when($sort !== null, fn ($query) => $sort->apply($query), fn ($query) => $query->orderByDesc('id'))
             ->paginate($perPage)->withQueryString();
     }

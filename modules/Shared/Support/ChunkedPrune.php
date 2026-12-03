@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class ChunkedPrune
 {
-    public const CHUNK = 5000;
+    public const int CHUNK = 5000;
 
     /**
      * @param  Closure(Builder): void|null  $scope  điều kiện thêm (vd. chỉ trạng thái đã kết thúc)

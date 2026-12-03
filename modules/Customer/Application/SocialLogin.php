@@ -18,7 +18,7 @@ use Modules\Shared\Support\DurableCache;
  */
 final class SocialLogin
 {
-    private const STATE_TTL = 600;
+    private const int STATE_TTL = 600;
 
     public function __construct(
         private readonly Extensions $extensions,

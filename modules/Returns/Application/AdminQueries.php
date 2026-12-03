@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Returns\Application;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\Returns\Persistence\Models\ReturnRequest;
@@ -24,7 +25,7 @@ final class AdminQueries
     public function returns(string $status, string $search, ?int $orderId, ?array $ids, int $perPage, ?ListSort $sort = null): LengthAwarePaginator
     {
         return DeferredPage::paginate(ReturnRequest::query()->withCount('lines')->when($status !== '', fn ($query) => $query->where('status', $status))
-            ->when($search !== '', fn ($query) => $query->where(fn ($match) => $match->where('number', $search)->orWhere('order_id', $orderId ?? 0)))
+            ->when($search !== '', fn ($query) => $query->where(fn (Builder $match) => $match->where('number', $search)->orWhere('order_id', $orderId ?? 0)))
             ->when($ids !== null, fn ($query) => $query->whereIn('id', $ids))
             ->when($sort !== null, fn ($query) => $sort->apply($query), fn ($query) => $query->orderByDesc('id')), $perPage); // trang sâu nhanh (L54)
     }

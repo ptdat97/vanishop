@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Inventory\Application;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\Inventory\Persistence\Models\Location;
 use Modules\Inventory\Persistence\Models\StockCount;
@@ -27,7 +28,7 @@ final class AdminQueries
     public function receipts(string $search, ?string $status, int $perPage): LengthAwarePaginator
     {
         return StockReceipt::query()->with('location:id,code,name')->withCount('lines')->withSum('lines', 'quantity')
-            ->when($search !== '', fn ($query) => $query->where(fn ($match) => $match->where('number', 'like', '%'.addcslashes($search, '%_\\').'%')->orWhere('supplier', 'like', '%'.addcslashes($search, '%_\\').'%')))
+            ->when($search !== '', fn ($query) => $query->where(fn (Builder $match) => $match->where('number', 'like', '%'.addcslashes($search, '%_\\').'%')->orWhere('supplier', 'like', '%'.addcslashes($search, '%_\\').'%')))
             ->when($status !== null, fn ($query) => $query->where('status', $status))
             ->orderByDesc('id')
             ->paginate($perPage)

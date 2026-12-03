@@ -30,7 +30,7 @@ final class PaymentController
     public function __construct(private readonly AdminQueries $queries) {}
 
     /** Số dòng mỗi trang (mặc định là giá trị đầu) — như danh sách đơn hàng. */
-    private const PER_PAGE_OPTIONS = [30, 50, 100];
+    private const array PER_PAGE_OPTIONS = [30, 50, 100];
 
     public function home(): RedirectResponse
     {

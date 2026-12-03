@@ -18,9 +18,9 @@ use Illuminate\Support\Str;
  */
 final class CompiledPhpFiles
 {
-    private const STAMP = 'opcache-stamp.json';
+    private const string STAMP = 'opcache-stamp.json';
 
-    private const PROBE_PREFIX = 'opcache-probe-';
+    private const string PROBE_PREFIX = 'opcache-probe-';
 
     /**
      * Gọi sau khi ghi lại file PHP mà request web sẽ `require`.

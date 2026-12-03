@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Inventory\Application;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Contracts\VariantUsage;
 
@@ -21,7 +22,7 @@ final class StockedVariants implements VariantUsage
     {
         return collect()
             ->merge(DB::table('stock_movements')->whereIn('variant_id', $variantIds)->distinct()->pluck('variant_id'))
-            ->merge(DB::table('stock_levels')->whereIn('variant_id', $variantIds)->where(fn ($query) => $query->where('on_hand', '!=', 0)->orWhere('reserved', '!=', 0))->pluck('variant_id'))
+            ->merge(DB::table('stock_levels')->whereIn('variant_id', $variantIds)->where(fn (Builder $query) => $query->where('on_hand', '!=', 0)->orWhere('reserved', '!=', 0))->pluck('variant_id'))
             ->merge(DB::table('inventory_reconciliation_lines')->whereIn('variant_id', $variantIds)->pluck('variant_id'))
             // Giữ hàng ở mọi trạng thái (đang giữ, đã chốt, đã nhả) là lịch sử của đơn/checkout; hàng đang về là kế hoạch nhập.
             ->merge(DB::table('stock_reservations')->whereIn('variant_id', $variantIds)->distinct()->pluck('variant_id'))

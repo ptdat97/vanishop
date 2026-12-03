@@ -33,9 +33,9 @@ use Modules\Storefront\Http\Requests\CancelOrderRequest;
  */
 final class AccountController
 {
-    private const REGISTER_OTP_PHONE = 'vani.register_otp_phone';
+    private const string REGISTER_OTP_PHONE = 'vani.register_otp_phone';
 
-    private const TOKEN = NativeCustomerSignIn::TOKEN;
+    private const string TOKEN = NativeCustomerSignIn::TOKEN;
 
     public function __construct(
         private readonly CustomerSessions $sessions,

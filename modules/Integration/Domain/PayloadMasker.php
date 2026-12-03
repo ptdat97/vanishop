@@ -9,7 +9,7 @@ namespace Modules\Integration\Domain;
  */
 final class PayloadMasker
 {
-    private const SENSITIVE = ['phone', 'email', 'full_name', 'street_line', 'address', 'name_on_card', 'tax_code', 'id_number'];
+    private const array SENSITIVE = ['phone', 'email', 'full_name', 'street_line', 'address', 'name_on_card', 'tax_code', 'id_number'];
 
     /**
      * @param  array<array-key, mixed>  $payload

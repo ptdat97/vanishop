@@ -19,11 +19,11 @@ use Throwable;
  */
 final class HealthCheck
 {
-    public const HEARTBEAT_KEY = 'vani:heartbeat:scheduler';
+    public const string HEARTBEAT_KEY = 'vani:heartbeat:scheduler';
 
-    private const OUTBOX_BACKLOG_DEGRADED = 1_000;
+    private const int OUTBOX_BACKLOG_DEGRADED = 1_000;
 
-    private const SCHEDULER_STALE_SECONDS = 300;
+    private const int SCHEDULER_STALE_SECONDS = 300;
 
     public function __construct(private readonly RequiredExtensions $required, private readonly PendingMigrations $migrations) {}
 

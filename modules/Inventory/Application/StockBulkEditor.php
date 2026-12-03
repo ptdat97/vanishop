@@ -16,9 +16,9 @@ use Modules\Shared\Context\CurrentContext;
  */
 final class StockBulkEditor
 {
-    public const ACTIONS = ['set', 'adjust', 'safety'];
+    public const array ACTIONS = ['set', 'adjust', 'safety'];
 
-    public const MAX_VARIANTS = StockGrid::MAX_BULK_VARIANTS;
+    public const int MAX_VARIANTS = StockGrid::MAX_BULK_VARIANTS;
 
     public function __construct(
         private readonly StockAdjustmentService $stock,

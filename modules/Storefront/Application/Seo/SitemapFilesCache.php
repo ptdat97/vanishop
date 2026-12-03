@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Cache;
 
 final class SitemapFilesCache
 {
-    public const FILES_KEY = 'vani:sitemap:files';
+    public const string FILES_KEY = 'vani:sitemap:files';
 
     public function forget(): void
     {

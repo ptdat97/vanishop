@@ -18,9 +18,9 @@ use Modules\Shared\Context\CurrentContext;
  */
 final class RecordStaffLogin
 {
-    public const ACTION_LOGIN = 'identity.staff.login';
+    public const string ACTION_LOGIN = 'identity.staff.login';
 
-    public const ACTION_NEW_IP = 'identity.staff.login_new_ip';
+    public const string ACTION_NEW_IP = 'identity.staff.login_new_ip';
 
     public function __construct(
         private readonly AuditLogger $audit,

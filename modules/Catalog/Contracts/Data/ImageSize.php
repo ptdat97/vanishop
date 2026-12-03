@@ -15,9 +15,9 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 final readonly class ImageSize
 {
-    public const MIN = 16;
+    public const int MIN = 16;
 
-    public const MAX = 4000;
+    public const int MAX = 4000;
 
     public function __construct(
         /** Tên, vd. `lookbook.cover` (plugin nên đặt tiền tố riêng). */

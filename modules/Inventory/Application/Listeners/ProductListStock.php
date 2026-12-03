@@ -20,7 +20,7 @@ use Modules\Inventory\Application\StockQueries;
 final class ProductListStock
 {
     /** Sản phẩm nhiều biến thể hơn mức này không sửa trong ô (ô quá dài) — mở lưới tồn. */
-    public const MAX_INLINE_VARIANTS = 24;
+    public const int MAX_INLINE_VARIANTS = 24;
 
     public function __construct(
         private readonly VariantDirectory $variants,

@@ -34,7 +34,7 @@ final class StockController
     public function __construct(private readonly AdminQueries $queries) {}
 
     /** Sản phẩm mỗi trang (mọi variant của một sản phẩm luôn cùng trang). */
-    private const PER_PAGE = 20;
+    private const int PER_PAGE = 20;
 
     public function home(): RedirectResponse
     {

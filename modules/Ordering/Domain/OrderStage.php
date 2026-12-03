@@ -9,8 +9,8 @@ namespace Modules\Ordering\Domain;
  */
 final class OrderStage
 {
-    public const STAGES = ['to_confirm', 'awaiting_payment', 'to_ship', 'shipping', 'issue', 'returns', 'delivered', 'completed', 'cancelled'];
+    public const array STAGES = ['to_confirm', 'awaiting_payment', 'to_ship', 'shipping', 'issue', 'returns', 'delivered', 'completed', 'cancelled'];
 
     /** Hàng đợi cần nhân viên làm — hiện số đếm. */
-    public const ACTIONABLE = ['to_confirm', 'awaiting_payment', 'to_ship', 'issue', 'returns'];
+    public const array ACTIONABLE = ['to_confirm', 'awaiting_payment', 'to_ship', 'issue', 'returns'];
 }

@@ -10,7 +10,7 @@ use Modules\Storefront\Contracts\StorefrontBlock;
 
 final class HeroBlock implements StorefrontBlock
 {
-    public const TYPE = 'hero';
+    public const string TYPE = 'hero';
 
     public function __construct(private readonly MediaUrls $media) {}
 

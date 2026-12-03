@@ -19,9 +19,9 @@ use Attribute;
 #[Attribute(Attribute::TARGET_CLASS)]
 final readonly class PluginApi
 {
-    public const STABLE = 'stable';
+    public const string STABLE = 'stable';
 
-    public const EXPERIMENTAL = 'experimental';
+    public const string EXPERIMENTAL = 'experimental';
 
     public function __construct(public string $stability = self::STABLE, public ?string $deprecated = null) {}
 }

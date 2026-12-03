@@ -16,9 +16,9 @@ use Modules\Shared\Support\Phones;
  */
 final class AddressBook
 {
-    public const MAX = 20;
+    public const int MAX = 20;
 
-    private const LOCATION_FIELDS = ['province_code', 'province_name', 'ward_code', 'ward_name'];
+    private const array LOCATION_FIELDS = ['province_code', 'province_name', 'ward_code', 'ward_name'];
 
     public function __construct(private readonly ShippingAddresses $addresses) {}
 

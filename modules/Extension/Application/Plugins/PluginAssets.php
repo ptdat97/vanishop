@@ -15,10 +15,10 @@ use RuntimeException;
  */
 final class PluginAssets
 {
-    private const MANIFEST = 'manifest.json';
+    private const string MANIFEST = 'manifest.json';
 
     /** Đuôi file được publish (tài nguyên tĩnh cho trình duyệt; không publish PHP, cấu hình…). */
-    private const EXTENSIONS = ['css', 'js', 'mjs', 'map', 'json', 'svg', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'ico', 'woff', 'woff2', 'ttf', 'otf'];
+    private const array EXTENSIONS = ['css', 'js', 'mjs', 'map', 'json', 'svg', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'ico', 'woff', 'woff2', 'ttf', 'otf'];
 
     /** @var array<string, array<string, string>> plugin id => manifest đã đọc (trong request) */
     private array $loaded = [];

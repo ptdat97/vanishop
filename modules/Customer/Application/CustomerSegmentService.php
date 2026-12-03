@@ -21,7 +21,7 @@ use Modules\Pricing\Contracts\CustomerGroupDirectory;
  */
 final class CustomerSegmentService implements CustomerGroupDirectory, CustomerSegments
 {
-    public const MAX_TAGS = 20;
+    public const int MAX_TAGS = 20;
 
     /** @var array<int, ?int> theo request: giá được tính nhiều lần cho cùng khách */
     private array $groupCache = [];

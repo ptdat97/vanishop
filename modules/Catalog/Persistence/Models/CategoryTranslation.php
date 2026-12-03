@@ -13,9 +13,9 @@ final class CategoryTranslation extends Model
     use RecordsTranslatedSlugRedirects;
 
     /** Slug riêng đổi → link cũ của ngôn ngữ chuyển hướng 301 (L44). */
-    public const SLUG_SUBJECT = CatalogReader::SLUG_CATEGORY;
+    public const string SLUG_SUBJECT = CatalogReader::SLUG_CATEGORY;
 
-    public const SLUG_OWNER_KEY = 'category_id';
+    public const string SLUG_OWNER_KEY = 'category_id';
 
     public $timestamps = false;
 

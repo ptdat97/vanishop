@@ -10,7 +10,7 @@ namespace Modules\Catalog\Domain;
  */
 final class SkuPattern
 {
-    public const MAX_LENGTH = 64;
+    public const int MAX_LENGTH = 64;
 
     public static function make(string $productCode, string ...$valueCodes): string
     {

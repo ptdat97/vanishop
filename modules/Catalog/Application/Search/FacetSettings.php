@@ -20,7 +20,7 @@ use Modules\Tenancy\Contracts\Settings;
  */
 final class FacetSettings
 {
-    public const SETTING = 'catalog.facets';
+    public const string SETTING = 'catalog.facets';
 
     public function __construct(private readonly Settings $settings) {}
 

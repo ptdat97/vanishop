@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Identity\Application;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\Identity\Persistence\Models\Role;
@@ -32,8 +33,8 @@ final class AdminQueries
     {
         return StaffUser::query()
             ->with('roleAssignments.role')
-            ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%")))
-            ->when($role > 0, fn ($query) => $query->whereHas('roleAssignments', fn ($query) => $query->where('role_id', $role)))
+            ->when($search !== '', fn ($query) => $query->where(fn (Builder $query) => $query->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%")))
+            ->when($role > 0, fn ($query) => $query->whereHas('roleAssignments', fn (Builder $query) => $query->where('role_id', $role)))
             ->when(in_array($status, [StaffUser::STATUS_ACTIVE, StaffUser::STATUS_INVITED, StaffUser::STATUS_LOCKED], true), fn ($query) => $query->where('status', $status))
             ->when($sort !== null, fn ($query) => $sort->apply($query), fn ($query) => $query->orderBy('name'))
             ->paginate($perPage)

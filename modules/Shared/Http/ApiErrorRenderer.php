@@ -30,10 +30,10 @@ final class ApiErrorRenderer
     use DetectsConcurrencyErrors;
 
     /** Giây client nên chờ trước khi gửi lại khi máy chủ bận tranh chấp khoá dữ liệu. */
-    public const BUSY_RETRY_AFTER_SECONDS = 1;
+    public const int BUSY_RETRY_AFTER_SECONDS = 1;
 
     /** Câu mặc định (tiếng Anh) của framework cho lỗi HTTP không đi kèm exception gốc. */
-    private const FRAMEWORK_MESSAGES = ['Too Many Attempts.', 'This action is unauthorized.', 'CSRF token mismatch.', 'Unauthenticated.', 'Service Unavailable'];
+    private const array FRAMEWORK_MESSAGES = ['Too Many Attempts.', 'This action is unauthorized.', 'CSRF token mismatch.', 'Unauthenticated.', 'Service Unavailable'];
 
     public function __invoke(Throwable $exception, Request $request): ?JsonResponse
     {

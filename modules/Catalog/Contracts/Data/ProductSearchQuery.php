@@ -13,18 +13,18 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 final readonly class ProductSearchQuery
 {
-    public const SORT_NEWEST = 'newest';
+    public const string SORT_NEWEST = 'newest';
 
-    public const SORT_CODE = 'code';
+    public const string SORT_CODE = 'code';
 
     /** Theo giá niêm yết thấp nhất của sản phẩm (0.4.4); sản phẩm chưa có giá xếp cuối. */
-    public const SORT_PRICE_ASC = 'price_asc';
+    public const string SORT_PRICE_ASC = 'price_asc';
 
-    public const SORT_PRICE_DESC = 'price_desc';
+    public const string SORT_PRICE_DESC = 'price_desc';
 
-    public const SORTS = [self::SORT_NEWEST, self::SORT_CODE, self::SORT_PRICE_ASC, self::SORT_PRICE_DESC];
+    public const array SORTS = [self::SORT_NEWEST, self::SORT_CODE, self::SORT_PRICE_ASC, self::SORT_PRICE_DESC];
 
-    public const MAX_PER_PAGE = 60;
+    public const int MAX_PER_PAGE = 60;
 
     /**
      * @param  list<int>  $brandIds  lọc theo thương hiệu (rỗng = mọi brand)

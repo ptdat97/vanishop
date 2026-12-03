@@ -12,7 +12,7 @@ use Modules\Tenancy\Contracts\Settings;
  */
 final class DefaultWeight
 {
-    public const SETTING = 'catalog.default_weight_gram';
+    public const string SETTING = 'catalog.default_weight_gram';
 
     public static function grams(Settings $settings): int
     {

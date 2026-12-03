@@ -13,7 +13,7 @@ use Modules\Payment\Contracts\PaymentGateway;
  */
 final class GatewayRegistry
 {
-    public const TAG = PaymentGateway::TAG;
+    public const string TAG = PaymentGateway::TAG;
 
     public function __construct(private readonly Extensions $extensions) {}
 

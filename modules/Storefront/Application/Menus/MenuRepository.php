@@ -25,13 +25,13 @@ use Throwable;
  */
 final class MenuRepository
 {
-    public const MAX_ITEMS = 200;
+    public const int MAX_ITEMS = 200;
 
-    public const MAX_VERSIONS = 10;
+    public const int MAX_VERSIONS = 10;
 
-    public const BADGES = ['new', 'sale'];
+    public const array BADGES = ['new', 'sale'];
 
-    private const SETTING = 'storefront.menu.';
+    private const string SETTING = 'storefront.menu.';
 
     public function __construct(
         private readonly Settings $settings,

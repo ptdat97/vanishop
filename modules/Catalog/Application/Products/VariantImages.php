@@ -21,7 +21,7 @@ use Modules\Identity\Contracts\AuditLogger;
  */
 final class VariantImages
 {
-    public const MAX_IMAGES = 20;
+    public const int MAX_IMAGES = 20;
 
     public function __construct(
         private readonly MediaLibrary $media,

@@ -14,9 +14,9 @@ use Modules\Promotion\Contracts\PromotionRule;
  */
 final class PromotionRegistry
 {
-    public const RULES_TAG = PromotionRule::TAG;
+    public const string RULES_TAG = PromotionRule::TAG;
 
-    public const ACTIONS_TAG = PromotionAction::TAG;
+    public const string ACTIONS_TAG = PromotionAction::TAG;
 
     public function __construct(private readonly Extensions $extensions) {}
 

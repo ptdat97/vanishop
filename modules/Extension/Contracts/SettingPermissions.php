@@ -12,7 +12,7 @@ use Modules\Tenancy\Contracts\Data\SettingGroup;
  */
 final class SettingPermissions
 {
-    public const ALL = 'settings.manage';
+    public const string ALL = 'settings.manage';
 
     public static function forGroup(SettingGroup $group): string
     {

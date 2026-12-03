@@ -44,11 +44,11 @@ use Modules\Tenancy\Contracts\Settings;
 final class ReturnService implements Returns
 {
     /** Số ngày giữ ảnh đổi trả sau khi yêu cầu đóng (Admin → Cài đặt → Đơn hàng & đổi trả). */
-    public const ATTACHMENTS_RETENTION_DAYS = 'returns.attachments_retention_days';
+    public const string ATTACHMENTS_RETENTION_DAYS = 'returns.attachments_retention_days';
 
-    public const SHIPPING_PAYER_CUSTOMER = 'customer';
+    public const string SHIPPING_PAYER_CUSTOMER = 'customer';
 
-    public const SHIPPING_PAYER_STORE = 'store';
+    public const string SHIPPING_PAYER_STORE = 'store';
 
     public function __construct(
         private readonly OrderReader $orders,

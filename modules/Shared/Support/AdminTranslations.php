@@ -12,7 +12,7 @@ use Illuminate\Contracts\Translation\Translator;
  */
 final class AdminTranslations
 {
-    public const GROUP = 'admin';
+    public const string GROUP = 'admin';
 
     public function __construct(private readonly Translator $translator) {}
 

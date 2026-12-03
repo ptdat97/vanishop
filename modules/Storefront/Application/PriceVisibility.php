@@ -16,11 +16,11 @@ use Modules\Tenancy\Contracts\Settings;
  */
 final class PriceVisibility
 {
-    public const SETTING = 'storefront.price_visibility';
+    public const string SETTING = 'storefront.price_visibility';
 
-    public const PUBLIC = 'public';
+    public const string PUBLIC = 'public';
 
-    public const MEMBERS = 'members';
+    public const string MEMBERS = 'members';
 
     public function __construct(
         private readonly Settings $settings,

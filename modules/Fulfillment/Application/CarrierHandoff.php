@@ -24,13 +24,13 @@ use Modules\Tenancy\Contracts\Settings;
  */
 final class CarrierHandoff
 {
-    public const HEADERS = ['Mã đơn', 'Người nhận', 'Số điện thoại', 'Địa chỉ', 'Phường/Xã', 'Tỉnh/Thành phố', 'Sản phẩm', 'Số lượng', 'Khối lượng (gram)', 'Giá trị hàng', 'Tiền thu hộ (COD)', 'Hãng', 'Mã vận đơn']; // i18n-ignore: tiêu đề cột file cho hãng
+    public const array HEADERS = ['Mã đơn', 'Người nhận', 'Số điện thoại', 'Địa chỉ', 'Phường/Xã', 'Tỉnh/Thành phố', 'Sản phẩm', 'Số lượng', 'Khối lượng (gram)', 'Giá trị hàng', 'Tiền thu hộ (COD)', 'Hãng', 'Mã vận đơn']; // i18n-ignore: tiêu đề cột file cho hãng
 
-    private const ORDER_NUMBER = '/^[A-Z0-9]{1,16}\d{4}-\d{6,}$/';
+    private const string ORDER_NUMBER = '/^[A-Z0-9]{1,16}\d{4}-\d{6,}$/';
 
-    private const TRACKING_HEADER = '/(vận đơn|van don|tracking|waybill|mã vđ|ma vd|mã đơn hàng|ma don hang)/iu'; // i18n-ignore: nhận diện tiêu đề cột
+    private const string TRACKING_HEADER = '/(vận đơn|van don|tracking|waybill|mã vđ|ma vd|mã đơn hàng|ma don hang)/iu'; // i18n-ignore: nhận diện tiêu đề cột
 
-    private const CARRIER_HEADER = '/(hãng|hang vc|đơn vị vận chuyển|nhà vận chuyển|carrier|đvvc|dvvc)/iu'; // i18n-ignore: nhận diện tiêu đề cột
+    private const string CARRIER_HEADER = '/(hãng|hang vc|đơn vị vận chuyển|nhà vận chuyển|carrier|đvvc|dvvc)/iu'; // i18n-ignore: nhận diện tiêu đề cột
 
     public function __construct(
         private readonly OrderReader $orders,

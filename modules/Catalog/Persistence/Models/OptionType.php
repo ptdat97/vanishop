@@ -27,9 +27,9 @@ final class OptionType extends Model
 
     use HasTranslations;
 
-    public const COLOR = 'color';
+    public const string COLOR = 'color';
 
-    public const SIZE = 'size';
+    public const string SIZE = 'size';
 
     protected $fillable = ['code', 'display_type', 'is_filterable', 'position'];
 

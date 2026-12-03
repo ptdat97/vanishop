@@ -15,7 +15,7 @@ use Modules\Tenancy\Events\SettingChanged;
  */
 final class DeclareSettingMedia
 {
-    public const OWNER = 'setting';
+    public const string OWNER = 'setting';
 
     public function __construct(
         private readonly Settings $settings,

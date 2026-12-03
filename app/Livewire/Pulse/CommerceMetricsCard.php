@@ -21,7 +21,7 @@ final class CommerceMetricsCard extends Card
     use HasPeriod, RemembersQueries;
 
     /** Counter: tên metric => nhãn. Cảnh báo (đỏ) khi > 0 với nhóm lỗi. */
-    public const COUNTERS = [
+    public const array COUNTERS = [
         'orders.created' => 'Đơn tạo', 'orders.failed' => 'Checkout bị từ chối', 'orders.cancelled' => 'Đơn huỷ',
         'payments.captured' => 'Thanh toán thu', 'payments.failed' => 'Thanh toán thất bại', 'payments.refunded' => 'Hoàn tiền',
         'inventory.reservation_failed' => 'Giữ hàng thất bại', 'shipments.delivered' => 'Giao thành công', 'shipments.returned' => 'Hàng hoàn',
@@ -30,13 +30,13 @@ final class CommerceMetricsCard extends Card
         'integration.event_reconciliation_mismatch' => 'Lệch event',
     ];
 
-    public const ALERTS = [
+    public const array ALERTS = [
         'orders.failed', 'payments.failed', 'inventory.reservation_failed', 'integration.delivery_failed',
         'payments.reconciliation_mismatch', 'inventory.reconciliation_mismatch', 'integration.event_reconciliation_mismatch',
     ];
 
     /** Gauge: tên => nhãn. */
-    public const GAUGES = [
+    public const array GAUGES = [
         'payments.pending' => 'Thanh toán đang chờ', 'orders.pending' => 'Đơn chờ xác nhận', 'integration.outbox_backlog' => 'Outbox tồn',
         'integration.outbox_failed' => 'Outbox lỗi/dead', 'integration.inbox_failed' => 'Inbox lỗi/dead',
         'inventory.reconciliation_open' => 'Lệch tồn chưa xử lý', 'payments.reconciliation_open' => 'Lệch thanh toán chưa xử lý',

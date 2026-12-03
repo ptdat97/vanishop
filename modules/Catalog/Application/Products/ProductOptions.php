@@ -20,7 +20,7 @@ use Modules\Catalog\Persistence\Models\Variant;
  */
 final class ProductOptions
 {
-    public const MAX_AXES = 3;
+    public const int MAX_AXES = 3;
 
     public function __construct(private readonly ProductListingProjector $listing) {}
 

@@ -29,7 +29,7 @@ use Throwable;
  */
 final class InventoryReconciler implements InventoryReconciliationContract
 {
-    private const MAX_DETAILS = 100;
+    private const int MAX_DETAILS = 100;
 
     public function __construct(
         private readonly InventorySync $sync,

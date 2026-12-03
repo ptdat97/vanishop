@@ -27,9 +27,9 @@ use Modules\Storefront\View\StructuredData;
  */
 final class LayoutComposer
 {
-    private const SOCIALS = ['Facebook' => 'facebook_url', 'Instagram' => 'instagram_url', 'TikTok' => 'tiktok_url', 'YouTube' => 'youtube_url', 'Zalo' => 'zalo_url'];
+    private const array SOCIALS = ['Facebook' => 'facebook_url', 'Instagram' => 'instagram_url', 'TikTok' => 'tiktok_url', 'YouTube' => 'youtube_url', 'Zalo' => 'zalo_url'];
 
-    private const FOOTER_MENUS = ['footer_1', 'footer_2', 'footer_3', 'footer_4'];
+    private const array FOOTER_MENUS = ['footer_1', 'footer_2', 'footer_3', 'footer_4'];
 
     public function __construct(
         private readonly Request $request,

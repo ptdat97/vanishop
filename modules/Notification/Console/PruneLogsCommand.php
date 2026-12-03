@@ -13,7 +13,7 @@ use Modules\Tenancy\Contracts\Settings;
  */
 final class PruneLogsCommand extends Command
 {
-    public const SETTING = 'notification.retention_months';
+    public const string SETTING = 'notification.retention_months';
 
     protected $signature = 'vani:notification:prune';
 

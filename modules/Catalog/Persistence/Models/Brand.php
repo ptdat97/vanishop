@@ -35,11 +35,11 @@ final class Brand extends Model
     use RecordsSlugRedirects;
 
     /** Loại bản ghi trong `slug_redirects` (đổi slug → link cũ chuyển hướng 301). */
-    public const SLUG_SUBJECT = CatalogReader::SLUG_BRAND;
+    public const string SLUG_SUBJECT = CatalogReader::SLUG_BRAND;
 
-    public const ACTIVE = 'active';
+    public const string ACTIVE = 'active';
 
-    public const HIDDEN = 'hidden';
+    public const string HIDDEN = 'hidden';
 
     protected $fillable = ['code', 'slug', 'name', 'description', 'logo_path', 'logo_media_id', 'meta_title', 'meta_description', 'status', 'position', 'lock_version'];
 

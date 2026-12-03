@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Payment\Console;
 
 use Illuminate\Console\Command;
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\Log;
 use Modules\Payment\Application\GatewayRegistry;
 use Modules\Payment\Application\PaymentService;
@@ -30,7 +31,7 @@ final class ReconcilePaymentsCommand extends Command
     {
         $context->runAs(ContextScope::system('vani:payment:reconcile'), function () use ($gateways, $payments): void {
             Payment::query()->where('status', PaymentStatus::Pending)->where('created_at', '<', now()->subMinutes((int) config('vanishop.payment.reconcile_after_minutes', 5)))
-                ->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()->subHour()))
+                ->where(fn (Builder $query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()->subHour()))
                 ->orderBy('id')->chunkById(100, function ($batch) use ($gateways, $payments): void {
                     foreach ($batch as $payment) {
                         $gateway = $gateways->get($payment->gateway_code);

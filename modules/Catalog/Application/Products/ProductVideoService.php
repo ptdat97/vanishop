@@ -16,7 +16,7 @@ use Modules\Identity\Contracts\AuditLogger;
  */
 final class ProductVideoService
 {
-    public const MAX_VIDEOS_PER_PRODUCT = 10;
+    public const int MAX_VIDEOS_PER_PRODUCT = 10;
 
     public function __construct(
         private readonly VideoDrivers $drivers,

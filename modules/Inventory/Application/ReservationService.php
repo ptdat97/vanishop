@@ -32,7 +32,7 @@ use Modules\Shared\Contracts\Metrics;
 final class ReservationService implements InventoryReservation
 {
     /** Lý do của biến động bù tồn cho sản phẩm không theo dõi tồn. */
-    public const UNTRACKED_TOP_UP = 'untracked_top_up';
+    public const string UNTRACKED_TOP_UP = 'untracked_top_up';
 
     public function __construct(
         private readonly StockLedger $ledger,

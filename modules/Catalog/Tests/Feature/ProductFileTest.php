@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -144,7 +145,7 @@ it('tạo sản phẩm mới có trục Màu × Size: giá trị chưa có thì 
         ->and($variants)->toHaveCount(2)
         ->and($variants[1])->sku->toBe('AO01-XR-M')->weight_gram->toBe(250)
         ->and($variants[0]->sku)->toStartWith('AO01-')
-        ->and(OptionValue::query()->whereHas('translations', fn ($query) => $query->where('name', 'Xanh rêu'))->count())->toBe(1)
+        ->and(OptionValue::query()->whereHas('translations', fn (Builder $query) => $query->where('name', 'Xanh rêu'))->count())->toBe(1)
         ->and(DB::table('prices')->where('variant_id', $variants[0]->id)->value('amount'))->toEqual(199_000);
 });
 

@@ -61,7 +61,7 @@ use Throwable;
 
 final class OrderController
 {
-    private const LIST_FILTER_KEYS = ['stage', 'aged', 'actionable', 'status', 'payment_status', 'payment_method', 'source', 'from', 'to', 'q', 'work_label', 'assignee'];
+    private const array LIST_FILTER_KEYS = ['stage', 'aged', 'actionable', 'status', 'payment_status', 'payment_method', 'source', 'from', 'to', 'q', 'work_label', 'assignee'];
 
     public function __construct(private readonly Extensions $extensions, private readonly AdminQueries $queries) {}
 

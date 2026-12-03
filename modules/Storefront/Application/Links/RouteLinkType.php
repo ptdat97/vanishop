@@ -14,7 +14,7 @@ use Modules\Storefront\Contracts\LinkType;
 final class RouteLinkType implements LinkType
 {
     /** @var array<string, string> tên route => nhãn mặc định */
-    private const ROUTES = [
+    private const array ROUTES = [
         'storefront.home' => 'storefront::texts.route_link_type.home_page',
         'storefront.categories' => 'storefront::texts.route_link_type.category',
         'storefront.brands' => 'storefront::texts.route_link_type.brand',

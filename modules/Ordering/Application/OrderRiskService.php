@@ -15,7 +15,7 @@ use Modules\Ordering\Contracts\OrderRiskSignal;
  */
 final class OrderRiskService implements OrderRisks
 {
-    private const RANK = ['high' => 0, 'medium' => 1, 'low' => 2];
+    private const array RANK = ['high' => 0, 'medium' => 1, 'low' => 2];
 
     public function __construct(private readonly Extensions $extensions) {}
 

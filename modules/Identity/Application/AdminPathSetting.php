@@ -23,13 +23,13 @@ use Throwable;
  */
 final class AdminPathSetting
 {
-    public const DEFAULT = 'admin';
+    public const string DEFAULT = 'admin';
 
-    public const SETTING = 'security.admin_path';
+    public const string SETTING = 'security.admin_path';
 
-    private const CACHE_KEY = 'vani:admin-path';
+    private const string CACHE_KEY = 'vani:admin-path';
 
-    private const TTL_SECONDS = 86400;
+    private const int TTL_SECONDS = 86400;
 
     /** Chỉ phụ thuộc Settings: được tạo khi app bắt đầu boot, trước khi provider nào boot. */
     public function __construct(private readonly Settings $settings) {}

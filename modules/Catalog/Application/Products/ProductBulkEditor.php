@@ -24,9 +24,9 @@ use Modules\Identity\Contracts\AuditLogger;
  */
 final class ProductBulkEditor
 {
-    public const ACTIONS = ['category_add', 'category_remove', 'brand', 'collection_add', 'collection_remove'];
+    public const array ACTIONS = ['category_add', 'category_remove', 'brand', 'collection_add', 'collection_remove'];
 
-    public const CLASSIFICATION_LISTS = ['category_add', 'category_remove', 'collection_add', 'collection_remove'];
+    public const array CLASSIFICATION_LISTS = ['category_add', 'category_remove', 'collection_add', 'collection_remove'];
 
     public function __construct(
         private readonly AuditLogger $audit,

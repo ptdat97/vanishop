@@ -14,7 +14,7 @@ use Modules\Inventory\Application\StockGrid;
  */
 final class StockDashboardTasks
 {
-    public const CACHE_KEY = 'vani:dashboard:stock-counts';
+    public const string CACHE_KEY = 'vani:dashboard:stock-counts';
 
     public function __construct(private readonly StockGrid $grid) {}
 

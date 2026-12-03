@@ -15,12 +15,12 @@ use Modules\Tenancy\Contracts\Settings;
  */
 final class StoreShare
 {
-    public const DESCRIPTION_SETTING = 'storefront.meta_description';
+    public const string DESCRIPTION_SETTING = 'storefront.meta_description';
 
-    public const IMAGE_SETTING = 'storefront.share_image';
+    public const string IMAGE_SETTING = 'storefront.share_image';
 
     /** Bản lớn cho thẻ chia sẻ (Facebook khuyên ≥ 1200 px bề ngang) — một trong `vanishop.media.cache.widths`. */
-    private const IMAGE_WIDTH = 1600;
+    private const int IMAGE_WIDTH = 1600;
 
     public function __construct(
         private readonly Settings $settings,
