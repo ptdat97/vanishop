@@ -4,6 +4,7 @@ use App\Observability\HealthCheck;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Storage;
@@ -35,7 +36,7 @@ it('kiểm tra release trước cutover và xuất JSON không cần worker đan
     expect($report['checks']['security']['status'])->toBe('ok')
         ->and($report['checks']['assets']['status'])->toBe('ok')
         ->and($report['checks']['database']['status'])->toBe('ok')
-        ->and($report['checks'])->not->toHaveKey('horizon')
+        ->and($report['checks'])->not->toHaveKey('queue_worker')
         ->and($report['checks'])->not->toHaveKey('scheduler');
 });
 
@@ -60,7 +61,7 @@ it('chặn release còn dùng file hot của Vite', function () {
         ->and(Artisan::output())->toContain('Release có file hot của Vite.');
 });
 
-it('runtime yêu cầu scheduler và Horizon đang hoạt động', function () {
+it('runtime (Redis) yêu cầu scheduler và Horizon đang hoạt động', function () {
     config(['queue.default' => 'redis']);
     $connection = Mockery::mock();
     $connection->shouldReceive('command')->with('info', ['memory'])->andReturn(['maxmemory_policy' => 'noeviction']);
@@ -77,17 +78,44 @@ it('runtime yêu cầu scheduler và Horizon đang hoạt động', function () 
 
     $offline = $run(1);
     expect($offline['checks']['scheduler']['status'])->toBe('fail')
-        ->and($offline['checks']['horizon']['status'])->toBe('fail');
+        ->and($offline['checks']['queue_worker']['status'])->toBe('fail');
 
     Cache::put(HealthCheck::HEARTBEAT_KEY, time(), 60);
     $online = $run(0);
     expect($online['checks']['scheduler']['status'])->toBe('ok')
-        ->and($online['checks']['horizon']['status'])->toBe('ok');
+        ->and($online['checks']['queue_worker']['status'])->toBe('ok');
 });
 
-it('cảnh báo cache trang dùng store file (mỗi server một bản, lô xoá chỉ chạy một server)', function () {
-    config(['vanishop.storefront.page_cache.mode' => 'app', 'cache.default' => 'file']);
+it('runtime một web node (ADR-052): queue database không cần Horizon; job sẵn sàng chờ quá ngưỡng → worker chưa chạy; sync bị chặn', function () {
+    config(['queue.default' => 'database']);
+    Cache::put(HealthCheck::HEARTBEAT_KEY, time(), 60);
+    $worker = function (int $exitCode): array {
+        expect(Artisan::call('vani:production:check', ['--runtime' => true, '--json' => true]))->toBe($exitCode);
 
+        return json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR)['checks']['queue_worker'];
+    };
+    $job = fn (string $queue, int $availableAt, ?int $reservedAt = null) => DB::table('jobs')->insert([
+        'queue' => $queue, 'payload' => '{}', 'attempts' => 0, 'reserved_at' => $reservedAt, 'available_at' => $availableAt, 'created_at' => $availableAt,
+    ]);
+
+    $job('default', now()->subSeconds(30)->getTimestamp());
+    $job('notifications', now()->subMinutes(10)->getTimestamp(), reservedAt: now()->getTimestamp());
+    $job('fulfillment', now()->addMinutes(10)->getTimestamp());
+    expect($worker(0)['status'])->toBe('ok');
+
+    $job('notifications', now()->subMinutes(5)->getTimestamp());
+    expect($worker(1))->status->toBe('fail')->detail->toContain('notifications')->detail->toContain('queue:work');
+
+    config(['queue.default' => 'sync']);
+    expect($worker(1)['detail'])->toContain('QUEUE_CONNECTION=database');
+});
+
+it('cảnh báo cache trang dùng store file khi nhiều web node (mỗi server một bản, lô xoá chỉ chạy một server); một node thì file được', function () {
+    config(['vanishop.storefront.page_cache.mode' => 'app', 'cache.default' => 'file', 'vanishop.deployment.web_nodes' => 1]);
+    Artisan::call('vani:production:check', ['--json' => true]);
+    expect(json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR)['checks']['page_cache']['status'])->toBe('ok');
+
+    config(['vanishop.deployment.web_nodes' => 2]);
     Artisan::call('vani:production:check', ['--json' => true]);
     $report = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
 

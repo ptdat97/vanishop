@@ -1,6 +1,6 @@
 # ADR-052 — Ngưỡng tải và khả dụng cho giai đoạn mở bán SME
 
-- Trạng thái: **Proposed** — chờ Owner duyệt và điền số liệu thật (§Decision 1)
+- Trạng thái: **Accepted** — Owner duyệt 2026-12-03. Số liệu thật (Decision 1) chưa điền: tới khi điền, dùng mức sàn
 - Ngày: 2026-12-03 · Người đề xuất: AI agent · Người quyết định: Owner
 - Liên quan: [overview §7 NFR](../02-architecture/overview.md#7-thuộc-tính-chất-lượng-nfr), [roadmap §5 go-live gate](../20-roadmap/roadmap.md#5-go-live-gate), [go-live-sme O4](../20-roadmap/go-live-sme.md), [ADR-018](ADR-018-infrastructure-vietnam.md) (hạ tầng VN), [ADR-051](ADR-051-tagged-page-cache.md) (cache trang không cần CDN), [production](../18-operations/production.md), [kế hoạch production storefront](../14-storefront/ke-hoach-production.md), backlog L47.
 
@@ -58,6 +58,7 @@ Ngưỡng tải và khả dụng nào đủ để mở bán một cửa hàng SM
 - Không cần CDN, Redis/Horizon hay node thứ hai để mở bán. Queue `database` một node chấp nhận được.
 - Cần theo dõi đỉnh đơn/phút và P95 sau go-live để biết khi nào chạm điều kiện ở Decision 6 (metric và thẻ Pulse "Thương mại" đã có — [observability](../16-observability/observability.md)).
 - Backlog L47 (k6 có ghi đơn trên staging) đóng được bằng lần chạy theo Decision 5.
+- Cấu hình `VANI_WEB_NODES` (mặc định 1, Core 0.5.135): một node thì `vani:security:check` không khuyên Redis cho queue/cache/session (chỉ cảnh báo `sync`/`array`), `vani:production:check --runtime` nhận queue `database` + `queue:work` thay Horizon, cảnh báo `queue.wait` đo cả queue `database`. Lên nhiều node (Decision 6) thì đặt `VANI_WEB_NODES` > 1 để các kiểm tra yêu cầu Redis dùng chung.
 
 ## Trade-offs
 
@@ -67,7 +68,7 @@ Ngưỡng tải và khả dụng nào đủ để mở bán một cửa hàng SM
 
 ## Số liệu đã chốt
 
-*Owner điền khi duyệt.*
+*Owner điền khi có số liệu từ VaniCommerce; ô trống thì dùng mức sàn ở Decision 1.*
 
 | Chỉ số | Giá trị | Nguồn số liệu |
 |---|---|---|

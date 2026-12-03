@@ -8,7 +8,6 @@ use Closure;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
-use Laravel\Horizon\WaitTimeCalculator;
 use Modules\Extension\Application\Plugins\PluginHealth;
 use Modules\Extension\Application\Plugins\RequiredExtensions;
 use Modules\Extension\Domain\Plugin\PluginStatus;
@@ -33,6 +32,7 @@ final class AlertRules
         private readonly PluginHealth $pluginHealth,
         private readonly Payments $payments,
         private readonly RecentCounters $recent,
+        private readonly QueueWait $queueWait,
     ) {}
 
     /**
@@ -96,16 +96,16 @@ final class AlertRules
                 return $this->incident(Alert::CRITICAL, 'Checkout lỗi hệ thống', sprintf('%d/%d lượt đặt hàng lỗi hệ thống trong %d phút (%.1f%%). Xem log theo correlation id; kiểm tra DB, plugin thanh toán/vận chuyển vừa đổi.', $errors, $attempts, $minutes, 100 * $errors / $attempts));
             },
             'queue.wait' => function () use ($config): ?array {
-                if (config('queue.default') !== 'redis' || ! class_exists(WaitTimeCalculator::class)) {
-                    return null;
-                }
-                $slow = array_filter(app(WaitTimeCalculator::class)->calculate(), fn ($seconds): bool => $seconds > (int) $config['queue_wait_seconds']);
+                $slow = array_filter($this->queueWait->seconds(), fn (int $seconds): bool => $seconds > (int) $config['queue_wait_seconds']);
                 if ($slow === []) {
                     return null;
                 }
-                $list = implode(', ', array_map(fn (string $queue, $seconds): string => "{$queue} ~".(int) $seconds.'s', array_keys($slow), $slow));
+                $list = implode(', ', array_map(fn (string $queue, int $seconds): string => "{$queue} ~{$seconds}s", array_keys($slow), $slow));
+                $hint = $this->queueWait->driver() === 'redis'
+                    ? 'Kiểm tra Horizon (worker còn chạy? đã horizon:terminate sau deploy?).'
+                    : 'Kiểm tra queue worker (supervisor queue:work còn chạy? đã queue:restart sau deploy?).';
 
-                return $this->incident(Alert::CRITICAL, 'Queue chờ quá lâu', "{$list}. Kiểm tra Horizon (worker còn chạy? đã horizon:terminate sau deploy?).");
+                return $this->incident(Alert::CRITICAL, 'Queue chờ quá lâu', "{$list}. {$hint}");
             },
             'integration.outbox_backlog' => function () use ($config): ?array {
                 $backlog = DB::table('integration_outbox')->whereIn('status', ['pending', 'processing'])->count();

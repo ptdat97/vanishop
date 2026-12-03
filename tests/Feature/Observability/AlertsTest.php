@@ -164,6 +164,23 @@ it('checkout lỗi hệ thống > 2% trong 5 phút → khẩn; từ chối nghi�
     expect($rule())->toBeNull(); // 5/250 = 2% — không vượt ngưỡng
 });
 
+it('queue database (một web node): job sẵn sàng chờ quá ngưỡng → khẩn, gợi ý queue:work; job đang chạy hoặc hẹn giờ không tính', function () {
+    config(['queue.default' => 'database']);
+    $rule = fn () => app(AlertRules::class)->evaluate()['queue.wait'];
+    $job = fn (string $queue, int $availableAt, ?int $reservedAt = null) => DB::table('jobs')->insert([
+        'queue' => $queue, 'payload' => '{}', 'attempts' => 0, 'reserved_at' => $reservedAt, 'available_at' => $availableAt, 'created_at' => $availableAt,
+    ]);
+
+    $job('default', now()->subSeconds(60)->getTimestamp());
+    $job('fulfillment', now()->subMinutes(10)->getTimestamp(), reservedAt: now()->getTimestamp());
+    $job('search', now()->addHour()->getTimestamp());
+    expect($rule())->toBeNull();
+
+    $job('notifications', now()->subMinutes(5)->getTimestamp());
+    expect($rule())->toMatchArray(['severity' => Alert::CRITICAL, 'title' => 'Queue chờ quá lâu'])
+        ->and($rule()['detail'])->toContain('notifications ~300s')->toContain('queue:work')->not->toContain('default');
+});
+
 it('ô "Cảnh báo vận hành" liệt kê cảnh báo đang mở, mức nặng trước', function () {
     deadOrderMessage();
     app(AlertManager::class)->run();

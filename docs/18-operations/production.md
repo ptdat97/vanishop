@@ -12,8 +12,8 @@
 |---|---|---|
 | Nginx + PHP-FPM **8.4.28+** | ✅ | Bản 8.4 cũ hơn có lỗ hổng đã công bố (`roave/security-advisories` chặn khi `composer update`; `composer.json` đặt `config.platform.php = 8.4.28`). Ext: `pdo_mysql`, `redis` (phpredis), `mbstring`, `intl`, `bcmath`, `zip`, `exif`, và `imagick` **hoặc** `gd` có WebP |
 | MySQL 8.4 | ✅ | Managed tại VN nếu có ([ADR-018](../19-adr/ADR-018-infrastructure-vietnam.md)); `utf8mb4` |
-| Redis | ✅ | Cache, session, queue, lock của scheduler (`onOneServer`) |
-| Horizon (queue worker) | ✅ | `php artisan horizon` dưới supervisor — §6 |
+| Queue worker | ✅ | Một web node (`VANI_WEB_NODES=1`, [ADR-052](../19-adr/ADR-052-sme-load-targets.md)): `php artisan queue:work` với queue `database`. Nhiều node: Horizon (`php artisan horizon`). Cả hai dưới supervisor — §6 |
+| Redis | Nhiều web node | Cache, session, queue (Horizon), lock của scheduler (`onOneServer`) dùng chung giữa node. Một node không bắt buộc; có Redis thì nên dùng cho `PULSE_INGEST_DRIVER` |
 | Scheduler | ✅ | Cron mỗi phút `php artisan schedule:run` — §6 |
 | Object storage S3-compatible | Khuyến nghị | Ảnh catalog (`VANI_MEDIA_DISK=s3`) + bucket backup riêng |
 | Node.js | Chỉ lúc build | `npm ci && npm run build` trên CI, không cần trên server |
@@ -39,7 +39,8 @@ Bắt đầu từ `.env.example`, đổi/thêm các giá trị sau. **Sau khi `c
 | `LOG_LEVEL` | `info` (hoặc `warning`) | |
 | `LOG_STACK` | `json` | Mỗi dòng log một JSON có `extra.correlation_id` — đẩy vào hệ thu log, lọc theo một luồng đặt hàng |
 | `DB_*` | User riêng, chỉ quyền trên DB của app | |
-| `CACHE_STORE` / `SESSION_DRIVER` / `QUEUE_CONNECTION` | `redis` / `redis` / `redis` | Nhiều web node dùng chung; Horizon cần queue Redis |
+| `VANI_WEB_NODES` | `1` (mặc định) hoặc số node | [ADR-052](../19-adr/ADR-052-sme-load-targets.md). `vani:security:check` và `vani:production:check` kiểm queue/cache/session theo số này |
+| `CACHE_STORE` / `SESSION_DRIVER` / `QUEUE_CONNECTION` | Một node: `database` / `database` / `database` (`file` cũng được cho cache/session). Nhiều node: `redis` / `redis` / `redis` | Một node: `sync` (job chạy trong request) và `array` (không giữ gì giữa request) bị cảnh báo. Nhiều node cần store dùng chung; Horizon cần queue Redis |
 | `PULSE_INGEST_DRIVER` | `redis` | Mặc định `storage` ghi Pulse thẳng vào MySQL ở **mỗi request** (cả lượt trúng cache trang): các request chờ khoá dòng `pulse_aggregates` của nhau — thử tải trang chủ trúng cache 97 req/s so với ~650 req/s khi ingest qua Redis (0.5.124). Scheduler chạy `vani:pulse:digest` mỗi phút để đưa số liệu vào DB, không cần thêm tiến trình `pulse:work`; dashboard Pulse chậm tối đa ~1 phút. `vani:production:check` cảnh báo khi chưa đặt |
 | `SESSION_SECURE_COOKIE` | `true` | Cookie chỉ gửi qua HTTPS |
 | `VANI_TRUSTED_PROXIES` | IP/CIDR của load balancer/CDN, hoặc `*` nếu app chỉ nhận traffic qua LB | Thiếu → IP khách là IP của LB (allowlist Admin, giới hạn OTP sai) và app không biết request là HTTPS |
@@ -144,8 +145,8 @@ php artisan vani:production:check       # mã thoát 1 → dừng deploy và xem
 
 ln -sfn releases/<mới> current          # chuyển traffic
 sudo systemctl reload php8.4-fpm        # xoá OPcache của bản cũ
-php artisan horizon:terminate           # supervisor khởi động lại Horizon với mã mới
-# Sau khi Horizon khởi động lại, kiểm tra từ release đang phục vụ:
+php artisan horizon:terminate           # nhiều node (Horizon); một node: php artisan queue:restart
+# Sau khi worker khởi động lại, kiểm tra từ release đang phục vụ (queue_worker: Horizon chạy, hoặc job queue database không chờ quá VANI_ALERT_QUEUE_WAIT):
 php artisan vani:production:check --runtime
 curl -fsS -H "X-Health-Token: $TOKEN" https://ten-mien/health
 ```
@@ -155,8 +156,8 @@ curl -fsS -H "X-Health-Token: $TOKEN" https://ten-mien/health
 > **Bản 0.3.42 thêm plugin hệ thống `vani.phone-vn`** (luật SĐT Việt Nam). Deploy phải chạy `vani:install` (đã có ở bước trên): thiếu plugin này Core chỉ nhận số dạng `+84…` → khách nhập `0912…` bị từ chối ở checkout/OTP. `vani:plugin:doctor` báo `bundled_not_installed` khi còn thiếu.
 
 1. **Plugin chỉ được nạp từ `bootstrap/cache/vanishop-plugins.php`.** File này ghi khi install/enable/disable, nên một release mới (thư mục release mới) chưa có nó → **không plugin nào được nạp**: mất COD, cổng thanh toán, phí giao, thuế… mà không báo lỗi lúc boot. `php artisan optimize` đã gồm `vani:plugin:cache` (dựng lại từ DB, và publish tài nguyên tĩnh của plugin sang `public/plugins/` — thư mục này không nằm trong git, mỗi release tự sinh); có thể chạy riêng `php artisan vani:plugin:cache`. `optimize:clear` **không** xoá file này. Không xoá thủ công `bootstrap/cache/vanishop-plugins.php` trên server đang chạy.
-2. **Đổi `.env` phải chạy lại `php artisan optimize`** (config đã cache); sau đó reload PHP-FPM và `horizon:terminate`.
-3. **Queue worker giữ mã cũ trong bộ nhớ**: luôn `php artisan horizon:terminate` sau khi chuyển `current`, nếu không job sẽ chạy code cũ với schema mới.
+2. **Đổi `.env` phải chạy lại `php artisan optimize`** (config đã cache); sau đó reload PHP-FPM và `horizon:terminate` (một node: `queue:restart`).
+3. **Queue worker giữ mã cũ trong bộ nhớ**: luôn `php artisan horizon:terminate` (một node: `php artisan queue:restart`) sau khi chuyển `current`, nếu không job sẽ chạy code cũ với schema mới.
 4. **Migration chạy TRƯỚC khi chuyển traffic** nên bản cũ phải chạy được với schema mới: thêm cột nullable/bảng mới trước, xoá cột ở release sau (expand/contract). Không đổi tên cột trong một bước.
 5. **Plugin có migration riêng**: `migrate` không chạy migration plugin. Nâng code plugin xong phải `vani:plugin:upgrade <id>`; `vani:plugin:doctor` liệt kê plugin cần nâng và trả mã thoát 1 khi có lỗi — dùng làm cổng chặn deploy.
 6. **Scheduler chỉ chạy trên một server** (`onOneServer`, cần cache dùng chung `CACHE_STORE=redis` hoặc `database`). Cron có thể đặt trên mọi node nhưng cache phải chung, không thì lệnh chạy trùng. Deploy không cần khởi động lại cron (§6).
@@ -170,7 +171,23 @@ curl -fsS -H "X-Health-Token: $TOKEN" https://ten-mien/health
 
 ## 6. Tiến trình nền
 
-**Horizon** (supervisor):
+**Queue worker một web node** (`QUEUE_CONNECTION=database`, supervisor):
+
+```ini
+[program:vanishop-queue]
+command=php /var/www/vanishop/current/artisan queue:work database --queue=notifications,fulfillment,default,catalog-sync --sleep=3 --tries=3 --timeout=80 --max-time=3600
+user=www-data
+numprocs=2
+process_name=%(program_name)s_%(process_num)02d
+autostart=true
+autorestart=true
+stopwaitsecs=120
+stdout_logfile=/var/www/vanishop/shared/storage/logs/queue.log
+```
+
+`--timeout` phải nhỏ hơn `retry_after` của connection `database` (90 giây, `DB_QUEUE_RETRY_AFTER`), nếu không job chạy lâu bị worker khác nhận lại. Sau deploy: `php artisan queue:restart` (worker thoát sau job đang chạy, supervisor khởi động lại với mã mới). Worker chết thì cảnh báo `queue.wait` báo khi job chờ quá `VANI_ALERT_QUEUE_WAIT` (mặc định 120 giây).
+
+**Horizon — nhiều web node** (supervisor):
 
 ```ini
 [program:vanishop-horizon]
@@ -182,7 +199,7 @@ stopwaitsecs=120
 stdout_logfile=/var/www/vanishop/shared/storage/logs/horizon.log
 ```
 
-Queue đang dùng: `notifications`, `fulfillment`, `default`, `search` (`config/horizon.php`, production tối đa 10 process). Dashboard: `/{đường dẫn Admin}/system/horizon` (quyền `system.monitor`).
+Queue đang dùng: `notifications`, `fulfillment`, `default`, `catalog-sync` (`config/horizon.php`, production tối đa 10 process). Dashboard: `/{đường dẫn Admin}/system/horizon` (quyền `system.monitor`).
 
 **Scheduler** (cron của hệ điều hành, mỗi phút chạy `schedule:run`)
 
@@ -315,4 +332,4 @@ Sự cố thường gặp:
 
 - **Cảnh báo tự động** đã có (0.3.30, [observability §7.1](../16-observability/observability.md)): email tới `VANI_ALERT_EMAILS`, thêm Telegram/Slack/Zalo bằng plugin `AlertChannel`. Vẫn cần dịch vụ giám sát ngoài gọi `/health` mỗi 1–5 phút, vì khi scheduler/server chết thì không còn gì tự gửi cảnh báo. Chưa có gọi điện on-call.
 - Tracing, Prometheus/Grafana chưa có ([observability](../16-observability/observability.md)).
-- Một web node là cấu hình đã kiểm chứng; nhiều node cần Redis dùng chung, media trên S3 và cân nhắc CDN trước `/cache/`.
+- Một web node là cấu hình đã kiểm chứng và là cấu hình mở bán SME ([ADR-052](../19-adr/ADR-052-sme-load-targets.md)); nhiều node cần Redis dùng chung (`VANI_WEB_NODES` > 1), media trên S3 và cân nhắc CDN trước `/cache/`.

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Observability\HealthCheck;
+use App\Observability\QueueWait;
 use Closure;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
@@ -16,7 +17,7 @@ use Throwable;
 final class ProductionCheckCommand extends Command
 {
     protected $signature = 'vani:production:check
-        {--runtime : Kiểm tra thêm scheduler, outbox và Horizon sau khi khởi động worker}
+        {--runtime : Kiểm tra thêm scheduler, outbox và queue worker (Horizon hoặc queue:work) sau khi khởi động worker}
         {--json : In kết quả dạng JSON}';
 
     protected $description = 'Kiểm tra mức sẵn sàng kỹ thuật của bản phát hành production';
@@ -47,7 +48,7 @@ final class ProductionCheckCommand extends Command
         }
 
         if ($runtime) {
-            $checks['horizon'] = $this->probe($this->horizon(...));
+            $checks['queue_worker'] = $this->probe($this->queueWorker(...));
         }
 
         $statuses = array_column($checks, 'status');
@@ -110,8 +111,9 @@ final class ProductionCheckCommand extends Command
     }
 
     /**
-     * Cache trang (ADR-051) cần store dùng chung: store `file`/`array` thì mỗi server một bản cache và lô xoá chỉ đổi phiên
-     * bản tag trên server chạy scheduler — server khác phục vụ trang cũ tới hết hạn (1 giờ).
+     * Cache trang (ADR-051): nhiều server cần store dùng chung — store `file` thì mỗi server một bản cache và lô xoá chỉ đổi
+     * phiên bản tag trên server chạy scheduler, server khác phục vụ trang cũ tới hết hạn (1 giờ). Một server (ADR-052) dùng
+     * `file` được; `array` không giữ gì giữa các request.
      *
      * @return array{status: string, detail: string}
      */
@@ -122,8 +124,10 @@ final class ProductionCheckCommand extends Command
         }
         $driver = (string) config('cache.stores.'.config('cache.default').'.driver');
 
-        return in_array($driver, ['file', 'array'], true)
-            ? ['status' => 'warning', 'detail' => "Cache trang dùng store {$driver}: chỉ đúng khi chạy một server. Nhiều server cần CACHE_STORE=redis hoặc database."]
+        $unshared = (int) config('vanishop.deployment.web_nodes', 1) > 1 ? ['file', 'array'] : ['array'];
+
+        return in_array($driver, $unshared, true)
+            ? ['status' => 'warning', 'detail' => "Cache trang dùng store {$driver}: {$driver} không dùng chung giữa server (VANI_WEB_NODES > 1) hoặc không giữ giữa các request (array). Dùng CACHE_STORE=redis hoặc database."]
             : $this->passed();
     }
 
@@ -142,16 +146,34 @@ final class ProductionCheckCommand extends Command
         return ['status' => 'warning', 'detail' => 'Pulse ghi thẳng DB ở mỗi request. Đặt PULSE_INGEST_DRIVER=redis (scheduler chạy vani:pulse:digest mỗi phút).'];
     }
 
-    /** @return array{status: string, detail: string} */
-    private function horizon(): array
+    /**
+     * Queue worker theo số web node (ADR-052): `redis` cần Horizon đang chạy; `database` (một web node, supervisor
+     * `queue:work`) không có trạng thái worker để hỏi nên kiểm job sẵn sàng không chờ quá ngưỡng cảnh báo.
+     *
+     * @return array{status: string, detail: string}
+     */
+    private function queueWorker(): array
     {
-        if (config('queue.default') !== 'redis') {
-            return ['status' => 'fail', 'detail' => 'Horizon cần QUEUE_CONNECTION=redis.'];
-        }
+        $queues = app(QueueWait::class);
 
-        return $this->callSilently('horizon:status') === self::SUCCESS
+        return match ($queues->driver()) {
+            'redis' => $this->callSilently('horizon:status') === self::SUCCESS
+                ? $this->passed()
+                : ['status' => 'fail', 'detail' => 'Horizon chưa chạy hoặc đang tạm dừng. Xem horizon:status.'],
+            'database' => $this->databaseWorker($queues),
+            default => ['status' => 'fail', 'detail' => 'Cần QUEUE_CONNECTION=database (một web node, supervisor queue:work) hoặc redis (Horizon).'],
+        };
+    }
+
+    /** @return array{status: string, detail: string} */
+    private function databaseWorker(QueueWait $queues): array
+    {
+        $limit = (int) config('vanishop.alerts.queue_wait_seconds');
+        $slow = array_filter($queues->seconds(), fn (int $seconds): bool => $seconds > $limit);
+
+        return $slow === []
             ? $this->passed()
-            : ['status' => 'fail', 'detail' => 'Horizon chưa chạy hoặc đang tạm dừng. Xem horizon:status.'];
+            : ['status' => 'fail', 'detail' => 'Job chờ quá '.$limit.'s ('.implode(', ', array_keys($slow)).'): queue:work chưa chạy hoặc chưa queue:restart sau deploy.'];
     }
 
     /**

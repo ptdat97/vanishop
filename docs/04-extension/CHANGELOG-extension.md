@@ -6,6 +6,12 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.135 — 2026-12-03 · Extension API 1.65.0 (không đổi)
+
+- [ADR-052](../19-adr/ADR-052-sme-load-targets.md) Accepted: cấu hình `vanishop.deployment.web_nodes` (`VANI_WEB_NODES`, mặc định 1). Một node: `vani:security:check` không khuyên Redis cho queue/cache/session, chỉ cảnh báo `QUEUE_CONNECTION=sync`, `CACHE_STORE=array`, `SESSION_DRIVER=array`; `vani:production:check` cảnh báo cache trang chỉ khi store `array`. Nhiều node: giữ các cảnh báo khuyên Redis như trước.
+- `vani:production:check --runtime`: kiểm tra `horizon` đổi tên thành `queue_worker`. Queue `redis` vẫn yêu cầu Horizon đang chạy; queue `database` đạt khi không job sẵn sàng nào chờ quá `VANI_ALERT_QUEUE_WAIT` (trước đó mọi queue khác `redis` đều fail, chặn deploy một node). Script deploy đọc khoá `checks.horizon` từ `--json` phải đổi sang `checks.queue_worker`.
+- Cảnh báo `queue.wait` đo cả queue `database` (job sẵn sàng lâu nhất chưa worker nhận) qua `App\Observability\QueueWait`; trước đó chỉ chạy với Redis/Horizon nên worker `queue:work` chết không ai được báo.
+
 ## 0.5.134 — 2026-12-02 · Extension API 1.65.0 (không đổi)
 
 - `window.vani.request(method, url, data, options)` (theme vani-base) nhận thêm `options`: `as` (`'json'` | `'text'`), `signal`, `timeout`, `headers`, `keepalive`, `redirect`, `csrf: false`; GET nhận `data` làm query string; tự gắn `X-Vani-Locale`. Lỗi HTTP chỉ đọc JSON khi phản hồi là JSON. Không dùng axios (đánh giá: +13–14 KB gzip, gần gấp đôi JS storefront, không hỗ trợ `keepalive`). Hợp đồng: [storefront §5](../14-storefront/storefront.md).

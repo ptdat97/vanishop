@@ -55,6 +55,30 @@ it('vani:security:check: MAIL_MAILER=log nhưng đã đặt SMTP ở Admin → C
     $this->artisan('vani:security:check')->doesntExpectOutputToContain('Email không gửi thật')->assertSuccessful();
 });
 
+it('vani:security:check: một web node (ADR-052) không khuyên Redis cho queue/cache/session database; nhiều node thì khuyên', function () {
+    app()->detectEnvironment(fn () => 'production');
+    config([
+        'app.debug' => false, 'app.key' => 'base64:'.base64_encode(random_bytes(32)), 'app.url' => 'https://shop.vn', 'session.secure' => true,
+        'vanishop.admin.path' => 'quan-tri-x9', 'mail.mailers.vani.fallback' => 'smtp', 'vanishop.plugins.safe_mode' => false, 'vanishop.customer.otp.log_sender' => false,
+        'queue.default' => 'database', 'cache.default' => 'database', 'session.driver' => 'database', 'vanishop.deployment.web_nodes' => 1,
+    ]);
+    $this->artisan('vani:security:check')->doesntExpectOutputToContain('redis')->assertSuccessful();
+
+    config(['queue.default' => 'sync', 'cache.default' => 'array', 'session.driver' => 'array']);
+    $this->artisan('vani:security:check')
+        ->expectsOutputToContain('QUEUE_CONNECTION=sync')
+        ->expectsOutputToContain('CACHE_STORE=array')
+        ->expectsOutputToContain('SESSION_DRIVER=array')
+        ->assertSuccessful();
+
+    config(['queue.default' => 'database', 'cache.default' => 'database', 'session.driver' => 'file', 'vanishop.deployment.web_nodes' => 2]);
+    $this->artisan('vani:security:check')
+        ->expectsOutputToContain('QUEUE_CONNECTION nên là redis (Horizon) khi chạy nhiều web node')
+        ->expectsOutputToContain('CACHE_STORE nên là redis khi chạy nhiều web node')
+        ->expectsOutputToContain('SESSION_DRIVER nên là redis khi chạy nhiều web node')
+        ->assertSuccessful();
+});
+
 it('IP máy load test bỏ qua rate limit storefront ngoài production; ở production vẫn bị giới hạn', function () {
     config(['vanishop.load_test.bypass_ips' => ['10.0.0.9']]);
     $track = fn (string $ip) => $this->withServerVariables(['REMOTE_ADDR' => $ip])->getJson('/api/storefront/v1/orders/track?number=X&phone=0912345678');

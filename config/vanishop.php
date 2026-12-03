@@ -6,7 +6,7 @@ return [
     /*
     | Phiên bản Core — plugin khai báo "requires.vanishop" dựa trên giá trị này (semver).
     */
-    'version' => '0.5.134',
+    'version' => '0.5.135',
 
     /*
     | Version API cho plugin (ADR-048) — tách khỏi version Core: chỉ tăng khi bề mặt trong plugin-api.snapshot đổi
@@ -131,6 +131,12 @@ return [
     // Proxy tin cậy (load balancer/CDN đứng trước app): IP/CIDR phân tách dấu phẩy, hoặc '*' khi app chỉ nhận
     // traffic qua LB. Trống = không tin X-Forwarded-* (IP khách, HTTPS sẽ sai nếu có LB).
     'trusted_proxies' => env('VANI_TRUSTED_PROXIES', ''),
+
+    // Số web node phục vụ cửa hàng (ADR-052): 1 = cấu hình SME, queue/cache/session dùng database hoặc file là đủ;
+    // > 1 thì vani:security:check yêu cầu Redis dùng chung (production §12).
+    'deployment' => [
+        'web_nodes' => max(1, (int) env('VANI_WEB_NODES', 1)),
+    ],
 
     // Cảnh báo tự động (vani:alerts:check mỗi phút, observability §7). Kênh mặc định: email; plugin thêm kênh khác.
     'alerts' => [

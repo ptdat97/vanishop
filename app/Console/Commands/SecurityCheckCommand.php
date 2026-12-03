@@ -63,13 +63,38 @@ final class SecurityCheckCommand extends Command
             ['warning', 'VANI_ADMIN_IP_ALLOWLIST trống — mọi IP vào được trang đăng nhập Admin', (array) config('vanishop.admin.ip_allowlist') === []],
             ['warning', 'VANI_HEALTH_TOKEN trống — /health không trả chi tiết cho giám sát', (string) config('vanishop.health.token') === ''],
             ['warning', 'VANI_TRUSTED_PROXIES trống — sau LB/CDN, IP khách và HTTPS sẽ sai', trim((string) config('vanishop.trusted_proxies')) === ''],
-            ['warning', 'QUEUE_CONNECTION nên là redis (Horizon) ở production', in_array((string) config('queue.default'), ['sync', 'database'], true)],
-            ['warning', 'CACHE_STORE nên là redis (dùng chung giữa server, khoá scheduler onOneServer)', in_array((string) config('cache.default'), ['file', 'array', 'database'], true)],
-            ['warning', 'SESSION_DRIVER nên là redis (nhiều web node)', in_array((string) config('session.driver'), ['file', 'array'], true)],
+            ...$this->storeChecks(),
             ['warning', 'Backup chỉ lưu trên disk local — đặt VANI_BACKUP_DISKS=s3_backup (bucket riêng, khác vùng)', array_diff((array) config('backup.backup.destination.disks'), ['local']) === []],
             ['warning', 'VANI_ALERT_EMAILS trống — cảnh báo tự động chỉ ghi log', (array) config('vanishop.alerts.mail_to') === []],
             ['warning', 'VANI_HOOKS_STRICT đang bật — lỗi kiểu dữ liệu của hook sẽ ném exception thay vì ghi log', (bool) config('vanishop.hooks.strict')],
             ...$this->redisChecks(),
+        ];
+    }
+
+    /**
+     * Queue, cache, session theo số web node (ADR-052): một node dùng database/file là đủ, chỉ cảnh báo store không giữ
+     * dữ liệu giữa các request; nhiều node cần Redis dùng chung.
+     *
+     * @return list<array{0: 'error'|'warning', 1: string, 2: bool}>
+     */
+    private function storeChecks(): array
+    {
+        $queue = (string) config('queue.default');
+        $cache = (string) config('cache.default');
+        $session = (string) config('session.driver');
+
+        if ((int) config('vanishop.deployment.web_nodes', 1) > 1) {
+            return [
+                ['warning', 'QUEUE_CONNECTION nên là redis (Horizon) khi chạy nhiều web node', in_array($queue, ['sync', 'database'], true)],
+                ['warning', 'CACHE_STORE nên là redis khi chạy nhiều web node (dùng chung giữa server, khoá scheduler onOneServer)', in_array($cache, ['file', 'array', 'database'], true)],
+                ['warning', 'SESSION_DRIVER nên là redis khi chạy nhiều web node', in_array($session, ['file', 'array'], true)],
+            ];
+        }
+
+        return [
+            ['warning', 'QUEUE_CONNECTION=sync chạy job ngay trong request (gửi email, xử lý sau đặt đơn) — dùng database', $queue === 'sync'],
+            ['warning', 'CACHE_STORE=array không giữ cache giữa các request (cache trang, giới hạn tần suất, khoá) — dùng database hoặc file', $cache === 'array'],
+            ['warning', 'SESSION_DRIVER=array không giữ phiên đăng nhập — dùng database hoặc file', $session === 'array'],
         ];
     }
 

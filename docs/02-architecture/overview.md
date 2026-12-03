@@ -137,9 +137,9 @@ sequenceDiagram
 
 | Thuộc tính | Mục tiêu |
 |---|---|
-| Khả dụng | 99,9%/tháng cho storefront và checkout (giai đoạn SME một node: 99,5% — [ADR-052](../19-adr/ADR-052-sme-load-targets.md), Proposed) |
+| Khả dụng | 99,9%/tháng cho storefront và checkout (giai đoạn SME một node: 99,5% — [ADR-052](../19-adr/ADR-052-sme-load-targets.md)) |
 | Hiệu năng | Storefront TTFB P95 < 300 ms (cache nóng); API P95 < 200 ms (không tính cổng ngoài) |
-| Tải | 500 đơn/phút giờ cao điểm; 5.000 req/s qua CDN — mục tiêu khi mở rộng; giai đoạn mở bán SME đo theo [ADR-052](../19-adr/ADR-052-sme-load-targets.md) (Proposed) |
+| Tải | 500 đơn/phút giờ cao điểm; 5.000 req/s qua CDN — mục tiêu khi mở rộng; giai đoạn mở bán SME đo theo [ADR-052](../19-adr/ADR-052-sme-load-targets.md) |
 | Nhất quán tồn | 0 oversell do race condition ([inventory](../08-inventory/inventory.md)) |
 | Mở rộng | Thêm brand = dữ liệu catalog, không cần deploy; thêm capability bằng plugin, không sửa Core |
 | Quan sát | Mọi flow truy vết được bằng correlation id ([observability](../16-observability/observability.md)) |
