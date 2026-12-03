@@ -49,6 +49,7 @@
 |---|---|
 | Mới vào dự án, cần mental model | [overview](02-architecture/overview.md) → [system-map](02-architecture/system-map.md) |
 | Cần biết **hệ thống đang là gì** ở mức mã nguồn (bề mặt, module, middleware, lịch chạy) | [system-map](02-architecture/system-map.md), [request-lifecycle](02-architecture/request-lifecycle.md) |
+| Module nào làm tính năng gì: màn hình Admin, trang/endpoint storefront, lệnh, lịch chạy, event giữa module | [module-features](00-overview/module-features.md) |
 | Mô hình một cửa hàng; brand là dữ liệu Catalog | [ADR-028](19-adr/ADR-028-single-store-brand-as-catalog.md) |
 | Muốn biết **vì sao** làm thế này | [19-adr](19-adr/README.md) |
 | Đang viết plugin, cần **chữ ký chính xác + checklist** | [05-plugin/contracts](05-plugin/contracts/README.md) |
@@ -63,7 +64,7 @@
 
 | Thư mục | Tài liệu |
 |---|---|
-| **00-overview** | [vision](00-overview/vision.md) · [status](00-overview/status.md) · [glossary](00-overview/glossary.md) |
+| **00-overview** | [vision](00-overview/vision.md) · [status](00-overview/status.md) · [module-features](00-overview/module-features.md) · [glossary](00-overview/glossary.md) |
 | **01-principles** | [architecture-rules](01-principles/architecture-rules.md) · [clean-room-license](01-principles/clean-room-license.md) · [coding-conventions](01-principles/coding-conventions.md) |
 | **02-architecture** | [overview](02-architecture/overview.md) · [system-map](02-architecture/system-map.md) · [request-lifecycle](02-architecture/request-lifecycle.md) · [bounded-contexts](02-architecture/bounded-contexts.md) · [commerce-kernel](02-architecture/commerce-kernel.md) · [money](02-architecture/money.md) · [consistency](02-architecture/consistency.md) · [reference-comparison](02-architecture/reference-comparison.md) |
 | **03-domains** | [catalog-pricing](03-domains/catalog-pricing.md) · [customer](03-domains/customer.md) · [cart-checkout](03-domains/cart-checkout.md) · [variant-matrix](03-domains/variant-matrix.md) · [promotion](03-domains/promotion.md) · [notification](03-domains/notification.md) · [vietnam-localization](03-domains/vietnam-localization.md) |

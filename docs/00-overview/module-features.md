@@ -1,0 +1,288 @@
+# Tính năng theo module
+
+> Trạng thái: **Implemented** — tài liệu mô tả code, đối chiếu tại commit `2307c52f` (2026-12-02), Core `0.5.134`. Liệt kê **tính năng người dùng thấy được** của 18 module trong `modules/`: màn hình Admin, trang/endpoint storefront, lệnh Artisan, job theo lịch và phản ứng với event của module khác. Contract, bảng sở hữu và bất biến nằm ở `modules/<Tên>/README.md`; nghiệp vụ chi tiết ở tài liệu domain được dẫn link trong từng mục. Mức hoàn thiện tổng hợp: [status](status.md).
+
+## Cách đọc và đếm lại
+
+| Số liệu | Giá trị | Lệnh đếm lại |
+|---|---|---|
+| Module Core | 18 | `ls modules` hoặc `config/modules.php` |
+| Route (không tính vendor, gồm route plugin đang bật) | 514 | `php artisan route:list --except-vendor --json` |
+| Route thuộc module Core | 434 | nhóm theo namespace `Modules\<Tên>\` của `action` |
+| Job theo lịch | 30 (gồm backup, Horizon, metrics) | `php artisan schedule:list` |
+| Plugin trong `custom/plugin/` | 32 (môi trường dev lúc rà soát: 16 bật, 16 chỉ discovered) | `php artisan vani:plugin:list` |
+
+- "Admin" = trang Inertia dưới `/{đường dẫn Admin}` (mặc định `admin`, đổi được — [ADR-020](../19-adr/ADR-020-admin-path-no-2fa.md)). Đường dẫn ghi tương đối, bỏ tiền tố `admin/`.
+- "Storefront" = cặp trang Blade SSR tiếng Việt + endpoint `/api/storefront/v1` dùng chung use-case ([ADR-044](../19-adr/ADR-044-storefront-api-first.md)). Route storefront do module **Storefront** khai báo, nghiệp vụ nằm ở module được ghi trong cột.
+- Tính năng của plugin (CMS, wishlist, combo, lookbook, kho nhiều nơi…) **không** nằm ở đây — xem [plugin-catalog](../05-plugin/plugin-catalog.md).
+
+## Bản đồ nhanh
+
+| Vòng | Module | Tính năng chính | Admin | Storefront / API | Tài liệu |
+|---|---|---|---|---|---|
+| 0 | Shared | Tiền, idempotency, số thứ tự, page cache | — | — | [money](../02-architecture/money.md) |
+| 0 | Tenancy | Cửa hàng, pháp nhân, cấu hình namespace | (qua Extension → Cài đặt) | `GET /store` | [ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md) |
+| 0 | Identity | Nhân viên, vai trò, đăng nhập Admin, audit | 29 route | — | [security](../15-security/security.md) |
+| 0 | Extension | Plugin, hook, cài đặt, báo cáo, widget | 21 route | — | [extension-model](../04-extension/extension-model.md) |
+| 1 | Catalog | Sản phẩm, biến thể, danh mục, bộ sưu tập, media | 81 route | sản phẩm, danh mục, thương hiệu, tìm kiếm | [catalog-pricing](../03-domains/catalog-pricing.md) |
+| 1 | Pricing | Bảng giá, giá hàng loạt, hạn mức giá | 23 route | giá thành viên | [catalog-pricing](../03-domains/catalog-pricing.md) |
+| 1 | Inventory | Tồn kho, giữ hàng, phiếu nhập, kiểm kê | 29 route | tồn bán được trên PDP | [inventory](../08-inventory/inventory.md) |
+| 1 | Promotion | Khuyến mãi, mã giảm giá, chiến dịch | 17 route | áp mã vào giỏ | [promotion](../03-domains/promotion.md) |
+| 1 | Cart | Giỏ theo token, gộp giỏ, giỏ bỏ quên | — | giỏ hàng | [cart-checkout](../03-domains/cart-checkout.md) |
+| 1 | Checkout | Báo giá, đặt hàng idempotent, đơn thay thế, tạo đơn hộ | 5 route | thanh toán | [cart-checkout](../03-domains/cart-checkout.md) |
+| 1 | Customer | Tài khoản, địa chỉ, consent, nhóm, gộp/ẩn danh | 10 route | 25 endpoint `auth`/`me` + trang tài khoản | [customer](../03-domains/customer.md) |
+| 1 | Ordering | Đơn hàng, máy trạng thái, xác nhận, huỷ, in phiếu | 18 route | xem/huỷ/tra cứu đơn | [order](../09-order/order.md) |
+| 1 | Payment | Khoản thanh toán, callback cổng, hoàn tiền, đối soát | 10 route | thanh toán lại, trạng thái | [payment](../10-payment/payment.md) |
+| 1 | Fulfillment | Vận đơn, đẩy lên hãng, webhook, đối soát COD | 15 route | webhook hãng | [fulfillment](../09-order/fulfillment.md) |
+| 1 | Returns | Đổi/trả, duyệt, nhận hàng, hoàn tiền, đổi hàng | 16 route | gửi/huỷ yêu cầu, ảnh | [order §7](../09-order/order.md#7-returns-rma) |
+| 1 | Notification | Mẫu tin, gửi bất đồng bộ, nhật ký, email thử | 6 route | — | [notification](../03-domains/notification.md) |
+| 1 | Integration | Outbox/inbox, event feed, webhook, API v1 (đóng băng) | 3 route | 5 endpoint `/api/integration/v1` | [integration-platform](../11-integration/integration-platform.md) |
+| 1 | Storefront | Trang SSR, theme, menu, Builder trang chủ, SEO, page cache | 15 route | 102 route (SSR + API) | [storefront](../14-storefront/storefront.md) |
+
+## Vòng 0 — Microkernel
+
+### Shared
+
+| Nhóm | Tính năng |
+|---|---|
+| Kiểu dữ liệu | `Money` (số nguyên minor unit, không float — R16), ngữ cảnh request/actor (`CurrentContext`), số thứ tự (`number_sequences`, dùng cho số đơn) |
+| Idempotency | `IdempotencyStore` lưu response theo key; cùng key khác body → xung đột. Dùng cho đặt hàng, gửi đổi/trả |
+| Page cache | Gắn tag theo trang, tăng version tag theo lô (`BatchedPageCacheInvalidator`) |
+| Điểm mở rộng trung lập thị trường | `PhoneNumberPolicy`, `AddressDirectory`, `AlertChannel` (plugin `vani.phone-vn`, `vani.provinces-vn` lấp chỗ) |
+| Lệnh / lịch | `vani:idempotency:prune` (mỗi giờ), `vani:page-cache:invalidate` (mỗi phút) |
+
+### Tenancy
+
+- Một cửa hàng, một người bán; pháp nhân (`legal_entities`) cho thông tin xuất hoá đơn/chứng từ.
+- `Settings` đọc cấu hình theo namespace (core + plugin), mặc định ở `config/vanishop.php`; giao diện sửa nằm ở Extension → Cài đặt.
+- Storefront đọc hồ sơ cửa hàng qua `GET /api/storefront/v1/store`.
+
+### Identity
+
+| Nhóm | Tính năng | Route / lệnh |
+|---|---|---|
+| Đăng nhập Admin | Đăng nhập/đăng xuất, quên & đặt lại mật khẩu, nhận lời mời | `login`, `quen-mat-khau`, `dat-lai-mat-khau/{token}`, `loi-moi/{token}` |
+| Hồ sơ nhân viên | Sửa hồ sơ, đổi mật khẩu, chọn ngôn ngữ Admin | `ho-so`, `ho-so/mat-khau`, `ngon-ngu` |
+| Nhân viên | Mời, sửa, khoá/mở khoá, gửi lại lời mời | `staff`, `staff/{staff}/lock|unlock|resend-invite` |
+| Vai trò (RBAC) | CRUD vai trò, vai trò mẫu cho 4 team, quyền theo nhóm/plugin, quyền `customers.pii` che liên hệ khách | `staff/roles` |
+| Bảo mật | Đổi đường dẫn Admin | `security/admin-path`, `vani:admin-path` |
+| Audit | Nhật ký chỉ thêm; lưu trữ dòng cũ sang `audit_logs_archive` | `vani:audit:archive` (21:30 hằng ngày) |
+| Khởi tạo | Tạo Owner, đặt lại mật khẩu nhân viên từ CLI | `vani:staff:create-owner`, `vani:staff:reset-password` |
+
+### Extension
+
+| Nhóm | Tính năng | Route / lệnh |
+|---|---|---|
+| Quản lý plugin | Danh sách, chi tiết, cài/bật/tắt/nâng cấp/gỡ, thao tác hàng loạt, trang cài đặt plugin (secret mã hoá), icon | `plugins`, `plugins/{plugin}/install|enable|disable|upgrade|uninstall|settings`, `plugins/bulk` |
+| CLI plugin | Cài, bật, tắt, gỡ, nâng cấp, seed, cache manifest, chẩn đoán, liệt kê hook, kiểm tra sức khoẻ | `vani:plugin:*`, `vani:flows`, `vani:install` |
+| Cài đặt | "Cài đặt hệ thống" theo nhóm + "Cài đặt Plugin", xoá cache | `settings`, `settings/system/{group}`, `settings/{namespace}`, `settings/cache/clear` |
+| Báo cáo | Khung báo cáo do plugin cung cấp (`ReportProvider`), xem + xuất file | `reports`, `reports/{key}`, `reports/{key}/export` |
+| Mở rộng Admin | Nút hành động/công cụ của plugin trên tài nguyên Core, widget dashboard, menu Admin, trang tài khoản khách của plugin | `extensions/{resource}/actions|tools/{plugin}/{key}` |
+| An toàn | Circuit breaker khi plugin lỗi, plugin không tương thích `requires.*` không được nạp, xả dần plugin bị tắt | `vani:plugin:health` (15 phút), `vani:plugin:finish-draining` (5 phút) |
+
+## Vòng 1 — Commerce Core
+
+### Catalog
+
+| Nhóm | Tính năng | Route Admin (`catalog/…`, `media/…`) |
+|---|---|---|
+| Sản phẩm | CRUD, nhân bản, sửa hàng loạt (trạng thái, phân loại, trường), xoá hàng loạt, lấy danh sách id theo bộ lọc | `products`, `products/bulk-*`, `products/{product}/duplicate`, `products/ids` |
+| Biến thể | 1–3 trục tuỳ chọn (option type/value), đổi sản phẩm đơn ⇄ có biến thể giữ id SKU; SKU đã có dữ liệu không xoá được | `option-types`, `option-types/{id}/values` |
+| Ảnh & video | Ảnh theo biến thể (tải lên, chọn từ thư viện, sao chép, sắp xếp), gán ảnh, video sản phẩm (driver plugin, ví dụ YouTube) | `products/{product}/variants/{variant}/images*`, `products/{product}/videos*` |
+| Liên kết sản phẩm | Loại liên kết (mua kèm, tương tự…), nhóm sản phẩm liên kết | `link-types`, `products/{product}/links` |
+| Phân loại | Danh mục (cây, đa ngôn ngữ), thương hiệu, thuộc tính + giá trị, bộ sưu tập thủ công/theo luật (xem trước) | `categories`, `brands`, `attributes`, `collections`, `collections/preview` |
+| Bộ lọc storefront | Chọn thuộc tính/tuỳ chọn làm facet | `filters` |
+| Nhập/xuất | Xuất file sản phẩm; nhập file lớn chạy nền theo lô, xem tiến độ lần chạy | `products/export`, `products/import`, `products/import/runs/{run}` |
+| Thư viện media | Thư mục, tải lên, đổi tên, di chuyển, xoá, điểm lấy nét, ảnh poster video, kích thước ảnh + xoá cache | `media`, `media/folders*`, `media/items*`, `media/sizes*` |
+| Storefront | Danh sách có facet (màu, thuộc tính, thương hiệu), PDP, danh mục, thương hiệu, bộ sưu tập, gợi ý tìm kiếm (SQL), ghi lượt xem | `GET /products`, `/products/{slug}`, `/categories*`, `/brands*`, `/collections/{slug}`, `/search/suggestions`, `POST /products/views` |
+| Ảnh động | Sinh ảnh theo kích thước khi được gọi, cache trên đĩa | `GET cache/media/{shard}/{checksum}-{size}.{ext}`, `vani:media:cache` |
+| Read model | `product_listing` + `product_facet_values` cho listing/facet; dựng lại toàn bộ | `vani:catalog:rebuild-listing` |
+| Lịch | Ghi lượt xem từ buffer (mỗi phút), gộp số liệu (21:40) | `vani:catalog:flush-views` |
+| Phản ứng event | `ProductUpdated`/`ProductArchived`/`PriceChanged`/`AvailabilityChanged` → xếp hàng xoá page cache | — |
+
+### Pricing
+
+| Nhóm | Tính năng | Route Admin (`pricing/…`) |
+|---|---|---|
+| Giá niêm yết | Một bảng `base` cho mọi SKU; sửa giá theo sản phẩm; áp giá hàng loạt có xem trước | `base-prices/{productId}`, `base-prices/bulk(/preview)` |
+| Bảng giá | Bảng sale/thành viên theo lịch + ưu tiên; CRUD, ngừng, thêm/bớt sản phẩm, ứng viên, sửa giá trong bảng, tạo bảng hàng loạt từ sản phẩm (xem trước) | `price-lists*` |
+| Nhập/xuất | Xuất/nhập file giá của một bảng | `price-lists/{id}/export|import` |
+| Lịch sử | Nhật ký đổi giá (`price_history`) | `history` |
+| Hạn mức giá | Giới hạn số lượng mua theo giá (`PriceQuotas`), trả lượt khi huỷ đơn/huỷ dòng | — |
+| Storefront | Giá thành viên cho khách đăng nhập | `GET /me/prices` |
+| Lịch | Đồng bộ giá niêm yết vào chỉ mục (20:10) | `vani:pricing:sync-list-prices` |
+| Phản ứng event | `PriceChanged` → đồng bộ giá niêm yết; `ProductDuplicated` → chép giá; `ProductListingProjected` → chỉ mục giá; `OrderCancelled`/`OrderLinesCancelled` → trả hạn mức | — |
+
+### Inventory
+
+| Nhóm | Tính năng | Route Admin (`inventory/…`) |
+|---|---|---|
+| Tồn kho | Lưới tồn theo SKU, đổi tồn một dòng/theo lô/hàng loạt, đặt kho mặc định, sửa theo kho | `stock`, `stock/batch|bulk`, `stock/default-location`, `stock/location/{location}` |
+| Nhập/xuất tồn | Xuất file, nhập file chạy nền, xem lần chạy | `stock/export`, `stock/import(/{token})`, `stock/runs/{run}` |
+| Phiếu nhập | Tạo nháp (dán dữ liệu để phân tích), sửa, huỷ, nhập kho — cộng tồn đúng một lần | `receipts*`, `receipts/parse`, `receipts/{id}/receive|cancel` |
+| Kiểm kê | Phiên kiểm, ghi số đếm theo dòng, áp chênh lệch (giữ hàng bán trong lúc đếm), huỷ | `counts*`, `counts/{id}/lines`, `counts/{id}/apply|cancel` |
+| Sổ biến động | Xem `stock_movements` (chỉ thêm) | `movements` |
+| Đối soát | Xem kết quả đối soát tồn nội bộ | `reconciliations*`, `vani:inventory:verify` (20:30) |
+| Giữ hàng | Giữ atomic khi đặt hàng, nhả khi hết hạn, chốt khi rời kho | `vani:inventory:release-expired` (mỗi phút) |
+| Đặt trước / hàng đang về | `Backorders`, `IncomingStock` cho plugin (ví dụ `vani.preorder`) | — |
+| Khác | Tạo kho mặc định, đồng bộ chỉ mục lưới tồn | `vani:inventory:ensure-location`, `vani:inventory:sync-stock-grid` |
+| Phản ứng event | `AvailabilityChanged`/`ProductListingProjected` → cập nhật tồn trên listing và chỉ mục lưới tồn | — |
+
+Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers`) là plugin `vani.warehouse` ([ADR-042](../19-adr/ADR-042-inventory-warehouse-plugins.md)); Inventory chỉ giữ event `StockTransfer*`.
+
+### Promotion
+
+| Nhóm | Tính năng | Route Admin (`promotion/…`) |
+|---|---|---|
+| Khuyến mãi | CRUD; hành động có sẵn: giảm % / số tiền theo đơn hoặc theo sản phẩm; luật và hành động thêm bằng plugin (`vani.promotion-rules`) | `promotions*` |
+| Mã giảm giá | Tạo/sửa voucher của một khuyến mãi, giới hạn lượt tổng/theo mã/theo khách | `promotions/{id}/vouchers*` |
+| Chiến dịch | Khuyến mãi + bảng giá chạy chung lịch; bật, dừng | `campaigns*`, `campaigns/{id}/activate|stop` |
+| Engine | Trần giảm (VN 50%, tính chung với giảm từ bảng giá), không làm giá âm, giải thích vì sao mã không áp được | — |
+| Storefront | Áp/bỏ mã trên giỏ | `PUT /carts/{cart}/vouchers`, `POST gio-hang/ma-giam-gia` |
+| Phản ứng event | `CustomerMerged` → gộp lượt dùng mã | — |
+
+### Cart
+
+| Nhóm | Tính năng | Route / lệnh |
+|---|---|---|
+| Giỏ hàng | Tạo giỏ theo token (`X-Vani-Cart-Token`), thêm/sửa/xoá dòng, chọn dòng để thanh toán, tuỳ chọn dòng do plugin chuẩn hoá | `POST /carts`, `/carts/{cart}/lines*`, `PUT /carts/{cart}/selection`; Blade `gio-hang*` |
+| Gộp giỏ | Gộp giỏ khách vãng lai vào giỏ tài khoản khi đăng nhập | `POST /auth/login` (`cart_id`), `GET /me/cart` |
+| Giỏ bỏ quên | Phát `CartAbandoned` (plugin `vani.abandoned-cart` gửi nhắc) | `vani:cart:detect-abandoned` (5 phút) |
+| Dọn dẹp | Xoá giỏ cũ | `vani:cart:prune` (20:30) |
+
+### Checkout
+
+| Nhóm | Tính năng | Route |
+|---|---|---|
+| Báo giá | Pipeline tổng tiền: tạm tính → khuyến mãi → phí giao → thuế → chặn; phương thức giao/thanh toán khả dụng | `POST /checkout/{cart}/quote` |
+| Đặt hàng | Idempotent theo `Idempotency-Key`; giữ hàng + tạo đơn + ghi lượt mã trong một transaction; khách xác nhận lại khi tổng đổi; trả `payment.action` | `POST /checkout/{cart}/orders`; Blade `thanh-toan` |
+| Tạo đơn hộ (Admin) | Nhân viên chọn SKU, báo giá và tạo đơn cho khách gọi điện/nhắn tin | `orders/new`, `orders/new/quote`, `orders/new/variants` |
+| Đơn thay thế | Tạo đơn đổi hàng từ yêu cầu đổi/trả (`ReplacementOrders`) | gọi từ Returns |
+| Điểm mở rộng | `CheckoutValidator`, `ShippingRateProvider`, `TaxCalculator`, `TotalsCalculator` (plugin phí giao, VAT…) | — |
+| Phản ứng event | `OrderCancelled` → nhả hàng, hoàn lượt mã (`UndoCancelledOrder`) | — |
+
+### Customer
+
+| Nhóm | Tính năng | Route |
+|---|---|---|
+| Đăng ký/đăng nhập | Đăng ký email qua link xác minh hoặc mã OTP, đăng nhập email + mật khẩu, quên/đặt lại mật khẩu, đăng nhập mạng xã hội qua `AuthProvider` của plugin, đăng xuất | `/auth/*`; Blade `tai-khoan/dang-ky|dang-nhap|quen-mat-khau…` |
+| Hồ sơ | Xem/sửa hồ sơ, đổi mật khẩu, gửi lại email xác minh | `GET/PATCH /me`, `PUT /me/password`, `POST /me/email/verification` |
+| Sổ địa chỉ | CRUD, đặt mặc định | `/me/addresses*`; Blade `tai-khoan/dia-chi*` |
+| Consent | Bật/tắt nhận tin theo kênh × mục đích, huỷ nhận tin bằng link | `/me/consents`; Blade `tai-khoan/nhan-tin`, `huy-nhan-tin/{customer}/{channel}` |
+| Quyền dữ liệu | Xuất dữ liệu cá nhân, tự xoá tài khoản (mật khẩu hoặc mã một lần; kiểm tra đơn đang mở) | `GET /me/export`, `/me/delete*`; Blade `tai-khoan/xoa*` |
+| Admin | Danh sách, chi tiết, gộp tài khoản, ẩn danh, ghi chú CSKH, gán nhóm/nhãn, CRUD nhóm khách | `customers*`, `customer-groups*` |
+| OTP SĐT | Khung `PhoneOtpLogin`/`OtpSender` cho plugin `vani.phone-otp-login` | — |
+| Phản ứng event | `OrderPlaced`/`OrderCancelled`/`OrderLinesCancelled` → tính lại số liệu khách; `OrderPlaced` → nhớ ngôn ngữ ưa dùng | — |
+
+### Ordering
+
+| Nhóm | Tính năng | Route Admin (`orders/…`) |
+|---|---|---|
+| Danh sách đơn | Lọc theo trạng thái/thanh toán, tìm số đơn hoặc SĐT, hàng đợi công việc ("Cần xác nhận"…), nhãn rủi ro | `orders` |
+| Lệnh từng đơn | Xác nhận, huỷ có lý do, huỷ một phần dòng, hoàn tất, ghi chú, đổi địa chỉ trước khi giao, đổi trạng thái (ghi đè có kiểm soát), hành động trạng thái của plugin, gửi xác nhận qua kênh | `orders/{order}/confirm|cancel|cancel-lines|complete|notes|shipping-address|status|status-actions/{code}|confirmation/{channel}` |
+| Hàng loạt | Xác nhận, đổi trạng thái, gửi xác nhận, nhận việc | `orders/bulk-confirm|bulk-status|bulk-confirmation/{channel}|bulk-work` |
+| In & xuất | In phiếu giao (mẫu do plugin thay được), xuất file đơn (quyền `orders.export`) | `orders/print`, `orders/export` |
+| Storefront | Xem đơn bằng token, tra cứu số đơn + SĐT (thông tin bị che), huỷ đơn, xác nhận đã nhận hàng, lịch sử đơn của tài khoản | `/orders/{order}`, `/orders/track`, `/orders/{order}/cancel|received`, `/me/orders*`; Blade `don-hang/{order}`, `tra-cuu-don`, `tai-khoan/don-hang*` |
+| Máy trạng thái | 4 chiều trạng thái (đơn, thanh toán, giao hàng, đổi trả), `order_events` chỉ thêm, snapshot dòng/giá/địa chỉ | — |
+
+### Payment
+
+| Nhóm | Tính năng | Route |
+|---|---|---|
+| Khoản thanh toán | Danh sách; thu tiền khoản đã uỷ quyền, ghi nhận đã thu COD, xác nhận đã nhận chuyển khoản | `payment/payments`, `payments/{payment}/capture|collect|confirm` |
+| Hoàn tiền | Tạo hoàn tiền (≤ số đã thu), đánh dấu đã chuyển trả, chi trả qua kênh plugin (`RefundPayout`) | `payments/{payment}/refunds`, `refunds/{refund}/complete`, `refunds/{refund}/payout/{channel}` |
+| Đối soát lệch | Số tiền lệch không ghi nhận mà vào sổ đối soát; xử lý từng dòng/hàng loạt | `reconciliation/{entry}/resolve`, `reconciliation/bulk-resolve` |
+| Cổng thanh toán | Callback/IPN chung, Return URL chung; cổng là plugin (COD, chuyển khoản, VNPay, VietQR) | `api/payments/{gateway}/callback`, `_vani/payments/{gateway}/return` |
+| Storefront | Xem trạng thái, thanh toán lại đơn chưa trả | `GET /payments/{payment}`, `POST /orders/{order}/payment/retry`; Blade `don-hang/{order}/thanh-toan` |
+| Lịch | Huỷ khoản quá hạn (mỗi phút), tra cứu trạng thái cổng (mỗi phút), xử lý hoàn tiền đang chờ (5 phút), kiểm tra sổ (21:00) | `vani:payment:expire|reconcile|refunds|verify` |
+| Phản ứng event | `OrderCancelled`/`OrderLinesCancelled` → tất toán khoản tiền; `ShipmentStatusChanged` → thu COD khi giao, thu khoản đã uỷ quyền khi gửi hàng | — |
+
+### Fulfillment
+
+| Nhóm | Tính năng | Route |
+|---|---|---|
+| Vận đơn | Danh sách, tạo, tách kiện, huỷ, đổi trạng thái thủ công | `fulfillment/shipments`, `shipments/{id}/split|cancel|status` |
+| Đẩy lên hãng | Đặt chỗ, đẩy từng vận đơn/hàng loạt, tạo hàng loạt, bàn giao shipper hàng loạt (mặc định thủ công — ADR-046) | `shipments/{id}/book|push`, `shipments/bulk-create|bulk-push|bulk-hand-over` |
+| Mã vận đơn | Nhập mã theo file cho hãng không có API, xuất danh sách | `shipments/import-tracking`, `shipments/export` |
+| Webhook hãng | Nhận trạng thái, chỉ đi tiến (webhook cũ không làm lùi) | `api/shipping/{carrier}/webhook` |
+| Đối soát COD | Đọc bảng kê COD của hãng, xem trước, áp vào sổ đối soát của Payment | `cod-statements/preview`, `cod-statements/{token}/apply` |
+| Lấy hàng trả | Gọi hãng lấy hàng trả (`ReturnPickup`) cho Returns | — |
+| Lịch | Hoàn tất đơn đã giao hết và hết hạn đổi trả (mỗi giờ) | `vani:orders:complete-delivered` |
+| Phản ứng event | `OrderConfirmed` → tạo vận đơn nháp; `OrderCancelled` → huỷ vận đơn; `OrderLinesCancelled` → dựng lại vận đơn; `OrderStatusOverridden` → tất toán | — |
+
+### Returns
+
+| Nhóm | Tính năng | Route |
+|---|---|---|
+| Khách gửi yêu cầu | Chọn dòng đã giao trong hạn, lý do, ảnh; huỷ; báo đã gửi hàng về (token đơn + `Idempotency-Key`) | `POST /orders/{order}/returns`, `…/returns/{return}/cancel|photos|shipped`; Blade `don-hang/{order}/doi-tra*` |
+| CSKH tạo hộ | Tạo yêu cầu từ trang đơn, không giới hạn ngày | `returns/returns/create/{order}` |
+| Xử lý | Duyệt/từ chối/chuyển trạng thái, gọi hãng lấy hàng, nhận hàng ghi tình trạng (bán được → nhập lại kho), hoàn tất bằng hoàn tiền hoặc đơn thay thế; thao tác hàng loạt (duyệt, nhận hàng có xem trước) | `returns/{return}/transition|pickup|receive|resolve`, `returns/bulk-approve|bulk-receive` |
+| Tiền hoàn | Từ thành tiền dòng đã phân bổ giảm giá, không hoàn phí giao; phí ship trả hàng và bên chịu | — |
+| Lý do | CRUD lý do, cờ "lỗi do cửa hàng" | `returns/reasons*` |
+| Ảnh đính kèm | Phục vụ ảnh có kiểm soát; xoá ảnh cũ theo hạn, xoá ảnh của khách bị ẩn danh | `_vani/doi-tra/anh/{attachment}`, `vani:returns:purge-attachments` (20:45) |
+| Điểm mở rộng | `ReturnPolicy` (mặc định `days_window`, plugin có thể tự duyệt) | — |
+
+### Notification
+
+| Nhóm | Tính năng | Route Admin (`notifications/…`) |
+|---|---|---|
+| Mẫu tin | CRUD mẫu theo loại × kênh × ngôn ngữ | `templates*` |
+| Nhật ký | Xem tin đã gửi/lỗi | `logs` |
+| Email | Gửi email thử theo cấu hình SMTP trong Cài đặt | `mail/test` |
+| Gửi | Bất đồng bộ, idempotent theo key; tin marketing cần consent; kênh là plugin (ví dụ `vani.zalo-zns`) | — |
+| Lịch | Dọn nhật ký cũ (21:20) | `vani:notification:prune` |
+| Phản ứng event | `OrderPlaced`, `OrderCancelled`, `ShipmentStatusChanged` → gửi tin cho khách | — |
+
+### Integration (đóng băng tăng trưởng)
+
+| Nhóm | Tính năng | Route / lệnh |
+|---|---|---|
+| Integration API v1 | Event feed, danh sách/chi tiết đơn, xác nhận đã nhận đơn, ghi mức tồn | `GET /api/integration/v1/events`, `/orders*`, `POST /orders/{number}/acknowledgements`, `PUT /inventory/levels` |
+| Outbox/inbox | Ghi event nghiệp vụ, gửi webhook HMAC có circuit breaker, xử lý inbox idempotent | `vani:integration:dispatch`, `vani:integration:process-inbox` (mỗi phút) |
+| Admin | Tình trạng tích hợp, phát lại event, nối lại subscription bị dừng | `integration`, `integration/replay`, `integration/subscriptions/{id}/resume` |
+| Vận hành | Tạo client/key, đăng ký webhook, đối soát đơn (mỗi giờ), dọn dữ liệu (21:10) | `vani:integration:client|webhook|replay|reconcile-orders|prune` |
+| Phản ứng event | Lắng nghe event domain và ghi vào feed (`PublishDomainEvents`) | — |
+
+### Storefront
+
+| Nhóm | Tính năng | Route |
+|---|---|---|
+| Trang SSR | Trang chủ, danh mục, sản phẩm, bộ sưu tập, thương hiệu, tìm kiếm, giỏ, thanh toán, đơn, tra cứu đơn, tài khoản (URL tiếng Việt — ADR-038) | `/`, `danh-muc*`, `san-pham/{slug}`, `bo-suu-tap/{slug}`, `thuong-hieu*`, `tim-kiem`, `gio-hang*`, `thanh-toan`, `don-hang*`, `tra-cuu-don`, `tai-khoan*` |
+| API cho storefront | Cặp endpoint cho mọi tính năng trên, dữ liệu trang chủ, menu, địa giới (tỉnh/phường), hồ sơ cửa hàng | `GET /pages/home`, `/menus/{location}`, `/address/provinces(/{province}/wards)`, `/store` |
+| Theme | Chọn/cấu hình theme | Admin `storefront/theme-settings` |
+| Menu | Sửa nháp, xuất bản, bỏ nháp, khôi phục phiên bản, chọn liên kết theo loại | Admin `storefront/menus*` |
+| Builder trang chủ | Khối Hero, lưới sản phẩm, lưới thương hiệu, văn bản; nháp/xuất bản/khôi phục; khối của plugin | Admin `storefront/builder/home*` |
+| SEO | Sitemap theo trang, robots, alternate, chia sẻ | `sitemap.xml`, `sitemap/{page}.xml`, `robots.txt` |
+| Page cache | Cache trang theo tag, xoá thủ công, liệt kê tag | Admin `storefront/page-cache/clear`, `vani:page-cache:tags` |
+| Khác | Xem trước chế độ bảo trì, phiên khách (`_vani/phien`) | Admin `storefront/maintenance-preview` |
+| Phản ứng event | `SettingChanged` → xoá page cache liên quan | — |
+
+## Luồng event giữa các module
+
+Chỉ liệt kê listener đăng ký trong `*ServiceProvider.php` của Core (lệnh: `grep -n "listen(" modules/*/*ServiceProvider.php`). Plugin nghe thêm qua hook/manifest, xem [extension-point-catalog](../04-extension/extension-point-catalog.md).
+
+| Event (phát từ) | Module nghe → việc làm |
+|---|---|
+| `OrderPlaced` (Ordering) | Customer → số liệu khách, ngôn ngữ ưa dùng · Notification → tin đặt hàng |
+| `OrderConfirmed` (Ordering) | Fulfillment → tạo vận đơn nháp |
+| `OrderCancelled` (Ordering) | Checkout → nhả hàng + hoàn lượt mã · Fulfillment → huỷ vận đơn · Payment → tất toán · Pricing → trả hạn mức · Customer → số liệu · Notification → tin huỷ |
+| `OrderLinesCancelled` (Ordering) | Fulfillment → dựng lại vận đơn · Payment → tất toán một phần · Pricing → trả hạn mức · Customer → số liệu |
+| `OrderStatusOverridden` (Ordering) | Fulfillment → tất toán theo trạng thái mới |
+| `ShipmentStatusChanged` (Fulfillment) | Payment → thu COD / thu khoản uỷ quyền · Notification → tin giao hàng |
+| `PriceChanged` (Pricing) | Pricing → đồng bộ giá niêm yết · Catalog → xoá page cache |
+| `ProductListingProjected` (Catalog) | Pricing → chỉ mục giá · Inventory → tồn trên listing, lưới tồn |
+| `AvailabilityChanged` (Inventory) | Inventory → listing, lưới tồn · Catalog → xoá page cache |
+| `CustomerMerged` / `CustomerAnonymized` (Customer) | Promotion → gộp lượt mã · Returns → xoá ảnh đính kèm |
+| `SettingChanged` (Tenancy) | Catalog → khai báo media trong cài đặt · Storefront → xoá page cache |
+
+## Phát hiện khi rà soát
+
+Các chỗ tài liệu hiện có không khớp code tại `2307c52f`; chưa sửa trong lần này:
+
+| Tài liệu | Ghi | Code hiện tại |
+|---|---|---|
+| [status.md](status.md) dòng "Route Admin" | `/inventory/locations`, `/inventory/transfers` là route Core | Thuộc plugin `vani.warehouse` (đang tắt); Core không có hai route này |
+| [status.md](status.md) đầu trang | Core `0.5.119`, "31 plugin" | `config/vanishop.php` → `0.5.134`; `custom/plugin/` có 32 plugin |
+| [order.md](../09-order/order.md) dòng Trạng thái và §7 | Đường dẫn Admin `/{admin}/orders/{brand}/orders`, `/{admin}/returns/{brand}/returns` | `admin/orders/orders`, `admin/returns/returns` — brand workspace đã bỏ theo [ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md) |
+
+Thiếu so với tài liệu thiết kế, đã ghi ở [status](status.md) và vẫn đúng: chưa có `/me/returns` cho khách đăng nhập, store credit, nhãn trả hàng của hãng, order group, Admin API v1.
