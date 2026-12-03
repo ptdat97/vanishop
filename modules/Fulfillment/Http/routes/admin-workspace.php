@@ -12,6 +12,7 @@ Route::post('shipments/bulk-push', [ShipmentController::class, 'bulkPush'])->nam
 Route::post('shipments/{shipment}/push', [ShipmentController::class, 'push'])->name('shipments.push');
 Route::post('shipments/{shipment}/split', [ShipmentController::class, 'split'])->name('shipments.split');
 Route::post('shipments/bulk-hand-over', [ShipmentController::class, 'bulkHandOver'])->name('shipments.bulk-hand-over');
+Route::post('shipments/bulk-status', [ShipmentController::class, 'bulkStatus'])->name('shipments.bulk-status');
 Route::get('shipments/export', [ShipmentController::class, 'export'])->name('shipments.export');
 Route::post('shipments/import-tracking', [ShipmentController::class, 'importTracking'])->name('shipments.import-tracking');
 Route::post('shipments/{shipment}/book', [ShipmentController::class, 'book'])->name('shipments.book');

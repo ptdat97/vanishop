@@ -440,3 +440,63 @@ it('ReturnPickup (EP v3 X3): yêu cầu đã duyệt của đơn giao bằng hã
         ->and(FakeApiCarrier::$returnPickups[0]->orderNumber)->toBe($order->number);
     $this->post("/admin/returns/returns/{$return->id}/pickup")->assertSessionHasErrors('business');
 });
+
+it('cập nhật trạng thái hàng loạt (G1): vận đơn đã chọn sang "Đã giao" thu COD; vận đơn chưa chuyển được bị bỏ qua', function () {
+    ($this->place)();
+    ($this->place)();
+    ($this->place)();
+    [$first, $second, $waiting] = Shipment::query()->withoutGlobalScopes()->orderBy('id')->get()->all();
+    ($this->asStaff)();
+    foreach ([$first, $second] as $index => $shipment) {
+        $this->post("{$this->ship}/{$shipment->id}/book", ['tracking_number' => "GH00{$index}"])->assertSessionHasNoErrors();
+        $this->post("{$this->ship}/{$shipment->id}/status", ['status' => 'picked_up'])->assertSessionHasNoErrors();
+    }
+
+    $this->post("{$this->ship}/bulk-status", ['status' => 'delivered', 'shipment_ids' => [$first->id, $second->id, $waiting->id]])
+        ->assertSessionHasNoErrors()
+        ->assertSessionHas('success', 'Đã chuyển 2 vận đơn sang "Đã giao"; bỏ qua 1 vận đơn không chuyển được.');
+
+    expect($first->fresh()->status->value)->toBe('delivered')
+        ->and($second->fresh()->status->value)->toBe('delivered')
+        ->and($waiting->fresh()->status->value)->toBe('pending_booking')
+        ->and(Order::query()->withoutGlobalScopes()->whereKey([$first->order_id, $second->order_id])->pluck('payment_status')->all())->toBe(['cod_collected', 'cod_collected'])
+        ->and(DB::table('shipment_events')->where('shipment_id', $first->id)->where('status', 'delivered')->value('source'))->toBe('staff');
+});
+
+it('cập nhật trạng thái hàng loạt theo mã vận đơn dán từ hãng: hoàn về nhập lại kho, mã không tìm thấy được báo lại', function () {
+    ($this->place)();
+    ($this->place)();
+    $shipments = Shipment::query()->withoutGlobalScopes()->orderBy('id')->get();
+    ($this->asStaff)();
+    foreach ($shipments as $index => $shipment) {
+        $this->post("{$this->ship}/{$shipment->id}/book", ['tracking_number' => "GH10{$index}"])->assertSessionHasNoErrors();
+        $this->post("{$this->ship}/{$shipment->id}/status", ['status' => 'picked_up'])->assertSessionHasNoErrors();
+    }
+    expect(($this->level)($this->s)->on_hand)->toEqual(8);
+
+    $this->post("{$this->ship}/bulk-status", ['status' => 'returned', 'tracking' => "GH100, KHONG-CO\nGH101", 'note' => 'Hãng báo hoàn'])
+        ->assertSessionHas('success', 'Đã chuyển 2 vận đơn sang "Đã hoàn về"; bỏ qua 0 vận đơn không chuyển được.')
+        ->assertSessionHasErrors(['tracking' => 'Không tìm thấy 1 mã vận đơn (hoặc mã trùng ở nhiều hãng): KHONG-CO']);
+
+    expect($shipments->map(fn (Shipment $shipment): string => $shipment->fresh()->status->value)->all())->toBe(['returned', 'returned'])
+        ->and(($this->level)($this->s)->on_hand)->toEqual(10)
+        ->and(DB::table('shipment_events')->where('shipment_id', $shipments[0]->id)->where('status', 'returned')->value('description'))->toBe('Hãng báo hoàn');
+});
+
+it('cập nhật trạng thái hàng loạt: chỉ nhận trạng thái cho phép, một nguồn vận đơn và ít nhất một mã hợp lệ', function () {
+    ($this->asStaff)();
+
+    $this->post("{$this->ship}/bulk-status", ['status' => 'picked_up', 'shipment_ids' => [1]])->assertSessionHasErrors('status');
+    $this->post("{$this->ship}/bulk-status", ['status' => 'delivered', 'shipment_ids' => [1], 'tracking' => 'GH1'])->assertSessionHasErrors('shipment_ids');
+    $this->post("{$this->ship}/bulk-status", ['status' => 'delivered', 'tracking' => '  ,, ##'])
+        ->assertSessionHasErrors(['tracking' => 'Dán từ 1 đến 200 mã vận đơn, mỗi mã một dòng hoặc cách nhau bằng dấu phẩy.']);
+});
+
+it('cập nhật trạng thái hàng loạt cần quyền quản lý vận đơn', function () {
+    ($this->place)();
+    $shipment = Shipment::query()->withoutGlobalScopes()->sole();
+    $this->actingAs(T::staff(['admin.access', 'fulfillment.view']), 'staff');
+
+    $this->post("{$this->ship}/bulk-status", ['status' => 'delivered', 'shipment_ids' => [$shipment->id]])->assertForbidden();
+    expect($shipment->fresh()->status->value)->toBe('pending_booking');
+});

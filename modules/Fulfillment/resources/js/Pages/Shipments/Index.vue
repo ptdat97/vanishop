@@ -23,6 +23,8 @@ const props = defineProps<{
     labels: { shipment_status: Record<string, string> };
     filters: { status: string; order: string };
     statuses: string[];
+    /** Trạng thái được cập nhật hàng loạt (G1). */
+    bulkStatuses: string[];
     order: null | { id: number; number: string; status: string; status_label: string; can_create: boolean };
     shipments: Array<{
         id: number;
@@ -39,6 +41,8 @@ const props = defineProps<{
         next: string[];
         can_book: boolean;
         can_hand_over: boolean;
+        /** Trạng thái hàng loạt vận đơn này chuyển được sang. */
+        bulk_next: string[];
         can_cancel: boolean;
     }>;
     canManage: boolean;
@@ -63,7 +67,34 @@ const ext = reactive<Record<string, string>>({ ...props.extensions.filterValues 
 const selected = ref<number[]>([]);
 const handover = useForm({ shipment_ids: [] as number[] });
 const readySelected = computed(() => props.shipments.filter((row) => row.can_hand_over && selected.value.includes(row.id)).map((row) => row.id));
-const canSelectShipments = computed(() => props.canManage && props.shipments.some((row) => row.can_hand_over));
+const canSelectShipments = computed(() => props.canManage && props.shipments.some((row) => row.can_hand_over || row.bulk_next.length > 0));
+
+// Cập nhật trạng thái hàng loạt (G1): vận đơn đã chọn, hoặc mã vận đơn dán từ trang của hãng.
+const bulkStatus = useForm({ status: '', shipment_ids: [] as number[] });
+const bulkTargets = computed(() =>
+    props.bulkStatuses
+        .map((status) => ({ status, ids: props.shipments.filter((row) => selected.value.includes(row.id) && row.bulk_next.includes(status)).map((row) => row.id) }))
+        .filter((target) => target.ids.length > 0),
+);
+const showTrackingStatus = ref(false);
+const trackingStatus = useForm({ tracking: '', status: props.bulkStatuses[0] ?? '', note: '' });
+
+async function moveSelected(status: string, shipmentIds: number[]): Promise<void> {
+    if (bulkStatus.processing || !shipmentIds.length) return;
+    const confirmed = await confirmAction({
+        title: t('fulfillment::admin.shipments_index.bulk_status_confirm', { count: shipmentIds.length, status: label(status) }),
+        message: t('fulfillment::admin.shipments_index.bulk_status_effect'),
+        confirmLabel: t('fulfillment::admin.shipments_index.bulk_status_submit'),
+    });
+    if (confirmed === false) return;
+    bulkStatus.status = status;
+    bulkStatus.shipment_ids = shipmentIds;
+    bulkStatus.post(`${props.baseUrl}/bulk-status`, { preserveScroll: true, onSuccess: () => (selected.value = []) });
+}
+
+function submitTrackingStatus(): void {
+    trackingStatus.post(`${props.baseUrl}/bulk-status`, { preserveScroll: true, onSuccess: () => trackingStatus.reset('tracking', 'note') });
+}
 const hasActiveFilters = computed(() => Boolean(filters.order || filters.status || Object.values(ext).some(Boolean)));
 const errors = computed(() => usePage().props.errors as Record<string, string>);
 const columns = [
@@ -151,6 +182,7 @@ async function cancel(id: number): Promise<void> {
     <Head :title="t('fulfillment::admin.shipments_index.fulfilment')" />
     <p class="mb-2 text-sm text-slate-500">{{ t('fulfillment::admin.shipments_index.fulfilment') }}</p>
     <PageHeader :title="t('fulfillment::admin.shipments_index.shipments')" :subtitle="t('fulfillment::admin.shipments_index.stock_deducted_once_every_shipment')">
+        <button v-if="canManage" type="button" :class="secondaryButton" data-tracking-status-toggle @click="showTrackingStatus = !showTrackingStatus">{{ t('fulfillment::admin.shipments_index.bulk_status_by_tracking') }}</button>
         <button v-if="codStatementUrl" type="button" :class="secondaryButton" data-cod-statement-toggle @click="showCodStatement = !showCodStatement">{{ t('fulfillment::admin.shipments_index.import_cod_statement') }}</button>
     </PageHeader>
     <form v-if="showCodStatement" class="mb-4 grid max-w-2xl gap-3 rounded-lg border border-slate-200 bg-white p-4 text-sm" data-cod-statement @submit.prevent="submitCodStatement">
@@ -158,6 +190,18 @@ async function cancel(id: number): Promise<void> {
         <FileInput v-model="codStatementForm.file" accept=".xlsx,.csv" :max-kb="5120" :label="t('fulfillment::admin.shipments_index.choose_file')" :progress="codStatementForm.progress?.percentage ?? null" />
         <p v-for="(error, key) in codStatementForm.errors" :key="key" class="text-red-600">{{ error }}</p>
         <div><button type="submit" :class="primaryButton" :disabled="!codStatementForm.file || codStatementForm.processing">{{ t('fulfillment::admin.shipments_index.preview') }}</button></div>
+    </form>
+
+    <form v-if="showTrackingStatus && canManage" class="mb-4 grid max-w-2xl gap-3 rounded-lg border border-slate-200 bg-white p-4 text-sm" data-tracking-status @submit.prevent="submitTrackingStatus">
+        <p>{{ t('fulfillment::admin.shipments_index.bulk_status_tracking_help') }}</p>
+        <textarea v-model="trackingStatus.tracking" :class="inputClass" rows="5" class="font-mono" :aria-label="t('fulfillment::admin.shipments_index.tracking_number')" />
+        <div class="grid gap-2 sm:grid-cols-2">
+            <Select v-model="trackingStatus.status" :options="codeOptions(bulkStatuses, labels.shipment_status)" :aria-label="t('fulfillment::admin.shipments_index.bulk_status_target')" />
+            <input v-model="trackingStatus.note" :class="inputClass" maxlength="255" :placeholder="t('fulfillment::admin.shipments_index.bulk_status_note')" :aria-label="t('fulfillment::admin.shipments_index.bulk_status_note')" />
+        </div>
+        <p class="text-slate-500">{{ t('fulfillment::admin.shipments_index.bulk_status_effect') }}</p>
+        <p v-for="(error, key) in trackingStatus.errors" :key="key" class="text-red-600">{{ error }}</p>
+        <div><button type="submit" :class="primaryButton" :disabled="!trackingStatus.tracking.trim() || trackingStatus.processing">{{ t('fulfillment::admin.shipments_index.bulk_status_submit') }}</button></div>
     </form>
 
     <ExtensionTools :tools="extensions.tools ?? []" />
@@ -180,6 +224,10 @@ async function cancel(id: number): Promise<void> {
         <span class="text-slate-500">{{ t('fulfillment::admin.shipments_index.count_selected', { count: selected.length }) }}</span>
         <ExtensionActions :actions="extensions.actions" :ids="selected" :selection-description="t('fulfillment::admin.shipments_index.shipments_2')" />
         <button v-if="canManage && readySelected.length" type="button" :class="secondaryButton" :disabled="handover.processing" data-bulk-handover @click="handOverSelected">{{ t('fulfillment::admin.shipments_index.handover_count', { count: readySelected.length }) }}</button>
+        <template v-if="canManage && bulkTargets.length">
+            <span class="text-slate-500">{{ t('fulfillment::admin.shipments_index.bulk_status') }}:</span>
+            <button v-for="target in bulkTargets" :key="target.status" type="button" :class="secondaryButton" :disabled="bulkStatus.processing" :data-bulk-status="target.status" @click="moveSelected(target.status, target.ids)">{{ label(target.status) }} ({{ target.ids.length }})</button>
+        </template>
     </div>
     <DataTable v-model:selected="selected" :selectable="canSelectShipments" :columns="columns" :rows="shipments" :sort="sort" :loading="list.loading.value" @sort="(next) => search(1, pagination.per_page, next)" :extensions="extensions" :row-label="(row) => row.tracking_number ?? row.order_number ?? String(row.id)" :row-class="() => 'align-top'" :empty-text="t('fulfillment::admin.shipments_index.no_shipments_yet')">
         <template #cell-order_number="{ row }">

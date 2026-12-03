@@ -59,11 +59,12 @@ Shop SME lấy hàng theo đợt (sáng/chiều). Vận đơn chỉ có ở hãn
 | Lọc và in | Lọc hàng đợi "Chờ đóng gói" theo hãng/ngày → chọn nhiều → in phiếu giao (mã vạch số đơn) | `pending_booking` | Phiếu gồm dòng hàng, COD, địa chỉ |
 | Đóng gói, đẩy lên hãng | Hãng API: chọn các đơn đã đóng gói → **Đẩy lên hãng** (hàng loạt). Hãng nhập tay: tạo đơn ở web hãng (xuất file) → nhập mã vận đơn (từng đơn hoặc nhập file) | `created` (có mã) | Hãng API: `BookShipmentJob` sau commit, lỗi → `booking_failed` vào hàng đợi "Sự cố giao hàng" |
 | Bàn giao shipper | Chọn nhiều → **Đã bàn giao** (`bulk-hand-over`) hoặc webhook của hãng | `picked_up` | Chốt hàng đang giữ (trừ tồn) |
-| Giao / hoàn | — (hãng báo) hoặc nhân viên cập nhật tay | `delivered` / `returned` | COD ghi nhận; hàng hoàn nhập lại kho |
+| Giao / hoàn | — (hãng báo) hoặc nhân viên cập nhật tay: từng vận đơn, chọn nhiều, hoặc dán mã vận đơn copy từ trang của hãng (`bulk-status`) | `delivered` / `failed_attempt` / `returning` / `returned` | COD ghi nhận; hàng hoàn nhập lại kho |
 
 - **Không** có trạng thái "đã đóng gói" riêng: đóng gói nằm giữa `pending_booking` và `created`.
 - Huỷ đơn khi vận đơn còn `pending_booking`/`created` → huỷ vận đơn (hãng API: gọi huỷ ở hãng), nhả hàng giữ.
 - **Bật tự động khi lớn lên** (điểm mở rộng, không gỡ): `vanishop.fulfillment.booking` = `manual` (mặc định) · `on_create` (đặt ngay khi tạo vận đơn, hãng phải có `autoBooking`); plugin nghe `ShipmentCreated` hoặc chạy theo lịch (vd. đặt theo đợt 10h/15h) và gọi lệnh "Đẩy lên hãng" — cùng job, cùng idempotent, cùng hàng đợi sự cố như nhân viên bấm.
+- **Cập nhật trạng thái hàng loạt (G1, [go-live SME](../20-roadmap/go-live-sme.md)):** `POST shipments/bulk-status` nhận `status` (`delivered`, `failed_attempt`, `returning`, `returned`), `note` tuỳ chọn, và **một** trong hai nguồn: `shipment_ids` (chọn trên danh sách, tối đa 200) hoặc `tracking` (mã vận đơn cách nhau bằng xuống dòng/dấu phẩy, tối đa 200). Mỗi vận đơn đi qua `FulfillmentService::updateStatus` như thao tác từng vận đơn (nguồn `staff`, cùng máy trạng thái, `shipment_events`, thu COD, nhập lại kho). Vận đơn không chuyển được bị bỏ qua và đếm trong thông báo; mã không tìm thấy hoặc trùng ở nhiều hãng được liệt kê để xử lý từng vận đơn. Nhờ đó nhập bảng kê COD (`not_delivered`) không còn phụ thuộc vào việc bấm từng vận đơn.
 - **Đã làm (0.4.54):** cấu hình `booking` (mặc định `manual`), contract `Fulfillment\Contracts\ShipmentBooking::pushToCarrier` (nút, hàng loạt `bulk-push`, plugin dùng chung), nút "Đẩy lại lên hãng" cho vận đơn đặt lỗi. Chưa có: lọc danh sách đơn theo hãng.
 
 ### 3.1 Luồng kỹ thuật

@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'bulk_status_updated' => 'Moved :count shipments to ":status"; skipped :skipped shipments that could not move.',
+    'bulk_status_missing' => ':count tracking numbers not found (or shared by several carriers): :codes',
+    'bulk_status_tracking_invalid' => 'Paste 1 to :max tracking numbers, one per line or separated by commas.',
     'bulk_handed_over_skipped' => 'Skipped :count shipments that were no longer eligible.',
     'tracking_imported' => 'Recorded :booked tracking numbers; :unchanged already recorded; :errors rows failed.',
     'bulk_created' => 'Created shipments for :count orders; skipped :skipped not confirmed or already shipped.',

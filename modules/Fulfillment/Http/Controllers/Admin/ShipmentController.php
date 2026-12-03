@@ -13,6 +13,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Extension\Contracts\AdminScreen;
 use Modules\Fulfillment\Application\AdminQueries;
+use Modules\Fulfillment\Application\BulkShipmentStatus;
 use Modules\Fulfillment\Application\CarrierHandoff;
 use Modules\Fulfillment\Application\CarrierRegistry;
 use Modules\Fulfillment\Application\FulfillmentService;
@@ -72,6 +73,7 @@ final class ShipmentController
             'filters' => ['status' => $status, 'order' => $number],
             'sort' => $sort?->toArray(),
             'statuses' => array_column(ShipmentStatus::cases(), 'value'),
+            'bulkStatuses' => array_map(fn (ShipmentStatus $status): string => $status->value, BulkShipmentStatus::STATUSES),
             'order' => $order === null ? null : [
                 'id' => $order->id, 'number' => $order->number, 'status' => $order->status->value,
                 'status_label' => (string) __("ordering::labels.order_status.{$order->status->value}"),
@@ -93,6 +95,7 @@ final class ShipmentController
                 'next' => array_values(array_map(fn (ShipmentStatus $to): string => $to->value, array_filter(self::MANUAL_STATUSES, fn (ShipmentStatus $to): bool => $shipment->status->rank() >= 1 && $shipment->status->canMoveTo($to)))),
                 'can_book' => in_array($shipment->status, [ShipmentStatus::PendingBooking, ShipmentStatus::BookingFailed], true),
                 'can_hand_over' => $shipment->status === ShipmentStatus::Created && filled($shipment->tracking_number),
+                'bulk_next' => array_values(array_map(fn (ShipmentStatus $to): string => $to->value, array_filter(BulkShipmentStatus::STATUSES, fn (ShipmentStatus $to): bool => $shipment->status->rank() >= 1 && $shipment->status->canMoveTo($to)))),
                 'can_cancel' => $shipment->status->canMoveTo(ShipmentStatus::Cancelled),
             ])->all(),
             'pagination' => ['page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'from' => $page->firstItem(), 'to' => $page->lastItem(), 'total' => $page->total(), 'per_page' => $page->perPage()],
@@ -224,6 +227,44 @@ final class ShipmentController
         }
 
         return back()->with('success', $message);
+    }
+
+    /**
+     * Cập nhật trạng thái hàng loạt (G1): vận đơn đã chọn (`shipment_ids`) hoặc mã vận đơn dán từ trang của hãng
+     * (`tracking`). Vận đơn không chuyển được sang trạng thái đích bị bỏ qua; mã không tìm thấy được liệt kê.
+     */
+    public function bulkStatus(Request $request, BulkShipmentStatus $bulk): RedirectResponse
+    {
+        Gate::authorize('fulfillment.manage');
+        $data = $request->validate([
+            'status' => ['required', Rule::in(array_map(fn (ShipmentStatus $status): string => $status->value, BulkShipmentStatus::STATUSES))],
+            'note' => ['nullable', 'string', 'max:255'],
+            'shipment_ids' => ['required_without:tracking', 'prohibits:tracking', 'array', 'list', 'min:1', 'max:'.BulkShipmentStatus::MAX_SHIPMENTS],
+            'shipment_ids.*' => ['required', 'integer', 'min:1', 'distinct'],
+            'tracking' => ['required_without:shipment_ids', 'string', 'max:20000'],
+        ]);
+        $status = ShipmentStatus::from($data['status']);
+        $note = $data['note'] ?? null;
+
+        if (isset($data['shipment_ids'])) {
+            $result = $bulk->applyToShipments(array_map('intval', $data['shipment_ids']), $status, $note);
+            $missing = [];
+        } else {
+            $codes = BulkShipmentStatus::parseTrackingNumbers($data['tracking']);
+            if ($codes === [] || count($codes) > BulkShipmentStatus::MAX_SHIPMENTS) {
+                throw ValidationException::withMessages(['tracking' => __('fulfillment::messages.bulk_status_tracking_invalid', ['max' => BulkShipmentStatus::MAX_SHIPMENTS])]);
+            }
+            $result = $bulk->applyToTrackingNumbers($data['tracking'], $status, $note);
+            $missing = $result['missing'];
+        }
+
+        $redirect = back()->with('success', __('fulfillment::messages.bulk_status_updated', [
+            'count' => $result['updated'], 'status' => __("fulfillment::labels.shipment_status.{$status->value}"), 'skipped' => $result['skipped'],
+        ]));
+
+        return $missing === [] ? $redirect : $redirect->withErrors(['tracking' => __('fulfillment::messages.bulk_status_missing', [
+            'count' => count($missing), 'codes' => implode(', ', array_slice($missing, 0, 30)),
+        ])]);
     }
 
     /**
