@@ -18,7 +18,7 @@ final class SimpleXlsx
     /** Giới hạn khi đọc file tải lên: số dòng và kích thước XML giải nén của sheet. */
     public const int MAX_ROWS = 5000;
 
-    private const MAX_SHEET_BYTES = 20 * 1024 * 1024;
+    private const int MAX_SHEET_BYTES = 20 * 1024 * 1024;
 
     /**
      * Ghi bảng tính ra file. Dòng đầu là tiêu đề (in đậm). Giá trị int/float là ô số; còn lại là ô chữ.

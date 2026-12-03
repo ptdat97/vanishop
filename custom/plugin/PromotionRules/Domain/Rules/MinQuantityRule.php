@@ -16,7 +16,7 @@ use Modules\Promotion\Contracts\ExplainsIneligibility;
  */
 final class MinQuantityRule implements CartContentRule, ExplainsIneligibility
 {
-    public const TYPE = 'min_quantity';
+    public const string TYPE = 'min_quantity';
 
     public function type(): string
     {

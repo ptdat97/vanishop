@@ -17,7 +17,7 @@ use Modules\Shared\Contracts\PluginApi;
 interface ReturnPolicy
 {
     /** Tag extension point: plugin đóng góp qua `contribute(ReturnPolicy::TAG, …)`. */
-    public const TAG = 'vani.returns.policies';
+    public const string TAG = 'vani.returns.policies';
 
     public function code(): string;
 

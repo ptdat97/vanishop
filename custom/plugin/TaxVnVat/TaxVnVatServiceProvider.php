@@ -14,7 +14,7 @@ use Plugin\TaxVnVat\Infrastructure\VnVatInclusiveTax;
  */
 final class TaxVnVatServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.tax-vn-vat';
+    public const string ID = 'vani.tax-vn-vat';
 
     protected function pluginId(): string
     {

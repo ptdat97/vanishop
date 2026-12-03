@@ -24,7 +24,7 @@ use Plugin\CostPrice\Infrastructure\NineThousandRounding;
  */
 final class CostPriceServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.cost-price';
+    public const string ID = 'vani.cost-price';
 
     protected function pluginId(): string
     {

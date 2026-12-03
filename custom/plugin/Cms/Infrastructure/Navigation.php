@@ -16,7 +16,7 @@ use Plugin\Cms\Persistence\Page;
  */
 final class Navigation
 {
-    private const CACHE_KEY = 'plg:cms:navigation';
+    private const string CACHE_KEY = 'plg:cms:navigation';
 
     /** @var array{header: list<array{label: string, url: string}>, footer: list<array{label: string, url: string}>}|null */
     private ?array $links = null;

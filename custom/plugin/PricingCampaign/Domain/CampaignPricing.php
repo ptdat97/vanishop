@@ -10,7 +10,7 @@ namespace Plugin\PricingCampaign\Domain;
  */
 final class CampaignPricing
 {
-    public const ROUND_TO = 1_000;
+    public const int ROUND_TO = 1_000;
 
     public static function price(string $strategy, int $value, int $listPrice): ?int
     {

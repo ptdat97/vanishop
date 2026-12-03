@@ -21,7 +21,7 @@ enum PaymentStatus: string
     case Refunded = 'refunded';
 
     /** @var array<string, list<string>> từ => các trạng thái được tới */
-    private const TRANSITIONS = [
+    private const array TRANSITIONS = [
         'pending' => ['authorized', 'paid', 'failed', 'cancelled', 'expired'],
         // Lỗi/hết hạn vẫn có thể nhận tiền muộn (IPN đến sau, nhân viên xác nhận chuyển khoản); khách thử lại trên trang
         // cổng sau một lần lỗi → cổng báo giữ tiền.

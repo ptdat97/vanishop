@@ -13,10 +13,10 @@ use Plugin\StorefrontExtras\Infrastructure\Products;
  */
 final class BannerGridBlock implements NormalizesBlockConfiguration
 {
-    public const CELLS = 4;
+    public const int CELLS = 4;
 
     /** Bề rộng khung nội dung của theme (px). */
-    private const CONTAINER = 1152;
+    private const int CONTAINER = 1152;
 
     public function __construct(private readonly Products $products) {}
 

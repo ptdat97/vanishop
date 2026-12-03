@@ -16,7 +16,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface LinkType
 {
-    public const TAG = 'vani.storefront.link_types';
+    public const string TAG = 'vani.storefront.link_types';
 
     /** Mã loại ổn định, dạng `[a-z][a-z0-9_]*`. */
     public function type(): string;

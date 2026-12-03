@@ -28,7 +28,7 @@ final class SeoController
     public const int PER_FILE = 45_000;
 
     /** Trần tổng số URL (20 file) — chặn dựng sitemap vô hạn. */
-    private const MAX_URLS = self::PER_FILE * 20;
+    private const int MAX_URLS = self::PER_FILE * 20;
 
     public function robots(): Response
     {

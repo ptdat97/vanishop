@@ -19,7 +19,7 @@ use Plugin\ShippingFlatRate\Infrastructure\FreeShippingProgress;
  */
 final class ShippingFlatRateServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.shipping-flat-rate';
+    public const string ID = 'vani.shipping-flat-rate';
 
     protected function pluginId(): string
     {

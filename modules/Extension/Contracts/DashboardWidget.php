@@ -17,7 +17,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface DashboardWidget
 {
-    public const TAG = 'vani.admin.dashboard.widgets';
+    public const string TAG = 'vani.admin.dashboard.widgets';
 
     /** Mã ổn định (snake_case), duy nhất trong các widget đang bật. */
     public function key(): string;

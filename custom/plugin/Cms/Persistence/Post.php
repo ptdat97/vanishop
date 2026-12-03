@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 final class Post extends Content
 {
-    public const MAX_PRODUCTS = 12;
+    public const int MAX_PRODUCTS = 12;
 
     protected $table = 'plg_cms_posts';
 

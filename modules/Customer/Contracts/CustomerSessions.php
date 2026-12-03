@@ -16,7 +16,7 @@ use Modules\Customer\Contracts\Data\CustomerData;
 interface CustomerSessions
 {
     /** Khách đã nhận diện của request (middleware `vani.customer` / `vani.customer-session`): `$request->attributes->get(...)` → model khách (đọc `id`; cần dữ liệu khách thì `Customers::find($id)` → `CustomerData`), null = chưa đăng nhập. */
-    public const REQUEST_ATTRIBUTE = 'customer';
+    public const string REQUEST_ATTRIBUTE = 'customer';
 
     /**
      * Đăng ký (0.5.114): họ tên, email, SĐT, mật khẩu. Cài đặt cửa hàng `customer.registration_verification` quyết định:

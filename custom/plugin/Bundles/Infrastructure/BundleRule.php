@@ -16,7 +16,7 @@ use Plugin\Bundles\Domain\BundleMath;
  */
 final class BundleRule implements CartContentRule
 {
-    public const TYPE = 'bundle_complete';
+    public const string TYPE = 'bundle_complete';
 
     public function type(): string
     {

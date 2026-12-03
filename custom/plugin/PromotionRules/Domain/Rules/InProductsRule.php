@@ -13,7 +13,7 @@ use Modules\Promotion\Contracts\Data\PromotionContext;
  */
 final class InProductsRule implements CartContentRule
 {
-    public const TYPE = 'in_products';
+    public const string TYPE = 'in_products';
 
     public function type(): string
     {

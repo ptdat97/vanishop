@@ -22,7 +22,7 @@ use Plugin\Wishlist\Infrastructure\Wishlists;
  */
 final class WishlistServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.wishlist';
+    public const string ID = 'vani.wishlist';
 
     protected function pluginId(): string
     {

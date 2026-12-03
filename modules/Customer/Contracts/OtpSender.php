@@ -16,7 +16,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface OtpSender
 {
-    public const TAG = 'vani.customer.otp_senders';
+    public const string TAG = 'vani.customer.otp_senders';
 
     public function channel(): string;
 

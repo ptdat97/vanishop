@@ -22,7 +22,7 @@ use Plugin\Bundles\Persistence\Bundle;
  */
 final class Bundles
 {
-    public const MEDIA_OWNER = 'vani.bundles';
+    public const string MEDIA_OWNER = 'vani.bundles';
 
     public function __construct(
         private readonly ManagedPromotions $promotions,

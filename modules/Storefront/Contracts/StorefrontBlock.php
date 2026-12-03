@@ -16,7 +16,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface StorefrontBlock
 {
-    public const TAG = 'vani.storefront.blocks';
+    public const string TAG = 'vani.storefront.blocks';
 
     /** Mã ổn định (snake_case), lưu trong cấu hình trang. */
     public function type(): string;

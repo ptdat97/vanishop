@@ -12,7 +12,7 @@ use Modules\Returns\Contracts\Data\ReturnView;
  */
 interface Returns
 {
-    public const MAX_ATTACHMENTS = 5;
+    public const int MAX_ATTACHMENTS = 5;
 
     /**
      * @param  array<int, int>  $lines  order_line_id => số lượng

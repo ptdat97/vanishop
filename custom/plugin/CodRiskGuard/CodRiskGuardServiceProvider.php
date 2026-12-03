@@ -21,7 +21,7 @@ use Plugin\CodRiskGuard\Infrastructure\RiskRules;
  */
 final class CodRiskGuardServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.cod-risk-guard';
+    public const string ID = 'vani.cod-risk-guard';
 
     protected function pluginId(): string
     {

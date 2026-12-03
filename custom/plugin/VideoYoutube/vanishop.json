@@ -4,7 +4,7 @@
         "vi": "Video YouTube",
         "en": "YouTube videos"
     },
-    "version": "1.0.1",
+    "version": "1.0.2",
     "kind": "video",
     "provider": "Plugin\\VideoYoutube\\VideoYoutubeServiceProvider",
     "requires": {

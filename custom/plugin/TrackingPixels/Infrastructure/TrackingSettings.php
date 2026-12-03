@@ -13,7 +13,7 @@ use Plugin\TrackingPixels\TrackingPixelsServiceProvider;
 final class TrackingSettings
 {
     /** Cookie ghi lựa chọn đồng ý của khách (thanh đồng ý hoặc biểu thức tuỳ chỉnh): `granted` / `denied`. */
-    public const CONSENT_COOKIE = 'vani_consent';
+    public const string CONSENT_COOKIE = 'vani_consent';
 
     public function __construct(private readonly Settings $settings) {}
 

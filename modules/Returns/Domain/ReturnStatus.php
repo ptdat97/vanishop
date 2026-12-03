@@ -18,7 +18,7 @@ enum ReturnStatus: string
     case Rejected = 'rejected';
     case Cancelled = 'cancelled';
 
-    private const TRANSITIONS = [
+    private const array TRANSITIONS = [
         'requested' => ['approved', 'rejected', 'cancelled'],
         'approved' => ['in_transit', 'received', 'cancelled'],
         'in_transit' => ['received'],

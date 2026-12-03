@@ -19,7 +19,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi(PluginApi::EXPERIMENTAL)]
 interface PackingSlipTemplate
 {
-    public const TAG = 'vani.ordering.packing_slips';
+    public const string TAG = 'vani.ordering.packing_slips';
 
     public function code(): string;
 

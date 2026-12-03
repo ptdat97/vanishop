@@ -16,7 +16,7 @@ use Modules\Shared\Contracts\PluginApi;
 interface CheckoutValidator
 {
     /** Tag extension point: plugin đóng góp qua `contribute(CheckoutValidator::TAG, …)`. */
-    public const TAG = 'vani.checkout.validators';
+    public const string TAG = 'vani.checkout.validators';
 
     public function code(): string;
 

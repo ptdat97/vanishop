@@ -14,7 +14,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface StockPageLink
 {
-    public const TAG = 'vani.inventory.stock_links';
+    public const string TAG = 'vani.inventory.stock_links';
 
     public function label(): string;
 

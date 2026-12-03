@@ -10,7 +10,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface StockJournal
 {
-    public const MAX_ENTRIES = 1000;
+    public const int MAX_ENTRIES = 1000;
 
     /**
      * @return list<array{id: int, at: ?string, location: string, type: string, on_hand_delta: int, reserved_delta: int, on_hand_after: int, reserved_after: int, reason: ?string, reference: ?string, actor: ?string}>

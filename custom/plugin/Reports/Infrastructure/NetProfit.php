@@ -17,7 +17,7 @@ use Modules\Returns\Contracts\ReturnStatistics;
  */
 final class NetProfit
 {
-    private const BATCH = 1000;
+    private const int BATCH = 1000;
 
     public function __construct(
         private readonly OrderStatistics $orders,

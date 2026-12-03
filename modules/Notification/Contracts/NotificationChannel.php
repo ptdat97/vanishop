@@ -20,7 +20,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface NotificationChannel
 {
-    public const TAG = 'vani.notification.channels';
+    public const string TAG = 'vani.notification.channels';
 
     public function code(): string;
 

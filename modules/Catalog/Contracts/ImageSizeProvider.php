@@ -16,7 +16,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface ImageSizeProvider
 {
-    public const TAG = 'vani.catalog.image_sizes';
+    public const string TAG = 'vani.catalog.image_sizes';
 
     /**
      * @return list<ImageSize>

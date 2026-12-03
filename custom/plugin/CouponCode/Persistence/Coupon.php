@@ -37,9 +37,9 @@ use Modules\Shared\Support\StoreLocale;
  */
 final class Coupon extends Model
 {
-    public const KIND_SHARED = 'shared';
+    public const string KIND_SHARED = 'shared';
 
-    public const KIND_TEMPLATE = 'template';
+    public const string KIND_TEMPLATE = 'template';
 
     protected $table = 'plg_coupons';
 

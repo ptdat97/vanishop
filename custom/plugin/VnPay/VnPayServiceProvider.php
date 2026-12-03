@@ -14,7 +14,7 @@ use Plugin\VnPay\Infrastructure\VnPayGateway;
  */
 final class VnPayServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.vnpay';
+    public const string ID = 'vani.vnpay';
 
     protected function pluginId(): string
     {

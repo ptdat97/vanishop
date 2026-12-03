@@ -15,7 +15,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface CatalogLookup
 {
-    public const KINDS = ['category', 'collection', 'brand', 'product'];
+    public const array KINDS = ['category', 'collection', 'brand', 'product'];
 
     /**
      * Đối tượng đang hiển thị trên storefront (danh mục và mọi danh mục cha đang hiện; bộ sưu tập/thương hiệu đang hiện;

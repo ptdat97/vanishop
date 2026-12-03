@@ -13,7 +13,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi(PluginApi::EXPERIMENTAL)]
 interface PriceRounding
 {
-    public const TAG = 'vani.pricing.roundings';
+    public const string TAG = 'vani.pricing.roundings';
 
     public function code(): string;
 

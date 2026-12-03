@@ -12,9 +12,9 @@ use Plugin\VnPay\VnPayServiceProvider;
  */
 final class VnPaySettings
 {
-    private const PAY_URL = ['sandbox' => 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html', 'live' => 'https://pay.vnpay.vn/vpcpay.html'];
+    private const array PAY_URL = ['sandbox' => 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html', 'live' => 'https://pay.vnpay.vn/vpcpay.html'];
 
-    private const API_URL = ['sandbox' => 'https://sandbox.vnpayment.vn/merchant_webapi/api/transaction', 'live' => 'https://merchant.vnpay.vn/merchant_webapi/api/transaction'];
+    private const array API_URL = ['sandbox' => 'https://sandbox.vnpayment.vn/merchant_webapi/api/transaction', 'live' => 'https://merchant.vnpay.vn/merchant_webapi/api/transaction'];
 
     public function __construct(private readonly Settings $settings) {}
 

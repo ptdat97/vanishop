@@ -10,15 +10,15 @@ namespace Plugin\Bundles\Domain;
  */
 final class BundleConfig
 {
-    public const MIN_ITEMS = 2;
+    public const int MIN_ITEMS = 2;
 
-    public const MAX_ITEMS = 6;
+    public const int MAX_ITEMS = 6;
 
-    public const MAX_QUANTITY = 10;
+    public const int MAX_QUANTITY = 10;
 
-    public const MIN_BASIS_POINTS = 100;
+    public const int MIN_BASIS_POINTS = 100;
 
-    public const MAX_BASIS_POINTS = 9_000;
+    public const int MAX_BASIS_POINTS = 9_000;
 
     /**
      * @param  array<string, mixed>  $config

@@ -20,10 +20,10 @@ use Plugin\Reports\ReportsServiceProvider;
  */
 final class SlowMoversReport implements ReportProvider
 {
-    private const MAX_ROWS = 200;
+    private const int MAX_ROWS = 200;
 
     /** Đủ bán quá số ngày này (với tốc độ hiện tại) mới tính là chậm. */
-    public const SLOW_DAYS = 90;
+    public const int SLOW_DAYS = 90;
 
     public function __construct(private readonly StockVelocity $velocity, private readonly StockOverview $stock) {}
 

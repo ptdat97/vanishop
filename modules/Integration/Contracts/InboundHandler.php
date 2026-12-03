@@ -16,7 +16,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface InboundHandler
 {
-    public const TAG = 'vani.integration.inbound';
+    public const string TAG = 'vani.integration.inbound';
 
     public function system(): string;
 

@@ -18,7 +18,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface VariantFieldProvider
 {
-    public const TAG = 'vani.catalog.variant_fields';
+    public const string TAG = 'vani.catalog.variant_fields';
 
     /** Khoá ổn định (vd. `pricing`, `inventory`, `vani-size-chart`) — tiền tố của khoá trường. */
     public function code(): string;

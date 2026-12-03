@@ -15,7 +15,7 @@ use Modules\Promotion\Contracts\PromotionRule;
  */
 final class CustomerHasTagsRule implements PromotionRule
 {
-    public const TYPE = 'customer_has_tags';
+    public const string TYPE = 'customer_has_tags';
 
     public function __construct(private readonly CustomerSegments $segments) {}
 

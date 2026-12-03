@@ -31,7 +31,7 @@ use Plugin\PricingCampaign\PricingCampaignServiceProvider;
 final class CampaignPresenter
 {
     /** Màu badge của theme mặc định theo kiểu đã chọn. */
-    public const BADGE_CLASSES = ['danger' => 'bg-red-600 text-white', 'warning' => 'bg-amber-500 text-white', 'success' => 'bg-emerald-600 text-white', 'info' => 'bg-sky-600 text-white', 'dark' => 'bg-slate-900 text-white'];
+    public const array BADGE_CLASSES = ['danger' => 'bg-red-600 text-white', 'warning' => 'bg-amber-500 text-white', 'success' => 'bg-emerald-600 text-white', 'info' => 'bg-sky-600 text-white', 'dark' => 'bg-slate-900 text-white'];
 
     /** @var list<PricingCampaign>|null */
     private ?array $active = null;

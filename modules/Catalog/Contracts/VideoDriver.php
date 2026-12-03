@@ -18,7 +18,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface VideoDriver
 {
-    public const TAG = 'catalog.video-driver';
+    public const string TAG = 'catalog.video-driver';
 
     /**
      * Mã lưu ở cột videos.driver, chữ thường (vd. "youtube"). Không đổi sau khi đã có video.

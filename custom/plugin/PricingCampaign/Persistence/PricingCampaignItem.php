@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 final class PricingCampaignItem extends Model
 {
-    public const STRATEGIES = ['fixed_price', 'percent', 'amount'];
+    public const array STRATEGIES = ['fixed_price', 'percent', 'amount'];
 
     public $timestamps = false;
 

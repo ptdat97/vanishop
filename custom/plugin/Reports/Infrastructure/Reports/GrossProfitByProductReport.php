@@ -15,7 +15,7 @@ use Plugin\Reports\ReportsServiceProvider;
 
 final class GrossProfitByProductReport implements ReportProvider
 {
-    private const LIMIT = 500;
+    private const int LIMIT = 500;
 
     public function __construct(private readonly GrossProfit $grossProfit) {}
 

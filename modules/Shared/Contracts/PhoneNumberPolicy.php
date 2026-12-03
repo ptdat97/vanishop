@@ -14,7 +14,7 @@ namespace Modules\Shared\Contracts;
 #[PluginApi]
 interface PhoneNumberPolicy
 {
-    public const TAG = 'vani.phone.policies';
+    public const string TAG = 'vani.phone.policies';
 
     public function code(): string;
 

@@ -16,7 +16,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi(PluginApi::EXPERIMENTAL)]
 interface ConfirmationChannel
 {
-    public const TAG = 'vani.ordering.confirmation_channels';
+    public const string TAG = 'vani.ordering.confirmation_channels';
 
     public function code(): string;
 

@@ -21,7 +21,7 @@ use Plugin\Cms\Persistence\Post;
  */
 final class StorefrontController
 {
-    private const PER_PAGE = 12;
+    private const int PER_PAGE = 12;
 
     public function __construct(private readonly ContentPresenter $presenter, private readonly PageSeo $seo) {}
 

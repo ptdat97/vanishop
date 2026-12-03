@@ -18,11 +18,11 @@ use Modules\Shared\Contracts\PluginApi;
 interface CatalogReader
 {
     /** Loại bản ghi cho {@see slugRedirect()}. */
-    public const SLUG_PRODUCT = 'product';
+    public const string SLUG_PRODUCT = 'product';
 
-    public const SLUG_CATEGORY = 'category';
+    public const string SLUG_CATEGORY = 'category';
 
-    public const SLUG_BRAND = 'brand';
+    public const string SLUG_BRAND = 'brand';
 
     /**
      * Cây danh mục đang hiển thị.

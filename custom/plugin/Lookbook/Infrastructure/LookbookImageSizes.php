@@ -13,7 +13,7 @@ use Modules\Catalog\Contracts\ImageSizeProvider;
  */
 final class LookbookImageSizes implements ImageSizeProvider
 {
-    public const COVER = 'lookbook.cover';
+    public const string COVER = 'lookbook.cover';
 
     public function sizes(): array
     {

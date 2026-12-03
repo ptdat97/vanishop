@@ -21,7 +21,7 @@ use Plugin\Lookbook\Persistence\LookbookImage;
  */
 final class LookbookServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.lookbook';
+    public const string ID = 'vani.lookbook';
 
     protected function pluginId(): string
     {

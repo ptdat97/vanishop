@@ -37,9 +37,9 @@ use Plugin\Reports\Infrastructure\Widgets\TopProductsWidget;
  */
 final class ReportsServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.reports';
+    public const string ID = 'vani.reports';
 
-    public const PERMISSION = 'reports.view';
+    public const string PERMISSION = 'reports.view';
 
     protected function pluginId(): string
     {

@@ -34,7 +34,7 @@ final class ChannelSalesReport extends BreakdownReport
         return __('vani-reports::texts.channel_sales_report.channel');
     }
 
-    private const CHANNELS = ['web' => 'Website', 'app' => 'vani-reports::texts.channel_sales_report.app', 'zalo' => 'Zalo', 'admin' => 'vani-reports::texts.channel_sales_report.admin_staff', 'pos' => 'vani-reports::texts.channel_sales_report.store', 'exchange' => 'vani-reports::texts.channel_sales_report.exchange_orders'];
+    private const array CHANNELS = ['web' => 'Website', 'app' => 'vani-reports::texts.channel_sales_report.app', 'zalo' => 'Zalo', 'admin' => 'vani-reports::texts.channel_sales_report.admin_staff', 'pos' => 'vani-reports::texts.channel_sales_report.store', 'exchange' => 'vani-reports::texts.channel_sales_report.exchange_orders'];
 
     protected function displayLabel(SalesBucket $bucket): string
     {

@@ -22,7 +22,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface ShippingCarrier
 {
-    public const CARRIERS_TAG = 'vani.shipping.carriers';
+    public const string CARRIERS_TAG = 'vani.shipping.carriers';
 
     public function code(): string;
 

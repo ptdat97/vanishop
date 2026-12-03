@@ -22,7 +22,7 @@ use Plugin\StorefrontExtras\Infrastructure\Blocks\VideoHeroBlock;
  */
 final class StorefrontExtrasServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.storefront-extras';
+    public const string ID = 'vani.storefront-extras';
 
     protected function pluginId(): string
     {

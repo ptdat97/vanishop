@@ -14,7 +14,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi(PluginApi::EXPERIMENTAL)]
 interface BulkPriceMode
 {
-    public const TAG = 'vani.pricing.bulk_modes';
+    public const string TAG = 'vani.pricing.bulk_modes';
 
     public function code(): string;
 

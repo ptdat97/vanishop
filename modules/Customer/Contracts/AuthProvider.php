@@ -19,7 +19,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface AuthProvider
 {
-    public const TAG = 'vani.customer.auth_providers';
+    public const string TAG = 'vani.customer.auth_providers';
 
     /** Mã ổn định, dùng trong URL: `/auth/social/{code}/…` */
     public function code(): string;

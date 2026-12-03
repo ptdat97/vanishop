@@ -16,9 +16,9 @@ use Plugin\Cms\Persistence\Post;
  */
 final class CmsMedia
 {
-    public const POST = 'plg.cms.post';
+    public const string POST = 'plg.cms.post';
 
-    public const PAGE = 'plg.cms.page';
+    public const string PAGE = 'plg.cms.page';
 
     public function __construct(private readonly MediaDirectory $media, private readonly MediaUrls $urls) {}
 

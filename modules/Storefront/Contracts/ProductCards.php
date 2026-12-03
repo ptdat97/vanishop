@@ -15,7 +15,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface ProductCards
 {
-    public const MAX_IDS = 60;
+    public const int MAX_IDS = 60;
 
     /**
      * @param  list<int>  $productIds  tối đa MAX_IDS (phần thừa bị bỏ)

@@ -11,7 +11,7 @@ use Plugin\VietQr\Infrastructure\VietQrGateway;
 
 final class VietQrServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.vietqr';
+    public const string ID = 'vani.vietqr';
 
     protected function pluginId(): string
     {

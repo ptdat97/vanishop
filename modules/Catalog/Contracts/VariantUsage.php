@@ -15,7 +15,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface VariantUsage
 {
-    public const TAG = 'vani.catalog.variant_usage';
+    public const string TAG = 'vani.catalog.variant_usage';
 
     public function code(): string;
 

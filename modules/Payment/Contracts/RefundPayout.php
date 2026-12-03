@@ -20,7 +20,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi(PluginApi::EXPERIMENTAL)]
 interface RefundPayout
 {
-    public const TAG = 'vani.payment.refund_payouts';
+    public const string TAG = 'vani.payment.refund_payouts';
 
     public function code(): string;
 

@@ -20,7 +20,7 @@ use Plugin\Reports\ReportsServiceProvider;
  */
 abstract class BreakdownReport implements ReportProvider
 {
-    protected const LIMIT = 100;
+    protected const int LIMIT = 100;
 
     public function __construct(private readonly OrderStatistics $statistics) {}
 

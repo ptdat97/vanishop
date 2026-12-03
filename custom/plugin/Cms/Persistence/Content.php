@@ -23,9 +23,9 @@ use Illuminate\Support\Carbon;
  */
 abstract class Content extends Model
 {
-    public const DRAFT = 'draft';
+    public const string DRAFT = 'draft';
 
-    public const PUBLISHED = 'published';
+    public const string PUBLISHED = 'published';
 
     protected $guarded = ['id'];
 

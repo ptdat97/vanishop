@@ -45,17 +45,17 @@ use Plugin\Cms\Persistence\ProductExtra;
  */
 final class CmsServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.cms';
+    public const string ID = 'vani.cms';
 
-    public const TAG_CATEGORY = self::ID.':category:';
+    public const string TAG_CATEGORY = self::ID.':category:';
 
-    public const TAG_NAVIGATION = self::ID.':navigation';
+    public const string TAG_NAVIGATION = self::ID.':navigation';
 
-    public const TAG_PAGE = self::ID.':page:';
+    public const string TAG_PAGE = self::ID.':page:';
 
-    public const TAG_POST = self::ID.':post:';
+    public const string TAG_POST = self::ID.':post:';
 
-    public const TAG_POSTS = self::ID.':posts';
+    public const string TAG_POSTS = self::ID.':posts';
 
     protected function pluginId(): string
     {

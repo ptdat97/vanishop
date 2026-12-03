@@ -20,7 +20,7 @@ use Plugin\CouponCode\Persistence\Coupon;
  */
 final class Coupons
 {
-    public const EDIT_ROUTE = 'admin.plugins.vani-coupon-code.edit';
+    public const string EDIT_ROUTE = 'admin.plugins.vani-coupon-code.edit';
 
     public function __construct(
         private readonly ManagedPromotions $promotions,

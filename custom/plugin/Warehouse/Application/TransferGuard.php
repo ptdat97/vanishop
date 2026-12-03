@@ -13,7 +13,7 @@ use Plugin\Warehouse\Persistence\Transfer;
  */
 final class TransferGuard
 {
-    public const TAG = 'vani.warehouse.transfer_guard';
+    public const string TAG = 'vani.warehouse.transfer_guard';
 
     public function blocker(): ?string
     {

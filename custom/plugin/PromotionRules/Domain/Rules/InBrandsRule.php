@@ -15,7 +15,7 @@ use Modules\Promotion\Contracts\Data\PromotionContext;
  */
 final class InBrandsRule implements CartContentRule
 {
-    public const TYPE = 'in_brands';
+    public const string TYPE = 'in_brands';
 
     public function __construct(private readonly CatalogReader $catalog) {}
 

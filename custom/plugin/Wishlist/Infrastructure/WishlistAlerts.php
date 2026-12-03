@@ -22,11 +22,11 @@ use Plugin\Wishlist\WishlistServiceProvider;
  */
 final class WishlistAlerts
 {
-    public const BACK_IN_STOCK = 'wishlist_back_in_stock';
+    public const string BACK_IN_STOCK = 'wishlist_back_in_stock';
 
-    public const PRICE_DROP = 'wishlist_price_drop';
+    public const string PRICE_DROP = 'wishlist_price_drop';
 
-    private const COOLDOWN_DAYS = 7;
+    private const int COOLDOWN_DAYS = 7;
 
     public function __construct(
         private readonly VariantDirectory $variants,

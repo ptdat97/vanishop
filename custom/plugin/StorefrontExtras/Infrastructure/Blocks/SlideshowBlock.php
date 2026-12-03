@@ -14,7 +14,7 @@ use Plugin\StorefrontExtras\Infrastructure\Products;
  */
 final class SlideshowBlock implements NormalizesBlockConfiguration
 {
-    public const SLIDES = 5;
+    public const int SLIDES = 5;
 
     public function __construct(private readonly Products $products) {}
 

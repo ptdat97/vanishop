@@ -13,7 +13,7 @@ use Modules\Shared\Domain\Money\Money;
 #[PluginApi]
 interface PromotionAction
 {
-    public const TAG = 'vani.promotion.actions';
+    public const string TAG = 'vani.promotion.actions';
 
     public function type(): string;
 

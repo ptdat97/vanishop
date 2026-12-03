@@ -36,7 +36,7 @@ use Plugin\PricingCampaign\Persistence\PricingCampaignItem;
  */
 final class CampaignController
 {
-    private const MAX_ITEMS = 500;
+    private const int MAX_ITEMS = 500;
 
     public function __construct(
         private readonly PricingCampaigns $campaigns,

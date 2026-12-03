@@ -26,7 +26,7 @@ use Plugin\Bundles\Persistence\BundleItem;
  */
 final class BundlesServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.bundles';
+    public const string ID = 'vani.bundles';
 
     protected function pluginId(): string
     {

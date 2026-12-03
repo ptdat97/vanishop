@@ -27,9 +27,9 @@ use Plugin\PricingCampaign\PricingCampaignServiceProvider;
  */
 final class PricingCampaigns
 {
-    public const EDIT_ROUTE = 'admin.plugins.vani-pricing-campaign.edit';
+    public const string EDIT_ROUTE = 'admin.plugins.vani-pricing-campaign.edit';
 
-    public const MEDIA_OWNER = 'vani.pricing-campaign';
+    public const string MEDIA_OWNER = 'vani.pricing-campaign';
 
     public function __construct(
         private readonly ManagedPriceLists $priceLists,

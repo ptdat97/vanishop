@@ -22,7 +22,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface OrderStatusAction
 {
-    public const TAG = 'vani.ordering.status_actions';
+    public const string TAG = 'vani.ordering.status_actions';
 
     /** Mã ổn định, duy nhất (a-z0-9 . _ -), vd. `vani.vnpay.requery`. */
     public function code(): string;

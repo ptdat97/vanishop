@@ -18,7 +18,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface OrderStatistics
 {
-    public const MAX_DAYS = 366;
+    public const int MAX_DAYS = 366;
 
     public function totals(DateTimeImmutable $from, DateTimeImmutable $to): SalesTotals;
 

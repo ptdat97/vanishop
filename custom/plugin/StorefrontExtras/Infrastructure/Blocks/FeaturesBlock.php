@@ -13,12 +13,12 @@ use Modules\Storefront\Contracts\NormalizesBlockConfiguration;
  */
 final class FeaturesBlock implements NormalizesBlockConfiguration
 {
-    public const ITEMS = 4;
+    public const int ITEMS = 4;
 
-    public const ICONS = ['truck' => 'vani-storefront-extras::texts.features_block.fulfilment', 'return' => 'vani-storefront-extras::texts.features_block.returns', 'shield' => 'vani-storefront-extras::texts.features_block.guarantee', 'support' => 'vani-storefront-extras::texts.features_block.support', 'gift' => 'vani-storefront-extras::texts.features_block.gifts', 'card' => 'vani-storefront-extras::texts.features_block.payment'];
+    public const array ICONS = ['truck' => 'vani-storefront-extras::texts.features_block.fulfilment', 'return' => 'vani-storefront-extras::texts.features_block.returns', 'shield' => 'vani-storefront-extras::texts.features_block.guarantee', 'support' => 'vani-storefront-extras::texts.features_block.support', 'gift' => 'vani-storefront-extras::texts.features_block.gifts', 'card' => 'vani-storefront-extras::texts.features_block.payment'];
 
     /** Đường SVG (viewBox 24) của từng biểu tượng — view chỉ in `icon_path`. */
-    private const ICON_PATHS = [
+    private const array ICON_PATHS = [
         'truck' => 'M3 7h11v8H3zM14 10h4l3 3v2h-7zM7 18a1.5 1.5 0 1 0 0-.01M17 18a1.5 1.5 0 1 0 0-.01',
         'return' => 'M4 9h11a5 5 0 0 1 0 10H8M4 9l4-4M4 9l4 4',
         'shield' => 'M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z M9 12l2 2 4-4',

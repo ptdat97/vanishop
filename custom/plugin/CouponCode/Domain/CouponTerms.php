@@ -12,12 +12,12 @@ use Plugin\CouponCode\Persistence\Coupon;
  */
 final class CouponTerms
 {
-    public const SCOPES = ['all', 'products', 'categories', 'collections', 'brands'];
+    public const array SCOPES = ['all', 'products', 'categories', 'collections', 'brands'];
 
-    public const MAX_PERCENT = 90;
+    public const int MAX_PERCENT = 90;
 
     /** Phạm vi → rule của `vani.promotion-rules` và khoá cấu hình. */
-    private const SCOPE_RULES = [
+    private const array SCOPE_RULES = [
         'products' => ['in_products', 'product_ids'],
         'categories' => ['in_categories', 'category_ids'],
         'collections' => ['in_collections', 'slugs'],

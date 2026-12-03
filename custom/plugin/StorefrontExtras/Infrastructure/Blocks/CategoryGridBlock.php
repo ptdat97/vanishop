@@ -10,7 +10,7 @@ use Modules\Storefront\Contracts\StorefrontBlock;
 
 final class CategoryGridBlock implements StorefrontBlock
 {
-    private const SLOTS = 6;
+    private const int SLOTS = 6;
 
     public function __construct(private readonly CatalogReader $catalog) {}
 

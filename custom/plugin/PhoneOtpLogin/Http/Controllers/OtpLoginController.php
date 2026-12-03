@@ -16,7 +16,7 @@ use Modules\Storefront\Contracts\CustomerSignIn;
  */
 final class OtpLoginController
 {
-    public const PENDING_PHONE = 'vani-phone-otp-login.phone';
+    public const string PENDING_PHONE = 'vani-phone-otp-login.phone';
 
     public function __construct(private readonly PhoneOtpLogin $otp) {}
 

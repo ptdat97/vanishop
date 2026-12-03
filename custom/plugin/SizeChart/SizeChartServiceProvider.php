@@ -19,7 +19,7 @@ use Plugin\SizeChart\Persistence\SizeChart;
  */
 final class SizeChartServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.size-chart';
+    public const string ID = 'vani.size-chart';
 
     protected function pluginId(): string
     {

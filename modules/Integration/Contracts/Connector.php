@@ -22,7 +22,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface Connector
 {
-    public const TAG = 'vani.integration.connectors';
+    public const string TAG = 'vani.integration.connectors';
 
     /** Mã hệ thống, cũng là `target` của message outbox và `system` của external_references. */
     public function system(): string;

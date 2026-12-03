@@ -20,9 +20,9 @@ use Modules\Catalog\Contracts\MediaDirectory;
 final class Markdown
 {
     /** Ảnh trong bài: cột nội dung storefront ~720px → bản 800 (srcset cho màn hình mật độ cao). */
-    private const IMAGE_WIDTH = 800;
+    private const int IMAGE_WIDTH = 800;
 
-    private const MEDIA_REF = '/\bmedia:(\d+)\b/';
+    private const string MEDIA_REF = '/\bmedia:(\d+)\b/';
 
     private ?GithubFlavoredMarkdownConverter $converter = null;
 

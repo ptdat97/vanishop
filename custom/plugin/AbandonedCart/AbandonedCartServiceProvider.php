@@ -17,7 +17,7 @@ use Plugin\AbandonedCart\Infrastructure\CartReminder;
  */
 final class AbandonedCartServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.abandoned-cart';
+    public const string ID = 'vani.abandoned-cart';
 
     protected function pluginId(): string
     {

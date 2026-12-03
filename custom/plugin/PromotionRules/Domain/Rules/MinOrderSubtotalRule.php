@@ -18,7 +18,7 @@ use Modules\Shared\Support\MoneyFormatter;
  */
 final class MinOrderSubtotalRule implements CartContentRule, ExplainsIneligibility
 {
-    public const TYPE = 'min_order_subtotal';
+    public const string TYPE = 'min_order_subtotal';
 
     public function type(): string
     {

@@ -13,7 +13,7 @@ use Modules\Catalog\Contracts\VideoDriver;
  */
 final class YoutubeDriver implements VideoDriver
 {
-    private const ID_PATTERN = '[A-Za-z0-9_-]{11}';
+    private const string ID_PATTERN = '[A-Za-z0-9_-]{11}';
 
     public function code(): string
     {

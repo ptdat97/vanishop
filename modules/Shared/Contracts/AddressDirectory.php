@@ -13,7 +13,7 @@ namespace Modules\Shared\Contracts;
 #[PluginApi]
 interface AddressDirectory
 {
-    public const TAG = 'vani.address.directories';
+    public const string TAG = 'vani.address.directories';
 
     public function code(): string;
 

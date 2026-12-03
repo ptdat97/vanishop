@@ -32,7 +32,7 @@ use Plugin\Preorder\Infrastructure\PreorderProductEnricher;
  */
 final class PreorderServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.preorder';
+    public const string ID = 'vani.preorder';
 
     protected function pluginId(): string
     {

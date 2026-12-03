@@ -24,16 +24,16 @@ use Plugin\Cms\Persistence\ProductExtra;
  */
 final class ExtraContent
 {
-    public const MAX_HIGHLIGHTS = 8;
+    public const int MAX_HIGHLIGHTS = 8;
 
-    public const HIGHLIGHT_LENGTH = 160;
+    public const int HIGHLIGHT_LENGTH = 160;
 
-    public const BANNER_OWNER = 'plg.cms.category_banner';
+    public const string BANNER_OWNER = 'plg.cms.category_banner';
 
-    public const POSITIONS = ['after_price' => 'vani-cms::texts.extra_content.after_price', 'after_add_to_cart' => 'vani-cms::texts.extra_content.after_add_cart_button', 'after_details' => 'vani-cms::texts.extra_content.after_detailed_description'];
+    public const array POSITIONS = ['after_price' => 'vani-cms::texts.extra_content.after_price', 'after_add_to_cart' => 'vani-cms::texts.extra_content.after_add_cart_button', 'after_details' => 'vani-cms::texts.extra_content.after_detailed_description'];
 
     /** Thẻ được giữ trong một dòng thông báo (Markdown một dòng: đậm, nghiêng, link). */
-    private const INLINE_TAGS = '<a><strong><em><code><del>';
+    private const string INLINE_TAGS = '<a><strong><em><code><del>';
 
     public function __construct(
         private readonly Markdown $markdown,

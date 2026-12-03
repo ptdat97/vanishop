@@ -13,7 +13,7 @@ use Modules\Shared\Domain\Money\Currency;
 final class Payloads
 {
     /** Số sản phẩm tối đa đưa vào sự kiện danh sách. */
-    public const LIST_LIMIT = 30;
+    public const int LIST_LIMIT = 30;
 
     /**
      * @param  array<string, mixed>  $product  ProductViews::detail

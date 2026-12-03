@@ -14,7 +14,7 @@ use Plugin\VideoYoutube\Infrastructure\YoutubeDriver;
  */
 final class VideoYoutubeServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.video-youtube';
+    public const string ID = 'vani.video-youtube';
 
     protected function pluginId(): string
     {

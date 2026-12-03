@@ -17,9 +17,9 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface StorefrontEnricher
 {
-    public const TAG = 'vani.storefront.enrichers';
+    public const string TAG = 'vani.storefront.enrichers';
 
-    public const RESOURCES = ['product_card', 'product', 'cart', 'order'];
+    public const array RESOURCES = ['product_card', 'product', 'cart', 'order'];
 
     /**
      * Tài nguyên áp dụng: product_card (phần tử danh sách) | product (PDP) | cart | order.

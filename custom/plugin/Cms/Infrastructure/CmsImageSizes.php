@@ -9,11 +9,11 @@ use Modules\Catalog\Contracts\ImageSizeProvider;
 
 final class CmsImageSizes implements ImageSizeProvider
 {
-    public const BANNER_DESKTOP = 'cms.banner_desktop';
+    public const string BANNER_DESKTOP = 'cms.banner_desktop';
 
-    public const BANNER_MOBILE = 'cms.banner_mobile';
+    public const string BANNER_MOBILE = 'cms.banner_mobile';
 
-    public const POST_COVER = 'cms.post_cover';
+    public const string POST_COVER = 'cms.post_cover';
 
     public function sizes(): array
     {

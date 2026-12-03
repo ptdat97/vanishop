@@ -17,7 +17,7 @@ use Modules\Shared\Contracts\PluginApi;
 interface SourcingStrategy
 {
     /** Tag extension point: plugin đóng góp qua `contribute(SourcingStrategy::TAG, …)`. */
-    public const TAG = 'vani.fulfillment.sourcing';
+    public const string TAG = 'vani.fulfillment.sourcing';
 
     public function code(): string;
 

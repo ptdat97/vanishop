@@ -19,7 +19,7 @@ use Plugin\CouponCode\Infrastructure\CouponPresenter;
  */
 final class CouponApiController
 {
-    private const CART_TOKEN_HEADER = 'X-Vani-Cart-Token';
+    private const string CART_TOKEN_HEADER = 'X-Vani-Cart-Token';
 
     public function __construct(private readonly CouponPresenter $presenter) {}
 

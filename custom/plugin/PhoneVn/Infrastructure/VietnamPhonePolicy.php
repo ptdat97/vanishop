@@ -12,7 +12,7 @@ use Modules\Shared\Contracts\PhoneNumberPolicy;
  */
 final class VietnamPhonePolicy implements PhoneNumberPolicy
 {
-    public const CODE = 'vn';
+    public const string CODE = 'vn';
 
     public function code(): string
     {

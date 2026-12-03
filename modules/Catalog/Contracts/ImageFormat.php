@@ -17,7 +17,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface ImageFormat
 {
-    public const TAG = 'catalog.image-format';
+    public const string TAG = 'catalog.image-format';
 
     public function code(): string;
 

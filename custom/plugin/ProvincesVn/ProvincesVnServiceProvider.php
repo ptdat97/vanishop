@@ -16,7 +16,7 @@ use Plugin\ProvincesVn\Infrastructure\VnDivisions;
  */
 final class ProvincesVnServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.provinces-vn';
+    public const string ID = 'vani.provinces-vn';
 
     protected function pluginId(): string
     {

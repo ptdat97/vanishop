@@ -35,11 +35,11 @@ use Modules\Shared\Support\StoreLocale;
  */
 final class PricingCampaign extends Model
 {
-    public const TEMPLATES = ['flash_sale', 'hot_deal', 'member', 'weekend', 'custom'];
+    public const array TEMPLATES = ['flash_sale', 'hot_deal', 'member', 'weekend', 'custom'];
 
-    public const BADGE_STYLES = ['danger', 'warning', 'success', 'info', 'dark'];
+    public const array BADGE_STYLES = ['danger', 'warning', 'success', 'info', 'dark'];
 
-    public const STATUSES = ['draft', 'active', 'stopped'];
+    public const array STATUSES = ['draft', 'active', 'stopped'];
 
     protected $table = 'plg_pricing_campaigns';
 

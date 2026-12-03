@@ -43,22 +43,22 @@ use Modules\Shared\Domain\Money\Money;
  */
 final class VnPayGateway implements CallbackResponder, HandlesReturn, PaymentGateway, QueriesStatus, RefundsPayments
 {
-    public const CODE = 'vnpay';
+    public const string CODE = 'vnpay';
 
-    private const VERSION = '2.1.0';
+    private const string VERSION = '2.1.0';
 
-    private const TIMEZONE = 'Asia/Ho_Chi_Minh';
+    private const string TIMEZONE = 'Asia/Ho_Chi_Minh';
 
-    private const MIN_AMOUNT = 5_000;
+    private const int MIN_AMOUNT = 5_000;
 
-    private const MAX_AMOUNT = 999_999_999;
+    private const int MAX_AMOUNT = 999_999_999;
 
-    private const QUERY_RESPONSE_FIELDS = ['vnp_ResponseId', 'vnp_Command', 'vnp_ResponseCode', 'vnp_Message', 'vnp_TmnCode', 'vnp_TxnRef', 'vnp_Amount', 'vnp_BankCode', 'vnp_PayDate', 'vnp_TransactionNo', 'vnp_TransactionType', 'vnp_TransactionStatus', 'vnp_OrderInfo', 'vnp_PromotionCode', 'vnp_PromotionAmount'];
+    private const array QUERY_RESPONSE_FIELDS = ['vnp_ResponseId', 'vnp_Command', 'vnp_ResponseCode', 'vnp_Message', 'vnp_TmnCode', 'vnp_TxnRef', 'vnp_Amount', 'vnp_BankCode', 'vnp_PayDate', 'vnp_TransactionNo', 'vnp_TransactionType', 'vnp_TransactionStatus', 'vnp_OrderInfo', 'vnp_PromotionCode', 'vnp_PromotionAmount'];
 
-    private const REFUND_RESPONSE_FIELDS = ['vnp_ResponseId', 'vnp_Command', 'vnp_ResponseCode', 'vnp_Message', 'vnp_TmnCode', 'vnp_TxnRef', 'vnp_Amount', 'vnp_BankCode', 'vnp_PayDate', 'vnp_TransactionNo', 'vnp_TransactionType', 'vnp_TransactionStatus', 'vnp_OrderInfo'];
+    private const array REFUND_RESPONSE_FIELDS = ['vnp_ResponseId', 'vnp_Command', 'vnp_ResponseCode', 'vnp_Message', 'vnp_TmnCode', 'vnp_TxnRef', 'vnp_Amount', 'vnp_BankCode', 'vnp_PayDate', 'vnp_TransactionNo', 'vnp_TransactionType', 'vnp_TransactionStatus', 'vnp_OrderInfo'];
 
     /** Trường IPN giữ lại để lưu vết (không có dữ liệu thẻ). */
-    private const LOGGED_FIELDS = ['vnp_TxnRef', 'vnp_TransactionNo', 'vnp_Amount', 'vnp_ResponseCode', 'vnp_TransactionStatus', 'vnp_BankCode', 'vnp_CardType', 'vnp_PayDate'];
+    private const array LOGGED_FIELDS = ['vnp_TxnRef', 'vnp_TransactionNo', 'vnp_Amount', 'vnp_ResponseCode', 'vnp_TransactionStatus', 'vnp_BankCode', 'vnp_CardType', 'vnp_PayDate'];
 
     public function __construct(private readonly VnPaySettings $settings) {}
 

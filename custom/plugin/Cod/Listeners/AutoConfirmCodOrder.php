@@ -25,7 +25,7 @@ use Plugin\Cod\CodServiceProvider;
  */
 final class AutoConfirmCodOrder
 {
-    public const MODES = ['all', 'trusted', 'off'];
+    public const array MODES = ['all', 'trusted', 'off'];
 
     public function __construct(
         private readonly OrderReader $orders,

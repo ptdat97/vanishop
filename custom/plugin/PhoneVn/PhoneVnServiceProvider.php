@@ -14,7 +14,7 @@ use Plugin\PhoneVn\Infrastructure\VietnamPhonePolicy;
  */
 final class PhoneVnServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.phone-vn';
+    public const string ID = 'vani.phone-vn';
 
     protected function pluginId(): string
     {

@@ -23,7 +23,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface PaymentGateway
 {
-    public const TAG = 'vani.payment.gateways';
+    public const string TAG = 'vani.payment.gateways';
 
     public function code(): string;
 

@@ -20,7 +20,7 @@ use Plugin\TrackingPixels\Infrastructure\TrackingSettings;
  */
 final class TrackingPixelsServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.tracking-pixels';
+    public const string ID = 'vani.tracking-pixels';
 
     protected function pluginId(): string
     {

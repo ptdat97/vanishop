@@ -14,7 +14,7 @@ use Plugin\CarrierRouting\Infrastructure\RoutingRules;
  */
 final class CarrierRoutingServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.carrier-routing';
+    public const string ID = 'vani.carrier-routing';
 
     protected function pluginId(): string
     {

@@ -13,9 +13,9 @@ use Plugin\PricingCampaign\PricingCampaignServiceProvider;
 /** Block Builder "Chiến dịch giá": một chiến dịch, hoặc tự động chọn chiến dịch đang chạy ưu tiên cao nhất. */
 final class CampaignBlock implements PrefetchesProductCards, StorefrontBlock
 {
-    public const TYPE = 'pricing_campaign';
+    public const string TYPE = 'pricing_campaign';
 
-    private const MAX_CHOICES = 200;
+    private const int MAX_CHOICES = 200;
 
     public function __construct(private readonly CampaignPresenter $presenter) {}
 

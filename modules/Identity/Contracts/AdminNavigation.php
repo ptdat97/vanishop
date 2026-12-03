@@ -13,7 +13,7 @@ use Closure;
  */
 interface AdminNavigation
 {
-    public const FALLBACK_GROUP = 'extensions';
+    public const string FALLBACK_GROUP = 'extensions';
 
     /**
      * @param  (Closure(): bool)|null  $when  điều kiện hiển thị thêm (vd. chỉ hiện "Báo cáo" khi có báo cáo xem được)

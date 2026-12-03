@@ -23,7 +23,7 @@ use Plugin\Warehouse\Infrastructure\TransfersLink;
  */
 final class WarehouseServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.warehouse';
+    public const string ID = 'vani.warehouse';
 
     protected function pluginId(): string
     {

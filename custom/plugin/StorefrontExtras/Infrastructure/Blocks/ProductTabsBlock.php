@@ -15,7 +15,7 @@ use Plugin\StorefrontExtras\Infrastructure\Products;
  */
 final class ProductTabsBlock implements NormalizesBlockConfiguration, PrefetchesProductCards
 {
-    public const TABS = 4;
+    public const int TABS = 4;
 
     public function __construct(private readonly Products $products) {}
 

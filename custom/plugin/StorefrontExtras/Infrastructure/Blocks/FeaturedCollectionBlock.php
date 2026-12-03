@@ -14,7 +14,7 @@ use Plugin\StorefrontExtras\Infrastructure\Products;
 
 final class FeaturedCollectionBlock implements PrefetchesProductCards, StorefrontBlock
 {
-    private const PRODUCTS = 2;
+    private const int PRODUCTS = 2;
 
     public function __construct(
         private readonly CatalogLookup $catalog,

@@ -16,7 +16,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface ShippingRateProvider
 {
-    public const TAG = 'vani.checkout.shipping_providers';
+    public const string TAG = 'vani.checkout.shipping_providers';
 
     /**
      * @return list<ShippingOption>

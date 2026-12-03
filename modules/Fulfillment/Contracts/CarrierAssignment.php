@@ -17,7 +17,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi(PluginApi::EXPERIMENTAL)]
 interface CarrierAssignment
 {
-    public const TAG = 'vani.fulfillment.carrier_assignments';
+    public const string TAG = 'vani.fulfillment.carrier_assignments';
 
     public function assign(CarrierAssignmentContext $context): ?CarrierChoice;
 }

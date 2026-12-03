@@ -15,7 +15,7 @@ use Modules\Promotion\Contracts\PromotionRule;
  */
 final class InCustomerGroupsRule implements PromotionRule
 {
-    public const TYPE = 'in_customer_groups';
+    public const string TYPE = 'in_customer_groups';
 
     public function __construct(private readonly CustomerSegments $segments) {}
 

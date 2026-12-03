@@ -13,13 +13,13 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 final readonly class PaymentInitiation
 {
-    public const NONE = InitiationType::None;
+    public const InitiationType NONE = InitiationType::None;
 
-    public const REDIRECT = InitiationType::Redirect;
+    public const InitiationType REDIRECT = InitiationType::Redirect;
 
-    public const QR = InitiationType::Qr;
+    public const InitiationType QR = InitiationType::Qr;
 
-    public const INSTRUCTIONS = InitiationType::Instructions;
+    public const InitiationType INSTRUCTIONS = InitiationType::Instructions;
 
     /**
      * @param  array<string, string>  $instructions

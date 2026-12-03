@@ -14,7 +14,7 @@ use Plugin\CouponCode\Persistence\Coupon;
 
 final class CouponCodeServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.coupon-code';
+    public const string ID = 'vani.coupon-code';
 
     protected function pluginId(): string
     {

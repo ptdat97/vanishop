@@ -15,7 +15,7 @@ use Modules\Promotion\Contracts\PromotionRule;
  */
 final class FirstOrderOnlyRule implements PromotionRule
 {
-    public const TYPE = 'first_order_only';
+    public const string TYPE = 'first_order_only';
 
     public function __construct(private readonly OrderReader $orders) {}
 

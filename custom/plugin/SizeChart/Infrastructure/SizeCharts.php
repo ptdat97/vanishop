@@ -21,11 +21,11 @@ use Plugin\SizeChart\SizeChartServiceProvider;
 final class SizeCharts
 {
     /** Đơn vị độ dài và giá trị quy về cm. */
-    public const UNITS = ['cm' => 1.0, 'inch' => 2.54, 'm' => 100.0];
+    public const array UNITS = ['cm' => 1.0, 'inch' => 2.54, 'm' => 100.0];
 
-    public const TARGETS = ['product', 'category', 'brand'];
+    public const array TARGETS = ['product', 'category', 'brand'];
 
-    public const MEDIA_OWNER = 'plg.size_chart';
+    public const string MEDIA_OWNER = 'plg.size_chart';
 
     public function __construct(private readonly MediaDirectory $media) {}
 

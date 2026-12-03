@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 final class Category extends Model
 {
-    public const MAX = 50;
+    public const int MAX = 50;
 
     protected $table = 'plg_cms_categories';
 

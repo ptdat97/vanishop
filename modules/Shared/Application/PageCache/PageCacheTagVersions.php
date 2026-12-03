@@ -17,7 +17,7 @@ final class PageCacheTagVersions
     private const string PREFIX = 'vani:page-cache:tag:';
 
     /** Khoá phiên bản sống lâu hơn nhiều so với hạn của bản cache trang. */
-    private const TTL_SECONDS = 7 * 86400;
+    private const int TTL_SECONDS = 7 * 86400;
 
     public function __construct(private readonly Cache $cache) {}
 

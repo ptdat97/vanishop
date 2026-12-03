@@ -16,7 +16,7 @@ use Plugin\ZaloZns\Infrastructure\ZnsOtpSender;
 
 final class ZaloZnsServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.zalo-zns';
+    public const string ID = 'vani.zalo-zns';
 
     protected function pluginId(): string
     {

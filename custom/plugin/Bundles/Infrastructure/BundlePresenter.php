@@ -30,9 +30,9 @@ use Plugin\Bundles\Persistence\BundleItem;
  */
 final class BundlePresenter
 {
-    public const PER_PRODUCT = 3;
+    public const int PER_PRODUCT = 3;
 
-    private const PER_PAGE = 8;
+    private const int PER_PAGE = 8;
 
     public function __construct(
         private readonly ProductCards $cards,

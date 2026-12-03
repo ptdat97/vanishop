@@ -7,7 +7,7 @@ namespace Modules\Catalog\Application\Media;
 /** Đọc kích thước video từ metadata với giới hạn đọc cố định. */
 final class VideoProbe
 {
-    private const WINDOW = 4 * 1024 * 1024;
+    private const int WINDOW = 4 * 1024 * 1024;
 
     /**
      * @return array{int, int}|null [rộng, cao]

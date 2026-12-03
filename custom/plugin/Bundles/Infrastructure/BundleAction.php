@@ -15,7 +15,7 @@ use Plugin\Bundles\Domain\BundleMath;
  */
 final class BundleAction implements ContextualPromotionAction
 {
-    public const TYPE = 'bundle_percent';
+    public const string TYPE = 'bundle_percent';
 
     public function type(): string
     {

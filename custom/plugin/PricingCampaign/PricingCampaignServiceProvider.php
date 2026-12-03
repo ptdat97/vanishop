@@ -19,7 +19,7 @@ use Plugin\PricingCampaign\Persistence\PricingCampaignItem;
 
 final class PricingCampaignServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.pricing-campaign';
+    public const string ID = 'vani.pricing-campaign';
 
     protected function pluginId(): string
     {

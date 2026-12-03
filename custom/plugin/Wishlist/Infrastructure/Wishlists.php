@@ -15,7 +15,7 @@ use Plugin\Wishlist\Persistence\WishlistItem;
  */
 final class Wishlists
 {
-    public const MAX = 100;
+    public const int MAX = 100;
 
     public function __construct(private readonly ProductCards $cards, private readonly CustomerProductPrices $customerPrices) {}
 

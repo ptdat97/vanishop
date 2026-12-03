@@ -13,9 +13,9 @@ use Plugin\Bundles\Persistence\Bundle;
 /** Block "Combo sản phẩm" cho Builder Engine (trang chủ, bộ sưu tập, slot): hiện một combo đã chọn. */
 final class BundleBlock implements PrefetchesProductCards, StorefrontBlock
 {
-    public const TYPE = 'bundle';
+    public const string TYPE = 'bundle';
 
-    private const MAX_CHOICES = 200;
+    private const int MAX_CHOICES = 200;
 
     public function __construct(private readonly BundlePresenter $presenter) {}
 

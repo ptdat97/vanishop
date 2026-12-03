@@ -18,11 +18,11 @@ use Plugin\Lookbook\Persistence\LookbookImage;
  */
 final class Lookbooks
 {
-    public const OWNER = 'plg.lookbook';
+    public const string OWNER = 'plg.lookbook';
 
-    public const MAX_IMAGES = 60;
+    public const int MAX_IMAGES = 60;
 
-    public const MAX_PRODUCTS_PER_IMAGE = 6;
+    public const int MAX_PRODUCTS_PER_IMAGE = 6;
 
     public function __construct(private readonly MediaDirectory $media) {}
 

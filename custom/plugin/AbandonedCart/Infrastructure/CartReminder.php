@@ -20,7 +20,7 @@ use Modules\Shared\Support\StoreLocale;
  */
 final class CartReminder
 {
-    public const TYPE = 'cart_abandoned';
+    public const string TYPE = 'cart_abandoned';
 
     public function __construct(
         private readonly Customers $customers,

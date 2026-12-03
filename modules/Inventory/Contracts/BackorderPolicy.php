@@ -16,7 +16,7 @@ use Modules\Shared\Contracts\PluginApi;
 interface BackorderPolicy
 {
     /** Tag extension point: plugin đóng góp qua `contribute(BackorderPolicy::TAG, …)`. */
-    public const TAG = 'vani.inventory.backorder_policies';
+    public const string TAG = 'vani.inventory.backorder_policies';
 
     /**
      * @param  list<int>  $variantIds

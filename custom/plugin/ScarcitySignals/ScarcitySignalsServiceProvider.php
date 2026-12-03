@@ -17,7 +17,7 @@ use Plugin\ScarcitySignals\Infrastructure\ProductSignalsEnricher;
  */
 final class ScarcitySignalsServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.scarcity-signals';
+    public const string ID = 'vani.scarcity-signals';
 
     protected function pluginId(): string
     {

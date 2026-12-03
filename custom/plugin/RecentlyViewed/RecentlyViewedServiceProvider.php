@@ -13,7 +13,7 @@ use Modules\Storefront\Contracts\Data\SlotView;
  */
 final class RecentlyViewedServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.recently-viewed';
+    public const string ID = 'vani.recently-viewed';
 
     protected function pluginId(): string
     {

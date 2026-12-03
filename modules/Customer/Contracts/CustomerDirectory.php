@@ -14,7 +14,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface CustomerDirectory
 {
-    public const MAX_BATCH = 1000;
+    public const int MAX_BATCH = 1000;
 
     /**
      * Theo SĐT (chuẩn hoá như ô tìm của Admin → Khách hàng), email hoặc tên; mới nhất trước.

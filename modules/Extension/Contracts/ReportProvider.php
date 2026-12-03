@@ -16,7 +16,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface ReportProvider
 {
-    public const TAG = 'vani.admin.reports';
+    public const string TAG = 'vani.admin.reports';
 
     /** Mã ổn định (kebab-case hoặc snake_case) — xuất hiện trong URL `/{admin}/reports/{key}`. */
     public function key(): string;

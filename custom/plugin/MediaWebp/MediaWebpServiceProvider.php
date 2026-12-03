@@ -14,7 +14,7 @@ use Plugin\MediaWebp\Infrastructure\WebpFormat;
  */
 final class MediaWebpServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.media-webp';
+    public const string ID = 'vani.media-webp';
 
     protected function pluginId(): string
     {

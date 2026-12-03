@@ -15,7 +15,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface PluginHealthCheck
 {
-    public const TAG = 'vani.health.checks';
+    public const string TAG = 'vani.health.checks';
 
     public function check(): HealthStatus;
 }

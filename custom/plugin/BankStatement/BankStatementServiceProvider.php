@@ -14,7 +14,7 @@ use Plugin\BankStatement\Infrastructure\StatementMatcher;
  */
 final class BankStatementServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.bank-statement';
+    public const string ID = 'vani.bank-statement';
 
     protected function pluginId(): string
     {

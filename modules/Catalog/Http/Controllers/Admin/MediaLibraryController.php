@@ -30,7 +30,7 @@ final class MediaLibraryController
     /** Video (0.3.91): phát trực tiếp file gốc trên trình duyệt. */
     public const array VIDEO_TYPES = ['mp4', 'webm'];
 
-    public const MAX_UPLOAD_KB = 10 * 1024;
+    public const int MAX_UPLOAD_KB = 10 * 1024;
 
     public const int MAX_FILES_PER_UPLOAD = 20;
 

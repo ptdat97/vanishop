@@ -16,7 +16,7 @@ use Modules\Cart\Contracts\Data\NewCart;
  */
 interface Carts
 {
-    public const MAX_VOUCHER_CODES = 5;
+    public const int MAX_VOUCHER_CODES = 5;
 
     public function create(string $currencyCode): NewCart;
 

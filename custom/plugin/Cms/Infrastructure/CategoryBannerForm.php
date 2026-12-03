@@ -11,9 +11,9 @@ use Plugin\Cms\Persistence\CategoryBanner;
 
 final class CategoryBannerForm
 {
-    public const KEY = 'banner';
+    public const string KEY = 'banner';
 
-    private const TEXT_FIELDS = ['title', 'markdown', 'button_text'];
+    private const array TEXT_FIELDS = ['title', 'markdown', 'button_text'];
 
     public function __construct(private readonly ExtraContent $content) {}
 

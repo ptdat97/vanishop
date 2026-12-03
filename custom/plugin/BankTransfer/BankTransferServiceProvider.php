@@ -13,7 +13,7 @@ use Plugin\BankTransfer\Infrastructure\ManualBankTransferGateway;
  */
 final class BankTransferServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.bank-transfer';
+    public const string ID = 'vani.bank-transfer';
 
     protected function pluginId(): string
     {

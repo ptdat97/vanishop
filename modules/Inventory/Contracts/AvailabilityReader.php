@@ -14,7 +14,7 @@ use Modules\Shared\Contracts\PluginApi;
 interface AvailabilityReader
 {
     /** ATS của SKU thuộc sản phẩm không theo dõi tồn (luôn bán được) — đủ lớn cho mọi so sánh số lượng, không hiển thị ra ngoài. */
-    public const UNLIMITED = 1_000_000;
+    public const int UNLIMITED = 1_000_000;
 
     /**
      * @param  list<int>  $variantIds

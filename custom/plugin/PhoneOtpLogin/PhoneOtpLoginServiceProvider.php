@@ -17,7 +17,7 @@ use Plugin\PhoneOtpLogin\Http\Controllers\OtpLoginController;
  */
 final class PhoneOtpLoginServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.phone-otp-login';
+    public const string ID = 'vani.phone-otp-login';
 
     protected function pluginId(): string
     {

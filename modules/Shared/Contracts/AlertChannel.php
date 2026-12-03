@@ -16,7 +16,7 @@ use Modules\Shared\Contracts\Data\Alert;
 #[PluginApi]
 interface AlertChannel
 {
-    public const TAG = 'vani.alert-channels';
+    public const string TAG = 'vani.alert-channels';
 
     public function code(): string;
 

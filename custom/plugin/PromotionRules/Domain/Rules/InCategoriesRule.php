@@ -15,7 +15,7 @@ use Modules\Promotion\Contracts\Data\PromotionContext;
  */
 final class InCategoriesRule implements CartContentRule
 {
-    public const TYPE = 'in_categories';
+    public const string TYPE = 'in_categories';
 
     public function __construct(private readonly CategoryDirectory $categories) {}
 

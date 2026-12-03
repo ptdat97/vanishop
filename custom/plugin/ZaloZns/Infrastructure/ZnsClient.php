@@ -16,14 +16,14 @@ use Modules\Notification\Contracts\Data\SendResult;
 final class ZnsClient
 {
     /** Lỗi token (hết hạn/không hợp lệ). */
-    private const TOKEN_ERRORS = [-124, -216];
+    private const array TOKEN_ERRORS = [-124, -216];
 
     /** Lỗi tạm thời: vượt hạn mức gọi, hệ thống bận. */
-    private const RETRYABLE = [-32, -1, -1000];
+    private const array RETRYABLE = [-32, -1, -1000];
 
-    private const ACCESS_KEY = 'vani.zalo-zns.access_token';
+    private const string ACCESS_KEY = 'vani.zalo-zns.access_token';
 
-    private const REFRESH_KEY = 'vani.zalo-zns.refresh_token';
+    private const string REFRESH_KEY = 'vani.zalo-zns.refresh_token';
 
     private readonly string $accessCacheKey;
 

@@ -16,7 +16,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi(PluginApi::EXPERIMENTAL)]
 interface OrderRiskSignal
 {
-    public const TAG = 'vani.ordering.risk_signals';
+    public const string TAG = 'vani.ordering.risk_signals';
 
     /**
      * @param  list<int>  $orderIds

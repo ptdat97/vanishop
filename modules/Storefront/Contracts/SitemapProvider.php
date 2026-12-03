@@ -13,7 +13,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface SitemapProvider
 {
-    public const TAG = 'vani.storefront.sitemap';
+    public const string TAG = 'vani.storefront.sitemap';
 
     /**
      * @return list<string> URL tuyệt đối, tối đa `$limit`

@@ -31,7 +31,7 @@ use Plugin\CouponCode\Persistence\Coupon;
 final class CouponPresenter
 {
     /** Số mã tối đa trong ví (mỗi mã một lượt tính tổng giỏ). */
-    public const WALLET_LIMIT = 20;
+    public const int WALLET_LIMIT = 20;
 
     public function __construct(
         private readonly MoneyFormatter $money,

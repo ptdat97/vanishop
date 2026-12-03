@@ -6,6 +6,13 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.140 — 2026-12-03 · Extension API 1.65.0 (không đổi)
+
+Đợt bảo trì L97, không đổi hành vi. Type coverage 95,5% → 97,4% (đạt cổng CI `--min=97`).
+
+- Hằng còn lại có khai báo kiểu: hằng của interface extension point (`TAG`, …) trong `Contracts/`, hằng có giá trị là biểu thức (`int`), `PaymentInitiation::NONE|REDIRECT|QR|INSTRUCTIONS` (kiểu `InitiationType`). `UPDATED_AT = null` của model giữ nguyên như Eloquent. Plugin khai lại hằng của interface Core phải ghi cùng kiểu.
+- Mọi hằng class trong 32 plugin có khai báo kiểu, mỗi plugin tăng patch version (vd. `vani.cms` 1.9.5, `vani.reports` 1.6.2, `vani.wishlist` 1.5.4).
+
 ## 0.5.139 — 2026-12-03 · Extension API 1.65.0 (không đổi)
 
 Đợt bảo trì, không đổi hành vi nghiệp vụ.

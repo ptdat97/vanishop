@@ -15,7 +15,7 @@ use Plugin\Cod\Listeners\AutoConfirmCodOrder;
  */
 final class CodServiceProvider extends PluginServiceProvider
 {
-    public const ID = 'vani.cod';
+    public const string ID = 'vani.cod';
 
     protected function pluginId(): string
     {

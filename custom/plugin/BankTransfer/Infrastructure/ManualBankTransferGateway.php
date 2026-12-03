@@ -19,7 +19,7 @@ use Plugin\BankTransfer\BankTransferServiceProvider;
  */
 final class ManualBankTransferGateway implements PaymentGateway
 {
-    private const FIELDS = ['bank', 'account_number', 'account_name'];
+    private const array FIELDS = ['bank', 'account_number', 'account_name'];
 
     public function __construct(private readonly Settings $settings) {}
 

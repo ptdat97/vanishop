@@ -19,16 +19,16 @@ namespace Modules\Shared\Contracts;
 interface PageCacheTags
 {
     /** Danh sách không cố định theo danh mục/bộ sưu tập/thương hiệu (mới nhất, tìm kiếm, trang có quá nhiều sản phẩm). */
-    public const CATALOG_LISTING = 'catalog:listing';
+    public const string CATALOG_LISTING = 'catalog:listing';
 
     /** Cây danh mục, danh sách thương hiệu, bộ sưu tập, thuộc tính lọc. */
-    public const CATALOG_TAXONOMY = 'catalog:taxonomy';
+    public const string CATALOG_TAXONOMY = 'catalog:taxonomy';
 
     /** Có ở mọi trang đã cache: xoá tag này là xoá toàn bộ cache trang. */
-    public const EVERYTHING = '*';
+    public const string EVERYTHING = '*';
 
     /** Tín hiệu vô hiệu hoá cache URL sitemap; không gắn vào tag của response trang. */
-    public const SITEMAP = 'storefront:sitemap';
+    public const string SITEMAP = 'storefront:sitemap';
 
     public function add(string ...$tags): void;
 

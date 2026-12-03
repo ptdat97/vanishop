@@ -15,7 +15,7 @@ use Modules\Shared\Contracts\PluginApi;
 interface PricingStrategy
 {
     /** Tag extension point: plugin đóng góp qua `contribute(PricingStrategy::TAG, …)`. */
-    public const TAG = 'vani.pricing.strategies';
+    public const string TAG = 'vani.pricing.strategies';
 
     public function code(): string;
 

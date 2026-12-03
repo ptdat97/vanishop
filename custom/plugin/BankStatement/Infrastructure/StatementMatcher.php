@@ -18,11 +18,11 @@ use Plugin\BankStatement\BankStatementServiceProvider;
  */
 final class StatementMatcher
 {
-    private const REFERENCE_HEADERS = ['ma gd', 'ma giao dich', 'so tham chieu', 'reference'];
+    private const array REFERENCE_HEADERS = ['ma gd', 'ma giao dich', 'so tham chieu', 'reference'];
 
-    private const AMOUNT_HEADERS = ['so tien', 'so tien ghi co', 'amount', 'credit'];
+    private const array AMOUNT_HEADERS = ['so tien', 'so tien ghi co', 'amount', 'credit'];
 
-    private const CONTENT_HEADERS = ['noi dung', 'dien giai', 'mo ta', 'description'];
+    private const array CONTENT_HEADERS = ['noi dung', 'dien giai', 'mo ta', 'description'];
 
     public function __construct(private readonly OrderReader $orders, private readonly Payments $payments, private readonly Reconciliations $ledger) {}
 

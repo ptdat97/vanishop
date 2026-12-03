@@ -18,9 +18,9 @@ use Plugin\ScarcitySignals\ScarcitySignalsServiceProvider;
  */
 final class Signals
 {
-    private const CACHE_KEY = 'plg:scarcity:sold:';
+    private const string CACHE_KEY = 'plg:scarcity:sold:';
 
-    private const CACHE_SECONDS = 3600;
+    private const int CACHE_SECONDS = 3600;
 
     public function __construct(
         private readonly AvailabilityReader $availability,

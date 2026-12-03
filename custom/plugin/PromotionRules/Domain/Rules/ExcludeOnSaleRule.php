@@ -14,7 +14,7 @@ use Modules\Promotion\Contracts\Data\PromotionContext;
  */
 final class ExcludeOnSaleRule implements CartContentRule
 {
-    public const TYPE = 'exclude_on_sale';
+    public const string TYPE = 'exclude_on_sale';
 
     public function type(): string
     {

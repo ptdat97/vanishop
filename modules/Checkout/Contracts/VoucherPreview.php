@@ -16,7 +16,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface VoucherPreview
 {
-    public const MAX_CODES = 50;
+    public const int MAX_CODES = 50;
 
     /**
      * @param  list<string>  $codes  tối đa MAX_CODES mã (phần dư bị bỏ)

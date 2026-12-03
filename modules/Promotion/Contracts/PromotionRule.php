@@ -15,7 +15,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface PromotionRule
 {
-    public const TAG = 'vani.promotion.rules';
+    public const string TAG = 'vani.promotion.rules';
 
     public function type(): string;
 

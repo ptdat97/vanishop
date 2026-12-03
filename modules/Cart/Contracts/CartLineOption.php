@@ -17,7 +17,7 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface CartLineOption
 {
-    public const TAG = 'vani.cart.line_options';
+    public const string TAG = 'vani.cart.line_options';
 
     /**
      * Kiểm tra + chuẩn hoá tuỳ chọn của plugin cho variant. Trả mảng rỗng = coi như không có tuỳ chọn.

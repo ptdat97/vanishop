@@ -21,7 +21,7 @@ use Plugin\Reports\ReportsServiceProvider;
  */
 final class ReorderSuggestionsReport implements ReportProvider
 {
-    private const MAX_ROWS = 200;
+    private const int MAX_ROWS = 200;
 
     public function __construct(
         private readonly StockVelocity $velocity,

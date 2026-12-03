@@ -15,7 +15,7 @@ use Modules\Shared\Contracts\PluginApi;
 interface TaxCalculator
 {
     /** Tag extension point: plugin đóng góp qua `contribute(TaxCalculator::TAG, …)`. */
-    public const TAG = 'vani.tax.calculators';
+    public const string TAG = 'vani.tax.calculators';
 
     public function code(): string;
 

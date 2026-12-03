@@ -14,19 +14,19 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface PermissionRegistry
 {
-    public const WILDCARD = '*';
+    public const string WILDCARD = '*';
 
     /** Vai trò mẫu: vận hành đơn. */
-    public const PRESET_ORDER_OPS = 'order_ops';
+    public const string PRESET_ORDER_OPS = 'order_ops';
 
     /** Vai trò mẫu: marketing. */
-    public const PRESET_MARKETING = 'marketing';
+    public const string PRESET_MARKETING = 'marketing';
 
     /** Vai trò mẫu: nội dung (sản phẩm, trang, ảnh). */
-    public const PRESET_CONTENT = 'content';
+    public const string PRESET_CONTENT = 'content';
 
     /** Vai trò mẫu: phân tích dữ liệu (chỉ xem, không thấy thông tin liên hệ của khách). */
-    public const PRESET_ANALYST = 'analyst';
+    public const string PRESET_ANALYST = 'analyst';
 
     /**
      * @param  string  $description  khoá dịch (dịch lúc hiển thị)

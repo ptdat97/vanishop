@@ -33,9 +33,9 @@ use Plugin\CouponCode\Persistence\Coupon;
 final class CouponController
 {
     /** Phạm vi → loại tìm của CatalogLookup. */
-    private const LOOKUP_KINDS = ['products' => 'product', 'categories' => 'category', 'collections' => 'collection', 'brands' => 'brand'];
+    private const array LOOKUP_KINDS = ['products' => 'product', 'categories' => 'category', 'collections' => 'collection', 'brands' => 'brand'];
 
-    private const ISSUED_SHOWN = 50;
+    private const int ISSUED_SHOWN = 50;
 
     public function __construct(
         private readonly Coupons $coupons,
