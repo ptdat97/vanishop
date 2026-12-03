@@ -1,6 +1,9 @@
 <?php
 
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Modules\Catalog\Application\Products\ProductOptions;
+use Modules\Catalog\Application\Products\VariantImages;
 use Modules\Catalog\Persistence\Models\OptionType;
 use Modules\Catalog\Persistence\Models\OptionValue;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
@@ -102,4 +105,37 @@ it('ba trục, trục đầu kiểu danh sách thả xuống: nhóm SKU nhãn th
         ->and($html)->toContain('Màu '.$color->code.' / 42')
         ->and($html)->toContain(e(__('storefront::messages.choose_option', ['name' => 'Màu, Size'])));
     $this->post('/gio-hang', ['variant_id' => $variant->id, 'axis' => ['material' => 'LEATHER']])->assertSessionHasNoErrors();
+});
+
+it('dữ liệu cho bộ chọn tương tác (mỗi trục một hàng): trục và giá trị có SKU, giá trị từng trục của SKU, mua được, giá, ảnh của SKU theo vị trí slide', function () {
+    Storage::fake('public');
+    $product = $this->pinkS->product;
+    T::seed(fn () => app(VariantImages::class)->addFiles($product, $this->pinkS, [UploadedFile::fake()->image('hong.jpg', 600, 900)]));
+    T::seed(fn () => app(VariantImages::class)->addFiles($product, $this->navyS, [UploadedFile::fake()->image('navy.jpg', 610, 900)]));
+
+    $html = $this->get("/san-pham/{$this->slug}")->assertOk()->getContent();
+    expect($html)->toContain('data-variant-picker');
+    preg_match('#<script type="application/json" data-variant-state>(.*?)</script>#s', $html, $match);
+    $state = json_decode($match[1], true, flags: JSON_THROW_ON_ERROR);
+    $variants = collect($state['variants'])->keyBy('id');
+    [$pink, $navy] = [$variants[$this->pinkS->id], $variants[$this->navyS->id]];
+
+    expect(array_column($state['options'], 'code'))->toBe(['color', 'size'])
+        ->and(array_column($state['options'][0]['values'], 'code'))->toBe([$this->pink, $this->navy])
+        ->and($pink['values'])->toBe(['color' => $this->pinkS->valueOf('color')->id, 'size' => $this->pinkS->valueOf('size')->id])
+        ->and($pink['purchasable'])->toBeTrue()
+        ->and($navy['purchasable'])->toBeFalse() // hết hàng
+        ->and($navy['availability'])->toBe('out_of_stock')
+        ->and($navy['price_html'])->toContain('300.000')
+        ->and($pink['images'])->toHaveCount(1)
+        ->and($navy['images'])->toHaveCount(1)
+        ->and($pink['images'])->not->toBe($navy['images'])
+        ->and($variants[$this->pinkM->id]['images'])->toBe([])
+        ->and($state['labels']['choose'])->toBe(__('storefront::messages.choose_option', ['name' => ':name']));
+});
+
+it('bộ chọn tương tác gửi mọi trục kèm SKU: server nhận khi SKU khớp mọi trục, chặn khi lệch trục sau', function () {
+    $size = $this->pinkS->valueOf('size')->code;
+    $this->post('/gio-hang', ['variant_id' => $this->pinkS->id, 'axis' => ['color' => $this->pink, 'size' => $size]])->assertSessionHasNoErrors();
+    $this->post('/gio-hang', ['variant_id' => $this->pinkM->id, 'axis' => ['color' => $this->pink, 'size' => $size]])->assertSessionHasErrors('variant_id');
 });

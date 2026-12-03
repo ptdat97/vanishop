@@ -46,8 +46,8 @@
                     @if ($gallery['navigation'])
                         <button type="button" class="vani-carousel-nav left-2 min-h-11 min-w-11" data-gallery-previous data-js-only aria-label="{{ __('theme::common.previous_image') }}">‹</button>
                         <button type="button" class="vani-carousel-nav right-2 min-h-11 min-w-11" data-gallery-next data-js-only aria-label="{{ __('theme::common.next_image') }}">›</button>
-                        <span class="pointer-events-none absolute right-2 bottom-2 rounded bg-surface/95 px-2 py-1 text-xs tabular-nums" data-js-only>
-                            <span data-gallery-position>1</span> / {{ count($gallery['slides']) }}
+                        <span class="pointer-events-none absolute right-2 bottom-2 rounded bg-surface/95 px-2 py-1 text-xs tabular-nums" data-js-only data-gallery-counter>
+                            <span data-gallery-position>1</span> / <span data-gallery-total>{{ count($gallery['slides']) }}</span>
                         </span>
                     @endif
                 </div>
@@ -97,6 +97,27 @@
                     <input type="hidden" name="variant_id" value="{{ $selector['hidden_variant_id'] }}">
                 @endif
                 @if ($primary !== null && $primary['values'] !== [])
+                    {{-- Bộ chọn tương tác (js/product-variants.js + ProductVariantPicker.vue): Vue tải khi khách chạm vào bộ chọn rồi thay
+                         vùng [data-variant-picker] bằng mỗi trục một hàng, ảnh/giá/trạng thái theo SKU. Dữ liệu: $page['variant_state']. --}}
+                    @if ($page['variant_state'] !== null)
+                        @php($pickerState = [
+                            ...$page['variant_state'],
+                            'can_buy' => $page['can_buy'],
+                            'in_stock' => $product['in_stock'],
+                            'labels' => [
+                                'sku' => __('theme::product.sku'),
+                                'in_stock' => __('theme::product.in_stock'),
+                                'low_stock' => __('theme::product.low_stock_status'),
+                                'out_of_stock' => __('theme::product.out_of_stock'),
+                                'out_of_stock_suffix' => __('theme::product.out_of_stock_parenthesized'),
+                                'unavailable_suffix' => __('theme::product.combination_unavailable'),
+                                'add_to_cart' => __('theme::product.add_to_cart'),
+                                'choose' => __('storefront::messages.choose_option', ['name' => ':name']),
+                            ],
+                        ])
+                        <script type="application/json" data-variant-state>@json($pickerState)</script>
+                    @endif
+                    <div class="space-y-4" data-variant-picker>
                     <style>{!! $page['variant_css'] !!}</style>
                     <fieldset data-primary-option="{{ $primary['code'] }}">
                         <legend class="mb-2 text-sm">
@@ -162,6 +183,7 @@
                             </div>
                         </fieldset>
                     @endforeach
+                    </div>
                 @endif
                 {{-- Không CDN: lỗi của lần gửi trước render sẵn; trang cache CDN: JS điền từ /_vani/phien. --}}
                 <p id="vani-variant-error" role="alert" class="text-sm text-red-600" data-vani-error-for="variant_id" @unless ($errors->has('variant_id')) hidden @endunless>{{ $errors->first('variant_id') }}</p>

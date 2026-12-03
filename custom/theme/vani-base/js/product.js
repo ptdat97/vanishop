@@ -7,10 +7,15 @@ export function mountProduct({ loadVendor, mountLightbox }) {
 
         const form = document.querySelector('[data-variant-form]');
         const thumbs = [...gallery.querySelectorAll('[data-gallery-thumb]')];
+        const thumbRail = gallery.querySelector('[data-gallery-thumbs]');
         const slides = [...track.querySelectorAll('[data-gallery-slide]')];
         const previous = slider.querySelector('[data-gallery-previous]');
         const next = slider.querySelector('[data-gallery-next]');
         const count = slider.querySelector('[data-gallery-position]');
+        const total = slider.querySelector('[data-gallery-total]');
+        const counter = slider.querySelector('[data-gallery-counter]');
+        // Slide đang hiện: cả gallery, hoặc ảnh của SKU đang chọn (`vani:gallery-filter`). Chỉ số dưới đây tính trong `visible`.
+        let visible = slides;
         let current = 0;
         let frame;
         let lightbox;
@@ -19,10 +24,11 @@ export function mountProduct({ loadVendor, mountLightbox }) {
         const highlight = (index, keepThumbVisible = true) => {
             current = index;
             if (previous) previous.disabled = index === 0;
-            if (next) next.disabled = index === slides.length - 1;
+            if (next) next.disabled = index === visible.length - 1;
             if (count) count.textContent = String(index + 1);
+            const activeIndex = slides.indexOf(visible[index]);
             thumbs.forEach((thumb) => {
-                const active = Number(thumb.dataset.index) === index;
+                const active = Number(thumb.dataset.index) === activeIndex;
                 thumb.classList.toggle('border-primary', active);
                 thumb.classList.toggle('border-slate-200', !active);
                 thumb.setAttribute('aria-current', active ? 'true' : 'false');
@@ -35,30 +41,59 @@ export function mountProduct({ loadVendor, mountLightbox }) {
             });
         };
         const go = (index, animate = true) => {
-            if (!slides[index]) return;
-            const left = track.scrollLeft + slides[index].getBoundingClientRect().left - track.getBoundingClientRect().left;
+            if (!visible[index]) return;
+            const left = track.scrollLeft + visible[index].getBoundingClientRect().left - track.getBoundingClientRect().left;
             track.scrollTo({ left, behavior: animate && !motion.matches ? 'smooth' : 'instant' });
             if (!animate || motion.matches) highlight(index);
+        };
+        const goToSlide = (slide, animate = true) => {
+            const index = visible.indexOf(slide);
+            if (index !== -1) go(index, animate);
         };
 
         track.addEventListener('scroll', () => {
             if (frame) return;
             frame = requestAnimationFrame(() => {
                 frame = undefined;
-                const index = Math.max(0, Math.min(slides.length - 1, Math.round(track.scrollLeft / track.clientWidth)));
+                const index = Math.max(0, Math.min(visible.length - 1, Math.round(track.scrollLeft / track.clientWidth)));
                 if (index !== current) highlight(index);
             });
         }, { passive: true });
         previous?.addEventListener('click', () => go(current - 1, false));
         next?.addEventListener('click', () => go(current + 1, false));
         highlight(0, false);
-        thumbs.forEach((thumb) => thumb.addEventListener('click', () => go(Number(thumb.dataset.index))));
+        thumbs.forEach((thumb) => thumb.addEventListener('click', () => goToSlide(slides[Number(thumb.dataset.index)])));
         form?.addEventListener('change', (event) => {
             const choice = event.target.tagName === 'SELECT' ? event.target.selectedOptions[0] : event.target;
             if (!choice?.dataset.images) return;
             const images = JSON.parse(choice.dataset.images || '[]');
             const first = images[0]?.url ?? images[0];
-            if (first) go(thumbs.findIndex((thumb) => thumb.dataset.src === first));
+            if (first) goToSlide(slides[thumbs.findIndex((thumb) => thumb.dataset.src === first)]);
+        });
+
+        // Bộ chọn biến thể (product-variants.js) chỉ hiện ảnh của SKU đang chọn; indexes rỗng/null → cả gallery.
+        gallery.addEventListener('vani:gallery-filter', (event) => {
+            const wanted = Array.isArray(event.detail?.indexes) ? event.detail.indexes : [];
+            const shown = wanted.length ? slides.filter((slide, index) => wanted.includes(index)) : slides;
+            if (shown.length === visible.length && shown.every((slide, index) => slide === visible[index])) return;
+            visible = shown;
+            slides.forEach((slide) => {
+                slide.hidden = !visible.includes(slide);
+                if (slide.hidden) slide.querySelector('video')?.pause();
+            });
+            thumbs.forEach((thumb) => {
+                thumb.hidden = !visible.includes(slides[Number(thumb.dataset.index)]);
+            });
+            const single = visible.length < 2;
+            [thumbRail, previous, next, counter].forEach((element) => {
+                if (element) element.hidden = single;
+            });
+            if (total) total.textContent = String(visible.length);
+            // Lightbox dựng lại theo bộ ảnh mới ở lần phóng to sau.
+            lightbox?.destroy();
+            lightbox = undefined;
+            track.scrollTo({ left: 0, behavior: 'instant' });
+            highlight(0, false);
         });
 
         slider.addEventListener('click', async (event) => {
@@ -70,11 +105,11 @@ export function mountProduct({ loadVendor, mountLightbox }) {
             try {
                 const [PhotoSwipeLightbox, { default: PhotoSwipe }] = await Promise.all([loadVendor('photoswipe'), import('photoswipe')]);
                 // Lightbox chỉ gồm ảnh (slide video không có liên kết phóng to — L24): đổi chỉ số giữa ảnh và slide.
-                const zoomable = slides.filter((slide) => slide.querySelector('a[data-pswp-width]'));
-                lightbox = mountLightbox(PhotoSwipeLightbox, slider, (index) => go(slides.indexOf(zoomable[index]), false), PhotoSwipe);
+                const zoomable = visible.filter((slide) => slide.querySelector('a[data-pswp-width]'));
+                lightbox = mountLightbox(PhotoSwipeLightbox, slider, (index) => goToSlide(zoomable[index], false), PhotoSwipe, '[data-gallery-slide]:not([hidden]) a[data-pswp-width]');
                 lightbox.options.returnFocus = false;
                 lightbox.on('destroy', () => {
-                    queueMicrotask(() => slides[current]?.querySelector('a[data-pswp-width]')?.focus({ preventScroll: true }));
+                    queueMicrotask(() => visible[current]?.querySelector('a[data-pswp-width]')?.focus({ preventScroll: true }));
                 });
                 const pointer = event.clientX || event.clientY ? { x: event.clientX, y: event.clientY } : undefined;
                 lightbox.loadAndOpen(zoomable.indexOf(link.closest('[data-gallery-slide]')), { gallery: slider }, pointer);
@@ -93,10 +128,13 @@ export function mountProduct({ loadVendor, mountLightbox }) {
         const selectedVariant = () => form.querySelector('input[type="hidden"][name="variant_id"], input[name="variant_id"]:checked, select[name="variant_id"]');
         // Chưa chọn đủ: báo ngay tại nhóm đang hiện (viền + thông báo + focus), không gửi lên server.
         form.addEventListener('submit', (event) => {
-            if (selectedVariant() || !form.querySelector('[name="variant_id"]')) return;
+            // Bộ chọn Vue chỉ có ô `variant_id` khi đủ trục: còn trục chưa chọn (`[data-missing]`) thì cũng chặn.
+            if (selectedVariant() || !form.querySelector('[name="variant_id"], [data-option-axis][data-missing]')) return;
             event.preventDefault();
             event.stopImmediatePropagation();
-            const group = [...form.querySelectorAll('[data-option-group]')].find((fieldset) => fieldset.offsetParent !== null) ?? form.querySelector('[data-primary-option]');
+            const group = form.querySelector('[data-option-axis][data-missing]')
+                ?? [...form.querySelectorAll('[data-option-group]')].find((fieldset) => fieldset.offsetParent !== null)
+                ?? form.querySelector('[data-primary-option]');
             group?.setAttribute('aria-invalid', 'true');
             group?.setAttribute('aria-describedby', 'vani-variant-error');
             group?.classList.add('rounded', 'ring-2', 'ring-red-500', 'ring-offset-4');
@@ -105,10 +143,10 @@ export function mountProduct({ loadVendor, mountLightbox }) {
                 error.textContent = form.dataset.chooseMessage || error.textContent;
                 error.hidden = false;
             }
-            group?.querySelector('[name="variant_id"]:not(:disabled), input[data-primary]:not(:disabled), select')?.focus();
+            group?.querySelector('[name="variant_id"]:not(:disabled), input[data-primary]:not(:disabled), input[name^="axis["], select')?.focus();
         });
         form.addEventListener('change', (event) => {
-            if (event.target.name !== 'variant_id' && !chosen(event.target)?.hasAttribute('data-primary')) return;
+            if (event.target.name !== 'variant_id' && !event.target.name?.startsWith('axis[') && !chosen(event.target)?.hasAttribute('data-primary')) return;
             form.querySelectorAll('fieldset[aria-describedby="vani-variant-error"]').forEach((fieldset) => {
                 fieldset.removeAttribute('aria-invalid');
                 fieldset.removeAttribute('aria-describedby');

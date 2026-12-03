@@ -17,4 +17,8 @@ return [
     'out_of_stock_lower' => 'out of stock',
     'out_of_stock_parenthesized' => '(out of stock)',
     'product_no_longer_available' => 'This product is no longer available',
+    'sku' => 'SKU: :sku',
+    'in_stock' => 'In stock',
+    'low_stock_status' => 'Low stock',
+    'combination_unavailable' => '(not available with current selection)',
 ];

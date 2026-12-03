@@ -4,6 +4,7 @@ import { listing, mountListingNavigation } from './listing.js';
 import { mountAccountMenu, mountDialogs, mountSearchSuggestions } from './header.js';
 import { createSession } from './session.js';
 import { mountProduct } from './product.js';
+import { mountVariantPickers } from './product-variants.js';
 import { mountCheckout } from './checkout.js';
 
 mountAccountMenu();
@@ -199,12 +200,12 @@ if (carousels.length) {
 
 /**
  * Ảnh phóng to chung: vùng `[data-vani-lightbox]` chứa các `<a href=ảnh-lớn data-pswp-width data-pswp-height>`.
- * Trước khi thư viện tải xong: liên kết mở ảnh lớn.
+ * Trước khi thư viện tải xong: liên kết mở ảnh lớn. `children`: chọn liên kết thuộc lightbox (gallery sản phẩm bỏ slide đang ẩn).
  */
-function mountLightbox(PhotoSwipeLightbox, gallery, onChange, PhotoSwipe = null) {
+function mountLightbox(PhotoSwipeLightbox, gallery, onChange, PhotoSwipe = null, children = 'a[data-pswp-width]') {
     const lightbox = new PhotoSwipeLightbox({
         gallery,
-        children: 'a[data-pswp-width]',
+        children,
         pswpModule: PhotoSwipe ?? (() => import('photoswipe')),
         bgOpacity: 0.95,
         showHideAnimationType: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'none' : 'zoom',
@@ -227,6 +228,7 @@ if (lightboxes.length) {
 }
 
 mountProduct({ loadVendor, mountLightbox });
+mountVariantPickers();
 
 mountCartPage();
 

@@ -17,4 +17,8 @@ return [
     'out_of_stock_lower' => 'hết hàng',
     'out_of_stock_parenthesized' => '(hết hàng)',
     'product_no_longer_available' => 'Sản phẩm đã ngừng bán',
+    'sku' => 'Mã: :sku',
+    'in_stock' => 'Còn hàng',
+    'low_stock_status' => 'Sắp hết hàng',
+    'combination_unavailable' => '(không có với lựa chọn hiện tại)',
 ];

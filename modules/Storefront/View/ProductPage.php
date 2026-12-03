@@ -10,7 +10,8 @@ use Modules\Catalog\Contracts\MediaUrls;
  * Dữ liệu hiển thị của trang sản phẩm dựng sẵn cho theme (`$page` của `theme::pages.product`) từ chi tiết sản phẩm
  * (`ProductViews::detail`): theme chỉ in ra, không tự tính. Gồm metadata (tiêu đề, mô tả, JSON-LD — có giá trị dự phòng),
  * breadcrumb, gallery (khung theo tỉ lệ ảnh sản phẩm, ảnh phóng to = bản lớn nhất trong srcset), bộ chọn biến thể
- * ({@see VariantSelector}, kèm tên/giá trị ô nhập, giá từng SKU dạng HTML) và CSS ẩn/hiện nhóm SKU theo trục đầu.
+ * ({@see VariantSelector}, kèm tên/giá trị ô nhập, giá từng SKU dạng HTML), CSS ẩn/hiện nhóm SKU theo trục đầu và dữ liệu
+ * cho bộ chọn tương tác của theme (`variant_state`: mỗi trục một hàng, ảnh theo SKU).
  * Plugin đổi được qua hook `vani.storefront.view.pages.product` (cả `product` lẫn `page`).
  */
 final class ProductPage
@@ -20,6 +21,9 @@ final class ProductPage
 
     /** `sizes` của ảnh gallery theo bố cục 2 cột của PDP (khung 1152px). */
     private const string GALLERY_SIZES = '(min-width: 1152px) 560px, (min-width: 768px) 50vw, 100vw';
+
+    /** @var array<int, string|null> HTML giá theo id SKU — mỗi SKU render partial giá một lần cho cả bộ chọn lẫn `variant_state`. */
+    private array $renderedPrices = [];
 
     public function __construct(private readonly MediaUrls $media) {}
 
@@ -31,11 +35,13 @@ final class ProductPage
      *     gallery: array<string, mixed>,
      *     selector: array<string, mixed>,
      *     variant_css: string|null,
+     *     variant_state: array<string, mixed>|null,
      *     can_buy: bool
      * }
      */
     public function for(array $product, ?string $requestedSku = null): array
     {
+        $this->renderedPrices = [];
         // "Giữ tỉ lệ gốc" → khung 3:4 mặc định của theme (như `vani_product_ratio()`).
         [$ratioW, $ratioH] = $this->media->productRatio() ?? [3, 4];
 
@@ -45,6 +51,7 @@ final class ProductPage
             'gallery' => self::gallery($product, $ratioW, $ratioH),
             'selector' => $selector = $this->selector($product, $requestedSku),
             'variant_css' => self::variantCss($selector),
+            'variant_state' => $this->variantState($product),
             'can_buy' => (bool) ($product['purchase']['is_purchasable'] ?? false),
         ];
     }
@@ -143,7 +150,7 @@ final class ProductPage
             ? __('storefront::messages.choose_option', ['name' => implode(', ', $selector['rest_names'])])
             : __('storefront::messages.choose_variant');
         $selector['rest_label'] = implode(' / ', $selector['rest_names']);
-        $withPrice = fn (array $variant): array => [...$variant, 'price_html' => $variant['price'] ? view('theme::partials.variant-price', ['price' => $variant['price']])->render() : null];
+        $withPrice = fn (array $variant): array => [...$variant, 'price_html' => $this->priceHtml($variant)];
 
         $primary = $selector['primary'];
         if ($primary !== null) {
@@ -172,6 +179,78 @@ final class ProductPage
         ], $variants), $selector['groups']);
 
         return $selector;
+    }
+
+    /**
+     * Dữ liệu cho bộ chọn tương tác của theme (JS tự tính tổ hợp theo từng trục): các trục với giá trị có SKU đang bán, mọi
+     * SKU đang bán kèm giá trị từng trục, trạng thái hàng, mua được không (như SKU không bị khoá ở {@see VariantSelector}),
+     * giá dạng HTML và vị trí ảnh của SKU trong gallery (chỉ số slide). Sản phẩm không có trục → null.
+     *
+     * @param  array<string, mixed>  $product
+     * @return array{
+     *     options: list<array{code: string, name: string, display_type: string, values: list<array{id: int, code: string, name: string, hex: string|null, image_url: string|null}>}>,
+     *     variants: list<array{id: int, sku: string, values: array<string, int>, availability: string|null, purchasable: bool, price_html: string|null, images: list<int>}>
+     * }|null
+     */
+    private function variantState(array $product): ?array
+    {
+        $options = array_values((array) ($product['options'] ?? []));
+        if ($options === []) {
+            return null;
+        }
+        $slides = array_flip(array_map(fn (array $image): int => (int) ($image['id'] ?? 0), array_values((array) ($product['media']['gallery'] ?? []))));
+        $hidePrice = ! empty($product['price_hidden']);
+
+        $variants = [];
+        foreach ((array) ($product['variants'] ?? []) as $variant) {
+            if (! $variant['is_active']) {
+                continue;
+            }
+            $values = [];
+            foreach ($variant['option_values'] as $optionValue) {
+                $values[(string) $optionValue['option']] = (int) $optionValue['value_id'];
+            }
+            $images = array_map(fn (mixed $id): ?int => $slides[(int) $id] ?? null, (array) ($variant['media']['image_ids'] ?? []));
+            $variants[] = [
+                'id' => (int) $variant['id'], 'sku' => (string) $variant['sku'], 'values' => $values,
+                'availability' => $variant['availability'],
+                'purchasable' => $variant['availability'] !== 'out_of_stock' && ($variant['price'] !== null || $hidePrice),
+                'price_html' => $this->priceHtml($variant),
+                'images' => array_values(array_unique(array_filter($images, fn (?int $index): bool => $index !== null))),
+            ];
+        }
+
+        $used = [];
+        foreach ($variants as $variant) {
+            foreach ($variant['values'] as $code => $valueId) {
+                $used["{$code}:{$valueId}"] = true;
+            }
+        }
+
+        return [
+            'options' => array_map(fn (array $option): array => [
+                'code' => (string) $option['code'], 'name' => (string) ($option['name'] ?? $option['code']), 'display_type' => (string) ($option['display_type'] ?? 'button'),
+                'values' => array_values(array_map(fn (array $value): array => [
+                    'id' => (int) $value['id'], 'code' => (string) $value['code'], 'name' => (string) ($value['name'] ?? $value['code']),
+                    'hex' => $value['hex'] ?? null, 'image_url' => $value['image_url'] ?? null,
+                ], array_filter($option['values'], fn (array $value): bool => isset($used["{$option['code']}:{$value['id']}"])))),
+            ], $options),
+            'variants' => $variants,
+        ];
+    }
+
+    /**
+     * Giá của một SKU dạng HTML (partial `theme::partials.variant-price`); không có giá → null.
+     *
+     * @param  array<string, mixed>  $variant
+     */
+    private function priceHtml(array $variant): ?string
+    {
+        if (! $variant['price']) {
+            return null;
+        }
+
+        return $this->renderedPrices[(int) $variant['id']] ??= view('theme::partials.variant-price', ['price' => $variant['price']])->render();
     }
 
     /**

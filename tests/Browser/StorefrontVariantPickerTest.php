@@ -1,0 +1,78 @@
+<?php
+
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Modules\Catalog\Application\Products\VariantImages;
+use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
+use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
+use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
+use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
+
+require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
+
+/*
+| Bộ chọn biến thể tương tác (ProductVariantPicker.vue): Vue không tải lúc mở trang (ngân sách JS mobile), tải khi khách chạm
+| vào bộ chọn rồi tiếp quản lựa chọn đã có; mỗi trục một hàng; gallery chỉ còn ảnh của SKU; giá, nút mua, URL `?sku=` theo SKU.
+*/
+
+it('chạm bộ chọn thì tải Vue, mỗi trục một hàng; SKU hết hàng khoá nút mua; ảnh, URL, SKU theo lựa chọn; thêm giỏ đúng SKU', function () {
+    Storage::fake('public');
+    ['s' => $pinkS, 'location' => $location] = C::store();
+    $product = $pinkS->product;
+    [$navyS] = P::variants($product, ['S']);
+    P::priceList(['code' => 'navy'], [$navyS->id => [300_000]]);
+    I::stock($location, $navyS->id, 0);
+    T::seed(fn () => app(VariantImages::class)->addFiles($product, $pinkS, [UploadedFile::fake()->image('hong.jpg', 600, 900)]));
+    T::seed(fn () => app(VariantImages::class)->addFiles($product, $navyS, [UploadedFile::fake()->image('navy.jpg', 610, 900)]));
+    [$pink, $navy, $pinkSize] = T::seed(fn () => [$pinkS->valueOf('color')->code, $navyS->valueOf('color')->code, $pinkS->valueOf('size')->code]);
+
+    $page = visit("/san-pham/{$product->slug}")->on()->mobile()
+        ->assertMissing('[data-option-axis]')
+        ->assertSeeIn('[data-gallery-total]', '2');
+
+    // Chọn màu hết hàng trên bộ chọn HTML: Vue tải, tự chọn size duy nhất của màu đó → SKU hết hàng.
+    $page->click("label:has(input[data-primary][value=\"{$navy}\"])")
+        ->assertPresent('fieldset[data-option-axis="size"]')
+        ->assertSeeIn('[data-variant-status]', $navyS->sku)
+        ->assertSeeIn('[data-variant-status]', 'Hết hàng')
+        ->assertDisabled('[data-pdp-purchase]')
+        ->assertMissing('input[name="variant_id"]')
+        ->assertQueryStringHas('sku', $navyS->sku)
+        ->assertScript("document.querySelectorAll('[data-gallery-slide]:not([hidden])').length", 1)
+        ->assertMissing('[data-gallery-counter]'); // một ảnh: ẩn bộ đếm, nút và thumbnail
+
+    // Đổi màu: size của màu cũ không có ở màu mới → bỏ chọn, chờ khách chọn size; nút mua mở lại.
+    $page->click("fieldset[data-option-axis=\"color\"] label:has(input[value=\"{$pink}\"])")
+        ->assertPresent('fieldset[data-option-axis="size"][data-missing]')
+        ->assertMissing('[data-variant-status]')
+        ->assertEnabled('[data-pdp-purchase]')
+        ->assertQueryStringMissing('sku')
+        ->click("fieldset[data-option-axis=\"size\"] label:has(input[value=\"{$pinkSize}\"])")
+        ->assertSeeIn('[data-variant-status]', $pinkS->sku)
+        ->assertEnabled('[data-pdp-purchase]')
+        ->assertSeeIn('[data-pdp-purchase]', 'Thêm vào giỏ')
+        ->assertValue('input[type="hidden"][name="variant_id"]', (string) $pinkS->id)
+        ->assertQueryStringHas('sku', $pinkS->sku)
+        ->assertSeeIn('[data-product-price]', '300.000')
+        ->assertScript("[...document.querySelectorAll('[data-gallery-slide]')].findIndex((slide) => !slide.hidden)", 0)
+        ->click('[data-pdp-purchase]')
+        ->assertVisible('dialog[data-vani-offcanvas-cart][open]')
+        ->assertSeeIn('[data-vani-mini-cart-body]', 'Đầm lụa')
+        ->assertNoJavaScriptErrors();
+});
+
+it('mở trang không tải Vue; chưa đủ trục thì báo tại trục còn thiếu, không gửi lên server', function () {
+    ['s' => $pinkS] = C::store();
+    $product = $pinkS->product;
+
+    $page = visit("/san-pham/{$product->slug}")->on()->mobile();
+    expect($page->script("() => performance.getEntriesByType('resource').some((entry) => /vue|ProductVariantPicker/.test(entry.name))"))->toBeFalse();
+
+    $page->click('[data-variant-picker] fieldset[data-primary-option] label')
+        ->assertPresent('fieldset[data-option-axis="size"][data-missing]')
+        ->click('[data-pdp-purchase]')
+        ->assertVisible('[data-vani-error-for="variant_id"]')
+        ->assertAttribute('fieldset[data-option-axis="size"]', 'aria-invalid', 'true')
+        ->assertMissing('dialog[data-vani-offcanvas-cart][open]')
+        ->assertNoJavaScriptErrors();
+});

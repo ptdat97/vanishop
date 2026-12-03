@@ -6,6 +6,16 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.143 — 2026-12-03 · Extension API 1.65.0 (không đổi)
+
+Trang sản phẩm của `vani-base`: bộ chọn biến thể tương tác bằng Vue ([storefront §4c](../14-storefront/storefront.md)).
+
+- `Storefront\View\ProductPage` thêm `$page['variant_state']`: trục và giá trị có SKU đang bán, mọi SKU đang bán với giá trị từng trục, `availability`, `purchasable`, `price_html`, `images` (chỉ số slide). HTML giá mỗi SKU chỉ render một lần cho cả bộ chọn HTML lẫn `variant_state`.
+- Theme: `js/product-variants.js` + `ProductVariantPicker.vue`. Vue chỉ tải khi khách chạm vào bộ chọn (trang sản phẩm vẫn trong ngân sách JS mobile 64 KB). Mỗi trục một hàng; giá, mã SKU, trạng thái hàng, nút mua (khoá khi SKU hết hàng), URL `?sku=` và gallery (chỉ ảnh của SKU) theo lựa chọn. Bộ chọn HTML server render giữ nguyên làm bản dùng trước khi Vue tải.
+- Theme: sự kiện `vani:gallery-filter` trên `[data-product-gallery]` (`detail.indexes`, `null` = cả gallery); gallery có `[data-gallery-counter]`, `[data-gallery-total]`. `mountLightbox()` nhận thêm `children` (selector liên kết thuộc lightbox).
+- Theme con override `pages/product.blade.php`: giữ `[data-variant-picker]` và `script[data-variant-state]` để có bộ chọn tương tác; thiếu thì trang chạy như trước.
+- `vani.size-chart` 1.2.5: nút "Chọn size gợi ý" tìm cả ô size của bộ chọn tương tác (`axis[...]`).
+
 ## 0.5.142 — 2026-12-03 · Extension API 1.65.0 (không đổi)
 
 Đợt chuẩn hoá plugin theo [plugin-system §10](../05-plugin/plugin-system.md), không đổi hành vi plugin.
