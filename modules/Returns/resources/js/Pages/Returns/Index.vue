@@ -4,7 +4,7 @@ import { HttpError, postJson } from '@admin/http';
 import { useListQuery, type ListSortState } from '@admin/list';
 import { labelOptions } from '@admin/options';
 import DataTable from '@admin/Components/DataTable.vue';
-import Dialog from '@admin/Components/Dialog.vue';
+import Offcanvas from '@admin/Components/Offcanvas.vue';
 import ExtensionActions from '@admin/Components/Extensions/ExtensionActions.vue';
 import ExtensionFilters from '@admin/Components/Extensions/ExtensionFilters.vue';
 import ExtensionTools from '@admin/Components/Extensions/ExtensionTools.vue';
@@ -144,10 +144,10 @@ function changePageSize(perPage: number): void {
                 </template>
             </ExtensionActions>
         </div>
-        <Dialog v-model:open="receiveOpen" :title="t('returns::admin.bulk_receive.title')">
+        <Offcanvas v-model:open="receiveOpen" :title="t('returns::admin.bulk_receive.title')">
             <p v-if="receiveLoading" role="status" class="text-sm text-slate-500">{{ t('returns::admin.bulk_receive.loading') }}</p>
             <p v-else-if="receiveError" role="alert" class="text-sm text-red-600">{{ receiveError }}</p>
-            <form v-else-if="receivePreview" class="space-y-4" data-mixed-return-receive @submit.prevent="receiveBatch">
+            <form v-else-if="receivePreview" id="mixed-return-receive-form" class="space-y-4" data-mixed-return-receive @submit.prevent="receiveBatch">
                 <p v-if="receivePreview.skipped" class="text-sm text-slate-600">{{ t('returns::admin.bulk_receive.skipped', { count: receivePreview.skipped }) }}</p>
                 <p v-if="!receivePreview.returns.length" class="text-sm text-slate-600">{{ t('returns::admin.bulk_receive.no_eligible') }}</p>
                 <fieldset v-for="item in receivePreview.returns" :key="item.id" class="space-y-3 rounded-md border border-slate-200 p-3" :disabled="receiveForm.processing">
@@ -163,9 +163,11 @@ function changePageSize(perPage: number): void {
                     </div>
                 </fieldset>
                 <p v-for="(error, field) in receiveForm.errors" :key="field" role="alert" class="text-sm text-red-600">{{ error }}</p>
-                <button v-if="receivePreview.returns.length" type="submit" :class="primaryButton" :disabled="!canReceiveBatch || receiveForm.processing">{{ t('returns::admin.returns_show.confirm_goods_received') }}</button>
             </form>
-        </Dialog>
+            <template v-if="receivePreview?.returns.length && !receiveLoading && !receiveError" #footer>
+                <button type="submit" form="mixed-return-receive-form" :class="primaryButton" :disabled="!canReceiveBatch || receiveForm.processing">{{ t('returns::admin.returns_show.confirm_goods_received') }}</button>
+            </template>
+        </Offcanvas>
         <DataTable v-model:selected="selected" :columns="columns" :rows="returns" :sort="sort" :loading="list.loading.value" @sort="(next) => filter(props.status, 1, pagination.per_page, next)" :extensions="bulk" :row-label="(item) => item.number" :empty-text="search ? t('returns::admin.returns_index.no_matching_requests') : t('returns::admin.returns_index.no_requests_yet')">
             <template #cell-number="{ row }">
                 <Link :href="`${baseUrl}/${row.id}`" class="font-mono text-indigo-600 hover:underline">{{ row.number }}</Link>

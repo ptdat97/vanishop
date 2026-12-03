@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AdminButton from '@admin/Components/AdminButton.vue';
-import Dialog from '@admin/Components/Dialog.vue';
+import Offcanvas from '@admin/Components/Offcanvas.vue';
 import FormField from '@admin/Components/FormField.vue';
 import MultiSelect from '@admin/Components/MultiSelect.vue';
 import Select from '@admin/Components/Select.vue';
@@ -96,7 +96,7 @@ function submit(): void {
 <template>
     <div>
         <AdminButton :disabled="!ids.length || form.processing" @click="start">{{ t('catalog::admin.bulk_classification.title') }}</AdminButton>
-        <Dialog
+        <Offcanvas
             :open="open"
             :title="t('catalog::admin.bulk_classification.title')"
             :subtitle="t('catalog::admin.products_index.count_selected', { count: form.ids.length })"
@@ -126,6 +126,6 @@ function submit(): void {
                 </AdminButton>
                 <AdminButton :disabled="form.processing" @click="close">{{ t('catalog::admin.products_index.cancel') }}</AdminButton>
             </template>
-        </Dialog>
+        </Offcanvas>
     </div>
 </template>

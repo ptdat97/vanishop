@@ -1,12 +1,15 @@
 <?php
 
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Modules\Catalog\Application\Products\ProductOptions;
+use Modules\Catalog\Application\Products\VariantImages;
 use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Persistence\Models\OptionValue;
 use Modules\Catalog\Persistence\Models\Product;
 use Modules\Catalog\Persistence\Models\Variant;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
+use Modules\Pricing\Tests\Feature\PricingTestHelpers;
 use Modules\Tenancy\Contracts\Settings;
 
 /*
@@ -125,7 +128,7 @@ it('xem riêng dòng nhập bị lỗi và quay lại chọn file khác trong m�
     visit('/admin/catalog/products')
         ->click('[data-import-toggle]')
         ->attach('[data-import] input[type="file"]', $files->path('products.csv'))
-        ->click('[data-import] button[type="submit"]')
+        ->click('button[form="product-import-form"]')
         ->assertSee('IMP-OK')
         ->click('button >> text=Lỗi: 1')
         ->assertSee('IMP-ERROR')
@@ -196,8 +199,8 @@ it('hộp xác nhận nổi trên popup biến thể cả khi vào trang sửa b
     Storage::fake('public');
     $this->actingAs(T::staff(['admin.access', 'catalog.view', 'catalog.manage', 'media.view', 'media.manage']), 'staff');
     $product = T::product(null, ['name' => 'Đầm lụa']);
-    [$small] = \Modules\Pricing\Tests\Feature\PricingTestHelpers::variants($product, ['S', 'M']);
-    T::seed(fn () => app(\Modules\Catalog\Application\Products\VariantImages::class)->addFiles($product, $small, [\Illuminate\Http\UploadedFile::fake()->image('a.jpg', 600, 900)]));
+    [$small] = PricingTestHelpers::variants($product, ['S', 'M']);
+    T::seed(fn () => app(VariantImages::class)->addFiles($product, $small, [UploadedFile::fake()->image('a.jpg', 600, 900)]));
 
     $page = visit('/admin/catalog/products')
         ->click('text=Đầm lụa')

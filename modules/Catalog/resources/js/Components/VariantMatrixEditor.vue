@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
-import Dialog from '@admin/Components/Dialog.vue';
 import FileInput from '@admin/Components/FileInput.vue';
 import MediaField from '@admin/Components/Media/MediaField.vue';
 import MediaPicker from '@admin/Components/Media/MediaPicker.vue';
@@ -817,8 +816,8 @@ const enabledCount = computed(() => rows.value.length);
             </section>
         </div>
         <MediaPicker v-model:open="assign.picking" kind="any" :title="t('catalog::admin.variant_matrix_editor.choose_images_assign_multiple_skus')" @select="startAssign" />
-        <Dialog v-model:open="assign.open" :title="t('catalog::admin.variant_matrix_editor.assign_images_skus')" :subtitle="t('catalog::admin.variant_matrix_editor.count_images_added_end_selected', { count: assign.media.length })" size="large" :dirty="assign.variantIds.length > 0 && !assign.busy">
-            <div class="space-y-4 overflow-y-auto">
+        <Offcanvas v-model:open="assign.open" :title="t('catalog::admin.variant_matrix_editor.assign_images_skus')" :subtitle="t('catalog::admin.variant_matrix_editor.count_images_added_end_selected', { count: assign.media.length })" :dirty="assign.variantIds.length > 0 && !assign.busy">
+            <div class="space-y-4">
                 <ol class="flex flex-wrap gap-2" :aria-label="t('catalog::admin.variant_matrix_editor.images_assign_order')">
                     <li v-for="(item, index) in assign.media" :key="item.id" class="relative">
                         <img :src="item.thumb_url ?? item.url" :alt="item.name" class="h-24 w-20 rounded object-cover" />
@@ -826,7 +825,7 @@ const enabledCount = computed(() => rows.value.length);
                     </li>
                 </ol>
                 <div v-for="(axis, axisIndex) in props.axes" :key="axis.option_type_id" class="flex flex-wrap items-center gap-2 text-sm">
-                    <span class="w-24 text-slate-500">{{ typeName(axis.option_type_id) }}</span>
+                    <span class="w-full text-slate-500">{{ typeName(axis.option_type_id) }}</span>
                     <button
                         v-for="valueId in axis.value_ids.filter((id) => variantsWith(axisIndex, id).length)"
                         :key="valueId"
@@ -837,7 +836,7 @@ const enabledCount = computed(() => rows.value.length);
                         @click="toggleGroup(variantsWith(axisIndex, valueId))"
                     >{{ t('catalog::admin.variant_matrix_editor.all_value_id_skus', { value_id: valueName(valueId) }) }}</button>
                 </div>
-                <fieldset class="grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
+                <fieldset class="grid gap-1">
                     <legend class="mb-1 text-sm font-medium">{{ t('catalog::admin.variant_matrix_editor.skus_receiving_images_count_count2', { count: assign.variantIds.length, count2: variants.length }) }}</legend>
                     <label v-for="variant in variants" :key="variant.id" class="flex items-center gap-2 rounded px-2 py-1 text-sm hover:bg-slate-100">
                         <input v-model="assign.variantIds" type="checkbox" :value="variant.id" />
@@ -852,7 +851,7 @@ const enabledCount = computed(() => rows.value.length);
                     {{ assign.busy ? t('catalog::admin.variant_matrix_editor.assigning') : t('catalog::admin.variant_matrix_editor.assign_count_skus', { count: assign.variantIds.length }) }}
                 </button>
             </template>
-        </Dialog>
+        </Offcanvas>
         <MediaPicker :open="picking" kind="any" :title="t('catalog::admin.variant_matrix_editor.images_label_2', { label: imageVariant?.label ?? '' })" @update:open="(value) => !value && (picking = false)" @select="attachFromLibrary" />
     </div>
 </template>

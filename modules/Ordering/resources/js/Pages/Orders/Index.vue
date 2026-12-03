@@ -9,7 +9,7 @@ import type { ExtensionList } from '@admin/types';
 
 import DataTable from '@admin/Components/DataTable.vue';
 import DateInput from '@admin/Components/DateInput.vue';
-import Dialog from '@admin/Components/Dialog.vue';
+import Offcanvas from '@admin/Components/Offcanvas.vue';
 import FileInput from '@admin/Components/FileInput.vue';
 import FormField from '@admin/Components/FormField.vue';
 import MoneyText from '@admin/Components/MoneyText.vue';
@@ -561,6 +561,16 @@ function toggleTool(key: string): void {
     resetToolForm();
 }
 
+const currentTool = computed(() => props.tools.find((tool) => tool.key === openTool.value) ?? null);
+
+function closeTool(): void {
+    if (toolForm.processing) return;
+
+    openTool.value = null;
+
+    resetToolForm();
+}
+
 function submitTool(tool: ImportTool): void {
     if (toolForm.processing || !toolForm.file) return;
 
@@ -678,42 +688,25 @@ function submitBulkStatus(): void {
         </button>
     </PageHeader>
 
-    <!-- Import tools -->
-    <template v-for="tool in tools" :key="`panel-${tool.key}`">
-        <form v-if="openTool === tool.key"
-            class="mb-4 space-y-2 rounded-lg border border-slate-200 bg-white p-4 text-sm" :data-tool="tool.key"
-            @submit.prevent="submitTool(tool)">
-            <p v-if="tool.help" class="text-slate-500">
-                {{ tool.help }}
-            </p>
-
-            <div class="flex flex-wrap items-end gap-3">
-                <div class="flex flex-col gap-1">
-                    <span>File</span>
-
-                    <FileInput :model-value="toolForm.file" :accept="tool.accept" :max-kb="tool.max_kb ?? null"
-                        :progress="toolForm.progress?.percentage ?? null
-                            " @update:model-value="
-                            toolForm.file = $event as File | null
-                            " />
-                </div>
-
-                <label v-for="field in tool.fields ?? []" :key="field.key" class="flex flex-col gap-1">
-                    <span>{{ field.label }}</span>
-
-                    <input v-model="toolForm[field.key] as string" :class="inputClass"
-                        :placeholder="field.placeholder" />
-                </label>
-
-                <button type="submit" :class="primaryButton" :disabled="toolForm.processing || !toolForm.file
-                    ">
-                    {{ tool.label }}
-                </button>
-            </div>
+    <!-- Import tools: một bảng trượt cho công cụ đang mở -->
+    <Offcanvas :open="currentTool !== null" :title="currentTool?.label ?? ''" :dirty="toolForm.file !== null && !toolForm.processing" @update:open="(value) => !value && closeTool()">
+        <form v-if="currentTool" id="order-tool-form" class="space-y-3 text-sm" :data-tool="currentTool.key" @submit.prevent="submitTool(currentTool)">
+            <p v-if="currentTool.help" class="text-slate-500">{{ currentTool.help }}</p>
+            <FileInput :model-value="toolForm.file" :accept="currentTool.accept" :max-kb="currentTool.max_kb ?? null" :progress="toolForm.progress?.percentage ?? null" @update:model-value="toolForm.file = $event as File | null" />
+            <label v-for="field in currentTool.fields ?? []" :key="field.key" class="flex flex-col gap-1">
+                <span>{{ field.label }}</span>
+                <input v-model="toolForm[field.key] as string" :class="inputClass" :placeholder="field.placeholder" />
+            </label>
+            <ul v-if="importErrors.length" class="space-y-1 rounded bg-red-50 p-3 text-red-700" role="alert">
+                <li v-for="(message, index) in importErrors" :key="index">{{ message }}</li>
+            </ul>
         </form>
-    </template>
+        <template #footer>
+            <button type="submit" form="order-tool-form" :class="primaryButton" :disabled="toolForm.processing || !toolForm.file">{{ currentTool?.label }}</button>
+        </template>
+    </Offcanvas>
 
-    <ul v-if="importErrors.length" class="mb-4 space-y-1 rounded bg-red-50 p-3 text-sm text-red-700" role="alert">
+    <ul v-if="importErrors.length && !currentTool" class="mb-4 space-y-1 rounded bg-red-50 p-3 text-sm text-red-700" role="alert">
         <li v-for="(message, index) in importErrors" :key="index">
             {{ message }}
         </li>
@@ -875,14 +868,14 @@ function submitBulkStatus(): void {
         </ExtensionActions>
     </div>
 
-    <!-- Bulk status dialog -->
-    <Dialog v-if="bulkStatus" v-model:open="bulkStatusOpen" :title="t('ordering::admin.status_change.submit')
+    <!-- Bulk status -->
+    <Offcanvas v-if="bulkStatus" v-model:open="bulkStatusOpen" :title="t('ordering::admin.status_change.submit')
         " :subtitle="t(
             'ordering::admin.orders_index.count_orders_current_page_selected',
             { count: bulkStatusForm.ids.length },
         )
             ">
-        <form class="space-y-3" data-bulk-status @submit.prevent="submitBulkStatus">
+        <form id="bulk-status-form" class="space-y-3" data-bulk-status @submit.prevent="submitBulkStatus">
             <FormField :label="t('ordering::admin.status_change.new_status')
                 " :error="bulkStatusForm.errors.status">
                 <Select v-model="bulkStatusForm.status" :options="bulkStatus.options" :empty-label="t('ordering::admin.orders_show.choose_status')
@@ -914,11 +907,13 @@ function submitBulkStatus(): void {
                 </FormField>
             </template>
 
-            <button type="submit" :class="primaryButton" :disabled="!canSubmitBulkStatus">
+        </form>
+        <template #footer>
+            <button type="submit" form="bulk-status-form" :class="primaryButton" :disabled="!canSubmitBulkStatus">
                 {{ t('ordering::admin.status_change.submit') }}
             </button>
-        </form>
-    </Dialog>
+        </template>
+    </Offcanvas>
 
     <!-- Orders table -->
     <DataTable v-model:selected="selected" :columns="columns" :rows="displayOrders" :extensions="extensions"

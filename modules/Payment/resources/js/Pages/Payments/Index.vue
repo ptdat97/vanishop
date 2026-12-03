@@ -2,7 +2,7 @@
 import { t } from '@admin/i18n';
 import { useListQuery, type ListSortState } from '@admin/list';
 import DataTable from '@admin/Components/DataTable.vue';
-import Dialog from '@admin/Components/Dialog.vue';
+import Offcanvas from '@admin/Components/Offcanvas.vue';
 import ExtensionActions from '@admin/Components/Extensions/ExtensionActions.vue';
 import ExtensionFilters from '@admin/Components/Extensions/ExtensionFilters.vue';
 import ExtensionTools from '@admin/Components/Extensions/ExtensionTools.vue';
@@ -264,7 +264,7 @@ async function completeRefund(id: number): Promise<void> {
     </DataTable>
     <Pagination :current="pagination.page" :last="pagination.last_page" :from="pagination.from" :to="pagination.to" :total="pagination.total" :per-page="pagination.per_page" :per-page-options="perPageOptions" @change="goToPage" @per-page-change="changePageSize" />
 
-    <Dialog v-model:open="refundOpen" :title="t('payment::admin.payments_index.refund')" :subtitle="refunding ? t('payment::admin.payments_index.most_refunding', { refunding: money(refunding.max) }) : undefined" :dirty="refundForm.isDirty && !refundForm.processing">
+    <Offcanvas v-model:open="refundOpen" :title="t('payment::admin.payments_index.refund')" :subtitle="refunding ? t('payment::admin.payments_index.most_refunding', { refunding: money(refunding.max) }) : undefined" :dirty="refundForm.isDirty && !refundForm.processing">
         <template #default>
             <form v-if="refunding" id="refund-form" class="grid gap-3" data-refund-form @submit.prevent="submitRefund">
                 <p v-if="refunding.order" class="text-sm text-slate-600">{{ t('payment::admin.payments_index.order') }} <strong>{{ refunding.order }}</strong></p>
@@ -286,6 +286,6 @@ async function completeRefund(id: number): Promise<void> {
             <button type="submit" form="refund-form" :class="primaryButton" :disabled="refundForm.processing">{{ t('payment::admin.payments_index.refund') }}</button>
             <button type="button" :class="secondaryButton" @click="close">{{ t('payment::admin.payments_index.cancel') }}</button>
         </template>
-    </Dialog>
+    </Offcanvas>
     </div>
 </template>

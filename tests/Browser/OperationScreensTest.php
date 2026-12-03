@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Application\Admin\AdminExtensions;
@@ -89,11 +90,11 @@ it('chọn tình trạng từng dòng trong hộp thoại nhận hàng trả', f
         ->click('input[aria-label="Chọn '.$return->number.'"]')
         ->click('[data-extension-action="receive_mixed"]')
         ->assertSee($this->m->sku)
-        ->assertVisible('[data-mixed-return-receive] button[type="submit"]:disabled')
+        ->assertVisible('button[form="mixed-return-receive-form"]:disabled')
         ->click("#return-condition-{$sellable->id}")->click('[role="option"] >> text=Bán lại được')
-        ->assertVisible('[data-mixed-return-receive] button[type="submit"]:disabled')
+        ->assertVisible('button[form="mixed-return-receive-form"]:disabled')
         ->click("#return-condition-{$damaged->id}")->click('[role="option"] >> text=Hư hỏng')
-        ->click('[data-mixed-return-receive] button[type="submit"]')
+        ->click('button[form="mixed-return-receive-form"]')
         ->assertSee('Đã nhận hàng 1 yêu cầu theo tình trạng từng dòng')
         ->assertNoJavaScriptErrors();
 
@@ -119,4 +120,18 @@ it('chọn tình trạng từng dòng trong hộp thoại nhận hàng trả', f
         ->assertSee($return->number)
         ->assertScript('window.orderConsoleErrors', [])
         ->assertNoJavaScriptErrors();
+});
+
+it('thao tác nâng cao một ô tồn kho mở trong bảng trượt, lưu xong thì đóng', function () {
+    visit('/admin/inventory/stock')
+        ->click('button[title="Cộng/trừ, tồn an toàn"] >> nth=0')
+        ->assertVisible('[data-stock-advanced]')
+        ->assertSeeIn('[role="dialog"]:has([data-stock-advanced]) h2', 'Thao tác')
+        ->type('[data-stock-advanced] input[type="number"]', '2')
+        ->type('[data-stock-advanced] input[placeholder="Lý do (bắt buộc)"]', 'Hàng về thêm')
+        ->click('button[form="stock-advanced-form"]')
+        ->assertMissing('[data-stock-advanced]')
+        ->assertNoJavaScriptErrors();
+
+    expect((int) DB::table('stock_levels')->whereIn('variant_id', [$this->s->id, $this->m->id])->sum('on_hand'))->toBe(12);
 });

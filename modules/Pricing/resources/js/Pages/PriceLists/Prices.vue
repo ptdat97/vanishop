@@ -7,6 +7,7 @@ import ExtensionTools from '@admin/Components/Extensions/ExtensionTools.vue';
 import FileInput from '@admin/Components/FileInput.vue';
 import FormField from '@admin/Components/FormField.vue';
 import Dialog from '@admin/Components/Dialog.vue';
+import Offcanvas from '@admin/Components/Offcanvas.vue';
 import MoneyText from '@admin/Components/MoneyText.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Select from '@admin/Components/Select.vue';
@@ -308,7 +309,7 @@ const warningLabel = (warning: string): string => (warning === 'over_cap' ? t('p
     </div>
     <Pagination :current="pagination.page" :last="pagination.last_page" :from="pagination.from" :to="pagination.to" :total="pagination.total" :per-page="pagination.per_page" :per-page-options="perPageOptions" @change="(page) => visit(page)" @per-page-change="(perPage) => visit(undefined, perPage)" />
 
-    <Dialog v-model:open="importOpen" :title="t('pricing::admin.price_lists_prices.import_prices')" :dirty="importForm.isDirty && !importForm.processing">
+    <Offcanvas v-model:open="importOpen" :title="t('pricing::admin.price_lists_prices.import_prices')" :dirty="importForm.isDirty && !importForm.processing">
         <div class="space-y-3 text-sm">
             <p class="text-slate-600">
                 {{ t('pricing::admin.price_lists_prices.excel_xlsx_csv_file_columns') }} <strong>SKU</strong> {{ t('pricing::admin.price_lists_prices.text') }} <strong>{{ t('pricing::admin.price_lists_prices.price') }}</strong> {{ t('pricing::admin.price_lists_prices.first_row_column') }} <strong>{{ t('pricing::admin.price_lists_prices.compare_price') }}</strong> {{ t('pricing::admin.price_lists_prices.optional_easiest_click') }}
@@ -329,7 +330,7 @@ const warningLabel = (warning: string): string => (warning === 'over_cap' ? t('p
         <template #footer>
             <button type="button" :class="primaryButton" :disabled="(!importForm.file && !importForm.text.trim()) || importForm.processing" data-import-submit @click="submitImport">{{ t('pricing::admin.price_lists_prices.import_prices') }}</button>
         </template>
-    </Dialog>
+    </Offcanvas>
 
     <Dialog v-model:open="addOpen" :title="t('pricing::admin.price_lists_prices.add_products_price_list')" size="large" :dirty="chosen.length > 0">
         <SkuPicker v-model="chosen" :search="searchCandidates" :filters="skuPickerFilters" :placeholder="t('pricing::admin.price_lists_prices.type_name_product_code_sku')" />

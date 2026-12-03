@@ -82,7 +82,7 @@ it('đổi trạng thái riêng lẻ và hàng loạt tải đúng lý do theo t
         ->click('input[aria-label="Chọn '.$bulk->number.'"]')->click('[data-extension-action="status"]')
         ->click('[data-bulk-status] [aria-label="Trạng thái mới"]')->click('[role="option"] >> text=Đã huỷ')
         ->click('[data-bulk-status] [aria-label="Lý do"]')->click('[role="option"] >> text=Hết hàng')
-        ->click('[data-bulk-status] button[type="submit"]')
+        ->click('button[form="bulk-status-form"]')
         ->assertSee('Đã đổi trạng thái 1 đơn; bỏ qua 0 đơn.')->assertNoJavaScriptErrors();
 
     expect($single->fresh()->order_status)->toBe(OrderStatus::Cancelled)

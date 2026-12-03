@@ -4,6 +4,7 @@ import DataTable from '@admin/Components/DataTable.vue';
 import ExtensionActions from '@admin/Components/Extensions/ExtensionActions.vue';
 import ExtensionFilters from '@admin/Components/Extensions/ExtensionFilters.vue';
 import FileInput from '@admin/Components/FileInput.vue';
+import Offcanvas from '@admin/Components/Offcanvas.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Pagination from '@admin/Components/Pagination.vue';
 import { cleanQuery, useListQuery, type ListSortState } from '@admin/list';
@@ -301,12 +302,16 @@ onBeforeUnmount(() => {
             </ul>
         </section>
 
-        <form v-if="canManage && showImport" class="mb-4 grid max-w-2xl gap-3 rounded-lg border border-slate-200 bg-white p-4 text-sm" data-import @submit.prevent="submitImport">
+        <Offcanvas v-if="canManage" v-model:open="showImport" :title="t('catalog::admin.products_index.import_file')" :dirty="importForm.file !== null && !importForm.processing">
+        <form id="product-import-form" class="grid gap-3 text-sm" data-import @submit.prevent="submitImport">
             <p>{{ t('catalog::admin.products_index.excel_xlsx_csv_file_one') }} <strong>{{ t('catalog::admin.products_index.product_code') }}</strong> {{ t('catalog::admin.products_index.form_one_product_use_export') }}</p>
             <FileInput v-model="importForm.file" accept=".xlsx,.csv" :max-kb="20480" :label="t('catalog::admin.products_index.choose_file')" :progress="importForm.progress?.percentage ?? null" />
             <p v-for="(error, key) in importForm.errors" :key="key" class="text-red-600">{{ error }}</p>
-            <div><button type="submit" :class="primaryButton" :disabled="!importForm.file || importForm.processing">{{ t('catalog::admin.products_index.preview') }}</button></div>
         </form>
+            <template #footer>
+                <button type="submit" form="product-import-form" :class="primaryButton" :disabled="!importForm.file || importForm.processing">{{ t('catalog::admin.products_index.preview') }}</button>
+            </template>
+        </Offcanvas>
 
         <form class="@container mb-3 space-y-2" data-product-filters @submit.prevent="search()">
             <div class="flex flex-wrap gap-2">

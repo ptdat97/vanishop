@@ -7,6 +7,7 @@ import ExtensionFilters from '@admin/Components/Extensions/ExtensionFilters.vue'
 import ExtensionTools from '@admin/Components/Extensions/ExtensionTools.vue';
 import FileInput from '@admin/Components/FileInput.vue';
 import MoneyText from '@admin/Components/MoneyText.vue';
+import Offcanvas from '@admin/Components/Offcanvas.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Pagination from '@admin/Components/Pagination.vue';
 import Select from '@admin/Components/Select.vue';
@@ -93,7 +94,13 @@ async function moveSelected(status: string, shipmentIds: number[]): Promise<void
 }
 
 function submitTrackingStatus(): void {
-    trackingStatus.post(`${props.baseUrl}/bulk-status`, { preserveScroll: true, onSuccess: () => trackingStatus.reset('tracking', 'note') });
+    trackingStatus.post(`${props.baseUrl}/bulk-status`, {
+        preserveScroll: true,
+        onSuccess: () => {
+            trackingStatus.reset('tracking', 'note');
+            showTrackingStatus.value = false;
+        },
+    });
 }
 const hasActiveFilters = computed(() => Boolean(filters.order || filters.status || Object.values(ext).some(Boolean)));
 const errors = computed(() => usePage().props.errors as Record<string, string>);
@@ -185,24 +192,32 @@ async function cancel(id: number): Promise<void> {
         <button v-if="canManage" type="button" :class="secondaryButton" data-tracking-status-toggle @click="showTrackingStatus = !showTrackingStatus">{{ t('fulfillment::admin.shipments_index.bulk_status_by_tracking') }}</button>
         <button v-if="codStatementUrl" type="button" :class="secondaryButton" data-cod-statement-toggle @click="showCodStatement = !showCodStatement">{{ t('fulfillment::admin.shipments_index.import_cod_statement') }}</button>
     </PageHeader>
-    <form v-if="showCodStatement" class="mb-4 grid max-w-2xl gap-3 rounded-lg border border-slate-200 bg-white p-4 text-sm" data-cod-statement @submit.prevent="submitCodStatement">
+    <Offcanvas v-if="codStatementUrl" v-model:open="showCodStatement" :title="t('fulfillment::admin.shipments_index.import_cod_statement')" :dirty="codStatementForm.file !== null && !codStatementForm.processing">
+    <form id="cod-statement-form" class="grid gap-3 text-sm" data-cod-statement @submit.prevent="submitCodStatement">
         <p>{{ t('fulfillment::admin.shipments_index.excel_xlsx_csv_file_carrier') }} <strong>{{ t('fulfillment::admin.shipments_index.tracking_number') }}</strong> {{ t('fulfillment::admin.shipments_index.text') }} <strong>{{ t('fulfillment::admin.shipments_index.cod_amount') }}</strong>{{ t('fulfillment::admin.shipments_index.column') }} <strong>{{ t('fulfillment::admin.shipments_index.fee') }}</strong> {{ t('fulfillment::admin.shipments_index.recorded_if_present_mismatched_rows') }}</p>
         <FileInput v-model="codStatementForm.file" accept=".xlsx,.csv" :max-kb="5120" :label="t('fulfillment::admin.shipments_index.choose_file')" :progress="codStatementForm.progress?.percentage ?? null" />
         <p v-for="(error, key) in codStatementForm.errors" :key="key" class="text-red-600">{{ error }}</p>
-        <div><button type="submit" :class="primaryButton" :disabled="!codStatementForm.file || codStatementForm.processing">{{ t('fulfillment::admin.shipments_index.preview') }}</button></div>
     </form>
+        <template #footer>
+            <button type="submit" form="cod-statement-form" :class="primaryButton" :disabled="!codStatementForm.file || codStatementForm.processing">{{ t('fulfillment::admin.shipments_index.preview') }}</button>
+        </template>
+    </Offcanvas>
 
-    <form v-if="showTrackingStatus && canManage" class="mb-4 grid max-w-2xl gap-3 rounded-lg border border-slate-200 bg-white p-4 text-sm" data-tracking-status @submit.prevent="submitTrackingStatus">
+    <Offcanvas v-if="canManage" v-model:open="showTrackingStatus" :title="t('fulfillment::admin.shipments_index.bulk_status_by_tracking')" :dirty="trackingStatus.tracking.trim() !== '' && !trackingStatus.processing">
+    <form id="tracking-status-form" class="grid gap-3 text-sm" data-tracking-status @submit.prevent="submitTrackingStatus">
         <p>{{ t('fulfillment::admin.shipments_index.bulk_status_tracking_help') }}</p>
         <textarea v-model="trackingStatus.tracking" :class="inputClass" rows="5" class="font-mono" :aria-label="t('fulfillment::admin.shipments_index.tracking_number')" />
-        <div class="grid gap-2 sm:grid-cols-2">
+        <div class="grid gap-2">
             <Select v-model="trackingStatus.status" :options="codeOptions(bulkStatuses, labels.shipment_status)" :aria-label="t('fulfillment::admin.shipments_index.bulk_status_target')" />
             <input v-model="trackingStatus.note" :class="inputClass" maxlength="255" :placeholder="t('fulfillment::admin.shipments_index.bulk_status_note')" :aria-label="t('fulfillment::admin.shipments_index.bulk_status_note')" />
         </div>
         <p class="text-slate-500">{{ t('fulfillment::admin.shipments_index.bulk_status_effect') }}</p>
         <p v-for="(error, key) in trackingStatus.errors" :key="key" class="text-red-600">{{ error }}</p>
-        <div><button type="submit" :class="primaryButton" :disabled="!trackingStatus.tracking.trim() || trackingStatus.processing">{{ t('fulfillment::admin.shipments_index.bulk_status_submit') }}</button></div>
     </form>
+        <template #footer>
+            <button type="submit" form="tracking-status-form" :class="primaryButton" :disabled="!trackingStatus.tracking.trim() || trackingStatus.processing">{{ t('fulfillment::admin.shipments_index.bulk_status_submit') }}</button>
+        </template>
+    </Offcanvas>
 
     <ExtensionTools :tools="extensions.tools ?? []" />
 

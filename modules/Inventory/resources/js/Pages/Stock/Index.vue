@@ -6,6 +6,7 @@ import ExtensionActions from '@admin/Components/Extensions/ExtensionActions.vue'
 import ExtensionFilters from '@admin/Components/Extensions/ExtensionFilters.vue';
 import ExtensionTools from '@admin/Components/Extensions/ExtensionTools.vue';
 import FileInput from '@admin/Components/FileInput.vue';
+import Offcanvas from '@admin/Components/Offcanvas.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Pagination from '@admin/Components/Pagination.vue';
 import Select from '@admin/Components/Select.vue';
@@ -318,15 +319,19 @@ onBeforeUnmount(() => runTimer && clearTimeout(runTimer));
             {{ t('inventory::admin.stock_index.recorded_updated', { updated: run.counts.updated }) }}<template v-if="run.counts.unchanged">{{ t('inventory::admin.stock_index.unchanged_unchanged', { unchanged: run.counts.unchanged }) }}</template><template v-if="run.counts.conflicts">{{ t('inventory::admin.stock_index.conflicts_conflicts_stock_changed_after', { conflicts: run.counts.conflicts }) }}</template><template v-if="run.counts.skipped">{{ t('inventory::admin.stock_index.skipped_skipped', { skipped: run.counts.skipped }) }}</template><template v-if="run.failed_jobs">{{ t('inventory::admin.stock_index.failed_jobs_failed_batches_see', { failed_jobs: run.failed_jobs }) }}</template>.
         </p>
     </section>
-    <form v-if="editingLocation && urls.main_location && mainLocation" class="mb-4 grid max-w-2xl gap-3 rounded-lg border border-slate-200 bg-white p-4 text-sm md:grid-cols-3" data-main-location @submit.prevent="saveLocation">
-        <p class="md:col-span-3">{{ t('inventory::admin.stock_index.store_s_main_warehouse_need') }} <strong>{{ t('inventory::admin.stock_index.warehouse_operations') }}</strong>.</p>
+    <Offcanvas v-if="urls.main_location && mainLocation" v-model:open="editingLocation" :title="t('inventory::admin.stock_index.main_warehouse')" :dirty="locationForm.isDirty && !locationForm.processing">
+    <form id="main-location-form" class="grid gap-3 text-sm" data-main-location @submit.prevent="saveLocation">
+        <p>{{ t('inventory::admin.stock_index.store_s_main_warehouse_need') }} <strong>{{ t('inventory::admin.stock_index.warehouse_operations') }}</strong>.</p>
         <input v-model="locationForm.name" :class="inputClass" :placeholder="t('inventory::admin.stock_index.warehouse_name')" :aria-label="t('inventory::admin.stock_index.warehouse_name')" />
         <input v-model="locationForm.address" :class="inputClass" :placeholder="t('inventory::admin.stock_index.address')" :aria-label="t('inventory::admin.stock_index.address')" />
         <Select v-if="provinces.length" v-model="locationForm.province_code" :options="provinces" :empty-label="t('inventory::admin.stock_index.province_city')" empty-value="" :aria-label="t('inventory::admin.stock_index.province_city_2')" data-province-select />
         <input v-else v-model="locationForm.province_code" :class="inputClass" :placeholder="t('inventory::admin.stock_index.province_city_code')" :aria-label="t('inventory::admin.stock_index.province_city_code')" />
-        <p v-for="(error, key) in locationForm.errors" :key="key" class="text-red-600 md:col-span-3">{{ error }}</p>
-        <div><button type="submit" :class="primaryButton" :disabled="locationForm.processing">{{ t('inventory::admin.stock_index.save') }}</button></div>
+        <p v-for="(error, key) in locationForm.errors" :key="key" class="text-red-600">{{ error }}</p>
     </form>
+        <template #footer>
+            <button type="submit" form="main-location-form" :class="primaryButton" :disabled="locationForm.processing">{{ t('inventory::admin.stock_index.save') }}</button>
+        </template>
+    </Offcanvas>
 
     <div v-if="warnings.no_location" class="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm" data-no-location>
         <p class="font-medium">{{ t('inventory::admin.stock_index.store_has_no_warehouse_every') }}</p>
@@ -339,13 +344,17 @@ onBeforeUnmount(() => runTimer && clearTimeout(runTimer));
         <Link v-if="urls.locations" :href="urls.locations" class="underline">{{ t('inventory::admin.stock_index.warehouses_stores') }}</Link><span v-else>{{ t('inventory::admin.stock_index.warehouses_stores_warehouse_operations_plugin') }}</span>.
     </div>
 
-    <form v-if="showImport" class="mb-4 grid max-w-2xl gap-3 rounded-lg border border-slate-200 bg-white p-4 text-sm" @submit.prevent="submitImport">
+    <Offcanvas v-model:open="showImport" :title="t('inventory::admin.stock_index.import_csv')" :dirty="importForm.file !== null && !importForm.processing">
+    <form id="stock-import-form" class="grid gap-3 text-sm" data-stock-import @submit.prevent="submitImport">
         <p>{{ t('inventory::admin.stock_index.csv_file_columns') }} <code>sku</code>, <code>on_hand</code> {{ t('inventory::admin.stock_index.optional') }} <code>location</code> {{ t('inventory::admin.stock_index.warehouse_code_export_csv_file') }}</p>
         <FileInput v-model="importForm.file" accept=".csv,text/csv" :max-kb="2048" :label="t('inventory::admin.stock_index.choose_csv_file')" :progress="importForm.progress?.percentage ?? null" />
         <Select v-model="importForm.location_id" :options="importLocations" :empty-label="t('inventory::admin.stock_index.warehouse_rows_without_location_column')" :empty-value="null" />
         <p v-for="(error, key) in importForm.errors" :key="key" class="text-red-600">{{ error }}</p>
-        <div><button type="submit" :class="primaryButton" :disabled="!importForm.file || importForm.processing">{{ t('inventory::admin.stock_index.preview') }}</button></div>
     </form>
+        <template #footer>
+            <button type="submit" form="stock-import-form" :class="primaryButton" :disabled="!importForm.file || importForm.processing">{{ t('inventory::admin.stock_index.preview') }}</button>
+        </template>
+    </Offcanvas>
 
     <form class="mb-4 flex flex-wrap items-center gap-2" @submit.prevent="find">
         <input v-model="criteria.q" :class="[inputClass, 'max-w-sm']" :placeholder="t('inventory::admin.stock_index.product_name_silk_dress_code')" :aria-label="t('inventory::admin.stock_index.search')" />
@@ -449,15 +458,22 @@ onBeforeUnmount(() => runTimer && clearTimeout(runTimer));
         <button type="button" :class="secondaryButton" @click="discard">{{ t('inventory::admin.stock_index.cancel') }}</button>
     </div>
 
-    <form v-if="advanced" class="mt-4 grid max-w-xl gap-3 rounded-lg border border-slate-200 bg-white p-5" @submit.prevent="submitAdvanced">
-        <p class="font-medium">{{ t('inventory::admin.stock_index.sku_location', { sku: advanced.sku, location: advanced.location }) }}</p>
+    <Offcanvas
+        :open="advanced !== null"
+        :title="t('inventory::admin.stock_index.actions')"
+        :subtitle="advanced ? t('inventory::admin.stock_index.sku_location', { sku: advanced.sku, location: advanced.location }) : undefined"
+        :dirty="(form.quantity !== 0 || form.reason !== '') && !form.processing"
+        @update:open="(value) => !value && (advanced = null)"
+    >
+    <form id="stock-advanced-form" class="grid gap-3" data-stock-advanced @submit.prevent="submitAdvanced">
         <Select v-model="form.action" :options="advancedActions" :aria-label="t('inventory::admin.stock_index.actions')" />
         <input v-model.number="form.quantity" :class="inputClass" type="number" :placeholder="form.action === 'adjust' ? t('inventory::admin.stock_index.example_10_2') : t('inventory::admin.stock_index.quantity_held_back_not_sold')" />
         <input v-if="form.action === 'adjust'" v-model="form.reason" :class="inputClass" :placeholder="t('inventory::admin.stock_index.reason_required')" />
         <p v-for="(error, key) in form.errors" :key="key" class="text-sm text-red-600">{{ error }}</p>
-        <div class="flex gap-2">
-            <button type="submit" :class="primaryButton" :disabled="form.processing">{{ t('inventory::admin.stock_index.save') }}</button>
-            <button type="button" :class="secondaryButton" @click="advanced = null">{{ t('inventory::admin.stock_index.cancel') }}</button>
-        </div>
     </form>
+        <template #footer="{ close }">
+            <button type="submit" form="stock-advanced-form" :class="primaryButton" :disabled="form.processing">{{ t('inventory::admin.stock_index.save') }}</button>
+            <button type="button" :class="secondaryButton" @click="close">{{ t('inventory::admin.stock_index.cancel') }}</button>
+        </template>
+    </Offcanvas>
 </template>

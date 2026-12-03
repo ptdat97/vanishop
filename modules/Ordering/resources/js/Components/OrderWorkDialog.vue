@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AdminButton from '@admin/Components/AdminButton.vue';
-import Dialog from '@admin/Components/Dialog.vue';
+import Offcanvas from '@admin/Components/Offcanvas.vue';
 import FormField from '@admin/Components/FormField.vue';
 import MultiSelect from '@admin/Components/MultiSelect.vue';
 import Select from '@admin/Components/Select.vue';
@@ -46,7 +46,7 @@ function submit(): void {
 <template>
     <div>
         <AdminButton :disabled="!ids.length || form.processing" data-bulk-order-work @click="start">{{ t('ordering::admin.order_work.title') }}</AdminButton>
-        <Dialog
+        <Offcanvas
             v-model:open="open"
             :title="t('ordering::admin.order_work.title')"
             :subtitle="t('ordering::admin.orders_index.count_orders_current_page_selected', { count: form.ids.length })"
@@ -69,6 +69,6 @@ function submit(): void {
                 <AdminButton type="submit" form="order-work-form" variant="primary" :disabled="!hasChanges || form.processing">{{ t('ordering::admin.order_work.save') }}</AdminButton>
                 <AdminButton :disabled="form.processing" @click="close">{{ t('ordering::admin.order_work.cancel') }}</AdminButton>
             </template>
-        </Dialog>
+        </Offcanvas>
     </div>
 </template>
