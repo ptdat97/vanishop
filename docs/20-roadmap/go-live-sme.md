@@ -34,7 +34,7 @@ Ký hiệu: ✅ xong · ⬜ chưa làm.
 | O1 | Duyệt ma trận plugin §2, phí giao và ngưỡng miễn phí, tài khoản nhận chuyển khoản, hạn đổi trả (`VANI_RETURN_WINDOW_DAYS`), trần khuyến mãi | ⬜ |
 | O2 | Nội dung chính sách giao hàng, thanh toán, đổi trả, bảo mật; thông tin pháp nhân, liên hệ | ⬜ |
 | O3 | Phân vai nhân viên theo 4 vai trò mẫu (Vận hành đơn, Marketing, Nội dung, Phân tích dữ liệu); quyết định ai giữ các quyền ngoài vai trò mẫu: hoàn tiền, sửa giá, đổi trạng thái đơn ngoài thứ tự ([staff-guide §1](../18-operations/staff-guide.md#1-vai-trò-và-quyền)) | ⬜ |
-| O4 | **Ngưỡng tải cho SME.** NFR hiện tại (500 đơn/phút, 5.000 request/s ở edge — [overview §7](../02-architecture/overview.md)) là mức doanh nghiệp lớn và đang chặn gate. Đề xuất ngưỡng mở bán ≈ 30 đơn/phút, giữ mục tiêu p95 và không vượt tồn; Owner chốt bằng ADR | ⬜ |
+| O4 | **Ngưỡng tải cho SME** — đề xuất ở [ADR-052](../19-adr/ADR-052-sme-load-targets.md): đỉnh đơn thật trên VaniCommerce × 3 (sàn 30 đơn/phút), giữ p95 và 0 oversell, CDN không bắt buộc, khả dụng 99,5%. Owner duyệt và điền số liệu ở cuối ADR | 🟡 ADR Proposed |
 
 ### Giai đoạn 1 — Hoàn thiện cho vận hành tay (1–2 tuần, dev)
 
@@ -68,7 +68,7 @@ Mỗi kịch bản lưu mã đơn và đối chiếu sổ (ma trận nghiệm th
 - Hosting tại Việt Nam ([ADR-018](../19-adr/ADR-018-infrastructure-vietnam.md)), 1 web node, MySQL 8.4, scheduler, queue worker. Queue database đủ cho 1 node; Redis/Horizon khi lên nhiều node.
 - Backup và **diễn tập khôi phục thật** (`vani:backup:drill`), `vani:security:check`, đổi đường dẫn Admin, giám sát `/health` mỗi 1–5 phút, `VANI_ALERT_EMAILS`.
 - Thông báo website bán hàng với Bộ Công Thương, trang chính sách, consent ([vietnam-localization](../03-domains/vietnam-localization.md)).
-- Load test theo ngưỡng O4.
+- Load test theo ngưỡng O4 ([ADR-052 Decision 5](../19-adr/ADR-052-sme-load-targets.md#decision)).
 
 ### Giai đoạn 5 — Mở bán mềm → chính thức
 
