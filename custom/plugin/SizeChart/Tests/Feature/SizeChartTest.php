@@ -7,6 +7,8 @@ use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Storefront\Testing\StorefrontEnricherContract;
+use Plugin\SizeChart\Infrastructure\SizeChartEnricher;
 use Plugin\SizeChart\Infrastructure\SizeCharts;
 use Plugin\SizeChart\Persistence\SizeChart;
 use Plugin\SizeChart\SizeChartServiceProvider;
@@ -29,6 +31,9 @@ beforeEach(function () {
     ]));
     $this->extension = fn () => $this->getJson('/api/storefront/v1/products/'.$this->product->slug)->assertOk()->json('data.extensions')['vani.size-chart'] ?? null;
 });
+
+// R26: implementation của plugin chạy bộ contract test của Core.
+StorefrontEnricherContract::define('vani.size-chart', fn () => app(SizeChartEnricher::class), items: fn (): array => [['id' => 1, 'breadcrumb' => [], 'brand' => null]]);
 
 it('chọn bảng theo ưu tiên: sản phẩm → danh mục chính (kế thừa danh mục cha) → thương hiệu → mặc định; bảng tắt bị bỏ qua', function () {
     [$women, $dresses] = T::seed(function () {

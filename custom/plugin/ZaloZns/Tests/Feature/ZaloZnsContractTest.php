@@ -2,10 +2,12 @@
 
 use Illuminate\Support\Facades\Http;
 use Modules\Customer\Testing\OtpSenderContract;
+use Modules\Extension\Testing\PluginHealthCheckContract;
 use Modules\Notification\Contracts\Data\OutgoingMessage;
 use Modules\Notification\Contracts\Data\Recipient;
 use Modules\Notification\Testing\NotificationChannelContract;
 use Plugin\ZaloZns\Infrastructure\ZnsChannel;
+use Plugin\ZaloZns\Infrastructure\ZnsHealthCheck;
 use Plugin\ZaloZns\Infrastructure\ZnsOtpSender;
 use Plugin\ZaloZns\ZaloZnsServiceProvider;
 
@@ -13,6 +15,8 @@ beforeEach(function () {
     config(['vani.zalo-zns.app_id' => 'app', 'vani.zalo-zns.app_secret' => 'secret', 'vani.zalo-zns.refresh_token' => 'r', 'vani.zalo-zns.otp_template_id' => 'OTP']);
     app()->register(ZaloZnsServiceProvider::class);
 });
+
+PluginHealthCheckContract::define('vani.zalo-zns', fn () => app(ZnsHealthCheck::class));
 
 NotificationChannelContract::define(
     'vani.zalo-zns',

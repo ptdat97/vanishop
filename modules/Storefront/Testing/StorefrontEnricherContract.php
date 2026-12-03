@@ -32,7 +32,8 @@ final class StorefrontEnricherContract
                 expect(array_diff(array_map('strval', array_keys($result)), $ids))->toBe([])
                     ->and($result)->each->toBeArray()
                     ->and(json_encode($result))->not->toBeFalse()
-                    ->and($enricher()->enrich($input, 'vi'))->toBe($result);
+                    // So dạng JSON (thứ API trả): map rỗng/không liên tiếp được phép trả `(object)` — mỗi lần gọi là object mới.
+                    ->and(json_encode($enricher()->enrich($input, 'vi')))->toBe(json_encode($result));
             });
 
             it('danh sách rỗng → kết quả rỗng', fn () => expect($enricher()->enrich([], 'vi'))->toBe([]));

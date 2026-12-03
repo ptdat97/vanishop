@@ -18,6 +18,7 @@ use Modules\Pricing\Contracts\PriceResolver;
 use Modules\Pricing\Persistence\Models\PriceList;
 use Modules\Promotion\Persistence\Models\Campaign;
 use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
+use Modules\Storefront\Testing\StorefrontBlockContract;
 use Plugin\PricingCampaign\Infrastructure\CampaignBlock;
 use Plugin\PricingCampaign\Infrastructure\CampaignPresenter;
 use Plugin\PricingCampaign\Persistence\PricingCampaign;
@@ -48,6 +49,9 @@ beforeEach(function () {
     ], $overrides);
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'pricing_campaign.view', 'pricing_campaign.manage', 'media.view'])->create(), 'staff');
 });
+
+// R26: chưa có chiến dịch (campaign 0) — khối vẫn dựng và render được.
+StorefrontBlockContract::define('vani.pricing-campaign', fn () => app(CampaignBlock::class), config: ['title' => 'Flash sale', 'campaign' => 0, 'limit' => 4]);
 
 it('lưu chiến dịch → bảng giá của plugin (giá từng size từ giá niêm yết), suất theo sản phẩm, Campaign của Core; giá sale có hiệu lực', function () {
     $this->post($this->base, ($this->payload)())->assertSessionHasNoErrors();

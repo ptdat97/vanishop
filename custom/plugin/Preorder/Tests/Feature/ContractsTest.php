@@ -6,7 +6,9 @@ use Modules\Inventory\Contracts\IncomingStock;
 use Modules\Inventory\Testing\BackorderPolicyContract;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Storefront\Testing\StorefrontEnricherContract;
 use Plugin\Preorder\Infrastructure\IncomingBackorderPolicy;
+use Plugin\Preorder\Infrastructure\PreorderProductEnricher;
 use Plugin\Preorder\PreorderServiceProvider;
 
 require_once __DIR__.'/../../../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
@@ -22,6 +24,8 @@ beforeEach(function () {
     });
     app()->register(PreorderServiceProvider::class);
 });
+
+StorefrontEnricherContract::define('vani.preorder product', fn () => app(PreorderProductEnricher::class), items: fn (): array => [['id' => 1, 'variants' => [['id' => 1], ['id' => 2]]], ['id' => 2, 'variants' => []]]);
 
 BackorderPolicyContract::define('vani.preorder', fn () => app(IncomingBackorderPolicy::class), function (): array {
     ['s' => $s, 'm' => $m] = C::store(stock: 0);

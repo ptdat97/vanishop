@@ -8,7 +8,10 @@ use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Ordering\Contracts\OrderStatistics;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Storefront\Testing\StorefrontEnricherContract;
 use Modules\Tenancy\Contracts\Settings;
+use Plugin\ScarcitySignals\Infrastructure\CardSignalsEnricher;
+use Plugin\ScarcitySignals\Infrastructure\ProductSignalsEnricher;
 use Plugin\ScarcitySignals\Infrastructure\Signals;
 use Plugin\ScarcitySignals\ScarcitySignalsServiceProvider;
 
@@ -34,6 +37,10 @@ beforeEach(function () {
     });
     $this->extension = fn () => $this->getJson('/api/storefront/v1/products/'.$this->product->slug)->assertOk()->json('data.extensions')[ScarcitySignalsServiceProvider::ID] ?? null;
 });
+
+// R26: implementation của plugin chạy bộ contract test của Core.
+StorefrontEnricherContract::define('vani.scarcity-signals product', fn () => app(ProductSignalsEnricher::class), items: fn (): array => [['id' => 1, 'variants' => [['id' => 1]], 'breadcrumb' => []]]);
+StorefrontEnricherContract::define('vani.scarcity-signals card', fn () => app(CardSignalsEnricher::class), items: fn (): array => [['id' => 1, 'variant_ids' => [1, 2]]]);
 
 it('"Chỉ còn N" theo từng size khi 0 < còn lại ≤ ngưỡng; ngưỡng riêng theo danh mục lấy nhỏ nhất; tắt được', function () {
     expect(($this->extension)())->toBe(['low_stock' => [(string) $this->s->id => 2, (string) $this->m->id => 2], 'threshold' => 5, 'sold' => null]);

@@ -3,7 +3,9 @@
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Identity\Persistence\Models\StaffUser;
+use Modules\Storefront\Testing\StorefrontEnricherContract;
 use Modules\Tenancy\Contracts\Settings;
+use Plugin\ShippingFlatRate\Infrastructure\CartProgressEnricher;
 use Plugin\ShippingFlatRate\Infrastructure\FreeShippingProgress;
 
 require_once __DIR__.'/../../../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
@@ -18,6 +20,9 @@ beforeEach(function () {
     ($this->set)('fee', 30_000);
     ($this->set)('free_over', 500_000);
 });
+
+// R26: implementation của plugin chạy bộ contract test của Core.
+StorefrontEnricherContract::define('vani.shipping-flat-rate cart', fn () => app(CartProgressEnricher::class), items: fn (): array => [['id' => 'cart-a', 'subtotal' => ['amount' => 320_000, 'currency' => 'VND']], ['id' => 'cart-b']]);
 
 it('tính còn thiếu / phần trăm / đã đạt theo ngưỡng free_over; không ngưỡng hoặc tắt → không có', function () {
     $progress = app(FreeShippingProgress::class);

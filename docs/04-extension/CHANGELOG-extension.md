@@ -6,6 +6,16 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.142 — 2026-12-03 · Extension API 1.65.0 (không đổi)
+
+Đợt chuẩn hoá plugin theo [plugin-system §10](../05-plugin/plugin-system.md), không đổi hành vi plugin.
+
+- `Modules\Storefront\Testing\StorefrontEnricherContract`: kiểm "kết quả ổn định" so dạng JSON (thứ API trả) thay vì so `===`. Trước đây enricher trả map rỗng dạng `(object) []` (để JSON là `{}`) luôn trượt bộ kit, vì mỗi lần gọi tạo object mới.
+- Plugin implement contract Core có bộ contract test nay gọi `…Contract::define()` trong Tests: `vani.cms` (enricher, block, image sizes), `vani.preorder`, `vani.pricing-campaign` (block), `vani.scarcity-signals` (2 enricher), `vani.shipping-flat-rate`, `vani.size-chart`, `vani.zalo-zns` (health check).
+- README đặc tả (§10.5) cho `Lookbook`, `PhoneOtpLogin`, `RecentlyViewed`, `ScarcitySignals`, `SizeChart`, `StorefrontExtras`, `Warehouse`, `Wishlist`.
+- `tests/Architecture/PluginConventionsTest` khoá các quy tắc trên cùng `strict_types`/`final` và kiểm quyền ở action route Admin của plugin. Hàm quét dùng chung với `ModuleConventionsTest` ở `tests/Architecture/conventions.php`.
+- Chỉ đổi Tests và README nên không tăng version plugin.
+
 ## 0.5.141 — 2026-12-03 · Extension API 1.65.0 (không đổi)
 
 Đợt bảo trì L97, không đổi hành vi. Type coverage 97,4% → **100%** (`app/`, `modules/`, `custom/plugin/`, test).

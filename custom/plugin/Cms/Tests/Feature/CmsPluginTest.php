@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\URL;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Application\Media\ImageCache;
 use Modules\Catalog\Persistence\Models\Media;
+use Modules\Catalog\Testing\ImageSizeProviderContract;
 use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Testing\StorefrontApiContract as Api;
 use Modules\Identity\Persistence\Models\StaffUser;
@@ -22,10 +23,15 @@ use Modules\Storefront\Application\PageBlocks;
 use Modules\Storefront\Application\Seo\SitemapFilesCache;
 use Modules\Storefront\Testing\LinkTypeContract;
 use Modules\Storefront\Testing\SitemapProviderContract;
+use Modules\Storefront\Testing\StorefrontBlockContract;
+use Modules\Storefront\Testing\StorefrontEnricherContract;
 use Plugin\Cms\CmsServiceProvider;
 use Plugin\Cms\Infrastructure\ArticleLinkType;
+use Plugin\Cms\Infrastructure\CmsImageSizes;
 use Plugin\Cms\Infrastructure\CmsSitemap;
+use Plugin\Cms\Infrastructure\LatestPostsBlock;
 use Plugin\Cms\Infrastructure\PageLinkType;
+use Plugin\Cms\Infrastructure\ProductExtrasEnricher;
 use Plugin\Cms\Persistence\Category;
 use Plugin\Cms\Persistence\Page;
 use Plugin\Cms\Persistence\Post;
@@ -68,6 +74,11 @@ beforeEach(function () {
     $this->editor = StaffUser::factory()->withPermissions(['admin.access', 'cms.view', 'cms.manage'])->create();
     $this->admin = '/admin/plugins/vani-cms';
 });
+
+// R26: implementation của plugin chạy bộ contract test của Core.
+StorefrontEnricherContract::define('vani.cms product extras', fn () => app(ProductExtrasEnricher::class), items: fn (): array => [['id' => 1], ['id' => 2]]);
+StorefrontBlockContract::define('vani.cms latest posts', fn () => app(LatestPostsBlock::class), config: ['title' => 'Tin mới', 'limit' => 3]);
+ImageSizeProviderContract::define('vani.cms', fn () => app(CmsImageSizes::class));
 
 it('trang nội dung: Markdown → HTML, bỏ HTML thô và link javascript:, SEO; nháp/hẹn giờ → 404', function () {
     cmsPage(['body' => "## Về chúng tôi\n\n<script>alert(1)</script>\n\n[bấm](javascript:alert(1)) và [đúng](https://vanishop.dev)", 'meta_description' => 'Mô tả SEO']);
