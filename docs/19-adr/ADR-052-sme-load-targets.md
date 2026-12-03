@@ -1,6 +1,6 @@
 # ADR-052 — Ngưỡng tải và khả dụng cho giai đoạn mở bán SME
 
-- Trạng thái: **Accepted** — Owner duyệt 2026-12-03; chốt 500 đơn/phút cùng ngày (§Số liệu đã chốt)
+- Trạng thái: **Accepted** — Owner duyệt 2026-12-03; chốt 500 đơn/phút cùng ngày (§Số liệu đã chốt). Sửa đổi 2026-12-03 (Owner): ngưỡng lấy từ đỉnh dự kiến do Owner chốt
 - Ngày: 2026-12-03 · Người đề xuất: AI agent · Người quyết định: Owner
 - Liên quan: [overview §7 NFR](../02-architecture/overview.md#7-thuộc-tính-chất-lượng-nfr), [roadmap §5 go-live gate](../20-roadmap/roadmap.md#5-go-live-gate), [go-live-sme O4](../20-roadmap/go-live-sme.md), [ADR-018](ADR-018-infrastructure-vietnam.md) (hạ tầng VN), [ADR-051](ADR-051-tagged-page-cache.md) (cache trang không cần CDN), [production](../18-operations/production.md), [kế hoạch production storefront](../14-storefront/ke-hoach-production.md), backlog L47.
 
@@ -10,7 +10,7 @@
 - Định hướng hiện tại là **bắt đầu từ SME** ([vision §2.1](../00-overview/vision.md#21-định-hướng-giai-đoạn-bắt-đầu-từ-sme-mở-rộng-khi-doanh-nghiệp-lớn-lên)): một cửa hàng, một web node, không bắt buộc CDN. Runbook production ghi một web node là cấu hình đã kiểm chứng; nhiều node cần Redis dùng chung, media trên S3 và cân nhắc CDN ([production §12](../18-operations/production.md#12-chưa-có-cần-biết-khi-vận-hành)).
 - Gate "Load test đạt NFR" ([roadmap §5](../20-roadmap/roadmap.md#5-go-live-gate)) và bước 5 của [kế hoạch production storefront](../14-storefront/ke-hoach-production.md) yêu cầu chứng minh 500 đơn/phút và 5.000 req/s ở edge. Muốn đạt mức đó phải có nhiều node, Redis/Horizon và CDN — chi phí hạ tầng và vận hành mà một shop SME chưa cần, nên gate **chặn go-live vô thời hạn**.
 - Những gì đã có bằng chứng: latency đạt ở origin không CDN (đo lần 2, P95 trang 43–91 ms, API 43–58 ms trên dev); concurrency test không oversell trên MySQL; kịch bản k6 `scripts/load/storefront.js` nhận tham số tải (`ORDERS_PER_MIN`, `PAGE_RPS`, `API_RPS`, `DURATION`).
-- Cửa hàng đang bán trên VaniCommerce nên **có số liệu đơn thật** để suy ra đỉnh tải, không phải đoán.
+- Owner ước tính được đỉnh đơn dự kiến theo kế hoạch kinh doanh và chiến dịch, nên ngưỡng có căn cứ, không phải con số tuỳ ý.
 
 ## Problem
 
@@ -22,7 +22,7 @@ Ngưỡng tải và khả dụng nào đủ để mở bán một cửa hàng SM
 
    | Chỉ số | Công thức | Sàn tối thiểu (dùng khi chưa có số liệu) |
    |---|---|---|
-   | Đơn/phút đỉnh | Số đơn lớn nhất trong 1 phút (hoặc 1 giờ ÷ 60 nếu chỉ có số theo giờ) của 12 tháng gần nhất trên VaniCommerce, **× 3** | **30 đơn/phút** |
+   | Đơn/phút đỉnh | Đỉnh đơn/phút dự kiến do Owner ước tính (hoặc đơn/giờ đỉnh ÷ 60), **× 3** | **30 đơn/phút** |
    | Trang HTML ở origin | Lượt xem trang đỉnh/giây × 3 | **50 req/s** |
    | Storefront API | Theo tỷ lệ đọc API/trang của storefront native | **20 req/s** |
 
@@ -50,7 +50,7 @@ Ngưỡng tải và khả dụng nào đủ để mở bán một cửa hàng SM
 |---|---|
 | Giữ NFR gốc làm gate go-live | Cần nhiều node + Redis + CDN trước khi có khách; chặn mở bán, chi phí không tương xứng quy mô SME |
 | Bỏ hẳn gate tải | Không có bằng chứng hệ thống chịu được đợt sale đầu tiên; lỗi tiền/tồn dưới tải chỉ lộ ra khi có tải |
-| Một con số cố định không dựa số liệu | Dễ đặt quá thấp (sập ngày sale) hoặc quá cao (lại chặn go-live); đã có số liệu thật từ VaniCommerce |
+| Một con số cố định không dựa số liệu | Dễ đặt quá thấp (sập ngày sale) hoặc quá cao (lại chặn go-live); Owner ước tính được đỉnh theo kế hoạch kinh doanh |
 
 ## Consequences
 
@@ -72,12 +72,12 @@ Ngưỡng tải và khả dụng nào đủ để mở bán một cửa hàng SM
 
 | Chỉ số | Giá trị | Nguồn số liệu |
 |---|---|---|
-| Đơn/phút đỉnh (đã × 3) | **500** | Owner chốt 2026-12-03 (đỉnh thật ≈ 167 đơn/phút trên VaniCommerce) |
+| Đơn/phút đỉnh (đã × 3) | **500** | Owner chốt 2026-12-03 |
 | Trang HTML ở origin (req/s) | — (sàn 50) | Chưa có số liệu lượt xem trang |
 | Storefront API (req/s) | — (sàn 20) | Chưa có số liệu |
 
 **Hệ quả của mức 500 đơn/phút** — bằng mục tiêu NFR gốc ([overview §7](../02-architecture/overview.md#7-thuộc-tính-chất-lượng-nfr)), gấp gần 17 lần mức sàn:
 
 - Một web node chưa có bằng chứng chịu được 500 đơn/phút có ghi đơn; số đo đã có chỉ là latency đọc trang/API. Lần chạy Decision 5 trên staging một node quyết định: đạt thì giữ một node; không đạt thì theo Decision 6 — nhiều node, Redis dùng chung (`VANI_WEB_NODES` > 1), Horizon — trước khi mở bán.
-- Mức sàn trang 50 req/s và API 20 req/s thấp hơn nhiều so với lưu lượng đi kèm 500 đơn/phút. Cần số lượt xem trang đỉnh từ VaniCommerce (Google Analytics hoặc log máy chủ) để điền hai dòng trên trước lần load test.
+- Mức sàn trang 50 req/s và API 20 req/s thấp hơn nhiều so với lưu lượng đi kèm 500 đơn/phút. Owner cần ước tính lượt xem trang đỉnh dự kiến để điền hai dòng trên trước lần load test.
 - Decision 6 (đỉnh thực tế vượt 50% ngưỡng) tính trên 500: báo động khi đỉnh vận hành vượt 250 đơn/phút.

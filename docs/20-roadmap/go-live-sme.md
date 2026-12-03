@@ -34,7 +34,7 @@ Ký hiệu: ✅ xong · ⬜ chưa làm.
 | O1 | Duyệt ma trận plugin §2, phí giao và ngưỡng miễn phí, tài khoản nhận chuyển khoản, hạn đổi trả (`VANI_RETURN_WINDOW_DAYS`), trần khuyến mãi | ⬜ |
 | O2 | Nội dung chính sách giao hàng, thanh toán, đổi trả, bảo mật; thông tin pháp nhân, liên hệ | ⬜ |
 | O3 | Phân vai nhân viên theo 4 vai trò mẫu (Vận hành đơn, Marketing, Nội dung, Phân tích dữ liệu); quyết định ai giữ các quyền ngoài vai trò mẫu: hoàn tiền, sửa giá, đổi trạng thái đơn ngoài thứ tự ([staff-guide §1](../18-operations/staff-guide.md#1-vai-trò-và-quyền)) | ⬜ |
-| O4 | **Ngưỡng tải cho SME** — [ADR-052](../19-adr/ADR-052-sme-load-targets.md): đỉnh đơn thật trên VaniCommerce × 3 (sàn 30 đơn/phút), giữ p95 và 0 oversell, CDN không bắt buộc, khả dụng 99,5%. Đã chốt **500 đơn/phút** (bằng NFR gốc). Còn thiếu lượt xem trang/API đỉnh (đang dùng sàn 50/20) | ✅ 2026-12-03 (Accepted) |
+| O4 | **Ngưỡng tải cho SME** — [ADR-052](../19-adr/ADR-052-sme-load-targets.md): đỉnh đơn dự kiến do Owner chốt × 3 (sàn 30 đơn/phút), giữ p95 và 0 oversell, CDN không bắt buộc, khả dụng 99,5%. Đã chốt **500 đơn/phút** (bằng NFR gốc). Còn thiếu lượt xem trang/API đỉnh (đang dùng sàn 50/20) | ✅ 2026-12-03 (Accepted) |
 
 ### Giai đoạn 1 — Hoàn thiện cho vận hành tay (1–2 tuần, dev)
 
@@ -88,7 +88,7 @@ Mỗi kịch bản lưu mã đơn và đối chiếu sổ (ma trận nghiệm th
     | 500 đơn/phút + 50 trang/s + 20 API/s, 3 phút, 2 worker `queue:work` chạy cùng | **Đạt mọi threshold**: 1.500/1.500 đơn, 0 lỗi, 0 lượt bị bỏ; p95 checkout 63 ms, trang 16 ms, API 23 ms; hàng đợi không ùn; `vani:inventory:verify` sạch, 0 SKU âm |
     | 1.000 đơn/phút + 200 trang/s + 50 API/s, 2 phút | **Không đạt** (34–45% request lỗi). Nguyên nhân là môi trường: hết cổng TCP tạm khi nối MySQL qua `127.0.0.1`, rồi PHP-FPM 5 tiến trình từ chối kết nối. Ứng dụng không phát sinh lỗi nào khác |
 
-    Một node có khả năng đạt 500 đơn/phút; khoảng dư phụ thuộc số tiến trình PHP-FPM và cách nối MySQL ([production §2, §12](../18-operations/production.md)). Lần đo staging vẫn quyết định, cần điền lượt xem trang thật thay mức sàn 50 req/s.
+    Một node có khả năng đạt 500 đơn/phút; khoảng dư phụ thuộc số tiến trình PHP-FPM và cách nối MySQL ([production §2, §12](../18-operations/production.md)). Lần đo staging vẫn quyết định, cần điền lượt xem trang đỉnh dự kiến thay mức sàn 50 req/s.
 
 ### Giai đoạn 5 — Mở bán mềm → chính thức
 
