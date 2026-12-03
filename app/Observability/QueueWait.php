@@ -13,9 +13,35 @@ use Laravel\Horizon\WaitTimeCalculator;
  */
 final class QueueWait
 {
+    /**
+     * Kết nối queue chính: `QUEUE_CONNECTION=failover` (ADR-053) thì là kết nối đầu tiên của chuỗi (redis), các kết nối sau
+     * chỉ nhận job khi kết nối trước lỗi.
+     */
+    public function connection(): string
+    {
+        $default = (string) config('queue.default');
+
+        return config("queue.connections.{$default}.driver") === 'failover'
+            ? (string) (config("queue.connections.{$default}.connections")[0] ?? $default)
+            : $default;
+    }
+
+    /**
+     * @return list<string> kết nối dự phòng của `failover` (rỗng khi không dùng failover)
+     */
+    public function fallbackConnections(): array
+    {
+        $default = (string) config('queue.default');
+        if (config("queue.connections.{$default}.driver") !== 'failover') {
+            return [];
+        }
+
+        return array_values(array_slice((array) config("queue.connections.{$default}.connections"), 1));
+    }
+
     public function driver(): string
     {
-        return (string) config('queue.connections.'.config('queue.default').'.driver');
+        return (string) config('queue.connections.'.$this->connection().'.driver');
     }
 
     /**
@@ -27,17 +53,17 @@ final class QueueWait
             'redis' => class_exists(WaitTimeCalculator::class)
                 ? array_map(fn (mixed $seconds): int => (int) $seconds, app(WaitTimeCalculator::class)->calculate())
                 : [],
-            'database' => $this->databaseWait(),
+            'database' => $this->databaseWait($this->connection()),
             default => [],
         };
     }
 
     /**
-     * @return array<string, int>
+     * @return array<string, int> queue => giây chờ của job sẵn sàng lâu nhất trên kết nối `database` `$name`
      */
-    private function databaseWait(): array
+    public function databaseWait(string $name): array
     {
-        $connection = 'queue.connections.'.config('queue.default');
+        $connection = "queue.connections.{$name}";
         $now = now()->getTimestamp();
 
         return DB::connection(config("{$connection}.connection"))

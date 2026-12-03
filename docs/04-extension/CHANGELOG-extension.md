@@ -6,6 +6,22 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.138 — 2026-12-03 · Extension API 1.65.0 (không đổi)
+
+- [ADR-053](../19-adr/ADR-053-redis-with-fallback.md) Redis/Horizon có dự phòng:
+  - Driver cache `redis` là `Shared\Support\ResilientRedisStore`.
+  - Redis lỗi thì cache, khoá (`withoutOverlapping`, `onOneServer`), RateLimiter và phiên Redis chạy trên store `CACHE_REDIS_FALLBACK` (mặc định `database`; để trống thì dùng store Redis gốc).
+  - Cầu dao theo node, thử lại sau `CACHE_REDIS_RETRY_AFTER` giây. Hồi phục thì xoá DB cache Redis (dữ liệu cũ).
+  - Kết nối Redis có `REDIS_TIMEOUT` (1 giây) và `REDIS_READ_TIMEOUT` (5 giây).
+- Queue `failover` đổi thành `redis → database`, đặt bằng `QUEUE_CONNECTION=failover`.
+- Lệnh mới `vani:queue:fallback-work`, scheduler chạy mỗi phút khi queue chính là Redis. Lệnh xử lý job đã rơi sang `database` và job trên Redis khi Horizon không có supervisor nào.
+- `horizon:snapshot` chỉ chạy khi queue chính là Redis. Trước đây lệnh chạy cả với queue `database` và lỗi khi máy không có Redis.
+- `config/horizon.php` thêm mục môi trường `'*'`. Trước đây `APP_ENV=staging` có master Horizon nhưng không có worker nào.
+- `/health` báo cache `degraded` khi Redis lỗi. Thêm cảnh báo `redis.fallback`.
+- `vani:security:check` cảnh báo hai cấu hình: cache Redis không có dự phòng; DB cache trùng DB của queue/phiên.
+- `App\Observability\QueueWait::connection()`/`fallbackConnections()` hiểu `failover`.
+- Docker staging: profile `redis` (Redis 7.4) và `HORIZON_AUTOSTART` ([production §13](../18-operations/production.md#13-staging-và-dev-bằng-docker)).
+
 ## 0.5.137 — 2026-12-03 · Extension API 1.65.0 (không đổi)
 
 - Sửa: `php artisan optimize` trên release mới (chưa có `bootstrap/cache/vanishop-plugins.php`) dựng config/route cache trước bước `vanishop-plugins` → route cache thiếu route plugin (trang chủ theme vani-base lỗi 500 `storefront.p.vani-cms.page`), config plugin không gộp. Extension dựng cache plugin khi `optimize` bắt đầu (`CommandStarting`).

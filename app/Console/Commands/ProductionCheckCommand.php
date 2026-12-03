@@ -147,7 +147,7 @@ final class ProductionCheckCommand extends Command
     }
 
     /**
-     * Queue worker theo số web node (ADR-052): `redis` cần Horizon đang chạy; `database` (một web node, supervisor
+     * Queue worker theo số web node (ADR-052): `redis` (cả `failover` có Redis đứng đầu — ADR-053) cần Horizon đang chạy; `database` (một web node, supervisor
      * `queue:work`) không có trạng thái worker để hỏi nên kiểm job sẵn sàng không chờ quá ngưỡng cảnh báo.
      *
      * @return array{status: string, detail: string}
@@ -159,9 +159,9 @@ final class ProductionCheckCommand extends Command
         return match ($queues->driver()) {
             'redis' => $this->callSilently('horizon:status') === self::SUCCESS
                 ? $this->passed()
-                : ['status' => 'fail', 'detail' => 'Horizon chưa chạy hoặc đang tạm dừng. Xem horizon:status.'],
+                : ['status' => 'fail', 'detail' => 'Horizon chưa chạy hoặc đang tạm dừng (vani:queue:fallback-work chỉ xử lý tạm mỗi phút). Xem horizon:status.'],
             'database' => $this->databaseWorker($queues),
-            default => ['status' => 'fail', 'detail' => 'Cần QUEUE_CONNECTION=database (một web node, supervisor queue:work) hoặc redis (Horizon).'],
+            default => ['status' => 'fail', 'detail' => 'Cần QUEUE_CONNECTION=database (một web node, supervisor queue:work) hoặc failover/redis (Horizon).'],
         };
     }
 

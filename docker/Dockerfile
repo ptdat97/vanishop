@@ -29,6 +29,7 @@ COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 COPY --from=mysql:8.4 /usr/bin/mysql /usr/bin/mysqldump /usr/local/bin/
 
 ENV QUEUE_WORKERS=2 \
+    HORIZON_AUTOSTART=false \
     PHP_FPM_MAX_CHILDREN=20 \
     PHP_OPCACHE_VALIDATE=0
 

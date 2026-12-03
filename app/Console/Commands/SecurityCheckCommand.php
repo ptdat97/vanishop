@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Observability\QueueWait;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Redis;
 use Modules\Extension\Application\PendingMigrations;
 use Modules\Notification\Application\Mail\MailSettings;
+use Modules\Shared\Support\ResilientRedisStore;
 use Throwable;
 
 /**
@@ -85,7 +87,7 @@ final class SecurityCheckCommand extends Command
 
         if ((int) config('vanishop.deployment.web_nodes', 1) > 1) {
             return [
-                ['warning', 'QUEUE_CONNECTION nên là redis (Horizon) khi chạy nhiều web node', in_array($queue, ['sync', 'database'], true)],
+                ['warning', 'QUEUE_CONNECTION nên là failover (Redis + Horizon, dự phòng database — ADR-053) khi chạy nhiều web node', in_array($queue, ['sync', 'database'], true)],
                 ['warning', 'CACHE_STORE nên là redis khi chạy nhiều web node (dùng chung giữa server, khoá scheduler onOneServer)', in_array($cache, ['file', 'array', 'database'], true)],
                 ['warning', 'SESSION_DRIVER nên là redis khi chạy nhiều web node', in_array($session, ['file', 'array'], true)],
             ];
@@ -106,8 +108,9 @@ final class SecurityCheckCommand extends Command
      */
     private function redisChecks(): array
     {
+        $queues = app(QueueWait::class);
         $durable = array_filter([
-            'queue' => config('queue.default') === 'redis' ? (string) config('queue.connections.redis.connection', 'default') : null,
+            'queue' => $queues->driver() === 'redis' ? (string) config('queue.connections.'.$queues->connection().'.connection', 'default') : null,
             'session' => config('session.driver') === 'redis' ? (string) (config('session.connection') ?? 'default') : null,
         ]);
 
@@ -119,7 +122,27 @@ final class SecurityCheckCommand extends Command
             $checks[] = ['error', "Redis [{$connection}] ({$users}) đang dùng maxmemory-policy {$policy} — đặt noeviction, nếu không job/phiên đăng nhập có thể bị xoá khi đầy bộ nhớ (cache để instance riêng)", $policy !== null && $policy !== 'noeviction'];
         }
 
-        return $checks;
+        return [...$checks, ...$this->redisCacheChecks()];
+    }
+
+    /**
+     * Cache trên Redis (ADR-053): không có store dự phòng thì Redis lỗi là cả trang lỗi; DB cache trùng DB của queue/phiên
+     * thì Redis hồi phục không xoá được bản cũ (FLUSHDB xoá cả job), "Xoá cache" trong Admin cũng bị chặn.
+     *
+     * @return list<array{0: 'error'|'warning', 1: string, 2: bool}>
+     */
+    private function redisCacheChecks(): array
+    {
+        $store = (array) config('cache.stores.'.config('cache.default'), []);
+        if (($store['driver'] ?? null) !== 'redis') {
+            return [];
+        }
+        $connection = (string) ($store['connection'] ?? 'default');
+
+        return [
+            ['warning', 'Cache Redis không có store dự phòng (CACHE_REDIS_FALLBACK trống) — Redis lỗi thì mọi trang lỗi theo', (string) ($store['fallback'] ?? '') === ''],
+            ['warning', "Cache Redis [{$connection}] trùng DB với kết nối default (queue/phiên) — đặt REDIS_CACHE_DB khác REDIS_DB để xoá được cache khi Redis hồi phục", ResilientRedisStore::sharesDatabaseWithDefault($connection)],
+        ];
     }
 
     private function evictionPolicy(string $connection): ?string

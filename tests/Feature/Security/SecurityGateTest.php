@@ -73,7 +73,7 @@ it('vani:security:check: một web node (ADR-052) không khuyên Redis cho queue
 
     config(['queue.default' => 'database', 'cache.default' => 'database', 'session.driver' => 'file', 'vanishop.deployment.web_nodes' => 2]);
     $this->artisan('vani:security:check')
-        ->expectsOutputToContain('QUEUE_CONNECTION nên là redis (Horizon) khi chạy nhiều web node')
+        ->expectsOutputToContain('QUEUE_CONNECTION nên là failover (Redis + Horizon, dự phòng database — ADR-053) khi chạy nhiều web node')
         ->expectsOutputToContain('CACHE_STORE nên là redis khi chạy nhiều web node')
         ->expectsOutputToContain('SESSION_DRIVER nên là redis khi chạy nhiều web node')
         ->assertSuccessful();
@@ -118,6 +118,23 @@ it('vani:security:check: Redis giữ queue/session phải noeviction; không k�
     'allkeys-lru' => ['allkeys-lru', 'maxmemory-policy allkeys-lru'],
     'không kết nối' => [new RuntimeException('Connection refused'), 'không kết nối được'],
 ]);
+
+it('vani:security:check: cache Redis không có store dự phòng hoặc trùng DB với queue/phiên → cảnh báo (ADR-053)', function () {
+    app()->detectEnvironment(fn () => 'production');
+    config([
+        'app.debug' => false, 'app.key' => 'base64:'.base64_encode(random_bytes(32)), 'app.url' => 'https://shop.vn', 'session.secure' => true,
+        'vanishop.admin.path' => 'quan-tri-x9', 'mail.mailers.vani.fallback' => 'smtp', 'vanishop.plugins.safe_mode' => false, 'vanishop.customer.otp.log_sender' => false,
+        'queue.default' => 'database', 'session.driver' => 'database', 'cache.default' => 'redis',
+        'database.redis.default.database' => '0', 'database.redis.cache.database' => '1',
+    ]);
+    $this->artisan('vani:security:check')->doesntExpectOutputToContain('Cache Redis')->assertSuccessful();
+
+    config(['cache.stores.redis.fallback' => '', 'database.redis.cache.database' => '0']);
+    $this->artisan('vani:security:check')
+        ->expectsOutputToContain('Cache Redis không có store dự phòng')
+        ->expectsOutputToContain('Cache Redis [cache] trùng DB với kết nối default')
+        ->assertSuccessful();
+});
 
 it('áp mã giảm giá bị giới hạn riêng theo IP (chống dò mã): API và form Blade dùng chung lượt', function () {
     config(['vanishop.rate_limits.voucher' => 3]);

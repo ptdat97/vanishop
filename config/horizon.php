@@ -229,6 +229,14 @@ return [
                 'maxProcesses' => 3,
             ],
         ],
+
+        // Môi trường khác (staging…): Horizon khớp tên môi trường theo mẫu, không có mục nào khớp thì master chạy mà không có
+        // worker nào — job nằm trên Redis không ai xử lý (gặp khi diễn tập staging Docker, ADR-053).
+        '*' => [
+            'supervisor-1' => [
+                'maxProcesses' => 3,
+            ],
+        ],
     ],
 
     /*

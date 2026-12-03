@@ -6,6 +6,7 @@ use App\Livewire\Pulse\CommerceMetricsCard;
 use App\Observability\MailAlertChannel;
 use App\Observability\OpenAlertsWidget;
 use App\Observability\PulseMetrics;
+use App\Observability\QueueWait;
 use App\Observability\RecordCommerceMetrics;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Middleware\TrustProxies;
@@ -59,7 +60,12 @@ class AppServiceProvider extends ServiceProvider
             $schedule->command('backup:clean')->dailyAt('01:30')->onOneServer();
             $schedule->command('backup:run')->dailyAt('02:00')->withoutOverlapping()->onOneServer();
             $schedule->command('backup:monitor')->dailyAt('09:00')->onOneServer();
-            $schedule->command('horizon:snapshot')->everyFiveMinutes()->onOneServer();
+            // Queue chính là Redis (ADR-053): số liệu Horizon và worker dự phòng (Horizon không chạy / job rơi sang `database`).
+            // Queue `database` (một web node) không cần Redis — không chạy lệnh nào của Horizon.
+            if ($this->app->make(QueueWait::class)->driver() === 'redis') {
+                $schedule->command('horizon:snapshot')->everyFiveMinutes()->onOneServer();
+                $schedule->command('vani:queue:fallback-work')->everyMinute()->withoutOverlapping(5)->onOneServer()->runInBackground();
+            }
             $schedule->command('vani:metrics:snapshot')->everyMinute()->withoutOverlapping()->onOneServer();
             $schedule->command('vani:alerts:check')->everyMinute()->withoutOverlapping()->onOneServer();
             $schedule->command('vani:cache:prune-durable')->hourly()->withoutOverlapping()->onOneServer();

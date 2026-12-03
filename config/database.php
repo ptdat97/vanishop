@@ -197,6 +197,9 @@ return [
             'password' => env('REDIS_PASSWORD'),
             'port' => env('REDIS_PORT', '6379'),
             'database' => env('REDIS_DB', '0'),
+            // Redis không trả lời thì báo lỗi sau vài giây (cache chuyển sang store dự phòng — ADR-053) thay vì treo request.
+            'timeout' => (float) env('REDIS_TIMEOUT', 1),
+            'read_timeout' => (float) env('REDIS_READ_TIMEOUT', 5),
             'max_retries' => env('REDIS_MAX_RETRIES', 3),
             'backoff_algorithm' => env('REDIS_BACKOFF_ALGORITHM', 'decorrelated_jitter'),
             'backoff_base' => env('REDIS_BACKOFF_BASE', 100),
@@ -211,6 +214,9 @@ return [
             'password' => env('REDIS_CACHE_PASSWORD', env('REDIS_PASSWORD')),
             'port' => env('REDIS_CACHE_PORT', env('REDIS_PORT', '6379')),
             'database' => env('REDIS_CACHE_DB', '1'),
+            // Redis không trả lời thì báo lỗi sau vài giây (cache chuyển sang store dự phòng — ADR-053) thay vì treo request.
+            'timeout' => (float) env('REDIS_TIMEOUT', 1),
+            'read_timeout' => (float) env('REDIS_READ_TIMEOUT', 5),
             'max_retries' => env('REDIS_MAX_RETRIES', 3),
             'backoff_algorithm' => env('REDIS_BACKOFF_ALGORITHM', 'decorrelated_jitter'),
             'backoff_base' => env('REDIS_BACKOFF_BASE', 100),

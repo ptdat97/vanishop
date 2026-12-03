@@ -27,6 +27,18 @@
 
 Khoá của scheduler và `Cache::lock` đi theo store cache: cache trên Redis dùng chung thì khoá mới có hiệu lực giữa các server. CI chạy cả bộ test thêm một lượt với cache + session trên Redis.
 
+**Redis lỗi thì chạy dự phòng** ([ADR-053](../19-adr/ADR-053-redis-with-fallback.md), từ 0.5.138):
+
+- **Cache (`CACHE_STORE=redis`)**: tự chuyển sang store `CACHE_REDIS_FALLBACK` (mặc định `database`). Trang vẫn bán được, chỉ chậm hơn.
+  - Mỗi node có một cầu dao: file `storage/framework/cache/redis-down-<kết nối>`.
+  - Sau `CACHE_REDIS_RETRY_AFTER` giây (mặc định 30), node thử Redis lại. Redis trả lời thì node quay về Redis và xoá DB cache trên Redis, vì dữ liệu ở đó đã cũ.
+  - Muốn xoá được, `REDIS_CACHE_DB` phải khác DB của queue/phiên. Nếu trùng, `vani:security:check` cảnh báo.
+- **Phiên (`SESSION_DRIVER=redis`)**: cũng chuyển sang store dự phòng. Khách đăng nhập trong lúc Redis lỗi phải đăng nhập lại khi Redis hồi phục.
+- **Queue (`QUEUE_CONNECTION=failover`)**: job vào Redis (Horizon). Redis lỗi lúc đẩy job thì job vào bảng `jobs`, và `vani:queue:fallback-work` (scheduler, mỗi phút) xử lý.
+  - Lệnh này cũng xử lý job trên Redis khi Horizon không chạy.
+  - Đây chỉ là lưới an toàn. `vani:production:check --runtime` vẫn yêu cầu Horizon.
+- **Timeout**: `REDIS_TIMEOUT` (mặc định 1 giây) và `REDIS_READ_TIMEOUT` (mặc định 5 giây). Redis treo thì báo lỗi nhanh, không treo request 60 giây.
+
 ## 2. Biến môi trường production
 
 Bắt đầu từ `.env.example`, đổi/thêm các giá trị sau. **Sau khi `config:cache`, `env()` ngoài thư mục `config/` trả null** — mọi cấu hình phải đi qua file config.
@@ -40,7 +52,7 @@ Bắt đầu từ `.env.example`, đổi/thêm các giá trị sau. **Sau khi `c
 | `LOG_STACK` | `json` | Mỗi dòng log một JSON có `extra.correlation_id` — đẩy vào hệ thu log, lọc theo một luồng đặt hàng |
 | `DB_*` | User riêng, chỉ quyền trên DB của app | MySQL cùng máy với web: đặt `DB_SOCKET` (unix socket) thay `127.0.0.1`. Mỗi request mở một kết nối TCP mới; ở vài trăm request/giây, cổng đã đóng nằm ở TIME_WAIT làm hết cổng tạm (`Can't assign requested address`) — gặp khi đo local 2026-12-03. MySQL ở máy khác: nới `net.ipv4.ip_local_port_range`, bật `net.ipv4.tcp_tw_reuse` |
 | `VANI_WEB_NODES` | `1` (mặc định) hoặc số node | [ADR-052](../19-adr/ADR-052-sme-load-targets.md). `vani:security:check` và `vani:production:check` kiểm queue/cache/session theo số này |
-| `CACHE_STORE` / `SESSION_DRIVER` / `QUEUE_CONNECTION` | Một node: `database` / `database` / `database` (`file` cũng được cho cache/session). Nhiều node: `redis` / `redis` / `redis` | Một node: `sync` (job chạy trong request) và `array` (không giữ gì giữa request) bị cảnh báo. Nhiều node cần store dùng chung; Horizon cần queue Redis |
+| `CACHE_STORE` / `SESSION_DRIVER` / `QUEUE_CONNECTION` | Một node: `database` / `database` / `database` (`file` cũng được cho cache/session). Nhiều node: `redis` / `redis` (hoặc `database`) / `failover` | Một node: `sync` (job chạy trong request) và `array` (không giữ gì giữa request) bị cảnh báo. Nhiều node cần store dùng chung; `failover` = Redis (Horizon), Redis lỗi thì vào `database` ([ADR-053](../19-adr/ADR-053-redis-with-fallback.md)) |
 | `PULSE_INGEST_DRIVER` | `redis` | Mặc định `storage` ghi Pulse thẳng vào MySQL ở **mỗi request** (cả lượt trúng cache trang): các request chờ khoá dòng `pulse_aggregates` của nhau — thử tải trang chủ trúng cache 97 req/s so với ~650 req/s khi ingest qua Redis (0.5.124). Scheduler chạy `vani:pulse:digest` mỗi phút để đưa số liệu vào DB, không cần thêm tiến trình `pulse:work`; dashboard Pulse chậm tối đa ~1 phút. `vani:production:check` cảnh báo khi chưa đặt |
 | `SESSION_SECURE_COOKIE` | `true` | Cookie chỉ gửi qua HTTPS |
 | `VANI_TRUSTED_PROXIES` | IP/CIDR của load balancer/CDN, hoặc `*` nếu app chỉ nhận traffic qua LB | Thiếu → IP khách là IP của LB (allowlist Admin, giới hạn OTP sai) và app không biết request là HTTPS |
@@ -201,6 +213,14 @@ stdout_logfile=/var/www/vanishop/shared/storage/logs/horizon.log
 
 Queue đang dùng: `notifications`, `fulfillment`, `default`, `catalog-sync` (`config/horizon.php`, production tối đa 10 process). Dashboard: `/{đường dẫn Admin}/system/horizon` (quyền `system.monitor`).
 
+Khi queue chính là Redis (`QUEUE_CONNECTION=failover` hoặc `redis`), scheduler chạy thêm `horizon:snapshot` (5 phút) và `vani:queue:fallback-work` (mỗi phút, tối đa 50 giây).
+
+- `vani:queue:fallback-work` xử lý job đã rơi sang bảng `jobs` (Redis lỗi lúc đẩy).
+- Lệnh này cũng xử lý job trên Redis khi không có tiến trình Horizon nào. Horizon tạm dừng bằng `horizon:pause` thì không xử lý thay.
+- Lần nào lệnh phải xử lý thay đều ghi log cảnh báo.
+
+Queue `database` (một node) không đăng ký lệnh nào của Horizon.
+
 **Scheduler** (cron của hệ điều hành, mỗi phút chạy `schedule:run`)
 
 Cài bằng `sudo crontab -u www-data -e` — **đúng user chạy PHP-FPM**, không dùng root (file log, cache, ảnh tạo ra sẽ sai quyền):
@@ -318,6 +338,7 @@ Sự cố thường gặp:
 | Ảnh storefront 404 | Nginx chặn fallback `/cache/`; thư mục `public/cache` không ghi được | Sửa location §7; quyền ghi cho user PHP-FPM |
 | Một plugin làm sập site | Lỗi trong plugin | Tạm đặt `VANI_PLUGINS_SAFE_MODE=true` + `optimize` (không nạp plugin nào — site chạy Core, **không có thanh toán/giao hàng**), xác định plugin, `vani:plugin:disable <id>`, tắt safe mode |
 | `integration_outbox` degraded | Đối tác/ERP lỗi, message dead | Admin → Tích hợp; `vani:integration:replay` sau khi đối tác ổn |
+| `/health` cache `degraded` "Redis lỗi, đang dùng store dự phòng"; cảnh báo `redis.fallback` | Redis chết, đầy bộ nhớ hoặc mất mạng ([ADR-053](../19-adr/ADR-053-redis-with-fallback.md)) | Trang vẫn chạy trên store dự phòng. Sửa Redis: `redis-cli ping`, `INFO memory`, `maxmemory`. Hồi phục thì sau ≤ `CACHE_REDIS_RETRY_AFTER` giây mỗi node tự quay lại và xoá cache cũ trên Redis. Job đã rơi vào bảng `jobs` được `vani:queue:fallback-work` xử lý |
 | IP khách trong log/allowlist toàn là IP LB | Thiếu `VANI_TRUSTED_PROXIES` | Đặt biến, `optimize` |
 
 ## 11. Bảo mật tối thiểu
@@ -381,6 +402,17 @@ k6 chạy cùng máy thì tranh CPU với app: số nghiệm thu nên lấy khi 
 docker compose -f compose.yaml -f compose.dev.yaml up -d --build
 docker compose -f compose.yaml -f compose.dev.yaml exec -u www-data app php artisan vani:install
 ```
+
+**Redis + Horizon trên staging** (diễn tập cấu hình nhiều node và dự phòng Redis — [ADR-053](../19-adr/ADR-053-redis-with-fallback.md)):
+
+1. Trong `.env`, đặt `REDIS_HOST=redis`, `CACHE_STORE=redis`, `QUEUE_CONNECTION=failover`, `HORIZON_AUTOSTART=true`.
+2. Chạy `COMPOSE_PROFILES=redis docker compose up -d`.
+
+Container chạy thêm Horizon. Worker `queue:work database` vẫn chạy để xử lý job rơi sang bảng `jobs`. Thử sự cố như sau:
+
+- `docker compose stop redis`: trang và đặt đơn vẫn chạy, `/health` báo cache `degraded`, cảnh báo `redis.fallback` mở.
+- `docker compose start redis`: sau ≤ 30 giây, các node quay lại Redis.
+- `supervisorctl stop horizon`: `vani:queue:fallback-work` xử lý job trên Redis mỗi phút.
 
 `public/storage` do Herd tạo là link tuyệt đối tới thư mục trên máy — container không đi theo được (ảnh không hiện trong Docker dev). Chạy một lần `php artisan storage:link --relative --force` trên máy: link tương đối dùng được cả Herd lẫn Docker. Chạy staging và dev cùng lúc trên một máy: đổi `APP_PORT`, `MAILPIT_PORT`, `DOCKER_SUBNET`, `DOCKER_K6_IP` và tên project (`-p`).
 

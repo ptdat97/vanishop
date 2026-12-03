@@ -10,6 +10,7 @@ use Modules\Extension\Application\PendingMigrations;
 use Modules\Extension\Application\Plugins\RequiredExtensions;
 use Modules\Extension\Domain\Plugin\PluginStatus;
 use Modules\Extension\Persistence\Models\PluginRecord;
+use Modules\Shared\Support\RedisCacheBreaker;
 use Throwable;
 
 /**
@@ -48,8 +49,17 @@ final class HealthCheck
                 $probe = bin2hex(random_bytes(8));
                 $key = 'vani:health:probe:'.$probe;
                 Cache::put($key, $probe, 10);
+                if (Cache::get($key) !== $probe) {
+                    return ['status' => 'fail', 'detail' => 'không đọc lại được giá trị'];
+                }
+                $store = (array) config('cache.stores.'.config('cache.default'), []);
+                $redisDown = ($store['driver'] ?? null) === 'redis' && (string) ($store['fallback'] ?? '') !== ''
+                    && new RedisCacheBreaker((string) ($store['connection'] ?? 'default'), 1)->openedAt() !== null;
 
-                return Cache::get($key) === $probe ? ['status' => 'ok'] : ['status' => 'fail', 'detail' => 'không đọc lại được giá trị'];
+                // Redis lỗi, cache đang chạy trên store dự phòng (ADR-053): vẫn phục vụ được nhưng chậm hơn, cần xử lý.
+                return $redisDown
+                    ? ['status' => 'degraded', 'detail' => 'Redis lỗi, đang dùng store dự phòng '.$store['fallback']]
+                    : ['status' => 'ok'];
             }),
             'required_extensions' => $this->check(function (): array {
                 $enabled = PluginRecord::query()->where('status', PluginStatus::Enabled)->pluck('id')->all();

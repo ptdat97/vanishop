@@ -92,6 +92,10 @@ return [
             'driver' => 'redis',
             'connection' => env('REDIS_CACHE_CONNECTION', 'cache'),
             'lock_connection' => env('REDIS_CACHE_LOCK_CONNECTION', 'default'),
+            // Redis lỗi thì dùng store này (ADR-053, Modules\Shared\Support\ResilientRedisStore); trống = không dự phòng.
+            'fallback' => env('CACHE_REDIS_FALLBACK', 'database'),
+            // Sau bấy nhiêu giây mới thử lại Redis (mỗi node).
+            'retry_after' => (int) env('CACHE_REDIS_RETRY_AFTER', 30),
         ],
 
         'dynamodb' => [

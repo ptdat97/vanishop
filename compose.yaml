@@ -30,6 +30,7 @@ services:
       MAIL_USERNAME: ""
       MAIL_PASSWORD: ""
       QUEUE_WORKERS: "${QUEUE_WORKERS:-2}"
+      HORIZON_AUTOSTART: "${HORIZON_AUTOSTART:-false}"
       PHP_FPM_MAX_CHILDREN: "${PHP_FPM_MAX_CHILDREN:-20}"
     volumes:
       - ./.env:/var/www/html/.env:ro
@@ -63,6 +64,19 @@ services:
     networks:
       - vanishop
 
+  # Redis (tuỳ chọn) để diễn tập cấu hình nhiều node (ADR-052 Decision 6, ADR-053): COMPOSE_PROFILES=redis, trong .env đặt
+  # REDIS_HOST=redis, CACHE_STORE=redis, QUEUE_CONNECTION=failover, HORIZON_AUTOSTART=true. Một instance nên giữ noeviction
+  # (production.md §1). Dừng service này để thử dự phòng: trang vẫn chạy, /health báo cache degraded.
+  redis:
+    image: redis:7.4-alpine
+    profiles: ["redis"]
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis:/data
+    restart: unless-stopped
+    networks:
+      - vanishop
+
   mailpit:
     image: axllent/mailpit:latest
     ports:
@@ -86,6 +100,7 @@ services:
 volumes:
   storage:
   mysql:
+  redis:
   mysqld-socket:
 
 networks:

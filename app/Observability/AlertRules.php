@@ -14,6 +14,7 @@ use Modules\Extension\Domain\Plugin\PluginStatus;
 use Modules\Extension\Persistence\Models\PluginRecord;
 use Modules\Payment\Contracts\Payments;
 use Modules\Shared\Contracts\Data\Alert;
+use Modules\Shared\Support\RedisCacheBreaker;
 use Throwable;
 
 /**
@@ -106,6 +107,23 @@ final class AlertRules
                     : 'Kiểm tra queue worker (supervisor queue:work còn chạy? đã queue:restart sau deploy?).';
 
                 return $this->incident(Alert::CRITICAL, 'Queue chờ quá lâu', "{$list}. {$hint}");
+            },
+            // Redis lỗi (ADR-053): cache chạy trên store dự phòng, job rơi sang bảng `jobs` — trang vẫn phục vụ nhưng chậm hơn.
+            'redis.fallback' => function (): ?array {
+                $opened = RedisCacheBreaker::opened();
+                $queued = [];
+                foreach ($this->queueWait->fallbackConnections() as $connection) {
+                    $queued = [...$queued, ...array_keys($this->queueWait->databaseWait($connection))];
+                }
+                if ($opened === [] && $queued === []) {
+                    return null;
+                }
+                $parts = array_filter([
+                    $opened === [] ? null : 'Cache dùng store dự phòng ('.implode(', ', array_keys($opened)).') từ '.now()->setTimestamp(min($opened))->format('H:i').'.',
+                    $queued === [] ? null : 'Job rơi sang queue dự phòng: '.implode(', ', array_unique($queued)).' (vani:queue:fallback-work xử lý mỗi phút).',
+                ]);
+
+                return $this->incident(Alert::HIGH, 'Redis lỗi, đang chạy dự phòng', implode(' ', $parts).' Kiểm tra Redis (ping, bộ nhớ, maxmemory). Redis hồi phục thì tự quay lại.');
             },
             'integration.outbox_backlog' => function () use ($config): ?array {
                 $backlog = DB::table('integration_outbox')->whereIn('status', ['pending', 'processing'])->count();
