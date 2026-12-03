@@ -23,7 +23,7 @@ Hai giao diện, hai bộ luật. Skill Boost dùng kèm: `inertia-vue-developme
 
 - Chữ: `t('<module>::admin.<trang>.<khoá>')` từ `@admin/i18n`; khoá nằm trong `resources/lang/{vi,en}/admin.php` của module.
 - Không `structuredClone` props Inertia (Proxy → `DataCloneError`).
-- Popup: `Dialog.vue` / `FullscreenDialog.vue`; lớp nổi tự viết theo tầng z-index ở `styles.ts` (50 popup, 60 hộp xác nhận và toast, 70 `popupClass`). Không dựa vào thứ tự DOM: mọi lớp teleport vào `body`, và Dialog của trang mount lại (điều hướng Inertia) nằm sau hộp xác nhận của layout.
+- Popup: `Dialog.vue` / `FullscreenDialog.vue`; bảng trượt từ phải (sửa phụ trên popup, vd. ảnh một SKU): `Offcanvas.vue` (Dialog `size="offcanvas"`, cùng tầng 50). Lớp nổi tự viết theo tầng z-index ở `styles.ts` (50 popup, 60 hộp xác nhận và toast, 70 `popupClass`). Không dựa vào thứ tự DOM: mọi lớp teleport vào `body`, và Dialog của trang mount lại (điều hướng Inertia) nằm sau hộp xác nhận của layout.
 - Thanh thao tác hàng loạt, xác nhận có hậu quả: xem `modules/Fulfillment/resources/js/Pages/Shipments/Index.vue`.
 - Kiểm: `npm run build`, `npm run test:admin`; hành vi JS mà feature test không với tới → browser test ở `tests/Browser`.
 

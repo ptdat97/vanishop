@@ -118,3 +118,20 @@
         text-decoration-color: currentColor;
     }
 }
+
+/* Offcanvas (Dialog `size="offcanvas"`): bảng trượt vào từ cạnh phải mỗi lần hiện; tắt khi người dùng chọn giảm chuyển động. */
+@keyframes vani-offcanvas-in {
+    from {
+        transform: translateX(100%);
+    }
+}
+
+.vani-offcanvas-panel {
+    animation: vani-offcanvas-in 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vani-offcanvas-panel {
+        animation: none;
+    }
+}

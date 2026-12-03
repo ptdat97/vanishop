@@ -5,6 +5,7 @@ import Dialog from '@admin/Components/Dialog.vue';
 import FileInput from '@admin/Components/FileInput.vue';
 import MediaField from '@admin/Components/Media/MediaField.vue';
 import MediaPicker from '@admin/Components/Media/MediaPicker.vue';
+import Offcanvas from '@admin/Components/Offcanvas.vue';
 import Select from '@admin/Components/Select.vue';
 import Sortable from '@admin/Components/Sortable.vue';
 import SortHandle from '@admin/Components/SortHandle.vue';
@@ -759,12 +760,14 @@ const enabledCount = computed(() => rows.value.length);
                         <template #expanded="{ row }"><p class="text-xs text-red-600">{{ rowError(row.key, row.draft.variantId) }}</p></template>
                     </DataTable>
                 </div>
-        <!-- Ảnh của một SKU -->
-                <div v-if="imageVariant" class="space-y-3 rounded-md border border-slate-200 p-3" aria-live="polite">
-                    <div class="flex items-center justify-between text-sm">
-                        <span class="font-medium">{{ t('catalog::admin.variant_matrix_editor.images_label', { label: imageVariant.label }) }} <span class="font-mono text-xs text-slate-400">{{ imageVariant.sku }}</span></span>
-                        <button type="button" class="text-xs text-slate-500 underline" @click="imageVariantId = null">{{ t('catalog::admin.variant_matrix_editor.close') }}</button>
-                    </div>
+                <!-- Ảnh của một SKU: bảng trượt bên phải, vẫn thấy ma trận phía sau. -->
+                <Offcanvas
+                    :open="imageVariant !== null"
+                    :title="imageVariant ? t('catalog::admin.variant_matrix_editor.images_label', { label: imageVariant.label }) : ''"
+                    :subtitle="imageVariant?.sku"
+                    @update:open="(value) => !value && (imageVariantId = null)"
+                >
+                <div v-if="imageVariant" class="space-y-3" aria-live="polite" data-variant-images>
                     <p v-if="errors.images" class="text-sm text-red-600">{{ errors.images }}</p>
                     <div class="flex flex-wrap gap-3">
                         <Sortable
@@ -810,6 +813,7 @@ const enabledCount = computed(() => rows.value.length);
                     </div>
                     <p class="text-xs text-slate-500">{{ t('catalog::admin.variant_matrix_editor.first_image_sku_s_main') }}</p>
                 </div>
+                </Offcanvas>
             </section>
         </div>
         <MediaPicker v-model:open="assign.picking" kind="any" :title="t('catalog::admin.variant_matrix_editor.choose_images_assign_multiple_skus')" @select="startAssign" />

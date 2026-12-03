@@ -10,14 +10,15 @@ import { confirmAction } from '@admin/confirm';
 import { nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
 
 /**
- * Popup dùng chung của Admin (nền cho FullscreenDialog, MediaPicker; trang/plugin dùng trực tiếp được):
+ * Popup dùng chung của Admin (nền cho FullscreenDialog, Offcanvas, MediaPicker; trang/plugin dùng trực tiếp được):
  *   <Dialog v-model:open="open" title="…" size="large" :dirty="form.isDirty">…<template #footer>…</template></Dialog>
+ * - `size`: `medium` | `large` (giữa màn hình), `fullscreen`, `offcanvas` (bảng trượt sát cạnh phải, cao hết màn hình).
  * - Esc, nút ×, bấm ra nền (trừ `fullscreen`) → đóng; `dirty` → hỏi lại trước khi đóng.
  * - Giữ Tab/Shift+Tab trong popup (focus trap); mở → focus vào popup, đóng → trả focus về nút đã mở.
  * - `keepMounted`: nội dung ở lại trong DOM khi đóng (giữ bản nháp đang sửa); mặc định gỡ khi đóng.
  * - Khoá cuộn trang nền khi mở; popup lồng nhau đếm chung.
  */
-const props = withDefaults(defineProps<{ title: string; subtitle?: string; size?: 'medium' | 'large' | 'fullscreen'; dirty?: boolean; keepMounted?: boolean }>(), {
+const props = withDefaults(defineProps<{ title: string; subtitle?: string; size?: 'medium' | 'large' | 'fullscreen' | 'offcanvas'; dirty?: boolean; keepMounted?: boolean }>(), {
     size: 'medium',
     dirty: false,
     keepMounted: false,
@@ -88,6 +89,7 @@ const sizeClass = {
     medium: 'm-auto max-h-[90vh] w-full max-w-lg rounded-lg',
     large: 'm-auto h-[90vh] w-full max-w-6xl rounded-lg',
     fullscreen: 'min-h-0 flex-1 sm:rounded-xl',
+    offcanvas: 'vani-offcanvas-panel ml-auto h-full w-full max-w-xl',
 };
 
 defineExpose({ close });
@@ -98,7 +100,8 @@ defineExpose({ close });
         <div
             v-if="keepMounted || open"
             v-show="open"
-            class="fixed inset-0 z-50 flex flex-col bg-slate-950/50 p-2 sm:p-4"
+            class="fixed inset-0 z-50 flex flex-col bg-slate-950/50"
+            :class="size === 'offcanvas' ? '' : 'p-2 sm:p-4'"
             @keydown.esc.stop="close"
             @keydown.tab="trapTab"
             @click.self="size !== 'fullscreen' && close()"

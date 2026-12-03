@@ -204,6 +204,9 @@ it('hộp xác nhận nổi trên popup biến thể cả khi vào trang sửa b
         ->assertPathIs("/admin/catalog/products/{$product->id}/edit")
         ->click('[data-open-variants]')
         ->click('[role="dialog"] button:has(img) >> nth=0')
+        // Ảnh của SKU mở trong bảng trượt (Offcanvas) trên popup biến thể.
+        ->assertVisible('[data-variant-images]')
+        ->assertSeeIn('[role="dialog"]:has([data-variant-images]) h2', 'Ảnh của')
         ->click('[role="dialog"] button:has-text("Áp cho mọi SKU cùng màu")')
         ->assertVisible('[role="alertdialog"]');
     $page->assertScript(<<<'JS'
@@ -221,5 +224,9 @@ it('hộp xác nhận nổi trên popup biến thể cả khi vào trang sửa b
     $page->click('[role="alertdialog"] button[type="submit"]')
         ->assertSee('Đã áp ảnh cho 1 SKU')
         ->assertScript('document.body.style.pointerEvents', '')
+        // Esc đóng bảng trượt, popup biến thể vẫn mở.
+        ->keys('[data-variant-images]', ['Escape'])
+        ->assertMissing('[data-variant-images]')
+        ->assertVisible('[data-save-variants]')
         ->assertNoJavaScriptErrors();
 });

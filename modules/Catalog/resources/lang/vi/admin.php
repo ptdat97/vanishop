@@ -467,7 +467,6 @@ return [
         'choose_from' => 'Chọn từ',
         'choose_images_assign_multiple_skus' => 'Chọn ảnh để gán cho nhiều SKU',
         'click_row_column_name_toggle' => '· Bấm tên hàng/cột để bật/tắt cả hàng/cột',
-        'close' => 'Đóng',
         'colour_code_new_option_type' => 'Mã màu cho :option_type_id mới',
         'combinations_sale' => 'Tổ hợp đang bán',
         'could_not_assign_images' => 'Không gán được ảnh.',

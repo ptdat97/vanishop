@@ -467,7 +467,6 @@ return [
         'choose_from' => 'Choose from',
         'choose_images_assign_multiple_skus' => 'Choose images to assign to multiple SKUs',
         'click_row_column_name_toggle' => '· Click a row/column name to toggle the whole row/column',
-        'close' => 'Close',
         'colour_code_new_option_type' => 'Colour code for the new :option_type_id',
         'combinations_sale' => 'Combinations on sale',
         'could_not_assign_images' => 'Could not assign images.',
