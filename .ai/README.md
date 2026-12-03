@@ -25,5 +25,6 @@ Bộ hướng dẫn để AI agent (Claude Code, Codex, Cursor…) làm việc t
 - Sửa luật theo đường dẫn: sửa file trong `rules/` rồi chạy lại index:
   `php artisan tinker --execute 'app(\Laravel\Boost\Rules\RuleRepository::class)->writeIndex();'`
 - Không sửa `rules/boost/` và khối `<laravel-boost-guidelines>` trong `CLAUDE.md` — Boost ghi đè khi `boost:update`.
+- `AGENTS.md` phải giống hệt `CLAUDE.md` (`tests/Architecture/AgentGuidelinesTest.php`). Sửa `CLAUDE.md` hoặc chạy `boost:update` xong thì `cp CLAUDE.md AGENTS.md`.
 - Sửa skill ở `.ai/skills/<tên>/SKILL.md`, rồi `php artisan boost:update` (hoặc chép sang `.claude/skills/<tên>/`) để hai nơi giống nhau.
 - Số liệu (số module, plugin, route) không ghi ở đây — xem [module-features](../docs/00-overview/module-features.md), [system-map §6](../docs/02-architecture/system-map.md).
