@@ -17,9 +17,9 @@
 
 | Chủ đề | Mẫu | Ví dụ |
 |---|---|---|
-| Kiểu | `declare(strict_types=1);` (arch test bắt buộc trong module), type hint + return type đầy đủ, PHPDoc array shape | toàn repo |
-| Class | `final` mặc định; value object/DTO `final readonly class`; property promotion | `modules/*/Contracts/Data/*` |
-| Phân quyền | `Gate::authorize('<module>.<quyền>')` ở đầu action; quyền đăng ký trong `<M>ServiceProvider` bằng `PermissionRegistry::register(key, khoá dịch, [preset])` | `FulfillmentServiceProvider` |
+| Kiểu | `declare(strict_types=1);` trong mọi file class của module (`ModuleConventionsTest`), type hint + return type đầy đủ, PHPDoc array shape | toàn repo |
+| Class | `final` mặc định — chỉ lớp cha được class khác kế thừa mới không `final` (`ModuleConventionsTest`); value object/DTO `final readonly class`; property promotion | `modules/*/Contracts/Data/*` |
+| Phân quyền | `Gate::authorize('<module>.<quyền>')` ở đầu action, hoặc `authorize()` của FormRequest (vd. trait `AuthorizesCatalogManage`) để chặn trước validate (`ModuleConventionsTest`); quyền đăng ký trong `<M>ServiceProvider` bằng `PermissionRegistry::register(key, khoá dịch, [preset])` | `FulfillmentServiceProvider` |
 | Lỗi nghiệp vụ | Exception kế thừa `Modules\Shared\Domain\BusinessRuleViolation`, đặt ở `Contracts/` nếu module khác cần bắt | `FulfillmentRejected` |
 | Controller Admin | Action mỏng: authorize → validate → gọi Application → `back()->with('success', __('<m>::messages.<khoá>'))` hoặc `Inertia::render('<Module>::<Trang>', [...])` | `ShipmentController` |
 | Transaction | `DB::transaction` trong Application (không trong controller); không gọi HTTP ra ngoài trong transaction — gọi sau `ExternalCalls::guard()` | `FulfillmentService` |

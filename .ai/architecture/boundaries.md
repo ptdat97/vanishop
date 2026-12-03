@@ -44,6 +44,7 @@ Domain ─✗─► Illuminate\Database, Illuminate\Support\Facades, Illuminate\
 | R11, ADR-042 | Chỉ chủ bảng query bảng; plugin không chạm bảng tồn | `ModuleBoundaryTest`, `MicrokernelTest` |
 | R12 | Checkout không gọi HTTP; gọi ngoài sau `ExternalCalls::guard()` | `ArchitectureTest`, `TransactionBoundaryTest` |
 | R26 | Extension point có TAG có contract test + implementation | `ModuleBoundaryTest` |
+| Quy ước backend | File class có `strict_types`; class cụ thể `final` (trừ lớp cha); action Admin kiểm tra quyền (trực tiếp, FormRequest/trait, helper, service phân quyền cài đặt) | `ModuleConventionsTest` |
 | R16, R17 | Không cột FLOAT/DOUBLE/DECIMAL (migration module/plugin); không UPDATE/DELETE hàng loạt trên bảng sổ (trừ chuyển sang `*_archive`) | `MoneyLedgerTest` |
 | R29 | Vòng 0 không tham chiếu module thương mại | `ArchitectureTest` |
 | R37, AF1, L45 | Storefront API-first, dùng chung FormRequest/service với Blade | `StorefrontApiFirstTest` |
