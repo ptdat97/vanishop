@@ -42,8 +42,9 @@ function accept(): void {
 <template>
     <AlertDialogRoot :open="confirmState.open" @update:open="onOpenChange">
         <AlertDialogPortal>
-            <AlertDialogOverlay class="fixed inset-0 z-50 bg-slate-950/50" />
-            <AlertDialogContent v-if="options" class="fixed top-1/2 left-1/2 z-50 w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-5 shadow-xl focus:outline-none">
+            <!-- Tầng 60 (styles.ts): luôn trên mọi Dialog (z-50), kể cả popup teleport sau hộp này (trang mount lại khi điều hướng). -->
+            <AlertDialogOverlay class="fixed inset-0 z-[60] bg-slate-950/50" />
+            <AlertDialogContent v-if="options" class="fixed top-1/2 left-1/2 z-[60] w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-5 shadow-xl focus:outline-none">
                 <form @submit.prevent="accept">
                     <AlertDialogTitle class="font-display text-lg text-slate-900">{{ options.title }}</AlertDialogTitle>
                     <AlertDialogDescription v-if="options.message" class="mt-2 text-sm text-slate-600">{{ options.message }}</AlertDialogDescription>

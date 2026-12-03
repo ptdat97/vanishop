@@ -8,7 +8,14 @@ export const controlClass = 'w-full rounded-md border border-slate-300 bg-white 
 export const inputClass =
     `${controlClass} px-3 py-2 placeholder:text-slate-400 hover:border-slate-400 focus:border-slate-900 focus:outline-hidden disabled:bg-slate-50 disabled:text-slate-500`;
 
-export const popupClass = 'z-50 rounded-md border border-slate-200 bg-white shadow-lg';
+/**
+ * Tầng z-index của lớp nổi trong Admin (cùng teleport vào body, nên không dựa vào thứ tự DOM — Dialog của trang mount lại sau
+ * hộp xác nhận của layout khi điều hướng Inertia):
+ *   50 — Dialog / FullscreenDialog (popup lồng nhau: popup mở sau nằm sau trong DOM, nổi trên);
+ *   60 — hộp xác nhận (ConfirmDialog) và thông báo (Toaster): trên mọi popup;
+ *   70 — danh sách thả xuống, gợi ý, lịch (`popupClass`): trên cả hộp xác nhận (ô chọn trong hộp xác nhận).
+ */
+export const popupClass = 'z-[70] rounded-md border border-slate-200 bg-white shadow-lg';
 export const optionClass =
     'relative flex cursor-pointer items-center rounded py-1.5 pr-3 pl-7 text-sm text-slate-700 outline-none select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:bg-indigo-50 data-highlighted:text-indigo-700';
 

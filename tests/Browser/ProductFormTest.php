@@ -189,3 +189,37 @@ it('có biến thể: Chuyển về sản phẩm đơn — chọn SKU giữ lạ
 
     expect(T::seed(fn () => Variant::query()->where('product_id', $product->id)->pluck('id')->all()))->toBe([$kept]);
 });
+
+it('hộp xác nhận nổi trên popup biến thể cả khi vào trang sửa bằng điều hướng Inertia (Áp ảnh cho mọi SKU cùng màu)', function () {
+    // Hồi quy 2026-12-03: popup (Dialog) và hộp xác nhận cùng z-50, cùng teleport vào body. Vào trang sửa từ danh sách (layout giữ
+    // nguyên, trang mount lại) → popup biến thể nằm sau hộp xác nhận trong DOM, che nó: không thấy hộp, body bị khoá (pointer-events).
+    Storage::fake('public');
+    $this->actingAs(T::staff(['admin.access', 'catalog.view', 'catalog.manage', 'media.view', 'media.manage']), 'staff');
+    $product = T::product(null, ['name' => 'Đầm lụa']);
+    [$small] = \Modules\Pricing\Tests\Feature\PricingTestHelpers::variants($product, ['S', 'M']);
+    T::seed(fn () => app(\Modules\Catalog\Application\Products\VariantImages::class)->addFiles($product, $small, [\Illuminate\Http\UploadedFile::fake()->image('a.jpg', 600, 900)]));
+
+    $page = visit('/admin/catalog/products')
+        ->click('text=Đầm lụa')
+        ->assertPathIs("/admin/catalog/products/{$product->id}/edit")
+        ->click('[data-open-variants]')
+        ->click('[role="dialog"] button:has(img) >> nth=0')
+        ->click('[role="dialog"] button:has-text("Áp cho mọi SKU cùng màu")')
+        ->assertVisible('[role="alertdialog"]');
+    $page->assertScript(<<<'JS'
+        () => {
+            // Đo lớp nằm trên cùng về hiển thị: body đang `pointer-events: none` (hộp xác nhận mở) làm elementFromPoint bỏ qua popup.
+            const button = document.querySelector('[role="alertdialog"] button[type="submit"]');
+            const box = button.getBoundingClientRect();
+            const original = document.body.style.pointerEvents;
+            document.body.style.pointerEvents = 'auto';
+            const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+            document.body.style.pointerEvents = original;
+            return button.contains(top);
+        }
+    JS, true);
+    $page->click('[role="alertdialog"] button[type="submit"]')
+        ->assertSee('Đã áp ảnh cho 1 SKU')
+        ->assertScript('document.body.style.pointerEvents', '')
+        ->assertNoJavaScriptErrors();
+});
