@@ -12,6 +12,7 @@ use Database\Seeders\Demo\PricingCampaignSeeder;
 use Database\Seeders\Demo\PromotionSeeder;
 use Database\Seeders\Demo\StorefrontSeeder;
 use Database\Seeders\Demo\StoreSeeder;
+use Database\Seeders\Demo\VariantShowcaseSeeder;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Artisan;
 use Modules\Extension\Application\Plugins\ManifestRepository;
@@ -28,7 +29,7 @@ use RuntimeException;
 /**
  * Dữ liệu demo cho toàn dự án — nhìn được ngay storefront và Admin:
  * kho + cửa hàng, catalog 25 sản phẩm có ảnh thật (danh mục, giá, sale, bộ sưu tập, tồn có mẫu hết / sắp hết), mã giảm
- * giá, nội dung (trang, tin tức, thanh thông báo, banner danh mục, lookbook, bảng size), trang chủ + menu + chân trang,
+ * giá, sản phẩm minh hoạ bộ chọn biến thể (nhiều màu, ảnh theo màu, SKU hết hàng / sắp hết / ngừng bán), nội dung (trang, tin tức, thanh thông báo, banner danh mục, lookbook, bảng size), trang chủ + menu + chân trang,
  * khách và đơn hàng ở nhiều trạng thái.
  *
  *     php artisan db:seed --class=DemoSeeder        # chạy lại an toàn: chỉ bổ sung phần còn thiếu
@@ -52,7 +53,7 @@ final class DemoSeeder extends Seeder
 
         $context->runAs(ContextScope::system('demo seeder'), function () use ($plugins, $manifests): void {
             $this->enablePlugins($plugins, $manifests);
-            $this->call([StoreSeeder::class, CatalogSeeder::class, PromotionSeeder::class, ContentSeeder::class, StorefrontSeeder::class, OrderSeeder::class]);
+            $this->call([StoreSeeder::class, CatalogSeeder::class, PromotionSeeder::class, ContentSeeder::class, StorefrontSeeder::class, OrderSeeder::class, VariantShowcaseSeeder::class]);
             if ($manifests->find(PricingCampaignServiceProvider::ID) !== null) {
                 $this->call(PricingCampaignSeeder::class);
             }

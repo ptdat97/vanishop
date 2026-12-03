@@ -1,11 +1,14 @@
 <?php
 
 use Database\Seeders\Demo\PhotoLibrary;
+use Database\Seeders\Demo\StoreSeeder;
+use Database\Seeders\Demo\VariantShowcaseSeeder;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Modules\Storefront\Application\Builder\BuilderEngine;
 use Modules\Storefront\Application\Menus\MenuRepository;
 
@@ -77,9 +80,9 @@ it('DemoSeeder dựng cả cửa hàng (catalog có ảnh, kho, nội dung, tran
         ->and(DB::table('category_product')->where('product_id', $product->id)->count())->toBe(2)
         ->and(DB::table('variants')->where('product_id', $product->id)->count())->toBe(3)
         ->and(DB::table('media')->max('width'))->toBeLessThanOrEqual(1600)
-        ->and(DB::table('prices')->join('price_lists', 'price_lists.id', '=', 'prices.price_list_id')->where('price_lists.type', 'base')->count())->toBe(6)
+        ->and(DB::table('prices')->join('price_lists', 'price_lists.id', '=', 'prices.price_list_id')->where('price_lists.type', 'base')->count())->toBe(6 + 8) // 2 sản phẩm × 3 size + sản phẩm minh hoạ bộ chọn (2 màu × 4 size)
         ->and(DB::table('locations')->pluck('code')->sort()->values()->all())->toBe(['CH-Q1', 'KHO-CHINH'])
-        ->and(DB::table('stock_levels')->count())->toBe(12)
+        ->and(DB::table('stock_levels')->count())->toBe(12 + 8)
         ->and(DB::table('collections')->count())->toBeGreaterThan(0)
         ->and(DB::table('promotions')->whereNull('managed_by')->count())->toBe(2);
 
@@ -131,4 +134,36 @@ it('DemoSeeder dựng cả cửa hàng (catalog có ảnh, kho, nội dung, tran
     $before = $counts();
     $this->seed(DemoSeeder::class);
     expect($counts())->toBe($before);
+});
+
+it('sản phẩm minh hoạ bộ chọn: mỗi màu một bộ ảnh, Đen/M hết hàng, Be/S sắp hết, Xanh navy/XL ngừng bán, XL giá cao hơn; chạy lại không trùng', function () {
+    demoSeedPhoto($this->source, 'IMG_5804.jpg', 6); // nhóm ảnh thứ ba → màu thứ ba
+    $this->seed(StoreSeeder::class);
+    $this->seed(VariantShowcaseSeeder::class);
+
+    $html = $this->get('/san-pham/'.VariantShowcaseSeeder::SLUG)->assertOk()->getContent();
+    preg_match('#<script type="application/json" data-variant-state>(.*?)</script>#s', $html, $match);
+    $state = json_decode($match[1], true, flags: JSON_THROW_ON_ERROR);
+    $variants = collect($state['variants'])->keyBy(fn (array $variant): string => Str::after($variant['sku'], VariantShowcaseSeeder::PRODUCT_CODE.'-'));
+
+    expect(array_column($state['options'][0]['values'], 'code'))->toBe(['BLK', 'BEI', 'NAV'])
+        ->and(array_column($state['options'][1]['values'], 'code'))->toBe(['S', 'M', 'L', 'XL'])
+        ->and($variants->keys()->sort()->values()->all())->not->toContain('NAV-XL')
+        ->and($variants->count())->toBe(11)
+        ->and($variants['BLK-M']['availability'])->toBe('out_of_stock')
+        ->and($variants['BLK-M']['purchasable'])->toBeFalse()
+        ->and($variants['BEI-S']['availability'])->toBe('low_stock')
+        ->and($variants['BLK-L']['availability'])->toBe('in_stock')
+        ->and($variants['BLK-XL']['price_html'])->toContain('740.000')
+        ->and($variants['BLK-L']['price_html'])->toContain('690.000')
+        ->and($variants['BLK-S']['images'])->not->toBe([])
+        ->and($variants['BLK-S']['images'])->toBe($variants['BLK-XL']['images'])
+        ->and(array_intersect($variants['BLK-S']['images'], $variants['BEI-S']['images']))->toBe([])
+        ->and(array_intersect($variants['BEI-S']['images'], $variants['NAV-S']['images']))->toBe([]);
+
+    $rows = fn (): array => [DB::table('variants')->count(), DB::table('prices')->count(), DB::table('stock_levels')->count(), DB::table('mediables')->count()];
+    $before = $rows();
+    $this->seed(VariantShowcaseSeeder::class);
+    expect($rows())->toBe($before)
+        ->and(DB::table('variants')->where('sku', VariantShowcaseSeeder::PRODUCT_CODE.'-NAV-XL')->value('status'))->toBe('inactive');
 });
