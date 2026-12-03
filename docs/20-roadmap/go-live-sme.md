@@ -21,7 +21,7 @@
 | **Bán hàng:** `vani.promotion-rules` + `vani.coupon-code`, `vani.pricing-campaign` | | |
 | **Storefront:** `vani.cms` (trang chính sách — yêu cầu pháp lý), `vani.storefront-extras`, `vani.size-chart`, `vani.media-webp`, `vani.scarcity-signals`, `vani.wishlist` (tuỳ chọn) | | |
 
-`vani.coupon-code` khai báo `requires.plugins: vani.promotion-rules ^0.5` — bật `vani.promotion-rules` trước (môi trường dev lúc lập tài liệu báo `inactive_dependency`). Kiểm tra bằng `php artisan vani:plugin:list` và `vani:plugin:doctor`.
+`vani.coupon-code` khai báo `requires.plugins: vani.promotion-rules ^0.5` — bật `vani.promotion-rules` trước. Kiểm tra bằng `php artisan vani:plugin:list` và `vani:plugin:doctor` (dev 2026-12-03: cả hai `enabled`, compat `ok`).
 
 ## 3. Các giai đoạn
 
@@ -62,6 +62,18 @@ Mỗi kịch bản lưu mã đơn và đối chiếu sổ (ma trận nghiệm th
 5. Kiểm kê, `vani:inventory:verify`, màn đối soát tồn.
 6. Tạo đơn hộ khách gọi điện; SĐT danh sách đen bị chặn xác nhận.
 7. Test concurrency trên MySQL (tranh SKU cuối, gửi lặp đơn, callback trùng).
+
+**Diễn tập trước trên local (2026-12-03)** — mỗi kịch bản đã có test tự động; trên staging chỉ còn phần nhân viên thật thao tác và đối chiếu sổ:
+
+| Kịch bản | Test tự động |
+|---|---|
+| 1. COD vận hành tay | `modules/Fulfillment/Tests/Feature/FulfillmentFlowTest.php` — "vận hành tay COD (go-live SME kịch bản 1)": xuất file → nhập mã bằng file → bàn giao hàng loạt → "Đã giao" theo mã dán → bảng kê COD (một dòng khớp, một dòng lệch) → tự hoàn tất → `vani:inventory:verify` sạch |
+| 2. Chuyển khoản + sao kê | `custom/plugin/BankStatement/Tests/Feature/BankStatementTest.php` |
+| 3. Huỷ cả đơn, một phần, trả lượt mã | `modules/Ordering/Tests/Feature/PartialCancellation*Test.php`, `modules/Promotion/Tests/Feature/CustomerVouchersTest.php` |
+| 4. Đổi size, trả hoàn tiền, phí ship trả, hàng hoàn về | `modules/Returns/Tests/Feature/{ExchangeTest,ReturnFlowTest}.php`; hoàn về theo mã dán: `FulfillmentFlowTest` (G1) |
+| 5. Kiểm kê, đối soát tồn | `modules/Inventory/Tests/Feature/{StockVerifyTest,ReconciliationTest}.php` |
+| 6. Đơn hộ khách, chặn danh sách đen | `modules/Checkout/Tests/Feature/AdminOrderTest.php` (đơn nhân viên tạo chờ xác nhận) + `custom/plugin/CodRiskGuard/Tests/Feature/CodRiskGuardTest.php` (chặn ở lệnh xác nhận, mọi nguồn đơn) |
+| 7. Concurrency | `DB_CONNECTION=mysql DB_DATABASE=vanishop_testing vendor/bin/pest --group=concurrency tests/Concurrency` — 18/18 đạt trên MySQL local; chạy lại trên DB kiểm thử staging theo release |
 
 ### Giai đoạn 4 — Hạ tầng và pháp lý (song song giai đoạn 3)
 
