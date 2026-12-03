@@ -58,6 +58,7 @@
 | Chuyển một plugin từ `VaniCommerce/plugins/` sang | [vanicommerce-plugin-migration](05-plugin/vanicommerce-plugin-migration.md) (đặc tả → viết lại) |
 | Bổ sung tính năng còn thiếu so với hệ tham chiếu v3, theo từng module; helper `vani_*` | [reference-parity-refactor](20-roadmap/reference-parity-refactor.md) (đặc tả + kế hoạch R0–R4) |
 | Đổi Style → Product, read model listing/facet, chuẩn bị DB cho quy mô lớn | [db-refactor](20-roadmap/db-refactor.md) (kế hoạch G0–G3) |
+| Đưa cửa hàng SME vào vận hành khi chưa dùng kết nối ngoài: plugin bật/tắt, giai đoạn, điều kiện mở bán | [go-live-sme](20-roadmap/go-live-sme.md) |
 | Việc đang làm, thứ tự ưu tiên, backlog giới hạn | [status — Đợt 0.5.x](00-overview/status.md), [reference-parity-refactor §6b](20-roadmap/reference-parity-refactor.md) |
 
 ## Cấu trúc
@@ -82,7 +83,7 @@
 | **17-testing** | [testing](17-testing/testing.md) |
 | **18-operations** | [operations](18-operations/operations.md) · [production](18-operations/production.md) |
 | **19-adr** | [Danh sách ADR](19-adr/README.md) |
-| **20-roadmap** | [roadmap](20-roadmap/roadmap.md) · [reference-parity-refactor](20-roadmap/reference-parity-refactor.md) · [db-refactor](20-roadmap/db-refactor.md) |
+| **20-roadmap** | [roadmap](20-roadmap/roadmap.md) · [go-live-sme](20-roadmap/go-live-sme.md) · [reference-parity-refactor](20-roadmap/reference-parity-refactor.md) · [db-refactor](20-roadmap/db-refactor.md) |
 
 ## Quy ước tài liệu
 

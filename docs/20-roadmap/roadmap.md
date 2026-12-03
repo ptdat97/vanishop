@@ -164,7 +164,7 @@ Phase 10 cũ đã bỏ: hạng mục ngoài phạm vi ([ADR-033](../19-adr/ADR-0
 
 ### Việc kế tiếp
 
-Các hạng mục hardening Phase 1–8 ở trên đã hoàn tất; không còn là backlog đề xuất. API-first (16), biến thể linh hoạt (18) và EP v3 (20) đã xong. Ưu tiên hiện tại là các việc vận hành SME theo [reference-parity-refactor §6, L26](reference-parity-refactor.md) và go-live gates (§5). Extension API đã có version riêng (`1.58.0`) và vẫn ở giai đoạn `dev`; việc chưa hoàn tất là quyết định ổn định/compatibility policy, không phải thiếu versioning ([ADR-048](../19-adr/ADR-048-extension-api-version.md)).
+Các hạng mục hardening Phase 1–8 ở trên đã hoàn tất; không còn là backlog đề xuất. API-first (16), biến thể linh hoạt (18) và EP v3 (20) đã xong. Ưu tiên hiện tại là đưa cửa hàng SME vào vận hành khi chưa dùng kết nối ngoài ([go-live-sme](go-live-sme.md)), các việc vận hành SME theo [reference-parity-refactor §6, L26](reference-parity-refactor.md) và go-live gates (§5). Extension API đã có version riêng (`1.58.0`) và vẫn ở giai đoạn `dev`; việc chưa hoàn tất là quyết định ổn định/compatibility policy, không phải thiếu versioning ([ADR-048](../19-adr/ADR-048-extension-api-version.md)).
 
 **Củng cố kiến trúc — xong 2026-11-17 (Core 0.5.0–0.5.8):** củng cố kiến trúc theo bốn trụ Core nhỏ, Domain rõ ràng, Module độc lập, Plugin ổn định; không thêm tính năng. Đợt K1 (ranh giới module có arch test) → K2 (ADR-048 version API mở rộng tách khỏi Core, mức ổn định) → K3 (contract test cho 21 tag còn thiếu, deprecation log, circuit breaker) → K4 (API vòng 0, tách Domain Payment/Returns/Fulfillment, controller mỏng) → K5 (tài liệu, quyết định giữ/chuyển plugin).
 

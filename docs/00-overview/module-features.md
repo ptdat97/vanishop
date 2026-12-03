@@ -7,8 +7,8 @@
 | Số liệu | Giá trị | Lệnh đếm lại |
 |---|---|---|
 | Module Core | 18 | `ls modules` hoặc `config/modules.php` |
-| Route (không tính vendor, gồm route plugin đang bật) | 514 | `php artisan route:list --except-vendor --json` |
-| Route thuộc module Core | 434 | nhóm theo namespace `Modules\<Tên>\` của `action` |
+| Route (không tính vendor, gồm route plugin đang bật) | 515 | `php artisan route:list --except-vendor --json` |
+| Route thuộc module Core | 435 | nhóm theo namespace `Modules\<Tên>\` của `action` |
 | Job theo lịch | 30 (gồm backup, Horizon, metrics) | `php artisan schedule:list` |
 | Plugin trong `custom/plugin/` | 32 (môi trường dev lúc rà soát: 16 bật, 16 chỉ discovered) | `php artisan vani:plugin:list` |
 
@@ -33,7 +33,7 @@
 | 1 | Customer | Tài khoản, địa chỉ, consent, nhóm, gộp/ẩn danh | 10 route | 25 endpoint `auth`/`me` + trang tài khoản | [customer](../03-domains/customer.md) |
 | 1 | Ordering | Đơn hàng, máy trạng thái, xác nhận, huỷ, in phiếu | 18 route | xem/huỷ/tra cứu đơn | [order](../09-order/order.md) |
 | 1 | Payment | Khoản thanh toán, callback cổng, hoàn tiền, đối soát | 10 route | thanh toán lại, trạng thái | [payment](../10-payment/payment.md) |
-| 1 | Fulfillment | Vận đơn, đẩy lên hãng, webhook, đối soát COD | 15 route | webhook hãng | [fulfillment](../09-order/fulfillment.md) |
+| 1 | Fulfillment | Vận đơn, đẩy lên hãng, webhook, đối soát COD | 16 route | webhook hãng | [fulfillment](../09-order/fulfillment.md) |
 | 1 | Returns | Đổi/trả, duyệt, nhận hàng, hoàn tiền, đổi hàng | 16 route | gửi/huỷ yêu cầu, ảnh | [order §7](../09-order/order.md#7-returns-rma) |
 | 1 | Notification | Mẫu tin, gửi bất đồng bộ, nhật ký, email thử | 6 route | — | [notification](../03-domains/notification.md) |
 | 1 | Integration | Outbox/inbox, event feed, webhook, API v1 (đóng băng) | 3 route | 5 endpoint `/api/integration/v1` | [integration-platform](../11-integration/integration-platform.md) |
@@ -201,7 +201,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 
 | Nhóm | Tính năng | Route |
 |---|---|---|
-| Vận đơn | Danh sách, tạo, tách kiện, huỷ, đổi trạng thái thủ công | `fulfillment/shipments`, `shipments/{id}/split|cancel|status` |
+| Vận đơn | Danh sách, tạo, tách kiện, huỷ, đổi trạng thái thủ công từng vận đơn hoặc hàng loạt (chọn nhiều, dán mã vận đơn) | `fulfillment/shipments`, `shipments/{id}/split|cancel|status`, `shipments/bulk-status` |
 | Đẩy lên hãng | Đặt chỗ, đẩy từng vận đơn/hàng loạt, tạo hàng loạt, bàn giao shipper hàng loạt (mặc định thủ công — ADR-046) | `shipments/{id}/book|push`, `shipments/bulk-create|bulk-push|bulk-hand-over` |
 | Mã vận đơn | Nhập mã theo file cho hãng không có API, xuất danh sách | `shipments/import-tracking`, `shipments/export` |
 | Webhook hãng | Nhận trạng thái, chỉ đi tiến (webhook cũ không làm lùi) | `api/shipping/{carrier}/webhook` |
@@ -277,12 +277,12 @@ Chỉ liệt kê listener đăng ký trong `*ServiceProvider.php` của Core (l�
 
 ## Phát hiện khi rà soát
 
-Các chỗ tài liệu hiện có không khớp code tại `2307c52f`; chưa sửa trong lần này:
+Các chỗ tài liệu không khớp code tại `2307c52f`; **đã sửa 2026-12-03** (G3, [go-live-sme](../20-roadmap/go-live-sme.md)):
 
-| Tài liệu | Ghi | Code hiện tại |
+| Tài liệu | Từng ghi | Code — đã sửa theo |
 |---|---|---|
 | [status.md](status.md) dòng "Route Admin" | `/inventory/locations`, `/inventory/transfers` là route Core | Thuộc plugin `vani.warehouse` (đang tắt); Core không có hai route này |
-| [status.md](status.md) đầu trang | Core `0.5.119`, "31 plugin" | `config/vanishop.php` → `0.5.134`; `custom/plugin/` có 32 plugin |
+| [status.md](status.md), [plugin-catalog](../05-plugin/plugin-catalog.md) | "31 plugin"; snapshot Core `0.5.119` | 32 plugin (thêm `vani.recently-viewed`); ghi chú cập nhật Core `0.5.134` ở đầu status.md, giữ nguyên snapshot cũ |
 | [order.md](../09-order/order.md) dòng Trạng thái và §7 | Đường dẫn Admin `/{admin}/orders/{brand}/orders`, `/{admin}/returns/{brand}/returns` | `admin/orders/orders`, `admin/returns/returns` — brand workspace đã bỏ theo [ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md) |
 
 Thiếu so với tài liệu thiết kế, đã ghi ở [status](status.md) và vẫn đúng: chưa có `/me/returns` cho khách đăng nhập, store credit, nhãn trả hàng của hãng, order group, Admin API v1.

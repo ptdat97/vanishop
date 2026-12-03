@@ -1,0 +1,91 @@
+# Roadmap go-live cho SME (không kết nối bên ngoài)
+
+> Trạng thái: **Planned** — lập 2026-12-03, đối chiếu Core `0.5.134`. Mục tiêu: **một cửa hàng SME mở bán và vận hành được bằng nhân viên**, chưa dùng kết nối bên ngoài nào (cổng thanh toán online, API hãng vận chuyển, Zalo/SMS, pixel quảng cáo, ERP). Kết nối ngoài bật dần sau khi mở bán (§5). Tài liệu này cụ thể hoá [go-live gate](roadmap.md#5-go-live-gate) cho giai đoạn đầu; nguồn tính năng: [module-features](../00-overview/module-features.md), [plugin-catalog](../05-plugin/plugin-catalog.md), [kế hoạch production storefront](../14-storefront/ke-hoach-production.md), [runbook production](../18-operations/production.md).
+
+## 1. Mô hình vận hành khi không có kết nối ngoài
+
+| Mảng | Cách làm lúc mở bán | Module / plugin |
+|---|---|---|
+| Thanh toán | COD và chuyển khoản. Nhân viên xác nhận tiền về, hoặc nhập file sao kê ngân hàng để khớp tự động | `vani.cod`, `vani.bank-transfer`, `vani.bank-statement` |
+| Vận chuyển | Vận đơn nhập tay (`manual`), phí giao cố định có ngưỡng miễn phí. Xuất file gửi hãng, nhập mã vận đơn bằng file, cập nhật trạng thái hàng loạt (G1), nhập bảng kê COD của hãng | Fulfillment, `vani.shipping-flat-rate` |
+| Thông báo | Chỉ email (SMTP). SMTP là hạ tầng bắt buộc: đăng ký, quên mật khẩu, lời mời nhân viên và cảnh báo đều cần email | Notification |
+| Đăng nhập khách | Email + mật khẩu | Customer |
+| Chống bom hàng COD | Danh sách đen SĐT, tín hiệu rủi ro, nhãn khi đơn hoàn về | `vani.cod-risk-guard` |
+
+## 2. Ma trận plugin lúc mở bán
+
+| Bật | Để sau go-live | Không cần |
+|---|---|---|
+| **Hệ thống:** `vani.cod`, `vani.bank-transfer`, `vani.shipping-flat-rate`, `vani.tax-vn-vat`, `vani.provinces-vn`, `vani.phone-vn` | **Cần kết nối ngoài:** `vani.vnpay`, `vani.vietqr` (cần IPN và khoá ký), `vani.zalo-zns`, `vani.phone-otp-login`, `vani.tracking-pixels` | `vani.warehouse` (cửa hàng một kho) |
+| **Vận hành:** `vani.reports`, `vani.cod-risk-guard`, `vani.bank-statement`, `vani.cost-price` | **Bán hàng nâng cao:** `vani.abandoned-cart`, `vani.preorder`, `vani.bundles`, `vani.lookbook`, `vani.recently-viewed`, `vani.video-youtube` | |
+| **Bán hàng:** `vani.promotion-rules` + `vani.coupon-code`, `vani.pricing-campaign` | | |
+| **Storefront:** `vani.cms` (trang chính sách — yêu cầu pháp lý), `vani.storefront-extras`, `vani.size-chart`, `vani.media-webp`, `vani.scarcity-signals`, `vani.wishlist` (tuỳ chọn) | | |
+
+`vani.coupon-code` khai báo `requires.plugins: vani.promotion-rules ^0.5` — bật `vani.promotion-rules` trước (môi trường dev lúc lập tài liệu báo `inactive_dependency`). Kiểm tra bằng `php artisan vani:plugin:list` và `vani:plugin:doctor`.
+
+## 3. Các giai đoạn
+
+Ký hiệu: ✅ xong · ⬜ chưa làm.
+
+### Giai đoạn 0 — Chốt phạm vi với Owner (≈ 1 tuần)
+
+| # | Việc | Trạng thái |
+|---|---|---|
+| O1 | Duyệt ma trận plugin §2, phí giao và ngưỡng miễn phí, tài khoản nhận chuyển khoản, hạn đổi trả (`VANI_RETURN_WINDOW_DAYS`), trần khuyến mãi | ⬜ |
+| O2 | Nội dung chính sách giao hàng, thanh toán, đổi trả, bảo mật; thông tin pháp nhân, liên hệ | ⬜ |
+| O3 | Phân vai nhân viên theo 4 vai trò mẫu (quản lý, CSKH, kho, kế toán) | ⬜ |
+| O4 | **Ngưỡng tải cho SME.** NFR hiện tại (500 đơn/phút, 5.000 request/s ở edge — [overview §7](../02-architecture/overview.md)) là mức doanh nghiệp lớn và đang chặn gate. Đề xuất ngưỡng mở bán ≈ 30 đơn/phút, giữ mục tiêu p95 và không vượt tồn; Owner chốt bằng ADR | ⬜ |
+
+### Giai đoạn 1 — Hoàn thiện cho vận hành tay (1–2 tuần, dev)
+
+| # | Việc | Lý do | Trạng thái |
+|---|---|---|---|
+| G1 | Cập nhật trạng thái vận đơn hàng loạt: chọn nhiều hoặc dán mã vận đơn (`shipments/bulk-status`) | Trước đây chỉ đổi được từng vận đơn; nhập mã vận đơn không đổi trạng thái; bảng kê COD báo `not_delivered` khi vận đơn chưa `delivered` — thu COD, đối soát, tự hoàn tất đơn phụ thuộc thao tác từng đơn. Chi tiết: [fulfillment](../09-order/fulfillment.md) | ✅ 2026-12-03 |
+| G2 | Nhập đủ khối lượng SKU (L11) — danh sách sản phẩm lọc được SKU thiếu khối lượng | Phí giao và file gửi hãng | ⬜ |
+| G3 | Sửa tài liệu lệch code ghi ở [module-features — Phát hiện khi rà soát](../00-overview/module-features.md#phát-hiện-khi-rà-soát) | Tránh hiểu sai khi vận hành | ✅ 2026-12-03 |
+| G4 | Hướng dẫn thao tác theo vai trò, theo ba chốt có người ([ADR-046](../19-adr/ADR-046-staffed-operations-vietnam.md)) | Đào tạo nhân viên | ⬜ |
+
+### Giai đoạn 2 — Dữ liệu thật (song song giai đoạn 1)
+
+- Nhập sản phẩm, giá, tồn bằng file (nhập nền cho file lớn). Tồn đầu kỳ qua **phiếu nhập**, không sửa tồn tay, để sổ biến động có điểm xuất phát.
+- Ảnh vào thư viện media (điểm lấy nét), danh mục, thương hiệu, bộ lọc storefront.
+- Menu, trang chủ bằng Builder, trang chính sách bằng CMS, mẫu email.
+
+### Giai đoạn 3 — Diễn tập end-to-end trên staging với nhân viên thật (1–2 tuần)
+
+Mỗi kịch bản lưu mã đơn và đối chiếu sổ (ma trận nghiệm thu ở [kế hoạch production storefront](../14-storefront/ke-hoach-production.md#ma-trận-nghiệm-thu-staging)):
+
+1. COD: đặt → CSKH xác nhận → đóng gói, xuất file gửi hãng → nhập mã vận đơn → bàn giao → "Đã giao" hàng loạt (G1) → nhập bảng kê COD → đối soát.
+2. Chuyển khoản: đặt → nhập file sao kê → khớp tự động; một dòng lệch vào đối soát.
+3. Huỷ cả đơn, huỷ một phần, huỷ đơn có mã giảm giá (trả lượt dùng mã).
+4. Đổi size, trả hàng hoàn tiền, phí ship trả hàng, hoàn tay ("Đã chuyển trả"); hàng hoàn về theo mã vận đơn (G1) nhập lại kho.
+5. Kiểm kê, `vani:inventory:verify`, màn đối soát tồn.
+6. Tạo đơn hộ khách gọi điện; SĐT danh sách đen bị chặn xác nhận.
+7. Test concurrency trên MySQL (tranh SKU cuối, gửi lặp đơn, callback trùng).
+
+### Giai đoạn 4 — Hạ tầng và pháp lý (song song giai đoạn 3)
+
+- Hosting tại Việt Nam ([ADR-018](../19-adr/ADR-018-infrastructure-vietnam.md)), 1 web node, MySQL 8.4, scheduler, queue worker. Queue database đủ cho 1 node; Redis/Horizon khi lên nhiều node.
+- Backup và **diễn tập khôi phục thật** (`vani:backup:drill`), `vani:security:check`, đổi đường dẫn Admin, giám sát `/health` mỗi 1–5 phút, `VANI_ALERT_EMAILS`.
+- Thông báo website bán hàng với Bộ Công Thương, trang chính sách, consent ([vietnam-localization](../03-domains/vietnam-localization.md)).
+- Load test theo ngưỡng O4.
+
+### Giai đoạn 5 — Mở bán mềm → chính thức
+
+- Mở bán mềm 1–2 tuần cho nhóm khách quen. Theo dõi hằng ngày: "Cần xác nhận", khoản chờ thanh toán, đối soát lệch, queue, cảnh báo.
+- Mở bán chính thức khi đã chạy hết một vòng đơn đầy đủ (đặt → giao → thu COD → đối soát → đổi trả) không lệch sổ.
+
+## 4. Điều kiện mở bán
+
+- [ ] Giai đoạn 0–4 xong; G1–G4 ✅ (còn G2, G4).
+- [ ] Bảy kịch bản giai đoạn 3 đạt trên staging, có mã đơn và đối chiếu sổ.
+- [ ] Backup khôi phục được trên môi trường tách biệt; có người nhận cảnh báo.
+- [ ] Pháp lý và nội dung chính sách đã duyệt.
+
+## 5. Sau go-live (bật dần, mỗi mục thử trên staging trước)
+
+1. Thanh toán online: `vani.vietqr`, `vani.vnpay` (sandbox thật — roadmap mục 13).
+2. Hãng vận chuyển có API (GHTK hoặc GHN): bỏ nhập tay, cước thật, webhook trạng thái.
+3. Thông báo: `vani.zalo-zns`, OTP theo SĐT (L48).
+4. Marketing: `vani.tracking-pixels`, `vani.abandoned-cart`, `vani.lookbook`, `vani.bundles`, `vani.preorder`.
+5. Kỹ thuật: CDN + purge theo event (L4), Redis/Horizon khi nhiều node.
