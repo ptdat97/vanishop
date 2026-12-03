@@ -99,7 +99,7 @@
             "@php -d memory_limit=2G vendor/bin/phpstan analyse --no-progress"
         ],
         "types": [
-            "@php vendor/bin/pest --type-coverage --min=97"
+            "@php vendor/bin/pest --type-coverage --min=100"
         ],
         "rector": [
             "@php vendor/bin/rector --dry-run"

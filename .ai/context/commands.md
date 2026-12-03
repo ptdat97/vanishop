@@ -11,7 +11,7 @@
 | Ranh giới + hợp đồng (bắt buộc khi đụng `Contracts/`, `Events/`, `hooks.php`, route API, plugin) | `php artisan test --compact --testsuite=Architecture` |
 | Concurrency (MySQL) | `vendor/bin/pest --compact --group=concurrency` |
 | Trình duyệt Admin | `vendor/bin/pest --compact --group=browser` |
-| Type coverage như CI | `vendor/bin/pest --type-coverage --min=97` |
+| Type coverage như CI | `vendor/bin/pest --type-coverage --min=100` |
 | Admin TS | `npm run test:admin`, `npm run test:dnd`; build: `npm run build` |
 
 Cập nhật snapshot/baseline **chỉ sau khi đã cố ý đổi hợp đồng** ([workflows/contract-changes](../workflows/contract-changes.md)):

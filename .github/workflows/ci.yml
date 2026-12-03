@@ -93,8 +93,8 @@ jobs:
       - name: Tests (SQLite in-memory)
         run: vendor/bin/pest --compact
 
-      - name: Type coverage (≥ 97%)
-        run: vendor/bin/pest --type-coverage --min=97
+      - name: Type coverage (100%)
+        run: vendor/bin/pest --type-coverage --min=100
 
       - name: Tests (MySQL 8.4)
         run: vendor/bin/pest --compact
