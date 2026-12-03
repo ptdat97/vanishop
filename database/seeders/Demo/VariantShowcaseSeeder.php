@@ -5,13 +5,24 @@ declare(strict_types=1);
 namespace Database\Seeders\Demo;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use Modules\Catalog\Application\Products\ProductInput;
+use Modules\Catalog\Application\Products\ProductOptions;
+use Modules\Catalog\Application\Products\ProductService;
+use Modules\Catalog\Application\Products\VariantImages;
 use Modules\Catalog\Application\Search\ProductListingProjector;
+use Modules\Catalog\Application\Taxonomy\OptionTypeService;
 use Modules\Catalog\Contracts\CatalogImporter;
 use Modules\Catalog\Contracts\Data\ProductImport;
+use Modules\Catalog\Domain\ProductStatus;
 use Modules\Catalog\Domain\VariantStatus;
+use Modules\Catalog\Persistence\Models\Brand;
+use Modules\Catalog\Persistence\Models\Category;
+use Modules\Catalog\Persistence\Models\OptionType;
+use Modules\Catalog\Persistence\Models\OptionValue;
 use Modules\Catalog\Persistence\Models\Product;
 use Modules\Catalog\Persistence\Models\Variant;
 use Modules\Inventory\Contracts\StockImporter;
@@ -20,17 +31,27 @@ use Modules\Pricing\Contracts\PriceImporter;
 use Modules\Shared\Support\StoreLocale;
 
 /**
- * Sản phẩm minh hoạ bộ chọn biến thể của trang sản phẩm (ProductVariantPicker.vue, storefront §4c): Màu × Size, mỗi màu
- * một bộ ảnh riêng (lấy từ các nhóm ảnh demo khác nhau, nên đổi màu thì gallery đổi hẳn) và đủ các trạng thái để bấm thử:
+ * Hai sản phẩm minh hoạ bộ chọn biến thể của trang sản phẩm (ProductVariantPicker.vue, storefront §4c). Mỗi màu một bộ ảnh
+ * riêng (lấy từ các nhóm ảnh demo khác nhau, nên đổi màu thì gallery đổi hẳn).
+ *
+ * Hai trục Màu × Size (`/san-pham/dam-lua-nhieu-mau-demo-bo-chon`):
  * - `Đen / M` hết hàng → gạch ngang, chọn vào thì nút mua khoá "Hết hàng";
  * - `Be / S` còn 2 → "Sắp hết hàng";
  * - `Xanh navy / XL` ngừng bán → khi đang chọn XL, ô navy nét đứt (không có tổ hợp), chọn navy thì bỏ size XL;
  * - size XL giá cao hơn → giá đổi theo SKU.
- * Chạy sau OrderSeeder để đơn demo không trừ tồn của các SKU này. Chạy lại không tạo trùng (tồn/giá chỉ ghi khi chưa có).
+ *
+ * Ba trục Màu (ô màu) × Size (nút) × Chất liệu (danh sách thả xuống, loại tuỳ chọn `material` — tạo nếu chưa có)
+ * (`/san-pham/dam-suong-ba-truc-demo-bo-chon`):
+ * - không có `Hồng phấn / L / Lụa` (tổ hợp không tạo);
+ * - `Ngà / M / Lụa` hết hàng, `Hồng phấn / S / Cotton` còn 2;
+ * - Lụa giá cao hơn Cotton.
+ *
+ * Mã sản phẩm tiền tố `DEMO-` (không phải `VS-`): nội dung demo khác (lookbook, bộ sưu tập, đơn — DemoCatalog) không lấy
+ * các sản phẩm này. Chạy sau OrderSeeder để đơn demo không trừ tồn của các SKU này. Chạy lại không tạo trùng (tồn chỉ ghi khi chưa có).
  */
 final class VariantShowcaseSeeder extends Seeder
 {
-    public const PRODUCT_CODE = 'VS-BO-CHON';
+    public const PRODUCT_CODE = 'DEMO-BO-CHON';
 
     public const SLUG = 'dam-lua-nhieu-mau-demo-bo-chon';
 
@@ -41,6 +62,28 @@ final class VariantShowcaseSeeder extends Seeder
     ];
 
     private const SIZES = ['S', 'M', 'L', 'XL'];
+
+    public const THREE_AXIS_CODE = 'DEMO-BA-TRUC';
+
+    public const THREE_AXIS_SLUG = 'dam-suong-ba-truc-demo-bo-chon';
+
+    /** Trục của sản phẩm ba trục: màu (ô màu), size, chất liệu (danh sách thả xuống). */
+    private const THREE_AXIS_COLORS = [
+        ['code' => 'IVR', 'name' => 'Ngà', 'hex' => '#F4EFE6', 'family' => 'white'],
+        ['code' => 'ROS', 'name' => 'Hồng phấn', 'hex' => '#E8B4B8', 'family' => 'pink'],
+    ];
+
+    private const THREE_AXIS_SIZES = ['S', 'M', 'L'];
+
+    /** Chất liệu: mã => [tên, giá]. */
+    private const MATERIALS = ['COTTON' => ['Cotton', 590_000], 'SILK' => ['Lụa', 890_000]];
+
+    private const MATERIAL_TYPE = 'material';
+
+    /** Tổ hợp không tạo / tồn khác mặc định của sản phẩm ba trục (màu-size-chất liệu). */
+    private const THREE_AXIS_MISSING = 'ROS-L-SILK';
+
+    private const THREE_AXIS_STOCK_EXCEPTIONS = ['IVR-M-SILK' => 0, 'ROS-S-COTTON' => 2];
 
     private const PRICE = 690_000;
 
@@ -60,11 +103,24 @@ final class VariantShowcaseSeeder extends Seeder
         private readonly PriceImporter $prices,
         private readonly StockImporter $stock,
         private readonly ProductListingProjector $listing,
+        private readonly ProductService $products,
+        private readonly ProductOptions $options,
+        private readonly OptionTypeService $optionTypes,
+        private readonly VariantImages $images,
     ) {}
 
     public function run(): void
     {
         $groups = $this->photos->groups((string) (config('vanishop.demo.images') ?: __DIR__.'/photos'));
+        $this->colorAndSize($groups);
+        $this->threeAxes($groups);
+    }
+
+    /**
+     * @param  list<array{key: string, files: list<string>}>  $groups
+     */
+    private function colorAndSize(array $groups): void
+    {
         // Mỗi màu một nhóm ảnh (ít nhóm hơn số màu: chỉ dùng số màu có ảnh, tối thiểu hai).
         $colors = array_slice(self::COLORS, 0, max(2, min(count(self::COLORS), count($groups))));
         $exists = Product::query()->where('product_code', self::PRODUCT_CODE)->exists();
@@ -106,7 +162,110 @@ final class VariantShowcaseSeeder extends Seeder
         $this->seedStock(array_map(fn (string $combination): int => self::STOCK_EXCEPTIONS[$combination] ?? self::STOCK, $selling));
     }
 
-    /** `VS-BO-CHON-BLK-M` → `BLK-M`. */
+    /**
+     * Sản phẩm ba trục dựng bằng các service Admin (importer chỉ nhận Màu × Size). Đã có thì chỉ bổ sung giá, tồn.
+     *
+     * @param  list<array{key: string, files: list<string>}>  $groups
+     */
+    private function threeAxes(array $groups): void
+    {
+        $product = Product::query()->withoutGlobalScopes()->where('product_code', self::THREE_AXIS_CODE)->first()
+            ?? $this->createThreeAxisProduct($groups);
+
+        $selling = [];
+        foreach ($product->variants()->pluck('sku') as $sku) {
+            $selling[(string) $sku] = Str::after((string) $sku, self::THREE_AXIS_CODE.'-');
+        }
+        $this->prices->setBasePrices(array_map(fn (string $combination): array => ['amount' => self::MATERIALS[Str::afterLast($combination, '-')][1]], $selling));
+        $this->seedStock(array_map(fn (string $combination): int => self::THREE_AXIS_STOCK_EXCEPTIONS[$combination] ?? self::STOCK, $selling));
+    }
+
+    /**
+     * @param  list<array{key: string, files: list<string>}>  $groups
+     */
+    private function createThreeAxisProduct(array $groups): Product
+    {
+        $locale = StoreLocale::default();
+        // Danh mục chính "Đầm" (tạo bởi sản phẩm hai trục), thêm "Hàng mới về".
+        $bySlug = Category::query()->whereIn('slug', ['dam', CatalogSeeder::NEW_ARRIVALS])->pluck('id', 'slug');
+        $categoryIds = array_values(array_map(intval(...), array_filter([$bySlug['dam'] ?? null, $bySlug[CatalogSeeder::NEW_ARRIVALS] ?? null])));
+        $product = $this->products->create(new ProductInput(
+            productCode: self::THREE_AXIS_CODE,
+            slug: self::THREE_AXIS_SLUG,
+            status: ProductStatus::Active,
+            translations: [$locale => [
+                'name' => 'Đầm suông ba trục (demo bộ chọn)',
+                'description' => 'Sản phẩm minh hoạ bộ chọn ba trục: Màu, Size, Chất liệu (danh sách thả xuống). Không có Hồng phấn size L chất liệu Lụa; Ngà size M Lụa hết hàng; Lụa giá cao hơn Cotton. Dữ liệu demo.',
+            ]],
+            categoryIds: $categoryIds,
+            primaryCategoryId: $categoryIds[0] ?? null,
+            brandId: Brand::query()->where('slug', CatalogSeeder::BRAND['slug'])->value('id'),
+        ));
+
+        $colorType = OptionType::query()->where('code', OptionType::COLOR)->firstOrFail();
+        $sizeType = OptionType::query()->where('code', OptionType::SIZE)->firstOrFail();
+        $materialType = OptionType::query()->where('code', self::MATERIAL_TYPE)->first() ?? $this->optionTypes->saveType([
+            'code' => self::MATERIAL_TYPE, 'display_type' => 'dropdown', 'is_filterable' => true, 'position' => (int) OptionType::query()->max('position') + 1,
+            'translations' => [$locale => ['name' => 'Chất liệu']],
+        ]);
+        $colors = array_map(fn (array $color, int $position): int => $this->value($colorType, $color['code'], $position, $color['name'], $color['hex'], $color['family'])->id, self::THREE_AXIS_COLORS, array_keys(self::THREE_AXIS_COLORS));
+        $sizes = array_map(fn (string $code, int $position): int => $this->value($sizeType, $code, $position, null, null, null, 'alpha')->id, self::THREE_AXIS_SIZES, array_keys(self::THREE_AXIS_SIZES));
+        $materials = array_map(fn (string $code, int $position): int => $this->value($materialType, $code, $position, self::MATERIALS[$code][0], null, null)->id, array_keys(self::MATERIALS), array_keys(array_keys(self::MATERIALS)));
+        $this->options->syncAxes($product, [
+            ['option_type_id' => $colorType->id, 'value_ids' => $colors],
+            ['option_type_id' => $sizeType->id, 'value_ids' => $sizes],
+            ['option_type_id' => $materialType->id, 'value_ids' => $materials],
+        ]);
+
+        $firstOfColor = [];
+        foreach (self::THREE_AXIS_COLORS as $c => $color) {
+            foreach (self::THREE_AXIS_SIZES as $s => $size) {
+                foreach (array_keys(self::MATERIALS) as $m => $material) {
+                    if ("{$color['code']}-{$size}-{$material}" === self::THREE_AXIS_MISSING) {
+                        continue;
+                    }
+                    $variant = $this->options->createVariant($product, [$colors[$c], $sizes[$s], $materials[$m]]);
+                    $firstOfColor[$c] ??= $variant;
+                }
+            }
+        }
+
+        // Ảnh theo màu: nhóm ảnh sau các nhóm của sản phẩm hai trục; tải cho SKU đầu của màu rồi áp cho SKU cùng màu.
+        $resizer = new ImageResizer((int) config('vanishop.demo.image_max', 1600));
+        $temporary = storage_path('app/tmp/demo-three-axis-'.Str::lower((string) Str::ulid()));
+        try {
+            foreach ($firstOfColor as $c => $variant) {
+                $group = $groups[(count(self::COLORS) + $c) % max(1, count($groups))] ?? null;
+                if ($group === null) {
+                    continue;
+                }
+                $files = array_map(
+                    fn (string $file, int $position): UploadedFile => new UploadedFile($resizer->toTemporary($file, $temporary, "three-axis-{$c}-{$position}"), "three-axis-{$c}-{$position}.jpg", null, null, true),
+                    array_slice($group['files'], 0, VariantImages::MAX_IMAGES),
+                    array_keys(array_slice($group['files'], 0, VariantImages::MAX_IMAGES)),
+                );
+                $this->images->addFiles($product, $variant, $files);
+                $this->images->copyToSiblings($product, $variant, $colorType->id);
+            }
+        } finally {
+            File::deleteDirectory($temporary);
+        }
+        $this->listing->project($product->id);
+
+        return $product;
+    }
+
+    /** Giá trị tuỳ chọn theo mã (chưa có thì tạo). */
+    private function value(OptionType $type, string $code, int $position, ?string $name, ?string $hex, ?string $family, ?string $group = null): OptionValue
+    {
+        return OptionValue::query()->where('option_type_id', $type->id)->where('code', $code)->first()
+            ?? $this->optionTypes->saveValue($type, [
+                'code' => $code, 'group' => $group, 'hex' => $hex, 'family' => $family, 'position' => $position,
+                'translations' => $name === null ? [] : [StoreLocale::default() => ['name' => $name]],
+            ]);
+    }
+
+    /** `DEMO-BO-CHON-BLK-M` → `BLK-M`. */
     private static function combination(string $sku): string
     {
         return Str::after($sku, self::PRODUCT_CODE.'-');

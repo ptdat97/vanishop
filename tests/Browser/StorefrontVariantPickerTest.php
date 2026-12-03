@@ -1,6 +1,9 @@
 <?php
 
+use Database\Seeders\Demo\StoreSeeder;
+use Database\Seeders\Demo\VariantShowcaseSeeder;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Modules\Catalog\Application\Products\VariantImages;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
@@ -74,5 +77,37 @@ it('mở trang không tải Vue; chưa đủ trục thì báo tại trục còn 
         ->assertVisible('[data-vani-error-for="variant_id"]')
         ->assertAttribute('fieldset[data-option-axis="size"]', 'aria-invalid', 'true')
         ->assertMissing('dialog[data-vani-offcanvas-cart][open]')
+        ->assertNoJavaScriptErrors();
+});
+
+it('ba trục (sản phẩm demo): trục chỉ còn một giá trị thì tự chọn; chọn chất liệu không có tổ hợp thì bỏ size, chờ chọn lại', function () {
+    Storage::fake('public');
+    $photos = storage_path('framework/testing/variant-picker-'.uniqid());
+    File::ensureDirectoryExists($photos);
+    foreach (['_DSC6767.jpg', 'IMG_5804.jpg', 'VNQ06582.jpg', 'DTT_9009.jpg'] as $seed => $name) {
+        $image = imagecreatetruecolor(60, 90);
+        imagefill($image, 0, 0, imagecolorallocate($image, 40 * $seed, 90, 160));
+        imagejpeg($image, "{$photos}/{$name}");
+    }
+    config(['vanishop.demo.images' => $photos]);
+    $this->seed(StoreSeeder::class);
+    $this->seed(VariantShowcaseSeeder::class);
+    File::deleteDirectory($photos);
+    $sku = fn (string $combination): string => VariantShowcaseSeeder::THREE_AXIS_CODE.'-'.$combination;
+
+    $page = visit('/san-pham/'.VariantShowcaseSeeder::THREE_AXIS_SLUG)->on()->mobile()
+        ->click('label:has(input[data-primary][value="ROS"])')
+        ->assertPresent('select[name="axis[material]"]')
+        ->click('fieldset[data-option-axis="size"] label:has(input[value="L"])')
+        // Hồng phấn / L chỉ có Cotton → tự chọn Cotton, ra SKU.
+        ->assertSeeIn('[data-variant-status]', $sku('ROS-L-COTTON'))
+        ->assertSeeIn('[data-product-price]', '590.000');
+
+    $page->select('select[name="axis[material]"]', 'SILK')
+        ->assertPresent('fieldset[data-option-axis="size"][data-missing]')
+        ->assertMissing('[data-variant-status]')
+        ->click('fieldset[data-option-axis="size"] label:has(input[value="S"])')
+        ->assertSeeIn('[data-variant-status]', $sku('ROS-S-SILK'))
+        ->assertSeeIn('[data-product-price]', '890.000')
         ->assertNoJavaScriptErrors();
 });

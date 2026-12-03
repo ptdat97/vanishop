@@ -29,7 +29,7 @@ use RuntimeException;
 /**
  * Dữ liệu demo cho toàn dự án — nhìn được ngay storefront và Admin:
  * kho + cửa hàng, catalog 25 sản phẩm có ảnh thật (danh mục, giá, sale, bộ sưu tập, tồn có mẫu hết / sắp hết), mã giảm
- * giá, sản phẩm minh hoạ bộ chọn biến thể (nhiều màu, ảnh theo màu, SKU hết hàng / sắp hết / ngừng bán), nội dung (trang, tin tức, thanh thông báo, banner danh mục, lookbook, bảng size), trang chủ + menu + chân trang,
+ * giá, hai sản phẩm minh hoạ bộ chọn biến thể (2 và 3 trục, ảnh theo màu, SKU hết hàng / sắp hết / ngừng bán), nội dung (trang, tin tức, thanh thông báo, banner danh mục, lookbook, bảng size), trang chủ + menu + chân trang,
  * khách và đơn hàng ở nhiều trạng thái.
  *
  *     php artisan db:seed --class=DemoSeeder        # chạy lại an toàn: chỉ bổ sung phần còn thiếu
