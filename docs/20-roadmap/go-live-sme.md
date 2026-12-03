@@ -81,6 +81,14 @@ Mỗi kịch bản lưu mã đơn và đối chiếu sổ (ma trận nghiệm th
 - Backup và **diễn tập khôi phục thật** (`vani:backup:drill`), `vani:security:check`, đổi đường dẫn Admin, giám sát `/health` mỗi 1–5 phút, `VANI_ALERT_EMAILS`.
 - Thông báo website bán hàng với Bộ Công Thương, trang chính sách, consent ([vietnam-localization](../03-domains/vietnam-localization.md)).
 - Load test theo ngưỡng O4 ([ADR-052 Decision 5](../19-adr/ADR-052-sme-load-targets.md#decision)): `ORDERS_PER_MIN=500` trên staging một node. Không đạt → nhiều node + Redis + Horizon (ADR-052 Decision 6) trước khi mở bán; khi đó hạ tầng giai đoạn 4 đổi theo.
+  - **Đo sớm trên local (2026-12-03, Herd trên Mac, PHP-FPM chỉ 5 tiến trình, MySQL cùng máy, cache trang bật, debug tắt, DB dev):**
+
+    | Lần đo | Kết quả |
+    |---|---|
+    | 500 đơn/phút + 50 trang/s + 20 API/s, 3 phút, 2 worker `queue:work` chạy cùng | **Đạt mọi threshold**: 1.500/1.500 đơn, 0 lỗi, 0 lượt bị bỏ; p95 checkout 63 ms, trang 16 ms, API 23 ms; hàng đợi không ùn; `vani:inventory:verify` sạch, 0 SKU âm |
+    | 1.000 đơn/phút + 200 trang/s + 50 API/s, 2 phút | **Không đạt** (34–45% request lỗi). Nguyên nhân là môi trường: hết cổng TCP tạm khi nối MySQL qua `127.0.0.1`, rồi PHP-FPM 5 tiến trình từ chối kết nối. Ứng dụng không phát sinh lỗi nào khác |
+
+    Một node có khả năng đạt 500 đơn/phút; khoảng dư phụ thuộc số tiến trình PHP-FPM và cách nối MySQL ([production §2, §12](../18-operations/production.md)). Lần đo staging vẫn quyết định, cần điền lượt xem trang thật thay mức sàn 50 req/s.
 
 ### Giai đoạn 5 — Mở bán mềm → chính thức
 
