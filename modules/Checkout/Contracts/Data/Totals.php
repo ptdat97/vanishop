@@ -37,6 +37,6 @@ final readonly class Totals
 
     public function shippingFee(): Money
     {
-        return $this->shipping?->fee ?? Money::zero($this->currencyCode);
+        return $this->shipping->fee ?? Money::zero($this->currencyCode);
     }
 }

@@ -230,6 +230,9 @@ final class ResilientRedisStore extends RedisStore
         }
         try {
             $primary = parent::lock($name, $seconds, $owner);
+            if (! $primary instanceof Lock) {
+                throw new LogicException('Khoá Redis không kế thừa Illuminate\\Cache\\Lock.');
+            }
         } catch (Throwable $exception) {
             if (! $this->failed($exception)) {
                 throw $exception;

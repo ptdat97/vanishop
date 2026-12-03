@@ -14,6 +14,10 @@ parameters:
         - modules/*/Persistence/Database/migrations/*
         - custom/plugin/*/Database/migrations/*
     tmpDir: storage/framework/phpstan
+    # `Config/` của plugin nạp bằng `mergeConfigFrom` nên nằm trong `config:cache` như `config/` — gọi env() ở đó an toàn.
+    configDirectories:
+        - %currentWorkingDirectory%/config
+        - %currentWorkingDirectory%/custom/plugin/*/Config
     ignoreErrors:
         # View storefront `theme::…` (theme đang bật, UseActiveTheme) và view của plugin (`storefrontViews()`, chỉ đăng ký
         # khi plugin bật) thuộc namespace đăng ký lúc chạy — Larastan không suy ra được view-string. Chỉ áp cho controller và

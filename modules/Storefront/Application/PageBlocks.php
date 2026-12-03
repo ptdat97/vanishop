@@ -221,7 +221,7 @@ final class PageBlocks
             foreach ($prepared as [$type, $config]) {
                 if ($type instanceof PrefetchesProductCards) {
                     try {
-                        $declared = $this->extensions->call($type, fn (): array => $type->productIds($config, $locale), [], 'storefront.block') ?? [];
+                        $declared = $this->extensions->call($type, fn (): array => $type->productIds($config, $locale), [], 'storefront.block');
                         $productIds = [...$productIds, ...array_map('intval', $declared)];
                     } catch (Throwable $exception) {
                         report($exception);

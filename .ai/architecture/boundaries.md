@@ -44,6 +44,7 @@ Domain ─✗─► Illuminate\Database, Illuminate\Support\Facades, Illuminate\
 | R11, ADR-042 | Chỉ chủ bảng query bảng; plugin không chạm bảng tồn | `ModuleBoundaryTest`, `MicrokernelTest` |
 | R12 | Checkout không gọi HTTP; gọi ngoài sau `ExternalCalls::guard()` | `ArchitectureTest`, `TransactionBoundaryTest` |
 | R26 | Extension point có TAG có contract test + implementation | `ModuleBoundaryTest` |
+| R16, R17 | Không cột FLOAT/DOUBLE/DECIMAL (migration module/plugin); không UPDATE/DELETE hàng loạt trên bảng sổ (trừ chuyển sang `*_archive`) | `MoneyLedgerTest` |
 | R29 | Vòng 0 không tham chiếu module thương mại | `ArchitectureTest` |
 | R37, AF1, L45 | Storefront API-first, dùng chung FormRequest/service với Blade | `StorefrontApiFirstTest` |
 | R38, ADR-048 | Đổi API plugin → tăng `extension_api`, CHANGELOG, snapshot; plugin đổi code → tăng version | `PluginApiSnapshotTest`, `PublicApiSnapshotTest`, `PluginVersionTest`, `PluginDependencyTest` |
@@ -55,7 +56,7 @@ Domain ─✗─► Illuminate\Database, Illuminate\Support\Facades, Illuminate\
 | Admin UI | Component chung, `useAdminForm`, toast, không ghi cứng ngôn ngữ/tiền | `AdminUiTest` |
 | ADR-037 | `modules/` không gọi helper `vani_*` (dành cho plugin/theme) | `ArchitectureTest` |
 
-Luật không có test (vẫn bắt buộc): R13–R18, R30–R31 tiền/sổ append-only/truy vết; R33 lỗi concurrency thành regression test; R36 SME trước. Đọc trong [architecture-rules](../../docs/01-principles/architecture-rules.md) và [consistency](../../docs/02-architecture/consistency.md).
+Luật không có test (vẫn bắt buộc): R13–R15, R18, R30–R31 idempotent/giữ hàng/snapshot đơn/truy vết; R33 lỗi concurrency thành regression test; R36 SME trước. Đọc trong [architecture-rules](../../docs/01-principles/architecture-rules.md) và [consistency](../../docs/02-architecture/consistency.md).
 
 ## 4. Khi thiếu điểm mở rộng
 

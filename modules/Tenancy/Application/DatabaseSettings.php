@@ -60,7 +60,7 @@ final class DatabaseSettings implements Settings
             return $values[$key];
         }
 
-        return $this->definitions->find($namespace, $key)?->default ?? $default;
+        return $this->definitions->find($namespace, $key)->default ?? $default;
     }
 
     public function set(string $namespace, string $key, mixed $value): void

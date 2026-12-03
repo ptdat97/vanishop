@@ -246,7 +246,7 @@ final class CartService implements CartLineRemover, CartLineUpdater, Carts
 
     public function voucherCodes(CartKey $key): array
     {
-        return array_values(array_map('strval', (array) ($this->find($key)->voucher_codes ?? [])));
+        return array_map(strval(...), $this->find($key)->voucher_codes ?? []);
     }
 
     public function revision(CartKey $key): ?int

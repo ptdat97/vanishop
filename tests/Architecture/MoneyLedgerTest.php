@@ -1,0 +1,71 @@
+<?php
+
+/*
+| R16: tiền là số nguyên minor unit — không cột FLOAT/DOUBLE/DECIMAL.
+| R17: sổ (ledger) là append-only — không UPDATE/DELETE. Model của sổ chặn `updating`/`deleting`, nhưng lệnh hàng loạt
+| (`Model::query()->update()`, `DB::table()->delete()`) bỏ qua event model; test này chặn chúng trong mã nguồn. Lưu trữ
+| sang bảng `*_archive` (`vani:audit:archive`) không tính là xoá.
+*/
+
+const LEDGER_TABLES = ['stock_movements', 'audit_logs', 'price_history', 'order_events', 'return_events', 'shipment_events', 'payment_transactions'];
+
+const LEDGER_MODELS = ['StockMovement', 'AuditLog', 'PriceHistory'];
+
+/**
+ * File PHP trong các thư mục, bỏ test và (tuỳ chọn) migration.
+ *
+ * @param  list<string>  $paths
+ * @return array<string, string> đường dẫn tương đối => nội dung
+ */
+function ledgerSources(array $paths, bool $migrations): array
+{
+    $root = realpath(__DIR__.'/../..');
+    $sources = [];
+    foreach ($paths as $path) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator("{$root}/{$path}", FilesystemIterator::SKIP_DOTS)) as $file) {
+            $relative = str_replace(DIRECTORY_SEPARATOR, '/', substr($file->getPathname(), strlen($root) + 1));
+            $isMigration = str_contains($relative, '/migrations/');
+            if ($file->getExtension() !== 'php' || str_contains($relative, '/Tests/') || $isMigration !== $migrations) {
+                continue;
+            }
+            $sources[$relative] = (string) file_get_contents($file->getPathname());
+        }
+    }
+
+    return $sources;
+}
+
+it('R16: migration của module/plugin không tạo cột FLOAT/DOUBLE/DECIMAL (tiền là số nguyên minor unit)', function () {
+    // database/migrations chỉ chứa bảng của framework/package (Pulse có cột decimal thống kê).
+    $offenders = [];
+    foreach (ledgerSources(['modules', 'custom/plugin'], migrations: true) as $path => $source) {
+        if (preg_match_all('/->\s*(?:unsigned)?(?:decimal|float|double)\s*\(/i', $source, $matches, PREG_OFFSET_CAPTURE) > 0) {
+            foreach ($matches[0] as [$match, $offset]) {
+                $offenders[] = "{$path}:".(substr_count($source, "\n", 0, $offset) + 1)." {$match}";
+            }
+        }
+    }
+
+    expect($offenders)->toBe([]);
+});
+
+it('R17: không UPDATE/DELETE hàng loạt trên bảng sổ (chỉ chuyển sang *_archive)', function () {
+    $tables = implode('|', LEDGER_TABLES);
+    $models = implode('|', LEDGER_MODELS);
+    // Câu lệnh bắt đầu từ bảng/model của sổ, kéo tới dấu `;` kế tiếp.
+    $statement = "/(?:table\(\s*'(?:{$tables})'\s*\)|\b(?:{$models})::|ChunkedPrune::olderThan\(\s*'(?:{$tables})')[^;]*;/";
+    $writes = '/->\s*(?:update|updateOrInsert|upsert|delete|forceDelete|truncate|increment|decrement)\s*\(/';
+
+    $offenders = [];
+    foreach (ledgerSources(['app', 'modules', 'custom/plugin'], migrations: false) as $path => $source) {
+        preg_match_all($statement, $source, $matches, PREG_OFFSET_CAPTURE);
+        foreach ($matches[0] as [$code, $offset]) {
+            $prunes = str_starts_with($code, 'ChunkedPrune::');
+            if (($prunes && ! str_contains($code, '_archive')) || (! $prunes && preg_match($writes, $code) === 1)) {
+                $offenders[] = "{$path}:".(substr_count($source, "\n", 0, $offset) + 1);
+            }
+        }
+    }
+
+    expect($offenders)->toBe([]);
+});

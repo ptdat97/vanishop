@@ -31,7 +31,7 @@ final class PluginListCommand extends Command
                 $manifest->version,
                 $record?->status->value ?? 'discovered',
                 $problems === [] ? 'ok' : implode('; ', array_map(fn ($p): string => $p->code, $problems)),
-                $loader->failures()[$manifest->id] ?? $record?->last_error ?? '',
+                $loader->failures()[$manifest->id] ?? $record->last_error ?? '',
             ];
         }
 

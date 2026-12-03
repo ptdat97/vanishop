@@ -23,10 +23,10 @@ final class InventoryStrategyContract
 
             it('chỉ giảm ATS, không âm, xác định', function () use ($strategy): void {
                 $standard = [101 => 5, 102 => 0, 103 => 120];
-                $adjusted = $strategy()->adjust($standard, 1);
+                $adjusted = $strategy()->adjust($standard);
 
                 expect(array_diff(array_keys($adjusted), array_keys($standard)))->toBe([])
-                    ->and($strategy()->adjust($standard, 1))->toBe($adjusted);
+                    ->and($strategy()->adjust($standard))->toBe($adjusted);
                 foreach ($adjusted as $variantId => $ats) {
                     expect($ats)->toBeInt()->toBeGreaterThanOrEqual(0)->toBeLessThanOrEqual($standard[$variantId]);
                 }

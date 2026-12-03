@@ -37,22 +37,10 @@ parameters:
 			path: modules/Checkout/Application/TotalsPipeline.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>fee" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: modules/Checkout/Contracts/Data/Totals.php
-
-		-
 			message: '#^Access to an undefined property Pest\\Mixins\\Expectation\<mixed\>\:\:\$each\.$#'
 			identifier: property.notFound
 			count: 1
 			path: modules/Checkout/Testing/CheckoutValidatorContract.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>last_error" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: modules/Extension/Console/PluginListCommand.php
 
 		-
 			message: '#^Match expression does not handle remaining value\: string$#'
@@ -67,12 +55,6 @@ parameters:
 			path: modules/Fulfillment/Domain/FulfillmentProgress.php
 
 		-
-			message: '#^Method Modules\\Integration\\Application\\ConnectorRegistry\:\:connectors\(\) invoked with 1 parameter, 0 required\.$#'
-			identifier: arguments.count
-			count: 1
-			path: modules/Integration/Application/HealthQueries.php
-
-		-
 			message: '#^Instanceof between Modules\\Inventory\\Contracts\\Data\\BackorderAllowance and Modules\\Inventory\\Contracts\\Data\\BackorderAllowance will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
 			count: 1
@@ -83,12 +65,6 @@ parameters:
 			identifier: match.unhandled
 			count: 1
 			path: modules/Inventory/Http/Controllers/Admin/StockController.php
-
-		-
-			message: '#^Method Modules\\Inventory\\Contracts\\InventoryStrategy\:\:adjust\(\) invoked with 2 parameters, 1 required\.$#'
-			identifier: arguments.count
-			count: 2
-			path: modules/Inventory/Testing/InventoryStrategyContract.php
 
 		-
 			message: '#^Call to function is_array\(\) with list\<Modules\\Ordering\\Contracts\\Data\\RiskSignal\> will always evaluate to true\.$#'
@@ -119,9 +95,3 @@ parameters:
 			identifier: function.alreadyNarrowedType
 			count: 1
 			path: modules/Storefront/Application/Enrichment.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>default" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: modules/Tenancy/Application/DatabaseSettings.php

@@ -39,7 +39,7 @@ final class HealthQueries
                 ->get(['target', 'status', DB::raw('count(*) as total')])
                 ->map(fn (OutboxRecord $row): array => ['target' => $row->target, 'status' => $row->status->value, 'total' => (int) $row->getAttribute('total')])
                 ->all(),
-            'connectors' => array_map(fn ($connector): string => $connector->system(), $this->registry->connectors(null)),
+            'connectors' => array_map(fn ($connector): string => $connector->system(), $this->registry->connectors()),
         ];
     }
 
