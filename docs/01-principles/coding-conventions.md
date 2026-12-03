@@ -4,6 +4,8 @@
 
 > Bổ sung cho `AGENTS.md` / `CLAUDE.md` (Laravel Boost guidelines). Khi mâu thuẫn, `AGENTS.md` được ưu tiên, trừ khi có ADR mới thay đổi.
 
+> **Lệch với code (2026-12-03):** code không có `Application/Commands|Queries` (use case ở `Application/*Service.php`, đọc cho Admin ở `AdminQueries`), không có API Resource, khoảng một nửa controller validate inline, quyền UI truyền bằng cờ theo trang thay cho prop `can`. Mẫu đang dùng và lệnh đếm lại: [.ai/conventions/backend.md](../../.ai/conventions/backend.md).
+
 ## 1. Cấu trúc thư mục
 
 - Dự án: [overview §4](../02-architecture/overview.md).

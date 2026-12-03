@@ -1,0 +1,20 @@
+---
+paths:
+  - 'modules/*/resources/js/**'
+  - 'custom/plugin/*/Resources/js/**'
+  - 'resources/js/admin/**'
+---
+
+# Admin UI (Inertia + Vue)
+
+## Component chung
+Dùng `@admin/Components/*` và helper `@admin/*` (`useAdminForm`, `confirmAction`, `toast`, `useListQuery`, `useMoney`) — danh sách ở `.ai/conventions/frontend.md`. Không phần tử form thô, không `window.confirm/alert`, không tự vẽ khung lỗi/flash chung, không import thư viện kéo-thả ngoài `Sortable.vue` (`AdminUiTest`).
+
+## Chữ và định dạng
+`t('<module>::admin.<trang>.<khoá>')`; khoá đủ `vi`/`en` trong `resources/lang/{vi,en}/admin.php`. Không ghi cứng ngôn ngữ, `₫`, bảng nhãn trạng thái (server dịch qua `<module>::labels`). Không ghi id/mã plugin trong giao diện Core.
+
+## Form
+Form tạo/sửa dùng `useAdminForm`, truyền `lockVersion` khi có `lock_version`. Không `structuredClone` props Inertia.
+
+## Kiểm
+`npm run build`; logic TS thuần → `npm run test:admin`; hành vi JS feature test không với tới → `tests/Browser`.

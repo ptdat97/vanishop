@@ -1,0 +1,35 @@
+# Quy ước giao diện
+
+Hai giao diện, hai bộ luật. Skill Boost dùng kèm: `inertia-vue-development`, `tailwindcss-development`.
+
+## Admin — Inertia v3 + Vue 3 + TypeScript
+
+- Trang ở `modules/<M>/resources/js/Pages/<Khu>/<Trang>.vue` (plugin: `custom/plugin/<P>/Resources/js/Pages/`), `<script setup lang="ts">`, một phần tử gốc. Server: `Inertia::render('<Module>::<Khu>/<Trang>', [...])`.
+- **Dùng bộ chung `@admin`** (`resources/js/admin/`) — `AdminUiTest` chặn phần tử thô và hộp thoại trình duyệt:
+
+| Cần | Dùng |
+|---|---|
+| Bảng, phân trang, lọc/sắp xếp theo URL | `Components/DataTable.vue`, `Pagination.vue`, `list.ts` (`useListQuery`, `nextSort`) |
+| Tiêu đề trang, nút, panel | `PageHeader.vue`, `AdminButton.vue`, `AdminPanel.vue`, `styles.ts` (`primaryButton`, `inputClass`…) |
+| Ô nhập | `FormField.vue`, `Select.vue`, `Combobox.vue`, `MultiSelect.vue`, `DateInput.vue`, `FileInput.vue`, `SkuPicker.vue` |
+| Form tạo/sửa | `forms.ts` → `useAdminForm` (chống gửi lặp, `lockVersion`, cảnh báo rời trang) |
+| Xác nhận / hỏi lý do | `confirm.ts` → `confirmAction`, `promptFields` (không `window.confirm`) |
+| Thông báo | `toast.ts` → `toast()`; flash từ server tự thành toast — trang không tự vẽ khung lỗi chung |
+| Tiền, ngày | `MoneyText.vue`, `money.ts` (`useMoney`), `datetime.ts` — không ghi cứng `₫`/`vi-VN` |
+| Trạng thái | `StatusBadge.vue`; nhãn do server dịch qua `<module>::labels` (không bảng nhãn trong Vue) |
+| Kéo-thả | `Sortable.vue` (chỉ component này được import thư viện kéo-thả) |
+| Gọi JSON ngoài Inertia | `http.ts` (`getJson`, `postJson`, `uploadJson`) |
+| Chỗ plugin chèn vào trang | `Components/Extensions/*` (`ExtensionActions`, `ExtensionFilters`, `ExtensionTools`) |
+
+- Chữ: `t('<module>::admin.<trang>.<khoá>')` từ `@admin/i18n`; khoá nằm trong `resources/lang/{vi,en}/admin.php` của module.
+- Không `structuredClone` props Inertia (Proxy → `DataCloneError`).
+- Thanh thao tác hàng loạt, xác nhận có hậu quả: xem `modules/Fulfillment/resources/js/Pages/Shipments/Index.vue`.
+- Kiểm: `npm run build`, `npm run test:admin`; hành vi JS mà feature test không với tới → browser test ở `tests/Browser`.
+
+## Storefront — theme Blade `custom/theme/vani-base`
+
+- Storefront **API-first** (R37/ADR-044): endpoint `/api/storefront/v1` có trước hoặc cùng lúc với trang Blade, dùng chung FormRequest và service ([storefront](../../docs/14-storefront/storefront.md), [api](../../docs/06-api/api.md)).
+- View không truy vấn DB; view của plugin chỉ in dữ liệu (không gọi lớp Core, không `@php`, không đọc request/session) — `StorefrontTest`.
+- Gọi mạng từ JS qua `window.vani.request(...)` (CSRF, locale, hết phiên 419); không `fetch` trực tiếp, không axios.
+- URL bằng `vani_route()` (theme/plugin); slot đã khai báo là public API — theme phải render.
+- Chữ: `__('<ns>::<nhóm>.<khoá>')`; theme có `lang/` riêng.

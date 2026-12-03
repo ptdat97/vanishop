@@ -1,3 +1,27 @@
+# VaniShop — hướng dẫn cho AI agent
+
+Microkernel thương mại Laravel cho **một cửa hàng thời trang** tại Việt Nam: Core ở `modules/` (18 module, thứ tự phụ thuộc trong `config/modules.php`), nghiệp vụ tuỳ chọn là plugin ở `custom/plugin/`, theme storefront ở `custom/theme/vani-base`, Admin là Inertia + Vue. Tài liệu kiến trúc: [docs/README.md](docs/README.md). Hướng dẫn chi tiết cho agent: [.ai/README.md](.ai/README.md).
+
+## Bắt buộc
+
+- **Quy trình** phân tích → kế hoạch → triển khai → kiểm thử → báo cáo: [.ai/workflows/development.md](.ai/workflows/development.md).
+- **Ranh giới**: giữa module chỉ qua `Contracts/` và `Events/`; `Domain/` không dùng framework; controller không query; Core không biết plugin; plugin chỉ dùng class `#[PluginApi]`. Bảng luật → test: [.ai/architecture/boundaries.md](.ai/architecture/boundaries.md). Luật gốc R1–R38: [docs/01-principles/architecture-rules.md](docs/01-principles/architecture-rules.md).
+- **Hợp đồng** (`#[PluginApi]`, Contracts, Events, hooks, Storefront/Integration API, plugin) bị khoá bằng snapshot trong `tests/Architecture`; đổi phải tăng version + ghi CHANGELOG: [.ai/workflows/contract-changes.md](.ai/workflows/contract-changes.md).
+- **Thiếu extension point**: dừng, đề xuất sửa Core và chờ duyệt ([plugin-system §10a](docs/05-plugin/plugin-system.md#10a-thiếu-điểm-mở-rộng--đề-xuất-sửa-core)). Không vòng qua.
+- **Viết theo code thật**, không theo [coding-conventions](docs/01-principles/coding-conventions.md) (*Designed*, đã lệch): không `Application/Commands|Queries`, không API Resource — [.ai/conventions/backend.md](.ai/conventions/backend.md). Tái sử dụng trước khi viết mới: [.ai/conventions/reuse.md](.ai/conventions/reuse.md).
+- Tiền dùng `Money`; chữ hiển thị là khoá dịch `module::nhóm.khoá` đủ `vi` + `en`; action Admin có `Gate::authorize`.
+- Không đổi business logic ngoài phạm vi yêu cầu; không thêm dependency khi chưa duyệt; hành vi đổi thì cập nhật tài liệu gốc trong `docs/` cùng commit, không tạo tài liệu trùng.
+
+## Skills dự án
+
+`vani-module-development` · `vani-plugin-development` · `vani-api-development` · `vani-refactor` · `vani-code-review` (nguồn `.ai/skills/`, đồng bộ sang `.claude/skills/` bằng `php artisan boost:update`).
+
+## Lệnh
+
+`php artisan test --compact <path> --filter=…` · `php artisan test --compact --testsuite=Architecture` · `vendor/bin/pint --dirty --format agent` · `npm run build`. Đủ bộ: [.ai/context/commands.md](.ai/context/commands.md).
+
+<!-- Phần trên do dự án viết; giữ giống nhau ở CLAUDE.md và AGENTS.md. Khối dưới do Laravel Boost sinh (`php artisan boost:update`) — không sửa tay. -->
+
 <laravel-boost-guidelines>
 === foundation rules ===
 
