@@ -1,6 +1,6 @@
 # ADR-052 — Ngưỡng tải và khả dụng cho giai đoạn mở bán SME
 
-- Trạng thái: **Accepted** — Owner duyệt 2026-12-03. Số liệu thật (Decision 1) chưa điền: tới khi điền, dùng mức sàn
+- Trạng thái: **Accepted** — Owner duyệt 2026-12-03; chốt 500 đơn/phút cùng ngày (§Số liệu đã chốt)
 - Ngày: 2026-12-03 · Người đề xuất: AI agent · Người quyết định: Owner
 - Liên quan: [overview §7 NFR](../02-architecture/overview.md#7-thuộc-tính-chất-lượng-nfr), [roadmap §5 go-live gate](../20-roadmap/roadmap.md#5-go-live-gate), [go-live-sme O4](../20-roadmap/go-live-sme.md), [ADR-018](ADR-018-infrastructure-vietnam.md) (hạ tầng VN), [ADR-051](ADR-051-tagged-page-cache.md) (cache trang không cần CDN), [production](../18-operations/production.md), [kế hoạch production storefront](../14-storefront/ke-hoach-production.md), backlog L47.
 
@@ -68,10 +68,16 @@ Ngưỡng tải và khả dụng nào đủ để mở bán một cửa hàng SM
 
 ## Số liệu đã chốt
 
-*Owner điền khi có số liệu từ VaniCommerce; ô trống thì dùng mức sàn ở Decision 1.*
+*Owner chốt 2026-12-03. Ô chưa có số dùng mức sàn ở Decision 1.*
 
 | Chỉ số | Giá trị | Nguồn số liệu |
 |---|---|---|
-| Đơn/phút đỉnh (đã × 3) | — | — |
-| Trang HTML ở origin (req/s) | — | — |
-| Storefront API (req/s) | — | — |
+| Đơn/phút đỉnh (đã × 3) | **500** | Owner chốt 2026-12-03 (đỉnh thật ≈ 167 đơn/phút trên VaniCommerce) |
+| Trang HTML ở origin (req/s) | — (sàn 50) | Chưa có số liệu lượt xem trang |
+| Storefront API (req/s) | — (sàn 20) | Chưa có số liệu |
+
+**Hệ quả của mức 500 đơn/phút** — bằng mục tiêu NFR gốc ([overview §7](../02-architecture/overview.md#7-thuộc-tính-chất-lượng-nfr)), gấp gần 17 lần mức sàn:
+
+- Một web node chưa có bằng chứng chịu được 500 đơn/phút có ghi đơn; số đo đã có chỉ là latency đọc trang/API. Lần chạy Decision 5 trên staging một node quyết định: đạt thì giữ một node; không đạt thì theo Decision 6 — nhiều node, Redis dùng chung (`VANI_WEB_NODES` > 1), Horizon — trước khi mở bán.
+- Mức sàn trang 50 req/s và API 20 req/s thấp hơn nhiều so với lưu lượng đi kèm 500 đơn/phút. Cần số lượt xem trang đỉnh từ VaniCommerce (Google Analytics hoặc log máy chủ) để điền hai dòng trên trước lần load test.
+- Decision 6 (đỉnh thực tế vượt 50% ngưỡng) tính trên 500: báo động khi đỉnh vận hành vượt 250 đơn/phút.
