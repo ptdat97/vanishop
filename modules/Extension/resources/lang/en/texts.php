@@ -122,6 +122,7 @@ return [
         'requires_least_one_enabled_implementation' => 'Requires at least one enabled implementation of',
         'stop' => 'stop',
         'uninstall_without_purge_keep_data' => '. Uninstall without --purge to keep the data.',
+        'unknown_plugins' => 'No such plugin in custom/plugin: :plugins',
         'use_drain_stop_accepting_new' => '. Use --drain to stop accepting new transactions and disable automatically when done, or --force (pending work will not be recorded automatically).',
     ],
     'plugin_seeders' => [

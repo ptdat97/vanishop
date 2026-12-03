@@ -6,6 +6,12 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.136 — 2026-12-03 · Extension API 1.65.0 (không đổi)
+
+- `vani:install` cài + bật thêm plugin ở `VANI_INSTALL_PLUGINS` (`vanishop.install.plugins`) sau plugin hệ thống, theo thứ tự phụ thuộc; id không có trong `custom/plugin` → lỗi, không cài gì thêm. `PluginManager::installListed(list<string>)` mới (nội bộ Extension).
+- `vani.shipping-flat-rate` 1.2.4: mặc định phí giao và ngưỡng miễn phí đọc `VANI_SHIPPING_FLAT_FEE`, `VANI_SHIPPING_FREE_OVER` (để trống = không miễn phí); không đặt thì giữ 30.000 / 500.000. Admin → Cài đặt vẫn ghi đè.
+- `.env.example` ghi cấu hình mở bán SME đã duyệt (go-live-sme O1).
+
 ## 0.5.135 — 2026-12-03 · Extension API 1.65.0 (không đổi)
 
 - [ADR-052](../19-adr/ADR-052-sme-load-targets.md) Accepted: cấu hình `vanishop.deployment.web_nodes` (`VANI_WEB_NODES`, mặc định 1). Một node: `vani:security:check` không khuyên Redis cho queue/cache/session, chỉ cảnh báo `QUEUE_CONNECTION=sync`, `CACHE_STORE=array`, `SESSION_DRIVER=array`; `vani:production:check` cảnh báo cache trang chỉ khi store `array`. Nhiều node: giữ các cảnh báo khuyên Redis như trước.

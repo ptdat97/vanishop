@@ -73,11 +73,11 @@ Ngưỡng tải và khả dụng nào đủ để mở bán một cửa hàng SM
 | Chỉ số | Giá trị | Nguồn số liệu |
 |---|---|---|
 | Đơn/phút đỉnh (đã × 3) | **500** | Owner chốt 2026-12-03 |
-| Trang HTML ở origin (req/s) | — (sàn 50) | Chưa có số liệu lượt xem trang |
-| Storefront API (req/s) | — (sàn 20) | Chưa có số liệu |
+| Trang HTML ở origin (req/s) | **200** | Owner chốt 2026-12-03 (≈ chuyển đổi 2% ở 500 đơn/phút) |
+| Storefront API (req/s) | **50** | Owner chốt 2026-12-03 |
 
 **Hệ quả của mức 500 đơn/phút** — bằng mục tiêu NFR gốc ([overview §7](../02-architecture/overview.md#7-thuộc-tính-chất-lượng-nfr)), gấp gần 17 lần mức sàn:
 
 - Một web node chưa có bằng chứng chịu được 500 đơn/phút có ghi đơn; số đo đã có chỉ là latency đọc trang/API. Lần chạy Decision 5 trên staging một node quyết định: đạt thì giữ một node; không đạt thì theo Decision 6 — nhiều node, Redis dùng chung (`VANI_WEB_NODES` > 1), Horizon — trước khi mở bán.
-- Mức sàn trang 50 req/s và API 20 req/s thấp hơn nhiều so với lưu lượng đi kèm 500 đơn/phút. Owner cần ước tính lượt xem trang đỉnh dự kiến để điền hai dòng trên trước lần load test.
+- Lệnh Decision 5: `k6 run -e BASE="$STAGING_BASE_URL" -e ORDERS_PER_MIN=500 -e PAGE_RPS=200 -e API_RPS=50 -e DURATION=10m scripts/load/storefront.js`.
 - Decision 6 (đỉnh thực tế vượt 50% ngưỡng) tính trên 500: báo động khi đỉnh vận hành vượt 250 đơn/phút.

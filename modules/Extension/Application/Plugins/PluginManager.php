@@ -301,10 +301,38 @@ final class PluginManager
      */
     public function installBundled(): array
     {
-        $bundled = array_filter($this->manifests->all(), fn (PluginManifest $manifest): bool => $manifest->bundled);
+        return $this->installMissing(array_filter($this->manifests->all(), fn (PluginManifest $manifest): bool => $manifest->bundled));
+    }
+
+    /**
+     * Cài + bật các plugin cửa hàng chọn sẵn lúc dựng hệ thống (`VANI_INSTALL_PLUGINS`), theo thứ tự phụ thuộc — dùng bởi
+     * `vani:install` sau plugin hệ thống. Cùng quy tắc với installBundled: plugin đã có bản ghi (kể cả đang tắt) giữ nguyên.
+     *
+     * @param  list<string>  $pluginIds
+     * @return array{installed: list<string>, enabled: list<string>}
+     *
+     * @throws PluginOperationFailed id không có trong custom/plugin, hoặc thiếu plugin phụ thuộc
+     */
+    public function installListed(array $pluginIds): array
+    {
+        $manifests = $this->manifests->all();
+        $unknown = array_values(array_diff($pluginIds, array_keys($manifests)));
+        if ($unknown !== []) {
+            throw new PluginOperationFailed(__('extension::texts.plugin_manager.unknown_plugins', ['plugins' => implode(', ', $unknown)]));
+        }
+
+        return $this->installMissing(array_intersect_key($manifests, array_flip($pluginIds)));
+    }
+
+    /**
+     * @param  array<string, PluginManifest>  $manifests
+     * @return array{installed: list<string>, enabled: list<string>}
+     */
+    private function installMissing(array $manifests): array
+    {
         $result = ['installed' => [], 'enabled' => []];
 
-        foreach ($this->resolver->loadOrder($bundled) as $id) {
+        foreach ($this->resolver->loadOrder($manifests) as $id) {
             if (PluginRecord::query()->whereKey($id)->exists()) {
                 continue;
             }

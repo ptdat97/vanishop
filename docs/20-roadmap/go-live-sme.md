@@ -21,7 +21,7 @@
 | **Bán hàng:** `vani.promotion-rules` + `vani.coupon-code`, `vani.pricing-campaign` | | |
 | **Storefront:** `vani.cms` (trang chính sách — yêu cầu pháp lý), `vani.storefront-extras`, `vani.size-chart`, `vani.media-webp`, `vani.scarcity-signals`, `vani.wishlist` (tuỳ chọn) | | |
 
-`vani.coupon-code` khai báo `requires.plugins: vani.promotion-rules ^0.5` — bật `vani.promotion-rules` trước. Kiểm tra bằng `php artisan vani:plugin:list` và `vani:plugin:doctor` (dev 2026-12-03: cả hai `enabled`, compat `ok`).
+Cài mới: `php artisan vani:install` cài + bật plugin hệ thống rồi danh sách ở `VANI_INSTALL_PLUGINS` (theo thứ tự phụ thuộc). `vani.coupon-code` khai báo `requires.plugins: vani.promotion-rules ^0.5` — bật `vani.promotion-rules` trước. Kiểm tra bằng `php artisan vani:plugin:list` và `vani:plugin:doctor` (dev 2026-12-03: cả hai `enabled`, compat `ok`).
 
 ## 3. Các giai đoạn
 
@@ -31,10 +31,10 @@ Ký hiệu: ✅ xong · ⬜ chưa làm.
 
 | # | Việc | Trạng thái |
 |---|---|---|
-| O1 | Duyệt ma trận plugin §2, phí giao và ngưỡng miễn phí, tài khoản nhận chuyển khoản, hạn đổi trả (`VANI_RETURN_WINDOW_DAYS`), trần khuyến mãi | ⬜ |
+| O1 | Duyệt ma trận plugin §2, phí giao và ngưỡng miễn phí, tài khoản nhận chuyển khoản, hạn đổi trả (`VANI_RETURN_WINDOW_DAYS`), trần khuyến mãi. **Đã duyệt 2026-12-03:** ma trận §2 (bật `vani.wishlist`); phí giao 30.000 đ, miễn phí từ 300.000 đ; đổi trả 7 ngày; trần khuyến mãi 50%. Ghi sẵn ở `.env.example` (`VANI_INSTALL_PLUGINS`, `VANI_SHIPPING_FLAT_FEE`, `VANI_SHIPPING_FREE_OVER`, `VANI_RETURN_WINDOW_DAYS`, `VANI_PROMOTION_MAX_DISCOUNT_BP`). Còn: tài khoản nhận chuyển khoản — Owner nhập ở Admin → Cài đặt → `vani.bank-transfer` | 🟡 còn tài khoản CK |
 | O2 | Nội dung chính sách giao hàng, thanh toán, đổi trả, bảo mật; thông tin pháp nhân, liên hệ | ⬜ |
-| O3 | Phân vai nhân viên theo 4 vai trò mẫu (Vận hành đơn, Marketing, Nội dung, Phân tích dữ liệu); quyết định ai giữ các quyền ngoài vai trò mẫu: hoàn tiền, sửa giá, đổi trạng thái đơn ngoài thứ tự ([staff-guide §1](../18-operations/staff-guide.md#1-vai-trò-và-quyền)) | ⬜ |
-| O4 | **Ngưỡng tải cho SME** — [ADR-052](../19-adr/ADR-052-sme-load-targets.md): đỉnh đơn dự kiến do Owner chốt × 3 (sàn 30 đơn/phút), giữ p95 và 0 oversell, CDN không bắt buộc, khả dụng 99,5%. Đã chốt **500 đơn/phút** (bằng NFR gốc). Còn thiếu lượt xem trang/API đỉnh (đang dùng sàn 50/20) | ✅ 2026-12-03 (Accepted) |
+| O3 | Phân vai nhân viên theo 4 vai trò mẫu (Vận hành đơn, Marketing, Nội dung, Phân tích dữ liệu); quyết định ai giữ các quyền ngoài vai trò mẫu: hoàn tiền, sửa giá, đổi trạng thái đơn ngoài thứ tự ([staff-guide §1](../18-operations/staff-guide.md#1-vai-trò-và-quyền)). **Đã duyệt 2026-12-03:** hoàn tiền, sửa giá, đổi trạng thái ngoài thứ tự chỉ Owner giữ; nhân viên dùng 4 vai trò mẫu | ✅ 2026-12-03 |
+| O4 | **Ngưỡng tải cho SME** — [ADR-052](../19-adr/ADR-052-sme-load-targets.md): đỉnh đơn dự kiến do Owner chốt × 3 (sàn 30 đơn/phút), giữ p95 và 0 oversell, CDN không bắt buộc, khả dụng 99,5%. Đã chốt **500 đơn/phút** (bằng NFR gốc). Trang 200 req/s, API 50 req/s (Owner chốt 2026-12-03) | ✅ 2026-12-03 (Accepted) |
 
 ### Giai đoạn 1 — Hoàn thiện cho vận hành tay (1–2 tuần, dev)
 
@@ -80,7 +80,7 @@ Mỗi kịch bản lưu mã đơn và đối chiếu sổ (ma trận nghiệm th
 - Hosting tại Việt Nam ([ADR-018](../19-adr/ADR-018-infrastructure-vietnam.md)), 1 web node (`VANI_WEB_NODES=1`), MySQL 8.4, scheduler, queue worker `queue:work` (queue `database`). Redis/Horizon khi lên nhiều node ([production §6](../18-operations/production.md#6-tiến-trình-nền)).
 - Backup và **diễn tập khôi phục thật** (`vani:backup:drill`), `vani:security:check`, đổi đường dẫn Admin, giám sát `/health` mỗi 1–5 phút, `VANI_ALERT_EMAILS`.
 - Thông báo website bán hàng với Bộ Công Thương, trang chính sách, consent ([vietnam-localization](../03-domains/vietnam-localization.md)).
-- Load test theo ngưỡng O4 ([ADR-052 Decision 5](../19-adr/ADR-052-sme-load-targets.md#decision)): `ORDERS_PER_MIN=500` trên staging một node. Không đạt → nhiều node + Redis + Horizon (ADR-052 Decision 6) trước khi mở bán; khi đó hạ tầng giai đoạn 4 đổi theo.
+- Load test theo ngưỡng O4 ([ADR-052 Decision 5](../19-adr/ADR-052-sme-load-targets.md#decision)): `ORDERS_PER_MIN=500 PAGE_RPS=200 API_RPS=50` trên staging một node. Không đạt → nhiều node + Redis + Horizon (ADR-052 Decision 6) trước khi mở bán; khi đó hạ tầng giai đoạn 4 đổi theo.
   - **Đo sớm trên local (2026-12-03, Herd trên Mac, PHP-FPM chỉ 5 tiến trình, MySQL cùng máy, cache trang bật, debug tắt, DB dev):**
 
     | Lần đo | Kết quả |
@@ -88,7 +88,7 @@ Mỗi kịch bản lưu mã đơn và đối chiếu sổ (ma trận nghiệm th
     | 500 đơn/phút + 50 trang/s + 20 API/s, 3 phút, 2 worker `queue:work` chạy cùng | **Đạt mọi threshold**: 1.500/1.500 đơn, 0 lỗi, 0 lượt bị bỏ; p95 checkout 63 ms, trang 16 ms, API 23 ms; hàng đợi không ùn; `vani:inventory:verify` sạch, 0 SKU âm |
     | 1.000 đơn/phút + 200 trang/s + 50 API/s, 2 phút | **Không đạt** (34–45% request lỗi). Nguyên nhân là môi trường: hết cổng TCP tạm khi nối MySQL qua `127.0.0.1`, rồi PHP-FPM 5 tiến trình từ chối kết nối. Ứng dụng không phát sinh lỗi nào khác |
 
-    Một node có khả năng đạt 500 đơn/phút; khoảng dư phụ thuộc số tiến trình PHP-FPM và cách nối MySQL ([production §2, §12](../18-operations/production.md)). Lần đo staging vẫn quyết định, cần điền lượt xem trang đỉnh dự kiến thay mức sàn 50 req/s.
+    Một node có khả năng đạt 500 đơn/phút; khoảng dư phụ thuộc số tiến trình PHP-FPM và cách nối MySQL ([production §2, §12](../18-operations/production.md)). Lần đo staging vẫn quyết định; mức trang 200 req/s đã chốt vượt giới hạn Herd nên chưa đo được trên local.
 
 ### Giai đoạn 5 — Mở bán mềm → chính thức
 

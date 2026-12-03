@@ -114,14 +114,14 @@ Deploy theo thư mục release + symlink (Deployer/Envoyer/script tương đươ
 ```bash
 composer install --no-dev --optimize-autoloader
 php artisan key:generate                # chỉ lần đầu, rồi cất APP_KEY vào kho bí mật
-php artisan vani:install                # migrate + cài/bật plugin hệ thống (COD, chuyển khoản, phí giao, thuế, tỉnh thành)
+php artisan vani:install                # migrate + cài/bật plugin hệ thống (COD, chuyển khoản, phí giao, thuế, tỉnh thành) + VANI_INSTALL_PLUGINS
 php artisan vani:staff:create-owner     # tài khoản Owner đầu tiên
 php artisan storage:link                # chỉ khi VANI_MEDIA_DISK=public
 php artisan optimize                    # config/route/view/event cache + cache trạng thái plugin
 php artisan vani:plugin:doctor          # phải sạch lỗi (mã thoát 0)
 ```
 
-Bật thêm plugin nghiệp vụ (cổng thanh toán, hãng vận chuyển, `vani.media-webp`…) bằng `vani:plugin:install <id>` rồi `vani:plugin:enable <id>`, cấu hình ở Admin → Cài đặt.
+Plugin cửa hàng chọn sẵn lúc dựng hệ thống đặt ở `VANI_INSTALL_PLUGINS` (id phân tách dấu phẩy; danh sách mở bán SME ở [go-live-sme §2](../20-roadmap/go-live-sme.md#2-ma-trận-plugin-lúc-mở-bán), có sẵn trong `.env.example`); plugin đã có bản ghi (kể cả đang tắt) giữ nguyên khi chạy lại. Bật thêm về sau bằng `vani:plugin:install <id>` rồi `vani:plugin:enable <id>`, cấu hình ở Admin → Cài đặt.
 
 **Không chạy ở production:** `migrate:fresh`, `migrate:refresh`, `db:seed` (kể cả `DemoSeeder` — tự từ chối khi `APP_ENV=production`).
 

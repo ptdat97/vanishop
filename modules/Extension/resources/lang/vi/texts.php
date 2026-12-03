@@ -122,6 +122,7 @@ return [
         'requires_least_one_enabled_implementation' => 'Cần ít nhất một implementation đang bật của ',
         'stop' => 'ngừng',
         'uninstall_without_purge_keep_data' => '. Gỡ không --purge để giữ dữ liệu.',
+        'unknown_plugins' => 'Không có plugin trong custom/plugin: :plugins',
         'use_drain_stop_accepting_new' => '. Dùng --drain để ngừng nhận giao dịch mới và tự tắt khi xử lý xong, hoặc --force (việc dở dang sẽ không được ghi nhận tự động).',
     ],
     'plugin_seeders' => [

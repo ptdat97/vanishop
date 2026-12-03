@@ -41,3 +41,17 @@ it('vani:install cài + bật 4 plugin hệ thống, chạy lại không đổi 
     $this->artisan('vani:install', ['--no-migrate' => true])->expectsOutputToContain('đã được cài từ trước')->assertSuccessful();
     expect(PluginRecord::query()->find('vani.tax-vn-vat')->status)->toBe(PluginStatus::Disabled);
 });
+
+it('vani:install cài + bật thêm plugin ở VANI_INSTALL_PLUGINS theo thứ tự phụ thuộc; chạy lại không đổi gì; id lạ → báo lỗi', function () {
+    config(['vanishop.install.plugins' => ['vani.coupon-code', 'vani.promotion-rules']]);
+
+    $this->artisan('vani:install', ['--no-migrate' => true])
+        ->expectsOutputToContain('vani.tax-vn-vat, vani.promotion-rules, vani.coupon-code.')
+        ->assertSuccessful();
+    expect(PluginRecord::query()->whereKey(['vani.coupon-code', 'vani.promotion-rules'])->pluck('status')->map->value->all())->toBe(['enabled', 'enabled']);
+
+    $this->artisan('vani:install', ['--no-migrate' => true])->expectsOutputToContain('đã được cài từ trước')->assertSuccessful();
+
+    config(['vanishop.install.plugins' => ['vani.khong-co']]);
+    $this->artisan('vani:install', ['--no-migrate' => true])->expectsOutputToContain('Không có plugin trong custom/plugin: vani.khong-co')->assertFailed();
+});
