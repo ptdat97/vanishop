@@ -1,0 +1,34 @@
+# Dev bằng Docker (thay cho Herd khi cần): mã nguồn bind-mount, vendor và asset lấy từ máy (composer install, npm run build
+# hoặc npm run dev). DB riêng trong container, không đụng DB của Herd.
+#
+#   docker compose -f compose.yaml -f compose.dev.yaml up -d --build
+#   docker compose -f compose.yaml -f compose.dev.yaml exec app php artisan vani:install
+
+services:
+  app:
+    build:
+      target: dev
+    image: vanishop-app:dev
+    environment:
+      APP_URL: "http://localhost:${APP_PORT:-8080}"
+      # Không có Redis trong compose (một node, ADR-052).
+      CACHE_STORE: database
+      SESSION_DRIVER: database
+      QUEUE_CONNECTION: database
+      VANI_DOCKER_OPTIMIZE: "0"
+      PHP_OPCACHE_VALIDATE: "1"
+    volumes:
+      - .:/var/www/html
+      # Cache plugin/route riêng cho container: không ghi đè bootstrap/cache của Herd trên máy.
+      - bootstrap-cache:/var/www/html/bootstrap/cache
+
+  mysql:
+    environment:
+      # .env dev dùng root, mật khẩu trống.
+      MYSQL_USER: ""
+      MYSQL_PASSWORD: ""
+      MYSQL_ROOT_PASSWORD: ""
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+
+volumes:
+  bootstrap-cache:

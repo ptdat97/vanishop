@@ -1,0 +1,96 @@
+# Staging VaniShop bằng Docker — một web node như production (ADR-052). Production KHÔNG dùng file này (ADR-018).
+# Hướng dẫn: docs/18-operations/production.md §13.
+#
+#   cp .env.example .env   # sửa APP_KEY, APP_URL, DB_*, DB_ROOT_PASSWORD; APP_ENV=staging
+#   docker compose up -d --build
+#   docker compose exec app php artisan vani:install
+#
+# Dev: docker compose -f compose.yaml -f compose.dev.yaml up -d --build
+
+name: vanishop
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: staging
+    image: vanishop-app:staging
+    ports:
+      - "${APP_PORT:-8080}:80"
+    environment:
+      # MySQL cùng "máy" qua unix socket (production.md §2 — tránh hết cổng TCP tạm khi tải cao).
+      DB_HOST: mysql
+      DB_SOCKET: /var/run/mysqld/mysqld.sock
+      # Staging không gửi email thật: mọi thư vào Mailpit (http://localhost:${MAILPIT_PORT:-8025}).
+      MAIL_MAILER: smtp
+      MAIL_HOST: mailpit
+      MAIL_PORT: "1025"
+      MAIL_SCHEME: ""
+      MAIL_USERNAME: ""
+      MAIL_PASSWORD: ""
+      QUEUE_WORKERS: "${QUEUE_WORKERS:-2}"
+      PHP_FPM_MAX_CHILDREN: "${PHP_FPM_MAX_CHILDREN:-20}"
+    volumes:
+      - ./.env:/var/www/html/.env:ro
+      - storage:/var/www/html/storage
+      - mysqld-socket:/var/run/mysqld
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - vanishop
+
+  mysql:
+    image: mysql:8.4
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MYSQL_DATABASE: "${DB_DATABASE:-vanishop}"
+      MYSQL_USER: "${DB_USERNAME:-vanishop}"
+      MYSQL_PASSWORD: "${DB_PASSWORD:-}"
+      MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:-}"
+    volumes:
+      - mysql:/var/lib/mysql
+      - mysqld-socket:/var/run/mysqld
+      - ./docker/mysql-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping --silent --socket=/var/run/mysqld/mysqld.sock"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+    networks:
+      - vanishop
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "${MAILPIT_PORT:-8025}:8025"
+    restart: unless-stopped
+    networks:
+      - vanishop
+
+  # Load test (ADR-052 Decision 5) từ trong cùng máy: IP cố định (DOCKER_K6_IP, mặc định 172.30.0.50) để đặt VANI_LOAD_TEST_IPS bằng đúng IP đó.
+  #   docker compose run --rm k6 run -e BASE=http://app -e ORDERS_PER_MIN=500 -e PAGE_RPS=200 -e API_RPS=50 -e DURATION=10m /scripts/storefront.js
+  # k6 chạy cùng máy thì tranh CPU với app — kết quả nghiệm thu nên chạy k6 từ máy khác (production.md §13).
+  k6:
+    image: grafana/k6:latest
+    profiles: ["load"]
+    volumes:
+      - ./scripts/load:/scripts:ro
+    networks:
+      vanishop:
+        ipv4_address: "${DOCKER_K6_IP:-172.30.0.50}"
+
+volumes:
+  storage:
+  mysql:
+  mysqld-socket:
+
+networks:
+  vanishop:
+    ipam:
+      config:
+        # Đổi khi trùng mạng khác trên máy (vd. chạy staging và dev cùng lúc): DOCKER_SUBNET + DOCKER_K6_IP.
+        - subnet: "${DOCKER_SUBNET:-172.30.0.0/24}"

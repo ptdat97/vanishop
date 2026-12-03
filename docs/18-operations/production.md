@@ -2,7 +2,7 @@
 
 > Trạng thái: **Implemented** cho những gì có trong mã nguồn hiện tại (Core 0.3.28). Kiến trúc mục tiêu (nhiều web node, CDN…) và chính sách RPO/RTO: [operations](operations.md). Giám sát: [observability](../16-observability/observability.md).
 >
-> Dự án chạy trên **máy chủ thường / VPS** (Nginx + PHP-FPM, supervisor, cron — [ADR-018](../19-adr/ADR-018-infrastructure-vietnam.md)), không dùng container hay Laravel Octane.
+> Dự án chạy trên **máy chủ thường / VPS** (Nginx + PHP-FPM, supervisor, cron — [ADR-018](../19-adr/ADR-018-infrastructure-vietnam.md)), không dùng container hay Laravel Octane cho production. Staging và dev có thể chạy bằng Docker với cùng cấu hình một node (§13).
 >
 > Tài liệu này dành cho người cài đặt, deploy và trực vận hành website. Mỗi lệnh ở đây đều có trong mã nguồn; mục nào chưa làm được ghi rõ ở §12.
 
@@ -155,7 +155,7 @@ curl -fsS -H "X-Health-Token: $TOKEN" https://ten-mien/health
 
 > **Bản 0.3.42 thêm plugin hệ thống `vani.phone-vn`** (luật SĐT Việt Nam). Deploy phải chạy `vani:install` (đã có ở bước trên): thiếu plugin này Core chỉ nhận số dạng `+84…` → khách nhập `0912…` bị từ chối ở checkout/OTP. `vani:plugin:doctor` báo `bundled_not_installed` khi còn thiếu.
 
-1. **Plugin chỉ được nạp từ `bootstrap/cache/vanishop-plugins.php`.** File này ghi khi install/enable/disable, nên một release mới (thư mục release mới) chưa có nó → **không plugin nào được nạp**: mất COD, cổng thanh toán, phí giao, thuế… mà không báo lỗi lúc boot. `php artisan optimize` đã gồm `vani:plugin:cache` (dựng lại từ DB, và publish tài nguyên tĩnh của plugin sang `public/plugins/` — thư mục này không nằm trong git, mỗi release tự sinh); có thể chạy riêng `php artisan vani:plugin:cache`. `optimize:clear` **không** xoá file này. Không xoá thủ công `bootstrap/cache/vanishop-plugins.php` trên server đang chạy.
+1. **Plugin chỉ được nạp từ `bootstrap/cache/vanishop-plugins.php`.** File này ghi khi install/enable/disable, nên một release mới (thư mục release mới) chưa có nó → **không plugin nào được nạp**: mất COD, cổng thanh toán, phí giao, thuế… mà không báo lỗi lúc boot. `php artisan optimize` đã gồm `vani:plugin:cache` (dựng lại từ DB, và publish tài nguyên tĩnh của plugin sang `public/plugins/` — thư mục này không nằm trong git, mỗi release tự sinh); có thể chạy riêng `php artisan vani:plugin:cache`. `optimize:clear` **không** xoá file này. Không xoá thủ công `bootstrap/cache/vanishop-plugins.php` trên server đang chạy. Từ 0.5.137 `optimize` dựng file này **trước** khi cache config/route: bản cũ hơn dựng route cache thiếu route plugin ở release mới (trang chủ lỗi 500 vì thiếu route `vani.cms`, config plugin không gộp) cho tới lần `optimize` thứ hai.
 2. **Đổi `.env` phải chạy lại `php artisan optimize`** (config đã cache); sau đó reload PHP-FPM và `horizon:terminate` (một node: `queue:restart`).
 3. **Queue worker giữ mã cũ trong bộ nhớ**: luôn `php artisan horizon:terminate` (một node: `php artisan queue:restart`) sau khi chuyển `current`, nếu không job sẽ chạy code cũ với schema mới.
 4. **Migration chạy TRƯỚC khi chuyển traffic** nên bản cũ phải chạy được với schema mới: thêm cột nullable/bảng mới trước, xoá cột ở release sau (expand/contract). Không đổi tên cột trong một bước.
@@ -334,3 +334,53 @@ Sự cố thường gặp:
 - Tracing, Prometheus/Grafana chưa có ([observability](../16-observability/observability.md)).
 - PHP-FPM: đặt `pm.max_children` theo RAM (≈ RAM dành cho PHP ÷ bộ nhớ một tiến trình, thường 60–100 MB) và tăng `listen.backlog`. Số tiến trình quá ít thì quá tải sẽ thành lỗi `Connection refused` ở Nginx thay vì chậm dần — đo local 2026-12-03 với 5 tiến trình chịu được 500 đơn/phút nhưng không chịu được gấp đôi.
 - Một web node là cấu hình đã kiểm chứng và là cấu hình mở bán SME ([ADR-052](../19-adr/ADR-052-sme-load-targets.md)); nhiều node cần Redis dùng chung (`VANI_WEB_NODES` > 1), media trên S3 và cân nhắc CDN trước `/cache/`.
+
+## 13. Staging và dev bằng Docker
+
+Chỉ dùng cho **staging và dev** (Owner chốt 2026-12-03); production vẫn theo §1–§12. Một container `app` giống một web node ([ADR-052](../19-adr/ADR-052-sme-load-targets.md)): Nginx + PHP-FPM + 2 tiến trình `queue:work` (queue `database`) + `schedule:work` dưới supervisord; MySQL 8.4 nối qua unix socket (§2); Mailpit nhận mọi email nên staging không gửi thư thật; k6 (profile `load`) để đo tải. File: `compose.yaml` (staging), `compose.dev.yaml` (dev), `docker/`.
+
+**Dựng staging** (máy Linux có Docker; đã kiểm 2026-12-03 trên Docker 29):
+
+```bash
+cp .env.example .env    # APP_ENV=staging, APP_DEBUG=false, APP_KEY (php artisan key:generate --show), APP_URL,
+                        # DB_DATABASE/DB_USERNAME (không dùng root)/DB_PASSWORD, DB_ROOT_PASSWORD
+docker compose up -d --build
+docker compose exec -u www-data app php artisan vani:install          # migrate + plugin hệ thống + VANI_INSTALL_PLUGINS
+docker compose exec -u www-data app php artisan vani:staff:create-owner <email> <tên>
+docker compose restart app                                            # dựng lại cache (optimize) với DB đã có
+docker compose exec -u www-data app php artisan vani:production:check --runtime
+```
+
+- Cổng: web `APP_PORT` (mặc định 8080), Mailpit `MAILPIT_PORT` (8025). Tên miền + HTTPS: đặt reverse proxy (Caddy, Nginx) trước cổng web và `VANI_TRUSTED_PROXIES`.
+- `vani:security:check` trên staging báo lỗi `APP_ENV`/`APP_URL`/`VANI_LOAD_TEST_IPS` là đúng (staging không phải production); các kiểm tra còn lại phải sạch.
+- Email: compose ép `MAIL_MAILER=smtp` tới Mailpit. Không đặt SMTP thật ở Admin → Cài đặt → Email gửi đi trên staging — cấu hình Admin thắng `.env`.
+- Dữ liệu nằm ở volume `mysql` và `storage` (ảnh, backup `storage/app`). `docker compose down -v` xoá hết.
+- Lần khởi động đầu (DB chưa migrate) entrypoint báo `optimize` lỗi — bình thường; `restart app` sau `vani:install`.
+
+**Deploy bản mới lên staging:** `git pull && docker compose up -d --build app`, rồi chạy trong container các bước DB của §5 (`migrate --force`, `vani:install`, `vani:plugin:doctor`, `vani:plugin:upgrade <id>`). Container mới tự chạy `php artisan optimize` khi khởi động; queue worker và scheduler khởi động lại cùng container. Dừng/chạy từng tiến trình: `docker compose exec app supervisorctl -c /etc/supervisor/vanishop.conf status|stop|start <program>`.
+
+**Backup và diễn tập khôi phục:** image có client `mysql`/`mysqldump` 8.4 chép từ image `mysql:8.4` (cùng phiên bản server). Client MariaDB của Debian dump cả giá trị cột sinh tự động (`customers.phone_active`) nên nạp lại thất bại. Script `docker/mysql-init` cấp cho user ứng dụng quyền trên các DB tạm `<DB>_drill_*` (chỉ chạy khi volume MySQL còn trống):
+
+```bash
+docker compose exec -u www-data app php artisan backup:run --only-db
+docker compose exec -u www-data app php artisan vani:backup:drill
+```
+
+**Load test** ([ADR-052 Decision 5](../19-adr/ADR-052-sme-load-targets.md#decision)): đặt `VANI_LOAD_TEST_IPS` bằng IP của container k6 (`DOCKER_K6_IP`, mặc định `172.30.0.50`), `docker compose restart app`, rồi
+
+```bash
+docker compose run --rm k6 run -e BASE=http://app -e ORDERS_PER_MIN=500 -e PAGE_RPS=200 -e API_RPS=50 -e DURATION=10m /scripts/storefront.js
+docker compose exec -u www-data app php artisan vani:inventory:verify
+```
+
+k6 chạy cùng máy thì tranh CPU với app: số nghiệm thu nên lấy khi chạy k6 từ máy khác (`BASE` là URL công khai của staging, IP máy đó trong `VANI_LOAD_TEST_IPS`). Đặt `PHP_FPM_MAX_CHILDREN` theo RAM của máy staging (mặc định 20, §12).
+
+**Dev bằng Docker** (thay Herd khi cần): mã nguồn bind-mount từ máy, `vendor` và asset lấy từ máy (`composer install`, `npm run build` hoặc `npm run dev`), DB riêng trong container (không đụng DB của Herd), cache plugin/route riêng (volume `bootstrap-cache`, không ghi đè `bootstrap/cache` của Herd), opcache đọc lại code mỗi request.
+
+```bash
+docker compose -f compose.yaml -f compose.dev.yaml up -d --build
+docker compose -f compose.yaml -f compose.dev.yaml exec -u www-data app php artisan vani:install
+```
+
+`public/storage` do Herd tạo là link tuyệt đối tới thư mục trên máy — container không đi theo được (ảnh không hiện trong Docker dev). Chạy một lần `php artisan storage:link --relative --force` trên máy: link tương đối dùng được cả Herd lẫn Docker. Chạy staging và dev cùng lúc trên một máy: đổi `APP_PORT`, `MAILPIT_PORT`, `DOCKER_SUBNET`, `DOCKER_K6_IP` và tên project (`-p`).
+

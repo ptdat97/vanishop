@@ -6,6 +6,12 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.137 — 2026-12-03 · Extension API 1.65.0 (không đổi)
+
+- Sửa: `php artisan optimize` trên release mới (chưa có `bootstrap/cache/vanishop-plugins.php`) dựng config/route cache trước bước `vanishop-plugins` → route cache thiếu route plugin (trang chủ theme vani-base lỗi 500 `storefront.p.vani-cms.page`), config plugin không gộp. Extension dựng cache plugin khi `optimize` bắt đầu (`CommandStarting`).
+- Sửa: `Shared\Support\RouteCache::rebuildIfCached()` (cài/gỡ plugin, đổi đường dẫn Admin khi có route cache) chạy `route:cache` trong tiến trình — lệnh dựng ứng dụng mới và để lại bộ phân giải kết nối/event dispatcher tĩnh của Eloquent trỏ sang ứng dụng đó: phần còn lại của request/lệnh ghi Eloquent trên kết nối khác, ngoài transaction đang mở (DemoSeeder chờ khoá của chính mình). Giữ và trả lại hai giá trị này.
+- Staging/dev bằng Docker: `compose.yaml`, `compose.dev.yaml`, `docker/` ([production §13](../18-operations/production.md#13-staging-và-dev-bằng-docker)). Production không đổi (ADR-018).
+
 ## 0.5.136 — 2026-12-03 · Extension API 1.65.0 (không đổi)
 
 - `vani:install` cài + bật thêm plugin ở `VANI_INSTALL_PLUGINS` (`vanishop.install.plugins`) sau plugin hệ thống, theo thứ tự phụ thuộc; id không có trong `custom/plugin` → lỗi, không cài gì thêm. `PluginManager::installListed(list<string>)` mới (nội bộ Extension).

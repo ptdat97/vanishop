@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Modules\Extension;
 
+use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
@@ -209,6 +211,14 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
         if ($this->app->runningInConsole()) {
             // Không gắn vào optimize:clear: xoá file cache = tắt mọi plugin ở lần boot sau.
             $this->optimizes(optimize: 'vani:plugin:cache', key: 'vanishop-plugins');
+            // `optimize` dựng config/events/routes TRƯỚC bước vanishop-plugins (Laravel xếp tác vụ của gói sau cùng). Release
+            // mới chưa có file cache plugin thì các cache đó dựng thiếu plugin: route plugin không có (trang chủ 500), config
+            // plugin không gộp. Dựng cache plugin ngay khi optimize bắt đầu; DB chưa sẵn sàng thì để bước vanishop-plugins báo.
+            Event::listen(CommandStarting::class, function (CommandStarting $event): void {
+                if ($event->command === 'optimize') {
+                    rescue(fn (): int => Artisan::call('vani:plugin:cache'), report: false);
+                }
+            });
             $this->commands([
                 InstallCommand::class,
                 PluginCacheCommand::class,
