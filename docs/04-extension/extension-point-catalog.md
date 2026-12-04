@@ -259,7 +259,7 @@ Tiền chỉ đổi qua `totals`, `pricing.prices`, `promotion.result`. Phân b�
 | `adminMenu()` | Mục menu Admin + permission — Implemented |
 | `adminPages($namespace, $path)` | Trang Inertia của plugin (`'Promotion::Rules/Index'`) — Implemented. Trang dùng `@admin/Components`, gồm `AdminButton`, `AdminPanel`, `PageHeader`, `DataTable`, `Pagination`, các ô chọn và hộp thoại dùng chung. Chỉ component dùng chung import `reka-ui` ([ADR-039](../19-adr/ADR-039-admin-ui-reka.md)) |
 | `permissions()` | Khai báo permission — Implemented (gán role mẫu: Designed) |
-| `settings()` | Khai báo cấu hình toàn cửa hàng → form tự sinh (Admin → Cài đặt); secret được mã hoá — Implemented |
+| `settings()` | Khai báo cấu hình toàn cửa hàng → form tự sinh ở trang cấu hình của plugin (Admin → Plugin → `plugins/{plugin}/settings`); secret được mã hoá — Implemented |
 | `storefrontRoutes()` | Storefront API của plugin dưới `/api/storefront/v1/x/{slug}/…` (không ghi đè route Core) — Implemented (0.3.3) |
 | `accountPage(key, label, route)` | Mục menu tài khoản khách native trỏ tới trang của plugin — Implemented (0.3.9) |
 | `storefrontPages(file, prefix, cacheable)` theo ngôn ngữ | `prefix` nhận mảng `['vi' => 'tin-tuc', 'en' => 'news']` → thêm `/en/news/…` (tên `storefront.en.p.{slug}.…`); chuỗi = chỉ ngôn ngữ mặc định. Sinh URL bằng `vani_route()` — Implemented (0.3.59, ADR-038) |

@@ -8,28 +8,25 @@ import { computed, ref } from 'vue';
 import SettingGroupIcon from '../../Components/SettingGroupIcon.vue';
 import SettingsForm, { type SettingField } from '../../Components/SettingsForm.vue';
 
-type NavLink = { code: string; title: string; url: string; icon?: string; namespace?: string };
+type NavLink = { code: string; title: string; url: string; icon: string };
 
 /**
- * Một trang cấu hình: nhóm của Cài đặt hệ thống (`core`) hoặc một plugin. Cột trái chuyển nhanh giữa các nhóm/plugin
- * (điện thoại: ô chọn).
+ * Một nhóm của Cài đặt hệ thống (`core`). Cột trái chuyển nhanh giữa các nhóm (điện thoại: ô chọn). Cấu hình plugin
+ * nằm ở trang riêng của plugin.
  */
 const props = defineProps<{
     baseUrl: string;
     action: string;
     namespace: string;
-    section: { code: string; title: string; url: string; description: string; icon?: string };
+    section: { code: string; title: string; url: string; description: string; icon: string };
     fields: SettingField[];
     active: string;
     actions: { label: string; url: string }[];
-    nav: { system: NavLink[]; plugins: NavLink[] };
+    nav: { system: NavLink[] };
 }>();
 
-// Điện thoại: một ô chọn (nhóm hệ thống trước, plugin sau — tiền tố cho biết phần).
-const mobileOptions = computed(() => [
-    ...props.nav.system.map((link) => ({ value: link.code, label: `${t('extension::admin.settings_index.system_settings')} · ${link.title}` })),
-    ...props.nav.plugins.map((link) => ({ value: link.code, label: `${t('extension::admin.settings_index.plugin_settings')} · ${link.title}` })),
-]);
+// Điện thoại: một ô chọn nhóm.
+const mobileOptions = computed(() => props.nav.system.map((link) => ({ value: link.code, label: link.title })));
 // Nút thao tác của nhóm (vd. "Gửi email thử"): POST, kết quả hiện qua toast. Lưu form trước rồi mới thử.
 const running = ref<string | null>(null);
 function runAction(url: string): void {
@@ -38,7 +35,7 @@ function runAction(url: string): void {
 }
 
 function go(code: string | null): void {
-    const link = [...props.nav.system, ...props.nav.plugins].find((item) => item.code === code);
+    const link = props.nav.system.find((item) => item.code === code);
     if (link) router.visit(link.url);
 }
 
@@ -69,18 +66,8 @@ const linkClass = (active: boolean): string =>
                         <ul class="space-y-0.5">
                             <li v-for="link in nav.system" :key="link.code">
                                 <Link :href="link.url" :class="linkClass(link.code === active)" :aria-current="link.code === active ? 'page' : undefined">
-                                    <SettingGroupIcon :name="link.icon ?? 'other'" />
+                                    <SettingGroupIcon :name="link.icon" />
                                     {{ link.title }}
-                                </Link>
-                            </li>
-                        </ul>
-                    </div>
-                    <div v-if="nav.plugins.length">
-                        <p class="mb-1 px-3 text-xs font-semibold uppercase tracking-wide text-slate-400">{{ t('extension::admin.settings_index.plugin_settings') }}</p>
-                        <ul class="max-h-[50vh] space-y-0.5 overflow-y-auto">
-                            <li v-for="link in nav.plugins" :key="link.code">
-                                <Link :href="link.url" :class="linkClass(link.code === active)" :aria-current="link.code === active ? 'page' : undefined">
-                                    <span class="truncate">{{ link.title }}</span>
                                 </Link>
                             </li>
                         </ul>
@@ -105,7 +92,7 @@ const linkClass = (active: boolean): string =>
                         </button>
                     </div>
                 </div>
-                <!-- key: phòng khi chuyển trang giữ state (preserveState) — form luôn theo nhóm/plugin đang mở. -->
+                <!-- key: phòng khi chuyển trang giữ state (preserveState) — form luôn theo nhóm đang mở. -->
                 <SettingsForm :key="active" :action="action" :namespace="namespace" :fields="fields" />
             </div>
         </div>

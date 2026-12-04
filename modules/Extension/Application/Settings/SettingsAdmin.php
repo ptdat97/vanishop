@@ -60,22 +60,6 @@ final class SettingsAdmin
     }
 
     /**
-     * Số cấu hình và số mục đã đặt khác mặc định của một namespace (thẻ plugin).
-     *
-     * @return array{count: int, customized: int}
-     */
-    public function summary(string $namespace): array
-    {
-        $explicit = $this->settings->explicit($namespace);
-        $definitions = $this->settings->definitions($namespace);
-
-        return [
-            'count' => count($definitions),
-            'customized' => count(array_filter($definitions, fn (SettingDefinition $definition): bool => array_key_exists($definition->key, $explicit))),
-        ];
-    }
-
-    /**
      * Namespace của plugin có cấu hình (không gồm `core`).
      *
      * @return list<string>
@@ -83,6 +67,16 @@ final class SettingsAdmin
     public function pluginNamespaces(): array
     {
         return array_values(array_filter($this->namespaces(), fn (string $namespace): bool => $namespace !== 'core'));
+    }
+
+    /**
+     * Plugin có cấu hình mà người dùng hiện tại sửa được.
+     *
+     * @return list<string>
+     */
+    public function configurablePlugins(): array
+    {
+        return array_values(array_filter($this->pluginNamespaces(), fn (string $namespace): bool => $this->canManage($namespace)));
     }
 
     /**
@@ -135,7 +129,7 @@ final class SettingsAdmin
         return Gate::allows(SettingPermissions::ALL);
     }
 
-    /** Có ít nhất một nhóm hoặc một plugin sửa được (menu Cài đặt). */
+    /** Có ít nhất một nhóm Cài đặt hệ thống sửa được (menu Cài đặt). Cấu hình plugin mở từ trang plugin. */
     public function canOpenAny(): bool
     {
         foreach ($this->systemGroups() as $group) {
@@ -144,7 +138,7 @@ final class SettingsAdmin
             }
         }
 
-        return array_filter($this->pluginNamespaces(), fn (string $namespace): bool => $this->canManage($namespace)) !== [];
+        return false;
     }
 
     /**

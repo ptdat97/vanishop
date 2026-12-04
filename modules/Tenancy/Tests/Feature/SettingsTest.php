@@ -126,7 +126,7 @@ it('Admin → Cài đặt: form (lựa chọn lấy từ extension point), lưu/
             && collect($groups)->firstWhere('code', 'system:sales')['url'] === route('admin.settings.system', 'sales')
             && collect($groups)->firstWhere('code', 'system:sales')['count'] === 10
             && ! array_key_exists('fields', collect($groups)->first()))
-        ->where('plugins', fn (mixed $plugins) => ! collect($plugins)->contains('namespace', 'core')));
+        ->missing('plugins'));
 
     // `core` không còn là một trang dài: mở nhóm đầu; mỗi nhóm chỉ có cấu hình của nhóm đó.
     $this->get('/admin/settings/core')->assertRedirect(route('admin.settings.system', 'store'));
@@ -148,11 +148,7 @@ it('Admin → Cài đặt: form (lựa chọn lấy từ extension point), lưu/
     $this->put('/admin/settings', ['namespace' => 'core', 'values' => ['khong.co' => 'x']])->assertSessionHasErrors();
 
     $this->put('/admin/settings', ['namespace' => 'test', 'values' => ['api_key' => 'bi-mat']])->assertSessionHasNoErrors();
-    $this->get('/admin/settings')->assertInertia(fn (Assert $page) => $page->where('plugins', fn (mixed $plugins) => collect($plugins)->firstWhere('namespace', 'test')['customized'] === 1));
-    $this->get('/admin/settings/test')->assertInertia(fn (Assert $page) => $page
-        ->where('active', 'plugin:test')
-        ->where('fields', fn (mixed $fields) => collect($fields)->firstWhere('key', 'api_key')['value'] === null
-            && collect($fields)->firstWhere('key', 'api_key')['is_set'] === true));
+    $this->get('/admin/settings/test')->assertRedirect(route('admin.plugins.settings', 'test'));
     $this->get('/admin/settings/unknown')->assertNotFound();
     $this->put('/admin/settings', ['namespace' => 'test', 'values' => ['api_key' => '']])->assertSessionHasNoErrors();
     expect(app(Settings::class)->get('test', 'api_key'))->toBe('bi-mat'); // secret rỗng = giữ nguyên

@@ -2,6 +2,7 @@
 
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
+use Modules\Extension\Application\Settings\SettingsAdmin;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Notification\Application\Mail\MailSettings;
 use Modules\Tenancy\Contracts\Data\SettingDefinition;
@@ -23,7 +24,7 @@ it('chỉ settings.seo: thấy và sửa đúng nhóm SEO; nhóm khác, plugin, 
     ($this->as)(['settings.seo']);
 
     $this->get('/admin/settings')->assertOk()->assertInertia(fn (Assert $page) => $page
-        ->where('system', fn (mixed $groups) => collect($groups)->pluck('code')->all() === ['system:seo'])->where('plugins', []));
+        ->where('system', fn (mixed $groups) => collect($groups)->pluck('code')->all() === ['system:seo'])->missing('plugins'));
     $this->get('/admin/settings/core')->assertRedirect(route('admin.settings.system', 'seo'));
     $this->get('/admin/settings/system/seo')->assertOk()->assertInertia(fn (Assert $page) => $page->where('nav.system', fn (mixed $links) => count($links) === 1));
     $this->get('/admin/settings/system/sales')->assertForbidden();
@@ -45,9 +46,11 @@ it('chỉ settings.seo: thấy và sửa đúng nhóm SEO; nhóm khác, plugin, 
 it('quyền cài đặt của plugin: sửa ô thường được; ô bí mật chỉ settings.manage (giao diện khoá ô)', function () {
     ($this->as)(['settings.plugin.test.plugin']);
 
-    $this->get('/admin/settings')->assertInertia(fn (Assert $page) => $page->where('system', [])->where('plugins.0.namespace', 'test.plugin'));
-    $this->get('/admin/settings/test.plugin')->assertOk()->assertInertia(fn (Assert $page) => $page
-        ->where('fields', fn (mixed $fields) => collect($fields)->firstWhere('key', 'api_key')['editable'] === false && collect($fields)->firstWhere('key', 'pixel_id')['editable'] === true));
+    // Cấu hình plugin chỉ ở trang riêng của plugin: không có nhóm hệ thống nào → không mở được Admin → Cài đặt.
+    $this->get('/admin/settings')->assertForbidden();
+    $this->get('/admin/settings/test.plugin')->assertRedirect(route('admin.plugins.settings', 'test.plugin'));
+    $fields = collect(app(SettingsAdmin::class)->form('test.plugin'));
+    expect($fields->firstWhere('key', 'api_key')['editable'])->toBeFalse()->and($fields->firstWhere('key', 'pixel_id')['editable'])->toBeTrue();
     $this->put('/admin/settings', ['namespace' => 'test.plugin', 'values' => ['pixel_id' => '123']])->assertSessionHasNoErrors();
     $this->put('/admin/settings', ['namespace' => 'test.plugin', 'values' => ['api_key' => 'bi-mat']])->assertForbidden();
     // Ô bí mật để trống = giữ nguyên: form gửi cả ô khoá vẫn lưu được ô thường.
@@ -57,6 +60,8 @@ it('quyền cài đặt của plugin: sửa ô thường được; ô bí mật 
     ($this->as)(['settings.manage']);
     $this->put('/admin/settings', ['namespace' => 'test.plugin', 'values' => ['api_key' => 'bi-mat']])->assertSessionHasNoErrors();
     expect(app(Settings::class)->get('test.plugin', 'api_key'))->toBe('bi-mat');
+    $apiKey = collect(app(SettingsAdmin::class)->form('test.plugin'))->firstWhere('key', 'api_key');
+    expect($apiKey['value'])->toBeNull()->and($apiKey['is_set'])->toBeTrue(); // secret không gửi xuống form
 });
 
 it('Email gửi đi: settings.mail sửa máy chủ và gửi thử được, mật khẩu SMTP chỉ settings.manage; settings.manage làm được hết', function () {
@@ -70,5 +75,5 @@ it('Email gửi đi: settings.mail sửa máy chủ và gửi thử được, m�
 
     ($this->as)(['settings.manage']);
     $this->put('/admin/settings', ['namespace' => 'core', 'values' => [MailSettings::PASSWORD => 'x', 'tax.calculator' => null]])->assertSessionHasNoErrors();
-    $this->get('/admin/settings/test.plugin')->assertOk();
+    $this->get('/admin/settings/test.plugin')->assertRedirect(route('admin.plugins.settings', 'test.plugin'));
 });

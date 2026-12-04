@@ -201,8 +201,9 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
         $navigation->group('system', 'extension::texts.extension_service_provider.system', 800);
         $navigation->add('dashboard', 'extension::texts.extension_service_provider.overview', 'admin.dashboard', 'admin.access', 0);
         $navigation->add('reports', 'extension::texts.extension_service_provider.reports', 'admin.reports.index', 'admin.access', 500, when: fn (): bool => $this->app->make(Reports::class)->visible() !== []);
-        $navigation->add('plugins', 'Plugin', 'admin.plugins.index', 'extension.plugins.view', 810);
-        // Hiện khi có quyền sửa ít nhất một nhóm cài đặt hoặc một plugin.
+        // Hiện khi xem được danh sách plugin, hoặc chỉ có quyền cấu hình một vài plugin (thấy riêng các plugin đó).
+        $navigation->add('plugins', 'Plugin', 'admin.plugins.index', 'admin.access', 810, when: fn (): bool => Gate::allows('extension.plugins.view') || $this->app->make(SettingsAdmin::class)->configurablePlugins() !== []);
+        // Hiện khi có quyền sửa ít nhất một nhóm Cài đặt hệ thống.
         $navigation->add('settings', 'extension::texts.extension_service_provider.settings', 'admin.settings.index', 'admin.access', 840, when: fn (): bool => $this->app->make(SettingsAdmin::class)->canOpenAny(), group: 'system');
 
         $this->loadAdminRoutes($this->modulePath('Http/routes/admin.php'));

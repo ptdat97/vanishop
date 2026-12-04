@@ -24,13 +24,15 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Admin → Plugin (plugin-system §5b): danh sách, chi tiết, cài/bật/tắt/gỡ/nâng cấp và cấu hình riêng từng plugin.
- * Thao tác gọi PluginManager — cùng kiểm tra và audit với `vani:plugin:*`.
+ * Thao tác gọi PluginManager — cùng kiểm tra và audit với `vani:plugin:*`. Người chỉ có quyền cấu hình plugin
+ * (`settings.plugin.<id>`, không có `extension.plugins.view`) chỉ xem danh sách/chi tiết các plugin đó.
  */
 final class PluginController
 {
-    public function index(PluginOverview $overview, ManifestRepository $manifests): Response
+    public function index(PluginOverview $overview, ManifestRepository $manifests, SettingsAdmin $settings): Response
     {
-        Gate::authorize('extension.plugins.view');
+        $visible = $this->visiblePlugins($settings);
+        $rows = $overview->rows(app()->getLocale());
 
         return Inertia::render('Extension::Plugins/Index', [
             'baseUrl' => route('admin.plugins.index'),
@@ -38,9 +40,9 @@ final class PluginController
             'bulkLimit' => BulkPluginOperations::MAX_SELECTION,
             'canManage' => Gate::allows('extension.plugins.manage'),
             'labels' => __('extension::labels'),
-            'plugins' => $overview->rows(app()->getLocale()),
+            'plugins' => $visible === null ? $rows : array_values(array_filter($rows, fn (array $row): bool => in_array($row['id'], $visible, true))),
             'kinds' => PluginManifest::KINDS,
-            'invalid' => array_values($manifests->invalid()),
+            'invalid' => $visible === null ? array_values($manifests->invalid()) : [],
         ]);
     }
 
@@ -63,7 +65,7 @@ final class PluginController
 
     public function show(string $plugin, PluginOverview $overview, SettingsAdmin $settings): Response
     {
-        Gate::authorize('extension.plugins.view');
+        $this->authorizeView($plugin, $settings);
         $detail = $overview->detail($plugin, app()->getLocale());
         abort_if($detail === null, 404);
 
@@ -79,9 +81,9 @@ final class PluginController
     /**
      * Icon khai báo trong manifest. SVG có thể chứa script → chặn mọi tài nguyên/script bằng CSP; Admin chỉ hiển thị qua <img>.
      */
-    public function icon(string $plugin, ManifestRepository $manifests): BinaryFileResponse
+    public function icon(string $plugin, ManifestRepository $manifests, SettingsAdmin $settings): BinaryFileResponse
     {
-        Gate::authorize('extension.plugins.view');
+        $this->authorizeView($plugin, $settings);
         $path = $manifests->find($plugin)?->iconPath();
         abort_if($path === null || filesize($path) > 262_144, 404);
 
@@ -165,6 +167,28 @@ final class PluginController
         $admin->save($plugin, $values);
 
         return back()->with('success', __('extension::texts.plugin_controller.settings_saved'));
+    }
+
+    /**
+     * Plugin người dùng được xem: null = tất cả (`extension.plugins.view`), ngược lại các plugin họ cấu hình được.
+     *
+     * @return list<string>|null
+     */
+    private function visiblePlugins(SettingsAdmin $settings): ?array
+    {
+        if (Gate::allows('extension.plugins.view')) {
+            return null;
+        }
+        $configurable = $settings->configurablePlugins();
+        abort_if($configurable === [], 403);
+
+        return $configurable;
+    }
+
+    private function authorizeView(string $plugin, SettingsAdmin $settings): void
+    {
+        $visible = $this->visiblePlugins($settings);
+        abort_unless($visible === null || in_array($plugin, $visible, true), 403);
     }
 
     private function run(Closure $operation, string $success, bool $redirectToIndex = false): RedirectResponse

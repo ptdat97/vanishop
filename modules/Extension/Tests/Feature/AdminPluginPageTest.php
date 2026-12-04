@@ -10,6 +10,7 @@ use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Domain\Plugin\PluginStatus;
 use Modules\Extension\Persistence\Models\PluginRecord;
 use Modules\Extension\Tests\Fixtures\FixturePlugins;
+use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Identity\Persistence\Models\AuditLog;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Tenancy\Contracts\Data\SettingDefinition;
@@ -228,19 +229,32 @@ describe('quản lý plugin trên Admin', function () {
         app(Settings::class)->define(new SettingDefinition('fixture.greeting', 'greeting', 'Lời chào', default: 'xin chào'));
 
         $this->get('/admin/plugins')->assertInertia(fn (Assert $page) => $page->where('plugins.3.has_settings', true));
-        $this->get('/admin/settings')->assertInertia(fn (Assert $page) => $page
-            ->where('plugins', fn (mixed $cards) => collect($cards)->contains(fn (array $card): bool => $card['namespace'] === 'fixture.greeting'
-                && $card['title'] === 'fixture.greeting'
-                && $card['url'] === route('admin.settings.show', 'fixture.greeting')
-                && $card['count'] === 1
-                && ! array_key_exists('fields', $card))));
-        $this->get('/admin/settings/fixture.greeting')->assertOk()->assertInertia(fn (Assert $page) => $page
-            ->component('Extension::Settings/Show')->where('fields.0.key', 'greeting')->where('fields.0.effective', 'xin chào'));
+        // Admin → Cài đặt không lặp lại cấu hình plugin; link cũ chuyển sang trang riêng của plugin.
+        $this->get('/admin/settings')->assertInertia(fn (Assert $page) => $page->missing('plugins'));
+        $this->get('/admin/settings/fixture.greeting')->assertRedirect(route('admin.plugins.settings', 'fixture.greeting'));
         $this->get('/admin/plugins/fixture.greeting/settings')->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('Extension::Plugins/Settings')->where('fields.0.key', 'greeting')->where('fields.0.effective', 'xin chào'));
         $this->put('/admin/plugins/fixture.greeting/settings', ['values' => ['greeting' => 'chào bạn']])->assertSessionHas('success');
 
         expect(app(Settings::class)->get('fixture.greeting', 'greeting'))->toBe('chào bạn');
         $this->get('/admin/plugins/fixture.base/settings')->assertNotFound();
+    });
+
+    it('chỉ có quyền cấu hình một plugin: thấy menu Plugin, danh sách/chi tiết chỉ gồm plugin đó, không có thao tác', function () {
+        app(Settings::class)->define(new SettingDefinition('fixture.greeting', 'greeting', 'Lời chào', default: 'xin chào'));
+        app(PermissionRegistry::class)->register('settings.plugin.fixture.greeting', 'extension::texts.permissions.plugin_settings', params: ['plugin' => 'fixture.greeting']);
+        $configurer = StaffUser::factory()->withPermissions(['admin.access', 'settings.plugin.fixture.greeting'])->create();
+        $this->actingAs($configurer, 'staff');
+
+        expect(collect($this->get('/admin')->viewData('page')['props']['navigation'])->pluck('key')->all())->toContain('plugins');
+        $this->get('/admin/plugins')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->where('plugins', fn (mixed $plugins) => collect($plugins)->pluck('id')->all() === ['fixture.greeting'])
+            ->where('invalid', [])
+            ->where('canManage', false));
+        $this->get('/admin/plugins/fixture.greeting')->assertOk()->assertInertia(fn (Assert $page) => $page->where('canConfigure', true)->where('canManage', false));
+        $this->get('/admin/plugins/fixture.greeting/icon')->assertOk();
+        $this->get('/admin/plugins/fixture.base')->assertForbidden();
+        $this->get('/admin/plugins/fixture.greeting/settings')->assertOk();
+        $this->post('/admin/plugins/fixture.greeting/install')->assertForbidden();
     });
 });
