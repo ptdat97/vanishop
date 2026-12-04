@@ -5,7 +5,7 @@ Microkernel thương mại Laravel cho **một cửa hàng thời trang** tại 
 ## Bắt buộc
 
 - **Quy trình** phân tích → kế hoạch → triển khai → kiểm thử → báo cáo: [.ai/workflows/development.md](.ai/workflows/development.md).
-- **Ranh giới**: giữa module chỉ qua `Contracts/` và `Events/`; `Domain/` không dùng framework; controller không query; Core không biết plugin; plugin chỉ dùng class `#[PluginApi]`. Bảng luật → test: [.ai/architecture/boundaries.md](.ai/architecture/boundaries.md). Luật gốc R1–R38: [docs/01-principles/architecture-rules.md](docs/01-principles/architecture-rules.md).
+- **Ranh giới**: giữa module chỉ qua `Contracts/` và `Events/`; `Domain/` không dùng framework; controller không query; Core không biết plugin; plugin chỉ dùng class `#[PluginApi]`. Bảng luật → test: [.ai/architecture/boundaries.md](.ai/architecture/boundaries.md). Luật gốc R1–R39: [docs/01-principles/architecture-rules.md](docs/01-principles/architecture-rules.md).
 - **Hợp đồng** (`#[PluginApi]`, Contracts, Events, hooks, Storefront/Integration API, plugin) bị khoá bằng snapshot trong `tests/Architecture`; đổi phải tăng version + ghi CHANGELOG: [.ai/workflows/contract-changes.md](.ai/workflows/contract-changes.md).
 - **Thiếu extension point**: dừng, đề xuất sửa Core và chờ duyệt ([plugin-system §10a](docs/05-plugin/plugin-system.md#10a-thiếu-điểm-mở-rộng--đề-xuất-sửa-core)). Không vòng qua.
 - **Viết theo code thật**, không theo [coding-conventions](docs/01-principles/coding-conventions.md) (*Designed*, đã lệch): không `Application/Commands|Queries`, không API Resource — [.ai/conventions/backend.md](.ai/conventions/backend.md). Tái sử dụng trước khi viết mới: [.ai/conventions/reuse.md](.ai/conventions/reuse.md).
