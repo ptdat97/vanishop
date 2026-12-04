@@ -16,6 +16,7 @@
         </testsuite>
         <testsuite name="Plugins">
             <directory>custom/plugin/*/Tests</directory>
+            <directory>tests/Plugins</directory>
         </testsuite>
         <testsuite name="Architecture">
             <directory>tests/Architecture</directory>
