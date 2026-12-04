@@ -118,20 +118,22 @@
                         },
                         "instructions": {
                             "type": [
-                                "string",
                                 "object",
-                                "array",
                                 "null"
-                            ]
+                            ],
+                            "description": "Thông tin khách cần làm theo (chuyển khoản thủ công): khoá → giá trị hiển thị; null khi không có.",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
                         }
                     }
                 },
                 "error": {
                     "type": [
                         "string",
-                        "object",
                         "null"
-                    ]
+                    ],
+                    "description": "Lỗi khi khởi tạo với cổng (đơn vẫn được tạo); null khi không lỗi."
                 },
                 "retryable": {
                     "type": "boolean"

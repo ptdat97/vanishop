@@ -16,7 +16,11 @@
             "type": "string"
         },
         "slugs": {
-            "type": "object"
+            "type": "object",
+            "description": "Slug theo ngôn ngữ: mã ngôn ngữ → slug (để dựng hreflang).",
+            "additionalProperties": {
+                "type": "string"
+            }
         },
         "locales": {
             "type": "array",
@@ -58,6 +62,9 @@
         },
         "children": {
             "type": "array",
+            "items": {
+                "$ref": "category.v1.json"
+            },
             "description": "Danh mục con, cùng hình dạng."
         }
     },

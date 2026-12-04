@@ -1,4 +1,4 @@
-Storefront API v1 — VaniShop 0.5.153
+Storefront API v1 — VaniShop 0.5.154
 GET /address/provinces security[]
   200
     $: object
@@ -412,6 +412,9 @@ POST /carts security[none,customerBearer,firstPartySession]
     $.data.lines[].line_total.currency: string
     $.data.lines[].line_total.formatted: string
     $.data.lines[].options: object|array optional
+    $.data.lines[].options[]: any
+    $.data.lines[].options{}: object
+    $.data.lines[].options{}{}: string|integer|number|boolean|null
     $.data.lines[].price_when_added: object|null optional
     $.data.lines[].price_when_added.amount: integer
     $.data.lines[].price_when_added.currency: string
@@ -480,6 +483,9 @@ GET /carts/{cart} security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].line_total.currency: string
     $.data.lines[].line_total.formatted: string
     $.data.lines[].options: object|array optional
+    $.data.lines[].options[]: any
+    $.data.lines[].options{}: object
+    $.data.lines[].options{}{}: string|integer|number|boolean|null
     $.data.lines[].price_when_added: object|null optional
     $.data.lines[].price_when_added.amount: integer
     $.data.lines[].price_when_added.currency: string
@@ -560,6 +566,9 @@ POST /carts/{cart}/lines security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].line_total.currency: string
     $.data.lines[].line_total.formatted: string
     $.data.lines[].options: object|array optional
+    $.data.lines[].options[]: any
+    $.data.lines[].options{}: object
+    $.data.lines[].options{}{}: string|integer|number|boolean|null
     $.data.lines[].price_when_added: object|null optional
     $.data.lines[].price_when_added.amount: integer
     $.data.lines[].price_when_added.currency: string
@@ -654,6 +663,9 @@ DELETE /carts/{cart}/lines/{line} security[cartToken,customerBearer,firstPartySe
     $.data.lines[].line_total.currency: string
     $.data.lines[].line_total.formatted: string
     $.data.lines[].options: object|array optional
+    $.data.lines[].options[]: any
+    $.data.lines[].options{}: object
+    $.data.lines[].options{}{}: string|integer|number|boolean|null
     $.data.lines[].price_when_added: object|null optional
     $.data.lines[].price_when_added.amount: integer
     $.data.lines[].price_when_added.currency: string
@@ -734,6 +746,9 @@ PATCH /carts/{cart}/lines/{line} security[cartToken,customerBearer,firstPartySes
     $.data.lines[].line_total.currency: string
     $.data.lines[].line_total.formatted: string
     $.data.lines[].options: object|array optional
+    $.data.lines[].options[]: any
+    $.data.lines[].options{}: object
+    $.data.lines[].options{}{}: string|integer|number|boolean|null
     $.data.lines[].price_when_added: object|null optional
     $.data.lines[].price_when_added.amount: integer
     $.data.lines[].price_when_added.currency: string
@@ -828,6 +843,9 @@ PUT /carts/{cart}/selection security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].line_total.currency: string
     $.data.lines[].line_total.formatted: string
     $.data.lines[].options: object|array optional
+    $.data.lines[].options[]: any
+    $.data.lines[].options{}: object
+    $.data.lines[].options{}{}: string|integer|number|boolean|null
     $.data.lines[].price_when_added: object|null optional
     $.data.lines[].price_when_added.amount: integer
     $.data.lines[].price_when_added.currency: string
@@ -915,6 +933,9 @@ PUT /carts/{cart}/vouchers security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].line_total.currency: string
     $.data.lines[].line_total.formatted: string
     $.data.lines[].options: object|array optional
+    $.data.lines[].options[]: any
+    $.data.lines[].options{}: object
+    $.data.lines[].options{}{}: string|integer|number|boolean|null
     $.data.lines[].price_when_added: object|null optional
     $.data.lines[].price_when_added.amount: integer
     $.data.lines[].price_when_added.currency: string
@@ -992,6 +1013,7 @@ GET /categories security[]
     $.data: array
     $.data[]: object
     $.data[].children: array
+    $.data[].children[]: → category.v1.json (đệ quy)
     $.data[].description: string|null optional
     $.data[].id: integer
     $.data[].image_url: string|null optional
@@ -1002,6 +1024,7 @@ GET /categories security[]
     $.data[].name: string|null
     $.data[].slug: string
     $.data[].slugs: object optional
+    $.data[].slugs{}: string
   429
     $: object closed
     $.error: object closed
@@ -1014,6 +1037,7 @@ GET /categories/{slug} security[]
     $: object
     $.data: object
     $.data.children: array
+    $.data.children[]: → category.v1.json (đệ quy)
     $.data.description: string|null optional
     $.data.id: integer
     $.data.image_url: string|null optional
@@ -1024,6 +1048,7 @@ GET /categories/{slug} security[]
     $.data.name: string|null
     $.data.slug: string
     $.data.slugs: object optional
+    $.data.slugs{}: string
   404
     $: object closed
     $.error: object closed
@@ -1049,14 +1074,15 @@ POST /checkout/{cart}/orders security[cartToken,customerBearer,firstPartySession
     $.data.order_status: string
     $.data.payment: object|null optional
     $.data.payment.action: object
-    $.data.payment.action.instructions: string|object|array|null optional
+    $.data.payment.action.instructions: object|null optional
+    $.data.payment.action.instructions{}: string
     $.data.payment.action.qr: string|null optional
     $.data.payment.action.type: string
     $.data.payment.action.url: string|null optional
     $.data.payment.amount: object
     $.data.payment.amount.amount: integer
     $.data.payment.amount.currency: string
-    $.data.payment.error: string|object|null optional
+    $.data.payment.error: string|null optional
     $.data.payment.expires_at: string|null (date-time) optional
     $.data.payment.id: string
     $.data.payment.method: string
@@ -1240,6 +1266,7 @@ GET /collections/{slug} security[none,customerBearer,firstPartySession]
     $.data.name: string
     $.data.slug: string
     $.data.slugs: object
+    $.data.slugs{}: string
   404
     $: object closed
     $.error: object closed
@@ -1475,6 +1502,9 @@ GET /me/cart security[customerBearer,firstPartySession]
     $.data.lines[].line_total.currency: string
     $.data.lines[].line_total.formatted: string
     $.data.lines[].options: object|array optional
+    $.data.lines[].options[]: any
+    $.data.lines[].options{}: object
+    $.data.lines[].options{}{}: string|integer|number|boolean|null
     $.data.lines[].price_when_added: object|null optional
     $.data.lines[].price_when_added.amount: integer
     $.data.lines[].price_when_added.currency: string
@@ -1801,9 +1831,13 @@ GET /me/orders security[customerBearer,firstPartySession]
     $.data[].returnable: object
     $.data[].returnable.deadline: string|null (date-time)
     $.data[].returnable.lines: object
+    $.data[].returnable.lines{}: integer
     $.data[].returns: array
     $.data[].returns[]: object
     $.data[].returns[].attachments: array optional
+    $.data[].returns[].attachments[]: object
+    $.data[].returns[].attachments[].id: integer
+    $.data[].returns[].attachments[].url: string
     $.data[].returns[].can_add_photos: boolean optional
     $.data[].returns[].created_at: string (date-time) optional
     $.data[].returns[].id: string
@@ -1825,6 +1859,10 @@ GET /me/orders security[customerBearer,firstPartySession]
     $.data[].shipments[]: object
     $.data[].shipments[].carrier: string
     $.data[].shipments[].events: array optional
+    $.data[].shipments[].events[]: object
+    $.data[].shipments[].events[].at: string (date-time)
+    $.data[].shipments[].events[].description: string|null
+    $.data[].shipments[].events[].status: string
     $.data[].shipments[].service: string|null optional
     $.data[].shipments[].status: string
     $.data[].shipments[].tracking_number: string|null optional
@@ -1972,9 +2010,13 @@ GET /me/orders/{order} security[customerBearer,firstPartySession]
     $.data.returnable: object
     $.data.returnable.deadline: string|null (date-time)
     $.data.returnable.lines: object
+    $.data.returnable.lines{}: integer
     $.data.returns: array
     $.data.returns[]: object
     $.data.returns[].attachments: array optional
+    $.data.returns[].attachments[]: object
+    $.data.returns[].attachments[].id: integer
+    $.data.returns[].attachments[].url: string
     $.data.returns[].can_add_photos: boolean optional
     $.data.returns[].created_at: string (date-time) optional
     $.data.returns[].id: string
@@ -1996,6 +2038,10 @@ GET /me/orders/{order} security[customerBearer,firstPartySession]
     $.data.shipments[]: object
     $.data.shipments[].carrier: string
     $.data.shipments[].events: array optional
+    $.data.shipments[].events[]: object
+    $.data.shipments[].events[].at: string (date-time)
+    $.data.shipments[].events[].description: string|null
+    $.data.shipments[].events[].status: string
     $.data.shipments[].service: string|null optional
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
@@ -2139,9 +2185,13 @@ POST /me/orders/{order}/cancel security[customerBearer,firstPartySession]
     $.data.returnable: object
     $.data.returnable.deadline: string|null (date-time)
     $.data.returnable.lines: object
+    $.data.returnable.lines{}: integer
     $.data.returns: array
     $.data.returns[]: object
     $.data.returns[].attachments: array optional
+    $.data.returns[].attachments[]: object
+    $.data.returns[].attachments[].id: integer
+    $.data.returns[].attachments[].url: string
     $.data.returns[].can_add_photos: boolean optional
     $.data.returns[].created_at: string (date-time) optional
     $.data.returns[].id: string
@@ -2163,6 +2213,10 @@ POST /me/orders/{order}/cancel security[customerBearer,firstPartySession]
     $.data.shipments[]: object
     $.data.shipments[].carrier: string
     $.data.shipments[].events: array optional
+    $.data.shipments[].events[]: object
+    $.data.shipments[].events[].at: string (date-time)
+    $.data.shipments[].events[].description: string|null
+    $.data.shipments[].events[].status: string
     $.data.shipments[].service: string|null optional
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
@@ -2398,9 +2452,13 @@ GET /orders/track security[]
     $.data.returnable: object
     $.data.returnable.deadline: string|null (date-time)
     $.data.returnable.lines: object
+    $.data.returnable.lines{}: integer
     $.data.returns: array
     $.data.returns[]: object
     $.data.returns[].attachments: array optional
+    $.data.returns[].attachments[]: object
+    $.data.returns[].attachments[].id: integer
+    $.data.returns[].attachments[].url: string
     $.data.returns[].can_add_photos: boolean optional
     $.data.returns[].created_at: string (date-time) optional
     $.data.returns[].id: string
@@ -2422,6 +2480,10 @@ GET /orders/track security[]
     $.data.shipments[]: object
     $.data.shipments[].carrier: string
     $.data.shipments[].events: array optional
+    $.data.shipments[].events[]: object
+    $.data.shipments[].events[].at: string (date-time)
+    $.data.shipments[].events[].description: string|null
+    $.data.shipments[].events[].status: string
     $.data.shipments[].service: string|null optional
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
@@ -2565,9 +2627,13 @@ GET /orders/{order} security[orderToken,customerBearer,firstPartySession]
     $.data.returnable: object
     $.data.returnable.deadline: string|null (date-time)
     $.data.returnable.lines: object
+    $.data.returnable.lines{}: integer
     $.data.returns: array
     $.data.returns[]: object
     $.data.returns[].attachments: array optional
+    $.data.returns[].attachments[]: object
+    $.data.returns[].attachments[].id: integer
+    $.data.returns[].attachments[].url: string
     $.data.returns[].can_add_photos: boolean optional
     $.data.returns[].created_at: string (date-time) optional
     $.data.returns[].id: string
@@ -2589,6 +2655,10 @@ GET /orders/{order} security[orderToken,customerBearer,firstPartySession]
     $.data.shipments[]: object
     $.data.shipments[].carrier: string
     $.data.shipments[].events: array optional
+    $.data.shipments[].events[]: object
+    $.data.shipments[].events[].at: string (date-time)
+    $.data.shipments[].events[].description: string|null
+    $.data.shipments[].events[].status: string
     $.data.shipments[].service: string|null optional
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
@@ -2725,9 +2795,13 @@ POST /orders/{order}/cancel security[orderToken,customerBearer,firstPartySession
     $.data.returnable: object
     $.data.returnable.deadline: string|null (date-time)
     $.data.returnable.lines: object
+    $.data.returnable.lines{}: integer
     $.data.returns: array
     $.data.returns[]: object
     $.data.returns[].attachments: array optional
+    $.data.returns[].attachments[]: object
+    $.data.returns[].attachments[].id: integer
+    $.data.returns[].attachments[].url: string
     $.data.returns[].can_add_photos: boolean optional
     $.data.returns[].created_at: string (date-time) optional
     $.data.returns[].id: string
@@ -2749,6 +2823,10 @@ POST /orders/{order}/cancel security[orderToken,customerBearer,firstPartySession
     $.data.shipments[]: object
     $.data.shipments[].carrier: string
     $.data.shipments[].events: array optional
+    $.data.shipments[].events[]: object
+    $.data.shipments[].events[].at: string (date-time)
+    $.data.shipments[].events[].description: string|null
+    $.data.shipments[].events[].status: string
     $.data.shipments[].service: string|null optional
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
@@ -2819,14 +2897,15 @@ POST /orders/{order}/payment/retry security[orderToken,customerBearer,firstParty
     $: object
     $.data: object
     $.data.action: object
-    $.data.action.instructions: string|object|array|null optional
+    $.data.action.instructions: object|null optional
+    $.data.action.instructions{}: string
     $.data.action.qr: string|null optional
     $.data.action.type: string
     $.data.action.url: string|null optional
     $.data.amount: object
     $.data.amount.amount: integer
     $.data.amount.currency: string
-    $.data.error: string|object|null optional
+    $.data.error: string|null optional
     $.data.expires_at: string|null (date-time) optional
     $.data.id: string
     $.data.method: string
@@ -2948,9 +3027,13 @@ POST /orders/{order}/received security[orderToken,customerBearer,firstPartySessi
     $.data.returnable: object
     $.data.returnable.deadline: string|null (date-time)
     $.data.returnable.lines: object
+    $.data.returnable.lines{}: integer
     $.data.returns: array
     $.data.returns[]: object
     $.data.returns[].attachments: array optional
+    $.data.returns[].attachments[]: object
+    $.data.returns[].attachments[].id: integer
+    $.data.returns[].attachments[].url: string
     $.data.returns[].can_add_photos: boolean optional
     $.data.returns[].created_at: string (date-time) optional
     $.data.returns[].id: string
@@ -2972,6 +3055,10 @@ POST /orders/{order}/received security[orderToken,customerBearer,firstPartySessi
     $.data.shipments[]: object
     $.data.shipments[].carrier: string
     $.data.shipments[].events: array optional
+    $.data.shipments[].events[]: object
+    $.data.shipments[].events[].at: string (date-time)
+    $.data.shipments[].events[].description: string|null
+    $.data.shipments[].events[].status: string
     $.data.shipments[].service: string|null optional
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
@@ -3122,9 +3209,13 @@ POST /orders/{order}/returns security[orderToken,customerBearer,firstPartySessio
     $.data.returnable: object
     $.data.returnable.deadline: string|null (date-time)
     $.data.returnable.lines: object
+    $.data.returnable.lines{}: integer
     $.data.returns: array
     $.data.returns[]: object
     $.data.returns[].attachments: array optional
+    $.data.returns[].attachments[]: object
+    $.data.returns[].attachments[].id: integer
+    $.data.returns[].attachments[].url: string
     $.data.returns[].can_add_photos: boolean optional
     $.data.returns[].created_at: string (date-time) optional
     $.data.returns[].id: string
@@ -3146,6 +3237,10 @@ POST /orders/{order}/returns security[orderToken,customerBearer,firstPartySessio
     $.data.shipments[]: object
     $.data.shipments[].carrier: string
     $.data.shipments[].events: array optional
+    $.data.shipments[].events[]: object
+    $.data.shipments[].events[].at: string (date-time)
+    $.data.shipments[].events[].description: string|null
+    $.data.shipments[].events[].status: string
     $.data.shipments[].service: string|null optional
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
@@ -3296,9 +3391,13 @@ POST /orders/{order}/returns/{return}/cancel security[orderToken,customerBearer,
     $.data.returnable: object
     $.data.returnable.deadline: string|null (date-time)
     $.data.returnable.lines: object
+    $.data.returnable.lines{}: integer
     $.data.returns: array
     $.data.returns[]: object
     $.data.returns[].attachments: array optional
+    $.data.returns[].attachments[]: object
+    $.data.returns[].attachments[].id: integer
+    $.data.returns[].attachments[].url: string
     $.data.returns[].can_add_photos: boolean optional
     $.data.returns[].created_at: string (date-time) optional
     $.data.returns[].id: string
@@ -3320,6 +3419,10 @@ POST /orders/{order}/returns/{return}/cancel security[orderToken,customerBearer,
     $.data.shipments[]: object
     $.data.shipments[].carrier: string
     $.data.shipments[].events: array optional
+    $.data.shipments[].events[]: object
+    $.data.shipments[].events[].at: string (date-time)
+    $.data.shipments[].events[].description: string|null
+    $.data.shipments[].events[].status: string
     $.data.shipments[].service: string|null optional
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
@@ -3463,9 +3566,13 @@ POST /orders/{order}/returns/{return}/photos security[orderToken,customerBearer,
     $.data.returnable: object
     $.data.returnable.deadline: string|null (date-time)
     $.data.returnable.lines: object
+    $.data.returnable.lines{}: integer
     $.data.returns: array
     $.data.returns[]: object
     $.data.returns[].attachments: array optional
+    $.data.returns[].attachments[]: object
+    $.data.returns[].attachments[].id: integer
+    $.data.returns[].attachments[].url: string
     $.data.returns[].can_add_photos: boolean optional
     $.data.returns[].created_at: string (date-time) optional
     $.data.returns[].id: string
@@ -3487,6 +3594,10 @@ POST /orders/{order}/returns/{return}/photos security[orderToken,customerBearer,
     $.data.shipments[]: object
     $.data.shipments[].carrier: string
     $.data.shipments[].events: array optional
+    $.data.shipments[].events[]: object
+    $.data.shipments[].events[].at: string (date-time)
+    $.data.shipments[].events[].description: string|null
+    $.data.shipments[].events[].status: string
     $.data.shipments[].service: string|null optional
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
@@ -3637,9 +3748,13 @@ POST /orders/{order}/returns/{return}/shipped security[orderToken,customerBearer
     $.data.returnable: object
     $.data.returnable.deadline: string|null (date-time)
     $.data.returnable.lines: object
+    $.data.returnable.lines{}: integer
     $.data.returns: array
     $.data.returns[]: object
     $.data.returns[].attachments: array optional
+    $.data.returns[].attachments[]: object
+    $.data.returns[].attachments[].id: integer
+    $.data.returns[].attachments[].url: string
     $.data.returns[].can_add_photos: boolean optional
     $.data.returns[].created_at: string (date-time) optional
     $.data.returns[].id: string
@@ -3661,6 +3776,10 @@ POST /orders/{order}/returns/{return}/shipped security[orderToken,customerBearer
     $.data.shipments[]: object
     $.data.shipments[].carrier: string
     $.data.shipments[].events: array optional
+    $.data.shipments[].events[]: object
+    $.data.shipments[].events[].at: string (date-time)
+    $.data.shipments[].events[].description: string|null
+    $.data.shipments[].events[].status: string
     $.data.shipments[].service: string|null optional
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
@@ -3754,14 +3873,15 @@ GET /payments/{payment} security[]
     $: object
     $.data: object
     $.data.action: object
-    $.data.action.instructions: string|object|array|null optional
+    $.data.action.instructions: object|null optional
+    $.data.action.instructions{}: string
     $.data.action.qr: string|null optional
     $.data.action.type: string
     $.data.action.url: string|null optional
     $.data.amount: object
     $.data.amount.amount: integer
     $.data.amount.currency: string
-    $.data.error: string|object|null optional
+    $.data.error: string|null optional
     $.data.expires_at: string|null (date-time) optional
     $.data.id: string
     $.data.method: string
@@ -3827,7 +3947,19 @@ GET /products security[none,customerBearer,firstPartySession]
     $.meta: object
     $.meta.facets: object|null
     $.meta.facets.attributes: array optional
+    $.meta.facets.attributes[]: object
+    $.meta.facets.attributes[].code: string
+    $.meta.facets.attributes[].name: string|null
+    $.meta.facets.attributes[].values: array
+    $.meta.facets.attributes[].values[]: object
+    $.meta.facets.attributes[].values[].code: string
+    $.meta.facets.attributes[].values[].count: integer
+    $.meta.facets.attributes[].values[].label: string|null
     $.meta.facets.brands: array optional
+    $.meta.facets.brands[]: object
+    $.meta.facets.brands[].count: integer
+    $.meta.facets.brands[].name: string
+    $.meta.facets.brands[].slug: string
     $.meta.facets.options: array optional
     $.meta.facets.options[]: object
     $.meta.facets.options[].code: string
@@ -3848,7 +3980,15 @@ GET /products security[none,customerBearer,firstPartySession]
     $.meta.filters[].key: string
     $.meta.filters[].label: string
     $.meta.filters[].options: array
+    $.meta.filters[].options[]: object
+    $.meta.filters[].options[].count: integer
+    $.meta.filters[].options[].label: string
+    $.meta.filters[].options[].swatch: string|null optional
+    $.meta.filters[].options[].value: string
     $.meta.filters[].param: string
+    $.meta.filters[].range: object optional
+    $.meta.filters[].range.max: integer
+    $.meta.filters[].range.min: integer
     $.meta.page: integer
     $.meta.per_page: integer
     $.meta.total: integer
@@ -3958,6 +4098,7 @@ GET /products/{slug} security[none,customerBearer,firstPartySession]
     $.data.purchase.min_quantity: integer
     $.data.slug: string
     $.data.slugs: object
+    $.data.slugs{}: string
     $.data.variants: array
     $.data.variants[]: object
     $.data.variants[].availability: string|null enum[in_stock,low_stock,out_of_stock,]
@@ -3985,6 +4126,14 @@ GET /products/{slug} security[none,customerBearer,firstPartySession]
     $.data.variants[].price.discount_percent: integer|null
     $.data.variants[].sku: string
     $.data.videos: array optional
+    $.data.videos[]: object
+    $.data.videos[].driver: string
+    $.data.videos[].embed_url: string
+    $.data.videos[].id: integer
+    $.data.videos[].reference: string
+    $.data.videos[].thumbnail_url: string|null
+    $.data.videos[].title: string|null
+    $.data.videos[].watch_url: string
   404
     $: object closed
     $.error: object closed

@@ -220,6 +220,39 @@ it('mọi schema OpenAPI tham chiếu tồn tại và chỉ dùng từ khoá tes
     expect($refs)->not->toBeEmpty();
 });
 
+/** Node schema được phép không mô tả phần tử, kèm lý do. */
+const STOREFRONT_SCHEMA_OPEN_NODES = [
+    'store.v1.json $.theme.settings' => 'khoá do theme.json của theme đang hoạt động khai báo (gap G10 của vanishop-nextjs)',
+];
+
+it('schema response mô tả phần tử: mọi mảng có items, mọi object có properties hoặc additionalProperties', function () {
+    $open = [];
+    $walk = function (array $schema, string $file, string $at) use (&$walk, &$open): void {
+        $types = (array) ($schema['type'] ?? []);
+        if (! isset($schema['$ref'])) {
+            if (in_array('array', $types, true) && ! array_key_exists('items', $schema)) {
+                $open[] = "{$file} {$at}";
+            }
+            if (in_array('object', $types, true) && ! isset($schema['properties']) && ! array_key_exists('additionalProperties', $schema)) {
+                $open[] = "{$file} {$at}";
+            }
+        }
+        foreach ($schema['properties'] ?? [] as $name => $property) {
+            $walk($property, $file, "{$at}.{$name}");
+        }
+        foreach (['items' => '[]', 'additionalProperties' => '{}'] as $keyword => $suffix) {
+            if (is_array($schema[$keyword] ?? null)) {
+                $walk($schema[$keyword], $file, $at.$suffix);
+            }
+        }
+    };
+    foreach (glob(base_path('docs/api/schemas/storefront/*.json')) as $file) {
+        $walk(json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR), basename($file), '$');
+    }
+
+    expect(array_values(array_diff($open, array_keys(STOREFRONT_SCHEMA_OPEN_NODES))))->toBe([]);
+});
+
 it('mọi tham số path được khai báo (in: path, required) và mọi thao tác nhận header ngôn ngữ, kênh', function () {
     $problems = [];
     foreach (storefrontOpenApi()['paths'] as $path => $operations) {

@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.154 — 2026-12-04 · Extension API 1.69.0 (không đổi)
+
+Schema response của Storefront API mô tả đủ phần tử (gap G14 do `vanishop-nextjs` phát hiện). Response không đổi.
+
+- `docs/api/schemas/storefront/`: mô tả 19 node trước chỉ ghi `array`/`object` — `products-meta` (`facets.brands`, `facets.attributes`, `filters[].options`, thêm `filters[].range` của bộ lọc giá), `product` (`videos`, `slugs`, `variants[].extensions`), `category` (`children` → `category.v1.json`, `slugs`), `cart` (`lines[].options`), `order` (`shipments[].events`, `returns[].attachments`, `returnable.lines`), `payment`/`order-placed` (`action.instructions` là map chuỗi hoặc null, `error` là chuỗi hoặc null).
+- `Tests\Support\JsonSchemaSubset`: `additionalProperties` nhận schema cho giá trị của map (trước chỉ nhận true/false).
+- `StorefrontApiContractTest`: mọi node `array` phải có `items`, mọi node `object` phải có `properties` hoặc `additionalProperties`. Ngoại lệ có lý do: `store.v1.json $.theme.settings` (theo theme.json, gap G10).
+- **Plugin cần cập nhật**: không.
+
 ## 0.5.153 — 2026-12-04 · Extension API 1.69.0 (không đổi)
 
 `GET /store` → `data.currency` theo quy ước JSON `snake_case` của Storefront API (gap G13 do `vanishop-nextjs` phát hiện, Owner duyệt 2026-12-04).

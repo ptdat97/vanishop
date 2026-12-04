@@ -392,7 +392,8 @@
                     },
                     "extensions": {
                         "type": "object",
-                        "description": "Dữ liệu theo SKU do module/plugin công bố: `<khoá nhà cung cấp>` → dữ liệu (VariantFieldProvider::storefront). Rỗng là `{}`."
+                        "description": "Dữ liệu theo SKU do module/plugin công bố: `<khoá nhà cung cấp>` → dữ liệu (VariantFieldProvider::storefront). Rỗng là `{}`.",
+                        "additionalProperties": true
                     }
                 }
             },
@@ -521,7 +522,11 @@
             ]
         },
         "slugs": {
-            "type": "object"
+            "type": "object",
+            "description": "Slug theo ngôn ngữ: mã ngôn ngữ → slug (để dựng hreflang).",
+            "additionalProperties": {
+                "type": "string"
+            }
         },
         "breadcrumb": {
             "type": "array",
@@ -567,7 +572,49 @@
             }
         },
         "videos": {
-            "type": "array"
+            "type": "array",
+            "description": "Video của driver đang bật, theo thứ tự biên tập.",
+            "items": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "driver",
+                    "reference",
+                    "title",
+                    "watch_url",
+                    "embed_url",
+                    "thumbnail_url"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "driver": {
+                        "type": "string"
+                    },
+                    "reference": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "watch_url": {
+                        "type": "string"
+                    },
+                    "embed_url": {
+                        "type": "string"
+                    },
+                    "thumbnail_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            }
         },
         "links": {
             "type": "array",

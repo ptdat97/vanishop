@@ -12,17 +12,22 @@
 */
 
 /**
- * Trải phẳng một schema (giải `$ref` tương đối) thành các dòng `đường_dẫn: kiểu [bắt buộc] [enum]`.
+ * Trải phẳng một schema (giải `$ref` tương đối) thành các dòng `đường_dẫn: kiểu [bắt buộc] [enum]`. Schema đệ quy
+ * (vd. `category.children` → `category.v1.json`) ghi một dòng `→ <file> (đệ quy)` thay vì giải tiếp.
  *
  * @param  array<string, mixed>  $schema
+ * @param  list<string>  $refs  file schema đang giải trên nhánh hiện tại
  * @return list<string>
  */
-function storefrontSchemaLines(array $schema, string $dir, string $at, bool $required = true): array
+function storefrontSchemaLines(array $schema, string $dir, string $at, bool $required = true, array $refs = []): array
 {
     if (isset($schema['$ref'])) {
-        $file = $dir.'/'.$schema['$ref'];
+        $file = (string) realpath($dir.'/'.$schema['$ref']);
+        if (in_array($file, $refs, true)) {
+            return [$at.': → '.basename($file).' (đệ quy)'.($required ? '' : ' optional')];
+        }
 
-        return storefrontSchemaLines(json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR), dirname($file), $at, $required);
+        return storefrontSchemaLines(json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR), dirname($file), $at, $required, [...$refs, $file]);
     }
 
     $line = $at.': '.implode('|', (array) ($schema['type'] ?? 'any'));
@@ -44,10 +49,13 @@ function storefrontSchemaLines(array $schema, string $dir, string $at, bool $req
     $properties = (array) ($schema['properties'] ?? []);
     ksort($properties);
     foreach ($properties as $name => $property) {
-        array_push($lines, ...storefrontSchemaLines($property, $dir, "{$at}.{$name}", in_array($name, $requiredKeys, true)));
+        array_push($lines, ...storefrontSchemaLines($property, $dir, "{$at}.{$name}", in_array($name, $requiredKeys, true), $refs));
     }
     if (is_array($schema['items'] ?? null)) {
-        array_push($lines, ...storefrontSchemaLines($schema['items'], $dir, "{$at}[]"));
+        array_push($lines, ...storefrontSchemaLines($schema['items'], $dir, "{$at}[]", true, $refs));
+    }
+    if (is_array($schema['additionalProperties'] ?? null)) {
+        array_push($lines, ...storefrontSchemaLines($schema['additionalProperties'], $dir, "{$at}{}", true, $refs));
     }
 
     return $lines;

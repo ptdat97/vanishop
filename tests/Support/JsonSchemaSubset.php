@@ -8,7 +8,7 @@ use InvalidArgumentException;
 
 /**
  * Kiểm tra dữ liệu theo tập con JSON Schema dùng trong docs/api/schemas (không thêm dependency — R25):
- * type (kể cả mảng kiểu), required, properties, additionalProperties (bool), items, enum, const, pattern, minimum,
+ * type (kể cả mảng kiểu), required, properties, additionalProperties (bool hoặc schema cho giá trị của map), items, enum, const, pattern, minimum,
  * format date-time, $ref tới file khác (đường dẫn tương đối). Từ khoá ngoài tập này → lỗi, để schema không âm thầm
  * dùng tính năng mà test không kiểm.
  */
@@ -91,6 +91,8 @@ final class JsonSchemaSubset
                     self::check($value, $schema['properties'][$key], $dir, "{$path}.{$key}", $errors);
                 } elseif (($schema['additionalProperties'] ?? true) === false) {
                     $errors[] = "{$path}: trường thừa '{$key}'";
+                } elseif (is_array($schema['additionalProperties'] ?? null)) {
+                    self::check($value, $schema['additionalProperties'], $dir, "{$path}.{$key}", $errors);
                 }
             }
         }

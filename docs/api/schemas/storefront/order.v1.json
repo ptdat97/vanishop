@@ -586,7 +586,31 @@
                         "type": "string"
                     },
                     "events": {
-                        "type": "array"
+                        "type": "array",
+                        "description": "Mốc vận chuyển, cũ trước.",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "status",
+                                "description",
+                                "at"
+                            ],
+                            "properties": {
+                                "status": {
+                                    "type": "string"
+                                },
+                                "description": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "at": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -628,7 +652,23 @@
                         ]
                     },
                     "attachments": {
-                        "type": "array"
+                        "type": "array",
+                        "description": "Ảnh đính kèm, link có chữ ký hết hạn sau 30 phút.",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "id",
+                                "url"
+                            ],
+                            "properties": {
+                                "id": {
+                                    "type": "integer"
+                                },
+                                "url": {
+                                    "type": "string"
+                                }
+                            }
+                        }
                     },
                     "can_add_photos": {
                         "type": "boolean",
@@ -696,7 +736,11 @@
             "properties": {
                 "lines": {
                     "type": "object",
-                    "description": "order_line_id → số lượng còn đổi/trả được; rỗng là `{}`."
+                    "description": "order_line_id → số lượng còn đổi/trả được; rỗng là `{}`.",
+                    "additionalProperties": {
+                        "type": "integer",
+                        "minimum": 0
+                    }
                 },
                 "deadline": {
                     "type": [
