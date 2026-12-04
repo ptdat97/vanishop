@@ -6,6 +6,17 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.146 — 2026-12-04 · Extension API 1.67.0
+
+Rà soát cơ chế mở rộng đối chiếu Lunar 2.0 (Owner duyệt 2026-12-04): mỗi việc một cơ chế, công cụ xem luồng khớp luồng chạy thật.
+
+- **Phá vỡ**: bỏ họ hook tự động `vani.event.*` (domain event → hook action, ADR-036 mục 2b — [sửa đổi](../19-adr/ADR-036-service-result-hooks.md)). Nghe domain event chỉ bằng `PluginServiceProvider::onEvent()`: cùng thời điểm (sau commit), chỉ chạy khi plugin bật, lỗi listener được ghi log và bỏ qua, nhận thêm handler dạng class (`handle($event)`).
+- **Phá vỡ**: bỏ slot `vani.admin.dashboard.cards` (card chữ trên Tổng quan; không còn listener nào). Ô số liệu/biểu đồ/bảng của plugin dùng `DashboardWidget`; hàng đợi việc dùng `vani.admin.dashboard.tasks`. Trang Tổng quan không còn prop `cards`.
+- **Phá vỡ**: `vani.admin.order.list_columns`, `order.bulk_actions`, `order.list_tools`, `order.payment_methods`, `vani.admin.product.list_columns`, `product.bulk_actions` chuyển sang `visibility: internal` — chỉ module Core góp (giá, tồn, vận đơn, nhãn cổng thanh toán). Plugin thêm cột, thao tác hàng loạt, công cụ tải file qua registry `adminColumn`/`adminAction(scope: 'bulk')`/`adminTool` (kiểm quyền, audit, ngắt mạch tập trung); plugin nghe các slot này → `HookNotPublic`. Registry chưa có liên kết theo ô (`urls`), sửa trong ô (`edit_values`) và ô nhập cho thao tác hàng loạt (`fields`) như slot — thêm khi có plugin cần. `order.sidebar`, `order.timeline`, `dashboard.tasks` giữ public.
+- `vani:flows`: bước domain event (`FlowStep::event()`, API giữa module) liệt kê plugin nghe bằng `onEvent()` — trước đây bước `vani.event.ordering.order_placed` luôn hiện "chưa có listener" dù `vani.cod` tự xác nhận đơn khi nghe `OrderPlaced`. `PluginEventListeners` là singleton, `owners($event)`.
+- Tài liệu theo code: `publishHooks()` (plugin công bố hook, tham chiếu `vani.bundles`) và `adminLink()` vào danh mục; bỏ khỏi danh mục registry `adminApiRoutes()`/`integrationMessageTypes()` (chưa có code, vẫn ở §7), trường manifest `scopes`/`settings_schema` và tệp `settings-schema.json`; bỏ dòng `CustomerDirectory` trùng.
+- **Plugin cần cập nhật**: không plugin nào trong repo dùng các mục đã bỏ.
+
 ## 0.5.145 — 2026-12-04 · Extension API 1.66.0
 
 Gỡ fallback cho phiên bản cũ theo [R39](../01-principles/architecture-rules.md) (bản nội bộ, không giữ đường lui cho dữ liệu/cấu hình cũ; fallback nghiệp vụ như Redis → DB, chuyển kênh thông báo, circuit breaker, chuyển hướng slug cũ giữ nguyên).

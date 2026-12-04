@@ -172,7 +172,7 @@ Done khi: cài mới → plugin hệ thống tự bật (hiện có 6: `vani.cod
 
 Plugin có thể là "lõi" cho plugin khác (ví dụ `vani.loyalty` công bố `LoyaltyLedger` cho `vani.promotion-advanced` đổi điểm; `vani.einvoice` công bố `EInvoiceProvider` cho plugin nhà cung cấp hoá đơn):
 
-- Contract/event đặt trong `Plugin\<Name>\Contracts`, `Plugin\<Name>\Events`; hook khai báo trong file của plugin, đăng ký bằng `PluginServiceProvider::publishHooks($file)` với tên `<plugin-id>.<…>` (Implemented 0.3.6). Plugin mẫu cũ đã bị gỡ; xem implementation đang duy trì trong `custom/plugin/PromotionRules/`.
+- Contract/event đặt trong `Plugin\<Name>\Contracts`, `Plugin\<Name>\Events`; hook khai báo trong file của plugin, đăng ký bằng `PluginServiceProvider::publishHooks($file)` với tên `<plugin-id>.<…>` (Implemented 0.3.6). Tham chiếu: `custom/plugin/Bundles/hooks.php`.
 - Plugin dùng khai báo `requires.plugins`; resolver sắp thứ tự nạp và chặn tắt plugin đang được phụ thuộc (đã có).
 - Theo cùng compatibility policy (SemVer của plugin cung cấp) và có contract test nếu là extension contract.
 

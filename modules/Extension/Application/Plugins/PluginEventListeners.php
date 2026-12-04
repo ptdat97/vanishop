@@ -17,9 +17,13 @@ use Throwable;
  * Domain event → listener của plugin: chỉ gọi khi plugin đang bật, chạy với actor hệ thống của plugin.
  *
  * Domain event là phản ứng phụ sau commit: lỗi của listener plugin được ghi log, không làm hỏng request/job.
+ * Singleton: giữ danh sách plugin nghe từng event để `vani:flows` cho thấy ai chạy sau commit.
  */
 final class PluginEventListeners
 {
+    /** @var array<class-string, list<string>> event => plugin id, theo thứ tự đăng ký */
+    private array $owners = [];
+
     public function __construct(
         private readonly Container $container,
         private readonly Dispatcher $events,
@@ -32,9 +36,21 @@ final class PluginEventListeners
      */
     public function listen(string $event, callable|string|array $handler, string $pluginId): void
     {
+        $this->owners[$event][] = $pluginId;
         $this->events->listen($event, function (object $payload) use ($handler, $pluginId): void {
             $this->dispatch($payload, $handler, $pluginId);
         });
+    }
+
+    /**
+     * Plugin đã đăng ký nghe `$event` (kể cả plugin đang tắt — listener của nó không chạy).
+     *
+     * @param  class-string  $event
+     * @return list<string>
+     */
+    public function owners(string $event): array
+    {
+        return $this->owners[$event] ?? [];
     }
 
     /**

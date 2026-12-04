@@ -1,15 +1,18 @@
 <?php
 
+use Illuminate\Support\Facades\Artisan;
 use Modules\Checkout\Application\CheckoutFlows;
 use Modules\Checkout\Application\TotalsPipeline;
 use Modules\Checkout\Contracts\Data\TotalsContext;
 use Modules\Checkout\Contracts\TotalsCalculator;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Application\Hooks\HookRegistry;
+use Modules\Extension\Application\Plugins\PluginEventListeners;
 use Modules\Extension\Contracts\Data\FlowStep;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Domain\Hooks\HookType;
 use Modules\Extension\Facades\Hook;
+use Modules\Ordering\Events\OrderPlaced;
 use Modules\Shared\Support\ExternalCalls;
 
 require_once __DIR__.'/CheckoutTestHelpers.php';
@@ -122,6 +125,15 @@ it('vani:flows in các bước của luồng và báo thành công khi khai báo
         ->assertSuccessful();
 
     $this->artisan('vani:flows', ['flow' => 'khong.co'])->assertFailed();
+});
+
+it('vani:flows hiện plugin nghe domain event sau commit (onEvent), kể cả plugin đang tắt', function () {
+    app(PluginEventListeners::class)->listen(OrderPlaced::class, fn (): null => null, 'vani.cod');
+    app(PluginEventListeners::class)->listen(OrderPlaced::class, fn (): null => null, 'vani.not-enabled');
+
+    expect(Artisan::call('vani:flows', ['flow' => CheckoutFlows::PLACE_ORDER]))->toBe(0)
+        ->and(Artisan::output())->toContain('event OrderPlaced (sau commit)')
+        ->toContain('vani.cod, vani.not-enabled — đang tắt');
 });
 
 it('calculator của plugin hiện đúng chỗ trong luồng; ngoài dải 300–399 thì doctor cảnh báo', function () {

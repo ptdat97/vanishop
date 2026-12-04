@@ -15,7 +15,6 @@ const props = defineProps<{
         plugin: string | null;
         data: InsightData;
     }>;
-    cards: Array<{ title: string; body: string }>;
     /** "Việc cần làm" (0.3.101): hàng đợi có số đếm do module góp (slot vani.admin.dashboard.tasks). */
     tasks: Array<{ key: string; label: string; count: number; url: string; tone: 'warning' | 'danger' | 'info'; hint: string | null }>;
 }>();
@@ -58,16 +57,12 @@ const span: Record<number, string> = {
                 </Link>
             </div>
         </section>
-        <div v-if="widgets.length || cards.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div v-if="widgets.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <AdminPanel v-for="widget in widgets" :key="widget.key" as="section" class="p-5" :class="span[widget.width]">
                 <h2 class="mb-3 text-sm font-medium text-slate-500">
                     {{ widget.label }}
                 </h2>
                 <InsightView :data="widget.data" />
-            </AdminPanel>
-            <AdminPanel v-for="(card, index) in cards" :key="index" class="p-5">
-                <h2 class="font-medium">{{ card.title }}</h2>
-                <p class="mt-2 text-sm text-slate-600">{{ card.body }}</p>
             </AdminPanel>
         </div>
         <p v-else-if="!tasks.length" class="text-sm text-slate-500">{{ t('shared::admin.dashboard.no_content_yet_enable_reports') }}</p>

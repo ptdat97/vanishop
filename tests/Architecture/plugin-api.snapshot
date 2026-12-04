@@ -1,4 +1,4 @@
-Extension API 1.66.0
+Extension API 1.67.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -1155,17 +1155,10 @@ function vani_route(string $name, mixed $parameters = array (
 function vani_setting(string $namespace, string $key, mixed $default = NULL): mixed
 function vani_srcset(?int $mediaId, ?string $group = NULL): string
 function vani_staff(): ?Modules\Shared\Context\Actor
-hook vani.admin.dashboard.cards slot()
 hook vani.admin.dashboard.tasks slot()
-hook vani.admin.order.bulk_actions slot()
-hook vani.admin.order.list_columns slot(orderIds: list<int>)
-hook vani.admin.order.list_tools slot()
-hook vani.admin.order.payment_methods slot()
 hook vani.admin.order.sidebar slot(order: Modules\Ordering\Contracts\Data\OrderDetail)
 hook vani.admin.order.timeline slot(order: Modules\Ordering\Contracts\Data\OrderDetail)
 hook vani.admin.page.* filter(props: array<string, mixed>, component: string) [experimental]
-hook vani.admin.product.bulk_actions slot()
-hook vani.admin.product.list_columns slot(productIds: list<int>)
 hook vani.api.storefront.* filter(body: array<string, mixed>, request: Illuminate\Http\Request) [experimental]
 hook vani.cart.validate_line validate(draft: Modules\Cart\Contracts\Data\CartLineDraft)
 hook vani.catalog.listing.query filter(query: Modules\Catalog\Contracts\Data\ProductSearchQuery)
@@ -1175,7 +1168,6 @@ hook vani.checkout.context filter(attributes: array<string, mixed>, request: Mod
 hook vani.checkout.payment_methods filter(methods: list<array{code: string, label: string}>, totals: Modules\Checkout\Contracts\Data\Totals)
 hook vani.checkout.shipping_options filter(options: list<Modules\Checkout\Contracts\Data\ShippingOption>, context: Modules\Checkout\Contracts\Data\TotalsContext)
 hook vani.customer.before_delete validate(customerId: int)
-hook vani.event.* action(event: object)
 hook vani.fulfillment.before_push validate(shipment: Modules\Fulfillment\Contracts\Data\ShipmentData)
 hook vani.integration.order_payload filter(payload: array, order: Modules\Ordering\Contracts\Data\OrderData)
 hook vani.order.after_create action(order: Modules\Ordering\Contracts\Data\PlacedOrder)

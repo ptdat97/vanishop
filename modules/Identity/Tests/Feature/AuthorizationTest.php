@@ -33,7 +33,7 @@ it('dashboard cần quyền admin.access', function () {
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access'])->create(), 'staff')
         ->get('/admin')
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->component('Dashboard')->has('cards')->has('navigation'));
+        ->assertInertia(fn (Assert $page) => $page->component('Dashboard')->has('widgets')->has('navigation'));
 });
 
 it('request Admin đặt actor là nhân viên đang đăng nhập', function () {

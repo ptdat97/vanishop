@@ -15,17 +15,17 @@ return [
     ],
     'vani.admin.product.list_columns' => [
         'type' => 'slot',
-        'visibility' => 'public',
+        'visibility' => 'internal',
         'since' => '0.3.103',
         'args' => ['productIds' => 'list<int>'],
-        'description' => 'Cột thêm ở danh sách sản phẩm Admin (module Core, vd. Pricing: giá; Inventory: tồn bán được). Listener trả array{key: string, label: string, values: array<int, string>, urls?: array<int, string>, edit_values?: array<int, mixed>} (product id => chữ / link / dữ liệu sửa trong ô) hoặc null khi không có quyền.',
+        'description' => 'Cột thêm ở danh sách sản phẩm Admin (module Core, vd. Pricing: giá; Inventory: tồn bán được). Listener trả array{key: string, label: string, values: array<int, string>, urls?: array<int, string>, edit_values?: array<int, mixed>} (product id => chữ / link / dữ liệu sửa trong ô) hoặc null khi không có quyền. Internal (0.5.146): chỉ module Core góp; plugin dùng registry `adminColumn`/`adminAction`/`adminTool` (AdminScreen).',
     ],
     'vani.admin.product.bulk_actions' => [
         'type' => 'slot',
-        'visibility' => 'public',
+        'visibility' => 'internal',
         'since' => '0.3.103',
         'args' => [],
-        'description' => 'Thao tác hàng loạt ở danh sách sản phẩm Admin (module Core, vd. Pricing: đổi giá). Listener trả list<array{key, label, url, confirm, fields?}> — POST {ids: list<int> product id, ...fields}; tự kiểm tra quyền.',
+        'description' => 'Thao tác hàng loạt ở danh sách sản phẩm Admin (module Core, vd. Pricing: đổi giá). Listener trả list<array{key, label, url, confirm, fields?}> — POST {ids: list<int> product id, ...fields}; tự kiểm tra quyền. Internal (0.5.146): chỉ module Core góp; plugin dùng registry `adminColumn`/`adminAction`/`adminTool` (AdminScreen).',
     ],
     'vani.product.after_save' => [
         'type' => 'action',

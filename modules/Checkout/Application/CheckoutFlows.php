@@ -9,6 +9,7 @@ use Modules\Checkout\Contracts\CheckoutValidator;
 use Modules\Checkout\Contracts\TotalsCalculator;
 use Modules\Extension\Contracts\Data\FlowStep;
 use Modules\Extension\Contracts\Extensions;
+use Modules\Ordering\Events\OrderPlaced;
 
 /**
  * Các bước của xem trước checkout và đặt hàng ({@see CheckoutService}) cho `vani:flows`. Thứ tự tính tổng lấy từ chính
@@ -72,7 +73,7 @@ final class CheckoutFlows
             FlowStep::core(self::KEY.'record_promotions', true),
             FlowStep::hook('vani.order.after_create', true),
             FlowStep::core(self::KEY.'close_cart', true),
-            FlowStep::hook('vani.event.ordering.order_placed', false),
+            FlowStep::event(OrderPlaced::class),
         ];
     }
 

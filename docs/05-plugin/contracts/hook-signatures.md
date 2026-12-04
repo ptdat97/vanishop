@@ -65,7 +65,7 @@ $this->onFilter('vani.order.before_create', fn (array $meta, CheckoutRequest $re
 
 ## 5. Slot UI
 
-- Slot Admin (`vani.admin.dashboard.cards`, `vani.admin.order.sidebar`) trả **dữ liệu có cấu trúc** (mảng mô tả card/panel), Admin Vue tự render. Plugin không trả HTML cho Admin.
+- Slot Admin public (`vani.admin.dashboard.tasks`, `vani.admin.order.sidebar`, `vani.admin.order.timeline`) trả **dữ liệu có cấu trúc** (mảng mô tả ô/panel), Admin Vue tự render. Plugin không trả HTML cho Admin.
 - Slot storefront (Implemented, [ADR-025](../../19-adr/ADR-025-native-storefront-ssr-slots.md)) trả **view component** (tên Blade view của plugin + dữ liệu), theme render tại vị trí slot. Slot chỉ **nối thêm**; muốn thay khối thì override view trong theme `vani-base`.
 
 ## 6. Domain event

@@ -32,7 +32,6 @@ custom/plugin/VietQr/
 ├── Database/{migrations,factories}/   # bảng plg_vietqr_*
 ├── Database/Seeders/             # (0.3.53) dữ liệu ban đầu, tự chạy khi cài/nâng cấp — namespace Plugin\VietQr\Database\Seeders
 ├── Resources/{views,lang,js/Pages}/
-├── settings-schema.json
 ├── README.md                     # đặc tả + hướng dẫn cấu hình
 └── Tests/{Unit,Feature,Contract}/
 ```
@@ -71,9 +70,7 @@ custom/plugin/VietQr/
 | `requires.plugins` | | `{ "vani.einvoice": "^1.0" }` |
 | `requires.capabilities` | | `["vani.payment.gateways"]` (0.3.33): tag extension point cần **ít nhất một** implementation đang bật — của Core hoặc plugin bất kỳ. Thiếu → không bật được (`missing_capability`); plugin là nguồn cuối cùng → không tắt được; doctor `capability_missing`. Dùng khi cần "có cổng thanh toán nào đó" thay vì phụ thuộc đúng một plugin |
 | `conflicts` | | Danh sách plugin id không được bật cùng lúc |
-| `scopes` | | **Bỏ** từ ADR-028 (plugin bật/tắt toàn cửa hàng); loader bỏ qua |
 | `permissions` | | Quyền plugin cần; hiển thị khi cài |
-| `settings_schema` | | (cũ) thay bằng `settings()` trong provider |
 | `data` | (bắt buộc khi có migration) | **0.3.24.** `owned`: bảng `plg_*` do migration của plugin tạo (`--purge` xoá). `references`: cột của plugin trỏ sang dữ liệu khác, `"plg_bang.cot": "bang.cot"`. `retained`: bảng phải lưu giữ (chứng từ/pháp lý), ⊆ `owned`. Doctor: `data_undeclared` (có migration, chưa khai `owned`), `data_owned_missing`, `data_reference_invalid` |
 | `kind` | ✔ | Loại plugin, thuộc `PluginManifest::KINDS` (`payment_gateway`, `shipping_carrier`, `shipping_rate`, `tax`, `promotion`, `notification_channel`, `search`, `integration`, `marketing`, `analytics`, `customer_service`, `content`, `theme_extension`, `language`, `feature`). Loại gắn với extension point → doctor cảnh báo nếu không đóng góp |
 | `description` | | (0.3.52) Mô tả ngắn cho Admin → Plugin; chuỗi hoặc `{ "vi": "…", "en": "…" }` |
@@ -220,13 +217,15 @@ API đã có (**Implemented**, `modules/Extension/PluginServiceProvider.php`). M
 | `settings([...])` | Implemented (2026-10-14) | Khai báo cấu hình (key, label, type `string/secret/text/int/bool/select`, default, options) → trang cấu hình của plugin sinh form; đọc lúc chạy qua `Tenancy\Contracts\Settings::get($pluginId, $key, $default)`. Thay cho `settings_schema` JSON trong manifest |
 | `storefrontRoutes($file)` | Implemented | Storefront API của plugin: `/api/storefront/v1/x/{slug}/…`, route name `api.storefront.x.{slug}.…`; cùng middleware với API của Core (phiên web cùng nguồn, rate limit, ngữ cảnh storefront), plugin tắt → 404. Cần khách: thêm `vani.customer` / `vani.customer:optional` trong file route |
 | `storefrontPages($file, $prefix, $cacheable)`, `accountRoutes($file, $segment)` | Implemented | Trang Blade của plugin (`/p/{slug}/…` hoặc tiền tố riêng; `/tai-khoan/{segment}/…`). Phải đi kèm `storefrontRoutes()` cho cùng dữ liệu — [§10b](#10b-storefront-api-first-cho-plugin-adr-044) |
-| `adminApiRoutes()`, `scheduledTasks()`… | Designed | Xem [extension-point-catalog §5](../04-extension/extension-point-catalog.md) |
+| `schedule($define)` | Implemented | Tác vụ định kỳ, chỉ chạy khi plugin bật |
+| `adminFormSection` / `adminColumn` / `adminFilter` / `adminAction` / `adminTool` / `adminTab` / `adminLink` | Implemented | Phần mở rộng trên màn hình Admin của Core — nơi duy nhất cho plugin thêm cột, thao tác, công cụ ([extension-point-catalog §5](../04-extension/extension-point-catalog.md)); slot danh sách Admin của module là internal |
+| `publishHooks($file)` | Implemented | Công bố hook cho plugin khác (§9b) |
 
 `{slug}` là plugin id với dấu `.` đổi thành `-` (ví dụ `vani.promotion-rules` → `vani-promotion-rules`). Plugin mẫu `HelloWorld` đã bị xoá; không dùng nó làm implementation tham chiếu. Xem plugin đang được duy trì tại [`custom/plugin/PromotionRules/README.md`](../../custom/plugin/PromotionRules/README.md) và contract test mẫu trong `modules/*/Tests`.
 
 ## 9b. Plugin công bố extension point cho plugin khác
 
-Designed ([commerce-kernel §7](../02-architecture/commerce-kernel.md)). Plugin đặt contract/event trong `Plugin\<Name>\Contracts`/`Events` và khai báo hook trong `custom/plugin/<Name>/hooks.php` (tên `<plugin-id>.<…>`); registry hook sẽ đọc thêm file này khi plugin được nạp. Plugin dùng khai báo `requires.plugins`. Cùng compatibility policy, theo SemVer của plugin cung cấp.
+Implemented ([commerce-kernel §7](../02-architecture/commerce-kernel.md)), tham chiếu `vani.bundles`. Plugin đặt contract/event trong `Plugin\<Name>\Contracts`/`Events` và khai báo hook trong `custom/plugin/<Name>/hooks.php` (tên bắt đầu bằng `<plugin-id>.`), đăng ký bằng `$this->publishHooks($this->pluginPath('hooks.php'))` trong provider — tên sai tiền tố bị từ chối. Plugin dùng khai báo `requires.plugins`. Cùng compatibility policy, theo SemVer của plugin cung cấp.
 
 ## 10. Quy tắc cho người viết plugin
 

@@ -11,8 +11,7 @@ use Modules\Extension\Application\Admin\DashboardWidgets;
 use Modules\Extension\Facades\Hook;
 
 /**
- * Trang tổng quan Admin (khung ứng dụng). Plugin đóng góp widget có kiểu (DashboardWidget, W6b, vd. `vani.reports`);
- * slot vani.admin.dashboard.cards (card chữ) vẫn giữ.
+ * Trang tổng quan Admin (khung ứng dụng). Plugin đóng góp widget có kiểu (DashboardWidget, W6b, vd. `vani.reports`).
  */
 final class DashboardController
 {
@@ -22,7 +21,6 @@ final class DashboardController
 
         return Inertia::render('Dashboard', [
             'widgets' => $widgets->visible(),
-            'cards' => Hook::slot('vani.admin.dashboard.cards'),
             'tasks' => $this->tasks(),
         ]);
     }

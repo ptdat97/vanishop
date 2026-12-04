@@ -8,6 +8,7 @@ use Illuminate\Console\Command;
 use Modules\Extension\Application\Hooks\HookManager;
 use Modules\Extension\Application\Hooks\HookRegistry;
 use Modules\Extension\Application\Plugins\PluginActivation;
+use Modules\Extension\Application\Plugins\PluginEventListeners;
 use Modules\Extension\Contracts\Data\FlowStep;
 use Modules\Extension\Contracts\Flows;
 
@@ -21,7 +22,7 @@ final class FlowsCommand extends Command
 
     protected $description = 'Liệt kê các bước của luồng nghiệp vụ (tính tổng, đặt hàng…): thứ tự, plugin chen vào, trong/ngoài transaction';
 
-    public function handle(Flows $flows, HookManager $hooks, HookRegistry $registry, PluginActivation $activation): int
+    public function handle(Flows $flows, HookManager $hooks, HookRegistry $registry, PluginActivation $activation, PluginEventListeners $events): int
     {
         $all = $flows->all();
         $selected = $this->argument('flow');
@@ -37,7 +38,7 @@ final class FlowsCommand extends Command
             $this->info("{$code} — ".__($flow['label']));
             $rows = [];
             foreach (($flow['steps'])() as $index => $step) {
-                $rows[] = [$index + 1, $this->stepName($step), $this->source($step, $hooks, $activation), $step->transaction ? 'có' : '-'];
+                $rows[] = [$index + 1, $this->stepName($step), $this->source($step, $hooks, $activation, $events), $step->transaction ? 'có' : '-'];
                 if ($step->hook !== null && $step->transaction && ! ($registry->get($step->hook)->transaction ?? false)) {
                     $problems[] = "{$code}: hook {$step->hook} chạy trong transaction nhưng hooks.php chưa khai báo 'transaction' => true";
                 }
@@ -56,13 +57,19 @@ final class FlowsCommand extends Command
     {
         return match (true) {
             $step->hook !== null => "hook {$step->hook}",
+            $step->event !== null => 'event '.class_basename($step->event).' (sau commit)',
             $step->owner !== null || $step->priority !== null => $step->name,
             default => __($step->name),
         };
     }
 
-    private function source(FlowStep $step, HookManager $hooks, PluginActivation $activation): string
+    private function source(FlowStep $step, HookManager $hooks, PluginActivation $activation, PluginEventListeners $events): string
     {
+        if ($step->event !== null) {
+            $owners = array_map(fn (string $plugin): string => $plugin.($activation->isActive($plugin) ? '' : ' — đang tắt'), array_values(array_unique($events->owners($step->event))));
+
+            return $owners === [] ? '(chưa có plugin nghe)' : implode(', ', $owners);
+        }
         if ($step->hook === null) {
             return ($step->owner ?? 'core').($step->priority === null ? '' : " ({$step->priority})");
         }

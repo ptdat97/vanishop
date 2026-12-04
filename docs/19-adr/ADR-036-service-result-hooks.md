@@ -1,6 +1,6 @@
 # ADR-036 — Hook tại kết quả service; chuyển plugin không bắt buộc đặc tả đầy đủ
 
-- Trạng thái: Accepted · Ngày: 2026-11-03 · Người quyết định: Owner
+- Trạng thái: Accepted · Ngày: 2026-11-03 · Người quyết định: Owner · **Sửa đổi 2026-12-04**: bỏ mục 2b (mục cuối)
 - Sửa: [ADR-031](ADR-031-short-hook-syntax-auto-points.md) (§5), [ADR-034](ADR-034-vanicommerce-plugin-migration.md) (§4), [clean-room-license](../01-principles/clean-room-license.md) (§2, §6). Danh mục: [extension-point-catalog §4.2](../04-extension/extension-point-catalog.md).
 
 ## Context
@@ -29,3 +29,7 @@ VaniShop trước đó chỉ có hook khai báo lẻ và điểm tự động �
 
 ## Trade-offs
 Mở rộng nhanh và quen tay cho người viết plugin VaniCommerce, đổi lấy bề mặt public API rộng hơn ở tầng service.
+
+## Sửa đổi 2026-12-04 (Owner, rà soát cơ chế mở rộng đối chiếu Lunar 2.0): bỏ mục 2b
+
+Mục 2b (domain event thành hook action `vani.event.<module>.<event>`) bị bỏ từ Core 0.5.146 / Extension API 1.67.0. Plugin đã có `PluginServiceProvider::onEvent()` làm cùng việc (sau commit, chỉ khi plugin bật, lỗi được ghi log và bỏ qua) và nhận thêm handler dạng class; không plugin nào dùng `vani.event.*`, trong khi `vani:flows` chỉ thấy một trong hai đường. Giữ hai cơ chế cho cùng một việc trái nguyên tắc một cơ chế mỗi vấn đề. Nghe domain event: chỉ `onEvent()` ([extension-point-catalog §4.2](../04-extension/extension-point-catalog.md)). Các mục khác của ADR giữ nguyên.

@@ -105,8 +105,7 @@ it('Tổng quan: widget theo thứ tự + quyền, widget lỗi bị bỏ, slot 
             ->where('widgets.0.data', ['kind' => 'metric', 'label' => 'Đơn', 'value' => 7, 'format' => 'number', 'hint' => 'hint'])
             ->where('widgets.1.key', 'series')
             ->where('widgets.1.width', 3)
-            ->where('widgets.1.data.values', [100, 250])
-            ->has('cards'));
+            ->where('widgets.1.data.values', [100, 250]));
 });
 
 it('Báo cáo: menu chỉ hiện khi có báo cáo xem được; trang danh sách + chi tiết theo khoảng thời gian', function () {

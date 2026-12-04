@@ -37,7 +37,7 @@ Danh sách đơn mua lọc theo trạng thái, nhà cung cấp, quá ngày dự 
 | Nhận hàng cộng tồn | Contract nhập kho của Inventory (như phiếu nhập nhanh) — kiểm tra đủ chưa trước khi làm, thiếu thì đề xuất sửa Core |
 | Hàng đang về | `IncomingStock` |
 | Màn Admin, công cụ nhập file | `adminRoutes`, `adminPages`, `adminTool` |
-| Dashboard | slot `vani.admin.dashboard.cards` |
+| Dashboard | `DashboardWidget` (số liệu), slot `vani.admin.dashboard.tasks` (hàng đợi việc) |
 
 ## Ngoài phạm vi
 

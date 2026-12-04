@@ -24,7 +24,6 @@ use Modules\Extension\Application\Flows\FlowRegistry;
 use Modules\Extension\Application\Hooks\CallerPlugin;
 use Modules\Extension\Application\Hooks\HookManager;
 use Modules\Extension\Application\Hooks\HookRegistry;
-use Modules\Extension\Application\Hooks\Points\EventHooks;
 use Modules\Extension\Application\Hooks\Points\HookedInertiaFactory;
 use Modules\Extension\Application\Hooks\Points\ResponseHooks;
 use Modules\Extension\Application\Hooks\Points\ViewHooks;
@@ -37,6 +36,7 @@ use Modules\Extension\Application\Plugins\PluginBreaker;
 use Modules\Extension\Application\Plugins\PluginCapabilities;
 use Modules\Extension\Application\Plugins\PluginDirectoryService;
 use Modules\Extension\Application\Plugins\PluginDoctor;
+use Modules\Extension\Application\Plugins\PluginEventListeners;
 use Modules\Extension\Application\Plugins\PluginHealth;
 use Modules\Extension\Application\Plugins\PluginLoader;
 use Modules\Extension\Application\Plugins\PluginManager;
@@ -127,6 +127,7 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
         $this->app->singleton(StorefrontPrefixes::class);
         $this->app->singleton(SettingActions::class, SettingActionRegistry::class);
         $this->app->singleton(Flows::class, FlowRegistry::class);
+        $this->app->singleton(PluginEventListeners::class);
         $this->app->singleton(AccountPages::class, fn (Application $app): AccountPages => new AccountPageRegistry(fn (): PluginActivation => $app->make(PluginActivation::class)));
         $this->app->singleton(CallerPlugin::class);
         // Điểm mở rộng tự động cho mọi trang Admin (ADR-031).
@@ -172,7 +173,6 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
         $router->aliasMiddleware('vani.plugin-active', EnsurePluginActive::class);
         $router->aliasMiddleware('vani.response-hooks', ResponseHooks::class);
         View::composer('theme::*', ViewHooks::class);
-        Event::listen(EventHooks::PATTERN, [EventHooks::class, 'handle']);
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('vani:plugin:health')->everyFifteenMinutes()->withoutOverlapping()->onOneServer();
             $schedule->command('vani:plugin:finish-draining')->everyFiveMinutes()->withoutOverlapping()->onOneServer();

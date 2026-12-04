@@ -30,7 +30,6 @@
 | `requires.plugins` | | `{ "plugin.id": "^x.y" }` → sắp thứ tự nạp, chặn bật khi thiếu |
 | `requires.capabilities` | | `["tag.extension-point"]` (0.3.33) → cần ≥1 implementation đang bật (Core hoặc plugin bất kỳ); chặn bật khi thiếu, chặn tắt nguồn cuối cùng; nguồn `draining` không tính là thay thế |
 | `conflicts` | | Kiểm tra hai chiều |
-| `scopes` | | Trường legacy; không dùng để giới hạn hiệu lực. Plugin bật/tắt toàn cửa hàng ([ADR-028](../../19-adr/ADR-028-single-store-brand-as-catalog.md)) |
 | `permissions` | | Hiển thị khi cài |
 
 ## 2. Cấu trúc thư mục

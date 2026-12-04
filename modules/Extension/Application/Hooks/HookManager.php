@@ -148,7 +148,7 @@ final class HookManager
             try {
                 $callback(...$args);
             } catch (Throwable $exception) {
-                // Điểm on_error: skip (vd. vani.event.*): listener lỗi không làm hỏng luồng đã commit.
+                // Điểm on_error: skip (điểm hiển thị): listener lỗi không làm hỏng luồng.
                 if (! $this->skipsErrors($name)) {
                     throw $exception;
                 }
@@ -301,7 +301,7 @@ final class HookManager
     }
 
     /**
-     * Hook khai báo `on_error: skip` (điểm đọc/hiển thị, vani.event.*): lỗi listener bị bỏ qua thay vì làm hỏng luồng.
+     * Hook khai báo `on_error: skip` (điểm đọc/hiển thị): lỗi listener bị bỏ qua thay vì làm hỏng luồng.
      */
     private function skipsErrors(string $name): bool
     {
