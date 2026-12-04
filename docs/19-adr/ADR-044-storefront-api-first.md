@@ -1,6 +1,6 @@
 # ADR-044 — Storefront API-first: API v1 là hợp đồng, Blade là một cách dùng
 
-- Trạng thái: **Accepted** · Ngày: 2026-11-11 · Người quyết định: Owner
+- Trạng thái: **Accepted** · Ngày: 2026-11-11 · Người quyết định: Owner · **§8 sửa đổi bởi [ADR-054](ADR-054-headless-contract-client.md)**: có storefront Next.js ở repo riêng làm client kiểm chứng API (không thay Blade)
 - Bổ sung: [ADR-009](ADR-009-storefront-architecture.md) (native và headless dùng cùng Application layer), [ADR-021](ADR-021-storefront-composition-module.md) (tầng ghép Storefront). Sửa đổi: [ADR-022](ADR-022-guest-cart-token.md), [ADR-024](ADR-024-customer-api-token.md) (API nhận thêm phiên web cùng nguồn). Kế hoạch A0–A5: `api-first-refactor.md` (đã gỡ khỏi docs 2026-11-18 — xem lịch sử git).
 
 ## Context

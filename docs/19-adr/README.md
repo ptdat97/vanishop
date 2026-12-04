@@ -44,7 +44,7 @@ Mỗi ADR ghi một quyết định quan trọng theo mẫu: **Context · Proble
 | [041](ADR-041-translation-provider.md) | Dịch máy trong form bản dịch Admin: extension point `TranslationProvider` (plugin), kết quả chỉ điền vào form, nhân viên duyệt rồi lưu | Proposed — hoãn |
 | [042](ADR-042-inventory-warehouse-plugins.md) | Tách vận hành kho (nhiều kho, chuyển kho, đối soát nguồn ngoài, authority ERP/POS) thành plugin `vani.warehouse`; tồn kho (Inventory) ở lại Core | Accepted |
 | [043](ADR-043-fulfillment-stays-in-core.md) | Fulfillment ở lại Core (chốt tồn, COD, đổi trả dựa vào nó); làm gọn cho SME bằng giao diện — menu "Giao hàng" chỉ hiện khi có hãng API hoặc nhiều kho; hãng API, nhiều kho là plugin | Accepted |
-| [044](ADR-044-storefront-api-first.md) | Storefront API-first: API v1 là hợp đồng, Blade là một cách dùng (in-process); hành vi ở use-case; JS của theme chỉ gọi API (API nhận phiên web cùng nguồn); một mô hình mã giảm giá | Accepted |
+| [044](ADR-044-storefront-api-first.md) | Storefront API-first: API v1 là hợp đồng, Blade là một cách dùng (in-process); hành vi ở use-case; JS của theme chỉ gọi API (API nhận phiên web cùng nguồn); một mô hình mã giảm giá | Accepted (§8 sửa đổi bởi 054) |
 | [045](ADR-045-flexible-variant-options.md) | Biến thể linh hoạt: danh mục loại tuỳ chọn dùng chung (swatch/nút/dropdown, lọc được), 1–3 trục mỗi sản phẩm, ảnh theo SKU, snapshot `options` ở giỏ/đơn/payload | Accepted |
 | [046](ADR-046-staffed-operations-vietnam.md) | Vận hành có người ở ba chốt (mặc định): nhân viên xác nhận đơn COD, nhân viên đóng gói và đẩy đơn lên hãng, CSKH duyệt đổi trả; luồng tự động giữ làm điểm mở rộng (cấu hình/plugin, gọi đúng lệnh của nhân viên); đơn đã trả trước giữ tự xác nhận | Accepted |
 | [048](ADR-048-extension-api-version.md) | Version API cho plugin (`vanishop.extension_api`, manifest `requires.extension_api`) tách khỏi version Core; `#[PluginApi]` đánh dấu API cho plugin (phần còn lại của Contracts/Events là API giữa module); mức `stable`/`experimental`, snapshot tự xếp loại major/minor | Accepted |
@@ -56,6 +56,7 @@ Mỗi ADR ghi một quyết định quan trọng theo mẫu: **Context · Proble
 | [050](ADR-050-product-replaces-style.md) | **Product thay Style**: bảng `styles` → `products`, tiền tố `style_*` → `product_*`, `style_id` → `product_id`, mã `product_code`; sửa migration gốc + `migrate:fresh`, gộp kết quả chuyển đổi ADR-045 | Accepted |
 | [033](ADR-033-out-of-scope.md) | **Phạm vi: những gì VaniShop không làm** (thay ADR-015 đã xoá) · bổ sung 2026-11-05: plugin chỉ phát triển nội bộ, chưa làm plugin SDK cho bên thứ ba | Accepted |
 | [030](ADR-030-extension-surface-v2.md) | **Bề mặt mở rộng v2: plugin bổ sung capability qua registry có kiểu (Admin, storefront, dòng giỏ, plugin nền)** | Accepted |
+| [054](ADR-054-headless-contract-client.md) | **`vanishop-nextjs`**: storefront Next.js ở repo riêng làm client kiểm chứng Storefront API (chỉ gọi API, không vòng qua); gap → đề xuất sửa Core; Blade vẫn là storefront mặc định | Accepted (2026-12-04) |
 
 "Accepted" nghĩa là quyết định đã được chốt, **không** có nghĩa là đã có code. Trạng thái implementation nằm ở [status](../00-overview/status.md).
 
