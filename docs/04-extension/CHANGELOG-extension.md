@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.151 — 2026-12-04 · Extension API 1.69.0 (không đổi)
+
+OpenAPI của Storefront API mô tả cả phía request (gap G9 do `vanishop-nextjs` phát hiện — [ADR-054](../19-adr/ADR-054-headless-contract-client.md)). Route, trường và hành vi không đổi.
+
+- `docs/api/openapi/storefront-v1.json`: mọi thao tác khai báo `parameters` — tham số path (kiểu và pattern theo ràng buộc `where` của route), query (`/products`, `/search/suggestions`, `/me/orders`, `/me/prices`, `/orders/track`), header dùng chung `components.parameters` (`X-Vani-Locale`, `X-Vani-Source`, `Idempotency-Key` bắt buộc ở đặt hàng và gửi đổi trả). Thao tác ghi có đầu vào khai báo `requestBody` theo FormRequest/luật validate thật (`components.schemas.CheckoutInput` dùng chung cho `quote` và đặt hàng; `components.requestBodies.Address`). Trước đó: 28/29 thao tác có tham số path không khai báo, không thao tác nào khai báo query/header, 3/34 thao tác ghi có `requestBody`.
+- `StorefrontApiContractTest`: thêm kiểm tra mọi `{param}` được khai báo, mọi thao tác nhận `X-Vani-Locale`/`X-Vani-Source`, và **khoá đầu vào route thật sự validate** (ghi qua resolver của Validator khi chạy luồng thật — bắt cả FormRequest lẫn `$request->validate()`) **khớp đầu vào OpenAPI khai báo**. Thêm luật validate mà không cập nhật OpenAPI → đỏ.
+- Client headless sinh kiểu từ OpenAPI (vd. `openapi-typescript`) giờ có kiểu cho tham số và thân request.
+- **Plugin cần cập nhật**: không. OpenAPI của plugin `vani.cms`, `vani.lookbook`, `vani.wishlist` cũng thiếu khai báo tham số path — sửa ở commit sau.
+
 ## 0.5.150 — 2026-12-04 · Extension API 1.69.0
 
 Gỡ điểm mở rộng không ai dùng và trùng cơ chế khác (rà soát Lunar, Owner duyệt 2026-12-04).

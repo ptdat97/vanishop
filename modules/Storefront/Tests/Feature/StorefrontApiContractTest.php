@@ -3,6 +3,7 @@
 use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Testing\TestResponse;
 use Modules\Catalog\Persistence\Models\Category;
 use Modules\Catalog\Persistence\Models\ProductCollection;
@@ -71,6 +72,73 @@ function storefrontContractSeen(?string $operation = null): array
     return $seen;
 }
 
+/**
+ * Khoá đầu vào (cấp ngoài cùng) mà route Storefront API thật sự validate trong lần chạy này — ghi qua resolver của
+ * Validator, nên bắt cả FormRequest lẫn `$request->validate()` trong controller.
+ *
+ * @param  array<string, mixed>|null  $rules
+ * @return array<string, list<string>>
+ */
+function storefrontValidatedInputs(?string $operation = null, ?array $rules = null): array
+{
+    static $seen = [];
+    if ($operation !== null && $rules !== null) {
+        $list = fn (mixed $rule): array => is_array($rule) ? $rule : explode('|', (string) $rule);
+        // Khoá bị cấm với API (vd. `items` của CartLineRequest chỉ dành cho form Blade) — bỏ cả khoá con của nó.
+        $prohibited = array_keys(array_filter($rules, fn (mixed $rule): bool => in_array('prohibited', $list($rule), true)));
+        foreach ($rules as $key => $rule) {
+            $top = explode('.', (string) $key)[0];
+            if (in_array($top, $prohibited, true) || $top === '*') {
+                continue;
+            }
+            $seen[$operation][$top] = true;
+            if (in_array('confirmed', $list($rule), true)) {
+                $seen[$operation]["{$top}_confirmation"] = true;
+            }
+        }
+    }
+
+    return array_map(fn (array $keys): array => array_keys($keys), $seen);
+}
+
+/** Đầu vào chỉ form Blade gửi (cùng FormRequest với API — AF1), API nhận qua kênh khác. */
+const STOREFRONT_CONTRACT_BLADE_ONLY_INPUTS = [
+    'POST /orders/{order}/returns' => ['idempotency_key' => 'API gửi header Idempotency-Key'],
+];
+
+/**
+ * Tên đầu vào OpenAPI khai báo cho một thao tác: query của GET/DELETE, thuộc tính cấp ngoài của requestBody với
+ * thao tác ghi (mọi content type).
+ *
+ * @return list<string>
+ */
+function storefrontDocumentedInputs(string $path, string $method): array
+{
+    $spec = storefrontOpenApi();
+    $operation = $spec['paths'][$path][strtolower($method)];
+    if (in_array($method, ['GET', 'DELETE'], true)) {
+        return collect($operation['parameters'] ?? [])->filter(fn (array $p): bool => ($p['in'] ?? null) === 'query')
+            ->map(fn (array $p): string => str_replace('[]', '', $p['name']))->values()->all();
+    }
+    $body = $operation['requestBody'] ?? null;
+    if (isset($body['$ref'])) {
+        $body = $spec['components']['requestBodies'][basename($body['$ref'])];
+    }
+    $resolve = function (array $schema) use (&$resolve, $spec): array {
+        if (isset($schema['$ref'])) {
+            return $resolve($spec['components']['schemas'][basename($schema['$ref'])]);
+        }
+        $properties = array_keys($schema['properties'] ?? []);
+        foreach ($schema['allOf'] ?? [] as $part) {
+            $properties = [...$properties, ...$resolve($part)];
+        }
+
+        return $properties;
+    };
+
+    return collect($body['content'] ?? [])->flatMap(fn (array $content): array => $resolve($content['schema'] ?? []))->unique()->values()->all();
+}
+
 /** Thao tác không gọi thành công được trong test, kèm lý do (vẫn được kiểm ở response lỗi). */
 const STOREFRONT_CONTRACT_UNREACHABLE = [
     'POST /auth/social/{provider}/complete' => 'đăng nhập mạng xã hội đang đóng băng (không có nhà cung cấp) — chỉ kiểm response lỗi',
@@ -98,6 +166,15 @@ beforeEach(function () {
     $category = T::seed(fn () => Category::factory()->create(['slug' => 'dam-vay']));
     $category->syncTranslations(['vi' => ['name' => 'Đầm váy']]);
     $this->api = Cu::API;
+
+    Validator::resolver(function ($translator, array $data, array $rules, array $messages, array $attributes) {
+        $route = request()->route();
+        if ($route instanceof Route && str_starts_with((string) $route->getName(), 'api.storefront.v1.')) {
+            storefrontValidatedInputs(request()->method().' '.preg_replace('#^api/storefront/v1#', '', $route->uri()), $rules);
+        }
+
+        return new Illuminate\Validation\Validator($translator, $data, $rules, $messages, $attributes);
+    });
 });
 
 it('mọi route /api/storefront/v1 của Core có trong OpenAPI (đúng method) và ngược lại', function () {
@@ -141,6 +218,37 @@ it('mọi schema OpenAPI tham chiếu tồn tại và chỉ dùng từ khoá tes
         expect($unsupported)->toBe([]);
     }
     expect($refs)->not->toBeEmpty();
+});
+
+it('mọi tham số path được khai báo (in: path, required) và mọi thao tác nhận header ngôn ngữ, kênh', function () {
+    $problems = [];
+    foreach (storefrontOpenApi()['paths'] as $path => $operations) {
+        preg_match_all('/\{(\w+)\}/', $path, $matches);
+        foreach ($operations as $method => $operation) {
+            $parameters = $operation['parameters'] ?? [];
+            $declared = collect($parameters)->filter(fn (array $p): bool => ($p['in'] ?? null) === 'path' && ($p['required'] ?? false) === true)->pluck('name')->sort()->values()->all();
+            $expected = collect($matches[1])->sort()->values()->all();
+            if ($declared !== $expected) {
+                $problems[] = strtoupper($method)." {$path}: path ".implode(',', $declared).' ≠ '.implode(',', $expected);
+            }
+            $refs = collect($parameters)->pluck('$ref')->filter()->all();
+            foreach (['#/components/parameters/Locale', '#/components/parameters/Source'] as $header) {
+                if (! in_array($header, $refs, true)) {
+                    $problems[] = strtoupper($method)." {$path}: thiếu {$header}";
+                }
+            }
+        }
+    }
+
+    expect($problems)->toBe([]);
+});
+
+it('thao tác tạo tài nguyên khai báo header Idempotency-Key bắt buộc', function () {
+    $spec = storefrontOpenApi();
+    expect($spec['components']['parameters']['IdempotencyKey'])->toMatchArray(['name' => 'Idempotency-Key', 'in' => 'header', 'required' => true]);
+    foreach (['/checkout/{cart}/orders', '/orders/{order}/returns'] as $path) {
+        expect(collect($spec['paths'][$path]['post']['parameters'])->pluck('$ref')->all())->toContain('#/components/parameters/IdempotencyKey');
+    }
 });
 
 it('khách vãng lai: vỏ trang, catalog, địa chỉ, giỏ, checkout, đơn, thanh toán khớp schema', function () {
@@ -343,6 +451,32 @@ it('mọi thao tác trong OpenAPI đều có response thành công thật đư�
     $missing = array_values(array_diff($documented, array_keys(storefrontContractSeen()), array_keys(STOREFRONT_CONTRACT_UNREACHABLE)));
 
     expect($missing)->toBe([], 'Thêm lời gọi thật cho thao tác này vào một luồng ở trên');
+})->depends(
+    'it khách vãng lai: vỏ trang, catalog, địa chỉ, giỏ, checkout, đơn, thanh toán khớp schema',
+    'it khách: đăng ký (link email), hồ sơ, mật khẩu, sổ địa chỉ, đồng ý nhận tin, đơn, giỏ, giá, xuất dữ liệu, quên mật khẩu, xoá tài khoản',
+    'it quên mật khẩu → link email → đặt mật khẩu mới khớp schema',
+    'it sau khi giao: xác nhận đã nhận, đổi trả (gửi, huỷ, báo đã gửi về) khớp schema',
+    'it thanh toán online lỗi: thanh toán lại khớp schema',
+    'it phản hồi lỗi khớp error.v1 với đúng mã: 401, 404, 409, 422, 400 idempotency',
+);
+
+it('đầu vào route thật sự validate khớp đầu vào OpenAPI khai báo (query với GET/DELETE, requestBody với thao tác ghi)', function () {
+    $validated = storefrontValidatedInputs();
+    expect($validated)->not->toBeEmpty();
+
+    $problems = [];
+    foreach ($validated as $operation => $keys) {
+        [$method, $path] = explode(' ', $operation, 2);
+        $keys = array_values(array_diff($keys, array_keys(STOREFRONT_CONTRACT_BLADE_ONLY_INPUTS[$operation] ?? [])));
+        $documented = storefrontDocumentedInputs($path, $method);
+        sort($keys);
+        sort($documented);
+        if ($keys !== $documented) {
+            $problems[] = "{$operation}: validate [".implode(', ', $keys).'] ≠ OpenAPI ['.implode(', ', $documented).']';
+        }
+    }
+
+    expect($problems)->toBe([]);
 })->depends(
     'it khách vãng lai: vỏ trang, catalog, địa chỉ, giỏ, checkout, đơn, thanh toán khớp schema',
     'it khách: đăng ký (link email), hồ sơ, mật khẩu, sổ địa chỉ, đồng ý nhận tin, đơn, giỏ, giá, xuất dữ liệu, quên mật khẩu, xoá tài khoản',
