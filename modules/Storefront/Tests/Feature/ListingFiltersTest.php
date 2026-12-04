@@ -83,6 +83,7 @@ it('link lọc theo thuộc tính lọc đúng và bỏ chọn được (link th
 });
 
 it('bỏ toàn bộ bộ lọc từ kết quả rỗng, giữ từ khoá và cách sắp xếp, quay về trang đầu', function () {
+    skipOnMysqlSearch();
     $url = '/tim-kiem?q=Urbanx&sort=newest';
     $this->get($url.'&opt[size]=XL&attr[material]=silk&brand=lumiere&price_min=100&page=2')
         ->assertSeeText('Không có sản phẩm phù hợp.')

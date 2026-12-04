@@ -17,6 +17,7 @@ use Modules\Inventory\Persistence\Models\StockMovement;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Tenancy\Contracts\Settings;
+use Tests\Support\QueryLog;
 
 require_once __DIR__.'/InventoryTestHelpers.php';
 
@@ -278,7 +279,7 @@ it('danh sách sản phẩm: cột giá và tồn đọc biến thể, kho, mứ
     $this->get('/admin/catalog/products')->assertOk(); // làm nóng: lần đầu nạp quyền nhân viên
     $queries = [];
     DB::listen(function (QueryExecuted $query) use (&$queries): void {
-        $queries[] = $query->sql;
+        $queries[] = QueryLog::normalize($query->sql);
     });
 
     $extensions = $this->get('/admin/catalog/products')->assertOk()->viewData('page')['props']['extensions'];
@@ -334,7 +335,7 @@ it('cửa hàng lớn (6.000 biến thể): lưới tồn, Tổng quan, "chọn 
 
     DB::enableQueryLog();
     $page = $this->get("{$this->stockUrl}?page=16")->assertOk()->viewData('page')['props'];
-    $queries = count(DB::getQueryLog());
+    $queries = count(QueryLog::entries());
     DB::disableQueryLog();
 
     expect($page['pagination'])->toMatchArray(['total' => 301, 'variants' => $total])

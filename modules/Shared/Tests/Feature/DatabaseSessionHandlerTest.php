@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
+use Tests\Support\QueryLog;
 
 it('updates an existing database session after one read', function () {
     config(['session.driver' => 'database']);
@@ -17,7 +18,7 @@ it('updates an existing database session after one read', function () {
     DB::enableQueryLog();
     $data = $handler->read($id);
     $handler->write($id, serialize(['value' => 'after']));
-    $sessionReads = count(array_filter(DB::getQueryLog(), fn (array $query): bool => (bool) preg_match('/^select .* from "sessions"/', $query['query'])));
+    $sessionReads = count(array_filter(QueryLog::entries(), fn (array $query): bool => (bool) preg_match('/^select .* from "sessions"/', $query['query'])));
 
     expect($data)->toBe(serialize(['value' => 'before']))
         ->and($sessionReads)->toBe(1)
@@ -28,7 +29,7 @@ it('updates an existing database session after one read', function () {
     DB::flushQueryLog();
     DB::enableQueryLog();
     $handler->write($newId, serialize(['value' => 'new']));
-    $newSessionReads = count(array_filter(DB::getQueryLog(), fn (array $query): bool => (bool) preg_match('/^select .* from "sessions"/', $query['query'])));
+    $newSessionReads = count(array_filter(QueryLog::entries(), fn (array $query): bool => (bool) preg_match('/^select .* from "sessions"/', $query['query'])));
 
     expect($newSessionReads)->toBe(1)
         ->and(DB::table('sessions')->where('id', $newId)->exists())->toBeTrue();

@@ -49,5 +49,6 @@ it('audit: chuyển nhật ký cũ hơn 24 tháng sang archive, giữ nguyên id
     $this->artisan('vani:audit:archive')->assertSuccessful();
 
     expect(DB::table('audit_logs')->count())->toBe(1)
-        ->and(DB::table('audit_logs_archive')->sole())->toMatchObject(['id' => $oldId, 'action' => 'catalog.product.updated', 'changes' => '{"a":1}']);
+        ->and(DB::table('audit_logs_archive')->sole())->toMatchObject(['id' => $oldId, 'action' => 'catalog.product.updated'])
+        ->and(json_decode((string) DB::table('audit_logs_archive')->value('changes'), true))->toBe(['a' => 1]);
 });

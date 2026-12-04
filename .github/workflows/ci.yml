@@ -124,6 +124,16 @@ jobs:
           DB_USERNAME: root
           DB_PASSWORD: ''
 
+      - name: Tìm FULLTEXT ngram trên dữ liệu đã commit (MySQL 8.4) — test tìm kiếm của bộ chính chỉ chạy trên SQLite
+        run: vendor/bin/pest --compact --group=mysql
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: vanishop_testing
+          DB_USERNAME: root
+          DB_PASSWORD: ''
+
       - name: Cài Chromium cho test trình duyệt (Playwright)
         run: npx playwright install --with-deps chromium
 

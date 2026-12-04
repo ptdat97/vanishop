@@ -19,6 +19,7 @@ use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Shared\Context\Actor;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
+use Tests\Support\QueryLog;
 
 require_once __DIR__.'/InventoryTestHelpers.php';
 
@@ -189,7 +190,7 @@ it('phạm vi chỉ đọc: mỗi SKU tra tồn một lần; ngoài phạm vi lu
         DB::enableQueryLog();
         $run();
 
-        return count(array_filter(array_column(DB::getQueryLog(), 'query'), fn (string $sql): bool => str_contains($sql, 'from "stock_levels"')));
+        return count(array_filter(QueryLog::queries(), fn (string $sql): bool => str_contains($sql, 'from "stock_levels"')));
     };
 
     expect($stockReads(fn () => $reader->readOnly(function () use ($reader): void {

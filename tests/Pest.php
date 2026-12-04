@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /*
@@ -22,6 +23,17 @@ pest()->extend(TestCase::class)->in('Architecture', 'Concurrency');
 // Hành vi chỉ có trên MySQL (FULLTEXT ngram, read model): nhóm `mysql`, không chạy mặc định, dùng DatabaseTruncation
 // (FULLTEXT không thấy dòng chưa commit) — `DB_CONNECTION=mysql DB_DATABASE=vanishop_testing php artisan test --group=mysql`.
 pest()->extend(TestCase::class)->group('mysql')->in('Mysql');
+
+/**
+ * Test dựa vào tìm chữ trên sản phẩm vừa tạo chỉ chạy trên SQLite: trên MySQL tìm kiếm dùng FULLTEXT, mà InnoDB không
+ * đưa dòng chưa commit (transaction của RefreshDatabase) vào chỉ mục. Đường FULLTEXT được kiểm ở tests/Mysql.
+ */
+function skipOnMysqlSearch(): void
+{
+    if (DB::getDriverName() === 'mysql') {
+        test()->markTestSkipped('Tìm FULLTEXT trên MySQL không thấy dữ liệu chưa commit — xem tests/Mysql.');
+    }
+}
 
 // Đo thao tác Admin trên dữ liệu cỡ thật (nhóm `performance`, không chạy mặc định): xem tests/Performance.
 pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in('Performance');

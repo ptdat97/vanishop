@@ -72,6 +72,7 @@ it('danh sách và chi tiết thương hiệu; brand ẩn trả 404', function (
 });
 
 it('tìm theo từ khoá không dấu', function () {
+    skipOnMysqlSearch();
     $this->getJson('/api/storefront/v1/products?q=dam lua', $this->headers)
         ->assertJsonPath('meta.total', 1)
         ->assertJsonPath('data.0.slug', 'dam-lua-den');
@@ -143,6 +144,7 @@ it('validate tham số', function () {
 });
 
 it('trả khoảng giá ở danh sách và giá từng biến thể ở PDP theo bảng giá', function () {
+    skipOnMysqlSearch();
     require_once __DIR__.'/../../../Pricing/Tests/Feature/PricingTestHelpers.php';
     [$s, $m] = PricingTestHelpers::variants($this->silkDress, ['S', 'M']);
     PricingTestHelpers::priceList(['code' => 'base'], [$s->id => [590_000], $m->id => [620_000]]);
@@ -166,6 +168,7 @@ it('trả khoảng giá ở danh sách và giá từng biến thể ở PDP theo
 });
 
 it('công bố còn hàng / sắp hết theo tồn giao online, không lộ số lượng', function () {
+    skipOnMysqlSearch();
     require_once __DIR__.'/../../../Pricing/Tests/Feature/PricingTestHelpers.php';
     require_once __DIR__.'/../../../Inventory/Tests/Feature/InventoryTestHelpers.php';
     [$s, $m, $l] = PricingTestHelpers::variants($this->silkDress, ['S', 'M', 'L']);
@@ -217,6 +220,7 @@ it('mô hình options/variants: mọi SKU (cả ngừng bán, giá/trạng thái
 });
 
 it('thẻ sản phẩm theo id: giữ thứ tự, bỏ sản phẩm không hiển thị/trùng, cùng dạng lưới; giới hạn 30 id', function () {
+    skipOnMysqlSearch();
     $draft = T::seed(fn () => Product::query()->where('status', 'draft')->value('id'));
     $ids = implode(',', [$this->linenShirt->id, $draft, 999999, $this->silkDress->id, $this->linenShirt->id]);
 

@@ -15,6 +15,7 @@ use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
 use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Shared\Events\PageCacheTagsInvalidated;
 use Modules\Tenancy\Contracts\Settings;
+use Tests\Support\QueryLog;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 require_once __DIR__.'/../../../Customer/Tests/Feature/CustomerTestHelpers.php';
@@ -42,7 +43,7 @@ it('lượt đầu MISS, lượt sau HIT cùng HTML, không truy vấn DB; khôn
     DB::enableQueryLog();
     $second = $this->get($this->product)->assertOk()->assertHeader('X-Vani-Cache', 'HIT');
 
-    expect(DB::getQueryLog())->toBe([])
+    expect(QueryLog::entries())->toBe([])
         ->and($second->getContent())->toBe($first->getContent())
         ->and($second->headers->getCookies())->toBe([])
         ->and($first->getContent())->not->toContain('name="_token"');
@@ -151,7 +152,7 @@ it('mốc lịch bảng giá tính một lần cho các trang; đổi lịch (c�
         DB::enableQueryLog();
         $this->get($url)->assertHeader('X-Vani-Cache', 'MISS');
 
-        return count(array_filter(array_column(DB::getQueryLog(), 'query'), fn (string $sql): bool => str_contains($sql, 'from "price_lists" where "status"')));
+        return count(array_filter(QueryLog::queries(), fn (string $sql): bool => str_contains($sql, 'from "price_lists" where "status"')));
     };
 
     expect($scheduleReads($this->product))->toBeGreaterThan(0)

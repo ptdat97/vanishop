@@ -132,6 +132,7 @@ it('không thao tác được ảnh SKU của sản phẩm khác qua URL', funct
 });
 
 it('danh sách sản phẩm tìm được theo tên không dấu', function () {
+    skipOnMysqlSearch();
     T::product($this->brand->id, ['name' => 'Đầm lụa đen']);
     T::product($this->brand->id, ['name' => 'Quần jeans']);
     T::product($this->other->id, ['name' => 'Áo thun brand khác']);

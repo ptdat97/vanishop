@@ -11,6 +11,7 @@ use Modules\Pricing\Contracts\PriceListSchedule;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
 use Modules\Storefront\Contracts\Data\SlotView;
+use Tests\Support\QueryLog;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 require_once __DIR__.'/../../../Customer/Tests/Feature/CustomerTestHelpers.php';
@@ -22,7 +23,7 @@ require_once __DIR__.'/../../../Customer/Tests/Feature/CustomerTestHelpers.php';
 
 function cartQueryCounter(): Closure
 {
-    $queries = array_column(DB::getQueryLog(), 'query');
+    $queries = QueryLog::queries();
 
     return fn (string $table): int => count(array_filter($queries, fn (string $sql): bool => (bool) preg_match('/^select .* from "'.$table.'"/', $sql)));
 }
@@ -35,7 +36,7 @@ it('trang giỏ dựng giỏ một lần: dòng giỏ, giá, tồn mỗi thứ m
 
     DB::enableQueryLog();
     $this->get('/gio-hang')->assertOk()->assertSee('300.000');
-    $queries = array_column(DB::getQueryLog(), 'query');
+    $queries = QueryLog::queries();
     $count = fn (string $table): int => count(array_filter($queries, fn (string $sql): bool => (bool) preg_match('/^select .* from "'.$table.'"/', $sql)));
 
     expect($count('cart_lines'))->toBe(1)
@@ -72,7 +73,7 @@ it('xóa dòng giỏ bằng AJAX không đọc lại cùng truy vấn', function
         ->assertJsonPath('cart.lines.0.id', $remainingLineId)
         ->assertJsonPath('cart.lines.0.variant_id', $m->id)
         ->assertJsonPath('cart.subtotal.amount', 400_000);
-    $queries = DB::getQueryLog();
+    $queries = QueryLog::entries();
     $duplicates = collect($queries)
         ->groupBy(fn (array $query): string => serialize([$query['query'], $query['bindings']]))
         ->filter(fn (mixed $group): bool => $group->count() > 1)
@@ -100,7 +101,7 @@ it('đổi số lượng và thêm vào giỏ bằng AJAX (khách đăng nhập)
     $response = $action === 'update'
         ? $this->postJson("/gio-hang/{$lineId}", ['quantity' => 3])
         : $this->postJson('/gio-hang', ['variant_id' => $m->id, 'quantity' => 2]);
-    $queries = array_column(DB::getQueryLog(), 'query');
+    $queries = QueryLog::queries();
     $count = fn (string $pattern): int => count(array_filter($queries, fn (string $sql): bool => (bool) preg_match($pattern, $sql)));
 
     $response->assertOk()->assertJsonPath('count', 3)
@@ -151,7 +152,7 @@ it('trang sản phẩm cache off không đọc lại session mới', function ()
     DB::enableQueryLog();
 
     $this->get('/san-pham/'.$s->product->slug)->assertOk();
-    $sessionReads = count(array_filter(DB::getQueryLog(), fn (array $query): bool => (bool) preg_match('/^select .* from "sessions"/', $query['query'])));
+    $sessionReads = count(array_filter(QueryLog::entries(), fn (array $query): bool => (bool) preg_match('/^select .* from "sessions"/', $query['query'])));
 
     expect($sessionReads)->toBe(1)
         ->and(DB::table('sessions')->count())->toBe($existingSessions + 1);
@@ -166,7 +167,7 @@ it('trang sản phẩm không tải lại quan hệ SKU và giỏ khách đang m
     DB::flushQueryLog();
     DB::enableQueryLog();
     $this->get('/san-pham/'.$s->product->slug)->assertOk();
-    $queries = DB::getQueryLog();
+    $queries = QueryLog::entries();
     $productTranslationReads = count(array_filter($queries, fn (array $query): bool => str_contains($query['query'], 'from "product_translations"')
         && str_contains($query['query'], '"product_translations"."product_id" in ('.$s->product_id.')')));
     $customerCartReads = count(array_filter($queries, fn (array $query): bool => str_contains($query['query'], 'from "carts" where "customer_id"')
@@ -225,7 +226,7 @@ it('trang checkout và lượt tính lại báo giá: giỏ và khuyến mãi đ
         DB::flushQueryLog();
         DB::enableQueryLog();
         $request();
-        $queries = array_column(DB::getQueryLog(), 'query');
+        $queries = QueryLog::queries();
 
         return array_map(fn (string $pattern): int => count(array_filter($queries, fn (string $sql): bool => (bool) preg_match($pattern, $sql))),
             ['carts' => '/^select \* from "carts" where "public_id"/', 'promotions' => '/^select \* from "promotions" where "status"/']);
@@ -250,7 +251,7 @@ it('đặt hàng: giỏ dựng một lần (trong khoá), ô mã trống không 
         'shipping_address' => ['province_code' => '29', 'ward_code' => '70101065', 'street_line' => '12 Lê Lợi'],
         'shipping_method' => 'standard', 'payment_method' => 'cod', 'expected_total' => 330_000, 'idempotency_key' => 'native-order-0001',
     ])->assertRedirectContains('/don-hang/');
-    $built = count(array_filter(array_column(DB::getQueryLog(), 'query'), fn (string $sql): bool => str_starts_with($sql, 'select * from "cart_lines"')));
+    $built = count(array_filter(QueryLog::queries(), fn (string $sql): bool => str_starts_with($sql, 'select * from "cart_lines"')));
 
     expect($built)->toBe(1)->and(cartQueryCounter()('prices'))->toBe(1);
 });

@@ -145,6 +145,9 @@ describe('ẩn giá với khách chưa đăng nhập', function () {
     });
 
     it('trang cache CDN (PDP, danh sách): không có giá, không JSON-LD offers; vẫn cache công khai', function (string $path) {
+        if (str_contains($path, 'tim-kiem')) {
+            skipOnMysqlSearch();
+        }
         config(['vanishop.storefront.page_cache.mode' => 'cdn']);
         $path = str_replace('{product}', $this->product, $path);
 

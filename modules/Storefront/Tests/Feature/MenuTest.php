@@ -21,6 +21,7 @@ use Modules\Storefront\Application\Links\UrlLinkType;
 use Modules\Storefront\Application\Menus\MenuPresenter;
 use Modules\Storefront\Application\Menus\MenuRepository;
 use Modules\Storefront\Testing\LinkTypeContract;
+use Tests\Support\QueryLog;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
@@ -183,7 +184,7 @@ it('phân giải theo lô: số truy vấn không tăng theo số link cùng lo�
         app()->forgetScopedInstances();
         DB::enableQueryLog();
         app(MenuPresenter::class)->items('header', 'vi');
-        $count = count(DB::getQueryLog());
+        $count = count(QueryLog::entries());
         DB::disableQueryLog();
         DB::flushQueryLog();
 
@@ -222,7 +223,7 @@ it('cache trang bật: menu dựng một lần cho các trang; mục hẹn giờ
         $response = $this->get($url)->assertOk();
         $html = $response->assertHeader('X-Vani-Cache', 'MISS')->getContent();
 
-        return [$html, count(array_filter(array_column(DB::getQueryLog(), 'query'), fn (string $sql): bool => str_contains($sql, 'from "collection')))];
+        return [$html, count(array_filter(QueryLog::queries(), fn (string $sql): bool => str_contains($sql, 'from "collection')))];
     };
 
     [$home, $homeReads] = $render('/');

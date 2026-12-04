@@ -20,6 +20,7 @@ beforeEach(function () {
 });
 
 it('gợi ý: sản phẩm, danh mục, thương hiệu đang hiện — không phân biệt dấu/hoa thường, kèm URL theo ngôn ngữ, không có giá', function () {
+    skipOnMysqlSearch();
     $data = $this->getJson('/api/storefront/v1/search/suggestions?q=DAM')->assertOk()->json('data');
 
     expect(array_column($data['products'], 'slug'))->toBe(['dam-lua-den'])

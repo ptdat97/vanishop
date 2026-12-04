@@ -112,8 +112,8 @@ it('lịch lặp cuối tuần của campaign ghi xuống khuyến mãi và bả
     $campaign = Campaign::query()->sole();
     $this->post("{$this->base}/{$campaign->id}/activate")->assertSessionHasNoErrors();
 
-    expect(PriceList::query()->find($this->sale->id)->recurrence)->toBe($weekend)
-        ->and($this->promotion->fresh()->recurrence)->toBe($weekend)
+    expect(PriceList::query()->find($this->sale->id)->recurrence)->toEqual($weekend)
+        ->and($this->promotion->fresh()->recurrence)->toEqual($weekend)
         ->and(($this->price)())->toBe(300_000)
         ->and($this->promotion->fresh()->isRunningAt(now()->getTimestamp()))->toBeFalse();
 

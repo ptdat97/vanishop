@@ -81,6 +81,7 @@ it('"Đã bán N trong X ngày": số từ đơn đã thu tiền/đã giao; dư�
 });
 
 it('nhãn "Sắp hết" trên thẻ và trang sản phẩm theo tổng số bán được của mọi size; còn nhiều hoặc tắt thì không có', function () {
+    skipOnMysqlSearch();
     $search = fn () => $this->get('/tim-kiem?q='.urlencode('Đầm'))->assertOk()->getContent();
     $detail = fn () => $this->get('/san-pham/'.$this->product->slug)->assertOk();
     expect($search())->toContain('data-scarcity-badge'); // 2 + 2 = 4 ≤ 5

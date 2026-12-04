@@ -38,6 +38,7 @@ beforeEach(function () {
 });
 
 it('render SSR: trang chủ, thương hiệu, tìm kiếm, PDP có giá và form thêm giỏ render sẵn ở server', function () {
+    skipOnMysqlSearch();
     $this->get('/')->assertOk()->assertSee('Đầm lụa')->assertSee('Urbanx')
         ->assertSee('id="vani-cart-drawer"', false)
         ->assertSee('data-vani-drawer-close', false)
@@ -328,6 +329,7 @@ it('slot header/footer/checkout mới hiện ở đúng trang', function () {
 });
 
 it('theme slots mở rộng layout, trang chủ, trang thương hiệu và danh sách sản phẩm', function () {
+    skipOnMysqlSearch();
     $hooks = app(HookManager::class);
     $hooks->onSlot('vani.storefront.layout.head', fn () => new HtmlString('<meta name="plugin-verification" content="verified">'));
     $hooks->onSlot('vani.storefront.layout.header.before', fn () => new HtmlString('<p>PLUGIN-HEADER-BEFORE</p>'));
@@ -361,6 +363,7 @@ it('theme slots mở rộng layout, trang chủ, trang thương hiệu và danh 
 });
 
 it('thẻ sản phẩm hiển thị số màu, nhãn hết hàng và nhãn plugin theo độ ưu tiên của hook', function () {
+    skipOnMysqlSearch();
     $product = T::product($this->urbanx->id, ['name' => 'Áo khoác thử nhãn', 'slug' => 'ao-khoac-thu-nhan']);
     $color = T::seed(fn () => OptionValue::factory()->color()->create());
     T::optionValues($product, $color);
@@ -494,6 +497,7 @@ it('PDP có ảnh đầu ưu tiên và ảnh sau tải lười, liên kết phó
 });
 
 it('slot đầu trang và đầu danh sách (0.3.43): body_start trước header, before_listing nhận ngữ cảnh danh mục/thương hiệu/tìm kiếm', function () {
+    skipOnMysqlSearch();
     $hooks = app(HookManager::class);
     $hooks->onSlot('vani.storefront.layout.body_start', fn () => new HtmlString('<div>THÔNG-BÁO</div>'));
     $hooks->onSlot('vani.storefront.plp.before_listing', fn (array $context, array $listing) => new HtmlString('<p>NGỮ-CẢNH:'.$context['type'].':'.($context['category']['slug'] ?? $context['brand']['slug'] ?? '-').':'.$listing['total'].'</p>'));

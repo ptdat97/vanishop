@@ -81,6 +81,7 @@ it('seed từng combo mẫu đủ sản phẩm và tạo khuyến mãi đúng m�
 });
 
 it('lưu, sửa và xoá combo cùng khuyến mãi được quản lý trong Admin', function () {
+    skipOnMysqlSearch();
     [$first, , $second] = bundleProducts();
     manageBundles($this);
     $payload = bundlePayload($first->product_id, $second->product_id);

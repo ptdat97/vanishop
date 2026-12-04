@@ -54,6 +54,7 @@ beforeEach(function () {
 afterEach(fn () => File::deleteDirectory($this->assets));
 
 it('thẻ sản phẩm hiện nút tim có nhãn trợ năng trong slot phía phải ảnh', function () {
+    skipOnMysqlSearch();
     $this->get('/tim-kiem?q=dam')->assertOk()->assertSeeInOrder([
         'data-slot="vani.storefront.plp.card_badges.right"',
         'data-vani-wishlist="'.$this->product->id.'"',

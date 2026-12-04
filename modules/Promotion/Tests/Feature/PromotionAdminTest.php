@@ -85,7 +85,7 @@ it('lưu lượt dùng mỗi khách và mức giảm tối đa của giảm %; t
 
     $promotion = T::seed(fn () => Promotion::query()->sole());
     expect($promotion->usage_limit_per_customer)->toBe(1)
-        ->and($promotion->action_config)->toBe(['basis_points' => 1000, 'max_amount' => 50_000]);
+        ->and($promotion->action_config)->toEqual(['basis_points' => 1000, 'max_amount' => 50_000]);
 });
 
 it('tạo voucher cụ thể và sinh hàng loạt, mã duy nhất', function () {

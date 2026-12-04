@@ -24,6 +24,7 @@ use Plugin\CouponCode\CouponCodeServiceProvider;
 use Plugin\CouponCode\Infrastructure\IssueCouponCodes;
 use Plugin\CouponCode\Persistence\Coupon;
 use Plugin\PromotionRules\PromotionRulesServiceProvider;
+use Tests\Support\QueryLog;
 use Tests\TestCase;
 
 require_once dirname(__DIR__, 5).'/modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
@@ -85,7 +86,7 @@ it('tạo mã dùng chung: đồng bộ khuyến mãi cần mã của Core (rule
     $coupon = Coupon::query()->sole();
     $promotion = Catalog::seed(fn () => Promotion::query()->with('rules')->findOrFail($coupon->promotion_id));
     expect([$promotion->managed_by, $promotion->requires_voucher, $promotion->usage_limit, $promotion->usage_limit_per_customer])->toBe([CouponCodeServiceProvider::ID, true, 100, 1])
-        ->and($promotion->action_config)->toBe(['basis_points' => 1000, 'max_amount' => 20_000])
+        ->and($promotion->action_config)->toEqual(['basis_points' => 1000, 'max_amount' => 20_000])
         ->and($promotion->rules->pluck('rule_type')->all())->toBe(['in_products', 'exclude_on_sale', 'min_order_subtotal'])
         ->and(Voucher::query()->where('promotion_id', $promotion->id)->pluck('code')->all())->toBe(['GIAM10']);
 
@@ -210,7 +211,7 @@ it('cache trang: danh sách mã công khai tra một lần cho các trang; nhân
         $response = $this->get(route('storefront.product', $slug))->assertOk()->assertHeader('X-Vani-Cache', 'MISS');
         $sees ? $response->assertSee('data-vani-coupon-copy="'.$code.'"', false) : $response->assertDontSee('data-vani-coupon-copy="'.$code.'"', false);
 
-        return count(array_filter(array_column(DB::getQueryLog(), 'query'), fn (string $sql): bool => str_contains($sql, 'from "plg_coupons"')));
+        return count(array_filter(QueryLog::queries(), fn (string $sql): bool => str_contains($sql, 'from "plg_coupons"')));
     };
 
     expect($couponReads('tui-da', true, 'TUI10'))->toBe(1)
@@ -234,7 +235,7 @@ it('tắt cache trang: mã công khai không bị đọc lại để tính hạn
 
     $this->get(route('storefront.product', $slug))->assertOk()->assertSee('data-vani-coupon-copy="GIAM10"', false);
 
-    $reads = count(array_filter(array_column(DB::getQueryLog(), 'query'), fn (string $sql): bool => str_contains($sql, 'from "plg_coupons"')));
+    $reads = count(array_filter(QueryLog::queries(), fn (string $sql): bool => str_contains($sql, 'from "plg_coupons"')));
     expect($reads)->toBe(1);
 });
 
@@ -263,7 +264,7 @@ it('trang giỏ có ví mã: giỏ, khuyến mãi đang bật, voucher mỗi th�
     DB::flushQueryLog();
     DB::enableQueryLog();
     $this->get(route('storefront.cart'))->assertOk()->assertSee('data-vani-coupon-use="GIAM20"', false);
-    $queries = array_column(DB::getQueryLog(), 'query');
+    $queries = QueryLog::queries();
     $count = fn (string $pattern): int => count(array_filter($queries, fn (string $sql): bool => (bool) preg_match($pattern, $sql)));
 
     expect($count('/^select \* from "carts" where "public_id"/'))->toBe(1)

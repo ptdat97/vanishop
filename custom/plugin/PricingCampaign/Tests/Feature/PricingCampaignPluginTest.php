@@ -23,6 +23,7 @@ use Plugin\PricingCampaign\Infrastructure\CampaignBlock;
 use Plugin\PricingCampaign\Infrastructure\CampaignPresenter;
 use Plugin\PricingCampaign\Persistence\PricingCampaign;
 use Plugin\PricingCampaign\PricingCampaignServiceProvider;
+use Tests\Support\QueryLog;
 
 require_once dirname(__DIR__, 5).'/modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
@@ -247,7 +248,7 @@ it('cache trang: chiến dịch đang bật tra một lần cho các trang; sử
         DB::enableQueryLog();
         $request();
 
-        return count(array_filter(array_column(DB::getQueryLog(), 'query'), fn (string $sql): bool => str_contains($sql, 'from "plg_pricing_campaigns"')));
+        return count(array_filter(QueryLog::queries(), fn (string $sql): bool => str_contains($sql, 'from "plg_pricing_campaigns"')));
     };
     $page = route('storefront.product', $this->s->product->slug);
 

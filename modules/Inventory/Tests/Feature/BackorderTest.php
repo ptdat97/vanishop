@@ -19,6 +19,7 @@ use Modules\Shared\Context\Actor;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Context\ReadOnlyRequest;
+use Tests\Support\QueryLog;
 
 require_once __DIR__.'/InventoryTestHelpers.php';
 
@@ -120,7 +121,7 @@ it('đọc hàng đang về một lần trong phạm vi chỉ đọc dù dịch 
     });
 
     $reads = count(array_filter(
-        array_column(DB::getQueryLog(), 'query'),
+        QueryLog::queries(),
         fn (string $sql): bool => str_contains($sql, 'from "incoming_stock"'),
     ));
 

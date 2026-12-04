@@ -131,6 +131,7 @@ it('bản tiếng Anh dùng tên đã dịch; thiếu bản dịch thì hiện t
 });
 
 it('gắn sản phẩm theo từng ảnh và giữ thứ tự, chỉ hiện sản phẩm đang bán trên Blade và API theo locale', function () {
+    skipOnMysqlSearch();
     $coat = T::product(null, [
         'product_code' => 'LOOK-COAT',
         'slug' => 'ao-khoac',

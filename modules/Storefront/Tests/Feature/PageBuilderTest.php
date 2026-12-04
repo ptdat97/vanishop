@@ -18,6 +18,7 @@ use Modules\Storefront\Application\PageBlocks;
 use Modules\Storefront\Contracts\StorefrontBlock;
 use Modules\Storefront\Testing\StorefrontBlockContract;
 use Modules\Tenancy\Contracts\Settings;
+use Tests\Support\QueryLog;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
@@ -56,7 +57,7 @@ it('trang chủ nhiều khối sản phẩm: khối chỉ tìm id rồi dựng t
 
     DB::enableQueryLog();
     $html = $this->get('/')->assertOk()->getContent();
-    $queries = array_column(DB::getQueryLog(), 'query');
+    $queries = QueryLog::queries();
     $count = fn (string $prefix): int => count(array_filter($queries, fn (string $sql): bool => str_starts_with($sql, $prefix)));
 
     expect(substr_count($html, 'Đầm lụa'))->toBeGreaterThanOrEqual(3)

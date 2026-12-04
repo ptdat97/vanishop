@@ -268,7 +268,7 @@ it('Admin lưu cấu hình action plugin dạng JSON và kiểm tra cấu hình 
     $this->postJson($base, array_replace($payload, ['action_type' => 'free_shipping', 'action_config' => (object) []]))->assertRedirect();
 
     expect(DB::table('promotions')->pluck('action_config', 'action_type')->map(fn (string $config): array => json_decode($config, true))->all())
-        ->toBe(['buy_x_get_y' => $buy, 'free_shipping' => []]);
+        ->toEqual(['buy_x_get_y' => $buy, 'free_shipping' => []]);
 });
 
 it('giảm theo sản phẩm hoặc collection qua rule plugin, còn giảm cấp đơn phân bổ trên toàn bộ đơn', function (string $type, string $rule, array $config, array $expected) {
