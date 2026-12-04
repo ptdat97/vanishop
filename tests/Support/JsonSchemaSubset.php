@@ -9,7 +9,7 @@ use InvalidArgumentException;
 /**
  * Kiểm tra dữ liệu theo tập con JSON Schema dùng trong docs/api/schemas (không thêm dependency — R25):
  * type (kể cả mảng kiểu), required, properties, additionalProperties (bool hoặc schema cho giá trị của map), items, enum, const, pattern, minimum,
- * format date-time, $ref tới file khác (đường dẫn tương đối). Từ khoá ngoài tập này → lỗi, để schema không âm thầm
+ * format date-time, $ref tới file khác (đường dẫn tương đối), anyOf (khớp ít nhất một nhánh, vd. `$ref` hoặc null). Từ khoá ngoài tập này → lỗi, để schema không âm thầm
  * dùng tính năng mà test không kiểm.
  *
  * `$closed`: object có `properties` mà không khai `additionalProperties` thì trường ngoài `properties` là lỗi
@@ -17,7 +17,7 @@ use InvalidArgumentException;
  */
 final class JsonSchemaSubset
 {
-    private const KEYWORDS = ['$schema', '$id', 'title', 'description', 'type', 'required', 'properties', 'additionalProperties', 'items', 'enum', 'const', 'pattern', 'minimum', 'format', '$ref'];
+    private const KEYWORDS = ['$schema', '$id', 'title', 'description', 'type', 'required', 'properties', 'additionalProperties', 'items', 'enum', 'const', 'pattern', 'minimum', 'format', '$ref', 'anyOf'];
 
     /**
      * @return list<string> lỗi; rỗng = hợp lệ
@@ -57,6 +57,21 @@ final class JsonSchemaSubset
             self::check($data, self::load($file), dirname($file), $path, $errors, $closed);
 
             return;
+        }
+        if (isset($schema['anyOf'])) {
+            $branchErrors = [];
+            foreach ($schema['anyOf'] as $branch) {
+                $found = [];
+                self::check($data, $branch, $dir, $path, $found, $closed);
+                if ($found === []) {
+                    $branchErrors = [];
+                    break;
+                }
+                $branchErrors[] = implode('; ', $found);
+            }
+            if ($branchErrors !== []) {
+                $errors[] = "{$path}: không khớp nhánh anyOf nào (".implode(' | ', $branchErrors).')';
+            }
         }
 
         if (isset($schema['type'])) {

@@ -57,6 +57,9 @@ function storefrontSchemaLines(array $schema, string $dir, string $at, bool $req
     if (is_array($schema['additionalProperties'] ?? null)) {
         array_push($lines, ...storefrontSchemaLines($schema['additionalProperties'], $dir, "{$at}{}", true, $refs));
     }
+    foreach ((array) ($schema['anyOf'] ?? []) as $index => $branch) {
+        array_push($lines, ...storefrontSchemaLines($branch, $dir, "{$at}|{$index}", true, $refs));
+    }
 
     return $lines;
 }

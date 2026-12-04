@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.157 — 2026-12-05 · Extension API 1.70.0 (không đổi)
+
+Trang đơn của storefront ngoài hiện lại cách thanh toán sau khi tải lại (gap G21) và mọi số tiền của luồng đặt hàng theo quy ước chung `{amount, currency, formatted}` (gap G22). Hai gap do `vanishop-nextjs` phát hiện, Owner duyệt 2026-12-05.
+
+- `GET /orders/{order}`, `GET /me/orders/{order}` và các phản hồi một đơn (huỷ, đã nhận, đổi trả) thêm `payment`: khoản thanh toán mới nhất của đơn, cùng schema `payment.v1` với phản hồi đặt hàng (`action` lấy lại mỗi lần), `null` khi đơn không có. Danh sách `/me/orders` không đổi. Trang Blade `/don-hang/{id}` dùng chung `OrderPresenter::detail()`.
+- `payment.v1`: `amount` có `formatted` (bắt buộc); `action` cho phép `null`. Phản hồi đặt hàng: `total` có `formatted`, `payment` là `$ref payment.v1` hoặc `null`.
+- `Tests\Support\JsonSchemaSubset` và `StorefrontApiContractTest` hỗ trợ `anyOf`.
+- **Plugin cần cập nhật**: không.
+
 ## 0.5.156 — 2026-12-05 · Extension API 1.70.0
 
 Storefront ngoài biết tính năng plugin nào đang bật (gap G19 do `vanishop-nextjs` phát hiện, Owner duyệt 2026-12-05). Blade biết nhờ slot rỗng khi plugin tắt; headless trước đây phải đoán.

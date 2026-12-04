@@ -28,7 +28,8 @@
             "type": "object",
             "required": [
                 "amount",
-                "currency"
+                "currency",
+                "formatted"
             ],
             "properties": {
                 "amount": {
@@ -37,6 +38,9 @@
                 "currency": {
                     "type": "string",
                     "pattern": "^[A-Z]{3}$"
+                },
+                "formatted": {
+                    "type": "string"
                 }
             }
         },
@@ -48,112 +52,15 @@
             "description": "Token xem/huỷ đơn không cần tài khoản (header `X-Vani-Order-Token`). Chỉ trả ở phản hồi đặt hàng."
         },
         "payment": {
-            "type": [
-                "object",
-                "null"
-            ],
-            "required": [
-                "id",
-                "method",
-                "status",
-                "amount",
-                "action",
-                "retryable",
-                "order"
-            ],
-            "properties": {
-                "id": {
-                    "type": "string"
+            "description": "Khoản thanh toán vừa khởi tạo; null khi đơn không cần thanh toán. Cùng schema `payment.v1` (0.5.157).",
+            "anyOf": [
+                {
+                    "$ref": "payment.v1.json"
                 },
-                "method": {
-                    "type": "string"
-                },
-                "status": {
-                    "type": "string"
-                },
-                "amount": {
-                    "type": "object",
-                    "required": [
-                        "amount",
-                        "currency"
-                    ],
-                    "properties": {
-                        "amount": {
-                            "type": "integer"
-                        },
-                        "currency": {
-                            "type": "string",
-                            "pattern": "^[A-Z]{3}$"
-                        }
-                    }
-                },
-                "expires_at": {
-                    "type": [
-                        "string",
-                        "null"
-                    ],
-                    "format": "date-time",
-                    "description": "ISO-8601 theo múi giờ cửa hàng; null khi chưa có."
-                },
-                "action": {
-                    "type": "object",
-                    "required": [
-                        "type"
-                    ],
-                    "properties": {
-                        "type": {
-                            "type": "string"
-                        },
-                        "url": {
-                            "type": [
-                                "string",
-                                "null"
-                            ]
-                        },
-                        "qr": {
-                            "type": [
-                                "string",
-                                "null"
-                            ]
-                        },
-                        "instructions": {
-                            "type": [
-                                "object",
-                                "null"
-                            ],
-                            "description": "Thông tin khách cần làm theo (chuyển khoản thủ công): khoá → giá trị hiển thị; null khi không có.",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                },
-                "error": {
-                    "type": [
-                        "string",
-                        "null"
-                    ],
-                    "description": "Lỗi khi khởi tạo với cổng (đơn vẫn được tạo); null khi không lỗi."
-                },
-                "retryable": {
-                    "type": "boolean"
-                },
-                "order": {
-                    "type": "object",
-                    "required": [
-                        "id",
-                        "number"
-                    ],
-                    "properties": {
-                        "id": {
-                            "type": "string"
-                        },
-                        "number": {
-                            "type": "string"
-                        }
-                    }
+                {
+                    "type": "null"
                 }
-            }
+            ]
         }
     },
     "title": "Đơn vừa đặt"

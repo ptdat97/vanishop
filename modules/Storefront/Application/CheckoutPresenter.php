@@ -6,14 +6,33 @@ namespace Modules\Storefront\Application;
 
 use Modules\Checkout\Contracts\Data\Adjustment;
 use Modules\Checkout\Contracts\Data\CheckoutQuote;
+use Modules\Checkout\Contracts\Data\PlaceOrderResult;
 use Modules\Checkout\Contracts\Data\ShippingOption;
 use Modules\Checkout\Contracts\Data\TotalsLine;
 use Modules\Promotion\Contracts\Data\VoucherRejection;
+use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\MoneyFormatter;
 
 final class CheckoutPresenter
 {
-    public function __construct(private readonly MoneyFormatter $money) {}
+    public function __construct(private readonly MoneyFormatter $money, private readonly PaymentPresenter $payments) {}
+
+    /**
+     * Phản hồi đặt hàng: tiền theo quy ước chung {amount, currency, formatted} (G22), khoản thanh toán theo `payment.v1`.
+     * Định dạng lúc trả nên phản hồi phát lại theo Idempotency-Key cũng đúng.
+     *
+     * @return array<string, mixed>
+     */
+    public function placed(PlaceOrderResult $result): array
+    {
+        $body = $result->body;
+        $body['total'] = $this->money->toArray(Money::of((int) $body['total']['amount'], (string) $body['total']['currency']));
+        if ($result->payment !== null) {
+            $body['payment'] = $this->payments->present($result->payment);
+        }
+
+        return $body;
+    }
 
     /**
      * @return array<string, mixed>

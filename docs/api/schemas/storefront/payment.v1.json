@@ -25,7 +25,8 @@
             "type": "object",
             "required": [
                 "amount",
-                "currency"
+                "currency",
+                "formatted"
             ],
             "properties": {
                 "amount": {
@@ -34,6 +35,9 @@
                 "currency": {
                     "type": "string",
                     "pattern": "^[A-Z]{3}$"
+                },
+                "formatted": {
+                    "type": "string"
                 }
             }
         },
@@ -46,7 +50,10 @@
             "description": "ISO-8601 theo múi giờ cửa hàng; null khi chưa có."
         },
         "action": {
-            "type": "object",
+            "type": [
+                "object",
+                "null"
+            ],
             "required": [
                 "type"
             ],
@@ -76,7 +83,8 @@
                         "type": "string"
                     }
                 }
-            }
+            },
+            "description": " null khi khách không cần làm gì (vd. COD)."
         },
         "error": {
             "type": [

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\App;
 use Modules\Fulfillment\Contracts\Data\ShipmentView;
 use Modules\Fulfillment\Contracts\ShipmentReader;
 use Modules\Ordering\Contracts\Data\OrderDetail;
+use Modules\Payment\Contracts\Payments;
 use Modules\Returns\Contracts\Data\ReturnView;
 use Modules\Returns\Contracts\Returns;
 use Modules\Shared\Domain\Money\Money;
@@ -20,7 +21,22 @@ final class OrderPresenter
         private readonly ShipmentReader $shipments,
         private readonly Returns $returns,
         private readonly Enrichment $enrichment,
+        private readonly Payments $payments,
+        private readonly PaymentPresenter $paymentPresenter,
     ) {}
+
+    /**
+     * Chi tiết một đơn: {@see present()} + `payment` = khoản thanh toán mới nhất (IPN có thể đã về, khách có thể đã
+     * thanh toán lại) hoặc null (0.5.157, G21). Danh sách đơn dùng present() (không truy vấn thanh toán từng đơn).
+     *
+     * @return array<string, mixed>
+     */
+    public function detail(OrderDetail $order): array
+    {
+        $payment = $this->payments->latestForOrder($order->id);
+
+        return [...$this->present($order), 'payment' => $payment === null ? null : $this->paymentPresenter->present($payment)];
+    }
 
     /**
      * @return array<string, mixed>

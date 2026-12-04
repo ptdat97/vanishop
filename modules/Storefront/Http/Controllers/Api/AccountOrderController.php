@@ -49,14 +49,14 @@ final class AccountOrderController
         $detail = $this->orders->showForCustomer($this->customerId(), $order);
         abort_if($detail === null, 404, __('ordering::messages.not_found'));
 
-        return response()->json(['data' => $this->presenter->present($detail)]);
+        return response()->json(['data' => $this->presenter->detail($detail)]);
     }
 
     public function cancel(CancelOrderRequest $request, string $order): JsonResponse
     {
         $data = $request->validated();
 
-        return response()->json(['data' => $this->presenter->present(
+        return response()->json(['data' => $this->presenter->detail(
             $this->orders->cancelForCustomer($this->customerId(), $order, $data['reason'] ?? '', $data['reason_code'] ?? null),
         )]);
     }

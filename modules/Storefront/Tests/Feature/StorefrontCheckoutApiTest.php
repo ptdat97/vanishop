@@ -100,6 +100,17 @@ it('đặt hàng COD thành công: snapshot, số đơn, giữ hàng không hế
         ->assertStatus(409)->assertJsonPath('error.code', 'cart.closed');
 });
 
+it('G21, G22: GET /orders/{order} có khoản thanh toán mới nhất như phản hồi đặt hàng; tiền có formatted', function () {
+    ($this->add)($this->s, 1);
+    $total = ($this->quote)(['shipping_address' => C::orderPayload()['shipping_address'], 'shipping_method' => C::orderPayload()['shipping_method']])->json('data.total.amount');
+    $placed = ($this->place)(C::orderPayload(['expected_total' => $total]))->assertCreated();
+
+    expect($placed->json('data.payment.amount.formatted'))->toBe($placed->json('data.total.formatted'));
+    $order = $this->getJson("{$this->api}/orders/{$placed->json('data.id')}", ['X-Vani-Order-Token' => $placed->json('data.access_token')])
+        ->assertOk()->json('data');
+    expect($order['payment'])->toBe($placed->json('data.payment'));
+});
+
 it('tiền tố mã đơn theo Admin → Cài đặt → Đơn hàng & đổi trả (đơn mới)', function () {
     app(Settings::class)->set('core', 'orders.number_prefix', 'LAN');
     ($this->add)($this->s, 1);

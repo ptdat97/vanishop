@@ -40,7 +40,7 @@ final class OrderController
         $order = $this->orders->track($data['number'], $data['phone']);
         abort_if($order === null, 404, __('ordering::messages.not_found'));
 
-        return response()->json(['data' => $this->presenter->present($order)]);
+        return response()->json(['data' => $this->presenter->detail($order)]);
     }
 
     public function show(Request $request, string $order): JsonResponse
@@ -48,7 +48,7 @@ final class OrderController
         $detail = $this->orders->show($order, (string) $request->headers->get(self::TOKEN_HEADER, ''));
         abort_if($detail === null, 404, __('ordering::messages.not_found'));
 
-        return response()->json(['data' => $this->presenter->present($detail)]);
+        return response()->json(['data' => $this->presenter->detail($detail)]);
     }
 
     /**
@@ -67,7 +67,7 @@ final class OrderController
         $submitted = $submission->submit($detail->id, $request->toReturnInput(), $key);
 
         return response()->json(
-            ['data' => $this->presenter->present($this->orders->show($order, $orderToken))],
+            ['data' => $this->presenter->detail($this->orders->show($order, $orderToken))],
             201,
             $submitted['replayed'] ? ['Idempotent-Replayed' => 'true'] : [],
         );
@@ -79,7 +79,7 @@ final class OrderController
         abort_if($detail === null, 404, __('ordering::messages.not_found'));
         $returns->cancel($detail->id, $return, 'customer');
 
-        return response()->json(['data' => $this->presenter->present($this->orders->show($order, (string) $request->headers->get(self::TOKEN_HEADER, '')))]);
+        return response()->json(['data' => $this->presenter->detail($this->orders->show($order, (string) $request->headers->get(self::TOKEN_HEADER, '')))]);
     }
 
     /**
@@ -95,7 +95,7 @@ final class OrderController
         abort_if($detail === null, 404, __('ordering::messages.not_found'));
         $returns->attachPhotos($detail->id, $return, array_values($data['photos']), 'customer');
 
-        return response()->json(['data' => $this->presenter->present($this->orders->show($order, (string) $request->headers->get(self::TOKEN_HEADER, '')))]);
+        return response()->json(['data' => $this->presenter->detail($this->orders->show($order, (string) $request->headers->get(self::TOKEN_HEADER, '')))]);
     }
 
     public function markReturnShipped(ReturnShippedRequest $request, string $order, string $return, Returns $returns): JsonResponse
@@ -105,7 +105,7 @@ final class OrderController
         abort_if($detail === null, 404, __('ordering::messages.not_found'));
         $returns->markShipped($detail->id, $return, $data['tracking_number'] ?? null, 'customer');
 
-        return response()->json(['data' => $this->presenter->present($this->orders->show($order, (string) $request->headers->get(self::TOKEN_HEADER, '')))]);
+        return response()->json(['data' => $this->presenter->detail($this->orders->show($order, (string) $request->headers->get(self::TOKEN_HEADER, '')))]);
     }
 
     /**
@@ -128,7 +128,7 @@ final class OrderController
     {
         $data = $request->validated();
 
-        return response()->json(['data' => $this->presenter->present(
+        return response()->json(['data' => $this->presenter->detail(
             $this->orders->confirmReceived($order, (string) $request->headers->get(self::TOKEN_HEADER, ''), (bool) ($data['waive_returns'] ?? false)),
         )]);
     }
@@ -137,7 +137,7 @@ final class OrderController
     {
         $data = $request->validated();
 
-        return response()->json(['data' => $this->presenter->present(
+        return response()->json(['data' => $this->presenter->detail(
             $this->orders->cancel($order, (string) $request->headers->get(self::TOKEN_HEADER, ''), $data['reason'] ?? '', $data['reason_code'] ?? null),
         )]);
     }

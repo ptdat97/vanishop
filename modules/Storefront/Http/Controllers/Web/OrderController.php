@@ -14,7 +14,6 @@ use Modules\Payment\Contracts\Data\PaymentInitiation;
 use Modules\Payment\Contracts\Payments;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Application\OrderPresenter;
-use Modules\Storefront\Application\PaymentPresenter;
 use Modules\Storefront\Application\ReturnFormPresenter;
 use Modules\Storefront\Http\Requests\OrderReceivedRequest;
 use Modules\Storefront\Http\Requests\RetryPaymentRequest;
@@ -24,7 +23,7 @@ use Modules\Storefront\Http\Requests\RetryPaymentRequest;
  */
 final class OrderController
 {
-    public function show(Request $request, string $order, Session $session, CustomerOrders $orders, OrderPresenter $presenter, Payments $payments, PaymentPresenter $paymentPresenter, ReturnFormPresenter $returnForm): View
+    public function show(Request $request, string $order, Session $session, CustomerOrders $orders, OrderPresenter $presenter, ReturnFormPresenter $returnForm): View
     {
         $stored = (array) $session->get("vani.orders.{$order}", []);
         $customer = $request->attributes->get(CustomerSessions::REQUEST_ATTRIBUTE);
@@ -32,15 +31,14 @@ final class OrderController
             ?? ($customer === null ? null : $orders->showForCustomer((int) $customer->id, $order));
         abort_if($detail === null, 404);
 
-        // Khoản thanh toán mới nhất của đơn (IPN có thể đã về; khách có thể đã thanh toán lại) — không dùng bản chụp lúc đặt.
-        $payment = $payments->latestForOrder($detail->id);
-
-        $presented = $presenter->present($detail);
+        // Khoản thanh toán mới nhất của đơn (IPN có thể đã về; khách có thể đã thanh toán lại) — cùng dữ liệu với
+        // `payment` của GET /orders/{order} (G21); không dùng bản chụp lúc đặt trừ khi chưa có khoản nào.
+        ['payment' => $payment] = $presented = $presenter->detail($detail);
 
         return view('theme::pages.order', [
             'order' => $presented,
             'returnForm' => $returnForm->present($presented),
-            'payment' => $payment === null ? ($stored['payment'] ?? null) : $paymentPresenter->present($payment),
+            'payment' => $payment ?? ($stored['payment'] ?? null),
         ]);
     }
 
