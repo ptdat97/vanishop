@@ -19,7 +19,7 @@ use Modules\Catalog\Persistence\Database\Factories\BrandFactory;
  * @property string $slug
  * @property string $name
  * @property string|null $description
- * @property string|null $logo_path
+ * @property string|null $logo_path file logo cũ (trước 0.3.90), không còn hiển thị từ 0.5.144
  * @property int|null $logo_media_id
  * @property string|null $meta_title
  * @property string|null $meta_description

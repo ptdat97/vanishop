@@ -23,7 +23,11 @@ use Modules\Shared\Contracts\PageCacheTags;
  *
  * - URL `/cache/media/{ab}/{checksum}-{kích thước}.{ext}` (kích thước `w400`, `w400h600`, `w400h600c` — ImageSize::key):
  *   file có sẵn → web server trả tĩnh; chưa có → route Laravel gọi render() rồi trả file (ImageCacheController).
- * - Chỉ các kích thước của ImageSizes (cấu hình Admin + plugin); không phóng to; không có bản phù hợp → ảnh gốc.
+ * - Chỉ các kích thước của ImageSizes (cấu hình Admin + plugin); không phóng to; không có bản phù hợp → ảnh gốc
+ *   (original()).
+ * - **Ảnh gốc** phục vụ ra ngoài cũng đi qua cache (original(), khoá `o{rộng}h{cao}`): file tải lên thu vừa khung
+ *   `vanishop.media.cache.original`, nén, bỏ EXIF. URL file tải lên thật (sourceUrl()) chỉ Core dùng; plugin/theme chỉ
+ *   nhận URL qua MediaUrls/MediaDirectory/`vani_*` nên không bao giờ thấy file gốc. Video không xử lý được → file gốc.
  * - Ảnh sản phẩm (`group: product`) cắt theo tỉ lệ cấu hình (mặc định 2:3) để lưới đều nhau; ảnh khác giữ tỉ lệ gốc.
  * - Định dạng giữ như gốc; plugin đóng góp ImageFormat (vd. vani.media-webp) thì dùng định dạng của plugin.
  * - Ảnh gốc định danh theo checksum, kích thước nằm trong tên file → bản cache không bao giờ cũ, không cần so mtime.
@@ -39,7 +43,7 @@ final class ImageCache
     public const array EXTENSIONS = ['jpg', 'png', 'webp', 'avif'];
 
     /** Mẫu khoá kích thước trong tên file (khớp route). */
-    public const string KEY_PATTERN = 'w[0-9]{1,4}(?:h[0-9]{1,4}(?:c(?:-f[0-9]{1,3}-[0-9]{1,3}-[0-9a-f]{20})?)?)?';
+    public const string KEY_PATTERN = '(?:o[0-9]{1,4}h[0-9]{1,4}|w[0-9]{1,4}(?:h[0-9]{1,4}(?:c(?:-f[0-9]{1,3}-[0-9]{1,3}-[0-9a-f]{20})?)?)?)';
 
     public function __construct(
         private readonly ImageManagerInterface $images,
@@ -50,7 +54,7 @@ final class ImageCache
 
     /**
      * URL ảnh: `$size` số = bản nhỏ nhất rộng ≥ số đó (theo `$group`: null giữ tỉ lệ, `product` cắt theo tỉ lệ sản phẩm);
-     * chuỗi = kích thước có tên (plugin). Không có `$size` hoặc không có bản phù hợp → ảnh gốc.
+     * chuỗi = kích thước có tên (plugin). Không có `$size` hoặc không có bản phù hợp → ảnh gốc đã xử lý (original()).
      */
     public function url(Media $media, int|string|null $size = null, ?string $group = null): string
     {
@@ -74,11 +78,52 @@ final class ImageCache
             return '';
         }
         $sources = array_map(fn (ImageSize $size): string => $this->cachedUrl($media, $size, $group === ImageSizes::PRODUCT)." {$size->width}w", $variants);
-        if ($media->width !== null && ($group !== ImageSizes::PRODUCT || $this->sizes->productRatio() === null)) {
-            $sources[] = $this->original($media)." {$media->width}w";
+        $original = $this->originalDimensions($media);
+        if ($original !== null && ($group !== ImageSizes::PRODUCT || $this->sizes->productRatio() === null)) {
+            $sources[] = $this->original($media)." {$original[0]}w";
         }
 
         return implode(', ', $sources);
+    }
+
+    /**
+     * URL "ảnh gốc" dùng chung — mọi nơi cần ảnh không kèm kích thước (vani_media(), MediaUrls::url() không size,
+     * MediaData::$url, srcset). Ảnh: bản thu vừa khung `vanishop.media.cache.original` trong cache; video (không xử lý
+     * được) → file gốc.
+     */
+    public function original(Media $media): string
+    {
+        return $this->hasOriginal($media)
+            ? asset('cache/'.self::relativePath($media->checksum, $this->originalKey(), $this->extensionFor($media)))
+            : $this->sourceUrl($media);
+    }
+
+    /**
+     * Rộng × cao của ảnh original() trả về; null khi chưa biết kích thước file gốc.
+     *
+     * @return array{int, int}|null
+     */
+    public function originalDimensions(Media $media): ?array
+    {
+        if ($media->width === null || $media->height === null) {
+            return null;
+        }
+        if (! $this->hasOriginal($media)) {
+            return [$media->width, $media->height];
+        }
+        [$maxWidth, $maxHeight] = $this->originalBox();
+        $scale = min(1, $maxWidth / $media->width, $maxHeight / $media->height);
+
+        return [max(1, (int) round($media->width * $scale)), max(1, (int) round($media->height * $scale))];
+    }
+
+    /**
+     * URL file tải lên thật trên disk. **Chỉ Core** (Admin, chuyển hướng dự phòng khi xử lý ảnh lỗi) — không đưa ra
+     * storefront, plugin hay theme; nơi khác dùng original().
+     */
+    public function sourceUrl(Media $media): string
+    {
+        return Storage::disk($media->disk)->url($media->path);
     }
 
     /**
@@ -135,6 +180,12 @@ final class ImageCache
      */
     public function render(Media $media, string $key, string $extension): ?string
     {
+        if (str_starts_with($key, 'o')) {
+            return $key === $this->originalKey() && $this->hasOriginal($media) && $extension === $this->extensionFor($media)
+                ? $this->produce($media, $key, $extension, fn (ImageInterface $image): ImageInterface => $image->scaleDown(...$this->originalBox()))
+                : null;
+        }
+
         $focal = null;
         $sizeKey = $key;
         if (str_contains($key, '-')) {
@@ -150,19 +201,29 @@ final class ImageCache
             return null;
         }
 
+        return $this->produce($media, $key, $extension, fn (ImageInterface $image): ImageInterface => $this->resize($image, $size, $focal));
+    }
+
+    /**
+     * Tạo file cache `$key` (một lần, có khoá) bằng `$transform` trên ảnh gốc rồi trả đường dẫn tuyệt đối.
+     *
+     * @param  callable(ImageInterface): ImageInterface  $transform
+     */
+    private function produce(Media $media, string $key, string $extension, callable $transform): string
+    {
         $target = $this->path($media->checksum, $key, $extension);
         if (is_file($target)) {
             return $target;
         }
 
         File::ensureDirectoryExists(dirname($target));
-        $this->withLock($target, function () use ($media, $size, $focal, $target): void {
+        $this->withLock($target, function () use ($media, $transform, $target): void {
             clearstatcache(true, $target);
             if (is_file($target)) {
                 return;
             }
 
-            $encoded = $this->resize($this->decode($media), $size, $focal)->encode($this->encoder($media));
+            $encoded = $transform($this->decode($media))->encode($this->encoder($media));
             $temporary = $target.'.'.bin2hex(random_bytes(4)).'.tmp';
             File::put($temporary, (string) $encoded);
             File::move($temporary, $target);
@@ -172,15 +233,15 @@ final class ImageCache
     }
 
     /**
-     * Tạo trước bản cache của ảnh (vani:media:cache --warm): bề rộng chung + kích thước có tên; bản cắt theo tỉ lệ sản
-     * phẩm chỉ khi `$product` (ảnh nằm trong gallery màu sản phẩm) — không tạo thừa cho logo, banner, bài viết.
+     * Tạo trước bản cache của ảnh (vani:media:cache --warm): ảnh gốc đã xử lý, bề rộng chung + kích thước có tên; bản cắt
+     * theo tỉ lệ sản phẩm chỉ khi `$product` (ảnh nằm trong gallery màu sản phẩm) — không tạo thừa cho logo, banner, bài viết.
      *
      * @return list<string> khoá kích thước đã có trong cache
      */
     public function warm(Media $media, bool $product = false): array
     {
         $extension = $this->extensionFor($media);
-        $keys = [];
+        $keys = $this->hasOriginal($media) ? [$this->originalKey()] : [];
         foreach ([...$this->sizes->responsive(), ...$this->sizes->namedSizes()] as $size) {
             if ($this->allows($media, $size)) {
                 $keys[] = $size->key();
@@ -201,7 +262,7 @@ final class ImageCache
     public function forget(Media $media): void
     {
         $checksum = $media->checksum;
-        File::delete(glob($this->directory.'/media/'.substr($checksum, 0, 2)."/{$checksum}-w*.*") ?: []);
+        File::delete(glob($this->directory.'/media/'.substr($checksum, 0, 2)."/{$checksum}-[wo]*.*") ?: []);
     }
 
     /**
@@ -250,9 +311,27 @@ final class ImageCache
         return substr(hash_hmac('sha256', "media-focal:{$media->checksum}:{$key}", (string) config('app.key')), 0, 20);
     }
 
-    private function original(Media $media): string
+    /** Ảnh có bản gốc đã xử lý không: chỉ định dạng xử lý được (video và định dạng lạ → file gốc). */
+    private function hasOriginal(Media $media): bool
     {
-        return Storage::disk($media->disk)->url($media->path);
+        return isset(self::SOURCES[$media->mime_type]);
+    }
+
+    /** Khoá tên file của ảnh gốc đã xử lý; đổi khung = đổi URL (không dùng nhầm bản cũ). */
+    private function originalKey(): string
+    {
+        [$width, $height] = $this->originalBox();
+
+        return "o{$width}h{$height}";
+    }
+
+    /** @return array{int, int} khung tối đa rộng × cao của ảnh gốc phục vụ ra ngoài */
+    private function originalBox(): array
+    {
+        $box = (array) config('vanishop.media.cache.original', []);
+        $clamp = fn (mixed $value): int => max(ImageSize::MIN, min(9999, (int) $value));
+
+        return [$clamp($box['width'] ?? 4160), $clamp($box['height'] ?? 6240)];
     }
 
     private function decode(Media $media): ImageInterface

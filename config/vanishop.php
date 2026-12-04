@@ -6,7 +6,7 @@ return [
     /*
     | Phiên bản Core — plugin khai báo "requires.vanishop" dựa trên giá trị này (semver).
     */
-    'version' => '0.5.143',
+    'version' => '0.5.144',
 
     /*
     | Version API cho plugin (ADR-048) — tách khỏi version Core: chỉ tăng khi bề mặt trong plugin-api.snapshot đổi
@@ -197,6 +197,9 @@ return [
             // Chỉ các chiều rộng này được tạo (chặn request tuỳ ý kích thước làm đầy đĩa/CPU).
             'widths' => [160, 400, 800, 1600],
             'quality' => 80,
+            // "Ảnh gốc" phục vụ ra ngoài (ImageCache::original): file tải lên thu vừa khung này (không phóng to), nén theo
+            // `quality`, bỏ EXIF/GPS. File tải lên giữ nguyên trên disk, chỉ Core dùng (Admin, dự phòng khi lỗi xử lý).
+            'original' => ['width' => 4160, 'height' => 6240],
         ],
     ],
 

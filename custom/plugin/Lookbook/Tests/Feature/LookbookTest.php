@@ -109,7 +109,10 @@ it('storefront: danh sách + chi tiết (ảnh theo thứ tự, Markdown an toà
     $this->get('/lookbook')->assertOk()->assertSee('Thu Đông 2026')->assertDontSee('Nháp');
     $html = $this->get('/lookbook/'.$lookbook->slug)->assertOk()->assertSee('<strong>mùa thu</strong>', false)->assertDontSee('<script>x', false)
         ->assertSee('data-lookbook-category', false)->assertSee('alt="Áo khoác"', false)->getContent();
-    expect(strpos($html, '-a.jpg'))->toBeLessThan(strpos($html, '-b.jpg'));
+    // Xem lớn = ảnh gốc đã xử lý trong cache (không phải file tải lên).
+    $checksum = fn (string $name): string => (string) Media::query()->where('original_name', 'like', "%-{$name}")->value('checksum');
+    expect(strpos($html, $checksum('a.jpg')))->toBeLessThan(strpos($html, $checksum('b.jpg')))
+        ->and($html)->not->toContain('/storage/media/');
     $this->get('/lookbook/'.$hidden->slug)->assertNotFound();
 
     $this->get('/sitemap.xml')->assertSee(url('/lookbook/'.$lookbook->slug), false)->assertDontSee('/lookbook/nhap', false);

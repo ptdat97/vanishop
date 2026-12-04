@@ -7,8 +7,9 @@ namespace Modules\Catalog\Contracts\Data;
 use Modules\Shared\Contracts\PluginApi;
 
 /**
- * Ảnh trong Thư viện ảnh, kèm URL hiện hành (ảnh gốc + các bản thu nhỏ trong public/cache). Không lưu URL này lâu dài:
- * URL bản thu nhỏ đổi khi đổi định dạng (plugin ImageFormat) hoặc disk — lưu `id` rồi tra lại khi hiển thị.
+ * Ảnh trong Thư viện ảnh, kèm URL hiện hành (ảnh gốc + các bản thu nhỏ trong public/cache). `url` là ảnh gốc đã xử lý
+ * (0.5.144: thu vừa khung cấu hình, nén, bỏ EXIF; video = file gốc), `width`/`height` là kích thước của ảnh tại `url`.
+ * Không lưu URL này lâu dài: URL đổi khi đổi định dạng (plugin ImageFormat) hoặc disk — lưu `id` rồi tra lại khi hiển thị.
  */
 #[PluginApi]
 final readonly class MediaData

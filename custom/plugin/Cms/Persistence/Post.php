@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string|null $excerpt
- * @property string|null $cover_path ảnh bìa tải riêng (CMS 1.0), chỉ còn để hiển thị bài cũ
+ * @property string|null $cover_path ảnh bìa tải riêng (CMS 1.0), không còn hiển thị từ 1.9.7
  * @property int|null $cover_media_id ảnh bìa từ Thư viện ảnh
  * @property int|null $category_id chuyên mục (1.4.0)
  * @property list<int>|null $product_ids mẫu sản phẩm gắn cuối bài (1.4.0, tối đa MAX_PRODUCTS)

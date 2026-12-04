@@ -59,7 +59,7 @@ erDiagram
 
 Brand là nhóm sản phẩm theo thương hiệu, **không** là phạm vi dữ liệu ([ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)):
 
-- `brands(code, slug, name, description, logo_path, meta_title, meta_description, status, position)`; `products.brand_id` (nullable, `RESTRICT`). Bản dịch brand: Planned.
+- `brands(code, slug, name, description, logo_path, meta_title, meta_description, status, position)` (logo hiển thị chỉ từ `logo_media_id`; `logo_path` cũ không hiển thị từ 0.5.144); `products.brand_id` (nullable, `RESTRICT`). Bản dịch brand: Planned.
 - Dùng cho trang `/thuong-hieu/{slug}`, facet tìm kiếm, menu, rule khuyến mãi "thuộc brand", báo cáo, snapshot trên dòng đơn.
 - Không ảnh hưởng giá, tồn, quyền, cấu hình. Ẩn brand chỉ ẩn trang brand, không ẩn sản phẩm.
 
@@ -103,7 +103,7 @@ Cấu hình lưu theo cửa hàng qua `Settings` trong namespace `core`. Các kh
 
 Theme có thể dùng `vani_image($mediaId, 'custom.banner-mobile')`. Plugin gọi `MediaUrls::url($mediaId, 'custom.banner-mobile')` với cùng mã. Tên kích thước đã khai báo của plugin cũng dùng được với hai API này.
 
-`ImageCache` tạo bản thu nhỏ theo các kích thước cấu hình và giữ nguyên ảnh gốc. Nếu ảnh quá nhỏ để tạo bản yêu cầu, hệ thống dùng ảnh gốc. Xem cách tạo trước và dọn bản thu nhỏ trong [Vận hành ảnh thu nhỏ](../18-operations/operations.md#ảnh-thu-nhỏ).
+`ImageCache` tạo bản thu nhỏ theo các kích thước cấu hình và giữ nguyên file tải lên trên disk. "Ảnh gốc" phục vụ ra ngoài (0.5.144, `ImageCache::original()`) cũng là một bản trong cache: file tải lên thu vừa khung `vanishop.media.cache.original` (mặc định 4160 × 6240, không phóng to), nén theo chất lượng cấu hình, bỏ EXIF/GPS. Ảnh nhỏ hơn khung vẫn đi qua bước này. Đây là URL khi gọi ảnh không kèm kích thước (`vani_media()`, `MediaUrls::url($id)`, `MediaData::$url`) và khi ảnh quá nhỏ để tạo bản yêu cầu. Video không thu nhỏ được nên vẫn là file gốc. URL file tải lên (`ImageCache::sourceUrl()`) chỉ Core dùng; plugin và theme không tự dựng URL trên disk media (`tests/Architecture/StorefrontTest`). Xem cách tạo trước và dọn bản thu nhỏ trong [Vận hành ảnh thu nhỏ](../18-operations/operations.md#ảnh-thu-nhỏ).
 
 ## 5. Mã hàng & đồng bộ với ERP
 

@@ -84,7 +84,7 @@ final readonly class FieldDefinition
     }
 
     /**
-     * Video của Thư viện ảnh (0.3.91, mp4/webm): giá trị là id; hiển thị bằng `vani_media($id)` (URL file gốc).
+     * Video của Thư viện ảnh (0.3.91, mp4/webm): giá trị là id; hiển thị bằng `vani_media($id)` (video: URL file gốc).
      */
     public static function video(string $key, string $label, bool $required = false, ?string $help = null): self
     {

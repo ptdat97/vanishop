@@ -37,7 +37,8 @@ if (! function_exists('vani_product_ratio')) {
 
 if (! function_exists('vani_media')) {
     /**
-     * URL file gốc của ảnh/video trong Thư viện ảnh (0.3.91 — video không có bản thu nhỏ). Chuỗi rỗng khi id không có.
+     * URL ảnh gốc của ảnh/video trong Thư viện ảnh (0.3.91). Ảnh: bản đã xử lý (0.5.144 — thu vừa khung cấu hình, nén,
+     * bỏ EXIF), không phải file tải lên; video: file gốc (không thu nhỏ được). Chuỗi rỗng khi id không có.
      */
     function vani_media(?int $mediaId): string
     {

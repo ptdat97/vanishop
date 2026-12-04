@@ -99,10 +99,11 @@ ALTER TABLE stock_movements REORGANIZE PARTITION pmax INTO (
 
 - Chỉnh bề rộng chung, bề rộng và tỉ lệ ảnh sản phẩm, kích thước tự tạo, kích thước plugin và chất lượng ở **Admin → Thư viện ảnh → Kích thước ảnh**. [Thông số và giới hạn cấu hình](../03-domains/catalog-pricing.md#41-kích-thước-ảnh-trong-admin)
 - URL có dạng `/cache/media/{ab}/{checksum}-{kích thước}.{ext}`. Ví dụ `w400` là thu theo bề rộng, `w600h900` là thu vừa khung giữ tỉ lệ, `w400h600c` là cắt theo khung. Web server trả file tĩnh nếu đã có. Khi chưa có file, Laravel chỉ tạo kích thước nằm trong cấu hình và chỉ thu nhỏ ảnh. Bản thu nhỏ được ghi vào đường dẫn `VANI_MEDIA_CACHE_PATH`, mặc định là `public/cache`.
+- Ảnh gốc phục vụ ra ngoài có khoá `o{rộng}h{cao}` (vd. `-o4160h6240.jpg`): file tải lên thu vừa khung `vanishop.media.cache.original`, nén, bỏ EXIF/GPS. Đổi khung trong config làm đổi URL. Lỗi xử lý ảnh → chuyển hướng về file tải lên dưới `/storage/media/`.
 - Chọn **Điểm lấy nét** trên từng ảnh trong Thư viện ảnh. Bản cắt thuộc nhóm ảnh sản phẩm dùng URL riêng theo điểm lấy nét. Đặt điểm về giữa sẽ dùng URL cắt giữa mặc định.
 - Đổi kích thước làm đổi URL khi kích thước đầu ra thay đổi. Có thể dùng nút **Xoá cache ảnh** trong Admin hoặc `php artisan vani:media:cache --clear` để dọn file cũ. File tĩnh đã tạo vẫn có thể được phục vụ cho URL cũ cho tới khi dọn cache.
 - Hệ thống giữ định dạng gốc theo mặc định. Plugin `vani.media-webp` đổi đầu ra sang WebP. Khi đổi chất lượng hoặc định dạng, dọn cache ảnh trên máy chủ. Nếu đầu ra vẫn dùng cùng URL, CDN cần xoá bản đang giữ hoặc chờ hết hạn. Trình duyệt đã tải URL đó có thể giữ bản riêng đến hết hạn.
-- Chạy `php artisan vani:media:cache --warm` để tạo trước các bản theo bề rộng chung và kích thước có tên. Lệnh tạo thêm các bản thuộc nhóm ảnh sản phẩm cho ảnh trong gallery SKU. Có thể chạy `--clear --warm` để dọn rồi tạo trước trong cùng một lượt.
+- Chạy `php artisan vani:media:cache --warm` để tạo trước ảnh gốc đã xử lý, các bản theo bề rộng chung và kích thước có tên. Lệnh tạo thêm các bản thuộc nhóm ảnh sản phẩm cho ảnh trong gallery SKU. Có thể chạy `--clear --warm` để dọn rồi tạo trước trong cùng một lượt.
 - Nginx cần chuyển request `/cache/` chưa có file về Laravel, ví dụ `location /cache/ { try_files $uri /index.php?$query_string; expires 1y; }`. Khi mỗi app server dùng cache riêng, chạy lệnh dọn hoặc tạo trước trên từng máy. [Cấu hình Nginx production](production.md#7-nginx-mẫu)
 
 ## 6. Giám sát & cảnh báo

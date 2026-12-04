@@ -82,7 +82,7 @@ Lấy một bộ fixture có ít nhất một SKU còn hàng, một SKU chỉ c�
 
 ### Kiểm tra media và cache trước khi bật lưu lượng
 
-- Với disk `public`, kiểm tra `public/storage` trên release đang phục vụ trỏ đến vùng media dùng chung. Tải thử ảnh gốc dưới `/storage/media/`, một URL thu nhỏ dưới `/cache/` và ảnh đang được chọn từ `srcset`. Yêu cầu HTTP 200, Content-Type ảnh và đúng kích thước. Lỗi 403 trên ảnh gốc có thể do thiếu symlink hoặc quyền truy cập. [Runbook production](../18-operations/production.md)
+- Với disk `public`, kiểm tra `public/storage` trên release đang phục vụ trỏ đến vùng media dùng chung. Tải thử file tải lên dưới `/storage/media/` (video, chuyển hướng dự phòng), ảnh gốc đã xử lý `-o…` và một URL thu nhỏ dưới `/cache/`, và ảnh đang được chọn từ `srcset`. Yêu cầu HTTP 200, Content-Type ảnh và đúng kích thước. Lỗi 403 trên ảnh gốc có thể do thiếu symlink hoặc quyền truy cập. [Runbook production](../18-operations/production.md)
 - Khi dùng CDN, kiểm từng loại URL và query ở cả origin lẫn edge. Khoá cache giữ locale và query ảnh hưởng tới HTML như lọc, tìm và phân trang. Trang công khai có thể cache; phiên, giỏ, checkout, tài khoản, preview có chữ ký và callback giữ riêng tư. HTML công khai giống nhau giữa hai phiên; giá, giỏ và dữ liệu tài khoản đúng theo phiên sau khi tải.
 - Đo thông báo CMS sát hai mốc lịch và kiểm edge tôn trọng `Cache-Control` từ origin, gồm cả `stale-while-revalidate`. Đợt giảm giá nhạy giờ cần ghi cách purge hoặc hạ TTL nếu chọn bật CDN. Purge tự động theo sự kiện còn ở L4. [Roadmap mục 6b](../20-roadmap/reference-parity-refactor.md#6b-giới-hạn-còn-lại--để-xử-lý-sau-owner-2026-11-05)
 

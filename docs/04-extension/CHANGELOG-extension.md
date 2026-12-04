@@ -6,6 +6,17 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.144 — 2026-12-04 · Extension API 1.65.0 (không đổi chữ ký)
+
+Ảnh gốc phục vụ ra ngoài luôn đi qua xử lý ảnh ([catalog §4.1](../03-domains/catalog-pricing.md#41-kích-thước-ảnh-trong-admin)).
+
+- `ImageCache::original()` là hàm "ảnh gốc" dùng chung: file tải lên thu vừa khung `vanishop.media.cache.original` (mặc định 4160 × 6240, không phóng to), nén theo chất lượng cấu hình, bỏ EXIF/GPS (giữ ICC). URL `/cache/media/{ab}/{checksum}-o4160h6240.{ext}`, tạo ở request đầu như bản thu nhỏ; `vani:media:cache --warm` tạo trước. File tải lên giữ nguyên trên disk.
+- Đổi kết quả, không đổi chữ ký: `MediaUrls::url()`/`urls()`/`image()` không kèm kích thước (hoặc không có bản phù hợp), `vani_media()` với ảnh, `MediaData::$url` và phần tử cuối của `srcset` trả ảnh gốc đã xử lý thay cho file tải lên. `MediaData::$width`/`$height` là kích thước của ảnh tại `$url`. Video giữ file gốc.
+- Mọi bản trong cache bỏ EXIF (`ImageManager` `strip: true`).
+- `MediaLibrary::url()` bị bỏ; URL file tải lên chỉ còn `ImageCache::sourceUrl()` cho Core (Admin, chuyển hướng dự phòng khi xử lý ảnh lỗi).
+- `tests/Architecture/StorefrontTest`: plugin và theme không tự dựng URL trên disk media (`Storage::`, `/storage/`, `vanishop.media.disk`).
+- Bỏ hiển thị ảnh kiểu cũ nằm ngoài Thư viện ảnh: logo thương hiệu `brands.logo_path` (trước 0.3.90) và ảnh bìa CMS 1.0 `cover_path` (`vani.cms` 1.9.7). Cột giữ nguyên dữ liệu; chọn lại ảnh từ thư viện cho thương hiệu/bài viết còn dùng ảnh cũ.
+
 ## 0.5.143 — 2026-12-03 · Extension API 1.65.0 (không đổi)
 
 Trang sản phẩm của `vani-base`: bộ chọn biến thể tương tác bằng Vue ([storefront §4c](../14-storefront/storefront.md)).

@@ -65,7 +65,7 @@ final class PluginController
 
     public function show(string $plugin, PluginOverview $overview, SettingsAdmin $settings): Response
     {
-        $this->authorizeView($plugin, $settings);
+        abort_unless(Gate::allows('extension.plugins.view') || in_array($plugin, $settings->configurablePlugins(), true), 403);
         $detail = $overview->detail($plugin, app()->getLocale());
         abort_if($detail === null, 404);
 
@@ -83,7 +83,7 @@ final class PluginController
      */
     public function icon(string $plugin, ManifestRepository $manifests, SettingsAdmin $settings): BinaryFileResponse
     {
-        $this->authorizeView($plugin, $settings);
+        abort_unless(Gate::allows('extension.plugins.view') || in_array($plugin, $settings->configurablePlugins(), true), 403);
         $path = $manifests->find($plugin)?->iconPath();
         abort_if($path === null || filesize($path) > 262_144, 404);
 
@@ -183,12 +183,6 @@ final class PluginController
         abort_if($configurable === [], 403);
 
         return $configurable;
-    }
-
-    private function authorizeView(string $plugin, SettingsAdmin $settings): void
-    {
-        $visible = $this->visiblePlugins($settings);
-        abort_unless($visible === null || in_array($plugin, $visible, true), 403);
     }
 
     private function run(Closure $operation, string $success, bool $redirectToIndex = false): RedirectResponse

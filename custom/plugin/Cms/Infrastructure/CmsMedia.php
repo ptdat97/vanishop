@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace Plugin\Cms\Infrastructure;
 
-use Illuminate\Support\Facades\Storage;
 use Modules\Catalog\Contracts\Data\MediaData;
 use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Catalog\Contracts\MediaUrls;
 use Plugin\Cms\Persistence\Post;
 
 /**
- * Ảnh bìa của bài viết: từ Thư viện ảnh dùng chung (`cover_media_id`, 1.1.0); bài tạo ở 1.0 còn `cover_path` (file CMS
- * tự lưu trong thư mục `cms/` của disk media) thì vẫn hiển thị.
+ * Ảnh bìa của bài viết: chỉ từ Thư viện ảnh dùng chung (`cover_media_id`, 1.1.0). Ảnh bìa CMS 1.0 (`cover_path`, file tự
+ * lưu ngoài thư viện) không hiển thị từ 1.9.7 — URL ảnh chỉ lấy qua MediaUrls/MediaDirectory của Core.
  */
 final class CmsMedia
 {
@@ -45,10 +44,10 @@ final class CmsMedia
 
     public function coverUrl(Post $post, int|string $size = 1600): ?string
     {
-        if ($post->cover_media_id !== null) {
-            return is_int($size) ? $this->cover($post)?->urlFor($size) : $this->urls->url($post->cover_media_id, $size);
+        if ($post->cover_media_id === null) {
+            return null;
         }
 
-        return $post->cover_path === null || $post->cover_path === '' ? null : Storage::disk((string) config('vanishop.media.disk', 'public'))->url($post->cover_path);
+        return is_int($size) ? $this->cover($post)?->urlFor($size) : $this->urls->url($post->cover_media_id, $size);
     }
 }

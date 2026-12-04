@@ -12,7 +12,7 @@ Plugin nội dung (`kind: content`). Đây là implementation tham chiếu cho `
 - **Ảnh** (từ 1.1.0) lấy từ **Thư viện ảnh dùng chung** của Core qua modal chọn ảnh (cần quyền `media.view`; tải ảnh mới trong modal cần `media.manage`):
   - Ảnh bìa lưu `cover_media_id`; ảnh trong bài chèn dạng `![mô tả](media:123)`. URL thật (bản thu nhỏ trong `public/cache`, `srcset`) được tạo lúc hiển thị nên không vỡ khi bật/tắt WebP hay đổi disk. Ảnh đã bị xoá khỏi thư viện thì không hiển thị.
   - Ảnh đang dùng ở trang/bài được khai báo với Core (`MediaDirectory::syncUsages`), nên Thư viện ảnh không cho xoá. Xoá bài, hoặc gỡ plugin có xoá dữ liệu, thì bỏ khai báo này.
-  - Bài tạo ở 1.0 (ảnh tải riêng vào thư mục `cms/`, cột `cover_path`) vẫn hiển thị. Chọn ảnh bìa mới từ thư viện sẽ thay ảnh cũ.
+  - Ảnh bìa tải riêng của bài tạo ở 1.0 (thư mục `cms/`, cột `cover_path`) không hiển thị từ 1.9.7: plugin chỉ dùng URL ảnh do Core cấp. Chọn lại ảnh bìa từ thư viện cho các bài này.
   - Nâng từ 1.0: `php artisan vani:plugin:upgrade vani.cms`.
 - **Khối page builder** `cms_latest_posts` (bài viết mới) dùng cho trang chủ.
 - **Cache trang công khai** (ADR-051): trang và bài viết gắn tag theo ID; danh sách bài viết và khối bài mới ghi tag bộ sưu tập kể cả khi rỗng; chuyên mục và menu có tag riêng. Lưu/xoá chỉ làm mới các trang phụ thuộc ở lô kế tiếp, không xoá toàn bộ cache. Thay đổi URL CMS cũng làm mới cache sitemap trong cùng lô; sửa nội dung không ảnh hưởng URL thì không làm mới sitemap.

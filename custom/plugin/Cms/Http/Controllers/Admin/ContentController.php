@@ -232,9 +232,7 @@ final class ContentController
         }
 
         $item->fill([...$data, 'published_at' => $publishedAt, ...($kind === 'posts' ? [
-            // Ảnh bìa từ thư viện thay ảnh bìa kiểu cũ (cover_path); không chọn gì → giữ ảnh cũ trừ khi bấm "Bỏ".
             'cover_media_id' => $removeCover ? null : $cover,
-            ...($cover !== null || $removeCover ? ['cover_path' => null] : []),
         ] : []), ...($kind === 'pages' ? [
             'show_in_header' => $request->boolean('show_in_header'), 'show_in_footer' => $request->boolean('show_in_footer'),
             'sort_order' => (int) ($data['sort_order'] ?? 0),

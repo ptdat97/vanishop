@@ -262,7 +262,7 @@ Storefront khai báo nhóm middleware qua `StorefrontRouteMiddleware`. Shared d�
 
 ### 5b. Ảnh sản phẩm và đo lượt xem
 
-- Ảnh bìa CMS, banner danh mục desktop và logo thương hiệu lấy `srcset` từ các bản thu nhỏ khi có. Khi dùng disk `public`, URL ảnh gốc `/storage/media/…` phụ thuộc link `public/storage` đến `storage/app/public`. URL `/cache/` là đường dẫn ảnh thu nhỏ và được cấu hình riêng ở web server. [Runbook production](../18-operations/production.md)
+- Ảnh bìa CMS, banner danh mục desktop và logo thương hiệu lấy `srcset` từ các bản thu nhỏ khi có. Ảnh gốc storefront nhận cũng nằm dưới `/cache/` (bản đã thu vừa khung, bỏ EXIF — 0.5.144); chỉ video và chuyển hướng dự phòng khi xử lý ảnh lỗi dùng `/storage/media/…`, phụ thuộc link `public/storage` đến `storage/app/public` khi dùng disk `public`. URL `/cache/` được cấu hình riêng ở web server. [Runbook production](../18-operations/production.md)
 - PDP gửi `product_id` và `viewer_id` qua `POST /api/storefront/v1/products/views`. Theme tạo mã ngẫu nhiên và lưu trong trình duyệt với thời hạn sử dụng 24 giờ. Beacon có phiên web cùng nguồn dùng mã này để lọc trùng mỗi sản phẩm trong 30 phút. Khi thiếu mã hợp lệ, endpoint dùng phiên có cookie hoặc IP và User-Agent. [OpenAPI Storefront](../api/openapi/storefront-v1.json)
 - HTML cache CDN có thể phục vụ đồng nhất cho khách vãng lai và thành viên. Beacon gửi sau khi trang hiện có thể nhận diện thành viên từ phiên web cùng nguồn. `ProductViewed` chỉ phát khi lượt xem được tính và dùng `customerId = null` với khách vãng lai.
 

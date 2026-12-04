@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Storage;
 use Modules\Catalog\Application\Media\ImageCache;
 use Modules\Catalog\Application\Media\ImageSizes;
 use Modules\Catalog\Application\Media\MediaLibrary;
+use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Catalog\Persistence\Models\Media;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Tenancy\Contracts\Settings;
@@ -20,7 +21,7 @@ beforeEach(function () {
 
 afterEach(fn () => File::deleteDirectory($this->cacheDir));
 
-it('url(width): bản nhỏ nhất rộng ≥ width trong /cache, giữ định dạng gốc; không phóng to → ảnh gốc', function () {
+it('url(width): bản nhỏ nhất rộng ≥ width trong /cache, giữ định dạng gốc; không phóng to → ảnh gốc đã xử lý', function () {
     $large = $this->library->store(UploadedFile::fake()->image('dam.jpg', 1200, 1500));
     $small = $this->library->store(UploadedFile::fake()->image('logo.png', 300, 100));
     $prefix = asset('cache/media/'.substr($large->checksum, 0, 2).'/'.$large->checksum);
@@ -28,7 +29,7 @@ it('url(width): bản nhỏ nhất rộng ≥ width trong /cache, giữ định 
     expect($large->url(400))->toBe("{$prefix}-w400.jpg")
         ->and($large->url(500))->toBe("{$prefix}-w800.jpg")
         ->and($large->url(1600))->toBe($large->url())
-        ->and($large->url())->toBe(Storage::disk('public')->url($large->path))
+        ->and($large->url())->toBe("{$prefix}-o4160h6240.jpg")
         ->and($small->url(400))->toBe($small->url())
         ->and(File::exists($this->cacheDir))->toBeFalse();
 });
@@ -67,17 +68,45 @@ it('ảnh hỏng không giải mã được → chuyển về ảnh gốc, khôn
     $media = $this->library->store(UploadedFile::fake()->image('dam.jpg', 1000, 1200));
     Storage::disk('public')->put($media->path, 'không phải ảnh');
 
-    $this->get(parse_url($media->url(400), PHP_URL_PATH))->assertRedirect($media->url());
+    $this->get(parse_url($media->url(400), PHP_URL_PATH))->assertRedirect(app(ImageCache::class)->sourceUrl($media));
+    $this->get(parse_url($media->url(), PHP_URL_PATH))->assertRedirect(app(ImageCache::class)->sourceUrl($media));
 
     expect(File::exists(app(ImageCache::class)->path($media->checksum, 'w400', 'jpg')))->toBeFalse();
+});
+
+it('ảnh gốc dùng chung: thu vừa khung cấu hình, ảnh nhỏ hơn khung vẫn qua xử lý; srcset/MediaData theo kích thước đã thu; video giữ file gốc', function () {
+    config(['vanishop.media.cache.original' => ['width' => 600, 'height' => 900]]);
+    $large = $this->library->store(UploadedFile::fake()->image('dam.jpg', 1200, 1500));
+    $small = $this->library->store(UploadedFile::fake()->image('logo.png', 300, 100));
+    $cache = app(ImageCache::class);
+
+    expect($large->url())->toEndWith("{$large->checksum}-o600h900.jpg")
+        ->and($large->srcset())->toEndWith("{$large->checksum}-o600h900.jpg 600w")
+        ->and(app(MediaDirectory::class)->find([$large->id])[$large->id])->toMatchArray(['url' => $large->url(), 'width' => 600, 'height' => 750])
+        ->and(vani_media($large->id))->toBe($large->url());
+
+    $this->get(parse_url($large->url(), PHP_URL_PATH))->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+    expect(getimagesize($cache->path($large->checksum, 'o600h900', 'jpg')))->toMatchArray([0 => 600, 1 => 750]);
+    $this->get(parse_url($small->url(), PHP_URL_PATH))->assertOk();
+    expect(getimagesize($cache->path($small->checksum, 'o600h900', 'png')))->toMatchArray([0 => 300, 1 => 100]);
+
+    // Khung cũ/không đúng cấu hình → 404 (không tạo kích thước tuỳ ý).
+    $this->get('/cache/media/'.substr($large->checksum, 0, 2).'/'.$large->checksum.'-o4160h6240.jpg')->assertNotFound();
+
+    $video = Media::query()->create(['disk' => 'public', 'path' => 'media/aa/video.mp4', 'folder' => '', 'original_name' => 'clip.mp4', 'mime_type' => 'video/mp4', 'size_bytes' => 10, 'checksum' => str_repeat('a', 64)]);
+    expect($video->url())->toBe(Storage::disk('public')->url('media/aa/video.mp4'));
+
+    $cache->forget($large);
+    expect(File::exists($cache->path($large->checksum, 'o600h900', 'jpg')))->toBeFalse();
 });
 
 it('vani:media:cache --warm tạo trước mọi bản, --clear xoá hết', function () {
     $media = $this->library->store(UploadedFile::fake()->image('dam.jpg', 1000, 1200));
     $cache = app(ImageCache::class);
 
-    $this->artisan('vani:media:cache --warm')->expectsOutputToContain('Đã có 2 bản thu nhỏ')->assertSuccessful();
-    expect(File::exists($cache->path($media->checksum, 'w400', 'jpg')))->toBeTrue()
+    $this->artisan('vani:media:cache --warm')->expectsOutputToContain('Đã có 3 bản thu nhỏ')->assertSuccessful();
+    expect(File::exists($cache->path($media->checksum, 'o4160h6240', 'jpg')))->toBeTrue()
+        ->and(File::exists($cache->path($media->checksum, 'w400', 'jpg')))->toBeTrue()
         ->and(File::exists($cache->path($media->checksum, 'w800', 'jpg')))->toBeTrue();
 
     $this->artisan('vani:media:cache --clear')->assertSuccessful();

@@ -10,6 +10,9 @@ use Modules\Shared\Contracts\PluginApi;
  * Service contract (0.3.69, ADR-037 — `vani_image()`): URL ảnh của Thư viện ảnh theo id, chọn bản thu nhỏ rộng ≥ $width
  * (không có thì ảnh gốc). Lưu id, tra URL lúc hiển thị — URL bản thu nhỏ đổi khi đổi định dạng/disk/kích thước.
  *
+ * 0.5.144: "ảnh gốc" là bản đã xử lý trong cache (thu vừa khung `vanishop.media.cache.original`, mặc định 4160 × 6240,
+ * nén, bỏ EXIF) — không bao giờ là file tải lên trên disk. Video vẫn là file gốc (không thu nhỏ được).
+ *
  * 0.3.87: `$size` nhận thêm **tên** kích thước (plugin khai báo qua `ImageSizeProvider`, vd. `lookbook.cover`); `$group`
  * `product` = cắt theo tỉ lệ ảnh sản phẩm (Admin → Thư viện ảnh → Kích thước ảnh, mặc định 2:3).
  */

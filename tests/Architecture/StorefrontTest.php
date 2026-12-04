@@ -22,6 +22,22 @@ it('view của theme không truy vấn DB', function () {
     expect($offenders)->toBe([]);
 });
 
+it('plugin và theme không dựng URL file gốc trên disk media: ảnh lấy qua MediaUrls/MediaDirectory/vani_* (bản đã xử lý)', function () {
+    $root = (string) realpath(__DIR__.'/../../custom');
+    $offenders = [];
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)) as $file) {
+        $relative = str_replace(DIRECTORY_SEPARATOR, '/', substr($file->getPathname(), strlen($root) + 1));
+        if (preg_match('#/(Tests|node_modules|dist|build)/#', "/{$relative}") === 1 || preg_match('/\.(php|js|ts|vue)$/', $relative) !== 1) {
+            continue;
+        }
+        if (preg_match('/Storage::|asset\(\s*[\'"]\/?storage|[\'"`]\/storage\/|vanishop\.media\.disk/', (string) file_get_contents($file->getPathname())) === 1) {
+            $offenders[] = $relative;
+        }
+    }
+
+    expect($offenders)->toBe([]);
+});
+
 it('mọi slot storefront đã khai báo đều được theme vani-base render (khai báo = public API)', function () {
     $views = '';
     foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__.'/../../custom/theme/vani-base/views', FilesystemIterator::SKIP_DOTS)) as $file) {

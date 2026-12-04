@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Catalog\Application;
 
 use Illuminate\Contracts\Database\Query\Builder;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Modules\Catalog\Application\Categories\CategoryTreeQuery;
 use Modules\Catalog\Application\Products\StorefrontProductQuery;
@@ -425,8 +424,8 @@ final class StorefrontCatalog implements CatalogReader
             'slug' => $brand->slug,
             'name' => $brand->name,
             'description' => $brand->description,
-            // Logo từ Thư viện ảnh (bản thu nhỏ 400px); `logo_path` là file cũ (trước 0.3.90).
-            'logo_url' => $brand->logo_media_id !== null ? app(MediaUrls::class)->url($brand->logo_media_id, 400) : ($brand->logo_path === null ? null : Storage::disk((string) config('vanishop.media.disk', 'public'))->url($brand->logo_path)),
+            // Logo chỉ từ Thư viện ảnh (bản thu nhỏ 400px); file cũ `logo_path` (trước 0.3.90) không hiển thị từ 0.5.144.
+            'logo_url' => $brand->logo_media_id === null ? null : app(MediaUrls::class)->url($brand->logo_media_id, 400),
             'logo_srcset' => app(MediaUrls::class)->srcset($brand->logo_media_id),
         ];
     }

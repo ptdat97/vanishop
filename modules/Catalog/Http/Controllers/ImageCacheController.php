@@ -12,7 +12,8 @@ use Throwable;
 
 /**
  * Chỉ chạy khi file cache chưa có (có rồi thì web server trả file tĩnh): tạo bản thu nhỏ rồi trả về.
- * Kích thước/đuôi file không đúng cấu hình hiện tại hoặc ảnh không tồn tại → 404; lỗi xử lý ảnh → chuyển hướng về ảnh gốc.
+ * Kích thước/đuôi file không đúng cấu hình hiện tại hoặc ảnh không tồn tại → 404; lỗi xử lý ảnh → chuyển hướng về file
+ * tải lên (không về original(): chính nó cũng là bản cache, sẽ lặp).
  */
 final class ImageCacheController
 {
@@ -29,7 +30,7 @@ final class ImageCacheController
         } catch (Throwable $exception) {
             report($exception);
 
-            return redirect()->away($media->url());
+            return redirect()->away($cache->sourceUrl($media));
         }
         abort_if($path === null, 404);
 

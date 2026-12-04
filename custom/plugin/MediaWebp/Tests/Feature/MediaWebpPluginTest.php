@@ -31,14 +31,16 @@ beforeEach(function () {
 
 afterEach(fn () => File::deleteDirectory($this->cacheDir));
 
-it('plugin bật: ảnh JPEG/PNG thu nhỏ ra WebP; ảnh gốc giữ nguyên', function () {
+it('plugin bật: ảnh JPEG/PNG thu nhỏ và ảnh gốc phục vụ ra WebP; file tải lên giữ nguyên', function () {
     expect(WebpFormat::encoderAvailable())->toBeTrue();
     $jpeg = $this->library->store(UploadedFile::fake()->image('dam.jpg', 1000, 1200));
     $png = $this->library->store(UploadedFile::fake()->image('logo.png', 1000, 500));
 
     expect($jpeg->url(400))->toEndWith("{$jpeg->checksum}-w400.webp")
         ->and($png->url(400))->toEndWith("{$png->checksum}-w400.webp")
-        ->and($jpeg->url())->toEndWith('.jpg');
+        ->and($jpeg->url())->toEndWith("{$jpeg->checksum}-o4160h6240.webp")
+        ->and(Storage::disk('public')->exists($jpeg->path))->toBeTrue()
+        ->and($jpeg->path)->toEndWith('.jpg');
 
     $this->get(parse_url($jpeg->url(400), PHP_URL_PATH))->assertOk()->assertHeader('Content-Type', 'image/webp');
     expect(getimagesize(app(ImageCache::class)->path($jpeg->checksum, 'w400', 'webp')))->toMatchArray([0 => 400, 'mime' => 'image/webp'])

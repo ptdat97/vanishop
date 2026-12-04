@@ -100,7 +100,8 @@ final class CatalogServiceProvider extends ModuleServiceProvider
         $this->app->bind(MediaLibrary::class, fn (Application $app): MediaLibrary => new MediaLibrary((string) config('vanishop.media.disk', 'public'), $app->make(ImageCache::class)));
         $this->app->scoped(ImageSizes::class);
         $this->app->scoped(ImageCache::class, fn (Application $app): ImageCache => new ImageCache(
-            ImageManager::usingDriver(extension_loaded('imagick') ? ImagickDriver::class : GdDriver::class),
+            // strip: mọi bản trong cache bỏ EXIF/GPS (giữ hồ sơ màu ICC).
+            ImageManager::usingDriver(extension_loaded('imagick') ? ImagickDriver::class : GdDriver::class, strip: true),
             $app->make(Extensions::class),
             $app->make(ImageSizes::class),
             rtrim((string) config('vanishop.media.cache.path'), '/'),

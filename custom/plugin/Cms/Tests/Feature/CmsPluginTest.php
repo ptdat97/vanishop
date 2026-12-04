@@ -249,17 +249,16 @@ it('Admin: bài viết dùng ảnh bìa + ảnh trong bài từ Thư viện ản
     $this->actingAs($this->editor, 'staff')->get("{$this->admin}/posts")->assertNotFound();
 });
 
-it('bài tạo ở CMS 1.0 (cover_path) vẫn hiện ảnh bìa; xoá bài bỏ ghi nhận đang dùng ảnh', function () {
+it('ảnh bìa CMS 1.0 (cover_path) không hiển thị — plugin chỉ dùng URL ảnh của Core; xoá bài bỏ ghi nhận đang dùng ảnh', function () {
     Storage::fake('public');
     cmsPost(['cover_path' => 'cms/2026/10/abc.jpg']);
-    $this->get('/tin-tuc/bo-suu-tap-thu')->assertOk()->assertSee(Storage::disk('public')->url('cms/2026/10/abc.jpg'));
+    $this->get('/tin-tuc/bo-suu-tap-thu')->assertOk()->assertDontSee('cms/2026/10/abc.jpg');
 
     $this->editor = StaffUser::factory()->withPermissions(['admin.access', 'cms.view', 'cms.manage', 'media.view', 'media.manage'])->create();
     $this->actingAs($this->editor, 'staff');
     [$image] = $this->postJson('/admin/media/upload', ['images' => [UploadedFile::fake()->image('a.jpg', 600, 400)]])->assertOk()->json('items');
     $post = Post::query()->sole();
     $this->put("{$this->admin}/posts/{$post->id}", ['title' => $post->title, 'body' => "![](media:{$image['id']})", 'status' => 'published'])->assertSessionHasNoErrors();
-    expect($post->refresh()->cover_path)->toBe('cms/2026/10/abc.jpg');
 
     $this->delete("{$this->admin}/posts/{$post->id}")->assertRedirect();
     $this->postJson('/admin/media/items/delete', ['ids' => [$image['id']]])->assertOk()->assertJsonPath('deleted', 1);

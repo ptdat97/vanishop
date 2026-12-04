@@ -90,11 +90,6 @@ final class MediaLibrary
         $owner->morphMany(Mediable::class, 'mediable')->where('role', $role)->delete();
     }
 
-    public function url(Media $media): string
-    {
-        return Storage::disk($media->disk)->url($media->path);
-    }
-
     /**
      * Xoá hẳn ảnh: bản ghi, file gốc, bản thu nhỏ trong cache. FK mediables (restrict) chặn xoá ảnh đang được dùng.
      */

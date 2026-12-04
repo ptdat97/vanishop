@@ -26,7 +26,9 @@ final class EloquentMediaDirectory implements MediaDirectory
             foreach ($this->cache->variantsFor($media) as $size) {
                 $variants[$size->width] = $media->url($size->width);
             }
-            $result[$media->id] = new MediaData($media->id, $media->original_name, $media->width, $media->height, $media->url(), $variants, $media->mime_type);
+            // Rộng × cao là của ảnh tại `url` (ảnh gốc đã thu vừa khung), để srcset mô tả đúng.
+            [$width, $height] = $this->cache->originalDimensions($media) ?? [$media->width, $media->height];
+            $result[$media->id] = new MediaData($media->id, $media->original_name, $width, $height, $this->cache->original($media), $variants, $media->mime_type);
         }
 
         return $result;
