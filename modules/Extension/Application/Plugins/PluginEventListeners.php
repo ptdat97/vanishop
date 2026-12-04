@@ -54,6 +54,19 @@ final class PluginEventListeners
     }
 
     /**
+     * Domain event plugin đã đăng ký nghe.
+     *
+     * @return list<class-string>
+     */
+    public function eventsOf(string $pluginId): array
+    {
+        $events = array_keys(array_filter($this->owners, fn (array $owners): bool => in_array($pluginId, $owners, true)));
+        sort($events);
+
+        return $events;
+    }
+
+    /**
      * @param  callable|class-string|array{0: class-string, 1: string}  $handler
      */
     private function dispatch(object $payload, callable|string|array $handler, string $pluginId): void

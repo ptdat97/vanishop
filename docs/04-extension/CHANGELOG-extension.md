@@ -6,6 +6,14 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.148 — 2026-12-04 · Extension API 1.67.0 (không đổi)
+
+Xem plugin đóng góp gì ngoài hook — trước đây trang chi tiết plugin và CLI chỉ liệt kê hook đang nghe, không trả lời được "cổng thanh toán/hãng/thuế này do plugin nào cung cấp", "plugin này thêm cột Admin nào".
+
+- Admin → Plugin → chi tiết: mục "Extension point đóng góp" (`tag → implementation`), "Phần mở rộng màn hình Admin" (`resource.loại: khoá`), "Sự kiện đang nghe" (`onEvent`).
+- `vani:plugin:hooks {plugin}`: thêm bảng đóng góp cùng nội dung.
+- Một nguồn: `Extension\Application\Plugins\PluginContributions` gom `ScopedExtensions::contributionsOf()`, `AdminExtensions::contributionsOf()`, `PluginEventListeners::eventsOf()` (nội bộ module Extension, không phải API cho plugin).
+
 ## 0.5.147 — 2026-12-04 · Extension API 1.67.0 (không đổi)
 
 `vani:flows` cho ba chốt vận hành ([ADR-046](../19-adr/ADR-046-staffed-operations-vietnam.md)) — nơi plugin tự động hoá chen vào nhiều nhất:

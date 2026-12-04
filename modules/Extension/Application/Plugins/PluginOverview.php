@@ -32,6 +32,7 @@ final class PluginOverview
         private readonly HookManager $hooks,
         private readonly AdminNavigation $navigation,
         private readonly PluginSeeders $seeders,
+        private readonly PluginContributions $contributions,
         private readonly string $coreVersion,
     ) {}
 
@@ -107,6 +108,7 @@ final class PluginOverview
             'seeders' => $record === null ? array_map(fn (string $seeder): array => ['seeder' => $seeder, 'ran_at' => null], $this->seeders->discover($manifest)) : $this->seeders->status($manifest),
             'in_use' => $active ? $this->plugins->inUse($pluginId) : [],
             'hooks' => array_keys(array_filter($this->hooks->listenerOwners(), fn (array $owners): bool => in_array($pluginId, $owners, true))),
+            'contributions' => $this->contributions->of($pluginId),
             'admin_pages' => $active ? $this->navigation->forPlugin($pluginId) : [],
         ];
     }

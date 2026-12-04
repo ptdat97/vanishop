@@ -7,14 +7,15 @@ namespace Modules\Extension\Console;
 use Illuminate\Console\Command;
 use Modules\Extension\Application\Hooks\HookManager;
 use Modules\Extension\Application\Hooks\HookRegistry;
+use Modules\Extension\Application\Plugins\PluginContributions;
 
 final class PluginHooksCommand extends Command
 {
-    protected $signature = 'vani:plugin:hooks {plugin? : Chỉ hiển thị hook mà plugin này nghe}';
+    protected $signature = 'vani:plugin:hooks {plugin? : Chỉ hiển thị hook mà plugin này nghe, kèm phần plugin đóng góp (extension point, Admin, event)}';
 
     protected $description = 'Liệt kê hook đã khai báo và listener (Core/plugin)';
 
-    public function handle(HookRegistry $registry, HookManager $hooks): int
+    public function handle(HookRegistry $registry, HookManager $hooks, PluginContributions $contributions): int
     {
         $owners = $hooks->listenerOwners();
         $filter = $this->argument('plugin');
@@ -39,6 +40,24 @@ final class PluginHooksCommand extends Command
 
         $this->table(['Hook', 'Type', 'Visibility', 'Stability', 'Transaction', 'Since', 'Listeners'], $rows);
 
+        if ($filter !== null) {
+            $this->contributions($contributions->of($filter));
+        }
+
         return self::SUCCESS;
+    }
+
+    /**
+     * @param  array{extension_points: list<array{tag: string, implementation: string}>, admin: list<array{type: string, resource: string, key: string}>, events: list<string>}  $contributed
+     */
+    private function contributions(array $contributed): void
+    {
+        $rows = [
+            ...array_map(fn (array $point): array => ['extension point', $point['tag'], $point['implementation']], $contributed['extension_points']),
+            ...array_map(fn (array $item): array => ['admin', "{$item['resource']}.{$item['type']}", $item['key']], $contributed['admin']),
+            ...array_map(fn (string $event): array => ['event', $event, 'onEvent'], $contributed['events']),
+        ];
+        $this->line('');
+        $this->table(['Đóng góp', 'Điểm', 'Implementation / khoá'], $rows === [] ? [['-', '-', '-']] : $rows);
     }
 }

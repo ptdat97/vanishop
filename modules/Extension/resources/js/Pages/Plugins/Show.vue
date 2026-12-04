@@ -42,6 +42,12 @@ const props = defineProps<{
         problems: string[];
         in_use: string[];
         hooks: string[];
+        /** Phần plugin đóng góp ngoài hook (0.5.148): implementation theo tag, phần mở rộng Admin, domain event. */
+        contributions: {
+            extension_points: Array<{ tag: string; implementation: string }>;
+            admin: Array<{ type: string; resource: string; key: string }>;
+            events: string[];
+        };
         seeders: Array<{ seeder: string; ran_at: string | null }>;
         admin_pages: Array<{ label: string; url: string }>;
         actions: string[];
@@ -145,6 +151,18 @@ const formatDate = useDateTime();
                     <div class="text-slate-500">{{ t('extension::admin.plugins_show.hooks_listened') }}</div>
                     <p v-if="plugin.hooks.length" class="font-mono text-xs">{{ plugin.hooks.join(', ') }}</p>
                     <p v-else>{{ ['enabled', 'draining'].includes(plugin.status) ? '—' : t('extension::admin.plugins_show.only_known_while_plugin_enabled') }}</p>
+                </div>
+                <div v-if="plugin.contributions.extension_points.length">
+                    <div class="text-slate-500">{{ t('extension::admin.plugins_show.contributes_extension_points') }}</div>
+                    <p class="font-mono text-xs">{{ plugin.contributions.extension_points.map((point) => `${point.tag} → ${point.implementation}`).join(', ') }}</p>
+                </div>
+                <div v-if="plugin.contributions.admin.length">
+                    <div class="text-slate-500">{{ t('extension::admin.plugins_show.contributes_admin') }}</div>
+                    <p class="font-mono text-xs">{{ plugin.contributions.admin.map((item) => `${item.resource}.${item.type}: ${item.key}`).join(', ') }}</p>
+                </div>
+                <div v-if="plugin.contributions.events.length">
+                    <div class="text-slate-500">{{ t('extension::admin.plugins_show.contributes_events') }}</div>
+                    <p class="font-mono text-xs">{{ plugin.contributions.events.join(', ') }}</p>
                 </div>
                 <div>
                     <div class="text-slate-500">{{ t('extension::admin.plugins_show.data_tables') }}</div>

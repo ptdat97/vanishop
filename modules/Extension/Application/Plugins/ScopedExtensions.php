@@ -191,6 +191,25 @@ final class ScopedExtensions implements Extensions
         return $this->requirements;
     }
 
+    /**
+     * Implementation plugin đã đăng ký cho từng tag (kể cả khi plugin đang tắt) — trang chi tiết plugin, `vani:plugin:hooks`.
+     *
+     * @return array<string, list<string>> tag => class implementation
+     */
+    public function contributionsOf(string $pluginId): array
+    {
+        $result = [];
+        foreach ($this->contributions as $tag => $abstracts) {
+            $owned = array_keys(array_filter($abstracts, fn (?string $owner): bool => $owner === $pluginId));
+            if ($owned !== []) {
+                $result[$tag] = $owned;
+            }
+        }
+        ksort($result);
+
+        return $result;
+    }
+
     public function providers(string $tag): array
     {
         return array_values($this->contributions[$tag] ?? []);

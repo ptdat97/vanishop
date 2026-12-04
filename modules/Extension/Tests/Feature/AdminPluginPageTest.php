@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -36,6 +37,18 @@ it('cần quyền extension.plugins.view', function () {
     $staff = StaffUser::factory()->withPermissions(['admin.access'])->create();
 
     $this->actingAs($staff, 'staff')->get('/admin/plugins')->assertForbidden();
+});
+
+it('trang chi tiết và vani:plugin:hooks cho thấy plugin đóng góp gì ngoài hook: extension point, domain event', function () {
+    $staff = StaffUser::factory()->withPermissions(['admin.access', 'extension.plugins.view'])->create();
+
+    $this->actingAs($staff, 'staff')->get('/admin/plugins/vani.cod')->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('plugin.contributions.extension_points', fn (iterable $points): bool => collect($points)->contains(fn (array $point): bool => $point === ['tag' => 'vani.payment.gateways', 'implementation' => 'CodGateway']))
+            ->where('plugin.contributions.events', fn (iterable $events): bool => collect($events)->contains('OrderPlaced')));
+
+    expect(Artisan::call('vani:plugin:hooks', ['plugin' => 'vani.cod']))->toBe(0)
+        ->and(Artisan::output())->toContain('vani.payment.gateways')->toContain('CodGateway')->toContain('OrderPlaced');
 });
 
 /*

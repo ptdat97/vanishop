@@ -334,6 +334,26 @@ final class AdminExtensions implements AdminScreen
      *
      * @return list<array<string, mixed>>
      */
+    /**
+     * Phần mở rộng Admin plugin đã đăng ký (kể cả khi plugin đang tắt) — trang chi tiết plugin, `vani:plugin:hooks`.
+     *
+     * @return list<array{type: string, resource: string, key: string}>
+     */
+    public function contributionsOf(string $pluginId): array
+    {
+        $result = [];
+        foreach ($this->items as $type => $items) {
+            foreach ($items as $item) {
+                if ($item['plugin'] === $pluginId) {
+                    $result[] = ['type' => $type, 'resource' => $item['resource'], 'key' => $item['key']];
+                }
+            }
+        }
+        usort($result, fn (array $a, array $b): int => [$a['resource'], $a['type'], $a['key']] <=> [$b['resource'], $b['type'], $b['key']]);
+
+        return $result;
+    }
+
     private function active(string $type, string $resource): array
     {
         $items = array_values(array_filter($this->items[$type], fn (array $item): bool => $item['resource'] === $resource && $this->isActive($item['plugin'])
