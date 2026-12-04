@@ -249,10 +249,9 @@ it('Admin: bài viết dùng ảnh bìa + ảnh trong bài từ Thư viện ản
     $this->actingAs($this->editor, 'staff')->get("{$this->admin}/posts")->assertNotFound();
 });
 
-it('ảnh bìa CMS 1.0 (cover_path) không hiển thị — plugin chỉ dùng URL ảnh của Core; xoá bài bỏ ghi nhận đang dùng ảnh', function () {
+it('xoá bài bỏ ghi nhận đang dùng ảnh: Thư viện ảnh xoá được ảnh đó', function () {
     Storage::fake('public');
-    cmsPost(['cover_path' => 'cms/2026/10/abc.jpg']);
-    $this->get('/tin-tuc/bo-suu-tap-thu')->assertOk()->assertDontSee('cms/2026/10/abc.jpg');
+    cmsPost();
 
     $this->editor = StaffUser::factory()->withPermissions(['admin.access', 'cms.view', 'cms.manage', 'media.view', 'media.manage'])->create();
     $this->actingAs($this->editor, 'staff');

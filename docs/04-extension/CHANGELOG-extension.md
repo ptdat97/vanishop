@@ -6,6 +6,17 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.145 — 2026-12-04 · Extension API 1.66.0
+
+Gỡ fallback cho phiên bản cũ theo [R39](../01-principles/architecture-rules.md) (bản nội bộ, không giữ đường lui cho dữ liệu/cấu hình cũ; fallback nghiệp vụ như Redis → DB, chuyển kênh thông báo, circuit breaker, chuyển hướng slug cũ giữ nguyên).
+
+- **Phá vỡ**: bỏ `Storefront\Contracts\NormalizesBlockConfiguration`. Builder lưu và dựng cấu hình khối đúng như đã lưu; khối không còn đọc schema cũ.
+- **Phá vỡ**: bỏ hằng deprecated `AdminScreen::RESOURCES` và `ReportPeriod::TIMEZONE`.
+- **Phá vỡ**: `StorefrontBlockContract::define($label, $block, $config)` — `$config` là mảng hoặc closure trả mảng (closure chạy trong từng test, dùng khi cấu hình cần id media trong DB).
+- Xoá cột `brands.logo_path` và `plg_cms_posts.cover_path` (đã ngừng hiển thị ở 0.5.144).
+- Admin: bỏ route `settings/{namespace}` (cấu hình plugin chỉ ở trang plugin); cập nhật tay vận đơn chỉ nhận trạng thái ghi tay (không còn `in_transit`/`out_for_delivery`); bỏ cảnh báo "bảng niêm yết thừa"; khối Hero không còn đọc URL ảnh ngoài; giá đơn cũ không còn đọc `promotion` cũ.
+- **Plugin cần cập nhật** (đã cập nhật trong repo): `vani.storefront-extras` 1.9.4 (bỏ đọc cấu hình trước repeater: `image` URL, `slides`/`cells`/`tabs` dạng cũ; video hero chỉ đọc media), `vani.cod` 1.3.6 (bỏ config `auto_confirm`; chưa chọn chế độ = `off`), `vani.cms` 1.9.8 (xoá cột `cover_path`), `vani.zalo-zns` 0.1.4 (bỏ chuyển refresh token khoá cache cũ).
+
 ## 0.5.144 — 2026-12-04 · Extension API 1.65.0 (không đổi chữ ký)
 
 Ảnh gốc phục vụ ra ngoài luôn đi qua xử lý ảnh ([catalog §4.1](../03-domains/catalog-pricing.md#41-kích-thước-ảnh-trong-admin)).

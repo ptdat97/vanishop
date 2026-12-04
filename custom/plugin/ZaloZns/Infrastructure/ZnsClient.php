@@ -39,21 +39,10 @@ final class ZnsClient
         private readonly string $appSecret,
         private readonly string $initialRefreshToken,
         private readonly string $mode = 'production',
-        bool $migrateLegacyRefreshToken = true,
     ) {
         $this->cacheNamespace = hash('sha256', implode("\0", [$this->appId, $this->appSecret, $this->initialRefreshToken]));
         $this->accessCacheKey = self::ACCESS_KEY.'.'.$this->cacheNamespace;
         $this->refreshCacheKey = self::REFRESH_KEY.'.'.$this->cacheNamespace;
-
-        if ($migrateLegacyRefreshToken) {
-            $legacyRefreshToken = $this->cache->get(self::REFRESH_KEY);
-            if (is_string($legacyRefreshToken) && $legacyRefreshToken !== '' && ! $this->cache->has($this->refreshCacheKey)) {
-                $this->cache->forever($this->refreshCacheKey, $legacyRefreshToken);
-            }
-        }
-
-        $this->cache->forget(self::ACCESS_KEY);
-        $this->cache->forget(self::REFRESH_KEY);
     }
 
     public function configured(): bool

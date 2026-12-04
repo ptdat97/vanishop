@@ -10,8 +10,8 @@ use Modules\Catalog\Contracts\MediaUrls;
 use Plugin\Cms\Persistence\Post;
 
 /**
- * Ảnh bìa của bài viết: chỉ từ Thư viện ảnh dùng chung (`cover_media_id`, 1.1.0). Ảnh bìa CMS 1.0 (`cover_path`, file tự
- * lưu ngoài thư viện) không hiển thị từ 1.9.7 — URL ảnh chỉ lấy qua MediaUrls/MediaDirectory của Core.
+ * Ảnh bìa của bài viết: từ Thư viện ảnh dùng chung (`cover_media_id`). URL ảnh chỉ lấy qua MediaUrls/MediaDirectory
+ * của Core.
  */
 final class CmsMedia
 {

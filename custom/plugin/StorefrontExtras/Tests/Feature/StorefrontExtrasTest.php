@@ -34,12 +34,18 @@ use Plugin\StorefrontExtras\StorefrontExtrasServiceProvider;
 
 require_once __DIR__.'/../../../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
+/** Bản ghi Thư viện ảnh (không cần file) cho cấu hình khối. */
+function extrasMedia(string $name, string $mime = 'image/jpeg'): Media
+{
+    return Media::query()->create(['disk' => 'public', 'path' => "media/{$name}", 'folder' => '', 'original_name' => $name, 'mime_type' => $mime, 'size_bytes' => 1, 'width' => null, 'height' => null, 'checksum' => hash('sha256', $name)]);
+}
+
 StorefrontBlockContract::define('vani.storefront-extras bestsellers', fn () => app(BestsellersBlock::class), config: ['title' => 'Bán chạy', 'limit' => 4, 'days' => '30']);
-StorefrontBlockContract::define('vani.storefront-extras video hero', fn () => app(VideoHeroBlock::class), config: ['video_url' => 'https://cdn.shop.test/hero.mp4', 'title' => 'Hè', 'autoplay' => true]);
-StorefrontBlockContract::define('vani.storefront-extras slideshow', fn () => app(SlideshowBlock::class), config: ['slide_1_image' => 'https://cdn.shop.test/1.jpg', 'slide_1_title' => 'Mới']);
-StorefrontBlockContract::define('vani.storefront-extras banner grid', fn () => app(BannerGridBlock::class), config: ['layout' => '3', 'cell_1_image' => '/img/a.jpg', 'cell_2_image' => '/img/b.jpg']);
-StorefrontBlockContract::define('vani.storefront-extras product tabs', fn () => app(ProductTabsBlock::class), config: ['tab_1_label' => 'Mới', 'tab_1_source' => 'newest']);
-StorefrontBlockContract::define('vani.storefront-extras features', fn () => app(FeaturesBlock::class), config: ['item_1_icon' => 'truck', 'item_1_title' => 'Giao nhanh']);
+StorefrontBlockContract::define('vani.storefront-extras video hero', fn () => app(VideoHeroBlock::class), config: fn (): array => ['video' => extrasMedia('hero.mp4', 'video/mp4')->id, 'title' => 'Hè', 'autoplay' => true]);
+StorefrontBlockContract::define('vani.storefront-extras slideshow', fn () => app(SlideshowBlock::class), config: fn (): array => ['slides' => [['media' => extrasMedia('1.jpg')->id, 'title' => 'Mới']]]);
+StorefrontBlockContract::define('vani.storefront-extras banner grid', fn () => app(BannerGridBlock::class), config: fn (): array => ['layout' => '3', 'cells' => [['media' => extrasMedia('a.jpg')->id], ['media' => extrasMedia('b.jpg')->id]]]);
+StorefrontBlockContract::define('vani.storefront-extras product tabs', fn () => app(ProductTabsBlock::class), config: ['tabs' => [['label' => 'Mới', 'source' => 'newest']]]);
+StorefrontBlockContract::define('vani.storefront-extras features', fn () => app(FeaturesBlock::class), config: ['items' => [['icon' => 'truck', 'title' => 'Giao nhanh']]]);
 StorefrontBlockContract::define('vani.storefront-extras category grid', fn () => app(CategoryGridBlock::class), config: ['title' => 'Danh mục']);
 StorefrontBlockContract::define('vani.storefront-extras featured collection', fn () => app(FeaturedCollectionBlock::class), config: ['collection' => '0']);
 StorefrontBlockContract::define('vani.storefront-extras markdown', fn () => app(MarkdownBlock::class), config: ['body' => '**Chào**']);
@@ -59,16 +65,17 @@ beforeEach(function () {
 afterEach(fn () => File::deleteDirectory($this->assets));
 
 it('trình chiếu chỉ bật điều hướng khi có nhiều ảnh và dùng thời gian chuyển đã cấu hình', function (int $count, int $interval) {
-    $config = ['interval' => $interval, 'slide_1_image' => '/img/first.jpg'];
+    $first = extrasMedia('first.jpg');
+    $config = ['interval' => $interval, 'slides' => [['media' => $first->id]]];
     if ($count > 1) {
-        $config['slide_2_image'] = '/img/second.jpg';
+        $config['slides'][] = ['media' => extrasMedia('second.jpg')->id];
     }
 
     $block = app(SlideshowBlock::class);
     $html = view($block->view(), $block->resolve($config, 'vi'))->render();
 
     if ($count === 1) {
-        expect($html)->toContain('/img/first.jpg')->not->toContain('data-carousel-next', 'data-carousel=');
+        expect($html)->toContain(e(vani_image($first->id, 1600)))->not->toContain('data-carousel-next', 'data-carousel=');
 
         return;
     }
@@ -88,24 +95,21 @@ it('Bán chạy: theo số lượng đã bán, bỏ sản phẩm không còn bá
     expect(array_column($products, 'id'))->toBe([$this->s->product_id, $other->id]);
 });
 
-it('Video hero chỉ nhận https mp4/webm; Markdown bỏ HTML thô và link javascript:', function () {
-    expect(fn () => app(VideoHeroBlock::class)->resolve(['video_url' => 'http://x.test/a.mp4'], 'vi'))->toThrow(InvalidArgumentException::class)
-        ->and(fn () => app(VideoHeroBlock::class)->resolve(['video_url' => 'https://x.test/a.mov'], 'vi'))->toThrow(InvalidArgumentException::class);
+it('Video hero chưa chọn video thì không dựng; Markdown bỏ HTML thô và link javascript:', function () {
+    expect(fn () => app(VideoHeroBlock::class)->resolve(['title' => 'Hè'], 'vi'))->toThrow(InvalidArgumentException::class);
 
     $html = app(MarkdownBlock::class)->resolve(['body' => "<script>alert(1)</script>\n\n[bấm](javascript:alert(1)) **đậm**"], 'vi')['html'];
     expect($html)->not->toContain('<script')->not->toContain('javascript:')->toContain('<strong>đậm</strong>');
 });
 
-it('Video hero 1.2.0: video chọn từ Thư viện ảnh (id), di động riêng; ảnh đặt nhầm vào ô video không được dùng làm video', function () {
-    $media = fn (string $name, string $mime): Media => Media::query()->create(['disk' => 'public', 'path' => "media/{$name}", 'folder' => '', 'original_name' => $name, 'mime_type' => $mime, 'size_bytes' => 1, 'width' => null, 'height' => null, 'checksum' => hash('sha256', $name)]);
-    $desktop = $media('hero.mp4', 'video/mp4');
-    $mobile = $media('doc.webm', 'video/webm');
-    $photo = $media('anh.jpg', 'image/jpeg');
+it('Video hero: video chọn từ Thư viện ảnh (id), di động riêng; ảnh đặt nhầm vào ô video không được dùng làm video', function () {
+    $desktop = extrasMedia('hero.mp4', 'video/mp4');
+    $mobile = extrasMedia('doc.webm', 'video/webm');
+    $photo = extrasMedia('anh.jpg');
 
-    $data = app(VideoHeroBlock::class)->resolve(['video' => $desktop->id, 'video_mobile' => $mobile->id, 'video_url' => 'https://cdn.shop.test/cu.mp4'], 'vi');
+    $data = app(VideoHeroBlock::class)->resolve(['video' => $desktop->id, 'video_mobile' => $mobile->id], 'vi');
     expect($data['video'])->toBe(['src' => vani_media($desktop->id), 'type' => 'video/mp4'])
         ->and($data['videoMobile'])->toBe(['src' => vani_media($mobile->id), 'type' => 'video/webm'])
-        ->and(app(VideoHeroBlock::class)->resolve(['video_url' => 'https://cdn.shop.test/cu.webm?v=2'], 'vi')['video'])->toBe(['src' => 'https://cdn.shop.test/cu.webm?v=2', 'type' => 'video/webm'])
         ->and(fn () => app(VideoHeroBlock::class)->resolve(['video' => $photo->id], 'vi'))->toThrow(InvalidArgumentException::class)
         ->and(collect(app(VideoHeroBlock::class)->fields())->whereIn('key', ['video', 'video_mobile'])->pluck('type')->all())->toBe(['video', 'video']);
 
@@ -130,18 +134,18 @@ it('Video hero 1.2.0: video chọn từ Thư viện ảnh (id), di động riên
 });
 
 it('Sản phẩm theo tab: tab thiếu tên/nguồn hoặc không có sản phẩm bị bỏ; chọn tay giữ thứ tự id', function () {
-    $tabs = app(ProductTabsBlock::class)->resolve([
-        'tab_1_label' => 'Chọn', 'tab_1_source' => 'ids', 'tab_1_value' => "{$this->m->product_id}, {$this->s->product_id}",
-        'tab_2_label' => 'Trống', 'tab_2_source' => 'category', 'tab_2_value' => 'khong-co',
-        'tab_3_label' => '', 'tab_3_source' => 'newest',
-    ], 'vi')['tabs'];
+    $tabs = app(ProductTabsBlock::class)->resolve(['tabs' => [
+        ['label' => 'Chọn', 'source' => 'ids', 'value' => "{$this->m->product_id}, {$this->s->product_id}"],
+        ['label' => 'Trống', 'source' => 'category', 'value' => 'khong-co'],
+        ['label' => '', 'source' => 'newest'],
+    ]], 'vi')['tabs'];
 
     expect(array_column($tabs, 'label'))->toBe(['Chọn']);
 });
 
 it('trang chủ render khối StorefrontExtras và script của plugin', function () {
     T::seed(fn () => app(BuilderEngine::class)->save([
-        ['type' => 'extras_features', 'config' => ['item_1_icon' => 'truck', 'item_1_title' => 'Giao nhanh 2h']],
+        ['type' => 'extras_features', 'config' => ['items' => [['icon' => 'truck', 'title' => 'Giao nhanh 2h']]]],
     ]));
     $this->get('/')->assertOk()->assertSee('Giao nhanh 2h')
         ->assertSee('<path d="M3 7h11v8H3z', false) // đường SVG biểu tượng do khối dựng sẵn
@@ -151,12 +155,13 @@ it('trang chủ render khối StorefrontExtras và script của plugin', functio
 });
 
 it('lưới banner: ô lớn (bố cục 1 ô, ô đầu của bố cục 3 ô) rộng cả khung, ô khác nửa khung — partial ảnh của theme tính sizes', function () {
-    $cells = app(BannerGridBlock::class)->resolve(['layout' => '3', 'cell_1_image' => '/img/a.jpg', 'cell_2_image' => '/img/b.jpg', 'cell_2_link' => 'javascript:alert(1)'], 'vi')['cells'];
+    [$a, $b] = [extrasMedia('a.jpg')->id, extrasMedia('b.jpg')->id];
+    $cells = app(BannerGridBlock::class)->resolve(['layout' => '3', 'cells' => [['media' => $a], ['media' => $b, 'link' => 'javascript:alert(1)']]], 'vi')['cells'];
 
     expect(array_map(fn (array $cell) => [$cell['wide'], $cell['image_layout'], $cell['href']], $cells))->toBe([
         [true, [1152, 1, 1], '#'],
         [false, [1152, 2, 1], '#'],
-    ])->and(app(BannerGridBlock::class)->resolve(['layout' => '1', 'cell_1_image' => '/img/a.jpg'], 'vi')['cells'][0]['wide'])->toBeTrue();
+    ])->and(app(BannerGridBlock::class)->resolve(['layout' => '1', 'cells' => [['media' => $a]]], 'vi')['cells'][0]['wide'])->toBeTrue();
 });
 
 it('lặp slide kiểm tra ảnh từng mục, bỏ khoá lạ và theo dõi ảnh đã lưu', function () {
@@ -175,20 +180,9 @@ it('lặp slide kiểm tra ảnh từng mục, bỏ khoá lạ và theo dõi ả
     $this->get('/')->assertSee('Mùa hè');
 });
 
-it('tải ảnh slideshow và banner theo batch, vẫn giữ URL ảnh cũ', function () {
-    $media = fn (string $name): Media => Media::query()->create([
-        'disk' => 'public',
-        'path' => "media/{$name}",
-        'folder' => '',
-        'original_name' => $name,
-        'mime_type' => 'image/jpeg',
-        'size_bytes' => 1,
-        'width' => null,
-        'height' => null,
-        'checksum' => hash('sha256', $name),
-    ]);
-    $slideIds = [$media('slide-1.jpg')->id, $media('slide-2.jpg')->id, $media('slide-3.jpg')->id];
-    $bannerIds = [$media('banner-1.jpg')->id, $media('banner-2.jpg')->id];
+it('tải ảnh slideshow và banner theo batch; ô không có ảnh Thư viện bị bỏ', function () {
+    $slideIds = [extrasMedia('slide-1.jpg')->id, extrasMedia('slide-2.jpg')->id, extrasMedia('slide-3.jpg')->id];
+    $bannerIds = [extrasMedia('banner-1.jpg')->id, extrasMedia('banner-2.jpg')->id];
     $mediaQueries = 0;
     DB::listen(function (QueryExecuted $query) use (&$mediaQueries): void {
         if (preg_match('/\bfrom\s+[`"]?media[`"]?\s+where\b/i', $query->sql) === 1) {
@@ -206,8 +200,7 @@ it('tải ảnh slideshow và banner theo batch, vẫn giữ URL ảnh cũ', fun
 
     expect($mediaQueries)->toBe(2)
         ->and($slides)->toHaveCount(3)
-        ->and($cells)->toHaveCount(3)
-        ->and($cells[2]['image'])->toBe('/legacy.jpg');
+        ->and($cells)->toHaveCount(2);
 });
 
 it('lưới danh mục trang chủ giữ thứ tự đã chọn trên Blade và API, bỏ danh mục ẩn hoặc bị xoá', function () {

@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Plugin\StorefrontExtras\Infrastructure\Blocks;
 
 use Modules\Extension\Contracts\Data\FieldDefinition;
-use Modules\Storefront\Contracts\NormalizesBlockConfiguration;
+use Modules\Storefront\Contracts\StorefrontBlock;
 use Plugin\StorefrontExtras\Infrastructure\Products;
 
 /**
  * Lưới banner 1–4 ô (reference-parity §3.16-4): bố cục chọn sẵn; ô thiếu ảnh bị bỏ.
  */
-final class BannerGridBlock implements NormalizesBlockConfiguration
+final class BannerGridBlock implements StorefrontBlock
 {
     public const int CELLS = 4;
 
@@ -35,7 +35,6 @@ final class BannerGridBlock implements NormalizesBlockConfiguration
         $fields = [FieldDefinition::select('layout', __('vani-storefront-extras::texts.banner_grid_block.layout'), ['1' => __('vani-storefront-extras::texts.banner_grid_block.text_1_tile'), '2' => __('vani-storefront-extras::texts.banner_grid_block.text_2_tiles_side_side'), '3' => __('vani-storefront-extras::texts.banner_grid_block.text_3_tiles_1_large_2'), '4' => __('vani-storefront-extras::texts.banner_grid_block.text_4_tiles')], required: true)];
         $fields[] = FieldDefinition::repeater('cells', 'vani-storefront-extras::texts.repeater.cells', [
             FieldDefinition::media('media', 'vani-storefront-extras::texts.repeater.image'),
-            new FieldDefinition('image', 'vani-storefront-extras::texts.repeater.image_url', max: 2048, editable: false),
             FieldDefinition::string('title', 'vani-storefront-extras::texts.repeater.title', max: 120),
             FieldDefinition::string('link', 'vani-storefront-extras::texts.repeater.link', max: 300),
         ], max: self::CELLS);
@@ -43,15 +42,10 @@ final class BannerGridBlock implements NormalizesBlockConfiguration
         return $fields;
     }
 
-    public function normalize(array $config): array
-    {
-        return RepeaterRows::normalize($config, 'cells', 'cell', self::CELLS, ['media', 'image', 'title', 'link']);
-    }
-
     public function resolve(array $config, string $locale): array
     {
         $layout = in_array((string) ($config['layout'] ?? '2'), ['1', '2', '3', '4'], true) ? (int) $config['layout'] : 2;
-        $rows = array_slice(($this->normalize($config)['cells'] ?? []), 0, $layout);
+        $rows = array_slice((array) ($config['cells'] ?? []), 0, $layout);
         $images = $this->products->images($rows, 1200);
         $cells = [];
         foreach ($rows as $index => $row) {

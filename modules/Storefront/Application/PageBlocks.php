@@ -15,7 +15,6 @@ use Modules\Extension\Contracts\Extensions;
 use Modules\Storefront\Application\Blocks\RichTextBlock;
 use Modules\Storefront\Application\Blocks\RichTextRenderer;
 use Modules\Storefront\Application\Builder\SystemFirst;
-use Modules\Storefront\Contracts\NormalizesBlockConfiguration;
 use Modules\Storefront\Contracts\PrefetchesProductCards;
 use Modules\Storefront\Contracts\StorefrontBlock;
 use Throwable;
@@ -65,24 +64,6 @@ final class PageBlocks
         return $result;
     }
 
-    /**
-     * @param  list<array{type: string, config: array<string, mixed>}>  $blocks
-     * @return list<array{type: string, config: array<string, mixed>}>
-     */
-    public function editorBlocks(array $blocks): array
-    {
-        $types = $this->types();
-
-        return array_map(function (array $block) use ($types): array {
-            $type = $types[$block['type']] ?? null;
-            if ($type instanceof NormalizesBlockConfiguration) {
-                $block['config'] = $type->normalize($block['config']);
-            }
-
-            return $block;
-        }, $blocks);
-    }
-
     /** @return array<string, list<mixed>> */
     public function inputRules(): array
     {
@@ -108,9 +89,6 @@ final class PageBlocks
             $type = $types[(string) ($block['type'] ?? '')] ?? throw ValidationException::withMessages(["blocks.{$index}.type" => __('storefront::texts.page_blocks.block_type_does_not_exist')]);
             $fields = $type->fields();
             $config = (array) ($block['config'] ?? []);
-            if ($type instanceof NormalizesBlockConfiguration) {
-                $config = $type->normalize($config);
-            }
             $validator = Validator::make($config, $this->fieldRules($fields));
             if ($validator->fails()) {
                 throw ValidationException::withMessages(collect($validator->errors()->messages())->mapWithKeys(fn (mixed $messages, mixed $key): array => ["blocks.{$index}.config.{$key}" => $messages])->all());
@@ -207,12 +185,7 @@ final class PageBlocks
             if ($type === null) {
                 continue;
             }
-            try {
-                $prepared[] = [$type, $type instanceof NormalizesBlockConfiguration ? $type->normalize($block['config']) : $block['config']];
-            } catch (Throwable $exception) {
-                report($exception);
-                Log::warning('Dựng khối storefront lỗi, bỏ qua.', ['type' => $block['type']]);
-            }
+            $prepared[] = [$type, $block['config']];
         }
 
         // Khối có thẻ sản phẩm khai báo trước: dựng thẻ một lần cho cả trang (§6b L66).

@@ -34,8 +34,6 @@ const props = defineProps<{
         managed: { owner: string; url: string | null } | null;
     }>;
     canManage: boolean;
-    /** Bảng loại niêm yết ngoài bảng chính (dữ liệu cũ) — cần đổi sang Sale/Thành viên hoặc xoá. */
-    extraBaseLists: Array<{ id: number; name: string; code: string }>;
 }>();
 
 const columns = [
@@ -100,11 +98,6 @@ const columns = [
             <p v-if="overview.warnings.capped" class="mt-2 text-xs text-slate-500">{{ t('pricing::admin.price_lists_index.only_first_checked_prices_were', { checked: overview.warnings.checked }) }}</p>
         </div>
     </section>
-    <div v-if="extraBaseLists.length" class="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" data-extra-base>
-        {{ t('pricing::admin.price_lists_index.store_uses_only_one_list') }} <span class="font-mono">base</span>{{ t('pricing::admin.price_lists_index.following_lists_surplus_list_price') }}
-        <strong>Sale</strong> {{ t('pricing::admin.price_lists_index.text') }} <strong>{{ t('pricing::admin.price_lists_index.member') }}</strong>{{ t('pricing::admin.price_lists_index.delete_them_if_unused') }}
-        <span v-for="(list, index) in extraBaseLists" :key="list.id"><template v-if="index">, </template><Link :href="`${baseUrl}/${list.id}/edit`" class="font-medium underline">{{ list.name }}</Link></span>.
-    </div>
     <DataTable :columns="columns" :rows="priceLists" :row-label="(list) => list.name" :row-click="(list) => router.visit(list.managed?.url ?? `${props.baseUrl}/${list.id}/prices`)" :empty-text="t('pricing::admin.price_lists_index.no_price_lists_yet')">
         <template #cell-name="{ row }">
             <div class="font-medium">{{ row.name }}</div>

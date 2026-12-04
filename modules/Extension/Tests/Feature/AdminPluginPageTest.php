@@ -229,9 +229,8 @@ describe('quản lý plugin trên Admin', function () {
         app(Settings::class)->define(new SettingDefinition('fixture.greeting', 'greeting', 'Lời chào', default: 'xin chào'));
 
         $this->get('/admin/plugins')->assertInertia(fn (Assert $page) => $page->where('plugins.3.has_settings', true));
-        // Admin → Cài đặt không lặp lại cấu hình plugin; link cũ chuyển sang trang riêng của plugin.
+        // Admin → Cài đặt không lặp lại cấu hình plugin.
         $this->get('/admin/settings')->assertInertia(fn (Assert $page) => $page->missing('plugins'));
-        $this->get('/admin/settings/fixture.greeting')->assertRedirect(route('admin.plugins.settings', 'fixture.greeting'));
         $this->get('/admin/plugins/fixture.greeting/settings')->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('Extension::Plugins/Settings')->where('fields.0.key', 'greeting')->where('fields.0.effective', 'xin chào'));
         $this->put('/admin/plugins/fixture.greeting/settings', ['values' => ['greeting' => 'chào bạn']])->assertSessionHas('success');

@@ -7,6 +7,6 @@ php artisan vani:plugin:install vani.storefront-extras && php artisan vani:plugi
 ```
 
 - **Khối** (`StorefrontBlock`): `extras_bestsellers` (bán chạy), `extras_video_hero`, `extras_slideshow`, `extras_banner_grid`, `extras_product_tabs`, `extras_features` (biểu tượng + chữ), `extras_markdown`, `extras_category_grid`, `extras_featured_collection`.
-- Khối có thẻ sản phẩm khai báo trước (`PrefetchesProductCards`) để trang dựng thẻ một lần; cấu hình khối được chuẩn hoá khi lưu (`NormalizesBlockConfiguration`).
+- Khối có thẻ sản phẩm khai báo trước (`PrefetchesProductCards`) để trang dựng thẻ một lần.
 - Script của khối ở slot `vani.storefront.layout.body_end`.
 - **Dữ liệu**: không có bảng riêng (cấu hình nằm trong khối của Builder).

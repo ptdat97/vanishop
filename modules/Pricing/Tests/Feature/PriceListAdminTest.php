@@ -429,16 +429,3 @@ it('nhập file: thiếu cột SKU/Giá bị từ chối; bảng niêm yết kh�
     $this->post("{$this->base}/{$main->id}/import", ['file' => UploadedFile::fake()->createWithContent('gia.csv', "SKU;Giá\n{$this->s->sku};1")])->assertSessionHasErrors('business');
     expect(Price::query()->count())->toBe(0);
 });
-
-it('bảng niêm yết thừa (dữ liệu cũ): danh sách cảnh báo; sửa phải chọn Sale/Thành viên', function () {
-    P::priceList(['code' => 'base'], []);
-    $extra = P::priceList(['code' => 'pro'], []);
-
-    $this->get($this->base)->assertInertia(fn (Assert $page) => $page->where('extraBaseLists', [['id' => $extra->id, 'name' => 'Bảng giá', 'code' => 'pro']]));
-    $this->get("{$this->base}/{$extra->id}/edit")->assertInertia(fn (Assert $page) => $page->where('types', ['sale', 'member']));
-    $this->put("{$this->base}/{$extra->id}", ['type' => 'base', 'name' => 'Pro', 'status' => 'active', 'lock_version' => 0])->assertSessionHasErrors('type');
-    $this->put("{$this->base}/{$extra->id}", ['type' => 'sale', 'name' => 'Pro', 'status' => 'active', 'lock_version' => 0])->assertSessionHasNoErrors();
-
-    $this->get($this->base)->assertInertia(fn (Assert $page) => $page->where('extraBaseLists', []));
-    expect($extra->fresh()->type->value)->toBe('sale');
-});

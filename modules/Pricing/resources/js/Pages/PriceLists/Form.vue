@@ -38,8 +38,6 @@ const props = defineProps<{
 }>();
 
 const isMainBase = computed(() => props.priceList?.code === 'base' && props.priceList.type === 'base');
-/** Bảng loại niêm yết thừa (dữ liệu cũ, mã khác `base`): phải chọn lại Sale hoặc Thành viên. */
-const needsType = computed(() => props.priceList !== null && props.priceList.type === 'base' && !isMainBase.value);
 const typeHelp: Record<string, string> = {
     sale: t('pricing::admin.price_lists_form.time_limited_discounted_prices_end'),
     member: t('pricing::admin.price_lists_form.special_prices_customer_group_vip'),
@@ -50,7 +48,7 @@ const { form, save } = useAdminForm(
     {
         code: props.priceList?.code ?? '',
         name: props.priceList?.name ?? '',
-        type: needsType.value ? '' : (props.priceList?.type ?? 'sale'),
+        type: props.priceList?.type ?? 'sale',
         customer_group_id: props.priceList?.customer_group_id ?? (null as number | null),
         priority: props.priceList?.priority ?? (null as number | null),
         starts_at: props.priceList?.starts_at ?? null,
@@ -84,11 +82,6 @@ async function destroy(): Promise<void> {
         <Link :href="priceList ? `${baseUrl}/${priceList.id}/prices` : baseUrl" :class="secondaryButton">{{ priceList ? t('pricing::admin.price_lists_form.back_prices') : t('pricing::admin.price_lists_form.back') }}</Link>
         <button v-if="priceList && !isMainBase" type="button" :class="dangerButton" @click="destroy">{{ t('pricing::admin.price_lists_form.delete') }}</button>
     </PageHeader>
-
-    <div v-if="needsType" class="mb-4 max-w-3xl rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" data-needs-type>
-        {{ t('pricing::admin.price_lists_form.store_has_only_one_list') }} <span class="font-mono">base</span>{{ t('pricing::admin.price_lists_form.list_surplus_list_price_type') }} <strong>Sale</strong> {{ t('pricing::admin.price_lists_form.text') }}
-        <strong>{{ t('pricing::admin.price_lists_form.member') }}</strong> {{ t('pricing::admin.price_lists_form.then_save_delete_if_unused') }}
-    </div>
 
     <form class="grid max-w-3xl gap-4 rounded-lg border border-slate-200 bg-white p-5 sm:grid-cols-2" @submit.prevent="submit">
         <FormField :label="t('pricing::admin.price_lists_form.type')" class="sm:col-span-2" :error="form.errors.type">

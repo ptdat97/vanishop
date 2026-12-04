@@ -94,9 +94,7 @@ final class Products
         foreach ($rows as $row) {
             $mediaId = is_numeric($row['media'] ?? null) && (int) $row['media'] > 0 ? (int) $row['media'] : null;
             $image = $mediaId === null ? null : ($media[$mediaId] ?? null);
-            $images[] = $image === null
-                ? self::image($row['media'] ?? null, $row['image'] ?? '', $width)
-                : [$image->urlFor($width), $image->srcset()];
+            $images[] = $image === null ? ['', ''] : [$image->urlFor($width), $image->srcset()];
         }
 
         return $images;
@@ -111,17 +109,10 @@ final class Products
     }
 
     /**
-     * Ảnh của ô/slide: ảnh Thư viện ảnh (id, có srcset — Core 0.3.87). `$url` = URL nhập tay của cấu hình cũ (trước
-     * 1.1.0, chưa chuyển được sang Thư viện ảnh) — chỉ còn đọc.
-     *
-     * @return array{string, string} [src, srcset]
+     * Ảnh của Thư viện ảnh theo id (chuỗi rỗng khi không có).
      */
-    public static function image(mixed $mediaId, mixed $url, int $width): array
+    public static function image(mixed $mediaId, int $width): string
     {
-        if (is_numeric($mediaId) && (int) $mediaId > 0 && ($src = vani_image((int) $mediaId, $width)) !== '') {
-            return [$src, vani_srcset((int) $mediaId)];
-        }
-
-        return [self::safeUrl($url), ''];
+        return is_numeric($mediaId) && (int) $mediaId > 0 ? vani_image((int) $mediaId, $width) : '';
     }
 }

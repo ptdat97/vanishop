@@ -25,10 +25,8 @@ it('chỉ settings.seo: thấy và sửa đúng nhóm SEO; nhóm khác, plugin, 
 
     $this->get('/admin/settings')->assertOk()->assertInertia(fn (Assert $page) => $page
         ->where('system', fn (mixed $groups) => collect($groups)->pluck('code')->all() === ['system:seo'])->missing('plugins'));
-    $this->get('/admin/settings/core')->assertRedirect(route('admin.settings.system', 'seo'));
     $this->get('/admin/settings/system/seo')->assertOk()->assertInertia(fn (Assert $page) => $page->where('nav.system', fn (mixed $links) => count($links) === 1));
     $this->get('/admin/settings/system/sales')->assertForbidden();
-    $this->get('/admin/settings/test.plugin')->assertForbidden();
 
     $this->put('/admin/settings', ['namespace' => 'core', 'values' => ['storefront.popular_searches' => "đầm\náo"]])->assertSessionHasNoErrors();
     // Gửi kèm một khoá của nhóm khác → cả lượt bị từ chối, không lưu gì.
@@ -48,7 +46,6 @@ it('quyền cài đặt của plugin: sửa ô thường được; ô bí mật 
 
     // Cấu hình plugin chỉ ở trang riêng của plugin: không có nhóm hệ thống nào → không mở được Admin → Cài đặt.
     $this->get('/admin/settings')->assertForbidden();
-    $this->get('/admin/settings/test.plugin')->assertRedirect(route('admin.plugins.settings', 'test.plugin'));
     $fields = collect(app(SettingsAdmin::class)->form('test.plugin'));
     expect($fields->firstWhere('key', 'api_key')['editable'])->toBeFalse()->and($fields->firstWhere('key', 'pixel_id')['editable'])->toBeTrue();
     $this->put('/admin/settings', ['namespace' => 'test.plugin', 'values' => ['pixel_id' => '123']])->assertSessionHasNoErrors();
@@ -75,5 +72,4 @@ it('Email gửi đi: settings.mail sửa máy chủ và gửi thử được, m�
 
     ($this->as)(['settings.manage']);
     $this->put('/admin/settings', ['namespace' => 'core', 'values' => [MailSettings::PASSWORD => 'x', 'tax.calculator' => null]])->assertSessionHasNoErrors();
-    $this->get('/admin/settings/test.plugin')->assertRedirect(route('admin.plugins.settings', 'test.plugin'));
 });

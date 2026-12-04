@@ -122,7 +122,6 @@ it('đặt hàng khi đã đăng nhập → đơn gắn khách, xem trong tài k
     $this->get('/tai-khoan/don-hang')->assertOk()->assertSee($order->number);
 
     // Đơn COD tự xác nhận và đã tạo vận đơn → khách không huỷ được nữa; đơn chờ xác nhận thì huỷ được.
-    config(['vani.cod.auto_confirm' => false]);
     $this->post('/gio-hang', ['variant_id' => $this->s->id]);
     $this->post('/thanh-toan', [...$this->checkoutPayload, 'idempotency_key' => 'account-order-0002']);
     $pending = Order::query()->withoutGlobalScopes()->latest('id')->first();

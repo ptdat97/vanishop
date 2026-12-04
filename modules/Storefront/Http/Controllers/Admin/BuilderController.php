@@ -32,7 +32,7 @@ final class BuilderController
 
         return Inertia::render('Storefront::Design/Builder', [
             'types' => $blocks->editorTypes(),
-            'blocks' => $blocks->editorBlocks($stored ?? []),
+            'blocks' => $stored ?? [],
             'draftUrls' => [
                 'preview' => route('admin.storefront.builder.draft', 'preview'),
                 'import' => route('admin.storefront.builder.draft', 'import'),

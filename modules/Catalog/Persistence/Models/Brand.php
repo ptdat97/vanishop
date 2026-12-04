@@ -19,7 +19,6 @@ use Modules\Catalog\Persistence\Database\Factories\BrandFactory;
  * @property string $slug
  * @property string $name
  * @property string|null $description
- * @property string|null $logo_path file logo cũ (trước 0.3.90), không còn hiển thị từ 0.5.144
  * @property int|null $logo_media_id
  * @property string|null $meta_title
  * @property string|null $meta_description
@@ -41,7 +40,7 @@ final class Brand extends Model
 
     public const string HIDDEN = 'hidden';
 
-    protected $fillable = ['code', 'slug', 'name', 'description', 'logo_path', 'logo_media_id', 'meta_title', 'meta_description', 'status', 'position', 'lock_version'];
+    protected $fillable = ['code', 'slug', 'name', 'description', 'logo_media_id', 'meta_title', 'meta_description', 'status', 'position', 'lock_version'];
 
     protected function casts(): array
     {

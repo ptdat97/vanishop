@@ -36,14 +36,11 @@ final class ShipmentController
     /** Số dòng mỗi trang (mặc định là giá trị đầu) — như danh sách đơn hàng. */
     private const array PER_PAGE_OPTIONS = [30, 50, 100];
 
-    /** Trạng thái nhân viên cập nhật tay (các trạng thái đặt vận đơn đi qua thao tác "nhập mã"). */
     /**
-     * Trạng thái nhân viên ghi tay (0.3.96: rút gọn — đã bàn giao, giao không thành công, đã giao, đang hoàn, đã hoàn về).
-     * "Đang vận chuyển"/"Đang giao" chỉ đến từ hãng có kết nối (webhook); route vẫn nhận để không vỡ thao tác cũ.
+     * Trạng thái nhân viên ghi tay: đã bàn giao, giao không thành công, đã giao, đang hoàn, đã hoàn về. "Đang vận
+     * chuyển"/"Đang giao" chỉ đến từ hãng có kết nối (webhook). Đặt vận đơn đi qua thao tác "nhập mã".
      */
     private const array MANUAL_STATUSES = [ShipmentStatus::PickedUp, ShipmentStatus::FailedAttempt, ShipmentStatus::Delivered, ShipmentStatus::Returning, ShipmentStatus::Returned];
-
-    private const array ACCEPTED_STATUSES = [...self::MANUAL_STATUSES, ShipmentStatus::InTransit, ShipmentStatus::OutForDelivery];
 
     public function home(): RedirectResponse
     {
@@ -336,7 +333,7 @@ final class ShipmentController
     {
         Gate::authorize('fulfillment.manage');
         $data = $request->validate([
-            'status' => ['required', Rule::in(array_map(fn (ShipmentStatus $status): string => $status->value, self::ACCEPTED_STATUSES))],
+            'status' => ['required', Rule::in(array_map(fn (ShipmentStatus $status): string => $status->value, self::MANUAL_STATUSES))],
             'note' => ['nullable', 'string', 'max:255'],
         ]);
         $fulfillment->updateStatus($shipment->id, ShipmentStatus::from($data['status']), 'staff:'.now()->format('Uu').':'.$data['status'], 'staff', $data['note'] ?? null, strict: true);

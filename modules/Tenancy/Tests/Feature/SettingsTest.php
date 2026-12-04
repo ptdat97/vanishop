@@ -128,8 +128,7 @@ it('Admin → Cài đặt: form (lựa chọn lấy từ extension point), lưu/
             && ! array_key_exists('fields', collect($groups)->first()))
         ->missing('plugins'));
 
-    // `core` không còn là một trang dài: mở nhóm đầu; mỗi nhóm chỉ có cấu hình của nhóm đó.
-    $this->get('/admin/settings/core')->assertRedirect(route('admin.settings.system', 'store'));
+    // Mỗi nhóm chỉ có cấu hình của nhóm đó.
     $this->get('/admin/settings/system/sales')->assertInertia(fn (Assert $page) => $page->component('Extension::Settings/Show')
         ->where('namespace', 'core')
         ->where('active', 'system:sales')
@@ -148,8 +147,6 @@ it('Admin → Cài đặt: form (lựa chọn lấy từ extension point), lưu/
     $this->put('/admin/settings', ['namespace' => 'core', 'values' => ['khong.co' => 'x']])->assertSessionHasErrors();
 
     $this->put('/admin/settings', ['namespace' => 'test', 'values' => ['api_key' => 'bi-mat']])->assertSessionHasNoErrors();
-    $this->get('/admin/settings/test')->assertRedirect(route('admin.plugins.settings', 'test'));
-    $this->get('/admin/settings/unknown')->assertNotFound();
     $this->put('/admin/settings', ['namespace' => 'test', 'values' => ['api_key' => '']])->assertSessionHasNoErrors();
     expect(app(Settings::class)->get('test', 'api_key'))->toBe('bi-mat'); // secret rỗng = giữ nguyên
 

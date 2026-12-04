@@ -1,4 +1,4 @@
-Extension API 1.65.0
+Extension API 1.66.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -295,7 +295,6 @@ class Modules\Extension\Contracts\Data\Metric
   __construct(string $label, int|float $value, string $format = 'number', ?string $hint = NULL)
   toArray(): array
 class Modules\Extension\Contracts\Data\ReportPeriod
-  const TIMEZONE = 'Asia/Ho_Chi_Minh'
   const PRESETS = array (
   'today' => 'extension::texts.report_period.today',
   '7d' => 'extension::texts.report_period.text_7_days',
@@ -1067,8 +1066,6 @@ interface Modules\Storefront\Contracts\LinkType
   search(string $query, string $locale, int $limit = 20): array
   accepts(string $value): bool
   resolve(array $values, string $locale): array
-interface Modules\Storefront\Contracts\NormalizesBlockConfiguration
-  normalize(array $config): array
 interface Modules\Storefront\Contracts\PageSeo
   alternates(array $urls, array $translated): void
   noindex(): void

@@ -11,6 +11,7 @@ use Modules\Inventory\Persistence\Models\Location;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Promotion\Persistence\Models\Promotion;
+use Modules\Tenancy\Contracts\Settings;
 
 require_once __DIR__.'/../../../Inventory/Tests/Feature/InventoryTestHelpers.php';
 
@@ -62,7 +63,7 @@ final class CheckoutTestHelpers
      */
     public static function autoConfirmCod(): void
     {
-        config(['vani.cod.auto_confirm' => true]);
+        T::seed(fn () => app(Settings::class)->set('vani.cod', 'auto_confirm_mode', 'all'));
     }
 
     /**

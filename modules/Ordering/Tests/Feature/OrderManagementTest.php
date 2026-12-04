@@ -10,6 +10,7 @@ use Modules\Ordering\Persistence\Models\Order;
 use Modules\Shared\Context\Actor;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Tenancy\Contracts\Settings;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
@@ -97,7 +98,7 @@ it('Admin: chi tiết đơn có panel thanh toán do module Payment cung cấp',
 });
 
 it('Admin: xác nhận đơn COD khi tắt tự xác nhận', function () {
-    config(['vani.cod.auto_confirm' => false]);
+    T::seed(fn () => app(Settings::class)->set('vani.cod', 'auto_confirm_mode', 'off'));
     ($this->place)();
     ($this->staff)();
     $order = ($this->order)();

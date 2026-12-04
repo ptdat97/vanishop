@@ -12,7 +12,7 @@
 | [`audit_logs`](#audit_logs) | 11 |
 | [`audit_logs_archive`](#audit_logs_archive) | 11 |
 | [`backup_drills`](#backup_drills) | 8 |
-| [`brands`](#brands) | 14 |
+| [`brands`](#brands) | 13 |
 | [`cache`](#cache) | 3 |
 | [`cache_durable`](#cache_durable) | 3 |
 | [`cache_locks`](#cache_locks) | 3 |
@@ -274,7 +274,6 @@ Index: index (status, created_at); PK (id)
 | `slug` | varchar(64) |  |  |
 | `name` | varchar(255) |  |  |
 | `description` | text | có |  |
-| `logo_path` | varchar(512) | có |  |
 | `logo_media_id` | bigint unsigned | có |  |
 | `meta_title` | varchar(255) | có |  |
 | `meta_description` | varchar(512) | có |  |

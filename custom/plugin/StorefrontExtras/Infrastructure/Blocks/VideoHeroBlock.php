@@ -12,8 +12,8 @@ use Plugin\StorefrontExtras\Infrastructure\Products;
 
 /**
  * Video hero (đặc tả §3.3): video mp4/webm (máy tính + di động), poster, nội dung phủ, nút. Tự phát luôn tắt tiếng;
- * không tự phát hoặc "giảm chuyển động" → poster + nút phát. 1.2.0 (Core 0.3.91): video chọn từ Thư viện ảnh (id);
- * cấu hình cũ có `video_url`/`video_mobile_url` (https .mp4/.webm) vẫn hiện. Không có video hợp lệ → không render khối.
+ * không tự phát hoặc "giảm chuyển động" → poster + nút phát. Video chọn từ Thư viện ảnh (id). Không có video hợp lệ →
+ * không render khối.
  */
 final class VideoHeroBlock implements StorefrontBlock
 {
@@ -47,22 +47,18 @@ final class VideoHeroBlock implements StorefrontBlock
     public function resolve(array $config, string $locale): array
     {
         $videos = $this->media->find(array_values(array_filter([(int) ($config['video'] ?? 0), (int) ($config['video_mobile'] ?? 0)])));
-        $source = function (string $mediaKey, string $legacyKey) use ($config, $videos): ?array {
-            $media = $videos[(int) ($config[$mediaKey] ?? 0)] ?? null;
-            if ($media !== null && $media->isVideo()) {
-                return ['src' => $media->url, 'type' => $media->mimeType];
-            }
-            $url = self::videoUrl($config[$legacyKey] ?? null);
+        $source = function (string $key) use ($config, $videos): ?array {
+            $media = $videos[(int) ($config[$key] ?? 0)] ?? null;
 
-            return $url === null ? null : ['src' => $url, 'type' => str_ends_with(strtolower((string) strtok($url, '?')), '.webm') ? 'video/webm' : 'video/mp4'];
+            return $media !== null && $media->isVideo() ? ['src' => $media->url, 'type' => $media->mimeType] : null;
         };
-        $video = $source('video', 'video_url') ?? throw new \InvalidArgumentException('Chưa chọn video (MP4/WebM) từ Thư viện ảnh.');
+        $video = $source('video') ?? throw new \InvalidArgumentException('Chưa chọn video (MP4/WebM) từ Thư viện ảnh.');
 
         return [
             'video' => $video,
-            'videoMobile' => $source('video_mobile', 'video_mobile_url'),
+            'videoMobile' => $source('video_mobile'),
             // Chưa chọn poster → ảnh poster của video Thư viện (Core chụp khung hình khi tải lên, 1.7.0).
-            'poster' => Products::image($config['poster'] ?? null, $config['poster_url'] ?? '', 1600)[0]
+            'poster' => Products::image($config['poster'] ?? null, 1600)
                 ?: (is_numeric($config['video'] ?? null) ? (string) app(MediaUrls::class)->poster((int) $config['video'], 1600) : ''),
             'title' => (string) ($config['title'] ?? ''),
             'text' => (string) ($config['text'] ?? ''),
@@ -71,16 +67,6 @@ final class VideoHeroBlock implements StorefrontBlock
             'autoplay' => (bool) ($config['autoplay'] ?? false),
             'loop' => (bool) ($config['loop'] ?? false),
         ];
-    }
-
-    /**
-     * URL video nhập tay của cấu hình cũ (trước 1.2.0): chỉ https, đuôi .mp4/.webm.
-     */
-    public static function videoUrl(mixed $url): ?string
-    {
-        $url = trim((string) $url);
-
-        return preg_match('#^https://[^\s"<>]+\.(mp4|webm)(\?[^\s"<>]*)?$#i', $url) === 1 ? $url : null;
     }
 
     public function view(): string

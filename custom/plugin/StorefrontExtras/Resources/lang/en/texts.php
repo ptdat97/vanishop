@@ -9,7 +9,6 @@ return [
         'items' => 'Features',
         'tabs' => 'Tabs',
         'image' => 'Image',
-        'image_url' => 'Image URL',
         'title' => 'Title',
         'text' => 'Description',
         'link' => 'Link',

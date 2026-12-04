@@ -55,20 +55,6 @@ final class SettingsController
         ], $fields, "system:{$current->value}", $this->actions->for($current));
     }
 
-    /** `core` → nhóm đầu tiên của Cài đặt hệ thống; id plugin → trang cấu hình riêng của plugin (link cũ). */
-    public function show(string $namespace): RedirectResponse
-    {
-        if ($namespace === 'core') {
-            $first = $this->manageableGroups()[0]['group'] ?? abort(403);
-
-            return redirect()->route('admin.settings.system', $first->value);
-        }
-        abort_unless(in_array($namespace, $this->admin->pluginNamespaces(), true), 404);
-        abort_unless($this->admin->canManage($namespace), 403);
-
-        return redirect()->route('admin.plugins.settings', $namespace);
-    }
-
     public function update(Request $request): RedirectResponse
     {
         $data = $request->validate([

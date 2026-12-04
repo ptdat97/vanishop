@@ -19,7 +19,7 @@ use Plugin\Cod\CodServiceProvider;
  *   `off`     — mặc định (1.2.0): nhân viên gọi/nhắn xác nhận mọi đơn;
  *   `trusted` — chỉ khi SĐT đã có ≥ N đơn giao thành công và chưa từng bị hoàn về (chống bom hàng); còn lại nhân viên gọi;
  *   `all`     — xác nhận ngay mọi đơn COD.
- * Chưa chọn: theo công tắc cũ `auto_confirm` (1.0), mặc định tắt → `off`.
+ * Chưa chọn hoặc giá trị lạ → `off`.
  * Tự xác nhận đi qua `OrderActions::confirm` như nhân viên (hook chặn áp dụng), nguồn `system`, lý do
  * `cod_auto_confirm[_trusted]`; đơn có tín hiệu rủi ro `high` (OrderRiskSignal) hoặc bị hook chặn → chờ nhân viên.
  */
@@ -62,14 +62,9 @@ final class AutoConfirmCodOrder
 
     public function mode(): string
     {
-        $explicit = $this->settings->explicit(CodServiceProvider::ID);
-        $mode = (string) ($explicit['auto_confirm_mode'] ?? '');
-        if (in_array($mode, self::MODES, true)) {
-            return $mode;
-        }
-        $legacy = $explicit['auto_confirm'] ?? config('vani.cod.auto_confirm', false);
+        $mode = (string) $this->settings->get(CodServiceProvider::ID, 'auto_confirm_mode', 'off');
 
-        return (bool) $legacy ? 'all' : 'off';
+        return in_array($mode, self::MODES, true) ? $mode : 'off';
     }
 
     private function trusted(string $phone, int $orderId): bool

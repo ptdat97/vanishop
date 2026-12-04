@@ -26,13 +26,11 @@ beforeEach(function () {
     File::put("{$this->root}/Greeting/Uses.php", <<<'PHP'
 <?php
 
-use Modules\Extension\Contracts\AdminScreen;
-use Modules\Extension\Contracts\Data\ReportPeriod;
+use Modules\Extension\Tests\Fixtures\CurrentApi;
 use Modules\Extension\Tests\Fixtures\RetiredApi;
 
-$zone = ReportPeriod::TIMEZONE;
-$resources = AdminScreen::RESOURCES;
-$period = ReportPeriod::fromPreset('today');
+$limit = CurrentApi::OLD_LIMIT;
+$current = CurrentApi::limit();
 $old = RetiredApi::VERSION;
 $hook = 'vani.test.retired_hook';
 PHP);
@@ -44,11 +42,10 @@ afterEach(fn () => File::deleteDirectory($this->root));
 it('doctor cảnh báo từng chỗ dùng: hằng #[\Deprecated], class #[PluginApi(deprecated)], hook deprecated; method còn dùng được không báo', function () {
     $usages = collect(app(PluginDoctor::class)->diagnose())->where('code', 'deprecated_usage')->where('plugin', 'fixture.greeting')->pluck('message')->all();
 
-    expect($usages)->toHaveCount(4)
-        ->and($usages[0])->toContain('Modules\Extension\Contracts\Data\ReportPeriod::TIMEZONE')->toContain('vanishop.locale.timezone')->toContain('Uses.php:7')
-        ->and($usages[1])->toContain('Modules\Extension\Contracts\AdminScreen::RESOURCES')->toContain('từ 0.3.39')
-        ->and($usages[2])->toContain('Modules\Extension\Tests\Fixtures\RetiredApi')->toContain('dùng RetiredApi2')
-        ->and($usages[3])->toContain('hook vani.test.retired_hook')->toContain('dùng vani.test.new_hook');
+    expect($usages)->toHaveCount(3)
+        ->and($usages[0])->toContain('Modules\Extension\Tests\Fixtures\CurrentApi::OLD_LIMIT')->toContain('dùng CurrentApi::LIMIT')->toContain('từ 0.3.39')->toContain('Uses.php:6')
+        ->and($usages[1])->toContain('Modules\Extension\Tests\Fixtures\RetiredApi')->toContain('dùng RetiredApi2')
+        ->and($usages[2])->toContain('hook vani.test.retired_hook')->toContain('dùng vani.test.new_hook');
 });
 
 it('plugin nghe hook deprecated → log vani.deprecation một lần; Core nghe thì không log', function () {

@@ -20,8 +20,8 @@ use Modules\Shared\Domain\Money\Money;
  *
  * - Chỉ thu hồi, không bao giờ tăng giảm giá; tổng thu hồi ≤ số tiền của phần vừa huỷ, nên tổng đơn sau huỷ không vượt
  *   tổng trước đó (khách không phải trả nhiều hơn số đã đồng ý).
- * - Cần chi tiết giảm giá theo từng khuyến mãi trên dòng (`order_lines.meta.promotions`, ghi từ 0.3.31); đơn cũ hơn
- *   không có → không thu hồi.
+ * - Dựa trên chi tiết giảm giá theo từng khuyến mãi trên dòng (`order_lines.meta.promotions`, ghi lúc đặt); dòng không
+ *   có chi tiết → không thu hồi.
  * - `meta.promotions` lưu số tiền ứng với `meta.promotions_basis_qty` đơn vị; phần còn lại theo tỷ lệ số lượng hiện tại.
  */
 final class PromotionClawback
@@ -119,7 +119,7 @@ final class PromotionClawback
 
     /**
      * Giảm giá còn lại của từng khuyến mãi trên cả đơn (sau khi đã cập nhật dòng) — để Promotion cập nhật lượt dùng/ngân
-     * sách. Rỗng khi đơn không có chi tiết theo dòng (đặt trước 0.3.31).
+     * sách. Rỗng khi đơn không có chi tiết theo dòng.
      *
      * @param  Collection<int, OrderLine>  $lines
      * @return array<int, int> promotion id => số tiền

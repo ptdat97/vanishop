@@ -78,9 +78,6 @@ final class PriceListController
                     'managed' => $list->isManaged() ? ['owner' => $list->managed_by, 'url' => $list->managedUrl()] : null,
                 ])->all(),
             'canManage' => Gate::allows('pricing.manage'),
-            // Dữ liệu cũ: bảng loại niêm yết ngoài bảng chính (mã `base`) — cần đổi sang Sale/Thành viên hoặc xoá.
-            'extraBaseLists' => $lists->filter(fn (PriceList $list): bool => $list->type === PriceListType::Base && $list->code !== ListPriceSync::BASE_CODE)
-                ->map(fn (PriceList $list): array => ['id' => $list->id, 'name' => $list->name, 'code' => $list->code])->values()->all(),
         ]);
     }
 
@@ -391,7 +388,7 @@ final class PriceListController
                 'status' => $list->status,
                 'lock_version' => $list->lock_version,
             ],
-            // Chỉ bảng niêm yết chính là `base`; tạo mới / bảng `base` thừa (dữ liệu cũ) chọn Sale hoặc Thành viên.
+            // Chỉ bảng niêm yết chính là `base`; bảng khác chọn Sale hoặc Thành viên.
             'types' => $list?->code === ListPriceSync::BASE_CODE ? [PriceListType::Base->value] : [PriceListType::Sale->value, PriceListType::Member->value],
             'defaultPriorities' => array_combine(array_column(PriceListType::cases(), 'value'), array_map(fn (PriceListType $type): int => $type->defaultPriority(), PriceListType::cases())),
             'customerGroups' => app(CustomerGroupDirectory::class)->groups(),

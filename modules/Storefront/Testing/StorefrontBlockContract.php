@@ -15,16 +15,20 @@ use Modules\Storefront\Contracts\StorefrontBlock;
  * báo đủ mọi thẻ `resolve()` hiện.
  *
  *   StorefrontBlockContract::define('vani.lookbook', fn () => app(LookbookBlock::class), config: ['title' => 'Hè']);
+ *
+ * Cấu hình cần dữ liệu trong DB (id ảnh/video của Thư viện ảnh) thì truyền closure — chạy trong từng test, sau beforeEach.
  */
 final class StorefrontBlockContract
 {
     /**
      * @param  Closure(): StorefrontBlock  $block
-     * @param  array<string, mixed>  $config
+     * @param  array<string, mixed>|Closure(): array<string, mixed>  $config
      */
-    public static function define(string $label, Closure $block, array $config): void
+    public static function define(string $label, Closure $block, array|Closure $config): void
     {
-        describe("StorefrontBlock contract: {$label}", function () use ($block, $config): void {
+        $sample = fn (): array => $config instanceof Closure ? $config() : $config;
+
+        describe("StorefrontBlock contract: {$label}", function () use ($block, $sample): void {
             it('có mã ổn định và nhãn', fn () => expect($block()->type())->toMatch('/^[a-z][a-z0-9_]*$/')->and($block()->label())->not->toBe(''));
 
             it('fields là FieldDefinition, khoá không trùng', function () use ($block): void {
@@ -33,22 +37,23 @@ final class StorefrontBlockContract
                     ->and(array_unique(array_map(fn (FieldDefinition $field): string => $field->key, $fields)))->toHaveCount(count($fields));
             });
 
-            it('resolve cấu hình mẫu → render được view', function () use ($block, $config): void {
+            it('resolve cấu hình mẫu → render được view', function () use ($block, $sample): void {
                 $instance = $block();
-                $data = $instance->resolve($config, 'vi');
+                $data = $instance->resolve($sample(), 'vi');
                 // View dùng namespace theme cần chuỗi theme của request; contract test trỏ theme:: tới vani-base.
                 view()->replaceNamespace('theme', [base_path('custom/theme/vani-base/views')]);
 
                 expect($data)->toBeArray()->and(view($instance->view(), $data)->render())->toBeString();
             });
 
-            it('khai báo trước đủ sản phẩm resolve() hiện (nếu khối có thẻ sản phẩm)', function () use ($block, $config): void {
+            it('khai báo trước đủ sản phẩm resolve() hiện (nếu khối có thẻ sản phẩm)', function () use ($block, $sample): void {
                 $instance = $block();
                 if (! $instance instanceof PrefetchesProductCards) {
                     expect($instance)->toBeInstanceOf(StorefrontBlock::class);
 
                     return;
                 }
+                $config = $sample();
                 $declared = $instance->productIds($config, 'vi');
 
                 expect($declared)->each->toBeInt()

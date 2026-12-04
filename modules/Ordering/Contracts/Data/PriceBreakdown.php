@@ -13,7 +13,7 @@ use Modules\Shared\Contracts\PluginApi;
  *   tạm tính − khuyến mãi tự động − mã giảm giá − giảm khác + phí giao = tổng   (thuế VAT đã gồm trong tổng)
  *
  * "Giảm giá bán" = chênh niêm yết → giá bán của bảng giá sale/thành viên (`priceLists` theo mã bảng giá). "Giảm khác" =
- * bù giá trị hàng trả khi đổi hàng và phần không tách được theo khuyến mãi (đơn trước 0.3.31). Mọi số là đồng (VND).
+ * bù giá trị hàng trả khi đổi hàng và phần không tách được theo khuyến mãi. Mọi số là đồng (VND).
  */
 #[PluginApi]
 final readonly class PriceBreakdown

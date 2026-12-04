@@ -9,7 +9,6 @@ return [
         'items' => 'Mục cam kết',
         'tabs' => 'Tab',
         'image' => 'Ảnh',
-        'image_url' => 'URL ảnh',
         'title' => 'Tiêu đề',
         'text' => 'Mô tả',
         'link' => 'Liên kết',

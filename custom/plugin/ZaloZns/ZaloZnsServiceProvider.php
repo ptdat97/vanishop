@@ -30,14 +30,6 @@ final class ZaloZnsServiceProvider extends PluginServiceProvider
 
         $this->app->bind(ZnsClient::class, function (Application $app): ZnsClient {
             $settings = $app->make(Settings::class);
-            $explicit = $settings->explicit(self::ID);
-            $credentialsMatchDefaults = true;
-            foreach (['app_id', 'app_secret', 'refresh_token'] as $key) {
-                if (array_key_exists($key, $explicit) && (string) $explicit[$key] !== (string) config("vani.zalo-zns.{$key}", '')) {
-                    $credentialsMatchDefaults = false;
-                    break;
-                }
-            }
             $cacheStore = $settings->get(self::ID, 'cache_store', config('vani.zalo-zns.cache_store'));
 
             return new ZnsClient(
@@ -48,7 +40,6 @@ final class ZaloZnsServiceProvider extends PluginServiceProvider
                 (string) $settings->get(self::ID, 'app_secret', config('vani.zalo-zns.app_secret')),
                 (string) $settings->get(self::ID, 'refresh_token', config('vani.zalo-zns.refresh_token')),
                 (string) $settings->get(self::ID, 'mode', config('vani.zalo-zns.mode', 'production')),
-                $credentialsMatchDefaults,
             );
         });
         $this->app->bind(ZnsOtpSender::class, function (Application $app): ZnsOtpSender {

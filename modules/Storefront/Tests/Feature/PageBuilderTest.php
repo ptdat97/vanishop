@@ -201,6 +201,6 @@ it('migration chuyển URL ảnh cũ của khối sang id Thư viện ảnh (b�
         ->and($blocks[3]['config'])->toBe(['title' => 'Gốc', 'image' => $slide->id])
         ->and($blocks[4]['config'])->toBe(['layout' => '2', 'cell_1_title' => 'A', 'cell_1_media' => $hero->id, 'cell_2_media' => $slide->id])
         ->and(DB::table('mediables')->where(['mediable_type' => 'storefront.builder', 'role' => 'home'])->pluck('media_id')->sort()->values()->all())->toBe(collect([$hero->id, $slide->id])->sort()->values()->all());
-    // Cấu hình cũ còn URL ngoài vẫn hiện.
-    $this->get('/')->assertOk()->assertSee('https://cdn.khac.test/a.jpg', false);
+    // R39: URL nhập tay còn sót không hiển thị (chỉ ảnh Thư viện ảnh).
+    $this->get('/')->assertOk()->assertDontSee('https://cdn.khac.test/a.jpg', false);
 });

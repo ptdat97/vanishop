@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Plugin\StorefrontExtras\Infrastructure\Blocks;
 
 use Modules\Extension\Contracts\Data\FieldDefinition;
-use Modules\Storefront\Contracts\NormalizesBlockConfiguration;
 use Modules\Storefront\Contracts\PrefetchesProductCards;
+use Modules\Storefront\Contracts\StorefrontBlock;
 use Plugin\StorefrontExtras\Infrastructure\Products;
 
 /**
  * Sản phẩm theo tab (reference-parity §3.16-4): tối đa TABS tab, mỗi tab một nguồn (mới nhất, danh mục, bộ sưu tập,
  * thương hiệu, chọn tay). HTML xếp dọc các tab, JS chuyển thành tab. Tab không có sản phẩm bị bỏ.
  */
-final class ProductTabsBlock implements NormalizesBlockConfiguration, PrefetchesProductCards
+final class ProductTabsBlock implements PrefetchesProductCards, StorefrontBlock
 {
     public const int TABS = 4;
 
@@ -39,11 +39,6 @@ final class ProductTabsBlock implements NormalizesBlockConfiguration, Prefetches
         ], max: self::TABS);
 
         return $fields;
-    }
-
-    public function normalize(array $config): array
-    {
-        return RepeaterRows::normalize($config, 'tabs', 'tab', self::TABS, ['label', 'source', 'value']);
     }
 
     public function productIds(array $config, string $locale): array
@@ -80,7 +75,7 @@ final class ProductTabsBlock implements NormalizesBlockConfiguration, Prefetches
     private function tabs(array $config): array
     {
         return array_values(array_filter(
-            (array) ($this->normalize($config)['tabs'] ?? []),
+            (array) ($config['tabs'] ?? []),
             fn (mixed $row): bool => is_array($row) && trim((string) ($row['label'] ?? '')) !== '' && isset(Products::SOURCES[(string) ($row['source'] ?? '')]),
         ));
     }

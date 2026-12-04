@@ -59,7 +59,7 @@ erDiagram
 
 Brand là nhóm sản phẩm theo thương hiệu, **không** là phạm vi dữ liệu ([ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)):
 
-- `brands(code, slug, name, description, logo_path, meta_title, meta_description, status, position)` (logo hiển thị chỉ từ `logo_media_id`; `logo_path` cũ không hiển thị từ 0.5.144); `products.brand_id` (nullable, `RESTRICT`). Bản dịch brand: Planned.
+- `brands(code, slug, name, description, logo_media_id, meta_title, meta_description, status, position)` (logo từ Thư viện ảnh; cột file cũ `logo_path` xoá ở 0.5.145); `products.brand_id` (nullable, `RESTRICT`). Bản dịch brand: Planned.
 - Dùng cho trang `/thuong-hieu/{slug}`, facet tìm kiếm, menu, rule khuyến mãi "thuộc brand", báo cáo, snapshot trên dòng đơn.
 - Không ảnh hưởng giá, tồn, quyền, cấu hình. Ẩn brand chỉ ẩn trang brand, không ẩn sản phẩm.
 

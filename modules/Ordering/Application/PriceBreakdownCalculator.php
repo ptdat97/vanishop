@@ -14,7 +14,7 @@ use Modules\Ordering\Persistence\Models\OrderLine;
  * Tách tầng giá của đơn từ snapshot (PriceBreakdown). Theo dòng: giá niêm yết = `compare_at` (nếu cao hơn giá bán) × số
  * lượng hiện tại; giảm giá bán = niêm yết − tạm tính; giảm giá của dòng chia theo khuyến mãi (`meta.promotions`), loại
  * mã giảm giá nếu adjustment `promotion` của khuyến mãi đó có voucher. Phần dư do làm tròn dồn vào khuyến mãi lớn nhất
- * của dòng; dòng không có chi tiết (đơn trước 0.3.31, đơn đổi hàng) → "giảm khác", trừ đơn thường cũ → khuyến mãi.
+ * của dòng; giảm giá không tách được theo khuyến mãi (vd. đơn đổi hàng) → "giảm khác".
  */
 final class PriceBreakdownCalculator
 {
@@ -65,12 +65,8 @@ final class PriceBreakdownCalculator
             }
         }
 
-        // Đơn thường đặt trước 0.3.31 (không có chi tiết theo khuyến mãi): coi giảm giá là khuyến mãi, không phải "khác".
-        $legacyPromotion = $order->source !== 'exchange' && $byPromotion === [] && $known !== [] ? $other : 0;
-        $other -= $legacyPromotion;
-
         $promotions = [];
-        $promotionDiscount = $legacyPromotion;
+        $promotionDiscount = 0;
         $voucherDiscount = 0;
         foreach ($byPromotion as $promotionId => $amount) {
             $info = $known[$promotionId] ?? ['name' => __('ordering::texts.price_breakdown_calculator.promotion_promotion_id', ['promotion_id' => $promotionId]), 'code' => null, 'voucher' => false];

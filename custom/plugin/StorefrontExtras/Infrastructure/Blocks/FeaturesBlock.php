@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Plugin\StorefrontExtras\Infrastructure\Blocks;
 
 use Modules\Extension\Contracts\Data\FieldDefinition;
-use Modules\Storefront\Contracts\NormalizesBlockConfiguration;
+use Modules\Storefront\Contracts\StorefrontBlock;
 
 /**
  * Biểu tượng + chữ (reference-parity §3.16-4): tối đa ITEMS cam kết (giao hàng, đổi trả…). Biểu tượng chọn từ bộ SVG
  * của plugin (không nhận SVG/HTML do người nhập).
  */
-final class FeaturesBlock implements NormalizesBlockConfiguration
+final class FeaturesBlock implements StorefrontBlock
 {
     public const int ITEMS = 4;
 
@@ -49,15 +49,10 @@ final class FeaturesBlock implements NormalizesBlockConfiguration
         return $fields;
     }
 
-    public function normalize(array $config): array
-    {
-        return RepeaterRows::normalize($config, 'items', 'item', self::ITEMS, ['icon', 'title', 'text']);
-    }
-
     public function resolve(array $config, string $locale): array
     {
         $items = [];
-        foreach (($this->normalize($config)['items'] ?? []) as $row) {
+        foreach ((array) ($config['items'] ?? []) as $row) {
             $title = trim((string) ($row['title'] ?? ''));
             if ($title !== '') {
                 $icon = (string) ($row['icon'] ?? '');

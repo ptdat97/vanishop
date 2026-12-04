@@ -424,7 +424,7 @@ final class StorefrontCatalog implements CatalogReader
             'slug' => $brand->slug,
             'name' => $brand->name,
             'description' => $brand->description,
-            // Logo chỉ từ Thư viện ảnh (bản thu nhỏ 400px); file cũ `logo_path` (trước 0.3.90) không hiển thị từ 0.5.144.
+            // Logo từ Thư viện ảnh (bản thu nhỏ 400px).
             'logo_url' => $brand->logo_media_id === null ? null : app(MediaUrls::class)->url($brand->logo_media_id, 400),
             'logo_srcset' => app(MediaUrls::class)->srcset($brand->logo_media_id),
         ];

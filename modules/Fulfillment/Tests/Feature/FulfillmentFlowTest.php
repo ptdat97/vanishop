@@ -78,9 +78,10 @@ it('E2E: xem sản phẩm → giỏ → COD → xác nhận → vận đơn → 
     expect(($this->level)($this->s))->reserved->toEqual(0)->on_hand->toEqual(9)
         ->and(($this->order)()->fulfillment_status)->toBe('shipped');
 
-    $this->post("{$this->ship}/{$shipment->id}/status", ['status' => 'in_transit'])->assertSessionHasNoErrors();
+    // "Đang vận chuyển" chỉ đến từ webhook của hãng, nhân viên không ghi tay.
+    $this->post("{$this->ship}/{$shipment->id}/status", ['status' => 'in_transit'])->assertSessionHasErrors('status');
     $this->post("{$this->ship}/{$shipment->id}/status", ['status' => 'delivered'])->assertSessionHasNoErrors();
-    $this->post("{$this->ship}/{$shipment->id}/status", ['status' => 'in_transit'])->assertSessionHasErrors('business');
+    $this->post("{$this->ship}/{$shipment->id}/status", ['status' => 'picked_up'])->assertSessionHasErrors('business');
 
     $order = ($this->order)();
     expect($order->fulfillment_status)->toBe('delivered')
@@ -112,7 +113,7 @@ it('hàng hoàn về: nhập lại kho, đơn "hoàn về", nhân viên huỷ đ
     $shipment = Shipment::query()->withoutGlobalScopes()->sole();
     ($this->asStaff)();
     $this->post("{$this->ship}/{$shipment->id}/book", ['tracking_number' => 'GHN1'])->assertSessionHasNoErrors();
-    foreach (['picked_up', 'out_for_delivery', 'failed_attempt', 'returning', 'returned'] as $status) {
+    foreach (['picked_up', 'failed_attempt', 'returning', 'returned'] as $status) {
         $this->post("{$this->ship}/{$shipment->id}/status", ['status' => $status])->assertSessionHasNoErrors();
     }
 
@@ -370,16 +371,14 @@ it('sự cố giao hàng: đặt vận đơn lỗi và giao không thành công 
     expect(($this->order)()->delivery_issue)->toBeNull();
     $issueQueue()->assertInertia(fn (Assert $page) => $page->where('stageCounts.issue', 0)->where('stageCounts.to_ship', 1));
 
-    foreach (['picked_up', 'out_for_delivery', 'failed_attempt'] as $status) {
+    foreach (['picked_up', 'failed_attempt'] as $status) {
         $this->post("{$this->ship}/{$shipment->id}/status", ['status' => $status])->assertSessionHasNoErrors();
     }
     expect(($this->order)()->delivery_issue)->toBe('failed_attempt');
     $issueQueue()->assertInertia(fn (Assert $page) => $page->where('stageCounts.issue', 1)->where('orders.0.delivery_issue', 'failed_attempt'));
 
     // Hãng giao lại thành công → hết sự cố; lịch sử đơn có vết mở và đóng sự cố.
-    foreach (['out_for_delivery', 'delivered'] as $status) {
-        $this->post("{$this->ship}/{$shipment->id}/status", ['status' => $status])->assertSessionHasNoErrors();
-    }
+    $this->post("{$this->ship}/{$shipment->id}/status", ['status' => 'delivered'])->assertSessionHasNoErrors();
     expect(($this->order)()->delivery_issue)->toBeNull()
         ->and(DB::table('order_events')->where('type', 'delivery_issue_changed')->orderBy('id')->pluck('to_status')->all())->toBe(['booking_failed', null, 'failed_attempt', null]);
     $issueQueue()->assertInertia(fn (Assert $page) => $page->where('stageCounts.issue', 0));
