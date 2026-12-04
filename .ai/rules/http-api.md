@@ -10,7 +10,7 @@ paths:
 Authorize → validate → gọi Application → trả response. Không query trong controller (R9/D4). Validate inline hay FormRequest: theo controller đang sửa; hành động có cả Blade và Storefront API phải dùng **cùng một FormRequest và cùng service** (AF1, L45 — `StorefrontApiFirstTest`).
 
 ## Storefront API v1
-Route ở `modules/*/Http/routes/storefront-api.php`. JSON `snake_case`, tiền là object `{amount, currency, formatted}`, ID công khai là `public_id`, phân trang `meta.page/per_page/total`, lỗi theo `docs/06-api/api.md` §2. Response do Presenter/DTO của Application dựng, không trả model, không API Resource. Trong `v1` chỉ thêm trường/endpoint tuỳ chọn. Đổi bề mặt → tăng `vanishop.version`, CHANGELOG-extension, `storefront-api.snapshot`, `docs/api/openapi/storefront-v1.json`.
+Route ở `modules/*/Http/routes/storefront-api.php`. JSON `snake_case`, tiền là object `{amount, currency, formatted}`, ID: giỏ/đơn/thanh toán/đổi trả/khách dùng `public_id` (ULID), catalog và mục con của tài nguyên đã có quyền dùng ID số (`docs/06-api/api.md` §2), phân trang `meta.page/per_page/total`, lỗi theo `docs/06-api/api.md` §2. Response do Presenter/DTO của Application dựng, không trả model, không API Resource. Trong `v1` chỉ thêm trường/endpoint tuỳ chọn. Đổi bề mặt → tăng `vanishop.version`, CHANGELOG-extension, `storefront-api.snapshot`, `docs/api/openapi/storefront-v1.json`.
 
 ## Idempotency và rate limit
 Request tạo tài nguyên (đặt hàng, đổi/trả, hoàn tiền, vận đơn) nhận `Idempotency-Key` (ADR-014). Giữ rate limiter sẵn có (`Modules\Shared\Http\RateLimits`), không tự đặt mới.
