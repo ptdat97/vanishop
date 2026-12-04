@@ -50,6 +50,32 @@ final class StorefrontApiContract
 
         Assert::assertNotEmpty($routes, "Không thấy route api.storefront.x.{$slug}.* — plugin đã được bật và đăng ký chưa?");
         Assert::assertSame($routes, $documented, "Route Storefront API của plugin {$slug} lệch openapi.json");
+        Assert::assertSame([], self::undeclaredPathParameters(self::openApi($pluginDir)), "openapi.json của plugin {$slug}: tham số path phải khai báo (in: path, required: true)");
+    }
+
+    /**
+     * Thao tác có `{tham số}` trong path mà không khai báo đúng trong `parameters` (client sinh từ OpenAPI không gọi được).
+     *
+     * @param  array<string, mixed>  $spec
+     * @return list<string>
+     */
+    public static function undeclaredPathParameters(array $spec): array
+    {
+        $problems = [];
+        foreach ($spec['paths'] ?? [] as $path => $operations) {
+            preg_match_all('/\{(\w+)\}/', (string) $path, $matches);
+            $expected = collect($matches[1])->sort()->values()->all();
+            foreach ($operations as $method => $operation) {
+                $declared = collect([...($operations['parameters'] ?? []), ...($operation['parameters'] ?? [])])
+                    ->filter(fn (mixed $p): bool => is_array($p) && ($p['in'] ?? null) === 'path' && ($p['required'] ?? false) === true)
+                    ->pluck('name')->sort()->values()->all();
+                if ($method !== 'parameters' && $declared !== $expected) {
+                    $problems[] = strtoupper((string) $method)." {$path}";
+                }
+            }
+        }
+
+        return $problems;
     }
 
     /**

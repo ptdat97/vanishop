@@ -299,7 +299,7 @@ Storefront API là hợp đồng; trang Blade của theme chỉ là một cách 
 ```php
 use Modules\Extension\Testing\StorefrontApiContract as Api;
 
-Api::assertRoutesDocumented(dirname(__DIR__, 2));                       // route x/<slug> ↔ openapi.json
+Api::assertRoutesDocumented(dirname(__DIR__, 2));                       // route x/<slug> ↔ openapi.json, mọi {tham số} path được khai báo (0.5.152)
 Api::assertResponse($this->getJson('/api/storefront/v1/x/vani-lookbook/lookbooks'), dirname(__DIR__, 2), '/lookbooks', 'GET')->assertOk();
 ```
 

@@ -6,6 +6,13 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.152 — 2026-12-04 · Extension API 1.69.0 (không đổi)
+
+Hợp đồng Storefront API của plugin cũng phải khai báo tham số path (tiếp G9 ở 0.5.151).
+
+- `Modules\Extension\Testing\StorefrontApiContract::assertRoutesDocumented()` kiểm thêm: thao tác có `{tham số}` trong path phải khai báo nó trong `parameters` (`in: path`, `required: true`). Hàm mới `undeclaredPathParameters(array $spec)` trả danh sách thao tác thiếu.
+- **Plugin cần cập nhật**: `vani.cms` (`GET /pages/{slug}`, `GET /posts/{slug}`), `vani.lookbook` (`GET /lookbooks/{slug}`), `vani.wishlist` (`DELETE /items/{product}`) — khai báo tham số path trong `openapi.json`.
+
 ## 0.5.151 — 2026-12-04 · Extension API 1.69.0 (không đổi)
 
 OpenAPI của Storefront API mô tả cả phía request (gap G9 do `vanishop-nextjs` phát hiện — [ADR-054](../19-adr/ADR-054-headless-contract-client.md)). Route, trường và hành vi không đổi.
