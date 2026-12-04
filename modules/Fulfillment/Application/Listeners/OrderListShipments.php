@@ -10,8 +10,8 @@ use Modules\Fulfillment\Domain\ShipmentStatus;
 use Modules\Fulfillment\Persistence\Models\Shipment;
 
 /**
- * Danh sách đơn Admin (0.3.96): cột "Vận đơn" (slot vani.admin.order.list_columns) và thao tác hàng loạt "Tạo vận đơn",
- * "Đẩy lên hãng" (khi có hãng kết nối API — ADR-046 chốt ②), "Đã bàn giao cho hãng" (slot vani.admin.order.bulk_actions).
+ * Danh sách đơn Admin (0.3.96, AdminScreen::moduleColumn/moduleActions/moduleTools): cột "Vận đơn" và thao tác hàng loạt
+ * "Tạo vận đơn", "Đẩy lên hãng" (khi có hãng kết nối API — ADR-046 chốt ②), "Đã bàn giao cho hãng".
  * Hãng nhập tay: nhân viên tạo đơn ở hãng rồi nhập mã vận đơn ở đây.
  */
 final class OrderListShipments
@@ -56,7 +56,7 @@ final class OrderListShipments
     }
 
     /**
-     * Công cụ ở đầu danh sách đơn (slot vani.admin.order.list_tools): nhập mã vận đơn từ file của hãng.
+     * Công cụ ở đầu danh sách đơn: nhập mã vận đơn từ file của hãng.
      *
      * @return list<array<string, mixed>>
      */

@@ -14,7 +14,6 @@ use Modules\Catalog\Events\ProductListingProjected;
 use Modules\Extension\Contracts\AdminScreen;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\Requirement;
-use Modules\Extension\Facades\Hook;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Ordering\Events\OrderCancelled;
@@ -80,8 +79,10 @@ final class PricingServiceProvider extends ModuleServiceProvider
 
     public function boot(PermissionRegistry $permissions, AdminNavigation $navigation): void
     {
-        Hook::onSlot('vani.admin.product.list_columns', fn (array $productIds): ?array => $this->app->make(ProductListPrices::class)->column($productIds));
-        Hook::onSlot('vani.admin.product.bulk_actions', fn (): array => $this->app->make(ProductListPrices::class)->bulkActions());
+        // Danh sách sản phẩm Admin: cột "Giá bán" (trước cột tồn) + thao tác "Đổi giá"/"Đưa vào bảng giá".
+        $screen = $this->app->make(AdminScreen::class);
+        $screen->moduleColumn('product', 'pricing', fn (array $productIds): ?array => $this->app->make(ProductListPrices::class)->column($productIds), order: 100);
+        $screen->moduleActions('product', 'pricing', fn (): array => $this->app->make(ProductListPrices::class)->bulkActions());
         $this->app->make(Settings::class)->define(new SettingDefinition(
             'core', 'pricing.strategy', 'pricing::texts.pricing_service_provider.how_selling_price_chosen', 'select', (string) config('vanishop.pricing.strategy', 'price_list_priority'),
             optionsFromTag: PricingStrategy::TAG, help: 'pricing::texts.pricing_service_provider.pricingstrategy_used_store',

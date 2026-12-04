@@ -46,14 +46,9 @@ final class AdminMenuRegistry implements AdminNavigation
         $this->groups[$key] = compact('key', 'label', 'order');
     }
 
-    /**
-     * Các nhóm có ít nhất một mục hiển thị, theo thứ tự.
-     *
-     * @return list<array{key: string, label: string, order: int}>
-     */
-    public function visibleGroups(): array
+    public function visibleGroups(array $visibleItems): array
     {
-        $used = array_unique(array_filter(array_column($this->visibleItems(), 'group')));
+        $used = array_unique(array_filter(array_column($visibleItems, 'group')));
         $groups = array_values(array_filter($this->groups, fn (array $group): bool => in_array($group['key'], $used, true)));
         usort($groups, fn (array $a, array $b): int => [$a['order'], $a['key']] <=> [$b['order'], $b['key']]);
 

@@ -14,7 +14,7 @@ use Modules\Shared\Support\MoneyFormatter;
 
 /**
  * Danh sách sản phẩm Admin (0.3.103): cột "Giá bán" (giá niêm yết, khoảng giá khi các size khác giá, giá gạch) và thao tác
- * hàng loạt "Đổi giá" (slot vani.admin.product.list_columns / bulk_actions).
+ * hàng loạt "Đổi giá" (AdminScreen::moduleColumn / moduleActions trên tài nguyên `product`).
  */
 final class ProductListPrices
 {
@@ -34,15 +34,15 @@ final class ProductListPrices
             return null;
         }
         $list = PriceList::query()->where('code', 'base')->first();
-        $byProduct = $this->variants->ofProducts($productIds);
-        $variantIds = array_merge([], ...array_map(fn (array $variants): array => array_map(fn (mixed $variant): int => $variant->id, $variants), array_values($byProduct)));
+        $byProduct = $this->variants->variantIdsOf($productIds);
+        $variantIds = array_merge([], ...array_values($byProduct));
         $prices = $list === null ? collect() : Price::query()->where('price_list_id', $list->id)->where('min_qty', 1)->whereIn('variant_id', $variantIds)->get()->keyBy('variant_id');
         $currency = (string) ($list->currency_code ?? config('vanishop.currency'));
 
         $values = [];
         $editValues = [];
         foreach ($byProduct as $productId => $variants) {
-            $found = array_values(array_filter(array_map(fn (mixed $variant) => $prices->get($variant->id), $variants)));
+            $found = array_values(array_filter(array_map(fn (int $variantId) => $prices->get($variantId), $variants)));
             if ($found === []) {
                 $values[$productId] = __('pricing::texts.product_list_prices.no_price_yet');
                 $editValues[$productId] = null;

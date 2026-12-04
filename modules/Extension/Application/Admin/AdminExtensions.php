@@ -19,6 +19,9 @@ use Throwable;
  * Registry phần mở rộng màn hình Admin của Core do plugin khai báo (ADR-030 §4.A). Plugin đăng ký qua
  * PluginServiceProvider::adminFormSection/adminColumn/adminAction/adminTab/adminFilter; chỉ plugin đang bật được dùng.
  * Đọc (giá trị form, cột, tab, lựa chọn lọc) lỗi → bỏ phần của plugin đó + log; lưu form lỗi → rollback.
+ *
+ * Module Core góp cột/thao tác/công cụ cho danh sách của module khác qua `moduleColumn/moduleActions/moduleTools`
+ * (0.5.149): luôn bật, đứng trước phần của plugin, lỗi không bị nuốt (lỗi của Core, không phải plugin).
  */
 final class AdminExtensions implements AdminScreen
 {
@@ -27,6 +30,9 @@ final class AdminExtensions implements AdminScreen
 
     /** @var array<string, true> */
     private array $resources = [];
+
+    /** @var array<string, list<array{resource: string, module: string, resolve: Closure, order: int}>> loại => phần của module Core */
+    private array $moduleItems = ['column' => [], 'action' => [], 'tool' => []];
 
     /**
      * @param  Closure(): PluginActivation  $activation
@@ -111,9 +117,27 @@ final class AdminExtensions implements AdminScreen
         $this->put('tool', $resource, $plugin, $key, compact('label', 'permission', 'handle', 'accept', 'maxKb', 'help', 'fields', 'order'));
     }
 
+    public function moduleColumn(string $resource, string $module, Closure $resolve, int $order = 100): void
+    {
+        $this->putModule('column', $resource, $module, $resolve, $order);
+    }
+
+    public function moduleActions(string $resource, string $module, Closure $actions, int $order = 100): void
+    {
+        $this->putModule('action', $resource, $module, $actions, $order);
+    }
+
+    public function moduleTools(string $resource, string $module, Closure $tools, int $order = 100): void
+    {
+        $this->putModule('tool', $resource, $module, $tools, $order);
+    }
+
     public function tools(string $resource): array
     {
         $tools = [];
+        foreach ($this->moduleParts('tool', $resource) as $item) {
+            array_push($tools, ...array_values(array_filter((array) ($item['resolve'])(), 'is_array')));
+        }
         foreach ($this->active('tool', $resource) as $item) {
             $tools[] = [
                 'key' => "{$item['plugin']}:{$item['key']}", 'label' => __($item['label']), 'accept' => $item['accept'], 'max_kb' => $item['maxKb'],
@@ -184,6 +208,26 @@ final class AdminExtensions implements AdminScreen
     {
         $columns = [];
         $values = array_fill_keys($ids, []);
+        $editValues = [];
+        $urls = [];
+        foreach ($ids === [] ? [] : $this->moduleParts('column', $resource) as $item) {
+            $column = ($item['resolve'])($ids);
+            if (! is_array($column)) {
+                continue;
+            }
+            $key = (string) $column['key'];
+            $columns[] = ['key' => $key, 'label' => (string) $column['label']];
+            foreach ($ids as $id) {
+                $value = $column['values'][$id] ?? null;
+                $values[$id][$key] = is_scalar($value) ? $value : null;
+            }
+            foreach ($column['edit_values'] ?? [] as $id => $value) {
+                $editValues[$id][$key] = $value;
+            }
+            foreach ($column['urls'] ?? [] as $id => $url) {
+                $urls[$id][$key] = $url;
+            }
+        }
         foreach ($this->active('column', $resource) as $item) {
             $key = "{$item['plugin']}:{$item['key']}";
             $resolved = $ids === [] ? [] : $this->guard($item, 'resolve', fn (): array => (array) ($item['resolve'])($ids), null);
@@ -197,7 +241,7 @@ final class AdminExtensions implements AdminScreen
             }
         }
 
-        return ['columns' => $columns, 'values' => $values];
+        return ['columns' => $columns, 'values' => $values, 'editValues' => $editValues, 'urls' => $urls];
     }
 
     public function filters(string $resource): array
@@ -231,6 +275,9 @@ final class AdminExtensions implements AdminScreen
     public function actions(string $resource, string $scope): array
     {
         $actions = [];
+        foreach ($scope === 'bulk' ? $this->moduleParts('action', $resource) : [] as $item) {
+            array_push($actions, ...array_values(array_filter((array) ($item['resolve'])(), 'is_array')));
+        }
         foreach ($this->active('action', $resource) as $item) {
             if ($item['scope'] === $scope || $item['scope'] === 'both') {
                 $actions[] = [
@@ -313,6 +360,26 @@ final class AdminExtensions implements AdminScreen
         return $item['fields'] instanceof Closure ? ($item['fields'])() : $item['fields'];
     }
 
+    private function putModule(string $type, string $resource, string $module, Closure $resolve, int $order): void
+    {
+        if (! isset($this->resources[$resource])) {
+            throw new \InvalidArgumentException("Tài nguyên Admin [{$resource}] chưa hỗ trợ mở rộng.");
+        }
+
+        $this->moduleItems[$type][] = compact('resource', 'module', 'resolve', 'order');
+    }
+
+    /**
+     * @return list<array{resource: string, module: string, resolve: Closure, order: int}>
+     */
+    private function moduleParts(string $type, string $resource): array
+    {
+        $items = array_values(array_filter($this->moduleItems[$type], fn (array $item): bool => $item['resource'] === $resource));
+        usort($items, fn (array $a, array $b): int => [$a['order'], $a['module']] <=> [$b['order'], $b['module']]);
+
+        return $items;
+    }
+
     /**
      * @param  array<string, mixed>  $definition
      */
@@ -328,12 +395,6 @@ final class AdminExtensions implements AdminScreen
         $this->items[$type]["{$resource}|{$plugin}|{$key}"] = ['resource' => $resource, 'plugin' => $plugin, 'key' => $key, ...$definition];
     }
 
-    /**
-     * Phần của plugin đang bật mà nhân viên hiện tại được xem: phần có `permission` chỉ hiện (và form section chỉ được
-     * validate/lưu) khi có quyền đó — học từ slot có permission của Lunar 2.x; plugin không tự kiểm Gate trong closure.
-     *
-     * @return list<array<string, mixed>>
-     */
     /**
      * Phần mở rộng Admin plugin đã đăng ký (kể cả khi plugin đang tắt) — trang chi tiết plugin, `vani:plugin:hooks`.
      *
@@ -354,6 +415,12 @@ final class AdminExtensions implements AdminScreen
         return $result;
     }
 
+    /**
+     * Phần của plugin đang bật mà nhân viên hiện tại được xem: phần có `permission` chỉ hiện (và form section chỉ được
+     * validate/lưu) khi có quyền đó — học từ slot có permission của Lunar 2.x; plugin không tự kiểm Gate trong closure.
+     *
+     * @return list<array<string, mixed>>
+     */
     private function active(string $type, string $resource): array
     {
         $items = array_values(array_filter($this->items[$type], fn (array $item): bool => $item['resource'] === $resource && $this->isActive($item['plugin'])

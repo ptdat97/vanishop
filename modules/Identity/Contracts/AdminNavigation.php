@@ -26,11 +26,13 @@ interface AdminNavigation
     public function group(string $key, string $label, int $order): void;
 
     /**
-     * Các nhóm có ít nhất một mục hiển thị, theo thứ tự.
+     * Các nhóm có ít nhất một mục trong `$visibleItems` (kết quả `visibleItems()` của request — truyền lại để không tính
+     * menu hai lần, 0.5.149), theo thứ tự.
      *
+     * @param  list<array{key: string, label: string, url: string, group: string|null}>  $visibleItems
      * @return list<array{key: string, label: string, order: int}>
      */
-    public function visibleGroups(): array;
+    public function visibleGroups(array $visibleItems): array;
 
     /**
      * Màn hình Admin do một plugin thêm vào menu (Admin → Plugin → chi tiết), lọc theo quyền như menu.

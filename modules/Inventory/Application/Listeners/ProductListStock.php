@@ -11,9 +11,10 @@ use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Inventory\Application\LowStockThreshold;
 use Modules\Inventory\Application\StockGrid;
 use Modules\Inventory\Application\StockQueries;
+use Modules\Inventory\Persistence\Models\Location;
 
 /**
- * Cột "Tồn bán được" ở danh sách sản phẩm Admin (slot vani.admin.product.list_columns, 0.3.103): tổng số bán được ở kho
+ * Cột "Tồn bán được" ở danh sách sản phẩm Admin (AdminScreen::moduleColumn, 0.3.103): tổng số bán được ở kho
  * giao online; "Hết hàng" khi 0, "sắp hết" khi ≤ ngưỡng. Cửa hàng một kho do VaniShop quản lý tồn: sửa
  * tồn ngay trong ô (từng SKU, lưu qua endpoint lưu nhiều ô của lưới tồn); còn lại sửa ở lưới tồn kho (lọc theo mã sản phẩm).
  */
@@ -40,6 +41,10 @@ final class ProductListStock
         }
         $variantsByProduct = $this->variants->ofProducts($productIds);
         $byProduct = array_map(fn (array $variants): array => array_map(fn (mixed $variant): int => $variant->id, $variants), $variantsByProduct);
+        // Kho và mức tồn đọc một lần cho cả số bán được lẫn ô sửa tồn.
+        $locations = $this->queries->locations();
+        $allVariantIds = array_merge([], ...array_values($byProduct));
+        $levels = $allVariantIds === [] ? [] : $this->queries->levels($allVariantIds);
         $threshold = $this->lowStock->value();
         $urls = [];
         foreach ($variantsByProduct as $productId => $variants) {
@@ -54,8 +59,8 @@ final class ProductListStock
             $sellable === 0 => __('inventory::texts.product_list_stock.out_stock'),
             $sellable <= $threshold => __('inventory::texts.product_list_stock.sellable_low_stock', ['sellable' => $sellable]),
             default => (string) $sellable,
-        }, $this->grid->sellableByProduct($byProduct));
-        $editValues = $this->editValues($variantsByProduct);
+        }, $this->grid->sellableByProduct($byProduct, $locations, $levels));
+        $editValues = $this->editValues($variantsByProduct, $locations, $levels);
         foreach ($untracked as $productId) {
             $values[$productId] = __('inventory::texts.product_list_stock.stock_not_tracked');
             $editValues[$productId] = null;
@@ -69,17 +74,17 @@ final class ProductListStock
      * (SME). Sản phẩm quá nhiều biến thể sửa ở lưới tồn.
      *
      * @param  array<int, list<VariantData>>  $variantsByProduct
+     * @param  list<Location>  $locations
+     * @param  array<string, array{on_hand: int}>  $levels
      * @return array<int, array{url: string, location_id: int, rows: list<array{variant_id: int, label: string, on_hand: int}>}|null>
      */
-    private function editValues(array $variantsByProduct): array
+    private function editValues(array $variantsByProduct, array $locations, array $levels): array
     {
-        $locations = $this->queries->locations();
         if (! Gate::allows('inventory.adjust') || count($locations) !== 1 || ! $locations[0]->managesOnHand() || $locations[0]->status !== 'active') {
             return [];
         }
 
         $location = $locations[0];
-        $levels = $this->queries->levels(array_merge([], ...array_map(fn (array $variants): array => array_map(fn (VariantData $variant): int => $variant->id, $variants), array_values($variantsByProduct))));
         $url = route('admin.inventory.stock.batch');
         $result = [];
         foreach ($variantsByProduct as $productId => $variants) {

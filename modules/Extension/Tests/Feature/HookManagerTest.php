@@ -82,12 +82,9 @@ it('plugin không được nghe hook internal', function () {
     Hook::onFilter('test.internal', fn (mixed $v) => $v, pluginId: 'vani.some-plugin');
 })->throws(HookNotPublic::class);
 
-it('slot Admin của module Core là internal: plugin góp cột/thao tác qua registry AdminScreen', function (string $hook) {
-    Hook::onSlot($hook, fn (): array => [], pluginId: 'vani.cod');
-})->with([
-    'vani.admin.order.list_columns', 'vani.admin.order.bulk_actions', 'vani.admin.order.list_tools', 'vani.admin.order.payment_methods',
-    'vani.admin.product.list_columns', 'vani.admin.product.bulk_actions',
-])->throws(HookNotPublic::class);
+it('slot nhãn cách thanh toán của danh sách đơn là internal: plugin không góp được', function () {
+    Hook::onSlot('vani.admin.order.payment_methods', fn (): array => [], pluginId: 'vani.cod');
+})->throws(HookNotPublic::class);
 
 it('listener của plugin không chạy khi plugin chưa bật', function () {
     Hook::onFilter('test.filter', fn (string $v) => $v.'-plugin', pluginId: 'vani.not-enabled');

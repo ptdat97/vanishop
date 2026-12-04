@@ -35,6 +35,15 @@ interface VariantDirectory
     public function ofProducts(array $productIds): array;
 
     /**
+     * Id variant (cả ngừng bán) theo product id — một truy vấn nhẹ, không dựng VariantData (0.5.149: cột giá ở danh sách
+     * sản phẩm chỉ cần id).
+     *
+     * @param  list<int>  $productIds
+     * @return array<int, list<int>> product id => variant id tăng dần (product không có variant thì không có mặt)
+     */
+    public function variantIdsOf(array $productIds): array;
+
+    /**
      * Tra theo SKU (mã duy nhất toàn hệ thống) — dùng cho đồng bộ từ hệ thống ngoài.
      *
      * @param  list<string>  $skus

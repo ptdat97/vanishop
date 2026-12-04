@@ -6,6 +6,17 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.149 — 2026-12-04 · Extension API 1.68.0
+
+Một registry cho mọi phần của trang danh sách Admin (rà soát Lunar R4b) + bớt truy vấn trên Danh sách sản phẩm.
+
+- **Phá vỡ (nội bộ Core)**: gỡ slot `vani.admin.order.list_columns`, `order.bulk_actions`, `order.list_tools`, `vani.admin.product.list_columns`, `product.bulk_actions` (internal từ 0.5.146). Module Core góp cột/thao tác hàng loạt/công cụ tải file qua `AdminScreen::moduleColumn/moduleActions/moduleTools`: luôn bật, đứng trước phần của plugin, cột giữ `edit_values`/`urls` (ô sửa nhanh, liên kết theo dòng), thao tác giữ route riêng của module (`fields`, `data`, `preview_url`, `method`). `AdminScreen::columns()` trả thêm `editValues`, `urls`; `actions('bulk')`/`tools()` gồm cả phần của module Core. Danh sách đơn lấy `tools` từ `AdminScreen::tools('order')` — `adminTool` của plugin trên tài nguyên `order` nay cũng hiện. Plugin vẫn dùng `adminColumn`/`adminAction`/`adminTool` như cũ.
+- Giữ slot internal `vani.admin.order.payment_methods`: bảng nhãn cổng thanh toán cho bộ lọc, không phải phần mở rộng màn hình; Payment đứng sau Ordering nên Ordering không gọi được contract của Payment.
+- Thêm `VariantDirectory::variantIdsOf(list<int> $productIds)`: id biến thể theo sản phẩm, một truy vấn, không dựng `VariantData` (cột giá chỉ cần id).
+- **Phá vỡ (nội bộ Core)**: `AdminNavigation::visibleGroups(array $visibleItems)` nhận danh sách mục đã tính — menu Admin tính một lần mỗi request thay vì hai.
+- Danh sách sản phẩm Admin (30 dòng): 42 → 31 truy vấn — cột giá không dựng lại biến thể (−8), cột tồn đọc kho và mức tồn một lần cho cả số bán được lẫn ô sửa tồn (`StockGrid::sellableByProduct` nhận dữ liệu đọc sẵn), menu tính một lần.
+- **Plugin cần cập nhật**: không (không plugin nào dùng các slot đã gỡ hoặc `visibleGroups`).
+
 ## 0.5.148 — 2026-12-04 · Extension API 1.67.0 (không đổi)
 
 Xem plugin đóng góp gì ngoài hook — trước đây trang chi tiết plugin và CLI chỉ liệt kê hook đang nghe, không trả lời được "cổng thanh toán/hãng/thuế này do plugin nào cung cấp", "plugin này thêm cột Admin nào".

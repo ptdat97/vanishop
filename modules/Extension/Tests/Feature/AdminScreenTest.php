@@ -58,6 +58,29 @@ it('phần mở rộng của plugin chưa bật bị ẩn; cột lỗi bị bỏ
         ->has('products.data', 1)->where('products.data.0.id', $other->id));
 });
 
+it('phần danh sách của module Core (0.5.149): luôn có, đứng trước phần của plugin, giữ ô sửa nhanh và liên kết', function () {
+    $this->registry->declareResource('module_test');
+    $this->registry->column('module_test', 'vani.cod', 'note', 'Ghi chú', fn (array $ids): array => array_fill_keys($ids, 'p'));
+    $this->registry->moduleColumn('module_test', 'stock', fn (array $ids): array => ['key' => 'stock', 'label' => 'Tồn', 'values' => [7 => '3', 8 => '0'], 'edit_values' => [7 => ['rows' => []]], 'urls' => [8 => '/ton']], order: 110);
+    $this->registry->moduleColumn('module_test', 'price', fn (array $ids): array => ['key' => 'price', 'label' => 'Giá', 'values' => [7 => '100.000 ₫']], order: 100);
+    $this->registry->moduleColumn('module_test', 'hidden', fn (array $ids): ?array => null);
+    $this->registry->moduleActions('module_test', 'ship', fn (): array => [['key' => 'push', 'label' => 'Đẩy', 'url' => '/day', 'confirm' => true, 'fields' => [['key' => 'x', 'label' => 'X']]]]);
+    $this->registry->action('module_test', 'vani.cod', 'mark', 'Đánh dấu', 'catalog.manage', fn (int $id): null => null, scope: 'both');
+    $this->registry->moduleTools('module_test', 'ship', fn (): array => [['key' => 'import', 'label' => 'Nhập', 'url' => '/nhap']]);
+
+    expect($this->registry->columns('module_test', [7, 8]))->toBe([
+        'columns' => [['key' => 'price', 'label' => 'Giá'], ['key' => 'stock', 'label' => 'Tồn'], ['key' => 'vani.cod:note', 'label' => 'Ghi chú']],
+        'values' => [7 => ['price' => '100.000 ₫', 'stock' => '3', 'vani.cod:note' => 'p'], 8 => ['price' => null, 'stock' => '0', 'vani.cod:note' => 'p']],
+        'editValues' => [7 => ['stock' => ['rows' => []]]],
+        'urls' => [8 => ['stock' => '/ton']],
+    ])
+        ->and(array_column($this->registry->actions('module_test', 'bulk'), 'key'))->toBe(['push', 'vani.cod:mark'])
+        ->and($this->registry->actions('module_test', 'bulk')[0]['fields'])->toBe([['key' => 'x', 'label' => 'X']])
+        ->and(array_column($this->registry->actions('module_test', 'detail'), 'key'))->toBe(['vani.cod:mark'])
+        ->and(array_column($this->registry->tools('module_test'), 'key'))->toBe(['import'])
+        ->and(fn () => $this->registry->moduleColumn('chua_khai_bao', 'x', fn (array $ids): null => null))->toThrow(InvalidArgumentException::class);
+});
+
 it('phần có permission: không có quyền thì cột, bộ lọc, phần form không hiện và phần form không bị validate/lưu', function () {
     $saved = [];
     $this->registry->column('product', 'vani.cod', 'cost', 'Giá vốn', fn (array $ids): array => array_fill_keys($ids, '100'), permission: 'pricing.manage');

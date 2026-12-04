@@ -101,7 +101,7 @@ export interface ExtensionFilter {
     options: Record<string, string>;
 }
 
-/** Công cụ tải file của plugin ở đầu danh sách (`adminTool`, EP v3 X1; danh sách đơn: slot `vani.admin.order.list_tools`). */
+/** Công cụ tải file ở đầu danh sách (`AdminScreen::tools`: của module Core rồi của plugin `adminTool`, EP v3 X1). */
 export interface ExtensionTool {
     key: string;
     label: string;

@@ -180,6 +180,20 @@ final class EloquentVariantDirectory implements VariantDirectory
             ->pluck('variants.id')->map(fn (mixed $id): int => (int) $id)->all();
     }
 
+    public function variantIdsOf(array $productIds): array
+    {
+        if ($productIds === []) {
+            return [];
+        }
+
+        $result = [];
+        foreach (DB::table('variants')->whereIn('product_id', array_values(array_unique($productIds)))->orderBy('id')->get(['id', 'product_id']) as $row) {
+            $result[(int) $row->product_id][] = (int) $row->id;
+        }
+
+        return $result;
+    }
+
     public function productIdsOf(array $variantIds): array
     {
         if ($variantIds === []) {

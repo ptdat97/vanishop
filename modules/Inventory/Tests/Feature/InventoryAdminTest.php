@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -267,6 +268,27 @@ it('danh sách sản phẩm: cửa hàng một kho sửa tồn ngay trong ô (t�
     // Có kho thứ hai (vani.warehouse): sửa ở lưới tồn theo từng kho.
     I::location(['code' => 'KHO-2']);
     expect($stockEdit())->toBeNull();
+});
+
+it('danh sách sản phẩm: cột giá và tồn đọc biến thể, kho, mức tồn mỗi thứ một lần (0.5.149)', function () {
+    T::seed(fn () => $this->erp->delete());
+    I::stock($this->hn, $this->s->id, 4);
+    P::priceList(['code' => 'base'], [$this->s->id => [300_000], $this->m->id => [200_000]]);
+    $this->actingAs(T::staff(['admin.access', 'catalog.view', 'inventory.view', 'inventory.adjust', 'pricing.view']), 'staff');
+    $this->get('/admin/catalog/products')->assertOk(); // làm nóng: lần đầu nạp quyền nhân viên
+    $queries = [];
+    DB::listen(function (QueryExecuted $query) use (&$queries): void {
+        $queries[] = $query->sql;
+    });
+
+    $extensions = $this->get('/admin/catalog/products')->assertOk()->viewData('page')['props']['extensions'];
+    $reads = fn (string $table): int => count(array_filter($queries, fn (string $sql): bool => str_contains($sql, "from \"{$table}\"")));
+
+    expect(array_column($extensions['columns'], 'key'))->toBe(['price', 'stock'])
+        ->and($extensions['editValues'][$this->product->id]['stock'])->not->toBeNull()
+        ->and($reads('variant_option_values'))->toBe(1)
+        ->and($reads('stock_levels'))->toBe(1)
+        ->and($reads('locations'))->toBe(1);
 });
 
 it('cửa hàng lớn (6.000 biến thể): lưới tồn, Tổng quan, "chọn mọi kết quả" và file xuất thấy đủ — không cắt âm thầm; số truy vấn không tăng theo số biến thể', function () {

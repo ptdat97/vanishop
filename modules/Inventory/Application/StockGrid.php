@@ -84,16 +84,17 @@ final class StockGrid
     }
 
     /**
-     * Tồn bán được (tổng ở kho giao online) theo sản phẩm — cột danh sách sản phẩm Admin (0.3.103).
+     * Tồn bán được (tổng ở kho giao online) theo sản phẩm — cột danh sách sản phẩm Admin (0.3.103). Kho và mức tồn do
+     * bên gọi đọc sẵn (`StockQueries::locations/levels`) để dùng chung với ô sửa tồn, không đọc lại (0.5.149).
      *
      * @param  array<int, list<int>>  $variantIdsByProduct  product id => variant id
+     * @param  list<Location>  $locations
+     * @param  array<string, array{available: int}>  $levels  "location_id:variant_id" => mức tồn
      * @return array<int, int> product id => số bán được
      */
-    public function sellableByProduct(array $variantIdsByProduct): array
+    public function sellableByProduct(array $variantIdsByProduct, array $locations, array $levels): array
     {
-        $online = array_values(array_filter($this->queries->locations(), fn (Location $location): bool => $location->status === 'active' && $location->ships_online_orders));
-        $all = array_merge([], ...array_values($variantIdsByProduct));
-        $levels = $all === [] ? [] : $this->queries->levels($all);
+        $online = array_values(array_filter($locations, fn (Location $location): bool => $location->status === 'active' && $location->ships_online_orders));
         $result = [];
         foreach ($variantIdsByProduct as $productId => $variantIds) {
             $result[$productId] = 0;

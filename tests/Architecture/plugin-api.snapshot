@@ -1,4 +1,4 @@
-Extension API 1.67.0
+Extension API 1.68.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -103,6 +103,7 @@ interface Modules\Catalog\Contracts\VariantDirectory
   ofProductCode(string $productCode): array
   find(array $variantIds): array
   ofProducts(array $productIds): array
+  variantIdsOf(array $productIds): array
   findBySkus(array $skus): array
   search(string $text, int $limit = 2000): array
   untrackedInventory(array $variantIds): array

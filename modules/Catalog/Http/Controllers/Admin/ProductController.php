@@ -42,7 +42,6 @@ use Modules\Catalog\Persistence\Models\ProductOptionValue;
 use Modules\Catalog\Persistence\Models\Variant;
 use Modules\Catalog\Persistence\Models\Video;
 use Modules\Extension\Contracts\AdminScreen;
-use Modules\Extension\Facades\Hook;
 use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\BulkRun;
 use Modules\Shared\Support\SimpleXlsx;
@@ -114,7 +113,8 @@ final class ProductController
             'canManagePrices' => Gate::allows('pricing.manage'),
             'fileUrls' => ['export' => route('admin.catalog.products.export'), 'import' => route('admin.catalog.products.import')],
             'extensions' => [
-                ...$this->columns($screen, $products->getCollection()->pluck('id')->all()),
+                // Cột của module Core (giá, tồn — có ô sửa nhanh) rồi của plugin.
+                ...$screen->columns('product', $products->getCollection()->pluck('id')->all()),
                 'filters' => $screen->filters('product'),
                 'filterValues' => (array) $request->query('ext', []),
                 'actions' => $this->bulkActions($screen, $canManage),
@@ -164,43 +164,6 @@ final class ProductController
     }
 
     /**
-     * Cột của plugin (AdminScreen) + của module Core (slot vani.admin.product.list_columns — giá, tồn).
-     *
-     * @param  list<int>  $ids
-     * @return array{
-     *     columns: list<array{key: string, label: string}>,
-     *     values: array<int, array<string, scalar|null>>,
-     *     editValues: array<int, array<string, mixed>>,
-     *     urls: array<int, array<string, string>>
-     * }
-     */
-    private function columns(AdminScreen $screen, array $ids): array
-    {
-        $result = $screen->columns('product', $ids);
-        $editValues = [];
-        $urls = [];
-        foreach (array_filter(Hook::slot('vani.admin.product.list_columns', $ids)) as $column) {
-            $result['columns'][] = ['key' => $column['key'], 'label' => $column['label']];
-            foreach ($column['values'] as $productId => $text) {
-                $result['values'][$productId][$column['key']] = $text;
-            }
-            foreach ($column['edit_values'] ?? [] as $productId => $value) {
-                $editValues[$productId][$column['key']] = $value;
-            }
-            foreach ($column['urls'] ?? [] as $productId => $url) {
-                $urls[$productId][$column['key']] = $url;
-            }
-        }
-
-        return [
-            'columns' => $result['columns'],
-            'values' => $result['values'],
-            'editValues' => $editValues,
-            'urls' => $urls,
-        ];
-    }
-
-    /**
      * Thao tác hàng loạt cho trạng thái, xoá bản nháp, xuất file, module Core và plugin.
      *
      * @return list<array<string, mixed>>
@@ -213,9 +176,6 @@ final class ProductController
             ['key' => 'delete', 'label' => __('catalog::texts.product_controller.delete_draft'), 'url' => route('admin.catalog.products.bulk-delete'), 'confirm' => true],
         ] : [];
         $actions[] = ['key' => 'export', 'label' => __('catalog::texts.product_controller.export_file'), 'url' => route('admin.catalog.products.export'), 'confirm' => false, 'method' => 'get'];
-        foreach (array_filter(Hook::slot('vani.admin.product.bulk_actions'), 'is_array') as $contributed) {
-            array_push($actions, ...$contributed);
-        }
         array_push($actions, ...$screen->actions('product', 'bulk'));
 
         return $actions;

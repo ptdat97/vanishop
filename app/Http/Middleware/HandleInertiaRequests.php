@@ -54,6 +54,11 @@ final class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $staff = $request->user('staff');
+        // Menu tính một lần cho cả `navigation` lẫn `navigationGroups` (mục có `when` có thể đọc DB).
+        $navigation = null;
+        $visibleNavigation = function () use (&$navigation, $staff): array {
+            return $navigation ??= $staff instanceof StaffUser ? app(AdminNavigation::class)->visibleItems() : [];
+        };
 
         return [
             ...parent::share($request),
@@ -76,9 +81,9 @@ final class HandleInertiaRequests extends Middleware
             'auth' => [
                 'staff' => $staff instanceof StaffUser ? ['id' => $staff->id, 'name' => $staff->name, 'email' => $staff->email] : null,
             ],
-            'navigation' => fn (): array => $staff instanceof StaffUser ? app(AdminNavigation::class)->visibleItems() : [],
+            'navigation' => $visibleNavigation,
             // Nhóm accordion của sidebar (chỉ nhóm có mục hiển thị).
-            'navigationGroups' => fn (): array => $staff instanceof StaffUser ? app(AdminNavigation::class)->visibleGroups() : [],
+            'navigationGroups' => fn (): array => $staff instanceof StaffUser ? app(AdminNavigation::class)->visibleGroups($visibleNavigation()) : [],
             // media: Thư viện ảnh cho modal chọn ảnh (MediaPicker); null khi nhân viên không có quyền media.view.
             'urls' => fn (): array => $staff instanceof StaffUser ? [
                 'logout' => route('admin.logout'),

@@ -117,7 +117,7 @@ final class InventoryServiceProvider extends ModuleServiceProvider
         Event::listen([AvailabilityChanged::class, ProductListingProjected::class], SyncListingAvailability::class);
         Event::listen([AvailabilityChanged::class, ProductListingProjected::class], SyncStockGridIndex::class);
         Hook::onSlot('vani.admin.dashboard.tasks', fn (): array => $this->app->make(StockDashboardTasks::class)());
-        Hook::onSlot('vani.admin.product.list_columns', fn (array $productIds): ?array => $this->app->make(ProductListStock::class)->column($productIds));
+        $this->app->make(AdminScreen::class)->moduleColumn('product', 'inventory', fn (array $productIds): ?array => $this->app->make(ProductListStock::class)->column($productIds), order: 110);
         $this->app->make(Settings::class)->define(new SettingDefinition(
             'core', 'inventory.strategy', 'inventory::texts.inventory_service_provider.sellable_quantity_calculation_ats', 'select', (string) config('vanishop.inventory.strategy', 'standard'),
             optionsFromTag: InventoryStrategy::TAG, help: 'inventory::texts.inventory_service_provider.strategy_only_reduce_ats_compared',

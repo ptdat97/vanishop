@@ -196,7 +196,7 @@ final class PriceListController
      * Tìm sản phẩm để thêm vào bảng giá (JSON cho hộp thoại "Thêm sản phẩm").
      */
     /**
-     * Danh sách sản phẩm → "Đưa vào bảng giá…" (slot vani.admin.product.bulk_actions): mở trang làm việc của bảng giá đã chọn
+     * Danh sách sản phẩm → "Đưa vào bảng giá…" (thao tác hàng loạt của Pricing trên danh sách sản phẩm): mở trang làm việc của bảng giá đã chọn
      * với các sản phẩm đó, hộp thoại cách tính giá mở sẵn (xem trước trước khi áp).
      */
     public function addProducts(Request $request): RedirectResponse

@@ -118,14 +118,6 @@ final class OrderController
         $assignedNames = $staff->names(array_values(array_diff($work->assignedIds(), array_keys($assignees))));
         $filterAssignees = $assignees + $assignedNames;
 
-        // Cột và thao tác hàng loạt: plugin (AdminScreen) + module Core (slot vani.admin.order.list_columns / bulk_actions).
-        $extensionColumns = $screen->columns('order', $ids);
-        foreach (array_filter(Hook::slot('vani.admin.order.list_columns', $ids)) as $column) {
-            $extensionColumns['columns'][] = ['key' => $column['key'], 'label' => $column['label']];
-            foreach ($column['values'] as $orderId => $text) {
-                $extensionColumns['values'][$orderId][$column['key']] = $text;
-            }
-        }
         $canManage = Gate::allows('orders.manage');
         $actions = [
             ...($canManage ? [['key' => 'confirm', 'label' => __('ordering::texts.order_controller.confirm_order'), 'url' => route('admin.orders.orders.bulk-confirm'), 'confirm' => true]] : []),
@@ -141,9 +133,7 @@ final class OrderController
                 ['key' => 'reason', 'label' => __('ordering::texts.order_controller.reason_recorded_each_order_s'), 'required' => true],
             ]];
         }
-        foreach (array_filter(Hook::slot('vani.admin.order.bulk_actions'), 'is_array') as $contributed) {
-            array_push($actions, ...$contributed);
-        }
+        // Sau thao tác của Ordering: của module Core khác (giao hàng…) rồi của plugin — một registry (AdminScreen).
         array_push($actions, ...$screen->actions('order', 'bulk'));
 
         $toConfirm = collect($page->items())->filter(fn (Order $order): bool => $order->getAttribute('stage') === 'to_confirm')->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
@@ -211,12 +201,12 @@ final class OrderController
             ]))->all(),
             'pagination' => ['current' => $page->currentPage(), 'last' => $page->lastPage(), 'from' => $page->firstItem(), 'to' => $page->lastItem(), 'total' => $page->total(), 'per_page' => $page->perPage()],
             'extensions' => [
-                ...$extensionColumns,
+                ...$screen->columns('order', $ids),
                 'filters' => $screen->filters('order'),
                 'filterValues' => $extensionFilters,
                 'actions' => $actions,
             ],
-            'tools' => array_merge([], ...array_values(array_filter(Hook::slot('vani.admin.order.list_tools'), 'is_array'))),
+            'tools' => $screen->tools('order'),
         ]);
     }
 

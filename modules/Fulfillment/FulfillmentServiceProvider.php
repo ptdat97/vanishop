@@ -114,9 +114,11 @@ final class FulfillmentServiceProvider extends ModuleServiceProvider
         Event::listen(OrderLinesCancelled::class, RebuildShipmentsOnLinesCancelled::class);
         Hook::onSlot('vani.admin.order.sidebar', fn (OrderDetail $order) => $this->app->make(OrderShipmentPanel::class)($order), priority: 95);
         Hook::onSlot('vani.admin.order.timeline', fn (OrderDetail $order) => $this->app->make(OrderShipmentPanel::class)->timeline($order));
-        Hook::onSlot('vani.admin.order.list_columns', fn (array $orderIds) => $this->app->make(OrderListShipments::class)->column($orderIds));
-        Hook::onSlot('vani.admin.order.bulk_actions', fn () => $this->app->make(OrderListShipments::class)->bulkActions());
-        Hook::onSlot('vani.admin.order.list_tools', fn () => $this->app->make(OrderListShipments::class)->tools());
+        // Danh sách đơn Admin: cột "Vận đơn", thao tác hàng loạt giao hàng, công cụ nhập mã vận đơn từ file.
+        $screen = $this->app->make(AdminScreen::class);
+        $screen->moduleColumn('order', 'fulfillment', fn (array $orderIds): array => $this->app->make(OrderListShipments::class)->column($orderIds));
+        $screen->moduleActions('order', 'fulfillment', fn (): array => $this->app->make(OrderListShipments::class)->bulkActions());
+        $screen->moduleTools('order', 'fulfillment', fn (): array => $this->app->make(OrderListShipments::class)->tools());
 
         // Tắt hãng còn vận đơn chưa kết thúc → webhook 404, trạng thái giao/COD/hàng hoàn không được cập nhật.
         $this->app->make(Extensions::class)->guardDisable(ShippingCarrier::CARRIERS_TAG, function (object $carrier): ?string {
