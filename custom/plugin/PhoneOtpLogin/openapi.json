@@ -14,6 +14,23 @@
         "/otp/request": {
             "post": {
                 "summary": "Gửi mã OTP tới SĐT",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": ["phone"],
+                                "properties": {
+                                    "phone": {
+                                        "type": "string",
+                                        "maxLength": 20
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "202": {
                         "description": "Kênh đã gửi và thời hạn mã.",
@@ -37,6 +54,31 @@
         "/otp/verify": {
             "post": {
                 "summary": "Đăng nhập bằng mã OTP (SĐT chưa có hồ sơ → tạo tài khoản; hồ sơ khách vãng lai → nhận lại lịch sử đơn)",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": ["phone", "code"],
+                                "properties": {
+                                    "phone": {
+                                        "type": "string",
+                                        "maxLength": 20
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "maxLength": 10
+                                    },
+                                    "device": {
+                                        "type": ["string", "null"],
+                                        "maxLength": 64
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
                         "description": "Khách + token Bearer.",

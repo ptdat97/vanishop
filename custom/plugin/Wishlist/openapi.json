@@ -68,6 +68,23 @@
             },
             "post": {
                 "summary": "Thêm sản phẩm",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": ["product_id"],
+                                "properties": {
+                                    "product_id": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "201": {
                         "description": "Danh sách mới.",
@@ -99,6 +116,28 @@
         "/items/merge": {
             "post": {
                 "summary": "Gộp danh sách của trình duyệt sau khi đăng nhập",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": ["product_ids"],
+                                "properties": {
+                                    "product_ids": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer",
+                                            "minimum": 1
+                                        },
+                                        "maxItems": 100,
+                                        "description": "Danh sách vãng lai (localStorage) gộp vào tài khoản."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
                         "description": "Số đã thêm và danh sách mới.",
@@ -130,6 +169,18 @@
         "/items/{product}": {
             "delete": {
                 "summary": "Bỏ sản phẩm",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "product",
+                        "required": true,
+                        "description": "Id sản phẩm.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Danh sách mới.",

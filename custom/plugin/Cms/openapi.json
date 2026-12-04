@@ -14,6 +14,17 @@
         "/pages/{slug}": {
             "get": {
                 "summary": "Trang nội dung đã xuất bản",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "slug",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9-]+$"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Trang (HTML đã làm sạch).",
@@ -51,6 +62,34 @@
         "/posts": {
             "get": {
                 "summary": "Bài viết đã xuất bản (lọc ?category=)",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "category",
+                        "description": "Slug danh mục bài viết; không tồn tại → 404.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "page",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "per_page",
+                        "description": "Mặc định theo cấu hình, tối đa 50.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 50
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Trang bài viết.",
@@ -71,6 +110,17 @@
         "/posts/{slug}": {
             "get": {
                 "summary": "Chi tiết bài viết",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "slug",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9-]+$"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Bài viết kèm sản phẩm liên quan.",

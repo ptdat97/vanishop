@@ -13,6 +13,26 @@
         "/campaigns": {
             "get": {
                 "summary": "Chiến dịch đang chạy và sắp chạy, kèm thẻ sản phẩm",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "status",
+                        "description": "Lọc theo trạng thái; giá trị khác → tất cả.",
+                        "schema": {
+                            "type": "string",
+                            "enum": ["running", "upcoming"]
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "sort",
+                        "description": "Mặc định `default`.",
+                        "schema": {
+                            "type": "string",
+                            "enum": ["default", "ending_soon", "low_stock"]
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Nhãn, badge, đếm ngược, suất, sản phẩm.",
