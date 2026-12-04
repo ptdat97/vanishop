@@ -8,7 +8,7 @@ import Select from '@admin/Components/Select.vue';
 import { confirmAction } from '@admin/confirm';
 import { labelOptions } from '@admin/options';
 import { inputClass, secondaryButton } from '@admin/styles';
-import { initialExtensionValues, type ExtensionLink, type ExtensionSection } from '@admin/types';
+import { initialExtensionValues, type ExtensionSection } from '@admin/types';
 import { slugify } from '@admin/slug';
 import { Head, router } from '@inertiajs/vue3';
 import { computed } from 'vue';
@@ -36,7 +36,6 @@ const props = defineProps<{
         products_count: number;
     };
     extensionSections: ExtensionSection[];
-    extensionLinks: ExtensionLink[];
 }>();
 
 const baseUrl = computed(() => props.nav.find((item) => item.key === 'brands')?.url ?? '');
@@ -78,7 +77,6 @@ async function destroy(): Promise<void> {
     <TaxonomyFormLayout
         :title="title"
         :back-url="baseUrl"
-        :links="extensionLinks"
         :processing="form.processing"
         :can-delete="brand !== null && brand.products_count === 0"
         :delete-hint="brand !== null && brand.products_count > 0 ? t('catalog::admin.brands.in_use') : null"

@@ -12,7 +12,7 @@ use Modules\Catalog\Contracts\MediaUrls;
  * breadcrumb, gallery (khung theo tỉ lệ ảnh sản phẩm, ảnh phóng to = bản lớn nhất trong srcset), bộ chọn biến thể
  * ({@see VariantSelector}, kèm tên/giá trị ô nhập, giá từng SKU dạng HTML), CSS ẩn/hiện nhóm SKU theo trục đầu và dữ liệu
  * cho bộ chọn tương tác của theme (`variant_state`: mỗi trục một hàng, ảnh theo SKU).
- * Plugin đổi được qua hook `vani.storefront.view.pages.product` (cả `product` lẫn `page`).
+ * Plugin thêm dữ liệu cho sản phẩm qua `StorefrontEnricher` (resource `product`) và hiển thị tại slot của trang.
  */
 final class ProductPage
 {

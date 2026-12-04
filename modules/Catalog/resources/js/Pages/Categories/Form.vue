@@ -8,7 +8,7 @@ import Select from '@admin/Components/Select.vue';
 import { confirmAction } from '@admin/confirm';
 import { labelOptions, recordOptions } from '@admin/options';
 import { inputClass, secondaryButton } from '@admin/styles';
-import { initialExtensionValues, type ExtensionLink, type ExtensionSection } from '@admin/types';
+import { initialExtensionValues, type ExtensionSection } from '@admin/types';
 import { translationsFor, useStoreLocales } from '@admin/locales';
 import { slugify } from '@admin/slug';
 import { Head, router } from '@inertiajs/vue3';
@@ -36,7 +36,6 @@ const props = defineProps<{
     };
     parents: Array<{ id: number; label: string }>;
     extensionSections: ExtensionSection[];
-    extensionLinks: ExtensionLink[];
 }>();
 
 const baseUrl = computed(() => props.nav.find((item) => item.key === 'categories')?.url ?? '');
@@ -75,7 +74,7 @@ async function destroy(): Promise<void> {
 <template>
     <Head :title="title" />
     <CatalogTabs :nav="nav" active="categories" />
-    <TaxonomyFormLayout :title="title" :back-url="baseUrl" :links="extensionLinks" :processing="form.processing" :can-delete="category !== null" @submit="submit" @delete="destroy">
+    <TaxonomyFormLayout :title="title" :back-url="baseUrl" :processing="form.processing" :can-delete="category !== null" @submit="submit" @delete="destroy">
         <div class="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
             <LocaleTabs v-model="locale" :locales="locales" />
             <FormField :label="locale === defaultLocale ? t('catalog::admin.taxonomy.name_required') : t('catalog::admin.taxonomy.name')" :error="errors[`translations.${locale}.name`]">

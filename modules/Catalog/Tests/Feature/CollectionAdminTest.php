@@ -122,6 +122,6 @@ it('cùng khuôn với danh mục: ảnh bìa từ Thư viện ảnh, SEO theo n
 
     $this->get("/admin/catalog/collections/{$collection->id}/edit")->assertInertia(fn (Assert $page) => $page
         ->where('collection.image_media_id', $media->id)->where('collection.lock_version', 1)
-        ->where('collection.translations.vi.meta_title', 'Hè rực rỡ')->where('extensionSections', [])->where('extensionLinks', []));
+        ->where('collection.translations.vi.meta_title', 'Hè rực rỡ')->where('extensionSections', []));
     expect(T::seed(fn () => Mediable::query()->where(['mediable_type' => 'collection', 'mediable_id' => $collection->id])->pluck('media_id')->all()))->toBe([$media->id]);
 });

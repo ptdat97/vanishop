@@ -41,7 +41,6 @@ final class CategoryController
             'category' => null,
             'parents' => $this->parentOptions($tree->tree()),
             'extensionSections' => app(AdminScreen::class)->formSections('category', null),
-            'extensionLinks' => [],
         ]);
     }
 
@@ -79,7 +78,6 @@ final class CategoryController
             ],
             'parents' => $this->parentOptions($tree->tree(), exclude: $category->id),
             'extensionSections' => $screen->formSections('category', $category->id),
-            'extensionLinks' => $screen->links('category', $category->id),
         ]);
     }
 

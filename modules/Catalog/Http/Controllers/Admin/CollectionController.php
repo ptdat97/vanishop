@@ -126,7 +126,6 @@ final class CollectionController
                 'products_count' => (int) $collection->getAttribute('products_count'),
             ],
             'extensionSections' => $screen->formSections('collection', $collection?->id),
-            'extensionLinks' => $collection === null ? [] : $screen->links('collection', $collection->id),
         ]);
     }
 }

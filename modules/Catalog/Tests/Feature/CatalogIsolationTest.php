@@ -42,7 +42,7 @@ it('quản lý thương hiệu: tạo, sửa, chống trùng mã/slug, không xo
     $brand = Brand::query()->where('slug', 'lumiere')->sole();
     // Cùng khuôn với danh mục/bộ sưu tập: tạo xong mở trang sửa riêng, SEO sửa được trong Admin.
     $this->get("/admin/catalog/brands/{$brand->id}/edit")->assertInertia(fn (Assert $page) => $page->component('Catalog::Brands/Form')
-        ->where('brand.meta_title', 'Lumière chính hãng')->where('extensionLinks', []));
+        ->where('brand.meta_title', 'Lumière chính hãng'));
     $this->put("/admin/catalog/brands/{$brand->id}", $payload(['name' => 'Lumière Paris', 'lock_version' => 0]))->assertSessionHasNoErrors();
     expect($brand->fresh())->name->toBe('Lumière Paris')->lock_version->toBe(1);
     // Người thứ hai mở form trước lần lưu trên (phiên bản 0) → báo xung đột, không ghi đè; thiếu phiên bản → lỗi validate.

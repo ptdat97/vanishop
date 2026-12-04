@@ -64,7 +64,7 @@ vani.<context>.<subject?>.<moment>
 moment ∈ before_<verb> | after_<verb> | <noun> (filter dữ liệu) | slot UI
 ```
 
-Khai báo theo mẫu: khoá `'vani.admin.page.*'` bao mọi hook có tiền tố đó (khai báo đúng tên được ưu tiên). Thêm `stability` (`stable`/`experimental`) và `on_error` (`fail`/`skip`) khi cần.
+Mỗi hook khai báo đúng tên (không có khai báo theo mẫu — bỏ 0.5.150, [ADR-031 sửa đổi](../19-adr/ADR-031-short-hook-syntax-auto-points.md)). Thêm `stability` (`stable`/`experimental`) và `on_error` (`fail`/`skip`) khi cần.
 
 | Loại | Ví dụ | Trả về |
 |---|---|---|
@@ -98,24 +98,18 @@ $data = vani_filter('vani.catalog.product.view_data', $data, $product);   // Cor
 vani_action('vani.order.after_create', $order);
 
 // Trong plugin (vd. boot()): listener tự gắn với plugin theo vị trí file → tắt plugin là tắt listener
-vani_add_filter('vani.admin.page.ordering.orders.show', fn (array $props): array => [...$props, 'myPlugin' => [...]], 110);
+vani_add_filter('vani.integration.order_payload', fn (array $payload): array => $payload + ['gift_wrap' => true], 110);
 vani_add_action('vani.order.after_create', fn (PlacedOrder $order) => ...);
 vani_add_slot('vani.storefront.pdp.after_price', fn (array $product) => new HtmlString('…'));   // 0.3.54
 ```
 
 Các helper hook duy nhất là `vani_filter()`, `vani_action()`, `vani_add_filter()`, `vani_add_action()` và `vani_add_slot()`; tất cả đi qua HookManager. Helper đăng ký có priority mặc định `HookManager::DEFAULT_PRIORITY` = **100**.
 
-**Dò luồng hook** (0.3.54): `VANI_HOOKS_TRACE=true` (mặc định theo `APP_DEBUG`) ghi log debug mỗi lần gọi hook — `Hook <loại>: <tên>` kèm danh sách plugin đang nghe (`core` = Core). Rất nhiều dòng (mỗi view/trang Admin có điểm tự động); tắt khi không cần. Production (`APP_DEBUG=false`) mặc định tắt.
+**Dò luồng hook** (0.3.54): `VANI_HOOKS_TRACE=true` (mặc định theo `APP_DEBUG`) ghi log debug mỗi lần gọi hook — `Hook <loại>: <tên>` kèm danh sách plugin đang nghe (`core` = Core). Nhiều dòng; tắt khi không cần. Production (`APP_DEBUG=false`) mặc định tắt.
 
-### 4.2a Điểm mở rộng tự động (`experimental`)
+### 4.2a Không có điểm mở rộng tự động
 
-| Họ hook (khai báo mẫu) | Ở đâu | Tham số |
-|---|---|---|
-| `vani.admin.page.*` | Props của mọi trang Admin (Inertia); tên = component viết thường, `::`/`/` → `.` | `(props, component)` |
-| `vani.storefront.view.*` | Dữ liệu mọi view theme (`theme::pages.product` → `…view.pages.product`) | `(data, view)` |
-| `vani.api.storefront.*` | Body JSON thành công của Storefront API (`products.show`, route plugin `x.<slug>.<tên>`) | `(body, request)` |
-
-Chỉ chạy khi có listener; listener lỗi bị bỏ (`on_error: skip`); filter vẫn kiểm kiểu. `experimental` = có thể đổi ở bản minor (ghi CHANGELOG); có contract/registry `stable` (StorefrontEnricher, `adminFormSection`…) thì dùng cái đó.
+Từ 0.5.150 không còn hook tự động trên mọi trang Admin, view theme hay phản hồi Storefront API ([ADR-031 sửa đổi](../19-adr/ADR-031-short-hook-syntax-auto-points.md)). Màn hình Admin mở rộng qua registry `AdminScreen` (`adminFormSection`, `adminColumn`…); storefront qua slot (hiển thị) và `StorefrontEnricher` (dữ liệu sản phẩm/giỏ/đơn, cả theme lẫn API).
 
 ```blade
 <x-vani::hook-slot name="vani.storefront.pdp.after_price" :product="$product" />

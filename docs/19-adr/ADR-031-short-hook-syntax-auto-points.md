@@ -1,6 +1,6 @@
 # ADR-031 — Cú pháp hook ngắn và điểm mở rộng tự động, giữ kiểm soát của HookManager
 
-- Trạng thái: Accepted · Ngày: 2026-10-02 · Người quyết định: Owner
+- Trạng thái: Accepted · Ngày: 2026-10-02 · Người quyết định: Owner · **Sửa đổi 2026-12-04**: bỏ mục 2 và 3 (mục cuối)
 - Mở rộng: [ADR-004](ADR-004-extension-points.md), [ADR-030](ADR-030-extension-surface-v2.md). Nghiên cứu: BeikeShop v3.0.0.11 (chỉ khái niệm, [clean-room](../01-principles/clean-room-license.md)).
 
 ## Context
@@ -25,3 +25,13 @@ Hệ tham chiếu dùng helper toàn cục mỏng bọc thư viện hook (gọi/
 - (+) Viết plugin ngắn như hệ tham chiếu, vẫn có bảo đảm của VaniShop.
 - (−) Điểm `experimental` gắn với tên component/route: đổi tên màn hình có thể làm plugin mất tác dụng (không lỗi). Giảm thiểu: `vani:plugin:hooks` liệt kê, CHANGELOG ghi đổi tên.
 - (−) Suy ra sở hữu bằng backtrace: chỉ đúng khi gọi từ file trong thư mục plugin (đăng ký trong `boot()` của plugin).
+
+## Sửa đổi 2026-12-04 (Owner, rà soát cơ chế mở rộng đối chiếu Lunar 2.0): bỏ mục 2 và 3
+
+Bỏ ba họ điểm mở rộng tự động (`vani.admin.page.*`, `vani.storefront.view.*`, `vani.api.storefront.*`) và cơ chế khai báo theo mẫu `<tiền tố>.*` chỉ phục vụ chúng (Core 0.5.150). Giữ helper ngắn `vani_*` (mục 1), hai mức ổn định (mục 4) cho hook và `#[PluginApi]`, và mục 5.
+
+Lý do:
+- Sau gần hai tháng, không plugin nào trong repo (31 plugin) dùng họ nào.
+- `vani.admin.page.*` không có tác dụng thực: plugin thêm được prop vào trang Admin nhưng trang Vue chỉ hiện prop nó biết. Phần mở rộng Admin đi qua registry `AdminScreen` (form, cột, bộ lọc, thao tác, công cụ, tab).
+- `vani.storefront.view.*` và `vani.api.storefront.*` trùng với slot storefront (hiển thị), `StorefrontEnricher` (thêm dữ liệu cho sản phẩm, thẻ sản phẩm, giỏ, đơn — cả trang theme lẫn API) và theme con override view. Hai cơ chế cho một nhu cầu, trong khi điểm tự động gắn với tên view/route nên đổi tên là plugin mất tác dụng mà không báo lỗi (hệ quả (−) ở trên).
+- Cần thêm dữ liệu cho tài nguyên khác (danh mục, trang…): mở rộng `StorefrontEnricher` (đề xuất sửa Core, [plugin-system §10a](../05-plugin/plugin-system.md#10a-thiếu-điểm-mở-rộng--đề-xuất-sửa-core)) thay vì filter trên toàn bộ phản hồi.

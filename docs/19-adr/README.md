@@ -33,7 +33,7 @@ Mỗi ADR ghi một quyết định quan trọng theo mẫu: **Context · Proble
 | [028](ADR-028-single-store-brand-as-catalog.md) | **Một Owner, một website, một giao diện; brand là thuộc tính catalog** | Accepted |
 | [029](ADR-029-commerce-microkernel.md) | **Microkernel thương mại: bốn vòng, nghiệp vụ là plugin, mặc định chính sách là plugin hệ thống** | Accepted |
 | [032](ADR-032-approved-dependencies-ops-quality.md) | **Dependency được duyệt: Horizon, S3, backup, Pulse, Intervention Image; Larastan, Rector, security advisories, type coverage** | Accepted |
-| [031](ADR-031-short-hook-syntax-auto-points.md) | **Cú pháp hook ngắn `vani_*` + điểm mở rộng tự động (mọi trang Admin, view storefront, API) giữ kiểm soát HookManager** | Accepted |
+| [031](ADR-031-short-hook-syntax-auto-points.md) | **Cú pháp hook ngắn `vani_*` + điểm mở rộng tự động (mọi trang Admin, view storefront, API) giữ kiểm soát HookManager** — sửa đổi 2026-12-04: bỏ điểm tự động và khai báo theo mẫu, giữ `vani_*` | Accepted |
 | [034](ADR-034-vanicommerce-plugin-migration.md) | **VaniShop thay VaniCommerce; plugin của Owner chuyển sang bằng đặc tả rồi viết lại** | Accepted (§4 sửa đổi bởi 036) |
 | [035](ADR-035-product-links-videos-from-vanilo.md) | **Liên kết sản phẩm và video sản phẩm phỏng theo Vanilo (MIT), không phụ thuộc gói Vanilo** | Accepted |
 | [036](ADR-036-service-result-hooks.md) | **Hook tại kết quả service; chuyển plugin không bắt buộc đặc tả đầy đủ** | Accepted (2026-12-04: bỏ hook `vani.event.*`, dùng `onEvent()`) |

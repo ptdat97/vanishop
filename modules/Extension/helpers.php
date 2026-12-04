@@ -40,7 +40,7 @@ if (! function_exists('vani_action')) {
 if (! function_exists('vani_add_filter')) {
     /**
      * Đăng ký filter; trong thư mục plugin thì listener thuộc plugin đó (chỉ chạy khi plugin bật).
-     * `vani_add_filter('vani.admin.page.ordering.orders.show', fn (array $props) => [...], 110)`. Priority nhỏ chạy trước,
+     * `vani_add_filter('vani.service.catalog.category_tree', fn (array $tree) => [...], 110)`. Priority nhỏ chạy trước,
      * mặc định HookManager::DEFAULT_PRIORITY (100).
      */
     function vani_add_filter(string $hook, callable $callback, int $priority = HookManager::DEFAULT_PRIORITY): void

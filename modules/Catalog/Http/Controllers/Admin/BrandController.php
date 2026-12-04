@@ -103,7 +103,6 @@ final class BrandController
                 'products_count' => $brand->products()->count(),
             ],
             'extensionSections' => $screen->formSections('brand', $brand?->id),
-            'extensionLinks' => $brand === null ? [] : $screen->links('brand', $brand->id),
         ]);
     }
 }

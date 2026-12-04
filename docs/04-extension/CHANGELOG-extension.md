@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.150 — 2026-12-04 · Extension API 1.69.0
+
+Gỡ điểm mở rộng không ai dùng và trùng cơ chế khác (rà soát Lunar, Owner duyệt 2026-12-04).
+
+- **Phá vỡ**: bỏ `PluginServiceProvider::adminLink()` và `AdminScreen::links()` — nút liên kết của plugin ở đầu trang sửa thương hiệu/danh mục/bộ sưu tập, còn sót sau khi gỡ plugin `vani.catalog-pages`. Trang sửa ba loại đó không còn prop `extensionLinks`; bỏ component Admin `ExtensionLinks` và kiểu `ExtensionLink`.
+- **Phá vỡ**: bỏ ba họ điểm mở rộng tự động của [ADR-031](../19-adr/ADR-031-short-hook-syntax-auto-points.md) ([sửa đổi](../19-adr/ADR-031-short-hook-syntax-auto-points.md#sửa-đổi-2026-12-04-owner-rà-soát-cơ-chế-mở-rộng-đối-chiếu-lunar-20-bỏ-mục-2-và-3)): `vani.admin.page.*` (props mọi trang Admin — Vue không hiện prop lạ nên không có tác dụng), `vani.storefront.view.*` (dữ liệu mọi view theme), `vani.api.storefront.*` (body mọi phản hồi Storefront API). Dùng registry `AdminScreen` cho Admin; slot storefront + `StorefrontEnricher` cho storefront/API. Bỏ khai báo hook theo mẫu `<tiền tố>.*` (chỉ phục vụ ba họ này) — mọi hook khai báo đúng tên. Giữ helper `vani_*`.
+- Theme `vani-base`: menu danh mục di động (nguồn Storefront API, khi chưa có menu "Di động") không đọc `banner` do plugin thêm vào phản hồi nữa.
+- **Plugin cần cập nhật**: không plugin nào trong repo dùng các mục đã bỏ.
+
 ## 0.5.149 — 2026-12-04 · Extension API 1.68.0
 
 Một registry cho mọi phần của trang danh sách Admin (rà soát Lunar R4b) + bớt truy vấn trên Danh sách sản phẩm.

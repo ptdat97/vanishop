@@ -1,16 +1,14 @@
 <script setup lang="ts">
 import { t } from '@admin/i18n';
-import ExtensionLinks from '@admin/Components/Extensions/ExtensionLinks.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import { dangerButton, primaryButton, secondaryButton } from '@admin/styles';
-import type { ExtensionLink } from '@admin/types';
 import { Link } from '@inertiajs/vue3';
 
 /**
- * Khuôn trang tạo/sửa chung của thương hiệu, danh mục, bộ sưu tập: đầu trang (quay lại, nút của plugin, xoá), cột chính
+ * Khuôn trang tạo/sửa chung của thương hiệu, danh mục, bộ sưu tập: đầu trang (quay lại, xoá), cột chính
  * (nội dung, SEO, phần form của plugin) và cột phụ (đường dẫn, hiển thị, ảnh, nút Lưu).
  */
-defineProps<{ title: string; backUrl: string; links: ExtensionLink[]; processing: boolean; canDelete?: boolean; deleteHint?: string | null }>();
+defineProps<{ title: string; backUrl: string; processing: boolean; canDelete?: boolean; deleteHint?: string | null }>();
 defineEmits<{ submit: []; delete: [] }>();
 </script>
 
@@ -18,7 +16,6 @@ defineEmits<{ submit: []; delete: [] }>();
     <div>
         <PageHeader :title="title">
             <Link :href="backUrl" :class="secondaryButton">{{ t('catalog::admin.taxonomy.back') }}</Link>
-            <ExtensionLinks :links="links" />
             <button v-if="canDelete" type="button" :class="dangerButton" @click="$emit('delete')">{{ t('catalog::admin.taxonomy.delete') }}</button>
         </PageHeader>
         <p v-if="deleteHint" class="-mt-3 mb-4 text-xs text-slate-500">{{ deleteHint }}</p>

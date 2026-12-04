@@ -72,7 +72,7 @@ abstract class ModuleServiceProvider extends ServiceProvider
     protected function loadStorefrontApiRoutes(string $file): void
     {
         if (! $this->app->routesAreCached()) {
-            Route::middleware([...$this->app->make(StorefrontRouteMiddleware::class)->api, 'vani.response-hooks:vani.api.storefront,api.storefront.v1.'])
+            Route::middleware([...$this->app->make(StorefrontRouteMiddleware::class)->api])
                 ->prefix('api/storefront/v1')
                 ->name('api.storefront.v1.')
                 ->group($file);

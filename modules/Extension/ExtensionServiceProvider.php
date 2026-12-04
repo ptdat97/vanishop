@@ -15,8 +15,6 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\View;
-use Inertia\ResponseFactory;
 use Modules\Extension\Application\Admin\AdminExtensions;
 use Modules\Extension\Application\Admin\AdminMenuRegistry;
 use Modules\Extension\Application\Admin\Reports;
@@ -24,9 +22,6 @@ use Modules\Extension\Application\Flows\FlowRegistry;
 use Modules\Extension\Application\Hooks\CallerPlugin;
 use Modules\Extension\Application\Hooks\HookManager;
 use Modules\Extension\Application\Hooks\HookRegistry;
-use Modules\Extension\Application\Hooks\Points\HookedInertiaFactory;
-use Modules\Extension\Application\Hooks\Points\ResponseHooks;
-use Modules\Extension\Application\Hooks\Points\ViewHooks;
 use Modules\Extension\Application\PendingMigrations;
 use Modules\Extension\Application\Plugins\DeprecationScanner;
 use Modules\Extension\Application\Plugins\ManifestRepository;
@@ -130,8 +125,6 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
         $this->app->singleton(PluginEventListeners::class);
         $this->app->singleton(AccountPages::class, fn (Application $app): AccountPages => new AccountPageRegistry(fn (): PluginActivation => $app->make(PluginActivation::class)));
         $this->app->singleton(CallerPlugin::class);
-        // Điểm mở rộng tự động cho mọi trang Admin (ADR-031).
-        $this->app->singleton(ResponseFactory::class, HookedInertiaFactory::class);
         $this->app->singleton(AdminExtensions::class, fn (Application $app): AdminExtensions => new AdminExtensions(fn (): PluginActivation => $app->make(PluginActivation::class), $app->make(PluginBreaker::class)));
         $this->app->alias(AdminExtensions::class, AdminScreen::class);
         $this->app->singleton(AdminNavigation::class, fn (Application $app): AdminNavigation => new AdminMenuRegistry(fn (): PluginActivation => $app->make(PluginActivation::class)));
@@ -171,8 +164,6 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
     public function boot(Router $router, PermissionRegistry $permissions): void
     {
         $router->aliasMiddleware('vani.plugin-active', EnsurePluginActive::class);
-        $router->aliasMiddleware('vani.response-hooks', ResponseHooks::class);
-        View::composer('theme::*', ViewHooks::class);
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('vani:plugin:health')->everyFifteenMinutes()->withoutOverlapping()->onOneServer();
             $schedule->command('vani:plugin:finish-draining')->everyFiveMinutes()->withoutOverlapping()->onOneServer();

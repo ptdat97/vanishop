@@ -1,4 +1,4 @@
-Extension API 1.68.0
+Extension API 1.69.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -1159,8 +1159,6 @@ function vani_staff(): ?Modules\Shared\Context\Actor
 hook vani.admin.dashboard.tasks slot()
 hook vani.admin.order.sidebar slot(order: Modules\Ordering\Contracts\Data\OrderDetail)
 hook vani.admin.order.timeline slot(order: Modules\Ordering\Contracts\Data\OrderDetail)
-hook vani.admin.page.* filter(props: array<string, mixed>, component: string) [experimental]
-hook vani.api.storefront.* filter(body: array<string, mixed>, request: Illuminate\Http\Request) [experimental]
 hook vani.cart.validate_line validate(draft: Modules\Cart\Contracts\Data\CartLineDraft)
 hook vani.catalog.listing.query filter(query: Modules\Catalog\Contracts\Data\ProductSearchQuery)
 hook vani.checkout.after_validate validate(request: Modules\Checkout\Contracts\Data\CheckoutRequest, totals: Modules\Checkout\Contracts\Data\Totals)
@@ -1253,4 +1251,3 @@ hook vani.storefront.plp.empty slot(context: array{type: "category"|"brand"|"col
 hook vani.storefront.plp.filters slot(listing: array<string, mixed> (ProductViews::listing))
 hook vani.storefront.plp.header slot(context: array{type: "category"|"brand"|"collection", category: array<string, mixed>|null, brand: array<string, mixed>|null, collection?: array<string, mixed>|null})
 hook vani.storefront.track.after_order slot(order: array<string, mixed> (OrderPresenter::present))
-hook vani.storefront.view.* filter(data: array<string, mixed>, view: string) [experimental]

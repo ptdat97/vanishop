@@ -7,8 +7,7 @@
        — nhúng JSON, không gọi thêm API. Cấp 1 → cột trái (ảnh cấp 1 = banner; cấp 1 không có con mà có link → mở link),
        cấp 2 có con → tiêu đề nhóm, mục lá → ô lưới (ảnh của mục).
     2. $items = null (chưa có menu nào) → cây danh mục Catalog qua Storefront API `GET /api/storefront/v1/categories`
-       (ADR-044), tải lần đầu mở drawer, skeleton trong lúc chờ. Banner: plugin thêm `banner` qua filter
-       `vani.api.storefront.categories.index`.
+       (ADR-044), tải lần đầu mở drawer, skeleton trong lúc chờ. Không có banner (muốn có banner thì tạo menu "Di động").
     Markup nằm trong <template> của các partial `theme::partials.mobile-category-nav.*` — theme con override từng file.
 --}}
 <div class="flex min-h-0 flex-1 flex-col bg-white" data-vani-mobile-menu data-vani-category-nav

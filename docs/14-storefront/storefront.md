@@ -154,7 +154,7 @@ StorefrontExtras có block `extras_featured_collection` tại Admin → Giao di�
   - `selector`: kết quả `VariantSelector` kèm `choose_message`, `rest_label`, trục đầu có `input_name`, mỗi giá trị `input_value`/`disabled`/`checked`/`images`/`price_html`/`low_stock`, SKU trong nhóm có `price_html`.
   - `variant_css`: CSS `:has()` ẩn/hiện nhóm SKU theo trục đầu (mã giá trị đã thoát, in thô trong `<style>`); `can_buy`.
   - `variant_state` (0.5.143, `null` khi không có trục): dữ liệu cho bộ chọn tương tác — `options[]` (`code`, `name`, `display_type`, `values[]` chỉ giá trị có SKU đang bán: `id`, `code`, `name`, `hex`, `image_url`), `variants[]` (SKU đang bán: `id`, `sku`, `values` = mã trục → id giá trị, `availability`, `purchasable` — như SKU không bị khoá ở `VariantSelector`, `price_html`, `images` = chỉ số slide của ảnh SKU trong `gallery.slides`).
-- Plugin đổi được cả `product` lẫn `page` qua hook `vani.storefront.view.pages.product`.
+- Plugin thêm dữ liệu cho sản phẩm qua `StorefrontEnricher` (resource `product`) và hiển thị tại slot của trang sản phẩm; không sửa `$page` của Core.
 
 ## 4c-2. Dữ liệu dựng sẵn cho layout và partial
 

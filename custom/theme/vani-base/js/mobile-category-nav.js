@@ -4,7 +4,8 @@
  * Hai nguồn, chuẩn hoá về cùng một node `{key, name, url, badge, image_url, banner, navigate, children}`:
  * - Menu "Di động" của Admin (đã phân giải ở server, nhúng ở `script[data-cnav-items]`): ảnh cấp 1 = banner, ảnh cấp sâu
  *   hơn = ô lưới; mục cấp 1 không có con mà có link → bấm là mở link (Lookbook, Tin tức…).
- * - Chưa có menu → cây danh mục Catalog qua Storefront API (`data-source`, X-Vani-Locale), tải lần đầu mở drawer.
+ * - Chưa có menu → cây danh mục Catalog qua Storefront API (`data-source`, X-Vani-Locale), tải lần đầu mở drawer;
+ *   không có banner (muốn có banner thì tạo menu "Di động").
  * Markup lấy từ <template data-cnav-template="…"> do Blade render (theme con override được); JS chỉ điền chữ bằng
  * textContent, link và ảnh.
  *
@@ -55,7 +56,7 @@ export function fromCatalog(nodes, categoryUrl) {
         url: categoryUrl(node.slug),
         badge: null,
         image_url: node.image_url ?? null,
-        banner: node.banner ?? null,
+        banner: null,
         navigate: false,
         children: fromCatalog(node.children, categoryUrl),
     }));

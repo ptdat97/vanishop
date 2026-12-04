@@ -16,7 +16,7 @@ final readonly class HookDefinition
         public string $since,
         public array $args = [],
         public string $description = '',
-        /** `stable` = public API theo compatibility policy; `experimental` = điểm tự động, có thể đổi ở bản minor (ghi CHANGELOG). */
+        /** `stable` = public API theo compatibility policy; `experimental` = có thể đổi ở bản minor (ghi CHANGELOG). */
         public string $stability = 'stable',
         /** `fail` = lỗi listener làm hỏng flow (giao dịch rollback); `skip` = bỏ listener lỗi, ghi log (luồng đọc/hiển thị). */
         public string $onError = 'fail',
@@ -29,19 +29,6 @@ final readonly class HookDefinition
          */
         public bool $transaction = false,
     ) {}
-
-    /**
-     * Khai báo theo mẫu (`vani.admin.page.*`) — bao mọi hook có tiền tố đó.
-     */
-    public function isPattern(): bool
-    {
-        return str_ends_with($this->name, '.*');
-    }
-
-    public function withName(string $name): self
-    {
-        return new self($name, $this->type, $this->public, $this->since, $this->args, $this->description, $this->stability, $this->onError, $this->deprecated, $this->transaction);
-    }
 
     /**
      * @param  array{type: string, visibility?: string, since?: string, args?: array<string, string>, description?: string, stability?: string, on_error?: string, deprecated?: string, transaction?: bool}  $definition
