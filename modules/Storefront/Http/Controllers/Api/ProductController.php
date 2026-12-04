@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Modules\Catalog\Contracts\CatalogReader;
 use Modules\Shared\Support\LocalizedUrls;
+use Modules\Storefront\Application\CatalogPageUnavailable;
+use Modules\Storefront\Application\MovedCatalogPages;
 use Modules\Storefront\Application\ProductViews;
 use Modules\Storefront\Http\Requests\ProductListRequest;
 
@@ -50,11 +52,26 @@ final class ProductController
         ]]);
     }
 
-    public function show(string $slug, ProductViews $products): JsonResponse
+    /**
+     * Slug cũ → `storefront.slug_moved` (404, `details.slug`); sản phẩm ngừng bán → `storefront.product_discontinued`
+     * (410). Cùng kết quả với trang Blade (301 / 410) qua {@see MovedCatalogPages}.
+     */
+    public function show(string $slug, ProductViews $products, MovedCatalogPages $moved): JsonResponse
     {
-        $product = $products->detail($slug, App::getLocale(), now()->getTimestamp());
-
-        abort_if($product === null, 404, __('storefront::messages.product_not_found'));
+        $locale = App::getLocale();
+        $now = now()->getTimestamp();
+        $product = $products->detail($slug, $locale, $now);
+        if ($product === null) {
+            $current = $moved->product($slug, $locale, $now);
+            if ($current !== null) {
+                throw CatalogPageUnavailable::moved($current);
+            }
+            $gone = $moved->discontinuedProduct($slug, $locale);
+            if ($gone !== null) {
+                throw CatalogPageUnavailable::discontinued($gone);
+            }
+            abort(404, __('storefront::messages.product_not_found'));
+        }
 
         return response()->json(['data' => $product]);
     }

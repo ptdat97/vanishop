@@ -155,6 +155,13 @@
                         "integer",
                         "null"
                     ]
+                },
+                "price_list_codes": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "description": "Mã bảng giá đã cho ra giá của các SKU (vd. bảng giá chiến dịch), để client/plugin gắn nhãn theo bảng giá."
                 }
             }
         },
@@ -642,6 +649,11 @@
                     }
                 }
             }
+        },
+        "extensions": {
+            "type": "object",
+            "description": "Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `product`): `<plugin id>` → dữ liệu của plugin (mô tả trong OpenAPI/tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này.",
+            "additionalProperties": true
         }
     },
     "title": "Chi tiết sản phẩm",

@@ -76,6 +76,8 @@ return [
     'brand_not_found' => 'Brand not found.',
     'category_not_found' => 'Category not found.',
     'product_not_found' => 'Product not found.',
+    'slug_moved' => 'This page has moved to a new address.',
+    'product_discontinued' => 'This product has been discontinued.',
     'page_cache_cleared' => 'Page cache cleared; pages are rebuilt on their next view.',
     'cross_site_request' => 'The request did not come from the store website.',
 ];

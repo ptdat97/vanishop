@@ -9,9 +9,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\App;
-use Modules\Catalog\Contracts\CatalogReader;
 use Modules\Catalog\Contracts\Data\ProductFilters;
 use Modules\Shared\Support\LocalizedUrls;
+use Modules\Storefront\Application\MovedCatalogPages;
 use Modules\Storefront\Application\ProductViews;
 use Modules\Storefront\Application\Seo\PageAlternates;
 use Modules\Storefront\Contracts\PageSeo;
@@ -19,20 +19,20 @@ use Modules\Storefront\View\ProductPage;
 
 final class ProductController
 {
-    public function show(Request $request, string $slug, ProductViews $products, PageSeo $seo, ProductPage $page, CatalogReader $catalog): View|RedirectResponse|Response
+    public function show(Request $request, string $slug, ProductViews $products, PageSeo $seo, ProductPage $page, MovedCatalogPages $moved): View|RedirectResponse|Response
     {
         $locale = App::getLocale();
         $now = now()->getTimestamp();
         $product = $products->detail($slug, $locale, $now);
         if ($product === null) {
             // Slug đã đổi ở Admin: link cũ → 301 sang slug mới (giữ query, vd. ?sku=), nếu sản phẩm còn hiển thị.
-            $current = $catalog->slugRedirect(CatalogReader::SLUG_PRODUCT, $slug, $locale);
-            if ($current !== null && $current !== $slug && $products->detail($current, $locale, $now) !== null) {
+            $current = $moved->product($slug, $locale, $now);
+            if ($current !== null) {
                 return redirect()->to(LocalizedUrls::route('storefront.product', [$current, ...$request->query()]), 301);
             }
 
             // Ngừng bán (lưu trữ) → 410 (Google gỡ nhanh khỏi kết quả) + gợi ý cùng danh mục để khách mua tiếp (L44).
-            $gone = $catalog->discontinuedProduct($current ?? $slug, $locale);
+            $gone = $moved->discontinuedProduct($slug, $locale);
             abort_if($gone === null, 404);
             $seo->noindex();
 

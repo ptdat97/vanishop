@@ -1,4 +1,4 @@
-Storefront API v1 — VaniShop 0.5.154
+Storefront API v1 — VaniShop 0.5.155
 GET /address/provinces security[]
   200
     $: object
@@ -356,7 +356,10 @@ GET /brands security[]
     $.data[].code: string optional
     $.data[].description: string|null optional
     $.data[].id: integer
+    $.data[].logo_srcset: string|null optional
     $.data[].logo_url: string|null
+    $.data[].meta_description: string|null optional
+    $.data[].meta_title: string|null optional
     $.data[].name: string
     $.data[].slug: string
   429
@@ -373,7 +376,10 @@ GET /brands/{slug} security[]
     $.data.code: string optional
     $.data.description: string|null optional
     $.data.id: integer
+    $.data.logo_srcset: string|null optional
     $.data.logo_url: string|null
+    $.data.meta_description: string|null optional
+    $.data.meta_title: string|null optional
     $.data.name: string
     $.data.slug: string
   404
@@ -396,6 +402,7 @@ POST /carts security[none,customerBearer,firstPartySession]
     $.data: object
     $.data.checkout_ready: boolean
     $.data.currency: string
+    $.data.extensions: object optional
     $.data.id: string
     $.data.item_count: integer
     $.data.lines: array
@@ -467,6 +474,7 @@ GET /carts/{cart} security[cartToken,customerBearer,firstPartySession]
     $.data: object
     $.data.checkout_ready: boolean
     $.data.currency: string
+    $.data.extensions: object optional
     $.data.id: string
     $.data.item_count: integer
     $.data.lines: array
@@ -550,6 +558,7 @@ POST /carts/{cart}/lines security[cartToken,customerBearer,firstPartySession]
     $.data: object
     $.data.checkout_ready: boolean
     $.data.currency: string
+    $.data.extensions: object optional
     $.data.id: string
     $.data.item_count: integer
     $.data.lines: array
@@ -647,6 +656,7 @@ DELETE /carts/{cart}/lines/{line} security[cartToken,customerBearer,firstPartySe
     $.data: object
     $.data.checkout_ready: boolean
     $.data.currency: string
+    $.data.extensions: object optional
     $.data.id: string
     $.data.item_count: integer
     $.data.lines: array
@@ -730,6 +740,7 @@ PATCH /carts/{cart}/lines/{line} security[cartToken,customerBearer,firstPartySes
     $.data: object
     $.data.checkout_ready: boolean
     $.data.currency: string
+    $.data.extensions: object optional
     $.data.id: string
     $.data.item_count: integer
     $.data.lines: array
@@ -827,6 +838,7 @@ PUT /carts/{cart}/selection security[cartToken,customerBearer,firstPartySession]
     $.data: object
     $.data.checkout_ready: boolean
     $.data.currency: string
+    $.data.extensions: object optional
     $.data.id: string
     $.data.item_count: integer
     $.data.lines: array
@@ -917,6 +929,7 @@ PUT /carts/{cart}/vouchers security[cartToken,customerBearer,firstPartySession]
     $.data: object
     $.data.checkout_ready: boolean
     $.data.currency: string
+    $.data.extensions: object optional
     $.data.id: string
     $.data.item_count: integer
     $.data.lines: array
@@ -1012,6 +1025,11 @@ GET /categories security[]
     $: object
     $.data: array
     $.data[]: object
+    $.data[].breadcrumb: array optional
+    $.data[].breadcrumb[]: object
+    $.data[].breadcrumb[].id: integer
+    $.data[].breadcrumb[].name: string|null
+    $.data[].breadcrumb[].slug: string
     $.data[].children: array
     $.data[].children[]: → category.v1.json (đệ quy)
     $.data[].description: string|null optional
@@ -1036,6 +1054,11 @@ GET /categories/{slug} security[]
   200
     $: object
     $.data: object
+    $.data.breadcrumb: array optional
+    $.data.breadcrumb[]: object
+    $.data.breadcrumb[].id: integer
+    $.data.breadcrumb[].name: string|null
+    $.data.breadcrumb[].slug: string
     $.data.children: array
     $.data.children[]: → category.v1.json (đệ quy)
     $.data.description: string|null optional
@@ -1168,6 +1191,10 @@ POST /checkout/{cart}/quote security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].discount.currency: string
     $.data.lines[].discount.formatted: string
     $.data.lines[].name: string optional
+    $.data.lines[].options: object|array optional
+    $.data.lines[].options[]: any
+    $.data.lines[].options{}: object
+    $.data.lines[].options{}{}: string|integer|number|boolean|null
     $.data.lines[].quantity: integer
     $.data.lines[].sku: string optional
     $.data.lines[].subtotal: object optional
@@ -1486,6 +1513,7 @@ GET /me/cart security[customerBearer,firstPartySession]
     $.data: object
     $.data.checkout_ready: boolean
     $.data.currency: string
+    $.data.extensions: object optional
     $.data.id: string
     $.data.item_count: integer
     $.data.lines: array
@@ -1728,7 +1756,26 @@ GET /me/export security[customerBearer,firstPartySession]
     $: object
     $.data: object
     $.data.addresses: array
+    $.data.consent_history: array optional
+    $.data.consent_history[]: object
+    $.data.consent_history[].action: string
+    $.data.consent_history[].channel: string
+    $.data.consent_history[].created_at: string|null (date-time) optional
+    $.data.consent_history[].purpose: string
+    $.data.consent_history[].source: string|null optional
+    $.data.consents: array optional
+    $.data.consents[]: object
+    $.data.consents[].channel: string
+    $.data.consents[].granted: boolean
+    $.data.consents[].granted_at: string|null (date-time) optional
+    $.data.consents[].purpose: string
+    $.data.consents[].revoked_at: string|null (date-time) optional
+    $.data.consents[].source: string optional
     $.data.exported_at: string|null (date-time)
+    $.data.linked_accounts: array optional
+    $.data.linked_accounts[]: object
+    $.data.linked_accounts[].linked_at: string|null (date-time) optional
+    $.data.linked_accounts[].provider: string
     $.data.orders: array
     $.data.profile: object
   401
@@ -1768,16 +1815,26 @@ GET /me/orders security[customerBearer,firstPartySession]
     $.data[].discount.amount: integer
     $.data[].discount.currency: string
     $.data[].discount.formatted: string
+    $.data[].extensions: object optional
     $.data[].fulfillment_status: string
     $.data[].id: string
     $.data[].lines: array
     $.data[].lines[]: object
+    $.data[].lines[].compare_at: object|null optional
+    $.data[].lines[].compare_at.amount: integer
+    $.data[].lines[].compare_at.currency: string
+    $.data[].lines[].compare_at.formatted: string
     $.data[].lines[].discount: object optional
     $.data[].lines[].discount.amount: integer
     $.data[].lines[].discount.currency: string
     $.data[].lines[].discount.formatted: string
     $.data[].lines[].id: integer
+    $.data[].lines[].image_url: string|null optional
     $.data[].lines[].name: string
+    $.data[].lines[].options: object|array optional
+    $.data[].lines[].options[]: any
+    $.data[].lines[].options{}: object
+    $.data[].lines[].options{}{}: string|integer|number|boolean|null
     $.data[].lines[].quantity: integer
     $.data[].lines[].sku: string
     $.data[].lines[].total: object
@@ -1847,6 +1904,7 @@ GET /me/orders security[customerBearer,firstPartySession]
     $.data[].returns[].lines[].order_line_id: integer
     $.data[].returns[].lines[].quantity: integer
     $.data[].returns[].number: string
+    $.data[].returns[].reason: string|null optional
     $.data[].returns[].reason_code: string|null optional
     $.data[].returns[].refund: object|null optional
     $.data[].returns[].refund.amount: integer
@@ -1867,8 +1925,10 @@ GET /me/orders security[customerBearer,firstPartySession]
     $.data[].shipments[].status: string
     $.data[].shipments[].tracking_number: string|null optional
     $.data[].shipping_address: object
+    $.data[].shipping_address.province_code: string optional
     $.data[].shipping_address.province_name: string
     $.data[].shipping_address.street_line: string
+    $.data[].shipping_address.ward_code: string optional
     $.data[].shipping_address.ward_name: string
     $.data[].shipping_fee: object
     $.data[].shipping_fee.amount: integer
@@ -1947,16 +2007,26 @@ GET /me/orders/{order} security[customerBearer,firstPartySession]
     $.data.discount.amount: integer
     $.data.discount.currency: string
     $.data.discount.formatted: string
+    $.data.extensions: object optional
     $.data.fulfillment_status: string
     $.data.id: string
     $.data.lines: array
     $.data.lines[]: object
+    $.data.lines[].compare_at: object|null optional
+    $.data.lines[].compare_at.amount: integer
+    $.data.lines[].compare_at.currency: string
+    $.data.lines[].compare_at.formatted: string
     $.data.lines[].discount: object optional
     $.data.lines[].discount.amount: integer
     $.data.lines[].discount.currency: string
     $.data.lines[].discount.formatted: string
     $.data.lines[].id: integer
+    $.data.lines[].image_url: string|null optional
     $.data.lines[].name: string
+    $.data.lines[].options: object|array optional
+    $.data.lines[].options[]: any
+    $.data.lines[].options{}: object
+    $.data.lines[].options{}{}: string|integer|number|boolean|null
     $.data.lines[].quantity: integer
     $.data.lines[].sku: string
     $.data.lines[].total: object
@@ -2026,6 +2096,7 @@ GET /me/orders/{order} security[customerBearer,firstPartySession]
     $.data.returns[].lines[].order_line_id: integer
     $.data.returns[].lines[].quantity: integer
     $.data.returns[].number: string
+    $.data.returns[].reason: string|null optional
     $.data.returns[].reason_code: string|null optional
     $.data.returns[].refund: object|null optional
     $.data.returns[].refund.amount: integer
@@ -2046,8 +2117,10 @@ GET /me/orders/{order} security[customerBearer,firstPartySession]
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
     $.data.shipping_address: object
+    $.data.shipping_address.province_code: string optional
     $.data.shipping_address.province_name: string
     $.data.shipping_address.street_line: string
+    $.data.shipping_address.ward_code: string optional
     $.data.shipping_address.ward_name: string
     $.data.shipping_fee: object
     $.data.shipping_fee.amount: integer
@@ -2122,16 +2195,26 @@ POST /me/orders/{order}/cancel security[customerBearer,firstPartySession]
     $.data.discount.amount: integer
     $.data.discount.currency: string
     $.data.discount.formatted: string
+    $.data.extensions: object optional
     $.data.fulfillment_status: string
     $.data.id: string
     $.data.lines: array
     $.data.lines[]: object
+    $.data.lines[].compare_at: object|null optional
+    $.data.lines[].compare_at.amount: integer
+    $.data.lines[].compare_at.currency: string
+    $.data.lines[].compare_at.formatted: string
     $.data.lines[].discount: object optional
     $.data.lines[].discount.amount: integer
     $.data.lines[].discount.currency: string
     $.data.lines[].discount.formatted: string
     $.data.lines[].id: integer
+    $.data.lines[].image_url: string|null optional
     $.data.lines[].name: string
+    $.data.lines[].options: object|array optional
+    $.data.lines[].options[]: any
+    $.data.lines[].options{}: object
+    $.data.lines[].options{}{}: string|integer|number|boolean|null
     $.data.lines[].quantity: integer
     $.data.lines[].sku: string
     $.data.lines[].total: object
@@ -2201,6 +2284,7 @@ POST /me/orders/{order}/cancel security[customerBearer,firstPartySession]
     $.data.returns[].lines[].order_line_id: integer
     $.data.returns[].lines[].quantity: integer
     $.data.returns[].number: string
+    $.data.returns[].reason: string|null optional
     $.data.returns[].reason_code: string|null optional
     $.data.returns[].refund: object|null optional
     $.data.returns[].refund.amount: integer
@@ -2221,8 +2305,10 @@ POST /me/orders/{order}/cancel security[customerBearer,firstPartySession]
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
     $.data.shipping_address: object
+    $.data.shipping_address.province_code: string optional
     $.data.shipping_address.province_name: string
     $.data.shipping_address.street_line: string
+    $.data.shipping_address.ward_code: string optional
     $.data.shipping_address.ward_name: string
     $.data.shipping_fee: object
     $.data.shipping_fee.amount: integer
@@ -2389,16 +2475,26 @@ GET /orders/track security[]
     $.data.discount.amount: integer
     $.data.discount.currency: string
     $.data.discount.formatted: string
+    $.data.extensions: object optional
     $.data.fulfillment_status: string
     $.data.id: string
     $.data.lines: array
     $.data.lines[]: object
+    $.data.lines[].compare_at: object|null optional
+    $.data.lines[].compare_at.amount: integer
+    $.data.lines[].compare_at.currency: string
+    $.data.lines[].compare_at.formatted: string
     $.data.lines[].discount: object optional
     $.data.lines[].discount.amount: integer
     $.data.lines[].discount.currency: string
     $.data.lines[].discount.formatted: string
     $.data.lines[].id: integer
+    $.data.lines[].image_url: string|null optional
     $.data.lines[].name: string
+    $.data.lines[].options: object|array optional
+    $.data.lines[].options[]: any
+    $.data.lines[].options{}: object
+    $.data.lines[].options{}{}: string|integer|number|boolean|null
     $.data.lines[].quantity: integer
     $.data.lines[].sku: string
     $.data.lines[].total: object
@@ -2468,6 +2564,7 @@ GET /orders/track security[]
     $.data.returns[].lines[].order_line_id: integer
     $.data.returns[].lines[].quantity: integer
     $.data.returns[].number: string
+    $.data.returns[].reason: string|null optional
     $.data.returns[].reason_code: string|null optional
     $.data.returns[].refund: object|null optional
     $.data.returns[].refund.amount: integer
@@ -2488,8 +2585,10 @@ GET /orders/track security[]
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
     $.data.shipping_address: object
+    $.data.shipping_address.province_code: string optional
     $.data.shipping_address.province_name: string
     $.data.shipping_address.street_line: string
+    $.data.shipping_address.ward_code: string optional
     $.data.shipping_address.ward_name: string
     $.data.shipping_fee: object
     $.data.shipping_fee.amount: integer
@@ -2564,16 +2663,26 @@ GET /orders/{order} security[orderToken,customerBearer,firstPartySession]
     $.data.discount.amount: integer
     $.data.discount.currency: string
     $.data.discount.formatted: string
+    $.data.extensions: object optional
     $.data.fulfillment_status: string
     $.data.id: string
     $.data.lines: array
     $.data.lines[]: object
+    $.data.lines[].compare_at: object|null optional
+    $.data.lines[].compare_at.amount: integer
+    $.data.lines[].compare_at.currency: string
+    $.data.lines[].compare_at.formatted: string
     $.data.lines[].discount: object optional
     $.data.lines[].discount.amount: integer
     $.data.lines[].discount.currency: string
     $.data.lines[].discount.formatted: string
     $.data.lines[].id: integer
+    $.data.lines[].image_url: string|null optional
     $.data.lines[].name: string
+    $.data.lines[].options: object|array optional
+    $.data.lines[].options[]: any
+    $.data.lines[].options{}: object
+    $.data.lines[].options{}{}: string|integer|number|boolean|null
     $.data.lines[].quantity: integer
     $.data.lines[].sku: string
     $.data.lines[].total: object
@@ -2643,6 +2752,7 @@ GET /orders/{order} security[orderToken,customerBearer,firstPartySession]
     $.data.returns[].lines[].order_line_id: integer
     $.data.returns[].lines[].quantity: integer
     $.data.returns[].number: string
+    $.data.returns[].reason: string|null optional
     $.data.returns[].reason_code: string|null optional
     $.data.returns[].refund: object|null optional
     $.data.returns[].refund.amount: integer
@@ -2663,8 +2773,10 @@ GET /orders/{order} security[orderToken,customerBearer,firstPartySession]
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
     $.data.shipping_address: object
+    $.data.shipping_address.province_code: string optional
     $.data.shipping_address.province_name: string
     $.data.shipping_address.street_line: string
+    $.data.shipping_address.ward_code: string optional
     $.data.shipping_address.ward_name: string
     $.data.shipping_fee: object
     $.data.shipping_fee.amount: integer
@@ -2732,16 +2844,26 @@ POST /orders/{order}/cancel security[orderToken,customerBearer,firstPartySession
     $.data.discount.amount: integer
     $.data.discount.currency: string
     $.data.discount.formatted: string
+    $.data.extensions: object optional
     $.data.fulfillment_status: string
     $.data.id: string
     $.data.lines: array
     $.data.lines[]: object
+    $.data.lines[].compare_at: object|null optional
+    $.data.lines[].compare_at.amount: integer
+    $.data.lines[].compare_at.currency: string
+    $.data.lines[].compare_at.formatted: string
     $.data.lines[].discount: object optional
     $.data.lines[].discount.amount: integer
     $.data.lines[].discount.currency: string
     $.data.lines[].discount.formatted: string
     $.data.lines[].id: integer
+    $.data.lines[].image_url: string|null optional
     $.data.lines[].name: string
+    $.data.lines[].options: object|array optional
+    $.data.lines[].options[]: any
+    $.data.lines[].options{}: object
+    $.data.lines[].options{}{}: string|integer|number|boolean|null
     $.data.lines[].quantity: integer
     $.data.lines[].sku: string
     $.data.lines[].total: object
@@ -2811,6 +2933,7 @@ POST /orders/{order}/cancel security[orderToken,customerBearer,firstPartySession
     $.data.returns[].lines[].order_line_id: integer
     $.data.returns[].lines[].quantity: integer
     $.data.returns[].number: string
+    $.data.returns[].reason: string|null optional
     $.data.returns[].reason_code: string|null optional
     $.data.returns[].refund: object|null optional
     $.data.returns[].refund.amount: integer
@@ -2831,8 +2954,10 @@ POST /orders/{order}/cancel security[orderToken,customerBearer,firstPartySession
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
     $.data.shipping_address: object
+    $.data.shipping_address.province_code: string optional
     $.data.shipping_address.province_name: string
     $.data.shipping_address.street_line: string
+    $.data.shipping_address.ward_code: string optional
     $.data.shipping_address.ward_name: string
     $.data.shipping_fee: object
     $.data.shipping_fee.amount: integer
@@ -2964,16 +3089,26 @@ POST /orders/{order}/received security[orderToken,customerBearer,firstPartySessi
     $.data.discount.amount: integer
     $.data.discount.currency: string
     $.data.discount.formatted: string
+    $.data.extensions: object optional
     $.data.fulfillment_status: string
     $.data.id: string
     $.data.lines: array
     $.data.lines[]: object
+    $.data.lines[].compare_at: object|null optional
+    $.data.lines[].compare_at.amount: integer
+    $.data.lines[].compare_at.currency: string
+    $.data.lines[].compare_at.formatted: string
     $.data.lines[].discount: object optional
     $.data.lines[].discount.amount: integer
     $.data.lines[].discount.currency: string
     $.data.lines[].discount.formatted: string
     $.data.lines[].id: integer
+    $.data.lines[].image_url: string|null optional
     $.data.lines[].name: string
+    $.data.lines[].options: object|array optional
+    $.data.lines[].options[]: any
+    $.data.lines[].options{}: object
+    $.data.lines[].options{}{}: string|integer|number|boolean|null
     $.data.lines[].quantity: integer
     $.data.lines[].sku: string
     $.data.lines[].total: object
@@ -3043,6 +3178,7 @@ POST /orders/{order}/received security[orderToken,customerBearer,firstPartySessi
     $.data.returns[].lines[].order_line_id: integer
     $.data.returns[].lines[].quantity: integer
     $.data.returns[].number: string
+    $.data.returns[].reason: string|null optional
     $.data.returns[].reason_code: string|null optional
     $.data.returns[].refund: object|null optional
     $.data.returns[].refund.amount: integer
@@ -3063,8 +3199,10 @@ POST /orders/{order}/received security[orderToken,customerBearer,firstPartySessi
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
     $.data.shipping_address: object
+    $.data.shipping_address.province_code: string optional
     $.data.shipping_address.province_name: string
     $.data.shipping_address.street_line: string
+    $.data.shipping_address.ward_code: string optional
     $.data.shipping_address.ward_name: string
     $.data.shipping_fee: object
     $.data.shipping_fee.amount: integer
@@ -3146,16 +3284,26 @@ POST /orders/{order}/returns security[orderToken,customerBearer,firstPartySessio
     $.data.discount.amount: integer
     $.data.discount.currency: string
     $.data.discount.formatted: string
+    $.data.extensions: object optional
     $.data.fulfillment_status: string
     $.data.id: string
     $.data.lines: array
     $.data.lines[]: object
+    $.data.lines[].compare_at: object|null optional
+    $.data.lines[].compare_at.amount: integer
+    $.data.lines[].compare_at.currency: string
+    $.data.lines[].compare_at.formatted: string
     $.data.lines[].discount: object optional
     $.data.lines[].discount.amount: integer
     $.data.lines[].discount.currency: string
     $.data.lines[].discount.formatted: string
     $.data.lines[].id: integer
+    $.data.lines[].image_url: string|null optional
     $.data.lines[].name: string
+    $.data.lines[].options: object|array optional
+    $.data.lines[].options[]: any
+    $.data.lines[].options{}: object
+    $.data.lines[].options{}{}: string|integer|number|boolean|null
     $.data.lines[].quantity: integer
     $.data.lines[].sku: string
     $.data.lines[].total: object
@@ -3225,6 +3373,7 @@ POST /orders/{order}/returns security[orderToken,customerBearer,firstPartySessio
     $.data.returns[].lines[].order_line_id: integer
     $.data.returns[].lines[].quantity: integer
     $.data.returns[].number: string
+    $.data.returns[].reason: string|null optional
     $.data.returns[].reason_code: string|null optional
     $.data.returns[].refund: object|null optional
     $.data.returns[].refund.amount: integer
@@ -3245,8 +3394,10 @@ POST /orders/{order}/returns security[orderToken,customerBearer,firstPartySessio
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
     $.data.shipping_address: object
+    $.data.shipping_address.province_code: string optional
     $.data.shipping_address.province_name: string
     $.data.shipping_address.street_line: string
+    $.data.shipping_address.ward_code: string optional
     $.data.shipping_address.ward_name: string
     $.data.shipping_fee: object
     $.data.shipping_fee.amount: integer
@@ -3328,16 +3479,26 @@ POST /orders/{order}/returns/{return}/cancel security[orderToken,customerBearer,
     $.data.discount.amount: integer
     $.data.discount.currency: string
     $.data.discount.formatted: string
+    $.data.extensions: object optional
     $.data.fulfillment_status: string
     $.data.id: string
     $.data.lines: array
     $.data.lines[]: object
+    $.data.lines[].compare_at: object|null optional
+    $.data.lines[].compare_at.amount: integer
+    $.data.lines[].compare_at.currency: string
+    $.data.lines[].compare_at.formatted: string
     $.data.lines[].discount: object optional
     $.data.lines[].discount.amount: integer
     $.data.lines[].discount.currency: string
     $.data.lines[].discount.formatted: string
     $.data.lines[].id: integer
+    $.data.lines[].image_url: string|null optional
     $.data.lines[].name: string
+    $.data.lines[].options: object|array optional
+    $.data.lines[].options[]: any
+    $.data.lines[].options{}: object
+    $.data.lines[].options{}{}: string|integer|number|boolean|null
     $.data.lines[].quantity: integer
     $.data.lines[].sku: string
     $.data.lines[].total: object
@@ -3407,6 +3568,7 @@ POST /orders/{order}/returns/{return}/cancel security[orderToken,customerBearer,
     $.data.returns[].lines[].order_line_id: integer
     $.data.returns[].lines[].quantity: integer
     $.data.returns[].number: string
+    $.data.returns[].reason: string|null optional
     $.data.returns[].reason_code: string|null optional
     $.data.returns[].refund: object|null optional
     $.data.returns[].refund.amount: integer
@@ -3427,8 +3589,10 @@ POST /orders/{order}/returns/{return}/cancel security[orderToken,customerBearer,
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
     $.data.shipping_address: object
+    $.data.shipping_address.province_code: string optional
     $.data.shipping_address.province_name: string
     $.data.shipping_address.street_line: string
+    $.data.shipping_address.ward_code: string optional
     $.data.shipping_address.ward_name: string
     $.data.shipping_fee: object
     $.data.shipping_fee.amount: integer
@@ -3503,16 +3667,26 @@ POST /orders/{order}/returns/{return}/photos security[orderToken,customerBearer,
     $.data.discount.amount: integer
     $.data.discount.currency: string
     $.data.discount.formatted: string
+    $.data.extensions: object optional
     $.data.fulfillment_status: string
     $.data.id: string
     $.data.lines: array
     $.data.lines[]: object
+    $.data.lines[].compare_at: object|null optional
+    $.data.lines[].compare_at.amount: integer
+    $.data.lines[].compare_at.currency: string
+    $.data.lines[].compare_at.formatted: string
     $.data.lines[].discount: object optional
     $.data.lines[].discount.amount: integer
     $.data.lines[].discount.currency: string
     $.data.lines[].discount.formatted: string
     $.data.lines[].id: integer
+    $.data.lines[].image_url: string|null optional
     $.data.lines[].name: string
+    $.data.lines[].options: object|array optional
+    $.data.lines[].options[]: any
+    $.data.lines[].options{}: object
+    $.data.lines[].options{}{}: string|integer|number|boolean|null
     $.data.lines[].quantity: integer
     $.data.lines[].sku: string
     $.data.lines[].total: object
@@ -3582,6 +3756,7 @@ POST /orders/{order}/returns/{return}/photos security[orderToken,customerBearer,
     $.data.returns[].lines[].order_line_id: integer
     $.data.returns[].lines[].quantity: integer
     $.data.returns[].number: string
+    $.data.returns[].reason: string|null optional
     $.data.returns[].reason_code: string|null optional
     $.data.returns[].refund: object|null optional
     $.data.returns[].refund.amount: integer
@@ -3602,8 +3777,10 @@ POST /orders/{order}/returns/{return}/photos security[orderToken,customerBearer,
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
     $.data.shipping_address: object
+    $.data.shipping_address.province_code: string optional
     $.data.shipping_address.province_name: string
     $.data.shipping_address.street_line: string
+    $.data.shipping_address.ward_code: string optional
     $.data.shipping_address.ward_name: string
     $.data.shipping_fee: object
     $.data.shipping_fee.amount: integer
@@ -3685,16 +3862,26 @@ POST /orders/{order}/returns/{return}/shipped security[orderToken,customerBearer
     $.data.discount.amount: integer
     $.data.discount.currency: string
     $.data.discount.formatted: string
+    $.data.extensions: object optional
     $.data.fulfillment_status: string
     $.data.id: string
     $.data.lines: array
     $.data.lines[]: object
+    $.data.lines[].compare_at: object|null optional
+    $.data.lines[].compare_at.amount: integer
+    $.data.lines[].compare_at.currency: string
+    $.data.lines[].compare_at.formatted: string
     $.data.lines[].discount: object optional
     $.data.lines[].discount.amount: integer
     $.data.lines[].discount.currency: string
     $.data.lines[].discount.formatted: string
     $.data.lines[].id: integer
+    $.data.lines[].image_url: string|null optional
     $.data.lines[].name: string
+    $.data.lines[].options: object|array optional
+    $.data.lines[].options[]: any
+    $.data.lines[].options{}: object
+    $.data.lines[].options{}{}: string|integer|number|boolean|null
     $.data.lines[].quantity: integer
     $.data.lines[].sku: string
     $.data.lines[].total: object
@@ -3764,6 +3951,7 @@ POST /orders/{order}/returns/{return}/shipped security[orderToken,customerBearer
     $.data.returns[].lines[].order_line_id: integer
     $.data.returns[].lines[].quantity: integer
     $.data.returns[].number: string
+    $.data.returns[].reason: string|null optional
     $.data.returns[].reason_code: string|null optional
     $.data.returns[].refund: object|null optional
     $.data.returns[].refund.amount: integer
@@ -3784,8 +3972,10 @@ POST /orders/{order}/returns/{return}/shipped security[orderToken,customerBearer
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
     $.data.shipping_address: object
+    $.data.shipping_address.province_code: string optional
     $.data.shipping_address.province_name: string
     $.data.shipping_address.street_line: string
+    $.data.shipping_address.ward_code: string optional
     $.data.shipping_address.ward_name: string
     $.data.shipping_fee: object
     $.data.shipping_fee.amount: integer
@@ -3920,6 +4110,7 @@ GET /products security[none,customerBearer,firstPartySession]
     $.data[].colors[].hex: string|null optional
     $.data[].colors[].image_url: string|null optional
     $.data[].colors[].name: string|null optional
+    $.data[].extensions: object optional
     $.data[].id: integer
     $.data[].image_srcset: string|null optional
     $.data[].image_url: string|null
@@ -3941,6 +4132,8 @@ GET /products security[none,customerBearer,firstPartySession]
     $.data[].price.min.amount: integer
     $.data[].price.min.currency: string
     $.data[].price.min.formatted: string
+    $.data[].price.price_list_codes: array optional
+    $.data[].price.price_list_codes[]: string
     $.data[].price_hidden: boolean
     $.data[].product_code: string
     $.data[].slug: string
@@ -4034,6 +4227,7 @@ GET /products/{slug} security[none,customerBearer,firstPartySession]
     $.data.breadcrumb[].slug: string
     $.data.care_instructions: string|null optional
     $.data.description: string|null optional
+    $.data.extensions: object optional
     $.data.id: integer
     $.data.image_srcset: string|null optional
     $.data.image_url: string|null optional
@@ -4090,6 +4284,8 @@ GET /products/{slug} security[none,customerBearer,firstPartySession]
     $.data.price.min.amount: integer
     $.data.price.min.currency: string
     $.data.price.min.formatted: string
+    $.data.price.price_list_codes: array optional
+    $.data.price.price_list_codes[]: string
     $.data.price_hidden: boolean
     $.data.product_code: string optional
     $.data.purchase: object
@@ -4135,6 +4331,13 @@ GET /products/{slug} security[none,customerBearer,firstPartySession]
     $.data.videos[].title: string|null
     $.data.videos[].watch_url: string
   404
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  410
     $: object closed
     $.error: object closed
     $.error.code: string

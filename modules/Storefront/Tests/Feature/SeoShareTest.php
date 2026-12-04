@@ -120,6 +120,36 @@ it('L44: sản phẩm ngừng bán (kể cả link slug cũ) → 410, noindex, g
     expect(Product::query()->count())->toBe(2)->and(Brand::query()->count())->toBe(1);
 });
 
+it('G16: Storefront API trả cùng kết quả với Blade — slug cũ → storefront.slug_moved, ngừng bán → 410 storefront.product_discontinued', function () {
+    $old = $this->product->slug;
+    T::seed(fn () => $this->product->update(['slug' => 'dam-lua-moi']));
+    $this->getJson("/api/storefront/v1/products/{$old}")->assertNotFound()
+        ->assertJsonPath('error.code', 'storefront.slug_moved')
+        ->assertJsonPath('error.details.slug', 'dam-lua-moi');
+
+    T::seed(fn () => $this->category->update(['slug' => 'dam-nu']));
+    $this->getJson('/api/storefront/v1/categories/dam')->assertNotFound()
+        ->assertJsonPath('error.code', 'storefront.slug_moved')
+        ->assertJsonPath('error.details.slug', 'dam-nu');
+
+    $brandSlug = $this->brand->slug;
+    T::seed(fn () => $this->brand->update(['slug' => 'lumiere-paris']));
+    $this->getJson("/api/storefront/v1/brands/{$brandSlug}")->assertNotFound()
+        ->assertJsonPath('error.code', 'storefront.slug_moved')
+        ->assertJsonPath('error.details.slug', 'lumiere-paris');
+
+    // Ngừng bán, mở bằng slug cũ lẫn slug hiện tại.
+    T::seed(fn () => $this->product->update(['status' => 'archived']));
+    foreach ([$old, 'dam-lua-moi'] as $slug) {
+        $this->getJson("/api/storefront/v1/products/{$slug}")->assertStatus(410)
+            ->assertJsonPath('error.code', 'storefront.product_discontinued')
+            ->assertJsonPath('error.details.category_slug', 'dam-nu');
+    }
+
+    $this->getJson('/api/storefront/v1/products/chua-tung-co')->assertNotFound()->assertJsonPath('error.code', 'http.404');
+    $this->getJson('/api/storefront/v1/categories/chua-tung-co')->assertNotFound()->assertJsonPath('error.code', 'http.404');
+});
+
 it('L44: slug riêng của bản dịch đổi → link cũ của ngôn ngữ đó 301 sang slug mới', function () {
     config(['vanishop.locale.supported' => ['vi', 'en']]);
     $this->product->syncTranslations(['vi' => ['name' => 'Đầm lụa'], 'en' => ['name' => 'Silk dress', 'slug' => 'silk-dress']]);

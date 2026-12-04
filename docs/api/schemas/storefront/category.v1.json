@@ -66,6 +66,32 @@
                 "$ref": "category.v1.json"
             },
             "description": "Danh mục con, cùng hình dạng."
+        },
+        "breadcrumb": {
+            "type": "array",
+            "description": "Chỉ có ở `GET /categories/{slug}`: đường dẫn từ danh mục gốc đến chính danh mục này (gồm cả nó).",
+            "items": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "slug",
+                    "name"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            }
         }
     },
     "title": "Danh mục"

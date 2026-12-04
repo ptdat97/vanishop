@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Storefront\Http\Controllers\Web;
 
-use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,6 +15,7 @@ use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Storefront\Application\BrandIndex;
 use Modules\Storefront\Application\Builder\BuilderEngine;
+use Modules\Storefront\Application\MovedCatalogPages;
 use Modules\Storefront\Application\PageBlocks;
 use Modules\Storefront\Application\ProductViews;
 use Modules\Storefront\Application\Seo\PageAlternates;
@@ -32,6 +32,7 @@ final class CatalogController
     public function __construct(
         private readonly CatalogReader $catalog,
         private readonly ProductViews $products,
+        private readonly MovedCatalogPages $moved,
     ) {}
 
     public function categories(BuilderEngine $builder, PageBlocks $pageBlocks): View
@@ -68,7 +69,7 @@ final class CatalogController
     {
         $category = $this->catalog->category($slug, App::getLocale());
         if ($category === null) {
-            return $this->movedSlug(CatalogReader::SLUG_CATEGORY, $slug, 'storefront.category', $request, fn (string $current): bool => $this->catalog->category($current, App::getLocale()) !== null);
+            return $this->movedSlug($this->moved->category($slug, App::getLocale()), 'storefront.category', $request);
         }
         if ($category['slug'] !== $slug) {
             return redirect()->to(LocalizedUrls::route('storefront.category', [$category['slug'], ...$request->query()]), 301);
@@ -118,7 +119,7 @@ final class CatalogController
     {
         $brand = $this->catalog->brand($slug);
         if ($brand === null) {
-            return $this->movedSlug(CatalogReader::SLUG_BRAND, $slug, 'storefront.brand', $request, fn (string $current): bool => $this->catalog->brand($current) !== null);
+            return $this->movedSlug($this->moved->brand($slug, App::getLocale()), 'storefront.brand', $request);
         }
         // Thương hiệu một slug cho mọi ngôn ngữ: canonical là URL thương hiệu, không kèm bộ lọc/sắp xếp.
         $seo->alternates(PageAlternates::forSlugs('storefront.brand', array_fill_keys(StoreLocale::supported(), $slug)), StoreLocale::supported());
@@ -150,15 +151,10 @@ final class CatalogController
         ];
     }
 
-    /**
-     * Slug đã đổi ở Admin: link cũ → 301 sang slug mới (giữ query: bộ lọc, trang) nếu bản ghi còn hiển thị; không thì 404.
-     *
-     * @param  Closure(string): bool  $visible
-     */
-    private function movedSlug(string $subject, string $slug, string $route, Request $request, Closure $visible): RedirectResponse
+    /** Slug đã đổi ở Admin ({@see MovedCatalogPages}): link cũ → 301 sang slug mới (giữ query: bộ lọc, trang); không thì 404. */
+    private function movedSlug(?string $current, string $route, Request $request): RedirectResponse
     {
-        $current = $this->catalog->slugRedirect($subject, $slug, App::getLocale());
-        abort_if($current === null || $current === $slug || ! $visible($current), 404);
+        abort_if($current === null, 404);
 
         return redirect()->to(LocalizedUrls::route($route, [$current, ...$request->query()]), 301);
     }

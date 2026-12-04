@@ -31,6 +31,104 @@
                 },
                 "orders": {
                     "type": "array"
+                },
+                "consents": {
+                    "type": "array",
+                    "description": "Đồng ý nhận tin hiện tại theo kênh và mục đích.",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "channel",
+                            "purpose",
+                            "granted"
+                        ],
+                        "properties": {
+                            "channel": {
+                                "type": "string"
+                            },
+                            "purpose": {
+                                "type": "string"
+                            },
+                            "granted": {
+                                "type": "boolean"
+                            },
+                            "granted_at": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date-time"
+                            },
+                            "revoked_at": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date-time"
+                            },
+                            "source": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "linked_accounts": {
+                    "type": "array",
+                    "description": "Tài khoản mạng xã hội đã liên kết.",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "provider"
+                        ],
+                        "properties": {
+                            "provider": {
+                                "type": "string"
+                            },
+                            "linked_at": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date-time"
+                            }
+                        }
+                    }
+                },
+                "consent_history": {
+                    "type": "array",
+                    "description": "Lịch sử cấp/thu hồi đồng ý.",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "channel",
+                            "purpose",
+                            "action"
+                        ],
+                        "properties": {
+                            "channel": {
+                                "type": "string"
+                            },
+                            "purpose": {
+                                "type": "string"
+                            },
+                            "action": {
+                                "type": "string"
+                            },
+                            "source": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "created_at": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date-time"
+                            }
+                        }
+                    }
                 }
             }
         }

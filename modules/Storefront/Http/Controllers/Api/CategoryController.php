@@ -7,6 +7,8 @@ namespace Modules\Storefront\Http\Controllers\Api;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\App;
 use Modules\Catalog\Contracts\CatalogReader;
+use Modules\Storefront\Application\CatalogPageUnavailable;
+use Modules\Storefront\Application\MovedCatalogPages;
 
 final class CategoryController
 {
@@ -15,11 +17,17 @@ final class CategoryController
         return response()->json(['data' => $catalog->categoryTree(App::getLocale())]);
     }
 
-    public function show(string $slug, CatalogReader $catalog): JsonResponse
+    /** Slug cũ → `storefront.slug_moved` (404, `details.slug`), như trang Blade 301. */
+    public function show(string $slug, CatalogReader $catalog, MovedCatalogPages $moved): JsonResponse
     {
         $category = $catalog->category($slug, App::getLocale());
-
-        abort_if($category === null, 404, __('storefront::messages.category_not_found'));
+        if ($category === null) {
+            $current = $moved->category($slug, App::getLocale());
+            if ($current !== null) {
+                throw CatalogPageUnavailable::moved($current);
+            }
+            abort(404, __('storefront::messages.category_not_found'));
+        }
 
         return response()->json(['data' => $category]);
     }

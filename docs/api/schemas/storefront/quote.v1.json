@@ -125,6 +125,26 @@
                                 "type": "string"
                             }
                         }
+                    },
+                    "options": {
+                        "type": [
+                            "object",
+                            "array"
+                        ],
+                        "description": "Tuỳ chọn dòng do plugin thêm (CartLineOption): plugin id → {trường: giá trị vô hướng}; rỗng có thể là `[]`.",
+                        "items": {},
+                        "additionalProperties": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": [
+                                    "string",
+                                    "integer",
+                                    "number",
+                                    "boolean",
+                                    "null"
+                                ]
+                            }
+                        }
                     }
                 }
             }

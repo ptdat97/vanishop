@@ -221,7 +221,14 @@
                         }
                     },
                     "404": {
-                        "$ref": "#/components/responses/NotFound"
+                        "description": "`storefront.slug_moved`: slug đã đổi, `details.slug` là slug hiện tại — client chuyển hướng 301 (trang Blade làm vậy). Không tìm thấy: `http.404`.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
                     },
                     "429": {
                         "$ref": "#/components/responses/RateLimited"
@@ -292,7 +299,14 @@
                         }
                     },
                     "404": {
-                        "$ref": "#/components/responses/NotFound"
+                        "description": "`storefront.slug_moved`: slug đã đổi, `details.slug` là slug hiện tại — client chuyển hướng 301 (trang Blade làm vậy). Không tìm thấy: `http.404`.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
                     },
                     "429": {
                         "$ref": "#/components/responses/RateLimited"
@@ -560,7 +574,24 @@
                         }
                     },
                     "404": {
-                        "$ref": "#/components/responses/NotFound"
+                        "description": "`storefront.slug_moved`: slug đã đổi, `details.slug` là slug hiện tại — client chuyển hướng 301 (trang Blade làm vậy). Không tìm thấy: `http.404`.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "410": {
+                        "description": "`storefront.product_discontinued`: sản phẩm ngừng bán (kể cả mở bằng slug cũ); `details.name`, `details.category_slug` (null khi không có danh mục) để gợi ý qua `GET /products?category=`.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
                     },
                     "429": {
                         "$ref": "#/components/responses/RateLimited"

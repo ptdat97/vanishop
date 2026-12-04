@@ -154,7 +154,8 @@ function assertStorefrontContract(TestResponse $response, string $path, string $
 
         return $response;
     }
-    $errors = JsonSchemaSubset::validate($response->json(), $schema);
+    // closed: response thật không có trường ngoài schema (G17), trừ node khai `additionalProperties`.
+    $errors = JsonSchemaSubset::validate($response->json(), $schema, closed: true);
     expect($errors)->toBe([], "{$method} {$path} {$response->status()}: ".implode('; ', $errors));
 
     return $response;

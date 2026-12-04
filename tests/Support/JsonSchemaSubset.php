@@ -11,6 +11,9 @@ use InvalidArgumentException;
  * type (kể cả mảng kiểu), required, properties, additionalProperties (bool hoặc schema cho giá trị của map), items, enum, const, pattern, minimum,
  * format date-time, $ref tới file khác (đường dẫn tương đối). Từ khoá ngoài tập này → lỗi, để schema không âm thầm
  * dùng tính năng mà test không kiểm.
+ *
+ * `$closed`: object có `properties` mà không khai `additionalProperties` thì trường ngoài `properties` là lỗi
+ * ("không được mô tả") — response thật không được có trường mà hợp đồng không ghi (G17).
  */
 final class JsonSchemaSubset
 {
@@ -19,10 +22,10 @@ final class JsonSchemaSubset
     /**
      * @return list<string> lỗi; rỗng = hợp lệ
      */
-    public static function validate(mixed $data, string $schemaFile): array
+    public static function validate(mixed $data, string $schemaFile, bool $closed = false): array
     {
         $errors = [];
-        self::check($data, self::load($schemaFile), dirname($schemaFile), '$', $errors);
+        self::check($data, self::load($schemaFile), dirname($schemaFile), '$', $errors, $closed);
 
         return $errors;
     }
@@ -44,14 +47,14 @@ final class JsonSchemaSubset
      * @param  array<string, mixed>  $schema
      * @param  list<string>  $errors
      */
-    private static function check(mixed $data, array $schema, string $dir, string $path, array &$errors): void
+    private static function check(mixed $data, array $schema, string $dir, string $path, array &$errors, bool $closed): void
     {
         if ($unknown = array_diff(array_keys($schema), self::KEYWORDS)) {
             throw new InvalidArgumentException("Từ khoá schema chưa hỗ trợ tại {$path}: ".implode(', ', $unknown));
         }
         if (isset($schema['$ref'])) {
             $file = $dir.'/'.$schema['$ref'];
-            self::check($data, self::load($file), dirname($file), $path, $errors);
+            self::check($data, self::load($file), dirname($file), $path, $errors, $closed);
 
             return;
         }
@@ -88,17 +91,19 @@ final class JsonSchemaSubset
             }
             foreach ($data as $key => $value) {
                 if (isset($schema['properties'][$key])) {
-                    self::check($value, $schema['properties'][$key], $dir, "{$path}.{$key}", $errors);
+                    self::check($value, $schema['properties'][$key], $dir, "{$path}.{$key}", $errors, $closed);
                 } elseif (($schema['additionalProperties'] ?? true) === false) {
                     $errors[] = "{$path}: trường thừa '{$key}'";
                 } elseif (is_array($schema['additionalProperties'] ?? null)) {
-                    self::check($value, $schema['additionalProperties'], $dir, "{$path}.{$key}", $errors);
+                    self::check($value, $schema['additionalProperties'], $dir, "{$path}.{$key}", $errors, $closed);
+                } elseif ($closed && isset($schema['properties']) && ! array_key_exists('additionalProperties', $schema)) {
+                    $errors[] = "{$path}: trường '{$key}' không được mô tả trong schema";
                 }
             }
         }
         if (is_array($data) && array_is_list($data) && isset($schema['items'])) {
             foreach ($data as $index => $item) {
-                self::check($item, $schema['items'], $dir, "{$path}[{$index}]", $errors);
+                self::check($item, $schema['items'], $dir, "{$path}[{$index}]", $errors, $closed);
             }
         }
     }

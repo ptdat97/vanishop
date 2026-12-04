@@ -76,6 +76,8 @@ return [
     'brand_not_found' => 'Không tìm thấy thương hiệu.',
     'category_not_found' => 'Không tìm thấy danh mục.',
     'product_not_found' => 'Không tìm thấy sản phẩm.',
+    'slug_moved' => 'Trang đã chuyển sang địa chỉ mới.',
+    'product_discontinued' => 'Sản phẩm đã ngừng bán.',
     'page_cache_cleared' => 'Đã xoá cache trang; trang được dựng lại ở lượt xem kế tiếp.',
     'cross_site_request' => 'Yêu cầu không đến từ trang của cửa hàng.',
 ];

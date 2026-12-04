@@ -32,6 +32,27 @@
                 "string",
                 "null"
             ]
+        },
+        "logo_srcset": {
+            "type": [
+                "string",
+                "null"
+            ],
+            "description": "srcset của logo (các bản thu nhỏ); null hoặc rỗng khi không có logo."
+        },
+        "meta_title": {
+            "type": [
+                "string",
+                "null"
+            ],
+            "description": "Chỉ có ở `GET /brands/{slug}`."
+        },
+        "meta_description": {
+            "type": [
+                "string",
+                "null"
+            ],
+            "description": "Chỉ có ở `GET /brands/{slug}`."
         }
     },
     "title": "Thương hiệu"

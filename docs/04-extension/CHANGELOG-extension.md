@@ -6,6 +6,16 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.155 — 2026-12-04 · Extension API 1.69.0 (không đổi)
+
+Storefront API trả cùng kết quả với trang Blade cho slug cũ và sản phẩm ngừng bán (gap G16), và schema mô tả mọi trường response thật trả (gap G17). Hai gap do `vanishop-nextjs` phát hiện, Owner duyệt 2026-12-04.
+
+- **Đổi hành vi (Storefront API v1)**: `GET /products/{slug}`, `/categories/{slug}`, `/brands/{slug}` với slug đã đổi → `404` mã `storefront.slug_moved`, `details.slug` = slug hiện tại (trước: `http.404`). `GET /products/{slug}` của sản phẩm ngừng bán → `410` `storefront.product_discontinued`, `details{name, category_slug}` (trước: `404`). Slug chưa từng có vẫn `http.404`.
+- `Modules\Storefront\Application\MovedCatalogPages`: Blade (`Web\ProductController`, `Web\CatalogController`) và API dùng chung để tìm slug hiện tại và sản phẩm ngừng bán. `CatalogPageUnavailable` là lỗi nghiệp vụ của API.
+- Schema mô tả các trường đã có trong response: `brand` (`logo_srcset`, `meta_title`, `meta_description`), `category` (`breadcrumb`), `product`/`product-card` (`price.price_list_codes`), `extensions` cấp tài nguyên của `product`, `product-card`, `cart`, `order` (StorefrontEnricher), `quote`/`order` (`lines[].options`), `order` (`lines[].image_url`, `lines[].compare_at`, `shipping_address.province_code/ward_code`, `returns[].reason`), `/me/export` (`consents`, `linked_accounts`, `consent_history`).
+- `Tests\Support\JsonSchemaSubset::validate(..., closed: true)`: object có `properties` mà không khai `additionalProperties` thì trường ngoài `properties` là lỗi. `StorefrontApiContractTest` dùng chế độ này cho mọi response. Helper `StorefrontApiContract` của plugin giữ mặc định (không đóng).
+- **Plugin cần cập nhật**: không.
+
 ## 0.5.154 — 2026-12-04 · Extension API 1.69.0 (không đổi)
 
 Schema response của Storefront API mô tả đủ phần tử (gap G14 do `vanishop-nextjs` phát hiện). Response không đổi.

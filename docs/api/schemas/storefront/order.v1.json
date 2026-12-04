@@ -109,6 +109,12 @@
                 },
                 "street_line": {
                     "type": "string"
+                },
+                "province_code": {
+                    "type": "string"
+                },
+                "ward_code": {
+                    "type": "string"
                 }
             }
         },
@@ -262,6 +268,56 @@
                             },
                             "formatted": {
                                 "type": "string"
+                            }
+                        }
+                    },
+                    "image_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "compare_at": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "required": [
+                            "amount",
+                            "currency",
+                            "formatted"
+                        ],
+                        "properties": {
+                            "amount": {
+                                "type": "integer"
+                            },
+                            "currency": {
+                                "type": "string",
+                                "pattern": "^[A-Z]{3}$"
+                            },
+                            "formatted": {
+                                "type": "string"
+                            }
+                        },
+                        "description": "Giá so sánh (giá niêm yết trước giảm) của dòng lúc đặt; null khi không có."
+                    },
+                    "options": {
+                        "type": [
+                            "object",
+                            "array"
+                        ],
+                        "description": "Tuỳ chọn dòng do plugin thêm (CartLineOption): plugin id → {trường: giá trị vô hướng}; rỗng có thể là `[]`.",
+                        "items": {},
+                        "additionalProperties": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": [
+                                    "string",
+                                    "integer",
+                                    "number",
+                                    "boolean",
+                                    "null"
+                                ]
                             }
                         }
                     }
@@ -642,6 +698,13 @@
                             "null"
                         ]
                     },
+                    "reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Nhãn lý do theo ngôn ngữ của request (`reason_code` ∈ `vanishop.returns.reasons`)."
+                    },
                     "resolution": {
                         "type": "string"
                     },
@@ -775,6 +838,11 @@
                     "type": "boolean"
                 }
             }
+        },
+        "extensions": {
+            "type": "object",
+            "description": "Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `order`): `<plugin id>` → dữ liệu của plugin (mô tả trong OpenAPI/tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này.",
+            "additionalProperties": true
         }
     },
     "title": "Đơn hàng (xem đơn, theo dõi, đổi trả)"
