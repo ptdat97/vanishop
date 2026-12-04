@@ -28,7 +28,7 @@ final class StoreProfile
      * @return array{
      *     name: string,
      *     locale: array{current: string, default: string, supported: list<array{code: string, label: string}>},
-     *     currency: array<string, mixed>,
+     *     currency: array{currency: string, exponent: int, thousands_separator: string, decimal_separator: string, symbol: string, compact_units: list<string>},
      *     prices: array{visibility: string, hidden: bool},
      *     guest_checkout: bool,
      *     popular_searches: list<string>,
@@ -44,7 +44,7 @@ final class StoreProfile
             'name' => (string) config('app.name'),
             'locale' => ['current' => $locale, 'default' => StoreLocale::default(), 'supported' => StoreLocale::options()],
             // Quy tắc định dạng tiền của cửa hàng (ký hiệu, dấu phân cách, số chữ số lẻ) — client định dạng giống server.
-            'currency' => $this->money->rules($currency, $locale),
+            'currency' => $this->currencyRules($currency, $locale),
             'prices' => [
                 'visibility' => $this->prices->membersOnly() ? PriceVisibility::MEMBERS : PriceVisibility::PUBLIC,
                 // Giá có bị ẩn với người đang xem (khách chưa đăng nhập khi cửa hàng chỉ hiện giá cho thành viên).
@@ -72,5 +72,24 @@ final class StoreProfile
     public function themeSettings(string $locale): array
     {
         return $this->themeSettings->values($locale);
+    }
+
+    /**
+     * `MoneyFormatter::rules()` (camelCase, dùng chung với Admin/Inertia) theo quy ước JSON `snake_case` của Storefront API.
+     *
+     * @return array{currency: string, exponent: int, thousands_separator: string, decimal_separator: string, symbol: string, compact_units: list<string>}
+     */
+    private function currencyRules(string $currency, string $locale): array
+    {
+        $rules = $this->money->rules($currency, $locale);
+
+        return [
+            'currency' => $rules['currency'],
+            'exponent' => $rules['exponent'],
+            'thousands_separator' => $rules['thousandsSeparator'],
+            'decimal_separator' => $rules['decimalSeparator'],
+            'symbol' => $rules['symbol'],
+            'compact_units' => $rules['compactUnits'],
+        ];
     }
 }

@@ -55,10 +55,10 @@
             "required": [
                 "currency",
                 "exponent",
-                "thousandsSeparator",
-                "decimalSeparator",
+                "thousands_separator",
+                "decimal_separator",
                 "symbol",
-                "compactUnits"
+                "compact_units"
             ],
             "properties": {
                 "currency": {
@@ -67,16 +67,16 @@
                 "exponent": {
                     "type": "integer"
                 },
-                "thousandsSeparator": {
+                "thousands_separator": {
                     "type": "string"
                 },
-                "decimalSeparator": {
+                "decimal_separator": {
                     "type": "string"
                 },
                 "symbol": {
                     "type": "string"
                 },
-                "compactUnits": {
+                "compact_units": {
                     "type": "array",
                     "items": {
                         "type": "string"

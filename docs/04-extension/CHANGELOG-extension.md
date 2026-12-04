@@ -6,6 +6,14 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.153 — 2026-12-04 · Extension API 1.69.0 (không đổi)
+
+`GET /store` → `data.currency` theo quy ước JSON `snake_case` của Storefront API (gap G13 do `vanishop-nextjs` phát hiện, Owner duyệt 2026-12-04).
+
+- **Phá vỡ (Storefront API v1)**: `currency.thousandsSeparator` → `thousands_separator`, `decimalSeparator` → `decimal_separator`, `compactUnits` → `compact_units` (schema `store.v1.json`). Đổi ngay trong `v1` vì đang ở giai đoạn dev và chưa có client bên ngoài (ADR-044 §8; `vanishop-nextjs` cập nhật theo). Theme `vani-base` không đọc các khoá này.
+- `MoneyFormatter::rules()` giữ camelCase: dùng cho Admin (props Inertia `app.money`, quy ước camelCase của Admin) và plugin. `StoreProfile` đổi khoá khi trả ra API.
+- **Plugin cần cập nhật**: không.
+
 ## 0.5.152 — 2026-12-04 · Extension API 1.69.0 (không đổi)
 
 Hợp đồng Storefront API của plugin cũng phải khai báo tham số path (tiếp G9 ở 0.5.151).

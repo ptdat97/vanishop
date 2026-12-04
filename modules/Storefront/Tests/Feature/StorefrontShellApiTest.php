@@ -30,7 +30,8 @@ it('GET /store: tên, ngôn ngữ, quy tắc định dạng tiền, ẩn giá, m
     $store = $this->getJson("{$this->api}/store")->assertOk()->json('data');
     expect($store['name'])->toBe(config('app.name'))
         ->and($store['locale'])->toMatchArray(['current' => 'vi', 'default' => 'vi'])
-        ->and($store['currency'])->toMatchArray(['currency' => 'VND', 'symbol' => '₫', 'exponent' => 0])
+        ->and($store['currency'])->toMatchArray(['currency' => 'VND', 'symbol' => '₫', 'exponent' => 0, 'thousands_separator' => '.', 'decimal_separator' => ','])
+        ->and($store['currency'])->toHaveKey('compact_units')
         ->and($store['prices'])->toBe(['visibility' => 'public', 'hidden' => false])
         ->and($store['guest_checkout'])->toBeTrue()
         ->and($store['popular_searches'])->toBe(['đầm lụa', 'áo linen'])

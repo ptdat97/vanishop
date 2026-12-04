@@ -1,4 +1,4 @@
-Storefront API v1 — VaniShop 0.5.152
+Storefront API v1 — VaniShop 0.5.153
 GET /address/provinces security[]
   200
     $: object
@@ -4042,13 +4042,13 @@ GET /store security[none,customerBearer,firstPartySession]
     $: object
     $.data: object
     $.data.currency: object
-    $.data.currency.compactUnits: array
-    $.data.currency.compactUnits[]: string
+    $.data.currency.compact_units: array
+    $.data.currency.compact_units[]: string
     $.data.currency.currency: string
-    $.data.currency.decimalSeparator: string
+    $.data.currency.decimal_separator: string
     $.data.currency.exponent: integer
     $.data.currency.symbol: string
-    $.data.currency.thousandsSeparator: string
+    $.data.currency.thousands_separator: string
     $.data.guest_checkout: boolean
     $.data.locale: object
     $.data.locale.current: string
