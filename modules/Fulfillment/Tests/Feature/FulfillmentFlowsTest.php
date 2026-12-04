@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Artisan;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
+use Modules\Extension\Contracts\Data\FlowStep;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Tests\Feature\FlowTestHelpers as Flow;
 use Modules\Fulfillment\Application\CarrierRegistry;
@@ -43,6 +44,6 @@ it('đẩy vận đơn lên hãng gọi hook đúng thứ tự, ngoài transacti
 
     expect($shipment->fresh()->status->value)->toBe('created')
         ->and((array) $fired)->toBe(Flow::described($steps))
-        ->and(array_map(fn ($step): string => $step->name, $steps))->toContain('ShippingCarrier fake_api::createShipment')
+        ->and(array_map(fn (FlowStep $step): string => $step->name, $steps))->toContain('ShippingCarrier fake_api::createShipment')
         ->and(Artisan::call('vani:flows', ['flow' => FulfillmentFlows::PUSH]))->toBe(0);
 });

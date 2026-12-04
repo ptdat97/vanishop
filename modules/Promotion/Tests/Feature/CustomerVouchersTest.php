@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\DB;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
+use Modules\Customer\Events\CustomerMerged;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Promotion\Contracts\Data\ManagedPromotion;
 use Modules\Promotion\Contracts\Data\PromotionContext;
@@ -129,7 +130,7 @@ it('CustomerMerged: chuyển voucher riêng và cộng lượt đã dùng mỗi 
     DB::transaction(fn () => $this->engine->recordUsage(3001, 101, 'VND', $this->engine->evaluate(($this->context)(['CHUNG'], 101))));
     DB::transaction(fn () => $this->engine->recordUsage(3002, 202, 'VND', $this->engine->evaluate(($this->context)(['CHUNG'], 202))));
 
-    event(new \Modules\Customer\Events\CustomerMerged(101, 202, 1));
+    event(new CustomerMerged(101, 202, 1));
 
     expect($vouchers->forCustomer(101))->toBe([])
         ->and(collect($vouchers->forCustomer(202))->pluck('code')->all())->toBe(['RIENG-SRC'])
