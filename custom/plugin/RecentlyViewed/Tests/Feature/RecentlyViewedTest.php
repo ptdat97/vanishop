@@ -58,3 +58,11 @@ it('thanh Đã xem ở giỏ loại sản phẩm trong giỏ và tôn trọng c�
 
     $this->get('/gio-hang')->assertOk()->assertDontSee('data-vani-recently-viewed-cart', false);
 });
+
+it('GET /store công khai cài đặt cho storefront ngoài (Core 0.5.156)', function () {
+    $plugins = fn (): array => $this->getJson('/api/storefront/v1/store')->assertOk()->json('data.plugins');
+    expect($plugins()[RecentlyViewedServiceProvider::ID])->toBe(['recent_on_cart' => true, 'recent_on_cart_limit' => 12]);
+
+    app(Settings::class)->set(RecentlyViewedServiceProvider::ID, 'recent_on_cart', false);
+    expect($plugins()[RecentlyViewedServiceProvider::ID]['recent_on_cart'])->toBeFalse();
+});

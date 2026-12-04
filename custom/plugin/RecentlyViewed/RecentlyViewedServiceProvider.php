@@ -27,6 +27,8 @@ final class RecentlyViewedServiceProvider extends PluginServiceProvider
             ['key' => 'recent_on_cart', 'label' => 'vani-recently-viewed::texts.recently_viewed_service_provider.recently_viewed_bar_cart_page', 'type' => 'bool', 'default' => true],
             ['key' => 'recent_on_cart_limit', 'label' => 'vani-recently-viewed::texts.recently_viewed_service_provider.products_cart_recently_viewed_bar', 'type' => 'int', 'default' => 12, 'rules' => ['min:1', 'max:20']],
         ], [PermissionRegistry::PRESET_CONTENT]);
+        // Storefront ngoài đọc qua GET /store → plugins["vani.recently-viewed"] (Core 0.5.156).
+        $this->storefrontSettings(['recent_on_cart', 'recent_on_cart_limit']);
 
         $this->storefrontViews($this->pluginPath('Resources/views'), 'vani-recently-viewed');
 

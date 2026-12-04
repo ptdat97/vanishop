@@ -8,11 +8,11 @@
         "vi": "Lịch sử xem sản phẩm lưu trong trình duyệt; mục gợi ý ở trang sản phẩm và giỏ hàng.",
         "en": "Browser-local product viewing history with recommendations on product and cart pages."
     },
-    "version": "1.0.2",
+    "version": "1.0.3",
     "kind": "feature",
     "provider": "Plugin\\RecentlyViewed\\RecentlyViewedServiceProvider",
     "requires": {
-        "extension_api": "^1.60",
+        "extension_api": "^1.70",
         "plugins": {}
     },
     "conflicts": [],
