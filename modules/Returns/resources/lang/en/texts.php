@@ -3,6 +3,11 @@
 // Chuỗi hiển thị từ server (ADR-049): nhãn định nghĩa, thông báo, lỗi — đọc bằng __('<namespace>::texts.<mục>.<khoá>').
 
 return [
+    'flows' => [
+        'approve' => 'Approve a return/exchange (checkpoint ③: customer service; ReturnPolicy auto-approval goes through the same blocking hook)',
+        'lock_return' => 'Open transaction, lock the return request, check lock_version',
+        'move_approved' => 'Move to Approved, record history, sync the order return status, write the audit log',
+    ],
     'order_returns_panel' => [
         'approve_return_exchange' => 'Approve return/exchange',
         'complete_create_exchange_order' => 'Complete & create exchange order',

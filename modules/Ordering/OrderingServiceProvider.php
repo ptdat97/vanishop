@@ -7,6 +7,7 @@ namespace Modules\Ordering;
 use Modules\Catalog\Contracts\VariantUsage;
 use Modules\Extension\Contracts\AdminScreen;
 use Modules\Extension\Contracts\Extensions;
+use Modules\Extension\Contracts\Flows;
 use Modules\Extension\Facades\Hook;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\PermissionRegistry;
@@ -19,6 +20,7 @@ use Modules\Ordering\Application\Listeners\OrderDashboardTasks;
 use Modules\Ordering\Application\OrderCommands;
 use Modules\Ordering\Application\OrderedVariants;
 use Modules\Ordering\Application\OrderFactory;
+use Modules\Ordering\Application\OrderingFlows;
 use Modules\Ordering\Application\OrderReceipt;
 use Modules\Ordering\Application\OrderRiskService;
 use Modules\Ordering\Application\OrderTransitionService;
@@ -65,6 +67,8 @@ final class OrderingServiceProvider extends ModuleServiceProvider
 
     public function boot(PermissionRegistry $permissions, AdminNavigation $navigation): void
     {
+        // `vani:flows`: chốt vận hành (ADR-046), bước dựng lúc xem (plugin đang bật).
+        $this->app->make(Flows::class)->describe(OrderingFlows::CONFIRM, 'ordering::texts.flows.confirm', fn (): array => $this->app->make(OrderingFlows::class)->confirm());
         Hook::onSlot('vani.admin.dashboard.tasks', fn (): array => $this->app->make(OrderDashboardTasks::class)());
         $permissions->register('orders.view', 'ordering::texts.ordering_service_provider.view_orders', [PermissionRegistry::PRESET_ORDER_OPS, PermissionRegistry::PRESET_MARKETING, PermissionRegistry::PRESET_ANALYST]);
         $permissions->register('orders.manage', 'ordering::texts.ordering_service_provider.confirm_orders_change_addresses_notes', [PermissionRegistry::PRESET_ORDER_OPS]);

@@ -142,7 +142,7 @@ return [
 - Gọi `Hook::filter/action` với tên **chưa khai báo** → exception ở môi trường local/test và bị CI chặn.
 - `transaction: true` (0.5.65): hook có thể chạy **trong transaction DB**. Strict (local/test) báo `HookTransactionUndeclared` khi hook chạy trong transaction mà chưa khai — khai báo luôn khớp thực tế, plugin đọc khai báo là biết được gọi mạng hay không.
 - `php artisan vani:plugin:hooks` liệt kê hook công khai, cột Transaction và plugin nào đang nghe.
-- `php artisan vani:flows [checkout.place_order]` (0.5.65, học từ step list của Lunar 2.x): các bước của luồng theo thứ tự chạy thật — bước Core, calculator/validator (Core hay plugin nào, priority), hook kèm listener, domain event sau commit kèm plugin nghe bằng `onEvent()` (0.5.146), bước nào trong transaction. Module mô tả luồng qua `Extension\Contracts\Flows`; thứ tự hook được test đối chiếu với lần chạy thật. Hiện có `checkout.quote`, `checkout.place_order`.
+- `php artisan vani:flows [checkout.place_order]` (0.5.65, học từ step list của Lunar 2.x): các bước của luồng theo thứ tự chạy thật — bước Core, calculator/validator (Core hay plugin nào, priority), hook kèm listener, domain event sau commit kèm plugin nghe bằng `onEvent()` (0.5.146), bước nào trong transaction. Module mô tả luồng qua `Extension\Contracts\Flows`; thứ tự hook được test đối chiếu với lần chạy thật. Hiện có `checkout.quote`, `checkout.place_order` và ba chốt vận hành ADR-046 (0.5.147): `ordering.confirm` (xác nhận đơn), `fulfillment.push` (đẩy vận đơn lên hãng, kèm hãng tự đặt được), `returns.approve` (duyệt đổi/trả); mỗi luồng có test đối chiếu với lần chạy thật (`Modules\Extension\Tests\Feature\FlowTestHelpers`).
 
 ### 4.4 Quy tắc chạy hook
 

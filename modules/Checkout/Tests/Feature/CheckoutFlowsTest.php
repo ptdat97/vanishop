@@ -6,16 +6,14 @@ use Modules\Checkout\Application\TotalsPipeline;
 use Modules\Checkout\Contracts\Data\TotalsContext;
 use Modules\Checkout\Contracts\TotalsCalculator;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
-use Modules\Extension\Application\Hooks\HookRegistry;
 use Modules\Extension\Application\Plugins\PluginEventListeners;
 use Modules\Extension\Contracts\Data\FlowStep;
 use Modules\Extension\Contracts\Extensions;
-use Modules\Extension\Domain\Hooks\HookType;
-use Modules\Extension\Facades\Hook;
+use Modules\Extension\Tests\Feature\FlowTestHelpers as Flow;
 use Modules\Ordering\Events\OrderPlaced;
-use Modules\Shared\Support\ExternalCalls;
 
 require_once __DIR__.'/CheckoutTestHelpers.php';
+require_once __DIR__.'/../../../Extension/Tests/Feature/FlowTestHelpers.php';
 
 final class FlowTestCalculator implements TotalsCalculator
 {
@@ -42,55 +40,6 @@ final class FlowTestCalculator implements TotalsCalculator
 | và đặt hàng, mọi hook trong mô tả đều thật sự được gọi.
 */
 
-/**
- * Nghe mọi hook của luồng, ghi theo thứ tự gọi lần đầu: tên => có đang trong transaction không.
- *
- * @param  list<FlowStep>  $steps
- * @return ArrayObject<string, bool>
- */
-function recordFlowHooks(array $steps): ArrayObject
-{
-    $fired = new ArrayObject;
-    $record = function (string $name) use ($fired): void {
-        if (! $fired->offsetExists($name)) {
-            $fired[$name] = ExternalCalls::insideTransaction();
-        }
-    };
-    foreach (array_unique(array_filter(array_map(fn (FlowStep $step): ?string => $step->hook, $steps))) as $name) {
-        match (app(HookRegistry::class)->get($name)->type) {
-            HookType::Action => Hook::onAction($name, fn () => $record($name)),
-            HookType::Validate => Hook::onValidate($name, function () use ($record, $name): array {
-                $record($name);
-
-                return [];
-            }),
-            default => Hook::onFilter($name, function (mixed $value) use ($record, $name): mixed {
-                $record($name);
-
-                return $value;
-            }),
-        };
-    }
-
-    return $fired;
-}
-
-/**
- * @param  list<FlowStep>  $steps
- * @return array<string, bool> hook => trong transaction (lần xuất hiện đầu)
- */
-function flowHooks(array $steps): array
-{
-    $hooks = [];
-    foreach ($steps as $step) {
-        if ($step->hook !== null && ! array_key_exists($step->hook, $hooks)) {
-            $hooks[$step->hook] = $step->transaction;
-        }
-    }
-
-    return $hooks;
-}
-
 beforeEach(function () {
     FlowTestCalculator::$priority = 350;
     ['s' => $this->variant] = C::store();
@@ -102,20 +51,20 @@ beforeEach(function () {
 
 it('xem trước checkout gọi hook đúng thứ tự trong mô tả luồng, ngoài transaction', function () {
     $steps = app(CheckoutFlows::class)->quote();
-    $fired = recordFlowHooks($steps);
+    $fired = Flow::record($steps);
 
     $this->postJson("/api/storefront/v1/checkout/{$this->cart}/quote", C::orderPayload(), $this->headers)->assertOk();
 
-    expect((array) $fired)->toBe(flowHooks($steps));
+    expect((array) $fired)->toBe(Flow::described($steps));
 });
 
 it('đặt hàng gọi hook đúng thứ tự, đúng phía của transaction như mô tả luồng', function () {
     $steps = app(CheckoutFlows::class)->placeOrder();
-    $fired = recordFlowHooks($steps);
+    $fired = Flow::record($steps);
 
     $this->postJson("/api/storefront/v1/checkout/{$this->cart}/orders", C::orderPayload(['expected_total' => 330_000]), [...$this->headers, 'Idempotency-Key' => 'flow-0001'])->assertCreated();
 
-    expect((array) $fired)->toBe(flowHooks($steps));
+    expect((array) $fired)->toBe(Flow::described($steps));
 });
 
 it('vani:flows in các bước của luồng và báo thành công khi khai báo hook khớp', function () {

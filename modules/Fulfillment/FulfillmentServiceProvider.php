@@ -12,12 +12,14 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Modules\Extension\Contracts\AdminScreen;
 use Modules\Extension\Contracts\Extensions;
+use Modules\Extension\Contracts\Flows;
 use Modules\Extension\Contracts\Requirement;
 use Modules\Extension\Facades\Hook;
 use Modules\Fulfillment\Application\CarrierRegistry;
 use Modules\Fulfillment\Application\Carriers\ManualCarrier;
 use Modules\Fulfillment\Application\EloquentDeliveryStatistics;
 use Modules\Fulfillment\Application\EloquentShipmentReader;
+use Modules\Fulfillment\Application\FulfillmentFlows;
 use Modules\Fulfillment\Application\FulfillmentService;
 use Modules\Fulfillment\Application\FulfillmentSettings;
 use Modules\Fulfillment\Application\Listeners\CancelShipmentsOnOrderCancel;
@@ -90,6 +92,8 @@ final class FulfillmentServiceProvider extends ModuleServiceProvider
 
     public function boot(PermissionRegistry $permissions, AdminNavigation $navigation): void
     {
+        // `vani:flows`: chốt vận hành (ADR-046), bước dựng lúc xem (plugin đang bật).
+        $this->app->make(Flows::class)->describe(FulfillmentFlows::PUSH, 'fulfillment::texts.flows.push', fn (): array => $this->app->make(FulfillmentFlows::class)->push());
         Hook::onSlot('vani.admin.dashboard.tasks', fn (): array => $this->app->make(ShipmentDashboardTasks::class)());
         $this->app->make(Settings::class)->define(new SettingDefinition(
             'core', 'fulfillment.sourcing', 'fulfillment::texts.fulfillment_service_provider.choose_shipping_warehouse_sourcing', 'select', (string) config('vanishop.fulfillment.sourcing', 'reserved_locations'),

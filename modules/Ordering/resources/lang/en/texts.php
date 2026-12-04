@@ -3,6 +3,12 @@
 // Chuỗi hiển thị từ server (ADR-049): nhãn định nghĩa, thông báo, lỗi — đọc bằng __('<namespace>::texts.<mục>.<khoá>').
 
 return [
+    'flows' => [
+        'audit' => 'Write the audit log (source: staff or system:<plugin>)',
+        'confirm' => 'Confirm order (checkpoint ①: staff, bulk, plugin automation)',
+        'read_order' => 'Read the order',
+        'transition' => 'Open transaction, lock the order, check the state machine, move to Confirmed, record order history',
+    ],
     'line_cancellation_cause' => [
         'customer_asked_remove_items' => 'Customer asked to remove items',
         'store_error_out_stock_wrong' => 'Store error (out of stock, wrong price…)',

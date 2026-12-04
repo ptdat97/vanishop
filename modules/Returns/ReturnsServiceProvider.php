@@ -11,6 +11,7 @@ use Modules\Catalog\Contracts\VariantUsage;
 use Modules\Customer\Events\CustomerAnonymized;
 use Modules\Extension\Contracts\AdminScreen;
 use Modules\Extension\Contracts\Extensions;
+use Modules\Extension\Contracts\Flows;
 use Modules\Extension\Contracts\Requirement;
 use Modules\Extension\Facades\Hook;
 use Modules\Identity\Contracts\AdminNavigation;
@@ -23,6 +24,7 @@ use Modules\Returns\Application\Listeners\OrderReturnsPanel;
 use Modules\Returns\Application\Listeners\ReturnDashboardTasks;
 use Modules\Returns\Application\ReturnedVariants;
 use Modules\Returns\Application\ReturnService;
+use Modules\Returns\Application\ReturnsFlows;
 use Modules\Returns\Console\PurgeReturnAttachmentsCommand;
 use Modules\Returns\Contracts\ReturnPolicy;
 use Modules\Returns\Contracts\Returns;
@@ -54,6 +56,8 @@ final class ReturnsServiceProvider extends ModuleServiceProvider
 
     public function boot(PermissionRegistry $permissions, AdminNavigation $navigation): void
     {
+        // `vani:flows`: chốt vận hành (ADR-046), bước dựng lúc xem (plugin đang bật).
+        $this->app->make(Flows::class)->describe(ReturnsFlows::APPROVE, 'returns::texts.flows.approve', fn (): array => $this->app->make(ReturnsFlows::class)->approve());
         Hook::onSlot('vani.admin.dashboard.tasks', fn (): array => $this->app->make(ReturnDashboardTasks::class)());
         $this->app->make(Settings::class)->define(new SettingDefinition(
             'core', 'returns.policy', 'returns::texts.returns_service_provider.return_policy', 'select', (string) config('vanishop.returns.policy', 'days_window'),

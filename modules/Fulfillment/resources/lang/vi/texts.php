@@ -21,6 +21,13 @@ return [
         'shipment_does_not_exist_system' => 'Không có vận đơn này trong hệ thống',
         'statement_but_shipment_not_delivered' => 'Có trong bảng kê nhưng vận đơn chưa ở trạng thái đã giao',
     ],
+    'flows' => [
+        'claim_lease' => 'Job đặt vận đơn: transaction ngắn, khoá vận đơn, giữ chỗ (lease) chống đặt trùng',
+        'push' => 'Đẩy vận đơn lên hãng (chốt ②: nút, hàng loạt, on_create, plugin)',
+        'queue_booking' => 'Đưa vào hàng đợi đặt vận đơn (sau commit)',
+        'record_booking' => 'Mở transaction, ghi mã vận đơn nếu lease còn hiệu lực, chuyển trạng thái, ghi lịch sử vận đơn',
+        'select_shipments' => 'Lọc vận đơn chờ đặt có hãng tự đặt được (autoBooking)',
+    ],
     'fulfillment_service' => [
         'split_from_shipment_public_id' => 'Tách từ vận đơn :public_id',
     ],

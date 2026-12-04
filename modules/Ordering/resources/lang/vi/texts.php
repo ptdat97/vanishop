@@ -3,6 +3,12 @@
 // Chuỗi hiển thị từ server (ADR-049): nhãn định nghĩa, thông báo, lỗi — đọc bằng __('<namespace>::texts.<mục>.<khoá>').
 
 return [
+    'flows' => [
+        'audit' => 'Ghi nhật ký thao tác (nguồn: nhân viên hoặc system:<plugin>)',
+        'confirm' => 'Xác nhận đơn (chốt ①: nhân viên, hàng loạt, tự động hoá của plugin)',
+        'read_order' => 'Đọc đơn',
+        'transition' => 'Mở transaction, khoá đơn, kiểm máy trạng thái, chuyển sang Đã xác nhận, ghi lịch sử đơn',
+    ],
     'line_cancellation_cause' => [
         'customer_asked_remove_items' => 'Khách yêu cầu bớt hàng',
         'store_error_out_stock_wrong' => 'Lỗi shop (hết hàng, sai giá…)',

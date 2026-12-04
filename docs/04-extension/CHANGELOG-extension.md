@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.147 — 2026-12-04 · Extension API 1.67.0 (không đổi)
+
+`vani:flows` cho ba chốt vận hành ([ADR-046](../19-adr/ADR-046-staffed-operations-vietnam.md)) — nơi plugin tự động hoá chen vào nhiều nhất:
+
+- `ordering.confirm`: đọc đơn → `vani.order.before_confirm` → transaction chuyển trạng thái → nhật ký → event `OrderConfirmed`.
+- `fulfillment.push`: lọc vận đơn có hãng tự đặt → `vani.service.fulfillment.shipment_data` → `vani.fulfillment.before_push` → hàng đợi → job giữ chỗ (transaction ngắn) → gọi hãng ngoài transaction (liệt kê hãng `autoBooking` và plugin sở hữu) → ghi mã vận đơn → event `ShipmentStatusChanged`.
+- `returns.approve`: transaction khoá yêu cầu → `vani.service.returns.view` → `vani.returns.before_approve` → chuyển Đã duyệt (cả bốn bước trong transaction).
+- Mỗi luồng có test đối chiếu thứ tự hook và phía của transaction với lần chạy thật; helper chung `Modules\Extension\Tests\Feature\FlowTestHelpers` (CheckoutFlowsTest dùng lại).
+
 ## 0.5.146 — 2026-12-04 · Extension API 1.67.0
 
 Rà soát cơ chế mở rộng đối chiếu Lunar 2.0 (Owner duyệt 2026-12-04): mỗi việc một cơ chế, công cụ xem luồng khớp luồng chạy thật.

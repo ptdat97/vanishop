@@ -3,6 +3,11 @@
 // Chuỗi hiển thị từ server (ADR-049): nhãn định nghĩa, thông báo, lỗi — đọc bằng __('<namespace>::texts.<mục>.<khoá>').
 
 return [
+    'flows' => [
+        'approve' => 'Duyệt đổi/trả (chốt ③: CSKH; tự duyệt của ReturnPolicy qua cùng hook chặn)',
+        'lock_return' => 'Mở transaction, khoá yêu cầu đổi/trả, kiểm lock_version',
+        'move_approved' => 'Chuyển sang Đã duyệt, ghi lịch sử, đồng bộ trạng thái đổi trả của đơn, ghi nhật ký thao tác',
+    ],
     'order_returns_panel' => [
         'approve_return_exchange' => 'Duyệt đổi/trả',
         'complete_create_exchange_order' => 'Hoàn tất & tạo đơn đổi',

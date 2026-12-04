@@ -21,6 +21,13 @@ return [
         'shipment_does_not_exist_system' => 'This shipment does not exist in the system',
         'statement_but_shipment_not_delivered' => 'In the statement but the shipment is not delivered yet',
     ],
+    'flows' => [
+        'claim_lease' => 'Booking job: short transaction, lock the shipment, claim a lease against double booking',
+        'push' => 'Push shipments to the carrier (checkpoint ②: button, bulk, on_create, plugin)',
+        'queue_booking' => 'Queue the booking job (after commit)',
+        'record_booking' => 'Open transaction, record the tracking number if the lease still holds, move status, record shipment history',
+        'select_shipments' => 'Pick shipments awaiting booking whose carrier books automatically (autoBooking)',
+    ],
     'fulfillment_service' => [
         'split_from_shipment_public_id' => 'Split from shipment :public_id',
     ],
