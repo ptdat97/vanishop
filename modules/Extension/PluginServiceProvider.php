@@ -17,6 +17,7 @@ use Modules\Extension\Application\Hooks\HookManager;
 use Modules\Extension\Application\Hooks\HookRegistry;
 use Modules\Extension\Application\Plugins\PluginActivation;
 use Modules\Extension\Application\Plugins\PluginEventListeners;
+use Modules\Extension\Application\Storefront\StorefrontFeatureRegistry;
 use Modules\Extension\Application\Storefront\StorefrontPrefixes;
 use Modules\Extension\Contracts\AccountPages;
 use Modules\Extension\Contracts\Data\FieldDefinition;
@@ -73,6 +74,9 @@ abstract class PluginServiceProvider extends ServiceProvider
 
     protected function onSlot(string $hook, callable $callback, int $priority = HookManager::DEFAULT_PRIORITY): void
     {
+        if (str_starts_with($hook, StorefrontFeatureRegistry::SLOT_PREFIX)) {
+            $this->app->make(StorefrontFeatureRegistry::class)->mark($this->pluginId());
+        }
         $this->app->make(HookManager::class)->onSlot($hook, $callback, $priority, $this->pluginId());
     }
 
@@ -156,11 +160,26 @@ abstract class PluginServiceProvider extends ServiceProvider
     }
 
     /**
+     * Cài đặt của plugin mà storefront ngoài được đọc (G19, 0.5.156): `GET /store` → `plugins.<plugin id>.<khoá>` khi
+     * plugin đang bật. Chỉ khoá đã khai ở settings(), kiểu không phải `secret`/`media`; giá trị là giá trị hiện hành
+     * (chưa đặt → mặc định). Plugin có Storefront API/trang/slot/enricher đã tự có mặt ở `plugins` (cài đặt rỗng).
+     *
+     * @param  list<string>  $keys
+     */
+    protected function storefrontSettings(array $keys): void
+    {
+        $this->app->make(StorefrontFeatureRegistry::class)->publish($this->pluginId(), $keys);
+    }
+
+    /**
      * Đóng góp implementation cho một extension point (vd. `vani.promotion.rules`).
      * Registry của Core chỉ thấy implementation này trong phạm vi plugin được bật.
      */
     protected function contribute(string $tag, string $implementation): void
     {
+        if ($tag === StorefrontFeatureRegistry::ENRICHER_TAG) {
+            $this->app->make(StorefrontFeatureRegistry::class)->mark($this->pluginId());
+        }
         $this->app->make(Extensions::class)->contribute($tag, $implementation, $this->pluginId());
     }
 
@@ -298,6 +317,7 @@ abstract class PluginServiceProvider extends ServiceProvider
      */
     protected function storefrontRoutes(string $file): void
     {
+        $this->app->make(StorefrontFeatureRegistry::class)->mark($this->pluginId());
         if ($this->app->routesAreCached()) {
             return;
         }
@@ -328,6 +348,7 @@ abstract class PluginServiceProvider extends ServiceProvider
      */
     protected function storefrontPages(string $file, string|array|null $prefix = null, bool $cacheable = false): void
     {
+        $this->app->make(StorefrontFeatureRegistry::class)->mark($this->pluginId());
         $default = StoreLocale::default();
         $prefixes = is_array($prefix) ? array_intersect_key($prefix, array_flip(StoreLocale::supported())) : [$default => $prefix];
         if (! array_key_exists($default, $prefixes)) {

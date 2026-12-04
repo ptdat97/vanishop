@@ -10,7 +10,8 @@
         "guest_checkout",
         "popular_searches",
         "menu_locations",
-        "theme"
+        "theme",
+        "plugins"
     ],
     "properties": {
         "name": {
@@ -143,6 +144,14 @@
                 "settings": {
                     "type": "object"
                 }
+            }
+        },
+        "plugins": {
+            "type": "object",
+            "description": "Plugin đang bật có mặt trên storefront (Storefront API `/x/*`, trang, slot, dữ liệu `extensions`) → cài đặt công khai do plugin khai báo (`storefrontSettings()`); plugin không công khai cài đặt nào có `{}`. Không có khoá = plugin tắt hoặc không có tính năng storefront (0.5.156, G19).",
+            "additionalProperties": {
+                "type": "object",
+                "additionalProperties": true
             }
         }
     },

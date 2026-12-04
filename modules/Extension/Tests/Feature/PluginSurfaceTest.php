@@ -13,8 +13,11 @@ use Modules\Extension\Domain\Plugin\PluginManifest;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Extension\Tests\Fixtures\ContributingPluginProvider;
 use Modules\Extension\Tests\Fixtures\FixturePlugins;
+use Modules\Extension\Tests\Fixtures\GreetingPluginProvider;
+use Modules\Extension\Tests\Fixtures\StorefrontFeaturePluginProvider;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Tenancy\Contracts\Settings;
 
 require_once __DIR__.'/../Fixtures/FixturePlugins.php';
 
@@ -83,4 +86,26 @@ it('doctorCheck: module đăng ký kiểm tra; cảnh báo hiện trong doctor, 
         ->and($issues['doctor_check_failed']['message'])->toContain('acme_broken');
 
     expect(fn () => $extensions->doctorCheck('Sai Mã', fn (): ?string => null))->toThrow(InvalidArgumentException::class);
+});
+
+it('G19: GET /store → plugins chỉ gồm plugin đang bật có mặt trên storefront, kèm cài đặt công khai (không bí mật)', function () {
+    FixturePlugins::install([
+        'Storefront' => ['id' => 'fixture.storefront', 'provider' => StorefrontFeaturePluginProvider::class],
+        'Greeting' => ['id' => 'fixture.greeting', 'provider' => GreetingPluginProvider::class],
+    ]);
+    app(CurrentContext::class)->set(ContextScope::system('test'));
+    foreach (['fixture.storefront', 'fixture.greeting'] as $id) {
+        app(PluginManager::class)->install($id);
+        app(PluginManager::class)->enable($id);
+    }
+    app()->forgetInstance(PluginLoader::class);
+    app(PluginLoader::class)->load();
+    app(Settings::class)->set('fixture.storefront', 'token', 'bi-mat');
+    app(Settings::class)->set('fixture.storefront', 'limit', 4);
+
+    $plugins = $this->getJson('/api/storefront/v1/store')->assertOk()->json('data.plugins');
+    expect($plugins)->toBe(['fixture.storefront' => ['title' => 'Đã xem', 'limit' => 4]]);
+
+    app(PluginManager::class)->disable('fixture.storefront');
+    expect($this->getJson('/api/storefront/v1/store')->json('data.plugins'))->toBe([]);
 });

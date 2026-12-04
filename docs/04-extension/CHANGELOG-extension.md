@@ -6,6 +6,16 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.156 — 2026-12-05 · Extension API 1.70.0
+
+Storefront ngoài biết tính năng plugin nào đang bật (gap G19 do `vanishop-nextjs` phát hiện, Owner duyệt 2026-12-05). Blade biết nhờ slot rỗng khi plugin tắt; headless trước đây phải đoán.
+
+- `GET /store` thêm `plugins`: plugin id → cài đặt công khai. Gồm mọi plugin đang bật có mặt trên storefront: gọi `storefrontRoutes()`, `storefrontPages()`, `onSlot('vani.storefront.*')` hoặc đóng góp `StorefrontEnricher`. Schema `store.v1.json`.
+- Mới: `PluginServiceProvider::storefrontSettings(array $keys)` — khoá đã khai ở `settings()` được công khai (giá trị hiện hành, chưa đặt → mặc định). Kiểu `secret`/`media` không bao giờ trả ra.
+- Mới: `PluginDirectory::storefrontFeatures()` (chỉ đọc). Ghi nhận ở `Modules\Extension\Application\Storefront\StorefrontFeatureRegistry`.
+- Cache trang: bật/tắt plugin xoá toàn bộ cache (như trước); đổi cài đặt plugin xoá tag `settings:<plugin id>` mà `/store` tự gắn khi đọc.
+- **Plugin cần cập nhật**: không bắt buộc. Plugin muốn cho headless đọc cài đặt hiển thị thì gọi `storefrontSettings()` và nâng `requires.extension_api` lên `^1.70` (đợt này: `vani.recently-viewed`).
+
 ## 0.5.155 — 2026-12-04 · Extension API 1.69.0 (không đổi)
 
 Storefront API trả cùng kết quả với trang Blade cho slug cũ và sản phẩm ngừng bán (gap G16), và schema mô tả mọi trường response thật trả (gap G17). Hai gap do `vanishop-nextjs` phát hiện, Owner duyệt 2026-12-04.

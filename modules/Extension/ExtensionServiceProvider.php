@@ -44,6 +44,7 @@ use Modules\Extension\Application\Settings\SettingActionRegistry;
 use Modules\Extension\Application\Settings\SettingsAdmin;
 use Modules\Extension\Application\Storefront\AccountPageRegistry;
 use Modules\Extension\Application\Storefront\PluginViewRegistry;
+use Modules\Extension\Application\Storefront\StorefrontFeatureRegistry;
 use Modules\Extension\Application\Storefront\StorefrontPrefixes;
 use Modules\Extension\Console\FlowsCommand;
 use Modules\Extension\Console\InstallCommand;
@@ -123,6 +124,7 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
         $this->app->singleton(SettingActions::class, SettingActionRegistry::class);
         $this->app->singleton(Flows::class, FlowRegistry::class);
         $this->app->singleton(PluginEventListeners::class);
+        $this->app->singleton(StorefrontFeatureRegistry::class);
         $this->app->singleton(AccountPages::class, fn (Application $app): AccountPages => new AccountPageRegistry(fn (): PluginActivation => $app->make(PluginActivation::class)));
         $this->app->singleton(CallerPlugin::class);
         $this->app->singleton(AdminExtensions::class, fn (Application $app): AdminExtensions => new AdminExtensions(fn (): PluginActivation => $app->make(PluginActivation::class), $app->make(PluginBreaker::class)));

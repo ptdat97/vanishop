@@ -5,15 +5,22 @@ declare(strict_types=1);
 namespace Modules\Extension\Application\Plugins;
 
 use Illuminate\Support\Facades\App;
+use Modules\Extension\Application\Storefront\StorefrontFeatureRegistry;
 use Modules\Extension\Contracts\Data\PluginInfo;
 use Modules\Extension\Contracts\PluginDirectory;
+use Modules\Tenancy\Contracts\Settings;
 
 final class PluginDirectoryService implements PluginDirectory
 {
+    /** Kiểu cài đặt không bao giờ công khai: bí mật, id media nội bộ. */
+    private const array PRIVATE_SETTING_TYPES = ['secret', 'media'];
+
     public function __construct(
         private readonly ManifestRepository $manifests,
         private readonly PluginActivation $activation,
         private readonly PluginAssets $assets,
+        private readonly StorefrontFeatureRegistry $storefront,
+        private readonly Settings $settings,
     ) {}
 
     public function find(string $pluginId): ?PluginInfo
@@ -36,5 +43,25 @@ final class PluginDirectoryService implements PluginDirectory
     public function asset(string $pluginId, string $path): ?string
     {
         return $this->assets->url($pluginId, $path);
+    }
+
+    public function storefrontFeatures(): array
+    {
+        $features = [];
+        foreach ($this->storefront->all() as $pluginId => $keys) {
+            if (! $this->activation->isActive($pluginId)) {
+                continue;
+            }
+            $public = [];
+            foreach ($this->settings->definitions($pluginId) as $definition) {
+                if (in_array($definition->key, $keys, true) && ! in_array($definition->type, self::PRIVATE_SETTING_TYPES, true)) {
+                    $public[$definition->key] = $this->settings->get($pluginId, $definition->key);
+                }
+            }
+            $features[$pluginId] = $public;
+        }
+        ksort($features);
+
+        return $features;
     }
 }

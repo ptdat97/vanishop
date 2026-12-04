@@ -108,6 +108,30 @@ final class GreetingPluginProvider extends PluginServiceProvider
 }
 
 /**
+ * Provider giả có mặt trên storefront (slot `vani.storefront.*`) và công khai hai cài đặt (G19); khoá `secret` khai
+ * công khai cũng không được trả ra.
+ */
+final class StorefrontFeaturePluginProvider extends PluginServiceProvider
+{
+    protected function pluginId(): string
+    {
+        return 'fixture.storefront';
+    }
+
+    public function boot(): void
+    {
+        $this->settings([
+            ['key' => 'title', 'label' => 'Tiêu đề', 'default' => 'Đã xem'],
+            ['key' => 'limit', 'label' => 'Số lượng', 'type' => 'int', 'default' => 6],
+            ['key' => 'token', 'label' => 'Khoá', 'type' => 'secret'],
+            ['key' => 'internal', 'label' => 'Nội bộ', 'type' => 'bool', 'default' => true],
+        ]);
+        $this->storefrontSettings(['title', 'limit', 'token']);
+        $this->onSlot('vani.storefront.pdp.badges', fn (): null => null);
+    }
+}
+
+/**
  * Extension point giả: Core đăng ký implementation mặc định bằng `Extensions::tag()`,
  * plugin đóng góp bằng `PluginServiceProvider::contribute()`.
  */

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Storefront\Application;
 
+use Modules\Extension\Contracts\PluginDirectory;
 use Modules\Shared\Support\MoneyFormatter;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Storefront\Application\Theme\Themes;
@@ -22,6 +23,7 @@ final class StoreProfile
         private readonly ThemeSettings $themeSettings,
         private readonly PriceVisibility $prices,
         private readonly MoneyFormatter $money,
+        private readonly PluginDirectory $plugins,
     ) {}
 
     /**
@@ -33,7 +35,8 @@ final class StoreProfile
      *     guest_checkout: bool,
      *     popular_searches: list<string>,
      *     menu_locations: list<array{code: string, label: string, depth: int}>,
-     *     theme: array{settings: array<string, array<string, mixed>>}
+     *     theme: array{settings: array<string, array<string, mixed>>},
+     *     plugins: object
      * }
      */
     public function present(string $locale): array
@@ -55,6 +58,8 @@ final class StoreProfile
             'menu_locations' => array_map(fn (string $code, array $location): array => ['code' => $code, 'label' => (string) $location['label'], 'depth' => (int) $location['depth']], array_keys($this->themes->menuLocations()), $this->themes->menuLocations()),
             // Cài đặt đầu/chân trang của theme (Admin → Giao diện → Đầu & chân trang), đã chọn theo ngôn ngữ.
             'theme' => ['settings' => $this->themeSettings->values($locale)],
+            // Plugin đang bật có mặt trên storefront → cài đặt công khai (G19): storefront ngoài biết tính năng nào đang bật.
+            'plugins' => (object) array_map(fn (array $settings): object => (object) $settings, $this->plugins->storefrontFeatures()),
         ];
     }
 

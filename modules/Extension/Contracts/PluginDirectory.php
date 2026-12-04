@@ -24,4 +24,12 @@ interface PluginDirectory
      * @param  string  $path  đường dẫn trong thư mục `assets` của plugin, vd. `css/widget.css`
      */
     public function asset(string $pluginId, string $path): ?string;
+
+    /**
+     * Plugin đang bật có mặt trên storefront (Storefront API, trang, slot `vani.storefront.*`, StorefrontEnricher) và
+     * cài đặt công khai của nó (`storefrontSettings()`; không gồm `secret`/`media`), theo id plugin (G19, 0.5.156).
+     *
+     * @return array<string, array<string, mixed>> plugin id → khoá → giá trị hiện hành
+     */
+    public function storefrontFeatures(): array;
 }

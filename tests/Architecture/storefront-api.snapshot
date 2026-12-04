@@ -1,4 +1,4 @@
-Storefront API v1 — VaniShop 0.5.155
+Storefront API v1 — VaniShop 0.5.156
 GET /address/provinces security[]
   200
     $: object
@@ -4415,6 +4415,8 @@ GET /store security[none,customerBearer,firstPartySession]
     $.data.menu_locations[].depth: integer
     $.data.menu_locations[].label: string
     $.data.name: string
+    $.data.plugins: object
+    $.data.plugins{}: object
     $.data.popular_searches: array
     $.data.popular_searches[]: string
     $.data.prices: object
