@@ -679,6 +679,7 @@
                     "id",
                     "number",
                     "status",
+                    "status_label",
                     "resolution",
                     "lines"
                 ],
@@ -691,6 +692,10 @@
                     },
                     "status": {
                         "type": "string"
+                    },
+                    "status_label": {
+                        "type": "string",
+                        "description": "Nhãn trạng thái theo ngôn ngữ của request (0.5.165, G37)."
                     },
                     "reason_code": {
                         "type": [

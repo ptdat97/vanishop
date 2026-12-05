@@ -86,7 +86,9 @@ final class OrderPresenter
                 'events' => $shipment->events,
             ], array_filter($this->shipments->forOrder($order->id), fn (ShipmentView $shipment): bool => $shipment->status !== 'cancelled'))),
             'returns' => array_map(fn (ReturnView $return): array => [
-                'id' => $return->publicId, 'number' => $return->number, 'status' => $return->status, 'reason_code' => $return->reasonCode,
+                'id' => $return->publicId, 'number' => $return->number, 'status' => $return->status,
+                // Nhãn trạng thái theo ngôn ngữ request (0.5.165, G37) — cùng chữ trang đơn Blade.
+                'status_label' => __('storefront::messages.return_statuses.'.$return->status), 'reason_code' => $return->reasonCode,
                 'reason' => $this->returns->reasonLabel($return->reasonCode, App::getLocale()), 'resolution' => $return->resolution,
                 'return_tracking_number' => $return->returnTrackingNumber,
                 'attachments' => $return->attachments,

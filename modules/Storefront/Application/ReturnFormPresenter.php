@@ -77,4 +77,25 @@ final class ReturnFormPresenter
         // `deadline_label`: ngày theo giờ cửa hàng, theme in thẳng.
         return ['lines' => $lines, 'reasons' => $reasons, 'deadline' => $deadline, 'deadline_label' => StoreClock::format($deadline, 'date')];
     }
+
+    /**
+     * Cùng dữ liệu cho Storefront API (0.5.165, G37): `GET /orders/{order}/returns/form`. Lý do là danh sách
+     * `{code, label}` (giữ thứ tự Admin), hạn đổi trả ISO-8601 (client tự định dạng).
+     *
+     * @param  array<string, mixed>  $order  OrderPresenter::detail()
+     * @return array{lines: list<array<string, mixed>>, reasons: list<array{code: string, label: string}>, deadline: ?string}|null
+     */
+    public function forApi(array $order): ?array
+    {
+        $form = $this->present($order);
+        if ($form === null) {
+            return null;
+        }
+
+        return [
+            'lines' => $form['lines'],
+            'reasons' => array_map(fn (string|int $code, string $label): array => ['code' => (string) $code, 'label' => $label], array_keys($form['reasons']), $form['reasons']),
+            'deadline' => $form['deadline'],
+        ];
+    }
 }

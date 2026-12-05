@@ -84,3 +84,21 @@ it('hai đơn vãng lai cùng SĐT → cùng một profile ẩn', function () {
     expect(Order::query()->withoutGlobalScopes()->where('customer_id', $customer->id)->count())->toBe(2)
         ->and((int) $customer->fresh()->orders_count)->toBe(2);
 });
+
+it('G38: khách đăng nhập (Bearer) xem và thao tác /orders/{order}* trên đơn của mình mà không cần token đơn; khách khác → 404, Bearer sai → 401', function () {
+    $token = H::login($this);
+    $cartId = $this->getJson(H::API.'/me/cart', H::auth($token))->json('data.id');
+    $this->postJson(H::API."/carts/{$cartId}/lines", ['variant_id' => $this->s->id, 'quantity' => 1], H::auth($token))->assertOk();
+    $number = $this->postJson(H::API."/checkout/{$cartId}/orders", C::orderPayload(['expected_total' => 330_000]), [...H::auth($token), 'Idempotency-Key' => 'member-order-g38'])
+        ->assertCreated()->json('data.number');
+    $order = Order::query()->withoutGlobalScopes()->where('number', $number)->sole();
+
+    $this->getJson(H::API."/orders/{$order->public_id}", H::auth($token))->assertOk()->assertJsonPath('data.number', $number);
+    $this->getJson(H::API."/orders/{$order->public_id}/returns/form", H::auth($token))->assertOk()->assertJsonPath('data', null);
+    $this->getJson(H::API."/orders/{$order->public_id}", H::CHANNEL)->assertNotFound();
+    $this->getJson(H::API."/orders/{$order->public_id}", H::auth(H::login($this, '0987654321')))->assertNotFound();
+    $this->getJson(H::API."/orders/{$order->public_id}", H::auth('sai'))->assertUnauthorized();
+
+    $this->postJson(H::API."/orders/{$order->public_id}/cancel", ['reason' => 'đổi ý'], H::auth($token))->assertOk()
+        ->assertJsonPath('data.order_status', 'cancelled');
+});

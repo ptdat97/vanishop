@@ -1,0 +1,113 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "GET /orders/{order}/returns/form",
+    "type": "object",
+    "required": [
+        "data"
+    ],
+    "properties": {
+        "data": {
+            "type": [
+                "object",
+                "null"
+            ],
+            "description": "Dữ liệu form đổi/trả (cùng trang đơn Blade); null khi không còn dòng nào đổi/trả được.",
+            "required": [
+                "lines",
+                "reasons",
+                "deadline"
+            ],
+            "properties": {
+                "lines": {
+                    "type": "array",
+                    "description": "Dòng còn đổi/trả được.",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "id",
+                            "name",
+                            "variant",
+                            "image_url",
+                            "returnable",
+                            "exchange_options"
+                        ],
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "description": "order_line_id — gửi ở `lines[].order_line_id` của POST /orders/{order}/returns."
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "variant": {
+                                "type": "string",
+                                "description": "Nhãn biến thể đã mua (vd. \"Đỏ / M\")."
+                            },
+                            "image_url": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "returnable": {
+                                "type": "integer",
+                                "description": "Số lượng còn đổi/trả được."
+                            },
+                            "exchange_options": {
+                                "type": "array",
+                                "description": "Biến thể đang bán cùng mẫu để đổi size/màu (`exchange_variant_id`); rỗng = không đổi được, chỉ trả.",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "variant_id",
+                                        "label",
+                                        "available"
+                                    ],
+                                    "properties": {
+                                        "variant_id": {
+                                            "type": "integer"
+                                        },
+                                        "label": {
+                                            "type": "string"
+                                        },
+                                        "available": {
+                                            "type": "boolean",
+                                            "description": "Còn hàng."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "reasons": {
+                    "type": "array",
+                    "description": "Lý do đổi/trả đang bật (Admin → Đổi trả → Lý do đổi trả), theo thứ tự, nhãn theo ngôn ngữ request.",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "code",
+                            "label"
+                        ],
+                        "properties": {
+                            "code": {
+                                "type": "string"
+                            },
+                            "label": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "deadline": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "Hạn đổi/trả ISO-8601 theo múi giờ cửa hàng; null khi chưa có."
+                }
+            }
+        }
+    },
+    "$id": "https://vanishop.dev/schemas/storefront/responses/return-form.json"
+}

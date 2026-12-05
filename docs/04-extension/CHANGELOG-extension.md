@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.165 — 2026-12-05 · Extension API 1.74.0 (không đổi)
+
+Storefront ngoài làm được đủ sau bán như trang đơn Blade: form đổi/trả (G37) và thao tác trên đơn của khách đăng nhập không cần token đơn (G38). Do `vanishop-nextjs` phát hiện, Owner duyệt 2026-12-05.
+
+- Storefront API (G37): `GET /orders/{order}/returns/form` → `responses/return-form.json` — dòng còn đổi/trả được kèm `exchange_options` (biến thể đang bán cùng mẫu, còn hàng hay không), `reasons[{code, label}]` (lý do đang bật), `deadline`; `data: null` khi không còn gì đổi/trả được. Cùng `ReturnFormPresenter` với Blade (`forApi()`).
+- Storefront API (G37): `order.returns[].status_label` — nhãn trạng thái yêu cầu theo ngôn ngữ request (bắt buộc trong schema).
+- Storefront API (G38): mọi `/orders/{order}*` (xem, huỷ, form/gửi/huỷ đổi trả, thêm ảnh, báo đã gửi, xác nhận đã nhận, thanh toán lại) nhận `X-Vani-Order-Token` **hoặc** khách đăng nhập là chủ đơn (`vani.customer:optional`: Bearer / phiên cùng nguồn) — trước chỉ nhận token đơn dù OpenAPI khai `customerBearer`. Khai `401` (Bearer sai/hết hạn). Không có quyền vẫn `404`.
+- **Plugin cần cập nhật**: không.
+
 ## 0.5.164 — 2026-12-05 · Extension API 1.74.0 (không đổi)
 
 Storefront ngoài thay hẳn được Blade: URL gửi khách trỏ về storefront ngoài (G36, gồm G8), có công tắc tắt Blade (G35), cổng thanh toán chuyển hướng trả khách về storefront ngoài (G1). Do `vanishop-nextjs` phát hiện, Owner duyệt 2026-12-05.

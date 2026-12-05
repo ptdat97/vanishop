@@ -1531,6 +1531,9 @@
                             }
                         }
                     },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
                     },
@@ -1586,6 +1589,9 @@
                                 }
                             }
                         }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
                     },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
@@ -1661,6 +1667,9 @@
                                 }
                             }
                         }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
                     },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
@@ -1738,6 +1747,9 @@
                             }
                         }
                     },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
                     },
@@ -1762,6 +1774,63 @@
                         "firstPartySession": []
                     }
                 ]
+            }
+        },
+        "/orders/{order}/returns/form": {
+            "get": {
+                "tags": ["Đơn hàng"],
+                "summary": "Dữ liệu form đổi/trả",
+                "description": "0.5.165 (G37): dòng còn đổi/trả được kèm lựa chọn đổi size/màu cùng mẫu (còn hàng hay không), lý do đổi trả đang bật, hạn — cùng dữ liệu form trên trang đơn Blade. `data: null` khi không còn gì đổi/trả được. Quyền như GET /orders/{order}.",
+                "security": [
+                    {
+                        "orderToken": []
+                    },
+                    {
+                        "customerBearer": []
+                    },
+                    {
+                        "firstPartySession": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Locale"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "Id công khai của đơn (ULID).",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9A-Z]{26}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Dữ liệu form.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../schemas/storefront/responses/return-form.json"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    }
+                }
             }
         },
         "/orders/{order}/returns": {
@@ -1900,6 +1969,9 @@
                             }
                         }
                     },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
                     },
@@ -1968,6 +2040,9 @@
                                 }
                             }
                         }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
                     },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
@@ -2050,6 +2125,9 @@
                                 }
                             }
                         }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
                     },
                     "404": {
                         "$ref": "#/components/responses/NotFound"
@@ -2142,6 +2220,9 @@
                                 }
                             }
                         }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
                     },
                     "404": {
                         "$ref": "#/components/responses/NotFound"

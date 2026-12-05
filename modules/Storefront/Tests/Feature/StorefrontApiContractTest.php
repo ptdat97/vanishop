@@ -473,8 +473,15 @@ it('sau khi giao: xác nhận đã nhận, đổi trả (gửi, huỷ, báo đã
     expect($shown->json('data.placed_at'))->toEndWith(StoreClock::now()->format('P'))
         ->and($shown->json('data.returnable.deadline'))->toEndWith(StoreClock::now()->format('P'));
 
+    // Form đổi/trả (G37): dòng còn trả được, lựa chọn đổi cùng mẫu, lý do đang bật.
+    $form = assertStorefrontContract($this->getJson("{$base}/returns/form", $headers)->assertOk(), '/orders/{order}/returns/form', 'GET')->json('data');
+    expect($form['lines'][0]['id'])->toBe($order->lines()->value('id'))
+        ->and($form['lines'][0]['returnable'])->toBe(2)
+        ->and(array_column($form['reasons'], 'code'))->toContain('wrong_size');
+
     $first = assertStorefrontContract($request()->assertCreated(), '/orders/{order}/returns', 'POST')->json('data.returns.0.id');
-    assertStorefrontContract($this->postJson("{$base}/returns/{$first}/cancel", [], $headers)->assertOk(), '/orders/{order}/returns/{return}/cancel', 'POST');
+    $cancelled = assertStorefrontContract($this->postJson("{$base}/returns/{$first}/cancel", [], $headers)->assertOk(), '/orders/{order}/returns/{return}/cancel', 'POST');
+    expect(collect($cancelled->json('data.returns'))->firstWhere('id', $first)['status_label'])->toBe(__('storefront::messages.return_statuses.cancelled'));
     $request()->assertCreated();
     $return = ReturnRequest::query()->latest('id')->first();
     $this->actingAs(T::staff(['admin.access', 'returns.view', 'returns.manage']), 'staff')

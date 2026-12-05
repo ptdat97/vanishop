@@ -6,11 +6,14 @@ namespace Modules\Storefront\Http\Controllers\Api;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Modules\Customer\Contracts\CustomerSessions;
 use Modules\Ordering\Contracts\CustomerOrders;
+use Modules\Ordering\Contracts\Data\OrderDetail;
 use Modules\Payment\Contracts\Payments;
 use Modules\Returns\Contracts\Returns;
 use Modules\Storefront\Application\OrderPresenter;
 use Modules\Storefront\Application\PaymentPresenter;
+use Modules\Storefront\Application\ReturnFormPresenter;
 use Modules\Storefront\Application\ReturnSubmission;
 use Modules\Storefront\Http\Requests\CancelOrderRequest;
 use Modules\Storefront\Http\Requests\OrderReceivedRequest;
@@ -45,10 +48,16 @@ final class OrderController
 
     public function show(Request $request, string $order): JsonResponse
     {
-        $detail = $this->orders->show($order, (string) $request->headers->get(self::TOKEN_HEADER, ''));
-        abort_if($detail === null, 404, __('ordering::messages.not_found'));
+        return response()->json(['data' => $this->presenter->detail($this->authorized($request, $order))]);
+    }
 
-        return response()->json(['data' => $this->presenter->detail($detail)]);
+    /**
+     * Dữ liệu form đổi/trả (0.5.165, G37): dòng còn trả được kèm lựa chọn đổi size/màu cùng mẫu, lý do đang bật, hạn —
+     * cùng `ReturnFormPresenter` với trang đơn Blade. `data: null` khi không còn gì trả được. Quyền như GET /orders/{order}.
+     */
+    public function returnForm(Request $request, string $order, ReturnFormPresenter $form): JsonResponse
+    {
+        return response()->json(['data' => $form->forApi($this->presenter->detail($this->authorized($request, $order)))]);
     }
 
     /**
@@ -57,9 +66,7 @@ final class OrderController
     public function requestReturn(ReturnRequestForm $request, string $order, ReturnSubmission $submission): JsonResponse
     {
         // Cùng hợp đồng đầu vào và cùng luồng với form đổi trả của Blade (ADR-044).
-        $orderToken = (string) $request->headers->get(self::TOKEN_HEADER, '');
-        $detail = $this->orders->show($order, $orderToken);
-        abort_if($detail === null, 404, __('ordering::messages.not_found'));
+        $detail = $this->authorized($request, $order);
 
         $key = (string) $request->headers->get(self::IDEMPOTENCY_HEADER, '');
         abort_if(preg_match('/^[A-Za-z0-9_-]{8,128}$/', $key) !== 1, 400, __('checkout::messages.idempotency_key_required'));
@@ -67,7 +74,7 @@ final class OrderController
         $submitted = $submission->submit($detail->id, $request->toReturnInput(), $key);
 
         return response()->json(
-            ['data' => $this->presenter->detail($this->orders->show($order, $orderToken))],
+            ['data' => $this->presenter->detail($this->authorized($request, $order))],
             201,
             $submitted['replayed'] ? ['Idempotent-Replayed' => 'true'] : [],
         );
@@ -75,11 +82,10 @@ final class OrderController
 
     public function cancelReturn(Request $request, string $order, string $return, Returns $returns): JsonResponse
     {
-        $detail = $this->orders->show($order, (string) $request->headers->get(self::TOKEN_HEADER, ''));
-        abort_if($detail === null, 404, __('ordering::messages.not_found'));
+        $detail = $this->authorized($request, $order);
         $returns->cancel($detail->id, $return, 'customer');
 
-        return response()->json(['data' => $this->presenter->detail($this->orders->show($order, (string) $request->headers->get(self::TOKEN_HEADER, '')))]);
+        return response()->json(['data' => $this->presenter->detail($this->authorized($request, $order))]);
     }
 
     /**
@@ -91,21 +97,19 @@ final class OrderController
     public function addReturnPhotos(ReturnPhotosRequest $request, string $order, string $return, Returns $returns): JsonResponse
     {
         $data = $request->validated();
-        $detail = $this->orders->show($order, (string) $request->headers->get(self::TOKEN_HEADER, ''));
-        abort_if($detail === null, 404, __('ordering::messages.not_found'));
+        $detail = $this->authorized($request, $order);
         $returns->attachPhotos($detail->id, $return, array_values($data['photos']), 'customer');
 
-        return response()->json(['data' => $this->presenter->detail($this->orders->show($order, (string) $request->headers->get(self::TOKEN_HEADER, '')))]);
+        return response()->json(['data' => $this->presenter->detail($this->authorized($request, $order))]);
     }
 
     public function markReturnShipped(ReturnShippedRequest $request, string $order, string $return, Returns $returns): JsonResponse
     {
         $data = $request->validated();
-        $detail = $this->orders->show($order, (string) $request->headers->get(self::TOKEN_HEADER, ''));
-        abort_if($detail === null, 404, __('ordering::messages.not_found'));
+        $detail = $this->authorized($request, $order);
         $returns->markShipped($detail->id, $return, $data['tracking_number'] ?? null, 'customer');
 
-        return response()->json(['data' => $this->presenter->detail($this->orders->show($order, (string) $request->headers->get(self::TOKEN_HEADER, '')))]);
+        return response()->json(['data' => $this->presenter->detail($this->authorized($request, $order))]);
     }
 
     /**
@@ -115,8 +119,7 @@ final class OrderController
     public function retryPayment(RetryPaymentRequest $request, string $order, Payments $payments, PaymentPresenter $paymentPresenter): JsonResponse
     {
         $data = $request->validated();
-        $detail = $this->orders->show($order, (string) $request->headers->get(self::TOKEN_HEADER, ''));
-        abort_if($detail === null, 404, __('ordering::messages.not_found'));
+        $detail = $this->authorized($request, $order);
 
         return response()->json(['data' => $paymentPresenter->present($payments->retry($detail->id, $data['gateway'] ?? null))]);
     }
@@ -128,8 +131,14 @@ final class OrderController
     {
         $data = $request->validated();
 
+        $waive = (bool) ($data['waive_returns'] ?? false);
+        $token = (string) $request->headers->get(self::TOKEN_HEADER, '');
+        $customerId = $this->customerId($request);
+
         return response()->json(['data' => $this->presenter->detail(
-            $this->orders->confirmReceived($order, (string) $request->headers->get(self::TOKEN_HEADER, ''), (bool) ($data['waive_returns'] ?? false)),
+            $customerId !== null && $this->orders->show($order, $token) === null
+                ? $this->orders->confirmReceivedForCustomer($customerId, $order, $waive)
+                : $this->orders->confirmReceived($order, $token, $waive),
         )]);
     }
 
@@ -137,8 +146,35 @@ final class OrderController
     {
         $data = $request->validated();
 
+        $token = (string) $request->headers->get(self::TOKEN_HEADER, '');
+        $customerId = $this->customerId($request);
+
         return response()->json(['data' => $this->presenter->detail(
-            $this->orders->cancel($order, (string) $request->headers->get(self::TOKEN_HEADER, ''), $data['reason'] ?? '', $data['reason_code'] ?? null),
+            $customerId !== null && $this->orders->show($order, $token) === null
+                ? $this->orders->cancelForCustomer($customerId, $order, $data['reason'] ?? '', $data['reason_code'] ?? null)
+                : $this->orders->cancel($order, $token, $data['reason'] ?? '', $data['reason_code'] ?? null),
         )]);
+    }
+
+    /**
+     * Đơn theo `X-Vani-Order-Token`, hoặc của chính khách đăng nhập (Bearer / phiên cùng nguồn — 0.5.165, G38), như trang
+     * đơn Blade. Không có quyền → 404 (không lộ đơn tồn tại).
+     */
+    private function authorized(Request $request, string $order): OrderDetail
+    {
+        $token = (string) $request->headers->get(self::TOKEN_HEADER, '');
+        $detail = $token === '' ? null : $this->orders->show($order, $token);
+        $customerId = $this->customerId($request);
+        $detail ??= $customerId === null ? null : $this->orders->showForCustomer($customerId, $order);
+        abort_if($detail === null, 404, __('ordering::messages.not_found'));
+
+        return $detail;
+    }
+
+    private function customerId(Request $request): ?int
+    {
+        $customer = $request->attributes->get(CustomerSessions::REQUEST_ATTRIBUTE);
+
+        return $customer === null ? null : (int) $customer->id;
     }
 }
