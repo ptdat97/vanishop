@@ -37,7 +37,14 @@
                         }
                     },
                     "404": {
-                        "description": "Không có hoặc chưa xuất bản (lỗi theo error.v1 của Core: docs/api/schemas/integration/error.v1.json)"
+                        "description": "Không có hoặc chưa xuất bản",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -102,7 +109,14 @@
                         }
                     },
                     "422": {
-                        "description": "Tham số sai (lỗi theo error.v1 của Core: docs/api/schemas/integration/error.v1.json)"
+                        "description": "Tham số sai",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -133,7 +147,14 @@
                         }
                     },
                     "404": {
-                        "description": "Không có hoặc chưa xuất bản (lỗi theo error.v1 của Core: docs/api/schemas/integration/error.v1.json)"
+                        "description": "Không có hoặc chưa xuất bản",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
                     }
                 }
             }

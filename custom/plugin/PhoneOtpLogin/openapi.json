@@ -20,7 +20,9 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
-                                "required": ["phone"],
+                                "required": [
+                                    "phone"
+                                ],
                                 "properties": {
                                     "phone": {
                                         "type": "string",
@@ -43,10 +45,24 @@
                         }
                     },
                     "422": {
-                        "description": "Dữ liệu sai, SĐT không hợp lệ hoặc không có kênh gửi mã (lỗi theo error.v1 của Core: docs/api/schemas/integration/error.v1.json)"
+                        "description": "Dữ liệu sai, SĐT không hợp lệ hoặc không có kênh gửi mã",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
                     },
                     "429": {
-                        "description": "Yêu cầu mã quá nhiều lần (lỗi theo error.v1 của Core: docs/api/schemas/integration/error.v1.json)"
+                        "description": "Yêu cầu mã quá nhiều lần",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -60,7 +76,10 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
-                                "required": ["phone", "code"],
+                                "required": [
+                                    "phone",
+                                    "code"
+                                ],
                                 "properties": {
                                     "phone": {
                                         "type": "string",
@@ -71,8 +90,20 @@
                                         "maxLength": 10
                                     },
                                     "device": {
-                                        "type": ["string", "null"],
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
                                         "maxLength": 64
+                                    },
+                                    "cart_id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "minLength": 26,
+                                        "maxLength": 26,
+                                        "description": "Giỏ vãng lai cần gộp vào tài khoản (kèm header `X-Vani-Cart-Token`), như `/auth/login` của Core. Phản hồi có `meta.cart_id` = giỏ của khách sau khi gộp."
                                     }
                                 }
                             }
@@ -90,13 +121,48 @@
                             }
                         }
                     },
+                    "404": {
+                        "description": "Giỏ `cart_id` không tồn tại hoặc sai token",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
                     "422": {
-                        "description": "Mã sai hoặc hết hạn (lỗi theo error.v1 của Core: docs/api/schemas/integration/error.v1.json)"
+                        "description": "Mã sai hoặc hết hạn",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
                     },
                     "429": {
-                        "description": "Thử quá nhiều lần (lỗi theo error.v1 của Core: docs/api/schemas/integration/error.v1.json)"
+                        "description": "Thử quá nhiều lần",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
                     }
-                }
+                },
+                "parameters": [
+                    {
+                        "name": "X-Vani-Cart-Token",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Token của giỏ vãng lai `cart_id` (chỉ cần khi gửi `cart_id`)."
+                    }
+                ]
             }
         }
     }

@@ -70,10 +70,24 @@
                         }
                     },
                     "404": {
-                        "description": "Giỏ không tồn tại, sai token giỏ, hoặc không phải giỏ của khách đăng nhập (lỗi theo error.v1 của Core)."
+                        "description": "Giỏ không tồn tại, sai token giỏ, hoặc không phải giỏ của khách đăng nhập.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
                     },
                     "401": {
-                        "description": "Bearer sai hoặc hết hạn (lỗi theo error.v1 của Core)."
+                        "description": "Bearer sai hoặc hết hạn.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -94,7 +108,14 @@
                         }
                     },
                     "401": {
-                        "description": "Chưa đăng nhập (lỗi theo error.v1 của Core: docs/api/schemas/integration/error.v1.json)"
+                        "description": "Chưa đăng nhập",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
                     }
                 },
                 "security": [

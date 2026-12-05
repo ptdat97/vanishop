@@ -81,7 +81,14 @@
                         }
                     },
                     "422": {
-                        "description": "campaign_id không hợp lệ (lỗi error.v1 của Core)."
+                        "description": "campaign_id không hợp lệ (lỗi error.v1 của Core).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
                     }
                 }
             }

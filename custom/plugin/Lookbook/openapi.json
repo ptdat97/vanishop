@@ -74,7 +74,14 @@
                         }
                     },
                     "404": {
-                        "description": "Không có hoặc đang ẩn (lỗi theo error.v1 của Core: docs/api/schemas/integration/error.v1.json)"
+                        "description": "Không có hoặc đang ẩn",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
                     }
                 }
             }

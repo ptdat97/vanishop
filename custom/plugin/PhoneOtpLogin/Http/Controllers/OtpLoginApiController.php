@@ -6,15 +6,17 @@ namespace Plugin\PhoneOtpLogin\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Modules\Customer\Contracts\CustomerApiSignIn;
 use Modules\Customer\Contracts\PhoneOtpLogin;
 
 /**
  * Storefront API của plugin: gửi mã OTP tới SĐT, đổi mã lấy token Bearer (trả một lần trong `meta.token`, ADR-024). Lỗi
- * nghiệp vụ theo error.v1 của Core (`customer.otp_invalid`, `customer.otp_rate_limited`, `customer.phone_invalid`…).
+ * nghiệp vụ theo error.v1 của Core (`customer.otp_invalid`, `customer.otp_rate_limited`, `customer.phone_invalid`…). Gửi kèm
+ * `cart_id` + header `X-Vani-Cart-Token` để gộp giỏ vãng lai như `/auth/login` của Core (`CustomerApiSignIn`, G30).
  */
 final class OtpLoginApiController
 {
-    public function __construct(private readonly PhoneOtpLogin $otp) {}
+    public function __construct(private readonly PhoneOtpLogin $otp, private readonly CustomerApiSignIn $signIn) {}
 
     public function request(Request $request): JsonResponse
     {
@@ -29,9 +31,10 @@ final class OtpLoginApiController
             'phone' => ['required', 'string', 'max:20'],
             'code' => ['required', 'string', 'max:10'],
             'device' => ['nullable', 'string', 'max:64'],
+            'cart_id' => ['nullable', 'string', 'size:26'],
         ]);
         $session = $this->otp->login($data['phone'], $data['code'], $data['device'] ?? null);
 
-        return response()->json(['data' => $session['customer']->toArray(), 'meta' => ['token' => $session['token'], 'token_type' => 'Bearer']]);
+        return response()->json($this->signIn->signIn($request, $session['customer'], $session['token'], $data['cart_id'] ?? null));
     }
 }
