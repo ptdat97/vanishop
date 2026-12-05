@@ -1,0 +1,36 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Khối trang chủ extras_product_tabs",
+    "description": "Sản phẩm theo tab; tab không có sản phẩm bị bỏ.",
+    "type": "object",
+    "required": [
+        "title",
+        "tabs"
+    ],
+    "properties": {
+        "title": {
+            "type": "string"
+        },
+        "tabs": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "label",
+                    "products"
+                ],
+                "properties": {
+                    "label": {
+                        "type": "string"
+                    },
+                    "products": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "../../../../../docs/api/schemas/storefront/product-card.v1.json"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

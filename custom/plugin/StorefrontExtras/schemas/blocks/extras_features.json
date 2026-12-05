@@ -1,0 +1,38 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Khối trang chủ extras_features",
+    "description": "Dải cam kết (icon + tiêu đề).",
+    "type": "object",
+    "required": [
+        "items"
+    ],
+    "properties": {
+        "items": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "icon",
+                    "icon_path",
+                    "title",
+                    "text"
+                ],
+                "properties": {
+                    "icon": {
+                        "type": "string"
+                    },
+                    "icon_path": {
+                        "type": "string",
+                        "description": "Thuộc tính `d` của path SVG 24×24."
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "text": {
+                        "type": "string"
+                    }
+                }
+            }
+        }
+    }
+}

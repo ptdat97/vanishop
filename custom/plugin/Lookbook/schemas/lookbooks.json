@@ -10,34 +10,7 @@
         "data": {
             "type": "array",
             "items": {
-                "type": "object",
-                "required": [
-                    "slug",
-                    "name",
-                    "cover_url",
-                    "url",
-                    "images_count"
-                ],
-                "properties": {
-                    "slug": {
-                        "type": "string"
-                    },
-                    "name": {
-                        "type": "string"
-                    },
-                    "cover_url": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "url": {
-                        "type": "string"
-                    },
-                    "images_count": {
-                        "type": "integer"
-                    }
-                }
+                "$ref": "lookbook-summary.json"
             }
         },
         "meta": {

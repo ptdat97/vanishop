@@ -1,0 +1,21 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Khối trang chủ lookbook_latest",
+    "description": "Lookbook mới nhất (`GET /pages/home`, G15).",
+    "type": "object",
+    "required": [
+        "title",
+        "lookbooks"
+    ],
+    "properties": {
+        "title": {
+            "type": "string"
+        },
+        "lookbooks": {
+            "type": "array",
+            "items": {
+                "$ref": "../lookbook-summary.json"
+            }
+        }
+    }
+}

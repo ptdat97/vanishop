@@ -1,0 +1,21 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Khối trang chủ cms_latest_posts",
+    "description": "Bài viết mới nhất (`GET /pages/home`, G15).",
+    "type": "object",
+    "required": [
+        "title",
+        "posts"
+    ],
+    "properties": {
+        "title": {
+            "type": "string"
+        },
+        "posts": {
+            "type": "array",
+            "items": {
+                "$ref": "../post-summary.json"
+            }
+        }
+    }
+}

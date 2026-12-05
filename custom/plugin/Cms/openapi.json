@@ -237,5 +237,12 @@
                 }
             }
         }
+    },
+    "components": {
+        "schemas": {
+            "block.cms_latest_posts": {
+                "$ref": "schemas/blocks/cms_latest_posts.json"
+            }
+        }
     }
 }

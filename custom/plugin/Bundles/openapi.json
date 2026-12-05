@@ -66,5 +66,12 @@
                 }
             }
         }
+    },
+    "components": {
+        "schemas": {
+            "block.bundle": {
+                "$ref": "schemas/blocks/bundle.json"
+            }
+        }
     }
 }

@@ -1,0 +1,32 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Lookbook (tóm tắt)",
+    "type": "object",
+    "required": [
+        "slug",
+        "name",
+        "cover_url",
+        "url",
+        "images_count"
+    ],
+    "properties": {
+        "slug": {
+            "type": "string"
+        },
+        "name": {
+            "type": "string"
+        },
+        "cover_url": {
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "url": {
+            "type": "string"
+        },
+        "images_count": {
+            "type": "integer"
+        }
+    }
+}

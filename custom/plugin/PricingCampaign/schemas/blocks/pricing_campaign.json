@@ -1,0 +1,30 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Khối trang chủ pricing_campaign",
+    "description": "Một chiến dịch giá (`GET /pages/home`, G15). `campaign` null khi chiến dịch đã chọn không còn chạy/sắp chạy.",
+    "type": "object",
+    "required": [
+        "title",
+        "campaign",
+        "scriptSrc"
+    ],
+    "properties": {
+        "title": {
+            "type": "string"
+        },
+        "campaign": {
+            "anyOf": [
+                {
+                    "$ref": "../campaign.json"
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
+        "scriptSrc": {
+            "type": "string",
+            "description": "Script đếm ngược của theme Blade; client headless không cần."
+        }
+    }
+}

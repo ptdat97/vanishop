@@ -1,0 +1,30 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Khối trang chủ bundle",
+    "description": "Một combo (`GET /pages/home`, G15). `bundle` null khi combo không còn.",
+    "type": "object",
+    "required": [
+        "title",
+        "bundle",
+        "scriptSrc"
+    ],
+    "properties": {
+        "title": {
+            "type": "string"
+        },
+        "bundle": {
+            "anyOf": [
+                {
+                    "$ref": "../bundle.json"
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
+        "scriptSrc": {
+            "type": "string",
+            "description": "Script chọn biến thể của theme Blade; client headless không cần."
+        }
+    }
+}

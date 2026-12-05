@@ -1,0 +1,79 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Khối trang chủ extras_video_hero",
+    "description": "Video đầu trang.",
+    "type": "object",
+    "required": [
+        "video",
+        "videoMobile",
+        "poster",
+        "title",
+        "text",
+        "ctaLabel",
+        "ctaUrl",
+        "autoplay",
+        "loop"
+    ],
+    "properties": {
+        "video": {
+            "type": "object",
+            "required": [
+                "src",
+                "type"
+            ],
+            "properties": {
+                "src": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string",
+                    "description": "MIME, vd. video/mp4."
+                }
+            }
+        },
+        "videoMobile": {
+            "anyOf": [
+                {
+                    "type": "object",
+                    "required": [
+                        "src",
+                        "type"
+                    ],
+                    "properties": {
+                        "src": {
+                            "type": "string"
+                        },
+                        "type": {
+                            "type": "string",
+                            "description": "MIME, vd. video/mp4."
+                        }
+                    }
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
+        "poster": {
+            "type": "string"
+        },
+        "title": {
+            "type": "string"
+        },
+        "text": {
+            "type": "string"
+        },
+        "ctaLabel": {
+            "type": "string"
+        },
+        "ctaUrl": {
+            "type": "string"
+        },
+        "autoplay": {
+            "type": "boolean"
+        },
+        "loop": {
+            "type": "boolean"
+        }
+    }
+}

@@ -1,0 +1,21 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Khối trang chủ extras_bestsellers",
+    "description": "Sản phẩm bán chạy (bù bằng hàng mới khi thiếu).",
+    "type": "object",
+    "required": [
+        "title",
+        "products"
+    ],
+    "properties": {
+        "title": {
+            "type": "string"
+        },
+        "products": {
+            "type": "array",
+            "items": {
+                "$ref": "../../../../../docs/api/schemas/storefront/product-card.v1.json"
+            }
+        }
+    }
+}

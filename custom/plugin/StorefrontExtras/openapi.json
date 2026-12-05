@@ -1,0 +1,40 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "vani.storefront-extras — Storefront API",
+        "version": "1.9.5",
+        "description": "Plugin không có route Storefront API riêng; tệp này công bố schema dữ liệu các khối trang chủ (`GET /pages/home` của Core) — `components.schemas[\"block.<type>\"]`, kiểm bằng Modules\\Storefront\\Testing\\StorefrontBlockContract (G15)."
+    },
+    "paths": {},
+    "components": {
+        "schemas": {
+            "block.extras_banner_grid": {
+                "$ref": "schemas/blocks/extras_banner_grid.json"
+            },
+            "block.extras_bestsellers": {
+                "$ref": "schemas/blocks/extras_bestsellers.json"
+            },
+            "block.extras_category_grid": {
+                "$ref": "schemas/blocks/extras_category_grid.json"
+            },
+            "block.extras_featured_collection": {
+                "$ref": "schemas/blocks/extras_featured_collection.json"
+            },
+            "block.extras_features": {
+                "$ref": "schemas/blocks/extras_features.json"
+            },
+            "block.extras_markdown": {
+                "$ref": "schemas/blocks/extras_markdown.json"
+            },
+            "block.extras_product_tabs": {
+                "$ref": "schemas/blocks/extras_product_tabs.json"
+            },
+            "block.extras_slideshow": {
+                "$ref": "schemas/blocks/extras_slideshow.json"
+            },
+            "block.extras_video_hero": {
+                "$ref": "schemas/blocks/extras_video_hero.json"
+            }
+        }
+    }
+}

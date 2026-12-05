@@ -113,5 +113,12 @@
                 }
             }
         }
+    },
+    "components": {
+        "schemas": {
+            "block.pricing_campaign": {
+                "$ref": "schemas/blocks/pricing_campaign.json"
+            }
+        }
     }
 }

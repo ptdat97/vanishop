@@ -1,0 +1,76 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Khối trang chủ extras_featured_collection",
+    "description": "Bộ sưu tập nổi bật; `url` null và `products` rỗng khi bộ sưu tập không còn.",
+    "type": "object",
+    "required": [
+        "title",
+        "url",
+        "description",
+        "image",
+        "alt",
+        "products"
+    ],
+    "properties": {
+        "title": {
+            "type": "string"
+        },
+        "url": {
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "description": {
+            "type": "string"
+        },
+        "image": {
+            "anyOf": [
+                {
+                    "type": "object",
+                    "required": [
+                        "url",
+                        "srcset",
+                        "width",
+                        "height"
+                    ],
+                    "properties": {
+                        "url": {
+                            "type": "string"
+                        },
+                        "srcset": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "width": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ]
+                        },
+                        "height": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "type": "null"
+                }
+            ]
+        },
+        "alt": {
+            "type": "string"
+        },
+        "products": {
+            "type": "array",
+            "items": {
+                "$ref": "../../../../../docs/api/schemas/storefront/product-card.v1.json"
+            }
+        }
+    }
+}

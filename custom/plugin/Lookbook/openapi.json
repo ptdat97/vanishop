@@ -106,5 +106,12 @@
                 }
             }
         }
+    },
+    "components": {
+        "schemas": {
+            "block.lookbook_latest": {
+                "$ref": "schemas/blocks/lookbook_latest.json"
+            }
+        }
     }
 }

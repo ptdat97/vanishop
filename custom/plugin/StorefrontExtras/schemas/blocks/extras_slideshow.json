@@ -1,0 +1,54 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Khối trang chủ extras_slideshow",
+    "description": "Trình chiếu ảnh.",
+    "type": "object",
+    "required": [
+        "slides",
+        "multiple",
+        "interval"
+    ],
+    "properties": {
+        "slides": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "image",
+                    "srcset",
+                    "title",
+                    "text",
+                    "link",
+                    "label"
+                ],
+                "properties": {
+                    "image": {
+                        "type": "string"
+                    },
+                    "srcset": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "link": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "multiple": {
+            "type": "boolean"
+        },
+        "interval": {
+            "type": "integer",
+            "description": "Giây giữa hai slide (0–30)."
+        }
+    }
+}

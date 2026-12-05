@@ -1,0 +1,70 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Khối trang chủ extras_banner_grid",
+    "description": "Lưới banner 1–4 ô.",
+    "type": "object",
+    "required": [
+        "layout",
+        "cells"
+    ],
+    "properties": {
+        "layout": {
+            "type": "integer",
+            "enum": [
+                1,
+                2,
+                3,
+                4
+            ]
+        },
+        "cells": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "image",
+                    "srcset",
+                    "title",
+                    "link",
+                    "href",
+                    "wide",
+                    "image_layout"
+                ],
+                "properties": {
+                    "image": {
+                        "type": "string",
+                        "description": "URL ảnh từ Thư viện ảnh."
+                    },
+                    "srcset": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "link": {
+                        "type": "string",
+                        "description": "Đường dẫn an toàn (nội bộ hoặc http(s)); rỗng khi không có."
+                    },
+                    "href": {
+                        "type": "string",
+                        "description": "`link`, hoặc `#` khi rỗng."
+                    },
+                    "wide": {
+                        "type": "boolean",
+                        "description": "Ô rộng cả khung."
+                    },
+                    "image_layout": {
+                        "type": "array",
+                        "description": "[khung px, cột desktop, cột mobile] cho thuộc tính `sizes`.",
+                        "items": {
+                            "type": "integer"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

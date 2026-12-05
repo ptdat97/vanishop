@@ -8,7 +8,7 @@
         "vi": "Khối trang chủ: bán chạy, video hero, trình chiếu, lưới banner, sản phẩm theo tab, biểu tượng + chữ, nội dung Markdown.",
         "en": "Home page blocks: bestsellers, video hero, slideshow, banner grid, product tabs, icon features and Markdown content."
     },
-    "version": "1.9.4",
+    "version": "1.9.5",
     "kind": "feature",
     "provider": "Plugin\\StorefrontExtras\\StorefrontExtrasServiceProvider",
     "requires": {
