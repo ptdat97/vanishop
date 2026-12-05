@@ -27,6 +27,7 @@ return [
     'social_email_required' => 'Tài khoản này chưa có email đã xác minh. Vui lòng đăng ký bằng email.',
     'registration_link_invalid' => 'Link xác minh không đúng hoặc đã hết hạn. Vui lòng đăng ký lại.',
     'email_link_invalid' => 'Link xác minh email không đúng hoặc đã hết hạn. Vào Hồ sơ để gửi lại link.',
+    'unsubscribe_invalid' => 'Link huỷ nhận tin không đúng. Vào Hồ sơ để tắt nhận ưu đãi qua email.',
     'email_verification_sent' => 'Đã gửi link xác minh tới :email. Vui lòng kiểm tra hộp thư.',
     'email_verified' => 'Đã xác minh email.',
     'email_already_verified' => 'Email đã được xác minh, hoặc tài khoản chưa có email.',

@@ -27,13 +27,16 @@ final class AccountPageRegistry implements AccountPages
     }
 
     /**
-     * @return list<array{key: string, label: string, url: string}>
+     * @return list<array{key: string, plugin: string, page: string, label: string, order: int, url: string}>
      */
     public function active(): array
     {
         $pages = array_filter($this->pages, fn (array $page): bool => ($this->activation)()->isActive($page['plugin']) && app('router')->has($page['route']));
         usort($pages, fn (array $a, array $b): int => [$a['order'], $a['label']] <=> [$b['order'], $b['label']]);
 
-        return array_map(fn (array $page): array => ['key' => "{$page['plugin']}:{$page['key']}", 'label' => $page['label'], 'url' => route($page['route'])], $pages);
+        return array_map(fn (array $page): array => [
+            'key' => "{$page['plugin']}:{$page['key']}", 'plugin' => $page['plugin'], 'page' => $page['key'],
+            'label' => $page['label'], 'order' => $page['order'], 'url' => route($page['route']),
+        ], array_values($pages));
     }
 }

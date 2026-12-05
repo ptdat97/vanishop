@@ -12,6 +12,7 @@ use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Application\AuthService;
 use Modules\Customer\Application\CustomerSegmentService;
 use Modules\Customer\Contracts\AuthProvider;
+use Modules\Customer\Contracts\CustomerAccounts;
 use Modules\Customer\Persistence\Models\CustomerGroup;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as Cu;
 use Modules\Customer\Tests\Feature\Fixtures\FakeAuthProvider;
@@ -421,6 +422,15 @@ it('giá thành viên: map prices theo variant và products theo sản phẩm c�
     $prices = assertStorefrontContract($this->getJson("{$this->api}/me/prices?variant_ids[]={$this->s->id}&product_ids[]={$productId}", Cu::auth($token))->assertOk(), '/me/prices', 'GET');
     expect($prices->json("data.prices.{$this->s->id}.amount"))->toBe(250_000)
         ->and($prices->json("data.products.{$productId}.min.formatted"))->toBeString();
+});
+
+it('huỷ nhận tin bằng token trong link email khớp schema (G34)', function () {
+    config(['vanishop.customer.email_auth.unsubscribe_url' => 'https://shop.example/huy-nhan-tin/{token}']);
+    $url = app(CustomerAccounts::class)->unsubscribeUrl(Cu::account()->id, 'email');
+    $token = rawurldecode(substr($url, strlen('https://shop.example/huy-nhan-tin/')));
+
+    assertStorefrontContract($this->postJson("{$this->api}/auth/unsubscribe", ['token' => $token])->assertOk(), '/auth/unsubscribe', 'POST');
+    assertStorefrontContract($this->postJson("{$this->api}/auth/unsubscribe", ['token' => 'sai'])->assertStatus(422), '/auth/unsubscribe', 'POST');
 });
 
 it('quên mật khẩu → link email → đặt mật khẩu mới khớp schema', function () {

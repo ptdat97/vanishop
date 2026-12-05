@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.163 — 2026-12-05 · Extension API 1.74.0 (không đổi)
+
+Storefront ngoài dựng được menu tài khoản có mục của plugin (G3) và nhận link huỷ nhận tin về giao diện của mình (G34). Do `vanishop-nextjs` phát hiện, Owner duyệt 2026-12-05.
+
+- Storefront API (G3): `GET /store` thêm `account_pages[{plugin, key, label, order}]` — mục `accountPage()` của plugin đang bật, nhãn theo ngôn ngữ của request, không có URL Blade. Dữ liệu của trang lấy qua API `/x/<plugin>` sẵn có.
+- `AccountPages::active()` trả thêm `plugin`, `page`, `order` (giữ `key`, `label`, `url`).
+- Mới (G34): cấu hình `vanishop.customer.email_auth.unsubscribe_url` (`VANI_CUSTOMER_UNSUBSCRIBE_URL`, có `{token}`) — link huỷ nhận tin trong email marketing trỏ về storefront ngoài; trống → trang Blade có chữ ký như trước (link cũ vẫn dùng được). `POST /auth/unsubscribe {token}` → `200 {channel}`, token sai → `422 customer.unsubscribe_invalid`; không đăng nhập, rate limit như `/auth/*`. `CustomerAccounts::unsubscribeByToken()`. Token không hết hạn; đổi `APP_KEY` thì link dạng token cũ hết dùng.
+- **Plugin cần cập nhật**: không.
+
 ## 0.5.162 — 2026-12-05 · Extension API 1.74.0
 
 Đăng nhập mạng xã hội và giá thành viên có schema đầy đủ (G32, G33); giỏ gửi kèm đăng nhập được kiểm trước khi tạo phiên; máy chủ storefront ngoài có hạn mức request riêng (G23). Do `vanishop-nextjs` phát hiện, Owner duyệt 2026-12-05.

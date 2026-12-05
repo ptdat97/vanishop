@@ -11,7 +11,8 @@
         "popular_searches",
         "menu_locations",
         "theme",
-        "plugins"
+        "plugins",
+        "account_pages"
     ],
     "properties": {
         "name": {
@@ -152,6 +153,37 @@
             "additionalProperties": {
                 "type": "object",
                 "additionalProperties": true
+            }
+        },
+        "account_pages": {
+            "type": "array",
+            "description": "Mục plugin thêm vào menu tài khoản khách (`accountPage()` của plugin đang bật), theo `order` rồi nhãn (0.5.163, G3). Storefront ngoài hiện mục cho plugin nó hỗ trợ, dữ liệu lấy qua API `/x/<plugin>`; plugin lạ thì bỏ qua.",
+            "items": {
+                "type": "object",
+                "required": [
+                    "plugin",
+                    "key",
+                    "label",
+                    "order"
+                ],
+                "properties": {
+                    "plugin": {
+                        "type": "string",
+                        "description": "Id plugin (vd. `vani.wishlist`)."
+                    },
+                    "key": {
+                        "type": "string",
+                        "description": "Khoá trang trong plugin (vd. `wishlist`)."
+                    },
+                    "label": {
+                        "type": "string",
+                        "description": "Nhãn theo ngôn ngữ của request."
+                    },
+                    "order": {
+                        "type": "integer",
+                        "description": "Thứ tự (nhỏ trước)."
+                    }
+                }
             }
         }
     },

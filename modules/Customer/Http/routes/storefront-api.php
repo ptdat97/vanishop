@@ -13,6 +13,7 @@ Route::middleware('throttle:vani-customer-auth')->group(function () {
     Route::post('auth/login', [AuthController::class, 'login'])->name('auth.login');
     Route::post('auth/password/forgot', [AuthController::class, 'forgotPassword'])->name('auth.password.forgot');
     Route::post('auth/password/reset', [AuthController::class, 'resetPassword'])->name('auth.password.reset');
+    Route::post('auth/unsubscribe', [AuthController::class, 'unsubscribe'])->name('auth.unsubscribe');
     Route::get('auth/social', [AuthController::class, 'socialProviders'])->name('auth.social.index');
     Route::post('auth/social/{provider}/start', [AuthController::class, 'socialStart'])->where('provider', '[a-z0-9_.-]+')->name('auth.social.start');
     Route::post('auth/social/{provider}/complete', [AuthController::class, 'socialComplete'])->where('provider', '[a-z0-9_.-]+')->name('auth.social.complete');

@@ -2442,6 +2442,60 @@
                 }
             }
         },
+        "/auth/unsubscribe": {
+            "post": {
+                "tags": [
+                    "Tài khoản"
+                ],
+                "summary": "Huỷ nhận tin marketing bằng token trong link email — không đăng nhập",
+                "description": "Body `token` lấy từ link `VANI_CUSTOMER_UNSUBSCRIBE_URL` (`{token}`) trong email marketing; không hết hạn. Client hỏi lại khách trước khi gọi (trình quét link của hộp thư không được tự huỷ). Token sai → 422 `customer.unsubscribe_invalid` (0.5.163, G34).",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Locale"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Source"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "token"
+                                ],
+                                "properties": {
+                                    "token": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Đã huỷ nhận tin của kênh.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../schemas/storefront/responses/unsubscribed.json"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    }
+                }
+            }
+        },
         "/auth/email/verify": {
             "post": {
                 "tags": ["Tài khoản"],

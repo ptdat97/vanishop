@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Storefront\Application;
 
+use Modules\Extension\Contracts\AccountPages;
 use Modules\Extension\Contracts\PluginDirectory;
 use Modules\Shared\Support\MoneyFormatter;
 use Modules\Shared\Support\StoreLocale;
@@ -24,6 +25,7 @@ final class StoreProfile
         private readonly PriceVisibility $prices,
         private readonly MoneyFormatter $money,
         private readonly PluginDirectory $plugins,
+        private readonly AccountPages $accountPages,
     ) {}
 
     /**
@@ -36,7 +38,8 @@ final class StoreProfile
      *     popular_searches: list<string>,
      *     menu_locations: list<array{code: string, label: string, depth: int}>,
      *     theme: array{settings: array<string, array<string, mixed>>},
-     *     plugins: object
+     *     plugins: object,
+     *     account_pages: list<array{plugin: string, key: string, label: string, order: int}>
      * }
      */
     public function present(string $locale): array
@@ -60,6 +63,8 @@ final class StoreProfile
             'theme' => ['settings' => $this->themeSettings->values($locale)],
             // Plugin đang bật có mặt trên storefront → cài đặt công khai (G19): storefront ngoài biết tính năng nào đang bật.
             'plugins' => (object) array_map(fn (array $settings): object => (object) $settings, $this->plugins->storefrontFeatures()),
+            // Mục plugin thêm vào menu tài khoản (G3): storefront ngoài hiện đúng nhãn/thứ tự, dữ liệu lấy qua API `/x/<plugin>`.
+            'account_pages' => array_map(fn (array $page): array => ['plugin' => $page['plugin'], 'key' => $page['page'], 'label' => (string) __($page['label']), 'order' => $page['order']], $this->accountPages->active()),
         ];
     }
 

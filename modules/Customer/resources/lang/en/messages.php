@@ -27,6 +27,7 @@ return [
     'social_email_required' => 'This account has no verified email. Please sign up with your email.',
     'registration_link_invalid' => 'The verification link is invalid or has expired. Please sign up again.',
     'email_link_invalid' => 'The email verification link is invalid or has expired. Open your profile to send a new link.',
+    'unsubscribe_invalid' => 'The unsubscribe link is invalid. Open your profile to turn off marketing emails.',
     'email_verification_sent' => 'We sent a verification link to :email. Please check your inbox.',
     'email_verified' => 'Your email has been verified.',
     'email_already_verified' => 'Your email is already verified, or your account has no email.',

@@ -85,6 +85,23 @@ it('link huỷ nhận tin: có chữ ký, mở link chỉ hỏi lại, bấm nú
     expect(($this->consent)($customer->id))->toBeFalse()->and(($this->source)($customer->id))->toBe('unsubscribe_link');
 });
 
+it('G34: VANI_CUSTOMER_UNSUBSCRIBE_URL → link về storefront ngoài kèm token; POST /auth/unsubscribe huỷ đúng kênh, token sửa → 422', function () {
+    config(['vanishop.customer.email_auth.unsubscribe_url' => 'https://shop.example/huy-nhan-tin/{token}']);
+    $customer = H::account('0912345678');
+    $accounts = app(CustomerAccounts::class);
+    $accounts->setMarketingConsent($customer->id, 'email', true, 'test');
+    $url = $accounts->unsubscribeUrl($customer->id, 'email');
+    expect($url)->toStartWith('https://shop.example/huy-nhan-tin/');
+    $token = rawurldecode(substr($url, strlen('https://shop.example/huy-nhan-tin/')));
+
+    $this->postJson('/api/storefront/v1/auth/unsubscribe', ['token' => str_replace('.email.', '.sms.', $token)])
+        ->assertStatus(422)->assertJsonPath('error.code', 'customer.unsubscribe_invalid');
+    expect(($this->consent)($customer->id))->toBeTrue();
+
+    $this->postJson('/api/storefront/v1/auth/unsubscribe', ['token' => $token])->assertOk()->assertJsonPath('data.channel', 'email');
+    expect(($this->consent)($customer->id))->toBeFalse()->and(($this->source)($customer->id))->toBe('unsubscribe_link');
+});
+
 it('email marketing luôn có link huỷ (mẫu không đặt thì Core tự thêm); tin giao dịch không có', function () {
     $customer = H::account('0912345678');
     app(CustomerAccounts::class)->setMarketingConsent($customer->id, 'email', true, 'test');

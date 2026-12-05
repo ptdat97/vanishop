@@ -85,6 +85,12 @@ final class CustomerRejected extends BusinessRuleViolation
         return new self(__('customer::messages.email_link_invalid'), 'customer.email_link_invalid', 422);
     }
 
+    /** Link huỷ nhận tin sai (0.5.163, G34). */
+    public static function unsubscribeInvalid(): self
+    {
+        return new self(__('customer::messages.unsubscribe_invalid'), 'customer.unsubscribe_invalid', 422);
+    }
+
     /** Link đặt lại mật khẩu sai hoặc hết hạn. */
     public static function passwordResetInvalid(): self
     {

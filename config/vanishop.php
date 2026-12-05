@@ -6,7 +6,7 @@ return [
     /*
     | Phiên bản Core — plugin khai báo "requires.vanishop" dựa trên giá trị này (semver).
     */
-    'version' => '0.5.162',
+    'version' => '0.5.163',
 
     /*
     | Version API cho plugin (ADR-048) — tách khỏi version Core: chỉ tăng khi bề mặt trong plugin-api.snapshot đổi
@@ -460,6 +460,8 @@ return [
             'reset_url' => env('VANI_CUSTOMER_RESET_URL'),
             // Xác minh email sau khi đổi/thêm email trong hồ sơ (0.5.32).
             'verify_email_url' => env('VANI_CUSTOMER_VERIFY_EMAIL_URL'),
+            // Link huỷ nhận tin marketing (0.5.163, G34): `{token}` được thay; trống = trang Blade có chữ ký như trước.
+            'unsubscribe_url' => env('VANI_CUSTOMER_UNSUBSCRIBE_URL'),
         ],
         // OTP: khung gửi mã (OtpSender) dùng bởi plugin đăng nhập OTP (`vani.phone-otp-login`).
         'otp' => [

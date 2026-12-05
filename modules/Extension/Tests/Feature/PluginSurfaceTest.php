@@ -6,6 +6,7 @@ use Modules\Extension\Application\Hooks\HookRegistry;
 use Modules\Extension\Application\Plugins\PluginDoctor;
 use Modules\Extension\Application\Plugins\PluginLoader;
 use Modules\Extension\Application\Plugins\PluginManager;
+use Modules\Extension\Contracts\AccountPages;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Extension\Contracts\Data\HealthStatus;
 use Modules\Extension\Contracts\Extensions;
@@ -110,6 +111,20 @@ it('G19: GET /store → plugins chỉ gồm plugin đang bật có mặt trên s
 
     app(PluginManager::class)->disable('fixture.storefront');
     expect($this->getJson('/api/storefront/v1/store')->json('data.plugins'))->toBe([]);
+});
+
+it('G3: GET /store → account_pages = mục tài khoản của plugin đang bật (nhãn đã dịch, thứ tự), không lộ route Blade', function () {
+    FixturePlugins::install(['Storefront' => ['id' => 'fixture.storefront', 'provider' => StorefrontFeaturePluginProvider::class]]);
+    app(CurrentContext::class)->set(ContextScope::system('test'));
+    app(PluginManager::class)->install('fixture.storefront');
+    app(PluginManager::class)->enable('fixture.storefront');
+    app(AccountPages::class)->add('fixture.storefront', 'diem', 'storefront::labels.account_orders', 'storefront.account.orders', 10);
+
+    $pages = $this->getJson('/api/storefront/v1/store')->assertOk()->json('data.account_pages');
+    expect($pages)->toBe([['plugin' => 'fixture.storefront', 'key' => 'diem', 'label' => __('storefront::labels.account_orders'), 'order' => 10]]);
+
+    app(PluginManager::class)->disable('fixture.storefront');
+    expect($this->getJson('/api/storefront/v1/store')->json('data.account_pages'))->toBe([]);
 });
 
 it('G25: trường checkout chỉ nhận kiểu nhập được, khoá không trùng', function () {

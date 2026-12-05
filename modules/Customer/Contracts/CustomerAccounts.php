@@ -82,8 +82,9 @@ interface CustomerAccounts
     public function setMarketingConsent(int $customerId, string $channel, bool $granted, string $source, ?string $ip = null): void;
 
     /**
-     * Link huỷ nhận tin marketing của kênh, đặt trong mọi tin marketing (Nghị định 91/2020). Link có chữ ký, không hết hạn,
-     * dùng mã công khai của khách; mở link là huỷ ngay, không cần đăng nhập.
+     * Link huỷ nhận tin marketing của kênh, đặt trong mọi tin marketing (Nghị định 91/2020). Không hết hạn, không cần đăng
+     * nhập. `vanishop.customer.email_auth.unsubscribe_url` có `{token}` → link về storefront ngoài, client gọi
+     * `POST /auth/unsubscribe` (0.5.163, G34); trống → trang Blade có chữ ký (GET hỏi lại, POST mới huỷ).
      */
     public function unsubscribeUrl(int $customerId, string $channel): string;
 
@@ -91,4 +92,11 @@ interface CustomerAccounts
      * Huỷ đồng ý theo link trong email (đã kiểm chữ ký ở route). Khách không tồn tại → false.
      */
     public function unsubscribe(string $customerPublicId, string $channel, ?string $ip = null): bool;
+
+    /**
+     * Huỷ đồng ý theo token trong link (0.5.163, G34). Trả kênh đã huỷ.
+     *
+     * @throws CustomerRejected `customer.unsubscribe_invalid` (422) khi token sai hoặc khách không còn
+     */
+    public function unsubscribeByToken(string $token, ?string $ip = null): string;
 }

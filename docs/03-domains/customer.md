@@ -58,7 +58,7 @@ interface OtpSender
 }
 ```
 
-- Email + mật khẩu: sai 5 lần/phút theo email + IP → `customer.too_many_attempts`; link xác minh hiệu lực 24 giờ, link đặt lại mật khẩu 60 phút, tối đa 3 email mỗi địa chỉ trong 10 phút (`vanishop.customer.email_auth.*`). Quên mật khẩu không báo email có phải tài khoản. Frontend headless đặt `VANI_CUSTOMER_VERIFY_URL` / `VANI_CUSTOMER_RESET_URL` (có `{token}`) để link trong email trỏ về app riêng.
+- Email + mật khẩu: sai 5 lần/phút theo email + IP → `customer.too_many_attempts`; link xác minh hiệu lực 24 giờ, link đặt lại mật khẩu 60 phút, tối đa 3 email mỗi địa chỉ trong 10 phút (`vanishop.customer.email_auth.*`). Quên mật khẩu không báo email có phải tài khoản. Frontend headless đặt `VANI_CUSTOMER_VERIFY_URL` / `VANI_CUSTOMER_RESET_URL` (có `{token}`) để link trong email trỏ về app riêng. Link huỷ nhận tin marketing cũng vậy: `VANI_CUSTOMER_UNSUBSCRIBE_URL` (có `{token}`, client gọi `POST /auth/unsubscribe`; 0.5.163). Trống → trang Blade có chữ ký.
 - OTP (plugin `vani.phone-otp-login`): 6 số, TTL 5 phút, tối đa 5 lần thử (cấu hình `vanishop.customer.otp.ttl|max_attempts`); giới hạn tần suất theo SĐT + IP (chống SMS pumping, [security](../15-security/security.md)).
 - Web storefront dùng session cookie; Storefront API dùng Customer Bearer token (`customer_tokens`, [ADR-024](../19-adr/ADR-024-customer-api-token.md)).
 

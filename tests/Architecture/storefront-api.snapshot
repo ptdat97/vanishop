@@ -1,4 +1,4 @@
-Storefront API v1 — VaniShop 0.5.162
+Storefront API v1 — VaniShop 0.5.163
 GET /address/provinces security[]
   200
     $: object
@@ -372,6 +372,25 @@ POST /auth/social/{provider}/start security[]
     $.error.correlation_id: string|null optional
     $.error.details: object|array optional
     $.error.message: string
+  422
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  429
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+POST /auth/unsubscribe security[]
+  200
+    $: object
+    $.data: object
+    $.data.channel: string
   422
     $: object closed
     $.error: object closed
@@ -4744,6 +4763,12 @@ GET /store security[none,customerBearer,firstPartySession]
   200
     $: object
     $.data: object
+    $.data.account_pages: array
+    $.data.account_pages[]: object
+    $.data.account_pages[].key: string
+    $.data.account_pages[].label: string
+    $.data.account_pages[].order: integer
+    $.data.account_pages[].plugin: string
     $.data.currency: object
     $.data.currency.compact_units: array
     $.data.currency.compact_units[]: string

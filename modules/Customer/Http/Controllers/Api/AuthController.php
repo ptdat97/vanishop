@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Customer\Application\AuthService;
 use Modules\Customer\Application\SocialLogin;
+use Modules\Customer\Contracts\CustomerAccounts;
 use Modules\Customer\Contracts\CustomerApiSignIn;
 use Modules\Customer\Contracts\CustomerRejected;
 use Modules\Customer\Contracts\CustomerSessions;
@@ -115,6 +116,17 @@ final class AuthController
         $this->auth->resetPassword($data['token'], $data['password']);
 
         return response()->json(null, 204);
+    }
+
+    /**
+     * Huỷ nhận tin marketing bằng token trong link email (0.5.163, G34) — không cần đăng nhập. Client hỏi lại khách trước khi
+     * gọi (trình quét link của hộp thư không được tự huỷ).
+     */
+    public function unsubscribe(Request $request, CustomerAccounts $accounts): JsonResponse
+    {
+        $data = $request->validate(['token' => ['required', 'string', 'max:200']]);
+
+        return response()->json(['data' => ['channel' => $accounts->unsubscribeByToken($data['token'], (string) $request->ip())]]);
     }
 
     /**

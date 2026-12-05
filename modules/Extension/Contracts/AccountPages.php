@@ -12,7 +12,10 @@ interface AccountPages
     public function add(string $plugin, string $key, string $label, string $route, int $order = 500): void;
 
     /**
-     * @return list<array{key: string, label: string, url: string}>
+     * Mục của plugin đang bật, theo `order` rồi nhãn. `key` = `<plugin>:<page>`; `label` là khoá dịch như plugin khai báo;
+     * `url` là route Blade. `plugin`, `page`, `order` từ 0.5.163 (G3: `GET /store` → `account_pages`).
+     *
+     * @return list<array{key: string, plugin: string, page: string, label: string, order: int, url: string}>
      */
     public function active(): array;
 }

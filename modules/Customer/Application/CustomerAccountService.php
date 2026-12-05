@@ -6,6 +6,7 @@ namespace Modules\Customer\Application;
 
 use Illuminate\Support\Facades\URL;
 use Modules\Customer\Contracts\CustomerAccounts;
+use Modules\Customer\Contracts\CustomerRejected;
 use Modules\Customer\Contracts\Data\CustomerData;
 use Modules\Customer\Persistence\Models\Customer;
 
@@ -90,8 +91,33 @@ final class CustomerAccountService implements CustomerAccounts
     public function unsubscribeUrl(int $customerId, string $channel): string
     {
         $publicId = (string) Customer::query()->whereKey($customerId)->value('public_id');
+        $template = (string) config('vanishop.customer.email_auth.unsubscribe_url', '');
+        if (str_contains($template, '{token}')) {
+            return str_replace('{token}', rawurlencode(self::unsubscribeToken($publicId, $channel)), $template);
+        }
 
         return URL::signedRoute('storefront.account.unsubscribe', ['customer' => $publicId, 'channel' => $channel]);
+    }
+
+    public function unsubscribeByToken(string $token, ?string $ip = null): string
+    {
+        $parts = explode('.', $token);
+        if (count($parts) !== 3 || ! hash_equals(self::unsubscribeToken($parts[0], $parts[1]), $token)
+            || preg_match('/^[a-z][a-z0-9_]{1,31}$/', $parts[1]) !== 1 || ! $this->unsubscribe($parts[0], $parts[1], $ip)) {
+            throw CustomerRejected::unsubscribeInvalid();
+        }
+
+        return $parts[1];
+    }
+
+    /**
+     * `<mã công khai>.<kênh>.<HMAC>` — không hết hạn như link có chữ ký cũ; đổi APP_KEY thì link cũ hết dùng.
+     */
+    private static function unsubscribeToken(string $customerPublicId, string $channel): string
+    {
+        $signature = substr(hash_hmac('sha256', "unsubscribe|{$customerPublicId}|{$channel}", (string) config('app.key')), 0, 40);
+
+        return "{$customerPublicId}.{$channel}.{$signature}";
     }
 
     public function unsubscribe(string $customerPublicId, string $channel, ?string $ip = null): bool
