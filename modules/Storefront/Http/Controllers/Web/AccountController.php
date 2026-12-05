@@ -214,7 +214,7 @@ final class AccountController
         return view('theme::pages.account.order', [
             'order' => [...$presented, 'placed_at_label' => StoreClock::format($presented['placed_at'])],
             'returnForm' => $returnForm->present($presented),
-            'cancellationReasons' => $presented['can_cancel'] ? $this->orders->cancellationReasons() : [],
+            'cancellationReasons' => array_column($presented['cancellation_reasons'], 'label', 'code'),
         ]);
     }
 

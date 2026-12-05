@@ -1,0 +1,58 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://vanishop.dev/schemas/storefront/seo.v1.json",
+    "title": "SEO của trang",
+    "description": "SEO dựng sẵn cho trang sản phẩm/danh mục/thương hiệu/bộ sưu tập (0.5.166) — cùng nguồn với trang Blade (SeoPresenter). `title`/`description` đã có dự phòng (meta nhập ở Admin → tên / đoạn đầu mô tả ≤ 160 ký tự; null = dùng mô tả cửa hàng). `image` là URL tuyệt đối (null = ảnh chia sẻ mặc định của cửa hàng). `json_ld` là các khối JSON-LD (chuỗi JSON đã an toàn để in trong `<script type=\"application/ld+json\">`). `breadcrumb` có \"Trang chủ\" ở đầu, mục cuối là trang hiện tại (`url` null); URL là URL storefront.",
+    "type": "object",
+    "required": [
+        "title",
+        "description",
+        "image",
+        "json_ld",
+        "breadcrumb"
+    ],
+    "properties": {
+        "title": {
+            "type": "string"
+        },
+        "description": {
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "image": {
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "json_ld": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        },
+        "breadcrumb": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "label",
+                    "url"
+                ],
+                "properties": {
+                    "label": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            }
+        }
+    }
+}

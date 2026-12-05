@@ -1,4 +1,4 @@
-Storefront API v1 — VaniShop 0.5.165
+Storefront API v1 — VaniShop 0.5.166
 GET /address/provinces security[]
   200
     $: object
@@ -418,6 +418,16 @@ GET /brands security[]
     $.data[].meta_description: string|null optional
     $.data[].meta_title: string|null optional
     $.data[].name: string
+    $.data[].seo: object optional
+    $.data[].seo.breadcrumb: array
+    $.data[].seo.breadcrumb[]: object
+    $.data[].seo.breadcrumb[].label: string
+    $.data[].seo.breadcrumb[].url: string|null
+    $.data[].seo.description: string|null
+    $.data[].seo.image: string|null
+    $.data[].seo.json_ld: array
+    $.data[].seo.json_ld[]: string
+    $.data[].seo.title: string
     $.data[].slug: string
   429
     $: object closed
@@ -438,6 +448,16 @@ GET /brands/{slug} security[]
     $.data.meta_description: string|null optional
     $.data.meta_title: string|null optional
     $.data.name: string
+    $.data.seo: object optional
+    $.data.seo.breadcrumb: array
+    $.data.seo.breadcrumb[]: object
+    $.data.seo.breadcrumb[].label: string
+    $.data.seo.breadcrumb[].url: string|null
+    $.data.seo.description: string|null
+    $.data.seo.image: string|null
+    $.data.seo.json_ld: array
+    $.data.seo.json_ld[]: string
+    $.data.seo.title: string
     $.data.slug: string
   404
     $: object closed
@@ -459,6 +479,16 @@ POST /carts security[none,customerBearer,firstPartySession]
     $.data: object
     $.data.checkout_ready: boolean
     $.data.currency: string
+    $.data.discount_summary: object|null optional
+    $.data.discount_summary.code: string|null
+    $.data.discount_summary.discount: object
+    $.data.discount_summary.discount.amount: integer
+    $.data.discount_summary.discount.currency: string
+    $.data.discount_summary.discount.formatted: string
+    $.data.discount_summary.total: object
+    $.data.discount_summary.total.amount: integer
+    $.data.discount_summary.total.currency: string
+    $.data.discount_summary.total.formatted: string
     $.data.extensions: object optional
     $.data.id: string
     $.data.item_count: integer
@@ -531,6 +561,16 @@ GET /carts/{cart} security[cartToken,customerBearer,firstPartySession]
     $.data: object
     $.data.checkout_ready: boolean
     $.data.currency: string
+    $.data.discount_summary: object|null optional
+    $.data.discount_summary.code: string|null
+    $.data.discount_summary.discount: object
+    $.data.discount_summary.discount.amount: integer
+    $.data.discount_summary.discount.currency: string
+    $.data.discount_summary.discount.formatted: string
+    $.data.discount_summary.total: object
+    $.data.discount_summary.total.amount: integer
+    $.data.discount_summary.total.currency: string
+    $.data.discount_summary.total.formatted: string
     $.data.extensions: object optional
     $.data.id: string
     $.data.item_count: integer
@@ -615,6 +655,16 @@ POST /carts/{cart}/lines security[cartToken,customerBearer,firstPartySession]
     $.data: object
     $.data.checkout_ready: boolean
     $.data.currency: string
+    $.data.discount_summary: object|null optional
+    $.data.discount_summary.code: string|null
+    $.data.discount_summary.discount: object
+    $.data.discount_summary.discount.amount: integer
+    $.data.discount_summary.discount.currency: string
+    $.data.discount_summary.discount.formatted: string
+    $.data.discount_summary.total: object
+    $.data.discount_summary.total.amount: integer
+    $.data.discount_summary.total.currency: string
+    $.data.discount_summary.total.formatted: string
     $.data.extensions: object optional
     $.data.id: string
     $.data.item_count: integer
@@ -713,6 +763,16 @@ DELETE /carts/{cart}/lines/{line} security[cartToken,customerBearer,firstPartySe
     $.data: object
     $.data.checkout_ready: boolean
     $.data.currency: string
+    $.data.discount_summary: object|null optional
+    $.data.discount_summary.code: string|null
+    $.data.discount_summary.discount: object
+    $.data.discount_summary.discount.amount: integer
+    $.data.discount_summary.discount.currency: string
+    $.data.discount_summary.discount.formatted: string
+    $.data.discount_summary.total: object
+    $.data.discount_summary.total.amount: integer
+    $.data.discount_summary.total.currency: string
+    $.data.discount_summary.total.formatted: string
     $.data.extensions: object optional
     $.data.id: string
     $.data.item_count: integer
@@ -797,6 +857,16 @@ PATCH /carts/{cart}/lines/{line} security[cartToken,customerBearer,firstPartySes
     $.data: object
     $.data.checkout_ready: boolean
     $.data.currency: string
+    $.data.discount_summary: object|null optional
+    $.data.discount_summary.code: string|null
+    $.data.discount_summary.discount: object
+    $.data.discount_summary.discount.amount: integer
+    $.data.discount_summary.discount.currency: string
+    $.data.discount_summary.discount.formatted: string
+    $.data.discount_summary.total: object
+    $.data.discount_summary.total.amount: integer
+    $.data.discount_summary.total.currency: string
+    $.data.discount_summary.total.formatted: string
     $.data.extensions: object optional
     $.data.id: string
     $.data.item_count: integer
@@ -895,6 +965,16 @@ PUT /carts/{cart}/selection security[cartToken,customerBearer,firstPartySession]
     $.data: object
     $.data.checkout_ready: boolean
     $.data.currency: string
+    $.data.discount_summary: object|null optional
+    $.data.discount_summary.code: string|null
+    $.data.discount_summary.discount: object
+    $.data.discount_summary.discount.amount: integer
+    $.data.discount_summary.discount.currency: string
+    $.data.discount_summary.discount.formatted: string
+    $.data.discount_summary.total: object
+    $.data.discount_summary.total.amount: integer
+    $.data.discount_summary.total.currency: string
+    $.data.discount_summary.total.formatted: string
     $.data.extensions: object optional
     $.data.id: string
     $.data.item_count: integer
@@ -986,6 +1066,16 @@ PUT /carts/{cart}/vouchers security[cartToken,customerBearer,firstPartySession]
     $.data: object
     $.data.checkout_ready: boolean
     $.data.currency: string
+    $.data.discount_summary: object|null optional
+    $.data.discount_summary.code: string|null
+    $.data.discount_summary.discount: object
+    $.data.discount_summary.discount.amount: integer
+    $.data.discount_summary.discount.currency: string
+    $.data.discount_summary.discount.formatted: string
+    $.data.discount_summary.total: object
+    $.data.discount_summary.total.amount: integer
+    $.data.discount_summary.total.currency: string
+    $.data.discount_summary.total.formatted: string
     $.data.extensions: object optional
     $.data.id: string
     $.data.item_count: integer
@@ -1097,6 +1187,16 @@ GET /categories security[]
     $.data[].meta_description: string|null optional
     $.data[].meta_title: string|null optional
     $.data[].name: string|null
+    $.data[].seo: object optional
+    $.data[].seo.breadcrumb: array
+    $.data[].seo.breadcrumb[]: object
+    $.data[].seo.breadcrumb[].label: string
+    $.data[].seo.breadcrumb[].url: string|null
+    $.data[].seo.description: string|null
+    $.data[].seo.image: string|null
+    $.data[].seo.json_ld: array
+    $.data[].seo.json_ld[]: string
+    $.data[].seo.title: string
     $.data[].slug: string
     $.data[].slugs: object optional
     $.data[].slugs{}: string
@@ -1126,6 +1226,16 @@ GET /categories/{slug} security[]
     $.data.meta_description: string|null optional
     $.data.meta_title: string|null optional
     $.data.name: string|null
+    $.data.seo: object optional
+    $.data.seo.breadcrumb: array
+    $.data.seo.breadcrumb[]: object
+    $.data.seo.breadcrumb[].label: string
+    $.data.seo.breadcrumb[].url: string|null
+    $.data.seo.description: string|null
+    $.data.seo.image: string|null
+    $.data.seo.json_ld: array
+    $.data.seo.json_ld[]: string
+    $.data.seo.title: string
     $.data.slug: string
     $.data.slugs: object optional
     $.data.slugs{}: string
@@ -1367,6 +1477,16 @@ GET /collections/{slug} security[none,customerBearer,firstPartySession]
     $.data.meta_description: string|null
     $.data.meta_title: string|null
     $.data.name: string
+    $.data.seo: object
+    $.data.seo.breadcrumb: array
+    $.data.seo.breadcrumb[]: object
+    $.data.seo.breadcrumb[].label: string
+    $.data.seo.breadcrumb[].url: string|null
+    $.data.seo.description: string|null
+    $.data.seo.image: string|null
+    $.data.seo.json_ld: array
+    $.data.seo.json_ld[]: string
+    $.data.seo.title: string
     $.data.slug: string
     $.data.slugs: object
     $.data.slugs{}: string
@@ -1589,6 +1709,16 @@ GET /me/cart security[customerBearer,firstPartySession]
     $.data: object
     $.data.checkout_ready: boolean
     $.data.currency: string
+    $.data.discount_summary: object|null optional
+    $.data.discount_summary.code: string|null
+    $.data.discount_summary.discount: object
+    $.data.discount_summary.discount.amount: integer
+    $.data.discount_summary.discount.currency: string
+    $.data.discount_summary.discount.formatted: string
+    $.data.discount_summary.total: object
+    $.data.discount_summary.total.amount: integer
+    $.data.discount_summary.total.currency: string
+    $.data.discount_summary.total.formatted: string
     $.data.extensions: object optional
     $.data.id: string
     $.data.item_count: integer
@@ -1887,6 +2017,10 @@ GET /me/orders security[customerBearer,firstPartySession]
     $.data[].adjustments[].label: string
     $.data[].adjustments[].type: string
     $.data[].can_cancel: boolean
+    $.data[].cancellation_reasons: array
+    $.data[].cancellation_reasons[]: object
+    $.data[].cancellation_reasons[].code: string
+    $.data[].cancellation_reasons[].label: string
     $.data[].customer: object
     $.data[].customer.email: string|null
     $.data[].customer.full_name: string
@@ -2104,6 +2238,10 @@ GET /me/orders/{order} security[customerBearer,firstPartySession]
     $.data.adjustments[].label: string
     $.data.adjustments[].type: string
     $.data.can_cancel: boolean
+    $.data.cancellation_reasons: array
+    $.data.cancellation_reasons[]: object
+    $.data.cancellation_reasons[].code: string
+    $.data.cancellation_reasons[].label: string
     $.data.customer: object
     $.data.customer.email: string|null
     $.data.customer.full_name: string
@@ -2317,6 +2455,10 @@ POST /me/orders/{order}/cancel security[customerBearer,firstPartySession]
     $.data.adjustments[].label: string
     $.data.adjustments[].type: string
     $.data.can_cancel: boolean
+    $.data.cancellation_reasons: array
+    $.data.cancellation_reasons[]: object
+    $.data.cancellation_reasons[].code: string
+    $.data.cancellation_reasons[].label: string
     $.data.customer: object
     $.data.customer.email: string|null
     $.data.customer.full_name: string
@@ -2642,6 +2784,10 @@ GET /orders/track security[]
     $.data.adjustments[].label: string
     $.data.adjustments[].type: string
     $.data.can_cancel: boolean
+    $.data.cancellation_reasons: array
+    $.data.cancellation_reasons[]: object
+    $.data.cancellation_reasons[].code: string
+    $.data.cancellation_reasons[].label: string
     $.data.customer: object
     $.data.customer.email: string|null
     $.data.customer.full_name: string
@@ -2855,6 +3001,10 @@ GET /orders/{order} security[orderToken,customerBearer,firstPartySession]
     $.data.adjustments[].label: string
     $.data.adjustments[].type: string
     $.data.can_cancel: boolean
+    $.data.cancellation_reasons: array
+    $.data.cancellation_reasons[]: object
+    $.data.cancellation_reasons[].code: string
+    $.data.cancellation_reasons[].label: string
     $.data.customer: object
     $.data.customer.email: string|null
     $.data.customer.full_name: string
@@ -3068,6 +3218,10 @@ POST /orders/{order}/cancel security[orderToken,customerBearer,firstPartySession
     $.data.adjustments[].label: string
     $.data.adjustments[].type: string
     $.data.can_cancel: boolean
+    $.data.cancellation_reasons: array
+    $.data.cancellation_reasons[]: object
+    $.data.cancellation_reasons[].code: string
+    $.data.cancellation_reasons[].label: string
     $.data.customer: object
     $.data.customer.email: string|null
     $.data.customer.full_name: string
@@ -3355,6 +3509,10 @@ POST /orders/{order}/received security[orderToken,customerBearer,firstPartySessi
     $.data.adjustments[].label: string
     $.data.adjustments[].type: string
     $.data.can_cancel: boolean
+    $.data.cancellation_reasons: array
+    $.data.cancellation_reasons[]: object
+    $.data.cancellation_reasons[].code: string
+    $.data.cancellation_reasons[].label: string
     $.data.customer: object
     $.data.customer.email: string|null
     $.data.customer.full_name: string
@@ -3582,6 +3740,10 @@ POST /orders/{order}/returns security[orderToken,customerBearer,firstPartySessio
     $.data.adjustments[].label: string
     $.data.adjustments[].type: string
     $.data.can_cancel: boolean
+    $.data.cancellation_reasons: array
+    $.data.cancellation_reasons[]: object
+    $.data.cancellation_reasons[].code: string
+    $.data.cancellation_reasons[].label: string
     $.data.customer: object
     $.data.customer.email: string|null
     $.data.customer.full_name: string
@@ -3851,6 +4013,10 @@ POST /orders/{order}/returns/{return}/cancel security[orderToken,customerBearer,
     $.data.adjustments[].label: string
     $.data.adjustments[].type: string
     $.data.can_cancel: boolean
+    $.data.cancellation_reasons: array
+    $.data.cancellation_reasons[]: object
+    $.data.cancellation_reasons[].code: string
+    $.data.cancellation_reasons[].label: string
     $.data.customer: object
     $.data.customer.email: string|null
     $.data.customer.full_name: string
@@ -4071,6 +4237,10 @@ POST /orders/{order}/returns/{return}/photos security[orderToken,customerBearer,
     $.data.adjustments[].label: string
     $.data.adjustments[].type: string
     $.data.can_cancel: boolean
+    $.data.cancellation_reasons: array
+    $.data.cancellation_reasons[]: object
+    $.data.cancellation_reasons[].code: string
+    $.data.cancellation_reasons[].label: string
     $.data.customer: object
     $.data.customer.email: string|null
     $.data.customer.full_name: string
@@ -4298,6 +4468,10 @@ POST /orders/{order}/returns/{return}/shipped security[orderToken,customerBearer
     $.data.adjustments[].label: string
     $.data.adjustments[].type: string
     $.data.can_cancel: boolean
+    $.data.cancellation_reasons: array
+    $.data.cancellation_reasons[]: object
+    $.data.cancellation_reasons[].code: string
+    $.data.cancellation_reasons[].label: string
     $.data.customer: object
     $.data.customer.email: string|null
     $.data.customer.full_name: string
@@ -4780,6 +4954,16 @@ GET /products/{slug} security[none,customerBearer,firstPartySession]
     $.data.purchase.is_purchasable: boolean
     $.data.purchase.max_quantity: integer
     $.data.purchase.min_quantity: integer
+    $.data.seo: object
+    $.data.seo.breadcrumb: array
+    $.data.seo.breadcrumb[]: object
+    $.data.seo.breadcrumb[].label: string
+    $.data.seo.breadcrumb[].url: string|null
+    $.data.seo.description: string|null
+    $.data.seo.image: string|null
+    $.data.seo.json_ld: array
+    $.data.seo.json_ld[]: string
+    $.data.seo.title: string
     $.data.slug: string
     $.data.slugs: object
     $.data.slugs{}: string

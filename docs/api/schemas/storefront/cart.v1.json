@@ -304,6 +304,66 @@
                 }
             }
         },
+        "discount_summary": {
+            "description": "Tóm tắt giảm giá của trang giỏ (0.5.166): chỉ có ở `GET /carts/{id}` và `GET /me/cart`, không có ở lệnh sửa giỏ. Cùng nguồn với trang giỏ Blade. `code` là mã đang gắn (null = chỉ giảm tự động); `total` là tạm tính sau giảm, chưa gồm phí giao. Giỏ trống hoặc không có giảm → null. Mã không còn dùng được bị bỏ khỏi giỏ khi xem.",
+            "type": [
+                "object",
+                "null"
+            ],
+            "required": [
+                "code",
+                "discount",
+                "total"
+            ],
+            "properties": {
+                "code": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "discount": {
+                    "type": "object",
+                    "required": [
+                        "amount",
+                        "currency",
+                        "formatted"
+                    ],
+                    "properties": {
+                        "amount": {
+                            "type": "integer"
+                        },
+                        "currency": {
+                            "type": "string",
+                            "pattern": "^[A-Z]{3}$"
+                        },
+                        "formatted": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "total": {
+                    "type": "object",
+                    "required": [
+                        "amount",
+                        "currency",
+                        "formatted"
+                    ],
+                    "properties": {
+                        "amount": {
+                            "type": "integer"
+                        },
+                        "currency": {
+                            "type": "string",
+                            "pattern": "^[A-Z]{3}$"
+                        },
+                        "formatted": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
         "extensions": {
             "type": "object",
             "description": "Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `cart`): `<plugin id>` → dữ liệu của plugin (mô tả trong OpenAPI/tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này.",

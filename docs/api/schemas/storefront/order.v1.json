@@ -12,6 +12,7 @@
         "payment_method",
         "placed_at",
         "can_cancel",
+        "cancellation_reasons",
         "customer",
         "shipping_address",
         "shipping_method",
@@ -70,6 +71,25 @@
         },
         "can_cancel": {
             "type": "boolean"
+        },
+        "cancellation_reasons": {
+            "description": "Lý do huỷ cho khách chọn (0.5.166): có khi `can_cancel`, rỗng khi không huỷ được. Gửi `code` làm `reason_code` của `POST /orders/{order}/cancel`. Cùng danh sách trang đơn Blade.",
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "code",
+                    "label"
+                ],
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    }
+                }
+            }
         },
         "customer": {
             "type": "object",

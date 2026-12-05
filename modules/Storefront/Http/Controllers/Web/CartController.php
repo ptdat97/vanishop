@@ -53,11 +53,11 @@ final class CartController
         }
         $view = $this->cart->current();
         $key = $view === null ? null : $this->cart->key();
-        $summary = $key === null || $view->lines === [] ? null : $this->voucher->preview($key, includeAutomatic: true, view: $view);
+        $summary = $key === null ? null : $this->voucher->summary($key, $view);
 
         return view('theme::pages.cart', [
             'cart' => $view === null ? null : $this->presenter->present($view),
-            'voucher' => isset($summary['code']) ? $summary : null,
+            'voucher' => self::voucherBox($summary),
             'discountSummary' => $summary,
         ]);
     }
@@ -217,8 +217,8 @@ final class CartController
             $cartKey = $cartView === null ? null : $this->cart->key();
         }
         $cart = $cartView === null ? null : $this->presenter->present($cartView);
-        $summary = $cartKey === null || $cartView->lines === [] ? null : $this->voucher->preview($cartKey, includeAutomatic: true, view: $cartView);
-        $voucher = isset($summary['code']) ? $summary : null;
+        $summary = $cartKey === null ? null : $this->voucher->summary($cartKey, $cartView);
+        $voucher = self::voucherBox($summary);
         $data = ['cart' => $cart, 'voucher' => $voucher, 'discountSummary' => $summary];
 
         return response()->json([
@@ -232,5 +232,16 @@ final class CartController
             'message' => $message,
             'redirect' => $redirect,
         ])->header('Cache-Control', 'private, no-store');
+    }
+
+    /**
+     * Ô mã của theme (`$voucher`): tóm tắt khi giỏ có mã; giữ khoá `rejection` (luôn null — mã hỏng đã bị bỏ) cho theme cũ.
+     *
+     * @param  array{code: ?string, discount: array<string, mixed>, total: array<string, mixed>}|null  $summary
+     * @return array{code: string, discount: array<string, mixed>, total: array<string, mixed>, rejection: null}|null
+     */
+    private static function voucherBox(?array $summary): ?array
+    {
+        return isset($summary['code']) ? [...$summary, 'rejection' => null] : null;
     }
 }

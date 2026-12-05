@@ -70,6 +70,39 @@ final class CartVoucher
     }
 
     /**
+     * Tóm tắt giảm giá của trang giỏ — một nguồn cho Blade (`discountSummary`) và Storefront API (`discount_summary` của
+     * `GET /carts/{id}`, `/me/cart`, 0.5.166): mã đang gắn (null = chỉ giảm tự động), mức giảm, tạm tính sau giảm.
+     * Giỏ trống hoặc không có giảm → null. Như `preview`, mã không còn dùng được bị bỏ khỏi giỏ.
+     *
+     * @return array{code: ?string, discount: array<string, mixed>, total: array<string, mixed>}|null
+     */
+    public function summary(CartKey $cart, CartView $view): ?array
+    {
+        if ($view->lines === []) {
+            return null;
+        }
+        $preview = $this->preview($cart, includeAutomatic: true, view: $view);
+
+        return $preview === null ? null : ['code' => $preview['code'], 'discount' => $preview['discount'], 'total' => $preview['total']];
+    }
+
+    /**
+     * Giỏ kèm tóm tắt giảm giá cho `GET /carts/{id}`, `/me/cart`: tóm tắt có thể bỏ mã hỏng khỏi giỏ → đọc lại giỏ để
+     * `voucher_codes` khớp `discount_summary.code`.
+     *
+     * @return array{cart: CartView, summary: array{code: ?string, discount: array<string, mixed>, total: array<string, mixed>}|null}
+     */
+    public function withSummary(CartKey $cart, CartView $view): array
+    {
+        $summary = $this->summary($cart, $view);
+        if ($view->voucherCodes !== [] && $view->voucherCodes !== $this->carts->voucherCodes($cart)) {
+            $view = $this->carts->view($cart);
+        }
+
+        return ['cart' => $view, 'summary' => $summary];
+    }
+
+    /**
      * Mã đầu tiên đang gắn với giỏ và mức giảm hiện tại. Mã không còn dùng được thì tự bỏ khỏi giỏ.
      * Khi trang giỏ yêu cầu, trả thêm mức giảm tự động với `code` là null.
      *

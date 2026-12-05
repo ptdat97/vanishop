@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\App;
 use Modules\Catalog\Contracts\CatalogReader;
 use Modules\Storefront\Application\CatalogPageUnavailable;
 use Modules\Storefront\Application\MovedCatalogPages;
+use Modules\Storefront\Application\Seo\SeoPresenter;
 
 /**
  * Thương hiệu (thuộc tính catalog, ADR-028): danh sách và chi tiết cho trang brand.
@@ -22,7 +23,7 @@ final class BrandController
     }
 
     /** Slug cũ → `storefront.slug_moved` (404, `details.slug`), như trang Blade 301. */
-    public function show(string $slug, CatalogReader $catalog, MovedCatalogPages $moved): JsonResponse
+    public function show(string $slug, CatalogReader $catalog, MovedCatalogPages $moved, SeoPresenter $seo): JsonResponse
     {
         $brand = $catalog->brand($slug);
         if ($brand === null) {
@@ -33,6 +34,6 @@ final class BrandController
             abort(404, __('storefront::messages.brand_not_found'));
         }
 
-        return response()->json(['data' => $brand]);
+        return response()->json(['data' => [...$brand, 'seo' => $seo->brand($brand)]]);
     }
 }

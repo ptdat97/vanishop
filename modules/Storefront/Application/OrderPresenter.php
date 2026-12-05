@@ -7,6 +7,7 @@ namespace Modules\Storefront\Application;
 use Illuminate\Support\Facades\App;
 use Modules\Fulfillment\Contracts\Data\ShipmentView;
 use Modules\Fulfillment\Contracts\ShipmentReader;
+use Modules\Ordering\Contracts\CustomerOrders;
 use Modules\Ordering\Contracts\Data\OrderDetail;
 use Modules\Payment\Contracts\Payments;
 use Modules\Returns\Contracts\Data\ReturnView;
@@ -23,6 +24,7 @@ final class OrderPresenter
         private readonly Enrichment $enrichment,
         private readonly Payments $payments,
         private readonly PaymentPresenter $paymentPresenter,
+        private readonly CustomerOrders $orders,
     ) {}
 
     /**
@@ -55,6 +57,8 @@ final class OrderPresenter
             'payment_method' => $order->paymentMethod,
             'placed_at' => $order->placedAt,
             'can_cancel' => $order->cancellableByCustomer,
+            // Lý do huỷ cho khách chọn khi `can_cancel` (0.5.166) — cùng danh sách ô chọn của trang đơn Blade.
+            'cancellation_reasons' => $order->cancellableByCustomer ? $this->cancellationReasons() : [],
             'customer' => $order->customer,
             'shipping_address' => $order->shippingAddress,
             'shipping_method' => ['label' => $order->shippingMethod['label'] ?? null, 'fee' => $money((int) ($order->shippingMethod['fee'] ?? 0))],
@@ -101,6 +105,19 @@ final class OrderPresenter
             // Khách xác nhận đã nhận hàng (0.3.78): confirmed_at, returns_waived, can_confirm.
             'receipt' => $order->receipt,
         ]);
+    }
+
+    /**
+     * @return list<array{code: string, label: string}>
+     */
+    private function cancellationReasons(): array
+    {
+        $reasons = [];
+        foreach ($this->orders->cancellationReasons() as $code => $label) {
+            $reasons[] = ['code' => (string) $code, 'label' => (string) $label];
+        }
+
+        return $reasons;
     }
 
     /**

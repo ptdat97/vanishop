@@ -1,6 +1,6 @@
 {{--
     Breadcrumb + JSON-LD BreadcrumbList (§3.16-6). Trang truyền $crumbs = list<{label, url?: string|null, link?: LinkTarget|{type, value}}>;
-    Core dựng sẵn $breadcrumb (Storefront\View\Breadcrumbs: thêm Trang chủ, phân giải link, mục cuối không link) — partial chỉ hiển thị.
+    Core dựng sẵn $breadcrumb (Storefront\Application\Seo\Breadcrumbs: thêm Trang chủ, phân giải link, mục cuối không link) — partial chỉ hiển thị.
 --}}
 <nav aria-label="Breadcrumb" class="mb-4 text-sm text-slate-500" data-vani-breadcrumb>
     <ol class="flex flex-wrap gap-1">

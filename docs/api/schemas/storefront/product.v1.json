@@ -16,7 +16,8 @@
         "price_hidden",
         "in_stock",
         "breadcrumb",
-        "slugs"
+        "slugs",
+        "seo"
     ],
     "properties": {
         "id": {
@@ -649,6 +650,10 @@
                     }
                 }
             }
+        },
+        "seo": {
+            "description": "SEO của trang (0.5.166).",
+            "$ref": "seo.v1.json"
         },
         "extensions": {
             "type": "object",

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Storefront\View;
 
 use Modules\Catalog\Contracts\MediaUrls;
+use Modules\Storefront\Application\Seo\SeoPresenter;
 
 /**
  * Dữ liệu hiển thị của trang sản phẩm dựng sẵn cho theme (`$page` của `theme::pages.product`) từ chi tiết sản phẩm
@@ -46,31 +47,13 @@ final class ProductPage
         [$ratioW, $ratioH] = $this->media->productRatio() ?? [3, 4];
 
         return [
-            'meta' => self::meta($product),
-            'crumbs' => [...Breadcrumbs::categories((array) ($product['breadcrumb'] ?? [])), ['label' => (string) $product['name']]],
+            'meta' => SeoPresenter::productMeta($product),
+            'crumbs' => SeoPresenter::productCrumbs($product),
             'gallery' => self::gallery($product, $ratioW, $ratioH),
             'selector' => $selector = $this->selector($product, $requestedSku),
             'variant_css' => self::variantCss($selector),
             'variant_state' => $this->variantState($product),
             'can_buy' => (bool) ($product['purchase']['is_purchasable'] ?? false),
-        ];
-    }
-
-    /**
-     * Tiêu đề: `meta_title` → tên. Mô tả: `meta_description` → đoạn đầu mô tả (≤ 160 ký tự) → null.
-     *
-     * @param  array<string, mixed>  $product
-     * @return array{title: string, description: string|null, image: string|null, json_ld: list<string>}
-     */
-    private static function meta(array $product): array
-    {
-        $image = PageMeta::absoluteUrl($product['media']['gallery'][0]['url'] ?? $product['image_url'] ?? null);
-
-        return [
-            'title' => PageMeta::title($product['meta_title'] ?? null, (string) $product['name']),
-            'description' => PageMeta::description($product['meta_description'] ?? null, $product['description'] ?? null),
-            'image' => $image,
-            'json_ld' => [StructuredData::product([...$product, 'image_url' => $image])],
         ];
     }
 

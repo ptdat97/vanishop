@@ -19,10 +19,9 @@ use Modules\Storefront\Application\MovedCatalogPages;
 use Modules\Storefront\Application\PageBlocks;
 use Modules\Storefront\Application\ProductViews;
 use Modules\Storefront\Application\Seo\PageAlternates;
+use Modules\Storefront\Application\Seo\SeoPresenter;
 use Modules\Storefront\Contracts\PageSeo;
 use Modules\Storefront\Http\Requests\ProductListRequest;
-use Modules\Storefront\View\Breadcrumbs;
-use Modules\Storefront\View\PageMeta;
 
 /**
  * Trang danh sách (PLP): danh mục, thương hiệu, tìm kiếm — cùng ProductViews/ProductFilters với GET /api/storefront/v1/products.
@@ -77,13 +76,11 @@ final class CatalogController
         $seo->alternates(PageAlternates::forSlugs('storefront.category', $category['slugs']), $category['locales']);
         $request->merge(['category' => $slug]);
 
-        $crumbs = Breadcrumbs::categories($category['breadcrumb'] ?? [['name' => $category['name'], 'slug' => $category['slug']]]);
-
         return view('theme::pages.category', [
             'category' => $category,
-            'crumbs' => $crumbs,
-            // Tiêu đề/mô tả/ảnh chia sẻ có dự phòng (PageMeta): meta nhập ở Admin → tên/đoạn đầu mô tả.
-            'meta' => PageMeta::for($category, $category['image_url'] ?? null),
+            // Breadcrumb + tiêu đề/mô tả/ảnh chia sẻ có dự phòng — cùng nguồn `seo` của Storefront API (SeoPresenter).
+            'crumbs' => SeoPresenter::categoryCrumbs($category),
+            'meta' => SeoPresenter::categoryMeta($category),
             ...$this->listing($request),
         ]);
     }
@@ -101,8 +98,8 @@ final class CatalogController
 
         return view('theme::pages.collection', [
             'collection' => $collection,
-            'crumbs' => [['label' => $collection['name']]],
-            'meta' => PageMeta::for($collection, $collection['image_url']),
+            'crumbs' => SeoPresenter::collectionCrumbs($collection),
+            'meta' => SeoPresenter::collectionMeta($collection),
             ...$this->listing($request),
         ]);
     }
@@ -125,9 +122,7 @@ final class CatalogController
         $seo->alternates(PageAlternates::forSlugs('storefront.brand', array_fill_keys(StoreLocale::supported(), $slug)), StoreLocale::supported());
         $request->merge(['brand' => $slug]);
 
-        $crumbs = [['label' => __('storefront::labels.brands'), 'url' => LocalizedUrls::route('storefront.brands')], ['label' => (string) $brand['name']]];
-
-        return view('theme::pages.brand', ['brand' => $brand, 'crumbs' => $crumbs, 'meta' => PageMeta::for($brand, $brand['logo_url'] ?? null), ...$this->listing($request)]);
+        return view('theme::pages.brand', ['brand' => $brand, 'crumbs' => SeoPresenter::brandCrumbs($brand), 'meta' => SeoPresenter::brandMeta($brand), ...$this->listing($request)]);
     }
 
     public function search(ProductListRequest $request, PageSeo $seo): View

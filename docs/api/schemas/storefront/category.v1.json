@@ -92,6 +92,10 @@
                     }
                 }
             }
+        },
+        "seo": {
+            "description": "SEO của trang (0.5.166): chỉ có ở `GET /categories/{slug}`, không có trong cây danh mục.",
+            "$ref": "seo.v1.json"
         }
     },
     "title": "Danh mục"

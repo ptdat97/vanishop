@@ -1,5 +1,6 @@
 <?php
 
+use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Persistence\Models\Category;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
@@ -88,6 +89,35 @@ it('trang danh mục ↔ GET /products?category=: giá từng thẻ sản phẩm
     }
 });
 
+it('SEO (0.5.166): trang sản phẩm/danh mục/thương hiệu ↔ `seo` của API — cùng SeoPresenter', function () {
+    $brand = T::seed(fn () => Brand::factory()->create(['slug' => 'thuong-hieu-parity', 'name' => 'Hiệu A']));
+    $only = fn (array $seo): array => ['title' => $seo['title'], 'description' => $seo['description'], 'image' => $seo['image']];
+    $crumbs = fn (string $html): array => collect((new DOMXPath(tap(new DOMDocument, fn (DOMDocument $d) => @$d->loadHTML('<?xml encoding="utf-8"?>'.$html))))
+        ->query('//*[@data-vani-breadcrumb]//li'))->map(fn (DOMElement $li): string => trim(str_replace('/', '', $li->textContent)))->all();
+
+    $productPage = $this->get("/san-pham/{$this->product->slug}")->assertOk();
+    $product = $this->getJson("{$this->api}/products/{$this->product->slug}")->assertOk()->json('data.seo');
+    expect($product)->toBe([...$only($productPage->viewData('page')['meta']), 'json_ld' => $product['json_ld'], 'breadcrumb' => $product['breadcrumb']])
+        ->and($product['json_ld'][0])->toBe($productPage->viewData('page')['meta']['json_ld'][0]);
+
+    $pages = [
+        [$this->get('/danh-muc/dam-parity')->assertOk(), $this->getJson("{$this->api}/categories/dam-parity")->assertOk()->json('data.seo')],
+        [$this->get('/thuong-hieu/thuong-hieu-parity')->assertOk(), $this->getJson("{$this->api}/brands/thuong-hieu-parity")->assertOk()->json('data.seo')],
+        [$productPage, $product],
+    ];
+    foreach ($pages as [$page, $seo]) {
+        // Mọi khối JSON-LD của API đều là khối trang Blade in; breadcrumb cùng nhãn, mục đầu là Trang chủ, mục cuối không link.
+        foreach ($seo['json_ld'] as $jsonLd) {
+            expect($page->getContent())->toContain($jsonLd);
+        }
+        expect(array_column($seo['breadcrumb'], 'label'))->toBe($crumbs($page->getContent()))
+            ->and($seo['breadcrumb'][0]['label'])->toBe(__('storefront::labels.home'))
+            ->and(end($seo['breadcrumb'])['url'])->toBeNull();
+    }
+    expect($pages[0][1])->toMatchArray($only($pages[0][0]->viewData('meta')))
+        ->and($pages[1][1])->toMatchArray($only($pages[1][0]->viewData('meta')));
+});
+
 it('trang giỏ ↔ GET /carts/{id}; trang thanh toán ↔ POST /checkout/{cart}/quote; trang đơn ↔ GET /orders/{id}', function () {
     // Mọi con số khác nhau (tạm tính ≠ tổng): khuyến mãi tự động 10%, có phí giao (ngưỡng miễn phí rất cao).
     C::promotion(['name' => 'Giảm 10% tự động']);
@@ -97,8 +127,13 @@ it('trang giỏ ↔ GET /carts/{id}; trang thanh toán ↔ POST /checkout/{cart}
     ['id' => $cartId, 'token' => $cartToken] = session('vani.cart');
     $cartHeaders = ['X-Vani-Cart-Token' => $cartToken];
 
-    $cartHtml = $this->get('/gio-hang')->assertOk()->getContent();
+    $cartPage = $this->get('/gio-hang')->assertOk();
+    $cartHtml = $cartPage->getContent();
     $cart = $this->getJson("{$this->api}/carts/{$cartId}", $cartHeaders)->assertOk()->json('data');
+    // Tóm tắt giảm giá (0.5.166): cùng CartVoucher::summary — giảm tự động, không mã.
+    expect($cart['discount_summary'])->toBe($cartPage->viewData('discountSummary'))
+        ->and($cart['discount_summary']['code'])->toBeNull()
+        ->and($cart['discount_summary']['discount']['amount'])->toBeGreaterThan(0);
     expect(markedAmount($cartHtml, 'cart.selected_subtotal'))->toBe($cart['selected_subtotal']['amount']);
     $bladeLines = collect(markedValues($cartHtml, 'line.total'))->mapWithKeys(fn (array $value) => [(string) $value['line'] => (int) $value['amount']])->all();
     expect($bladeLines)->toBe(collect($cart['lines'])->mapWithKeys(fn (array $line) => [(string) $line['id'] => $line['line_total']['amount']])->all());

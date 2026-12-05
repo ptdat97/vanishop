@@ -12,6 +12,7 @@ use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Application\CatalogPageUnavailable;
 use Modules\Storefront\Application\MovedCatalogPages;
 use Modules\Storefront\Application\ProductViews;
+use Modules\Storefront\Application\Seo\SeoPresenter;
 use Modules\Storefront\Http\Requests\ProductListRequest;
 
 final class ProductController
@@ -56,7 +57,7 @@ final class ProductController
      * Slug cũ → `storefront.slug_moved` (404, `details.slug`); sản phẩm ngừng bán → `storefront.product_discontinued`
      * (410). Cùng kết quả với trang Blade (301 / 410) qua {@see MovedCatalogPages}.
      */
-    public function show(string $slug, ProductViews $products, MovedCatalogPages $moved): JsonResponse
+    public function show(string $slug, ProductViews $products, MovedCatalogPages $moved, SeoPresenter $seo): JsonResponse
     {
         $locale = App::getLocale();
         $now = now()->getTimestamp();
@@ -73,6 +74,6 @@ final class ProductController
             abort(404, __('storefront::messages.product_not_found'));
         }
 
-        return response()->json(['data' => $product]);
+        return response()->json(['data' => [...$product, 'seo' => $seo->product($product)]]);
     }
 }

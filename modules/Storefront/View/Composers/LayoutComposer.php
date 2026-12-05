@@ -13,10 +13,10 @@ use Modules\Storefront\Application\CustomerSessionState;
 use Modules\Storefront\Application\Menus\MenuPresenter;
 use Modules\Storefront\Application\Seo\PageAlternates;
 use Modules\Storefront\Application\Seo\StoreShare;
+use Modules\Storefront\Application\Seo\StructuredData;
 use Modules\Storefront\Application\StoreProfile;
 use Modules\Storefront\Http\Controllers\Web\CartController;
 use Modules\Storefront\Http\Middleware\PublicPageCache;
-use Modules\Storefront\View\StructuredData;
 
 /**
  * Dữ liệu dựng sẵn cho `theme::layouts.app` (và partial nó include): `$shell` gom mọi thứ layout cần tính — chế độ cache

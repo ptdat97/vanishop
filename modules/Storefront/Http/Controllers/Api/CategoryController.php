@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\App;
 use Modules\Catalog\Contracts\CatalogReader;
 use Modules\Storefront\Application\CatalogPageUnavailable;
 use Modules\Storefront\Application\MovedCatalogPages;
+use Modules\Storefront\Application\Seo\SeoPresenter;
 
 final class CategoryController
 {
@@ -18,7 +19,7 @@ final class CategoryController
     }
 
     /** Slug cũ → `storefront.slug_moved` (404, `details.slug`), như trang Blade 301. */
-    public function show(string $slug, CatalogReader $catalog, MovedCatalogPages $moved): JsonResponse
+    public function show(string $slug, CatalogReader $catalog, MovedCatalogPages $moved, SeoPresenter $seo): JsonResponse
     {
         $category = $catalog->category($slug, App::getLocale());
         if ($category === null) {
@@ -29,6 +30,6 @@ final class CategoryController
             abort(404, __('storefront::messages.category_not_found'));
         }
 
-        return response()->json(['data' => $category]);
+        return response()->json(['data' => [...$category, 'seo' => $seo->category($category)]]);
     }
 }

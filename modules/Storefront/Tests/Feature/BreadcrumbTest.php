@@ -4,7 +4,7 @@ use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Persistence\Models\Category;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
-use Modules\Storefront\View\StructuredData;
+use Modules\Storefront\Application\Seo\StructuredData;
 
 /**
  * JSON-LD BreadcrumbList của trang: tìm khối ld+json có @type BreadcrumbList.

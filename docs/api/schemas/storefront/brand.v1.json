@@ -53,6 +53,10 @@
                 "null"
             ],
             "description": "Chỉ có ở `GET /brands/{slug}`."
+        },
+        "seo": {
+            "description": "SEO của trang (0.5.166): chỉ có ở `GET /brands/{slug}`, không có trong danh sách thương hiệu.",
+            "$ref": "seo.v1.json"
         }
     },
     "title": "Thương hiệu"

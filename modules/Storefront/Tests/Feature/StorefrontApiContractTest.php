@@ -21,6 +21,7 @@ use Modules\Extension\Contracts\Extensions;
 use Modules\Fulfillment\Application\FulfillmentService;
 use Modules\Fulfillment\Domain\ShipmentStatus;
 use Modules\Fulfillment\Persistence\Models\Shipment;
+use Modules\Ordering\Contracts\CustomerOrders;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Payment\Application\GatewayRegistry;
 use Modules\Payment\Tests\Feature\Fixtures\FakeOnlineGateway;
@@ -302,13 +303,16 @@ it('khách vãng lai: vỏ trang, catalog, địa chỉ, giỏ, checkout, đơn,
     $get('/menus/header', '/menus/{location}');
     $get('/pages/home', '/pages/home');
     $get('/categories', '/categories');
-    $get('/categories/dam-vay', '/categories/{slug}');
+    // SEO dựng sẵn (0.5.166) trên trang chi tiết: mục đầu breadcrumb là Trang chủ, mục cuối là trang hiện tại.
+    expect($get('/categories/dam-vay', '/categories/{slug}')->json('data.seo.breadcrumb.0.label'))->toBe(__('storefront::labels.home'));
     T::seed(fn () => ProductCollection::query()->create(['slug' => 'mua-he', 'status' => 'active']));
-    $get('/collections/mua-he', '/collections/{slug}');
+    expect($get('/collections/mua-he', '/collections/{slug}')->json('data.seo.json_ld'))->toHaveCount(1);
     $get('/brands', '/brands');
-    $get("/brands/{$this->brand->slug}", '/brands/{slug}');
+    expect($get("/brands/{$this->brand->slug}", '/brands/{slug}')->json('data.seo.title'))->toBe($this->brand->name);
     $slug = $get('/products', '/products')->json('data.0.slug');
-    $productId = $get("/products/{$slug}", '/products/{slug}')->json('data.id');
+    $product = $get("/products/{$slug}", '/products/{slug}')->json('data');
+    $productId = $product['id'];
+    expect($product['seo']['json_ld'])->toHaveCount(2)->and(end($product['seo']['breadcrumb']))->toBe(['label' => $product['name'], 'url' => null]);
     $get("/products?ids={$productId}", '/products');
     $get('/search/suggestions?q=đầm', '/search/suggestions');
     $get('/address/provinces', '/address/provinces');
@@ -324,13 +328,16 @@ it('khách vãng lai: vỏ trang, catalog, địa chỉ, giỏ, checkout, đơn,
     assertStorefrontContract($this->deleteJson("{$this->api}/carts/{$cart}/lines/{$mLine}", [], $headers)->assertOk(), '/carts/{cart}/lines/{line}', 'DELETE');
     assertStorefrontContract($this->putJson("{$this->api}/carts/{$cart}/selection", ['line_ids' => [$lineId]], $headers)->assertOk(), '/carts/{cart}/selection', 'PUT');
     assertStorefrontContract($this->putJson("{$this->api}/carts/{$cart}/vouchers", ['voucher_codes' => ['KHONG-CO']], $headers)->assertOk(), '/carts/{cart}/vouchers', 'PUT');
-    $get("/carts/{$cart}", '/carts/{cart}', $headers);
+    // Mã sai không được lưu, không có giảm tự động → tóm tắt giảm giá null (khoá vẫn có ở lệnh xem giỏ, 0.5.166).
+    expect($get("/carts/{$cart}", '/carts/{cart}', $headers)->json('data'))->toHaveKey('discount_summary', null);
     assertStorefrontContract($this->postJson("{$this->api}/checkout/{$cart}/quote", C::orderPayload(), $headers)->assertOk(), '/checkout/{cart}/quote', 'POST');
 
     $placed = assertStorefrontContract($this->postJson("{$this->api}/checkout/{$cart}/orders", C::orderPayload(['expected_total' => 330_000]), [...$headers, 'Idempotency-Key' => 'sf-contract-0001'])->assertCreated(), '/checkout/{cart}/orders', 'POST');
     $order = $placed->json('data.id');
     $orderHeaders = ['X-Vani-Order-Token' => $placed->json('data.access_token')];
-    $get("/orders/{$order}", '/orders/{order}', $orderHeaders);
+    $shownOrder = $get("/orders/{$order}", '/orders/{order}', $orderHeaders)->json('data');
+    // Lý do huỷ (0.5.166): có khi huỷ được, cùng danh sách ô chọn trang đơn Blade.
+    expect(array_column($shownOrder['cancellation_reasons'], 'label', 'code'))->toBe($shownOrder['can_cancel'] ? app(CustomerOrders::class)->cancellationReasons() : []);
     $get("/orders/track?number={$placed->json('data.number')}&phone=0912345678", '/orders/track');
     $get("/payments/{$placed->json('data.payment.id')}", '/payments/{payment}');
     // Return URL của cổng (G1): COD không đọc tham số trả về → 302 về trang chủ storefront, thân rỗng.

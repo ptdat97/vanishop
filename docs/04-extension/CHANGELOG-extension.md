@@ -6,6 +6,16 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.166 — 2026-12-05 · Extension API 1.74.0 (không đổi)
+
+API-first, một nguồn sự thật (đợt 1 đánh giá `modules/Storefront`): dữ liệu màn hình trước đây chỉ Blade có (tính trong controller web) chuyển vào presenter dùng chung và lộ qua Storefront API. Owner duyệt 2026-12-05.
+
+- Storefront API: `GET /carts/{id}` và `GET /me/cart` thêm `discount_summary{code, discount, total}|null` — tóm tắt giảm giá của trang giỏ (mã đang gắn, null = chỉ giảm tự động; tạm tính sau giảm, chưa gồm phí giao). Chỉ có ở lệnh xem giỏ, không ở lệnh sửa (khoá tuỳ chọn trong `cart.v1.json`). Cùng `CartVoucher::summary()` với `$discountSummary` của Blade; như trang giỏ, mã không còn dùng được bị bỏ khỏi giỏ khi xem.
+- Storefront API: đơn (`order.v1.json`) thêm `cancellation_reasons[{code, label}]` (bắt buộc; rỗng khi `can_cancel` false) — lý do huỷ cho khách chọn, cùng danh sách ô chọn trang đơn Blade (`OrderPresenter`).
+- Storefront API: `GET /products/{slug}`, `/categories/{slug}`, `/brands/{slug}`, `/collections/{slug}` thêm `seo{title, description, image, json_ld[], breadcrumb[{label, url}]}` (`seo.v1.json`) — tiêu đề/mô tả/ảnh chia sẻ có dự phòng, các khối JSON-LD trang Blade in (`Product`, `BreadcrumbList`), breadcrumb có Trang chủ. Bắt buộc ở sản phẩm và bộ sưu tập; tuỳ chọn trong `category.v1.json`/`brand.v1.json` (cây danh mục, danh sách thương hiệu không có).
+- Nội bộ: `PageMeta`, `StructuredData`, `Breadcrumbs` chuyển từ `Modules\Storefront\View` sang `Modules\Storefront\Application\Seo`; mới `SeoPresenter` dựng `$meta`/`$page['meta']`/`$crumbs` cho Blade và `seo` cho API. Biến view của theme không đổi.
+- **Plugin cần cập nhật**: không.
+
 ## 0.5.165 — 2026-12-05 · Extension API 1.74.0 (không đổi)
 
 Storefront ngoài làm được đủ sau bán như trang đơn Blade: form đổi/trả (G37) và thao tác trên đơn của khách đăng nhập không cần token đơn (G38). Do `vanishop-nextjs` phát hiện, Owner duyệt 2026-12-05.

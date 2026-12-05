@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Storefront\Application\Seo;
 
 use Modules\Catalog\Contracts\MediaUrls;
-use Modules\Storefront\View\PageMeta;
 use Modules\Tenancy\Contracts\Settings;
 
 /**

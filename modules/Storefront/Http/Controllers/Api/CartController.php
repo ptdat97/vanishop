@@ -40,9 +40,15 @@ final class CartController
         ], 201);
     }
 
-    public function show(Request $request, string $cart): JsonResponse
+    /**
+     * Xem giỏ kèm `discount_summary` (0.5.166) — cùng tóm tắt với trang giỏ Blade; chỉ có ở lệnh xem, không ở lệnh sửa.
+     */
+    public function show(Request $request, string $cart, CartVoucher $voucher): JsonResponse
     {
-        return $this->respond($this->carts->view($this->key($request, $cart)));
+        $key = $this->key($request, $cart);
+        $viewed = $voucher->withSummary($key, $this->carts->view($key));
+
+        return response()->json(['data' => [...$this->presenter->present($viewed['cart']), 'discount_summary' => $viewed['summary']]]);
     }
 
     public function addLine(CartLineRequest $request, string $cart): JsonResponse

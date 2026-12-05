@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\Storefront\View;
+namespace Modules\Storefront\Application\Seo;
 
 /**
  * schema.org JSON-LD cho trang storefront (SEO — storefront §5). Trả chuỗi JSON an toàn để in trong <script>.

@@ -19,7 +19,8 @@
                 "meta_title",
                 "meta_description",
                 "image_url",
-                "image_srcset"
+                "image_srcset",
+                "seo"
             ],
             "properties": {
                 "id": {
@@ -70,6 +71,10 @@
                 },
                 "image_srcset": {
                     "type": "string"
+                },
+                "seo": {
+                    "description": "SEO của trang (0.5.166).",
+                    "$ref": "../seo.v1.json"
                 }
             }
         }

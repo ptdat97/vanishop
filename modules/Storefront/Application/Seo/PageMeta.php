@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\Storefront\View;
+namespace Modules\Storefront\Application\Seo;
 
 use Illuminate\Support\Str;
 

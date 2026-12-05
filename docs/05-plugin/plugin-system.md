@@ -292,7 +292,7 @@ Các rule trên là **ranh giới kiến trúc, không phải sandbox bảo mậ
 Storefront API là hợp đồng; trang Blade của theme chỉ là một cách dùng nó ([ADR-044](../19-adr/ADR-044-storefront-api-first.md), rule R37). Plugin làm tính năng cho khách theo cùng thứ tự:
 
 1. **Dữ liệu và thao tác ghi → `storefrontRoutes()`** (`/api/storefront/v1/x/{slug}/…`). App, Zalo Mini App, headless và JS của theme cùng dùng. Phản hồi theo phong bì `{data, meta}` và lỗi `error.v1` như API của Core; plugin tự mô tả OpenAPI của mình nếu công bố cho bên ngoài.
-2. **Trang Blade → `storefrontPages()` / `accountRoutes()`** dựng từ cùng service mà API dùng; form Blade dùng chung FormRequest với endpoint API (luật đầu vào viết một lần).
+2. **Trang Blade → `storefrontPages()` / `accountRoutes()`** dựng từ cùng service mà API dùng; form Blade dùng chung FormRequest với endpoint API (luật đầu vào viết một lần). Dữ liệu màn hình (tóm tắt giảm giá, lý do để chọn, SEO…) tính trong presenter dùng chung rồi trả qua API — không tính riêng trong controller Blade (Core làm vậy từ 0.5.166: `discount_summary`, `cancellation_reasons`, `seo`).
 3. **JS của plugin gọi API** bằng phiên web cùng nguồn (cookie + `X-CSRF-TOKEN`, `vani.first-party-session`), không tạo endpoint JSON riêng dưới `/p/{slug}`.
 4. **Slot HTML** (`onSlot` vào `vani.storefront.*`) chỉ để trình bày. Dữ liệu cho khách mà client khác cũng cần (bảng size, tín hiệu khan hàng…) đi qua enricher của sản phẩm (`extensions.<plugin id>` trong JSON) hoặc endpoint API.
 
