@@ -15,6 +15,7 @@ use Modules\Shared\Domain\BusinessRuleViolation;
 use Modules\Shared\Http\ApiErrorRenderer;
 use Modules\Shared\Http\Middleware\AssignCorrelationId;
 use Modules\Shared\Http\Middleware\ResolveStorefrontContext;
+use Modules\Shared\Http\Middleware\StorefrontWebMode;
 use Modules\Shared\Http\WebBusinessRuleRenderer;
 use Modules\Shared\Support\AdminPath;
 use Modules\Storefront\Application\Maintenance;
@@ -30,7 +31,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(AssignCorrelationId::class);
         $middleware->append(SecurityHeaders::class);
         // Phải chạy trước StartSession để Admin dùng cookie phiên riêng (ADR-020).
-        $middleware->web(prepend: [ConfigureAdminSession::class]);
+        // Chế độ headless (G35): route web `storefront.*` trả 404 — Blade tắt, storefront ngoài phục vụ khách.
+        $middleware->web(prepend: [ConfigureAdminSession::class], append: [StorefrontWebMode::class]);
         // Cookie xem trước khi bảo trì tự ký HMAC; không mã hoá để Storefront API (nhóm `api`, không EncryptCookies) đọc được.
         $middleware->encryptCookies(except: [Maintenance::COOKIE]);
         $middleware->alias(['vani.inertia' => HandleInertiaRequests::class]);

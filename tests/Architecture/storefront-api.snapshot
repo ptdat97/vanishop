@@ -1,4 +1,4 @@
-Storefront API v1 — VaniShop 0.5.163
+Storefront API v1 — VaniShop 0.5.164
 GET /address/provinces security[]
   200
     $: object
@@ -4418,6 +4418,15 @@ GET /pages/home security[none,customerBearer,firstPartySession]
     $.error.correlation_id: string|null optional
     $.error.details: object|array optional
     $.error.message: string
+  429
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+GET /payments/{gateway}/return security[]
+  302 (không nội dung)
   429
     $: object closed
     $.error: object closed

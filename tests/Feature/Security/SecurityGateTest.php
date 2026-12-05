@@ -41,6 +41,8 @@ it('vani:security:check: cấu hình production chuẩn → qua; mỗi lỗi ngh
     'mail log' => [['mail.mailers.vani.fallback' => 'log'], 'Email không gửi thật'],
     'safe mode' => [['vanishop.plugins.safe_mode' => true], 'SAFE_MODE'],
     'load test ips' => [['vanishop.load_test.bypass_ips' => ['10.0.0.9']], 'VANI_LOAD_TEST_IPS'],
+    'headless thiếu URL storefront (G35)' => [['vanishop.storefront.mode' => 'headless'], 'cần VANI_STOREFRONT_URL'],
+    'URL storefront không https (G36)' => [['vanishop.storefront.url' => 'http://shop.vn'], 'VANI_STOREFRONT_URL phải là https://'],
 ]);
 
 it('vani:security:check: MAIL_MAILER=log nhưng đã đặt SMTP ở Admin → Cài đặt → Email gửi đi → không báo lỗi email', function () {

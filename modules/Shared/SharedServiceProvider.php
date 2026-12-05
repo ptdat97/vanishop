@@ -16,6 +16,7 @@ use Illuminate\Database\DatabaseManager;
 use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
+use Illuminate\Routing\UrlGenerator;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
@@ -41,6 +42,7 @@ use Modules\Shared\Support\ExternalCalls;
 use Modules\Shared\Support\ModuleServiceProvider;
 use Modules\Shared\Support\MoneyFormatter;
 use Modules\Shared\Support\ResilientRedisStore;
+use Modules\Shared\Support\StorefrontOrigin;
 use Psr\Http\Message\RequestInterface;
 use Throwable;
 
@@ -105,6 +107,8 @@ final class SharedServiceProvider extends ModuleServiceProvider
         });
 
         $router->aliasMiddleware('vani.storefront-context', ResolveStorefrontContext::class);
+        // URL tuyệt đối của route `storefront.*` theo VANI_STOREFRONT_URL (G36).
+        StorefrontOrigin::register($this->app->make(UrlGenerator::class));
         $router->aliasMiddleware('vani.first-party-session', FirstPartySession::class);
         // Tên trường dễ đọc cho khoá lồng nhau (translations.vi.name, cells.0.sku) trong thông báo validation.
         $this->app->make(ValidationFactory::class)->resolver(

@@ -11,6 +11,7 @@ use Modules\Extension\Application\Plugins\RequiredExtensions;
 use Modules\Extension\Domain\Plugin\PluginStatus;
 use Modules\Extension\Persistence\Models\PluginRecord;
 use Modules\Shared\Support\RedisCacheBreaker;
+use Modules\Shared\Support\StorefrontOrigin;
 use Throwable;
 
 /**
@@ -75,6 +76,12 @@ final class HealthCheck
                     'status' => $backlog > self::OUTBOX_BACKLOG_DEGRADED || $failed > 0 ? 'degraded' : 'ok',
                     'detail' => "tồn {$backlog}, lỗi/dead {$failed}",
                 ];
+            }),
+            // Storefront ngoài (G35/G36): cấu hình sai thì link gửi khách hỏng, API vẫn chạy → degraded.
+            'storefront' => $this->check(function (): array {
+                $problems = StorefrontOrigin::problems();
+
+                return $problems === [] ? ['status' => 'ok', 'detail' => StorefrontOrigin::mode()] : ['status' => 'degraded', 'detail' => implode('; ', $problems)];
             }),
             'scheduler' => $this->check(function (): array {
                 $beat = Cache::get(self::HEARTBEAT_KEY);

@@ -78,6 +78,10 @@
         <env name="VANI_HOOKS_TRACE" value="false"/>
         <!-- Cache trang (ADR-051) tắt mặc định trong test; test riêng bật `app`/`cdn`. -->
         <env name="VANI_PAGE_CACHE" value="off"/>
+        <!-- Storefront native, URL theo host VaniShop — không lấy cấu hình headless của .env dev (G35/G36). -->
+        <env name="VANI_STOREFRONT_MODE" value="native"/>
+        <env name="VANI_STOREFRONT_URL" value=""/>
+        <env name="VANI_CUSTOMER_UNSUBSCRIBE_URL" value=""/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
     </php>
 </phpunit>

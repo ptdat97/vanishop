@@ -333,6 +333,8 @@ it('khách vãng lai: vỏ trang, catalog, địa chỉ, giỏ, checkout, đơn,
     $get("/orders/{$order}", '/orders/{order}', $orderHeaders);
     $get("/orders/track?number={$placed->json('data.number')}&phone=0912345678", '/orders/track');
     $get("/payments/{$placed->json('data.payment.id')}", '/payments/{payment}');
+    // Return URL của cổng (G1): COD không đọc tham số trả về → 302 về trang chủ storefront, thân rỗng.
+    assertStorefrontContract($this->get("{$this->api}/payments/cod/return")->assertRedirect(route('storefront.home', ['thanh-toan' => 'unknown'])), '/payments/{gateway}/return', 'GET');
     assertStorefrontContract($this->postJson("{$this->api}/orders/{$order}/cancel", ['reason' => 'Đổi ý'], $orderHeaders)->assertOk(), '/orders/{order}/cancel', 'POST');
 });
 

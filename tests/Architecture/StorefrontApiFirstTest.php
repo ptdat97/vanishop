@@ -414,7 +414,7 @@ const STOREFRONT_WEB_ONLY_PAGES = [
     'storefront.account.register.verify' => 'link trong email; app gọi POST /auth/register/verify',
     'storefront.account.email.verify' => 'link trong email; app gọi POST /auth/email/verify',
     'storefront.account.unsubscribe' => 'link huỷ nhận tin trong email marketing (có chữ ký, không cần đăng nhập) chỉ hỏi lại; app tắt đồng ý qua PUT /me/consents',
-    'storefront.payment.return' => 'điểm cổng thanh toán trả khách về (HandlesReturn): chỉ chuyển hướng tới trang đơn kèm thông báo, không hiện dữ liệu, không ghi nhận thanh toán; app hỏi GET /payments/{payment}',
+    'storefront.payment.return' => 'điểm cổng thanh toán trả khách về (HandlesReturn): chỉ chuyển hướng tới trang đơn kèm thông báo, không hiện dữ liệu, không ghi nhận thanh toán; app hỏi GET /payments/{payment}; storefront ngoài dùng GET /payments/{gateway}/return (G1)',
 ];
 
 it('AF2: mọi trang Blade GET có endpoint Storefront API GET cho cùng dữ liệu, hoặc ghi lý do chỉ có trên web', function () {

@@ -10,6 +10,7 @@ use Modules\Storefront\Http\Controllers\Api\CheckoutController;
 use Modules\Storefront\Http\Controllers\Api\CollectionController;
 use Modules\Storefront\Http\Controllers\Api\OrderController;
 use Modules\Storefront\Http\Controllers\Api\PaymentController;
+use Modules\Storefront\Http\Controllers\Api\PaymentReturnController;
 use Modules\Storefront\Http\Controllers\Api\ProductController;
 use Modules\Storefront\Http\Controllers\Api\ProductViewController;
 use Modules\Storefront\Http\Controllers\Api\StoreController;
@@ -56,6 +57,8 @@ Route::middleware('vani.customer:optional')->group(function () {
     });
 });
 
+// Return URL của cổng khi có storefront ngoài (G1): xác minh tham số trả về rồi 302 về trang đơn của storefront.
+Route::get('payments/{gateway}/return', PaymentReturnController::class)->where('gateway', '[a-z0-9_.-]+')->name('payments.return');
 Route::get('payments/{payment}', [PaymentController::class, 'show'])->where('payment', '[0-9A-Z]{26}')->name('payments.show');
 
 Route::get('orders/track', [OrderController::class, 'track'])->middleware('throttle:vani-order-track')->name('orders.track');

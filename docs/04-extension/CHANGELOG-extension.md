@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.164 — 2026-12-05 · Extension API 1.74.0 (không đổi)
+
+Storefront ngoài thay hẳn được Blade: URL gửi khách trỏ về storefront ngoài (G36, gồm G8), có công tắc tắt Blade (G35), cổng thanh toán chuyển hướng trả khách về storefront ngoài (G1). Do `vanishop-nextjs` phát hiện, Owner duyệt 2026-12-05.
+
+- Mới (G36): `VANI_STOREFRONT_URL` (`vanishop.storefront.url`) — URL tuyệt đối của mọi route `storefront.*` (Core và trang plugin) dùng origin này, cùng đường dẫn: trường `url` trong Storefront API, link trong email (xác minh, đặt lại mật khẩu, nhắc giỏ, wishlist…), chuyển hướng, sitemap. URL tương đối, Admin, API, callback và `url('/…')` giữ host VaniShop. Huỷ nhận tin mặc định `<storefront>/huy-nhan-tin/{token}` (`VANI_CUSTOMER_UNSUBSCRIBE_URL` vẫn ghi đè). `Modules\Shared\Support\StorefrontOrigin`.
+- Mới (G35): `VANI_STOREFRONT_MODE=native|headless` (mặc định `native`). `headless`: mọi route web `storefront.*` trả `404` (middleware `StorefrontWebMode` cuối nhóm `web`; route vẫn đăng ký để sinh URL). Admin, Storefront API, Integration API, callback/IPN, webhook giữ nguyên. `vani:security:check` báo lỗi khi `headless` thiếu URL, URL không hợp lệ hoặc không `https://`; `/health` thêm `storefront` (`degraded` khi cấu hình sai).
+- Storefront API (G1): `GET /payments/{gateway}/return` — có `VANI_STOREFRONT_URL` thì `PaymentData::$returnUrl` là endpoint này: `HandlesReturn::parseReturn()` như Return URL Blade, rồi `302` (thân rỗng) về `<storefront>/don-hang/{order}?thanh-toan=paid|pending|failed`; không xác định được giao dịch → `<storefront>/?thanh-toan=unknown`. Không ghi nhận tiền. Không đặt URL → Return URL Blade như cũ.
+- **Plugin cần cập nhật**: không — plugin sinh URL bằng `route()`/`vani_route()` và cổng dùng `PaymentData::$returnUrl` tự theo.
+
 ## 0.5.163 — 2026-12-05 · Extension API 1.74.0 (không đổi)
 
 Storefront ngoài dựng được menu tài khoản có mục của plugin (G3) và nhận link huỷ nhận tin về giao diện của mình (G34). Do `vanishop-nextjs` phát hiện, Owner duyệt 2026-12-05.

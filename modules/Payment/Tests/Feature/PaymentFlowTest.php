@@ -537,3 +537,20 @@ it('Return URL chung: cổng HandlesReturn đọc kết quả → về trang đ�
     $this->get("/_vani/payments/fake_online/return?{$query('paid')}&amount=1")->assertRedirect(route('storefront.home'))->assertSessionHasErrors('business');
     $this->get("/_vani/payments/cod/return?{$query('paid')}")->assertRedirect(route('storefront.home'))->assertSessionHasErrors('business');
 });
+
+it('G1: có storefront ngoài (VANI_STOREFRONT_URL) → Return URL là Storefront API, 302 về trang đơn của storefront kèm ?thanh-toan, không ghi nhận thanh toán', function () {
+    config(['vanishop.storefront.url' => 'https://shop.example.test/']);
+    $paymentId = ($this->order)('fake_online')->assertCreated()->json('data.payment.id');
+    $order = ($this->orderRow)();
+    $query = fn (string $status) => http_build_query(FakeOnlineGateway::callbackPayload($paymentId, 'TXN-R', $status, 330_000));
+
+    expect(FakeOnlineGateway::$lastInitiated->returnUrl)->toBe(url('/api/storefront/v1/payments/fake_online/return'));
+    $this->get("/api/storefront/v1/payments/fake_online/return?{$query('paid')}")
+        ->assertRedirect("https://shop.example.test/don-hang/{$order->public_id}?thanh-toan=paid");
+    $this->get("/api/storefront/v1/payments/fake_online/return?{$query('pending')}")
+        ->assertRedirect("https://shop.example.test/don-hang/{$order->public_id}?thanh-toan=pending");
+    $this->get("/api/storefront/v1/payments/fake_online/return?{$query('failed')}")
+        ->assertRedirect("https://shop.example.test/don-hang/{$order->public_id}?thanh-toan=failed");
+    $this->get("/api/storefront/v1/payments/cod/return?{$query('paid')}")->assertRedirect('https://shop.example.test?thanh-toan=unknown');
+    expect(Payment::query()->withoutGlobalScopes()->sole()->status->value)->toBe('pending');
+});

@@ -65,6 +65,8 @@ Bắt đầu từ `.env.example`, đổi/thêm các giá trị sau. **Sau khi `c
 | `MAIL_*` | SMTP/dịch vụ email thật — hoặc để chủ shop tự đặt SMTP ở Admin → Cài đặt → Email gửi đi (ưu tiên hơn `.env`, có nút gửi thử) | Email đơn hàng, cảnh báo backup, cảnh báo vận hành |
 | `VANI_ALERT_EMAILS` | Email người trực, phân tách dấu phẩy | Nhận cảnh báo tự động (`vani:alerts:check`); trống = chỉ ghi log và hiện trên Tổng quan Admin |
 | `VANI_STOREFRONT_KEYS` | Trống, hoặc khoá ngẫu nhiên ≥ 32 ký tự (phân tách dấu phẩy) khi có storefront ngoài dựng trang phía server | Máy chủ đó gửi `X-Vani-Storefront-Key` → hạn mức `VANI_RATE_STOREFRONT_TRUSTED` theo khoá thay vì theo IP (G23). Khoá ngắn hơn bị bỏ qua |
+| `VANI_STOREFRONT_URL` | Trống (storefront Blade), hoặc origin `https://` của storefront ngoài (vd. Next.js) | URL storefront trong API, email, chuyển hướng sau thanh toán, sitemap dùng origin này, cùng đường dẫn với Blade (G36). Đổi giá trị → `php artisan vani:page-cache:invalidate --all` (API công khai cache URL cũ). `vani:security:check` báo lỗi nếu không phải `https://` hoặc không hợp lệ |
+| `VANI_STOREFRONT_MODE` | `native` (Blade), hoặc `headless` khi storefront ngoài phục vụ khách | `headless`: trang Blade storefront trả 404, giữ Admin/API/callback (G35); bắt buộc có `VANI_STOREFRONT_URL` — thiếu thì `vani:security:check` báo lỗi, `/health` → `storefront: degraded` |
 | `VANI_LOAD_TEST_IPS` | **Để trống** | Chỉ đặt trên staging khi load test (IP máy k6 bỏ qua rate limit); `vani:security:check` báo lỗi nếu còn ở production |
 | VNPay (Admin → Plugin → `vani.vnpay`) | Tắt sandbox khi đã có hợp đồng; nhập TMN Code và Hash Secret thật | Secret Admin được mã hoá bằng `APP_KEY` |
 | `VANI_PLUGINS_SAFE_MODE` | `false` | Chỉ bật khi xử lý sự cố — §10 |

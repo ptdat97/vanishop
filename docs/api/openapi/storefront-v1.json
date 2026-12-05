@@ -2170,6 +2170,47 @@
                 "description": "multipart/form-data `photos[]` (jpg/png/webp, ≤ 5 MB/ảnh, tổng ≤ 5 ảnh mỗi yêu cầu). Chỉ khi `returns[].can_add_photos` = true (chờ duyệt/đã duyệt); yêu cầu đã đóng → 422."
             }
         },
+        "/payments/{gateway}/return": {
+            "get": {
+                "tags": ["Đơn hàng"],
+                "summary": "Return URL của cổng thanh toán (storefront ngoài)",
+                "description": "Khi đặt VANI_STOREFRONT_URL (0.5.164, G1), `PaymentData::$returnUrl` gửi cổng là endpoint này: trình duyệt khách quay về đây sau khi trả tiền ở cổng. VaniShop đọc tham số trả về qua `HandlesReturn` của cổng rồi chuyển hướng 302 về trang đơn của storefront `<VANI_STOREFRONT_URL>/don-hang/{order}?thanh-toan=paid|pending|failed`; không xác định được giao dịch → `<VANI_STOREFRONT_URL>/?thanh-toan=unknown`. Không ghi nhận thanh toán (chỉ callback/IPN đã xác minh mới ghi) — storefront đọc trạng thái qua GET /orders/{order}. Không phải endpoint cho client gọi bằng fetch.",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Locale"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "name": "gateway",
+                        "in": "path",
+                        "required": true,
+                        "description": "Mã cổng thanh toán (plugin).",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9_.-]+$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "302": {
+                        "description": "Chuyển về trang đơn (hoặc trang chủ) của storefront, query `thanh-toan`. Thân rỗng.",
+                        "headers": {
+                            "Location": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "uri"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    }
+                }
+            }
+        },
         "/payments/{payment}": {
             "get": {
                 "tags": ["Đơn hàng"],

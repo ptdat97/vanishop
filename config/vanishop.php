@@ -6,7 +6,7 @@ return [
     /*
     | Phiên bản Core — plugin khai báo "requires.vanishop" dựa trên giá trị này (semver).
     */
-    'version' => '0.5.163',
+    'version' => '0.5.164',
 
     /*
     | Version API cho plugin (ADR-048) — tách khỏi version Core: chỉ tăng khi bề mặt trong plugin-api.snapshot đổi
@@ -86,6 +86,14 @@ return [
         'sources' => ['web', 'app', 'zalo'],
         // Khoá bí mật của máy chủ storefront ngoài (vd. Next.js dựng trang phía server), phân tách dấu phẩy; khoá dưới 32 ký
         // tự bị bỏ qua. Chỉ đổi hạn mức của `throttle:storefront-api` (`rate_limits.storefront_trusted`), không cấp quyền gì.
+        // Chế độ storefront (0.5.164, G35): `native` (mặc định) = theme Blade phục vụ khách; `headless` = storefront ngoài
+        // (Next.js…) phục vụ khách, mọi route web `storefront.*` (Core và trang plugin) trả 404. Admin, Storefront API,
+        // Integration API, callback/IPN, webhook giữ nguyên. `headless` bắt buộc có `url` (vani:security:check, /health).
+        'mode' => env('VANI_STOREFRONT_MODE', 'native'),
+        // Origin công khai của storefront ngoài (0.5.164, G36), vd. https://shop.example.vn. Đặt → mọi URL tuyệt đối của route
+        // `storefront.*` (API `url`, email, chuyển hướng sau thanh toán, sitemap…) dùng origin này với cùng đường dẫn
+        // (storefront ngoài giữ sơ đồ URL của Blade). Trống = host của VaniShop.
+        'url' => rtrim((string) env('VANI_STOREFRONT_URL', ''), '/') ?: null,
         'trusted_keys' => array_values(array_filter(array_map('trim', explode(',', (string) env('VANI_STOREFRONT_KEYS', ''))), fn (string $key): bool => strlen($key) >= 32)),
         // Cache trang công khai (ADR-051, storefront §5). `app` (mặc định): trang công khai render không phiên, HTML lưu
         // trong ứng dụng kèm tag dữ liệu, xoá theo lô mỗi phút; phần riêng của khách (giỏ, đăng nhập, thông báo) lấy bằng
@@ -455,13 +463,14 @@ return [
         'email_auth' => [
             'verify_ttl_hours' => (int) env('VANI_CUSTOMER_VERIFY_TTL_HOURS', 24),
             'reset_ttl_minutes' => (int) env('VANI_CUSTOMER_RESET_TTL_MINUTES', 60),
-            // Frontend headless: URL trong email trỏ về app riêng (`{token}` được thay); trống = trang của storefront native.
+            // URL trong email trỏ về app riêng (`{token}` được thay); trống = route storefront (theo VANI_STOREFRONT_URL nếu có).
             'verify_url' => env('VANI_CUSTOMER_VERIFY_URL'),
             'reset_url' => env('VANI_CUSTOMER_RESET_URL'),
             // Xác minh email sau khi đổi/thêm email trong hồ sơ (0.5.32).
             'verify_email_url' => env('VANI_CUSTOMER_VERIFY_EMAIL_URL'),
             // Link huỷ nhận tin marketing (0.5.163, G34): `{token}` được thay; trống = trang Blade có chữ ký như trước.
-            'unsubscribe_url' => env('VANI_CUSTOMER_UNSUBSCRIBE_URL'),
+            // Có VANI_STOREFRONT_URL (G36) → mặc định `<storefront>/huy-nhan-tin/{token}`.
+            'unsubscribe_url' => env('VANI_CUSTOMER_UNSUBSCRIBE_URL', ($storefrontUrl = rtrim((string) env('VANI_STOREFRONT_URL', ''), '/')) !== '' ? $storefrontUrl.'/huy-nhan-tin/{token}' : null),
         ],
         // OTP: khung gửi mã (OtpSender) dùng bởi plugin đăng nhập OTP (`vani.phone-otp-login`).
         'otp' => [

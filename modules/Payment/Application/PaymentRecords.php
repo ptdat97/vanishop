@@ -20,6 +20,7 @@ use Modules\Payment\Domain\PaymentStatus;
 use Modules\Payment\Persistence\Models\Payment;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\StoreClock;
+use Modules\Shared\Support\StorefrontOrigin;
 
 /**
  * Phần dùng chung của Payment: sổ giao dịch (`payment_transactions`, unique chống ghi trùng), "Đối soát lệch", khả năng
@@ -27,8 +28,11 @@ use Modules\Shared\Support\StoreClock;
  */
 final class PaymentRecords
 {
-    /** Return URL chung của cổng (`HandlesReturn`), do Storefront đăng ký; không có Storefront (headless) → null. */
+    /** Return URL chung của cổng (`HandlesReturn`), do Storefront đăng ký: trang Blade (storefront native). */
     private const string RETURN_ROUTE = 'storefront.payment.return';
+
+    /** Có storefront ngoài (VANI_STOREFRONT_URL, G1): endpoint Storefront API xác minh rồi 302 về trang đơn của storefront. */
+    private const string API_RETURN_ROUTE = 'api.storefront.v1.payments.return';
 
     public function __construct(
         private readonly GatewayRegistry $gateways,
@@ -102,11 +106,18 @@ final class PaymentRecords
             publicId: $payment->public_id, gatewayCode: $payment->gateway_code, orderNumber: $order->number ?? '',
             amount: Money::of($payment->amount, $payment->currency_code), status: $payment->status->value,
             gatewayReference: $payment->gateway_reference, expiresAt: $payment->expires_at === null ? null : new DateTimeImmutable($payment->expires_at->toIso8601String()),
-            returnUrl: Route::has(self::RETURN_ROUTE) ? route(self::RETURN_ROUTE, $payment->gateway_code) : null,
+            returnUrl: $this->returnUrl($payment->gateway_code),
             customer: $order->recipient ?? ['full_name' => '', 'phone' => ''],
             clientIp: isset($payment->meta['client_ip']) ? (string) $payment->meta['client_ip'] : null,
             locale: $order?->locale,
         );
+    }
+
+    private function returnUrl(string $gatewayCode): ?string
+    {
+        $route = StorefrontOrigin::url() !== null ? self::API_RETURN_ROUTE : self::RETURN_ROUTE;
+
+        return Route::has($route) ? route($route, ['gateway' => $gatewayCode]) : null;
     }
 
     /**
