@@ -54,6 +54,10 @@ final class CartController
     public function addLine(CartLineRequest $request, string $cart): JsonResponse
     {
         $key = $this->key($request, $cart);
+        // Cả bộ (combo, 0.5.169, G39): `items[]` → thêm tất cả hoặc không món nào, như Blade.
+        if (($items = $request->items()) !== null) {
+            return $this->respond($this->carts->addLines($key, $items));
+        }
 
         // Mua ngay: thêm rồi chỉ chọn riêng dòng này để thanh toán; các dòng khác ở lại giỏ.
         return $this->respond($request->boolean('buy_now')

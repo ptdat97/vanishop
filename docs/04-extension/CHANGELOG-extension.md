@@ -6,6 +6,14 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.169 — 2026-12-05 · Extension API 1.74.0 (không đổi)
+
+Storefront ngoài thêm được cả combo một lần (G39) và in được nội dung chiến dịch ưu đãi như Blade (G40). Do `vanishop-nextjs` phát hiện ở N5, Owner duyệt 2026-12-05.
+
+- Storefront API (G39): `POST /carts/{cart}/lines` nhận `items[{variant_id, quantity}]` (1–10 món) → `Carts::addLines`: tất cả hoặc không món nào (một món hết hàng/ngừng bán → lỗi, giỏ giữ nguyên) — cùng `CartLineRequest` và service với `POST /gio-hang` của Blade. `variant_id` thành bắt buộc khi không gửi `items` (OpenAPI bỏ `required: [variant_id]`). Trước đây API cấm `items`.
+- Plugin `vani.pricing-campaign` 0.1.15 (G40): chiến dịch có `content_html` (markdown → HTML an toàn, null khi trống); view Blade in trường này thay vì tự chuyển — một nguồn (AF3).
+- **Plugin cần cập nhật**: không.
+
 ## 0.5.168 — 2026-12-05 · Extension API 1.74.0 (không đổi)
 
 API-first, một nguồn sự thật (đợt 3 đánh giá `modules/Storefront`): khoá lại bằng test. Không đổi hợp đồng.

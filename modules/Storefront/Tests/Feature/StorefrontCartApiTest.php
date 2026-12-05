@@ -4,6 +4,7 @@ use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
+use Modules\Storefront\Http\Requests\CartLineRequest;
 use Tests\TestCase;
 
 require_once __DIR__.'/../../../Inventory/Tests/Feature/InventoryTestHelpers.php';
@@ -63,13 +64,21 @@ it('lỗi nghiệp vụ có mã ổn định, không lộ số tồn', function 
         ->assertStatus(422)->assertJsonPath('error.code', 'validation.failed');
 });
 
-it('API thêm một dòng yêu cầu variant_id khi nhận payload thêm cả bộ của web', function () {
+it('G39 (0.5.169): API thêm cả bộ bằng items[] như Blade — một món lỗi thì không món nào vào giỏ', function () {
     [$id, $headers] = newCart($this);
 
-    $this->postJson("/api/storefront/v1/carts/{$id}/lines", ['items' => [['variant_id' => $this->s->id]]], $headers)
-        ->assertUnprocessable()
-        ->assertJsonPath('error.code', 'validation.failed');
+    $this->postJson("/api/storefront/v1/carts/{$id}/lines", ['items' => [['variant_id' => $this->s->id], ['variant_id' => 999999]]], $headers)
+        ->assertStatus(422)->assertJsonPath('error.code', 'cart.variant_unavailable');
     $this->getJson("/api/storefront/v1/carts/{$id}", $headers)->assertJsonPath('data.item_count', 0);
+
+    $cart = $this->postJson("/api/storefront/v1/carts/{$id}/lines", ['items' => [['variant_id' => $this->s->id], ['variant_id' => $this->m->id, 'quantity' => 1]]], $headers)
+        ->assertOk()->json('data');
+    expect($cart['item_count'])->toBe(2)->and($cart['lines'])->toHaveCount(2);
+
+    // Thiếu cả variant_id lẫn items → lỗi theo ô variant_id; quá số món → lỗi theo items.
+    $this->postJson("/api/storefront/v1/carts/{$id}/lines", [], $headers)->assertUnprocessable()->assertJsonPath('error.code', 'validation.failed');
+    $this->postJson("/api/storefront/v1/carts/{$id}/lines", ['items' => array_fill(0, CartLineRequest::MAX_ITEMS + 1, ['variant_id' => $this->s->id])], $headers)
+        ->assertUnprocessable();
 });
 
 it('thiếu hoặc sai token thì như giỏ không tồn tại', function () {

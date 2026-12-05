@@ -915,11 +915,32 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
-                                "required": ["variant_id"],
                                 "properties": {
                                     "variant_id": {
                                         "type": "integer",
-                                        "minimum": 1
+                                        "minimum": 1,
+                                        "description": "Bắt buộc khi không gửi `items`."
+                                    },
+                                    "items": {
+                                        "type": ["array", "null"],
+                                        "minItems": 1,
+                                        "maxItems": 10,
+                                        "description": "Thêm nhiều món một lần (vd. cả combo — 0.5.169, G39): tất cả hoặc không món nào (`Carts::addLines`), như Blade. Gửi `items` thì bỏ qua `variant_id`, `quantity`, `buy_now`, `axis`.",
+                                        "items": {
+                                            "type": "object",
+                                            "required": ["variant_id"],
+                                            "properties": {
+                                                "variant_id": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "quantity": {
+                                                    "type": ["integer", "null"],
+                                                    "minimum": 1,
+                                                    "maximum": 1000
+                                                }
+                                            }
+                                        }
                                     },
                                     "quantity": {
                                         "type": ["integer", "null"],

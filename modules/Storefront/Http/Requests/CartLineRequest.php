@@ -22,12 +22,11 @@ final class CartLineRequest extends FormRequest
      */
     public function rules(): array
     {
-        $api = $this->is('api/*');
-
         return [
-            'variant_id' => ['nullable', $api ? 'required' : 'required_without:items', 'integer', 'min:1'],
-            // Thêm nhiều món một lần (vd. cả bộ combo của plugin): thêm tất cả hoặc không món nào (Carts::addLines).
-            'items' => [$api ? 'prohibited' : 'nullable', 'array', 'min:1', 'max:'.self::MAX_ITEMS],
+            'variant_id' => ['nullable', 'required_without:items', 'integer', 'min:1'],
+            // Thêm nhiều món một lần (vd. cả bộ combo của plugin): thêm tất cả hoặc không món nào (Carts::addLines). Blade và
+            // Storefront API (0.5.169, G39) cùng nhận.
+            'items' => ['nullable', 'array', 'min:1', 'max:'.self::MAX_ITEMS],
             'items.*.variant_id' => ['required', 'integer', 'min:1'],
             'items.*.quantity' => ['nullable', 'integer', 'min:1', 'max:1000'],
             'quantity' => ['nullable', 'integer', 'min:1', 'max:1000'],

@@ -345,6 +345,14 @@ it('khách vãng lai: vỏ trang, catalog, địa chỉ, giỏ, checkout, đơn,
     assertStorefrontContract($this->postJson("{$this->api}/orders/{$order}/cancel", ['reason' => 'Đổi ý'], $orderHeaders)->assertOk(), '/orders/{order}/cancel', 'POST');
 });
 
+it('thêm cả bộ bằng items[] (G39, 0.5.169) khớp schema request và response', function () {
+    $created = $this->postJson("{$this->api}/carts")->assertCreated();
+    $headers = ['X-Vani-Cart-Token' => $created->json('meta.token')];
+    $body = ['items' => [['variant_id' => $this->s->id], ['variant_id' => $this->m->id, 'quantity' => 1]]];
+    $cart = assertStorefrontContract($this->postJson("{$this->api}/carts/{$created->json('data.id')}/lines", $body, $headers)->assertOk(), '/carts/{cart}/lines', 'POST');
+    expect($cart->json('data.lines'))->toHaveCount(2);
+});
+
 it('đăng ký tự chấp nhận (201) và qua mã OTP tới SĐT (0.5.114)', function () {
     $register = fn (string $email, string $phone): array => ['full_name' => 'Lan', 'email' => $email, 'phone' => $phone, 'password' => 'mat-khau-123', 'password_confirmation' => 'mat-khau-123'];
     app(Settings::class)->set('core', AuthService::VERIFICATION_SETTING, AuthService::VERIFY_NONE);
