@@ -46,7 +46,7 @@ it('trang giỏ và API giỏ có tiến độ; thanh toán tính theo tiền h�
     $this->post('/gio-hang', ['variant_id' => $this->s->id]);
     $this->get('/gio-hang')->assertOk()->assertSee('Hãy thêm 200.000 ₫ để được miễn phí vận chuyển')->assertSee('aria-valuenow="60"', false);
     $checkout = $this->get('/thanh-toan')->assertOk()->assertSee('Hãy thêm 200.000 ₫ để được miễn phí vận chuyển')->getContent();
-    expect(strpos($checkout, 'data-vani-free-shipping'))->toBeLessThan(strpos($checkout, __('Người nhận')));
+    expect(strpos($checkout, 'data-vani-free-shipping'))->toBeLessThan(strpos($checkout, __('theme::checkout.contact')));
 
     $created = $this->postJson('/api/storefront/v1/carts')->assertCreated();
     $headers = ['X-Vani-Cart-Token' => $created->json('meta.token')];
