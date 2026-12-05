@@ -21,6 +21,15 @@
                             "type": "integer",
                             "minimum": 1
                         }
+                    },
+                    {
+                        "in": "query",
+                        "name": "product",
+                        "description": "Id sản phẩm: chỉ combo đang chạy chứa sản phẩm này (tối đa 3, một trang), như khung \"Mua trọn bộ\" ở trang sản phẩm.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
                     }
                 ],
                 "responses": {
@@ -30,6 +39,16 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "schemas/bundles.json"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Tham số không hợp lệ",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
                                 }
                             }
                         }

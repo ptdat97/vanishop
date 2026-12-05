@@ -82,6 +82,9 @@ final class ShippingFlatRateServiceProvider extends PluginServiceProvider
 
             return $data === null ? null : new SlotView('vani-shipping-flat-rate::progress', ['progress' => $data]);
         });
+        // Storefront ngoài (G20): `GET /store` → `plugins.vani.shipping-flat-rate` — hiện ngưỡng ở trang sản phẩm khi
+        // `progress_enabled` và `progress_on_pdp` bật và `free_over` > 0, như slot dưới.
+        $this->storefrontSettings(['free_over', 'progress_enabled', 'progress_on_pdp']);
         $this->onSlot('vani.storefront.pdp.after_add_to_cart', function () use ($progress): ?SlotView {
             $threshold = $progress()->threshold();
 

@@ -33,6 +33,13 @@ final class TrackingPixelsServiceProvider extends PluginServiceProvider
         $this->translations($this->pluginPath('Resources/lang'), 'vani-tracking-pixels');
         $this->settings($this->definitions(), [PermissionRegistry::PRESET_MARKETING]);
         $this->storefrontViews($this->pluginPath('Resources/views'), 'vani-tracking-pixels');
+        // Storefront ngoài (G20): `GET /store` → `plugins.vani.tracking-pixels` — mã đo lường và cách hỏi đồng ý cookie
+        // (`vani_consent`), không có khoá bí mật. Sự kiện `purchase` dùng `event_id` = `purchase-<order public id>` để khớp
+        // sự kiện gửi từ máy chủ (Conversions API / Measurement Protocol).
+        $this->storefrontSettings([
+            'meta_pixel_id', 'ga4_measurement_id', 'gtm_container_id', 'consent_mode', 'consent_expression', 'debug',
+            ...array_map(fn (string $locale): string => "consent_text.{$locale}", StoreLocale::supported()),
+        ]);
 
         $this->onSlot('vani.storefront.layout.head', fn (): ?SlotView => $this->tracking()->anyConfigured()
             ? new SlotView('vani-tracking-pixels::head', ['config' => $this->clientConfig()])

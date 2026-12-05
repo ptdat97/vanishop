@@ -65,6 +65,13 @@ it('có mã: trang sản phẩm có cấu hình + view_item đúng giá; danh s�
 
     $search = trackedEvents($this->get('/tim-kiem?q=lua')->assertOk()->getContent());
     expect($search['search'])->toBe(['search_term' => 'lua'])->and($search)->toHaveKey('view_item_list');
+
+    // Storefront ngoài (G20): cùng cấu hình công khai, không lộ khoá bí mật.
+    ($this->configure)(['meta_access_token' => 'secret-token', 'ga4_api_secret' => 'secret-ga4']);
+    $public = $this->getJson('/api/storefront/v1/store')->assertOk()->json('data.plugins')[TrackingPixelsServiceProvider::ID];
+    expect($public)->toMatchArray(['meta_pixel_id' => '123456789012345', 'ga4_measurement_id' => 'G-TEST1234', 'gtm_container_id' => null, 'consent_mode' => 'banner'])
+        ->toHaveKey('consent_text.vi')->not->toHaveKey('meta_access_token')->not->toHaveKey('ga4_api_secret')
+        ->and(json_encode($public))->not->toContain('secret-');
 });
 
 it('trang thanh toán có begin_checkout; trang đơn có purchase với mã sự kiện, không lộ email/SĐT trong dữ liệu sự kiện', function () {

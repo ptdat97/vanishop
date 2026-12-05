@@ -68,6 +68,10 @@ it('vị trí theo cấu hình; trang sản phẩm chỉ hiện ngưỡng chung 
     $this->get('/san-pham/'.$this->s->product->slug)->assertDontSee('data-vani-free-shipping', false);
     ($this->set)('progress_on_pdp', true);
     $this->get('/san-pham/'.$this->s->product->slug)->assertSee('Miễn phí vận chuyển cho đơn từ 500.000 ₫');
+
+    // Storefront ngoài (G20): cùng cài đặt mà slot trang sản phẩm dùng.
+    expect($this->getJson('/api/storefront/v1/store')->assertOk()->json('data.plugins')['vani.shipping-flat-rate'])
+        ->toBe(['free_over' => 500_000, 'progress_enabled' => true, 'progress_on_pdp' => true]);
 });
 
 it('cấu hình: thông báo phải có {amount}, màu đúng #rrggbb', function () {

@@ -86,6 +86,44 @@
                 }
             }
         },
+        "/category-banners/{category}": {
+            "get": {
+                "summary": "Banner đầu trang danh mục sản phẩm",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "category",
+                        "required": true,
+                        "description": "Id danh mục sản phẩm (Catalog).",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Banner, hoặc data null khi danh mục không có banner đang bật.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "schemas/category-banner.json"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Quá hạn mức request (rate limit)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/posts": {
             "get": {
                 "summary": "Bài viết đã xuất bản (lọc ?category=)",

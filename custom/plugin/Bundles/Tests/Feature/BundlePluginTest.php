@@ -168,6 +168,11 @@ it('trang Combo liệt kê combo đang chạy; slot trước và sau danh sách 
     StorefrontApiContract::assertRoutesDocumented($pluginPath);
     StorefrontApiContract::assertResponse($this->getJson('/api/storefront/v1/x/vani-bundles/bundles'), $pluginPath, '/bundles', 'GET')
         ->assertJsonCount(1, 'data')->assertJsonPath('data.0.name', 'Bộ công sở');
+    // ?product= (G20): combo chứa sản phẩm, cùng nguồn với khung "Mua trọn bộ" ở PDP.
+    StorefrontApiContract::assertResponse($this->getJson('/api/storefront/v1/x/vani-bundles/bundles?product='.$shirt->product_id), $pluginPath, '/bundles', 'GET')
+        ->assertJsonCount(1, 'data')->assertJsonPath('data.0.slug', 'bo-cong-so')->assertJsonPath('meta.has_next_page', false);
+    $this->getJson('/api/storefront/v1/x/vani-bundles/bundles?product='.Catalog::product(null, ['slug' => 'ngoai-combo'])->id)->assertOk()->assertJsonCount(0, 'data');
+    $this->getJson('/api/storefront/v1/x/vani-bundles/bundles?product=abc')->assertUnprocessable()->assertJsonPath('error.code', 'validation.failed');
     $this->get(route('storefront.product', $shirt->product->slug))->assertSee(route('storefront.p.vani-bundles.index'), false);
 });
 

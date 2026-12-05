@@ -1,0 +1,73 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "GET /category-banners/{category}",
+    "type": "object",
+    "required": [
+        "data"
+    ],
+    "properties": {
+        "data": {
+            "type": [
+                "object",
+                "null"
+            ],
+            "required": [
+                "title",
+                "html",
+                "button_text",
+                "button_url",
+                "desktop",
+                "desktop_srcset",
+                "mobile"
+            ],
+            "properties": {
+                "title": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "html": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "Nội dung markdown đã chuyển sang HTML an toàn."
+                },
+                "button_text": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "button_url": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "Đường dẫn trong cửa hàng hoặc https; null khi không có chữ nút."
+                },
+                "desktop": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "URL ảnh desktop."
+                },
+                "desktop_srcset": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "mobile": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "URL ảnh mobile; thiếu thì dùng ảnh desktop."
+                }
+            }
+        }
+    }
+}

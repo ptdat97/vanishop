@@ -10,6 +10,7 @@ use Modules\Catalog\Persistence\Models\Media;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Application\Plugins\PluginManager;
+use Modules\Extension\Testing\StorefrontApiContract;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
@@ -156,6 +157,15 @@ it('banner danh mục: chỉ ở danh mục của nó; thiếu ảnh mobile → 
     preg_match('/<source media="\(max-width: 767px\)" srcset="([^"]+)"/', $html, $source);
     expect($source[1] ?? null)->toBe(vani_image($desktop->id, 800));
     $this->get('/danh-muc/ao')->assertOk()->assertDontSee('data-vani-cms-category-banner', false);
+    // Storefront API (G20): cùng dữ liệu với slot Blade.
+    $pluginPath = dirname(__DIR__, 2);
+    StorefrontApiContract::assertRoutesDocumented($pluginPath);
+    StorefrontApiContract::assertResponse($this->getJson("/api/storefront/v1/x/vani-cms/category-banners/{$dresses->id}"), $pluginPath, '/category-banners/{category}', 'GET')
+        ->assertJsonPath('data.title', 'Đầm mùa thu')->assertJsonPath('data.button_url', '/khuyen-mai')
+        ->assertJsonPath('data.mobile', vani_image($desktop->id, 800))
+        ->assertJsonPath('data.html', fn (string $html): bool => str_contains($html, '<strong>20%</strong>') && ! str_contains($html, '<script>'));
+    StorefrontApiContract::assertResponse($this->getJson("/api/storefront/v1/x/vani-cms/category-banners/{$shirts->id}"), $pluginPath, '/category-banners/{category}', 'GET')
+        ->assertExactJson(['data' => null]);
 
     $this->get('/admin/plugins/vani-cms/banners')->assertInertia(fn (Assert $page) => $page->component('Cms::Banners/Index')->where('banners.0.category', 'Đầm'));
     $this->get("/admin/plugins/vani-cms/banners/{$banner->id}")->assertInertia(fn (Assert $page) => $page->component('Cms::Banners/Form')->where('banner.desktop.id', $desktop->id));

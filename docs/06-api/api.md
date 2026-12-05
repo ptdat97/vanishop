@@ -102,6 +102,9 @@ Webhook hãng vận chuyển: `POST /api/shipping/{carrier}/webhook` (hãng xác
 | — | (không có `/me/returns`) | Khách đăng nhập gửi đổi trả qua `/orders/{id}/returns` bằng Bearer của chủ đơn thay cho `X-Vani-Order-Token` (0.5.165, G38). |
 | GET | `/address/provinces`, `/address/provinces/{code}/wards` | Địa giới hành chính (khi có `AddressDirectory`, vd. `vani.provinces-vn`). **Implemented** (0.3.11) |
 | GET | `/x/vani-cms/pages/{slug}`, `/x/vani-cms/posts`, `/x/vani-cms/posts/{slug}` | Nội dung (plugin `vani.cms`). **Implemented** (0.3.14); menu tuỳ biến: chưa |
+| GET | `/x/vani-cms/category-banners/{category}` | Banner đầu trang danh mục sản phẩm (id danh mục Catalog), cùng dữ liệu với slot `plp.before_listing`; `data: null` khi không có (vani.cms 1.9.13, G20). **Implemented** |
+| GET | `/x/vani-bundles/bundles?product=` | Combo đang chạy chứa sản phẩm (tối đa 3), như khung "Mua trọn bộ" ở PDP (vani.bundles 1.5.4, G20). **Implemented** |
+| GET | `/store` → `plugins.vani.shipping-flat-rate`, `plugins.vani.tracking-pixels` | Ngưỡng miễn phí giao (`free_over`, `progress_enabled`, `progress_on_pdp`) và cấu hình đo lường công khai (mã Meta/GA4/GTM, `consent_mode`, `consent_expression`, `consent_text.<locale>`, `debug`; không có khoá bí mật) cho storefront ngoài tự dựng phần slot Blade (shipping-flat-rate 1.2.6, tracking-pixels 1.1.3, G20). **Implemented** |
 
 ## 4. Admin API: nhóm tài nguyên
 

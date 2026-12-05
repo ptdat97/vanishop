@@ -15,6 +15,15 @@ Sửa ba gap nhỏ do `vanishop-nextjs` phát hiện, Owner duyệt 2026-12-05.
 - Tài liệu (G6): `api.md` bỏ các mục không có route (`/search?filter[...]`, `/me/returns` — dùng `/orders/{id}/returns` với Bearer chủ đơn, `/me/loyalty`), `store-availability` ghi *Designed*, wishlist ghi đúng đường `/x/vani-wishlist/*`, collection không có `blocks`.
 - **Plugin cần cập nhật**: không.
 
+### Plugin đã cập nhật (commit sau, theo 0.5.170) — G20
+
+Dữ liệu của slot PDP/PLP mà storefront ngoài chưa có, Owner duyệt 2026-12-05. Không đổi Core.
+
+- `vani.bundles` 1.5.4: `GET /x/vani-bundles/bundles?product=<id>` → combo đang chạy chứa sản phẩm (`BundlePresenter::forProduct`, như slot `pdp.after_details`).
+- `vani.cms` 1.9.13: `GET /x/vani-cms/category-banners/{category}` → banner đầu trang danh mục (`ExtraContent::banner`, như slot `plp.before_listing`).
+- `vani.shipping-flat-rate` 1.2.6: `storefrontSettings(['free_over', 'progress_enabled', 'progress_on_pdp'])`.
+- `vani.tracking-pixels` 1.1.3: `storefrontSettings()` cho mã đo lường, cách hỏi đồng ý cookie và chữ thanh đồng ý; `purchase` dùng `event_id` = `purchase-<order public id>` để khớp sự kiện gửi từ máy chủ.
+
 ## 0.5.169 — 2026-12-05 · Extension API 1.74.0 (không đổi)
 
 Storefront ngoài thêm được cả combo một lần (G39) và in được nội dung chiến dịch ưu đãi như Blade (G40). Do `vanishop-nextjs` phát hiện ở N5, Owner duyệt 2026-12-05.
