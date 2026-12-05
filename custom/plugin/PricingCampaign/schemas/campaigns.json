@@ -15,6 +15,7 @@
                     "badge_style",
                     "accent_color",
                     "content",
+                    "content_html",
                     "banner_url",
                     "running",
                     "starts_at",
@@ -47,6 +48,13 @@
                     },
                     "content": {
                         "type": "string"
+                    },
+                    "content_html": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "`content` (markdown) đã chuyển sang HTML an toàn để in (bỏ HTML thô, chặn link không an toàn), như trang Ưu đãi Blade; null khi không có nội dung (0.1.15, G40)."
                     },
                     "banner_url": {
                         "type": [

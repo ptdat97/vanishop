@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Plugin\PricingCampaign\Infrastructure;
 
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Modules\Catalog\Contracts\Data\VariantData;
 use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Catalog\Contracts\VariantDirectory;
@@ -200,7 +201,9 @@ final class CampaignPresenter
             'badge' => $campaign->text('badge', $locale),
             'badge_style' => $campaign->badge_style,
             'accent_color' => $campaign->accent_color,
-            'content' => $campaign->text('content', $locale),
+            'content' => $content = (string) $campaign->text('content', $locale),
+            // Nội dung đã chuyển sang HTML (markdown, bỏ HTML thô, chặn link không an toàn) — một nguồn cho Blade và API (G40).
+            'content_html' => $content === '' ? null : Str::markdown($content, ['html_input' => 'strip', 'allow_unsafe_links' => false, 'max_nesting_level' => 20]),
             'banner_url' => $campaign->banner_media_id === null ? null : ($this->media->find([$campaign->banner_media_id])[$campaign->banner_media_id] ?? null)?->urlFor(1600),
             'running' => $running,
             'starts_at' => $start === null ? null : StoreClock::iso(Carbon::createFromTimestamp($start)),

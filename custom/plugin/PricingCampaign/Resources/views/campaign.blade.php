@@ -12,8 +12,8 @@
             </p>
         @endif
     </div>
-    @if ($campaign['content'] !== '')
-        <div class="prose prose-sm max-w-none text-slate-600">{!! \Illuminate\Support\Str::markdown($campaign['content'], ['html_input' => 'strip', 'allow_unsafe_links' => false, 'max_nesting_level' => 20]) !!}</div>
+    @if ($campaign['content_html'] !== null)
+        <div class="prose prose-sm max-w-none text-slate-600">{!! $campaign['content_html'] !!}</div>
     @endif
     @if ($campaign['products'] !== [])
         @include('theme::partials.product-grid', ['products' => $campaign['products']])

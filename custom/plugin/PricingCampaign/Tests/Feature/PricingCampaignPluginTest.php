@@ -149,8 +149,12 @@ it('trang Ưu đãi lọc đang chạy / sắp chạy, sắp xếp và render Ma
 
     $this->get('/uu-dai?status=running')->assertOk()->assertSee('Đang chạy')->assertDontSee('Sắp chạy');
     $this->get('/uu-dai?status=upcoming')->assertOk()->assertSee('Sắp chạy')->assertDontSee('Đang chạy');
-    $this->getJson('/api/storefront/v1/x/vani-pricing-campaign/campaigns?status=running&sort=low_stock')
-        ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.label', 'Đang chạy');
+    $running = $this->getJson('/api/storefront/v1/x/vani-pricing-campaign/campaigns?status=running&sort=low_stock')
+        ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.label', 'Đang chạy')->json('data.0');
+    // G40 (0.1.15): API trả sẵn HTML an toàn — cùng chuỗi trang Blade in; không có nội dung → null.
+    expect($running['content_html'])->toContain('<strong>Giảm sâu</strong>')->not->toContain('<script>');
+    $this->get('/uu-dai?status=running')->assertSee($running['content_html'], false);
+    expect($this->getJson('/api/storefront/v1/x/vani-pricing-campaign/campaigns?status=upcoming')->json('data.0.content_html'))->toBeNull();
 });
 
 it('giá thành viên chỉ áp dụng cho khách thuộc nhóm khách hàng đã chọn', function () {
