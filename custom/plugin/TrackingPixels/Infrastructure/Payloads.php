@@ -39,10 +39,40 @@ final class Payloads
         $name = $context['category']['name'] ?? $context['brand']['name'] ?? 'search';
         $items = [];
         foreach (array_slice($listing['items'], 0, self::LIST_LIMIT) as $index => $card) {
-            $items[] = [...self::item((string) ($card['product_code'] ?? $card['id']), (string) $card['name'], $card['brand']['name'] ?? null, $card['price']['min'] ?? null, 1), 'index' => $index];
+            $items[] = [...self::cardItem($card), 'index' => $index];
         }
 
         return ['item_list_name' => $name, 'items' => $items];
+    }
+
+    /**
+     * Một sản phẩm trong danh sách (`view_item_list`): storefront ngoài nhận ở `extensions.vani.tracking-pixels.item` của
+     * thẻ sản phẩm, thêm `index` theo vị trí và `item_list_name` của danh sách (G41).
+     *
+     * @param  array<string, mixed>  $card  ProductViews card
+     * @return array<string, mixed>
+     */
+    public static function cardItem(array $card): array
+    {
+        return self::item((string) ($card['product_code'] ?? $card['id']), (string) $card['name'], $card['brand']['name'] ?? null, $card['price']['min'] ?? null, 1);
+    }
+
+    /**
+     * `begin_checkout` từ giỏ cho storefront ngoài (G41): các dòng đã chọn còn sản phẩm; `value` = tạm tính phần đã chọn
+     * (chưa gồm giảm giá và phí giao — trang thanh toán Blade dùng tổng của quote). Giỏ trống → null.
+     *
+     * @param  array<string, mixed>  $cart  CartPresenter::present
+     * @return array<string, mixed>|null
+     */
+    public static function beginCheckoutFromCart(array $cart): ?array
+    {
+        $lines = array_values(array_filter((array) ($cart['lines'] ?? []), fn (array $line): bool => ($line['selected'] ?? true) && $line['product'] !== null));
+        if ($lines === []) {
+            return null;
+        }
+        $items = array_map(fn (array $line): array => self::item((string) ($line['sku'] ?? $line['variant_id']), (string) $line['product']['name'], null, $line['unit_price'], (int) $line['quantity'], $line['product']['variant_label'] ?? null), $lines);
+
+        return ['currency' => $cart['currency'], 'value' => self::major($cart['selected_subtotal']), 'items' => $items];
     }
 
     /**

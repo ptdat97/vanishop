@@ -1,0 +1,91 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "GET /config",
+    "type": "object",
+    "required": [
+        "data"
+    ],
+    "properties": {
+        "data": {
+            "type": "object",
+            "required": [
+                "config",
+                "script_url",
+                "consent_text"
+            ],
+            "properties": {
+                "config": {
+                    "type": [
+                        "object",
+                        "null"
+                    ],
+                    "description": "In nguyên vào <script type=\"application/json\" id=\"vani-tracking-config\">; null khi chưa cấu hình mã nào.",
+                    "required": [
+                        "meta",
+                        "ga4",
+                        "gtm",
+                        "consent",
+                        "consent_expression",
+                        "cookie",
+                        "currency_exponent",
+                        "debug"
+                    ],
+                    "properties": {
+                        "meta": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "ga4": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "gtm": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "consent": {
+                            "type": "string",
+                            "enum": [
+                                "banner",
+                                "custom",
+                                "none"
+                            ]
+                        },
+                        "consent_expression": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "cookie": {
+                            "type": "string"
+                        },
+                        "currency_exponent": {
+                            "type": "integer"
+                        },
+                        "debug": {
+                            "type": "boolean"
+                        }
+                    }
+                },
+                "script_url": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "URL tracking.js (dùng chung với Blade); null khi config null."
+                },
+                "consent_text": {
+                    "type": "string",
+                    "description": "Chữ thanh đồng ý cookie theo ngôn ngữ."
+                }
+            }
+        }
+    }
+}

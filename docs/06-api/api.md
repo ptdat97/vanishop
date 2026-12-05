@@ -104,7 +104,8 @@ Webhook hãng vận chuyển: `POST /api/shipping/{carrier}/webhook` (hãng xác
 | GET | `/x/vani-cms/pages/{slug}`, `/x/vani-cms/posts`, `/x/vani-cms/posts/{slug}` | Nội dung (plugin `vani.cms`). **Implemented** (0.3.14); menu tuỳ biến: chưa |
 | GET | `/x/vani-cms/category-banners/{category}` | Banner đầu trang danh mục sản phẩm (id danh mục Catalog), cùng dữ liệu với slot `plp.before_listing`; `data: null` khi không có (vani.cms 1.9.13, G20). **Implemented** |
 | GET | `/x/vani-bundles/bundles?product=` | Combo đang chạy chứa sản phẩm (tối đa 3), như khung "Mua trọn bộ" ở PDP (vani.bundles 1.5.4, G20). **Implemented** |
-| GET | `/store` → `plugins.vani.shipping-flat-rate`, `plugins.vani.tracking-pixels` | Ngưỡng miễn phí giao (`free_over`, `progress_enabled`, `progress_on_pdp`) và cấu hình đo lường công khai (mã Meta/GA4/GTM, `consent_mode`, `consent_expression`, `consent_text.<locale>`, `debug`; không có khoá bí mật) cho storefront ngoài tự dựng phần slot Blade (shipping-flat-rate 1.2.6, tracking-pixels 1.1.3, G20). **Implemented** |
+| GET | `/store` → `plugins.vani.shipping-flat-rate` | Ngưỡng miễn phí giao (`free_over`, `progress_enabled`, `progress_on_pdp`) cho storefront ngoài hiện ở trang sản phẩm như slot Blade (shipping-flat-rate 1.2.6, G20). **Implemented** |
+| GET | `/x/vani-tracking-pixels/config` | Đo lường (vani.tracking-pixels 1.2.0, G41): `config` (in vào `<script type="application/json" id="vani-tracking-config">`, null khi chưa cấu hình mã), `script_url` (`tracking.js` dùng chung với Blade), `consent_text`. Dữ liệu sự kiện dạng GA4 ở `extensions.vani.tracking-pixels` của sản phẩm (`view_item`), thẻ sản phẩm (`item`), giỏ (`begin_checkout`), đơn (`purchase`, `event_id` khớp sự kiện gửi từ máy chủ); đẩy vào `window.vaniTrackingQueue`. Không có khoá bí mật. **Implemented** |
 
 ## 4. Admin API: nhóm tài nguyên
 

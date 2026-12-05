@@ -1,15 +1,23 @@
 <?php
 
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
+use Modules\Extension\Application\Plugins\PluginAssets;
 use Modules\Extension\Application\Plugins\PluginManager;
+use Modules\Extension\Testing\StorefrontApiContract;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Storefront\Testing\StorefrontEnricherContract;
 use Modules\Tenancy\Contracts\Settings;
+use Plugin\TrackingPixels\Infrastructure\CartEventsEnricher;
+use Plugin\TrackingPixels\Infrastructure\OrderEventsEnricher;
+use Plugin\TrackingPixels\Infrastructure\ProductCardEventsEnricher;
+use Plugin\TrackingPixels\Infrastructure\ProductEventsEnricher;
 use Plugin\TrackingPixels\Infrastructure\SendServerPurchase;
 use Plugin\TrackingPixels\Infrastructure\TrackingSettings;
 use Plugin\TrackingPixels\TrackingPixelsServiceProvider;
@@ -18,6 +26,8 @@ require_once __DIR__.'/../../../../../modules/Checkout/Tests/Feature/CheckoutTes
 
 beforeEach(function () {
     ['s' => $this->s] = C::store();
+    $this->assets = storage_path('framework/testing/tracking-pixels-assets-'.uniqid());
+    app()->instance(PluginAssets::class, new PluginAssets($this->assets, 'https://shop.test/plugins'));
     app(CurrentContext::class)->runAs(ContextScope::system('test'), function () {
         app(PluginManager::class)->install(TrackingPixelsServiceProvider::ID);
         app(PluginManager::class)->enable(TrackingPixelsServiceProvider::ID);
@@ -38,6 +48,36 @@ beforeEach(function () {
         return $this->withCredentials()->withUnencryptedCookies($cookies)->postJson("/api/storefront/v1/checkout/{$cart}/orders", C::orderPayload(['expected_total' => 330_000]), [...$headers, 'Idempotency-Key' => "tp-{$cart}"])->assertCreated();
     };
 });
+
+afterEach(fn () => File::deleteDirectory($this->assets));
+
+// R26: enricher sự kiện (G41) chạy bộ contract test của Core; đã cấu hình mã để enricher có dữ liệu.
+$configured = function (array $items): Closure {
+    return function () use ($items): array {
+        app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(Settings::class)->set(TrackingPixelsServiceProvider::ID, 'meta_pixel_id', '123456789012345'));
+
+        return $items;
+    };
+};
+$money = ['amount' => 100_000, 'currency' => 'VND'];
+StorefrontEnricherContract::define('vani.tracking-pixels product', fn () => app(ProductEventsEnricher::class), items: $configured([
+    ['id' => 1, 'name' => 'Áo', 'product_code' => 'A1', 'brand' => null, 'price' => ['min' => $money], 'options' => [],
+        'variants' => [['sku' => 'A1-S', 'is_default' => true, 'price' => ['amount' => $money], 'option_values' => []]]],
+]));
+StorefrontEnricherContract::define('vani.tracking-pixels product_card', fn () => app(ProductCardEventsEnricher::class), items: $configured([
+    ['id' => 1, 'name' => 'Áo', 'product_code' => 'A1', 'brand' => null, 'price' => ['min' => $money]],
+    ['id' => 2, 'name' => 'Váy', 'product_code' => 'V1', 'brand' => ['name' => 'Vani'], 'price' => null],
+]));
+StorefrontEnricherContract::define('vani.tracking-pixels cart', fn () => app(CartEventsEnricher::class), items: $configured([
+    ['id' => 'cart-a', 'currency' => 'VND', 'selected_subtotal' => $money, 'lines' => [
+        ['variant_id' => 5, 'sku' => 'A1-S', 'quantity' => 1, 'selected' => true, 'unit_price' => $money, 'product' => ['name' => 'Áo', 'variant_label' => 'S']],
+    ]],
+    ['id' => 'cart-b', 'currency' => 'VND', 'selected_subtotal' => ['amount' => 0, 'currency' => 'VND'], 'lines' => []],
+]));
+StorefrontEnricherContract::define('vani.tracking-pixels order', fn () => app(OrderEventsEnricher::class), items: $configured([
+    ['id' => 'order-a', 'number' => 'VS1', 'payment_method' => 'cod', 'total' => $money, 'tax_included' => $money, 'shipping_fee' => $money,
+        'pricing' => ['vouchers' => []], 'lines' => [['sku' => 'A1-S', 'name' => 'Áo', 'unit_price' => $money, 'quantity' => 1]]],
+]));
 
 /**
  * @return array<string, array<string, mixed>> tên sự kiện => dữ liệu
@@ -66,12 +106,9 @@ it('có mã: trang sản phẩm có cấu hình + view_item đúng giá; danh s�
     $search = trackedEvents($this->get('/tim-kiem?q=lua')->assertOk()->getContent());
     expect($search['search'])->toBe(['search_term' => 'lua'])->and($search)->toHaveKey('view_item_list');
 
-    // Storefront ngoài (G20): cùng cấu hình công khai, không lộ khoá bí mật.
-    ($this->configure)(['meta_access_token' => 'secret-token', 'ga4_api_secret' => 'secret-ga4']);
-    $public = $this->getJson('/api/storefront/v1/store')->assertOk()->json('data.plugins')[TrackingPixelsServiceProvider::ID];
-    expect($public)->toMatchArray(['meta_pixel_id' => '123456789012345', 'ga4_measurement_id' => 'G-TEST1234', 'gtm_container_id' => null, 'consent_mode' => 'banner'])
-        ->toHaveKey('consent_text.vi')->not->toHaveKey('meta_access_token')->not->toHaveKey('ga4_api_secret')
-        ->and(json_encode($public))->not->toContain('secret-');
+    // Storefront ngoài (G41): cùng dữ liệu view_item qua enricher của sản phẩm.
+    expect($this->getJson('/api/storefront/v1/products/'.$this->s->product->slug)->assertOk()->json('data.extensions')[TrackingPixelsServiceProvider::ID]['view_item'])
+        ->toBe(trackedEvents($html)['view_item']);
 });
 
 it('trang thanh toán có begin_checkout; trang đơn có purchase với mã sự kiện, không lộ email/SĐT trong dữ liệu sự kiện', function () {
@@ -87,6 +124,38 @@ it('trang thanh toán có begin_checkout; trang đơn có purchase với mã s�
     expect($purchase)->toMatchArray(['transaction_id' => $order->number, 'event_id' => "purchase-{$order->public_id}", 'currency' => 'VND', 'value' => 330000, 'payment_type' => 'cod'])
         ->and($purchase['items'][0]['item_variant'])->toEndWith(' / '.$this->s->valueOf('size')->label())
         ->and(json_encode($purchase))->not->toContain('Lan@Example.com')->not->toContain('0912');
+
+    // Storefront ngoài (G41): đơn qua API có cùng `purchase` (một nguồn: enricher của đơn).
+    expect($this->getJson("/api/storefront/v1/orders/{$order->public_id}", ['X-Vani-Order-Token' => $placed->json('data.access_token')])
+        ->assertOk()->json('data.extensions')[TrackingPixelsServiceProvider::ID]['purchase'])->toBe($purchase);
+});
+
+it('storefront ngoài (G41): GET /config trả cấu hình, script dùng chung, chữ thanh đồng ý; giỏ/thẻ sản phẩm có dữ liệu sự kiện; không lộ khoá bí mật', function () {
+    $pluginPath = dirname(__DIR__, 2);
+    $config = fn () => StorefrontApiContract::assertResponse($this->getJson('/api/storefront/v1/x/vani-tracking-pixels/config'), $pluginPath, '/config', 'GET');
+    StorefrontApiContract::assertRoutesDocumented($pluginPath);
+    $config()->assertExactJson(['data' => ['config' => null, 'script_url' => null, 'consent_text' => 'Chúng tôi dùng cookie để đo hiệu quả quảng cáo và cải thiện trải nghiệm mua sắm.']]);
+    expect($this->getJson('/api/storefront/v1/products/'.$this->s->product->slug)->json('data.extensions'))->not->toHaveKey(TrackingPixelsServiceProvider::ID);
+
+    ($this->configure)(['meta_pixel_id' => '123456789012345', 'consent_text.vi' => 'Cho phép cookie?', 'meta_access_token' => 'secret-token', 'ga4_api_secret' => 'secret-ga4']);
+    $response = $config()->assertJsonPath('data.config.meta', '123456789012345')->assertJsonPath('data.config.consent', 'banner')
+        ->assertJsonPath('data.config.cookie', 'vani_consent')->assertJsonPath('data.consent_text', 'Cho phép cookie?');
+    expect($response->json('data.script_url'))->toMatch('#/plugins/vani\.tracking-pixels/tracking\.[0-9a-f]+\.js$#')->and($response->getContent())->not->toContain('secret-');
+    // Blade nạp cùng script và cùng cấu hình.
+    expect(($this->product)())->toContain('src="'.$response->json('data.script_url').'"')->toContain(json_encode($response->json('data.config')));
+
+    $card = collect($this->getJson('/api/storefront/v1/products')->assertOk()->json('data'))->firstWhere('id', $this->s->product_id);
+    expect($card['extensions'][TrackingPixelsServiceProvider::ID]['item'])->toMatchArray(['item_name' => $card['name'], 'quantity' => 1]);
+
+    $created = $this->postJson('/api/storefront/v1/carts')->assertCreated();
+    $headers = ['X-Vani-Cart-Token' => $created->json('meta.token')];
+    $cartUrl = '/api/storefront/v1/carts/'.$created->json('data.id');
+    expect($this->getJson($cartUrl, $headers)->json('data.extensions'))->not->toHaveKey(TrackingPixelsServiceProvider::ID); // giỏ trống
+    $this->postJson($cartUrl.'/lines', ['variant_id' => $this->s->id, 'quantity' => 2], $headers)->assertSuccessful();
+    expect($this->getJson($cartUrl, $headers)->assertOk()->json('data.extensions')[TrackingPixelsServiceProvider::ID]['begin_checkout'])
+        ->toMatchArray(['currency' => 'VND', 'value' => 600000])
+        ->and($this->getJson($cartUrl, $headers)->json('data.extensions')[TrackingPixelsServiceProvider::ID]['begin_checkout']['items'][0])
+        ->toMatchArray(['item_id' => $this->s->sku, 'price' => 300000, 'quantity' => 2]);
 });
 
 it('server-side: chỉ gửi khi bật và khách đã đồng ý cookie; job băm email/SĐT, cùng mã sự kiện với trình duyệt', function () {

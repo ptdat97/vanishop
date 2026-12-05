@@ -7,10 +7,15 @@ namespace Plugin\TrackingPixels;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Ordering\Events\OrderPlaced;
-use Modules\Shared\Domain\Money\Currency;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Storefront\Contracts\Data\SlotView;
+use Modules\Storefront\Contracts\StorefrontEnricher;
+use Plugin\TrackingPixels\Infrastructure\CartEventsEnricher;
+use Plugin\TrackingPixels\Infrastructure\ClientConfig;
+use Plugin\TrackingPixels\Infrastructure\OrderEventsEnricher;
 use Plugin\TrackingPixels\Infrastructure\Payloads;
+use Plugin\TrackingPixels\Infrastructure\ProductCardEventsEnricher;
+use Plugin\TrackingPixels\Infrastructure\ProductEventsEnricher;
 use Plugin\TrackingPixels\Infrastructure\QueueServerPurchase;
 use Plugin\TrackingPixels\Infrastructure\TrackingSettings;
 
@@ -33,22 +38,25 @@ final class TrackingPixelsServiceProvider extends PluginServiceProvider
         $this->translations($this->pluginPath('Resources/lang'), 'vani-tracking-pixels');
         $this->settings($this->definitions(), [PermissionRegistry::PRESET_MARKETING]);
         $this->storefrontViews($this->pluginPath('Resources/views'), 'vani-tracking-pixels');
-        // Storefront ngoài (G20): `GET /store` → `plugins.vani.tracking-pixels` — mã đo lường và cách hỏi đồng ý cookie
-        // (`vani_consent`), không có khoá bí mật. Sự kiện `purchase` dùng `event_id` = `purchase-<order public id>` để khớp
-        // sự kiện gửi từ máy chủ (Conversions API / Measurement Protocol).
-        $this->storefrontSettings([
-            'meta_pixel_id', 'ga4_measurement_id', 'gtm_container_id', 'consent_mode', 'consent_expression', 'debug',
-            ...array_map(fn (string $locale): string => "consent_text.{$locale}", StoreLocale::supported()),
-        ]);
+        // Một nguồn cho Blade và storefront ngoài (G41): dữ liệu sự kiện qua enricher (`extensions.vani.tracking-pixels`),
+        // script `tracking.js` dùng chung, cấu hình qua `GET /x/vani-tracking-pixels/config`.
+        $this->contribute(StorefrontEnricher::TAG, ProductEventsEnricher::class);
+        $this->contribute(StorefrontEnricher::TAG, ProductCardEventsEnricher::class);
+        $this->contribute(StorefrontEnricher::TAG, CartEventsEnricher::class);
+        $this->contribute(StorefrontEnricher::TAG, OrderEventsEnricher::class);
+        $this->storefrontRoutes($this->pluginPath('Http/routes/storefront-api.php'));
 
-        $this->onSlot('vani.storefront.layout.head', fn (): ?SlotView => $this->tracking()->anyConfigured()
-            ? new SlotView('vani-tracking-pixels::head', ['config' => $this->clientConfig()])
-            : null);
+        $client = fn (): ClientConfig => $this->app->make(ClientConfig::class);
+        $this->onSlot('vani.storefront.layout.head', fn (): ?SlotView => ($config = $client()->config()) === null
+            ? null
+            : new SlotView('vani-tracking-pixels::head', ['config' => $config, 'scriptSrc' => $client()->scriptUrl()]));
         $this->onSlot('vani.storefront.layout.body_end', fn (): ?SlotView => $this->tracking()->anyConfigured() && $this->tracking()->consentMode() === 'banner'
-            ? new SlotView('vani-tracking-pixels::consent-banner', ['text' => $this->localized('consent_text', __('vani-tracking-pixels::texts.tracking_pixels_service_provider.we_use_cookies_measure_advertising'))])
+            ? new SlotView('vani-tracking-pixels::consent-banner', ['text' => $client()->consentText(app()->getLocale())])
             : null);
 
-        $this->onSlot('vani.storefront.pdp.after_details', fn (array $product): ?SlotView => $this->events([['view_item', Payloads::viewItem($product)]]));
+        $this->onSlot('vani.storefront.pdp.after_details', fn (array $product): ?SlotView => isset($product['extensions'][self::ID]['view_item'])
+            ? $this->events([['view_item', $product['extensions'][self::ID]['view_item']]])
+            : null);
         $this->onSlot('vani.storefront.plp.before_listing', function (array $context, array $listing): ?SlotView {
             $events = [['view_item_list', Payloads::viewItemList($context, $listing)]];
             if ($context['type'] === 'search' && ($term = trim((string) request()->query('q', ''))) !== '') {
@@ -58,7 +66,9 @@ final class TrackingPixelsServiceProvider extends PluginServiceProvider
             return $this->events($events);
         });
         $this->onSlot('vani.storefront.checkout.before_submit', fn (array $quote): ?SlotView => $quote['lines'] === [] ? null : $this->events([['begin_checkout', Payloads::beginCheckout($quote)]]));
-        $this->onSlot('vani.storefront.order.after_summary', fn (array $order): ?SlotView => $this->events([['purchase', Payloads::purchase($order)]]));
+        $this->onSlot('vani.storefront.order.after_summary', fn (array $order): ?SlotView => isset($order['extensions'][self::ID]['purchase'])
+            ? $this->events([['purchase', $order['extensions'][self::ID]['purchase']]])
+            : null);
 
         $this->onEvent(OrderPlaced::class, QueueServerPurchase::class);
     }
@@ -74,31 +84,6 @@ final class TrackingPixelsServiceProvider extends PluginServiceProvider
     private function events(array $events): ?SlotView
     {
         return $this->tracking()->anyConfigured() ? new SlotView('vani-tracking-pixels::events', ['events' => $events]) : null;
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function clientConfig(): array
-    {
-        $tracking = $this->tracking();
-
-        return [
-            'meta' => $tracking->metaPixelId(),
-            'ga4' => $tracking->ga4Id(),
-            'gtm' => $tracking->gtmId(),
-            'consent' => $tracking->consentMode(),
-            'consent_expression' => $tracking->consentMode() === 'custom' ? $tracking->filled('consent_expression') : null,
-            'cookie' => TrackingSettings::CONSENT_COOKIE,
-            // Dữ liệu giỏ từ theme (`vani:cart-updated`) có tiền ở đơn vị nhỏ nhất; nền tảng nhận đơn vị chính.
-            'currency_exponent' => Currency::of((string) config('vanishop.currency'))->exponent,
-            'debug' => $tracking->debug(),
-        ];
-    }
-
-    private function localized(string $key, string $default): string
-    {
-        return $this->tracking()->filled($key.'.'.app()->getLocale()) ?? $this->tracking()->filled($key.'.'.StoreLocale::default()) ?? $default;
     }
 
     /**

@@ -1,0 +1,42 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "vani.tracking-pixels — Storefront API",
+        "version": "1.2.0",
+        "description": "Đo lường cho storefront ngoài (G41). Dữ liệu sự kiện dạng GA4 có ở `extensions.vani.tracking-pixels` khi đã cấu hình mã: sản phẩm `view_item`, thẻ sản phẩm `item` (thêm `index` và `item_list_name` cho `view_item_list`), giỏ `begin_checkout`, đơn `purchase` (`event_id` = `purchase-<order id>`, khớp sự kiện gửi từ máy chủ). Đẩy sự kiện bằng `(window.vaniTrackingQueue = window.vaniTrackingQueue || []).push([name, data])`; `tracking.js` gửi khi khách đã đồng ý cookie. Thêm/bớt giỏ: phát sự kiện DOM `vani:cart-updated` với `detail{action: add|remove, variant_id, sku, name, quantity, unit_amount, currency}`."
+    },
+    "servers": [
+        {
+            "url": "/api/storefront/v1/x/vani-tracking-pixels"
+        }
+    ],
+    "paths": {
+        "/config": {
+            "get": {
+                "summary": "Cấu hình đo lường phía trình duyệt",
+                "responses": {
+                    "200": {
+                        "description": "Cấu hình, URL script và chữ thanh đồng ý.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "schemas/config.json"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Quá hạn mức request (rate limit)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

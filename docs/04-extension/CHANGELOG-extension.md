@@ -22,7 +22,7 @@ Dữ liệu của slot PDP/PLP mà storefront ngoài chưa có, Owner duyệt 20
 - `vani.bundles` 1.5.4: `GET /x/vani-bundles/bundles?product=<id>` → combo đang chạy chứa sản phẩm (`BundlePresenter::forProduct`, như slot `pdp.after_details`).
 - `vani.cms` 1.9.13: `GET /x/vani-cms/category-banners/{category}` → banner đầu trang danh mục (`ExtraContent::banner`, như slot `plp.before_listing`).
 - `vani.shipping-flat-rate` 1.2.6: `storefrontSettings(['free_over', 'progress_enabled', 'progress_on_pdp'])`.
-- `vani.tracking-pixels` 1.1.3: `storefrontSettings()` cho mã đo lường, cách hỏi đồng ý cookie và chữ thanh đồng ý; `purchase` dùng `event_id` = `purchase-<order public id>` để khớp sự kiện gửi từ máy chủ.
+- `vani.tracking-pixels` 1.2.0 (G41, Owner duyệt 2026-12-05 — thay bản 1.1.3 chỉ công bố cài đặt): một nguồn cho Blade và storefront ngoài. Dữ liệu sự kiện dạng GA4 qua `StorefrontEnricher` (`extensions.vani.tracking-pixels`: sản phẩm `view_item`, thẻ sản phẩm `item`, giỏ `begin_checkout`, đơn `purchase`); slot Blade đọc cùng dữ liệu. Script inline tách thành asset `tracking.js` (khai `assets: public`), nhận thêm `window.vaniTrackingQueue`. Mới `GET /x/vani-tracking-pixels/config` (`ClientConfig`: cấu hình, URL script, chữ thanh đồng ý). `begin_checkout` của giỏ: `value` = tạm tính phần đã chọn (trang thanh toán Blade vẫn dùng tổng quote).
 
 ## 0.5.169 — 2026-12-05 · Extension API 1.74.0 (không đổi)
 
