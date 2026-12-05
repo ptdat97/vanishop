@@ -6,10 +6,9 @@ namespace Modules\Customer\Http\Controllers\Api;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Modules\Cart\Contracts\Carts;
-use Modules\Cart\Contracts\Data\CartKey;
 use Modules\Customer\Application\AuthService;
 use Modules\Customer\Application\SocialLogin;
+use Modules\Customer\Contracts\CustomerApiSignIn;
 use Modules\Customer\Contracts\CustomerRejected;
 use Modules\Customer\Contracts\CustomerSessions;
 use Modules\Customer\Contracts\Data\CustomerData;
@@ -27,19 +26,19 @@ use Modules\Customer\Contracts\Requests\ResetPasswordRequest;
 final class AuthController
 {
     /** Cùng contract với storefront Blade (L45): đăng ký, đăng nhập, mật khẩu, xác minh email đi một đường. */
-    public function __construct(private readonly CustomerSessions $auth) {}
+    public function __construct(private readonly CustomerSessions $auth, private readonly CustomerApiSignIn $signIn) {}
 
     /**
      * Đăng ký (0.5.114) theo cài đặt xác minh của cửa hàng: tạo ngay → 201 + phiên (như đăng nhập, `meta.status = registered`);
      * cần xác minh → 202 `data.status` = `verify_email` (đã gửi link, `POST /auth/register/verify`) hoặc `verify_otp` (đã gửi mã
      * tới SĐT, `POST /auth/register/verify-otp`).
      */
-    public function register(RegisterRequest $request, Carts $carts): JsonResponse
+    public function register(RegisterRequest $request): JsonResponse
     {
         $data = $request->validated();
         $result = $this->auth->register($data['email'], $data['password'], $data['full_name'], $data['phone'], (bool) ($data['marketing_email'] ?? false), (string) $request->ip(), $data['device'] ?? null);
         if ($result['session'] !== null) {
-            return $this->respond($result['session'], $request, $carts, $data['cart_id'] ?? null, ['status' => 'registered'], 201);
+            return $this->respond($result['session'], $request, $data['cart_id'] ?? null, ['status' => 'registered'], 201);
         }
 
         return response()->json(['data' => [
@@ -50,17 +49,17 @@ final class AuthController
     /**
      * Mã OTP đăng ký (0.5.114) → tài khoản + phiên.
      */
-    public function verifyRegistrationOtp(RegisterOtpRequest $request, Carts $carts): JsonResponse
+    public function verifyRegistrationOtp(RegisterOtpRequest $request): JsonResponse
     {
         $data = $request->validated();
 
-        return $this->respond($this->auth->verifyRegistrationOtp((string) ($data['phone'] ?? ''), $data['code'], $data['device'] ?? null), $request, $carts, $data['cart_id'] ?? null);
+        return $this->respond($this->auth->verifyRegistrationOtp((string) ($data['phone'] ?? ''), $data['code'], $data['device'] ?? null), $request, $data['cart_id'] ?? null);
     }
 
     /**
      * Token trong link xác minh → tài khoản + phiên.
      */
-    public function verifyRegistration(Request $request, Carts $carts): JsonResponse
+    public function verifyRegistration(Request $request): JsonResponse
     {
         $data = $request->validate([
             'token' => ['required', 'string', 'size:64'],
@@ -69,7 +68,7 @@ final class AuthController
         ]);
         $session = $this->auth->verifyRegistration($data['token'], $data['device'] ?? null);
 
-        return $this->respond($session, $request, $carts, $data['cart_id'] ?? null);
+        return $this->respond($session, $request, $data['cart_id'] ?? null);
     }
 
     /**
@@ -83,12 +82,12 @@ final class AuthController
         return response()->json(['data' => ['email' => $customer->email, 'email_verified' => $customer->emailVerified]]);
     }
 
-    public function login(LoginRequest $request, Carts $carts): JsonResponse
+    public function login(LoginRequest $request): JsonResponse
     {
         $data = $request->validated();
         $session = $this->auth->loginWithPassword($data['email'], $data['password'], (string) $request->ip(), $data['device'] ?? null);
 
-        return $this->respond($session, $request, $carts, $data['cart_id'] ?? null);
+        return $this->respond($session, $request, $data['cart_id'] ?? null);
     }
 
     /**
@@ -134,7 +133,7 @@ final class AuthController
     /**
      * Hoàn tất: tham số nhà cung cấp trả về (vd. `code`) + `state` → token như đăng nhập email.
      */
-    public function socialComplete(Request $request, string $provider, SocialLogin $social, Carts $carts): JsonResponse
+    public function socialComplete(Request $request, string $provider, SocialLogin $social): JsonResponse
     {
         $data = $request->validate([
             'state' => ['required', 'string', 'size:40'],
@@ -145,7 +144,7 @@ final class AuthController
         ]);
         $session = $social->complete($provider, $data['state'], array_map('strval', array_filter($data['params'], fn (mixed $value): bool => $value !== null)), $data['device'] ?? null);
 
-        return $this->respond($session, $request, $carts, $data['cart_id'] ?? null);
+        return $this->respond($session, $request, $data['cart_id'] ?? null);
     }
 
     public function logout(Request $request): JsonResponse
@@ -159,14 +158,11 @@ final class AuthController
      * @param  array{customer: CustomerData, token: string}  $session
      * @param  array<string, string>  $extraMeta
      */
-    private function respond(array $session, Request $request, Carts $carts, ?string $cartId, array $extraMeta = [], int $status = 200): JsonResponse
+    private function respond(array $session, Request $request, ?string $cartId, array $extraMeta = [], int $status = 200): JsonResponse
     {
-        $meta = [...$extraMeta, 'token' => $session['token'], 'token_type' => 'Bearer'];
-        if ($cartId !== null) {
-            $cart = $carts->attachToCustomer(new CartKey($cartId, (string) $request->header('X-Vani-Cart-Token', '')), $session['customer']->id);
-            $meta['cart_id'] = $cart->id;
-        }
+        $body = $this->signIn->signIn($request, $session['customer'], $session['token'], $cartId);
+        $body['meta'] = [...$extraMeta, ...$body['meta']];
 
-        return response()->json(['data' => $session['customer']->toArray(), 'meta' => $meta], $status);
+        return response()->json($body, $status);
     }
 }

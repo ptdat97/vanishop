@@ -1,4 +1,4 @@
-Storefront API v1 — VaniShop 0.5.160
+Storefront API v1 — VaniShop 0.5.161
 GET /address/provinces security[]
   200
     $: object
@@ -78,6 +78,13 @@ POST /auth/login security[]
     $.meta.token: string
     $.meta.token_type: string
   401
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  404
     $: object closed
     $.error: object closed
     $.error.code: string
@@ -169,6 +176,13 @@ POST /auth/register security[]
     $.data.expires_in: integer|null
     $.data.phone: string
     $.data.status: string enum[verify_email,verify_otp]
+  404
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
   409
     $: object closed
     $.error: object closed
@@ -209,6 +223,13 @@ POST /auth/register/verify security[]
     $.meta.status: string optional
     $.meta.token: string
     $.meta.token_type: string
+  404
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
   409
     $: object closed
     $.error: object closed
@@ -249,6 +270,13 @@ POST /auth/register/verify-otp security[]
     $.meta.status: string optional
     $.meta.token: string
     $.meta.token_type: string
+  404
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
   409
     $: object closed
     $.error: object closed

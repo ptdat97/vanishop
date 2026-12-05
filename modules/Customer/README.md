@@ -33,6 +33,7 @@ Tài khoản khách hợp nhất (email là cách đăng nhập mặc định: �
 | `AuthProvider` | interface | tag `vani.customer.auth_providers`, plugin |
 | `AuthProviderFailed` | class | plugin |
 | `CustomerAccounts` | interface | giữa module |
+| `CustomerApiSignIn` | interface | plugin (experimental) — phản hồi đăng nhập API + gộp giỏ (0.5.161) |
 | `CustomerDirectory` | interface | plugin (0.5.110) |
 | `CustomerNotes` | interface | plugin (experimental) |
 | `CustomerRejected` | class | giữa module |

@@ -13,6 +13,7 @@
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Routing\Route;
+use Modules\Extension\Testing\StorefrontApiContract;
 use Modules\Shared\Support\StoreLocale;
 
 /**
@@ -542,4 +543,16 @@ it('R37: plugin có storefrontRoutes() mô tả API trong openapi.json và test 
     }
 
     expect($missing)->toBe([], 'Xem plugin-system §10b: openapi.json + Modules\Extension\Testing\StorefrontApiContract trong test của plugin');
+});
+
+it('R37: mã lỗi trong openapi.json của plugin khai thân theo error.v1 của Core (G31, 0.5.161)', function () {
+    $problems = [];
+    foreach (glob(base_path('custom/plugin/*/openapi.json')) as $file) {
+        $spec = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
+        foreach (StorefrontApiContract::undeclaredErrorBodies($spec, dirname($file)) as $problem) {
+            $problems[] = basename(dirname($file)).": {$problem}";
+        }
+    }
+
+    expect($problems)->toBe([], 'Khai `content.application/json.schema.$ref` tới '.StorefrontApiContract::ERROR_SCHEMA.' (đường dẫn tương đối từ thư mục plugin)');
 });

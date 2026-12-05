@@ -107,6 +107,7 @@ Extension contract không có abstract base: mở rộng bằng field tuỳ ch�
 | `LinkResolver` | Phân giải `LinkTarget` → `ResolvedLink {url, label, exists}` theo ngôn ngữ, theo lô; loại đang có, tìm đối tượng. **Implemented** (0.3.58) | Storefront |
 | `CatalogLookup` | Đối tượng catalog đang hiển thị theo id (`category`, `collection`, `brand`, `product`), một truy vấn mỗi loại; tìm cho Admin. **Implemented** (0.3.58) | Catalog |
 | `CustomerAccounts` | Khách tự quản lý hồ sơ, mật khẩu, sổ địa chỉ, xoá tài khoản (`deletionBlockers`, `requestDeletionOtp`, `deleteAccount` — 0.3.57) (bề mặt ngoài Storefront API, vd. native storefront). **Implemented** (0.3.13) | Customer |
+| `CustomerApiSignIn` | Phản hồi đăng nhập của Storefront API sau khi một phương thức đăng nhập (plugin) đã cấp token: gộp giỏ vãng lai theo `cart_id` + `X-Vani-Cart-Token`, thân theo `customer-session.json`. Bản API của `CustomerSignIn`. **Implemented** (0.5.161, experimental; plugin `vani.phone-otp-login`) | Customer |
 | `Settings` | Đọc/ghi cấu hình và khai báo định nghĩa; cấu hình ở một cấp cửa hàng. **Implemented** | Tenancy |
 | `IntegrationOutbox` | Đưa message ra ngoài có đảm bảo | Integration |
 | `CurrentContext` | Actor/locale hiện tại; `runAs()` tạm thời đổi context | Shared |

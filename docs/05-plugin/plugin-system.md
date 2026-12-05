@@ -296,12 +296,12 @@ Storefront API là hợp đồng; trang Blade của theme chỉ là một cách 
 3. **JS của plugin gọi API** bằng phiên web cùng nguồn (cookie + `X-CSRF-TOKEN`, `vani.first-party-session`), không tạo endpoint JSON riêng dưới `/p/{slug}`.
 4. **Slot HTML** (`onSlot` vào `vani.storefront.*`) chỉ để trình bày. Dữ liệu cho khách mà client khác cũng cần (bảng size, tín hiệu khan hàng…) đi qua enricher của sản phẩm (`extensions.<plugin id>` trong JSON) hoặc endpoint API.
 
-**Hợp đồng API của plugin (0.4.16).** Plugin có `storefrontRoutes()` đặt `openapi.json` (OpenAPI 3.1) ở thư mục plugin, schema response trong `schemas/` (tập từ khoá của `Tests\Support\JsonSchemaSubset`, `$ref` tương đối — dùng lại được schema của Core như `docs/api/schemas/storefront/product-card.v1.json`). Lỗi không cần schema riêng: luôn theo `error.v1` của Core. Thời điểm theo ISO-8601 giờ cửa hàng (`StoreClock::iso()`). Trong test của plugin:
+**Hợp đồng API của plugin (0.4.16).** Plugin có `storefrontRoutes()` đặt `openapi.json` (OpenAPI 3.1) ở thư mục plugin, schema response trong `schemas/` (tập từ khoá của `Tests\Support\JsonSchemaSubset`, `$ref` tương đối — dùng lại được schema của Core như `docs/api/schemas/storefront/product-card.v1.json`). Lỗi không cần schema riêng: luôn theo `error.v1` của Core — mỗi mã 4xx/5xx khai `content.application/json.schema.$ref: ../../../docs/api/schemas/integration/error.v1.json` (0.5.161, `assertRoutesDocumented` kiểm). Plugin có đường đăng nhập qua API nhận `cart_id` và trả `Modules\Customer\Contracts\CustomerApiSignIn::signIn()` để gộp giỏ vãng lai như `/auth/login` (0.5.161). Thời điểm theo ISO-8601 giờ cửa hàng (`StoreClock::iso()`). Trong test của plugin:
 
 ```php
 use Modules\Extension\Testing\StorefrontApiContract as Api;
 
-Api::assertRoutesDocumented(dirname(__DIR__, 2));                       // route x/<slug> ↔ openapi.json, mọi {tham số} path được khai báo (0.5.152)
+Api::assertRoutesDocumented(dirname(__DIR__, 2));                       // route x/<slug> ↔ openapi.json, mọi {tham số} path được khai báo (0.5.152), mã lỗi khai thân error.v1 (0.5.161)
 Api::assertResponse($this->getJson('/api/storefront/v1/x/vani-lookbook/lookbooks'), dirname(__DIR__, 2), '/lookbooks', 'GET')->assertOk();
 ```
 

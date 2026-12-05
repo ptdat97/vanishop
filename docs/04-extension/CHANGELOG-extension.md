@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.161 — 2026-12-05 · Extension API 1.73.0
+
+Đăng nhập OTP qua API gộp được giỏ vãng lai như đăng nhập email (gap G30), và lỗi trong `openapi.json` của plugin khai báo thân theo `error.v1` (gap G31). Hai gap do `vanishop-nextjs` phát hiện, Owner duyệt 2026-12-05.
+
+- Mới: `Modules\Customer\Contracts\CustomerApiSignIn` (`#[PluginApi]` experimental) — bản API của `CustomerSignIn`: `signIn(Request, CustomerData, token, ?cartId)` gộp giỏ vãng lai (`cart_id` + header `X-Vani-Cart-Token`) vào giỏ của khách và trả thân theo `responses/customer-session.json` (`meta.cart_id` khi có giỏ). Giỏ sai/thiếu token → `404 cart.not_found`. `/auth/login`, `/auth/register*`, `/auth/social/{provider}/complete` của Core đi qua cùng contract.
+- `docs/api/openapi/storefront-v1.json`: `/auth/login`, `/auth/register`, `/auth/register/verify`, `/auth/register/verify-otp` khai `404` (giỏ `cart_id` không tồn tại hoặc sai token — hành vi sẵn có, trước chưa khai).
+- `Modules\Extension\Testing\StorefrontApiContract::assertRoutesDocumented()` đỏ khi mã 4xx/5xx trong `openapi.json` của plugin không có `content.application/json.schema.$ref` tới `docs/api/schemas/integration/error.v1.json`; hàm mới `undeclaredErrorBodies()`. Arch test `StorefrontApiFirstTest` kiểm cả các plugin.
+- **Plugin cần cập nhật**: plugin có mã lỗi trong `openapi.json` thêm `content` trỏ tới `error.v1` (đợt này: `vani.cms` 1.9.11, `vani.coupon-code` 0.1.9, `vani.lookbook` 1.3.6, `vani.pricing-campaign` 0.1.13, `vani.wishlist` 1.5.7). Plugin có đường đăng nhập riêng qua API nhận `cart_id` và trả `CustomerApiSignIn::signIn()` (đợt này: `vani.phone-otp-login` 1.0.5, `requires.extension_api` `^1.73`).
+
 ## 0.5.160 — 2026-12-05 · Extension API 1.72.0 (không đổi)
 
 Storefront API của plugin nhận khách đăng nhập như Core (gap G28), schema mô tả đủ phản hồi xoá tài khoản và đăng nhập gộp giỏ (G27, G29). Ba gap do `vanishop-nextjs` phát hiện, Owner duyệt 2026-12-05.

@@ -1,4 +1,4 @@
-Extension API 1.72.0
+Extension API 1.73.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -188,6 +188,8 @@ interface Modules\Customer\Contracts\AuthProvider
   authorizationUrl(string $state, string $redirectUri): string
   resolve(array $params, string $redirectUri): Modules\Customer\Contracts\Data\ExternalIdentity
 class Modules\Customer\Contracts\AuthProviderFailed extends RuntimeException
+interface Modules\Customer\Contracts\CustomerApiSignIn [experimental]
+  signIn(Illuminate\Http\Request $request, Modules\Customer\Contracts\Data\CustomerData $customer, string $token, ?string $cartId = NULL): array
 interface Modules\Customer\Contracts\CustomerDirectory
   const MAX_BATCH = 1000
   search(string $query, int $limit = 20): array

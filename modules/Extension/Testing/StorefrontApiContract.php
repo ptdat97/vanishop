@@ -54,6 +54,35 @@ final class StorefrontApiContract
         Assert::assertNotEmpty($routes, "Không thấy route api.storefront.x.{$slug}.* — plugin đã được bật và đăng ký chưa?");
         Assert::assertSame($routes, $documented, "Route Storefront API của plugin {$slug} lệch openapi.json");
         Assert::assertSame([], self::undeclaredPathParameters(self::openApi($pluginDir)), "openapi.json của plugin {$slug}: tham số path phải khai báo (in: path, required: true)");
+        Assert::assertSame([], self::undeclaredErrorBodies(self::openApi($pluginDir), $pluginDir), "openapi.json của plugin {$slug}: mã lỗi phải khai thân `\$ref` tới ".self::ERROR_SCHEMA.' của Core');
+    }
+
+    /**
+     * Mã 4xx/5xx không khai thân lỗi trỏ tới `error.v1` của Core (0.5.161, G31): client sinh từ OpenAPI cần kiểu lỗi, lớp
+     * kiểm hợp đồng phía client cần schema để đối chiếu. Trả `METHOD path status`.
+     *
+     * @param  array<string, mixed>  $spec
+     * @return list<string>
+     */
+    public static function undeclaredErrorBodies(array $spec, string $pluginDir): array
+    {
+        $errorSchema = realpath(base_path(self::ERROR_SCHEMA));
+        $problems = [];
+        foreach ($spec['paths'] ?? [] as $path => $operations) {
+            foreach ($operations as $method => $operation) {
+                if ($method === 'parameters') {
+                    continue;
+                }
+                foreach ($operation['responses'] ?? [] as $status => $response) {
+                    $ref = $response['content']['application/json']['schema']['$ref'] ?? null;
+                    if ((int) $status >= 400 && ($ref === null || realpath(rtrim($pluginDir, '/').'/'.$ref) !== $errorSchema)) {
+                        $problems[] = strtoupper((string) $method)." {$path} {$status}";
+                    }
+                }
+            }
+        }
+
+        return $problems;
     }
 
     /**

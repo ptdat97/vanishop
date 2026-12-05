@@ -14,6 +14,7 @@ use Modules\Customer\Application\AccountEmails;
 use Modules\Customer\Application\AuthService;
 use Modules\Customer\Application\ConsentService;
 use Modules\Customer\Application\CustomerAccountService;
+use Modules\Customer\Application\CustomerApiSignInService;
 use Modules\Customer\Application\CustomerDirectoryService;
 use Modules\Customer\Application\CustomerNoteService;
 use Modules\Customer\Application\CustomerSegmentService;
@@ -27,6 +28,7 @@ use Modules\Customer\Application\OtpSenders\LogOtpSender;
 use Modules\Customer\Application\OtpService;
 use Modules\Customer\Application\PhoneOtpLoginService;
 use Modules\Customer\Contracts\CustomerAccounts;
+use Modules\Customer\Contracts\CustomerApiSignIn;
 use Modules\Customer\Contracts\CustomerDirectory;
 use Modules\Customer\Contracts\CustomerNotes;
 use Modules\Customer\Contracts\Customers;
@@ -98,6 +100,7 @@ final class CustomerServiceProvider extends ModuleServiceProvider
         ));
         // OTP theo SĐT: phương thức bổ sung do plugin `vani.phone-otp-login` bật (0.5.12).
         $this->app->bind(PhoneOtpLogin::class, PhoneOtpLoginService::class);
+        $this->app->bind(CustomerApiSignIn::class, CustomerApiSignInService::class);
         $this->app->bind(LogOtpSender::class, fn (): LogOtpSender => new LogOtpSender((bool) config('vanishop.customer.otp.log_sender', false)));
         $this->app->make(Extensions::class)->tag([EmailOtpSender::class, LogOtpSender::class], OtpSender::TAG);
         $this->app->make(Extensions::class)->requires(OtpSender::TAG, Requirement::AtLeastOne, 'customer::texts.customer_service_provider.otp_delivery_channel');
