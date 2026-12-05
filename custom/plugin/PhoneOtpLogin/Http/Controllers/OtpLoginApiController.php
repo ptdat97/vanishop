@@ -33,6 +33,7 @@ final class OtpLoginApiController
             'device' => ['nullable', 'string', 'max:64'],
             'cart_id' => ['nullable', 'string', 'size:26'],
         ]);
+        $this->signIn->assertCart($request, $data['cart_id'] ?? null); // giỏ sai → 404 khi mã OTP chưa bị tiêu
         $session = $this->otp->login($data['phone'], $data['code'], $data['device'] ?? null);
 
         return response()->json($this->signIn->signIn($request, $session['customer'], $session['token'], $data['cart_id'] ?? null));

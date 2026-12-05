@@ -33,6 +33,16 @@
                                 }
                             }
                         }
+                    },
+                    "429": {
+                        "description": "Quá hạn mức request (rate limit)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
                     }
                 }
             }

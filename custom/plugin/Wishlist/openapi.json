@@ -34,6 +34,16 @@
                                 }
                             }
                         }
+                    },
+                    "429": {
+                        "description": "Quá hạn mức request (rate limit)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
                     }
                 },
                 "security": [
@@ -62,6 +72,16 @@
                     },
                     "401": {
                         "description": "Chưa đăng nhập",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Quá hạn mức request (rate limit)",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -122,6 +142,16 @@
                     },
                     "422": {
                         "description": "Sản phẩm không bán hoặc vượt giới hạn",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Quá hạn mức request (rate limit)",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -196,6 +226,16 @@
                                 }
                             }
                         }
+                    },
+                    "429": {
+                        "description": "Quá hạn mức request (rate limit)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
                     }
                 },
                 "security": [
@@ -236,6 +276,16 @@
                     },
                     "401": {
                         "description": "Chưa đăng nhập",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Quá hạn mức request (rate limit)",
                         "content": {
                             "application/json": {
                                 "schema": {

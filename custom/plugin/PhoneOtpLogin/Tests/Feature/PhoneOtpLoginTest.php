@@ -105,7 +105,7 @@ it('trang đăng nhập có form OTP bên cạnh email: gửi mã → ô nhập 
     $this->get('/gio-hang')->assertSee('300.000 ₫');
 });
 
-it('API: gửi kèm cart_id + token giỏ → gộp giỏ vãng lai vào tài khoản như /auth/login (G30, Core 0.5.161)', function () {
+it('API: gửi kèm cart_id + token giỏ → gộp giỏ vãng lai như /auth/login (G30); giỏ sai → 404 mà mã OTP vẫn còn dùng được', function () {
     $created = $this->postJson(H::API.'/carts', [], H::CHANNEL)->assertCreated();
     [$cartId, $cartToken] = [$created->json('data.id'), $created->json('meta.token')];
     $this->postJson(H::API."/carts/{$cartId}/lines", ['variant_id' => $this->s->id, 'quantity' => 2], [...H::CHANNEL, 'X-Vani-Cart-Token' => $cartToken])->assertOk();
@@ -114,8 +114,7 @@ it('API: gửi kèm cart_id + token giỏ → gộp giỏ vãng lai vào tài kh
 
     $this->postJson("{$this->api}/otp/verify", ['phone' => '0912345678', 'code' => $code, 'cart_id' => $cartId], ['X-Vani-Cart-Token' => 'sai'])
         ->assertNotFound()->assertJsonPath('error.code', 'cart.not_found');
-    Api::assertResponse($this->postJson("{$this->api}/otp/request", ['phone' => '0912345678']), $this->plugin, '/otp/request', 'POST')->assertStatus(202);
-    $code = FakeOtpSender::$codes['+84912345678|login'];
+    // Giỏ kiểm trước khi đổi mã (Core 0.5.162): mã chưa bị tiêu, dùng lại được.
 
     $token = Api::assertResponse(
         $this->postJson("{$this->api}/otp/verify", ['phone' => '0912345678', 'code' => $code, 'cart_id' => $cartId], ['X-Vani-Cart-Token' => $cartToken]),

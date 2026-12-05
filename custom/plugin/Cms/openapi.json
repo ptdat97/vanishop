@@ -45,6 +45,16 @@
                                 }
                             }
                         }
+                    },
+                    "429": {
+                        "description": "Quá hạn mức request (rate limit)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -59,6 +69,16 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "schemas/categories.json"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Quá hạn mức request (rate limit)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
                                 }
                             }
                         }
@@ -117,6 +137,16 @@
                                 }
                             }
                         }
+                    },
+                    "429": {
+                        "description": "Quá hạn mức request (rate limit)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -148,6 +178,16 @@
                     },
                     "404": {
                         "description": "Không có hoặc chưa xuất bản",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Quá hạn mức request (rate limit)",
                         "content": {
                             "application/json": {
                                 "schema": {
