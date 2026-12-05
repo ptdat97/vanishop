@@ -73,12 +73,13 @@ final class VietQrGateway implements PaymentGateway, ReceivesCallbacks
             PaymentInitiation::QR,
             url: $qrUrl,
             qrPayload: $qrUrl,
+            // Khoá chuẩn (PaymentInitiation::INSTRUCTION_KEYS) để storefront có nhãn dịch sẵn.
             instructions: [
-                'bank_id' => $bankId,
+                'bank_code' => $bankId,
                 'account_number' => $accNo,
                 'account_name' => (string) ($account['account_name'] ?? ''),
                 'amount' => (string) $amount,
-                'content' => $payment->orderNumber,
+                'transfer_content' => $payment->orderNumber,
             ],
             gatewayReference: "VQR-{$payment->publicId}",
         );

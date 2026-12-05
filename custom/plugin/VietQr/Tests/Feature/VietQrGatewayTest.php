@@ -6,6 +6,7 @@ use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Payment\Contracts\Data\GatewayPaymentStatus;
 use Modules\Payment\Contracts\Data\PaymentContext;
 use Modules\Payment\Contracts\Data\PaymentData;
+use Modules\Payment\Contracts\Data\PaymentInitiation;
 use Modules\Payment\Contracts\InvalidCallback;
 use Modules\Payment\Contracts\QueriesStatus;
 use Modules\Payment\Contracts\RefundsPayments;
@@ -77,4 +78,11 @@ it('đọc tài khoản và khoá callback từ cấu hình Admin', function () 
     expect($gateway->isAvailable(new PaymentContext(Money::vnd(330_000))))->toBeTrue()
         ->and($gateway->verifyCallback($request)->status)->toBe(GatewayPaymentStatus::Paid)
         ->and((bool) DB::table('settings')->where('namespace', VietQrServiceProvider::ID)->where('key', 'secret')->value('encrypted'))->toBeTrue();
+});
+
+it('hướng dẫn chuyển khoản chỉ dùng khoá chuẩn của Core (có nhãn dịch sẵn)', function () use ($gateway) {
+    $initiation = $gateway()->initiate(new PaymentData('01JVIETQR0000000000000001', 'vietqr', 'VS-1', Money::vnd(330_000), 'pending', null, null));
+
+    expect(array_diff(array_keys($initiation->instructions), PaymentInitiation::INSTRUCTION_KEYS))->toBe([])
+        ->and($initiation->instructions['transfer_content'])->toBe('VS-1');
 });

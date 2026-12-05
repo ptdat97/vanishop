@@ -12,7 +12,7 @@ Storefront ngoài hiển thị được hướng dẫn thanh toán có nhãn đ�
 
 - Mới: `PaymentInitiation::INSTRUCTION_KEYS` — bộ khoá chuẩn của `instructions` (`bank`, `bank_code`, `account_number`, `account_name`, `amount`, `transfer_content`) có nhãn dịch sẵn (`storefront::payment.*`, thêm `bank_code`). Khoá khác vẫn hiển thị, nhãn là chính khoá.
 - Storefront API `payment.v1`: `action.instruction_labels` (bắt buộc; khoá → nhãn theo ngôn ngữ của request, `null` khi không có hướng dẫn). `instructions` không đổi. Trang đơn Blade dùng cùng nhãn.
-- **Plugin cần cập nhật**: plugin cổng thanh toán nên dùng khoá chuẩn (đợt này: `vani.vietqr` 0.2.4 đổi `bank_id` → `bank_code`, `content` → `transfer_content`).
+- **Plugin cần cập nhật**: plugin cổng thanh toán nên dùng khoá chuẩn (đợt này: `vani.vietqr` 0.2.4 đổi `bank_id` → `bank_code`, `content` → `transfer_content`, `requires.extension_api` `^1.71`). Khoản thanh toán VietQR tạo trước đó vẫn giữ khoá cũ, hiển thị với nhãn là chính khoá.
 
 ## 0.5.157 — 2026-12-05 · Extension API 1.70.0 (không đổi)
 
