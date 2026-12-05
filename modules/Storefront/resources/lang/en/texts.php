@@ -87,6 +87,16 @@ return [
         'store_page' => 'Store page',
         'track_order' => 'Track order',
     ],
+    'external_storefront' => [
+        'mode' => 'Storefront mode',
+        'native' => 'Blade (default)',
+        'headless' => 'External storefront (Headless)',
+        'mode_help' => 'Choose Blade for the built-in storefront or Headless for an external storefront.',
+        'url' => 'External storefront URL',
+        'url_help' => 'Used in Headless mode. Enter the scheme, hostname and optional port.',
+        'keys' => 'Storefront server keys',
+        'keys_help' => 'Use at least 32 characters per key. Separate multiple keys with commas. The storefront server sends a key in X-Vani-Storefront-Key.',
+    ],
     'storefront_service_provider' => [
         'content_design' => 'Content & design',
         'design_tokens_json' => 'Design tokens (JSON)',

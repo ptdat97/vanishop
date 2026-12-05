@@ -107,7 +107,7 @@ final class SharedServiceProvider extends ModuleServiceProvider
         });
 
         $router->aliasMiddleware('vani.storefront-context', ResolveStorefrontContext::class);
-        // URL tuyệt đối của route `storefront.*` theo VANI_STOREFRONT_URL (G36).
+        // URL tuyệt đối của route `storefront.*` dùng origin storefront đã cấu hình (G36).
         StorefrontOrigin::register($this->app->make(UrlGenerator::class));
         $router->aliasMiddleware('vani.first-party-session', FirstPartySession::class);
         // Tên trường dễ đọc cho khoá lồng nhau (translations.vi.name, cells.0.sku) trong thông báo validation.

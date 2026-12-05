@@ -39,6 +39,18 @@ it('ô tìm lọc thẻ theo tên mục cấu hình (gõ không dấu), mở nh�
     $page->assertNoJavaScriptErrors();
 });
 
+it('nhóm Giao diện hiển thị Blade mặc định và các trường storefront ngoài', function () {
+    $page = visit('/admin/settings')
+        ->click('[data-settings-card="system:appearance"]')
+        ->assertSeeIn('[data-setting="storefront.mode"]', 'Blade (mặc định)')
+        ->assertPresent('[data-setting="storefront.url"] input')
+        ->assertPresent('[data-setting="storefront_trusted_keys"] input[type="password"]')
+        ->assertNoJavaScriptErrors();
+
+    expect($page->script("Array.from(document.querySelectorAll('form [data-setting]')).slice(0, 4).map((field) => field.dataset.setting)"))
+        ->toBe(['storefront.mode', 'storefront.url', 'storefront_trusted_keys', 'storefront.placeholder_image']);
+});
+
 it('chọn nhiều plugin rồi cài, kích hoạt, tắt và gỡ từ cùng một danh sách chọn', function () {
     $this->actingAs(T::staff(['admin.access', 'extension.plugins.view', 'extension.plugins.manage']), 'staff');
 

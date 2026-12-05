@@ -143,7 +143,7 @@ return [
     ],
     'setting_groups' => [
         'store' => ['title' => 'Store', 'description' => 'Maintenance mode, who can see prices, products per page, product code suggestions.'],
-        'appearance' => ['title' => 'Appearance', 'description' => 'Theme, colours and design tokens, placeholder image for products without images.'],
+        'appearance' => ['title' => 'Appearance', 'description' => 'Storefront mode, theme, design tokens and product placeholder image.'],
         'seo' => ['title' => 'SEO & search', 'description' => 'Description and image for shared links, featured search keywords.'],
         'sales' => ['title' => 'Sales & tax', 'description' => 'How the selling price is chosen, tax calculation, guest checkout.'],
         'inventory' => ['title' => 'Inventory & shipping', 'description' => 'Sellable quantity calculation, low-stock threshold, shipping warehouse.'],
@@ -152,6 +152,9 @@ return [
         'other' => ['title' => 'Other', 'description' => 'System settings without a group.'],
     ],
     'settings_admin' => [
+        'storefront_url_required' => 'Enter the external storefront URL to enable Headless mode.',
+        'storefront_url_invalid' => 'Enter an HTTP or HTTPS URL containing only the hostname and optional port.',
+        'storefront_url_https' => 'The external storefront URL must use HTTPS in production.',
         'choose_image_from_media_library' => 'Choose an image from the Media library.',
         'most_2000_characters' => 'At most 2000 characters.',
         'must_integer' => 'Must be an integer.',

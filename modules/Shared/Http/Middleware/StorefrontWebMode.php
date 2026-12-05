@@ -20,7 +20,7 @@ final class StorefrontWebMode
      */
     public function handle(Request $request, Closure $next): Response
     {
-        abort_if(StorefrontOrigin::headless() && StorefrontOrigin::isStorefrontRoute($request->route()), 404);
+        abort_if(StorefrontOrigin::isStorefrontRoute($request->route()) && StorefrontOrigin::headless(), 404);
 
         return $next($request);
     }

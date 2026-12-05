@@ -10,6 +10,8 @@ use Modules\Notification\Contracts\Data\NotificationType;
 use Modules\Notification\Contracts\Data\Recipient;
 use Modules\Notification\Contracts\NotificationCatalog;
 use Modules\Notification\Contracts\Notifier;
+use Modules\Shared\Support\StorefrontOrigin;
+use Modules\Tenancy\Contracts\Settings;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 require_once __DIR__.'/../../../Customer/Tests/Feature/CustomerTestHelpers.php';
@@ -83,6 +85,17 @@ it('link huỷ nhận tin: có chữ ký, mở link chỉ hỏi lại, bấm nú
 
     $this->post($url)->assertOk()->assertSee('Đã huỷ.');
     expect(($this->consent)($customer->id))->toBeFalse()->and(($this->source)($customer->id))->toBe('unsubscribe_link');
+});
+
+it('URL storefront ngoài đã lưu được dùng làm link hủy nhận tin mặc định', function () {
+    config(['vanishop.customer.email_auth.unsubscribe_url' => null]);
+    $settings = app(Settings::class);
+    $settings->set('core', StorefrontOrigin::MODE_SETTING, StorefrontOrigin::HEADLESS);
+    $settings->set('core', StorefrontOrigin::URL_SETTING, 'https://shop.example.test');
+    $customer = H::account('0912345678');
+
+    expect(app(CustomerAccounts::class)->unsubscribeUrl($customer->id, 'email'))
+        ->toStartWith('https://shop.example.test/huy-nhan-tin/'.$customer->public_id.'.email.');
 });
 
 it('G34: VANI_CUSTOMER_UNSUBSCRIBE_URL → link về storefront ngoài kèm token; POST /auth/unsubscribe huỷ đúng kênh, token sửa → 422', function () {

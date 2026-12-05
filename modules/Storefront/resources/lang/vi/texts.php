@@ -87,6 +87,16 @@ return [
         'store_page' => 'Trang của cửa hàng',
         'track_order' => 'Tra cứu đơn hàng',
     ],
+    'external_storefront' => [
+        'mode' => 'Chế độ storefront',
+        'native' => 'Blade (mặc định)',
+        'headless' => 'Storefront ngoài (Headless)',
+        'mode_help' => 'Chọn Blade để dùng giao diện tích hợp hoặc Headless để dùng storefront ngoài.',
+        'url' => 'URL storefront ngoài',
+        'url_help' => 'Dùng khi chọn Headless. Nhập giao thức, tên miền và cổng nếu có.',
+        'keys' => 'Khóa máy chủ storefront',
+        'keys_help' => 'Mỗi khóa có ít nhất 32 ký tự. Phân tách nhiều khóa bằng dấu phẩy. Máy chủ storefront gửi khóa qua X-Vani-Storefront-Key.',
+    ],
     'storefront_service_provider' => [
         'content_design' => 'Nội dung & giao diện',
         'design_tokens_json' => 'Token giao diện (JSON)',

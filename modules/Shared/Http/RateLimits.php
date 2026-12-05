@@ -6,6 +6,7 @@ namespace Modules\Shared\Http;
 
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Modules\Shared\Support\StorefrontOrigin;
 
 /**
  * Giới hạn tần suất theo IP cho các route công khai. IP máy phát tải (`VANI_LOAD_TEST_IPS`, scripts/load) được bỏ qua
@@ -28,7 +29,7 @@ final class RateLimits
 
     /**
      * Hạn mức chung của Storefront API (0.5.162, G23). Request có header `X-Vani-Storefront-Key` khớp
-     * `vanishop.storefront.trusted_keys` dùng hạn mức riêng theo khoá; không có/sai khoá → theo IP. Máy chủ storefront chỉ
+     * cài đặt khoá máy chủ storefront dùng hạn mức riêng theo khoá; không có/sai khoá → theo IP. Máy chủ storefront chỉ
      * gửi khoá với request của chính nó (dựng trang phía server, dữ liệu cache chung); request thay mặt khách (chuyển IP
      * khách qua proxy tin cậy) không gửi khoá để vẫn tính theo IP khách.
      */
@@ -41,7 +42,7 @@ final class RateLimits
             : Limit::perMinute($trustedMaxAttempts)->by('storefront-key:'.hash('sha256', $trusted));
     }
 
-    /** Khoá `X-Vani-Storefront-Key` của request nếu khớp `vanishop.storefront.trusted_keys`, ngược lại null. */
+    /** Khoá `X-Vani-Storefront-Key` của request nếu khớp cài đặt khoá máy chủ storefront, ngược lại null. */
     public static function trustedStorefrontKey(Request $request): ?string
     {
         $key = (string) $request->header(self::STOREFRONT_KEY_HEADER, '');
@@ -49,7 +50,7 @@ final class RateLimits
             return null;
         }
 
-        foreach ((array) config('vanishop.storefront.trusted_keys') as $trusted) {
+        foreach ((array) StorefrontOrigin::trustedKeys() as $trusted) {
             if (is_string($trusted) && hash_equals($trusted, $key)) {
                 return $trusted;
             }

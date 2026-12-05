@@ -35,7 +35,11 @@ const booleanOptions = [
     { value: '1', label: t('extension::admin.settings_form.yes') },
     { value: '0', label: t('extension::admin.settings_form.no') },
 ];
-const display = (value: unknown): string => (value === null || value === undefined || value === '' ? '—' : String(value));
+function effectiveLabel(field: SettingField): string {
+    const value = field.effective;
+    if (value === null || value === undefined || value === '') return '—';
+    return field.type === 'select' ? field.options[String(value)] ?? String(value) : String(value);
+}
 
 function submit(): void {
     save('put', props.action);
@@ -82,7 +86,7 @@ function submit(): void {
                 <p v-if="form.errors[`values.${field.key}`]" class="text-xs text-red-600">{{ form.errors[`values.${field.key}`] }}</p>
             </div>
             <div v-if="field.type !== 'secret'" class="text-xs text-slate-500">
-                {{ t('extension::admin.settings_form.effective') }} <strong>{{ display(field.effective) }}</strong>
+                {{ t('extension::admin.settings_form.effective') }} <strong>{{ effectiveLabel(field) }}</strong>
             </div>
         </div>
         <p v-if="!fields.length" class="text-slate-500">{{ t('extension::admin.settings_form.no_settings') }}</p>

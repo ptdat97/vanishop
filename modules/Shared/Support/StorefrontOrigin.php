@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Modules\Shared\Support;
 
+use Closure;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\UrlGenerator;
 
 /**
- * Storefront phục vụ khách ở đâu (0.5.164, G35/G36): `vanishop.storefront.mode` (`native` | `headless`) và origin công khai
- * `vanishop.storefront.url`. Có origin → URL tuyệt đối của mọi route `storefront.*` (Core và trang plugin) dùng origin đó,
- * cùng đường dẫn — storefront ngoài giữ sơ đồ URL của Blade. URL tương đối, route khác (Admin, API, callback) và
- * `url('/…')` không đổi.
+ * Cấu hình storefront từ Admin, với mặc định từ môi trường. URL tuyệt đối của route `storefront.*` dùng origin
+ * công khai đã cấu hình và giữ đường dẫn của Blade.
  */
 final class StorefrontOrigin
 {
@@ -19,18 +18,64 @@ final class StorefrontOrigin
 
     public const string HEADLESS = 'headless';
 
+    public const string MODE_SETTING = 'storefront.mode';
+
+    public const string URL_SETTING = 'storefront.url';
+
+    public const string KEYS_SETTING = 'storefront_trusted_keys';
+
     private const string ROUTE_PREFIX = 'storefront.';
+
+    /** @param  Closure(string, mixed): mixed  $setting */
+    public function __construct(private readonly Closure $setting) {}
 
     public static function url(): ?string
     {
-        $url = rtrim((string) config('vanishop.storefront.url', ''), '/');
+        // Blade dùng URL tích hợp khi storefront được quản lý trong Admin. Cấu hình chỉ từ .env giữ hành vi cũ.
+        if (! self::headless() && (self::setting(self::MODE_SETTING, null) !== null || self::setting(self::URL_SETTING, null) !== null)) {
+            return null;
+        }
+
+        return self::configuredUrl();
+    }
+
+    public static function configuredUrl(): ?string
+    {
+        $url = rtrim((string) self::setting(self::URL_SETTING, config('vanishop.storefront.url')), '/');
 
         return $url === '' ? null : $url;
     }
 
     public static function mode(): string
     {
-        return (string) config('vanishop.storefront.mode', self::NATIVE);
+        return (string) self::setting(self::MODE_SETTING, config('vanishop.storefront.mode', self::NATIVE));
+    }
+
+    /** @return list<string> */
+    public static function trustedKeys(): array
+    {
+        $keys = self::setting(self::KEYS_SETTING, config('vanishop.storefront.trusted_keys', []));
+
+        return is_string($keys) ? array_map('trim', explode(',', $keys)) : (array) $keys;
+    }
+
+    public static function validUrl(string $url): bool
+    {
+        if (filter_var($url, FILTER_VALIDATE_URL) === false) {
+            return false;
+        }
+
+        $parts = parse_url($url);
+
+        return in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
+            && ! isset($parts['user']) && ! isset($parts['pass'])
+            && ! isset($parts['query']) && ! isset($parts['fragment'])
+            && trim($parts['path'] ?? '', '/') === '';
+    }
+
+    private static function setting(string $key, mixed $default): mixed
+    {
+        return (app(self::class)->setting)($key, $default);
     }
 
     /** Blade storefront tắt: route web `storefront.*` trả 404. */
@@ -48,9 +93,7 @@ final class StorefrontOrigin
     public static function register(UrlGenerator $urls): void
     {
         $urls->formatHostUsing(static function (string $root, mixed $route): string {
-            $origin = self::url();
-
-            return $origin !== null && $route instanceof Route && self::isStorefrontRoute($route) ? $origin : $root;
+            return $route instanceof Route && self::isStorefrontRoute($route) ? self::url() ?? $root : $root;
         });
     }
 
@@ -62,12 +105,12 @@ final class StorefrontOrigin
      */
     public static function problems(): array
     {
-        $url = self::url();
+        $url = self::configuredUrl();
 
         return array_keys(array_filter([
             'mode_invalid' => ! in_array(self::mode(), [self::NATIVE, self::HEADLESS], true),
             'url_missing' => self::headless() && $url === null,
-            'url_invalid' => $url !== null && filter_var($url, FILTER_VALIDATE_URL) === false,
+            'url_invalid' => $url !== null && ! self::validUrl($url),
         ]));
     }
 }

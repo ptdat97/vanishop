@@ -463,14 +463,14 @@ return [
         'email_auth' => [
             'verify_ttl_hours' => (int) env('VANI_CUSTOMER_VERIFY_TTL_HOURS', 24),
             'reset_ttl_minutes' => (int) env('VANI_CUSTOMER_RESET_TTL_MINUTES', 60),
-            // URL trong email trỏ về app riêng (`{token}` được thay); trống = route storefront (theo VANI_STOREFRONT_URL nếu có).
+            // URL trong email trỏ về app riêng (`{token}` được thay).
             'verify_url' => env('VANI_CUSTOMER_VERIFY_URL'),
             'reset_url' => env('VANI_CUSTOMER_RESET_URL'),
             // Xác minh email sau khi đổi/thêm email trong hồ sơ (0.5.32).
             'verify_email_url' => env('VANI_CUSTOMER_VERIFY_EMAIL_URL'),
             // Link huỷ nhận tin marketing (0.5.163, G34): `{token}` được thay; trống = trang Blade có chữ ký như trước.
-            // Có VANI_STOREFRONT_URL (G36) → mặc định `<storefront>/huy-nhan-tin/{token}`.
-            'unsubscribe_url' => env('VANI_CUSTOMER_UNSUBSCRIBE_URL', ($storefrontUrl = rtrim((string) env('VANI_STOREFRONT_URL', ''), '/')) !== '' ? $storefrontUrl.'/huy-nhan-tin/{token}' : null),
+            // Có storefront ngoài → mặc định `<storefront>/huy-nhan-tin/{token}`.
+            'unsubscribe_url' => env('VANI_CUSTOMER_UNSUBSCRIBE_URL'),
         ],
         // OTP: khung gửi mã (OtpSender) dùng bởi plugin đăng nhập OTP (`vani.phone-otp-login`).
         'otp' => [

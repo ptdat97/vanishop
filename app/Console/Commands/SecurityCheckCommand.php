@@ -24,9 +24,9 @@ final class SecurityCheckCommand extends Command
     protected $description = 'Kiểm tra cấu hình bảo mật/vận hành theo chuẩn production (mã thoát 1 nếu có lỗi)';
 
     private const array STOREFRONT_PROBLEMS = [
-        'mode_invalid' => 'VANI_STOREFRONT_MODE phải là native hoặc headless',
-        'url_missing' => 'VANI_STOREFRONT_MODE=headless cần VANI_STOREFRONT_URL — link trong email, API, chuyển hướng sau thanh toán đang trỏ về Blade đã tắt',
-        'url_invalid' => 'VANI_STOREFRONT_URL không phải URL hợp lệ',
+        'mode_invalid' => 'Chế độ storefront phải là native hoặc headless (Admin → Cài đặt → Giao diện)',
+        'url_missing' => 'Chế độ Headless cần VANI_STOREFRONT_URL hoặc URL storefront ngoài trong Admin → Cài đặt → Giao diện',
+        'url_invalid' => 'URL storefront ngoài không phải origin HTTP/HTTPS hợp lệ (Admin → Cài đặt → Giao diện)',
     ];
 
     public function handle(): int
@@ -45,7 +45,7 @@ final class SecurityCheckCommand extends Command
 
             return self::SUCCESS;
         }
-        $this->line("{$errors} lỗi — sửa .env rồi chạy lại php artisan optimize.");
+        $this->line("{$errors} lỗi — sửa cấu hình trên rồi chạy lại php artisan optimize.");
 
         return self::FAILURE;
     }
@@ -74,7 +74,7 @@ final class SecurityCheckCommand extends Command
             ['warning', 'VANI_TRUSTED_PROXIES trống — sau LB/CDN, IP khách và HTTPS sẽ sai', trim((string) config('vanishop.trusted_proxies')) === ''],
             // Storefront ngoài (G35/G36): headless thiếu URL → link trong email/API/thanh toán trỏ về Blade đã tắt.
             ...array_map(fn (string $problem): array => ['error', self::STOREFRONT_PROBLEMS[$problem], true], StorefrontOrigin::problems()),
-            ['error', 'VANI_STOREFRONT_URL phải là https://', StorefrontOrigin::url() !== null && ! str_starts_with((string) StorefrontOrigin::url(), 'https://')],
+            ['error', 'VANI_STOREFRONT_URL phải là https://, kể cả khi đặt URL storefront ngoài trong Admin', StorefrontOrigin::url() !== null && ! str_starts_with((string) StorefrontOrigin::url(), 'https://')],
             ...$this->storeChecks(),
             ['warning', 'Backup chỉ lưu trên disk local — đặt VANI_BACKUP_DISKS=s3_backup (bucket riêng, khác vùng)', array_diff((array) config('backup.backup.destination.disks'), ['local']) === []],
             ['warning', 'VANI_ALERT_EMAILS trống — cảnh báo tự động chỉ ghi log', (array) config('vanishop.alerts.mail_to') === []],

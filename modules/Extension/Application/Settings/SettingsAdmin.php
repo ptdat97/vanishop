@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Modules\Extension\Application\Settings;
 
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\SettingPermissions;
 use Modules\Identity\Contracts\AuditLogger;
+use Modules\Shared\Support\StorefrontOrigin;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Tenancy\Contracts\Data\SettingDefinition;
 use Modules\Tenancy\Contracts\Data\SettingGroup;
@@ -48,7 +50,11 @@ final class SettingsAdmin
     {
         $explicit = $this->settings->explicit('core');
         $groups = [];
-        foreach ($this->settings->definitions('core') as $definition) {
+        foreach ($this->definitionsInDisplayOrder('core') as $definition) {
+            if (! $this->canViewField($definition)) {
+                continue;
+            }
+
             $group = $definition->group ?? SettingGroup::Other;
             $groups[$group->value] ??= ['group' => $group, 'labels' => [], 'count' => 0, 'customized' => 0];
             $groups[$group->value]['labels'][] = self::text($definition->label, $definition->key);
@@ -88,8 +94,8 @@ final class SettingsAdmin
         $explicit = $this->settings->explicit($namespace);
 
         $fields = [];
-        foreach ($this->settings->definitions($namespace) as $definition) {
-            if ($group !== null && ($definition->group ?? SettingGroup::Other) !== $group) {
+        foreach ($this->definitionsInDisplayOrder($namespace) as $definition) {
+            if (! $this->canViewField($definition) || ($group !== null && ($definition->group ?? SettingGroup::Other) !== $group)) {
                 continue;
             }
             $secret = $definition->type === 'secret';
@@ -108,6 +114,24 @@ final class SettingsAdmin
         }
 
         return $fields;
+    }
+
+    /** @return list<SettingDefinition> */
+    private function definitionsInDisplayOrder(string $namespace): array
+    {
+        $definitions = $this->settings->definitions($namespace);
+        if ($namespace !== 'core') {
+            return $definitions;
+        }
+
+        $first = [
+            StorefrontOrigin::MODE_SETTING => 0,
+            StorefrontOrigin::URL_SETTING => 1,
+            StorefrontOrigin::KEYS_SETTING => 2,
+        ];
+        usort($definitions, static fn (SettingDefinition $left, SettingDefinition $right): int => ($first[$left->key] ?? PHP_INT_MAX) <=> ($first[$right->key] ?? PHP_INT_MAX));
+
+        return $definitions;
     }
 
     /**
@@ -141,6 +165,18 @@ final class SettingsAdmin
         return false;
     }
 
+    private function canViewField(SettingDefinition $definition): bool
+    {
+        return ! $this->isStorefrontRoutingField($definition) || $this->canManage('core', SettingGroup::Store);
+    }
+
+    private function isStorefrontRoutingField(SettingDefinition $definition): bool
+    {
+        return $definition->namespace === 'core' && in_array($definition->key, [
+            StorefrontOrigin::MODE_SETTING, StorefrontOrigin::URL_SETTING,
+        ], true);
+    }
+
     /**
      * Từng khoá gửi lên phải thuộc nhóm/plugin người dùng sửa được; ô bí mật có giá trị mới cần `settings.manage`.
      *
@@ -154,7 +190,8 @@ final class SettingsAdmin
             if (! array_key_exists($definition->key, $values)) {
                 continue;
             }
-            if (! $this->canManage($namespace, $namespace === 'core' ? ($definition->group ?? SettingGroup::Other) : null)) {
+            $group = $this->isStorefrontRoutingField($definition) ? SettingGroup::Store : ($definition->group ?? SettingGroup::Other);
+            if (! $this->canManage($namespace, $group)) {
                 throw new AuthorizationException;
             }
             if ($definition->type === 'secret' && ! in_array($values[$definition->key], [null, ''], true) && ! $this->canEditSecrets()) {
@@ -173,15 +210,13 @@ final class SettingsAdmin
             $definitions[$definition->key] = $definition;
         }
 
+        $changes = [];
         foreach ($values as $key => $value) {
             $definition = $definitions[$key] ?? throw ValidationException::withMessages(["values.{$key}" => __('extension::texts.settings_admin.setting_does_not_exist')]);
-            if ($definition->type === 'secret' && ($value === null || $value === '')) {
-                continue;
-            }
-
             if ($value === null || $value === '') {
-                $this->settings->forget($namespace, $key);
-                $this->audit->record('settings.reset', 'setting', "{$namespace}.{$key}");
+                if ($definition->type !== 'secret') {
+                    $changes[$key] = null;
+                }
 
                 continue;
             }
@@ -193,10 +228,54 @@ final class SettingsAdmin
                     throw ValidationException::withMessages(["values.{$key}" => $validator->errors()->first('value')]);
                 }
             }
-            $this->settings->set($namespace, $key, $value);
-            $this->audit->record('settings.updated', 'setting', "{$namespace}.{$key}", [
-                'value' => $definition->type === 'secret' ? '***' : $value,
-            ]);
+            $changes[$key] = $value;
+        }
+
+        if ($namespace === 'core') {
+            $this->validateStorefront($changes);
+        }
+
+        DB::transaction(function () use ($namespace, $changes, $definitions): void {
+            foreach ($changes as $key => $value) {
+                if ($value === null) {
+                    $this->settings->forget($namespace, $key);
+                    $this->audit->record('settings.reset', 'setting', "{$namespace}.{$key}");
+
+                    continue;
+                }
+
+                $this->settings->set($namespace, $key, $value);
+                $this->audit->record('settings.updated', 'setting', "{$namespace}.{$key}", [
+                    'value' => $definitions[$key]->type === 'secret' ? '***' : $value,
+                ]);
+            }
+        });
+    }
+
+    /** @param  array<string, mixed>  $changes */
+    private function validateStorefront(array $changes): void
+    {
+        $modeKey = StorefrontOrigin::MODE_SETTING;
+        $urlKey = StorefrontOrigin::URL_SETTING;
+        if (! array_key_exists($modeKey, $changes) && ! array_key_exists($urlKey, $changes)) {
+            return;
+        }
+
+        $mode = array_key_exists($modeKey, $changes)
+            ? $changes[$modeKey] ?? config('vanishop.storefront.mode')
+            : StorefrontOrigin::mode();
+        $url = array_key_exists($urlKey, $changes)
+            ? $changes[$urlKey] ?? config('vanishop.storefront.url')
+            : StorefrontOrigin::configuredUrl();
+
+        $error = match (true) {
+            $url === null && $mode === StorefrontOrigin::HEADLESS => 'storefront_url_required',
+            $url !== null && ! StorefrontOrigin::validUrl($url) => 'storefront_url_invalid',
+            $url !== null && app()->isProduction() && parse_url($url, PHP_URL_SCHEME) !== 'https' => 'storefront_url_https',
+            default => null,
+        };
+        if ($error !== null) {
+            throw ValidationException::withMessages(["values.{$urlKey}" => __("extension::texts.settings_admin.{$error}")]);
         }
     }
 
@@ -208,7 +287,7 @@ final class SettingsAdmin
             'int' => filter_var($value, FILTER_VALIDATE_INT) !== false ? (int) $value : throw $error(__('extension::texts.settings_admin.must_integer')),
             'media' => filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) !== false ? (int) $value : throw $error(__('extension::texts.settings_admin.choose_image_from_media_library')),
             'bool' => filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? throw $error(__('extension::texts.settings_admin.must_true_false')),
-            'select' => array_key_exists((string) $value, $this->options($definition)) ? (string) $value : throw $error(__('extension::texts.settings_admin.value_not_list')),
+            'select' => is_scalar($value) && array_key_exists((string) $value, $this->options($definition)) ? (string) $value : throw $error(__('extension::texts.settings_admin.value_not_list')),
             default => is_scalar($value) && mb_strlen((string) $value) <= 2000 ? (string) $value : throw $error(__('extension::texts.settings_admin.most_2000_characters')),
         };
     }

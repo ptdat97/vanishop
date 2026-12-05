@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Storefront\Listeners;
 
 use Modules\Shared\Contracts\PageCacheInvalidator;
+use Modules\Shared\Support\StorefrontOrigin;
 use Modules\Storefront\Application\Maintenance;
 use Modules\Storefront\Application\PriceVisibility;
 use Modules\Tenancy\Events\SettingChanged;
@@ -16,13 +17,15 @@ use Modules\Tenancy\Events\SettingChanged;
  * |---|---|---|
  * | `core`/`storefront.builder.{vùng}` | `builder:{vùng}` | lô kế tiếp |
  * | `core`/`storefront.menu.{vị trí}` | `menu:{vị trí}` | lô kế tiếp |
- * | `core`/`storefront.maintenance`, `storefront.price_visibility`, `theme` | toàn bộ | ngay (CDN cũng phải xoá ngay) |
+ * | `core`/`storefront.maintenance`, `storefront.price_visibility`, `theme`, URL/chế độ storefront | toàn bộ | ngay (CDN cũng phải xoá ngay) |
  * | còn lại | `settings:{namespace}` | lô kế tiếp |
  */
 final class InvalidatePageCacheOnSettingChange
 {
     /** Cấu hình đổi thì khách phải thấy ngay. */
-    public const array IMMEDIATE = [Maintenance::SETTING, PriceVisibility::SETTING, 'theme'];
+    public const array IMMEDIATE = [
+        Maintenance::SETTING, PriceVisibility::SETTING, 'theme', StorefrontOrigin::MODE_SETTING, StorefrontOrigin::URL_SETTING,
+    ];
 
     public function __construct(private readonly PageCacheInvalidator $invalidator) {}
 

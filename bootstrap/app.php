@@ -18,6 +18,7 @@ use Modules\Shared\Http\Middleware\ResolveStorefrontContext;
 use Modules\Shared\Http\Middleware\StorefrontWebMode;
 use Modules\Shared\Http\WebBusinessRuleRenderer;
 use Modules\Shared\Support\AdminPath;
+use Modules\Shared\Support\StorefrontOrigin;
 use Modules\Storefront\Application\Maintenance;
 use Psr\Log\LogLevel;
 
@@ -46,6 +47,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn (Request $request): string => AdminPath::matches($request) ? route('admin.dashboard') : '/');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->dontFlash('values.'.StorefrontOrigin::KEYS_SETTING);
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

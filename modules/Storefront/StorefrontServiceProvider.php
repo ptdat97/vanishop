@@ -23,6 +23,7 @@ use Modules\Shared\Events\PageCacheTagsInvalidated;
 use Modules\Shared\Http\RateLimits;
 use Modules\Shared\Http\StorefrontRouteMiddleware;
 use Modules\Shared\Support\ModuleServiceProvider;
+use Modules\Shared\Support\StorefrontOrigin;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Storefront\Application\Blocks\BrandGridBlock;
 use Modules\Storefront\Application\Blocks\HeroBlock;
@@ -165,6 +166,28 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
         Blade::anonymousComponentPath(__DIR__.'/resources/views/components', 'vani');
 
         $settings = $this->app->make(Settings::class);
+        $settings->define(new SettingDefinition(
+            'core', StorefrontOrigin::MODE_SETTING, 'storefront::texts.external_storefront.mode', 'select',
+            config('vanishop.storefront.mode'),
+            options: [
+                StorefrontOrigin::NATIVE => 'storefront::texts.external_storefront.native',
+                StorefrontOrigin::HEADLESS => 'storefront::texts.external_storefront.headless',
+            ],
+            help: 'storefront::texts.external_storefront.mode_help',
+            group: SettingGroup::Appearance,
+        ));
+        $settings->define(new SettingDefinition(
+            'core', StorefrontOrigin::URL_SETTING, 'storefront::texts.external_storefront.url',
+            default: config('vanishop.storefront.url'),
+            help: 'storefront::texts.external_storefront.url_help',
+            group: SettingGroup::Appearance,
+        ));
+        $settings->define(new SettingDefinition(
+            'core', StorefrontOrigin::KEYS_SETTING, 'storefront::texts.external_storefront.keys', 'secret',
+            help: 'storefront::texts.external_storefront.keys_help',
+            rules: ['regex:/^[^,\s]{32,}(?:\h*,\h*[^,\s]{32,})*$/D'],
+            group: SettingGroup::Appearance,
+        ));
         $settings->define(new SettingDefinition(
             'core', 'theme', 'storefront::texts.storefront_service_provider.storefront_theme', 'select', (string) config('vanishop.storefront.theme', Themes::BASE),
             options: array_map(fn (Theme $theme): string => $theme->label, $this->app->make(Themes::class)->all()),

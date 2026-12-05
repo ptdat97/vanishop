@@ -143,7 +143,7 @@ return [
     ],
     'setting_groups' => [
         'store' => ['title' => 'Cửa hàng', 'description' => 'Bảo trì cửa hàng, ai được xem giá, số sản phẩm mỗi trang, cách gợi ý mã sản phẩm.'],
-        'appearance' => ['title' => 'Giao diện', 'description' => 'Theme, màu và token thiết kế, ảnh thay thế khi sản phẩm chưa có ảnh.'],
+        'appearance' => ['title' => 'Giao diện', 'description' => 'Chế độ storefront, theme, token thiết kế và ảnh thay thế cho sản phẩm.'],
         'seo' => ['title' => 'SEO & tìm kiếm', 'description' => 'Mô tả và ảnh khi chia sẻ link, từ khoá tìm kiếm nổi bật.'],
         'sales' => ['title' => 'Bán hàng & thuế', 'description' => 'Cách chọn giá bán, cách tính thuế, mua hàng không cần đăng nhập.'],
         'inventory' => ['title' => 'Kho & giao hàng', 'description' => 'Cách tính số lượng bán được, ngưỡng sắp hết hàng, chọn kho giao.'],
@@ -152,6 +152,9 @@ return [
         'other' => ['title' => 'Khác', 'description' => 'Cấu hình hệ thống chưa xếp nhóm.'],
     ],
     'settings_admin' => [
+        'storefront_url_required' => 'Nhập URL storefront ngoài để bật chế độ Headless.',
+        'storefront_url_invalid' => 'Nhập URL HTTP hoặc HTTPS chỉ gồm tên miền và cổng nếu có.',
+        'storefront_url_https' => 'URL storefront ngoài phải dùng HTTPS trong môi trường production.',
         'choose_image_from_media_library' => 'Chọn ảnh từ Thư viện ảnh.',
         'most_2000_characters' => 'Tối đa 2000 ký tự.',
         'must_integer' => 'Phải là số nguyên.',

@@ -9,6 +9,7 @@ use Modules\Customer\Contracts\CustomerAccounts;
 use Modules\Customer\Contracts\CustomerRejected;
 use Modules\Customer\Contracts\Data\CustomerData;
 use Modules\Customer\Persistence\Models\Customer;
+use Modules\Shared\Support\StorefrontOrigin;
 
 final class CustomerAccountService implements CustomerAccounts
 {
@@ -91,7 +92,8 @@ final class CustomerAccountService implements CustomerAccounts
     public function unsubscribeUrl(int $customerId, string $channel): string
     {
         $publicId = (string) Customer::query()->whereKey($customerId)->value('public_id');
-        $template = (string) config('vanishop.customer.email_auth.unsubscribe_url', '');
+        $origin = StorefrontOrigin::url();
+        $template = (string) (config('vanishop.customer.email_auth.unsubscribe_url') ?? ($origin === null ? '' : $origin.'/huy-nhan-tin/{token}'));
         if (str_contains($template, '{token}')) {
             return str_replace('{token}', rawurlencode(self::unsubscribeToken($publicId, $channel)), $template);
         }
