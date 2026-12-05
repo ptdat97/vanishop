@@ -17,7 +17,30 @@
                     "type": "boolean"
                 },
                 "blockers": {
-                    "type": "array"
+                    "type": "array",
+                    "description": "Lý do chưa xoá được (0.5.160, G27): đơn/đổi trả còn mở…",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "type",
+                            "reference",
+                            "label"
+                        ],
+                        "properties": {
+                            "type": {
+                                "type": "string",
+                                "description": "Loại (vd. `order`, `return`)."
+                            },
+                            "reference": {
+                                "type": "string",
+                                "description": "Mã tham chiếu (vd. số đơn)."
+                            },
+                            "label": {
+                                "type": "string",
+                                "description": "Mô tả hiển thị theo ngôn ngữ của request."
+                            }
+                        }
+                    }
                 }
             }
         }

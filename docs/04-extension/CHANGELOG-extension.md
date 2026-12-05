@@ -6,6 +6,14 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.160 — 2026-12-05 · Extension API 1.72.0 (không đổi)
+
+Storefront API của plugin nhận khách đăng nhập như Core (gap G28), schema mô tả đủ phản hồi xoá tài khoản và đăng nhập gộp giỏ (G27, G29). Ba gap do `vanishop-nextjs` phát hiện, Owner duyệt 2026-12-05.
+
+- **Đổi hành vi**: mọi route của `PluginServiceProvider::storefrontRoutes()` có thêm `vani.customer:optional` (như các nhóm route Storefront API của Core). Khách đăng nhập (Bearer hoặc phiên web cùng nguồn) được nhận diện: giỏ của khách (`carts/{cart}` không token) truy cập được; Bearer sai/hết hạn → `401 customer.unauthenticated` (trước đây plugin bỏ qua). Ví voucher của `vani.coupon-code` trước trả `404` cho giỏ của khách đăng nhập.
+- Schema `responses/deletion.json`: `blockers[]` = `{type, reference, label}` (G27). `responses/customer-session.json`: `meta.cart_id` khi request gửi `cart_id` (G29). `StorefrontApiContractTest` kiểm cả hai ở chế độ đóng.
+- **Plugin cần cập nhật**: không bắt buộc. Plugin tự thêm `vani.customer:optional` có thể bỏ. (`vani.coupon-code` 0.1.8: thêm test giỏ khách đăng nhập, khai `404` cho `wallet` trong `openapi.json`.)
+
 ## 0.5.159 — 2026-12-05 · Extension API 1.72.0
 
 Plugin khai báo được trường checkout cho mọi storefront (gap G25), và hợp đồng Storefront API của plugin kiểm ở chế độ đóng (gap G26). Hai gap do `vanishop-nextjs` phát hiện, Owner duyệt 2026-12-05.

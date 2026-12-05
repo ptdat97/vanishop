@@ -1,4 +1,4 @@
-Storefront API v1 — VaniShop 0.5.159
+Storefront API v1 — VaniShop 0.5.160
 GET /address/provinces security[]
   200
     $: object
@@ -73,6 +73,7 @@ POST /auth/login security[]
     $.data.preferred_locale: string|null
     $.data.registered: boolean
     $.meta: object
+    $.meta.cart_id: string optional
     $.meta.status: string optional
     $.meta.token: string
     $.meta.token_type: string
@@ -156,6 +157,7 @@ POST /auth/register security[]
     $.data.preferred_locale: string|null
     $.data.registered: boolean
     $.meta: object
+    $.meta.cart_id: string optional
     $.meta.status: string optional
     $.meta.token: string
     $.meta.token_type: string
@@ -203,6 +205,7 @@ POST /auth/register/verify security[]
     $.data.preferred_locale: string|null
     $.data.registered: boolean
     $.meta: object
+    $.meta.cart_id: string optional
     $.meta.status: string optional
     $.meta.token: string
     $.meta.token_type: string
@@ -242,6 +245,7 @@ POST /auth/register/verify-otp security[]
     $.data.preferred_locale: string|null
     $.data.registered: boolean
     $.meta: object
+    $.meta.cart_id: string optional
     $.meta.status: string optional
     $.meta.token: string
     $.meta.token_type: string
@@ -292,6 +296,7 @@ POST /auth/social/{provider}/complete security[]
     $.data.preferred_locale: string|null
     $.data.registered: boolean
     $.meta: object
+    $.meta.cart_id: string optional
     $.meta.status: string optional
     $.meta.token: string
     $.meta.token_type: string
@@ -1665,6 +1670,10 @@ GET /me/delete security[customerBearer,firstPartySession]
     $: object
     $.data: object
     $.data.blockers: array
+    $.data.blockers[]: object
+    $.data.blockers[].label: string
+    $.data.blockers[].reference: string
+    $.data.blockers[].type: string
     $.data.deletable: boolean
   401
     $: object closed

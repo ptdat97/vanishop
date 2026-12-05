@@ -26,6 +26,10 @@
                 "status": {
                     "type": "string",
                     "description": "`registered` khi POST /auth/register tạo tài khoản ngay (0.5.114)"
+                },
+                "cart_id": {
+                    "type": "string",
+                    "description": "Có khi request gửi `cart_id` (+ `X-Vani-Cart-Token`): id giỏ của khách sau khi gộp giỏ vãng lai (0.5.160, G29)."
                 }
             }
         }

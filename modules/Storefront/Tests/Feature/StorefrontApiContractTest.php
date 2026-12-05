@@ -376,11 +376,16 @@ it('khách: đăng ký (link email), hồ sơ, mật khẩu, sổ địa chỉ, 
     $call('GET', '/me/cart', '/me/cart');
     $call('GET', "/me/prices?variant_ids[]={$this->s->id}", '/me/prices');
     $call('GET', '/me/export', '/me/export');
+    // G27: đơn còn mở chặn xoá tài khoản → blockers có phần tử, kiểm theo schema đóng.
+    expect($call('GET', '/me/delete', '/me/delete')->json('data.blockers'))->not->toBe([]);
     $call('POST', "/me/orders/{$order}/cancel", '/me/orders/{order}/cancel', ['reason_code' => 'changed_mind']);
     $call('GET', '/me/delete', '/me/delete');
     $call('POST', '/me/delete/code', '/me/delete/code');
 
-    $login = assertStorefrontContract($this->postJson("{$this->api}/auth/login", ['email' => 'lan@example.com', 'password' => 'mat-khau-moi-123'])->assertOk(), '/auth/login', 'POST');
+    // G29: đăng nhập kèm giỏ vãng lai → meta.cart_id.
+    $guest = $this->postJson("{$this->api}/carts")->assertCreated();
+    $login = assertStorefrontContract($this->postJson("{$this->api}/auth/login", ['email' => 'lan@example.com', 'password' => 'mat-khau-moi-123', 'cart_id' => $guest->json('data.id')], ['X-Vani-Cart-Token' => $guest->json('meta.token')])->assertOk(), '/auth/login', 'POST');
+    expect($login->json('meta.cart_id'))->toBeString();
     assertStorefrontContract($this->postJson("{$this->api}/auth/logout", [], Cu::auth($login->json('meta.token')))->assertNoContent(), '/auth/logout', 'POST');
 
     $call('POST', '/me/delete', '/me/delete', ['password' => 'mat-khau-moi-123']);
