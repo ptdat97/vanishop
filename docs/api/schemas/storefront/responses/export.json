@@ -24,13 +24,250 @@
                     "description": "ISO-8601 theo múi giờ cửa hàng; null khi chưa có."
                 },
                 "profile": {
-                    "type": "object"
+                    "type": "object",
+                    "required": [
+                        "id",
+                        "phone",
+                        "email",
+                        "full_name",
+                        "birth_date",
+                        "gender",
+                        "registered",
+                        "has_password",
+                        "preferred_locale",
+                        "email_verified",
+                        "registered_at",
+                        "created_at"
+                    ],
+                    "properties": {
+                        "id": {
+                            "type": "string",
+                            "description": "public_id của khách."
+                        },
+                        "phone": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "email": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "full_name": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "birth_date": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "gender": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "registered": {
+                            "type": "boolean"
+                        },
+                        "has_password": {
+                            "type": "boolean"
+                        },
+                        "preferred_locale": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "email_verified": {
+                            "type": "boolean"
+                        },
+                        "registered_at": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date-time"
+                        },
+                        "created_at": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date-time"
+                        }
+                    }
                 },
                 "addresses": {
-                    "type": "array"
+                    "type": "array",
+                    "description": "Sổ địa chỉ, như `GET /me/addresses`.",
+                    "items": {
+                        "$ref": "../address.v1.json"
+                    }
                 },
                 "orders": {
-                    "type": "array"
+                    "type": "array",
+                    "description": "Đơn của khách (tối đa 1000, mới nhất trước); số tiền là số nguyên theo `currency`.",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "number",
+                            "placed_at",
+                            "status",
+                            "total",
+                            "currency",
+                            "shipping_address",
+                            "lines"
+                        ],
+                        "properties": {
+                            "number": {
+                                "type": "string"
+                            },
+                            "placed_at": {
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            "status": {
+                                "type": "string",
+                                "description": "Trạng thái hiển thị cho khách."
+                            },
+                            "total": {
+                                "type": "integer"
+                            },
+                            "currency": {
+                                "type": "string"
+                            },
+                            "shipping_address": {
+                                "type": "object",
+                                "additionalProperties": {
+                                    "type": "string"
+                                }
+                            },
+                            "lines": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "id",
+                                        "variant_id",
+                                        "sku",
+                                        "name",
+                                        "quantity",
+                                        "total_amount"
+                                    ],
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer"
+                                        },
+                                        "variant_id": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "sku": {
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "brand_name": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "variant_options": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "code": {
+                                                        "type": "string"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "type": {
+                                                        "type": "string"
+                                                    },
+                                                    "value": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        "variant_label": {
+                                            "type": "string"
+                                        },
+                                        "image_url": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "quantity": {
+                                            "type": "integer"
+                                        },
+                                        "cancelled_quantity": {
+                                            "type": "integer"
+                                        },
+                                        "unit_amount": {
+                                            "type": "integer"
+                                        },
+                                        "compare_at_amount": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "discount_amount": {
+                                            "type": "integer"
+                                        },
+                                        "total_amount": {
+                                            "type": "integer"
+                                        },
+                                        "tax_rate_bp": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "tax_amount": {
+                                            "type": "integer"
+                                        },
+                                        "options": {
+                                            "type": [
+                                                "object",
+                                                "array"
+                                            ],
+                                            "description": "Tuỳ chọn dòng do plugin thêm (CartLineOption): plugin id → {trường: giá trị vô hướng}; rỗng có thể là `[]`.",
+                                            "items": {},
+                                            "additionalProperties": {
+                                                "type": "object",
+                                                "additionalProperties": {
+                                                    "type": [
+                                                        "string",
+                                                        "integer",
+                                                        "number",
+                                                        "boolean",
+                                                        "null"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 },
                 "consents": {
                     "type": "array",

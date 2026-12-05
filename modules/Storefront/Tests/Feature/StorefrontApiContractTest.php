@@ -43,7 +43,7 @@ require_once __DIR__.'/../../../Customer/Tests/Feature/CustomerTestHelpers.php';
 */
 
 /** Tập từ khoá mà Tests\Support\JsonSchemaSubset kiểm được — schema dùng từ khoá khác sẽ không được kiểm thật. */
-const SUPPORTED_SCHEMA_KEYWORDS = ['$schema', '$id', 'title', 'description', 'type', 'required', 'properties', 'additionalProperties', 'items', 'enum', 'const', 'pattern', 'minimum', 'format', '$ref', 'anyOf'];
+const SUPPORTED_SCHEMA_KEYWORDS = ['$schema', '$id', 'title', 'description', 'type', 'required', 'properties', 'additionalProperties', 'items', 'enum', 'const', 'pattern', 'minimum', 'maxLength', 'format', '$ref', 'anyOf', 'oneOf', 'not'];
 
 function storefrontOpenApi(): array
 {
@@ -203,7 +203,7 @@ it('mọi schema OpenAPI tham chiếu tồn tại và chỉ dùng từ khoá tes
             $refs[] = (string) $value;
         }
     });
-    $files = [...array_unique($refs), ...array_map(fn (string $file): string => '../schemas/storefront/'.basename($file), glob(base_path('docs/api/schemas/storefront/*.json')))];
+    $files = [...array_unique($refs), ...array_map(fn (string $file): string => '../schemas/storefront/'.substr($file, strlen(base_path('docs/api/schemas/storefront/'))), glob(base_path('docs/api/schemas/storefront/{,responses/,blocks/}*.json'), GLOB_BRACE))];
 
     foreach (array_unique($files) as $ref) {
         $file = base_path('docs/api/openapi/'.$ref);
@@ -219,8 +219,11 @@ it('mọi schema OpenAPI tham chiếu tồn tại và chỉ dùng từ khoá tes
             if (is_array($schema['items'] ?? null)) {
                 $walk($schema['items'], "{$at}[]");
             }
-            foreach ($schema['anyOf'] ?? [] as $index => $branch) {
+            foreach ([...($schema['anyOf'] ?? []), ...($schema['oneOf'] ?? [])] as $index => $branch) {
                 $walk($branch, "{$at}|{$index}");
+            }
+            if (is_array($schema['not'] ?? null)) {
+                $walk($schema['not'], "{$at}!");
             }
         };
         $walk(json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR), '$');
@@ -254,12 +257,13 @@ it('schema response mô tả phần tử: mọi mảng có items, mọi object c
                 $walk($schema[$keyword], $file, $at.$suffix);
             }
         }
-        foreach ($schema['anyOf'] ?? [] as $index => $branch) {
+        foreach ([...($schema['anyOf'] ?? []), ...($schema['oneOf'] ?? [])] as $index => $branch) {
             $walk($branch, $file, "{$at}|{$index}");
         }
     };
-    foreach (glob(base_path('docs/api/schemas/storefront/*.json')) as $file) {
-        $walk(json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR), basename($file), '$');
+    // Cả schema response và schema khối trang chủ (G15), không chỉ schema tài nguyên.
+    foreach (glob(base_path('docs/api/schemas/storefront/{,responses/,blocks/}*.json'), GLOB_BRACE) as $file) {
+        $walk(json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR), substr($file, strlen(base_path('docs/api/schemas/storefront/'))), '$');
     }
 
     expect(array_values(array_diff($open, array_keys(STOREFRONT_SCHEMA_OPEN_NODES))))->toBe([]);

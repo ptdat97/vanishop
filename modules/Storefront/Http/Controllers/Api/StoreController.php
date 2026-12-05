@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\Storefront\Http\Controllers\Api;
 
-use Illuminate\Contracts\Support\Arrayable;
-use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\App;
-use JsonSerializable;
+use Modules\Storefront\Application\Blocks\BlockJson;
 use Modules\Storefront\Application\Builder\BuilderEngine;
 use Modules\Storefront\Application\Menus\MenuPresenter;
 use Modules\Storefront\Application\PageBlocks;
@@ -58,21 +56,8 @@ final class StoreController
         $configured = $builder->blocks();
 
         return response()->json([
-            'data' => $configured === null ? null : array_map(fn (array $block): array => ['type' => $block['type'], 'data' => self::json($block['data'])], $blocks->resolve($configured)),
+            'data' => $configured === null ? null : array_map(fn (array $block): array => ['type' => $block['type'], 'data' => BlockJson::of($block['data'])], $blocks->resolve($configured)),
             'meta' => ['configured' => $configured !== null],
         ]);
-    }
-
-    /** Dữ liệu view của khối → JSON: HTML (Htmlable) thành chuỗi, object thành mảng. */
-    private static function json(mixed $value): mixed
-    {
-        return match (true) {
-            $value instanceof Htmlable => $value->toHtml(),
-            $value instanceof JsonSerializable => self::json($value->jsonSerialize()),
-            $value instanceof Arrayable => self::json($value->toArray()),
-            is_array($value) => array_map(self::json(...), $value),
-            is_object($value) => self::json(get_object_vars($value)),
-            default => $value,
-        };
     }
 }

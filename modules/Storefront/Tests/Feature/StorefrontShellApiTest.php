@@ -98,15 +98,25 @@ it('GET /pages/home: chưa cấu hình → null; có khối → [{type, data}] t
         ['type' => 'hero', 'config' => ['title' => 'Bộ sưu tập Hè', 'link_label' => 'Mua ngay', 'link_url' => 'javascript:alert(1)']],
         ['type' => 'rich_text', 'config' => ['body' => '<script>alert(1)</script>Miễn phí giao']],
         ['type' => 'product_grid', 'config' => ['title' => 'Bán chạy', 'source' => 'brand', 'slug' => $this->brand->slug, 'limit' => 4]],
+        ['type' => 'brand_grid', 'config' => ['title' => 'Thương hiệu']],
     ]])->assertSessionHasNoErrors();
 
-    $home = $this->getJson("{$this->api}/pages/home")->assertOk()->assertJsonPath('meta.configured', true)->json('data');
-    expect(array_column($home, 'type'))->toBe(['hero', 'rich_text', 'product_grid'])
+    $response = $this->getJson("{$this->api}/pages/home")->assertOk()->assertJsonPath('meta.configured', true);
+    $home = $response->json('data');
+    expect(array_column($home, 'type'))->toBe(['hero', 'rich_text', 'product_grid', 'brand_grid'])
         ->and($home[0]['data'])->toMatchArray(['title' => 'Bộ sưu tập Hè', 'linkUrl' => ''])
         ->and($home[1]['data']['bodyHtml'])->toBeString()->toContain('Miễn phí giao')->not->toContain('<script>')
         ->and($home[2]['data']['title'])->toBe('Bán chạy')
         ->and($home[2]['data']['products'][0]['name'])->toBe('Đầm lụa')
         ->and($home[2]['data']['products'][0])->toHaveKey('price');
+
+    // G15: mỗi khối khớp đúng một nhánh `oneOf` theo `type` — khối Core theo schema của loại, khối plugin theo nhánh mặc định.
+    $schema = base_path('docs/api/schemas/storefront/responses/home.json');
+    $withBlock = fn (array $block): array => ['data' => [$block], 'meta' => ['configured' => true]];
+    expect(JsonSchemaSubset::validate($response->json(), $schema, closed: true))->toBe([])
+        ->and(JsonSchemaSubset::validate($withBlock(['type' => 'vani_x_banner', 'data' => ['anything' => 1]]), $schema, closed: true))->toBe([])
+        ->and(JsonSchemaSubset::validate($withBlock(['type' => 'hero', 'data' => ['title' => 'Thiếu trường']]), $schema, closed: true))->not->toBe([])
+        ->and(JsonSchemaSubset::validate($withBlock(['type' => 'rich_text', 'data' => [...$home[1]['data'], 'extra' => 1]]), $schema, closed: true))->not->toBe([]);
 
     // Blade dựng trang chủ từ cùng dữ liệu.
     $this->get('/')->assertOk()->assertSee('Bộ sưu tập Hè')->assertSee('Bán chạy');

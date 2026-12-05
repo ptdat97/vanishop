@@ -10,41 +10,7 @@
         "data": {
             "type": "array",
             "items": {
-                "type": "object",
-                "required": [
-                    "label",
-                    "url",
-                    "badge",
-                    "image_url",
-                    "children"
-                ],
-                "properties": {
-                    "label": {
-                        "type": "string"
-                    },
-                    "url": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "badge": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "image_url": {
-                        "type": [
-                            "string",
-                            "null"
-                        ]
-                    },
-                    "children": {
-                        "type": "array",
-                        "description": "Mục con, cùng hình dạng."
-                    }
-                }
+                "$ref": "../menu-item.v1.json"
             }
         },
         "meta": {

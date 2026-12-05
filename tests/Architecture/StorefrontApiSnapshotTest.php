@@ -40,6 +40,12 @@ function storefrontSchemaLines(array $schema, string $dir, string $at, bool $req
     if (isset($schema['enum'])) {
         $line .= ' enum['.implode(',', array_map('strval', $schema['enum'])).']';
     }
+    if (array_key_exists('const', $schema)) {
+        $line .= ' const['.json_encode($schema['const']).']';
+    }
+    if (isset($schema['not']['enum'])) {
+        $line .= ' not-enum['.implode(',', array_map('strval', $schema['not']['enum'])).']';
+    }
     if (($schema['additionalProperties'] ?? null) === false) {
         $line .= ' closed';
     }
@@ -59,6 +65,9 @@ function storefrontSchemaLines(array $schema, string $dir, string $at, bool $req
     }
     foreach ((array) ($schema['anyOf'] ?? []) as $index => $branch) {
         array_push($lines, ...storefrontSchemaLines($branch, $dir, "{$at}|{$index}", true, $refs));
+    }
+    foreach ((array) ($schema['oneOf'] ?? []) as $index => $branch) {
+        array_push($lines, ...storefrontSchemaLines($branch, $dir, "{$at}^{$index}", true, $refs));
     }
 
     return $lines;

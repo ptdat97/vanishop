@@ -92,7 +92,7 @@ GET /thuong-hieu/{slug}
 
 ## 4. Block (page builder)
 
-Admin → Giao diện → **Trang chủ** (`admin/storefront/builder/home`) là Builder duy nhất: kéo thả block của trang chủ. `StorefrontBlock` khai báo `type()`, `label()`, `fields(): list<FieldDefinition>`, `resolve(array $config, string $locale)` và `view()`. Core đăng ký `hero`, `product_grid`, `brand_grid`, `rich_text`. Plugin đóng góp thêm qua `StorefrontBlock::TAG` (`vani.storefront.blocks`).
+Admin → Giao diện → **Trang chủ** (`admin/storefront/builder/home`) là Builder duy nhất: kéo thả block của trang chủ. `StorefrontBlock` khai báo `type()`, `label()`, `fields(): list<FieldDefinition>`, `resolve(array $config, string $locale)` và `view()`. Core đăng ký `hero`, `product_grid`, `brand_grid`, `rich_text`. Plugin đóng góp thêm qua `StorefrontBlock::TAG` (`vani.storefront.blocks`). Dữ liệu `resolve()` cũng là `data` của khối trong `GET /pages/home`, nên mỗi loại khối có JSON Schema (0.5.172, G15): Core ở `docs/api/schemas/storefront/blocks/<type>.v1.json`, plugin ở `components.schemas["block.<type>"]` trong `openapi.json` của plugin ([plugin-system §10b](../05-plugin/plugin-system.md#10b-storefront-api-first-cho-plugin-adr-044)); `StorefrontBlockContract` kiểm khớp.
 
 - `BuilderEngine` (0.5.87) chỉ còn `blocks()`, `save()`, `reset()` của trang chủ, lưu ở `core.storefront.builder.home`; ảnh đang dùng ghi dưới `storefront.builder`, role `home`. Chưa cấu hình thì theme dùng trang chủ mặc định. Xem trước nháp, nhập/xuất JSON giữ nguyên.
 - Validation/renderer dùng chung `PageBlocks`. Loại block hệ thống đứng trước loại block của plugin (`SystemFirst`), trình biên tập gắn nhãn "Plugin".

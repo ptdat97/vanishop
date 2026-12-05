@@ -1,0 +1,22 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://vanishop.dev/schemas/storefront/blocks/product_grid.v1.json",
+    "title": "Khối product_grid",
+    "description": "Lưới sản phẩm theo bộ lọc (Core).",
+    "type": "object",
+    "required": [
+        "title",
+        "products"
+    ],
+    "properties": {
+        "title": {
+            "type": "string"
+        },
+        "products": {
+            "type": "array",
+            "items": {
+                "$ref": "../product-card.v1.json"
+            }
+        }
+    }
+}

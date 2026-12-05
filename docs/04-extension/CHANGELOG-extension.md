@@ -6,6 +6,25 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.172 — 2026-12-05 · Extension API 1.74.0 (không đổi)
+
+Dữ liệu khối trang chủ có schema theo loại khối (G15 do `vanishop-nextjs` phát hiện), Owner duyệt 2026-12-05. Response không đổi.
+
+- Storefront API: `GET /pages/home` — `responses/home.json` dùng `oneOf` theo `type`: khối Core (`hero`, `product_grid`, `brand_grid`, `rich_text`) theo `docs/api/schemas/storefront/blocks/<type>.v1.json` (cũng ở `components.schemas["block.<type>"]` của OpenAPI); khối khác (plugin) đi nhánh mặc định. Khối plugin khai schema ở `components.schemas["block.<type>"]` trong `openapi.json` của plugin.
+- `Storefront\Testing\StorefrontBlockContract::define()` thêm kiểm tra: dữ liệu khối (chuyển như API — `Application\Blocks\BlockJson`, dùng chung với `StoreController::home`) khớp schema của loại khối ở chế độ đóng. **Plugin cần cập nhật**: plugin có khối phải công bố schema (đã cập nhật trong repo, xem dưới).
+- Luật G14 của `StorefrontApiContractTest` (mọi mảng có `items`, mọi object có `properties`/`additionalProperties`) quét thêm `schemas/storefront/responses/` và `blocks/`: mô tả `export.json` (`profile`, `addresses`, `orders`) theo dữ liệu thật, mục menu tách `menu-item.v1.json` (đệ quy cho `children`), bỏ `responses/data.json` không còn dùng.
+- Test: `JsonSchemaSubset` hỗ trợ `oneOf` (đúng một nhánh) và `not`.
+
+### Plugin đã cập nhật (commit sau, theo 0.5.172) — G15
+
+Công bố schema khối trang chủ; schema mục của danh sách tách file riêng để khối dùng lại (response không đổi).
+
+- `vani.cms` 1.9.14: `block.cms_latest_posts` (`schemas/post-summary.json` tách từ `posts.json`).
+- `vani.lookbook` 1.3.8: `block.lookbook_latest` (`schemas/lookbook-summary.json`).
+- `vani.pricing-campaign` 0.1.16: `block.pricing_campaign` (`schemas/campaign.json`).
+- `vani.bundles` 1.5.5: `block.bundle` (`schemas/bundle.json`).
+- `vani.storefront-extras` 1.9.5: `openapi.json` mới (không có route, `paths: {}`) công bố 9 khối `extras_*`.
+
 ## 0.5.171 — 2026-12-05 · Extension API 1.74.0 (không đổi)
 
 Cài đặt theme có schema cho storefront ngoài (G10), Owner duyệt 2026-12-05.

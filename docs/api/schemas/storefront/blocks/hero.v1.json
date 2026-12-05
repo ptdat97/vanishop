@@ -1,0 +1,37 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://vanishop.dev/schemas/storefront/blocks/hero.v1.json",
+    "title": "Khối hero",
+    "description": "Ảnh lớn đầu trang (Core). Chuỗi rỗng khi chưa nhập; khoá camelCase giữ như dữ liệu view của theme (v1 không đổi tên).",
+    "type": "object",
+    "required": [
+        "title",
+        "subtitle",
+        "imageUrl",
+        "imageSrcset",
+        "linkLabel",
+        "linkUrl"
+    ],
+    "properties": {
+        "title": {
+            "type": "string"
+        },
+        "subtitle": {
+            "type": "string"
+        },
+        "imageUrl": {
+            "type": "string",
+            "description": "URL ảnh rộng 1600px; rỗng khi chưa chọn ảnh."
+        },
+        "imageSrcset": {
+            "type": "string"
+        },
+        "linkLabel": {
+            "type": "string"
+        },
+        "linkUrl": {
+            "type": "string",
+            "description": "Chỉ đường dẫn nội bộ (`/…`) hoặc http(s); giá trị khác thành chuỗi rỗng."
+        }
+    }
+}

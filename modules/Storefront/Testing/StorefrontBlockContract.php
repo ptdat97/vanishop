@@ -6,13 +6,19 @@ namespace Modules\Storefront\Testing;
 
 use Closure;
 use Modules\Extension\Contracts\Data\FieldDefinition;
+use Modules\Storefront\Application\Blocks\BlockJson;
 use Modules\Storefront\Contracts\PrefetchesProductCards;
 use Modules\Storefront\Contracts\StorefrontBlock;
+use PHPUnit\Framework\Assert;
+use ReflectionClass;
+use Tests\Support\JsonSchemaSubset;
 
 /**
  * Contract test cho StorefrontBlock: mã ổn định + nhãn; fields() là FieldDefinition không trùng khoá; cấu hình mẫu →
  * resolve trả mảng; view tồn tại và render được với dữ liệu đó; khối khai báo trước sản phẩm (PrefetchesProductCards) khai
- * báo đủ mọi thẻ `resolve()` hiện.
+ * báo đủ mọi thẻ `resolve()` hiện; dữ liệu `GET /pages/home` của khối khớp schema đã công bố (0.5.172, G15) — khối Core:
+ * `docs/api/schemas/storefront/blocks/<type>.v1.json`; khối plugin: `components.schemas["block.<type>"]` trong
+ * `openapi.json` của plugin, `$ref` tới file schema trong thư mục plugin. Kiểm ở chế độ đóng như response API.
  *
  *   StorefrontBlockContract::define('vani.lookbook', fn () => app(LookbookBlock::class), config: ['title' => 'Hè']);
  *
@@ -46,6 +52,15 @@ final class StorefrontBlockContract
                 expect($data)->toBeArray()->and(view($instance->view(), $data)->render())->toBeString();
             });
 
+            it('dữ liệu API của khối khớp schema đã công bố cho loại khối', function () use ($block, $sample): void {
+                $instance = $block();
+                $data = json_decode((string) json_encode(BlockJson::of($instance->resolve($sample(), 'vi'))), true);
+                $schema = StorefrontBlockContract::schemaFile($instance);
+                $errors = JsonSchemaSubset::validate($data, $schema, closed: true);
+
+                expect($errors)->toBe([], "Khối {$instance->type()} lệch {$schema}: ".implode('; ', $errors));
+            });
+
             it('khai báo trước đủ sản phẩm resolve() hiện (nếu khối có thẻ sản phẩm)', function () use ($block, $sample): void {
                 $instance = $block();
                 if (! $instance instanceof PrefetchesProductCards) {
@@ -60,6 +75,33 @@ final class StorefrontBlockContract
                     ->and(array_values(array_diff(StorefrontBlockContract::cardIds($instance->resolve($config, 'vi')), $declared)))->toBe([]);
             });
         });
+    }
+
+    /**
+     * File JSON Schema của dữ liệu khối: khối Core (class trong `modules/`) ở `docs/api/schemas/storefront/blocks/`;
+     * khối plugin theo `components.schemas["block.<type>"].$ref` trong `openapi.json` của plugin chứa class khối.
+     */
+    public static function schemaFile(StorefrontBlock $block): string
+    {
+        $type = $block->type();
+        $dir = dirname((string) (new ReflectionClass($block))->getFileName());
+        if (str_starts_with($dir.'/', base_path('modules').'/')) {
+            $file = base_path("docs/api/schemas/storefront/blocks/{$type}.v1.json");
+            Assert::assertFileExists($file, "Khối Core {$type} phải có schema docs/api/schemas/storefront/blocks/{$type}.v1.json (G15)");
+
+            return $file;
+        }
+        while (! is_file($dir.'/vanishop.json') && $dir !== dirname($dir)) {
+            $dir = dirname($dir);
+        }
+        $openApi = $dir.'/openapi.json';
+        Assert::assertFileExists($openApi, "Plugin có khối {$type} phải khai schema khối trong openapi.json (components.schemas[\"block.{$type}\"])");
+        $spec = json_decode((string) file_get_contents($openApi), true, flags: JSON_THROW_ON_ERROR);
+        $ref = $spec['components']['schemas']["block.{$type}"]['$ref'] ?? null;
+        Assert::assertIsString($ref, "openapi.json của plugin thiếu components.schemas[\"block.{$type}\"] với \$ref tới file schema");
+        Assert::assertFileExists($dir.'/'.$ref);
+
+        return $dir.'/'.$ref;
     }
 
     /**

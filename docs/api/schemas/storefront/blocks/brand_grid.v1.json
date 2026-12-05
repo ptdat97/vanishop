@@ -1,0 +1,59 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://vanishop.dev/schemas/storefront/blocks/brand_grid.v1.json",
+    "title": "Khối brand_grid",
+    "description": "Lưới thương hiệu đang hiện, theo thứ tự hiển thị (Core).",
+    "type": "object",
+    "required": [
+        "title",
+        "brands"
+    ],
+    "properties": {
+        "title": {
+            "type": "string"
+        },
+        "brands": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "code",
+                    "slug",
+                    "name",
+                    "description",
+                    "logo_url"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "slug": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "logo_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "logo_srcset": {
+                        "type": "string"
+                    }
+                }
+            }
+        }
+    }
+}

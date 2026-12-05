@@ -13,21 +13,96 @@
                 "null"
             ],
             "items": {
-                "type": "object",
-                "required": [
-                    "type",
-                    "data"
-                ],
-                "properties": {
-                    "type": {
-                        "type": "string"
+                "oneOf": [
+                    {
+                        "type": "object",
+                        "required": [
+                            "type",
+                            "data"
+                        ],
+                        "properties": {
+                            "type": {
+                                "const": "hero"
+                            },
+                            "data": {
+                                "$ref": "../blocks/hero.v1.json"
+                            }
+                        }
                     },
-                    "data": {
-                        "type": "object"
+                    {
+                        "type": "object",
+                        "required": [
+                            "type",
+                            "data"
+                        ],
+                        "properties": {
+                            "type": {
+                                "const": "product_grid"
+                            },
+                            "data": {
+                                "$ref": "../blocks/product_grid.v1.json"
+                            }
+                        }
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "type",
+                            "data"
+                        ],
+                        "properties": {
+                            "type": {
+                                "const": "brand_grid"
+                            },
+                            "data": {
+                                "$ref": "../blocks/brand_grid.v1.json"
+                            }
+                        }
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "type",
+                            "data"
+                        ],
+                        "properties": {
+                            "type": {
+                                "const": "rich_text"
+                            },
+                            "data": {
+                                "$ref": "../blocks/rich_text.v1.json"
+                            }
+                        }
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "type",
+                            "data"
+                        ],
+                        "description": "Khối của plugin (hoặc loại Core mới hơn client): schema trong `components.schemas[\"block.<type>\"]` của `openapi.json` plugin. Client gặp loại không biết thì bỏ qua.",
+                        "properties": {
+                            "type": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]*$",
+                                "not": {
+                                    "enum": [
+                                        "hero",
+                                        "product_grid",
+                                        "brand_grid",
+                                        "rich_text"
+                                    ]
+                                }
+                            },
+                            "data": {
+                                "type": "object",
+                                "additionalProperties": true
+                            }
+                        }
                     }
-                }
+                ]
             },
-            "description": "null khi chưa cấu hình trang chủ."
+            "description": "null khi chưa cấu hình trang chủ. Mỗi phần tử khớp đúng một nhánh theo `type`: khối Core có schema `schemas/storefront/blocks/<type>.v1.json`; khối plugin theo nhánh mặc định (G15)."
         },
         "meta": {
             "type": "object",

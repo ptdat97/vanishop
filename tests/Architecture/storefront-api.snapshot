@@ -1,4 +1,4 @@
-Storefront API v1 — VaniShop 0.5.171
+Storefront API v1 — VaniShop 0.5.172
 GET /address/provinces security[]
   200
     $: object
@@ -1966,6 +1966,17 @@ GET /me/export security[customerBearer,firstPartySession]
     $: object
     $.data: object
     $.data.addresses: array
+    $.data.addresses[]: object
+    $.data.addresses[].full_name: string
+    $.data.addresses[].id: integer
+    $.data.addresses[].is_default: boolean
+    $.data.addresses[].label: string|null
+    $.data.addresses[].phone: string
+    $.data.addresses[].province_code: string
+    $.data.addresses[].province_name: string
+    $.data.addresses[].street_line: string
+    $.data.addresses[].ward_code: string
+    $.data.addresses[].ward_name: string
     $.data.consent_history: array optional
     $.data.consent_history[]: object
     $.data.consent_history[].action: string
@@ -1987,7 +1998,54 @@ GET /me/export security[customerBearer,firstPartySession]
     $.data.linked_accounts[].linked_at: string|null (date-time) optional
     $.data.linked_accounts[].provider: string
     $.data.orders: array
+    $.data.orders[]: object
+    $.data.orders[].currency: string
+    $.data.orders[].lines: array
+    $.data.orders[].lines[]: object
+    $.data.orders[].lines[].brand_name: string|null optional
+    $.data.orders[].lines[].cancelled_quantity: integer optional
+    $.data.orders[].lines[].compare_at_amount: integer|null optional
+    $.data.orders[].lines[].discount_amount: integer optional
+    $.data.orders[].lines[].id: integer
+    $.data.orders[].lines[].image_url: string|null optional
+    $.data.orders[].lines[].name: string
+    $.data.orders[].lines[].options: object|array optional
+    $.data.orders[].lines[].options[]: any
+    $.data.orders[].lines[].options{}: object
+    $.data.orders[].lines[].options{}{}: string|integer|number|boolean|null
+    $.data.orders[].lines[].quantity: integer
+    $.data.orders[].lines[].sku: string
+    $.data.orders[].lines[].tax_amount: integer optional
+    $.data.orders[].lines[].tax_rate_bp: integer|null optional
+    $.data.orders[].lines[].total_amount: integer
+    $.data.orders[].lines[].unit_amount: integer optional
+    $.data.orders[].lines[].variant_id: integer|null
+    $.data.orders[].lines[].variant_label: string optional
+    $.data.orders[].lines[].variant_options: array optional
+    $.data.orders[].lines[].variant_options[]: object
+    $.data.orders[].lines[].variant_options[].code: string optional
+    $.data.orders[].lines[].variant_options[].name: string optional
+    $.data.orders[].lines[].variant_options[].type: string optional
+    $.data.orders[].lines[].variant_options[].value: string optional
+    $.data.orders[].number: string
+    $.data.orders[].placed_at: string (date-time)
+    $.data.orders[].shipping_address: object
+    $.data.orders[].shipping_address{}: string
+    $.data.orders[].status: string
+    $.data.orders[].total: integer
     $.data.profile: object
+    $.data.profile.birth_date: string|null
+    $.data.profile.created_at: string|null (date-time)
+    $.data.profile.email: string|null
+    $.data.profile.email_verified: boolean
+    $.data.profile.full_name: string|null
+    $.data.profile.gender: string|null
+    $.data.profile.has_password: boolean
+    $.data.profile.id: string
+    $.data.profile.phone: string|null
+    $.data.profile.preferred_locale: string|null
+    $.data.profile.registered: boolean
+    $.data.profile.registered_at: string|null (date-time)
   401
     $: object closed
     $.error: object closed
@@ -2750,6 +2808,7 @@ GET /menus/{location} security[]
     $.data[]: object
     $.data[].badge: string|null
     $.data[].children: array
+    $.data[].children[]: → menu-item.v1.json (đệ quy)
     $.data[].image_url: string|null
     $.data[].label: string
     $.data[].url: string|null
@@ -4689,9 +4748,81 @@ GET /pages/home security[none,customerBearer,firstPartySession]
   200
     $: object
     $.data: array|null
-    $.data[]: object
-    $.data[].data: object
-    $.data[].type: string
+    $.data[]: any
+    $.data[]^0: object
+    $.data[]^0.data: object
+    $.data[]^0.data.imageSrcset: string
+    $.data[]^0.data.imageUrl: string
+    $.data[]^0.data.linkLabel: string
+    $.data[]^0.data.linkUrl: string
+    $.data[]^0.data.subtitle: string
+    $.data[]^0.data.title: string
+    $.data[]^0.type: any const["hero"]
+    $.data[]^1: object
+    $.data[]^1.data: object
+    $.data[]^1.data.products: array
+    $.data[]^1.data.products[]: object
+    $.data[]^1.data.products[].brand: object|null
+    $.data[]^1.data.products[].brand.id: integer
+    $.data[]^1.data.products[].brand.name: string
+    $.data[]^1.data.products[].brand.slug: string
+    $.data[]^1.data.products[].colors: array
+    $.data[]^1.data.products[].colors[]: object
+    $.data[]^1.data.products[].colors[].code: string
+    $.data[]^1.data.products[].colors[].family: string
+    $.data[]^1.data.products[].colors[].hex: string|null optional
+    $.data[]^1.data.products[].colors[].image_url: string|null optional
+    $.data[]^1.data.products[].colors[].name: string|null optional
+    $.data[]^1.data.products[].extensions: object optional
+    $.data[]^1.data.products[].id: integer
+    $.data[]^1.data.products[].image_srcset: string|null optional
+    $.data[]^1.data.products[].image_url: string|null
+    $.data[]^1.data.products[].in_stock: boolean
+    $.data[]^1.data.products[].locales: array optional
+    $.data[]^1.data.products[].locales[]: string
+    $.data[]^1.data.products[].name: string|null
+    $.data[]^1.data.products[].price: object|null
+    $.data[]^1.data.products[].price.compare_at: object|null
+    $.data[]^1.data.products[].price.compare_at.amount: integer
+    $.data[]^1.data.products[].price.compare_at.currency: string
+    $.data[]^1.data.products[].price.compare_at.formatted: string
+    $.data[]^1.data.products[].price.discount_percent: integer|null
+    $.data[]^1.data.products[].price.max: object
+    $.data[]^1.data.products[].price.max.amount: integer
+    $.data[]^1.data.products[].price.max.currency: string
+    $.data[]^1.data.products[].price.max.formatted: string
+    $.data[]^1.data.products[].price.min: object
+    $.data[]^1.data.products[].price.min.amount: integer
+    $.data[]^1.data.products[].price.min.currency: string
+    $.data[]^1.data.products[].price.min.formatted: string
+    $.data[]^1.data.products[].price.price_list_codes: array optional
+    $.data[]^1.data.products[].price.price_list_codes[]: string
+    $.data[]^1.data.products[].price_hidden: boolean
+    $.data[]^1.data.products[].product_code: string
+    $.data[]^1.data.products[].slug: string
+    $.data[]^1.data.title: string
+    $.data[]^1.type: any const["product_grid"]
+    $.data[]^2: object
+    $.data[]^2.data: object
+    $.data[]^2.data.brands: array
+    $.data[]^2.data.brands[]: object
+    $.data[]^2.data.brands[].code: string
+    $.data[]^2.data.brands[].description: string|null
+    $.data[]^2.data.brands[].id: integer
+    $.data[]^2.data.brands[].logo_srcset: string optional
+    $.data[]^2.data.brands[].logo_url: string|null
+    $.data[]^2.data.brands[].name: string
+    $.data[]^2.data.brands[].slug: string
+    $.data[]^2.data.title: string
+    $.data[]^2.type: any const["brand_grid"]
+    $.data[]^3: object
+    $.data[]^3.data: object
+    $.data[]^3.data.bodyHtml: string
+    $.data[]^3.data.title: string
+    $.data[]^3.type: any const["rich_text"]
+    $.data[]^4: object
+    $.data[]^4.data: object
+    $.data[]^4.type: string not-enum[hero,product_grid,brand_grid,rich_text]
     $.meta: object
     $.meta.configured: boolean
   401
@@ -5115,19 +5246,19 @@ GET /store/theme-settings/schema security[none,customerBearer,firstPartySession]
     $.data: object
     $.data.schema: object
     $.data.schema.$schema: string
-    $.data.schema.additionalProperties: any
+    $.data.schema.additionalProperties: any const[false]
     $.data.schema.properties: object
     $.data.schema.properties{}: object
-    $.data.schema.properties{}.additionalProperties: any
+    $.data.schema.properties{}.additionalProperties: any const[false]
     $.data.schema.properties{}.properties: object
     $.data.schema.properties{}.properties{}: object
     $.data.schema.properties{}.required: array
     $.data.schema.properties{}.required[]: string
     $.data.schema.properties{}.title: string
-    $.data.schema.properties{}.type: any
+    $.data.schema.properties{}.type: any const["object"]
     $.data.schema.required: array
     $.data.schema.required[]: string
-    $.data.schema.type: any
+    $.data.schema.type: any const["object"]
     $.data.theme: string|null
   429
     $: object closed

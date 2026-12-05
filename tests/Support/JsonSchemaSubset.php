@@ -9,7 +9,8 @@ use InvalidArgumentException;
 /**
  * Kiểm tra dữ liệu theo tập con JSON Schema dùng trong docs/api/schemas (không thêm dependency — R25):
  * type (kể cả mảng kiểu), required, properties, additionalProperties (bool hoặc schema cho giá trị của map), items, enum, const, pattern, minimum,
- * format date-time, $ref tới file khác (đường dẫn tương đối), anyOf (khớp ít nhất một nhánh, vd. `$ref` hoặc null). Từ khoá ngoài tập này → lỗi, để schema không âm thầm
+ * format date-time, $ref tới file khác (đường dẫn tương đối), anyOf (khớp ít nhất một nhánh, vd. `$ref` hoặc null), oneOf (khớp đúng
+ * một nhánh — vd. khối trang chủ theo `type`), not (vd. nhánh mặc định cho loại khối Core không biết). Từ khoá ngoài tập này → lỗi, để schema không âm thầm
  * dùng tính năng mà test không kiểm.
  *
  * `$closed`: object có `properties` mà không khai `additionalProperties` thì trường ngoài `properties` là lỗi
@@ -17,7 +18,7 @@ use InvalidArgumentException;
  */
 final class JsonSchemaSubset
 {
-    private const KEYWORDS = ['$schema', '$id', 'title', 'description', 'type', 'required', 'properties', 'additionalProperties', 'items', 'enum', 'const', 'pattern', 'minimum', 'maxLength', 'format', '$ref', 'anyOf'];
+    private const KEYWORDS = ['$schema', '$id', 'title', 'description', 'type', 'required', 'properties', 'additionalProperties', 'items', 'enum', 'const', 'pattern', 'minimum', 'maxLength', 'format', '$ref', 'anyOf', 'oneOf', 'not'];
 
     /**
      * @return list<string> lỗi; rỗng = hợp lệ
@@ -85,6 +86,30 @@ final class JsonSchemaSubset
             }
             if ($branchErrors !== []) {
                 $errors[] = "{$path}: không khớp nhánh anyOf nào (".implode(' | ', $branchErrors).')';
+            }
+        }
+
+        if (isset($schema['oneOf'])) {
+            $matched = 0;
+            $branchErrors = [];
+            foreach ($schema['oneOf'] as $branch) {
+                $found = [];
+                self::check($data, $branch, $dir, $path, $found, $closed);
+                if ($found === []) {
+                    $matched++;
+                } else {
+                    $branchErrors[] = implode('; ', $found);
+                }
+            }
+            if ($matched !== 1) {
+                $errors[] = "{$path}: cần khớp đúng một nhánh oneOf, khớp {$matched}".($matched === 0 ? ' ('.implode(' | ', $branchErrors).')' : '');
+            }
+        }
+        if (isset($schema['not'])) {
+            $found = [];
+            self::check($data, $schema['not'], $dir, $path, $found, $closed);
+            if ($found === []) {
+                $errors[] = "{$path}: không được khớp schema `not`";
             }
         }
 

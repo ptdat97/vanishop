@@ -1,0 +1,20 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://vanishop.dev/schemas/storefront/blocks/rich_text.v1.json",
+    "title": "Khối rich_text",
+    "description": "Văn bản (Core).",
+    "type": "object",
+    "required": [
+        "title",
+        "bodyHtml"
+    ],
+    "properties": {
+        "title": {
+            "type": "string"
+        },
+        "bodyHtml": {
+            "type": "string",
+            "description": "HTML an toàn do Core dựng từ nội dung đã nhập."
+        }
+    }
+}
