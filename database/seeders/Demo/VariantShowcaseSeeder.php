@@ -122,6 +122,9 @@ final class VariantShowcaseSeeder extends Seeder
     private function colorAndSize(array $groups): void
     {
         // Mỗi màu một nhóm ảnh (ít nhóm hơn số màu: chỉ dùng số màu có ảnh, tối thiểu hai).
+        if (self::renamedInAdmin(self::PRODUCT_CODE, self::SLUG)) {
+            return;
+        }
         $colors = array_slice(self::COLORS, 0, max(2, min(count(self::COLORS), count($groups))));
         $exists = Product::query()->where('product_code', self::PRODUCT_CODE)->exists();
         $resizer = new ImageResizer((int) config('vanishop.demo.image_max', 1600));
@@ -169,6 +172,9 @@ final class VariantShowcaseSeeder extends Seeder
      */
     private function threeAxes(array $groups): void
     {
+        if (self::renamedInAdmin(self::THREE_AXIS_CODE, self::THREE_AXIS_SLUG)) {
+            return;
+        }
         $product = Product::query()->withoutGlobalScopes()->where('product_code', self::THREE_AXIS_CODE)->first()
             ?? $this->createThreeAxisProduct($groups);
 
@@ -178,6 +184,17 @@ final class VariantShowcaseSeeder extends Seeder
         }
         $this->prices->setBasePrices(array_map(fn (string $combination): array => ['amount' => self::MATERIALS[Str::afterLast($combination, '-')][1]], $selling));
         $this->seedStock(array_map(fn (string $combination): int => self::THREE_AXIS_STOCK_EXCEPTIONS[$combination] ?? self::STOCK, $selling));
+    }
+
+    /**
+     * Sản phẩm demo đã bị đổi mã trong Admin (slug vẫn của demo): chạy lại seed không tạo lại (trùng slug) và không sửa
+     * sản phẩm người dùng đã chỉnh.
+     */
+    private static function renamedInAdmin(string $productCode, string $slug): bool
+    {
+        $product = Product::query()->withoutGlobalScopes()->where('slug', $slug)->first(['product_code']);
+
+        return $product !== null && $product->product_code !== $productCode;
     }
 
     /**

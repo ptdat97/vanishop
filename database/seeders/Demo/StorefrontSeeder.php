@@ -16,6 +16,7 @@ use Modules\Storefront\Application\Builder\BuilderEngine;
 use Modules\Storefront\Application\Menus\MenuRepository;
 use Modules\Storefront\Application\PageBlocks;
 use Modules\Storefront\Application\Theme\ThemeSettings;
+use Modules\Tenancy\Contracts\Settings;
 
 /**
  * Giao diện: trang chủ (trình chiếu, cam kết, hàng mới, lưới banner, tab sản phẩm, bán chạy, lookbook, tin tức, đã xem),
@@ -23,8 +24,12 @@ use Modules\Storefront\Application\Theme\ThemeSettings;
  */
 final class StorefrontSeeder extends Seeder
 {
-    public function run(BuilderEngine $builder, PageBlocks $blocks, MenuRepository $menus, ThemeSettings $theme): void
+    public function run(BuilderEngine $builder, PageBlocks $blocks, MenuRepository $menus, ThemeSettings $theme, Settings $settings): void
     {
+        // Ngưỡng miễn phí giao ở trang sản phẩm (vani.shipping-flat-rate, mặc định tắt) — chỉ khi chưa ai đặt.
+        if (ContentSeeder::enabled('vani.shipping-flat-rate') && ! array_key_exists('progress_on_pdp', $settings->explicit('vani.shipping-flat-rate'))) {
+            $settings->set('vani.shipping-flat-rate', 'progress_on_pdp', true);
+        }
         if ($builder->blocks() === null) {
             $builder->save($this->homeBlocks($blocks));
         }

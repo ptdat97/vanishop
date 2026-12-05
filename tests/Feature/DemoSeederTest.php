@@ -131,9 +131,22 @@ it('DemoSeeder dựng cả cửa hàng (catalog có ảnh, kho, nội dung, tran
     $this->get(route('storefront.brands'))->assertOk();
     $this->get(route('storefront.cart'))->assertOk();
 
+    // Dữ liệu cho storefront ngoài: chiến dịch có nội dung (`content_html`, G40), ngưỡng miễn phí giao ở trang sản phẩm (G20).
+    $campaigns = collect($this->getJson('/api/storefront/v1/x/vani-pricing-campaign/campaigns')->assertOk()->json('data'));
+    expect($campaigns->whereNotNull('content_html')->count())->toBeGreaterThanOrEqual(2);
+    $this->get('/san-pham/'.$product->slug)->assertSee('Miễn phí vận chuyển cho đơn từ');
+
     $before = $counts();
     $this->seed(DemoSeeder::class);
     expect($counts())->toBe($before);
+
+    // Chạy lại sau khi chiến dịch demo hết hạn / "sắp mở" đã mở → làm mới thời gian, không tạo bản mới.
+    $this->travel(8)->days();
+    $this->seed(DemoSeeder::class);
+    expect($counts())->toBe($before)
+        ->and(DB::table('plg_pricing_campaigns')->where('template', 'flash_sale')->value('ends_at'))->toBeGreaterThan(now()->utc()->toDateTimeString())
+        ->and(DB::table('plg_pricing_campaigns')->where('template', 'hot_deal')->value('starts_at'))->toBeGreaterThan(now()->utc()->toDateTimeString());
+    $this->get('/uu-dai')->assertOk()->assertSee('Flash sale Vani Studio');
 });
 
 it('sản phẩm minh hoạ bộ chọn: mỗi màu một bộ ảnh, Đen/M hết hàng, Be/S sắp hết, Xanh navy/XL ngừng bán, XL giá cao hơn; chạy lại không trùng', function () {
@@ -166,6 +179,13 @@ it('sản phẩm minh hoạ bộ chọn: mỗi màu một bộ ảnh, Đen/M h�
     $this->seed(VariantShowcaseSeeder::class);
     expect($rows())->toBe($before)
         ->and(DB::table('variants')->where('sku', VariantShowcaseSeeder::PRODUCT_CODE.'-NAV-XL')->value('status'))->toBe('inactive');
+
+    // Đổi mã sản phẩm demo trong Admin rồi chạy lại seed: không tạo lại (trùng slug), không sửa sản phẩm đã chỉnh.
+    DB::table('products')->where('product_code', VariantShowcaseSeeder::PRODUCT_CODE)->update(['product_code' => 'VS-BO-CHON']);
+    $products = DB::table('products')->count();
+    $this->seed(VariantShowcaseSeeder::class);
+    expect(DB::table('products')->count())->toBe($products)
+        ->and(DB::table('products')->where('slug', VariantShowcaseSeeder::SLUG)->value('product_code'))->toBe('VS-BO-CHON');
 });
 
 it('sản phẩm minh hoạ ba trục: Màu × Size × Chất liệu (danh sách thả xuống), thiếu một tổ hợp, giá theo chất liệu, ảnh theo màu; chạy lại không trùng', function () {
