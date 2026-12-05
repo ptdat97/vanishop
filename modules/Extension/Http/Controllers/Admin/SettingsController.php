@@ -45,14 +45,23 @@ final class SettingsController
     /** Một nhóm của Cài đặt hệ thống. */
     public function system(string $group): Response
     {
-        $current = SettingGroup::tryFrom($group) ?? abort(404);
-        abort_unless($this->admin->canManage('core', $current), 403);
+        $current = $this->authorizedGroup($group);
         $fields = $this->admin->form('core', $current);
         abort_if($fields === [], 404);
 
-        return $this->page($this->groupLink($current) + [
-            'description' => __("extension::texts.setting_groups.{$current->value}.description"),
-        ], $fields, "system:{$current->value}", $this->actions->for($current));
+        return Inertia::render('Extension::Settings/Show', [
+            'baseUrl' => route('admin.settings.index'),
+            'action' => route('admin.settings.update'),
+            'namespace' => 'core',
+            'title' => __("extension::texts.setting_groups.{$current->value}.title"),
+            'fields' => $fields,
+            'actions' => $this->actions->for($current),
+        ]);
+    }
+
+    public function legacySystem(string $group): RedirectResponse
+    {
+        return redirect()->route('admin.settings.system', $this->authorizedGroup($group)->value);
     }
 
     public function update(Request $request): RedirectResponse
@@ -67,25 +76,12 @@ final class SettingsController
         return back()->with('success', __('extension::texts.settings_controller.settings_saved'));
     }
 
-    /**
-     * @param  array<string, string>  $section  code, icon, title, url, description
-     * @param  list<array<string, mixed>>  $fields
-     * @param  list<array{label: string, url: string}>  $actions  nút thao tác của nhóm (SettingActions)
-     */
-    private function page(array $section, array $fields, string $active, array $actions = []): Response
+    private function authorizedGroup(string $group): SettingGroup
     {
-        return Inertia::render('Extension::Settings/Show', [
-            'baseUrl' => route('admin.settings.index'),
-            'action' => route('admin.settings.update'),
-            'namespace' => 'core',
-            'section' => $section,
-            'fields' => $fields,
-            'active' => $active,
-            'actions' => $actions,
-            'nav' => [
-                'system' => array_map(fn (array $group): array => $this->groupLink($group['group']), $this->manageableGroups()),
-            ],
-        ]);
+        $current = SettingGroup::tryFrom($group) ?? abort(404);
+        abort_unless($this->admin->canManage('core', $current), 403);
+
+        return $current;
     }
 
     /**

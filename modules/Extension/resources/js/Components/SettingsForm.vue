@@ -90,6 +90,9 @@ function submit(): void {
             </div>
         </div>
         <p v-if="!fields.length" class="text-slate-500">{{ t('extension::admin.settings_form.no_settings') }}</p>
-        <button v-if="fields.length" type="submit" :class="primaryButton" :disabled="form.processing">{{ t('extension::admin.settings_form.save') }}</button>
+        <div v-if="fields.length" class="flex flex-wrap items-center gap-2">
+            <button type="submit" :class="primaryButton" :disabled="form.processing">{{ t('extension::admin.settings_form.save') }}</button>
+            <slot name="actions" />
+        </div>
     </form>
 </template>

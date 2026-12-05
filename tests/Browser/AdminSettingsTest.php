@@ -4,11 +4,6 @@ use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Inventory\Application\LowStockThreshold;
 use Modules\Tenancy\Contracts\Settings;
 
-/*
-| Admin → Cài đặt trên trình duyệt thật: ô tìm lọc thẻ theo tên mục cấu hình (không dấu); mở nhóm, chuyển nhóm ở cột
-| trái — form mang giá trị đã lưu của đúng nhóm đang mở.
-*/
-
 beforeEach(function () {
     T::seed(function (): void {
         app(Settings::class)->set('core', LowStockThreshold::SETTING, 7);
@@ -17,24 +12,33 @@ beforeEach(function () {
     $this->actingAs(T::staff(['admin.access', 'settings.manage']), 'staff');
 });
 
-it('ô tìm lọc thẻ theo tên mục cấu hình (gõ không dấu), mở nhóm rồi chuyển nhóm ở cột trái: form mang giá trị của nhóm mới', function () {
+it('thẻ cài đặt mở biểu mẫu trên URL ngắn và quay lại được danh sách', function () {
     $value = fn ($page, string $key) => $page->script("document.querySelector('[data-setting=\"{$key}\"] input')?.value ?? null");
     $page = visit('/admin/settings')
         ->assertSee('Cài đặt hệ thống')
-        ->assertSee('Cài đặt Plugin')
+        ->assertPresent('[data-settings-card="system:appearance"]')
         ->type('[data-settings-search]', 'sap het hang')
         ->assertPresent('[data-settings-card="system:inventory"]')
         ->assertMissing('[data-settings-card="system:sales"]');
 
-    $page->click('[data-settings-card="system:inventory"]')->assertPresent('[data-setting="inventory.low_stock_threshold"]')->assertDontSee('Cách tính thuế');
+    $page->click('[data-settings-card="system:inventory"]')
+        ->assertPathIs('/admin/settings/inventory')
+        ->assertPresent('[data-setting="inventory.low_stock_threshold"]')
+        ->assertDontSee('Cách tính thuế')
+        ->assertNotPresent('[data-settings-nav]');
     expect($value($page, LowStockThreshold::SETTING))->toBe('7');
 
     $page->fill('[data-setting="inventory.low_stock_threshold"] input', '9')
         ->click('form button[type="submit"]')
-        ->assertSee('Đã lưu cấu hình.');
+        ->assertSee('Đã lưu cấu hình.')
+        ->assertPathIs('/admin/settings/inventory');
     expect(T::seed(fn () => app(Settings::class)->get('core', LowStockThreshold::SETTING)))->toEqual(9);
 
-    $page->click('[data-settings-nav] a[href$="/admin/settings/system/store"]')->assertPresent('[data-setting="storefront.per_page"]');
+    $page->click('[data-settings-back]')
+        ->assertPathIs('/admin/settings')
+        ->click('[data-settings-card="system:store"]')
+        ->assertPathIs('/admin/settings/store')
+        ->assertPresent('[data-setting="storefront.per_page"]');
     expect($value($page, 'storefront.per_page'))->toBe('30');
     $page->assertNoJavaScriptErrors();
 });
@@ -42,6 +46,7 @@ it('ô tìm lọc thẻ theo tên mục cấu hình (gõ không dấu), mở nh�
 it('nhóm Giao diện hiển thị Blade mặc định và các trường storefront ngoài', function () {
     $page = visit('/admin/settings')
         ->click('[data-settings-card="system:appearance"]')
+        ->assertPathIs('/admin/settings/appearance')
         ->assertSeeIn('[data-setting="storefront.mode"]', 'Blade (mặc định)')
         ->assertPresent('[data-setting="storefront.url"] input')
         ->assertPresent('[data-setting="storefront_trusted_keys"] input[type="password"]')

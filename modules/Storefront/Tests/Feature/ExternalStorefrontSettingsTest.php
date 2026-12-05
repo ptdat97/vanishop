@@ -13,7 +13,7 @@ it('Cài đặt Giao diện mặc định dùng Blade và chỉ dùng URL đã l
     $settings = app(Settings::class);
     $settings->set('core', StorefrontOrigin::URL_SETTING, 'http://localhost:3000');
 
-    $this->get('/admin/settings/system/appearance')->assertInertia(fn (Assert $page) => $page
+    $this->get('/admin/settings/appearance')->assertInertia(fn (Assert $page) => $page
         ->where('fields', function (mixed $fields): bool {
             $mode = collect($fields)->firstWhere('key', StorefrontOrigin::MODE_SETTING);
 
@@ -52,7 +52,7 @@ it('Admin lưu storefront ngoài, áp dụng URL và chế độ, dùng khóa m�
     ])->assertSessionHasNoErrors();
 
     $getKeyField = fn (mixed $fields): array => collect($fields)->firstWhere('key', StorefrontOrigin::KEYS_SETTING);
-    $this->get('/admin/settings/system/appearance')->assertInertia(fn (Assert $page) => $page
+    $this->get('/admin/settings/appearance')->assertInertia(fn (Assert $page) => $page
         ->where('fields', fn (mixed $fields): bool => $getKeyField($fields)['is_set']
             && $getKeyField($fields)['value'] === null && $getKeyField($fields)['effective'] === null))
         ->assertDontSee($key);

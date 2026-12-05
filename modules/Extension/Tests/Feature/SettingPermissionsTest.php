@@ -25,7 +25,8 @@ it('chỉ settings.seo: thấy và sửa đúng nhóm SEO; nhóm khác, plugin, 
 
     $this->get('/admin/settings')->assertOk()->assertInertia(fn (Assert $page) => $page
         ->where('system', fn (mixed $groups) => collect($groups)->pluck('code')->all() === ['system:seo'])->missing('plugins'));
-    $this->get('/admin/settings/system/seo')->assertOk()->assertInertia(fn (Assert $page) => $page->where('nav.system', fn (mixed $links) => count($links) === 1));
+    $this->get('/admin/settings/seo')->assertOk()->assertInertia(fn (Assert $page) => $page->missing('nav'));
+    $this->get('/admin/settings/sales')->assertForbidden();
     $this->get('/admin/settings/system/sales')->assertForbidden();
 
     $this->put('/admin/settings', ['namespace' => 'core', 'values' => ['storefront.popular_searches' => "đầm\náo"]])->assertSessionHasNoErrors();

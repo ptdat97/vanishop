@@ -75,7 +75,7 @@
 |---|---|---|
 | Quản lý plugin | Danh sách, chi tiết, cài/bật/tắt/nâng cấp/gỡ, thao tác hàng loạt, trang cài đặt plugin (secret mã hoá), icon | `plugins`, `plugins/{plugin}/install|enable|disable|upgrade|uninstall|settings`, `plugins/bulk` |
 | CLI plugin | Cài, bật, tắt, gỡ, nâng cấp, seed, cache manifest, chẩn đoán, liệt kê hook, kiểm tra sức khoẻ | `vani:plugin:*`, `vani:flows`, `vani:install` |
-| Cài đặt | "Cài đặt hệ thống" theo nhóm, xoá cache (cấu hình plugin ở trang plugin `plugins/{plugin}/settings`) | `settings`, `settings/system/{group}`, `settings/cache/clear` |
+| Cài đặt | "Cài đặt hệ thống" theo nhóm, xoá cache (cấu hình plugin ở trang plugin `plugins/{plugin}/settings`) | `settings`, `settings/{group}`, `settings/cache/clear` |
 | Báo cáo | Khung báo cáo do plugin cung cấp (`ReportProvider`), xem + xuất file | `reports`, `reports/{key}`, `reports/{key}/export` |
 | Mở rộng Admin | Nút hành động/công cụ của plugin trên tài nguyên Core, widget dashboard, menu Admin, trang tài khoản khách của plugin | `extensions/{resource}/actions|tools/{plugin}/{key}` |
 | An toàn | Circuit breaker khi plugin lỗi, plugin không tương thích `requires.*` không được nạp, xả dần plugin bị tắt | `vani:plugin:health` (15 phút), `vani:plugin:finish-draining` (5 phút) |
