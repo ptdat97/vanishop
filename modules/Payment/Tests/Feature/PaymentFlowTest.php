@@ -242,7 +242,10 @@ it('chuyển khoản thủ công: hướng dẫn chuyển khoản, nhân viên x
     ($this->order)('manual_bank_transfer')->assertCreated()
         ->assertJsonPath('data.payment.action.type', 'instructions')
         ->assertJsonPath('data.payment.action.instructions.account_number', '0123456789')
-        ->assertJsonPath('data.payment.action.instructions.transfer_content', ($this->orderRow)()->number);
+        ->assertJsonPath('data.payment.action.instructions.transfer_content', ($this->orderRow)()->number)
+        // G24: nhãn theo ngôn ngữ của request cho từng khoá hướng dẫn.
+        ->assertJsonPath('data.payment.action.instruction_labels.account_number', __('storefront::payment.account_number'))
+        ->assertJsonPath('data.payment.action.instruction_labels.transfer_content', __('storefront::payment.transfer_content'));
 
     $payment = Payment::query()->withoutGlobalScopes()->sole();
     $base = '/admin/payment';

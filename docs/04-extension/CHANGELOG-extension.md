@@ -6,6 +6,14 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.158 — 2026-12-05 · Extension API 1.71.0
+
+Storefront ngoài hiển thị được hướng dẫn thanh toán có nhãn đúng ngôn ngữ (gap G24 do `vanishop-nextjs` phát hiện, Owner duyệt 2026-12-05). Trước đây chỉ Blade dịch được khoá, và khoá của VietQR (`bank_id`, `content`) không có bản dịch nên trang đơn Blade hiện nguyên khoá dịch.
+
+- Mới: `PaymentInitiation::INSTRUCTION_KEYS` — bộ khoá chuẩn của `instructions` (`bank`, `bank_code`, `account_number`, `account_name`, `amount`, `transfer_content`) có nhãn dịch sẵn (`storefront::payment.*`, thêm `bank_code`). Khoá khác vẫn hiển thị, nhãn là chính khoá.
+- Storefront API `payment.v1`: `action.instruction_labels` (bắt buộc; khoá → nhãn theo ngôn ngữ của request, `null` khi không có hướng dẫn). `instructions` không đổi. Trang đơn Blade dùng cùng nhãn.
+- **Plugin cần cập nhật**: plugin cổng thanh toán nên dùng khoá chuẩn (đợt này: `vani.vietqr` 0.2.4 đổi `bank_id` → `bank_code`, `content` → `transfer_content`).
+
 ## 0.5.157 — 2026-12-05 · Extension API 1.70.0 (không đổi)
 
 Trang đơn của storefront ngoài hiện lại cách thanh toán sau khi tải lại (gap G21) và mọi số tiền của luồng đặt hàng theo quy ước chung `{amount, currency, formatted}` (gap G22). Hai gap do `vanishop-nextjs` phát hiện, Owner duyệt 2026-12-05.

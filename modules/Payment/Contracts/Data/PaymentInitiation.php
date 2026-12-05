@@ -22,7 +22,15 @@ final readonly class PaymentInitiation
     public const InitiationType INSTRUCTIONS = InitiationType::Instructions;
 
     /**
-     * @param  array<string, string>  $instructions
+     * Khoá chuẩn của `$instructions`: storefront (Blade và API `action.instruction_labels`) có nhãn dịch sẵn cho các khoá
+     * này. Khoá khác vẫn được hiển thị, nhãn là chính khoá.
+     *
+     * @var list<string>
+     */
+    public const array INSTRUCTION_KEYS = ['bank', 'bank_code', 'account_number', 'account_name', 'amount', 'transfer_content'];
+
+    /**
+     * @param  array<string, string>  $instructions  khoá → giá trị hiển thị; nên dùng khoá trong {@see self::INSTRUCTION_KEYS}
      */
     public function __construct(
         public InitiationType $type,

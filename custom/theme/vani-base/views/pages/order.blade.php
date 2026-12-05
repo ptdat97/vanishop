@@ -32,7 +32,7 @@
             <h2 class="mb-2 font-semibold">{{ __('theme::order.payment_instructions') }}</h2>
             <dl class="grid grid-cols-[10rem_1fr] gap-y-1">
                 @foreach ($payment['action']['instructions'] as $field => $value)
-                    <dt class="text-slate-600">{{ __('storefront::payment.'.$field) }}</dt><dd class="font-medium">{{ $value }}</dd>
+                    <dt class="text-slate-600">{{ $payment['action']['instruction_labels'][$field] ?? $field }}</dt><dd class="font-medium">{{ $value }}</dd>
                 @endforeach
             </dl>
         </section>

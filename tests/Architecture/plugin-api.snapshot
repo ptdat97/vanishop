@@ -1,4 +1,4 @@
-Extension API 1.70.0
+Extension API 1.71.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -744,6 +744,14 @@ class Modules\Payment\Contracts\Data\PaymentInitiation
   const REDIRECT = \Modules\Payment\Contracts\Data\InitiationType::Redirect
   const QR = \Modules\Payment\Contracts\Data\InitiationType::Qr
   const INSTRUCTIONS = \Modules\Payment\Contracts\Data\InitiationType::Instructions
+  const INSTRUCTION_KEYS = array (
+  0 => 'bank',
+  1 => 'bank_code',
+  2 => 'account_number',
+  3 => 'account_name',
+  4 => 'amount',
+  5 => 'transfer_content',
+)
   __construct(Modules\Payment\Contracts\Data\InitiationType $type, ?string $url = NULL, ?string $qrPayload = NULL, array $instructions = array (
 ), ?string $gatewayReference = NULL)
   static none(): self

@@ -1,4 +1,4 @@
-Storefront API v1 — VaniShop 0.5.157
+Storefront API v1 — VaniShop 0.5.158
 GET /address/provinces security[]
   200
     $: object
@@ -1098,6 +1098,8 @@ POST /checkout/{cart}/orders security[cartToken,customerBearer,firstPartySession
     $.data.payment: any optional
     $.data.payment|0: object
     $.data.payment|0.action: object|null
+    $.data.payment|0.action.instruction_labels: object|null
+    $.data.payment|0.action.instruction_labels{}: string
     $.data.payment|0.action.instructions: object|null optional
     $.data.payment|0.action.instructions{}: string
     $.data.payment|0.action.qr: string|null optional
@@ -1862,6 +1864,8 @@ GET /me/orders security[customerBearer,firstPartySession]
     $.data[].payment: any optional
     $.data[].payment|0: object
     $.data[].payment|0.action: object|null
+    $.data[].payment|0.action.instruction_labels: object|null
+    $.data[].payment|0.action.instruction_labels{}: string
     $.data[].payment|0.action.instructions: object|null optional
     $.data[].payment|0.action.instructions{}: string
     $.data[].payment|0.action.qr: string|null optional
@@ -2076,6 +2080,8 @@ GET /me/orders/{order} security[customerBearer,firstPartySession]
     $.data.payment: any optional
     $.data.payment|0: object
     $.data.payment|0.action: object|null
+    $.data.payment|0.action.instruction_labels: object|null
+    $.data.payment|0.action.instruction_labels{}: string
     $.data.payment|0.action.instructions: object|null optional
     $.data.payment|0.action.instructions{}: string
     $.data.payment|0.action.qr: string|null optional
@@ -2286,6 +2292,8 @@ POST /me/orders/{order}/cancel security[customerBearer,firstPartySession]
     $.data.payment: any optional
     $.data.payment|0: object
     $.data.payment|0.action: object|null
+    $.data.payment|0.action.instruction_labels: object|null
+    $.data.payment|0.action.instruction_labels{}: string
     $.data.payment|0.action.instructions: object|null optional
     $.data.payment|0.action.instructions{}: string
     $.data.payment|0.action.qr: string|null optional
@@ -2588,6 +2596,8 @@ GET /orders/track security[]
     $.data.payment: any optional
     $.data.payment|0: object
     $.data.payment|0.action: object|null
+    $.data.payment|0.action.instruction_labels: object|null
+    $.data.payment|0.action.instruction_labels{}: string
     $.data.payment|0.action.instructions: object|null optional
     $.data.payment|0.action.instructions{}: string
     $.data.payment|0.action.qr: string|null optional
@@ -2798,6 +2808,8 @@ GET /orders/{order} security[orderToken,customerBearer,firstPartySession]
     $.data.payment: any optional
     $.data.payment|0: object
     $.data.payment|0.action: object|null
+    $.data.payment|0.action.instruction_labels: object|null
+    $.data.payment|0.action.instruction_labels{}: string
     $.data.payment|0.action.instructions: object|null optional
     $.data.payment|0.action.instructions{}: string
     $.data.payment|0.action.qr: string|null optional
@@ -3001,6 +3013,8 @@ POST /orders/{order}/cancel security[orderToken,customerBearer,firstPartySession
     $.data.payment: any optional
     $.data.payment|0: object
     $.data.payment|0.action: object|null
+    $.data.payment|0.action.instruction_labels: object|null
+    $.data.payment|0.action.instruction_labels{}: string
     $.data.payment|0.action.instructions: object|null optional
     $.data.payment|0.action.instructions{}: string
     $.data.payment|0.action.qr: string|null optional
@@ -3158,6 +3172,8 @@ POST /orders/{order}/payment/retry security[orderToken,customerBearer,firstParty
     $: object
     $.data: object
     $.data.action: object|null
+    $.data.action.instruction_labels: object|null
+    $.data.action.instruction_labels{}: string
     $.data.action.instructions: object|null optional
     $.data.action.instructions{}: string
     $.data.action.qr: string|null optional
@@ -3269,6 +3285,8 @@ POST /orders/{order}/received security[orderToken,customerBearer,firstPartySessi
     $.data.payment: any optional
     $.data.payment|0: object
     $.data.payment|0.action: object|null
+    $.data.payment|0.action.instruction_labels: object|null
+    $.data.payment|0.action.instruction_labels{}: string
     $.data.payment|0.action.instructions: object|null optional
     $.data.payment|0.action.instructions{}: string
     $.data.payment|0.action.qr: string|null optional
@@ -3486,6 +3504,8 @@ POST /orders/{order}/returns security[orderToken,customerBearer,firstPartySessio
     $.data.payment: any optional
     $.data.payment|0: object
     $.data.payment|0.action: object|null
+    $.data.payment|0.action.instruction_labels: object|null
+    $.data.payment|0.action.instruction_labels{}: string
     $.data.payment|0.action.instructions: object|null optional
     $.data.payment|0.action.instructions{}: string
     $.data.payment|0.action.qr: string|null optional
@@ -3703,6 +3723,8 @@ POST /orders/{order}/returns/{return}/cancel security[orderToken,customerBearer,
     $.data.payment: any optional
     $.data.payment|0: object
     $.data.payment|0.action: object|null
+    $.data.payment|0.action.instruction_labels: object|null
+    $.data.payment|0.action.instruction_labels{}: string
     $.data.payment|0.action.instructions: object|null optional
     $.data.payment|0.action.instructions{}: string
     $.data.payment|0.action.qr: string|null optional
@@ -3913,6 +3935,8 @@ POST /orders/{order}/returns/{return}/photos security[orderToken,customerBearer,
     $.data.payment: any optional
     $.data.payment|0: object
     $.data.payment|0.action: object|null
+    $.data.payment|0.action.instruction_labels: object|null
+    $.data.payment|0.action.instruction_labels{}: string
     $.data.payment|0.action.instructions: object|null optional
     $.data.payment|0.action.instructions{}: string
     $.data.payment|0.action.qr: string|null optional
@@ -4130,6 +4154,8 @@ POST /orders/{order}/returns/{return}/shipped security[orderToken,customerBearer
     $.data.payment: any optional
     $.data.payment|0: object
     $.data.payment|0.action: object|null
+    $.data.payment|0.action.instruction_labels: object|null
+    $.data.payment|0.action.instruction_labels{}: string
     $.data.payment|0.action.instructions: object|null optional
     $.data.payment|0.action.instructions{}: string
     $.data.payment|0.action.qr: string|null optional
@@ -4310,6 +4336,8 @@ GET /payments/{payment} security[]
     $: object
     $.data: object
     $.data.action: object|null
+    $.data.action.instruction_labels: object|null
+    $.data.action.instruction_labels{}: string
     $.data.action.instructions: object|null optional
     $.data.action.instructions{}: string
     $.data.action.qr: string|null optional
