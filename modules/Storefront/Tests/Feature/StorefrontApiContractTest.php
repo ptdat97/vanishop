@@ -10,7 +10,11 @@ use Modules\Catalog\Persistence\Models\ProductCollection;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Application\AuthService;
+use Modules\Customer\Application\CustomerSegmentService;
+use Modules\Customer\Contracts\AuthProvider;
+use Modules\Customer\Persistence\Models\CustomerGroup;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as Cu;
+use Modules\Customer\Tests\Feature\Fixtures\FakeAuthProvider;
 use Modules\Customer\Tests\Feature\Fixtures\FakeOtpSender;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Fulfillment\Application\FulfillmentService;
@@ -19,6 +23,7 @@ use Modules\Fulfillment\Persistence\Models\Shipment;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Payment\Application\GatewayRegistry;
 use Modules\Payment\Tests\Feature\Fixtures\FakeOnlineGateway;
+use Modules\Pricing\Persistence\Models\PriceList;
 use Modules\Returns\Persistence\Models\ReturnRequest;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
@@ -140,10 +145,8 @@ function storefrontDocumentedInputs(string $path, string $method): array
 }
 
 /** Thao tác không gọi thành công được trong test, kèm lý do (vẫn được kiểm ở response lỗi). */
-const STOREFRONT_CONTRACT_UNREACHABLE = [
-    'POST /auth/social/{provider}/complete' => 'đăng nhập mạng xã hội đang đóng băng (không có nhà cung cấp) — chỉ kiểm response lỗi',
-    'POST /auth/social/{provider}/start' => 'đăng nhập mạng xã hội đang đóng băng (không có nhà cung cấp) — chỉ kiểm response lỗi',
-];
+/** @var array<string, string> */
+const STOREFRONT_CONTRACT_UNREACHABLE = [];
 
 function assertStorefrontContract(TestResponse $response, string $path, string $method): TestResponse
 {
@@ -391,6 +394,33 @@ it('khách: đăng ký (link email), hồ sơ, mật khẩu, sổ địa chỉ, 
     $call('POST', '/me/delete', '/me/delete', ['password' => 'mat-khau-moi-123']);
 
     assertStorefrontContract($this->getJson("{$this->api}/auth/social")->assertOk(), '/auth/social', 'GET');
+});
+
+it('đăng nhập mạng xã hội: danh sách nhà cung cấp → start → complete kèm giỏ khớp schema (G32)', function () {
+    config(['vanishop.customer.auth_redirect_uris' => ['https://shop.example']]);
+    app(Extensions::class)->contribute(AuthProvider::TAG, FakeAuthProvider::class, 'vani.cod');
+
+    expect(assertStorefrontContract($this->getJson("{$this->api}/auth/social")->assertOk(), '/auth/social', 'GET')->json('data.0'))
+        ->toBe(['code' => 'fake_id', 'label' => 'Fake ID']);
+    $start = assertStorefrontContract($this->postJson("{$this->api}/auth/social/fake_id/start", ['redirect_uri' => 'https://shop.example/cb'])->assertOk(), '/auth/social/{provider}/start', 'POST');
+    $guest = $this->postJson("{$this->api}/carts")->assertCreated();
+    $complete = $this->postJson("{$this->api}/auth/social/fake_id/complete", ['state' => $start->json('data.state'), 'params' => ['code' => 'email'], 'cart_id' => $guest->json('data.id')], ['X-Vani-Cart-Token' => $guest->json('meta.token')]);
+    expect(assertStorefrontContract($complete->assertOk(), '/auth/social/{provider}/complete', 'POST')->json('meta.cart_id'))->toBeString();
+});
+
+it('giá thành viên: map prices theo variant và products theo sản phẩm có phần tử khớp schema (G33)', function () {
+    $vip = T::seed(fn () => CustomerGroup::query()->create(['code' => 'vip', 'name' => 'VIP']));
+    T::seed(fn () => PriceList::query()->create([
+        'code' => 'vip', 'name' => 'Giá VIP', 'currency_code' => 'VND', 'type' => 'member', 'customer_group_id' => $vip->id, 'priority' => 20, 'status' => 'active',
+    ])->prices()->create(['variant_id' => $this->s->id, 'amount' => 250_000]));
+    app(Settings::class)->set('core', 'storefront.price_visibility', 'members');
+    $token = Cu::login($this);
+    app(CustomerSegmentService::class)->assign(Cu::account(), $vip->id, []);
+
+    $productId = $this->s->product->id;
+    $prices = assertStorefrontContract($this->getJson("{$this->api}/me/prices?variant_ids[]={$this->s->id}&product_ids[]={$productId}", Cu::auth($token))->assertOk(), '/me/prices', 'GET');
+    expect($prices->json("data.prices.{$this->s->id}.amount"))->toBe(250_000)
+        ->and($prices->json("data.products.{$productId}.min.formatted"))->toBeString();
 });
 
 it('quên mật khẩu → link email → đặt mật khẩu mới khớp schema', function () {

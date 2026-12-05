@@ -1,4 +1,4 @@
-Storefront API v1 — VaniShop 0.5.161
+Storefront API v1 — VaniShop 0.5.162
 GET /address/provinces security[]
   200
     $: object
@@ -301,7 +301,10 @@ POST /auth/register/verify-otp security[]
 GET /auth/social security[]
   200
     $: object
-    $.data: object|array
+    $.data: array
+    $.data[]: object
+    $.data[].code: string
+    $.data[].label: string
   429
     $: object closed
     $.error: object closed
@@ -359,7 +362,9 @@ POST /auth/social/{provider}/complete security[]
 POST /auth/social/{provider}/start security[]
   200
     $: object
-    $.data: object|array
+    $.data: object
+    $.data.state: string
+    $.data.url: string (uri)
   404
     $: object closed
     $.error: object closed
@@ -2532,7 +2537,27 @@ GET /me/prices security[customerBearer,firstPartySession]
     $.data: object
     $.data.group: string|null
     $.data.prices: object
+    $.data.prices{}: object
+    $.data.prices{}.amount: integer
+    $.data.prices{}.currency: string
+    $.data.prices{}.formatted: string
     $.data.products: object
+    $.data.products{}: object
+    $.data.products{}.compare_at: object|null
+    $.data.products{}.compare_at.amount: integer
+    $.data.products{}.compare_at.currency: string
+    $.data.products{}.compare_at.formatted: string
+    $.data.products{}.discount_percent: integer|null
+    $.data.products{}.max: object
+    $.data.products{}.max.amount: integer
+    $.data.products{}.max.currency: string
+    $.data.products{}.max.formatted: string
+    $.data.products{}.min: object
+    $.data.products{}.min.amount: integer
+    $.data.products{}.min.currency: string
+    $.data.products{}.min.formatted: string
+    $.data.products{}.price_list_codes: array optional
+    $.data.products{}.price_list_codes[]: string
   401
     $: object closed
     $.error: object closed

@@ -6,6 +6,17 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.162 — 2026-12-05 · Extension API 1.74.0
+
+Đăng nhập mạng xã hội và giá thành viên có schema đầy đủ (G32, G33); giỏ gửi kèm đăng nhập được kiểm trước khi tạo phiên; máy chủ storefront ngoài có hạn mức request riêng (G23). Do `vanishop-nextjs` phát hiện, Owner duyệt 2026-12-05.
+
+- Storefront API (G32): `GET /auth/social` → `responses/social-providers.json` (`data[{code, label}]`), `POST /auth/social/{provider}/start` → `responses/social-start.json` (`data{url, state}`) thay schema chung `data.json`. Dữ liệu không đổi. `StorefrontApiContractTest` gọi đủ ba thao tác social với nhà cung cấp giả (hết danh sách `STOREFRONT_CONTRACT_UNREACHABLE`).
+- Storefront API (G33): `responses/member-prices.json` mô tả giá trị của map — `prices` (id biến thể → tiền), `products` (id sản phẩm → khoảng giá như `price` của thẻ sản phẩm). `api.md` thêm dòng `/me/prices` và `/auth/social*`. Dữ liệu không đổi.
+- Mới: `CustomerApiSignIn::assertCart(Request, ?cartId)` — kiểm giỏ `cart_id` + `X-Vani-Cart-Token` (giỏ mở, đúng token) mà không đổi gì. `/auth/login`, `/auth/register*`, `/auth/social/{provider}/complete` gọi trước khi tạo phiên: giỏ sai → `404 cart.not_found` mà không sinh token, không tiêu mã OTP/link. Giỏ đã đóng (đã đặt hàng) nay cũng trả `cart.not_found` ở bước này.
+- Rate limit (G23): header `X-Vani-Storefront-Key` khớp `VANI_STOREFRONT_KEYS` (phân tách dấu phẩy, mỗi khoá ≥ 32 ký tự) → `throttle:storefront-api` tính theo khoá với `VANI_RATE_STOREFRONT_TRUSTED` (mặc định 3000/phút) thay vì theo IP. Không có/sai khoá → theo IP như cũ. Khoá chỉ đổi hạn mức, không cấp quyền. `Modules\Shared\Http\RateLimits::storefront()`.
+- `StorefrontApiContract::assertRoutesDocumented()` đỏ khi thao tác trong `openapi.json` của plugin không khai `429`; hàm mới `undeclaredRateLimits()`. Arch test `StorefrontApiFirstTest` kiểm cả các plugin.
+- **Plugin cần cập nhật**: khai `429` (thân `error.v1`) cho mọi thao tác (đợt này: `vani.bundles` 1.5.3, `vani.cms` 1.9.12, `vani.coupon-code` 0.1.10, `vani.lookbook` 1.3.7, `vani.pricing-campaign` 0.1.14, `vani.wishlist` 1.5.8). Plugin có đường đăng nhập qua API gọi `assertCart()` trước khi tạo phiên (đợt này: `vani.phone-otp-login` 1.0.6, `requires.extension_api` `^1.74`).
+
 ## 0.5.161 — 2026-12-05 · Extension API 1.73.0
 
 Đăng nhập OTP qua API gộp được giỏ vãng lai như đăng nhập email (gap G30), và lỗi trong `openapi.json` của plugin khai báo thân theo `error.v1` (gap G31). Hai gap do `vanishop-nextjs` phát hiện, Owner duyệt 2026-12-05.

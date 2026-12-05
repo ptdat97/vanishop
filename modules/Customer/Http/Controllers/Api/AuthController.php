@@ -36,6 +36,7 @@ final class AuthController
     public function register(RegisterRequest $request): JsonResponse
     {
         $data = $request->validated();
+        $this->signIn->assertCart($request, $data['cart_id'] ?? null);
         $result = $this->auth->register($data['email'], $data['password'], $data['full_name'], $data['phone'], (bool) ($data['marketing_email'] ?? false), (string) $request->ip(), $data['device'] ?? null);
         if ($result['session'] !== null) {
             return $this->respond($result['session'], $request, $data['cart_id'] ?? null, ['status' => 'registered'], 201);
@@ -53,6 +54,8 @@ final class AuthController
     {
         $data = $request->validated();
 
+        $this->signIn->assertCart($request, $data['cart_id'] ?? null);
+
         return $this->respond($this->auth->verifyRegistrationOtp((string) ($data['phone'] ?? ''), $data['code'], $data['device'] ?? null), $request, $data['cart_id'] ?? null);
     }
 
@@ -66,6 +69,7 @@ final class AuthController
             'device' => ['nullable', 'string', 'max:64'],
             'cart_id' => ['nullable', 'string', 'size:26'],
         ]);
+        $this->signIn->assertCart($request, $data['cart_id'] ?? null);
         $session = $this->auth->verifyRegistration($data['token'], $data['device'] ?? null);
 
         return $this->respond($session, $request, $data['cart_id'] ?? null);
@@ -85,6 +89,7 @@ final class AuthController
     public function login(LoginRequest $request): JsonResponse
     {
         $data = $request->validated();
+        $this->signIn->assertCart($request, $data['cart_id'] ?? null);
         $session = $this->auth->loginWithPassword($data['email'], $data['password'], (string) $request->ip(), $data['device'] ?? null);
 
         return $this->respond($session, $request, $data['cart_id'] ?? null);
@@ -142,6 +147,7 @@ final class AuthController
             'device' => ['nullable', 'string', 'max:64'],
             'cart_id' => ['nullable', 'string', 'size:26'],
         ]);
+        $this->signIn->assertCart($request, $data['cart_id'] ?? null);
         $session = $social->complete($provider, $data['state'], array_map('strval', array_filter($data['params'], fn (mixed $value): bool => $value !== null)), $data['device'] ?? null);
 
         return $this->respond($session, $request, $data['cart_id'] ?? null);

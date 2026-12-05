@@ -117,7 +117,7 @@ final class SharedServiceProvider extends ModuleServiceProvider
 
             return $request;
         });
-        RateLimiter::for('storefront-api', fn (Request $request): Limit => RateLimits::perMinuteByIp($request, (int) config('vanishop.rate_limits.storefront_api', 240)));
+        RateLimiter::for('storefront-api', fn (Request $request): Limit => RateLimits::storefront($request, (int) config('vanishop.rate_limits.storefront_api', 240), (int) config('vanishop.rate_limits.storefront_trusted', 3000)));
 
         // Tag cache trang đã gom trong bộ nhớ → hàng đợi, một lần khi request/lệnh/job kết thúc (ADR-051).
         $flushPageCacheTags = fn () => $this->app->make(BatchedPageCacheInvalidator::class)->flushBuffer();

@@ -45,6 +45,17 @@ it('đăng nhập trên thiết bị khác kèm giỏ vãng lai → gộp vào g
         ->and(DB::table('carts')->where('public_id', $guestId)->value('status'))->toBe('merged');
 });
 
+it('đăng nhập kèm giỏ sai token → 404 cart.not_found trước khi tạo phiên (không sinh token); giỏ vãng lai giữ nguyên', function () {
+    [$cartId, $cartToken] = ($this->guestCart)($this->s->id);
+    H::account();
+
+    $this->postJson(H::API.'/auth/login', ['email' => H::email(), 'password' => H::PASSWORD, 'cart_id' => $cartId], [...H::CHANNEL, 'X-Vani-Cart-Token' => 'sai'])
+        ->assertNotFound()->assertJsonPath('error.code', 'cart.not_found');
+
+    expect(DB::table('customer_tokens')->count())->toBe(0);
+    $this->getJson(H::API."/carts/{$cartId}", [...H::CHANNEL, 'X-Vani-Cart-Token' => $cartToken])->assertOk()->assertJsonPath('data.item_count', 1);
+});
+
 it('khách đăng nhập đặt hàng từ giỏ của mình → đơn gắn khách, cập nhật thống kê; huỷ đơn thì tính lại', function () {
     $token = H::login($this);
     $cartId = $this->getJson(H::API.'/me/cart', H::auth($token))->json('data.id');

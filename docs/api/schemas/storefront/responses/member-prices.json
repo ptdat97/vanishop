@@ -18,15 +18,125 @@
                     "type": [
                         "string",
                         "null"
-                    ]
+                    ],
+                    "description": "Tên nhóm khách (nhóm giá) của khách; null khi không thuộc nhóm nào."
                 },
                 "prices": {
                     "type": "object",
-                    "description": "Map theo khoá (id hoặc mã); rỗng là `{}`."
+                    "description": "Khoá = id biến thể (chuỗi số) trong `variant_ids[]`. Chỉ có biến thể mà giá theo nhóm khách THẤP HƠN giá chung; xử lý tối đa 100 id đầu (không trùng). `{}` khi không có (0.5.162, G33).",
+                    "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                            "amount",
+                            "currency",
+                            "formatted"
+                        ],
+                        "properties": {
+                            "amount": {
+                                "type": "integer"
+                            },
+                            "currency": {
+                                "type": "string",
+                                "pattern": "^[A-Z]{3}$"
+                            },
+                            "formatted": {
+                                "type": "string"
+                            }
+                        },
+                        "description": "Giá thành viên của biến thể (giá theo nhóm khách, thấp hơn giá chung)."
+                    }
                 },
                 "products": {
                     "type": "object",
-                    "description": "Map theo khoá (id hoặc mã); rỗng là `{}`."
+                    "description": "Khoá = id sản phẩm (chuỗi số) trong `product_ids[]`. Chỉ có khi cửa hàng ẩn giá với khách chưa đăng nhập (`store.prices.visibility = members`): khoảng giá chung cho trang dựng sẵn bản ẩn giá. Sản phẩm không hiển thị hoặc chưa có giá bị bỏ. `{}` khi không có (0.5.162, G33).",
+                    "additionalProperties": {
+                        "type": "object",
+                        "description": "Khoảng giá chung của sản phẩm, cùng dạng `price` của thẻ sản phẩm (`product-card.v1`).",
+                        "required": [
+                            "min",
+                            "max",
+                            "compare_at",
+                            "discount_percent"
+                        ],
+                        "properties": {
+                            "min": {
+                                "type": "object",
+                                "required": [
+                                    "amount",
+                                    "currency",
+                                    "formatted"
+                                ],
+                                "properties": {
+                                    "amount": {
+                                        "type": "integer"
+                                    },
+                                    "currency": {
+                                        "type": "string",
+                                        "pattern": "^[A-Z]{3}$"
+                                    },
+                                    "formatted": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            "max": {
+                                "type": "object",
+                                "required": [
+                                    "amount",
+                                    "currency",
+                                    "formatted"
+                                ],
+                                "properties": {
+                                    "amount": {
+                                        "type": "integer"
+                                    },
+                                    "currency": {
+                                        "type": "string",
+                                        "pattern": "^[A-Z]{3}$"
+                                    },
+                                    "formatted": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            "compare_at": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "required": [
+                                    "amount",
+                                    "currency",
+                                    "formatted"
+                                ],
+                                "properties": {
+                                    "amount": {
+                                        "type": "integer"
+                                    },
+                                    "currency": {
+                                        "type": "string",
+                                        "pattern": "^[A-Z]{3}$"
+                                    },
+                                    "formatted": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            "discount_percent": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "price_list_codes": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                },
+                                "description": "Mã bảng giá đã cho ra giá của các SKU (vd. bảng giá chiến dịch), để client/plugin gắn nhãn theo bảng giá."
+                            }
+                        }
+                    }
                 }
             }
         }

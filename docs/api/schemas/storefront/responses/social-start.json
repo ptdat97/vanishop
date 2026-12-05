@@ -1,0 +1,29 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "POST /auth/social/{provider}/start",
+    "type": "object",
+    "required": [
+        "data"
+    ],
+    "properties": {
+        "data": {
+            "type": "object",
+            "required": [
+                "url",
+                "state"
+            ],
+            "properties": {
+                "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "description": "Chuyển khách tới URL này của nhà cung cấp; nhà cung cấp quay về `redirect_uri` kèm tham số (vd. `code`, `state`)."
+                },
+                "state": {
+                    "type": "string",
+                    "description": "Client giữ lại, gửi kèm `POST /auth/social/{provider}/complete`. Hết hạn sau 10 phút, dùng một lần."
+                }
+            }
+        }
+    },
+    "$id": "https://vanishop.dev/schemas/storefront/responses/social-start.json"
+}

@@ -2712,7 +2712,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "../schemas/storefront/responses/data.json"
+                                    "$ref": "../schemas/storefront/responses/social-providers.json"
                                 }
                             }
                         }
@@ -2770,7 +2770,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "../schemas/storefront/responses/data.json"
+                                    "$ref": "../schemas/storefront/responses/social-start.json"
                                 }
                             }
                         }

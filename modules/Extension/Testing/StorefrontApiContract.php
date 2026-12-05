@@ -55,6 +55,27 @@ final class StorefrontApiContract
         Assert::assertSame($routes, $documented, "Route Storefront API của plugin {$slug} lệch openapi.json");
         Assert::assertSame([], self::undeclaredPathParameters(self::openApi($pluginDir)), "openapi.json của plugin {$slug}: tham số path phải khai báo (in: path, required: true)");
         Assert::assertSame([], self::undeclaredErrorBodies(self::openApi($pluginDir), $pluginDir), "openapi.json của plugin {$slug}: mã lỗi phải khai thân `\$ref` tới ".self::ERROR_SCHEMA.' của Core');
+        Assert::assertSame([], self::undeclaredRateLimits(self::openApi($pluginDir)), "openapi.json của plugin {$slug}: route Storefront API luôn qua rate limit — khai 429");
+    }
+
+    /**
+     * Thao tác không khai `429` (0.5.162, G23): mọi route `storefrontRoutes()` đi qua `throttle:storefront-api`.
+     *
+     * @param  array<string, mixed>  $spec
+     * @return list<string>
+     */
+    public static function undeclaredRateLimits(array $spec): array
+    {
+        $problems = [];
+        foreach ($spec['paths'] ?? [] as $path => $operations) {
+            foreach ($operations as $method => $operation) {
+                if ($method !== 'parameters' && ! isset($operation['responses']['429'])) {
+                    $problems[] = strtoupper((string) $method)." {$path}";
+                }
+            }
+        }
+
+        return $problems;
     }
 
     /**

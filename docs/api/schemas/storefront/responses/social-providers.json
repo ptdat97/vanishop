@@ -1,0 +1,32 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "GET /auth/social",
+    "type": "object",
+    "required": [
+        "data"
+    ],
+    "properties": {
+        "data": {
+            "type": "array",
+            "description": "Nhà cung cấp đăng nhập đang bật (AuthProvider của plugin), `[]` khi không có (0.5.162, G32).",
+            "items": {
+                "type": "object",
+                "required": [
+                    "code",
+                    "label"
+                ],
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "description": "Mã nhà cung cấp — tham số `{provider}` của `/auth/social/{provider}/start|complete`."
+                    },
+                    "label": {
+                        "type": "string",
+                        "description": "Tên hiển thị trên nút đăng nhập."
+                    }
+                }
+            }
+        }
+    },
+    "$id": "https://vanishop.dev/schemas/storefront/responses/social-providers.json"
+}

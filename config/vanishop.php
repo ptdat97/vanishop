@@ -6,14 +6,14 @@ return [
     /*
     | Phiên bản Core — plugin khai báo "requires.vanishop" dựa trên giá trị này (semver).
     */
-    'version' => '0.5.161',
+    'version' => '0.5.162',
 
     /*
     | Version API cho plugin (ADR-048) — tách khỏi version Core: chỉ tăng khi bề mặt trong plugin-api.snapshot đổi
     | (class #[PluginApi], hook, PluginServiceProvider, helper). Đổi phá vỡ class stable → tăng major. Plugin khai
     | requires.extension_api.
     */
-    'extension_api' => '1.73.0',
+    'extension_api' => '1.74.0',
 
     /*
     | Kết nối đọc cho thống kê/báo cáo (OrderStatistics, plugin Reports) — db-refactor G3. Đặt DB_REPORT_CONNECTION=mysql_report
@@ -84,6 +84,9 @@ return [
         'theme' => env('VANI_THEME', 'vani-base'),
         // Nguồn đơn storefront nhận qua header X-Vani-Source (báo cáo theo kênh); giá trị lạ → mục đầu tiên.
         'sources' => ['web', 'app', 'zalo'],
+        // Khoá bí mật của máy chủ storefront ngoài (vd. Next.js dựng trang phía server), phân tách dấu phẩy; khoá dưới 32 ký
+        // tự bị bỏ qua. Chỉ đổi hạn mức của `throttle:storefront-api` (`rate_limits.storefront_trusted`), không cấp quyền gì.
+        'trusted_keys' => array_values(array_filter(array_map('trim', explode(',', (string) env('VANI_STOREFRONT_KEYS', ''))), fn (string $key): bool => strlen($key) >= 32)),
         // Cache trang công khai (ADR-051, storefront §5). `app` (mặc định): trang công khai render không phiên, HTML lưu
         // trong ứng dụng kèm tag dữ liệu, xoá theo lô mỗi phút; phần riêng của khách (giỏ, đăng nhập, thông báo) lấy bằng
         // JS qua GET /_vani/phien. `cdn`: như `app` + header cho CDN (s-maxage, danh sách tag). `off`: có phiên, không cache.
@@ -115,6 +118,9 @@ return [
     // Rate limit (số request mỗi phút theo IP; integration-api có client dùng hạn mức riêng của client).
     'rate_limits' => [
         'storefront_api' => (int) env('VANI_RATE_STOREFRONT_API', 240),
+        // Request có header X-Vani-Storefront-Key khớp `storefront.trusted_keys` (máy chủ storefront ngoài gọi cho chính nó):
+        // một hạn mức chung theo khoá thay vì theo IP máy chủ (0.5.162, G23).
+        'storefront_trusted' => (int) env('VANI_RATE_STOREFRONT_TRUSTED', 3000),
         'cart_create' => 30,
         'checkout' => 20,
         // Áp mã giảm giá (API + form): chặn dò mã (security §5).

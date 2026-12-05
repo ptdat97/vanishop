@@ -64,6 +64,7 @@ Bắt đầu từ `.env.example`, đổi/thêm các giá trị sau. **Sau khi `c
 | `BACKUP_ARCHIVE_PASSWORD` | Chuỗi mạnh | File backup chứa dữ liệu khách |
 | `MAIL_*` | SMTP/dịch vụ email thật — hoặc để chủ shop tự đặt SMTP ở Admin → Cài đặt → Email gửi đi (ưu tiên hơn `.env`, có nút gửi thử) | Email đơn hàng, cảnh báo backup, cảnh báo vận hành |
 | `VANI_ALERT_EMAILS` | Email người trực, phân tách dấu phẩy | Nhận cảnh báo tự động (`vani:alerts:check`); trống = chỉ ghi log và hiện trên Tổng quan Admin |
+| `VANI_STOREFRONT_KEYS` | Trống, hoặc khoá ngẫu nhiên ≥ 32 ký tự (phân tách dấu phẩy) khi có storefront ngoài dựng trang phía server | Máy chủ đó gửi `X-Vani-Storefront-Key` → hạn mức `VANI_RATE_STOREFRONT_TRUSTED` theo khoá thay vì theo IP (G23). Khoá ngắn hơn bị bỏ qua |
 | `VANI_LOAD_TEST_IPS` | **Để trống** | Chỉ đặt trên staging khi load test (IP máy k6 bỏ qua rate limit); `vani:security:check` báo lỗi nếu còn ở production |
 | VNPay (Admin → Plugin → `vani.vnpay`) | Tắt sandbox khi đã có hợp đồng; nhập TMN Code và Hash Secret thật | Secret Admin được mã hoá bằng `APP_KEY` |
 | `VANI_PLUGINS_SAFE_MODE` | `false` | Chỉ bật khi xử lý sự cố — §10 |
@@ -85,7 +86,7 @@ Core không ghi cứng các giá trị dưới đây — tất cả nằm trong 
 | | `locale.timezone` (`VANI_TIMEZONE`), `locale.formats.*` | `Asia/Ho_Chi_Minh`; `d/m/Y`, `d/m/Y H:i`… |
 | | `locale.money.*` (dấu phân cách, ký hiệu), `currency` (`VANI_CURRENCY`) | `1.250.000 ₫`; `VND` |
 | | `tax.calculator` | `vn_vat_inclusive` |
-| Rate limit (request/phút/IP) | `rate_limits.storefront_api` (`VANI_RATE_STOREFRONT_API`), `cart_create`, `checkout`, `order_track`, `customer_auth`, `payment_callbacks`, `shipping_webhooks`, `integration_anonymous` | 240, 30, 20, 10, 20, 600, 600, 60 |
+| Rate limit (request/phút/IP) | `rate_limits.storefront_api` (`VANI_RATE_STOREFRONT_API`), `storefront_trusted` (`VANI_RATE_STOREFRONT_TRUSTED`, theo khoá storefront — không theo IP), `cart_create`, `checkout`, `order_track`, `customer_auth`, `payment_callbacks`, `shipping_webhooks`, `integration_anonymous` | 240, 3000, 30, 20, 10, 20, 600, 600, 60 |
 | Bảo mật | `admin.login_max_attempts` (`VANI_ADMIN_LOGIN_MAX_ATTEMPTS`), `customer.otp.ttl`/`max_attempts` (`VANI_OTP_TTL`, `VANI_OTP_MAX_ATTEMPTS`), `integration.signature_tolerance` | 5; 300 giây/5 lần; 300 giây |
 | Plugin | `plugins.breaker.threshold`/`cooldown` (`VANI_PLUGIN_BREAKER_*`) | 5 lỗi/phút → bỏ qua 300 giây |
 | Giao hàng (menu) | `fulfillment.admin_menu` (`VANI_FULFILLMENT_MENU`): `auto` — menu "Giao hàng" chỉ hiện khi có hãng API hoặc ≥ 2 kho giao online (ADR-043); `always` / `never` | `auto` |
