@@ -1,4 +1,4 @@
-Storefront API v1 — VaniShop 0.5.172
+Storefront API v1 — VaniShop 0.5.173
 GET /address/provinces security[]
   200
     $: object
@@ -1376,6 +1376,7 @@ POST /checkout/{cart}/quote security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].discount.amount: integer
     $.data.lines[].discount.currency: string
     $.data.lines[].discount.formatted: string
+    $.data.lines[].image_url: string|null optional
     $.data.lines[].name: string optional
     $.data.lines[].options: object|array optional
     $.data.lines[].options[]: any
@@ -1396,6 +1397,7 @@ POST /checkout/{cart}/quote security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].unit_price.currency: string
     $.data.lines[].unit_price.formatted: string
     $.data.lines[].variant_id: integer
+    $.data.lines[].variant_label: string optional
     $.data.payment_methods: array
     $.data.payment_methods[]: object
     $.data.payment_methods[].code: string

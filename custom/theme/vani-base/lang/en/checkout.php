@@ -26,4 +26,12 @@ return [
     'tax_included_amount' => 'Tax included: :amount',
     'total' => 'Total',
     'voucher_optional_hint' => 'You can still place the order without the code.',
+    'contact' => 'Contact',
+    'shipping_method' => 'Shipping method',
+    'payment' => 'Payment',
+    'payment_secure' => 'All transactions are secure.',
+    'show_summary' => 'Show order summary',
+    'hide_summary' => 'Hide order summary',
+    'return_to_cart' => 'Return to cart',
+    'quantity_badge' => 'Quantity :quantity',
 ];

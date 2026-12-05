@@ -44,6 +44,17 @@
                     "name": {
                         "type": "string"
                     },
+                    "variant_label": {
+                        "type": "string",
+                        "description": "Phân loại của SKU, các giá trị tuỳ chọn nối \" / \" (vd. \"Be / XL\"); rỗng khi không có (0.5.173)."
+                    },
+                    "image_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Ảnh của SKU như dòng giỏ (0.5.173)."
+                    },
                     "quantity": {
                         "type": "integer"
                     },

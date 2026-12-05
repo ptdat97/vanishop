@@ -144,6 +144,15 @@ it('trang giỏ ↔ GET /carts/{id}; trang thanh toán ↔ POST /checkout/{cart}
         expect(markedAmount($checkoutHtml, "quote.{$field}"))->toBe($quote[$field]['amount'], $field);
     }
     expect(markedValues($checkoutHtml, 'quote.total')[0]['text'])->toBe($quote['total']['formatted']);
+    // Dòng tóm tắt đơn có ảnh + phân loại như dòng giỏ (G42, 0.5.173); trang thanh toán Blade in cùng ảnh.
+    $cartLines = collect($cart['lines'])->keyBy('variant_id');
+    foreach ($quote['lines'] as $line) {
+        expect($line['variant_label'])->toBe($cartLines[$line['variant_id']]['product']['variant_label'])
+            ->and($line['image_url'])->toBe($cartLines[$line['variant_id']]['product']['image_url']);
+        if ($line['image_url'] !== null) {
+            expect($checkoutHtml)->toContain('src="'.e($line['image_url']).'"');
+        }
+    }
     expect(markedAmount($checkoutHtml, 'quote.discount'))->toBe($quote['discount']['amount'])
         ->and($quote['discount']['amount'])->toBeGreaterThan(0)->and($quote['shipping_fee']['amount'])->toBeGreaterThan(0);
 

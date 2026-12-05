@@ -951,16 +951,37 @@ html:not(.js) .vani-site-header i[data-lucide] {
         text-decoration-thickness: 2px;
     }
 
+    /* Checkout một trang (0.5.173): nhóm có tiêu đề, ô nhập bo góc, lựa chọn xếp liền khối trong một khung. */
     .vani-checkout-group {
-        @apply min-w-0 border-b border-border pb-6;
+        @apply min-w-0;
+    }
+
+    .vani-checkout-heading {
+        @apply mb-3 text-xl font-semibold tracking-tight text-primary;
+    }
+
+    .vani-checkout-input {
+        @apply w-full rounded-md border border-border bg-white px-3 py-2.5 placeholder:text-slate-400;
+    }
+
+    .vani-checkout-input:focus {
+        @apply border-primary outline-none ring-1 ring-primary;
+    }
+
+    .vani-checkout-choices {
+        @apply overflow-hidden rounded-md border border-border bg-white;
     }
 
     .vani-checkout-choice {
-        @apply flex min-h-12 cursor-pointer items-center gap-3 rounded-[var(--radius-theme)] border border-border px-3 py-2 text-sm;
+        @apply flex min-h-14 cursor-pointer items-center gap-3 px-4 py-3 text-sm;
+    }
+
+    .vani-checkout-choices > .vani-checkout-choice + .vani-checkout-choice {
+        @apply border-t border-border;
     }
 
     .vani-checkout-choice:has(input:checked) {
-        @apply border-primary bg-subtle;
+        @apply relative z-[1] bg-subtle outline outline-1 -outline-offset-1 outline-primary;
     }
 
     .vani-checkout-choice input {
@@ -996,6 +1017,21 @@ html:not(.js) .vani-site-header i[data-lucide] {
 
     [data-checkout-form] [aria-invalid="true"] {
         border-color: var(--color-danger);
+    }
+
+    /* Điện thoại: khung tóm tắt thu gọn sau nút ở đầu trang (checkout.js đặt data-open); không JS thì luôn hiện. */
+    @media (width < 1024px) {
+        .js [data-checkout-summary-panel]:not([data-open]) {
+            display: none;
+        }
+    }
+
+    html:not(.js) [data-checkout-summary-toggle] {
+        display: none;
+    }
+
+    [data-checkout-summary-toggle][aria-expanded="true"] [data-chevron] {
+        transform: rotate(180deg);
     }
 }
 

@@ -6,6 +6,14 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.173 — 2026-12-05 · Extension API 1.74.0 (không đổi)
+
+Trang thanh toán theo bố cục checkout một trang kiểu Shopify (Blade và storefront ngoài); dòng báo giá có ảnh + phân loại (G42 do `vanishop-nextjs` ghi, Owner duyệt 2026-12-05).
+
+- Storefront API: `POST /checkout/{cart}/quote` — `lines[]` thêm `variant_label` (giá trị tuỳ chọn nối " / ") và `image_url` (ảnh SKU), như dòng giỏ. `CheckoutPresenter` dùng chung cho Blade và API.
+- Theme `vani-base`: layout nhận `@section('chrome', 'checkout')` — đầu trang tối giản (tên cửa hàng + giỏ), chân trang một dòng; trang thanh toán không hiện slot `vani.storefront.header.*`, `footer.columns`. `pages/checkout` hai cột: form trái (Liên hệ, Địa chỉ, Phương thức vận chuyển, Thanh toán xếp liền khối, nút Đặt hàng + Quay lại giỏ), tóm tắt phải trên nền nhạt (ảnh + huy hiệu số lượng, mã giảm giá, tổng kèm mã tiền tệ). Điện thoại: nút `[data-checkout-summary-toggle]` mở/đóng tóm tắt, thanh đáy giữ nguyên. Nút đặt hàng không còn trong `checkout-summary`. Khoá dịch mới `theme::checkout.{contact, shipping_method, payment, payment_secure, show_summary, hide_summary, return_to_cart, quantity_badge}`.
+- **Plugin cần cập nhật**: không. Theme con override `checkout-summary`/`checkout-quote` nên thêm `checkout-summary-toggle` vào `checkout-quote` (checkout.js thay vùng này khi tính lại).
+
 ## 0.5.172 — 2026-12-05 · Extension API 1.74.0 (không đổi)
 
 Dữ liệu khối trang chủ có schema theo loại khối (G15 do `vanishop-nextjs` phát hiện), Owner duyệt 2026-12-05. Response không đổi.

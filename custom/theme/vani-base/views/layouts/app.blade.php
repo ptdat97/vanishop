@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 {{-- $shell: dữ liệu layout Core dựng sẵn (Storefront\View\Composers\LayoutComposer) — layout chỉ in ra. --}}
 @php($pageCache = $shell['page_cache'])
+{{-- `@section('chrome', 'checkout')`: trang thanh toán dùng đầu trang tối giản (tên cửa hàng + giỏ), không menu/tìm kiếm/chân trang đầy đủ — khách tập trung đặt hàng. --}}
+@php($checkoutChrome = trim($__env->yieldContent('chrome')) === 'checkout')
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @if ($shell['session_url']) data-vani-session="{{ $shell['session_url'] }}" @endif>
 <head>
     <meta charset="utf-8">
@@ -51,6 +53,17 @@
         </div>
     @endif
     <x-vani::hook-slot name="vani.storefront.layout.header.before" />
+    @if ($checkoutChrome)
+    <header class="vani-checkout-header border-b border-border bg-surface">
+        <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 lg:px-8">
+            <a href="{{ vani_route('storefront.home') }}" class="min-w-0 break-words text-xl font-semibold tracking-[-0.035em] text-primary sm:text-2xl">{{ config('app.name') }}</a>
+            <a href="{{ vani_route('storefront.cart') }}" class="vani-header-action text-primary" aria-label="{{ __('theme::checkout.return_to_cart') }}" title="{{ __('theme::checkout.return_to_cart') }}">
+                <i data-lucide="shopping-bag" class="size-5" aria-hidden="true"></i>
+                <span class="vani-icon-fallback text-xs">{{ __('theme::common.cart') }}</span>
+            </a>
+        </div>
+    </header>
+    @else
     <header class="vani-site-header sticky top-0 z-50 border-b border-border bg-surface">
         <div class="mx-auto grid container grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-4 py-2 md:grid-cols-[1fr_auto_1fr]">
             <a href="{{ vani_route('storefront.home') }}" class="col-start-1 row-start-1 min-w-0 break-words justify-self-start text-lg font-semibold tracking-[-0.035em] text-primary sm:text-xl">{{ config('app.name') }}</a>
@@ -145,9 +158,10 @@
         'dialogClass' => 'vani-mobile-menu',
         'dataAttributes' => ['data-vani-mobile-menu-dialog' => true],
     ])
+    @endif
     <x-vani::hook-slot name="vani.storefront.layout.header.after" />
 
-    <main id="main-content" tabindex="-1" class="mx-auto container px-4 py-6">
+    <main id="main-content" tabindex="-1" @class(['mx-auto container px-4 py-6' => ! $checkoutChrome])>
         <x-vani::hook-slot name="vani.storefront.layout.main.before" />
         @include('theme::partials.notification', ['pageCache' => $pageCache])
 
@@ -155,6 +169,11 @@
         <x-vani::hook-slot name="vani.storefront.layout.main.after" />
     </main>
 
+    @if ($checkoutChrome)
+    <footer class="border-t border-border">
+        <p class="mx-auto max-w-6xl px-4 py-4 text-xs text-slate-500 lg:px-8">{{ $shell['copyright'] }}</p>
+    </footer>
+    @else
     <footer class="mt-12 border-t border-slate-200">
         <div class="mx-auto grid container gap-6 px-4 py-6 text-sm text-slate-500 md:grid-cols-4">
             @forelse ($shell['menus']['footer'] as $location => $items)
@@ -188,6 +207,7 @@
             </div>
         </div>
     </footer>
+    @endif
     <x-vani::hook-slot name="vani.storefront.layout.footer.after" />
 
     {{-- Thay đổi giỏ của lần gửi trước → sự kiện `vani:cart-updated` (app.js). Trang có cache lấy qua /_vani/phien. --}}

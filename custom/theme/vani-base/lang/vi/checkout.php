@@ -26,4 +26,12 @@ return [
     'tax_included_amount' => 'Đã gồm thuế :amount',
     'total' => 'Tổng',
     'voucher_optional_hint' => 'Đơn vẫn đặt được, không kèm mã.',
+    'contact' => 'Liên hệ',
+    'shipping_method' => 'Phương thức vận chuyển',
+    'payment' => 'Thanh toán',
+    'payment_secure' => 'Mọi giao dịch đều được bảo mật.',
+    'show_summary' => 'Hiện tóm tắt đơn hàng',
+    'hide_summary' => 'Ẩn tóm tắt đơn hàng',
+    'return_to_cart' => 'Quay lại giỏ hàng',
+    'quantity_badge' => 'Số lượng :quantity',
 ];

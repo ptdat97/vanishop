@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Storefront\Application;
 
+use Modules\Catalog\Contracts\Data\VariantOptionsText;
 use Modules\Checkout\Contracts\Data\Adjustment;
 use Modules\Checkout\Contracts\Data\CheckoutQuote;
 use Modules\Checkout\Contracts\Data\PlaceOrderResult;
@@ -50,6 +51,9 @@ final class CheckoutPresenter
                 'variant_id' => $line->variantId,
                 'sku' => $line->sku,
                 'name' => $line->name,
+                // Tóm tắt đơn hiện ảnh + phân loại như giỏ (0.5.173, G42) — Blade và Storefront API cùng dữ liệu.
+                'variant_label' => VariantOptionsText::label($line->variantOptions),
+                'image_url' => $line->imageUrl,
                 'quantity' => $line->quantity,
                 'unit_price' => $this->money->toArray($line->unitPrice),
                 'subtotal' => $this->money->toArray($line->subtotal),

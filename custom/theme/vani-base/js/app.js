@@ -1,5 +1,5 @@
 import { createCart, dispatchCartChange, dispatchInlineCartChange, updateCartCount } from './cart.js';
-import { createIcons, Heart, House, LayoutGrid, Menu, Search, ShoppingBag, Sparkles, UserRound } from 'lucide';
+import { ChevronLeft, createIcons, Heart, House, LayoutGrid, Menu, Search, ShoppingBag, Sparkles, UserRound } from 'lucide';
 import { listing, mountListingNavigation } from './listing.js';
 import { mountAccountMenu, mountDialogs, mountSearchSuggestions } from './header.js';
 import { createSession } from './session.js';
@@ -14,7 +14,7 @@ mountAccountMenu();
  * Thư viện giao diện (Motion, Swiper, PhotoSwipe) chỉ tải khi trang cần (loadVendor bên dưới).
  * Dữ liệu đọc từ data-* đã render sẵn ở server.
  */
-createIcons({ icons: { Heart, House, LayoutGrid, Menu, Search, ShoppingBag, Sparkles, UserRound } });
+createIcons({ icons: { ChevronLeft, Heart, House, LayoutGrid, Menu, Search, ShoppingBag, Sparkles, UserRound } });
 document.documentElement.classList.add('js');
 
 // Chuỗi giao diện đã dịch theo ngôn ngữ trang (layout xuất JSON `data-vani-i18n`, khoá = id ổn định).

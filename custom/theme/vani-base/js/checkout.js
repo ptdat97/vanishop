@@ -4,7 +4,27 @@ export function mountCheckout() {
 
     document.querySelector('[data-checkout-errors]')?.focus();
     const status = form.querySelector('[data-checkout-quote-status]');
-    const selectors = ['[data-checkout-summary]', '[data-checkout-shipping]', '[data-checkout-payment]', '[data-checkout-bar]'];
+    const selectors = ['[data-checkout-summary]', '[data-checkout-shipping]', '[data-checkout-payment]', '[data-checkout-bar]', '[data-checkout-summary-toggle]'];
+    const panel = form.querySelector('[data-checkout-summary-panel]');
+
+    // Điện thoại: nút đầu trang mở/đóng khung tóm tắt (CSS ẩn khung khi chưa có data-open); link "#checkout-summary" của thanh
+    // đáy cũng mở khung. Nút bị thay khi tính lại báo giá → đọc trạng thái từ khung, bắt sự kiện ở form.
+    function syncSummaryToggle() {
+        const open = panel?.hasAttribute('data-open') ?? false;
+        const toggle = form.querySelector('[data-checkout-summary-toggle]');
+        if (!toggle) return;
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.querySelector('[data-show]').hidden = open;
+        toggle.querySelector('[data-hide]').hidden = !open;
+    }
+    function setSummaryOpen(open) {
+        panel?.toggleAttribute('data-open', open);
+        syncSummaryToggle();
+    }
+    form.addEventListener('click', (event) => {
+        if (event.target.closest('[data-checkout-summary-toggle]')) setSummaryOpen(!panel?.hasAttribute('data-open'));
+        else if (event.target.closest('a[href="#checkout-summary"]')) setSummaryOpen(true);
+    });
     const ward = form.querySelector('[data-ward-select]');
     let pending = null;
     let placing = false;
@@ -66,6 +86,7 @@ export function mountCheckout() {
                     replacement.querySelector('[data-checkout-submit], a[href="#checkout-summary"]')?.focus({ preventScroll: true });
                 }
             }
+            syncSummaryToggle();
             currentTotal.value = quotedTotal.value;
             if (status) status.textContent = status.dataset.updated;
             document.dispatchEvent(new CustomEvent('vani:content-updated', { detail: { element: form } }));
