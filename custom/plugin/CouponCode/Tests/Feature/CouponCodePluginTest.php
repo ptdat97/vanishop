@@ -149,6 +149,19 @@ it('ví voucher (API): tính thử từng mã trên giỏ, mã giảm nhiều nh
     $this->getJson("/api/storefront/v1/x/vani-coupon-code/carts/{$cart}/wallet", ['X-Vani-Cart-Token' => 'sai'])->assertNotFound();
 });
 
+it('G28 (Core 0.5.160): ví của giỏ khách đăng nhập nhận Bearer, không cần token giỏ', function () {
+    manageCoupons($this);
+    $this->post($this->base, couponPayload(['code' => 'GIAM10']))->assertSessionHasNoErrors();
+    $auth = Customers::auth(Customers::login($this, '0987200001'));
+    $cart = $this->getJson('/api/storefront/v1/me/cart', $auth)->assertOk()->json('data.id');
+    $this->postJson("/api/storefront/v1/carts/{$cart}/lines", ['variant_id' => $this->s->id, 'quantity' => 1], $auth)->assertOk();
+
+    StorefrontApiContract::assertResponse($this->getJson("/api/storefront/v1/x/vani-coupon-code/carts/{$cart}/wallet", $auth), dirname(__DIR__, 2), '/carts/{cart}/wallet', 'GET')
+        ->assertOk()->assertJsonPath('data.0.code', 'GIAM10');
+    $this->getJson("/api/storefront/v1/x/vani-coupon-code/carts/{$cart}/wallet")->assertNotFound();
+    $this->getJson("/api/storefront/v1/x/vani-coupon-code/carts/{$cart}/wallet", ['Authorization' => 'Bearer sai'])->assertUnauthorized();
+});
+
 it('trang giỏ hiện ví voucher; trang sản phẩm chỉ hiện mã có phạm vi chứa sản phẩm', function () {
     manageCoupons($this);
     $this->post($this->base, couponPayload(['code' => 'DAM10', 'scope_type' => 'products', 'scope_values' => [$this->s->product_id]]))->assertSessionHasNoErrors();
