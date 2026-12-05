@@ -43,6 +43,16 @@ it('lỗi HTTP chung: mã http.<status>, câu chung theo locale, không lộ tê
     'quá tần suất' => ['throttle', 429, 'Quá nhiều yêu cầu, vui lòng thử lại sau.'],
 ]);
 
+it('route không tồn tại / sai phương thức: câu chung theo locale, kể cả khi APP_DEBUG bật (G11)', function () {
+    config(['app.debug' => true]);
+
+    $this->getJson('/api/storefront/v1/menus/khong-ton-tai/x')->assertNotFound()
+        ->assertJsonPath('error.code', 'http.404')->assertJsonPath('error.message', 'Không tìm thấy.');
+    $this->deleteJson('/api/storefront/v1/store')->assertStatus(405)
+        ->assertJsonPath('error.code', 'http.405')->assertJsonPath('error.message', 'Phương thức không được hỗ trợ.');
+    $this->getJson('/api/__contract/abort')->assertNotFound()->assertJsonPath('error.message', 'Không có đơn này.');
+});
+
 it('thông điệp ứng dụng tự đặt khi abort được giữ; header Retry-After (429) và Allow (405) được giữ', function () {
     $this->getJson('/api/__contract/abort')->assertNotFound()->assertJsonPath('error.message', 'Không có đơn này.');
     $this->getJson('/api/__contract/throttle')->assertStatus(429)->assertHeader('Retry-After', '30');

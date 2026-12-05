@@ -8,11 +8,14 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Modules\Catalog\Contracts\ProductViewStatistics;
 use Modules\Customer\Contracts\CustomerSessions;
+use Modules\Shared\Http\RateLimits;
 
 /**
  * Storefront API `POST /products/views` (ADR-044, thay `/_vani/xem`): beacon lượt xem PDP (§3.5-2), JS gửi sau khi trang
- * tải (trang cache CDN được, không ghi DB lúc render). Lọc trùng theo mã ngẫu nhiên của trình duyệt cùng nguồn, phiên hoặc IP + trình duyệt. Miễn CSRF —
- * chỉ cộng lượt xem, đã lọc trùng theo phiên. Luôn 204.
+ * tải (trang cache CDN được, không ghi DB lúc render). Lọc trùng theo mã ngẫu nhiên của trình duyệt (`viewer_id`), phiên hoặc
+ * IP + trình duyệt. `viewer_id` chỉ được tin khi gửi cùng nguồn (có phiên), qua proxy trong `VANI_TRUSTED_PROXIES` hoặc kèm
+ * `X-Vani-Storefront-Key` tin cậy — BFF của storefront headless (0.5.170, G18). Miễn CSRF — chỉ cộng lượt xem, đã lọc
+ * trùng. Luôn 204.
  */
 final class ProductViewController
 {
@@ -21,8 +24,9 @@ final class ProductViewController
         $productId = (int) $request->input('product_id');
         if ($productId > 0) {
             $viewerId = $request->input('viewer_id');
+            $trustedSender = $request->hasSession() || $request->isFromTrustedProxy() || RateLimits::trustedStorefrontKey($request) !== null;
             $viewer = match (true) {
-                $request->hasSession() && is_string($viewerId) && preg_match('/\A[a-f0-9]{32}\z/', $viewerId) === 1 => 'browser:'.$viewerId,
+                $trustedSender && is_string($viewerId) && preg_match('/\A[a-f0-9]{32}\z/', $viewerId) === 1 => 'browser:'.$viewerId,
                 $request->hasSession() && $request->cookies->has((string) config('session.cookie')) => 'session:'.$request->session()->getId(),
                 default => (string) $request->ip().'|'.$request->userAgent(),
             };

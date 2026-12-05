@@ -1,5 +1,7 @@
 <?php
 
+use App\Providers\AppServiceProvider;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -54,6 +56,33 @@ it('beacon cùng IP phân biệt trình duyệt và chỉ tin viewer_id gửi c�
     $send(str_repeat('d', 32), $headers);
     $this->artisan('vani:catalog:flush-views')->assertSuccessful();
     expect(app(ProductViewStatistics::class)->counts([$this->product->id]))->toBe([$this->product->id => 3]);
+});
+
+it('beacon qua BFF headless: tin viewer_id khi đến từ proxy tin cậy hoặc có storefront key tin cậy (G18)', function () {
+    $url = '/api/storefront/v1/products/views';
+    $count = function (): int {
+        $this->artisan('vani:catalog:flush-views')->assertSuccessful();
+
+        return app(ProductViewStatistics::class)->counts([$this->product->id])[$this->product->id] ?? 0;
+    };
+    $send = fn (string $id, array $server = [], array $headers = []) => $this->withServerVariables(['REMOTE_ADDR' => '10.1.2.3', 'HTTP_X_FORWARDED_FOR' => '203.0.113.9'] + $server)
+        ->postJson($url, ['product_id' => $this->product->id, 'viewer_id' => $id], ['User-Agent' => 'Same Browser'] + $headers)->assertNoContent();
+
+    $send(str_repeat('a', 32));
+    $send(str_repeat('b', 32));
+    expect($count())->toBe(1); // proxy chưa tin cậy: gộp theo IP + trình duyệt
+
+    AppServiceProvider::trustProxies('10.0.0.0/8');
+    $send(str_repeat('c', 32));
+    $send(str_repeat('d', 32));
+    $send(str_repeat('d', 32));
+    expect($count())->toBe(3);
+    TrustProxies::flushState();
+
+    config(['vanishop.storefront.trusted_keys' => ['next-key']]);
+    $send(str_repeat('e', 32), headers: ['X-Vani-Storefront-Key' => 'next-key']);
+    $send(str_repeat('f', 32), headers: ['X-Vani-Storefront-Key' => 'wrong']);
+    expect($count())->toBe(4); // khoá sai → theo IP + trình duyệt, đã đếm ở lượt đầu
 });
 
 it('HTML cache CDN dùng chung và beacon cùng nguồn vẫn nhận khách từ phiên đăng nhập', function () {

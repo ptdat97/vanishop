@@ -34,15 +34,27 @@ final class RateLimits
      */
     public static function storefront(Request $request, int $maxAttempts, int $trustedMaxAttempts): Limit
     {
+        $trusted = self::trustedStorefrontKey($request);
+
+        return $trusted === null
+            ? self::perMinuteByIp($request, $maxAttempts)
+            : Limit::perMinute($trustedMaxAttempts)->by('storefront-key:'.hash('sha256', $trusted));
+    }
+
+    /** Khoá `X-Vani-Storefront-Key` của request nếu khớp `vanishop.storefront.trusted_keys`, ngược lại null. */
+    public static function trustedStorefrontKey(Request $request): ?string
+    {
         $key = (string) $request->header(self::STOREFRONT_KEY_HEADER, '');
-        if ($key !== '') {
-            foreach ((array) config('vanishop.storefront.trusted_keys') as $trusted) {
-                if (is_string($trusted) && hash_equals($trusted, $key)) {
-                    return Limit::perMinute($trustedMaxAttempts)->by('storefront-key:'.hash('sha256', $trusted));
-                }
+        if ($key === '') {
+            return null;
+        }
+
+        foreach ((array) config('vanishop.storefront.trusted_keys') as $trusted) {
+            if (is_string($trusted) && hash_equals($trusted, $key)) {
+                return $trusted;
             }
         }
 
-        return self::perMinuteByIp($request, $maxAttempts);
+        return null;
     }
 }

@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.170 — 2026-12-05 · Extension API 1.74.0 (không đổi)
+
+Sửa ba gap nhỏ do `vanishop-nextjs` phát hiện, Owner duyệt 2026-12-05.
+
+- Lỗi API (G11): `ApiErrorRenderer` thay câu tiếng Anh router tự sinh (route không tồn tại → 404, sai phương thức → 405) bằng câu chung `shared::errors` theo locale, kể cả khi `APP_DEBUG=true`. Thông điệp ứng dụng tự đặt (`abort(404, '…')`) vẫn giữ.
+- Beacon lượt xem (G18): `POST /products/views` tin `viewer_id` cả khi request đến từ proxy trong `VANI_TRUSTED_PROXIES` hoặc có `X-Vani-Storefront-Key` tin cậy (BFF của storefront headless), không chỉ khi có phiên cùng nguồn. Mới `RateLimits::trustedStorefrontKey()` (dùng chung với hạn mức storefront).
+- Tài liệu (G6): `api.md` bỏ các mục không có route (`/search?filter[...]`, `/me/returns` — dùng `/orders/{id}/returns` với Bearer chủ đơn, `/me/loyalty`), `store-availability` ghi *Designed*, wishlist ghi đúng đường `/x/vani-wishlist/*`, collection không có `blocks`.
+- **Plugin cần cập nhật**: không.
+
 ## 0.5.169 — 2026-12-05 · Extension API 1.74.0 (không đổi)
 
 Storefront ngoài thêm được cả combo một lần (G39) và in được nội dung chiến dịch ưu đãi như Blade (G40). Do `vanishop-nextjs` phát hiện ở N5, Owner duyệt 2026-12-05.

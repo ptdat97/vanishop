@@ -20,7 +20,7 @@ use Throwable;
  *   `http.<status>`, `server.busy` (503 + `Retry-After`: tranh chấp khoá dữ liệu, gửi lại được), `server.error`.
  * - `message` theo locale của request; lỗi HTTP do framework sinh (không tìm thấy model, không có quyền, quá tần suất, hết
  *   phiên…) dùng câu chung trong `shared::errors` — không lộ tên class hay câu mặc định tiếng Anh. Thông điệp ứng dụng tự
- *   đặt khi `abort(404, '…')` được giữ nguyên.
+ *   đặt khi `abort(404, '…')` được giữ nguyên. Không phụ thuộc `APP_DEBUG` (0.5.170, G11).
  * - Giữ header của lỗi HTTP (`Retry-After` khi 429, `Allow` khi 405).
  *
  * @see docs/06-api/api.md §2
@@ -34,6 +34,9 @@ final class ApiErrorRenderer
 
     /** Câu mặc định (tiếng Anh) của framework cho lỗi HTTP không đi kèm exception gốc. */
     private const array FRAMEWORK_MESSAGES = ['Too Many Attempts.', 'This action is unauthorized.', 'CSRF token mismatch.', 'Unauthenticated.', 'Service Unavailable'];
+
+    /** Câu router tự sinh (không có route, sai phương thức) — có đường dẫn nên không so khớp nguyên văn được (0.5.170, G11). */
+    private const array FRAMEWORK_MESSAGE_PATTERNS = ['/^The route .+ could not be found\.$/s', '/^The \w+ method is not supported for route /'];
 
     public function __invoke(Throwable $exception, Request $request): ?JsonResponse
     {
@@ -78,7 +81,23 @@ final class ApiErrorRenderer
         $message = $exception->getMessage();
         $converted = $exception->getPrevious() !== null;
 
-        return $message === '' || $converted || in_array($message, self::FRAMEWORK_MESSAGES, true) ? $fallback : $message;
+        return $message === '' || $converted || $this->isFrameworkMessage($message) ? $fallback : $message;
+    }
+
+    /** Câu tiếng Anh do framework sinh — luôn thay bằng câu chung, kể cả khi `APP_DEBUG` bật (api.md §2). */
+    private function isFrameworkMessage(string $message): bool
+    {
+        if (in_array($message, self::FRAMEWORK_MESSAGES, true)) {
+            return true;
+        }
+
+        foreach (self::FRAMEWORK_MESSAGE_PATTERNS as $pattern) {
+            if (preg_match($pattern, $message) === 1) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
