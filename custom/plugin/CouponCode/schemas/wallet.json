@@ -63,11 +63,16 @@
                         "type": "object",
                         "required": [
                             "amount",
+                            "currency",
                             "formatted"
                         ],
                         "properties": {
                             "amount": {
                                 "type": "integer"
+                            },
+                            "currency": {
+                                "type": "string",
+                                "pattern": "^[A-Z]{3}$"
                             },
                             "formatted": {
                                 "type": "string"

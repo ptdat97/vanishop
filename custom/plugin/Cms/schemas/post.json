@@ -35,6 +35,24 @@
                         "null"
                     ]
                 },
+                "cover_srcset": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "cover_width": {
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "cover_height": {
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
                 "url": {
                     "type": "string"
                 },
