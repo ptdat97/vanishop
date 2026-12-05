@@ -49,6 +49,7 @@ Domain ─✗─► Illuminate\Database, Illuminate\Support\Facades, Illuminate\
 | R16, R17 | Không cột FLOAT/DOUBLE/DECIMAL (migration module/plugin); không UPDATE/DELETE hàng loạt trên bảng sổ (trừ chuyển sang `*_archive`) | `MoneyLedgerTest` |
 | R29 | Vòng 0 không tham chiếu module thương mại | `ArchitectureTest` |
 | R37, AF1, L45 | Storefront API-first, dùng chung FormRequest/service với Blade | `StorefrontApiFirstTest` |
+| AF3 | Mỗi khoá dữ liệu trang Blade GET (Core) lấy từ nguồn dùng chung với Storefront API (class controller API cũng dùng, hoặc màn hình ghép ghi ở api.md) hoặc khai `view-only: lý do` — `STOREFRONT_VIEW_DATA` | `StorefrontApiFirstTest` |
 | R38, ADR-048 | Đổi API plugin → tăng `extension_api`, CHANGELOG, snapshot; plugin đổi code → tăng version | `PluginApiSnapshotTest`, `PublicApiSnapshotTest`, `PluginVersionTest`, `PluginDependencyTest` |
 | API contract | Bề mặt Storefront API khoá bằng snapshot | `StorefrontApiSnapshotTest` |
 | ADR-049 | Khoá dịch `ns::nhóm.khoá`, đủ vi/en, không JSON, không tiếng Việt cứng | `TranslationKeysTest` |

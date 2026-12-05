@@ -457,6 +457,273 @@ it('AF2: bảng trang Blade ↔ API đọc trỏ tới route GET có thật', fu
         ->and(array_values(array_intersect(array_keys(STOREFRONT_API_READ_PAIRS), array_keys(STOREFRONT_WEB_ONLY_PAGES))))->toBe([]);
 });
 
+/*
+ * AF3 — một nguồn cho dữ liệu màn hình (0.5.168): mỗi khoá trang Blade GET của Core nhận (`view('theme::…', [...])`) lấy
+ * từ một nguồn dùng chung với Storefront API — class mà controller API cũng dùng (presenter/service), hoặc màn hình ghép
+ * từ API có ghi ở api.md — hoặc ghi rõ "view-only: <lý do>" (trạng thái form, phân trang, phần trình bày dựng lại từ cùng
+ * dữ liệu). Thêm khoá mới mà không khai nguồn → đỏ: tính trong presenter dùng chung rồi trả qua API trước.
+ */
+
+/** Màn hình ghép từ nhiều endpoint API (không có endpoint riêng): class → tiêu đề mục trong api.md. */
+const STOREFRONT_SCREEN_COMPOSITIONS = [
+    'CatalogScreens' => 'Màn hình ghép (0.5.167)',
+];
+
+/**
+ * Trang Blade GET → khoá dữ liệu view (`'khoá'`, `...biểu thức` trải mảng, `=biểu thức` cả mảng) → nguồn: tên ngắn của
+ * class dùng chung với API, hoặc "view-only: lý do".
+ *
+ * @var array<string, array<string, string>>
+ */
+const STOREFRONT_VIEW_DATA = [
+    'storefront.home' => [
+        'blocks' => 'PageBlocks',
+        '...$screens->homeFallback' => 'CatalogScreens',
+    ],
+    'storefront.categories' => ['=$screens->categoriesIndex' => 'CatalogScreens'],
+    'storefront.collection' => [
+        'collection' => 'CollectionPages',
+        'crumbs' => 'SeoPresenter',
+        'meta' => 'SeoPresenter',
+        '...$this->listing' => 'ProductViews',
+    ],
+    'storefront.category' => [
+        'category' => 'CatalogPageResolver',
+        'crumbs' => 'SeoPresenter',
+        'meta' => 'SeoPresenter',
+        '...$this->listing' => 'ProductViews',
+    ],
+    'storefront.brands' => [
+        'brands' => 'CatalogReader',
+        'brandGroups' => 'view-only: cùng danh sách `brands` nhóm theo chữ cái đầu (BrandIndex) — trình bày',
+    ],
+    'storefront.brand' => [
+        'brand' => 'CatalogPageResolver',
+        'crumbs' => 'SeoPresenter',
+        'meta' => 'SeoPresenter',
+        '...$this->listing' => 'ProductViews',
+    ],
+    'storefront.search' => [
+        'query' => 'view-only: từ khoá khách gõ (`?q=`) in lại',
+        '...$this->listing' => 'ProductViews',
+    ],
+    'storefront.product' => [
+        'product' => 'CatalogPageResolver',
+        'page' => 'view-only: ProductPage dựng phần trình bày (gallery, bộ chọn biến thể, CSS) từ cùng `product`; meta/crumbs từ SeoPresenter (= `seo` của API)',
+        '=$screens->discontinued' => 'CatalogScreens',
+    ],
+    'storefront.cart' => [
+        'cart' => 'CartPresenter',
+        'voucher' => 'CartVoucher',
+        'discountSummary' => 'CartVoucher',
+    ],
+    'storefront.checkout' => [
+        'quote' => 'CheckoutPresenter',
+        'form' => 'view-only: trạng thái form (giá trị gửi lại, lỗi, điền sẵn từ sổ địa chỉ = GET /me/addresses) — CheckoutForm',
+        'voucherCode' => 'CartVoucher',
+        'voucherNotice' => 'view-only: nhắc mã bị từ chối lúc gửi form (flash) — API trả `rejected_vouchers` trong quote',
+        'idempotencyKey' => 'view-only: khoá chống gửi trùng sinh cho form; client API tự sinh `Idempotency-Key`',
+        'provinces' => 'AddressOptions',
+        'wards' => 'AddressOptions',
+    ],
+    'storefront.order' => [
+        'order' => 'OrderPresenter',
+        'returnForm' => 'ReturnFormPresenter',
+        'payment' => 'OrderPresenter',
+    ],
+    'storefront.track' => ['order' => 'view-only: trang tra cứu trống (chưa có đơn); kết quả tra cứu là OrderPresenter như GET /orders/track'],
+    'storefront.account' => [
+        'customer' => 'CustomerSessions',
+        'recentOrders' => 'OrderPresenter',
+    ],
+    'storefront.account.orders' => [
+        'orders' => 'OrderPresenter',
+        'page' => 'view-only: phân trang (API: `meta` của GET /me/orders)',
+        'pages' => 'view-only: phân trang (API: `meta` của GET /me/orders)',
+    ],
+    'storefront.account.order' => [
+        'order' => 'OrderPresenter',
+        'returnForm' => 'ReturnFormPresenter',
+        'cancellationReasons' => 'OrderPresenter',
+    ],
+    'storefront.account.profile' => [
+        'customer' => 'CustomerSessions',
+        'marketingEmail' => 'CustomerAccounts',
+    ],
+    'storefront.account.addresses' => ['addresses' => 'CustomerSessions'],
+    'storefront.account.addresses.create' => [
+        'address' => 'view-only: địa chỉ đang sửa (null khi thêm) — GET /me/addresses',
+        'provinces' => 'AddressOptions',
+        'wards' => 'AddressOptions',
+    ],
+    'storefront.account.addresses.edit' => [
+        'address' => 'view-only: địa chỉ đang sửa — một phần tử của GET /me/addresses',
+        'provinces' => 'AddressOptions',
+        'wards' => 'AddressOptions',
+    ],
+    'storefront.account.delete' => [
+        'customer' => 'CustomerSessions',
+        'blockers' => 'CustomerAccounts',
+        'codeSent' => 'view-only: đã gửi mã xác nhận (flash phiên); API: POST /me/delete/code trả 202',
+    ],
+];
+
+/**
+ * Dữ liệu truyền cho `view('theme::pages.…', …)` trong một đoạn mã: khoá chuỗi cấp 1 của mảng (`'key'`), mảng trải
+ * (`...$screens->homeFallback`) hoặc cả đối số là một biểu thức (`=$screens->categoriesIndex`).
+ *
+ * @return list<string>
+ */
+function themeViewDataKeys(string $source): array
+{
+    $tokens = array_values(array_filter(token_get_all('<?php '.$source), fn (mixed $t): bool => ! is_array($t) || ! in_array($t[0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT, T_OPEN_TAG], true)));
+    $text = fn (mixed $t): string => is_array($t) ? $t[1] : $t;
+    $keys = [];
+    $count = count($tokens);
+    for ($i = 0; $i < $count - 3; $i++) {
+        if ($text($tokens[$i]) !== 'view' || $text($tokens[$i + 1]) !== '(' || ! str_starts_with(trim($text($tokens[$i + 2]), '\'"'), 'theme::pages.')) {
+            continue;
+        }
+        if ($text($tokens[$i + 3]) !== ',') {
+            continue;
+        }
+        $j = $i + 4;
+        if ($text($tokens[$j]) !== '[') {
+            // Cả mảng dữ liệu là một biểu thức: ghi tới dấu '(' đầu tiên.
+            $expr = '';
+            while ($j < $count && ! in_array($text($tokens[$j]), ['(', ',', ')'], true)) {
+                $expr .= $text($tokens[$j++]);
+            }
+            $keys[] = '='.$expr;
+
+            continue;
+        }
+        $depth = 0;
+        $start = true;
+        for ($j++; $j < $count; $j++) {
+            $t = $text($tokens[$j]);
+            if (in_array($t, ['[', '(', '{'], true) || (is_array($tokens[$j]) && in_array($tokens[$j][0], [T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES], true))) {
+                $depth++;
+            } elseif (in_array($t, [']', ')', '}'], true)) {
+                if ($depth === 0) {
+                    break;
+                }
+                $depth--;
+            } elseif ($depth === 0 && $t === ',') {
+                $start = true;
+
+                continue;
+            }
+            if ($start && $depth === 0) {
+                if ($t === '...') {
+                    $expr = '...';
+                    $k = $j + 1;
+                    while ($k < $count && ! in_array($text($tokens[$k]), ['(', ',', ']'], true)) {
+                        $expr .= $text($tokens[$k++]);
+                    }
+                    $keys[] = $expr;
+                } elseif (is_array($tokens[$j]) && $tokens[$j][0] === T_CONSTANT_ENCAPSED_STRING) {
+                    $keys[] = trim($t, '\'"');
+                }
+                $start = false;
+            }
+        }
+    }
+
+    return array_values(array_unique($keys));
+}
+
+/**
+ * Khoá dữ liệu view của action của route, kể cả trong method `$this->…()` cùng class mà action gọi (form dùng chung).
+ *
+ * @return list<string>
+ */
+function routeViewDataKeys(Route $route): array
+{
+    $action = (string) $route->getAction('uses');
+    [$class, $method] = str_contains($action, '@') ? explode('@', $action) : [$action, '__invoke'];
+    $source = function (string $method) use ($class): string {
+        $reflection = new ReflectionMethod($class, $method);
+        $lines = file((string) $reflection->getFileName());
+
+        return implode('', array_slice($lines, $reflection->getStartLine() - 1, $reflection->getEndLine() - $reflection->getStartLine() + 1));
+    };
+    $code = $source($method);
+    $keys = themeViewDataKeys($code);
+    preg_match_all('/\$this->(\w+)\(/', $code, $calls);
+    foreach (array_unique($calls[1]) as $called) {
+        if (method_exists($class, $called) && str_contains($helper = $source($called), "view('theme::pages.")) {
+            $keys = [...$keys, ...themeViewDataKeys($helper)];
+        }
+    }
+
+    return array_values(array_unique($keys));
+}
+
+/**
+ * Tên ngắn các class mà controller Storefront API (Core) dùng — nguồn dữ liệu chung với Blade.
+ *
+ * @return list<string>
+ */
+function storefrontApiSources(): array
+{
+    $names = [];
+    foreach (app('router')->getRoutes()->getRoutes() as $route) {
+        $action = $route->getAction('uses');
+        if (! str_starts_with((string) $route->getName(), 'api.storefront.v1.') || ! is_string($action)) {
+            continue;
+        }
+        $file = (string) (new ReflectionClass(explode('@', $action)[0]))->getFileName();
+        preg_match_all('/^use [\w\\\\]+\\\\(\w+);$/m', (string) file_get_contents($file), $uses);
+        $names = [...$names, ...$uses[1]];
+    }
+
+    return array_values(array_unique($names));
+}
+
+it('AF3: mọi khoá dữ liệu trang Blade GET của Core có nguồn dùng chung với Storefront API, hoặc ghi lý do view-only', function () {
+    $routes = app('router')->getRoutes();
+    $sources = storefrontApiSources();
+    $apiMd = (string) file_get_contents(base_path('docs/06-api/api.md'));
+    $problems = [];
+    foreach (array_keys(STOREFRONT_API_READ_PAIRS) as $name) {
+        if (! str_starts_with($name, 'storefront.p.') && ! array_key_exists($name, STOREFRONT_VIEW_DATA)) {
+            $problems[] = "{$name}: chưa khai ở STOREFRONT_VIEW_DATA";
+        }
+    }
+    foreach (STOREFRONT_VIEW_DATA as $name => $declared) {
+        $route = $routes->getByName($name);
+        if ($route === null) {
+            $problems[] = "{$name}: không có route";
+
+            continue;
+        }
+        $keys = routeViewDataKeys($route);
+        foreach (array_diff($keys, array_keys($declared)) as $key) {
+            $problems[] = "{$name} → {$key}: chưa khai nguồn";
+        }
+        foreach (array_diff(array_keys($declared), $keys) as $key) {
+            $problems[] = "{$name} → {$key}: khai nhưng view không còn nhận";
+        }
+        foreach ($declared as $key => $source) {
+            $valid = str_starts_with($source, 'view-only: ')
+                || in_array($source, $sources, true)
+                || (array_key_exists($source, STOREFRONT_SCREEN_COMPOSITIONS) && str_contains($apiMd, STOREFRONT_SCREEN_COMPOSITIONS[$source]));
+            if (! $valid) {
+                $problems[] = "{$name} → {$key}: nguồn `{$source}` không được controller Storefront API nào dùng (và không phải màn hình ghép ghi ở api.md)";
+            }
+        }
+    }
+
+    expect($problems)->toBe([], 'Dữ liệu trang Blade phải lấy từ presenter/service dùng chung với Storefront API (khai ở STOREFRONT_VIEW_DATA) — hoặc "view-only: lý do"');
+});
+
+it('AF3: bộ đọc khoá view nhận đúng mảng, mảng trải và biểu thức', function () {
+    expect(themeViewDataKeys("return view('theme::pages.x', ['a' => \$x, 'b' => ['c' => 1], ...\$this->listing(\$r)]);"))->toBe(['a', 'b', '...$this->listing'])
+        ->and(themeViewDataKeys("return response()->view('theme::pages.y', \$screens->discontinued(\$g), 410);"))->toBe(['=$screens->discontinued'])
+        ->and(themeViewDataKeys("return view('admin::x', ['a' => 1]) . view('theme::partials.mini-cart', \$data);"))->toBe([]);
+});
+
 it('R37: JS và view của theme/plugin không gọi endpoint JSON riêng ngoài Storefront API', function () {
     // Ngoại lệ duy nhất: /_vani/phien — "đường ống" của Blade khi trang được cache CDN (CSRF của form, flash, lỗi form lần
     // gửi trước); không phải dữ liệu cửa hàng (ADR-044).

@@ -6,6 +6,14 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.168 — 2026-12-05 · Extension API 1.74.0 (không đổi)
+
+API-first, một nguồn sự thật (đợt 3 đánh giá `modules/Storefront`): khoá lại bằng test. Không đổi hợp đồng.
+
+- Arch test AF3 (`tests/Architecture/StorefrontApiFirstTest.php`): mỗi khoá dữ liệu mà trang Blade GET của Core nhận (`view('theme::pages.…', [...])`, kể cả mảng trải và form dùng chung trong `$this->…()`) phải khai nguồn ở `STOREFRONT_VIEW_DATA` — class mà controller Storefront API cũng dùng (presenter/service), màn hình ghép ghi ở api.md (`CatalogScreens`), hoặc `view-only: <lý do>`. Khoá mới không khai, khoá khai mà view không còn nhận, nguồn không được API dùng → đỏ. Trang Blade của plugin chưa xét (AF2 vẫn bắt có API).
+- Tài liệu: R37 ([architecture-rules](../01-principles/architecture-rules.md)), `.ai/architecture/boundaries.md`, `.ai/rules/http-api.md`.
+- **Plugin cần cập nhật**: không.
+
 ## 0.5.167 — 2026-12-05 · Extension API 1.74.0 (không đổi)
 
 API-first, một nguồn sự thật (đợt 2 đánh giá `modules/Storefront`): gom phần Blade và API còn tính riêng. Không đổi hợp đồng Storefront API.
