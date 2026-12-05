@@ -6,6 +6,7 @@ use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Storefront\Application\Menus\MenuPresenter;
 use Modules\Tenancy\Contracts\Settings;
+use Tests\Support\JsonSchemaSubset;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
@@ -46,6 +47,29 @@ it('GET /store: tên, ngôn ngữ, quy tắc định dạng tiền, ẩn giá, m
     });
     $this->getJson("{$this->api}/store")->assertJsonPath('data.prices', ['visibility' => 'members', 'hidden' => true])
         ->assertJsonPath('data.guest_checkout', false);
+});
+
+it('GET /store/theme-settings/schema (G10): JSON Schema sinh từ theme.json của theme đang bật; theme.settings của GET /store khớp schema', function () {
+    $this->put('/admin/storefront/theme-settings', ['settings' => [
+        'header' => ['announcement' => ['vi' => 'Miễn phí giao từ 500.000', 'en' => ''], 'announcement_url' => 'https://vanishop.test/uu-dai'],
+        'footer' => ['contact_email' => 'hotro@example.com', 'payment_methods' => "COD\nChuyển khoản"],
+    ]])->assertSessionHasNoErrors();
+
+    $data = $this->getJson("{$this->api}/store/theme-settings/schema")->assertOk()->json('data');
+    $schema = $data['schema'];
+    expect($data['theme'])->toBe('vani-base')
+        ->and($schema['required'])->toBe(['header', 'footer', 'mobile_nav'])
+        ->and($schema['properties']['header']['title'])->toBe('Đầu trang')
+        ->and($schema['properties']['header']['properties']['announcement'])->toMatchArray(['title' => 'Thanh thông báo', 'type' => ['string', 'null'], 'maxLength' => 200])
+        ->and($schema['properties']['header']['properties']['announcement_url']['format'])->toBe('uri')
+        ->and($schema['properties']['footer']['properties']['contact_email']['format'])->toBe('email')
+        ->and($schema['properties']['footer']['additionalProperties'])->toBeFalse();
+
+    $settings = $this->getJson("{$this->api}/store")->assertOk()->json('data.theme.settings');
+    expect(JsonSchemaSubset::validateAgainst($settings, $schema))->toBe([])
+        // Khoá lạ hoặc chuỗi quá dài → schema bắt được.
+        ->and(JsonSchemaSubset::validateAgainst([...$settings, 'extra' => []], $schema))->not->toBe([])
+        ->and(JsonSchemaSubset::validateAgainst(['header' => ['announcement' => str_repeat('a', 201)] + $settings['header']] + $settings, $schema))->not->toBe([]);
 });
 
 it('GET /menus/{location}: menu đã xuất bản giống hệt dữ liệu layout Blade dùng; chưa xuất bản → rỗng; vị trí lạ → 404', function () {

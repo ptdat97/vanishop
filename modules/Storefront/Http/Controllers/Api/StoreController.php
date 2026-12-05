@@ -14,6 +14,7 @@ use Modules\Storefront\Application\Menus\MenuPresenter;
 use Modules\Storefront\Application\PageBlocks;
 use Modules\Storefront\Application\StoreProfile;
 use Modules\Storefront\Application\Theme\Themes;
+use Modules\Storefront\Application\Theme\ThemeSettings;
 
 /**
  * "Vỏ" trang cho client không phải Blade (ADR-044): thông tin cửa hàng, menu theo vị trí, trang
@@ -24,6 +25,15 @@ final class StoreController
     public function show(StoreProfile $profile): JsonResponse
     {
         return response()->json(['data' => $profile->present(App::getLocale())]);
+    }
+
+    /**
+     * JSON Schema của `theme.settings` trong `GET /store` cho theme đang bật (0.5.171, G10) — client headless biết khoá,
+     * kiểu, nhãn của cài đặt theme mà không phải đọc theme.json. Theme không khai báo cài đặt → `theme: null`, schema rỗng.
+     */
+    public function themeSettingsSchema(ThemeSettings $settings): JsonResponse
+    {
+        return response()->json(['data' => $settings->jsonSchema()]);
     }
 
     /**

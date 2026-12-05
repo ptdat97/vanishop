@@ -1,0 +1,92 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "GET /store/theme-settings/schema",
+    "type": "object",
+    "required": [
+        "data"
+    ],
+    "properties": {
+        "data": {
+            "type": "object",
+            "required": [
+                "theme",
+                "schema"
+            ],
+            "properties": {
+                "theme": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "Theme có khai báo cài đặt (theme đang bật hoặc theme cha)."
+                },
+                "schema": {
+                    "type": "object",
+                    "description": "JSON Schema (draft 2020-12) của `theme.settings`: object theo nhóm → object theo trường (`title`, `description`, `type`, `maxLength`, `format`, `enum`).",
+                    "required": [
+                        "$schema",
+                        "type",
+                        "required",
+                        "additionalProperties",
+                        "properties"
+                    ],
+                    "properties": {
+                        "$schema": {
+                            "type": "string"
+                        },
+                        "type": {
+                            "const": "object"
+                        },
+                        "required": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "additionalProperties": {
+                            "const": false
+                        },
+                        "properties": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "object",
+                                "required": [
+                                    "type",
+                                    "title",
+                                    "required",
+                                    "additionalProperties",
+                                    "properties"
+                                ],
+                                "properties": {
+                                    "type": {
+                                        "const": "object"
+                                    },
+                                    "title": {
+                                        "type": "string"
+                                    },
+                                    "required": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "additionalProperties": {
+                                        "const": false
+                                    },
+                                    "properties": {
+                                        "type": "object",
+                                        "additionalProperties": {
+                                            "type": "object",
+                                            "additionalProperties": true
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "$id": "https://vanishop.dev/schemas/storefront/responses/theme-settings-schema.json"
+}

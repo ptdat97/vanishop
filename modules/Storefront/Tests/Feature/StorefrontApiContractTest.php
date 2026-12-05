@@ -300,6 +300,7 @@ it('khách vãng lai: vỏ trang, catalog, địa chỉ, giỏ, checkout, đơn,
     $get = fn (string $uri, string $path, array $headers = []): TestResponse => assertStorefrontContract($this->getJson($this->api.$uri, $headers)->assertSuccessful(), $path, 'GET');
 
     $get('/store', '/store');
+    $get('/store/theme-settings/schema', '/store/theme-settings/schema');
     $get('/menus/header', '/menus/{location}');
     $get('/pages/home', '/pages/home');
     $get('/categories', '/categories');

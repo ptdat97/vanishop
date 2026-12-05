@@ -68,6 +68,55 @@ final class ThemeSettings
     }
 
     /**
+     * JSON Schema (draft 2020-12) của `GET /store` → `theme.settings` cho theme đang bật (0.5.171, G10): sinh từ `settings`
+     * trong theme.json — cùng các section dùng cho form Admin và `values()`. Mỗi nhóm/trường đều có khoá (chưa nhập = null,
+     * bool = false); trường dịch đã chọn theo ngôn ngữ của request. Chỉ dùng từ khoá chuẩn (client validate strict được).
+     *
+     * @return array{theme: string|null, schema: array<string, mixed>}
+     */
+    public function jsonSchema(): array
+    {
+        $settings = $this->themes->settingsSchema();
+        $properties = [];
+        foreach ($settings['sections'] ?? [] as $code => $section) {
+            $fields = [];
+            foreach ($section->fields as $field) {
+                $fields[$field->key] = self::fieldSchema($field, $section->formats[$field->key] ?? null);
+            }
+            $properties[$code] = ['type' => 'object', 'title' => (string) __($section->label), 'required' => array_keys($fields), 'additionalProperties' => false, 'properties' => (object) $fields];
+        }
+
+        return ['theme' => $settings['theme'] ?? null, 'schema' => [
+            '$schema' => 'https://json-schema.org/draft/2020-12/schema',
+            'type' => 'object',
+            'required' => array_keys($properties),
+            'additionalProperties' => false,
+            'properties' => (object) $properties,
+        ]];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function fieldSchema(FieldDefinition $field, ?string $format): array
+    {
+        $schema = match ($field->type) {
+            'string', 'text' => ['type' => ['string', 'null'], 'maxLength' => $field->max] + match ($format) {
+                'url' => ['format' => 'uri'],
+                'email' => ['format' => 'email'],
+                default => [],
+            },
+            'int', 'media', 'video' => ['type' => ['integer', 'null']],
+            'bool' => ['type' => 'boolean'],
+            'select' => ['enum' => [...array_map('strval', array_keys($field->options)), null]],
+            'date' => ['type' => ['string', 'null'], 'format' => 'date'],
+            'repeater' => ['type' => ['array', 'null']],
+        };
+
+        return ['title' => (string) __($field->label)] + ($field->help === null ? [] : ['description' => (string) __($field->help)]) + $schema;
+    }
+
+    /**
      * Lưu theo schema: bỏ khoá lạ, validate từng trường (trường dịch: từng ngôn ngữ, chỉ ngôn ngữ mặc định theo `required`).
      * Lỗi có khoá `settings.<nhóm>.<trường>[.<ngôn ngữ>]`.
      *

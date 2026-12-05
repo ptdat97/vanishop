@@ -34,6 +34,7 @@ Route::middleware('vani.customer:optional')->group(function () {
 // "Vỏ" trang (ADR-044 đợt A2): thông tin cửa hàng, menu theo vị trí, trang chủ dựng bằng khối.
 Route::middleware(['vani.customer:optional', 'vani.api-cache'])->group(function () {
     Route::get('store', [StoreController::class, 'show'])->name('store.show');
+    Route::get('store/theme-settings/schema', [StoreController::class, 'themeSettingsSchema'])->name('store.theme-settings-schema');
     Route::get('menus/{location}', [StoreController::class, 'menu'])->where('location', '[a-z0-9_]{1,32}')->name('menus.show');
     Route::get('pages/home', [StoreController::class, 'home'])->name('pages.home');
 });

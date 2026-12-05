@@ -75,6 +75,47 @@
                 ]
             }
         },
+        "/store/theme-settings/schema": {
+            "get": {
+                "tags": [
+                    "Cửa hàng"
+                ],
+                "summary": "JSON Schema của cài đặt theme (`theme.settings` của `GET /store`)",
+                "description": "Sinh từ khai báo `settings` trong theme.json của theme đang bật (0.5.171, G10): mỗi nhóm/trường có khoá, kiểu, nhãn (`title`), gợi ý (`description`); chuỗi có `maxLength`, `format` `uri`/`email`. Chỉ dùng từ khoá JSON Schema chuẩn. Theme không khai báo cài đặt → `theme: null`, schema không có thuộc tính.",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Locale"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Source"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Tên theme và JSON Schema (draft 2020-12).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../schemas/storefront/responses/theme-settings-schema.json"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    }
+                },
+                "security": [
+                    {},
+                    {
+                        "customerBearer": []
+                    },
+                    {
+                        "firstPartySession": []
+                    }
+                ]
+            }
+        },
         "/menus/{location}": {
             "get": {
                 "tags": ["Cửa hàng"],

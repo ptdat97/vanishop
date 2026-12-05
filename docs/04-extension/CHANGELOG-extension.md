@@ -6,6 +6,14 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.171 — 2026-12-05 · Extension API 1.74.0 (không đổi)
+
+Cài đặt theme có schema cho storefront ngoài (G10), Owner duyệt 2026-12-05.
+
+- Storefront API: mới `GET /store/theme-settings/schema` → `{theme, schema}`: JSON Schema (draft 2020-12) của `theme.settings` (`GET /store`) sinh từ khai báo `settings` trong theme.json của theme đang bật (`ThemeSettings::jsonSchema()`, cùng section với form Admin và `values()`): nhóm → trường, `title`/`description`, `type` (chuỗi/số/bool/null), `maxLength`, `format` `uri`/`email`, `enum` cho select. Chỉ từ khoá chuẩn. `store.v1.json` trỏ tới endpoint này.
+- Test: `JsonSchemaSubset` hỗ trợ `maxLength` và `validateAgainst()` (schema dạng mảng).
+- **Plugin cần cập nhật**: không.
+
 ## 0.5.170 — 2026-12-05 · Extension API 1.74.0 (không đổi)
 
 Sửa ba gap nhỏ do `vanishop-nextjs` phát hiện, Owner duyệt 2026-12-05.

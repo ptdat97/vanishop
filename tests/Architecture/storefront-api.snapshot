@@ -1,4 +1,4 @@
-Storefront API v1 — VaniShop 0.5.170
+Storefront API v1 — VaniShop 0.5.171
 GET /address/provinces security[]
   200
     $: object
@@ -5102,6 +5102,33 @@ GET /store security[none,customerBearer,firstPartySession]
     $.data.prices.visibility: string enum[public,members]
     $.data.theme: object
     $.data.theme.settings: object
+  429
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+GET /store/theme-settings/schema security[none,customerBearer,firstPartySession]
+  200
+    $: object
+    $.data: object
+    $.data.schema: object
+    $.data.schema.$schema: string
+    $.data.schema.additionalProperties: any
+    $.data.schema.properties: object
+    $.data.schema.properties{}: object
+    $.data.schema.properties{}.additionalProperties: any
+    $.data.schema.properties{}.properties: object
+    $.data.schema.properties{}.properties{}: object
+    $.data.schema.properties{}.required: array
+    $.data.schema.properties{}.required[]: string
+    $.data.schema.properties{}.title: string
+    $.data.schema.properties{}.type: any
+    $.data.schema.required: array
+    $.data.schema.required[]: string
+    $.data.schema.type: any
+    $.data.theme: string|null
   429
     $: object closed
     $.error: object closed

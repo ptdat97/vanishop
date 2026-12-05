@@ -17,7 +17,7 @@ use InvalidArgumentException;
  */
 final class JsonSchemaSubset
 {
-    private const KEYWORDS = ['$schema', '$id', 'title', 'description', 'type', 'required', 'properties', 'additionalProperties', 'items', 'enum', 'const', 'pattern', 'minimum', 'format', '$ref', 'anyOf'];
+    private const KEYWORDS = ['$schema', '$id', 'title', 'description', 'type', 'required', 'properties', 'additionalProperties', 'items', 'enum', 'const', 'pattern', 'minimum', 'maxLength', 'format', '$ref', 'anyOf'];
 
     /**
      * @return list<string> lỗi; rỗng = hợp lệ
@@ -26,6 +26,20 @@ final class JsonSchemaSubset
     {
         $errors = [];
         self::check($data, self::load($schemaFile), dirname($schemaFile), '$', $errors, $closed);
+
+        return $errors;
+    }
+
+    /**
+     * Kiểm theo schema dạng mảng (vd. schema do API trả về — `GET /store/theme-settings/schema`), không có `$ref` tương đối.
+     *
+     * @param  array<string, mixed>  $schema
+     * @return list<string> lỗi; rỗng = hợp lệ
+     */
+    public static function validateAgainst(mixed $data, array $schema): array
+    {
+        $errors = [];
+        self::check($data, $schema, sys_get_temp_dir(), '$', $errors, false);
 
         return $errors;
     }
@@ -93,6 +107,9 @@ final class JsonSchemaSubset
         }
         if (is_string($data) && ($schema['format'] ?? null) === 'date-time' && preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/', $data) !== 1) {
             $errors[] = "{$path}: '{$data}' không phải date-time RFC 3339";
+        }
+        if (is_string($data) && isset($schema['maxLength']) && mb_strlen($data) > $schema['maxLength']) {
+            $errors[] = "{$path}: dài hơn {$schema['maxLength']} ký tự";
         }
         if (is_int($data) && isset($schema['minimum']) && $data < $schema['minimum']) {
             $errors[] = "{$path}: {$data} < {$schema['minimum']}";
