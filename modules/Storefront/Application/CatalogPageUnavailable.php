@@ -7,7 +7,7 @@ namespace Modules\Storefront\Application;
 use Modules\Shared\Domain\BusinessRuleViolation;
 
 /**
- * Lỗi Storefront API khi trang catalog không mở được bằng slug yêu cầu ({@see MovedCatalogPages}). Mã ổn định:
+ * Lỗi Storefront API khi trang catalog không mở được bằng slug yêu cầu ({@see CatalogPageResolver}). Mã ổn định:
  * `storefront.slug_moved` (404, `details.slug` = slug hiện tại; client chuyển hướng 301) và
  * `storefront.product_discontinued` (410, `details.name`, `details.category_slug` để gợi ý qua `/products?category=`).
  */

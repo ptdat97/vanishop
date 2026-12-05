@@ -17,7 +17,6 @@ use Modules\Customer\Contracts\Requests\RegisterOtpRequest;
 use Modules\Customer\Contracts\Requests\RegisterRequest;
 use Modules\Customer\Contracts\Requests\ResetPasswordRequest;
 use Modules\Ordering\Contracts\CustomerOrders;
-use Modules\Ordering\Contracts\Data\OrderDetail;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\StoreClock;
 use Modules\Storefront\Application\NativeCustomerSignIn;
@@ -187,7 +186,7 @@ final class AccountController
 
         return view('theme::pages.account.dashboard', [
             'customer' => $customer,
-            'recentOrders' => $this->summaries($this->orders->ofCustomer($customer->id, 1, 5)['data']),
+            'recentOrders' => array_map($this->presenter->summary(...), $this->orders->ofCustomer($customer->id, 1, 5)['data']),
         ]);
     }
 
@@ -198,7 +197,7 @@ final class AccountController
         $result = $this->orders->ofCustomer($customer->id, $page, 10);
 
         return view('theme::pages.account.orders', [
-            'orders' => $this->summaries($result['data']),
+            'orders' => array_map($this->presenter->summary(...), $result['data']),
             'page' => $page,
             'pages' => (int) ceil($result['total'] / 10),
         ]);
@@ -232,18 +231,6 @@ final class AccountController
         $customer = $this->required($request);
 
         return view('theme::pages.account.addresses', ['addresses' => $this->sessions->addresses($customer->id)]);
-    }
-
-    /**
-     * @param  list<OrderDetail>  $orders
-     * @return list<array<string, mixed>>
-     */
-    private function summaries(array $orders): array
-    {
-        return array_map(fn (OrderDetail $order): array => [
-            'id' => $order->publicId, 'number' => $order->number, 'placed_at' => $order->placedAt, 'placed_at_label' => StoreClock::format($order->placedAt),
-            'status' => $order->customerStatus['label'], 'total' => $this->presenter->present($order)['total'],
-        ], $orders);
     }
 
     private function signedIn(Request $request, string $token, int $customerId): RedirectResponse|JsonResponse

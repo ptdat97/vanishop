@@ -10,13 +10,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Modules\Catalog\Contracts\CatalogReader;
 use Modules\Catalog\Contracts\CollectionPages;
-use Modules\Catalog\Contracts\Data\ProductFilters;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Storefront\Application\BrandIndex;
-use Modules\Storefront\Application\Builder\BuilderEngine;
-use Modules\Storefront\Application\MovedCatalogPages;
-use Modules\Storefront\Application\PageBlocks;
+use Modules\Storefront\Application\CatalogPageResolver;
+use Modules\Storefront\Application\CatalogScreens;
 use Modules\Storefront\Application\ProductViews;
 use Modules\Storefront\Application\Seo\PageAlternates;
 use Modules\Storefront\Application\Seo\SeoPresenter;
@@ -31,44 +29,19 @@ final class CatalogController
     public function __construct(
         private readonly CatalogReader $catalog,
         private readonly ProductViews $products,
-        private readonly MovedCatalogPages $moved,
+        private readonly CatalogPageResolver $pages,
     ) {}
 
-    public function categories(BuilderEngine $builder, PageBlocks $pageBlocks): View
+    public function categories(CatalogScreens $screens): View
     {
-        $locale = App::getLocale();
-        $categoryTree = $this->catalog->categoryTree($locale);
-        $categories = [];
-        $flatten = function (array $nodes, ?string $parentName = null) use (&$flatten, &$categories): void {
-            foreach ($nodes as $node) {
-                $categories[] = [
-                    'slug' => (string) $node['slug'],
-                    'name' => (string) $node['name'],
-                    'parent_name' => $parentName,
-                    'image_url' => $node['image_url'] ?? null,
-                ];
-                $flatten((array) ($node['children'] ?? []), (string) $node['name']);
-            }
-        };
-        $flatten($categoryTree);
-
-        $heroBlock = collect($builder->blocks() ?? [])->firstWhere('type', 'hero');
-        $banner = $heroBlock === null ? [] : ($pageBlocks->resolve([$heroBlock])[0]['data'] ?? []);
-        $now = now()->getTimestamp();
-
-        return view('theme::pages.categories', [
-            'categories' => $categories,
-            'bannerImage' => $banner['imageUrl'] ?? null,
-            'bannerImageSrcset' => $banner['imageSrcset'] ?? null,
-            'suggestedProducts' => $this->products->listing(new ProductFilters(now: $now, perPage: 8), $locale, $now)['items'],
-        ]);
+        return view('theme::pages.categories', $screens->categoriesIndex(App::getLocale(), now()->getTimestamp()));
     }
 
     public function category(ProductListRequest $request, string $slug, PageSeo $seo): View|RedirectResponse
     {
-        $category = $this->catalog->category($slug, App::getLocale());
-        if ($category === null) {
-            return $this->movedSlug($this->moved->category($slug, App::getLocale()), 'storefront.category', $request);
+        $found = $this->pages->category($slug, App::getLocale());
+        if (($category = $found->data) === null) {
+            return $this->movedSlug($found->movedTo, 'storefront.category', $request);
         }
         if ($category['slug'] !== $slug) {
             return redirect()->to(LocalizedUrls::route('storefront.category', [$category['slug'], ...$request->query()]), 301);
@@ -114,9 +87,9 @@ final class CatalogController
 
     public function brand(ProductListRequest $request, string $slug, PageSeo $seo): View|RedirectResponse
     {
-        $brand = $this->catalog->brand($slug);
-        if ($brand === null) {
-            return $this->movedSlug($this->moved->brand($slug, App::getLocale()), 'storefront.brand', $request);
+        $found = $this->pages->brand($slug, App::getLocale());
+        if (($brand = $found->data) === null) {
+            return $this->movedSlug($found->movedTo, 'storefront.brand', $request);
         }
         // Thương hiệu một slug cho mọi ngôn ngữ: canonical là URL thương hiệu, không kèm bộ lọc/sắp xếp.
         $seo->alternates(PageAlternates::forSlugs('storefront.brand', array_fill_keys(StoreLocale::supported(), $slug)), StoreLocale::supported());
@@ -146,7 +119,7 @@ final class CatalogController
         ];
     }
 
-    /** Slug đã đổi ở Admin ({@see MovedCatalogPages}): link cũ → 301 sang slug mới (giữ query: bộ lọc, trang); không thì 404. */
+    /** Slug đã đổi ở Admin ({@see CatalogPageResolver}): link cũ → 301 sang slug mới (giữ query: bộ lọc, trang); không thì 404. */
     private function movedSlug(?string $current, string $route, Request $request): RedirectResponse
     {
         abort_if($current === null, 404);

@@ -14,6 +14,7 @@ use Modules\Returns\Contracts\Data\ReturnView;
 use Modules\Returns\Contracts\Returns;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\MoneyFormatter;
+use Modules\Shared\Support\StoreClock;
 
 final class OrderPresenter
 {
@@ -38,6 +39,23 @@ final class OrderPresenter
         $payment = $this->payments->latestForOrder($order->id);
 
         return [...$this->present($order), 'payment' => $payment === null ? null : $this->paymentPresenter->present($payment)];
+    }
+
+    /**
+     * Dòng danh sách đơn của trang tài khoản Blade (0.5.167): phép chiếu của {@see self::present()} — cùng số đơn,
+     * trạng thái (`status.label`), tổng như `GET /me/orders` — kèm ngày đặt định dạng giờ cửa hàng.
+     *
+     * @return array{id: string, number: string, placed_at: mixed, placed_at_label: string, status: mixed, total: mixed}
+     */
+    public function summary(OrderDetail $order): array
+    {
+        $presented = $this->present($order);
+
+        return [
+            'id' => $presented['id'], 'number' => $presented['number'], 'placed_at' => $presented['placed_at'],
+            'placed_at_label' => StoreClock::format($presented['placed_at']), 'status' => $presented['status']['label'] ?? null,
+            'total' => $presented['total'],
+        ];
     }
 
     /**

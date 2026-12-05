@@ -9,38 +9,32 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\App;
-use Modules\Catalog\Contracts\Data\ProductFilters;
 use Modules\Shared\Support\LocalizedUrls;
-use Modules\Storefront\Application\MovedCatalogPages;
-use Modules\Storefront\Application\ProductViews;
+use Modules\Storefront\Application\CatalogPageResolver;
+use Modules\Storefront\Application\CatalogScreens;
 use Modules\Storefront\Application\Seo\PageAlternates;
 use Modules\Storefront\Contracts\PageSeo;
 use Modules\Storefront\View\ProductPage;
 
 final class ProductController
 {
-    public function show(Request $request, string $slug, ProductViews $products, PageSeo $seo, ProductPage $page, MovedCatalogPages $moved): View|RedirectResponse|Response
+    public function show(Request $request, string $slug, PageSeo $seo, ProductPage $page, CatalogPageResolver $pages, CatalogScreens $screens): View|RedirectResponse|Response
     {
         $locale = App::getLocale();
         $now = now()->getTimestamp();
-        $product = $products->detail($slug, $locale, $now);
+        $found = $pages->product($slug, $locale, $now);
+        // Slug đã đổi ở Admin: link cũ → 301 sang slug mới (giữ query, vd. ?sku=).
+        if ($found->movedTo !== null) {
+            return redirect()->to(LocalizedUrls::route('storefront.product', [$found->movedTo, ...$request->query()]), 301);
+        }
+        $product = $found->data;
         if ($product === null) {
-            // Slug đã đổi ở Admin: link cũ → 301 sang slug mới (giữ query, vd. ?sku=), nếu sản phẩm còn hiển thị.
-            $current = $moved->product($slug, $locale, $now);
-            if ($current !== null) {
-                return redirect()->to(LocalizedUrls::route('storefront.product', [$current, ...$request->query()]), 301);
-            }
-
             // Ngừng bán (lưu trữ) → 410 (Google gỡ nhanh khỏi kết quả) + gợi ý cùng danh mục để khách mua tiếp (L44).
-            $gone = $moved->discontinuedProduct($slug, $locale);
+            $gone = $found->discontinued;
             abort_if($gone === null, 404);
             $seo->noindex();
 
-            return response()->view('theme::pages.product-gone', [
-                'name' => $gone['name'],
-                'categoryUrl' => $gone['category_slug'] === null ? null : LocalizedUrls::route('storefront.category', $gone['category_slug']),
-                'suggestedProducts' => $products->listing(new ProductFilters(now: $now, categorySlug: $gone['category_slug'], perPage: 8), $locale, $now)['items'],
-            ], 410);
+            return response()->view('theme::pages.product-gone', $screens->discontinued($gone, $locale, $now), 410);
         }
         // Trang ngôn ngữ khác mở bằng slug gốc trong khi sản phẩm có slug riêng → 301 sang URL chính (ADR-038 §4).
         if ($product['slug'] !== $slug) {

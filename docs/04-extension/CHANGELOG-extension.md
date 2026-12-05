@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.167 — 2026-12-05 · Extension API 1.74.0 (không đổi)
+
+API-first, một nguồn sự thật (đợt 2 đánh giá `modules/Storefront`): gom phần Blade và API còn tính riêng. Không đổi hợp đồng Storefront API.
+
+- Mới `Storefront\Application\CatalogPageResolver` (thay `MovedCatalogPages`) → `CatalogPage` (có trang / `movedTo` / `discontinued` / không có): controller sản phẩm, danh mục, thương hiệu của Blade và API chỉ ánh xạ kết quả sang HTTP (Blade 301/410/404; API `CatalogPage::orFail()` → `storefront.slug_moved`, `storefront.product_discontinued`, 404). Trước đây mỗi controller tự tra slug cũ/ngừng bán.
+- Mới `Storefront\Application\CatalogScreens`: trang chủ chưa cấu hình khối, trang tất cả danh mục (banner từ khối `hero`, gợi ý), trang sản phẩm ngừng bán — trước ghép trong controller web. Cách ghép tương ứng từ API ghi ở api.md §3 "Màn hình ghép". Biến view của theme không đổi.
+- `OrderPresenter::summary()` thay `AccountController::summaries()` (dòng danh sách đơn trang tài khoản = phép chiếu của đơn trong API).
+- **Plugin cần cập nhật**: không.
+
 ## 0.5.166 — 2026-12-05 · Extension API 1.74.0 (không đổi)
 
 API-first, một nguồn sự thật (đợt 1 đánh giá `modules/Storefront`): dữ liệu màn hình trước đây chỉ Blade có (tính trong controller web) chuyển vào presenter dùng chung và lộ qua Storefront API. Owner duyệt 2026-12-05.
