@@ -14,6 +14,9 @@ use Tests\Support\JsonSchemaSubset;
  * mô tả các route `/api/storefront/v1/x/<slug>/…` trong `openapi.json` ở thư mục plugin (OpenAPI 3.1, schema theo tập
  * từ khoá của `Tests\Support\JsonSchemaSubset`, `$ref` tương đối với file đó). Lỗi luôn theo `error.v1` của Core.
  *
+ * Response kiểm ở chế độ đóng (0.5.159): object có `properties` mà không khai `additionalProperties` thì trường ngoài
+ * `properties` là lỗi.
+ *
  * Trong test của plugin:
  *   StorefrontApiContract::assertRoutesDocumented($pluginDir);          // route ↔ openapi.json
  *   StorefrontApiContract::assertResponse($response, $pluginDir, '/items', 'GET');   // response thật ↔ schema
@@ -96,7 +99,8 @@ final class StorefrontApiContract
 
             return $response;
         }
-        $errors = JsonSchemaSubset::validate($response->json(), $schema);
+        // Chế độ đóng (G26, 0.5.159): trường response mà schema không mô tả là lỗi, như StorefrontApiContractTest của Core.
+        $errors = JsonSchemaSubset::validate($response->json(), $schema, closed: true);
         Assert::assertSame([], $errors, "{$method} {$path} {$status}: ".implode('; ', $errors));
 
         return $response;

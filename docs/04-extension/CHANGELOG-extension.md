@@ -6,6 +6,17 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.159 — 2026-12-05 · Extension API 1.72.0
+
+Plugin khai báo được trường checkout cho mọi storefront (gap G25), và hợp đồng Storefront API của plugin kiểm ở chế độ đóng (gap G26). Hai gap do `vanishop-nextjs` phát hiện, Owner duyệt 2026-12-05.
+
+- Mới: `PluginServiceProvider::checkoutFields(list<FieldDefinition>)` — trường khách nhập ở checkout (kiểu string, text, int, bool, select, date; tối đa 20, khoá không trùng). Giá trị gửi trong `extra[<plugin id>][<khoá>]`.
+- Mới: `PluginDirectory::checkoutFields()` (chỉ đọc, plugin đang bật). Ghi nhận ở `Modules\Extension\Application\Checkout\CheckoutFieldRegistry`.
+- Checkout: `ExtraFieldsValidator` (Core, tag `vani.checkout.validators`) kiểm trường đã khai theo `FieldDefinition::rules()` → `checkout.invalid`, `field` = `extra.<plugin id>.<khoá>`, mã `extra_invalid`. Khoá không khai báo vẫn chuyển tiếp như trước.
+- Storefront API: `quote` thêm `extra_fields[{plugin, key, label, type, required, max, options[{value, label}], help}]` (bắt buộc, `[]` khi không có). Trang checkout Blade dựng ô nhập từ cùng khai báo (partial `theme::partials.checkout-extra-fields`, sau slot `address_after`); lỗi gắn đúng ô.
+- `Modules\Extension\Testing\StorefrontApiContract::assertResponse()` kiểm ở chế độ đóng: trường response không có trong schema của plugin là lỗi.
+- **Plugin cần cập nhật**: plugin có `openapi.json` mà schema thiếu trường thì test đỏ (đợt này: `vani.coupon-code` 0.1.7 thêm `discount.currency` vào `wallet.json`; `vani.cms` 1.9.10 thêm `cover_srcset`, `cover_width`, `cover_height` vào `post.json`, `posts.json`). Plugin đang thêm ô nhập checkout bằng slot nên chuyển sang `checkoutFields()` (hiện không có).
+
 ## 0.5.158 — 2026-12-05 · Extension API 1.71.0
 
 Storefront ngoài hiển thị được hướng dẫn thanh toán có nhãn đúng ngôn ngữ (gap G24 do `vanishop-nextjs` phát hiện, Owner duyệt 2026-12-05). Trước đây chỉ Blade dịch được khoá, và khoá của VietQR (`bank_id`, `content`) không có bản dịch nên trang đơn Blade hiện nguyên khoá dịch.

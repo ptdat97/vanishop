@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Contracts\Customers;
+use Modules\Extension\Application\Checkout\CheckoutFieldRegistry;
+use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Extension\Facades\Hook;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Ordering\Events\OrderPlaced;
@@ -247,4 +249,39 @@ it('lỗi sau khi đã giữ hàng (listener vani.order.after_create hỏng) →
         ->and($reserved($this->s))->toBe(2)
         ->and($reserved($this->m))->toBe(1);
     ($this->place)(C::orderPayload(['expected_total' => $total]), 'order-key-0002')->assertStatus(409)->assertJsonPath('error.code', 'cart.closed');
+});
+
+it('G25: plugin khai báo trường checkout → quote trả extra_fields, đặt hàng kiểm theo khai báo, Blade dựng ô nhập', function () {
+    // Plugin hệ thống đang bật trong test; plugin chưa bật không có trường.
+    app(CheckoutFieldRegistry::class)->register('vani.shipping-flat-rate', [
+        FieldDefinition::string('gift_message', 'Lời nhắn quà tặng', required: true, max: 20),
+        FieldDefinition::select('wrap', 'Gói quà', ['box' => 'Hộp', 'bag' => 'Túi']),
+    ]);
+    app(CheckoutFieldRegistry::class)->register('acme.disabled', [FieldDefinition::bool('x', 'X')]);
+    ($this->add)($this->s, 1);
+
+    $quote = ($this->quote)(['shipping_address' => C::orderPayload()['shipping_address'], 'shipping_method' => C::orderPayload()['shipping_method']])->assertOk();
+    expect($quote->json('data.extra_fields'))->toBe([
+        ['plugin' => 'vani.shipping-flat-rate', 'key' => 'gift_message', 'label' => 'Lời nhắn quà tặng', 'type' => 'string', 'required' => true, 'max' => 20, 'options' => null, 'help' => null],
+        ['plugin' => 'vani.shipping-flat-rate', 'key' => 'wrap', 'label' => 'Gói quà', 'type' => 'select', 'required' => false, 'max' => null, 'options' => [['value' => 'box', 'label' => 'Hộp'], ['value' => 'bag', 'label' => 'Túi']], 'help' => null],
+    ]);
+    $total = $quote->json('data.total.amount');
+
+    $issues = ($this->place)(C::orderPayload(['expected_total' => $total, 'extra' => ['vani.shipping-flat-rate' => ['wrap' => 'giay']]]))
+        ->assertStatus(422)->assertJsonPath('error.code', 'checkout.invalid')->json('error.details.issues');
+    expect(array_column($issues, 'field'))->toBe(['extra.vani.shipping-flat-rate.gift_message', 'extra.vani.shipping-flat-rate.wrap']);
+
+    ($this->place)(C::orderPayload(['expected_total' => $total, 'extra' => ['vani.shipping-flat-rate' => ['gift_message' => 'Chúc mừng', 'wrap' => 'box']]]), 'order-key-0002')->assertCreated();
+});
+
+it('G25: trang checkout Blade dựng ô nhập từ cùng khai báo, lỗi gắn đúng ô', function () {
+    app(CheckoutFieldRegistry::class)->register('vani.shipping-flat-rate', [FieldDefinition::string('gift_message', 'Lời nhắn quà tặng', required: true)]);
+    $this->post('/gio-hang', ['variant_id' => $this->s->id, 'quantity' => 1]);
+
+    $this->get('/thanh-toan')->assertOk()
+        ->assertSee('name="extra[vani.shipping-flat-rate][gift_message]"', false)
+        ->assertSee('Lời nhắn quà tặng');
+
+    $this->post('/thanh-toan', [...C::orderPayload(), 'expected_total' => 1, 'idempotency_key' => 'blade-extra-0001', 'extra' => ['vani.shipping-flat-rate' => ['gift_message' => '']]])
+        ->assertSessionHasErrors('extra.vani.shipping-flat-rate.gift_message');
 });

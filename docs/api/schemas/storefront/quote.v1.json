@@ -15,7 +15,8 @@
         "discount",
         "shipping_fee",
         "tax_included",
-        "total"
+        "total",
+        "extra_fields"
     ],
     "properties": {
         "currency": {
@@ -409,6 +410,83 @@
                 },
                 "formatted": {
                     "type": "string"
+                }
+            }
+        },
+        "extra_fields": {
+            "type": "array",
+            "description": "Trường plugin cần khách nhập (0.5.159, G25): gửi giá trị trong `extra[<plugin>][<key>]` khi đặt hàng; Core kiểm theo khai báo (`checkout.invalid`, `field` = `extra.<plugin>.<key>`). Nhãn theo ngôn ngữ của request.",
+            "items": {
+                "type": "object",
+                "required": [
+                    "plugin",
+                    "key",
+                    "label",
+                    "type",
+                    "required",
+                    "max",
+                    "options",
+                    "help"
+                ],
+                "properties": {
+                    "plugin": {
+                        "type": "string"
+                    },
+                    "key": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "string",
+                            "text",
+                            "int",
+                            "bool",
+                            "select",
+                            "date"
+                        ]
+                    },
+                    "required": {
+                        "type": "boolean"
+                    },
+                    "max": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Độ dài tối đa (string/text)."
+                    },
+                    "options": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "description": "Lựa chọn (select).",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "value",
+                                "label"
+                            ],
+                            "properties": {
+                                "value": {
+                                    "type": "string"
+                                },
+                                "label": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "help": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
                 }
             }
         }

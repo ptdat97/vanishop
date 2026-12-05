@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Extension\Contracts;
 
+use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Extension\Contracts\Data\PluginInfo;
 
 /**
@@ -32,4 +33,11 @@ interface PluginDirectory
      * @return array<string, array<string, mixed>> plugin id → khoá → giá trị hiện hành
      */
     public function storefrontFeatures(): array;
+
+    /**
+     * Trường checkout do plugin đang bật khai báo (`PluginServiceProvider::checkoutFields()`, G25, 0.5.159).
+     *
+     * @return array<string, list<FieldDefinition>> plugin id → trường, theo thứ tự khai báo
+     */
+    public function checkoutFields(): array;
 }

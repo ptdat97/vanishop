@@ -9,13 +9,15 @@ use Modules\Checkout\Contracts\Data\CheckoutQuote;
 use Modules\Checkout\Contracts\Data\PlaceOrderResult;
 use Modules\Checkout\Contracts\Data\ShippingOption;
 use Modules\Checkout\Contracts\Data\TotalsLine;
+use Modules\Extension\Contracts\Data\FieldDefinition;
+use Modules\Extension\Contracts\PluginDirectory;
 use Modules\Promotion\Contracts\Data\VoucherRejection;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\MoneyFormatter;
 
 final class CheckoutPresenter
 {
-    public function __construct(private readonly MoneyFormatter $money, private readonly PaymentPresenter $payments) {}
+    public function __construct(private readonly MoneyFormatter $money, private readonly PaymentPresenter $payments, private readonly PluginDirectory $plugins) {}
 
     /**
      * Phản hồi đặt hàng: tiền theo quy ước chung {amount, currency, formatted} (G22), khoản thanh toán theo `payment.v1`.
@@ -70,7 +72,42 @@ final class CheckoutPresenter
             'shipping_fee' => $this->money->toArray($totals->shippingFee()),
             'tax_included' => $this->money->toArray($totals->tax),
             'total' => $this->money->toArray($totals->grandTotal),
+            'extra_fields' => $this->extraFields(),
         ];
+    }
+
+    /**
+     * Trường plugin cần khách nhập (G25): gửi giá trị trong `extra[plugin][key]`. Nhãn theo ngôn ngữ của request.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function extraFields(): array
+    {
+        $fields = [];
+        foreach ($this->plugins->checkoutFields() as $pluginId => $definitions) {
+            foreach ($definitions as $field) {
+                $fields[] = [
+                    'plugin' => $pluginId,
+                    'key' => $field->key,
+                    'label' => (string) __($field->label),
+                    'type' => $field->type,
+                    'required' => $field->required,
+                    'max' => in_array($field->type, ['string', 'text'], true) ? $field->max : null,
+                    'options' => $field->type === 'select' ? $this->options($field) : null,
+                    'help' => $field->help === null ? null : (string) __($field->help),
+                ];
+            }
+        }
+
+        return $fields;
+    }
+
+    /**
+     * @return list<array{value: string, label: string}>
+     */
+    private function options(FieldDefinition $field): array
+    {
+        return array_map(fn (int|string $value, string $label): array => ['value' => (string) $value, 'label' => (string) __($label)], array_keys($field->options), $field->options);
     }
 
     /**

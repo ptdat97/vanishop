@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Extension\Application\Plugins;
 
 use Illuminate\Support\Facades\App;
+use Modules\Extension\Application\Checkout\CheckoutFieldRegistry;
 use Modules\Extension\Application\Storefront\StorefrontFeatureRegistry;
 use Modules\Extension\Contracts\Data\PluginInfo;
 use Modules\Extension\Contracts\PluginDirectory;
@@ -21,6 +22,7 @@ final class PluginDirectoryService implements PluginDirectory
         private readonly PluginAssets $assets,
         private readonly StorefrontFeatureRegistry $storefront,
         private readonly Settings $settings,
+        private readonly CheckoutFieldRegistry $checkoutFields,
     ) {}
 
     public function find(string $pluginId): ?PluginInfo
@@ -63,5 +65,13 @@ final class PluginDirectoryService implements PluginDirectory
         ksort($features);
 
         return $features;
+    }
+
+    public function checkoutFields(): array
+    {
+        $fields = array_filter($this->checkoutFields->all(), fn (string $pluginId): bool => $this->activation->isActive($pluginId), ARRAY_FILTER_USE_KEY);
+        ksort($fields);
+
+        return $fields;
     }
 }

@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Schema;
 use Modules\Extension\Application\Admin\AdminExtensions;
 use Modules\Extension\Application\Admin\AdminMenuRegistry;
 use Modules\Extension\Application\Admin\Reports;
+use Modules\Extension\Application\Checkout\CheckoutFieldRegistry;
 use Modules\Extension\Application\Flows\FlowRegistry;
 use Modules\Extension\Application\Hooks\CallerPlugin;
 use Modules\Extension\Application\Hooks\HookManager;
@@ -125,6 +126,7 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
         $this->app->singleton(Flows::class, FlowRegistry::class);
         $this->app->singleton(PluginEventListeners::class);
         $this->app->singleton(StorefrontFeatureRegistry::class);
+        $this->app->singleton(CheckoutFieldRegistry::class);
         $this->app->singleton(AccountPages::class, fn (Application $app): AccountPages => new AccountPageRegistry(fn (): PluginActivation => $app->make(PluginActivation::class)));
         $this->app->singleton(CallerPlugin::class);
         $this->app->singleton(AdminExtensions::class, fn (Application $app): AdminExtensions => new AdminExtensions(fn (): PluginActivation => $app->make(PluginActivation::class), $app->make(PluginBreaker::class)));

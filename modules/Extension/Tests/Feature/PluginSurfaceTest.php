@@ -1,10 +1,12 @@
 <?php
 
 use Illuminate\Support\Facades\File;
+use Modules\Extension\Application\Checkout\CheckoutFieldRegistry;
 use Modules\Extension\Application\Hooks\HookRegistry;
 use Modules\Extension\Application\Plugins\PluginDoctor;
 use Modules\Extension\Application\Plugins\PluginLoader;
 use Modules\Extension\Application\Plugins\PluginManager;
+use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Extension\Contracts\Data\HealthStatus;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\PluginHealthCheck;
@@ -108,4 +110,10 @@ it('G19: GET /store → plugins chỉ gồm plugin đang bật có mặt trên s
 
     app(PluginManager::class)->disable('fixture.storefront');
     expect($this->getJson('/api/storefront/v1/store')->json('data.plugins'))->toBe([]);
+});
+
+it('G25: trường checkout chỉ nhận kiểu nhập được, khoá không trùng', function () {
+    $registry = new CheckoutFieldRegistry;
+    expect(fn () => $registry->register('acme.x', [FieldDefinition::media('logo', 'Logo')]))->toThrow(InvalidArgumentException::class)
+        ->and(fn () => $registry->register('acme.x', [FieldDefinition::string('a', 'A'), FieldDefinition::bool('a', 'A')]))->toThrow(InvalidArgumentException::class);
 });

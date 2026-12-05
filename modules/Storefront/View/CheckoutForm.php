@@ -117,7 +117,7 @@ final class CheckoutForm
         }
         $summary = [];
         foreach ($errors->getMessages() as $field => $messages) {
-            $summary[] = ['message' => (string) ($messages[0] ?? ''), 'target' => self::FIELD_IDS[$field] ?? null];
+            $summary[] = ['message' => (string) ($messages[0] ?? ''), 'target' => self::FIELD_IDS[$field] ?? (str_starts_with($field, 'extra.') ? $field : null)];
         }
         // Lỗi chung lên đầu: thường là lý do quan trọng nhất (tổng đã đổi, hết hàng…).
         usort($summary, fn (array $a, array $b): int => ($a['target'] === null ? 0 : 1) <=> ($b['target'] === null ? 0 : 1));

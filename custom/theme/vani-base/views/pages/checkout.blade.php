@@ -95,6 +95,7 @@
                 @endif
             </fieldset>
             <x-vani::hook-slot name="vani.storefront.checkout.address_after" :args="[$quote]" />
+            @include('theme::partials.checkout-extra-fields')
 
             @include('theme::partials.checkout-shipping')
             <x-vani::hook-slot name="vani.storefront.checkout.after_shipping" :args="[$quote]" />

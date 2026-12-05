@@ -13,6 +13,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\View\FileViewFinder;
 use InvalidArgumentException;
 use Modules\Extension\Application\Admin\AdminExtensions;
+use Modules\Extension\Application\Checkout\CheckoutFieldRegistry;
 use Modules\Extension\Application\Hooks\HookManager;
 use Modules\Extension\Application\Hooks\HookRegistry;
 use Modules\Extension\Application\Plugins\PluginActivation;
@@ -169,6 +170,21 @@ abstract class PluginServiceProvider extends ServiceProvider
     protected function storefrontSettings(array $keys): void
     {
         $this->app->make(StorefrontFeatureRegistry::class)->publish($this->pluginId(), $keys);
+    }
+
+    /**
+     * Trường khách nhập ở checkout (G25, 0.5.159): giá trị gửi trong `extra[<plugin id>][<khoá>]` (form Blade và Storefront
+     * API). Core kiểm theo `FieldDefinition::rules()` khi đặt hàng (lỗi `checkout.invalid`, `field` = `extra.<plugin id>.<khoá>`),
+     * `POST /checkout/{cart}/quote` trả `extra_fields` và trang checkout Blade dựng ô nhập — plugin không cần slot riêng.
+     * Kiểu: string, text, int, bool, select, date; tối đa 20 trường. Lưu giá trị vào đơn bằng hook `vani.order.before_create`.
+     * Chỉ có hiệu lực khi plugin đang bật.
+     *
+     * @param  list<FieldDefinition>  $fields
+     */
+    protected function checkoutFields(array $fields): void
+    {
+        $this->app->make(CheckoutFieldRegistry::class)->register($this->pluginId(), $fields);
+        $this->app->make(StorefrontFeatureRegistry::class)->mark($this->pluginId());
     }
 
     /**

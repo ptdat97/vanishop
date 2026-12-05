@@ -19,6 +19,7 @@ use Modules\Checkout\Application\Tax\ConfiguredTaxCalculator;
 use Modules\Checkout\Application\Tax\NoTax;
 use Modules\Checkout\Application\TotalsPipeline;
 use Modules\Checkout\Application\Validators\CoreCheckoutValidator;
+use Modules\Checkout\Application\Validators\ExtraFieldsValidator;
 use Modules\Checkout\Contracts\Checkout;
 use Modules\Checkout\Contracts\CheckoutValidator;
 use Modules\Checkout\Contracts\ReplacementOrders;
@@ -49,7 +50,7 @@ final class CheckoutServiceProvider extends ModuleServiceProvider
         $this->app->bind(ReplacementOrders::class, ReplacementOrderService::class);
 
         $this->app->make(Extensions::class)->tag([SubtotalCalculator::class, PromotionCalculator::class, ShippingCalculator::class, TaxStage::class, GuardCalculator::class], TotalsCalculator::TAG);
-        $this->app->make(Extensions::class)->tag([CoreCheckoutValidator::class], CheckoutValidator::TAG);
+        $this->app->make(Extensions::class)->tag([CoreCheckoutValidator::class, ExtraFieldsValidator::class], CheckoutValidator::TAG);
 
         // Phí giao và thuế theo thị trường là plugin hệ thống (vani.shipping-flat-rate, vani.tax-vn-vat — ADR-029);
         // Core chỉ giữ `none` (không thuế) làm dự phòng trung lập.
