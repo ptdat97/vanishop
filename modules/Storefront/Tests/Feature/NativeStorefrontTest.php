@@ -474,25 +474,34 @@ it('sitemap quá 1 giờ: lượt đó vẫn trả bản cũ (không dựng lạ
     $this->get('/sitemap.xml')->assertOk()->assertSee('ao-moi-ve');
 });
 
-it('PDP có ảnh đầu ưu tiên và ảnh sau tải lười, liên kết phóng to và dữ liệu ảnh theo biến thể', function () {
+it('PDP có ảnh đầu ưu tiên và ảnh sau tải lười, PhotoSwipe mở ảnh gốc theo SKU', function () {
     Storage::fake('public');
     $productColor = $this->s; // ảnh theo SKU (ADR-045)
     app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(VariantImages::class)->addFiles($this->product, $productColor, [
-        UploadedFile::fake()->image('truoc.jpg', 300, 400),
+        UploadedFile::fake()->image('truoc.jpg', 2400, 2000),
         UploadedFile::fake()->image('sau.jpg', 310, 410),
     ]));
-    $urls = $productColor->gallery()->with('media')->orderBy('position')->get()->map(fn (mixed $image) => $image->media->url(800))->all();
+    $media = $productColor->gallery()->with('media')->get()->pluck('media');
+    $urls = $media->map(fn (mixed $image) => $image->url(800, 'product'))->all();
+    $original = $media[0]->url();
+    expect($original)->not->toBe($urls[0]);
 
     $html = $this->get("/san-pham/{$this->product->slug}?sku={$productColor->sku}")->assertOk()
         ->assertSee('data-gallery-main src="'.e($urls[0]).'"', false)
-        ->assertSee('data-gallery-thumb data-index="1"', false)
         ->getContent();
-    expect(substr_count($html, 'data-gallery-thumb '))->toBe(2)
-        ->and(substr_count($html, 'data-gallery-slide '))->toBe(2)
+    $document = new DOMDocument;
+    @$document->loadHTML($html);
+    $dom = new DOMXPath($document);
+    $zoom = $dom->query('//a[img[@data-gallery-main]]')->item(0);
+
+    expect($dom->query('//*[@data-gallery-thumb]')->length)->toBe(2)
+        ->and($dom->query('//*[@data-gallery-slide]')->length)->toBe(2)
+        ->and($zoom->getAttribute('href'))->toBe($original)
+        ->and($zoom->getAttribute('data-pswp-width'))->toBe('2400')
+        ->and($zoom->getAttribute('data-pswp-height'))->toBe('2000')
         ->and($html)->not->toContain('data-images=')
         ->and($html)->toContain('"images":[0,1]')
         ->toContain('data-gallery-image src="'.e($urls[1]).'"')
-        ->toContain('data-pswp-width=')
         // Chỉ ảnh đầu ưu tiên cao; HTML render sẵn dải cuộn và liên kết mở ảnh lớn.
         ->and(substr_count($html, 'fetchpriority="high"'))->toBe(1);
 });

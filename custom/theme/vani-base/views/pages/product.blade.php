@@ -35,6 +35,7 @@
                                     <video src="{{ $slide['url'] }}" @if ($slide['poster']) poster="{{ $slide['poster'] }}" @endif controls playsinline muted preload="{{ $slide['main'] ? 'metadata' : 'none' }}"
                                            aria-label="{{ $slide['alt'] }}" class="h-full w-full bg-black object-contain" data-gallery-video></video>
                                 @else
+                                {{-- PhotoSwipe dùng URL và kích thước ảnh gốc từ ProductPage. --}}
                                 <a href="{{ $slide['zoom']['url'] }}" data-pswp-width="{{ $slide['zoom']['width'] }}" data-pswp-height="{{ $slide['zoom']['height'] }}" target="_blank" rel="noopener" class="block h-full cursor-zoom-in"
                                    aria-label="{{ $slide['zoom_label'] }}">
                                     <img {{ $slide['main'] ? 'data-gallery-main' : 'data-gallery-image' }} src="{{ $slide['url'] }}" alt="{{ $slide['alt'] }}" width="{{ $slide['width'] }}" height="{{ $slide['height'] }}"

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Storefront\View;
 
+use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Storefront\Application\Seo\SeoPresenter;
 
@@ -21,7 +22,10 @@ final class ProductPage
     /** `sizes` của ảnh gallery theo bố cục 2 cột của PDP (khung 1152px). */
     private const string GALLERY_SIZES = '(min-width: 1152px) 560px, (min-width: 768px) 50vw, 100vw';
 
-    public function __construct(private readonly MediaUrls $media) {}
+    public function __construct(
+        private readonly MediaUrls $media,
+        private readonly MediaDirectory $mediaDirectory,
+    ) {}
 
     /**
      * @param  array<string, mixed>  $product
@@ -46,7 +50,7 @@ final class ProductPage
         return [
             'meta' => SeoPresenter::productMeta($product),
             'crumbs' => SeoPresenter::productCrumbs($product),
-            'gallery' => self::gallery(
+            'gallery' => $this->gallery(
                 $product,
                 $ratioW,
                 $ratioH,
@@ -64,15 +68,24 @@ final class ProductPage
      * @param  list<int>  $visible
      * @return array{aspect: string, label: string, slides: list<array<string, mixed>>, thumbs: list<array<string, mixed>>, navigation: bool, visible_count: int, placeholder: string|null}
      */
-    private static function gallery(array $product, int $ratioW, int $ratioH, array $visible, ?string $placeholder): array
+    private function gallery(array $product, int $ratioW, int $ratioH, array $visible, ?string $placeholder): array
     {
         $name = (string) $product['name'];
         $images = array_values((array) ($product['media']['gallery'] ?? []));
+        $imageIds = array_column(array_filter($images, static fn (array $image): bool => ($image['kind'] ?? 'image') !== 'video'), 'id');
+        $originals = $this->mediaDirectory->find($imageIds);
         $height = fn (int $width): int => (int) round($width * $ratioH / $ratioW);
         $first = $visible === [] ? null : min($visible);
 
-        $slides = array_map(function (int $index, array $image) use ($name, $height, $first, $visible): array {
-            [$zoomUrl, $zoomWidth] = self::largest($image);
+        $slides = array_map(function (int $index, array $image) use ($name, $height, $first, $visible, $originals): array {
+            $original = $originals[$image['id'] ?? 0] ?? null;
+            if ($original?->width > 0 && $original->height > 0) {
+                [$zoomUrl, $zoomWidth, $zoomHeight] = [$original->url, $original->width, $original->height];
+            } else {
+                [$zoomUrl, $zoomWidth] = self::largest($image);
+                $zoomUrl = $original->url ?? $zoomUrl;
+                $zoomHeight = $height($zoomWidth);
+            }
 
             return [
                 // Video Thư viện (L24): theme hiện <video controls poster>, không phóng to.
@@ -81,7 +94,7 @@ final class ProductPage
                 'alt' => (string) ($image['alt'] ?? $name), 'width' => 600, 'height' => $height(600),
                 // Ảnh đầu là LCP: tải ngay, ưu tiên cao; ảnh sau tải lười.
                 'main' => $index === $first, 'hidden' => ! in_array($index, $visible, true),
-                'zoom' => ['url' => $zoomUrl, 'width' => $zoomWidth, 'height' => $height($zoomWidth)],
+                'zoom' => ['url' => $zoomUrl, 'width' => $zoomWidth, 'height' => $zoomHeight],
                 'zoom_label' => __('storefront::labels.product_image_zoom', ['index' => $index + 1, 'name' => $name]),
             ];
         }, array_keys($images), $images);
@@ -105,7 +118,7 @@ final class ProductPage
     }
 
     /**
-     * Bản lớn nhất trong srcset ("url 480w, url 960w") — ảnh phóng to; không có srcset → ảnh chính, rộng mặc định.
+     * Phóng to ảnh gallery chưa có metadata gốc: lấy bản lớn nhất trong srcset hoặc ảnh chính.
      *
      * @param  array<string, mixed>  $image
      * @return array{0: string, 1: int}

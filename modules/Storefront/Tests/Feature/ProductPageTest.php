@@ -31,7 +31,7 @@ it('metadata: meta_title/meta_description, thiếu thì dùng tên và đoạn �
         ->and(app(ProductPage::class)->for(($this->product)(['description' => '  ']))['meta']['description'])->toBeNull();
 });
 
-it('gallery: ảnh phóng to lấy bản lớn nhất trong srcset; thiếu ảnh chung chỉ hiện khung ảnh thay thế', function () {
+it('gallery: ảnh phóng to chưa có metadata gốc dùng srcset; thiếu ảnh chung chỉ hiện khung ảnh thay thế', function () {
     [$ratioW, $ratioH] = vani_product_ratio();
     $gallery = app(ProductPage::class)->for(($this->product)())['gallery'];
 
