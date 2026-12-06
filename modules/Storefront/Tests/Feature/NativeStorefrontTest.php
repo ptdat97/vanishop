@@ -2,6 +2,7 @@
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\HtmlString;
@@ -482,11 +483,22 @@ it('PDP có ảnh đầu ưu tiên và ảnh sau tải lười, PhotoSwipe mở 
         UploadedFile::fake()->image('sau.jpg', 310, 410),
     ]));
     $media = $productColor->gallery()->with('media')->get()->pluck('media');
+    T::seed(fn () => $this->product->commonImages()->create(['media_id' => $media[0]->id, 'role' => 'gallery', 'position' => 0]));
     $urls = $media->map(fn (mixed $image) => $image->url(800, 'product'))->all();
     $original = $media[0]->url();
     expect($original)->not->toBe($urls[0]);
 
-    $html = $this->get("/san-pham/{$this->product->slug}?sku={$productColor->sku}")->assertOk()
+    DB::enableQueryLog();
+    DB::flushQueryLog();
+    try {
+        $response = $this->get("/san-pham/{$this->product->slug}?sku={$productColor->sku}");
+        $mediaQueries = collect(DB::getQueryLog())->filter(fn (array $entry): bool => preg_match('/\bfrom\s+[\x60"]?media[\x60"]?(?=\s|$)/i', $entry['query']) === 1);
+    } finally {
+        DB::disableQueryLog();
+    }
+    expect($mediaQueries)->toHaveCount(1);
+
+    $html = $response->assertOk()
         ->assertSee('data-gallery-main src="'.e($urls[0]).'"', false)
         ->getContent();
     $document = new DOMDocument;

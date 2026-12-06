@@ -8,6 +8,7 @@ use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Modules\Catalog\Application\Media\ImageSizes;
+use Modules\Catalog\Application\Media\MediaModels;
 use Modules\Catalog\Application\Search\ProductSearch;
 use Modules\Catalog\Contracts\Data\DefaultWeight;
 use Modules\Catalog\Contracts\Data\ProductSearchQuery;
@@ -20,6 +21,7 @@ use Modules\Catalog\Domain\VariantStatus;
 use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Persistence\Models\Category;
 use Modules\Catalog\Persistence\Models\LinkType;
+use Modules\Catalog\Persistence\Models\Media;
 use Modules\Catalog\Persistence\Models\Mediable;
 use Modules\Catalog\Persistence\Models\OptionType;
 use Modules\Catalog\Persistence\Models\OptionValue;
@@ -56,6 +58,7 @@ final class StorefrontProductQuery
         private readonly ProductLinkService $links,
         private readonly VideoDrivers $videos,
         private readonly Settings $settings,
+        private readonly MediaModels $mediaModels,
     ) {}
 
     /**
@@ -129,9 +132,9 @@ final class StorefrontProductQuery
     public function detail(string $slug, string $locale, int $now): ?array
     {
         $product = Product::query()
-            ->with(['translations', 'brand', 'options.type.translations', 'optionValues.value.translations', 'primaryCategory', 'attributeValues.attribute.translations', 'attributeValues.value.translations', 'videos', 'commonImages.media',
+            ->with(['translations', 'brand', 'options.type.translations', 'optionValues.value.translations', 'primaryCategory', 'attributeValues.attribute.translations', 'attributeValues.value.translations', 'videos', 'commonImages',
                 // Mọi SKU (cả ngừng bán) cho `variants`; thẻ và tổng hợp chỉ tính SKU đang bán.
-                'variants' => fn (Builder $query) => $query->with(['optionValues', 'gallery.media.poster'])])
+                'variants' => fn (Builder $query) => $query->with(['optionValues', 'gallery'])])
             ->whereLocalizedSlug($slug, $locale)
             ->first();
 
@@ -139,6 +142,7 @@ final class StorefrontProductQuery
             return null;
         }
 
+        $this->loadDetailGallery($product);
         $this->detailedProducts[(int) $product->id] = $product;
 
         return [
@@ -156,6 +160,22 @@ final class StorefrontProductQuery
             'videos' => array_values(array_filter($product->videos->map(fn (Video $video): ?array => $this->videos->view($video))->all())),
             'links' => $this->links($product, $locale),
         ];
+    }
+
+    /** Nạp chung ảnh sản phẩm và SKU để PhotoSwipe và các block dùng lại model trong request. */
+    private function loadDetailGallery(Product $product): void
+    {
+        $gallery = $product->commonImages->concat($product->variants->flatMap(fn (Variant $variant) => $variant->gallery));
+        $media = $this->mediaModels->get($gallery->pluck('media_id')->all());
+        $posterIds = array_values(array_filter(array_map(fn (Media $item): ?int => $item->poster_media_id, $media)));
+        $posters = $this->mediaModels->get($posterIds);
+
+        foreach ($media as $item) {
+            $item->setRelation('poster', $posters[$item->poster_media_id ?? 0] ?? null);
+        }
+        foreach ($gallery as $attachment) {
+            $attachment->setRelation('media', $media[$attachment->media_id] ?? null);
+        }
     }
 
     /**
