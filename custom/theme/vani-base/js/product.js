@@ -5,7 +5,6 @@ export function mountProduct({ loadVendor, mountLightbox }) {
         const track = slider?.querySelector('[data-gallery-track]');
         if (!track) return;
 
-        const form = document.querySelector('[data-variant-form]');
         const thumbs = [...gallery.querySelectorAll('[data-gallery-thumb]')];
         const thumbRail = gallery.querySelector('[data-gallery-thumbs]');
         const slides = [...track.querySelectorAll('[data-gallery-slide]')];
@@ -15,7 +14,7 @@ export function mountProduct({ loadVendor, mountLightbox }) {
         const total = slider.querySelector('[data-gallery-total]');
         const counter = slider.querySelector('[data-gallery-counter]');
         // Slide đang hiện: cả gallery, hoặc ảnh của SKU đang chọn (`vani:gallery-filter`). Chỉ số dưới đây tính trong `visible`.
-        let visible = slides;
+        let visible = slides.filter((slide) => !slide.hidden);
         let current = 0;
         let frame;
         let lightbox;
@@ -63,14 +62,6 @@ export function mountProduct({ loadVendor, mountLightbox }) {
         next?.addEventListener('click', () => go(current + 1, false));
         highlight(0, false);
         thumbs.forEach((thumb) => thumb.addEventListener('click', () => goToSlide(slides[Number(thumb.dataset.index)])));
-        form?.addEventListener('change', (event) => {
-            const choice = event.target.tagName === 'SELECT' ? event.target.selectedOptions[0] : event.target;
-            if (!choice?.dataset.images) return;
-            const images = JSON.parse(choice.dataset.images || '[]');
-            const first = images[0]?.url ?? images[0];
-            if (first) goToSlide(slides[thumbs.findIndex((thumb) => thumb.dataset.src === first)]);
-        });
-
         // Bộ chọn biến thể (product-variants.js) chỉ hiện ảnh của SKU đang chọn; indexes rỗng/null → cả gallery.
         gallery.addEventListener('vani:gallery-filter', (event) => {
             const wanted = Array.isArray(event.detail?.indexes) ? event.detail.indexes : [];
@@ -117,57 +108,6 @@ export function mountProduct({ loadVendor, mountLightbox }) {
                 window.location.assign(link.href);
             } finally {
                 loadingZoom = false;
-            }
-        });
-    });
-
-    // PDP bộ chọn 1–3 trục (ADR-045): đổi giá trị trục đầu thì bỏ chọn SKU của nhóm khác (nhóm đó đang ẩn) và trả giá về khoảng giá
-    // của sản phẩm; chọn SKU thì hiện đúng giá của SKU (data-price-html). Nhóm SKU hiện theo CSS :has().
-    document.querySelectorAll('form[data-variant-form]').forEach((form) => {
-        const chosen = (element) => (element.tagName === 'SELECT' ? element.selectedOptions[0] : element);
-        const selectedVariant = () => form.querySelector('input[type="hidden"][name="variant_id"], input[name="variant_id"]:checked, select[name="variant_id"]');
-        // Chưa chọn đủ: báo ngay tại nhóm đang hiện (viền + thông báo + focus), không gửi lên server.
-        form.addEventListener('submit', (event) => {
-            // Bộ chọn Vue chỉ có ô `variant_id` khi đủ trục: còn trục chưa chọn (`[data-missing]`) thì cũng chặn.
-            if (selectedVariant() || !form.querySelector('[name="variant_id"], [data-option-axis][data-missing]')) return;
-            event.preventDefault();
-            event.stopImmediatePropagation();
-            const group = form.querySelector('[data-option-axis][data-missing]')
-                ?? [...form.querySelectorAll('[data-option-group]')].find((fieldset) => fieldset.offsetParent !== null)
-                ?? form.querySelector('[data-primary-option]');
-            group?.setAttribute('aria-invalid', 'true');
-            group?.setAttribute('aria-describedby', 'vani-variant-error');
-            group?.classList.add('rounded', 'ring-2', 'ring-red-500', 'ring-offset-4');
-            const error = form.querySelector('[data-vani-error-for="variant_id"]');
-            if (error) {
-                error.textContent = form.dataset.chooseMessage || error.textContent;
-                error.hidden = false;
-            }
-            group?.querySelector('[name="variant_id"]:not(:disabled), input[data-primary]:not(:disabled), input[name^="axis["], select')?.focus();
-        });
-        form.addEventListener('change', (event) => {
-            if (event.target.name !== 'variant_id' && !event.target.name?.startsWith('axis[') && !chosen(event.target)?.hasAttribute('data-primary')) return;
-            form.querySelectorAll('fieldset[aria-describedby="vani-variant-error"]').forEach((fieldset) => {
-                fieldset.removeAttribute('aria-invalid');
-                fieldset.removeAttribute('aria-describedby');
-                fieldset.classList.remove('rounded', 'ring-2', 'ring-red-500', 'ring-offset-4');
-            });
-            const error = form.querySelector('[data-vani-error-for="variant_id"]');
-            if (error) error.hidden = true;
-        });
-        const price = document.querySelector('[data-product-price]');
-        const rangeHtml = price?.innerHTML;
-        form.addEventListener('change', (event) => {
-            const input = event.target;
-            const choice = chosen(input);
-            if (input.name === 'variant_id') {
-                if (price) price.innerHTML = choice?.dataset.priceHtml || rangeHtml || '';
-            } else if (choice?.hasAttribute('data-primary')) {
-                const code = choice.dataset.optionValue;
-                form.querySelectorAll('input[name="variant_id"]:checked').forEach((radio) => {
-                    if (radio.closest('[data-option-group]')?.dataset.optionGroup !== code) radio.checked = false;
-                });
-                if (price && rangeHtml !== undefined) price.innerHTML = rangeHtml;
             }
         });
     });

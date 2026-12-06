@@ -1,77 +1,64 @@
-/*
- * Bộ chọn biến thể tương tác (ProductVariantPicker.vue). Runtime Vue ~129 KB nên không tải lúc mở trang (ngân sách JS mobile
- * 64 KB — StorefrontMobileBudgetTest): bộ chọn HTML server render dùng được ngay, Vue chỉ tải khi khách chạm/rê/focus vào
- * bộ chọn rồi tiếp quản lựa chọn hiện tại. Vue báo SKU đang chọn; ở đây áp ra phần ngoài bộ chọn:
- *   giá (`[data-product-price]`), nút mua (khoá khi SKU hết hàng), URL `?sku=`, câu nhắc chọn trục còn thiếu, và gallery
- *   qua sự kiện `vani:gallery-filter` (detail.indexes = chỉ số slide, null = cả gallery — product.js xử lý).
- */
 const TRIGGERS = ['pointerdown', 'mouseenter', 'focusin', 'keydown', 'change'];
+const states = new WeakMap();
 
-/** Lựa chọn đang có trên bộ chọn HTML: SKU đã chọn (đủ mọi trục), nếu chưa thì giá trị trục đầu. */
-function currentSelection(form, state) {
-    const selected = form.querySelector('input[name="variant_id"]:checked, input[type="hidden"][name="variant_id"]') ?? form.querySelector('select[name="variant_id"]');
-    const variant = selected?.value ? state.variants.find((candidate) => String(candidate.id) === selected.value) : null;
-    if (variant) return { ...variant.values };
-
-    const primary = state.options[0];
-    const choice = form.querySelector('input[data-primary]:checked') ?? form.querySelector('select option[data-primary]:checked');
-    const value = primary?.values.find((candidate) => candidate.code === choice?.dataset.optionValue);
-
-    return primary && value ? { [primary.code]: value.id } : {};
+export function readVariantState(form) {
+    const source = form?.querySelector('script[data-variant-state]');
+    if (!source) return null;
+    if (!states.has(source)) states.set(source, JSON.parse(source.textContent));
+    return states.get(source);
 }
 
 export function mountVariantPickers() {
     document.querySelectorAll('form[data-variant-form]').forEach((form) => {
         const picker = form.querySelector('[data-variant-picker]');
-        const source = form.querySelector('script[data-variant-state]');
-        if (!picker || !source) return;
+        if (!picker || !form.querySelector('script[data-variant-state]')) return;
+        const fields = [...picker.querySelectorAll('[data-option-axis]')];
+        const error = form.querySelector('[data-vani-error-for="variant_id"]');
+        form.addEventListener('submit', (event) => {
+            const missing = fields.filter((field) => !field.querySelector('input:checked, option[data-option-id]:checked'));
+            if (!missing.length) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            const [first] = missing;
+            first.setAttribute('aria-invalid', 'true');
+            first.setAttribute('aria-describedby', error.id);
+            first.classList.add('rounded', 'ring-2', 'ring-red-500', 'ring-offset-4');
+            const { options, labels } = readVariantState(form);
+            const names = options.filter(({ code }) => missing.some((field) => field.dataset.optionAxis === code)).map(({ name }) => name);
+            error.textContent = labels.choose.replace(':name', names.join(', '));
+            error.hidden = false;
+            first.querySelector('input, select')?.focus();
+        }, { capture: true });
 
-        const price = document.querySelector('[data-product-price]');
-        const rangeHtml = price?.innerHTML ?? '';
-        const gallery = document.querySelector('[data-product-gallery]');
-        const purchase = form.querySelector('[data-pdp-purchase]');
-        const buyNow = form.querySelector('button[name="buy_now"]');
-        let changedBeforeMount = false;
-        const noteChange = () => {
-            changedBeforeMount = true;
-        };
-        form.addEventListener('change', noteChange);
-
-        const apply = (state, { variant, images, missing }) => {
-            if (price) price.innerHTML = variant?.price_html || rangeHtml;
-            if (state.can_buy && state.in_stock && purchase) {
-                const soldOut = variant !== null && !variant.purchasable;
-                purchase.disabled = soldOut;
-                purchase.textContent = soldOut ? state.labels.out_of_stock : state.labels.add_to_cart;
-                if (buyNow) buyNow.disabled = soldOut;
+        let choose;
+        const pending = [];
+        picker.addEventListener('change', (event) => {
+            for (const field of fields) {
+                field.removeAttribute('aria-invalid');
+                field.removeAttribute('aria-describedby');
+                field.classList.remove('rounded', 'ring-2', 'ring-red-500', 'ring-offset-4');
             }
-            if (missing.length) form.dataset.chooseMessage = state.labels.choose.replace(':name', missing.join(', '));
-            const url = new URL(window.location.href);
-            if (variant) url.searchParams.set('sku', variant.sku);
-            else url.searchParams.delete('sku');
-            if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
-            gallery?.dispatchEvent(new CustomEvent('vani:gallery-filter', { detail: { indexes: images } }));
-        };
+            error.hidden = true;
+
+            const input = event.target;
+            const axis = input.closest('[data-option-axis]');
+            const item = input instanceof HTMLSelectElement ? input.selectedOptions[0] : input;
+            if (!axis || !item?.hasAttribute('data-option-id')) return;
+
+            const choice = [axis.dataset.optionAxis, Number(item.dataset.optionId)];
+            if (choose) choose(...choice);
+            else pending.push(choice);
+        });
 
         const start = () => {
             TRIGGERS.forEach((type) => picker.removeEventListener(type, start));
-            Promise.all([import('vue'), import('./ProductVariantPicker.vue')])
-                .then(([{ createApp }, { default: ProductVariantPicker }]) => {
-                    const state = JSON.parse(source.textContent || '{}');
-                    const hadFocus = picker.contains(document.activeElement);
-                    createApp(ProductVariantPicker, {
-                        state,
-                        initial: currentSelection(form, state),
-                        onChange: (change) => apply(state, change),
-                        // Khách đã đổi lựa chọn trên bộ chọn HTML trong lúc tải: áp ngay ảnh/giá/URL theo lựa chọn đó.
-                        onReady: (change) => {
-                            form.removeEventListener('change', noteChange);
-                            if (changedBeforeMount) apply(state, change);
-                        },
-                    }).mount(picker);
-                    if (hadFocus) picker.querySelector('input:checked, select, input')?.focus({ preventScroll: true });
+            import('./product-variant-island.js')
+                .then(({ mountVariantIsland }) => {
+                    choose = mountVariantIsland(form, picker, readVariantState(form));
+                    for (const choice of pending) choose(...choice);
+                    pending.length = 0;
                 })
-                .catch((error) => console.error('Không tải được bộ chọn biến thể.', error)); // vẫn dùng bộ chọn HTML
+                .catch((error) => console.error(error));
         };
         TRIGGERS.forEach((type) => picker.addEventListener(type, start, { passive: true }));
     });

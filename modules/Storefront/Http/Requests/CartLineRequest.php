@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Modules\Storefront\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\App;
 use Illuminate\Validation\Validator;
 use Modules\Catalog\Contracts\Data\VariantOptionsText;
 use Modules\Catalog\Contracts\VariantDirectory;
+use Modules\Storefront\Application\ProductViews;
 
 /**
  * Thêm vào giỏ — một hợp đồng đầu vào cho Storefront API (`POST /carts/{id}/lines`) và Blade (`POST /gio-hang`)
@@ -16,6 +18,26 @@ use Modules\Catalog\Contracts\VariantDirectory;
 final class CartLineRequest extends FormRequest
 {
     public const int MAX_ITEMS = 10;
+
+    protected function prepareForValidation(): void
+    {
+        // Form Blade trước khi island tải (hoặc khi tắt JS) chỉ gửi các trục và slug sản phẩm.
+        if (! $this->routeIs('storefront.*') || $this->filled('variant_id') || $this->has('items')) {
+            return;
+        }
+        $slug = $this->input('pdp_product');
+        $axes = $this->input('axis');
+        if (! is_string($slug) || $slug === '' || strlen($slug) > 255 || ! is_array($axes) || $axes === [] || count($axes) > 3) {
+            return;
+        }
+        foreach ($axes as $code) {
+            if (! is_string($code) || $code === '' || strlen($code) > 32) {
+                return;
+            }
+        }
+
+        $this->merge(['variant_id' => app(ProductViews::class)->variantIdForOptions($slug, App::getLocale(), now()->getTimestamp(), $axes)]);
+    }
 
     /**
      * @return array<string, list<mixed>>

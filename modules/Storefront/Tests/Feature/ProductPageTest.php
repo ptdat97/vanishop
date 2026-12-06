@@ -4,7 +4,7 @@ use Modules\Storefront\View\ProductPage;
 
 /*
 | Dữ liệu hiển thị trang sản phẩm dựng sẵn ở Core (`$page` của `theme::pages.product`): metadata có dự phòng, ảnh phóng to,
-| CSS ẩn/hiện nhóm SKU thoát ký tự (template chỉ in ra — xem ThemeViewDataTest).
+| bộ chọn thoát ký tự theo ngữ cảnh HTML và JSON.
 */
 
 beforeEach(function () {
@@ -49,14 +49,17 @@ it('gallery: ảnh phóng to là bản lớn nhất trong srcset (cao theo tỉ 
         ->and($single['navigation'])->toBeFalse();
 });
 
-it('CSS bộ chọn: mã giá trị được thoát — không thoát khỏi chuỗi CSS hay thẻ <style>', function () {
+it('mã giá trị được thoát trong thuộc tính HTML và dữ liệu nhúng của bộ chọn', function () {
     $product = ($this->product)([
         'options' => [['code' => 'color', 'name' => 'Màu', 'display_type' => 'swatch', 'values' => [['id' => 5, 'code' => 'x"]</style><script>', 'name' => 'X']]]],
         'variants' => [['id' => 9, 'sku' => 'A', 'is_active' => true, 'is_default' => true, 'availability' => 'in_stock', 'price' => null, 'option_values' => [['option' => 'color', 'value_id' => 5]]]],
         'price_hidden' => true,
     ]);
-    $css = app(ProductPage::class)->for($product)['variant_css'];
+    app('view')->addNamespace('theme', base_path('custom/theme/vani-base/views'));
+    $state = app(ProductPage::class)->for($product)['variant_state'];
+    $html = view('theme::partials.variant-picker', ['picker' => $state, 'productSlug' => 'dam', 'canBuy' => true])->render();
 
-    expect($css)->not->toContain('<')->not->toContain('x"')
-        ->and($css)->toContain('[data-option-value="x\22 \5d \3c \2f style\3e \3c script\3e "]');
+    expect($html)->toContain('value="x&quot;]&lt;/style&gt;&lt;script&gt;"')
+        ->not->toContain('</style><script>')
+        ->and(substr_count($html, '</script>'))->toBe(1);
 });

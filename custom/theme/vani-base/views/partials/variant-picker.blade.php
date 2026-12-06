@@ -1,0 +1,62 @@
+@php($labels = [
+    'sku' => __('theme::product.sku'),
+    'in_stock' => __('theme::product.in_stock'),
+    'low_stock' => __('theme::product.low_stock_status'),
+    'out_of_stock' => __('theme::product.out_of_stock'),
+    'sold_out' => __('theme::product.out_of_stock_parenthesized'),
+    'unavailable' => __('theme::product.combination_unavailable'),
+    'add_to_cart' => __('theme::product.add_to_cart'),
+    'choose' => __('storefront::messages.choose_option', ['name' => ':name']),
+])
+@php($state = ['options' => $picker['client_options'], 'variants' => $picker['variants'], 'can_buy' => $canBuy, 'labels' => $labels])
+<script type="application/json" data-variant-state>@json($state)</script>
+<input type="hidden" name="pdp_product" value="{{ $productSlug }}">
+{{-- Giữ giao diện đọc SKU bằng radio checked cho các hook hiện có. Form thường gửi các trục cho tới khi island sẵn sàng. --}}
+<label hidden><input type="radio" name="variant_id" value="{{ $picker['selected']['id'] ?? '' }}" checked disabled></label>
+<div class="space-y-4" data-variant-picker>
+    @foreach ($picker['options'] as $axis)
+        <fieldset data-option-axis="{{ $axis['code'] }}" @if ($axis['missing']) data-missing @endif>
+            <legend class="mb-2 text-sm">
+                {{ $axis['name'] }}<span class="font-medium" data-selected-option>@foreach ($axis['values'] as $value)@if ($value['selected']): {{ $value['name'] }}@endif @endforeach</span>
+            </legend>
+            @if ($axis['display_type'] === 'dropdown')
+                <select name="axis[{{ $axis['code'] }}]" class="min-h-11 max-w-full rounded-[var(--radius-theme)] border border-border px-3 text-base" aria-label="{{ $axis['name'] }}">
+                    <option value="" @selected($axis['missing']) disabled>{{ $axis['name'] }}</option>
+                    @foreach ($axis['values'] as $value)
+                        <option value="{{ $value['code'] }}" data-option-id="{{ $value['id'] }}" @selected($value['selected'])>{{ $value['name'] }}{{ $value['status'] === 'available' ? '' : ' '.$labels[$value['status']] }}</option>
+                    @endforeach
+                </select>
+            @else
+                @php($swatch = $axis['display_type'] === 'swatch')
+                <div class="flex flex-wrap gap-2">
+                    @foreach ($axis['values'] as $value)
+                        <label data-option-status="{{ $value['status'] }}" @class([
+                            'group/choice relative cursor-pointer has-[:focus-visible]:outline has-[:focus-visible]:outline-2',
+                            'rounded-full p-1.5 ring-1 ring-border has-[:checked]:ring-2 has-[:checked]:ring-primary data-[option-status=unavailable]:opacity-40' => $swatch,
+                            'flex min-h-11 min-w-12 flex-col items-center rounded-[var(--radius-theme)] border border-slate-300 px-3 py-2 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-white data-[option-status=sold_out]:text-slate-400 data-[option-status=sold_out]:line-through data-[option-status=unavailable]:border-dashed data-[option-status=unavailable]:text-slate-400' => ! $swatch,
+                        ]) title="{{ $value['name'] }}">
+                            <input type="radio" name="axis[{{ $axis['code'] }}]" value="{{ $value['code'] }}" data-option-id="{{ $value['id'] }}" class="sr-only" @checked($value['selected'])>
+                            @if (! $swatch)
+                                <span class="font-medium">{{ $value['name'] }}</span>
+                            @elseif ($value['hex'] ?? null)
+                                <span class="block h-8 w-8 rounded-full border border-black/10" style="background: {{ $value['hex'] }}"></span>
+                            @elseif ($value['image_url'] ?? null)
+                                <img src="{{ $value['image_url'] }}" alt="" class="block h-8 w-8 rounded-full border border-black/10 object-cover" width="32" height="32" loading="lazy">
+                            @else
+                                <span class="flex h-8 min-w-8 items-center justify-center rounded-full px-2 text-xs">{{ $value['name'] }}</span>
+                            @endif
+                            @if ($swatch)
+                                <span aria-hidden="true" class="pointer-events-none absolute inset-0 m-auto hidden h-px w-9 -rotate-45 bg-slate-500 group-data-[option-status=sold_out]/choice:block"></span>
+                            @endif
+                            <span class="sr-only">{{ $swatch ? $value['name'] : '' }}<span data-option-status-name>{{ $value['status'] === 'available' ? '' : ' '.$labels[$value['status']] }}</span></span>
+                        </label>
+                    @endforeach
+                </div>
+            @endif
+        </fieldset>
+    @endforeach
+    <p class="text-sm text-accent" aria-live="polite" data-variant-status @if ($picker['selected'] === null) hidden @endif>
+        <span data-variant-sku>@if ($picker['selected']){{ str_replace(':sku', $picker['selected']['sku'], $labels['sku']) }}@endif</span>
+        <span data-variant-availability @class(['text-red-600' => ($picker['selected']['availability'] ?? null) === 'out_of_stock'])>@if ($picker['selected']['availability'] ?? null) · {{ $labels[$picker['selected']['availability']] }}@endif</span>
+    </p>
+</div>

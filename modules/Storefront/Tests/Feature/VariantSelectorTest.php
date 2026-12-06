@@ -13,11 +13,13 @@ use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
-/*
-| Bộ chọn biến thể trên trang sản phẩm (ADR-045, 1–3 trục): trục đầu là radio `axis[<mã loại>]` (ô màu / nút / danh sách),
-| mỗi giá trị một nhóm SKU theo các trục còn lại, chỉ nhóm của giá trị đang chọn hiện ra (CSS :has, không cần JS). Một trục:
-| chọn thẳng SKU. Giá từng SKU sẵn để JS thay. Server chặn SKU không mang giá trị trục đầu đã chọn.
-*/
+function variantPickerDom(string $html): DOMXPath
+{
+    $document = new DOMDocument;
+    @$document->loadHTML('<?xml encoding="utf-8"?>'.$html);
+
+    return new DOMXPath($document);
+}
 
 beforeEach(function () {
     ['brand' => $brand, 's' => $this->pinkS, 'm' => $this->pinkM, 'location' => $this->location] = C::store();
@@ -31,18 +33,17 @@ beforeEach(function () {
     $this->navy = T::seed(fn () => $this->navyS->valueOf('color')?->code);
 });
 
-it('swatch cho mỗi màu, màu còn hàng được chọn sẵn; mỗi màu một nhóm size; size hết hàng bị khoá; giá từng biến thể sẵn cho JS', function () {
+it('SSR dựng một hàng mỗi trục, giữ size chưa chọn và không lặp giá hoặc ảnh trên từng input', function () {
     $html = $this->get("/san-pham/{$this->slug}")->assertOk()->getContent();
+    $dom = variantPickerDom($html);
 
-    expect($html)->toContain('name="axis[color]" value="'.$this->pink.'"')
-        ->and($html)->toContain('name="axis[color]" value="'.$this->navy.'"')
-        ->and($html)->toMatch('/name="axis\\[color\\]" value="'.preg_quote($this->pink, '/').'"[^>]*checked/')
-        ->and($html)->not->toMatch('/name="axis\\[color\\]" value="'.preg_quote($this->navy, '/').'"[^>]*checked/')
-        ->and($html)->toContain('<fieldset data-option-group="'.$this->pink.'"')
-        ->and($html)->toContain('<fieldset data-option-group="'.$this->navy.'"')
-        ->and($html)->toMatch('/value="'.$this->navyS->id.'"[^>]*disabled/')
-        ->and($html)->toContain('data-price-html=')
-        ->and($html)->toContain('300.000');
+    expect($dom->query('//fieldset[@data-option-axis]')->length)->toBe(2)
+        ->and($dom->query('//input[@name="axis[color]" and @checked]')->item(0)->getAttribute('value'))->toBe($this->pink)
+        ->and($dom->query('//fieldset[@data-option-axis="size" and @data-missing]')->length)->toBe(1)
+        ->and($dom->query('//label[@data-option-status="sold_out"]/input[@name="axis[color]"]')->item(0)->getAttribute('value'))->toBe($this->navy)
+        ->and($dom->query('//p[@data-variant-status and @hidden]')->length)->toBe(1)
+        ->and($html)->not->toContain('data-price-html=', 'data-images=')
+        ->and(substr_count($html, 'data-variant-state'))->toBe(1);
 });
 
 it('thêm giỏ từ trang sản phẩm: SKU phải mang giá trị trục đầu đang chọn (đổi màu sau khi đã chọn size); đúng màu thì vào giỏ', function () {
@@ -50,21 +51,30 @@ it('thêm giỏ từ trang sản phẩm: SKU phải mang giá trị trục đầ
     $this->post('/gio-hang', ['variant_id' => $this->pinkS->id, 'axis' => ['color' => $this->pink]])->assertSessionHasNoErrors();
     // Chọn trục đầu mà chưa chọn SKU: báo còn thiếu tuỳ chọn; JS báo theo tên trục (data-choose-message).
     $this->post('/gio-hang', ['axis' => ['color' => $this->pink]])->assertSessionHasErrors(['variant_id' => __('storefront::messages.choose_remaining')]);
-    expect($this->get("/san-pham/{$this->slug}")->getContent())->toContain('data-choose-message="'.e(__('storefront::messages.choose_option', ['name' => 'Size'])).'"');
 
     // API không gửi màu → không đổi hành vi.
     $cart = $this->postJson('/api/storefront/v1/carts')->assertCreated();
     $this->postJson("/api/storefront/v1/carts/{$cart->json('data.id')}/lines", ['variant_id' => $this->pinkM->id], ['X-Vani-Cart-Token' => $cart->json('meta.token')])->assertOk();
 });
 
-it('link ?sku=<mã SKU>: chọn sẵn màu và size của SKU đó; SKU hết hàng/lạ → giữ mặc định', function () {
-    I::stock($this->location, $this->navyS->id, 3); // navy còn hàng
-    $html = $this->get("/san-pham/{$this->slug}?sku=".strtolower($this->navyS->sku))->assertOk()->getContent();
-    expect($html)->toMatch('/name="axis\\[color\\]" value="'.preg_quote($this->navy, '/').'"[^>]*checked/')
-        ->and($html)->toMatch('/value="'.$this->navyS->id.'"[^>]*checked/');
+it('link SKU giữ đúng lựa chọn, giá và nút mua ngay cả khi biến thể hết hàng', function () {
+    $path = "/san-pham/{$this->slug}";
+    $dom = variantPickerDom($this->get($path.'?sku='.strtolower($this->navyS->sku))->assertOk()->getContent());
 
-    $html = $this->get("/san-pham/{$this->slug}?sku=KHONG-CO")->assertOk()->getContent();
-    expect($html)->toMatch('/name="axis\\[color\\]" value="'.preg_quote($this->pink, '/').'"[^>]*checked/');
+    expect($dom->query('//input[@name="axis[color]" and @checked]')->item(0)->getAttribute('value'))->toBe($this->navy)
+        ->and($dom->query('//input[@name="axis[size]" and @checked]')->length)->toBe(1)
+        ->and($dom->query('//span[@data-variant-sku]')->item(0)->textContent)->toContain($this->navyS->sku)
+        ->and($dom->query('//p[@data-product-price]')->item(0)->textContent)->toContain('300.000')
+        ->and($dom->query('//button[@data-pdp-purchase and @disabled]')->length)->toBe(1)
+        ->and($dom->query('//input[@name="variant_id" and @disabled]')->length)->toBe(1);
+
+    I::stock($this->location, $this->navyS->id, 3);
+    $dom = variantPickerDom($this->get($path.'?sku='.$this->navyS->sku)->assertOk()->getContent());
+    expect($dom->query('//button[@data-pdp-purchase and not(@disabled)]')->length)->toBe(1);
+
+    $dom = variantPickerDom($this->get($path.'?sku=KHONG-CO')->assertOk()->getContent());
+    expect($dom->query('//input[@name="axis[color]" and @checked]')->item(0)->getAttribute('value'))->toBe($this->pink)
+        ->and($dom->query('//fieldset[@data-option-axis="size" and @data-missing]')->length)->toBe(1);
 });
 
 it('một trục (chỉ size): chọn thẳng SKU, SKU mặc định chọn sẵn, không có nhóm phụ', function () {
@@ -77,12 +87,13 @@ it('một trục (chỉ size): chọn thẳng SKU, SKU mặc định chọn sẵ
     I::stock($this->location, $second->id, 5);
 
     $html = $this->get('/san-pham/'.T::seed(fn () => $product->slugFor('vi')))->assertOk()->getContent();
-    expect($html)->toMatch('/name="variant_id" value="'.$first->id.'"[^>]*data-option-value="F1"[^>]*checked/')
-        ->and($html)->not->toContain('<fieldset data-option-group')
-        ->and($html)->not->toContain('name="axis[');
+    $dom = variantPickerDom($html);
+    expect($dom->query('//input[@name="axis[size]" and @checked]')->item(0)->getAttribute('value'))->toBe('F1')
+        ->and($dom->query('//fieldset[@data-option-axis]')->length)->toBe(1)
+        ->and($dom->query('//input[@name="variant_id"]')->item(0)->getAttribute('value'))->toBe((string) $first->id);
 });
 
-it('ba trục, trục đầu kiểu danh sách thả xuống: nhóm SKU nhãn theo hai trục còn lại', function () {
+it('ba trục render từ SSR và form Blade tìm đúng SKU khi chưa có JavaScript', function () {
     $product = T::product(null, ['name' => 'Giày da']);
     [$material, $leather, $color, $size] = T::seed(function () {
         $material = OptionType::factory()->create(['code' => 'material', 'display_type' => 'dropdown']);
@@ -98,13 +109,18 @@ it('ba trục, trục đầu kiểu danh sách thả xuống: nhóm SKU nhãn th
     I::stock($this->location, $variant->id, 2);
 
     $html = $this->get('/san-pham/'.T::seed(fn () => $product->slugFor('vi')))->assertOk()->getContent();
-    expect($html)->toContain('<select name="axis[material]"')
-        ->and($html)->toMatch('/<option value="LEATHER" data-primary data-option-value="LEATHER"[^>]*selected/')
-        ->and($html)->toContain('<fieldset data-option-group="LEATHER"')
-        ->and($html)->toMatch('/name="variant_id" value="'.$variant->id.'"/')
-        ->and($html)->toContain('Màu '.$color->code.' / 42')
-        ->and($html)->toContain(e(__('storefront::messages.choose_option', ['name' => 'Màu, Size'])));
-    $this->post('/gio-hang', ['variant_id' => $variant->id, 'axis' => ['material' => 'LEATHER']])->assertSessionHasNoErrors();
+    $dom = variantPickerDom($html);
+    expect($dom->query('//select[@name="axis[material]"]/option[@selected]')->item(0)->getAttribute('value'))->toBe('LEATHER')
+        ->and($dom->query('//fieldset[@data-option-axis]')->length)->toBe(3)
+        ->and($dom->query('//fieldset[@data-missing]')->length)->toBe(2);
+
+    $form = ['pdp_product' => $product->slug, 'axis' => ['material' => 'LEATHER', 'color' => 'BRN', 'size' => '42']];
+    $this->post('/gio-hang', array_replace_recursive($form, ['axis' => ['size' => '41']]))->assertSessionHasErrors('variant_id');
+    $this->post('/gio-hang', $form)->assertSessionHasNoErrors();
+    $this->get('/gio-hang')->assertOk()->assertSee('Giày da')->assertSee($variant->sku);
+    $cart = $this->postJson('/api/storefront/v1/carts')->assertCreated();
+    $this->postJson("/api/storefront/v1/carts/{$cart->json('data.id')}/lines", $form, ['X-Vani-Cart-Token' => $cart->json('meta.token')])
+        ->assertUnprocessable()->assertJsonPath('error.code', 'validation.failed');
 });
 
 it('dữ liệu cho bộ chọn tương tác (mỗi trục một hàng): trục và giá trị có SKU, giá trị từng trục của SKU, mua được, giá, ảnh của SKU theo vị trí slide', function () {

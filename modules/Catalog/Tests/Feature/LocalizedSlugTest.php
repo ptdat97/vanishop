@@ -24,6 +24,7 @@ beforeEach(function () {
 it('trang tiếng Anh dùng slug riêng; slug gốc dưới /en chuyển hướng 301; tiếng Việt chỉ nhận slug gốc', function () {
     $this->get('/en/products/silk-dress')->assertOk()->assertSee('Silk dress');
     $this->get("/en/products/{$this->product->slug}")->assertRedirect(url('/en/products/silk-dress'))->assertStatus(301);
+    $this->get("/en/products/{$this->product->slug}?sku=SILK-M")->assertRedirect(url('/en/products/silk-dress?sku=SILK-M'))->assertStatus(301);
     $this->get("/san-pham/{$this->product->slug}")->assertOk();
     $this->get('/san-pham/silk-dress')->assertNotFound();
 

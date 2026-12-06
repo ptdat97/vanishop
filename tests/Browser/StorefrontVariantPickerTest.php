@@ -13,11 +13,6 @@ use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 
 require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
-/*
-| Bộ chọn biến thể tương tác (ProductVariantPicker.vue): Vue không tải lúc mở trang (ngân sách JS mobile), tải khi khách chạm
-| vào bộ chọn rồi tiếp quản lựa chọn đã có; mỗi trục một hàng; gallery chỉ còn ảnh của SKU; giá, nút mua, URL `?sku=` theo SKU.
-*/
-
 it('chạm bộ chọn thì tải Vue, mỗi trục một hàng; SKU hết hàng khoá nút mua; ảnh, URL, SKU theo lựa chọn; thêm giỏ đúng SKU', function () {
     Storage::fake('public');
     ['s' => $pinkS, 'location' => $location] = C::store();
@@ -30,17 +25,24 @@ it('chạm bộ chọn thì tải Vue, mỗi trục một hàng; SKU hết hàng
     [$pink, $navy, $pinkSize] = T::seed(fn () => [$pinkS->valueOf('color')->code, $navyS->valueOf('color')->code, $pinkS->valueOf('size')->code]);
 
     $page = visit("/san-pham/{$product->slug}")->on()->mobile()
-        ->assertMissing('[data-option-axis]')
+        ->assertPresent('fieldset[data-option-axis="size"]')
         ->assertSeeIn('[data-gallery-total]', '2');
 
-    // Chọn màu hết hàng trên bộ chọn HTML: Vue tải, tự chọn size duy nhất của màu đó → SKU hết hàng.
-    $page->click("label:has(input[data-primary][value=\"{$navy}\"])")
+    $page->script(<<<'JS'
+        document.querySelector('[data-variant-form]').addEventListener('change', (event) => {
+            if (event.target.name === 'variant_id') window.observedSkuId = event.target.value;
+        })
+        JS);
+
+    // Chọn màu hết hàng: island tiếp quản node SSR và tự chọn size duy nhất của màu đó.
+    $page->click("label:has(input[name=\"axis[color]\"][value=\"{$navy}\"])")
         ->assertPresent('fieldset[data-option-axis="size"]')
         ->assertSeeIn('[data-variant-status]', $navyS->sku)
         ->assertSeeIn('[data-variant-status]', 'Hết hàng')
         ->assertDisabled('[data-pdp-purchase]')
-        ->assertMissing('input[name="variant_id"]')
+        ->assertDisabled('input[name="variant_id"]')
         ->assertQueryStringHas('sku', $navyS->sku)
+        ->assertScript('window.observedSkuId', (string) $navyS->id)
         ->assertScript("document.querySelectorAll('[data-gallery-slide]:not([hidden])').length", 1)
         ->assertMissing('[data-gallery-counter]'); // một ảnh: ẩn bộ đếm, nút và thumbnail
 
@@ -54,7 +56,7 @@ it('chạm bộ chọn thì tải Vue, mỗi trục một hàng; SKU hết hàng
         ->assertSeeIn('[data-variant-status]', $pinkS->sku)
         ->assertEnabled('[data-pdp-purchase]')
         ->assertSeeIn('[data-pdp-purchase]', 'Thêm vào giỏ')
-        ->assertValue('input[type="hidden"][name="variant_id"]', (string) $pinkS->id)
+        ->assertValue('input[name="variant_id"]', (string) $pinkS->id)
         ->assertQueryStringHas('sku', $pinkS->sku)
         ->assertSeeIn('[data-product-price]', '300.000')
         ->assertScript("[...document.querySelectorAll('[data-gallery-slide]')].findIndex((slide) => !slide.hidden)", 0)
@@ -69,14 +71,59 @@ it('mở trang không tải Vue; chưa đủ trục thì báo tại trục còn 
     $product = $pinkS->product;
 
     $page = visit("/san-pham/{$product->slug}")->on()->mobile();
-    expect($page->script("() => performance.getEntriesByType('resource').some((entry) => /vue|ProductVariantPicker/.test(entry.name))"))->toBeFalse();
+    expect($page->script("() => performance.getEntriesByType('resource').some((entry) => /vue|product-variant-island/.test(entry.name))"))->toBeFalse();
 
-    $page->click('[data-variant-picker] fieldset[data-primary-option] label')
+    $page->click('[data-variant-picker] fieldset[data-option-axis="color"] label')
         ->assertPresent('fieldset[data-option-axis="size"][data-missing]')
         ->click('[data-pdp-purchase]')
         ->assertVisible('[data-vani-error-for="variant_id"]')
         ->assertAttribute('fieldset[data-option-axis="size"]', 'aria-invalid', 'true')
         ->assertMissing('dialog[data-vani-offcanvas-cart][open]')
+        ->assertNoJavaScriptErrors();
+});
+
+it('link SKU hiển thị đúng giá và gallery trước island, giữ nguyên node và lựa chọn khi tải Vue', function () {
+    Storage::fake('public');
+    ['s' => $pinkS, 'location' => $location] = C::store();
+    $product = $pinkS->product;
+    [$navy] = P::variants($product, ['S']);
+    P::priceList(['code' => 'navy-sku'], [$navy->id => [410_000]]);
+    T::seed(fn () => app(VariantImages::class)->addFiles($product, $pinkS, [UploadedFile::fake()->image('first.jpg', 600, 900)]));
+    T::seed(fn () => app(VariantImages::class)->addFiles($product, $navy, [UploadedFile::fake()->image('second.jpg', 600, 900)]));
+    I::stock($location, $navy->id, 2);
+
+    $page = visit("/san-pham/{$product->slug}?sku={$navy->sku}")
+        ->assertSeeIn('[data-product-price]', '410.000')
+        ->assertSeeIn('[data-variant-status]', $navy->sku)
+        ->assertScript(<<<'JS'
+            (() => {
+                const state = JSON.parse(document.querySelector('[data-variant-state]').textContent);
+                const id = Number(document.querySelector('input[name="variant_id"]').value);
+                const expected = state.variants.find((variant) => variant.id === id).images;
+                const shown = [...document.querySelectorAll('[data-gallery-slide]')].flatMap((slide, index) => slide.hidden ? [] : [index]);
+                return expected.length === 1 && expected[0] === shown[0] && shown.length === 1;
+            })()
+            JS, true);
+    $page->script("void (window.originalPicker = document.querySelector('[data-variant-picker] input[type=radio]'))");
+    $page->script("document.querySelector('[data-variant-picker]').dispatchEvent(new Event('mouseenter'))");
+    $page->assertScript(<<<'JS'
+        new Promise((resolve) => {
+            const input = document.querySelector('input[name="variant_id"]');
+            if (!input.disabled) return resolve(true);
+            const observer = new MutationObserver(() => {
+                if (!input.disabled) {
+                    observer.disconnect();
+                    resolve(true);
+                }
+            });
+            observer.observe(input, { attributes: true, attributeFilter: ['disabled'] });
+            setTimeout(() => { observer.disconnect(); resolve(false); }, 3000);
+        })
+        JS, true);
+    $page->assertScript("window.originalPicker === document.querySelector('[data-variant-picker] input[type=radio]')", true)
+        ->assertSeeIn('[data-product-price]', '410.000')
+        ->assertSeeIn('[data-variant-status]', $navy->sku)
+        ->assertQueryStringHas('sku', $navy->sku)
         ->assertNoJavaScriptErrors();
 });
 
@@ -96,7 +143,7 @@ it('ba trục (sản phẩm demo): trục chỉ còn một giá trị thì tự 
     $sku = fn (string $combination): string => VariantShowcaseSeeder::THREE_AXIS_CODE.'-'.$combination;
 
     $page = visit('/san-pham/'.VariantShowcaseSeeder::THREE_AXIS_SLUG)->on()->mobile()
-        ->click('label:has(input[data-primary][value="ROS"])')
+        ->click('fieldset[data-option-axis="color"] label:has(input[value="ROS"])')
         ->assertPresent('select[name="axis[material]"]')
         ->click('fieldset[data-option-axis="size"] label:has(input[value="L"])')
         // Hồng phấn / L chỉ có Cotton → tự chọn Cotton, ra SKU.

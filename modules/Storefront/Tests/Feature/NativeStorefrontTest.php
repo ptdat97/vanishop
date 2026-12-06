@@ -50,7 +50,7 @@ it('render SSR: trang chủ, thương hiệu, tìm kiếm, PDP có giá và form
         ->assertSee('Đầm lụa')
         ->assertSee('200.000 ₫ – 300.000 ₫')
         ->assertSee('action="'.route('storefront.cart.add').'"', false)
-        ->assertSee('name="variant_id" value="'.$this->s->id.'"', false)
+        ->assertSee('name="pdp_product" value="'.e($this->product->slug).'"', false)
         ->assertSee('"@type":"Product"', false)
         ->assertDontSee('display:none', false);
 });
@@ -485,11 +485,12 @@ it('PDP có ảnh đầu ưu tiên và ảnh sau tải lười, liên kết phó
 
     $html = $this->get("/san-pham/{$this->product->slug}")->assertOk()
         ->assertSee('data-gallery-main src="'.e($urls[0]).'"', false)
-        ->assertSee('data-gallery-thumb data-src="'.e($urls[1]).'"', false)
+        ->assertSee('data-gallery-thumb data-index="1"', false)
         ->getContent();
     expect(substr_count($html, 'data-gallery-thumb '))->toBe(2)
-        ->and(substr_count($html, 'data-gallery-slide>'))->toBe(2)
-        ->and($html)->toContain('data-images=\'[{"id":')
+        ->and(substr_count($html, 'data-gallery-slide '))->toBe(2)
+        ->and($html)->not->toContain('data-images=')
+        ->and($html)->toContain('"images":[0,1]')
         ->toContain('data-gallery-image src="'.e($urls[1]).'"')
         ->toContain('data-pswp-width=')
         // Chỉ ảnh đầu ưu tiên cao; HTML render sẵn dải cuộn và liên kết mở ảnh lớn.

@@ -25,7 +25,7 @@ final class ProductController
         $found = $pages->product($slug, $locale, $now);
         // Slug đã đổi ở Admin: link cũ → 301 sang slug mới (giữ query, vd. ?sku=).
         if ($found->movedTo !== null) {
-            return redirect()->to(LocalizedUrls::route('storefront.product', [$found->movedTo, ...$request->query()]), 301);
+            return redirect()->to(LocalizedUrls::route('storefront.product', ['slug' => $found->movedTo] + $request->query()), 301);
         }
         $product = $found->data;
         if ($product === null) {
@@ -38,7 +38,7 @@ final class ProductController
         }
         // Trang ngôn ngữ khác mở bằng slug gốc trong khi sản phẩm có slug riêng → 301 sang URL chính (ADR-038 §4).
         if ($product['slug'] !== $slug) {
-            return redirect()->to(LocalizedUrls::route('storefront.product', $product['slug']), 301);
+            return redirect()->to(LocalizedUrls::route('storefront.product', ['slug' => $product['slug']] + $request->query()), 301);
         }
         $seo->alternates(PageAlternates::forSlugs('storefront.product', $product['slugs']), $product['locales']);
 

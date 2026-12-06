@@ -1,3 +1,4 @@
+import { readVariantState } from './product-variants.js';
 export function createSession({ urls, cartPage, t }) {
     let csrfToken = null;
     /** Phiên đã áp dụng gần nhất: vùng DOM thay sau (`vani:content-updated`) dùng lại để điền phần riêng của khách. */
@@ -136,8 +137,9 @@ export function createSession({ urls, cartPage, t }) {
         }
         current = session;
         const memberPrice = session.signed_in ? document.querySelector('[data-vani-member-price]') : null;
+        const variants = memberPrice ? readVariantState(document.querySelector('[data-variant-form]'))?.variants : null;
         const variantIds = memberPrice
-            ? [...new Set([...document.querySelectorAll('input[name="variant_id"], select[name="variant_id"] option')].map((input) => input.value).filter(Boolean))]
+            ? (variants?.map(({ id }) => id) ?? [...document.querySelectorAll('input[name="variant_id"]')].map((input) => input.value).filter(Boolean))
             : [];
         fillCustomerPrices(document, memberPrice, variantIds);
         Object.entries(session.flash?.errors || {}).forEach(([field, message]) => {

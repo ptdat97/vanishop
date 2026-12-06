@@ -204,7 +204,7 @@ final class ProductViews implements CustomerProductPrices, ProductCards
                 default => 'in_stock',
             },
         ], $product['variants']);
-        $buyable = fn (array $variant): bool => $variant['is_active'] && $variant['availability'] !== 'out_of_stock' && ($hidden || $variant['price'] !== null);
+        $buyable = fn (array $variant): bool => self::variantPurchasable($variant, $hidden);
         // Đúng một SKU mặc định (SKU mua được đầu tiên theo thứ tự màu → size; không có thì SKU đang bán đầu tiên).
         $default = (array_values(array_filter($product['variants'], $buyable))[0] ?? array_values(array_filter($product['variants'], fn (array $variant): bool => $variant['is_active']))[0] ?? null)['id'] ?? null;
         $published = $this->publishedVariantData(array_map('intval', array_column($product['variants'], 'id')));
@@ -270,6 +270,40 @@ final class ProductViews implements CustomerProductPrices, ProductCards
         }
 
         return $result;
+    }
+
+    /** @param  array<string, mixed>  $variant */
+    public static function variantPurchasable(array $variant, bool $priceHidden): bool
+    {
+        return $variant['is_active'] && ($variant['availability'] ?? null) !== 'out_of_stock'
+            && ($priceHidden || ($variant['price'] ?? null) !== null);
+    }
+
+    /** @param  array<string, string>  $codes  mã trục => mã giá trị */
+    public function variantIdForOptions(string $slug, string $locale, int $now, array $codes): ?int
+    {
+        $product = $this->catalog->productDetail($slug, $locale, $now);
+        if ($product === null || count($codes) !== count($product['options'])) {
+            return null;
+        }
+
+        $selected = [];
+        foreach ($product['options'] as $axis) {
+            $code = $codes[$axis['code']] ?? null;
+            $value = collect($axis['values'])->first(fn (array $value): bool => $value['code'] === $code);
+            if ($value === null) {
+                return null;
+            }
+            $selected[$axis['code']] = $value['id'];
+        }
+
+        foreach ($product['variants'] as $variant) {
+            if ($variant['is_active'] && array_column($variant['option_values'], 'value_id', 'option') === $selected) {
+                return $variant['id'];
+            }
+        }
+
+        return null;
     }
 
     public static function variantIds(array $product): array
