@@ -904,7 +904,6 @@ html:not(.js) .vani-site-header i[data-lucide] {
 @media (width < 768px) {
     .vani-pdp-gallery {
         width: 100%;
-        max-height: min(48svh, 28rem);
     }
 }
 
