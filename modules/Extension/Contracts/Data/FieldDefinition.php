@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Extension\Contracts\Data;
 
 use Modules\Shared\Contracts\PluginApi;
+use Modules\Shared\Contracts\RichText;
 
 /**
  * Trường form do plugin khai báo (phần form trên màn hình Admin của Core — ADR-030). Admin render chung,
@@ -14,7 +15,7 @@ use Modules\Shared\Contracts\PluginApi;
 final readonly class FieldDefinition
 {
     /** `media` (0.3.87): id ảnh của Thư viện ảnh; `video` (0.3.91): id video của Thư viện ảnh — ô chọn dùng chung. */
-    public const array TYPES = ['string', 'text', 'int', 'bool', 'select', 'date', 'media', 'video', 'repeater'];
+    public const array TYPES = ['string', 'text', 'rich_text', 'int', 'bool', 'select', 'date', 'media', 'video', 'repeater'];
 
     /**
      * @param  array<array-key, string>  $options  (select) giá trị => nhãn
@@ -30,6 +31,7 @@ final readonly class FieldDefinition
         public int $max = 255,
         public array $fields = [],
         public bool $editable = true,
+        public bool $legacyMarkdown = false,
     ) {
         if (! in_array($type, self::TYPES, true)) {
             throw new \InvalidArgumentException("Kiểu trường [{$type}] không hỗ trợ.");
@@ -50,6 +52,11 @@ final readonly class FieldDefinition
     public static function text(string $key, string $label, bool $required = false, ?string $help = null, int $max = 5000): self
     {
         return new self($key, $label, 'text', $required, help: $help, max: $max);
+    }
+
+    public static function richText(string $key, string $label, bool $required = false, ?string $help = null, int $max = 5000, bool $legacyMarkdown = false): self
+    {
+        return new self($key, $label, 'rich_text', $required, help: $help, max: $max, legacyMarkdown: $legacyMarkdown);
     }
 
     public static function int(string $key, string $label, bool $required = false, ?string $help = null): self
@@ -106,6 +113,7 @@ final readonly class FieldDefinition
 
         return match ($this->type) {
             'string', 'text' => [$presence, 'string', "max:{$this->max}"],
+            'rich_text' => RichText::rules($this->max, $this->required),
             'int' => [$presence, 'integer'],
             'bool' => ['nullable', 'boolean'],
             'select' => [$presence, 'string', 'in:'.implode(',', array_map('strval', array_keys($this->options)))],
@@ -125,7 +133,7 @@ final readonly class FieldDefinition
             'key' => $this->key, 'label' => __($this->label), 'type' => $this->type, 'required' => $this->required,
             'options' => array_map(fn (string $label): string => (string) __($label), $this->options),
             'help' => $this->help === null ? null : __($this->help),
-        ] + ($this->type === 'repeater' ? [
+        ] + ($this->legacyMarkdown ? ['legacy_markdown' => true] : []) + ($this->type === 'repeater' ? [
             'max' => $this->max,
             'fields' => array_values(array_map(fn (self $field): array => $field->toArray(), array_filter($this->fields, fn (self $field): bool => $field->editable))),
         ] : []);

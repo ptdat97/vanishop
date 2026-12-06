@@ -10,6 +10,7 @@ use Illuminate\Validation\Rule;
 use Modules\Catalog\Application\Categories\CategoryInput;
 use Modules\Catalog\Domain\CategoryStatus;
 use Modules\Catalog\Persistence\Models\Category;
+use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\StoreLocale;
 
 final class CategoryRequest extends FormRequest
@@ -43,7 +44,7 @@ final class CategoryRequest extends FormRequest
             'translations.'.StoreLocale::default().'.name' => ['required', 'string', 'max:255'],
             'translations.*' => ['array'],
             'translations.*.name' => ['nullable', 'string', 'max:255'],
-            'translations.*.description' => ['nullable', 'string', 'max:20000'],
+            'translations.*.description' => RichText::rules(20000),
             'translations.*.meta_title' => ['nullable', 'string', 'max:255'],
             'translations.*.meta_description' => ['nullable', 'string', 'max:512'],
             ...$this->localizedSlugRules('categories', 'category_translations', 'category_id', $category instanceof Category ? $category->id : null),

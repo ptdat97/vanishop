@@ -13,6 +13,8 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\Catalog\Contracts\MediaDirectory;
+use Modules\Shared\Contracts\RichText;
 use Plugin\Cms\Persistence\Category;
 use Plugin\Cms\Persistence\Post;
 
@@ -22,6 +24,8 @@ use Plugin\Cms\Persistence\Post;
  */
 final class CategoryController
 {
+    public function __construct(private readonly MediaDirectory $media) {}
+
     public function index(): Response
     {
         Gate::authorize('cms.view');
@@ -46,7 +50,8 @@ final class CategoryController
         if (Category::query()->count() >= Category::MAX) {
             throw ValidationException::withMessages(['name' => __('vani-cms::texts.category_controller.most').Category::MAX.__('vani-cms::texts.category_controller.categories')]);
         }
-        Category::query()->create($this->validated($request, null));
+        $data = $this->validated($request, null);
+        DB::transaction(fn () => $this->save(new Category, $data));
 
         return back()->with('success', __('vani-cms::texts.category_controller.category_saved'));
     }
@@ -54,7 +59,8 @@ final class CategoryController
     public function update(Request $request, Category $category): RedirectResponse
     {
         Gate::authorize('cms.manage');
-        $category->update($this->validated($request, $category));
+        $data = $this->validated($request, $category);
+        DB::transaction(fn () => $this->save($category, $data));
 
         return back()->with('success', __('vani-cms::texts.category_controller.category_saved'));
     }
@@ -64,10 +70,18 @@ final class CategoryController
         Gate::authorize('cms.manage');
         DB::transaction(function () use ($category): void {
             Post::query()->where('category_id', $category->id)->update(['category_id' => null]);
+            $this->media->releaseUsages('vani.cms.category', $category->id);
             $category->delete();
         });
 
         return back()->with('success', __('vani-cms::texts.category_controller.category_deleted'));
+    }
+
+    /** @param array<string, mixed> $data */
+    private function save(Category $category, array $data): void
+    {
+        $category->fill($data)->save();
+        $this->media->syncUsages('vani.cms.category', $category->id, 'rich-text', RichText::mediaIds($category->description ?? ''));
     }
 
     /**
@@ -79,13 +93,18 @@ final class CategoryController
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'slug' => ['required', 'string', 'max:120', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique('plg_cms_categories', 'slug')->ignore($category?->id)],
-            'description' => ['nullable', 'string', 'max:500'],
+            'description' => RichText::rules(500),
             'meta_title' => ['nullable', 'string', 'max:200'],
             'meta_description' => ['nullable', 'string', 'max:300'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
         ]);
         if (Post::query()->where('slug', $data['slug'])->exists()) {
             throw ValidationException::withMessages(['slug' => __('vani-cms::texts.category_controller.path_already_belongs_post')]);
+        }
+
+        if (isset($data['description'])) {
+            $data['description'] = RichText::sanitize($data['description']);
+            validator($data, ['description' => RichText::rules(500)])->validate();
         }
 
         return [...$data, 'sort_order' => (int) ($data['sort_order'] ?? 0)];

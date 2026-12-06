@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichTextField from '@admin/Components/RichTextField.vue';
 import { t } from '@admin/i18n';
 import { useAdminForm } from '@admin/forms';
 import DateInput from '@admin/Components/DateInput.vue';
@@ -66,12 +67,14 @@ function submit(): void {
                             :hint="locale === defaultLocale ? (field.help ?? undefined) : t('storefront::admin.design_theme_settings.leave_empty_use_default_language')"
                             :error="errors[`settings.${section.code}.${field.key}.${locale}`]"
                         >
-                            <textarea v-if="field.type === 'text'" v-model="localized(section.code, field.key)[locale] as string | null" :class="inputClass" rows="3" />
+                            <RichTextField v-if="field.type === 'rich_text'" v-model="localized(section.code, field.key)[locale] as string | null" :label="field.label" :images="false" />
+                            <textarea v-else-if="field.type === 'text'" v-model="localized(section.code, field.key)[locale] as string | null" :class="inputClass" rows="3" />
                             <input v-else v-model="localized(section.code, field.key)[locale] as string | null" :class="inputClass" type="text" />
                         </FormField>
                     </template>
                     <FormField v-else :label="field.label + (field.required ? ' *' : '')" :hint="field.help ?? undefined" :error="errors[`settings.${section.code}.${field.key}`]">
-                        <textarea v-if="field.type === 'text'" v-model="form.settings[section.code][field.key] as string | null" :class="inputClass" rows="3" />
+                        <RichTextField v-if="field.type === 'rich_text'" v-model="form.settings[section.code][field.key] as string | null" :label="field.label" :images="false" />
+                        <textarea v-else-if="field.type === 'text'" v-model="form.settings[section.code][field.key] as string | null" :class="inputClass" rows="3" />
                         <Select v-else-if="field.type === 'select'" v-model="form.settings[section.code][field.key] as string | null" :options="labelOptions(field.options)" empty-label="—" :empty-value="null" />
                         <DateInput v-else-if="field.type === 'date'" v-model="form.settings[section.code][field.key] as string | null" />
                         <input v-else-if="field.type === 'bool'" v-model="form.settings[section.code][field.key] as boolean" type="checkbox" />

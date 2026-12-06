@@ -157,6 +157,24 @@ it('trang Ưu đãi lọc đang chạy / sắp chạy, sắp xếp và render Ma
     expect($this->getJson('/api/storefront/v1/x/vani-pricing-campaign/campaigns?status=upcoming')->json('data.0.content_html'))->toBeNull();
 });
 
+it('giữ Markdown nếu nội dung không đổi và trả HTML đã lọc khi biên tập chiến dịch', function () {
+    $legacy = '**Giảm sâu**';
+    $this->post($this->base, ($this->payload)(['content' => $legacy]))->assertSessionHasNoErrors();
+    $campaign = PricingCampaign::query()->sole();
+    $url = "{$this->base}/{$campaign->id}";
+    $this->get($url)->assertInertia(fn (Assert $page) => $page->where('campaign.content', "<p><strong>Giảm sâu</strong></p>\n"));
+
+    $this->put($url, ($this->payload)(['lock_version' => $campaign->lock_version, 'content' => "<p><strong>Giảm sâu</strong></p>\n"]))
+        ->assertSessionHasNoErrors();
+    expect($campaign->refresh()->text('content', 'vi'))->toBe($legacy);
+
+    $this->put($url, ($this->payload)(['lock_version' => $campaign->lock_version, 'content' => '<h2 onclick="ignored">Giảm thêm</h2>']))
+        ->assertSessionHasNoErrors();
+    $this->getJson('/api/storefront/v1/x/vani-pricing-campaign/campaigns')->assertOk()
+        ->assertJsonPath('data.0.content', 'Giảm thêm')
+        ->assertJsonPath('data.0.content_html', '<h2>Giảm thêm</h2>');
+});
+
 it('giá thành viên chỉ áp dụng cho khách thuộc nhóm khách hàng đã chọn', function () {
     $group = Catalog::seed(fn () => CustomerGroup::query()->create([
         'code' => 'vip', 'name' => 'VIP',

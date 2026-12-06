@@ -7,7 +7,9 @@
 
 @section('content')
     <h1 class="mb-2 text-3xl font-semibold">{{ $category['name'] ?? __('vani-cms::storefront.news') }}</h1>
-    @if ($category['description'] ?? null)
+    @if (! empty($category['description_html']))
+        <div class="vani-prose mb-4 text-slate-600">{!! $category['description_html'] !!}</div>
+    @elseif ($category['description'] ?? null)
         <p class="mb-4 text-slate-600">{{ $category['description'] }}</p>
     @endif
     {{-- Chuyên mục (1.4.0): chỉ chuyên mục có bài công khai. --}}

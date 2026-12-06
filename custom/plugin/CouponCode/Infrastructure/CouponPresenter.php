@@ -14,6 +14,7 @@ use Modules\Promotion\Contracts\Data\ManagedPromotionUsage;
 use Modules\Promotion\Contracts\Data\VoucherData;
 use Modules\Promotion\Contracts\ManagedPromotions;
 use Modules\Promotion\Contracts\Vouchers;
+use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\MoneyFormatter;
 use Modules\Shared\Support\StoreClock;
 use Modules\Storefront\Contracts\PublicPageExpiry;
@@ -238,7 +239,7 @@ final class CouponPresenter
         return [
             'code' => $code,
             'title' => $this->title($coupon),
-            'description' => $coupon->description($locale),
+            ...RichText::description($coupon->description($locale)),
             'conditions' => $this->conditions($coupon),
             'expires_at' => $endsAt === null ? null : StoreClock::format(Carbon::createFromTimestamp($endsAt)),
             'remaining' => $coupon->usage_limit === null || $personal ? null : max(0, $coupon->usage_limit - ($used->usageCount ?? 0)),

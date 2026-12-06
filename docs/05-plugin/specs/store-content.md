@@ -31,12 +31,12 @@ Cho Owner thêm nội dung bán hàng ngoài mô tả sản phẩm: thanh thông
 
 ### 3.2 Trang sản phẩm
 
-- **Hộp ưu đãi**: một nội dung Markdown chung cho mọi sản phẩm, vị trí chọn trong cấu hình (dưới giá / dưới nút mua / dưới chi tiết); có thể tắt riêng cho từng sản phẩm.
+- **Hộp ưu đãi**: một nội dung có định dạng chung cho mọi sản phẩm, vị trí chọn trong cấu hình (dưới giá / dưới nút mua / dưới chi tiết); có thể tắt riêng cho từng sản phẩm.
 - **Điểm nổi bật**: danh sách ý ngắn theo ngôn ngữ, nhập ở form sản phẩm (mỗi dòng một ý, tối đa 8), hiện dưới tên sản phẩm. Có trong Storefront API (`extensions.vani.cms.highlights`).
 
 ### 3.3 Banner danh mục
 
-- Nhập ở form danh mục: tiêu đề/nội dung Markdown ngắn, ảnh nền máy tính, ảnh nền di động (tuỳ chọn, mặc định dùng ảnh máy tính), chữ nút và link nút (link nội bộ hoặc `https`). Hiện trên đầu trang danh mục, trước bộ lọc.
+- Nhập ở form danh mục: tiêu đề và nội dung ngắn có định dạng, ảnh nền máy tính, ảnh nền di động (tuỳ chọn, mặc định dùng ảnh máy tính), chữ nút và link nút (link nội bộ hoặc `https`). Hiện trên đầu trang danh mục, trước bộ lọc.
 - Ảnh chọn từ Thư viện ảnh, khai báo sử dụng.
 
 ## 4. Dữ liệu

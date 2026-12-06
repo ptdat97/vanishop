@@ -10,13 +10,12 @@ import { labelOptions } from '@admin/options';
 import { dangerButton, inputClass, secondaryButton } from '@admin/styles';
 import { computed } from 'vue';
 import type { BuilderField, BuilderValue, RepeaterRow } from '../builderFields';
-import RichTextEditor from './RichTextEditor.vue';
+import RichTextField from '@admin/Components/RichTextField.vue';
 
 const props = defineProps<{
     field: BuilderField;
     path: string;
     errors: Record<string, string | undefined>;
-    richText?: boolean;
 }>();
 const value = defineModel<BuilderValue>({ required: true });
 const rows = computed<RepeaterRow[]>({
@@ -64,7 +63,7 @@ function updateCell(row: RepeaterRow, key: string, cell: BuilderValue): void {
         <button type="button" :class="secondaryButton" :disabled="rows.length >= field.max" @click="addRow">{{ t('storefront::admin.builder.add_row') }}</button>
     </fieldset>
     <FormField v-else :label="field.label + (field.required ? ' *' : '')" :hint="field.help ?? undefined" :error="errors[path]">
-        <RichTextEditor v-if="richText" v-model="value as string | null" />
+        <RichTextField v-if="field.type === 'rich_text'" v-model="value as string | null" :label="field.label" />
         <textarea v-else-if="field.type === 'text'" v-model="value as string | null" :class="inputClass" rows="3" />
         <Select v-else-if="field.type === 'select'" v-model="value as string | null" :options="labelOptions(field.options)" empty-label="—" :empty-value="null" />
         <DateInput v-else-if="field.type === 'date'" v-model="value as string | null" />

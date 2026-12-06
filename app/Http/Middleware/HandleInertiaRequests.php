@@ -9,6 +9,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Middleware;
+use Modules\Extension\Contracts\Extensions;
+use Modules\Extension\Contracts\RichTextEditor;
+use Modules\Extension\Facades\Hook;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Shared\Support\AdminTranslations;
@@ -81,6 +84,7 @@ final class HandleInertiaRequests extends Middleware
             'auth' => [
                 'staff' => $staff instanceof StaffUser ? ['id' => $staff->id, 'name' => $staff->name, 'email' => $staff->email] : null,
             ],
+            'richTextEditor' => fn (): ?string => $staff instanceof StaffUser ? $this->richTextEditor() : null,
             'navigation' => $visibleNavigation,
             // Nhóm accordion của sidebar (chỉ nhóm có mục hiển thị).
             'navigationGroups' => fn (): array => $staff instanceof StaffUser ? app(AdminNavigation::class)->visibleGroups($visibleNavigation()) : [],
@@ -91,6 +95,19 @@ final class HandleInertiaRequests extends Middleware
                 'media' => Gate::forUser($staff)->allows('media.view') ? route('admin.media.index') : null,
             ] : [],
         ];
+    }
+
+    private function richTextEditor(): ?string
+    {
+        $editors = app(Extensions::class)->implementations(RichTextEditor::TAG, RichTextEditor::class, fn (RichTextEditor $editor): string => $editor->component());
+        $default = array_key_first($editors) ?? '';
+        $selected = Hook::filter('vani.admin.rich_text.editor', $default, array_keys($editors));
+
+        if ($selected === '') {
+            return null;
+        }
+
+        return is_string($selected) && isset($editors[$selected]) ? $selected : ($default ?: null);
     }
 
     /**

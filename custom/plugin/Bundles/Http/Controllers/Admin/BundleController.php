@@ -17,6 +17,7 @@ use Modules\Catalog\Contracts\CatalogLookup;
 use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Promotion\Contracts\ManagedPromotions;
+use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\StoreClock;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\Bundles\Application\Bundles;
@@ -163,7 +164,7 @@ final class BundleController
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'slug' => ['required', 'string', 'max:120', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique('plg_bundles', 'slug')->ignore($bundle?->id)],
-            'description' => ['nullable', 'string', 'max:500'],
+            'description' => RichText::rules(500),
             'image_media_id' => ['nullable', 'integer', 'min:1'],
             'discount_percent' => ['required', 'integer', 'min:'.(BundleConfig::MIN_BASIS_POINTS / 100), 'max:'.(BundleConfig::MAX_BASIS_POINTS / 100)],
             'active' => ['required', 'boolean'],

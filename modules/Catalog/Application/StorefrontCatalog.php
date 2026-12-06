@@ -26,6 +26,7 @@ use Modules\Catalog\Persistence\Models\Product;
 use Modules\Catalog\Persistence\Models\ProductCollection;
 use Modules\Catalog\Persistence\Models\SlugRedirect;
 use Modules\Shared\Contracts\PageCacheTags;
+use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\StoreLocale;
 
 /**
@@ -381,7 +382,7 @@ final class StorefrontCatalog implements CatalogReader
             'slugs' => $node['slugs'],
             'locales' => $node['locales'],
             'name' => $node['name'],
-            'description' => $node['description'],
+            ...RichText::description($node['description']),
             'meta_title' => $node['meta_title'] ?? null,
             'meta_description' => $node['meta_description'] ?? null,
             'image_url' => $node['image_url'],
@@ -414,7 +415,7 @@ final class StorefrontCatalog implements CatalogReader
     }
 
     /**
-     * @return array{id: int, code: string, slug: string, name: string, description: ?string, logo_url: ?string, logo_srcset: string}
+     * @return array{id: int, code: string, slug: string, name: string, description: ?string, description_html?: string, logo_url: ?string, logo_srcset: string}
      */
     private function brandView(Brand $brand): array
     {
@@ -423,7 +424,7 @@ final class StorefrontCatalog implements CatalogReader
             'code' => $brand->code,
             'slug' => $brand->slug,
             'name' => $brand->name,
-            'description' => $brand->description,
+            ...RichText::description($brand->description),
             // Logo từ Thư viện ảnh (bản thu nhỏ 400px).
             'logo_url' => $brand->logo_media_id === null ? null : app(MediaUrls::class)->url($brand->logo_media_id, 400),
             'logo_srcset' => app(MediaUrls::class)->srcset($brand->logo_media_id),

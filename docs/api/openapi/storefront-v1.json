@@ -605,7 +605,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Sản phẩm với biến thể, giá, mức tồn và ảnh chung nếu đã cấu hình.",
+                        "description": "Sản phẩm với biến thể, giá, mức tồn và ảnh chung nếu đã cấu hình. Hai trường HTML tùy chọn cho mô tả và hướng dẫn bảo quản giữ nguyên trường văn bản hiện tại.",
                         "content": {
                             "application/json": {
                                 "schema": {

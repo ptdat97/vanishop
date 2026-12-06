@@ -6,6 +6,13 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.175 — 2026-12-06 · Extension API 1.75.0
+
+- Admin dùng `RichTextField` cho nội dung Catalog, CMS, Lookbook và Builder. Core cung cấp `RichText` và registry `RichTextEditor`. Plugin mặc định `vani.tiptap-editor` cung cấp editor Vue và tích hợp Thư viện ảnh.
+- Các form mô tả danh mục, thương hiệu, bộ sưu tập và các nội dung CMS, Size Chart, Bundles, Coupon Code, Pricing Campaign, Storefront Extras dùng chung editor. API thêm `description_html` tùy chọn cho nội dung có định dạng, song song với `description` dạng văn bản.
+- `FieldDefinition::richText()` và `SettingDefinition` loại `rich_text` cho phép plugin chọn editor chung khi khai báo form.
+- Plugin có thể đóng góp editor qua `vani.admin.rich_text.editors` và chọn editor đang bật qua bộ lọc `vani.admin.rich_text.editor`. HTML được sanitize tại server. Dữ liệu Markdown và JSON Builder cũ vẫn đọc được. Storefront API giữ `description` và `care_instructions` là văn bản, đồng thời trả `description_html` và `care_instructions_html` tùy chọn khi có định dạng.
+
 ## 0.5.174 — 2026-12-06 · Extension API 1.74.0
 
 - `GET /products/{slug}` thêm trường tùy chọn `media.common_image_ids` theo thứ tự ảnh chung, tham chiếu `media.gallery`. SKU chưa có ảnh riêng dùng các ID ảnh chung trong `variants[].media`. API danh sách ưu tiên ảnh chung đầu tiên làm ảnh đại diện.

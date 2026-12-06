@@ -11,6 +11,7 @@ use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Shared\Contracts\PageCacheTags;
+use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\StoreClock;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Storefront\Contracts\PublicPageExpiry;
@@ -236,6 +237,9 @@ final class ExtraContent
         $content = [];
         foreach (StoreLocale::supported() as $locale) {
             $texts = array_map(fn (mixed $value): ?string => is_string($value) && trim($value) !== '' ? trim($value) : null, array_intersect_key((array) ($data['content'][$locale] ?? []), array_flip(['title', 'markdown', 'button_text'])));
+            if (isset($texts['markdown'])) {
+                $texts['markdown'] = Markdown::stored($texts['markdown']);
+            }
             if (array_filter($texts) !== []) {
                 $content[$locale] = $texts;
             }
@@ -265,11 +269,29 @@ final class ExtraContent
                 'category_id' => $categoryId, 'content' => $content === [] ? null : $content, 'button_url' => $url === '' ? null : $url,
                 'desktop_media_id' => $desktop, 'mobile_media_id' => $mobile, 'active' => (bool) ($data['active'] ?? true),
             ])->save();
+            $inlineIds = collect($content)->flatMap(fn (array $texts): array => Markdown::mediaIds($texts['markdown'] ?? ''))->unique()->values()->all();
+            $this->media->syncUsages(self::BANNER_OWNER, $banner->id, 'rich-text', $inlineIds);
             $this->media->syncUsages(self::BANNER_OWNER, $banner->id, 'desktop', $desktop === null ? [] : [$desktop]);
             $this->media->syncUsages(self::BANNER_OWNER, $banner->id, 'mobile', $mobile === null ? [] : [$mobile]);
 
             return $banner->refresh();
         });
+    }
+
+    /**
+     * @param  array<string, array<string, ?string>>  $content
+     * @return array<string, array<string, ?string>>
+     */
+    public function bannerEditorContent(array $content): array
+    {
+        foreach ($content as &$texts) {
+            if (isset($texts['markdown'])) {
+                $texts['markdown'] = trim(RichText::sanitize($this->markdown->html($texts['markdown'])));
+            }
+        }
+        unset($texts);
+
+        return $content;
     }
 
     public function deleteBanner(CategoryBanner $banner): void

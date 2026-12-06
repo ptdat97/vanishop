@@ -19,6 +19,7 @@ use Modules\Customer\Contracts\Data\CustomerSummary;
 use Modules\Promotion\Contracts\Data\VoucherData;
 use Modules\Promotion\Contracts\ManagedPromotions;
 use Modules\Promotion\Contracts\Vouchers;
+use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\StoreClock;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\CouponCode\Application\Coupons;
@@ -273,7 +274,7 @@ final class CouponController
             'code' => [$coupon === null && $kind === Coupon::KIND_SHARED ? 'required' : 'prohibited', 'nullable', 'string', 'max:32', 'regex:/^[A-Za-z0-9-]+$/'],
             'prefix' => [$kind === Coupon::KIND_TEMPLATE ? 'required' : 'nullable', 'string', 'max:12', 'regex:/^[A-Za-z0-9-]+$/'],
             'name' => ['required', 'string', 'max:120'],
-            'description' => ['nullable', 'string', 'max:300'],
+            'description' => RichText::rules(300),
             'discount_type' => ['required', Rule::in(['percent', 'amount'])],
             'discount_value' => ['required', 'integer', 'min:1', $percent ? 'max:'.CouponTerms::MAX_PERCENT : 'max:1000000000'],
             'max_discount' => ['nullable', 'integer', 'min:1'],

@@ -12,6 +12,7 @@ use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Extension\Contracts\Extensions;
+use Modules\Shared\Contracts\RichText;
 use Modules\Storefront\Application\Blocks\RichTextBlock;
 use Modules\Storefront\Application\Blocks\RichTextRenderer;
 use Modules\Storefront\Application\Builder\SystemFirst;
@@ -64,6 +65,49 @@ final class PageBlocks
         return $result;
     }
 
+    /**
+     * @param  list<array{type: string, config: array<string, mixed>}>  $blocks
+     * @param  list<array{type: string, fields: list<array<string, mixed>>}>  $editorTypes
+     * @return list<array{type: string, config: array<string, mixed>}>
+     */
+    public function editorBlocks(array $blocks, array $editorTypes): array
+    {
+        $fieldsByType = array_column($editorTypes, 'fields', 'type');
+        foreach ($blocks as &$block) {
+            if ($block['type'] === 'rich_text') {
+                $block['config']['body'] = RichTextRenderer::stored((string) ($block['config']['body'] ?? ''));
+            }
+            $block['config'] = $this->editorFields($block['config'], $fieldsByType[$block['type']] ?? []);
+        }
+        unset($block);
+
+        return $blocks;
+    }
+
+    /**
+     * @param  array<string, mixed>  $config
+     * @param  list<array<string, mixed>>  $fields
+     * @return array<string, mixed>
+     */
+    private function editorFields(array $config, array $fields): array
+    {
+        foreach ($fields as $field) {
+            $key = $field['key'];
+            $value = $config[$key] ?? null;
+            if (($field['legacy_markdown'] ?? false) && is_string($value)) {
+                $config[$key] = RichText::renderMarkdown($value);
+            } elseif ($field['type'] === 'repeater' && is_array($value)) {
+                foreach ($value as $index => $row) {
+                    if (is_array($row)) {
+                        $config[$key][$index] = $this->editorFields($row, $field['fields']);
+                    }
+                }
+            }
+        }
+
+        return $config;
+    }
+
     /** @return array<string, list<mixed>> */
     public function inputRules(): array
     {
@@ -97,6 +141,9 @@ final class PageBlocks
                 throw ValidationException::withMessages([
                     "blocks.{$index}.config.body" => __('storefront::texts.page_blocks.content_must_not_exceed').RichTextBlock::MAX_TEXT_LENGTH.__('storefront::texts.page_blocks.characters'),
                 ]);
+            }
+            if ($type instanceof RichTextBlock) {
+                $config['body'] = RichTextRenderer::stored((string) $config['body']);
             }
             $clean[] = ['type' => $type->type(), 'config' => $this->cleanFields($config, $fields, "blocks.{$index}.config", $mediaFields)];
         }
@@ -158,6 +205,12 @@ final class PageBlocks
             }
             if (in_array($field->type, ['media', 'video'], true) && $value !== null) {
                 $mediaFields[$key] = ['id' => (int) $value, 'kind' => $field->type === 'video' ? 'video' : 'image'];
+            }
+            if ($field->type === 'rich_text' && is_string($value)) {
+                $value = $field->legacyMarkdown ? RichText::storeMarkdown($value) : RichText::sanitize($value);
+                foreach (RichText::mediaIds($value) as $mediaId) {
+                    $mediaFields["{$key}.{$mediaId}"] = ['id' => $mediaId, 'kind' => 'image'];
+                }
             }
             $clean[$field->key] = $value;
         }

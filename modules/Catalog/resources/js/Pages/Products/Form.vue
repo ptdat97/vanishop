@@ -4,6 +4,7 @@ import { useAdminForm } from '@admin/forms';
 import DateInput from '@admin/Components/DateInput.vue';
 import ExtensionFormSections from '@admin/Components/Extensions/ExtensionFormSections.vue';
 import FormField from '@admin/Components/FormField.vue';
+import RichTextField from '@admin/Components/RichTextField.vue';
 import FullscreenDialog from '@admin/Components/FullscreenDialog.vue';
 import MediaField from '@admin/Components/Media/MediaField.vue';
 import MultiSelect from '@admin/Components/MultiSelect.vue';
@@ -311,10 +312,10 @@ async function destroy(): Promise<void> {
                         </div>
                     </FormField>
                     <FormField :label="t('catalog::admin.products_form.description')" :error="errors[`translations.${locale}.description`]">
-                        <textarea v-model="form.translations[locale].description" :class="inputClass" rows="6" />
+                        <RichTextField v-model="form.translations[locale].description" :label="t('catalog::admin.products_form.description')" />
                     </FormField>
                     <FormField :label="t('catalog::admin.products_form.care_instructions')" :error="errors[`translations.${locale}.care_instructions`]">
-                        <textarea v-model="form.translations[locale].care_instructions" :class="inputClass" rows="3" />
+                        <RichTextField v-model="form.translations[locale].care_instructions" :label="t('catalog::admin.products_form.care_instructions')" :rows="3" />
                     </FormField>
                     <div class="grid gap-4 sm:grid-cols-2">
                         <FormField label="Meta title"><input v-model="form.translations[locale].meta_title" :class="inputClass" /></FormField>

@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
+use Inertia\Testing\AssertableInertia;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Application\Media\ImageCache;
 use Modules\Catalog\Persistence\Models\Media;
@@ -247,6 +248,20 @@ it('Admin: bài viết dùng ảnh bìa + ảnh trong bài từ Thư viện ản
     app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(PluginManager::class)->disable(CmsServiceProvider::ID));
     $this->get('/tin-tuc/mac-gi-di-bien')->assertNotFound();
     $this->actingAs($this->editor, 'staff')->get("{$this->admin}/posts")->assertNotFound();
+});
+
+it('nội dung HTML từ RichTextField được lưu an toàn và hiển thị khi tắt editor', function () {
+    $this->actingAs($this->editor, 'staff');
+    $body = '<h2>Hướng dẫn</h2><ol><li><a href="/danh-muc/nu">Xem thêm</a></li></ol><script>ignored</script>';
+    $this->post("{$this->admin}/pages", ['title' => 'Trang Rich Text', 'body' => $body, 'status' => 'published'])
+        ->assertRedirect()->assertSessionHasNoErrors();
+    $page = Page::query()->sole();
+    expect($page->body)->toBe('<h2>Hướng dẫn</h2><ol><li><a href="/danh-muc/nu">Xem thêm</a></li></ol>');
+
+    app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(PluginManager::class)->disable('vani.tiptap-editor'));
+    $this->get("/trang/{$page->slug}")->assertOk()->assertSee('<h2>Hướng dẫn</h2>', false)->assertDontSee('<script>ignored</script>', false);
+    $this->get("{$this->admin}/pages/{$page->id}")->assertInertia(fn (AssertableInertia $props) => $props
+        ->where('richTextEditor', null)->where('item.body_html', $page->body));
 });
 
 it('xoá bài bỏ ghi nhận đang dùng ảnh: Thư viện ảnh xoá được ảnh đó', function () {

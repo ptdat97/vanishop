@@ -11,7 +11,9 @@
         @endif
         <span class="bg-primary px-2 py-0.5 text-xs font-medium text-white">{{ __('vani-bundles::texts.save_percent', ['percent' => $bundle['discount_percent']]) }}</span>
     </div>
-    @if ($bundle['description'] !== '')
+    @if (! empty($bundle['description_html']))
+        <div class="vani-prose mb-4 text-sm text-accent">{!! $bundle['description_html'] !!}</div>
+    @elseif ($bundle['description'] !== '')
         <p class="mb-4 text-sm text-accent">{{ $bundle['description'] }}</p>
     @endif
     <form action="{{ vani_route('storefront.cart.add') }}" method="post" data-vani-bundle-form>

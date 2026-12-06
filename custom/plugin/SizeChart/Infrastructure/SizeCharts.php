@@ -6,11 +6,11 @@ namespace Plugin\SizeChart\Infrastructure;
 
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Shared\Contracts\PageCacheInvalidator;
 use Modules\Shared\Contracts\PageCacheTags;
+use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\SizeChart\Persistence\SizeChart;
 use Plugin\SizeChart\SizeChartServiceProvider;
@@ -65,10 +65,11 @@ final class SizeCharts
             if ($chart->is_default) {
                 SizeChart::query()->whereKeyNot($chart->id)->where('is_default', true)->update(['is_default' => false]);
             }
-            $this->media->syncUsages(self::MEDIA_OWNER, $chart->id, 'block', array_values(array_filter(array_map(
-                fn (array $block): ?int => $block['type'] === 'image' ? (int) $block['media_id'] : null,
-                $chart->blocks,
-            ))));
+            $this->media->syncUsages(self::MEDIA_OWNER, $chart->id, 'block', collect($chart->blocks)->flatMap(fn (array $block): array => match ($block['type']) {
+                'image' => [(int) $block['media_id']],
+                'text' => RichText::mediaIds((string) $block['markdown']),
+                default => [],
+            })->unique()->values()->all());
 
             return $chart;
         });
@@ -226,7 +227,7 @@ final class SizeCharts
         foreach ($blocks as $block) {
             $result[] = match ($block['type'] ?? null) {
                 'image' => ['type' => 'image', 'media_id' => (int) $block['media_id'], 'alt' => trim((string) ($block['alt'] ?? ''))],
-                'text' => ['type' => 'text', 'markdown' => trim((string) ($block['markdown'] ?? ''))],
+                'text' => ['type' => 'text', 'markdown' => trim(RichText::storeMarkdown((string) ($block['markdown'] ?? '')))],
                 'table' => ['type' => 'table', 'rows' => array_values(array_map(fn (mixed $row): array => array_values(array_map(fn (mixed $cell): string => trim((string) $cell), (array) $row)), (array) ($block['rows'] ?? [])))],
                 default => null,
             };
@@ -240,6 +241,6 @@ final class SizeCharts
      */
     public static function markdown(string $markdown): string
     {
-        return (string) Str::markdown($markdown, ['html_input' => 'strip', 'allow_unsafe_links' => false]);
+        return RichText::renderMarkdown($markdown);
     }
 }

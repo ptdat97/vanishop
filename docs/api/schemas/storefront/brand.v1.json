@@ -57,6 +57,10 @@
         "seo": {
             "description": "SEO của trang (0.5.166): chỉ có ở `GET /brands/{slug}`, không có trong danh sách thương hiệu.",
             "$ref": "seo.v1.json"
+        },
+        "description_html": {
+            "type": "string",
+            "description": "Sanitized HTML when the description contains formatting."
         }
     },
     "title": "Thương hiệu"

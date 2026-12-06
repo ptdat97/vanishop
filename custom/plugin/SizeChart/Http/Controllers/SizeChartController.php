@@ -13,6 +13,7 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Catalog\Contracts\MediaDirectory;
+use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\SizeChart\Infrastructure\SizeCharts;
 use Plugin\SizeChart\Persistence\SizeChart;
@@ -96,7 +97,7 @@ final class SizeChartController
                 'display_unit' => $chart->display_unit,
                 'blocks' => array_map(fn (array $block): array => $block['type'] === 'image'
                     ? [...$block, 'url' => ($images[$block['media_id']] ?? null)?->urlFor(400)]
-                    : $block, $chart->blocks),
+                     : ($block['type'] === 'text' ? [...$block, 'markdown' => SizeCharts::markdown((string) $block['markdown'])] : $block), $chart->blocks),
                 'advisor_enabled' => $chart->advisor_enabled,
                 'advisor_rules' => $chart->advisor_rules,
                 'is_default' => $chart->is_default,
@@ -125,7 +126,7 @@ final class SizeChartController
             'blocks.*.type' => ['required', Rule::in(['image', 'text', 'table'])],
             'blocks.*.media_id' => ['required_if:blocks.*.type,image', 'nullable', 'integer'],
             'blocks.*.alt' => ['nullable', 'string', 'max:200'],
-            'blocks.*.markdown' => ['required_if:blocks.*.type,text', 'nullable', 'string', 'max:5000'],
+            'blocks.*.markdown' => ['required_if:blocks.*.type,text', ...RichText::rules(5000)],
             'blocks.*.rows' => ['required_if:blocks.*.type,table', 'nullable', 'array', 'max:30'],
             'blocks.*.rows.*' => ['array', 'max:12'],
             'blocks.*.rows.*.*' => ['nullable', 'string', 'max:40'],

@@ -13,6 +13,7 @@ use Modules\Catalog\Events\ProductUpdated;
 use Modules\Catalog\Persistence\Models\Product;
 use Modules\Catalog\Persistence\Models\ProductCollection;
 use Modules\Identity\Contracts\AuditLogger;
+use Modules\Shared\Contracts\RichText;
 
 /**
  * Lưu bộ sưu tập và cập nhật danh sách sản phẩm đã chọn hoặc khớp điều kiện.
@@ -56,7 +57,16 @@ final class CollectionService
                 $collection->image_media_id = $data['image_media_id'];
             }
             $collection->save();
-            $collection->syncTranslations($data['translations']);
+            $translations = $data['translations'];
+            foreach ($translations as &$fields) {
+                if (isset($fields['description'])) {
+                    $fields['description'] = RichText::sanitize($fields['description']);
+                }
+            }
+            unset($fields);
+            $collection->syncTranslations($translations);
+            $ids = $collection->translations()->pluck('description')->flatMap(fn (?string $description): array => RichText::mediaIds($description ?? ''))->unique()->values()->all();
+            $this->media->syncUsages(self::MEDIA_OWNER, $collection->id, 'rich-text', $ids);
             if (array_key_exists('image_media_id', $data)) {
                 $this->media->syncUsages(self::MEDIA_OWNER, $collection->id, 'image', $collection->image_media_id === null ? [] : [$collection->image_media_id]);
             }

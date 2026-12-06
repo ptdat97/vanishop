@@ -40,7 +40,7 @@ return [
         'table' => '+ Bảng',
         'table_2' => 'Bảng',
         'text' => '+ Văn bản',
-        'text_markdown' => 'Văn bản (Markdown)',
+        'text_markdown' => 'Văn bản',
         'weight' => 'Nặng đến',
         'weight_from' => 'Nặng từ',
     ],

@@ -7,6 +7,7 @@ namespace Modules\Catalog\Application\Collections;
 use Modules\Catalog\Contracts\CollectionPages;
 use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Catalog\Persistence\Models\ProductCollection;
+use Modules\Shared\Contracts\RichText;
 
 final class EloquentCollectionPages implements CollectionPages
 {
@@ -33,7 +34,7 @@ final class EloquentCollectionPages implements CollectionPages
         }
     }
 
-    /** @return array{id: int, slug: string, slugs: array<string, string>, locales: list<string>, name: string, description: string|null, meta_title: string|null, meta_description: string|null, image_url: string|null, image_srcset: string, status: string} */
+    /** @return array{id: int, slug: string, slugs: array<string, string>, locales: list<string>, name: string, description: string|null, description_html?: string, meta_title: string|null, meta_description: string|null, image_url: string|null, image_srcset: string, status: string} */
     private function data(ProductCollection $collection, string $locale): array
     {
         return [
@@ -42,7 +43,7 @@ final class EloquentCollectionPages implements CollectionPages
             'slugs' => $collection->slugs(),
             'locales' => $collection->translatedLocales(),
             'name' => (string) $collection->translate('name', $locale),
-            'description' => $collection->translate('description', $locale),
+            ...RichText::description($collection->translate('description', $locale)),
             'meta_title' => $collection->translate('meta_title', $locale),
             'meta_description' => $collection->translate('meta_description', $locale),
             // Ảnh bìa từ Thư viện ảnh (bản thu nhỏ 1600px cho banner đầu trang và ảnh chia sẻ).

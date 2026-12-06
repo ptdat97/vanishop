@@ -12,7 +12,7 @@ Một màn hình để chạy mọi loại **chiến dịch giá**: flash sale, 
 
 | Tính năng cũ | Giữ / đổi |
 |---|---|
-| Chiến dịch: tên nội bộ, nhãn công khai, badge (chữ, kiểu màu), màu nhấn, banner, nội dung, bật đếm ngược, bật thanh tồn, ưu tiên, bật/tắt, bắt đầu/kết thúc | Giữ; banner từ Thư viện ảnh; nội dung Markdown an toàn |
+| Chiến dịch: tên nội bộ, nhãn công khai, badge (chữ, kiểu màu), màu nhấn, banner, nội dung, bật đếm ngược, bật thanh tồn, ưu tiên, bật/tắt, bắt đầu/kết thúc | Giữ; banner từ Thư viện ảnh; nội dung HTML đã làm sạch, đọc được Markdown đã lưu |
 | Sản phẩm trong chiến dịch: chiến lược đồng giá / giảm % / giảm số tiền, giá trị, suất, giới hạn mỗi khách, thứ tự | Giữ; giá tính cho mọi variant của sản phẩm từ giá niêm yết, ghi vào bảng giá được quản lý |
 | Áp mặc định cho ô trống / tất cả; thêm theo tên, danh mục, thuộc tính | Giữ (thuộc tính → bộ sưu tập/thương hiệu qua `CatalogLookup`) |
 | Suất cả chiến dịch, giới hạn mỗi khách cả chiến dịch | Giữ; suất giá Core (`PriceQuotas`) |

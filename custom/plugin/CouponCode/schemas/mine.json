@@ -55,6 +55,10 @@
                             },
                             "personal": {
                                 "type": "boolean"
+                            },
+                            "description_html": {
+                                "type": "string",
+                                "description": "Sanitized HTML when the description contains formatting."
                             }
                         }
                     }
@@ -102,6 +106,10 @@
                             },
                             "personal": {
                                 "type": "boolean"
+                            },
+                            "description_html": {
+                                "type": "string",
+                                "description": "Sanitized HTML when the description contains formatting."
                             }
                         }
                     }
@@ -149,6 +157,10 @@
                             },
                             "personal": {
                                 "type": "boolean"
+                            },
+                            "description_html": {
+                                "type": "string",
+                                "description": "Sanitized HTML when the description contains formatting."
                             }
                         }
                     }

@@ -14,7 +14,9 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Catalog\Contracts\CatalogLookup;
 use Modules\Catalog\Contracts\MediaDirectory;
+use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\StoreLocale;
+use Plugin\Lookbook\Infrastructure\LookbookPresenter;
 use Plugin\Lookbook\Infrastructure\Lookbooks;
 use Plugin\Lookbook\Persistence\Lookbook;
 use Plugin\Lookbook\Persistence\LookbookImage;
@@ -113,9 +115,17 @@ final class LookbookController
         $productIds = $lookbook?->images->flatMap(fn (LookbookImage $image): array => $image->product_ids ?? [])->unique()->values()->all() ?? [];
         $products = $this->catalog->visible('product', $productIds, $locale);
 
+        $translations = $lookbook->translations ?? [];
+        foreach ($translations as &$fields) {
+            if (isset($fields['description'])) {
+                $fields['description'] = LookbookPresenter::descriptionHtml($fields['description']);
+            }
+        }
+        unset($fields);
+
         return Inertia::render('Lookbook::Form', [
             'lookbook' => $lookbook === null ? null : [
-                'id' => $lookbook->id, 'slug' => $lookbook->slug, 'translations' => $lookbook->translations,
+                'id' => $lookbook->id, 'slug' => $lookbook->slug, 'translations' => $translations,
                 'cover' => $lookbook->cover_media_id === null ? null : ['id' => $lookbook->cover_media_id, 'url' => ($media[$lookbook->cover_media_id] ?? null)?->urlFor(400)],
                 'images' => $lookbook->images->map(fn (LookbookImage $image): array => [
                     'media_id' => $image->media_id, 'alt' => (object) ($image->alt ?? []), 'thumb_url' => ($media[$image->media_id] ?? null)?->urlFor(160),
@@ -160,7 +170,7 @@ final class LookbookController
         ];
         foreach (StoreLocale::supported() as $locale) {
             $rules["translations.{$locale}.name"] = ['nullable', 'string', 'max:160'];
-            $rules["translations.{$locale}.description"] = ['nullable', 'string', 'max:5000'];
+            $rules["translations.{$locale}.description"] = RichText::rules(5000);
             $rules["translations.{$locale}.meta_title"] = ['nullable', 'string', 'max:200'];
             $rules["translations.{$locale}.meta_description"] = ['nullable', 'string', 'max:300'];
         }

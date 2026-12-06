@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Plugin\PricingCampaign\Infrastructure;
 
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Str;
 use Modules\Catalog\Contracts\Data\VariantData;
 use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Catalog\Contracts\VariantDirectory;
@@ -15,6 +14,7 @@ use Modules\Pricing\Contracts\Data\PricingContext;
 use Modules\Pricing\Contracts\ManagedPriceLists;
 use Modules\Pricing\Contracts\PriceQuotas;
 use Modules\Pricing\Contracts\PriceResolver;
+use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\MoneyFormatter;
 use Modules\Shared\Support\StoreClock;
 use Modules\Storefront\Contracts\ProductCards;
@@ -195,15 +195,17 @@ final class CampaignPresenter
         $end = $running ? $campaign->currentEndAt($now) : $campaign->ends_at->getTimestamp();
         $status = $this->listQuota($campaign);
 
+        $content = (string) $campaign->text('content', $locale);
+
         return [
             'id' => $campaign->id,
             'label' => $campaign->text('label', $locale) ?: $campaign->name,
             'badge' => $campaign->text('badge', $locale),
             'badge_style' => $campaign->badge_style,
             'accent_color' => $campaign->accent_color,
-            'content' => $content = (string) $campaign->text('content', $locale),
+            'content' => str_starts_with(ltrim($content), '<') ? RichText::plain($content) : $content,
             // Nội dung đã chuyển sang HTML (markdown, bỏ HTML thô, chặn link không an toàn) — một nguồn cho Blade và API (G40).
-            'content_html' => $content === '' ? null : Str::markdown($content, ['html_input' => 'strip', 'allow_unsafe_links' => false, 'max_nesting_level' => 20]),
+            'content_html' => $content === '' ? null : RichText::renderMarkdown($content),
             'banner_url' => $campaign->banner_media_id === null ? null : ($this->media->find([$campaign->banner_media_id])[$campaign->banner_media_id] ?? null)?->urlFor(1600),
             'running' => $running,
             'starts_at' => $start === null ? null : StoreClock::iso(Carbon::createFromTimestamp($start)),

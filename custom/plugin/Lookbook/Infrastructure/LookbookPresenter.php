@@ -8,6 +8,7 @@ use Illuminate\Support\Str;
 use Modules\Catalog\Contracts\CatalogLookup;
 use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Shared\Contracts\PageCacheTags;
+use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\Lookbook\LookbookServiceProvider;
 use Plugin\Lookbook\Persistence\Lookbook;
@@ -58,7 +59,7 @@ final class LookbookPresenter
 
         return [
             'slug' => $lookbook->slug, 'name' => $name,
-            'description_html' => $description === null ? null : Str::markdown($description, ['html_input' => 'strip', 'allow_unsafe_links' => false]),
+            'description_html' => $description === null ? null : self::descriptionHtml($description),
             'meta_title' => $lookbook->text('meta_title', $locale) ?? $name,
             'meta_description' => $lookbook->text('meta_description', $locale) ?? ($description === null ? null : Str::limit(strip_tags($description), 160)),
             'cover_url' => $cover?->urlFor(1600),
@@ -76,6 +77,13 @@ final class LookbookPresenter
             'category' => $category === null ? null : ['name' => $category['name'], 'url' => vani_route('storefront.category', $category['slug'], $locale)],
             'url' => vani_route('storefront.p.vani-lookbook.show', $lookbook->slug, $locale),
         ];
+    }
+
+    public static function descriptionHtml(string $description): string
+    {
+        return str_starts_with(ltrim($description), '<') && RichText::isHtml($description)
+            ? RichText::sanitize($description)
+            : Str::markdown($description, ['html_input' => 'strip', 'allow_unsafe_links' => false]);
     }
 
     /** Ảnh bìa; không chọn → ảnh đầu tiên. */

@@ -8,6 +8,7 @@ use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Modules\Catalog\Persistence\Models\ProductCollection;
+use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\StoreLocale;
 
 final class CollectionRequest extends FormRequest
@@ -32,7 +33,7 @@ final class CollectionRequest extends FormRequest
             'lock_version' => [$collection instanceof ProductCollection ? 'required' : 'nullable', 'integer', 'min:0'],
             'translations.'.StoreLocale::default().'.name' => ['required', 'string', 'max:255'],
             'translations.*.name' => ['nullable', 'string', 'max:255'],
-            'translations.*.description' => ['nullable', 'string', 'max:5000'],
+            'translations.*.description' => RichText::rules(5000),
             'translations.*.meta_title' => ['nullable', 'string', 'max:255'],
             'translations.*.meta_description' => ['nullable', 'string', 'max:512'],
             'product_codes' => ['nullable', 'string', 'max:20000'],

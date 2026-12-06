@@ -189,7 +189,9 @@ it('tạo và sửa banner cùng danh mục, hiện đúng ngôn ngữ và dùng
         'slug' => 'mua-he', 'status' => 'active', 'position' => 0,
         'translations' => ['vi' => ['name' => 'Mùa hè'], 'en' => ['name' => 'Summer', 'slug' => 'summer']],
     ];
-    $bannerFields = ['active' => true, 'desktop_media_id' => $desktop->id, 'title_vi' => 'Ưu đãi mùa hè', 'title_en' => 'Summer offer'];
+    $bannerFields = ['active' => true, 'desktop_media_id' => $desktop->id, 'title_vi' => 'Ưu đãi mùa hè', 'title_en' => 'Summer offer',
+        'markdown_vi' => '<p><strong>Phối đồ</strong><script>ignored</script></p>', 'markdown_en' => '**Summer picks**',
+    ];
 
     $this->post('/admin/catalog/categories', [...$input, 'extensions' => ['vani-cms' => ['banner' => $bannerFields]]])
         ->assertSessionHasNoErrors()->assertRedirect();
@@ -200,7 +202,9 @@ it('tạo và sửa banner cùng danh mục, hiện đúng ngôn ngữ và dùng
     $this->get("/admin/catalog/categories/{$category->id}/edit")->assertInertia(fn (Assert $page) => $page
         ->where('extensionSections', fn (mixed $sections) => collect($sections)->firstWhere('key', 'banner')['values']['title_en'] === 'Summer offer'));
     $this->get("/admin/plugins/vani-cms/banners/{$banner->id}")->assertInertia(fn (Assert $page) => $page
-        ->where('banner.content.vi.title', 'Ưu đãi mùa hè'));
+        ->where('banner.content.vi.title', 'Ưu đãi mùa hè')
+        ->where('banner.content.vi.markdown', '<p><strong>Phối đồ</strong></p>')
+        ->where('banner.content.en.markdown', '<p><strong>Summer picks</strong></p>'));
     $this->get('/danh-muc/mua-he')->assertSee('Ưu đãi mùa hè');
     $this->get('/en/category/summer')->assertSee('Summer offer');
     expect(DB::table('mediables')->where('media_id', $desktop->id)->exists())->toBeTrue();

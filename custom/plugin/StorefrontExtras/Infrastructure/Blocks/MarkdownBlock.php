@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Plugin\StorefrontExtras\Infrastructure\Blocks;
 
-use Illuminate\Support\Str;
 use Modules\Extension\Contracts\Data\FieldDefinition;
+use Modules\Shared\Contracts\RichText;
 use Modules\Storefront\Contracts\StorefrontBlock;
 
 /**
@@ -28,7 +28,7 @@ final class MarkdownBlock implements StorefrontBlock
     {
         return [
             FieldDefinition::string('title', __('vani-storefront-extras::texts.markdown_block.title'), max: 120),
-            FieldDefinition::text('body', __('vani-storefront-extras::texts.markdown_block.content_markdown'), required: true, help: __('vani-storefront-extras::texts.markdown_block.bold_text_italic_text_lists'), max: 5000),
+            FieldDefinition::richText('body', __('vani-storefront-extras::texts.markdown_block.content_markdown'), required: true, max: 5000, legacyMarkdown: true),
         ];
     }
 
@@ -36,7 +36,7 @@ final class MarkdownBlock implements StorefrontBlock
     {
         return [
             'title' => (string) ($config['title'] ?? ''),
-            'html' => Str::markdown((string) ($config['body'] ?? ''), ['html_input' => 'strip', 'allow_unsafe_links' => false, 'max_nesting_level' => 20]),
+            'html' => RichText::renderMarkdown((string) ($config['body'] ?? '')),
         ];
     }
 

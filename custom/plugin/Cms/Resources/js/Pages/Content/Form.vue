@@ -6,6 +6,7 @@ import SortHandle from '@admin/Components/SortHandle.vue';
 import DateInput from '@admin/Components/DateInput.vue';
 import Combobox from '@admin/Components/Combobox.vue';
 import FormField from '@admin/Components/FormField.vue';
+import RichTextField from '@admin/Components/RichTextField.vue';
 import MediaPicker from '@admin/Components/Media/MediaPicker.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Select from '@admin/Components/Select.vue';
@@ -23,6 +24,7 @@ type Item = {
     title: string;
     slug: string;
     body: string;
+    body_html?: string;
     meta_title: string | null;
     meta_description: string | null;
     status: 'draft' | 'published';
@@ -59,7 +61,7 @@ type ProductOption = { id: number; name: string; visible?: boolean; code?: strin
 const { form, save } = useAdminForm({
     title: props.item?.title ?? '',
     slug: props.item?.slug ?? '',
-    body: props.item?.body ?? '',
+    body: props.item?.body_html ?? props.item?.body ?? '',
     meta_title: props.item?.meta_title ?? '',
     meta_description: props.item?.meta_description ?? '',
     status: props.item?.status ?? 'draft',
@@ -113,8 +115,7 @@ function removeProduct(index: number): void {
 }
 const previewHtml = ref<string | null>(null);
 const busy = ref(false);
-const picking = ref<'cover' | 'body' | null>(null);
-const bodyField = ref<HTMLTextAreaElement | null>(null);
+const picking = ref(false);
 const label = computed(() => kindLabels[props.kind].singular);
 const prefix = computed(() => (props.kind === 'pages' ? '/trang/' : '/tin-tuc/'));
 
@@ -149,14 +150,6 @@ async function togglePreview(): Promise<void> {
     }
 }
 
-/** Ảnh từ Thư viện ảnh chèn dạng `![mô tả](media:ID)`: URL thật (kèm srcset) được tạo lúc hiển thị. */
-function insertImages(items: MediaItem[]): void {
-    const markdown = items.map((item) => `\n![${item.name.replace(/\.[a-z0-9]+$/i, '').replace(/[[\]]/g, '')}](media:${item.id})\n`).join('');
-    const field = bodyField.value;
-    const at = field?.selectionStart ?? form.body.length;
-    form.body = form.body.slice(0, at) + markdown + form.body.slice(at);
-}
-
 function setCover([item]: MediaItem[]): void {
     if (item) {
         form.cover_media_id = item.id;
@@ -171,13 +164,6 @@ function removeCover(): void {
     coverUrl.value = null;
 }
 
-function onPicked(items: MediaItem[]): void {
-    if (picking.value === 'cover') {
-        setCover(items);
-    } else {
-        insertImages(items);
-    }
-}
 </script>
 
 <template>
@@ -210,32 +196,16 @@ function onPicked(items: MediaItem[]): void {
 
             <div>
                 <div class="mb-1 flex flex-wrap items-center justify-between gap-2">
-                    <span class="text-sm font-medium">{{ t('vani-cms::admin.content_form.content_markdown') }}</span>
+                    <span class="text-sm font-medium">{{ t('vani-cms::admin.content_form.rich_content') }}</span>
                     <div class="flex items-center gap-2">
-                        <button v-if="can.manage" type="button" :class="secondaryButton" :disabled="previewHtml !== null" @click="picking = 'body'">{{ t('vani-cms::admin.content_form.insert_image') }}</button>
                         <button type="button" :class="secondaryButton" :disabled="busy" @click="togglePreview">
                             {{ previewHtml === null ? t('vani-cms::admin.content_form.preview') : t('vani-cms::admin.content_form.keep_editing') }}
                         </button>
                     </div>
                 </div>
-                <!-- HTML xem trước do server render (bỏ HTML thô), giống storefront. -->
                 <div v-if="previewHtml !== null" class="vani-admin-prose min-h-64 rounded-md border border-slate-200 p-4 text-sm" v-html="previewHtml" />
-                <textarea
-                    v-else
-                    ref="bodyField"
-                    v-model="form.body"
-                    :class="[inputClass, 'min-h-96 font-mono']"
-                    required
-                    :disabled="!can.manage"
-                    :placeholder="t('vani-cms::admin.content_form.section_heading_paragraph_bold_link')"
-                />
-                <p v-if="form.errors.body" class="mt-1 text-sm text-red-600">
-                    {{ form.errors.body }}
-                </p>
-                <p class="mt-1 text-xs text-slate-500">
-                    {{ t('vani-cms::admin.content_form.supports_headings_bold_lists_links') }}
-                    <code>{{ t('vani-cms::admin.content_form.description_media123') }}</code> {{ t('vani-cms::admin.content_form.edit_description_match_image') }}
-                </p>
+                <RichTextField v-else v-model="form.body" :label="t('vani-cms::admin.content_form.rich_content')" :disabled="!can.manage" :rows="12" />
+                <p v-if="form.errors.body" class="mt-1 text-sm text-red-600">{{ form.errors.body }}</p>
             </div>
         </div>
 
@@ -285,7 +255,7 @@ function onPicked(items: MediaItem[]): void {
                 <h2 class="text-sm font-medium">{{ t('vani-cms::admin.content_form.cover_image') }}</h2>
                 <img v-if="coverUrl" :src="coverUrl" alt="" class="w-full rounded" />
                 <div v-if="can.manage" class="flex gap-2">
-                    <button type="button" :class="secondaryButton" @click="picking = 'cover'">{{ coverUrl ? t('vani-cms::admin.content_form.change_image') : t('vani-cms::admin.content_form.choose_image') }}</button>
+                    <button type="button" :class="secondaryButton" @click="picking = true">{{ coverUrl ? t('vani-cms::admin.content_form.change_image') : t('vani-cms::admin.content_form.choose_image') }}</button>
                     <button v-if="coverUrl" type="button" :class="secondaryButton" @click="removeCover">{{ t('vani-cms::admin.content_form.remove') }}</button>
                 </div>
                 <p v-if="form.errors.cover_media_id" class="text-sm text-red-600">
@@ -322,13 +292,7 @@ function onPicked(items: MediaItem[]): void {
             </section>
         </aside>
     </form>
-    <MediaPicker
-        :open="picking !== null"
-        :title="picking === 'cover' ? t('vani-cms::admin.content_form.choose_cover_image') : t('vani-cms::admin.content_form.insert_image_into_content')"
-        :multiple="picking === 'body'"
-        @update:open="(value) => !value && (picking = null)"
-        @select="onPicked"
-    />
+    <MediaPicker v-model:open="picking" :title="t('vani-cms::admin.content_form.choose_cover_image')" :multiple="false" @select="setCover" />
 </template>
 
 <style scoped>

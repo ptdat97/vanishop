@@ -51,6 +51,7 @@ export interface SharedProps {
     app: { name: string; locale: string; locales: StoreLocaleOption[]; defaultLocale: string; money: MoneyRules; clock: StoreClockRules; localeUrl: string };
     /** Chuỗi giao diện Vue theo `namespace::admin` (ADR-049) — đọc qua `t()`/`tc()` của `@admin/i18n`. */
     adminI18n?: Record<string, Record<string, unknown>>;
+    richTextEditor?: string | null;
     auth: { staff: StaffUser | null };
     navigation: NavigationItem[];
     navigationGroups: NavigationGroup[];
@@ -62,7 +63,7 @@ export interface SharedProps {
 export interface ExtensionField {
     key: string;
     label: string;
-    type: 'string' | 'text' | 'int' | 'bool' | 'select' | 'date' | 'media' | 'video';
+    type: 'string' | 'text' | 'rich_text' | 'int' | 'bool' | 'select' | 'date' | 'media' | 'video';
     required: boolean;
     options: Record<string, string>;
     help: string | null;

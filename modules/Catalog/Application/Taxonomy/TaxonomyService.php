@@ -14,6 +14,7 @@ use Modules\Catalog\Persistence\Models\Attribute;
 use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Persistence\Models\LinkType;
 use Modules\Identity\Contracts\AuditLogger;
+use Modules\Shared\Contracts\RichText;
 
 /**
  * Thuộc tính, màu, size của cửa hàng (context kiểu CRUD — xem docs/02-architecture/bounded-contexts.md §4).
@@ -86,7 +87,9 @@ final class TaxonomyService
             $brand->lock_version = (int) $expectedLockVersion + 1;
             $brand->syncOriginalAttribute('lock_version');
         }
+        $data['description'] = $data['description'] === null ? null : RichText::sanitize($data['description']);
         $brand->fill($data)->save();
+        app(MediaDirectory::class)->syncUsages('brand', $brand->id, 'rich-text', RichText::mediaIds($data['description'] ?? ''));
         // Logo từ Thư viện ảnh: khai báo đang dùng để thư viện không cho xoá.
         if (array_key_exists('logo_media_id', $data)) {
             app(MediaDirectory::class)->syncUsages('brand', $brand->id, 'logo', $brand->logo_media_id === null ? [] : [$brand->logo_media_id]);

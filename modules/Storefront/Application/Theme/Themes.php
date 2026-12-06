@@ -206,7 +206,7 @@ final class Themes
                 if ($format !== null) {
                     $formats[$definition->key] = $format;
                 }
-                if (($field['translatable'] ?? false) === true && in_array($definition->type, ['string', 'text'], true)) {
+                if (($field['translatable'] ?? false) === true && in_array($definition->type, ['string', 'text', 'rich_text'], true)) {
                     $translatable[] = $definition->key;
                 }
             }

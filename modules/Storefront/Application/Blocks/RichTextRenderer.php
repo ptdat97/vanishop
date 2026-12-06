@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Storefront\Application\Blocks;
 
 use JsonException;
+use Modules\Shared\Contracts\RichText;
 
 final class RichTextRenderer
 {
@@ -12,14 +13,23 @@ final class RichTextRenderer
     {
         $document = self::document($value);
 
-        return $document === null ? nl2br(e($value)) : self::renderNode($document);
+        return $document === null ? RichText::render($value) : self::renderNode($document);
     }
 
     public static function textLength(string $value): int
     {
         $document = self::document($value);
 
-        return mb_strlen($document === null ? $value : self::textContent($document));
+        return mb_strlen($document === null
+            ? html_entity_decode(strip_tags(RichText::render($value)), ENT_QUOTES | ENT_HTML5)
+            : self::textContent($document));
+    }
+
+    public static function stored(string $value): string
+    {
+        $document = self::document($value);
+
+        return $document === null ? RichText::sanitize($value) : RichText::sanitize(self::renderNode($document));
     }
 
     /**

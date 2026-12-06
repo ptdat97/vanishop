@@ -11,7 +11,9 @@
         @endif
         <div class="min-w-0">
             <h2 class="vani-editorial-title text-primary">{{ $title }}</h2>
-            @if ($description !== '')
+            @if (! empty($description_html))
+                <div class="vani-prose mt-3 max-w-prose text-slate-600">{!! $description_html !!}</div>
+            @elseif ($description !== '')
                 <p class="mt-3 max-w-prose text-slate-600">{{ $description }}</p>
             @endif
             <a href="{{ $url }}" class="mt-3 inline-flex min-h-10 items-center text-sm font-medium underline underline-offset-4">{{ __('vani-storefront-extras::storefront.view_collection') }}</a>

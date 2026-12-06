@@ -250,7 +250,7 @@ it('bộ sưu tập nổi bật dùng đúng locale, ảnh và thẻ sản phẩ
         $cover = app(MediaLibrary::class)->store(UploadedFile::fake()->image('cover.jpg', 1200, 1500));
         app(BuilderEngine::class)->save([['type' => 'extras_featured_collection', 'config' => [
             'collection' => (string) $collection->id, 'image' => $cover->id, 'image_alt' => 'Ảnh bìa mùa hè',
-            'description' => '<strong>Phối đồ mùa hè</strong>',
+            'description' => '<strong onclick="ignored">Phối đồ mùa hè</strong>',
         ]]]);
 
         return [$collection, $cover];
@@ -259,11 +259,13 @@ it('bộ sưu tập nổi bật dùng đúng locale, ảnh và thẻ sản phẩ
     $this->get('/')->assertOk()->assertSee('data-block="extras_featured_collection"', false)
         ->assertSee('Mùa hè')->assertSee('alt="Ảnh bìa mùa hè"', false)->assertSee('width="1200"', false)->assertSee('height="1500"', false)
         ->assertSee('srcset="'.$cover->srcset().'"', false)
-        ->assertSee('<strong>Phối đồ mùa hè</strong>')->assertDontSee('<strong>Phối đồ mùa hè</strong>', false)
+        ->assertSee('<strong>Phối đồ mùa hè</strong>', false)->assertDontSee('onclick="ignored"', false)
         ->assertSee('data-vani-product="'.$this->s->product->slug.'"', false);
     $this->get('/en')->assertOk()->assertSee('Summer edit')->assertSee('/en/collections/summer-edit');
     $this->getJson('/api/storefront/v1/pages/home', ['X-Vani-Locale' => 'en'])->assertOk()
         ->assertJsonPath('data.0.data.title', 'Summer edit')
+        ->assertJsonPath('data.0.data.description', 'Phối đồ mùa hè')
+        ->assertJsonPath('data.0.data.description_html', '<strong>Phối đồ mùa hè</strong>')
         ->assertJsonCount(1, 'data.0.data.products')
         ->assertJsonPath('data.0.data.products.0.id', $this->s->product_id);
 

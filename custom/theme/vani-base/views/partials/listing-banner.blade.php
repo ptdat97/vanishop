@@ -9,6 +9,7 @@
     'logoAlt' => $page['name'],
     'heading' => $page['name'],
     'intro' => $page['description'] ?? null,
+    'introHtml' => $page['description_html'] ?? null,
     'bannerImage' => $page['image_url'] ?? null,
     'bannerImageSrcset' => $page['image_srcset'] ?? null,
     'actionUrl' => '#listing-products',

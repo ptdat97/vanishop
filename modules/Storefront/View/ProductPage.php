@@ -6,6 +6,7 @@ namespace Modules\Storefront\View;
 
 use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Catalog\Contracts\MediaUrls;
+use Modules\Shared\Contracts\RichText;
 use Modules\Storefront\Application\Seo\SeoPresenter;
 
 /**
@@ -31,6 +32,8 @@ final class ProductPage
      * @param  array<string, mixed>  $product
      * @return array{
      *     meta: array{title: string, description: string|null, image: string|null, json_ld: list<string>},
+     *     description_html: string,
+     *     care_html: string,
      *     crumbs: list<array{label: string, url?: string}>,
      *     gallery: array<string, mixed>,
      *     variant_state: array<string, mixed>,
@@ -49,6 +52,8 @@ final class ProductPage
 
         return [
             'meta' => SeoPresenter::productMeta($product),
+            'description_html' => RichText::render((string) ($product['description_html'] ?? $product['description'] ?? '')),
+            'care_html' => RichText::render((string) ($product['care_instructions_html'] ?? $product['care_instructions'] ?? '')),
             'crumbs' => SeoPresenter::productCrumbs($product),
             'gallery' => $this->gallery(
                 $product,

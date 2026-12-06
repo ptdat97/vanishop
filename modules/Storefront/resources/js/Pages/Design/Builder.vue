@@ -636,9 +636,7 @@ async function reset(): Promise<void> {
                     <div class="grid gap-3 md:grid-cols-2">
                         <BuilderField v-for="field in typeOf(block.type)?.fields ?? []" :key="field.key"
                             v-model="block.config[field.key]" :field="field"
-                            :path="`blocks.${index}.config.${field.key}`" :rich-text="block.type === 'rich_text' &&
-                                field.key === 'body'
-                                " :errors="errors" />
+                            :path="`blocks.${index}.config.${field.key}`" :errors="errors" />
                     </div>
                 </div>
             </Sortable>

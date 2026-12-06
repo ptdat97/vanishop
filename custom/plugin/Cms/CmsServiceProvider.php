@@ -219,7 +219,7 @@ final class CmsServiceProvider extends PluginServiceProvider
         foreach (StoreLocale::supported() as $locale) {
             $definitions[] = ['key' => "announcement_lines.{$locale}", 'label' => 'vani-cms::texts.cms_service_provider.announcement_lines_locale', 'type' => 'text',
                 'help' => 'vani-cms::texts.cms_service_provider.one_announcement_per_line_single'];
-            $definitions[] = ['key' => "promo_box_markdown.{$locale}", 'label' => 'vani-cms::texts.cms_service_provider.offer_box_content_locale_markdown', 'type' => 'text'];
+            $definitions[] = ['key' => "promo_box_markdown.{$locale}", 'label' => 'vani-cms::texts.cms_service_provider.offer_box_content_locale_markdown', 'type' => 'rich_text'];
         }
 
         return $definitions;

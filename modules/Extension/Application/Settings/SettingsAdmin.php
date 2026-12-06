@@ -12,6 +12,7 @@ use Illuminate\Validation\ValidationException;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\SettingPermissions;
 use Modules\Identity\Contracts\AuditLogger;
+use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\StorefrontOrigin;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Tenancy\Contracts\Data\SettingDefinition;
@@ -99,6 +100,10 @@ final class SettingsAdmin
                 continue;
             }
             $secret = $definition->type === 'secret';
+            $value = $explicit[$definition->key] ?? null;
+            if ($definition->type === 'rich_text' && is_string($value)) {
+                $value = RichText::renderMarkdown($value);
+            }
             $fields[] = [
                 'key' => $definition->key,
                 'label' => self::text($definition->label, $definition->key),
@@ -106,7 +111,7 @@ final class SettingsAdmin
                 'help' => $definition->help === null ? null : self::text($definition->help, $definition->key),
                 'options' => $this->options($definition),
                 'is_set' => array_key_exists($definition->key, $explicit),
-                'value' => $secret ? null : ($explicit[$definition->key] ?? null),
+                'value' => $secret ? null : $value,
                 'effective' => $secret ? null : $this->settings->get($namespace, $definition->key),
                 // Ô bí mật (mật khẩu, khoá API) chỉ người có toàn quyền cài đặt sửa được.
                 'editable' => ! $secret || $this->canEditSecrets(),
@@ -222,6 +227,9 @@ final class SettingsAdmin
             }
 
             $value = $this->cast($definition, $value);
+            if ($definition->type === 'rich_text') {
+                $value = RichText::storeMarkdown((string) $value);
+            }
             if ($definition->rules !== []) {
                 $validator = Validator::make(['value' => $value], ['value' => $definition->rules], [], ['value' => self::text($definition->label, $definition->key)]);
                 if ($validator->fails()) {

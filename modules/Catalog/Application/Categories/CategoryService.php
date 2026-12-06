@@ -9,6 +9,7 @@ use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Application\Media\MediaLibrary;
 use Modules\Catalog\Application\Search\ProductListingProjector;
 use Modules\Catalog\Application\StaleRecord;
+use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Catalog\Domain\Category\CategoryCycle;
 use Modules\Catalog\Domain\Category\CategoryHasChildren;
 use Modules\Catalog\Domain\Category\CategoryPath;
@@ -16,6 +17,7 @@ use Modules\Catalog\Persistence\Models\Category;
 use Modules\Catalog\Persistence\Models\Media;
 use Modules\Catalog\Persistence\Models\Mediable;
 use Modules\Identity\Contracts\AuditLogger;
+use Modules\Shared\Contracts\RichText;
 
 /**
  * Use case danh mục. Mỗi thao tác là một transaction; path/depth của cả cây con được giữ đúng.
@@ -40,7 +42,7 @@ final class CategoryService
 
             $path = $parent === null ? CategoryPath::root($category->id) : $parent->categoryPath()->child($category->id);
             $category->forceFill(['path' => $path->toString(), 'depth' => $path->depth()])->save();
-            $category->syncTranslations($input->translations);
+            $this->syncDescriptions($category, $input->translations);
             $this->syncImage($category, $input);
 
             $this->audit->record('catalog.category.created', 'category', $category->id, ['slug' => $category->slug]);
@@ -69,13 +71,27 @@ final class CategoryService
                 'status' => $input->status,
                 'position' => $input->position,
             ])->save();
-            $category->syncTranslations($input->translations);
+            $this->syncDescriptions($category, $input->translations);
             $this->syncImage($category, $input);
 
             $this->audit->record('catalog.category.updated', 'category', $category->id, ['slug' => $category->slug, 'parent_id' => $category->parent_id]);
 
             return $category->refresh();
         });
+    }
+
+    /** @param  array<string, array{name: string, description?: string|null, meta_title?: string|null, meta_description?: string|null}>  $translations */
+    private function syncDescriptions(Category $category, array $translations): void
+    {
+        foreach ($translations as &$fields) {
+            if (isset($fields['description'])) {
+                $fields['description'] = RichText::sanitize($fields['description']);
+            }
+        }
+        unset($fields);
+        $category->syncTranslations($translations);
+        $ids = $category->translations()->pluck('description')->flatMap(fn (?string $description): array => RichText::mediaIds($description ?? ''))->unique()->values()->all();
+        app(MediaDirectory::class)->syncUsages($category->getMorphClass(), $category->id, 'rich-text', $ids);
     }
 
     /**

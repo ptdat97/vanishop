@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichTextField from '@admin/Components/RichTextField.vue';
 import { t } from '@admin/i18n';
 import { useAdminForm } from '@admin/forms';
 import Sortable from '@admin/Components/Sortable.vue';
@@ -153,7 +154,7 @@ async function destroy(): Promise<void> {
                         </div>
                         <p class="text-xs text-slate-500">{{ t('vani-size-chart::admin.form.first_row_first_column_headers') }}</p>
                     </template>
-                    <textarea v-else-if="block.type === 'text'" v-model="block.markdown" :class="inputClass" rows="4" />
+                    <RichTextField v-else-if="block.type === 'text'" :disabled="!can.manage" v-model="block.markdown" :label="t('vani-size-chart::admin.form.text_markdown')" :rows="4" />
                     <div v-else class="flex items-center gap-3">
                         <img v-if="block.url" :src="block.url" alt="" class="h-20 rounded" />
                         <input v-model="block.alt" :class="inputClass" :placeholder="t('vani-size-chart::admin.form.image_description_alt')" />

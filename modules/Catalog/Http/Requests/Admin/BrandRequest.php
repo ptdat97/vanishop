@@ -7,6 +7,7 @@ namespace Modules\Catalog\Http\Requests\Admin;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Modules\Catalog\Persistence\Models\Brand;
+use Modules\Shared\Contracts\RichText;
 
 final class BrandRequest extends FormRequest
 {
@@ -24,7 +25,7 @@ final class BrandRequest extends FormRequest
             'code' => ['required', 'string', 'max:32', 'regex:/^[A-Z0-9][A-Z0-9-]*$/', Rule::unique('brands', 'code')->ignore($ignore)],
             'slug' => ['required', 'string', 'max:64', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique('brands', 'slug')->ignore($ignore)],
             'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:5000'],
+            'description' => RichText::rules(5000),
             'meta_title' => ['nullable', 'string', 'max:255'],
             'meta_description' => ['nullable', 'string', 'max:512'],
             'logo_media_id' => ['nullable', 'integer', Rule::exists('media', 'id')],

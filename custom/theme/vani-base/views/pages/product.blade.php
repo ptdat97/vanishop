@@ -137,10 +137,10 @@
             @endif
             <x-vani::hook-slot name="vani.storefront.pdp.after_add_to_cart" :args="[$product]" />
 
-            @if ($product['description'])
+            @if ($page['description_html'] !== '')
                 <details open class="mt-8 border-y border-border py-3">
                     <summary class="cursor-pointer font-medium">{{ __('theme::product.description') }}</summary>
-                    <div class="vani-prose mt-3 text-sm">{!! nl2br(e($product['description'])) !!}</div>
+                    <div class="vani-prose mt-3 text-sm">{!! $page['description_html'] !!}</div>
                 </details>
             @endif
             @if ($product['attributes'] !== [])
@@ -151,10 +151,10 @@
                     @endforeach
                 </dl>
             @endif
-            @if ($product['care_instructions'])
+            @if ($page['care_html'] !== '')
                 <details class="mt-4 border-b border-border pb-3">
                     <summary class="cursor-pointer py-2 font-medium">{{ __('theme::product.care') }}</summary>
-                    <p class="mt-2 text-sm text-accent">{{ $product['care_instructions'] }}</p>
+                    <div class="vani-prose mt-2 text-sm text-accent">{!! $page['care_html'] !!}</div>
                 </details>
             @endif
             <x-vani::hook-slot name="vani.storefront.pdp.after_details" :args="[$product]" />

@@ -1,0 +1,9 @@
+{
+    "id": "vani.tiptap-editor",
+    "name": {"vi": "Trình soạn thảo Tiptap", "en": "Tiptap editor"},
+    "version": "1.0.0",
+    "kind": "feature",
+    "provider": "Plugin\\TiptapEditor\\TiptapEditorServiceProvider",
+    "requires": {"extension_api": "^1.75"},
+    "bundled": true
+}

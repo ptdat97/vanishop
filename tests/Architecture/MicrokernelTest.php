@@ -52,7 +52,7 @@ it('plugin hệ thống khai báo bundled trong manifest', function () {
     }
     sort($bundled);
 
-    expect($bundled)->toBe(['vani.bank-transfer', 'vani.cod', 'vani.phone-vn', 'vani.provinces-vn', 'vani.shipping-flat-rate', 'vani.tax-vn-vat']);
+    expect($bundled)->toBe(['vani.bank-transfer', 'vani.cod', 'vani.phone-vn', 'vani.provinces-vn', 'vani.shipping-flat-rate', 'vani.tax-vn-vat', 'vani.tiptap-editor']);
 });
 
 it('modules/ không gắn mã implementation hay id của plugin (Core không biết plugin nào cung cấp gì)', function () {

@@ -21,6 +21,9 @@
                 "null"
             ]
         },
+        "description_html": {
+            "type": "string"
+        },
         "description": {
             "type": "string"
         },

@@ -13,7 +13,9 @@
             <p class="mb-3 text-xs font-medium uppercase tracking-[0.14em] text-accent">{{ $eyebrow }}</p>
         @endif
         <h1 id="{{ $titleId }}" class="vani-editorial-title">{{ $heading }}</h1>
-        @if ($intro)
+        @if (! empty($introHtml))
+            <div class="vani-prose mt-3 max-w-prose text-sm leading-relaxed text-accent sm:text-base">{!! $introHtml !!}</div>
+        @elseif ($intro)
             <p class="mt-3 max-w-prose text-sm leading-relaxed text-accent sm:text-base">{{ $intro }}</p>
         @endif
         <a href="{{ $actionUrl }}" class="vani-text-link mt-3">{{ $actionLabel }}</a>

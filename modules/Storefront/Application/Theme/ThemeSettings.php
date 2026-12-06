@@ -7,6 +7,7 @@ namespace Modules\Storefront\Application\Theme;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Modules\Extension\Contracts\Data\FieldDefinition;
+use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Tenancy\Contracts\Settings;
 
@@ -101,7 +102,7 @@ final class ThemeSettings
     private static function fieldSchema(FieldDefinition $field, ?string $format): array
     {
         $schema = match ($field->type) {
-            'string', 'text' => ['type' => ['string', 'null'], 'maxLength' => $field->max] + match ($format) {
+            'string', 'text', 'rich_text' => ['type' => ['string', 'null'], 'maxLength' => $field->max] + match ($format) {
                 'url' => ['format' => 'uri'],
                 'email' => ['format' => 'email'],
                 default => [],
@@ -164,6 +165,7 @@ final class ThemeSettings
         return match ($field->type) {
             'bool' => filter_var($value, FILTER_VALIDATE_BOOL),
             'int' => is_numeric($value) ? (int) $value : null,
+            'rich_text' => self::filled($value) ? RichText::sanitize(trim((string) $value)) : null,
             default => self::filled($value) ? trim((string) $value) : null,
         };
     }

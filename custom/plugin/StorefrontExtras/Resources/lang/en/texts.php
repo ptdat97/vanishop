@@ -53,7 +53,7 @@ return [
     ],
     'markdown_block' => [
         'bold_text_italic_text_lists' => 'Bold **text**, italic *text*, lists "- ", links [text](https://…). HTML is removed.',
-        'content_markdown' => 'Content (Markdown)',
+        'content_markdown' => 'Content',
         'markdown_content' => 'Markdown content',
         'title' => 'Title',
     ],

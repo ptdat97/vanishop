@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichTextField from '@admin/Components/RichTextField.vue';
 import { t } from '@admin/i18n';
 import { useAdminForm } from '@admin/forms';
 import ExtensionFormSections from '@admin/Components/Extensions/ExtensionFormSections.vue';
@@ -89,7 +90,7 @@ async function destroy(): Promise<void> {
                 <input v-model="form.name" :class="inputClass" type="text" />
             </FormField>
             <FormField :label="t('catalog::admin.taxonomy.description')" :error="errors.description">
-                <textarea v-model="form.description" :class="inputClass" rows="4" />
+                <RichTextField v-model="form.description" :label="t('catalog::admin.taxonomy.description')" :rows="4" />
             </FormField>
             <p v-if="brand" class="text-xs text-slate-500">{{ t('catalog::admin.taxonomy.products_count', { count: brand.products_count }) }}</p>
         </div>

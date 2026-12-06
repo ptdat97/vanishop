@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichTextField from '@admin/Components/RichTextField.vue';
 import { t } from '@admin/i18n';
 import { useAdminForm } from '@admin/forms';
 import { getJson } from '@admin/http';
@@ -154,7 +155,7 @@ const issuedColumns = [
                         <input v-model="form.name" :class="inputClass" maxlength="120" />
                     </FormField>
                     <FormField class="sm:col-span-2" :label="t('vani-coupon-code::admin.form.description')" :error="errors.description" :hint="t('vani-coupon-code::admin.form.description_hint')">
-                        <textarea v-model="form.description" :class="inputClass" rows="2" maxlength="300" />
+                        <RichTextField v-model="form.description" :label="t('vani-coupon-code::admin.form.description')" :rows="2" />
                     </FormField>
                 </section>
 

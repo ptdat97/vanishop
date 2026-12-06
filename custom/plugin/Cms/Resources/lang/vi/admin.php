@@ -22,7 +22,7 @@ return [
         'mobile_image_optional' => 'Ảnh mobile (tuỳ chọn)',
         'not_chosen_use_desktop_image' => 'Không chọn: dùng ảnh desktop.',
         'save' => 'Lưu',
-        'short_text_markdown' => 'Nội dung ngắn (Markdown)',
+        'short_text_markdown' => 'Nội dung ngắn',
         'store_path_https' => 'Đường dẫn trong cửa hàng (/…) hoặc https://…',
         'suggested_1600_480' => 'Gợi ý 1600×480.',
         'title' => 'Tiêu đề',
@@ -63,6 +63,7 @@ return [
         'tin_tuc_path_shared_posts' => 'Đường dẫn /tin-tuc/… dùng chung với bài viết nên không được trùng.',
     ],
     'content_form' => [
+        'rich_content' => 'Nội dung',
         'add_label' => 'Thêm :label',
         'add_product' => 'Thêm sản phẩm',
         'cannot_undone' => 'Không khôi phục được.',

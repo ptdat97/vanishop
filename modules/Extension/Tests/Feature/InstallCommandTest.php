@@ -8,7 +8,7 @@ use Modules\Extension\Persistence\Models\PluginRecord;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 
-const BUNDLED = ['vani.bank-transfer', 'vani.cod', 'vani.phone-vn', 'vani.provinces-vn', 'vani.shipping-flat-rate', 'vani.tax-vn-vat'];
+const BUNDLED = ['vani.bank-transfer', 'vani.cod', 'vani.phone-vn', 'vani.provinces-vn', 'vani.shipping-flat-rate', 'vani.tax-vn-vat', 'vani.tiptap-editor'];
 
 beforeEach(function () {
     app(CurrentContext::class)->set(ContextScope::system('test'));
@@ -29,7 +29,7 @@ it('doctor báo extension point bắt buộc thiếu implementation khi chưa c�
 
 it('vani:install cài + bật 4 plugin hệ thống, chạy lại không đổi gì; plugin đã tắt có chủ đích giữ nguyên', function () {
     $this->artisan('vani:install', ['--no-migrate' => true])
-        ->expectsOutputToContain('Đã cài + bật: vani.bank-transfer, vani.cod, vani.phone-vn, vani.provinces-vn, vani.shipping-flat-rate, vani.tax-vn-vat.')
+        ->expectsOutputToContain('Đã cài + bật: vani.bank-transfer, vani.cod, vani.phone-vn, vani.provinces-vn, vani.shipping-flat-rate, vani.tax-vn-vat, vani.tiptap-editor.')
         ->assertSuccessful();
 
     expect(PluginRecord::query()->where('status', PluginStatus::Enabled)->orderBy('id')->pluck('id')->all())->toBe(BUNDLED)
@@ -46,7 +46,7 @@ it('vani:install cài + bật thêm plugin ở VANI_INSTALL_PLUGINS theo thứ t
     config(['vanishop.install.plugins' => ['vani.coupon-code', 'vani.promotion-rules']]);
 
     $this->artisan('vani:install', ['--no-migrate' => true])
-        ->expectsOutputToContain('vani.tax-vn-vat, vani.promotion-rules, vani.coupon-code.')
+        ->expectsOutputToContain('vani.tax-vn-vat, vani.tiptap-editor, vani.promotion-rules, vani.coupon-code.')
         ->assertSuccessful();
     expect(PluginRecord::query()->whereKey(['vani.coupon-code', 'vani.promotion-rules'])->pluck('status')->map->value->all())->toBe(['enabled', 'enabled']);
 

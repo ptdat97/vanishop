@@ -33,7 +33,7 @@ beforeEach(function () {
     $this->url = '/admin/storefront/builder/home';
 });
 
-it('chưa cấu hình → trang chủ mặc định; cấu hình khối → trang chủ render đúng thứ tự, escape nội dung, chặn link javascript:', function () {
+it('chưa cấu hình → trang chủ mặc định; cấu hình khối → trang chủ render đúng thứ tự, làm sạch nội dung, chặn link javascript:', function () {
     $this->get('/')->assertOk()->assertSee('Sản phẩm mới');
 
     $this->put($this->url, ['blocks' => [
@@ -43,7 +43,7 @@ it('chưa cấu hình → trang chủ mặc định; cấu hình khối → tran
     ]])->assertSessionHasNoErrors();
 
     $html = $this->get('/')->assertOk()->assertDontSee('Sản phẩm mới')->getContent();
-    expect($html)->toContain('Bộ sưu tập Hè')->toContain('Đầm lụa')->toContain('&lt;script&gt;')
+    expect($html)->toContain('Bộ sưu tập Hè')->toContain('Đầm lụa')->toContain('Miễn phí giao')->not->toContain('<script>alert(1)</script>')
         ->not->toContain('javascript:alert')
         ->and(strpos($html, 'data-block="hero"'))->toBeLessThan(strpos($html, 'data-block="product_grid"'))
         ->and(AuditLog::query()->where('action', 'storefront.builder_updated')->exists())->toBeTrue();

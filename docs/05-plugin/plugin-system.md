@@ -177,6 +177,17 @@ Mọi thao tác đi qua `PluginManager` — cùng kiểm tra, cache nạp plugin
 | Dependency resolution | semver, topo sort, vòng, `conflicts`, capability, chặn tắt nguồn cuối | Đủ |
 | Rollback khi plugin lỗi | Lỗi `register()`/`boot()` → bỏ qua plugin, Core chạy; safe mode; `draining`; không hạ version | Không có hạ version tự động (cố ý: dữ liệu đã migrate). Rollback = deploy lại code cũ của plugin **cùng** version đã cài, hoặc `disable`. Circuit breaker theo plugin vẫn Designed (§8) |
 
+
+### Editor rich text trong Admin
+
+Form Catalog, CMS, Lookbook và khối văn bản Builder dùng chung `@admin/Components/RichTextField.vue`. Giá trị `v-model` là chuỗi HTML hoặc `null`. Server áp dụng `Modules\Shared\Contracts\RichText` để validate và sanitize trước khi lưu. Ảnh từ Thư viện ảnh có định danh `data-media-id` để ghi nhận nơi sử dụng.
+
+Plugin đăng ký một implementation của `RichTextEditor` bằng `contribute(RichTextEditor::TAG, ...)`. `component()` trả khóa `PluginFolder/Component` tương ứng với `custom/plugin/PluginFolder/Resources/js/AdminEditors/Component.vue`. Component nhận `modelValue`, `label`, `disabled`, `images` và phát `update:modelValue`. Inertia gửi khóa editor đã chọn. Vite chỉ tải chunk editor khi field cần dùng. Bộ lọc `vani.admin.rich_text.editor` nhận khóa mặc định và danh sách khóa đang hoạt động, có thể chọn một editor hoặc trả chuỗi rỗng để dùng textarea.
+
+Form cấu hình và khối Builder khai `FieldDefinition::richText()` cho nội dung có định dạng. Đặt `legacyMarkdown: true` cho trường Builder trước đây lưu Markdown để mở lại đúng định dạng. Với cấu hình plugin, dùng kiểu `rich_text` của `SettingDefinition`. Trường do plugin tự lưu dùng `RichText::sanitize()` hoặc `RichText::storeMarkdown()` nếu đã hỗ trợ Markdown.
+
+`vani.tiptap-editor` là plugin bật mặc định qua `vani:install`. Khi tắt plugin, người dùng có thể sửa HTML trong textarea. Nội dung đã lưu vẫn render qua server. CMS và Lookbook tiếp tục đọc Markdown cũ. Builder tiếp tục đọc JSON cũ và chuyển sang HTML khi lưu lại.
+
 ## 7. Migration, upgrade, rollback
 
 | Hành động | Hành vi |

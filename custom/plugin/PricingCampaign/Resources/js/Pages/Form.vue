@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichTextField from '@admin/Components/RichTextField.vue';
 import { t } from '@admin/i18n';
 import { useAdminForm } from '@admin/forms';
 import { getJson } from '@admin/http';
@@ -169,7 +170,7 @@ const option = (prefix: string, values: string[]) => values.map((value) => ({ va
                         <input v-model="form.accent_color" :class="inputClass" placeholder="#d0021b" maxlength="7" />
                     </FormField>
                     <FormField class="sm:col-span-2" :label="t('vani-pricing-campaign::admin.form.content')" :error="errors.content">
-                        <textarea v-model="form.content" :class="inputClass" rows="2" maxlength="1000" />
+                        <RichTextField v-model="form.content" :label="t('vani-pricing-campaign::admin.form.content')" :rows="2" />
                     </FormField>
                     <label class="flex items-center gap-2 text-sm"><input v-model="form.show_countdown" type="checkbox" /> {{ t('vani-pricing-campaign::admin.form.show_countdown') }}</label>
                     <label class="flex items-center gap-2 text-sm"><input v-model="form.show_stock" type="checkbox" /> {{ t('vani-pricing-campaign::admin.form.show_stock') }}</label>

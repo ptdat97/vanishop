@@ -19,6 +19,7 @@ use Inertia\Response;
 use Modules\Catalog\Contracts\CatalogReader;
 use Modules\Catalog\Contracts\Data\ProductFilters;
 use Modules\Catalog\Contracts\MediaDirectory;
+use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\StoreClock;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\Cms\Infrastructure\CmsMedia;
@@ -116,7 +117,7 @@ final class ContentController
     public function preview(Request $request): JsonResponse
     {
         Gate::authorize('cms.view');
-        $data = $request->validate(['body' => ['nullable', 'string', 'max:200000']]);
+        $data = $request->validate(['body' => RichText::rules(200000)]);
 
         return response()->json(['html' => $this->markdown->html((string) ($data['body'] ?? ''))]);
     }
@@ -127,6 +128,7 @@ final class ContentController
             'kind' => $kind,
             'item' => $item === null ? null : [
                 'id' => $item->id, 'title' => $item->title, 'slug' => $item->slug, 'body' => $item->body,
+                'body_html' => RichText::sanitize($this->markdown->html($item->body)),
                 'meta_title' => $item->meta_title, 'meta_description' => $item->meta_description, 'status' => $item->status,
                 'published_at' => StoreClock::toInput($item->published_at),
                 'excerpt' => $item instanceof Post ? $item->excerpt : null,
@@ -197,7 +199,7 @@ final class ContentController
         $data = $request->validate([
             'title' => ['required', 'string', 'max:200'],
             'slug' => ['required', 'string', 'max:120', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique($table, 'slug')->ignore($item->id)],
-            'body' => ['required', 'string', 'max:200000'],
+            'body' => RichText::rules(200000, required: true),
             'meta_title' => ['nullable', 'string', 'max:200'],
             'meta_description' => ['nullable', 'string', 'max:300'],
             'status' => ['required', Rule::in([Content::DRAFT, Content::PUBLISHED])],
@@ -231,6 +233,10 @@ final class ContentController
             $publishedAt = $item->published_at ?? now();
         }
 
+        $data['body'] = Markdown::stored($data['body']);
+        if (trim($data['body']) === '') {
+            throw ValidationException::withMessages(['body' => __('validation.required', ['attribute' => __('vani-cms::admin.content_form.rich_content')])]);
+        }
         $item->fill([...$data, 'published_at' => $publishedAt, ...($kind === 'posts' ? [
             'cover_media_id' => $removeCover ? null : $cover,
         ] : []), ...($kind === 'pages' ? [

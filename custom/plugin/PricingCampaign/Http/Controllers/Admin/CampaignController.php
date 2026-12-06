@@ -25,6 +25,7 @@ use Modules\Inventory\Contracts\AvailabilityReader;
 use Modules\Pricing\Contracts\Data\PriceQuotaRule;
 use Modules\Pricing\Contracts\ListPriceReader;
 use Modules\Pricing\Contracts\PriceQuotas;
+use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Domain\Schedule\WeeklySchedule;
 use Modules\Shared\Support\StoreClock;
 use Modules\Shared\Support\StoreLocale;
@@ -158,7 +159,7 @@ final class CampaignController
                 'name' => $campaign->name,
                 'label' => $campaign->text('label', $locale),
                 'badge' => $campaign->text('badge', $locale),
-                'content' => $campaign->text('content', $locale),
+                'content' => RichText::renderMarkdown((string) $campaign->text('content', $locale)),
                 'badge_style' => $campaign->badge_style,
                 'accent_color' => $campaign->accent_color,
                 'banner_media_id' => $campaign->banner_media_id,
@@ -255,7 +256,7 @@ final class CampaignController
             'name' => ['required', 'string', 'max:120'],
             'label' => ['nullable', 'string', 'max:120'],
             'badge' => ['nullable', 'string', 'max:40'],
-            'content' => ['nullable', 'string', 'max:1000'],
+            'content' => RichText::rules(1000),
             'badge_style' => ['required', Rule::in(PricingCampaign::BADGE_STYLES)],
             'accent_color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'banner_media_id' => ['nullable', 'integer', 'min:1'],

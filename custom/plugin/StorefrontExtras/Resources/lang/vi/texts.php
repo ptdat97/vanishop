@@ -53,7 +53,7 @@ return [
     ],
     'markdown_block' => [
         'bold_text_italic_text_lists' => 'Đậm **chữ**, nghiêng *chữ*, danh sách "- ", link [chữ](https://…). HTML bị bỏ.',
-        'content_markdown' => 'Nội dung (Markdown)',
+        'content_markdown' => 'Nội dung',
         'markdown_content' => 'Nội dung Markdown',
         'title' => 'Tiêu đề',
     ],

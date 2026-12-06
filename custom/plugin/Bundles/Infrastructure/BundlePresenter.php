@@ -15,6 +15,7 @@ use Modules\Pricing\Contracts\Data\PricingContext;
 use Modules\Pricing\Contracts\Data\ResolvedPrice;
 use Modules\Pricing\Contracts\PriceResolver;
 use Modules\Shared\Contracts\PageCacheTags;
+use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\MoneyFormatter;
 use Modules\Storefront\Contracts\ProductCards;
@@ -202,7 +203,7 @@ final class BundlePresenter
             'id' => $bundle->id,
             'slug' => $bundle->slug,
             'name' => $bundle->text('name', $locale),
-            'description' => $bundle->text('description', $locale),
+            ...RichText::description($bundle->text('description', $locale)),
             'image_url' => ($images[$bundle->image_media_id ?? 0] ?? null)?->urlFor(800),
             'discount_percent' => intdiv($bundle->discount_basis_points, 100),
             'items' => $items,

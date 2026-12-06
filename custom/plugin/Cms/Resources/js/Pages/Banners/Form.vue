@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichTextField from '@admin/Components/RichTextField.vue';
 import { t } from '@admin/i18n';
 import { useAdminForm } from '@admin/forms';
 import FormField from '@admin/Components/FormField.vue';
@@ -81,7 +82,7 @@ async function destroy(): Promise<void> {
                     <input v-model="form.content[locale.code].title" :class="inputClass" maxlength="160" :disabled="!can.manage" />
                 </FormField>
                 <FormField :label="t('vani-cms::admin.banners_form.short_text_markdown')" :error="errors[`content.${locale.code}.markdown`]">
-                    <textarea v-model="form.content[locale.code].markdown" :class="inputClass" rows="3" maxlength="1000" :disabled="!can.manage" />
+                    <RichTextField :disabled="!can.manage" v-model="form.content[locale.code].markdown" :label="t('vani-cms::admin.banners_form.short_text_markdown')" :rows="3" />
                 </FormField>
                 <FormField :label="t('vani-cms::admin.banners_form.button_text')" :hint="t('vani-cms::admin.banners_form.empty_no_button')" :error="errors[`content.${locale.code}.button_text`]">
                     <input v-model="form.content[locale.code].button_text" :class="inputClass" maxlength="60" :disabled="!can.manage" />

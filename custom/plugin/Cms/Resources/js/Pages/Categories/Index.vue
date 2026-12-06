@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichTextField from '@admin/Components/RichTextField.vue';
 import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
 import FormField from '@admin/Components/FormField.vue';
@@ -87,7 +88,7 @@ async function destroy(category: Category): Promise<void> {
             <h2 class="text-sm font-medium">{{ editing ? t('vani-cms::admin.categories_index.edit_category') : t('vani-cms::admin.categories_index.add_category') }}</h2>
             <FormField :label="t('vani-cms::admin.categories_index.name_2')" :error="errors.name"><input v-model="form.name" :class="inputClass" maxlength="120" /></FormField>
             <FormField :label="t('vani-cms::admin.categories_index.path_tin_tuc')" :error="errors.slug"><input v-model="form.slug" :class="inputClass" maxlength="120" :placeholder="t('vani-cms::admin.categories_index.leave_empty_generated_from_name')" /></FormField>
-            <FormField :label="t('vani-cms::admin.categories_index.description')" :error="errors.description"><textarea v-model="form.description" :class="inputClass" rows="2" maxlength="500" /></FormField>
+            <FormField :label="t('vani-cms::admin.categories_index.description')" :error="errors.description"><RichTextField v-model="form.description" :label="t('vani-cms::admin.categories_index.description')" :rows="2" /></FormField>
             <FormField :label="t('vani-cms::admin.categories_index.seo_title')" :error="errors.meta_title"><input v-model="form.meta_title" :class="inputClass" maxlength="200" /></FormField>
             <FormField :label="t('vani-cms::admin.categories_index.seo_description')" :error="errors.meta_description"><textarea v-model="form.meta_description" :class="inputClass" rows="2" maxlength="300" /></FormField>
             <FormField :label="t('vani-cms::admin.categories_index.order')" :error="errors.sort_order"><input v-model.number="form.sort_order" :class="inputClass" type="number" min="0" /></FormField>

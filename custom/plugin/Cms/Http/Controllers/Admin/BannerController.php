@@ -13,6 +13,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Catalog\Contracts\CatalogLookup;
 use Modules\Catalog\Contracts\MediaDirectory;
+use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\Cms\Infrastructure\ExtraContent;
 use Plugin\Cms\Persistence\CategoryBanner;
@@ -107,7 +108,7 @@ final class BannerController
 
         return Inertia::render('Cms::Banners/Form', [
             'banner' => $banner === null ? null : [
-                'id' => $banner->id, 'category_id' => $banner->category_id, 'content' => (object) ($banner->content ?? []),
+                'id' => $banner->id, 'category_id' => $banner->category_id, 'content' => (object) $this->content->bannerEditorContent($banner->content ?? []),
                 'button_url' => $banner->button_url, 'active' => $banner->active,
                 'desktop' => $image($banner->desktop_media_id), 'mobile' => $image($banner->mobile_media_id),
             ],
@@ -135,7 +136,7 @@ final class BannerController
         ];
         foreach (StoreLocale::supported() as $locale) {
             $rules["content.{$locale}.title"] = ['nullable', 'string', 'max:160'];
-            $rules["content.{$locale}.markdown"] = ['nullable', 'string', 'max:1000'];
+            $rules["content.{$locale}.markdown"] = RichText::rules(1000);
             $rules["content.{$locale}.button_text"] = ['nullable', 'string', 'max:60'];
         }
 

@@ -7,6 +7,7 @@ namespace Plugin\StorefrontExtras\Infrastructure\Blocks;
 use Modules\Catalog\Contracts\CatalogLookup;
 use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Extension\Contracts\Data\FieldDefinition;
+use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Contracts\PrefetchesProductCards;
 use Modules\Storefront\Contracts\StorefrontBlock;
@@ -38,7 +39,7 @@ final class FeaturedCollectionBlock implements PrefetchesProductCards, Storefron
 
         return [
             FieldDefinition::select('collection', __('vani-storefront-extras::storefront.collection'), $choices, required: true),
-            FieldDefinition::text('description', __('vani-storefront-extras::storefront.collection_description'), max: 300),
+            FieldDefinition::richText('description', __('vani-storefront-extras::storefront.collection_description'), max: 300),
             FieldDefinition::media('image', __('vani-storefront-extras::storefront.collection_image')),
             FieldDefinition::string('image_alt', __('vani-storefront-extras::storefront.collection_image_alt'), max: 160),
         ];
@@ -61,7 +62,7 @@ final class FeaturedCollectionBlock implements PrefetchesProductCards, Storefron
         return [
             'title' => $collection['name'] ?? '',
             'url' => $collection === null ? null : LocalizedUrls::route('storefront.collection', $collection['slug'], $locale),
-            'description' => trim((string) ($config['description'] ?? '')),
+            ...RichText::description(trim((string) ($config['description'] ?? ''))),
             'image' => $image,
             'alt' => trim((string) ($config['image_alt'] ?? '')),
             'products' => $collection === null ? [] : $this->products->from('collection', $collection['slug'], self::PRODUCTS, $locale),

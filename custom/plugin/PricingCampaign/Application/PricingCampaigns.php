@@ -16,6 +16,7 @@ use Modules\Pricing\Contracts\ListPriceReader;
 use Modules\Pricing\Contracts\ManagedPriceLists;
 use Modules\Promotion\Contracts\Campaigns;
 use Modules\Promotion\Contracts\Data\ManagedCampaign;
+use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Domain\Schedule\WeeklySchedule;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\PricingCampaign\Domain\CampaignPricing;
@@ -54,7 +55,11 @@ final class PricingCampaigns
             }
             $campaign ??= new PricingCampaign;
             $translations = (array) ($campaign->translations ?? []);
-            $translations[StoreLocale::default()] = ['label' => $data['label'] ?? '', 'badge' => $data['badge'] ?? '', 'content' => $data['content'] ?? ''];
+            $locale = StoreLocale::default();
+            $submitted = (string) ($data['content'] ?? '');
+            $previous = (string) ($translations[$locale]['content'] ?? '');
+            $content = trim($submitted) === trim(RichText::renderMarkdown($previous)) ? $previous : RichText::storeMarkdown($submitted);
+            $translations[$locale] = ['label' => $data['label'] ?? '', 'badge' => $data['badge'] ?? '', 'content' => $content];
             $campaign->fill([
                 'template' => $data['template'], 'name' => $data['name'], 'translations' => $translations, 'badge_style' => $data['badge_style'],
                 'accent_color' => $data['accent_color'] ?? null, 'banner_media_id' => $data['banner_media_id'] ?? null,
@@ -72,6 +77,8 @@ final class PricingCampaigns
             }
             $campaign->load('items');
             $this->sync($campaign);
+            $inlineIds = collect($translations)->flatMap(fn (array $fields): array => RichText::mediaIds((string) ($fields['content'] ?? '')))->unique()->values()->all();
+            $this->media->syncUsages(self::MEDIA_OWNER, $campaign->id, 'rich-text', $inlineIds);
             $this->media->syncUsages(self::MEDIA_OWNER, $campaign->id, 'banner', $campaign->banner_media_id === null ? [] : [$campaign->banner_media_id]);
 
             return $campaign;

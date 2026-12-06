@@ -4,11 +4,11 @@
         "vi": "Nội dung (CMS)",
         "en": "Content (CMS)"
     },
-    "version": "1.9.14",
+    "version": "1.9.15",
     "kind": "content",
     "provider": "Plugin\\Cms\\CmsServiceProvider",
     "requires": {
-        "extension_api": "^1.45",
+        "extension_api": "^1.75",
         "plugins": {}
     },
     "conflicts": [],

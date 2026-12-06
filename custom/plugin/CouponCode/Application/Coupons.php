@@ -6,9 +6,11 @@ namespace Plugin\CouponCode\Application;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Promotion\Contracts\Data\ManagedPromotion;
 use Modules\Promotion\Contracts\ManagedPromotions;
 use Modules\Promotion\Contracts\Vouchers;
+use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\CouponCode\CouponCodeServiceProvider;
 use Plugin\CouponCode\Domain\CouponTerms;
@@ -25,6 +27,7 @@ final class Coupons
     public function __construct(
         private readonly ManagedPromotions $promotions,
         private readonly Vouchers $vouchers,
+        private readonly MediaDirectory $media,
     ) {}
 
     /**
@@ -43,7 +46,7 @@ final class Coupons
             $creating = $coupon === null;
             $coupon ??= new Coupon(['kind' => $data['kind'], 'code' => $data['code'] ?? null]);
             $translations = (array) ($coupon->translations ?? []);
-            $translations[StoreLocale::default()] = ['description' => (string) ($data['description'] ?? '')];
+            $translations[StoreLocale::default()] = ['description' => RichText::sanitize((string) ($data['description'] ?? ''))];
             $coupon->fill([
                 'prefix' => $data['prefix'] ?? null, 'name' => $data['name'], 'translations' => $translations,
                 'discount_type' => $data['discount_type'], 'discount_value' => $data['discount_value'],
@@ -59,6 +62,8 @@ final class Coupons
                 'public' => $coupon->kind === Coupon::KIND_SHARED && (bool) $data['public'],
             ])->save();
 
+            $inlineIds = collect($translations)->flatMap(fn (array $fields): array => RichText::mediaIds((string) ($fields['description'] ?? '')))->unique()->values()->all();
+            $this->media->syncUsages(CouponCodeServiceProvider::ID, $coupon->id, 'rich-text', $inlineIds);
             $coupon->promotion_id = $this->sync($coupon);
             $coupon->save();
             if ($creating && $coupon->kind === Coupon::KIND_SHARED && $coupon->code !== null) {
@@ -73,6 +78,7 @@ final class Coupons
     {
         DB::transaction(function () use ($coupon): void {
             $this->promotions->remove(CouponCodeServiceProvider::ID, (string) $coupon->id);
+            $this->media->releaseUsages(CouponCodeServiceProvider::ID, $coupon->id);
             $coupon->delete();
         });
     }

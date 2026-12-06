@@ -10,6 +10,7 @@ use InvalidArgumentException;
 use Modules\Catalog\Application\Search\ProductListingProjector;
 use Modules\Catalog\Application\StaleRecord;
 use Modules\Catalog\Contracts\Data\ProductDraft;
+use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Catalog\Domain\AttributeInputType;
 use Modules\Catalog\Domain\ProductStatus;
 use Modules\Catalog\Domain\PublishWindow;
@@ -23,6 +24,7 @@ use Modules\Catalog\Persistence\Models\Media;
 use Modules\Catalog\Persistence\Models\Product;
 use Modules\Extension\Facades\Hook;
 use Modules\Identity\Contracts\AuditLogger;
+use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Domain\Text\VietnameseText;
 
 /**
@@ -30,7 +32,11 @@ use Modules\Shared\Domain\Text\VietnameseText;
  */
 final class ProductService
 {
-    public function __construct(private readonly AuditLogger $audit, private readonly ProductListingProjector $listing) {}
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly ProductListingProjector $listing,
+        private readonly MediaDirectory $media,
+    ) {}
 
     public function create(ProductInput $input): Product
     {
@@ -155,7 +161,7 @@ final class ProductService
             foreach ($product->variants as $variant) {
                 $variant->gallery()->delete();
             }
-            $product->commonImages()->delete();
+            $this->media->releaseUsages('catalog.product', $product->id);
             $product->variants()->delete(); // tổ hợp tuỳ chọn xoá theo khoá ngoại (cascade)
             $product->delete();
             $this->audit->record('catalog.product.deleted', 'product', $product->id, ['product_code' => $product->product_code]);
@@ -265,7 +271,21 @@ final class ProductService
 
     private function syncRelations(Product $product, ProductInput $input): void
     {
-        $product->syncTranslations($input->translations);
+        $translations = $input->translations;
+        foreach ($translations as &$fields) {
+            foreach (['description', 'care_instructions'] as $field) {
+                if (is_string($fields[$field] ?? null)) {
+                    $fields[$field] = RichText::sanitize($fields[$field]);
+                }
+            }
+        }
+        unset($fields);
+        $product->syncTranslations($translations);
+        $contents = $product->translations()->get(['description', 'care_instructions']);
+        $ids = $contents->flatMap(fn ($content): array => [
+            ...RichText::mediaIds((string) $content->getAttribute('description')), ...RichText::mediaIds((string) $content->getAttribute('care_instructions')),
+        ])->unique()->values()->all();
+        $this->media->syncUsages('catalog.product', $product->id, 'rich-text', $ids);
         if ($input->commonMediaIds !== null) {
             $this->syncCommonImages($product, $input->commonMediaIds);
         }

@@ -13,6 +13,7 @@ use Modules\Catalog\Application\Products\ProductInput;
 use Modules\Catalog\Application\Products\VariantImages;
 use Modules\Catalog\Domain\ProductStatus;
 use Modules\Catalog\Persistence\Models\Product;
+use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Tenancy\Contracts\Settings;
 
@@ -64,8 +65,8 @@ final class ProductRequest extends FormRequest
             'primary_category_id' => ['nullable', 'integer'],
             'translations.'.StoreLocale::default().'.name' => ['required', 'string', 'max:255'],
             'translations.*.name' => ['nullable', 'string', 'max:255'],
-            'translations.*.description' => ['nullable', 'string', 'max:20000'],
-            'translations.*.care_instructions' => ['nullable', 'string', 'max:5000'],
+            'translations.*.description' => RichText::rules(20000),
+            'translations.*.care_instructions' => RichText::rules(5000),
             'translations.*.meta_title' => ['nullable', 'string', 'max:255'],
             'translations.*.meta_description' => ['nullable', 'string', 'max:512'],
             'attributes' => ['array'],

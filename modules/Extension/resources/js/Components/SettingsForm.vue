@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichTextField from '@admin/Components/RichTextField.vue';
 import { t } from '@admin/i18n';
 import { useAdminForm } from '@admin/forms';
 import MediaField from '@admin/Components/Media/MediaField.vue';
@@ -9,7 +10,7 @@ import { inputClass, primaryButton } from '@admin/styles';
 export type SettingField = {
     key: string;
     label: string;
-    type: 'string' | 'secret' | 'text' | 'int' | 'bool' | 'select' | 'media';
+    type: 'string' | 'secret' | 'text' | 'rich_text' | 'int' | 'bool' | 'select' | 'media';
     help: string | null;
     options: Record<string, string>;
     is_set: boolean;
@@ -66,6 +67,7 @@ function submit(): void {
                     :empty-label="t('extension::admin.settings_form.default')"
                     :aria-label="field.label"
                 />
+                <RichTextField v-else-if="field.type === 'rich_text'" v-model="form.values[field.key]" :label="field.label" :disabled="field.editable === false" :images="false" :rows="3" />
                 <textarea v-else-if="field.type === 'text'" v-model="form.values[field.key]" rows="3" :class="inputClass" :aria-label="field.label" :placeholder="t('extension::admin.settings_form.default')" />
                 <MediaField
                     v-else-if="field.type === 'media'"
@@ -85,7 +87,7 @@ function submit(): void {
                 <p v-if="field.editable === false" class="text-xs text-slate-500" data-setting-locked>{{ t('extension::admin.settings_form.secret_needs_permission') }}</p>
                 <p v-if="form.errors[`values.${field.key}`]" class="text-xs text-red-600">{{ form.errors[`values.${field.key}`] }}</p>
             </div>
-            <div v-if="field.type !== 'secret'" class="text-xs text-slate-500">
+            <div v-if="field.type !== 'secret' && field.type !== 'rich_text'" class="text-xs text-slate-500">
                 {{ t('extension::admin.settings_form.effective') }} <strong>{{ effectiveLabel(field) }}</strong>
             </div>
         </div>

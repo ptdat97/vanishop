@@ -41,14 +41,15 @@
             ]
         },
         "content": {
-            "type": "string"
+            "type": "string",
+            "description": "Markdown đã lưu từ trước hoặc văn bản thuần của nội dung soạn bằng editor."
         },
         "content_html": {
             "type": [
                 "string",
                 "null"
             ],
-            "description": "`content` (markdown) đã chuyển sang HTML an toàn để in (bỏ HTML thô, chặn link không an toàn), như trang Ưu đãi Blade; null khi không có nội dung (0.1.15, G40)."
+            "description": "HTML đã làm sạch dùng chung với trang Ưu đãi Blade. Null khi nội dung rỗng."
         },
         "banner_url": {
             "type": [

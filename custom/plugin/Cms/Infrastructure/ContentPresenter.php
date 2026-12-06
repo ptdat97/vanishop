@@ -7,6 +7,7 @@ namespace Plugin\Cms\Infrastructure;
 use Illuminate\Support\Facades\App;
 use Modules\Catalog\Contracts\Data\MediaData;
 use Modules\Shared\Contracts\PageCacheTags;
+use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\StoreClock;
 use Modules\Storefront\Contracts\ProductCards;
 use Plugin\Cms\CmsServiceProvider;
@@ -26,16 +27,18 @@ final class ContentPresenter
     ) {}
 
     /**
-     * @return array{slug: string, name: string, description: ?string, url: string, meta_title: string, meta_description: ?string}
+     * @return array{slug: string, name: string, description: ?string, description_html?: string, url: string, meta_title: string, meta_description: ?string}
      */
     public function category(Category $category): array
     {
         app(PageCacheTags::class)->add(CmsServiceProvider::TAG_CATEGORY.$category->id);
 
+        $description = RichText::description($category->description);
+
         return [
-            'slug' => $category->slug, 'name' => $category->name, 'description' => $category->description,
+            'slug' => $category->slug, 'name' => $category->name, ...$description,
             'url' => vani_route('storefront.p.vani-cms.post', $category->slug),
-            'meta_title' => $category->meta_title ?: $category->name, 'meta_description' => $category->meta_description ?: $category->description,
+            'meta_title' => $category->meta_title ?: $category->name, 'meta_description' => $category->meta_description ?: $description['description'],
         ];
     }
 

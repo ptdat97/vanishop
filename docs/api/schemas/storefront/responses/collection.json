@@ -75,6 +75,10 @@
                 "seo": {
                     "description": "SEO của trang (0.5.166).",
                     "$ref": "../seo.v1.json"
+                },
+                "description_html": {
+                    "type": "string",
+                    "description": "Sanitized HTML when the description contains formatting."
                 }
             }
         }

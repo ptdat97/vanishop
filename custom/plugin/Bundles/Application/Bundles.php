@@ -10,6 +10,7 @@ use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Promotion\Contracts\Data\ManagedPromotion;
 use Modules\Promotion\Contracts\ManagedPromotions;
+use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\Bundles\BundlesServiceProvider;
 use Plugin\Bundles\Infrastructure\BundleAction;
@@ -42,7 +43,7 @@ final class Bundles
         return DB::transaction(function () use ($data, $bundle, $locale): Bundle {
             $bundle = $bundle === null ? new Bundle : Bundle::query()->lockForUpdate()->findOrFail($bundle->id);
             $translations = (array) ($bundle->translations ?? []);
-            $translations[$locale] = ['name' => $data['name'], 'description' => (string) ($data['description'] ?? '')];
+            $translations[$locale] = ['name' => $data['name'], 'description' => RichText::sanitize((string) ($data['description'] ?? ''))];
             $bundle->fill([
                 'slug' => $data['slug'], 'translations' => $translations, 'image_media_id' => $data['image_media_id'],
                 'discount_basis_points' => $data['discount_percent'] * 100, 'active' => $data['active'],
@@ -54,6 +55,8 @@ final class Bundles
             }
             $bundle->load('items');
             $this->sync($bundle);
+            $inlineIds = collect($translations)->flatMap(fn (array $fields): array => RichText::mediaIds((string) ($fields['description'] ?? '')))->unique()->values()->all();
+            $this->media->syncUsages(self::MEDIA_OWNER, $bundle->id, 'rich-text', $inlineIds);
             $this->media->syncUsages(self::MEDIA_OWNER, $bundle->id, 'image', $bundle->image_media_id === null ? [] : [$bundle->image_media_id]);
 
             return $bundle;

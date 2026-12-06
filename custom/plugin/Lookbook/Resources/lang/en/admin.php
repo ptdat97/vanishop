@@ -4,6 +4,7 @@
 
 return [
     'form' => [
+        'rich_description' => 'Description',
         'active_shown_store' => 'Active (shown in the store)',
         'add_lookbook' => 'Add lookbook',
         'add_photos' => 'Add photos',

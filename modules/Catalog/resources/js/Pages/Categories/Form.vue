@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichTextField from '@admin/Components/RichTextField.vue';
 import { t } from '@admin/i18n';
 import { useAdminForm } from '@admin/forms';
 import ExtensionFormSections from '@admin/Components/Extensions/ExtensionFormSections.vue';
@@ -87,7 +88,7 @@ async function destroy(): Promise<void> {
                 </div>
             </FormField>
             <FormField :label="t('catalog::admin.taxonomy.description')" :error="errors[`translations.${locale}.description`]">
-                <textarea v-model="form.translations[locale].description" :class="inputClass" rows="4" />
+                <RichTextField v-model="form.translations[locale].description" :label="t('catalog::admin.taxonomy.description')" :rows="4" />
             </FormField>
         </div>
         <SeoFields v-model:title="form.translations[locale].meta_title" v-model:description="form.translations[locale].meta_description" :title-error="errors[`translations.${locale}.meta_title`]" :description-error="errors[`translations.${locale}.meta_description`]" />

@@ -4,6 +4,7 @@
 
 return [
     'form' => [
+        'rich_description' => 'Mô tả',
         'active_shown_store' => 'Đang bật (hiện trên cửa hàng)',
         'add_lookbook' => 'Thêm lookbook',
         'add_photos' => 'Thêm ảnh',

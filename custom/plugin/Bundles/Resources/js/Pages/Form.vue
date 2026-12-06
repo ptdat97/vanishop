@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RichTextField from '@admin/Components/RichTextField.vue';
 import { t } from '@admin/i18n';
 import { useAdminForm } from '@admin/forms';
 import { getJson } from '@admin/http';
@@ -99,7 +100,7 @@ async function destroy(): Promise<void> {
                         <input v-model="form.slug" :class="inputClass" maxlength="120" />
                     </FormField>
                     <FormField class="sm:col-span-2" :label="t('vani-bundles::admin.form.description')" :error="errors.description">
-                        <textarea v-model="form.description" :class="inputClass" rows="2" maxlength="500" />
+                        <RichTextField v-model="form.description" :label="t('vani-bundles::admin.form.description')" :rows="2" />
                     </FormField>
                     <FormField :label="t('vani-bundles::admin.form.discount_percent') + ' *'" :error="errors.discount_percent" :hint="t('vani-bundles::admin.form.discount_hint')">
                         <input v-model.number="form.discount_percent" type="number" :min="limits.min_percent" :max="limits.max_percent" :class="inputClass" />

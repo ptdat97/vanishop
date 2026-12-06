@@ -22,7 +22,7 @@ return [
         'mobile_image_optional' => 'Mobile image (optional)',
         'not_chosen_use_desktop_image' => 'Not chosen: use the desktop image.',
         'save' => 'Save',
-        'short_text_markdown' => 'Short text (Markdown)',
+        'short_text_markdown' => 'Short text',
         'store_path_https' => 'Store path (/…) or https://…',
         'suggested_1600_480' => 'Suggested 1600×480.',
         'title' => 'Title',
@@ -63,6 +63,7 @@ return [
         'tin_tuc_path_shared_posts' => 'The /tin-tuc/… path is shared with posts, so it must be unique.',
     ],
     'content_form' => [
+        'rich_content' => 'Content',
         'add_label' => 'Add :label',
         'add_product' => 'Add product',
         'cannot_undone' => 'This cannot be undone.',

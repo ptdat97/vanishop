@@ -30,7 +30,7 @@ final class CategoryBannerForm
         foreach (StoreLocale::supported() as $locale) {
             $language = strtoupper($locale);
             $fields[] = FieldDefinition::string(self::localizedKey('title', $locale), __('vani-cms::admin.banners_form.title')." ({$language})", max: 160);
-            $fields[] = FieldDefinition::text(self::localizedKey('markdown', $locale), __('vani-cms::admin.banners_form.short_text_markdown')." ({$language})", max: 1000);
+            $fields[] = FieldDefinition::richText(self::localizedKey('markdown', $locale), __('vani-cms::admin.banners_form.short_text_markdown')." ({$language})", max: 1000);
             $fields[] = FieldDefinition::string(self::localizedKey('button_text', $locale), __('vani-cms::admin.banners_form.button_text')." ({$language})", max: 60);
         }
 
@@ -40,7 +40,13 @@ final class CategoryBannerForm
     /** @return array<string, bool|int|string|null> */
     public function load(int $categoryId): array
     {
-        return $this->values(CategoryBanner::query()->where('category_id', $categoryId)->first());
+        $banner = CategoryBanner::query()->where('category_id', $categoryId)->first();
+        $values = $this->values($banner);
+        foreach ($this->content->bannerEditorContent($banner->content ?? []) as $locale => $texts) {
+            $values[self::localizedKey('markdown', $locale)] = $texts['markdown'] ?? null;
+        }
+
+        return $values;
     }
 
     /** @param array<string, mixed> $input */

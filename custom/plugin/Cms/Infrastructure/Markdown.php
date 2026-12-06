@@ -9,6 +9,7 @@ use League\CommonMark\Event\DocumentParsedEvent;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Image;
 use League\CommonMark\GithubFlavoredMarkdownConverter;
 use Modules\Catalog\Contracts\MediaDirectory;
+use Modules\Shared\Contracts\RichText;
 
 /**
  * Markdown (GFM: bảng, gạch ngang, link tự động) → HTML an toàn: HTML thô trong nội dung bị bỏ, link
@@ -30,9 +31,22 @@ final class Markdown
 
     public function html(string $markdown): string
     {
+        if (self::isRichHtml($markdown)) {
+            return RichText::sanitize($markdown);
+        }
         $this->converter ??= $this->makeConverter();
 
         return (string) $this->converter->convert($markdown);
+    }
+
+    public static function stored(string $body): string
+    {
+        return self::isRichHtml($body) ? RichText::sanitize($body) : $body;
+    }
+
+    private static function isRichHtml(string $value): bool
+    {
+        return str_starts_with(ltrim($value), '<') && RichText::isHtml($value);
     }
 
     /** Đoạn văn bản thuần (tóm tắt, meta description). */
@@ -50,6 +64,9 @@ final class Markdown
      */
     public static function mediaIds(string $markdown): array
     {
+        if (self::isRichHtml($markdown)) {
+            return RichText::mediaIds($markdown);
+        }
         preg_match_all(self::MEDIA_REF, $markdown, $matches);
 
         return array_values(array_unique(array_map('intval', $matches[1])));
@@ -88,6 +105,7 @@ final class Markdown
                 continue;
             }
             $image->setUrl($media->urlFor(self::IMAGE_WIDTH));
+            $image->data->set('attributes/data-media-id', (string) $id);
             $image->data->set('attributes/loading', 'lazy');
             if ($media->width !== null && $media->height !== null) {
                 $image->data->set('attributes/width', (string) $media->width);

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Contracts\MediaDirectory;
+use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\Lookbook\Persistence\Lookbook;
 use Plugin\Lookbook\Persistence\LookbookImage;
@@ -36,6 +37,9 @@ final class Lookbooks
         $translations = [];
         foreach (StoreLocale::supported() as $locale) {
             $values = array_map(fn (?string $value): ?string => $value === null || trim($value) === '' ? null : trim($value), (array) ($data['translations'][$locale] ?? []));
+            if (isset($values['description']) && str_starts_with(ltrim($values['description']), '<')) {
+                $values['description'] = RichText::sanitize($values['description']);
+            }
             $translations[$locale] = array_intersect_key($values, array_flip(['name', 'description', 'meta_title', 'meta_description']));
         }
         if (($translations[$default]['name'] ?? null) === null) {
@@ -89,6 +93,8 @@ final class Lookbooks
 
             $this->media->syncUsages(self::OWNER, $lookbook->id, 'gallery', array_map(fn (array $image): int => (int) $image['media_id'], $images));
             $this->media->syncUsages(self::OWNER, $lookbook->id, 'cover', $cover === null ? [] : [$cover]);
+            $ids = array_merge(...array_map(fn (array $fields): array => RichText::mediaIds($fields['description'] ?? ''), array_values($translations)));
+            $this->media->syncUsages(self::OWNER, $lookbook->id, 'rich-text', $ids);
 
             return $lookbook->refresh();
         });

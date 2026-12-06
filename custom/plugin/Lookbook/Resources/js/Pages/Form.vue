@@ -6,6 +6,7 @@ import Combobox from '@admin/Components/Combobox.vue';
 import Sortable from '@admin/Components/Sortable.vue';
 import SortHandle from '@admin/Components/SortHandle.vue';
 import FormField from '@admin/Components/FormField.vue';
+import RichTextField from '@admin/Components/RichTextField.vue';
 import MediaField from '@admin/Components/Media/MediaField.vue';
 import MediaPicker from '@admin/Components/Media/MediaPicker.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
@@ -108,8 +109,8 @@ async function destroy(): Promise<void> {
                     <FormField :label="t('vani-lookbook::admin.form.name') + (locale.code === defaultLocale ? ' *' : '')" :error="errors[`translations.${locale.code}.name`]">
                         <input v-model="form.translations[locale.code].name" :class="inputClass" maxlength="160" :disabled="!can.manage" />
                     </FormField>
-                    <FormField :label="t('vani-lookbook::admin.form.description_markdown')" :error="errors[`translations.${locale.code}.description`]">
-                        <textarea v-model="form.translations[locale.code].description" :class="inputClass" rows="4" maxlength="5000" :disabled="!can.manage" />
+                    <FormField :label="t('vani-lookbook::admin.form.rich_description')" :error="errors[`translations.${locale.code}.description`]">
+                        <RichTextField v-model="form.translations[locale.code].description" :label="t('vani-lookbook::admin.form.rich_description')" :rows="4" :disabled="!can.manage" />
                     </FormField>
                     <div class="grid gap-3 md:grid-cols-2">
                         <FormField :label="t('vani-lookbook::admin.form.seo_title')"><input v-model="form.translations[locale.code].meta_title" :class="inputClass" maxlength="200" :disabled="!can.manage" /></FormField>

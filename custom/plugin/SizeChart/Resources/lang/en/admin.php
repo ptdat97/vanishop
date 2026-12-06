@@ -40,7 +40,7 @@ return [
         'table' => '+ Table',
         'table_2' => 'Table',
         'text' => '+ Text',
-        'text_markdown' => 'Text (Markdown)',
+        'text_markdown' => 'Text',
         'weight' => 'Weight to',
         'weight_from' => 'Weight from',
     ],

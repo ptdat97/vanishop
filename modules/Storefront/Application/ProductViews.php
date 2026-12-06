@@ -17,6 +17,7 @@ use Modules\Pricing\Contracts\CustomerGroupDirectory;
 use Modules\Pricing\Contracts\Data\PricingContext;
 use Modules\Pricing\Contracts\Data\ResolvedPrice;
 use Modules\Pricing\Contracts\PriceResolver;
+use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\MoneyFormatter;
 use Modules\Storefront\Contracts\CustomerProductPrices;
 use Modules\Storefront\Contracts\ProductCards;
@@ -244,7 +245,16 @@ final class ProductViews implements CustomerProductPrices, ProductCards
         $product['links'] = $this->links($product['links'] ?? [], $locale, $now);
         unset($product['variant_ids']);
 
-        return $this->enrichment->applyOne('product', $product);
+        $product = $this->enrichment->applyOne('product', $product);
+        foreach (['description', 'care_instructions'] as $field) {
+            if (is_string($product[$field] ?? null) && RichText::isHtml($product[$field])) {
+                $html = RichText::sanitize($product[$field]);
+                $product[$field.'_html'] = $html;
+                $product[$field] = RichText::plain($html);
+            }
+        }
+
+        return $product;
     }
 
     /**

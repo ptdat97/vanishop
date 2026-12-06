@@ -157,6 +157,10 @@
                     "type": "string"
                 }
             }
+        },
+        "description_html": {
+            "type": "string",
+            "description": "Sanitized HTML when the description contains formatting."
         }
     }
 }

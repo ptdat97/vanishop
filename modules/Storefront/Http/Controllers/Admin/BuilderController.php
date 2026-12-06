@@ -29,10 +29,11 @@ final class BuilderController
     {
         Gate::authorize('storefront.manage');
         $stored = $engine->blocks();
+        $types = $blocks->editorTypes();
 
         return Inertia::render('Storefront::Design/Builder', [
-            'types' => $blocks->editorTypes(),
-            'blocks' => $stored ?? [],
+            'types' => $types,
+            'blocks' => $blocks->editorBlocks($stored ?? [], $types),
             'draftUrls' => [
                 'preview' => route('admin.storefront.builder.draft', 'preview'),
                 'import' => route('admin.storefront.builder.draft', 'import'),
