@@ -1,6 +1,8 @@
 <?php
 
 use Database\Seeders\Demo\CatalogSeeder;
+use Database\Seeders\Demo\DemoCatalog;
+use Database\Seeders\Demo\HomeBlocksSeeder;
 use Database\Seeders\Demo\PhotoLibrary;
 use Database\Seeders\Demo\StoreSeeder;
 use Database\Seeders\Demo\VariantShowcaseSeeder;
@@ -66,6 +68,7 @@ it('bộ ảnh đi kèm: 56 ảnh đã thu về ≤ 1600px → 25 sản phẩm',
 });
 
 it('seed catalog khôi phục ảnh chung còn thiếu, giữ ảnh đã chọn và dùng lại tệp có sẵn', function () {
+    demoSeedPhoto($this->source, '_DSC6767.jpg', 5, 1400);
     $this->seed(StoreSeeder::class);
     $this->seed(CatalogSeeder::class);
     $products = Product::query()->where('product_code', 'like', 'VS-%')->with('commonImages', 'variants.gallery')->orderBy('id')->get();
@@ -74,6 +77,9 @@ it('seed catalog khôi phục ảnh chung còn thiếu, giữ ảnh đã chọn 
         ->and($products->flatMap->variants->flatMap->gallery)->toBeEmpty();
 
     [$single, $series] = $products->all();
+    $original = $single->commonImages()->with('media')->sole()->media;
+    expect([$original->width, $original->height])->toBe([1400, 2100])
+        ->and($original->checksum)->toBe(hash_file('sha256', $this->source.'/_DSC6767.jpg'));
     $expected = $series->commonImages->pluck('media_id')->all();
     $series->commonImages()->delete();
     $single->commonImages()->update(['media_id' => $expected[0]]);
@@ -137,6 +143,16 @@ it('DemoSeeder dựng cả cửa hàng (catalog có ảnh, kho, nội dung, tran
         ->and(app(MenuRepository::class)->published('header'))->not->toBeEmpty()
         ->and(app(MenuRepository::class)->published('footer_1'))->not->toBeEmpty();
 
+    $home = collect(app(BuilderEngine::class)->blocks())->keyBy('type');
+    expect(array_values(array_filter(array_column($home['extras_slideshow']['config']['slides'], 'media'))))->toBe(DemoCatalog::covers(3))
+        ->and($home['extras_banner_grid']['config']['cells'])->toHaveCount(3)
+        ->and($home['extras_features']['config']['items'])->toHaveCount(4)
+        ->and(array_column($home['extras_product_tabs']['config']['tabs'], 'value'))->toBe(['dam', 'ao', 'chan-vay']);
+    $header = app(MenuRepository::class)->published('header');
+    $this->seed(HomeBlocksSeeder::class);
+    expect(collect(app(BuilderEngine::class)->blocks())->keyBy('type')->all())->toBe($home->all())
+        ->and(app(MenuRepository::class)->published('header'))->toBe($header);
+
     // Đơn đi đúng luồng: cần xác nhận (COD mặc định chờ nhân viên — ADR-046), đang xử lý, đang giao, đã giao (COD đã thu),
     // hoàn tất, đã huỷ; tồn khớp sổ biến động.
     $orders = DB::table('orders')->where('note', '[demo] Đơn mẫu')->get();
@@ -147,7 +163,7 @@ it('DemoSeeder dựng cả cửa hàng (catalog có ảnh, kho, nội dung, tran
     $this->artisan('vani:inventory:verify')->assertSuccessful();
 
     // Storefront hiển thị được.
-    $this->get('/')->assertOk()->assertSee('Hàng mới về');
+    $this->get('/')->assertOk()->assertSee('Hàng mới về')->assertSee('Thu Đông 2026')->assertSee('Giao nhanh 2h');
     $this->get('/danh-muc/dam')->assertOk()->assertSee('data-vani-cms-category-banner', false);
     $this->get('/san-pham/'.$product->slug)->assertOk()->assertSee('VANIDEMO30K');
     $this->get('/uu-dai')->assertOk()->assertSee('Flash sale Vani Studio')->assertSee('Hot deal sắp mở');

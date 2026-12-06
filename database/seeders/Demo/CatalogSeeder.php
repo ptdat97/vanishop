@@ -7,7 +7,6 @@ namespace Database\Seeders\Demo;
 use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Modules\Catalog\Application\Categories\CategoryInput;
 use Modules\Catalog\Application\Categories\CategoryService;
@@ -36,8 +35,7 @@ use Modules\Shared\Support\StoreLocale;
  * bảng giá sale cho vài mẫu, hai bộ sưu tập, tồn đầu kỳ (có mẫu hết / sắp hết) ở kho online và cửa hàng.
  *
  * Giá trị suy ra từ mã nhóm ảnh (crc32) → chạy lại cho cùng kết quả. Sản phẩm đã có chỉ được bổ sung phần thiếu.
- * Ảnh khác: `VANI_DEMO_IMAGES=/thư/mục` (jpg/png/webp, cấp đầu); `VANI_DEMO_IMAGE_MAX` cạnh dài tối đa (mặc định 1600) —
- * `config('vanishop.demo')`.
+ * Dùng `VANI_DEMO_IMAGES=/thư/mục` để nhập file gốc từ thư mục khác (jpg/png/webp, cấp đầu).
  */
 final class CatalogSeeder extends Seeder
 {
@@ -96,37 +94,31 @@ final class CatalogSeeder extends Seeder
         $this->ensureCategories();
 
         $source = (string) (config('vanishop.demo.images') ?: __DIR__.'/photos');
-        $resizer = new ImageResizer((int) config('vanishop.demo.image_max', 1600));
-        $temporary = storage_path('app/tmp/demo-seed-'.Str::lower((string) Str::ulid()));
         $basePrices = $onlineStock = $storeStock = [];
         $productCodes = [];
 
-        try {
-            foreach ($this->photos->groups($source) as $index => $group) {
-                $name = self::NAMES[$index % count(self::NAMES)];
-                $category = self::categoryFor($name);
-                $productCode = 'VS-'.strtoupper($group['key']);
-                $result = $this->catalog->upsertProduct(new ProductImport(
-                    productCode: $productCode,
-                    slug: Str::slug($name).'-'.$group['key'],
-                    translations: [StoreLocale::default() => ['name' => $name, 'description' => "{$name} — thiết kế Vani Studio, chất liệu mềm, đứng dáng. Ảnh chụp sản phẩm thật (dữ liệu demo)."]],
-                    brand: self::BRAND,
-                    categories: [['slug' => $category, 'name' => self::CATEGORIES[$category][0], 'parent_slug' => 'nu'], ['slug' => self::NEW_ARRIVALS, 'name' => 'Hàng mới về']],
-                    colors: [[...self::COLORS[$index % count(self::COLORS)], 'images' => []]],
-                    sizes: ['S', 'M', 'L'],
-                ));
-                $this->seedCommonImages($result->productId, $group, $resizer, $temporary);
-                $this->placeInCategory($productCode, $category);
-                $productCodes[$category][] = $productCode;
+        foreach ($this->photos->groups($source) as $index => $group) {
+            $name = self::NAMES[$index % count(self::NAMES)];
+            $category = self::categoryFor($name);
+            $productCode = 'VS-'.strtoupper($group['key']);
+            $result = $this->catalog->upsertProduct(new ProductImport(
+                productCode: $productCode,
+                slug: Str::slug($name).'-'.$group['key'],
+                translations: [StoreLocale::default() => ['name' => $name, 'description' => "{$name} — thiết kế Vani Studio, chất liệu mềm, đứng dáng. Ảnh chụp sản phẩm thật (dữ liệu demo)."]],
+                brand: self::BRAND,
+                categories: [['slug' => $category, 'name' => self::CATEGORIES[$category][0], 'parent_slug' => 'nu'], ['slug' => self::NEW_ARRIVALS, 'name' => 'Hàng mới về']],
+                colors: [[...self::COLORS[$index % count(self::COLORS)], 'images' => []]],
+                sizes: ['S', 'M', 'L'],
+            ));
+            $this->seedCommonImages($result->productId, $group['files']);
+            $this->placeInCategory($productCode, $category);
+            $productCodes[$category][] = $productCode;
 
-                foreach ($result->skus as $sku) {
-                    $basePrices[$sku] = ['amount' => self::pick(self::PRICES, $group['key'])];
-                    $onlineStock[$sku] = self::pick(self::STOCK, $sku);
-                    $storeStock[$sku] = 2;
-                }
+            foreach ($result->skus as $sku) {
+                $basePrices[$sku] = ['amount' => self::pick(self::PRICES, $group['key'])];
+                $onlineStock[$sku] = self::pick(self::STOCK, $sku);
+                $storeStock[$sku] = 2;
             }
-        } finally {
-            File::deleteDirectory($temporary);
         }
 
         $this->prices->setBasePrices($basePrices);
@@ -136,19 +128,18 @@ final class CatalogSeeder extends Seeder
         $this->seedCollections($productCodes);
     }
 
-    /** @param array{key: string, files: list<string>} $group */
-    private function seedCommonImages(int $productId, array $group, ImageResizer $resizer, string $temporary): void
+    /** @param  list<string>  $files */
+    private function seedCommonImages(int $productId, array $files): void
     {
-        DB::transaction(function () use ($productId, $group, $resizer, $temporary): void {
+        DB::transaction(function () use ($productId, $files): void {
             $product = Product::query()->lockForUpdate()->findOrFail($productId);
             if ($product->commonImages()->exists()) {
                 return;
             }
 
             $images = [];
-            foreach (array_slice($group['files'], 0, VariantImages::MAX_IMAGES) as $position => $file) {
-                $path = $resizer->toTemporary($file, $temporary, "{$group['key']}-{$position}");
-                $media = $this->media->store(new UploadedFile($path, basename($path), null, null, true));
+            foreach (array_slice($files, 0, VariantImages::MAX_IMAGES) as $position => $file) {
+                $media = $this->media->store(new UploadedFile($file, basename($file), null, null, true));
                 $images[$media->id] ??= ['media_id' => $media->id, 'role' => 'gallery', 'position' => $position];
             }
             $product->commonImages()->createMany($images);

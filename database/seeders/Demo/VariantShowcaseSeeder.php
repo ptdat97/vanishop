@@ -7,7 +7,6 @@ namespace Database\Seeders\Demo;
 use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Modules\Catalog\Application\Products\ProductInput;
 use Modules\Catalog\Application\Products\ProductOptions;
@@ -138,32 +137,22 @@ final class VariantShowcaseSeeder extends Seeder
         }
         $colors = array_slice(self::COLORS, 0, max(2, min(count(self::COLORS), count($groups))));
         $exists = Product::query()->where('product_code', self::PRODUCT_CODE)->exists();
-        $resizer = new ImageResizer((int) config('vanishop.demo.image_max', 1600));
-        $temporary = storage_path('app/tmp/demo-showcase-'.Str::lower((string) Str::ulid()));
 
-        try {
-            $result = $this->catalog->upsertProduct(new ProductImport(
-                productCode: self::PRODUCT_CODE,
-                slug: self::SLUG,
-                translations: [StoreLocale::default() => [
-                    'name' => 'Đầm lụa nhiều màu (demo bộ chọn)',
-                    'description' => 'Sản phẩm minh hoạ bộ chọn biến thể: đổi màu thì ảnh đổi theo; Đen size M hết hàng, Be size S sắp hết, Xanh navy không có size XL, size XL giá cao hơn. Dữ liệu demo.',
-                ]],
-                brand: CatalogSeeder::BRAND,
-                categories: [['slug' => 'dam', 'name' => CatalogSeeder::CATEGORIES['dam'][0], 'parent_slug' => 'nu'], ['slug' => CatalogSeeder::NEW_ARRIVALS, 'name' => 'Hàng mới về']],
-                colors: array_map(fn (array $color, int $index): array => [
-                    ...$color,
-                    'images' => $exists || ! isset($groups[$index]) ? [] : array_map(
-                        fn (string $file, int $position): string => $resizer->toTemporary($file, $temporary, "showcase-{$color['code']}-{$position}"),
-                        $groups[$index]['files'],
-                        array_keys($groups[$index]['files']),
-                    ),
-                ], $colors, array_keys($colors)),
-                sizes: self::SIZES,
-            ));
-        } finally {
-            File::deleteDirectory($temporary);
-        }
+        $result = $this->catalog->upsertProduct(new ProductImport(
+            productCode: self::PRODUCT_CODE,
+            slug: self::SLUG,
+            translations: [StoreLocale::default() => [
+                'name' => 'Đầm lụa nhiều màu (demo bộ chọn)',
+                'description' => 'Sản phẩm minh hoạ bộ chọn biến thể: đổi màu thì ảnh đổi theo; Đen size M hết hàng, Be size S sắp hết, Xanh navy không có size XL, size XL giá cao hơn. Dữ liệu demo.',
+            ]],
+            brand: CatalogSeeder::BRAND,
+            categories: [['slug' => 'dam', 'name' => CatalogSeeder::CATEGORIES['dam'][0], 'parent_slug' => 'nu'], ['slug' => CatalogSeeder::NEW_ARRIVALS, 'name' => 'Hàng mới về']],
+            colors: array_map(fn (array $color, int $index): array => [
+                ...$color,
+                'images' => $exists ? [] : ($groups[$index]['files'] ?? []),
+            ], $colors, array_keys($colors)),
+            sizes: self::SIZES,
+        ));
 
         $this->seedCommonImages($result->productId);
         $skus = [];
@@ -291,24 +280,17 @@ final class VariantShowcaseSeeder extends Seeder
         }
 
         // Ảnh theo màu: nhóm ảnh sau các nhóm của sản phẩm hai trục; tải cho SKU đầu của màu rồi áp cho SKU cùng màu.
-        $resizer = new ImageResizer((int) config('vanishop.demo.image_max', 1600));
-        $temporary = storage_path('app/tmp/demo-three-axis-'.Str::lower((string) Str::ulid()));
-        try {
-            foreach ($firstOfColor as $c => $variant) {
-                $group = $groups[(count(self::COLORS) + $c) % max(1, count($groups))] ?? null;
-                if ($group === null) {
-                    continue;
-                }
-                $files = array_map(
-                    fn (string $file, int $position): UploadedFile => new UploadedFile($resizer->toTemporary($file, $temporary, "three-axis-{$c}-{$position}"), "three-axis-{$c}-{$position}.jpg", null, null, true),
-                    array_slice($group['files'], 0, VariantImages::MAX_IMAGES),
-                    array_keys(array_slice($group['files'], 0, VariantImages::MAX_IMAGES)),
-                );
-                $this->images->addFiles($product, $variant, $files);
-                $this->images->copyToSiblings($product, $variant, $colorType->id);
+        foreach ($firstOfColor as $c => $variant) {
+            $group = $groups[(count(self::COLORS) + $c) % max(1, count($groups))] ?? null;
+            if ($group === null) {
+                continue;
             }
-        } finally {
-            File::deleteDirectory($temporary);
+            $files = array_map(
+                fn (string $file): UploadedFile => new UploadedFile($file, basename($file), null, null, true),
+                array_slice($group['files'], 0, VariantImages::MAX_IMAGES),
+            );
+            $this->images->addFiles($product, $variant, $files);
+            $this->images->copyToSiblings($product, $variant, $colorType->id);
         }
         $this->listing->project($product->id);
 

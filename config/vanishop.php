@@ -440,10 +440,9 @@ return [
     ],
 
     // Dữ liệu demo (`php artisan db:seed --class=DemoSeeder`, chỉ dev): thư mục ảnh sản phẩm (trống = bộ ảnh đi kèm
-    // database/seeders/Demo/photos) và cạnh dài tối đa khi nhập.
+    // database/seeders/Demo/photos). Seed lưu file nguồn vào Thư viện ảnh.
     'demo' => [
         'images' => env('VANI_DEMO_IMAGES'),
-        'image_max' => (int) env('VANI_DEMO_IMAGE_MAX', 1600),
     ],
 
     'inventory' => [
