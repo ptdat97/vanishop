@@ -134,6 +134,17 @@ jobs:
           DB_USERNAME: root
           DB_PASSWORD: ''
 
+      - name: Migration Core và vòng đời plugin (MySQL 8.4)
+        run: |
+          php -r '(new PDO("mysql:host=127.0.0.1;port=3306", "root", ""))->exec("CREATE DATABASE vanishop_migration_test_ci CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");'
+          vendor/bin/pest --compact tests/Feature/MigrationCommandsTest.php
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_USERNAME: root
+          DB_PASSWORD: ''
+          VANI_MIGRATION_TEST_DATABASE: vanishop_migration_test_ci
+
       - name: Cài Chromium cho test trình duyệt (Playwright)
         run: npx playwright install --with-deps chromium
 

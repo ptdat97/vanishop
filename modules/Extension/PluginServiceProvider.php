@@ -16,6 +16,7 @@ use Modules\Extension\Application\Admin\AdminExtensions;
 use Modules\Extension\Application\Checkout\CheckoutFieldRegistry;
 use Modules\Extension\Application\Hooks\HookManager;
 use Modules\Extension\Application\Hooks\HookRegistry;
+use Modules\Extension\Application\PluginMigrator;
 use Modules\Extension\Application\Plugins\PluginActivation;
 use Modules\Extension\Application\Plugins\PluginEventListeners;
 use Modules\Extension\Application\Storefront\StorefrontFeatureRegistry;
@@ -488,7 +489,7 @@ abstract class PluginServiceProvider extends ServiceProvider
 
     protected function migrations(string $path): void
     {
-        $this->loadMigrationsFrom($path);
+        $this->callAfterResolving(PluginMigrator::class, fn (PluginMigrator $migrator) => $migrator->pluginPath($path));
     }
 
     protected function translations(string $path, string $namespace): void

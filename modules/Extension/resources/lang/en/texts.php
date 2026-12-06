@@ -3,6 +3,11 @@
 // Chuỗi hiển thị từ server (ADR-049): nhãn định nghĩa, thông báo, lỗi — đọc bằng __('<namespace>::texts.<mục>.<khoá>').
 
 return [
+    'migrations' => [
+        'missing' => 'Rollback stopped before changing the schema. Restore the missing migration files: :names',
+        'newer_batch' => 'Cannot roll back batch :batch while newer batches are still applied. Roll back the newer batches first.',
+        'plugin_dependencies' => 'Cannot roll back selected Core migrations while plugin migrations remain applied. Roll back the dependent plugins first.',
+    ],
     'admin_menu_registry' => [
         'extensions' => 'Extensions',
     ],

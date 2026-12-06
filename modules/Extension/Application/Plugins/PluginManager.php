@@ -218,7 +218,8 @@ final class PluginManager
         }
 
         $manifest = $this->manifests->find($pluginId);
-        if ($purge && $manifest !== null) {
+        if ($purge) {
+            $manifest ??= $this->manifestOrFail($pluginId);
             $installed = array_intersect_key($this->manifests->all(), array_flip($this->installedIds()));
             $blockers = $this->dataGuard->purgeBlockers($manifest, $installed, $dropRetained);
             if ($blockers !== []) {
@@ -231,7 +232,7 @@ final class PluginManager
         $record->delete();
         $this->assets?->remove($pluginId);
 
-        $this->audit->record('extension.plugin.uninstalled', 'plugin', $pluginId, ['purge' => $purge] + ($purge && $dropRetained ? ['dropped_retained' => $manifest?->data->retained ?? []] : []));
+        $this->audit->record('extension.plugin.uninstalled', 'plugin', $pluginId, ['purge' => $purge] + ($purge && $dropRetained ? ['dropped_retained' => $manifest->data->retained] : []));
         $this->afterStateChange();
     }
 
@@ -470,16 +471,24 @@ final class PluginManager
     private function runMigrations(PluginManifest $manifest): void
     {
         $path = $manifest->path.'/Database/migrations';
-        if (is_dir($path)) {
-            $this->console->call('migrate', ['--path' => $path, '--realpath' => true, '--force' => true]);
+        if (is_dir($path) && $this->console->call('migrate', ['--path' => $path, '--realpath' => true, '--force' => true]) !== 0) {
+            throw new PluginOperationFailed($this->console->output());
         }
     }
 
     private function rollbackMigrations(PluginManifest $manifest): void
     {
         $path = $manifest->path.'/Database/migrations';
-        if (is_dir($path)) {
-            $this->console->call('migrate:rollback', ['--path' => $path, '--realpath' => true, '--force' => true]);
+        if (! is_dir($path) && $manifest->data->owned === []) {
+            return;
+        }
+        try {
+            $exitCode = $this->console->call('migrate:reset', ['--path' => $path, '--realpath' => true, '--force' => true]);
+        } catch (Throwable $exception) {
+            throw new PluginOperationFailed($exception->getMessage());
+        }
+        if ($exitCode !== 0) {
+            throw new PluginOperationFailed($this->console->output());
         }
     }
 

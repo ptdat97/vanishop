@@ -58,6 +58,12 @@ final class ManifestRepository
         return $this->all()[$id] ?? null;
     }
 
+    /** @return list<string> */
+    public function migrationPaths(): array
+    {
+        return glob($this->pluginsPath.'/*/Database/migrations', GLOB_ONLYDIR) ?: [];
+    }
+
     /**
      * @return array<string, string>
      */

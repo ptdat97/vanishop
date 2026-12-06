@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Modules\Extension;
 
+use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Database\Console\Migrations\RefreshCommand;
+use Illuminate\Database\Events\DatabaseRefreshed;
+use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Artisan;
@@ -24,6 +28,7 @@ use Modules\Extension\Application\Hooks\CallerPlugin;
 use Modules\Extension\Application\Hooks\HookManager;
 use Modules\Extension\Application\Hooks\HookRegistry;
 use Modules\Extension\Application\PendingMigrations;
+use Modules\Extension\Application\PluginMigrator;
 use Modules\Extension\Application\Plugins\DeprecationScanner;
 use Modules\Extension\Application\Plugins\ManifestRepository;
 use Modules\Extension\Application\Plugins\PluginActivation;
@@ -61,6 +66,7 @@ use Modules\Extension\Console\PluginListCommand;
 use Modules\Extension\Console\PluginSeedCommand;
 use Modules\Extension\Console\PluginUninstallCommand;
 use Modules\Extension\Console\PluginUpgradeCommand;
+use Modules\Extension\Console\RefreshMigrationsCommand;
 use Modules\Extension\Contracts\AccountPages;
 use Modules\Extension\Contracts\AdminScreen;
 use Modules\Extension\Contracts\Extensions;
@@ -72,11 +78,13 @@ use Modules\Extension\Contracts\SettingPermissions;
 use Modules\Extension\Domain\Plugin\DependencyResolver;
 use Modules\Extension\Facades\Hook;
 use Modules\Extension\Http\Middleware\EnsurePluginActive;
+use Modules\Extension\Persistence\Models\PluginRecord;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Shared\Support\CompiledPhpFiles;
 use Modules\Shared\Support\ModuleServiceProvider;
+use Modules\Shared\Support\RouteCache;
 use Modules\Tenancy\Contracts\Data\SettingGroup;
 use Throwable;
 use TorMorten\Eventy\Events;
@@ -137,6 +145,23 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
             $app->make(ManifestRepository::class), $app->make(DependencyResolver::class), $app->make(PluginLoader::class), $app->make(RequiredExtensions::class), $app->make(Extensions::class), $app->make(PluginHealth::class), (string) config('vanishop.version'), $app->make(PluginCapabilities::class), $app->make(PluginSeeders::class), $app->make(DeprecationScanner::class), $app->make(PluginBreaker::class),
         ));
         $this->app->singleton(ManifestRepository::class, fn (): ManifestRepository => new ManifestRepository((string) config('vanishop.plugins.path')));
+        $this->app->extend('migrator', function (Migrator $native, Application $app): PluginMigrator {
+            $migrator = new PluginMigrator(
+                $native->getRepository(),
+                $app['db'],
+                $app['files'],
+                $app['events'],
+                fn (): array => $app->make(ManifestRepository::class)->migrationPaths(),
+                $app->databasePath('migrations'),
+            );
+            foreach ($native->paths() as $path) {
+                $migrator->path($path);
+            }
+
+            return $migrator;
+        });
+        $this->app->alias('migrator', PluginMigrator::class);
+        $this->app->extend(RefreshCommand::class, fn (): RefreshMigrationsCommand => new RefreshMigrationsCommand);
         $this->app->singleton(PluginStateCache::class, fn (Application $app): PluginStateCache => new PluginStateCache($app->make(Filesystem::class), (string) config('vanishop.plugins.cache')));
         $this->app->singleton(PluginLoader::class, fn (Application $app): PluginLoader => new PluginLoader($app, $app->make(PluginStateCache::class), (bool) config('vanishop.plugins.safe_mode')));
         $this->app->when(PluginOverview::class)->needs('$coreVersion')->give(fn (): string => (string) config('vanishop.version'));
@@ -206,6 +231,12 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
         $this->persistLoaderFailures();
 
         if ($this->app->runningInConsole()) {
+            Event::listen(DatabaseRefreshed::class, fn (DatabaseRefreshed $event) => $this->clearRemovedPluginCache($event->database));
+            Event::listen(CommandFinished::class, function (CommandFinished $event): void {
+                if ($event->exitCode === 0 && in_array($event->command, ['migrate:rollback', 'migrate:reset'], true) && ! $event->input->getOption('pretend')) {
+                    $this->clearRemovedPluginCache($event->input->getOption('database'));
+                }
+            });
             // Không gắn vào optimize:clear: xoá file cache = tắt mọi plugin ở lần boot sau.
             $this->optimizes(optimize: 'vani:plugin:cache', key: 'vanishop-plugins');
             // `optimize` dựng config/events/routes TRƯỚC bước vanishop-plugins (Laravel xếp tác vụ của gói sau cùng). Release
@@ -233,6 +264,22 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
                 PluginDoctorCommand::class,
             ]);
         }
+    }
+
+    private function clearRemovedPluginCache(?string $database): void
+    {
+        if ($database !== null && $database !== config('database.default')) {
+            return;
+        }
+        $cache = $this->app->make(PluginStateCache::class);
+        if ($cache->read() === [] || (Schema::hasTable('plugins') && PluginRecord::query()->exists())) {
+            return;
+        }
+
+        $cache->forget();
+        PluginActivation::forgetCache();
+        $this->app->make(PluginActivation::class)->flush();
+        RouteCache::rebuildIfCached();
     }
 
     /**

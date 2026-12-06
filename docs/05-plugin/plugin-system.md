@@ -186,8 +186,13 @@ Mọi thao tác đi qua `PluginManager` — cùng kiểm tra, cache nạp plugin
 | upgrade | So version manifest với version đã cài → chạy migration chưa chạy rồi seeder chưa chạy (seeder mới của bản mới); migration **phải tương thích ngược** (expand/contract) |
 | disable | Không đụng dữ liệu |
 | uninstall | Giữ bảng (mặc định). Từ chối khi implementation của plugin còn việc dở dang (gỡ xong provider không nạp nữa → IPN/webhook 404) |
-| uninstall `--purge` | Chạy `down()` của migration theo thứ tự ngược, xoá ghi nhận seeder (cài lại seed lại từ đầu; gỡ không `--purge` giữ ghi nhận vì dữ liệu còn). **Từ chối** (0.3.24) khi: plugin khác đang cài khai `data.references` trỏ vào bảng `owned`; có khoá ngoại thật từ bảng ngoài plugin trỏ vào bảng `owned`; có `data.retained` mà chưa `--drop-retained` (CLI hỏi xác nhận, không tương tác cần `--yes`). Audit ghi `dropped_retained` |
+| uninstall `--purge` | Chạy `down()` của mọi batch migration thuộc plugin theo thứ tự ngược, xoá ghi nhận seeder (cài lại seed lại từ đầu; gỡ không `--purge` giữ ghi nhận vì dữ liệu còn). **Từ chối** (0.3.24) khi: plugin khác đang cài khai `data.references` trỏ vào bảng `owned`; có khoá ngoại thật từ bảng ngoài plugin trỏ vào bảng `owned`; có `data.retained` mà chưa `--drop-retained` (CLI hỏi xác nhận, không tương tác cần `--yes`). Audit ghi `dropped_retained` |
 | Lỗi migration | MySQL không rollback được DDL → plugin chuyển `failed` + `last_error`; migration phải idempotent (`if (! Schema::hasTable(...))`) để chạy lại an toàn |
+
+- `migrate` mặc định chỉ chạy migration Core. Plugin áp dụng migration theo thứ tự tên tệp khi cài hoặc nâng cấp, sau khi Core và các plugin phụ thuộc đã được cài.
+- `migrate:rollback` và `migrate:reset` tìm lại migration đã áp dụng trong mọi thư mục `Database/migrations` của plugin. Việc tra tệp độc lập với trạng thái plugin, provider và cache. Laravel rollback theo batch mới nhất trước. Không rollback một batch cũ hoặc chỉ chọn migration Core khi vẫn còn migration plugin phụ thuộc chạy sau nó.
+- Nếu lịch sử có migration mà mã nguồn không còn tệp tương ứng, lệnh dừng trước khi chạy bất kỳ `down()` nào. Khôi phục tệp gốc từ phiên bản đã deploy rồi thử lại. Giữ nguyên lịch sử migration và khóa ngoại.
+- Trên DB thử nghiệm, `migrate:refresh` rollback toàn bộ rồi dựng lại Core. `migrate:fresh` xoá lược đồ và dựng lại Core. Hai lệnh đặt lại dữ liệu và registry plugin. Chạy `vani:install` để cài plugin hệ thống, sau đó cài plugin cần dùng hoặc chạy seed demo. `migrate:refresh --step=N` chạy lại các migration plugin vừa rollback theo thứ tự đã áp dụng nếu registry plugin vẫn còn.
 
 ## 8. Xử lý lỗi và cô lập
 

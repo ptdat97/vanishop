@@ -3,6 +3,11 @@
 // Chuỗi hiển thị từ server (ADR-049): nhãn định nghĩa, thông báo, lỗi — đọc bằng __('<namespace>::texts.<mục>.<khoá>').
 
 return [
+    'migrations' => [
+        'missing' => 'Đã dừng rollback trước khi thay đổi lược đồ. Hãy khôi phục các tệp migration còn thiếu: :names',
+        'newer_batch' => 'Chưa thể rollback batch :batch vì các batch mới hơn vẫn còn hiệu lực. Hãy rollback các batch mới hơn trước.',
+        'plugin_dependencies' => 'Chưa thể rollback các migration Core đã chọn khi migration plugin vẫn còn hiệu lực. Hãy rollback các plugin phụ thuộc trước.',
+    ],
     'admin_menu_registry' => [
         'extensions' => 'Mở rộng',
     ],
