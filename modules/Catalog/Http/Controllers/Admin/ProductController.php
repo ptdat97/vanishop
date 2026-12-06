@@ -98,8 +98,8 @@ final class ProductController
                     'name' => $product->translate('name'),
                     'status' => $product->status->value,
                     'brand' => $product->brand?->name,
-                    'skus' => $product->variants->count(),
-                    'image_url' => $product->variants->flatMap(fn (Variant $variant) => $variant->gallery)->map(fn (mixed $item): ?string => $item->media->isVideo() ? $item->media->posterUrl(160) : $item->media->url(160))->filter()->first(),
+                    'skus' => $product->variants_count,
+                    'image_url' => $product->commonImages->first()?->media->url(160),
                 ])->all(),
                 'current' => $products->currentPage(),
                 'last' => $products->lastPage(),
@@ -395,7 +395,7 @@ final class ProductController
     {
         Gate::authorize('catalog.manage');
 
-        return $this->form($product->load(['translations', 'categories:id', 'attributeValues', 'options.type', 'optionValues', 'variants.gallery.media', ...VariantOptions::relations('variants.'), 'videos']), $tree);
+        return $this->form($product->load(['translations', 'categories:id', 'attributeValues', 'options.type', 'optionValues', 'variants.gallery.media', 'commonImages', ...VariantOptions::relations('variants.'), 'videos']), $tree);
     }
 
     public function update(Product $product, ProductRequest $request, ProductService $products, AdminScreen $screen, VariantMatrix $matrix): RedirectResponse
@@ -424,40 +424,23 @@ final class ProductController
     }
 
     /**
-     * Ảnh chọn ngay khi thêm sản phẩm (cùng transaction — lỗi thì không tạo gì), không cần lưu rồi mới thêm ảnh:
-     * - ảnh theo giá trị tuỳ chọn (`variants.images`, thường là màu) → mọi SKU mang giá trị đó;
-     * - ảnh chung (`media_ids`) → SKU còn lại (màu chưa có ảnh riêng).
-     * Có ảnh mà không có SKU nhận → báo lỗi thay vì bỏ ảnh im lặng.
+     * Gắn ảnh theo giá trị tuỳ chọn cho các SKU mang giá trị đó trong cùng transaction tạo sản phẩm.
      */
     private function attachInitialImages(Product $product, ProductRequest $request, VariantImages $images): void
     {
         /** @var list<array{value_id: int|string, media_ids: list<int|string>}> $groups */
         $groups = (array) $request->validated('variants.images', []);
-        $general = array_map('intval', (array) $request->validated('media_ids', []));
-        if ($groups === [] && $general === []) {
+        if ($groups === []) {
             return;
         }
 
         $variants = $product->variants()->with('optionValues:id')->get();
-        $covered = [];
         foreach ($groups as $index => $group) {
             $variantIds = $variants->filter(fn (Variant $variant): bool => $variant->optionValues->contains('id', (int) $group['value_id']))->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
             if ($variantIds === []) {
                 throw ValidationException::withMessages(["variants.images.{$index}" => __('catalog::messages.images_need_variant')]);
             }
             $images->attachToVariants($product, $variantIds, array_map('intval', $group['media_ids']));
-            array_push($covered, ...$variantIds);
-        }
-
-        if ($general === []) {
-            return;
-        }
-        if ($variants->isEmpty()) {
-            throw ValidationException::withMessages(['media_ids' => __('catalog::messages.images_need_variant')]);
-        }
-        $rest = $variants->pluck('id')->map(fn (mixed $id): int => (int) $id)->reject(fn (int $id): bool => in_array($id, $covered, true))->values()->all();
-        if ($rest !== []) {
-            $images->attachToVariants($product, $rest, $general);
         }
     }
 
@@ -544,6 +527,7 @@ final class ProductController
                 'brand_id' => $product->brand_id,
                 'translations' => $product->translationsByLocale(),
                 'attributes' => $this->attributeFormValues($product, $attributes),
+                'common_media_ids' => $product->commonImages->pluck('media_id')->all(),
                 // SKU: giá trị theo thứ tự trục (id), ảnh của chính SKU (ADR-045).
                 'variants' => $product->variants
                     ->sortBy(fn (Variant $variant): string => VariantOptions::sortKey($variant))

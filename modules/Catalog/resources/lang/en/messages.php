@@ -60,6 +60,7 @@ return [
     'media_folder_not_empty' => 'Only empty folders (no images or subfolders) can be deleted.',
     'media_folder_name_invalid' => 'Folder name needs letters or digits.',
     'media_folder_too_deep' => 'Folders can be nested at most :max levels.',
+    'common_images_invalid' => 'Choose existing images from the media library for the common gallery.',
     'media_not_found' => 'Some images do not exist in the library.',
     'media_uploaded' => 'Uploaded :count images.',
     'media_deleted' => 'Deleted :deleted images.',

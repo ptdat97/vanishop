@@ -5,15 +5,19 @@ declare(strict_types=1);
 namespace Database\Seeders\Demo;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Modules\Catalog\Application\Categories\CategoryInput;
 use Modules\Catalog\Application\Categories\CategoryService;
 use Modules\Catalog\Application\Collections\CollectionService;
+use Modules\Catalog\Application\Media\MediaLibrary;
+use Modules\Catalog\Application\Products\VariantImages;
 use Modules\Catalog\Contracts\CatalogImporter;
 use Modules\Catalog\Contracts\Data\ProductImport;
 use Modules\Catalog\Domain\CategoryStatus;
+use Modules\Catalog\Events\ProductUpdated;
 use Modules\Catalog\Persistence\Models\Category;
 use Modules\Catalog\Persistence\Models\Product;
 use Modules\Catalog\Persistence\Models\ProductCollection;
@@ -22,11 +26,13 @@ use Modules\Inventory\Persistence\Models\Location;
 use Modules\Pricing\Application\PriceListService;
 use Modules\Pricing\Contracts\PriceImporter;
 use Modules\Pricing\Persistence\Models\PriceList;
+use Modules\Shared\Context\ContextScope;
+use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Support\StoreLocale;
 
 /**
  * Catalog demo có ảnh chụp thật (bộ ảnh trong `photos/`, trước đây là plugin vani.demo-catalog): mỗi nhóm ảnh → một
- * sản phẩm "Vani Studio", một màu, size S/M/L, xếp vào danh mục con của "Nữ" theo tên + "Hàng mới về". Giá niêm yết,
+ * sản phẩm "Vani Studio", một màu, size S/M/L và một bộ ảnh chung, xếp vào danh mục con của "Nữ" và "Hàng mới về". Giá niêm yết,
  * bảng giá sale cho vài mẫu, hai bộ sưu tập, tồn đầu kỳ (có mẫu hết / sắp hết) ở kho online và cửa hàng.
  *
  * Giá trị suy ra từ mã nhóm ảnh (crc32) → chạy lại cho cùng kết quả. Sản phẩm đã có chỉ được bổ sung phần thiếu.
@@ -77,9 +83,15 @@ final class CatalogSeeder extends Seeder
         private readonly CategoryService $categories,
         private readonly CollectionService $collections,
         private readonly PriceListService $priceLists,
+        private readonly MediaLibrary $media,
     ) {}
 
-    public function run(): void
+    public function run(CurrentContext $context): void
+    {
+        $context->runAs(ContextScope::system('demo catalog seeder'), $this->seedCatalog(...));
+    }
+
+    private function seedCatalog(): void
     {
         $this->ensureCategories();
 
@@ -94,19 +106,16 @@ final class CatalogSeeder extends Seeder
                 $name = self::NAMES[$index % count(self::NAMES)];
                 $category = self::categoryFor($name);
                 $productCode = 'VS-'.strtoupper($group['key']);
-                $images = Product::query()->where('product_code', $productCode)->exists()
-                    ? [] // đã có: không thu nhỏ lại ảnh (Core chỉ thêm ảnh cho màu chưa có ảnh)
-                    : array_map(fn (string $file, int $position): string => $resizer->toTemporary($file, $temporary, "{$group['key']}-{$position}"), $group['files'], array_keys($group['files']));
-
                 $result = $this->catalog->upsertProduct(new ProductImport(
                     productCode: $productCode,
                     slug: Str::slug($name).'-'.$group['key'],
                     translations: [StoreLocale::default() => ['name' => $name, 'description' => "{$name} — thiết kế Vani Studio, chất liệu mềm, đứng dáng. Ảnh chụp sản phẩm thật (dữ liệu demo)."]],
                     brand: self::BRAND,
                     categories: [['slug' => $category, 'name' => self::CATEGORIES[$category][0], 'parent_slug' => 'nu'], ['slug' => self::NEW_ARRIVALS, 'name' => 'Hàng mới về']],
-                    colors: [[...self::COLORS[$index % count(self::COLORS)], 'images' => $images]],
+                    colors: [[...self::COLORS[$index % count(self::COLORS)], 'images' => []]],
                     sizes: ['S', 'M', 'L'],
                 ));
+                $this->seedCommonImages($result->productId, $group, $resizer, $temporary);
                 $this->placeInCategory($productCode, $category);
                 $productCodes[$category][] = $productCode;
 
@@ -125,6 +134,26 @@ final class CatalogSeeder extends Seeder
         $this->seedStock($onlineStock, null);
         $this->seedStock($storeStock, StoreSeeder::STORE_CODE);
         $this->seedCollections($productCodes);
+    }
+
+    /** @param array{key: string, files: list<string>} $group */
+    private function seedCommonImages(int $productId, array $group, ImageResizer $resizer, string $temporary): void
+    {
+        DB::transaction(function () use ($productId, $group, $resizer, $temporary): void {
+            $product = Product::query()->lockForUpdate()->findOrFail($productId);
+            if ($product->commonImages()->exists()) {
+                return;
+            }
+
+            $images = [];
+            foreach (array_slice($group['files'], 0, VariantImages::MAX_IMAGES) as $position => $file) {
+                $path = $resizer->toTemporary($file, $temporary, "{$group['key']}-{$position}");
+                $media = $this->media->store(new UploadedFile($path, basename($path), null, null, true));
+                $images[$media->id] ??= ['media_id' => $media->id, 'role' => 'gallery', 'position' => $position];
+            }
+            $product->commonImages()->createMany($images);
+            ProductUpdated::dispatch($product->id, $product->product_code);
+        });
     }
 
     public static function categoryFor(string $name): string

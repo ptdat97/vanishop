@@ -77,7 +77,7 @@ it('link SKU giữ đúng lựa chọn, giá và nút mua ngay cả khi biến t
         ->and($dom->query('//fieldset[@data-option-axis="size" and @data-missing]')->length)->toBe(1);
 });
 
-it('một trục (chỉ size): chọn thẳng SKU, SKU mặc định chọn sẵn, không có nhóm phụ', function () {
+it('một trục chỉ chọn SKU khi khách chọn size hoặc mở link SKU', function () {
     $product = T::product(null, ['name' => 'Tất cổ ngắn']);
     $sizes = T::seed(fn () => [OptionValue::factory()->size()->create(['code' => 'F1']), OptionValue::factory()->size()->create(['code' => 'F2'])]);
     T::optionValues($product, ...$sizes);
@@ -86,10 +86,15 @@ it('một trục (chỉ size): chọn thẳng SKU, SKU mặc định chọn sẵ
     I::stock($this->location, $first->id, 5);
     I::stock($this->location, $second->id, 5);
 
-    $html = $this->get('/san-pham/'.T::seed(fn () => $product->slugFor('vi')))->assertOk()->getContent();
+    $path = '/san-pham/'.T::seed(fn () => $product->slugFor('vi'));
+    $html = $this->get($path)->assertOk()->getContent();
     $dom = variantPickerDom($html);
-    expect($dom->query('//input[@name="axis[size]" and @checked]')->item(0)->getAttribute('value'))->toBe('F1')
+    expect($dom->query('//input[@name="axis[size]" and @checked]')->length)->toBe(0)
         ->and($dom->query('//fieldset[@data-option-axis]')->length)->toBe(1)
+        ->and($dom->query('//input[@name="variant_id"]')->item(0)->getAttribute('value'))->toBe('');
+
+    $dom = variantPickerDom($this->get($path.'?sku='.$first->sku)->assertOk()->getContent());
+    expect($dom->query('//input[@name="axis[size]" and @checked]')->item(0)->getAttribute('value'))->toBe('F1')
         ->and($dom->query('//input[@name="variant_id"]')->item(0)->getAttribute('value'))->toBe((string) $first->id);
 });
 

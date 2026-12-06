@@ -6,6 +6,11 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.174 — 2026-12-06 · Extension API 1.74.0
+
+- `GET /products/{slug}` thêm trường tùy chọn `media.common_image_ids` theo thứ tự ảnh chung, tham chiếu `media.gallery`. SKU chưa có ảnh riêng dùng các ID ảnh chung trong `variants[].media`. API danh sách ưu tiên ảnh chung đầu tiên làm ảnh đại diện.
+- Admin chọn và sắp xếp ảnh chung ở trang sản phẩm. PDP Blade hiện ảnh chung khi mở trang và chuyển sang ảnh riêng khi chọn SKU. Link có `?sku=` vẫn mở đúng biến thể.
+
 ## 0.5.173 — 2026-12-05 · Extension API 1.74.0 (không đổi)
 
 Trang thanh toán theo bố cục checkout một trang kiểu Shopify (Blade và storefront ngoài); dòng báo giá có ảnh + phân loại (G42 do `vanishop-nextjs` ghi, Owner duyệt 2026-12-05).

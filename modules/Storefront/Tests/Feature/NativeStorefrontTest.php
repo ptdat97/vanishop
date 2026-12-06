@@ -483,7 +483,7 @@ it('PDP có ảnh đầu ưu tiên và ảnh sau tải lười, liên kết phó
     ]));
     $urls = $productColor->gallery()->with('media')->orderBy('position')->get()->map(fn (mixed $image) => $image->media->url(800))->all();
 
-    $html = $this->get("/san-pham/{$this->product->slug}")->assertOk()
+    $html = $this->get("/san-pham/{$this->product->slug}?sku={$productColor->sku}")->assertOk()
         ->assertSee('data-gallery-main src="'.e($urls[0]).'"', false)
         ->assertSee('data-gallery-thumb data-index="1"', false)
         ->getContent();

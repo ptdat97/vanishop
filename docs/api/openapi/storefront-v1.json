@@ -605,7 +605,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Sản phẩm với biến thể, giá, tồn (mức độ).",
+                        "description": "Sản phẩm với biến thể, giá, mức tồn và ảnh chung nếu đã cấu hình.",
                         "content": {
                             "application/json": {
                                 "schema": {

@@ -18,6 +18,8 @@ final class VariantSelector
     public static function for(array $product, ?string $requestedSku, Closure $priceHtml): array
     {
         $slides = array_flip(array_column($product['media']['gallery'] ?? [], 'id'));
+        $imageIndexes = static fn (array $ids): array => array_values(array_unique(array_filter(array_map(static fn (int $id): ?int => $slides[$id] ?? null, $ids), static fn (?int $index): bool => $index !== null)));
+        $commonImages = $imageIndexes($product['media']['common_image_ids'] ?? []);
         $hidden = (bool) ($product['price_hidden'] ?? false);
         $axes = $product['options'] ?? [];
         $variants = [];
@@ -28,12 +30,6 @@ final class VariantSelector
             if (! $source['is_active']) {
                 continue;
             }
-            $images = [];
-            foreach ($source['media']['image_ids'] ?? [] as $id) {
-                if (isset($slides[$id])) {
-                    $images[] = $slides[$id];
-                }
-            }
             $variant = [
                 'id' => (int) $source['id'],
                 'sku' => (string) $source['sku'],
@@ -41,7 +37,7 @@ final class VariantSelector
                 'availability' => $source['availability'] ?? null,
                 'purchasable' => ProductViews::variantPurchasable($source, $hidden),
                 'price_html' => $priceHtml($source),
-                'images' => array_values(array_unique($images)),
+                'images' => $imageIndexes($source['media']['image_ids'] ?? []),
             ];
             $variants[] = $variant;
             if ($requestedSku !== null && strcasecmp($variant['sku'], $requestedSku) === 0) {
@@ -53,9 +49,9 @@ final class VariantSelector
         }
 
         $default ??= $variants[0] ?? null;
-        // Nhiều trục: không tự chọn size khi khách chỉ mở PDP. Link SKU chỉ định đầy đủ tổ hợp.
-        $selected = $requested ?? (count($axes) <= 1 ? $default : null);
-        $selection = $selected['values'] ?? array_slice($default['values'] ?? [], 0, 1, preserve_keys: true);
+        // Link SKU chỉ định đầy đủ tổ hợp; sản phẩm không có trục mua trực tiếp theo SKU mặc định.
+        $selected = $requested ?? ($axes === [] ? $default : null);
+        $selection = $selected['values'] ?? (count($axes) > 1 ? array_slice($default['values'] ?? [], 0, 1, preserve_keys: true) : []);
         $options = [];
         foreach ($axes as $axis) {
             $code = $axis['code'];
@@ -76,6 +72,8 @@ final class VariantSelector
             'options' => $options,
             'variants' => $variants,
             'selected' => $selected,
+            'common_images' => $commonImages,
+            'initial_images' => $requested['images'] ?? $commonImages,
             'client_options' => array_map(fn (array $axis): array => [
                 'code' => $axis['code'], 'name' => $axis['name'], 'display_type' => $axis['display_type'],
                 'values' => array_map(fn (array $value): array => array_intersect_key($value, array_fill_keys(['id', 'code', 'name'], true)), $axis['values']),

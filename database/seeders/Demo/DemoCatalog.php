@@ -40,9 +40,9 @@ final class DemoCatalog
     public static function byProduct(): array
     {
         $result = [];
-        $products = Product::query()->where('product_code', 'like', 'VS-%')->where('status', 'active')->with('variants.gallery')->orderBy('id')->get();
+        $products = Product::query()->where('product_code', 'like', 'VS-%')->where('status', 'active')->with('commonImages')->orderBy('id')->get();
         foreach ($products as $product) {
-            $ids = $product->variants->flatMap(fn ($variant) => $variant->gallery->pluck('media_id'))->unique()->map(fn ($id): int => (int) $id)->values()->all();
+            $ids = $product->commonImages->pluck('media_id')->all();
             if ($ids !== []) {
                 $result[$product->product_code] = $ids;
             }

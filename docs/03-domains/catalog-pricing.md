@@ -73,7 +73,7 @@ Brand là nhóm sản phẩm theo thương hiệu, **không** là phạm vi dữ
 
 - **Loại tuỳ chọn** (`option_types`): mã, tên theo ngôn ngữ, kiểu hiển thị (`swatch` ô màu | `button` nút | `dropdown` danh sách), "lọc được" ở danh mục, thứ tự. Giá trị (`option_values`): mã, tên theo ngôn ngữ, thứ tự, `group` (vd. hệ size VN/US/EU, chữ/số) và — với loại ô màu — `hex` + `family` (nhóm lọc chuẩn: Trắng, Đen, Be, Xanh…; "Trắng ngà" thuộc nhóm Trắng).
 - **Màu** (`color`, ô màu) và **Size** (`size`, nút) là hai loại có sẵn; sản phẩm không có màu/size (phụ kiện một cỡ, mỹ phẩm theo dung tích) chọn loại khác hoặc một trục.
-- Sản phẩm chọn 1–3 loại làm trục (`product_options`) và giá trị dùng, có thứ tự riêng (`product_option_values`); SKU là một tổ hợp giá trị (`variant_option_values`, khoá `variants.option_key`). Ảnh gắn theo SKU (áp một bộ ảnh cho mọi SKU cùng màu bằng một nút).
+- Sản phẩm chọn 1–3 loại làm trục (`product_options`) và giá trị dùng, có thứ tự riêng (`product_option_values`); SKU là một tổ hợp giá trị (`variant_option_values`, khoá `variants.option_key`). Ảnh riêng gắn theo SKU (có thể áp một bộ ảnh cho mọi SKU cùng màu). Bộ ảnh chung gắn với sản phẩm và dùng khi SKU chưa có ảnh riêng.
 - Thuộc tính và loại tuỳ chọn khai báo **một lần cho cả cửa hàng** (Admin → Catalog → Tuỳ chọn biến thể).
 
 ## 3. Danh mục, bộ sưu tập, merchandising

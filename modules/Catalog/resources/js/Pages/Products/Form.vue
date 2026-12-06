@@ -16,7 +16,7 @@ import { initialExtensionValues, type ExtensionSection } from '@admin/types';
 import { translationsFor, useStoreLocales } from '@admin/locales';
 import { slugify } from '@admin/slug';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { computed, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import CatalogTabs from '../../Components/CatalogTabs.vue';
 import DefaultVariantEditor from '../../Components/DefaultVariantEditor.vue';
 import ProductLinks from '../../Components/ProductLinks.vue';
@@ -48,6 +48,7 @@ const props = defineProps<{
         category_ids: number[];
         primary_category_id: number | null;
         brand_id: number | null;
+        common_media_ids: number[];
         translations: Translations<Fields>;
         attributes: Record<number, AttributeValue>;
         variants: Array<{ id: number; sku: string; barcode: string | null; status: string; weight_gram: number | null; values: number[]; label: string; images: Array<{ id: number; url: string }> }>;
@@ -82,6 +83,9 @@ const listUrl = computed(() => {
     const query = new URLSearchParams(new URLSearchParams(page.url.split('?')[1]).get('list_query') ?? '').toString();
     return query ? `${baseUrl.value}?${query}` : baseUrl.value;
 });
+onMounted(() => {
+    if (window.location.hash === '#product-common-images') document.getElementById('product-common-images')?.scrollIntoView();
+});
 const locale = ref(defaultLocale);
 const categoryOptions = computed(() => recordOptions(props.categories));
 const primaryCategoryOptions = computed(() => recordOptions(props.categories.filter((category) => form.category_ids.includes(category.id))));
@@ -110,8 +114,7 @@ const { form, save } = useAdminForm({
     translations: translationsFor(locales, emptyTranslation, props.product?.translations),
     attributes: initialAttributes,
     extensions: initialExtensionValues(props.extensionSections),
-    /** Ảnh chọn khi thêm mới — gắn cho mọi SKU khi lưu lần đầu (sau đó ảnh quản lý theo SKU trong ma trận biến thể). */
-    media_ids: [] as number[],
+    common_media_ids: [...(props.product?.common_media_ids ?? [])],
 }, { lockVersion: () => props.product?.lock_version });
 const errors = computed(() => form.errors as Record<string, string | undefined>);
 
@@ -377,6 +380,16 @@ async function destroy(): Promise<void> {
                     </div>
                 </fieldset>
 
+                <section id="product-common-images" class="scroll-mt-24 space-y-3 rounded-lg border border-slate-200 bg-white p-5" aria-labelledby="product-common-images-title" data-product-common-images>
+                    <div>
+                        <h2 id="product-common-images-title" class="text-sm font-medium">{{ t('catalog::admin.products_form.common_images') }}</h2>
+                        <p class="mt-1 text-sm text-slate-600">{{ t('catalog::admin.products_form.common_images_help') }}</p>
+                    </div>
+                    <FormField :label="t('catalog::admin.products_form.image')" :error="errors.common_media_ids">
+                        <MediaField v-model="form.common_media_ids" :label="t('catalog::admin.products_form.common_images')" kind="image" multiple :max="20" />
+                    </FormField>
+                </section>
+
                 <!-- Sản phẩm đơn: một SKU ngay trên form. -->
                 <section v-show="productKind === 'single'" class="space-y-3 rounded-lg border border-slate-200 bg-white p-5" aria-labelledby="single-variant-title">
                     <div>
@@ -395,7 +408,6 @@ async function destroy(): Promise<void> {
                     </div>
                     <DefaultVariantEditor
                         ref="defaultVariant"
-                        v-model:media-ids="form.media_ids"
                         :product-url="productUrl"
                         :product-code="form.product_code || suggestedProductCode || 'SKU'"
                         :variant="singleVariant"
@@ -417,7 +429,7 @@ async function destroy(): Promise<void> {
                             <p class="mt-1 text-sm text-slate-600">
                                 <template v-if="variantSummary && variantSummary.active + variantSummary.inactive > 0">
                                     <span class="font-medium text-slate-900">{{ variantSummary.active }}</span> {{ t('catalog::admin.products_form.skus_sale') }}<template v-if="variantSummary.inactive"> {{ t('catalog::admin.products_form.inactive_discontinued', { inactive: variantSummary.inactive }) }}</template>
-                                    <template v-if="product && variantSummary.withoutImages"> · <span class="text-amber-700">{{ t('catalog::admin.products_form.without_images_without_images', { without_images: variantSummary.withoutImages }) }}</span></template>
+                                    <template v-if="product && variantSummary.withoutImages && form.common_media_ids.length === 0"> · <span class="text-amber-700">{{ t('catalog::admin.products_form.without_images_without_images', { without_images: variantSummary.withoutImages }) }}</span></template>
                                 </template>
                                 <template v-else>{{ t('catalog::admin.products_form.no_variants_yet_choose_colours') }}</template>
                             </p>
@@ -490,18 +502,7 @@ async function destroy(): Promise<void> {
                 </FullscreenDialog>
                 <ProductVideos v-if="product" :product-url="productUrl" :videos="product.videos" :drivers="videoDrivers" />
                 <ProductLinks v-if="product" :product-url="productUrl" :links="product.links" :link-types="linkTypes" :link-types-url="linkTypesUrl" />
-                <template v-else>
-                    <section v-if="productKind === 'variants'" class="space-y-3 rounded-lg border border-slate-200 bg-white p-5" aria-labelledby="new-product-images-title" data-new-product-images>
-                        <div>
-                            <h2 id="new-product-images-title" class="text-sm font-medium">{{ t('catalog::admin.products_form.product_images') }}</h2>
-                            <p class="mt-1 text-sm text-slate-600">{{ t('catalog::admin.products_form.choose_upload_images_drag_reorder') }}</p>
-                        </div>
-                        <FormField :label="t('catalog::admin.products_form.image')" :error="errors.media_ids ?? errors.images">
-                            <MediaField v-model="form.media_ids" kind="any" multiple :max="20" />
-                        </FormField>
-                    </section>
-                    <p class="text-sm text-slate-500">{{ t('catalog::admin.products_form.videos_linked_products_added_after') }}</p>
-                </template>
+                <p v-if="!product" class="text-sm text-slate-500">{{ t('catalog::admin.products_form.videos_linked_products_added_after') }}</p>
                 <ExtensionFormSections v-model="form.extensions" :sections="extensionSections" :errors="errors" />
             </div>
 

@@ -176,11 +176,17 @@ function changePageSize(pageSize: number): void {
     search(1, pageSize);
 }
 
-function editProduct(product: { id: number }): void {
+function editProductUrl(product: { id: number }): string {
     const query = new URLSearchParams(page.url.split('?')[1]);
     query.delete('import');
     query.delete('import_run');
-    router.get(`${baseUrl.value}/${product.id}/edit`, query.size ? { list_query: query.toString() } : {});
+    const url = `${baseUrl.value}/${product.id}/edit`;
+
+    return query.size ? `${url}?${new URLSearchParams({ list_query: query.toString() })}` : url;
+}
+
+function editProduct(product: { id: number }): void {
+    router.get(editProductUrl(product));
 }
 
 function openPriceEditor(productId: number, amount: number | null): void {
@@ -343,8 +349,17 @@ onBeforeUnmount(() => {
         </div>
         <DataTable :selected="selected" :columns="columns" :rows="products.data" :extensions="extensions" :sort="sort" :loading="!resultsReady" @update:selected="updateSelection" @sort="(next) => search(1, products.per_page, next)" :row-label="(product) => product.product_code" :row-click="canManage ? editProduct : undefined" :empty-text="t('catalog::admin.products_index.no_products')">
             <template #cell-image="{ row }">
-                <img v-if="row.image_url" :src="row.image_url" alt="" class="h-12 w-10 rounded object-cover" />
-                <div v-else class="h-12 w-10 rounded bg-slate-100" />
+                <component
+                    :is="canManage ? Link : 'div'"
+                    :href="canManage ? `${editProductUrl(row)}#product-common-images` : undefined"
+                    :aria-label="canManage ? t('catalog::admin.products_form.common_images') : undefined"
+                    :title="canManage ? t('catalog::admin.products_form.common_images') : undefined"
+                    class="flex h-12 w-10 items-center justify-center rounded bg-slate-100 text-slate-500"
+                    data-product-image
+                >
+                    <img v-if="row.image_url" :src="row.image_url" alt="" class="h-full w-full rounded object-cover" />
+                    <span v-else-if="canManage" aria-hidden="true">+</span>
+                </component>
             </template>
             <template #cell-name="{ row }">
                 <span>{{ row.name ?? '—' }}</span>

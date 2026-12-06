@@ -19,8 +19,10 @@ use Modules\Catalog\Contracts\CatalogImporter;
 use Modules\Catalog\Contracts\Data\ProductImport;
 use Modules\Catalog\Domain\ProductStatus;
 use Modules\Catalog\Domain\VariantStatus;
+use Modules\Catalog\Events\ProductUpdated;
 use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Persistence\Models\Category;
+use Modules\Catalog\Persistence\Models\Mediable;
 use Modules\Catalog\Persistence\Models\OptionType;
 use Modules\Catalog\Persistence\Models\OptionValue;
 use Modules\Catalog\Persistence\Models\Product;
@@ -28,11 +30,13 @@ use Modules\Catalog\Persistence\Models\Variant;
 use Modules\Inventory\Contracts\StockImporter;
 use Modules\Inventory\Persistence\Models\Location;
 use Modules\Pricing\Contracts\PriceImporter;
+use Modules\Shared\Context\ContextScope;
+use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Support\StoreLocale;
 
 /**
- * Hai sản phẩm minh hoạ bộ chọn biến thể của trang sản phẩm (ProductVariantPicker.vue, storefront §4c). Mỗi màu một bộ ảnh
- * riêng (lấy từ các nhóm ảnh demo khác nhau, nên đổi màu thì gallery đổi hẳn).
+ * Hai sản phẩm minh hoạ bộ chọn biến thể của trang sản phẩm. Khi mở trang, gallery hiện ảnh chung; chọn đủ thuộc tính
+ * sẽ hiện ảnh riêng theo SKU nếu có.
  *
  * Hai trục Màu × Size (`/san-pham/dam-lua-nhieu-mau-demo-bo-chon`):
  * - `Đen / M` hết hàng → gạch ngang, chọn vào thì nút mua khoá "Hết hàng";
@@ -43,7 +47,8 @@ use Modules\Shared\Support\StoreLocale;
  * Ba trục Màu (ô màu) × Size (nút) × Chất liệu (danh sách thả xuống, loại tuỳ chọn `material` — tạo nếu chưa có)
  * (`/san-pham/dam-suong-ba-truc-demo-bo-chon`):
  * - không có `Hồng phấn / L / Lụa` (tổ hợp không tạo);
- * - `Ngà / M / Lụa` hết hàng, `Hồng phấn / S / Cotton` còn 2;
+ * - `Ngà / M / Lụa` hết hàng, `Hồng phấn / S / Cotton` còn 2 và dùng ảnh chung;
+ * - `Hồng phấn / S / Lụa` có ảnh riêng để thử đổi gallery;
  * - Lụa giá cao hơn Cotton.
  *
  * Mã sản phẩm tiền tố `DEMO-` (không phải `VS-`): nội dung demo khác (lookbook, bộ sưu tập, đơn — DemoCatalog) không lấy
@@ -83,6 +88,10 @@ final class VariantShowcaseSeeder extends Seeder
     /** Tổ hợp không tạo / tồn khác mặc định của sản phẩm ba trục (màu-size-chất liệu). */
     private const THREE_AXIS_MISSING = 'ROS-L-SILK';
 
+    private const THREE_AXIS_SHARED_GALLERY_SKU = 'DEMO-BA-TRUC-ROS-S-COTTON';
+
+    private const THREE_AXIS_OWN_GALLERY_SKU = 'DEMO-BA-TRUC-ROS-S-SILK';
+
     private const THREE_AXIS_STOCK_EXCEPTIONS = ['IVR-M-SILK' => 0, 'ROS-S-COTTON' => 2];
 
     private const PRICE = 690_000;
@@ -109,11 +118,13 @@ final class VariantShowcaseSeeder extends Seeder
         private readonly VariantImages $images,
     ) {}
 
-    public function run(): void
+    public function run(CurrentContext $context): void
     {
-        $groups = $this->photos->groups((string) (config('vanishop.demo.images') ?: __DIR__.'/photos'));
-        $this->colorAndSize($groups);
-        $this->threeAxes($groups);
+        $context->runAs(ContextScope::system('variant showcase seeder'), function (): void {
+            $groups = $this->photos->groups((string) (config('vanishop.demo.images') ?: __DIR__.'/photos'));
+            $this->colorAndSize($groups);
+            $this->threeAxes($groups);
+        });
     }
 
     /**
@@ -154,6 +165,7 @@ final class VariantShowcaseSeeder extends Seeder
             File::deleteDirectory($temporary);
         }
 
+        $this->seedCommonImages($result->productId);
         $skus = [];
         foreach ($result->skus as $sku) {
             $skus[$sku] = self::combination($sku);
@@ -166,7 +178,7 @@ final class VariantShowcaseSeeder extends Seeder
     }
 
     /**
-     * Sản phẩm ba trục dựng bằng các service Admin (importer chỉ nhận Màu × Size). Đã có thì chỉ bổ sung giá, tồn.
+     * Sản phẩm ba trục dựng bằng các service Admin (importer chỉ nhận Màu × Size).
      *
      * @param  list<array{key: string, files: list<string>}>  $groups
      */
@@ -177,6 +189,7 @@ final class VariantShowcaseSeeder extends Seeder
         }
         $product = Product::query()->withoutGlobalScopes()->where('product_code', self::THREE_AXIS_CODE)->first()
             ?? $this->createThreeAxisProduct($groups);
+        $this->seedCommonImages($product->id, removeDemoCopy: true);
 
         $selling = [];
         foreach ($product->variants()->pluck('sku') as $sku) {
@@ -184,6 +197,36 @@ final class VariantShowcaseSeeder extends Seeder
         }
         $this->prices->setBasePrices(array_map(fn (string $combination): array => ['amount' => self::MATERIALS[Str::afterLast($combination, '-')][1]], $selling));
         $this->seedStock(array_map(fn (string $combination): int => self::THREE_AXIS_STOCK_EXCEPTIONS[$combination] ?? self::STOCK, $selling));
+    }
+
+    private function seedCommonImages(int $productId, bool $removeDemoCopy = false): void
+    {
+        DB::transaction(function () use ($productId, $removeDemoCopy): void {
+            $product = Product::query()->lockForUpdate()->findOrFail($productId);
+            if ($product->commonImages()->exists()) {
+                return;
+            }
+
+            $variants = $product->variants()->with('gallery.media')->orderBy('id')->get()->keyBy('sku');
+            $covers = $variants->map(fn (Variant $variant): ?int => $variant->gallery->first(fn (Mediable $item): bool => ! $item->media->isVideo())?->media_id)
+                ->filter()->unique()->values()->take(VariantImages::MAX_IMAGES);
+            if ($covers->isEmpty()) {
+                return;
+            }
+
+            foreach ($covers as $position => $mediaId) {
+                $product->commonImages()->create(['media_id' => $mediaId, 'role' => 'gallery', 'position' => $position]);
+            }
+            if ($removeDemoCopy) {
+                $shared = $variants->get(self::THREE_AXIS_SHARED_GALLERY_SKU);
+                $own = $variants->get(self::THREE_AXIS_OWN_GALLERY_SKU);
+                // Chỉ gỡ bộ ảnh được seed giống SKU cùng màu; giữ ảnh riêng đã chỉnh trong Admin.
+                if ($shared && $own && $shared->gallery->isNotEmpty() && $shared->gallery->pluck('media_id')->all() === $own->gallery->pluck('media_id')->all()) {
+                    $shared->gallery()->delete();
+                }
+            }
+            ProductUpdated::dispatch($product->id, $product->product_code);
+        });
     }
 
     /**
@@ -212,7 +255,7 @@ final class VariantShowcaseSeeder extends Seeder
             status: ProductStatus::Active,
             translations: [$locale => [
                 'name' => 'Đầm suông ba trục (demo bộ chọn)',
-                'description' => 'Sản phẩm minh hoạ bộ chọn ba trục: Màu, Size, Chất liệu (danh sách thả xuống). Không có Hồng phấn size L chất liệu Lụa; Ngà size M Lụa hết hàng; Lụa giá cao hơn Cotton. Dữ liệu demo.',
+                'description' => 'Sản phẩm minh hoạ bộ chọn ba trục. Chọn Hồng phấn / S / Cotton để xem ảnh chung, rồi đổi sang Lụa để xem ảnh riêng. Ngà / M / Lụa hết hàng và không có tổ hợp Hồng phấn / L / Lụa. Dữ liệu demo.',
             ]],
             categoryIds: $categoryIds,
             primaryCategoryId: $categoryIds[0] ?? null,

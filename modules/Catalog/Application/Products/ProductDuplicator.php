@@ -35,7 +35,7 @@ final class ProductDuplicator
         if (Product::query()->withoutGlobalScopes()->where('product_code', $productCode)->exists()) {
             throw ValidationException::withMessages(['product_code' => __('validation.unique', ['attribute' => 'product code'])]);
         }
-        $source->loadMissing(['options', 'optionValues', 'variants.gallery', 'variants.optionValues', 'videos']);
+        $source->loadMissing(['options', 'optionValues', 'variants.gallery', 'variants.optionValues', 'commonImages', 'videos']);
 
         return DB::transaction(fn () => $this->listing->deferring(function () use ($source, $productCode, $name): Product {
             $translations = array_map(fn (array $fields): array => array_diff_key($fields, ['slug' => true]), $source->translationsByLocale());
@@ -50,6 +50,7 @@ final class ProductDuplicator
                 primaryCategoryId: $source->primary_category_id,
                 brandId: $source->brand_id,
                 trackInventory: $source->track_inventory,
+                commonMediaIds: $source->commonImages->pluck('media_id')->all(),
             ));
             foreach (DB::table('product_attribute_values')->where('product_id', $source->id)->get() as $row) {
                 DB::table('product_attribute_values')->insert(['product_id' => $product->id] + array_diff_key((array) $row, ['id' => true, 'product_id' => true]));

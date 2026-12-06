@@ -4,7 +4,7 @@ const matches = (variant, selection, except) =>
     Object.entries(selection).every(([axis, id]) => axis === except || variant.values[axis] === id);
 
 /** Vue giữ trạng thái lựa chọn. Các field Blade giữ nguyên node, thứ tự, focus và tên form. */
-export function mountVariantIsland(form, picker, { options, variants, can_buy: canBuy, labels }) {
+export function mountVariantIsland(form, picker, { options, variants, common_images: commonImages, can_buy: canBuy, labels }) {
     const axes = new Map([...picker.querySelectorAll('[data-option-axis]')].map((axis) => [axis.dataset.optionAxis, axis]));
     const initial = Object.create(null);
     for (const [code, field] of axes) {
@@ -32,8 +32,7 @@ export function mountVariantIsland(form, picker, { options, variants, can_buy: c
 
     function sync(values) {
         const variant = selectedVariant(values);
-        const matching = variant ? [variant] : variants.filter((candidate) => matches(candidate, values));
-        const images = [...new Set(matching.flatMap((candidate) => candidate.images))];
+        const images = variant?.images ?? commonImages;
 
         for (const { code, values: choices } of options) {
             const field = axes.get(code);

@@ -1,5 +1,6 @@
 <?php
 
+use Database\Seeders\Demo\CatalogSeeder;
 use Database\Seeders\Demo\PhotoLibrary;
 use Database\Seeders\Demo\StoreSeeder;
 use Database\Seeders\Demo\VariantShowcaseSeeder;
@@ -9,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Modules\Catalog\Persistence\Models\Product;
 use Modules\Storefront\Application\Builder\BuilderEngine;
 use Modules\Storefront\Application\Menus\MenuRepository;
 
@@ -63,6 +65,28 @@ it('bộ ảnh đi kèm: 56 ảnh đã thu về ≤ 1600px → 25 sản phẩm',
         ->and(max(array_map(fn (string $file): int => max(array_slice(getimagesize($file) ?: [0, 0], 0, 2)), glob($source.'/*.jpg') ?: [])))->toBeLessThanOrEqual(1600);
 });
 
+it('seed catalog khôi phục ảnh chung còn thiếu, giữ ảnh đã chọn và dùng lại tệp có sẵn', function () {
+    $this->seed(StoreSeeder::class);
+    $this->seed(CatalogSeeder::class);
+    $products = Product::query()->where('product_code', 'like', 'VS-%')->with('commonImages', 'variants.gallery')->orderBy('id')->get();
+    expect($products)->toHaveCount(2)
+        ->and($products->map(fn (Product $product): int => $product->commonImages->count())->all())->toBe([1, 3])
+        ->and($products->flatMap->variants->flatMap->gallery)->toBeEmpty();
+
+    [$single, $series] = $products->all();
+    $expected = $series->commonImages->pluck('media_id')->all();
+    $series->commonImages()->delete();
+    $single->commonImages()->update(['media_id' => $expected[0]]);
+    $mediaCount = DB::table('media')->count();
+    $this->seed(CatalogSeeder::class);
+
+    expect($series->commonImages()->pluck('media_id')->all())->toBe($expected)
+        ->and($single->commonImages()->pluck('media_id')->all())->toBe([$expected[0]])
+        ->and(DB::table('media')->count())->toBe($mediaCount);
+
+    $this->get('/san-pham/'.$series->slug)->assertOk()->assertSee('data-gallery-main', false);
+});
+
 it('DemoSeeder dựng cả cửa hàng (catalog có ảnh, kho, nội dung, trang chủ, menu, đơn nhiều trạng thái); chạy lại không trùng', function () {
     $this->seed(DemoSeeder::class);
 
@@ -85,6 +109,7 @@ it('DemoSeeder dựng cả cửa hàng (catalog có ảnh, kho, nội dung, tran
         ->and(DB::table('stock_levels')->count())->toBe(12 + 8 + 11)
         ->and(DB::table('collections')->count())->toBeGreaterThan(0)
         ->and(DB::table('promotions')->whereNull('managed_by')->count())->toBe(2);
+    expect(Product::query()->whereHas('commonImages')->count())->toBe(DB::table('products')->count());
 
     $flashSale = DB::table('plg_pricing_campaigns')->where('template', 'flash_sale')->first();
     $sharedCoupon = DB::table('plg_coupons')->where('code', 'VANIDEMO10')->first();
@@ -169,6 +194,7 @@ it('sản phẩm minh hoạ bộ chọn: mỗi màu một bộ ảnh, Đen/M h�
         ->and($variants['BLK-L']['availability'])->toBe('in_stock')
         ->and($variants['BLK-XL']['price_html'])->toContain('740.000')
         ->and($variants['BLK-L']['price_html'])->toContain('690.000')
+        ->and($state['common_images'])->not->toBe([])
         ->and($variants['BLK-S']['images'])->not->toBe([])
         ->and($variants['BLK-S']['images'])->toBe($variants['BLK-XL']['images'])
         ->and(array_intersect($variants['BLK-S']['images'], $variants['BEI-S']['images']))->toBe([])
@@ -208,7 +234,13 @@ it('sản phẩm minh hoạ ba trục: Màu × Size × Chất liệu (danh sách
         ->and($variants['IVR-S-SILK']['price_html'])->toContain('890.000')
         ->and($variants['IVR-S-COTTON']['images'])->not->toBe([])
         ->and($variants['IVR-L-SILK']['images'])->toBe($variants['IVR-S-COTTON']['images'])
-        ->and(array_intersect($variants['IVR-S-COTTON']['images'], $variants['ROS-S-COTTON']['images']))->toBe([]);
+        ->and(array_intersect($variants['IVR-S-COTTON']['images'], $variants['ROS-S-SILK']['images']))->toBe([])
+        ->and($state['common_images'])->not->toBe([])
+        ->and($variants['ROS-S-COTTON']['images'])->toBe($state['common_images'])
+        ->and($variants['ROS-S-SILK']['images'])->not->toBe($state['common_images']);
+
+    $skuId = DB::table('variants')->where('sku', VariantShowcaseSeeder::THREE_AXIS_CODE.'-ROS-S-COTTON')->value('id');
+    expect(DB::table('mediables')->where('mediable_type', 'catalog.variant')->where('mediable_id', $skuId)->count())->toBe(0);
 
     $rows = fn (): array => [DB::table('variants')->count(), DB::table('prices')->count(), DB::table('stock_levels')->count(), DB::table('mediables')->count(), DB::table('option_types')->count()];
     $before = $rows();

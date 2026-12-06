@@ -2,7 +2,6 @@
 import { t } from '@admin/i18n';
 import AdminButton from '@admin/Components/AdminButton.vue';
 import FormField from '@admin/Components/FormField.vue';
-import MediaField from '@admin/Components/Media/MediaField.vue';
 import MediaPicker from '@admin/Components/Media/MediaPicker.vue';
 import Select from '@admin/Components/Select.vue';
 import { useLeaveGuard } from '@admin/forms';
@@ -16,7 +15,7 @@ import VariantWeightInput from './VariantWeightInput.vue';
 /**
  * Sản phẩm đơn: một SKU không màu, size… (ma trận 0 trục, một ô `values: []` — VariantMatrix). Ảnh, SKU, barcode, khối lượng,
  * trạng thái và trường do module góp (giá niêm yết, giá so sánh…). Gửi kèm form sản phẩm (một nút Lưu) qua
- * `payload()`; null = không đổi. Thêm mới: ảnh theo `media_ids` của form; đã lưu: ảnh của chính SKU (lưu ngay khi thao tác).
+ * `payload()`; null = không đổi. Ảnh riêng của SKU được lưu ngay khi thao tác sau khi SKU đã được tạo.
  */
 type FieldValue = string | number | boolean | null;
 interface Field { key: string; label: string; type: string; required: boolean; options: Record<string, string>; help: string | null }
@@ -36,7 +35,6 @@ const props = defineProps<{
     statusLabels: Record<string, string>;
     defaultWeightGram: number;
 }>();
-const mediaIds = defineModel<number[]>('mediaIds', { default: () => [] });
 
 const page = usePage<{ errors: Record<string, string> }>();
 const fieldId = useId();
@@ -150,16 +148,15 @@ function removeImage(imageId: number): void {
             </FormField>
         </div>
         <p v-if="rowError" class="text-sm text-red-600" role="alert">{{ rowError }}</p>
-        <div class="space-y-2 border-t border-slate-200 pt-4" role="group" :aria-labelledby="`${fieldId}-images`">
+        <div v-if="variant" class="space-y-2 border-t border-slate-200 pt-4" role="group" :aria-labelledby="`${fieldId}-images`">
             <h3 :id="`${fieldId}-images`" class="text-[13px] font-medium text-slate-700">{{ t('catalog::admin.default_variant_editor.image') }}</h3>
-            <div v-if="variant" class="flex flex-wrap items-start gap-2">
+            <div class="flex flex-wrap items-start gap-2">
                 <div v-for="image in variant.images" :key="image.id" class="relative">
                     <img :src="image.url" alt="" class="h-24 w-18 rounded border border-slate-200 object-cover" />
                     <AdminButton variant="plain" class="absolute top-1 right-1 grid size-6 place-items-center rounded-full bg-white text-xs text-red-700 shadow" :aria-label="t('catalog::admin.default_variant_editor.delete_image')" @click="removeImage(image.id)">✕</AdminButton>
                 </div>
                 <AdminButton @click="picking = true">{{ t('catalog::admin.default_variant_editor.image_2') }}</AdminButton>
             </div>
-            <MediaField v-else v-model="mediaIds" class="max-w-xl" multiple :max="20" />
         </div>
         <MediaPicker v-if="variant" :open="picking" :title="t('catalog::admin.default_variant_editor.image_sku')" @update:open="(value) => !value && (picking = false)" @select="attach" />
     </div>

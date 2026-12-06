@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Modules\Catalog\Persistence\Models;
 
 use DateTimeImmutable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
 use Modules\Catalog\Contracts\CatalogReader;
 use Modules\Catalog\Domain\ProductStatus;
@@ -35,6 +37,7 @@ use Modules\Shared\Persistence\Concerns\HasTranslations;
  * @property array<string, mixed>|null $meta
  * @property int $lock_version
  * @property bool $track_inventory
+ * @property Collection<int, Mediable> $commonImages
  */
 final class Product extends Model
 {
@@ -155,6 +158,12 @@ final class Product extends Model
     public function videos(): BelongsToMany
     {
         return $this->belongsToMany(Video::class)->withPivot('position')->orderByPivot('position')->orderBy('videos.id');
+    }
+
+    /** @return MorphMany<Mediable, $this> */
+    public function commonImages(): MorphMany
+    {
+        return $this->morphMany(Mediable::class, 'mediable')->where('role', 'gallery')->orderBy('position')->orderBy('id');
     }
 
     protected static function newFactory(): ProductFactory

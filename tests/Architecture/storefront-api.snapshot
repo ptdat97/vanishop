@@ -1,4 +1,4 @@
-Storefront API v1 — VaniShop 0.5.173
+Storefront API v1 — VaniShop 0.5.174
 GET /address/provinces security[]
   200
     $: object
@@ -5038,6 +5038,8 @@ GET /products/{slug} security[none,customerBearer,firstPartySession]
     $.data.locales: array optional
     $.data.locales[]: string
     $.data.media: object
+    $.data.media.common_image_ids: array optional
+    $.data.media.common_image_ids[]: integer
     $.data.media.gallery: array
     $.data.media.gallery[]: object
     $.data.media.gallery[].alt: string|null optional

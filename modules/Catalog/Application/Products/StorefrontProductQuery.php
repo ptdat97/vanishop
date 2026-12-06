@@ -129,7 +129,7 @@ final class StorefrontProductQuery
     public function detail(string $slug, string $locale, int $now): ?array
     {
         $product = Product::query()
-            ->with(['translations', 'brand', 'options.type.translations', 'optionValues.value.translations', 'primaryCategory', 'attributeValues.attribute.translations', 'attributeValues.value.translations', 'videos',
+            ->with(['translations', 'brand', 'options.type.translations', 'optionValues.value.translations', 'primaryCategory', 'attributeValues.attribute.translations', 'attributeValues.value.translations', 'videos', 'commonImages.media',
                 // Mọi SKU (cả ngừng bán) cho `variants`; thẻ và tổng hợp chỉ tính SKU đang bán.
                 'variants' => fn (Builder $query) => $query->with(['optionValues', 'gallery.media.poster'])])
             ->whereLocalizedSlug($slug, $locale)
@@ -194,7 +194,7 @@ final class StorefrontProductQuery
                 ...$variants->all(),
                 ...Variant::query()
                     // Không nạp `product.options.type`: thứ tự trục chỉ cần `option_type_id`; loại (kèm bản dịch) đã có qua giá trị.
-                    ->with(['product.translations', 'product.brand', 'gallery.media.poster', 'optionValues.type.translations', 'optionValues.translations', 'product.options', 'product.optionValues'])
+                    ->with(['product.translations', 'product.brand', 'product.commonImages.media', 'gallery.media.poster', 'optionValues.type.translations', 'optionValues.translations', 'product.options', 'product.optionValues'])
                     ->whereIn('id', $missingVariantIds)
                     ->where('status', VariantStatus::Active)
                     ->get()
@@ -212,7 +212,7 @@ final class StorefrontProductQuery
                 sku: $variant->sku,
                 slug: $variant->product->slugFor($locale),
                 name: (string) $variant->product->translate('name', $locale),
-                imageUrl: $variant->gallery->first()?->media->url(400, ImageSizes::PRODUCT),
+                imageUrl: ($variant->gallery->first() ?? $variant->product->commonImages->first())?->media->url(400, ImageSizes::PRODUCT),
                 brandName: $variant->product->brand?->name,
                 // SKU chưa nhập khối lượng → khối lượng mặc định của cửa hàng (tính phí giao, file gửi hãng).
                 weightGram: $variant->weight_gram > 0 ? $variant->weight_gram : $defaultWeight,
@@ -271,7 +271,7 @@ final class StorefrontProductQuery
      */
     private static function summaryRelations(): array
     {
-        return ['translations', 'options', 'optionValues',
+        return ['translations', 'options', 'optionValues', 'commonImages.media',
             'variants' => fn (\Illuminate\Contracts\Database\Eloquent\Builder $query) => $query->where('status', 'active')->with(['optionValues', 'gallery.media.poster'])];
     }
 
@@ -313,11 +313,11 @@ final class StorefrontProductQuery
 
     private function summary(Product $product, string $locale): array
     {
-        // Ảnh đại diện của thẻ: ảnh đầu tiên của gallery; gallery chỉ có video → poster của video đầu tiên có poster (L24).
+        // Ảnh chung đứng trước ảnh SKU; gallery SKU chỉ có video thì lấy poster đầu tiên có sẵn.
         $items = $product->variants->flatMap(fn (Variant $variant) => $variant->gallery);
         $firstImage = $items->first(fn (mixed $item): bool => ! $item->media->isVideo());
         $firstPoster = $firstImage === null ? $items->map(fn (mixed $item) => $item->media->poster)->filter()->first() : null;
-        $cover = $firstImage === null ? $firstPoster : $firstImage->media;
+        $cover = $product->commonImages->first()->media ?? $firstImage->media ?? $firstPoster;
 
         return [
             'id' => $product->id,
@@ -381,10 +381,10 @@ final class StorefrontProductQuery
      * Mô hình biến thể của trang chi tiết (options/variants của API thương mại, ADR-045):
      * - `options`: các trục của sản phẩm theo thứ tự (mã loại, tên, `display_type`), giá trị có `id` ổn định, theo thứ tự của sản phẩm.
      * - `variants`: **mọi SKU** (cả ngừng bán: `is_active` = false); `option_values` trỏ giá trị bằng id, không bằng vị trí mảng;
-     *   `media` trỏ ảnh của chính SKU trong `media.gallery`.
-     * - `media.gallery`: hợp ảnh của mọi SKU, mỗi ảnh một lần (`id` = id media).
+     *   `media` trỏ ảnh riêng hoặc ảnh chung nếu SKU không có ảnh riêng.
+     * - `media.gallery`: ảnh chung rồi đến ảnh SKU, mỗi ảnh một lần (`id` = id media).
      *
-     * @return array{options: list<array<string, mixed>>, variants: list<array<string, mixed>>, media: array{gallery: list<array<string, mixed>>}}
+     * @return array{options: list<array<string, mixed>>, variants: list<array<string, mixed>>, media: array{gallery: list<array<string, mixed>>, common_image_ids?: list<int>}}
      */
     private function variantModel(Product $product, string $locale): array
     {
@@ -394,18 +394,18 @@ final class StorefrontProductQuery
         $ordered = fn (Variant $variant): array => $axes->map(fn (ProductOption $axis): ?OptionValue => $variant->optionValues->first(fn (OptionValue $value): bool => $value->option_type_id === $axis->option_type_id))->filter()->values()->all();
         $variants = $product->variants->sortBy(fn (Variant $variant): string => implode('-', array_map(fn (OptionValue $value): string => sprintf('%05d', $positions[$value->id] ?? 99999), $ordered($variant))))->values();
 
+        $commonIds = $product->commonImages->pluck('media_id')->all();
         $gallery = [];
-        foreach ($variants as $variant) {
-            foreach ($variant->gallery as $image) {
-                // Video Thư viện trong gallery (L24): `url` là file gốc, `poster_url`/`thumb_url` từ ảnh poster (có thể null).
-                $gallery[$image->media_id] ??= $image->media->isVideo() ? [
-                    'id' => $image->media_id, 'kind' => 'video', 'url' => $image->media->url(), 'srcset' => null,
-                    'poster_url' => $image->media->posterUrl(800, ImageSizes::PRODUCT), 'thumb_url' => $image->media->posterUrl(160, ImageSizes::PRODUCT), 'alt' => $image->alt,
-                ] : [
-                    'id' => $image->media_id, 'kind' => 'image', 'url' => $image->media->url(800, ImageSizes::PRODUCT), 'srcset' => $image->media->srcset(ImageSizes::PRODUCT) ?: null,
-                    'poster_url' => null, 'thumb_url' => $image->media->url(160, ImageSizes::PRODUCT), 'alt' => $image->alt,
-                ];
-            }
+        $images = $product->commonImages->concat($variants->flatMap(fn (Variant $variant) => $variant->gallery));
+        foreach ($images as $image) {
+            // Video Thư viện trong gallery (L24): `url` là file gốc, `poster_url`/`thumb_url` từ ảnh poster.
+            $gallery[$image->media_id] ??= $image->media->isVideo() ? [
+                'id' => $image->media_id, 'kind' => 'video', 'url' => $image->media->url(), 'srcset' => null,
+                'poster_url' => $image->media->posterUrl(800, ImageSizes::PRODUCT), 'thumb_url' => $image->media->posterUrl(160, ImageSizes::PRODUCT), 'alt' => $image->alt,
+            ] : [
+                'id' => $image->media_id, 'kind' => 'image', 'url' => $image->media->url(800, ImageSizes::PRODUCT), 'srcset' => $image->media->srcset(ImageSizes::PRODUCT) ?: null,
+                'poster_url' => null, 'thumb_url' => $image->media->url(160, ImageSizes::PRODUCT), 'alt' => $image->alt,
+            ];
         }
 
         return [
@@ -417,12 +417,16 @@ final class StorefrontProductQuery
                     'image_url' => self::imageUrl($this->variantsWith($product, $value->id)->flatMap(fn (Variant $variant) => $variant->gallery), 400),
                 ])->all(),
             ])->values()->all(),
-            'variants' => $variants->map(fn (Variant $variant): array => [
-                'id' => $variant->id, 'sku' => $variant->sku, 'is_active' => $variant->status === VariantStatus::Active,
-                'option_values' => array_map(fn (OptionValue $value): array => ['option' => $types[$value->option_type_id], 'value_id' => $value->id], $ordered($variant)),
-                'media' => ['primary_image_id' => $variant->gallery->first()?->media_id, 'image_ids' => $variant->gallery->pluck('media_id')->map(fn (mixed $id): int => (int) $id)->values()->all()],
-            ])->all(),
-            'media' => ['gallery' => array_values($gallery)],
+            'variants' => $variants->map(function (Variant $variant) use ($types, $ordered, $commonIds): array {
+                $imageIds = $variant->gallery->pluck('media_id')->map(fn (mixed $id): int => (int) $id)->values()->all() ?: $commonIds;
+
+                return [
+                    'id' => $variant->id, 'sku' => $variant->sku, 'is_active' => $variant->status === VariantStatus::Active,
+                    'option_values' => array_map(fn (OptionValue $value): array => ['option' => $types[$value->option_type_id], 'value_id' => $value->id], $ordered($variant)),
+                    'media' => ['primary_image_id' => $imageIds[0] ?? null, 'image_ids' => $imageIds],
+                ];
+            })->all(),
+            'media' => ['gallery' => array_values($gallery)] + ($commonIds === [] ? [] : ['common_image_ids' => $commonIds]),
         ];
     }
 

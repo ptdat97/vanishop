@@ -45,6 +45,9 @@
                             </div>
                         @endforeach
                     </div>
+                    @if ($gallery['placeholder'] ?? null)
+                        <img data-gallery-placeholder src="{{ $gallery['placeholder'] }}" alt="" class="pointer-events-none absolute inset-0 h-full w-full object-cover" @if ($gallery['visible_count'] > 0) loading="lazy" hidden @endif>
+                    @endif
                     @if ($gallery['navigation'])
                         <button type="button" class="vani-carousel-nav left-2 min-h-11 min-w-11" data-gallery-previous data-js-only @if ($gallery['visible_count'] < 2) hidden @else disabled @endif aria-label="{{ __('theme::common.previous_image') }}">‹</button>
                         <button type="button" class="vani-carousel-nav right-2 min-h-11 min-w-11" data-gallery-next data-js-only @if ($gallery['visible_count'] < 2) hidden @endif aria-label="{{ __('theme::common.next_image') }}">›</button>

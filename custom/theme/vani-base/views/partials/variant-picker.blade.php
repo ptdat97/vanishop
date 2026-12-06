@@ -8,7 +8,7 @@
     'add_to_cart' => __('theme::product.add_to_cart'),
     'choose' => __('storefront::messages.choose_option', ['name' => ':name']),
 ])
-@php($state = ['options' => $picker['client_options'], 'variants' => $picker['variants'], 'can_buy' => $canBuy, 'labels' => $labels])
+@php($state = ['options' => $picker['client_options'], 'variants' => $picker['variants'], 'common_images' => $picker['common_images'], 'can_buy' => $canBuy, 'labels' => $labels])
 <script type="application/json" data-variant-state>@json($state)</script>
 <input type="hidden" name="pdp_product" value="{{ $productSlug }}">
 {{-- Giữ giao diện đọc SKU bằng radio checked cho các hook hiện có. Form thường gửi các trục cho tới khi island sẵn sàng. --}}

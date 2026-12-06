@@ -71,6 +71,7 @@ use Modules\Catalog\Persistence\Models\OptionType;
 use Modules\Catalog\Persistence\Models\OptionTypeTranslation;
 use Modules\Catalog\Persistence\Models\OptionValue;
 use Modules\Catalog\Persistence\Models\OptionValueTranslation;
+use Modules\Catalog\Persistence\Models\Product;
 use Modules\Catalog\Persistence\Models\ProductCollection;
 use Modules\Catalog\Persistence\Models\ProductCollectionTranslation;
 use Modules\Catalog\Persistence\Models\Variant;
@@ -166,7 +167,7 @@ final class CatalogServiceProvider extends ModuleServiceProvider
         });
 
         // Không lưu tên class vào cột *_type (đổi namespace không làm hỏng dữ liệu).
-        Relation::morphMap(['catalog.category' => Category::class, 'catalog.variant' => Variant::class, 'catalog.media' => Media::class]);
+        Relation::morphMap(['catalog.category' => Category::class, 'catalog.product' => Product::class, 'catalog.variant' => Variant::class, 'catalog.media' => Media::class]);
 
         $permissions->register('catalog.view', 'Xem catalog', [PermissionRegistry::PRESET_ORDER_OPS, PermissionRegistry::PRESET_MARKETING, PermissionRegistry::PRESET_CONTENT, PermissionRegistry::PRESET_ANALYST]);
         $permissions->register('catalog.manage', 'catalog::texts.catalog_service_provider.edit_catalogue_products_brands_categories', [PermissionRegistry::PRESET_CONTENT]);

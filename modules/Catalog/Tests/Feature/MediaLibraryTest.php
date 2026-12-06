@@ -296,26 +296,64 @@ it('kiểu trường video: FieldDefinition nhận id video của Thư viện �
         ->and(FieldDefinition::video('clip', 'Video')->type)->toBe('video');
 });
 
-it('thêm sản phẩm kèm ảnh: ảnh gắn cho mọi SKU theo thứ tự đã chọn; có ảnh mà chưa có SKU thì báo lỗi, không tạo gì', function () {
+it('lưu và sửa ảnh chung theo thứ tự, dùng lại khi SKU chưa có ảnh, hiển thị ảnh đầu ở danh sách', function () {
+    [$first, $second, $skuImage] = array_column(uploadTo('', [
+        UploadedFile::fake()->image('chung-1.jpg', 600, 800),
+        UploadedFile::fake()->image('chung-2.jpg', 610, 810),
+        UploadedFile::fake()->image('sku.jpg', 620, 820),
+    ]), 'id');
+    $data = ['product_code' => 'ANH-CHUNG', 'slug' => 'anh-chung', 'status' => 'draft', 'translations' => ['vi' => ['name' => 'Áo có ảnh chung']]];
+    $this->post('/admin/catalog/products', $data + ['common_media_ids' => [$second, $first]])->assertSessionHasNoErrors();
+    $product = T::seed(fn () => Product::query()->where('product_code', 'ANH-CHUNG')->sole());
+    $url = "/admin/catalog/products/{$product->id}";
+
+    $this->get("{$url}/edit")->assertInertia(fn (Assert $page) => $page->where('product.common_media_ids', [$second, $first]));
+    $this->get('/admin/catalog/products?q=ANH-CHUNG&missing=image')->assertInertia(fn (Assert $page) => $page->where('products.total', 0));
+    $cover = Media::query()->findOrFail($second)->url(160);
+    $this->get('/admin/catalog/products?q=ANH-CHUNG')->assertInertia(fn (Assert $page) => $page->where('products.data.0.image_url', $cover));
+
+    [$withImage, $withoutImage] = PricingTestHelpers::variants($product, ['S', 'M']);
+    $this->post("{$url}/variants/{$withImage->id}/images/library", ['media_ids' => [$skuImage]])->assertSessionHasNoErrors();
+    $this->put($url, array_replace($data, ['status' => 'active', 'lock_version' => $product->fresh()->lock_version]))->assertSessionHasNoErrors();
+    $response = $this->getJson('/api/storefront/v1/products/anh-chung')->assertOk()
+        ->assertJsonPath('data.media.common_image_ids', [$second, $first])
+        ->assertJsonPath('data.media.gallery.*.id', [$second, $first, $skuImage]);
+    $variants = collect($response->json('data.variants'))->keyBy('id');
+    expect($variants[$withImage->id]['media']['image_ids'])->toBe([$skuImage])
+        ->and($variants[$withoutImage->id]['media']['image_ids'])->toBe([$second, $first])
+        ->and($withoutImage->gallery()->count())->toBe(0);
+
+    $this->put($url, $data + ['lock_version' => $product->fresh()->lock_version, 'common_media_ids' => [999999]])
+        ->assertSessionHasErrors('common_media_ids');
+    expect($product->commonImages()->pluck('media_id')->all())->toBe([$second, $first]);
+
+    $this->put($url, $data + ['lock_version' => $product->fresh()->lock_version, 'common_media_ids' => []])->assertSessionHasNoErrors();
+    expect($product->commonImages()->count())->toBe(0)
+        ->and($withImage->gallery()->pluck('media_id')->all())->toBe([$skuImage]);
+});
+
+it('thêm sản phẩm kèm ảnh chung theo thứ tự đã chọn, kể cả khi chưa tạo SKU', function () {
     $ids = array_column(uploadTo('', [UploadedFile::fake()->image('a.jpg', 900, 1200), UploadedFile::fake()->image('b.jpg', 900, 1201)]), 'id');
     [$ivory, $black] = T::seed(fn () => [OptionValue::factory()->color()->create(['code' => 'IVR']), OptionValue::factory()->color()->create(['code' => 'BLK'])]);
     $colorType = T::seed(fn () => (int) OptionType::query()->where('code', OptionType::COLOR)->value('id'));
     $payload = fn (string $code, array $extra = []): array => [
-        'product_code' => $code, 'slug' => strtolower($code), 'status' => 'draft', 'translations' => ['vi' => ['name' => 'Áo mới']], 'media_ids' => [$ids[1], $ids[0]], ...$extra,
+        'product_code' => $code, 'slug' => strtolower($code), 'status' => 'draft', 'translations' => ['vi' => ['name' => 'Áo mới']], 'common_media_ids' => [$ids[1], $ids[0]], ...$extra,
     ];
     $cell = fn (OptionValue $color, string $code): array => ['values' => [$color->id], 'enabled' => true, 'status' => 'active', 'sku' => "{$code}-{$color->code}", 'fields' => []];
 
-    $this->post('/admin/catalog/products', $payload('NEW-02'))->assertSessionHasErrors(['media_ids' => __('catalog::messages.images_need_variant')]);
-    expect(T::seed(fn () => Product::query()->where('product_code', 'NEW-02')->exists()))->toBeFalse();
+    $this->post('/admin/catalog/products', $payload('NEW-02'))->assertSessionHasNoErrors()->assertRedirect();
+    $draft = T::seed(fn () => Product::query()->where('product_code', 'NEW-02')->withCount('variants')->with('commonImages')->sole());
+    expect($draft->variants_count)->toBe(0)
+        ->and($draft->commonImages->pluck('media_id')->all())->toBe([$ids[1], $ids[0]]);
 
-    $this->post('/admin/catalog/products', $payload('NEW-01', ['variants' => [
+    $this->post('/admin/catalog/products', $payload('NEW-01', ['media_ids' => [$ids[0]], 'variants' => [
         'axes' => [['option_type_id' => $colorType, 'value_ids' => [$ivory->id, $black->id]]],
         'cells' => [$cell($ivory, 'NEW-01'), $cell($black, 'NEW-01')],
     ]]))->assertSessionHasNoErrors()->assertRedirect();
 
     $variants = T::seed(fn () => Product::query()->where('product_code', 'NEW-01')->sole()->variants()->with('gallery')->get());
     expect($variants)->toHaveCount(2)
-        ->and($variants->map(fn (mixed $variant): array => $variant->gallery->pluck('media_id')->all())->all())->toBe([[$ids[1], $ids[0]], [$ids[1], $ids[0]]]);
+        ->and($variants->map(fn (mixed $variant): array => $variant->gallery->pluck('media_id')->all())->all())->toBe([[], []]);
 });
 
 it('thêm sản phẩm kèm ảnh theo màu trong một lần Lưu: màu có ảnh riêng dùng ảnh riêng, màu còn lại dùng ảnh chung; màu không có SKU thì không tạo gì', function () {
@@ -327,7 +365,7 @@ it('thêm sản phẩm kèm ảnh theo màu trong một lần Lưu: màu có ả
     [$colorType, $sizeType] = T::seed(fn () => [(int) OptionType::query()->where('code', OptionType::COLOR)->value('id'), (int) OptionType::query()->where('code', OptionType::SIZE)->value('id')]);
     $cell = fn (OptionValue $color, OptionValue $size): array => ['values' => [$color->id, $size->id], 'enabled' => true, 'status' => 'active', 'sku' => "NEW-{$color->code}-{$size->code}", 'fields' => []];
     $payload = fn (string $code, array $images): array => [
-        'product_code' => $code, 'slug' => strtolower($code), 'status' => 'draft', 'translations' => ['vi' => ['name' => 'Áo mới']], 'media_ids' => [$c],
+        'product_code' => $code, 'slug' => strtolower($code), 'status' => 'draft', 'translations' => ['vi' => ['name' => 'Áo mới']], 'common_media_ids' => [$c],
         'variants' => [
             'axes' => [['option_type_id' => $colorType, 'value_ids' => [$ivory->id, $black->id]], ['option_type_id' => $sizeType, 'value_ids' => [$s->id, $m->id]]],
             'cells' => [$cell($ivory, $s), $cell($ivory, $m), $cell($black, $s)],
@@ -345,7 +383,7 @@ it('thêm sản phẩm kèm ảnh theo màu trong một lần Lưu: màu có ả
     expect($gallery)->toBe([
         'NEW-IVR-S' => [$b, $a],
         'NEW-IVR-M' => [$b, $a],
-        'NEW-BLK-S' => [$c],
+        'NEW-BLK-S' => [],
     ]);
 });
 

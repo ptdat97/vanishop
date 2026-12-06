@@ -71,8 +71,8 @@ final class ProductRequest extends FormRequest
             'attributes' => ['array'],
             'track_inventory' => ['sometimes', 'boolean'],
             // Ảnh chọn khi thêm mới (Thư viện ảnh, theo thứ tự): gắn cho mọi SKU khi lưu lần đầu.
-            'media_ids' => ['sometimes', 'array', 'max:'.VariantImages::MAX_IMAGES],
-            'media_ids.*' => ['integer', 'distinct'],
+            'common_media_ids' => ['sometimes', 'array', 'list', 'max:'.VariantImages::MAX_IMAGES],
+            'common_media_ids.*' => ['integer', 'min:1', 'distinct'],
             // Ảnh theo giá trị tuỳ chọn (thường là màu) chọn trong ma trận khi thêm mới: gắn cho mọi SKU mang giá trị đó.
             'variants.images' => ['sometimes', 'array', 'max:50'],
             'variants.images.*.value_id' => ['required', 'integer', 'distinct'],
@@ -101,6 +101,7 @@ final class ProductRequest extends FormRequest
             attributes: $this->attributeValues(),
             brandId: $this->validated('brand_id') === null ? null : (int) $this->validated('brand_id'),
             trackInventory: $this->has('track_inventory') ? $this->boolean('track_inventory') : null,
+            commonMediaIds: $this->has('common_media_ids') ? array_map('intval', $this->validated('common_media_ids')) : null,
         );
     }
 

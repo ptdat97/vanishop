@@ -192,7 +192,8 @@ it('báo và lọc sản phẩm thiếu dữ liệu: chưa có SKU, ảnh, danh 
         app(ProductOptions::class)->createVariant($this->dress, [], ['weight_gram' => 300]);
         app(ProductOptions::class)->createVariant($this->shirt, [], ['weight_gram' => null]);
         $media = Media::query()->create(['disk' => 'public', 'path' => 'media/d.jpg', 'folder' => '', 'original_name' => 'd.jpg', 'mime_type' => 'image/jpeg', 'size_bytes' => 1, 'width' => 1, 'height' => 1, 'checksum' => hash('sha256', 'd')]);
-        $this->dress->variants()->sole()->gallery()->create(['media_id' => $media->id, 'role' => 'gallery', 'position' => 1]);
+        $this->dress->commonImages()->create(['media_id' => $media->id, 'role' => 'gallery', 'position' => 1]);
+        $this->shirt->variants()->sole()->gallery()->create(['media_id' => $media->id, 'role' => 'gallery', 'position' => 1]);
     });
 
     expect(($this->codes)(['missing' => 'image']))->toBe(['AO01', 'TUI01'])

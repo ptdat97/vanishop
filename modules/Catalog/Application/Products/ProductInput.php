@@ -12,6 +12,7 @@ final readonly class ProductInput
     /**
      * @param  array<string, array<string, string|null>>  $translations  locale => fields
      * @param  list<int>  $categoryIds
+     * @param  list<int>|null  $commonMediaIds  null = giữ nguyên, [] = bỏ ảnh chung
      * @param  array<int, mixed>  $attributes  attribute id => int | list<int> | string | bool | null
      */
     public function __construct(
@@ -27,5 +28,6 @@ final readonly class ProductInput
         public ?int $brandId = null,
         /** Theo dõi tồn kho (false = luôn bán được, không cần nhập tồn); null = giữ nguyên (thêm mới: true). */
         public ?bool $trackInventory = null,
+        public ?array $commonMediaIds = null,
     ) {}
 }

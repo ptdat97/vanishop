@@ -13,7 +13,8 @@ export function mountProduct({ loadVendor, mountLightbox }) {
         const count = slider.querySelector('[data-gallery-position]');
         const total = slider.querySelector('[data-gallery-total]');
         const counter = slider.querySelector('[data-gallery-counter]');
-        // Slide đang hiện: cả gallery, hoặc ảnh của SKU đang chọn (`vani:gallery-filter`). Chỉ số dưới đây tính trong `visible`.
+        const placeholder = slider.querySelector('[data-gallery-placeholder]');
+        // Chỉ số vị trí tính trong nhóm ảnh đang hiển thị.
         let visible = slides.filter((slide) => !slide.hidden);
         let current = 0;
         let frame;
@@ -62,12 +63,13 @@ export function mountProduct({ loadVendor, mountLightbox }) {
         next?.addEventListener('click', () => go(current + 1, false));
         highlight(0, false);
         thumbs.forEach((thumb) => thumb.addEventListener('click', () => goToSlide(slides[Number(thumb.dataset.index)])));
-        // Bộ chọn biến thể (product-variants.js) chỉ hiện ảnh của SKU đang chọn; indexes rỗng/null → cả gallery.
+        // Bộ chọn gửi danh sách ảnh cần hiện; danh sách rỗng sẽ hiện ảnh thay thế của cửa hàng.
         gallery.addEventListener('vani:gallery-filter', (event) => {
             const wanted = Array.isArray(event.detail?.indexes) ? event.detail.indexes : [];
-            const shown = wanted.length ? slides.filter((slide, index) => wanted.includes(index)) : slides;
+            const shown = slides.filter((slide, index) => wanted.includes(index));
             if (shown.length === visible.length && shown.every((slide, index) => slide === visible[index])) return;
             visible = shown;
+            if (placeholder) placeholder.hidden = visible.length > 0;
             slides.forEach((slide) => {
                 slide.hidden = !visible.includes(slide);
                 if (slide.hidden) slide.querySelector('video')?.pause();

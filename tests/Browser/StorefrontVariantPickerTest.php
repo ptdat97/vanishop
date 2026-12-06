@@ -5,11 +5,13 @@ use Database\Seeders\Demo\VariantShowcaseSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
+use Modules\Catalog\Application\Media\MediaLibrary;
 use Modules\Catalog\Application\Products\VariantImages;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
+use Modules\Tenancy\Contracts\Settings;
 
 require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
@@ -22,11 +24,16 @@ it('chạm bộ chọn thì tải Vue, mỗi trục một hàng; SKU hết hàng
     I::stock($location, $navyS->id, 0);
     T::seed(fn () => app(VariantImages::class)->addFiles($product, $pinkS, [UploadedFile::fake()->image('hong.jpg', 600, 900)]));
     T::seed(fn () => app(VariantImages::class)->addFiles($product, $navyS, [UploadedFile::fake()->image('navy.jpg', 610, 900)]));
+    T::seed(function (): void {
+        $placeholder = app(MediaLibrary::class)->store(UploadedFile::fake()->image('thay-the.jpg', 600, 800));
+        app(Settings::class)->set('core', 'storefront.placeholder_image', $placeholder->id);
+    });
     [$pink, $navy, $pinkSize] = T::seed(fn () => [$pinkS->valueOf('color')->code, $navyS->valueOf('color')->code, $pinkS->valueOf('size')->code]);
 
     $page = visit("/san-pham/{$product->slug}")->on()->mobile()
         ->assertPresent('fieldset[data-option-axis="size"]')
-        ->assertSeeIn('[data-gallery-total]', '2');
+        ->assertVisible('[data-gallery-placeholder]')
+        ->assertScript("document.querySelectorAll('[data-gallery-slide]:not([hidden])').length", 0);
 
     $page->script(<<<'JS'
         document.querySelector('[data-variant-form]').addEventListener('change', (event) => {
@@ -44,6 +51,7 @@ it('chạm bộ chọn thì tải Vue, mỗi trục một hàng; SKU hết hàng
         ->assertQueryStringHas('sku', $navyS->sku)
         ->assertScript('window.observedSkuId', (string) $navyS->id)
         ->assertScript("document.querySelectorAll('[data-gallery-slide]:not([hidden])').length", 1)
+        ->assertMissing('[data-gallery-placeholder]')
         ->assertMissing('[data-gallery-counter]'); // một ảnh: ẩn bộ đếm, nút và thumbnail
 
     // Đổi màu: size của màu cũ không có ở màu mới → bỏ chọn, chờ khách chọn size; nút mua mở lại.
@@ -52,6 +60,8 @@ it('chạm bộ chọn thì tải Vue, mỗi trục một hàng; SKU hết hàng
         ->assertMissing('[data-variant-status]')
         ->assertEnabled('[data-pdp-purchase]')
         ->assertQueryStringMissing('sku')
+        ->assertVisible('[data-gallery-placeholder]')
+        ->assertScript("document.querySelectorAll('[data-gallery-slide]:not([hidden])').length", 0)
         ->click("fieldset[data-option-axis=\"size\"] label:has(input[value=\"{$pinkSize}\"])")
         ->assertSeeIn('[data-variant-status]', $pinkS->sku)
         ->assertEnabled('[data-pdp-purchase]')
@@ -124,6 +134,29 @@ it('link SKU hiển thị đúng giá và gallery trước island, giữ nguyên
         ->assertSeeIn('[data-product-price]', '410.000')
         ->assertSeeIn('[data-variant-status]', $navy->sku)
         ->assertQueryStringHas('sku', $navy->sku)
+        ->assertNoJavaScriptErrors();
+});
+
+it('PDP mở với ảnh chung, chọn SKU có ảnh riêng thì đổi ảnh và chọn SKU trống thì về ảnh chung', function () {
+    Storage::fake('public');
+    ['s' => $small, 'm' => $medium] = C::store();
+    $product = $small->product;
+    T::seed(function () use ($product, $small): void {
+        $cover = app(MediaLibrary::class)->store(UploadedFile::fake()->image('chung.jpg', 600, 800));
+        $product->commonImages()->create(['media_id' => $cover->id, 'role' => 'gallery', 'position' => 0]);
+        app(VariantImages::class)->addFiles($product, $small, [UploadedFile::fake()->image('sku.jpg', 610, 810)]);
+    });
+    [$smallSize, $mediumSize] = T::seed(fn () => [$small->valueOf('size')->code, $medium->valueOf('size')->code]);
+    $visible = "[...document.querySelectorAll('[data-gallery-slide]')].flatMap((slide, index) => slide.hidden ? [] : [index])";
+
+    visit("/san-pham/{$product->slug}")
+        ->assertScript($visible, [0])
+        ->click("fieldset[data-option-axis=\"size\"] label:has(input[value=\"{$smallSize}\"])")
+        ->assertSeeIn('[data-variant-status]', $small->sku)
+        ->assertScript($visible, [1])
+        ->click("fieldset[data-option-axis=\"size\"] label:has(input[value=\"{$mediumSize}\"])")
+        ->assertSeeIn('[data-variant-status]', $medium->sku)
+        ->assertScript($visible, [0])
         ->assertNoJavaScriptErrors();
 });
 

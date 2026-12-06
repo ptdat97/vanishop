@@ -11,7 +11,7 @@ beforeEach(function () {
     $this->product = fn (array $overrides = []): array => [
         'id' => 1, 'name' => 'Đầm lụa', 'product_code' => 'DAM01', 'description' => "Lụa <b>mềm</b>,\n\nmặc mát.", 'meta_title' => null, 'meta_description' => null,
         'image_url' => '/anh/goc.jpg', 'brand' => null, 'price' => null, 'in_stock' => true, 'breadcrumb' => [['name' => 'Nữ', 'slug' => 'nu']],
-        'media' => ['gallery' => [
+        'media' => ['common_image_ids' => [1, 2], 'gallery' => [
             ['id' => 1, 'url' => '/anh/1-600.jpg', 'srcset' => '/anh/1-300.jpg 300w, /anh/1-1200.jpg 1200w, /anh/1-600.jpg 600w', 'thumb_url' => '/anh/1-160.jpg', 'alt' => null],
             ['id' => 2, 'url' => '/anh/2.jpg', 'srcset' => null, 'thumb_url' => null, 'alt' => 'Mặt sau'],
         ]],
@@ -31,7 +31,7 @@ it('metadata: meta_title/meta_description, thiếu thì dùng tên và đoạn �
         ->and(app(ProductPage::class)->for(($this->product)(['description' => '  ']))['meta']['description'])->toBeNull();
 });
 
-it('gallery: ảnh phóng to là bản lớn nhất trong srcset (cao theo tỉ lệ khung), không srcset → ảnh chính 800px; không ảnh → ảnh đại diện', function () {
+it('gallery: ảnh phóng to lấy bản lớn nhất trong srcset; thiếu ảnh chung chỉ hiện khung ảnh thay thế', function () {
     [$ratioW, $ratioH] = vani_product_ratio();
     $gallery = app(ProductPage::class)->for(($this->product)())['gallery'];
 
@@ -43,8 +43,14 @@ it('gallery: ảnh phóng to là bản lớn nhất trong srcset (cao theo tỉ 
         ->and(array_column($gallery['thumbs'], 'thumb_url'))->toBe(['/anh/1-160.jpg', '/anh/2.jpg'])
         ->and($gallery['navigation'])->toBeTrue();
 
+    $media = ($this->product)()['media'];
+    unset($media['common_image_ids']);
+    $skuOnly = app(ProductPage::class)->for(($this->product)(['media' => $media]))['gallery'];
+    expect($skuOnly['visible_count'])->toBe(0)
+        ->and(array_column($skuOnly['slides'], 'hidden'))->toBe([true, true]);
+
     $single = app(ProductPage::class)->for(($this->product)(['media' => ['gallery' => []]]))['gallery'];
-    expect(array_column($single['slides'], 'url'))->toBe(['/anh/goc.jpg'])
+    expect($single['slides'])->toBe([])
         ->and($single['thumbs'])->toBe([])
         ->and($single['navigation'])->toBeFalse();
 });

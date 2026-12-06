@@ -46,7 +46,13 @@ final class ProductPage
         return [
             'meta' => SeoPresenter::productMeta($product),
             'crumbs' => SeoPresenter::productCrumbs($product),
-            'gallery' => self::gallery($product, $ratioW, $ratioH, $selected['images'] ?? []),
+            'gallery' => self::gallery(
+                $product,
+                $ratioW,
+                $ratioH,
+                $state['initial_images'],
+                $state['common_images'] === [] ? $this->media->image(null, self::ZOOM_FALLBACK_WIDTH, 'product') : null,
+            ),
             'variant_state' => $state,
             'can_buy' => $canBuy,
             'purchase_enabled' => $canBuy && ($selected['purchasable'] ?? true),
@@ -55,16 +61,14 @@ final class ProductPage
 
     /**
      * @param  array<string, mixed>  $product
-     * @return array{aspect: string, label: string, slides: list<array<string, mixed>>, thumbs: list<array<string, mixed>>, navigation: bool, visible_count: int}
+     * @param  list<int>  $visible
+     * @return array{aspect: string, label: string, slides: list<array<string, mixed>>, thumbs: list<array<string, mixed>>, navigation: bool, visible_count: int, placeholder: string|null}
      */
-    private static function gallery(array $product, int $ratioW, int $ratioH, array $indexes): array
+    private static function gallery(array $product, int $ratioW, int $ratioH, array $visible, ?string $placeholder): array
     {
         $name = (string) $product['name'];
         $images = array_values((array) ($product['media']['gallery'] ?? []));
-        $fallback = $product['image_url'] ?? null;
-        $sources = $images !== [] ? $images : ($fallback !== null ? [['url' => $fallback, 'srcset' => null, 'alt' => $name]] : []);
         $height = fn (int $width): int => (int) round($width * $ratioH / $ratioW);
-        $visible = $indexes === [] ? array_keys($sources) : $indexes;
         $first = $visible === [] ? null : min($visible);
 
         $slides = array_map(function (int $index, array $image) use ($name, $height, $first, $visible): array {
@@ -80,7 +84,7 @@ final class ProductPage
                 'zoom' => ['url' => $zoomUrl, 'width' => $zoomWidth, 'height' => $height($zoomWidth)],
                 'zoom_label' => __('storefront::labels.product_image_zoom', ['index' => $index + 1, 'name' => $name]),
             ];
-        }, array_keys($sources), $sources);
+        }, array_keys($images), $images);
 
         $thumbs = count($images) > 1 ? array_map(fn (int $index, array $image): array => [
             'index' => $index, 'kind' => ($image['kind'] ?? 'image') === 'video' ? 'video' : 'image',
@@ -96,6 +100,7 @@ final class ProductPage
             'thumbs' => $thumbs,
             'navigation' => count($slides) > 1,
             'visible_count' => count($visible),
+            'placeholder' => $placeholder,
         ];
     }
 

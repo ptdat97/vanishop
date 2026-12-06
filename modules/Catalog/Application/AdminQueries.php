@@ -103,7 +103,8 @@ final class AdminQueries
     public function products(string $search, ?ProductStatus $status, array $filters, ?array $pluginIds, ?ListSort $sort, int $perPage): LengthAwarePaginator
     {
         return $this->productQuery($search, $status, $filters, $pluginIds)
-            ->with(['translations', 'brand:id,name', 'variants.gallery.media'])
+            ->with(['translations', 'brand:id,name', 'commonImages.media'])
+            ->withCount('variants')
             ->when($sort, fn (\Illuminate\Contracts\Database\Query\Builder $query) => $sort->apply($query), fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->orderByDesc('updated_at')->orderByDesc('id'))
             ->paginate($perPage)
             ->withQueryString();
@@ -191,8 +192,7 @@ final class AdminQueries
 
         return match ($key) {
             'variants' => $query->whereNotExists($variants()),
-            'image' => $query->whereNotExists(DB::table('mediables')->join('variants', 'variants.id', '=', 'mediables.mediable_id')
-                ->where('mediables.mediable_type', 'catalog.variant')->where('mediables.role', 'gallery')->whereColumn('variants.product_id', 'products.id')),
+            'image' => $query->doesntHave('commonImages'),
             'category' => $query->whereNotExists(DB::table('category_product')->whereColumn('category_product.product_id', 'products.id')),
             'weight' => $query->whereExists($variants()->where('variants.status', 'active')->where(fn (\Illuminate\Contracts\Database\Query\Builder $weight) => $weight->whereNull('variants.weight_gram')->orWhere('variants.weight_gram', '<=', 0))),
             'description' => $query->whereNotExists(DB::table('product_translations')->whereColumn('product_translations.product_id', 'products.id')

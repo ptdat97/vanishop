@@ -60,6 +60,7 @@ return [
     'media_folder_not_empty' => 'Chỉ xoá được thư mục rỗng (không còn ảnh và thư mục con).',
     'media_folder_name_invalid' => 'Tên thư mục cần có chữ hoặc số.',
     'media_folder_too_deep' => 'Thư mục lồng tối đa :max cấp.',
+    'common_images_invalid' => 'Ảnh chung phải là ảnh có trong thư viện.',
     'media_not_found' => 'Có ảnh không tồn tại trong thư viện.',
     'media_uploaded' => 'Đã tải lên :count ảnh.',
     'media_deleted' => 'Đã xoá :deleted ảnh.',

@@ -19,6 +19,7 @@ use Modules\Catalog\Events\ProductUpdated;
 use Modules\Catalog\Persistence\Models\Attribute;
 use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Persistence\Models\Category;
+use Modules\Catalog\Persistence\Models\Media;
 use Modules\Catalog\Persistence\Models\Product;
 use Modules\Extension\Facades\Hook;
 use Modules\Identity\Contracts\AuditLogger;
@@ -154,6 +155,7 @@ final class ProductService
             foreach ($product->variants as $variant) {
                 $variant->gallery()->delete();
             }
+            $product->commonImages()->delete();
             $product->variants()->delete(); // tổ hợp tuỳ chọn xoá theo khoá ngoại (cascade)
             $product->delete();
             $this->audit->record('catalog.product.deleted', 'product', $product->id, ['product_code' => $product->product_code]);
@@ -264,6 +266,9 @@ final class ProductService
     private function syncRelations(Product $product, ProductInput $input): void
     {
         $product->syncTranslations($input->translations);
+        if ($input->commonMediaIds !== null) {
+            $this->syncCommonImages($product, $input->commonMediaIds);
+        }
 
         // Giữ thứ tự merchandising của danh mục vẫn được chọn; danh mục mới vào vị trí 0.
         $existing = $product->categories()->pluck('category_product.position', 'categories.id')->all();
@@ -278,6 +283,23 @@ final class ProductService
             foreach ($this->attributeRows((int) $attributeId, $value) as $row) {
                 $product->attributeValues()->create($row);
             }
+        }
+    }
+
+    /** @param  list<int>  $mediaIds */
+    private function syncCommonImages(Product $product, array $mediaIds): void
+    {
+        if ($product->commonImages()->pluck('media_id')->all() === $mediaIds) {
+            return;
+        }
+
+        if ($mediaIds !== [] && count(Media::query()->whereKey($mediaIds)->where('mime_type', 'like', 'image/%')->lockForUpdate()->pluck('id')->all()) !== count($mediaIds)) {
+            throw ValidationException::withMessages(['common_media_ids' => __('catalog::messages.common_images_invalid')]);
+        }
+
+        $product->commonImages()->delete();
+        foreach ($mediaIds as $position => $mediaId) {
+            $product->commonImages()->create(['media_id' => $mediaId, 'role' => 'gallery', 'position' => $position]);
         }
     }
 

@@ -2,6 +2,7 @@
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Modules\Catalog\Application\Media\MediaLibrary;
 use Modules\Catalog\Application\Products\ProductOptions;
 use Modules\Catalog\Application\Products\VariantImages;
 use Modules\Catalog\Persistence\Models\Brand;
@@ -36,15 +37,15 @@ it('trang Thêm sản phẩm mở được, chọn "Có biến thể" mở đư�
     expect(T::seed(fn () => Product::query()->where('product_code', 'LM-NEW-01')->exists()))->toBeTrue();
 });
 
-it('mặc định là sản phẩm đơn: SKU không màu / size, nút Thêm ảnh trong khu ảnh mở Thư viện ảnh', function () {
+it('mặc định là sản phẩm đơn: SKU không màu / size, nút Thêm ảnh chung mở Thư viện ảnh', function () {
     $this->actingAs(T::staff(['admin.access', 'catalog.view', 'catalog.manage', 'media.view', 'media.manage']), 'staff');
 
     visit('/admin/catalog/products/create')
         ->assertPresent('[data-single-variant]')
         ->assertNotPresent('[data-single-variant] [aria-label="Màu"]')
         ->assertDontSee('Ảnh sản phẩm')
-        ->click('[data-single-variant] >> text=Thêm ảnh')
-        ->assertSee('Chọn ảnh từ thư viện')
+        ->click('#product-common-images >> text=Thêm ảnh')
+        ->assertSee('Chọn Ảnh chung từ thư viện')
         ->assertSee('Tải ảnh lên')
         ->assertNoJavaScriptErrors();
 });
@@ -119,6 +120,31 @@ it('sản phẩm đơn: nhập giá → Lưu tạo sản phẩm kèm một SKU t
         ->assertNoJavaScriptErrors();
 
     expect(T::seed(fn () => Variant::query()->where('sku', 'LM-ONE-01')->exists()))->toBeTrue();
+});
+
+it('bấm ảnh ở danh sách mở mục ảnh chung, lưu ảnh và giữ bộ lọc khi quay lại', function () {
+    Storage::fake('public');
+    $this->actingAs(T::staff(['admin.access', 'catalog.view', 'catalog.manage', 'media.view']), 'staff');
+    $product = T::product(null, ['name' => 'Áo từ danh sách', 'product_code' => 'ANH-INDEX', 'status' => 'draft']);
+    $cover = T::seed(fn () => app(MediaLibrary::class)->store(UploadedFile::fake()->image('anh-chung.jpg', 600, 800)));
+
+    visit('/admin/catalog/products?q=ANH-INDEX')
+        ->click('[data-product-image]')
+        ->assertPathIs("/admin/catalog/products/{$product->id}/edit")
+        ->assertSeeIn('#product-common-images-title', 'Ảnh chung')
+        ->assertScript('window.location.hash', '#product-common-images')
+        ->click('[data-product-common-images] button >> text=Thêm Ảnh chung')
+        ->click('[role="dialog"] button[title="anh-chung.jpg"]')
+        ->click('[role="dialog"] button >> text=Chọn 1 ảnh')
+        ->click('[data-product-save]')
+        ->assertSee('Đã lưu.')
+        ->click('a[href$="?q=ANH-INDEX"]')
+        ->assertPathIs('/admin/catalog/products')
+        ->assertQueryStringHas('q', 'ANH-INDEX')
+        ->assertPresent('[data-product-image] img')
+        ->assertNoJavaScriptErrors();
+
+    expect($product->commonImages()->pluck('media_id')->all())->toBe([$cover->id]);
 });
 
 it('xem riêng dòng nhập bị lỗi và quay lại chọn file khác trong một lần bấm', function () {
