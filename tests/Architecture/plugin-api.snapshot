@@ -43,7 +43,7 @@ interface Modules\Catalog\Contracts\CollectionDirectory
   slugsForProducts(array $productIds): array
 class Modules\Catalog\Contracts\Data\ImageSize
   const MIN = 16
-  const MAX = 4000
+  const MAX = 8000
   __construct(string $name, string $label, int $width, ?int $height = NULL, bool $crop = false)
   key(): string
   toArray(): array

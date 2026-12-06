@@ -17,7 +17,7 @@ final readonly class ImageSize
 {
     public const int MIN = 16;
 
-    public const int MAX = 4000;
+    public const int MAX = 8000;
 
     public function __construct(
         /** Tên, vd. `lookbook.cover` (plugin nên đặt tiền tố riêng). */
