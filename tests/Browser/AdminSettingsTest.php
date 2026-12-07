@@ -93,3 +93,26 @@ it('thêm và thu hồi khóa storefront trong Admin mà không hiện lại gi�
         ->assertMissing('[data-storefront-keys]')
         ->assertNoJavaScriptErrors();
 });
+
+it('tạo khóa storefront trong trình duyệt, sao chép và lưu cùng một giá trị', function () {
+    $field = '[data-setting="storefront_trusted_keys"]';
+    $input = "{$field} input";
+    $page = visit('/admin/settings/appearance')
+        ->assertPresent("{$input}[type=password]")
+        ->click('Tạo khóa')
+        ->assertPresent("{$input}[type=text]")
+        ->assertMissing('[data-storefront-keys]');
+    $key = $page->script("document.querySelector('{$input}').value");
+    expect($key)->toMatch('/\A[0-9a-f]{64}\z/');
+
+    $page->script('Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true })');
+    $page->click('Sao chép khóa');
+    expect($page->script("document.querySelector('{$input}').selectionEnd"))->toBe(64);
+
+    $page->click('form button[type="submit"]')
+        ->assertSeeIn('[data-storefront-keys]', substr(hash('sha256', $key), 0, 24))
+        ->assertPresent("{$input}[type=password]")
+        ->assertDontSee('Sao chép khóa')
+        ->assertNoJavaScriptErrors();
+    expect($page->script("document.querySelector('{$input}').value"))->toBe('');
+});

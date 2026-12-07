@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import AdminButton from '@admin/Components/AdminButton.vue';
 import RichTextField from '@admin/Components/RichTextField.vue';
 import { t } from '@admin/i18n';
 import { confirmAction } from '@admin/confirm';
 import { useDateTime } from '@admin/datetime';
 import { router } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { ref, useId } from 'vue';
+import { toast } from '@admin/toast';
 import { useAdminForm } from '@admin/forms';
 import MediaField from '@admin/Components/Media/MediaField.vue';
 import Select from '@admin/Components/Select.vue';
@@ -36,6 +38,8 @@ const toInput = (field: SettingField): string => {
 };
 const formatDate = useDateTime();
 const revoking = ref(false);
+const generatedKeyField = ref<string>();
+const formId = useId();
 const { form, save } = useAdminForm({
     namespace: props.namespace,
     values: Object.fromEntries(props.fields.map((field) => [field.key, toInput(field)])) as Record<string, string>,
@@ -58,8 +62,34 @@ function submit(): void {
     }));
     const clearSecrets = (): void => {
         for (const key of keys) form.values[key] = '';
+        generatedKeyField.value = undefined;
     };
     save('put', props.action, { onSuccess: clearSecrets, onFinish: clearSecrets });
+}
+
+function generateStorefrontKey(field: string): void {
+    const bytes = crypto.getRandomValues(new Uint8Array(32));
+    form.values[field] = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+    generatedKeyField.value = field;
+    form.clearErrors(`values.${field}`);
+}
+
+async function copyStorefrontKey(field: string): Promise<void> {
+    if (navigator.clipboard) {
+        try {
+            await navigator.clipboard.writeText(form.values[field]);
+            toast(t('extension::admin.settings_form.storefront_key_copied'));
+            return;
+        } catch {
+            // Fall back to selecting the value if clipboard access is denied.
+        }
+    }
+
+    const input = document.getElementById(`${formId}-${field}`);
+    if (input instanceof HTMLInputElement) {
+        input.focus();
+        input.select();
+    }
 }
 
 async function revoke(key: StorefrontKey): Promise<void> {
@@ -105,14 +135,27 @@ async function revoke(key: StorefrontKey): Promise<void> {
                 />
                 <input
                     v-else
+                    :id="`${formId}-${field.key}`"
                     v-model="form.values[field.key]"
-                    :type="field.type === 'secret' ? 'password' : field.type === 'int' ? 'number' : 'text'"
+                    :type="field.type === 'secret' && generatedKeyField !== field.key ? 'password' : field.type === 'int' ? 'number' : 'text'"
                     :class="inputClass"
                     :aria-label="field.label"
                     :disabled="field.editable === false"
                     :placeholder="field.type === 'secret' ? (field.storefront_keys ? t('extension::admin.settings_form.storefront_key_add') : field.is_set ? t('extension::admin.settings_form.set_leave_empty_keep') : t('extension::admin.settings_form.not_set')) : t('extension::admin.settings_form.default')"
                     autocomplete="off"
+                    :spellcheck="field.type === 'secret' ? false : undefined"
                 />
+                <div v-if="field.storefront_keys" class="mt-2 flex flex-wrap gap-2">
+                    <AdminButton :disabled="form.processing || revoking" @click="generateStorefrontKey(field.key)">
+                        {{ t('extension::admin.settings_form.storefront_key_generate') }}
+                    </AdminButton>
+                    <AdminButton v-if="generatedKeyField === field.key" :disabled="form.processing || !form.values[field.key]" @click="copyStorefrontKey(field.key)">
+                        {{ t('extension::admin.settings_form.storefront_key_copy') }}
+                    </AdminButton>
+                </div>
+                <p v-if="generatedKeyField === field.key" class="mt-2 text-xs text-slate-500">
+                    {{ t('extension::admin.settings_form.storefront_key_copy_before_save') }}
+                </p>
                 <p v-if="field.editable === false" class="text-xs text-slate-500" data-setting-locked>{{ t('extension::admin.settings_form.secret_needs_permission') }}</p>
                 <p v-if="form.errors[`values.${field.key}`]" class="text-xs text-red-600">{{ form.errors[`values.${field.key}`] }}</p>
             </div>
