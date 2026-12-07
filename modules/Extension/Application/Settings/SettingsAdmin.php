@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Modules\Extension\Application\Settings;
 
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
@@ -13,6 +15,7 @@ use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\SettingPermissions;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Shared\Contracts\RichText;
+use Modules\Shared\Support\StorefrontKeys;
 use Modules\Shared\Support\StorefrontOrigin;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Tenancy\Contracts\Data\SettingDefinition;
@@ -100,6 +103,7 @@ final class SettingsAdmin
                 continue;
             }
             $secret = $definition->type === 'secret';
+            $storefrontKeys = $namespace === 'core' && $definition->key === StorefrontOrigin::KEYS_SETTING;
             $value = $explicit[$definition->key] ?? null;
             if ($definition->type === 'rich_text' && is_string($value)) {
                 $value = RichText::renderMarkdown($value);
@@ -110,12 +114,16 @@ final class SettingsAdmin
                 'type' => $definition->type,
                 'help' => $definition->help === null ? null : self::text($definition->help, $definition->key),
                 'options' => $this->options($definition),
-                'is_set' => array_key_exists($definition->key, $explicit),
+                'is_set' => $storefrontKeys ? StorefrontOrigin::trustedKeyHashes() !== [] : array_key_exists($definition->key, $explicit),
                 'value' => $secret ? null : $value,
                 'effective' => $secret ? null : $this->settings->get($namespace, $definition->key),
                 // Ô bí mật (mật khẩu, khoá API) chỉ người có toàn quyền cài đặt sửa được.
-                'editable' => ! $secret || $this->canEditSecrets(),
-            ];
+                'editable' => (! $secret && ! $this->isStorefrontRoutingField($definition)) || $this->canEditSecrets(),
+            ] + ($storefrontKeys && $this->canEditSecrets() ? ['storefront_keys' => array_map(fn (string $hash): array => [
+                'id' => StorefrontKeys::id($hash),
+                'last_used_at' => StorefrontKeys::lastUsed($hash),
+                'revoke_url' => route('admin.settings.storefront-key.revoke', StorefrontKeys::id($hash)),
+            ], StorefrontOrigin::trustedKeyHashes())] : []);
         }
 
         return $fields;
@@ -199,6 +207,9 @@ final class SettingsAdmin
             if (! $this->canManage($namespace, $group)) {
                 throw new AuthorizationException;
             }
+            if ($this->isStorefrontRoutingField($definition) && ! $this->canEditSecrets()) {
+                throw new AuthorizationException;
+            }
             if ($definition->type === 'secret' && ! in_array($values[$definition->key], [null, ''], true) && ! $this->canEditSecrets()) {
                 throw new AuthorizationException;
             }
@@ -243,7 +254,7 @@ final class SettingsAdmin
             $this->validateStorefront($changes);
         }
 
-        DB::transaction(function () use ($namespace, $changes, $definitions): void {
+        $persist = fn () => DB::transaction(function () use ($namespace, $changes, $definitions): void {
             foreach ($changes as $key => $value) {
                 if ($value === null) {
                     $this->settings->forget($namespace, $key);
@@ -252,12 +263,52 @@ final class SettingsAdmin
                     continue;
                 }
 
+                if ($namespace === 'core' && $key === StorefrontOrigin::KEYS_SETTING) {
+                    $current = StorefrontOrigin::trustedKeyHashes();
+                    $added = array_diff(StorefrontKeys::hashes($value), $current);
+                    $hashes = array_values([...$current, ...$added]);
+                    if (count($hashes) > 8) {
+                        throw ValidationException::withMessages(["values.{$key}" => __('extension::texts.settings_admin.storefront_keys_limit')]);
+                    }
+                    $value = ['sha256' => $hashes];
+                    foreach ($added as $hash) {
+                        $this->audit->record('settings.storefront_key_added', 'setting', $key, ['key_id' => StorefrontKeys::id($hash)]);
+                    }
+                }
                 $this->settings->set($namespace, $key, $value);
                 $this->audit->record('settings.updated', 'setting', "{$namespace}.{$key}", [
                     'value' => $definitions[$key]->type === 'secret' ? '***' : $value,
                 ]);
             }
         });
+
+        if ($namespace === 'core' && array_key_exists(StorefrontOrigin::KEYS_SETTING, $changes)) {
+            $this->withStorefrontKeyLock($persist);
+        } else {
+            $persist();
+        }
+    }
+
+    public function revokeStorefrontKey(string $id): void
+    {
+        $this->withStorefrontKeyLock(fn () => DB::transaction(function () use ($id): void {
+            $current = StorefrontOrigin::trustedKeyHashes();
+            $remaining = array_values(array_filter($current, fn (string $hash): bool => StorefrontKeys::id($hash) !== $id));
+            if ($current === $remaining) {
+                return;
+            }
+            $this->settings->set('core', StorefrontOrigin::KEYS_SETTING, ['sha256' => $remaining]);
+            $this->audit->record('settings.storefront_key_revoked', 'setting', StorefrontOrigin::KEYS_SETTING, ['key_id' => $id]);
+        }));
+    }
+
+    private function withStorefrontKeyLock(callable $operation): void
+    {
+        try {
+            Cache::lock('vani:storefront-key:settings', 15)->block(5, $operation);
+        } catch (LockTimeoutException) {
+            throw ValidationException::withMessages(['values.'.StorefrontOrigin::KEYS_SETTING => __('extension::texts.settings_admin.storefront_keys_busy')]);
+        }
     }
 
     /** @param  array<string, mixed>  $changes */
@@ -279,7 +330,8 @@ final class SettingsAdmin
         $error = match (true) {
             $url === null && $mode === StorefrontOrigin::HEADLESS => 'storefront_url_required',
             $url !== null && ! StorefrontOrigin::validUrl($url) => 'storefront_url_invalid',
-            $url !== null && app()->isProduction() && parse_url($url, PHP_URL_SCHEME) !== 'https' => 'storefront_url_https',
+            $url !== null && app()->isProduction() && strtolower((string) parse_url($url, PHP_URL_SCHEME)) !== 'https' => 'storefront_url_https',
+            $url !== null && ! StorefrontOrigin::approvedUrl($url) => 'storefront_url_unapproved',
             default => null,
         };
         if ($error !== null) {

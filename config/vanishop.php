@@ -1,12 +1,14 @@
 <?php
 
+use Modules\Shared\Support\StorefrontKeys;
+
 $relativeToBase = fn (string $path): string => str_starts_with($path, '/') ? $path : base_path($path);
 
 return [
     /*
     | Phiên bản Core — plugin khai báo "requires.vanishop" dựa trên giá trị này (semver).
     */
-    'version' => '0.5.175',
+    'version' => '0.5.176',
 
     /*
     | Version API cho plugin (ADR-048) — tách khỏi version Core: chỉ tăng khi bề mặt trong plugin-api.snapshot đổi
@@ -84,8 +86,6 @@ return [
         'theme' => env('VANI_THEME', 'vani-base'),
         // Nguồn đơn storefront nhận qua header X-Vani-Source (báo cáo theo kênh); giá trị lạ → mục đầu tiên.
         'sources' => ['web', 'app', 'zalo'],
-        // Khoá bí mật của máy chủ storefront ngoài (vd. Next.js dựng trang phía server), phân tách dấu phẩy; khoá dưới 32 ký
-        // tự bị bỏ qua. Chỉ đổi hạn mức của `throttle:storefront-api` (`rate_limits.storefront_trusted`), không cấp quyền gì.
         // Chế độ storefront (0.5.164, G35): `native` (mặc định) = theme Blade phục vụ khách; `headless` = storefront ngoài
         // (Next.js…) phục vụ khách, mọi route web `storefront.*` (Core và trang plugin) trả 404. Admin, Storefront API,
         // Integration API, callback/IPN, webhook giữ nguyên. `headless` bắt buộc có `url` (vani:security:check, /health).
@@ -94,7 +94,10 @@ return [
         // `storefront.*` (API `url`, email, chuyển hướng sau thanh toán, sitemap…) dùng origin này với cùng đường dẫn
         // (storefront ngoài giữ sơ đồ URL của Blade). Trống = host của VaniShop.
         'url' => rtrim((string) env('VANI_STOREFRONT_URL', ''), '/') ?: null,
-        'trusted_keys' => array_values(array_filter(array_map('trim', explode(',', (string) env('VANI_STOREFRONT_KEYS', ''))), fn (string $key): bool => strlen($key) >= 32)),
+        'allowed_origins' => array_values(array_filter(array_map('trim', explode(',', (string) env('VANI_STOREFRONT_ALLOWED_ORIGINS', ''))))),
+        'viewer_proxies' => array_values(array_filter(array_map('trim', explode(',', (string) env('VANI_STOREFRONT_VIEWER_PROXIES', ''))))),
+        'trusted_read_routes' => array_values(array_filter(array_map('trim', explode(',', (string) env('VANI_STOREFRONT_TRUSTED_READ_ROUTES', ''))))),
+        'trusted_keys' => ['sha256' => StorefrontKeys::hashes((string) env('VANI_STOREFRONT_KEYS', ''))],
         // Cache trang công khai (ADR-051, storefront §5). `app` (mặc định): trang công khai render không phiên, HTML lưu
         // trong ứng dụng kèm tag dữ liệu, xoá theo lô mỗi phút; phần riêng của khách (giỏ, đăng nhập, thông báo) lấy bằng
         // JS qua GET /_vani/phien. `cdn`: như `app` + header cho CDN (s-maxage, danh sách tag). `off`: có phiên, không cache.

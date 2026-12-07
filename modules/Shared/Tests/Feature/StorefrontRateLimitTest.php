@@ -26,3 +26,21 @@ it('không khoá hoặc sai khoá: tính theo IP; khoá đúng: hạn mức riê
     $this->getJson('/api/storefront/v1/store', [RateLimits::STOREFRONT_KEY_HEADER => str_repeat('k', 32)])->assertStatus(429)
         ->assertJsonPath('error.code', 'http.429');
 });
+
+it('khóa máy chủ chỉ nâng hạn mức cho lượt đọc công khai không kèm token', function () {
+    $key = [RateLimits::STOREFRONT_KEY_HEADER => str_repeat('k', 32)];
+    $this->getJson('/api/storefront/v1/store', $key)->assertOk()->assertHeader('X-RateLimit-Limit', '4');
+    $this->getJson('/api/storefront/v1/store', $key + ['X-Vani-Cart-Token' => 'cart-token'])
+        ->assertOk()->assertHeader('X-RateLimit-Limit', '2');
+    $this->postJson('/api/storefront/v1/products/views', ['product_id' => 0], $key)
+        ->assertNoContent()->assertHeader('X-RateLimit-Limit', '2');
+});
+
+it('chỉ công nhận khóa qua HTTPS ở production', function () {
+    $this->app->instance('env', 'production');
+    $headers = [RateLimits::STOREFRONT_KEY_HEADER => str_repeat('k', 32)];
+
+    $this->getJson('/api/storefront/v1/store', $headers)->assertOk()->assertHeader('X-RateLimit-Limit', '2');
+    $this->withServerVariables(['HTTPS' => 'on'])
+        ->getJson('https://localhost/api/storefront/v1/store', $headers)->assertOk()->assertHeader('X-RateLimit-Limit', '4');
+});

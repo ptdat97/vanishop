@@ -64,7 +64,7 @@ Bắt đầu từ `.env.example`, đổi/thêm các giá trị sau. **Sau khi `c
 | `BACKUP_ARCHIVE_PASSWORD` | Chuỗi mạnh | File backup chứa dữ liệu khách |
 | `MAIL_*` | SMTP/dịch vụ email thật — hoặc để chủ shop tự đặt SMTP ở Admin → Cài đặt → Email gửi đi (ưu tiên hơn `.env`, có nút gửi thử) | Email đơn hàng, cảnh báo backup, cảnh báo vận hành |
 | `VANI_ALERT_EMAILS` | Email người trực, phân tách dấu phẩy | Nhận cảnh báo tự động (`vani:alerts:check`); trống = chỉ ghi log và hiện trên Tổng quan Admin |
-| Khóa máy chủ storefront (Admin → Cài đặt → Giao diện) | Khóa ngẫu nhiên từ 32 ký tự, phân tách bằng dấu phẩy nếu có nhiều khóa | Máy chủ storefront gửi `X-Vani-Storefront-Key` để dùng hạn mức `VANI_RATE_STOREFRONT_TRUSTED`. Admin mã hóa khóa bằng `APP_KEY` và chỉ quyền `settings.manage` được đổi khóa |
+| Khóa máy chủ storefront (Admin → Cài đặt → Giao diện) | Khóa ngẫu nhiên 64 ký tự hex | Dùng cho lượt đọc công khai từ máy chủ Next.js. Chỉ toàn quyền cài đặt thêm hoặc thu hồi. VaniShop lưu hash và thời điểm dùng gần nhất. |
 | URL storefront ngoài (Admin → Cài đặt → Giao diện) | Origin công khai dùng HTTPS nếu có storefront ngoài | Khi chọn Headless, dùng cho link trong API, email và chuyển hướng sau thanh toán |
 | Chế độ storefront (Admin → Cài đặt → Giao diện) | Blade (mặc định) hoặc Storefront ngoài (Headless) | Headless cần URL storefront ngoài. Các trang Blade trả 404. Admin, API và callback vẫn hoạt động |
 | `VANI_LOAD_TEST_IPS` | **Để trống** | Chỉ đặt trên staging khi load test (IP máy k6 bỏ qua rate limit); `vani:security:check` báo lỗi nếu còn ở production |
@@ -75,7 +75,13 @@ Bắt đầu từ `.env.example`, đổi/thêm các giá trị sau. **Sau khi `c
 
 Không đặt `VANI_OTP_LOG_SENDER=true` ở production (ghi OTP ra log).
 
-**Chuyển cấu hình storefront ngoài:** VaniShop dùng giá trị đã lưu ở Admin trước và đọc `VANI_STOREFRONT_URL`, `VANI_STOREFRONT_MODE`, `VANI_STOREFRONT_KEYS` làm mặc định cho các cài đặt chưa lưu. Sau khi lưu cả ba giá trị trong Admin, có thể bỏ chúng khỏi cấu hình môi trường của VaniShop. Chọn Blade để phục vụ khách trên VaniShop và giữ URL cùng khóa đã lưu cho lần chuyển sang Headless. Đổi chế độ và URL cần quyền chỉnh cài đặt Cửa hàng. Đổi khóa cần toàn quyền cài đặt. Máy chủ Next.js tiếp tục dùng khóa tương ứng trong cấu hình phía máy chủ.
+**Storefront ngoài.** Đặt danh sách origin HTTPS trong `VANI_STOREFRONT_ALLOWED_ORIGINS` trước khi bật Headless. Origin HTTPS đã cấu hình bằng `VANI_STOREFRONT_URL` cũng được duyệt cho luồng nâng cấp. Admin lưu giá trị ưu tiên cho mode/URL, nhưng Laravel chỉ sinh link ra origin đã duyệt trên production. Toàn quyền `settings.manage` có thể đổi mode, origin và quản lý khóa.
+
+- **Xoay khóa.** Tạo bằng `openssl rand -hex 32`, thêm khóa trong Admin, cấu hình cùng giá trị qua secret manager thành `VANISHOP_STOREFRONT_KEY`, deploy Next.js và xác nhận trường dùng gần nhất. Thu hồi khóa cũ trong Admin. Có thể dùng tối đa tám khóa đồng thời. Việc thu hồi khóa cuối giữ danh sách rỗng, kể cả khi môi trường còn cấu hình cũ.
+- **Nâng cấp.** Migration băm khóa trước đây lưu ở Admin. Next.js có thể tiếp tục gửi cùng giá trị trong lúc nâng cấp. Bỏ `VANI_STOREFRONT_KEYS` khi đã đưa các khóa cần giữ vào Admin. Nếu quay về phiên bản trước hỗ trợ hash, cấp lại khóa trong Admin bằng bí mật phía Next.js. Khóa từng xuất hiện trong chat hoặc log cần được thay mới.
+- **Phạm vi tin cậy.** Hạn mức khóa chỉ áp dụng cho route GET/HEAD công khai của Core. Muốn dùng cho route đọc công khai khác, khai báo từng tên route trong `VANI_STOREFRONT_TRUSTED_READ_ROUTES`. Dùng IP/CIDR cụ thể cho `VANI_TRUSTED_PROXIES` và giới hạn đường vào origin. Nếu tin định danh lượt xem do BFF gửi, khai báo thêm proxy dành riêng cho BFF trong `VANI_STOREFRONT_VIEWER_PROXIES`. Ingress của Next.js phải ghi đè header IP riêng trước khi bật `VANISHOP_TRUSTED_CLIENT_IP_HEADER`.
+- **Giám sát.** Kiểm tra `vani.storefront.server_key` trong Pulse theo nhóm `matched`, `invalid`, `missing`. Các nhóm chỉ thống kê luồng đọc đủ điều kiện. Dùng HTTPS giữa Next.js và VaniShop. Che `X-Vani-Storefront-Key` trong reverse proxy, APM và log request; đối chiếu bằng ID và thời điểm dùng trong Admin.
+
 
 **Nâng cấp cấu hình plugin:** các biến môi trường cấu hình plugin cũ không còn được đọc. Sau khi deploy bản này, nhập lại giá trị đang dùng trong Admin → Plugins trước khi bật/tiếp tục dùng plugin tương ứng. Giữ nguyên `APP_KEY` để giải mã các secret đã lưu.
 

@@ -95,7 +95,7 @@ return [
         'url' => 'External storefront URL',
         'url_help' => 'Used in Headless mode. Enter the scheme, hostname and optional port.',
         'keys' => 'Storefront server keys',
-        'keys_help' => 'Use at least 32 characters per key. Separate multiple keys with commas. The storefront server sends a key in X-Vani-Storefront-Key.',
+        'keys_help' => 'Add a random 64-digit hexadecimal key. Configure the same key as a server secret in Next.js.',
     ],
     'storefront_service_provider' => [
         'content_design' => 'Content & design',

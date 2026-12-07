@@ -185,7 +185,7 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
         $settings->define(new SettingDefinition(
             'core', StorefrontOrigin::KEYS_SETTING, 'storefront::texts.external_storefront.keys', 'secret',
             help: 'storefront::texts.external_storefront.keys_help',
-            rules: ['regex:/^[^,\s]{32,}(?:\h*,\h*[^,\s]{32,})*$/D'],
+            rules: ['regex:/^[0-9a-fA-F]{64}$/D'],
             group: SettingGroup::Appearance,
         ));
         $settings->define(new SettingDefinition(

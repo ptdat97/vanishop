@@ -6,6 +6,9 @@ namespace Modules\Shared\Http;
 
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
+use Modules\Shared\Contracts\Metrics;
+use Modules\Shared\Support\StorefrontKeys;
 use Modules\Shared\Support\StorefrontOrigin;
 
 /**
@@ -27,31 +30,55 @@ final class RateLimits
 
     public const string STOREFRONT_KEY_HEADER = 'X-Vani-Storefront-Key';
 
-    /**
-     * Hạn mức chung của Storefront API (0.5.162, G23). Request có header `X-Vani-Storefront-Key` khớp
-     * cài đặt khoá máy chủ storefront dùng hạn mức riêng theo khoá; không có/sai khoá → theo IP. Máy chủ storefront chỉ
-     * gửi khoá với request của chính nó (dựng trang phía server, dữ liệu cache chung); request thay mặt khách (chuyển IP
-     * khách qua proxy tin cậy) không gửi khoá để vẫn tính theo IP khách.
-     */
+    private const array PUBLIC_READS = [
+        'api.storefront.v1.search.suggestions',
+        'api.storefront.v1.address.provinces',
+        'api.storefront.v1.address.wards',
+        'api.storefront.v1.auth.social.index',
+    ];
+
     public static function storefront(Request $request, int $maxAttempts, int $trustedMaxAttempts): Limit
     {
-        $trusted = self::trustedStorefrontKey($request);
+        $trusted = null;
+        if (self::publicRead($request)) {
+            $trusted = self::trustedStorefrontKey($request);
+            $state = $trusted !== null ? 'matched' : ($request->headers->has(self::STOREFRONT_KEY_HEADER) ? 'invalid' : 'missing');
+            app(Metrics::class)->increment('storefront.server_key', key: $state);
+            if ($trusted !== null) {
+                StorefrontKeys::recordUse($trusted);
+            }
+        }
 
         return $trusted === null
             ? self::perMinuteByIp($request, $maxAttempts)
-            : Limit::perMinute($trustedMaxAttempts)->by('storefront-key:'.hash('sha256', $trusted));
+            : Limit::perMinute($trustedMaxAttempts)->by('storefront-key:'.$trusted);
     }
 
-    /** Khoá `X-Vani-Storefront-Key` của request nếu khớp cài đặt khoá máy chủ storefront, ngược lại null. */
-    public static function trustedStorefrontKey(Request $request): ?string
+    private static function publicRead(Request $request): bool
     {
-        $key = (string) $request->header(self::STOREFRONT_KEY_HEADER, '');
-        if ($key === '') {
+        $route = $request->route();
+
+        return in_array($request->method(), ['GET', 'HEAD'], true)
+            && (! app()->isProduction() || $request->isSecure())
+            && $route instanceof Route
+            && ! $request->headers->has('Authorization')
+            && ! $request->headers->has('X-Vani-Cart-Token')
+            && ! $request->headers->has('X-Vani-Order-Token')
+            && ! $request->cookies->has((string) config('session.cookie'))
+            && (in_array('vani.api-cache', $route->gatherMiddleware(), true) || in_array($route->getName(), [...self::PUBLIC_READS, ...(array) config('vanishop.storefront.trusted_read_routes', [])], true));
+    }
+
+    /** Digest of the matching server key. */
+    private static function trustedStorefrontKey(Request $request): ?string
+    {
+        $key = $request->header(self::STOREFRONT_KEY_HEADER);
+        if (! is_string($key) || strlen($key) < 32 || strlen($key) > 2048) {
             return null;
         }
 
-        foreach ((array) StorefrontOrigin::trustedKeys() as $trusted) {
-            if (is_string($trusted) && hash_equals($trusted, $key)) {
+        $digest = hash('sha256', $key);
+        foreach (StorefrontOrigin::trustedKeyHashes() as $trusted) {
+            if (hash_equals($trusted, $digest)) {
                 return $trusted;
             }
         }

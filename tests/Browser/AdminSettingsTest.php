@@ -74,3 +74,22 @@ it('chọn nhiều plugin rồi cài, kích hoạt, tắt và gỡ từ cùng m�
     $this->assertDatabaseMissing('plugins', ['id' => 'vani.wishlist']);
     $this->assertDatabaseMissing('plugins', ['id' => 'vani.size-chart']);
 });
+
+it('thêm và thu hồi khóa storefront trong Admin mà không hiện lại giá trị', function () {
+    $key = bin2hex(random_bytes(32));
+    $id = substr(hash('sha256', $key), 0, 24);
+    $input = '[data-setting="storefront_trusted_keys"] input[type="password"]';
+    $page = visit('/admin/settings/appearance')
+        ->fill($input, $key)
+        ->click('form button[type="submit"]')
+        ->assertSeeIn('[data-storefront-keys]', $id)
+        ->assertDontSee($key);
+
+    expect($page->script("document.querySelector('{$input}').value"))->toBe('');
+
+    $page->click('[data-storefront-keys] button')
+        ->assertSeeIn('[role="alertdialog"]', $id)
+        ->click('[role="alertdialog"] button[type="submit"]')
+        ->assertMissing('[data-storefront-keys]')
+        ->assertNoJavaScriptErrors();
+});

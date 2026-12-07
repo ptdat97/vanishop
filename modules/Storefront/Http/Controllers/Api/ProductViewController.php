@@ -8,13 +8,12 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Modules\Catalog\Contracts\ProductViewStatistics;
 use Modules\Customer\Contracts\CustomerSessions;
-use Modules\Shared\Http\RateLimits;
+use Symfony\Component\HttpFoundation\IpUtils;
 
 /**
  * Storefront API `POST /products/views` (ADR-044, thay `/_vani/xem`): beacon lượt xem PDP (§3.5-2), JS gửi sau khi trang
  * tải (trang cache CDN được, không ghi DB lúc render). Lọc trùng theo mã ngẫu nhiên của trình duyệt (`viewer_id`), phiên hoặc
- * IP + trình duyệt. `viewer_id` chỉ được tin khi gửi cùng nguồn (có phiên), qua proxy trong `VANI_TRUSTED_PROXIES` hoặc kèm
- * `X-Vani-Storefront-Key` tin cậy — BFF của storefront headless (0.5.170, G18). Miễn CSRF — chỉ cộng lượt xem, đã lọc
+ * IP + trình duyệt. `viewer_id` chỉ được tin khi gửi cùng nguồn (có phiên), qua proxy dành riêng cho BFF có trong cả hai danh sách proxy tin cậy. Miễn CSRF — chỉ cộng lượt xem, đã lọc
  * trùng. Luôn 204.
  */
 final class ProductViewController
@@ -24,7 +23,8 @@ final class ProductViewController
         $productId = (int) $request->input('product_id');
         if ($productId > 0) {
             $viewerId = $request->input('viewer_id');
-            $trustedSender = $request->hasSession() || $request->isFromTrustedProxy() || RateLimits::trustedStorefrontKey($request) !== null;
+            $trustedSender = $request->hasSession() || ($request->isFromTrustedProxy()
+                && IpUtils::checkIp((string) $request->server('REMOTE_ADDR'), (array) config('vanishop.storefront.viewer_proxies', [])));
             $viewer = match (true) {
                 $trustedSender && is_string($viewerId) && preg_match('/\A[a-f0-9]{32}\z/', $viewerId) === 1 => 'browser:'.$viewerId,
                 $request->hasSession() && $request->cookies->has((string) config('session.cookie')) => 'session:'.$request->session()->getId(),

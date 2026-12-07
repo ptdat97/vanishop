@@ -76,6 +76,14 @@ final class SettingsController
         return back()->with('success', __('extension::texts.settings_controller.settings_saved'));
     }
 
+    public function revokeStorefrontKey(string $id): RedirectResponse
+    {
+        Gate::authorize(SettingPermissions::ALL);
+        $this->admin->revokeStorefrontKey($id);
+
+        return back()->with('success', __('extension::texts.settings_controller.settings_saved'));
+    }
+
     private function authorizedGroup(string $group): SettingGroup
     {
         $current = SettingGroup::tryFrom($group) ?? abort(404);

@@ -58,7 +58,7 @@ it('beacon cùng IP phân biệt trình duyệt và chỉ tin viewer_id gửi c�
     expect(app(ProductViewStatistics::class)->counts([$this->product->id]))->toBe([$this->product->id => 3]);
 });
 
-it('beacon qua BFF headless: tin viewer_id khi đến từ proxy tin cậy hoặc có storefront key tin cậy (G18)', function () {
+it('beacon headless chỉ tin viewer_id từ proxy dành riêng cho BFF', function () {
     $url = '/api/storefront/v1/products/views';
     $count = function (): int {
         $this->artisan('vani:catalog:flush-views')->assertSuccessful();
@@ -73,16 +73,20 @@ it('beacon qua BFF headless: tin viewer_id khi đến từ proxy tin cậy hoặ
     expect($count())->toBe(1); // proxy chưa tin cậy: gộp theo IP + trình duyệt
 
     AppServiceProvider::trustProxies('10.0.0.0/8');
+    $send(str_repeat('b', 32));
+    $send(str_repeat('c', 32));
+    expect($count())->toBe(2); // proxy chung không cấp quyền tin viewer_id
+    config(['vanishop.storefront.viewer_proxies' => ['10.0.0.0/8']]);
     $send(str_repeat('c', 32));
     $send(str_repeat('d', 32));
     $send(str_repeat('d', 32));
-    expect($count())->toBe(3);
+    expect($count())->toBe(4);
     TrustProxies::flushState();
 
-    config(['vanishop.storefront.trusted_keys' => ['next-key']]);
-    $send(str_repeat('e', 32), headers: ['X-Vani-Storefront-Key' => 'next-key']);
+    config(['vanishop.storefront.trusted_keys' => [str_repeat('k', 32)]]);
+    $send(str_repeat('e', 32), headers: ['X-Vani-Storefront-Key' => str_repeat('k', 32)]);
     $send(str_repeat('f', 32), headers: ['X-Vani-Storefront-Key' => 'wrong']);
-    expect($count())->toBe(4); // khoá sai → theo IP + trình duyệt, đã đếm ở lượt đầu
+    expect($count())->toBe(4); // khóa SSR không cho phép gửi viewer_id
 });
 
 it('HTML cache CDN dùng chung và beacon cùng nguồn vẫn nhận khách từ phiên đăng nhập', function () {

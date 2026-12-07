@@ -1,11 +1,17 @@
 <script setup lang="ts">
 import RichTextField from '@admin/Components/RichTextField.vue';
 import { t } from '@admin/i18n';
+import { confirmAction } from '@admin/confirm';
+import { useDateTime } from '@admin/datetime';
+import { router } from '@inertiajs/vue3';
+import { ref } from 'vue';
 import { useAdminForm } from '@admin/forms';
 import MediaField from '@admin/Components/Media/MediaField.vue';
 import Select from '@admin/Components/Select.vue';
 import { labelOptions } from '@admin/options';
-import { inputClass, primaryButton } from '@admin/styles';
+import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
+
+type StorefrontKey = { id: string; last_used_at: string | null; revoke_url: string };
 
 export type SettingField = {
     key: string;
@@ -16,7 +22,7 @@ export type SettingField = {
     is_set: boolean;
     value: unknown;
     effective: unknown;
-    /** false: ô bí mật, người dùng không có toàn quyền cài đặt (settings.manage). */
+    storefront_keys?: StorefrontKey[];
     editable?: boolean;
 };
 
@@ -28,6 +34,8 @@ const toInput = (field: SettingField): string => {
     if (field.type === 'bool') return field.value ? '1' : '0';
     return String(field.value);
 };
+const formatDate = useDateTime();
+const revoking = ref(false);
 const { form, save } = useAdminForm({
     namespace: props.namespace,
     values: Object.fromEntries(props.fields.map((field) => [field.key, toInput(field)])) as Record<string, string>,
@@ -43,7 +51,27 @@ function effectiveLabel(field: SettingField): string {
 }
 
 function submit(): void {
-    save('put', props.action);
+    const keys = props.fields.filter((field) => field.type === 'secret').map((field) => field.key);
+    form.transform((data) => ({
+        ...data,
+        values: Object.fromEntries(props.fields.filter((field) => field.editable !== false).map((field) => [field.key, data.values[field.key]])),
+    }));
+    const clearSecrets = (): void => {
+        for (const key of keys) form.values[key] = '';
+    };
+    save('put', props.action, { onSuccess: clearSecrets, onFinish: clearSecrets });
+}
+
+async function revoke(key: StorefrontKey): Promise<void> {
+    if (revoking.value || form.processing) return;
+    if (await confirmAction({
+        title: t('extension::admin.settings_form.storefront_key_confirm', { id: key.id }),
+        confirmLabel: t('extension::admin.settings_form.storefront_key_revoke'),
+        tone: 'danger',
+    }) === false) return;
+
+    revoking.value = true;
+    router.delete(key.revoke_url, { preserveScroll: true, onFinish: () => (revoking.value = false) });
 }
 </script>
 
@@ -64,6 +92,7 @@ function submit(): void {
                     v-if="field.type === 'select' || field.type === 'bool'"
                     v-model="form.values[field.key]"
                     :options="field.type === 'bool' ? booleanOptions : labelOptions(field.options)"
+                    :disabled="field.editable === false"
                     :empty-label="t('extension::admin.settings_form.default')"
                     :aria-label="field.label"
                 />
@@ -81,12 +110,19 @@ function submit(): void {
                     :class="inputClass"
                     :aria-label="field.label"
                     :disabled="field.editable === false"
-                    :placeholder="field.type === 'secret' ? (field.is_set ? t('extension::admin.settings_form.set_leave_empty_keep') : t('extension::admin.settings_form.not_set')) : t('extension::admin.settings_form.default')"
+                    :placeholder="field.type === 'secret' ? (field.storefront_keys ? t('extension::admin.settings_form.storefront_key_add') : field.is_set ? t('extension::admin.settings_form.set_leave_empty_keep') : t('extension::admin.settings_form.not_set')) : t('extension::admin.settings_form.default')"
                     autocomplete="off"
                 />
                 <p v-if="field.editable === false" class="text-xs text-slate-500" data-setting-locked>{{ t('extension::admin.settings_form.secret_needs_permission') }}</p>
                 <p v-if="form.errors[`values.${field.key}`]" class="text-xs text-red-600">{{ form.errors[`values.${field.key}`] }}</p>
             </div>
+            <ul v-if="field.storefront_keys?.length" class="space-y-2" data-storefront-keys>
+                <li v-for="key in field.storefront_keys" :key="key.id" class="flex flex-wrap items-center gap-2">
+                    <code>{{ key.id }}</code>
+                    <span class="text-xs text-slate-500">{{ key.last_used_at ? t('extension::admin.settings_form.storefront_key_used', { time: formatDate(key.last_used_at) }) : t('extension::admin.settings_form.storefront_key_no_usage') }}</span>
+                    <button type="button" :class="secondaryButton" :disabled="revoking || form.processing" @click="revoke(key)">{{ t('extension::admin.settings_form.storefront_key_revoke') }}</button>
+                </li>
+            </ul>
             <div v-if="field.type !== 'secret' && field.type !== 'rich_text'" class="text-xs text-slate-500">
                 {{ t('extension::admin.settings_form.effective') }} <strong>{{ effectiveLabel(field) }}</strong>
             </div>

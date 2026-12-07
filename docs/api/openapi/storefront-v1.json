@@ -689,7 +689,7 @@
                         "$ref": "#/components/responses/RateLimited"
                     }
                 },
-                "description": "Miễn CSRF. viewer_id (32 ký tự hex ngẫu nhiên) dùng để lọc trùng khi gửi cùng nguồn, qua proxy trong VANI_TRUSTED_PROXIES hoặc kèm X-Vani-Storefront-Key tin cậy (BFF của storefront headless, 0.5.170). Dự phòng dùng phiên hoặc IP và trình duyệt.",
+                "description": "Miễn CSRF. viewer_id (32 ký tự hex ngẫu nhiên) dùng để lọc trùng khi gửi cùng nguồn có phiên hoặc qua proxy dành riêng cho BFF được khai báo trong VANI_TRUSTED_PROXIES và VANI_STOREFRONT_VIEWER_PROXIES. Dự phòng dùng phiên hoặc IP và trình duyệt.",
                 "security": [
                     {},
                     {

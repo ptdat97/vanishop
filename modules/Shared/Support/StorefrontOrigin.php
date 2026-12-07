@@ -36,7 +36,9 @@ final class StorefrontOrigin
             return null;
         }
 
-        return self::configuredUrl();
+        $url = self::configuredUrl();
+
+        return $url !== null && self::approvedUrl($url) ? $url : null;
     }
 
     public static function configuredUrl(): ?string
@@ -52,11 +54,9 @@ final class StorefrontOrigin
     }
 
     /** @return list<string> */
-    public static function trustedKeys(): array
+    public static function trustedKeyHashes(): array
     {
-        $keys = self::setting(self::KEYS_SETTING, config('vanishop.storefront.trusted_keys', []));
-
-        return is_string($keys) ? array_map('trim', explode(',', $keys)) : (array) $keys;
+        return StorefrontKeys::hashes(self::setting(self::KEYS_SETTING, config('vanishop.storefront.trusted_keys', [])));
     }
 
     public static function validUrl(string $url): bool
@@ -71,6 +71,25 @@ final class StorefrontOrigin
             && ! isset($parts['user']) && ! isset($parts['pass'])
             && ! isset($parts['query']) && ! isset($parts['fragment'])
             && trim($parts['path'] ?? '', '/') === '';
+    }
+
+    public static function approvedUrl(string $url): bool
+    {
+        if (! self::validUrl($url)) {
+            return false;
+        }
+        if (! app()->isProduction()) {
+            return true;
+        }
+
+        $origin = strtolower(rtrim($url, '/'));
+        $approved = array_map(fn (string $value): string => strtolower(rtrim($value, '/')), (array) config('vanishop.storefront.allowed_origins', []));
+        $legacy = config('vanishop.storefront.url');
+        if (is_string($legacy)) {
+            $approved[] = strtolower(rtrim($legacy, '/'));
+        }
+
+        return str_starts_with($origin, 'https://') && in_array($origin, $approved, true);
     }
 
     private static function setting(string $key, mixed $default): mixed
@@ -111,6 +130,7 @@ final class StorefrontOrigin
             'mode_invalid' => ! in_array(self::mode(), [self::NATIVE, self::HEADLESS], true),
             'url_missing' => self::headless() && $url === null,
             'url_invalid' => $url !== null && ! self::validUrl($url),
+            'url_unapproved' => $url !== null && self::validUrl($url) && ! self::approvedUrl($url),
         ]));
     }
 }

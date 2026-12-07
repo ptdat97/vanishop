@@ -6,6 +6,11 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.176 — 2026-12-07 · Extension API 1.75.0
+
+- Cài đặt storefront ngoài yêu cầu toàn quyền cài đặt để đổi origin hoặc chế độ. Production chỉ sinh link storefront ngoài tới origin HTTPS đã duyệt.
+- Admin thêm và thu hồi từng khóa storefront, lưu digest SHA-256 và hiển thị lần dùng gần nhất. Khóa chỉ tăng hạn mức cho luồng đọc công khai. Beacon dùng danh sách proxy BFF chuyên dụng để xác minh nguồn định danh trình duyệt.
+
 ## 0.5.175 — 2026-12-06 · Extension API 1.75.0
 
 - Admin dùng `RichTextField` cho nội dung Catalog, CMS, Lookbook và Builder. Core cung cấp `RichText` và registry `RichTextEditor`. Plugin mặc định `vani.tiptap-editor` cung cấp editor Vue và tích hợp Thư viện ảnh.

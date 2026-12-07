@@ -26,6 +26,7 @@ final class SecurityCheckCommand extends Command
     private const array STOREFRONT_PROBLEMS = [
         'mode_invalid' => 'Chế độ storefront phải là native hoặc headless (Admin → Cài đặt → Giao diện)',
         'url_missing' => 'Chế độ Headless cần VANI_STOREFRONT_URL hoặc URL storefront ngoài trong Admin → Cài đặt → Giao diện',
+        'url_unapproved' => 'VANI_STOREFRONT_URL phải là https:// và thuộc origin đã duyệt trong VANI_STOREFRONT_ALLOWED_ORIGINS hoặc cấu hình môi trường hiện có',
         'url_invalid' => 'URL storefront ngoài không phải origin HTTP/HTTPS hợp lệ (Admin → Cài đặt → Giao diện)',
     ];
 
@@ -72,9 +73,9 @@ final class SecurityCheckCommand extends Command
             ['warning', 'VANI_ADMIN_IP_ALLOWLIST trống — mọi IP vào được trang đăng nhập Admin', (array) config('vanishop.admin.ip_allowlist') === []],
             ['warning', 'VANI_HEALTH_TOKEN trống — /health không trả chi tiết cho giám sát', (string) config('vanishop.health.token') === ''],
             ['warning', 'VANI_TRUSTED_PROXIES trống — sau LB/CDN, IP khách và HTTPS sẽ sai', trim((string) config('vanishop.trusted_proxies')) === ''],
+            ['warning', 'VANI_TRUSTED_PROXIES=* chỉ an toàn khi origin không nhận lưu lượng trực tiếp và proxy ghi đè X-Forwarded-*', trim((string) config('vanishop.trusted_proxies')) === '*'],
             // Storefront ngoài (G35/G36): headless thiếu URL → link trong email/API/thanh toán trỏ về Blade đã tắt.
             ...array_map(fn (string $problem): array => ['error', self::STOREFRONT_PROBLEMS[$problem], true], StorefrontOrigin::problems()),
-            ['error', 'VANI_STOREFRONT_URL phải là https://, kể cả khi đặt URL storefront ngoài trong Admin', StorefrontOrigin::url() !== null && ! str_starts_with((string) StorefrontOrigin::url(), 'https://')],
             ...$this->storeChecks(),
             ['warning', 'Backup chỉ lưu trên disk local — đặt VANI_BACKUP_DISKS=s3_backup (bucket riêng, khác vùng)', array_diff((array) config('backup.backup.destination.disks'), ['local']) === []],
             ['warning', 'VANI_ALERT_EMAILS trống — cảnh báo tự động chỉ ghi log', (array) config('vanishop.alerts.mail_to') === []],

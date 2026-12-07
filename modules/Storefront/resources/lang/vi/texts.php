@@ -95,7 +95,7 @@ return [
         'url' => 'URL storefront ngoài',
         'url_help' => 'Dùng khi chọn Headless. Nhập giao thức, tên miền và cổng nếu có.',
         'keys' => 'Khóa máy chủ storefront',
-        'keys_help' => 'Mỗi khóa có ít nhất 32 ký tự. Phân tách nhiều khóa bằng dấu phẩy. Máy chủ storefront gửi khóa qua X-Vani-Storefront-Key.',
+        'keys_help' => 'Thêm khóa ngẫu nhiên gồm 64 ký tự hexadecimal. Cấu hình cùng khóa đó dưới dạng bí mật máy chủ ở Next.js.',
     ],
     'storefront_service_provider' => [
         'content_design' => 'Nội dung & giao diện',
