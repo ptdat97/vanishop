@@ -120,6 +120,26 @@ it('lô xoá lỗi giữa chừng (plugin CDN lỗi): tag còn trong hàng đợ
     $this->get($this->product)->assertHeader('X-Vani-Cache', 'MISS');
 });
 
+it('giữ lượt xoá mới của cùng một tag khi lô đang chạy', function () {
+    $invalidator = app(BatchedPageCacheInvalidator::class);
+    $tag = 'product:'.$this->s->product_id;
+    $invalidator->invalidate($tag, 'menu:footer');
+    $batches = [];
+    Event::listen(PageCacheTagsInvalidated::class, function (PageCacheTagsInvalidated $event) use ($invalidator, $tag, &$batches): void {
+        $batches[] = $event->tags;
+        if (count($batches) === 1) {
+            $invalidator->invalidate($tag);
+            $invalidator->flushBuffer();
+        }
+    });
+
+    expect($invalidator->process())->toBe(2);
+    expect($invalidator->pending())->toBe([$tag]);
+    expect($invalidator->process())->toBe(1);
+    expect($batches)->toBe([[$tag, 'menu:footer'], [$tag]]);
+    expect($invalidator->pending())->toBeEmpty();
+});
+
 it('sản phẩm hẹn giờ hiện: trang thương hiệu hết hạn đúng lúc sản phẩm hiện', function () {
     [$variant] = P::variants(T::product($this->brand->id, ['name' => 'Áo hẹn giờ', 'slug' => 'ao-hen-gio', 'published_from' => now()->addMinutes(10)->toDateTimeImmutable()]), ['S']);
     P::priceList(['code' => 'base-hen-gio'], [$variant->id => [150_000]]);

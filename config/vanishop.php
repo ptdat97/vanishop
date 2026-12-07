@@ -8,7 +8,7 @@ return [
     /*
     | Phiên bản Core — plugin khai báo "requires.vanishop" dựa trên giá trị này (semver).
     */
-    'version' => '0.5.177',
+    'version' => '0.5.178',
 
     /*
     | Version API cho plugin (ADR-048) — tách khỏi version Core: chỉ tăng khi bề mặt trong plugin-api.snapshot đổi
@@ -94,6 +94,8 @@ return [
         // `storefront.*` (API `url`, email, chuyển hướng sau thanh toán, sitemap…) dùng origin này với cùng đường dẫn
         // (storefront ngoài giữ sơ đồ URL của Blade). Trống = host của VaniShop.
         'url' => rtrim((string) env('VANI_STOREFRONT_URL', ''), '/') ?: null,
+        'revalidate_url' => env('VANI_STOREFRONT_REVALIDATE_URL'),
+        'revalidate_secret' => env('VANI_STOREFRONT_REVALIDATE_SECRET'),
         'allowed_origins' => array_values(array_filter(array_map('trim', explode(',', (string) env('VANI_STOREFRONT_ALLOWED_ORIGINS', ''))))),
         'viewer_proxies' => array_values(array_filter(array_map('trim', explode(',', (string) env('VANI_STOREFRONT_VIEWER_PROXIES', ''))))),
         'trusted_read_routes' => array_values(array_filter(array_map('trim', explode(',', (string) env('VANI_STOREFRONT_TRUSTED_READ_ROUTES', ''))))),

@@ -11,6 +11,7 @@ use Modules\Extension\Application\PendingMigrations;
 use Modules\Notification\Application\Mail\MailSettings;
 use Modules\Shared\Support\ResilientRedisStore;
 use Modules\Shared\Support\StorefrontOrigin;
+use Modules\Storefront\Application\Headless\DeliverCacheInvalidation;
 use Throwable;
 
 /**
@@ -76,6 +77,8 @@ final class SecurityCheckCommand extends Command
             ['warning', 'VANI_TRUSTED_PROXIES=* chỉ an toàn khi origin không nhận lưu lượng trực tiếp và proxy ghi đè X-Forwarded-*', trim((string) config('vanishop.trusted_proxies')) === '*'],
             // Storefront ngoài (G35/G36): headless thiếu URL → link trong email/API/thanh toán trỏ về Blade đã tắt.
             ...array_map(fn (string $problem): array => ['error', self::STOREFRONT_PROBLEMS[$problem], true], StorefrontOrigin::problems()),
+            ['error', 'Webhook đồng bộ cache storefront cần URL HTTPS hợp lệ và bí mật HMAC riêng từ 32 ký tự',
+                (filled(config('vanishop.storefront.revalidate_url')) || filled(config('vanishop.storefront.revalidate_secret'))) && ! DeliverCacheInvalidation::configured()],
             ...$this->storeChecks(),
             ['warning', 'Backup chỉ lưu trên disk local — đặt VANI_BACKUP_DISKS=s3_backup (bucket riêng, khác vùng)', array_diff((array) config('backup.backup.destination.disks'), ['local']) === []],
             ['warning', 'VANI_ALERT_EMAILS trống — cảnh báo tự động chỉ ghi log', (array) config('vanishop.alerts.mail_to') === []],

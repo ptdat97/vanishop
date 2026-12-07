@@ -160,3 +160,15 @@ it('tra cứu đơn bằng mã + SĐT; sai thì báo không tìm thấy', functi
     $this->post('/tra-cuu-don', ['number' => strtolower($order->number), 'phone' => '0912 345 678'])->assertOk()->assertSee($order->number)->assertSee('330.000 ₫')->assertSee('TRACK-ORDER:'.$order->number);
     $this->post('/tra-cuu-don', ['number' => $order->number, 'phone' => '0900000000'])->assertOk()->assertSee('Không tìm thấy đơn');
 });
+
+it('email đặt lại mật khẩu từ Storefront API mở đúng origin Headless', function () {
+    config([
+        'vanishop.storefront.mode' => 'headless',
+        'vanishop.storefront.url' => 'https://shop.example.test',
+        'vanishop.customer.email_auth.reset_url' => null,
+    ]);
+    $customer = H::account();
+    $this->postJson('/api/storefront/v1/auth/password/forgot', ['email' => $customer->email])->assertSuccessful();
+
+    expect(H::mailedLink($customer->email))->toStartWith('https://shop.example.test/tai-khoan/dat-lai-mat-khau/');
+});

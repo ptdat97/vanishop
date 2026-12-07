@@ -87,11 +87,11 @@ final class BatchedPageCacheInvalidator implements PageCacheInvalidator
     {
         $this->flushBuffer();
         $store = DurableCache::store();
-        $pending = array_map('strval', array_keys((array) $store->get(self::PENDING_KEY, [])));
-        $this->apply($pending);
+        $pending = (array) $store->get(self::PENDING_KEY, []);
+        $this->apply(array_map('strval', array_keys($pending)));
         if ($pending !== []) {
             CacheLocks::lock($store, self::PENDING_LOCK, 10)->block(5, function () use ($store, $pending): void {
-                $remaining = array_diff_key((array) $store->get(self::PENDING_KEY, []), array_flip($pending));
+                $remaining = array_diff_assoc((array) $store->get(self::PENDING_KEY, []), $pending);
                 $remaining === [] ? $store->forget(self::PENDING_KEY) : $store->put(self::PENDING_KEY, $remaining, self::PENDING_TTL_SECONDS);
             });
         }
@@ -157,7 +157,9 @@ final class BatchedPageCacheInvalidator implements PageCacheInvalidator
             $store = DurableCache::store();
             CacheLocks::lock($store, self::PENDING_LOCK, 10)->block(5, function () use ($store, $tags): void {
                 $pending = (array) $store->get(self::PENDING_KEY, []);
-                $store->put(self::PENDING_KEY, $pending + array_fill_keys($tags, true), self::PENDING_TTL_SECONDS);
+                // Mỗi lượt ghi có phiên bản riêng để lô đang chạy không xoá lượt mới của cùng một tag.
+                $version = bin2hex(random_bytes(16));
+                $store->put(self::PENDING_KEY, array_replace($pending, array_fill_keys($tags, $version)), self::PENDING_TTL_SECONDS);
             });
         } catch (Throwable $exception) {
             report($exception);

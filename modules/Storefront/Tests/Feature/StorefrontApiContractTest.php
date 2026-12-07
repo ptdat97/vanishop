@@ -155,6 +155,13 @@ function assertStorefrontContract(TestResponse $response, string $path, string $
     storefrontContractSeen(strtoupper($method).' '.$path);
     $schema = storefrontResponseSchema($path, $method, $response->status());
     if ($schema === null) {
+        $mediaType = explode(';', (string) $response->headers->get('Content-Type'), 2)[0];
+        $declared = storefrontOpenApi()['paths'][$path][strtolower($method)]['responses'][(string) $response->status()]['content'][$mediaType]['schema']['type'] ?? null;
+        if ($declared === 'string') {
+            expect($response->getContent())->toBeString()->not->toBeEmpty();
+
+            return $response;
+        }
         expect($response->getContent())->toBe('', "{$method} {$path} {$response->status()}: OpenAPI khai báo không có nội dung");
 
         return $response;
@@ -303,6 +310,8 @@ it('thao tác tạo tài nguyên khai báo header Idempotency-Key bắt buộc',
 it('khách vãng lai: vỏ trang, catalog, địa chỉ, giỏ, checkout, đơn, thanh toán khớp schema', function () {
     $get = fn (string $uri, string $path, array $headers = []): TestResponse => assertStorefrontContract($this->getJson($this->api.$uri, $headers)->assertSuccessful(), $path, 'GET');
 
+    $get('/robots', '/robots')->assertHeader('Content-Type', 'text/plain; charset=UTF-8');
+    $get('/sitemap', '/sitemap')->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
     $get('/store', '/store');
     $get('/store/theme-settings/schema', '/store/theme-settings/schema');
     $get('/menus/header', '/menus/{location}');

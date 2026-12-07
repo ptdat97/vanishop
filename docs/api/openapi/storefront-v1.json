@@ -37,6 +37,74 @@
         }
     ],
     "paths": {
+        "/robots": {
+            "get": {
+                "operationId": "storefrontRobots",
+                "summary": "Quy tắc robots.txt của storefront",
+                "tags": ["Cửa hàng"],
+                "security": [],
+                "parameters": [
+                    { "$ref": "#/components/parameters/Locale" },
+                    { "$ref": "#/components/parameters/Source" }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Quy tắc crawler và URL sitemap trên origin công khai của storefront.",
+                        "content": {
+                            "text/plain": {
+                                "schema": { "type": "string" }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    }
+                }
+            }
+        },
+        "/sitemap": {
+            "get": {
+                "operationId": "storefrontSitemap",
+                "summary": "Sitemap công khai hoặc một phần của sitemap index",
+                "tags": ["Cửa hàng"],
+                "security": [],
+                "parameters": [
+                    { "$ref": "#/components/parameters/Locale" },
+                    { "$ref": "#/components/parameters/Source" },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Số phần trong sitemap index. Bỏ trống để lấy sitemap chính.",
+                        "schema": { "type": "integer", "minimum": 1 }
+                    },
+                    {
+                        "name": "default_locale_only",
+                        "in": "query",
+                        "description": "Gửi 1 để công bố ngôn ngữ mặc định, bỏ trống để lấy mọi ngôn ngữ.",
+                        "schema": { "type": "integer", "enum": [0, 1], "default": 0 }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Tài liệu XML dùng chung với Blade.",
+                        "content": {
+                            "application/xml": {
+                                "schema": { "type": "string" }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    }
+                }
+            }
+        },
         "/store": {
             "get": {
                 "tags": ["Cửa hàng"],

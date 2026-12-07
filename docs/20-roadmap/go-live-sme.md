@@ -99,6 +99,7 @@ Mỗi kịch bản lưu mã đơn và đối chiếu sổ (ma trận nghiệm th
 
 - [ ] Giai đoạn 0–4 xong; G1–G4 ✅ (còn G2 — nhập dữ liệu).
 - [ ] Bảy kịch bản giai đoạn 3 đạt trên staging, có mã đơn và đối chiếu sổ.
+- [ ] Nếu mở bán bằng Next.js, nghiệm thu làm mới cache sau khi sửa nội dung, sitemap/robots trên origin chính thức và đích link email đã cấu hình. Xem [runbook storefront headless](../18-operations/production.md#cache-và-seo-của-storefront-headless).
 - [ ] Backup khôi phục được trên môi trường tách biệt; có người nhận cảnh báo.
 - [ ] Pháp lý và nội dung chính sách đã duyệt.
 

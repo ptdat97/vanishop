@@ -6,6 +6,11 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.178 — 2026-12-07 · Extension API 1.75.0
+
+- Storefront API thêm `GET /robots` và `GET /sitemap`, trả văn bản/XML dùng chung với Blade. Sitemap có tham số `page` và `default_locale_only` cho client chỉ hỗ trợ một ngôn ngữ.
+- Khi cấu hình webhook headless, cache Laravel phát tag qua job có chữ ký HMAC sau khi ghi dữ liệu. Next.js làm mới nhóm dữ liệu liên quan; TTL tiếp tục dự phòng khi webhook lỗi hoặc chưa cấu hình.
+
 ## 0.5.177 — 2026-12-07 · Extension API 1.75.0
 
 - Thẻ sản phẩm trả thêm `hover_image` tùy chọn. Ảnh thứ hai chọn từ ảnh chung trước, rồi tới ảnh SKU đang bán. Theme dùng ảnh này khi rê chuột, giữ cùng tỉ lệ khung.

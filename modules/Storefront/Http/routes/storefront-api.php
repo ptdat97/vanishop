@@ -13,7 +13,11 @@ use Modules\Storefront\Http\Controllers\Api\PaymentController;
 use Modules\Storefront\Http\Controllers\Api\PaymentReturnController;
 use Modules\Storefront\Http\Controllers\Api\ProductController;
 use Modules\Storefront\Http\Controllers\Api\ProductViewController;
+use Modules\Storefront\Http\Controllers\Api\SeoController;
 use Modules\Storefront\Http\Controllers\Api\StoreController;
+
+Route::get('robots', [SeoController::class, 'robots'])->name('robots');
+Route::get('sitemap', [SeoController::class, 'sitemap'])->name('sitemap');
 
 // `vani.api-cache`: GET công khai dùng chung cache trang cho khách vãng lai (ADR-051 đợt 4).
 Route::middleware('vani.api-cache')->group(function () {

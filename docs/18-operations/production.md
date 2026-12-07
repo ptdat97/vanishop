@@ -85,6 +85,13 @@ Không đặt `VANI_OTP_LOG_SENDER=true` ở production (ghi OTP ra log).
 
 **Nâng cấp cấu hình plugin:** các biến môi trường cấu hình plugin cũ không còn được đọc. Sau khi deploy bản này, nhập lại giá trị đang dùng trong Admin → Plugins trước khi bật/tiếp tục dùng plugin tương ứng. Giữ nguyên `APP_KEY` để giải mã các secret đã lưu.
 
+### Cache và SEO của storefront headless
+
+- Đặt `VANI_STOREFRONT_REVALIDATE_URL=https://<storefront>/api/internal/revalidate` và bí mật ngẫu nhiên riêng cho `VANI_STOREFRONT_REVALIDATE_SECRET`. Trên Next.js đặt cùng giá trị cho `VANISHOP_REVALIDATE_SECRET`. Dùng queue worker đang chạy, scheduler và HTTPS ở production.
+- Webhook dùng HMAC SHA-256 trên `timestamp.body`, với timestamp Unix giây. Next.js chỉ nhận chữ ký trong cửa sổ 5 phút. Job thử lại khi gửi lỗi; theo dõi queue thất bại. Cache theo TTL vẫn hoạt động khi chưa cấu hình webhook. Next.js nhiều instance cần chia sẻ cache hoặc đồng bộ tag giữa các instance.
+- Khi nghiệm thu, đọc một trang sản phẩm trên Next để làm ấm cache, cập nhật mô tả thử nghiệm ở Admin, chờ queue xử lý rồi tải lại trang. Kiểm tra cả thay đổi menu hoặc trang chủ, và xác nhận `/robots.txt`, `/sitemap.xml` dùng origin production. Next hiện công bố sitemap của ngôn ngữ mặc định.
+- Nếu Next vẫn trả nội dung cũ, kiểm tra Storefront API trước. Trên staging, chạy `php artisan vani:page-cache:invalidate` để xử lý lô đang chờ và `php artisan queue:failed` để xem lỗi gửi webhook. HTTP `204` xác nhận Next đã nhận và áp dụng tag trên máy chủ. Tải lại trang để kiểm tra bản mới vì webhook chạy ngoài phiên trình duyệt.
+
 ### Thông số thị trường và vận hành (0.3.41)
 
 Core không ghi cứng các giá trị dưới đây — tất cả nằm trong `config/vanishop.php` (đổi bằng biến môi trường nếu có, không thì sửa file rồi `php artisan optimize`):

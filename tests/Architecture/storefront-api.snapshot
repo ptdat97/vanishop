@@ -1,4 +1,4 @@
-Storefront API v1 — VaniShop 0.5.177
+Storefront API v1 — VaniShop 0.5.178
 GET /address/provinces security[]
   200
     $: object
@@ -5171,6 +5171,15 @@ GET /products/{slug} security[none,customerBearer,firstPartySession]
     $.error.correlation_id: string|null optional
     $.error.details: object|array optional
     $.error.message: string
+GET /robots security[]
+  200 (không nội dung)
+  429
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
 GET /search/suggestions security[none,customerBearer,firstPartySession]
   200
     $: object
@@ -5195,6 +5204,29 @@ GET /search/suggestions security[none,customerBearer,firstPartySession]
     $.data.products[].slug: string
     $.data.products[].url: string
     $.data.search_url: string
+  422
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  429
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+GET /sitemap security[]
+  200 (không nội dung)
+  404
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
   422
     $: object closed
     $.error: object closed
