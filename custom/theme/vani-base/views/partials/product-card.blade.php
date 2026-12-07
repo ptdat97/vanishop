@@ -3,9 +3,12 @@
 <article @class(['group vani-product-card' => true, 'flex items-start gap-3 border-b border-border pb-4 last:border-0' => $isList]) data-vani-motion="rise" data-vani-motion-item data-vani-product="{{ $product['slug'] }}">
     <div @class(['relative min-w-0' => true, 'flex flex-1 items-start gap-3' => $isList])>
         {{-- $productFrame do ProductFrameComposer dựng từ tỉ lệ ảnh sản phẩm của cửa hàng. --}}
-        <div @class(['relative overflow-hidden rounded-[var(--radius-theme)] bg-subtle' => true, 'w-20 shrink-0 sm:w-28' => $isList]) style="aspect-ratio: {{ $productFrame['aspect'] }}">
+        <div @class(['vani-product-card-media relative overflow-hidden rounded-[var(--radius-theme)] bg-subtle' => true, 'w-20 shrink-0 sm:w-28' => $isList]) style="aspect-ratio: {{ $productFrame['aspect'] }}">
             @if ($product['image_url'])
                 @include('theme::partials.image', ['src' => $product['image_url'], 'srcset' => $product['image_srcset'] ?? null, 'alt' => '', 'layout' => $layout ?? [1152, 4, 2], 'width' => $productFrame['card']['width'], 'height' => $productFrame['card']['height'], 'class' => 'h-full w-full object-cover', 'loading' => $loading ?? 'lazy'])
+                @if (! empty($product['hover_image']['url']))
+                    @include('theme::partials.image', ['src' => $product['hover_image']['url'], 'srcset' => $product['hover_image']['srcset'] ?? null, 'layout' => $layout ?? [1152, 4, 2], 'width' => $productFrame['card']['width'], 'height' => $productFrame['card']['height'], 'class' => 'h-full w-full object-cover', 'hoverOnly' => true])
+                @endif
             @endif
             <div @class(['pointer-events-none absolute inset-x-1 top-1 z-10 flex items-start gap-1.5 sm:inset-x-2 sm:top-2', 'flex-col-reverse' => $isList])>
                 <div class="hidden min-w-0 max-w-full flex-wrap items-start gap-1.5 has-[>*]:flex">

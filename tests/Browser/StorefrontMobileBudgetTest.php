@@ -41,7 +41,7 @@ beforeEach(function () {
 });
 
 /**
- * Số đo của trang đang mở: cuộn ngang (px), JS/CSS đã tải (KB, chưa nén), ảnh thiếu width/height, ảnh lazy và phần tử
+ * Số đo của trang đang mở: cuộn ngang (px), JS/CSS đã tải (KB, chưa nén), ảnh thiếu width/height, ảnh chính lazy và phần tử
  * đang chờ hiệu ứng nằm trong màn hình đầu.
  *
  * @return array{overflow: int, js_kb: int, css_kb: int, unsized: list<string>, lazy_first_screen: list<string>, hidden_first_screen: int}
@@ -65,7 +65,7 @@ function mobilePageMetrics(mixed $page): array
                 js_kb: kb('.js'),
                 css_kb: kb('.css'),
                 unsized: images.filter((img) => !(img.getAttribute('width') && img.getAttribute('height'))).map((img) => img.src),
-                lazy_first_screen: images.filter((img) => img.loading === 'lazy' && !img.closest('[data-gallery-thumbs]') && inFirstScreen(img)).map((img) => img.src),
+                lazy_first_screen: images.filter((img) => img.loading === 'lazy' && !img.closest('[data-gallery-thumbs], [data-vani-card-hover]') && inFirstScreen(img)).map((img) => img.src),
                 hidden_first_screen: [...document.querySelectorAll('[data-vani-motion-pending]')].filter(inFirstScreen).length,
             };
         }
@@ -391,4 +391,23 @@ it('bộ sưu tập nổi bật vừa màn hình nhỏ và dẫn tới đúng t�
     expect($metrics['overflow'])->toBeLessThanOrEqual(0)
         ->and($metrics['unsized'])->toBe([])
         ->and($metrics['lazy_first_screen'])->toBe([]);
+});
+
+it('thẻ ảnh chuyển lớp khi hover desktop và bỏ lớp phụ khi dùng cảm ứng', function () {
+    $path = '/thuong-hieu/'.$this->brand->slug;
+    $card = '[data-vani-product="'.$this->product->slug.'"]';
+    $layer = $card.' [data-vani-card-hover]';
+    $opacity = "getComputedStyle(document.querySelector('{$layer}')).opacity";
+    $scale = "new DOMMatrix(getComputedStyle(document.querySelector('{$layer} img')).transform).a";
+    visit($path)->assertPresent($layer.' img[loading=lazy]')->assertScript($opacity, '0')
+        ->assertScript($scale, 1)
+        ->hover($card)->wait(0.75)->assertScript($opacity, '1')
+        ->assertScript("Math.abs({$scale} - 1.035) < 0.001")
+        ->hover('.vani-site-header')->wait(0.4)->assertScript($opacity, '0')
+        ->assertNoJavaScriptErrors();
+
+    visit($path)->on()->mobile()
+        ->assertScript("getComputedStyle(document.querySelector('{$layer}')).display", 'none')
+        ->assertScript("!document.querySelector('{$layer} img').currentSrc.startsWith('http')")
+        ->assertNoJavaScriptErrors();
 });

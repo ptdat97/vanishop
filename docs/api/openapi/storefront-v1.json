@@ -554,7 +554,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Thẻ sản phẩm, facet, bộ lọc.",
+                        "description": "Thẻ sản phẩm, facet, bộ lọc. Thẻ có hover_image tùy chọn khi có ảnh thứ hai.",
                         "content": {
                             "application/json": {
                                 "schema": {

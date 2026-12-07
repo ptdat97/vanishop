@@ -70,6 +70,20 @@
                 "null"
             ]
         },
+        "hover_image": {
+            "description": "Ảnh tĩnh thứ hai của thẻ, ưu tiên ảnh chung theo thứ tự, sau đó đến ảnh SKU đang bán. Chỉ có khi tìm được ảnh khác ảnh bìa.",
+            "type": "object",
+            "required": ["url"],
+            "additionalProperties": false,
+            "properties": {
+                "url": {
+                    "type": "string"
+                },
+                "srcset": {
+                    "type": ["string", "null"]
+                }
+            }
+        },
         "colors": {
             "type": "array",
             "items": {

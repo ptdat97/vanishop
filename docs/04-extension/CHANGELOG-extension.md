@@ -6,6 +6,10 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.177 — 2026-12-07 · Extension API 1.75.0
+
+- Thẻ sản phẩm trả thêm `hover_image` tùy chọn. Ảnh thứ hai chọn từ ảnh chung trước, rồi tới ảnh SKU đang bán. Theme dùng ảnh này khi rê chuột, giữ cùng tỉ lệ khung.
+
 ## 0.5.176 — 2026-12-07 · Extension API 1.75.0
 
 - Cài đặt storefront ngoài yêu cầu toàn quyền cài đặt để đổi origin hoặc chế độ. Production chỉ sinh link storefront ngoài tới origin HTTPS đã duyệt.

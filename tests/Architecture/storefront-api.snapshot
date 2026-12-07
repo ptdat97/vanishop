@@ -1,4 +1,4 @@
-Storefront API v1 — VaniShop 0.5.176
+Storefront API v1 — VaniShop 0.5.177
 GET /address/provinces security[]
   200
     $: object
@@ -4781,6 +4781,9 @@ GET /pages/home security[none,customerBearer,firstPartySession]
     $.data[]^1.data.products[].colors[].image_url: string|null optional
     $.data[]^1.data.products[].colors[].name: string|null optional
     $.data[]^1.data.products[].extensions: object optional
+    $.data[]^1.data.products[].hover_image: object optional closed
+    $.data[]^1.data.products[].hover_image.srcset: string|null optional
+    $.data[]^1.data.products[].hover_image.url: string
     $.data[]^1.data.products[].id: integer
     $.data[]^1.data.products[].image_srcset: string|null optional
     $.data[]^1.data.products[].image_url: string|null
@@ -4911,6 +4914,9 @@ GET /products security[none,customerBearer,firstPartySession]
     $.data[].colors[].image_url: string|null optional
     $.data[].colors[].name: string|null optional
     $.data[].extensions: object optional
+    $.data[].hover_image: object optional closed
+    $.data[].hover_image.srcset: string|null optional
+    $.data[].hover_image.url: string
     $.data[].id: integer
     $.data[].image_srcset: string|null optional
     $.data[].image_url: string|null

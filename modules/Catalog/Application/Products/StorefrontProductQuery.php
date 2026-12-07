@@ -147,7 +147,7 @@ final class StorefrontProductQuery
 
         return [
             // Swatch của thẻ (`colors`) thay bằng trục chọn `options` ở trang chi tiết.
-            ...array_diff_key($this->summary($product, $locale), ['colors' => true]),
+            ...array_diff_key($this->summary($product, $locale, includeHover: false), ['colors' => true]),
             'description' => $product->translate('description', $locale),
             'care_instructions' => $product->translate('care_instructions', $locale),
             'meta_title' => $product->translate('meta_title', $locale),
@@ -331,13 +331,16 @@ final class StorefrontProductQuery
         return $products;
     }
 
-    private function summary(Product $product, string $locale): array
+    private function summary(Product $product, string $locale, bool $includeHover = true): array
     {
         // Ảnh chung đứng trước ảnh SKU; gallery SKU chỉ có video thì lấy poster đầu tiên có sẵn.
         $items = $product->variants->flatMap(fn (Variant $variant) => $variant->gallery);
         $firstImage = $items->first(fn (mixed $item): bool => ! $item->media->isVideo());
         $firstPoster = $firstImage === null ? $items->map(fn (mixed $item) => $item->media->poster)->filter()->first() : null;
         $cover = $product->commonImages->first()->media ?? $firstImage->media ?? $firstPoster;
+        $second = $includeHover && $cover !== null
+            ? $product->commonImages->concat($items)->first(fn (Mediable $item): bool => $item->media_id !== $cover->id && ! $item->media->isVideo())?->media
+            : null;
 
         return [
             'id' => $product->id,
@@ -350,6 +353,10 @@ final class StorefrontProductQuery
             'image_url' => $cover?->url(400, ImageSizes::PRODUCT),
             // Ảnh responsive (0.3.67): theme ghép `sizes` theo bố cục lưới; null khi ảnh không có bản thu nhỏ.
             'image_srcset' => ($cover?->srcset(ImageSizes::PRODUCT) ?? '') ?: null,
+            ...($second === null ? [] : ['hover_image' => [
+                'url' => $second->url(400, ImageSizes::PRODUCT),
+                'srcset' => $second->srcset(ImageSizes::PRODUCT) ?: null,
+            ]]),
             // Swatch của thẻ: giá trị của trục kiểu ô màu (nếu có) mà SKU đang bán dùng (ADR-045).
             'colors' => $this->swatches($product, $locale),
             'variant_ids' => $product->variants->where('status', VariantStatus::Active)->pluck('id')->values()->all(),

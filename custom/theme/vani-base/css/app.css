@@ -223,16 +223,6 @@
         transform: none;
     }
 
-    .vani-product-card img {
-        transition:
-            transform 700ms var(--ease-luxury);
-    }
-
-    .vani-product-card:hover img,
-    .vani-product-card:focus-within img {
-        transform: scale(1.035);
-    }
-
     [data-vani-motion-hover] {
         transition:
             transform 700ms var(--ease-luxury);
@@ -775,15 +765,6 @@ html:has(.vani-modal[open]) {
         animation-iteration-count: 1 !important;
     }
 
-    .vani-product-card img {
-        transition: none;
-    }
-
-    .vani-product-card:hover img,
-    .vani-product-card:focus-within img {
-        transform: none;
-    }
-
     [data-vani-motion-hover]:hover,
     [data-vani-motion-hover]:focus-within {
         transform: none;
@@ -834,6 +815,40 @@ html:has(.vani-modal[open]) {
 
 .vani-site-header {
     color: var(--color-foreground);
+}
+
+.vani-product-card-hover {
+    display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .vani-product-card-hover {
+        position: absolute;
+        inset: 0;
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .vani-product-card:hover .vani-product-card-hover,
+    .vani-product-card:has(.vani-product-card-link:focus-visible) .vani-product-card-hover {
+        opacity: 1;
+    }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .vani-product-card-hover {
+        transition: opacity 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    :is(.vani-product-card-media:not(:has(.vani-product-card-hover)), .vani-product-card-hover) > img {
+        transition: transform 700ms var(--ease-luxury);
+    }
+
+    .vani-product-card:is(:hover, :has(.vani-product-card-link:focus-visible))
+        :is(.vani-product-card-media:not(:has(.vani-product-card-hover)), .vani-product-card-hover) > img {
+        transform: scale(1.035);
+    }
 }
 
 .vani-product-card-link::after {

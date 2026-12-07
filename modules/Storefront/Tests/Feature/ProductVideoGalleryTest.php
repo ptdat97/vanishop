@@ -39,7 +39,8 @@ it('gallery có video: API trả kind/poster, thẻ sản phẩm lấy ảnh, PD
         ->and($gallery[$image->id]['kind'])->toBe('image');
 
     $card = $this->getJson("/api/storefront/v1/products?ids={$product->id}")->assertOk()->json('data.0');
-    expect($card['image_url'])->not->toBe($video->url())->and($card['image_url'])->not->toContain('.mp4');
+    expect($card['image_url'])->not->toBe($video->url())->and($card['image_url'])->not->toContain('.mp4')
+        ->and($card)->not->toHaveKey('hover_image');
 
     $this->get("/san-pham/{$product->slug}")->assertOk()
         ->assertSee('data-gallery-video', false)
