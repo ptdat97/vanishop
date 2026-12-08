@@ -8,10 +8,13 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Mockery\MockInterface;
+use Modules\Catalog\Application\Media\ImageCache;
+use Modules\Catalog\Application\Media\ImageSizes;
 use Modules\Catalog\Application\Media\MediaLibrary;
 use Modules\Catalog\Persistence\Models\Category;
 use Modules\Catalog\Persistence\Models\Media;
 use Modules\Catalog\Persistence\Models\ProductCollection;
+use Modules\Catalog\Testing\ImageSizeProviderContract;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Application\Plugins\PluginAssets;
@@ -30,15 +33,18 @@ use Plugin\StorefrontExtras\Infrastructure\Blocks\MarkdownBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\ProductTabsBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\SlideshowBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\VideoHeroBlock;
+use Plugin\StorefrontExtras\Infrastructure\ExtrasImageSizes;
 use Plugin\StorefrontExtras\StorefrontExtrasServiceProvider;
 
 require_once __DIR__.'/../../../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
 /** Bản ghi Thư viện ảnh (không cần file) cho cấu hình khối. */
-function extrasMedia(string $name, string $mime = 'image/jpeg'): Media
+function extrasMedia(string $name, string $mime = 'image/jpeg', int $width = 2000): Media
 {
-    return Media::query()->create(['disk' => 'public', 'path' => "media/{$name}", 'folder' => '', 'original_name' => $name, 'mime_type' => $mime, 'size_bytes' => 1, 'width' => null, 'height' => null, 'checksum' => hash('sha256', $name)]);
+    return Media::query()->create(['disk' => 'public', 'path' => "media/{$name}", 'folder' => '', 'original_name' => $name, 'mime_type' => $mime, 'size_bytes' => 1, 'width' => $width, 'height' => $width, 'checksum' => hash('sha256', $name)]);
 }
+
+ImageSizeProviderContract::define('vani.storefront-extras', fn () => app(ExtrasImageSizes::class));
 
 StorefrontBlockContract::define('vani.storefront-extras bestsellers', fn () => app(BestsellersBlock::class), config: ['title' => 'Bán chạy', 'limit' => 4, 'days' => '30']);
 StorefrontBlockContract::define('vani.storefront-extras video hero', fn () => app(VideoHeroBlock::class), config: fn (): array => ['video' => extrasMedia('hero.mp4', 'video/mp4')->id, 'title' => 'Hè', 'autoplay' => true]);
@@ -75,7 +81,7 @@ it('trình chiếu chỉ bật điều hướng khi có nhiều ảnh và dùng 
     $html = view($block->view(), $block->resolve($config, 'vi'))->render();
 
     if ($count === 1) {
-        expect($html)->toContain(e(vani_image($first->id, 1600)))->not->toContain('data-carousel-next', 'data-carousel=');
+        expect($html)->toContain(e($first->url(ExtrasImageSizes::HERO[2]).'?resized=1'))->not->toContain('data-carousel-next', 'data-carousel=');
 
         return;
     }
@@ -119,7 +125,7 @@ it('Video hero: video chọn từ Thư viện ảnh (id), di động riêng; ả
     // Chưa chọn poster → poster của video Thư viện (Core chụp khung hình khi tải lên, 1.7.0).
     expect($data['poster'])->toBe('');
     $desktop->forceFill(['poster_media_id' => $photo->id])->save();
-    expect(app(VideoHeroBlock::class)->resolve(['video' => $desktop->id], 'vi')['poster'])->toBe(vani_image($photo->id, 1600));
+    expect(app(VideoHeroBlock::class)->resolve(['video' => $desktop->id], 'vi')['poster'])->toBe($photo->url(ExtrasImageSizes::HERO[2]).'?resized=1');
 
     try {
         app(BuilderEngine::class)->save([['type' => 'extras_video_hero', 'config' => ['video' => $photo->id, 'poster' => $desktop->id, 'video_mobile' => 99999999]]]);
@@ -203,6 +209,69 @@ it('tải ảnh slideshow và banner theo batch; ô không có ảnh Thư viện
         ->and($cells)->toHaveCount(2);
 });
 
+it('khối dùng bản thu nhỏ lớn nhất khi thiếu cỡ yêu cầu và bỏ ảnh không thể thu nhỏ', function () {
+    $photo = extrasMedia('photo.jpg', width: 1000);
+    $tiny = extrasMedia('tiny.jpg', width: 100);
+    $rows = [['media' => $photo->id], ['media' => $tiny->id]];
+
+    $slides = app(SlideshowBlock::class)->resolve(['slides' => $rows], 'vi')['slides'];
+    $cells = app(BannerGridBlock::class)->resolve(['layout' => '2', 'cells' => $rows], 'vi')['cells'];
+    expect($slides)->toHaveCount(1)->and($cells)->toHaveCount(1);
+    expect($slides[0]['image'])->toEndWith('-w768.jpg?resized=1')
+        ->and($slides[0]['srcset'])->toEndWith(' 768w')->not->toContain($photo->url(), $tiny->url());
+    expect($cells[0]['image'])->toEndWith('-w640.jpg?resized=1')
+        ->and($cells[0]['srcset'])->toEndWith(' 640w')->not->toContain($photo->url(), $tiny->url());
+
+    $html = app(MarkdownBlock::class)->resolve(['body' => '<p>Nội dung <img src="'.$photo->url().'" data-media-id="'.$photo->id.'" alt="Ảnh mẫu"><img src="https://example.test/original.jpg"></p>'], 'vi')['html'];
+    expect($html)->toContain('-w960.jpg?resized=1"', 'width="960"', 'height="960"', 'alt="Ảnh mẫu"')
+        ->not->toContain($photo->url(), 'https://example.test/original.jpg');
+});
+
+it('thẻ sản phẩm trong khối dùng preset riêng cho ảnh chính và ảnh hover', function () {
+    $cover = extrasMedia('card-cover.jpg', width: 500);
+    $hover = extrasMedia('card-hover.jpg', width: 1000);
+    $this->s->product->commonImages()->createMany([
+        ['media_id' => $cover->id, 'role' => 'gallery', 'position' => 0],
+        ['media_id' => $hover->id, 'role' => 'gallery', 'position' => 1],
+    ]);
+
+    $product = app(ProductTabsBlock::class)->resolve(['tabs' => [
+        ['label' => 'Chọn', 'source' => 'ids', 'value' => (string) $this->s->product_id],
+    ]], 'vi')['tabs'][0]['products'][0];
+
+    expect($product['image_url'])->toEndWith('-w480.jpg?resized=1')
+        ->and($product['image_srcset'])->not->toContain($cover->url())
+        ->and($product['hover_image']['url'])->toEndWith('-w768.jpg?resized=1')
+        ->and($product['hover_image']['srcset'])->not->toContain($hover->url());
+});
+
+it('preset của plugin hiện trong Thư viện và cấu hình ghi đè dùng chung cho Blade, API và file ảnh', function () {
+    Storage::fake('public');
+    config(['vanishop.media.cache.path' => $this->assets.'/image-cache']);
+    app()->forgetInstance(ImageCache::class);
+    $photo = app(MediaLibrary::class)->store(UploadedFile::fake()->image('preset.png', 1800, 900));
+    $sizes = app(ImageSizes::class);
+    $hero = ExtrasImageSizes::HERO[2];
+    expect(collect($sizes->catalog())->firstWhere('name', $hero))->toMatchArray([
+        'plugin' => StorefrontExtrasServiceProvider::ID, 'overridden' => false,
+    ]);
+    T::seed(function () use ($sizes, $hero, $photo): void {
+        $sizes->save([
+            'widths' => [333], 'product_widths' => [222], 'product_ratio' => '1:1', 'quality' => 80,
+            'overrides' => [$hero => ['width' => 1200, 'height' => 500, 'crop' => false]],
+        ]);
+        app(BuilderEngine::class)->save([['type' => 'extras_slideshow', 'config' => ['slides' => [['media' => $photo->id]]]]]);
+    });
+
+    $url = $photo->url($hero).'?resized=1';
+    $response = $this->getJson('/api/storefront/v1/pages/home')->assertOk()
+        ->assertJsonPath('data.0.data.slides.0.image', $url);
+    expect($response->json('data.0.data.slides.0.srcset'))->toContain($url.' 1000w')->not->toContain(' 333w', ' 222w');
+    $this->get('/')->assertOk()->assertSee('src="'.$url.'"', false);
+    $image = $this->get($url)->assertOk();
+    expect(getimagesize($image->baseResponse->getFile()->getPathname()))->toMatchArray([1000, 500]);
+});
+
 it('lưới danh mục trang chủ giữ thứ tự đã chọn trên Blade và API, bỏ danh mục ẩn hoặc bị xoá', function () {
     Storage::fake('public');
     [$coats, $dresses, $hidden, $deleted, $imageUrl] = T::seed(function (): array {
@@ -223,7 +292,7 @@ it('lưới danh mục trang chủ giữ thứ tự đã chọn trên Blade và 
             'category_4' => (string) $deleted->id,
         ]]]);
 
-        return [$coats, $dresses, $hidden, $deleted, $image->url()];
+        return [$coats, $dresses, $hidden, $deleted, $image->url(ExtrasImageSizes::CATEGORY[1]).'?resized=1'];
     });
     T::seed(function () use ($hidden, $deleted): void {
         $hidden->update(['status' => 'hidden']);
@@ -257,8 +326,8 @@ it('bộ sưu tập nổi bật dùng đúng locale, ảnh và thẻ sản phẩ
     });
 
     $this->get('/')->assertOk()->assertSee('data-block="extras_featured_collection"', false)
-        ->assertSee('Mùa hè')->assertSee('alt="Ảnh bìa mùa hè"', false)->assertSee('width="1200"', false)->assertSee('height="1500"', false)
-        ->assertSee('srcset="'.$cover->srcset().'"', false)
+        ->assertSee('Mùa hè')->assertSee('alt="Ảnh bìa mùa hè"', false)->assertSee('width="960"', false)->assertSee('height="1200"', false)
+        ->assertSee($cover->url(ExtrasImageSizes::COLLECTION[1]).'?resized=1 960w', false)->assertDontSee($cover->url(), false)
         ->assertSee('<strong>Phối đồ mùa hè</strong>', false)->assertDontSee('onclick="ignored"', false)
         ->assertSee('data-vani-product="'.$this->s->product->slug.'"', false);
     $this->get('/en')->assertOk()->assertSee('Summer edit')->assertSee('/en/collections/summer-edit');

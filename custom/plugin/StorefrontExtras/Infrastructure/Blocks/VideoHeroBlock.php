@@ -8,6 +8,7 @@ use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Storefront\Contracts\StorefrontBlock;
+use Plugin\StorefrontExtras\Infrastructure\ExtrasImageSizes;
 use Plugin\StorefrontExtras\Infrastructure\Products;
 
 /**
@@ -17,7 +18,7 @@ use Plugin\StorefrontExtras\Infrastructure\Products;
  */
 final class VideoHeroBlock implements StorefrontBlock
 {
-    public function __construct(private readonly MediaDirectory $media) {}
+    public function __construct(private readonly MediaDirectory $media, private readonly MediaUrls $urls) {}
 
     public function type(): string
     {
@@ -54,12 +55,17 @@ final class VideoHeroBlock implements StorefrontBlock
         };
         $video = $source('video') ?? throw new \InvalidArgumentException('Chưa chọn video (MP4/WebM) từ Thư viện ảnh.');
 
+        $posterId = (int) ($config['poster'] ?? 0);
+        $poster = $posterId > 0 ? ($this->urls->resized([$posterId], ExtrasImageSizes::HERO)[0]['url'] ?? null) : null;
+        if ($poster === null && ($videoPoster = $this->urls->poster((int) $config['video'])) !== null) {
+            $poster = $this->urls->resized([$videoPoster], ExtrasImageSizes::HERO)[0]['url'] ?? null;
+        }
+
         return [
             'video' => $video,
             'videoMobile' => $source('video_mobile'),
             // Chưa chọn poster → ảnh poster của video Thư viện (Core chụp khung hình khi tải lên, 1.7.0).
-            'poster' => Products::image($config['poster'] ?? null, 1600)
-                ?: (is_numeric($config['video'] ?? null) ? (string) app(MediaUrls::class)->poster((int) $config['video'], 1600) : ''),
+            'poster' => $poster ?? '',
             'title' => (string) ($config['title'] ?? ''),
             'text' => (string) ($config['text'] ?? ''),
             'ctaLabel' => (string) ($config['cta_label'] ?? ''),

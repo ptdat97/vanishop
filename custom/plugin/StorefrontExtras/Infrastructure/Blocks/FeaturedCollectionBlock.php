@@ -5,13 +5,15 @@ declare(strict_types=1);
 namespace Plugin\StorefrontExtras\Infrastructure\Blocks;
 
 use Modules\Catalog\Contracts\CatalogLookup;
-use Modules\Catalog\Contracts\MediaDirectory;
+use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Contracts\PrefetchesProductCards;
 use Modules\Storefront\Contracts\StorefrontBlock;
+use Plugin\StorefrontExtras\Infrastructure\ExtrasImageSizes;
 use Plugin\StorefrontExtras\Infrastructure\Products;
+use Plugin\StorefrontExtras\Infrastructure\RichTextImages;
 
 final class FeaturedCollectionBlock implements PrefetchesProductCards, StorefrontBlock
 {
@@ -19,8 +21,9 @@ final class FeaturedCollectionBlock implements PrefetchesProductCards, Storefron
 
     public function __construct(
         private readonly CatalogLookup $catalog,
-        private readonly MediaDirectory $media,
+        private readonly MediaUrls $media,
         private readonly Products $products,
+        private readonly RichTextImages $richTextImages,
     ) {}
 
     public function type(): string
@@ -56,13 +59,16 @@ final class FeaturedCollectionBlock implements PrefetchesProductCards, Storefron
     {
         $collection = $this->collection($config, $locale);
         $imageId = (int) ($config['image'] ?? 0);
-        $media = $collection !== null && $imageId > 0 ? ($this->media->find([$imageId])[$imageId] ?? null) : null;
-        $image = $media === null ? null : ['url' => $media->urlFor(800), 'srcset' => $media->srcset(), 'width' => $media->width, 'height' => $media->height];
+        $image = $collection !== null && $imageId > 0 ? ($this->media->resized([$imageId], ExtrasImageSizes::COLLECTION)[0] ?? null) : null;
+        $description = RichText::description(trim((string) ($config['description'] ?? '')));
+        if (isset($description['description_html'])) {
+            $description['description_html'] = $this->richTextImages->resize($description['description_html']);
+        }
 
         return [
             'title' => $collection['name'] ?? '',
             'url' => $collection === null ? null : LocalizedUrls::route('storefront.collection', $collection['slug'], $locale),
-            ...RichText::description(trim((string) ($config['description'] ?? ''))),
+            ...$description,
             'image' => $image,
             'alt' => trim((string) ($config['image_alt'] ?? '')),
             'products' => $collection === null ? [] : $this->products->from('collection', $collection['slug'], self::PRODUCTS, $locale),

@@ -9,6 +9,7 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 ## 0.5.179 — 2026-12-08 · Extension API 1.76.0
 
 - `MediaUrls::resized()` lấy theo lô các ảnh đã thu nhỏ từ ID thư viện hoặc URL cache theo danh sách preset có tên.
+- StorefrontExtras 1.9.7 tự khai báo preset cho từng loại ảnh trong khối trang chủ và dùng chung preset trên Blade và Storefront API.
 
 ## 0.5.178 — 2026-12-07 · Extension API 1.75.0
 

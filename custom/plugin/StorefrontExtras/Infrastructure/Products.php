@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Plugin\StorefrontExtras\Infrastructure;
 
 use Modules\Catalog\Contracts\Data\ProductFilters;
-use Modules\Catalog\Contracts\MediaDirectory;
+use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Storefront\Contracts\ProductCards;
 
 /**
@@ -17,7 +17,7 @@ final class Products
 
     public function __construct(
         private readonly ProductCards $cards,
-        private readonly MediaDirectory $media,
+        private readonly MediaUrls $media,
     ) {}
 
     /**
@@ -27,11 +27,11 @@ final class Products
     {
         $limit = max(1, min(24, $limit));
         if ($source === 'ids') {
-            return $this->cards->forIds(self::pickedIds($value, $limit), $locale);
+            return $this->byIds(self::pickedIds($value, $limit), $locale);
         }
 
         // Chỉ tìm id rồi dựng thẻ (Core 0.5.100) — không đếm tổng, không facet, không nạp sản phẩm hai lần.
-        return $this->cards->forFilters(self::filters($source, $value, $limit), $locale);
+        return $this->withResizedImages($this->cards->forFilters(self::filters($source, $value, $limit), $locale));
     }
 
     /**
@@ -75,29 +75,49 @@ final class Products
      */
     public function byIds(array $productIds, string $locale): array
     {
-        return $productIds === [] ? [] : $this->cards->forIds($productIds, $locale);
+        return $productIds === [] ? [] : $this->withResizedImages($this->cards->forIds($productIds, $locale));
     }
 
     /**
      * @param  list<array<string, mixed>>  $rows
+     * @param  list<string>  $presets
      * @return list<array{string, string}>
      */
-    public function images(array $rows, int $width): array
+    public function images(array $rows, array $presets): array
     {
-        $mediaIds = array_values(array_unique(array_filter(array_map(
-            fn (array $row): ?int => is_numeric($row['media'] ?? null) && (int) $row['media'] > 0 ? (int) $row['media'] : null,
-            $rows,
-        ))));
-        $media = $mediaIds === [] ? [] : $this->media->find($mediaIds);
-        $images = [];
+        $ids = array_map(fn (array $row): int => (int) ($row['media'] ?? 0), $rows);
+        $images = $this->media->resized(array_filter($ids), $presets);
 
-        foreach ($rows as $row) {
-            $mediaId = is_numeric($row['media'] ?? null) && (int) $row['media'] > 0 ? (int) $row['media'] : null;
-            $image = $mediaId === null ? null : ($media[$mediaId] ?? null);
-            $images[] = $image === null ? ['', ''] : [$image->urlFor($width), $image->srcset()];
+        return array_map(fn (int $key): array => [$images[$key]['url'] ?? '', $images[$key]['srcset'] ?? ''], array_keys($rows));
+    }
+
+    private function withResizedImages(array $cards): array
+    {
+        $urls = [];
+        foreach ($cards as $index => $card) {
+            $urls["{$index}:cover"] = $card['image_url'] ?? '';
+            $urls["{$index}:hover"] = $card['hover_image']['url'] ?? '';
+            foreach ($card['colors'] ?? [] as $color => $swatch) {
+                $urls["{$index}:color:{$color}"] = $swatch['image_url'] ?? '';
+            }
+        }
+        $images = $this->media->resized(array_filter($urls), ExtrasImageSizes::CARD);
+
+        foreach ($cards as $index => $card) {
+            $cards[$index]['image_url'] = $images["{$index}:cover"]['url'] ?? null;
+            $cards[$index]['image_srcset'] = $images["{$index}:cover"]['srcset'] ?? null;
+            if (isset($images["{$index}:hover"])) {
+                $hover = $images["{$index}:hover"];
+                $cards[$index]['hover_image'] = ['url' => $hover['url'], 'srcset' => $hover['srcset']];
+            } else {
+                unset($cards[$index]['hover_image']);
+            }
+            foreach ($card['colors'] ?? [] as $color => $swatch) {
+                $cards[$index]['colors'][$color]['image_url'] = $images["{$index}:color:{$color}"]['url'] ?? null;
+            }
         }
 
-        return $images;
+        return $cards;
     }
 
     /** Link nội bộ (`/…`) hoặc http(s) — chặn `javascript:`… */
@@ -106,13 +126,5 @@ final class Products
         $url = trim((string) $url);
 
         return preg_match('#^(/(?!/)|https?://)#i', $url) === 1 ? $url : '';
-    }
-
-    /**
-     * Ảnh của Thư viện ảnh theo id (chuỗi rỗng khi không có).
-     */
-    public static function image(mixed $mediaId, int $width): string
-    {
-        return is_numeric($mediaId) && (int) $mediaId > 0 ? vani_image((int) $mediaId, $width) : '';
     }
 }

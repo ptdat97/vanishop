@@ -3,6 +3,14 @@
 // Chuỗi hiển thị từ server (ADR-049): nhãn định nghĩa, thông báo, lỗi — đọc bằng __('<namespace>::texts.<mục>.<khoá>').
 
 return [
+    'image_sizes' => [
+        'hero' => 'Trình chiếu và poster video (:width px)',
+        'banner' => 'Lưới banner (:width px)',
+        'category' => 'Ô danh mục (:width px)',
+        'collection' => 'Ảnh bìa bộ sưu tập nổi bật (:width px)',
+        'card' => 'Thẻ sản phẩm trong khối (:width px)',
+        'content' => 'Ảnh trong nội dung (:width px)',
+    ],
     'repeater' => [
         'slides' => 'Slide',
         'cells' => 'Ô banner',

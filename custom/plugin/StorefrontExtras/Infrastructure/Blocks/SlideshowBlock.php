@@ -6,6 +6,7 @@ namespace Plugin\StorefrontExtras\Infrastructure\Blocks;
 
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Storefront\Contracts\StorefrontBlock;
+use Plugin\StorefrontExtras\Infrastructure\ExtrasImageSizes;
 use Plugin\StorefrontExtras\Infrastructure\Products;
 
 /**
@@ -45,7 +46,7 @@ final class SlideshowBlock implements StorefrontBlock
     public function resolve(array $config, string $locale): array
     {
         $rows = (array) ($config['slides'] ?? []);
-        $images = $this->products->images($rows, 1600);
+        $images = $this->products->images($rows, ExtrasImageSizes::HERO);
         $slides = [];
         foreach ($rows as $index => $row) {
             [$image, $srcset] = $images[$index];

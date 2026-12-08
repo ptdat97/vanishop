@@ -6,6 +6,7 @@ namespace Plugin\StorefrontExtras\Infrastructure\Blocks;
 
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Storefront\Contracts\StorefrontBlock;
+use Plugin\StorefrontExtras\Infrastructure\ExtrasImageSizes;
 use Plugin\StorefrontExtras\Infrastructure\Products;
 
 /**
@@ -46,7 +47,7 @@ final class BannerGridBlock implements StorefrontBlock
     {
         $layout = in_array((string) ($config['layout'] ?? '2'), ['1', '2', '3', '4'], true) ? (int) $config['layout'] : 2;
         $rows = array_slice((array) ($config['cells'] ?? []), 0, $layout);
-        $images = $this->products->images($rows, 1200);
+        $images = $this->products->images($rows, ExtrasImageSizes::BANNER);
         $cells = [];
         foreach ($rows as $index => $row) {
             [$image, $srcset] = $images[$index];

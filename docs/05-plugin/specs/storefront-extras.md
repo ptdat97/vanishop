@@ -1,6 +1,6 @@
 # Đặc tả: Khối storefront bổ sung (`vani.storefront-extras`)
 
-> Trạng thái: **Implemented** (plugin 1.0.0, Core ≥ 0.3.81, 2026-11-05) — kèm khối §3.16-4 của [reference-parity](../../20-roadmap/reference-parity-refactor.md): trình chiếu, lưới banner 1–4 ô, sản phẩm theo tab, biểu tượng + chữ, nội dung HTML đã làm sạch có hỗ trợ Markdown đã lưu (tường thương hiệu dùng khối Core `brand_grid`). Tính năng "Đã xem gần đây" đã được tách thành plugin độc lập `vani.recently-viewed`. Ảnh của khối nhập theo URL (chưa có kiểu trường chọn ảnh — roadmap §6b L6). Đặc tả gốc — Owner đã duyệt 2026-10-14 (M0). Nguồn: plugin StorefrontBlocks 1.0.0 và Bestseller 1.0.1 của VaniCommerce (Owner xác nhận có quyền). Đợt: M1. Hai plugin cũ gộp thành một plugin VaniShop.
+> Trạng thái: **Implemented** (plugin 1.0.0, Core ≥ 0.3.81, 2026-11-05) — kèm khối §3.16-4 của [reference-parity](../../20-roadmap/reference-parity-refactor.md): trình chiếu, lưới banner 1–4 ô, sản phẩm theo tab, biểu tượng + chữ, nội dung HTML đã làm sạch có hỗ trợ Markdown đã lưu (tường thương hiệu dùng khối Core `brand_grid`). Tính năng "Đã xem gần đây" đã được tách thành plugin độc lập `vani.recently-viewed`. Ảnh của khối lấy từ Thư viện ảnh. Từ 1.9.7, Blade và Storefront API chỉ xuất URL bản thu nhỏ cho ảnh và poster. Nếu thiếu kích thước yêu cầu, dùng bản thu nhỏ lớn nhất hiện có. Ảnh trong nội dung rich text cần có bản thu nhỏ trong Thư viện để xuất hiện. Đặc tả gốc — Owner đã duyệt 2026-10-14 (M0). Nguồn: plugin StorefrontBlocks 1.0.0 và Bestseller 1.0.1 của VaniCommerce (Owner xác nhận có quyền). Đợt: M1. Hai plugin cũ gộp thành một plugin VaniShop.
 
 ## 1. Mục tiêu
 
@@ -36,6 +36,19 @@ Thêm khối cho page builder trang chủ và các vị trí gợi ý mua thêm:
 - Cấu hình: URL video máy tính, URL video di động (tuỳ chọn), ảnh poster (Thư viện ảnh), tiêu đề/nội dung phủ (Markdown ngắn) và bật/tắt phủ, chữ + link nút, tự phát (luôn kèm tắt tiếng — trình duyệt chặn tự phát có tiếng), lặp, nút phát/dừng (bắt buộc khi không tự phát).
 - URL video phải là `https` và đuôi `.mp4`/`.webm` (lưu trên S3/CDN của cửa hàng); Thư viện ảnh hiện chỉ nhận ảnh.
 - Tôn trọng "giảm chuyển động": không tự phát, hiện poster + nút phát. Video tải lười, có `poster` để không làm chậm LCP.
+
+### 3.4 Kích thước ảnh của plugin
+
+| Nhóm preset `storefront-extras.*` | Cỡ mặc định |
+| --- | --- |
+| `hero` · trình chiếu và poster video | Rộng 480, 768 hoặc 1536 px, giữ tỉ lệ |
+| `banner` · lưới banner | Rộng 640 hoặc 1280 px, giữ tỉ lệ |
+| `category` · ô danh mục | 320 × 240 hoặc 640 × 480 px, cắt 4:3 |
+| `collection` · bìa bộ sưu tập nổi bật | 480 × 600 hoặc 960 × 1200 px, cắt 4:5 |
+| `card` · ảnh sản phẩm trong khối | Rộng 240, 480 hoặc 768 px, giữ tỉ lệ |
+| `content` · ảnh rich text | Rộng 480 hoặc 960 px, giữ tỉ lệ |
+
+Các preset xuất hiện ở Admin → Thư viện ảnh → Kích thước ảnh và được ghi đè riêng. Blade và Storefront API chọn từ cùng danh sách preset, dùng bản lớn nhất có thể tạo làm `src` và các bản hợp lệ cho `srcset`. Ảnh không đủ kích thước cho preset nào sẽ được bỏ qua.
 
 ## 4. Dữ liệu
 

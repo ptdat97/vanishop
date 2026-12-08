@@ -5,14 +5,16 @@ declare(strict_types=1);
 namespace Plugin\StorefrontExtras\Infrastructure\Blocks;
 
 use Modules\Catalog\Contracts\CatalogReader;
+use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Storefront\Contracts\StorefrontBlock;
+use Plugin\StorefrontExtras\Infrastructure\ExtrasImageSizes;
 
 final class CategoryGridBlock implements StorefrontBlock
 {
     private const int SLOTS = 6;
 
-    public function __construct(private readonly CatalogReader $catalog) {}
+    public function __construct(private readonly CatalogReader $catalog, private readonly MediaUrls $media) {}
 
     public function type(): string
     {
@@ -44,6 +46,12 @@ final class CategoryGridBlock implements StorefrontBlock
             if (isset($available[$id])) {
                 $selected[$id] = $available[$id];
             }
+        }
+
+        $urls = array_filter(array_column($selected, 'image_url', 'id'));
+        $images = $this->media->resized($urls, ExtrasImageSizes::CATEGORY);
+        foreach ($selected as $id => $category) {
+            $selected[$id]['image_url'] = $images[$id]['url'] ?? null;
         }
 
         return ['title' => (string) ($config['title'] ?? ''), 'categories' => array_values($selected)];

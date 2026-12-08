@@ -7,6 +7,7 @@ namespace Plugin\StorefrontExtras\Infrastructure\Blocks;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Shared\Contracts\RichText;
 use Modules\Storefront\Contracts\StorefrontBlock;
+use Plugin\StorefrontExtras\Infrastructure\RichTextImages;
 
 /**
  * Nội dung giàu định dạng (reference-parity §3.16-4): Markdown, bỏ HTML thô và link không an toàn (`javascript:`…) —
@@ -14,6 +15,8 @@ use Modules\Storefront\Contracts\StorefrontBlock;
  */
 final class MarkdownBlock implements StorefrontBlock
 {
+    public function __construct(private readonly RichTextImages $images) {}
+
     public function type(): string
     {
         return 'extras_markdown';
@@ -36,7 +39,7 @@ final class MarkdownBlock implements StorefrontBlock
     {
         return [
             'title' => (string) ($config['title'] ?? ''),
-            'html' => RichText::renderMarkdown((string) ($config['body'] ?? '')),
+            'html' => $this->images->resize(RichText::renderMarkdown((string) ($config['body'] ?? ''))),
         ];
     }
 
