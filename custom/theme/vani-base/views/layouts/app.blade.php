@@ -59,7 +59,6 @@
             <a href="{{ vani_route('storefront.home') }}" class="min-w-0 break-words text-xl font-semibold tracking-[-0.035em] text-primary sm:text-2xl">{{ config('app.name') }}</a>
             <a href="{{ vani_route('storefront.cart') }}" class="vani-header-action text-primary" aria-label="{{ __('theme::checkout.return_to_cart') }}" title="{{ __('theme::checkout.return_to_cart') }}">
                 <i data-lucide="shopping-bag" class="size-5" aria-hidden="true"></i>
-                <span class="vani-icon-fallback text-xs">{{ __('theme::common.cart') }}</span>
             </a>
         </div>
     </header>
@@ -76,21 +75,6 @@
                 @endif
                 <x-vani::hook-slot name="vani.storefront.header.nav" class="flex flex-wrap items-center gap-4 ml-4" />
             </nav>
-            <form action="{{ vani_route('storefront.search') }}" method="get" role="search" class="relative col-span-2 row-start-2 md:col-span-3"
-                data-vani-search-fallback data-vani-suggest="{{ route('api.storefront.v1.search.suggestions') }}" data-locale="{{ app()->getLocale() }}">
-                <label for="vani-search-fallback-q" class="sr-only">{{ __('theme::common.search') }}</label>
-                <input id="vani-search-fallback-q" name="q" type="search" value="{{ $shell['search_query'] }}"
-                    placeholder="{{ __('theme::common.search_products') }}" @if (($popularSearches ?? []) !== []) list="vani-search-fallback-popular-searches" @endif
-                    class="w-full rounded-[var(--radius-theme)] border border-slate-300 px-3 py-2 text-sm">
-                <div data-vani-suggest-box hidden class="absolute inset-x-0 top-full z-30 mt-1 rounded-[var(--radius-theme)] border border-slate-200 bg-white p-2 text-sm"></div>
-                @if (($popularSearches ?? []) !== [])
-                    <datalist id="vani-search-fallback-popular-searches">
-                        @foreach ($popularSearches as $term)
-                            <option value="{{ $term }}"></option>
-                        @endforeach
-                    </datalist>
-                @endif
-            </form>
             <div class="col-start-2 row-start-1 flex items-center justify-self-end gap-0.5 md:col-start-3 md:gap-1">
                 <button type="button" class="vani-header-action hidden md:hidden"
                     data-vani-mobile-menu-open data-vani-drawer-open="vani-mobile-menu" aria-label="{{ __('theme::common.categories') }}" aria-haspopup="dialog" aria-controls="vani-mobile-menu">
@@ -114,29 +98,16 @@
                     class="vani-header-action"
                     data-vani-account aria-label="{{ $shell['account']['label'] }}" title="{{ $shell['account']['label'] }}">
                     <i data-lucide="user-round" class="size-5" aria-hidden="true"></i>
-                    <span class="vani-icon-fallback text-xs">{{ $shell['account']['label'] }}</span>
                 </a>
                 {{-- Giỏ mini (0.3.93): bấm mở offcanvas bên phải (app.js tải nội dung qua JSON); link tới trang giỏ khi mở tab mới. --}}
                 <a href="{{ vani_route('storefront.cart') }}" data-vani-cart-open aria-haspopup="dialog"
                     class="relative vani-header-action"
                     aria-label="{{ __('theme::common.cart') }}" title="{{ __('theme::common.cart') }}">
                     <i data-lucide="shopping-bag" class="size-5" aria-hidden="true"></i>
-                    <span class="vani-icon-fallback text-xs">{{ __('theme::common.cart') }}</span>
                     <span data-vani-cart-count @if (($customerState['cart']['count'] ?? 0) === 0) hidden @endif
                         class="absolute -right-1 -top-1 min-w-5 rounded-full bg-primary px-1.5 text-center text-xs leading-5 text-white">{{ ($customerState['cart']['count'] ?? 0) ?: '' }}</span>
                 </a>
             </div>
-            <details class="col-span-2 row-start-3 w-full text-sm md:hidden" data-vani-mobile-menu-fallback>
-                <summary class="cursor-pointer select-none py-1">{{ __('theme::common.categories') }}</summary>
-                <nav aria-label="{{ __('theme::layout.mobile_menu') }}" class="mt-2 space-y-1">
-                    @if ($shell['menus']['mobile'] !== null)
-                        @include('theme::partials.menu-list', ['items' => $shell['menus']['mobile']])
-                    @else
-                        <a href="{{ vani_route('storefront.brands') }}" class="block py-1">{{ __('theme::common.brands') }}</a>
-                    @endif
-                    <x-vani::hook-slot name="vani.storefront.header.nav" />
-                </nav>
-            </details>
         </div>
     </header>
     @include('theme::partials.modal', [

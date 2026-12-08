@@ -48,7 +48,7 @@
                 @if (count($form['saved_addresses']) > 1)
                     {{-- app.js hiện ô này và điền các ô theo địa chỉ chọn; form đã điền sẵn địa chỉ mặc định. --}}
                     <div hidden data-checkout-saved-address-wrap>
-                        <label for="checkout-saved-address" class="block text-sm text-slate-600">{{ __('theme::checkout.saved_address') }}</label>
+                        <label for="checkout-saved-address" class="vani-overline text-slate-600">{{ __('theme::checkout.saved_address') }}</label>
                         <select id="checkout-saved-address" class="vani-checkout-input mt-1" data-checkout-saved-address>
                             <option value="">{{ __('theme::checkout.choose_saved_address') }}</option>
                             @foreach ($form['saved_addresses'] as $address)
@@ -59,7 +59,7 @@
                 @endif
                 @foreach ([['contact.full_name', 'contact[full_name]', __('theme::common.full_name'), 'text', 'name', 'text'], ['contact.phone', 'contact[phone]', __('theme::common.phone_number'), 'tel', 'tel', 'tel'], ['contact.email', 'contact[email]', __('theme::checkout.email_optional'), 'email', 'email', 'email']] as [$key, $name, $label, $type, $autocomplete, $inputmode])
                     <div>
-                        <label for="{{ $key }}" class="block text-sm text-slate-600">{{ $label }}</label>
+                        <label for="{{ $key }}" class="vani-overline text-slate-600">{{ $label }}</label>
                         <input id="{{ $key }}" name="{{ $name }}" type="{{ $type }}" autocomplete="{{ $autocomplete }}" inputmode="{{ $inputmode }}" value="{{ $values[$key] ?? '' }}" @error($key) aria-invalid="true" aria-describedby="{{ $key }}-error" @enderror class="vani-checkout-input mt-1">
                         @error($key)<p id="{{ $key }}-error" class="text-sm text-red-600">{{ $message }}</p>@enderror
                     </div>
@@ -75,7 +75,7 @@
                 <legend class="vani-checkout-heading">{{ __('theme::common.delivery_address') }}</legend>
                 @if ($provinces !== null)
                     <div>
-                        <label for="province_code" class="block text-sm text-slate-600">{{ __('theme::common.province_city') }}</label>
+                        <label for="province_code" class="vani-overline text-slate-600">{{ __('theme::common.province_city') }}</label>
                         <select id="province_code" name="shipping_address[province_code]" autocomplete="address-level1" @error('shipping_address.province_code') aria-invalid="true" aria-describedby="province_code-error" @enderror data-province-select data-wards-url="{{ url('/api/storefront/v1/address/provinces') }}" class="vani-checkout-input mt-1">
                             <option value="">{{ __('theme::common.select_province') }}</option>
                             @foreach ($provinces as $province)
@@ -85,7 +85,7 @@
                         @error('shipping_address.province_code')<p id="province_code-error" class="text-sm text-red-600">{{ $message }}</p>@enderror
                     </div>
                     <div>
-                        <label for="ward_code" class="block text-sm text-slate-600">{{ __('theme::common.ward') }}</label>
+                        <label for="ward_code" class="vani-overline text-slate-600">{{ __('theme::common.ward') }}</label>
                         {{-- Lọc danh sách phường/xã gõ không dấu (app.js hiện ô khi danh sách dài). --}}
                         <input type="search" hidden placeholder="{{ __('theme::common.search_ward_hint') }}" aria-label="{{ __('theme::common.search_ward') }}" aria-controls="ward_code" autocomplete="off" class="vani-checkout-input mt-1" data-ward-filter>
                         <select id="ward_code" name="shipping_address[ward_code]" autocomplete="address-level2" @error('shipping_address.ward_code') aria-invalid="true" aria-describedby="ward_code-error" @enderror data-ward-select class="vani-checkout-input mt-1">
@@ -98,14 +98,14 @@
                         @error('shipping_address.ward_code')<p id="ward_code-error" class="text-sm text-red-600">{{ $message }}</p>@enderror
                     </div>
                     <div>
-                        <label for="shipping_address.street_line" class="block text-sm text-slate-600">{{ __('theme::common.street_address') }}</label>
+                        <label for="shipping_address.street_line" class="vani-overline text-slate-600">{{ __('theme::common.street_address') }}</label>
                         <input id="shipping_address.street_line" name="shipping_address[street_line]" type="text" autocomplete="address-line1" value="{{ $values['shipping_address.street_line'] ?? '' }}" @error('shipping_address.street_line') aria-invalid="true" aria-describedby="shipping_address.street_line-error" @enderror class="vani-checkout-input mt-1">
                         @error('shipping_address.street_line')<p id="shipping_address.street_line-error" class="text-sm text-red-600">{{ $message }}</p>@enderror
                     </div>
                 @else
                     @foreach ([['shipping_address.province_name', 'shipping_address[province_name]', __('theme::common.province_city')], ['shipping_address.ward_name', 'shipping_address[ward_name]', __('theme::common.ward')], ['shipping_address.street_line', 'shipping_address[street_line]', __('theme::common.street_address')]] as [$key, $name, $label])
                         <div>
-                            <label for="{{ $key }}" class="block text-sm text-slate-600">{{ $label }}</label>
+                            <label for="{{ $key }}" class="vani-overline text-slate-600">{{ $label }}</label>
                             <input id="{{ $key }}" name="{{ $name }}" type="text" value="{{ $values[$key] ?? '' }}" @error($key) aria-invalid="true" aria-describedby="{{ $key }}-error" @enderror class="vani-checkout-input mt-1">
                             @error($key)<p id="{{ $key }}-error" class="text-sm text-red-600">{{ $message }}</p>@enderror
                         </div>
@@ -122,7 +122,7 @@
             <x-vani::hook-slot name="vani.storefront.checkout.payment_after" :args="[$quote]" />
 
             <div>
-                <label for="note" class="block text-sm text-slate-600">{{ __('theme::checkout.note') }}</label>
+                <label for="note" class="vani-overline text-slate-600">{{ __('theme::checkout.note') }}</label>
                 <textarea id="note" name="note" rows="2" class="vani-checkout-input mt-1">{{ $values['note'] ?? '' }}</textarea>
             </div>
 

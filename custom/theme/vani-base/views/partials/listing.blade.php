@@ -28,7 +28,7 @@
                 @foreach ($listingView['sort']['hidden_fields'] as $name => $value)
                     <input type="hidden" name="{{ $name }}" value="{{ $value }}">
                 @endforeach
-                <label for="vani-listing-sort" class="text-slate-500">{{ __('theme::catalog.sort_by') }}</label>
+                <label for="vani-listing-sort" class="vani-overline text-slate-500">{{ __('theme::catalog.sort_by') }}</label>
                 <select id="vani-listing-sort" name="sort" class="min-h-11 max-w-full rounded-[var(--radius-theme)] border border-border bg-surface px-2 text-primary focus:border-primary">
                     <option value="newest" @selected($listingView['sort']['current'] === 'newest')>{{ __('theme::catalog.newest') }}</option>
                     @if ($listingView['sort']['by_price'])
@@ -36,7 +36,6 @@
                         <option value="price_desc" @selected($listingView['sort']['current'] === 'price_desc')>{{ __('theme::catalog.price_high_low') }}</option>
                     @endif
                 </select>
-                <noscript><button type="submit" class="rounded border px-3 py-1.5">{{ __('theme::common.apply') }}</button></noscript>
             </form>
         </div>
         @if ($listingView['active_filters'] !== [] || $listingView['clear_filters_url'])

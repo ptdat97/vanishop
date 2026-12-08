@@ -154,6 +154,12 @@
         @apply cursor-not-allowed;
     }
 
+    a,
+    button {
+        /* Mobile-first: bỏ double-tap zoom chậm trên thao tác chạm — nút phản hồi ngay khi chạm. */
+        touch-action: manipulation;
+    }
+
     a {
         color: inherit;
         text-decoration: none;
@@ -382,11 +388,6 @@ html:has(.vani-modal[open]) {
 /* =========================================================
    09. MOBILE MENU
 ========================================================= */
-
-.js [data-vani-mobile-menu-fallback],
-.js [data-vani-search-fallback] {
-    display: none;
-}
 
 .js [data-vani-search-open],
 .js [data-vani-mobile-menu-open] {
@@ -785,7 +786,7 @@ html:has(.vani-modal[open]) {
 .vani-editorial-title,
 [data-extras-slides] figcaption p:first-child {
     font-size: clamp(1.75rem, 4vw, 3.75rem);
-    font-weight: 500;
+    font-weight: 400;
     line-height: 1.12;
     letter-spacing: -0.035em;
     overflow-wrap: anywhere;
@@ -815,6 +816,13 @@ html:has(.vani-modal[open]) {
 
 .vani-site-header {
     color: var(--color-foreground);
+}
+
+/* Thanh thông báo: mảnh, chữ hoa cách khoảng — tông quiet luxury, nhất quán trên mọi trang. */
+[data-vani-announcement] {
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
 }
 
 .vani-product-card-hover {
@@ -868,6 +876,14 @@ html:has(.vani-modal[open]) {
     text-underline-offset: 0.2em;
 }
 
+/* Tên sản phẩm tối đa 2 dòng: các thẻ cùng hàng thẳng hàng, không bị tên quá dài phá vỡ lưới (mobile-first). */
+.vani-product-card h3 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+
 .vani-product-card [data-vani-price-for],
 .vani-product-card [data-slot='vani.storefront.plp.card.actions'] {
     position: relative;
@@ -887,11 +903,6 @@ html:has(.vani-modal[open]) {
     fill: currentColor;
 }
 
-.js .vani-icon-fallback,
-html:not(.js) .vani-site-header i[data-lucide] {
-    display: none;
-}
-
 .vani-catalog-banner-copy {
     padding: clamp(1.5rem, 5vw, 4.5rem);
 }
@@ -904,7 +915,7 @@ html:not(.js) .vani-site-header i[data-lucide] {
     font-size: clamp(1.875rem, 4vw, 3rem);
     line-height: 1.12;
     letter-spacing: -0.035em;
-    font-weight: 500;
+    font-weight: 400;
 }
 
 .vani-pdp-shortcut {
@@ -965,13 +976,18 @@ html:not(.js) .vani-site-header i[data-lucide] {
         text-decoration-thickness: 2px;
     }
 
+    /* Nhãn phụ dạng "overline": chữ hoa, cách khoảng rộng — chữ ký flat fashion luxury cho eyebrow, breadcrumb… */
+    .vani-overline {
+        @apply text-xs uppercase tracking-[0.16em];
+    }
+
     /* Checkout một trang (0.5.173): nhóm có tiêu đề, ô nhập bo góc, lựa chọn xếp liền khối trong một khung. */
     .vani-checkout-group {
         @apply min-w-0;
     }
 
     .vani-checkout-heading {
-        @apply mb-3 text-xl font-semibold tracking-tight text-primary;
+        @apply mb-3 text-sm font-semibold uppercase tracking-[0.14em] text-primary;
     }
 
     .vani-checkout-input {
@@ -1003,7 +1019,9 @@ html:not(.js) .vani-site-header i[data-lucide] {
     }
 
     .vani-button-primary {
-        @apply inline-flex min-h-12 items-center justify-center rounded-[var(--radius-theme)] bg-primary px-6 py-3 text-center font-medium text-white;
+        @apply inline-flex min-h-12 items-center justify-center rounded-[var(--radius-theme)] bg-primary px-6 py-3 text-center text-sm font-medium text-white;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
     }
 
     .vani-button-primary:where(a, button):hover:not(:disabled) {
@@ -1013,6 +1031,12 @@ html:not(.js) .vani-site-header i[data-lucide] {
     .vani-button-primary:disabled,
     .vani-button-primary[aria-disabled="true"] {
         opacity: 0.5;
+    }
+
+    /* Nút phụ trên PDP (Mua ngay) cùng "ngôn ngữ" với nút chính: chữ hoa cách khoảng — sang trọng, đồng bộ. */
+    [data-pdp-buy-now] {
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
     }
 
     [data-checkout-form] :is(input:not([type]), input[type="text"], input[type="email"], input[type="tel"], input[type="search"], select, textarea) {
@@ -1033,15 +1057,11 @@ html:not(.js) .vani-site-header i[data-lucide] {
         border-color: var(--color-danger);
     }
 
-    /* Điện thoại: khung tóm tắt thu gọn sau nút ở đầu trang (checkout.js đặt data-open); không JS thì luôn hiện. */
+    /* Điện thoại: khung tóm tắt thu gọn sau nút ở đầu trang (checkout.js đặt data-open). */
     @media (width < 1024px) {
         .js [data-checkout-summary-panel]:not([data-open]) {
             display: none;
         }
-    }
-
-    html:not(.js) [data-checkout-summary-toggle] {
-        display: none;
     }
 
     [data-checkout-summary-toggle][aria-expanded="true"] [data-chevron] {

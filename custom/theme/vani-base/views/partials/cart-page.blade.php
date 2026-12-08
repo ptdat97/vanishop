@@ -49,7 +49,6 @@
                     <input id="qty-{{ $line['id'] }}" name="quantity" type="number" min="0" max="20" value="{{ $line['quantity'] }}" inputmode="numeric" data-autosubmit data-line="{{ $line['id'] }}" class="min-h-11 w-11 rounded border border-border text-center text-base [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none">
                     <button id="qty-more-{{ $line['id'] }}" type="button" data-js-only data-cart-step="1" aria-controls="qty-{{ $line['id'] }}" @if ($line['quantity'] >= 20) aria-disabled="true" @endif
                         aria-label="{{ __('theme::cart.increase_quantity') }}" class="size-11 shrink-0 rounded border border-border aria-disabled:opacity-50">+</button>
-                    <noscript><button type="submit" class="vani-text-link">{{ __('theme::common.apply') }}</button></noscript>
                 </form>
                 <p class="col-start-3 row-start-2 text-right font-medium sm:col-start-4 sm:row-start-1" data-vani-value="line.total" data-vani-line="{{ $line['id'] }}" data-vani-amount="{{ $line['line_total']['amount'] ?? '' }}">{{ $line['line_total']['formatted'] ?? '—' }}</p>
                 <form action="{{ vani_route('storefront.cart.remove', $line['id']) }}" method="post" class="col-span-2 col-start-2 row-start-3 justify-self-end sm:col-span-1 sm:col-start-5 sm:row-start-1" data-cart-remove-form data-line="{{ $line['id'] }}">

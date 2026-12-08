@@ -15,7 +15,7 @@
                         <span>{{ $field['label'] }}</span>
                     </label>
                 @else
-                    <label for="{{ $id }}" class="block text-sm">{{ $field['label'] }}@if ($field['required']) <span aria-hidden="true">*</span>@endif</label>
+                    <label for="{{ $id }}" class="vani-overline">{{ $field['label'] }}@if ($field['required']) <span aria-hidden="true">*</span>@endif</label>
                     @if ($field['type'] === 'text')
                         <textarea id="{{ $id }}" name="{{ $name }}" rows="2" maxlength="{{ $field['max'] }}" @required($field['required']) @error($key) aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror class="mt-1 w-full rounded border border-slate-300 px-3 py-2">{{ $value }}</textarea>
                     @elseif ($field['type'] === 'select')

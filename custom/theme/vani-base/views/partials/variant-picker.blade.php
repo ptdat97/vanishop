@@ -16,7 +16,7 @@
 <div class="space-y-4" data-variant-picker>
     @foreach ($picker['options'] as $axis)
         <fieldset data-option-axis="{{ $axis['code'] }}" @if ($axis['missing']) data-missing @endif>
-            <legend class="mb-2 text-sm">
+            <legend class="vani-overline mb-2">
                 {{ $axis['name'] }}<span class="font-medium" data-selected-option>@foreach ($axis['values'] as $value)@if ($value['selected']): {{ $value['name'] }}@endif @endforeach</span>
             </legend>
             @if ($axis['display_type'] === 'dropdown')

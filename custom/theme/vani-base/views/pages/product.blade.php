@@ -120,15 +120,6 @@
                         <button type="submit" name="buy_now" value="1" data-pdp-buy-now class="min-h-11 w-full rounded-[var(--radius-theme)] border border-primary px-3 text-sm font-medium text-primary hover:bg-subtle disabled:opacity-50" @disabled(! $page['purchase_enabled'])>{{ __('theme::product.buy_now') }}</button>
                     @endif
                 </div>
-                @if ($picker['options'] !== [] && $page['can_buy'] && ! $page['purchase_enabled'])
-                    <noscript>
-                        <style>#vani-purchase [data-pdp-purchase], #vani-purchase [data-pdp-buy-now] { display: none; }</style>
-                        <div class="grid gap-2">
-                            <button type="submit" class="vani-button-primary w-full">{{ __('theme::product.add_to_cart') }}</button>
-                            <button type="submit" name="buy_now" value="1" class="min-h-11 w-full rounded-[var(--radius-theme)] border border-primary px-3 text-sm font-medium text-primary hover:bg-subtle">{{ __('theme::product.buy_now') }}</button>
-                        </div>
-                    </noscript>
-                @endif
             </form>
             @if ($page['can_buy'])
                 <div class="vani-pdp-shortcut md:hidden" data-pdp-shortcut hidden>
@@ -139,7 +130,7 @@
 
             @if ($page['description_html'] !== '')
                 <details open class="mt-8 border-y border-border py-3">
-                    <summary class="cursor-pointer font-medium">{{ __('theme::product.description') }}</summary>
+                    <summary class="vani-overline cursor-pointer">{{ __('theme::product.description') }}</summary>
                     <div class="vani-prose mt-3 text-sm">{!! $page['description_html'] !!}</div>
                 </details>
             @endif
@@ -153,7 +144,7 @@
             @endif
             @if ($page['care_html'] !== '')
                 <details class="mt-4 border-b border-border pb-3">
-                    <summary class="cursor-pointer py-2 font-medium">{{ __('theme::product.care') }}</summary>
+                    <summary class="vani-overline cursor-pointer py-2">{{ __('theme::product.care') }}</summary>
                     <div class="vani-prose mt-2 text-sm text-accent">{!! $page['care_html'] !!}</div>
                 </details>
             @endif

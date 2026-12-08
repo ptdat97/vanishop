@@ -2,7 +2,7 @@
     Breadcrumb + JSON-LD BreadcrumbList (§3.16-6). Trang truyền $crumbs = list<{label, url?: string|null, link?: LinkTarget|{type, value}}>;
     Core dựng sẵn $breadcrumb (Storefront\Application\Seo\Breadcrumbs: thêm Trang chủ, phân giải link, mục cuối không link) — partial chỉ hiển thị.
 --}}
-<nav aria-label="Breadcrumb" class="mb-4 text-sm text-slate-500" data-vani-breadcrumb>
+<nav aria-label="Breadcrumb" class="vani-overline mb-4 text-slate-500" data-vani-breadcrumb>
     <ol class="flex flex-wrap gap-1">
         @foreach ($breadcrumb['items'] as $crumb)
             <li @if ($crumb['current']) aria-current="page" class="text-slate-700" @endif>

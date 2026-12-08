@@ -13,5 +13,4 @@
         <button type="button" hidden data-guest-retry>{{ __('theme::catalog.try_again') }}</button>
         <div data-guest-items></div>
     </div>
-    <noscript><a href="{{ vani_route('storefront.p.vani-wishlist.account.index') }}">{{ __('vani-wishlist::storefront.sign_in_to_save') }}</a></noscript>
 @endsection

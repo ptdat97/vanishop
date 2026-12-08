@@ -97,7 +97,6 @@ it('menu mobile toàn màn hình: danh mục chia đôi dựng từ menu "Di đ�
 
     $html = $this->get('/')->assertOk()->getContent();
     expect($html)->toContain('data-vani-mobile-menu-open')
-        ->toContain('data-vani-mobile-menu-fallback')
         ->toContain('id="vani-mobile-menu"')
         ->toContain('data-vani-category-nav')
         ->toContain('data-source="'.route('api.storefront.v1.categories.index').'"')

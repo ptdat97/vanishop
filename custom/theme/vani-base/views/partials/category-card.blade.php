@@ -12,7 +12,7 @@
     <div class="flex min-h-11 items-center justify-between gap-2 text-sm font-medium">
         <div class="min-w-0 break-words">
             @if ($category['parent_name'] ?? null)
-                <p class="mb-1 text-xs font-normal text-accent">{{ $category['parent_name'] }}</p>
+                <p class="vani-overline mb-1 text-accent">{{ $category['parent_name'] }}</p>
             @endif
             <h3 class="group-hover:underline">{{ $category['name'] }}</h3>
         </div>

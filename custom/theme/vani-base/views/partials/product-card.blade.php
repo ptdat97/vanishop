@@ -22,7 +22,7 @@
         </div>
         <div @class(['flex min-w-0 flex-col gap-1 wrap-anywhere' => true, 'pt-3' => ! $isList])>
             @if ($product['brand'])
-                <p class="text-xs tracking-wide text-accent">{{ $product['brand']['name'] }}</p>
+                <p class="vani-overline text-accent">{{ $product['brand']['name'] }}</p>
             @endif
             <h3 class="text-sm leading-snug font-medium sm:text-base">
                 <a class="vani-product-card-link" href="{{ vani_route('storefront.product', $product['slug']) }}">{{ $product['name'] }}</a>

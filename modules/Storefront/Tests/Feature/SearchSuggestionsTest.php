@@ -47,8 +47,6 @@ it('ô tìm kiếm của theme khai báo endpoint gợi ý', function () {
         ->assertSee('aria-label="'.__('Tìm kiếm').'"', false)
         ->assertSee('data-lucide="search"', false)
         ->assertSee('id="vani-search-modal" class="vani-modal vani-search-modal"', false)
-        ->assertSee('data-vani-search-fallback', false)
-        ->assertSee('id="vani-search-fallback-q"', false)
         ->assertSee('action="'.route('storefront.search').'"', false)
         ->assertSee('data-vani-suggest="'.route('api.storefront.v1.search.suggestions').'"', false)
         ->assertSee('data-vani-suggest-box', false);
