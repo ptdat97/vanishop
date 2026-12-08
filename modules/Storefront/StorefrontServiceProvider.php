@@ -166,6 +166,11 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
         Blade::componentNamespace('Modules\\Storefront\\View\\Components', 'vani');
         Blade::anonymousComponentPath(__DIR__.'/resources/views/components', 'vani');
 
+        // Trang lỗi HTTP (resources/views/errors/*.blade.php) render TRƯỚC khi middleware `vani.theme` (UseActiveTheme) chạy —
+        // vd. 404/405 do router ném trước khi route khớp. Đăng ký sẵn namespace view `theme::` (theme base) ở boot để
+        // `@extends('theme::layouts.app')` trong trang lỗi luôn tìm được view.
+        $this->registerThemeViewNamespaces();
+
         $settings = $this->app->make(Settings::class);
         $settings->define(new SettingDefinition(
             'core', StorefrontOrigin::MODE_SETTING, 'storefront::texts.external_storefront.mode', 'select',
@@ -280,5 +285,20 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
         }
 
         $this->bootModuleResources();
+    }
+
+    /**
+     * Đăng ký namespace view `theme::` (theme base) ở boot — dùng cho trang lỗi HTTP render trước khi middleware `vani.theme`
+     * chạy. Chỉ đọc theme base từ filesystem, không đọc setting `core.theme` (tránh truy vấn DB lúc boot/test); middleware vẫn
+     * thay bằng chuỗi đầy đủ (active → cha → base) cho request thường.
+     */
+    private function registerThemeViewNamespaces(): void
+    {
+        $base = $this->app->make(Themes::class)->all()[Themes::BASE] ?? null;
+        if ($base === null) {
+            return;
+        }
+        View::replaceNamespace('theme', [$base->viewsPath()]);
+        View::share('themeTokens', $base->tokens);
     }
 }
