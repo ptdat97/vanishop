@@ -44,6 +44,16 @@ interface MediaUrls
     public function srcset(?int $mediaId, ?string $group = null): string;
 
     /**
+     * Lấy các preset thu nhỏ có tên cho ID hoặc URL cache của thư viện, dùng bản lớn nhất cho URL mặc định.
+     * Giữ khoá đầu vào và bỏ ảnh không có preset phù hợp.
+     *
+     * @param  array<int|string, int|string>  $images
+     * @param  list<string>  $presets
+     * @return array<int|string, array{url: string, srcset: string, width: int, height: int}>
+     */
+    public function resized(array $images, array $presets): array;
+
+    /**
      * Tỉ lệ khung ảnh sản phẩm [rộng, cao] (0.3.87, mặc định [2, 3]) cho theme dựng khung không nhảy; null = giữ tỉ lệ gốc.
      *
      * @return array{int, int}|null

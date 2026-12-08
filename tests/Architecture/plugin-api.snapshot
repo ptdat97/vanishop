@@ -1,4 +1,4 @@
-Extension API 1.75.0
+Extension API 1.76.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -97,6 +97,7 @@ interface Modules\Catalog\Contracts\MediaUrls
   urls(array $mediaIds, string|int|null $size = NULL, ?string $group = NULL): array
   image(?int $mediaId, string|int|null $size = NULL, ?string $group = NULL): ?string
   srcset(?int $mediaId, ?string $group = NULL): string
+  resized(array $images, array $presets): array
   productRatio(): ?array
   poster(int $videoMediaId, string|int|null $size = NULL, ?string $group = NULL): ?string
 interface Modules\Catalog\Contracts\VariantDirectory

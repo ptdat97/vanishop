@@ -6,6 +6,10 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.179 — 2026-12-08 · Extension API 1.76.0
+
+- `MediaUrls::resized()` lấy theo lô các ảnh đã thu nhỏ từ ID thư viện hoặc URL cache theo danh sách preset có tên.
+
 ## 0.5.178 — 2026-12-07 · Extension API 1.75.0
 
 - Storefront API thêm `GET /robots` và `GET /sitemap`, trả văn bản/XML dùng chung với Blade. Sitemap có tham số `page` và `default_locale_only` cho client chỉ hỗ trợ một ngôn ngữ.

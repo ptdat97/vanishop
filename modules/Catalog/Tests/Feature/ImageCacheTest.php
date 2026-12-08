@@ -69,6 +69,7 @@ it('ảnh hỏng không giải mã được → chuyển về ảnh gốc, khôn
     Storage::disk('public')->put($media->path, 'không phải ảnh');
 
     $this->get(parse_url($media->url(400), PHP_URL_PATH))->assertRedirect(app(ImageCache::class)->sourceUrl($media));
+    $this->get(parse_url($media->url(400), PHP_URL_PATH).'?resized=1')->assertNotFound();
     $this->get(parse_url($media->url(), PHP_URL_PATH))->assertRedirect(app(ImageCache::class)->sourceUrl($media));
 
     expect(File::exists(app(ImageCache::class)->path($media->checksum, 'w400', 'jpg')))->toBeFalse();

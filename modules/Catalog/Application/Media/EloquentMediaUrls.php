@@ -58,6 +58,28 @@ final class EloquentMediaUrls implements MediaUrls
         return $this->sizes->productRatio();
     }
 
+    public function resized(array $images, array $presets): array
+    {
+        $checksums = [];
+        $prefix = (string) parse_url(asset('cache/media'), PHP_URL_PATH);
+        foreach ($images as $key => $image) {
+            if (is_string($image) && preg_match('#^'.preg_quote($prefix, '#').'/[a-f0-9]{2}/([a-f0-9]{64})-'.ImageCache::KEY_PATTERN.'\.[a-z]+$#D', (string) parse_url($image, PHP_URL_PATH), $match)) {
+                $checksums[$key] = $match[1];
+            }
+        }
+        $byChecksum = $checksums === [] ? collect() : Media::query()->whereIn('checksum', array_values(array_unique($checksums)))->get()->keyBy('checksum');
+        $byId = $this->load(array_values(array_filter($images, is_int(...))));
+        $result = [];
+        foreach ($images as $key => $image) {
+            $media = is_int($image) ? ($byId[$image] ?? null) : $byChecksum->get($checksums[$key] ?? '');
+            if ($media !== null && ($resized = $this->cache->resized($media, $presets)) !== null) {
+                $result[$key] = $resized;
+            }
+        }
+
+        return $result;
+    }
+
     /**
      * @param  list<int>  $ids
      * @return array<int, Media>

@@ -87,6 +87,39 @@ final class ImageCache
     }
 
     /**
+     * @param  list<string>  $presets
+     * @return array{url: string, srcset: string, width: int, height: int}|null
+     */
+    public function resized(Media $media, array $presets): ?array
+    {
+        if ($media->width === null || $media->height === null) {
+            return null;
+        }
+
+        $variants = [];
+        foreach ($presets as $name) {
+            $size = $this->sizes->named($name);
+            if ($size === null || ! $this->allows($media, $size)) {
+                continue;
+            }
+
+            $scale = min(1, $size->width / $media->width, ($size->height ?? $media->height) / $media->height);
+            $width = $size->crop ? $size->width : max(1, (int) round($media->width * $scale));
+            $height = $size->crop && $size->height !== null ? $size->height : max(1, (int) round($media->height * $scale));
+            $variants[$width] = ['url' => $this->cachedUrl($media, $size, false).'?resized=1', 'width' => $width, 'height' => $height];
+        }
+        if ($variants === []) {
+            return null;
+        }
+
+        ksort($variants);
+        $largest = $variants[array_key_last($variants)];
+        $sources = array_map(fn (array $variant): string => "{$variant['url']} {$variant['width']}w", $variants);
+
+        return [...$largest, 'srcset' => implode(', ', $sources)];
+    }
+
+    /**
      * URL "ảnh gốc" dùng chung — mọi nơi cần ảnh không kèm kích thước (vani_media(), MediaUrls::url() không size,
      * MediaData::$url, srcset). Ảnh: bản thu vừa khung `vanishop.media.cache.original` trong cache; video (không xử lý
      * được) → file gốc.
