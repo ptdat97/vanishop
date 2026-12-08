@@ -6,6 +6,10 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.180 — 2026-12-08 · Extension API 1.76.0 (không đổi)
+
+- Thêm `CheckoutFieldPolicy` (Checkout\Contracts): kiểu trường và giới hạn `extra` ở checkout do Checkout sở hữu — trước đây nằm ở `Extension\Application\Checkout\CheckoutFieldRegistry`. Plugin khai báo trường qua `checkoutFields()` không đổi.
+
 ## 0.5.179 — 2026-12-08 · Extension API 1.76.0
 
 - `MediaUrls::resized()` lấy theo lô các ảnh đã thu nhỏ từ ID thư viện hoặc URL cache theo danh sách preset có tên.

@@ -53,6 +53,25 @@ it('retryable → thử lại theo backoff; stale → ignored_stale; permanent �
         ->and(FakeInboundHandler::$handled[3]->attempt)->toBe(2);
 });
 
+it('worker cũ trả lỗi muộn không ghi đè trạng thái processed của worker mới', function () {
+    $this->inbox->receive('fake-shop', 'evt-late', 'order.status', []);
+
+    // Worker A đã nhận message rồi treo: processing quá hạn với token cũ.
+    $record = ($this->row)('evt-late');
+    $record->update(['status' => 'processing', 'locked_at' => now()->subMinutes(11), 'lock_token' => 'stale-token-A']);
+    $stale = $record->fresh();
+
+    // Worker B chạy: reclaim message kẹt rồi xử lý thành công.
+    ($this->process)();
+    expect(($this->row)('evt-late')->status->value)->toBe('processed');
+
+    // Worker A quay về trễ và trả lỗi tạm thời → apply() bỏ qua, giữ nguyên processed.
+    $processor = app(InboxProcessor::class);
+    (new ReflectionMethod($processor, 'apply'))->invoke($processor, $stale, DeliveryResult::retryable('late timeout'));
+
+    expect(($this->row)('evt-late')->status->value)->toBe('processed');
+});
+
 InboundHandlerContract::define(
     'fixture fake-shop (mẫu cách dùng bộ contract)',
     fn () => new FakeInboundHandler,

@@ -19,6 +19,7 @@ use Modules\Integration\Domain\MessageStatus;
  * @property int $attempts
  * @property Carbon|null $next_attempt_at
  * @property Carbon|null $locked_at
+ * @property string|null $lock_token
  * @property string|null $correlation_id
  * @property string|null $last_error
  * @property Carbon $received_at

@@ -39,20 +39,20 @@ final class IntegrationCommands
     public function acknowledgeOrderOnce(IntegrationClient $client, string $number, string $externalId, string $key): array
     {
         $scope = "integration:{$client->code}:acknowledgements";
-        $replay = $this->idempotency->claim($scope, $key, hash('sha256', $number.'|'.$externalId));
-        if ($replay !== null) {
-            return ['status' => $replay->status, 'body' => $replay->body, 'replayed' => true];
+        $claim = $this->idempotency->claim($scope, $key, hash('sha256', $number.'|'.$externalId));
+        if ($claim->replay !== null) {
+            return ['status' => $claim->replay->status, 'body' => $claim->replay->body, 'replayed' => true];
         }
 
         try {
-            $body = DB::transaction(function () use ($client, $number, $externalId, $scope, $key): array {
+            $body = DB::transaction(function () use ($client, $number, $externalId, $claim): array {
                 $body = ['data' => $this->acknowledgeOrder($client, $number, $externalId)];
-                $this->idempotency->complete($scope, $key, 201, $body);
+                $this->idempotency->complete($claim, 201, $body);
 
                 return $body;
             });
         } catch (Throwable $exception) {
-            $this->idempotency->release($scope, $key);
+            $this->idempotency->release($claim);
             throw $exception;
         }
 

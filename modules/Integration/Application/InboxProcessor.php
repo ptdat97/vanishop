@@ -8,6 +8,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Modules\Integration\Contracts\Data\DeliveryResult;
 use Modules\Integration\Domain\MessageStatus;
 use Modules\Integration\Domain\RetryPolicy;
@@ -66,7 +67,8 @@ final class InboxProcessor
                 return new Collection;
             }
 
-            InboxRecord::query()->whereIn('id', $ids)->update(['status' => MessageStatus::Processing, 'locked_at' => now()]);
+            $token = (string) Str::uuid();
+            InboxRecord::query()->whereIn('id', $ids)->update(['status' => MessageStatus::Processing, 'locked_at' => now(), 'lock_token' => $token]);
 
             return InboxRecord::query()->whereIn('id', $ids)->orderBy('id')->get();
         });
@@ -108,10 +110,11 @@ final class InboxProcessor
             default => MessageStatus::Failed,
         };
 
-        $record->update([
+        $this->applyGuarded($record, [
             'status' => $status,
             'attempts' => $attempts,
             'locked_at' => null,
+            'lock_token' => null,
             'last_error' => $result->isOk() ? null : mb_substr((string) $result->error, 0, 2000),
             'next_attempt_at' => $delay === null ? null : now()->addSeconds($delay),
             'processed_at' => in_array($status, [MessageStatus::Processed, MessageStatus::IgnoredStale], true) ? now() : null,
@@ -122,5 +125,20 @@ final class InboxProcessor
                 'inbox_id' => $record->id, 'system' => $record->system, 'type' => $record->message_type, 'status' => $status->value, 'error' => $result->error,
             ]);
         }
+    }
+
+    /**
+     * Ghi kết quả chỉ khi worker vẫn giữ đúng lock_token và message còn `processing` — worker cũ quay về trễ không ghi đè
+     * kết quả của worker mới.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    private function applyGuarded(InboxRecord $record, array $attributes): bool
+    {
+        return $record->newQuery()
+            ->whereKey($record->getKey())
+            ->where('lock_token', $record->lock_token)
+            ->where('status', MessageStatus::Processing)
+            ->update($attributes) === 1;
     }
 }

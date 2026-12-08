@@ -127,8 +127,10 @@ it('G3: GET /store → account_pages = mục tài khoản của plugin đang b�
     expect($this->getJson('/api/storefront/v1/store')->json('data.account_pages'))->toBe([]);
 });
 
-it('G25: trường checkout chỉ nhận kiểu nhập được, khoá không trùng', function () {
+it('G25: registry checkout chỉ nhận FieldDefinition và khoá không trùng; kiểu được nhập do Checkout lọc', function () {
     $registry = new CheckoutFieldRegistry;
-    expect(fn () => $registry->register('acme.x', [FieldDefinition::media('logo', 'Logo')]))->toThrow(InvalidArgumentException::class)
-        ->and(fn () => $registry->register('acme.x', [FieldDefinition::string('a', 'A'), FieldDefinition::bool('a', 'A')]))->toThrow(InvalidArgumentException::class);
+    expect(fn () => $registry->register('acme.x', [FieldDefinition::string('a', 'A'), FieldDefinition::bool('a', 'A')]))->toThrow(InvalidArgumentException::class)
+        ->and(fn () => $registry->register('acme.x', ['not-a-field']))->toThrow(InvalidArgumentException::class)
+        // Kiểu không dùng ở checkout (media) không còn bị từ chối ở registry — Checkout lọc khi dùng (CheckoutFieldPolicy).
+        ->and(fn () => $registry->register('acme.y', [FieldDefinition::media('logo', 'Logo')]))->not->toThrow(InvalidArgumentException::class);
 });

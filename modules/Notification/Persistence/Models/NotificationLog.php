@@ -25,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $error
  * @property string|null $correlation_id
  * @property Carbon $created_at
+ * @property Carbon|null $dispatched_at
  * @property Carbon|null $sent_at
  */
 final class NotificationLog extends Model
@@ -43,6 +44,6 @@ final class NotificationLog extends Model
 
     protected function casts(): array
     {
-        return ['customer_id' => 'integer', 'meta' => 'array', 'attempts' => 'integer', 'sent_at' => 'datetime'];
+        return ['customer_id' => 'integer', 'meta' => 'array', 'attempts' => 'integer', 'dispatched_at' => 'datetime', 'sent_at' => 'datetime'];
     }
 }

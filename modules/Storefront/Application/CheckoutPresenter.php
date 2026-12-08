@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Storefront\Application;
 
 use Modules\Catalog\Contracts\Data\VariantOptionsText;
+use Modules\Checkout\Contracts\CheckoutFieldPolicy;
 use Modules\Checkout\Contracts\Data\Adjustment;
 use Modules\Checkout\Contracts\Data\CheckoutQuote;
 use Modules\Checkout\Contracts\Data\PlaceOrderResult;
@@ -89,7 +90,7 @@ final class CheckoutPresenter
     {
         $fields = [];
         foreach ($this->plugins->checkoutFields() as $pluginId => $definitions) {
-            foreach ($definitions as $field) {
+            foreach (CheckoutFieldPolicy::supported($definitions) as $field) {
                 $fields[] = [
                     'plugin' => $pluginId,
                     'key' => $field->key,

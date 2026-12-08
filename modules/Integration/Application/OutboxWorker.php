@@ -9,6 +9,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Modules\Integration\Application\Delivery\CircuitOpen;
 use Modules\Integration\Application\Delivery\MessageRouter;
 use Modules\Integration\Contracts\Data\DeliveryResult;
@@ -99,7 +100,8 @@ final class OutboxWorker
                 return new Collection;
             }
 
-            OutboxRecord::query()->whereIn('id', $ids)->update(['status' => MessageStatus::Processing, 'locked_at' => now()]);
+            $token = (string) Str::uuid();
+            OutboxRecord::query()->whereIn('id', $ids)->update(['status' => MessageStatus::Processing, 'locked_at' => now(), 'lock_token' => $token]);
 
             return OutboxRecord::query()->whereIn('id', $ids)->orderBy('id')->get();
         }, attempts: 3); // deadlock giữa các worker → thử lại (DB::transaction chỉ lặp khi lỗi là deadlock)
@@ -114,8 +116,8 @@ final class OutboxWorker
             try {
                 $result = $this->router->deliver($record);
             } catch (CircuitOpen $open) {
-                $record->update([
-                    'status' => MessageStatus::Pending, 'locked_at' => null, 'next_attempt_at' => $open->retryAt, 'last_error' => $open->getMessage(),
+                $this->applyGuarded($record, [
+                    'status' => MessageStatus::Pending, 'locked_at' => null, 'lock_token' => null, 'next_attempt_at' => $open->retryAt, 'last_error' => $open->getMessage(),
                 ]);
 
                 return;
@@ -139,8 +141,8 @@ final class OutboxWorker
         $context = ['message_id' => $record->message_id, 'target' => $record->target, 'type' => $record->message_type, 'attempt' => $attempts];
 
         if ($result->isOk()) {
-            $record->update([
-                'status' => MessageStatus::Sent, 'attempts' => $attempts, 'sent_at' => now(), 'locked_at' => null,
+            $this->applyGuarded($record, [
+                'status' => MessageStatus::Sent, 'attempts' => $attempts, 'sent_at' => now(), 'locked_at' => null, 'lock_token' => null,
                 'last_error' => null, 'external_id' => $result->externalId,
             ]);
 
@@ -154,12 +156,27 @@ final class OutboxWorker
             default => MessageStatus::Failed,
         };
 
-        $record->update([
-            'status' => $status, 'attempts' => $attempts, 'locked_at' => null, 'last_error' => mb_substr((string) $result->error, 0, 2000),
+        $this->applyGuarded($record, [
+            'status' => $status, 'attempts' => $attempts, 'locked_at' => null, 'lock_token' => null, 'last_error' => mb_substr((string) $result->error, 0, 2000),
             'next_attempt_at' => $delay === null ? null : now()->addSeconds($delay),
         ]);
 
         $level = $status === MessageStatus::Pending ? 'info' : 'error';
         Log::log($level, 'Gửi message tích hợp thất bại.', [...$context, 'status' => $status->value, 'error' => $result->error]);
+    }
+
+    /**
+     * Ghi kết quả chỉ khi worker vẫn giữ đúng lock_token và message còn `processing`. Trả về `false` khi message đã bị
+     * reclaim và worker khác xử lý xong — worker này bỏ qua để không ghi đè kết quả mới.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    private function applyGuarded(OutboxRecord $record, array $attributes): bool
+    {
+        return $record->newQuery()
+            ->whereKey($record->getKey())
+            ->where('lock_token', $record->lock_token)
+            ->where('status', MessageStatus::Processing)
+            ->update($attributes) === 1;
     }
 }

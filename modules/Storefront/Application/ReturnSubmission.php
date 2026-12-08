@@ -32,24 +32,24 @@ final class ReturnSubmission
     public function submit(int $orderId, array $input, string $idempotencyKey): array
     {
         $scope = 'storefront:return:'.$orderId;
-        $stored = $this->idempotency->claim($scope, $idempotencyKey, $this->fingerprint($orderId, $input));
-        if ($stored !== null) {
-            return ['public_id' => (string) ($stored->body['public_id'] ?? ''), 'number' => (string) ($stored->body['number'] ?? ''), 'replayed' => true];
+        $claim = $this->idempotency->claim($scope, $idempotencyKey, $this->fingerprint($orderId, $input));
+        if ($claim->replay !== null) {
+            return ['public_id' => (string) ($claim->replay->body['public_id'] ?? ''), 'number' => (string) ($claim->replay->body['number'] ?? ''), 'replayed' => true];
         }
 
         try {
-            return DB::transaction(function () use ($orderId, $input, $scope, $idempotencyKey): array {
+            return DB::transaction(function () use ($orderId, $input, $claim): array {
                 $created = $this->returns->request($orderId, $input['lines'], $input['reason_code'], $input['note'], 'customer', $input['exchanges']);
                 if ($input['photos'] !== []) {
                     $this->returns->attachPhotos($orderId, $created->publicId, $input['photos'], 'customer');
                 }
                 $body = ['public_id' => $created->publicId, 'number' => $created->number];
-                $this->idempotency->complete($scope, $idempotencyKey, 201, $body);
+                $this->idempotency->complete($claim, 201, $body);
 
                 return [...$body, 'replayed' => false];
             });
         } catch (Throwable $exception) {
-            $this->idempotency->release($scope, $idempotencyKey);
+            $this->idempotency->release($claim);
 
             throw $exception;
         }

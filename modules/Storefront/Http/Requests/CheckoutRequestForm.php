@@ -8,6 +8,7 @@ use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Modules\Cart\Contracts\Data\CartKey;
+use Modules\Checkout\Contracts\CheckoutFieldPolicy;
 use Modules\Checkout\Contracts\Data\CheckoutRequest;
 use Modules\Shared\Http\Middleware\ResolveStorefrontContext;
 
@@ -42,9 +43,9 @@ final class CheckoutRequestForm extends FormRequest
             'payment_method' => [$placing ? 'required' : 'nullable', 'string', 'max:64'],
             'note' => ['nullable', 'string', 'max:500'],
             'marketing_email' => ['sometimes', 'boolean'],
-            // Trường bổ sung của plugin: {"<plugin id>": {"<field>": scalar}} — tối đa 10 plugin × 20 trường.
-            'extra' => ['nullable', 'array', 'max:10'],
-            'extra.*' => ['array', 'max:20'],
+            // Trường bổ sung của plugin: {"<plugin id>": {"<field>": scalar}} — giới hạn do CheckoutFieldPolicy sở hữu.
+            'extra' => ['nullable', 'array', 'max:'.CheckoutFieldPolicy::MAX_PLUGINS],
+            'extra.*' => ['array', 'max:'.CheckoutFieldPolicy::MAX_FIELDS_PER_PLUGIN],
             'extra.*.*' => ['nullable', 'max:500', fn (string $attribute, mixed $value, Closure $fail) => is_scalar($value) || $value === null ? null : $fail(__('storefront::texts.checkout_request_form.value_must_string_number_boolean'))],
             'expected_total' => [$placing ? 'required' : 'nullable', 'integer', 'min:0'],
         ];

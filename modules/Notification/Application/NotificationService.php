@@ -48,8 +48,9 @@ final class NotificationService implements Notifier
                 continue; // đã gửi/xếp hàng trước đó với cùng key
             }
 
-            if ($log->status === NotificationLog::QUEUED) {
+            if ($log->status === NotificationLog::QUEUED && $log->dispatched_at === null) {
                 SendNotificationJob::dispatch($log->id)->afterCommit();
+                $log->update(['dispatched_at' => now()]);
                 $queued[] = $channelCode;
             }
         }
@@ -118,7 +119,14 @@ final class NotificationService implements Notifier
             'created_at' => now(),
         ]);
 
-        return $inserted === 1 ? NotificationLog::query()->where('idempotency_key', $key)->first() : null;
+        if ($inserted === 1) {
+            return NotificationLog::query()->where('idempotency_key', $key)->first();
+        }
+
+        // Đã có bản ghi cùng key: chỉ trả lại khi vẫn `queued` mà chưa từng đẩy job (queue lỗi ở lần trước) để đẩy lại.
+        $existing = NotificationLog::query()->where('idempotency_key', $key)->first();
+
+        return $existing !== null && $existing->status === NotificationLog::QUEUED && $existing->dispatched_at === null ? $existing : null;
     }
 
     /**

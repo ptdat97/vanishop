@@ -299,6 +299,18 @@ class Modules\Catalog\Events\VariantCreated
 interface Modules\Checkout\Contracts\Checkout
   quote(Modules\Checkout\Contracts\Data\CheckoutRequest $request): Modules\Checkout\Contracts\Data\CheckoutQuote
   placeOrder(Modules\Checkout\Contracts\Data\CheckoutRequest $request, string $idempotencyKey): Modules\Checkout\Contracts\Data\PlaceOrderResult
+class Modules\Checkout\Contracts\CheckoutFieldPolicy
+  const TYPES = array (
+  0 => 'string',
+  1 => 'text',
+  2 => 'int',
+  3 => 'bool',
+  4 => 'select',
+  5 => 'date',
+)
+  const MAX_PLUGINS = 10
+  const MAX_FIELDS_PER_PLUGIN = 20
+  static supported(array $fields): array
 class Modules\Checkout\Contracts\CheckoutRejected extends Modules\Shared\Domain\BusinessRuleViolation
   static invalid(array $issues): self
   static totalsChanged(int $expected, int $actual, string $currency): self

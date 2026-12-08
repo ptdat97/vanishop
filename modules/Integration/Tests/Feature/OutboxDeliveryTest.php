@@ -181,6 +181,27 @@ it('message processing bị bỏ dở (worker chết) được trả về hàng 
     expect(($this->row)()->status->value)->toBe('sent');
 });
 
+it('worker cũ trả lỗi muộn không ghi đè trạng thái sent của worker mới', function () {
+    Http::fake(['erp.example/*' => Http::response('ok')]);
+    H::publish('order.created', 'LU-1');
+
+    // Worker A đã nhận message rồi treo: processing quá hạn với token cũ.
+    $record = ($this->row)();
+    $record->update(['status' => 'processing', 'locked_at' => now()->subMinutes(11), 'lock_token' => 'stale-token-A']);
+    $stale = $record->fresh();
+
+    // Worker B chạy: reclaim message kẹt rồi gửi thành công.
+    ($this->work)();
+    expect(($this->row)()->status->value)->toBe('sent');
+
+    // Worker A quay về trễ và trả lỗi tạm thời → apply() bỏ qua, giữ nguyên sent.
+    $worker = app(OutboxWorker::class);
+    (new ReflectionMethod($worker, 'apply'))->invoke($worker, $stale, DeliveryResult::retryable('late timeout'));
+
+    expect(($this->row)()->status->value)->toBe('sent')
+        ->and(($this->row)()->attempts)->toBe(1);
+});
+
 ConnectorContract::define(
     'fixture fake-erp (mẫu cách dùng bộ contract)',
     fn () => new FakeErpConnector,

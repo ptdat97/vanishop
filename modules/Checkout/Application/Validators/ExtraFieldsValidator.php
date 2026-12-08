@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Checkout\Application\Validators;
 
 use Illuminate\Support\Facades\Validator;
+use Modules\Checkout\Contracts\CheckoutFieldPolicy;
 use Modules\Checkout\Contracts\CheckoutValidator;
 use Modules\Checkout\Contracts\Data\CheckoutIssue;
 use Modules\Checkout\Contracts\Data\CheckoutRequest;
@@ -29,7 +30,7 @@ final class ExtraFieldsValidator implements CheckoutValidator
         $issues = [];
         foreach ($this->plugins->checkoutFields() as $pluginId => $fields) {
             $values = (array) ($request->extra[$pluginId] ?? []);
-            foreach ($fields as $field) {
+            foreach (CheckoutFieldPolicy::supported($fields) as $field) {
                 $validator = Validator::make([$field->key => $values[$field->key] ?? null], [$field->key => $field->rules()], [], [$field->key => (string) __($field->label)]);
                 foreach ($validator->errors()->get($field->key) as $message) {
                     $issues[] = new CheckoutIssue('extra_invalid', (string) $message, "extra.{$pluginId}.{$field->key}");

@@ -103,6 +103,28 @@ it('lỗi tạm thời → chờ thử lại; lỗi vĩnh viễn → failed', fu
     expect($log->fresh()->status)->toBe('failed')->and($log->fresh()->attempts)->toBe(2)->and($log->fresh()->error)->toBe('invalid phone');
 });
 
+it('bản ghi queued chưa đẩy được job được phục hồi khi gọi lại cùng key; đã đẩy thì không gửi trùng', function () {
+    Queue::fake();
+    T::seed(fn () => NotificationTemplate::query()->create(['type' => 'promo', 'channel' => 'mail', 'subject' => 'Sale', 'body' => 'Giảm 30%']));
+    $request = fn (string $key) => new NotificationRequest('promo', $key, new Recipient(email: 'lan@example.com'), [], NotificationRequest::TRANSACTIONAL);
+
+    // Nhật ký đã ghi nhưng đẩy job lỗi: bản ghi `queued` chưa có dispatched_at (mồ côi).
+    $orphan = NotificationLog::query()->create([
+        'idempotency_key' => 'promo:recover:mail', 'type' => 'promo', 'category' => NotificationRequest::TRANSACTIONAL,
+        'channel' => 'mail', 'recipient' => 'lan@example.com', 'subject' => 'Sale', 'body' => 'Giảm 30%',
+        'status' => NotificationLog::QUEUED, 'attempts' => 0, 'created_at' => now(),
+    ]);
+
+    // Gọi lại cùng key → phục hồi: đẩy job và đánh dấu dispatched_at.
+    expect(app(Notifier::class)->notify($request('promo:recover')))->toBe(['mail']);
+    Queue::assertPushed(SendNotificationJob::class, fn (SendNotificationJob $job) => $job->logId === $orphan->id);
+    expect($orphan->fresh()->dispatched_at)->not->toBeNull();
+
+    // Gọi lại lần nữa: bản ghi đã được đẩy job → không đẩy trùng.
+    expect(app(Notifier::class)->notify($request('promo:recover')))->toBe([]);
+    Queue::assertPushed(SendNotificationJob::class, 1);
+});
+
 it('tin marketing chỉ gửi khi có consent theo kênh; không consent → ghi skipped', function () {
     Queue::fake();
     $order = ($this->placeOrder)('notify-order-4');

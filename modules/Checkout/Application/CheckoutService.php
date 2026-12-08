@@ -162,9 +162,9 @@ final class CheckoutService implements Checkout, VoucherPreview
         }
 
         $scope = 'checkout:'.$request->cart->publicId;
-        $stored = $this->idempotency->claim($scope, $idempotencyKey, $request->fingerprint());
-        if ($stored !== null) {
-            return new PlaceOrderResult($stored->status, $stored->body, replayed: true, payment: $this->paymentView($stored->body, replay: true));
+        $claim = $this->idempotency->claim($scope, $idempotencyKey, $request->fingerprint());
+        if ($claim->replay !== null) {
+            return new PlaceOrderResult($claim->replay->status, $claim->replay->body, replayed: true, payment: $this->paymentView($claim->replay->body, replay: true));
         }
 
         try {
@@ -173,7 +173,7 @@ final class CheckoutService implements Checkout, VoucherPreview
             // Tạo hồ sơ là idempotent nên đơn bị từ chối sau đó cũng không sao.
             $customerId = $this->customerFor($request);
 
-            $body = DB::transaction(function () use ($request, $scope, $idempotencyKey, $customerId): array {
+            $body = DB::transaction(function () use ($request, $customerId, $claim): array {
                 $cart = $this->carts->lockForCheckout($request->cart);
                 $context = $this->context($cart, $request, $customerId);
                 $totals = $this->pipeline->run($context);
@@ -204,12 +204,12 @@ final class CheckoutService implements Checkout, VoucherPreview
                 $this->carts->markOrdered($request->cart, $publicId, array_map(fn (CartLineView $line): int => $line->id, $cart->selectedLines()));
 
                 $body = $this->present($placed, $totals, $payment['public_id'], (string) $request->paymentMethod);
-                $this->idempotency->complete($scope, $idempotencyKey, 201, $body);
+                $this->idempotency->complete($claim, 201, $body);
 
                 return $body;
             }, attempts: 3);
         } catch (Throwable $exception) {
-            $this->idempotency->release($scope, $idempotencyKey);
+            $this->idempotency->release($claim);
 
             throw $exception;
         }
