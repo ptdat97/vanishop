@@ -180,6 +180,15 @@ return [
         ],
         'description' => 'Đầu trang danh mục, thương hiệu, bộ sưu tập (ngoài vùng tải lại khi lọc). Plugin trả nội dung thì thay phần đầu trang mặc định của theme (tên, mô tả, ảnh).',
     ],
+    'vani.storefront.categories.header' => [
+        'type' => 'slot',
+        'visibility' => 'public',
+        'since' => '0.5.188',
+        'args' => [
+            'categories' => 'list<array{slug: string, name: string, parent_name: string|null, image_url: string|null}> (CatalogScreens::categoriesIndex)',
+        ],
+        'description' => 'Đầu trang tất cả danh mục. Plugin trả nội dung thì thay phần đầu trang mặc định của theme (tiêu đề, giới thiệu).',
+    ],
     'vani.storefront.plp.before_listing' => [
         'type' => 'slot',
         'visibility' => 'public',

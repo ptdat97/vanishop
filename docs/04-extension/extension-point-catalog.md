@@ -172,7 +172,7 @@ Dispatch **sau commit**. Payload là DTO bất biến trong `Modules\<Ctx>\Event
 
 Theo [ADR-025](../19-adr/ADR-025-native-storefront-ssr-slots.md): listener trả `Modules\Storefront\Contracts\Data\SlotView` (view của plugin + dữ liệu) hoặc `Htmlable`; theme render tại vị trí slot bằng `<x-vani::hook-slot>`, chỉ nối thêm, lỗi một listener (hoặc lỗi lúc render) bị bỏ qua, chuỗi thô bị bỏ. Các slot dưới đây là public API (`since 0.3`); `account.menu` là mục bổ sung cho menu tài khoản native, ngoài các mục do `accountPage()` đăng ký.
 
-Từ 0.5.87 slot không nhận block Builder (Builder chỉ cho trang chủ): nội dung tại slot do plugin/theme chèn bằng code. `<x-vani::hook-slot>` có thể chứa nội dung mặc định, hiện khi không listener nào trả nội dung (vd. `plp.header`) ([storefront §4](../14-storefront/storefront.md)).
+Từ 0.5.87 slot không nhận block Builder (Builder chỉ cho trang chủ): nội dung tại slot do plugin/theme chèn bằng code. `<x-vani::hook-slot>` có thể chứa nội dung mặc định, hiện khi không listener nào trả nội dung (vd. `plp.header`, `categories.header`) ([storefront §4](../14-storefront/storefront.md)).
 
 | Slot | Vị trí | Ví dụ plugin |
 |---|---|---|
@@ -201,6 +201,8 @@ Từ 0.5.87 slot không nhận block Builder (Builder chỉ cho trang chủ): n�
 | `vani.storefront.layout.main.before` / `main.after` | Đầu / cuối vùng nội dung mọi trang (0.3.105); HTML có thể được cache CDN | Khuyến mãi chung, ghi chú cửa hàng |
 | `vani.storefront.layout.footer.after` | Sau footer mọi trang (0.3.105); nằm trong HTML có cache CDN | Dấu chứng nhận, nội dung liên hệ |
 | `vani.storefront.home.before_blocks` / `home.after_blocks` | Trước / sau các block trang chủ, kể cả page builder (0.3.105) | Banner chiến dịch, nội dung plugin |
+| `vani.storefront.categories.header` | Đầu trang tất cả danh mục (0.5.188); args: categories (`CatalogScreens::categoriesIndex`). Có nội dung mặc định của theme (tiêu đề + giới thiệu): plugin trả nội dung thì thay | Banner trang danh mục (`vani.store-contents`) |
+| `vani.storefront.plp.header` | Đầu trang danh mục / thương hiệu / bộ sưu tập (0.5.86); args: ngữ cảnh `{type, category, brand, collection}`. Có nội dung mặc định của theme (tên + mô tả): plugin trả nội dung thì thay | Banner có ảnh (`vani.store-contents`) |
 | `vani.storefront.plp.before_listing` | Đầu trang danh sách, trên bộ lọc và lưới (0.3.43); args: ngữ cảnh `{type: category\|brand\|search, category, brand}`, listing | Banner danh mục |
 | `vani.storefront.plp.filters` | Bộ lọc bổ sung trang danh sách (0.3.1) | Lọc theo dữ liệu plugin |
 | `vani.storefront.plp.card.actions` | Khu vực thao tác dưới mỗi thẻ sản phẩm, bên ngoài link PDP (0.3.105); args: product | So sánh |

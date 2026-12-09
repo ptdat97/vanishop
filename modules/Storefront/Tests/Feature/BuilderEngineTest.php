@@ -39,12 +39,16 @@ it('trang khác thêm nội dung bằng code tại slot; đầu trang danh sách
 
     $this->get(route('storefront.product', $this->sku->product->slug))->assertOk()->assertSee('CAM-KET-PDP', false);
     $this->get('/danh-muc/dam-lua')->assertOk()
-        ->assertSeeInOrder(['data-category-banner', 'Đầm lụa', 'Lụa tơ tằm mát nhẹ.', 'data-vani-listing'], false);
+        ->assertSeeInOrder(['data-page-header', 'Đầm lụa', 'Lụa tơ tằm mát nhẹ.', 'data-vani-listing'], false);
+    $this->get(route('storefront.categories'))->assertOk()->assertSeeInOrder(['data-page-header', 'id="category-list"'], false);
 
     $hooks->onSlot('vani.storefront.plp.header', fn (array $context) => ($context['category']['id'] ?? null) === $category->id
         ? new HtmlString('<section>BANNER-RIENG</section>') : null);
-    $this->get('/danh-muc/dam-lua')->assertOk()->assertSee('BANNER-RIENG', false)->assertDontSee('data-category-banner', false);
-    $this->get('/thuong-hieu/'.$this->brand->slug)->assertOk()->assertSee('data-brand-banner', false)->assertDontSee('BANNER-RIENG', false);
+    $hooks->onSlot('vani.storefront.categories.header', fn (array $categories) => in_array('dam-lua', array_column($categories, 'slug'), true)
+        ? new HtmlString('<section>BANNER-DANH-MUC</section>') : null);
+    $this->get('/danh-muc/dam-lua')->assertOk()->assertSee('BANNER-RIENG', false)->assertDontSee('data-page-header', false);
+    $this->get('/thuong-hieu/'.$this->brand->slug)->assertOk()->assertSee('data-page-header', false)->assertDontSee('BANNER-RIENG', false);
+    $this->get(route('storefront.categories'))->assertOk()->assertSee('BANNER-DANH-MUC', false)->assertDontSee('data-page-header', false);
 });
 
 it('xem trước block nháp bằng theme và nhập bố cục trước khi lưu', function () {

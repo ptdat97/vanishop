@@ -6,6 +6,14 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.188 — 2026-12-09 · Extension API 1.84.0
+
+- **Slot mới `vani.storefront.categories.header`** (Storefront `hooks.php`): đầu trang tất cả danh mục, args `categories` (`CatalogScreens::categoriesIndex`). Như `plp.header`: plugin trả nội dung thì thay phần đầu mặc định của theme.
+- Theme `vani-base`: banner viết cứng ở trang tất cả danh mục và banner mặc định ở trang danh mục / thương hiệu / bộ sưu tập chuyển ra plugin. Phần đầu mặc định còn một partial chung `theme::partials.page-header` (h1 + giới thiệu/mô tả, `data-page-header`); bỏ `theme::partials.listing-header-default` và khoá dịch `theme::catalog.explore_categories`, `theme::catalog.browse_products`.
+- `vani.store-contents` 1.1.0 (`requires.extension_api` ^1.84): banner ở cả hai slot dùng một view `catalog-banner` (dữ liệu dựng ở `CatalogBannerView`; marker bằng `$markers` thay cho `HtmlString` trong view); bỏ view `listing-banner`. Banner trang tất cả danh mục có `data-listing-banner data-categories-banner`.
+
+**Plugin/theme cần cập nhật:** theme con hoặc test dựa vào `data-category-banner` / `data-brand-banner` / `data-collection-banner` khi **không** bật `vani.store-contents` → dùng `data-page-header`. Headless (vanishop-nextjs) không đổi: phần đầu trang dựng từ dữ liệu sẵn có.
+
 ## 0.5.187 — 2026-12-09 · Extension API 1.83.0
 
 - `OrderLineData` (Ordering\Contracts\Data) thêm `#[PluginApi]` — kiểu trả về của `OrderReader::lines()`/`linesOf()` (đã là API cho plugin) nhưng trước đây thiếu đánh dấu.

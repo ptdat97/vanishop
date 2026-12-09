@@ -4,14 +4,10 @@
 @section('description', __('theme::catalog.explore_categories_intro'))
 
 @section('content')
-    <section class="vani-catalog-banner mb-8 overflow-hidden rounded-[var(--radius-theme)] bg-subtle md:mb-12" aria-labelledby="categories-title" data-listing-banner data-category-banner>
-        <div class="vani-catalog-banner-copy flex flex-col items-start justify-center">
-            <p class="mb-3 text-xs font-medium uppercase tracking-[0.14em] text-accent">{{ __('theme::catalog.explore_categories') }}</p>
-            <h1 id="categories-title" class="vani-editorial-title">{{ __('theme::catalog.home_intro') }}</h1>
-            <p class="mt-3 max-w-prose text-sm leading-relaxed text-accent sm:text-base">{{ __('theme::catalog.categories_intro') }}</p>
-            <a href="#category-list" class="vani-text-link mt-3">{{ __('theme::catalog.browse_categories') }}</a>
-        </div>
-    </section>
+    {{-- Đầu trang: plugin trả nội dung ở slot categories.header (vd. banner) thì thay phần đầu mặc định của theme. --}}
+    <x-vani::hook-slot name="vani.storefront.categories.header" :args="[$categories]">
+        @include('theme::partials.page-header', ['titleId' => 'categories-title', 'heading' => __('theme::catalog.home_intro'), 'intro' => __('theme::catalog.categories_intro')])
+    </x-vani::hook-slot>
 
     <section id="category-list" class="mb-14 scroll-mt-24" aria-labelledby="category-list-title">
         <div class="mb-5 flex items-end justify-between gap-4">

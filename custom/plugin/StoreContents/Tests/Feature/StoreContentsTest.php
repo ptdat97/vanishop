@@ -118,3 +118,16 @@ it('banner đầu trang danh mục / thương hiệu / bộ sưu tập hiện đ
     expect(Banner::query()->count())->toBe(3);
 });
 
+it('banner phần đầu trang (h1) thay phần đầu mặc định của theme ở trang tất cả danh mục và trang danh mục', function () {
+    T::seed(function (): void {
+        $category = Category::factory()->create(['slug' => 'ao']);
+        $category->syncTranslations(['vi' => ['name' => 'Áo', 'description' => 'Áo sơ mi, áo thun.']]);
+    });
+
+    $this->get(route('storefront.categories'))->assertOk()
+        ->assertSeeInOrder(['data-listing-banner', 'data-categories-banner', 'Khám phá danh mục', '<h1 id="categories-title"', 'href="#category-list"', 'id="category-list"'], false)
+        ->assertDontSee('data-page-header', false);
+    $this->get('/danh-muc/ao')->assertOk()
+        ->assertSeeInOrder(['data-category-banner', '<h1 id="listing-title"', 'Áo', 'Áo sơ mi, áo thun.', 'href="#listing-products"'], false)
+        ->assertDontSee('data-page-header', false);
+});

@@ -5,14 +5,14 @@
         "en": "Store contents"
     },
     "description": {
-        "vi": "Nội dung bán hàng ngoài mô tả catalog: thanh thông báo đầu trang, hộp ưu đãi và điểm nổi bật ở trang sản phẩm, banner đầu trang danh mục, thương hiệu và bộ sưu tập.",
-        "en": "Selling content beyond catalog descriptions: announcement bar, offer box and highlights on product pages, banners at the top of category, brand and collection pages."
+        "vi": "Nội dung bán hàng ngoài mô tả catalog: thanh thông báo đầu trang, hộp ưu đãi và điểm nổi bật ở trang sản phẩm, banner đầu trang tất cả danh mục, danh mục, thương hiệu và bộ sưu tập.",
+        "en": "Selling content beyond catalog descriptions: announcement bar, offer box and highlights on product pages, banners at the top of the all-categories, category, brand and collection pages."
     },
-    "version": "1.0.2",
+    "version": "1.1.0",
     "kind": "content",
     "provider": "Plugin\\StoreContents\\StoreContentsServiceProvider",
     "requires": {
-        "extension_api": "^1.77",
+        "extension_api": "^1.84",
         "plugins": {}
     },
     "conflicts": [],

@@ -15,6 +15,7 @@ use Modules\Storefront\Contracts\StorefrontEnricher;
 use Plugin\StoreContents\Database\StoreContentsDemoContent;
 use Plugin\StoreContents\Infrastructure\BannerForm;
 use Plugin\StoreContents\Infrastructure\BrandBannerEnricher;
+use Plugin\StoreContents\Infrastructure\CatalogBannerView;
 use Plugin\StoreContents\Infrastructure\CategoryBannerEnricher;
 use Plugin\StoreContents\Infrastructure\CollectionBannerEnricher;
 use Plugin\StoreContents\Infrastructure\ExtraContent;
@@ -26,7 +27,7 @@ use Plugin\StoreContents\Persistence\ProductExtra;
 
 /**
  * Nội dung bổ sung cửa hàng (docs/05-plugin/specs/store-content.md, trước trong vani.cms 1.5): thanh thông báo nhiều
- * dòng, hộp ưu đãi và điểm nổi bật ở trang sản phẩm, banner đầu trang danh mục / thương hiệu / bộ sưu tập. Dữ liệu ở
+ * dòng, hộp ưu đãi và điểm nổi bật ở trang sản phẩm, banner đầu trang tất cả danh mục / danh mục / thương hiệu / bộ sưu tập. Dữ liệu ở
  * bảng plg_store_contents_* (ADR-027).
  */
 final class StoreContentsServiceProvider extends PluginServiceProvider
@@ -85,7 +86,7 @@ final class StoreContentsServiceProvider extends PluginServiceProvider
         }
         $this->onSlot('vani.storefront.plp.before_listing', function (array $context) use ($content): ?SlotView {
             $type = $context['type'] ?? null;
-            if (! in_array($type, ['category', 'brand', 'collection'], true)) {
+            if (! in_array($type, CatalogBannerView::LISTING_TYPES, true)) {
                 return null;
             }
             $subject = $context[$type] ?? null;
@@ -96,18 +97,13 @@ final class StoreContentsServiceProvider extends PluginServiceProvider
 
             return $banner === null ? null : new SlotView('vani-store-contents::banner', ['banner' => $banner]);
         });
-        // Phần đầu trang danh mục / thương hiệu / bộ sưu tập (tên, mô tả, ảnh) — thay phần đầu mặc định của theme.
+        // Banner đầu trang có h1 — thay phần đầu mặc định của theme: trang tất cả danh mục; danh mục / thương hiệu / bộ sưu tập.
+        $this->onSlot('vani.storefront.categories.header', fn (): SlotView => CatalogBannerView::categories());
         $this->onSlot('vani.storefront.plp.header', function (array $context): ?SlotView {
             $type = $context['type'] ?? null;
-            if (! in_array($type, ['category', 'brand', 'collection'], true)) {
-                return null;
-            }
-            $page = $context[$type] ?? null;
-            if (! is_array($page) || ! isset($page['name'])) {
-                return null;
-            }
+            $page = in_array($type, CatalogBannerView::LISTING_TYPES, true) ? ($context[$type] ?? null) : null;
 
-            return new SlotView('vani-store-contents::listing-banner', ['type' => $type, 'page' => $page]);
+            return is_array($page) && isset($page['name']) ? CatalogBannerView::listing($type, $page) : null;
         });
 
         // Form sản phẩm: điểm nổi bật theo ngôn ngữ (mỗi dòng một ý) + ẩn hộp ưu đãi.
@@ -122,7 +118,7 @@ final class StoreContentsServiceProvider extends PluginServiceProvider
         );
 
         // Form danh mục / thương hiệu / bộ sưu tập: banner đầu trang.
-        foreach (['category', 'brand', 'collection'] as $type) {
+        foreach (CatalogBannerView::LISTING_TYPES as $type) {
             $bannerForm = fn (): BannerForm => new BannerForm($type, $this->app->make(ExtraContent::class));
             $this->adminFormSection($type, BannerForm::KEY, 'vani-store-contents::admin.banners_index.banners', fn (): array => $bannerForm()->fields(),
                 load: fn (int $id): array => $bannerForm()->load($id),

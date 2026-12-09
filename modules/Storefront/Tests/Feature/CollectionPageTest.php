@@ -11,7 +11,7 @@ use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
-it('trang bộ sưu tập: phần đầu mặc định (tên, mô tả, ảnh bìa, SEO), giữ phạm vi sản phẩm theo URL, sitemap và API', function () {
+it('trang bộ sưu tập: phần đầu mặc định của theme (tên, mô tả), SEO, giữ phạm vi sản phẩm theo URL, sitemap và API', function () {
     Storage::fake('public');
     ['s' => $sku, 'location' => $location] = C::store();
     $other = T::product(null, ['name' => 'Sản phẩm ngoài bộ sưu tập']);
@@ -33,7 +33,7 @@ it('trang bộ sưu tập: phần đầu mặc định (tên, mô tả, ảnh b�
     $this->get('/tim-kiem')->assertOk()->assertSee('data-vani-product="'.$other->slug.'"', false);
     $this->get('/bo-suu-tap/mua-he')->assertOk()
         ->assertSee('<title>Mùa hè rực rỡ', false)
-        ->assertSeeInOrder(['data-collection-banner', 'Mùa hè', 'Vải mát cho ngày nắng.', '-w', 'data-vani-listing', 'data-vani-product="'.$sku->product->slug.'"'], false)
+        ->assertSeeInOrder(['data-page-header', 'Mùa hè', 'Vải mát cho ngày nắng.', 'data-vani-listing', 'data-vani-product="'.$sku->product->slug.'"'], false)
         ->assertDontSee('data-vani-product="'.$other->slug.'"', false);
     $this->get('/bo-suu-tap/mua-he?collection=khong-co')->assertOk()->assertSee('data-vani-product="'.$sku->product->slug.'"', false);
     $this->get('/en/collections/mua-he?sort=price_asc')->assertRedirect('/en/collections/summer?sort=price_asc')->assertStatus(301);

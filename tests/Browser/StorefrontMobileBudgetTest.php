@@ -12,6 +12,7 @@ use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Storefront\Application\Builder\BuilderEngine;
 use Modules\Tenancy\Contracts\Settings;
+use Plugin\StoreContents\StoreContentsServiceProvider;
 use Plugin\StorefrontExtras\StorefrontExtrasServiceProvider;
 use Plugin\Wishlist\WishlistServiceProvider;
 
@@ -362,8 +363,10 @@ it('sản phẩm dưới màn hình đầu chờ hiệu ứng và hiện ra khi 
 it('bộ sưu tập nổi bật vừa màn hình nhỏ và dẫn tới đúng tập sản phẩm', function () {
     T::seed(function (): void {
         app()->register(StorefrontExtrasServiceProvider::class);
+        // Banner trang bộ sưu tập (ảnh + mô tả của chính bộ sưu tập) do vani.store-contents dựng ở slot plp.header.
+        app(PluginManager::class)->install(StoreContentsServiceProvider::ID);
+        app(PluginManager::class)->enable(StoreContentsServiceProvider::ID);
         $cover = app(MediaLibrary::class)->store(UploadedFile::fake()->image('collection.jpg', 800, 1000));
-        // Banner trang bộ sưu tập: ảnh + mô tả của chính bộ sưu tập (Builder chỉ còn cho trang chủ từ 0.5.87).
         $collection = ProductCollection::query()->create(['slug' => 'mua-he', 'status' => 'active', 'image_media_id' => $cover->id]);
         $collection->syncTranslations(['vi' => ['name' => 'Bộ sưu tập mùa hè', 'description' => 'Chất liệu cho ngày nắng']]);
         $collection->products()->attach($this->product->id);
@@ -373,6 +376,7 @@ it('bộ sưu tập nổi bật vừa màn hình nhỏ và dẫn tới đúng t�
             'image_alt' => 'Ảnh bộ sưu tập mùa hè',
         ]]]);
     });
+    app()->register(StoreContentsServiceProvider::class);
 
     $page = visit('/')->resize(320, 844)->assertVisible('[data-block="extras_featured_collection"] img[alt="Ảnh bộ sưu tập mùa hè"]');
     expect(mobilePageMetrics($page)['overflow'])->toBeLessThanOrEqual(0);
