@@ -1,6 +1,6 @@
 # Đặc tả: Đánh giá sản phẩm (`vani.product-reviews`)
 
-> Trạng thái: **Designed**. Lập 2026-12-09 theo [core-plugin-extraction N3](../../20-roadmap/core-plugin-extraction.md), chờ Owner duyệt đặc tả và quyết định §8. Owner đã duyệt 2 thay đổi Core R1, R2 (§7) cùng ngày. Chưa có code. Theo kế hoạch, plugin làm sau go-live SME; Core R1, R2 làm khi bắt đầu plugin.
+> Trạng thái: **Designed** (Approved). Lập 2026-12-09 theo [core-plugin-extraction N3](../../20-roadmap/core-plugin-extraction.md). Owner duyệt 2026-12-09: 2 thay đổi Core R1, R2 (§7), đặc tả và quyết định D1–D5 theo đề xuất (§8). Chưa có code. Theo kế hoạch, plugin làm sau go-live SME; Core R1, R2 làm khi bắt đầu plugin.
 >
 > [vanicommerce-plugin-migration](../vanicommerce-plugin-migration.md) dự kiến tên `vani.reviews` (M2). Từ đây dùng `vani.product-reviews` theo kế hoạch N3. Đặc tả viết mới theo VaniShop, không theo plugin cũ (clean-room).
 
@@ -167,9 +167,9 @@ Không kiểm tra trực tiếp trong `OrderReader` mỗi lần, vì không đ�
 
 Extension API tăng số giữa (chỉ thêm). Có CHANGELOG và snapshot.
 
-## 8. Quyết định cần Owner
+## 8. Quyết định của Owner (2026-12-09 — duyệt cả D1–D5 theo đề xuất)
 
-| # | Câu hỏi | Đề xuất |
+| # | Câu hỏi | Đã chốt |
 |---|---|---|
 | D1 | Duyệt đánh giá trước khi hiện hay hiện ngay | Duyệt trước (`manual`) lúc mới chạy; chuyển `auto` khi đủ người kiểm |
 | D2 | Tin mời đánh giá: gửi tự động sau khi giao? loại tin? | Bật, sau 3 ngày, loại `transactional` (chăm sóc sau bán, gắn với đơn khách đã mua, một tin mỗi đơn) |
