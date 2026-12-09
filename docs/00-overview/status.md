@@ -8,6 +8,8 @@
 >
 > **Cập nhật 2026-12-09 (Core `0.5.182`, Extension API `1.78.0`)** — [core-plugin-extraction](../20-roadmap/core-plugin-extraction.md) T0 (tài liệu kiến trúc theo code) và T1: một ngưỡng "sắp hết hàng" (`LowStockThresholds`, hook `vani.inventory.low_stock_threshold`) cho Admin, Storefront API và `vani.scarcity-signals` 2.0.0. T4 (bảng kê COD ra plugin) để sau go-live SME.
 >
+> **Cập nhật 2026-12-09 (Core `0.5.184`, Extension API `1.80.0`)** — T3: khối `hero`, `rich_text` chuyển sang `vani.storefront-extras` 1.10.0, plugin thành plugin hệ thống (bundled); Core chỉ còn khối `product_grid`, `brand_grid` và thêm `StorefrontBlockConfig` cho kiểm tra/chuẩn hoá cấu hình khối.
+>
 > **Cập nhật 2026-12-09 (Core `0.5.183`, Extension API `1.79.0`)** — T2: thống kê lượt xem sản phẩm chuyển sang plugin `vani.product-views` (33 plugin); Core giữ beacon, lọc trùng và event `ProductViewed`.
 
 ## Kết luận review kiến trúc

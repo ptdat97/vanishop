@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.184 — 2026-12-09 · Extension API 1.80.0
+
+- Khối `hero` và `rich_text` ra khỏi Core ([core-plugin-extraction T3](../20-roadmap/core-plugin-extraction.md)): chuyển sang `vani.storefront-extras` 1.10.0, giữ nguyên mã loại nên bố cục trang chủ đã lưu không đổi. Core chỉ còn `product_grid`, `brand_grid`. Schema dữ liệu khối chuyển từ `docs/api/schemas/storefront/blocks/{hero,rich_text}.v1.json` sang `components.schemas["block.hero"|"block.rich_text"]` trong `openapi.json` của plugin; `responses/home.json` đưa hai loại này vào nhánh khối plugin.
+- `vani.storefront-extras` thành **plugin hệ thống** (`bundled`): `vani:install` cài và bật sẵn.
+- Thêm `StorefrontBlockConfig` (Storefront\Contracts, experimental): khối cài thêm `validateConfig()` (lỗi theo khoá cấu hình, sau validate theo `fields()`) và `normalizeConfig()` (chuẩn hoá trước khi lưu và khi mở trình biên tập). `PageBlocks` bỏ xử lý riêng cho `rich_text`.
+- `CatalogScreens` (trang danh sách danh mục) bỏ `bannerImage`/`bannerImageSrcset` lấy từ khối hero — theme Blade đã không dùng; client headless dựng banner từ khối `hero` của `GET /pages/home`.
+
+**Plugin cần cập nhật:** client headless (vanishop-nextjs) chạy lại đồng bộ API để lấy kiểu `block.hero`/`block.rich_text` từ OpenAPI của plugin.
+
 ## 0.5.183 — 2026-12-09 · Extension API 1.79.0
 
 - Thống kê lượt xem sản phẩm ra khỏi Core ([core-plugin-extraction T2](../20-roadmap/core-plugin-extraction.md)): gỡ `ProductViewStatistics`, `ProductViewCounter`, lệnh `vani:catalog:flush-views` và lịch chạy, cột "Lượt xem 30 ngày" trong `Admin/ProductController`; migration xoá bảng `product_view_stats` (chưa go-live — không chép dữ liệu).

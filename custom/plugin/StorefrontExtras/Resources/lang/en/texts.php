@@ -107,4 +107,20 @@ return [
         'video_desktop' => 'Video (desktop)',
         'video_mobile' => 'Video (mobile)',
     ],
+    'hero_block' => [
+        'button_link' => 'Button link',
+        'button_text' => 'Button text',
+        'choose_from_media_library_responsive' => 'Choose from the Media library — responsive versions included (srcset).',
+        'hero_banner' => 'Hero banner',
+        'image' => 'Image',
+        'path_within_website_thuong_hieu' => 'Path within the website, e.g. /thuong-hieu/urbanx',
+        'short_description' => 'Short description',
+        'title' => 'Title',
+    ],
+    'rich_text_block' => [
+        'content' => 'Content',
+        'text_block' => 'Text block',
+        'title' => 'Title',
+        'content_too_long' => 'Content must not exceed :max characters.',
+    ],
 ];

@@ -336,6 +336,6 @@ it('Builder trang chủ xếp loại block của plugin sau thành phần hệ t
             ->and(array_filter(array_slice($owners, 0, $firstPlugin), fn (?string $owner): bool => $owner !== null))->toBe([])
             ->and(array_filter(array_slice($owners, $firstPlugin), fn (?string $owner): bool => $owner === null))->toBe([])
             ->and(collect($types)->firstWhere('type', 'bundle')['plugin'])->toBe(BundlesServiceProvider::ID)
-            ->and(collect($types)->firstWhere('type', 'hero')['plugin'])->toBeNull();
+            ->and(collect($types)->firstWhere('type', 'product_grid')['plugin'])->toBeNull();
     });
 });

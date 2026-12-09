@@ -22,16 +22,6 @@ return [
     'collection_link_type' => [
         'collections' => 'Collections',
     ],
-    'hero_block' => [
-        'button_link' => 'Button link',
-        'button_text' => 'Button text',
-        'choose_from_media_library_responsive' => 'Choose from the Media library — responsive versions included (srcset).',
-        'hero_banner' => 'Hero banner',
-        'image' => 'Image',
-        'path_within_website_thuong_hieu' => 'Path within the website, e.g. /thuong-hieu/urbanx',
-        'short_description' => 'Short description',
-        'title' => 'Title',
-    ],
     'menu_repository' => [
         'end_time_must_after_start' => 'The end time must be after the start time.',
         'invalid_badge' => 'Invalid badge.',
@@ -49,8 +39,6 @@ return [
         'choose_video' => 'Choose a video from the media library.',
         'block_type_does_not_exist' => 'The block type does not exist or its plugin is disabled.',
         'blocks' => ' blocks.',
-        'characters' => ' characters.',
-        'content_must_not_exceed' => 'Content must not exceed',
         'most' => 'At most',
     ],
     'product_grid_block' => [
@@ -70,11 +58,6 @@ return [
     ],
     'return_form_presenter' => [
         'unchanged' => ' (unchanged)',
-    ],
-    'rich_text_block' => [
-        'content' => 'Content',
-        'text_block' => 'Text block',
-        'title' => 'Title',
     ],
     'route_link_type' => [
         'account' => 'Account',

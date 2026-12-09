@@ -82,7 +82,7 @@ Quyền của `/orders/{id}*` (0.5.165, G38): header `X-Vani-Order-Token`, **ho�
 
 **Màn hình ghép (0.5.167).** Một số trang Blade ghép từ nhiều endpoint ở trên, không có endpoint riêng; Blade lấy qua `Storefront\Application\CatalogScreens`, storefront ngoài ghép cùng cách (số sản phẩm gợi ý `CatalogScreens::SUGGESTED` = 8):
 - Trang chủ khi `GET /pages/home` trả `meta.configured = false`: `GET /categories` + `GET /brands` + `GET /products?per_page=8`.
-- Trang tất cả danh mục: cây `GET /categories` (làm phẳng, kèm tên danh mục cha), ảnh của khối `hero` đầu tiên trong `GET /pages/home`, `GET /products?per_page=8`.
+- Trang tất cả danh mục: cây `GET /categories` (làm phẳng, kèm tên danh mục cha), `GET /products?per_page=8`. Banner đầu trang do giao diện tự dựng; client muốn dùng ảnh có thể lấy khối `hero` đầu tiên trong `GET /pages/home` (khối của plugin hệ thống `vani.storefront-extras` từ 0.5.184 — có thể không có).
 - Sản phẩm ngừng bán (`410 storefront.product_discontinued`): `GET /products?category={details.category_slug}&per_page=8`.
 
 Tìm trang catalog theo slug (sản phẩm, danh mục, thương hiệu) đi qua một `CatalogPageResolver` cho cả hai kênh: có trang / slug đã đổi (Blade 301, API `storefront.slug_moved`) / ngừng bán (Blade 410, API `storefront.product_discontinued`) / không có (404).

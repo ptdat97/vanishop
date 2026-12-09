@@ -2,7 +2,6 @@
 
 use Illuminate\Support\Facades\Storage;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as Catalog;
-use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Storefront\Application\Builder\BuilderEngine;
 use Modules\Tenancy\Contracts\Settings;
 use Plugin\StorefrontExtras\StorefrontExtrasServiceProvider;
@@ -12,9 +11,6 @@ require_once __DIR__.'/../../modules/Catalog/Tests/Feature/CatalogTestHelpers.ph
 it('sửa repeater cũ, xem trước trên viewport desktop và nhập bố cục vào bản nháp', function () {
     $this->actingAs(Catalog::staff(['admin.access', 'storefront.manage']), 'staff');
     Catalog::seed(function () {
-        $id = StorefrontExtrasServiceProvider::ID;
-        app(PluginManager::class)->install($id);
-        app(PluginManager::class)->enable($id);
         app()->register(StorefrontExtrasServiceProvider::class);
         app(Settings::class)->set('core', 'storefront.builder.home', [
             ['type' => 'extras_features', 'config' => ['item_1_title' => 'Giao nhanh']],

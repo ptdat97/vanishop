@@ -107,4 +107,20 @@ return [
         'video_desktop' => 'Video (máy tính)',
         'video_mobile' => 'Video (di động)',
     ],
+    'hero_block' => [
+        'button_link' => 'Đường dẫn nút',
+        'button_text' => 'Chữ trên nút',
+        'choose_from_media_library_responsive' => 'Chọn từ Thư viện ảnh — tự có bản vừa màn hình (srcset).',
+        'hero_banner' => 'Banner chính',
+        'image' => 'Ảnh',
+        'path_within_website_thuong_hieu' => 'Đường dẫn trong website, vd. /thuong-hieu/urbanx',
+        'short_description' => 'Mô tả ngắn',
+        'title' => 'Tiêu đề',
+    ],
+    'rich_text_block' => [
+        'content' => 'Nội dung',
+        'text_block' => 'Đoạn văn bản',
+        'title' => 'Tiêu đề',
+        'content_too_long' => 'Nội dung không được vượt quá :max ký tự.',
+    ],
 ];

@@ -166,7 +166,7 @@ Không đặt hằng trên interface: một class có thể implement nhiều co
 | 5 | Reporting làm plugin `vani.reports`; Admin dashboard chỉ còn slot | ✅ 0.3.12: Core có `DashboardWidget`/`ReportProvider` + `OrderStatistics` (đọc); báo cáo nằm trong plugin `vani.reports` |
 | 6 ✅ | Arch test: `modules/` không chứa class implement `PaymentGateway`/`ShippingRateProvider`/`TaxCalculator` ngoài danh sách trung lập | R28 |
 
-Done khi: cài mới → plugin hệ thống tự bật (hiện có 6: `vani.cod`, `vani.bank-transfer`, `vani.shipping-flat-rate`, `vani.tax-vn-vat`, `vani.provinces-vn`, `vani.phone-vn`), E2E COD chạy; tắt `vani.cod` khi còn `vani.bank-transfer` được, tắt cả hai bị từ chối; contract test của plugin hệ thống pass; arch test R28 pass. Mọi plugin trong repo phải khai `requires.vanishop` tương thích phiên bản Core hiện tại (`PluginDependencyTest`) — nâng số giữa của Core mà quên manifest thì `vani:install` từ chối cài.
+Done khi: cài mới → plugin hệ thống tự bật (hiện có 8: `vani.cod`, `vani.bank-transfer`, `vani.shipping-flat-rate`, `vani.tax-vn-vat`, `vani.provinces-vn`, `vani.phone-vn`, `vani.tiptap-editor`, `vani.storefront-extras` — danh sách khoá bằng `MicrokernelTest`), E2E COD chạy; tắt `vani.cod` khi còn `vani.bank-transfer` được, tắt cả hai bị từ chối; contract test của plugin hệ thống pass; arch test R28 pass. Mọi plugin trong repo phải khai `requires.vanishop` tương thích phiên bản Core hiện tại (`PluginDependencyTest`) — nâng số giữa của Core mà quên manifest thì `vani:install` từ chối cài.
 
 ## 7. Plugin công bố extension point
 

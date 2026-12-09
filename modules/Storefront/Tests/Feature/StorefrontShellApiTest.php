@@ -115,8 +115,8 @@ it('GET /pages/home: chưa cấu hình → null; có khối → [{type, data}] t
     $withBlock = fn (array $block): array => ['data' => [$block], 'meta' => ['configured' => true]];
     expect(JsonSchemaSubset::validate($response->json(), $schema, closed: true))->toBe([])
         ->and(JsonSchemaSubset::validate($withBlock(['type' => 'vani_x_banner', 'data' => ['anything' => 1]]), $schema, closed: true))->toBe([])
-        ->and(JsonSchemaSubset::validate($withBlock(['type' => 'hero', 'data' => ['title' => 'Thiếu trường']]), $schema, closed: true))->not->toBe([])
-        ->and(JsonSchemaSubset::validate($withBlock(['type' => 'rich_text', 'data' => [...$home[1]['data'], 'extra' => 1]]), $schema, closed: true))->not->toBe([]);
+        ->and(JsonSchemaSubset::validate($withBlock(['type' => 'product_grid', 'data' => ['title' => 'Thiếu trường']]), $schema, closed: true))->not->toBe([])
+        ->and(JsonSchemaSubset::validate($withBlock(['type' => 'brand_grid', 'data' => [...$home[3]['data'], 'extra' => 1]]), $schema, closed: true))->not->toBe([]);
 
     // Blade dựng trang chủ từ cùng dữ liệu.
     $this->get('/')->assertOk()->assertSee('Bộ sưu tập Hè')->assertSee('Bán chạy');

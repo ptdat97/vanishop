@@ -2,12 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\Storefront\Application\Blocks;
+namespace Plugin\StorefrontExtras\Infrastructure\Blocks;
 
 use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Storefront\Contracts\StorefrontBlock;
 
+/**
+ * Banner chính (ảnh + tiêu đề + nút). Mã `hero` giữ từ khi còn là khối Core (trước 0.5.184) để cấu hình đã lưu dùng tiếp.
+ */
 final class HeroBlock implements StorefrontBlock
 {
     public const string TYPE = 'hero';
@@ -21,17 +24,17 @@ final class HeroBlock implements StorefrontBlock
 
     public function label(): string
     {
-        return __('storefront::texts.hero_block.hero_banner');
+        return __('vani-storefront-extras::texts.hero_block.hero_banner');
     }
 
     public function fields(): array
     {
         return [
-            FieldDefinition::string('title', __('storefront::texts.hero_block.title'), required: true, max: 120),
-            FieldDefinition::text('subtitle', __('storefront::texts.hero_block.short_description'), max: 300),
-            FieldDefinition::media('image', __('storefront::texts.hero_block.image'), help: __('storefront::texts.hero_block.choose_from_media_library_responsive')),
-            FieldDefinition::string('link_label', __('storefront::texts.hero_block.button_text'), max: 40),
-            FieldDefinition::string('link_url', __('storefront::texts.hero_block.button_link'), help: __('storefront::texts.hero_block.path_within_website_thuong_hieu'), max: 300),
+            FieldDefinition::string('title', __('vani-storefront-extras::texts.hero_block.title'), required: true, max: 120),
+            FieldDefinition::text('subtitle', __('vani-storefront-extras::texts.hero_block.short_description'), max: 300),
+            FieldDefinition::media('image', __('vani-storefront-extras::texts.hero_block.image'), help: __('vani-storefront-extras::texts.hero_block.choose_from_media_library_responsive')),
+            FieldDefinition::string('link_label', __('vani-storefront-extras::texts.hero_block.button_text'), max: 40),
+            FieldDefinition::string('link_url', __('vani-storefront-extras::texts.hero_block.button_link'), help: __('vani-storefront-extras::texts.hero_block.path_within_website_thuong_hieu'), max: 300),
         ];
     }
 
@@ -52,6 +55,6 @@ final class HeroBlock implements StorefrontBlock
 
     public function view(): string
     {
-        return 'theme::blocks.hero';
+        return 'vani-storefront-extras::blocks.hero';
     }
 }

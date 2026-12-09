@@ -2,11 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Modules\Storefront\Application\Blocks;
+namespace Plugin\StorefrontExtras\Infrastructure;
 
 use JsonException;
 use Modules\Shared\Contracts\RichText;
 
+/**
+ * Nội dung của khối `rich_text`: HTML đã làm sạch, hoặc tài liệu JSON của trình soạn thảo cũ (lưu trước khi Admin dùng
+ * HTML) — dựng HTML an toàn, đếm số chữ hiển thị. Chuyển từ Core ở 0.5.184 (core-plugin-extraction T3).
+ */
 final class RichTextRenderer
 {
     public static function render(string $value): string

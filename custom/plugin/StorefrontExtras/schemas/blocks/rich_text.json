@@ -1,8 +1,7 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://vanishop.dev/schemas/storefront/blocks/rich_text.v1.json",
-    "title": "Khối rich_text",
-    "description": "Văn bản (Core).",
+    "title": "Khối trang chủ rich_text",
+    "description": "Văn bản (plugin vani.storefront-extras; mã giữ từ khi là khối Core, trước 0.5.184).",
     "type": "object",
     "required": [
         "title",

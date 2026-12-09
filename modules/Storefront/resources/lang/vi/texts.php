@@ -22,16 +22,6 @@ return [
     'collection_link_type' => [
         'collections' => 'Bộ sưu tập',
     ],
-    'hero_block' => [
-        'button_link' => 'Đường dẫn nút',
-        'button_text' => 'Chữ trên nút',
-        'choose_from_media_library_responsive' => 'Chọn từ Thư viện ảnh — tự có bản vừa màn hình (srcset).',
-        'hero_banner' => 'Banner chính',
-        'image' => 'Ảnh',
-        'path_within_website_thuong_hieu' => 'Đường dẫn trong website, vd. /thuong-hieu/urbanx',
-        'short_description' => 'Mô tả ngắn',
-        'title' => 'Tiêu đề',
-    ],
     'menu_repository' => [
         'end_time_must_after_start' => 'Thời điểm kết thúc phải sau thời điểm bắt đầu.',
         'invalid_badge' => 'Huy hiệu không hợp lệ.',
@@ -49,8 +39,6 @@ return [
         'choose_video' => 'Chọn video có trong Thư viện.',
         'block_type_does_not_exist' => 'Loại khối không có hoặc plugin đã tắt.',
         'blocks' => ' khối.',
-        'characters' => ' ký tự.',
-        'content_must_not_exceed' => 'Nội dung không được vượt quá ',
         'most' => 'Tối đa ',
     ],
     'product_grid_block' => [
@@ -70,11 +58,6 @@ return [
     ],
     'return_form_presenter' => [
         'unchanged' => ' (như cũ)',
-    ],
-    'rich_text_block' => [
-        'content' => 'Nội dung',
-        'text_block' => 'Đoạn văn bản',
-        'title' => 'Tiêu đề',
     ],
     'route_link_type' => [
         'account' => 'Tài khoản',

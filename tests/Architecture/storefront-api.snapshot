@@ -1,4 +1,4 @@
-Storefront API v1 — VaniShop 0.5.183
+Storefront API v1 — VaniShop 0.5.184
 GET /address/provinces security[]
   200
     $: object
@@ -4758,81 +4758,67 @@ GET /pages/home security[none,customerBearer,firstPartySession]
     $.data[]: any
     $.data[]^0: object
     $.data[]^0.data: object
-    $.data[]^0.data.imageSrcset: string
-    $.data[]^0.data.imageUrl: string
-    $.data[]^0.data.linkLabel: string
-    $.data[]^0.data.linkUrl: string
-    $.data[]^0.data.subtitle: string
+    $.data[]^0.data.products: array
+    $.data[]^0.data.products[]: object
+    $.data[]^0.data.products[].brand: object|null
+    $.data[]^0.data.products[].brand.id: integer
+    $.data[]^0.data.products[].brand.name: string
+    $.data[]^0.data.products[].brand.slug: string
+    $.data[]^0.data.products[].colors: array
+    $.data[]^0.data.products[].colors[]: object
+    $.data[]^0.data.products[].colors[].code: string
+    $.data[]^0.data.products[].colors[].family: string
+    $.data[]^0.data.products[].colors[].hex: string|null optional
+    $.data[]^0.data.products[].colors[].image_url: string|null optional
+    $.data[]^0.data.products[].colors[].name: string|null optional
+    $.data[]^0.data.products[].extensions: object optional
+    $.data[]^0.data.products[].hover_image: object optional closed
+    $.data[]^0.data.products[].hover_image.srcset: string|null optional
+    $.data[]^0.data.products[].hover_image.url: string
+    $.data[]^0.data.products[].id: integer
+    $.data[]^0.data.products[].image_srcset: string|null optional
+    $.data[]^0.data.products[].image_url: string|null
+    $.data[]^0.data.products[].in_stock: boolean
+    $.data[]^0.data.products[].locales: array optional
+    $.data[]^0.data.products[].locales[]: string
+    $.data[]^0.data.products[].name: string|null
+    $.data[]^0.data.products[].price: object|null
+    $.data[]^0.data.products[].price.compare_at: object|null
+    $.data[]^0.data.products[].price.compare_at.amount: integer
+    $.data[]^0.data.products[].price.compare_at.currency: string
+    $.data[]^0.data.products[].price.compare_at.formatted: string
+    $.data[]^0.data.products[].price.discount_percent: integer|null
+    $.data[]^0.data.products[].price.max: object
+    $.data[]^0.data.products[].price.max.amount: integer
+    $.data[]^0.data.products[].price.max.currency: string
+    $.data[]^0.data.products[].price.max.formatted: string
+    $.data[]^0.data.products[].price.min: object
+    $.data[]^0.data.products[].price.min.amount: integer
+    $.data[]^0.data.products[].price.min.currency: string
+    $.data[]^0.data.products[].price.min.formatted: string
+    $.data[]^0.data.products[].price.price_list_codes: array optional
+    $.data[]^0.data.products[].price.price_list_codes[]: string
+    $.data[]^0.data.products[].price_hidden: boolean
+    $.data[]^0.data.products[].product_code: string
+    $.data[]^0.data.products[].slug: string
     $.data[]^0.data.title: string
-    $.data[]^0.type: any const["hero"]
+    $.data[]^0.type: any const["product_grid"]
     $.data[]^1: object
     $.data[]^1.data: object
-    $.data[]^1.data.products: array
-    $.data[]^1.data.products[]: object
-    $.data[]^1.data.products[].brand: object|null
-    $.data[]^1.data.products[].brand.id: integer
-    $.data[]^1.data.products[].brand.name: string
-    $.data[]^1.data.products[].brand.slug: string
-    $.data[]^1.data.products[].colors: array
-    $.data[]^1.data.products[].colors[]: object
-    $.data[]^1.data.products[].colors[].code: string
-    $.data[]^1.data.products[].colors[].family: string
-    $.data[]^1.data.products[].colors[].hex: string|null optional
-    $.data[]^1.data.products[].colors[].image_url: string|null optional
-    $.data[]^1.data.products[].colors[].name: string|null optional
-    $.data[]^1.data.products[].extensions: object optional
-    $.data[]^1.data.products[].hover_image: object optional closed
-    $.data[]^1.data.products[].hover_image.srcset: string|null optional
-    $.data[]^1.data.products[].hover_image.url: string
-    $.data[]^1.data.products[].id: integer
-    $.data[]^1.data.products[].image_srcset: string|null optional
-    $.data[]^1.data.products[].image_url: string|null
-    $.data[]^1.data.products[].in_stock: boolean
-    $.data[]^1.data.products[].locales: array optional
-    $.data[]^1.data.products[].locales[]: string
-    $.data[]^1.data.products[].name: string|null
-    $.data[]^1.data.products[].price: object|null
-    $.data[]^1.data.products[].price.compare_at: object|null
-    $.data[]^1.data.products[].price.compare_at.amount: integer
-    $.data[]^1.data.products[].price.compare_at.currency: string
-    $.data[]^1.data.products[].price.compare_at.formatted: string
-    $.data[]^1.data.products[].price.discount_percent: integer|null
-    $.data[]^1.data.products[].price.max: object
-    $.data[]^1.data.products[].price.max.amount: integer
-    $.data[]^1.data.products[].price.max.currency: string
-    $.data[]^1.data.products[].price.max.formatted: string
-    $.data[]^1.data.products[].price.min: object
-    $.data[]^1.data.products[].price.min.amount: integer
-    $.data[]^1.data.products[].price.min.currency: string
-    $.data[]^1.data.products[].price.min.formatted: string
-    $.data[]^1.data.products[].price.price_list_codes: array optional
-    $.data[]^1.data.products[].price.price_list_codes[]: string
-    $.data[]^1.data.products[].price_hidden: boolean
-    $.data[]^1.data.products[].product_code: string
-    $.data[]^1.data.products[].slug: string
+    $.data[]^1.data.brands: array
+    $.data[]^1.data.brands[]: object
+    $.data[]^1.data.brands[].code: string
+    $.data[]^1.data.brands[].description: string|null
+    $.data[]^1.data.brands[].id: integer
+    $.data[]^1.data.brands[].logo_srcset: string optional
+    $.data[]^1.data.brands[].logo_url: string|null
+    $.data[]^1.data.brands[].name: string
+    $.data[]^1.data.brands[].slug: string
     $.data[]^1.data.title: string
-    $.data[]^1.type: any const["product_grid"]
+    $.data[]^1.type: any const["brand_grid"]
     $.data[]^2: object
     $.data[]^2.data: object
-    $.data[]^2.data.brands: array
-    $.data[]^2.data.brands[]: object
-    $.data[]^2.data.brands[].code: string
-    $.data[]^2.data.brands[].description: string|null
-    $.data[]^2.data.brands[].id: integer
-    $.data[]^2.data.brands[].logo_srcset: string optional
-    $.data[]^2.data.brands[].logo_url: string|null
-    $.data[]^2.data.brands[].name: string
-    $.data[]^2.data.brands[].slug: string
-    $.data[]^2.data.title: string
-    $.data[]^2.type: any const["brand_grid"]
-    $.data[]^3: object
-    $.data[]^3.data: object
-    $.data[]^3.data.bodyHtml: string
-    $.data[]^3.data.title: string
-    $.data[]^3.type: any const["rich_text"]
-    $.data[]^4: object
-    $.data[]^4.data: object
-    $.data[]^4.type: string not-enum[hero,product_grid,brand_grid,rich_text]
+    $.data[]^2.type: string not-enum[product_grid,brand_grid]
     $.meta: object
     $.meta.configured: boolean
   401

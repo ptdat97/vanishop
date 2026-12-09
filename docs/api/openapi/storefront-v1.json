@@ -4425,17 +4425,11 @@
             }
         },
         "schemas": {
-            "block.hero": {
-                "$ref": "../schemas/storefront/blocks/hero.v1.json"
-            },
             "block.product_grid": {
                 "$ref": "../schemas/storefront/blocks/product_grid.v1.json"
             },
             "block.brand_grid": {
                 "$ref": "../schemas/storefront/blocks/brand_grid.v1.json"
-            },
-            "block.rich_text": {
-                "$ref": "../schemas/storefront/blocks/rich_text.v1.json"
             },
             "CheckoutInput": {
                 "type": "object",

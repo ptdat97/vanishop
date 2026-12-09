@@ -22,21 +22,6 @@
                         ],
                         "properties": {
                             "type": {
-                                "const": "hero"
-                            },
-                            "data": {
-                                "$ref": "../blocks/hero.v1.json"
-                            }
-                        }
-                    },
-                    {
-                        "type": "object",
-                        "required": [
-                            "type",
-                            "data"
-                        ],
-                        "properties": {
-                            "type": {
                                 "const": "product_grid"
                             },
                             "data": {
@@ -65,21 +50,6 @@
                             "type",
                             "data"
                         ],
-                        "properties": {
-                            "type": {
-                                "const": "rich_text"
-                            },
-                            "data": {
-                                "$ref": "../blocks/rich_text.v1.json"
-                            }
-                        }
-                    },
-                    {
-                        "type": "object",
-                        "required": [
-                            "type",
-                            "data"
-                        ],
                         "description": "Khối của plugin (hoặc loại Core mới hơn client): schema trong `components.schemas[\"block.<type>\"]` của `openapi.json` plugin. Client gặp loại không biết thì bỏ qua.",
                         "properties": {
                             "type": {
@@ -87,10 +57,8 @@
                                 "pattern": "^[a-z][a-z0-9_]*$",
                                 "not": {
                                     "enum": [
-                                        "hero",
                                         "product_grid",
-                                        "brand_grid",
-                                        "rich_text"
+                                        "brand_grid"
                                     ]
                                 }
                             },

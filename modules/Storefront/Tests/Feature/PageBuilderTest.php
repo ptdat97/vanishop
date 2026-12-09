@@ -10,9 +10,7 @@ use Modules\Extension\Contracts\Extensions;
 use Modules\Identity\Persistence\Models\AuditLog;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Storefront\Application\Blocks\BrandGridBlock;
-use Modules\Storefront\Application\Blocks\HeroBlock;
 use Modules\Storefront\Application\Blocks\ProductGridBlock;
-use Modules\Storefront\Application\Blocks\RichTextBlock;
 use Modules\Storefront\Application\Builder\BuilderEngine;
 use Modules\Storefront\Application\PageBlocks;
 use Modules\Storefront\Contracts\StorefrontBlock;
@@ -22,10 +20,8 @@ use Tests\Support\QueryLog;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
-StorefrontBlockContract::define('core hero', fn () => app(HeroBlock::class), ['title' => 'Hè 2026', 'link_url' => '/thuong-hieu', 'link_label' => 'Xem']);
 StorefrontBlockContract::define('core product_grid', fn () => app(ProductGridBlock::class), ['source' => 'newest', 'limit' => 4]);
 StorefrontBlockContract::define('core brand_grid', fn () => app(BrandGridBlock::class), ['title' => 'Thương hiệu']);
-StorefrontBlockContract::define('core rich_text', fn () => app(RichTextBlock::class), ['body' => "Dòng 1\nDòng 2"]);
 
 beforeEach(function () {
     ['brand' => $this->brand, 's' => $this->s] = C::store();
@@ -70,35 +66,6 @@ it('trang chủ nhiều khối sản phẩm: khối chỉ tìm id rồi dựng t
         ->and(array_filter($queries, fn (string $sql): bool => str_contains($sql, 'count(*)') || str_contains($sql, 'from "attributes"')))->toBe([]);
 });
 
-it('renders formatted rich text safely and rejects documents over the character limit', function () {
-    $body = json_encode([
-        'type' => 'doc',
-        'content' => [[
-            'type' => 'paragraph',
-            'content' => [
-                ['type' => 'text', 'text' => 'Nội dung đậm', 'marks' => [['type' => 'bold']]],
-                ['type' => 'text', 'text' => '<script>alert(1)</script>', 'marks' => [['type' => 'link', 'attrs' => ['href' => 'javascript:alert(1)']]]],
-            ],
-        ]],
-    ], JSON_THROW_ON_ERROR);
-
-    $this->put($this->url, ['blocks' => [['type' => 'rich_text', 'config' => ['body' => $body]]]])->assertSessionHasNoErrors();
-    $html = $this->get('/')->getContent();
-
-    expect($html)->toContain('<strong>Nội dung đậm</strong>')
-        ->toContain('&lt;script&gt;alert(1)&lt;/script&gt;')
-        ->not->toContain('<script>alert(1)</script>')
-        ->not->toContain('href="javascript:alert(1)"');
-
-    $tooLong = json_encode([
-        'type' => 'doc',
-        'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => str_repeat('a', RichTextBlock::MAX_TEXT_LENGTH + 1)]]]],
-    ], JSON_THROW_ON_ERROR);
-
-    $this->put($this->url, ['blocks' => [['type' => 'rich_text', 'config' => ['body' => $tooLong]]]])
-        ->assertSessionHasErrors(['blocks.0.config.body' => 'Nội dung không được vượt quá 5000 ký tự.']);
-});
-
 it('validate theo fields của từng loại; loại không có bị từ chối; dùng lại mặc định', function () {
     $this->put($this->url, ['blocks' => [['type' => 'hero', 'config' => []]]])->assertSessionHasErrors('blocks.0.config.title');
     $this->put($this->url, ['blocks' => [['type' => 'khong_co', 'config' => []]]])->assertSessionHasErrors('blocks.0.type');
@@ -136,7 +103,7 @@ it('khối lỗi khi render bị bỏ, khối khác vẫn hiện; không có quy
 
         public function view(): string
         {
-            return 'theme::blocks.rich_text';
+            return 'vani-storefront-extras::blocks.rich-text';
         }
     };
     app()->instance($broken::class, $broken);

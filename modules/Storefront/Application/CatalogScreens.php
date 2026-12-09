@@ -7,14 +7,13 @@ namespace Modules\Storefront\Application;
 use Modules\Catalog\Contracts\CatalogReader;
 use Modules\Catalog\Contracts\Data\ProductFilters;
 use Modules\Shared\Support\LocalizedUrls;
-use Modules\Storefront\Application\Builder\BuilderEngine;
 
 /**
  * Màn hình catalog ghép từ dữ liệu Storefront API đã có (0.5.167) — Blade lấy ở đây thay vì tự ghép trong controller;
  * storefront ngoài ghép cùng cách từ API (api.md §Màn hình ghép):
  * - trang chủ chưa cấu hình khối: `GET /categories` + `GET /brands` + `GET /products?per_page=8`;
- * - trang tất cả danh mục: cây `GET /categories` (làm phẳng), ảnh khối `hero` đầu tiên của `GET /pages/home`,
- *   `GET /products?per_page=8`;
+ * - trang tất cả danh mục: cây `GET /categories` (làm phẳng), `GET /products?per_page=8` (banner đầu trang là của theme;
+ *   client headless có thể lấy ảnh khối `hero` của plugin `vani.storefront-extras` trong `GET /pages/home`);
  * - sản phẩm ngừng bán (410 `storefront.product_discontinued`): `GET /products?category={details.category_slug}&per_page=8`.
  */
 final readonly class CatalogScreens
@@ -25,8 +24,6 @@ final readonly class CatalogScreens
     public function __construct(
         private CatalogReader $catalog,
         private ProductViews $products,
-        private BuilderEngine $builder,
-        private PageBlocks $pageBlocks,
     ) {}
 
     /**
@@ -42,7 +39,7 @@ final readonly class CatalogScreens
     }
 
     /**
-     * @return array{categories: list<array{slug: string, name: string, parent_name: string|null, image_url: mixed}>, bannerImage: mixed, bannerImageSrcset: mixed, suggestedProducts: list<array<string, mixed>>}
+     * @return array{categories: list<array{slug: string, name: string, parent_name: string|null, image_url: mixed}>, suggestedProducts: list<array<string, mixed>>}
      */
     public function categoriesIndex(string $locale, int $now): array
     {
@@ -60,13 +57,8 @@ final readonly class CatalogScreens
         };
         $flatten($this->catalog->categoryTree($locale));
 
-        $heroBlock = collect($this->builder->blocks() ?? [])->firstWhere('type', 'hero');
-        $banner = $heroBlock === null ? [] : ($this->pageBlocks->resolve([$heroBlock])[0]['data'] ?? []);
-
         return [
             'categories' => $categories,
-            'bannerImage' => $banner['imageUrl'] ?? null,
-            'bannerImageSrcset' => $banner['imageSrcset'] ?? null,
             'suggestedProducts' => $this->suggested($locale, $now),
         ];
     }

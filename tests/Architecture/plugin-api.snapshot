@@ -1,4 +1,4 @@
-Extension API 1.79.0
+Extension API 1.80.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -1130,6 +1130,9 @@ interface Modules\Storefront\Contracts\StorefrontBlock
   fields(): array
   resolve(array $config, string $locale): array
   view(): string
+interface Modules\Storefront\Contracts\StorefrontBlockConfig [experimental]
+  validateConfig(array $config): array
+  normalizeConfig(array $config): array
 interface Modules\Storefront\Contracts\StorefrontEnricher
   const TAG = 'vani.storefront.enrichers'
   const RESOURCES = array (

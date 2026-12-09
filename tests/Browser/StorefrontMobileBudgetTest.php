@@ -361,8 +361,6 @@ it('sản phẩm dưới màn hình đầu chờ hiệu ứng và hiện ra khi 
 
 it('bộ sưu tập nổi bật vừa màn hình nhỏ và dẫn tới đúng tập sản phẩm', function () {
     T::seed(function (): void {
-        app(PluginManager::class)->install(StorefrontExtrasServiceProvider::ID);
-        app(PluginManager::class)->enable(StorefrontExtrasServiceProvider::ID);
         app()->register(StorefrontExtrasServiceProvider::class);
         $cover = app(MediaLibrary::class)->store(UploadedFile::fake()->image('collection.jpg', 800, 1000));
         // Banner trang bộ sưu tập: ảnh + mô tả của chính bộ sưu tập (Builder chỉ còn cho trang chủ từ 0.5.87).

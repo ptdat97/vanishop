@@ -17,7 +17,7 @@
 | T0 ✅ | Sửa tài liệu kiến trúc lệch code | Tài liệu | Ngay | — |
 | T1 ✅ | Một ngưỡng "sắp hết hàng" cho Core và `vani.scarcity-signals` | EP mới + sửa ranh giới | Cao | — |
 | T2 ✅ | Đếm lượt xem sản phẩm → plugin `vani.product-views` | Tách | Cao | — |
-| T3 | Block `hero`, `rich_text` → `vani.storefront-extras` (bundled) | Tách + EP | Trung bình — làm sau (Owner, 2026-12-09) | — |
+| T3 ✅ | Block `hero`, `rich_text` → `vani.storefront-extras` (bundled) | Tách + EP | Trung bình | — |
 | T4 | Nhập bảng kê COD → plugin `vani.cod-statement` | Tách + EP | Sau go-live SME (Owner, 2026-12-09) | Go-live SME |
 | N2–N7 | Plugin tính năng mới (N1 bỏ) | Plugin (+ EP) | Theo bảng §4 | Một số cần EP trước |
 
@@ -74,7 +74,15 @@ Done: không còn mâu thuẫn trên; arch test `AgentGuidelinesTest` pass.
 
 **Kết quả:** tắt plugin → beacon vẫn 204, không đếm, không cột; test lọc trùng/proxy ở `modules/Storefront/Tests/Feature/ProductViewsTest.php` (theo event), test đếm/gộp/cột Admin ở plugin.
 
-### T3. Block `hero` và `rich_text` → `vani.storefront-extras`
+### T3. Block `hero` và `rich_text` → `vani.storefront-extras` ✅ (Core 0.5.184)
+
+**Đã làm khác kế hoạch ban đầu:**
+- `StorefrontBlockConfig` (experimental) đặt tên `validateConfig()` / `normalizeConfig()`; `normalizeConfig()` cũng chạy khi mở trình biên tập.
+- `RichTextRenderer` chuyển vào plugin cùng khối `rich_text`: Core không còn nơi nào dùng (plugin không được dùng class `Application` của Core).
+- Không thêm setting hay slot banner cho trang "tất cả danh mục": theme Blade đã không dùng ảnh này, nên `CatalogScreens` chỉ bỏ `bannerImage`/`bannerImageSrcset`. Client headless lấy khối `hero` của `GET /pages/home` (mã loại giữ nguyên).
+- Schema dữ liệu khối chuyển vào `openapi.json` của plugin (`block.hero`, `block.rich_text`); vanishop-nextjs cần đồng bộ API lại.
+- Không làm test snapshot HTML trên `DemoSeeder`: test HTTP của Builder/Storefront API dùng lại mã `hero`/`rich_text` với plugin bundled bật sẵn, contract test khối chuyển sang plugin.
+
 
 **Vì sao.** Banner và nội dung chữ là content; [commerce-kernel §1.1](../02-architecture/commerce-kernel.md) giao nội dung cho plugin, và `vani.storefront-extras` đã có video hero, slideshow, lưới banner, nội dung Markdown. Core giữ `product_grid`, `brand_grid` (dữ liệu catalog).
 
@@ -148,5 +156,5 @@ Mỗi plugin mới: đặc tả trong `docs/05-plugin/specs/` trước khi code,
 
 1. Duyệt kế hoạch; làm T0 rồi T1, rồi T2, mỗi mục một commit.
 2. T4: tách sau go-live SME.
-3. T3: làm sau; khi làm thì `vani.storefront-extras` thành bundled (tự bật khi cài mới).
+3. T3 ✅ (0.5.184): `vani.storefront-extras` thành bundled (tự bật khi cài mới).
 4. N1 (`vani.url-redirects`): không cần — bỏ khỏi đợt go-live.

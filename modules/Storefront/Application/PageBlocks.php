@@ -13,11 +13,10 @@ use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Shared\Contracts\RichText;
-use Modules\Storefront\Application\Blocks\RichTextBlock;
-use Modules\Storefront\Application\Blocks\RichTextRenderer;
 use Modules\Storefront\Application\Builder\SystemFirst;
 use Modules\Storefront\Contracts\PrefetchesProductCards;
 use Modules\Storefront\Contracts\StorefrontBlock;
+use Modules\Storefront\Contracts\StorefrontBlockConfig;
 use Throwable;
 
 /**
@@ -73,9 +72,11 @@ final class PageBlocks
     public function editorBlocks(array $blocks, array $editorTypes): array
     {
         $fieldsByType = array_column($editorTypes, 'fields', 'type');
+        $types = $this->types();
         foreach ($blocks as &$block) {
-            if ($block['type'] === 'rich_text') {
-                $block['config']['body'] = RichTextRenderer::stored((string) ($block['config']['body'] ?? ''));
+            $type = $types[$block['type']] ?? null;
+            if ($type instanceof StorefrontBlockConfig) {
+                $block['config'] = $this->extensions->call($type, fn (): array => $type->normalizeConfig($block['config']), $block['config'], 'storefront.block');
             }
             $block['config'] = $this->editorFields($block['config'], $fieldsByType[$block['type']] ?? []);
         }
@@ -137,13 +138,13 @@ final class PageBlocks
             if ($validator->fails()) {
                 throw ValidationException::withMessages(collect($validator->errors()->messages())->mapWithKeys(fn (mixed $messages, mixed $key): array => ["blocks.{$index}.config.{$key}" => $messages])->all());
             }
-            if ($type instanceof RichTextBlock && RichTextRenderer::textLength((string) ($config['body'] ?? '')) > RichTextBlock::MAX_TEXT_LENGTH) {
-                throw ValidationException::withMessages([
-                    "blocks.{$index}.config.body" => __('storefront::texts.page_blocks.content_must_not_exceed').RichTextBlock::MAX_TEXT_LENGTH.__('storefront::texts.page_blocks.characters'),
-                ]);
-            }
-            if ($type instanceof RichTextBlock) {
-                $config['body'] = RichTextRenderer::stored((string) $config['body']);
+            // Luật riêng của khối ngoài fields() (StorefrontBlockConfig) — vd. số chữ hiển thị của nội dung định dạng.
+            if ($type instanceof StorefrontBlockConfig) {
+                $errors = $type->validateConfig($config);
+                if ($errors !== []) {
+                    throw ValidationException::withMessages(collect($errors)->mapWithKeys(fn (string $message, string $key): array => ["blocks.{$index}.config.{$key}" => $message])->all());
+                }
+                $config = $type->normalizeConfig($config);
             }
             $clean[] = ['type' => $type->type(), 'config' => $this->cleanFields($config, $fields, "blocks.{$index}.config", $mediaFields)];
         }

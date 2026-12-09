@@ -13,14 +13,17 @@ use Plugin\StorefrontExtras\Infrastructure\Blocks\BestsellersBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\CategoryGridBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\FeaturedCollectionBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\FeaturesBlock;
+use Plugin\StorefrontExtras\Infrastructure\Blocks\HeroBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\MarkdownBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\ProductTabsBlock;
+use Plugin\StorefrontExtras\Infrastructure\Blocks\RichTextBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\SlideshowBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\VideoHeroBlock;
 use Plugin\StorefrontExtras\Infrastructure\ExtrasImageSizes;
 
 /**
- * Khối page builder bổ sung (docs/05-plugin/specs/storefront-extras.md, reference-parity §3.16-4).
+ * Khối page builder bổ sung (docs/05-plugin/specs/storefront-extras.md, reference-parity §3.16-4). Plugin hệ thống từ 1.10.0
+ * (bundled): kèm khối `hero`, `rich_text` chuyển từ Core ở 0.5.184 (core-plugin-extraction T3).
  */
 final class StorefrontExtrasServiceProvider extends PluginServiceProvider
 {
@@ -36,7 +39,7 @@ final class StorefrontExtrasServiceProvider extends PluginServiceProvider
         $this->translations($this->pluginPath('Resources/lang'), 'vani-storefront-extras');
         $this->contribute(ImageSizeProvider::TAG, ExtrasImageSizes::class);
 
-        foreach ([BestsellersBlock::class, VideoHeroBlock::class, SlideshowBlock::class, BannerGridBlock::class, CategoryGridBlock::class, FeaturedCollectionBlock::class, ProductTabsBlock::class, FeaturesBlock::class, MarkdownBlock::class] as $block) {
+        foreach ([HeroBlock::class, RichTextBlock::class, BestsellersBlock::class, VideoHeroBlock::class, SlideshowBlock::class, BannerGridBlock::class, CategoryGridBlock::class, FeaturedCollectionBlock::class, ProductTabsBlock::class, FeaturesBlock::class, MarkdownBlock::class] as $block) {
             $this->contribute(StorefrontBlock::TAG, $block);
         }
         $this->storefrontViews($this->pluginPath('Resources/views'), 'vani-storefront-extras');

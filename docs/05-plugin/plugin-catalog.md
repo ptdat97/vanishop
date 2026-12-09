@@ -15,6 +15,7 @@ Theo [ADR-029](../19-adr/ADR-029-commerce-microkernel.md), Core chỉ giữ mặ
 | Thuế | `none` (dự phòng) | `vani.tax-vn-vat` (VAT giá đã gồm thuế) |
 | Địa chỉ | Nhập tự do | `vani.provinces-vn` (34 tỉnh/thành, 3.321 phường/xã — 07/2025) |
 | Số điện thoại | `international` (chỉ nhận số dạng `+…`) | `vani.phone-vn` (0912…, 84…, +84…, số bàn 02…) |
+| Khối trang chủ | `product_grid`, `brand_grid` | `vani.storefront-extras` (banner `hero`, văn bản `rich_text` và các khối nội dung — 0.5.184) |
 | Phân bổ kho | `reserved_locations` | |
 | Khuyến mãi | Engine + action `percent_off`/`amount_off` + voucher. **Không có rule điều kiện** trong Core — rule đến từ plugin (`vani.promotion-rules`) | |
 | Đổi trả | `days_window` | |
@@ -72,7 +73,7 @@ Cột Đợt ghi ✅ nghĩa là plugin đã có trong `custom/plugin/`.
 | `vani.abandoned-cart` ✅ (email nhắc giỏ bỏ quên cho khách đã đồng ý nhận ưu đãi qua email, có link huỷ) | Event `CartAbandoned`, `NotificationCatalog`, `Notifier` | P2 |
 | `vani.wishlist` ✅ (nút tim thẻ/PDP, `/tai-khoan/yeu-thich`, vãng lai lưu trình duyệt + gộp khi đăng nhập, báo có hàng lại/giảm giá — [đặc tả](specs/wishlist.md)) | `storefrontPages`, `accountRoutes` (0.3.76), `storefrontRoutes`, slot thẻ/PDP/header/body_end, `ProductCards`, `Notifier`, events `AvailabilityChanged`, `PriceChanged`, `CustomerMerged`, `CustomerAnonymized`, `assets` | **Implemented** 2026-11-05 (1.0.0) |
 | `vani.tiptap-editor` ✅ (editor mặc định của Admin, chọn hoặc tải ảnh qua Thư viện ảnh) | `RichTextEditor`, `vani.admin.rich_text.editor` | **Implemented** 2026-12-06 (1.0.0) |
-| `vani.storefront-extras` ✅ (khối bán chạy, đã xem, video hero, trình chiếu, lưới banner, sản phẩm theo tab, biểu tượng + chữ, Markdown; "Đã xem" ở giỏ — [đặc tả](specs/storefront-extras.md)) | `StorefrontBlock`, `ProductCards`, `OrderStatistics`, `CatalogReader`, slot giỏ/body_end, `assets` | **Implemented** 2026-11-05 (1.0.0) |
+| `vani.storefront-extras` ✅ **bundled** từ 1.10.0 (khối banner `hero`, văn bản `rich_text`, bán chạy, đã xem, video hero, trình chiếu, lưới banner, sản phẩm theo tab, biểu tượng + chữ, Markdown; "Đã xem" ở giỏ — [đặc tả](specs/storefront-extras.md)) | `StorefrontBlock`, `StorefrontBlockConfig`, `ProductCards`, `OrderStatistics`, `CatalogReader`, slot giỏ/body_end, `assets` | **Implemented** 2026-11-05 (1.0.0); 1.10.0 (2026-12-09) nhận `hero`, `rich_text` từ Core |
 | `vani.social-login` | Auth provider registry | P2 |
 | `vani.loyalty` ([spec](specs/loyalty.md)) | `TotalsCalculator`, events đơn | P3 |
 | `vani.size-chart` ✅ (bảng size + gợi ý size; thay `vani.size-advisor`) | `StorefrontEnricher`, slot PDP, `adminFormSection` sản phẩm/danh mục/thương hiệu | **Implemented** 2026-10-14 |

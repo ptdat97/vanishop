@@ -17,11 +17,10 @@ use Modules\Catalog\Persistence\Models\ProductCollection;
 use Modules\Catalog\Testing\ImageSizeProviderContract;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
+use Modules\Extension\Application\Plugins\ManifestRepository;
 use Modules\Extension\Application\Plugins\PluginAssets;
-use Modules\Extension\Application\Plugins\PluginManager;
+use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Ordering\Contracts\OrderStatistics;
-use Modules\Shared\Context\ContextScope;
-use Modules\Shared\Context\CurrentContext;
 use Modules\Storefront\Application\Builder\BuilderEngine;
 use Modules\Storefront\Testing\StorefrontBlockContract;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\BannerGridBlock;
@@ -29,8 +28,10 @@ use Plugin\StorefrontExtras\Infrastructure\Blocks\BestsellersBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\CategoryGridBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\FeaturedCollectionBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\FeaturesBlock;
+use Plugin\StorefrontExtras\Infrastructure\Blocks\HeroBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\MarkdownBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\ProductTabsBlock;
+use Plugin\StorefrontExtras\Infrastructure\Blocks\RichTextBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\SlideshowBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\VideoHeroBlock;
 use Plugin\StorefrontExtras\Infrastructure\ExtrasImageSizes;
@@ -54,16 +55,16 @@ StorefrontBlockContract::define('vani.storefront-extras product tabs', fn () => 
 StorefrontBlockContract::define('vani.storefront-extras features', fn () => app(FeaturesBlock::class), config: ['items' => [['icon' => 'truck', 'title' => 'Giao nhanh']]]);
 StorefrontBlockContract::define('vani.storefront-extras category grid', fn () => app(CategoryGridBlock::class), config: ['title' => 'Danh mục']);
 StorefrontBlockContract::define('vani.storefront-extras featured collection', fn () => app(FeaturedCollectionBlock::class), config: ['collection' => '0']);
+StorefrontBlockContract::define('vani.storefront-extras hero', fn () => app(HeroBlock::class), config: ['title' => 'Hè 2026', 'link_url' => '/thuong-hieu', 'link_label' => 'Xem']);
+StorefrontBlockContract::define('vani.storefront-extras rich text', fn () => app(RichTextBlock::class), config: ['body' => "Dòng 1\nDòng 2"]);
 StorefrontBlockContract::define('vani.storefront-extras markdown', fn () => app(MarkdownBlock::class), config: ['body' => '**Chào**']);
 
 beforeEach(function () {
     ['s' => $this->s, 'm' => $this->m, 'brand' => $this->brand] = C::store();
     $this->assets = storage_path('framework/testing/extras-assets-'.uniqid());
     app()->instance(PluginAssets::class, new PluginAssets($this->assets, 'https://shop.test/plugins'));
-    app(CurrentContext::class)->runAs(ContextScope::system('test'), function () {
-        app(PluginManager::class)->install(StorefrontExtrasServiceProvider::ID);
-        app(PluginManager::class)->enable(StorefrontExtrasServiceProvider::ID);
-    });
+    // Plugin hệ thống đã bật sẵn (TestCase) — xuất bản asset vào thư mục tạm của test.
+    app(PluginAssets::class)->publish(app(ManifestRepository::class)->find(StorefrontExtrasServiceProvider::ID));
     app()->register(StorefrontExtrasServiceProvider::class);
     Cache::flush();
 });
@@ -340,4 +341,36 @@ it('bộ sưu tập nổi bật dùng đúng locale, ảnh và thẻ sản phẩ
 
     T::seed(fn () => $collection->update(['status' => 'hidden']));
     $this->get('/')->assertOk()->assertDontSee('data-block="extras_featured_collection"', false);
+});
+
+it('Văn bản định dạng: dựng an toàn, từ chối tài liệu vượt giới hạn ký tự', function () {
+    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'storefront.manage'])->create(), 'staff');
+    $this->url = '/admin/storefront/builder/home';
+
+    $body = json_encode([
+        'type' => 'doc',
+        'content' => [[
+            'type' => 'paragraph',
+            'content' => [
+                ['type' => 'text', 'text' => 'Nội dung đậm', 'marks' => [['type' => 'bold']]],
+                ['type' => 'text', 'text' => '<script>alert(1)</script>', 'marks' => [['type' => 'link', 'attrs' => ['href' => 'javascript:alert(1)']]]],
+            ],
+        ]],
+    ], JSON_THROW_ON_ERROR);
+
+    $this->put($this->url, ['blocks' => [['type' => 'rich_text', 'config' => ['body' => $body]]]])->assertSessionHasNoErrors();
+    $html = $this->get('/')->getContent();
+
+    expect($html)->toContain('<strong>Nội dung đậm</strong>')
+        ->toContain('&lt;script&gt;alert(1)&lt;/script&gt;')
+        ->not->toContain('<script>alert(1)</script>')
+        ->not->toContain('href="javascript:alert(1)"');
+
+    $tooLong = json_encode([
+        'type' => 'doc',
+        'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => str_repeat('a', RichTextBlock::MAX_TEXT_LENGTH + 1)]]]],
+    ], JSON_THROW_ON_ERROR);
+
+    $this->put($this->url, ['blocks' => [['type' => 'rich_text', 'config' => ['body' => $tooLong]]]])
+        ->assertSessionHasErrors(['blocks.0.config.body' => 'Nội dung không được vượt quá 5000 ký tự.']);
 });

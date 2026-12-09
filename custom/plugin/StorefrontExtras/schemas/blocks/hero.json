@@ -1,8 +1,7 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://vanishop.dev/schemas/storefront/blocks/hero.v1.json",
-    "title": "Khối hero",
-    "description": "Ảnh lớn đầu trang (Core). Chuỗi rỗng khi chưa nhập; khoá camelCase giữ như dữ liệu view của theme (v1 không đổi tên).",
+    "title": "Khối trang chủ hero",
+    "description": "Ảnh lớn đầu trang (plugin vani.storefront-extras; mã giữ từ khi là khối Core, trước 0.5.184). Chuỗi rỗng khi chưa nhập; khoá camelCase giữ như dữ liệu view của theme (v1 không đổi tên).",
     "type": "object",
     "required": [
         "title",
