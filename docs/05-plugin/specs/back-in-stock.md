@@ -1,6 +1,6 @@
 # Đặc tả: Báo khi có hàng lại (`vani.back-in-stock`)
 
-> Trạng thái: **Designed**. Lập 2026-12-09 theo [core-plugin-extraction N2](../../20-roadmap/core-plugin-extraction.md), chờ Owner duyệt đặc tả và các quyết định ở §7. Chưa có code. Theo kế hoạch, plugin làm sau go-live SME.
+> Trạng thái: **Designed** (Approved). Lập 2026-12-09 theo [core-plugin-extraction N2](../../20-roadmap/core-plugin-extraction.md). Owner duyệt 2026-12-09: đặc tả và các quyết định D1–D6 theo đề xuất (§7). Chưa có code. Theo kế hoạch, plugin làm sau go-live SME.
 
 ## 1. Mục tiêu và phạm vi
 
@@ -165,9 +165,9 @@ Không thêm `StorefrontEnricher`, vì client đã có `variants[].availability`
 
 Sản phẩm ngừng bán hay bị ẩn không có event mở cho plugin (`ProductArchived` chưa có `#[PluginApi]`). Plugin không cần event này: kiểm tra lúc gửi, và đăng ký tự hết hạn sau `expire_days`. Vì vậy không đề xuất sửa Core.
 
-## 7. Quyết định cần Owner
+## 7. Quyết định của Owner (2026-12-09 — duyệt cả D1–D6 theo đề xuất)
 
-| # | Câu hỏi | Đề xuất |
+| # | Câu hỏi | Đã chốt |
 |---|---|---|
 | D1 | Loại tin: **theo yêu cầu** (`transactional` — gửi được cho khách vãng lai, có link huỷ) hay **marketing** (chỉ gửi khi khách có consent marketing, khách vãng lai không nhận được) | `transactional`: khách chủ động yêu cầu đúng một tin về đúng SKU; tin vẫn có link huỷ |
 | D2 | Kênh khách nhập: chỉ email, hay email + SĐT (gửi qua ZNS nếu có mẫu) | Mặc định chỉ email; cài đặt `enabled_channels` cho bật SĐT khi cửa hàng có mẫu ZNS |
