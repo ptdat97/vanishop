@@ -18,5 +18,10 @@ return [
     'subtotal_selected' => 'Tạm tính (:count sản phẩm đã chọn)',
     'subtotal_selected_colon' => 'Tạm tính (:count sản phẩm đã chọn):',
     'view_cart' => 'Xem giỏ hàng',
+    'voucher_applied' => 'Mã đang dùng',
+    'voucher_change' => 'Đổi mã',
+    'voucher_choose' => 'Chọn hoặc nhập mã',
+    'voucher_full' => 'Đơn đã dùng đủ mã (một mã giảm giá sản phẩm và một mã giảm phí giao). Bỏ một mã để dùng mã khác.',
+    'voucher_placeholder' => 'Nhập mã giảm giá',
     'voucher_code' => 'Mã :code',
 ];

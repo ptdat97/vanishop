@@ -210,6 +210,7 @@ Từ 0.5.87 slot không nhận block Builder (Builder chỉ cho trang chủ): n�
 | `vani.storefront.pdp.gallery_after` | Dưới ảnh sản phẩm (0.3.1) | Video, 360° |
 | `vani.storefront.cart.empty` | Sau thông báo giỏ hàng trống (0.3.105) | Gợi ý sản phẩm, liên kết mua sắm |
 | `vani.storefront.cart.before_lines` / `cart.after_summary` | Trước danh sách dòng / sau tổng kết giỏ (0.3.105); args: cart | Thông báo, ưu đãi |
+| `vani.storefront.voucher.picker` | Trong popup mã giảm giá của giỏ, giỏ mini, checkout (0.5.196); args: context (`cart` \| `mini_cart` \| `checkout`). Ở checkout nằm trong form đặt hàng — không lồng form; giỏ mini dựng bằng JS — `<script>` không chạy | Ví mã, gợi ý mã (`vani.coupon-code`) |
 | `vani.storefront.checkout.order_summary` / `checkout.after_summary` | Trong / sau tóm tắt đơn ở checkout (0.3.105); args: quote | Thông tin giao dịch, thông báo khuyến mãi |
 | `vani.storefront.checkout.contact_before` | Trước phần thông tin người nhận (0.3.105); args: quote | Thanh tiến độ, thông báo checkout |
 | `vani.storefront.checkout.contact_after` / `address_after` / `payment_after` | Sau từng bước checkout (0.3.1); trường `extra[<plugin id>]` | Mã số thuế HĐĐT, ghi chú giao, ưu đãi theo cổng |

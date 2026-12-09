@@ -25,6 +25,8 @@ export function mountCheckout() {
         if (event.target.closest('[data-checkout-summary-toggle]')) setSummaryOpen(!panel?.hasAttribute('data-open'));
         else if (event.target.closest('a[href="#checkout-summary"]')) setSummaryOpen(true);
     });
+    // Lỗi mã giảm giá (0.5.196): popup mã tự mở (header.js) — trên điện thoại mở luôn khung tóm tắt chứa popup.
+    if (form.querySelector('dialog[data-vani-modal-autoopen]')) setSummaryOpen(true);
     const ward = form.querySelector('[data-ward-select]');
     let pending = null;
     let placing = false;

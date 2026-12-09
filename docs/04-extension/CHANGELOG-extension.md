@@ -6,6 +6,16 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.196 — 2026-12-09 · Extension API 1.90.0
+
+Mã giảm giá gọn thành popup (Owner duyệt): ô mã ở giỏ, giỏ mini và checkout chiếm chỗ, ví mã của plugin nằm tách rời.
+
+- Slot mới **`vani.storefront.voucher.picker`** (args: `context` = `cart` | `mini_cart` | `checkout`): trong popup mã giảm giá, sau ô nhập và mã đang dùng. Ở checkout slot nằm trong form đặt hàng (không lồng `<form>`; dùng nút/ô của form như ví mã). Giỏ mini dựng bằng JS nên `<script>` trong slot không chạy.
+- Theme `vani-base`: một dòng gọn (`partials.voucher-trigger`: chip mã đang dùng, "Chọn hoặc nhập mã") mở modal (`partials.modal`, `dialog.vani-voucher-dialog`; điện thoại sát đáy). Nội dung: `partials.cart-voucher-dialog` (giỏ, giỏ mini — form `data-cart-voucher-form` như trước) và `partials.checkout-voucher-dialog` (ô `voucher_code`, nút `action=quote`, `voucher_remove`). `dialog[data-vani-modal-autoopen]` tự mở khi tải trang (lỗi mã sau khi gửi form); cart.js mở lại popup khi báo lỗi mã sau khi dựng lại vùng giỏ. Lý do mã bị từ chối ở checkout vẫn hiện ngoài popup (`data-voucher-rejected`). `partials.cart-voucher` nhận thêm `context`.
+- `vani.coupon-code` 0.1.14: ví mã chuyển từ `cart.after_summary` / `checkout.order_summary` sang `voucher.picker` (giỏ, checkout; không hiện ở giỏ mini); `requires extension_api ^1.90`.
+
+**Plugin cần cập nhật:** theme con override `partials.cart-voucher` hoặc phần mã giảm giá của `partials.checkout-summary` nên render slot `voucher.picker` (ví mã chỉ còn ở đó). Trong repo: đã cập nhật.
+
 ## 0.5.195 — 2026-12-09 · Extension API 1.89.0
 
 Thanh thông báo một nguồn (Owner duyệt): theme và plugin từng có hai thanh độc lập, bật cả hai thì hiện hai thanh chồng nhau.

@@ -370,6 +370,13 @@ return [
         'args' => ['cart' => 'array<string, mixed> (CartPresenter::present)'],
         'description' => 'Sau phần tổng kết và nút thanh toán trên trang giỏ.',
     ],
+    'vani.storefront.voucher.picker' => [
+        'type' => 'slot',
+        'visibility' => 'public',
+        'since' => '0.5.196',
+        'args' => ['context' => 'string (cart | mini_cart | checkout)'],
+        'description' => 'Trong popup mã giảm giá (giỏ, giỏ mini, checkout), sau ô nhập và mã đang dùng: ví mã, gợi ý mã. Ở checkout nằm trong form đặt hàng (không lồng form). Giỏ mini dựng bằng JS: <script> trong slot không chạy.',
+    ],
     'vani.storefront.checkout.order_summary' => [
         'type' => 'slot',
         'visibility' => 'public',

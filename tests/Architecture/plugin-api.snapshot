@@ -1,4 +1,4 @@
-Extension API 1.89.0
+Extension API 1.90.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -1361,3 +1361,4 @@ hook vani.storefront.plp.empty slot(context: array{type: "category"|"brand"|"col
 hook vani.storefront.plp.filters slot(listing: array<string, mixed> (ProductViews::listing))
 hook vani.storefront.plp.header slot(context: array{type: "category"|"brand"|"collection", category: array<string, mixed>|null, brand: array<string, mixed>|null, collection?: array<string, mixed>|null})
 hook vani.storefront.track.after_order slot(order: array<string, mixed> (OrderPresenter::present))
+hook vani.storefront.voucher.picker slot(context: string (cart | mini_cart | checkout))

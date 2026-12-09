@@ -329,6 +329,21 @@ html:has(.vani-offcanvas[open]) {
     transform: translateY(0);
 }
 
+/* Popup mã giảm giá (0.5.196): hẹp hơn modal chung; điện thoại: sát đáy màn hình. */
+.vani-modal.vani-voucher-dialog {
+    width: min(30rem, calc(100vw - 2rem));
+}
+
+@media (max-width: 767px) {
+    .vani-modal.vani-voucher-dialog {
+        width: 100vw;
+        max-width: 100vw;
+        margin: auto 0 0;
+        border-radius: var(--radius-theme) var(--radius-theme) 0 0;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+}
+
 html:has(.vani-modal[open]) {
     overflow: hidden;
 }

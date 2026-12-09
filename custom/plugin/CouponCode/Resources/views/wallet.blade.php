@@ -1,5 +1,5 @@
-{{-- Ví voucher ở giỏ (slot cart.after_summary) và checkout (slot checkout.order_summary). $context: cart | checkout. --}}
-<section class="space-y-2 rounded border border-border p-3 text-sm" data-vani-coupon-wallet="{{ $context }}">
+{{-- Ví voucher trong popup mã giảm giá của giỏ và checkout (slot voucher.picker, Core 0.5.196). $context: cart | checkout. --}}
+<section class="space-y-2 border-t border-border pt-4 text-sm" data-vani-coupon-wallet="{{ $context }}">
     <div class="flex items-center justify-between gap-2">
         <h2 class="font-medium">{{ __('vani-coupon-code::texts.wallet.title') }}</h2>
         @if ($best !== null && ! collect($items)->firstWhere('code', $best)['applied'])

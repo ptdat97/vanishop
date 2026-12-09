@@ -65,6 +65,14 @@ export function createCart({ urls, request, cartPage, firstError }) {
     }
 
     /** Form ô mã: `remove` bỏ một mã, `code` thêm mã (rỗng = bỏ hết). */
+    /** Lỗi mã giảm giá hiện trong popup mã (0.5.196): vùng giỏ vừa được dựng lại thì popup mới đang đóng → mở lại. */
+    function showVoucherError(target, message) {
+        target.textContent = message;
+        target.hidden = false;
+        const dialog = target.closest('dialog');
+        if (dialog && !dialog.open) dialog.showModal();
+    }
+
     function submitVoucher(form) {
         const data = new FormData(form);
         const remove = String(data.get('remove') ?? '').trim();
@@ -131,7 +139,8 @@ export function createCart({ urls, request, cartPage, firstError }) {
                     await cart.get().catch(() => {});
                     const field = failure.errors?.code ? 'code' : Object.keys(failure.errors || {})[0];
                     const target = field === 'code' ? cartPage.querySelector('[data-cart-voucher-error]') : cartPage.querySelector('[data-vani-cart-error]');
-                    if (target) {
+                    if (target && field === 'code') showVoucherError(target, firstError(failure, field));
+                    else if (target) {
                         target.textContent = field ? firstError(failure, field) : failure.message;
                         target.hidden = false;
                     }
@@ -229,10 +238,7 @@ export function createCart({ urls, request, cartPage, firstError }) {
                     if (error.errors?.code) {
                         await cart.get().catch(() => {});
                         const target = offcanvasBody?.querySelector('[data-cart-voucher-error]');
-                        if (target) {
-                            target.textContent = firstError(error, 'code');
-                            target.hidden = false;
-                        }
+                        if (target) showVoucherError(target, firstError(error, 'code'));
                         return;
                     }
                     await cart.get().catch(() => {});

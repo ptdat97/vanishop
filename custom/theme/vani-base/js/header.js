@@ -19,6 +19,10 @@ export function mountAccountMenu() {
 
 export function mountDialogs() {
     const dialogOpeners = new WeakMap();
+    // Popup cần mở ngay khi tải trang (vd. lỗi mã giảm giá sau khi gửi form không qua JS).
+    document.querySelectorAll('dialog[data-vani-modal-autoopen]').forEach((dialog) => {
+        if (!dialog.open) dialog.showModal();
+    });
     document.addEventListener('click', (event) => {
         if (!(event.target instanceof Element)) return;
         const opener = event.target.closest('[data-vani-drawer-open], [data-vani-modal-open]');

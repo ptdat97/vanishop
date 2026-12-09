@@ -15,7 +15,7 @@ Admin → Marketing → **Mã giảm giá** (quyền `coupon_code.view`, `coupon
 
 ## Storefront
 
-- **Ví voucher** ở giỏ (slot `vani.storefront.cart.after_summary`) và checkout (`checkout.order_summary`): mã công khai đang chạy + mã riêng của khách đăng nhập (tối đa 20), mỗi mã tính thử trên giỏ (`Checkout\Contracts\VoucherPreview`, giỏ của phiên qua `Storefront\Contracts\CurrentCart`): số tiền giảm, "Mua thêm … để dùng ưu đãi", "Đang dùng"; nút **Dùng** và **Chọn mã tốt nhất** (mã dùng được giảm nhiều nhất). Mã cùng loại với mã đang dùng hiện **Đổi sang mã này** (`replaces`, Core 0.5.194) — khách chủ động thay, không cộng thêm.
+- **Ví voucher** trong popup mã giảm giá của giỏ và checkout (slot `vani.storefront.voucher.picker`, Core 0.5.196; giỏ mini không có ví): mã công khai đang chạy + mã riêng của khách đăng nhập (tối đa 20), mỗi mã tính thử trên giỏ (`Checkout\Contracts\VoucherPreview`, giỏ của phiên qua `Storefront\Contracts\CurrentCart`): số tiền giảm, "Mua thêm … để dùng ưu đãi", "Đang dùng"; nút **Dùng** và **Chọn mã tốt nhất** (mã dùng được giảm nhiều nhất). Mã cùng loại với mã đang dùng hiện **Đổi sang mã này** (`replaces`, Core 0.5.194) — khách chủ động thay, không cộng thêm.
 - **Trang sản phẩm** (`pdp.before_add_to_cart`): mã công khai có phạm vi chứa sản phẩm, nút sao chép. Lưu/xoá mã làm mới cache trang.
 - **Tài khoản → Mã giảm giá** (`/tai-khoan/ma-giam-gia`): mã riêng dùng được / đã dùng / hết hạn.
 - Storefront API `x/vani-coupon-code`: `GET products/{product}`, `GET carts/{cart}/wallet` (+ `X-Vani-Cart-Token`), `GET mine` (đăng nhập) — `openapi.json`, `schemas/`.

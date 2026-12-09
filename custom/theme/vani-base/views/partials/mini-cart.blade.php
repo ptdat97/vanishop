@@ -48,7 +48,7 @@
     </ul>
 
     <div class="space-y-3 border-t border-border bg-subtle p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-sm">
-        @include('theme::partials.cart-voucher', ['voucher' => $voucher])
+        @include('theme::partials.cart-voucher', ['voucher' => $voucher, 'context' => 'mini_cart'])
         <dl class="space-y-1">
             <div class="flex justify-between"><dt>{{ __('theme::cart.subtotal_selected', ['count' => $cart['selected_count']]) }}</dt><dd>{{ $cart['selected_subtotal']['formatted'] }}</dd></div>
             @if (($discountSummary['discount']['amount'] ?? 0) > 0)

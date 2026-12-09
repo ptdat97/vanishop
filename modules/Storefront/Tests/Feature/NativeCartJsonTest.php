@@ -1,6 +1,9 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\MessageBag;
+use Illuminate\Support\ViewErrorBag;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
 use Modules\Ordering\Persistence\Models\Order;
@@ -82,9 +85,10 @@ it('mã giảm giá ở giỏ: mã sai báo lý do; mã đúng hiện mức gi�
         ->assertJsonPath('voucher.rejection', null)
         ->assertJsonPath('message', 'Đã áp dụng mã GIAM10.')
         ->json();
-    expect($applied['html'])->toContain('Mã GIAM10')->toContain('540.000 ₫');
+    // 0.5.196: giỏ mini một dòng gọn (chip mã) + popup riêng; giỏ mini không có ví mã của plugin.
+    expect($applied['html'])->toContain('data-voucher-chip="GIAM10"')->toContain('id="voucher-dialog-mini_cart"')->toContain('540.000 ₫');
 
-    $this->get('/gio-hang')->assertOk()->assertSee('Mã GIAM10')->assertSee('540.000 ₫');
+    $this->get('/gio-hang')->assertOk()->assertSee('data-voucher-chip="GIAM10"', false)->assertSee('data-vani-modal-open="voucher-dialog-cart"', false)->assertSee('540.000 ₫');
     $this->get('/thanh-toan')->assertOk()->assertSee('value="GIAM10"', false);
 
     $this->postJson('/gio-hang/ma-giam-gia', ['code' => ''])->assertOk()->assertJsonPath('voucher', null);
@@ -153,7 +157,7 @@ it('trang giỏ đầy đủ (0.3.94): vùng thay được; JSON kèm X-Vani-Car
     expect($selected)->toContain('Tạm tính (3 sản phẩm đã chọn):')->toContain('900.000 ₫');
 
     C::promotion(['name' => 'Giảm 10%'], ['GIAM10' => null]);
-    expect($this->postJson('/gio-hang/ma-giam-gia', ['code' => 'GIAM10'], $page)->assertOk()->json('page_html'))->toContain('Mã GIAM10')->toContain('810.000 ₫');
+    expect($this->postJson('/gio-hang/ma-giam-gia', ['code' => 'GIAM10'], $page)->assertOk()->json('page_html'))->toContain('data-voucher-chip="GIAM10"')->toContain('810.000 ₫');
 });
 
 it('bỏ chọn hết ở trang giỏ: nút Thanh toán (giỏ mini, trang giỏ) vẫn bấm được — chọn lại dòng mua được rồi sang checkout (0.3.95)', function () {
@@ -208,4 +212,15 @@ it('mã giảm giá hết hợp lệ: giỏ tự bỏ (0.3.104); checkout giữ 
     $this->post('/thanh-toan', [...$form, 'voucher_code' => 'MM'])->assertSessionHasNoErrors();
     $order = Order::query()->withoutGlobalScopes()->sole();
     expect((int) $order->total_amount)->toBe(630_000)->and((int) $order->discount_amount)->toBe(0);
+});
+
+it('popup mã giảm giá (0.5.196): dòng gọn mở popup; lỗi mã thì popup tự mở và hiện lỗi; ví mã qua slot voucher.picker', function () {
+    View::share('errors', (new ViewErrorBag)->put('default', new MessageBag(['code' => 'Mã SAI không tồn tại.'])));
+    $html = view('theme::partials.cart-voucher', ['voucher' => null, 'context' => 'cart'])->render();
+    expect($html)->toContain('data-vani-modal-open="voucher-dialog-cart"')
+        ->toContain('<dialog id="voucher-dialog-cart"')->toContain('data-vani-modal-autoopen')->toContain('Mã SAI không tồn tại.');
+
+    View::share('errors', new ViewErrorBag);
+    expect(view('theme::partials.cart-voucher', ['voucher' => null, 'context' => 'mini_cart'])->render())
+        ->toContain('<dialog id="voucher-dialog-mini_cart"')->not->toContain('data-vani-modal-autoopen');
 });
