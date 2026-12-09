@@ -26,14 +26,26 @@ it('bảng giá priority cao hơn thắng, giá base làm giá gốc', function 
         ->and($selected->discountPercent())->toBe(30);
 });
 
-it('cùng priority thì lấy giá thấp hơn', function () {
+it('giá thấp nhất thắng bất kể priority: thành viên không trả cao hơn sale chung', function () {
     $selected = PriceSelection::choose([
-        candidate(1, PriceListType::Sale, 5, 450_000),
-        candidate(2, PriceListType::Sale, 5, 420_000),
+        candidate(1, PriceListType::Base, 0, 500_000),
+        candidate(2, PriceListType::Sale, 10, 300_000),
+        candidate(3, PriceListType::Member, 20, 450_000),
+    ]);
+
+    expect($selected->amount->amount)->toBe(300_000)->and($selected->priceListId)->toBe(2)
+        ->and($selected->compareAt->amount)->toBe(500_000);
+});
+
+it('cùng giá thì priority cao hơn thắng, vẫn trùng thì id nhỏ hơn', function () {
+    $selected = PriceSelection::choose([
+        candidate(4, PriceListType::Sale, 5, 420_000),
+        candidate(2, PriceListType::Member, 20, 420_000),
+        candidate(1, PriceListType::Sale, 20, 420_000),
         candidate(3, PriceListType::Base, 0, 590_000),
     ]);
 
-    expect($selected->amount->amount)->toBe(420_000)->and($selected->priceListId)->toBe(2);
+    expect($selected->priceListId)->toBe(1);
 });
 
 it('dùng compare_at khai báo nếu lớn hơn giá bán', function () {
@@ -42,15 +54,21 @@ it('dùng compare_at khai báo nếu lớn hơn giá bán', function () {
     expect($selected->compareAt->amount)->toBe(690_000)->and($selected->discountPercent())->toBe(28);
 });
 
-it('không hiển thị giảm giá khi giá "khuyến mãi" cao hơn giá gốc', function () {
+it('bảng giá cao hơn giá niêm yết không thắng (không dùng bảng giá để nâng giá)', function () {
     $selected = PriceSelection::choose([
         candidate(1, PriceListType::Base, 0, 400_000),
         candidate(2, PriceListType::Sale, 10, 450_000),
     ]);
 
-    expect($selected->amount->amount)->toBe(450_000)
+    expect($selected->amount->amount)->toBe(400_000)->and($selected->priceListId)->toBe(1)
         ->and($selected->compareAt)->toBeNull()
         ->and($selected->discountPercent())->toBeNull();
+});
+
+it('không hiển thị giảm giá khi chỉ có một bảng sale cao hơn giá gạch khai báo', function () {
+    $selected = PriceSelection::choose([candidate(2, PriceListType::Sale, 10, 450_000)]);
+
+    expect($selected->amount->amount)->toBe(450_000)->and($selected->compareAt)->toBeNull();
 });
 
 it('bỏ qua compare_at không hợp lệ (nhỏ hơn hoặc bằng giá bán)', function () {

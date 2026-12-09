@@ -123,7 +123,7 @@ prices(price_list_id, variant_id, amount, compare_at_amount, min_qty)
 
 - **Giá niêm yết** (`compare_at_amount`) và **giá bán** (`amount`). Hiển thị "giảm x%" chỉ khi giá bán < giá niêm yết.
 - Giá tính theo **variant**; có thể nhập nhanh theo sản phẩm/màu (áp cho mọi size).
-- Chọn giá (**Implemented**, `Modules\Pricing\Domain\PriceSelection`): lọc bảng giá đang bật và trong khung giờ, áp dụng điều kiện nhóm khách nếu có → bảng giá `priority` cao nhất thắng → cùng priority lấy **giá thấp nhất** → vẫn trùng lấy id nhỏ hơn. Giá gốc: `compare_at` của mức thắng nếu lớn hơn giá bán; nếu mức thắng không phải bảng `base` thì dùng giá `base` cao nhất lớn hơn giá bán. `% giảm` làm tròn **xuống** (không phóng đại mức giảm).
+- Chọn giá (**Implemented**, `Modules\Pricing\Domain\PriceSelection`): lọc bảng giá đang bật và trong khung giờ, áp dụng điều kiện nhóm khách nếu có → **giá thấp nhất** thắng (từ 0.5.189: khách thành viên không bao giờ trả cao hơn khách vãng lai; bảng giá không dùng để nâng giá trên giá niêm yết) → cùng giá lấy bảng `priority` cao hơn → vẫn trùng lấy id nhỏ hơn. Giá gốc: `compare_at` của mức thắng nếu lớn hơn giá bán; nếu mức thắng không phải bảng `base` thì dùng giá `base` cao nhất lớn hơn giá bán. `% giảm` làm tròn **xuống** (không phóng đại mức giảm).
 - Tiền theo [money](../02-architecture/money.md).
 - Cách chọn giá là extension point:
 

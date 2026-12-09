@@ -74,7 +74,7 @@ return [
         'status' => 'Trạng thái',
         'status_hint' => 'Dừng ngay: giá chiến dịch tắt tức thì.',
         'priority' => 'Ưu tiên',
-        'priority_hint' => 'Cao hơn thắng khi sản phẩm ở nhiều bảng giá (giá thành viên 20, sale 10).',
+        'priority_hint' => 'Khách luôn nhận giá thấp nhất khi sản phẩm ở nhiều chiến dịch; ưu tiên chỉ quyết định khi cùng giá, và thứ tự chiến dịch ở trang Ưu đãi, block tự động.',
         'customer_group' => 'Chỉ cho nhóm khách',
         'customer_group_hint' => 'Chọn nhóm = giá thành viên.',
         'everyone' => 'Mọi khách',

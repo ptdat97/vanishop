@@ -6,6 +6,14 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.189 — 2026-12-09 · Extension API 1.84.0
+
+- **Đổi luật chọn giá** (`Pricing\Domain\PriceSelection`, chiến lược mặc định `price_list_priority`; Owner duyệt trước go-live): **giá thấp nhất** trong các bảng giá khách được hưởng thắng; `priority` chỉ quyết định khi cùng giá; vẫn trùng → id nhỏ hơn. Trước đây bảng `priority` cao thắng kể cả khi đắt hơn — khách thành viên (bảng `member` 20) có thể trả cao hơn khách vãng lai khi đang có sale chung (`sale` 10) rẻ hơn.
+- Hệ quả: bảng giá sale/thành viên không còn dùng để **nâng** giá trên giá niêm yết (muốn tăng giá thì sửa giá niêm yết). Giá gốc (giá gạch) giữ quy tắc cũ theo mức thắng.
+- Chữ trợ giúp Admin → Bảng giá và `vani.pricing-campaign` 0.1.18 (gợi ý ưu tiên, cảnh báo trùng chiến dịch) nói theo luật mới. Khoá dịch `pricing::admin.price_lists_form.higher_list_wins_when_sku` đổi thành `priority_breaks_ties`.
+
+**Plugin cần cập nhật:** `PricingStrategy` của plugin không đổi; plugin nào giả định "priority cao thắng" khi đọc `ResolvedPrice` cần xem lại (trong repo: không có).
+
 ## 0.5.188 — 2026-12-09 · Extension API 1.84.0
 
 - **Slot mới `vani.storefront.categories.header`** (Storefront `hooks.php`): đầu trang tất cả danh mục, args `categories` (`CatalogScreens::categoriesIndex`). Như `plp.header`: plugin trả nội dung thì thay phần đầu mặc định của theme.

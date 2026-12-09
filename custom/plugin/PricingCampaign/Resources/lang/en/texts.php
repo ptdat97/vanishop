@@ -18,7 +18,7 @@ return [
     'recurrence_invalid' => 'Invalid weekly schedule: pick at least one day, times as HH:MM, at most 3 windows.',
     'not_below_list_price' => 'The discounted price is not below the list price (or the product has no list price).',
     'warning_quota_over_stock' => ':name: quota :quota is above sellable stock (:stock) — customers may be unable to order.',
-    'warning_overlap' => 'Some products are in other campaigns running at the same time: :names (the higher priority price wins).',
+    'warning_overlap' => 'Some products are in other campaigns running at the same time: :names (customers get the lowest price).',
     'block' => [
         'label' => 'Pricing campaign',
         'title' => 'Title (empty = campaign label)',

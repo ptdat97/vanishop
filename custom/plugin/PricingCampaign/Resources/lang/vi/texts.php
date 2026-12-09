@@ -18,7 +18,7 @@ return [
     'recurrence_invalid' => 'Lịch lặp không hợp lệ: chọn ít nhất một ngày, giờ dạng HH:MM, tối đa 3 khung.',
     'not_below_list_price' => 'Giá sau giảm không thấp hơn giá niêm yết (hoặc sản phẩm chưa có giá niêm yết).',
     'warning_quota_over_stock' => ':name: suất :quota lớn hơn tồn bán được (:stock) — khách có thể không đặt được hàng.',
-    'warning_overlap' => 'Có sản phẩm đang ở chiến dịch khác chạy cùng thời gian: :names (giá theo ưu tiên cao hơn).',
+    'warning_overlap' => 'Có sản phẩm đang ở chiến dịch khác chạy cùng thời gian: :names (khách nhận giá thấp nhất).',
     'block' => [
         'label' => 'Chiến dịch giá',
         'title' => 'Tiêu đề (để trống = nhãn chiến dịch)',

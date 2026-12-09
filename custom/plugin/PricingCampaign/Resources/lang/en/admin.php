@@ -74,7 +74,7 @@ return [
         'status' => 'Status',
         'status_hint' => 'Stop now turns the campaign price off immediately.',
         'priority' => 'Priority',
-        'priority_hint' => 'Higher wins when a product is in several price lists (member 20, sale 10).',
+        'priority_hint' => 'Customers always get the lowest price when a product is in several campaigns; priority only breaks ties and orders campaigns on the Deals page and the automatic block.',
         'customer_group' => 'Customer group only',
         'customer_group_hint' => 'Pick a group = member price.',
         'everyone' => 'Everyone',

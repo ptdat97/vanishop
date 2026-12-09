@@ -110,7 +110,7 @@ async function destroy(): Promise<void> {
                 <FormField :label="t('pricing::admin.price_lists_form.code')" :hint="priceList ? t('pricing::admin.price_lists_form.lowercase_letters_digits') : t('pricing::admin.price_lists_form.leave_empty_generated_from_name')" :error="form.errors.code">
                     <input v-model="form.code" :class="inputClass" :disabled="isMainBase" />
                 </FormField>
-                <FormField :label="t('pricing::admin.price_lists_form.priority')" :hint="t('pricing::admin.price_lists_form.higher_list_wins_when_sku', { type: defaultPriorities[form.type] ?? 10 })" :error="form.errors.priority">
+                <FormField :label="t('pricing::admin.price_lists_form.priority')" :hint="t('pricing::admin.price_lists_form.priority_breaks_ties', { type: defaultPriorities[form.type] ?? 10 })" :error="form.errors.priority">
                     <input v-model.number="form.priority" :class="inputClass" type="number" />
                 </FormField>
             </div>

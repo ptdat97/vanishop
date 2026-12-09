@@ -10,6 +10,8 @@
 >
 > **Cập nhật 2026-12-09 (Core `0.5.186`, Extension API `1.82.0`)** — N5 (Core): event cho plugin (`OrderDelivered` mới; mở `OrderCompleted`, `OrderCancelled`, `OrderLinesCancelled`, `ReturnResolved` kèm dòng trả), số liệu thuế trên `OrderLineData` — nền cho khung `vani.einvoice`.
 >
+> **Cập nhật 2026-12-09 (Core `0.5.189`, Extension API `1.84.0`)** — Chọn giá: giá thấp nhất trong các bảng giá khách được hưởng thắng, `priority` chỉ phân xử khi cùng giá (khách thành viên không còn trả cao hơn khách vãng lai).
+>
 > **Cập nhật 2026-12-09 (Core `0.5.188`, Extension API `1.84.0`)** — Banner trong theme `vani-base` chuyển ra `vani.store-contents` 1.1.0: slot mới `vani.storefront.categories.header` (trang tất cả danh mục); phần đầu mặc định của theme còn một partial `page-header` (h1 + mô tả).
 >
 > **Cập nhật 2026-12-09 (Core `0.5.187`, Extension API `1.83.0`)** — N5: plugin `vani.einvoice` 1.0.0 (khung hoá đơn điện tử, nhà cung cấp `manual`; plugin nhà cung cấp làm sau) — 36 plugin. `OrderLineData` thêm `#[PluginApi]`.

@@ -18,7 +18,7 @@ use Modules\Shared\Domain\Schedule\WeeklySchedule;
 use Modules\Shared\Support\StoreClock;
 
 /**
- * Chiến lược mặc định: bảng giá đang hiệu lực của kênh → PriceSelection (priority, giá thấp nhất, giá gốc).
+ * Chiến lược mặc định: bảng giá đang hiệu lực của kênh → PriceSelection (giá thấp nhất, rồi priority; giá gốc).
  * 1 truy vấn cho cả lô variant (dùng được cho trang danh sách).
  */
 final class PriceListPriorityStrategy implements PricingStrategy
