@@ -73,7 +73,7 @@ Mỗi plugin là một lát độc lập; không gộp nhiều plugin vào một
 | M2 ❄️ | Social (đóng băng — kết nối ngoài) | `vani.social-login` | `AuthProvider` (W5b) |
 | M2 ❄️ | TwilioVerifyLogin (đóng băng — kết nối ngoài) | `vani.twilio-verify` | `OtpSender` |
 | M2 | ProductQna | `vani.product-qna` | `storefrontRoutes`, slot PDP, `adminPages` |
-| M2 | ReviewsPro | `vani.reviews` | `storefrontRoutes`, slot PDP, `OrderCompleted` (xác minh mua), Thư viện ảnh |
+| M2 | ReviewsPro | `vani.reviews` → `vani.product-reviews` ([đặc tả](specs/product-reviews.md)) | `storefrontRoutes`, slot PDP, `OrderCompleted` (xác minh mua), Thư viện ảnh |
 | M2 | ProductCompare | `vani.product-compare` | `storefrontPages`, slot thẻ sản phẩm |
 | M2 | ScarcitySignals | `vani.scarcity-signals` ✅ 2026-11-05 ([đặc tả](specs/scarcity-signals.md)) | `StorefrontEnricher` (product, product_card), `AvailabilityReader`, `OrderStatistics::confirmedQuantitiesByStyle` (0.3.85) |
 
