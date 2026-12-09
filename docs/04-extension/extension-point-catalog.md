@@ -121,7 +121,7 @@ Dispatch **sau commit**. Payload là DTO bất biến trong `Modules\<Ctx>\Event
 
 | Context | Events |
 |---|---|
-| Catalog | `ProductCreated`, `ProductUpdated`, `ProductArchived`, `VariantCreated` (**Implemented**, `Modules\Catalog\Events`, sau commit) |
+| Catalog | `ProductCreated`, `ProductUpdated`, `ProductArchived`, `VariantCreated` (**Implemented**, `Modules\Catalog\Events`, sau commit); `ProductViewed` (lượt xem đã lọc trùng, phát ngoài transaction trong request beacon — listener phải nhẹ; công khai cho plugin từ 0.5.183, tham chiếu `vani.product-views`) |
 | Pricing | `PriceChanged` (**Implemented**) |
 | Inventory | `StockReserved`, `StockReleased`, `StockCommitted`, `StockAdjusted`, `AvailabilityChanged` (**Implemented**) |
 | Customer | `CustomerRegistered`, `CustomerMerged`, `ConsentChanged` |

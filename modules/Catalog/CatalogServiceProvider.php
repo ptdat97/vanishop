@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Catalog;
 
-use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -29,11 +28,10 @@ use Modules\Catalog\Application\Products\ListingPublicationSchedule;
 use Modules\Catalog\Application\Products\ProductIdentifiers;
 use Modules\Catalog\Application\Products\ProductImporter;
 use Modules\Catalog\Application\Products\ProductListPrices;
-use Modules\Catalog\Application\Products\ProductViewCounter;
+use Modules\Catalog\Application\Products\ProductViewBeacon;
 use Modules\Catalog\Application\Products\StorefrontProductQuery;
 use Modules\Catalog\Application\Search\ProductListingProjector;
 use Modules\Catalog\Application\StorefrontCatalog;
-use Modules\Catalog\Console\FlushViewsCommand;
 use Modules\Catalog\Console\MediaCacheCommand;
 use Modules\Catalog\Console\RebuildListingCommand;
 use Modules\Catalog\Contracts\CatalogImporter;
@@ -48,7 +46,7 @@ use Modules\Catalog\Contracts\ListingAvailability;
 use Modules\Catalog\Contracts\ListPrices;
 use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Catalog\Contracts\MediaUrls;
-use Modules\Catalog\Contracts\ProductViewStatistics;
+use Modules\Catalog\Contracts\ProductViewRecorder;
 use Modules\Catalog\Contracts\PublicationSchedule;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Catalog\Contracts\VideoDriver;
@@ -123,7 +121,7 @@ final class CatalogServiceProvider extends ModuleServiceProvider
         $this->app->bind(MediaDirectory::class, EloquentMediaDirectory::class);
         // Scoped: ghi nhớ ảnh đã tra trong một request (theme gọi vani_image() nhiều lần).
         $this->app->scoped(MediaUrls::class, EloquentMediaUrls::class);
-        $this->app->bind(ProductViewStatistics::class, ProductViewCounter::class);
+        $this->app->bind(ProductViewRecorder::class, ProductViewBeacon::class);
         $this->app->bind(CatalogImporter::class, ProductImporter::class);
         $this->app->bind(VariantDirectory::class, EloquentVariantDirectory::class);
         $this->app->bind(ListPrices::class, ProductListPrices::class);
@@ -157,14 +155,8 @@ final class CatalogServiceProvider extends ModuleServiceProvider
         Media::deleted($forgetMedia);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([MediaCacheCommand::class, RebuildListingCommand::class, FlushViewsCommand::class]);
+            $this->commands([MediaCacheCommand::class, RebuildListingCommand::class]);
         }
-
-        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
-            // Lượt xem đếm trong cache, ghi dồn xuống DB (db-refactor G3).
-            $schedule->command('vani:catalog:flush-views')->everyMinute()->withoutOverlapping()->onOneServer();
-            $schedule->command('vani:catalog:flush-views --compact')->dailyAt('04:40')->withoutOverlapping()->onOneServer();
-        });
 
         // Không lưu tên class vào cột *_type (đổi namespace không làm hỏng dữ liệu).
         Relation::morphMap(['catalog.category' => Category::class, 'catalog.product' => Product::class, 'catalog.variant' => Variant::class, 'catalog.media' => Media::class]);

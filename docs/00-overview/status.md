@@ -7,6 +7,8 @@
 > **Cập nhật 2026-12-03 (Core `0.5.134`, Extension API `1.65.0`)** — chỉ sửa các sự kiện lệch code đã phát hiện ([module-features](module-features.md#phát-hiện-khi-rà-soát)), không phải đối chiếu lại toàn bộ: 32 plugin (thêm `vani.recently-viewed`, tách từ Core ở `4cd9f835`); route `/inventory/locations`, `/inventory/transfers` thuộc plugin `vani.warehouse`; cập nhật trạng thái vận đơn hàng loạt (G1, [go-live-sme](../20-roadmap/go-live-sme.md)).
 >
 > **Cập nhật 2026-12-09 (Core `0.5.182`, Extension API `1.78.0`)** — [core-plugin-extraction](../20-roadmap/core-plugin-extraction.md) T0 (tài liệu kiến trúc theo code) và T1: một ngưỡng "sắp hết hàng" (`LowStockThresholds`, hook `vani.inventory.low_stock_threshold`) cho Admin, Storefront API và `vani.scarcity-signals` 2.0.0. T4 (bảng kê COD ra plugin) để sau go-live SME.
+>
+> **Cập nhật 2026-12-09 (Core `0.5.183`, Extension API `1.79.0`)** — T2: thống kê lượt xem sản phẩm chuyển sang plugin `vani.product-views` (33 plugin); Core giữ beacon, lọc trùng và event `ProductViewed`.
 
 ## Kết luận review kiến trúc
 

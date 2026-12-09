@@ -1,0 +1,27 @@
+{
+    "id": "vani.product-views",
+    "name": {
+        "vi": "Lượt xem sản phẩm",
+        "en": "Product views"
+    },
+    "description": {
+        "vi": "Đếm lượt xem trang sản phẩm (đã lọc trùng cùng người xem trong 30 phút), gom theo giờ, gộp theo ngày sau 30 ngày; cột \"Lượt xem 30 ngày\" ở danh sách sản phẩm Admin.",
+        "en": "Counts product page views (deduplicated per viewer for 30 minutes), aggregated hourly and rolled up daily after 30 days; \"Views (30 days)\" column in the Admin product list."
+    },
+    "version": "1.0.0",
+    "kind": "analytics",
+    "provider": "Plugin\\ProductViews\\ProductViewsServiceProvider",
+    "requires": {
+        "extension_api": "^1.79",
+        "plugins": {}
+    },
+    "conflicts": [],
+    "permissions": [],
+    "author": "VaniShop Team",
+    "data": {
+        "owned": ["plg_product_views_stats"],
+        "references": {
+            "plg_product_views_stats.product_id": "products.id"
+        }
+    }
+}

@@ -1,6 +1,6 @@
 # Kế hoạch tách capability khỏi Core và plugin bổ sung (2026-12)
 
-> Trạng thái: **Planned** — lập 2026-12-09, đối chiếu Core `0.5.181`, extension API `1.77.0`. Nguồn: đợt rà soát tuân thủ [02-architecture](../02-architecture/overview.md) cùng ngày (arch test 123/123 pass). Tiêu chí vào Core hay làm plugin: [commerce-kernel §2](../02-architecture/commerce-kernel.md#2-tiêu-chí-vào-core-hay-làm-plugin). **Owner duyệt 2026-12-09**: làm T0 → T1; T4 để sau go-live SME.
+> Trạng thái: **Planned** — lập 2026-12-09, đối chiếu Core `0.5.181`, extension API `1.77.0`. Nguồn: đợt rà soát tuân thủ [02-architecture](../02-architecture/overview.md) cùng ngày (arch test 123/123 pass). Tiêu chí vào Core hay làm plugin: [commerce-kernel §2](../02-architecture/commerce-kernel.md#2-tiêu-chí-vào-core-hay-làm-plugin). **Owner duyệt 2026-12-09**: làm T0 → T1 → T2; T3 làm sau; T4 để sau go-live SME; N1 không làm.
 
 ## 0. Nguyên tắc chung
 
@@ -16,10 +16,10 @@
 |---|---|---|---|---|
 | T0 ✅ | Sửa tài liệu kiến trúc lệch code | Tài liệu | Ngay | — |
 | T1 ✅ | Một ngưỡng "sắp hết hàng" cho Core và `vani.scarcity-signals` | EP mới + sửa ranh giới | Cao | — |
-| T2 | Đếm lượt xem sản phẩm → plugin `vani.product-views` | Tách | Cao | — |
-| T3 | Block `hero`, `rich_text` → `vani.storefront-extras` | Tách + EP | Trung bình | — |
+| T2 ✅ | Đếm lượt xem sản phẩm → plugin `vani.product-views` | Tách | Cao | — |
+| T3 | Block `hero`, `rich_text` → `vani.storefront-extras` (bundled) | Tách + EP | Trung bình — làm sau (Owner, 2026-12-09) | — |
 | T4 | Nhập bảng kê COD → plugin `vani.cod-statement` | Tách + EP | Sau go-live SME (Owner, 2026-12-09) | Go-live SME |
-| N1–N7 | Plugin tính năng mới | Plugin (+ EP) | Theo bảng §4 | Một số cần EP trước |
+| N2–N7 | Plugin tính năng mới (N1 bỏ) | Plugin (+ EP) | Theo bảng §4 | Một số cần EP trước |
 
 Đề xuất trong lần rà soát đã **bỏ** sau khi kiểm tra kỹ (xem §6): chuyển "từ khoá tìm kiếm nổi bật" và link mạng xã hội sang `vani.store-contents`; bỏ trạng thái `low_stock` khỏi Storefront API.
 
@@ -58,26 +58,21 @@ Done: không còn mâu thuẫn trên; arch test `AgentGuidelinesTest` pass.
 
 **Done:** cùng một variant, Storefront API, theme và badge của plugin cho cùng một kết luận; test feature Storefront + plugin cho trường hợp có ngưỡng theo danh mục.
 
-### T2. Đếm lượt xem → `vani.product-views`
+### T2. Đếm lượt xem → `vani.product-views` ✅ (Core 0.5.183)
 
-**Vì sao.** Không phải bất biến, không phải khung, không phải mặc định bắt buộc (tiêu chí §2 không thoả). Hiện ở Core: `ProductViewCounter`, bảng `product_view_stats`, lệnh `vani:catalog:flush-views` (mỗi phút), contract `ProductViewStatistics`, cột "lượt xem" ở danh sách sản phẩm Admin.
+**Vì sao.** Không phải bất biến, không phải khung, không phải mặc định bắt buộc (tiêu chí §2 không thoả). Trước đây ở Core: `ProductViewCounter`, bảng `product_view_stats`, lệnh `vani:catalog:flush-views`, contract `ProductViewStatistics`, cột "lượt xem" ở danh sách sản phẩm Admin.
 
-**Giữ trong Core.** Endpoint `POST /api/storefront/v1/products/views` (đã trong `storefront-api.snapshot`, theme và vanishop-nextjs đang gọi), phần xác định người xem (`viewer_id`/phiên/IP — logic tin cậy proxy BFF thuộc bảo mật bề mặt), luôn trả 204.
+**Giữ trong Core.** Endpoint `POST /api/storefront/v1/products/views` (hợp đồng không đổi), xác định người xem (`viewer_id`/phiên/IP — tin cậy proxy BFF thuộc bảo mật bề mặt), **lọc trùng 30 phút và kiểm tra mẫu đang bán** (contract giữa module `ProductViewRecorder`), luôn trả 204. Event `ProductViewed` thêm `#[PluginApi]`.
 
-**Thay đổi Core (Catalog, Storefront):**
-1. Event mới `Modules\Catalog\Events\ProductPageViewed(productId, viewerKey, customerId)` — phát mỗi beacon hợp lệ, sản phẩm đang hiển thị, **không ghi DB**. Không phát sau commit (không có transaction).
-2. `ProductViewController` phát event thay cho gọi `ProductViewStatistics`.
-3. `ProductViewStatistics`, event `ProductViewed`: đánh dấu deprecated ở bản này, gỡ ở bản sau (deprecation log, [ADR-048](../19-adr/ADR-048-extension-api-version.md)).
-4. Gỡ cột lượt xem khỏi `Admin/ProductController@index`; gỡ `ProductViewCounter`, `FlushViewsCommand`, lịch chạy.
-5. Bảng `product_view_stats`: Core **không** xoá ở bản này. Bản gỡ contract (bước 3) thêm migration xoá bảng, sau khi plugin đã chép dữ liệu.
+**Đã làm khác kế hoạch ban đầu:**
+- Không thêm event `ProductPageViewed` mang `viewerKey`: dùng lại `ProductViewed` (đã có nghĩa "một lượt xem được tính"), lọc trùng ở lại Core — định danh người xem không ra khỏi Core, event không đổi nghĩa.
+- Không qua bản deprecated: `ProductViewStatistics` là contract giữa module, `ProductViewed` chưa mở cho plugin, không nơi nào khác dùng — gỡ ngay (R38).
+- Không chép dữ liệu `product_view_stats`: plugin không được đọc bảng Core, và chưa go-live nên chỉ có dữ liệu thử. Core xoá bảng bằng migration.
+- Chưa công bố contract đếm cho `vani.reports` — thêm khi báo cáo cần.
 
-**Plugin `vani.product-views` (kind `analytics`, không bundled):**
-- Nghe `ProductPageViewed`: lọc trùng theo `viewerKey` + `DEDUPE_MINUTES`, đếm trong cache, `schedule()` mỗi phút ghi xuống `plg_product_views_stats`, gộp dữ liệu giờ > 30 ngày theo ngày — giữ nguyên hành vi hiện tại.
-- Migration cài đặt: nếu `product_view_stats` tồn tại thì chép sang bảng của plugin.
-- `adminColumn('products', 'views', …)` thay cột cũ; quyền xem như Catalog.
-- Công bố contract `Plugin\ProductViews\Contracts\ProductViewCounts` cho `vani.reports` (cột lượt xem/chuyển đổi) — `vani.reports` khai `requires.plugins` tuỳ chọn hoặc kiểm tra plugin bật.
+**Plugin `vani.product-views` 1.0.0 (kind `analytics`, không bundled):** nghe `ProductViewed`, đếm trong cache, `vani:product-views:flush` mỗi phút (`--compact` 04:40), bảng `plg_product_views_stats`, `adminColumn('product', 'views', …)`.
 
-**Done:** tắt plugin → beacon vẫn 204, không lỗi, không cột; bật → số liệu cũ còn nguyên; test dedupe chuyển sang plugin; `ProductViewsTest` của Storefront chỉ còn test endpoint + event.
+**Kết quả:** tắt plugin → beacon vẫn 204, không đếm, không cột; test lọc trùng/proxy ở `modules/Storefront/Tests/Feature/ProductViewsTest.php` (theo event), test đếm/gộp/cột Admin ở plugin.
 
 ### T3. Block `hero` và `rich_text` → `vani.storefront-extras`
 
@@ -118,7 +113,7 @@ Done: không còn mâu thuẫn trên; arch test `AgentGuidelinesTest` pass.
 
 | # | Plugin | Giá trị | Extension point cần | Trạng thái EP | Thời điểm |
 |---|---|---|---|---|---|
-| N1 | `vani.url-redirects` | Chuyển hướng 301 URL cũ khi chuyển từ site cũ, giữ SEO; Admin nhập CSV, đếm lượt trúng | Hook storefront khi không tìm thấy trang (`vani.storefront.not_found`, trả URL chuyển hướng) — chạy trước khi render 404, không chạm trang có cache | **Thiếu** — thêm vào Storefront | Trước go-live nếu có site cũ |
+| N1 | `vani.url-redirects` | Chuyển hướng 301 URL cũ khi chuyển từ site cũ, giữ SEO; Admin nhập CSV, đếm lượt trúng | Hook storefront khi không tìm thấy trang (`vani.storefront.not_found`, trả URL chuyển hướng) — chạy trước khi render 404, không chạm trang có cache | **Thiếu** — thêm vào Storefront | Không cần (Owner, 2026-12-09) |
 | N2 | `vani.back-in-stock` | Khách đăng ký nhận tin khi size/màu có hàng lại | Event `AvailabilityChanged` (Inventory, đã có), `NotificationCatalog`, slot PDP | Đủ | Sau go-live |
 | N3 | `vani.product-reviews` | Đánh giá có ảnh, chỉ khách đã mua; sao trên thẻ sản phẩm; `aggregateRating` trong JSON-LD | Kiểm tra "đã mua variant/sản phẩm" qua `OrderReader`; `StorefrontEnricher`; hook bổ sung dữ liệu cấu trúc SEO | Cần kiểm tra 2 điểm sau | Sau go-live |
 | N4 | `vani.feed-export` | Feed Google Merchant / Meta / TikTok | `CatalogReader`, `schedule()` | Đủ (đã trong plugin-catalog, P2) | Khi chạy quảng cáo |
@@ -151,6 +146,7 @@ Mỗi plugin mới: đặc tả trong `docs/05-plugin/specs/` trước khi code,
 
 ## 7. Quyết định của Owner (2026-12-09)
 
-1. Duyệt kế hoạch; làm T0 rồi T1, mỗi mục một commit.
+1. Duyệt kế hoạch; làm T0 rồi T1, rồi T2, mỗi mục một commit.
 2. T4: tách sau go-live SME.
-3. Chưa quyết: T2, T3 (thứ tự sau T1; `vani.storefront-extras` bundled hay không), N1 (chuyển hướng URL cũ trước mở bán).
+3. T3: làm sau; khi làm thì `vani.storefront-extras` thành bundled (tự bật khi cài mới).
+4. N1 (`vani.url-redirects`): không cần — bỏ khỏi đợt go-live.

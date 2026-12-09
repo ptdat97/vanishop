@@ -27,7 +27,6 @@ use Modules\Catalog\Application\Products\VariantMatrix;
 use Modules\Catalog\Application\Products\VariantOptions;
 use Modules\Catalog\Application\Products\VideoDrivers;
 use Modules\Catalog\Contracts\Data\DefaultWeight;
-use Modules\Catalog\Contracts\ProductViewStatistics;
 use Modules\Catalog\Domain\ProductStatus;
 use Modules\Catalog\Http\Requests\Admin\ProductRequest;
 use Modules\Catalog\Persistence\Models\Attribute;
@@ -60,7 +59,7 @@ final class ProductController
     /** Tối đa số sản phẩm một thao tác hàng loạt ("Chọn tất cả kết quả lọc", A5). */
     public const int BULK_MAX = 2000;
 
-    public function index(Request $request, AdminScreen $screen, ProductViewStatistics $views, CategoryTreeQuery $tree): Response
+    public function index(Request $request, AdminScreen $screen, CategoryTreeQuery $tree): Response
     {
         Gate::authorize('catalog.view');
 
@@ -75,8 +74,7 @@ final class ProductController
             'collections' => $this->queries->collections()->map(fn (ProductCollection $collection): array => ['id' => $collection->id, 'label' => $collection->translate('name') ?? $collection->slug, 'automatic' => $collection->rules !== null])->all(),
         ];
 
-        // Lượt xem 30 ngày (§3.5-2), một truy vấn cho cả trang; dữ liệu còn thiếu (A4) vài truy vấn cho cả trang.
-        $viewCounts = $views->counts($products->getCollection()->pluck('id')->all());
+        // Dữ liệu còn thiếu (A4): vài truy vấn cho cả trang. Lượt xem là cột của plugin `vani.product-views`.
         $missing = $this->queries->missingData($products->getCollection()->pluck('id')->map(fn (mixed $id): int => (int) $id)->all());
         $canManage = Gate::allows('catalog.manage');
 
@@ -91,7 +89,6 @@ final class ProductController
                 ? route('admin.catalog.products.import.runs.show', (string) $request->query('import_run')) : null,
             'products' => [
                 'data' => $products->getCollection()->map(fn (Product $product): array => [
-                    'views' => $viewCounts[$product->id] ?? 0,
                     'missing' => array_map(fn (string $key): string => __(AdminQueries::MISSING[$key]), $missing[$product->id] ?? []),
                     'id' => $product->id,
                     'product_code' => $product->product_code,

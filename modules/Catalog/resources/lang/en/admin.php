@@ -338,7 +338,6 @@ return [
         'status' => 'Status',
         'stock_label' => 'Stock :label',
         'total_products' => ':total products',
-        'views_30_days' => 'Views (30 days)',
     ],
     'taxonomy_attribute_form' => [
         'add_attribute' => 'Add attribute',

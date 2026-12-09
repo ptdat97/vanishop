@@ -38,14 +38,14 @@
 | [`customers`](#customers) | 25 |
 | [`external_references`](#external_references) | 7 |
 | [`failed_jobs`](#failed_jobs) | 7 |
-| [`idempotency_keys`](#idempotency_keys) | 10 |
+| [`idempotency_keys`](#idempotency_keys) | 11 |
 | [`incoming_stock`](#incoming_stock) | 7 |
 | [`integration_client_keys`](#integration_client_keys) | 8 |
 | [`integration_clients`](#integration_clients) | 9 |
 | [`integration_events`](#integration_events) | 9 |
-| [`integration_inbox`](#integration_inbox) | 13 |
+| [`integration_inbox`](#integration_inbox) | 14 |
 | [`integration_mappings`](#integration_mappings) | 7 |
-| [`integration_outbox`](#integration_outbox) | 18 |
+| [`integration_outbox`](#integration_outbox) | 19 |
 | [`integration_reconciliations`](#integration_reconciliations) | 10 |
 | [`integration_webhook_subscriptions`](#integration_webhook_subscriptions) | 9 |
 | [`inventory_reconciliation_lines`](#inventory_reconciliation_lines) | 12 |
@@ -60,7 +60,7 @@
 | [`media_folders`](#media_folders) | 4 |
 | [`mediables`](#mediables) | 9 |
 | [`migrations`](#migrations) | 3 |
-| [`notification_logs`](#notification_logs) | 18 |
+| [`notification_logs`](#notification_logs) | 19 |
 | [`notification_templates`](#notification_templates) | 11 |
 | [`number_sequences`](#number_sequences) | 6 |
 | [`option_type_translations`](#option_type_translations) | 4 |
@@ -702,6 +702,7 @@ Index: index (connection, queue, failed_at); unique (uuid); PK (id)
 | `key` | varchar(128) |  |  |
 | `request_hash` | char(64) |  |  |
 | `status` | varchar(16) |  |  |
+| `owner` | char(36) | có |  |
 | `response_status` | smallint unsigned | có |  |
 | `response_body` | json | có |  |
 | `expires_at` | timestamp |  |  |
@@ -788,6 +789,7 @@ Index: unique (event_id); index (event_type, id); PK (id)
 | `attempts` | smallint unsigned |  | `0` |
 | `next_attempt_at` | timestamp | có |  |
 | `locked_at` | timestamp | có |  |
+| `lock_token` | char(36) | có |  |
 | `correlation_id` | varchar(64) | có |  |
 | `last_error` | text | có |  |
 | `received_at` | timestamp |  |  |
@@ -826,6 +828,7 @@ Index: unique (system, type, internal_value); PK (id)
 | `attempts` | smallint unsigned |  | `0` |
 | `next_attempt_at` | timestamp | có |  |
 | `locked_at` | timestamp | có |  |
+| `lock_token` | char(36) | có |  |
 | `correlation_id` | varchar(64) | có |  |
 | `last_error` | text | có |  |
 | `external_id` | varchar(128) | có |  |
@@ -1085,6 +1088,7 @@ Index: PK (id)
 | `error` | varchar(500) | có |  |
 | `correlation_id` | varchar(64) | có |  |
 | `created_at` | timestamp |  |  |
+| `dispatched_at` | timestamp | có |  |
 | `sent_at` | timestamp | có |  |
 
 Index: index (customer_id); unique (idempotency_key); index (status, created_at); index (type, created_at); PK (id)

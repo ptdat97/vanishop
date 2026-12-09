@@ -257,11 +257,11 @@ Lịch của Core (giờ VN; plugin đang bật có thêm lệnh riêng — xem 
 
 | Tần suất | Lệnh |
 |---|---|
-| Mỗi phút | `vani:inventory:release-expired` (trả hàng giữ quá hạn), `vani:payment:expire`, `vani:payment:reconcile`, `vani:integration:dispatch`, `vani:integration:process-inbox`, `vani:page-cache:invalidate` (lô xoá cache trang, ADR-051), `vani:catalog:flush-views`, `vani:metrics:snapshot` (kèm nhịp tim scheduler cho `/health`), `vani:alerts:check` (cảnh báo tự động), `vani:pulse:digest` (khi `PULSE_INGEST_DRIVER=redis`; thêm `--trim` lúc phút 50 mỗi giờ để dọn số liệu quá 7 ngày) |
+| Mỗi phút | `vani:inventory:release-expired` (trả hàng giữ quá hạn), `vani:payment:expire`, `vani:payment:reconcile`, `vani:integration:dispatch`, `vani:integration:process-inbox`, `vani:page-cache:invalidate` (lô xoá cache trang, ADR-051), `vani:product-views:flush` (plugin `vani.product-views`, khi bật), `vani:metrics:snapshot` (kèm nhịp tim scheduler cho `/health`), `vani:alerts:check` (cảnh báo tự động), `vani:pulse:digest` (khi `PULSE_INGEST_DRIVER=redis`; thêm `--trim` lúc phút 50 mỗi giờ để dọn số liệu quá 7 ngày) |
 | 5 phút | `vani:cart:detect-abandoned`, `vani:payment:refunds`, `vani:plugin:finish-draining`, `horizon:snapshot` |
 | 15 phút | `vani:plugin:health` |
 | Hằng giờ | `vani:integration:reconcile-orders`, `vani:orders:complete-delivered`, `vani:idempotency:prune`, `vani:cache:prune-durable` (dọn dòng hết hạn của bảng `cache_durable` và `cache`) |
-| Hằng ngày | 01:30 `backup:clean` · 02:00 `backup:run` · 03:10 `vani:pricing:sync-list-prices` · 03:30 `vani:inventory:verify`, `vani:cart:prune` · 03:45 `vani:returns:purge-attachments` · 04:00 `vani:payment:verify` · 04:10 `vani:integration:prune` · 04:20 `vani:notification:prune` · 04:30 `vani:audit:archive` · 04:40 `vani:catalog:flush-views --compact` · 09:00 `backup:monitor` |
+| Hằng ngày | 01:30 `backup:clean` · 02:00 `backup:run` · 03:10 `vani:pricing:sync-list-prices` · 03:30 `vani:inventory:verify`, `vani:cart:prune` · 03:45 `vani:returns:purge-attachments` · 04:00 `vani:payment:verify` · 04:10 `vani:integration:prune` · 04:20 `vani:notification:prune` · 04:30 `vani:audit:archive` · 04:40 `vani:product-views:flush --compact` (plugin `vani.product-views`) · 09:00 `backup:monitor` |
 
 Kiểm tra sau khi cài:
 

@@ -6,6 +6,12 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.183 — 2026-12-09 · Extension API 1.79.0
+
+- Thống kê lượt xem sản phẩm ra khỏi Core ([core-plugin-extraction T2](../20-roadmap/core-plugin-extraction.md)): gỡ `ProductViewStatistics`, `ProductViewCounter`, lệnh `vani:catalog:flush-views` và lịch chạy, cột "Lượt xem 30 ngày" trong `Admin/ProductController`; migration xoá bảng `product_view_stats` (chưa go-live — không chép dữ liệu).
+- Core giữ beacon `POST /api/storefront/v1/products/views` (không đổi hợp đồng), lọc trùng và kiểm tra mẫu đang bán qua contract giữa module `ProductViewRecorder`; event `ProductViewed` thêm `#[PluginApi]` để plugin nghe.
+- Plugin mới `vani.product-views` 1.0.0: đếm trong cache, `vani:product-views:flush` (mỗi phút, `--compact` 04:40), bảng `plg_product_views_stats`, cột Admin qua `adminColumn('product', 'views', …)`.
+
 ## 0.5.182 — 2026-12-09 · Extension API 1.78.0
 
 - Thêm `LowStockThresholds` (Inventory\Contracts, experimental) và hook filter `vani.inventory.low_stock_threshold` (`threshold, productId, categories` → int): một ngưỡng "sắp hết hàng" cho Admin, trạng thái `low_stock` của Storefront API và plugin ([core-plugin-extraction T1](../20-roadmap/core-plugin-extraction.md)). Storefront không còn đọc thẳng setting của Inventory. Hành vi Storefront API không đổi khi không có plugin.

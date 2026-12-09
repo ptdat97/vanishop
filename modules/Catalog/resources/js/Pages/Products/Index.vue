@@ -30,7 +30,7 @@ const props = defineProps<{
     /** Lượt nhập file chạy nền vừa bắt đầu — hỏi tiến độ ở URL này. */
     importRunUrl: string | null;
     products: {
-        data: Array<{ id: number; product_code: string; name: string | null; brand: string | null; status: string; skus: number; image_url: string | null; views: number; missing: string[] }>;
+        data: Array<{ id: number; product_code: string; name: string | null; brand: string | null; status: string; skus: number; image_url: string | null; missing: string[] }>;
         current: number;
         last: number;
         from: number | null;
@@ -148,7 +148,6 @@ const columns = [
     { key: 'product_code', label: t('catalog::admin.products_index.code'), class: 'font-mono text-xs', sortable: true },
     { key: 'brand', label: t('catalog::admin.products_index.brand') },
     { key: 'skus', label: 'SKU' },
-    { key: 'views', label: t('catalog::admin.products_index.views_30_days'), align: 'right' as const, class: 'tabular-nums' },
     { key: 'status', label: t('catalog::admin.products_index.status'), sortable: true },
 ];
 

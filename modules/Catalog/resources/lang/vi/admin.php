@@ -338,7 +338,6 @@ return [
         'status' => 'Trạng thái',
         'stock_label' => 'Tồn :label',
         'total_products' => ':total sản phẩm',
-        'views_30_days' => 'Lượt xem 30 ngày',
     ],
     'taxonomy_attribute_form' => [
         'add_attribute' => 'Thêm thuộc tính',

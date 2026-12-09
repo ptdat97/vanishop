@@ -97,7 +97,7 @@
 | Storefront | Danh sách có facet (màu, thuộc tính, thương hiệu), PDP, danh mục, thương hiệu, bộ sưu tập, gợi ý tìm kiếm (SQL), ghi lượt xem | `GET /products`, `/products/{slug}`, `/categories*`, `/brands*`, `/collections/{slug}`, `/search/suggestions`, `POST /products/views` |
 | Ảnh động | Sinh ảnh theo kích thước khi được gọi, cache trên đĩa | `GET cache/media/{shard}/{checksum}-{size}.{ext}`, `vani:media:cache` |
 | Read model | `product_listing` + `product_facet_values` cho listing/facet; dựng lại toàn bộ | `vani:catalog:rebuild-listing` |
-| Lịch | Ghi lượt xem từ buffer (mỗi phút), gộp số liệu (21:40) | `vani:catalog:flush-views` |
+| Beacon lượt xem | Lọc trùng cùng người xem 30 phút, chỉ mẫu đang bán → event `ProductViewed`; đếm và thống kê ở plugin `vani.product-views` (0.5.183) | `POST /api/storefront/v1/products/views` |
 | Phản ứng event | `ProductUpdated`/`ProductArchived`/`PriceChanged`/`AvailabilityChanged` → xếp hàng xoá page cache | — |
 
 ### Pricing

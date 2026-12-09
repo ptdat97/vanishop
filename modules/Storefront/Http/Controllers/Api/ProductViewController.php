@@ -6,7 +6,7 @@ namespace Modules\Storefront\Http\Controllers\Api;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Modules\Catalog\Contracts\ProductViewStatistics;
+use Modules\Catalog\Contracts\ProductViewRecorder;
 use Modules\Customer\Contracts\CustomerSessions;
 use Symfony\Component\HttpFoundation\IpUtils;
 
@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\IpUtils;
  */
 final class ProductViewController
 {
-    public function __invoke(Request $request, ProductViewStatistics $views): Response
+    public function __invoke(Request $request, ProductViewRecorder $views): Response
     {
         $productId = (int) $request->input('product_id');
         if ($productId > 0) {

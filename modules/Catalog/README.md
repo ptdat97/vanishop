@@ -38,7 +38,6 @@ Sản phẩm, SKU (variant) theo 1–3 trục tuỳ chọn, danh mục, bộ sư
 - `product_link_group_items`
 - `videos`
 - `product_video`
-- `product_view_stats`
 - `option_types`
 - `option_type_translations`
 - `option_values`
@@ -49,6 +48,8 @@ Sản phẩm, SKU (variant) theo 1–3 trục tuỳ chọn, danh mục, bộ sư
 - `slug_redirects`
 - `product_listing`
 - `product_facet_values`
+
+Bảng đã xoá (migration cũ vẫn tạo, migration sau xoá): `product_view_stats` — 0.5.183, lượt xem chuyển sang plugin `vani.product-views`.
 
 ## Contract công bố
 
@@ -64,7 +65,7 @@ Sản phẩm, SKU (variant) theo 1–3 trục tuỳ chọn, danh mục, bộ sư
 | `ListPrices` | interface | giữa module |
 | `MediaDirectory` | interface | plugin |
 | `MediaUrls` | interface | plugin |
-| `ProductViewStatistics` | interface | giữa module |
+| `ProductViewRecorder` | interface | giữa module |
 | `VariantDirectory` | interface | plugin |
 | `VariantFieldProvider` | interface | tag `vani.catalog.variant_fields`, plugin |
 | `VariantUsage` | interface | tag `vani.catalog.variant_usage`, plugin |

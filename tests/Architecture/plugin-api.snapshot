@@ -1,4 +1,4 @@
-Extension API 1.78.0
+Extension API 1.79.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -133,6 +133,12 @@ interface Modules\Catalog\Contracts\VideoDriver
   watchUrl(string $reference): string
   embedUrl(string $reference): ?string
   thumbnail(string $reference): ?Modules\Catalog\Contracts\Data\VideoThumbnail
+class Modules\Catalog\Events\ProductViewed
+  __construct(int $productId, ?int $customerId)
+  static dispatch(...$arguments)
+  static dispatchIf($boolean, ...$arguments)
+  static dispatchUnless($boolean, ...$arguments)
+  static broadcast(...$arguments)
 interface Modules\Checkout\Contracts\CheckoutValidator
   const TAG = 'vani.checkout.validators'
   code(): string
