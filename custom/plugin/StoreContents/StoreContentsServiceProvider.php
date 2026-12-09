@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\StoreContents;
 
+use Database\Seeders\Demo\DemoContent;
 use Modules\Catalog\Contracts\ImageSizeProvider;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Extension\PluginServiceProvider;
@@ -11,6 +12,7 @@ use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Storefront\Contracts\Data\SlotView;
 use Modules\Storefront\Contracts\StorefrontEnricher;
+use Plugin\StoreContents\Database\StoreContentsDemoContent;
 use Plugin\StoreContents\Infrastructure\BannerForm;
 use Plugin\StoreContents\Infrastructure\BrandBannerEnricher;
 use Plugin\StoreContents\Infrastructure\CategoryBannerEnricher;
@@ -43,6 +45,9 @@ final class StoreContentsServiceProvider extends PluginServiceProvider
 
     public function boot(): void
     {
+        if ($this->app->runningInConsole() && ! $this->app->isProduction()) {
+            $this->contribute(DemoContent::TAG, StoreContentsDemoContent::class);
+        }
         // Dữ liệu hiện trên storefront: vô hiệu hoá theo thực thể, không xoá toàn bộ cache (ADR-051).
         $this->pageCacheModels([ProductExtra::class], fn (ProductExtra $extra): array => [self::ID.':product:'.$extra->product_id]);
         $this->pageCacheModels([Banner::class], fn (Banner $banner): array => [

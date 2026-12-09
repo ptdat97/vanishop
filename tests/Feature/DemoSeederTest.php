@@ -138,7 +138,7 @@ it('DemoSeeder dựng cả cửa hàng (catalog có ảnh, kho, nội dung, tran
         ->and(DB::table('plg_cms_posts')->count())->toBe(3)
         ->and(DB::table('plg_lookbooks')->count())->toBeGreaterThan(0)
         ->and(DB::table('plg_size_charts')->where('is_default', true)->count())->toBe(1)
-        ->and(DB::table('plg_cms_category_banners')->count())->toBeGreaterThan(0)
+        ->and(DB::table('plg_store_contents_banners')->where('subject_type', 'category')->count())->toBeGreaterThan(0)
         ->and(app(BuilderEngine::class)->blocks())->not->toBeEmpty()
         ->and(app(MenuRepository::class)->published('header'))->not->toBeEmpty()
         ->and(app(MenuRepository::class)->published('footer_1'))->not->toBeEmpty();
@@ -164,7 +164,7 @@ it('DemoSeeder dựng cả cửa hàng (catalog có ảnh, kho, nội dung, tran
 
     // Storefront hiển thị được.
     $this->get('/')->assertOk()->assertSee('Hàng mới về')->assertSee('Thu Đông 2026')->assertSee('Giao nhanh 2h');
-    $this->get('/danh-muc/dam')->assertOk()->assertSee('data-vani-cms-category-banner', false);
+    $this->get('/danh-muc/dam')->assertOk()->assertSee('data-vani-store-contents-banner', false);
     $this->get('/san-pham/'.$product->slug)->assertOk()->assertSee('VANIDEMO30K');
     $this->get('/uu-dai')->assertOk()->assertSee('Flash sale Vani Studio')->assertSee('Hot deal sắp mở');
     $this->get('/bo-suu-tap/thu-dong-2026')->assertOk()

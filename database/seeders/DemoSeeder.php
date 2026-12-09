@@ -40,7 +40,7 @@ final class DemoSeeder extends Seeder
 {
     /** Plugin dùng cho dữ liệu demo, không gọi dịch vụ ngoài. */
     public const PLUGINS = [
-        'vani.cms', 'vani.lookbook', 'vani.size-chart', 'vani.storefront-extras', 'vani.scarcity-signals',
+        'vani.cms', 'vani.store-contents', 'vani.lookbook', 'vani.size-chart', 'vani.storefront-extras', 'vani.scarcity-signals',
         'vani.wishlist', 'vani.media-webp', 'vani.reports', 'vani.bundles', 'vani.promotion-rules',
         PricingCampaignServiceProvider::ID, CouponCodeServiceProvider::ID,
     ];

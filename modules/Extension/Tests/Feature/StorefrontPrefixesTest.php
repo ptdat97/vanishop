@@ -5,8 +5,8 @@ use Illuminate\Support\Facades\Cache;
 use Modules\Extension\Application\Storefront\StorefrontPrefixes;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Shared\Support\StoreLocale;
+use Modules\Storefront\Application\Seo\SeoDocuments;
 use Modules\Storefront\Contracts\SitemapProvider;
-use Modules\Storefront\Http\Controllers\Web\SeoController;
 
 it('prefix storefront của plugin: không trùng Core, plugin khác, sai định dạng thì bị từ chối', function () {
     $prefixes = new StorefrontPrefixes;
@@ -76,13 +76,13 @@ it('sitemap vượt một file → sitemap index + /sitemap/{n}.xml; một file 
     {
         public function urls(int $limit): array
         {
-            return array_map(fn (int $index): string => "https://shop.test/trang/{$index}", range(1, min($limit, SeoController::PER_FILE + 10)));
+            return array_map(fn (int $index): string => "https://shop.test/trang/{$index}", range(1, min($limit, SeoDocuments::PER_FILE + 10)));
         }
     });
     app(Extensions::class)->tag(['test.sitemap.many'], SitemapProvider::TAG);
     Cache::flush();
 
     $this->get('/sitemap.xml')->assertOk()->assertSee('<sitemapindex', false)->assertSee(url('/sitemap/2.xml'), false);
-    $this->get('/sitemap/2.xml')->assertOk()->assertSee('<urlset', false)->assertSee('https://shop.test/trang/'.(SeoController::PER_FILE + 10), false);
+    $this->get('/sitemap/2.xml')->assertOk()->assertSee('<urlset', false)->assertSee('https://shop.test/trang/'.(SeoDocuments::PER_FILE + 10), false);
     $this->get('/sitemap/3.xml')->assertNotFound();
 });
