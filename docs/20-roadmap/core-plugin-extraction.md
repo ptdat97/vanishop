@@ -123,7 +123,7 @@ Done: không còn mâu thuẫn trên; arch test `AgentGuidelinesTest` pass.
 |---|---|---|---|---|---|
 | N1 | `vani.url-redirects` | Chuyển hướng 301 URL cũ khi chuyển từ site cũ, giữ SEO; Admin nhập CSV, đếm lượt trúng | Hook storefront khi không tìm thấy trang (`vani.storefront.not_found`, trả URL chuyển hướng) — chạy trước khi render 404, không chạm trang có cache | **Thiếu** — thêm vào Storefront | Không cần (Owner, 2026-12-09) |
 | N2 ✔ duyệt | `vani.back-in-stock` | Khách đăng ký nhận tin khi size/màu có hàng lại | Event `AvailabilityChanged` (Inventory, đã có), `AvailabilityReader`, `NotificationCatalog`/`Notifier`, slot PDP, `storefrontRoutes` | Đủ — đã đối chiếu ([đặc tả](../05-plugin/specs/back-in-stock.md) §6, đã duyệt 2026-12-09) | Sau go-live |
-| N3 ✔ duyệt | `vani.product-reviews` | Đánh giá có ảnh, chỉ khách đã mua; sao trên thẻ sản phẩm; `aggregateRating` trong JSON-LD | Kiểm tra "đã mua variant/sản phẩm" qua `OrderReader`; `StorefrontEnricher`; hook bổ sung dữ liệu cấu trúc SEO | Cần kiểm tra 2 điểm sau | Sau go-live |
+| N3 ✔ duyệt | `vani.product-reviews` | Đánh giá có ảnh, chỉ khách đã mua; sao trên thẻ sản phẩm; `aggregateRating` trong JSON-LD | Kiểm tra "đã mua variant/sản phẩm" qua `OrderReader`; `StorefrontEnricher`; hook bổ sung dữ liệu cấu trúc SEO | Đã kiểm 2026-12-09 — **thiếu 2 điểm** (R1, R2 bên dưới, chờ duyệt) | Sau go-live |
 | N4 ✔ duyệt | `vani.feed-export` | Feed Google Merchant / Meta / TikTok | `CatalogReader`, `schedule()` | Đủ (đã trong plugin-catalog, P2) | Khi chạy quảng cáo |
 | N5 ✔ duyệt (khung trước) | `vani.einvoice` + nhà cung cấp | Hoá đơn điện tử | `checkoutFields()`, event đơn/đổi trả; plugin công bố `EInvoiceProvider` | Thiếu → đã thêm 0.5.186 (C1–C5, [đặc tả](../05-plugin/specs/einvoice.md)); khung `vani.einvoice` 1.0.0 xong 0.5.187 | Khung: xong. Nhà cung cấp: khi Owner chọn |
 | N6 ✔ duyệt | Nhà cung cấp cho `SocialLogin` (Google, Zalo…) | Đăng nhập nhanh | Auth provider registry (Core đã có `SocialLogin`) | Đủ | Sau go-live |
@@ -133,6 +133,21 @@ Done: không còn mâu thuẫn trên; arch test `AgentGuidelinesTest` pass.
 - N2, N3, N4, N6: đưa vào kế hoạch làm. Mỗi plugin viết đặc tả trong `docs/05-plugin/specs/` trước khi code. N3 kiểm 2 điểm mở rộng (`OrderReader` "đã mua", hook dữ liệu cấu trúc SEO) trước khi viết đặc tả.
 - N5: làm khung trước: plugin `vani.einvoice` công bố `EInvoiceProvider`, chưa có nhà cung cấp cụ thể. Plugin nhà cung cấp làm khi Owner chọn được nhà cung cấp.
 - N7: thêm điểm mở rộng "dòng phí trong totals" vào Core ngay, sau đó làm plugin khắc tên / gói quà. **EP xong 0.5.185** (`FeeProvider`): khuyến mãi không giảm vào phí, mặc định không hoàn phí khi trả hàng, phí cả đơn theo thuế suất chung (Owner duyệt 3 mặc định 2026-12-09). Còn: plugin khắc tên / gói quà (đặc tả trước).
+
+**N3 — kết quả kiểm extension point (2026-12-09):**
+
+| Điểm | Kết quả | Chi tiết |
+|---|---|---|
+| "Khách đã mua" | **Đủ**, không cần sửa Core | Plugin ghi sổ "đã nhận hàng" riêng (`plg_…_purchases`) khi có `OrderDelivered` (đọc dòng bằng `OrderReader::linesOf`, mẫu bằng `VariantDirectory::productIdsOf`). Đơn trước khi cài plugin: lệnh nạp lại duyệt `OrderReader::changedSince` (theo trang) lấy đơn `fulfillmentStatus = delivered`. Gộp khách: `CustomerMerged`. Không kiểm trực tiếp mỗi lần vì `OrderReader` không đọc trạng thái nhiều đơn một lượt (`find()` từng đơn). |
+| Dữ liệu cấu trúc SEO | **Thiếu** (R1) | JSON-LD `Product` dựng cứng trong `Storefront\Application\Seo\StructuredData::product()`, không có hook. Blade và Storefront API (`seo.json_ld`) dùng chung nguồn này. Nếu plugin in thêm một khối `Product` riêng qua slot, trang có hai thực thể `Product` và client headless không nhận được. |
+| Ảnh khách tải lên (thêm, ngoài 2 điểm) | **Thiếu** (R2) | Đánh giá có ảnh hiện công khai. Pipeline ảnh của Core (`MediaLibrary`: chống trùng, thu nhỏ, bỏ EXIF/vị trí GPS khi phục vụ) chỉ dùng trong `Catalog`; `MediaDirectory` không có hàm lưu ảnh. Nếu plugin tự lưu file thì phải chép lại phần bỏ EXIF/thu nhỏ, hoặc để lộ vị trí GPS trong ảnh của khách. |
+
+Đề xuất sửa Core ([plugin-system §10a](../05-plugin/plugin-system.md#10a-thiếu-điểm-mở-rộng--đề-xuất-sửa-core)):
+
+| # | Đề xuất (tổng quát) | Nếu không sửa thì sao |
+|---|---|---|
+| R1 | Hook filter `vani.storefront.structured_data.product` (args: mảng schema.org `Product` trước khi mã hoá, `product` = `ProductViews::detail`), gọi trong `StructuredData::product()`. Plugin thêm `aggregateRating`, `review`… Áp dụng cho cả Blade và `seo.json_ld` của API. Cache trang: plugin xoá tag `product:{id}` khi dữ liệu đổi (`PageCacheInvalidator`, đã có). | Không có sao đánh giá trên Google, hoặc JSON-LD trùng `Product` (Google có thể bỏ qua/báo lỗi) và headless thiếu |
+| R2 | Contract `MediaUploads` (Catalog, `#[PluginApi]`): `store(UploadedFile $file, string $source): MediaData`. Lưu vào thư mục hệ thống ẩn khỏi thư viện ảnh mặc định của Admin (vd. `_uploads/<plugin>`), kiểm loại/dung lượng theo cấu hình, chống trùng như thư viện. `discard(int $mediaId)`: xoá nếu không còn nơi dùng. URL lấy qua `MediaUrls` (đã bỏ EXIF, có thu nhỏ, WebP nếu bật). Dùng lại được cho hỏi đáp sản phẩm, ảnh khách mặc (UGC). | Plugin tự lưu và phục vụ ảnh: chép logic xử lý ảnh của Core, hoặc lộ GPS/EXIF của khách |
 
 Hãng vận chuyển (`vani.ghtk`, `vani.ghn`…), cổng ví (`vani.momo`, `vani.zalopay`), `vani.loyalty`, `vani.store-omnichannel` giữ theo [plugin-catalog](../05-plugin/plugin-catalog.md); không lặp lại ở đây.
 
