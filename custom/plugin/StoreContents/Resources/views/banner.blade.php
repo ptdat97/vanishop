@@ -1,5 +1,5 @@
-{{-- Banner đầu trang danh mục (store-content §3.3), trước bộ lọc. Ảnh mobile thiếu → ảnh desktop. --}}
-<section class="relative mb-6 overflow-hidden rounded-[var(--radius-theme)] bg-slate-100" data-vani-cms-category-banner>
+{{-- Banner đầu trang danh mục / thương hiệu / bộ sưu tập, trước bộ lọc. Ảnh mobile thiếu → ảnh desktop. --}}
+<section class="relative mb-6 overflow-hidden rounded-[var(--radius-theme)] bg-slate-100" data-vani-store-contents-banner>
     @if ($banner['desktop'])
         <picture>
             @if ($banner['mobile'])<source media="(max-width: 767px)" srcset="{{ $banner['mobile'] }}">@endif

@@ -32,7 +32,7 @@ const props = defineProps<{
         per_page: number;
     };
     can: { manage: boolean };
-    urls: { pages: string; posts: string; index: string; create: string; categories?: string; banners?: string };
+    urls: { pages: string; posts: string; index: string; create: string; categories?: string };
 }>();
 
 const q = ref(props.search);
@@ -57,7 +57,6 @@ function changePageSize(pageSize: number): void {
     <Head :title="t('vani-cms::admin.content_index.content_plural', { plural: kindLabels[kind].plural })" />
     <PageHeader :title="t('vani-cms::admin.content_index.content')" :subtitle="t('vani-cms::admin.content_index.store_pages_about_policies_news')">
         <Link v-if="kind === 'posts' && urls.categories" :href="urls.categories" :class="secondaryButton">{{ t('vani-cms::admin.content_index.category') }}</Link>
-        <Link v-if="urls.banners" :href="urls.banners" :class="secondaryButton">{{ t('vani-cms::admin.content_index.category_banners') }}</Link>
         <Link v-if="can.manage" :href="urls.create" :class="primaryButton">{{ t('vani-cms::admin.content_index.add_singular', { singular: kindLabels[kind].singular }) }}</Link>
     </PageHeader>
 

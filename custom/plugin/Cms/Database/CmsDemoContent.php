@@ -7,25 +7,20 @@ namespace Plugin\Cms\Database;
 use Database\Seeders\Demo\DemoCatalog;
 use Database\Seeders\Demo\DemoContent;
 use Modules\Catalog\Contracts\MediaDirectory;
-use Modules\Shared\Support\StoreLocale;
-use Modules\Tenancy\Contracts\Settings;
 use Plugin\Cms\Infrastructure\CmsMedia;
-use Plugin\Cms\Infrastructure\ExtraContent;
 use Plugin\Cms\Persistence\Category as NewsCategory;
-use Plugin\Cms\Persistence\CategoryBanner;
 use Plugin\Cms\Persistence\Page;
 use Plugin\Cms\Persistence\Post;
 
 final class CmsDemoContent implements DemoContent
 {
-    public function __construct(private readonly Settings $settings, private readonly MediaDirectory $media) {}
+    public function __construct(private readonly MediaDirectory $media) {}
 
     public function seed(): void
     {
         $this->pages();
         $productIds = DemoCatalog::productIds();
         $this->posts($this->media, $productIds);
-        $this->extraContent($this->settings, $productIds);
     }
 
     public function links(): array
@@ -87,38 +82,6 @@ final class CmsDemoContent implements DemoContent
             if ($post->cover_media_id !== null) {
                 $media->syncUsages(CmsMedia::POST, $post->id, 'cover', [$post->cover_media_id]);
             }
-        }
-    }
-
-    /** @param list<int> $productIds */
-    private function extraContent(Settings $settings, array $productIds): void
-    {
-        $locale = StoreLocale::default();
-        // Chỉ khi cửa hàng chưa tự cấu hình (get() trả mặc định nên dùng explicit()).
-        if (! array_key_exists('announcement_enabled', $settings->explicit('vani.cms'))) {
-            $settings->set('vani.cms', 'announcement_enabled', true);
-            $settings->set('vani.cms', "announcement_lines.{$locale}", "Miễn phí giao hàng cho đơn từ **500.000 ₫**\nNhập mã **CHAO10** giảm 10% đơn đầu tiên\nĐổi trả trong 7 ngày — [xem chính sách](/trang/chinh-sach-doi-tra)");
-            $settings->set('vani.cms', 'promo_box_enabled', true);
-            $settings->set('vani.cms', "promo_box_markdown.{$locale}", '**Ưu đãi:** nhập mã **GIAM50K** giảm 50.000 ₫ · Miễn phí giao từ 500.000 ₫ · Đổi size miễn phí trong 7 ngày.');
-        }
-
-        $content = app(ExtraContent::class);
-        foreach (array_slice($productIds, 0, 8) as $productId) {
-            if ($content->productForm($productId)[ExtraContent::highlightKey($locale)] === '') {
-                $content->saveProduct($productId, [ExtraContent::highlightKey($locale) => "Chất liệu mềm, thoáng mát\nĐường may tỉ mỉ, không xù\nĐổi size miễn phí trong 7 ngày"]);
-            }
-        }
-
-        $banners = ['dam' => ['Đầm cho mọi dịp', 'Từ công sở tới dạo phố — **giảm 20%** nhiều mẫu.', 0], 'ao' => ['Áo dễ phối', 'Sơ mi lụa, len mỏng, blazer dáng dài.', 3]];
-        foreach ($banners as $slug => [$title, $markdown, $offset]) {
-            $category = DemoCatalog::categoryId($slug);
-            if ($category === null || CategoryBanner::query()->where('category_id', $category)->exists()) {
-                continue;
-            }
-            $content->saveBanner(null, (int) $category, [
-                'content' => [$locale => ['title' => $title, 'markdown' => $markdown, 'button_text' => 'Xem bộ sưu tập']],
-                'button_url' => '/bo-suu-tap/thu-dong-2026', 'desktop_media_id' => DemoCatalog::covers(1, $offset)[0] ?? null, 'active' => true,
-            ]);
         }
     }
 }

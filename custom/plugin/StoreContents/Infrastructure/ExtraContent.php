@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Plugin\Cms\Infrastructure;
+namespace Plugin\StoreContents\Infrastructure;
 
 use DateTimeImmutable;
 use Illuminate\Contracts\Database\Query\Builder;
@@ -15,14 +15,14 @@ use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\StoreClock;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Storefront\Contracts\PublicPageExpiry;
-use Plugin\Cms\CmsServiceProvider;
-use Plugin\Cms\Persistence\CategoryBanner;
-use Plugin\Cms\Persistence\ProductExtra;
+use Plugin\StoreContents\Persistence\Banner;
+use Plugin\StoreContents\Persistence\ProductExtra;
+use Plugin\StoreContents\StoreContentsServiceProvider;
 
 /**
- * Nội dung thêm của cửa hàng (vani.cms 1.5, đặc tả store-content.md): thanh thông báo nhiều dòng ở đầu trang, hộp ưu
- * đãi dùng chung ở trang sản phẩm, điểm nổi bật theo sản phẩm, banner đầu trang danh mục. Mọi nội dung như nhau cho
- * mọi khách nên nằm được trong HTML cache CDN.
+ * Nội dung thêm của cửa hàng (vani.store-contents): thanh thông báo nhiều dòng ở đầu trang, hộp ưu đãi dùng chung ở
+ * trang sản phẩm, điểm nổi bật theo sản phẩm, banner đầu trang danh mục / thương hiệu / bộ sưu tập. Mọi nội dung như
+ * nhau cho mọi khách nên nằm được trong HTML cache CDN.
  */
 final class ExtraContent
 {
@@ -30,9 +30,9 @@ final class ExtraContent
 
     public const int HIGHLIGHT_LENGTH = 160;
 
-    public const string BANNER_OWNER = 'plg.cms.category_banner';
+    public const string BANNER_OWNER = 'plg.store-contents.banner';
 
-    public const array POSITIONS = ['after_price' => 'vani-cms::texts.extra_content.after_price', 'after_add_to_cart' => 'vani-cms::texts.extra_content.after_add_cart_button', 'after_details' => 'vani-cms::texts.extra_content.after_detailed_description'];
+    public const array POSITIONS = ['after_price' => 'vani-store-contents::texts.extra_content.after_price', 'after_add_to_cart' => 'vani-store-contents::texts.extra_content.after_add_cart_button', 'after_details' => 'vani-store-contents::texts.extra_content.after_detailed_description'];
 
     /** Thẻ được giữ trong một dòng thông báo (Markdown một dòng: đậm, nghiêng, link). */
     private const string INLINE_TAGS = '<a><strong><em><code><del>';
@@ -81,7 +81,6 @@ final class ExtraContent
             'fade_ms' => max(0, min(2000, (int) $this->setting('announcement_fade_ms', 500))),
             'bg' => self::color($this->setting('announcement_bg')),
             'fg' => self::color($this->setting('announcement_fg')),
-            // Trang cache CDN có thể được phục vụ sau giờ kết thúc → JS ẩn thanh theo mốc này.
             'until' => $until?->getTimestamp(),
         ];
     }
@@ -112,14 +111,14 @@ final class ExtraContent
     }
 
     /**
-     * Dữ liệu `extensions["vani.cms"]` của trang sản phẩm: điểm nổi bật + hộp ưu đãi (null khi tắt hoặc sản phẩm ẩn hộp).
+     * Dữ liệu `extensions["vani.store-contents"]` của trang sản phẩm: điểm nổi bật + hộp ưu đãi (null khi tắt hoặc sản phẩm ẩn hộp).
      *
      * @param  list<int>  $productIds
      * @return array<int, array{highlights: list<string>, promo_box: ?string}>
      */
     public function forProducts(array $productIds, string $locale): array
     {
-        app(PageCacheTags::class)->add(...array_map(fn (int $id): string => CmsServiceProvider::ID.':product:'.$id, $productIds));
+        app(PageCacheTags::class)->add(...array_map(fn (int $id): string => StoreContentsServiceProvider::ID.':product:'.$id, $productIds));
         $extras = ProductExtra::query()->whereIn('product_id', $productIds)->get()->keyBy('product_id');
         $promoBox = $this->promoBox($locale);
         $default = StoreLocale::default();
@@ -191,20 +190,51 @@ final class ExtraContent
     }
 
     /**
-     * Banner đang bật của danh mục, đã trình bày cho storefront.
+     * Banner đang bật của một đối tượng catalog, đã trình bày cho storefront.
      *
+     * @param  'category'|'brand'|'collection'  $subjectType
      * @return array{title: ?string, html: ?string, button_text: ?string, button_url: ?string, desktop: ?string, desktop_srcset: string, mobile: ?string}|null
      */
-    public function banner(int $categoryId, string $locale): ?array
+    public function banner(string $subjectType, int $subjectId, string $locale): ?array
     {
-        app(PageCacheTags::class)->add(CmsServiceProvider::ID.':banner:'.$categoryId);
-        $banner = CategoryBanner::query()->where('category_id', $categoryId)->where('active', true)->first();
-        if ($banner === null) {
-            return null;
+        app(PageCacheTags::class)->add(StoreContentsServiceProvider::ID.':banner:'.$subjectType.':'.$subjectId);
+        $banner = Banner::query()->where('subject_type', $subjectType)->where('subject_id', $subjectId)->where('active', true)->first();
+
+        return $banner === null ? null : $this->present($banner, $locale);
+    }
+
+    /**
+     * Banner đã trình bày cho một danh sách đối tượng cùng loại (enricher, tránh N+1).
+     *
+     * @param  'category'|'brand'|'collection'  $subjectType
+     * @param  list<array<string, mixed>>  $items
+     * @return array<int, array{banner: array{title: ?string, html: ?string, button_text: ?string, button_url: ?string, desktop: ?string, desktop_srcset: string, mobile: ?string}}>
+     */
+    public function banners(string $subjectType, array $items, string $locale): array
+    {
+        $ids = array_map(fn (array $item): int => (int) $item['id'], $items);
+        app(PageCacheTags::class)->add(...array_map(fn (int $id): string => StoreContentsServiceProvider::ID.':banner:'.$subjectType.':'.$id, $ids));
+        $banners = Banner::query()->where('subject_type', $subjectType)->whereIn('subject_id', $ids)->where('active', true)->get()->keyBy('subject_id');
+
+        $result = [];
+        foreach ($ids as $id) {
+            $banner = $banners->get($id);
+            if ($banner !== null && ($presented = $this->present($banner, $locale)) !== null) {
+                $result[$id] = ['banner' => $presented];
+            }
         }
+
+        return $result;
+    }
+
+    /**
+     * @return array{title: ?string, html: ?string, button_text: ?string, button_url: ?string, desktop: ?string, desktop_srcset: string, mobile: ?string}|null
+     */
+    private function present(Banner $banner, string $locale): ?array
+    {
         $default = StoreLocale::default();
         $markdown = $banner->text('markdown', $locale, $default);
-        $desktop = $banner->desktop_media_id === null ? null : $this->mediaUrls->image($banner->desktop_media_id, CmsImageSizes::BANNER_DESKTOP);
+        $desktop = $banner->desktop_media_id === null ? null : $this->mediaUrls->image($banner->desktop_media_id, StoreContentImageSizes::BANNER_DESKTOP);
         $mobileId = $banner->mobile_media_id ?? $banner->desktop_media_id;
         $buttonText = $banner->text('button_text', $locale, $default);
         $presented = [
@@ -214,25 +244,26 @@ final class ExtraContent
             'button_url' => $buttonText !== null && self::allowedUrl($banner->button_url) ? $banner->button_url : null,
             'desktop' => $desktop,
             'desktop_srcset' => $this->mediaUrls->srcset($banner->desktop_media_id),
-            // Không có ảnh mobile → dùng ảnh desktop (§8-4).
-            'mobile' => $mobileId === null ? null : $this->mediaUrls->url($mobileId, CmsImageSizes::BANNER_MOBILE)
-                ?? $this->mediaUrls->image($banner->desktop_media_id, CmsImageSizes::BANNER_MOBILE),
+            // Không có ảnh mobile → dùng ảnh desktop.
+            'mobile' => $mobileId === null ? null : $this->mediaUrls->url($mobileId, StoreContentImageSizes::BANNER_MOBILE)
+                ?? $this->mediaUrls->image($banner->desktop_media_id, StoreContentImageSizes::BANNER_MOBILE),
         ];
 
         return $presented['title'] === null && $presented['html'] === null && $desktop === null ? null : $presented;
     }
 
     /**
+     * @param  'category'|'brand'|'collection'  $subjectType
      * @param  array{content?: array<string, array<string, ?string>>, button_url?: ?string, desktop_media_id?: ?int, mobile_media_id?: ?int, active?: bool}  $data
      */
-    public function saveBanner(?CategoryBanner $banner, int $categoryId, array $data): CategoryBanner
+    public function saveBanner(?Banner $banner, string $subjectType, int $subjectId, array $data): Banner
     {
-        if (CategoryBanner::query()->where('category_id', $categoryId)->when($banner !== null, fn (Builder $query) => $query->whereKeyNot($banner->id))->exists()) {
-            throw ValidationException::withMessages(['category_id' => __('vani-cms::texts.extra_content.category_already_has_banner')]);
+        if (Banner::query()->where('subject_type', $subjectType)->where('subject_id', $subjectId)->when($banner !== null, fn (Builder $query) => $query->whereKeyNot($banner->id))->exists()) {
+            throw ValidationException::withMessages(['subject_id' => __('vani-store-contents::texts.extra_content.subject_already_has_banner')]);
         }
         $url = trim((string) ($data['button_url'] ?? ''));
         if ($url !== '' && ! self::allowedUrl($url)) {
-            throw ValidationException::withMessages(['button_url' => __('vani-cms::texts.extra_content.button_link_must_store_path')]);
+            throw ValidationException::withMessages(['button_url' => __('vani-store-contents::texts.extra_content.button_link_must_store_path')]);
         }
         $content = [];
         foreach (StoreLocale::supported() as $locale) {
@@ -253,20 +284,20 @@ final class ExtraContent
                 continue;
             }
             if (! isset($media[$id])) {
-                throw ValidationException::withMessages([$field => __('vani-cms::texts.extra_content.some_images_no_longer_media')]);
+                throw ValidationException::withMessages([$field => __('vani-store-contents::texts.extra_content.some_images_no_longer_media')]);
             }
             if (! str_starts_with($media[$id]->mimeType, 'image/')) {
-                throw ValidationException::withMessages([$field => __('vani-cms::texts.extra_content.banner_image_required')]);
+                throw ValidationException::withMessages([$field => __('vani-store-contents::texts.extra_content.banner_image_required')]);
             }
         }
         if ($mobile !== null && $desktop === null) {
-            throw ValidationException::withMessages(['desktop_media_id' => __('vani-cms::texts.extra_content.choose_desktop_image_before_mobile')]);
+            throw ValidationException::withMessages(['desktop_media_id' => __('vani-store-contents::texts.extra_content.choose_desktop_image_before_mobile')]);
         }
 
-        return DB::transaction(function () use ($banner, $categoryId, $content, $url, $desktop, $mobile, $data): CategoryBanner {
-            $banner ??= new CategoryBanner;
+        return DB::transaction(function () use ($banner, $subjectType, $subjectId, $content, $url, $desktop, $mobile, $data): Banner {
+            $banner ??= new Banner;
             $banner->fill([
-                'category_id' => $categoryId, 'content' => $content === [] ? null : $content, 'button_url' => $url === '' ? null : $url,
+                'subject_type' => $subjectType, 'subject_id' => $subjectId, 'content' => $content === [] ? null : $content, 'button_url' => $url === '' ? null : $url,
                 'desktop_media_id' => $desktop, 'mobile_media_id' => $mobile, 'active' => (bool) ($data['active'] ?? true),
             ])->save();
             $inlineIds = collect($content)->flatMap(fn (array $texts): array => Markdown::mediaIds($texts['markdown'] ?? ''))->unique()->values()->all();
@@ -294,7 +325,7 @@ final class ExtraContent
         return $content;
     }
 
-    public function deleteBanner(CategoryBanner $banner): void
+    public function deleteBanner(Banner $banner): void
     {
         DB::transaction(function () use ($banner): void {
             $banner->delete();
@@ -347,6 +378,6 @@ final class ExtraContent
 
     private function setting(string $key, mixed $default = null): mixed
     {
-        return vani_setting(CmsServiceProvider::ID, $key, $default);
+        return vani_setting(StoreContentsServiceProvider::ID, $key, $default);
     }
 }

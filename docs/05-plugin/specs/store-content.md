@@ -1,6 +1,6 @@
 # Đặc tả: Nội dung bổ sung của cửa hàng (bổ sung `vani.cms` 1.2)
 
-> Trạng thái: **Implemented** (`vani.cms` 1.5.0 — số phiên bản sau 1.4.0 thay cho 1.2 dự kiến; Core ≥ 0.3.81, 2026-11-05). Từ `vani.cms` 1.6.0, banner sửa được trong form danh mục và trên trang Admin → Nội dung → Banner danh mục. Hai màn hình dùng cùng bản ghi. Storefront API có `extensions.vani.cms.promo_box` (HTML, null khi tắt/ẩn) cho headless. Xem §3.1 về thanh thông báo của plugin và theme. Đặc tả gốc — Owner đã duyệt 2026-10-14 (M0). Nguồn: plugin ExtraContent 1.2.0 của VaniCommerce (Owner xác nhận có quyền). Đợt: M1. Không tạo plugin mới: phần cần chuyển gộp vào `vani.cms`.
+> Trạng thái: **Implemented** (`vani.store-contents` 1.0.0 — chuyển từ `vani.cms` 1.5.0; Core ≥ 0.5.181, 2026-12-08). Banner sửa được trong form danh mục/thương hiệu/bộ sưu tập và trên trang Admin → Nội dung → Nội dung bổ sung. Hai màn hình dùng cùng bản ghi. Storefront API có `extensions.vani.store-contents.promo_box` (sản phẩm, HTML null khi tắt/ẩn) và `extensions.vani.store-contents.banner` (danh mục/thương hiệu/bộ sưu tập) cho headless. Xem §3.1 về thanh thông báo của plugin và theme. Đặc tả gốc — Owner đã duyệt 2026-10-14 (M0). Nguồn: plugin ExtraContent 1.2.0 của VaniCommerce (Owner xác nhận có quyền). Đợt: M1.
 
 ## 1. Mục tiêu
 

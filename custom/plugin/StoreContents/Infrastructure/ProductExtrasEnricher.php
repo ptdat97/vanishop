@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Plugin\Cms\Infrastructure;
+namespace Plugin\StoreContents\Infrastructure;
 
 use Modules\Storefront\Contracts\StorefrontEnricher;
 
 /**
- * Trang sản phẩm (native + Storefront API): `extensions["vani.cms"]` = `highlights` (điểm nổi bật theo ngôn ngữ) và
- * `promo_box` (HTML hộp ưu đãi dùng chung; null khi tắt hoặc sản phẩm chọn ẩn).
+ * Trang sản phẩm (native + Storefront API): `extensions["vani.store-contents"]` = `highlights` (điểm nổi bật theo ngôn
+ * ngữ) và `promo_box` (HTML hộp ưu đãi dùng chung; null khi tắt hoặc sản phẩm chọn ẩn).
  */
 final class ProductExtrasEnricher implements StorefrontEnricher
 {

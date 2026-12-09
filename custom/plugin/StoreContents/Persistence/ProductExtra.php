@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Plugin\Cms\Persistence;
+namespace Plugin\StoreContents\Persistence;
 
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Nội dung thêm của một mẫu sản phẩm (1.5.0): điểm nổi bật theo ngôn ngữ (tối đa 8), ẩn hộp ưu đãi dùng chung.
+ * Nội dung thêm của một mẫu sản phẩm: điểm nổi bật theo ngôn ngữ (tối đa 8), ẩn hộp ưu đãi dùng chung.
  *
  * @property int $id
  * @property int $product_id
@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 final class ProductExtra extends Model
 {
-    protected $table = 'plg_cms_product_extras';
+    protected $table = 'plg_store_contents_product_extras';
 
     protected $guarded = ['id'];
 

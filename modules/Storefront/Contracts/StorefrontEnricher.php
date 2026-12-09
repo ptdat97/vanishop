@@ -19,10 +19,10 @@ interface StorefrontEnricher
 {
     public const string TAG = 'vani.storefront.enrichers';
 
-    public const array RESOURCES = ['product_card', 'product', 'cart', 'order'];
+    public const array RESOURCES = ['product_card', 'product', 'cart', 'order', 'brand', 'category', 'collection'];
 
     /**
-     * Tài nguyên áp dụng: product_card (phần tử danh sách) | product (PDP) | cart | order.
+     * Tài nguyên áp dụng: product_card (phần tử danh sách) | product (PDP) | cart | order | brand | category | collection.
      */
     public function resource(): string;
 

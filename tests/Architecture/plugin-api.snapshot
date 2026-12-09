@@ -1,4 +1,4 @@
-Extension API 1.76.0
+Extension API 1.77.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -1127,6 +1127,9 @@ interface Modules\Storefront\Contracts\StorefrontEnricher
   1 => 'product',
   2 => 'cart',
   3 => 'order',
+  4 => 'brand',
+  5 => 'category',
+  6 => 'collection',
 )
   resource(): string
   enrich(array $items, string $locale): array

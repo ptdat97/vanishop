@@ -1,0 +1,30 @@
+{
+    "id": "vani.store-contents",
+    "name": {
+        "vi": "Nội dung bổ sung cửa hàng",
+        "en": "Store contents"
+    },
+    "description": {
+        "vi": "Nội dung bán hàng ngoài mô tả catalog: thanh thông báo đầu trang, hộp ưu đãi và điểm nổi bật ở trang sản phẩm, banner đầu trang danh mục, thương hiệu và bộ sưu tập.",
+        "en": "Selling content beyond catalog descriptions: announcement bar, offer box and highlights on product pages, banners at the top of category, brand and collection pages."
+    },
+    "version": "1.0.0",
+    "kind": "content",
+    "provider": "Plugin\\StoreContents\\StoreContentsServiceProvider",
+    "requires": {
+        "extension_api": "^1.77",
+        "plugins": {}
+    },
+    "conflicts": [],
+    "permissions": ["store_contents.view", "store_contents.manage"],
+    "author": "VaniShop Team",
+    "assets": "public",
+    "data": {
+        "owned": ["plg_store_contents_product_extras", "plg_store_contents_banners"],
+        "references": {
+            "plg_store_contents_product_extras.product_id": "products.id",
+            "plg_store_contents_banners.desktop_media_id": "media.id",
+            "plg_store_contents_banners.mobile_media_id": "media.id"
+        }
+    }
+}

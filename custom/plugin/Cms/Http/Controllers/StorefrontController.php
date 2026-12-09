@@ -11,7 +11,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Modules\Storefront\Contracts\PageSeo;
 use Plugin\Cms\Infrastructure\ContentPresenter;
-use Plugin\Cms\Infrastructure\ExtraContent;
 use Plugin\Cms\Persistence\Category;
 use Plugin\Cms\Persistence\Content;
 use Plugin\Cms\Persistence\Page;
@@ -80,15 +79,6 @@ final class StorefrontController
     public function apiCategories(): JsonResponse
     {
         return response()->json(['data' => Category::query()->orderBy('sort_order')->orderBy('name')->get()->map(fn (Category $category): array => $this->presenter->category($category))->all()]);
-    }
-
-    /**
-     * Banner đầu trang danh mục sản phẩm (id danh mục Catalog), cùng `ExtraContent::banner()` với slot Blade
-     * `plp.before_listing` (G20). Không có banner hoặc đã tắt → `data: null`.
-     */
-    public function apiCategoryBanner(int $category, ExtraContent $content): JsonResponse
-    {
-        return response()->json(['data' => $content->banner($category, App::getLocale())]);
     }
 
     public function apiPost(string $slug): JsonResponse

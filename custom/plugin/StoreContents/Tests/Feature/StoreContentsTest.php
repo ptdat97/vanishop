@@ -1,0 +1,120 @@
+<?php
+
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Modules\Catalog\Persistence\Models\Category;
+use Modules\Catalog\Persistence\Models\Media;
+use Modules\Catalog\Persistence\Models\ProductCollection;
+use Modules\Catalog\Testing\ImageSizeProviderContract;
+use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
+use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
+use Modules\Extension\Application\Plugins\PluginManager;
+use Modules\Shared\Context\ContextScope;
+use Modules\Shared\Context\CurrentContext;
+use Modules\Storefront\Testing\StorefrontEnricherContract;
+use Modules\Tenancy\Contracts\Settings;
+use Plugin\StoreContents\Infrastructure\BrandBannerEnricher;
+use Plugin\StoreContents\Infrastructure\CategoryBannerEnricher;
+use Plugin\StoreContents\Infrastructure\CollectionBannerEnricher;
+use Plugin\StoreContents\Infrastructure\ExtraContent;
+use Plugin\StoreContents\Infrastructure\ProductExtrasEnricher;
+use Plugin\StoreContents\Infrastructure\StoreContentImageSizes;
+use Plugin\StoreContents\Persistence\Banner;
+use Plugin\StoreContents\StoreContentsServiceProvider;
+
+require_once __DIR__.'/../../../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
+
+function scBannerMedia(string $name): Media
+{
+    $name = uniqid().'-'.$name;
+    Storage::disk('public')->put("media/{$name}", 'x');
+
+    return Media::query()->create(['disk' => 'public', 'path' => "media/{$name}", 'folder' => '', 'original_name' => $name, 'mime_type' => 'image/jpeg', 'size_bytes' => 1, 'width' => 1600, 'height' => 480, 'checksum' => hash('sha256', $name)]);
+}
+
+beforeEach(function () {
+    Storage::fake('public');
+    ['s' => $this->s] = C::store();
+    $this->product = $this->s->product;
+    $this->brand = $this->s->product->brand;
+    app(CurrentContext::class)->runAs(ContextScope::system('test'), function () {
+        app(PluginManager::class)->install(StoreContentsServiceProvider::ID);
+        app(PluginManager::class)->enable(StoreContentsServiceProvider::ID);
+    });
+    app()->register(StoreContentsServiceProvider::class);
+    Cache::flush();
+    $this->set = fn (array $values) => T::seed(function () use ($values) {
+        foreach ($values as $key => $value) {
+            app(Settings::class)->set(StoreContentsServiceProvider::ID, $key, $value);
+        }
+    });
+    $this->pdp = fn (): string => $this->get('/san-pham/'.$this->product->slug)->assertOk()->getContent();
+    $this->extension = fn () => $this->getJson('/api/storefront/v1/products/'.$this->product->slug)->assertOk()->json('data.extensions')[StoreContentsServiceProvider::ID] ?? null;
+});
+
+// R26: implementation của plugin chạy bộ contract test của Core.
+StorefrontEnricherContract::define('vani.store-contents product extras', fn () => app(ProductExtrasEnricher::class), items: fn (): array => [['id' => 1], ['id' => 2]]);
+StorefrontEnricherContract::define('vani.store-contents category banner', fn () => app(CategoryBannerEnricher::class), items: fn (): array => [['id' => 1]]);
+StorefrontEnricherContract::define('vani.store-contents brand banner', fn () => app(BrandBannerEnricher::class), items: fn (): array => [['id' => 1]]);
+StorefrontEnricherContract::define('vani.store-contents collection banner', fn () => app(CollectionBannerEnricher::class), items: fn (): array => [['id' => 1]]);
+ImageSizeProviderContract::define('vani.store-contents', fn () => app(StoreContentImageSizes::class));
+
+it('thanh thông báo: tắt → không hiện; bật → có HTML và Markdown an toàn', function () {
+    ($this->set)(['announcement_lines.vi' => "Miễn phí giao từ **500k**\n[Xem ưu đãi](/khuyen-mai) <script>alert(1)</script>"]);
+    $this->get('/')->assertOk()->assertDontSee('data-vani-store-contents-announcement', false);
+
+    ($this->set)(['announcement_enabled' => true, 'announcement_bg' => '#111111']);
+    $html = $this->get('/')->assertOk()->getContent();
+    expect($html)->toContain('data-vani-store-contents-announcement')->toContain('background-color:#111111;')
+        ->toContain('Miễn phí giao từ <strong>500k</strong>')->toContain('<a href="/khuyen-mai">Xem ưu đãi</a>')
+        ->not->toContain('<script>alert(1)');
+});
+
+it('hộp ưu đãi và điểm nổi bật ở trang sản phẩm (Blade + Storefront API)', function () {
+    ($this->set)(['promo_box_enabled' => true, 'promo_box_position' => 'after_price', 'promo_box_markdown.vi' => 'Tặng **túi vải**']);
+    T::seed(fn () => app(ExtraContent::class)->saveProduct($this->product->id, [ExtraContent::highlightKey('vi') => "Lụa tơ tằm\nÝ 1"]));
+
+    $html = ($this->pdp)();
+    expect($html)->toContain('data-vani-store-contents-promo-box')->toContain('data-vani-store-contents-highlights')->toContain('Lụa tơ tằm');
+    expect(($this->extension)())->toMatchArray(['highlights' => ['Lụa tơ tằm', 'Ý 1']]);
+    expect(($this->extension)()['promo_box'])->toContain('<strong>túi vải</strong>');
+});
+
+it('banner đầu trang danh mục / thương hiệu / bộ sưu tập hiện đúng đối tượng, và có trong Storefront API', function () {
+    $category = T::seed(function () {
+        $category = Category::factory()->create(['slug' => 'dam']);
+        $category->syncTranslations(['vi' => ['name' => 'Đầm']]);
+
+        return $category;
+    });
+    $collection = T::seed(function () {
+        $collection = ProductCollection::query()->create(['slug' => 'bo-moi', 'status' => 'active', 'position' => 0]);
+        $collection->syncTranslations(['vi' => ['name' => 'Bộ mới']]);
+
+        return $collection;
+    });
+    $desktop = scBannerMedia('banner.jpg');
+
+    T::seed(function () use ($category, $collection, $desktop): void {
+        $content = app(ExtraContent::class);
+        $content->saveBanner(null, 'category', $category->id, ['desktop_media_id' => $desktop->id, 'active' => true, 'content' => ['vi' => ['title' => 'Đầm mùa thu']]]);
+        $content->saveBanner(null, 'brand', $this->brand->id, ['desktop_media_id' => $desktop->id, 'active' => true, 'content' => ['vi' => ['title' => 'Thương hiệu Lumiere']]]);
+        $content->saveBanner(null, 'collection', $collection->id, ['desktop_media_id' => $desktop->id, 'active' => true, 'content' => ['vi' => ['title' => 'Bộ sưu tập mới']]]);
+    });
+
+    expect($this->get('/danh-muc/dam')->assertOk()->getContent())->toContain('Đầm mùa thu');
+    expect($this->get('/thuong-hieu/'.$this->brand->slug)->assertOk()->getContent())->toContain('Thương hiệu Lumiere');
+    expect($this->get('/bo-suu-tap/bo-moi')->assertOk()->getContent())->toContain('Bộ sưu tập mới');
+
+    $categoryBanner = $this->getJson('/api/storefront/v1/categories/dam')->assertOk()->json('data.extensions')[StoreContentsServiceProvider::ID]['banner'];
+    expect($categoryBanner['title'])->toBe('Đầm mùa thu');
+    $brandBanner = $this->getJson('/api/storefront/v1/brands/'.$this->brand->slug)->assertOk()->json('data.extensions')[StoreContentsServiceProvider::ID]['banner'];
+    expect($brandBanner['title'])->toBe('Thương hiệu Lumiere');
+    $collectionBanner = $this->getJson('/api/storefront/v1/collections/bo-moi')->assertOk()->json('data.extensions')[StoreContentsServiceProvider::ID]['banner'];
+    expect($collectionBanner['title'])->toBe('Bộ sưu tập mới');
+
+    expect(DB::table('mediables')->where('media_id', $desktop->id)->exists())->toBeTrue();
+    expect(Banner::query()->count())->toBe(3);
+});
+

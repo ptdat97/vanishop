@@ -1,7 +1,7 @@
-// Thanh thông báo vani.cms (store-content §3.1): xoay vòng các dòng, nút trước/sau, dừng khi rê chuột,
+// Thanh thông báo vani.store-contents: xoay vòng các dòng, nút trước/sau, dừng khi rê chuột,
 // tôn trọng prefers-reduced-motion (không tự xoay), ẩn khi đã quá giờ kết thúc (trang cache CDN).
 (() => {
-    for (const bar of document.querySelectorAll('[data-vani-cms-announcement]')) {
+    for (const bar of document.querySelectorAll('[data-vani-store-contents-announcement]')) {
         if (bar.dataset.ready) continue;
         bar.dataset.ready = '1';
         const until = Number(bar.dataset.until || 0);

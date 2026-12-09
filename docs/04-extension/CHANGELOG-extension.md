@@ -6,6 +6,11 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.181 — 2026-12-08 · Extension API 1.77.0
+
+- `StorefrontEnricher::RESOURCES` thêm `brand`, `category`, `collection` — plugin làm giàu dữ liệu trang thương hiệu/danh mục/bộ sưu tập cho Storefront API (native và headless cùng nguồn). Storefront API `GET /brands/{slug}`, `GET /categories/{slug}`, `GET /collections/{slug}` giờ trả `extensions.<plugin-id>` như trang sản phẩm.
+- Plugin mới `vani.store-contents` (chuyển tính năng \"Nội dung thêm\" từ `vani.cms` 1.5): thanh thông báo, hộp ưu đãi, điểm nổi bật sản phẩm và banner đầu trang danh mục — mở rộng banner cho thương hiệu và bộ sưu tập.
+
 ## 0.5.180 — 2026-12-08 · Extension API 1.76.0 (không đổi)
 
 - Thêm `CheckoutFieldPolicy` (Checkout\Contracts): kiểu trường và giới hạn `extra` ở checkout do Checkout sở hữu — trước đây nằm ở `Extension\Application\Checkout\CheckoutFieldRegistry`. Plugin khai báo trường qua `checkoutFields()` không đổi.
