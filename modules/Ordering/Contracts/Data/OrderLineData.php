@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace Modules\Ordering\Contracts\Data;
 
+use Modules\Shared\Contracts\PluginApi;
+
+/**
+ * Dòng đơn (OrderReader::lines/linesOf) — số liệu đã chốt trên đơn, theo số lượng hiện tại.
+ */
+#[PluginApi]
 final readonly class OrderLineData
 {
     public function __construct(

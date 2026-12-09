@@ -69,9 +69,10 @@
 | [`option_values`](#option_values) | 10 |
 | [`order_adjustments`](#order_adjustments) | 10 |
 | [`order_events`](#order_events) | 12 |
+| [`order_fees`](#order_fees) | 14 |
 | [`order_labels`](#order_labels) | 2 |
 | [`order_lines`](#order_lines) | 23 |
-| [`orders`](#orders) | 34 |
+| [`orders`](#orders) | 35 |
 | [`password_reset_tokens`](#password_reset_tokens) | 3 |
 | [`payment_reconciliation_lines`](#payment_reconciliation_lines) | 10 |
 | [`payment_reconciliations`](#payment_reconciliations) | 7 |
@@ -95,7 +96,6 @@
 | [`product_options`](#product_options) | 6 |
 | [`product_translations`](#product_translations) | 9 |
 | [`product_video`](#product_video) | 3 |
-| [`product_view_stats`](#product_view_stats) | 3 |
 | [`products`](#products) | 14 |
 | [`promotion_customer_usages`](#promotion_customer_usages) | 5 |
 | [`promotion_rules`](#promotion_rules) | 6 |
@@ -1223,6 +1223,29 @@ Index: index (order_id, id); PK (id)
 
 Khoá ngoại: order_id → orders(id) on delete cascade
 
+## order_fees
+
+| Cột | Kiểu | Null | Mặc định |
+|---|---|---|---|
+| `id` | bigint unsigned |  |  |
+| `order_id` | bigint unsigned |  |  |
+| `order_line_id` | bigint unsigned | có |  |
+| `source` | varchar(64) |  |  |
+| `code` | varchar(64) |  |  |
+| `label` | varchar(255) |  |  |
+| `amount` | bigint |  |  |
+| `cancelled_amount` | bigint |  | `0` |
+| `tax_rate_bp` | int unsigned |  |  |
+| `tax_amount` | bigint |  |  |
+| `refundable` | tinyint(1) |  | `0` |
+| `meta` | json | có |  |
+| `created_at` | timestamp | có |  |
+| `updated_at` | timestamp | có |  |
+
+Index: index (order_id); index (order_line_id); PK (id)
+
+Khoá ngoại: order_id → orders(id) on delete cascade; order_line_id → order_lines(id) on delete cascade
+
 ## order_labels
 
 | Cột | Kiểu | Null | Mặc định |
@@ -1286,6 +1309,7 @@ Khoá ngoại: order_id → orders(id) on delete cascade
 | `subtotal_amount` | bigint |  |  |
 | `discount_amount` | bigint |  |  |
 | `shipping_amount` | bigint |  |  |
+| `fee_amount` | bigint |  | `0` |
 | `tax_amount` | bigint |  |  |
 | `total_amount` | bigint |  |  |
 | `customer_snapshot` | json |  |  |
@@ -1671,16 +1695,6 @@ Khoá ngoại: product_id → products(id) on delete cascade
 Index: PK (product_id, video_id); index (video_id)
 
 Khoá ngoại: product_id → products(id) on delete cascade; video_id → videos(id) on delete cascade
-
-## product_view_stats
-
-| Cột | Kiểu | Null | Mặc định |
-|---|---|---|---|
-| `product_id` | bigint unsigned |  |  |
-| `hour` | datetime |  |  |
-| `views` | int unsigned |  | `0` |
-
-Index: PK (product_id, hour); index (hour)
 
 ## products
 

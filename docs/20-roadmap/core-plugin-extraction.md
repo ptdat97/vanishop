@@ -125,7 +125,7 @@ Done: không còn mâu thuẫn trên; arch test `AgentGuidelinesTest` pass.
 | N2 ✔ duyệt | `vani.back-in-stock` | Khách đăng ký nhận tin khi size/màu có hàng lại | Event `AvailabilityChanged` (Inventory, đã có), `NotificationCatalog`, slot PDP | Đủ | Sau go-live |
 | N3 ✔ duyệt | `vani.product-reviews` | Đánh giá có ảnh, chỉ khách đã mua; sao trên thẻ sản phẩm; `aggregateRating` trong JSON-LD | Kiểm tra "đã mua variant/sản phẩm" qua `OrderReader`; `StorefrontEnricher`; hook bổ sung dữ liệu cấu trúc SEO | Cần kiểm tra 2 điểm sau | Sau go-live |
 | N4 ✔ duyệt | `vani.feed-export` | Feed Google Merchant / Meta / TikTok | `CatalogReader`, `schedule()` | Đủ (đã trong plugin-catalog, P2) | Khi chạy quảng cáo |
-| N5 ✔ duyệt (khung trước) | `vani.einvoice` + nhà cung cấp | Hoá đơn điện tử | `checkoutFields()`, event đơn/đổi trả; plugin công bố `EInvoiceProvider` | Thiếu → đã thêm 0.5.186 (C1–C5, [đặc tả](../05-plugin/specs/einvoice.md)) | Khi có nhà cung cấp |
+| N5 ✔ duyệt (khung trước) | `vani.einvoice` + nhà cung cấp | Hoá đơn điện tử | `checkoutFields()`, event đơn/đổi trả; plugin công bố `EInvoiceProvider` | Thiếu → đã thêm 0.5.186 (C1–C5, [đặc tả](../05-plugin/specs/einvoice.md)); khung `vani.einvoice` 1.0.0 xong 0.5.187 | Khung: xong. Nhà cung cấp: khi Owner chọn |
 | N6 ✔ duyệt | Nhà cung cấp cho `SocialLogin` (Google, Zalo…) | Đăng nhập nhanh | Auth provider registry (Core đã có `SocialLogin`) | Đủ | Sau go-live |
 | N7 ✔ duyệt — EP ✅ 0.5.185 | Khắc tên / gói quà | Phụ thu theo tuỳ chọn dòng | `FeeProvider` ([extension-point-catalog](../04-extension/extension-point-catalog.md)) | Đủ (0.5.185) | Plugin: khi có nhu cầu |
 

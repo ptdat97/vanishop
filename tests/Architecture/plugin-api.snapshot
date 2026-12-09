@@ -1,4 +1,4 @@
-Extension API 1.82.0
+Extension API 1.83.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -613,6 +613,10 @@ class Modules\Ordering\Contracts\Data\OrderDetail
 ), array $receipt = array (
 ), array $fees = array (
 ))
+class Modules\Ordering\Contracts\Data\OrderLineData
+  __construct(int $id, int $variantId, string $sku, string $productName, int $quantity, int $totalAmount = 0, array $variantOptions = array (
+), ?string $brandName = NULL, array $options = array (
+), int $unitAmount = 0, int $refundableFeeAmount = 0, int $subtotalAmount = 0, int $discountAmount = 0, int $taxRateBp = 0, int $taxAmount = 0)
 enum Modules\Ordering\Contracts\Data\OrderStatus
   const Pending = \Modules\Ordering\Contracts\Data\OrderStatus::Pending
   const Confirmed = \Modules\Ordering\Contracts\Data\OrderStatus::Confirmed

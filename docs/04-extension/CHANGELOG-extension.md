@@ -6,6 +6,11 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.187 — 2026-12-09 · Extension API 1.83.0
+
+- `OrderLineData` (Ordering\Contracts\Data) thêm `#[PluginApi]` — kiểu trả về của `OrderReader::lines()`/`linesOf()` (đã là API cho plugin) nhưng trước đây thiếu đánh dấu.
+- Plugin mới `vani.einvoice` 1.0.0 — khung hoá đơn điện tử ([đặc tả](../05-plugin/specs/einvoice.md)): ô xuất hoá đơn công ty ở checkout, lập hoá đơn khi giao thành công, hàng đợi phát hành có thử lại, hoá đơn điều chỉnh khi trả hàng, nhà cung cấp `manual`. Extension point của plugin: `Plugin\EInvoice\Contracts\EInvoiceProvider` (tag `vani.einvoice.providers`), contract test `Plugin\EInvoice\Testing\EInvoiceProviderContract`. Storefront API: `GET /orders/{id}` → `extensions["vani.einvoice"]`.
+
 ## 0.5.186 — 2026-12-09 · Extension API 1.82.0
 
 Chuẩn bị cho khung hoá đơn điện tử `vani.einvoice` ([đặc tả](../05-plugin/specs/einvoice.md) §7, N5 — Owner duyệt C1–C5). Chỉ thêm:

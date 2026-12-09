@@ -89,7 +89,7 @@ Cột Đợt ghi ✅ nghĩa là plugin đã có trong `custom/plugin/`.
 ### Hoá đơn & thông báo
 | Plugin | Contract | Đợt |
 |---|---|---|
-| `vani.einvoice` (định nghĩa `EInvoiceProvider` cho plugin nhà cung cấp) | Events `OrderCompleted`, `ReturnResolved`; `checkoutFields()` | P2 |
+| `vani.einvoice` ✅ (`custom/plugin/EInvoice`, 1.0.0 — định nghĩa `EInvoiceProvider` cho plugin nhà cung cấp; có sẵn `manual`) | Events `OrderDelivered`, `OrderCompleted`, `OrderCancelled`, `ReturnResolved`; `checkoutFields()`, `OrderReader` | **Implemented** (khung, Core 0.5.187 — [đặc tả](specs/einvoice.md)) |
 | `vani.einvoice-vnpt`, `-viettel`, `-misa`… | `EInvoiceProvider` (của `vani.einvoice`) | P2 |
 | `vani.zalo-zns` ✅ | `NotificationChannel`, `OtpSender` | P1 |
 | SMS brandname (`vani.sms-brandname` qua eSMS đã gỡ ở 0.5.74, chưa chốt nhà cung cấp) | `NotificationChannel`, `OtpSender` | P2 |

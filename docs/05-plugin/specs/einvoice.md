@@ -1,6 +1,6 @@
 # Đặc tả: Hoá đơn điện tử — khung (`vani.einvoice`)
 
-> Trạng thái: **Approved** — lập 2026-12-09 theo [core-plugin-extraction N5](../../20-roadmap/core-plugin-extraction.md). Owner duyệt 2026-12-09: đặc tả, sửa Core C1–C5 (§7, làm ở Core 0.5.186), mặc định §6 (thuế phí giao 10% có cài đặt, lập khi giao thành công, lập cả cho khách lẻ). Nền pháp lý và mô hình: [vietnam-localization §5](../../03-domains/vietnam-localization.md#5-hoá-đơn-điện-tử-plugin-vanieinvoice--plugin-nhà-cung-cấp). Không phải tư vấn thuế — mô hình phát hành do kế toán của cửa hàng quyết.
+> Trạng thái: **Approved** — lập 2026-12-09 theo [core-plugin-extraction N5](../../20-roadmap/core-plugin-extraction.md). Owner duyệt 2026-12-09: đặc tả, sửa Core C1–C5 (§7, làm ở Core 0.5.186), mặc định §6 (thuế phí giao 10% có cài đặt, lập khi giao thành công, lập cả cho khách lẻ). **Khung đã làm** ở Core 0.5.187: `custom/plugin/EInvoice` 1.0.0 (chưa có plugin nhà cung cấp; cài đặt người bán dùng khoá `issuer_*`). Nền pháp lý và mô hình: [vietnam-localization §5](../../03-domains/vietnam-localization.md#5-hoá-đơn-điện-tử-plugin-vanieinvoice--plugin-nhà-cung-cấp). Không phải tư vấn thuế — mô hình phát hành do kế toán của cửa hàng quyết.
 
 ## 1. Mục tiêu và phạm vi
 
