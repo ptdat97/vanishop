@@ -72,6 +72,8 @@ final class CouponPresenter
             $items[] = $offer + [
                 'applicable' => $result->applicable(),
                 'applied' => $result->attached,
+                // Mã đang gắn cùng loại mà mã này sẽ thay (nút "Đổi sang mã này", Core 0.5.194).
+                'replaces' => $result->replaces,
                 'discount' => $this->money->toArray($result->discount),
                 'message' => $this->message($result),
             ];
@@ -254,9 +256,12 @@ final class CouponPresenter
 
     private function title(Coupon $coupon): string
     {
-        return $coupon->discount_type === 'percent'
-            ? __('vani-coupon-code::texts.offer.percent', ['percent' => $coupon->discount_value])
-            : __('vani-coupon-code::texts.offer.amount', ['amount' => $this->money->formatAmount($coupon->discount_value, self::currency())]);
+        return match (true) {
+            $coupon->discount_type === 'percent' => __('vani-coupon-code::texts.offer.percent', ['percent' => $coupon->discount_value]),
+            $coupon->discount_type === CouponTerms::SHIPPING && $coupon->max_discount === null => __('vani-coupon-code::texts.offer.free_shipping'),
+            $coupon->discount_type === CouponTerms::SHIPPING => __('vani-coupon-code::texts.offer.shipping', ['amount' => $this->money->formatAmount((int) $coupon->max_discount, self::currency())]),
+            default => __('vani-coupon-code::texts.offer.amount', ['amount' => $this->money->formatAmount($coupon->discount_value, self::currency())]),
+        };
     }
 
     /**
@@ -265,7 +270,7 @@ final class CouponPresenter
     private function conditions(Coupon $coupon): array
     {
         $conditions = [];
-        if ($coupon->max_discount !== null) {
+        if ($coupon->max_discount !== null && $coupon->discount_type !== CouponTerms::SHIPPING) {
             $conditions[] = __('vani-coupon-code::texts.offer.max_discount', ['amount' => $this->money->formatAmount($coupon->max_discount, self::currency())]);
         }
         if ($coupon->min_subtotal !== null) {

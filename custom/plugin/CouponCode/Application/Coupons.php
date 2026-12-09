@@ -49,8 +49,8 @@ final class Coupons
             $translations[StoreLocale::default()] = ['description' => RichText::sanitize((string) ($data['description'] ?? ''))];
             $coupon->fill([
                 'prefix' => $data['prefix'] ?? null, 'name' => $data['name'], 'translations' => $translations,
-                'discount_type' => $data['discount_type'], 'discount_value' => $data['discount_value'],
-                'max_discount' => $data['discount_type'] === 'percent' ? ($data['max_discount'] ?? null) : null,
+                'discount_type' => $data['discount_type'], 'discount_value' => $data['discount_type'] === CouponTerms::SHIPPING ? 0 : $data['discount_value'],
+                'max_discount' => in_array($data['discount_type'], ['percent', CouponTerms::SHIPPING], true) ? ($data['max_discount'] ?? null) : null,
                 'min_subtotal' => $data['min_subtotal'] ?? null, 'min_subtotal_basis' => $data['min_subtotal_basis'] ?? 'after_discount', 'scope_type' => $data['scope_type'],
                 'scope_values' => $data['scope_type'] === 'all' ? [] : array_values($data['scope_values'] ?? []),
                 'scope_slugs' => $data['scope_type'] === 'all' ? [] : array_values($data['scope_slugs'] ?? []),

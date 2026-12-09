@@ -9,6 +9,10 @@ use Modules\Promotion\Contracts\DescribesPromotionActionConfig;
 use Modules\Promotion\Contracts\ShippingPromotionAction;
 use Modules\Shared\Domain\Money\Money;
 
+/**
+ * Giảm phí giao (mã/khuyến mãi loại `shipping_discount`, Core 0.5.194). `shipping_methods`: chỉ các phương thức này;
+ * `max_shipping_fee`: chỉ khi phí giao không vượt mức này; `max_discount` (0.5.6): giảm tối đa X — không đặt = miễn phí toàn bộ.
+ */
 final class FreeShippingAction implements DescribesPromotionActionConfig, ShippingPromotionAction
 {
     public function type(): string
@@ -23,7 +27,7 @@ final class FreeShippingAction implements DescribesPromotionActionConfig, Shippi
 
     public function configExample(): array
     {
-        return ['shipping_methods' => ['standard'], 'max_shipping_fee' => 50_000];
+        return ['shipping_methods' => ['standard'], 'max_shipping_fee' => 50_000, 'max_discount' => 20_000];
     }
 
     public function validateConfig(array $config): array
@@ -38,6 +42,11 @@ final class FreeShippingAction implements DescribesPromotionActionConfig, Shippi
         $max = $config['max_shipping_fee'] ?? null;
         if ($max !== null && (! is_int($max) || $max <= 0)) {
             $errors[] = __('vani-promotion-rules::texts.free_shipping.max_shipping_fee');
+        }
+
+        $cap = $config['max_discount'] ?? null;
+        if ($cap !== null && (! is_int($cap) || $cap <= 0)) {
+            $errors[] = __('vani-promotion-rules::texts.free_shipping.max_discount');
         }
 
         return $errors;
@@ -57,6 +66,6 @@ final class FreeShippingAction implements DescribesPromotionActionConfig, Shippi
             return Money::zero($remainingFee->currency);
         }
 
-        return $remainingFee;
+        return isset($config['max_discount']) ? Money::of(min((int) $config['max_discount'], $remainingFee->amount), $remainingFee->currency) : $remainingFee;
     }
 }

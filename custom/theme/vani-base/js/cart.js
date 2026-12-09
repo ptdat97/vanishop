@@ -64,6 +64,15 @@ export function createCart({ urls, request, cartPage, firstError }) {
         box.classList.toggle('hidden', !text);
     }
 
+    /** Form ô mã: `remove` bỏ một mã, `code` thêm mã (rỗng = bỏ hết). */
+    function submitVoucher(form) {
+        const data = new FormData(form);
+        const remove = String(data.get('remove') ?? '').trim();
+        const code = String(data.get('code') ?? '').trim();
+        if (remove !== '') return cart.removeVoucher(remove);
+        return code === '' ? cart.removeVoucher() : cart.applyVoucher(code, String(data.get('replace') ?? '').trim() || null);
+    }
+
     const cart = {
         get: () => request('GET', urls.cart).then(applyCart),
         add: (variantId, quantity = 1, options = {}, extra = {}) => request('POST', urls.cart_add, { variant_id: variantId, quantity, options, ...extra }).then(applyCart),
@@ -72,8 +81,10 @@ export function createCart({ urls, request, cartPage, firstError }) {
         update: (lineId, quantity) => request('POST', lineUrl(urls.cart_line, lineId), { quantity }).then(applyCart),
         remove: (lineId) => request('POST', lineUrl(urls.cart_remove, lineId)).then(applyCart),
         select: (lineIds) => request('POST', urls.cart_select, { lines: lineIds }).then(applyCart),
-        applyVoucher: (code) => request('POST', urls.cart_voucher, { code }).then(applyCart),
-        removeVoucher: () => request('POST', urls.cart_voucher, { code: '' }).then(applyCart),
+        /** Thêm mã (0.5.194: mã cùng loại với mã đang gắn bị từ chối); `replace`: mã đang gắn khách chủ động đổi sang `code`. */
+        applyVoucher: (code, replace = null) => request('POST', urls.cart_voucher, replace ? { code, replace } : { code }).then(applyCart),
+        /** Bỏ một mã; không truyền mã = bỏ hết. */
+        removeVoucher: (code = null) => request('POST', urls.cart_voucher, code ? { remove: code } : { code: '' }).then(applyCart),
         /** Mở giỏ mini; `state` (kết quả add…) có sẵn thì không tải lại. */
         open(state = null) {
             if (!offcanvas) {
@@ -178,8 +189,7 @@ export function createCart({ urls, request, cartPage, firstError }) {
                     if (input.value !== '' && input.validity.valid) updateQuantity(input, input.valueAsNumber);
                 } else if (form.matches('[data-cart-voucher-form]')) {
                     event.preventDefault();
-                    const code = String(new FormData(form).get('code') ?? '').trim();
-                    run(() => (code === '' ? cart.removeVoucher() : cart.applyVoucher(code)));
+                    run(() => submitVoucher(form));
                 } else if (form.id === 'cart-selection') {
                     event.preventDefault();
                     run(() => cart.select(selectedLines()));
@@ -248,8 +258,7 @@ export function createCart({ urls, request, cartPage, firstError }) {
                 const form = event.target.closest('form[data-cart-voucher-form]');
                 if (!form) return;
                 event.preventDefault();
-                const code = String(new FormData(form).get('code') ?? '').trim();
-                busy(() => (code === '' ? cart.removeVoucher() : cart.applyVoucher(code)));
+                busy(() => submitVoucher(form));
             });
         }
     }

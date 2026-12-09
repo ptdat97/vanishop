@@ -54,6 +54,10 @@ final class CheckoutRequestForm extends FormRequest
             $rules += [
                 'action' => ['nullable', 'in:quote'],
                 'voucher_code' => ['nullable', 'string', 'max:64'],
+                // Nút "Bỏ mã" của từng mã đang gắn (0.5.194) — tính lại, không đặt hàng.
+                'voucher_remove' => ['nullable', 'string', 'max:64'],
+                // Ví mã "Đổi sang mã này": mã đang gắn bị thay bằng `voucher_code` (0.5.194).
+                'voucher_replace' => ['nullable', 'string', 'max:64'],
                 'idempotency_key' => [$placing ? 'required' : 'nullable', 'string', 'regex:/^[A-Za-z0-9_-]{8,128}$/'],
             ];
         }
@@ -70,7 +74,7 @@ final class CheckoutRequestForm extends FormRequest
     /** Đặt hàng (không phải tính tổng): API `POST /checkout/{cart}/orders`, hoặc form Blade không bấm "Áp dụng". */
     public function placing(): bool
     {
-        return $this->routeIs('*.checkout.orders.store') || ($this->fromBlade() && $this->input('action') !== 'quote');
+        return $this->routeIs('*.checkout.orders.store') || ($this->fromBlade() && $this->input('action') !== 'quote' && ! $this->filled('voucher_remove'));
     }
 
     public function toCheckoutRequest(CartKey $cart): CheckoutRequest

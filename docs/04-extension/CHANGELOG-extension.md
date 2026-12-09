@@ -6,6 +6,20 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.194 — 2026-12-09 · Extension API 1.88.0
+
+Quy tắc kết hợp mã khuyến mãi (Owner duyệt): luật ở engine khuyến mãi, một nguồn cho Storefront API, Blade, ví mã và đặt hàng.
+
+- Hai loại mã: giảm giá sản phẩm và giảm phí giao (action là `ShippingPromotionAction`) — hằng `VoucherRejection::TYPE_PRODUCT`, `TYPE_SHIPPING`. Mỗi loại tối đa một mã, mỗi đơn tối đa hai mã. Mã cùng loại thứ hai bị từ chối với lý do mới **`duplicate_type`** (`VoucherRejection::DUPLICATE_TYPE`); mã đứng trước giữ chỗ, mã hỏng (không tồn tại, hết hạn, hết lượt…) không giữ chỗ. Không tự thay mã.
+- `exclusive` chỉ chặn trong cùng loại: ưu đãi tiền hàng độc quyền (tự động hoặc mã) không còn chặn ưu đãi phí giao (trước đây bước phí giao bị bỏ qua).
+- Đặt hàng: mã của giỏ không còn dùng được (sau khi giỏ, địa chỉ, phương thức giao đổi) → **`422 checkout.voucher_rejected`** (`CheckoutRejected::voucherRejected()`, `details.vouchers[{code, reason, hint}]`), không tạo đơn, không tự bỏ mã. `meta.dropped_vouchers` của phản hồi đặt hàng giữ cho tương thích, luôn rỗng. Luồng `checkout.place_order` thêm bước `check_vouchers`.
+- `VoucherPreviewResult` thêm `replaces` (mã đang gắn cùng loại mà mã này sẽ thay) — ví mã hiện "Đổi sang mã này".
+- Storefront Blade: ô mã ở giỏ/giỏ mini/checkout hiện từng mã đang gắn (nút "Bỏ mã" riêng), thêm mã khi còn chỗ; `POST /gio-hang/ma-giam-gia` nhận `remove`, `replace`; checkout nhận `voucher_remove`, `voucher_replace`. Checkout giữ mã báo giá không nhận và hiện lý do (trước đây bỏ lặng lẽ). JSON giỏ: `voucher.codes[{code, discount}]`, `voucher.can_add`. `vani.cart.applyVoucher(code, replace?)`, `removeVoucher(code?)`.
+- `vani.promotion-rules` 0.5.6: `free_shipping` có `max_discount` (giảm tối đa).
+- `vani.coupon-code` 0.1.13: kiểu ưu đãi "Giảm phí giao" (`discount_type = shipping` → `free_shipping`, `max_discount`); ví có `replaces`; `requires` `vani.promotion-rules` ^0.5.6.
+
+**Plugin cần cập nhật:** headless/plugin so khớp `reason` nên xử lý `duplicate_type`; client đặt hàng xử lý `checkout.voucher_rejected` (bỏ mã qua `PUT /vouchers` rồi đặt lại) thay cho `meta.dropped_vouchers`. Trong repo: đã cập nhật.
+
 ## 0.5.193 — 2026-12-09 · Extension API 1.87.0
 
 Miễn phí giao theo ngưỡng chỉ còn một đường — khuyến mãi (đánh giá kiến trúc giá, điểm 3 — Owner duyệt):

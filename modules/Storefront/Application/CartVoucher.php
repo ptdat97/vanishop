@@ -11,12 +11,14 @@ use Modules\Checkout\Contracts\Checkout;
 use Modules\Checkout\Contracts\Data\CheckoutRequest;
 use Modules\Checkout\Contracts\Data\Totals;
 use Modules\Promotion\Contracts\Data\VoucherRejection;
+use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\MoneyFormatter;
 
 /**
  * Mã giảm giá của giỏ — một mô hình cho mọi kênh (ADR-044 §5): mã lưu trên giỏ (`Carts::setVoucherCodes`), Storefront API
- * `PUT /carts/{id}/vouchers` và ô mã của Blade cùng đi qua đây. Chỉ lưu mã đang dùng được; mã bị từ chối trả lý do. Checkout
- * tính trên mã của giỏ; mã hỏng sau đó bị bỏ khi đặt hàng. Xem trước mức giảm bằng báo giá checkout của các dòng đã chọn —
+ * `PUT /carts/{id}/vouchers` và ô mã của Blade cùng đi qua đây. Chỉ lưu mã đang dùng được; mã bị từ chối trả lý do. Mỗi giỏ tối
+ * đa một mã mỗi loại (giảm giá sản phẩm, giảm phí giao — 0.5.194, luật ở engine khuyến mãi). Checkout tính trên mã của giỏ;
+ * mã hỏng lúc đặt hàng bị từ chối (`checkout.voucher_rejected`). Xem trước mức giảm bằng báo giá checkout của các dòng đã chọn —
  * chưa có địa chỉ nên chưa tính phí giao.
  */
 final class CartVoucher
@@ -28,11 +30,33 @@ final class CartVoucher
     ) {}
 
     /**
-     * Mã đầu tiên của giỏ — Blade hiện một ô mã (SME).
+     * Mã đang gắn với giỏ (tối đa một mã mỗi loại — 0.5.194).
+     *
+     * @return list<string>
      */
-    public function code(CartKey $cart): ?string
+    public function codes(CartKey $cart): array
     {
-        return $this->carts->voucherCodes($cart)[0] ?? null;
+        return $this->carts->voucherCodes($cart);
+    }
+
+    /**
+     * Mã đang gắn kèm phần giảm của từng mã theo báo giá (giảm tiền hàng + giảm phí giao) — ô mã của Blade.
+     *
+     * @param  list<string>  $codes
+     * @return list<array{code: string, discount: array<string, mixed>}>
+     */
+    public function attached(array $codes, ?Totals $totals): array
+    {
+        return array_map(function (string $code) use ($totals): array {
+            $amount = 0;
+            foreach ($totals->promotions->applied ?? [] as $applied) {
+                if ($applied->voucherCode !== null && strcasecmp($applied->voucherCode, $code) === 0) {
+                    $amount += $applied->total->amount;
+                }
+            }
+
+            return ['code' => $code, 'discount' => $this->money->toArray(Money::of($amount, $totals->currencyCode ?? (string) config('vanishop.currency')))];
+        }, $codes);
     }
 
     /** Bỏ mã của giỏ; giỏ không có mã thì không ghi (đặt hàng với ô mã trống không dựng lại giỏ, §6b L95). */
@@ -59,14 +83,38 @@ final class CartVoucher
     }
 
     /**
-     * Ô mã của Blade: thay mã của giỏ bằng một mã. Trả lý do từ chối (null = đã áp dụng).
+     * Ô mã của Blade: **thêm** một mã vào giỏ (0.5.194) — mã cùng loại với mã đang gắn bị từ chối (`duplicate_type`), không tự
+     * thay. `$replace`: mã đang gắn mà khách chủ động đổi sang `$code` (nút "Đổi sang mã này"). Mã mới bị từ chối thì giỏ giữ
+     * nguyên. Trả lý do từ chối (null = đã áp dụng).
      */
-    public function apply(CartKey $cart, string $code): ?string
+    public function add(CartKey $cart, string $code, ?string $replace = null): ?string
     {
         $code = trim($code);
-        $rejection = self::find($this->applyCodes($cart, [$code])['rejected'], $code);
+        $current = $this->carts->voucherCodes($cart);
+        if ($replace === null && array_any($current, fn (string $attached): bool => strcasecmp($attached, $code) === 0)) {
+            return null;
+        }
+        $kept = array_values(array_filter($current, fn (string $attached): bool => strcasecmp($attached, $code) !== 0
+            && ($replace === null || strcasecmp($attached, $replace) !== 0)));
+        $codes = [...$kept, $code];
+        $rejected = $this->totals($cart, $codes)->rejectedVouchers;
+        $rejection = self::find($rejected, $code);
+        if ($rejection !== null) {
+            return self::describe($rejection);
+        }
+        $this->carts->setVoucherCodes($cart, array_values(array_filter($codes, fn (string $kept): bool => self::find($rejected, $kept) === null)));
 
-        return $rejection === null ? null : self::describe($rejection);
+        return null;
+    }
+
+    /** Bỏ một mã của giỏ (Blade). */
+    public function remove(CartKey $cart, string $code): void
+    {
+        $current = $this->carts->voucherCodes($cart);
+        $kept = array_values(array_filter($current, fn (string $attached): bool => strcasecmp($attached, trim($code)) !== 0));
+        if ($kept !== $current) {
+            $this->carts->setVoucherCodes($cart, $kept);
+        }
     }
 
     /**

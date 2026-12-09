@@ -4,6 +4,7 @@
 
 return [
     'flows' => [
+        'check_vouchers' => 'Cart codes still valid for the cart, address and shipping method (otherwise: checkout.voucher_rejected)',
         'check_expected_total' => 'Compare expected_total with the computed total (mismatch: checkout.totals_changed)',
         'claim_idempotency' => 'Claim the Idempotency-Key (duplicate: replay stored response)',
         'close_cart' => 'Mark cart lines ordered, store idempotent response, commit',

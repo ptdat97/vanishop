@@ -13,6 +13,7 @@ return [
         'label' => 'Free shipping',
         'shipping_methods' => 'shipping_methods requires a list of shipping method codes.',
         'max_shipping_fee' => 'max_shipping_fee must be a positive integer.',
+        'max_discount' => 'max_discount (maximum discount) must be a positive integer.',
     ],
     'customer_has_tags_rule' => [
         'customer_has_tag' => 'Customer has tag',

@@ -3,6 +3,7 @@
 return [
     'admin_order_created' => 'Order created. Review it, then confirm.',
     'invalid' => 'The order details are not valid.',
+    'voucher_rejected' => 'Discount code :codes can no longer be used for this order. Remove it and place the order again.',
     'totals_changed' => 'The order total has changed (price, promotion or shipping). Please review and confirm.',
     'cart_not_ready' => 'Some items in the cart are out of stock or unavailable. Please update the cart.',
     'name_required' => 'Please enter the recipient name.',

@@ -12,8 +12,10 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Illuminate\Support\ViewErrorBag;
+use Modules\Cart\Contracts\Data\CartKey;
 use Modules\Checkout\Contracts\Checkout;
 use Modules\Checkout\Contracts\CheckoutRejected;
+use Modules\Checkout\Contracts\Data\Totals;
 use Modules\Customer\Contracts\CustomerSessions;
 use Modules\Payment\Contracts\Data\PaymentInitiation;
 use Modules\Shared\Context\ReadOnlyRequest;
@@ -51,16 +53,16 @@ final class CheckoutController
         }
 
         $old = (array) $request->old();
-        // Mã của giỏ (ADR-044): mã hỏng tự bỏ khỏi giỏ, không phải lỗi. Mã khách vừa gõ ở đây đã được áp vào giỏ khi gửi form
-        // (store); bị từ chối thì một dòng nhắc nhẹ kèm lý do (flash `voucher_notice`).
-        $voucherCode = $this->voucher->preview($key)['code'] ?? '';
+        // Mã của giỏ (ADR-044): mã khách vừa gõ đã được thêm vào giỏ khi gửi form (store); bị từ chối thì một dòng nhắc kèm lý do
+        // (flash `voucher_notice`). Mã đã gắn mà báo giá không nhận **không** tự bỏ (0.5.194): ô mã hiện lý do, khách tự bỏ.
         $customer = $request->attributes->get(CustomerSessions::REQUEST_ATTRIBUTE);
         $errors = $request->session()->get('errors');
         $form = $this->form->for($old, $customer === null ? null : (int) $customer->id, $errors instanceof ViewErrorBag ? $errors->getBag('default') : null);
         // Báo giá theo đúng giá trị đang hiện trên form (cả địa chỉ điền sẵn): phí giao của hãng có thể theo địa chỉ.
         $checkoutQuote = $this->checkout->quote(CheckoutRequestForm::build(Arr::undot($form['values']), $key, (string) $request->attributes->get(ResolveStorefrontContext::SOURCE_ATTRIBUTE, 'web')));
         $quote = $this->presenter->quote($checkoutQuote);
-        $voucherNotice = $request->session()->get('voucher_notice') ?? $this->customerLimitNotice($quote['rejected_vouchers']);
+        $voucherNotice = $request->session()->get('voucher_notice');
+        $vouchers = $this->voucherBox($key, $checkoutQuote->totals, $quote['rejected_vouchers']);
         $quote['rejected_vouchers'] = [];
 
         $directory = $this->addresses->directory();
@@ -70,7 +72,7 @@ final class CheckoutController
             'quote' => $quote,
             // Giá trị từng ô (lần gửi trước, hoặc điền sẵn từ tài khoản), sổ địa chỉ, tóm tắt lỗi — CheckoutForm.
             'form' => $form,
-            'voucherCode' => $voucherCode,
+            'vouchers' => $vouchers,
             'voucherNotice' => $voucherNotice,
             'idempotencyKey' => (string) Str::ulid(),
             // Có danh mục địa giới (plugin): chọn tỉnh/phường; không có: nhập tự do.
@@ -91,15 +93,16 @@ final class CheckoutController
                     return redirect()->to(LocalizedUrls::route('storefront.checkout'))->withInput();
                 }
                 $key = $this->cart->key();
-                $quote = $this->presenter->quote($this->checkout->quote($request->toCheckoutRequest($key)));
-                $voucherNotice = $this->customerLimitNotice($quote['rejected_vouchers']);
+                $checkoutQuote = $this->checkout->quote($request->toCheckoutRequest($key));
+                $quote = $this->presenter->quote($checkoutQuote);
+                $vouchers = $this->voucherBox($key, $checkoutQuote->totals, $quote['rejected_vouchers']);
                 $quote['rejected_vouchers'] = [];
 
                 return response()->view('theme::partials.checkout-quote', [
                     'quote' => $quote,
                     'values' => Arr::dot($data),
-                    'voucherCode' => $this->voucher->code($key) ?? '',
-                    'voucherNotice' => $voucherNotice,
+                    'vouchers' => $vouchers,
+                    'voucherNotice' => null,
                 ])->header('Cache-Control', 'private, no-store');
             });
         }
@@ -109,17 +112,21 @@ final class CheckoutController
             return redirect()->to(LocalizedUrls::route('storefront.checkout'))->withInput();
         }
 
-        // Ô mã giảm giá ghi vào giỏ như ô mã ở trang giỏ (một mô hình, ADR-044). Mã không dùng được không lưu: "Áp dụng" →
-        // nhắc nhẹ; "Đặt hàng" → đơn đặt không kèm mã (Checkout bỏ mã hỏng cho mọi kênh, §6).
-        $typed = trim((string) ($data['voucher_code'] ?? ''));
-        $notice = null;
-        if ($typed === '') {
-            $this->voucher->forget($this->cart->key());
-        } elseif (strcasecmp($typed, (string) $this->voucher->code($this->cart->key())) !== 0) {
-            $notice = $this->voucher->apply($this->cart->key(), $typed);
+        // Ô mã ghi vào giỏ như ô mã ở trang giỏ (một mô hình, ADR-044; 0.5.194: thêm mã, tối đa một mã mỗi loại). "Bỏ mã" bỏ một
+        // mã rồi tính lại. Mã gõ vào không dùng được thì không gắn (như `PUT /vouchers`): "Áp dụng" → nhắc kèm lý do; "Đặt hàng"
+        // → đơn đặt không kèm mã đó. Mã **đã gắn** mà không còn dùng được → Checkout từ chối đặt (`checkout.voucher_rejected`).
+        $key = $this->cart->key();
+        $removing = trim((string) ($data['voucher_remove'] ?? ''));
+        if ($removing !== '') {
+            $this->voucher->remove($key, $removing);
+
+            return redirect()->to(LocalizedUrls::route('storefront.checkout'))->withInput($request->except('voucher_code', 'voucher_remove'));
         }
+        $typed = trim((string) ($data['voucher_code'] ?? ''));
+        $replacing = trim((string) ($data['voucher_replace'] ?? ''));
+        $notice = $typed === '' ? null : $this->voucher->add($key, $typed, $replacing === '' ? null : $replacing);
         if ($request->input('action') === 'quote') {
-            return redirect()->to(LocalizedUrls::route('storefront.checkout'))->withInput($request->except('voucher_code'))->with('voucher_notice', $notice);
+            return redirect()->to(LocalizedUrls::route('storefront.checkout'))->withInput($request->except('voucher_code', 'voucher_replace'))->with('voucher_notice', $notice);
         }
 
         try {
@@ -144,10 +151,20 @@ final class CheckoutController
         return redirect()->to(LocalizedUrls::route('storefront.order', $order['id']));
     }
 
-    /** @param list<array{code: string, reason: string, message: string}> $rejections */
-    private function customerLimitNotice(array $rejections): ?string
+    /**
+     * Ô mã của checkout: mã đang gắn kèm phần giảm, và lý do với mã đang gắn mà báo giá hiện tại (địa chỉ, phương thức giao)
+     * không nhận — khách bỏ mã trước khi đặt (đặt hàng sẽ bị từ chối `checkout.voucher_rejected`, 0.5.194).
+     *
+     * @param  list<array{code: string, reason: string, message: string}>  $rejections
+     * @return array{codes: list<array{code: string, discount: array<string, mixed>, message: ?string}>, can_add: bool}
+     */
+    private function voucherBox(CartKey $key, Totals $totals, array $rejections): array
     {
-        return collect($rejections)->firstWhere('reason', 'customer_limit')['message'] ?? null;
+        $messages = array_column($rejections, 'message', 'code');
+        $codes = array_map(fn (array $attached): array => [...$attached, 'message' => $messages[$attached['code']] ?? null],
+            $this->voucher->attached($this->voucher->codes($key), $totals));
+
+        return ['codes' => $codes, 'can_add' => count($codes) < 2];
     }
 
     /**
@@ -157,6 +174,13 @@ final class CheckoutController
      */
     private function errors(CheckoutRejected $exception): array
     {
+        if ($exception->errorCode() === 'checkout.voucher_rejected') {
+            // Mã của giỏ không còn dùng được (0.5.194): lý do từng mã ở ô mã giảm giá.
+            return ['voucher_code' => implode(' ', array_map(
+                fn (array $voucher): string => $voucher['hint'] ?? CartVoucher::message((string) $voucher['reason'], (string) $voucher['code']),
+                (array) ($exception->details()['vouchers'] ?? []),
+            ))];
+        }
         $errors = [];
         foreach ((array) ($exception->details()['issues'] ?? []) as $issue) {
             $field = $issue['field'] ?? null;

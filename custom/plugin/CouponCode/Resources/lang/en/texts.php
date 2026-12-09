@@ -20,6 +20,8 @@ return [
     'offer' => [
         'percent' => ':percent% off',
         'amount' => ':amount off',
+        'free_shipping' => 'Free shipping',
+        'shipping' => 'Up to :amount off shipping',
         'max_discount' => 'Up to :amount',
         'min_subtotal' => 'Orders from :amount',
         'scope_products' => 'Selected products only',
@@ -37,6 +39,8 @@ return [
         'title' => 'Coupons for you',
         'best' => 'Use the best coupon',
         'use' => 'Use',
+        'switch' => 'Switch to this code',
+        'switch_hint' => 'Replaces code :code (one code of each type per order).',
         'applied' => 'Applied',
         'personal' => 'Personal',
         'not_applicable' => 'Not valid for the items in your cart yet.',
@@ -48,6 +52,8 @@ return [
             'not_applicable' => 'Not valid for the items in your cart yet.',
             'customer_limit' => 'You have used up this code.',
             'not_owner' => 'This code belongs to another account.',
+            'not_combinable' => 'Cannot be combined with the current offer.',
+            'duplicate_type' => 'Your order already has a code of this type.',
         ],
     ],
     'pdp' => [

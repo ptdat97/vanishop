@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'voucher_optional_hint' => 'Đơn vẫn đặt được, không kèm mã.',
     'marketing_email' => 'Nhận ưu đãi và tin mới qua email (cần nhập email).',
     'order_summary' => 'Đơn hàng của bạn',
     'quote_updating' => 'Đang cập nhật tổng tiền.',
@@ -25,7 +26,6 @@ return [
     'subtotal' => 'Tạm tính',
     'tax_included_amount' => 'Đã gồm thuế :amount',
     'total' => 'Tổng',
-    'voucher_optional_hint' => 'Đơn vẫn đặt được, không kèm mã.',
     'contact' => 'Liên hệ',
     'shipping_method' => 'Phương thức vận chuyển',
     'payment' => 'Thanh toán',

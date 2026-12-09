@@ -3,6 +3,7 @@
 return [
     'admin_order_created' => 'Đã tạo đơn. Kiểm tra lại rồi xác nhận đơn.',
     'invalid' => 'Thông tin đặt hàng chưa hợp lệ.',
+    'voucher_rejected' => 'Mã giảm giá :codes không còn dùng được cho đơn này. Bỏ mã rồi đặt lại.',
     'totals_changed' => 'Tổng tiền đơn hàng đã thay đổi (giá, khuyến mãi hoặc phí giao). Vui lòng xem lại và xác nhận.',
     'cart_not_ready' => 'Giỏ hàng có sản phẩm hết hàng hoặc ngừng bán. Vui lòng cập nhật giỏ.',
     'name_required' => 'Vui lòng nhập họ tên người nhận.',

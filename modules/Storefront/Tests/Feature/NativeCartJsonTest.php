@@ -176,7 +176,7 @@ it('bỏ chọn hết ở trang giỏ: nút Thanh toán (giỏ mini, trang giỏ
     expect($this->getJson('/gio-hang')->json('html'))->toContain('href="'.url('/thanh-toan').'"')->not->toContain('data-cart-checkout-form');
 });
 
-it('mã giảm giá không áp dụng được không bị giữ (0.3.104): giỏ tự bỏ mã hết hợp lệ; checkout không điền lại, không chặn đặt hàng', function () {
+it('mã giảm giá hết hợp lệ: giỏ tự bỏ (0.3.104); checkout giữ mã kèm lý do, đặt hàng bị chặn tới khi khách bỏ mã (0.5.194); mã gõ sai không gắn', function () {
     C::promotion(['name' => 'Giảm 10%'], ['GIAM10' => null]);
     $this->postJson('/gio-hang', ['variant_id' => $this->s->id, 'quantity' => 2])->assertOk();
     $this->postJson('/gio-hang/ma-giam-gia', ['code' => 'GIAM10'])->assertOk();
@@ -185,17 +185,21 @@ it('mã giảm giá không áp dụng được không bị giữ (0.3.104): gi�
     DB::table('vouchers')->where('code', 'GIAM10')->update(['status' => 'disabled']);
     $this->getJson('/gio-hang')->assertOk()->assertJsonPath('voucher', null);
     $this->postJson('/gio-hang/ma-giam-gia', ['code' => 'GIAM10'])->assertUnprocessable();
-    // Mã đã lưu trên giỏ rồi mới hết hiệu lực: checkout không điền lại, bỏ khỏi giỏ, không báo lỗi.
+    // Mã đã lưu trên giỏ rồi mới hết hiệu lực: checkout giữ mã, hiện lý do; đặt hàng bị từ chối; khách bấm "Bỏ mã".
     DB::table('carts')->update(['voucher_codes' => json_encode(['GIAM10'])]);
-    $this->get('/thanh-toan')->assertOk()->assertDontSee('value="GIAM10"', false)->assertDontSee('data-voucher-notice', false)->assertDontSee('không áp dụng được');
-    expect(DB::table('carts')->value('voucher_codes'))->toBeNull();
+    $this->get('/thanh-toan')->assertOk()->assertSee('data-checkout-voucher="GIAM10"', false)->assertSee('Mã GIAM10 chưa được kích hoạt.');
 
-    // Khách tự gõ mã sai rồi "Áp dụng": nhắc nhẹ kèm lý do, ô để trống.
     $form = [
         'contact' => ['full_name' => 'Nguyễn Thị Lan', 'phone' => '0912345678', 'email' => 'lan@example.com'],
         'shipping_address' => ['province_code' => '29', 'ward_code' => '70101065', 'street_line' => '12 Lê Lợi'],
         'shipping_method' => 'standard', 'payment_method' => 'cod', 'expected_total' => 630_000, 'idempotency_key' => 'voucher-dropped-01',
     ];
+    $this->post('/thanh-toan', $form)->assertSessionHasErrors(['voucher_code' => 'Mã GIAM10 chưa được kích hoạt.']);
+    expect(Order::query()->withoutGlobalScopes()->count())->toBe(0);
+    $this->post('/thanh-toan', [...$form, 'voucher_remove' => 'GIAM10'])->assertRedirect('/thanh-toan');
+    expect(DB::table('carts')->value('voucher_codes'))->toBeNull();
+
+    // Khách tự gõ mã sai rồi "Áp dụng": nhắc nhẹ kèm lý do, ô để trống.
     $this->post('/thanh-toan', [...$form, 'voucher_code' => 'MM', 'action' => 'quote'])->assertRedirect('/thanh-toan');
     $this->get('/thanh-toan')->assertOk()->assertSee('data-voucher-notice', false)->assertSee('Mã MM không tồn tại. Đơn vẫn đặt được, không kèm mã.')
         ->assertDontSee('value="MM"', false);

@@ -15,7 +15,7 @@ interface Row {
     name: string;
     code: string | null;
     kind: 'shared' | 'template';
-    offer: { percent?: number; max?: number | null; amount?: number };
+    offer: { percent?: number; max?: number | null; amount?: number; shipping?: boolean };
     min_subtotal: number | null;
     used: number;
     discount_total: number;
@@ -56,7 +56,11 @@ const columns = computed(() => [
                 <div class="text-xs text-slate-400">{{ row.period.join(' → ') }}</div>
             </template>
             <template #cell-offer="{ row }">
-                <span v-if="row.offer.percent !== undefined">{{ t('vani-coupon-code::admin.index.percent', { percent: row.offer.percent }) }}<template v-if="row.offer.max"> · {{ t('vani-coupon-code::admin.index.max') }} <MoneyText :amount="row.offer.max" /></template></span>
+                <span v-if="row.offer.shipping">
+                    <template v-if="row.offer.max">{{ t('vani-coupon-code::admin.index.shipping') }} <MoneyText :amount="row.offer.max" /></template>
+                    <template v-else>{{ t('vani-coupon-code::admin.index.free_shipping') }}</template>
+                </span>
+                <span v-else-if="row.offer.percent !== undefined">{{ t('vani-coupon-code::admin.index.percent', { percent: row.offer.percent }) }}<template v-if="row.offer.max"> · {{ t('vani-coupon-code::admin.index.max') }} <MoneyText :amount="row.offer.max" /></template></span>
                 <span v-else>{{ t('vani-coupon-code::admin.index.amount') }} <MoneyText :amount="row.offer.amount ?? 0" /></span>
                 <div v-if="row.min_subtotal" class="text-xs text-slate-500">{{ t('vani-coupon-code::admin.index.min_subtotal') }} <MoneyText :amount="row.min_subtotal" /></div>
             </template>

@@ -16,6 +16,9 @@ final class CouponTerms
 
     public const int MAX_PERCENT = 90;
 
+    /** Kiểu giảm phí giao (0.1.13): action `free_shipping` — mã loại `shipping_discount` của Core (0.5.194). */
+    public const string SHIPPING = 'shipping';
+
     /** Phạm vi → rule của `vani.promotion-rules` và khoá cấu hình. */
     private const array SCOPE_RULES = [
         'products' => ['in_products', 'product_ids'],
@@ -26,7 +29,11 @@ final class CouponTerms
 
     public static function actionType(Coupon $coupon): string
     {
-        return $coupon->discount_type === 'percent' ? 'percent_off' : 'amount_off';
+        return match ($coupon->discount_type) {
+            'percent' => 'percent_off',
+            self::SHIPPING => 'free_shipping',
+            default => 'amount_off',
+        };
     }
 
     /**
@@ -34,6 +41,9 @@ final class CouponTerms
      */
     public static function actionConfig(Coupon $coupon): array
     {
+        if ($coupon->discount_type === self::SHIPPING) {
+            return $coupon->max_discount === null ? [] : ['max_discount' => $coupon->max_discount];
+        }
         if ($coupon->discount_type !== 'percent') {
             return ['amount' => $coupon->discount_value];
         }

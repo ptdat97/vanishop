@@ -56,7 +56,11 @@ final class CouponController
                 'name' => $coupon->name,
                 'code' => $coupon->kind === Coupon::KIND_SHARED ? $coupon->code : null,
                 'kind' => $coupon->kind,
-                'offer' => $coupon->discount_type === 'percent' ? ['percent' => $coupon->discount_value, 'max' => $coupon->max_discount] : ['amount' => $coupon->discount_value],
+                'offer' => match ($coupon->discount_type) {
+                    'percent' => ['percent' => $coupon->discount_value, 'max' => $coupon->max_discount],
+                    CouponTerms::SHIPPING => ['shipping' => true, 'max' => $coupon->max_discount],
+                    default => ['amount' => $coupon->discount_value],
+                },
                 'min_subtotal' => $coupon->min_subtotal,
                 'min_subtotal_basis' => $coupon->min_subtotal_basis,
                 'used' => $usage[$coupon->id]->usageCount ?? 0,
@@ -271,14 +275,16 @@ final class CouponController
     {
         $kind = $coupon->kind ?? (string) $request->input('kind');
         $percent = $request->input('discount_type') === 'percent';
+        // Mã giảm phí giao (0.1.13, Core 0.5.194): giảm tối đa `max_discount`, để trống = miễn phí toàn bộ phí giao.
+        $shipping = $request->input('discount_type') === CouponTerms::SHIPPING;
         $data = $request->validate([
             'kind' => [$coupon === null ? 'required' : 'prohibited', Rule::in([Coupon::KIND_SHARED, Coupon::KIND_TEMPLATE])],
             'code' => [$coupon === null && $kind === Coupon::KIND_SHARED ? 'required' : 'prohibited', 'nullable', 'string', 'max:32', 'regex:/^[A-Za-z0-9-]+$/'],
             'prefix' => [$kind === Coupon::KIND_TEMPLATE ? 'required' : 'nullable', 'string', 'max:12', 'regex:/^[A-Za-z0-9-]+$/'],
             'name' => ['required', 'string', 'max:120'],
             'description' => RichText::rules(300),
-            'discount_type' => ['required', Rule::in(['percent', 'amount'])],
-            'discount_value' => ['required', 'integer', 'min:1', $percent ? 'max:'.CouponTerms::MAX_PERCENT : 'max:1000000000'],
+            'discount_type' => ['required', Rule::in(['percent', 'amount', CouponTerms::SHIPPING])],
+            'discount_value' => $shipping ? ['nullable', 'integer', 'min:0'] : ['required', 'integer', 'min:1', $percent ? 'max:'.CouponTerms::MAX_PERCENT : 'max:1000000000'],
             'max_discount' => ['nullable', 'integer', 'min:1'],
             'min_subtotal' => ['nullable', 'integer', 'min:1'],
             'min_subtotal_basis' => ['nullable', 'in:after_discount,before_discount'],

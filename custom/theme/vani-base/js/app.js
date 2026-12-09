@@ -32,7 +32,7 @@ const t = (key, replace = {}) => Object.entries(replace).reduce((text, [name, va
  * Gọi chính các route web của storefront với `Accept: application/json` (cùng phiên, validation, throttle như form). URL theo ngôn ngữ trang lấy từ `script[data-vani-urls]`. Lỗi: Error có `status`, `errors` (theo trường),
  * `code`. Theme con / plugin dùng lại:
  *   vani.cart.get() · add(variantId, quantity, options) · addItems([{variant_id, quantity}]) · update(lineId, quantity) · remove(lineId) · select(lineIds)
- *   vani.cart.applyVoucher(code) · removeVoucher() · open(state?) · close()
+ *   vani.cart.applyVoucher(code, replace?) · removeVoucher(code?) · open(state?) · close()   (0.5.194: tối đa một mã mỗi loại)
  *   vani.auth.login(email, password) · logout()
  *   vani.search.suggest(q) · listing(url)        vani.request(method, url, data, { as, signal, timeout, headers, keepalive, redirect, csrf })
  * Sự kiện: `vani:session` (có thể nhiều lần), `vani:cart` (detail = trạng thái giỏ), `vani:cart-updated` (mỗi thay đổi đúng một

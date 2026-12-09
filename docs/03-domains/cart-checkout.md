@@ -58,7 +58,7 @@ Báo giá và đặt đơn dùng chung `TotalsPipeline`. Xem thứ tự từ mã
 3. **Vận chuyển**: lựa chọn từ carrier đang bật + filter `vani.checkout.shipping_options`.
 4. **Thanh toán**: danh sách `PaymentGateway` có `isAvailable()` + filter `vani.checkout.payment_methods`.
 5. **Trường bổ sung** từ `checkoutFields()` (ví dụ xuất hoá đơn công ty).
-6. **Voucher**.
+6. **Voucher** (mã lưu trên giỏ): tối đa một mã giảm giá sản phẩm (`product_discount`) và một mã giảm phí giao (`shipping_discount`) — mã cùng loại thứ hai bị từ chối `duplicate_type`, không tự thay (khách chủ động "Đổi sang mã này"). Báo giá xác thực lại mã mỗi lần giỏ, địa chỉ, phương thức giao đổi; đặt hàng với mã không còn dùng được → `422 checkout.voucher_rejected` (0.5.194). Giá tự động (flash sale, giá đặc biệt, khuyến mãi không cần mã) không tính vào giới hạn mã.
 7. Đặt hàng → `PlaceOrder`.
 
 Validation: `CheckoutValidator` (core: giá, tồn, địa chỉ) + hook `vani.checkout.before_validate` / `vani.checkout.after_validate` (plugin: chống bom hàng, quy tắc riêng của cửa hàng).
@@ -106,7 +106,7 @@ final class PlaceOrder
 |---|---|
 | Giỏ có dòng thiếu hàng/ngừng bán (thấy ngay khi tính) | `422 checkout.invalid`, issue `cart_not_ready` |
 | Hết hàng do tranh chấp lúc giữ hàng | Rollback, `409 inventory.insufficient_stock` kèm `variant_id` |
-| Voucher không áp được (hết lượt, hết hạn…) lúc tính lại | Rollback, `422 checkout.voucher_invalid` kèm lý do |
+| Mã của giỏ không áp được (hết lượt, hết hạn, đổi địa chỉ/phương thức giao, trùng loại…) lúc tính lại | Rollback, `422 checkout.voucher_rejected`, `details.vouchers[{code, reason, hint}]`; không tự bỏ mã — khách bỏ mã rồi đặt lại (0.5.194) |
 | Giá/KM thay đổi so với lúc xem | Rollback, `409 checkout.totals_changed` kèm tổng mới để khách xác nhận lại |
 | Voucher hết lượt do tranh chấp lúc ghi nhận | Rollback, `409 promotion.voucher_exhausted` (`promotion.limit_reached` nếu hết lượt/ngân sách khuyến mãi) |
 | Cổng thanh toán lỗi khi `initiate` (sau commit) | Đơn vẫn tồn tại ở `pending`/`unpaid`; khách thử lại hoặc chọn phương thức khác; reservation hết hạn theo TTL |

@@ -293,3 +293,28 @@ it('trang giỏ có ví mã: giỏ, khuyến mãi đang bật, voucher mỗi th�
         ->and($count('/from "promotion_rules"/'))->toBe(1)
         ->and($count('/from "vouchers"/'))->toBe(1);
 });
+
+it('mã giảm phí giao (0.1.13, Core 0.5.194): action free_shipping giảm tối đa; đi cùng một mã sản phẩm, mã phí giao thứ hai bị từ chối; ví có "Đổi sang mã này"', function () {
+    config(['vani.shipping-flat-rate.fee' => 30_000]);
+    manageCoupons($this);
+    $this->post($this->base, couponPayload(['code' => 'GIAM10', 'max_discount' => null]))->assertSessionHasNoErrors();
+    $this->post($this->base, couponPayload(['code' => 'FREESHIP', 'name' => 'Miễn phí giao', 'discount_type' => 'shipping', 'discount_value' => null, 'max_discount' => null]))->assertSessionHasNoErrors();
+    $this->post($this->base, couponPayload(['code' => 'SHIP15K', 'name' => 'Giảm 15k phí giao', 'discount_type' => 'shipping', 'discount_value' => null, 'max_discount' => 15_000]))->assertSessionHasNoErrors();
+
+    $ship = Coupon::query()->where('code', 'SHIP15K')->sole();
+    expect($ship->discount_value)->toBe(0)
+        ->and(Promotion::query()->findOrFail($ship->promotion_id)->only(['action_type', 'action_config']))->toBe(['action_type' => 'free_shipping', 'action_config' => ['max_discount' => 15_000]]);
+    $this->get($this->base)->assertOk();
+
+    [$cart, $headers] = apiCart($this, $this->s->id); // 300.000đ
+    $this->putJson("/api/storefront/v1/carts/{$cart}/vouchers", ['voucher_codes' => ['GIAM10', 'SHIP15K', 'FREESHIP']], $headers)->assertOk()
+        ->assertJsonPath('data.voucher_codes', ['GIAM10', 'SHIP15K'])
+        ->assertJsonPath('meta.rejected_vouchers', [['code' => 'FREESHIP', 'reason' => 'duplicate_type', 'message' => 'Đơn đã có mã cùng loại với mã FREESHIP (mỗi đơn dùng tối đa một mã giảm giá sản phẩm và một mã giảm phí giao). Bỏ mã đang dùng trước nếu muốn đổi sang mã này.']]);
+    $this->postJson("/api/storefront/v1/checkout/{$cart}/quote", Checkout::orderPayload(), $headers)->assertOk()
+        ->assertJsonPath('data.shipping_fee.amount', 15_000)
+        ->assertJsonPath('data.total.amount', 300_000 - 30_000 + 15_000);
+
+    $wallet = collect($this->getJson("/api/storefront/v1/x/vani-coupon-code/carts/{$cart}/wallet", $headers)->assertOk()->json('data'))->keyBy('code');
+    expect($wallet['FREESHIP'])->toMatchArray(['applicable' => true, 'applied' => false, 'replaces' => 'SHIP15K', 'title' => 'Miễn phí giao hàng'])
+        ->and($wallet['SHIP15K'])->toMatchArray(['applied' => true, 'replaces' => null, 'title' => 'Giảm phí giao đến 15.000 ₫']);
+});

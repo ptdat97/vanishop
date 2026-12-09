@@ -1,8 +1,9 @@
 /*
  * vani.coupon-code: nút "Dùng" / "Chọn mã tốt nhất" của ví voucher và nút "Sao chép mã". Gắn một lần cho cả trang (event
  * delegation): vùng ví được dựng lại khi giỏ đổi (page_html) thì nút mới vẫn chạy.
- *  - Trang checkout: điền mã vào ô mã của Core rồi bấm "Áp dụng" (tính lại báo giá như khách tự nhập).
- *  - Trang giỏ: window.vani.cart.applyVoucher(code) — Core lưu mã và dựng lại trang giỏ.
+ *  - Trang checkout: điền mã vào ô mã của Core rồi bấm "Áp dụng" (tính lại báo giá như khách tự nhập); "Đổi sang mã này"
+ *    thêm trường `voucher_replace`.
+ *  - Trang giỏ: window.vani.cart.applyVoucher(code, replace) — Core lưu mã và dựng lại trang giỏ.
  */
 (() => {
     if (window.vaniCouponCode) {
@@ -17,16 +18,23 @@
         if (use) {
             event.preventDefault();
             const code = use.dataset.vaniCouponUse;
+            // Mã cùng loại với mã đang gắn (Core 0.5.194): "Đổi sang mã này" gửi kèm mã bị thay.
+            const replace = use.dataset.vaniCouponReplace || null;
             const checkoutInput = document.getElementById('voucher_code');
             const quote = checkoutInput?.form?.querySelector('button[name="action"][value="quote"]');
             if (checkoutInput && quote) {
                 checkoutInput.value = code;
+                if (replace) {
+                    const field = document.createElement('input');
+                    Object.assign(field, { type: 'hidden', name: 'voucher_replace', value: replace });
+                    checkoutInput.form.append(field);
+                }
                 quote.click();
                 return;
             }
             use.disabled = true;
             window.vani?.cart
-                ?.applyVoucher(code)
+                ?.applyVoucher(code, replace)
                 .catch((error) => toast(error.errors?.code?.[0] ?? error.message, 'error'))
                 .finally(() => {
                     use.disabled = false;

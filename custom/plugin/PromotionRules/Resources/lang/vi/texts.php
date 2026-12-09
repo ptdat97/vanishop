@@ -13,6 +13,7 @@ return [
         'label' => 'Miễn phí vận chuyển',
         'shipping_methods' => 'shipping_methods cần danh sách mã phương thức giao hàng.',
         'max_shipping_fee' => 'max_shipping_fee phải là số nguyên dương.',
+        'max_discount' => 'max_discount (giảm tối đa) phải là số nguyên dương.',
     ],
     'customer_has_tags_rule' => [
         'customer_has_tag' => 'Khách có tag',

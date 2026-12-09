@@ -22,6 +22,8 @@ return [
     'issue_price_changed' => 'The price changed since it was added.',
     'voucher_applied' => 'Code :code applied.',
     'voucher_removed' => 'Discount code removed.',
+    'voucher_code_removed' => 'Code :code removed.',
+    'voucher_switched' => 'Switched code :from to :code.',
     'voucher_rejections' => [
         'not_found' => 'Code :code does not exist.',
         'expired' => 'Code :code has expired.',
@@ -31,6 +33,7 @@ return [
         'customer_limit' => 'You have used up your uses of code :code.',
         'not_owner' => 'Code :code belongs to another account — sign in with the account that received it.',
         'not_combinable' => 'Code :code cannot be combined with the offers already applied; your cart keeps the better deal.',
+        'duplicate_type' => 'Your order already has a code of the same type as :code (one product discount code and one shipping discount code per order). Remove the current code first to switch to this one.',
     ],
     'cart_updated' => 'Cart updated.',
     'cart_line_removed' => 'Item removed from cart.',

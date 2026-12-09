@@ -82,11 +82,10 @@ final class PromotionEvaluator implements PromotionEngine
 
         [$subtotals, $references, $discounted] = $this->lineAmounts($context);
 
+        // Khuyến mãi tiền hàng đã chốt ở bước trước giữ nguyên. "Không dùng chung" chỉ chặn trong cùng loại (0.5.194): ưu đãi
+        // tiền hàng độc quyền không chặn ưu đãi phí giao và ngược lại — `$appliedHere` là phần áp trong bước này.
         $applied = $merchandise->applied ?? [];
-        $previousIds = array_fill_keys(array_map(fn (AppliedPromotion $promotion): int => $promotion->promotionId, $applied), true);
-        if ($merchandise !== null && $candidates->contains(fn (Promotion $promotion): bool => isset($previousIds[$promotion->id]) && $promotion->stacking === Stacking::Exclusive)) {
-            return $merchandise;
-        }
+        $appliedHere = 0;
 
         $shippingRemaining = $shipping?->fee;
         /** @var array<int, array{type: string, config: array<string, mixed>, candidates: Eligibility, context?: PromotionContext}> $failures */
@@ -99,7 +98,7 @@ final class PromotionEvaluator implements PromotionEngine
             if ($action === null || ($action instanceof ShippingPromotionAction) !== ($shipping !== null)) {
                 continue;
             }
-            if ($stopped || ($promotion->stacking === Stacking::Exclusive && $applied !== [])) {
+            if ($stopped || ($promotion->stacking === Stacking::Exclusive && $appliedHere > 0)) {
                 $blocked[$promotion->id] = $promotion;
 
                 continue;
@@ -144,6 +143,7 @@ final class PromotionEvaluator implements PromotionEngine
                 $action instanceof ContextualPromotionAction || $action instanceof OrderPromotionAction ? $config : null,
                 $shippingDiscount,
             );
+            $appliedHere++;
 
             if ($promotion->stacking === Stacking::Exclusive) {
                 $stopped = true;
@@ -321,8 +321,11 @@ final class PromotionEvaluator implements PromotionEngine
         $found = $this->readOnly->rememberMany(self::MEMO.'voucher:', array_values(array_unique([...$codes, ...$lookahead])),
             fn (array $missing): array => Voucher::query()->with('promotion')->whereIn('code', $missing)->get()->keyBy('code')->all());
         $vouchers = collect(array_filter(array_intersect_key($found, array_flip($codes))));
+        $actions = $this->registry->actions();
         $byPromotion = [];
         $rejected = [];
+        /** @var array<string, true> $types loại mã đã giữ chỗ — mỗi đơn tối đa một mã mỗi loại (0.5.194) */
+        $types = [];
 
         foreach ($codes as $code) {
             $voucher = $vouchers->get($code);
@@ -336,17 +339,27 @@ final class PromotionEvaluator implements PromotionEngine
                 ($voucher->usage_limit !== null && $voucher->used_count >= $voucher->usage_limit) || $this->exhausted($promotion) => 'exhausted',
                 $this->customerExhausted($promotion, $customerUsed) => 'customer_limit',
                 isset($byPromotion[$promotion->id]) => 'not_applicable', // một voucher cho mỗi khuyến mãi
+                isset($types[self::voucherType($actions[$promotion->action_type] ?? null)]) => VoucherRejection::DUPLICATE_TYPE,
                 default => null,
             };
 
             if ($reason === null) {
                 $byPromotion[$promotion->id] = $voucher;
+                $types[self::voucherType($actions[$promotion->action_type] ?? null)] = true;
             } else {
                 $rejected[] = new VoucherRejection($code, $reason);
             }
         }
 
         return [$byPromotion, $rejected];
+    }
+
+    /**
+     * Loại mã theo action của khuyến mãi (0.5.194): giảm phí giao hoặc giảm tiền hàng (mọi action còn lại, kể cả chưa đăng ký).
+     */
+    private static function voucherType(?PromotionAction $action): string
+    {
+        return $action instanceof ShippingPromotionAction ? VoucherRejection::TYPE_SHIPPING : VoucherRejection::TYPE_PRODUCT;
     }
 
     private function exhausted(Promotion $promotion): bool

@@ -61,6 +61,7 @@ final class CheckoutFlows
             FlowStep::hook('vani.service.pricing.prices', true),
             FlowStep::hook('vani.checkout.context', true),
             ...$this->totals(true),
+            FlowStep::core(self::KEY.'check_vouchers', true),
             FlowStep::hook('vani.checkout.before_validate', true),
             ...$validators,
             FlowStep::hook('vani.checkout.payment_methods', true),

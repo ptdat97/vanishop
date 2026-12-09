@@ -20,6 +20,8 @@ return [
     'offer' => [
         'percent' => 'Giảm :percent%',
         'amount' => 'Giảm :amount',
+        'free_shipping' => 'Miễn phí giao hàng',
+        'shipping' => 'Giảm phí giao đến :amount',
         'max_discount' => 'Tối đa :amount',
         'min_subtotal' => 'Đơn từ :amount',
         'scope_products' => 'Áp cho một số sản phẩm',
@@ -37,6 +39,8 @@ return [
         'title' => 'Mã giảm giá cho bạn',
         'best' => 'Chọn mã tốt nhất',
         'use' => 'Dùng',
+        'switch' => 'Đổi sang mã này',
+        'switch_hint' => 'Thay mã :code đang dùng (mỗi đơn một mã cùng loại).',
         'applied' => 'Đang dùng',
         'personal' => 'Mã riêng',
         'not_applicable' => 'Chưa áp được cho sản phẩm trong giỏ.',
@@ -48,6 +52,8 @@ return [
             'not_applicable' => 'Chưa áp được cho sản phẩm trong giỏ.',
             'customer_limit' => 'Bạn đã dùng hết lượt của mã này.',
             'not_owner' => 'Mã dành cho tài khoản khác.',
+            'not_combinable' => 'Không dùng chung được với ưu đãi đang áp.',
+            'duplicate_type' => 'Đơn đã có mã cùng loại.',
         ],
     ],
     'pdp' => [

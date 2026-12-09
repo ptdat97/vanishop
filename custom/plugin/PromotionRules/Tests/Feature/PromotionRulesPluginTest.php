@@ -506,3 +506,15 @@ it('tiến độ freeship: cấu hình — thông báo phải có {amount}, màu
     $this->post('/gio-hang', ['variant_id' => $variant->id]);
     $this->get('/gio-hang')->assertSee('Còn 200.000 ₫ là freeship')->assertSee('background-color: #fd560f', false);
 });
+
+it('free_shipping giảm tối đa max_discount (0.5.6); max_discount sai bị từ chối', function () {
+    installPromotionRules();
+    $action = app(PromotionRegistry::class)->actions()['free_shipping'];
+    $context = new PromotionContext(null, 'VND', [makeLine(1, null, 12, 1, 100_000)], [], now()->getTimestamp(), shipping: new PromotionShipping('standard', Money::vnd(30_000)));
+
+    expect($action->applyToShipping($context, Money::vnd(30_000), ['max_discount' => 20_000])->amount)->toBe(20_000)
+        ->and($action->applyToShipping($context, Money::vnd(30_000), ['max_discount' => 50_000])->amount)->toBe(30_000)
+        ->and($action->applyToShipping($context, Money::vnd(30_000), [])->amount)->toBe(30_000)
+        ->and($action->validateConfig(['max_discount' => 0]))->not->toBe([])
+        ->and($action->validateConfig(['max_discount' => 15_000]))->toBe([]);
+});

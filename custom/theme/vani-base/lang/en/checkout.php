@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'voucher_optional_hint' => 'You can still place the order without the code.',
     'marketing_email' => 'Email me offers and news (email required).',
     'order_summary' => 'Order summary',
     'quote_updating' => 'Updating your total.',
@@ -25,7 +26,6 @@ return [
     'subtotal' => 'Subtotal',
     'tax_included_amount' => 'Tax included: :amount',
     'total' => 'Total',
-    'voucher_optional_hint' => 'You can still place the order without the code.',
     'contact' => 'Contact',
     'shipping_method' => 'Shipping method',
     'payment' => 'Payment',

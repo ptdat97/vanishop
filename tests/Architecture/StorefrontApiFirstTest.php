@@ -520,7 +520,7 @@ const STOREFRONT_VIEW_DATA = [
     'storefront.checkout' => [
         'quote' => 'CheckoutPresenter',
         'form' => 'view-only: trạng thái form (giá trị gửi lại, lỗi, điền sẵn từ sổ địa chỉ = GET /me/addresses) — CheckoutForm',
-        'voucherCode' => 'CartVoucher',
+        'vouchers' => 'CartVoucher',
         'voucherNotice' => 'view-only: nhắc mã bị từ chối lúc gửi form (flash) — API trả `rejected_vouchers` trong quote',
         'idempotencyKey' => 'view-only: khoá chống gửi trùng sinh cho form; client API tự sinh `Idempotency-Key`',
         'provinces' => 'AddressOptions',

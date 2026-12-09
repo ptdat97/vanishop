@@ -176,7 +176,7 @@ it('báo giá theo điện thoại nhận ra mã đã hết lượt của khách
     $this->assertDatabaseCount('customers', 1);
 });
 
-it('voucher hết lượt sau khi khách xem tổng → bỏ mã, tổng tăng nên 409 checkout.totals_changed, không tạo đơn; đặt lại theo tổng mới → có đơn, mã ở meta.dropped_vouchers', function () {
+it('voucher hết lượt sau khi khách xem tổng → 422 checkout.voucher_rejected kèm mã và lý do, không tạo đơn, không tự bỏ mã; bỏ mã rồi đặt lại → có đơn', function () {
     C::promotion([], ['CUOI' => 1]);
     ($this->add)($this->s, 1);
     ($this->vouchers)(['CUOI'])->assertOk()->assertJsonPath('data.voucher_codes', ['CUOI']);
@@ -186,18 +186,18 @@ it('voucher hết lượt sau khi khách xem tổng → bỏ mã, tổng tăng n
     DB::table('vouchers')->where('code', 'CUOI')->update(['used_count' => 1]);
 
     ($this->place)(C::orderPayload(['expected_total' => $quote]))
-        ->assertStatus(409)
-        ->assertJsonPath('error.code', 'checkout.totals_changed');
+        ->assertUnprocessable()
+        ->assertJsonPath('error.code', 'checkout.voucher_rejected')
+        ->assertJsonPath('error.details.vouchers', [['code' => 'CUOI', 'reason' => 'exhausted', 'hint' => null]]);
     expect(Order::query()->withoutGlobalScopes()->count())->toBe(0);
 
-    // Khách xem lại: mã bị từ chối, tổng không giảm; đặt theo tổng đó → có đơn, mã bị bỏ báo ở meta (ADR-044 §6).
+    // Khách xem lại: báo giá báo mã bị từ chối; khách tự bỏ mã rồi đặt theo tổng mới (ADR-044 §6, 0.5.194).
     $quote = ($this->quote)();
     expect($quote->json('data.rejected_vouchers.0.code'))->toBe('CUOI');
+    ($this->vouchers)([])->assertOk();
     ($this->place)(C::orderPayload(['expected_total' => $quote->json('data.total.amount')]), 'k-retry-12345')
         ->assertCreated()
-        ->assertJsonPath('meta.dropped_vouchers.0.code', 'CUOI')
-        ->assertJsonPath('meta.dropped_vouchers.0.reason', 'exhausted')
-        ->assertJsonMissingPath('data.dropped_vouchers');
+        ->assertJsonPath('meta.dropped_vouchers', []);
     expect(Order::query()->withoutGlobalScopes()->count())->toBe(1);
 });
 

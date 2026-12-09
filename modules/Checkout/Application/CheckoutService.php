@@ -114,9 +114,13 @@ final class CheckoutService implements Checkout, VoucherPreview
             cart: $cart, contact: null, shippingAddress: null, shippingMethod: null, paymentMethod: null, voucherCodes: [], note: null, expectedTotal: null,
         ), $this->signedInCustomer())->withAttributes([PromotionContext::VOUCHER_LOOKAHEAD => $normalized]);
 
+        // Loại của mã đang gắn (theo báo giá với chính các mã đó): mã ví cùng loại sẽ "đổi sang", không cộng thêm (0.5.194).
+        $attachedTypes = $attached === [] ? [] : self::voucherTypes($this->pipeline->run($base->withVoucherCodes($attached)));
         $results = [];
         foreach ($normalized as $code) {
             $totals = $this->pipeline->run($base->withVoucherCodes([$code]));
+            $type = self::voucherTypes($totals)[$code] ?? null;
+            $replaces = $type === null || in_array($code, $attached, true) ? null : (array_search($type, $attachedTypes, true) ?: null);
             $rejection = null;
             foreach ($totals->rejectedVouchers as $rejected) {
                 if (strcasecmp($rejected->code, $code) === 0) {
@@ -130,10 +134,27 @@ final class CheckoutService implements Checkout, VoucherPreview
                 }
             }
             $shippingDiscount = $totals->promotions?->shippingDiscount($totals->currencyCode) ?? Money::zero($totals->currencyCode);
-            $results[] = new VoucherPreviewResult($code, Money::of($discount, $totals->currencyCode), $totals->discount->add($shippingDiscount), $rejection, in_array($code, $attached, true));
+            $results[] = new VoucherPreviewResult($code, Money::of($discount, $totals->currencyCode), $totals->discount->add($shippingDiscount), $rejection, in_array($code, $attached, true), $replaces);
         }
 
         return $results;
+    }
+
+    /**
+     * Loại của từng mã đã áp trong báo giá: có giảm phí giao → giảm phí giao, không thì giảm giá sản phẩm.
+     *
+     * @return array<string, string> mã (chữ hoa) => VoucherRejection::TYPE_*
+     */
+    private static function voucherTypes(Totals $totals): array
+    {
+        $types = [];
+        foreach ($totals->promotions->applied ?? [] as $applied) {
+            if ($applied->voucherCode !== null) {
+                $types[strtoupper($applied->voucherCode)] = $applied->shippingDiscount === null ? VoucherRejection::TYPE_PRODUCT : VoucherRejection::TYPE_SHIPPING;
+            }
+        }
+
+        return $types;
     }
 
     public function placeOrder(CheckoutRequest $request, string $idempotencyKey): PlaceOrderResult
@@ -179,6 +200,10 @@ final class CheckoutService implements Checkout, VoucherPreview
                 $cart = $this->carts->lockForCheckout($request->cart);
                 $context = $this->context($cart, $request, $customerId);
                 $totals = $this->pipeline->run($context);
+                // Mã của giỏ được xác thực lại với giỏ, địa chỉ, phương thức giao lúc đặt; mã hỏng → từ chối (0.5.194).
+                if ($totals->rejectedVouchers !== []) {
+                    throw CheckoutRejected::voucherRejected($totals->rejectedVouchers);
+                }
 
                 $this->validate($request, $totals, $cart->isCheckoutReady(), $this->quotaIssues($totals, $customerId));
                 if ($request->expectedTotal !== null && $request->expectedTotal !== $totals->grandTotal->amount) {

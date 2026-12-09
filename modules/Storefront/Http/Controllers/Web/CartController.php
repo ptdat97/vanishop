@@ -35,6 +35,9 @@ final class CartController
 
     public const string CHANGES_FLASH = 'vani.cart_changes';
 
+    /** Ô mã: một mã giảm giá sản phẩm + một mã giảm phí giao (0.5.194). */
+    private const int MAX_CODES = 2;
+
     /** Header JS gửi để nhận thêm HTML thân trang giỏ (`page_html`). */
     public const string VIEW_HEADER = 'X-Vani-Cart-View';
 
@@ -54,11 +57,11 @@ final class CartController
             return $this->payload();
         }
         $view = $this->cart->current();
-        ['cart' => $cart, 'summary' => $summary] = $this->viewed($view, $view === null ? null : $this->cart->key());
+        ['cart' => $cart, 'summary' => $summary, 'voucher' => $voucher] = $this->viewed($view, $view === null ? null : $this->cart->key());
 
         return view('theme::pages.cart', [
             'cart' => $cart,
-            'voucher' => self::voucherBox($summary),
+            'voucher' => $voucher,
             'discountSummary' => $summary,
         ]);
     }
@@ -174,22 +177,32 @@ final class CartController
     /**
      * Áp mã giảm giá cho giỏ (lưu trên giỏ, dùng chung với Storefront API — ADR-044); `code` rỗng = bỏ mã.
      */
+    /**
+     * Ô mã của giỏ (0.5.194): `code` thêm mã (cùng loại với mã đang gắn → từ chối), `replace` + `code` đổi mã, `remove` bỏ một
+     * mã, `code` rỗng = bỏ hết.
+     */
     public function voucher(CartVouchersRequest $request): RedirectResponse|JsonResponse
     {
         $code = $request->codes()[0] ?? '';
         $key = $this->cart->current() === null ? null : $this->cart->key();
 
-        if ($code === '' || $key === null) {
+        if ($key !== null && ($removing = $request->removing()) !== null) {
+            $this->voucher->remove($key, $removing);
+            $message = __('storefront::messages.voucher_code_removed', ['code' => $removing]);
+        } elseif ($code === '' || $key === null) {
             if ($key !== null) {
                 $this->voucher->forget($key);
             }
             $message = __('storefront::messages.voucher_removed');
         } else {
-            $rejection = $this->voucher->apply($key, $code);
+            $replacing = $request->replacing();
+            $rejection = $this->voucher->add($key, $code, $replacing);
             if ($rejection !== null) {
                 throw ValidationException::withMessages(['code' => $rejection]);
             }
-            $message = __('storefront::messages.voucher_applied', ['code' => $code]);
+            $message = $replacing === null
+                ? __('storefront::messages.voucher_applied', ['code' => $code])
+                : __('storefront::messages.voucher_switched', ['code' => $code, 'from' => $replacing]);
         }
 
         return $request->expectsJson()
@@ -201,16 +214,20 @@ final class CartController
      * Giỏ đã trình bày kèm `promotion_hints`, `shipping_discount` (0.5.193 — nguồn thanh tiến độ freeship trong slot
      * `cart.after_lines`) và tóm tắt giảm giá.
      *
-     * @return array{cart: array<string, mixed>|null, summary: array<string, mixed>|null}
+     * @return array{cart: array<string, mixed>|null, summary: array<string, mixed>|null, voucher: array<string, mixed>|null}
      */
     private function viewed(?CartView $view, ?CartKey $key): array
     {
         if ($view === null || $key === null) {
-            return ['cart' => $view === null ? null : $this->presenter->present($view), 'summary' => null];
+            return ['cart' => $view === null ? null : $this->presenter->present($view), 'summary' => null, 'voucher' => null];
         }
         ['cart' => $view, 'summary' => $summary, 'totals' => $totals] = $this->voucher->withSummary($key, $view);
 
-        return ['cart' => [...$this->presenter->present($view), ...$this->checkout->promotionProgress($totals?->promotions, $view->currencyCode)], 'summary' => $summary];
+        return [
+            'cart' => [...$this->presenter->present($view), ...$this->checkout->promotionProgress($totals?->promotions, $view->currencyCode)],
+            'summary' => $summary,
+            'voucher' => self::voucherBox($summary, $this->voucher->attached($view->voucherCodes, $totals)),
+        ];
     }
 
     /**
@@ -233,8 +250,7 @@ final class CartController
             $cartView = $this->cart->current();
             $cartKey = $cartView === null ? null : $this->cart->key();
         }
-        ['cart' => $cart, 'summary' => $summary] = $this->viewed($cartView, $cartKey);
-        $voucher = self::voucherBox($summary);
+        ['cart' => $cart, 'summary' => $summary, 'voucher' => $voucher] = $this->viewed($cartView, $cartKey);
         $data = ['cart' => $cart, 'voucher' => $voucher, 'discountSummary' => $summary];
 
         return response()->json([
@@ -254,10 +270,13 @@ final class CartController
      * Ô mã của theme (`$voucher`): tóm tắt khi giỏ có mã; giữ khoá `rejection` (luôn null — mã hỏng đã bị bỏ) cho theme cũ.
      *
      * @param  array{code: ?string, discount: array<string, mixed>, total: array<string, mixed>}|null  $summary
-     * @return array{code: string, discount: array<string, mixed>, total: array<string, mixed>, rejection: null}|null
+     * @param  list<array{code: string, discount: array<string, mixed>}>  $codes  mã đang gắn (0.5.194: tối đa một mã mỗi loại)
+     * @return array{code: string, codes: list<array{code: string, discount: array<string, mixed>}>, can_add: bool, discount: array<string, mixed>, total: array<string, mixed>, rejection: null}|null
      */
-    private static function voucherBox(?array $summary): ?array
+    private static function voucherBox(?array $summary, array $codes): ?array
     {
-        return isset($summary['code']) ? [...$summary, 'rejection' => null] : null;
+        return isset($summary['code']) && $codes !== []
+            ? [...$summary, 'codes' => $codes, 'can_add' => count($codes) < self::MAX_CODES, 'rejection' => null]
+            : null;
     }
 }

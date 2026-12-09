@@ -27,7 +27,7 @@ const props = defineProps<{
         prefix: string | null;
         name: string;
         description: string;
-        discount_type: 'percent' | 'amount';
+        discount_type: 'percent' | 'amount' | 'shipping';
         discount_value: number;
         max_discount: number | null;
         min_subtotal: number | null;
@@ -63,7 +63,7 @@ const { form, save } = useAdminForm({
     prefix: props.coupon?.prefix ?? '',
     name: props.coupon?.name ?? '',
     description: props.coupon?.description ?? '',
-    discount_type: props.coupon?.discount_type ?? ('percent' as 'percent' | 'amount'),
+    discount_type: props.coupon?.discount_type ?? ('percent' as 'percent' | 'amount' | 'shipping'),
     discount_value: props.coupon?.discount_value ?? 10,
     max_discount: props.coupon?.max_discount ?? (null as number | null),
     min_subtotal: props.coupon?.min_subtotal ?? (null as number | null),
@@ -164,9 +164,19 @@ const issuedColumns = [
                 <section class="grid gap-4 rounded-lg border border-slate-200 bg-white p-5 sm:grid-cols-2">
                     <h2 class="font-medium sm:col-span-2">{{ t('vani-coupon-code::admin.form.offer') }}</h2>
                     <FormField :label="t('vani-coupon-code::admin.form.discount_type')">
-                        <Select v-model="form.discount_type" :options="[{ value: 'percent', label: t('vani-coupon-code::admin.form.percent') }, { value: 'amount', label: t('vani-coupon-code::admin.form.amount', { symbol }) }]" />
+                        <Select
+                            v-model="form.discount_type"
+                            :options="[
+                                { value: 'percent', label: t('vani-coupon-code::admin.form.percent') },
+                                { value: 'amount', label: t('vani-coupon-code::admin.form.amount', { symbol }) },
+                                { value: 'shipping', label: t('vani-coupon-code::admin.form.shipping') },
+                            ]"
+                        />
                     </FormField>
-                    <FormField :label="(form.discount_type === 'percent' ? t('vani-coupon-code::admin.form.percent_value') : t('vani-coupon-code::admin.form.amount_value', { symbol })) + ' *'" :error="errors.discount_value">
+                    <FormField v-if="form.discount_type === 'shipping'" :label="t('vani-coupon-code::admin.form.shipping_max', { symbol })" :error="errors.max_discount" :hint="t('vani-coupon-code::admin.form.shipping_max_hint')">
+                        <input v-model.number="form.max_discount" type="number" min="1" :class="inputClass" />
+                    </FormField>
+                    <FormField v-else :label="(form.discount_type === 'percent' ? t('vani-coupon-code::admin.form.percent_value') : t('vani-coupon-code::admin.form.amount_value', { symbol })) + ' *'" :error="errors.discount_value">
                         <input v-model.number="form.discount_value" type="number" min="1" :max="form.discount_type === 'percent' ? limits.max_percent : undefined" :class="inputClass" />
                     </FormField>
                     <FormField v-if="form.discount_type === 'percent'" :label="t('vani-coupon-code::admin.form.max_discount', { symbol })" :error="errors.max_discount" :hint="t('vani-coupon-code::admin.form.empty_unlimited')">

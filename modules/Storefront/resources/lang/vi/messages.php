@@ -22,6 +22,8 @@ return [
     'issue_price_changed' => 'Giá đã thay đổi so với lúc thêm vào giỏ.',
     'voucher_applied' => 'Đã áp dụng mã :code.',
     'voucher_removed' => 'Đã bỏ mã giảm giá.',
+    'voucher_code_removed' => 'Đã bỏ mã :code.',
+    'voucher_switched' => 'Đã đổi mã :from sang mã :code.',
     'voucher_rejections' => [
         'not_found' => 'Mã :code không tồn tại.',
         'expired' => 'Mã :code đã hết hạn.',
@@ -31,6 +33,7 @@ return [
         'customer_limit' => 'Bạn đã dùng hết lượt của mã :code.',
         'not_owner' => 'Mã :code dành cho tài khoản khác — hãy đăng nhập đúng tài khoản được tặng mã.',
         'not_combinable' => 'Mã :code không dùng chung được với ưu đãi đang áp; giỏ đang giữ ưu đãi có lợi hơn cho bạn.',
+        'duplicate_type' => 'Đơn đã có mã cùng loại với mã :code (mỗi đơn dùng tối đa một mã giảm giá sản phẩm và một mã giảm phí giao). Bỏ mã đang dùng trước nếu muốn đổi sang mã này.',
     ],
     'cart_updated' => 'Đã cập nhật giỏ hàng.',
     'cart_line_removed' => 'Đã xoá sản phẩm khỏi giỏ.',
