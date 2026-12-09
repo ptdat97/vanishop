@@ -122,12 +122,17 @@ Done: không còn mâu thuẫn trên; arch test `AgentGuidelinesTest` pass.
 | # | Plugin | Giá trị | Extension point cần | Trạng thái EP | Thời điểm |
 |---|---|---|---|---|---|
 | N1 | `vani.url-redirects` | Chuyển hướng 301 URL cũ khi chuyển từ site cũ, giữ SEO; Admin nhập CSV, đếm lượt trúng | Hook storefront khi không tìm thấy trang (`vani.storefront.not_found`, trả URL chuyển hướng) — chạy trước khi render 404, không chạm trang có cache | **Thiếu** — thêm vào Storefront | Không cần (Owner, 2026-12-09) |
-| N2 | `vani.back-in-stock` | Khách đăng ký nhận tin khi size/màu có hàng lại | Event `AvailabilityChanged` (Inventory, đã có), `NotificationCatalog`, slot PDP | Đủ | Sau go-live |
-| N3 | `vani.product-reviews` | Đánh giá có ảnh, chỉ khách đã mua; sao trên thẻ sản phẩm; `aggregateRating` trong JSON-LD | Kiểm tra "đã mua variant/sản phẩm" qua `OrderReader`; `StorefrontEnricher`; hook bổ sung dữ liệu cấu trúc SEO | Cần kiểm tra 2 điểm sau | Sau go-live |
-| N4 | `vani.feed-export` | Feed Google Merchant / Meta / TikTok | `CatalogReader`, `schedule()` | Đủ (đã trong plugin-catalog, P2) | Khi chạy quảng cáo |
-| N5 | `vani.einvoice` + nhà cung cấp | Hoá đơn điện tử | `checkoutFields()`, event đơn/đổi trả; plugin công bố `EInvoiceProvider` | Đủ (plugin-catalog P2) | Khi có nhà cung cấp |
-| N6 | Nhà cung cấp cho `SocialLogin` (Google, Zalo…) | Đăng nhập nhanh | Auth provider registry (Core đã có `SocialLogin`) | Đủ | Sau go-live |
-| N7 | Khắc tên / gói quà | Phụ thu theo tuỳ chọn dòng | Dòng phí trong totals ([extension-point-catalog §7](../04-extension/extension-point-catalog.md)) | **Thiếu** | Khi có nhu cầu |
+| N2 ✔ duyệt | `vani.back-in-stock` | Khách đăng ký nhận tin khi size/màu có hàng lại | Event `AvailabilityChanged` (Inventory, đã có), `NotificationCatalog`, slot PDP | Đủ | Sau go-live |
+| N3 ✔ duyệt | `vani.product-reviews` | Đánh giá có ảnh, chỉ khách đã mua; sao trên thẻ sản phẩm; `aggregateRating` trong JSON-LD | Kiểm tra "đã mua variant/sản phẩm" qua `OrderReader`; `StorefrontEnricher`; hook bổ sung dữ liệu cấu trúc SEO | Cần kiểm tra 2 điểm sau | Sau go-live |
+| N4 ✔ duyệt | `vani.feed-export` | Feed Google Merchant / Meta / TikTok | `CatalogReader`, `schedule()` | Đủ (đã trong plugin-catalog, P2) | Khi chạy quảng cáo |
+| N5 ✔ duyệt (khung trước) | `vani.einvoice` + nhà cung cấp | Hoá đơn điện tử | `checkoutFields()`, event đơn/đổi trả; plugin công bố `EInvoiceProvider` | Đủ (plugin-catalog P2) | Khi có nhà cung cấp |
+| N6 ✔ duyệt | Nhà cung cấp cho `SocialLogin` (Google, Zalo…) | Đăng nhập nhanh | Auth provider registry (Core đã có `SocialLogin`) | Đủ | Sau go-live |
+| N7 ✔ duyệt (EP trước) | Khắc tên / gói quà | Phụ thu theo tuỳ chọn dòng | Dòng phí trong totals ([extension-point-catalog §7](../04-extension/extension-point-catalog.md)) | **Thiếu** | Khi có nhu cầu |
+
+**Quyết định của Owner (2026-12-09):**
+- N2, N3, N4, N6: đưa vào kế hoạch làm. Mỗi plugin viết đặc tả trong `docs/05-plugin/specs/` trước khi code. N3 kiểm 2 điểm mở rộng (`OrderReader` "đã mua", hook dữ liệu cấu trúc SEO) trước khi viết đặc tả.
+- N5: làm khung trước: plugin `vani.einvoice` công bố `EInvoiceProvider`, chưa có nhà cung cấp cụ thể. Plugin nhà cung cấp làm khi Owner chọn được nhà cung cấp.
+- N7: thêm điểm mở rộng "dòng phí trong totals" vào Core ngay, sau đó làm plugin khắc tên / gói quà.
 
 Hãng vận chuyển (`vani.ghtk`, `vani.ghn`…), cổng ví (`vani.momo`, `vani.zalopay`), `vani.loyalty`, `vani.store-omnichannel` giữ theo [plugin-catalog](../05-plugin/plugin-catalog.md); không lặp lại ở đây.
 
