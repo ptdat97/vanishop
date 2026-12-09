@@ -91,6 +91,19 @@ final class StoreContentsServiceProvider extends PluginServiceProvider
 
             return $banner === null ? null : new SlotView('vani-store-contents::banner', ['banner' => $banner]);
         });
+        // Phần đầu trang danh mục / thương hiệu / bộ sưu tập (tên, mô tả, ảnh) — thay phần đầu mặc định của theme.
+        $this->onSlot('vani.storefront.plp.header', function (array $context): ?SlotView {
+            $type = $context['type'] ?? null;
+            if (! in_array($type, ['category', 'brand', 'collection'], true)) {
+                return null;
+            }
+            $page = $context[$type] ?? null;
+            if (! is_array($page) || ! isset($page['name'])) {
+                return null;
+            }
+
+            return new SlotView('vani-store-contents::listing-banner', ['type' => $type, 'page' => $page]);
+        });
 
         // Form sản phẩm: điểm nổi bật theo ngôn ngữ (mỗi dòng một ý) + ẩn hộp ưu đãi.
         $fields = fn (): array => [

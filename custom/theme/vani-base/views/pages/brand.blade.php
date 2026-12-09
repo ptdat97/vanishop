@@ -14,7 +14,7 @@
 @section('content')
     @include('theme::partials.breadcrumb', ['crumbs' => $crumbs])
     <x-vani::hook-slot name="vani.storefront.plp.header" :args="[$listingContext]">
-        @include('theme::partials.listing-banner', ['type' => 'brand', 'page' => $brand])
+        @include('theme::partials.listing-header-default', ['type' => 'brand', 'page' => $brand])
     </x-vani::hook-slot>
     <div id="listing-products" class="scroll-mt-24">
         @include('theme::partials.listing', ['listingContext' => $listingContext])

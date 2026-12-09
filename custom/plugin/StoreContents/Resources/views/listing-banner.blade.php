@@ -1,6 +1,6 @@
 {{-- Phần đầu trang danh mục, thương hiệu, bộ sưu tập (cùng một bố cục, có h1).
      $page: name, description, image_url?, image_srcset?, logo_url?; $type: category|brand|collection. --}}
-@include('theme::partials.catalog-banner', [
+@include('vani-store-contents::catalog-banner', [
     'titleId' => 'listing-title',
     'bannerAttribute' => new \Illuminate\Support\HtmlString('data-listing-banner data-'.e($type).'-banner'),
     'eyebrow' => null,
@@ -13,5 +13,5 @@
     'bannerImage' => $page['image_url'] ?? null,
     'bannerImageSrcset' => $page['image_srcset'] ?? null,
     'actionUrl' => '#listing-products',
-    'actionLabel' => __('theme::catalog.browse_products'),
+    'actionLabel' => __('vani-store-contents::storefront.browse_products'),
 ])
