@@ -10,7 +10,7 @@ Admin → Marketing → **Mã giảm giá** (quyền `coupon_code.view`, `coupon
 - **Mã mẫu**: không có mã chung; "Phát mã" tạo cho mỗi khách một mã riêng dùng một lần (`TIENTO` + 8 ký tự, hết hạn sau N ngày, không quá thời gian kết thúc). Chọn khách cụ thể (tìm theo tên/SĐT/email) hoặc cả nhóm khách/tag (chạy nền theo lô 500, khách đã có mã bị bỏ qua).
 - Ưu đãi: giảm % (1–90%, có giảm tối đa) hoặc số tiền; đơn tối thiểu (tính trên sản phẩm được giảm).
 - Điều kiện: áp cho mọi sản phẩm / sản phẩm / danh mục (gồm danh mục con) / bộ sưu tập / thương hiệu; không áp cho hàng đang giảm giá; nhóm khách; tổng lượt; lượt mỗi khách (khách vãng lai đếm theo SĐT lúc đặt đơn).
-- Thời gian, bật/tắt, không dùng chung với khuyến mãi khác, **hiện cho khách** (ví voucher, trang sản phẩm).
+- Thời gian, bật/tắt, không dùng chung với khuyến mãi khác (Core 0.5.191: mã giảm nhiều hơn các khuyến mãi đang áp thì thay thế chúng; ít hơn thì khách thấy lý do "không dùng chung được"), **hiện cho khách** (ví voucher, trang sản phẩm).
 - Admin → Khuyến mãi hiện khuyến mãi của mã ở chế độ chỉ xem (kèm danh sách voucher). Xoá mã đã có đơn dùng → khuyến mãi chuyển sang tắt.
 
 ## Storefront

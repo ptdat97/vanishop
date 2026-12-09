@@ -30,6 +30,7 @@ return [
         'not_applicable' => 'Mã :code không áp dụng được cho giỏ hàng này.',
         'customer_limit' => 'Bạn đã dùng hết lượt của mã :code.',
         'not_owner' => 'Mã :code dành cho tài khoản khác — hãy đăng nhập đúng tài khoản được tặng mã.',
+        'not_combinable' => 'Mã :code không dùng chung được với ưu đãi đang áp; giỏ đang giữ ưu đãi có lợi hơn cho bạn.',
     ],
     'cart_updated' => 'Đã cập nhật giỏ hàng.',
     'cart_line_removed' => 'Đã xoá sản phẩm khỏi giỏ.',

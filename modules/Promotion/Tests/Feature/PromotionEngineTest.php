@@ -54,6 +54,26 @@ it('độc quyền: priority cao nhất thắng và dừng; bị bỏ qua nếu 
     expect(collect($this->engine->evaluate(($this->context)())->applied)->pluck('name')->all())->toBe(['Cộng dồn 10%']);
 });
 
+it('mã không dùng chung khách nhập: giảm nhiều hơn khuyến mãi đang áp thì thay thế, ít hơn thì từ chối not_combinable', function () {
+    C::promotion(['name' => 'Tự động 10%', 'requires_voucher' => false, 'priority' => 10]);
+    C::promotion(['name' => 'Mã 25%', 'stacking' => 'exclusive', 'priority' => 0, 'action_config' => ['basis_points' => 2500]], ['VIP25' => null]);
+    C::promotion(['name' => 'Mã 5%', 'stacking' => 'exclusive', 'priority' => 0, 'action_config' => ['basis_points' => 500]], ['NHO5' => null]);
+
+    $better = $this->engine->evaluate(($this->context)(['VIP25']));
+    expect(collect($better->applied)->pluck('name')->all())->toBe(['Mã 25%'])
+        ->and($better->applied[0]->total->amount)->toBe(175_000)
+        ->and($better->rejectedVouchers)->toBe([]);
+
+    $worse = $this->engine->evaluate(($this->context)(['NHO5']));
+    expect(collect($worse->applied)->pluck('name')->all())->toBe(['Tự động 10%'])
+        ->and(collect($worse->rejectedVouchers)->pluck('reason', 'code')->all())->toBe(['NHO5' => 'not_combinable']);
+
+    // Mã cộng dồn nhập sau khuyến mãi độc quyền đang áp: không áp, lý do not_combinable.
+    C::promotion(['name' => 'Độc quyền 30%', 'stacking' => 'exclusive', 'priority' => 20, 'requires_voucher' => false, 'action_config' => ['basis_points' => 3000]]);
+    C::promotion(['name' => 'Mã cộng dồn', 'priority' => 5, 'action_config' => ['basis_points' => 500]], ['CONG5' => null]);
+    expect(collect($this->engine->evaluate(($this->context)(['CONG5']))->rejectedVouchers)->pluck('reason', 'code')->all())->toBe(['CONG5' => 'not_combinable']);
+});
+
 it('không giảm quá giá sàn 50% mỗi dòng', function () {
     C::promotion(['name' => '40%', 'requires_voucher' => false, 'priority' => 2, 'action_config' => ['basis_points' => 4000]]);
     C::promotion(['name' => '30%', 'requires_voucher' => false, 'priority' => 1, 'action_config' => ['basis_points' => 3000]]);

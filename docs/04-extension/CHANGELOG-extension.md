@@ -6,6 +6,13 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.191 — 2026-12-09 · Extension API 1.85.0
+
+- Engine khuyến mãi: mã **không dùng chung** (`exclusive`, cần mã) bị chặn vì đã có khuyến mãi khác áp được tính riêng; giảm tiền hàng nhiều hơn tổng đang áp thì **thay thế** (có lợi cho khách) — trước đây luôn bị từ chối vì mã của `vani.coupon-code` có priority 0, xét sau khuyến mãi tự động và combo `vani.bundles`.
+- `VoucherRejection::$reason` thêm giá trị **`not_combinable`**: mã đủ điều kiện nhưng không dùng chung được với khuyến mãi đang áp. Storefront API (`rejected_vouchers[].reason`, `message`) chỉ thêm giá trị chuỗi; câu `storefront::messages.voucher_rejections.not_combinable`.
+
+**Plugin cần cập nhật:** plugin/headless so khớp `reason` nên xử lý `not_combinable` (không có thì hiện `message`). Trong repo: không cần sửa.
+
 ## 0.5.190 — 2026-12-09 · Extension API 1.85.0
 
 Mọi đường giảm giá ngoài engine khuyến mãi giờ cũng chịu trần giảm của cửa hàng (`DiscountCap`, VN 50%):

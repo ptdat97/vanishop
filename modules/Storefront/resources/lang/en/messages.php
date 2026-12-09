@@ -30,6 +30,7 @@ return [
         'not_applicable' => 'Code :code does not apply to this cart.',
         'customer_limit' => 'You have used up your uses of code :code.',
         'not_owner' => 'Code :code belongs to another account — sign in with the account that received it.',
+        'not_combinable' => 'Code :code cannot be combined with the offers already applied; your cart keeps the better deal.',
     ],
     'cart_updated' => 'Cart updated.',
     'cart_line_removed' => 'Item removed from cart.',

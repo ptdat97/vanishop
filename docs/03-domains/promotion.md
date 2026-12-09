@@ -53,6 +53,7 @@ flowchart LR
 ```
 
 - **Stacking**: `exclusive` có priority cao nhất thắng và dừng; `combinable` cộng dồn theo thứ tự priority, mỗi action tính trên giá **sau** action trước.
+- **Mã không dùng chung khách nhập** (0.5.191): khuyến mãi `exclusive` cần mã bị chặn vì đã có khuyến mãi khác được áp thì được tính riêng; giảm tiền hàng **nhiều hơn** tổng đang áp thì thay thế toàn bộ (có lợi cho khách), không thì bị từ chối với lý do `not_combinable` (câu riêng cho khách). Mã đủ điều kiện nhưng không xét vì khuyến mãi độc quyền đã dừng cũng nhận `not_combinable`. Chỉ ở bước tiền hàng.
 - **Giá sàn**: tổng giảm của một dòng không vượt `max_discount_bp` của cửa hàng (cấu hình cửa hàng 5000 = 50%, phù hợp quy định KM VN; Core không cấu hình = không giới hạn — [vietnam-localization §6](vietnam-localization.md)).
 - Kết quả lưu vào `order_adjustments` (snapshot: mã promotion, tên, số tiền, dòng áp dụng).
 

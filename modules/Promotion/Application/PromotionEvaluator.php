@@ -90,12 +90,17 @@ final class PromotionEvaluator implements PromotionEngine
         $shippingRemaining = $shipping?->fee;
         /** @var array<int, array{type: string, config: array<string, mixed>, candidates: Eligibility}> $failures */
         $failures = [];
+        /** @var array<int, Promotion> $blocked khuyến mãi bị chặn vì không dùng chung được với khuyến mãi đã áp */
+        $blocked = [];
+        $stopped = false;
         foreach ($candidates as $promotion) {
             $action = $actions[$promotion->action_type] ?? null;
             if ($action === null || ($action instanceof ShippingPromotionAction) !== ($shipping !== null)) {
                 continue;
             }
-            if ($promotion->stacking === Stacking::Exclusive && $applied !== []) {
+            if ($stopped || ($promotion->stacking === Stacking::Exclusive && $applied !== [])) {
+                $blocked[$promotion->id] = $promotion;
+
                 continue;
             }
 
@@ -140,7 +145,20 @@ final class PromotionEvaluator implements PromotionEngine
             );
 
             if ($promotion->stacking === Stacking::Exclusive) {
-                break;
+                $stopped = true;
+            }
+        }
+
+        // Mã "không dùng chung" khách nhập bị chặn bởi khuyến mãi đã áp: giảm nhiều hơn tổng đang áp thì thay thế (có lợi
+        // cho khách, 0.5.191). Chỉ ở bước tiền hàng — bước phí giao không thay được ưu đãi tiền hàng đã chốt.
+        if ($shipping === null) {
+            $best = $this->bestExclusiveVoucher($blocked, $voucherByPromotion, $actions, $context, $subtotals, $references, $applied, $failures);
+            if ($best !== null) {
+                foreach ($applied as $displaced) {
+                    $blocked[$displaced->promotionId] = $candidates->firstWhere('id', $displaced->promotionId);
+                }
+                unset($blocked[$best->promotionId]);
+                $applied = [$best];
             }
         }
 
@@ -153,6 +171,11 @@ final class PromotionEvaluator implements PromotionEngine
                     continue;
                 }
 
+                if (isset($blocked[$voucher->promotion_id]) && $failure === null) {
+                    $rejected[] = new VoucherRejection($voucher->code, 'not_combinable');
+
+                    continue;
+                }
                 $explained = $failure === null ? null : $this->explain($context, $failure);
                 $rejected[] = new VoucherRejection($voucher->code, 'not_applicable', $explained?->message, $explained?->shortfall);
             }
@@ -390,6 +413,52 @@ final class PromotionEvaluator implements PromotionEngine
         if ($updated === 0) {
             throw PromotionUnavailable::customerLimitReached($applied->name);
         }
+    }
+
+    /**
+     * Mã "không dùng chung" (cần nhập mã) bị chặn, tính riêng một mình: mã giảm nhiều nhất và nhiều hơn tổng đang áp.
+     *
+     * @param  array<int, Promotion>  $blocked
+     * @param  array<int, Voucher>  $voucherByPromotion
+     * @param  array<string, PromotionAction>  $actions
+     * @param  array<int, Money>  $subtotals
+     * @param  array<int, Money>  $references
+     * @param  list<AppliedPromotion>  $applied
+     * @param  array<int, array{type: string, config: array<string, mixed>, candidates: Eligibility}>  $failures
+     */
+    private function bestExclusiveVoucher(array $blocked, array $voucherByPromotion, array $actions, PromotionContext $context, array $subtotals, array $references, array $applied, array &$failures): ?AppliedPromotion
+    {
+        $best = null;
+        $toBeat = array_sum(array_map(fn (AppliedPromotion $promotion): int => $promotion->total->amount, $applied));
+        $none = array_map(fn (Money $money): Money => Money::zero($context->currencyCode), $subtotals);
+        foreach ($blocked as $promotion) {
+            $voucher = $voucherByPromotion[$promotion->id] ?? null;
+            $action = $actions[$promotion->action_type] ?? null;
+            if ($voucher === null || $action === null || $promotion->stacking !== Stacking::Exclusive) {
+                continue;
+            }
+            $config = $this->configuration($promotion);
+            $failure = null;
+            $eligibility = $this->eligibility($promotion->id, $config['rules'], $context, failure: $failure);
+            if ($failure !== null) {
+                $failures[$promotion->id] = $failure;
+            }
+            if ($eligibility === null || $eligibility->isEmpty()) {
+                continue;
+            }
+            $lineDiscounts = $this->lineDiscounts($action, $eligibility, $context, $config['action_config'], $subtotals, $references, $none);
+            $total = array_sum(array_map(fn (Money $money): int => $money->amount, $lineDiscounts));
+            if ($total <= max($toBeat, $best?->total->amount ?? 0)
+                || ($promotion->budget_amount !== null && $promotion->budget_used_amount + $total > $promotion->budget_amount)) {
+                continue;
+            }
+            $best = new AppliedPromotion(
+                $promotion->id, $voucher->id, $voucher->code, $promotion->name, $lineDiscounts, Money::of($total, $context->currencyCode),
+                $action instanceof ContextualPromotionAction || $action instanceof OrderPromotionAction ? $config : null,
+            );
+        }
+
+        return $best;
     }
 
     /**
