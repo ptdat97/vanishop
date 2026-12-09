@@ -239,13 +239,13 @@ it('đơn giữ hàng ở hai kho → hai vận đơn; chỉ trừ tồn khi c�
     $store = I::location(['code' => 'ST-Q1', 'priority' => -1]);
     I::stock($this->location, $this->s->id, 1);
     I::stock($store, $this->s->id, 5);
-    ($this->place)([[$this->s, 3]], 900_000);
+    ($this->place)([[$this->s, 3]], 930_000);
 
     $shipments = Shipment::query()->withoutGlobalScopes()->orderBy('location_id')->get();
     expect($shipments)->toHaveCount(2)
         ->and(DB::table('shipment_lines')->where('shipment_id', $shipments[0]->id)->value('quantity'))->toEqual(1)
         ->and(DB::table('shipment_lines')->where('shipment_id', $shipments[1]->id)->value('quantity'))->toEqual(2)
-        ->and($shipments[0]->cod_amount + $shipments[1]->cod_amount)->toBe(900_000);
+        ->and($shipments[0]->cod_amount + $shipments[1]->cod_amount)->toBe(930_000);
 
     ($this->asStaff)();
     foreach ($shipments as $index => $shipment) {

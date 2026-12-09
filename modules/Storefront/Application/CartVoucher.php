@@ -78,28 +78,24 @@ final class CartVoucher
      */
     public function summary(CartKey $cart, CartView $view): ?array
     {
-        if ($view->lines === []) {
-            return null;
-        }
-        $preview = $this->preview($cart, includeAutomatic: true, view: $view);
-
-        return $preview === null ? null : ['code' => $preview['code'], 'discount' => $preview['discount'], 'total' => $preview['total']];
+        return $this->summaryWithTotals($cart, $view)['summary'];
     }
 
     /**
      * Giỏ kèm tóm tắt giảm giá cho `GET /carts/{id}`, `/me/cart`: tóm tắt có thể bỏ mã hỏng khỏi giỏ → đọc lại giỏ để
-     * `voucher_codes` khớp `discount_summary.code`.
+     * `voucher_codes` khớp `discount_summary.code`. `totals`: báo giá của giỏ (null khi giỏ trống) — nguồn của
+     * `promotion_hints` (0.5.193).
      *
-     * @return array{cart: CartView, summary: array{code: ?string, discount: array<string, mixed>, total: array<string, mixed>}|null}
+     * @return array{cart: CartView, summary: array{code: ?string, discount: array<string, mixed>, total: array<string, mixed>}|null, totals: ?Totals}
      */
     public function withSummary(CartKey $cart, CartView $view): array
     {
-        $summary = $this->summary($cart, $view);
+        ['summary' => $summary, 'totals' => $totals] = $this->summaryWithTotals($cart, $view);
         if ($view->voucherCodes !== [] && $view->voucherCodes !== $this->carts->voucherCodes($cart)) {
             $view = $this->carts->view($cart);
         }
 
-        return ['cart' => $view, 'summary' => $summary];
+        return ['cart' => $view, 'summary' => $summary, 'totals' => $totals];
     }
 
     /**
@@ -110,9 +106,30 @@ final class CartVoucher
      */
     public function preview(CartKey $cart, bool $includeAutomatic = false, ?CartView $view = null): ?array
     {
+        return $this->evaluate($cart, $includeAutomatic, $view)['preview'];
+    }
+
+    /**
+     * @return array{summary: array{code: ?string, discount: array<string, mixed>, total: array<string, mixed>}|null, totals: ?Totals}
+     */
+    private function summaryWithTotals(CartKey $cart, CartView $view): array
+    {
+        if ($view->lines === []) {
+            return ['summary' => null, 'totals' => null];
+        }
+        ['preview' => $preview, 'totals' => $totals] = $this->evaluate($cart, true, $view);
+
+        return ['summary' => $preview === null ? null : ['code' => $preview['code'], 'discount' => $preview['discount'], 'total' => $preview['total']], 'totals' => $totals];
+    }
+
+    /**
+     * @return array{preview: array{code: ?string, discount: array<string, mixed>, total: array<string, mixed>, rejection: null}|null, totals: ?Totals}
+     */
+    private function evaluate(CartKey $cart, bool $includeAutomatic, ?CartView $view): array
+    {
         $codes = ($view ?? $this->carts->view($cart))->voucherCodes;
         if ($codes === [] && ! $includeAutomatic) {
-            return null;
+            return ['preview' => null, 'totals' => null];
         }
         $totals = $this->totals($cart, null);
         if ($totals->rejectedVouchers !== []) {
@@ -120,16 +137,16 @@ final class CartVoucher
             $this->carts->setVoucherCodes($cart, $codes);
         }
         if ($codes === [] && (! $includeAutomatic || $totals->discount->isZero())) {
-            return null;
+            return ['preview' => null, 'totals' => $totals];
         }
 
-        return [
+        return ['preview' => [
             'code' => $codes[0] ?? null,
             'discount' => $this->money->toArray($totals->discount),
             // Tạm tính sau giảm, chưa gồm phí giao.
             'total' => $this->money->toArray($totals->subtotal->subtract($totals->discount)),
             'rejection' => null,
-        ];
+        ], 'totals' => $totals];
     }
 
     /**

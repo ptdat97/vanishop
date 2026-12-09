@@ -14,6 +14,8 @@ use Modules\Checkout\Contracts\Data\ShippingOption;
 use Modules\Checkout\Contracts\Data\TotalsLine;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Extension\Contracts\PluginDirectory;
+use Modules\Promotion\Contracts\Data\PromotionHint;
+use Modules\Promotion\Contracts\Data\PromotionResult;
 use Modules\Promotion\Contracts\Data\VoucherRejection;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\MoneyFormatter;
@@ -71,6 +73,8 @@ final class CheckoutPresenter
                 'amount' => $this->money->toArray($adjustment->amount),
             ], $totals->adjustments),
             'rejected_vouchers' => array_map(fn (VoucherRejection $rejection): array => ['code' => $rejection->code, 'reason' => $rejection->reason, 'message' => CartVoucher::describe($rejection)], $totals->rejectedVouchers),
+            // Khuyến mãi tự động gần đạt + phần giảm phí giao (0.5.193) — thanh tiến độ freeship của plugin đọc từ đây.
+            ...$this->promotionProgress($totals->promotions, $totals->currencyCode),
             'shipping' => $totals->shipping === null ? null : $this->option($totals->shipping),
             'shipping_options' => array_map($this->option(...), $quote->shippingOptions),
             'payment_methods' => $quote->paymentMethods,
@@ -128,5 +132,21 @@ final class CheckoutPresenter
     private function option(ShippingOption $option): array
     {
         return ['code' => $option->code, 'label' => $option->label, 'fee' => $this->money->toArray($option->fee)];
+    }
+
+    /**
+     * Tiến độ khuyến mãi của giỏ/báo giá (0.5.193): `promotion_hints` — khuyến mãi tự động suýt đạt ("Mua thêm 120.000đ để
+     * được miễn phí giao"); `shipping_discount` — phần phí giao đã được khuyến mãi giảm (> 0 = đã đạt ưu đãi phí giao).
+     *
+     * @return array{promotion_hints: list<array{name: string, target: string, shortfall: array<string, mixed>, message: string}>, shipping_discount: array<string, mixed>}
+     */
+    public function promotionProgress(?PromotionResult $promotions, string $currencyCode): array
+    {
+        return [
+            'promotion_hints' => array_map(fn (PromotionHint $hint): array => [
+                'name' => $hint->name, 'target' => $hint->target, 'shortfall' => $this->money->toArray($hint->shortfall), 'message' => $hint->message,
+            ], $promotions->hints ?? []),
+            'shipping_discount' => $this->money->toArray($promotions?->shippingDiscount($currencyCode) ?? Money::zero($currencyCode)),
+        ];
     }
 }

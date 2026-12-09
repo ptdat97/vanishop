@@ -8,6 +8,8 @@
         "lines",
         "adjustments",
         "rejected_vouchers",
+        "promotion_hints",
+        "shipping_discount",
         "shipping",
         "shipping_options",
         "payment_methods",
@@ -233,6 +235,76 @@
                     }
                 }
             }
+        },
+        "promotion_hints": {
+            "description": "Gợi ý khuyến mãi tự động suýt đạt (0.5.193): khuyến mãi không cần mã, chưa áp dụng vì thiếu một khoản tiền (vd. đơn tối thiểu). `target` = `merchandise` (giảm tiền hàng) hoặc `shipping` (giảm phí giao — nguồn thanh tiến độ freeship); `shortfall` là khoản còn thiếu, `message` là câu cho khách. Rỗng khi giỏ trống hoặc không có khuyến mãi nào suýt đạt.",
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "name",
+                    "target",
+                    "shortfall",
+                    "message"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "target": {
+                        "type": "string",
+                        "enum": [
+                            "merchandise",
+                            "shipping"
+                        ]
+                    },
+                    "shortfall": {
+                        "type": "object",
+                        "required": [
+                            "amount",
+                            "currency",
+                            "formatted"
+                        ],
+                        "properties": {
+                            "amount": {
+                                "type": "integer"
+                            },
+                            "currency": {
+                                "type": "string",
+                                "pattern": "^[A-Z]{3}$"
+                            },
+                            "formatted": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "message": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "shipping_discount": {
+            "type": "object",
+            "required": [
+                "amount",
+                "currency",
+                "formatted"
+            ],
+            "properties": {
+                "amount": {
+                    "type": "integer"
+                },
+                "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                },
+                "formatted": {
+                    "type": "string"
+                }
+            },
+            "description": "Phần phí giao đã được khuyến mãi giảm (0.5.193); > 0 = đã đạt ưu đãi phí giao (thanh tiến độ freeship hiện \"đã đạt\")."
         },
         "shipping": {
             "type": [

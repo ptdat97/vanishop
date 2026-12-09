@@ -96,10 +96,10 @@ it('mã giảm giá ở giỏ: mã sai báo lý do; mã đúng hiện mức gi�
         'contact' => ['full_name' => 'Nguyễn Thị Lan', 'phone' => '0912345678', 'email' => 'lan@example.com'],
         'shipping_address' => ['province_code' => '29', 'ward_code' => '70101065', 'street_line' => '12 Lê Lợi'],
         'shipping_method' => 'standard', 'payment_method' => 'cod', 'voucher_code' => 'GIAM10',
-        'expected_total' => 540_000, 'idempotency_key' => 'json-cart-voucher-01',
+        'expected_total' => 570_000, 'idempotency_key' => 'json-cart-voucher-01',
     ])->assertSessionHasNoErrors();
     $order = Order::query()->withoutGlobalScopes()->sole();
-    expect((int) $order->total_amount)->toBe(540_000)->and((int) $order->discount_amount)->toBe(60_000);
+    expect((int) $order->total_amount)->toBe(570_000)->and((int) $order->discount_amount)->toBe(60_000);
 });
 
 it('đăng nhập email + mật khẩu bằng JSON: trả đường dẫn quay lại và token CSRF mới', function () {
@@ -194,7 +194,7 @@ it('mã giảm giá không áp dụng được không bị giữ (0.3.104): gi�
     $form = [
         'contact' => ['full_name' => 'Nguyễn Thị Lan', 'phone' => '0912345678', 'email' => 'lan@example.com'],
         'shipping_address' => ['province_code' => '29', 'ward_code' => '70101065', 'street_line' => '12 Lê Lợi'],
-        'shipping_method' => 'standard', 'payment_method' => 'cod', 'expected_total' => 600_000, 'idempotency_key' => 'voucher-dropped-01',
+        'shipping_method' => 'standard', 'payment_method' => 'cod', 'expected_total' => 630_000, 'idempotency_key' => 'voucher-dropped-01',
     ];
     $this->post('/thanh-toan', [...$form, 'voucher_code' => 'MM', 'action' => 'quote'])->assertRedirect('/thanh-toan');
     $this->get('/thanh-toan')->assertOk()->assertSee('data-voucher-notice', false)->assertSee('Mã MM không tồn tại. Đơn vẫn đặt được, không kèm mã.')
@@ -203,5 +203,5 @@ it('mã giảm giá không áp dụng được không bị giữ (0.3.104): gi�
     // Gõ mã sai rồi bấm Đặt hàng luôn: đơn vẫn đặt, không kèm mã.
     $this->post('/thanh-toan', [...$form, 'voucher_code' => 'MM'])->assertSessionHasNoErrors();
     $order = Order::query()->withoutGlobalScopes()->sole();
-    expect((int) $order->total_amount)->toBe(600_000)->and((int) $order->discount_amount)->toBe(0);
+    expect((int) $order->total_amount)->toBe(630_000)->and((int) $order->discount_amount)->toBe(0);
 });

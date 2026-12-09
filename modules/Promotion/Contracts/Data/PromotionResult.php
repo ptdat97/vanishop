@@ -13,11 +13,28 @@ final readonly class PromotionResult
     /**
      * @param  list<AppliedPromotion>  $applied
      * @param  list<VoucherRejection>  $rejectedVouchers
+     * @param  list<PromotionHint>  $hints  (0.5.193) khuyến mãi tự động chưa đạt, kèm số tiền còn thiếu
      */
     public function __construct(
         public array $applied,
         public array $rejectedVouchers,
+        public array $hints = [],
     ) {}
+
+    /**
+     * Gợi ý gần đạt nhất theo đích (`PromotionHint::TARGET_*`) — số tiền còn thiếu nhỏ nhất; null khi không có.
+     */
+    public function nearestHint(string $target): ?PromotionHint
+    {
+        $nearest = null;
+        foreach ($this->hints as $hint) {
+            if ($hint->target === $target && ($nearest === null || $hint->shortfall->lessThan($nearest->shortfall))) {
+                $nearest = $hint;
+            }
+        }
+
+        return $nearest;
+    }
 
     /**
      * @return array<int, int> khoá dòng => tổng giảm (minor unit)

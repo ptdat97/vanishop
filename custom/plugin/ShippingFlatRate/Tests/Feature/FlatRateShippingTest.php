@@ -8,8 +8,8 @@ use Plugin\ShippingFlatRate\Infrastructure\FlatRateShipping;
 
 ShippingRateProviderContract::define('vani.shipping-flat-rate', fn () => app(FlatRateShipping::class));
 
-it('phí và ngưỡng miễn phí theo cấu hình; Admin ghi đè giá trị mặc định', function () {
-    config(['vani.shipping-flat-rate.fee' => 30_000, 'vani.shipping-flat-rate.free_over' => null]);
+it('phí theo cấu hình; Admin ghi đè giá trị mặc định; không còn ngưỡng miễn phí (1.3.0)', function () {
+    config(['vani.shipping-flat-rate.fee' => 30_000]);
     $options = fn () => app(FlatRateShipping::class)->options(Samples::totalsContext());
 
     expect($options()[0]->code)->toBe('standard')
@@ -19,12 +19,13 @@ it('phí và ngưỡng miễn phí theo cấu hình; Admin ghi đè giá trị m
     T::seed(fn () => app(Settings::class)->set('vani.shipping-flat-rate', 'fee', 25_000));
     expect($options()[0]->fee->amount)->toBe(25_000);
 
+    // Cài đặt `free_over` cũ còn trong DB không còn tác dụng — miễn phí giao là khuyến mãi (vani.promotion-rules).
     T::seed(fn () => app(Settings::class)->set('vani.shipping-flat-rate', 'free_over', 1));
-    expect($options()[0]->fee->amount)->toBe(0);
+    expect($options()[0]->fee->amount)->toBe(25_000);
 });
 
 it('phụ phí theo khối lượng giỏ (1.2.0): mỗi kg vượt mức gồm sẵn, làm tròn lên; chưa cấu hình thì không tính', function () {
-    config(['vani.shipping-flat-rate.fee' => 30_000, 'vani.shipping-flat-rate.free_over' => null]);
+    config(['vani.shipping-flat-rate.fee' => 30_000]);
     $fee = fn () => app(FlatRateShipping::class)->options(Samples::totalsContext())[0]->fee->amount;
     expect(Samples::totalsContext()->weight()->grams)->toBe(1_100)->and($fee())->toBe(30_000);
 

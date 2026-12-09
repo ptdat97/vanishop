@@ -2,15 +2,13 @@
 
 Plugin hệ thống ([ADR-029](../../../docs/19-adr/ADR-029-commerce-microkernel.md)): `"bundled": true` — `php artisan vani:install` tự cài + bật.
 
-Phí giao cố định + ngưỡng miễn phí (phương thức `standard`). Cấu hình tại Admin → Cài đặt → Plugin → `vani.shipping-flat-rate`.
+Phí giao cố định (phương thức `standard`), tuỳ chọn phụ phí theo khối lượng. Cấu hình tại Admin → Cài đặt → Plugin → `vani.shipping-flat-rate`.
 
 Tắt được khi đã có plugin khác cùng extension point đang bật; Extension từ chối tắt implementation cuối cùng của extension point bắt buộc.
 
-## Thanh tiến độ miễn phí giao (1.1.0)
+## Miễn phí giao theo ngưỡng (1.3.0)
 
-Chuyển từ plugin FreeShippingProgress của VaniCommerce (viết lại từ [đặc tả](../../../docs/05-plugin/specs/free-shipping-progress.md)). Dùng **cùng ngưỡng `free_over`** với phí giao nên thanh tiến độ và phí luôn khớp.
+Bỏ ngưỡng `free_over` (và thanh tiến độ 1.1.0): miễn phí giao là **khuyến mãi tự động** "Miễn phí vận chuyển" + điều kiện "đơn tối thiểu" của `vani.promotion-rules` (Admin → Khuyến mãi) — cùng hệ khuyến mãi với mã giảm giá, có ngân sách, lịch chạy, cộng dồn. Thanh tiến độ chuyển sang `vani.promotion-rules` 0.5.5, đọc gợi ý "suýt đạt" của Core (`promotion_hints`, Core 0.5.193).
 
-- Trang giỏ: theo tạm tính giỏ; trang thanh toán: theo tiền hàng sau giảm giá (giống cách tính phí). Storefront API giỏ có `extensions["vani.shipping-flat-rate"].free_shipping` (`threshold`, `remaining`, `percent`, `achieved`, `message`, `color`).
-- Trang sản phẩm (có cache CDN): chỉ hiện "Miễn phí vận chuyển cho đơn từ …" — không dùng giỏ của khách. Tắt mặc định.
-- Cấu hình: bật/tắt, vị trí (giỏ, thanh toán, trang sản phẩm), màu (`#rrggbb`), thông báo theo ngôn ngữ (bắt buộc có `{amount}`).
-- Nâng từ 1.0.0: `php artisan vani:plugin:upgrade vani.shipping-flat-rate` (không có migration).
+- Nâng từ 1.2.x: cài đặt `free_over`, `progress_*` cũ còn trong DB không còn tác dụng. Cửa hàng đang dùng ngưỡng: tạo khuyến mãi tự động `free_shipping` với điều kiện `min_order_subtotal` = ngưỡng cũ, bật `vani.promotion-rules`.
+- Trang sản phẩm không còn dòng "Miễn phí vận chuyển cho đơn từ …" (`GET /store` không còn `plugins.vani.shipping-flat-rate`).

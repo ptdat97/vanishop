@@ -67,6 +67,15 @@ final class CheckoutTestHelpers
     }
 
     /**
+     * Phí giao cố định 0 — cho test không xét phí giao. Trước Core 0.5.193 các test này dựa vào ngưỡng miễn phí giao
+     * mặc định 500.000 ₫ của `vani.shipping-flat-rate` (nay là khuyến mãi của `vani.promotion-rules`).
+     */
+    public static function freeShipping(): void
+    {
+        T::seed(fn () => app(Settings::class)->set('vani.shipping-flat-rate', 'fee', 0));
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public static function orderPayload(array $overrides = []): array

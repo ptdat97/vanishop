@@ -109,6 +109,7 @@ it('đơn đặt trước: thẻ "chờ hàng" trên trang đơn, không đẩy 
 
 it('L37: đơn COD có món có hàng + món đặt trước → "Giao trước phần có hàng": kiện 1 đẩy được, kiện 2 chặn tới khi hàng về; COD thu theo từng kiện', function () {
     C::autoConfirmCod();
+    C::freeShipping();
     T::seed(fn () => app(IncomingStock::class)->set($this->s->id, 3, now()->subDays(2)->format('Y-m-d'), 'staff'));
     app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(StockAdjustmentService::class)->adjust($this->location, $this->m->id, 2, 'receive'));
     $created = $this->postJson('/api/storefront/v1/carts')->assertCreated();

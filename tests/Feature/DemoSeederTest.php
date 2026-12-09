@@ -114,7 +114,9 @@ it('DemoSeeder dựng cả cửa hàng (catalog có ảnh, kho, nội dung, tran
         ->and(DB::table('locations')->pluck('code')->sort()->values()->all())->toBe(['CH-Q1', 'KHO-CHINH'])
         ->and(DB::table('stock_levels')->count())->toBe(12 + 8 + 11)
         ->and(DB::table('collections')->count())->toBeGreaterThan(0)
-        ->and(DB::table('promotions')->whereNull('managed_by')->count())->toBe(2);
+        ->and(DB::table('promotions')->whereNull('managed_by')->count())->toBe(3)
+        // Miễn phí giao theo ngưỡng là khuyến mãi tự động (thay `free_over` của phí giao cố định — Core 0.5.193).
+        ->and(DB::table('promotions')->where('action_type', 'free_shipping')->where('requires_voucher', false)->exists())->toBeTrue();
     expect(Product::query()->whereHas('commonImages')->count())->toBe(DB::table('products')->count());
 
     $flashSale = DB::table('plg_pricing_campaigns')->where('template', 'flash_sale')->first();
@@ -172,10 +174,11 @@ it('DemoSeeder dựng cả cửa hàng (catalog có ảnh, kho, nội dung, tran
     $this->get(route('storefront.brands'))->assertOk();
     $this->get(route('storefront.cart'))->assertOk();
 
-    // Dữ liệu cho storefront ngoài: chiến dịch có nội dung (`content_html`, G40), ngưỡng miễn phí giao ở trang sản phẩm (G20).
+    // Dữ liệu cho storefront ngoài: chiến dịch có nội dung (`content_html`, G40). Dòng ngưỡng miễn phí giao ở trang sản phẩm
+    // (G20) bỏ từ Core 0.5.193 — ngưỡng là điều kiện khuyến mãi, thanh tiến độ ở giỏ/thanh toán (vani.promotion-rules).
     $campaigns = collect($this->getJson('/api/storefront/v1/x/vani-pricing-campaign/campaigns')->assertOk()->json('data'));
     expect($campaigns->whereNotNull('content_html')->count())->toBeGreaterThanOrEqual(2);
-    $this->get('/san-pham/'.$product->slug)->assertSee('Miễn phí vận chuyển cho đơn từ');
+    $this->get('/san-pham/'.$product->slug)->assertOk()->assertDontSee('data-vani-free-shipping', false);
 
     $before = $counts();
     $this->seed(DemoSeeder::class);

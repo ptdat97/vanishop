@@ -53,7 +53,7 @@ beforeEach(function () {
         $headers = ['X-Vani-Cart-Token' => $created->json('meta.token')];
         $cart = $created->json('data.id');
         $this->postJson("{$this->api}/carts/{$cart}/lines", ['variant_id' => $this->s->id, 'quantity' => $quantity], $headers)->assertOk();
-        $placed = $this->postJson("{$this->api}/checkout/{$cart}/orders", C::orderPayload(['payment_method' => $method, 'expected_total' => 300_000 * $quantity + ($quantity === 1 ? 30_000 : 0)]), [...$headers, 'Idempotency-Key' => "k-{$cart}"])->assertCreated();
+        $placed = $this->postJson("{$this->api}/checkout/{$cart}/orders", C::orderPayload(['payment_method' => $method, 'expected_total' => 300_000 * $quantity + ($this->shippingFee ?? 30_000)]), [...$headers, 'Idempotency-Key' => "k-{$cart}"])->assertCreated();
 
         return [Order::query()->withoutGlobalScopes()->latest('id')->first(), ['X-Vani-Order-Token' => $placed->json('data.access_token')], $placed->json('data.payment')];
     };
@@ -226,6 +226,8 @@ it('thanh toán online hết hạn: đơn huỷ, hàng giữ được trả', fu
 });
 
 it('huỷ một phần đơn COD rồi giao: nhả đúng phần huỷ, vận đơn tạo lại thu hộ theo tổng mới, thu COD khớp', function () {
+    C::freeShipping();
+    $this->shippingFee = 0;
     [$order] = ($this->place)(2); // 2 × 300.000, miễn phí giao
     $line = $order->lines()->first();
     ($this->system)(fn () => app(OrderCommands::class)->cancelLines($order->id, [$line->id => 1], 'hết size', $order->fresh()->lock_version));
@@ -244,6 +246,8 @@ it('huỷ một phần đơn COD rồi giao: nhả đúng phần huỷ, vận đ
 });
 
 it('huỷ một phần đơn đã thanh toán online: hoàn đúng phần huỷ (một lần), hàng còn lại giao bình thường', function () {
+    C::freeShipping();
+    $this->shippingFee = 0;
     [$order, , $payment] = ($this->place)(2, 'fake_online');
     $this->postJson('/api/payments/fake_online/callback', FakeOnlineGateway::callbackPayload($payment['id'], 'TXN-PART-1', 'paid', 600_000))->assertOk();
     $line = $order->lines()->first();
@@ -259,6 +263,7 @@ it('huỷ một phần đơn đã thanh toán online: hoàn đúng phần huỷ 
 });
 
 it('khách bớt hàng đơn đã thanh toán online, phần còn lại dưới ngưỡng khuyến mãi: thu hồi ưu đãi, hoàn đúng phần chênh ròng (một lần)', function () {
+    C::freeShipping();
     app(Extensions::class)->tag([MinSubtotalFixtureRule::class], PromotionRule::TAG);
     $promotion = C::promotion(['name' => 'Giảm 100k đơn từ 600k', 'action_type' => 'amount_off', 'action_config' => ['amount' => 100_000]]);
     T::seed(fn () => $promotion->rules()->create(['rule_type' => 'fixture_min_subtotal', 'config' => ['min' => 600_000]]));

@@ -30,7 +30,7 @@ it('tính tiền: tạo giỏ của form, trả tổng, phí giao, phương th�
         ->and($quote->json('lines.0.unit_price'))->toBe('300.000 ₫');
 
     $again = $this->postJson('/admin/orders/new/quote', [...($this->payload)(2), 'cart_id' => $quote->json('cart.id'), 'cart_token' => $quote->json('cart.token')])->assertOk();
-    expect($again->json('cart.id'))->toBe($quote->json('cart.id'))->and($again->json('total_amount'))->toBe(600_000);
+    expect($again->json('cart.id'))->toBe($quote->json('cart.id'))->and($again->json('total_amount'))->toBe(630_000);
 });
 
 it('tạo đơn: nguồn admin, giữ hàng, gắn khách theo SĐT, mở trang đơn; bấm lại cùng khoá không tạo đơn thứ hai', function () {
@@ -41,7 +41,7 @@ it('tạo đơn: nguồn admin, giữ hàng, gắn khách theo SĐT, mở trang 
     $response = $this->post('/admin/orders/new', $submit);
     $order = Order::query()->withoutGlobalScopes()->sole();
     $response->assertRedirect("/admin/orders/orders/{$order->id}")->assertSessionHas('success', 'Đã tạo đơn. Kiểm tra lại rồi xác nhận đơn.');
-    expect($order)->source->toBe('admin')->total_amount->toBe(600_000)->customer_phone->toBe('+84987654321')->note->toBe('Khách gọi điện')
+    expect($order)->source->toBe('admin')->total_amount->toBe(630_000)->customer_phone->toBe('+84987654321')->note->toBe('Khách gọi điện')
         ->and((int) DB::table('stock_levels')->where('variant_id', $this->s->id)->value('reserved'))->toBe(2);
 
     $this->post('/admin/orders/new', $submit)->assertRedirect("/admin/orders/orders/{$order->id}");

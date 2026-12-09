@@ -6,6 +6,17 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.193 — 2026-12-09 · Extension API 1.87.0
+
+Miễn phí giao theo ngưỡng chỉ còn một đường — khuyến mãi (đánh giá kiến trúc giá, điểm 3 — Owner duyệt):
+
+- `PromotionHint` (mới, `#[PluginApi]`): gợi ý khuyến mãi **tự động** suýt đạt — `promotionId`, `name`, `target` (`TARGET_MERCHANDISE`/`TARGET_SHIPPING`), `shortfall`, `message`. `PromotionResult` thêm `$hints` (tham số cuối, mặc định `[]`) và `nearestHint($target)`. Engine điền từ rule có `ExplainsIneligibility` trả `shortfall` dương; khuyến mãi cần mã hoặc đã áp không có gợi ý.
+- Storefront API (cộng thêm): `GET /carts/{id}`, `GET /me/cart` và báo giá có `promotion_hints[]` và `shipping_discount`. Trang giỏ Blade truyền hai khoá này trong mảng giỏ của slot `vani.storefront.cart.after_lines`.
+- `vani.shipping-flat-rate` 1.3.0: **bỏ** ngưỡng `free_over` (và `VANI_SHIPPING_FREE_OVER`), thanh tiến độ, `extensions["vani.shipping-flat-rate"].free_shipping` của giỏ, dòng ngưỡng ở trang sản phẩm và `GET /store` → `plugins.vani.shipping-flat-rate`. Không chuyển dữ liệu: cửa hàng dùng ngưỡng tạo khuyến mãi tự động `free_shipping` + `min_order_subtotal`; seeder demo tạo sẵn "Miễn phí giao đơn từ 500.000 ₫".
+- `vani.promotion-rules` 0.5.5: thanh tiến độ freeship (giỏ, thanh toán; cấu hình `progress_*` như cũ, nay ở namespace `vani.promotion-rules`), đọc `promotion_hints` + `shipping_discount`. `requires.extension_api` ^1.87.
+
+**Plugin cần cập nhật:** headless đọc `extensions["vani.shipping-flat-rate"].free_shipping` hoặc `plugins.vani.shipping-flat-rate` ở `/store` chuyển sang `promotion_hints`/`shipping_discount` (vanishop-nextjs: `freeShippingThreshold()` ở trang sản phẩm). Trong repo: test dựa vào ngưỡng mặc định 500.000 ₫ dùng `CheckoutTestHelpers::freeShipping()` (phí giao 0) hoặc cộng phí giao.
+
 ## 0.5.192 — 2026-12-09 · Extension API 1.86.0
 
 Ngưỡng "đơn tối thiểu" thống nhất cơ sở tính (đánh giá kiến trúc giá, điểm 2 — Owner duyệt):

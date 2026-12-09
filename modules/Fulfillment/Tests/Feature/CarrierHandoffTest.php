@@ -62,7 +62,6 @@ it('SKU 0 gram dùng cùng khối lượng mặc định khi tính phí checkout
         $settings = app(Settings::class);
         $settings->set('core', 'catalog.default_weight_gram', 800);
         $settings->set('vani.shipping-flat-rate', 'fee', 30_000);
-        $settings->set('vani.shipping-flat-rate', 'free_over', 9_999_999);
         $settings->set('vani.shipping-flat-rate', 'included_grams', 500);
         $settings->set('vani.shipping-flat-rate', 'fee_per_extra_kg', 5_000);
     });

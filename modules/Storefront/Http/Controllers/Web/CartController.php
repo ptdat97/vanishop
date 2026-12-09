@@ -17,6 +17,7 @@ use Modules\Cart\Contracts\Data\CartView;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Application\CartPresenter;
 use Modules\Storefront\Application\CartVoucher;
+use Modules\Storefront\Application\CheckoutPresenter;
 use Modules\Storefront\Application\NativeCart;
 use Modules\Storefront\Http\Requests\CartLineRequest;
 use Modules\Storefront\Http\Requests\CartQuantityRequest;
@@ -44,6 +45,7 @@ final class CartController
         private readonly NativeCart $cart,
         private readonly CartPresenter $presenter,
         private readonly CartVoucher $voucher,
+        private readonly CheckoutPresenter $checkout,
     ) {}
 
     public function show(Request $request): View|JsonResponse
@@ -52,11 +54,10 @@ final class CartController
             return $this->payload();
         }
         $view = $this->cart->current();
-        $key = $view === null ? null : $this->cart->key();
-        $summary = $key === null ? null : $this->voucher->summary($key, $view);
+        ['cart' => $cart, 'summary' => $summary] = $this->viewed($view, $view === null ? null : $this->cart->key());
 
         return view('theme::pages.cart', [
-            'cart' => $view === null ? null : $this->presenter->present($view),
+            'cart' => $cart,
             'voucher' => self::voucherBox($summary),
             'discountSummary' => $summary,
         ]);
@@ -197,6 +198,22 @@ final class CartController
     }
 
     /**
+     * Giỏ đã trình bày kèm `promotion_hints`, `shipping_discount` (0.5.193 — nguồn thanh tiến độ freeship trong slot
+     * `cart.after_lines`) và tóm tắt giảm giá.
+     *
+     * @return array{cart: array<string, mixed>|null, summary: array<string, mixed>|null}
+     */
+    private function viewed(?CartView $view, ?CartKey $key): array
+    {
+        if ($view === null || $key === null) {
+            return ['cart' => $view === null ? null : $this->presenter->present($view), 'summary' => null];
+        }
+        ['cart' => $view, 'summary' => $summary, 'totals' => $totals] = $this->voucher->withSummary($key, $view);
+
+        return ['cart' => [...$this->presenter->present($view), ...$this->checkout->promotionProgress($totals?->promotions, $view->currencyCode)], 'summary' => $summary];
+    }
+
+    /**
      * Trạng thái giỏ cho JS: `cart` (như Storefront API), `count` (số món, cho nhãn ở header), `voucher` (mã đang giữ + mức
      * giảm), `html` (giỏ mini render bằng partial `theme::partials.mini-cart` — theme con override được), `change` (cho sự
      * kiện `vani:cart-updated`), `message`, `redirect` (Mua ngay → checkout). Trang giỏ gửi `X-Vani-Cart-View: page` (0.3.94)
@@ -216,8 +233,7 @@ final class CartController
             $cartView = $this->cart->current();
             $cartKey = $cartView === null ? null : $this->cart->key();
         }
-        $cart = $cartView === null ? null : $this->presenter->present($cartView);
-        $summary = $cartKey === null ? null : $this->voucher->summary($cartKey, $cartView);
+        ['cart' => $cart, 'summary' => $summary] = $this->viewed($cartView, $cartKey);
         $voucher = self::voucherBox($summary);
         $data = ['cart' => $cart, 'voucher' => $voucher, 'discountSummary' => $summary];
 

@@ -23,6 +23,7 @@ require_once __DIR__.'/../../../modules/Checkout/Tests/Feature/CheckoutTestHelpe
 */
 
 beforeEach(function () {
+    C::freeShipping();
     app(Extensions::class)->tag([FakeApiCarrier::class], CarrierRegistry::CARRIERS_TAG);
     app(Extensions::class)->tag([AutoApproveWrongSizePolicy::class], ReturnPolicy::TAG);
     FakeApiCarrier::$failBooking = false;

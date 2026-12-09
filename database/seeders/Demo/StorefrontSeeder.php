@@ -25,10 +25,6 @@ final class StorefrontSeeder extends Seeder
 {
     public function run(BuilderEngine $builder, MenuRepository $menus, ThemeSettings $theme, Settings $settings): void
     {
-        // Ngưỡng miễn phí giao ở trang sản phẩm (vani.shipping-flat-rate, mặc định tắt) — chỉ khi chưa ai đặt.
-        if (ContentSeeder::enabled('vani.shipping-flat-rate') && ! array_key_exists('progress_on_pdp', $settings->explicit('vani.shipping-flat-rate'))) {
-            $settings->set('vani.shipping-flat-rate', 'progress_on_pdp', true);
-        }
         if ($builder->blocks() === null) {
             $this->call(HomeBlocksSeeder::class);
         }

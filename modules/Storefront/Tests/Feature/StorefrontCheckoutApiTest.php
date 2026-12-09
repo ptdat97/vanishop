@@ -29,17 +29,19 @@ beforeEach(function () {
     $this->place = fn (array $body, string $key = 'order-key-0001') => $this->postJson("{$this->api}/checkout/{$this->cart}/orders", $body, [...$this->cartHeaders, 'Idempotency-Key' => $key]);
 });
 
-it('quote: tạm tính, miễn phí giao trên ngưỡng, VAT gồm trong giá, phương thức khả dụng', function () {
+it('quote: tạm tính, phí giao cố định (miễn phí theo ngưỡng là khuyến mãi — 0.5.193), VAT gồm trong giá, phương thức khả dụng', function () {
     ($this->add)($this->s, 1);
     ($this->add)($this->m, 2);
 
     ($this->quote)()->assertOk()
         ->assertJsonPath('data.subtotal.amount', 700_000)
         ->assertJsonPath('data.shipping.code', 'standard')
-        ->assertJsonPath('data.shipping_fee.amount', 0)
+        ->assertJsonPath('data.shipping_fee.amount', 30_000)
         ->assertJsonPath('data.tax_included.amount', 27_273 + 36_364)
-        ->assertJsonPath('data.total.amount', 700_000)
-        ->assertJsonPath('data.total.formatted', '700.000 ₫')
+        ->assertJsonPath('data.total.amount', 730_000)
+        ->assertJsonPath('data.total.formatted', '730.000 ₫')
+        ->assertJsonPath('data.promotion_hints', [])
+        ->assertJsonPath('data.shipping_discount.amount', 0)
         ->assertJsonPath('data.payment_methods.0.code', 'cod')
         ->assertJsonPath('data.cart_ready', true);
 });
@@ -68,6 +70,7 @@ it('mã giảm giá lưu theo giỏ: PUT /vouchers chỉ lưu mã dùng được
 });
 
 it('đặt hàng COD thành công: snapshot, số đơn, giữ hàng không hết hạn, đóng giỏ, ghi lượt voucher', function () {
+    C::freeShipping();
     Event::fake([OrderPlaced::class]);
     C::promotion(['name' => 'Giảm 10%'], ['GIAM10' => 100]);
     ($this->add)($this->s, 1);

@@ -14,6 +14,7 @@ use Modules\Promotion\Contracts\Data\AppliedPromotion;
 use Modules\Promotion\Contracts\Data\Eligibility;
 use Modules\Promotion\Contracts\Data\Ineligibility;
 use Modules\Promotion\Contracts\Data\PromotionContext;
+use Modules\Promotion\Contracts\Data\PromotionHint;
 use Modules\Promotion\Contracts\Data\PromotionLine;
 use Modules\Promotion\Contracts\Data\PromotionResult;
 use Modules\Promotion\Contracts\Data\VoucherRejection;
@@ -191,7 +192,7 @@ final class PromotionEvaluator implements PromotionEngine
             );
         }
 
-        return new PromotionResult($applied, $rejected);
+        return new PromotionResult($applied, $rejected, [...($merchandise->hints ?? []), ...$this->hints($candidates, $failures, $applied, $context, $shipping !== null)]);
     }
 
     public function recordUsage(int $orderId, ?int $customerId, string $currencyCode, PromotionResult $result): void
@@ -413,6 +414,32 @@ final class PromotionEvaluator implements PromotionEngine
         if ($updated === 0) {
             throw PromotionUnavailable::customerLimitReached($applied->name);
         }
+    }
+
+    /**
+     * Khuyến mãi tự động (không cần mã) chưa áp vì rule giải thích được số tiền còn thiếu → gợi ý cho khách (0.5.193).
+     *
+     * @param  Collection<int, Promotion>  $candidates
+     * @param  array<int, array{type: string, config: array<string, mixed>, candidates: Eligibility, context?: PromotionContext}>  $failures
+     * @param  list<AppliedPromotion>  $applied
+     * @return list<PromotionHint>
+     */
+    private function hints(Collection $candidates, array $failures, array $applied, PromotionContext $context, bool $shipping): array
+    {
+        $appliedIds = array_fill_keys(array_map(fn (AppliedPromotion $promotion): int => $promotion->promotionId, $applied), true);
+        $hints = [];
+        foreach ($failures as $promotionId => $failure) {
+            $promotion = $candidates->firstWhere('id', $promotionId);
+            if ($promotion === null || $promotion->requires_voucher || isset($appliedIds[$promotionId])) {
+                continue;
+            }
+            $explained = $this->explain($context, $failure);
+            if ($explained?->shortfall !== null && $explained->shortfall->isPositive()) {
+                $hints[] = new PromotionHint($promotionId, $promotion->name, $shipping ? PromotionHint::TARGET_SHIPPING : PromotionHint::TARGET_MERCHANDISE, $explained->shortfall, $explained->message);
+            }
+        }
+
+        return $hints;
     }
 
     /**

@@ -60,4 +60,17 @@ return [
     'exclude_on_sale_rule' => [
         'exclude_on_sale' => 'Exclude items already on sale',
     ],
+    'free_shipping_progress' => [
+        'pending' => 'Add {amount} more to get free shipping',
+        'achieved' => 'Great! Your order ships free',
+        'enabled' => 'Show free-shipping progress bar',
+        'enabled_help' => 'Follows the running automatic "Free shipping" promotion with a minimum order condition; hidden when there is none.',
+        'on_cart' => 'Progress bar on the cart page',
+        'on_checkout' => 'Progress bar on the checkout page',
+        'color' => 'Progress bar colour',
+        'color_help' => 'Format #rrggbb; empty = theme accent colour.',
+        'message_pending' => 'Message when not reached (:locale)',
+        'message_pending_help' => 'Must contain {amount} — the remaining amount.',
+        'message_achieved' => 'Message when reached (:locale)',
+    ],
 ];

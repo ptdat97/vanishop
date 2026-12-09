@@ -17,6 +17,7 @@ require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 require_once __DIR__.'/Fixtures/EngravingOption.php';
 
 beforeEach(function () {
+    C::freeShipping();
     ['s' => $this->s] = C::store(stock: 10);
     // `vani.cod` đang bật (plugin hệ thống) — dùng làm chủ sở hữu giả của tuỳ chọn.
     app(Extensions::class)->contribute(CartLineOption::TAG, EngravingOption::class, 'vani.cod');

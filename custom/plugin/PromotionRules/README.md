@@ -43,3 +43,7 @@ Khi được bật, các điều kiện và cách tính giảm giá tự động
 ## Gợi ý "mua thêm" (0.5.0, Core 0.5.109)
 
 `min_order_subtotal` và `min_quantity` implement `ExplainsIneligibility`: mã bị từ chối vì chưa đủ ngưỡng mang câu "Mua thêm 120.000 ₫ để dùng ưu đãi." (số tiền/số lượng còn thiếu, tính trên các dòng đã qua rule đứng trước). Đặt rule phạm vi (`in_products`, `in_categories`, `in_brands`, `in_collections`, `exclude_on_sale`) **trước** rule ngưỡng để ngưỡng tính trên hàng được giảm. `in_products`, `in_categories`, `exclude_on_sale` là `CartContentRule`.
+
+## Thanh tiến độ miễn phí giao (0.5.5, Core 0.5.193)
+
+Chuyển từ `vani.shipping-flat-rate` (1.3.0 bỏ ngưỡng `free_over`). Miễn phí giao theo ngưỡng = khuyến mãi **tự động** action `free_shipping` + rule `min_order_subtotal`. Thanh tiến độ ở trang giỏ (slot `cart.after_lines`) và thanh toán (`checkout.contact_before`) đọc `promotion_hints` (gợi ý suýt đạt, `target = shipping`) và `shipping_discount` của giỏ/báo giá — không tự tính ngưỡng nên khớp phí giao thật. Storefront ngoài đọc cùng hai trường ở `GET /carts/{id}`, `/me/cart` và báo giá. Cấu hình (Admin → Cài đặt → `vani.promotion-rules`): bật/tắt, vị trí giỏ/thanh toán, màu `#rrggbb`, thông báo theo ngôn ngữ (bắt buộc có `{amount}`). [Đặc tả](../../../docs/05-plugin/specs/free-shipping-progress.md).

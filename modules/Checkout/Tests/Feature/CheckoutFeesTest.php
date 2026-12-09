@@ -57,6 +57,7 @@ final class TestBrokenFees implements FeeProvider
 }
 
 beforeEach(function () {
+    C::freeShipping();
     ['s' => $this->s] = C::store();
     TestEngravingFees::$invalid = false;
     app(Extensions::class)->contribute(FeeProvider::TAG, TestEngravingFees::class, 'vani.cod');

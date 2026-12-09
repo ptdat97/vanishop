@@ -476,7 +476,7 @@ it('sau khi giao: xác nhận đã nhận, đổi trả (gửi, huỷ, báo đã
     $cart = $created->json('data.id');
     $cartHeaders = ['X-Vani-Cart-Token' => $created->json('meta.token')];
     $this->postJson("{$this->api}/carts/{$cart}/lines", ['variant_id' => $this->s->id, 'quantity' => 2], $cartHeaders)->assertOk();
-    $placed = $this->postJson("{$this->api}/checkout/{$cart}/orders", C::orderPayload(['expected_total' => 600_000]), [...$cartHeaders, 'Idempotency-Key' => 'sf-contract-ship'])->assertCreated();
+    $placed = $this->postJson("{$this->api}/checkout/{$cart}/orders", C::orderPayload(['expected_total' => 630_000]), [...$cartHeaders, 'Idempotency-Key' => 'sf-contract-ship'])->assertCreated();
     app(CurrentContext::class)->runAs(ContextScope::system('test'), function () {
         $shipment = Shipment::query()->latest('id')->first();
         app(FulfillmentService::class)->book($shipment->id, 'T'.$shipment->id);

@@ -12,6 +12,7 @@ use Modules\Customer\Persistence\Models\Customer;
 use Modules\Customer\Persistence\Models\CustomerGroup;
 use Modules\Extension\Application\Plugins\PluginActivation;
 use Modules\Extension\Application\Plugins\PluginManager;
+use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Promotion\Application\PromotionRegistry;
@@ -24,6 +25,7 @@ use Modules\Promotion\Contracts\PromotionRule;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Domain\Money\Money;
+use Modules\Tenancy\Contracts\Settings;
 use Plugin\PromotionRules\Domain\Rules\CustomerHasTagsRule;
 use Plugin\PromotionRules\Domain\Rules\ExcludeOnSaleRule;
 use Plugin\PromotionRules\Domain\Rules\FirstOrderOnlyRule;
@@ -352,7 +354,7 @@ it('Buy X Get Y dùng đơn vị riêng cho X và Y, chọn Y rẻ nhất và t�
 it('voucher miễn phí giao giảm phí ở báo giá và đặt đơn, hoàn lượt và ngân sách khi huỷ', function () {
     installPromotionRules();
     ['s' => $variant] = C::store();
-    config(['vani.shipping-flat-rate.fee' => 30_000, 'vani.shipping-flat-rate.free_over' => null]);
+    config(['vani.shipping-flat-rate.fee' => 30_000]);
     $promotion = C::promotion(['action_type' => 'free_shipping', 'action_config' => [
         'shipping_methods' => ['standard'], 'max_shipping_fee' => 20_000,
     ], 'budget_amount' => 30_000], ['FREESHIP' => 1]);
@@ -413,3 +415,94 @@ it('voucher miễn phí giao cần cước dương, đúng phương thức và k
     'unsupported method' => [30_000, 'express'],
     'above maximum fee' => [40_000, 'standard'],
 ]);
+
+/*
+| Thanh tiến độ miễn phí giao (0.5.5, Core 0.5.193): chuyển từ vani.shipping-flat-rate. Ngưỡng là khuyến mãi tự động
+| free_shipping + min_order_subtotal; thanh đọc `promotion_hints` + `shipping_discount` của giỏ/báo giá.
+| Đặc tả: docs/05-plugin/specs/free-shipping-progress.md.
+*/
+
+function freeShippingOver(int $minimum): void
+{
+    config(['vani.shipping-flat-rate.fee' => 30_000]);
+    $promotion = C::promotion(['name' => 'Freeship từ 500k', 'action_type' => 'free_shipping', 'action_config' => []]);
+    T::seed(fn () => $promotion->rules()->create(['rule_type' => 'min_order_subtotal', 'config' => ['min_subtotal' => $minimum]]));
+}
+
+it('tiến độ freeship: giỏ và báo giá có gợi ý suýt đạt; trang giỏ và thanh toán hiện thanh; đạt thì phí giao 0', function () {
+    ['s' => $variant] = C::store(); // 300.000 ₫
+    installPromotionRules();
+    freeShippingOver(500_000);
+
+    $this->post('/gio-hang', ['variant_id' => $variant->id]);
+    $this->get('/gio-hang')->assertOk()->assertSee('Hãy thêm 200.000 ₫ để được miễn phí vận chuyển')->assertSee('aria-valuenow="60"', false);
+    $checkout = $this->get('/thanh-toan')->assertOk()->assertSee('Hãy thêm 200.000 ₫ để được miễn phí vận chuyển')->getContent();
+    expect(strpos($checkout, 'data-vani-free-shipping'))->toBeLessThan(strpos($checkout, __('theme::checkout.contact')));
+
+    $created = $this->postJson('/api/storefront/v1/carts')->assertCreated();
+    $headers = ['X-Vani-Cart-Token' => $created->json('meta.token')];
+    $cart = $created->json('data.id');
+    $this->postJson("/api/storefront/v1/carts/{$cart}/lines", ['variant_id' => $variant->id, 'quantity' => 1], $headers)->assertOk();
+    $this->getJson("/api/storefront/v1/carts/{$cart}", $headers)->assertOk()
+        ->assertJsonPath('data.promotion_hints.0.name', 'Freeship từ 500k')
+        ->assertJsonPath('data.promotion_hints.0.target', 'shipping')
+        ->assertJsonPath('data.promotion_hints.0.shortfall.amount', 200_000)
+        ->assertJsonPath('data.shipping_discount.amount', 0);
+
+    $this->postJson("/api/storefront/v1/carts/{$cart}/lines", ['variant_id' => $variant->id, 'quantity' => 1], $headers)->assertOk();
+    $this->getJson("/api/storefront/v1/carts/{$cart}", $headers)->assertJsonPath('data.promotion_hints', [])->assertJsonPath('data.shipping_discount.amount', 30_000);
+    $this->postJson("/api/storefront/v1/checkout/{$cart}/quote", C::orderPayload(), $headers)->assertOk()
+        ->assertJsonPath('data.shipping_fee.amount', 0)
+        ->assertJsonPath('data.shipping_discount.amount', 30_000)
+        ->assertJsonPath('data.promotion_hints', []);
+
+    $this->post('/gio-hang', ['variant_id' => $variant->id]);
+    $this->get('/gio-hang')->assertSee('Tuyệt vời! Đơn hàng của bạn đã được miễn phí vận chuyển')->assertSee('aria-valuenow="100"', false);
+});
+
+it('tiến độ freeship: giảm giá làm tiền hàng tụt dưới ngưỡng → thanh và phí giao cùng đổi', function () {
+    ['s' => $variant] = C::store();
+    installPromotionRules();
+    freeShippingOver(500_000);
+    C::promotion(['name' => 'Giảm 20%', 'action_config' => ['basis_points' => 2000]], ['GIAM20' => null]);
+    $created = $this->postJson('/api/storefront/v1/carts')->assertCreated();
+    $headers = ['X-Vani-Cart-Token' => $created->json('meta.token')];
+    $cart = $created->json('data.id');
+    $this->postJson("/api/storefront/v1/carts/{$cart}/lines", ['variant_id' => $variant->id, 'quantity' => 2], $headers)->assertOk();
+    $this->putJson("/api/storefront/v1/carts/{$cart}/vouchers", ['voucher_codes' => ['GIAM20']], $headers)->assertOk();
+
+    // 600.000 − 20% = 480.000 < 500.000 (mặc định tính sau giảm) → còn thiếu 20.000, phí giao 30.000.
+    $this->postJson("/api/storefront/v1/checkout/{$cart}/quote", C::orderPayload(), $headers)->assertOk()
+        ->assertJsonPath('data.shipping_fee.amount', 30_000)
+        ->assertJsonPath('data.promotion_hints.0.shortfall.amount', 20_000)
+        ->assertJsonPath('data.shipping_discount.amount', 0);
+});
+
+it('tiến độ freeship: tắt, không có khuyến mãi freeship, hoặc tắt theo trang → không có thanh', function () {
+    ['s' => $variant] = C::store();
+    installPromotionRules();
+    $this->post('/gio-hang', ['variant_id' => $variant->id]);
+    $this->get('/gio-hang')->assertOk()->assertDontSee('data-vani-free-shipping', false);
+
+    freeShippingOver(500_000);
+    $this->get('/gio-hang')->assertSee('data-vani-free-shipping', false);
+    T::seed(fn () => app(Settings::class)->set('vani.promotion-rules', 'progress_on_cart', false));
+    $this->get('/gio-hang')->assertDontSee('data-vani-free-shipping', false);
+    $this->get('/thanh-toan')->assertSee('data-vani-free-shipping', false);
+    T::seed(fn () => app(Settings::class)->set('vani.promotion-rules', 'progress_enabled', false));
+    $this->get('/thanh-toan')->assertDontSee('data-vani-free-shipping', false);
+});
+
+it('tiến độ freeship: cấu hình — thông báo phải có {amount}, màu đúng #rrggbb', function () {
+    ['s' => $variant] = C::store();
+    installPromotionRules();
+    freeShippingOver(500_000);
+    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'settings.manage'])->create(), 'staff');
+
+    $this->put('/admin/settings', ['namespace' => 'vani.promotion-rules', 'values' => ['progress_message_pending.vi' => 'Mua thêm nhé']])->assertSessionHasErrors('values.progress_message_pending.vi');
+    $this->put('/admin/settings', ['namespace' => 'vani.promotion-rules', 'values' => ['progress_color' => 'xanh']])->assertSessionHasErrors('values.progress_color');
+    $this->put('/admin/settings', ['namespace' => 'vani.promotion-rules', 'values' => ['progress_message_pending.vi' => 'Còn {amount} là freeship', 'progress_color' => '#fd560f']])->assertSessionHasNoErrors();
+
+    $this->post('/gio-hang', ['variant_id' => $variant->id]);
+    $this->get('/gio-hang')->assertSee('Còn 200.000 ₫ là freeship')->assertSee('background-color: #fd560f', false);
+});

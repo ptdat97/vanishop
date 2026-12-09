@@ -17,6 +17,7 @@ require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 */
 
 beforeEach(function () {
+    C::freeShipping();
     ['s' => $this->s] = C::store(stock: 20);
     T::seed(fn () => app(Settings::class)->set('vani.cod', 'auto_confirm_mode', 'off'));
     $api = '/api/storefront/v1';

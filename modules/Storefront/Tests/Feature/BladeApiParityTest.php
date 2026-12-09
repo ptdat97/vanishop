@@ -5,7 +5,6 @@ use Modules\Catalog\Persistence\Models\Category;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
-use Modules\Tenancy\Contracts\Settings;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
@@ -119,9 +118,8 @@ it('SEO (0.5.166): trang sản phẩm/danh mục/thương hiệu ↔ `seo` của
 });
 
 it('trang giỏ ↔ GET /carts/{id}; trang thanh toán ↔ POST /checkout/{cart}/quote; trang đơn ↔ GET /orders/{id}', function () {
-    // Mọi con số khác nhau (tạm tính ≠ tổng): khuyến mãi tự động 10%, có phí giao (ngưỡng miễn phí rất cao).
+    // Mọi con số khác nhau (tạm tính ≠ tổng): khuyến mãi tự động 10%, có phí giao (không có khuyến mãi miễn phí giao).
     C::promotion(['name' => 'Giảm 10% tự động']);
-    T::seed(fn () => app(Settings::class)->set('vani.shipping-flat-rate', 'free_over', 100_000_000));
     $this->post('/gio-hang', ['variant_id' => $this->s->id, 'quantity' => 1]);
     $this->post('/gio-hang', ['variant_id' => $this->m->id, 'quantity' => 2]);
     ['id' => $cartId, 'token' => $cartToken] = session('vani.cart');

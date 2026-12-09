@@ -16,6 +16,7 @@ use Modules\Shared\Context\ActorType;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Storefront\Application\CartPresenter;
 use Modules\Storefront\Application\CartVoucher;
+use Modules\Storefront\Application\CheckoutPresenter;
 use Modules\Storefront\Application\MemberPrices;
 use Modules\Storefront\Application\OrderPresenter;
 use Modules\Storefront\Application\PriceVisibility;
@@ -67,12 +68,16 @@ final class AccountOrderController
      * Giỏ đang mở của khách trên kênh (tạo nếu chưa có); dùng id này với API giỏ, không cần token giỏ.
      */
     /** Giỏ đang mở của khách, kèm `discount_summary` như `GET /carts/{id}` (0.5.166). */
-    public function cart(Request $request, Carts $carts, CartPresenter $cartPresenter, CartVoucher $voucher): JsonResponse
+    public function cart(Request $request, Carts $carts, CartPresenter $cartPresenter, CartVoucher $voucher, CheckoutPresenter $checkout): JsonResponse
     {
         $view = $carts->forCustomer($this->customerId(), (string) config('vanishop.currency'));
         $viewed = $voucher->withSummary(new CartKey($view->id, ''), $view);
 
-        return response()->json(['data' => [...$cartPresenter->present($viewed['cart']), 'discount_summary' => $viewed['summary']]]);
+        return response()->json(['data' => [
+            ...$cartPresenter->present($viewed['cart']),
+            'discount_summary' => $viewed['summary'],
+            ...$checkout->promotionProgress($viewed['totals']?->promotions, $viewed['cart']->currencyCode),
+        ]]);
     }
 
     private function customerId(): int

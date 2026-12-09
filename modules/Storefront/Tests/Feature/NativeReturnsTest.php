@@ -22,6 +22,7 @@ require_once __DIR__.'/../../../Customer/Tests/Feature/CustomerTestHelpers.php';
 
 beforeEach(function () {
     C::autoConfirmCod();
+    C::freeShipping();
     H::fakeOtp();
     ['s' => $this->s, 'm' => $this->m, 'location' => $this->location] = C::store(); // "Đầm lụa" S + M
     $this->placeDelivered = function (string $key): Order {
@@ -112,7 +113,7 @@ it('đơn chưa giao: không có form đổi/trả', function () {
     $this->post('/thanh-toan', [
         'contact' => ['full_name' => 'Lan', 'phone' => '0912345678'],
         'shipping_address' => ['province_code' => '01', 'ward_code' => '10105001', 'street_line' => '1 Tràng Tiền'],
-        'shipping_method' => 'standard', 'payment_method' => 'cod', 'expected_total' => 330_000, 'idempotency_key' => 'native-return-0004',
+        'shipping_method' => 'standard', 'payment_method' => 'cod', 'expected_total' => 300_000, 'idempotency_key' => 'native-return-0004',
     ]);
     $this->get('/don-hang/'.Order::query()->sole()->public_id)->assertOk()->assertDontSee('Gửi yêu cầu đổi/trả');
 });

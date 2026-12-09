@@ -1,57 +1,56 @@
-# Đặc tả: Thanh tiến độ miễn phí giao hàng (bổ sung `vani.shipping-flat-rate` 1.1)
+# Đặc tả: Thanh tiến độ miễn phí giao hàng (`vani.promotion-rules` 0.5.5)
 
-> Trạng thái: **Implemented** 2026-10-14 (`vani.shipping-flat-rate` 1.1.0). Đặc tả Owner đã duyệt 2026-10-14 (M0). Nguồn: plugin FreeShippingProgress 1.0.0 của VaniCommerce (Owner). Đợt: M1. Không tạo plugin mới: gộp vào plugin hệ thống `vani.shipping-flat-rate`, nơi đã có ngưỡng miễn phí giao (`free_over`).
+> Trạng thái: **Implemented** 2026-10-14 (`vani.shipping-flat-rate` 1.1.0); **chuyển** 2026-12-09 sang `vani.promotion-rules` 0.5.5 (Core 0.5.193, Owner duyệt). Nguồn: plugin FreeShippingProgress 1.0.0 của VaniCommerce (Owner). Đợt: M1.
 
 ## 1. Mục tiêu
 
 Cho khách thấy còn thiếu bao nhiêu để được miễn phí giao, khuyến khích mua thêm.
 
-## 2. Kiểm kê plugin cũ
+## 2. Thay đổi 2026-12-09: một nguồn là khuyến mãi
 
-| Tính năng | Giữ / đổi |
-|---|---|
-| Ngưỡng miễn phí giao riêng của plugin, tự hạ phí giao về 0 khi đạt | **Bỏ**: VaniShop dùng ngưỡng `free_over` của `vani.shipping-flat-rate` — một nguồn duy nhất cho cả phí và thanh tiến độ |
-| Thông báo khi chưa đạt (chèn số tiền còn thiếu vào chỗ `{amount}`) và khi đã đạt | Giữ (mặc định: "Hãy thêm {amount} để được miễn phí vận chuyển", "Tuyệt vời! Đơn hàng của bạn đã được miễn phí vận chuyển") |
-| Màu thanh tiến độ | Giữ |
-| Vị trí: giỏ mini, trang giỏ, thanh toán, trang sản phẩm | Giữ trang giỏ, thanh toán, trang sản phẩm; giỏ mini khi theme có |
-| Chặn mã giảm phí giao khi đã miễn phí theo ngưỡng | **Không cần**: Core chưa có action giảm phí giao ([promotion](../../03-domains/promotion.md)) |
-| API cho headless | **Đổi**: dữ liệu tiến độ đi cùng giỏ (`extensions.vani.shipping-flat-rate`) |
+Trước đây `vani.shipping-flat-rate` có ngưỡng `free_over` riêng, chạy song song với hệ khuyến mãi (không ngân sách, không lịch, không quy tắc cộng dồn, mã freeship cộng đè lên). Nay:
+
+- Miễn phí giao theo ngưỡng = **khuyến mãi tự động** action `free_shipping` + rule `min_order_subtotal` (`vani.promotion-rules`). `vani.shipping-flat-rate` 1.3.0 bỏ `free_over`.
+- Core (0.5.193) trả **gợi ý khuyến mãi suýt đạt** (`PromotionResult::$hints`, `PromotionHint`) — khuyến mãi tự động chưa áp dụng vì thiếu một khoản tiền (rule có `ExplainsIneligibility` trả `shortfall`). Giỏ (`GET /carts/{id}`, `/me/cart`, trang giỏ Blade) và báo giá có `promotion_hints` + `shipping_discount`.
+- Thanh tiến độ ở `vani.promotion-rules`, đọc hai trường đó — không tự tính ngưỡng, nên luôn khớp phí giao thật.
+- Không chuyển dữ liệu: cửa hàng đang dùng `free_over` tạo khuyến mãi tương ứng (seeder demo tạo sẵn "Miễn phí giao đơn từ 500.000 ₫").
 
 ## 3. Hành vi
 
-- Số tiền xét ngưỡng **giống hệt** cách tính phí: tiền hàng sau giảm giá của giỏ (`TotalsContext::linesTotal()`), không gồm phí giao.
-- `remaining = max(0, free_over − tiền hàng)`, `percent = min(100, floor(tiền hàng / free_over × 100))`, `achieved = remaining = 0`.
-- Không hiện khi: chưa cấu hình `free_over`, giỏ trống, hoặc phương thức phí cố định không có hiệu lực (plugin tắt/draining).
-- Trang giỏ và thanh toán: cập nhật ngay khi giỏ đổi (dữ liệu lấy từ phản hồi API giỏ, không gọi thêm). Trang sản phẩm: trang có cache, nên **chỉ hiện ngưỡng chung** "Miễn phí vận chuyển cho đơn từ …" (bản đầu không tải giỏ của khách vào trang sản phẩm — `/_vani/phien` chưa trả tạm tính giỏ).
-- Số tiền định dạng theo `MoneyFormatter`.
+- Chưa đạt: có gợi ý `target = shipping` → `remaining` = `shortfall` nhỏ nhất, `percent = min(99, floor(tiền hàng / (tiền hàng + remaining) × 100))`, thông báo "Hãy thêm {amount}…".
+- Đã đạt: không còn gợi ý phí giao và `shipping_discount > 0` → 100%, thông báo đã đạt.
+- Không hiện: tắt, giỏ trống, hoặc không có khuyến mãi phí giao tự động nào (không gợi ý, không giảm).
+- Tiền hàng để tính phần trăm: trang giỏ — tạm tính giỏ; thanh toán — tiền hàng sau giảm giá. Số còn thiếu do rule tính (theo `basis` của rule, mặc định sau giảm giá).
+- Gợi ý chỉ có khi báo giá có phí giao dương (bước phí giao chạy với phương thức đầu tiên khi khách chưa chọn).
+- Trang sản phẩm: **bỏ** dòng "Miễn phí vận chuyển cho đơn từ …" (trang có cache, không có giỏ; ngưỡng nay nằm trong điều kiện khuyến mãi). `GET /store` không còn `plugins.vani.shipping-flat-rate`.
 
 ## 4. Dữ liệu
 
-Không có bảng; thêm cấu hình vào plugin.
+Không có bảng; cấu hình của plugin.
 
-## 5. Cấu hình (thêm vào `vani.shipping-flat-rate`)
+## 5. Cấu hình (`vani.promotion-rules`)
 
 | Khoá | Kiểu | Mặc định |
 |---|---|---|
 | `progress_enabled` | bool | bật |
-| `progress_message_pending` | chuỗi, `rules` bắt buộc có `{amount}` (0.3.43); mỗi ngôn ngữ một khoá `progress_message_pending.<locale>` | như §2 |
-| `progress_message_achieved` | chuỗi, mỗi ngôn ngữ một khoá | như §2 |
-| `progress_color` | chuỗi, `rules` `#rrggbb` | màu nhấn của theme |
-| `progress_on_cart`, `progress_on_checkout`, `progress_on_pdp` | bool (settings không có kiểu chọn nhiều) | bật, bật, tắt |
+| `progress_message_pending.<locale>` | chuỗi, bắt buộc có `{amount}` | "Hãy thêm {amount} để được miễn phí vận chuyển" |
+| `progress_message_achieved.<locale>` | chuỗi | "Tuyệt vời! Đơn hàng của bạn đã được miễn phí vận chuyển" |
+| `progress_color` | `#rrggbb` | màu nhấn của theme |
+| `progress_on_cart`, `progress_on_checkout` | bool | bật, bật |
+
+Cài đặt `progress_*` cũ ở namespace `vani.shipping-flat-rate` không được chuyển.
 
 ## 6. Extension point
 
 | Nhu cầu | Extension point | Có sẵn? |
 |---|---|---|
-| Dữ liệu tiến độ theo giỏ | `StorefrontEnricher` (`cart`) | ✅ |
-| Hiển thị giỏ / thanh toán / trang sản phẩm | Slot `vani.storefront.cart.after_lines`, `vani.storefront.checkout.after_shipping`, `vani.storefront.pdp.after_add_to_cart` | ✅ |
-| Giỏ mini | Slot trong giỏ mini | **Gap** theme: `vani-base` chưa có giỏ mini → bỏ qua vị trí này đến khi theme có |
+| Số còn thiếu / đã đạt | `promotion_hints`, `shipping_discount` của giỏ và báo giá (Core 0.5.193) | ✅ |
+| Hiển thị giỏ / thanh toán | Slot `vani.storefront.cart.after_lines`, `vani.storefront.checkout.contact_before` | ✅ |
 | Cấu hình | `settings()` | ✅ |
 
 ## 7. Tiêu chí chấp nhận
 
-1. `free_over = 500000`, giỏ 320.000 ₫ → còn thiếu 180.000 ₫, 64%; giỏ 500.000 ₫ → đã đạt, phí giao 0 ở báo giá.
-2. Có giảm giá làm tiền hàng tụt dưới ngưỡng → thanh tiến độ và phí giao cùng đổi (một nguồn số liệu).
-3. Không cấu hình `free_over` hoặc tắt `progress_enabled` → không có khối, không có khoá trong API giỏ.
+1. Khuyến mãi tự động freeship đơn từ 500.000 ₫, giỏ 300.000 ₫ → còn thiếu 200.000 ₫, 60%; giỏ 600.000 ₫ → đã đạt, phí giao 0 ở báo giá.
+2. Giảm giá làm tiền hàng tụt dưới ngưỡng → thanh tiến độ và phí giao cùng đổi (một nguồn số liệu).
+3. Không có khuyến mãi freeship tự động hoặc tắt `progress_enabled` → không có khối.
 4. Thông báo thiếu `{amount}` bị từ chối khi lưu cấu hình.
-5. HTML trang sản phẩm (cache) không chứa số tiền giỏ của khách.

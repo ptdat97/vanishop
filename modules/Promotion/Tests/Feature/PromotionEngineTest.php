@@ -7,11 +7,14 @@ use Modules\Pricing\Application\PriceListWorkspace;
 use Modules\Promotion\Application\PromotionRegistry;
 use Modules\Promotion\Contracts\Data\Eligibility;
 use Modules\Promotion\Contracts\Data\PromotionContext;
+use Modules\Promotion\Contracts\Data\PromotionHint;
 use Modules\Promotion\Contracts\Data\PromotionLine;
 use Modules\Promotion\Contracts\PromotionEngine;
 use Modules\Promotion\Contracts\PromotionRule;
 use Modules\Promotion\Contracts\PromotionUnavailable;
+use Modules\Promotion\Persistence\Models\Promotion;
 use Modules\Promotion\Persistence\Models\PromotionRuleRecord;
+use Modules\Promotion\Tests\Fixtures\MinSubtotalFixtureRule;
 use Modules\Shared\Context\Actor;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
@@ -88,6 +91,24 @@ it('mức giảm tối đa theo Admin → Cài đặt → Bán hàng & thuế (%
 
     expect(app(PromotionEngine::class)->evaluate(($this->context)())->discountByLine())->toBe([$this->s->id => 90_000, $this->m->id => 120_000])
         ->and(app(PriceListWorkspace::class)->capBasisPoints())->toBe(3000);
+});
+
+it('gợi ý suýt đạt (0.5.193): khuyến mãi tự động thiếu tiền có hint; cần mã, đã áp hoặc không thiếu tiền thì không', function () {
+    app(Extensions::class)->tag([MinSubtotalFixtureRule::class], PromotionRule::TAG);
+    $rule = fn (Promotion $promotion, int $min) => PromotionRuleRecord::query()->create(['promotion_id' => $promotion->id, 'rule_type' => 'fixture_min_subtotal', 'config' => ['min' => $min]]);
+    $rule(C::promotion(['name' => 'Từ 1 triệu', 'requires_voucher' => false]), 1_000_000);
+    $rule(C::promotion(['name' => 'Từ 900k', 'requires_voucher' => false]), 900_000);
+    $rule(C::promotion(['name' => 'Đã đạt', 'requires_voucher' => false]), 700_000);
+    $rule(C::promotion(['name' => 'Cần mã'], ['TU2TR' => null]), 2_000_000);
+
+    $result = app(PromotionEngine::class)->evaluate(($this->context)()); // tạm tính 700.000
+
+    expect(collect($result->hints)->map(fn (PromotionHint $hint) => [$hint->name, $hint->target, $hint->shortfall->amount])->all())
+        ->toBe([['Từ 1 triệu', 'merchandise', 300_000], ['Từ 900k', 'merchandise', 200_000]])
+        ->and($result->hints[0]->message)->toBe('Mua thêm 300000đ để dùng mã')
+        ->and($result->nearestHint(PromotionHint::TARGET_MERCHANDISE)?->name)->toBe('Từ 900k')
+        ->and($result->nearestHint(PromotionHint::TARGET_SHIPPING))->toBeNull()
+        ->and(collect($result->applied)->pluck('name')->all())->toBe(['Đã đạt']);
 });
 
 it('báo lý do voucher không áp được', function () {

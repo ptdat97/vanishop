@@ -60,4 +60,17 @@ return [
     'exclude_on_sale_rule' => [
         'exclude_on_sale' => 'Không áp cho hàng đang giảm giá',
     ],
+    'free_shipping_progress' => [
+        'pending' => 'Hãy thêm {amount} để được miễn phí vận chuyển',
+        'achieved' => 'Tuyệt vời! Đơn hàng của bạn đã được miễn phí vận chuyển',
+        'enabled' => 'Hiện thanh tiến độ miễn phí giao',
+        'enabled_help' => 'Theo khuyến mãi tự động "Miễn phí vận chuyển" có điều kiện đơn tối thiểu đang chạy; không có khuyến mãi như vậy thì không hiện.',
+        'on_cart' => 'Thanh tiến độ ở trang giỏ',
+        'on_checkout' => 'Thanh tiến độ ở trang thanh toán',
+        'color' => 'Màu thanh tiến độ',
+        'color_help' => 'Dạng #rrggbb; trống = màu nhấn của giao diện.',
+        'message_pending' => 'Thông báo khi chưa đạt (:locale)',
+        'message_pending_help' => 'Bắt buộc có {amount} — số tiền còn thiếu.',
+        'message_achieved' => 'Thông báo khi đã đạt (:locale)',
+    ],
 ];

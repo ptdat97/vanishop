@@ -19,6 +19,7 @@ require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 */
 
 beforeEach(function () {
+    C::freeShipping();
     C::autoConfirmCod();
     ['s' => $this->s, 'm' => $this->m] = C::store(stock: 10);
     $this->deliveredOrder = function (bool $mixed = false): Order {

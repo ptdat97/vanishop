@@ -19,6 +19,7 @@ use Modules\Tenancy\Contracts\Settings;
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
 beforeEach(function () {
+    C::freeShipping();
     C::autoConfirmCod();
     Storage::fake('local');
     ['s' => $this->s] = C::store();

@@ -235,8 +235,6 @@ it('hiện combo đang chạy trên PDP và block Combo ở trang chủ với gi
 
 it('chỉ giảm giá cho phần mua đủ bộ từ nhiều SKU và ghi nhận mức giảm trên đơn', function () {
     app(Settings::class)->set('vani.shipping-flat-rate', 'fee', 30_000);
-    app(Settings::class)->set('vani.shipping-flat-rate', 'free_over', null);
-    config(['vani.shipping-flat-rate.free_over' => null]);
     [$shirt, $lowStockShirt, $skirt] = bundleProducts();
     manageBundles($this);
     $this->post(route('admin.plugins.vani-bundles.store'), bundlePayload($shirt->product_id, $skirt->product_id))->assertSessionHasNoErrors();

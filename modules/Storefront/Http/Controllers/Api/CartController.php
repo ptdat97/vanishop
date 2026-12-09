@@ -12,6 +12,7 @@ use Modules\Cart\Contracts\Data\CartView;
 use Modules\Promotion\Contracts\Data\VoucherRejection;
 use Modules\Storefront\Application\CartPresenter;
 use Modules\Storefront\Application\CartVoucher;
+use Modules\Storefront\Application\CheckoutPresenter;
 use Modules\Storefront\Http\Requests\CartLineRequest;
 use Modules\Storefront\Http\Requests\CartQuantityRequest;
 use Modules\Storefront\Http\Requests\CartSelectionRequest;
@@ -41,14 +42,18 @@ final class CartController
     }
 
     /**
-     * Xem giỏ kèm `discount_summary` (0.5.166) — cùng tóm tắt với trang giỏ Blade; chỉ có ở lệnh xem, không ở lệnh sửa.
+     * Xem giỏ kèm `discount_summary` (0.5.166) và `promotion_hints` (0.5.193) — cùng tóm tắt với trang giỏ Blade; chỉ có ở lệnh xem, không ở lệnh sửa.
      */
-    public function show(Request $request, string $cart, CartVoucher $voucher): JsonResponse
+    public function show(Request $request, string $cart, CartVoucher $voucher, CheckoutPresenter $checkout): JsonResponse
     {
         $key = $this->key($request, $cart);
         $viewed = $voucher->withSummary($key, $this->carts->view($key));
 
-        return response()->json(['data' => [...$this->presenter->present($viewed['cart']), 'discount_summary' => $viewed['summary']]]);
+        return response()->json(['data' => [
+            ...$this->presenter->present($viewed['cart']),
+            'discount_summary' => $viewed['summary'],
+            ...$checkout->promotionProgress($viewed['totals']?->promotions, $viewed['cart']->currencyCode),
+        ]]);
     }
 
     public function addLine(CartLineRequest $request, string $cart): JsonResponse

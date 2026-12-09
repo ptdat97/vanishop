@@ -1,4 +1,4 @@
-Storefront API v1 — VaniShop 0.5.192
+Storefront API v1 — VaniShop 0.5.193
 GET /address/provinces security[]
   200
     $: object
@@ -536,11 +536,24 @@ POST /carts security[none,customerBearer,firstPartySession]
     $.data.lines[].variant_id: integer
     $.data.payable_line_ids: array
     $.data.payable_line_ids[]: integer
+    $.data.promotion_hints: array optional
+    $.data.promotion_hints[]: object closed
+    $.data.promotion_hints[].message: string
+    $.data.promotion_hints[].name: string
+    $.data.promotion_hints[].shortfall: object
+    $.data.promotion_hints[].shortfall.amount: integer
+    $.data.promotion_hints[].shortfall.currency: string
+    $.data.promotion_hints[].shortfall.formatted: string
+    $.data.promotion_hints[].target: string enum[merchandise,shipping]
     $.data.selected_count: integer
     $.data.selected_subtotal: object
     $.data.selected_subtotal.amount: integer
     $.data.selected_subtotal.currency: string
     $.data.selected_subtotal.formatted: string
+    $.data.shipping_discount: object optional
+    $.data.shipping_discount.amount: integer
+    $.data.shipping_discount.currency: string
+    $.data.shipping_discount.formatted: string
     $.data.status: string
     $.data.subtotal: object
     $.data.subtotal.amount: integer
@@ -618,11 +631,24 @@ GET /carts/{cart} security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].variant_id: integer
     $.data.payable_line_ids: array
     $.data.payable_line_ids[]: integer
+    $.data.promotion_hints: array optional
+    $.data.promotion_hints[]: object closed
+    $.data.promotion_hints[].message: string
+    $.data.promotion_hints[].name: string
+    $.data.promotion_hints[].shortfall: object
+    $.data.promotion_hints[].shortfall.amount: integer
+    $.data.promotion_hints[].shortfall.currency: string
+    $.data.promotion_hints[].shortfall.formatted: string
+    $.data.promotion_hints[].target: string enum[merchandise,shipping]
     $.data.selected_count: integer
     $.data.selected_subtotal: object
     $.data.selected_subtotal.amount: integer
     $.data.selected_subtotal.currency: string
     $.data.selected_subtotal.formatted: string
+    $.data.shipping_discount: object optional
+    $.data.shipping_discount.amount: integer
+    $.data.shipping_discount.currency: string
+    $.data.shipping_discount.formatted: string
     $.data.status: string
     $.data.subtotal: object
     $.data.subtotal.amount: integer
@@ -712,11 +738,24 @@ POST /carts/{cart}/lines security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].variant_id: integer
     $.data.payable_line_ids: array
     $.data.payable_line_ids[]: integer
+    $.data.promotion_hints: array optional
+    $.data.promotion_hints[]: object closed
+    $.data.promotion_hints[].message: string
+    $.data.promotion_hints[].name: string
+    $.data.promotion_hints[].shortfall: object
+    $.data.promotion_hints[].shortfall.amount: integer
+    $.data.promotion_hints[].shortfall.currency: string
+    $.data.promotion_hints[].shortfall.formatted: string
+    $.data.promotion_hints[].target: string enum[merchandise,shipping]
     $.data.selected_count: integer
     $.data.selected_subtotal: object
     $.data.selected_subtotal.amount: integer
     $.data.selected_subtotal.currency: string
     $.data.selected_subtotal.formatted: string
+    $.data.shipping_discount: object optional
+    $.data.shipping_discount.amount: integer
+    $.data.shipping_discount.currency: string
+    $.data.shipping_discount.formatted: string
     $.data.status: string
     $.data.subtotal: object
     $.data.subtotal.amount: integer
@@ -820,11 +859,24 @@ DELETE /carts/{cart}/lines/{line} security[cartToken,customerBearer,firstPartySe
     $.data.lines[].variant_id: integer
     $.data.payable_line_ids: array
     $.data.payable_line_ids[]: integer
+    $.data.promotion_hints: array optional
+    $.data.promotion_hints[]: object closed
+    $.data.promotion_hints[].message: string
+    $.data.promotion_hints[].name: string
+    $.data.promotion_hints[].shortfall: object
+    $.data.promotion_hints[].shortfall.amount: integer
+    $.data.promotion_hints[].shortfall.currency: string
+    $.data.promotion_hints[].shortfall.formatted: string
+    $.data.promotion_hints[].target: string enum[merchandise,shipping]
     $.data.selected_count: integer
     $.data.selected_subtotal: object
     $.data.selected_subtotal.amount: integer
     $.data.selected_subtotal.currency: string
     $.data.selected_subtotal.formatted: string
+    $.data.shipping_discount: object optional
+    $.data.shipping_discount.amount: integer
+    $.data.shipping_discount.currency: string
+    $.data.shipping_discount.formatted: string
     $.data.status: string
     $.data.subtotal: object
     $.data.subtotal.amount: integer
@@ -914,11 +966,24 @@ PATCH /carts/{cart}/lines/{line} security[cartToken,customerBearer,firstPartySes
     $.data.lines[].variant_id: integer
     $.data.payable_line_ids: array
     $.data.payable_line_ids[]: integer
+    $.data.promotion_hints: array optional
+    $.data.promotion_hints[]: object closed
+    $.data.promotion_hints[].message: string
+    $.data.promotion_hints[].name: string
+    $.data.promotion_hints[].shortfall: object
+    $.data.promotion_hints[].shortfall.amount: integer
+    $.data.promotion_hints[].shortfall.currency: string
+    $.data.promotion_hints[].shortfall.formatted: string
+    $.data.promotion_hints[].target: string enum[merchandise,shipping]
     $.data.selected_count: integer
     $.data.selected_subtotal: object
     $.data.selected_subtotal.amount: integer
     $.data.selected_subtotal.currency: string
     $.data.selected_subtotal.formatted: string
+    $.data.shipping_discount: object optional
+    $.data.shipping_discount.amount: integer
+    $.data.shipping_discount.currency: string
+    $.data.shipping_discount.formatted: string
     $.data.status: string
     $.data.subtotal: object
     $.data.subtotal.amount: integer
@@ -1022,11 +1087,24 @@ PUT /carts/{cart}/selection security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].variant_id: integer
     $.data.payable_line_ids: array
     $.data.payable_line_ids[]: integer
+    $.data.promotion_hints: array optional
+    $.data.promotion_hints[]: object closed
+    $.data.promotion_hints[].message: string
+    $.data.promotion_hints[].name: string
+    $.data.promotion_hints[].shortfall: object
+    $.data.promotion_hints[].shortfall.amount: integer
+    $.data.promotion_hints[].shortfall.currency: string
+    $.data.promotion_hints[].shortfall.formatted: string
+    $.data.promotion_hints[].target: string enum[merchandise,shipping]
     $.data.selected_count: integer
     $.data.selected_subtotal: object
     $.data.selected_subtotal.amount: integer
     $.data.selected_subtotal.currency: string
     $.data.selected_subtotal.formatted: string
+    $.data.shipping_discount: object optional
+    $.data.shipping_discount.amount: integer
+    $.data.shipping_discount.currency: string
+    $.data.shipping_discount.formatted: string
     $.data.status: string
     $.data.subtotal: object
     $.data.subtotal.amount: integer
@@ -1123,11 +1201,24 @@ PUT /carts/{cart}/vouchers security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].variant_id: integer
     $.data.payable_line_ids: array
     $.data.payable_line_ids[]: integer
+    $.data.promotion_hints: array optional
+    $.data.promotion_hints[]: object closed
+    $.data.promotion_hints[].message: string
+    $.data.promotion_hints[].name: string
+    $.data.promotion_hints[].shortfall: object
+    $.data.promotion_hints[].shortfall.amount: integer
+    $.data.promotion_hints[].shortfall.currency: string
+    $.data.promotion_hints[].shortfall.formatted: string
+    $.data.promotion_hints[].target: string enum[merchandise,shipping]
     $.data.selected_count: integer
     $.data.selected_subtotal: object
     $.data.selected_subtotal.amount: integer
     $.data.selected_subtotal.currency: string
     $.data.selected_subtotal.formatted: string
+    $.data.shipping_discount: object optional
+    $.data.shipping_discount.amount: integer
+    $.data.shipping_discount.currency: string
+    $.data.shipping_discount.formatted: string
     $.data.status: string
     $.data.subtotal: object
     $.data.subtotal.amount: integer
@@ -1421,6 +1512,15 @@ POST /checkout/{cart}/quote security[cartToken,customerBearer,firstPartySession]
     $.data.payment_methods[]: object
     $.data.payment_methods[].code: string
     $.data.payment_methods[].label: string
+    $.data.promotion_hints: array
+    $.data.promotion_hints[]: object closed
+    $.data.promotion_hints[].message: string
+    $.data.promotion_hints[].name: string
+    $.data.promotion_hints[].shortfall: object
+    $.data.promotion_hints[].shortfall.amount: integer
+    $.data.promotion_hints[].shortfall.currency: string
+    $.data.promotion_hints[].shortfall.formatted: string
+    $.data.promotion_hints[].target: string enum[merchandise,shipping]
     $.data.rejected_vouchers: array
     $.data.rejected_vouchers[]: object
     $.data.rejected_vouchers[].code: string
@@ -1433,6 +1533,10 @@ POST /checkout/{cart}/quote security[cartToken,customerBearer,firstPartySession]
     $.data.shipping.fee.currency: string
     $.data.shipping.fee.formatted: string
     $.data.shipping.label: string
+    $.data.shipping_discount: object
+    $.data.shipping_discount.amount: integer
+    $.data.shipping_discount.currency: string
+    $.data.shipping_discount.formatted: string
     $.data.shipping_fee: object
     $.data.shipping_fee.amount: integer
     $.data.shipping_fee.currency: string
@@ -1786,11 +1890,24 @@ GET /me/cart security[customerBearer,firstPartySession]
     $.data.lines[].variant_id: integer
     $.data.payable_line_ids: array
     $.data.payable_line_ids[]: integer
+    $.data.promotion_hints: array optional
+    $.data.promotion_hints[]: object closed
+    $.data.promotion_hints[].message: string
+    $.data.promotion_hints[].name: string
+    $.data.promotion_hints[].shortfall: object
+    $.data.promotion_hints[].shortfall.amount: integer
+    $.data.promotion_hints[].shortfall.currency: string
+    $.data.promotion_hints[].shortfall.formatted: string
+    $.data.promotion_hints[].target: string enum[merchandise,shipping]
     $.data.selected_count: integer
     $.data.selected_subtotal: object
     $.data.selected_subtotal.amount: integer
     $.data.selected_subtotal.currency: string
     $.data.selected_subtotal.formatted: string
+    $.data.shipping_discount: object optional
+    $.data.shipping_discount.amount: integer
+    $.data.shipping_discount.currency: string
+    $.data.shipping_discount.formatted: string
     $.data.status: string
     $.data.subtotal: object
     $.data.subtotal.amount: integer

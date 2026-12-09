@@ -28,6 +28,7 @@ require_once __DIR__.'/../../../../../modules/Checkout/Tests/Feature/CheckoutTes
 require_once __DIR__.'/EInvoiceTestSupport.php';
 
 beforeEach(function () {
+    C::freeShipping();
     app(CurrentContext::class)->runAs(ContextScope::system('test'), function () {
         app(PluginManager::class)->install(EInvoiceServiceProvider::ID);
         app(PluginManager::class)->enable(EInvoiceServiceProvider::ID);
