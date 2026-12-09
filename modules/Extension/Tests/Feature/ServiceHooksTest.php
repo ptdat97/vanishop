@@ -2,6 +2,7 @@
 
 use Modules\Catalog\Contracts\CatalogReader;
 use Modules\Checkout\Contracts\Data\Adjustment;
+use Modules\Checkout\Contracts\Data\ShippingOption;
 use Modules\Checkout\Contracts\Data\TotalsContext;
 use Modules\Checkout\Contracts\Data\TotalsLine;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
@@ -9,8 +10,10 @@ use Modules\Extension\Application\Hooks\HookManager;
 use Modules\Extension\Application\Hooks\HookRegistry;
 use Modules\Extension\Domain\Hooks\HookNotDeclared;
 use Modules\Ordering\Persistence\Models\Order;
+use Modules\Pricing\Contracts\Data\DiscountCap;
 use Modules\Pricing\Contracts\Data\ResolvedPrice;
 use Modules\Shared\Domain\Money\Money;
+use Modules\Tenancy\Contracts\Settings;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
@@ -64,12 +67,28 @@ it('vani.service.checkout.totals: plugin giảm giá dòng → quote và đơn �
 });
 
 it('vani.service.checkout.totals chạy trước guard: giảm giá vượt tổng dòng bị cắt về 0đ', function () {
+    app(Settings::class)->set('core', DiscountCap::SETTING, 100); // không trần giảm: chỉ còn giới hạn thành tiền dòng
     $quote = ($this->quote)()->json('data');
     discountEveryLine(10_000_000);
 
     $after = ($this->quote)()->json('data');
     expect($after['lines'][0]['total']['amount'])->toBe(0)
         ->and($after['total']['amount'])->toBe($quote['shipping_fee']['amount']);
+});
+
+it('guard (trước thuế) kẹp giảm giá của hook theo trần giảm cửa hàng và đưa phí giao âm về 0', function () {
+    app(Settings::class)->set('core', DiscountCap::SETTING, 50);
+    $quote = ($this->quote)()->json('data');
+    $subtotal = $quote['lines'][0]['subtotal']['amount'];
+    discountEveryLine(10_000_000);
+    app(HookManager::class)->onFilter('vani.service.checkout.totals', fn (TotalsContext $context): TotalsContext => $context->withShipping(
+        new ShippingOption($context->shipping->code, $context->shipping->label, $context->money(-20_000), $context->shipping->source), $context->shippingOptions,
+    ), 20, 'vani.cod');
+
+    $after = ($this->quote)()->json('data');
+    expect($after['lines'][0]['total']['amount'])->toBe(intdiv($subtotal, 2))
+        ->and($after['shipping_fee']['amount'])->toBe(0)
+        ->and($after['total']['amount'])->toBe(intdiv($subtotal, 2));
 });
 
 it('vani.service.pricing.prices: giá plugin đổi được dùng ở giỏ và checkout', function () {
@@ -79,6 +98,19 @@ it('vani.service.pricing.prices: giá plugin đổi được dùng ở giỏ và
     ), 10, 'vani.cod');
 
     expect(($this->quote)()->json('data.lines.0.unit_price.amount'))->toBe(250_000);
+});
+
+it('vani.service.pricing.prices: giá plugin không xuống dưới trần giảm, giá gạch không bị phóng đại', function () {
+    app(Settings::class)->set('core', DiscountCap::SETTING, 50);
+    $listPrice = ($this->quote)()->json('data.lines.0.unit_price.amount');
+    app(HookManager::class)->onFilter('vani.service.pricing.prices', fn (array $prices): array => array_map(
+        fn (ResolvedPrice $price): ResolvedPrice => new ResolvedPrice($price->variantId, Money::vnd(1_000), Money::vnd($listPrice * 10), 99, 'vani.cod'),
+        $prices,
+    ), 10, 'vani.cod');
+
+    $line = ($this->quote)()->json('data.lines.0');
+    expect($line['unit_price']['amount'])->toBe(intdiv($listPrice, 2) + $listPrice % 2)
+        ->and($line['compare_at']['amount'] ?? null)->toBeNull();
 });
 
 it('vani.service.catalog.product_detail: listener lỗi bị bỏ (on_error skip), listener khác vẫn chạy', function () {

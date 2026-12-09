@@ -38,15 +38,15 @@ flowchart LR
     B --> C[Calculator plugin · 300–399]
     C --> D[Chọn cước và áp ưu đãi phí giao · 500]
     D --> P[Phí dịch vụ · 600]
-    P --> E[Tách thuế · 800]
-    E --> F[Hook totals]
-    F --> G[Guard · 900]
+    P --> F[Hook totals]
+    F --> G[Guard · 790]
+    G --> E[Tách thuế · 800]
 ```
 
 - [`TotalsCalculator`](../../modules/Checkout/Contracts/TotalsCalculator.php) trả về `TotalsContext` mới. [`TaxCalculator`](../../modules/Checkout/Contracts/TaxCalculator.php) trả thuế suất và số tiền thuế theo khoá dòng sau khi tính giảm giá.
 - Ưu đãi tiền hàng cấp đơn được phân bổ xuống dòng. Ở bước giao hàng, Checkout chọn phương thức từ danh sách báo cước rồi áp `ShippingPromotionAction` nếu đủ điều kiện. Báo giá hiển thị phí sau giảm trên phương thức đã chọn. [Promotion](promotion.md)
 - **Phí dịch vụ** (0.5.185): bước `fees` gom phí từ [`FeeProvider`](../../modules/Checkout/Contracts/FeeProvider.php) (tag `vani.checkout.fees`) — phụ thu theo tuỳ chọn dòng (khắc tên × số lượng) hoặc phí cả đơn (gói quà). Phí ≤ 0, khác tiền tệ, gắn dòng không có, trùng mã trên cùng dòng, hoặc provider lỗi → bỏ và ghi log. Khuyến mãi không giảm vào phí; ngưỡng miễn phí giao vẫn theo tiền hàng. Thuế đã gồm trong phí: phí gắn dòng theo thuế suất của dòng, phí cả đơn theo thuế suất `TaxCalculator` trả cho một dòng ảo mang số tiền phí (VAT một mức → thuế suất chung).
-- Guard chặn giảm giá dòng ngoài khoảng từ 0 đến thành tiền dòng. `grandTotal` bằng tổng thành tiền các dòng sau giảm cộng phí giao sau ưu đãi cộng phí dịch vụ. `Adjustment` lưu chi tiết để truy vết mức giảm.
+- Guard (0.5.190: chạy trước thuế) kẹp giảm giá dòng trong khoảng 0 đến thành tiền dòng **và** trong trần giảm của cửa hàng (`DiscountCap`, tính như engine khuyến mãi: trần × giá gốc − phần đã giảm bằng giá), đưa phí giao âm về 0 — áp cho cả calculator plugin và hook `vani.service.checkout.totals`, vốn không qua engine khuyến mãi. `grandTotal` bằng tổng thành tiền các dòng sau giảm cộng phí giao sau ưu đãi cộng phí dịch vụ. `Adjustment` lưu chi tiết để truy vết mức giảm.
 - Đơn lưu phí ở `order_fees` (gắn `order_line_id` hoặc cả đơn) và tổng ở `orders.fee_amount`. Huỷ một phần dòng → phí gắn dòng giảm theo tỷ lệ số lượng huỷ (`cancelled_amount`), phí cả đơn giữ nguyên. Trả hàng chỉ hoàn phí `refundable` của dòng, theo tỷ lệ số lượng trả (mặc định không hoàn). Đơn thay thế của đổi hàng không có phí.
 
 Báo giá và đặt đơn dùng chung `TotalsPipeline`. Xem thứ tự từ mã đang chạy bằng `php artisan vani:flows checkout.quote` hoặc `php artisan vani:flows checkout.place_order`. `vani:plugin:doctor` cảnh báo nếu calculator của plugin trùng mã hoặc có priority ngoài dải 300–399.

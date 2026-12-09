@@ -96,7 +96,13 @@ it('calculator của plugin hiện đúng chỗ trong luồng; ngoài dải 300�
     expect($position('TotalsCalculator flow_test'))->toBe($position('TotalsCalculator promotion') + 1)
         ->and(app(TotalsPipeline::class)->misplacedPluginCalculators())->toBe([]);
 
+    // Chốt chặn chạy trước thuế (0.5.190): hook totals → guard → tax.
+    expect($position('TotalsCalculator guard'))->toBe($position('TotalsCalculator fees') + 2)
+        ->and($position('TotalsCalculator tax'))->toBe($position('TotalsCalculator guard') + 1)
+        ->and(app(TotalsPipeline::class)->steps()[array_search('guard', array_map(fn ($step) => is_string($step) ? $step : $step->code(), app(TotalsPipeline::class)->steps()), true) - 1])
+        ->toBe(TotalsPipeline::TOTALS_HOOK);
+
     FlowTestCalculator::$priority = 950;
-    expect($position('TotalsCalculator flow_test'))->toBe($position('TotalsCalculator guard') + 1)
+    expect($position('TotalsCalculator flow_test'))->toBe($position('TotalsCalculator tax') + 1)
         ->and(app(TotalsPipeline::class)->misplacedPluginCalculators())->toBe(['vani.cod:flow_test (950)']);
 });

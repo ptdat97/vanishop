@@ -6,6 +6,16 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.190 — 2026-12-09 · Extension API 1.85.0
+
+Mọi đường giảm giá ngoài engine khuyến mãi giờ cũng chịu trần giảm của cửa hàng (`DiscountCap`, VN 50%):
+
+- **Guard** (`TotalsCalculator` mã `guard`) chuyển từ priority 900 xuống **790** — chạy **trước thuế** (800), nên thuế tính trên số đã kẹp. Ngoài kẹp giảm giá dòng ≤ thành tiền, guard kẹp thêm tổng giảm của dòng (giảm bằng giá so với giá gốc + giảm giá dòng) ≤ trần giảm — cùng công thức trần của engine khuyến mãi — và đưa phí giao âm về 0.
+- Hook `vani.service.checkout.totals` vẫn chạy ngay trước guard, nên giờ chạy **trước thuế** (trước đây sau thuế: sửa giảm giá ở hook làm thuế lệch).
+- Hook `vani.service.pricing.prices`: Core kẹp kết quả — giá không thấp hơn giá gốc của strategy × (1 − trần), giá gạch không cao hơn giá gốc đó.
+
+**Plugin cần cập nhật:** calculator plugin priority > 790 giờ chạy sau guard (`vani:plugin:doctor` vẫn cảnh báo ngoài 300–399); plugin giảm giá qua hook/calculator quá trần sẽ bị cắt — ưu đãi có điều kiện, lượt, ngân sách nên làm `PromotionRule`/`PromotionAction`. Trong repo: không plugin nào dùng.
+
 ## 0.5.189 — 2026-12-09 · Extension API 1.84.0
 
 - **Đổi luật chọn giá** (`Pricing\Domain\PriceSelection`, chiến lược mặc định `price_list_priority`; Owner duyệt trước go-live): **giá thấp nhất** trong các bảng giá khách được hưởng thắng; `priority` chỉ quyết định khi cùng giá; vẫn trùng → id nhỏ hơn. Trước đây bảng `priority` cao thắng kể cả khi đắt hơn — khách thành viên (bảng `member` 20) có thể trả cao hơn khách vãng lai khi đang có sale chung (`sale` 10) rẻ hơn.

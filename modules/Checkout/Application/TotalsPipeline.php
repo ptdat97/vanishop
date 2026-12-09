@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Checkout\Application;
 
+use Modules\Checkout\Application\Calculators\GuardCalculator;
 use Modules\Checkout\Contracts\Data\Fee;
 use Modules\Checkout\Contracts\Data\ShippingOption;
 use Modules\Checkout\Contracts\Data\Totals;
@@ -19,10 +20,10 @@ use Modules\Shared\Domain\Money\Money;
  */
 final class TotalsPipeline
 {
-    /** Từ priority này trở lên là chốt chặn: hook `vani.service.checkout.totals` chạy ngay trước. */
-    public const int GUARD_PRIORITY = 900;
+    /** Từ priority này trở lên là chốt chặn (guard 790, rồi thuế 800): hook `vani.service.checkout.totals` chạy ngay trước. */
+    public const int GUARD_PRIORITY = GuardCalculator::PRIORITY;
 
-    /** Hook plugin sửa kết quả: chạy sau mọi calculator, trước chốt chặn (guard ≥ 900) — giảm giá sai vẫn bị cắt. */
+    /** Hook plugin sửa kết quả: chạy sau phí dịch vụ, trước chốt chặn và thuế — giảm giá vượt thành tiền/trần giảm bị cắt, thuế tính trên số đã kẹp. */
     public const string TOTALS_HOOK = 'vani.service.checkout.totals';
 
     /** Dải priority dành cho calculator của plugin (sau khuyến mãi, trước phí giao). */

@@ -51,7 +51,7 @@ return [
         'since' => '0.3.47',
         'transaction' => true,
         'args' => ['context' => 'Modules\\Checkout\\Contracts\\Data\\TotalsContext'],
-        'description' => 'Kết quả totals pipeline sau mọi calculator (giá, khuyến mãi, phí giao, thuế), trước chốt chặn guard. Trả TotalsContext mới qua with*() — thêm giảm giá dòng (withLines), Adjustment, đổi phí giao (withShipping). Giảm giá vượt tổng dòng bị guard cắt. Chạy cả khi quote và trong transaction đặt hàng: không I/O mạng. Lỗi listener → đặt hàng thất bại.',
+        'description' => 'Kết quả totals pipeline sau giá, khuyến mãi, phí giao và phí dịch vụ; trước chốt chặn guard và thuế (0.5.190). Trả TotalsContext mới qua with*() — thêm giảm giá dòng (withLines), Adjustment, đổi phí giao (withShipping). Guard cắt giảm giá vượt thành tiền dòng hoặc trần giảm của cửa hàng và phí giao âm; giảm giá ở đây không tính lượt/ngân sách khuyến mãi — ưu đãi có điều kiện, lượt, ngân sách nên làm PromotionRule/PromotionAction. Chạy cả khi quote và trong transaction đặt hàng: không I/O mạng. Lỗi listener → đặt hàng thất bại.',
     ],
     'vani.service.checkout.quote' => [
         'type' => 'filter',

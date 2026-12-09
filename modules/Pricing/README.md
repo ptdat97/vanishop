@@ -9,7 +9,7 @@ Bảng giá niêm yết/sale/thành viên theo lịch và ưu tiên, áp giá h�
 ## Bất biến
 
 - Giá là số nguyên ≥ 0; giá sale 0đ được phép nhưng cảnh báo, không chặn.
-- `PricingStrategy` của plugin chỉ thu hẹp lựa chọn giá, không tạo giá ngoài bảng giá.
+- `PricingStrategy` của plugin chỉ thu hẹp lựa chọn giá, không tạo giá ngoài bảng giá. Giá plugin đổi qua hook `vani.service.pricing.prices` bị kẹp theo trần giảm (`DiscountCap`).
 - Một bảng niêm yết `base` cho mọi SKU.
 
 ## Bảng sở hữu
