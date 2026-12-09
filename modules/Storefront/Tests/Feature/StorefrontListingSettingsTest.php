@@ -62,11 +62,14 @@ it('Admin chỉ nhận per_page 12–60', function () {
     expect(app(Settings::class)->get('core', 'storefront.per_page'))->toBe(24);
 });
 
-it('storefront.popular_searches: gợi ý ở ô tìm kiếm (datalist) và trang tìm kiếm khi chưa gõ; bỏ dòng trống, trùng', function () {
-    $this->get('/tim-kiem')->assertOk()->assertDontSee('data-vani-popular-searches', false)->assertDontSee('vani-popular-searches', false);
+it('storefront.popular_searches: gợi ý trong modal tìm kiếm và trang tìm kiếm khi chưa gõ; bỏ dòng trống, trùng', function () {
+    $heading = __('theme::catalog.popular_searches_heading');
+    $this->get('/tim-kiem')->assertOk()->assertDontSee('data-vani-popular-searches', false)->assertDontSee($heading);
 
     ($this->set)('storefront.popular_searches', "đầm lụa\n\n  áo linen \nđầm lụa");
-    $this->get('/')->assertOk()->assertSeeInOrder(['<datalist', '<option value="đầm lụa"></option>', '<option value="áo linen"></option>', '</datalist>'], false);
+    $home = $this->get('/')->assertOk()->assertSeeInOrder([$heading, 'đầm lụa', 'áo linen']);
+    // Modal tìm kiếm (theme từ c3cdf7a7, thay datalist): mỗi từ khoá một link, trùng bị bỏ.
+    expect(substr_count($home->getContent(), url('/tim-kiem?q=').'%C4%91%E1%BA%A7m%20l%E1%BB%A5a'))->toBe(1);
     $this->get('/tim-kiem')->assertOk()->assertSee('data-vani-popular-searches', false)->assertSee(url('/tim-kiem?q=').'%C4%91%E1%BA%A7m%20l%E1%BB%A5a', false);
     $this->get('/tim-kiem?q=dam')->assertOk()->assertDontSee('data-vani-popular-searches', false);
 });

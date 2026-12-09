@@ -213,11 +213,12 @@ it('lưu bề rộng sản phẩm riêng và tạo ảnh đúng kích thước t
         ['code' => 'mobile-banner', 'label' => 'Banner mobile', 'width' => 300, 'height' => 500, 'crop' => true],
         ['code' => 'fit-banner', 'label' => 'Banner giữ tỉ lệ', 'width' => 300, 'height' => 240, 'crop' => false],
     ];
-    $payload = ['widths' => [320, 640, 4000], 'product_widths' => [480, 240], 'product_ratio' => '2:3', 'quality' => 80, 'custom_sizes' => $presets];
+    // 6000 px ở tỉ lệ 2:3 cao 9000 > ImageSize::MAX (8000): ảnh sản phẩm kế thừa bề rộng chung thì bỏ cỡ này.
+    $payload = ['widths' => [320, 640, 6000], 'product_widths' => [480, 240], 'product_ratio' => '2:3', 'quality' => 80, 'custom_sizes' => $presets];
 
     $this->putJson('/admin/media/sizes', $payload)->assertRedirect();
     $this->get('/admin/media/sizes')->assertInertia(fn (mixed $page) => $page
-        ->where('widths', [320, 640, 4000])->where('productWidths', [240, 480])->where('customSizes', $presets));
+        ->where('widths', [320, 640, 6000])->where('productWidths', [240, 480])->where('customSizes', $presets));
 
     expect($media->url(350))->toEndWith('-w640.png')
         ->and($media->url(350, 'product'))->toEndWith('-w480h720c.png')
@@ -242,7 +243,7 @@ it('từ chối cấu hình resize sai trước khi lưu bất kỳ kích thư�
         ->assertUnprocessable()->assertJsonValidationErrors($error);
     expect(app(ImageSizes::class)->widths())->toBe([400, 800, 1600]);
 })->with([
-    'tỉ lệ làm ảnh vượt chiều cao tối đa' => [['product_widths' => [400, 3000]], 'product_widths.1'],
+    'tỉ lệ làm ảnh vượt chiều cao tối đa' => [['product_widths' => [400, 6000]], 'product_widths.1'], // 2:3 → cao 9000 > 8000
     'cắt khung thiếu chiều cao' => [['custom_sizes' => [
         ['code' => 'crop', 'label' => 'Banner', 'width' => 400, 'height' => null, 'crop' => true],
     ]], 'custom_sizes.0.height'],

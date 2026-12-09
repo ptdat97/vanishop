@@ -93,8 +93,8 @@ Brand là nhóm sản phẩm theo thương hiệu, **không** là phạm vi dữ
 
 | Cấu hình | Cách áp dụng |
 |---|---|
-| Bề rộng chung | Từ 1 đến 8 bề rộng, mỗi giá trị nằm trong khoảng 16–4000 px. Mặc định gồm 160, 400, 800 và 1600 px. Ảnh được thu theo bề rộng và giữ tỉ lệ gốc. |
-| Ảnh sản phẩm | Kế thừa bề rộng chung hoặc dùng danh sách riêng. Có thể giữ tỉ lệ gốc hoặc chọn 2:3, 3:4, 4:5, 1:1. Mặc định là 2:3. Admin xem trước kích thước theo tỉ lệ đã chọn. Nếu chiều cao tính ra vượt 4000 px, hệ thống bỏ qua bề rộng kế thừa tương ứng và báo lỗi khi bề rộng đó được nhập trong danh sách riêng. |
+| Bề rộng chung | Từ 1 đến 8 bề rộng, mỗi giá trị nằm trong khoảng 16–8000 px. Mặc định gồm 160, 400, 800 và 1600 px. Ảnh được thu theo bề rộng và giữ tỉ lệ gốc. |
+| Ảnh sản phẩm | Kế thừa bề rộng chung hoặc dùng danh sách riêng. Có thể giữ tỉ lệ gốc hoặc chọn 2:3, 3:4, 4:5, 1:1. Mặc định là 2:3. Admin xem trước kích thước theo tỉ lệ đã chọn. Nếu chiều cao tính ra vượt 8000 px, hệ thống bỏ qua bề rộng kế thừa tương ứng và báo lỗi khi bề rộng đó được nhập trong danh sách riêng. |
 | Kích thước tự tạo | Tối đa 12 mục, mỗi mục có tên hiển thị, mã, bề rộng và chiều cao tuỳ chọn. Có thể thu ảnh vừa khung và giữ tỉ lệ hoặc cắt để lấp đầy khung. Cắt khung yêu cầu cả hai chiều. Mã có tối đa 48 ký tự, bắt đầu bằng chữ thường hoặc số, các ký tự còn lại có thể gồm dấu gạch ngang. |
 | Kích thước của plugin | Plugin khai báo qua `ImageSizeProvider`. Admin có thể ghi đè bề rộng, chiều cao và chế độ cắt, hoặc trả về mặc định của plugin. |
 | Chất lượng | Từ 30 đến 100, mặc định 80. Giá trị dùng cho encoder hỗ trợ chất lượng, chẳng hạn JPEG hoặc WebP. |
