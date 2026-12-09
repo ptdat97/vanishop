@@ -14,6 +14,7 @@ use Modules\Promotion\Contracts\Data\PromotionLine;
 use Modules\Promotion\Contracts\Data\PromotionResult;
 use Modules\Promotion\Contracts\Data\PromotionShipping;
 use Modules\Promotion\Contracts\PromotionEngine;
+use Modules\Shared\Domain\Money\Money;
 
 final class PromotionCalculator implements TotalsCalculator
 {
@@ -56,13 +57,18 @@ final class PromotionCalculator implements TotalsCalculator
         return $this->engine->evaluate(new PromotionContext(
             $context->customerId,
             $context->currencyCode,
-            array_map(fn (TotalsLine $line): PromotionLine => new PromotionLine($line->key, $line->brandId, $line->productId, $line->quantity, $line->unitPrice, $line->total(), $line->variantId, $line->compareAt, $line->priceListCode), $context->lines),
+            array_map(fn (TotalsLine $line): PromotionLine => new PromotionLine($line->key, $line->brandId, $line->productId, $line->quantity, $line->unitPrice, $line->subtotal, $line->variantId, $line->compareAt, $line->priceListCode), $context->lines),
             $context->voucherCodes,
             $context->now,
             $context->attributes,
             $shipping,
             $shipping === null ? null : $context->promotions,
             deferShippingVouchers: $context->shippingMethod === null && $context->shippingAddress === null,
+            // Thành tiền dòng luôn trước giảm; phần đã giảm (khuyến mãi tiền hàng, calculator plugin) đi riêng (0.5.192).
+            priorDiscounts: $shipping === null ? [] : array_combine(
+                array_map(fn (TotalsLine $line): int => $line->key, $context->lines),
+                array_map(fn (TotalsLine $line): Money => $line->discount, $context->lines),
+            ),
         ));
     }
 

@@ -20,6 +20,7 @@ use Modules\Shared\Support\StoreLocale;
  * @property int $discount_value
  * @property int|null $max_discount
  * @property int|null $min_subtotal
+ * @property string $min_subtotal_basis after_discount | before_discount
  * @property string $scope_type
  * @property list<int> $scope_values
  * @property list<string> $scope_slugs
@@ -43,7 +44,7 @@ final class Coupon extends Model
 
     protected $table = 'plg_coupons';
 
-    protected $fillable = ['promotion_id', 'kind', 'code', 'prefix', 'name', 'translations', 'discount_type', 'discount_value', 'max_discount', 'min_subtotal',
+    protected $fillable = ['promotion_id', 'kind', 'code', 'prefix', 'name', 'translations', 'discount_type', 'discount_value', 'max_discount', 'min_subtotal', 'min_subtotal_basis',
         'scope_type', 'scope_values', 'scope_slugs', 'exclude_on_sale', 'customer_groups', 'usage_limit', 'usage_per_customer', 'valid_days', 'starts_at', 'ends_at',
         'active', 'exclusive', 'public', 'lock_version'];
 

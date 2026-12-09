@@ -56,7 +56,7 @@ final class CouponTerms
             $rules[] = ['type' => 'exclude_on_sale', 'config' => []];
         }
         if ($coupon->min_subtotal !== null && $coupon->min_subtotal > 0) {
-            $rules[] = ['type' => 'min_order_subtotal', 'config' => ['min_subtotal' => $coupon->min_subtotal]];
+            $rules[] = ['type' => 'min_order_subtotal', 'config' => ['min_subtotal' => $coupon->min_subtotal, 'basis' => $coupon->min_subtotal_basis ?? 'after_discount']];
         }
         if ($coupon->customer_groups !== []) {
             $rules[] = ['type' => 'in_customer_groups', 'config' => ['groups' => array_map('strval', $coupon->customer_groups)]];

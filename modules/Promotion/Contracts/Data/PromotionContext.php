@@ -20,6 +20,9 @@ final readonly class PromotionContext
      * @param  list<PromotionLine>  $lines
      * @param  list<string>  $voucherCodes
      * @param  array<string, mixed>  $attributes  dữ liệu bổ sung (vd. mã giới thiệu, UTM) do plugin đặt
+     * @param  array<int, Money>  $priorDiscounts  (0.5.192) phần đã giảm trên từng dòng (khoá dòng) **trước** khuyến mãi đang
+     *                                             xét: khuyến mãi tiền hàng xét trước nó, và ở bước phí giao là toàn bộ giảm tiền
+     *                                             hàng. `PromotionLine::$subtotal` luôn là thành tiền trước mọi giảm giá dòng.
      */
     public function __construct(
         public ?int $customerId,
@@ -31,7 +34,23 @@ final readonly class PromotionContext
         public ?PromotionShipping $shipping = null,
         public ?PromotionResult $merchandisePromotions = null,
         public bool $deferShippingVouchers = false,
+        public array $priorDiscounts = [],
     ) {}
+
+    /** Phần đã giảm trên dòng trước khuyến mãi đang xét (0.5.192). */
+    public function priorDiscount(int $key): Money
+    {
+        return $this->priorDiscounts[$key] ?? Money::zero($this->currencyCode);
+    }
+
+    /**
+     * @param  array<int, Money>  $priorDiscounts
+     */
+    public function withPriorDiscounts(array $priorDiscounts): self
+    {
+        return new self($this->customerId, $this->currencyCode, $this->lines, $this->voucherCodes, $this->now, $this->attributes,
+            $this->shipping, $this->merchandisePromotions, $this->deferShippingVouchers, $priorDiscounts);
+    }
 
     public function subtotal(): Money
     {

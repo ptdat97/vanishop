@@ -96,6 +96,35 @@ it('MinOrderSubtotalRule: kiểm tra ngưỡng tổng tiền đơn', function ()
         ->and($rule->evaluate($ctx, ['min_subtotal' => 300_000], new Eligibility([1]))->keys)->toBe([]);
 });
 
+it('MinOrderSubtotalRule basis: mặc định tính sau phần đã giảm trước nó; before_discount tính trên thành tiền gốc', function () {
+    $rule = new MinOrderSubtotalRule;
+    $ctx = makeContext([makeLine(key: 1, brandId: 1, productId: 10, quantity: 5, unitPrice: 100_000)])
+        ->withPriorDiscounts([1 => Money::vnd(50_000)]);
+
+    expect($rule->evaluate($ctx, ['min_subtotal' => 500_000], new Eligibility([1]))->keys)->toBe([])
+        ->and($rule->evaluate($ctx, ['min_subtotal' => 500_000, 'basis' => 'before_discount'], new Eligibility([1]))->keys)->toBe([1])
+        ->and($rule->explain($ctx, ['min_subtotal' => 500_000], new Eligibility([1]))?->shortfall?->amount)->toBe(50_000)
+        ->and($rule->validateConfig(['min_subtotal' => 1, 'basis' => 'gross']))->not->toBeEmpty();
+});
+
+it('engine: mã đơn tối thiểu xét sau khuyến mãi tự động đã áp (mặc định), tuỳ chọn trước giảm vẫn áp', function () {
+    installPromotionRules();
+    C::promotion(['name' => 'Tự động 10%', 'requires_voucher' => false, 'priority' => 10]);
+    $after = C::promotion(['name' => 'Mã sau giảm', 'action_type' => 'amount_off', 'action_config' => ['amount' => 50_000]], ['SAU500' => null]);
+    $before = C::promotion(['name' => 'Mã trước giảm', 'action_type' => 'amount_off', 'action_config' => ['amount' => 50_000]], ['TRUOC500' => null]);
+    T::seed(function () use ($after, $before): void {
+        $after->rules()->create(['rule_type' => 'min_order_subtotal', 'config' => ['min_subtotal' => 500_000]]);
+        $before->rules()->create(['rule_type' => 'min_order_subtotal', 'config' => ['min_subtotal' => 500_000, 'basis' => 'before_discount']]);
+    });
+    $context = fn (array $codes): PromotionContext => new PromotionContext(null, 'VND', [makeLine(1, null, 10, 5, 100_000)], $codes, time());
+
+    $rejected = app(PromotionEngine::class)->evaluate($context(['SAU500']));
+    expect(collect($rejected->applied)->pluck('name')->all())->toBe(['Tự động 10%'])
+        ->and($rejected->rejectedVouchers[0]->shortfall?->amount)->toBe(50_000);
+
+    expect(collect(app(PromotionEngine::class)->evaluate($context(['TRUOC500']))->applied)->pluck('name')->all())->toBe(['Tự động 10%', 'Mã trước giảm']);
+});
+
 it('MinQuantityRule: kiểm tra ngưỡng tổng số lượng', function () {
     $rule = new MinQuantityRule;
     expect($rule->type())->toBe('min_quantity')

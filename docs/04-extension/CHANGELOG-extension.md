@@ -6,6 +6,17 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.192 — 2026-12-09 · Extension API 1.86.0
+
+Ngưỡng "đơn tối thiểu" thống nhất cơ sở tính (đánh giá kiến trúc giá, điểm 2 — Owner duyệt):
+
+- `PromotionContext` thêm `priorDiscounts` (`array<int, Money>` theo khoá dòng), `priorDiscount()`, `withPriorDiscounts()`: phần đã giảm trên dòng **trước** khuyến mãi đang xét. Engine điền cho từng khuyến mãi (đánh giá, mã không dùng chung tính riêng, `recheck` khi huỷ một phần); lý do từ chối (`ExplainsIneligibility`) dùng cùng ngữ cảnh.
+- Ở bước phí giao, Checkout gửi `PromotionLine::$subtotal` = thành tiền **trước** giảm (trước đây đã trừ giảm tiền hàng) và phần đã giảm qua `priorDiscounts` — một nghĩa cho cả hai bước.
+- `vani.promotion-rules` 0.5.4: `min_order_subtotal` thêm `basis` (`after_discount` mặc định | `before_discount`). Khuyến mãi đã lưu không có `basis` chuyển sang tính **sau giảm**.
+- `vani.coupon-code` 0.1.12: form có "Cách tính đơn tối thiểu" (cột `plg_coupons.min_subtotal_basis`), `requires` `vani.promotion-rules` ^0.5.4.
+
+**Plugin cần cập nhật:** rule plugin đọc `PromotionLine::$subtotal` ở ưu đãi phí giao và muốn số sau giảm phải trừ `$context->priorDiscount($key)`. Trong repo: chỉ `min_order_subtotal`, đã cập nhật.
+
 ## 0.5.191 — 2026-12-09 · Extension API 1.85.0
 
 - Engine khuyến mãi: mã **không dùng chung** (`exclusive`, cần mã) bị chặn vì đã có khuyến mãi khác áp được tính riêng; giảm tiền hàng nhiều hơn tổng đang áp thì **thay thế** (có lợi cho khách) — trước đây luôn bị từ chối vì mã của `vani.coupon-code` có priority 0, xét sau khuyến mãi tự động và combo `vani.bundles`.

@@ -39,6 +39,7 @@ return [
         'customer_group_not_found' => 'Nhóm khách không tồn tại: ',
     ],
     'min_order_subtotal_rule' => [
+        'basis_invalid' => 'Cách tính "basis" chỉ nhận after_discount (sau giảm) hoặc before_discount (trước giảm).',
         'buy_more' => 'Mua thêm :amount để dùng ưu đãi.',
         'min_subtotal_must_positive_number' => 'Cần khai báo "min_subtotal" là số dương.',
         'minimum_order_value' => 'Giá trị đơn tối thiểu',

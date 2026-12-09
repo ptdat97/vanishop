@@ -10,6 +10,8 @@
 >
 > **Cập nhật 2026-12-09 (Core `0.5.186`, Extension API `1.82.0`)** — N5 (Core): event cho plugin (`OrderDelivered` mới; mở `OrderCompleted`, `OrderCancelled`, `OrderLinesCancelled`, `ReturnResolved` kèm dòng trả), số liệu thuế trên `OrderLineData` — nền cho khung `vani.einvoice`.
 >
+> **Cập nhật 2026-12-09 (Core `0.5.192`, Extension API `1.86.0`)** — Đơn tối thiểu tính sau giảm (mặc định) hoặc trước giảm theo từng khuyến mãi; `PromotionContext::priorDiscounts`.
+>
 > **Cập nhật 2026-12-09 (Core `0.5.191`, Extension API `1.85.0`)** — Mã không dùng chung giảm nhiều hơn khuyến mãi đang áp thì thay thế; lý do từ chối mới `not_combinable`.
 >
 > **Cập nhật 2026-12-09 (Core `0.5.190`, Extension API `1.85.0`)** — Guard của totals chạy trước thuế và kẹp theo trần giảm; giá đổi qua hook `pricing.prices` cũng bị kẹp — không còn đường nào giảm vượt trần.

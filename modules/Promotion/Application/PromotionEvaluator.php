@@ -88,7 +88,7 @@ final class PromotionEvaluator implements PromotionEngine
         }
 
         $shippingRemaining = $shipping?->fee;
-        /** @var array<int, array{type: string, config: array<string, mixed>, candidates: Eligibility}> $failures */
+        /** @var array<int, array{type: string, config: array<string, mixed>, candidates: Eligibility, context?: PromotionContext}> $failures */
         $failures = [];
         /** @var array<int, Promotion> $blocked khuyến mãi bị chặn vì không dùng chung được với khuyến mãi đã áp */
         $blocked = [];
@@ -106,7 +106,7 @@ final class PromotionEvaluator implements PromotionEngine
 
             $config = $this->configuration($promotion);
             $failure = null;
-            $eligibility = $this->eligibility($promotion->id, $config['rules'], $context, failure: $failure);
+            $eligibility = $this->eligibility($promotion->id, $config['rules'], $this->withPrior($context, $discounted), failure: $failure);
             if ($failure !== null) {
                 $failures[$promotion->id] = $failure;
             }
@@ -268,7 +268,7 @@ final class PromotionEvaluator implements PromotionEngine
         foreach ($promotionIds as $promotionId) {
             $config = $configs[$promotionId] ?? null;
             $action = $config === null ? null : $this->registry->action($config['action_type']);
-            $eligibility = $config === null ? null : $this->eligibility($promotionId, $config['rules'], $context, cartContentOnly: true);
+            $eligibility = $config === null ? null : $this->eligibility($promotionId, $config['rules'], $this->withPrior($context, $discounted), cartContentOnly: true);
             if ($config === null || $action === null || $action instanceof ShippingPromotionAction || $eligibility === null) {
                 continue; // không kiểm tra lại được → nơi gọi giữ nguyên
             }
@@ -416,6 +416,22 @@ final class PromotionEvaluator implements PromotionEngine
     }
 
     /**
+     * Ngữ cảnh cho rule của một khuyến mãi: phần đã giảm trước nó = giảm có sẵn trong ngữ cảnh (bước phí giao: giảm tiền hàng)
+     * + giảm của các khuyến mãi đã áp trong lượt này (0.5.192).
+     *
+     * @param  array<int, Money>  $discounted
+     */
+    private function withPrior(PromotionContext $context, array $discounted): PromotionContext
+    {
+        $prior = [];
+        foreach ($context->lines as $line) {
+            $prior[$line->key] = $context->priorDiscount($line->key)->add($discounted[$line->key] ?? Money::zero($context->currencyCode));
+        }
+
+        return $context->withPriorDiscounts($prior);
+    }
+
+    /**
      * Mã "không dùng chung" (cần nhập mã) bị chặn, tính riêng một mình: mã giảm nhiều nhất và nhiều hơn tổng đang áp.
      *
      * @param  array<int, Promotion>  $blocked
@@ -424,7 +440,7 @@ final class PromotionEvaluator implements PromotionEngine
      * @param  array<int, Money>  $subtotals
      * @param  array<int, Money>  $references
      * @param  list<AppliedPromotion>  $applied
-     * @param  array<int, array{type: string, config: array<string, mixed>, candidates: Eligibility}>  $failures
+     * @param  array<int, array{type: string, config: array<string, mixed>, candidates: Eligibility, context?: PromotionContext}>  $failures
      */
     private function bestExclusiveVoucher(array $blocked, array $voucherByPromotion, array $actions, PromotionContext $context, array $subtotals, array $references, array $applied, array &$failures): ?AppliedPromotion
     {
@@ -439,7 +455,7 @@ final class PromotionEvaluator implements PromotionEngine
             }
             $config = $this->configuration($promotion);
             $failure = null;
-            $eligibility = $this->eligibility($promotion->id, $config['rules'], $context, failure: $failure);
+            $eligibility = $this->eligibility($promotion->id, $config['rules'], $this->withPrior($context, $none), failure: $failure);
             if ($failure !== null) {
                 $failures[$promotion->id] = $failure;
             }
@@ -481,13 +497,13 @@ final class PromotionEvaluator implements PromotionEngine
     }
 
     /**
-     * @param  array{type: string, config: array<string, mixed>, candidates: Eligibility}  $failure
+     * @param  array{type: string, config: array<string, mixed>, candidates: Eligibility, context?: PromotionContext}  $failure
      */
     private function explain(PromotionContext $context, array $failure): ?Ineligibility
     {
         $rule = $this->registry->rule($failure['type']);
 
-        return $rule instanceof ExplainsIneligibility ? $rule->explain($context, $failure['config'], $failure['candidates']) : null;
+        return $rule instanceof ExplainsIneligibility ? $rule->explain($failure['context'] ?? $context, $failure['config'], $failure['candidates']) : null;
     }
 
     /**
@@ -553,7 +569,7 @@ final class PromotionEvaluator implements PromotionEngine
      *
      * @param  list<array{type: string, config: array<string, mixed>}>  $rules
      *
-     * @param-out array{type: string, config: array<string, mixed>, candidates: Eligibility}|null  $failure
+     * @param-out array{type: string, config: array<string, mixed>, candidates: Eligibility, context?: PromotionContext}|null  $failure
      */
     private function eligibility(int $promotionId, array $rules, PromotionContext $context, bool $cartContentOnly = false, ?array &$failure = null): ?Eligibility
     {
@@ -573,7 +589,7 @@ final class PromotionEvaluator implements PromotionEngine
             $candidates = $eligibility;
             $eligibility = $eligibility->intersect($rule->evaluate($context, $record['config'], $eligibility));
             if ($eligibility->isEmpty()) {
-                $failure = ['type' => $record['type'], 'config' => $record['config'], 'candidates' => $candidates];
+                $failure = ['type' => $record['type'], 'config' => $record['config'], 'candidates' => $candidates, 'context' => $context];
 
                 return $eligibility;
             }

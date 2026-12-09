@@ -6,7 +6,7 @@ Plugin cung cấp điều kiện và cách tính giảm giá qua `vani.promotion
 
 | Mã (`type`) | Tên | Cấu hình mẫu | Ý nghĩa |
 |---|---|---|---|
-| `min_order_subtotal` | Giá trị đơn tối thiểu | `{"min_subtotal": 500000}` | Tổng giá trị các dòng ứng viên phải đạt mức tối thiểu |
+| `min_order_subtotal` | Giá trị đơn tối thiểu | `{"min_subtotal": 500000, "basis": "after_discount"}` | Tổng giá trị các dòng ứng viên phải đạt mức tối thiểu. `basis` (0.5.4): `after_discount` (mặc định) trừ phần đã giảm trước khuyến mãi này — khuyến mãi xét trước (priority cao hơn), và ở ưu đãi phí giao là toàn bộ giảm tiền hàng; `before_discount` tính trên thành tiền theo giá bán |
 | `min_quantity` | Số lượng sản phẩm tối thiểu | `{"min_quantity": 3}` | Tổng số lượng sản phẩm ứng viên phải đạt mức tối thiểu |
 | `in_collections` | Thuộc bộ sưu tập | `{"slugs": ["he-2026", "sale"]}` | Chỉ giảm cho sản phẩm thuộc ít nhất một bộ sưu tập chỉ định |
 | `in_products` | Thuộc sản phẩm | `{"product_ids": [12, 15]}` | Chỉ giảm cho các sản phẩm chỉ định (mọi size/màu) |
@@ -22,7 +22,7 @@ Plugin cung cấp điều kiện và cách tính giảm giá qua `vani.promotion
 | `free_shipping` | `{"shipping_methods":["standard"],"max_shipping_fee":50000}` |
 
 - **Mua X nhận Y.** Khách thêm cả X và Y vào các dòng được chọn của giỏ. Có thể dùng chung sản phẩm cho hai nhóm, mỗi đơn vị chỉ đếm vào một nhóm. Engine chọn Y rẻ nhất trong các lựa chọn vẫn dành đủ X, sau đó giảm theo `basis_points` và trần giảm giá của cửa hàng. Dùng `10000` để đề xuất giảm toàn bộ giá Y. Bỏ `max_applications` để áp dụng cho mọi bộ đủ điều kiện. Khi huỷ một phần, engine kiểm tra lại với cấu hình đã lưu lúc đặt đơn.
-- **Miễn phí giao.** Bỏ `shipping_methods` để áp cho mọi phương thức. Bỏ `max_shipping_fee` để áp cho mọi mức phí. Có thể ghép thêm rule `min_order_subtotal` để xét ngưỡng tiền hàng còn lại sau giảm giá. Plugin giảm phí khi đã có cước giao dương.
+- **Miễn phí giao.** Bỏ `shipping_methods` để áp cho mọi phương thức. Bỏ `max_shipping_fee` để áp cho mọi mức phí. Có thể ghép thêm rule `min_order_subtotal` để xét ngưỡng tiền hàng sau giảm giá (mặc định) hoặc trước giảm (`basis`). Plugin giảm phí khi đã có cước giao dương.
 - Khi tạo ưu đãi giảm theo sản phẩm của Core, thêm rule `in_products` hoặc `in_collections` để chọn nhóm hàng.
 
 ## Cách cài & kích hoạt

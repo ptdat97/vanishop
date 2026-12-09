@@ -39,6 +39,7 @@ return [
         'customer_group_not_found' => 'Customer group not found:',
     ],
     'min_order_subtotal_rule' => [
+        'basis_invalid' => '"basis" must be after_discount or before_discount.',
         'buy_more' => 'Add :amount more to use this offer.',
         'min_subtotal_must_positive_number' => '"min_subtotal" must be a positive number.',
         'minimum_order_value' => 'Minimum order value',

@@ -31,6 +31,7 @@ const props = defineProps<{
         discount_value: number;
         max_discount: number | null;
         min_subtotal: number | null;
+        min_subtotal_basis: 'after_discount' | 'before_discount';
         scope_type: Scope;
         scope: Option[];
         exclude_on_sale: boolean;
@@ -66,6 +67,7 @@ const { form, save } = useAdminForm({
     discount_value: props.coupon?.discount_value ?? 10,
     max_discount: props.coupon?.max_discount ?? (null as number | null),
     min_subtotal: props.coupon?.min_subtotal ?? (null as number | null),
+    min_subtotal_basis: props.coupon?.min_subtotal_basis ?? 'after_discount',
     scope_type: props.coupon?.scope_type ?? ('all' as Scope),
     scope_values: (props.coupon?.scope ?? []).map((option) => option.value),
     exclude_on_sale: props.coupon?.exclude_on_sale ?? false,
@@ -172,6 +174,9 @@ const issuedColumns = [
                     </FormField>
                     <FormField :label="t('vani-coupon-code::admin.form.min_subtotal', { symbol })" :error="errors.min_subtotal" :hint="t('vani-coupon-code::admin.form.min_subtotal_hint')">
                         <input v-model.number="form.min_subtotal" type="number" min="1" :class="inputClass" />
+                    </FormField>
+                    <FormField v-if="form.min_subtotal" :label="t('vani-coupon-code::admin.form.min_subtotal_basis')">
+                        <Select v-model="form.min_subtotal_basis" :options="[{ value: 'after_discount', label: t('vani-coupon-code::admin.form.basis_after_discount') }, { value: 'before_discount', label: t('vani-coupon-code::admin.form.basis_before_discount') }]" />
                     </FormField>
                 </section>
 

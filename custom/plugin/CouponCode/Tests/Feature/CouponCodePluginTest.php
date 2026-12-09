@@ -88,7 +88,15 @@ it('tạo mã dùng chung: đồng bộ khuyến mãi cần mã của Core (rule
     expect([$promotion->managed_by, $promotion->requires_voucher, $promotion->usage_limit, $promotion->usage_limit_per_customer])->toBe([CouponCodeServiceProvider::ID, true, 100, 1])
         ->and($promotion->action_config)->toEqual(['basis_points' => 1000, 'max_amount' => 20_000])
         ->and($promotion->rules->pluck('rule_type')->all())->toBe(['in_products', 'exclude_on_sale', 'min_order_subtotal'])
+        ->and($promotion->rules->last()->config)->toEqual(['min_subtotal' => 200_000, 'basis' => 'after_discount'])
         ->and(Voucher::query()->where('promotion_id', $promotion->id)->pluck('code')->all())->toBe(['GIAM10']);
+
+    // Đơn tối thiểu tính trước giảm: lưu xuống rule của Core.
+    $this->put(route('admin.plugins.vani-coupon-code.update', $coupon->id), array_diff_key(couponPayload([
+        'scope_type' => 'products', 'scope_values' => [$this->s->product_id], 'exclude_on_sale' => true, 'min_subtotal' => 200_000,
+        'min_subtotal_basis' => 'before_discount', 'lock_version' => $coupon->lock_version,
+    ]), ['kind' => 1, 'code' => 1]))->assertSessionHasNoErrors();
+    expect(Catalog::seed(fn () => Promotion::query()->with('rules')->findOrFail($coupon->promotion_id))->rules->last()->config['basis'])->toBe('before_discount');
 
     // Admin → Khuyến mãi: bấm vào dòng mở thẳng màn hình sửa của plugin.
     $this->get('/admin/promotion/promotions')->assertInertia(fn (Assert $page) => $page
