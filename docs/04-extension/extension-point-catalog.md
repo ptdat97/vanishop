@@ -77,6 +77,7 @@ Extension contract không có abstract base: mở rộng bằng field tuỳ ch�
 | `StockImporter` | Đặt tồn tuyệt đối theo SKU tại kho do VaniShop quản lý (movement `sync` + audit; kho authority ngoài dùng `InventorySync`). **Implemented** (0.3.27) | Inventory |
 | `InventoryAdjuster` | Điều chỉnh on-hand có lý do (movement) — hiện là service nội bộ `StockAdjustmentService`, chưa công bố contract (chờ Integration) | Inventory |
 | `AvailabilityReader` | Đọc ATS theo variant; không nhận channel hoặc location (**Implemented**) | Inventory |
+| `LowStockThresholds` | Ngưỡng "sắp hết hàng": `storeDefault()` (Admin) và `forProduct(productId, categories)` (khách xem, qua hook `vani.inventory.low_stock_threshold`) — một nguồn cho `low_stock` của Storefront API, theme và plugin. **Implemented** (0.5.182, experimental) | Inventory |
 | `Carts` | Giỏ: tạo, xem, thêm/sửa/xoá dòng, gộp, khoá cho checkout; `addLines()` thêm nhiều món trong một lần khoá giỏ (một món lỗi → không món nào được thêm; storefront `POST /gio-hang` với `items[]`, `window.vani.cart.addItems()`). **Implemented** | Cart |
 | `PromotionEngine` | Đánh giá khuyến mãi, ghi nhận/hoàn lượt. **Implemented** | Promotion |
 | `ManagedPromotions` | Plugin đồng bộ nội dung của mình thành khuyến mãi của Core (`sync`/`remove`/`ids` theo plugin + khoá): dùng chung lịch, ngân sách, lượt dùng, báo cáo; Admin Khuyến mãi chỉ xem, có liên kết sang màn hình plugin. **Implemented** (tham chiếu `vani.bundles`) | Promotion |
@@ -151,6 +152,7 @@ Dispatch **sau commit**. Payload là DTO bất biến trong `Modules\<Ctx>\Event
 | `vani.order.before_create` | filter | có (không I/O mạng) | Bổ sung `orders.meta` (khoá theo plugin id) trước khi lưu; tham số `(meta, CheckoutRequest, Totals)`; không sửa giá/dòng. Đọc lại qua `OrderData::$meta`. **Implemented** (0.3) |
 | `vani.order.after_create` | action | có (chỉ ghi DB) | Plugin ghi dữ liệu gắn với đơn (attribution, điểm chờ); tham số `PlacedOrder`. **Implemented** |
 | `vani.order.before_confirm` | validate | không | Chặn xác nhận đơn (nhân viên, hàng loạt, tự động hoá); trả lý do. **Implemented** (0.4.60, EP v3 X2) |
+| `vani.inventory.low_stock_threshold` | filter | không | Ngưỡng "sắp hết hàng" khách thấy cho một sản phẩm; tham số `(threshold, productId, categories)`, trả int ≥ 0; lỗi listener bị bỏ qua. Admin dùng ngưỡng chung. Tham chiếu: `vani.scarcity-signals` (ngưỡng riêng theo danh mục). **Implemented** (0.5.182) |
 | `vani.order.cancellation_reasons` | filter | không | Bổ sung mã và nhãn lý do huỷ đơn theo locale. Mã đã khai báo bởi Core hoặc Admin được ưu tiên. **Implemented** (0.5.72) |
 | `vani.fulfillment.before_push` | validate | không | Chặn đẩy vận đơn lên hãng / nhập mã tay; tham số `ShipmentData`. **Implemented** (0.4.60) |
 | `vani.returns.before_approve` | validate | có (transaction duyệt) | Chặn duyệt đổi trả (cả tự duyệt); tham số `ReturnView`. **Implemented** (0.4.60) |

@@ -8,7 +8,7 @@ use Modules\Storefront\Contracts\StorefrontEnricher;
 
 /**
  * Thẻ sản phẩm: `extensions["vani.scarcity-signals"].low_stock = true` khi tổng số bán được của mọi variant còn > 0 và
- * ≤ ngưỡng chung (thẻ không có danh mục nên không áp ngưỡng riêng).
+ * ≤ ngưỡng chung của cửa hàng (Core; thẻ không có danh mục nên không áp ngưỡng riêng).
  */
 final class CardSignalsEnricher implements StorefrontEnricher
 {

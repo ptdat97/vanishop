@@ -1,4 +1,4 @@
-Extension API 1.77.0
+Extension API 1.78.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -494,6 +494,10 @@ interface Modules\Inventory\Contracts\LocationRegistry
   all(): array
   find(int $id): ?Modules\Inventory\Contracts\Data\LocationData
   save(array $data, ?int $id = NULL, ?int $expectedLockVersion = NULL): Modules\Inventory\Contracts\Data\LocationData
+interface Modules\Inventory\Contracts\LowStockThresholds [experimental]
+  storeDefault(): int
+  forProduct(int $productId, array $categories = array (
+)): int
 interface Modules\Inventory\Contracts\StockJournal
   const MAX_ENTRIES = 1000
   movements(int $variantId, int $limit = 100, ?int $locationId = NULL): array
@@ -1201,6 +1205,7 @@ hook vani.checkout.shipping_options filter(options: list<Modules\Checkout\Contra
 hook vani.customer.before_delete validate(customerId: int)
 hook vani.fulfillment.before_push validate(shipment: Modules\Fulfillment\Contracts\Data\ShipmentData)
 hook vani.integration.order_payload filter(payload: array, order: Modules\Ordering\Contracts\Data\OrderData)
+hook vani.inventory.low_stock_threshold filter(threshold: int, productId: int, categories: list<array{id?: int, slug?: string}>)
 hook vani.order.after_create action(order: Modules\Ordering\Contracts\Data\PlacedOrder)
 hook vani.order.before_confirm validate(order: Modules\Ordering\Contracts\Data\OrderData)
 hook vani.order.before_create filter(meta: array, request: Modules\Checkout\Contracts\Data\CheckoutRequest, totals: Modules\Checkout\Contracts\Data\Totals)

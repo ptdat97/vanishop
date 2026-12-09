@@ -24,7 +24,7 @@ Hai con số trên trang sản phẩm giúp khách quyết định mua: **còn b
 ## 3. Hành vi
 
 - **PDP**: enricher `product` → `extensions["vani.scarcity-signals"] = {low_stock: {variant id: còn lại}, threshold, sold: {count, days} | null}`; chỉ variant có 0 < còn lại ≤ ngưỡng mới có số. Slot `pdp.add_to_cart_fields` in bảng số còn lại; `scarcity.js` hiện "Chỉ còn N sản phẩm" khi khách chọn size có trong bảng (chưa chọn size: không hiện). Slot `pdp.after_price`: "Đã bán N trong X ngày qua".
-- **Thẻ sản phẩm**: enricher `product_card` → `low_stock: true` khi tổng số bán được > 0 và ≤ ngưỡng chung; slot `plp.card_badges` hiện "Sắp hết".
+- **Thẻ sản phẩm**: enricher `product_card` → `low_stock: true` khi tổng số bán được > 0 và ≤ ngưỡng chung của Core; slot `plp.card_badges` hiện "Sắp hết".
 - Storefront API có cùng dữ liệu (headless).
 - Trang cache CDN: số trên HTML trễ tối đa bằng thời gian cache trang; "đã bán" trễ tối đa 1 giờ (bằng chứng xã hội, không phải tồn kho).
 
@@ -33,8 +33,9 @@ Hai con số trên trang sản phẩm giúp khách quyết định mua: **còn b
 | Khoá | Kiểu | Mặc định |
 |---|---|---|
 | `show_low_stock` | bool | bật |
-| `low_stock_threshold` | số (1–100) | 5 |
 | `threshold_overrides` | text, mỗi dòng `danh mục = ngưỡng` | — |
+
+Ngưỡng chung là của Core (`core`/`inventory.low_stock_threshold`, Cài đặt → Kho & giao hàng) từ plugin 2.0.0 / Core 0.5.182; trước đó plugin có `low_stock_threshold` riêng (mặc định 5) nên trạng thái `low_stock` của Storefront API và nhãn của plugin có thể lệch nhau.
 | `show_list_label` | bool | bật |
 | `show_sold_count` | bool | bật |
 | `sold_window_days` | số (1–90) | 7 |
@@ -42,7 +43,7 @@ Hai con số trên trang sản phẩm giúp khách quyết định mua: **còn b
 
 ## 5. Extension point
 
-`StorefrontEnricher` (`product`, `product_card`), slot `vani.storefront.pdp.add_to_cart_fields`, `vani.storefront.pdp.after_price`, `vani.storefront.plp.card_badges`, `AvailabilityReader`, `OrderStatistics::confirmedQuantitiesByProduct` (0.3.85), manifest `assets`.
+`StorefrontEnricher` (`product`, `product_card`), `LowStockThresholds` + filter `vani.inventory.low_stock_threshold` (0.5.182, ngưỡng riêng theo danh mục), slot `vani.storefront.pdp.add_to_cart_fields`, `vani.storefront.pdp.after_price`, `vani.storefront.plp.card_badges`, `AvailabilityReader`, `OrderStatistics::confirmedQuantitiesByProduct` (0.3.85), manifest `assets`.
 
 ## 6. Tiêu chí chấp nhận
 

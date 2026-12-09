@@ -23,7 +23,7 @@ final class ProductSignalsEnricher implements StorefrontEnricher
     {
         $result = [];
         foreach ($items as $product) {
-            $threshold = $this->signals->threshold(array_values(array_filter((array) ($product['breadcrumb'] ?? []), 'is_array')));
+            $threshold = $this->signals->threshold(array_values(array_filter((array) ($product['breadcrumb'] ?? []), 'is_array')), (int) $product['id']);
             $lowStock = (bool) $this->signals->setting('show_low_stock', true)
                 ? $this->signals->lowStock(array_map('intval', array_column((array) ($product['variants'] ?? []), 'id')), $threshold)
                 : [];

@@ -15,7 +15,7 @@
 | # | Hạng mục | Loại | Ưu tiên | Phụ thuộc |
 |---|---|---|---|---|
 | T0 ✅ | Sửa tài liệu kiến trúc lệch code | Tài liệu | Ngay | — |
-| T1 | Một ngưỡng "sắp hết hàng" cho Core và `vani.scarcity-signals` | EP mới + sửa ranh giới | Cao | — |
+| T1 ✅ | Một ngưỡng "sắp hết hàng" cho Core và `vani.scarcity-signals` | EP mới + sửa ranh giới | Cao | — |
 | T2 | Đếm lượt xem sản phẩm → plugin `vani.product-views` | Tách | Cao | — |
 | T3 | Block `hero`, `rich_text` → `vani.storefront-extras` | Tách + EP | Trung bình | — |
 | T4 | Nhập bảng kê COD → plugin `vani.cod-statement` | Tách + EP | Sau go-live SME (Owner, 2026-12-09) | Go-live SME |

@@ -7,6 +7,7 @@ namespace Plugin\ScarcitySignals\Infrastructure;
 use DateTimeImmutable;
 use Illuminate\Support\Facades\Cache;
 use Modules\Inventory\Contracts\AvailabilityReader;
+use Modules\Inventory\Contracts\LowStockThresholds;
 use Modules\Ordering\Contracts\OrderStatistics;
 use Plugin\ScarcitySignals\ScarcitySignalsServiceProvider;
 
@@ -25,17 +26,28 @@ final class Signals
     public function __construct(
         private readonly AvailabilityReader $availability,
         private readonly OrderStatistics $statistics,
+        private readonly LowStockThresholds $thresholds,
     ) {}
 
     /**
-     * Ngưỡng "sắp hết" của sản phẩm: ngưỡng riêng nhỏ nhất trong các danh mục của nó (danh mục chính và danh mục cha —
-     * khớp theo id hoặc đường dẫn), không có thì ngưỡng chung. Nhỏ nhất = dè dặt: cảnh báo hiện ít đi, không nhiều lên.
+     * Ngưỡng "sắp hết" của sản phẩm — của Core ({@see LowStockThresholds}), đã qua ngưỡng riêng theo danh mục của plugin
+     * ({@see self::categoryThreshold()}); không có danh mục (thẻ sản phẩm) → ngưỡng chung của cửa hàng.
      *
      * @param  list<array{id?: int, slug?: string}>  $categories
      */
-    public function threshold(array $categories): int
+    public function threshold(array $categories, ?int $productId = null): int
     {
-        $default = self::clamp((int) $this->setting('low_stock_threshold', 5), 1, 100);
+        return $productId === null ? $this->thresholds->storeDefault() : $this->thresholds->forProduct($productId, $categories);
+    }
+
+    /**
+     * Listener `vani.inventory.low_stock_threshold`: ngưỡng riêng nhỏ nhất trong các danh mục của sản phẩm (danh mục chính
+     * và danh mục cha — khớp theo id hoặc đường dẫn), không có thì giữ ngưỡng của Core. Nhỏ nhất = dè dặt.
+     *
+     * @param  list<array{id?: int, slug?: string}>  $categories
+     */
+    public function categoryThreshold(int $threshold, array $categories): int
+    {
         $overrides = self::overrides((string) $this->setting('threshold_overrides', ''));
         $matched = [];
         foreach ($categories as $category) {
@@ -46,7 +58,7 @@ final class Signals
             }
         }
 
-        return $matched === [] ? $default : min($matched);
+        return $matched === [] ? $threshold : min($matched);
     }
 
     /**

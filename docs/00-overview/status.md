@@ -5,6 +5,8 @@
 > Đối chiếu source tại commit `1618fb64` (2026-11-30): Core `0.5.119`, Extension API `1.58.0` — vẫn ở giai đoạn `dev`, chưa cam kết tương thích ngược ([ADR-048](../19-adr/ADR-048-extension-api-version.md)). Đây là snapshot code, không phải xác nhận đã triển khai production. Chi tiết theo bản: [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md); backlog: [reference-parity-refactor §6b](../20-roadmap/reference-parity-refactor.md).
 >
 > **Cập nhật 2026-12-03 (Core `0.5.134`, Extension API `1.65.0`)** — chỉ sửa các sự kiện lệch code đã phát hiện ([module-features](module-features.md#phát-hiện-khi-rà-soát)), không phải đối chiếu lại toàn bộ: 32 plugin (thêm `vani.recently-viewed`, tách từ Core ở `4cd9f835`); route `/inventory/locations`, `/inventory/transfers` thuộc plugin `vani.warehouse`; cập nhật trạng thái vận đơn hàng loạt (G1, [go-live-sme](../20-roadmap/go-live-sme.md)).
+>
+> **Cập nhật 2026-12-09 (Core `0.5.182`, Extension API `1.78.0`)** — [core-plugin-extraction](../20-roadmap/core-plugin-extraction.md) T0 (tài liệu kiến trúc theo code) và T1: một ngưỡng "sắp hết hàng" (`LowStockThresholds`, hook `vani.inventory.low_stock_threshold`) cho Admin, Storefront API và `vani.scarcity-signals` 2.0.0. T4 (bảng kê COD ra plugin) để sau go-live SME.
 
 ## Kết luận review kiến trúc
 

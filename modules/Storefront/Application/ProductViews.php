@@ -13,6 +13,7 @@ use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Catalog\Contracts\VariantFieldProvider;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Inventory\Contracts\AvailabilityReader;
+use Modules\Inventory\Contracts\LowStockThresholds;
 use Modules\Pricing\Contracts\CustomerGroupDirectory;
 use Modules\Pricing\Contracts\Data\PricingContext;
 use Modules\Pricing\Contracts\Data\ResolvedPrice;
@@ -44,6 +45,7 @@ final class ProductViews implements CustomerProductPrices, ProductCards
         private readonly Extensions $extensions,
         private readonly CustomerGroupDirectory $groups,
         private readonly ProductCardBatch $batch,
+        private readonly LowStockThresholds $lowStock,
     ) {}
 
     /** Trần số thẻ dựng trước cho một trang (30 khối × tối đa 24 sản phẩm thì phần vượt dựng khi khối cần). */
@@ -192,7 +194,7 @@ final class ProductViews implements CustomerProductPrices, ProductCards
         $activeIds = array_map('intval', array_column(array_filter($product['variants'], fn (array $variant): bool => $variant['is_active']), 'id'));
         $resolved = $this->resolve($activeIds, $now);
         $stock = $this->stock(array_keys($resolved));
-        $lowStock = max(0, (int) $this->settings->get('core', 'inventory.low_stock_threshold', (int) config('vanishop.inventory.low_stock_threshold', 3)));
+        $lowStock = $this->lowStock->forProduct((int) $product['id'], array_values(array_filter((array) ($product['breadcrumb'] ?? []), 'is_array')));
         $hidden = $this->visibility->hidden();
 
         // SKU ngừng bán: giá và trạng thái hàng không áp dụng → null (không dùng 0). Trạng thái theo mức, không lộ số tồn.

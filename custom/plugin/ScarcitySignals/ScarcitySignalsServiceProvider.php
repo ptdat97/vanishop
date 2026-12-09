@@ -10,6 +10,7 @@ use Modules\Storefront\Contracts\Data\SlotView;
 use Modules\Storefront\Contracts\StorefrontEnricher;
 use Plugin\ScarcitySignals\Infrastructure\CardSignalsEnricher;
 use Plugin\ScarcitySignals\Infrastructure\ProductSignalsEnricher;
+use Plugin\ScarcitySignals\Infrastructure\Signals;
 
 /**
  * Tín hiệu khan hiếm (docs/05-plugin/specs/scarcity-signals.md): "Chỉ còn N" theo size đang chọn, "Đã bán N trong X ngày"
@@ -29,7 +30,6 @@ final class ScarcitySignalsServiceProvider extends PluginServiceProvider
         $this->translations($this->pluginPath('Resources/lang'), 'vani-scarcity-signals');
         $this->settings([
             ['key' => 'show_low_stock', 'label' => 'vani-scarcity-signals::texts.scarcity_signals_service_provider.show_only_n_left_product', 'type' => 'bool', 'default' => true, 'help' => 'vani-scarcity-signals::texts.scarcity_signals_service_provider.size_customer_choosing_only_when'],
-            ['key' => 'low_stock_threshold', 'label' => 'vani-scarcity-signals::texts.scarcity_signals_service_provider.low_stock_threshold_1_100', 'type' => 'int', 'default' => 5, 'rules' => ['min:1', 'max:100']],
             ['key' => 'threshold_overrides', 'label' => 'vani-scarcity-signals::texts.scarcity_signals_service_provider.per_category_thresholds', 'type' => 'text',
                 'help' => 'vani-scarcity-signals::texts.scarcity_signals_service_provider.one_category_threshold_per_line'],
             ['key' => 'show_list_label', 'label' => 'vani-scarcity-signals::texts.scarcity_signals_service_provider.low_stock_badge_product_cards', 'type' => 'bool', 'default' => true, 'help' => 'vani-scarcity-signals::texts.scarcity_signals_service_provider.based_total_sellable_quantity_every'],
@@ -42,6 +42,8 @@ final class ScarcitySignalsServiceProvider extends PluginServiceProvider
         $this->storefrontViews($this->pluginPath('Resources/views'), 'vani-scarcity');
         $this->contribute(StorefrontEnricher::TAG, ProductSignalsEnricher::class);
         $this->contribute(StorefrontEnricher::TAG, CardSignalsEnricher::class);
+        // Ngưỡng chung là của Core (Cài đặt → Tồn kho); plugin chỉ thêm ngưỡng riêng theo danh mục.
+        $this->onFilter('vani.inventory.low_stock_threshold', fn (int $threshold, int $productId, array $categories): int => $this->app->make(Signals::class)->categoryThreshold($threshold, $categories));
 
         $this->onSlot('vani.storefront.pdp.add_to_cart_fields', fn (array $product): ?SlotView => (array) ($product['extensions'][self::ID]['low_stock'] ?? []) === []
             ? null

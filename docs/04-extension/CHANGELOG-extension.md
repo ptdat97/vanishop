@@ -6,6 +6,13 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.182 — 2026-12-09 · Extension API 1.78.0
+
+- Thêm `LowStockThresholds` (Inventory\Contracts, experimental) và hook filter `vani.inventory.low_stock_threshold` (`threshold, productId, categories` → int): một ngưỡng "sắp hết hàng" cho Admin, trạng thái `low_stock` của Storefront API và plugin ([core-plugin-extraction T1](../20-roadmap/core-plugin-extraction.md)). Storefront không còn đọc thẳng setting của Inventory. Hành vi Storefront API không đổi khi không có plugin.
+- `vani.scarcity-signals` 2.0.0: bỏ cài đặt `low_stock_threshold` riêng (mặc định 5) — dùng ngưỡng chung của Core (Cài đặt → Kho & giao hàng); ngưỡng riêng theo danh mục góp qua hook mới nên `low_stock` của Storefront API khớp với "Chỉ còn N".
+
+**Plugin cần cập nhật:** cửa hàng đã đặt `low_stock_threshold` của `vani.scarcity-signals` khác ngưỡng chung thì đặt lại ở Cài đặt → Kho & giao hàng (giá trị cũ không được tự chép).
+
 ## 0.5.181 — 2026-12-08 · Extension API 1.77.0
 
 - `StorefrontEnricher::RESOURCES` thêm `brand`, `category`, `collection` — plugin làm giàu dữ liệu trang thương hiệu/danh mục/bộ sưu tập cho Storefront API (native và headless cùng nguồn). Storefront API `GET /brands/{slug}`, `GET /categories/{slug}`, `GET /collections/{slug}` giờ trả `extensions.<plugin-id>` như trang sản phẩm.

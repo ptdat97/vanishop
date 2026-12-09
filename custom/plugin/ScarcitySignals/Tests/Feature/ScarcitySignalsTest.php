@@ -18,7 +18,7 @@ use Plugin\ScarcitySignals\ScarcitySignalsServiceProvider;
 require_once __DIR__.'/../../../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
 beforeEach(function () {
-    // Mỗi size còn 2 (≤ ngưỡng mặc định 5).
+    // Mỗi size còn 2 (≤ ngưỡng chung 5 của Core, đặt dưới).
     ['s' => $this->s, 'm' => $this->m] = C::store(stock: 2);
     $this->product = $this->s->product;
     app(CurrentContext::class)->runAs(ContextScope::system('test'), function () {
@@ -35,6 +35,11 @@ beforeEach(function () {
         }
         Cache::flush();
     });
+    $this->setCore = fn (int $threshold) => T::seed(function () use ($threshold) {
+        app(Settings::class)->set('core', 'inventory.low_stock_threshold', $threshold);
+        Cache::flush();
+    });
+    ($this->setCore)(5);
     $this->extension = fn () => $this->getJson('/api/storefront/v1/products/'.$this->product->slug)->assertOk()->json('data.extensions')[ScarcitySignalsServiceProvider::ID] ?? null;
 });
 
@@ -80,22 +85,35 @@ it('"Đã bán N trong X ngày": số từ đơn đã thu tiền/đã giao; dư�
     expect(($this->extension)())->toBeNull();
 });
 
-it('nhãn "Sắp hết" trên thẻ và trang sản phẩm theo tổng số bán được của mọi size; còn nhiều hoặc tắt thì không có', function () {
+it('nhãn "Sắp hết" trên thẻ và trang sản phẩm theo tổng số bán được của mọi size và ngưỡng chung của Core; còn nhiều hoặc tắt thì không có', function () {
     skipOnMysqlSearch();
     $search = fn () => $this->get('/tim-kiem?q='.urlencode('Đầm'))->assertOk()->getContent();
     $detail = fn () => $this->get('/san-pham/'.$this->product->slug)->assertOk();
     expect($search())->toContain('data-scarcity-badge'); // 2 + 2 = 4 ≤ 5
     $detail()->assertSeeInOrder(['data-slot="vani.storefront.pdp.badges"', 'data-scarcity-badge'], false);
 
-    ($this->set)(['low_stock_threshold' => 3]);
+    ($this->setCore)(3);
     expect($search())->not->toContain('data-scarcity-badge');
     $detail()->assertDontSee('data-scarcity-badge', false);
 
-    ($this->set)(['low_stock_threshold' => 5, 'show_list_label' => false]);
+    ($this->setCore)(5);
+    ($this->set)(['show_list_label' => false]);
     expect($search())->not->toContain('data-scarcity-badge');
     $detail()->assertDontSee('data-scarcity-badge', false);
 });
 
 it('dòng ngưỡng riêng sai định dạng bị bỏ; ngưỡng bị kẹp trong 1–100', function () {
     expect(Signals::overrides("ao-thun = 10\n 12=3 \nkhông hợp lệ\nvay = 0\nx = 500"))->toBe(['ao-thun' => 10, '12' => 3, 'x' => 100]);
+});
+
+it('ngưỡng riêng theo danh mục đi qua Core: trạng thái low_stock của Storefront API khớp với "Chỉ còn N" của plugin', function () {
+    $category = T::seed(fn () => Category::factory()->create(['slug' => 'vay-cuoi']));
+    T::seed(fn () => $this->product->update(['primary_category_id' => $category->id]));
+    $status = fn () => $this->getJson('/api/storefront/v1/products/'.$this->product->slug)->assertOk()->json('data.inventory.availability_status');
+
+    ($this->setCore)(1);
+    expect($status())->toBe('in_stock')->and(($this->extension)())->toBeNull(); // 2 > 1
+
+    ($this->set)(['threshold_overrides' => 'vay-cuoi = 4']);
+    expect($status())->toBe('low_stock')->and(($this->extension)()['threshold'])->toBe(4);
 });

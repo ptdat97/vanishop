@@ -53,6 +53,7 @@ use Modules\Inventory\Contracts\InventoryReturns;
 use Modules\Inventory\Contracts\InventoryStrategy;
 use Modules\Inventory\Contracts\InventorySync;
 use Modules\Inventory\Contracts\LocationRegistry;
+use Modules\Inventory\Contracts\LowStockThresholds;
 use Modules\Inventory\Contracts\StockImporter;
 use Modules\Inventory\Contracts\StockJournal;
 use Modules\Inventory\Contracts\StockMovements;
@@ -105,6 +106,7 @@ final class InventoryServiceProvider extends ModuleServiceProvider
         // Đặt trước có giới hạn và hàng đang về (ADR-047, EP v3 X7).
         $this->app->bind(Backorders::class, BackorderService::class);
         $this->app->bind(IncomingStock::class, IncomingStockService::class);
+        $this->app->bind(LowStockThresholds::class, LowStockThreshold::class);
     }
 
     public function boot(PermissionRegistry $permissions, AdminNavigation $navigation): void
