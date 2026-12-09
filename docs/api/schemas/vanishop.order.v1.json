@@ -20,7 +20,7 @@
                 "other_discount": { "type": "integer" },
                 "shipping": { "type": "integer" },
                 "fees": { "type": "integer", "minimum": 0 },
-                "fee_lines": { "type": "array", "items": { "type": "object", "required": ["code", "label", "source", "order_line_id", "amount", "tax_amount"] } },
+                "fee_lines": { "type": "array", "items": { "type": "object", "required": ["code", "label", "source", "order_line_id", "amount", "tax_rate_bp", "tax_amount"] } },
                 "tax_included": { "type": "integer" },
                 "total": { "type": "integer" },
                 "promotions": { "type": "array", "items": { "type": "object", "required": ["promotion_id", "name", "code", "voucher", "amount"] } },

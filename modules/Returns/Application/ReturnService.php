@@ -350,7 +350,7 @@ final class ReturnService implements Returns
             $this->records->move($return, ReturnStatus::Resolved, $note, 'staff');
             $this->records->syncOrder($return->order_id);
             $this->audit->record('return.resolved', 'return_request', $return->id, ['refunded' => $amount] + ($returnShippingFee > 0 ? ['return_shipping_fee' => $returnShippingFee, 'return_shipping_payer' => $returnShippingPayer] : []));
-            event(new ReturnResolved($return->id, $return->order_id, $amount, $return->public_id, $return->number));
+            event(new ReturnResolved($return->id, $return->order_id, $amount, $return->public_id, $return->number, lines: $this->records->resolvedLines($return)));
         });
     }
 

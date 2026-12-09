@@ -23,5 +23,10 @@ final readonly class OrderLineData
         public int $unitAmount = 0,
         /** Phí hoàn được khi trả hàng của dòng (khắc tên… `refundable`, đã trừ phần huỷ) — cộng vào tiền hoàn theo tỷ lệ (0.5.185). */
         public int $refundableFeeAmount = 0,
+        /** Snapshot tiền dòng (0.5.186, hoá đơn điện tử): tạm tính, giảm giá phân bổ, thuế suất, thuế đã gồm — theo số lượng hiện tại. */
+        public int $subtotalAmount = 0,
+        public int $discountAmount = 0,
+        public int $taxRateBp = 0,
+        public int $taxAmount = 0,
     ) {}
 }

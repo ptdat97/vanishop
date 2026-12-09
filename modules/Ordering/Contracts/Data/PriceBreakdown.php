@@ -36,7 +36,7 @@ final readonly class PriceBreakdown
         public array $priceLists,
         /** Phí dịch vụ (khắc tên, gói quà… — FeeProvider, 0.5.185), đã gồm thuế. */
         public int $fees = 0,
-        /** @var list<array{code: string, label: string, source: string, order_line_id: ?int, amount: int, tax_amount: int}> */
+        /** @var list<array{code: string, label: string, source: string, order_line_id: ?int, amount: int, tax_rate_bp: int, tax_amount: int}> */
         public array $feeLines = [],
     ) {}
 

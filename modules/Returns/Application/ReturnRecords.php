@@ -102,6 +102,18 @@ final class ReturnRecords
     /**
      * return_status của đơn: có yêu cầu mở → requested/in_progress; không thì theo số lượng đã trả xong.
      */
+    /**
+     * Dòng đơn của yêu cầu trả cho event `ReturnResolved` (0.5.186).
+     *
+     * @return list<array{order_line_id: int, quantity: int, refund_amount: int}>
+     */
+    public function resolvedLines(ReturnRequest $return): array
+    {
+        return $return->lines()->get(['order_line_id', 'quantity', 'refund_amount'])
+            ->map(fn (ReturnLine $line): array => ['order_line_id' => (int) $line->order_line_id, 'quantity' => (int) $line->quantity, 'refund_amount' => (int) $line->refund_amount])
+            ->values()->all();
+    }
+
     public function syncOrder(int $orderId): void
     {
         $returns = ReturnRequest::query()->with('lines')->where('order_id', $orderId)->get();

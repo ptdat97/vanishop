@@ -89,7 +89,7 @@ final class PriceBreakdownCalculator
             shipping: $order->shipping_amount,
             fees: $order->fee_amount,
             feeLines: $order->fees->map(fn (OrderFee $fee): array => [
-                'code' => $fee->code, 'label' => $fee->label, 'source' => $fee->source, 'order_line_id' => $fee->order_line_id, 'amount' => $fee->amount, 'tax_amount' => $fee->tax_amount,
+                'code' => $fee->code, 'label' => $fee->label, 'source' => $fee->source, 'order_line_id' => $fee->order_line_id, 'amount' => $fee->amount, 'tax_rate_bp' => $fee->tax_rate_bp, 'tax_amount' => $fee->tax_amount,
             ])->values()->all(),
             taxIncluded: $order->tax_amount,
             total: $order->total_amount,

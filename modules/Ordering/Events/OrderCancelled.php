@@ -6,10 +6,12 @@ namespace Modules\Ordering\Events;
 
 use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 use Illuminate\Foundation\Events\Dispatchable;
+use Modules\Shared\Contracts\PluginApi;
 
 /**
  * Listener tiêu biểu: nhả giữ hàng + hoàn lượt khuyến mãi (Checkout), hoàn tiền (Payment).
  */
+#[PluginApi]
 final readonly class OrderCancelled implements ShouldDispatchAfterCommit
 {
     use Dispatchable;

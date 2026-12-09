@@ -128,10 +128,10 @@ Dispatch **sau commit**. Payload là DTO bất biến trong `Modules\<Ctx>\Event
 | Inventory | `StockReserved`, `StockReleased`, `StockCommitted`, `StockAdjusted`, `AvailabilityChanged` (**Implemented**) |
 | Customer | `CustomerRegistered`, `CustomerMerged`, `ConsentChanged` |
 | Cart | `CartUpdated`, `CartAbandoned` (**Implemented**; `CartAbandoned` từ 0.3.3, giỏ của khách không hoạt động quá ngưỡng) |
-| Ordering | `OrderPlaced`, `OrderConfirmed`, `OrderCancelled`, `OrderCompleted` (**Implemented**; `OrderCompleted` từ 0.3.1, khi hết hạn đổi trả sau giao), `OrderStatusOverridden` (0.3.99: đổi trạng thái ngoài trình tự) |
+| Ordering | `OrderPlaced`, `OrderConfirmed`, `OrderCancelled`, `OrderCompleted` (**Implemented**; `OrderCompleted` từ 0.3.1, khi hết hạn đổi trả sau giao), `OrderLinesCancelled`, `OrderDelivered` (0.5.186: đơn giao hết — `fulfillment_status` → `delivered`), `OrderStatusOverridden` (0.3.99: đổi trạng thái ngoài trình tự). Plugin dùng được (`#[PluginApi]`): `OrderPlaced`, `OrderCompleted`, `OrderCancelled`, `OrderLinesCancelled`, `OrderDelivered` |
 | Payment | `PaymentCaptured`, `PaymentFailed`, `RefundCreated`, `RefundCompleted`, `PaymentAuthorized` (**Implemented**; `PaymentAuthorized` từ 0.3.5 — cổng `CapturesLater`) |
 | Fulfillment | `ShipmentCreated`, `ShipmentStatusChanged` (**Implemented**; giao thành công = `ShipmentStatusChanged` với `to = delivered`) |
-| Returns | `ReturnRequested`, `ReturnResolved` (**Implemented**) |
+| Returns | `ReturnRequested`, `ReturnResolved` (**Implemented**; `ReturnResolved` mở cho plugin và mang `lines` từ 0.5.186) |
 | Integration | `IntegrationMessageFailed`, `IntegrationMessageDead` |
 | Extension | `PluginEnabled`, `PluginDisabled` |
 | Tenancy | `SettingChanged` (**Implemented**, 0.5.29 — `Settings::set`/`forget`; giá trị cấu hình `secret` không đi kèm event) |

@@ -6,6 +6,16 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.186 — 2026-12-09 · Extension API 1.82.0
+
+Chuẩn bị cho khung hoá đơn điện tử `vani.einvoice` ([đặc tả](../05-plugin/specs/einvoice.md) §7, N5 — Owner duyệt C1–C5). Chỉ thêm:
+
+- `#[PluginApi]` cho event `OrderCompleted`, `OrderCancelled`, `OrderLinesCancelled` (Ordering) và `ReturnResolved` (Returns).
+- Event mới `OrderDelivered` (Ordering, `#[PluginApi]`): phát khi `fulfillment_status` của đơn chuyển sang `delivered`.
+- `OrderLineData` thêm `subtotalAmount`, `discountAmount`, `taxRateBp`, `taxAmount` (snapshot theo số lượng hiện tại).
+- `PriceBreakdown::$feeLines` (và `pricing.fee_lines` của `vanishop.order.v1`) thêm `tax_rate_bp`.
+- `ReturnResolved` thêm `lines` (`order_line_id`, `quantity`, `refund_amount`).
+
 ## 0.5.185 — 2026-12-09 · Extension API 1.81.0
 
 - Thêm `FeeProvider` (Checkout\Contracts, experimental, tag `vani.checkout.fees`) và DTO `Fee` ([core-plugin-extraction N7](../20-roadmap/core-plugin-extraction.md)): phí dịch vụ cộng vào tổng đơn — theo dòng (khắc tên, đọc tuỳ chọn `CartLineOption`) hoặc cả đơn (gói quà). Bước `fees` của Core (priority 600) kiểm tra và bỏ phí sai/provider lỗi; khuyến mãi không giảm vào phí; thuế đã gồm theo dòng gắn hoặc thuế suất `TaxCalculator` cho phí cả đơn. Contract test `FeeProviderContract`.

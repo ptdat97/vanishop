@@ -6,11 +6,13 @@ namespace Modules\Ordering\Events;
 
 use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 use Illuminate\Foundation\Events\Dispatchable;
+use Modules\Shared\Contracts\PluginApi;
 
 /**
  * Huỷ một phần đơn (0.3.18): số lượng + tiền của các dòng đã giảm, hàng giữ của phần huỷ đã nhả. Listener tiêu biểu:
  * dựng lại vận đơn chưa rời kho (Fulfillment), hoàn phần đã thu hoặc giảm tiền thu hộ COD (Payment), tích hợp.
  */
+#[PluginApi]
 final readonly class OrderLinesCancelled implements ShouldDispatchAfterCommit
 {
     use Dispatchable;

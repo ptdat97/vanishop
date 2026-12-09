@@ -1,4 +1,4 @@
-Extension API 1.81.0
+Extension API 1.82.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -718,6 +718,30 @@ interface Modules\Ordering\Contracts\PackingSlipTemplate [experimental]
   code(): string
   label(): string
   view(): string
+class Modules\Ordering\Events\OrderCancelled
+  __construct(int $orderId, string $publicId, string $reservationKey, string $reason, string $source)
+  static dispatch(...$arguments)
+  static dispatchIf($boolean, ...$arguments)
+  static dispatchUnless($boolean, ...$arguments)
+  static broadcast(...$arguments)
+class Modules\Ordering\Events\OrderCompleted
+  __construct(int $orderId, string $publicId, string $number, ?int $customerId, int $total, string $currency)
+  static dispatch(...$arguments)
+  static dispatchIf($boolean, ...$arguments)
+  static dispatchUnless($boolean, ...$arguments)
+  static broadcast(...$arguments)
+class Modules\Ordering\Events\OrderDelivered
+  __construct(int $orderId, string $publicId, string $number, string $source)
+  static dispatch(...$arguments)
+  static dispatchIf($boolean, ...$arguments)
+  static dispatchUnless($boolean, ...$arguments)
+  static broadcast(...$arguments)
+class Modules\Ordering\Events\OrderLinesCancelled
+  __construct(int $orderId, string $publicId, string $cancellationId, array $lines, int $amount, string $reason, string $source, string $cause = 'shop', int $promotionClawback = 0)
+  static dispatch(...$arguments)
+  static dispatchIf($boolean, ...$arguments)
+  static dispatchUnless($boolean, ...$arguments)
+  static broadcast(...$arguments)
 class Modules\Ordering\Events\OrderPlaced
   __construct(int $orderId, string $publicId, string $number, ?int $customerId, int $totalAmount, string $currencyCode, ?string $locale = NULL)
   static dispatch(...$arguments)
@@ -1006,6 +1030,13 @@ interface Modules\Returns\Contracts\ReturnStatistics
   byVariant(DateTimeImmutable $from, DateTimeImmutable $to): array
   byReason(DateTimeImmutable $from, DateTimeImmutable $to): array
   byOrders(array $orderIds): array
+class Modules\Returns\Events\ReturnResolved
+  __construct(int $returnId, int $orderId, int $refundedAmount, ?string $publicId = NULL, ?string $number = NULL, ?int $replacementOrderId = NULL, array $lines = array (
+))
+  static dispatch(...$arguments)
+  static dispatchIf($boolean, ...$arguments)
+  static dispatchUnless($boolean, ...$arguments)
+  static broadcast(...$arguments)
 interface Modules\Shared\Contracts\AddressDirectory
   const TAG = 'vani.address.directories'
   code(): string

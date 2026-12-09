@@ -125,7 +125,7 @@ final class ExchangeResolution
             $this->records->move($return, ReturnStatus::Resolved, $note ?? "exchange:{$replacement->number}", 'staff');
             $this->records->syncOrder($return->order_id);
             $this->audit->record('return.exchanged', 'return_request', $return->id, ['replacement' => $replacement->number, 'payable' => $quote['payable'], 'refunded' => $quote['refund']]);
-            event(new ReturnResolved($return->id, $return->order_id, $quote['refund'], $return->public_id, $return->number, $replacement->id));
+            event(new ReturnResolved($return->id, $return->order_id, $quote['refund'], $return->public_id, $return->number, $replacement->id, $this->records->resolvedLines($return)));
         });
     }
 }

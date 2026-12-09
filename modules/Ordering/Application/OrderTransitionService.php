@@ -17,6 +17,7 @@ use Modules\Ordering\Domain\PaymentStatus;
 use Modules\Ordering\Events\OrderCancelled;
 use Modules\Ordering\Events\OrderCompleted;
 use Modules\Ordering\Events\OrderConfirmed;
+use Modules\Ordering\Events\OrderDelivered;
 use Modules\Ordering\Events\OrderStatusOverridden;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Shared\Context\CurrentContext;
@@ -122,6 +123,9 @@ final class OrderTransitionService implements OrderTransitions
             $from = (string) $order->fulfillment_status;
             $order->update(['fulfillment_status' => $fulfillmentStatus, 'lock_version' => $order->lock_version + 1]);
             $this->record($order->id, 'fulfillment_status_changed', $from, $fulfillmentStatus, $reason, $source);
+            if ($fulfillmentStatus === 'delivered') {
+                event(new OrderDelivered($order->id, $order->public_id, $order->number, $source));
+            }
         });
     }
 

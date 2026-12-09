@@ -8,6 +8,8 @@
 >
 > **Cập nhật 2026-12-09 (Core `0.5.182`, Extension API `1.78.0`)** — [core-plugin-extraction](../20-roadmap/core-plugin-extraction.md) T0 (tài liệu kiến trúc theo code) và T1: một ngưỡng "sắp hết hàng" (`LowStockThresholds`, hook `vani.inventory.low_stock_threshold`) cho Admin, Storefront API và `vani.scarcity-signals` 2.0.0. T4 (bảng kê COD ra plugin) để sau go-live SME.
 >
+> **Cập nhật 2026-12-09 (Core `0.5.186`, Extension API `1.82.0`)** — N5 (Core): event cho plugin (`OrderDelivered` mới; mở `OrderCompleted`, `OrderCancelled`, `OrderLinesCancelled`, `ReturnResolved` kèm dòng trả), số liệu thuế trên `OrderLineData` — nền cho khung `vani.einvoice`.
+>
 > **Cập nhật 2026-12-09 (Core `0.5.185`, Extension API `1.81.0`)** — N7 (EP): `FeeProvider` — phí dịch vụ (khắc tên, gói quà) cộng vào tổng đơn, lưu `order_fees`, giảm khi huỷ một phần, hoàn phí `refundable` khi trả hàng; hiện ở Storefront API, Integration API, Admin, theme. Plugin khắc tên / gói quà chưa làm.
 >
 > **Cập nhật 2026-12-09 (Core `0.5.184`, Extension API `1.80.0`)** — T3: khối `hero`, `rich_text` chuyển sang `vani.storefront-extras` 1.10.0, plugin thành plugin hệ thống (bundled); Core chỉ còn khối `product_grid`, `brand_grid` và thêm `StorefrontBlockConfig` cho kiểm tra/chuẩn hoá cấu hình khối.
