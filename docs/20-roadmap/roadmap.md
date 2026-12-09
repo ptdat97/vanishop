@@ -168,6 +168,8 @@ Các hạng mục hardening Phase 1–8 ở trên đã hoàn tất; không còn 
 
 **Củng cố kiến trúc — xong 2026-11-17 (Core 0.5.0–0.5.8):** củng cố kiến trúc theo bốn trụ Core nhỏ, Domain rõ ràng, Module độc lập, Plugin ổn định; không thêm tính năng. Đợt K1 (ranh giới module có arch test) → K2 (ADR-048 version API mở rộng tách khỏi Core, mức ổn định) → K3 (contract test cho 21 tag còn thiếu, deprecation log, circuit breaker) → K4 (API vòng 0, tách Domain Payment/Returns/Fulfillment, controller mỏng) → K5 (tài liệu, quyết định giữ/chuyển plugin).
 
+**Tách capability khỏi Core — Planned 2026-12-09:** ngưỡng "sắp hết hàng" thống nhất, lượt xem và block nội dung ra plugin, quyết định về bảng kê COD, plugin tính năng mới: [core-plugin-extraction](core-plugin-extraction.md).
+
 Phase 9 đóng băng, không nằm trong backlog.
 
 ## 5. Go-live gate

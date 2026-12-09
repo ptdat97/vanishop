@@ -8,7 +8,7 @@
 
 | Context | Sở hữu (dữ liệu, quy tắc) | Không sở hữu | Contract công bố chính |
 |---|---|---|---|
-| **Shared** | `Money`, `Currency`, `Phone`, `Address` VO, `CurrentContext`, địa giới hành chính VN, `CorrelationId` | Nghiệp vụ | — (kernel dùng chung) |
+| **Shared** | `Money`, `Currency`, `Phone`, `Address` VO, `CurrentContext`, `CorrelationId`, khung `PhoneNumberPolicy`/`AddressDirectory` | Nghiệp vụ; dữ liệu đặc thù thị trường (địa giới VN: plugin `vani.provinces-vn`, SĐT VN: `vani.phone-vn`) | — (kernel dùng chung) |
 | **Tenancy** (cửa hàng) | Thông tin cửa hàng + pháp nhân vận hành, theme tokens cấp cửa hàng, settings một cấp | Catalog | `Settings`, `LegalEntityDirectory` |
 | **Identity & Access** | Nhân viên, vai trò, permission (`owner`/`location`), audit log | Khách hàng | `Authorizer`, `AuditLogger` |
 | **Extension** | Hook registry, plugin loader, manifest, trạng thái plugin, settings schema | Nghiệp vụ plugin | `Hook`, `PluginDirectory`, `Extensions` |
@@ -20,10 +20,10 @@
 | **Checkout** | Phiên checkout, totals pipeline, `PlaceOrder` (điều phối) | Đơn sau khi tạo | `TotalsCalculator` (extension), `CheckoutValidator` (extension) |
 | **Promotion** | Framework khuyến mãi: context, rule/action contract, đánh giá, stacking, ghi nhận sử dụng | Rule cụ thể (thuộc plugin) | `PromotionRule`, `PromotionAction` |
 | **Ordering** | Order, order line (snapshot, gồm brand), state machine, sự kiện đơn, nguồn đơn | Thanh toán, giao hàng | `OrderWriter` (**Implemented**), `OrderReader`, `OrderTransitions` |
-| **Payment** | Payment, transaction, refund, khung gateway, COD, chuyển khoản thủ công | Đối soát COD chi tiết (plugin) | `PaymentGateway` (extension), `PaymentRecorder` |
-| **Fulfillment** | Shipment, sourcing, fulfillment method, carrier abstraction, vận đơn thủ công | Tồn | `ShippingCarrier`, `SourcingStrategy`, `FulfillmentMethod`, `ShipmentRecorder` |
+| **Payment** | Payment, transaction, refund, khung gateway, sổ đối soát (`Reconciliations`) | Cổng cụ thể — kể cả COD, chuyển khoản thủ công (plugin hệ thống `vani.cod`, `vani.bank-transfer`); nhập sao kê (`vani.bank-statement`) | `PaymentGateway` (extension), `Payments`, `Reconciliations` |
+| **Fulfillment** | Shipment, sourcing, fulfillment method, carrier abstraction, vận đơn thủ công, nhập bảng kê COD của hãng (`CodStatement` — dự kiến tách plugin sau go-live SME, [core-plugin-extraction T4](../20-roadmap/core-plugin-extraction.md)) | Tồn | `ShippingCarrier`, `SourcingStrategy`, `FulfillmentMethod`, `ShipmentRecorder` |
 | **Returns** | Yêu cầu đổi/trả, kiểm hàng, quyết định hoàn | Hoàn tiền (gọi Payment) | `ReturnPolicy` |
-| **Content** (plugin `vani.cms`) | Trang, bài viết, chuyên mục, banner và nội dung thêm | Core commerce data | `StorefrontBlock`, `LinkType`, `SitemapProvider` |
+| **Content** (plugin `vani.cms`, `vani.store-contents`) | `vani.cms`: trang, bài viết, chuyên mục. `vani.store-contents`: thanh thông báo, hộp ưu đãi, banner đầu trang danh mục/thương hiệu/bộ sưu tập | Core commerce data | `StorefrontBlock`, `LinkType`, `SitemapProvider` |
 | **Notification** | Template theo loại tin × kênh gửi × locale, gửi tin, nhật ký gửi | Nội dung marketing | `NotificationChannel` |
 | **Reporting** → plugin `vani.reports` ([ADR-029](../19-adr/ADR-029-commerce-microkernel.md)) | Read model báo cáo, dashboard | Dữ liệu gốc | Core chỉ cung cấp `DashboardWidget` + slot dashboard |
 | **Integration** | Integration Client, API, webhook, outbox/inbox, mapping, ownership, connector framework | Nghiệp vụ domain | `Connector`, `IntegrationOutbox`, `ErpConnector` |
@@ -35,7 +35,7 @@
 flowchart TB
     subgraph Kernel nền tảng
       SH[Shared] --- TN[Tenancy]
-      ID[Identity] --- EX[Extension] --- IN[Integration]
+      ID[Identity] --- EX[Extension]
     end
     CAT[Catalog] --> PR[Pricing]
     CAT --> INV[Inventory]
@@ -46,10 +46,10 @@ flowchart TB
     ORD --> FUL[Fulfillment]
     FUL --> INV
     RET[Returns] --> ORD & PAY & INV
-    ORD -. events .-> IN & NOT[Notification] & REP[Reporting]
+    ORD -. events .-> IN[Integration] & NOT[Notification] & REP[Reporting — plugin vani.reports]
 ```
 
-Mũi tên liền nghĩa là **gọi đồng bộ qua Contract** (downstream phụ thuộc upstream). Mũi tên đứt nghĩa là **lắng nghe Domain Event**. Không có vòng phụ thuộc: nếu hai context cần nhau thì một chiều đi qua event.
+Kernel nền tảng = vòng 0; Integration và Notification thuộc vòng 1 (khung dùng chung, [commerce-kernel §1.1](commerce-kernel.md)). Mũi tên liền nghĩa là **gọi đồng bộ qua Contract** (downstream phụ thuộc upstream). Mũi tên đứt nghĩa là **lắng nghe Domain Event**. Không có vòng phụ thuộc: nếu hai context cần nhau thì một chiều đi qua event.
 
 ## 3. Quan hệ giữa các context
 
@@ -63,34 +63,28 @@ Mũi tên liền nghĩa là **gọi đồng bộ qua Contract** (downstream ph�
 
 ## 4. Cấu trúc một module (pragmatic DDD)
 
+Theo code thật (ví dụ `modules/Inventory`); quy ước chi tiết: [.ai/conventions/backend.md](../../.ai/conventions/backend.md). **Không** có `Application/Commands|Queries`, `Repositories`, API Resource hay `Policies/` riêng.
+
 ```
 modules/Inventory/
-├── Contracts/          # PUBLIC: interface + DTO cho module khác & plugin
+├── Contracts/          # PUBLIC: interface + Data/ (DTO) cho module khác & plugin
 │   ├── InventoryReservation.php
-│   └── Data/ReservationRequest.php
-├── Events/             # PUBLIC: domain events (DTO bất biến)
-│   └── StockReserved.php
-├── Domain/             # PRIVATE: VO, enum, entity thuần, domain service, invariant — không dùng Eloquent/Facade
+│   └── Data/
+├── Events/             # PUBLIC: domain events (DTO bất biến, phát sau commit)
+├── Domain/             # PRIVATE: VO, enum, quy tắc thuần PHP — không dùng Eloquent/Facade
 │   ├── StockLevel.php            # quy tắc ATS, reserve/release thuần PHP
 │   ├── ReservationStatus.php
-│   └── Exceptions/InsufficientStock.php
-├── Application/        # PRIVATE: use case (Command/Action), Query, DTO nội bộ, transaction boundary
-│   ├── Commands/ReserveStock.php
-│   ├── Queries/GetAvailability.php
-│   └── Services/ReservationService.php   # implements Contracts\InventoryReservation
-├── Persistence/        # PRIVATE: Eloquent model, repository, migration, factory, seeder
-│   ├── Models/StockLevelRecord.php
-│   ├── Repositories/EloquentStockLevelRepository.php
-│   └── Database/{migrations,Factories,Seeders}/
-├── Infrastructure/     # PRIVATE: adapter hạ tầng (Redis counter, queue job, HTTP client nếu có)
-├── Http/               # Controller, Form Request, API Resource, routes
-│   ├── Controllers/{Storefront,Admin,Api}/
-│   ├── Requests/  Resources/
-│   └── routes/{storefront,admin,api}.php
-├── Policies/           # Laravel Policy (phân quyền; hiện không có RBAC theo location)
-├── resources/{views,lang,js/Pages}/
-├── hooks.php           # Khai báo hook công khai của module
+│   └── InsufficientStock.php
+├── Application/        # PRIVATE: service/use case (transaction boundary), AdminQueries.php, Listeners/, job
+│   └── ReservationService.php    # implements Contracts\InventoryReservation
+├── Persistence/        # PRIVATE: Models/ (Eloquent), Database/migrations
+├── Http/               # Controllers/{Admin,Api,Web}, Requests/, routes/*.php
+├── Console/            # lệnh artisan của module
+├── Testing/            # bộ contract test cho extension contract của module
+├── resources/{js,lang}/
 ├── Tests/{Unit,Feature}/
+├── hooks.php           # hook public của module (khi module công bố hook)
+├── README.md           # mức "giàu" domain + bảng sở hữu (arch test D5)
 └── InventoryServiceProvider.php
 ```
 
@@ -101,11 +95,10 @@ Http ──► Application ──► Domain
               │             ▲
               ▼             │
         Persistence ────────┘ (map record ↔ domain)
-        Infrastructure
 ```
 
 - `Domain` không phụ thuộc gì ngoài `Modules\Shared\Domain` (rule R8).
-- `Application` là **transaction boundary**: mỗi Command handler mở tối đa một transaction.
+- `Application` là **transaction boundary**: mỗi use case mở tối đa một transaction.
 - Module khác và plugin chỉ thấy `Contracts/` và `Events/` (rule R5, R7).
 
 ### Hai mức độ "giàu" của domain
