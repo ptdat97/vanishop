@@ -2,7 +2,7 @@
 
 Plugin nội dung (`kind: content`). Nội dung bán hàng ngoài mô tả catalog ([đặc tả store-content.md](../../../docs/05-plugin/specs/store-content.md)), chuyển từ `vani.cms` 1.5 và mở rộng cho thương hiệu, bộ sưu tập.
 
-- **Thanh thông báo** đầu trang: nhiều dòng Markdown một dòng (đậm, link), tự xoay vòng (thời gian hiện/chuyển cấu hình), nút trước/sau, dừng khi rê chuột, tôn trọng "giảm chuyển động"; màu nền/chữ; khung giờ từ–đến (giờ cửa hàng). Render qua slot `layout.body_start` — khi bật, để trống dòng thông báo của theme.
+- **Thanh thông báo** đầu trang: nhiều dòng Markdown một dòng (đậm, link), tự xoay vòng (thời gian hiện/chuyển cấu hình), nút trước/sau, dừng khi rê chuột, tôn trọng "giảm chuyển động"; màu nền/chữ; khung giờ từ–đến (giờ cửa hàng). Render qua slot `layout.body_start`; Storefront API `GET /store` có `extensions["vani.store-contents"].announcement` cho headless (từ 1.2.0). Đây là thanh thông báo duy nhất — theme `vani-base` không còn dòng riêng (Core 0.5.195).
 - **Hộp ưu đãi** ở trang sản phẩm: một nội dung Markdown chung, vị trí sau giá / sau nút thêm vào giỏ / sau mô tả; ẩn riêng từng sản phẩm.
 - **Điểm nổi bật**: form sản phẩm → Nội dung thêm, mỗi dòng một ý (tối đa 8, theo ngôn ngữ), hiện dưới tên sản phẩm.
 - **Banner phần đầu trang (có h1)**: thay phần đầu mặc định của theme (chỉ có tiêu đề + mô tả) bằng banner — trang tất cả danh mục (slot `categories.header`: dòng chữ nhỏ, tiêu đề, giới thiệu, link xuống danh sách) và trang danh mục / thương hiệu / bộ sưu tập (slot `plp.header`: tên, mô tả, ảnh hoặc logo). Một view `catalog-banner`, dữ liệu dựng ở `CatalogBannerView`. Headless tự dựng phần này (chữ cố định + dữ liệu sẵn có của trang).

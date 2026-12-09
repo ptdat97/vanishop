@@ -10,6 +10,8 @@
 >
 > **Cập nhật 2026-12-09 (Core `0.5.186`, Extension API `1.82.0`)** — N5 (Core): event cho plugin (`OrderDelivered` mới; mở `OrderCompleted`, `OrderCancelled`, `OrderLinesCancelled`, `ReturnResolved` kèm dòng trả), số liệu thuế trên `OrderLineData` — nền cho khung `vani.einvoice`.
 >
+> **Cập nhật 2026-12-09 (Core `0.5.195`, Extension API `1.89.0`)** — Thanh thông báo một nguồn: bỏ dòng thông báo của theme `vani-base` (`settings.header`), chỉ còn thanh của `vani.store-contents` 1.2.0; `StorefrontEnricher` có resource `store` nên `GET /store` trả `extensions["vani.store-contents"].announcement` cho headless.
+>
 > **Cập nhật 2026-12-09 (Core `0.5.194`, Extension API `1.88.0`)** — Quy tắc kết hợp mã: tối đa một mã giảm giá sản phẩm + một mã giảm phí giao mỗi đơn (`duplicate_type`), "không dùng chung" chỉ chặn trong cùng loại, đặt hàng với mã hỏng bị từ chối `checkout.voucher_rejected`; ô mã Blade nhiều mã, ví mã "Đổi sang mã này"; `vani.coupon-code` 0.1.13 có mã giảm phí giao.
 >
 > **Cập nhật 2026-12-09 (Core `0.5.193`, Extension API `1.87.0`)** — Miễn phí giao theo ngưỡng là khuyến mãi tự động (`vani.shipping-flat-rate` 1.3.0 bỏ `free_over`); Core trả gợi ý khuyến mãi suýt đạt (`promotion_hints`, `shipping_discount` ở giỏ và báo giá); thanh tiến độ freeship chuyển sang `vani.promotion-rules` 0.5.5.

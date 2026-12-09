@@ -42,16 +42,6 @@
 <body class="min-h-screen bg-surface font-sans text-slate-900 antialiased">
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded focus:bg-white focus:px-4 focus:py-2">{{ __('theme::layout.skip_to_content') }}</a>
     <x-vani::hook-slot name="vani.storefront.layout.body_start" />
-    {{-- Đầu & chân trang do cửa hàng nhập theo schema `settings` trong theme.json (Admin → Giao diện → Đầu & chân trang). --}}
-    @if ($shell['announcement'])
-        <div class="bg-primary px-4 py-2 text-center text-sm text-white" data-vani-announcement>
-            @if ($shell['announcement']['url'])
-                <a href="{{ $shell['announcement']['url'] }}" class="underline">{{ $shell['announcement']['text'] }}</a>
-            @else
-                {{ $shell['announcement']['text'] }}
-            @endif
-        </div>
-    @endif
     <x-vani::hook-slot name="vani.storefront.layout.header.before" />
     @if ($checkoutChrome)
     <header class="vani-checkout-header border-b border-border bg-surface">

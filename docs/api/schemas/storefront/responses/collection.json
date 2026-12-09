@@ -79,6 +79,11 @@
                 "description_html": {
                     "type": "string",
                     "description": "Sanitized HTML when the description contains formatting."
+                },
+                "extensions": {
+                    "type": "object",
+                    "description": "Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `collection`, 0.5.181), vd. `vani.store-contents` → `banner`: `<plugin id>` → dữ liệu của plugin (mô tả trong tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này.",
+                    "additionalProperties": true
                 }
             }
         }

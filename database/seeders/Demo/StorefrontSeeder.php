@@ -35,7 +35,7 @@ final class StorefrontSeeder extends Seeder
             }
         }
         if (($theme->stored()['footer'] ?? []) === []) {
-            $theme->save(['header' => ['announcement' => [], 'announcement_url' => null], 'footer' => [
+            $theme->save(['footer' => [
                 'contact_phone' => '1900 6868', 'contact_email' => 'hotro@vanistudio.vn', 'contact_address' => '12 Lê Lợi, Phường Bến Thành, TP. Hồ Chí Minh',
                 'facebook_url' => 'https://facebook.com/vanistudio', 'instagram_url' => 'https://instagram.com/vanistudio', 'tiktok_url' => null, 'youtube_url' => null,
                 'zalo_url' => 'https://zalo.me/19006868', 'payment_methods' => "COD\nChuyển khoản\nVNPay", 'copyright' => [StoreLocale::default() => '© Vani Studio — dữ liệu demo'],

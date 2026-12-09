@@ -65,7 +65,6 @@ final class LayoutComposer
      */
     private function shell(string $locale, bool $pageCache, array $themeSettings): array
     {
-        $header = $themeSettings['header'] ?? [];
         $footer = $themeSettings['footer'] ?? [];
         $headerMenu = $this->menus->items('header', $locale);
         $signedIn = $this->request->attributes->has('customer');
@@ -83,7 +82,6 @@ final class LayoutComposer
         return [
             'page_cache' => $pageCache,
             'session_url' => $pageCache ? LocalizedUrls::route('storefront.session', ['locale' => $locale]) : null,
-            'announcement' => ($header['announcement'] ?? null) ? ['text' => (string) $header['announcement'], 'url' => ($header['announcement_url'] ?? null) ?: null] : null,
             'menus' => [
                 'header' => $headerMenu,
                 'mobile' => $this->menus->items('mobile', $locale) ?? $headerMenu,

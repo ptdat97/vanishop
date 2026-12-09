@@ -26,6 +26,7 @@ final class StoreProfile
         private readonly MoneyFormatter $money,
         private readonly PluginDirectory $plugins,
         private readonly AccountPages $accountPages,
+        private readonly Enrichment $enrichment,
     ) {}
 
     /**
@@ -39,14 +40,15 @@ final class StoreProfile
      *     menu_locations: list<array{code: string, label: string, depth: int}>,
      *     theme: array{settings: array<string, array<string, mixed>>},
      *     plugins: object,
-     *     account_pages: list<array{plugin: string, key: string, label: string, order: int}>
+     *     account_pages: list<array{plugin: string, key: string, label: string, order: int}>,
+     *     extensions?: array<string, array<string, mixed>>
      * }
      */
     public function present(string $locale): array
     {
         $currency = (string) config('vanishop.currency');
 
-        return [
+        $profile = [
             'name' => (string) config('app.name'),
             'locale' => ['current' => $locale, 'default' => StoreLocale::default(), 'supported' => StoreLocale::options()],
             // Quy tắc định dạng tiền của cửa hàng (ký hiệu, dấu phân cách, số chữ số lẻ) — client định dạng giống server.
@@ -66,6 +68,11 @@ final class StoreProfile
             // Mục plugin thêm vào menu tài khoản (G3): storefront ngoài hiện đúng nhãn/thứ tự, dữ liệu lấy qua API `/x/<plugin>`.
             'account_pages' => array_map(fn (array $page): array => ['plugin' => $page['plugin'], 'key' => $page['page'], 'label' => (string) __($page['label']), 'order' => $page['order']], $this->accountPages->active()),
         ];
+
+        // Dữ liệu plugin cho cả cửa hàng (StorefrontEnricher resource `store`, 0.5.195), vd. thanh thông báo: `extensions.<plugin-id>`.
+        $extensions = $this->enrichment->applyOne('store', ['id' => 'store', ...$profile])['extensions'] ?? [];
+
+        return $extensions === [] ? $profile : [...$profile, 'extensions' => $extensions];
     }
 
     /**

@@ -13,6 +13,7 @@ use Modules\Shared\Support\StoreLocale;
 use Modules\Storefront\Contracts\Data\SlotView;
 use Modules\Storefront\Contracts\StorefrontEnricher;
 use Plugin\StoreContents\Database\StoreContentsDemoContent;
+use Plugin\StoreContents\Infrastructure\AnnouncementEnricher;
 use Plugin\StoreContents\Infrastructure\BannerForm;
 use Plugin\StoreContents\Infrastructure\BrandBannerEnricher;
 use Plugin\StoreContents\Infrastructure\CatalogBannerView;
@@ -63,6 +64,7 @@ final class StoreContentsServiceProvider extends PluginServiceProvider
 
         $content = fn (): ExtraContent => $this->app->make(ExtraContent::class);
         $this->settings($this->extraContentSettings(), [PermissionRegistry::PRESET_CONTENT]);
+        $this->contribute(StorefrontEnricher::TAG, AnnouncementEnricher::class);
         $this->contribute(StorefrontEnricher::TAG, ProductExtrasEnricher::class);
         $this->contribute(StorefrontEnricher::TAG, CategoryBannerEnricher::class);
         $this->contribute(StorefrontEnricher::TAG, BrandBannerEnricher::class);

@@ -6,6 +6,17 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.195 — 2026-12-09 · Extension API 1.89.0
+
+Thanh thông báo một nguồn (Owner duyệt): theme và plugin từng có hai thanh độc lập, bật cả hai thì hiện hai thanh chồng nhau.
+
+- `StorefrontEnricher::RESOURCES` thêm **`store`**: vỏ cửa hàng `GET /store` (một phần tử id `store`, nhận dữ liệu đã trình bày của `StoreProfile`). Kết quả nằm ở `extensions.<plugin-id>` của `GET /store`; không plugin nào bổ sung thì không có khoá (schema `store.v1.json`). Dữ liệu phải giống nhau với mọi khách (phản hồi có thể được cache).
+- Theme `vani-base`: bỏ nhóm cài đặt `header` (`announcement`, `announcement_url`) khỏi theme.json và khỏi layout; `$shell['announcement']` bỏ. `GET /store` → `theme.settings` không còn `header`; `GET /store/theme-settings/schema` chỉ còn `footer`, `mobile_nav`. Không chuyển dữ liệu cũ: nội dung đã nhập ở dòng của theme cần nhập lại trong cài đặt `vani.store-contents`.
+- Schema `category.v1.json`, `brand.v1.json`, `responses/collection.json` khai báo `extensions` (đã trả từ 0.5.181 nhưng thiếu trong schema), để client sinh kiểu đọc được `extensions["vani.store-contents"].banner`.
+- `vani.store-contents` 1.2.0: `AnnouncementEnricher` (resource `store`) → `extensions["vani.store-contents"].announcement` = `{lines: list<HTML nội dòng>, pause_ms, fade_ms, bg, fg, until}` khi thanh đang hiện; `requires extension_api ^1.89`.
+
+**Plugin cần cập nhật:** theme con hoặc client headless đọc `theme.settings.header.announcement` chuyển sang `extensions["vani.store-contents"].announcement` của `GET /store`. Trong repo: vanishop-nextjs đã cập nhật.
+
 ## 0.5.194 — 2026-12-09 · Extension API 1.88.0
 
 Quy tắc kết hợp mã khuyến mãi (Owner duyệt): luật ở engine khuyến mãi, một nguồn cho Storefront API, Blade, ví mã và đặt hàng.

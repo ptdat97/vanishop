@@ -36,24 +36,6 @@
         }
     },
     "settings": {
-        "header": {
-            "label": "Đầu trang",
-            "fields": [
-                {
-                    "key": "announcement",
-                    "label": "Thanh thông báo",
-                    "type": "string",
-                    "max": 200,
-                    "translatable": true,
-                    "help": "Dòng chữ trên cùng mọi trang, vd. Miễn phí giao hàng đơn từ 500.000 ₫. Để trống = ẩn."
-                },
-                {
-                    "key": "announcement_url",
-                    "label": "Link của thanh thông báo",
-                    "type": "url"
-                }
-            ]
-        },
         "footer": {
             "label": "Chân trang",
             "fields": [

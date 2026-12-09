@@ -15,7 +15,6 @@ beforeEach(function () {
     C::store();
     $this->url = '/admin/storefront/theme-settings';
     $this->settings = fn (array $overrides = []): array => array_replace_recursive([
-        'header' => ['announcement' => ['vi' => 'Miễn phí giao hàng từ 500.000', 'en' => ''], 'announcement_url' => 'https://shop.test/khuyen-mai'],
         'footer' => [
             'contact_phone' => '0912 345 678', 'contact_email' => 'cskh@shop.test', 'contact_address' => ['vi' => '12 Lê Lợi, Quận 1', 'en' => '12 Le Loi, District 1'],
             'facebook_url' => 'https://facebook.com/shop', 'payment_methods' => "COD\nChuyển khoản", 'copyright' => ['vi' => '© Cửa hàng Lan', 'en' => '© Lan Store'],
@@ -27,15 +26,15 @@ it('Admin: form sinh từ schema của theme; lưu được, sai định dạng 
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'storefront.manage'])->create(), 'staff');
 
     $this->get($this->url)->assertOk()->assertInertia(fn (Assert $page) => $page->component('Storefront::Design/ThemeSettings')
-        ->where('sections.0.code', 'header')
-        ->where('sections.1.fields', fn (mixed $fields) => collect($fields)->firstWhere('key', 'facebook_url')['format'] === 'url'
+        ->where('sections.0.code', 'footer')
+        ->where('sections.0.fields', fn (mixed $fields) => collect($fields)->firstWhere('key', 'facebook_url')['format'] === 'url'
             && collect($fields)->firstWhere('key', 'copyright')['translatable'] === true));
 
     $this->put($this->url, ['settings' => ($this->settings)(['footer' => ['facebook_url' => 'javascript:alert(1)', 'contact_email' => 'khong-phai-email', 'copyright' => ['en' => str_repeat('x', 201)]]])])
         ->assertSessionHasErrors(['settings.footer.facebook_url', 'settings.footer.contact_email', 'settings.footer.copyright.en']);
 
     $this->put($this->url, ['settings' => [...($this->settings)(), 'la' => ['x' => 'y']]])->assertSessionHasNoErrors();
-    expect(app(ThemeSettings::class)->stored())->toMatchArray(['header' => ['announcement' => ['vi' => 'Miễn phí giao hàng từ 500.000', 'en' => null], 'announcement_url' => 'https://shop.test/khuyen-mai']])
+    expect(app(ThemeSettings::class)->stored()['footer'])->toMatchArray(['copyright' => ['vi' => '© Cửa hàng Lan', 'en' => '© Lan Store']])
         ->and(app(ThemeSettings::class)->stored())->not->toHaveKey('la');
 });
 
@@ -46,19 +45,18 @@ it('cần quyền storefront.manage', function () {
     $this->put($this->url, ['settings' => ($this->settings)()])->assertForbidden();
 });
 
-it('storefront: thanh thông báo, liên hệ, mạng xã hội, thanh toán, bản quyền theo ngôn ngữ trang; trống thì rơi về bản mặc định', function () {
-    T::seed(fn () => app(ThemeSettings::class)->save(($this->settings)()));
+it('storefront: liên hệ, mạng xã hội, thanh toán, bản quyền theo ngôn ngữ trang; trống thì rơi về bản mặc định', function () {
+    T::seed(fn () => app(ThemeSettings::class)->save(($this->settings)(['footer' => ['contact_address' => ['en' => '']]])));
 
     $this->get('/')->assertOk()
-        ->assertSee('Miễn phí giao hàng từ 500.000')->assertSee('href="https://shop.test/khuyen-mai"', false)
         ->assertSee('href="tel:0912345678"', false)->assertSee('12 Lê Lợi, Quận 1')
         ->assertSee('href="https://facebook.com/shop"', false)->assertSee('Chuyển khoản')->assertSee('© Cửa hàng Lan');
 
-    // Bản en: địa chỉ và bản quyền có bản dịch; thông báo để trống → dùng bản vi.
-    $this->get('/en')->assertOk()->assertSee('12 Le Loi, District 1')->assertSee('© Lan Store')->assertSee('Miễn phí giao hàng từ 500.000');
+    // Bản en: bản quyền có bản dịch; địa chỉ để trống → dùng bản vi.
+    $this->get('/en')->assertOk()->assertSee('© Lan Store')->assertSee('12 Lê Lợi, Quận 1');
 });
 
-it('chưa cấu hình: không thanh thông báo, bản quyền mặc định', function () {
+it('chưa cấu hình: bản quyền mặc định; theme không còn thanh thông báo riêng (thanh thông báo do plugin vani.store-contents)', function () {
     $this->get('/')->assertOk()->assertDontSee('data-vani-announcement', false)->assertSee('© '.date('Y').' '.config('app.name'));
 });
 

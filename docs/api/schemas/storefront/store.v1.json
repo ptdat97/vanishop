@@ -186,6 +186,11 @@
                     }
                 }
             }
+        },
+        "extensions": {
+            "type": "object",
+            "description": "Dữ liệu do plugin bổ sung cho cả cửa hàng qua StorefrontEnricher (resource `store`, 0.5.195), vd. `vani.store-contents` → `announcement`: `<plugin id>` → dữ liệu của plugin (mô tả trong tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này.",
+            "additionalProperties": true
         }
     },
     "title": "Thông tin cửa hàng (\"vỏ\" trang)"

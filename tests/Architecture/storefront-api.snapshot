@@ -1,4 +1,4 @@
-Storefront API v1 — VaniShop 0.5.194
+Storefront API v1 — VaniShop 0.5.195
 GET /address/provinces security[]
   200
     $: object
@@ -413,6 +413,7 @@ GET /brands security[]
     $.data[].code: string optional
     $.data[].description: string|null optional
     $.data[].description_html: string optional
+    $.data[].extensions: object optional
     $.data[].id: integer
     $.data[].logo_srcset: string|null optional
     $.data[].logo_url: string|null
@@ -444,6 +445,7 @@ GET /brands/{slug} security[]
     $.data.code: string optional
     $.data.description: string|null optional
     $.data.description_html: string optional
+    $.data.extensions: object optional
     $.data.id: integer
     $.data.logo_srcset: string|null optional
     $.data.logo_url: string|null
@@ -1274,6 +1276,7 @@ GET /categories security[]
     $.data[].children[]: → category.v1.json (đệ quy)
     $.data[].description: string|null optional
     $.data[].description_html: string optional
+    $.data[].extensions: object optional
     $.data[].id: integer
     $.data[].image_url: string|null optional
     $.data[].locales: array optional
@@ -1314,6 +1317,7 @@ GET /categories/{slug} security[]
     $.data.children[]: → category.v1.json (đệ quy)
     $.data.description: string|null optional
     $.data.description_html: string optional
+    $.data.extensions: object optional
     $.data.id: integer
     $.data.image_url: string|null optional
     $.data.locales: array optional
@@ -1595,6 +1599,7 @@ GET /collections/{slug} security[none,customerBearer,firstPartySession]
     $.data: object
     $.data.description: string|null
     $.data.description_html: string optional
+    $.data.extensions: object optional
     $.data.id: integer
     $.data.image_srcset: string
     $.data.image_url: string|null
@@ -5520,6 +5525,7 @@ GET /store security[none,customerBearer,firstPartySession]
     $.data.currency.exponent: integer
     $.data.currency.symbol: string
     $.data.currency.thousands_separator: string
+    $.data.extensions: object optional
     $.data.guest_checkout: boolean
     $.data.locale: object
     $.data.locale.current: string

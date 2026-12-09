@@ -14,6 +14,7 @@ use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Storefront\Testing\StorefrontEnricherContract;
 use Modules\Tenancy\Contracts\Settings;
+use Plugin\StoreContents\Infrastructure\AnnouncementEnricher;
 use Plugin\StoreContents\Infrastructure\BrandBannerEnricher;
 use Plugin\StoreContents\Infrastructure\CategoryBannerEnricher;
 use Plugin\StoreContents\Infrastructure\CollectionBannerEnricher;
@@ -54,21 +55,27 @@ beforeEach(function () {
 });
 
 // R26: implementation của plugin chạy bộ contract test của Core.
+StorefrontEnricherContract::define('vani.store-contents announcement', fn () => app(AnnouncementEnricher::class), items: fn (): array => [['id' => 'store']]);
 StorefrontEnricherContract::define('vani.store-contents product extras', fn () => app(ProductExtrasEnricher::class), items: fn (): array => [['id' => 1], ['id' => 2]]);
 StorefrontEnricherContract::define('vani.store-contents category banner', fn () => app(CategoryBannerEnricher::class), items: fn (): array => [['id' => 1]]);
 StorefrontEnricherContract::define('vani.store-contents brand banner', fn () => app(BrandBannerEnricher::class), items: fn (): array => [['id' => 1]]);
 StorefrontEnricherContract::define('vani.store-contents collection banner', fn () => app(CollectionBannerEnricher::class), items: fn (): array => [['id' => 1]]);
 ImageSizeProviderContract::define('vani.store-contents', fn () => app(StoreContentImageSizes::class));
 
-it('thanh thông báo: tắt → không hiện; bật → có HTML và Markdown an toàn', function () {
+it('thanh thông báo: tắt → không hiện; bật → có HTML và Markdown an toàn, cùng dữ liệu trong GET /store (headless)', function () {
     ($this->set)(['announcement_lines.vi' => "Miễn phí giao từ **500k**\n[Xem ưu đãi](/khuyen-mai) <script>alert(1)</script>"]);
     $this->get('/')->assertOk()->assertDontSee('data-vani-store-contents-announcement', false);
+    expect($this->getJson('/api/storefront/v1/store')->assertOk()->json('data.extensions'))->toBeNull();
 
     ($this->set)(['announcement_enabled' => true, 'announcement_bg' => '#111111']);
     $html = $this->get('/')->assertOk()->getContent();
     expect($html)->toContain('data-vani-store-contents-announcement')->toContain('background-color:#111111;')
         ->toContain('Miễn phí giao từ <strong>500k</strong>')->toContain('<a href="/khuyen-mai">Xem ưu đãi</a>')
         ->not->toContain('<script>alert(1)');
+
+    $announcement = $this->getJson('/api/storefront/v1/store')->assertOk()->json('data.extensions')[StoreContentsServiceProvider::ID]['announcement'];
+    expect($announcement)->toMatchArray(['pause_ms' => 3000, 'fade_ms' => 500, 'bg' => '#111111', 'fg' => null, 'until' => null])
+        ->and($announcement['lines'])->toBe(['Miễn phí giao từ <strong>500k</strong>', '<a href="/khuyen-mai">Xem ưu đãi</a> alert(1)']);
 });
 
 it('hộp ưu đãi và điểm nổi bật ở trang sản phẩm (Blade + Storefront API)', function () {

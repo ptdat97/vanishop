@@ -24,7 +24,6 @@ beforeEach(function () {
 it('GET /store: tên, ngôn ngữ, quy tắc định dạng tiền, ẩn giá, mua không đăng nhập, tìm kiếm phổ biến, vị trí menu, đầu/chân trang', function () {
     T::seed(fn () => app(Settings::class)->set('core', 'storefront.popular_searches', "đầm lụa\náo linen"));
     $this->put('/admin/storefront/theme-settings', ['settings' => [
-        'header' => ['announcement' => ['vi' => 'Miễn phí giao từ 500.000', 'en' => ''], 'announcement_url' => ''],
         'footer' => ['contact_phone' => '0912 345 678', 'copyright' => ['vi' => '© Cửa hàng Lan', 'en' => '']],
     ]])->assertSessionHasNoErrors();
 
@@ -37,7 +36,8 @@ it('GET /store: tên, ngôn ngữ, quy tắc định dạng tiền, ẩn giá, m
         ->and($store['guest_checkout'])->toBeTrue()
         ->and($store['popular_searches'])->toBe(['đầm lụa', 'áo linen'])
         ->and(array_column($store['menu_locations'], 'code'))->toBe(['header', 'mobile', 'footer_1', 'footer_2', 'footer_3', 'footer_4'])
-        ->and($store['theme']['settings']['header']['announcement'])->toBe('Miễn phí giao từ 500.000')
+        ->and($store['theme']['settings'])->not->toHaveKey('header')
+        ->and($store)->not->toHaveKey('extensions')
         ->and($store['theme']['settings']['footer']['copyright'])->toBe('© Cửa hàng Lan');
 
     // Chỉ hiện giá cho thành viên + tắt mua không đăng nhập: khách vãng lai biết trước để dựng giao diện đúng.
@@ -51,17 +51,15 @@ it('GET /store: tên, ngôn ngữ, quy tắc định dạng tiền, ẩn giá, m
 
 it('GET /store/theme-settings/schema (G10): JSON Schema sinh từ theme.json của theme đang bật; theme.settings của GET /store khớp schema', function () {
     $this->put('/admin/storefront/theme-settings', ['settings' => [
-        'header' => ['announcement' => ['vi' => 'Miễn phí giao từ 500.000', 'en' => ''], 'announcement_url' => 'https://vanishop.test/uu-dai'],
         'footer' => ['contact_email' => 'hotro@example.com', 'payment_methods' => "COD\nChuyển khoản"],
     ]])->assertSessionHasNoErrors();
 
     $data = $this->getJson("{$this->api}/store/theme-settings/schema")->assertOk()->json('data');
     $schema = $data['schema'];
     expect($data['theme'])->toBe('vani-base')
-        ->and($schema['required'])->toBe(['header', 'footer', 'mobile_nav'])
-        ->and($schema['properties']['header']['title'])->toBe('Đầu trang')
-        ->and($schema['properties']['header']['properties']['announcement'])->toMatchArray(['title' => 'Thanh thông báo', 'type' => ['string', 'null'], 'maxLength' => 200])
-        ->and($schema['properties']['header']['properties']['announcement_url']['format'])->toBe('uri')
+        ->and($schema['required'])->toBe(['footer', 'mobile_nav'])
+        ->and($schema['properties']['footer']['title'])->toBe('Chân trang')
+        ->and($schema['properties']['footer']['properties']['copyright'])->toMatchArray(['type' => ['string', 'null'], 'maxLength' => 200])
         ->and($schema['properties']['footer']['properties']['contact_email']['format'])->toBe('email')
         ->and($schema['properties']['footer']['additionalProperties'])->toBeFalse();
 
@@ -69,7 +67,7 @@ it('GET /store/theme-settings/schema (G10): JSON Schema sinh từ theme.json c�
     expect(JsonSchemaSubset::validateAgainst($settings, $schema))->toBe([])
         // Khoá lạ hoặc chuỗi quá dài → schema bắt được.
         ->and(JsonSchemaSubset::validateAgainst([...$settings, 'extra' => []], $schema))->not->toBe([])
-        ->and(JsonSchemaSubset::validateAgainst(['header' => ['announcement' => str_repeat('a', 201)] + $settings['header']] + $settings, $schema))->not->toBe([]);
+        ->and(JsonSchemaSubset::validateAgainst(['footer' => ['copyright' => str_repeat('a', 201)] + $settings['footer']] + $settings, $schema))->not->toBe([]);
 });
 
 it('GET /menus/{location}: menu đã xuất bản giống hệt dữ liệu layout Blade dùng; chưa xuất bản → rỗng; vị trí lạ → 404', function () {
