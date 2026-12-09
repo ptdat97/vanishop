@@ -76,7 +76,7 @@ Cột Đợt ghi ✅ nghĩa là plugin đã có trong `custom/plugin/`.
 | `vani.product-reviews` (đánh giá của khách đã nhận hàng: sao, ảnh, size thế nào; mời sau khi giao, duyệt, trả lời; sao trên thẻ, `aggregateRating` — [đặc tả](specs/product-reviews.md)) | `OrderDelivered`, `OrderReader`, `Notifier`, `StorefrontEnricher` `product`/`product_card`, slot PDP/thẻ/tài khoản, `storefrontRoutes`, `accountRoutes`; Core mới: hook `vani.storefront.structured_data.product` (R1), `MediaUploads` (R2) | **Designed** (Owner duyệt 2026-12-09 cùng Core R1, R2; làm sau go-live) |
 | `vani.tiptap-editor` ✅ (editor mặc định của Admin, chọn hoặc tải ảnh qua Thư viện ảnh) | `RichTextEditor`, `vani.admin.rich_text.editor` | **Implemented** 2026-12-06 (1.0.0) |
 | `vani.storefront-extras` ✅ **bundled** từ 1.10.0 (khối banner `hero`, văn bản `rich_text`, bán chạy, đã xem, video hero, trình chiếu, lưới banner, sản phẩm theo tab, biểu tượng + chữ, Markdown; "Đã xem" ở giỏ — [đặc tả](specs/storefront-extras.md)) | `StorefrontBlock`, `StorefrontBlockConfig`, `ProductCards`, `OrderStatistics`, `CatalogReader`, slot giỏ/body_end, `assets` | **Implemented** 2026-11-05 (1.0.0); 1.10.0 (2026-12-09) nhận `hero`, `rich_text` từ Core |
-| `vani.social-login` | Auth provider registry | P2 |
+| `vani.social-login` | Auth provider registry | ❄️ Đóng băng (Owner, 2026-12-09) |
 | `vani.loyalty` ([spec](specs/loyalty.md)) | `TotalsCalculator`, events đơn | P3 |
 | `vani.size-chart` ✅ (bảng size + gợi ý size; thay `vani.size-advisor`) | `StorefrontEnricher`, slot PDP, `adminFormSection` sản phẩm/danh mục/thương hiệu | **Implemented** 2026-10-14 |
 | `vani.bundles` ✅ (combo theo sản phẩm + số lượng, giảm % cho số bộ đủ món, khung "Mua trọn bộ" ở PDP, block Combo, trang `/combo`, Storefront API) | `PromotionRule` + `ContextualPromotionAction`, `ManagedPromotions`, `Carts::addLines`, `StorefrontBlock`, slot trang `/combo` | P2 |
@@ -101,7 +101,7 @@ Cột Đợt ghi ✅ nghĩa là plugin đã có trong `custom/plugin/`.
 | Plugin | Contract | Đợt |
 |---|---|---|
 | `vani.tracking-pixels` ✅ (GA4, Meta, GTM; server-side Meta CAPI + GA4 MP; đồng ý cookie; Storefront API cho storefront ngoài — 1.2.0) | Slot storefront, `StorefrontEnricher`, `OrderPlaced`, sự kiện `vani:cart-updated` | **Implemented** 2026-10-14 |
-| `vani.feed-export` (Google Merchant, Meta, TikTok catalog) | `CatalogReader`, scheduled task | P2 |
+| `vani.feed-export` (Google Merchant, Meta, TikTok catalog) | `CatalogReader`, scheduled task | ❄️ Đóng băng (Owner, 2026-12-09) |
 | ~~`vani.search-meilisearch`~~ ⛔ đã gỡ 2026-11-12 | `SearchProvider` + `ConfigurableSearchIndex` | Không cần: dự án tìm kiếm bằng SQL (provider `database`) |
 | `vani.search-algolia` / `vani.search-elastic` | — (không có extension point tìm kiếm từ 0.5.63) | Không làm — dự án chỉ tìm bằng SQL |
 | `vani.recommendation` | Hook listing, `StorefrontBlock` | Later |
