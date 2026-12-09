@@ -6,6 +6,16 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.197 — 2026-12-09 · Extension API 1.91.0
+
+Đăng ký nói rõ lý do phải xác minh (Owner duyệt): cửa hàng chọn "không xác minh" nhưng email/SĐT trùng hồ sơ khách đã đặt hàng vẫn phải xác minh (bảo vệ lịch sử đơn) — khách chỉ thấy "Bấm vào link trong email…", tưởng cài đặt không có tác dụng.
+
+- `CustomerSessions::register()` trả thêm `reason`: `CustomerSessions::REGISTRATION_REASON_EXISTING_CUSTOMER` (`existing_customer` — email hoặc SĐT đã thuộc hồ sơ khách, ở mọi chế độ) hoặc `REGISTRATION_REASON_SETTING` (`setting`); `registered` → `null`.
+- Storefront API `POST /auth/register` 202: `data.reason` (bắt buộc; schema `responses/registration-pending.json`).
+- Blade: trang chờ link email và trang nhập mã OTP hiện câu giải thích khi `existing_customer` (`theme::account.verification_sent_existing`, `register_otp_existing`).
+
+**Plugin cần cập nhật:** client headless có thể dùng `data.reason` để giải thích cho khách. Không bắt buộc.
+
 ## 0.5.196 — 2026-12-09 · Extension API 1.90.0
 
 Mã giảm giá gọn thành popup (Owner duyệt): ô mã ở giỏ, giỏ mini và checkout chiếm chỗ, ví mã của plugin nằm tách rời.

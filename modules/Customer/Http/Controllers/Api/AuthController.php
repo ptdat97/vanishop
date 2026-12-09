@@ -32,7 +32,8 @@ final class AuthController
     /**
      * Đăng ký (0.5.114) theo cài đặt xác minh của cửa hàng: tạo ngay → 201 + phiên (như đăng nhập, `meta.status = registered`);
      * cần xác minh → 202 `data.status` = `verify_email` (đã gửi link, `POST /auth/register/verify`) hoặc `verify_otp` (đã gửi mã
-     * tới SĐT, `POST /auth/register/verify-otp`).
+     * tới SĐT, `POST /auth/register/verify-otp`); `data.reason` (0.5.197): `existing_customer` (email/SĐT đã có đơn với cửa hàng)
+     * hoặc `setting`.
      */
     public function register(RegisterRequest $request): JsonResponse
     {
@@ -44,7 +45,7 @@ final class AuthController
         }
 
         return response()->json(['data' => [
-            'status' => $result['status'], 'email' => $result['email'], 'phone' => $result['phone'], 'expires_in' => $result['expires_in'], 'channel' => $result['channel'],
+            'status' => $result['status'], 'reason' => $result['reason'], 'email' => $result['email'], 'phone' => $result['phone'], 'expires_in' => $result['expires_in'], 'channel' => $result['channel'],
         ]], 202);
     }
 

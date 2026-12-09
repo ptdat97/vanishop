@@ -10,6 +10,7 @@
             "type": "object",
             "required": [
                 "status",
+                "reason",
                 "email",
                 "phone",
                 "expires_in",
@@ -23,6 +24,14 @@
                         "verify_otp"
                     ],
                     "description": "verify_email: đã gửi link (POST /auth/register/verify); verify_otp: đã gửi mã tới SĐT (POST /auth/register/verify-otp)"
+                },
+                "reason": {
+                    "type": "string",
+                    "enum": [
+                        "setting",
+                        "existing_customer"
+                    ],
+                    "description": "Lý do phải xác minh (0.5.197): `existing_customer` — email/SĐT đã thuộc hồ sơ khách từng đặt hàng không đăng nhập, xác minh để nhận lịch sử đơn (kể cả khi cửa hàng chọn không xác minh); `setting` — cài đặt cửa hàng yêu cầu."
                 },
                 "email": {
                     "type": "string",

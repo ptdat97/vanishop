@@ -18,13 +18,21 @@ interface CustomerSessions
     /** Khách đã nhận diện của request (middleware `vani.customer` / `vani.customer-session`): `$request->attributes->get(...)` → model khách (đọc `id`; cần dữ liệu khách thì `Customers::find($id)` → `CustomerData`), null = chưa đăng nhập. */
     public const string REQUEST_ATTRIBUTE = 'customer';
 
+    /** Lý do phải xác minh khi đăng ký (0.5.197): cài đặt cửa hàng yêu cầu. */
+    public const string REGISTRATION_REASON_SETTING = 'setting';
+
+    /** Lý do phải xác minh khi đăng ký (0.5.197): email/SĐT đã thuộc hồ sơ khách đặt hàng không đăng nhập — xác minh để nhận lịch sử đơn. */
+    public const string REGISTRATION_REASON_EXISTING_CUSTOMER = 'existing_customer';
+
     /**
      * Đăng ký (0.5.114): họ tên, email, SĐT, mật khẩu. Cài đặt cửa hàng `customer.registration_verification` quyết định:
      * `registered` (tạo ngay, kèm `session`), `verify_email` (đã gửi link, gọi `verifyRegistration`), `verify_otp` (đã gửi mã tới
      * SĐT, gọi `verifyRegistrationOtp`). Email/SĐT trùng hồ sơ khách vãng lai đã đặt hàng luôn phải xác minh trước khi nhận lịch sử
-     * đơn. `$marketingEmail` = khách tích "Nhận ưu đãi qua email"; đồng ý chỉ ghi khi tài khoản được tạo.
+     * đơn. `$marketingEmail` = khách tích "Nhận ưu đãi qua email"; đồng ý chỉ ghi khi tài khoản được tạo. `reason` (0.5.197) khi phải
+     * xác minh: `existing_customer` (email/SĐT trùng hồ sơ khách đã có — kể cả khi cài đặt là "không xác minh") hoặc `setting`;
+     * `registered` → null.
      *
-     * @return array{status: 'registered'|'verify_email'|'verify_otp', email: string, phone: string, expires_in: int|null, channel: string|null, session: array{customer: CustomerData, token: string}|null}
+     * @return array{status: 'registered'|'verify_email'|'verify_otp', reason: 'setting'|'existing_customer'|null, email: string, phone: string, expires_in: int|null, channel: string|null, session: array{customer: CustomerData, token: string}|null}
      */
     public function register(string $email, string $password, string $fullName, string $phone, bool $marketingEmail = false, string $ip = '', ?string $device = null): array;
 

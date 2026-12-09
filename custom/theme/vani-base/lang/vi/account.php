@@ -80,7 +80,9 @@ return [
     'register_otp_sent' => 'Chúng tôi đã gửi mã xác minh tới số :phone.',
     'register_otp_code' => 'Mã xác minh',
     'register_otp_submit' => 'Hoàn tất đăng ký',
+    'register_otp_existing' => 'Số điện thoại này đã từng đặt hàng tại cửa hàng. Để bảo vệ lịch sử đơn, nhập mã xác minh để hoàn tất đăng ký — các đơn cũ sẽ được gắn vào tài khoản của bạn.',
     'register_otp_restart' => 'Không nhận được mã? Đăng ký lại',
+    'verification_sent_existing' => 'Email hoặc số điện thoại bạn nhập đã từng đặt hàng tại cửa hàng, nên cần xác minh để bảo vệ lịch sử đơn. Chúng tôi đã gửi link xác minh tới :email — bấm vào link để hoàn tất đăng ký.',
     'verification_sent' => 'Chúng tôi đã gửi link xác minh tới :email. Bấm vào link trong email để hoàn tất đăng ký.',
     'view_orders' => 'xem đơn hàng',
 ];

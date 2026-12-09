@@ -8,7 +8,12 @@
         @if ($sentTo)
             <div role="status" class="space-y-2 rounded-[var(--radius-theme)] border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
                 <p class="font-medium">{{ __('theme::account.check_inbox') }}</p>
-                <p>{{ __('theme::account.verification_sent', ['email' => $sentTo]) }}</p>
+                {{-- 0.5.197: email/SĐT đã có đơn với cửa hàng → giải thích vì sao vẫn phải xác minh (kể cả khi cửa hàng không bắt xác minh). --}}
+                @if ($existingCustomer ?? false)
+                    <p data-register-existing-customer>{{ __('theme::account.verification_sent_existing', ['email' => $sentTo]) }}</p>
+                @else
+                    <p>{{ __('theme::account.verification_sent', ['email' => $sentTo]) }}</p>
+                @endif
                 <p class="text-emerald-800">{{ __('theme::account.email_not_received_hint') }}</p>
             </div>
         @else

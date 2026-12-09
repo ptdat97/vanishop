@@ -34,6 +34,9 @@ final class AccountController
 {
     private const string REGISTER_OTP_PHONE = 'vani.register_otp_phone';
 
+    /** Lý do phải xác minh khi đăng ký (0.5.197, CustomerSessions::REGISTRATION_REASON_*) — trang chờ xác minh giải thích cho khách. */
+    private const string REGISTER_REASON = 'vani.register_reason';
+
     private const string TOKEN = NativeCustomerSignIn::TOKEN;
 
     public function __construct(
@@ -70,7 +73,10 @@ final class AccountController
             return redirect()->to(LocalizedUrls::route('storefront.account'));
         }
 
-        return view('theme::pages.account.register', ['sentTo' => $request->session()->get('vani.register_sent_to')]);
+        return view('theme::pages.account.register', [
+            'sentTo' => $request->session()->get('vani.register_sent_to'),
+            'existingCustomer' => $request->session()->get(self::REGISTER_REASON) === CustomerSessions::REGISTRATION_REASON_EXISTING_CUSTOMER,
+        ]);
     }
 
     /**
@@ -87,8 +93,8 @@ final class AccountController
         }
 
         return match ($result['status']) {
-            'verify_otp' => redirect()->to(LocalizedUrls::route('storefront.account.register.otp'))->with(self::REGISTER_OTP_PHONE, $result['phone']),
-            default => redirect()->to(LocalizedUrls::route('storefront.account.register'))->with('vani.register_sent_to', $result['email']),
+            'verify_otp' => redirect()->to(LocalizedUrls::route('storefront.account.register.otp'))->with(self::REGISTER_OTP_PHONE, $result['phone'])->with(self::REGISTER_REASON, $result['reason']),
+            default => redirect()->to(LocalizedUrls::route('storefront.account.register'))->with('vani.register_sent_to', $result['email'])->with(self::REGISTER_REASON, $result['reason']),
         };
     }
 
@@ -99,9 +105,12 @@ final class AccountController
         if (! is_string($phone)) {
             return redirect()->to(LocalizedUrls::route('storefront.account.register'));
         }
-        $request->session()->keep([self::REGISTER_OTP_PHONE]);
+        $request->session()->keep([self::REGISTER_OTP_PHONE, self::REGISTER_REASON]);
 
-        return view('theme::pages.account.register-otp', ['phone' => $phone]);
+        return view('theme::pages.account.register-otp', [
+            'phone' => $phone,
+            'existingCustomer' => $request->session()->get(self::REGISTER_REASON) === CustomerSessions::REGISTRATION_REASON_EXISTING_CUSTOMER,
+        ]);
     }
 
     public function verifyRegistrationOtp(RegisterOtpRequest $request): RedirectResponse
@@ -114,11 +123,11 @@ final class AccountController
         try {
             $session = $this->sessions->verifyRegistrationOtp($phone, $data['code'], 'web');
         } catch (CustomerRejected $exception) {
-            $request->session()->keep([self::REGISTER_OTP_PHONE]);
+            $request->session()->keep([self::REGISTER_OTP_PHONE, self::REGISTER_REASON]);
 
             return back()->withErrors(['code' => $exception->getMessage()]);
         }
-        $request->session()->forget(self::REGISTER_OTP_PHONE);
+        $request->session()->forget([self::REGISTER_OTP_PHONE, self::REGISTER_REASON]);
 
         return redirect()->to($this->signIn->signIn($request, $session['token'], $session['customer']->id))->with('status', __('storefront::messages.registered_verify_email'));
     }

@@ -10,6 +10,8 @@
 >
 > **Cập nhật 2026-12-09 (Core `0.5.186`, Extension API `1.82.0`)** — N5 (Core): event cho plugin (`OrderDelivered` mới; mở `OrderCompleted`, `OrderCancelled`, `OrderLinesCancelled`, `ReturnResolved` kèm dòng trả), số liệu thuế trên `OrderLineData` — nền cho khung `vani.einvoice`.
 >
+> **Cập nhật 2026-12-09 (Core `0.5.197`, Extension API `1.91.0`)** — Đăng ký: kết quả có `reason` (`existing_customer` | `setting`) khi phải xác minh; email/SĐT đã từng đặt hàng thì trang chờ xác minh giải thích vì sao vẫn phải xác minh dù cửa hàng chọn "không xác minh".
+>
 > **Cập nhật 2026-12-09 (Core `0.5.196`, Extension API `1.90.0`)** — Mã giảm giá ở giỏ, giỏ mini, checkout gọn thành một dòng (chip mã đang dùng) mở popup: mã đang dùng, ô nhập, lỗi, ví mã (slot mới `vani.storefront.voucher.picker`; `vani.coupon-code` 0.1.14 chuyển ví vào đây). Lỗi mã thì popup tự mở.
 >
 > **Cập nhật 2026-12-09 (Core `0.5.195`, Extension API `1.89.0`)** — Thanh thông báo một nguồn: bỏ dòng thông báo của theme `vani-base` (`settings.header`), chỉ còn thanh của `vani.store-contents` 1.2.0; `StorefrontEnricher` có resource `store` nên `GET /store` trả `extensions["vani.store-contents"].announcement` cho headless.

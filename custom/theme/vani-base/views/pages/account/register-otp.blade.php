@@ -5,7 +5,9 @@
 @section('content')
     <div class="mx-auto max-w-sm">
         <h1 class="mb-2 text-2xl font-semibold">{{ __('theme::account.register_otp_title') }}</h1>
-        <p class="mb-6 text-sm text-slate-600">{{ __('theme::account.register_otp_sent', ['phone' => $phone]) }}</p>
+        <p class="mb-6 text-sm text-slate-600">{{ __('theme::account.register_otp_sent', ['phone' => $phone]) }}
+            @if ($existingCustomer ?? false)<span class="mt-2 block" data-register-existing-customer>{{ __('theme::account.register_otp_existing') }}</span>@endif
+        </p>
         <form action="{{ vani_route('storefront.account.register.otp.verify') }}" method="post" class="space-y-3">
             @csrf
             <div>

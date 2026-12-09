@@ -80,7 +80,9 @@ return [
     'register_otp_sent' => 'We sent a verification code to :phone.',
     'register_otp_code' => 'Verification code',
     'register_otp_submit' => 'Finish sign-up',
+    'register_otp_existing' => 'This phone number has placed orders with this store before. To protect that order history, enter the verification code to finish signing up and your past orders will be added to your account.',
     'register_otp_restart' => 'No code received? Sign up again',
+    'verification_sent_existing' => 'The email or phone number you entered has placed orders with this store before, so we need to verify it to protect that order history. We sent a verification link to :email — click it to finish signing up.',
     'verification_sent' => 'We have sent a verification link to :email. Open the link in the email to finish signing up.',
     'view_orders' => 'view your orders',
 ];

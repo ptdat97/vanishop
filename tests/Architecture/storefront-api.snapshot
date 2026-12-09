@@ -1,4 +1,4 @@
-Storefront API v1 — VaniShop 0.5.196
+Storefront API v1 — VaniShop 0.5.197
 GET /address/provinces security[]
   200
     $: object
@@ -175,6 +175,7 @@ POST /auth/register security[]
     $.data.email: string (email)
     $.data.expires_in: integer|null
     $.data.phone: string
+    $.data.reason: string enum[setting,existing_customer]
     $.data.status: string enum[verify_email,verify_otp]
   404
     $: object closed

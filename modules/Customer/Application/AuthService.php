@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Modules\Customer\Contracts\CustomerRejected;
+use Modules\Customer\Contracts\CustomerSessions;
 use Modules\Customer\Contracts\Data\CustomerData;
 use Modules\Customer\Contracts\Data\ExternalIdentity;
 use Modules\Customer\Contracts\Data\OtpPurpose;
@@ -72,7 +73,7 @@ final class AuthService
      * - `otp`: gửi mã tới SĐT qua kênh của plugin (SMS/ZNS); không có kênh tới SĐT, hoặc email trùng hồ sơ đã có đơn → link email.
      * Email/SĐT đã là tài khoản → `customer.email_taken` / `customer.phone_taken`.
      *
-     * @return array{status: 'registered'|'verify_email'|'verify_otp', email: string, phone: string, expires_in: int|null, channel: string|null, session: array{customer: CustomerData, token: string}|null}
+     * @return array{status: 'registered'|'verify_email'|'verify_otp', reason: 'setting'|'existing_customer'|null, email: string, phone: string, expires_in: int|null, channel: string|null, session: array{customer: CustomerData, token: string}|null}
      */
     public function register(string $email, string $password, string $fullName, string $phone, bool $marketingEmail = false, string $ip = '', ?string $device = null): array
     {
@@ -92,12 +93,16 @@ final class AuthService
             'locale' => App::getLocale(), 'marketing_email' => $marketingEmail,
         ];
         $mode = $this->verificationMode();
-        $result = ['email' => $email, 'phone' => $e164, 'expires_in' => null, 'channel' => null, 'session' => null];
+        $existing = $byEmail !== null || $byPhone !== null;
+        $result = [
+            'reason' => $existing ? CustomerSessions::REGISTRATION_REASON_EXISTING_CUSTOMER : CustomerSessions::REGISTRATION_REASON_SETTING,
+            'email' => $email, 'phone' => $e164, 'expires_in' => null, 'channel' => null, 'session' => null,
+        ];
 
-        if ($mode === self::VERIFY_NONE && $byEmail === null && $byPhone === null) {
+        if ($mode === self::VERIFY_NONE && ! $existing) {
             $session = $this->completeRegistration($pending, null, $device);
 
-            return ['status' => 'registered', ...$result, 'session' => ['customer' => $session['customer'], 'token' => $session['token']]];
+            return ['status' => 'registered', ...$result, 'reason' => null, 'session' => ['customer' => $session['customer'], 'token' => $session['token']]];
         }
 
         $useOtp = $byEmail === null && ($mode === self::VERIFY_OTP || $mode === self::VERIFY_NONE) && $this->otp->canReachPhone($e164);

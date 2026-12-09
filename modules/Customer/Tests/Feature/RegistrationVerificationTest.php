@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Event;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Application\AuthService;
+use Modules\Customer\Contracts\CustomerSessions;
 use Modules\Customer\Events\CustomerRegistered;
 use Modules\Customer\Persistence\Models\Customer;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
@@ -43,7 +44,7 @@ it('không xác minh nhưng email trùng khách vãng lai đã đặt hàng → 
     H::guestOrder($this, $this->s->id, 'reg-none-guest-1', ['phone' => '0912345678', 'email' => 'lan@example.com']);
     ($this->mode)(AuthService::VERIFY_NONE);
 
-    ($this->register)()->assertStatus(202)->assertJsonPath('data.status', 'verify_email');
+    ($this->register)()->assertStatus(202)->assertJsonPath('data.status', 'verify_email')->assertJsonPath('data.reason', CustomerSessions::REGISTRATION_REASON_EXISTING_CUSTOMER);
     expect(Customer::query()->whereNotNull('registered_at')->count())->toBe(0);
 
     $this->postJson(H::API.'/auth/register/verify', ['token' => H::mailedToken('lan@example.com')], H::CHANNEL)->assertOk();
@@ -57,7 +58,8 @@ it('không xác minh, chỉ SĐT trùng khách vãng lai → mã OTP tới SĐT;
     H::guestOrder($this, $this->s->id, 'reg-none-guest-2', ['phone' => '0987000001', 'email' => 'khac@example.com']);
     ($this->mode)(AuthService::VERIFY_NONE);
 
-    ($this->register)()->assertStatus(202)->assertJsonPath('data.status', 'verify_otp')->assertJsonPath('data.channel', 'sms');
+    ($this->register)()->assertStatus(202)->assertJsonPath('data.status', 'verify_otp')->assertJsonPath('data.channel', 'sms')
+        ->assertJsonPath('data.reason', CustomerSessions::REGISTRATION_REASON_EXISTING_CUSTOMER);
     $this->postJson(H::API.'/auth/register/verify-otp', ['phone' => '0987000001', 'code' => '000000'], H::CHANNEL)->assertStatus(422)->assertJsonPath('error.code', 'customer.otp_invalid');
     $this->postJson(H::API.'/auth/register/verify-otp', ['phone' => '0987000001', 'code' => FakeOtpSender::$codes['+84987000001|register']], H::CHANNEL)->assertOk();
 
@@ -70,7 +72,7 @@ it('OTP: gửi mã tới SĐT, đúng mã → tài khoản; không có kênh t�
     H::fakeOtp();
     ($this->mode)(AuthService::VERIFY_OTP);
 
-    ($this->register)()->assertStatus(202)->assertJsonPath('data.status', 'verify_otp');
+    ($this->register)()->assertStatus(202)->assertJsonPath('data.status', 'verify_otp')->assertJsonPath('data.reason', CustomerSessions::REGISTRATION_REASON_SETTING);
     expect(Customer::query()->count())->toBe(0);
     $this->postJson(H::API.'/auth/register/verify-otp', ['phone' => '0987000001', 'code' => FakeOtpSender::$codes['+84987000001|register']], H::CHANNEL)
         ->assertOk()->assertJsonPath('data.phone', '+84987000001');
@@ -94,4 +96,18 @@ it('form đăng ký của Blade: tự chấp nhận thì đăng nhập ngay; OTP
     $this->get('/tai-khoan/dang-ky/nhap-ma')->assertOk()->assertSee('+84987000002');
     $this->post('/tai-khoan/dang-ky/nhap-ma', ['code' => FakeOtpSender::$codes['+84987000002|register']])->assertRedirect()->assertSessionHas('status');
     expect(Customer::query()->where('email', 'mai@example.com')->sole()->phone_verified_at)->not->toBeNull();
+});
+
+it('Blade: không xác minh nhưng email đã có đơn → trang chờ xác minh giải thích lý do; cửa hàng bắt xác minh email → câu thường (0.5.197)', function () {
+    H::guestOrder($this, $this->s->id, 'reg-reason-1', ['phone' => '0912345678', 'email' => 'lan@example.com']);
+    ($this->mode)(AuthService::VERIFY_NONE);
+    $form = ['full_name' => 'Lan', 'email' => 'lan@example.com', 'phone' => '0987000001', 'password' => H::PASSWORD, 'password_confirmation' => H::PASSWORD];
+
+    $this->post('/tai-khoan/dang-ky', $form)->assertRedirect('/tai-khoan/dang-ky');
+    $this->get('/tai-khoan/dang-ky')->assertOk()->assertSee('data-register-existing-customer', false)
+        ->assertSee('đã từng đặt hàng tại cửa hàng', false);
+
+    ($this->mode)(AuthService::VERIFY_EMAIL);
+    $this->post('/tai-khoan/dang-ky', [...$form, 'email' => 'mai@example.com', 'phone' => '0987000002'])->assertRedirect('/tai-khoan/dang-ky');
+    $this->get('/tai-khoan/dang-ky')->assertOk()->assertSee('mai@example.com')->assertDontSee('data-register-existing-customer', false);
 });
