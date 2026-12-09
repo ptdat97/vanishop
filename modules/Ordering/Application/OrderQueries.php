@@ -16,6 +16,7 @@ use Modules\Ordering\Domain\OrderPolicy;
 use Modules\Ordering\Domain\OrderStage;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Ordering\Persistence\Models\OrderAdjustment;
+use Modules\Ordering\Persistence\Models\OrderFee;
 use Modules\Ordering\Persistence\Models\OrderLine;
 use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\ContactMask;
@@ -236,7 +237,7 @@ final class OrderQueries
             paymentMethod: (string) $order->payment_method,
             customerStatus: CustomerStatusLabel::of($order->order_status->value, (string) $order->payment_status, (string) $order->fulfillment_status, (string) $order->return_status),
             currencyCode: $order->currency_code,
-            amounts: ['subtotal' => $order->subtotal_amount, 'discount' => $order->discount_amount, 'shipping' => $order->shipping_amount, 'tax' => $order->tax_amount, 'total' => $order->total_amount],
+            amounts: ['subtotal' => $order->subtotal_amount, 'discount' => $order->discount_amount, 'shipping' => $order->shipping_amount, 'fees' => $order->fee_amount, 'tax' => $order->tax_amount, 'total' => $order->total_amount],
             customer: ['full_name' => (string) ($customer['full_name'] ?? ''), 'phone' => (string) ($customer['phone'] ?? ''), 'email' => $customer['email'] ?? null],
             shippingAddress: $address,
             shippingMethod: (array) $order->shipping_method,
@@ -258,6 +259,10 @@ final class OrderQueries
             source: (string) $order->source,
             pricing: (new PriceBreakdownCalculator)->for($order)->toArray(),
             receipt: OrderReceipt::of($order),
+            fees: $order->fees->map(fn (OrderFee $fee): array => [
+                'code' => $fee->code, 'label' => $fee->label, 'source' => $fee->source, 'amount' => $fee->amount, 'tax_amount' => $fee->tax_amount,
+                'order_line_id' => $fee->order_line_id, 'refundable' => $fee->refundable,
+            ])->all(),
         ), $order, $masked);
     }
 

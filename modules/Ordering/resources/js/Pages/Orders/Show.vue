@@ -154,6 +154,7 @@ const props = defineProps<{
             subtotal: number;
             discount: number;
             shipping: number;
+            fees?: number;
             tax: number;
             total: number;
         };
@@ -175,6 +176,15 @@ const props = defineProps<{
             code: string | null;
             label: string;
             amount: number;
+        }>;
+        fees: Array<{
+            code: string;
+            label: string;
+            source: string;
+            amount: number;
+            tax_amount: number;
+            order_line_id: number | null;
+            refundable: boolean;
         }>;
         pricing: {
             list_amount: number;
@@ -1412,6 +1422,17 @@ function addNote(): void {
                                 )
                             }}
                         </dd>
+                    </div>
+
+                    <div
+                        v-for="(fee, index) in order.fees"
+                        :key="`fee-${index}`"
+                        class="flex justify-between gap-3"
+                        data-order-fee
+                    >
+                        <dt>{{ fee.label }}</dt>
+
+                        <dd>{{ money(fee.amount) }}</dd>
                     </div>
 
                     <div class="flex justify-between gap-3 font-semibold">

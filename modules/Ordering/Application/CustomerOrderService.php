@@ -26,7 +26,7 @@ final class CustomerOrderService implements CustomerOrders
             return null;
         }
 
-        $order = Order::query()->with(['lines', 'adjustments'])->where('number', strtoupper(trim($number)))->where('customer_phone', $e164)->first();
+        $order = Order::query()->with(['lines', 'adjustments', 'fees'])->where('number', strtoupper(trim($number)))->where('customer_phone', $e164)->first();
 
         return $order === null ? null : $this->queries->detail($order, masked: true);
     }
@@ -52,7 +52,7 @@ final class CustomerOrderService implements CustomerOrders
 
     public function ofCustomer(int $customerId, int $page = 1, int $perPage = 10): array
     {
-        $paginator = Order::query()->with(['lines', 'adjustments'])->where('customer_id', $customerId)
+        $paginator = Order::query()->with(['lines', 'adjustments', 'fees'])->where('customer_id', $customerId)
             ->orderByDesc('placed_at')->orderByDesc('id')->paginate($perPage, page: max(1, $page));
 
         return [
@@ -86,7 +86,7 @@ final class CustomerOrderService implements CustomerOrders
         }
         $this->commands->cancel($order->id, "customer:{$reason}", 'customer', $reasonCode);
 
-        return $this->queries->detail($order->fresh(['lines', 'adjustments']));
+        return $this->queries->detail($order->fresh(['lines', 'adjustments', 'fees']));
     }
 
     public function confirmReceived(string $publicId, string $accessToken, bool $waiveReturns = false): OrderDetail
@@ -94,7 +94,7 @@ final class CustomerOrderService implements CustomerOrders
         $order = $this->authorized($publicId, $accessToken) ?? throw OrderActionRejected::notFound();
         $this->commands->confirmReceived($order->id, $waiveReturns, 'customer');
 
-        return $this->queries->detail($order->fresh(['lines', 'adjustments']));
+        return $this->queries->detail($order->fresh(['lines', 'adjustments', 'fees']));
     }
 
     public function confirmReceivedForCustomer(int $customerId, string $publicId, bool $waiveReturns = false): OrderDetail
@@ -102,17 +102,17 @@ final class CustomerOrderService implements CustomerOrders
         $order = $this->owned($customerId, $publicId) ?? throw OrderActionRejected::notFound();
         $this->commands->confirmReceived($order->id, $waiveReturns, 'customer');
 
-        return $this->queries->detail($order->fresh(['lines', 'adjustments']));
+        return $this->queries->detail($order->fresh(['lines', 'adjustments', 'fees']));
     }
 
     private function owned(int $customerId, string $publicId): ?Order
     {
-        return Order::query()->with(['lines', 'adjustments'])->where('public_id', $publicId)->where('customer_id', $customerId)->first();
+        return Order::query()->with(['lines', 'adjustments', 'fees'])->where('public_id', $publicId)->where('customer_id', $customerId)->first();
     }
 
     private function authorized(string $publicId, string $accessToken): ?Order
     {
-        $order = Order::query()->with(['lines', 'adjustments'])->where('public_id', $publicId)->first();
+        $order = Order::query()->with(['lines', 'adjustments', 'fees'])->where('public_id', $publicId)->first();
 
         return $order !== null && $order->access_token_hash !== null && hash_equals($order->access_token_hash, hash('sha256', $accessToken)) ? $order : null;
     }

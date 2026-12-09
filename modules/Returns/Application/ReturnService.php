@@ -124,7 +124,8 @@ final class ReturnService implements Returns
                 /** @var OrderLineData|null $line */
                 $line = $orderLines->get($lineId) ?? throw ReturnRejected::quantityExceeded((int) $lineId, 0);
 
-                $refund = RefundCalculator::forUnits(Money::of($line->totalAmount, $order->currencyCode), $line->quantity, $taken[$lineId] ?? 0, $quantity);
+                // Phí hoàn được của dòng (khắc tên… `refundable`) hoàn cùng hàng theo tỷ lệ số lượng (0.5.185).
+                $refund = RefundCalculator::forUnits(Money::of($line->totalAmount + $line->refundableFeeAmount, $order->currencyCode), $line->quantity, $taken[$lineId] ?? 0, $quantity);
                 ReturnLine::query()->create([
                     'return_request_id' => $return->id, 'order_line_id' => $lineId, 'variant_id' => $line->variantId, 'exchange_variant_id' => $exchanges[$lineId] ?? null,
                     'quantity' => $quantity, 'refund_amount' => $refund->amount,

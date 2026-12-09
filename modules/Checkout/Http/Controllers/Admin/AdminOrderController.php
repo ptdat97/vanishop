@@ -16,6 +16,7 @@ use Modules\Catalog\Contracts\Data\VariantData;
 use Modules\Catalog\Contracts\Data\VariantOptionsText;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Checkout\Application\AdminOrders;
+use Modules\Checkout\Contracts\Data\Fee;
 use Modules\Checkout\Contracts\Data\ShippingOption;
 use Modules\Checkout\Contracts\Data\TotalsLine;
 use Modules\Shared\Support\MoneyFormatter;
@@ -93,6 +94,7 @@ final class AdminOrderController
             'shipping_options' => array_map(fn (ShippingOption $option): array => ['code' => $option->code, 'label' => $option->label, 'fee' => $format($option->fee)], $quote->shippingOptions),
             'payment_methods' => $quote->paymentMethods,
             'subtotal' => $format($totals->subtotal), 'discount' => $format($totals->discount), 'shipping' => $format($totals->shippingFee()),
+            'fees' => array_map(fn (Fee $fee): array => ['label' => $fee->label, 'amount' => $format($fee->amount)], $totals->fees),
             'total' => $format($totals->grandTotal), 'total_amount' => $totals->grandTotal->amount, 'ready' => $quote->cartReady,
         ]);
     }

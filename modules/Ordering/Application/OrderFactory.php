@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Modules\Extension\Facades\Hook;
 use Modules\Ordering\Contracts\Data\OrderDraft;
+use Modules\Ordering\Contracts\Data\OrderFeeDraft;
 use Modules\Ordering\Contracts\Data\OrderLineDraft;
 use Modules\Ordering\Contracts\Data\OrderSettings;
 use Modules\Ordering\Contracts\Data\OrderStatus;
@@ -49,24 +50,32 @@ final class OrderFactory implements OrderWriter
             'order_status' => OrderStatus::Pending, 'payment_status' => $draft->paymentStatus, 'fulfillment_status' => 'unfulfilled', 'return_status' => 'none',
             'payment_method' => $draft->paymentMethod,
             'subtotal_amount' => $draft->subtotalAmount, 'discount_amount' => $draft->discountAmount, 'shipping_amount' => $draft->shippingAmount,
-            'tax_amount' => $draft->taxAmount, 'total_amount' => $draft->totalAmount,
+            'fee_amount' => $this->feeTotal($draft), 'tax_amount' => $draft->taxAmount, 'total_amount' => $draft->totalAmount,
             'meta' => $draft->meta === [] ? null : $draft->meta, 'customer_snapshot' => $draft->customer, 'shipping_address' => $draft->shippingAddress, 'shipping_method' => $draft->shippingMethod,
             'note' => $draft->note, 'reservation_key' => $draft->reservationKey, 'source_cart_id' => $draft->sourceCartId, 'parent_order_id' => $draft->parentOrderId, 'placed_at' => now(),
         ]);
 
+        $lineIds = [];
         foreach ($draft->lines as $line) {
             $meta = array_filter(['options' => $line->options, 'promotions' => $line->promotions]);
             $unitCost = $unitCosts[$line->variantId] ?? null;
             if (is_int($unitCost) && $unitCost >= 0) {
                 $meta['unit_cost_at_sale'] = $unitCost;
             }
-            $order->lines()->create([
+            $lineIds[] = $order->lines()->create([
                 'variant_id' => $line->variantId, 'product_id' => $line->productId, 'sku' => $line->sku, 'product_name' => $line->productName, 'brand_id' => $line->brandId, 'brand_name' => $line->brandName,
                 'variant_options' => $line->variantOptions === [] ? null : $line->variantOptions, 'image_url' => $line->imageUrl, 'quantity' => $line->quantity, 'unit_amount' => $line->unitAmount,
                 'compare_at_amount' => $line->compareAtAmount, 'subtotal_amount' => $line->subtotalAmount, 'discount_amount' => $line->discountAmount,
                 'total_amount' => $line->totalAmount, 'tax_rate_bp' => $line->taxRateBp, 'tax_amount' => $line->taxAmount,
                 'meta' => $meta === [] ? null : $meta,
                 'price_list_code' => $line->priceListCode,
+            ])->id;
+        }
+        foreach ($draft->fees as $fee) {
+            $order->fees()->create([
+                'order_line_id' => $fee->lineIndex === null ? null : $lineIds[$fee->lineIndex], 'source' => $fee->source, 'code' => $fee->code, 'label' => $fee->label,
+                'amount' => $fee->amount, 'tax_rate_bp' => $fee->taxRateBp, 'tax_amount' => $fee->taxAmount, 'refundable' => $fee->refundable,
+                'meta' => $fee->meta === [] ? null : $fee->meta,
             ]);
         }
         foreach ($draft->adjustments as $adjustment) {
@@ -101,6 +110,11 @@ final class OrderFactory implements OrderWriter
     /**
      * Invariant snapshot: tổng dòng khớp tổng đơn (không để Checkout lưu số lệch).
      */
+    private function feeTotal(OrderDraft $draft): int
+    {
+        return array_sum(array_map(fn (OrderFeeDraft $fee): int => $fee->amount, $draft->fees));
+    }
+
     private function assertBalanced(OrderDraft $draft): void
     {
         $lines = array_sum(array_map(fn (mixed $line): int => $line->totalAmount, $draft->lines));
@@ -108,7 +122,8 @@ final class OrderFactory implements OrderWriter
         $discount = array_sum(array_map(fn (mixed $line): int => $line->discountAmount, $draft->lines));
 
         if ($draft->lines === [] || $subtotal !== $draft->subtotalAmount || $discount !== $draft->discountAmount
-            || $lines + $draft->shippingAmount !== $draft->totalAmount || $draft->totalAmount < 0) {
+            || $lines + $draft->shippingAmount + $this->feeTotal($draft) !== $draft->totalAmount || $draft->totalAmount < 0
+            || array_filter($draft->fees, fn (OrderFeeDraft $fee): bool => $fee->amount <= 0 || ($fee->lineIndex !== null && ! isset($draft->lines[$fee->lineIndex]))) !== []) {
             throw new InvalidArgumentException('Số liệu đơn không cân: tổng dòng/giảm giá/phí không khớp tổng đơn.');
         }
     }

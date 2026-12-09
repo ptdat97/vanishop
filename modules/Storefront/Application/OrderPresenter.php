@@ -90,6 +90,9 @@ final class OrderPresenter
             'subtotal' => $money($order->amounts['subtotal']),
             'discount' => $money($order->amounts['discount']),
             'shipping_fee' => $money($order->amounts['shipping']),
+            // Phí dịch vụ (0.5.185): `order_line_id` null = phí cả đơn; số tiền đã trừ phần huỷ.
+            'fees' => array_map(fn (array $fee): array => ['code' => $fee['code'], 'label' => $fee['label'], 'order_line_id' => $fee['order_line_id'], 'amount' => $money($fee['amount'])], $order->fees),
+            'fees_total' => $money($order->amounts['fees'] ?? 0),
             'tax_included' => $money($order->amounts['tax']),
             'total' => $money($order->amounts['total']),
             // Tầng giá (Phase 8): niêm yết, giảm giá bán, khuyến mãi tự động, mã giảm giá, giảm khác (đã trừ vào tổng).

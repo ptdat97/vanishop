@@ -11,7 +11,8 @@ use Modules\Shared\Contracts\PluginApi;
  * chữ khắc…). Khách gửi `options.<plugin-id>.<field>` khi thêm dòng; Core gọi implementation của đúng plugin đó,
  * lưu giá trị đã chuẩn hoá trên dòng giỏ và chụp sang dòng đơn (bất biến).
  *
- * Cùng variant khác tuỳ chọn là hai dòng. Tuỳ chọn **không đổi giá** (phụ thu: Designed — cần dòng phí trong totals).
+ * Cùng variant khác tuỳ chọn là hai dòng. Tuỳ chọn **không đổi giá**; phụ thu theo tuỳ chọn do plugin trả qua
+ * `Modules\Checkout\Contracts\FeeProvider` (đọc `TotalsLine::$options`, 0.5.185).
  * Không I/O mạng (chạy khi khoá giỏ).
  */
 #[PluginApi]

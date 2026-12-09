@@ -30,5 +30,8 @@
         <div class="flex justify-between"><dt>{{ __('theme::common.discount') }}</dt><dd data-vani-value="order.discount" data-vani-amount="{{ $order['discount']['amount'] }}">-{{ $order['discount']['formatted'] }}</dd></div>
     @endif
     <div class="flex justify-between"><dt>{{ __('theme::checkout.shipping') }}</dt><dd data-vani-value="order.shipping_fee" data-vani-amount="{{ $order['shipping_fee']['amount'] }}">{{ $order['shipping_fee']['formatted'] }}</dd></div>
+    @foreach ($order['fees'] ?? [] as $fee)
+        <div class="flex justify-between"><dt>{{ $fee['label'] }}</dt><dd data-vani-value="order.fee" data-vani-amount="{{ $fee['amount']['amount'] }}">{{ $fee['amount']['formatted'] }}</dd></div>
+    @endforeach
     <div class="flex justify-between text-base font-semibold"><dt>{{ __('theme::checkout.total') }}</dt><dd data-vani-value="order.total" data-vani-amount="{{ $order['total']['amount'] }}">{{ $order['total']['formatted'] }}</dd></div>
 </dl>

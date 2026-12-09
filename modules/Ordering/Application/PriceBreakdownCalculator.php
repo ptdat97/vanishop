@@ -8,6 +8,7 @@ use Modules\Ordering\Contracts\Data\PriceBreakdown;
 use Modules\Ordering\Domain\LinePromotions;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Ordering\Persistence\Models\OrderAdjustment;
+use Modules\Ordering\Persistence\Models\OrderFee;
 use Modules\Ordering\Persistence\Models\OrderLine;
 
 /**
@@ -20,7 +21,7 @@ final class PriceBreakdownCalculator
 {
     public function for(Order $order): PriceBreakdown
     {
-        $order->loadMissing(['lines', 'adjustments']);
+        $order->loadMissing(['lines', 'adjustments', 'fees']);
 
         /** @var array<int, array{name: string, code: ?string, voucher: bool}> $known */
         $known = [];
@@ -86,6 +87,10 @@ final class PriceBreakdownCalculator
             voucherDiscount: $voucherDiscount,
             otherDiscount: $other,
             shipping: $order->shipping_amount,
+            fees: $order->fee_amount,
+            feeLines: $order->fees->map(fn (OrderFee $fee): array => [
+                'code' => $fee->code, 'label' => $fee->label, 'source' => $fee->source, 'order_line_id' => $fee->order_line_id, 'amount' => $fee->amount, 'tax_amount' => $fee->tax_amount,
+            ])->values()->all(),
             taxIncluded: $order->tax_amount,
             total: $order->total_amount,
             promotions: $promotions,

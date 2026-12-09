@@ -21,6 +21,7 @@ final readonly class TotalsContext
      * @param  list<string>  $voucherCodes
      * @param  array<string, mixed>  $attributes
      * @param  list<ShippingOption>  $shippingOptions
+     * @param  list<Fee>  $fees  phí cộng vào tổng đơn (bước `fees`, FeeProvider)
      */
     public function __construct(
         public ?int $customerId,
@@ -35,6 +36,7 @@ final readonly class TotalsContext
         public ?PromotionResult $promotions = null,
         public array $attributes = [],
         public array $shippingOptions = [],
+        public array $fees = [],
     ) {}
 
     /**
@@ -43,20 +45,20 @@ final readonly class TotalsContext
     public function withLines(array $lines): self
     {
         return new self($this->customerId, $this->currencyCode, $lines, $this->adjustments, $this->voucherCodes,
-            $this->shippingMethod, $this->shippingAddress, $this->now, $this->shipping, $this->promotions, $this->attributes, $this->shippingOptions);
+            $this->shippingMethod, $this->shippingAddress, $this->now, $this->shipping, $this->promotions, $this->attributes, $this->shippingOptions, $this->fees);
     }
 
     public function withAdjustment(Adjustment $adjustment): self
     {
         return new self($this->customerId, $this->currencyCode, $this->lines, [...$this->adjustments, $adjustment], $this->voucherCodes,
-            $this->shippingMethod, $this->shippingAddress, $this->now, $this->shipping, $this->promotions, $this->attributes, $this->shippingOptions);
+            $this->shippingMethod, $this->shippingAddress, $this->now, $this->shipping, $this->promotions, $this->attributes, $this->shippingOptions, $this->fees);
     }
 
     /** @param  list<ShippingOption>|null  $options */
     public function withShipping(?ShippingOption $shipping, ?array $options = null): self
     {
         return new self($this->customerId, $this->currencyCode, $this->lines, $this->adjustments, $this->voucherCodes,
-            $this->shippingMethod, $this->shippingAddress, $this->now, $shipping, $this->promotions, $this->attributes, $options ?? $this->shippingOptions);
+            $this->shippingMethod, $this->shippingAddress, $this->now, $shipping, $this->promotions, $this->attributes, $options ?? $this->shippingOptions, $this->fees);
     }
 
     /**
@@ -67,7 +69,7 @@ final readonly class TotalsContext
     public function withAttributes(array $attributes): self
     {
         return new self($this->customerId, $this->currencyCode, $this->lines, $this->adjustments, $this->voucherCodes,
-            $this->shippingMethod, $this->shippingAddress, $this->now, $this->shipping, $this->promotions, [...$this->attributes, ...$attributes], $this->shippingOptions);
+            $this->shippingMethod, $this->shippingAddress, $this->now, $this->shipping, $this->promotions, [...$this->attributes, ...$attributes], $this->shippingOptions, $this->fees);
     }
 
     /**
@@ -76,13 +78,33 @@ final readonly class TotalsContext
     public function withVoucherCodes(array $voucherCodes): self
     {
         return new self($this->customerId, $this->currencyCode, $this->lines, $this->adjustments, $voucherCodes,
-            $this->shippingMethod, $this->shippingAddress, $this->now, $this->shipping, $this->promotions, $this->attributes, $this->shippingOptions);
+            $this->shippingMethod, $this->shippingAddress, $this->now, $this->shipping, $this->promotions, $this->attributes, $this->shippingOptions, $this->fees);
     }
 
     public function withPromotions(PromotionResult $promotions): self
     {
         return new self($this->customerId, $this->currencyCode, $this->lines, $this->adjustments, $this->voucherCodes,
-            $this->shippingMethod, $this->shippingAddress, $this->now, $this->shipping, $promotions, $this->attributes, $this->shippingOptions);
+            $this->shippingMethod, $this->shippingAddress, $this->now, $this->shipping, $promotions, $this->attributes, $this->shippingOptions, $this->fees);
+    }
+
+    /**
+     * @param  list<Fee>  $fees
+     */
+    public function withFees(array $fees): self
+    {
+        return new self($this->customerId, $this->currencyCode, $this->lines, $this->adjustments, $this->voucherCodes,
+            $this->shippingMethod, $this->shippingAddress, $this->now, $this->shipping, $this->promotions, $this->attributes, $this->shippingOptions, $fees);
+    }
+
+    /** Tổng phí (đã gồm thuế). */
+    public function feesTotal(): Money
+    {
+        $total = $this->money(0);
+        foreach ($this->fees as $fee) {
+            $total = $total->add($fee->amount);
+        }
+
+        return $total;
     }
 
     public function money(int $amount): Money

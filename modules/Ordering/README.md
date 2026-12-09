@@ -17,6 +17,7 @@
 - `orders`
 - `order_lines`
 - `order_adjustments`
+- `order_fees`
 - `order_events`
 - `order_labels`
 

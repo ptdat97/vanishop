@@ -20,7 +20,7 @@ final readonly class OrderDetail
      * @param  list<array<string, mixed>>  $lines
      * @param  list<array<string, mixed>>  $adjustments
      * @param  list<array<string, mixed>>  $events
-     * @param  array<string, int>  $amounts  subtotal, discount, shipping, tax, total
+     * @param  array<string, int>  $amounts  subtotal, discount, shipping, fees, tax, total
      */
     public function __construct(
         public int $id,
@@ -53,5 +53,11 @@ final readonly class OrderDetail
          * @var array{confirmed_at?: ?string, returns_waived?: bool, can_confirm?: bool}
          */
         public array $receipt = [],
+        /**
+         * Phí của đơn (0.5.185): khắc tên, gói quà… — `order_line_id` null = phí cả đơn; `amount` đã trừ phần huỷ.
+         *
+         * @var list<array{code: string, label: string, source: string, amount: int, tax_amount: int, order_line_id: ?int, refundable: bool}>
+         */
+        public array $fees = [],
     ) {}
 }

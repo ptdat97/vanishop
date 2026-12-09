@@ -237,7 +237,7 @@ final class OrderController
     {
         Gate::authorize('orders.view');
         $contacts = Gate::allows(OrderPermissions::CUSTOMER_CONTACTS);
-        $detail = $queries->detail($order->loadMissing(['lines', 'adjustments']), maskContacts: ! $contacts, includeWorkHistory: true);
+        $detail = $queries->detail($order->loadMissing(['lines', 'adjustments', 'fees']), maskContacts: ! $contacts, includeWorkHistory: true);
         $canManage = Gate::allows('orders.manage');
 
         return Inertia::render('Ordering::Orders/Show', [

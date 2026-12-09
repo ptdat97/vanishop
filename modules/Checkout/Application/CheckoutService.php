@@ -18,6 +18,7 @@ use Modules\Checkout\Contracts\Data\Adjustment;
 use Modules\Checkout\Contracts\Data\CheckoutIssue;
 use Modules\Checkout\Contracts\Data\CheckoutQuote;
 use Modules\Checkout\Contracts\Data\CheckoutRequest;
+use Modules\Checkout\Contracts\Data\Fee;
 use Modules\Checkout\Contracts\Data\PlaceOrderResult;
 use Modules\Checkout\Contracts\Data\Totals;
 use Modules\Checkout\Contracts\Data\TotalsContext;
@@ -33,6 +34,7 @@ use Modules\Inventory\Contracts\Data\ReservationRequest;
 use Modules\Inventory\Contracts\InventoryReservation;
 use Modules\Ordering\Contracts\Data\OrderAdjustmentDraft;
 use Modules\Ordering\Contracts\Data\OrderDraft;
+use Modules\Ordering\Contracts\Data\OrderFeeDraft;
 use Modules\Ordering\Contracts\Data\OrderLineDraft;
 use Modules\Ordering\Contracts\Data\PlacedOrder;
 use Modules\Ordering\Contracts\OrderWriter;
@@ -388,6 +390,8 @@ final class CheckoutService implements Checkout, VoucherPreview
             }
         }
 
+        $lineIndex = array_flip(array_map(fn (TotalsLine $line): int => $line->key, $totals->lines));
+
         return new OrderDraft(
             publicId: $publicId,
             source: $request->source,
@@ -422,6 +426,10 @@ final class CheckoutService implements Checkout, VoucherPreview
             reservationKey: $reservationKey,
             sourceCartId: $cart->id,
             meta: $meta,
+            fees: array_map(fn (Fee $fee): OrderFeeDraft => new OrderFeeDraft(
+                (string) $fee->source, $fee->code, $fee->label, $fee->amount->amount, $fee->taxRateBp, $fee->tax->amount ?? 0,
+                $fee->lineKey === null ? null : $lineIndex[$fee->lineKey], $fee->refundable, $fee->meta,
+            ), $totals->fees),
         );
     }
 

@@ -37,6 +37,9 @@
             <div class="flex justify-between text-accent"><dt>{{ __('theme::common.discount') }}</dt><dd data-vani-value="quote.discount" data-vani-amount="{{ $quote['discount']['amount'] }}">-{{ $quote['discount']['formatted'] }}</dd></div>
         @endif
         <div class="flex justify-between"><dt>{{ __('theme::checkout.shipping') }}</dt><dd data-vani-value="quote.shipping_fee" data-vani-amount="{{ $quote['shipping_fee']['amount'] }}">{{ $quote['shipping_fee']['formatted'] }}</dd></div>
+        @foreach ($quote['fees'] ?? [] as $fee)
+            <div class="flex justify-between"><dt>{{ $fee['label'] }}</dt><dd data-vani-value="quote.fee" data-vani-amount="{{ $fee['amount']['amount'] }}">{{ $fee['amount']['formatted'] }}</dd></div>
+        @endforeach
         <div class="flex items-baseline justify-between gap-3 pt-3 text-lg font-semibold"><dt>{{ __('theme::checkout.total') }}</dt><dd class="flex items-baseline gap-2"><span class="text-xs font-normal text-slate-500">{{ $quote['total']['currency'] }}</span><span data-total data-vani-value="quote.total" data-vani-amount="{{ $quote['total']['amount'] }}">{{ $quote['total']['formatted'] }}</span></dd></div>
         @if ($quote['tax_included']['amount'] > 0)
             <p class="text-xs text-slate-500">{{ __('theme::checkout.tax_included_amount', ['amount' => $quote['tax_included']['formatted']]) }}</p>

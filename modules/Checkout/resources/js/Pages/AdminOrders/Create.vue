@@ -18,7 +18,7 @@ type Quote = {
     lines: Array<{ variant_id: number; unit_price: string; subtotal: string }>;
     shipping_options: Array<{ code: string; label: string; fee: string }>;
     payment_methods: Array<{ code: string; label: string }>;
-    subtotal: string; discount: string; shipping: string; total: string; total_amount: number; ready: boolean;
+    subtotal: string; discount: string; shipping: string; fees: Array<{ label: string; amount: string }>; total: string; total_amount: number; ready: boolean;
 };
 
 /**
@@ -237,6 +237,7 @@ function submit(): void {
                 <div class="flex justify-between"><dt>{{ t('checkout::admin.admin_orders_create.subtotal') }}</dt><dd class="tabular-nums">{{ quote.subtotal }}</dd></div>
                 <div class="flex justify-between"><dt>{{ t('checkout::admin.admin_orders_create.discount') }}</dt><dd class="tabular-nums">{{ quote.discount }}</dd></div>
                 <div class="flex justify-between"><dt>{{ t('checkout::admin.admin_orders_create.shipping_fee') }}</dt><dd class="tabular-nums">{{ quote.shipping }}</dd></div>
+                <div v-for="(fee, index) in quote.fees" :key="`fee-${index}`" class="flex justify-between"><dt>{{ fee.label }}</dt><dd class="tabular-nums">{{ fee.amount }}</dd></div>
                 <div class="flex justify-between text-base font-semibold"><dt>{{ t('checkout::admin.admin_orders_create.total') }}</dt><dd class="tabular-nums" data-order-total>{{ quote.total }}</dd></div>
             </dl>
             <p v-if="quoteError" class="text-red-600" role="alert">{{ quoteError }}</p>

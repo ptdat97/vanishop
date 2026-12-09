@@ -15,6 +15,7 @@ final readonly class OrderDraft
      * @param  array{full_name: string, phone: string, email: ?string}  $customer
      * @param  array<string, mixed>  $shippingAddress
      * @param  array<string, mixed>  $shippingMethod
+     * @param  list<OrderFeeDraft>  $fees
      */
     public function __construct(
         public string $publicId,
@@ -41,5 +42,7 @@ final readonly class OrderDraft
         public array $meta = [],
         /** Đơn gốc khi đây là đơn thay thế của đổi hàng (`source = exchange`, 0.3.32). */
         public ?int $parentOrderId = null,
+        /** Phí của đơn (0.5.185) — tổng nằm trong `totalAmount`. */
+        public array $fees = [],
     ) {}
 }

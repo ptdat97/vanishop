@@ -127,12 +127,12 @@ Done: không còn mâu thuẫn trên; arch test `AgentGuidelinesTest` pass.
 | N4 ✔ duyệt | `vani.feed-export` | Feed Google Merchant / Meta / TikTok | `CatalogReader`, `schedule()` | Đủ (đã trong plugin-catalog, P2) | Khi chạy quảng cáo |
 | N5 ✔ duyệt (khung trước) | `vani.einvoice` + nhà cung cấp | Hoá đơn điện tử | `checkoutFields()`, event đơn/đổi trả; plugin công bố `EInvoiceProvider` | Đủ (plugin-catalog P2) | Khi có nhà cung cấp |
 | N6 ✔ duyệt | Nhà cung cấp cho `SocialLogin` (Google, Zalo…) | Đăng nhập nhanh | Auth provider registry (Core đã có `SocialLogin`) | Đủ | Sau go-live |
-| N7 ✔ duyệt (EP trước) | Khắc tên / gói quà | Phụ thu theo tuỳ chọn dòng | Dòng phí trong totals ([extension-point-catalog §7](../04-extension/extension-point-catalog.md)) | **Thiếu** | Khi có nhu cầu |
+| N7 ✔ duyệt — EP ✅ 0.5.185 | Khắc tên / gói quà | Phụ thu theo tuỳ chọn dòng | `FeeProvider` ([extension-point-catalog](../04-extension/extension-point-catalog.md)) | Đủ (0.5.185) | Plugin: khi có nhu cầu |
 
 **Quyết định của Owner (2026-12-09):**
 - N2, N3, N4, N6: đưa vào kế hoạch làm. Mỗi plugin viết đặc tả trong `docs/05-plugin/specs/` trước khi code. N3 kiểm 2 điểm mở rộng (`OrderReader` "đã mua", hook dữ liệu cấu trúc SEO) trước khi viết đặc tả.
 - N5: làm khung trước: plugin `vani.einvoice` công bố `EInvoiceProvider`, chưa có nhà cung cấp cụ thể. Plugin nhà cung cấp làm khi Owner chọn được nhà cung cấp.
-- N7: thêm điểm mở rộng "dòng phí trong totals" vào Core ngay, sau đó làm plugin khắc tên / gói quà.
+- N7: thêm điểm mở rộng "dòng phí trong totals" vào Core ngay, sau đó làm plugin khắc tên / gói quà. **EP xong 0.5.185** (`FeeProvider`): khuyến mãi không giảm vào phí, mặc định không hoàn phí khi trả hàng, phí cả đơn theo thuế suất chung (Owner duyệt 3 mặc định 2026-12-09). Còn: plugin khắc tên / gói quà (đặc tả trước).
 
 Hãng vận chuyển (`vani.ghtk`, `vani.ghn`…), cổng ví (`vani.momo`, `vani.zalopay`), `vani.loyalty`, `vani.store-omnichannel` giữ theo [plugin-catalog](../05-plugin/plugin-catalog.md); không lặp lại ở đây.
 

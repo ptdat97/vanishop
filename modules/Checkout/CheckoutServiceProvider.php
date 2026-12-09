@@ -6,6 +6,7 @@ namespace Modules\Checkout;
 
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Event;
+use Modules\Checkout\Application\Calculators\FeeStage;
 use Modules\Checkout\Application\Calculators\GuardCalculator;
 use Modules\Checkout\Application\Calculators\PromotionCalculator;
 use Modules\Checkout\Application\Calculators\ShippingCalculator;
@@ -49,7 +50,7 @@ final class CheckoutServiceProvider extends ModuleServiceProvider
         $this->app->bind(VoucherPreview::class, CheckoutService::class);
         $this->app->bind(ReplacementOrders::class, ReplacementOrderService::class);
 
-        $this->app->make(Extensions::class)->tag([SubtotalCalculator::class, PromotionCalculator::class, ShippingCalculator::class, TaxStage::class, GuardCalculator::class], TotalsCalculator::TAG);
+        $this->app->make(Extensions::class)->tag([SubtotalCalculator::class, PromotionCalculator::class, ShippingCalculator::class, FeeStage::class, TaxStage::class, GuardCalculator::class], TotalsCalculator::TAG);
         $this->app->make(Extensions::class)->tag([CoreCheckoutValidator::class, ExtraFieldsValidator::class], CheckoutValidator::TAG);
 
         // Phí giao và thuế theo thị trường là plugin hệ thống (vani.shipping-flat-rate, vani.tax-vn-vat — ADR-029);

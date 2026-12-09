@@ -1,4 +1,4 @@
-Storefront API v1 — VaniShop 0.5.184
+Storefront API v1 — VaniShop 0.5.185
 GET /address/provinces security[]
   200
     $: object
@@ -1374,8 +1374,23 @@ POST /checkout/{cart}/quote security[cartToken,customerBearer,firstPartySession]
     $.data.extra_fields[].plugin: string
     $.data.extra_fields[].required: boolean
     $.data.extra_fields[].type: string enum[string,text,int,bool,select,date]
+    $.data.fees: array
+    $.data.fees[]: object
+    $.data.fees[].amount: object
+    $.data.fees[].amount.amount: integer
+    $.data.fees[].amount.currency: string
+    $.data.fees[].amount.formatted: string
+    $.data.fees[].cart_line_id: integer|null
+    $.data.fees[].code: string
+    $.data.fees[].label: string
+    $.data.fees[].source: string|null optional
+    $.data.fees_total: object
+    $.data.fees_total.amount: integer
+    $.data.fees_total.currency: string
+    $.data.fees_total.formatted: string
     $.data.lines: array
     $.data.lines[]: object
+    $.data.lines[].cart_line_id: integer optional
     $.data.lines[].discount: object optional
     $.data.lines[].discount.amount: integer
     $.data.lines[].discount.currency: string
@@ -2095,6 +2110,19 @@ GET /me/orders security[customerBearer,firstPartySession]
     $.data[].discount.currency: string
     $.data[].discount.formatted: string
     $.data[].extensions: object optional
+    $.data[].fees: array
+    $.data[].fees[]: object
+    $.data[].fees[].amount: object
+    $.data[].fees[].amount.amount: integer
+    $.data[].fees[].amount.currency: string
+    $.data[].fees[].amount.formatted: string
+    $.data[].fees[].code: string
+    $.data[].fees[].label: string
+    $.data[].fees[].order_line_id: integer|null
+    $.data[].fees_total: object
+    $.data[].fees_total.amount: integer
+    $.data[].fees_total.currency: string
+    $.data[].fees_total.formatted: string
     $.data[].fulfillment_status: string
     $.data[].id: string
     $.data[].lines: array
@@ -2316,6 +2344,19 @@ GET /me/orders/{order} security[customerBearer,firstPartySession]
     $.data.discount.currency: string
     $.data.discount.formatted: string
     $.data.extensions: object optional
+    $.data.fees: array
+    $.data.fees[]: object
+    $.data.fees[].amount: object
+    $.data.fees[].amount.amount: integer
+    $.data.fees[].amount.currency: string
+    $.data.fees[].amount.formatted: string
+    $.data.fees[].code: string
+    $.data.fees[].label: string
+    $.data.fees[].order_line_id: integer|null
+    $.data.fees_total: object
+    $.data.fees_total.amount: integer
+    $.data.fees_total.currency: string
+    $.data.fees_total.formatted: string
     $.data.fulfillment_status: string
     $.data.id: string
     $.data.lines: array
@@ -2533,6 +2574,19 @@ POST /me/orders/{order}/cancel security[customerBearer,firstPartySession]
     $.data.discount.currency: string
     $.data.discount.formatted: string
     $.data.extensions: object optional
+    $.data.fees: array
+    $.data.fees[]: object
+    $.data.fees[].amount: object
+    $.data.fees[].amount.amount: integer
+    $.data.fees[].amount.currency: string
+    $.data.fees[].amount.formatted: string
+    $.data.fees[].code: string
+    $.data.fees[].label: string
+    $.data.fees[].order_line_id: integer|null
+    $.data.fees_total: object
+    $.data.fees_total.amount: integer
+    $.data.fees_total.currency: string
+    $.data.fees_total.formatted: string
     $.data.fulfillment_status: string
     $.data.id: string
     $.data.lines: array
@@ -2863,6 +2917,19 @@ GET /orders/track security[]
     $.data.discount.currency: string
     $.data.discount.formatted: string
     $.data.extensions: object optional
+    $.data.fees: array
+    $.data.fees[]: object
+    $.data.fees[].amount: object
+    $.data.fees[].amount.amount: integer
+    $.data.fees[].amount.currency: string
+    $.data.fees[].amount.formatted: string
+    $.data.fees[].code: string
+    $.data.fees[].label: string
+    $.data.fees[].order_line_id: integer|null
+    $.data.fees_total: object
+    $.data.fees_total.amount: integer
+    $.data.fees_total.currency: string
+    $.data.fees_total.formatted: string
     $.data.fulfillment_status: string
     $.data.id: string
     $.data.lines: array
@@ -3080,6 +3147,19 @@ GET /orders/{order} security[orderToken,customerBearer,firstPartySession]
     $.data.discount.currency: string
     $.data.discount.formatted: string
     $.data.extensions: object optional
+    $.data.fees: array
+    $.data.fees[]: object
+    $.data.fees[].amount: object
+    $.data.fees[].amount.amount: integer
+    $.data.fees[].amount.currency: string
+    $.data.fees[].amount.formatted: string
+    $.data.fees[].code: string
+    $.data.fees[].label: string
+    $.data.fees[].order_line_id: integer|null
+    $.data.fees_total: object
+    $.data.fees_total.amount: integer
+    $.data.fees_total.currency: string
+    $.data.fees_total.formatted: string
     $.data.fulfillment_status: string
     $.data.id: string
     $.data.lines: array
@@ -3297,6 +3377,19 @@ POST /orders/{order}/cancel security[orderToken,customerBearer,firstPartySession
     $.data.discount.currency: string
     $.data.discount.formatted: string
     $.data.extensions: object optional
+    $.data.fees: array
+    $.data.fees[]: object
+    $.data.fees[].amount: object
+    $.data.fees[].amount.amount: integer
+    $.data.fees[].amount.currency: string
+    $.data.fees[].amount.formatted: string
+    $.data.fees[].code: string
+    $.data.fees[].label: string
+    $.data.fees[].order_line_id: integer|null
+    $.data.fees_total: object
+    $.data.fees_total.amount: integer
+    $.data.fees_total.currency: string
+    $.data.fees_total.formatted: string
     $.data.fulfillment_status: string
     $.data.id: string
     $.data.lines: array
@@ -3588,6 +3681,19 @@ POST /orders/{order}/received security[orderToken,customerBearer,firstPartySessi
     $.data.discount.currency: string
     $.data.discount.formatted: string
     $.data.extensions: object optional
+    $.data.fees: array
+    $.data.fees[]: object
+    $.data.fees[].amount: object
+    $.data.fees[].amount.amount: integer
+    $.data.fees[].amount.currency: string
+    $.data.fees[].amount.formatted: string
+    $.data.fees[].code: string
+    $.data.fees[].label: string
+    $.data.fees[].order_line_id: integer|null
+    $.data.fees_total: object
+    $.data.fees_total.amount: integer
+    $.data.fees_total.currency: string
+    $.data.fees_total.formatted: string
     $.data.fulfillment_status: string
     $.data.id: string
     $.data.lines: array
@@ -3819,6 +3925,19 @@ POST /orders/{order}/returns security[orderToken,customerBearer,firstPartySessio
     $.data.discount.currency: string
     $.data.discount.formatted: string
     $.data.extensions: object optional
+    $.data.fees: array
+    $.data.fees[]: object
+    $.data.fees[].amount: object
+    $.data.fees[].amount.amount: integer
+    $.data.fees[].amount.currency: string
+    $.data.fees[].amount.formatted: string
+    $.data.fees[].code: string
+    $.data.fees[].label: string
+    $.data.fees[].order_line_id: integer|null
+    $.data.fees_total: object
+    $.data.fees_total.amount: integer
+    $.data.fees_total.currency: string
+    $.data.fees_total.formatted: string
     $.data.fulfillment_status: string
     $.data.id: string
     $.data.lines: array
@@ -4092,6 +4211,19 @@ POST /orders/{order}/returns/{return}/cancel security[orderToken,customerBearer,
     $.data.discount.currency: string
     $.data.discount.formatted: string
     $.data.extensions: object optional
+    $.data.fees: array
+    $.data.fees[]: object
+    $.data.fees[].amount: object
+    $.data.fees[].amount.amount: integer
+    $.data.fees[].amount.currency: string
+    $.data.fees[].amount.formatted: string
+    $.data.fees[].code: string
+    $.data.fees[].label: string
+    $.data.fees[].order_line_id: integer|null
+    $.data.fees_total: object
+    $.data.fees_total.amount: integer
+    $.data.fees_total.currency: string
+    $.data.fees_total.formatted: string
     $.data.fulfillment_status: string
     $.data.id: string
     $.data.lines: array
@@ -4316,6 +4448,19 @@ POST /orders/{order}/returns/{return}/photos security[orderToken,customerBearer,
     $.data.discount.currency: string
     $.data.discount.formatted: string
     $.data.extensions: object optional
+    $.data.fees: array
+    $.data.fees[]: object
+    $.data.fees[].amount: object
+    $.data.fees[].amount.amount: integer
+    $.data.fees[].amount.currency: string
+    $.data.fees[].amount.formatted: string
+    $.data.fees[].code: string
+    $.data.fees[].label: string
+    $.data.fees[].order_line_id: integer|null
+    $.data.fees_total: object
+    $.data.fees_total.amount: integer
+    $.data.fees_total.currency: string
+    $.data.fees_total.formatted: string
     $.data.fulfillment_status: string
     $.data.id: string
     $.data.lines: array
@@ -4547,6 +4692,19 @@ POST /orders/{order}/returns/{return}/shipped security[orderToken,customerBearer
     $.data.discount.currency: string
     $.data.discount.formatted: string
     $.data.extensions: object optional
+    $.data.fees: array
+    $.data.fees[]: object
+    $.data.fees[].amount: object
+    $.data.fees[].amount.amount: integer
+    $.data.fees[].amount.currency: string
+    $.data.fees[].amount.formatted: string
+    $.data.fees[].code: string
+    $.data.fees[].label: string
+    $.data.fees[].order_line_id: integer|null
+    $.data.fees_total: object
+    $.data.fees_total.amount: integer
+    $.data.fees_total.currency: string
+    $.data.fees_total.formatted: string
     $.data.fulfillment_status: string
     $.data.id: string
     $.data.lines: array

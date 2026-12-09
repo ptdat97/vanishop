@@ -21,6 +21,8 @@
         "subtotal",
         "discount",
         "shipping_fee",
+        "fees",
+        "fees_total",
         "tax_included",
         "total",
         "pricing",
@@ -448,6 +450,75 @@
                     "type": "string"
                 }
             }
+        },
+        "fees": {
+            "type": "array",
+            "description": "Phí dịch vụ (khắc tên, gói quà… — FeeProvider, 0.5.185), đã gồm thuế, cộng vào total. Khuyến mãi không giảm vào phí.",
+            "items": {
+                "type": "object",
+                "required": [
+                    "code",
+                    "label",
+                    "order_line_id",
+                    "amount"
+                ],
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "order_line_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Dòng mà phí gắn vào; null = phí cả đơn."
+                    },
+                    "amount": {
+                        "type": "object",
+                        "required": [
+                            "amount",
+                            "currency",
+                            "formatted"
+                        ],
+                        "properties": {
+                            "amount": {
+                                "type": "integer"
+                            },
+                            "currency": {
+                                "type": "string",
+                                "pattern": "^[A-Z]{3}$"
+                            },
+                            "formatted": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "fees_total": {
+            "type": "object",
+            "required": [
+                "amount",
+                "currency",
+                "formatted"
+            ],
+            "properties": {
+                "amount": {
+                    "type": "integer"
+                },
+                "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                },
+                "formatted": {
+                    "type": "string"
+                }
+            },
+            "description": "Tổng phí dịch vụ (0.5.185)."
         },
         "tax_included": {
             "type": "object",

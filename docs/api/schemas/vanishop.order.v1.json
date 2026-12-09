@@ -9,8 +9,8 @@
     "properties": {
         "pricing": {
             "type": ["object", "null"],
-            "description": "0.3.37: tầng giá từ snapshot — list_amount − markdown = subtotal; subtotal − promotion_discount − voucher_discount − other_discount + shipping = total (tax_included đã gồm).",
-            "required": ["list_amount", "markdown", "subtotal", "promotion_discount", "voucher_discount", "other_discount", "shipping", "tax_included", "total", "promotions", "price_lists"],
+            "description": "0.3.37: tầng giá từ snapshot — list_amount − markdown = subtotal; subtotal − promotion_discount − voucher_discount − other_discount + shipping + fees = total (tax_included đã gồm). 0.5.185: fees = tổng phí dịch vụ (khắc tên, gói quà…), fee_lines = từng phí (order_line_id null = phí cả đơn).",
+            "required": ["list_amount", "markdown", "subtotal", "promotion_discount", "voucher_discount", "other_discount", "shipping", "fees", "fee_lines", "tax_included", "total", "promotions", "price_lists"],
             "properties": {
                 "list_amount": { "type": "integer" },
                 "markdown": { "type": "integer", "minimum": 0 },
@@ -19,6 +19,8 @@
                 "voucher_discount": { "type": "integer" },
                 "other_discount": { "type": "integer" },
                 "shipping": { "type": "integer" },
+                "fees": { "type": "integer", "minimum": 0 },
+                "fee_lines": { "type": "array", "items": { "type": "object", "required": ["code", "label", "source", "order_line_id", "amount", "tax_amount"] } },
                 "tax_included": { "type": "integer" },
                 "total": { "type": "integer" },
                 "promotions": { "type": "array", "items": { "type": "object", "required": ["promotion_id", "name", "code", "voucher", "amount"] } },

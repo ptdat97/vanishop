@@ -8,6 +8,7 @@ use Modules\Catalog\Contracts\Data\VariantOptionsText;
 use Modules\Checkout\Contracts\CheckoutFieldPolicy;
 use Modules\Checkout\Contracts\Data\Adjustment;
 use Modules\Checkout\Contracts\Data\CheckoutQuote;
+use Modules\Checkout\Contracts\Data\Fee;
 use Modules\Checkout\Contracts\Data\PlaceOrderResult;
 use Modules\Checkout\Contracts\Data\ShippingOption;
 use Modules\Checkout\Contracts\Data\TotalsLine;
@@ -49,6 +50,7 @@ final class CheckoutPresenter
             'currency' => $totals->currencyCode,
             'cart_ready' => $quote->cartReady,
             'lines' => array_map(fn (TotalsLine $line): array => [
+                'cart_line_id' => $line->key,
                 'variant_id' => $line->variantId,
                 'sku' => $line->sku,
                 'name' => $line->name,
@@ -75,6 +77,11 @@ final class CheckoutPresenter
             'subtotal' => $this->money->toArray($totals->subtotal),
             'discount' => $this->money->toArray($totals->discount),
             'shipping_fee' => $this->money->toArray($totals->shippingFee()),
+            // Phí dịch vụ (khắc tên, gói quà… — FeeProvider, 0.5.185): `cart_line_id` null = phí cả đơn. Khuyến mãi không giảm vào phí.
+            'fees' => array_map(fn (Fee $fee): array => [
+                'code' => $fee->code, 'label' => $fee->label, 'source' => $fee->source, 'cart_line_id' => $fee->lineKey, 'amount' => $this->money->toArray($fee->amount),
+            ], $totals->fees),
+            'fees_total' => $this->money->toArray($totals->feeTotal()),
             'tax_included' => $this->money->toArray($totals->tax),
             'total' => $this->money->toArray($totals->grandTotal),
             'extra_fields' => $this->extraFields(),

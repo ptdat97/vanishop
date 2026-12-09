@@ -6,6 +6,14 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.185 — 2026-12-09 · Extension API 1.81.0
+
+- Thêm `FeeProvider` (Checkout\Contracts, experimental, tag `vani.checkout.fees`) và DTO `Fee` ([core-plugin-extraction N7](../20-roadmap/core-plugin-extraction.md)): phí dịch vụ cộng vào tổng đơn — theo dòng (khắc tên, đọc tuỳ chọn `CartLineOption`) hoặc cả đơn (gói quà). Bước `fees` của Core (priority 600) kiểm tra và bỏ phí sai/provider lỗi; khuyến mãi không giảm vào phí; thuế đã gồm theo dòng gắn hoặc thuế suất `TaxCalculator` cho phí cả đơn. Contract test `FeeProviderContract`.
+- `TotalsContext` thêm `fees`, `withFees()`, `feesTotal()`; `Totals` thêm `fees`, `feeTotal()` — `grandTotal` = Σ dòng + phí giao + Σ phí. `OrderDraft` thêm `fees` (`OrderFeeDraft`), `OrderDetail` thêm `fees`, `OrderLineData` thêm `refundableFeeAmount`, `PriceBreakdown` thêm `fees`, `feeLines`.
+- Ordering: bảng `order_fees`, cột `orders.fee_amount`. Huỷ một phần giảm phí gắn dòng theo tỷ lệ; trả hàng hoàn phí `refundable`.
+- Storefront API (chỉ thêm trường): `POST /checkout/{cart}/quote` thêm `fees`, `fees_total`, `lines[].cart_line_id`; `GET /orders/{id}` thêm `fees`, `fees_total`. Hợp đồng `vanishop.order.v1` (Integration API, webhook): `pricing.fees`, `pricing.fee_lines`.
+- Admin (chi tiết đơn, tạo đơn) và theme `vani-base` (tóm tắt thanh toán, trang đơn) hiện từng dòng phí.
+
 ## 0.5.184 — 2026-12-09 · Extension API 1.80.0
 
 - Khối `hero` và `rich_text` ra khỏi Core ([core-plugin-extraction T3](../20-roadmap/core-plugin-extraction.md)): chuyển sang `vani.storefront-extras` 1.10.0, giữ nguyên mã loại nên bố cục trang chủ đã lưu không đổi. Core chỉ còn `product_grid`, `brand_grid`. Schema dữ liệu khối chuyển từ `docs/api/schemas/storefront/blocks/{hero,rich_text}.v1.json` sang `components.schemas["block.hero"|"block.rich_text"]` trong `openapi.json` của plugin; `responses/home.json` đưa hai loại này vào nhánh khối plugin.

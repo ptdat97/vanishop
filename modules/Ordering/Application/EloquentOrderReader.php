@@ -13,6 +13,7 @@ use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Ordering\Contracts\Data\PriceBreakdown;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Persistence\Models\Order;
+use Modules\Ordering\Persistence\Models\OrderFee;
 use Modules\Ordering\Persistence\Models\OrderLine;
 use Modules\Shared\Support\Phones;
 
@@ -43,7 +44,7 @@ final class EloquentOrderReader implements OrderReader
         }
         $calculator = new PriceBreakdownCalculator;
 
-        return Order::query()->with(['lines', 'adjustments'])->whereIn('id', array_values(array_unique(array_map('intval', $orderIds))))->get()
+        return Order::query()->with(['lines', 'adjustments', 'fees'])->whereIn('id', array_values(array_unique(array_map('intval', $orderIds))))->get()
             ->mapWithKeys(fn (Order $order): array => [(int) $order->id => $calculator->for($order)])
             ->all();
     }
@@ -74,8 +75,10 @@ final class EloquentOrderReader implements OrderReader
         }
         $ids = array_values(array_unique(array_map('intval', $orderIds)));
         $result = array_fill_keys(Order::query()->whereIn('id', $ids)->pluck('id')->map(fn (mixed $id): int => (int) $id)->all(), []);
+        $refundableFees = OrderFee::query()->whereIn('order_id', array_keys($result))->whereNotNull('order_line_id')->where('refundable', true)
+            ->groupBy('order_line_id')->selectRaw('order_line_id, sum(amount) as amount')->pluck('amount', 'order_line_id');
         foreach (OrderLine::query()->whereIn('order_id', array_keys($result))->orderBy('id')->get() as $line) {
-            $result[(int) $line->order_id][] = new OrderLineData($line->id, $line->variant_id, $line->sku, $line->product_name, $line->quantity, $line->total_amount, (array) ($line->variant_options ?? []), $line->brand_name, (array) ($line->meta['options'] ?? []), $line->unit_amount);
+            $result[(int) $line->order_id][] = new OrderLineData($line->id, $line->variant_id, $line->sku, $line->product_name, $line->quantity, $line->total_amount, (array) ($line->variant_options ?? []), $line->brand_name, (array) ($line->meta['options'] ?? []), $line->unit_amount, (int) ($refundableFees[$line->id] ?? 0));
         }
 
         return $result;

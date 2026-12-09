@@ -10,7 +10,7 @@ use Modules\Shared\Contracts\PluginApi;
  * Các tầng giá của đơn (roadmap Phase 8, 0.3.37), tính từ snapshot (không đổi khi catalog/khuyến mãi đổi):
  *
  *   giá niêm yết − giảm giá bán = tạm tính
- *   tạm tính − khuyến mãi tự động − mã giảm giá − giảm khác + phí giao = tổng   (thuế VAT đã gồm trong tổng)
+ *   tạm tính − khuyến mãi tự động − mã giảm giá − giảm khác + phí giao + phí dịch vụ = tổng   (thuế VAT đã gồm trong tổng)
  *
  * "Giảm giá bán" = chênh niêm yết → giá bán của bảng giá sale/thành viên (`priceLists` theo mã bảng giá). "Giảm khác" =
  * bù giá trị hàng trả khi đổi hàng và phần không tách được theo khuyến mãi. Mọi số là đồng (VND).
@@ -34,6 +34,10 @@ final readonly class PriceBreakdown
         public int $total,
         public array $promotions,
         public array $priceLists,
+        /** Phí dịch vụ (khắc tên, gói quà… — FeeProvider, 0.5.185), đã gồm thuế. */
+        public int $fees = 0,
+        /** @var list<array{code: string, label: string, source: string, order_line_id: ?int, amount: int, tax_amount: int}> */
+        public array $feeLines = [],
     ) {}
 
     /**
@@ -44,7 +48,7 @@ final readonly class PriceBreakdown
         return [
             'list_amount' => $this->listAmount, 'markdown' => $this->markdown, 'subtotal' => $this->subtotal,
             'promotion_discount' => $this->promotionDiscount, 'voucher_discount' => $this->voucherDiscount, 'other_discount' => $this->otherDiscount,
-            'shipping' => $this->shipping, 'tax_included' => $this->taxIncluded, 'total' => $this->total,
+            'shipping' => $this->shipping, 'fees' => $this->fees, 'fee_lines' => $this->feeLines, 'tax_included' => $this->taxIncluded, 'total' => $this->total,
             'promotions' => $this->promotions, 'price_lists' => $this->priceLists,
         ];
     }

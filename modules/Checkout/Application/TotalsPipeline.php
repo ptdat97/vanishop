@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Checkout\Application;
 
+use Modules\Checkout\Contracts\Data\Fee;
 use Modules\Checkout\Contracts\Data\ShippingOption;
 use Modules\Checkout\Contracts\Data\Totals;
 use Modules\Checkout\Contracts\Data\TotalsContext;
@@ -51,11 +52,12 @@ final class TotalsPipeline
             subtotal: $sum(fn (TotalsLine $line): Money => $line->subtotal),
             discount: $sum(fn (TotalsLine $line): Money => $line->discount),
             shipping: $context->shipping,
-            tax: $sum(fn (TotalsLine $line): Money => $line->tax ?? $context->money(0)),
-            grandTotal: $context->linesTotal()->add($shipping),
+            tax: array_reduce($context->fees, fn (Money $carry, Fee $fee): Money => $carry->add($fee->tax ?? $context->money(0)), $sum(fn (TotalsLine $line): Money => $line->tax ?? $context->money(0))),
+            grandTotal: $context->linesTotal()->add($shipping)->add($context->feesTotal()),
             rejectedVouchers: $context->promotions->rejectedVouchers ?? [],
             promotions: $context->promotions,
             shippingOptions: $options,
+            fees: $context->fees,
         );
     }
 

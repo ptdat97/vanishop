@@ -21,5 +21,7 @@ final readonly class OrderLineData
         public array $options = [],
         /** Đơn giá lúc đặt (snapshot) — đổi hàng cùng mẫu giữ đúng giá này (0.3.32). */
         public int $unitAmount = 0,
+        /** Phí hoàn được khi trả hàng của dòng (khắc tên… `refundable`, đã trừ phần huỷ) — cộng vào tiền hoàn theo tỷ lệ (0.5.185). */
+        public int $refundableFeeAmount = 0,
     ) {}
 }
