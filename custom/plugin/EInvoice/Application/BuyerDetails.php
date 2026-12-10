@@ -23,10 +23,10 @@ final class BuyerDetails
         $email = self::text($meta['invoice_email'] ?? null) ?? self::text($order->recipient['email'] ?? null);
         if ((bool) ($meta['company'] ?? false)) {
             return new InvoiceParty((string) self::text($meta['company_name'] ?? null), true, self::text($meta['tax_code'] ?? null),
-                self::text($meta['company_address'] ?? null), $email, self::text($order->recipient['phone'] ?? null));
+                self::text($meta['company_address'] ?? null), $email, self::text($order->recipient['phone']));
         }
 
-        return new InvoiceParty(trim((string) ($order->recipient['full_name'] ?? '')), false, null, null, $email, self::text($order->recipient['phone'] ?? null));
+        return new InvoiceParty(trim($order->recipient['full_name']), false, null, null, $email, self::text($order->recipient['phone']));
     }
 
     /**

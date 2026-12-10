@@ -92,7 +92,7 @@ Cột Đợt ghi ✅ nghĩa là plugin đã có trong `custom/plugin/`.
 ### Hoá đơn & thông báo
 | Plugin | Contract | Đợt |
 |---|---|---|
-| `vani.einvoice` ✅ (`custom/plugin/EInvoice`, 1.0.0 — định nghĩa `EInvoiceProvider` cho plugin nhà cung cấp; có sẵn `manual`) | Events `OrderDelivered`, `OrderCompleted`, `OrderCancelled`, `ReturnResolved`; `checkoutFields()`, `OrderReader` | **Implemented** (khung, Core 0.5.187 — [đặc tả](specs/einvoice.md)) |
+| `vani.einvoice` ✅ (`custom/plugin/EInvoice`, 1.0.1 — định nghĩa `EInvoiceProvider` cho plugin nhà cung cấp; có sẵn `manual`) | Events `OrderDelivered`, `OrderCompleted`, `OrderCancelled`, `ReturnResolved`; `checkoutFields()`, `OrderReader` | **Implemented** (khung, Core 0.5.187 — [đặc tả](specs/einvoice.md)) |
 | `vani.einvoice-vnpt`, `-viettel`, `-misa`… | `EInvoiceProvider` (của `vani.einvoice`) | P2 |
 | `vani.zalo-zns` ✅ | `NotificationChannel`, `OtpSender` | P1 |
 | SMS brandname (`vani.sms-brandname` qua eSMS đã gỡ ở 0.5.74, chưa chốt nhà cung cấp) | `NotificationChannel`, `OtpSender` | P2 |
@@ -101,7 +101,7 @@ Cột Đợt ghi ✅ nghĩa là plugin đã có trong `custom/plugin/`.
 ### Marketing, tìm kiếm
 | Plugin | Contract | Đợt |
 |---|---|---|
-| `vani.tracking-pixels` ✅ (GA4, Meta, GTM; server-side Meta CAPI + GA4 MP; đồng ý cookie; Storefront API cho storefront ngoài — 1.2.0) | Slot storefront, `StorefrontEnricher`, `OrderPlaced`, sự kiện `vani:cart-updated` | **Implemented** 2026-10-14 |
+| `vani.tracking-pixels` ✅ (GA4, Meta, GTM; server-side Meta CAPI + GA4 MP; đồng ý cookie; Storefront API cho storefront ngoài — 1.2.1) | Slot storefront, `StorefrontEnricher`, `OrderPlaced`, sự kiện `vani:cart-updated` | **Implemented** 2026-10-14 |
 | `vani.feed-export` (Google Merchant, Meta, TikTok catalog) | `CatalogReader`, scheduled task | ❄️ Đóng băng (Owner, 2026-12-09) |
 | ~~`vani.search-meilisearch`~~ ⛔ đã gỡ 2026-11-12 | `SearchProvider` + `ConfigurableSearchIndex` | Không cần: dự án tìm kiếm bằng SQL (provider `database`) |
 | `vani.search-algolia` / `vani.search-elastic` | — (không có extension point tìm kiếm từ 0.5.63) | Không làm — dự án chỉ tìm bằng SQL |

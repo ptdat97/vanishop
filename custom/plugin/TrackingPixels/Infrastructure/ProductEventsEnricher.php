@@ -12,7 +12,7 @@ final class ProductEventsEnricher extends EventsEnricher
         return 'product';
     }
 
-    protected function data(array $item): ?array
+    protected function data(array $item): array
     {
         return ['view_item' => Payloads::viewItem($item)];
     }

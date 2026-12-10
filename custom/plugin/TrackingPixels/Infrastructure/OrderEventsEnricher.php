@@ -12,7 +12,7 @@ final class OrderEventsEnricher extends EventsEnricher
         return 'order';
     }
 
-    protected function data(array $item): ?array
+    protected function data(array $item): array
     {
         return ['purchase' => Payloads::purchase($item)];
     }

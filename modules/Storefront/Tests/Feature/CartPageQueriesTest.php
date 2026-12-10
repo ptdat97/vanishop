@@ -6,11 +6,13 @@ use Modules\Catalog\Contracts\CatalogReader;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
 use Modules\Extension\Application\Hooks\HookManager;
+use Modules\Extension\Contracts\Extensions;
 use Modules\Inventory\Contracts\AvailabilityReader;
 use Modules\Pricing\Contracts\PriceListSchedule;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
 use Modules\Storefront\Contracts\Data\SlotView;
+use Modules\Storefront\Contracts\StorefrontEnricher;
 use Tests\Support\QueryLog;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
@@ -143,6 +145,20 @@ it('trang sản phẩm khi tắt cache vẫn gộp lần đọc tồn của plug
     expect(cartQueryCounter()('stock_levels'))->toBe(1);
 });
 
+it('Storefront API sản phẩm khi tắt cache vẫn gộp lần đọc tồn của plugin trong cùng request', function () {
+    config(['vanishop.storefront.page_cache.mode' => 'off']);
+    ['s' => $s] = C::store();
+    app(Extensions::class)->contribute(StorefrontEnricher::TAG, StockReadingProductEnricher::class, 'vani.cod');
+    app()->forgetScopedInstances();
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+
+    $response = $this->getJson('/api/storefront/v1/products/'.$s->product->slug)->assertOk();
+    expect($response->json('data.extensions'))->toBe(['vani.cod' => ['read' => true]]);
+
+    expect(cartQueryCounter()('stock_levels'))->toBe(1);
+});
+
 it('trang sản phẩm cache off không đọc lại session mới', function () {
     config(['vanishop.storefront.page_cache.mode' => 'off', 'session.driver' => 'database']);
     ['s' => $s] = C::store();
@@ -255,3 +271,52 @@ it('đặt hàng: giỏ dựng một lần (trong khoá), ô mã trống không 
 
     expect($built)->toBe(1)->and(cartQueryCounter()('prices'))->toBe(1);
 });
+
+it('Storefront API: xem giỏ và tính báo giá đọc giỏ, khuyến mãi đang bật một lần như trang giỏ/checkout', function (string $endpoint) {
+    ['s' => $s] = C::store();
+    C::promotion(['name' => 'Tự động'], []);
+    C::promotion(['name' => 'Mã'], ['GIAM10' => null]);
+    $created = $this->postJson('/api/storefront/v1/carts')->assertCreated();
+    $cart = $created->json('data.id');
+    $headers = ['X-Vani-Cart-Token' => $created->json('meta.token')];
+    $this->postJson("/api/storefront/v1/carts/{$cart}/lines", ['variant_id' => $s->id, 'quantity' => 1], $headers)->assertOk();
+    $this->putJson("/api/storefront/v1/carts/{$cart}/vouchers", ['codes' => ['GIAM10']], $headers)->assertOk();
+
+    app()->forgetScopedInstances();
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    $response = $endpoint === 'cart'
+        ? $this->getJson("/api/storefront/v1/carts/{$cart}", $headers)
+        : $this->postJson("/api/storefront/v1/checkout/{$cart}/quote", [], $headers);
+    $queries = QueryLog::entries();
+    $duplicates = collect($queries)
+        ->countBy(fn (array $query): string => serialize([$query['query'], $query['bindings']]))
+        ->filter(fn (int $count): bool => $count > 1)
+        ->keys()->map(fn (string $key): string => unserialize($key)[0])->values()->all();
+    $count = cartQueryCounter();
+
+    $response->assertOk();
+    expect($count('carts'))->toBe(1)
+        ->and($count('promotions'))->toBe(1)
+        ->and($duplicates)->toBe([]);
+})->with(['cart', 'quote']);
+
+/** Plugin giả đọc tồn các SKU của trang sản phẩm như Preorder/ScarcitySignals. */
+final class StockReadingProductEnricher implements StorefrontEnricher
+{
+    public function resource(): string
+    {
+        return 'product';
+    }
+
+    public function enrich(array $items, string $locale): array
+    {
+        $result = [];
+        foreach ($items as $item) {
+            app(AvailabilityReader::class)->forVariants(array_map('intval', array_column((array) $item['variants'], 'id')));
+            $result[$item['id']] = ['read' => true];
+        }
+
+        return $result;
+    }
+}

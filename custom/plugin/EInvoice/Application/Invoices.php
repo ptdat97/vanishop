@@ -78,7 +78,7 @@ final readonly class Invoices
             return $existing;
         }
         $invoice = $this->create($original, InvoiceDraft::ADJUSTMENT, InvoiceParty::fromArray($original->buyer), "{$original->reference}-R{$returnId}",
-            parentId: $original->id, returnId: $returnId, draft: ['returned' => array_values($lines)]);
+            parentId: $original->id, returnId: $returnId, draft: ['returned' => $lines]);
         $this->log($invoice, 'requested', null, 'system');
         $this->dispatch($invoice);
 

@@ -113,8 +113,16 @@ final readonly class InvoiceDrafts
     /** "Đầm lụa — Đỏ / M" — tên sản phẩm kèm tuỳ chọn của SKU lúc đặt. */
     private static function lineName(OrderLineData $line): string
     {
-        $values = array_values(array_filter(array_map(fn (array $option): string => trim((string) ($option['value'] ?? '')), $line->variantOptions)));
+        $values = array_values(array_filter(array_map(self::optionValue(...), $line->variantOptions)));
 
         return $line->productName.($values === [] ? '' : ' — '.implode(' / ', $values));
+    }
+
+    /** Snapshot tuỳ chọn là JSON lưu trên dòng đơn — đọc phòng thủ, thiếu/sai kiểu thành chuỗi rỗng. */
+    private static function optionValue(mixed $option): string
+    {
+        $value = is_array($option) ? ($option['value'] ?? null) : null;
+
+        return is_scalar($value) ? trim((string) $value) : '';
     }
 }

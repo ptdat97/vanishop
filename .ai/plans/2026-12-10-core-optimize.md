@@ -65,16 +65,35 @@ prop trì hoãn (đo một request là đủ). Truy vấn trùng còn lại đ�
 | 16 | Chi tiết đơn: `orders` 3 lần, `shipments` 2 lần — panel của Returns/Customer/Fulfillment tự đọc qua contract | ⏸ không làm: gộp cần đổi tham số hook panel |
 | 17 | Tạo đổi trả: `orders` 2 lần (controller + `ReturnService::returnable`, method public dùng chung với storefront) | ⏸ không làm: trang ít dùng, 1 truy vấn |
 | 18 | Bundle JS: thư viện nặng (`motion`, `swiper`, `photoswipe`, trình soạn thảo) đã tải theo nhu cầu; chunk dùng chung lớn nhất 184 kB | ⏸ phân tích sâu cần công cụ đo bundle (dependency mới — chờ duyệt) |
-| 19 | PHPStan plugin còn 8 lỗi (`EInvoice`, `TrackingPixels`) | ⬜ đợt plugin |
+| 19 | PHPStan plugin còn 8 lỗi (`EInvoice`, `TrackingPixels`) | ✅ đợt 5 (bước 20) |
+
+## Đợt 5 — Plugin
+
+Đo bật cả 38 plugin trên đường nóng storefront (truy vấn quy về plugin theo backtrace, lượt đầu sau khi làm ấm cache cài đặt):
+plugin chỉ thêm 1–8 truy vấn cố định mỗi trang, đều gộp theo tập (trang chủ 27 → 28, tìm kiếm 25 → 27, PDP 20 → 28, giỏ 24 → 27
+khi cache cài đặt đã đầy, `/_vani/phien` 18 → 19, checkout 19 → 22), thời gian chênh ≤ 3 ms. Trang Admin/route của plugin:
+chạy 579 test plugin kèm bộ dò "cùng câu SQL ≥ 3 lần trong một request" (tạm trong `TestCase`, đã gỡ): phần lớn là listener
+queue chạy đồng bộ trong test (đọc lại đơn theo id) — ngoài request ở production.
+
+| # | Việc | File | Test | Trạng thái |
+|---|---|---|---|---|
+| 20 | PHPStan plugin 8 → 0: bỏ `??` trên khoá luôn có của `OrderData::recipient` (Core chuẩn hoá chuỗi), bỏ `array_values` trên `ReturnResolved::$lines` (đã là list), `data()` của 3 enricher trả `array` (không bao giờ null), tên dòng hoá đơn đọc tuỳ chọn SKU qua hàm phòng thủ (snapshot JSON). `vani.einvoice` 1.0.1, `vani.tracking-pixels` 1.2.1 | `EInvoice/Application/*`, `TrackingPixels/Infrastructure/*EventsEnricher` | test EInvoice + TrackingPixels (36 pass) | ✅ |
+| 21 | Storefront API `GET carts/{cart}` chạy trong `vani.read-only` như `GET /gio-hang` (L93): giỏ đọc 2 → 1, **27 → 26** truy vấn, không còn truy vấn trùng. `POST checkout/{cart}/quote` đã không trùng (25) | `Storefront/Http/routes/storefront-api.php` | `CartPageQueriesTest` (đỏ trên code cũ) | ✅ |
+| 22 | GET công khai của Storefront API khi `VANI_PAGE_CACHE=off`: chạy trong phạm vi chỉ đọc + tồn gộp như trang Blade (`PublicPageCache::withSession`); trước đó enricher plugin đọc tồn lại (`stock_levels` 2 → 1 với một enricher; Preorder: tồn 5×, `incoming_stock` 3×) | `Storefront/Http/Middleware/PublicApiCache` | `CartPageQueriesTest` (đỏ trên code cũ) | ✅ |
+| 23 | `vani.cost-price`: hook `vani.pricing.bulk.warnings` gọi theo từng SKU → mỗi SKU một truy vấn `plg_cost_prices`. Trang Bảng giá (`PriceOverview`, tối đa 500 giá): 10 SKU 26, 80 SKU **96** truy vấn; xem trước đổi giá hàng loạt tới 2000 SKU | Pricing (Core) + CostPrice | — | ⏸ đề xuất: cần hook theo lô (đổi extension point) hoặc plugin nạp cả bảng giá vốn một lần/request — chờ Owner chọn |
+| 24 | `vani.coupon-code` ví mã (`GET …/x/vani-coupon-code/carts/{cart}/wallet`): route plugin không có phạm vi chỉ đọc → mỗi mã một lượt báo giá nạp lại khuyến mãi + voucher (8× mỗi bảng với ví 8 mã) | Extension (route plugin) | — | ⏸ đề xuất: `vani.read-only` chưa phải API plugin — Core bật phạm vi chỉ đọc cho GET Storefront API của plugin, hoặc công bố middleware cho plugin (tăng `extension_api`) — chờ duyệt |
+| 25 | Lưu chiến dịch giá (`vani.pricing-campaign`): danh mục SKU đọc 3 lần (validate, sync plugin, Core `PriceListService`), mỗi lần một lô — 82 truy vấn/lần lưu | — | — | ⏸ không làm: trang Admin ít dùng, không tăng theo số sản phẩm |
+| 26 | Hạng loyalty (`PUT tiers`): `exists` + tìm theo từng hạng | — | — | ⏸ không làm: số hạng nhỏ, cố định |
 
 ## Kiểm thử
 
 `php artisan test --compact modules/Cart modules/Checkout modules/Customer modules/Ordering modules/Storefront custom/plugin`
 (1221 pass) · `--testsuite=Architecture` (123 pass) · `--parallel` cả bộ (2738 pass, 3 skip) · PHPStan 9 module thương mại: 0 lỗi.
+Đợt 5: `--parallel` cả bộ 2751 (2748 pass, 3 skip) · Architecture 123 pass · PHPStan `modules custom/plugin`: 0 lỗi.
 
 ## Docs cần cập nhật
 
-- Không (hành vi không đổi).
+- Không (hành vi không đổi). Đợt 5: `docs/05-plugin/plugin-catalog.md` cập nhật version `vani.einvoice`, `vani.tracking-pixels`.
 
 ## Kết quả
 

@@ -12,7 +12,7 @@ final class ProductCardEventsEnricher extends EventsEnricher
         return 'product_card';
     }
 
-    protected function data(array $item): ?array
+    protected function data(array $item): array
     {
         return ['item' => Payloads::cardItem($item)];
     }

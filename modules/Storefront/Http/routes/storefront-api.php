@@ -50,7 +50,7 @@ Route::middleware('vani.customer:optional')->group(function () {
     Route::post('carts', [CartController::class, 'store'])->middleware('throttle:vani-cart-create')->name('carts.store');
     // Ẩn giá với khách chưa đăng nhập: giỏ (có giá) và checkout → 403 storefront.sign_in_to_view_prices. Tạo giỏ rỗng vẫn được.
     Route::middleware('vani.prices-visible')->group(function () {
-        Route::get('carts/{cart}', [CartController::class, 'show'])->name('carts.show');
+        Route::get('carts/{cart}', [CartController::class, 'show'])->middleware('vani.read-only')->name('carts.show');
         Route::post('carts/{cart}/lines', [CartController::class, 'addLine'])->name('carts.lines.store');
         Route::patch('carts/{cart}/lines/{line}', [CartController::class, 'updateLine'])->whereNumber('line')->name('carts.lines.update');
         Route::delete('carts/{cart}/lines/{line}', [CartController::class, 'removeLine'])->whereNumber('line')->name('carts.lines.destroy');

@@ -8,7 +8,7 @@
         "vi": "Khung hoá đơn điện tử: tự lập hoá đơn khi giao thành công, thu thông tin xuất hoá đơn công ty ở checkout, hàng đợi phát hành và thử lại, hoá đơn điều chỉnh khi trả hàng. Nhà cung cấp (VNPT, Viettel, MISA…) là plugin riêng; có sẵn cách \"nhập tay\" số hoá đơn xuất ở phần mềm khác.",
         "en": "E-invoice framework: issues invoices on delivery, collects company invoice details at checkout, issuing queue with retries, adjustment invoices on returns. Providers (VNPT, Viettel, MISA…) are separate plugins; a built-in \"manual\" mode records invoice numbers issued elsewhere."
     },
-    "version": "1.0.0",
+    "version": "1.0.1",
     "kind": "integration",
     "provider": "Plugin\\EInvoice\\EInvoiceServiceProvider",
     "requires": {
