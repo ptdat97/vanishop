@@ -8,7 +8,7 @@ import { useAdminForm, useLeaveGuard } from '@admin/forms';
 import { dangerButton, inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import { useStoreLocales } from '@admin/locales';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 
 type Template = {
     id: number;
@@ -27,6 +27,8 @@ const props = defineProps<{
     types: Record<string, { label: string; variables: string[] }>;
     channels: string[];
     templates: Template[];
+    /** `?type=`: mở sẵn mẫu của loại tin này (đã có → sửa, chưa có → tạo từ mẫu mặc định). */
+    focus: { type: string; channel: string; subject: string; body: string } | null;
     can: { manage: boolean };
 }>();
 
@@ -76,6 +78,20 @@ function open(template: Template | null): void {
     metaError.value = null;
 }
 
+onMounted(() => {
+    const focus = props.focus;
+    if (!focus || !props.can.manage) return;
+    const existing = props.templates.find((template) => template.type === focus.type && template.locale === defaultLocale)
+        ?? props.templates.find((template) => template.type === focus.type);
+    if (existing) {
+        open(existing);
+        return;
+    }
+    open(null);
+    form.defaults({ ...form.data(), type: focus.type, channel: focus.channel, subject: focus.subject, body: focus.body });
+    form.reset();
+});
+
 function submit(): void {
     let meta: Record<string, unknown> | null = null;
     try {
@@ -115,7 +131,7 @@ async function remove(template: Template): Promise<void> {
         <button v-if="can.manage" :class="primaryButton" @click="open(null)">{{ t('notification::admin.templates_index.add_template') }}</button>
     </PageHeader>
 
-    <form v-if="creating || editing" class="mb-6 space-y-3 rounded-lg border border-slate-200 bg-white p-4 text-sm" @submit.prevent="submit">
+    <form v-if="creating || editing" data-template-form class="mb-6 space-y-3 rounded-lg border border-slate-200 bg-white p-4 text-sm" @submit.prevent="submit">
         <div class="grid gap-3 md:grid-cols-3">
             <label>
                 {{ t('notification::admin.templates_index.message_type') }}

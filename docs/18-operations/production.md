@@ -229,7 +229,7 @@ stopwaitsecs=120
 stdout_logfile=/var/www/vanishop/shared/storage/logs/horizon.log
 ```
 
-Queue đang dùng: `notifications`, `fulfillment`, `default`, `catalog-sync` (`config/horizon.php`, production tối đa 10 process). Dashboard: `/{đường dẫn Admin}/system/horizon` (quyền `system.monitor`).
+Queue đang dùng: `notifications`, `fulfillment`, `default`, `catalog-sync`, `low` (`config/horizon.php`, production tối đa 10 process). Dashboard: `/{đường dẫn Admin}/system/horizon` (quyền `system.monitor`).
 
 Khi queue chính là Redis (`QUEUE_CONNECTION=failover` hoặc `redis`), scheduler chạy thêm `horizon:snapshot` (5 phút) và `vani:queue:fallback-work` (mỗi phút, tối đa 50 giây).
 

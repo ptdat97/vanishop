@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.201 — 2026-12-10 · Extension API 1.94.0
+
+Phần còn lại sau `vani.workflow` 1.0. Extension API không đổi.
+
+- **Admin → Thông báo → Mẫu tin nhận `?type=<mã loại tin>`**: mẫu đã có của loại tin (ưu tiên ngôn ngữ mặc định) mở để sửa; chưa có thì form tạo mới điền sẵn kênh và mẫu mặc định khai báo qua `NotificationCatalog::define` (khoá dịch được dịch theo ngôn ngữ mặc định). Mã không có trong danh mục thì bỏ qua. Plugin có loại tin riêng dùng cho liên kết "Sửa nội dung".
+- **Hàng đợi `low`** (việc nền ưu tiên thấp, chạy sau `catalog-sync`): thêm vào `config/horizon.php`, `docker/supervisord.conf`, mẫu supervisor ở production §6. Máy chủ cấu hình worker riêng cần thêm `low` vào cuối `--queue=`.
+
+**Plugin cần cập nhật:** không. Trong repo: `vani.workflow` 1.0.1 dùng `?type=` và hàng đợi `low`.
+
 ## 0.5.200 — 2026-12-10 · Extension API 1.94.0
 
 Hai thay đổi Core cho plugin `vani.workflow` (tự động hoá theo sự kiện) — [spec §8](../05-plugin/specs/workflow.md#8-sửa-core-owner-duyệt-2026-12-10--làm-khi-bắt-đầu-plugin-commit-riêng-trước-plugin), Owner duyệt 2026-12-10. Chỉ thêm.

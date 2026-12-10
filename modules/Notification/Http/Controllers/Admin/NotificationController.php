@@ -28,9 +28,15 @@ final class NotificationController
 {
     public function __construct(private readonly AdminQueries $queries) {}
 
-    public function templates(ChannelRegistry $channels, NotificationCatalog $catalog): Response
+    /**
+     * `?type=<mã loại tin>` (0.5.201): mở sẵn mẫu của loại tin đó — mẫu đã có theo ngôn ngữ mặc định thì sửa, chưa có thì
+     * form tạo mới điền mẫu mặc định của loại tin. Dùng cho liên kết "Sửa nội dung" từ màn khác (vd. luật tự động hoá).
+     */
+    public function templates(Request $request, ChannelRegistry $channels, NotificationCatalog $catalog): Response
     {
         Gate::authorize('notifications.view');
+        $types = $catalog->types();
+        $focus = $types[(string) $request->query('type')] ?? null;
 
         return Inertia::render('Notification::Templates/Index', [
             'baseUrl' => route('admin.notifications.templates.index'),
@@ -38,8 +44,23 @@ final class NotificationController
             'channels' => array_keys($channels->all()),
             'templates' => $this->queries->templates()
                 ->map(fn (NotificationTemplate $template): array => $this->present($template))->all(),
+            'focus' => $focus === null ? null : $this->focus($focus),
             'can' => ['manage' => Gate::allows('notifications.manage')],
         ]);
+    }
+
+    /**
+     * Mẫu mặc định (khoá dịch, theo ngôn ngữ mặc định) của kênh đầu tiên loại tin khai báo; không khai báo → mail, rỗng.
+     *
+     * @return array{type: string, channel: string, subject: string, body: string}
+     */
+    private function focus(NotificationType $type): array
+    {
+        $channel = (string) (array_key_first($type->defaults) ?? 'mail');
+        $default = $type->defaults[$channel] ?? [];
+        $text = fn (?string $key): string => $key === null ? '' : (string) __($key, [], StoreLocale::default());
+
+        return ['type' => $type->code, 'channel' => $channel, 'subject' => $text($default['subject'] ?? null), 'body' => $text($default['body'] ?? null)];
     }
 
     public function store(Request $request, TemplateAdmin $admin): RedirectResponse

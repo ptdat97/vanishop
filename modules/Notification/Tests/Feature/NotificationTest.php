@@ -14,8 +14,10 @@ use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Notification\Application\ChannelRegistry;
 use Modules\Notification\Application\SendNotificationJob;
 use Modules\Notification\Contracts\Data\NotificationRequest;
+use Modules\Notification\Contracts\Data\NotificationType;
 use Modules\Notification\Contracts\Data\Recipient;
 use Modules\Notification\Contracts\Data\SendResult;
+use Modules\Notification\Contracts\NotificationCatalog;
 use Modules\Notification\Contracts\NotificationChannel;
 use Modules\Notification\Contracts\Notifier;
 use Modules\Notification\Persistence\Models\NotificationLog;
@@ -181,6 +183,18 @@ it('Admin: xem/sửa mẫu tin (khoá lạc quan, chống trùng), xem nhật k�
         ->where('typeLabels.order_placed', fn (string $label): bool => $label !== '' && $label !== 'order_placed'));
     $this->get('/admin/notifications/logs?per_page=25')->assertInertia(fn (Assert $page) => $page->where('pagination.per_page', 25));
     $this->get('/admin/notifications/logs?per_page=101')->assertSessionHasErrors('per_page');
+});
+
+it('?type=: mở sẵn mẫu của loại tin — chưa có mẫu thì điền mẫu mặc định khai báo trong danh mục; loại lạ bỏ qua (0.5.201)', function () {
+    app(NotificationCatalog::class)->define(new NotificationType('plugin_welcome', 'Chào mừng', ['customer_name'], [
+        'mail' => ['subject' => 'notification::admin.templates_index.save', 'body' => 'Xin chào {{ customer_name }}'],
+    ]));
+    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'notifications.view', 'notifications.manage'])->create(), 'staff');
+
+    $this->get('/admin/notifications/templates?type=plugin_welcome')->assertInertia(fn (Assert $page) => $page
+        ->where('focus', ['type' => 'plugin_welcome', 'channel' => 'mail', 'subject' => __('notification::admin.templates_index.save'), 'body' => 'Xin chào {{ customer_name }}']));
+    $this->get('/admin/notifications/templates?type=khong_co')->assertInertia(fn (Assert $page) => $page->where('focus', null));
+    $this->get('/admin/notifications/templates')->assertInertia(fn (Assert $page) => $page->where('focus', null));
 });
 
 it('L33: nhật ký gửi tin sắp theo thời gian / trạng thái ở server, giữ bộ lọc', function () {

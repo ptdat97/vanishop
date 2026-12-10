@@ -201,8 +201,9 @@ return [
     'defaults' => [
         'supervisor-1' => [
             'connection' => 'redis',
-            // Thứ tự ưu tiên: thông báo giao dịch, vận đơn, mặc định (outbox tích hợp…), đồng bộ giá niêm yết sang Catalog.
-            'queue' => ['notifications', 'fulfillment', 'default', 'catalog-sync'],
+            // Thứ tự ưu tiên: thông báo giao dịch, vận đơn, mặc định (outbox tích hợp…), đồng bộ giá niêm yết sang Catalog,
+            // việc nền ưu tiên thấp (`low`: không chặn luồng bán, vd. luật tự động hoá của plugin).
+            'queue' => ['notifications', 'fulfillment', 'default', 'catalog-sync', 'low'],
             'balance' => 'auto',
             'autoScalingStrategy' => 'time',
             'maxProcesses' => 1,
