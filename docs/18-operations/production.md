@@ -205,7 +205,7 @@ curl -fsS -H "X-Health-Token: $TOKEN" https://ten-mien/health
 
 ```ini
 [program:vanishop-queue]
-command=php /var/www/vanishop/current/artisan queue:work database --queue=notifications,fulfillment,default,catalog-sync --sleep=3 --tries=3 --timeout=80 --max-time=3600
+command=php /var/www/vanishop/current/artisan queue:work database --queue=notifications,fulfillment,default,catalog-sync,low --sleep=3 --tries=3 --timeout=80 --max-time=3600
 user=www-data
 numprocs=2
 process_name=%(program_name)s_%(process_num)02d

@@ -1,6 +1,6 @@
 # Đặc tả: Tự động hoá theo sự kiện (`vani.workflow`)
 
-> Trạng thái: **Designed** (Approved). Lập ngày 2026-12-10. Owner duyệt 2026-12-10: hai thay đổi Core C1, C2 (§8) và quyết định D1–D6 theo đề xuất (§9). Chưa có code. Theo D5, plugin làm sau go-live SME; Core C1, C2 làm khi bắt đầu plugin.
+> Trạng thái: **Implemented** — plugin 1.0 ([README](../../../custom/plugin/Workflow/README.md)), 2026-12-10. Trước đó: **Designed** (Approved). Lập ngày 2026-12-10. Owner duyệt 2026-12-10: hai thay đổi Core C1, C2 (§8) và quyết định D1–D6 theo đề xuất (§9). Theo D5, plugin làm sau go-live SME; Core C1, C2 làm khi bắt đầu plugin. **C1, C2 đã làm ở Core 0.5.200** (Extension API 1.94.0).
 >
 > Nguồn:
 >
@@ -168,10 +168,10 @@ Thêm vào đó:
 
 ### 7.4 Mẫu tin
 
-- Mỗi bước "Gửi tin" là một loại tin được khai báo qua `NotificationCatalog::define`. Mã loại `vani.workflow.<mã bước>` (ổn định, không đổi khi sắp xếp lại bước).
+- Mỗi bước "Gửi tin" là một loại tin được khai báo qua `NotificationCatalog::define`. Mã loại `vani_workflow_<ulid của bước>` (ổn định, không đổi khi sắp xếp lại bước). Khi làm: màn Mẫu tin của Core chỉ nhận mã `[a-z0-9_]` (như `cart_abandoned`), nên dùng gạch dưới thay dấu chấm.
 - Biến mẫu: tên khách, số đơn, tổng đơn, link đơn, `voucher_code`, `voucher_expires_at`.
 - Nội dung soạn ở màn mẫu thông báo của Core. Plugin không có trình soạn riêng.
-- Khi làm code cần **kiểm chứng**: `define` gọi lúc boot từ danh sách luật đã cache có đủ cho màn mẫu và hàng đợi gửi tin không. Nếu thiếu thì là chỗ thiếu điểm mở rộng: dừng lại và đề xuất theo §10a, không vòng qua.
+- Khi làm code cần **kiểm chứng**: `define` gọi lúc boot từ danh sách luật đã cache có đủ cho màn mẫu và hàng đợi gửi tin không. Nếu thiếu thì là chỗ thiếu điểm mở rộng: dừng lại và đề xuất theo §10a, không vòng qua. **Đã kiểm (2026-12-10): đủ** — màn Mẫu tin đọc `NotificationCatalog::types()` mỗi request; `Notifier` render nội dung lúc xếp hàng nên job gửi tin không cần danh mục (test `WorkflowPluginTest`).
 
 ## 8. Sửa Core (Owner duyệt 2026-12-10 — làm khi bắt đầu plugin, commit riêng, trước plugin)
 
