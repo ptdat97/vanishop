@@ -1,6 +1,6 @@
 # Đối chiếu với hệ tham chiếu: học gì, giữ gì
 
-> Trạng thái: **Designed** (tài liệu nghiên cứu). Phần "áp dụng" được hiện thực hoá bằng các tài liệu và ADR dẫn link bên dưới; trạng thái code nằm ở [status](../00-overview/status.md).
+> Trạng thái: **Designed** (tài liệu nghiên cứu). Phần "áp dụng" được hiện thực hoá bằng các tài liệu và ADR dẫn link bên dưới; trạng thái code nằm ở [status](../00-overview/status.md). §1–§5: hệ tham chiếu VaniCommerce. §6: các nền tảng mã nguồn mở khác (Shopware 6, Magento 2, Sylius, Bagisto — khảo sát 2026-12-10).
 
 ## 0. Lưu ý clean-room (đọc trước)
 
@@ -70,3 +70,54 @@ Hệ tham chiếu mạnh hơn ở bốn điểm, VaniShop nên học:
 2. Viết thêm contract cho người viết plugin khi extension point tương ứng có plugin thật đầu tiên (`PromotionRule`, `NotificationChannel`, `Connector`).
 3. Giữ [system-map](system-map.md) đúng với code: đếm lại số liệu khi thêm module.
 4. Đặc tả chi tiết theo từng module cho bản v3 của hệ tham chiếu (2026-11-03), gồm hàm toàn cục và kế hoạch refactor: [reference-parity-refactor](../20-roadmap/reference-parity-refactor.md).
+5. Việc học từ các nền tảng khác: §6.4.
+
+## 6. Nền tảng mã nguồn mở khác: Shopware 6, Magento 2, Sylius, Bagisto (2026-12-10)
+
+### 6.1 Cách khảo sát và giới hạn clean-room
+
+- Chỉ dùng **khái niệm và hành vi công khai** (tài liệu người dùng, mô tả tính năng). Không mở mã nguồn của nền tảng nào trong phiên khảo sát này. Không chép tên class, tên bảng, tên sự kiện, cấu trúc file hay chuỗi hiển thị.
+- **Magento 2 dùng OSL-3.0**, cùng license với BeikeShop ([clean-room §1](../01-principles/clean-room-license.md)). Vì vậy chỉ được học khái niệm, như với BeikeShop. Shopware 6, Sylius và Bagisto dùng MIT. Dù vậy, dự án vẫn chỉ học ở mức khái niệm: VaniShop không thêm dependency và không chép thiết kế bảng ([ADR-035](../19-adr/ADR-035-product-links-videos-from-vanilo.md) là tiền lệ).
+- **Thước đo**: chỉ học thứ giúp cửa hàng SME vận hành dễ hơn mà không làm Core phức tạp thêm ([vision §2.1](../00-overview/vision.md#21-định-hướng-giai-đoạn-bắt-đầu-từ-sme-mở-rộng-khi-doanh-nghiệp-lớn-lên)).
+
+### 6.2 Đã có tương đương (không cần làm thêm)
+
+| Khái niệm | Nền tảng | VaniShop |
+|---|---|---|
+| Máy trạng thái riêng cho đơn, thanh toán, giao hàng | Sylius | Trạng thái đơn tách 4 chiều, bảng chuyển cố định ([order](../09-order/order.md)) |
+| Chuỗi bước tính lại đơn theo thứ tự; các dòng điều chỉnh tiền có truy vết | Sylius | `TotalsCalculator` theo priority, `order_adjustments` ([cart-checkout](../03-domains/cart-checkout.md)) |
+| Khuyến mãi tách điều kiện và hành động; sinh mã hàng loạt | Sylius, Shopware | `PromotionRule` / `PromotionAction`, `Vouchers::generate` ([promotion](../03-domains/promotion.md)) |
+| Giá khuyến mãi tính sẵn cho trang danh sách, khác khuyến mãi ở giỏ | Sylius | Bảng giá + campaign (`vani.pricing-campaign`), khác với Promotion |
+| Tồn kho đa nguồn có giữ chỗ | Magento | Reservation có TTL, ATS, ledger ([inventory](../08-inventory/inventory.md)) |
+| Dữ liệu dựng sẵn (indexer) phục vụ lọc/tìm | Magento, Shopware | Read model `product_listing`, `vani:catalog:rebuild-listing` |
+| Cache HTTP xoá theo tag | Shopware | [ADR-051](../19-adr/ADR-051-tagged-page-cache.md) |
+| API cho khách tách khỏi Admin | Shopware | Storefront API v1 ([ADR-044](../19-adr/ADR-044-storefront-api-first.md)) |
+| Bảng dữ liệu Admin khai báo một lần, dùng chung lọc, sắp xếp, thao tác hàng loạt | Bagisto | Component danh sách dùng chung ([reference-parity L33](../20-roadmap/reference-parity-refactor.md)) |
+| URL cũ tự chuyển hướng khi đổi slug | Magento, Bagisto | Bảng chuyển hướng slug của Catalog (301/410) |
+| Nhập file có bước kiểm tra trước, báo lỗi từng dòng | Bagisto, Magento | Nhập sản phẩm dry-run, chạy nền |
+| Điều kiện ẩn/hiện phương thức thanh toán | Shopware | `PaymentGateway::isAvailable()`, `vani.cod-risk-guard` |
+| Thuộc tính tuỳ chỉnh cho sản phẩm | Shopware, Magento | Thuộc tính Catalog; dữ liệu plugin ở `plg_*` / `meta` ([ADR-027](../19-adr/ADR-027-plugin-data-no-core-columns.md)) |
+
+### 6.3 Không áp dụng (giữ đơn giản)
+
+| Khái niệm | Nền tảng | Lý do |
+|---|---|---|
+| Chặn và bọc mọi phương thức public của mọi class (interceptor) | Magento | Phá hợp đồng có kiểu; VaniShop chỉ mở rộng qua điểm đã khai báo ([extension-model](../04-extension/extension-model.md)) |
+| Mô hình thuộc tính EAV, cấu hình DI/bố cục bằng XML | Magento | Truy vấn và review khó; Eloquent + bảng có cột rõ ràng là đủ |
+| Phạm vi website / cửa hàng / store view; nhiều kênh bán, giá theo kênh | Magento, Shopware, Sylius, Bagisto | Một cửa hàng, một website ([ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)) |
+| Lớp truy cập dữ liệu riêng thay ORM | Shopware | Eloquent là đủ; thêm một lớp nữa chỉ tăng thứ phải học |
+| App chạy ngoài tiến trình, kho ứng dụng, cài qua Admin | Shopware, Magento | Plugin chỉ nội bộ, vào qua mã nguồn ([ADR-026](../19-adr/ADR-026-plugin-deploy-via-code.md), [ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 5) |
+| Bắt buộc máy chủ tìm kiếm riêng | Shopware, Magento | Tìm bằng SQL trên read model đã đủ nhanh ở quy mô SME ([status](../00-overview/status.md)) |
+| Trình dựng luật dạng cây AND/OR kéo thả dùng chung cho mọi nơi | Shopware | Mạnh nhưng khó dùng với nhân viên SME. Chỉ học phần "khi – nếu – thì" ở dạng một tầng (§6.4) |
+| Cấu hình resource/grid bằng YAML | Sylius | Cách làm của Symfony; VaniShop viết bằng PHP/Vue như phần còn lại |
+| Proxy model, repository bọc Eloquent | Bagisto | Đã loại ở [ADR-035](../19-adr/ADR-035-product-links-videos-from-vanilo.md) |
+| Đa tiền tệ, thuế theo vùng | cả bốn | Đã loại ở [reference-parity §5](../20-roadmap/reference-parity-refactor.md) |
+
+### 6.4 Học và áp dụng
+
+| # | Khái niệm | Nền tảng | Cách VaniShop áp dụng (rút gọn) | Trạng thái |
+|---|---|---|---|---|
+| O1 | Tự động hoá theo sự kiện: sự kiện nghiệp vụ → điều kiện → danh sách hành động; mỗi sự kiện khai báo mang đối tượng nào (đơn, khách) để chỉ hiện điều kiện/hành động hợp lệ | Shopware | Plugin `vani.workflow`: form một tầng "Khi – Nếu – Thì", không canvas kéo thả. Hành động chỉ gọi lệnh của nhân viên ([ADR-046](../19-adr/ADR-046-staffed-operations-vietnam.md) quy tắc 4). Giải quyết L73 | **Designed** (Owner duyệt 2026-12-10) — [đặc tả](../05-plugin/specs/workflow.md) |
+| O2 | Định nghĩa điều kiện một lần, dùng lại ở nhiều nơi (khuyến mãi, phí giao, thanh toán, tự động hoá) | Shopware | **Chưa làm.** Điều kiện của `vani.workflow` để trong plugin. Chỉ đề xuất contract điều kiện dùng chung trong Core khi có nơi thứ hai thật sự cần (ADR riêng) | Planned |
+| O3 | Bộ lọc đã lưu của từng người trên lưới Admin | Magento, Shopware | Nhân viên ghim bộ lọc hàng đợi ("COD Hà Nội chờ xác nhận") ngay trên màn danh sách. Chỉ là UI Admin + một bảng nhỏ | Planned |
+| O4 | Test viết theo kịch bản nghiệp vụ đọc được | Sylius | Không thêm thư viện. Đặt tên và dựng test feature theo câu chuyện của nhân viên, như `tests/Feature/Operations/StaffedCheckpointsTest` | Áp dụng dần |
