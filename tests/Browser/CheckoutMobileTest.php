@@ -115,7 +115,10 @@ it('cho phép tải lại phường khi mạng lỗi và giữ mã đang nhập 
         ->assertVisible('[data-ward-filter]')
         ->click('[data-checkout-bar] a')
         ->assertScript("document.activeElement?.id === 'checkout-summary'", true)
+        // Ô mã nằm trong popup (0.5.196): mở popup, gõ, đóng; báo giá thay khối tóm tắt (cả popup) vẫn phải giữ chữ đang gõ.
+        ->click('[data-checkout-vouchers] [data-voucher-trigger]')
         ->fill('#voucher_code', 'MA-DANG-NHAP')
+        ->click('#voucher-dialog-checkout [data-vani-modal-close]')
         ->select('#ward_code', '70101065')
         ->assertSeeIn('[data-checkout-quote-status]', 'Đã cập nhật')
         ->assertValue('#voucher_code', 'MA-DANG-NHAP')

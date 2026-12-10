@@ -57,7 +57,7 @@ it('dán nhiều SKU vào đơn, báo mã sai và cộng các dòng trùng trư�
         ->fill('[data-paste-skus]', "{$this->s->sku}\t2\n{$this->s->sku}")
         ->click('[data-add-pasted-skus]')
         ->assertValue('[data-order-lines] input[type="number"]', '3')
-        ->assertSeeIn('[data-order-total]', '900.000 ₫')
+        ->assertSeeIn('[data-order-total]', '930.000 ₫') // 3 × 300.000 + phí giao 30.000 (không còn freeship mặc định từ 0.5.193)
         ->assertNoJavaScriptErrors();
 });
 
@@ -84,7 +84,7 @@ it('chờ báo giá hiện tại rồi tính số lượng mới trên cùng gi�
         ->assertScript('window.orderQuoteRequests.length', 1)
         ->script('() => window.releaseOrderQuote()');
 
-    $page->assertSeeIn('[data-order-total]', '900.000 ₫')
+    $page->assertSeeIn('[data-order-total]', '930.000 ₫') // 3 × 300.000 + phí giao 30.000 (không còn freeship mặc định từ 0.5.193)
         ->assertScript('window.orderQuoteRequests[1].lines[0].quantity', 3)
         ->assertScript('window.orderQuoteRequests[1].cart_id.length', 26)
         ->assertNoJavaScriptErrors();

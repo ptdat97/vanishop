@@ -71,7 +71,7 @@ it('chọn tình trạng từng dòng trong hộp thoại nhận hàng trả', f
     foreach ([$this->s, $this->m] as $variant) {
         $this->postJson("/api/storefront/v1/carts/{$id}/lines", ['variant_id' => $variant->id, 'quantity' => 1], $headers)->assertOk();
     }
-    $this->postJson("/api/storefront/v1/checkout/{$id}/orders", C::orderPayload(['expected_total' => 500_000]), [...$headers, 'Idempotency-Key' => "k-{$id}"])->assertCreated();
+    $this->postJson("/api/storefront/v1/checkout/{$id}/orders", C::orderPayload(['expected_total' => 530_000]), [...$headers, 'Idempotency-Key' => "k-{$id}"])->assertCreated();
     $order = Order::query()->sole();
     app(CurrentContext::class)->runAs(ContextScope::system('test'), function () use ($order): void {
         $shipment = Shipment::query()->where('order_id', $order->id)->sole();
