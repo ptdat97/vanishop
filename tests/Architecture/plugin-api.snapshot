@@ -1,4 +1,4 @@
-Extension API 1.97.0
+Extension API 1.98.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -1349,7 +1349,7 @@ hook vani.order.before_confirm validate(order: Modules\Ordering\Contracts\Data\O
 hook vani.order.before_create filter(meta: array, request: Modules\Checkout\Contracts\Data\CheckoutRequest, totals: Modules\Checkout\Contracts\Data\Totals)
 hook vani.order.cancellation_reasons filter(reasons: array<string, string>, builtIn: array<string, string>)
 hook vani.payment.before_refund validate(payment: Modules\Payment\Contracts\Data\PaymentView, amount: Modules\Shared\Domain\Money\Money, reason: string)
-hook vani.pricing.bulk.warnings filter(warnings: array, variantId: int, listAmount: ?int, amount: int, priceList: string)
+hook vani.pricing.bulk.warnings_batch filter(warnings: array<int, list<string>>, rows: list<array{variant_id: int, list_amount: int|null, amount: int, price_list: string}>)
 hook vani.pricing.unit_costs filter(costs: array<int, int>, variantIds: list<int>)
 hook vani.product.after_save action(productId: int)
 hook vani.product.before_save validate(draft: Modules\Catalog\Contracts\Data\ProductDraft)

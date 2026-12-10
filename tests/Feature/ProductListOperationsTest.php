@@ -75,7 +75,15 @@ it('Đổi giá hàng loạt: giảm % có giá gạch, bỏ giá gạch, đặt
 });
 
 it('Đổi giá: xem trước không ghi gì — số SKU, khoảng giá cũ → mới, cảnh báo của plugin (hook), dòng mẫu; nhận tới 2000 sản phẩm', function () {
-    Hook::onFilter('vani.pricing.bulk.warnings', fn (array $warnings, int $variantId, ?int $listAmount, int $amount): array => $amount < 200_000 ? [...$warnings, 'Dưới giá vốn'] : $warnings);
+    Hook::onFilter('vani.pricing.bulk.warnings_batch', function (array $warnings, array $rows): array {
+        foreach ($rows as $index => $row) {
+            if ($row['amount'] < 200_000) {
+                $warnings[$index] = [...$warnings[$index] ?? [], 'Dưới giá vốn'];
+            }
+        }
+
+        return $warnings;
+    });
     $payload = ['ids' => [$this->product], 'mode' => 'percent_down', 'value' => 10, 'strike' => 1];
 
     $preview = $this->postJson('/admin/pricing/base-prices/bulk/preview', $payload)->assertOk();

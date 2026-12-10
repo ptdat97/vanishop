@@ -9,7 +9,6 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\Catalog\Contracts\Data\VariantOptionsText;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Extension\Contracts\Extensions;
-use Modules\Extension\Facades\Hook;
 use Modules\Pricing\Contracts\BulkPriceMode;
 use Modules\Pricing\Contracts\Data\DiscountCap;
 use Modules\Pricing\Contracts\PriceRounding;
@@ -45,6 +44,7 @@ final class PriceListWorkspace
         private readonly Extensions $extensions,
         private readonly Settings $settings,
         private readonly PriceVariantSearch $search,
+        private readonly PluginPriceWarnings $pluginWarnings,
     ) {}
 
     /**
@@ -140,9 +140,13 @@ final class PriceListWorkspace
     {
         $prices = Price::query()->where('price_list_id', $list->id)->where('min_qty', 1)->pluck('amount', 'variant_id')->map(fn (mixed $amount): int => (int) $amount)->all();
         $base = $this->listAmounts(array_keys($prices), $list);
-        $warnings = [];
+        $items = [];
         foreach ($prices as $variantId => $amount) {
-            foreach ($this->rowWarnings($list, $base[$variantId] ?? null, $amount, (int) $variantId) as $warning) {
+            $items[(int) $variantId] = ['variant_id' => (int) $variantId, 'list_amount' => $base[$variantId] ?? null, 'amount' => $amount];
+        }
+        $warnings = [];
+        foreach ($this->warningsFor($list, $items) as $labels) {
+            foreach ($labels as $warning) {
                 $warnings[$warning] = ($warnings[$warning] ?? 0) + 1;
             }
         }
@@ -307,17 +311,23 @@ final class PriceListWorkspace
         $found = $this->variants->find($variantIds);
         $prices = Price::query()->where('price_list_id', $list->id)->where('min_qty', 1)->whereIn('variant_id', $variantIds)->get()->keyBy('variant_id');
         $base = $this->listAmounts($variantIds, $list);
+        $amounts = [];
+        foreach ($variantIds as $index => $id) {
+            $amount = $prices->get($id)?->amount;
+            $amounts[$index] = ['variant_id' => $id, 'list_amount' => $base[$id] ?? null, 'amount' => $amount === null ? null : (int) $amount];
+        }
+        $warnings = $this->warningsFor($list, $amounts);
         $rows = [];
-        foreach ($variantIds as $id) {
+        foreach ($variantIds as $index => $id) {
             $variant = $found[$id] ?? null;
             $price = $prices->get($id);
-            $amount = $price?->amount === null ? null : (int) $price->amount;
+            $amount = $amounts[$index]['amount'];
             $rows[] = [
                 'variant_id' => $id, 'product_code' => (string) $variant?->productCode, 'name' => (string) $variant?->productName, 'sku' => (string) $variant?->sku,
                 'variant_label' => $variant === null ? '' : VariantOptionsText::label($variant->options), 'status' => (string) $variant?->status,
                 'list_amount' => $base[$id] ?? null, 'amount' => $amount, 'compare_at_amount' => $price?->compare_at_amount === null ? null : (int) $price->compare_at_amount,
                 'percent' => $list->type === PriceListType::Base ? null : BulkPriceRule::discountPercent($base[$id] ?? null, $amount),
-                'warnings' => $this->rowWarnings($list, $base[$id] ?? null, $amount, $id),
+                'warnings' => $warnings[$index],
             ];
         }
 
@@ -342,6 +352,7 @@ final class PriceListWorkspace
         $current = Price::query()->where('price_list_id', $list->id)->where('min_qty', 1)->whereIn('variant_id', $variantIds)->pluck('amount', 'variant_id')->all();
         $fromPlugin = $mode === null ? [] : (array) $this->extensions->call($mode, fn (): array => $mode->compute($variantIds, $value, $base), [], 'pricing.bulk_mode');
         $rows = [];
+        $priced = [];
         foreach ($variantIds as $id) {
             $listAmount = $base[$id] ?? null;
             if ($mode !== null) {
@@ -356,31 +367,49 @@ final class PriceListWorkspace
             $rows[$id] = [
                 'list_amount' => $listAmount, 'current_amount' => isset($current[$id]) ? (int) $current[$id] : null, 'new_amount' => $new,
                 'percent' => BulkPriceRule::discountPercent($listAmount, $new),
-                'warnings' => $new === null ? [BulkPriceRule::WARN_NO_BASE] : $this->rowWarnings($list, $listAmount, $new, $id),
+                'warnings' => [BulkPriceRule::WARN_NO_BASE],
             ];
+            if ($new !== null) {
+                $priced[$id] = ['variant_id' => $id, 'list_amount' => $listAmount, 'amount' => $new];
+            }
+        }
+        foreach ($this->warningsFor($list, $priced) as $id => $warnings) {
+            $rows[$id]['warnings'] = $warnings;
         }
 
         return $rows;
     }
 
     /**
-     * @return list<string>
+     * Cảnh báo của Core theo dòng, rồi cảnh báo của plugin (EP v3 X4, vd. "Dưới giá vốn") — chỉ được thêm, cảnh báo của Core
+     * luôn giữ. Plugin nhận cả tập dòng một lượt (`PluginPriceWarnings`): tóm tắt cả bảng 3.000 SKU không gọi theo từng SKU.
+     *
+     * @template TKey of array-key
+     *
+     * @param  array<TKey, array{variant_id: int, list_amount: int|null, amount: int|null}>  $items
+     * @return array<TKey, list<string>>
      */
-    private function rowWarnings(PriceList $list, ?int $listAmount, ?int $amount, int $variantId = 0): array
+    private function warningsFor(PriceList $list, array $items): array
     {
-        if ($amount === null || $list->type === PriceListType::Base) {
-            $core = $amount === 0 ? [BulkPriceRule::WARN_ZERO] : [];
-        } else {
-            $core = BulkPriceRule::warnings($listAmount, $amount, $this->capBasisPoints());
+        $result = [];
+        $rows = [];
+        foreach ($items as $key => $item) {
+            $amount = $item['amount'];
+            if ($amount === null || $list->type === PriceListType::Base) {
+                $result[$key] = $amount === 0 ? [BulkPriceRule::WARN_ZERO] : [];
+            } else {
+                $result[$key] = BulkPriceRule::warnings($item['list_amount'], $amount, $this->capBasisPoints());
+            }
+            if ($amount !== null && $item['variant_id'] !== 0) {
+                $result[$key] = array_values(array_unique($result[$key]));
+                $rows[$key] = ['variant_id' => $item['variant_id'], 'list_amount' => $item['list_amount'], 'amount' => $amount, 'price_list' => $list->code];
+            }
         }
-        if ($amount === null || $variantId === 0) {
-            return $core;
+        foreach ($this->pluginWarnings->for($rows) as $key => $labels) {
+            $result[$key] = array_values(array_unique([...$result[$key], ...$labels]));
         }
-        // Cảnh báo của plugin (EP v3 X4, vd. "Dưới giá vốn"): chỉ được thêm — cảnh báo của Core luôn giữ. Gọi theo từng SKU
-        // (cả bảng 3.000 SKU khi tóm tắt) nên bỏ qua hẳn khi không plugin nào nghe.
-        $extra = Hook::hasListeners('vani.pricing.bulk.warnings') ? Hook::filter('vani.pricing.bulk.warnings', [], $variantId, $listAmount, $amount, $list->code) : [];
 
-        return array_values(array_unique([...$core, ...array_filter(is_array($extra) ? $extra : [], fn (mixed $warning): bool => is_string($warning) && $warning !== '')]));
+        return $result;
     }
 
     /**

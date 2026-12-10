@@ -160,7 +160,7 @@ Dispatch **sau commit**. Payload là DTO bất biến trong `Modules\<Ctx>\Event
 | `vani.fulfillment.before_push` | validate | không | Chặn đẩy vận đơn lên hãng / nhập mã tay; tham số `ShipmentData`. **Implemented** (0.4.60) |
 | `vani.returns.before_approve` | validate | có (transaction duyệt) | Chặn duyệt đổi trả (cả tự duyệt); tham số `ReturnView`. **Implemented** (0.4.60) |
 | `vani.payment.before_refund` | validate | không | Chặn hoàn tiền do nhân viên tạo; tham số `(PaymentView, Money, reason)`. **Implemented** (0.4.60) |
-| `vani.pricing.bulk.warnings` | filter | không | Cảnh báo thêm theo SKU ở trang làm việc bảng giá / xem trước (chỉ thêm, không chặn). **Implemented** (0.4.62, EP v3 X4) |
+| `vani.pricing.bulk.warnings_batch` | filter | không | Cảnh báo thêm theo SKU ở trang làm việc bảng giá, tóm tắt, xem trước, tổng quan giá (chỉ thêm, không chặn) — cả tập dòng một lượt, plugin đọc theo lô. **Implemented** (0.5.205, thay `vani.pricing.bulk.warnings` 0.4.62 theo từng SKU; EP v3 X4) |
 | `vani.pricing.unit_costs` | filter | không | Giá vốn đơn vị theo variant id (vd. `vani.cost-price`). Từ 0.5.71, đọc theo lô trong transaction tạo đơn để chụp vào dòng đơn. Trả số nguyên không âm, bỏ khoá của SKU chưa có giá vốn. |
 | `vani.integration.order_payload` | filter | không | Bổ sung payload canonical gửi đối tác; tham số `(payload, OrderData)`; chỉ được **thêm** khoá. **Implemented** (0.3) |
 | `vani.admin.dashboard.tasks` | slot | 0.3.101 | Ô "Việc cần làm" đầu trang tổng quan; trả `list<{key, label, count, url, tone?, hint?, order?}>`. **Implemented** (Ordering, Returns, Fulfillment, Payment, Inventory) |

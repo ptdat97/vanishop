@@ -9,7 +9,7 @@ require_once __DIR__.'/PricingTestHelpers.php';
 
 /*
 | Stabilization A5: tổng quan giá đang chạy ở trang Bảng giá — đợt đang chạy (sắp kết thúc), sắp bắt đầu, SKU đang bán chưa có
-| giá niêm yết, cảnh báo trên giá đang hiệu lực (hook vani.pricing.bulk.warnings, vd. giá vốn).
+| giá niêm yết, cảnh báo trên giá đang hiệu lực (hook vani.pricing.bulk.warnings_batch, vd. giá vốn).
 */
 
 beforeEach(function () {
@@ -39,7 +39,15 @@ it('SKU đang bán chưa có giá niêm yết: số lượng + mẫu có link s�
 });
 
 it('cảnh báo của plugin trên giá đang chạy (vd. dưới giá vốn) được đếm theo nhãn', function () {
-    Hook::onFilter('vani.pricing.bulk.warnings', fn (array $warnings, int $variantId, ?int $listAmount, int $amount): array => $amount < 200_000 ? [...$warnings, 'Dưới giá vốn'] : $warnings);
+    Hook::onFilter('vani.pricing.bulk.warnings_batch', function (array $warnings, array $rows): array {
+        foreach ($rows as $index => $row) {
+            if ($row['amount'] < 200_000) {
+                $warnings[$index] = [...$warnings[$index] ?? [], 'Dưới giá vốn'];
+            }
+        }
+
+        return $warnings;
+    });
     P::priceList(['code' => 'sale-a', 'type' => 'sale'], [$this->s->id => [150_000], $this->m->id => [250_000]]);
 
     $warnings = ($this->overview)()['warnings'];

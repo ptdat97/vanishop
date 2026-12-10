@@ -6,7 +6,6 @@ namespace Modules\Pricing\Application;
 
 use Illuminate\Contracts\Database\Query\Builder;
 use Modules\Catalog\Contracts\VariantDirectory;
-use Modules\Extension\Facades\Hook;
 use Modules\Pricing\Domain\PriceListType;
 use Modules\Pricing\Persistence\Models\Price;
 use Modules\Pricing\Persistence\Models\PriceList;
@@ -15,7 +14,7 @@ use Modules\Shared\Support\StoreClock;
 /**
  * Tổng quan giá đang chạy ở đầu trang Bảng giá (stabilization A5): đợt sale/thành viên đang chạy (sắp kết thúc), sắp bắt đầu;
  * SKU đang bán chưa có giá niêm yết; cảnh báo trên giá đang hiệu lực của các đợt đang chạy (vd. "Dưới giá vốn" của
- * `vani.cost-price`, qua hook `vani.pricing.bulk.warnings`) — kiểm tối đa WARNING_CHECK_LIMIT giá.
+ * `vani.cost-price`, qua hook `vani.pricing.bulk.warnings_batch`, một lượt cho cả tập) — kiểm tối đa WARNING_CHECK_LIMIT giá.
  */
 final class PriceOverview
 {
@@ -27,7 +26,11 @@ final class PriceOverview
 
     private const int SAMPLES = 10;
 
-    public function __construct(private readonly VariantDirectory $variants, private readonly PriceVariantSearch $search) {}
+    public function __construct(
+        private readonly VariantDirectory $variants,
+        private readonly PriceVariantSearch $search,
+        private readonly PluginPriceWarnings $pluginWarnings,
+    ) {}
 
     /**
      * @return array{
@@ -85,11 +88,14 @@ final class PriceOverview
         $prices = $prices->take(self::WARNING_CHECK_LIMIT);
         $labels = [];
         $hits = [];
-        foreach ($prices as $price) {
-            $list = $byId->get($price->price_list_id);
-            foreach (array_unique(array_map('strval', (array) Hook::filter('vani.pricing.bulk.warnings', [], (int) $price->variant_id, null, (int) $price->amount, (string) $list?->code))) as $label) {
+        $rows = $prices->values()->map(fn (Price $price): array => [
+            'variant_id' => (int) $price->variant_id, 'list_amount' => null, 'amount' => (int) $price->amount, 'price_list' => (string) $byId->get($price->price_list_id)?->code,
+        ])->all();
+        foreach ($this->pluginWarnings->for($rows) as $index => $found) {
+            $price = $prices->values()[$index];
+            foreach ($found as $label) {
                 $labels[$label] = ($labels[$label] ?? 0) + 1;
-                $hits[] = ['variant_id' => (int) $price->variant_id, 'list' => (string) $list?->name, 'label' => $label];
+                $hits[] = ['variant_id' => (int) $price->variant_id, 'list' => (string) $byId->get($price->price_list_id)?->name, 'label' => $label];
             }
         }
         $hits = array_slice($hits, 0, self::SAMPLES);

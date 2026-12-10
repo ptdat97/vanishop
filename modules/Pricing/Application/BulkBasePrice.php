@@ -6,7 +6,6 @@ namespace Modules\Pricing\Application;
 
 use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Contracts\VariantDirectory;
-use Modules\Extension\Facades\Hook;
 use Modules\Pricing\Persistence\Models\Price;
 use Modules\Pricing\Persistence\Models\PriceList;
 
@@ -24,6 +23,7 @@ final class BulkBasePrice
     public function __construct(
         private readonly PriceListService $lists,
         private readonly VariantDirectory $variants,
+        private readonly PluginPriceWarnings $pluginWarnings,
     ) {}
 
     public function baseList(): PriceList
@@ -45,7 +45,7 @@ final class BulkBasePrice
     }
 
     /**
-     * Xem trước (A5): chưa ghi gì — số SKU đổi, khoảng giá cũ/mới, cảnh báo (giá vốn… qua hook `vani.pricing.bulk.warnings`),
+     * Xem trước (A5): chưa ghi gì — số SKU đổi, khoảng giá cũ/mới, cảnh báo (giá vốn… qua hook `vani.pricing.bulk.warnings_batch`),
      * vài dòng mẫu. Cùng phép tính với `apply`.
      *
      * @param  list<int>  $productIds
@@ -56,9 +56,9 @@ final class BulkBasePrice
         $plan = $this->plan($productIds, $mode, $value, $strike);
         $found = $this->variants->find(array_column($plan['rows'], 'variant_id'));
         $warnings = [];
-        foreach ($plan['rows'] as $row) {
-            $labels = (array) Hook::filter('vani.pricing.bulk.warnings', [], $row['variant_id'], $row['old'], $row['amount'], 'base');
-            foreach (array_unique(array_map('strval', $labels)) as $label) {
+        $rows = array_map(fn (array $row): array => ['variant_id' => $row['variant_id'], 'list_amount' => $row['old'], 'amount' => $row['amount'], 'price_list' => 'base'], $plan['rows']);
+        foreach ($this->pluginWarnings->for($rows) as $labels) {
+            foreach ($labels as $label) {
                 $warnings[$label] = ($warnings[$label] ?? 0) + 1;
             }
         }

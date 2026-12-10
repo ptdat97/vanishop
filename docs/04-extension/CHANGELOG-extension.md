@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.205 — 2026-12-10 · Extension API 1.98.0
+
+Cảnh báo giá của plugin theo lô ([rà soát hiệu năng đợt 5](../../.ai/plans/2026-12-10-core-optimize.md), Owner duyệt 2026-12-10). Phá vỡ.
+
+- **Mới `vani.pricing.bulk.warnings_batch`** (filter, thay `vani.pricing.bulk.warnings`): `fn (array $warnings, array $rows): array` — `rows` là `list<array{variant_id: int, list_amount: int|null, amount: int, price_list: string}>` cả tập dòng một lượt, trả chỉ số dòng → `list<string>` nhãn (chỉ thêm; dòng không cảnh báo bỏ qua). Core gọi một lần cho trang làm việc bảng giá, tóm tắt bảng giá, xem trước "Áp giá…", xem trước đổi giá niêm yết và tổng quan giá. Trước đây hook gọi theo từng SKU nên plugin đọc dữ liệu theo từng SKU: với `vani.cost-price`, trang Bảng giá 16 + 1 truy vấn mỗi giá đang chạy (tới 500), tóm tắt bảng giá mỗi SKU một truy vấn (tới vài nghìn); nay một truy vấn.
+- **Bỏ `vani.pricing.bulk.warnings`** (theo từng SKU). Nhãn không phải chuỗi hoặc rỗng bị bỏ (trước đây tổng quan giá và xem trước đổi giá niêm yết ép thành chuỗi).
+
+**Plugin cần cập nhật:** plugin nghe `vani.pricing.bulk.warnings` chuyển sang `vani.pricing.bulk.warnings_batch`. Trong repo: `vani.cost-price` 1.2.0 (cùng commit).
+
 ## 0.5.204 — 2026-12-10 · Extension API 1.97.0
 
 Hai điểm mở rộng còn thiếu khi làm `vani.loyalty` — [đặc tả §9](../05-plugin/specs/loyalty.md#9-sửa-core-owner-duyệt-2026-12-10--commit-riêng-trước-plugin), Owner duyệt 2026-12-10. Chỉ thêm.

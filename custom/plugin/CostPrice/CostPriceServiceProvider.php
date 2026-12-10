@@ -19,7 +19,7 @@ use Plugin\CostPrice\Infrastructure\CostPriceUsage;
 use Plugin\CostPrice\Infrastructure\NineThousandRounding;
 
 /**
- * Giá vốn (EP v3 X4 — tham chiếu cho `BulkPriceMode`, `PriceRounding`, hook `vani.pricing.bulk.warnings`; dùng thêm cột +
+ * Giá vốn (EP v3 X4 — tham chiếu cho `BulkPriceMode`, `PriceRounding`, hook `vani.pricing.bulk.warnings_batch`; dùng thêm cột +
  * công cụ tải file của X1 trên trang làm việc bảng giá).
  */
 final class CostPriceServiceProvider extends PluginServiceProvider
@@ -40,10 +40,17 @@ final class CostPriceServiceProvider extends PluginServiceProvider
         $this->contribute(VariantUsage::TAG, CostPriceUsage::class);
         $costs = fn (): CostPrices => $this->app->make(CostPrices::class);
 
-        $this->onFilter('vani.pricing.bulk.warnings', function (array $warnings, int $variantId, ?int $listAmount, int $amount) use ($costs): array {
-            $cost = $costs()->of([$variantId])[$variantId] ?? null;
+        // Cả tập dòng một lượt (trang làm việc, tóm tắt, xem trước, tổng quan giá): giá vốn đọc một truy vấn.
+        $this->onFilter('vani.pricing.bulk.warnings_batch', function (array $warnings, array $rows) use ($costs): array {
+            $known = $costs()->of(array_values(array_unique(array_map(fn (array $row): int => (int) $row['variant_id'], $rows))));
+            foreach ($rows as $index => $row) {
+                $cost = $known[(int) $row['variant_id']] ?? null;
+                if ($cost !== null && (int) $row['amount'] < $cost) {
+                    $warnings[$index] = [...$warnings[$index] ?? [], __('vani-cost-price::texts.cost_price_service_provider.below_cost')];
+                }
+            }
 
-            return $cost !== null && $amount < $cost ? [...$warnings, __('vani-cost-price::texts.cost_price_service_provider.below_cost')] : $warnings;
+            return $warnings;
         });
         // Báo cáo lợi nhuận gộp (vani.reports, A10): giá vốn đơn vị theo SKU, một truy vấn cho cả tập.
         $this->onFilter('vani.pricing.unit_costs', fn (array $known, array $variantIds): array => $known + $costs()->of(array_values(array_map('intval', $variantIds))));
