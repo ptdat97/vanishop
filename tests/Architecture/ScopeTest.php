@@ -23,7 +23,7 @@ it('hạng mục ngoài phạm vi (ADR-033) không xuất hiện trong docs/ và
         $absolute = "{$root}/{$path}";
         $files = is_file($absolute) ? [new SplFileInfo($absolute)] : (is_dir($absolute) ? new RecursiveIteratorIterator(new RecursiveDirectoryIterator($absolute, FilesystemIterator::SKIP_DOTS)) : []);
         foreach ($files as $file) {
-            $relative = substr($file->getPathname(), strlen($root) + 1);
+            $relative = str_replace('\\', '/', substr($file->getPathname(), strlen($root) + 1));
             if (! in_array($file->getExtension(), $extensions, true) || in_array($relative, $allowed, true) || str_contains($relative, 'node_modules/')) {
                 continue;
             }
