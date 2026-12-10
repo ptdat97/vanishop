@@ -143,6 +143,37 @@ return [
         'ward_code' => 'Ward code',
         'which_vat' => 'Of which VAT',
     ],
+    'pricing_trace' => [
+        'title' => 'Why this price',
+        'price_list' => 'Price list',
+        'priority' => 'Priority',
+        'price' => 'Price',
+        'result' => 'Result',
+        'reason' => [
+            'only_price' => 'Price from list :list — the only list with a price for this SKU.',
+            'lowest_price' => 'Price from list :list — the lowest among the lists this customer qualifies for.',
+            'priority_tiebreak' => 'Price from list :list — several lists share the lowest price; the higher priority wins.',
+            'order_tiebreak' => 'Price from list :list — same price and priority; the list created first wins.',
+            'strategy' => 'Price chosen by pricing strategy :list.',
+        ],
+        'outcome' => [
+            'selected' => 'Selected',
+            'higher_price' => 'Higher price',
+            'lower_priority' => 'Lower priority',
+            'later_list' => 'Created later',
+        ],
+        'excluded' => [
+            'outside_schedule' => 'List :list skipped: outside its active hours.',
+            'quota_exhausted' => 'List :list skipped: price quota used up or the customer reached their limit.',
+        ],
+        'adjusted' => [
+            'plugin' => 'A plugin changed the price (price before the change: :amount).',
+            'plugin_capped' => 'A plugin lowered the price past the store\'s maximum discount; it was capped (price before the change: :amount).',
+        ],
+        'guard' => 'The line discount was limited from :requested to :allowed (store maximum discount).',
+        'capped' => 'Proposed :requested off, only :applied applied because of the store maximum discount.',
+        'displaced' => 'This code gives a larger discount, so it replaced: :promotions.',
+    ],
     'status_tones' => [
         'new_customer' => 'New customer',
         'returned_sender_returned_sender_times' => 'Returned to sender :returned_to_sender times',

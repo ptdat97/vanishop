@@ -84,7 +84,10 @@ final class PromotionCalculator implements TotalsCalculator
                 code: $applied->voucherCode,
                 label: $applied->name,
                 amount: $applied->total->negate(),
-                meta: ['promotion_id' => $applied->promotionId, 'voucher_id' => $applied->voucherId] + ($shipping ? ['target' => 'shipping'] : []),
+                meta: ['promotion_id' => $applied->promotionId, 'voucher_id' => $applied->voucherId] + ($shipping ? ['target' => 'shipping'] : [])
+                    // Decision trace (0.5.198): số đề xuất trước khi kẹp trần giảm, khuyến mãi bị mã này thay thế.
+                    + ($applied->requested !== null ? ['requested_amount' => $applied->requested->amount] : [])
+                    + ($applied->displaced !== [] ? ['displaced' => $applied->displaced] : []),
             ));
         }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Checkout\Contracts\Data;
 
+use Modules\Pricing\Contracts\Data\PriceDecision;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Domain\Weight\Weight;
 
@@ -36,6 +37,10 @@ final readonly class TotalsLine
         public ?string $priceListCode = null,
         /** Khối lượng một sản phẩm (gram, 0.3.73) — phí ship theo khối lượng; null = chưa nhập. */
         public ?int $weightGram = null,
+        /** Vì sao có giá bán này (0.5.198), chụp vào dòng đơn. */
+        public ?PriceDecision $priceDecision = null,
+        /** Giảm giá dòng trước khi chốt chặn (guard 790) cắt; null = không bị cắt (0.5.198, decision trace). */
+        public ?Money $requestedDiscount = null,
     ) {}
 
     /**
@@ -51,15 +56,30 @@ final readonly class TotalsLine
         return $this->subtotal->subtract($this->discount);
     }
 
+    /**
+     * Giảm giá mới của dòng; xoá dấu "đã bị chốt chặn cắt" (bước sau tính lại từ đầu).
+     */
     public function withDiscount(Money $discount): self
     {
         return new self($this->key, $this->variantId, $this->brandId, $this->productId, $this->sku, $this->name, $this->variantOptions,
-            $this->imageUrl, $this->quantity, $this->unitPrice, $this->compareAt, $this->subtotal, $discount, $this->taxRateBp, $this->tax, $this->brandName, $this->options, $this->priceListCode, $this->weightGram);
+            $this->imageUrl, $this->quantity, $this->unitPrice, $this->compareAt, $this->subtotal, $discount, $this->taxRateBp, $this->tax, $this->brandName, $this->options, $this->priceListCode, $this->weightGram,
+            $this->priceDecision);
+    }
+
+    /**
+     * Chốt chặn cắt giảm giá về `$allowed`, giữ lại số đã đề xuất để giải thích (decision trace).
+     */
+    public function withClampedDiscount(Money $allowed): self
+    {
+        return new self($this->key, $this->variantId, $this->brandId, $this->productId, $this->sku, $this->name, $this->variantOptions,
+            $this->imageUrl, $this->quantity, $this->unitPrice, $this->compareAt, $this->subtotal, $allowed, $this->taxRateBp, $this->tax, $this->brandName, $this->options, $this->priceListCode, $this->weightGram,
+            $this->priceDecision, $this->requestedDiscount ?? $this->discount);
     }
 
     public function withTax(int $rateBp, Money $tax): self
     {
         return new self($this->key, $this->variantId, $this->brandId, $this->productId, $this->sku, $this->name, $this->variantOptions,
-            $this->imageUrl, $this->quantity, $this->unitPrice, $this->compareAt, $this->subtotal, $this->discount, $rateBp, $tax, $this->brandName, $this->options, $this->priceListCode, $this->weightGram);
+            $this->imageUrl, $this->quantity, $this->unitPrice, $this->compareAt, $this->subtotal, $this->discount, $rateBp, $tax, $this->brandName, $this->options, $this->priceListCode, $this->weightGram,
+            $this->priceDecision, $this->requestedDiscount);
     }
 }

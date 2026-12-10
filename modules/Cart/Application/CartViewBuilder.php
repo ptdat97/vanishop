@@ -104,6 +104,7 @@ final class CartViewBuilder
                 options: (array) ($line->meta['options'] ?? []),
                 priceListCode: $price?->priceListCode,
                 selected: $line->selected && ! in_array(CartLineView::ISSUE_UNAVAILABLE, $issues, true),
+                priceDecision: $price?->decision,
             );
         }
 
@@ -150,6 +151,7 @@ final class CartViewBuilder
                 options: $line->options,
                 priceListCode: $line->priceListCode,
                 selected: $line->selected,
+                priceDecision: $line->priceDecision,
             );
         }, $lines);
 

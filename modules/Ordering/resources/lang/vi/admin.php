@@ -143,6 +143,37 @@ return [
         'ward_code' => 'Mã phường/xã',
         'which_vat' => 'Trong đó VAT',
     ],
+    'pricing_trace' => [
+        'title' => 'Vì sao ra giá này',
+        'price_list' => 'Bảng giá',
+        'priority' => 'Ưu tiên',
+        'price' => 'Giá',
+        'result' => 'Kết quả',
+        'reason' => [
+            'only_price' => 'Giá theo bảng :list — bảng duy nhất có giá cho SKU này.',
+            'lowest_price' => 'Giá theo bảng :list — thấp nhất trong các bảng giá khách được hưởng.',
+            'priority_tiebreak' => 'Giá theo bảng :list — nhiều bảng cùng giá thấp nhất, bảng ưu tiên cao hơn thắng.',
+            'order_tiebreak' => 'Giá theo bảng :list — cùng giá và cùng ưu tiên, bảng tạo trước thắng.',
+            'strategy' => 'Giá do cách tính giá :list chọn.',
+        ],
+        'outcome' => [
+            'selected' => 'Được chọn',
+            'higher_price' => 'Đắt hơn',
+            'lower_priority' => 'Ưu tiên thấp hơn',
+            'later_list' => 'Tạo sau',
+        ],
+        'excluded' => [
+            'outside_schedule' => 'Bảng :list không xét: ngoài khung giờ áp dụng.',
+            'quota_exhausted' => 'Bảng :list không xét: hết suất giá hoặc khách đã dùng hết lượt.',
+        ],
+        'adjusted' => [
+            'plugin' => 'Plugin đã đổi giá (giá trước khi đổi: :amount).',
+            'plugin_capped' => 'Plugin đổi giá vượt mức giảm tối đa của cửa hàng, đã kẹp lại (giá trước khi đổi: :amount).',
+        ],
+        'guard' => 'Giảm giá của dòng bị giới hạn từ :requested xuống :allowed (mức giảm tối đa của cửa hàng).',
+        'capped' => 'Đề xuất giảm :requested, chỉ áp :applied vì mức giảm tối đa của cửa hàng.',
+        'displaced' => 'Mã này giảm nhiều hơn nên thay thế: :promotions.',
+    ],
     'status_tones' => [
         'new_customer' => 'Khách mới',
         'returned_sender_returned_sender_times' => 'Từng hoàn hàng :returned_to_sender lần',

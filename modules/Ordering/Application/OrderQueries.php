@@ -257,7 +257,7 @@ final class OrderQueries
             cancellableByCustomer: OrderPolicy::customerCanCancel($order->order_status, (string) $order->fulfillment_status),
             lockVersion: $order->lock_version,
             source: (string) $order->source,
-            pricing: (new PriceBreakdownCalculator)->for($order)->toArray(),
+            pricing: (new PriceBreakdownCalculator)->for($order)->toArray(withTrace: true),
             receipt: OrderReceipt::of($order),
             fees: $order->fees->map(fn (OrderFee $fee): array => [
                 'code' => $fee->code, 'label' => $fee->label, 'source' => $fee->source, 'amount' => $fee->amount, 'tax_amount' => $fee->tax_amount,

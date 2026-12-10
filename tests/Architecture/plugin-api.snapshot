@@ -1,4 +1,4 @@
-Extension API 1.91.0
+Extension API 1.92.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -633,8 +633,9 @@ class Modules\Ordering\Contracts\Data\PlacedOrder
   __construct(int $id, string $publicId, string $number, string $orderStatus, string $paymentStatus, int $totalAmount, string $currencyCode, string $accessToken = '')
 class Modules\Ordering\Contracts\Data\PriceBreakdown
   __construct(int $listAmount, int $markdown, int $subtotal, int $promotionDiscount, int $voucherDiscount, int $otherDiscount, int $shipping, int $taxIncluded, int $total, array $promotions, array $priceLists, int $fees = 0, array $feeLines = array (
+), array $lineTraces = array (
 ))
-  toArray(): array
+  toArray(bool $withTrace = false): array
 class Modules\Ordering\Contracts\Data\RiskSignal [experimental]
   const LEVELS = array (
   0 => 'low',
@@ -897,6 +898,26 @@ class Modules\Pricing\Contracts\Data\ManagedPriceList
   const TYPE_SALE = 'sale'
   const TYPE_MEMBER = 'member'
   __construct(string $name, string $type, bool $active, array $prices, int $priority = 10, ?int $customerGroupId = NULL, ?int $startsAt = NULL, ?int $endsAt = NULL, ?string $editRoute = NULL, ?Modules\Shared\Domain\Schedule\WeeklySchedule $recurrence = NULL, ?array $quotas = NULL)
+class Modules\Pricing\Contracts\Data\PriceDecision
+  const REASON_ONLY_PRICE = 'only_price'
+  const REASON_LOWEST_PRICE = 'lowest_price'
+  const REASON_PRIORITY_TIEBREAK = 'priority_tiebreak'
+  const REASON_ORDER_TIEBREAK = 'order_tiebreak'
+  const REASON_STRATEGY = 'strategy'
+  const OUTCOME_SELECTED = 'selected'
+  const OUTCOME_HIGHER_PRICE = 'higher_price'
+  const OUTCOME_LOWER_PRIORITY = 'lower_priority'
+  const OUTCOME_LATER_LIST = 'later_list'
+  const EXCLUDED_OUTSIDE_SCHEDULE = 'outside_schedule'
+  const EXCLUDED_QUOTA_EXHAUSTED = 'quota_exhausted'
+  const ADJUSTED_BY_PLUGIN = 'plugin'
+  const ADJUSTED_BY_PLUGIN_CAPPED = 'plugin_capped'
+  __construct(string $strategy, string $reason, array $candidates = array (
+), array $excluded = array (
+), ?array $adjustment = NULL)
+  withAdjustment(string $by, int $originalAmount, ?int $originalCompareAt): self
+  toArray(): array
+  static fromArray(array $data): self
 class Modules\Pricing\Contracts\Data\PriceQuotaRule
   const SCOPE_LIST = 'list'
   const SCOPE_PRODUCT = 'product'
@@ -908,7 +929,8 @@ class Modules\Pricing\Contracts\Data\PriceQuotaStatus
 class Modules\Pricing\Contracts\Data\PricingContext
   __construct(int $now, ?int $customerGroupId = NULL, ?int $customerId = NULL)
 class Modules\Pricing\Contracts\Data\ResolvedPrice
-  __construct(int $variantId, Modules\Shared\Domain\Money\Money $amount, ?Modules\Shared\Domain\Money\Money $compareAt, ?int $discountPercent, string $priceListCode)
+  __construct(int $variantId, Modules\Shared\Domain\Money\Money $amount, ?Modules\Shared\Domain\Money\Money $compareAt, ?int $discountPercent, string $priceListCode, ?Modules\Pricing\Contracts\Data\PriceDecision $decision = NULL)
+  withDecision(Modules\Pricing\Contracts\Data\PriceDecision $decision): self
 interface Modules\Pricing\Contracts\ListPriceReader
   forVariants(array $variantIds): array
   listId(): ?int

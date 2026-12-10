@@ -116,13 +116,14 @@ final class PromotionEvaluator implements PromotionEngine
 
             $shippingDiscount = null;
             $lineDiscounts = [];
+            $proposedTotal = 0;
             if ($action instanceof ShippingPromotionAction && $shippingRemaining !== null) {
                 $proposal = $action->applyToShipping($context, $shippingRemaining, $config['action_config']);
                 $shippingDiscount = $proposal->currency->equals($shippingRemaining->currency)
                     ? Money::of(max(0, min($proposal->amount, $shippingRemaining->amount)), $context->currencyCode)
                     : Money::zero($context->currencyCode);
             } else {
-                $lineDiscounts = $this->lineDiscounts($action, $eligibility, $context, $config['action_config'], $subtotals, $references, $discounted);
+                $lineDiscounts = $this->lineDiscounts($action, $eligibility, $context, $config['action_config'], $subtotals, $references, $discounted, $proposedTotal);
             }
             $total = $shippingDiscount ?? Money::of(array_sum(array_map(fn (Money $money): int => $money->amount, $lineDiscounts)), $context->currencyCode);
 
@@ -142,6 +143,7 @@ final class PromotionEvaluator implements PromotionEngine
                 $promotion->id, $voucher?->id, $voucher?->code, $promotion->name, $lineDiscounts, $total,
                 $action instanceof ContextualPromotionAction || $action instanceof OrderPromotionAction ? $config : null,
                 $shippingDiscount,
+                $shippingDiscount === null && $proposedTotal > $total->amount ? Money::of($proposedTotal, $context->currencyCode) : null,
             );
             $appliedHere++;
 
@@ -159,7 +161,10 @@ final class PromotionEvaluator implements PromotionEngine
                     $blocked[$displaced->promotionId] = $candidates->firstWhere('id', $displaced->promotionId);
                 }
                 unset($blocked[$best->promotionId]);
-                $applied = [$best];
+                $applied = [$best->withDisplaced(array_map(
+                    fn (AppliedPromotion $displaced): array => ['promotion_id' => $displaced->promotionId, 'name' => $displaced->name, 'amount' => $displaced->total->amount],
+                    $applied,
+                ))];
             }
         }
 
@@ -502,7 +507,8 @@ final class PromotionEvaluator implements PromotionEngine
             if ($eligibility === null || $eligibility->isEmpty()) {
                 continue;
             }
-            $lineDiscounts = $this->lineDiscounts($action, $eligibility, $context, $config['action_config'], $subtotals, $references, $none);
+            $proposedTotal = 0;
+            $lineDiscounts = $this->lineDiscounts($action, $eligibility, $context, $config['action_config'], $subtotals, $references, $none, $proposedTotal);
             $total = array_sum(array_map(fn (Money $money): int => $money->amount, $lineDiscounts));
             if ($total <= max($toBeat, $best?->total->amount ?? 0)
                 || ($promotion->budget_amount !== null && $promotion->budget_used_amount + $total > $promotion->budget_amount)) {
@@ -511,6 +517,7 @@ final class PromotionEvaluator implements PromotionEngine
             $best = new AppliedPromotion(
                 $promotion->id, $voucher->id, $voucher->code, $promotion->name, $lineDiscounts, Money::of($total, $context->currencyCode),
                 $action instanceof ContextualPromotionAction || $action instanceof OrderPromotionAction ? $config : null,
+                requested: $proposedTotal > $total ? Money::of($proposedTotal, $context->currencyCode) : null,
             );
         }
 
@@ -563,9 +570,10 @@ final class PromotionEvaluator implements PromotionEngine
      * @param  array<int, Money>  $subtotals
      * @param  array<int, Money>  $references
      * @param  array<int, Money>  $discounted
+     * @param  int  $proposedTotal  (ra) tổng action đề xuất trước khi kẹp theo trần giảm — cho decision trace
      * @return array<int, Money>
      */
-    private function lineDiscounts(PromotionAction $action, Eligibility $eligibility, PromotionContext $context, array $config, array $subtotals, array $references, array $discounted): array
+    private function lineDiscounts(PromotionAction $action, Eligibility $eligibility, PromotionContext $context, array $config, array $subtotals, array $references, array $discounted, int &$proposedTotal = 0): array
     {
         $remaining = [];
         $keys = $action instanceof OrderPromotionAction ? array_keys($subtotals) : $eligibility->keys;
@@ -574,6 +582,7 @@ final class PromotionEvaluator implements PromotionEngine
         }
 
         $proposed = array_intersect_key($this->propose($action, $context, $remaining, $config), $remaining);
+        $proposedTotal = array_sum(array_map(fn (Money $amount): int => $amount->amount, $proposed));
         $discounts = DiscountMath::capToFloor($proposed, $subtotals, $discounted, $this->maxDiscountBasisPoints, $references);
 
         if ($action instanceof OrderPromotionAction) {

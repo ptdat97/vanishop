@@ -1,5 +1,6 @@
 <?php
 
+use Modules\Pricing\Contracts\Data\PriceDecision;
 use Modules\Pricing\Domain\PriceCandidate;
 use Modules\Pricing\Domain\PriceListType;
 use Modules\Pricing\Domain\PriceSelection;
@@ -74,3 +75,24 @@ it('không hiển thị giảm giá khi chỉ có một bảng sale cao hơn gi�
 it('bỏ qua compare_at không hợp lệ (nhỏ hơn hoặc bằng giá bán)', function () {
     expect(PriceSelection::choose([candidate(1, PriceListType::Base, 0, 500_000, 500_000)])->compareAt)->toBeNull();
 });
+
+it('decision trace: lý do thắng và kết quả từng mức theo hạng', function (array $candidates, string $reason, array $outcomes) {
+    $selected = PriceSelection::choose($candidates);
+
+    expect($selected->reason)->toBe($reason)
+        ->and(array_column($selected->candidates, 'outcome', 'price_list_code'))->toBe($outcomes);
+})->with([
+    'một bảng' => [[candidate(1, PriceListType::Base, 0, 500_000)], PriceDecision::REASON_ONLY_PRICE, ['L1' => 'selected']],
+    'giá thấp nhất' => [
+        [candidate(1, PriceListType::Base, 0, 500_000), candidate(2, PriceListType::Sale, 10, 300_000), candidate(3, PriceListType::Member, 20, 450_000)],
+        PriceDecision::REASON_LOWEST_PRICE, ['L2' => 'selected', 'L3' => 'higher_price', 'L1' => 'higher_price'],
+    ],
+    'cùng giá, ưu tiên' => [
+        [candidate(2, PriceListType::Sale, 5, 420_000), candidate(3, PriceListType::Member, 20, 420_000), candidate(1, PriceListType::Base, 0, 590_000)],
+        PriceDecision::REASON_PRIORITY_TIEBREAK, ['L3' => 'selected', 'L2' => 'lower_priority', 'L1' => 'higher_price'],
+    ],
+    'cùng giá, cùng ưu tiên' => [
+        [candidate(4, PriceListType::Sale, 20, 420_000), candidate(2, PriceListType::Member, 20, 420_000)],
+        PriceDecision::REASON_ORDER_TIEBREAK, ['L2' => 'selected', 'L4' => 'later_list'],
+    ],
+]);

@@ -1,4 +1,4 @@
-Storefront API v1 — VaniShop 0.5.197
+Storefront API v1 — VaniShop 0.5.198
 GET /address/provinces security[]
   200
     $: object

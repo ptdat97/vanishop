@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Cart\Contracts\Data;
 
 use Modules\Catalog\Contracts\Data\SellableVariant;
+use Modules\Pricing\Contracts\Data\PriceDecision;
 use Modules\Shared\Domain\Money\Money;
 
 /**
@@ -38,6 +39,8 @@ final readonly class CartLineView
         public ?string $priceListCode = null,
         /** Chọn để thanh toán (0.3.64); dòng `unavailable` luôn false. */
         public bool $selected = true,
+        /** Vì sao có giá bán này (0.5.198) — đi tiếp vào totals pipeline và dòng đơn. */
+        public ?PriceDecision $priceDecision = null,
     ) {}
 
     public function blocksCheckout(): bool

@@ -9,6 +9,37 @@ return [
     'bulk_base_price' => [
         'list_price' => 'List price',
     ],
+    'explain' => [
+        'sku_not_found' => 'SKU :sku does not exist.',
+        'no_price' => 'SKU :sku has no price in any active price list.',
+        'price' => 'SKU :sku: selling price :amount, compare-at price :compare_at.',
+        'price_list' => 'Price list',
+        'type' => 'Type',
+        'priority' => 'Priority',
+        'amount' => 'Price',
+        'result' => 'Result',
+        'reason' => [
+            'only_price' => 'Reason: list :list is the only list with a price.',
+            'lowest_price' => 'Reason: list :list has the lowest price among the lists the customer qualifies for.',
+            'priority_tiebreak' => 'Reason: several lists share the lowest price; list :list has the higher priority.',
+            'order_tiebreak' => 'Reason: same price and priority; list :list was created first.',
+            'strategy' => 'Reason: chosen by pricing strategy :strategy (no detailed explanation).',
+        ],
+        'outcome' => [
+            'selected' => 'Selected',
+            'higher_price' => 'Higher price',
+            'lower_priority' => 'Lower priority',
+            'later_list' => 'Created later',
+        ],
+        'excluded' => [
+            'outside_schedule' => 'List :list skipped: outside its active hours.',
+            'quota_exhausted' => 'List :list skipped: price quota used up or the customer reached their limit.',
+        ],
+        'adjusted' => [
+            'plugin' => 'A plugin changed the price (before the change: :amount).',
+            'plugin_capped' => 'A plugin lowered the price past the maximum discount; it was capped (before the change: :amount).',
+        ],
+    ],
     'price_list_workspace' => [
         'list' => 'list',
         'list_2' => 'in the list',

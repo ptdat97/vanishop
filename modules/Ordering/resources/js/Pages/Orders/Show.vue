@@ -7,6 +7,7 @@ import ExtensionActions from '@admin/Components/Extensions/ExtensionActions.vue'
 import ExtensionTabs from '@admin/Components/Extensions/ExtensionTabs.vue';
 import FormField from '@admin/Components/FormField.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
+import PricingTrace from '../../Components/PricingTrace.vue';
 import Select from '@admin/Components/Select.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { toast } from '@admin/toast';
@@ -202,11 +203,14 @@ const props = defineProps<{
                 code: string | null;
                 voucher: boolean;
                 amount: number;
+                requested_amount?: number | null;
+                displaced?: Array<{ promotion_id: number; name: string; amount: number }>;
             }>;
             price_lists: Array<{
                 code: string;
                 markdown: number;
             }>;
+            line_traces: InstanceType<typeof PricingTrace>['$props']['lines'];
         };
         events: OrderEvent[];
         lockVersion: number;
@@ -1471,6 +1475,8 @@ function addNote(): void {
                         </dd>
                     </div>
                 </dl>
+
+                <PricingTrace :lines="order.pricing.line_traces ?? []" :promotions="order.pricing.promotions" />
 
                 <!-- Adjustments -->
                 <details v-if="order.adjustments.length"

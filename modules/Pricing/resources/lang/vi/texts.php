@@ -9,6 +9,37 @@ return [
     'bulk_base_price' => [
         'list_price' => 'Giá niêm yết',
     ],
+    'explain' => [
+        'sku_not_found' => 'Không có SKU :sku.',
+        'no_price' => 'SKU :sku chưa có giá trong bảng giá nào đang hiệu lực.',
+        'price' => 'SKU :sku: giá bán :amount, giá gốc :compare_at.',
+        'price_list' => 'Bảng giá',
+        'type' => 'Loại',
+        'priority' => 'Ưu tiên',
+        'amount' => 'Giá',
+        'result' => 'Kết quả',
+        'reason' => [
+            'only_price' => 'Lý do: bảng :list là bảng duy nhất có giá.',
+            'lowest_price' => 'Lý do: bảng :list có giá thấp nhất trong các bảng khách được hưởng.',
+            'priority_tiebreak' => 'Lý do: nhiều bảng cùng giá thấp nhất, bảng :list ưu tiên cao hơn.',
+            'order_tiebreak' => 'Lý do: cùng giá và cùng ưu tiên, bảng :list tạo trước.',
+            'strategy' => 'Lý do: do cách tính giá :strategy chọn (không có giải thích chi tiết).',
+        ],
+        'outcome' => [
+            'selected' => 'Được chọn',
+            'higher_price' => 'Đắt hơn',
+            'lower_priority' => 'Ưu tiên thấp hơn',
+            'later_list' => 'Tạo sau',
+        ],
+        'excluded' => [
+            'outside_schedule' => 'Bảng :list không xét: ngoài khung giờ áp dụng.',
+            'quota_exhausted' => 'Bảng :list không xét: hết suất giá hoặc khách đã dùng hết lượt.',
+        ],
+        'adjusted' => [
+            'plugin' => 'Plugin đã đổi giá (trước khi đổi: :amount).',
+            'plugin_capped' => 'Plugin đổi giá vượt mức giảm tối đa, đã kẹp lại (trước khi đổi: :amount).',
+        ],
+    ],
     'price_list_workspace' => [
         'list' => 'niêm yết ',
         'list_2' => 'trong bảng ',

@@ -24,5 +24,18 @@ final readonly class AppliedPromotion
         public Money $total,
         public ?array $recheckConfig = null,
         public ?Money $shippingDiscount = null,
+        /** Số khuyến mãi đề xuất trước khi kẹp theo trần giảm của cửa hàng; null = không bị kẹp (0.5.198, decision trace). */
+        public ?Money $requested = null,
+        /** @var list<array{promotion_id: int, name: string, amount: int}> khuyến mãi bị mã độc quyền này thay thế (0.5.191, trace 0.5.198) */
+        public array $displaced = [],
     ) {}
+
+    /**
+     * @param  list<array{promotion_id: int, name: string, amount: int}>  $displaced
+     */
+    public function withDisplaced(array $displaced): self
+    {
+        return new self($this->promotionId, $this->voucherId, $this->voucherCode, $this->name, $this->lineDiscounts, $this->total,
+            $this->recheckConfig, $this->shippingDiscount, $this->requested, $displaced);
+    }
 }

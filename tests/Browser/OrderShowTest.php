@@ -5,8 +5,11 @@ use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Ordering\Application\OrderStatusChanger;
 use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Ordering\Persistence\Models\Order;
+use Modules\Pricing\Contracts\Data\DiscountCap;
+use Modules\Pricing\Tests\Feature\PricingTestHelpers;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Tenancy\Contracts\Settings;
 
 require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
@@ -111,4 +114,28 @@ it('gắn nhãn, phân công và lọc đơn từ danh sách Admin', function ()
         ->assertNoJavaScriptErrors();
 
     expect($first->fresh()->assignee_id)->toBe($assignee->id);
+});
+
+it('khối "Vì sao ra giá này" (0.5.198): lý do chọn giá, bảng đã xét, khuyến mãi bị kẹp trần và bị thay thế', function () {
+    T::seed(fn () => app(Settings::class)->set('core', DiscountCap::SETTING, 30));
+    PricingTestHelpers::priceList(['code' => 'sale-he', 'type' => 'sale', 'priority' => 10], [$this->s->id => [240_000]]);
+    C::promotion(['name' => 'Tự động 10%', 'requires_voucher' => false]);
+    C::promotion(['name' => 'VIP 30%', 'stacking' => 'exclusive', 'action_config' => ['basis_points' => 3000]], ['VIP30' => null]);
+    $created = $this->postJson('/api/storefront/v1/carts')->assertCreated();
+    $cart = $created->json('data.id');
+    $headers = ['X-Vani-Cart-Token' => $created->json('meta.token')];
+    $this->postJson("/api/storefront/v1/carts/{$cart}/lines", ['variant_id' => $this->s->id, 'quantity' => 1], $headers)->assertOk();
+    $this->putJson("/api/storefront/v1/carts/{$cart}/vouchers", ['voucher_codes' => ['VIP30']], $headers)->assertOk();
+    // 240.000: VIP30 đề xuất 72.000, trần 30% còn 30.000 dưới giá niêm yết 300.000 → áp 30.000 (> tự động 24.000 → thay thế).
+    $this->postJson("/api/storefront/v1/checkout/{$cart}/orders", C::orderPayload(['expected_total' => 240_000]), [...$headers, 'Idempotency-Key' => "k-trace-{$cart}"])->assertCreated();
+    $order = Order::query()->withoutGlobalScopes()->sole();
+    $this->actingAs(T::staff(['admin.access', 'orders.view']), 'staff');
+
+    visit("/admin/orders/orders/{$order->id}")
+        ->click('[data-pricing-trace] summary')
+        ->assertSeeIn('[data-pricing-trace-reason]', 'Giá theo bảng sale-he — thấp nhất trong các bảng giá khách được hưởng')
+        ->assertSeeIn('[data-pricing-trace]', 'Đắt hơn')
+        ->assertSeeIn('[data-pricing-trace]', 'Đề xuất giảm 72.000')
+        ->assertSeeIn('[data-pricing-trace]', 'Tự động 10% (−24.000')
+        ->assertNoJavaScriptErrors();
 });

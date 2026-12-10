@@ -32,5 +32,7 @@ final readonly class OrderLineDraft
         public array $promotions = [],
         /** Bảng giá của giá bán lúc đặt (0.3.37) — null: đơn thay thế/không rõ. */
         public ?string $priceListCode = null,
+        /** @var array{price?: array<string, mixed>, guard?: array{requested: int, allowed: int}} decision trace lúc đặt (0.5.198) → `meta.pricing_trace` */
+        public array $pricingTrace = [],
     ) {}
 }

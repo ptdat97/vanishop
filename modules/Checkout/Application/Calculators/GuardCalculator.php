@@ -44,7 +44,7 @@ final class GuardCalculator implements TotalsCalculator
             if ($clamped !== $line->discount->amount) {
                 Log::warning('Totals guard: giảm giá dòng vượt giới hạn, đã cắt.', ['variant_id' => $line->variantId, 'discount' => $line->discount->amount, 'subtotal' => $line->subtotal->amount, 'allowed' => $clamped]);
 
-                return $line->withDiscount($context->money($clamped));
+                return $line->withClampedDiscount($context->money($clamped));
             }
 
             return $line;

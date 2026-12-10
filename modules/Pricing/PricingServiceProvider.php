@@ -33,6 +33,7 @@ use Modules\Pricing\Application\PriceListScheduler;
 use Modules\Pricing\Application\PriceQuotaService;
 use Modules\Pricing\Application\StrategyPriceResolver;
 use Modules\Pricing\Application\VariantPriceFields;
+use Modules\Pricing\Console\ExplainPriceCommand;
 use Modules\Pricing\Console\SyncListPricesCommand;
 use Modules\Pricing\Contracts\CustomerGroupDirectory;
 use Modules\Pricing\Contracts\Data\DiscountCap;
@@ -111,7 +112,7 @@ final class PricingServiceProvider extends ModuleServiceProvider
             $schedule->command('vani:pricing:sync-list-prices')->dailyAt('03:10')->withoutOverlapping()->onOneServer();
         });
         if ($this->app->runningInConsole()) {
-            $this->commands([SyncListPricesCommand::class]);
+            $this->commands([SyncListPricesCommand::class, ExplainPriceCommand::class]);
         }
     }
 }

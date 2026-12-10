@@ -307,7 +307,7 @@ final class CheckoutService implements Checkout, VoucherPreview
                 sku: $line->variant->sku, name: $line->variant->name, variantOptions: $line->variant->options,
                 imageUrl: $line->variant->imageUrl, quantity: $line->quantity, unitPrice: $line->unitPrice, compareAt: $line->compareAt,
                 subtotal: $line->unitPrice->multiply($line->quantity), discount: $line->unitPrice->multiply(0), priceListCode: $line->priceListCode,
-                weightGram: $line->variant->weightGram,
+                weightGram: $line->variant->weightGram, priceDecision: $line->priceDecision,
             );
         }
 
@@ -429,6 +429,10 @@ final class CheckoutService implements Checkout, VoucherPreview
                 $line->unitPrice->amount, $line->compareAt?->amount, $line->subtotal->amount, $line->discount->amount, $line->total()->amount,
                 $line->taxRateBp, $line->tax->amount ?? 0, $line->brandId, $line->brandName, $line->options,
                 $line->productId, $promotionsByLine[$line->key] ?? [], $line->priceListCode,
+                array_filter([
+                    'price' => $line->priceDecision?->toArray(),
+                    'guard' => $line->requestedDiscount === null ? null : ['requested' => $line->requestedDiscount->amount, 'allowed' => $line->discount->amount],
+                ]),
             ), $totals->lines),
             adjustments: array_map(fn (Adjustment $adjustment): OrderAdjustmentDraft => new OrderAdjustmentDraft(
                 $adjustment->type, $adjustment->source, $adjustment->code, $adjustment->label, $adjustment->amount->amount, $adjustment->meta,

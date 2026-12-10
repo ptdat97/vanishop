@@ -16,6 +16,7 @@ use Modules\Ordering\Persistence\Models\OrderLine;
  * lượng hiện tại; giảm giá bán = niêm yết − tạm tính; giảm giá của dòng chia theo khuyến mãi (`meta.promotions`), loại
  * mã giảm giá nếu adjustment `promotion` của khuyến mãi đó có voucher. Phần dư do làm tròn dồn vào khuyến mãi lớn nhất
  * của dòng; giảm giá không tách được theo khuyến mãi (vd. đơn đổi hàng) → "giảm khác".
+ * Decision trace (0.5.198): `meta.pricing_trace` của dòng, `requested_amount`/`displaced` của adjustment lúc đặt.
  */
 final class PriceBreakdownCalculator
 {
@@ -23,13 +24,15 @@ final class PriceBreakdownCalculator
     {
         $order->loadMissing(['lines', 'adjustments', 'fees']);
 
-        /** @var array<int, array{name: string, code: ?string, voucher: bool}> $known */
+        /** @var array<int, array{name: string, code: ?string, voucher: bool, requested_amount: ?int, displaced: list<array{promotion_id: int, name: string, amount: int}>}> $known */
         $known = [];
         foreach ($order->adjustments as $adjustment) {
             /** @var OrderAdjustment $adjustment */
             $promotionId = (int) ($adjustment->meta['promotion_id'] ?? 0);
             if ($adjustment->type === 'promotion' && $promotionId > 0) {
-                $known[$promotionId] = ['name' => $adjustment->label, 'code' => $adjustment->code, 'voucher' => ($adjustment->meta['voucher_id'] ?? null) !== null];
+                $known[$promotionId] = ['name' => $adjustment->label, 'code' => $adjustment->code, 'voucher' => ($adjustment->meta['voucher_id'] ?? null) !== null,
+                    'requested_amount' => isset($adjustment->meta['requested_amount']) ? (int) $adjustment->meta['requested_amount'] : null,
+                    'displaced' => array_values((array) ($adjustment->meta['displaced'] ?? []))];
             }
         }
 
@@ -38,8 +41,13 @@ final class PriceBreakdownCalculator
         $other = 0;
         $byPromotion = [];
         $markdownByList = [];
+        $lineTraces = [];
         foreach ($order->lines as $line) {
             /** @var OrderLine $line */
+            $trace = (array) ($line->meta['pricing_trace'] ?? []);
+            if ($trace !== []) {
+                $lineTraces[] = ['order_line_id' => $line->id, 'sku' => $line->sku, 'price' => $trace['price'] ?? null, 'guard' => $trace['guard'] ?? null];
+            }
             $unitList = $line->compare_at_amount !== null && $line->compare_at_amount > $line->unit_amount ? $line->compare_at_amount : $line->unit_amount;
             $lineList = max($unitList * $line->quantity, $line->subtotal_amount);
             $list += $lineList;
@@ -70,7 +78,7 @@ final class PriceBreakdownCalculator
         $promotionDiscount = 0;
         $voucherDiscount = 0;
         foreach ($byPromotion as $promotionId => $amount) {
-            $info = $known[$promotionId] ?? ['name' => __('ordering::texts.price_breakdown_calculator.promotion_promotion_id', ['promotion_id' => $promotionId]), 'code' => null, 'voucher' => false];
+            $info = $known[$promotionId] ?? ['name' => __('ordering::texts.price_breakdown_calculator.promotion_promotion_id', ['promotion_id' => $promotionId]), 'code' => null, 'voucher' => false, 'requested_amount' => null, 'displaced' => []];
             $promotions[] = ['promotion_id' => $promotionId, ...$info, 'amount' => $amount];
             if ($info['voucher']) {
                 $voucherDiscount += $amount;
@@ -95,6 +103,7 @@ final class PriceBreakdownCalculator
             total: $order->total_amount,
             promotions: $promotions,
             priceLists: array_map(fn (string $code, int $markdown): array => ['code' => $code, 'markdown' => $markdown], array_keys($markdownByList), $markdownByList),
+            lineTraces: $lineTraces,
         );
     }
 }

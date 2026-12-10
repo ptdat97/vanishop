@@ -19,7 +19,9 @@ use Modules\Shared\Contracts\PluginApi;
 final readonly class PriceBreakdown
 {
     /**
-     * @param  list<array{promotion_id: int, name: string, code: ?string, voucher: bool, amount: int}>  $promotions
+     * @param  list<array{promotion_id: int, name: string, code: ?string, voucher: bool, amount: int, requested_amount: ?int, displaced: list<array{promotion_id: int, name: string, amount: int}>}>  $promotions
+     *                                                                                                                                                                                                             `requested_amount`: số đề xuất trước khi kẹp trần giảm (lúc đặt, null = không kẹp); `displaced`: khuyến mãi bị
+     *                                                                                                                                                                                                             mã độc quyền thay thế (0.5.198)
      * @param  list<array{code: string, markdown: int}>  $priceLists
      */
     public function __construct(
@@ -38,18 +40,33 @@ final readonly class PriceBreakdown
         public int $fees = 0,
         /** @var list<array{code: string, label: string, source: string, order_line_id: ?int, amount: int, tax_rate_bp: int, tax_amount: int}> */
         public array $feeLines = [],
+        /**
+         * Decision trace của từng dòng lúc đặt (0.5.198): `price` = PriceDecision::toArray() (vì sao có giá bán), `guard` =
+         * giảm giá bị chốt chặn checkout cắt. Đơn đặt trước 0.5.198 không có.
+         *
+         * @var list<array{order_line_id: int, sku: string, price: array<string, mixed>|null, guard: array{requested: int, allowed: int}|null}>
+         */
+        public array $lineTraces = [],
     ) {}
 
     /**
+     * Dạng mảng. Mặc định giữ đúng dạng của payload tích hợp (`vanishop.order.v1` → `pricing`); `$withTrace` thêm decision
+     * trace (0.5.198: `line_traces`, `requested_amount`/`displaced` của khuyến mãi) cho màn hình nội bộ.
+     *
      * @return array<string, mixed>
      */
-    public function toArray(): array
+    public function toArray(bool $withTrace = false): array
     {
+        $promotions = $withTrace ? $this->promotions : array_map(
+            fn (array $promotion): array => array_intersect_key($promotion, array_flip(['promotion_id', 'name', 'code', 'voucher', 'amount'])),
+            $this->promotions,
+        );
+
         return [
             'list_amount' => $this->listAmount, 'markdown' => $this->markdown, 'subtotal' => $this->subtotal,
             'promotion_discount' => $this->promotionDiscount, 'voucher_discount' => $this->voucherDiscount, 'other_discount' => $this->otherDiscount,
             'shipping' => $this->shipping, 'fees' => $this->fees, 'fee_lines' => $this->feeLines, 'tax_included' => $this->taxIncluded, 'total' => $this->total,
-            'promotions' => $this->promotions, 'price_lists' => $this->priceLists,
-        ];
+            'promotions' => $promotions, 'price_lists' => $this->priceLists,
+        ] + ($withTrace ? ['line_traces' => $this->lineTraces] : []);
     }
 }

@@ -7,6 +7,7 @@ namespace Modules\Pricing\Application;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Modules\Pricing\Contracts\Data\PriceDecision;
 use Modules\Pricing\Contracts\Data\PricingContext;
 use Modules\Pricing\Contracts\Data\ResolvedPrice;
 use Modules\Pricing\Contracts\PricingStrategy;
@@ -19,7 +20,7 @@ use Modules\Shared\Support\StoreClock;
 
 /**
  * Chiến lược mặc định: bảng giá đang hiệu lực của kênh → PriceSelection (giá thấp nhất, rồi priority; giá gốc).
- * 1 truy vấn cho cả lô variant (dùng được cho trang danh sách).
+ * 1 truy vấn cho cả lô variant (dùng được cho trang danh sách). Kèm decision trace (0.5.198): mức đã xét và bảng bị loại.
  */
 final class PriceListPriorityStrategy implements PricingStrategy
 {
@@ -51,12 +52,19 @@ final class PriceListPriorityStrategy implements PricingStrategy
 
         // Lịch lặp theo tuần (0.5.116): bảng giá ngoài khung giờ không tham gia — sale cuối tuần, khung giờ vàng.
         $inWindow = [];
-        $rows = $rows->filter(function (object $row) use (&$inWindow, $context): bool {
+        /** @var array<int, list<array{price_list_code: string, reason: string}>> $excluded bảng bị loại trước khi xét, theo variant (decision trace) */
+        $excluded = [];
+        $rows = $rows->filter(function (object $row) use (&$inWindow, &$excluded, $context): bool {
             if ($row->recurrence === null) {
                 return true;
             }
 
-            return $inWindow[$row->list_id] ??= (WeeklySchedule::fromArray(json_decode((string) $row->recurrence, true))?->isOpenAt($context->now, StoreClock::zone()) ?? true);
+            $open = $inWindow[$row->list_id] ??= (WeeklySchedule::fromArray(json_decode((string) $row->recurrence, true))?->isOpenAt($context->now, StoreClock::zone()) ?? true);
+            if (! $open) {
+                $excluded[(int) $row->variant_id][] = ['price_list_code' => (string) $row->code, 'reason' => PriceDecision::EXCLUDED_OUTSIDE_SCHEDULE];
+            }
+
+            return $open;
         });
 
         // Suất giá (0.5.117): hết suất hoặc khách đã dùng hết lượt → mức giá không tham gia (giá về giá thường).
@@ -68,7 +76,14 @@ final class PriceListPriorityStrategy implements PricingStrategy
         }
         $exhausted = $this->quotas->exhausted($variantsByList, $context->customerId);
         if ($exhausted !== []) {
-            $rows = $rows->reject(fn (object $row): bool => isset($exhausted[$row->list_id.':'.$row->variant_id]));
+            $rows = $rows->reject(function (object $row) use ($exhausted, &$excluded): bool {
+                if (! isset($exhausted[$row->list_id.':'.$row->variant_id])) {
+                    return false;
+                }
+                $excluded[(int) $row->variant_id][] = ['price_list_code' => (string) $row->code, 'reason' => PriceDecision::EXCLUDED_QUOTA_EXHAUSTED];
+
+                return true;
+            });
         }
 
         $resolved = [];
@@ -83,7 +98,8 @@ final class PriceListPriorityStrategy implements PricingStrategy
             ))->values()->all());
 
             if ($selected !== null) {
-                $resolved[(int) $variantId] = new ResolvedPrice((int) $variantId, $selected->amount, $selected->compareAt, $selected->discountPercent(), $selected->priceListCode);
+                $resolved[(int) $variantId] = new ResolvedPrice((int) $variantId, $selected->amount, $selected->compareAt, $selected->discountPercent(), $selected->priceListCode,
+                    new PriceDecision($this->code(), $selected->reason, $selected->candidates, $excluded[(int) $variantId] ?? []));
             }
         }
 

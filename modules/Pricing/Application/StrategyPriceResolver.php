@@ -9,6 +9,7 @@ use InvalidArgumentException;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Pricing\Contracts\CustomerGroupDirectory;
 use Modules\Pricing\Contracts\Data\DiscountCap;
+use Modules\Pricing\Contracts\Data\PriceDecision;
 use Modules\Pricing\Contracts\Data\PricingContext;
 use Modules\Pricing\Contracts\Data\ResolvedPrice;
 use Modules\Pricing\Contracts\PriceResolver;
@@ -38,7 +39,11 @@ final class StrategyPriceResolver implements PriceResolver
             $context = new PricingContext($context->now, $this->groups->groupOf($context->customerId), $context->customerId);
         }
 
-        $resolved = $this->strategy()->resolve(array_values(array_unique($variantIds)), $context);
+        $strategy = $this->strategy();
+        $resolved = array_map(
+            fn (ResolvedPrice $price): ResolvedPrice => $price->decision === null ? $price->withDecision(new PriceDecision($strategy->code(), PriceDecision::REASON_STRATEGY)) : $price,
+            $strategy->resolve(array_values(array_unique($variantIds)), $context),
+        );
 
         return $this->withinCap(vani_filter('vani.service.pricing.prices', $resolved, $context), $resolved);
     }
@@ -56,6 +61,7 @@ final class StrategyPriceResolver implements PriceResolver
             if ($original === null || $price === $original) {
                 continue;
             }
+            $decision = $original->decision ?? new PriceDecision('', PriceDecision::REASON_STRATEGY);
             $reference = $original->compareAt !== null && $original->compareAt->greaterThan($original->amount) ? $original->compareAt : $original->amount;
             $floor = $reference->subtract($reference->percentage($capBasisPoints, \RoundingMode::TowardsZero));
             $amount = $price->amount->lessThan($floor) ? $floor : $price->amount;
@@ -63,7 +69,15 @@ final class StrategyPriceResolver implements PriceResolver
             if ($amount !== $price->amount || $compareAt !== $price->compareAt) {
                 Log::warning('Giá plugin vượt trần giảm, đã kẹp.', ['variant_id' => $variantId, 'amount' => $price->amount->amount, 'floor' => $floor->amount, 'compare_at' => $price->compareAt?->amount]);
                 $percent = $compareAt !== null && $compareAt->greaterThan($amount) ? intdiv(($compareAt->amount - $amount->amount) * 100, $compareAt->amount) : null;
-                $filtered[$variantId] = new ResolvedPrice($price->variantId, $amount, $compareAt, $percent, $price->priceListCode);
+                $filtered[$variantId] = new ResolvedPrice($price->variantId, $amount, $compareAt, $percent, $price->priceListCode,
+                    $decision->withAdjustment(PriceDecision::ADJUSTED_BY_PLUGIN_CAPPED, $original->amount->amount, $original->compareAt?->amount));
+
+                continue;
+            }
+            if ($price->amount->amount !== $original->amount->amount || $price->compareAt?->amount !== $original->compareAt?->amount) {
+                $filtered[$variantId] = $price->withDecision($decision->withAdjustment(PriceDecision::ADJUSTED_BY_PLUGIN, $original->amount->amount, $original->compareAt?->amount));
+            } elseif ($price->decision === null) {
+                $filtered[$variantId] = $price->withDecision($decision);
             }
         }
 

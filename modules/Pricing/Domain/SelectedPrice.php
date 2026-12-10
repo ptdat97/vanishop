@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Pricing\Domain;
 
+use Modules\Pricing\Contracts\Data\PriceDecision;
 use Modules\Shared\Domain\Money\Money;
 
 final readonly class SelectedPrice
@@ -13,6 +14,10 @@ final readonly class SelectedPrice
         public ?Money $compareAt,
         public int $priceListId,
         public string $priceListCode,
+        /** Lý do mức thắng thắng (PriceDecision::REASON_*). */
+        public string $reason = PriceDecision::REASON_ONLY_PRICE,
+        /** @var list<array{price_list_code: string, type: string, priority: int, amount: int, compare_at: ?int, outcome: string}> mức đã xét theo hạng */
+        public array $candidates = [],
     ) {}
 
     /**

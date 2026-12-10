@@ -6,6 +6,21 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.198 — 2026-12-10 · Extension API 1.92.0
+
+Decision trace — giải thích vì sao ra giá (Owner duyệt 2026-12-10, đánh giá rủi ro sau 0.5.189–0.5.196): giá, khuyến mãi, trần giảm và chốt chặn chồng lên nhau nhưng đơn chỉ ghi kết quả. Ví dụ: mã 30% trên đơn 640.000 ₫ chỉ giảm 150.000 ₫ vì dòng đã sale bị kẹp trần — khách và nhân viên không thấy lý do.
+
+- **Mới `Modules\Pricing\Contracts\Data\PriceDecision`** (`#[PluginApi]`): `strategy`, `reason` (`only_price` | `lowest_price` | `priority_tiebreak` | `order_tiebreak` | `strategy`), `candidates` (mọi mức đã xét theo hạng: `price_list_code`, `type`, `priority`, `amount`, `compare_at`, `outcome` = `selected` | `higher_price` | `lower_priority` | `later_list`), `excluded` (`outside_schedule` | `quota_exhausted`), `adjustment` (`plugin` | `plugin_capped` + giá trước khi đổi); `toArray()`, `fromArray()`, `withAdjustment()`.
+- `ResolvedPrice` thêm `?PriceDecision $decision = null` (tham số cuối) và `withDecision()`. Strategy `price_list_priority` điền đủ; strategy plugin không điền thì `PriceResolver` điền `reason = strategy`. Giá đổi qua hook `vani.service.pricing.prices` được ghi `adjustment` (kể cả khi bị kẹp trần); listener dựng lại `ResolvedPrice` cùng giá không làm mất trace.
+- `CartLineView` thêm `?PriceDecision $priceDecision`; `TotalsLine` thêm `?PriceDecision $priceDecision`, `?Money $requestedDiscount` (giảm giá trước khi guard 790 cắt) và `withClampedDiscount()`. `withDiscount()` xoá `requestedDiscount`.
+- `AppliedPromotion` thêm `?Money $requested` (số action đề xuất khi bị kẹp theo trần giảm/giá sàn) và `displaced` (khuyến mãi bị mã độc quyền thay thế, 0.5.191) + `withDisplaced()`. Adjustment `promotion` của đơn lưu `meta.requested_amount`, `meta.displaced`.
+- `OrderLineDraft` thêm `pricingTrace` → `order_lines.meta.pricing_trace` (`price` = `PriceDecision::toArray()`, `guard` = `{requested, allowed}`). Không có migration (cột `meta` JSON sẵn có).
+- `PriceBreakdown` thêm `lineTraces`; mỗi phần tử `promotions` thêm `requested_amount`, `displaced`. `toArray()` **giữ nguyên dạng cũ** (payload tích hợp `vanishop.order.v1` không đổi); `toArray(withTrace: true)` thêm `line_traces` và hai khoá khuyến mãi — dùng ở Admin.
+- Admin → Đơn hàng → chi tiết: khối gập "Vì sao ra giá này" (lý do, bảng giá đã xét, bảng bị loại, plugin đổi giá, chốt chặn cắt, khuyến mãi bị kẹp/thay thế).
+- Lệnh `vani:pricing:explain {sku} [--customer=]`: giải thích giá hiện tại của SKU (chỉ đọc).
+
+Storefront API không đổi. **Plugin cần cập nhật:** không bắt buộc. Strategy/hook giá của plugin nên điền `ResolvedPrice::$decision` để Admin có giải thích chi tiết hơn `strategy`.
+
 ## 0.5.197 — 2026-12-09 · Extension API 1.91.0
 
 Đăng ký nói rõ lý do phải xác minh (Owner duyệt): cửa hàng chọn "không xác minh" nhưng email/SĐT trùng hồ sơ khách đã đặt hàng vẫn phải xác minh (bảo vệ lịch sử đơn) — khách chỉ thấy "Bấm vào link trong email…", tưởng cài đặt không có tác dụng.

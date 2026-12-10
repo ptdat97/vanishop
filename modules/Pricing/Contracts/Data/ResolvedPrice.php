@@ -16,5 +16,12 @@ final readonly class ResolvedPrice
         public ?Money $compareAt,
         public ?int $discountPercent,
         public string $priceListCode,
+        /** Vì sao có giá này (0.5.198). Strategy/plugin không điền thì PriceResolver điền lý do `strategy`. */
+        public ?PriceDecision $decision = null,
     ) {}
+
+    public function withDecision(PriceDecision $decision): self
+    {
+        return new self($this->variantId, $this->amount, $this->compareAt, $this->discountPercent, $this->priceListCode, $decision);
+    }
 }
