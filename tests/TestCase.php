@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Modules\Cart\Application\CartViewBuilder;
 use Modules\Extension\Application\Plugins\ManifestRepository;
 use Modules\Extension\Application\Plugins\PluginActivation;
+use Modules\Extension\Application\Plugins\PluginAssets;
 use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Domain\Plugin\PluginStatus;
 use Modules\Extension\Persistence\Models\PluginRecord;
@@ -90,7 +91,15 @@ abstract class TestCase extends BaseTestCase
         $token = getenv('TEST_TOKEN');
         $suffix = is_string($token) && $token !== '' ? "-{$token}" : '';
         $testing = dirname(__DIR__).'/storage/framework/testing';
-        self::setTestEnv('VANI_PLUGINS_ASSETS_PATH', "{$testing}/plugin-assets{$suffix}");
+        if (self::servesPluginAssets()) {
+            // Test trình duyệt: server của Pest chỉ phục vụ file trong public/ — tài nguyên plugin publish vào thư mục test
+            // riêng dưới public/ (gitignore), không ghi vào public/plugins của môi trường dev.
+            self::setTestEnv('VANI_PLUGINS_ASSETS_PATH', dirname(__DIR__)."/public/plugins-testing{$suffix}");
+            self::setTestEnv('VANI_PLUGINS_ASSETS_URL', "/plugins-testing{$suffix}");
+        } else {
+            self::setTestEnv('VANI_PLUGINS_ASSETS_PATH', "{$testing}/plugin-assets{$suffix}");
+            self::clearTestEnv('VANI_PLUGINS_ASSETS_URL');
+        }
         self::setTestEnv('VANI_OPCACHE_STAMP_PATH', "{$testing}/opcache-stamp{$suffix}");
         if ($suffix !== '') {
             self::setTestEnv('VANI_PLUGINS_CACHE', "storage/framework/testing/vanishop-plugins{$suffix}.php");
@@ -125,6 +134,10 @@ abstract class TestCase extends BaseTestCase
                 'installed_at' => now(),
             ]);
             $this->app->register($manifest->provider);
+            if (self::servesPluginAssets()) {
+                // Trình duyệt tải JS/CSS của plugin hệ thống như sau `vani:install`.
+                $this->app->make(PluginAssets::class)->publish($manifest);
+            }
         }
 
         PluginActivation::forgetCache();
@@ -135,5 +148,17 @@ abstract class TestCase extends BaseTestCase
     {
         putenv("{$name}={$value}");
         $_ENV[$name] = $_SERVER[$name] = $value;
+    }
+
+    private static function clearTestEnv(string $name): void
+    {
+        putenv($name);
+        unset($_ENV[$name], $_SERVER[$name]);
+    }
+
+    /** Test trình duyệt thật (tests/Browser): trang tải tài nguyên plugin qua HTTP. */
+    private static function servesPluginAssets(): bool
+    {
+        return str_starts_with(static::class, 'P\\Tests\\Browser\\');
     }
 }
