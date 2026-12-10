@@ -6,6 +6,14 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.207 — 2026-12-10 · Extension API 1.100.0
+
+Header điện thoại tách khỏi bản máy tính, thêm thanh điều hướng đáy (theme `vani-base`). Không phá vỡ.
+
+- **Mới slot `vani.storefront.bottom_nav.items`** (public): mục bổ sung ở thanh điều hướng cố định đáy màn hình điện thoại (< `md`), trước "Tài khoản". Render không bọc — mỗi mục một `<li class="vani-bottom-nav-tab">` chứa link `.vani-bottom-nav-item` > `.vani-bottom-nav-icon` (icon + `.vani-bottom-nav-badge` tuỳ chọn) và nhãn; class do theme định nghĩa. Không hiện trên trang thanh toán.
+- Theme `vani-base`: header có hai bản — máy tính (≥ `md`) giữ bố cục cũ; điện thoại chỉ gồm nút menu · logo · giỏ. Slot `vani.storefront.header.nav` / `header.actions` chỉ hiện ở bản máy tính (trước đây `header.actions` hiện cả trên điện thoại): plugin muốn có mặt trên điện thoại dùng slot mới. Thanh đáy: Tìm kiếm, Giỏ, mục plugin, Tài khoản; thanh điều hướng dưới trong menu di động bỏ (`partials/mobile-category-nav/bottom-nav` → `partials/bottom-nav`).
+- `vani.wishlist` 1.6.0: link + số món yêu thích ở thanh đáy điện thoại.
+
 ## 0.5.206 — 2026-12-10 · Extension API 1.99.0
 
 Route GET Storefront API của plugin chạy chỉ đọc ([rà soát hiệu năng đợt 5](../../.ai/plans/2026-12-10-core-optimize.md), Owner duyệt 2026-12-10). Đổi hành vi của `storefrontRoutes()`, không đổi chữ ký.

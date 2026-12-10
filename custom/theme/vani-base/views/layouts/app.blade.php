@@ -39,7 +39,7 @@
     @stack('head')
     <x-vani::hook-slot name="vani.storefront.layout.head" :wrap="false" />
 </head>
-<body class="min-h-screen bg-surface font-sans text-slate-900 antialiased">
+<body @class(['min-h-screen bg-surface font-sans text-slate-900 antialiased', 'vani-has-bottom-nav' => ! $checkoutChrome])>
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded focus:bg-white focus:px-4 focus:py-2">{{ __('theme::layout.skip_to_content') }}</a>
     <x-vani::hook-slot name="vani.storefront.layout.body_start" />
     <x-vani::hook-slot name="vani.storefront.layout.header.before" />
@@ -54,51 +54,9 @@
     </header>
     @else
     <header class="vani-site-header sticky top-0 z-50 border-b border-border bg-surface">
-        <div class="mx-auto grid container grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-4 py-2 md:grid-cols-[1fr_auto_1fr]">
-            <a href="{{ vani_route('storefront.home') }}" class="col-start-1 row-start-1 min-w-0 break-words justify-self-start text-lg font-semibold tracking-[-0.035em] text-primary sm:text-xl">{{ config('app.name') }}</a>
-            <nav class="hidden md:col-start-2 md:row-start-1 md:flex md:items-center md:justify-center md:gap-4" aria-label="{{ __('theme::layout.main_menu') }}">
-                @if ($shell['menus']['header'] !== null)
-                    @include('theme::partials.menu', ['items' => $shell['menus']['header']])
-                @else
-                    <a href="{{ vani_route('storefront.categories') }}">{{ __('theme::common.categories') }}</a>
-                    <a href="{{ vani_route('storefront.brands') }}">{{ __('theme::common.brands') }}</a>
-                @endif
-                <x-vani::hook-slot name="vani.storefront.header.nav" class="flex flex-wrap items-center gap-4 ml-4" />
-            </nav>
-            <div class="col-start-2 row-start-1 flex items-center justify-self-end gap-0.5 md:col-start-3 md:gap-1">
-                <button type="button" class="vani-header-action hidden md:hidden"
-                    data-vani-mobile-menu-open data-vani-drawer-open="vani-mobile-menu" aria-label="{{ __('theme::common.categories') }}" aria-haspopup="dialog" aria-controls="vani-mobile-menu">
-                    <span class="sr-only">{{ __('theme::common.categories') }}</span>
-                    <i data-lucide="menu" class="size-5" aria-hidden="true"></i>
-                </button>
-                <button type="button" class="vani-header-action"
-                    data-js-only data-vani-search-open data-vani-modal-open="vani-search-modal" aria-label="{{ __('theme::common.search') }}" aria-haspopup="dialog" aria-controls="vani-search-modal">
-                    <i data-lucide="search" class="size-5" aria-hidden="true"></i>
-                </button>
-                <x-vani::hook-slot name="vani.storefront.header.actions" />
-                @if (count($seo['switcher'] ?? []) > 1)
-                    <nav aria-label="{{ __('theme::layout.language') }}" class="hidden gap-1 text-xs uppercase sm:flex">
-                        @foreach ($seo['switcher'] as $option)
-                            <a href="{{ $option['url'] }}" hreflang="{{ $option['locale'] }}" lang="{{ $option['locale'] }}" title="{{ $option['label'] }}" @if ($option['current']) aria-current="true" class="font-semibold" @else class="text-slate-500" @endif>{{ $option['locale'] }}</a>
-                        @endforeach
-                    </nav>
-                @endif
-                {{-- Không CDN: render sẵn theo khách. Trang cache CDN: render như khách vãng lai; JS (/_vani/phien) cập nhật nhãn + số món. --}}
-                <a href="{{ $shell['account']['url'] }}"
-                    class="vani-header-action"
-                    data-vani-account aria-label="{{ $shell['account']['label'] }}" title="{{ $shell['account']['label'] }}">
-                    <i data-lucide="user-round" class="size-5" aria-hidden="true"></i>
-                </a>
-                {{-- Giỏ mini (0.3.93): bấm mở offcanvas bên phải (app.js tải nội dung qua JSON); link tới trang giỏ khi mở tab mới. --}}
-                <a href="{{ vani_route('storefront.cart') }}" data-vani-cart-open aria-haspopup="dialog"
-                    class="relative vani-header-action"
-                    aria-label="{{ __('theme::common.cart') }}" title="{{ __('theme::common.cart') }}">
-                    <i data-lucide="shopping-bag" class="size-5" aria-hidden="true"></i>
-                    <span data-vani-cart-count @if (($customerState['cart']['count'] ?? 0) === 0) hidden @endif
-                        class="absolute -right-1 -top-1 min-w-5 rounded-full bg-primary px-1.5 text-center text-xs leading-5 text-white">{{ ($customerState['cart']['count'] ?? 0) ?: '' }}</span>
-                </a>
-            </div>
-        </div>
+        {{-- Hai bản theo màn hình: desktop giữ bố cục đầy đủ, mobile gọn (menu · logo · giỏ). Slot header chỉ render ở bản desktop. --}}
+        @include('theme::partials.header.desktop')
+        @include('theme::partials.header.mobile')
     </header>
     @include('theme::partials.modal', [
         'id' => 'vani-search-modal',
@@ -168,6 +126,8 @@
             </div>
         </div>
     </footer>
+    {{-- Điện thoại: thanh điều hướng cố định đáy màn hình (ngoài menu di động); trang đặt mục đang mở bằng @section('bottom_nav', …). --}}
+    @include('theme::partials.bottom-nav', ['current' => trim($__env->yieldContent('bottom_nav'))])
     @endif
     <x-vani::hook-slot name="vani.storefront.layout.footer.after" />
 

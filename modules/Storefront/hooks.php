@@ -164,6 +164,13 @@ return [
         'args' => [],
         'description' => 'Cụm thao tác ở header cạnh giỏ hàng (wishlist, điểm thưởng).',
     ],
+    'vani.storefront.bottom_nav.items' => [
+        'type' => 'slot',
+        'visibility' => 'public',
+        'since' => '0.5.207',
+        'args' => [],
+        'description' => 'Mục bổ sung ở thanh điều hướng đáy màn hình điện thoại, trước "Tài khoản" (wishlist). Render không bọc: mỗi mục một <li class="vani-bottom-nav-tab"> chứa link .vani-bottom-nav-item > .vani-bottom-nav-icon (+ .vani-bottom-nav-badge) và nhãn.',
+    ],
     'vani.storefront.footer.columns' => [
         'type' => 'slot',
         'visibility' => 'public',

@@ -1,4 +1,5 @@
 @extends('theme::layouts.app')
+@section('bottom_nav', 'account')
 
 @section('title', __('theme::account.my_orders'))
 

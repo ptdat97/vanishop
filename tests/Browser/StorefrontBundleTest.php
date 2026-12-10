@@ -46,7 +46,7 @@ it('chọn SKU, thêm cả combo đúng một lần và thấy mức giảm tron
     $page->assertVisible('[data-vani-offcanvas-cart][open]')
         ->assertSeeIn('[data-vani-mini-cart-body]', 'Chân váy')
         ->assertSeeIn('[data-vani-mini-cart-body]', '−75.000 ₫')
-        ->assertSeeIn('header [data-vani-cart-count]', '3')
+        ->assertSeeIn('[data-vani-header="desktop"] [data-vani-cart-count]', '3')
         ->assertScript('window.bundleAdds', [[$shirt->id, 2], [$skirt->id, 1]])
         ->assertNoJavaScriptErrors();
 })->with([

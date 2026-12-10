@@ -1,6 +1,6 @@
 {{--
     Menu di động — Split Category Navigation (CategoryDiscovery): header + ô tìm kiếm, cột trái mục cấp 1, cột phải
-    banner / nhóm / lưới của mục đang chọn, thanh điều hướng dưới.
+    banner / nhóm / lưới của mục đang chọn. Thanh điều hướng dưới nằm ngoài menu (theme::partials.bottom-nav).
 
     Nguồn dữ liệu (js/mobile-category-nav.js chuẩn hoá về cùng một dạng, không gắn ngành hàng):
     1. $items = menu vị trí "mobile" của Admin (Giao diện → Menu; chưa xuất bản → menu "header"), đã phân giải ở server
@@ -22,6 +22,4 @@
         @include('theme::partials.mobile-category-nav.sidebar')
         @include('theme::partials.mobile-category-nav.content')
     </div>
-
-    @include('theme::partials.mobile-category-nav.bottom-nav', ['current' => 'categories'])
 </div>

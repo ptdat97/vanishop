@@ -10,7 +10,7 @@
 | Dữ liệu | `plg_wishlist_items` (plugin sở hữu) |
 | Cấu hình | `notify_back_in_stock`, `notify_price_drop` (bool, mặc định tắt) |
 | Quyền | Không có màn hình Admin riêng; mẫu tin ở Admin → Thông báo |
-| Storefront | Nút tim ở góc trên bên phải ảnh thẻ sản phẩm (`vani.storefront.plp.card_badges.right`) và PDP (`vani.storefront.pdp.after_add_to_cart`), link + số món ở header (`vani.storefront.header.actions`), trang `/tai-khoan/yeu-thich` (`/en/account/wishlist`), mục menu tài khoản, script (`vani.storefront.layout.body_end`, tài nguyên tĩnh của plugin) |
+| Storefront | Nút tim ở góc trên bên phải ảnh thẻ sản phẩm (`vani.storefront.plp.card_badges.right`) và PDP (`vani.storefront.pdp.after_add_to_cart`), link + số món ở header máy tính (`vani.storefront.header.actions`) và thanh điều hướng đáy điện thoại (`vani.storefront.bottom_nav.items`), trang `/tai-khoan/yeu-thich` (`/en/account/wishlist`), mục menu tài khoản, script (`vani.storefront.layout.body_end`, tài nguyên tĩnh của plugin) |
 | Job/event | `AvailabilityChanged`, `PriceChanged` (thông báo), `CustomerMerged`, `CustomerAnonymized` (dữ liệu khách) |
 | Tích hợp ngoài | Không (gửi tin qua `Notifier` của Core, kênh do plugin kênh cung cấp) |
 

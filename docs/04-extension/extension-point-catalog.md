@@ -196,7 +196,8 @@ Từ 0.5.87 slot không nhận block Builder (Builder chỉ cho trang chủ): n�
 | `vani.storefront.checkout.after_shipping` | Sau chọn phương thức giao | Ghi chú giao hàng, gói quà |
 | `vani.storefront.checkout.before_submit` | Trước nút đặt hàng | Xuất hoá đơn điện tử (trường `extra[<plugin id>]`) |
 | `vani.storefront.order.after_summary` | Trang cảm ơn / chi tiết đơn | Hướng dẫn chuyển khoản, điểm đã cộng |
-| `vani.storefront.header.nav` / `header.actions` | Menu chính / cụm thao tác cạnh giỏ (0.3.1) | Trang plugin; wishlist, điểm |
+| `vani.storefront.header.nav` / `header.actions` | Menu chính / cụm thao tác cạnh giỏ (0.3.1) — chỉ header máy tính từ 0.5.207 | Trang plugin; wishlist, điểm |
+| `vani.storefront.bottom_nav.items` | Mục ở thanh điều hướng đáy điện thoại, trước Tài khoản; `<li class="vani-bottom-nav-tab">` không bọc (0.5.207) | Wishlist |
 | `vani.storefront.footer.columns` | Cột footer (0.3.1) | Chính sách, đăng ký nhận tin |
 | `vani.storefront.layout.header.before` / `header.after` | Ngay trước / sau header (0.3.105); nằm trong HTML có cache CDN | Banner, thông báo công khai |
 | `vani.storefront.layout.main.before` / `main.after` | Đầu / cuối vùng nội dung mọi trang (0.3.105); HTML có thể được cache CDN | Khuyến mãi chung, ghi chú cửa hàng |

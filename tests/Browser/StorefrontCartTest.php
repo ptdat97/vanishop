@@ -43,7 +43,7 @@ it('bấm thêm hai lần chỉ thêm một món và phát một sự kiện, gi
         }
     JS);
     $page->assertVisible('dialog[data-vani-offcanvas-cart][open]')
-        ->assertSeeIn('header [data-vani-cart-count]', '1')
+        ->assertSeeIn('[data-vani-header="mobile"] [data-vani-cart-count]', '1')
         ->assertScript('window.cartAdds', 1);
     $page->script(<<<'JS'
         () => {
@@ -62,7 +62,7 @@ it('bấm thêm hai lần chỉ thêm một món và phát một sự kiện, gi
     $page->click('[data-cart-quantity][data-quantity="2"]')
         ->assertSeeIn('[data-vani-cart-message]', 'Connection lost')
         ->click('[data-cart-quantity][data-quantity="2"]')
-        ->assertSeeIn('header [data-vani-cart-count]', '2')
+        ->assertSeeIn('[data-vani-header="mobile"] [data-vani-cart-count]', '2')
         ->navigate('/gio-hang')
         ->assertValue('input[data-autosubmit]', '2')
         ->assertNoJavaScriptErrors();

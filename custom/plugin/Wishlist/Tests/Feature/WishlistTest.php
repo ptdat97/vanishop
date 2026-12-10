@@ -82,11 +82,13 @@ it('trang sản phẩm có nút tim + script của plugin; HTML trang cache gi�
     expect($guest)->toMatch('/data-vani-wishlist="'.$this->product->id.'"[^>]*>\s*<button type="button"/');
 });
 
-it('header yêu thích dùng biểu tượng Lucide và vẫn có nhãn trợ năng', function () {
+it('header và thanh đáy điện thoại có mục yêu thích dùng biểu tượng Lucide, kèm nhãn', function () {
     $this->get('/')->assertOk()
         ->assertSee('data-vani-wishlist-link aria-label="Yêu thích"', false)
         ->assertSee('data-lucide="heart"', false)
-        ->assertSee('data-vani-wishlist-count', false);
+        ->assertSee('data-vani-wishlist-count', false)
+        // Thanh điều hướng đáy điện thoại: mục "Yêu thích" trước "Tài khoản".
+        ->assertSeeInOrder(['data-vani-bottom-nav', 'data-vani-cart-count', 'class="vani-bottom-nav-tab"', 'data-vani-wishlist-link', 'Yêu thích', 'data-vani-account'], false);
 });
 
 it('khách xem danh sách cục bộ, sản phẩm ngừng bán và giá theo chính sách storefront', function () {

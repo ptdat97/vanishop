@@ -1,4 +1,5 @@
 @extends('theme::layouts.app')
+@section('bottom_nav', 'cart')
 
 @section('title', __('theme::common.cart'))
 

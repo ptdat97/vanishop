@@ -1,4 +1,4 @@
-Extension API 1.99.0
+Extension API 1.100.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -1377,6 +1377,7 @@ hook vani.storefront.account.menu slot()
 hook vani.storefront.account.order_detail slot(order: array<string, mixed> (OrderPresenter::present))
 hook vani.storefront.account.orders slot(orders: list<array<string, mixed>> (OrderPresenter::present))
 hook vani.storefront.account.profile slot(customer: Modules\Customer\Contracts\Data\CustomerData)
+hook vani.storefront.bottom_nav.items slot()
 hook vani.storefront.brands.after_list slot(brandGroups: array<string, list<array<string, mixed>>>)
 hook vani.storefront.brands.before_list slot(brandGroups: array<string, list<array<string, mixed>>>)
 hook vani.storefront.cart.after_lines slot(cart: array<string, mixed> (CartPresenter::present))

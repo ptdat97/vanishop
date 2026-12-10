@@ -1,4 +1,5 @@
 @extends('theme::layouts.app')
+@section('bottom_nav', 'account')
 
 @section('title', $address ? __('theme::account.edit_address') : __('theme::account.add_address'))
 

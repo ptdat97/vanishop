@@ -39,11 +39,11 @@
             button?.setAttribute('aria-pressed', active ? 'true' : 'false');
             if (label) label.textContent = active ? config.labelRemove : config.labelAdd;
         });
-        const count = document.querySelector('[data-vani-wishlist-count]');
-        if (count) {
+        // Header máy tính + thanh đáy điện thoại.
+        document.querySelectorAll('[data-vani-wishlist-count]').forEach((count) => {
             count.textContent = ids.size ? String(ids.size) : '';
             count.hidden = ids.size === 0;
-        }
+        });
     };
 
     const guest = document.querySelector('[data-wishlist-guest]');

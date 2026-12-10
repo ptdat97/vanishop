@@ -42,7 +42,7 @@ it('mở menu di động, nhóm danh mục theo cây và đổi danh mục cấp
         ->assertSeeIn('#vani-cnav-tab-'.mobileNavCategoryId('qua-tang').'-panel', 'Danh mục này chưa có danh mục con.')
         ->assertMissing('#vani-cnav-tab-'.mobileNavCategoryId('my-pham').'-panel')
         ->assertScript('document.documentElement.scrollWidth <= window.innerWidth', true)
-        ->assertVisible('[data-vani-bottom-nav]')
+        ->assertMissing('#vani-mobile-menu [data-vani-bottom-nav]')
         ->assertNoJavaScriptErrors();
 });
 

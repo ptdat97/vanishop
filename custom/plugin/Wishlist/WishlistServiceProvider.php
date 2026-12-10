@@ -62,6 +62,7 @@ final class WishlistServiceProvider extends PluginServiceProvider
         $this->onSlot('vani.storefront.plp.card_badges.right', fn (array $product): SlotView => $button($product, true));
         $this->onSlot('vani.storefront.pdp.after_add_to_cart', fn (array $product): SlotView => $button($product, false));
         $this->onSlot('vani.storefront.header.actions', fn (): SlotView => new SlotView('vani-wishlist::header'));
+        $this->onSlot('vani.storefront.bottom_nav.items', fn (): SlotView => new SlotView('vani-wishlist::bottom-nav'));
         $this->onSlot('vani.storefront.layout.body_end', fn (): SlotView => new SlotView('vani-wishlist::script', [
             'scriptSrc' => vani_asset(self::ID, 'wishlist.js'),
             'urls' => ['ids' => route('api.storefront.x.vani-wishlist.ids'), 'items' => route('api.storefront.x.vani-wishlist.items.store'), 'merge' => route('api.storefront.x.vani-wishlist.items.merge')],

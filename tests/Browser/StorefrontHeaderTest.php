@@ -17,7 +17,7 @@ it('cập nhật giá, tài khoản và số món sau khi khách đăng nhập',
     $page = visit('/')
         ->assertScript('document.documentElement.hasAttribute("data-vani-session")', $cachePages)
         ->assertAttributeContains('header [data-vani-account]', 'href', '/tai-khoan/dang-nhap')
-        ->assertMissing('header [data-vani-cart-count]')
+        ->assertMissing('[data-vani-header="desktop"] [data-vani-cart-count]')
         ->assertVisible('[data-vani-price-for]')
         ->assertNoJavaScriptErrors();
 
@@ -39,7 +39,7 @@ it('cập nhật giá, tài khoản và số món sau khi khách đăng nhập',
         ->assertVisible('dialog[data-vani-offcanvas-cart][open]')
         ->assertSeeIn('[data-vani-mini-cart-body]', 'Đầm lụa')
         ->navigate('/')
-        ->assertSeeIn('header [data-vani-cart-count]', '1')
+        ->assertSeeIn('[data-vani-header="desktop"] [data-vani-cart-count]', '1')
         ->assertAttributeContains('header [data-vani-account]', 'href', '/tai-khoan')
         ->assertAttributeDoesntContain('header [data-vani-account]', 'href', '/dang-nhap')
         ->assertScript('window.vaniSession.signed_in', true)
@@ -79,7 +79,7 @@ it('trang khôi phục từ back/forward cache lấy lại phiên: số món m�
     config(['vanishop.storefront.page_cache.mode' => 'app']);
     ['s' => $variant] = C::store();
 
-    $page = visit('/')->assertMissing('header [data-vani-cart-count]')->assertNoJavaScriptErrors();
+    $page = visit('/')->assertMissing('[data-vani-header="desktop"] [data-vani-cart-count]')->assertNoJavaScriptErrors();
     // Tab khác thêm vào giỏ (cùng phiên), rồi khách bấm Back về trang cũ.
     $page->script(<<<JS
         async () => {
@@ -97,14 +97,14 @@ it('trang khôi phục từ back/forward cache lấy lại phiên: số món m�
             window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
         }
     JS);
-    $page->assertSeeIn('header [data-vani-cart-count]', '2')
+    $page->assertSeeIn('[data-vani-header="desktop"] [data-vani-cart-count]', '2')
         ->assertScript('window.sessionCalls', 2)
         ->assertNoJavaScriptErrors();
 });
 
 it('Escape giữ hộp gợi ý ẩn khi phản hồi đến chậm, đóng modal trả focus về nút tìm kiếm', function () {
     C::store();
-    $opener = '[data-vani-search-open]';
+    $opener = '[data-vani-bottom-nav] [data-vani-modal-open="vani-search-modal"]';
     $input = '#vani-search-modal-q';
     $box = '#vani-search-modal [data-vani-suggest-box]';
     $page = visit('/')->resize(375, 812)->click($opener)
@@ -137,6 +137,36 @@ it('Escape giữ hộp gợi ý ẩn khi phản hồi đến chậm, đóng moda
         ->assertAttribute($box, 'hidden', '')
         ->keys('#vani-search-modal [data-vani-modal-close]', 'Enter')
         ->assertMissing('#vani-search-modal')
-        ->assertScript('document.activeElement.hasAttribute("data-vani-search-open")', true)
+        ->assertScript('document.activeElement.matches(\'[data-vani-bottom-nav] [data-vani-modal-open="vani-search-modal"]\')', true)
+        ->assertNoJavaScriptErrors();
+});
+
+it('điện thoại: header gồm menu · logo · giỏ, thanh điều hướng đáy (tìm kiếm · giỏ · tài khoản) không che thanh tổng tiền giỏ; máy tính giữ header đầy đủ', function () {
+    ['s' => $variant] = C::store();
+    $mobileHeader = '[data-vani-header="mobile"]';
+    $page = visit('/')->resize(375, 812)
+        ->assertScript("[...document.querySelectorAll('{$mobileHeader} a, {$mobileHeader} button')].map((element) => element.matches('[data-vani-mobile-menu-open]') ? 'menu' : (element.matches('[data-vani-cart-open]') ? 'cart' : 'logo')).join()", 'menu,logo,cart')
+        ->assertScript("(() => { const logo = document.querySelector('{$mobileHeader} a:not([data-vani-cart-open])').getBoundingClientRect(); return Math.abs(logo.left + logo.width / 2 - innerWidth / 2) < 2; })()", true)
+        ->assertMissing('[data-vani-header="desktop"]')
+        ->assertScript("[...document.querySelectorAll('[data-vani-bottom-nav] a')].map((tab) => tab.textContent.trim()).join()", 'Tìm kiếm,Giỏ hàng,Tài khoản')
+        ->assertMissing('[data-vani-bottom-nav] a[aria-current]')
+        ->click("{$mobileHeader} [data-vani-mobile-menu-open]")
+        ->assertVisible('#vani-mobile-menu[open]')
+        ->keys('#vani-mobile-menu', 'Escape')
+        ->assertMissing('#vani-mobile-menu[open]')
+        ->click('[data-vani-bottom-nav] a[data-vani-modal-open="vani-search-modal"]')
+        ->assertVisible('#vani-search-modal[open]')
+        ->keys('#vani-search-modal', 'Escape')
+        ->assertNoJavaScriptErrors();
+
+    $page->script("() => fetch('/gio-hang', { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, body: JSON.stringify({ variant_id: {$variant->id}, quantity: 1 }) })");
+    $page->navigate('/gio-hang')
+        ->assertScript('new URL(document.querySelector(\'[data-vani-bottom-nav] a[aria-current="page"]\').href).pathname', '/gio-hang')
+        ->assertScript('document.querySelector("[data-cart-bottom]").getBoundingClientRect().bottom <= document.querySelector("[data-vani-bottom-nav]").getBoundingClientRect().top + 1', true)
+        ->resize(1280, 800)
+        ->assertMissing('[data-vani-bottom-nav]')
+        ->assertMissing($mobileHeader)
+        ->assertVisible('[data-vani-header="desktop"] [data-vani-search-open]')
+        ->assertVisible('[data-vani-header="desktop"] [data-vani-account]')
         ->assertNoJavaScriptErrors();
 });

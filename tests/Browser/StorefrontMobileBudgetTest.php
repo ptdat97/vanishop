@@ -244,8 +244,10 @@ it('thẻ sản phẩm mở ảnh, lưu yêu thích và mở đăng nhập xem g
         })()
         JS, true)
         ->assertAttribute($wishlist, 'aria-pressed', 'false')
+        ->assertScript("[...document.querySelectorAll('[data-vani-bottom-nav] li')].map((tab) => tab.textContent.trim()).join()", 'Tìm kiếm,Giỏ hàng,Yêu thích,Tài khoản')
         ->click($wishlist)
         ->assertAttribute($wishlist, 'aria-pressed', 'true')
+        ->assertSeeIn('[data-vani-bottom-nav] [data-vani-wishlist-count]', '1')
         ->assertPathIs('/danh-muc/dam');
     $page->script(<<<'JS'
         () => {

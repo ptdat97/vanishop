@@ -1,4 +1,5 @@
 @extends('theme::layouts.app')
+@section('bottom_nav', 'search')
 
 @section('title', $query === '' ? __('theme::catalog.all_products') : __('theme::catalog.search_query', ['query' => $query]))
 

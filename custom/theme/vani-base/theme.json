@@ -106,7 +106,7 @@
                     "key": "topics_url",
                     "label": "Link mục \"Chuyên đề\"",
                     "type": "url",
-                    "help": "Thanh điều hướng dưới của menu danh mục trên điện thoại (trang chuyên đề, bộ sưu tập nổi bật…). Để trống = trang Thương hiệu."
+                    "help": "Thanh điều hướng cố định đáy màn hình điện thoại (trang chuyên đề, bộ sưu tập nổi bật…). Để trống = trang Thương hiệu."
                 }
             ]
         }
