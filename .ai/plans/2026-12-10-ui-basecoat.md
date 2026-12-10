@@ -1,0 +1,186 @@
+# Thành phần UI cho theme `vani-base`: lớp `vani-*` (Tailwind) + Basecoat (JS từng thành phần)
+
+- Ngày: 2026-12-10, sửa 2026-12-11
+- Yêu cầu, theo thứ tự:
+  - "lên plan tích hợp Preline UI cho vanishop/custom/theme/vani-base"
+  - "hãy đánh giá các thư viện khác"
+  - "chọn daisyUI + Basecoat, viết lại plan chi tiết"
+  - "đồng ý cả 5, commit rồi bắt đầu bước 1"
+  - (sau bước 1) "Bỏ daisyUI, giữ Basecoat"
+- Trạng thái: Đang làm. Bước 1 xong (2026-12-11).
+
+## Quyết định
+
+**2026-12-10** — Owner duyệt bản daisyUI + Basecoat, đồng ý cả 5 câu hỏi:
+1. Thêm 2 package.
+2. Tiền tố `ui-`.
+3. Trần JS +8 / CSS +6 kB gz.
+4. Mục menu cấp 1 có con thành nút, link danh mục cha vào panel ("Xem tất cả …").
+5. Làm menu tài khoản bằng Basecoat.
+
+**2026-12-11** — Bỏ daisyUI. Bước 1 đo thực tế:
+- daisyUI sinh **toàn bộ** CSS của component có trong `include`, kể cả khi view chưa dùng class (ước lượng ở plan cũ sai). Riêng `button` đã thêm 10 KB CSS chưa nén (+1,3 kB gz).
+- `StorefrontMobileBudgetTest` giới hạn CSS **96 KB chưa nén** mỗi trang. Hiện đã dùng 94,4 KB, nên 11 test ngân sách fail ở mức 104 KB.
+- Đủ bộ component dự kiến ước khoảng +75 KB chưa nén / +18 kB gz.
+
+Owner chọn: **bỏ daisyUI, giữ Basecoat**. Giao diện dựng bằng lớp `vani-*` qua `@apply` Tailwind: chỉ sinh CSS cho class dùng thật. Các quyết định 2, 4, 5 vẫn áp dụng; quyết định 2 (tiền tố `ui-`) không còn cần.
+
+## Mục tiêu
+
+1. **Thành phần thống nhất:** lớp `vani-*` thay cho chuỗi class Tailwind lặp ở nhiều view. Ví dụ: `rounded-md bg-primary px-4 font-medium text-white` lặp 15 chỗ.
+2. **Hành vi truy cập được còn thiếu**, lấy JS Basecoat:
+   - menu chính cấp 2–3: `aria-expanded`, phím mũi tên, Escape, rê chuột;
+   - tab, accordion điều hướng bằng bàn phím;
+   - menu tài khoản.
+3. **Không đổi** hành vi nghiệp vụ hay giao diện hiện có (test `ThemeComponentStyleTest`). Không vượt ngân sách (JS ≤ 64 KB, CSS ≤ 96 KB chưa nén mỗi trang; CSS hiện 94,4 KB nên **mỗi bước phải giữ CSS không tăng**, gộp class lặp phải bù phần thêm). Trang vẫn dùng được khi không có JS. Plugin và theme con không phải sửa.
+
+## Phân tích
+
+### Hiện trạng (đo 2026-12-11, `npm run build`)
+
+- **JS storefront:** 45,1 KB chưa nén / 14,8 kB gz, cộng preload helper 0,7 kB gz.
+- **CSS:** 96 650 byte = 94,4 KB chưa nén / 18,2 kB gz.
+- **Ngân sách** (`StorefrontMobileBudgetTest`, tính **chưa nén**): JS 64 KB, CSS 96 KB.
+- **Lớp `vani-*` là hợp đồng thực tế với plugin.** View plugin đang dùng:
+  - `vani-prose` (12 chỗ);
+  - `vani-text-link` (5);
+  - `vani-button-primary` (2);
+  - `vani-bottom-nav-*` (wishlist).
+
+### Basecoat 1.4.5 (MIT, không dependency): chỉ lấy JS, không lấy CSS
+
+- **Cách dùng:**
+  - `basecoat-css/basecoat` là lõi (1,6 kB gz) với `window.basecoat.register`, tự khởi tạo bằng `MutationObserver`, nên tự gắn vào HTML dựng lại bằng `innerHTML`.
+  - Component là file IIFE, import để lấy side effect; lõi import trước.
+  - Đường dẫn export: `basecoat-css/<tên>`.
+- **Component cần, kèm kích thước gz và markup chúng đòi:**
+  - `navigation-menu` 2,0 kB: `.navigation-menu > ul > li > button` + `[data-popover]` cạnh nút. Mục cấp 1 có con phải là `<button>`.
+  - `dropdown-menu` 2,4 kB: `.dropdown-menu`, nút + `[data-popover]` + `[role=menu]`.
+  - `tabs` 0,8 kB: `.tabs`, `role=tablist/tab/tabpanel`.
+  - `accordion` 0,5 kB: `.accordion > details`, đóng mục khác khi mở một mục; có `data-multiple`.
+  - `popover` 0,8 kB.
+- **Không dùng Basecoat CSS.** Class móc (`navigation-menu`, `dropdown-menu`, `tabs`, `accordion`) chỉ để JS tìm. Giao diện vẫn là `vani-*` + Tailwind. Kiểm tra lại CSS build không có rule nào cho các class móc này.
+
+### Nguyên tắc
+
+1. **Lớp `vani-*` là API ổn định cho plugin và theme con:** giữ tên, chỉ đổi phần ruột. Class móc Basecoat chỉ nằm trong view theme.
+2. **Phần tử gốc trước:** giữ `<dialog>`, `<details>`; Basecoat chỉ thêm hành vi.
+3. **Không JS vẫn dùng được:** menu cấp 2–3 vẫn mở bằng `focus-within`; accordion là `<details>`; tab có đường dự phòng.
+4. **Không làm:**
+   - thay `<dialog>`, Swiper, PhotoSwipe, notification / toast;
+   - Basecoat `drawer`, `toast`, `select`, `date-picker`, `chart`, `command`.
+
+### Hợp đồng bị đụng
+
+- Không đụng `#[PluginApi]`, Contracts, Events, Storefront API, hooks hay slot.
+- **Markup partial theme đổi:** menu, account-menu, checkout-summary-toggle, listing-filters. Ghi CHANGELOG-extension (mục theme) ở bước đổi markup, cho theme con override.
+
+### Rủi ro và cách giữ
+
+| Rủi ro | Cách giữ |
+|---|---|
+| CSS sát ngân sách (94,4 / 96 KB) | Mỗi bước đo CSS chưa nén; gộp class lặp thành `vani-*` để bù; không thêm rule cho class móc Basecoat |
+| Giao diện đổi ngoài ý muốn | `ThemeComponentStyleTest` (nền / chữ / thanh cuộn / nút / ô nhập), ảnh 375 / 1280 px trước / sau |
+| `navigation-menu` đòi mục cấp 1 có con là `<button>` | Link "Xem tất cả {tên}" trong panel (đã duyệt); không JS vẫn mở bằng `focus-within` |
+| Script Basecoat (IIFE) trong bundle Vite | Import side effect trong `js/app.js`, đo; nếu chỉ một trang dùng thì nạp động như `loadVendor` |
+| JS sát trần +8 kB gz | Đo từng bước; bù bằng việc bỏ code tự viết (`mountAccountMenu`, toggle checkout) |
+
+## Các bước
+
+Quy trình mỗi bước:
+
+1. Viết test đặc tả hành vi hiện tại, chạy xanh trên code cũ.
+2. Đổi.
+3. Đo JS/CSS (chưa nén và gz) của trang chủ, danh mục, PDP, giỏ, checkout, tài khoản; chụp ảnh 375 / 1280 px trước và sau.
+4. Chạy test đầy đủ.
+5. Commit riêng.
+
+| # | Việc | File | Test | Trạng thái |
+|---|---|---|---|---|
+| 0 | Owner duyệt (2026-12-10; sửa 2026-12-11: bỏ daisyUI) | — | — | ✅ |
+| 1 | Hạ tầng + test đặc tả giao diện nền. Đã thử daisyUI, đo, gỡ (xem Quyết định); giữ test đặc tả | `tests/Browser/ThemeComponentStyleTest.php` | Xanh trên code cũ | ✅ |
+| 2 | **Nút**: gộp các chuỗi class nút lặp (15 chỗ `rounded-md bg-primary px-4 …` và tương tự) thành `vani-button-primary` / `vani-button-secondary` / `vani-button-ghost` (`@apply`, chỉ thêm biến thể có ≥ 2 chỗ dùng). `vani-text-link` giữ | `css/app.css`, view theme có nút | `ThemeComponentStyleTest`, browser giỏ / checkout / voucher; CSS không tăng | ⬜ |
+| 3 | **Menu chính cấp 2–3** → cài `basecoat-css@1.4.5` (ghim bản), `basecoat` + `navigation-menu`. Mục cấp 1 có con thành `<button>`, panel `[data-popover]` có "Xem tất cả {tên}". Không JS: giữ `group-focus-within` | `package.json`, `partials/menu`, `partials/menu-list`, `partials/header/desktop`, `js/app.js`, `lang/*/layout.php` | Browser mới: rê chuột mở / rời đóng; Tab / Enter mở, mũi tên, Escape đóng và trả focus, `aria-expanded`; không JS mở bằng focus. `MenuTest` giữ dữ liệu menu | ⬜ |
+| 4 | **Tóm tắt đơn ở checkout (điện thoại)** → `<details>` (không JS vẫn mở / đóng), bỏ code `data-open` trong `checkout.js` | `partials/checkout-summary-toggle`, `js/checkout.js` | `CheckoutMobileTest`: thu gọn mặc định, mở / đóng, tổng tiền trên nút | ⬜ |
+| 5 | **Nhóm bộ lọc danh sách** → `<details>` (Basecoat `accordion` với `data-multiple` nếu cần phím). Giữ nhóm đang mở sau khi `listing.js` dựng lại HTML | `partials/listing-filters`, `js/listing.js` | Browser: mở nhóm → lọc → nhóm vẫn mở, focus đúng | ⬜ |
+| 6 | **Menu tài khoản (điện thoại)** → Basecoat `dropdown-menu` (đã duyệt), bỏ `mountAccountMenu` | `partials/account-menu`, `js/header.js` | `AccountMenuTest` giữ kỳ vọng + phím mũi tên | ⬜ |
+| 7 | **Ô nhập**: gộp class ô nhập lặp thành `vani-input` / `vani-select` / `vani-textarea` (giữ `id`, `name`, `aria-*`, cỡ chữ 16px iOS) | `css/app.css`, partial checkout / tài khoản / voucher | `ThemeComponentStyleTest`, `CheckoutMobileTest`, test lỗi form | ⬜ |
+| 8 | **Badge**: số món giỏ, `vani-bottom-nav-badge`, chip mã giảm giá → `vani-badge` | `css/app.css`, partial liên quan | Browser hiện có | ⬜ |
+| 9 | **Khoá quy ước bằng test**: view plugin không chứa class móc Basecoat; plugin chỉ dùng `vani-*` | `tests/Architecture/…` | Architecture | ⬜ |
+| 10 | (Tuỳ chọn) Tab dọc danh mục chia đôi → Basecoat `tabs` nếu bớt được `mobile-category-nav.js` | `partials/mobile-category-nav/*`, `js/mobile-category-nav.js` | `MobileCategoryNavTest` | ⬜ |
+| 11 | **Tài liệu + giấy phép**: `storefront.md` mục "Thành phần UI"; CHANGELOG-extension (partial đổi markup); README theme ghi nguồn Basecoat (MIT) | docs, `custom/theme/vani-base/README.md` | — | ⬜ |
+
+Thứ tự: 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 11, cuối cùng là 10 nếu cần.
+
+## Kiểm thử
+
+- Mỗi bước: `vendor/bin/pest --group=browser <file liên quan>` và test mới của bước.
+- Trước khi commit:
+  - `npm run build`
+  - `vendor/bin/pest --group=browser` (hiện 121 test)
+  - `php artisan test --parallel --compact` (hiện 2753 test)
+  - `php artisan test --compact --testsuite=Architecture`
+
+| Bước | JS (chưa nén / gz) | CSS (chưa nén / gz) | Ghi chú |
+|---|---|---|---|
+| Gốc | 45,1 KB / 14,8 kB (+ 0,7 kB helper) | 94,4 KB / 18,2 kB | 2026-12-11 |
+| 1 (thử daisyUI `include: button`) | không đổi | 104,2 KB / 19,5 kB | Vượt ngân sách 96 KB → gỡ |
+| 1 (sau khi gỡ) | không đổi | 94,4 KB / 18,2 kB | Chỉ thêm test |
+
+## Docs cần cập nhật
+
+- `docs/14-storefront/storefront.md`:
+  - thành phần UI;
+  - quy ước `vani-*` (API cho plugin / theme con);
+  - Basecoat khởi tạo tự động, khi nào thêm component.
+- `docs/04-extension/CHANGELOG-extension.md`: partial nào đổi markup.
+- `custom/theme/vani-base/README.md`: ghi nguồn Basecoat.
+
+## Phụ lục: so sánh thư viện (2026-12-10)
+
+
+Tiêu chí (ràng buộc của theme):
+
+1. JS thêm mỗi trang, so với ngân sách 64 KB (hiện dùng 15,5 kB gz).
+2. Tương thích với `<dialog>` / `<details>` gốc.
+3. Khởi tạo lại sau `innerHTML` (`vani:content-updated`).
+4. Trang vẫn dùng được khi không có JS.
+5. Đổi được giao diện bằng token `--vani-*`.
+6. Giấy phép.
+7. Dependency kéo theo.
+8. Hợp với trình dựng trang (storefront builder) và theme con.
+
+Kích thước đo bằng `gzip -9` trên file dist của gói npm.
+
+| Thư viện (bản) | Loại | JS gz | Phần tử gốc | Sau `innerHTML` | Giấy phép | Dependency | Nhận xét |
+|---|---|---|---|---|---|---|---|
+| **Preline** 5.1.0 | Class Tailwind + JS plugin | 1,7–14,6 kB mỗi plugin; đầy đủ 98,5 kB | Overlay dùng `div`, không phải `<dialog>` | `HSStaticMethods.autoInit()` | MIT + Fair Use | 9 gói nặng (apexcharts, datatables…) | Nhiều component; mỗi plugin lặp code dùng chung |
+| **Flowbite** 5.0.0 | Class Tailwind + JS | Đầy đủ 31,2 kB; có ESM từng component | Modal/drawer dùng `div` | `initFlowbite()` gọi lại thì gắn listener trùng (issue #524), phải tự khởi tạo theo phần tử | MIT | `@popperjs/core` | Phổ biến, nhưng xung đột với `<dialog>` và khởi tạo lại kém |
+| **daisyUI** 5.8.3 | Chỉ CSS (plugin Tailwind v4) | **0** | Dùng `<dialog>`, `<details>`, popover gốc | Không cần (không có JS) | MIT | Không | CSS chỉ sinh cho class được dùng; chọn component bằng `include`; có `prefix` tránh trùng tên; màu/bo góc là biến CSS → map sang `--vani-*` |
+| **Basecoat** 1.4.5 | CSS kiểu shadcn + JS thuần từng component | 0,5–4,3 kB mỗi component (accordion 0,5; tabs 0,8; dropdown 2,4); đầy đủ 20,8 kB | Dùng `<dialog>`, popover | Mỗi component tự khởi tạo (theo `MutationObserver`) | MIT | Không | Nhẹ, hợp hướng hiện tại; dự án còn trẻ (1.x), giao diện kiểu shadcn phải chỉnh nhiều cho hợp phong cách "flat luxury" |
+| **Alpine.js** 3.17.6 (+ `@alpinejs/focus`) | Framework phản ứng nhỏ, markup copy từ Pines/Penguin UI | 19,9 kB (+ 9,0 kB focus) | Tuỳ markup | Tự nhận DOM mới (`MutationObserver`) | MIT | `@vue/reactivity` | Thêm một cách viết JS thứ hai song song với JS thuần hiện có; bản thường cần CSP `unsafe-eval` (có bản CSP riêng, hạn chế cú pháp) |
+| **Tailwind Plus Elements** 1.0.22 | Custom elements (dropdown, dialog, tabs…) | 24,5 kB | Dùng `<dialog>`, popover | Custom element tự gắn | **Thương mại** (mua Tailwind Plus); cấm sản phẩm cho người dùng cuối tự dựng sản phẩm từ component | Không | **Loại**: rủi ro giấy phép với trình dựng trang của VaniShop |
+| **Web Awesome** 3.16 (Shoelace cũ) | Web components (Lit, shadow DOM) | Nặng (Lit + component) | Có | Tự gắn | MIT (bản free) | 15 gói | **Loại**: class Tailwind không vào được shadow DOM, không JS là không có gì |
+| **@floating-ui/dom** 1.8.0 | Chỉ tính vị trí (menu xổ, tooltip) | 4,0 kB | — | — | MIT | `@floating-ui/core` | Công cụ nền; Admin đã dùng bản Vue |
+| **Nền tảng web** (không thư viện) | `<dialog>`, `<details name>` (accordion mở một mục), Popover API, Invoker Commands `commandfor`, CSS anchor positioning | **0** | Chính nó | Không cần | — | Không | Popover, `<details name>`: Baseline 2024. `commandfor`: Baseline từ 2025-12 (Safari 26.2). Anchor positioning: Chrome 125, Safari 26, Firefox 147 (2026-01), chưa đồng đều → máy iOS cũ cần đường dự phòng |
+
+Kết luận:
+
+- **Loại:**
+  - Tailwind Plus Elements: giấy phép thương mại, cấm trình dựng trang.
+  - Web Awesome: shadow DOM, nặng.
+  - Flowbite: không dùng `<dialog>`, khởi tạo lại gắn listener trùng.
+  - Preline bản đầy đủ: 98,5 kB, vượt ngân sách.
+- **Hợp nhất với theme hiện tại** là cách **"nền tảng web trước + bộ CSS không JS"**:
+  - **daisyUI 5** cho giao diện component (nút, badge, tabs, accordion, menu xổ, modal trên `<dialog>`): 0 JS, MIT, không dependency, map token `--vani-*`, dùng prefix để không đụng class `vani-*`.
+  - Hành vi còn thiếu (phím mũi tên trong menu xổ, đóng khi bấm ra ngoài) viết JS thuần nhỏ, như `mountAccountMenu`, hoặc lấy JS từng component của **Basecoat** (0,5–2,4 kB).
+- **Preline chọn lọc (phương án B bên dưới)** vẫn làm được, nhưng tốn dung lượng hơn: dropdown 12,6 kB gz so với 2,4 kB của Basecoat. Giấy phép cũng ràng buộc hơn (Fair Use).
+- **Alpine** chỉ đáng dùng nếu muốn đổi cả cách viết JS của theme. Đây không phải mục tiêu của việc này.
+
+
+
+Ghi chú 2026-12-11: số liệu daisyUI ở bảng trên (CSS "0 JS, chỉ sinh cho class được dùng") sai cho component — daisyUI sinh toàn bộ CSS component có trong `include`; xem Quyết định.
+
+## Kết quả
+
+(điền khi xong)
