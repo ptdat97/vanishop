@@ -344,6 +344,8 @@ abstract class PluginServiceProvider extends ServiceProvider
      * Khách đăng nhập (Bearer hoặc phiên web cùng nguồn) được nhận diện ở mọi route như Storefront API của Core
      * (`vani.customer:optional`, G28, 0.5.160): giỏ của khách đăng nhập (`carts/{cart}` không token) truy cập được.
      * Bearer sai/hết hạn → 401. Cần bắt buộc đăng nhập: thêm middleware `vani.customer` trong file route.
+     * GET chạy trong phạm vi chỉ đọc của Core (0.5.206): giỏ, khuyến mãi đang bật, voucher tra một lần mỗi request (vd. ví mã
+     * tính thử từng mã); POST/PUT/DELETE đọc mới như cũ.
      */
     protected function storefrontRoutes(string $file): void
     {
@@ -354,7 +356,8 @@ abstract class PluginServiceProvider extends ServiceProvider
 
         $slug = $this->pluginSlug();
 
-        Route::middleware([...$this->app->make(StorefrontRouteMiddleware::class)->api, 'vani.plugin-active:'.$this->pluginId(), 'vani.customer:optional'])
+        $middleware = $this->app->make(StorefrontRouteMiddleware::class);
+        Route::middleware([...$middleware->api, 'vani.plugin-active:'.$this->pluginId(), 'vani.customer:optional', ...$middleware->readOnly])
             ->prefix("api/storefront/v1/x/{$slug}")
             ->name("api.storefront.x.{$slug}.")
             ->group($file);

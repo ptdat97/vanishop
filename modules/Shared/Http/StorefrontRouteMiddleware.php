@@ -13,6 +13,7 @@ final readonly class StorefrontRouteMiddleware
      * @param  list<string>  $cacheable
      * @param  list<string>  $account
      * @param  list<class-string|string>  $sessionless
+     * @param  list<string>  $readOnly  GET không ghi dữ liệu nghiệp vụ: chạy trong phạm vi chỉ đọc (giỏ, khuyến mãi, voucher tra một lần)
      */
     public function __construct(
         public array $api,
@@ -20,6 +21,7 @@ final readonly class StorefrontRouteMiddleware
         public array $cacheable,
         public array $account,
         public array $sessionless,
+        public array $readOnly = [],
     ) {}
 
     /**

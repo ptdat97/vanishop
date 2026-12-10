@@ -105,6 +105,7 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
             cacheable: ['vani.page-cache'],
             account: ['web', 'vani.storefront-context:{locale}', 'vani.customer-session:required', 'vani.theme', 'vani.maintenance'],
             sessionless: PublicPageCache::SESSIONLESS,
+            readOnly: ['vani.read-only'],
         ));
         $this->app->bind(ProductCards::class, ProductViews::class);
         $this->app->bind(CustomerProductPrices::class, ProductViews::class);

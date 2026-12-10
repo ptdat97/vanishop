@@ -294,6 +294,27 @@ it('trang giỏ có ví mã: giỏ, khuyến mãi đang bật, voucher mỗi th�
         ->and($count('/from "vouchers"/'))->toBe(1);
 });
 
+it('ví mã qua Storefront API (route GET của plugin chạy chỉ đọc): giỏ, khuyến mãi đang bật, voucher mỗi thứ tra một lần dù tính thử từng mã', function () {
+    manageCoupons($this);
+    foreach (['GIAM10' => 10, 'GIAM20' => 20, 'GIAM30' => 30] as $code => $percent) {
+        $this->post($this->base, couponPayload(['code' => $code, 'discount_value' => $percent]))->assertSessionHasNoErrors();
+    }
+    auth('staff')->logout();
+    [$cart, $headers] = apiCart($this, $this->s->id);
+
+    app()->forgetScopedInstances();
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    $codes = array_column($this->getJson("/api/storefront/v1/x/vani-coupon-code/carts/{$cart}/wallet", $headers)->assertOk()->json('data'), 'code');
+    $queries = QueryLog::queries();
+    $count = fn (string $pattern): int => count(array_filter($queries, fn (string $sql): bool => (bool) preg_match($pattern, $sql)));
+
+    expect($codes)->toBe(['GIAM30', 'GIAM20', 'GIAM10'])
+        ->and($count('/^select \* from "carts" where "public_id"/'))->toBe(1)
+        ->and($count('/^select \* from "promotions" where "status"/'))->toBe(1)
+        ->and($count('/from "vouchers"/'))->toBe(1);
+});
+
 it('mã giảm phí giao (0.1.13, Core 0.5.194): action free_shipping giảm tối đa; đi cùng một mã sản phẩm, mã phí giao thứ hai bị từ chối; ví có "Đổi sang mã này"', function () {
     config(['vani.shipping-flat-rate.fee' => 30_000]);
     manageCoupons($this);

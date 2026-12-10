@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.206 — 2026-12-10 · Extension API 1.99.0
+
+Route GET Storefront API của plugin chạy chỉ đọc ([rà soát hiệu năng đợt 5](../../.ai/plans/2026-12-10-core-optimize.md), Owner duyệt 2026-12-10). Đổi hành vi của `storefrontRoutes()`, không đổi chữ ký.
+
+- **GET `/api/storefront/v1/x/{slug}/…` chạy trong phạm vi chỉ đọc** (`ReadOnlyRequest`, như `GET /gio-hang`, `GET /api/storefront/v1/carts/{cart}` — L93): giỏ theo `public_id`, khuyến mãi đang bật, voucher (cả danh sách xem trước — `VoucherPreview`), lượt dùng của khách tra một lần mỗi request. POST/PUT/DELETE đọc mới như cũ. Ví mã của `vani.coupon-code` (3 mã): 47 → 27 truy vấn, khuyến mãi và voucher 6 → 1 lần.
+- `Shared\Http\StorefrontRouteMiddleware` thêm nhóm `readOnly` (nội bộ Core, do Storefront cung cấp).
+
+**Plugin cần cập nhật:** không — route GET của plugin trong repo không ghi giỏ/khuyến mãi. Route GET có ghi giỏ hoặc khuyến mãi rồi đọc lại trong cùng request (không nên) phải đổi sang POST.
+
 ## 0.5.205 — 2026-12-10 · Extension API 1.98.0
 
 Cảnh báo giá của plugin theo lô ([rà soát hiệu năng đợt 5](../../.ai/plans/2026-12-10-core-optimize.md), Owner duyệt 2026-12-10). Phá vỡ.
