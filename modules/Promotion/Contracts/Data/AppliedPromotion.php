@@ -28,6 +28,8 @@ final readonly class AppliedPromotion
         public ?Money $requested = null,
         /** @var list<array{promotion_id: int, name: string, amount: int}> khuyến mãi bị mã độc quyền này thay thế (0.5.191, trace 0.5.198) */
         public array $displaced = [],
+        /** @var array<int, Money> khoá dòng => số đề xuất trước khi kẹp (chỉ khi bị kẹp, 0.5.199) — dòng đơn lưu để tính lại khi huỷ một phần */
+        public array $requestedLineDiscounts = [],
     ) {}
 
     /**
@@ -36,6 +38,6 @@ final readonly class AppliedPromotion
     public function withDisplaced(array $displaced): self
     {
         return new self($this->promotionId, $this->voucherId, $this->voucherCode, $this->name, $this->lineDiscounts, $this->total,
-            $this->recheckConfig, $this->shippingDiscount, $this->requested, $displaced);
+            $this->recheckConfig, $this->shippingDiscount, $this->requested, $displaced, $this->requestedLineDiscounts);
     }
 }

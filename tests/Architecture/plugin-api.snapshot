@@ -1,4 +1,4 @@
-Extension API 1.92.0
+Extension API 1.93.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -634,6 +634,7 @@ class Modules\Ordering\Contracts\Data\PlacedOrder
 class Modules\Ordering\Contracts\Data\PriceBreakdown
   __construct(int $listAmount, int $markdown, int $subtotal, int $promotionDiscount, int $voucherDiscount, int $otherDiscount, int $shipping, int $taxIncluded, int $total, array $promotions, array $priceLists, int $fees = 0, array $feeLines = array (
 ), array $lineTraces = array (
+), array $skippedPromotions = array (
 ))
   toArray(bool $withTrace = false): array
 class Modules\Ordering\Contracts\Data\RiskSignal [experimental]
@@ -1009,7 +1010,10 @@ class Modules\Promotion\Contracts\Data\PromotionLine
   isDiscounted(): bool
   referenceSubtotal(): Modules\Shared\Domain\Money\Money
 class Modules\Promotion\Contracts\Data\PromotionResult
+  const SKIPPED_DISCOUNT_CAP = 'discount_cap'
+  const SKIPPED_BUDGET_EXHAUSTED = 'budget_exhausted'
   __construct(array $applied, array $rejectedVouchers, array $hints = array (
+), array $skipped = array (
 ))
   nearestHint(string $target): ?Modules\Promotion\Contracts\Data\PromotionHint
   discountByLine(): array

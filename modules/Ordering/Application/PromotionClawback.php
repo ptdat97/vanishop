@@ -110,11 +110,14 @@ final class PromotionClawback
     public function lineMetaAfter(OrderLine $line, array $clawedByPromotion): array
     {
         $current = $this->retained($line);
+        // Đề xuất trước trần (0.5.199) đổi sang cùng mốc số lượng mới. Khuyến mãi bị thu hồi trên dòng thì bỏ: phần giảm
+        // còn lại do kiểm tra lại điều kiện quyết định, không còn là "bị kẹp trần".
+        $requested = array_diff_key(LinePromotions::requested($line->meta, $line->quantity, $line->cancelled_quantity), array_filter($clawedByPromotion));
         foreach ($clawedByPromotion as $promotionId => $amount) {
             $current[$promotionId] = max(0, ($current[$promotionId] ?? 0) - $amount);
         }
 
-        return [...(array) $line->meta, 'promotions' => $current, 'promotions_basis_qty' => $line->quantity];
+        return [...(array) $line->meta, 'promotions' => $current, 'promotions_requested' => $requested, 'promotions_basis_qty' => $line->quantity];
     }
 
     /**

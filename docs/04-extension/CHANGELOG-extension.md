@@ -6,6 +6,16 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.199 — 2026-12-10 · Extension API 1.93.0
+
+Decision trace — phần còn lại của 0.5.198 (Owner duyệt 2026-12-10): khách chưa thấy giải thích, khuyến mãi tự động bị kẹp về 0 không để lại dấu vết, số "đề xuất trước trần" không tính lại khi huỷ một phần.
+
+- **Giải thích cho khách.** Storefront API `POST /checkout/{cart}/quote`: mỗi `adjustments[]` thêm `requested_amount` (Money | null) và `note` (string | null — "Chỉ giảm X (thay vì Y) vì mỗi sản phẩm được giảm tối đa N%…", "Đã thay cho … vì có lợi hơn cho bạn."). `GET /carts/{id}`, `GET /me/cart` và báo giá thêm `skipped_promotions[]{name, reason, message}` (hiện chỉ `discount_cap`; hết ngân sách là thông tin nội bộ, không trả cho khách). Trường tuỳ chọn, schema `cart.v1`, `quote.v1`. Theme `vani-base`: tóm tắt checkout hiện `note` và `skipped_promotions` dưới dòng giảm giá; trang giỏ hiện `skipped_promotions` (`data-pricing-note`).
+- **Khuyến mãi tự động bị bỏ qua.** `PromotionResult` thêm `skipped` (list `{promotion_id, name, reason, requested_amount}`) và hằng `SKIPPED_DISCOUNT_CAP` (`discount_cap` — đủ điều kiện nhưng mọi dòng đã chạm trần giảm), `SKIPPED_BUDGET_EXHAUSTED` (`budget_exhausted`). Mã giảm giá bị bỏ qua vẫn ở `rejectedVouchers`. Đơn lưu ở `orders.meta.pricing_trace.skipped_promotions`; `PriceBreakdown::$skippedPromotions` (`toArray(withTrace: true)` → `skipped_promotions`); Admin → chi tiết đơn hiện trong "Vì sao ra giá này".
+- **Huỷ một phần.** `AppliedPromotion` thêm `requestedLineDiscounts` (đề xuất theo dòng khi bị kẹp); `OrderLineDraft` thêm `promotionsRequested` → `order_lines.meta.promotions_requested`, cùng mốc `promotions_basis_qty` với `meta.promotions` nên thu nhỏ theo số lượng còn lại. Khuyến mãi bị thu hồi trên dòng khi khách bớt hàng thì bỏ số đề xuất của dòng đó (phần còn lại do kiểm tra lại điều kiện, không còn là "bị kẹp trần"). `PriceBreakdown` → `promotions[].requested_amount` tính theo số lượng hiện tại; đơn đặt ở 0.5.198 giữ số lúc đặt.
+
+**Plugin cần cập nhật:** client headless nên hiện `adjustments[].note` và `skipped_promotions[].message` ở giỏ/checkout. Trong repo: vanishop-nextjs cập nhật cùng đợt.
+
 ## 0.5.198 — 2026-12-10 · Extension API 1.92.0
 
 Decision trace — giải thích vì sao ra giá (Owner duyệt 2026-12-10, đánh giá rủi ro sau 0.5.189–0.5.196): giá, khuyến mãi, trần giảm và chốt chặn chồng lên nhau nhưng đơn chỉ ghi kết quả. Ví dụ: mã 30% trên đơn 640.000 ₫ chỉ giảm 150.000 ₫ vì dòng đã sale bị kẹp trần — khách và nhân viên không thấy lý do.

@@ -170,6 +170,10 @@ return [
             'plugin' => 'Plugin đã đổi giá (giá trước khi đổi: :amount).',
             'plugin_capped' => 'Plugin đổi giá vượt mức giảm tối đa của cửa hàng, đã kẹp lại (giá trước khi đổi: :amount).',
         ],
+        'skipped' => [
+            'discount_cap' => 'Khuyến mãi «:name» không áp: các dòng đã giảm tối đa theo mức giảm tối đa của cửa hàng (lẽ ra giảm :amount).',
+            'budget_exhausted' => 'Khuyến mãi «:name» không áp: ngân sách còn lại không đủ (lẽ ra giảm :amount).',
+        ],
         'guard' => 'Giảm giá của dòng bị giới hạn từ :requested xuống :allowed (mức giảm tối đa của cửa hàng).',
         'capped' => 'Đề xuất giảm :requested, chỉ áp :applied vì mức giảm tối đa của cửa hàng.',
         'displaced' => 'Mã này giảm nhiều hơn nên thay thế: :promotions.',

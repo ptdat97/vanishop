@@ -35,6 +35,11 @@ return [
         'not_combinable' => 'Mã :code không dùng chung được với ưu đãi đang áp; giỏ đang giữ ưu đãi có lợi hơn cho bạn.',
         'duplicate_type' => 'Đơn đã có mã cùng loại với mã :code (mỗi đơn dùng tối đa một mã giảm giá sản phẩm và một mã giảm phí giao). Bỏ mã đang dùng trước nếu muốn đổi sang mã này.',
     ],
+    'pricing_note' => [
+        'capped' => 'Chỉ giảm :applied (thay vì :requested) vì mỗi sản phẩm được giảm tối đa :percent% so với giá niêm yết.',
+        'displaced' => 'Đã thay cho :promotions vì có lợi hơn cho bạn.',
+        'skipped_discount_cap' => '«:name» không áp thêm vì sản phẩm đã được giảm tối đa :percent% so với giá niêm yết.',
+    ],
     'cart_updated' => 'Đã cập nhật giỏ hàng.',
     'cart_line_removed' => 'Đã xoá sản phẩm khỏi giỏ.',
     'signed_in' => 'Đăng nhập thành công.',

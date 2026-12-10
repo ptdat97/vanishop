@@ -14,15 +14,22 @@ use Modules\Checkout\Contracts\Data\ShippingOption;
 use Modules\Checkout\Contracts\Data\TotalsLine;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Extension\Contracts\PluginDirectory;
+use Modules\Pricing\Contracts\Data\DiscountCap;
 use Modules\Promotion\Contracts\Data\PromotionHint;
 use Modules\Promotion\Contracts\Data\PromotionResult;
 use Modules\Promotion\Contracts\Data\VoucherRejection;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\MoneyFormatter;
+use Modules\Tenancy\Contracts\Settings;
 
 final class CheckoutPresenter
 {
-    public function __construct(private readonly MoneyFormatter $money, private readonly PaymentPresenter $payments, private readonly PluginDirectory $plugins) {}
+    public function __construct(
+        private readonly MoneyFormatter $money,
+        private readonly PaymentPresenter $payments,
+        private readonly PluginDirectory $plugins,
+        private readonly Settings $settings,
+    ) {}
 
     /**
      * Phản hồi đặt hàng: tiền theo quy ước chung {amount, currency, formatted} (G22), khoản thanh toán theo `payment.v1`.
@@ -71,6 +78,9 @@ final class CheckoutPresenter
                 'code' => $adjustment->code,
                 'label' => $adjustment->label,
                 'amount' => $this->money->toArray($adjustment->amount),
+                // Giải thích cho khách (0.5.199): khuyến mãi bị kẹp trần giảm, khuyến mãi bị mã này thay thế.
+                'requested_amount' => isset($adjustment->meta['requested_amount']) ? $this->money->toArray(Money::of((int) $adjustment->meta['requested_amount'], $totals->currencyCode)) : null,
+                'note' => $this->adjustmentNote($adjustment, $totals->currencyCode),
             ], $totals->adjustments),
             'rejected_vouchers' => array_map(fn (VoucherRejection $rejection): array => ['code' => $rejection->code, 'reason' => $rejection->reason, 'message' => CartVoucher::describe($rejection)], $totals->rejectedVouchers),
             // Khuyến mãi tự động gần đạt + phần giảm phí giao (0.5.193) — thanh tiến độ freeship của plugin đọc từ đây.
@@ -138,7 +148,7 @@ final class CheckoutPresenter
      * Tiến độ khuyến mãi của giỏ/báo giá (0.5.193): `promotion_hints` — khuyến mãi tự động suýt đạt ("Mua thêm 120.000đ để
      * được miễn phí giao"); `shipping_discount` — phần phí giao đã được khuyến mãi giảm (> 0 = đã đạt ưu đãi phí giao).
      *
-     * @return array{promotion_hints: list<array{name: string, target: string, shortfall: array<string, mixed>, message: string}>, shipping_discount: array<string, mixed>}
+     * @return array{promotion_hints: list<array{name: string, target: string, shortfall: array<string, mixed>, message: string}>, shipping_discount: array<string, mixed>, skipped_promotions: list<array{name: string, reason: string, message: string}>}
      */
     public function promotionProgress(?PromotionResult $promotions, string $currencyCode): array
     {
@@ -147,6 +157,34 @@ final class CheckoutPresenter
                 'name' => $hint->name, 'target' => $hint->target, 'shortfall' => $this->money->toArray($hint->shortfall), 'message' => $hint->message,
             ], $promotions->hints ?? []),
             'shipping_discount' => $this->money->toArray($promotions?->shippingDiscount($currencyCode) ?? Money::zero($currencyCode)),
+            // Khuyến mãi tự động không áp thêm vì sản phẩm đã giảm tối đa (0.5.199). Hết ngân sách là thông tin nội bộ, không hiện.
+            'skipped_promotions' => array_values(array_map(fn (array $skipped): array => [
+                'name' => $skipped['name'], 'reason' => $skipped['reason'],
+                'message' => __('storefront::messages.pricing_note.skipped_discount_cap', ['name' => $skipped['name'], 'percent' => $this->capPercent()]),
+            ], array_filter($promotions->skipped ?? [], fn (array $skipped): bool => $skipped['reason'] === PromotionResult::SKIPPED_DISCOUNT_CAP))),
         ];
+    }
+
+    private function adjustmentNote(Adjustment $adjustment, string $currencyCode): ?string
+    {
+        $notes = [];
+        if (isset($adjustment->meta['requested_amount'])) {
+            $notes[] = __('storefront::messages.pricing_note.capped', [
+                'applied' => $this->money->format($adjustment->amount->negate()),
+                'requested' => $this->money->format(Money::of((int) $adjustment->meta['requested_amount'], $currencyCode)),
+                'percent' => $this->capPercent(),
+            ]);
+        }
+        $displaced = array_column((array) ($adjustment->meta['displaced'] ?? []), 'name');
+        if ($displaced !== []) {
+            $notes[] = __('storefront::messages.pricing_note.displaced', ['promotions' => implode(', ', $displaced)]);
+        }
+
+        return $notes === [] ? null : implode(' ', $notes);
+    }
+
+    private function capPercent(): int
+    {
+        return intdiv(DiscountCap::basisPoints($this->settings->get('core', DiscountCap::SETTING)), 100);
     }
 }

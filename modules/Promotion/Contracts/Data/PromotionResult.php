@@ -10,15 +10,24 @@ use Modules\Shared\Domain\Money\Money;
 #[PluginApi]
 final readonly class PromotionResult
 {
+    /** Khuyến mãi tự động đủ điều kiện nhưng mọi dòng đã chạm trần giảm của cửa hàng → giảm 0, bỏ qua (0.5.199). */
+    public const string SKIPPED_DISCOUNT_CAP = 'discount_cap';
+
+    /** Khuyến mãi tự động đủ điều kiện nhưng ngân sách còn lại không đủ cho mức giảm (0.5.199). */
+    public const string SKIPPED_BUDGET_EXHAUSTED = 'budget_exhausted';
+
     /**
      * @param  list<AppliedPromotion>  $applied
      * @param  list<VoucherRejection>  $rejectedVouchers
      * @param  list<PromotionHint>  $hints  (0.5.193) khuyến mãi tự động chưa đạt, kèm số tiền còn thiếu
+     * @param  list<array{promotion_id: int, name: string, reason: string, requested_amount: int}>  $skipped  (0.5.199) khuyến mãi tự
+     *                                                                                                        đủ điều kiện nhưng không áp (SKIPPED_*) — decision trace; mã giảm giá bị bỏ qua vẫn nằm ở `rejectedVouchers`
      */
     public function __construct(
         public array $applied,
         public array $rejectedVouchers,
         public array $hints = [],
+        public array $skipped = [],
     ) {}
 
     /**

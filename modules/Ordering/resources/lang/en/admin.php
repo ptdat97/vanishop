@@ -170,6 +170,10 @@ return [
             'plugin' => 'A plugin changed the price (price before the change: :amount).',
             'plugin_capped' => 'A plugin lowered the price past the store\'s maximum discount; it was capped (price before the change: :amount).',
         ],
+        'skipped' => [
+            'discount_cap' => 'Promotion “:name” not applied: the lines already reached the store maximum discount (it would have taken :amount off).',
+            'budget_exhausted' => 'Promotion “:name” not applied: not enough budget left (it would have taken :amount off).',
+        ],
         'guard' => 'The line discount was limited from :requested to :allowed (store maximum discount).',
         'capped' => 'Proposed :requested off, only :applied applied because of the store maximum discount.',
         'displaced' => 'This code gives a larger discount, so it replaced: :promotions.',

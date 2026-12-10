@@ -31,7 +31,9 @@ type Promotion = {
     displaced?: Array<{ promotion_id: number; name: string; amount: number }>;
 };
 
-const props = defineProps<{ lines: LineTrace[]; promotions: Promotion[] }>();
+type Skipped = { promotion_id: number; name: string; reason: string; requested_amount: number };
+
+const props = withDefaults(defineProps<{ lines: LineTrace[]; promotions: Promotion[]; skipped?: Skipped[] }>(), { skipped: () => [] });
 const money = useMoney();
 
 const explainedPromotions = computed(() => props.promotions.filter((promotion) => promotion.requested_amount != null || (promotion.displaced ?? []).length > 0));
@@ -45,7 +47,7 @@ const winner = (line: LineTrace): Candidate | undefined => line.price?.candidate
 </script>
 
 <template>
-    <details v-if="lines.length || explainedPromotions.length" class="border-t border-slate-100 px-4 py-2 text-xs text-slate-600" data-pricing-trace>
+    <details v-if="lines.length || explainedPromotions.length || skipped.length" class="border-t border-slate-100 px-4 py-2 text-xs text-slate-600" data-pricing-trace>
         <summary class="cursor-pointer">{{ t('ordering::admin.pricing_trace.title') }}</summary>
 
         <div class="mt-2 space-y-3">
@@ -87,6 +89,10 @@ const winner = (line: LineTrace): Candidate | undefined => line.price?.candidate
                     {{ t('ordering::admin.pricing_trace.displaced', { promotions: (promotion.displaced ?? []).map((displaced) => `${displaced.name} (−${money(displaced.amount)})`).join(', ') }) }}
                 </p>
             </section>
+
+            <p v-for="promotion in skipped" :key="`skipped-${promotion.promotion_id}`" :data-pricing-trace-skipped="promotion.promotion_id">
+                {{ t(`ordering::admin.pricing_trace.skipped.${promotion.reason}`, { name: promotion.name, amount: money(promotion.requested_amount) }) }}
+            </p>
         </div>
     </details>
 </template>

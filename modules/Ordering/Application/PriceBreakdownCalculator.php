@@ -40,8 +40,12 @@ final class PriceBreakdownCalculator
         $subtotal = 0;
         $other = 0;
         $byPromotion = [];
+        /** @var array<int, int> $requestedByPromotion đề xuất trước trần theo số lượng hiện tại (0.5.199) */
+        $requestedByPromotion = [];
+        $perLineRequested = false;
         $markdownByList = [];
         $lineTraces = [];
+        $cappedPromotions = [];
         foreach ($order->lines as $line) {
             /** @var OrderLine $line */
             $trace = (array) ($line->meta['pricing_trace'] ?? []);
@@ -72,6 +76,14 @@ final class PriceBreakdownCalculator
             foreach ($shares as $promotionId => $amount) {
                 $byPromotion[$promotionId] = ($byPromotion[$promotionId] ?? 0) + $amount;
             }
+            $perLineRequested = $perLineRequested || array_key_exists('promotions_requested', (array) $line->meta);
+            $requested = LinePromotions::requested($line->meta, $line->quantity, $line->cancelled_quantity);
+            foreach ($requested + $shares as $promotionId => $amount) {
+                $requestedByPromotion[$promotionId] = ($requestedByPromotion[$promotionId] ?? 0) + $amount;
+            }
+            foreach (array_keys($requested) as $promotionId) {
+                $cappedPromotions[$promotionId] = true;
+            }
         }
 
         $promotions = [];
@@ -79,6 +91,11 @@ final class PriceBreakdownCalculator
         $voucherDiscount = 0;
         foreach ($byPromotion as $promotionId => $amount) {
             $info = $known[$promotionId] ?? ['name' => __('ordering::texts.price_breakdown_calculator.promotion_promotion_id', ['promotion_id' => $promotionId]), 'code' => null, 'voucher' => false, 'requested_amount' => null, 'displaced' => []];
+            // Đơn từ 0.5.199: đề xuất trước trần tính lại theo số lượng hiện tại (huỷ một phần); đơn 0.5.198 giữ số lúc đặt.
+            if ($perLineRequested) {
+                $requested = $requestedByPromotion[$promotionId] ?? 0;
+                $info['requested_amount'] = isset($cappedPromotions[$promotionId]) && $requested > $amount ? $requested : null;
+            }
             $promotions[] = ['promotion_id' => $promotionId, ...$info, 'amount' => $amount];
             if ($info['voucher']) {
                 $voucherDiscount += $amount;
@@ -104,6 +121,7 @@ final class PriceBreakdownCalculator
             promotions: $promotions,
             priceLists: array_map(fn (string $code, int $markdown): array => ['code' => $code, 'markdown' => $markdown], array_keys($markdownByList), $markdownByList),
             lineTraces: $lineTraces,
+            skippedPromotions: array_values((array) ($order->meta['pricing_trace']['skipped_promotions'] ?? [])),
         );
     }
 }

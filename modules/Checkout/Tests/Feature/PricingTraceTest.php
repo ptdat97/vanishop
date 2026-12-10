@@ -8,12 +8,19 @@ use Modules\Checkout\Contracts\Data\TotalsContext;
 use Modules\Checkout\Contracts\Data\TotalsLine;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Application\Hooks\HookManager;
+use Modules\Extension\Contracts\Extensions;
+use Modules\Ordering\Application\OrderCommands;
+use Modules\Ordering\Contracts\Data\LineCancellationCause;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Pricing\Contracts\Data\DiscountCap;
 use Modules\Pricing\Contracts\Data\PriceDecision;
 use Modules\Pricing\Contracts\Data\ResolvedPrice;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
+use Modules\Promotion\Contracts\PromotionRule;
+use Modules\Promotion\Tests\Fixtures\MinSubtotalFixtureRule;
+use Modules\Shared\Context\ContextScope;
+use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Tenancy\Contracts\Settings;
 
@@ -161,4 +168,115 @@ it('vani:pricing:explain giải thích giá hiện tại của SKU; SKU không c
         ->expectsOutputToContain(__('pricing::texts.explain.outcome.higher_price'))
         ->assertSuccessful();
     $this->artisan('vani:pricing:explain', ['sku' => 'KHONG-CO'])->assertFailed();
+});
+
+/*
+| 0.5.199: giải thích cho khách (Storefront API + theme), khuyến mãi tự động bị bỏ qua, tính lại khi huỷ một phần.
+*/
+
+function vipOverAutomatic(): array
+{
+    T::seed(fn () => app(Settings::class)->set('core', DiscountCap::SETTING, 30));
+    P::priceList(['code' => 'sale-he', 'type' => 'sale', 'priority' => 10], [test()->s->id => [240_000]]);
+    $automatic = C::promotion(['name' => 'Tự động 10%', 'requires_voucher' => false, 'priority' => 10]);
+    $vip = C::promotion(['name' => 'VIP 30%', 'stacking' => 'exclusive', 'action_config' => ['basis_points' => 3000]], ['VIP30' => null]);
+
+    return [$automatic, $vip];
+}
+
+it('khách thấy lý do ở báo giá (API và trang thanh toán): mã bị giới hạn theo mức giảm tối đa và đã thay khuyến mãi tự động', function () {
+    vipOverAutomatic();
+    [$cart, $headers] = ($this->cart)([[$this->s, 1], [$this->m, 2]], ['VIP30']);
+
+    $adjustment = $this->postJson("{$this->api}/checkout/{$cart}/quote", C::orderPayload(), $headers)->assertOk()->json('data.adjustments.0');
+    $note = __('storefront::messages.pricing_note.capped', ['applied' => '150.000 ₫', 'requested' => '192.000 ₫', 'percent' => 30])
+        .' '.__('storefront::messages.pricing_note.displaced', ['promotions' => 'Tự động 10%']);
+
+    expect($adjustment['code'])->toBe('VIP30')
+        ->and($adjustment['requested_amount']['amount'])->toBe(192_000)
+        ->and($adjustment['note'])->toBe($note);
+
+    $this->post('/gio-hang', ['variant_id' => $this->s->id]);
+    $this->post('/gio-hang/ma-giam-gia', ['code' => 'VIP30']);
+    $this->get('/thanh-toan')->assertOk()->assertSee('data-pricing-note', false)->assertSee('vì mỗi sản phẩm được giảm tối đa 30%');
+});
+
+it('khuyến mãi không bị giới hạn: không có note, requested_amount null', function () {
+    C::promotion(['name' => 'Giảm 50k', 'action_type' => 'amount_off_order', 'action_config' => ['amount' => 50_000]], ['GIAM50' => null]);
+    [$cart, $headers] = ($this->cart)([[$this->s, 1]], ['GIAM50']);
+
+    $this->postJson("{$this->api}/checkout/{$cart}/quote", C::orderPayload(), $headers)->assertOk()
+        ->assertJsonPath('data.adjustments.0.requested_amount', null)
+        ->assertJsonPath('data.adjustments.0.note', null)
+        ->assertJsonPath('data.skipped_promotions', []);
+});
+
+it('khuyến mãi tự động bị kẹp về 0 không còn im lặng: khách thấy lý do ở giỏ và báo giá, đơn lưu trace, Admin hiện', function () {
+    T::seed(fn () => app(Settings::class)->set('core', DiscountCap::SETTING, 50));
+    P::priceList(['code' => 'sale-sau', 'type' => 'sale', 'priority' => 10], [$this->s->id => [150_000]]);
+    $automatic = C::promotion(['name' => 'Tự động 10%', 'requires_voucher' => false]);
+    [$cart, $headers] = ($this->cart)([[$this->s, 1]]);
+    $message = __('storefront::messages.pricing_note.skipped_discount_cap', ['name' => 'Tự động 10%', 'percent' => 50]);
+
+    $this->getJson("{$this->api}/carts/{$cart}", $headers)->assertOk()
+        ->assertJsonPath('data.skipped_promotions', [['name' => 'Tự động 10%', 'reason' => 'discount_cap', 'message' => $message]]);
+    $total = $this->postJson("{$this->api}/checkout/{$cart}/quote", C::orderPayload(), $headers)->assertOk()
+        ->assertJsonPath('data.skipped_promotions.0.message', $message)
+        ->assertJsonPath('data.discount.amount', 0)
+        ->json('data.total.amount');
+    $this->postJson("{$this->api}/checkout/{$cart}/orders", C::orderPayload(['expected_total' => $total]), [...$headers, 'Idempotency-Key' => "trace-skip-{$cart}"])->assertCreated();
+    $order = Order::query()->withoutGlobalScopes()->sole();
+
+    $skipped = [['promotion_id' => $automatic->id, 'name' => 'Tự động 10%', 'reason' => 'discount_cap', 'requested_amount' => 15_000]];
+    expect($order->meta['pricing_trace']['skipped_promotions'])->toBe($skipped)
+        ->and(app(OrderReader::class)->priceBreakdown($order->id)->skippedPromotions)->toBe($skipped)
+        ->and(app(OrderReader::class)->priceBreakdown($order->id)->toArray())->not->toHaveKey('skipped_promotions');
+
+    $this->actingAs(T::staff(['admin.access', 'orders.view']), 'staff');
+    $this->get("/admin/orders/orders/{$order->id}")->assertInertia(fn (AssertableInertia $page) => $page
+        ->where('order.pricing.skipped_promotions.0.reason', 'discount_cap')->etc());
+});
+
+it('khuyến mãi tự động vượt ngân sách: ghi vào trace đơn, không hiện cho khách', function () {
+    $automatic = C::promotion(['name' => 'Tự động 10%', 'requires_voucher' => false, 'budget_amount' => 10_000]);
+    [$cart, $headers] = ($this->cart)([[$this->s, 1]]);
+
+    $quote = $this->postJson("{$this->api}/checkout/{$cart}/quote", C::orderPayload(), $headers)->assertOk()->assertJsonPath('data.skipped_promotions', [])->json('data');
+    $this->postJson("{$this->api}/checkout/{$cart}/orders", C::orderPayload(['expected_total' => $quote['total']['amount']]), [...$headers, 'Idempotency-Key' => "trace-budget-{$cart}"])->assertCreated();
+
+    expect(Order::query()->withoutGlobalScopes()->sole()->meta['pricing_trace']['skipped_promotions'])
+        ->toBe([['promotion_id' => $automatic->id, 'name' => 'Tự động 10%', 'reason' => 'budget_exhausted', 'requested_amount' => 30_000]]);
+});
+
+it('huỷ một phần (lỗi shop): số đề xuất trước trần tính lại theo số lượng còn lại', function () {
+    C::autoConfirmCod();
+    [, $vip] = vipOverAutomatic();
+    $order = ($this->place)([[$this->s, 1], [$this->m, 2]], ['VIP30']);
+    $mLine = $order->lines()->where('variant_id', $this->m->id)->sole();
+
+    // Lúc đặt: S đề xuất 72.000 (áp 30.000), M 120.000 (áp 120.000) → 192.000 / 150.000.
+    expect(app(OrderReader::class)->priceBreakdown($order->id)->promotions[0])->toMatchArray(['requested_amount' => 192_000, 'amount' => 150_000]);
+
+    app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(OrderCommands::class)->cancelLines($order->id, [$mLine->id => 1], 'hết hàng', $order->fresh()->lock_version));
+
+    // Còn 1 M: đề xuất 72.000 + 60.000 = 132.000, áp 30.000 + 60.000 = 90.000.
+    expect(app(OrderReader::class)->priceBreakdown($order->id)->promotions[0])->toMatchArray(['promotion_id' => $vip->id, 'requested_amount' => 132_000, 'amount' => 90_000]);
+});
+
+it('huỷ một phần (khách bớt, thu hồi): dòng bị thu hồi bỏ số đề xuất, không còn nói "bị giới hạn"', function () {
+    C::autoConfirmCod();
+    T::seed(fn () => app(Settings::class)->set('core', DiscountCap::SETTING, 30));
+    P::priceList(['code' => 'sale-he', 'type' => 'sale', 'priority' => 10], [$this->s->id => [240_000]]);
+    app(Extensions::class)->tag([MinSubtotalFixtureRule::class], PromotionRule::TAG);
+    $vip = C::promotion(['name' => 'VIP 30% đơn từ 600k', 'action_config' => ['basis_points' => 3000]], ['VIP30' => null]);
+    T::seed(fn () => $vip->rules()->create(['rule_type' => 'fixture_min_subtotal', 'config' => ['min' => 600_000]]));
+    $order = ($this->place)([[$this->s, 1], [$this->m, 2]], ['VIP30']);
+    $mLine = $order->lines()->where('variant_id', $this->m->id)->sole();
+    expect(app(OrderReader::class)->priceBreakdown($order->id)->promotions[0]['requested_amount'])->toBe(192_000);
+
+    app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(OrderCommands::class)->cancelLines($order->id, [$mLine->id => 1], 'khách bớt', $order->fresh()->lock_version, LineCancellationCause::Customer));
+
+    $metas = $order->lines()->get()->mapWithKeys(fn ($line): array => [$line->variant_id => $line->meta]);
+    expect($metas[$this->s->id]['promotions_requested'])->not->toHaveKey($vip->id)
+        ->and(collect(app(OrderReader::class)->priceBreakdown($order->id)->promotions)->firstWhere('promotion_id', $vip->id)['requested_amount'] ?? null)->toBeNull();
 });

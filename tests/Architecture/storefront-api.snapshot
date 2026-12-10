@@ -1,4 +1,4 @@
-Storefront API v1 — VaniShop 0.5.198
+Storefront API v1 — VaniShop 0.5.199
 GET /address/provinces security[]
   200
     $: object
@@ -557,6 +557,11 @@ POST /carts security[none,customerBearer,firstPartySession]
     $.data.shipping_discount.amount: integer
     $.data.shipping_discount.currency: string
     $.data.shipping_discount.formatted: string
+    $.data.skipped_promotions: array optional
+    $.data.skipped_promotions[]: object
+    $.data.skipped_promotions[].message: string
+    $.data.skipped_promotions[].name: string
+    $.data.skipped_promotions[].reason: string enum[discount_cap]
     $.data.status: string
     $.data.subtotal: object
     $.data.subtotal.amount: integer
@@ -652,6 +657,11 @@ GET /carts/{cart} security[cartToken,customerBearer,firstPartySession]
     $.data.shipping_discount.amount: integer
     $.data.shipping_discount.currency: string
     $.data.shipping_discount.formatted: string
+    $.data.skipped_promotions: array optional
+    $.data.skipped_promotions[]: object
+    $.data.skipped_promotions[].message: string
+    $.data.skipped_promotions[].name: string
+    $.data.skipped_promotions[].reason: string enum[discount_cap]
     $.data.status: string
     $.data.subtotal: object
     $.data.subtotal.amount: integer
@@ -759,6 +769,11 @@ POST /carts/{cart}/lines security[cartToken,customerBearer,firstPartySession]
     $.data.shipping_discount.amount: integer
     $.data.shipping_discount.currency: string
     $.data.shipping_discount.formatted: string
+    $.data.skipped_promotions: array optional
+    $.data.skipped_promotions[]: object
+    $.data.skipped_promotions[].message: string
+    $.data.skipped_promotions[].name: string
+    $.data.skipped_promotions[].reason: string enum[discount_cap]
     $.data.status: string
     $.data.subtotal: object
     $.data.subtotal.amount: integer
@@ -880,6 +895,11 @@ DELETE /carts/{cart}/lines/{line} security[cartToken,customerBearer,firstPartySe
     $.data.shipping_discount.amount: integer
     $.data.shipping_discount.currency: string
     $.data.shipping_discount.formatted: string
+    $.data.skipped_promotions: array optional
+    $.data.skipped_promotions[]: object
+    $.data.skipped_promotions[].message: string
+    $.data.skipped_promotions[].name: string
+    $.data.skipped_promotions[].reason: string enum[discount_cap]
     $.data.status: string
     $.data.subtotal: object
     $.data.subtotal.amount: integer
@@ -987,6 +1007,11 @@ PATCH /carts/{cart}/lines/{line} security[cartToken,customerBearer,firstPartySes
     $.data.shipping_discount.amount: integer
     $.data.shipping_discount.currency: string
     $.data.shipping_discount.formatted: string
+    $.data.skipped_promotions: array optional
+    $.data.skipped_promotions[]: object
+    $.data.skipped_promotions[].message: string
+    $.data.skipped_promotions[].name: string
+    $.data.skipped_promotions[].reason: string enum[discount_cap]
     $.data.status: string
     $.data.subtotal: object
     $.data.subtotal.amount: integer
@@ -1108,6 +1133,11 @@ PUT /carts/{cart}/selection security[cartToken,customerBearer,firstPartySession]
     $.data.shipping_discount.amount: integer
     $.data.shipping_discount.currency: string
     $.data.shipping_discount.formatted: string
+    $.data.skipped_promotions: array optional
+    $.data.skipped_promotions[]: object
+    $.data.skipped_promotions[].message: string
+    $.data.skipped_promotions[].name: string
+    $.data.skipped_promotions[].reason: string enum[discount_cap]
     $.data.status: string
     $.data.subtotal: object
     $.data.subtotal.amount: integer
@@ -1222,6 +1252,11 @@ PUT /carts/{cart}/vouchers security[cartToken,customerBearer,firstPartySession]
     $.data.shipping_discount.amount: integer
     $.data.shipping_discount.currency: string
     $.data.shipping_discount.formatted: string
+    $.data.skipped_promotions: array optional
+    $.data.skipped_promotions[]: object
+    $.data.skipped_promotions[].message: string
+    $.data.skipped_promotions[].name: string
+    $.data.skipped_promotions[].reason: string enum[discount_cap]
     $.data.status: string
     $.data.subtotal: object
     $.data.subtotal.amount: integer
@@ -1450,6 +1485,11 @@ POST /checkout/{cart}/quote security[cartToken,customerBearer,firstPartySession]
     $.data.adjustments[].amount.formatted: string
     $.data.adjustments[].code: string|null optional
     $.data.adjustments[].label: string
+    $.data.adjustments[].note: string|null optional
+    $.data.adjustments[].requested_amount: object|null optional
+    $.data.adjustments[].requested_amount.amount: integer
+    $.data.adjustments[].requested_amount.currency: string
+    $.data.adjustments[].requested_amount.formatted: string
     $.data.adjustments[].type: string
     $.data.cart_ready: boolean
     $.data.currency: string
@@ -1554,6 +1594,11 @@ POST /checkout/{cart}/quote security[cartToken,customerBearer,firstPartySession]
     $.data.shipping_options[].fee.currency: string
     $.data.shipping_options[].fee.formatted: string
     $.data.shipping_options[].label: string
+    $.data.skipped_promotions: array optional
+    $.data.skipped_promotions[]: object
+    $.data.skipped_promotions[].message: string
+    $.data.skipped_promotions[].name: string
+    $.data.skipped_promotions[].reason: string enum[discount_cap]
     $.data.subtotal: object
     $.data.subtotal.amount: integer
     $.data.subtotal.currency: string
@@ -1914,6 +1959,11 @@ GET /me/cart security[customerBearer,firstPartySession]
     $.data.shipping_discount.amount: integer
     $.data.shipping_discount.currency: string
     $.data.shipping_discount.formatted: string
+    $.data.skipped_promotions: array optional
+    $.data.skipped_promotions[]: object
+    $.data.skipped_promotions[].message: string
+    $.data.skipped_promotions[].name: string
+    $.data.skipped_promotions[].reason: string enum[discount_cap]
     $.data.status: string
     $.data.subtotal: object
     $.data.subtotal.amount: integer

@@ -66,6 +66,9 @@
         @if (($discountSummary['discount']['amount'] ?? 0) > 0)
             <p class="text-emerald-700">{{ __('theme::common.discount') }}: −{{ $discountSummary['discount']['formatted'] }} · {{ __('theme::cart.estimated_total') }}: <strong>{{ $discountSummary['total']['formatted'] }}</strong></p>
         @endif
+        @foreach ($cart['skipped_promotions'] ?? [] as $skipped)
+            <p class="text-xs text-slate-500" data-pricing-note>{{ $skipped['message'] }}</p>
+        @endforeach
         {{-- Chưa sẵn sàng: nút trên chọn lại mọi sản phẩm còn mua được; câu dưới giải thích cho khách. --}}
         @if (! $cart['checkout_ready'] && ($cart['payable_line_ids'] ?? []) !== [])
             <p class="text-sm text-slate-600">{{ __('theme::cart.checkout_all_hint') }}</p>

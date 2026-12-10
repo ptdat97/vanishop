@@ -35,6 +35,11 @@ return [
         'not_combinable' => 'Code :code cannot be combined with the offers already applied; your cart keeps the better deal.',
         'duplicate_type' => 'Your order already has a code of the same type as :code (one product discount code and one shipping discount code per order). Remove the current code first to switch to this one.',
     ],
+    'pricing_note' => [
+        'capped' => 'Only :applied off (instead of :requested): each item can be discounted at most :percent% from its list price.',
+        'displaced' => 'Replaced :promotions because it saves you more.',
+        'skipped_discount_cap' => '“:name” was not added because the items already have the maximum :percent% discount from their list price.',
+    ],
     'cart_updated' => 'Cart updated.',
     'cart_line_removed' => 'Item removed from cart.',
     'signed_in' => 'Signed in successfully.',

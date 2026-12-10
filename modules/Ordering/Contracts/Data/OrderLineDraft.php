@@ -34,5 +34,7 @@ final readonly class OrderLineDraft
         public ?string $priceListCode = null,
         /** @var array{price?: array<string, mixed>, guard?: array{requested: int, allowed: int}} decision trace lúc đặt (0.5.198) → `meta.pricing_trace` */
         public array $pricingTrace = [],
+        /** @var array<int, int> khuyến mãi bị kẹp trần trên dòng: promotion id => số đề xuất trước khi kẹp (0.5.199) → `meta.promotions_requested`, cùng mốc số lượng với `promotions` */
+        public array $promotionsRequested = [],
     ) {}
 }

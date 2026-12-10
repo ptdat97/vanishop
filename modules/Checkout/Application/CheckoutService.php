@@ -409,10 +409,19 @@ final class CheckoutService implements Checkout, VoucherPreview
         $email = trim((string) ($contact['email'] ?? ''));
         // Giảm giá theo từng khuyến mãi trên từng dòng — để tính lại khi khách bớt hàng (huỷ một phần, order §2.1).
         $promotionsByLine = [];
+        // Decision trace (0.5.199): đề xuất trước khi kẹp trần theo dòng — tính lại theo số lượng khi huỷ một phần.
+        $requestedByLine = [];
         foreach ($totals->promotions->applied ?? [] as $applied) {
             foreach ($applied->lineDiscounts as $key => $discount) {
                 $promotionsByLine[$key][$applied->promotionId] = $discount->amount;
             }
+            foreach ($applied->requestedLineDiscounts as $key => $requested) {
+                $requestedByLine[$key][$applied->promotionId] = $requested->amount;
+            }
+        }
+        $skipped = $totals->promotions->skipped ?? [];
+        if ($skipped !== []) {
+            $meta['pricing_trace'] = ['skipped_promotions' => $skipped];
         }
 
         $lineIndex = array_flip(array_map(fn (TotalsLine $line): int => $line->key, $totals->lines));
@@ -433,6 +442,7 @@ final class CheckoutService implements Checkout, VoucherPreview
                     'price' => $line->priceDecision?->toArray(),
                     'guard' => $line->requestedDiscount === null ? null : ['requested' => $line->requestedDiscount->amount, 'allowed' => $line->discount->amount],
                 ]),
+                $requestedByLine[$line->key] ?? [],
             ), $totals->lines),
             adjustments: array_map(fn (Adjustment $adjustment): OrderAdjustmentDraft => new OrderAdjustmentDraft(
                 $adjustment->type, $adjustment->source, $adjustment->code, $adjustment->label, $adjustment->amount->amount, $adjustment->meta,

@@ -210,6 +210,37 @@
                                 "type": "string"
                             }
                         }
+                    },
+                    "requested_amount": {
+                        "description": "Số khuyến mãi đề xuất trước khi bị giới hạn theo mức giảm tối đa của cửa hàng (0.5.199); null = không bị giới hạn.",
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "required": [
+                            "amount",
+                            "currency",
+                            "formatted"
+                        ],
+                        "properties": {
+                            "amount": {
+                                "type": "integer"
+                            },
+                            "currency": {
+                                "type": "string",
+                                "pattern": "^[A-Z]{3}$"
+                            },
+                            "formatted": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "note": {
+                        "description": "Câu giải thích cho khách (0.5.199): khuyến mãi bị giới hạn theo mức giảm tối đa, mã thay thế khuyến mãi khác; null = không có gì cần giải thích.",
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 }
             }
@@ -305,6 +336,32 @@
                 }
             },
             "description": "Phần phí giao đã được khuyến mãi giảm (0.5.193); > 0 = đã đạt ưu đãi phí giao (thanh tiến độ freeship hiện \"đã đạt\")."
+        },
+        "skipped_promotions": {
+            "description": "Khuyến mãi tự động đủ điều kiện nhưng không áp thêm vì sản phẩm đã được giảm tối đa theo mức giảm tối đa của cửa hàng (0.5.199, decision trace). `reason` hiện chỉ có `discount_cap`; `message` là câu cho khách. Trường tuỳ chọn.",
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "name",
+                    "reason",
+                    "message"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string",
+                        "enum": [
+                            "discount_cap"
+                        ]
+                    },
+                    "message": {
+                        "type": "string"
+                    }
+                }
+            }
         },
         "shipping": {
             "type": [

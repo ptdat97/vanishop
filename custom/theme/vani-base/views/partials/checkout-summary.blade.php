@@ -47,6 +47,15 @@
         @if ($quote['discount']['amount'] > 0)
             <div class="flex justify-between text-accent"><dt>{{ __('theme::common.discount') }}</dt><dd data-vani-value="quote.discount" data-vani-amount="{{ $quote['discount']['amount'] }}">-{{ $quote['discount']['formatted'] }}</dd></div>
         @endif
+        {{-- Vì sao giảm giá như vậy (0.5.199): khuyến mãi bị giới hạn theo mức giảm tối đa, mã thay khuyến mãi khác, khuyến mãi tự động không áp thêm. --}}
+        @foreach ($quote['adjustments'] ?? [] as $adjustment)
+            @if ($adjustment['note'] ?? null)
+                <p class="text-xs text-slate-500" data-pricing-note><span class="font-medium">{{ $adjustment['code'] ?? $adjustment['label'] }}:</span> {{ $adjustment['note'] }}</p>
+            @endif
+        @endforeach
+        @foreach ($quote['skipped_promotions'] ?? [] as $skipped)
+            <p class="text-xs text-slate-500" data-pricing-note>{{ $skipped['message'] }}</p>
+        @endforeach
         <div class="flex justify-between"><dt>{{ __('theme::checkout.shipping') }}</dt><dd data-vani-value="quote.shipping_fee" data-vani-amount="{{ $quote['shipping_fee']['amount'] }}">{{ $quote['shipping_fee']['formatted'] }}</dd></div>
         @foreach ($quote['fees'] ?? [] as $fee)
             <div class="flex justify-between"><dt>{{ $fee['label'] }}</dt><dd data-vani-value="quote.fee" data-vani-amount="{{ $fee['amount']['amount'] }}">{{ $fee['amount']['formatted'] }}</dd></div>

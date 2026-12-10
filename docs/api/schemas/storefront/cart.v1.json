@@ -434,6 +434,32 @@
             },
             "description": "Phần phí giao đã được khuyến mãi giảm (0.5.193); > 0 = đã đạt ưu đãi phí giao (thanh tiến độ freeship hiện \"đã đạt\"). Chỉ có ở `GET /carts/{id}` và `GET /me/cart`."
         },
+        "skipped_promotions": {
+            "description": "Khuyến mãi tự động đủ điều kiện nhưng không áp thêm vì sản phẩm đã được giảm tối đa theo mức giảm tối đa của cửa hàng (0.5.199, decision trace). `reason` hiện chỉ có `discount_cap`; `message` là câu cho khách. Trường tuỳ chọn.",
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "name",
+                    "reason",
+                    "message"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string",
+                        "enum": [
+                            "discount_cap"
+                        ]
+                    },
+                    "message": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
         "extensions": {
             "type": "object",
             "description": "Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `cart`): `<plugin id>` → dữ liệu của plugin (mô tả trong OpenAPI/tài liệu của plugin). Không có plugin nào bổ sung thì không có khoá này.",

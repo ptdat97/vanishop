@@ -47,6 +47,13 @@ final readonly class PriceBreakdown
          * @var list<array{order_line_id: int, sku: string, price: array<string, mixed>|null, guard: array{requested: int, allowed: int}|null}>
          */
         public array $lineTraces = [],
+        /**
+         * Khuyến mãi tự động đủ điều kiện nhưng không áp lúc đặt (0.5.199): `reason` = `discount_cap` (mọi dòng đã chạm trần
+         * giảm) | `budget_exhausted`; `requested_amount` = mức sẽ giảm.
+         *
+         * @var list<array{promotion_id: int, name: string, reason: string, requested_amount: int}>
+         */
+        public array $skippedPromotions = [],
     ) {}
 
     /**
@@ -67,6 +74,6 @@ final readonly class PriceBreakdown
             'promotion_discount' => $this->promotionDiscount, 'voucher_discount' => $this->voucherDiscount, 'other_discount' => $this->otherDiscount,
             'shipping' => $this->shipping, 'fees' => $this->fees, 'fee_lines' => $this->feeLines, 'tax_included' => $this->taxIncluded, 'total' => $this->total,
             'promotions' => $promotions, 'price_lists' => $this->priceLists,
-        ] + ($withTrace ? ['line_traces' => $this->lineTraces] : []);
+        ] + ($withTrace ? ['line_traces' => $this->lineTraces, 'skipped_promotions' => $this->skippedPromotions] : []);
     }
 }

@@ -211,6 +211,7 @@ const props = defineProps<{
                 markdown: number;
             }>;
             line_traces: InstanceType<typeof PricingTrace>['$props']['lines'];
+            skipped_promotions?: InstanceType<typeof PricingTrace>['$props']['skipped'];
         };
         events: OrderEvent[];
         lockVersion: number;
@@ -1476,7 +1477,7 @@ function addNote(): void {
                     </div>
                 </dl>
 
-                <PricingTrace :lines="order.pricing.line_traces ?? []" :promotions="order.pricing.promotions" />
+                <PricingTrace :lines="order.pricing.line_traces ?? []" :promotions="order.pricing.promotions" :skipped="order.pricing.skipped_promotions ?? []" />
 
                 <!-- Adjustments -->
                 <details v-if="order.adjustments.length"

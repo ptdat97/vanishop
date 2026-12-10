@@ -10,6 +10,8 @@
 >
 > **Cập nhật 2026-12-09 (Core `0.5.186`, Extension API `1.82.0`)** — N5 (Core): event cho plugin (`OrderDelivered` mới; mở `OrderCompleted`, `OrderCancelled`, `OrderLinesCancelled`, `ReturnResolved` kèm dòng trả), số liệu thuế trên `OrderLineData` — nền cho khung `vani.einvoice`.
 >
+> **Cập nhật 2026-12-10 (Core `0.5.199`, Extension API `1.93.0`)** — Decision trace cho khách: báo giá có `adjustments[].note`/`requested_amount`, giỏ và báo giá có `skipped_promotions` (theme hiện dưới dòng giảm giá); khuyến mãi tự động bị bỏ qua (kẹp về 0, hết ngân sách) được ghi vào trace đơn; số "đề xuất trước trần" tính lại theo số lượng khi huỷ một phần.
+>
 > **Cập nhật 2026-12-10 (Core `0.5.198`, Extension API `1.92.0`)** — Decision trace: dòng đơn chụp vì sao có giá (`PriceDecision`: lý do, bảng đã xét, bảng bị loại, plugin đổi/kẹp giá) và giảm giá bị chốt chặn cắt; khuyến mãi ghi số đề xuất trước trần và khuyến mãi bị thay thế. Hiện ở Admin → chi tiết đơn; lệnh `vani:pricing:explain`.
 >
 > **Cập nhật 2026-12-09 (Core `0.5.197`, Extension API `1.91.0`)** — Đăng ký: kết quả có `reason` (`existing_customer` | `setting`) khi phải xác minh; email/SĐT đã từng đặt hàng thì trang chờ xác minh giải thích vì sao vẫn phải xác minh dù cửa hàng chọn "không xác minh".

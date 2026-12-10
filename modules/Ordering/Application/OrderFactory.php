@@ -57,7 +57,7 @@ final class OrderFactory implements OrderWriter
 
         $lineIds = [];
         foreach ($draft->lines as $line) {
-            $meta = array_filter(['options' => $line->options, 'promotions' => $line->promotions, 'pricing_trace' => $line->pricingTrace]);
+            $meta = array_filter(['options' => $line->options, 'promotions' => $line->promotions, 'pricing_trace' => $line->pricingTrace, 'promotions_requested' => $line->promotionsRequested]);
             $unitCost = $unitCosts[$line->variantId] ?? null;
             if (is_int($unitCost) && $unitCost >= 0) {
                 $meta['unit_cost_at_sale'] = $unitCost;
