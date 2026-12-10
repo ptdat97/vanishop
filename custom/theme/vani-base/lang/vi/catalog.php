@@ -10,7 +10,6 @@ return [
     'clear_price_filter' => 'Bỏ lọc giá',
     'could_not_load_categories' => 'Không tải được danh mục.',
     'explore_categories_intro' => 'Khám phá danh mục và tìm sản phẩm phù hợp với bạn.',
-    'featured' => 'Chuyên đề',
     'filters' => 'Bộ lọc',
     'home' => 'Trang chủ',
     'home_intro' => 'Tìm sản phẩm phù hợp với bạn',

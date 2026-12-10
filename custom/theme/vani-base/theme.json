@@ -98,17 +98,6 @@
                     "help": "Để trống = © năm + tên cửa hàng."
                 }
             ]
-        },
-        "mobile_nav": {
-            "label": "Thanh điều hướng di động",
-            "fields": [
-                {
-                    "key": "topics_url",
-                    "label": "Link mục \"Chuyên đề\"",
-                    "type": "url",
-                    "help": "Thanh điều hướng cố định đáy màn hình điện thoại (trang chuyên đề, bộ sưu tập nổi bật…). Để trống = trang Thương hiệu."
-                }
-            ]
         }
     }
 }

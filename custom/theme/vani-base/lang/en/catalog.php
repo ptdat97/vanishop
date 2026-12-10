@@ -10,7 +10,6 @@ return [
     'clear_price_filter' => 'Clear price filter',
     'could_not_load_categories' => 'Could not load categories.',
     'explore_categories_intro' => 'Explore categories and find products that are right for you.',
-    'featured' => 'Featured',
     'filters' => 'Filters',
     'home' => 'Home',
     'home_intro' => 'Find products that fit your style',

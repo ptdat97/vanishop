@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.208 — 2026-12-10 · Extension API 1.100.0
+
+Bỏ cài đặt "Chuyên đề" của theme (Owner duyệt): thanh điều hướng đáy không còn mục Chuyên đề từ 0.5.207 nên cài đặt không còn nơi dùng. Extension API không đổi.
+
+- Theme `vani-base`: bỏ nhóm cài đặt `mobile_nav` (`topics_url`) khỏi theme.json, khoá dịch `theme::catalog.featured`. `GET /store` → `theme.settings` không còn `mobile_nav`; `GET /store/theme-settings/schema` chỉ còn `footer`.
+- Layout: `$shell['mobile_topics_url']` bỏ.
+
+**Plugin cần cập nhật:** theme con hoặc client headless đọc `theme.settings.mobile_nav` / `$shell['mobile_topics_url']` bỏ phần đó. Trong repo: không có.
+
 ## 0.5.207 — 2026-12-10 · Extension API 1.100.0
 
 Header điện thoại tách khỏi bản máy tính, thêm thanh điều hướng đáy (theme `vani-base`). Không phá vỡ.

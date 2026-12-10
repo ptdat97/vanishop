@@ -164,7 +164,7 @@ StorefrontExtras có block `extras_featured_collection` tại Admin → Giao di�
 
 | View | Biến | Nội dung |
 |---|---|---|
-| `layouts.app` (và partial nó include) | `$shell` | `page_cache`, `session_url`, `menus {header, mobile (rơi về header), footer (vị trí đã xuất bản)}`, `search_query`, `account {url, label}` theo khách, `mobile_topics_url`, `contact {phone, phone_href, email, address, socials[]}` hoặc `null`, `copyright` (trống → © năm + tên cửa hàng), `payment_methods[]`, `cart_change` (flash giỏ của lần gửi trước), `urls` (cho `window.vani`). Vẫn có `$menus`, `$seo`, `$themeSettings`, `$popularSearches`, `$customerState`. |
+| `layouts.app` (và partial nó include) | `$shell` | `page_cache`, `session_url`, `menus {header, mobile (rơi về header), footer (vị trí đã xuất bản)}`, `search_query`, `account {url, label}` theo khách, `contact {phone, phone_href, email, address, socials[]}` hoặc `null`, `copyright` (trống → © năm + tên cửa hàng), `payment_methods[]`, `cart_change` (flash giỏ của lần gửi trước), `urls` (cho `window.vani`). Vẫn có `$menus`, `$seo`, `$themeSettings`, `$popularSearches`, `$customerState`. |
 | `partials.listing` | `$listingView` | `context`, `action`, `filters[]` (lựa chọn có `url` bật/tắt + `active`; khoảng giá có `hidden_fields`, `min_value`/`max_value`, `min_placeholder`/`max_placeholder`, `clear_url`; bộ lọc thương hiệu ẩn ở trang thương hiệu), `sort {hidden_fields, current, by_price}`, `pages[] {number, url, current}` (rỗng khi một trang). |
 | `partials.image` | `$sizes` | Từ `$layout` khi có `srcset` (`ResponsiveImage::sizes`). |
 | `partials.product-card`, `partials.mini-cart` | `$productFrame` | `aspect` (tỉ lệ ảnh sản phẩm), `card {width, height}`. |

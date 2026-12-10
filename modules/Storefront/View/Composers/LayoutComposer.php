@@ -93,7 +93,6 @@ final class LayoutComposer
                 'url' => LocalizedUrls::route($signedIn ? 'storefront.account' : 'storefront.account.login'),
                 'label' => $signedIn ? __('storefront::labels.account') : __('storefront::labels.sign_in'),
             ],
-            'mobile_topics_url' => (($themeSettings['mobile_nav']['topics_url'] ?? null) ?: null) ?? LocalizedUrls::route('storefront.brands'),
             'contact' => $phone || $email || $address || $socials !== [] ? [
                 'phone' => $phone, 'phone_href' => $phone === null ? null : 'tel:'.preg_replace('/[^\d+]/', '', (string) $phone),
                 'email' => $email, 'address' => $address, 'socials' => $socials,

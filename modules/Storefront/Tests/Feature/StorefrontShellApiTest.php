@@ -57,7 +57,7 @@ it('GET /store/theme-settings/schema (G10): JSON Schema sinh từ theme.json c�
     $data = $this->getJson("{$this->api}/store/theme-settings/schema")->assertOk()->json('data');
     $schema = $data['schema'];
     expect($data['theme'])->toBe('vani-base')
-        ->and($schema['required'])->toBe(['footer', 'mobile_nav'])
+        ->and($schema['required'])->toBe(['footer'])
         ->and($schema['properties']['footer']['title'])->toBe('Chân trang')
         ->and($schema['properties']['footer']['properties']['copyright'])->toMatchArray(['type' => ['string', 'null'], 'maxLength' => 200])
         ->and($schema['properties']['footer']['properties']['contact_email']['format'])->toBe('email')
