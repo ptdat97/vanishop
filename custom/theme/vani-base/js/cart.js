@@ -57,11 +57,19 @@ export function createCart({ urls, request, cartPage, firstError }) {
         return state;
     }
 
-    function showCartMessage(text) {
-        const box = offcanvas?.querySelector('[data-vani-cart-message]');
+    /**
+     * Thông báo của giỏ mini bằng thành phần thông báo chung (theme::partials.notification): một thông báo mỗi lúc, dựng từ
+     * `<template data-vani-notification-template>` (cùng markup với thông báo server render); rỗng = xoá.
+     */
+    function showCartMessage(text, type = 'success') {
+        const box = offcanvas?.querySelector('[data-vani-notification-container]');
         if (!box) return;
-        box.textContent = text || '';
-        box.classList.toggle('hidden', !text);
+        box.querySelectorAll('[data-vani-notification]').forEach((item) => item.remove());
+        const template = box.querySelector(`template[data-vani-notification-template="${type}"]`);
+        if (!text || !template) return;
+        const item = template.content.firstElementChild.cloneNode(true);
+        item.querySelector('p').textContent = text;
+        box.append(item);
     }
 
     /** Form ô mã: `remove` bỏ một mã, `code` thêm mã (rỗng = bỏ hết). */
@@ -242,7 +250,7 @@ export function createCart({ urls, request, cartPage, firstError }) {
                         return;
                     }
                     await cart.get().catch(() => {});
-                    showCartMessage(firstError(error, 'quantity'));
+                    showCartMessage(firstError(error, 'quantity'), 'error');
                 } finally {
                     offcanvasBody?.setAttribute('aria-busy', 'false');
                     controls.forEach((control) => { control.disabled = false; });

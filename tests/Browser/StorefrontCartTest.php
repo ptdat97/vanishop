@@ -43,6 +43,11 @@ it('bấm thêm hai lần chỉ thêm một món và phát một sự kiện, gi
         }
     JS);
     $page->assertVisible('dialog[data-vani-offcanvas-cart][open]')
+        // Thông báo giỏ mini dùng thành phần thông báo chung (theme::partials.notification): thấy được, bấm đóng được.
+        ->assertVisible('[data-vani-offcanvas-cart] [data-vani-notification="success"]')
+        ->click('[data-vani-offcanvas-cart] [data-vani-notification="success"] [data-vani-notification-close]')
+        ->assertMissing('[data-vani-offcanvas-cart] [data-vani-notification="success"]')
+        ->assertMissing('[data-vani-cart-message]')
         ->assertSeeIn('[data-vani-header="mobile"] [data-vani-cart-count]', '1')
         ->assertScript('window.cartAdds', 1);
     $page->script(<<<'JS'
@@ -60,7 +65,7 @@ it('bấm thêm hai lần chỉ thêm một món và phát một sự kiện, gi
         }
     JS);
     $page->click('[data-cart-quantity][data-quantity="2"]')
-        ->assertSeeIn('[data-vani-cart-message]', 'Connection lost')
+        ->assertSeeIn('[data-vani-offcanvas-cart] [data-vani-notification="error"]', 'Connection lost')
         ->click('[data-cart-quantity][data-quantity="2"]')
         ->assertSeeIn('[data-vani-header="mobile"] [data-vani-cart-count]', '2')
         ->navigate('/gio-hang')
