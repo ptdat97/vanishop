@@ -8,6 +8,7 @@ use Modules\Extension\Application\Admin\AdminExtensions;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Identity\Persistence\Models\AuditLog;
 use Modules\Identity\Persistence\Models\StaffUser;
+use Modules\Shared\Domain\RuleViolation;
 
 beforeEach(function () {
     $this->product = T::product(null, ['name' => 'Đầm lụa', 'product_code' => 'DL01', 'slug' => 'dam-lua']);
@@ -143,6 +144,13 @@ it('thao tác có ô nhập (0.5.203): nút chỉ hiện khi có quyền, Core k
 
     expect($received)->toBe([$this->product->id => ['points' => '50', 'reason' => 'gift', 'note' => '']])
         ->and(AuditLog::query()->where('action', 'plugin.action')->sole()->changes['values'] ?? null)->toBe(['points' => '50', 'reason' => 'gift', 'note' => '']);
+});
+
+it('thao tác plugin ném RuleViolation (0.5.204): nhân viên thấy đúng thông điệp của plugin, không ghi audit', function () {
+    $this->registry->action('product', 'vani.cod', 'check', 'Kiểm', 'catalog.manage', fn (int $id): string => throw RuleViolation::of('cod.not_allowed', 'Sản phẩm này không bán COD.'));
+
+    $this->post('/admin/extensions/product/actions/vani.cod/check', ['ids' => [$this->product->id]])->assertSessionHasErrors(['business' => 'Sản phẩm này không bán COD.']);
+    expect(AuditLog::query()->where('action', 'plugin.action')->exists())->toBeFalse();
 });
 
 it('tài nguyên do module sở hữu màn hình khai báo; plugin mở rộng tài nguyên chưa khai báo → lỗi', function () {

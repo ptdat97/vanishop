@@ -247,14 +247,18 @@ Core gọi `vani_filter('vani.service.<module>.<kết quả>', $value, ...$args)
 ```php
 // Plugin: giảm theo điểm thưởng (tương đương "thêm một dòng total" ở hệ tham chiếu)
 vani_add_filter('vani.service.checkout.totals', function (TotalsContext $context): TotalsContext {
-    return $context->withAdjustment(new Adjustment('loyalty', 'vani.loyalty', null, 'Đổi điểm', $context->money(-50_000)))
-        ->withLines(/* phân bổ 50.000đ vào giảm giá các dòng */);
+    $shares = $context->money(50_000)->allocate(array_map(fn (TotalsLine $line): int => $line->total()->amount, $context->lines));
+    $lines = array_map(fn (TotalsLine $line, Money $share): TotalsLine => $line->withDiscount($line->discount->add($share)), $context->lines, $shares);
+
+    return $context->withLines($lines)->withAdjustment(new Adjustment('loyalty', 'vani.loyalty', null, 'Đổi điểm', $context->money(-50_000)));
 });
 ```
 
 **Domain event:** plugin nghe bằng `PluginServiceProvider::onEvent(Event::class, handler)` (§3) — chạy sau commit, chỉ khi plugin bật, lỗi listener bị ghi log và bỏ qua; việc chậm/gọi mạng đẩy vào queue. Họ hook `vani.event.*` (0.3.48) đã bỏ ở 0.5.146: mỗi việc một cơ chế.
 
-Tiền chỉ đổi qua `totals`, `pricing.prices`, `promotion.result`. Phân bổ giảm giá về dòng (`TotalsLine::withDiscount`) là bắt buộc: `grandTotal` = Σ dòng + phí giao; `Adjustment` là bản ghi truy vết (lưu `order_adjustments`), không tự trừ tiền.
+Tiền chỉ đổi qua `totals`, `pricing.prices`, `promotion.result`. Phân bổ giảm giá về dòng (`TotalsLine::withDiscount`) là bắt buộc: `grandTotal` = Σ dòng + phí giao; `Adjustment` là bản ghi truy vết (lưu `order_adjustments`), không tự trừ tiền. `Checkout\Contracts\Data\TotalsLine` là `#[PluginApi]` từ 0.5.204 (trước đó plugin chỉ thấy dòng qua `TotalsContext` mà không được gọi tên class).
+
+**Lỗi nghiệp vụ của plugin** (0.5.204): `Modules\Shared\Domain\RuleViolation::of('<phạm vi>.<lỗi>', $thôngĐiệpĐãDịch, status: 422, details: [])` — Core hiển thị như lỗi nghiệp vụ của Core: Storefront/Integration API trả `{"error": {code, message, details}}`, form và thao tác Admin (`adminAction`) báo đúng thông điệp; ném trong hook đặt hàng thì đơn rollback. Plugin không kế thừa `BusinessRuleViolation` (R35).
 
 ## 5. Registry (qua `PluginServiceProvider`)
 

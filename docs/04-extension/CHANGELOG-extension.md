@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.204 — 2026-12-10 · Extension API 1.97.0
+
+Hai điểm mở rộng còn thiếu khi làm `vani.loyalty` — [đặc tả §9](../05-plugin/specs/loyalty.md#9-sửa-core-owner-duyệt-2026-12-10--commit-riêng-trước-plugin), Owner duyệt 2026-12-10. Chỉ thêm.
+
+- **K3 — `Checkout\Contracts\Data\TotalsLine` là `#[PluginApi]`.** Hook `vani.service.checkout.totals` đã đưa dòng cho plugin (`TotalsContext::$lines`, `withLines()`) và catalog yêu cầu giảm giá phải phân bổ về dòng (`withDiscount`), nhưng class dòng chưa mở nên plugin không gọi tên được. Không đổi hành vi.
+- **K4 — mới `Modules\Shared\Domain\RuleViolation`**: lỗi nghiệp vụ dùng sẵn, `RuleViolation::of(string $code, string $message, int $status = 422, array $details = [])` (mã `<phạm vi>.<lỗi>` chữ thường; status 4xx). Là `BusinessRuleViolation` nên API, form Admin và thao tác `adminAction` hiện đúng thông điệp của plugin (trước đây lỗi riêng của plugin chỉ ra "Thao tác … không thành công", vì plugin không được kế thừa `BusinessRuleViolation`).
+
+**Plugin cần cập nhật:** không. Trong repo: `vani.loyalty` 1.0.0 dùng cả hai.
+
 ## 0.5.203 — 2026-12-10 · Extension API 1.96.0
 
 Hai thay đổi Core cho plugin `vani.loyalty` — [đặc tả §9](../05-plugin/specs/loyalty.md#9-sửa-core-owner-duyệt-2026-12-10--commit-riêng-trước-plugin), Owner duyệt 2026-12-10. Chỉ thêm (trừ một sửa hành vi hiển thị ở K1).
