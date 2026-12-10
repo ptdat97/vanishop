@@ -32,6 +32,13 @@ VaniShop là **Commerce Kernel** của Owner, chạy **một cửa hàng** ([ADR
 
 > **Core cung cấp commerce primitives và business invariants. Capability đặc thù nghiệp vụ được xây ngoài Core qua Extension Points.** Mục tiêu cuối cùng: một Commerce Kernel ổn định, extension point rõ ràng, plugin phát triển độc lập, nâng cấp an toàn, không fork Core.
 
+**Core nhỏ, extension point có chủ đích, plugin độc lập và hiệu năng được đo bằng test** ([G10](#3-mục-tiêu-goals)):
+
+- **Core nhỏ** — Core chỉ giữ commerce primitives và bất biến nghiệp vụ; tính năng tuỳ chọn là plugin, Core không biết plugin nào.
+- **Extension point có chủ đích** — chỉ thêm khi có plugin thật cần, theo đề xuất được Owner duyệt ([plugin-system §10a](../05-plugin/plugin-system.md#10a-thiếu-điểm-mở-rộng--đề-xuất-sửa-core)); mỗi điểm mở rộng là hợp đồng có snapshot, đổi phải tăng `extension_api` và ghi [CHANGELOG](../04-extension/CHANGELOG-extension.md).
+- **Plugin độc lập** — plugin chỉ dùng API `#[PluginApi]`, có version riêng, bật/tắt và nâng cấp không cần sửa Core hay plugin khác.
+- **Hiệu năng được đo bằng test** — số truy vấn của trang/API nóng được khoá bằng test, không tăng theo số sản phẩm/SKU/dòng; mỗi lần tối ưu có số đo trước/sau và test đỏ trên code cũ.
+
 Với Owner, điều đó có nghĩa là:
 
 - **Một website** trên một domain, **một giao diện** (theme `vani-base` hoặc theme con), một bộ cấu hình, một pháp nhân đứng tên bán hàng.
@@ -106,6 +113,7 @@ Trạng thái thực thi: **Implemented** (Core 0.4.53–0.4.54) — đợt V1�
 | G7 | Pháp lý | Tuân thủ quy định TMĐT, bảo vệ dữ liệu cá nhân, hoá đơn điện tử |
 | G8 | Vận hành dễ thao tác cho SME ([§2.1](#21-định-hướng-giai-đoạn-bắt-đầu-từ-sme-mở-rộng-khi-doanh-nghiệp-lớn-lên)) | Một đơn COD thường đi từ "Cần xác nhận" tới "Đang giao" chỉ trên danh sách đơn + trang đơn, không mở trang khác; việc lặp lại hằng ngày (xác nhận, đẩy lên hãng, bàn giao) có thao tác hàng loạt; nhân viên mới tự xử lý đơn trong ngày đầu |
 | G9 | Có người ở ba chốt ([§2.2](#22-vận-hành-tại-việt-nam-có-người-ở-mỗi-chốt)) | Với cấu hình mặc định: 100% đơn COD có nhân viên xác nhận trước khi tạo được mã vận đơn; 0 vận đơn đặt ở hãng mà nhân viên chưa bấm; 100% yêu cầu đổi trả có CSKH duyệt. Khi bật tự động: mọi bước tự động có lịch sử nguồn `system` + lý do. Mỗi chốt xử lý 50 đơn trong ≤ 5 thao tác (lọc → chọn tất cả → một nút) |
+| G10 | Core nhỏ, extension point có chủ đích, plugin độc lập, hiệu năng đo bằng test ([§2](#2-tầm-nhìn)) | Core không biết plugin, plugin chỉ dùng `#[PluginApi]` (`ArchitectureTest`, `MicrokernelTest`); mọi extension point nằm trong snapshot, đổi mà chưa tăng `extension_api` + CHANGELOG thì test đỏ (`PluginApiSnapshotTest`, `PublicApiSnapshotTest`); plugin đổi code phải tăng version (`PluginVersionTest`); trang/API nóng có test đếm truy vấn không tăng theo dữ liệu — 22 file test (2026-12-10, `grep -rln QueryLog modules custom tests --include='*Test.php' \| wc -l`). Hiện có 18 module Core (`config/modules.php`) và 38 plugin (`ls -d custom/plugin/*/ \| wc -l`) |
 
 ## 4. Không nằm trong phạm vi (Non-goals)
 

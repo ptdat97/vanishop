@@ -6,7 +6,7 @@ VaniShop là nền tảng thương mại điện tử được xây dựng trên
 
 Dự án sử dụng kiến trúc **Modular Monolith, Domain-Driven Design (DDD) và Commerce Microkernel**. Commerce Core cung cấp các nghiệp vụ thương mại nền tảng, trong khi những chính sách kinh doanh và tích hợp đặc thù được triển khai thông qua hệ thống plugin.
 
-Mục tiêu là xây dựng một nền tảng commerce có khả năng mở rộng, dễ bảo trì và nâng cấp mà không phải liên tục chỉnh sửa mã nguồn Core.
+Mục tiêu là xây dựng một nền tảng commerce có khả năng mở rộng, dễ bảo trì và nâng cấp mà không phải liên tục chỉnh sửa mã nguồn Core: **Core nhỏ, extension point có chủ đích, plugin độc lập và hiệu năng được đo bằng test** ([vision §2, G10](docs/00-overview/vision.md#3-mục-tiêu-goals)).
 
 ---
 
