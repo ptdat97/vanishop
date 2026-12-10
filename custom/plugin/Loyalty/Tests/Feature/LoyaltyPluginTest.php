@@ -5,7 +5,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as Catalog;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as Checkout;
 use Modules\Customer\Application\AccountLifecycle;
-use Modules\Customer\Application\CustomerService;
+use Modules\Customer\Application\ConsentService;
 use Modules\Customer\Contracts\CustomerSegments;
 use Modules\Customer\Persistence\Models\CustomerGroup;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as Customers;
@@ -16,12 +16,15 @@ use Modules\Extension\Testing\StorefrontApiContract;
 use Modules\Identity\Persistence\Models\AuditLog;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Notification\Persistence\Models\NotificationLog;
+use Modules\Notification\Persistence\Models\NotificationTemplate;
 use Modules\Ordering\Contracts\Data\OrderData;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Events\OrderCancelled;
 use Modules\Ordering\Events\OrderCompleted;
 use Modules\Ordering\Events\OrderLinesCancelled;
+use Modules\Pricing\Tests\Feature\PricingTestHelpers as Pricing;
 use Modules\Returns\Events\ReturnResolved;
+use Plugin\Loyalty\Application\AdminPanels;
 use Plugin\Loyalty\Application\Ledger;
 use Plugin\Loyalty\Console\ExpirePointsCommand;
 use Plugin\Loyalty\Console\ReviewTiersCommand;
@@ -71,11 +74,11 @@ function loyaltyCart(TestCase $test, array $lines, ?string $token): array
 }
 
 /** Báo giá rồi đặt đơn COD với số điểm muốn dùng (null = không dùng). */
-function loyaltyOrder(TestCase $test, array $lines, ?int $points = null, ?string $token = 'self'): OrderData
+function loyaltyOrder(TestCase $test, array $lines, ?int $points = null, ?string $token = 'self', string $phone = '0912345678'): OrderData
 {
     [$cart, $headers] = loyaltyCart($test, $lines, $token === 'self' ? $test->token : $token);
     $extra = $points === null ? [] : ['extra' => [LoyaltyServiceProvider::ID => ['points' => $points]]];
-    $payload = Checkout::orderPayload(['contact' => ['phone' => '0912345678'], ...$extra]);
+    $payload = Checkout::orderPayload(['contact' => ['phone' => $phone], ...$extra]);
     $quote = $test->postJson(LOYALTY_API."/checkout/{$cart}/quote", $payload, $headers)->assertOk();
     $placed = $test->postJson(LOYALTY_API."/checkout/{$cart}/orders", [...$payload, 'expected_total' => $quote->json('data.total.amount')], [...$headers, 'Idempotency-Key' => "loyalty-{$cart}"])->assertCreated();
 
@@ -184,6 +187,12 @@ it('trả hàng sau hoàn tất thu hồi điểm khả dụng, không để âm
     expect(loyaltyAccount($this->customer->id)->only(['available', 'spend_12m']))->toBe(['available' => 0, 'spend_12m' => 0])
         ->and([$revert->points, $revert->reference, $revert->meta['shortfall'] ?? null])->toBe([-10, 'return:9', 20]);
     $this->artisan('vani:loyalty:verify')->assertSuccessful();
+
+    // Phần thiếu hiện cho nhân viên: thẻ trên trang đơn và ghi chú trong sổ điểm.
+    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'orders.view', 'loyalty.view'])->create(), 'staff');
+    $panel = collect($this->get("/admin/orders/orders/{$order->id}")->assertOk()->viewData('page')['props']['panels'])->firstWhere('title', 'Tích điểm');
+    expect(collect($panel['rows'])->firstWhere('label', 'Thiếu chưa thu hồi')['value'] ?? null)->toBe('20 điểm');
+    $this->get('/admin/plugins/vani-loyalty?type=revert')->assertInertia(fn (Assert $page) => $page->where('entries.data.0.reason', 'thiếu 20 điểm chưa thu hồi'));
 });
 
 it('lên hạng gán nhóm khách của hạng; khách ở nhóm gán tay giữ nhóm; báo khách đổi hạng', function () {
@@ -201,7 +210,30 @@ it('lên hạng gán nhóm khách của hạng; khách ở nhóm gán tay giữ 
     app(CustomerSegments::class)->assignGroup($other->id, $vip->id, 'staff:1');
     completeOrder(loyaltyOrder($this, [[$this->s, 1], [$this->m, 1]], token: Customers::login($this, '0987654321')));
     expect(LoyaltyTier::query()->find(loyaltyAccount($other->id)->tier_id)->code)->toBe('silver')
-        ->and(app(CustomerSegments::class)->segmentOf($other->id)->groupId)->toBe($vip->id);
+        ->and(app(CustomerSegments::class)->segmentOf($other->id)->groupId)->toBe($vip->id)
+        ->and(AuditLog::query()->where('action', 'loyalty.tier.changed')->where('subject_id', $other->id)->sole()->changes)->toMatchArray(['from' => null, 'to' => 'silver', 'spend_12m' => 500_000]);
+    // Tab "Tích điểm" báo nhân viên khách giữ nhóm gán tay.
+    expect(collect(app(AdminPanels::class)->customerRows($other->id))->firstWhere('label', 'Nhóm khách')['value'] ?? null)
+        ->toBe('Giữ nhóm "VIP" (gán tay), không vào nhóm "Bạc" của hạng Silver.')
+        ->and(collect(app(AdminPanels::class)->customerRows($this->customer->id))->firstWhere('label', 'Nhóm khách'))->toBeNull();
+});
+
+it('giá thành viên: khách lên hạng vào nhóm có bảng giá member của Core thì giỏ tính giá thành viên', function () {
+    $silver = Catalog::seed(fn () => CustomerGroup::query()->create(['code' => 'silver', 'name' => 'Bạc']));
+    LoyaltyTier::query()->where('code', 'silver')->update(['customer_group_id' => $silver->id, 'threshold_amount' => 300_000]);
+    $list = Pricing::priceList(['code' => 'silver-price', 'type' => 'member', 'priority' => 10], [$this->s->id => [250_000]]);
+    Catalog::seed(fn () => $list->update(['customer_group_id' => $silver->id]));
+
+    // Giỏ của khách đăng nhập (`/me/cart`) tính giá theo nhóm của khách.
+    $auth = Customers::auth($this->token);
+    $cartId = $this->getJson(LOYALTY_API.'/me/cart', $auth)->assertOk()->json('data.id');
+    $this->postJson(LOYALTY_API."/carts/{$cartId}/lines", ['variant_id' => $this->s->id, 'quantity' => 1], $auth)->assertOk();
+    $price = fn (): int => (int) $this->getJson(LOYALTY_API.'/me/cart', $auth)->json('data.lines.0.unit_price.amount');
+    expect($price())->toBe(300_000);
+
+    completeOrder(loyaltyOrder($this, [[$this->s, 1]]));
+    expect(app(CustomerSegments::class)->segmentOf($this->customer->id)->groupId)->toBe($silver->id)
+        ->and($price())->toBe(250_000);
 });
 
 it('lô quá hạn hết hạn theo FIFO; nhắc trước hạn một lần (tin marketing)', function () {
@@ -216,14 +248,22 @@ it('lô quá hạn hết hạn theo FIFO; nhắc trước hạn một lần (tin
     $this->artisan('vani:loyalty:expire')->assertSuccessful();
     $this->artisan('vani:loyalty:expire')->assertSuccessful();
     $reminders = NotificationLog::query()->where('type', 'loyalty_points_expiring')->get();
-    // Chỉ lô 1 hết hạn trong 14 ngày; chạy hai lần vẫn một tin.
+    // Chỉ lô 1 hết hạn trong 14 ngày; chạy hai lần vẫn một tin. Khách chưa đồng ý nhận tin marketing → không gửi.
     expect($reminders->pluck('category')->all())->toBe(['marketing'])
+        ->and($reminders->pluck('status')->all())->toBe(['skipped'])
         ->and(LoyaltyLot::query()->whereNotNull('reminded_at')->count())->toBe(1);
+
+    // Khách đồng ý nhận tin: lô kế tiếp sắp hết hạn thì gửi.
+    Catalog::seed(fn () => app(ConsentService::class)->set($this->customer->id, 'email', 'marketing', true, 'test'));
+    $this->ledger->adjust($this->customer->id, 10, 'Lô 3', 'staff:1');
+    LoyaltyLot::query()->latest('id')->first()->forceFill(['expires_at' => now()->addDays(3)])->save();
+    $this->artisan('vani:loyalty:expire')->assertSuccessful();
+    expect(NotificationLog::query()->where('type', 'loyalty_points_expiring')->orderBy('id')->pluck('status')->all())->toBe(['skipped', 'sent']);
 
     $this->travel(6)->days();
     $this->artisan('vani:loyalty:expire')->assertSuccessful();
     expect(loyaltyAccount($this->customer->id)->available)->toBe(50)
-        ->and(Entry::query()->where('type', Entry::EXPIRE)->sole()->points)->toBe(-70);
+        ->and(Entry::query()->where('type', Entry::EXPIRE)->orderBy('id')->pluck('points')->all())->toBe([-70, -10]);
     $this->artisan('vani:loyalty:verify')->assertSuccessful();
 });
 
@@ -245,19 +285,32 @@ it('xét hạng hằng ngày: xuống hạng sau 12 tháng giữ hạng; thưở
     expect(LoyaltyTier::query()->find(loyaltyAccount($this->customer->id)->tier_id)->code)->toBe('member');
 });
 
-it('gộp hồ sơ chuyển điểm sang hồ sơ đích; ẩn danh đưa điểm về 0 và giữ sổ', function () {
-    $guest = app(CustomerService::class)->findOrCreateByPhone('+84987000111');
-    $this->ledger->adjust($guest->id, 300, 'Tặng', 'staff:1');
+it('gộp hồ sơ chuyển điểm và chi tiêu sang hồ sơ đích rồi xét lại hạng; ẩn danh đưa điểm về 0 và giữ sổ', function () {
+    LoyaltyTier::query()->where('code', 'silver')->update(['threshold_amount' => 300_000]);
+    // Hồ sơ cũ theo SĐT khác: đơn vãng lai 300.000 hoàn tất → 30 điểm, chi tiêu 300.000 (Silver).
+    $guestOrder = loyaltyOrder($this, [[$this->s, 1]], token: null, phone: '0987000111');
+    completeOrder($guestOrder);
+    $guest = $guestOrder->customerId;
     $this->ledger->adjust($this->customer->id, 100, 'Tặng', 'staff:1');
 
-    app(AccountLifecycle::class)->merge($guest->id, $this->customer->id);
-    expect(loyaltyAccount($this->customer->id)->available)->toBe(400)
-        ->and(LoyaltyAccount::query()->find($guest->id)?->available ?? 0)->toBe(0);
+    app(AccountLifecycle::class)->merge($guest, $this->customer->id);
+    expect(loyaltyAccount($this->customer->id)->only(['available', 'spend_12m']))->toBe(['available' => 130, 'spend_12m' => 300_000])
+        ->and(LoyaltyTier::query()->find(loyaltyAccount($this->customer->id)->tier_id)->code)->toBe('silver')
+        ->and(LoyaltyAccount::query()->find($guest)?->available ?? 0)->toBe(0);
 
     app(AccountLifecycle::class)->anonymize($this->customer->id, 'staff');
     expect(loyaltyAccount($this->customer->id)->available)->toBe(0)
-        ->and(Entry::query()->where('customer_id', $this->customer->id)->count())->toBeGreaterThan(2);
+        ->and(Entry::query()->where('customer_id', $this->customer->id)->where('type', Entry::EXPIRE)->pluck('reason')->unique()->all())->toBe(['anonymized']);
     $this->artisan('vani:loyalty:verify')->assertSuccessful();
+});
+
+it('khách tự xoá tài khoản: còn điểm chờ thì bị chặn, thông báo kèm số điểm khả dụng sẽ mất', function () {
+    $this->ledger->adjust($this->customer->id, 120, 'Tặng', 'staff:1');
+    expect(app(AccountLifecycle::class)->deletionBlockers($this->customer->id))->toBe([]);
+
+    loyaltyOrder($this, [[$this->s, 1]]);
+    $blocker = collect(app(AccountLifecycle::class)->deletionBlockers($this->customer->id))->firstWhere('type', 'loyalty_points');
+    expect($blocker['label'] ?? null)->toBe('Còn 30 điểm chờ từ đơn chưa hoàn tất. Khi xoá tài khoản, 120 điểm khả dụng cũng sẽ mất.');
 });
 
 it('nhân viên cộng/trừ điểm từ trang khách: bắt buộc lý do, có audit; không có quyền thì không thấy nút', function () {
@@ -304,6 +357,20 @@ it('Storefront API: điểm và lịch sử của khách đăng nhập khớp op
     $this->get('/tai-khoan/diem-thuong')->assertOk()->assertSee('1.230')->assertSee('Member')->assertSee('Silver');
     // PDP: điểm dự kiến theo hạng thấp nhất, giá thấp nhất của sản phẩm (200.000 → 20 điểm).
     $this->get('/san-pham/'.$this->s->product->slug)->assertOk()->assertSee('Tích từ 20 điểm', false);
+    expect($this->getJson(LOYALTY_API.'/products/'.$this->s->product->slug)->assertOk()->json('data.extensions')[LoyaltyServiceProvider::ID] ?? null)
+        ->toBe(['estimated_points' => 20, 'tier' => 'member']);
+});
+
+it('mẫu tin về đơn có biến điểm tích, điểm đã dùng, số dư', function () {
+    Catalog::seed(fn () => NotificationTemplate::query()->updateOrCreate(['type' => 'order_placed', 'channel' => 'mail', 'locale' => 'vi'], [
+        'subject' => 'Đơn {{ order_number }}', 'body' => 'Tích {{ loyalty_points_earned }} · dùng {{ loyalty_points_used }} · còn {{ loyalty_points_available }}', 'active' => true,
+    ]));
+    $this->ledger->adjust($this->customer->id, 1_000, 'Tặng', 'staff:1');
+
+    $order = loyaltyOrder($this, [[$this->s, 1]], 200);
+    // 300.000 − 20.000 = 280.000 → 28 điểm; dùng 200, còn 800.
+    expect(NotificationLog::query()->where('type', 'order_placed')->where('channel', 'mail')->sole()->body)->toBe('Tích 28 · dùng 200 · còn 800')
+        ->and($order->customerId)->toBe($this->customer->id);
 });
 
 it('Admin: trang tích điểm (hạng + sổ điểm), sửa hạng theo khoá lạc quan; panel trên trang đơn', function () {
@@ -322,6 +389,10 @@ it('Admin: trang tích điểm (hạng + sổ điểm), sửa hạng theo khoá 
     $this->put('/admin/plugins/vani-loyalty/tiers', $payload($lock, 2_000_000))->assertSessionHasNoErrors();
     $this->put('/admin/plugins/vani-loyalty/tiers', $payload($lock, 2_500_000))->assertSessionHasErrors('lock_version');
     expect(LoyaltyTier::query()->where('code', 'silver')->value('threshold_amount'))->toBe(2_000_000);
+    $today = now()->format('Y-m-d');
+    $this->get("/admin/plugins/vani-loyalty?from={$today}&to={$today}")->assertInertia(fn (Assert $page) => $page->has('entries.data', 1)->where('filters.from', $today));
+    $this->get('/admin/plugins/vani-loyalty?from='.now()->addDay()->format('Y-m-d'))->assertInertia(fn (Assert $page) => $page->has('entries.data', 0));
+    $this->get("/admin/plugins/vani-loyalty?from={$today}&to=".now()->subDay()->format('Y-m-d'))->assertSessionHasErrors('to');
 
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'loyalty.view'])->create(), 'staff');
     $this->put('/admin/plugins/vani-loyalty/tiers', $payload($lock + 4, 1))->assertForbidden();

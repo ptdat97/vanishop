@@ -7,6 +7,7 @@ namespace Plugin\Loyalty\Application;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Modules\Customer\Contracts\CustomerSegments;
+use Modules\Identity\Contracts\AuditLogger;
 use Plugin\Loyalty\LoyaltyServiceProvider;
 use Plugin\Loyalty\Persistence\LoyaltyAccount;
 use Plugin\Loyalty\Persistence\LoyaltyLedgerEntry;
@@ -20,7 +21,7 @@ final class Tiers
 {
     public const string SOURCE = 'system:'.LoyaltyServiceProvider::ID;
 
-    public function __construct(private readonly Ledger $ledger, private readonly CustomerSegments $segments, private readonly LoyaltyAlerts $alerts) {}
+    public function __construct(private readonly Ledger $ledger, private readonly CustomerSegments $segments, private readonly LoyaltyAlerts $alerts, private readonly AuditLogger $audit) {}
 
     /**
      * Hạng từ thấp tới cao.
@@ -79,6 +80,10 @@ final class Tiers
             $account->tier_since = now();
             $account->save();
 
+            $this->audit->record('loyalty.tier.changed', 'customer', $customerId, [
+                'from' => $current?->code, 'to' => $target->code, 'spend_12m' => $account->spend_12m, 'downgrade' => ! $up,
+            ]);
+
             return ['from' => $current, 'to' => $target];
         });
         if ($change === null) {
@@ -92,6 +97,28 @@ final class Tiers
         }
 
         return ['from' => $change['from']?->code, 'to' => $change['to']->code];
+    }
+
+    /**
+     * Khách đang ở nhóm gán tay (không thuộc hạng nào) nên không vào nhóm của hạng — Admin cảnh báo (spec §5). Null khi không
+     * có gì để báo.
+     *
+     * @return array{group: string, tier_group: string}|null
+     */
+    public function manualGroupConflict(int $customerId): ?array
+    {
+        $tier = $this->of($customerId);
+        if ($tier?->customer_group_id === null) {
+            return null;
+        }
+        $tierGroups = $this->all()->pluck('customer_group_id')->filter()->map(fn (mixed $id): int => (int) $id)->all();
+        $segment = $this->segments->segmentOf($customerId);
+        if ($segment->groupId === null || in_array($segment->groupId, $tierGroups, true)) {
+            return null;
+        }
+        $names = array_column($this->segments->groups(), 'name', 'id');
+
+        return ['group' => (string) $segment->groupName, 'tier_group' => (string) ($names[$tier->customer_group_id] ?? '#'.$tier->customer_group_id)];
     }
 
     /**

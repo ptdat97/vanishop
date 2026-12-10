@@ -37,6 +37,10 @@ return [
         'refunded' => 'Points refunded',
         'added' => 'Added :points.',
         'deducted' => 'Deducted :points.',
+        'group_warning' => 'Customer group',
+        'group_kept' => 'Kept in ":group" (assigned manually), not moved to ":tier_group" of tier :tier.',
+        'shortfall' => 'Not reclaimed',
+        'shortfall_note' => ':points could not be reclaimed',
     ],
     'notifications' => [
         'tier_changed' => 'Loyalty: membership tier changed',

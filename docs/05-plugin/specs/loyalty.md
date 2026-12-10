@@ -1,6 +1,6 @@
 # Đặc tả: Tích điểm thành viên (`vani.loyalty`)
 
-> Trạng thái: **Implemented** — plugin `vani.loyalty` 1.0.0 (2026-12-10, [README](../../../custom/plugin/Loyalty/README.md)). Lập ngày 2026-12-10, thay bản yêu cầu đầu vào (Planned, đợt P3). Owner duyệt 2026-12-10: hai thay đổi Core K1, K2 (§9) và quyết định D1–D10 theo đề xuất (§10); làm ngay, Core K1, K2 commit riêng trước plugin. **K1, K2 đã làm ở Core 0.5.203** (Extension API 1.96.0); **K3, K4** phát hiện khi làm plugin, Owner duyệt, làm ở **0.5.204** (Extension API 1.97.0).
+> Trạng thái: **Implemented** — plugin `vani.loyalty` 1.0.1 (2026-12-10, [README](../../../custom/plugin/Loyalty/README.md)). Lập ngày 2026-12-10, thay bản yêu cầu đầu vào (Planned, đợt P3). Owner duyệt 2026-12-10: hai thay đổi Core K1, K2 (§9) và quyết định D1–D10 theo đề xuất (§10); làm ngay, Core K1, K2 commit riêng trước plugin. **K1, K2 đã làm ở Core 0.5.203** (Extension API 1.96.0); **K3, K4** phát hiện khi làm plugin, Owner duyệt, làm ở **0.5.204** (Extension API 1.97.0).
 >
 > Nguồn:
 >
@@ -92,14 +92,14 @@ sequenceDiagram
 - **Listener** (sau commit) chỉ ghi sổ trong transaction, khoá duy nhất theo `(order_id, entry_type)` hoặc `(return_id, revert)`, `(cancellation_id, revert)`. Event phát lại không ghi lần hai.
 - **Lệnh hằng đêm** `vani:loyalty:expire` (03:30): hết hạn lô quá hạn (`expire`), gửi nhắc "điểm sắp hết hạn" trước 14 ngày (tin tiếp thị, cần consent). `vani:loyalty:tiers` (03:40): xét lại hạng quá 12 tháng, thưởng sinh nhật.
 - **Số dư**: bảng tóm tắt (`available`, `pending`, hạng) cập nhật cùng transaction với dòng sổ. Lệnh `vani:loyalty:verify` tính lại từ sổ và báo chênh lệch (không tự sửa).
-- **Gộp hồ sơ** (`CustomerMerged`): chuyển sổ và số dư sang hồ sơ được giữ, xét lại hạng. **Ẩn danh / xoá tài khoản** (`CustomerAnonymized`): điểm về 0 bằng dòng `expire` lý do `anonymized`; giữ sổ (không dữ liệu cá nhân) để đối soát. Hook `vani.customer.before_delete` báo "còn N điểm sẽ mất" để khách xác nhận.
+- **Gộp hồ sơ** (`CustomerMerged`): chuyển sổ và số dư sang hồ sơ được giữ, xét lại hạng. **Ẩn danh / xoá tài khoản** (`CustomerAnonymized`): điểm về 0 bằng dòng `expire` lý do `anonymized`; giữ sổ (không dữ liệu cá nhân) để đối soát. Hook `vani.customer.before_delete` chỉ **chặn** (Core không có bước cảnh báo rồi xác nhận — Owner chốt 2026-12-10): còn điểm chờ (đơn chưa hoàn tất) thì chặn, thông báo kèm số điểm khả dụng sẽ mất; không còn điểm chờ thì xoá được, điểm khả dụng mất.
 - **Tắt plugin**: điểm giữ nguyên, checkout không còn ô dùng điểm. Bật lại thì lệnh hằng đêm xử lý phần hết hạn bị lỡ.
 
 ## 7. Giao diện
 
 ### 7.1 Admin
 
-- Menu **Khách hàng → Tích điểm**: cấu hình (tỷ lệ, giá trị điểm, giới hạn, hạn điểm), bảng hạng (tên, ngưỡng, hệ số, nhóm khách, điểm sinh nhật), danh sách biến động điểm (lọc theo khách, loại, ngày). Quyền `loyalty.view`, `loyalty.manage`, `loyalty.adjust`.
+- Menu **Marketing → Tích điểm** (nhóm Khách hàng của Admin không nhận mục từ plugin — Owner chốt 2026-12-10): cấu hình (tỷ lệ, giá trị điểm, giới hạn, hạn điểm), bảng hạng (tên, ngưỡng, hệ số, nhóm khách, điểm sinh nhật), danh sách biến động điểm (lọc theo khách, loại, ngày; ghi chú có phần điểm thu hồi bị thiếu). Quyền `loyalty.view`, `loyalty.manage`, `loyalty.adjust`.
 - **Trang khách hàng của Core**: tab "Tích điểm" (`adminTab`) + nút "Cộng/trừ điểm" có ô nhập (`adminAction`, K1) — hạng, điểm khả dụng/chờ, điểm sắp hết hạn, 10 biến động gần nhất, thao tác **Cộng/trừ điểm** (bắt buộc lý do, audit). **Cần Core K1** (§9).
 - **Trang đơn của Core**: panel qua `vani.admin.order.sidebar` — điểm tích của đơn (chờ/khả dụng/đã thu hồi), điểm đã đổi.
 

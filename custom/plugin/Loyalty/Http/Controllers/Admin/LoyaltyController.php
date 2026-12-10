@@ -35,13 +35,18 @@ final class LoyaltyController
     public function index(Request $request, CustomerDirectory $directory, Customers $customers, CustomerSegments $segments, OrderReader $orders, PhoneNumberPolicy $phones): Response
     {
         Gate::authorize('loyalty.view');
-        $filters = $request->validate(['phone' => ['nullable', 'string', 'max:20'], 'type' => ['nullable', Rule::in(self::TYPES)]]);
+        $filters = $request->validate([
+            'phone' => ['nullable', 'string', 'max:20'], 'type' => ['nullable', Rule::in(self::TYPES)],
+            'from' => ['nullable', 'date_format:Y-m-d'], 'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+        ]);
         $phone = filled($filters['phone'] ?? null) ? $phones->normalize((string) $filters['phone']) : null;
         $customerId = filled($filters['phone'] ?? null) ? ($phone === null ? 0 : ($customers->idByPhone($phone) ?? 0)) : null;
 
         $entries = Entry::query()
             ->when($customerId !== null, fn ($query) => $query->where('customer_id', $customerId))
             ->when($filters['type'] ?? null, fn ($query, $type) => $query->where('type', $type))
+            ->when($filters['from'] ?? null, fn ($query, $from) => $query->where('created_at', '>=', StoreClock::fromInput($from.'T00:00')))
+            ->when($filters['to'] ?? null, fn ($query, $to) => $query->where('created_at', '<', StoreClock::fromInput($to.'T00:00')->addDay()))
             ->orderByDesc('id')->paginate(50)->withQueryString();
         $people = $directory->summaries(array_values(array_unique($entries->getCollection()->pluck('customer_id')->all())));
         // Tối đa 50 khách mỗi trang; CustomerSummary không có public id nên tra một lần mỗi khách.
@@ -67,9 +72,9 @@ final class LoyaltyController
                 'customer' => $people[$entry->customer_id]->fullName ?? $people[$entry->customer_id]->phone ?? "#{$entry->customer_id}",
                 'customer_url' => $links[$entry->customer_id] ?? null,
                 'order' => $numbers[$entry->order_id] ?? null,
-                'reason' => $entry->reason,
+                'reason' => AdminPanels::note($entry) ?: null,
             ]),
-            'filters' => ['phone' => $filters['phone'] ?? '', 'type' => $filters['type'] ?? ''],
+            'filters' => ['phone' => $filters['phone'] ?? '', 'type' => $filters['type'] ?? '', 'from' => $filters['from'] ?? '', 'to' => $filters['to'] ?? ''],
             'types' => array_map(fn (string $type): array => ['value' => $type, 'label' => __("vani-loyalty::texts.types.{$type}")], self::TYPES),
             'urls' => ['index' => route('admin.plugins.vani-loyalty.index'), 'tiers' => route('admin.plugins.vani-loyalty.tiers'), 'settings' => route('admin.plugins.settings', ['plugin' => 'vani.loyalty'])],
             'can' => ['manage' => Gate::allows('loyalty.manage')],

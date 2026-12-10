@@ -11,6 +11,7 @@ use Modules\Customer\Events\CustomerAnonymized;
 use Modules\Customer\Events\CustomerMerged;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Identity\Contracts\PermissionRegistry;
+use Modules\Notification\Contracts\Data\NotificationRequest;
 use Modules\Notification\Contracts\NotificationCatalog;
 use Modules\Ordering\Contracts\Data\OrderDetail;
 use Modules\Ordering\Events\OrderCancelled;
@@ -19,17 +20,20 @@ use Modules\Ordering\Events\OrderLinesCancelled;
 use Modules\Ordering\Events\OrderPlaced;
 use Modules\Returns\Events\ReturnResolved;
 use Modules\Storefront\Contracts\Data\SlotView;
+use Modules\Storefront\Contracts\StorefrontEnricher;
+use Plugin\Loyalty\Application\AccountSummary;
 use Plugin\Loyalty\Application\AdminPanels;
 use Plugin\Loyalty\Application\CheckoutPoints;
 use Plugin\Loyalty\Application\Ledger;
 use Plugin\Loyalty\Application\LoyaltyAlerts;
 use Plugin\Loyalty\Application\LoyaltySettings;
+use Plugin\Loyalty\Application\OrderNotificationVariables;
 use Plugin\Loyalty\Application\OrderPoints;
 use Plugin\Loyalty\Application\Tiers;
 use Plugin\Loyalty\Console\ExpirePointsCommand;
 use Plugin\Loyalty\Console\ReviewTiersCommand;
 use Plugin\Loyalty\Console\VerifyLedgerCommand;
-use Plugin\Loyalty\Domain\Points;
+use Plugin\Loyalty\Infrastructure\LoyaltyProductEnricher;
 
 /**
  * Tích điểm (docs/05-plugin/specs/loyalty.md): tích theo đơn hoàn tất, đổi điểm trừ tiền ở checkout, hạng theo chi tiêu
@@ -82,23 +86,25 @@ final class LoyaltyServiceProvider extends PluginServiceProvider
         $this->onEvent(OrderCancelled::class, [OrderPoints::class, 'cancelled']);
         $this->onEvent(OrderLinesCancelled::class, [OrderPoints::class, 'linesCancelled']);
         $this->onEvent(ReturnResolved::class, [OrderPoints::class, 'returnResolved']);
-        $this->onEvent(CustomerMerged::class, fn (CustomerMerged $event) => $this->app->make(Ledger::class)->merge($event->sourceId, $event->targetId));
+        $this->onEvent(CustomerMerged::class, function (CustomerMerged $event): void {
+            $this->app->make(Ledger::class)->merge($event->sourceId, $event->targetId);
+            $this->app->make(Tiers::class)->evaluate($event->targetId);
+        });
+        // Khách tự xoá tài khoản: còn điểm chờ (đơn chưa hoàn tất) thì chặn, báo kèm số điểm khả dụng sẽ mất (spec §6).
+        $this->onValidate('vani.customer.before_delete', fn (int $customerId): array => $this->app->make(AccountSummary::class)->deletionBlockers($customerId));
+        $this->onFilter('vani.service.notification.request', fn (NotificationRequest $request): NotificationRequest => $this->app->make(OrderNotificationVariables::class)($request));
         $this->onEvent(CustomerAnonymized::class, fn (CustomerAnonymized $event) => $this->app->make(Ledger::class)->forfeit($event->customerId));
 
         LoyaltyAlerts::define($this->app->make(NotificationCatalog::class));
 
+        $this->contribute(StorefrontEnricher::TAG, LoyaltyProductEnricher::class);
         $this->storefrontViews($this->pluginPath('Resources/views'), 'vani-loyalty');
         $this->storefrontRoutes($this->pluginPath('Http/routes/storefront-api.php'));
         $this->accountRoutes($this->pluginPath('Http/routes/account.php'), ['vi' => 'diem-thuong', 'en' => 'rewards']);
         $this->accountPage('loyalty', 'vani-loyalty::storefront.menu', 'storefront.p.vani-loyalty.account.index', 250);
-        // Trang sản phẩm cache chung cho mọi khách → điểm dự kiến theo hạng thấp nhất (ghi rõ "từ").
-        $this->onSlot('vani.storefront.pdp.after_price', function (array $product): ?SlotView {
-            $amount = (int) ($product['price']['min']['amount'] ?? 0);
-            $tier = $this->app->make(Tiers::class)->all()->first();
-            $points = $amount <= 0 ? 0 : Points::earn($amount, $this->app->make(LoyaltySettings::class)->earnUnit(), $tier->earn_multiplier_bp ?? 10_000);
-
-            return $points <= 0 ? null : new SlotView('vani-loyalty::pdp', ['points' => $points]);
-        });
+        // Trang sản phẩm: điểm dự kiến từ enricher (cùng dữ liệu với Storefront API).
+        $this->onSlot('vani.storefront.pdp.after_price', fn (array $product): ?SlotView => ($points = (int) ($product['extensions'][self::ID]['estimated_points'] ?? 0)) > 0
+            ? new SlotView('vani-loyalty::pdp', ['points' => $points]) : null);
 
         if ($this->app->runningInConsole()) {
             $this->commands([ExpirePointsCommand::class, ReviewTiersCommand::class, VerifyLedgerCommand::class]);

@@ -53,6 +53,8 @@ return [
         'type' => 'Loại',
         'all_types' => 'Tất cả',
         'filter' => 'Lọc',
+        'from' => 'Từ ngày',
+        'to' => 'Đến ngày',
         'time' => 'Thời gian',
         'customer' => 'Khách',
         'points' => 'Điểm',

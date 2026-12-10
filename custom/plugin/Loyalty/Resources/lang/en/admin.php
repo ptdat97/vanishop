@@ -53,6 +53,8 @@ return [
         'type' => 'Type',
         'all_types' => 'All',
         'filter' => 'Filter',
+        'from' => 'From',
+        'to' => 'To',
         'time' => 'Time',
         'customer' => 'Customer',
         'points' => 'Points',

@@ -2,7 +2,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "vani.loyalty — Storefront API",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "description": "Điểm thưởng và hạng của khách đăng nhập (Bearer hoặc phiên web cùng nguồn). Kiểm bằng Modules\\Extension\\Testing\\StorefrontApiContract trong test của plugin (plugin-system §10b)."
     },
     "servers": [

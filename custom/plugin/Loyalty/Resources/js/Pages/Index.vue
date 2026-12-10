@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
+import DateInput from '@admin/Components/DateInput.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Pagination from '@admin/Components/Pagination.vue';
 import Select from '@admin/Components/Select.vue';
@@ -45,7 +46,7 @@ const props = defineProps<{
     lock_version: number;
     groups: Array<{ value: number; label: string }>;
     entries: Paginated<Entry>;
-    filters: { phone: string; type: string };
+    filters: { phone: string; type: string; from: string; to: string };
     types: Array<{ value: string; label: string }>;
     urls: { index: string; tiers: string; settings: string };
     can: { manage: boolean };
@@ -79,7 +80,7 @@ function save(): void {
     form.put(props.urls.tiers, { preserveScroll: true });
 }
 function search(page = 1): void {
-    router.get(props.urls.index, { phone: filters.phone || undefined, type: filters.type || undefined, page: page > 1 ? page : undefined }, { preserveState: true, preserveScroll: true, only: ['entries', 'filters'] });
+    router.get(props.urls.index, { phone: filters.phone || undefined, type: filters.type || undefined, from: filters.from || undefined, to: filters.to || undefined, page: page > 1 ? page : undefined }, { preserveState: true, preserveScroll: true, only: ['entries', 'filters'] });
 }
 </script>
 
@@ -120,6 +121,14 @@ function search(page = 1): void {
                 <label class="text-sm">
                     <span class="mb-1 block text-slate-600">{{ t('vani-loyalty::admin.page.type') }}</span>
                     <Select v-model="filters.type" :options="types" :empty-label="t('vani-loyalty::admin.page.all_types')" />
+                </label>
+                <label class="text-sm">
+                    <span class="mb-1 block text-slate-600">{{ t('vani-loyalty::admin.page.from') }}</span>
+                    <DateInput v-model="filters.from" :aria-label="t('vani-loyalty::admin.page.from')" />
+                </label>
+                <label class="text-sm">
+                    <span class="mb-1 block text-slate-600">{{ t('vani-loyalty::admin.page.to') }}</span>
+                    <DateInput v-model="filters.to" :aria-label="t('vani-loyalty::admin.page.to')" />
                 </label>
                 <button type="submit" :class="secondaryButton">{{ t('vani-loyalty::admin.page.filter') }}</button>
             </form>

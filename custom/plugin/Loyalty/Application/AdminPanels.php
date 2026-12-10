@@ -39,8 +39,11 @@ final class AdminPanels
             ['label' => __('vani-loyalty::texts.panel.expiring_30'), 'value' => self::points($expiring)],
             ['label' => __('vani-loyalty::texts.panel.spend_12m'), 'value' => $this->money->format(Money::vnd($account->spend_12m ?? 0))],
         ];
+        if (($conflict = $this->tiers->manualGroupConflict($customerId)) !== null) {
+            $rows[] = ['label' => __('vani-loyalty::texts.panel.group_warning'), 'value' => __('vani-loyalty::texts.panel.group_kept', $conflict + ['tier' => $tier->name ?? ''])];
+        }
         foreach (Entry::query()->where('customer_id', $customerId)->orderByDesc('id')->limit(10)->get() as $entry) {
-            $rows[] = ['label' => StoreClock::format($entry->created_at).' · '.__("vani-loyalty::texts.types.{$entry->type}"), 'value' => self::signed($entry).($entry->reason ? " ({$entry->reason})" : '')];
+            $rows[] = ['label' => StoreClock::format($entry->created_at).' · '.__("vani-loyalty::texts.types.{$entry->type}"), 'value' => self::signed($entry).(($note = self::note($entry)) !== '' ? " ({$note})" : '')];
         }
 
         return $rows;
@@ -88,6 +91,9 @@ final class AdminPanels
         if (($reverted = -$sum(Entry::REVERT)) > 0) {
             $rows[] = ['label' => __('vani-loyalty::texts.panel.reverted'), 'value' => self::points($reverted)];
         }
+        if (($shortfall = (int) $entries->where('type', Entry::REVERT)->sum(fn (Entry $entry): int => (int) ($entry->meta['shortfall'] ?? 0))) > 0) {
+            $rows[] = ['label' => __('vani-loyalty::texts.panel.shortfall'), 'value' => self::points($shortfall)];
+        }
         if (($redeemed = -$sum(Entry::REDEEM)) > 0) {
             $rows[] = ['label' => __('vani-loyalty::texts.panel.redeemed'), 'value' => self::points($redeemed)];
         }
@@ -96,6 +102,15 @@ final class AdminPanels
         }
 
         return ['title' => __('vani-loyalty::texts.panel.title'), 'rows' => $rows];
+    }
+
+    /** Ghi chú của dòng sổ: lý do của nhân viên, kèm phần điểm thu hồi bị thiếu (khách đã dùng hết — spec §3). */
+    public static function note(Entry $entry): string
+    {
+        $shortfall = (int) ($entry->meta['shortfall'] ?? 0);
+        $notes = array_filter([(string) $entry->reason, $shortfall > 0 ? __('vani-loyalty::texts.panel.shortfall_note', ['points' => self::points($shortfall)]) : '']);
+
+        return implode(' · ', $notes);
     }
 
     public static function points(int $points): string

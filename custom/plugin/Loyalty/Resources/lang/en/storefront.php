@@ -16,6 +16,7 @@ return [
     'newer' => 'Newer',
     'older' => 'Older',
     'pdp_estimate' => 'Earn from :points points with this product.',
+    'deletion_pending' => ':pending points are pending on unfinished orders. Deleting your account also forfeits :available available points.',
     'types' => [
         'earn' => 'Points from order (pending)',
         'release' => 'Order points now available',

@@ -52,6 +52,24 @@ final class AccountSummary
     }
 
     /**
+     * Hook `vani.customer.before_delete`: điểm chờ chặn khách tự xoá tài khoản (đơn còn dở); thông báo kèm số điểm khả
+     * dụng sẽ mất khi xoá.
+     *
+     * @return list<array{type: string, reference: string, label: string}>
+     */
+    public function deletionBlockers(int $customerId): array
+    {
+        $account = LoyaltyAccount::query()->find($customerId);
+        if ($account === null || $account->pending <= 0) {
+            return [];
+        }
+
+        return [['type' => 'loyalty_points', 'reference' => (string) $account->pending, 'label' => __('vani-loyalty::storefront.deletion_pending', [
+            'pending' => number_format($account->pending, 0, ',', '.'), 'available' => number_format($account->available, 0, ',', '.'),
+        ])]];
+    }
+
+    /**
      * @return array{data: list<array<string, mixed>>, meta: array{page: int, per_page: int, total: int}}
      */
     public function ledger(int $customerId, int $page, int $perPage = 20): array

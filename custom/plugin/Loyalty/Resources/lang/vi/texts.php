@@ -37,6 +37,10 @@ return [
         'refunded' => 'Điểm đã hoàn',
         'added' => 'Đã cộng :points.',
         'deducted' => 'Đã trừ :points.',
+        'group_warning' => 'Nhóm khách',
+        'group_kept' => 'Giữ nhóm ":group" (gán tay), không vào nhóm ":tier_group" của hạng :tier.',
+        'shortfall' => 'Thiếu chưa thu hồi',
+        'shortfall_note' => 'thiếu :points chưa thu hồi',
     ],
     'notifications' => [
         'tier_changed' => 'Tích điểm: đổi hạng thành viên',

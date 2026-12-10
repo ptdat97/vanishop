@@ -16,6 +16,7 @@ return [
     'newer' => 'Mới hơn',
     'older' => 'Cũ hơn',
     'pdp_estimate' => 'Tích từ :points điểm khi mua sản phẩm này.',
+    'deletion_pending' => 'Còn :pending điểm chờ từ đơn chưa hoàn tất. Khi xoá tài khoản, :available điểm khả dụng cũng sẽ mất.',
     'types' => [
         'earn' => 'Tích điểm từ đơn (chờ)',
         'release' => 'Điểm từ đơn đã khả dụng',

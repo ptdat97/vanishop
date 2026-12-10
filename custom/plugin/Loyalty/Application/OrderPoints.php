@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\Loyalty\Application;
 
+use Modules\Ordering\Contracts\Data\OrderData;
 use Modules\Ordering\Contracts\Data\OrderLineData;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Events\OrderCancelled;
@@ -40,8 +41,18 @@ final class OrderPoints
         }
         $tier = $this->tiers->of($order->customerId);
         $base = $this->base($order->id);
-        $points = Points::earn($base, $this->settings->earnUnit(), $tier->earn_multiplier_bp ?? 10_000);
+        $points = $this->estimate($order);
         $this->ledger->earn($order->customerId, $order->id, $points, $base, $tier?->code, ['multiplier_bp' => $tier->earn_multiplier_bp ?? 10_000]);
+    }
+
+    /** Điểm đơn được tích theo hạng hiện tại của khách (0: không gắn khách, đơn thay thế của đổi hàng). */
+    public function estimate(OrderData $order): int
+    {
+        if ($order->customerId === null || $order->parentOrderId !== null) {
+            return 0;
+        }
+
+        return Points::earn($this->base($order->id), $this->settings->earnUnit(), $this->tiers->of($order->customerId)->earn_multiplier_bp ?? 10_000);
     }
 
     public function completed(OrderCompleted $event): void
