@@ -52,9 +52,11 @@ final class RuleService
             if (WorkflowRule::query()->whereKey($rule->id)->where('lock_version', (int) $lockVersion)->increment('lock_version') === 0) {
                 throw ValidationException::withMessages(['lock_version' => __('vani-workflow::texts.stale')]);
             }
-            $wasActive = $rule->active;
-            $rule->refresh()->fill($data)->save();
-            if ($wasActive && ! $rule->active) {
+            $rule->refresh();
+            [$wasActive, $oldTrigger] = [$rule->active, $rule->trigger];
+            $rule->fill($data)->save();
+            // Tắt luật, hoặc đổi sự kiện kích hoạt (lượt đang chờ gắn với chủ thể của sự kiện cũ) → huỷ lượt đang mở.
+            if (($wasActive && ! $rule->active) || $oldTrigger !== $rule->trigger) {
                 $this->cancelOpenRuns($rule);
             }
             $this->audit->record('workflow.rule.updated', 'workflow_rule', $rule->id, ['name' => $rule->name, 'trigger' => $rule->trigger, 'active' => $rule->active]);

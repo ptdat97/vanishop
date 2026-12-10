@@ -44,7 +44,7 @@ return [
     'triggers' => [
         'order_placed' => 'Order placed',
         'order_confirmed' => 'Order confirmed',
-        'payment_captured' => 'Order paid (online/bank transfer)',
+        'payment_captured' => 'Order paid (online, bank transfer, COD collected)',
         'order_delivered' => 'Order delivered',
         'shipment_status_changed' => 'Shipment status changed',
         'order_completed' => 'Order completed',

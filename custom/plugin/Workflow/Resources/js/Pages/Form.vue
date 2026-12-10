@@ -30,7 +30,7 @@ type DryRun = {
 
 /** Form luật một trang: Khi → Nếu → Thì, giới hạn số lần, thử luật (spec vani.workflow §7.2). */
 const props = defineProps<{
-    rule: null | { id: number; name: string; trigger: string; conditions: Condition[]; actions: Step[]; run_limit: string; active: boolean; lock_version: number; warnings: string[] };
+    rule: null | { id: number; name: string; trigger: string; conditions: Condition[]; actions: Step[]; run_limit: string; active: boolean; lock_version: number; warnings: string[]; open_runs: number };
     catalog: {
         triggers: TriggerOption[];
         conditions: Array<Option<string> & { input: string }>;
@@ -112,7 +112,24 @@ function setTextList(condition: Condition, text: string): void {
     condition.value = text.split(',').map((item) => item.trim()).filter((item) => item !== '');
 }
 
-const lookup = (kind: 'category' | 'brand') => async (term: string): Promise<Option<string>[]> =>
+/** Gợi ý tag (datalist): tag đang dùng, nhiều khách trước; vẫn gõ được tag mới. */
+const tagSuggestions = ref<Option<string>[]>([]);
+let tagTimer: ReturnType<typeof setTimeout> | undefined;
+let tagRequest = 0;
+function suggestTags(term: string): void {
+    clearTimeout(tagTimer);
+    tagTimer = setTimeout(async () => {
+        const request = ++tagRequest;
+        try {
+            const found = await lookup('tag')(term);
+            if (request === tagRequest) tagSuggestions.value = found;
+        } catch {
+            /* chỉ là gợi ý — lỗi mạng thì vẫn gõ tay được */
+        }
+    }, 250);
+}
+
+const lookup = (kind: 'category' | 'brand' | 'tag') => async (term: string): Promise<Option<string>[]> =>
     (await getJson<{ data: Option<string>[] }>(props.urls.lookup.replace('__kind__', kind), { q: term })).data;
 
 function submit(): void {
@@ -159,6 +176,10 @@ async function dryRun(): Promise<void> {
             <p v-for="warning in rule.warnings" :key="warning">⚠ {{ warning }}</p>
         </div>
 
+        <p v-if="rule?.open_runs" class="mb-4 rounded-md border border-sky-200 bg-sky-50 p-3 text-sm text-sky-800" data-workflow-open-runs>
+            {{ t('vani-workflow::admin.form.open_runs_notice', { count: rule.open_runs }) }}
+        </p>
+
         <form class="grid gap-4 lg:grid-cols-3" @submit.prevent="submit">
             <div class="space-y-4 lg:col-span-2">
                 <AdminPanel class="space-y-4">
@@ -187,7 +208,7 @@ async function dryRun(): Promise<void> {
                         <MultiSelect v-else-if="conditionInfo(condition.type)?.input === 'categories'" v-model="condition.value as string[]" :search="lookup('category')" :selected-options="catalog.categories" />
                         <MultiSelect v-else-if="conditionInfo(condition.type)?.input === 'brands'" v-model="condition.value as string[]" :search="lookup('brand')" :selected-options="catalog.brands" />
                         <Select v-else-if="conditionInfo(condition.type)?.input === 'group'" v-model="condition.value as number" :options="catalog.groups" :empty-label="t('vani-workflow::admin.form.choose')" :empty-value="null as never" />
-                        <input v-else-if="conditionInfo(condition.type)?.input === 'tag'" v-model="condition.value as string" :class="inputClass" maxlength="40" />
+                        <input v-else-if="conditionInfo(condition.type)?.input === 'tag'" v-model="condition.value as string" :class="inputClass" maxlength="40" list="vani-workflow-tags" :aria-label="t('vani-workflow::admin.form.tag')" @focus="suggestTags(condition.value as string)" @input="suggestTags(condition.value as string)" />
                         <p v-if="errors[`conditions.${index}.value`] || errors[`conditions.${index}.type`]" class="mt-1 text-sm text-red-600">{{ errors[`conditions.${index}.value`] ?? errors[`conditions.${index}.type`] }}</p>
                     </div>
                     <Select v-if="can.manage && conditionChoices.length" v-model="newCondition" :options="conditionChoices" :placeholder="t('vani-workflow::admin.form.add_condition')" :aria-label="t('vani-workflow::admin.form.add_condition')" @change="addCondition" />
@@ -224,8 +245,8 @@ async function dryRun(): Promise<void> {
                                     <input v-model.number="step.config.valid_days" type="number" min="1" max="365" :class="inputClass" />
                                 </FormField>
                             </div>
-                            <FormField v-else-if="step.type === 'tag' || step.type === 'untag'" :label="t('vani-workflow::admin.form.tag')" :error="errors[`actions.${index}.config.tag`]">
-                                <input v-model="step.config.tag as string" :class="inputClass" maxlength="40" />
+                            <FormField v-else-if="step.type === 'tag' || step.type === 'untag'" :label="t('vani-workflow::admin.form.tag')" :error="errors[`actions.${index}.config.tag`]" :hint="t('vani-workflow::admin.form.tag_hint')">
+                                <input v-model="step.config.tag as string" :class="inputClass" maxlength="40" list="vani-workflow-tags" @focus="suggestTags(step.config.tag as string)" @input="suggestTags(step.config.tag as string)" />
                             </FormField>
                             <FormField v-else-if="step.type === 'assign_group'" :label="t('vani-workflow::admin.form.group')" :error="errors[`actions.${index}.config.group_id`]" :hint="t('vani-workflow::admin.form.group_hint')">
                                 <Select v-model="step.config.group_id as number" :options="catalog.groups" :empty-label="t('vani-workflow::admin.form.choose')" :empty-value="null as never" />
@@ -290,5 +311,8 @@ async function dryRun(): Promise<void> {
                 </AdminPanel>
             </div>
         </form>
+        <datalist id="vani-workflow-tags">
+            <option v-for="option in tagSuggestions" :key="option.value" :value="option.value" :label="option.label" />
+        </datalist>
     </div>
 </template>

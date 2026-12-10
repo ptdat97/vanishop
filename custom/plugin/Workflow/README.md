@@ -14,9 +14,9 @@ Admin → Marketing → **Tự động hoá** (quyền `workflow.view`, `workflo
 
 ## Sự kiện, điều kiện, hành động
 
-- Sự kiện: đơn mới, đơn xác nhận, đã thanh toán, giao thành công, vận đơn đổi trạng thái, đơn hoàn tất, đơn huỷ, khách đăng ký, yêu cầu đổi/trả, đổi/trả xong. Event chỉ mang id; mọi dữ liệu đọc lại qua contract lúc chạy.
+- Sự kiện: đơn mới, đơn xác nhận, đã thanh toán (online, chuyển khoản, **cả COD đã thu** — chỉ muốn trả trước thì thêm điều kiện phương thức thanh toán), giao thành công, vận đơn đổi trạng thái, đơn hoàn tất, đơn huỷ, khách đăng ký, yêu cầu đổi/trả, đổi/trả xong. Event chỉ mang id; mọi dữ liệu đọc lại qua contract lúc chạy.
 - Điều kiện: tổng đơn ≥/≤, phương thức thanh toán, nguồn đơn, danh mục/thương hiệu trong đơn, đơn đầu tiên (`orders_count` ≤ 1), lý do huỷ có chứa, trạng thái mới của vận đơn, nhóm/không nhóm, có/không tag, tổng chi tiêu ≥, số đơn ≥. Sự kiện về đơn (trừ huỷ, đổi/trả) luôn kèm điều kiện ngầm "đơn chưa huỷ, chưa trả hết".
-- Hành động (đúng lệnh nhân viên dùng, `source = system:vani.workflow`): gửi tin (`Notifier`, giao dịch/tiếp thị, khoá `vani.workflow:<lượt>:<bước>`), phát mã riêng (`Vouchers::generate`, 1 mã 1 lượt, hạn N ngày không quá ngày kết thúc khuyến mãi; khách đã có mã của khuyến mãi thì bỏ qua), gắn/gỡ tag, chuyển nhóm (`CustomerSegments`), ghi chú khách (`CustomerNotes`), ghi chú đơn (`OrderActions::addNote`), chờ 1 giờ – 90 ngày.
+- Hành động (đúng lệnh nhân viên dùng, `source = system:vani.workflow`): gửi tin (`Notifier`, giao dịch/tiếp thị, khoá `vani.workflow:<lượt>:<bước>`), phát mã riêng (`Vouchers::generate`, 1 mã 1 lượt, hạn N ngày không quá ngày kết thúc khuyến mãi; khách đã có mã **của khuyến mãi đó** thì bỏ qua — tính theo khuyến mãi, không theo luật: hai luật cùng phát một khuyến mãi thì khách chỉ nhận một mã), gắn/gỡ tag (ô nhập gợi ý tag đang dùng qua `CustomerSegments::tags`, Core ≥ 0.5.202; gõ tag mới được), chuyển nhóm (`CustomerSegments`), ghi chú khách (`CustomerNotes`), ghi chú đơn (`OrderActions::addNote`), chờ 1 giờ – 90 ngày.
 - Đơn không gắn khách: bước về khách bị bỏ qua (ghi lý do); "Gửi tin" gửi theo SĐT người nhận của đơn.
 
 ## Cách chạy
@@ -24,6 +24,8 @@ Admin → Marketing → **Tự động hoá** (quyền `workflow.view`, `workflo
 - Listener (sau commit) chỉ ghi lượt chạy với **khoá chống trùng** rồi đẩy job `ProcessRun` lên hàng đợi `low`. Khoá theo giới hạn số lần: `rule:12|order:345`, `rule:12|customer:67`, `rule:12|shipment:3|to:returned`, `rule:12|return:9`, "mỗi lần xảy ra" theo dấu vân tay event (event phát lại cùng dữ liệu không chạy lần hai).
 - Lượt bị bỏ qua vì **lần xét đầu** không khớp điều kiện thì trả khoá (lần sau đủ điều kiện vẫn chạy — vd. luật VIP "mỗi khách một lần").
 - Bước Chờ lưu `due_at`; lệnh `vani:workflow:run-due` mỗi phút nhận lượt đến hạn bằng `FOR UPDATE SKIP LOCKED`, kiểm lại toàn bộ điều kiện theo luật mới nhất rồi chạy tiếp. Bước chờ đã bị xoá → "Bỏ qua". Job bị mất (chưa có worker `low`) thì lịch nhận lượt sau 2 phút.
+- **Mỗi bước + lưu tiến độ là một transaction** có khoá dòng lượt và kiểm quyền giữ lượt (`running` + `locked_at`, gia hạn mỗi bước). Worker chết giữa bước → rollback; lượt `running` quá 10 phút được lịch nhận lại và chạy bước đó đúng một lần (test giết worker: `tests/Concurrency/WorkflowRunConcurrencyTest.php`). Các bước chỉ ghi DB; gửi tin thật do job của Notification chạy sau commit. Lớp thứ hai khi bước đã commit: `Notifier` chống trùng theo khoá + kênh, mã kiểm `issuedCustomerIds`, tag/nhóm ghi đè.
+- **Phiên bản luật**: lượt chạy theo luật **mới nhất** lúc thực thi; nhật ký ghi `rule_updated` (vN→vM). Đổi sự kiện kích hoạt thì huỷ lượt đang mở.
 - Lỗi: mỗi bước thử tối đa 3 lần (1 phút, 5 phút); lỗi cấu hình (khuyến mãi đã tắt, nhóm đã xoá) chuyển "Lỗi" ngay. Luật lỗi không ảnh hưởng đặt hàng, giao hàng, đổi trả.
 - Tắt luật: huỷ lượt đang chờ. Tắt plugin: lượt giữ nguyên; bật lại thì lượt quá hạn hơn 24 giờ chuyển "Hết hạn".
 - Ẩn danh khách: huỷ lượt đang chờ của khách. Gộp hồ sơ: chuyển lượt và khoá "mỗi khách một lần" sang hồ sơ được giữ.

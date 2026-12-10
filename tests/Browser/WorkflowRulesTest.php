@@ -2,6 +2,7 @@
 
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
+use Modules\Customer\Contracts\CustomerSegments;
 use Modules\Extension\Application\Plugins\PluginActivation;
 use Modules\Extension\Application\Plugins\PluginManager;
 use Plugin\Workflow\Domain\Steps;
@@ -50,6 +51,15 @@ it('vani.workflow: tạo luật mẫu, mở form, thử luật trên đơn thậ
     $page->navigate('/admin/notifications/templates?type='.Steps::notificationType($welcome->actions[1]['id']))
         ->assertVisible('[data-template-form]')
         ->assertValue('[data-template-form] textarea >> nth=0', __('vani-workflow::texts.default_body'))
+        ->assertNoJavaScriptErrors();
+
+    // Ô tag gợi ý tag đang dùng (CustomerSegments::tags) qua datalist; vẫn gõ tag mới được.
+    app(CustomerSegments::class)->tag($order->customerId, 'Khách thân', 'staff');
+    $tagged = W::rule('order_delivered', [['type' => 'tag', 'config' => ['tag' => 'kh']]]);
+    $page->navigate("/admin/plugins/vani-workflow/{$tagged->id}")
+        ->click('input[list="vani-workflow-tags"]')
+        ->wait(0.6)
+        ->assertPresent('#vani-workflow-tags option[value="khach-than"]')
         ->assertNoJavaScriptErrors();
 
     $page->navigate('/admin/plugins/vani-workflow/create')->assertSee('Luật mới')->assertNoJavaScriptErrors();

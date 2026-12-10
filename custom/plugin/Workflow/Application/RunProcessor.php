@@ -19,6 +19,15 @@ use Throwable;
  * - `step` null → lượt mới: xét điều kiện rồi chạy từ bước đầu.
  * - `step` là bước Chờ → hết hạn chờ: **kiểm lại điều kiện** theo luật mới nhất rồi chạy bước sau đó.
  * - `step` là bước khác → thử lại / chạy lại từ bước đó (không xét lại điều kiện).
+ *
+ * **Mỗi bước + lưu tiến độ là một transaction** (worker chết giữa chừng không để lại hành động đã ghi mà tiến độ chưa lưu —
+ * chạy lại không ghi chú/phát mã trùng). Đầu transaction khoá dòng lượt và kiểm "quyền giữ lượt" (`running` + `locked_at`
+ * của mình); mỗi lần lưu tiến độ gia hạn `locked_at`. Mất quyền (worker khác đã nhận lại lượt quá hạn) → dừng, không làm gì.
+ * Các bước chỉ ghi DB cục bộ; gửi tin ra ngoài do job của Notification chạy sau commit (rollback thì không gửi).
+ *
+ * **Phiên bản luật**: lượt chạy theo luật **mới nhất** lúc thực thi (spec §6); `rule_version` là phiên bản lượt chạy theo
+ * lần gần nhất — luật đã sửa từ đó thì nhật ký ghi `rule_updated` (vN→vM). Đổi sự kiện kích hoạt thì RuleService huỷ lượt
+ * đang chờ.
  */
 final class RunProcessor
 {
@@ -100,6 +109,11 @@ final class RunProcessor
             return;
         }
 
+        if ($rule->lock_version !== $run->rule_version) {
+            $this->log($run, null, 'rule_updated', "v{$run->rule_version}→v{$rule->lock_version}");
+            $run->rule_version = $rule->lock_version;
+        }
+
         $reader = $this->readers->for(new RunSubject($run->order_id, $run->customer_id, $run->shipment_id, $run->subject ?? []));
         $start = 0;
         if ($run->step !== null) {
@@ -129,17 +143,35 @@ final class RunProcessor
                 return;
             }
             try {
-                $outcome = $this->steps->run($run->id, $rule, $step, $reader);
+                $owned = DB::transaction(function () use ($run, $rule, $step, $reader, $actions, $index): bool {
+                    if (! $this->stillOwned($run)) {
+                        return false;
+                    }
+                    $outcome = $this->steps->run($run->id, $rule, $step, $reader);
+                    $this->log($run, $step, $outcome['result'], $outcome['note']);
+                    $run->fill(['attempts' => 0, 'last_error' => null, 'step' => $actions[$index + 1]['id'] ?? null, 'locked_at' => now()])->save();
+
+                    return true;
+                });
             } catch (Throwable $exception) {
+                $run->refresh(); // bỏ nhật ký/tiến độ trong bộ nhớ của transaction đã rollback
                 $this->failStep($run, $step, $exception);
 
                 return;
             }
-            $this->log($run, $step, $outcome['result'], $outcome['note']);
-            $run->fill(['attempts' => 0, 'last_error' => null, 'step' => $actions[$index + 1]['id'] ?? null])->save();
+            if (! $owned) {
+                return;
+            }
         }
 
         $this->finish($run, WorkflowRun::DONE, null);
+    }
+
+    /** Trong transaction: khoá dòng lượt, còn `running` với đúng `locked_at` mình nhận/gia hạn. */
+    private function stillOwned(WorkflowRun $run): bool
+    {
+        return WorkflowRun::query()->whereKey($run->id)->where('status', WorkflowRun::RUNNING)
+            ->where('locked_at', $run->getRawOriginal('locked_at'))->lockForUpdate()->exists();
     }
 
     private function conditionsHold(WorkflowRun $run, WorkflowRule $rule, SubjectReader $reader, string $kind): bool

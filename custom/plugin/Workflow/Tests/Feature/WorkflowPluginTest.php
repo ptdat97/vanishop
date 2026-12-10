@@ -370,3 +370,63 @@ it('dọn lượt đã kết thúc quá 90 ngày, giữ lượt lỗi', function
 
     expect(WorkflowRun::query()->pluck('status')->all())->toBe([WorkflowRun::FAILED]);
 });
+
+it('bước + lưu tiến độ là một transaction: lưu tiến độ lỗi sau khi bước đã ghi → bước rollback, thử lại không ghi chú trùng', function () {
+    $rule = W::rule('order_delivered', [['type' => 'order_note', 'config' => ['note' => 'Một lần']], ['type' => 'tag', 'config' => ['tag' => 'da-giao']]]);
+    $order = W::placeOrder($this, $this->s->id, '0912346001');
+    $crashes = 1;
+    WorkflowRun::saving(function (WorkflowRun $run) use (&$crashes) {
+        if ($crashes > 0 && $run->status === WorkflowRun::RUNNING && $run->isDirty('step')) {
+            $crashes--;
+            throw new RuntimeException('worker chết khi lưu tiến độ');
+        }
+    });
+
+    event(new OrderDelivered($order->id, $order->publicId, $order->number, 'test'));
+    expect(($this->notes)($order->id))->toBe([])
+        ->and(($this->runs)($rule)->sole()->only(['status', 'attempts']))->toBe(['status' => WorkflowRun::PENDING, 'attempts' => 1]);
+
+    $this->travel(1)->minutes();
+    $this->artisan('vani:workflow:run-due')->assertSuccessful();
+
+    expect(($this->notes)($order->id))->toBe(['Một lần'])
+        ->and(($this->runs)($rule)->sole()->status)->toBe(WorkflowRun::DONE)
+        ->and(collect(($this->runs)($rule)->sole()->log)->pluck('result')->all())->toBe(['retry', 'done', 'done']);
+});
+
+it('phiên bản luật: lượt đang chờ chạy theo luật mới nhất, nhật ký ghi rule_updated; đổi sự kiện kích hoạt thì huỷ lượt đang chờ', function () {
+    $actions = fn (string $note) => [['type' => 'wait', 'config' => ['hours' => 1]], ['type' => 'order_note', 'config' => ['note' => $note]]];
+    $edited = W::rule('order_delivered', $actions('Cũ'), name: 'Sửa nội dung');
+    $moved = W::rule('order_delivered', $actions('Khác'), name: 'Đổi sự kiện');
+    $order = W::placeOrder($this, $this->s->id, '0912346201');
+    event(new OrderDelivered($order->id, $order->publicId, $order->number, 'test'));
+    $edit = fn (WorkflowRule $rule, array $changes) => app(RuleService::class)->save(
+        [...$rule->only(['name', 'trigger', 'conditions', 'actions', 'run_limit', 'active']), ...$changes], $rule, $rule->lock_version);
+
+    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'workflow.view', 'workflow.manage'])->create(), 'staff');
+    expect($this->get("/admin/plugins/vani-workflow/{$edited->id}")->viewData('page')['props']['rule']['open_runs'])->toBe(1);
+
+    $editedActions = $edited->actions;
+    $editedActions[1]['config']['note'] = 'Mới';
+    $edit($edited, ['actions' => $editedActions]);
+    $edit($moved, ['trigger' => 'order_placed']);
+    expect(($this->runs)($moved)->sole()->status)->toBe(WorkflowRun::CANCELLED)
+        ->and(($this->runs)($edited)->sole()->status)->toBe(WorkflowRun::WAITING);
+
+    $this->travel(61)->minutes();
+    $this->artisan('vani:workflow:run-due')->assertSuccessful();
+
+    $run = ($this->runs)($edited)->sole();
+    expect(($this->notes)($order->id))->toBe(['Mới'])
+        ->and($run->rule_version)->toBe($edited->refresh()->lock_version)
+        ->and(collect($run->log)->firstWhere('result', 'rule_updated')['note'])->toBe('v0→v1');
+});
+
+it('Admin: gợi ý tag lấy tag đang dùng của khách (CustomerSegments::tags)', function () {
+    $order = W::placeOrder($this, $this->s->id, '0912346301');
+    app(CustomerSegments::class)->tag($order->customerId, 'Khách thân', 'staff');
+    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'workflow.view', 'workflow.manage'])->create(), 'staff');
+
+    $this->getJson('/admin/plugins/vani-workflow/lookup/tag?q=khách')->assertOk()
+        ->assertExactJson(['data' => [['value' => 'khach-than', 'label' => '1 khách']]]);
+});

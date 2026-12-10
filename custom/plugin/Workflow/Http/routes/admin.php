@@ -9,7 +9,7 @@ Route::post('templates', [RuleController::class, 'templates'])->name('templates'
 Route::get('create', [RuleController::class, 'create'])->name('create');
 Route::post('/', [RuleController::class, 'store'])->name('store');
 Route::post('dry-run', [RuleController::class, 'dryRun'])->name('dry-run');
-Route::get('lookup/{kind}', [RuleController::class, 'lookup'])->whereIn('kind', ['category', 'brand'])->name('lookup');
+Route::get('lookup/{kind}', [RuleController::class, 'lookup'])->whereIn('kind', ['category', 'brand', 'tag'])->name('lookup');
 Route::get('runs', [RunController::class, 'index'])->name('runs.index');
 Route::post('runs/retry', [RunController::class, 'retry'])->name('runs.retry');
 Route::post('runs/cancel', [RunController::class, 'cancel'])->name('runs.cancel');

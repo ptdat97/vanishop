@@ -44,7 +44,7 @@ return [
     'triggers' => [
         'order_placed' => 'Đơn mới được đặt',
         'order_confirmed' => 'Đơn được xác nhận',
-        'payment_captured' => 'Đơn đã thanh toán (online/chuyển khoản)',
+        'payment_captured' => 'Đơn đã thanh toán (online, chuyển khoản, COD đã thu)',
         'order_delivered' => 'Đơn giao thành công',
         'shipment_status_changed' => 'Vận đơn đổi trạng thái',
         'order_completed' => 'Đơn hoàn tất',

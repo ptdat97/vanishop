@@ -62,7 +62,7 @@ Plugin chỉ nghe event của Core có `#[PluginApi]`. Event chỉ mang id. Mọ
 |---|---|---|---|
 | Đơn mới được đặt | `Ordering\Events\OrderPlaced` | đơn, khách | ✅ |
 | Đơn được xác nhận | `Ordering\Events\OrderConfirmed` | đơn, khách | ❌ → C1 |
-| Đơn đã thanh toán (online/chuyển khoản) | `Payment\Events\PaymentCaptured` | đơn, khách | ❌ → C1 |
+| Đơn đã thanh toán (online, chuyển khoản, COD đã thu) | `Payment\Events\PaymentCaptured` | đơn, khách | ❌ → C1 |
 | Đơn giao thành công | `Ordering\Events\OrderDelivered` | đơn, khách | ✅ |
 | Vận đơn đổi trạng thái (vd. hoàn về) | `Fulfillment\Events\ShipmentStatusChanged` | đơn, khách, vận đơn | ✅ |
 | Đơn hoàn tất | `Ordering\Events\OrderCompleted` | đơn, khách | ✅ |
@@ -71,6 +71,7 @@ Plugin chỉ nghe event của Core có `#[PluginApi]`. Event chỉ mang id. Mọ
 | Khách gửi yêu cầu đổi/trả | `Returns\Events\ReturnRequested` | đơn, khách | ❌ → C1 |
 | Đổi/trả đã xử lý xong | `Returns\Events\ReturnResolved` | đơn, khách | ✅ |
 
+- "Đơn đã thanh toán" chạy cả khi ghi nhận **đã thu COD** (`PaymentSettlement::collectCod` cũng phát `PaymentCaptured`). Chỉ muốn đơn trả trước thì thêm điều kiện phương thức thanh toán.
 - Đơn không gắn khách (`customerId` null) chỉ chạy được hành động về đơn. Hành động về khách thì bỏ qua và ghi lý do vào lượt chạy.
 - Event của Core đều phát **sau commit** (`ShouldDispatchAfterCommit`). Listener của plugin chỉ đưa việc vào hàng đợi, không chạy luật trong request của khách.
 
@@ -102,8 +103,8 @@ Tối đa 5 bước mỗi luật, chạy theo thứ tự. Mọi hành động g�
 | Hành động | Gọi | Ghi chú |
 |---|---|---|
 | Gửi tin cho khách | `Notifier::notify` | Chọn loại tin: **giao dịch** hoặc **tiếp thị**. Tin tiếp thị chỉ gửi khi khách đã đồng ý; Core tự thêm link huỷ nhận tin. Khoá idempotency `vani.workflow:<lượt chạy>:<bước>`. Nội dung sửa ở mẫu thông báo (§7.2) |
-| Phát mã giảm giá riêng | `Vouchers::generate` (1 mã, 1 lượt, `customerId`, hạn) | Chọn một khuyến mãi cần mã (C2), tiền tố mã, số ngày hiệu lực. Mã gửi kèm được qua biến `{{ voucher_code }}` của bước "Gửi tin" phía sau. Mỗi khách nhận tối đa một mã của mỗi luật (kiểm bằng `Vouchers::issuedCustomerIds`) |
-| Gắn / gỡ tag khách | `CustomerSegments::tag` / `untag` | Tên tag chọn từ danh sách hoặc nhập mới |
+| Phát mã giảm giá riêng | `Vouchers::generate` (1 mã, 1 lượt, `customerId`, hạn) | Chọn một khuyến mãi cần mã (C2), tiền tố mã, số ngày hiệu lực. Mã gửi kèm được qua biến `{{ voucher_code }}` của bước "Gửi tin" phía sau. Mỗi khách nhận tối đa một mã **của mỗi khuyến mãi** (kiểm bằng `Vouchers::issuedCustomerIds` — Core ghi nhận mã phát theo khuyến mãi, không theo luật): hai luật cùng phát một khuyến mãi thì khách chỉ nhận mã ở luật chạy trước, luật sau ghi "bỏ qua". Cần hai mã thì dùng hai khuyến mãi |
+| Gắn / gỡ tag khách | `CustomerSegments::tag` / `untag` | Tên tag chọn từ gợi ý (`CustomerSegments::tags`, Core 0.5.202 — tag đang dùng, nhiều khách trước) hoặc nhập mới |
 | Chuyển nhóm khách | `CustomerSegments::assignGroup` | Ghi đè nhóm hiện tại (mỗi khách tối đa một nhóm). Admin cảnh báo khi hai luật cùng chuyển nhóm |
 | Ghi chú khách | `CustomerNotes::add` | Contract `experimental`. Biến: số đơn, lý do |
 | Ghi chú đơn | `OrderActions::addNote` | Contract `experimental` |
@@ -130,9 +131,12 @@ flowchart LR
 
 - **Chống trùng**: mỗi lượt chạy có khoá duy nhất theo giới hạn số lần (§5). Ví dụ `rule:12|order:345` hoặc `rule:12|customer:67`. Event phát lại hoặc listener chạy lại không tạo lượt mới.
 - **Chờ bền vững**: hạn chờ lưu ở cột `due_at`. Lệnh theo lịch mỗi phút lấy các lượt đến hạn bằng `FOR UPDATE SKIP LOCKED`, như worker outbox. Không dùng job trễ trên hàng đợi, nên không phụ thuộc thời gian giữ job của Redis hay `database` queue.
-- **Thử lại**: mỗi bước thử tối đa 3 lần, giãn cách tăng dần. Hết số lần thì lượt chạy chuyển "Lỗi" và giữ lại vị trí bước. Admin bấm "Chạy lại" để chạy tiếp **từ bước lỗi**. Mọi hành động đều idempotent: tag và nhóm ghi đè được, tin có khoá idempotency, mã kiểm đã phát. Vì vậy chạy lại không gửi hay phát trùng.
+- **Thử lại**: mỗi bước thử tối đa 3 lần, giãn cách tăng dần. Hết số lần thì lượt chạy chuyển "Lỗi" và giữ lại vị trí bước. Admin bấm "Chạy lại" để chạy tiếp **từ bước lỗi**. Chạy lại không gửi hay phát trùng nhờ hai lớp:
+  - **Bước + lưu tiến độ trong một transaction.** Worker chết sau khi bước đã ghi mà chưa lưu vị trí bước tiếp theo thì cả hai rollback; lượt `running` quá 10 phút được nhận lại và chạy bước đó **một lần**. Đầu transaction khoá dòng lượt và kiểm quyền giữ lượt (`running` + `locked_at` của worker); mỗi lần lưu tiến độ gia hạn `locked_at`, mất quyền thì worker dừng. Nhờ vậy ghi chú khách/đơn (chỉ thêm, không tự idempotent) cũng không trùng. Kiểm bằng test giết worker thật trên MySQL (`tests/Concurrency/WorkflowRunConcurrencyTest.php`).
+  - **Idempotent ở service đích**, cho trường hợp bước đã commit: tag và nhóm ghi đè được; `Notifier` chống trùng theo khoá `vani.workflow:<lượt>:<bước>` + kênh (bảng `notification_logs`); mã giảm giá kiểm `Vouchers::issuedCustomerIds`.
+  - Không bước nào gọi hệ thống ngoài trong transaction: gửi tin thật do `SendNotificationJob` của Core chạy **sau commit** (rollback thì job bị bỏ) và tự thử lại theo nhật ký gửi của Notification.
 - **Không ảnh hưởng luồng bán**: luật chạy trên hàng đợi nền ưu tiên thấp. Luật lỗi không chặn đặt hàng, giao hàng hay đổi trả.
-- **Phiên bản luật**: lượt chạy giữ `rule_version` lúc bắt đầu. Sửa luật khi lượt đang chờ thì lượt đó chạy tiếp theo luật **mới nhất**. Nếu bước đang chờ đã bị xoá, lượt dừng với trạng thái "Bỏ qua". Lựa chọn này cho phép sửa lỗi nội dung tin trước khi gửi.
+- **Phiên bản luật — chạy theo bản mới nhất**: lượt chạy ghi `rule_version` lúc tạo. Sửa luật khi lượt đang chờ (hoặc chờ thử lại) thì lượt đó chạy tiếp theo luật **mới nhất** lúc thực thi: điều kiện, nội dung, bước. Nhật ký lượt ghi `rule_updated` (vN→vM) và `rule_version` cập nhật theo bản đã chạy. Nếu bước đang chờ đã bị xoá, lượt dừng với trạng thái "Bỏ qua". **Đổi sự kiện kích hoạt** thì huỷ lượt đang mở (lượt gắn với đối tượng của sự kiện cũ). Lựa chọn này cho phép sửa lỗi nội dung tin trước khi gửi; form luật nhắc điều này khi luật có lượt đang chờ.
 - **Tắt luật**: lượt đang chờ bị huỷ. **Tắt plugin**: lượt đang chờ giữ nguyên. Khi bật lại, lượt quá hạn hơn 24 giờ chuyển "Hết hạn", không gửi tin muộn.
 - **Ẩn danh khách** (`CustomerAnonymized`): huỷ lượt đang chờ của khách đó. **Gộp hồ sơ** (`CustomerMerged`): chuyển lượt chạy và khoá "mỗi khách một lần" sang hồ sơ được giữ.
 - **Dọn dữ liệu**: lượt chạy xong hoặc bỏ qua giữ 90 ngày rồi xoá theo lịch. Lượt lỗi giữ đến khi xử lý.

@@ -146,6 +146,11 @@ final class RuleController
     {
         Gate::authorize('workflow.manage');
         $query = (string) ($request->validate(['q' => ['nullable', 'string', 'max:120']])['q'] ?? '');
+        if ($kind === 'tag') {
+            return response()->json(['data' => array_map(fn (array $row): array => ['value' => $row['tag'],
+                'label' => trans_choice('vani-workflow::admin.form.tag_customers', $row['customers'], ['count' => $row['customers']])],
+                app(CustomerSegments::class)->tags($query, 20))]);
+        }
 
         return response()->json(['data' => array_map(fn (array $row): array => ['value' => (string) $row['id'], 'label' => $row['name']],
             $catalog->search($kind, $query, StoreLocale::default()))]);
@@ -166,6 +171,7 @@ final class RuleController
                 'actions' => array_map(fn (array $action): array => [...$action, 'notification_type' => $action['type'] === Steps::NOTIFY ? Steps::notificationType($action['id']) : null], $rule->actions),
                 'run_limit' => $rule->run_limit, 'active' => $rule->active, 'lock_version' => $rule->lock_version,
                 'warnings' => $this->inspector->warnings([$rule])[$rule->id] ?? [],
+                'open_runs' => WorkflowRun::query()->where('rule_id', $rule->id)->whereIn('status', WorkflowRun::OPEN)->count(),
             ],
             'catalog' => [
                 'triggers' => array_map(fn (string $code): array => [
