@@ -1,0 +1,126 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "vani.loyalty — Storefront API",
+        "version": "1.0.0",
+        "description": "Điểm thưởng và hạng của khách đăng nhập (Bearer hoặc phiên web cùng nguồn). Kiểm bằng Modules\\Extension\\Testing\\StorefrontApiContract trong test của plugin (plugin-system §10b)."
+    },
+    "servers": [
+        {
+            "url": "/api/storefront/v1/x/vani-loyalty"
+        }
+    ],
+    "paths": {
+        "/me": {
+            "get": {
+                "summary": "Hạng, điểm khả dụng/chờ, điểm sắp hết hạn, quy tắc tích/đổi",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "schemas/me.json"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Chưa đăng nhập",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Quá hạn mức request (rate limit)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "customerBearer": []
+                    },
+                    {
+                        "firstPartySession": []
+                    }
+                ]
+            }
+        },
+        "/me/ledger": {
+            "get": {
+                "summary": "Lịch sử điểm (mới nhất trước, 20 dòng/trang)",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "schemas/ledger.json"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Chưa đăng nhập",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Quá hạn mức request (rate limit)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Tham số không hợp lệ",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "customerBearer": []
+                    },
+                    {
+                        "firstPartySession": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ]
+            }
+        }
+    }
+}

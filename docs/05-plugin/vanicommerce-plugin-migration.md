@@ -83,7 +83,7 @@ Mỗi plugin là một lát độc lập; không gộp nhiều plugin vào một
 
 | Đợt | Plugin cũ | Plugin VaniShop | Cần gì trước |
 |---|---|---|---|
-| **M3** | LoyaltyPoints | `vani.loyalty` ([spec](specs/loyalty.md) — Designed, Owner duyệt 2026-12-10) | Core K1 (panel trang khách Admin), K2 (trường checkout theo khách); trừ tiền dùng `checkout.totals` + `Adjustment` đã có |
+| **M3** | LoyaltyPoints | `vani.loyalty` 1.0.0 ([spec](specs/loyalty.md) — Implemented 2026-12-10) | Core K1, K2 đã làm ở 0.5.203; K3 (`TotalsLine` cho plugin), K4 (`RuleViolation`) ở 0.5.204 |
 | M3 | BuyXGetY | `vani.promotion-advanced` | Action tặng sản phẩm (dòng quà 0đ) trong engine Promotion |
 | M3 | OutfitBundle | `vani.product-bundle` + gắn sản phẩm lên ảnh `vani.lookbook` | Như BuyXGetY (giảm theo combo), giữ hàng cả bộ |
 | M3 | PreOrder | `vani.pre-order` | **Quyết định thiết kế**: đặt trước không được phá bất biến "không bán vượt ATS" (R6) — cần chiều tồn "đặt trước" riêng hoặc đơn chưa giữ hàng |

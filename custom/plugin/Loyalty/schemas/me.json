@@ -1,0 +1,133 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Điểm thưởng của khách",
+    "type": "object",
+    "required": [
+        "data"
+    ],
+    "properties": {
+        "data": {
+            "type": "object",
+            "required": [
+                "tier",
+                "next_tier",
+                "spend_12m",
+                "available",
+                "available_value",
+                "pending",
+                "expiring",
+                "rules"
+            ],
+            "properties": {
+                "tier": {
+                    "type": [
+                        "object",
+                        "null"
+                    ],
+                    "required": [
+                        "code",
+                        "name",
+                        "earn_multiplier"
+                    ],
+                    "properties": {
+                        "code": {
+                            "type": "string"
+                        },
+                        "name": {
+                            "type": "string"
+                        },
+                        "earn_multiplier": {
+                            "type": "number"
+                        }
+                    }
+                },
+                "next_tier": {
+                    "type": [
+                        "object",
+                        "null"
+                    ],
+                    "required": [
+                        "code",
+                        "name",
+                        "threshold",
+                        "remaining"
+                    ],
+                    "properties": {
+                        "code": {
+                            "type": "string"
+                        },
+                        "name": {
+                            "type": "string"
+                        },
+                        "threshold": {
+                            "$ref": "money.json"
+                        },
+                        "remaining": {
+                            "$ref": "money.json"
+                        }
+                    }
+                },
+                "spend_12m": {
+                    "$ref": "money.json"
+                },
+                "available": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "available_value": {
+                    "$ref": "money.json"
+                },
+                "pending": {
+                    "type": "integer",
+                    "minimum": 0
+                },
+                "expiring": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "points",
+                            "expires_at"
+                        ],
+                        "properties": {
+                            "points": {
+                                "type": "integer"
+                            },
+                            "expires_at": {
+                                "type": "string",
+                                "format": "date-time"
+                            }
+                        }
+                    }
+                },
+                "rules": {
+                    "type": "object",
+                    "required": [
+                        "earn_unit",
+                        "point_value",
+                        "min_redeem",
+                        "max_redeem_percent",
+                        "expiry_months"
+                    ],
+                    "properties": {
+                        "earn_unit": {
+                            "$ref": "money.json"
+                        },
+                        "point_value": {
+                            "$ref": "money.json"
+                        },
+                        "min_redeem": {
+                            "type": "integer"
+                        },
+                        "max_redeem_percent": {
+                            "type": "integer"
+                        },
+                        "expiry_months": {
+                            "type": "integer"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

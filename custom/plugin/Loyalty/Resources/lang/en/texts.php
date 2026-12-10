@@ -1,0 +1,51 @@
+<?php
+
+return [
+    'points' => ':points points',
+    'types' => [
+        'earn' => 'Points earned (pending)',
+        'release' => 'Points available',
+        'revert' => 'Points reverted',
+        'redeem' => 'Points redeemed',
+        'refund' => 'Redeemed points refunded',
+        'expire' => 'Points expired',
+        'adjust' => 'Adjustment',
+        'bonus' => 'Birthday bonus',
+    ],
+    'errors' => [
+        'not_enough' => 'Not enough points (:available available).',
+        'adjust_invalid' => 'Invalid points: enter a non-zero whole number, e.g. 500 or -200.',
+    ],
+    'checkout' => [
+        'use_points' => 'Use reward points',
+        'help' => 'You have :available points (worth :value). Use at least :min and at most :max points on this order.',
+        'adjustment' => ':points points used',
+    ],
+    'panel' => [
+        'title' => 'Loyalty',
+        'tier' => 'Tier',
+        'available' => 'Available points',
+        'pending' => 'Pending points',
+        'expiring_30' => 'Expiring within 30 days',
+        'spend_12m' => '12-month spend',
+        'earned' => 'Points earned',
+        'status' => 'Status',
+        'released' => 'Available',
+        'waiting' => 'Waiting for completion',
+        'reverted' => 'Reverted',
+        'redeemed' => 'Points redeemed',
+        'refunded' => 'Points refunded',
+        'added' => 'Added :points.',
+        'deducted' => 'Deducted :points.',
+    ],
+    'notifications' => [
+        'tier_changed' => 'Loyalty: membership tier changed',
+        'tier_changed_subject' => 'Your membership tier: {{ tier }}',
+        'tier_changed_body' => 'Hi {{ customer_name }},
+your membership tier changed from {{ previous_tier }} to {{ tier }}.',
+        'points_expiring' => 'Loyalty: points expiring soon',
+        'points_expiring_subject' => '{{ points }} points expiring soon',
+        'points_expiring_body' => 'Hi {{ customer_name }},
+{{ points }} of your reward points will expire on {{ expires_at }}. Use them on your next order.',
+    ],
+];

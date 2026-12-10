@@ -7,9 +7,9 @@
 | sang bảng `*_archive` (`vani:audit:archive`) không tính là xoá.
 */
 
-const LEDGER_TABLES = ['stock_movements', 'audit_logs', 'price_history', 'order_events', 'return_events', 'shipment_events', 'payment_transactions'];
+const LEDGER_TABLES = ['stock_movements', 'audit_logs', 'price_history', 'order_events', 'return_events', 'shipment_events', 'payment_transactions', 'plg_loyalty_ledger'];
 
-const LEDGER_MODELS = ['StockMovement', 'AuditLog', 'PriceHistory'];
+const LEDGER_MODELS = ['StockMovement', 'AuditLog', 'PriceHistory', 'LoyaltyLedgerEntry', 'Entry'];
 
 /**
  * File PHP trong các thư mục, bỏ test và (tuỳ chọn) migration.

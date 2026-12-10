@@ -1,0 +1,51 @@
+<?php
+
+return [
+    'points' => ':points điểm',
+    'types' => [
+        'earn' => 'Tích điểm (chờ)',
+        'release' => 'Điểm khả dụng',
+        'revert' => 'Thu hồi điểm',
+        'redeem' => 'Dùng điểm',
+        'refund' => 'Hoàn điểm đã dùng',
+        'expire' => 'Điểm hết hạn',
+        'adjust' => 'Điều chỉnh',
+        'bonus' => 'Thưởng sinh nhật',
+    ],
+    'errors' => [
+        'not_enough' => 'Không đủ điểm (hiện có :available điểm).',
+        'adjust_invalid' => 'Số điểm không hợp lệ: nhập số nguyên khác 0, ví dụ 500 hoặc -200.',
+    ],
+    'checkout' => [
+        'use_points' => 'Dùng điểm thưởng',
+        'help' => 'Bạn có :available điểm (trị giá :value). Dùng tối thiểu :min, tối đa :max điểm cho đơn này.',
+        'adjustment' => 'Dùng :points điểm',
+    ],
+    'panel' => [
+        'title' => 'Tích điểm',
+        'tier' => 'Hạng',
+        'available' => 'Điểm khả dụng',
+        'pending' => 'Điểm chờ',
+        'expiring_30' => 'Hết hạn trong 30 ngày',
+        'spend_12m' => 'Chi tiêu 12 tháng',
+        'earned' => 'Điểm tích',
+        'status' => 'Trạng thái',
+        'released' => 'Đã khả dụng',
+        'waiting' => 'Chờ đơn hoàn tất',
+        'reverted' => 'Đã thu hồi',
+        'redeemed' => 'Điểm đã dùng',
+        'refunded' => 'Điểm đã hoàn',
+        'added' => 'Đã cộng :points.',
+        'deducted' => 'Đã trừ :points.',
+    ],
+    'notifications' => [
+        'tier_changed' => 'Tích điểm: đổi hạng thành viên',
+        'tier_changed_subject' => 'Hạng thành viên của bạn: {{ tier }}',
+        'tier_changed_body' => 'Chào {{ customer_name }},
+hạng thành viên của bạn đã đổi từ {{ previous_tier }} sang {{ tier }}.',
+        'points_expiring' => 'Tích điểm: điểm sắp hết hạn',
+        'points_expiring_subject' => '{{ points }} điểm sắp hết hạn',
+        'points_expiring_body' => 'Chào {{ customer_name }},
+{{ points }} điểm thưởng của bạn sẽ hết hạn ngày {{ expires_at }}. Hãy dùng điểm cho đơn tiếp theo.',
+    ],
+];

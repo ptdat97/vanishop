@@ -1,6 +1,6 @@
 # Đặc tả: Tích điểm thành viên (`vani.loyalty`)
 
-> Trạng thái: **Designed** (Approved). Lập ngày 2026-12-10, thay bản yêu cầu đầu vào (Planned, đợt P3). Owner duyệt 2026-12-10: hai thay đổi Core K1, K2 (§9) và quyết định D1–D10 theo đề xuất (§10); làm ngay, Core K1, K2 commit riêng trước plugin. **K1, K2 đã làm ở Core 0.5.203** (Extension API 1.96.0).
+> Trạng thái: **Implemented** — plugin `vani.loyalty` 1.0.0 (2026-12-10, [README](../../../custom/plugin/Loyalty/README.md)). Lập ngày 2026-12-10, thay bản yêu cầu đầu vào (Planned, đợt P3). Owner duyệt 2026-12-10: hai thay đổi Core K1, K2 (§9) và quyết định D1–D10 theo đề xuất (§10); làm ngay, Core K1, K2 commit riêng trước plugin. **K1, K2 đã làm ở Core 0.5.203** (Extension API 1.96.0); **K3, K4** phát hiện khi làm plugin, Owner duyệt, làm ở **0.5.204** (Extension API 1.97.0).
 >
 > Nguồn:
 >
@@ -74,7 +74,7 @@ sequenceDiagram
     C->>P: vani.order.after_create → ghi redeem (UPDATE … WHERE available >= ?)
 ```
 
-- Ô **"Dùng điểm"** là trường checkout của plugin (`checkoutFields`, kiểu `int`). Chỉ hiện với khách đã đăng nhập có điểm khả dụng ≥ mức tối thiểu, kèm dòng gợi ý "Bạn có 1.200 điểm (tối đa dùng 800 điểm cho đơn này)". **Cần Core K2** (§9): hiện trường này tĩnh, mọi khách thấy như nhau.
+- Ô **"Dùng điểm"** là trường checkout của plugin (`checkoutFields`, kiểu `int`). Chỉ hiện với khách đã đăng nhập có điểm khả dụng ≥ mức tối thiểu, kèm dòng gợi ý "Bạn có 1.200 điểm (tối đa dùng 800 điểm cho đơn này)" (Core K2, §9). Mức tối đa chỉ nằm trong gợi ý, không đặt `max` cho trường — đặt `max` thì Core từ chối số nhập vượt, trái với dòng dưới.
 - **Giới hạn** (D5): tối thiểu M điểm một lần; tối đa X% tiền hàng sau khuyến mãi; không vượt số dư. Nhập vượt → báo giá dùng mức tối đa được phép và báo lại cho khách (không lỗi).
 - **Tiền**: giảm giá phân bổ vào các dòng (`TotalsLine::withDiscount`) theo tỷ lệ tiền dòng, kèm `Adjustment('loyalty', 'vani.loyalty', …)` để truy vết. Không giảm phí giao, phí khác. Quote và đặt hàng dùng cùng một phép tính (hook `checkout.totals` chạy trước guard).
 - **Đặt hàng an toàn khi đồng thời**: `after_validate` khoá dòng tài khoản điểm (`FOR UPDATE`) trong transaction đặt hàng và kiểm số dư; `after_create` trừ điểm bằng cập nhật có điều kiện rồi ghi `redeem` (khoá duy nhất `(order_id, redeem)`). Hai đơn cùng lúc của một khách không thể cùng tiêu một số điểm. Thiếu điểm → đơn không tạo, khách thấy lỗi rõ ràng.

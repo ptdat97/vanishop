@@ -1,0 +1,21 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Số tiền",
+    "type": "object",
+    "required": [
+        "amount",
+        "currency",
+        "formatted"
+    ],
+    "properties": {
+        "amount": {
+            "type": "integer"
+        },
+        "currency": {
+            "type": "string"
+        },
+        "formatted": {
+            "type": "string"
+        }
+    }
+}
