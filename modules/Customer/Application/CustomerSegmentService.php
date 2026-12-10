@@ -52,6 +52,20 @@ final class CustomerSegmentService implements CustomerGroupDirectory, CustomerSe
         return new CustomerSegment($group?->id, $group?->code, $group?->name, $this->tagsOf($customerId));
     }
 
+    public function tags(string $search = '', int $limit = 50): array
+    {
+        $needle = Str::slug($search); // slug chỉ gồm a-z, 0-9, "-" — không có ký tự đặc biệt của LIKE
+
+        return DB::table('customer_tags')
+            ->when($needle !== '', fn ($query) => $query->where('tag', 'like', "%{$needle}%"))
+            ->selectRaw('tag, count(*) as customers')->groupBy('tag')
+            ->orderByDesc('customers')->orderBy('tag')
+            ->limit(max(1, min($limit, 200)))
+            ->get()
+            ->map(fn (object $row): array => ['tag' => (string) $row->tag, 'customers' => (int) $row->customers])
+            ->all();
+    }
+
     /**
      * @return list<string>
      */

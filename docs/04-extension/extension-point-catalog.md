@@ -104,7 +104,7 @@ Extension contract không có abstract base: mở rộng bằng field tuỳ ch�
 | `ShipmentReader` | Vận đơn của một đơn (Storefront, panel Admin). **Implemented**. Ghi nhận trạng thái đi qua webhook chung/Admin, chưa công bố `ShipmentRecorder` | Fulfillment |
 | `InventoryReturns` | Nhập lại hàng về kho (movement `return`). **Implemented** | Inventory |
 | `Returns` | Tạo/xem/huỷ yêu cầu đổi/trả, số lượng còn trả được. **Implemented** | Returns |
-| `CustomerSegments` | Đọc nhóm/nhãn của khách; từ 0.4.64 ghi: `tag`, `untag`, `assignGroup` (nguồn + audit). **Implemented** (EP v3 X6) | Customer |
+| `CustomerSegments` | Đọc nhóm/nhãn của khách; từ 0.4.64 ghi: `tag`, `untag`, `assignGroup` (nguồn + audit); từ 0.5.202 `tags(search, limit)` — tag đang dùng kèm số khách, cho ô chọn tag. **Implemented** (EP v3 X6) | Customer |
 | `Backorders` | Đọc hạn mức/số chờ hàng theo SKU, số còn chờ của một đơn (FIFO). **Implemented** (0.4.65, EP v3 X7) | Inventory |
 | `IncomingStock` | Ghi/đọc hàng đang về + ngày dự kiến theo SKU (bảng `incoming_stock`). **Implemented** (0.4.65, EP v3 X7) | Inventory |
 | `CustomerNotes` | Ghi chú CSKH theo khách (nhân viên + plugin), hiện ở trang khách và trang đơn. **Implemented** (0.4.64, EP v3 X6) | Customer |

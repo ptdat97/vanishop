@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
@@ -51,4 +52,20 @@ it('ghi chú CSKH: plugin + nhân viên; thẻ trên trang đơn hiện ghi chú
 
     expect(array_column(app(CustomerNotes::class)->latest($this->customer->id), 'note'))->toBe(['Hẹn giao sau 18h', 'Khách gọi hỏi đổi size'])
         ->and($this->get("/admin/customers/{$this->customer->public_id}")->viewData('page')['props']['notes'][0]['source'])->toBe('staff');
+});
+
+it('tags(): tag đang dùng, nhiều khách trước; tìm theo dạng slug; giới hạn số dòng', function () {
+    $segments = app(CustomerSegments::class);
+    $others = collect(range(1, 2))->map(fn (int $i): int => Customer::query()->create(['public_id' => (string) Str::ulid(), 'phone' => '+8497000000'.$i, 'status' => 'active'])->id);
+    foreach ([$this->customer->id, ...$others] as $id) {
+        $segments->tag($id, 'khách thân', 'staff');
+    }
+    $segments->tag($others[0], 'vip', 'staff');
+    $segments->tag($this->customer->id, 'đổi size', 'staff');
+
+    expect($segments->tags())->toBe([['tag' => 'khach-than', 'customers' => 3], ['tag' => 'doi-size', 'customers' => 1], ['tag' => 'vip', 'customers' => 1]])
+        ->and(array_column($segments->tags('Khách'), 'tag'))->toBe(['khach-than'])
+        ->and(array_column($segments->tags('%'), 'tag'))->toBe(['khach-than', 'doi-size', 'vip'])
+        ->and($segments->tags(limit: 1))->toHaveCount(1)
+        ->and($segments->tags('không có'))->toBe([]);
 });

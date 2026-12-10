@@ -1,4 +1,4 @@
-Extension API 1.94.0
+Extension API 1.95.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -224,6 +224,7 @@ interface Modules\Customer\Contracts\CustomerSegments
   groups(): array
   tag(int $customerId, string $tag, string $source): void
   untag(int $customerId, string $tag, string $source): void
+  tags(string $search = '', int $limit = 50): array
   assignGroup(int $customerId, ?int $groupId, string $source): void
 interface Modules\Customer\Contracts\Customers
   find(int $customerId): ?Modules\Customer\Contracts\Data\CustomerData

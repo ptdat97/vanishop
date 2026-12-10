@@ -29,6 +29,14 @@ interface CustomerSegments
     public function untag(int $customerId, string $tag, string $source): void;
 
     /**
+     * Tag đang dùng (0.5.202), nhiều khách trước — gợi ý khi chọn tag (luật tự động hoá, phát mã theo tag). `search` lọc
+     * theo dạng slug của chuỗi nhập; rỗng = mọi tag.
+     *
+     * @return list<array{tag: string, customers: int}>
+     */
+    public function tags(string $search = '', int $limit = 50): array;
+
+    /**
      * Chuyển nhóm khách (hưởng bảng giá thành viên của nhóm); null = bỏ nhóm. Nhóm không tồn tại → ValidationException.
      */
     public function assignGroup(int $customerId, ?int $groupId, string $source): void;

@@ -6,6 +6,14 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.202 — 2026-12-10 · Extension API 1.95.0
+
+Gợi ý tag cho ô chọn tag (luật `vani.workflow`). Chỉ thêm.
+
+- **`CustomerSegments::tags(string $search = '', int $limit = 50)`** → `list<array{tag, customers}>`: tag đang gắn cho ít nhất một khách, nhiều khách trước rồi theo tên. `search` được đưa về dạng slug như khi gắn tag (`Khách` → `khach`) rồi lọc chứa; rỗng = mọi tag. `limit` trong 1–200.
+
+**Plugin cần cập nhật:** không. Trong repo: `vani.workflow` 1.1.0 dùng cho ô chọn tag (bước gắn/gỡ tag, điều kiện có/không có tag).
+
 ## 0.5.201 — 2026-12-10 · Extension API 1.94.0
 
 Phần còn lại sau `vani.workflow` 1.0. Extension API không đổi.
