@@ -355,6 +355,14 @@ html:has(.vani-modal[open]) {
     }
 }
 
+/* Menu trang tài khoản trên điện thoại (header.js — mountAccountMenu): danh sách thành dropdown dưới nút. Chưa có JS: danh
+   sách hiện như trên máy tính. */
+@media (max-width: 767px) {
+    [data-vani-account-menu-root][data-enhanced] [data-vani-account-menu-panel] {
+        @apply absolute z-50 max-h-[70vh] min-w-56 overflow-y-auto rounded border border-slate-200 bg-white p-3 shadow-lg;
+    }
+}
+
 /* =========================================================
    08. MOBILE DRAWER
 ========================================================= */

@@ -1,20 +1,40 @@
 import { mountMobileCategoryNav } from './mobile-category-nav.js';
 
+/**
+ * Menu trang tài khoản trên điện thoại: nút mở/đóng danh sách thành dropdown dưới nút; bấm ra ngoài hoặc Escape thì đóng
+ * (Escape trả focus về nút). Máy tính: danh sách luôn hiện. Chưa có JS: danh sách hiện, không có nút.
+ */
 export function mountAccountMenu() {
-    const accountMenuRoot = document.querySelector('[data-vani-account-menu-root]');
-    if (accountMenuRoot) {
-        Promise.all([import('vue'), import('./AccountMenuDropdown.vue')])
-            .then(([{ createApp }, { default: AccountMenuDropdown }]) => {
-                const links = accountMenuRoot.querySelector('[data-vani-account-menu-links]');
-                if (!links) return;
+    const desktop = window.matchMedia('(min-width: 48rem)');
+    document.querySelectorAll('[data-vani-account-menu-root]').forEach((root) => {
+        const toggle = root.querySelector('[data-vani-account-menu-toggle]');
+        const panel = root.querySelector('[data-vani-account-menu-panel]');
+        if (!toggle || !panel) return;
 
-                createApp(AccountMenuDropdown, {
-                    label: accountMenuRoot.dataset.label ?? '',
-                    linksHtml: links.outerHTML,
-                }).mount(accountMenuRoot);
-            })
-            .catch((error) => console.error('Không thể tải menu tài khoản.', error));
-    }
+        let open = false;
+        const render = () => {
+            toggle.setAttribute('aria-expanded', String(open));
+            panel.hidden = !open && !desktop.matches;
+        };
+        const setOpen = (value) => {
+            open = value;
+            render();
+        };
+
+        root.dataset.enhanced = '';
+        toggle.hidden = false;
+        toggle.addEventListener('click', () => setOpen(!open));
+        document.addEventListener('pointerdown', (event) => {
+            if (open && event.target instanceof Node && !root.contains(event.target)) setOpen(false);
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape' || !open) return;
+            setOpen(false);
+            toggle.focus();
+        });
+        desktop.addEventListener('change', render);
+        render();
+    });
 }
 
 export function mountDialogs() {

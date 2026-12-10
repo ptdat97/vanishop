@@ -85,6 +85,21 @@ queue chạy đồng bộ trong test (đọc lại đơn theo id) — ngoài req
 | 25 | Lưu chiến dịch giá (`vani.pricing-campaign`): danh mục SKU đọc 3 lần (validate, sync plugin, Core `PriceListService`), mỗi lần một lô — 82 truy vấn/lần lưu | — | — | ⏸ không làm: trang Admin ít dùng, không tăng theo số sản phẩm |
 | 26 | Hạng loyalty (`PUT tiers`): `exists` + tìm theo từng hạng | — | — | ⏸ không làm: số hạng nhỏ, cố định |
 
+## Đợt 6 — Theme `vani-base`
+
+Đo (4 và 24 sản phẩm, controller dựng mới mỗi lần đo): view của theme **không truy vấn DB** ở mọi trang; render Blade 3–8 ms/trang
+(trang chủ 7,4 · tìm kiếm 8,1 → 13,7 ms với 24 thẻ · PDP 4,7 · giỏ 3,9 · checkout 3,3); thẻ sản phẩm ~0,28 ms/thẻ (thẻ + nhãn + giá),
+cache `app` HIT < 1 ms. Gói trình duyệt (`npm run build`, `public/build/manifest.json`): JS ban đầu 44,9 kB / **15,1 kB gz**, CSS 93 kB /
+**17,5 kB gz**; swiper/photoswipe/motion tải theo nhu cầu; ảnh đầu trang `eager` + `fetchpriority="high"` (PDP, lưới trang chủ/danh
+sách), lưới dưới màn hình lazy; script dạng module. Không có view/JS bị bỏ quên.
+
+| # | Việc | Trạng thái |
+|---|---|---|
+| 27 | Tắt cache trang (`off`): `LayoutComposer` dựng giỏ mini mỗi trang (15 truy vấn trang chủ/tìm kiếm khi giỏ có hàng) — `SharedPageData` không nhớ ở chế độ `off` | ⏸ đúng thiết kế (`off` = mọi thứ mới); mặc định `app` nhớ theo phiên bản giỏ |
+| 28 | Menu tài khoản (`AccountMenuDropdown.vue`) tải Vue + floating-ui **59,8 kB gz** ngay khi mở trang tài khoản, kể cả desktop. Owner chọn viết lại không dùng Vue: nút + danh sách render sẵn ở Blade, JS thuần trong `header.js` (mở/đóng, bấm ra ngoài, Escape trả focus), kiểu dropdown điện thoại trong CSS theme. Trang tài khoản: **−59,8 kB gz** JS; `app.js` giữ 14,4 kB gz; chưa có JS thì danh sách vẫn hiện (trước: chỉ hiện sau khi Vue mount) | ✅ `tests/Browser/AccountMenuTest.php` (xanh trên bản Vue cũ và bản mới; ảnh chụp điện thoại giống nhau) |
+| 29 | Island biến thể PDP (Vue, 49,1 kB gz) | ✅ đã tải khi khách chạm bộ chọn (pointerdown/focus/keydown), không ở lúc mở trang |
+| 30 | `app.js` gộp cart/checkout/session/listing (14,4 kB gz mọi trang) | ⏸ không tách: tiết kiệm ~3 kB gz đổi lấy request thêm |
+
 ## Kiểm thử
 
 `php artisan test --compact modules/Cart modules/Checkout modules/Customer modules/Ordering modules/Storefront custom/plugin`
