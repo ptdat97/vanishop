@@ -1,7 +1,7 @@
 {{--
     Nội dung popup mã giảm giá của giỏ (0.5.196): mã đang gắn (bỏ từng mã), ô nhập khi còn chỗ, lỗi, ví mã của plugin
     (slot vani.storefront.voucher.picker, args: context). Form POST; cart.js gửi JSON và dựng lại vùng giỏ.
-    $voucher: như cart-voucher · $context: cart | mini_cart.
+    $voucher: như cart-voucher · $context: cart (vani-base; theme con có thể dùng `mini_cart`).
 --}}
 <div class="space-y-4 overflow-y-auto p-4 text-sm">
     @if ($voucher === null || $voucher['can_add'])

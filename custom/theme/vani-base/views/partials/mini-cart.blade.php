@@ -2,8 +2,8 @@
     Nội dung giỏ mini (offcanvas, 0.3.93): server render rồi trả trong JSON (`html`) — CartController::payload(). Theme con
     override file này để đổi giao diện; nút dùng thuộc tính data-* để app.js bắt sự kiện:
       [data-cart-quantity][data-line][data-quantity]  đặt số lượng dòng · [data-cart-remove][data-line]  xoá dòng
-      form[data-cart-voucher-form]  áp/bỏ mã giảm giá
-    $cart: null | giỏ như Storefront API (CartPresenter::present) · $voucher: null | CartVoucher::preview.
+    Mã giảm giá chỉ nhập ở trang giỏ và checkout; giỏ mini chỉ hiện mức giảm của mã đã gắn ($discountSummary).
+    $cart: null | giỏ như Storefront API (CartPresenter::present) · $voucher: null | CartVoucher::preview (không dùng ở đây).
 --}}
 @if ($cart === null || $cart['lines'] === [])
     @include('theme::partials.empty-state', [
@@ -48,7 +48,6 @@
     </ul>
 
     <div class="space-y-3 border-t border-border bg-subtle p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-sm">
-        @include('theme::partials.cart-voucher', ['voucher' => $voucher, 'context' => 'mini_cart'])
         <dl class="space-y-1">
             <div class="flex justify-between"><dt>{{ __('theme::cart.subtotal_selected', ['count' => $cart['selected_count']]) }}</dt><dd>{{ $cart['selected_subtotal']['formatted'] }}</dd></div>
             @if (($discountSummary['discount']['amount'] ?? 0) > 0)
@@ -57,6 +56,7 @@
             @endif
         </dl>
         <p class="text-xs text-slate-500">{{ __('theme::cart.shipping_calculated_at_checkout') }}</p>
+        <p class="text-xs text-slate-500">{{ __('theme::cart.voucher_at_cart_checkout') }}</p>
         @if ($cart['checkout_ready'] && $cart['selected_count'] < $cart['item_count'])
             <p class="text-xs text-slate-500">{{ __('theme::cart.selection_hint') }}</p>
         @endif

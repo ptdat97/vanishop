@@ -15,6 +15,7 @@ return [
     'select_checkout' => 'Chọn để thanh toán',
     'selection_hint' => 'Chỉ sản phẩm đã chọn được thanh toán — đổi lựa chọn ở trang giỏ hàng.',
     'shipping_calculated_at_checkout' => 'Phí giao hàng tính ở bước thanh toán.',
+    'voucher_at_cart_checkout' => 'Mã giảm giá dùng ở trang giỏ hàng và bước thanh toán.',
     'subtotal_selected' => 'Tạm tính (:count sản phẩm đã chọn)',
     'subtotal_selected_colon' => 'Tạm tính (:count sản phẩm đã chọn):',
     'view_cart' => 'Xem giỏ hàng',

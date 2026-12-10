@@ -85,8 +85,9 @@ it('mã giảm giá ở giỏ: mã sai báo lý do; mã đúng hiện mức gi�
         ->assertJsonPath('voucher.rejection', null)
         ->assertJsonPath('message', 'Đã áp dụng mã GIAM10.')
         ->json();
-    // 0.5.196: giỏ mini một dòng gọn (chip mã) + popup riêng; giỏ mini không có ví mã của plugin.
-    expect($applied['html'])->toContain('data-voucher-chip="GIAM10"')->toContain('id="voucher-dialog-mini_cart"')->toContain('540.000 ₫');
+    // Giỏ mini vani-base không có ô/popup mã giảm giá (chỉ trang giỏ và checkout), vẫn hiện mức giảm và tổng tạm tính.
+    expect($applied['html'])->not->toContain('data-voucher-trigger')->not->toContain('voucher-dialog-mini_cart')->not->toContain('data-cart-voucher-form')
+        ->toContain('−60.000 ₫')->toContain('540.000 ₫')->toContain('Mã giảm giá dùng ở trang giỏ hàng và bước thanh toán.');
 
     $this->get('/gio-hang')->assertOk()->assertSee('data-voucher-chip="GIAM10"', false)->assertSee('data-vani-modal-open="voucher-dialog-cart"', false)->assertSee('540.000 ₫');
     $this->get('/thanh-toan')->assertOk()->assertSee('value="GIAM10"', false);

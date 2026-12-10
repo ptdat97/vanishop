@@ -15,6 +15,7 @@ return [
     'select_checkout' => 'Select for checkout',
     'selection_hint' => 'Only selected items are checked out — change your selection on the cart page.',
     'shipping_calculated_at_checkout' => 'Shipping is calculated at checkout.',
+    'voucher_at_cart_checkout' => 'Discount codes can be applied in the cart and at checkout.',
     'subtotal_selected' => 'Subtotal (:count selected items)',
     'subtotal_selected_colon' => 'Subtotal (:count selected items):',
     'view_cart' => 'View cart',
