@@ -83,14 +83,18 @@ final class RuleInspector
     }
 
     /**
-     * Thử luật trên đơn (số đơn) hoặc khách (SĐT). Không tạo lượt, không gửi tin, không ghi tag.
+     * Thử luật trên đơn (số đơn) hoặc khách (SĐT). Không tạo lượt, không gửi tin, không ghi tag. `$event`: giá trị event
+     * mà đơn có thật không mang — trạng thái mới của vận đơn (`shipment_to`), lý do huỷ (`reason`).
      *
+     * @param  array{shipment_to?: string|null, reason?: string|null}  $event
      * @param  array{trigger: string, conditions: list<array{type: string, value: mixed}>, actions: list<array{id: string, type: string, config: array<string, mixed>}>}  $rule
      * @return array{found: bool, subject: array{order_number: string|null, customer_id: int|null}, conditions: list<array{type: string, passed: bool, actual: string|null}>, passed: bool, steps: list<array{type: string, will_run: bool, note: string|null}>}
      */
-    public function dryRun(array $rule, string $lookup): array
+    public function dryRun(array $rule, string $lookup, array $event = []): array
     {
-        $subject = $this->subjectFor($rule['trigger'], trim($lookup));
+        $subject = $this->subjectFor($rule['trigger'], trim($lookup), array_filter(
+            ['shipment_to' => trim((string) ($event['shipment_to'] ?? '')), 'reason' => trim((string) ($event['reason'] ?? ''))],
+            fn (string $value): bool => $value !== ''));
         if ($subject === null) {
             return ['found' => false, 'subject' => ['order_number' => null, 'customer_id' => null], 'conditions' => [], 'passed' => false, 'steps' => []];
         }
@@ -112,7 +116,10 @@ final class RuleInspector
         ];
     }
 
-    private function subjectFor(string $trigger, string $lookup): ?RunSubject
+    /**
+     * @param  array<string, string>  $data
+     */
+    private function subjectFor(string $trigger, string $lookup, array $data): ?RunSubject
     {
         if ($lookup === '') {
             return null;
@@ -120,7 +127,7 @@ final class RuleInspector
         if (Triggers::provides($trigger, Triggers::ORDER)) {
             $order = $this->orders->findByNumber($lookup);
 
-            return $order === null ? null : new RunSubject($order->id, $order->customerId);
+            return $order === null ? null : new RunSubject($order->id, $order->customerId, data: $data);
         }
         $phone = $this->phones->normalize($lookup);
         $customerId = $phone === null ? null : $this->customers->idByPhone($phone);

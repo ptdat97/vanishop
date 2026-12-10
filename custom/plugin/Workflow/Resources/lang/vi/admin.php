@@ -59,6 +59,8 @@ return [
         'confirm_delete' => 'Xoá luật này và mọi lượt chạy của nó?',
         'dry_run' => 'Thử luật',
         'dry_run_help' => 'Xét điều kiện trên một đơn/khách có thật. Không chạy hành động, không ghi gì.',
+        'dry_shipment_to' => 'Trạng thái mới của vận đơn (giả lập)',
+        'dry_reason' => 'Lý do huỷ (giả lập)',
         'run_dry' => 'Thử',
         'not_found' => 'Không tìm thấy đơn/khách.',
         'true' => 'Đúng',

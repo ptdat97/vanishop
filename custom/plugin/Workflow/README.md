@@ -1,6 +1,6 @@
 # vani.workflow
 
-Tự động hoá theo sự kiện: luật **"Khi … · Nếu … · Thì …"** cho việc lặp lại, không cần dev ([đặc tả](../../../docs/05-plugin/specs/workflow.md)). Cần Core ≥ 0.5.200 (Extension API 1.94: bốn event `CustomerRegistered`, `OrderConfirmed`, `PaymentCaptured`, `ReturnRequested` mở cho plugin; `Promotion\Contracts\VoucherPromotions`).
+Tự động hoá theo sự kiện: luật **"Khi … · Nếu … · Thì …"** cho việc lặp lại, không cần dev ([đặc tả](../../../docs/05-plugin/specs/workflow.md)). Cần Core ≥ 0.5.200 (≥ 0.5.201 để nút "Sửa nội dung" mở sẵn loại tin; Extension API 1.94: bốn event `CustomerRegistered`, `OrderConfirmed`, `PaymentCaptured`, `ReturnRequested` mở cho plugin; `Promotion\Contracts\VoucherPromotions`).
 
 ## Quản trị
 
@@ -8,9 +8,9 @@ Admin → Marketing → **Tự động hoá** (quyền `workflow.view`, `workflo
 
 - **Danh sách luật**: tên, "Khi", số lần chạy 30 ngày, số lượt lỗi (bấm để lọc lượt chạy), số lượt đang chờ, bật/tắt. Luật trỏ tới dữ liệu đã xoá (nhóm, danh mục, thương hiệu, khuyến mãi) hiện cảnh báo; hai luật đang bật cùng chuyển nhóm cũng được cảnh báo. **Tạo từ mẫu**: 5 luật ở spec §1, trạng thái tắt; mẫu đã tạo thì không tạo lại.
 - **Form luật** (một trang): Khi (10 sự kiện) → Nếu (điều kiện có kiểu, chỉ AND, menu lọc theo sự kiện) → Thì (tối đa 5 bước, kéo để đổi thứ tự), giới hạn số lần, bật/tắt, khoá lạc quan. Luật tắt lưu được khi chưa chọn khuyến mãi/nhóm; bật thì phải đủ.
-- **Thử luật**: nhập số đơn (sự kiện về đơn) hoặc SĐT khách (sự kiện khách đăng ký) → từng điều kiện Đúng/Sai và các bước sẽ chạy. Không tạo lượt, không gửi tin, không ghi tag.
+- **Thử luật**: nhập số đơn (sự kiện về đơn) hoặc SĐT khách (sự kiện khách đăng ký) → từng điều kiện Đúng/Sai và các bước sẽ chạy. Sự kiện vận đơn / huỷ đơn chọn thêm trạng thái vận đơn mới / lý do huỷ giả lập (1.0.1). Không tạo lượt, không gửi tin, không ghi tag.
 - **Lượt chạy**: lọc theo luật, trạng thái, khoảng ngày, số đơn, SĐT khách; bấm dòng xem từng bước (thời điểm, kết quả, lý do, lỗi đã lược SĐT/email); **Chạy lại** lượt lỗi (tiếp từ bước lỗi), **Huỷ** lượt đang chờ — có thao tác hàng loạt.
-- **Mẫu tin**: mỗi bước "Gửi tin" là một loại tin của Core, mã `vani_workflow_<ULID của bước>` (mã loại tin của Core chỉ nhận `[a-z0-9_]`, nên không dùng dấu chấm như spec §7.4 ghi). Soạn ở Admin → Thông báo → Mẫu tin; biến `customer_name`, `order_number`, `order_total`, `order_url`, `voucher_code`, `voucher_expires_at`. Chưa soạn thì gửi mẫu email mặc định.
+- **Mẫu tin**: mỗi bước "Gửi tin" là một loại tin của Core, mã `vani_workflow_<ULID của bước>` (mã loại tin của Core chỉ nhận `[a-z0-9_]`, nên không dùng dấu chấm như spec §7.4 ghi). Nút **Sửa nội dung** mở Admin → Thông báo → Mẫu tin với `?type=` (Core ≥ 0.5.201): mẫu đã có thì mở để sửa, chưa có thì form tạo mới điền sẵn mẫu mặc định; biến `customer_name`, `order_number`, `order_total`, `order_url`, `voucher_code`, `voucher_expires_at`. Chưa soạn thì gửi mẫu email mặc định.
 
 ## Sự kiện, điều kiện, hành động
 
@@ -31,7 +31,7 @@ Admin → Marketing → **Tự động hoá** (quyền `workflow.view`, `workflo
 
 ## Vận hành
 
-Thêm `low` vào cuối danh sách hàng đợi của worker: `--queue=notifications,fulfillment,default,catalog-sync,low` ([production](../../../docs/18-operations/production.md)).
+Job chạy trên hàng đợi `low` (cuối danh sách ưu tiên): đã có trong `config/horizon.php`, `docker/supervisord.conf` và mẫu supervisor ở [production §6](../../../docs/18-operations/production.md) từ Core 0.5.201. Máy chủ cấu hình worker riêng thì thêm `low` vào cuối `--queue=`.
 
 ## Dữ liệu
 
@@ -41,5 +41,3 @@ Thêm `low` vào cuối danh sách hàng đợi của worker: `--queue=notificat
 
 - Không rẽ nhánh, không OR (tạo hai luật), không đổi trạng thái/huỷ đơn, không webhook (spec §1).
 - Luật theo lịch (sinh nhật, khách lâu không mua) để bản 1.1 (D6).
-- Nút "Sửa nội dung" mở màn Mẫu tin của Core; màn đó chưa nhận tham số chọn sẵn loại tin.
-- Thử luật với sự kiện vận đơn không có trạng thái vận đơn của event → điều kiện "trạng thái mới của vận đơn" luôn Sai.

@@ -127,6 +127,8 @@ async function destroy(): Promise<void> {
 }
 
 const dryLookup = ref('');
+/** Giá trị event mà đơn có thật không mang: trạng thái mới của vận đơn, lý do huỷ. */
+const dryEvent = ref<{ shipment_to: string; reason: string }>({ shipment_to: 'returned', reason: '' });
 const dryResult = ref<DryRun | null>(null);
 const dryError = ref<string | null>(null);
 const dryRunning = ref(false);
@@ -134,7 +136,7 @@ async function dryRun(): Promise<void> {
     dryRunning.value = true;
     dryError.value = null;
     try {
-        const { data } = await postJson<{ data: DryRun }>(props.urls.dry_run, { ...form.data(), lookup: dryLookup.value });
+        const { data } = await postJson<{ data: DryRun }>(props.urls.dry_run, { ...form.data(), lookup: dryLookup.value, event: dryEvent.value });
         dryResult.value = data;
     } catch (error) {
         dryResult.value = null;
@@ -206,7 +208,7 @@ async function dryRun(): Promise<void> {
                                     <Select v-model="step.config.category as string" :options="[{ value: 'transactional', label: t('vani-workflow::admin.form.transactional') }, { value: 'marketing', label: t('vani-workflow::admin.form.marketing') }]" />
                                 </FormField>
                                 <div class="text-xs text-slate-500">
-                                    <a v-if="step.notification_type" :href="urls.templates" :class="secondaryButton" class="mb-2 inline-flex" target="_blank" rel="noopener">{{ t('vani-workflow::admin.form.edit_content') }}</a>
+                                    <a v-if="step.notification_type" :href="`${urls.templates}?type=${step.notification_type}`" :class="secondaryButton" class="mb-2 inline-flex" target="_blank" rel="noopener">{{ t('vani-workflow::admin.form.edit_content') }}</a>
                                     <p v-else>{{ t('vani-workflow::admin.form.save_first') }}</p>
                                     <p>{{ t('vani-workflow::admin.form.variables') }} <code v-for="variable in catalog.variables" :key="variable" class="mr-1">{{ `\{\{ ${variable} \}\}` }}</code></p>
                                 </div>
@@ -263,6 +265,12 @@ async function dryRun(): Promise<void> {
                         <input v-model="dryLookup" :class="inputClass" :placeholder="trigger.lookup" :aria-label="trigger.lookup" />
                         <button type="button" :class="secondaryButton" :disabled="dryRunning || !dryLookup" @click="dryRun">{{ t('vani-workflow::admin.form.run_dry') }}</button>
                     </div>
+                    <FormField v-if="form.trigger === 'shipment_status_changed'" :label="t('vani-workflow::admin.form.dry_shipment_to')">
+                        <Select v-model="dryEvent.shipment_to" :options="catalog.shipment_statuses" />
+                    </FormField>
+                    <FormField v-if="form.trigger === 'order_cancelled'" :label="t('vani-workflow::admin.form.dry_reason')">
+                        <input v-model="dryEvent.reason" :class="inputClass" maxlength="190" />
+                    </FormField>
                     <p v-if="dryError" class="text-sm text-red-600">{{ dryError }}</p>
                     <div v-if="dryResult" class="space-y-2 text-sm" data-workflow-dry-result>
                         <p v-if="!dryResult.found" class="text-amber-700">{{ t('vani-workflow::admin.form.not_found') }}</p>

@@ -8,7 +8,7 @@
         "vi": "Luật \"Khi … · Nếu … · Thì …\" cho việc lặp lại: phát mã chào mừng, gắn tag, chuyển nhóm khách, ghi chú, gửi tin sau N ngày. Không cần dev; có luật mẫu, thử luật trên đơn/khách thật trước khi bật.",
         "en": "\"When … · If … · Then …\" rules for repetitive work: welcome vouchers, customer tags and groups, notes, follow-up messages after N days. No code; ships with rule templates and a dry run on a real order or customer."
     },
-    "version": "1.0.0",
+    "version": "1.0.1",
     "kind": "feature",
     "provider": "Plugin\\Workflow\\WorkflowServiceProvider",
     "requires": {

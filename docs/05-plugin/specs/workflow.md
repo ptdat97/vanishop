@@ -171,7 +171,7 @@ Thêm vào đó:
 - Mỗi bước "Gửi tin" là một loại tin được khai báo qua `NotificationCatalog::define`. Mã loại `vani_workflow_<ulid của bước>` (ổn định, không đổi khi sắp xếp lại bước). Khi làm: màn Mẫu tin của Core chỉ nhận mã `[a-z0-9_]` (như `cart_abandoned`), nên dùng gạch dưới thay dấu chấm.
 - Biến mẫu: tên khách, số đơn, tổng đơn, link đơn, `voucher_code`, `voucher_expires_at`.
 - Nội dung soạn ở màn mẫu thông báo của Core. Plugin không có trình soạn riêng.
-- Khi làm code cần **kiểm chứng**: `define` gọi lúc boot từ danh sách luật đã cache có đủ cho màn mẫu và hàng đợi gửi tin không. Nếu thiếu thì là chỗ thiếu điểm mở rộng: dừng lại và đề xuất theo §10a, không vòng qua. **Đã kiểm (2026-12-10): đủ** — màn Mẫu tin đọc `NotificationCatalog::types()` mỗi request; `Notifier` render nội dung lúc xếp hàng nên job gửi tin không cần danh mục (test `WorkflowPluginTest`).
+- Khi làm code cần **kiểm chứng**: `define` gọi lúc boot từ danh sách luật đã cache có đủ cho màn mẫu và hàng đợi gửi tin không. Nếu thiếu thì là chỗ thiếu điểm mở rộng: dừng lại và đề xuất theo §10a, không vòng qua. **Đã kiểm (2026-12-10): đủ** — màn Mẫu tin đọc `NotificationCatalog::types()` mỗi request; `Notifier` render nội dung lúc xếp hàng nên job gửi tin không cần danh mục (test `WorkflowPluginTest`). Nút "Sửa nội dung" mở màn Mẫu tin với `?type=` (Core 0.5.201) để chọn sẵn loại tin.
 
 ## 8. Sửa Core (Owner duyệt 2026-12-10 — làm khi bắt đầu plugin, commit riêng, trước plugin)
 

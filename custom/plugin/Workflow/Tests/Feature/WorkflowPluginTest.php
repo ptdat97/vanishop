@@ -278,6 +278,22 @@ it('6. "Thử luật" không ghi gì: không lượt chạy, không tin, không 
         ->and([WorkflowRun::query()->count(), DB::table('notification_logs')->count(), DB::table('customer_tags')->count(), DB::table('order_events')->count()])->toBe($before);
 });
 
+it('Thử luật với sự kiện vận đơn: trạng thái vận đơn mới giả lập được đưa vào điều kiện', function () {
+    $order = W::placeOrder($this, $this->s->id, '0912345702');
+    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'workflow.view'])->create(), 'staff');
+    $rule = ['name' => 'Hoàn', 'trigger' => 'shipment_status_changed', 'run_limit' => 'per_subject',
+        'conditions' => [['type' => 'shipment_status_in', 'value' => ['returned']]], 'actions' => [['type' => 'tag', 'config' => ['tag' => 'bom-hang']]]];
+
+    $returned = $this->postJson('/admin/plugins/vani-workflow/dry-run', [...$rule, 'lookup' => $order->number, 'event' => ['shipment_to' => 'returned']])->assertOk();
+    $delivered = $this->postJson('/admin/plugins/vani-workflow/dry-run', [...$rule, 'lookup' => $order->number, 'event' => ['shipment_to' => 'delivered']])->assertOk();
+
+    expect($returned->json('data.passed'))->toBeTrue()
+        ->and($returned->json('data.steps.0.will_run'))->toBeTrue()
+        ->and($delivered->json('data.passed'))->toBeFalse()
+        ->and($delivered->json('data.conditions.1.actual'))->toBe('delivered')
+        ->and(WorkflowRun::query()->count())->toBe(0);
+});
+
 it('7. tắt luật huỷ lượt đang chờ; bật lại plugin sau 2 ngày thì lượt quá hạn chuyển "Hết hạn"', function () {
     $waitThenNote = [['type' => 'wait', 'config' => ['hours' => 1]], ['type' => 'order_note', 'config' => ['note' => 'Muộn']]];
     $disabled = W::rule('order_delivered', $waitThenNote, name: 'Sẽ tắt');

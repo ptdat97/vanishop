@@ -59,6 +59,8 @@ return [
         'confirm_delete' => 'Delete this rule and all its runs?',
         'dry_run' => 'Dry run',
         'dry_run_help' => 'Check the conditions on a real order or customer. No actions run, nothing is saved.',
+        'dry_shipment_to' => 'New shipment status (simulated)',
+        'dry_reason' => 'Cancellation reason (simulated)',
         'run_dry' => 'Try',
         'not_found' => 'Order/customer not found.',
         'true' => 'True',

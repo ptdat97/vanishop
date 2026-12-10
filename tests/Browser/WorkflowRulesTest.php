@@ -4,6 +4,7 @@ use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Application\Plugins\PluginActivation;
 use Modules\Extension\Application\Plugins\PluginManager;
+use Plugin\Workflow\Domain\Steps;
 use Plugin\Workflow\Persistence\WorkflowRule;
 use Plugin\Workflow\Tests\Feature\WorkflowTestHelpers as W;
 use Plugin\Workflow\WorkflowServiceProvider;
@@ -42,6 +43,14 @@ it('vani.workflow: tạo luật mẫu, mở form, thử luật trên đơn thậ
         ->waitForText('Đã lưu luật.')
         ->assertNoJavaScriptErrors();
     expect($rule->refresh()->name)->toBe('COD lớn');
+
+    // "Sửa nội dung" của bước Gửi tin: màn Mẫu tin của Core mở sẵn form với mẫu mặc định của loại tin.
+    $welcome = WorkflowRule::query()->where('template', 'welcome_voucher')->sole();
+    $this->actingAs(T::staff(['admin.access', 'workflow.view', 'workflow.manage', 'notifications.view', 'notifications.manage']), 'staff');
+    $page->navigate('/admin/notifications/templates?type='.Steps::notificationType($welcome->actions[1]['id']))
+        ->assertVisible('[data-template-form]')
+        ->assertValue('[data-template-form] textarea >> nth=0', __('vani-workflow::texts.default_body'))
+        ->assertNoJavaScriptErrors();
 
     $page->navigate('/admin/plugins/vani-workflow/create')->assertSee('Luật mới')->assertNoJavaScriptErrors();
     $page->navigate('/admin/plugins/vani-workflow/runs')->assertSee('Lượt chạy tự động hoá')->assertNoJavaScriptErrors();

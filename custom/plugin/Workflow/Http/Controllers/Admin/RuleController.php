@@ -125,9 +125,14 @@ final class RuleController
     public function dryRun(Request $request): JsonResponse
     {
         Gate::authorize('workflow.view');
-        $lookup = (string) $request->validate(['lookup' => ['required', 'string', 'max:40']])['lookup'];
-        $rule = $this->rules->validated([...$request->except('lookup'), 'active' => false]);
-        $result = $this->inspector->dryRun($rule, $lookup);
+        $input = $request->validate([
+            'lookup' => ['required', 'string', 'max:40'],
+            'event' => ['nullable', 'array'],
+            'event.shipment_to' => ['nullable', 'string', 'max:40'],
+            'event.reason' => ['nullable', 'string', 'max:190'],
+        ]);
+        $rule = $this->rules->validated([...$request->except(['lookup', 'event']), 'active' => false]);
+        $result = $this->inspector->dryRun($rule, (string) $input['lookup'], $input['event'] ?? []);
 
         return response()->json(['data' => [
             ...$result,
