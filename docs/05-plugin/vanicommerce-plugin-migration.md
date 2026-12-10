@@ -87,7 +87,7 @@ Mỗi plugin là một lát độc lập; không gộp nhiều plugin vào một
 | M3 | BuyXGetY | `vani.promotion-advanced` | Action tặng sản phẩm (dòng quà 0đ) trong engine Promotion |
 | M3 | OutfitBundle | `vani.product-bundle` + gắn sản phẩm lên ảnh `vani.lookbook` | Như BuyXGetY (giảm theo combo), giữ hàng cả bộ |
 | M3 | PreOrder | `vani.pre-order` | **Quyết định thiết kế**: đặt trước không được phá bất biến "không bán vượt ATS" (R6) — cần chiều tồn "đặt trước" riêng hoặc đơn chưa giữ hàng |
-| M3 | Workflow | `vani.workflow` 1.0 ([spec](specs/workflow.md) — Implemented 2026-12-10) | Core C1, C2 đã làm ở 0.5.200 |
+| M3 | Workflow | `vani.workflow` 1.1.0 ([spec](specs/workflow.md) — Implemented 2026-12-10) | Core C1, C2 đã làm ở 0.5.200 |
 | M3 | MarketingAutomation | `vani.marketing-automation` (dựng trên `vani.workflow`) | Consent marketing (Core có), phân khúc khách (0.3.35), `vani.workflow` |
 
 ### D. Chờ quyết định của Owner (5)
