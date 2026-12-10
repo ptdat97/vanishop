@@ -44,18 +44,10 @@ final class FeeStage implements TotalsCalculator
             }
             $source = $this->extensions->ownerOf($provider) ?? 'core';
             $provided = $this->extensions->call($provider, fn (): array => $provider->fees($context), [], 'checkout.fees');
-            foreach (is_array($provided) ? $provided : [] as $fee) {
-                $problem = match (true) {
-                    ! $fee instanceof Fee => 'not_a_fee',
-                    $fee->amount->currency->code !== $context->currencyCode => 'currency',
-                    $fee->amount->amount <= 0 => 'amount',
-                    $fee->lineKey !== null && ! isset($lineKeys[$fee->lineKey]) => 'line',
-                    trim($fee->code) === '' || trim($fee->label) === '' => 'code',
-                    isset($seen[$source][$fee->lineKey ?? 0][$fee->code]) => 'duplicate',
-                    default => null,
-                };
+            foreach ($provided as $fee) {
+                $problem = self::problem($fee, $context->currencyCode, $lineKeys, $seen[$source] ?? []);
                 if ($problem !== null) {
-                    Log::warning('Totals fees: bỏ phí không hợp lệ.', ['plugin' => $source, 'problem' => $problem, 'code' => $fee instanceof Fee ? $fee->code : null]);
+                    Log::warning('Totals fees: bỏ phí không hợp lệ.', ['plugin' => $source, 'problem' => $problem, 'code' => $problem === 'not_a_fee' ? null : $fee->code]);
 
                     continue;
                 }
@@ -65,5 +57,24 @@ final class FeeStage implements TotalsCalculator
         }
 
         return $context->withFees($fees);
+    }
+
+    /**
+     * Phí plugin trả là dữ liệu không tin cậy: PHP chỉ kiểm kiểu `array` của `fees()`, không kiểm từng phần tử.
+     *
+     * @param  array<int, int>  $lineKeys  khoá dòng của giỏ (giá trị không dùng)
+     * @param  array<int, array<string, true>>  $seen  phí đã nhận của cùng plugin, theo dòng rồi mã
+     */
+    private static function problem(mixed $fee, string $currencyCode, array $lineKeys, array $seen): ?string
+    {
+        return match (true) {
+            ! $fee instanceof Fee => 'not_a_fee',
+            $fee->amount->currency->code !== $currencyCode => 'currency',
+            $fee->amount->amount <= 0 => 'amount',
+            $fee->lineKey !== null && ! isset($lineKeys[$fee->lineKey]) => 'line',
+            trim($fee->code) === '' || trim($fee->label) === '' => 'code',
+            isset($seen[$fee->lineKey ?? 0][$fee->code]) => 'duplicate',
+            default => null,
+        };
     }
 }

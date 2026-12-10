@@ -53,21 +53,19 @@ final class TaxStage implements TotalsCalculator
         }
 
         $orderFees = array_filter($context->fees, fn (Fee $fee): bool => $fee->lineKey === null);
-        $virtualRates = [];
+        $virtualTaxes = [];
         if ($orderFees !== []) {
             $virtual = [];
             foreach ($orderFees as $index => $fee) {
                 $virtual[] = new TotalsLine(key: -1 - $index, variantId: 0, brandId: null, productId: 0, sku: '', name: $fee->label, variantOptions: [], imageUrl: null,
                     quantity: 1, unitPrice: $fee->amount, compareAt: null, subtotal: $fee->amount, discount: $context->money(0));
             }
-            foreach ($this->tax->calculate($context->withLines($virtual)) as $key => $tax) {
-                $virtualRates[$key] = (int) ($tax['rate_bp'] ?? 0);
-            }
+            $virtualTaxes = $this->tax->calculate($context->withLines($virtual));
         }
 
         $fees = [];
         foreach ($context->fees as $index => $fee) {
-            $rate = $fee->lineKey !== null ? ($rates[$fee->lineKey] ?? 0) : ($virtualRates[-1 - $index] ?? 0);
+            $rate = $fee->lineKey !== null ? ($rates[$fee->lineKey] ?? 0) : ($virtualTaxes[-1 - $index]['rate_bp'] ?? 0);
             $fees[] = $fee->withTax($rate, $fee->amount->includedTax($rate));
         }
 

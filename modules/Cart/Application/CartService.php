@@ -309,7 +309,11 @@ final class CartService implements CartLineRemover, CartLineUpdater, Carts
 
     public function markConverted(CartKey $key, string $orderPublicId): void
     {
-        $cart = $this->find($key);
+        $this->convert($this->find($key), $orderPublicId);
+    }
+
+    private function convert(Cart $cart, string $orderPublicId): void
+    {
         $this->readOnly->forget(self::MEMO);
         $cart->update([
             'status' => CartStatus::Converted,
@@ -325,7 +329,7 @@ final class CartService implements CartLineRemover, CartLineUpdater, Carts
         $cart = $this->find($key);
         CartLine::query()->where('cart_id', $cart->id)->whereKey($lineIds)->delete();
         if (! CartLine::query()->where('cart_id', $cart->id)->exists()) {
-            $this->markConverted($key, $orderPublicId);
+            $this->convert($cart, $orderPublicId);
 
             return;
         }

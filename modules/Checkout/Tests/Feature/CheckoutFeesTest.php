@@ -40,6 +40,8 @@ final class TestEngravingFees implements FeeProvider
             $fees[] = new Fee('ghost', 'Dòng không có', $context->money(1_000), lineKey: 999);
             $fees[] = new Fee('usd', 'Khác tiền tệ', Money::of(100, 'USD'));
             $fees[] = new Fee('engraving', 'Trùng mã', $context->money(5_000), lineKey: $line->key);
+            // Plugin trả phần tử không phải Fee (vi phạm PHPDoc nhưng PHP không chặn): bị bỏ, không làm hỏng checkout.
+            $fees[] = 'not-a-fee';
         }
 
         return $fees;

@@ -45,14 +45,16 @@ final class CustomerService implements Customers
     {
         $e164 = Phones::fromString($phone)->e164;
         $email = $email === null ? '' : mb_strtolower(trim($email));
-        if ($email !== '' && $this->activeByPhone($e164) === null) {
+        $existing = $this->activeByPhone($e164);
+        if ($email !== '' && $existing === null) {
             $account = Customer::query()->where('email_normalized', $email)->whereNotNull('registered_at')->whereNotNull('email_verified_at')->first();
             if ($account !== null) {
                 return $account->id;
             }
         }
 
-        $customer = $this->findOrCreateByPhone($e164, $fullName);
+        // Đã tra theo SĐT ở trên: chỉ tạo khi chưa có (không tra lại).
+        $customer = $existing ?? $this->createByPhone($e164, $fullName);
 
         $changes = [];
         if (($customer->full_name ?? '') === '' && trim($fullName) !== '') {
@@ -73,11 +75,19 @@ final class CustomerService implements Customers
      */
     public function findOrCreateByPhone(string $e164, ?string $fullName = null): Customer
     {
-        $existing = $this->activeByPhone($e164);
-        if ($existing !== null) {
-            return $existing;
-        }
+        return $this->activeByPhone($e164) ?? $this->createByPhone($e164, $fullName);
+    }
 
+    public function activeByPhone(string $e164): ?Customer
+    {
+        return Customer::query()->where('phone_active', $e164)->first();
+    }
+
+    /**
+     * Tạo profile ẩn cho SĐT chưa có khách đang hoạt động; request song song vừa tạo trước → trả khách đó.
+     */
+    private function createByPhone(string $e164, ?string $fullName): Customer
+    {
         try {
             // Savepoint riêng: lỗi trùng khoá không làm hỏng transaction bên ngoài. Gọi ngoài transaction (checkout):
             // tự thử lại khi deadlock do nhiều request cùng chèn một SĐT.
@@ -90,11 +100,6 @@ final class CustomerService implements Customers
         } catch (UniqueConstraintViolationException) {
             return $this->activeByPhone($e164) ?? throw CustomerRejected::notFound();
         }
-    }
-
-    public function activeByPhone(string $e164): ?Customer
-    {
-        return Customer::query()->where('phone_active', $e164)->first();
     }
 
     public function emailInUse(string $email, ?int $exceptId = null): bool

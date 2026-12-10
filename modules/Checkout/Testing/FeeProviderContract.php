@@ -32,9 +32,10 @@ final class FeeProviderContract
                 $fees = $provider()->fees($input);
                 $lineKeys = array_map(fn (TotalsLine $line): int => $line->key, $input->lines);
 
-                expect($fees)->toBeArray()->each->toBeInstanceOf(Fee::class);
+                expect($fees)->toBeArray();
                 $seen = [];
                 foreach ($fees as $fee) {
+                    expect($fee)->toBeInstanceOf(Fee::class);
                     $slot = ($fee->lineKey ?? 0).':'.$fee->code;
                     expect($fee->code)->toMatch('/^[a-z][a-z0-9_.]*$/')
                         ->and(trim($fee->label))->not->toBe('')
