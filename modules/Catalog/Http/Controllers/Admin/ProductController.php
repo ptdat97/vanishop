@@ -392,7 +392,11 @@ final class ProductController
     {
         Gate::authorize('catalog.manage');
 
-        return $this->form($product->load(['translations', 'categories:id', 'attributeValues', 'options.type', 'optionValues', 'variants.gallery.media', 'commonImages', ...VariantOptions::relations('variants.'), 'videos']), $tree);
+        $product->load(['translations', 'categories:id', 'attributeValues', 'options.type', 'optionValues', 'variants.gallery.media', 'commonImages', 'variants.optionValues.type.translations', 'variants.optionValues.translations', 'videos']);
+        // SKU thuộc chính sản phẩm đang sửa (đã nạp trục và vị trí giá trị): gắn lại, không nạp lại sản phẩm cho SKU.
+        $product->variants->each(fn (Variant $variant): Variant => $variant->setRelation('product', $product));
+
+        return $this->form($product, $tree);
     }
 
     public function update(Product $product, ProductRequest $request, ProductService $products, AdminScreen $screen, VariantMatrix $matrix): RedirectResponse
