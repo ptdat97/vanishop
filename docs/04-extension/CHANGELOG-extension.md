@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.200 — 2026-12-10 · Extension API 1.94.0
+
+Hai thay đổi Core cho plugin `vani.workflow` (tự động hoá theo sự kiện) — [spec §8](../05-plugin/specs/workflow.md#8-sửa-core-owner-duyệt-2026-12-10--làm-khi-bắt-đầu-plugin-commit-riêng-trước-plugin), Owner duyệt 2026-12-10. Chỉ thêm.
+
+- **C1 — bốn event mở cho plugin** (`#[PluginApi]`, thuộc tính không đổi): `Customer\Events\CustomerRegistered`, `Ordering\Events\OrderConfirmed`, `Payment\Events\PaymentCaptured`, `Returns\Events\ReturnRequested`. Plugin nghe qua `onEvent()` (vd. mã chào mừng khi khách đăng ký, cộng điểm khi đã thanh toán).
+- **C2 — mới `Promotion\Contracts\VoucherPromotions`** (`#[PluginApi]`, chỉ đọc): `available(int $now)` — khuyến mãi cần mã đang bật, chưa kết thúc (kể cả chưa bắt đầu), mới nhất trước; `find(int $promotionId, int $now)` — mọi trạng thái, không cần mã/không tồn tại → null. Dữ liệu `Promotion\Contracts\Data\VoucherPromotion` (`id`, `name`, `status`, `startsAt`, `endsAt`, `running`, `usable`, `managedBy`). Phát mã vẫn qua `Vouchers`.
+
+Storefront API không đổi. **Plugin cần cập nhật:** không.
+
 ## 0.5.199 — 2026-12-10 · Extension API 1.93.0
 
 Decision trace — phần còn lại của 0.5.198 (Owner duyệt 2026-12-10): khách chưa thấy giải thích, khuyến mãi tự động bị kẹp về 0 không để lại dấu vết, số "đề xuất trước trần" không tính lại khi huỷ một phần.

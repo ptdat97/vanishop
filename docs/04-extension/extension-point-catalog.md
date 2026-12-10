@@ -84,6 +84,7 @@ Extension contract không có abstract base: mở rộng bằng field tuỳ ch�
 | `PromotionEngine` | Đánh giá khuyến mãi, ghi nhận/hoàn lượt. **Implemented** | Promotion |
 | `ManagedPromotions` | Plugin đồng bộ nội dung của mình thành khuyến mãi của Core (`sync`/`remove`/`ids` theo plugin + khoá): dùng chung lịch, ngân sách, lượt dùng, báo cáo; Admin Khuyến mãi chỉ xem, có liên kết sang màn hình plugin. **Implemented** (tham chiếu `vani.bundles`) | Promotion |
 | `Vouchers` | Tạo/đọc voucher của khuyến mãi: mã cụ thể, sinh hàng loạt, mã riêng gán khách (`customerId`), theo khách, bật/tắt, gỡ. **Implemented** (0.5.109) | Promotion |
+| `VoucherPromotions` | Chỉ đọc: khuyến mãi **cần mã** đang bật, chưa kết thúc (`available`), hoặc theo id mọi trạng thái (`find`) — để nhân viên chọn khuyến mãi ở màn hình plugin (phát mã tự động, đổi điểm lấy mã). Gồm khuyến mãi do plugin quản lý (`managedBy`). **Implemented** (0.5.200, tham chiếu `vani.workflow`) | Promotion |
 | `VoucherPreview` | Tính thử từng mã một mình trên giỏ (giảm của mã, tổng giảm, lý do từ chối) — ví voucher, chọn mã tốt nhất; không đổi mã của giỏ. **Implemented** (0.5.109) | Checkout |
 | `CategoryDirectory` | Danh mục của product kèm danh mục cha (`idsForProducts`). **Implemented** (0.5.110) | Catalog |
 | `CustomerDirectory` | Tìm khách đang hoạt động, thông tin ngắn theo id, id khách theo nhóm/tag theo lô. **Implemented** (0.5.110) | Customer |
@@ -126,12 +127,12 @@ Dispatch **sau commit**. Payload là DTO bất biến trong `Modules\<Ctx>\Event
 | Catalog | `ProductCreated`, `ProductUpdated`, `ProductArchived`, `VariantCreated` (**Implemented**, `Modules\Catalog\Events`, sau commit); `ProductViewed` (lượt xem đã lọc trùng, phát ngoài transaction trong request beacon — listener phải nhẹ; công khai cho plugin từ 0.5.183, tham chiếu `vani.product-views`) |
 | Pricing | `PriceChanged` (**Implemented**) |
 | Inventory | `StockReserved`, `StockReleased`, `StockCommitted`, `StockAdjusted`, `AvailabilityChanged` (**Implemented**) |
-| Customer | `CustomerRegistered`, `CustomerMerged`, `ConsentChanged` |
+| Customer | `CustomerRegistered`, `CustomerMerged`, `ConsentChanged`. Plugin dùng được: `CustomerRegistered` (0.5.200), `CustomerMerged`, `CustomerAnonymized` |
 | Cart | `CartUpdated`, `CartAbandoned` (**Implemented**; `CartAbandoned` từ 0.3.3, giỏ của khách không hoạt động quá ngưỡng) |
-| Ordering | `OrderPlaced`, `OrderConfirmed`, `OrderCancelled`, `OrderCompleted` (**Implemented**; `OrderCompleted` từ 0.3.1, khi hết hạn đổi trả sau giao), `OrderLinesCancelled`, `OrderDelivered` (0.5.186: đơn giao hết — `fulfillment_status` → `delivered`), `OrderStatusOverridden` (0.3.99: đổi trạng thái ngoài trình tự). Plugin dùng được (`#[PluginApi]`): `OrderPlaced`, `OrderCompleted`, `OrderCancelled`, `OrderLinesCancelled`, `OrderDelivered` |
-| Payment | `PaymentCaptured`, `PaymentFailed`, `RefundCreated`, `RefundCompleted`, `PaymentAuthorized` (**Implemented**; `PaymentAuthorized` từ 0.3.5 — cổng `CapturesLater`) |
+| Ordering | `OrderPlaced`, `OrderConfirmed`, `OrderCancelled`, `OrderCompleted` (**Implemented**; `OrderCompleted` từ 0.3.1, khi hết hạn đổi trả sau giao), `OrderLinesCancelled`, `OrderDelivered` (0.5.186: đơn giao hết — `fulfillment_status` → `delivered`), `OrderStatusOverridden` (0.3.99: đổi trạng thái ngoài trình tự). Plugin dùng được (`#[PluginApi]`): `OrderPlaced`, `OrderConfirmed` (0.5.200), `OrderCompleted`, `OrderCancelled`, `OrderLinesCancelled`, `OrderDelivered` |
+| Payment | `PaymentCaptured`, `PaymentFailed`, `RefundCreated`, `RefundCompleted`, `PaymentAuthorized` (**Implemented**; `PaymentAuthorized` từ 0.3.5 — cổng `CapturesLater`). Plugin dùng được: `PaymentCaptured` (0.5.200) |
 | Fulfillment | `ShipmentCreated`, `ShipmentStatusChanged` (**Implemented**; giao thành công = `ShipmentStatusChanged` với `to = delivered`) |
-| Returns | `ReturnRequested`, `ReturnResolved` (**Implemented**; `ReturnResolved` mở cho plugin và mang `lines` từ 0.5.186) |
+| Returns | `ReturnRequested`, `ReturnResolved` (**Implemented**; `ReturnResolved` mở cho plugin và mang `lines` từ 0.5.186; `ReturnRequested` mở cho plugin từ 0.5.200) |
 | Integration | `IntegrationMessageFailed`, `IntegrationMessageDead` |
 | Extension | `PluginEnabled`, `PluginDisabled` |
 | Tenancy | `SettingChanged` (**Implemented**, 0.5.29 — `Settings::set`/`forget`; giá trị cấu hình `secret` không đi kèm event) |

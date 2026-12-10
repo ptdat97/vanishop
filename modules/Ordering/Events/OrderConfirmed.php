@@ -6,7 +6,9 @@ namespace Modules\Ordering\Events;
 
 use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 use Illuminate\Foundation\Events\Dispatchable;
+use Modules\Shared\Contracts\PluginApi;
 
+#[PluginApi]
 final readonly class OrderConfirmed implements ShouldDispatchAfterCommit
 {
     use Dispatchable;

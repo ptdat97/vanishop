@@ -39,6 +39,7 @@ Khuyến mãi, mã giảm giá, chiến dịch (khuyến mãi + bảng giá ch�
 | `ShippingPromotionAction` | interface | tag `vani.promotion.actions`, plugin |
 | `PromotionUnavailable` | class | plugin |
 | `Vouchers` | interface | plugin (0.5.109) |
+| `VoucherPromotions` | interface (chỉ đọc) | plugin (0.5.200) |
 
 ---
 

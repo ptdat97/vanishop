@@ -23,11 +23,13 @@ use Modules\Promotion\Application\Listeners\MergeCustomerPromotions;
 use Modules\Promotion\Application\ManagedPromotionService;
 use Modules\Promotion\Application\PromotionEvaluator;
 use Modules\Promotion\Application\PromotionRegistry;
+use Modules\Promotion\Application\VoucherPromotionDirectory;
 use Modules\Promotion\Application\VoucherService;
 use Modules\Promotion\Contracts\Campaigns;
 use Modules\Promotion\Contracts\ManagedPromotions;
 use Modules\Promotion\Contracts\PromotionEngine;
 use Modules\Promotion\Contracts\PromotionRule;
+use Modules\Promotion\Contracts\VoucherPromotions;
 use Modules\Promotion\Contracts\Vouchers;
 use Modules\Shared\Context\ReadOnlyRequest;
 use Modules\Shared\Support\ModuleServiceProvider;
@@ -48,6 +50,7 @@ final class PromotionServiceProvider extends ModuleServiceProvider
         $this->app->bind(Campaigns::class, CampaignService::class);
         $this->app->bind(ManagedPromotions::class, ManagedPromotionService::class);
         $this->app->bind(Vouchers::class, VoucherService::class);
+        $this->app->bind(VoucherPromotions::class, VoucherPromotionDirectory::class);
         $this->app->make(Extensions::class)->tag([
             PercentOffOrderAction::class, AmountOffOrderAction::class,
             PercentOffProductAction::class, AmountOffProductAction::class,

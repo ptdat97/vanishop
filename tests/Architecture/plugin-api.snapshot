@@ -1,4 +1,4 @@
-Extension API 1.93.0
+Extension API 1.94.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -266,6 +266,12 @@ class Modules\Customer\Events\CustomerAnonymized
   static broadcast(...$arguments)
 class Modules\Customer\Events\CustomerMerged
   __construct(int $sourceId, int $targetId, int $movedOrders)
+  static dispatch(...$arguments)
+  static dispatchIf($boolean, ...$arguments)
+  static dispatchUnless($boolean, ...$arguments)
+  static broadcast(...$arguments)
+class Modules\Customer\Events\CustomerRegistered
+  __construct(int $customerId, string $publicId, bool $claimedGuestProfile)
   static dispatch(...$arguments)
   static dispatchIf($boolean, ...$arguments)
   static dispatchUnless($boolean, ...$arguments)
@@ -736,6 +742,12 @@ class Modules\Ordering\Events\OrderCompleted
   static dispatchIf($boolean, ...$arguments)
   static dispatchUnless($boolean, ...$arguments)
   static broadcast(...$arguments)
+class Modules\Ordering\Events\OrderConfirmed
+  __construct(int $orderId, string $publicId, string $reason)
+  static dispatch(...$arguments)
+  static dispatchIf($boolean, ...$arguments)
+  static dispatchUnless($boolean, ...$arguments)
+  static broadcast(...$arguments)
 class Modules\Ordering\Events\OrderDelivered
   __construct(int $orderId, string $publicId, string $number, string $source)
   static dispatch(...$arguments)
@@ -889,6 +901,12 @@ interface Modules\Payment\Contracts\RefundsPayments
   refund(Modules\Payment\Contracts\Data\PaymentData $payment, Modules\Shared\Domain\Money\Money $amount, string $idempotencyKey): Modules\Payment\Contracts\Data\RefundResult
 interface Modules\Payment\Contracts\TracksRefunds
   refundStatus(Modules\Payment\Contracts\Data\PaymentData $payment, string $idempotencyKey, ?string $gatewayReference): Modules\Payment\Contracts\Data\RefundResult
+class Modules\Payment\Events\PaymentCaptured
+  __construct(int $paymentId, int $orderId, int $amount, string $gatewayCode, ?string $paymentPublicId = NULL)
+  static dispatch(...$arguments)
+  static dispatchIf($boolean, ...$arguments)
+  static dispatchUnless($boolean, ...$arguments)
+  static broadcast(...$arguments)
 interface Modules\Pricing\Contracts\BulkPriceMode [experimental]
   const TAG = 'vani.pricing.bulk_modes'
   code(): string
@@ -1023,6 +1041,8 @@ class Modules\Promotion\Contracts\Data\PromotionShipping
   __construct(string $method, Modules\Shared\Domain\Money\Money $fee)
 class Modules\Promotion\Contracts\Data\VoucherData
   __construct(int $id, int $promotionId, string $code, ?int $customerId, ?int $usageLimit, int $usedCount, ?int $expiresAt, bool $active)
+class Modules\Promotion\Contracts\Data\VoucherPromotion
+  __construct(int $id, string $name, string $status, ?int $startsAt, ?int $endsAt, bool $running, bool $usable, ?string $managedBy = NULL)
 class Modules\Promotion\Contracts\Data\VoucherRejection
   const TYPE_PRODUCT = 'product_discount'
   const TYPE_SHIPPING = 'shipping_discount'
@@ -1051,6 +1071,9 @@ interface Modules\Promotion\Contracts\PromotionRule
   evaluate(Modules\Promotion\Contracts\Data\PromotionContext $context, array $config, Modules\Promotion\Contracts\Data\Eligibility $candidates): Modules\Promotion\Contracts\Data\Eligibility
 interface Modules\Promotion\Contracts\ShippingPromotionAction
   applyToShipping(Modules\Promotion\Contracts\Data\PromotionContext $context, Modules\Shared\Domain\Money\Money $remainingFee, array $config): Modules\Shared\Domain\Money\Money
+interface Modules\Promotion\Contracts\VoucherPromotions
+  available(int $now): array
+  find(int $promotionId, int $now): ?Modules\Promotion\Contracts\Data\VoucherPromotion
 interface Modules\Promotion\Contracts\Vouchers
   create(int $promotionId, string $code, ?int $usageLimit = NULL, ?int $expiresAt = NULL, ?int $customerId = NULL): int
   generate(int $promotionId, string $prefix, int $count, ?int $usageLimit = NULL, ?int $expiresAt = NULL, ?int $customerId = NULL): array
@@ -1072,6 +1095,12 @@ interface Modules\Returns\Contracts\ReturnStatistics
   byVariant(DateTimeImmutable $from, DateTimeImmutable $to): array
   byReason(DateTimeImmutable $from, DateTimeImmutable $to): array
   byOrders(array $orderIds): array
+class Modules\Returns\Events\ReturnRequested
+  __construct(int $returnId, int $orderId, string $number, string $source, ?string $publicId = NULL)
+  static dispatch(...$arguments)
+  static dispatchIf($boolean, ...$arguments)
+  static dispatchUnless($boolean, ...$arguments)
+  static broadcast(...$arguments)
 class Modules\Returns\Events\ReturnResolved
   __construct(int $returnId, int $orderId, int $refundedAmount, ?string $publicId = NULL, ?string $number = NULL, ?int $replacementOrderId = NULL, array $lines = array (
 ))
