@@ -1,7 +1,7 @@
 # Rà soát và tối ưu Core thương mại
 
 - Ngày: 2026-12-10 · Yêu cầu: "rà soát lại dự án vanishop/ tiến hành improve, optimize lần lượt từng phần, tập trung từ core ecommerce trước"
-- Trạng thái: Xong (đợt 1, 2, 3 — storefront)
+- Trạng thái: Xong (đợt 1, 2, 3 — storefront, 4 — admin)
 
 ## Phân tích
 
@@ -50,6 +50,22 @@ model), SQL < 10%.
 | 10 | PHPStan tồn đọng: `ThemeSettings::fieldSchema` match thiếu nhánh — thêm `default` báo lỗi (không thu hẹp PHPDoc của `FieldDefinition` vì là `#[PluginApi]`) | `Storefront/Application/Theme/ThemeSettings` | test Theme | ✅ |
 | 11 | Thẻ sản phẩm còn lại (~44 ms / 24 thẻ × 20 SKU): hydrate `Variant` + gallery, nạp giá trị tuỳ chọn + bản dịch, `summary` | Catalog | — | ⬜ đợt sau nếu cần (đo trên dữ liệu thật trước) |
 | 12 | PDP khách đăng nhập khi tắt cache: 41 truy vấn (không trùng tham số) | Storefront | — | ⏸ mặc định cache `app` → HIT |
+
+## Đợt 4 — Admin
+
+Đo mọi trang GET của Admin Core (66 trang danh sách/form + trang chi tiết đơn, đổi trả, bảng giá) ở hai cỡ dữ liệu (2 và 12
+sản phẩm/đơn/khách; đơn 2 và 12 dòng): số truy vấn **không đổi** ở mọi trang, 1–34 truy vấn, 1–11 ms; Admin không dùng
+prop trì hoãn (đo một request là đủ). Truy vấn trùng còn lại đều nhỏ:
+
+| # | Việc | Trạng thái |
+|---|---|---|
+| 13 | Danh sách khách: nhóm khách đọc 2 lần trong controller → dùng lại | ✅ `Customer/Http/Controllers/Admin/CustomerController` |
+| 14 | PHPStan Core: 3 `array_values` thừa (mảng đã là list lúc chạy: spread vào `array_push`, spread khoá số, sau `usort`) | ✅ `Extension/Application/{Checkout/CheckoutFieldRegistry,Settings/SettingsAdmin,Storefront/AccountPageRegistry}`; PHPStan `modules/`: 0 lỗi |
+| 15 | `locations` đọc trên mọi trang Admin (menu Giao hàng chế độ `auto` của Fulfillment) và lặp ở trang kho (StockQueries + LocationRegistry, khác kiểu dữ liệu) | ⏸ không làm: cần contract mới hoặc cache, chỉ 1 truy vấn nhỏ |
+| 16 | Chi tiết đơn: `orders` 3 lần, `shipments` 2 lần — panel của Returns/Customer/Fulfillment tự đọc qua contract | ⏸ không làm: gộp cần đổi tham số hook panel |
+| 17 | Tạo đổi trả: `orders` 2 lần (controller + `ReturnService::returnable`, method public dùng chung với storefront) | ⏸ không làm: trang ít dùng, 1 truy vấn |
+| 18 | Bundle JS: thư viện nặng (`motion`, `swiper`, `photoswipe`, trình soạn thảo) đã tải theo nhu cầu; chunk dùng chung lớn nhất 184 kB | ⏸ phân tích sâu cần công cụ đo bundle (dependency mới — chờ duyệt) |
+| 19 | PHPStan plugin còn 8 lỗi (`EInvoice`, `TrackingPixels`) | ⬜ đợt plugin |
 
 ## Kiểm thử
 

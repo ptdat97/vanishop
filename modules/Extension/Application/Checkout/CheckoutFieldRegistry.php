@@ -55,7 +55,7 @@ final class CheckoutFieldRegistry
         }
         $this->check($pluginId, $fields);
 
-        return array_values($fields);
+        return $fields;
     }
 
     /**

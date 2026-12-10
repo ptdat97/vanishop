@@ -37,6 +37,6 @@ final class AccountPageRegistry implements AccountPages
         return array_map(fn (array $page): array => [
             'key' => "{$page['plugin']}:{$page['key']}", 'plugin' => $page['plugin'], 'page' => $page['key'],
             'label' => $page['label'], 'order' => $page['order'], 'url' => route($page['route']),
-        ], array_values($pages));
+        ], $pages);
     }
 }

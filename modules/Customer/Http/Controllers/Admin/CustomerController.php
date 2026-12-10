@@ -51,7 +51,8 @@ final class CustomerController
         $tag = is_string($request->query('tag')) && $request->query('tag') !== '' ? (string) $request->query('tag') : null;
         $sort = ListSort::fromRequest($request, ['full_name' => 'customers.full_name', 'created_at' => 'customers.created_at']);
         $page = $queries->search($q, $status, $perPage, ids: $screen->filterIds('customer', $extensionFilters), groupId: $group, tag: $tag, sort: $sort);
-        $groupNames = collect($segments->groups())->pluck('name', 'id');
+        $groups = $segments->groups();
+        $groupNames = collect($groups)->pluck('name', 'id');
 
         return Inertia::render('Customer::Customers/Index', [
             'baseUrl' => route('admin.customers.index'),
@@ -59,7 +60,7 @@ final class CustomerController
             'filters' => ['q' => $q, 'status' => $status, 'group' => $group, 'tag' => $tag],
             'sort' => $sort?->toArray(),
             'statuses' => array_column(CustomerStatus::cases(), 'value'),
-            'groups' => $segments->groups(),
+            'groups' => $groups,
             'groupsUrl' => route('admin.customer-groups.index'),
             'customers' => collect($page->items())->map(fn (Customer $customer): array => [...$this->row($customer), 'group' => $groupNames[$customer->customer_group_id] ?? null])->all(),
             'pagination' => ['page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'from' => $page->firstItem(), 'to' => $page->lastItem(), 'total' => $page->total(), 'per_page' => $page->perPage()],

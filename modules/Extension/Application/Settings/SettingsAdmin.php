@@ -266,7 +266,7 @@ final class SettingsAdmin
                 if ($namespace === 'core' && $key === StorefrontOrigin::KEYS_SETTING) {
                     $current = StorefrontOrigin::trustedKeyHashes();
                     $added = array_diff(StorefrontKeys::hashes($value), $current);
-                    $hashes = array_values([...$current, ...$added]);
+                    $hashes = [...$current, ...$added];
                     if (count($hashes) > 8) {
                         throw ValidationException::withMessages(["values.{$key}" => __('extension::texts.settings_admin.storefront_keys_limit')]);
                     }
