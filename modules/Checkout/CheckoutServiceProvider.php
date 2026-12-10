@@ -12,6 +12,7 @@ use Modules\Checkout\Application\Calculators\PromotionCalculator;
 use Modules\Checkout\Application\Calculators\ShippingCalculator;
 use Modules\Checkout\Application\Calculators\SubtotalCalculator;
 use Modules\Checkout\Application\Calculators\TaxStage;
+use Modules\Checkout\Application\CheckoutFieldResolver;
 use Modules\Checkout\Application\CheckoutFlows;
 use Modules\Checkout\Application\CheckoutService;
 use Modules\Checkout\Application\Listeners\UndoCancelledOrder;
@@ -22,6 +23,7 @@ use Modules\Checkout\Application\TotalsPipeline;
 use Modules\Checkout\Application\Validators\CoreCheckoutValidator;
 use Modules\Checkout\Application\Validators\ExtraFieldsValidator;
 use Modules\Checkout\Contracts\Checkout;
+use Modules\Checkout\Contracts\CheckoutFields;
 use Modules\Checkout\Contracts\CheckoutValidator;
 use Modules\Checkout\Contracts\ReplacementOrders;
 use Modules\Checkout\Contracts\ShippingRateProvider;
@@ -49,6 +51,7 @@ final class CheckoutServiceProvider extends ModuleServiceProvider
         $this->app->bind(Checkout::class, CheckoutService::class);
         $this->app->bind(VoucherPreview::class, CheckoutService::class);
         $this->app->bind(ReplacementOrders::class, ReplacementOrderService::class);
+        $this->app->bind(CheckoutFields::class, CheckoutFieldResolver::class);
 
         $this->app->make(Extensions::class)->tag([SubtotalCalculator::class, PromotionCalculator::class, ShippingCalculator::class, FeeStage::class, TaxStage::class, GuardCalculator::class], TotalsCalculator::TAG);
         $this->app->make(Extensions::class)->tag([CoreCheckoutValidator::class, ExtraFieldsValidator::class], CheckoutValidator::TAG);

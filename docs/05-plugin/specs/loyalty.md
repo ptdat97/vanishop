@@ -1,6 +1,6 @@
 # Đặc tả: Tích điểm thành viên (`vani.loyalty`)
 
-> Trạng thái: **Designed** (Approved). Lập ngày 2026-12-10, thay bản yêu cầu đầu vào (Planned, đợt P3). Owner duyệt 2026-12-10: hai thay đổi Core K1, K2 (§9) và quyết định D1–D10 theo đề xuất (§10); làm ngay, Core K1, K2 commit riêng trước plugin.
+> Trạng thái: **Designed** (Approved). Lập ngày 2026-12-10, thay bản yêu cầu đầu vào (Planned, đợt P3). Owner duyệt 2026-12-10: hai thay đổi Core K1, K2 (§9) và quyết định D1–D10 theo đề xuất (§10); làm ngay, Core K1, K2 commit riêng trước plugin. **K1, K2 đã làm ở Core 0.5.203** (Extension API 1.96.0).
 >
 > Nguồn:
 >
@@ -100,7 +100,7 @@ sequenceDiagram
 ### 7.1 Admin
 
 - Menu **Khách hàng → Tích điểm**: cấu hình (tỷ lệ, giá trị điểm, giới hạn, hạn điểm), bảng hạng (tên, ngưỡng, hệ số, nhóm khách, điểm sinh nhật), danh sách biến động điểm (lọc theo khách, loại, ngày). Quyền `loyalty.view`, `loyalty.manage`, `loyalty.adjust`.
-- **Trang khách hàng của Core**: panel "Tích điểm" — hạng, điểm khả dụng/chờ, điểm sắp hết hạn, 10 biến động gần nhất, thao tác **Cộng/trừ điểm** (bắt buộc lý do, audit). **Cần Core K1** (§9).
+- **Trang khách hàng của Core**: tab "Tích điểm" (`adminTab`) + nút "Cộng/trừ điểm" có ô nhập (`adminAction`, K1) — hạng, điểm khả dụng/chờ, điểm sắp hết hạn, 10 biến động gần nhất, thao tác **Cộng/trừ điểm** (bắt buộc lý do, audit). **Cần Core K1** (§9).
 - **Trang đơn của Core**: panel qua `vani.admin.order.sidebar` — điểm tích của đơn (chờ/khả dụng/đã thu hồi), điểm đã đổi.
 
 ### 7.2 Storefront (Blade và Next.js)
@@ -114,7 +114,7 @@ sequenceDiagram
 
 | Nhu cầu | Extension point | Có chưa |
 |---|---|---|
-| Ô nhập số điểm ở checkout | `checkoutFields` + `extra[vani.loyalty]` (Blade và Next.js đều dựng) | ✅, nhưng tĩnh → **K2** |
+| Ô nhập số điểm ở checkout | `checkoutFields` (closure theo ngữ cảnh) + `extra[vani.loyalty]` (Blade và Next.js đều dựng) | ✅ từ 0.5.203 (**K2**) |
 | Đưa số điểm vào phép tính tổng | `vani.checkout.context` (attributes) | ✅ |
 | Giảm tiền + truy vết | `vani.service.checkout.totals` (`Adjustment`, `withLines`) | ✅ |
 | Khoá và kiểm số dư trong transaction đặt hàng | `vani.checkout.after_validate` | ✅ |
@@ -127,14 +127,14 @@ sequenceDiagram
 | Gửi tin | `Notifier`, `NotificationCatalog::define` | ✅ |
 | Trang tài khoản, API khách | `accountPage`, `accountRoutes`, `storefrontRoutes` | ✅ |
 | Panel trang đơn Admin | `vani.admin.order.sidebar` | ✅ |
-| Panel trang **khách hàng** Admin | — | ❌ → **K1** |
+| Panel trang **khách hàng** Admin | `adminTab` + `adminAction` có ô nhập | ✅ từ 0.5.203 (**K1**) |
 
 ## 9. Sửa Core (Owner duyệt 2026-12-10 — commit riêng, trước plugin)
 
 | # | Chỗ thiếu | Đề xuất sửa Core (tổng quát) | Nếu không sửa thì sao |
 |---|---|---|---|
-| K1 | Trang khách hàng Admin không có chỗ cho plugin hiển thị và thao tác. Trang đơn đã có `vani.admin.order.sidebar` | Slot `vani.admin.customer.sidebar`, cùng dạng với panel trang đơn: tham số `CustomerData`, trả `{title, rows[{label, value}], link?, actions?}`; action gọi route Admin của plugin, Core tự kiểm quyền hiển thị theo permission khai báo. Dùng lại cho wishlist, ví, phân khúc RFM, hoá đơn | Nhân viên phải rời trang khách, sang trang plugin, tìm lại khách theo SĐT để xem/cộng điểm. CSKH trả lời chậm, dễ cộng nhầm khách |
-| K2 | `checkoutFields` khai báo tĩnh: mọi khách thấy cùng ô, cùng gợi ý; không ẩn được với khách chưa đăng nhập hay không có điểm, không ghi được số dư hay mức tối đa | Plugin khai báo trường checkout theo ngữ cảnh: hook `vani.checkout.fields` (filter) nhận trường của plugin + ngữ cảnh (khách đang đăng nhập, tiền hàng của giỏ) và trả danh sách đã lọc, có thể đặt `help` và giới hạn `int` (min/max) theo từng lần. Quote `extra_fields`, trang checkout Blade, Storefront API và `ExtraFieldsValidator` dùng **cùng** danh sách đã lọc; giá trị của trường bị ẩn bị bỏ qua | Khách vãng lai thấy ô "Dùng điểm" vô nghĩa; khách không biết mình được dùng tối đa bao nhiêu. Cách vòng qua bằng slot Blade thì storefront Next.js không có (headless không có Blade) |
+| K1 | Trang khách hàng Admin không có chỗ cho plugin hiển thị và thao tác. Trang đơn đã có `vani.admin.order.sidebar` | **Đã làm ở 0.5.203, theo cách nhỏ hơn đề xuất ban đầu** (slot `vani.admin.customer.sidebar`): trang khách đã có tab của plugin (`adminTab`, dòng nhãn/giá trị, lọc theo quyền) và nút thao tác (`adminAction`); chỉ thiếu ô nhập. Nay `adminAction(..., fields: [...])` hỏi giá trị (số điểm, lý do) trước khi chạy, Core kiểm và truyền `handle(id, values)`, audit ghi giá trị; nút chỉ hiện với nhân viên có quyền. Dùng chung cho mọi tài nguyên chi tiết (khách, đơn), không thêm slot song song | Nhân viên phải rời trang khách, sang trang plugin, tìm lại khách theo SĐT để xem/cộng điểm. CSKH trả lời chậm, dễ cộng nhầm khách |
+| K2 (0.5.203) | `checkoutFields` khai báo tĩnh: mọi khách thấy cùng ô, cùng gợi ý; không ẩn được với khách chưa đăng nhập hay không có điểm, không ghi được số dư hay mức tối đa | **Đã làm ở 0.5.203**: `checkoutFields()` nhận closure với `CheckoutFieldContext` (khách đang đăng nhập, `Totals`) — mỗi plugin chỉ quyết định trường của mình (an toàn hơn filter toàn cục đề xuất ban đầu), trả `[]` để ẩn, đặt `help` và giới hạn `int` (`FieldDefinition::int(..., min, max)`) theo từng lần. Quote `extra_fields`, trang checkout Blade, Storefront API và `ExtraFieldsValidator` dùng **cùng** danh sách đã lọc; giá trị của trường bị ẩn bị bỏ qua | Khách vãng lai thấy ô "Dùng điểm" vô nghĩa; khách không biết mình được dùng tối đa bao nhiêu. Cách vòng qua bằng slot Blade thì storefront Next.js không có (headless không có Blade) |
 
 Extension API tăng số giữa (chỉ thêm). Cập nhật snapshot `tests/Architecture`, [CHANGELOG-extension](../../04-extension/CHANGELOG-extension.md), [extension-point-catalog](../../04-extension/extension-point-catalog.md). `vanishop-nextjs` cập nhật kiểu sinh từ OpenAPI cho `extra_fields` (help/min/max theo khách).
 

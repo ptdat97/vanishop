@@ -75,9 +75,12 @@ final class AdminExtensions implements AdminScreen
      * @param  Closure(int): (string|null)  $handle  trả thông báo (tuỳ chọn)
      * @param  'detail'|'bulk'|'both'  $scope
      */
-    public function action(string $resource, string $plugin, string $key, string $label, string $permission, Closure $handle, string $scope = 'detail', bool $confirm = false, int $order = 500): void
+    /**
+     * @param  list<array{key: string, label: string, required?: bool, placeholder?: string, max?: int, options?: array<string, string>}>  $fields
+     */
+    public function action(string $resource, string $plugin, string $key, string $label, string $permission, Closure $handle, string $scope = 'detail', bool $confirm = false, int $order = 500, array $fields = []): void
     {
-        $this->put('action', $resource, $plugin, $key, compact('label', 'permission', 'handle', 'scope', 'confirm', 'order'));
+        $this->put('action', $resource, $plugin, $key, compact('label', 'permission', 'handle', 'scope', 'confirm', 'order', 'fields'));
     }
 
     /**
@@ -271,10 +274,15 @@ final class AdminExtensions implements AdminScreen
             array_push($actions, ...array_values(array_filter((array) ($item['resolve'])(), 'is_array')));
         }
         foreach ($this->active('action', $resource) as $item) {
-            if ($item['scope'] === $scope || $item['scope'] === 'both') {
+            if (($item['scope'] === $scope || $item['scope'] === 'both') && Gate::allows($item['permission'])) {
                 $actions[] = [
                     'key' => "{$item['plugin']}:{$item['key']}", 'label' => __($item['label']), 'confirm' => is_string($item['confirm']) ? __($item['confirm']) : $item['confirm'],
                     'url' => route('admin.extensions.action', ['resource' => $resource, 'plugin' => $item['plugin'], 'key' => $item['key']]),
+                    ...($item['fields'] === [] ? [] : ['fields' => array_map(fn (array $field): array => array_filter([
+                        'key' => $field['key'], 'label' => __($field['label']), 'required' => $field['required'] ?? false,
+                        'placeholder' => isset($field['placeholder']) ? __($field['placeholder']) : null, 'maxlength' => $field['max'] ?? 255,
+                        'options' => isset($field['options']) ? array_map(fn (int|string $value, string $label): array => ['value' => (string) $value, 'label' => __($label)], array_keys($field['options']), $field['options']) : null,
+                    ], fn (mixed $value): bool => $value !== null), $item['fields'])]),
                 ];
             }
         }

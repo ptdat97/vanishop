@@ -103,7 +103,8 @@ interface AdminScreen
     public function filterIds(string $resource, array $values): ?array;
 
     /**
-     * Thao tác nhân viên hiện tại được phép dùng: của module Core (chỉ `bulk`) rồi của plugin.
+     * Thao tác nhân viên hiện tại được phép dùng: của module Core (chỉ `bulk`) rồi của plugin (lọc theo quyền khai báo;
+     * `fields` — ô nhập hỏi trước khi chạy, 0.5.203).
      *
      * @param  'detail'|'bulk'  $scope
      * @return list<array<string, mixed>>

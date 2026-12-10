@@ -2,6 +2,9 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Modules\Checkout\Contracts\CheckoutFields;
+use Modules\Checkout\Contracts\Data\CheckoutFieldContext;
+use Modules\Checkout\Testing\Samples;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Contracts\Customers;
 use Modules\Extension\Application\Checkout\CheckoutFieldRegistry;
@@ -11,6 +14,10 @@ use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Ordering\Events\OrderPlaced;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
+use Modules\Shared\Context\Actor;
+use Modules\Shared\Context\ActorType;
+use Modules\Shared\Context\ContextScope;
+use Modules\Shared\Context\CurrentContext;
 use Modules\Tenancy\Contracts\Settings;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
@@ -265,8 +272,8 @@ it('G25: plugin khai báo trường checkout → quote trả extra_fields, đặ
 
     $quote = ($this->quote)(['shipping_address' => C::orderPayload()['shipping_address'], 'shipping_method' => C::orderPayload()['shipping_method']])->assertOk();
     expect($quote->json('data.extra_fields'))->toBe([
-        ['plugin' => 'vani.shipping-flat-rate', 'key' => 'gift_message', 'label' => 'Lời nhắn quà tặng', 'type' => 'string', 'required' => true, 'max' => 20, 'options' => null, 'help' => null],
-        ['plugin' => 'vani.shipping-flat-rate', 'key' => 'wrap', 'label' => 'Gói quà', 'type' => 'select', 'required' => false, 'max' => null, 'options' => [['value' => 'box', 'label' => 'Hộp'], ['value' => 'bag', 'label' => 'Túi']], 'help' => null],
+        ['plugin' => 'vani.shipping-flat-rate', 'key' => 'gift_message', 'label' => 'Lời nhắn quà tặng', 'type' => 'string', 'required' => true, 'max' => 20, 'min' => null, 'options' => null, 'help' => null],
+        ['plugin' => 'vani.shipping-flat-rate', 'key' => 'wrap', 'label' => 'Gói quà', 'type' => 'select', 'required' => false, 'max' => null, 'min' => null, 'options' => [['value' => 'box', 'label' => 'Hộp'], ['value' => 'bag', 'label' => 'Túi']], 'help' => null],
     ]);
     $total = $quote->json('data.total.amount');
 
@@ -275,6 +282,30 @@ it('G25: plugin khai báo trường checkout → quote trả extra_fields, đặ
     expect(array_column($issues, 'field'))->toBe(['extra.vani.shipping-flat-rate.gift_message', 'extra.vani.shipping-flat-rate.wrap']);
 
     ($this->place)(C::orderPayload(['expected_total' => $total, 'extra' => ['vani.shipping-flat-rate' => ['gift_message' => 'Chúc mừng', 'wrap' => 'box']]]), 'order-key-0002')->assertCreated();
+});
+
+it('trường checkout theo ngữ cảnh (0.5.203): khách vãng lai không có trường, không bị kiểm; khách đăng nhập thấy gợi ý + giới hạn theo tổng tiền; plugin lỗi không làm hỏng checkout', function () {
+    $seen = [];
+    app(CheckoutFieldRegistry::class)->register('vani.shipping-flat-rate', function (CheckoutFieldContext $context) use (&$seen): array {
+        $seen[] = $context->customerId;
+
+        return $context->customerId === null ? [] : [FieldDefinition::int('points', 'Dùng điểm', help: 'Tối đa '.intdiv($context->totals->subtotal->amount, 2), min: 0, max: intdiv($context->totals->subtotal->amount, 2))];
+    });
+    app(CheckoutFieldRegistry::class)->register('vani.cod', fn (CheckoutFieldContext $context): array => throw new RuntimeException('plugin hỏng'));
+    ($this->add)($this->s, 1);
+
+    $quote = ($this->quote)(['shipping_address' => C::orderPayload()['shipping_address'], 'shipping_method' => C::orderPayload()['shipping_method']])->assertOk();
+    expect($quote->json('data.extra_fields'))->toBe([])->and($seen)->toBe([null]);
+    // Trường bị ẩn ở lần này: giá trị gửi lên không bị kiểm (plugin tự bỏ qua).
+    ($this->place)(C::orderPayload(['expected_total' => $quote->json('data.total.amount'), 'extra' => ['vani.shipping-flat-rate' => ['points' => 'abc']]]))->assertCreated();
+
+    $totals = Samples::totals();
+    $fields = app(CurrentContext::class)->runAs(new ContextScope(new Actor(ActorType::Customer, 42)), fn (): array => app(CheckoutFields::class)->for($totals));
+    $max = intdiv($totals->subtotal->amount, 2);
+    expect(array_keys($fields))->toBe(['vani.shipping-flat-rate'])
+        ->and($fields['vani.shipping-flat-rate'][0]->help)->toBe("Tối đa {$max}")
+        ->and($fields['vani.shipping-flat-rate'][0]->rules())->toBe(['nullable', 'integer', 'min:0', "max:{$max}"])
+        ->and(array_slice($seen, -1))->toBe([42]);
 });
 
 it('G25: trang checkout Blade dựng ô nhập từ cùng khai báo, lỗi gắn đúng ô', function () {

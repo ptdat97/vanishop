@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 use Modules\Extension\Application\Admin\AdminExtensions;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Shared\Domain\BusinessRuleViolation;
@@ -15,7 +16,7 @@ use Throwable;
 
 /**
  * Thực thi thao tác do plugin khai báo trên màn hình Admin của Core (`adminAction`, ADR-030 §4.A):
- * Core kiểm tra quyền + ghi audit, plugin chỉ cung cấp `handle(id)`. Thao tác hàng loạt: lỗi một bản ghi không
+ * Core kiểm tra quyền + ghi audit, plugin chỉ cung cấp `handle(id, values)` — `values` là ô nhập khai báo (0.5.203), đã kiểm. Thao tác hàng loạt: lỗi một bản ghi không
  * chặn bản ghi khác, báo số thành công/thất bại.
  */
 final class AdminActionController
@@ -24,17 +25,26 @@ final class AdminActionController
     {
         $action = $extensions->findAction($resource, $plugin, $key) ?? abort(404);
         Gate::authorize($action['permission']);
-        $ids = array_values(array_unique(array_map('intval', (array) $request->validate([
-            'ids' => ['required', 'array', 'min:1', 'max:200'],
-            'ids.*' => ['integer', 'min:1'],
-        ])['ids'])));
+        $rules = ['ids' => ['required', 'array', 'min:1', 'max:200'], 'ids.*' => ['integer', 'min:1']];
+        $attributes = [];
+        foreach ($action['fields'] ?? [] as $field) {
+            $rules[$field['key']] = [($field['required'] ?? false) ? 'required' : 'nullable', 'string', 'max:'.($field['max'] ?? 255),
+                ...(isset($field['options']) ? [Rule::in(array_map('strval', array_keys($field['options'])))] : [])];
+            $attributes[$field['key']] = (string) __($field['label']);
+        }
+        $input = $request->validate($rules, [], $attributes);
+        $ids = array_values(array_unique(array_map('intval', (array) $input['ids'])));
+        $values = [];
+        foreach ($action['fields'] ?? [] as $field) {
+            $values[$field['key']] = trim((string) ($input[$field['key']] ?? ''));
+        }
 
         $messages = [];
         $failed = 0;
         foreach ($ids as $id) {
             try {
-                $message = ($action['handle'])($id);
-                $audit->record('plugin.action', $resource, $id, ['plugin' => $plugin, 'action' => $key]);
+                $message = ($action['handle'])($id, $values);
+                $audit->record('plugin.action', $resource, $id, ['plugin' => $plugin, 'action' => $key, ...($values === [] ? [] : ['values' => $values])]);
                 if (is_string($message) && $message !== '') {
                     $messages[] = $message;
                 }

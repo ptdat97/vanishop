@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Modules\Storefront\Application;
 
 use Modules\Catalog\Contracts\Data\VariantOptionsText;
-use Modules\Checkout\Contracts\CheckoutFieldPolicy;
+use Modules\Checkout\Contracts\CheckoutFields;
 use Modules\Checkout\Contracts\Data\Adjustment;
 use Modules\Checkout\Contracts\Data\CheckoutQuote;
 use Modules\Checkout\Contracts\Data\Fee;
 use Modules\Checkout\Contracts\Data\PlaceOrderResult;
 use Modules\Checkout\Contracts\Data\ShippingOption;
+use Modules\Checkout\Contracts\Data\Totals;
 use Modules\Checkout\Contracts\Data\TotalsLine;
 use Modules\Extension\Contracts\Data\FieldDefinition;
-use Modules\Extension\Contracts\PluginDirectory;
 use Modules\Pricing\Contracts\Data\DiscountCap;
 use Modules\Promotion\Contracts\Data\PromotionHint;
 use Modules\Promotion\Contracts\Data\PromotionResult;
@@ -27,7 +27,7 @@ final class CheckoutPresenter
     public function __construct(
         private readonly MoneyFormatter $money,
         private readonly PaymentPresenter $payments,
-        private readonly PluginDirectory $plugins,
+        private readonly CheckoutFields $fields,
         private readonly Settings $settings,
     ) {}
 
@@ -98,7 +98,7 @@ final class CheckoutPresenter
             'fees_total' => $this->money->toArray($totals->feeTotal()),
             'tax_included' => $this->money->toArray($totals->tax),
             'total' => $this->money->toArray($totals->grandTotal),
-            'extra_fields' => $this->extraFields(),
+            'extra_fields' => $this->extraFields($totals),
         ];
     }
 
@@ -107,18 +107,20 @@ final class CheckoutPresenter
      *
      * @return list<array<string, mixed>>
      */
-    public function extraFields(): array
+    public function extraFields(Totals $totals): array
     {
         $fields = [];
-        foreach ($this->plugins->checkoutFields() as $pluginId => $definitions) {
-            foreach (CheckoutFieldPolicy::supported($definitions) as $field) {
+        foreach ($this->fields->for($totals) as $pluginId => $definitions) {
+            foreach ($definitions as $field) {
                 $fields[] = [
                     'plugin' => $pluginId,
                     'key' => $field->key,
                     'label' => (string) __($field->label),
                     'type' => $field->type,
                     'required' => $field->required,
-                    'max' => in_array($field->type, ['string', 'text'], true) ? $field->max : null,
+                    // string/text: độ dài tối đa; int: giá trị lớn nhất (0.5.203).
+                    'max' => in_array($field->type, ['string', 'text'], true) ? $field->max : ($field->type === 'int' ? $field->maxValue : null),
+                    'min' => $field->type === 'int' ? $field->minValue : null,
                     'options' => $field->type === 'select' ? $this->options($field) : null,
                     'help' => $field->help === null ? null : (string) __($field->help),
                 ];

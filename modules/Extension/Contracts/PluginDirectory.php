@@ -35,9 +35,12 @@ interface PluginDirectory
     public function storefrontFeatures(): array;
 
     /**
-     * Trường checkout do plugin đang bật khai báo (`PluginServiceProvider::checkoutFields()`, G25, 0.5.159).
+     * Trường checkout do plugin đang bật khai báo (`PluginServiceProvider::checkoutFields()`, G25, 0.5.159). `context`
+     * (0.5.203): ngữ cảnh của lần checkout — `Modules\Checkout\Contracts\Data\CheckoutFieldContext` — truyền cho trường
+     * khai báo bằng closure; plugin lỗi khi tính trường thì bỏ trường của plugin đó. Plugin không còn trường nào thì không
+     * có khoá.
      *
      * @return array<string, list<FieldDefinition>> plugin id → trường, theo thứ tự khai báo
      */
-    public function checkoutFields(): array;
+    public function checkoutFields(?object $context = null): array;
 }

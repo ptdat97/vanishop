@@ -1,4 +1,4 @@
-Storefront API v1 — VaniShop 0.5.202
+Storefront API v1 — VaniShop 0.5.203
 GET /address/provinces security[]
   200
     $: object
@@ -1503,6 +1503,7 @@ POST /checkout/{cart}/quote security[cartToken,customerBearer,firstPartySession]
     $.data.extra_fields[].key: string
     $.data.extra_fields[].label: string
     $.data.extra_fields[].max: integer|null
+    $.data.extra_fields[].min: integer|null optional
     $.data.extra_fields[].options: array|null
     $.data.extra_fields[].options[]: object
     $.data.extra_fields[].options[].label: string

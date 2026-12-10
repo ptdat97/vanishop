@@ -637,7 +637,7 @@
         },
         "extra_fields": {
             "type": "array",
-            "description": "Trường plugin cần khách nhập (0.5.159, G25): gửi giá trị trong `extra[<plugin>][<key>]` khi đặt hàng; Core kiểm theo khai báo (`checkout.invalid`, `field` = `extra.<plugin>.<key>`). Nhãn theo ngôn ngữ của request.",
+            "description": "Trường plugin cần khách nhập (0.5.159, G25): gửi giá trị trong `extra[<plugin>][<key>]` khi đặt hàng; Core kiểm theo khai báo (`checkout.invalid`, `field` = `extra.<plugin>.<key>`). Nhãn theo ngôn ngữ của request. Từ 0.5.203 danh sách tính theo khách đang đăng nhập và giỏ hiện tại: trường có thể vắng (khách vãng lai), `help`/`min`/`max` có thể đổi theo lần quote — dựng lại ô nhập theo mỗi quote.",
             "items": {
                 "type": "object",
                 "required": [
@@ -679,7 +679,7 @@
                             "integer",
                             "null"
                         ],
-                        "description": "Độ dài tối đa (string/text)."
+                        "description": "Độ dài tối đa (string/text); giá trị lớn nhất (int, 0.5.203)."
                     },
                     "options": {
                         "type": [
@@ -708,6 +708,13 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "min": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "description": "Giá trị nhỏ nhất (int, 0.5.203)."
                     }
                 }
             }

@@ -113,6 +113,38 @@ it('thao tác: kiểm tra quyền, ghi audit, hàng loạt báo số thành côn
     $this->post('/admin/extensions/product/actions/vani.cod/sync', ['ids' => []])->assertSessionHasErrors('ids');
 });
 
+it('thao tác có ô nhập (0.5.203): nút chỉ hiện khi có quyền, Core kiểm required/max/options rồi truyền giá trị đã trim; audit ghi giá trị', function () {
+    $received = [];
+    $this->registry->action('product', 'vani.cod', 'points', 'Cộng điểm', 'catalog.manage', function (int $id, array $values) use (&$received): string {
+        $received[$id] = $values;
+
+        return "Đã cộng {$values['points']} điểm.";
+    }, fields: [
+        ['key' => 'points', 'label' => 'Số điểm', 'required' => true, 'max' => 7],
+        ['key' => 'reason', 'label' => 'Lý do', 'options' => ['gift' => 'Tặng', 'fix' => 'Sửa sai']],
+        ['key' => 'note', 'label' => 'Ghi chú'],
+    ]);
+    $this->registry->action('product', 'vani.cod', 'danger', 'Nguy hiểm', 'staff.manage', fn (int $id): ?string => null);
+
+    expect(app(AdminExtensions::class)->actions('product', 'detail'))->toBe([[
+        'key' => 'vani.cod:points', 'label' => 'Cộng điểm', 'confirm' => false, 'url' => url('/admin/extensions/product/actions/vani.cod/points'),
+        'fields' => [
+            ['key' => 'points', 'label' => 'Số điểm', 'required' => true, 'maxlength' => 7],
+            ['key' => 'reason', 'label' => 'Lý do', 'required' => false, 'maxlength' => 255, 'options' => [['value' => 'gift', 'label' => 'Tặng'], ['value' => 'fix', 'label' => 'Sửa sai']]],
+            ['key' => 'note', 'label' => 'Ghi chú', 'required' => false, 'maxlength' => 255],
+        ],
+    ]]);
+
+    $url = '/admin/extensions/product/actions/vani.cod/points';
+    $this->post($url, ['ids' => [$this->product->id]])->assertSessionHasErrors('points');
+    $this->post($url, ['ids' => [$this->product->id], 'points' => '12345678'])->assertSessionHasErrors('points');
+    $this->post($url, ['ids' => [$this->product->id], 'points' => '50', 'reason' => 'khac'])->assertSessionHasErrors('reason');
+    $this->post($url, ['ids' => [$this->product->id], 'points' => ' 50 ', 'reason' => 'gift'])->assertSessionHas('success', 'Đã cộng 50 điểm.');
+
+    expect($received)->toBe([$this->product->id => ['points' => '50', 'reason' => 'gift', 'note' => '']])
+        ->and(AuditLog::query()->where('action', 'plugin.action')->sole()->changes['values'] ?? null)->toBe(['points' => '50', 'reason' => 'gift', 'note' => '']);
+});
+
 it('tài nguyên do module sở hữu màn hình khai báo; plugin mở rộng tài nguyên chưa khai báo → lỗi', function () {
     expect($this->registry->resources())->toContain('product', 'order', 'customer');
 

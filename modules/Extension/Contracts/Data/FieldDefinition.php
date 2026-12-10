@@ -32,6 +32,9 @@ final readonly class FieldDefinition
         public array $fields = [],
         public bool $editable = true,
         public bool $legacyMarkdown = false,
+        /** Giới hạn giá trị của trường `int` (0.5.203), null = không giới hạn. */
+        public ?int $minValue = null,
+        public ?int $maxValue = null,
     ) {
         if (! in_array($type, self::TYPES, true)) {
             throw new \InvalidArgumentException("Kiểu trường [{$type}] không hỗ trợ.");
@@ -59,9 +62,9 @@ final readonly class FieldDefinition
         return new self($key, $label, 'rich_text', $required, help: $help, max: $max, legacyMarkdown: $legacyMarkdown);
     }
 
-    public static function int(string $key, string $label, bool $required = false, ?string $help = null): self
+    public static function int(string $key, string $label, bool $required = false, ?string $help = null, ?int $min = null, ?int $max = null): self
     {
-        return new self($key, $label, 'int', $required, help: $help);
+        return new self($key, $label, 'int', $required, help: $help, minValue: $min, maxValue: $max);
     }
 
     public static function bool(string $key, string $label, ?string $help = null): self
@@ -114,7 +117,7 @@ final readonly class FieldDefinition
         return match ($this->type) {
             'string', 'text' => [$presence, 'string', "max:{$this->max}"],
             'rich_text' => RichText::rules($this->max, $this->required),
-            'int' => [$presence, 'integer'],
+            'int' => [$presence, 'integer', ...($this->minValue === null ? [] : ["min:{$this->minValue}"]), ...($this->maxValue === null ? [] : ["max:{$this->maxValue}"])],
             'bool' => ['nullable', 'boolean'],
             'select' => [$presence, 'string', 'in:'.implode(',', array_map('strval', array_keys($this->options)))],
             'date' => [$presence, 'date_format:Y-m-d'],

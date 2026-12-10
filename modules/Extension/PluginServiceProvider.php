@@ -180,9 +180,14 @@ abstract class PluginServiceProvider extends ServiceProvider
      * Kiểu: string, text, int, bool, select, date; tối đa 20 trường. Lưu giá trị vào đơn bằng hook `vani.order.before_create`.
      * Chỉ có hiệu lực khi plugin đang bật.
      *
-     * @param  list<FieldDefinition>  $fields
+     * Trường theo từng lần (0.5.203): truyền closure nhận `Modules\Checkout\Contracts\Data\CheckoutFieldContext` (khách đang
+     * đăng nhập, tổng tiền) và trả danh sách trường — trả `[]` để ẩn, đặt `help` hay giới hạn `int` (min/max) theo khách.
+     * Quote, trang checkout Blade, Storefront API và phép kiểm khi đặt hàng dùng cùng kết quả; giá trị của trường bị ẩn bị
+     * bỏ qua (không kiểm, plugin tự bỏ qua).
+     *
+     * @param  list<FieldDefinition>|Closure(object): list<FieldDefinition>  $fields  closure nhận CheckoutFieldContext
      */
-    protected function checkoutFields(array $fields): void
+    protected function checkoutFields(array|Closure $fields): void
     {
         $this->app->make(CheckoutFieldRegistry::class)->register($this->pluginId(), $fields);
         $this->app->make(StorefrontFeatureRegistry::class)->mark($this->pluginId());
@@ -226,14 +231,20 @@ abstract class PluginServiceProvider extends ServiceProvider
     }
 
     /**
-     * Nút thao tác trên trang chi tiết (`detail`) hoặc chọn nhiều ở danh sách (`bulk`). Core kiểm tra quyền + audit.
+     * Nút thao tác trên trang chi tiết (`detail`) hoặc chọn nhiều ở danh sách (`bulk`). Core kiểm tra quyền + audit; nút chỉ
+     * hiện với nhân viên có `permission`.
      *
-     * @param  Closure(int): (string|null)  $handle
+     * `fields` (0.5.203): ô nhập hỏi trước khi chạy (vd. số điểm + lý do khi cộng/trừ điểm khách) — Core kiểm `required`/`max`
+     * rồi truyền giá trị (chuỗi đã trim, ô bỏ trống = '') làm tham số thứ hai của `handle`; có `options` → ô chọn, Core chỉ
+     * nhận giá trị trong danh sách.
+     *
+     * @param  Closure(int, array<string, string>): (string|null)  $handle
      * @param  'detail'|'bulk'|'both'  $scope
+     * @param  list<array{key: string, label: string, required?: bool, placeholder?: string, max?: int, options?: array<string, string>}>  $fields
      */
-    protected function adminAction(string $resource, string $key, string $label, string $permission, Closure $handle, string $scope = 'detail', bool $confirm = false, int $order = 500): void
+    protected function adminAction(string $resource, string $key, string $label, string $permission, Closure $handle, string $scope = 'detail', bool $confirm = false, int $order = 500, array $fields = []): void
     {
-        $this->app->make(AdminExtensions::class)->action($resource, $this->pluginId(), $key, $label, $permission, $handle, $scope, $confirm, $order);
+        $this->app->make(AdminExtensions::class)->action($resource, $this->pluginId(), $key, $label, $permission, $handle, $scope, $confirm, $order, $fields);
     }
 
     /**

@@ -4,43 +4,81 @@ declare(strict_types=1);
 
 namespace Modules\Extension\Application\Checkout;
 
+use Closure;
 use InvalidArgumentException;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 
 /**
  * Trường khách nhập ở checkout do plugin khai báo (G25, 0.5.159): giá trị gửi trong `extra[<plugin id>][<khoá>]`.
  *
- * Chỉ đăng ký và lọc theo trạng thái plugin (xem `PluginDirectoryService::checkoutFields()`). Kiểu được nhập ở checkout và
- * giới hạn do Checkout sở hữu — `Modules\Checkout\Contracts\CheckoutFieldPolicy`.
+ * Chỉ đăng ký, tính theo ngữ cảnh và lọc theo trạng thái plugin (xem `PluginDirectoryService::checkoutFields()`). Kiểu được
+ * nhập ở checkout, giới hạn và ngữ cảnh do Checkout sở hữu — `Modules\Checkout\Contracts\CheckoutFieldPolicy`,
+ * `CheckoutFieldContext`. Từ 0.5.203 plugin khai báo được closure nhận ngữ cảnh (khách, tổng tiền) để ẩn trường hay đặt
+ * gợi ý/giới hạn theo từng lần.
  */
 final class CheckoutFieldRegistry
 {
-    /** @var array<string, list<FieldDefinition>> */
-    private array $fields = [];
+    /** @var array<string, list<list<FieldDefinition>|Closure(object|null): list<FieldDefinition>>> */
+    private array $sources = [];
 
     /**
-     * @param  list<FieldDefinition>  $fields
+     * @param  list<FieldDefinition>|Closure(object|null): list<FieldDefinition>  $fields
      */
-    public function register(string $pluginId, array $fields): void
+    public function register(string $pluginId, array|Closure $fields): void
+    {
+        if (is_array($fields)) {
+            $this->check($pluginId, [...$this->staticFields($pluginId), ...$fields]);
+        }
+        $this->sources[$pluginId][] = $fields;
+    }
+
+    /**
+     * Plugin id đã khai báo trường checkout.
+     *
+     * @return list<string>
+     */
+    public function plugins(): array
+    {
+        return array_keys($this->sources);
+    }
+
+    /**
+     * Trường của một plugin trong ngữ cảnh đã cho (closure được gọi mỗi lần).
+     *
+     * @return list<FieldDefinition>
+     */
+    public function resolve(string $pluginId, ?object $context): array
+    {
+        $fields = [];
+        foreach ($this->sources[$pluginId] ?? [] as $source) {
+            array_push($fields, ...($source instanceof Closure ? (array) $source($context) : $source));
+        }
+        $this->check($pluginId, $fields);
+
+        return array_values($fields);
+    }
+
+    /**
+     * @return list<FieldDefinition>
+     */
+    private function staticFields(string $pluginId): array
+    {
+        return array_merge([], ...array_filter($this->sources[$pluginId] ?? [], 'is_array'));
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $fields
+     */
+    private function check(string $pluginId, array $fields): void
     {
         foreach ($fields as $field) {
             if (! $field instanceof FieldDefinition) {
                 throw new InvalidArgumentException("Trường checkout của [{$pluginId}] phải là FieldDefinition.");
             }
         }
-        $merged = [...($this->fields[$pluginId] ?? []), ...$fields];
-        $keys = array_map(fn (FieldDefinition $field): string => $field->key, $merged);
+        $keys = array_map(fn (FieldDefinition $field): string => $field->key, $fields);
         if (count(array_unique($keys)) !== count($keys)) {
             throw new InvalidArgumentException("Trường checkout của [{$pluginId}]: khoá không trùng.");
         }
-        $this->fields[$pluginId] = $merged;
-    }
-
-    /**
-     * @return array<string, list<FieldDefinition>>
-     */
-    public function all(): array
-    {
-        return $this->fields;
     }
 }

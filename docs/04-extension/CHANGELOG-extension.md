@@ -6,6 +6,16 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.203 — 2026-12-10 · Extension API 1.96.0
+
+Hai thay đổi Core cho plugin `vani.loyalty` — [đặc tả §9](../05-plugin/specs/loyalty.md#9-sửa-core-owner-duyệt-2026-12-10--commit-riêng-trước-plugin), Owner duyệt 2026-12-10. Chỉ thêm (trừ một sửa hành vi hiển thị ở K1).
+
+- **K1 — thao tác plugin có ô nhập** (`adminAction(..., fields: [...])`): ô `key, label, required?, placeholder?, max?, options?` hỏi trước khi chạy; Core kiểm (`required`, độ dài, giá trị trong `options`), truyền `handle(int $id, array $values)` (chuỗi đã trim, ô trống = `''`), audit `plugin.action` ghi `values`. Cùng tab của plugin (`adminTab`), plugin có panel đọc + thao tác ngay trên trang chi tiết (khách hàng, đơn) mà không cần slot mới. **Sửa**: `AdminScreen::actions()` nay chỉ trả thao tác nhân viên có quyền (đúng như hợp đồng đã ghi) — trước đây nút hiện cho mọi người và bị chặn 403 khi bấm.
+- **K2 — trường checkout theo ngữ cảnh**: `checkoutFields()` nhận closure `fn (CheckoutFieldContext $context): list<FieldDefinition>` — `customerId` (khách đang đăng nhập, null với khách vãng lai) và `Totals`; trả `[]` để ẩn, đặt `help`, giới hạn `int`. Mới: `Checkout\Contracts\Data\CheckoutFieldContext` (`#[PluginApi]`), `Checkout\Contracts\CheckoutFields::for(Totals)` (quote/Blade/Storefront API và `ExtraFieldsValidator` dùng chung; trường bị ẩn không bị kiểm), `FieldDefinition::int(..., ?int $min, ?int $max)` (`minValue`/`maxValue`, rule `min`/`max`). `PluginDirectory::checkoutFields(?object $context = null)`: closure lỗi → bỏ trường của plugin đó, ghi log.
+- **Storefront API**: `quote.extra_fields[]` thêm `min` (int); `max` của trường `int` là giá trị lớn nhất. Danh sách có thể khác nhau giữa các lần quote (khách đăng nhập, giỏ) — storefront ngoài dựng lại ô nhập theo mỗi quote. Trang checkout Blade đặt `min`/`max` cho ô số.
+
+**Plugin cần cập nhật:** không — `checkoutFields([...])` tĩnh và `handle(int $id)` vẫn chạy. Storefront ngoài (`vanishop-nextjs`): sinh lại kiểu từ OpenAPI, dùng `min`/`max` cho ô `int`.
+
 ## 0.5.202 — 2026-12-10 · Extension API 1.95.0
 
 Gợi ý tag cho ô chọn tag (luật `vani.workflow`). Chỉ thêm.

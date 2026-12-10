@@ -26,7 +26,7 @@
                             @endforeach
                         </select>
                     @else
-                        <input id="{{ $id }}" name="{{ $name }}" type="{{ ['int' => 'number', 'date' => 'date'][$field['type']] ?? 'text' }}" value="{{ $value }}" @if ($field['max']) maxlength="{{ $field['max'] }}" @endif @required($field['required']) @error($key) aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
+                        <input id="{{ $id }}" name="{{ $name }}" type="{{ ['int' => 'number', 'date' => 'date'][$field['type']] ?? 'text' }}" value="{{ $value }}" @if ($field['type'] === 'int') inputmode="numeric" @isset($field['min']) min="{{ $field['min'] }}" @endisset @isset($field['max']) max="{{ $field['max'] }}" @endisset @elseif ($field['max']) maxlength="{{ $field['max'] }}" @endif @required($field['required']) @error($key) aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
                     @endif
                 @endif
                 @if ($field['help'])<p class="mt-1 text-xs text-slate-500">{{ $field['help'] }}</p>@endif

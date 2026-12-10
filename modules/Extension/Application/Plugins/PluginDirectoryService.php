@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Modules\Extension\Application\Plugins;
 
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Log;
 use Modules\Extension\Application\Checkout\CheckoutFieldRegistry;
 use Modules\Extension\Application\Storefront\StorefrontFeatureRegistry;
 use Modules\Extension\Contracts\Data\PluginInfo;
 use Modules\Extension\Contracts\PluginDirectory;
 use Modules\Tenancy\Contracts\Settings;
+use Throwable;
 
 final class PluginDirectoryService implements PluginDirectory
 {
@@ -67,9 +69,26 @@ final class PluginDirectoryService implements PluginDirectory
         return $features;
     }
 
-    public function checkoutFields(): array
+    public function checkoutFields(?object $context = null): array
     {
-        $fields = array_filter($this->checkoutFields->all(), fn (string $pluginId): bool => $this->activation->isActive($pluginId), ARRAY_FILTER_USE_KEY);
+        $fields = [];
+        foreach ($this->checkoutFields->plugins() as $pluginId) {
+            if (! $this->activation->isActive($pluginId)) {
+                continue;
+            }
+            try {
+                $resolved = $this->checkoutFields->resolve($pluginId, $context);
+            } catch (Throwable $exception) {
+                // Lỗi của một plugin không làm hỏng checkout: bỏ trường của plugin đó ở lần này.
+                report($exception);
+                Log::warning('Trường checkout của plugin lỗi — bỏ qua.', ['plugin' => $pluginId]);
+
+                continue;
+            }
+            if ($resolved !== []) {
+                $fields[$pluginId] = $resolved;
+            }
+        }
         ksort($fields);
 
         return $fields;

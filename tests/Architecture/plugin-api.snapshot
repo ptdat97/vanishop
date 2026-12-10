@@ -1,4 +1,4 @@
-Extension API 1.95.0
+Extension API 1.96.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -146,6 +146,8 @@ interface Modules\Checkout\Contracts\CheckoutValidator
 class Modules\Checkout\Contracts\Data\Adjustment
   __construct(string $type, string $source, ?string $code, string $label, Modules\Shared\Domain\Money\Money $amount, array $meta = array (
 ))
+class Modules\Checkout\Contracts\Data\CheckoutFieldContext
+  __construct(?int $customerId, Modules\Checkout\Contracts\Data\Totals $totals)
 class Modules\Checkout\Contracts\Data\CheckoutRequest
   __construct(Modules\Cart\Contracts\Data\CartKey $cart, ?array $contact, ?array $shippingAddress, ?string $shippingMethod, ?string $paymentMethod, ?array $voucherCodes, ?string $note, ?int $expectedTotal, array $extra = array (
 ), string $source = 'web', ?string $clientIp = NULL, bool $marketingEmail = false)
@@ -303,11 +305,11 @@ class Modules\Extension\Contracts\Data\FieldDefinition
 )
   __construct(string $key, string $label, string $type = 'string', bool $required = false, array $options = array (
 ), ?string $help = NULL, int $max = 255, array $fields = array (
-), bool $editable = true, bool $legacyMarkdown = false)
+), bool $editable = true, bool $legacyMarkdown = false, ?int $minValue = NULL, ?int $maxValue = NULL)
   static string(string $key, string $label, bool $required = false, ?string $help = NULL, int $max = 255): self
   static text(string $key, string $label, bool $required = false, ?string $help = NULL, int $max = 5000): self
   static richText(string $key, string $label, bool $required = false, ?string $help = NULL, int $max = 5000, bool $legacyMarkdown = false): self
-  static int(string $key, string $label, bool $required = false, ?string $help = NULL): self
+  static int(string $key, string $label, bool $required = false, ?string $help = NULL, ?int $min = NULL, ?int $max = NULL): self
   static bool(string $key, string $label, ?string $help = NULL): self
   static select(string $key, string $label, array $options, bool $required = false, ?string $help = NULL): self
   static date(string $key, string $label, bool $required = false, ?string $help = NULL): self
