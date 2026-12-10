@@ -7,6 +7,7 @@ namespace Modules\Catalog\Application\Products;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Application\Media\ImageSizes;
 use Modules\Catalog\Application\Media\MediaModels;
 use Modules\Catalog\Application\Search\ProductSearch;
@@ -147,7 +148,7 @@ final class StorefrontProductQuery
 
         return [
             // Swatch của thẻ (`colors`) thay bằng trục chọn `options` ở trang chi tiết.
-            ...array_diff_key($this->summary($product, $locale, includeHover: false), ['colors' => true]),
+            ...$this->summary($product, $locale, includeHover: false, includeColors: false),
             'description' => $product->translate('description', $locale),
             'care_instructions' => $product->translate('care_instructions', $locale),
             'meta_title' => $product->translate('meta_title', $locale),
@@ -292,7 +293,8 @@ final class StorefrontProductQuery
     private static function summaryRelations(): array
     {
         return ['translations', 'options', 'optionValues', 'commonImages.media',
-            'variants' => fn (\Illuminate\Contracts\Database\Eloquent\Builder $query) => $query->where('status', 'active')->with(['optionValues', 'gallery.media.poster'])];
+            // Giá trị tuỳ chọn của SKU gắn sau (withReferences), dùng chung model giá trị — không eager load nhiều-nhiều.
+            'variants' => fn (\Illuminate\Contracts\Database\Eloquent\Builder $query) => $query->where('status', 'active')->with(['gallery.media.poster'])];
     }
 
     /**
@@ -327,11 +329,36 @@ final class StorefrontProductQuery
         foreach ($rows as $row) {
             $row->setRelation('value', $this->optionValues[(int) $row->option_value_id] ?? null);
         }
+        $this->attachVariantValues($products->flatMap(fn (Product $product) => $product->variants));
 
         return $products;
     }
 
-    private function summary(Product $product, string $locale, bool $includeHover = true): array
+    /**
+     * Giá trị tuỳ chọn của SKU đọc từ bảng nối, gắn model giá trị (kèm bản dịch) đã nạp trong request. Eager load quan hệ
+     * nhiều-nhiều dựng một bản sao giá trị cho từng SKU: 24 thẻ × 20 SKU × 2 trục ≈ 1.000 model — phần lớn thời gian dựng thẻ.
+     *
+     * @param  Collection<int, Variant>  $variants
+     */
+    private function attachVariantValues(Collection $variants): void
+    {
+        if ($variants->isEmpty()) {
+            return;
+        }
+        $rows = DB::table('variant_option_values')->whereIn('variant_id', $variants->pluck('id')->all())->get(['variant_id', 'option_value_id']);
+        $valueIds = array_diff(array_unique($rows->pluck('option_value_id')->map(fn (mixed $id): int => (int) $id)->all()), array_keys($this->optionValues));
+        if ($valueIds !== []) {
+            $this->optionValues += OptionValue::query()->with('translations')->whereIn('id', $valueIds)->get()->keyBy('id')->all();
+        }
+        $byVariant = $rows->groupBy('variant_id');
+        foreach ($variants as $variant) {
+            $variant->setRelation('optionValues', new EloquentCollection(
+                $byVariant->get($variant->id, collect())->map(fn (object $row): ?OptionValue => $this->optionValues[(int) $row->option_value_id] ?? null)->filter()->values()->all(),
+            ));
+        }
+    }
+
+    private function summary(Product $product, string $locale, bool $includeHover = true, bool $includeColors = true): array
     {
         // Ảnh chung đứng trước ảnh SKU; gallery SKU chỉ có video thì lấy poster đầu tiên có sẵn.
         $items = $product->variants->flatMap(fn (Variant $variant) => $variant->gallery);
@@ -358,7 +385,7 @@ final class StorefrontProductQuery
                 'srcset' => $second->srcset(ImageSizes::PRODUCT) ?: null,
             ]]),
             // Swatch của thẻ: giá trị của trục kiểu ô màu (nếu có) mà SKU đang bán dùng (ADR-045).
-            'colors' => $this->swatches($product, $locale),
+            ...($includeColors ? ['colors' => $this->swatches($product, $locale)] : []),
             'variant_ids' => $product->variants->where('status', VariantStatus::Active)->pluck('id')->values()->all(),
         ];
     }
@@ -376,9 +403,17 @@ final class StorefrontProductQuery
             return [];
         }
 
+        // SKU theo giá trị, lập một lần (thứ tự SKU giữ nguyên) — không lọc lại mọi SKU cho từng màu.
+        $variantsByValue = [];
+        foreach ($product->variants as $variant) {
+            foreach ($variant->optionValues as $value) {
+                $variantsByValue[$value->id][] = $variant;
+            }
+        }
+
         return $this->axisValues($product, $axis, onlyUsed: false)->map(fn (OptionValue $value): array => [
             'code' => $value->code, 'name' => $value->translate('name', $locale), 'hex' => $value->hex, 'family' => (string) ($value->family ?? 'multi'),
-            'image_url' => self::imageUrl($this->variantsWith($product, $value->id)->flatMap(fn (Variant $variant) => $variant->gallery), 400),
+            'image_url' => self::imageUrl(collect($variantsByValue[$value->id] ?? [])->flatMap(fn (Variant $variant) => $variant->gallery), 400),
         ])->values()->all();
     }
 

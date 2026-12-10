@@ -22,6 +22,7 @@ use Modules\Shared\Support\StoreClock;
 use Modules\Storefront\Application\NativeCustomerSignIn;
 use Modules\Storefront\Application\OrderPresenter;
 use Modules\Storefront\Application\ReturnFormPresenter;
+use Modules\Storefront\Application\SignedInCustomer;
 use Modules\Storefront\Contracts\CustomerSignIn;
 use Modules\Storefront\Http\Requests\CancelOrderRequest;
 
@@ -44,6 +45,7 @@ final class AccountController
         private readonly CustomerOrders $orders,
         private readonly OrderPresenter $presenter,
         private readonly CustomerSignIn $signIn,
+        private readonly SignedInCustomer $signedIn,
     ) {}
 
     public function login(Request $request): View|RedirectResponse
@@ -259,9 +261,7 @@ final class AccountController
 
     private function customer(Request $request): ?CustomerData
     {
-        $token = (string) $request->session()->get(self::TOKEN, '');
-
-        return $token === '' ? null : $this->sessions->authenticate($token);
+        return $this->signedIn->current($request);
     }
 
     private function required(Request $request): CustomerData

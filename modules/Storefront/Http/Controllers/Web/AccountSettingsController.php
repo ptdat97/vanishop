@@ -18,6 +18,7 @@ use Modules\Customer\Contracts\Requests\PasswordRequest;
 use Modules\Customer\Contracts\Requests\ProfileRequest;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Application\AddressOptions;
+use Modules\Storefront\Application\SignedInCustomer;
 
 /**
  * Tài khoản khách trên native storefront: sửa hồ sơ, đặt/đổi mật khẩu, sổ địa chỉ (thêm/sửa/xoá/mặc định), xoá
@@ -26,12 +27,11 @@ use Modules\Storefront\Application\AddressOptions;
  */
 final class AccountSettingsController
 {
-    private const string TOKEN = 'vani.customer_token';
-
     public function __construct(
         private readonly CustomerSessions $sessions,
         private readonly CustomerAccounts $accounts,
         private readonly AddressOptions $addressOptions,
+        private readonly SignedInCustomer $signedIn,
     ) {}
 
     public function profile(Request $request): View
@@ -216,8 +216,6 @@ final class AccountSettingsController
 
     private function required(Request $request): CustomerData
     {
-        $token = (string) $request->session()->get(self::TOKEN, '');
-
-        return ($token === '' ? null : $this->sessions->authenticate($token)) ?? abort(401);
+        return $this->signedIn->current($request) ?? abort(401);
     }
 }

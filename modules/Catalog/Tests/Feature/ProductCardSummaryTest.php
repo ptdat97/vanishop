@@ -1,0 +1,79 @@
+<?php
+
+use Illuminate\Support\Facades\DB;
+use Modules\Catalog\Contracts\CatalogReader;
+use Modules\Catalog\Persistence\Models\Media;
+use Modules\Catalog\Persistence\Models\OptionValue;
+use Modules\Catalog\Persistence\Models\Variant;
+use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
+use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
+use Tests\Support\QueryLog;
+
+require_once __DIR__.'/CatalogTestHelpers.php';
+require_once __DIR__.'/../../../Pricing/Tests/Feature/PricingTestHelpers.php';
+
+/*
+| Thẻ sản phẩm (danh sách, khối trang chủ, `productsByIds`): swatch là mọi màu của sản phẩm theo thứ tự của sản phẩm (kể cả
+| màu chưa có SKU), ảnh swatch = ảnh đầu tiên của SKU đầu tiên mang màu đó. Giá trị tuỳ chọn của SKU dùng chung model với
+| giá trị của sản phẩm: số truy vấn không tăng theo số sản phẩm/SKU.
+*/
+
+function cardMedia(string $name): Media
+{
+    return Media::query()->create(['disk' => 'public', 'path' => "media/{$name}.jpg", 'folder' => '', 'original_name' => "{$name}.jpg", 'mime_type' => 'image/jpeg', 'size_bytes' => 1, 'width' => 1, 'height' => 1, 'checksum' => hash('sha256', $name)]);
+}
+
+/**
+ * Sản phẩm có `$colors` màu × 2 size; SKU size thứ hai của màu thứ hai có ảnh; thêm một màu chưa có SKU.
+ *
+ * @return array{product: int, colors: list<string>, image: string} `image` = checksum của ảnh (URL ảnh dựng theo checksum)
+ */
+function cardProduct(int $colors): array
+{
+    $product = T::product();
+    $codes = [];
+    $variants = [];
+    for ($c = 0; $c < $colors; $c++) {
+        $created = P::variants($product, ['S', 'M']);
+        $variants[] = $created;
+        $codes[] = Variant::query()->with('optionValues.type')->find($created[0]->id)->optionValues->first(fn (OptionValue $value): bool => $value->type->code === 'color')->code;
+    }
+    $unused = OptionValue::factory()->color()->create();
+    T::optionValues($product, $unused);
+    $codes[] = $unused->code;
+    $media = cardMedia("p{$product->id}");
+    T::seed(fn () => $variants[1][1]->gallery()->create(['media_id' => $media->id, 'role' => 'gallery', 'position' => 1]));
+
+    return ['product' => $product->id, 'colors' => $codes, 'image' => $media->checksum];
+}
+
+it('swatch thẻ sản phẩm theo thứ tự màu của sản phẩm, ảnh của SKU đầu tiên mang màu; số truy vấn không tăng theo số sản phẩm', function () {
+    $first = cardProduct(3);
+    $second = cardProduct(2);
+    $reader = app(CatalogReader::class);
+
+    $cards = collect($reader->productsByIds([$second['product'], $first['product']], 'vi', now()->getTimestamp()))->keyBy('id');
+
+    foreach ([$first, $second] as $expected) {
+        $colors = $cards[$expected['product']]['colors'];
+        expect(array_column($colors, 'code'))->toBe($expected['colors'])
+            ->and($colors[0]['image_url'])->toBeNull()
+            ->and($colors[1]['image_url'])->toContain($expected['image'])
+            ->and(end($colors)['image_url'])->toBeNull();
+    }
+    expect($cards->keys()->all())->toBe([$second['product'], $first['product']])
+        ->and($cards[$first['product']]['variant_ids'])->toHaveCount(6)
+        ->and($cards[$first['product']]['image_url'])->toContain($first['image']);
+
+    $count = function (array $ids): int {
+        app()->forgetScopedInstances();
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        app(CatalogReader::class)->productsByIds($ids, 'vi', now()->getTimestamp());
+        DB::disableQueryLog();
+
+        return count(QueryLog::queries());
+    };
+    $count([$first['product']]); // lượt đầu đưa cấu hình cửa hàng vào cache — không thuộc phần đo
+    expect($count([$first['product'], $second['product']]))->toBe($count([$first['product']]));
+});

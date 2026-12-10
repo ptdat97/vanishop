@@ -112,6 +112,8 @@ final class ThemeSettings
             'select' => ['enum' => [...array_map('strval', array_keys($field->options)), null]],
             'date' => ['type' => ['string', 'null'], 'format' => 'date'],
             'repeater' => ['type' => ['array', 'null']],
+            // FieldDefinition đã chặn kiểu ngoài TYPES lúc tạo; kiểu mới thêm vào TYPES phải có schema ở đây.
+            default => throw new \LogicException("Kiểu trường [{$field->type}] chưa có JSON schema."),
         };
 
         return ['title' => (string) __($field->label)] + ($field->help === null ? [] : ['description' => (string) __($field->help)]) + $schema;

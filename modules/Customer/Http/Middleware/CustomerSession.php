@@ -7,6 +7,7 @@ namespace Modules\Customer\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Modules\Customer\Application\AuthService;
+use Modules\Customer\Persistence\Models\Customer;
 use Modules\Shared\Context\Actor;
 use Modules\Shared\Context\ActorType;
 use Modules\Shared\Context\ContextScope;
@@ -22,6 +23,9 @@ final class CustomerSession
 {
     public const string SESSION_KEY = 'vani.customer_token';
 
+    /** Băm token đã xác thực trong request: route lồng hai nhóm (`vani.customer-session` rồi `:required`) không xác thực lại. */
+    private const string RESOLVED_TOKEN = 'vani.customer_session.resolved';
+
     public function __construct(
         private readonly AuthService $auth,
         private readonly CurrentContext $context,
@@ -30,7 +34,7 @@ final class CustomerSession
     public function handle(Request $request, Closure $next, string $mode = 'optional'): Response
     {
         $token = (string) $request->session()->get(self::SESSION_KEY, '');
-        $customer = $token === '' ? null : $this->auth->authenticate($token);
+        $customer = $token === '' ? null : ($this->resolved($request, $token) ?? $this->auth->authenticate($token));
 
         if ($customer === null) {
             if ($token !== '') {
@@ -44,9 +48,17 @@ final class CustomerSession
         }
 
         $request->attributes->set(AuthenticateCustomer::ATTRIBUTE, $customer);
+        $request->attributes->set(self::RESOLVED_TOKEN, hash('sha256', $token));
         $scope = $this->context->has() ? $this->context->scope() : null;
         $this->context->set(new ContextScope(new Actor(ActorType::Customer, $customer->id, $customer->public_id), $scope?->locale));
 
         return $next($request);
+    }
+
+    private function resolved(Request $request, string $token): ?Customer
+    {
+        $customer = $request->attributes->get(AuthenticateCustomer::ATTRIBUTE);
+
+        return $customer instanceof Customer && $request->attributes->get(self::RESOLVED_TOKEN) === hash('sha256', $token) ? $customer : null;
     }
 }

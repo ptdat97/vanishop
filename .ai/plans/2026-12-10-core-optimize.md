@@ -1,7 +1,7 @@
 # Rà soát và tối ưu Core thương mại
 
 - Ngày: 2026-12-10 · Yêu cầu: "rà soát lại dự án vanishop/ tiến hành improve, optimize lần lượt từng phần, tập trung từ core ecommerce trước"
-- Trạng thái: Xong (đợt 1, 2)
+- Trạng thái: Xong (đợt 1, 2, 3 — storefront)
 
 ## Phân tích
 
@@ -35,6 +35,21 @@ Kết luận: đường đọc nóng của Core không có N+1; số truy vấn 
 | 5 | Payload tích hợp `order.created`: `linesOf` + `priceBreakdowns` cùng nạp đơn/dòng (~3 truy vấn khoá chính, sau commit) | `Ordering/Application/EloquentOrderReader` | — | ⏸ không làm: `OrderReader` là `#[PluginApi]` — gộp cần method mới (đổi hợp đồng) hoặc cache trong reader (rủi ro dữ liệu cũ); lợi không đủ |
 | 6 | Listener sau đặt hàng đọc lại đơn theo id (thông báo, thanh toán COD): 3 lần | Notification, Payment | — | ⏸ không làm: mỗi module đọc đơn qua contract của mình; truyền đơn qua event là đổi hợp đồng event |
 | 7 | Giữ hàng ghi từng dòng (biến động/giữ hàng chèn lẻ) | `Inventory/Application/ReservationService` | concurrency MySQL | ⏸ không làm: lợi ít với đơn 1–3 dòng, đụng bất biến tồn |
+
+## Đợt 3 — Storefront
+
+Đo (cache trang `app` mặc định): trang công khai HIT 0 truy vấn; `/_vani/phien` 0–4. Chi phí thật ở trang không cache:
+tìm kiếm (luôn BYPASS), lần MISS của danh mục/thương hiệu/sản phẩm, Storefront API, trang tài khoản. Số truy vấn mọi trang
+không tăng theo số sản phẩm; nhưng thời gian dựng thẻ sản phẩm tăng mạnh theo số SKU — gần như toàn bộ là PHP (hydrate
+model), SQL < 10%.
+
+| # | Việc | File | Test | Trạng thái |
+|---|---|---|---|---|
+| 8 | Thẻ sản phẩm: giá trị tuỳ chọn của SKU đọc từ bảng nối, gắn model dùng chung (không eager load nhiều-nhiều: 1.536 → 576 model `OptionValue` cho 24 thẻ × 20 SKU); swatch lập chỉ mục SKU theo giá trị một lần; trang chi tiết không tính `colors` rồi bỏ. Dựng 24 thẻ × 20 SKU: **73 → 44 ms**, số truy vấn giữ nguyên | `Catalog/Application/Products/StorefrontProductQuery` | `ProductCardSummaryTest` (xanh trên code cũ) | ✅ |
+| 9 | Trang tài khoản: token phiên xác thực 3 → 1 lần (route lồng `vani.customer-session` + `:required`; controller đọc khách theo id đã nhận diện — `SignedInCustomer` gộp hai method trùng của hai controller); GET tài khoản chạy trong `vani.read-only` (giỏ của khách đọc một lần). Tổng quan tài khoản: −4 truy vấn | `Customer/Http/Middleware/CustomerSession`, `Storefront/Application/SignedInCustomer`, `AccountController`, `AccountSettingsController`, `storefront-web.php` | `AccountPageQueriesTest` (đỏ trên code cũ) | ✅ |
+| 10 | PHPStan tồn đọng: `ThemeSettings::fieldSchema` match thiếu nhánh — thêm `default` báo lỗi (không thu hẹp PHPDoc của `FieldDefinition` vì là `#[PluginApi]`) | `Storefront/Application/Theme/ThemeSettings` | test Theme | ✅ |
+| 11 | Thẻ sản phẩm còn lại (~44 ms / 24 thẻ × 20 SKU): hydrate `Variant` + gallery, nạp giá trị tuỳ chọn + bản dịch, `summary` | Catalog | — | ⬜ đợt sau nếu cần (đo trên dữ liệu thật trước) |
+| 12 | PDP khách đăng nhập khi tắt cache: 41 truy vấn (không trùng tham số) | Storefront | — | ⏸ mặc định cache `app` → HIT |
 
 ## Kiểm thử
 

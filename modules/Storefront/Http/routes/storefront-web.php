@@ -96,7 +96,8 @@ foreach (StoreLocale::supported() as $locale) {
                     Route::post($p('account.unsubscribe'), [AccountSettingsController::class, 'unsubscribe'])->where('channel', '[a-z][a-z0-9_]{1,31}')->name('account.unsubscribe.confirm');
                 });
             });
-            Route::middleware('vani.customer-session:required')->group(function () use ($p): void {
+            // GET của tài khoản chỉ hiển thị: phạm vi chỉ đọc (giỏ ở đầu trang, khuyến mãi… đọc một lần); PUT/POST không bị ảnh hưởng.
+            Route::middleware(['vani.customer-session:required', 'vani.read-only'])->group(function () use ($p): void {
                 Route::get($p('account'), [AccountController::class, 'dashboard'])->name('account');
                 Route::get($p('account.orders'), [AccountController::class, 'orders'])->name('account.orders');
                 Route::get($p('account.order'), [AccountController::class, 'order'])->name('account.order');
