@@ -8,12 +8,12 @@ use Plugin\StorefrontExtras\StorefrontExtrasServiceProvider;
 
 require_once __DIR__.'/../../modules/Catalog/Tests/Feature/CatalogTestHelpers.php';
 
-it('sửa repeater cũ, xem trước trên viewport desktop và nhập bố cục vào bản nháp', function () {
+it('sửa repeater, xem trước trên viewport desktop và nhập bố cục vào bản nháp', function () {
     $this->actingAs(Catalog::staff(['admin.access', 'storefront.manage']), 'staff');
     Catalog::seed(function () {
         app()->register(StorefrontExtrasServiceProvider::class);
         app(Settings::class)->set('core', 'storefront.builder.home', [
-            ['type' => 'extras_features', 'config' => ['item_1_title' => 'Giao nhanh']],
+            ['type' => 'extras_features', 'config' => ['items' => [['icon' => 'truck', 'title' => 'Giao nhanh']]]],
         ]);
     });
 
