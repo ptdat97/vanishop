@@ -7,7 +7,7 @@
   - "chọn daisyUI + Basecoat, viết lại plan chi tiết"
   - "đồng ý cả 5, commit rồi bắt đầu bước 1"
   - (sau bước 1) "Bỏ daisyUI, giữ Basecoat"
-- Trạng thái: Đang làm. Bước 1–9 xong (2026-12-11).
+- Trạng thái: Đang làm. Bước 1–9, 11 xong (2026-12-11).
 
 ## Quyết định
 
@@ -110,7 +110,7 @@ Quy trình mỗi bước:
 | 8 | **Badge**: `vani-badge` cho badge đếm — số món giỏ (header), số yêu thích (`vani.wishlist` 1.6.1), số lượng dòng ở tóm tắt checkout. Phần chung (`rounded-full text-center text-white`) gộp selector với `vani-bottom-nav-badge`. Không gộp: chip mã giảm giá (viền đứt, mono — khác hẳn), badge số bộ lọc ở danh sách (cao 16px, không min-width — gộp sẽ đổi giao diện) | `css/app.css`, `header/cart`, `checkout-summary`, wishlist `header` | `ThemeComponentStyleTest` thêm badge header + checkout (xanh trên code cũ) | ✅ |
 | 9 | **Khoá quy ước bằng test**: view storefront / JS public của plugin không dùng lớp móc Basecoat hay `data-popover` / `window.basecoat`; mọi lớp `vani-*` plugin dùng làm class (14 lớp hiện nay) phải có trong `app.css` của theme | `tests/Architecture/ThemeUiConventionsTest.php`, `.ai/architecture/boundaries.md` | Architecture 125; thử chèn `dropdown-menu` và lớp `vani-*` không tồn tại vào view plugin → cả hai test đỏ | ✅ |
 | 10 | (Tuỳ chọn) Tab dọc danh mục chia đôi → Basecoat `tabs` nếu bớt được `mobile-category-nav.js` | `partials/mobile-category-nav/*`, `js/mobile-category-nav.js` | `MobileCategoryNavTest` | ⬜ |
-| 11 | **Tài liệu + giấy phép**: `storefront.md` mục "Thành phần UI"; CHANGELOG-extension (partial đổi markup); README theme ghi nguồn Basecoat (MIT) | docs, `custom/theme/vani-base/README.md` | — | ⬜ |
+| 11 | **Tài liệu + giấy phép**: `storefront.md` §5c "Thành phần UI" (bảng lớp `vani-*`, mẫu `<details>`, Basecoat chỉ JS + nguồn MIT + cách thêm / nâng bản). Theme không có README: ghi nguồn Basecoat ở §5c như Swiper / PhotoSwipe (§3a). CHANGELOG-extension đã ghi từng bước (0.5.209–0.5.213) | `docs/14-storefront/storefront.md` | — | ✅ |
 
 Thứ tự: 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 11, cuối cùng là 10 nếu cần.
 
@@ -138,12 +138,9 @@ Thứ tự: 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 11, cuối cùng là
 
 ## Docs cần cập nhật
 
-- `docs/14-storefront/storefront.md`:
-  - thành phần UI;
-  - quy ước `vani-*` (API cho plugin / theme con);
-  - Basecoat khởi tạo tự động, khi nào thêm component.
-- `docs/04-extension/CHANGELOG-extension.md`: partial nào đổi markup.
-- `custom/theme/vani-base/README.md`: ghi nguồn Basecoat.
+- `docs/14-storefront/storefront.md` §5c (bước 11), các mục menu, checkout, bộ lọc, menu tài khoản (từng bước) — ✅
+- `docs/04-extension/CHANGELOG-extension.md`: 0.5.209 (menu chính), 0.5.210 (tóm tắt checkout), 0.5.211 (bộ lọc), 0.5.212 (menu tài khoản), 0.5.213 (badge) — ✅
+- `.ai/architecture/boundaries.md`: dòng Theme UI (bước 9) — ✅
 
 ## Phụ lục: so sánh thư viện (2026-12-10)
 

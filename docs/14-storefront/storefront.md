@@ -267,6 +267,27 @@ StorefrontExtras có block `extras_featured_collection` tại Admin → Giao di�
 
 Storefront khai báo nhóm middleware qua `StorefrontRouteMiddleware`. Shared dùng nhóm API khi nạp route module. Extension dùng các nhóm API, trang plugin và tài khoản, theo thứ tự middleware và quy tắc cache do Storefront định nghĩa.
 
+### 5c. Thành phần UI (lớp `vani-*`, `<details>`, Basecoat)
+
+Kế hoạch: [.ai/plans/2026-12-10-ui-basecoat.md](../../.ai/plans/2026-12-10-ui-basecoat.md) (0.5.209–0.5.213).
+
+- **Lớp `vani-*` là API giao diện cho plugin và theme con** (định nghĩa trong `css/app.css` bằng `@apply`, chỉ sinh CSS cho lớp có thật). Giữ tên; đổi / gỡ lớp → ghi CHANGELOG-extension. `ThemeUiConventionsTest` đỏ khi plugin dùng lớp `vani-*` mà theme không định nghĩa.
+
+  | Lớp | Dùng cho |
+  | --- | --- |
+  | `vani-button-primary` | Nút chính chữ hoa (mua, đặt hàng) |
+  | `vani-button` | Nút đặc gọn (form tài khoản, tra cứu đơn, đổi trả, áp mã) |
+  | `vani-button-outline` | Nút viền (bộ lọc) |
+  | `vani-input` | Ô nhập / chọn / văn bản của form tài khoản, tra cứu, đổi trả, ô thêm checkout (ô checkout chính: `vani-checkout-input`) |
+  | `vani-badge` | Badge đếm (số món giỏ, số yêu thích, số lượng dòng) — vị trí, màu khác thêm utility |
+  | `vani-summary` | `<summary>` dạng hàng: ẩn marker, `[data-chevron]` bên trong xoay khi `<details>` mở |
+  | `vani-text-link`, `vani-overline`, `vani-prose`, `vani-bottom-nav-*`, `vani-carousel*`, `vani-catalog-banner*`, `vani-editorial-title` | Như trước |
+
+  Utility thêm sau lớp thắng lớp (lớp nằm ở `@layer components`): `vani-button py-1.5 text-sm`, `vani-badge bg-slate-600`.
+- **Mở / đóng dùng `<details>` gốc** (không cần JS): tóm tắt đơn checkout (điện thoại), menu trang tài khoản (điện thoại), nhóm bộ lọc danh sách. Khung luôn mở trên màn rộng dùng `::details-content` (ngoài layer, trong `@supports`); trình duyệt chưa hỗ trợ thì `<summary>` vẫn hiện và JS mở sẵn.
+- **Basecoat** 1.4.5 (MIT, gói npm `basecoat-css`, ghim bản trong `package.json`): **chỉ JS, không dùng CSS** của Basecoat. `js/app.js` import lõi `basecoat-css/basecoat` rồi component; lõi tự khởi tạo phần tử có lớp móc, kể cả HTML dựng lại sau (`MutationObserver`). Hiện dùng `navigation-menu` cho menu chính máy tính (`partials.menu`). Lớp móc (`navigation-menu`, `[data-popover]`…) chỉ để JS tìm, không có rule CSS; trạng thái hiện / ẩn theo `aria-hidden` bằng utility. Plugin không dùng lớp móc hay `window.basecoat` (`ThemeUiConventionsTest`).
+- **Thêm component Basecoat:** chỉ khi hành vi phím / ARIA chưa có bằng phần tử gốc (`<details>`, `<dialog>`) và JS hiện có. Import component trong `app.js` sau lõi, đo JS (ngân sách `StorefrontMobileBudgetTest`: JS 64 KB, CSS 96 KB chưa nén), test trình duyệt cả có và không JS. Không dùng `dropdown-menu` cho danh sách link (là widget `role="menu"`, gắn `aria-hidden` khi đóng). Nâng bản: `npm install --save-exact basecoat-css@<bản>`, đọc changelog, chạy `MainMenuTest`.
+
 ### 5b. Ảnh sản phẩm và đo lượt xem
 
 - Ảnh bìa CMS, banner danh mục desktop và logo thương hiệu lấy `srcset` từ các bản thu nhỏ khi có. Ảnh gốc storefront nhận cũng nằm dưới `/cache/` (bản đã thu vừa khung, bỏ EXIF — 0.5.144); chỉ video và chuyển hướng dự phòng khi xử lý ảnh lỗi dùng `/storage/media/…`, phụ thuộc link `public/storage` đến `storage/app/public` khi dùng disk `public`. URL `/cache/` được cấu hình riêng ở web server. [Runbook production](../18-operations/production.md)
