@@ -157,7 +157,7 @@ export function createCart({ urls, request, cartPage, firstError }) {
                     cartPage.setAttribute('aria-busy', 'false');
                 }
             };
-            const selectedLines = () => [...cartPage.querySelectorAll('[data-select-line]')].filter((input) => input.checked && !input.disabled).map((input) => Number(input.dataset.line));
+            const selectedLines = () => [...cartPage.querySelectorAll('[data-select-line]')].filter((input) => input.checked && !input.disabled).map((input) => Number(input.value));
             const updateQuantity = (input, quantity) => {
                 if (quantity === Number(input.defaultValue)) return;
                 const line = Number(input.dataset.line);

@@ -6,6 +6,14 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.216 — 2026-12-11 · Extension API 1.101.0
+
+Sửa lỗi trang giỏ: bấm ô chọn dòng / "Chọn tất cả" báo "Line ids (dòng 1) phải là số nguyên." Không phá vỡ. Extension API không đổi.
+
+- Theme `vani-base` `cart.js`: dòng được chọn lấy từ `value` của ô `[data-select-line]` (mã dòng, cũng là giá trị `lines[]` form không JS gửi) thay cho `data-line` — ô chọn mất `data-line` từ đợt giao diện mobile (2026-11-23) nên JS gửi `line_ids: [null]`. Theme con override `partials.cart-page` giữ `value` = mã dòng.
+
+**Plugin cần cập nhật:** không.
+
 ## 0.5.215 — 2026-12-11 · Extension API 1.101.0
 
 Checkout áp / bỏ mã giảm giá không tải lại trang (như trang giỏ). Không phá vỡ. Extension API không đổi.

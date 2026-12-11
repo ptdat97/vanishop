@@ -110,3 +110,27 @@ it('giỏ ở 320px giữ nút thanh toán trong tầm tay và giữ focus khi t
         ->assertSeeIn('[data-cart-bottom]', '600.000')
         ->assertNoJavaScriptErrors();
 });
+
+it('chọn / bỏ chọn dòng ở trang giỏ tính lại tạm tính tại chỗ, không báo lỗi', function () {
+    ['s' => $s, 'm' => $m] = C::store();
+    $page = visit("/san-pham/{$s->product->slug}?sku={$s->sku}")->on()->mobile()
+        ->click('[data-pdp-purchase]')
+        ->assertVisible('[data-vani-offcanvas-cart][open]')
+        ->navigate("/san-pham/{$m->product->slug}?sku={$m->sku}")
+        ->click('[data-pdp-purchase]')
+        ->assertVisible('[data-vani-offcanvas-cart][open]')
+        ->navigate('/gio-hang')
+        ->assertSeeIn('[data-vani-value="cart.selected_subtotal"]', '500.000');
+    $page->script('() => { window.cartNotReloaded = true; }');
+    $lineOfS = (int) $page->script("() => document.querySelector('[data-select-line]:checked').value");
+
+    $page->click("#cart-select-{$lineOfS}")
+        ->assertSeeIn('[data-vani-value="cart.selected_subtotal"]', '200.000')
+        ->assertNotChecked("#cart-select-{$lineOfS}")
+        ->assertMissing('[data-vani-notification="error"]')
+        ->click('#cart-select-all')
+        ->assertSeeIn('[data-vani-value="cart.selected_subtotal"]', '500.000')
+        ->assertChecked("#cart-select-{$lineOfS}")
+        ->assertScript('window.cartNotReloaded', true)
+        ->assertNoJavaScriptErrors();
+});
