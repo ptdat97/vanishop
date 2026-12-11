@@ -7,7 +7,7 @@
   - "chọn daisyUI + Basecoat, viết lại plan chi tiết"
   - "đồng ý cả 5, commit rồi bắt đầu bước 1"
   - (sau bước 1) "Bỏ daisyUI, giữ Basecoat"
-- Trạng thái: Đang làm. Bước 1–8 xong (2026-12-11).
+- Trạng thái: Đang làm. Bước 1–9 xong (2026-12-11).
 
 ## Quyết định
 
@@ -108,7 +108,7 @@ Quy trình mỗi bước:
 | 6 | **Menu tài khoản (điện thoại)** → `<details>` (Owner chọn 2026-12-11 thay Basecoat `dropdown-menu`: widget `role=menu`, `aria-hidden` khi đóng ẩn danh sách máy tính khỏi trình đọc màn hình, link plugin phải có `role=menuitem`). `mountAccountMenu` chỉ còn bấm ra ngoài / Escape | `partials/account-menu`, `js/header.js` | `AccountMenuTest` giữ kỳ vọng | ✅ |
 | 7 | **Ô nhập**: `vani-input` (input / select / textarea cùng kiểu, 33 chỗ: form tài khoản, tra cứu đơn, đổi trả, ô thêm của checkout). Không cần `vani-select` / `vani-textarea` (cùng kiểu). Ô checkout giữ `vani-checkout-input`. Bù CSS: gỡ rule chết `.vani-toast-progress` (+ keyframes) và `body:has([data-vani-cms-announcement]…)` (cả hai thuộc tính không còn nơi render) | `css/app.css`, 12 view theme | `ThemeComponentStyleTest` thêm 2 case ô nhập (xanh trên code cũ); browser 132/132 | ✅ |
 | 8 | **Badge**: `vani-badge` cho badge đếm — số món giỏ (header), số yêu thích (`vani.wishlist` 1.6.1), số lượng dòng ở tóm tắt checkout. Phần chung (`rounded-full text-center text-white`) gộp selector với `vani-bottom-nav-badge`. Không gộp: chip mã giảm giá (viền đứt, mono — khác hẳn), badge số bộ lọc ở danh sách (cao 16px, không min-width — gộp sẽ đổi giao diện) | `css/app.css`, `header/cart`, `checkout-summary`, wishlist `header` | `ThemeComponentStyleTest` thêm badge header + checkout (xanh trên code cũ) | ✅ |
-| 9 | **Khoá quy ước bằng test**: view plugin không chứa class móc Basecoat; plugin chỉ dùng `vani-*` | `tests/Architecture/…` | Architecture | ⬜ |
+| 9 | **Khoá quy ước bằng test**: view storefront / JS public của plugin không dùng lớp móc Basecoat hay `data-popover` / `window.basecoat`; mọi lớp `vani-*` plugin dùng làm class (14 lớp hiện nay) phải có trong `app.css` của theme | `tests/Architecture/ThemeUiConventionsTest.php`, `.ai/architecture/boundaries.md` | Architecture 125; thử chèn `dropdown-menu` và lớp `vani-*` không tồn tại vào view plugin → cả hai test đỏ | ✅ |
 | 10 | (Tuỳ chọn) Tab dọc danh mục chia đôi → Basecoat `tabs` nếu bớt được `mobile-category-nav.js` | `partials/mobile-category-nav/*`, `js/mobile-category-nav.js` | `MobileCategoryNavTest` | ⬜ |
 | 11 | **Tài liệu + giấy phép**: `storefront.md` mục "Thành phần UI"; CHANGELOG-extension (partial đổi markup); README theme ghi nguồn Basecoat (MIT) | docs, `custom/theme/vani-base/README.md` | — | ⬜ |
 
