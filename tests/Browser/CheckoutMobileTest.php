@@ -157,6 +157,37 @@ it('điện thoại: tóm tắt đơn thu gọn sau nút kèm tổng, bấm mở
         ->assertNoJavaScriptErrors();
 });
 
+it('áp, nhập sai và bỏ mã giảm giá trong popup không tải lại trang (như trang giỏ)', function () {
+    C::promotion(['name' => 'Giảm 10%'], ['GIAM10' => null]);
+    $dialog = '#voucher-dialog-checkout';
+    $page = ($this->buyNow)();
+    $page->script('() => { window.checkoutNotReloaded = true; }');
+
+    $page->click('[data-checkout-summary-toggle]')
+        ->click('[data-checkout-vouchers] [data-voucher-trigger]')
+        ->fill('#voucher_code', 'GIAM10')
+        ->click("{$dialog} button[name=\"action\"][value=\"quote\"]")
+        ->assertSeeIn('[data-checkout-bar]', '300.000')
+        ->assertMissing("{$dialog}[open]")
+        ->assertSeeIn('[data-checkout-vouchers] [data-voucher-trigger]', 'GIAM10')
+        ->assertScript('document.activeElement?.matches("[data-voucher-trigger]")', true)
+        ->assertValue('input[name="expected_total"]', '300000')
+        // Mã không dùng được: không gắn, dòng nhắc trong khung tóm tắt.
+        ->click('[data-checkout-vouchers] [data-voucher-trigger]')
+        ->fill('#voucher_code', 'KHONG-CO')
+        ->click("{$dialog} button[name=\"action\"][value=\"quote\"]")
+        ->assertVisible('[data-voucher-notice]')
+        ->assertSeeIn('[data-checkout-bar]', '300.000')
+        ->click('[data-checkout-vouchers] [data-voucher-trigger]')
+        ->assertValue('#voucher_code', '')
+        ->click("{$dialog} button[name=\"voucher_remove\"]")
+        ->assertSeeIn('[data-checkout-bar]', '330.000')
+        ->assertMissing('[data-checkout-vouchers] [data-voucher-chip]')
+        ->assertScript('window.checkoutNotReloaded', true)
+        ->assertPathIs('/thanh-toan')
+        ->assertNoJavaScriptErrors();
+});
+
 it('khách đăng nhập chọn địa chỉ đã lưu: điền người nhận, tỉnh, phường', function () {
     $customer = H::account('0912345678');
     foreach ([['Nhà', '01', 'Thành phố Hà Nội', '10101003', 'Phường Ba Đình', true], ['Công ty', '29', 'Thành phố Hồ Chí Minh', '70101065', 'Phường Bến Thành', false]] as [$label, $province, $provinceName, $ward, $wardName, $default]) {

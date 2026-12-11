@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.215 — 2026-12-11 · Extension API 1.101.0
+
+Checkout áp / bỏ mã giảm giá không tải lại trang (như trang giỏ). Không phá vỡ. Extension API không đổi.
+
+- `CheckoutController@store`: header mới `X-Vani-Checkout-View: voucher` (cùng `action=quote` hoặc `voucher_remove`) — gắn / gỡ mã trong giỏ như đường không JS, trả partial `theme::partials.checkout-quote` (`Cache-Control: private, no-store`); mã bị từ chối hiện `data-voucher-notice`. Đường `X-Vani-Checkout-View: quote` giữ chỉ đọc. Không có JS: không đổi (gửi form, chuyển hướng).
+- Theme `vani-base` `checkout.js`: nút "Áp dụng" / "Bỏ" trong popup mã (và ví mã `vani.coupon-code`, vốn bấm nút "Áp dụng") gửi bằng fetch, đóng popup, thay tóm tắt / thanh đáy / `expected_total` tại chỗ, focus về nút mở popup. Lỗi mạng hoặc kiểm tra → gửi form thường.
+
+**Plugin cần cập nhật:** không.
+
 ## 0.5.214 — 2026-12-11 · Extension API 1.101.0
 
 Múi giờ cửa hàng đặt được trong Admin. Không phá vỡ.

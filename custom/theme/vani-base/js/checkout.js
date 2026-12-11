@@ -33,7 +33,12 @@ export function mountCheckout() {
         });
     }
 
-    async function requote(prepare = null) {
+    /**
+     * Tính lại báo giá rồi thay vùng tóm tắt / giao hàng / thanh toán / thanh đáy bằng HTML server vừa render.
+     * `voucherButton`: nút "Áp dụng" / "Bỏ mã" trong popup mã — đổi mã của giỏ (header `voucher`), không tải lại trang;
+     * lỗi mạng thì gửi form thường. Không có: chỉ tính lại (mã đang gõ chưa áp).
+     */
+    async function requote(prepare = null, voucherButton = null) {
         pending?.abort();
         const request = new AbortController();
         pending = request;
@@ -46,13 +51,13 @@ export function mountCheckout() {
         try {
             if (prepare) await prepare();
             if (request.signal.aborted) return;
-            const data = new FormData(form);
+            const data = voucherButton ? new FormData(form, voucherButton) : new FormData(form);
             data.set('action', 'quote');
-            data.delete('voucher_code');
+            if (!voucherButton) data.delete('voucher_code');
             const html = await window.vani.request('POST', form.getAttribute('action'), data, {
                 as: 'text',
                 redirect: 'error',
-                headers: { 'X-Vani-Checkout-View': 'quote' },
+                headers: { 'X-Vani-Checkout-View': voucherButton ? 'voucher' : 'quote' },
                 signal: request.signal,
             });
             const page = new DOMParser().parseFromString(html, 'text/html');
@@ -62,8 +67,14 @@ export function mountCheckout() {
             const replacements = selectors.map((selector) => [form.querySelector(selector), page.querySelector(selector)]);
             if (!currentTotal || !quotedTotal || replacements.some(([current, fresh]) => current && !fresh)) throw new Error('Missing checkout quote');
 
+            if (voucherButton) {
+                // Popup mã nằm trong vùng tóm tắt sắp thay: đóng trước; trường "đổi mã" (ví mã của plugin) đã dùng xong.
+                form.querySelector('dialog[data-voucher-dialog][open]')?.close();
+                form.querySelectorAll('input[name="voucher_replace"]').forEach((input) => input.remove());
+            }
             const focused = document.activeElement;
-            const voucher = form.querySelector('[name="voucher_code"]');
+            // Áp / bỏ mã xong thì ô mã trống như sau khi gửi form thường; tính lại thì giữ chữ khách đang gõ.
+            const voucher = voucherButton ? null : form.querySelector('[name="voucher_code"]');
             for (const [current, fresh] of replacements) {
                 if (!current) continue;
                 const replacement = document.importNode(fresh, true);
@@ -80,11 +91,16 @@ export function mountCheckout() {
                     replacement.querySelector('[data-checkout-submit], a[href="#checkout-summary"]')?.focus({ preventScroll: true });
                 }
             }
+            if (voucherButton) form.querySelector('[data-voucher-trigger]')?.focus({ preventScroll: true });
             currentTotal.value = quotedTotal.value;
             if (status) status.textContent = status.dataset.updated;
             document.dispatchEvent(new CustomEvent('vani:content-updated', { detail: { element: form } }));
         } catch {
-            if (!request.signal.aborted && status) {
+            if (!request.signal.aborted && voucherButton?.isConnected) {
+                // Không áp được qua JS (mạng, lỗi kiểm tra) → gửi form thường như khi không có JS.
+                form.dataset.vaniNativeSubmit = '';
+                form.requestSubmit(voucherButton);
+            } else if (!request.signal.aborted && status) {
                 status.textContent = status.dataset.failed;
                 status.classList.remove('sr-only');
             }
@@ -96,6 +112,16 @@ export function mountCheckout() {
         }
     }
 
+    // "Áp dụng" / "Bỏ mã" trong popup mã (cả nút "Dùng" của ví mã plugin, bấm "Áp dụng" hộ): đổi mã tại chỗ.
+    form.addEventListener('submit', (event) => {
+        if ('vaniNativeSubmit' in form.dataset) {
+            delete form.dataset.vaniNativeSubmit;
+            return;
+        }
+        if (event.defaultPrevented || !event.submitter?.matches('button[name="action"][value="quote"], button[name="voucher_remove"]')) return;
+        event.preventDefault();
+        void requote(null, event.submitter);
+    });
     form.addEventListener('submit', (event) => {
         if (event.defaultPrevented || !event.submitter?.matches('[data-checkout-submit]')) return;
         if (event.submitter.getAttribute('aria-disabled') === 'true') {

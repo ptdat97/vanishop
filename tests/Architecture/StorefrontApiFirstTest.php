@@ -283,6 +283,8 @@ function routeServices(Route $route): array
         return [];
     }
     [$class, $method] = str_contains($action, '@') ? explode('@', $action) : [$action, '__invoke'];
+    // Route khai báo `\Modules\…`: bỏ `\` đầu để so được với tên lớp từ Reflection (không thì không đi vào private method).
+    $class = ltrim($class, '\\');
     $reflection = new ReflectionClass($class);
     $types = [];
     foreach ($reflection->getConstructor()?->getParameters() ?? [] as $parameter) {

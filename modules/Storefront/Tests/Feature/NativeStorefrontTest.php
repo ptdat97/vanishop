@@ -221,6 +221,35 @@ it('báo giá trong trang trả HTML rút gọn và giữ mã giảm giá đã �
     expect(Order::query()->withoutGlobalScopes()->count())->toBe(0);
 });
 
+it('áp / bỏ mã trong popup khi có JS (X-Vani-Checkout-View: voucher): đổi mã của giỏ, trả HTML rút gọn, không chuyển trang', function () {
+    $this->post('/gio-hang', ['variant_id' => $this->s->id]);
+    C::promotion(['name' => 'Giảm 10%'], ['GIAM10' => null]);
+    $voucher = ['X-Vani-Checkout-View' => 'voucher'];
+
+    $this->post('/thanh-toan', [...($this->checkout)(), 'voucher_code' => 'GIAM10', 'action' => 'quote'], $voucher)
+        ->assertOk()
+        ->assertHeaderContains('Cache-Control', 'no-store')
+        ->assertSee('name="expected_total" value="300000"', false)
+        ->assertSee('data-checkout-voucher="GIAM10"', false)
+        ->assertDontSee('data-voucher-notice', false)
+        ->assertDontSee('data-checkout-form', false);
+
+    // Mã không dùng được: không gắn, dòng nhắc trong vùng tóm tắt (như form thường).
+    $this->post('/thanh-toan', [...($this->checkout)(), 'voucher_code' => 'KHONG-CO', 'action' => 'quote'], $voucher)
+        ->assertOk()
+        ->assertSee('data-voucher-notice', false)
+        ->assertSee('Đơn vẫn đặt được, không kèm mã.')
+        ->assertSee('name="expected_total" value="300000"', false);
+
+    $this->post('/thanh-toan', [...($this->checkout)(), 'voucher_remove' => 'GIAM10', 'action' => 'quote'], $voucher)
+        ->assertOk()
+        ->assertSee('name="expected_total" value="330000"', false)
+        ->assertDontSee('data-checkout-voucher="GIAM10"', false);
+
+    $this->get('/thanh-toan')->assertSee('330.000 ₫')->assertDontSee('data-checkout-voucher="GIAM10"', false);
+    expect(Order::query()->withoutGlobalScopes()->count())->toBe(0);
+});
+
 it('chuyển khoản: trang cảm ơn có hướng dẫn chuyển khoản; xem đơn cần token trong phiên', function () {
     config(['vani.bank-transfer.account' => ['bank' => 'Vietcombank', 'account_number' => '0123456789', 'account_name' => 'CONG TY VANI']]);
     $this->post('/gio-hang', ['variant_id' => $this->s->id]);
