@@ -1383,7 +1383,7 @@ hook vani.storefront.account.profile slot(customer: Modules\Customer\Contracts\D
 hook vani.storefront.bottom_nav.items slot()
 hook vani.storefront.brands.after_list slot(brandGroups: array<string, list<array<string, mixed>>>)
 hook vani.storefront.brands.before_list slot(brandGroups: array<string, list<array<string, mixed>>>)
-hook vani.storefront.cart.after_lines slot(cart: array<string, mixed> (CartPresenter::present))
+hook vani.storefront.cart.after slot(cart: array<string, mixed> (CartPresenter::present))
 hook vani.storefront.cart.after_summary slot(cart: array<string, mixed> (CartPresenter::present))
 hook vani.storefront.cart.before_lines slot(cart: array<string, mixed> (CartPresenter::present))
 hook vani.storefront.cart.empty slot()

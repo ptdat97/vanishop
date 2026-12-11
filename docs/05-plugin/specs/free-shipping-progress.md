@@ -45,7 +45,7 @@ Cài đặt `progress_*` cũ ở namespace `vani.shipping-flat-rate` không đư
 | Nhu cầu | Extension point | Có sẵn? |
 |---|---|---|
 | Số còn thiếu / đã đạt | `promotion_hints`, `shipping_discount` của giỏ và báo giá (Core 0.5.193) | ✅ |
-| Hiển thị giỏ / thanh toán | Slot `vani.storefront.cart.after_lines`, `vani.storefront.checkout.contact_before` | ✅ |
+| Hiển thị giỏ / thanh toán | Slot `vani.storefront.cart.after`, `vani.storefront.checkout.contact_before` | ✅ |
 | Cấu hình | `settings()` | ✅ |
 
 ## 7. Tiêu chí chấp nhận

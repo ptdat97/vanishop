@@ -68,7 +68,7 @@
                     </li>
                 @endforeach
             </ul>
-            <x-vani::hook-slot name="vani.storefront.cart.after_lines" :args="[$cart]" />
+            
         </div>
 
         {{-- Cột phải: tóm tắt. `contents` dưới lg để thanh đáy dính theo cả vùng giỏ (giữ hành vi cũ). --}}

@@ -115,7 +115,7 @@ return [
         ],
         'description' => 'Trong trạng thái không có sản phẩm phù hợp; có thể cung cấp gợi ý hoặc hướng dẫn thay thế.',
     ],
-    'vani.storefront.cart.after_lines' => [
+    'vani.storefront.cart.after' => [
         'type' => 'slot',
         'visibility' => 'public',
         'since' => '0.3',

@@ -74,7 +74,7 @@ final class PromotionRulesServiceProvider extends PluginServiceProvider
         $this->settings($this->progressSettings());
         $this->storefrontViews($this->pluginPath('Resources/views'), 'vani-promotion-rules');
         $progress = fn (): FreeShippingProgress => $this->app->make(FreeShippingProgress::class);
-        $this->onSlot('vani.storefront.cart.after_lines', function (array $cart) use ($progress): ?SlotView {
+        $this->onSlot('vani.storefront.cart.after', function (array $cart) use ($progress): ?SlotView {
             if (! $progress()->shownOn('cart') || ! isset($cart['subtotal'])) {
                 return null;
             }

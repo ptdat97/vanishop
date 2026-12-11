@@ -36,7 +36,7 @@ final class RecentlyViewedServiceProvider extends PluginServiceProvider
             'vani-recently-viewed::pdp.recently-viewed',
             ['productId' => (int) $product['id']],
         ));
-        $this->onSlot('vani.storefront.cart.after_lines', function (array $cart): ?SlotView {
+        $this->onSlot('vani.storefront.cart.after', function (array $cart): ?SlotView {
             if (! (bool) vani_setting(self::ID, 'recent_on_cart', true)) {
                 return null;
             }

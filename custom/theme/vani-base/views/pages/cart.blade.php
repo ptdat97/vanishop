@@ -10,4 +10,5 @@
     <div data-vani-cart-page aria-live="polite">
         @include('theme::partials.cart-page')
     </div>
+    <x-vani::hook-slot name="vani.storefront.cart.after" :args="[$cart]" />
 @endsection
