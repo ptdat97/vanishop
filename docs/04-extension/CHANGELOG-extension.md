@@ -6,6 +6,17 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.223 — 2026-12-11 · Extension API 1.102.0
+
+Giá trị của loại tuỳ chọn kiểu `image` nhận **ảnh riêng** chọn từ Thư viện ảnh (Admin → Catalog → Tuỳ chọn biến thể → sửa giá trị → "Ảnh nhãn", tuỳ chọn). Nhãn ở bộ chọn biến thể: ảnh riêng → ảnh đầu tiên của SKU mang giá trị → tên; vẫn ở kích thước `catalog.option_image`. Không phá vỡ; Extension API không đổi.
+
+- Migration `option_values.image_media_id` (nullable). Ghi nhận dùng ảnh owner `catalog.option_value`, vai trò `image` — Thư viện ảnh không xoá ảnh đang dùng; xoá giá trị/loại thì nhả.
+- Request giá trị nhận `image_media_id` (phải tồn tại trong `media`); không gửi trường này (thêm nhanh ở ma trận biến thể) thì giữ ảnh đang có.
+- Storefront API v1 không đổi hình dạng: `options[].values[].image_url` của trục kiểu `image` ưu tiên ảnh riêng.
+- Khoá dịch `catalog::admin.taxonomy_option_types.value_image`, `value_image_hint`; sửa câu `image_display_hint`.
+
+**Plugin cần cập nhật:** không.
+
 ## 0.5.222 — 2026-12-11 · Extension API 1.102.0
 
 Kiểu hiển thị loại tuỳ chọn mới `image` (Admin → Catalog → Tuỳ chọn biến thể, cạnh ô màu / nút / thả xuống): bộ chọn biến thể ở trang sản phẩm dùng ảnh đầu tiên của SKU mang giá trị làm nhãn (`options[].values[].image_url`), chưa có ảnh thì hiện tên. Ảnh nhãn resize theo kích thước có tên mới của Core `catalog.option_image` (mặc định 96×128 cắt khung — 2× ô 48×64), nhân viên chỉnh được ở Admin → Thư viện ảnh → Kích thước ảnh. Không phá vỡ; Extension API không đổi.

@@ -66,7 +66,7 @@
 | [`option_type_translations`](#option_type_translations) | 4 |
 | [`option_types`](#option_types) | 7 |
 | [`option_value_translations`](#option_value_translations) | 4 |
-| [`option_values`](#option_values) | 10 |
+| [`option_values`](#option_values) | 11 |
 | [`order_adjustments`](#order_adjustments) | 10 |
 | [`order_events`](#order_events) | 12 |
 | [`order_fees`](#order_fees) | 14 |
@@ -1174,6 +1174,7 @@ Khoá ngoại: option_value_id → option_values(id) on delete cascade
 | `group` | varchar(16) | có |  |
 | `hex` | char(7) | có |  |
 | `family` | varchar(16) | có |  |
+| `image_media_id` | bigint unsigned | có |  |
 | `filter_token` | varchar(32) | có |  |
 | `position` | int unsigned |  | `0` |
 | `created_at` | timestamp | có |  |

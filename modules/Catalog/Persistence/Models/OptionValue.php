@@ -13,7 +13,7 @@ use Modules\Shared\Persistence\Concerns\HasTranslations;
 
 /**
  * Giá trị của một loại tuỳ chọn (ADR-045). `group`: nhóm giá trị (vd. hệ size); `hex`, `family`: cho loại swatch (ô màu,
- * lọc theo nhóm màu).
+ * lọc theo nhóm màu); `image_media_id`: ảnh nhãn tuỳ chọn cho loại kiểu ảnh.
  *
  * @property int $id
  * @property int $option_type_id
@@ -21,6 +21,7 @@ use Modules\Shared\Persistence\Concerns\HasTranslations;
  * @property string|null $group
  * @property string|null $hex
  * @property string|null $family
+ * @property int|null $image_media_id ảnh riêng (Thư viện ảnh) làm nhãn của loại kiểu ảnh; null → ảnh SKU mang giá trị
  * @property string|null $filter_token mã lọc ở trang danh sách: swatch → family, loại khác → code (ghi khi lưu)
  * @property int $position
  * @property OptionType $type
@@ -32,11 +33,11 @@ final class OptionValue extends Model
 
     use HasTranslations;
 
-    protected $fillable = ['option_type_id', 'code', 'group', 'hex', 'family', 'position'];
+    protected $fillable = ['option_type_id', 'code', 'group', 'hex', 'family', 'image_media_id', 'position'];
 
     protected function casts(): array
     {
-        return ['option_type_id' => 'integer', 'position' => 'integer'];
+        return ['option_type_id' => 'integer', 'image_media_id' => 'integer', 'position' => 'integer'];
     }
 
     protected static function booted(): void

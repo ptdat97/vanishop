@@ -16,8 +16,8 @@
 
 | Khái niệm | Lưu ở | Ghi chú |
 |---|---|---|
-| Loại tuỳ chọn | `option_types` (+ bản dịch): mã, kiểu hiển thị `swatch`/`button`/`dropdown`/`image` (ảnh SKU mang giá trị làm nhãn, resize theo kích thước `catalog.option_image` — mặc định 96×128 cắt khung, chỉnh ở Admin → Thư viện ảnh → Kích thước ảnh; trục `image` là trục nhận ảnh ở ma trận), lọc được, thứ tự | Dùng chung cả cửa hàng; Màu (`color`), Size (`size`) có sẵn |
-| Giá trị | `option_values` (+ bản dịch): mã, nhóm (vd. hệ size), hex + nhóm màu (loại ô màu), thứ tự | Giá trị chọn được có id = id giá trị |
+| Loại tuỳ chọn | `option_types` (+ bản dịch): mã, kiểu hiển thị `swatch`/`button`/`dropdown`/`image` (nhãn là ảnh riêng của giá trị chọn từ Thư viện ảnh, không có thì ảnh SKU mang giá trị; resize theo kích thước `catalog.option_image` — mặc định 96×128 cắt khung, chỉnh ở Admin → Thư viện ảnh → Kích thước ảnh; trục `image` là trục nhận ảnh ở ma trận), lọc được, thứ tự | Dùng chung cả cửa hàng; Màu (`color`), Size (`size`) có sẵn |
+| Giá trị | `option_values` (+ bản dịch): mã, nhóm (vd. hệ size), hex + nhóm màu (loại ô màu), ảnh nhãn `image_media_id` (loại kiểu ảnh, tuỳ chọn), thứ tự | Giá trị chọn được có id = id giá trị |
 | Trục của sản phẩm | `product_options` (1–3 loại, có thứ tự) + `product_option_values` (giá trị sản phẩm dùng, thứ tự riêng) | Đã có SKU thì không đổi tập loại; đổi thứ tự trục, thêm/bớt giá trị chưa dùng được |
 | SKU | `variants` + `variant_option_values` (một giá trị cho mỗi trục); khoá tổ hợp `option_key` duy nhất trong sản phẩm | `status` active/inactive, SKU, barcode, khối lượng |
 | Ảnh | Thư viện ảnh **theo SKU** | Nút "Áp cho mọi SKU cùng <giá trị>" chép bộ ảnh sang các SKU cùng giá trị ở một trục (vd. mọi size cùng màu) |

@@ -15,6 +15,7 @@ use Modules\Catalog\Application\Search\ProductSearch;
 use Modules\Catalog\Contracts\Data\DefaultWeight;
 use Modules\Catalog\Contracts\Data\ProductSearchQuery;
 use Modules\Catalog\Contracts\Data\SellableVariant;
+use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Catalog\Domain\AttributeInputType;
 use Modules\Catalog\Domain\AttributeKind;
 use Modules\Catalog\Domain\OptionDisplayType;
@@ -61,6 +62,7 @@ final class StorefrontProductQuery
         private readonly VideoDrivers $videos,
         private readonly Settings $settings,
         private readonly MediaModels $mediaModels,
+        private readonly MediaUrls $mediaUrls,
     ) {}
 
     /**
@@ -471,14 +473,20 @@ final class StorefrontProductQuery
             ];
         }
 
+        // Ảnh riêng của giá trị (loại kiểu ảnh) — một truy vấn cho mọi trục.
+        $ownImages = $this->mediaUrls->urls($axes->filter(fn (ProductOption $axis): bool => $axis->type->display_type === OptionDisplayType::Image)
+            ->flatMap(fn (ProductOption $axis) => $this->axisValues($product, $axis))->pluck('image_media_id')->filter()->map(fn (mixed $id): int => (int) $id)->unique()->values()->all(),
+            CatalogImageSizes::OPTION_IMAGE);
+
         return [
             'options' => $axes->map(fn (ProductOption $axis): array => [
                 'code' => $axis->type->code, 'name' => $axis->type->translate('name', $locale) ?? $axis->type->code, 'display_type' => $axis->type->display_type->value,
                 'values' => $this->axisValues($product, $axis)->map(fn (OptionValue $value): array => [
                     'id' => $value->id, 'code' => $value->code, 'name' => $value->translate('name', $locale) ?? $value->code,
                     'hex' => $value->hex, 'family' => $value->family, 'group' => $value->group,
-                    // Loại kiểu ảnh: ảnh là nhãn → kích thước có tên (mặc định 96×128 cắt khung, chỉnh ở Admin).
-                    'image_url' => self::imageUrl($this->variantsWith($product, $value->id)->flatMap(fn (Variant $variant) => $variant->gallery),
+                    // Loại kiểu ảnh: ảnh là nhãn → ảnh riêng của giá trị, không có thì ảnh SKU; kích thước có tên (mặc định
+                    // 96×128 cắt khung, chỉnh ở Admin).
+                    'image_url' => ($axis->type->display_type === OptionDisplayType::Image && $value->image_media_id !== null ? $ownImages[$value->image_media_id] ?? null : null) ?? self::imageUrl($this->variantsWith($product, $value->id)->flatMap(fn (Variant $variant) => $variant->gallery),
                         $axis->type->display_type === OptionDisplayType::Image ? CatalogImageSizes::OPTION_IMAGE : 400),
                 ])->all(),
             ])->values()->all(),

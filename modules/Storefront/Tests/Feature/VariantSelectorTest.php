@@ -2,8 +2,11 @@
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Modules\Catalog\Application\Media\CatalogImageSizes;
+use Modules\Catalog\Application\Media\MediaLibrary;
 use Modules\Catalog\Application\Products\ProductOptions;
 use Modules\Catalog\Application\Products\VariantImages;
+use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Catalog\Persistence\Models\OptionType;
 use Modules\Catalog\Persistence\Models\OptionValue;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
@@ -168,6 +171,22 @@ it('loại tuỳ chọn kiểu ảnh: nhãn là ảnh SKU mang giá trị, chưa
         ->and($dom->query('.//img', $label($this->navy))->length)->toBe(0)
         ->and($label($this->navy)->textContent)->toContain($this->navyS->valueOf('color')->label())
         ->and($dom->query('//input[@name="axis[size]"]/parent::label//img')->length)->toBe(0);
+
+    // Ảnh riêng của giá trị (Admin chọn) thắng ảnh SKU; giá trị chưa có ảnh SKU cũng hiện ảnh riêng.
+    $expected = T::seed(function () {
+        $urls = [];
+        foreach ([$this->pinkS, $this->navyS] as $variant) {
+            $own = app(MediaLibrary::class)->store(UploadedFile::fake()->image("rieng-{$variant->id}.jpg", 300 + $variant->id, 300));
+            $variant->valueOf('color')->update(['image_media_id' => $own->id]);
+            $urls[$variant->valueOf('color')->code] = app(MediaUrls::class)->url($own->id, CatalogImageSizes::OPTION_IMAGE);
+        }
+
+        return $urls;
+    });
+    $dom = variantPickerDom($this->get("/san-pham/{$this->slug}")->assertOk()->getContent());
+    foreach ($expected as $code => $url) {
+        expect($dom->query('//input[@name="axis[color]" and @value="'.$code.'"]/parent::label//img')->item(0)?->getAttribute('src'))->toBe($url)->toContain('w96h128c');
+    }
 });
 
 it('bộ chọn tương tác gửi mọi trục kèm SKU: server nhận khi SKU khớp mọi trục, chặn khi lệch trục sau', function () {
