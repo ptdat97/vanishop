@@ -36,8 +36,11 @@ export function mountProduct({ loadVendor, mountLightbox }) {
                 const rail = thumb.parentElement;
                 const bounds = rail.getBoundingClientRect();
                 const image = thumb.getBoundingClientRect();
+                // Di động: dải ngang dưới ảnh; desktop: cột dọc bên trái.
                 if (image.left < bounds.left) rail.scrollBy({ left: image.left - bounds.left });
                 if (image.right > bounds.right) rail.scrollBy({ left: image.right - bounds.right });
+                if (image.top < bounds.top) rail.scrollBy({ top: image.top - bounds.top });
+                if (image.bottom > bounds.bottom) rail.scrollBy({ top: image.bottom - bounds.bottom });
             });
         };
         const go = (index, animate = true) => {
@@ -62,7 +65,14 @@ export function mountProduct({ loadVendor, mountLightbox }) {
         previous?.addEventListener('click', () => go(current - 1, false));
         next?.addEventListener('click', () => go(current + 1, false));
         highlight(0, false);
-        thumbs.forEach((thumb) => thumb.addEventListener('click', () => goToSlide(slides[Number(thumb.dataset.index)])));
+        thumbs.forEach((thumb) => {
+            const slide = slides[Number(thumb.dataset.index)];
+            thumb.addEventListener('click', () => goToSlide(slide));
+            // Rê chuột (chuột thật, không phải chạm) lên thumbnail: đổi ảnh lớn ngay, không trượt.
+            thumb.addEventListener('pointerenter', (event) => {
+                if (event.pointerType === 'mouse') goToSlide(slide, false);
+            });
+        });
         // Bộ chọn gửi danh sách ảnh cần hiện; danh sách rỗng sẽ hiện ảnh thay thế của cửa hàng.
         gallery.addEventListener('vani:gallery-filter', (event) => {
             const wanted = Array.isArray(event.detail?.indexes) ? event.detail.indexes : [];

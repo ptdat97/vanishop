@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.231 — 2026-12-11 · Extension API 1.102.0
+
+Gallery trang sản phẩm (`vani-base`): rê chuột lên **thumbnail** đổi ảnh lớn ngay (chỉ chuột, `pointerType === 'mouse'`; bấm vẫn đổi); desktop (từ `md`) đưa dải thumbnail sang **cột dọc bên trái** ảnh lớn — cao bằng ảnh lớn, cuộn dọc khi nhiều ảnh; di động giữ hàng ngang dưới ảnh. Hoàn nguyên xem trước ảnh khi rê chuột lên giá trị biến thể (0.5.230): `product-variant-island.js`, `product-variants.js` về như 0.5.229 (`mountVariantIsland()` trả `{ choose, reset }`). Không phá vỡ; Storefront API không đổi.
+
+- `pages/product`: ảnh lớn và `[data-gallery-thumbs]` bọc trong hàng `md:flex md:flex-row-reverse` (DOM giữ ảnh lớn trước); `[data-gallery-thumbs]` là khung cột (ẩn khi < 2 ảnh), dải cuộn bên trong (`md:absolute md:inset-0`). Slot `vani.storefront.pdp.gallery_after` vẫn ở dưới gallery. Theme con override trang này cần bọc tương tự.
+- `js/product.js`: thumbnail nhận `pointerenter`; giữ thumbnail đang chọn trong khung theo cả chiều dọc.
+
+**Plugin cần cập nhật:** không.
+
 ## 0.5.230 — 2026-12-11 · Extension API 1.102.0
 
 Trang sản phẩm (`vani-base`): đổi ảnh khi **rê chuột** lên giá trị biến thể (ô màu, nút) — gallery xem trước ảnh của lựa chọn sẽ có nếu bấm, chưa chọn (không đổi giá, SKU, URL); rời chuột trả về ảnh của lựa chọn hiện tại; bấm vẫn là chọn. Chỉ với chuột (`pointerType === 'mouse'`), màn hình chạm giữ chạm để chọn. Không phá vỡ; Storefront API không đổi.

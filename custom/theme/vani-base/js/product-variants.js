@@ -46,23 +46,6 @@ export function mountVariantPickers() {
             run((api) => api.reset());
             fields[0]?.querySelector('input, select')?.focus();
         });
-        // Rê chuột (chuột thật, không phải chạm) lên ô giá trị: gallery xem trước ảnh; rời ô → ảnh của lựa chọn hiện tại.
-        let hovered = null;
-        picker.addEventListener('pointerover', (event) => {
-            if (event.pointerType !== 'mouse') return;
-            const choice = event.target.closest?.('label')?.querySelector('input[data-option-id]');
-            const axis = choice?.closest('[data-option-axis]');
-            if (!axis || choice === hovered) return;
-            hovered = choice;
-            const value = [axis.dataset.optionAxis, Number(choice.dataset.optionId)];
-            run((api) => api.preview(...value));
-        });
-        picker.addEventListener('pointerout', (event) => {
-            if (event.pointerType !== 'mouse' || !hovered) return;
-            if (event.relatedTarget?.closest?.('label') === hovered.closest('label')) return;
-            hovered = null;
-            run((api) => api.endPreview());
-        });
         picker.addEventListener('change', (event) => {
             clearError();
 

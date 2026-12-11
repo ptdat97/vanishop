@@ -26,7 +26,9 @@
         <div class="min-w-0">
             <x-vani::hook-slot name="vani.storefront.pdp.before_gallery" :args="[$product]" />
             <div data-product-gallery>
-                <div class="vani-pdp-gallery relative overflow-hidden rounded-[var(--radius-theme)] bg-subtle" style="aspect-ratio: {{ $gallery['aspect'] }}" data-gallery-slider
+                {{-- Desktop: thumbnail thành cột dọc bên trái (cao bằng ảnh lớn, cuộn dọc); di động: hàng ngang dưới ảnh. DOM giữ ảnh lớn trước. --}}
+                <div class="md:flex md:flex-row-reverse md:gap-3">
+                <div class="vani-pdp-gallery relative overflow-hidden md:min-w-0 md:flex-1 rounded-[var(--radius-theme)] bg-subtle" style="aspect-ratio: {{ $gallery['aspect'] }}" data-gallery-slider
                      role="region" aria-roledescription="carousel" aria-label="{{ $gallery['label'] }}">
                     <div class="flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none]" data-gallery-track>
                         @foreach ($gallery['slides'] as $slide)
@@ -58,9 +60,10 @@
                     @endif
                 </div>
                 @if ($gallery['thumbs'] !== [])
-                    <div class="mt-2 flex gap-2 overflow-x-auto pb-1 md:mt-3" data-gallery-thumbs data-js-only @if ($gallery['visible_count'] < 2) hidden @endif>
+                    <div class="relative md:w-20 md:shrink-0" data-gallery-thumbs data-js-only @if ($gallery['visible_count'] < 2) hidden @endif>
+                    <div class="mt-2 flex gap-2 overflow-x-auto pb-1 md:absolute md:inset-0 md:mt-0 md:flex-col md:overflow-x-hidden md:overflow-y-auto md:pb-0 md:[scrollbar-width:thin]">
                         @foreach ($gallery['thumbs'] as $thumb)
-                            <button type="button" data-gallery-thumb data-index="{{ $thumb['index'] }}" @if ($thumb['hidden']) hidden @endif @class(['w-12 shrink-0 overflow-hidden rounded-[var(--radius-theme)] border md:w-20', 'border-primary' => $thumb['active'], 'border-slate-200' => ! $thumb['active']]) style="aspect-ratio: {{ $gallery['aspect'] }}" aria-label="{{ $thumb['label'] }}" @if ($thumb['active']) aria-current="true" @endif>
+                            <button type="button" data-gallery-thumb data-index="{{ $thumb['index'] }}" @if ($thumb['hidden']) hidden @endif @class(['w-12 shrink-0 overflow-hidden rounded-[var(--radius-theme)] border md:w-full', 'border-primary' => $thumb['active'], 'border-slate-200' => ! $thumb['active']]) style="aspect-ratio: {{ $gallery['aspect'] }}" aria-label="{{ $thumb['label'] }}" @if ($thumb['active']) aria-current="true" @endif>
                                 @if ($thumb['thumb_url'])
                                     <img src="{{ $thumb['thumb_url'] }}" alt="" loading="lazy" decoding="async" width="{{ $thumb['width'] }}" height="{{ $thumb['height'] }}" class="h-full w-full object-cover">
                                 @else
@@ -69,7 +72,9 @@
                             </button>
                         @endforeach
                     </div>
+                    </div>
                 @endif
+                </div>
                 <x-vani::hook-slot name="vani.storefront.pdp.gallery_after" :args="[$product]" />
             </div>
         </div>
