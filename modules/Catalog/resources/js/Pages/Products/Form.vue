@@ -66,7 +66,8 @@ const props = defineProps<{
     extensionSections: ExtensionSection[];
     variantMatrix: {
         urls: { option_types: string; option_type_store: string; option_value_store: string };
-        axes: Array<{ option_type_id: number; value_ids: number[] }>;
+        axes: Array<{ option_type_id: number; value_ids: number[]; labels?: Record<number, number> }>;
+        labelImages: Record<number, string>;
         optionTypes: Array<{ id: number; code: string; name: string; display_type: string; values: Array<{ id: number; code: string; name: string | null; hex: string | null; group: string | null }> }>;
         columns: Array<{ code: string; label: string; editable: boolean; fields: Array<{ key: string; label: string; type: string; required: boolean; options: Record<string, string>; help: string | null }> }>;
         values: Record<number, Record<string, Record<string, string | number | boolean | null>>>;
@@ -485,6 +486,7 @@ async function destroy(): Promise<void> {
                         :urls="variantMatrix.urls"
                         :product-code="form.product_code || suggestedProductCode || 'SKU'"
                         :axes="variantMatrix.axes"
+                        :label-images="variantMatrix.labelImages"
                         :option-types="variantMatrix.optionTypes"
                         :variants="variants"
                         :columns="variantMatrix.columns"

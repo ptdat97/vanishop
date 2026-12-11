@@ -1,8 +1,11 @@
 <?php
 
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
+use Modules\Catalog\Application\Media\MediaLibrary;
 use Modules\Catalog\Application\Products\ProductOptions;
 use Modules\Catalog\Contracts\VariantFieldProvider;
 use Modules\Catalog\Persistence\Models\Brand;
@@ -340,4 +343,28 @@ it('form thêm mới có sẵn khối biến thể với trục Màu + Size và 
         ->has('variantMatrix.columns')
         ->where('variantMatrix.urls.option_value_store', fn (string $url) => str_ends_with($url, '/option-types/{type}/values'))
         ->where('attributeUrls.store', fn (string $url) => str_ends_with($url, '/admin/catalog/attributes')));
+});
+
+it('ảnh nhãn theo sản phẩm: lưu cùng ma trận, không gửi `labels` thì giữ, gửi rỗng thì bỏ; ảnh đang dùng được ghi nhận ở Thư viện ảnh', function () {
+    Storage::fake('public');
+    $mediaId = T::seed(fn () => app(MediaLibrary::class)->store(UploadedFile::fake()->image('nhan-ivr.jpg', 300, 400))->id);
+    $put = fn (?array $labels) => $this->put($this->base, [...($this->productPayload)(), 'variants' => ['axes' => [
+        ['option_type_id' => $this->colorType, 'value_ids' => [$this->ivory->id, $this->black->id], ...($labels === null ? [] : ['labels' => $labels])],
+        ['option_type_id' => $this->sizeType, 'value_ids' => [$this->s->id, $this->m->id]],
+    ], 'cells' => [($this->cell)($this->ivory, $this->s)]]]);
+    $label = fn (OptionValue $value): ?int => T::seed(fn () => $this->product->optionValues()->where('option_value_id', $value->id)->value('image_media_id'));
+    $used = fn (): bool => T::seed(fn () => DB::table('mediables')->where(['media_id' => $mediaId, 'mediable_type' => 'catalog.product', 'mediable_id' => $this->product->id, 'role' => 'option-labels'])->exists());
+
+    $put([$this->ivory->id => 999_999])->assertSessionHasErrors();
+    $put([$this->ivory->id => $mediaId, $this->s->id => $mediaId])->assertSessionHasNoErrors(); // giá trị không thuộc trục bị bỏ qua
+    expect($label($this->ivory))->toBe($mediaId)->and($label($this->black))->toBeNull()->and($label($this->s))->toBeNull()->and($used())->toBeTrue();
+
+    $this->get("{$this->base}/edit")->assertInertia(fn (Assert $page) => $page
+        ->where("variantMatrix.axes.0.labels.{$this->ivory->id}", $mediaId)
+        ->where("variantMatrix.labelImages.{$mediaId}", fn (string $url) => str_contains($url, '/')));
+
+    $put(null)->assertSessionHasNoErrors();
+    expect($label($this->ivory))->toBe($mediaId);
+    $put([])->assertSessionHasNoErrors();
+    expect($label($this->ivory))->toBeNull()->and($used())->toBeFalse();
 });

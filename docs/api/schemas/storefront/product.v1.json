@@ -194,8 +194,7 @@
                         "enum": [
                             "swatch",
                             "button",
-                            "dropdown",
-                            "image"
+                            "dropdown"
                         ]
                     },
                     "values": {
@@ -243,6 +242,13 @@
                                         "string",
                                         "null"
                                     ]
+                                },
+                                "label_image_url": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "description": "Ảnh nhãn (0.5.224): của sản phẩm cho giá trị, không có thì của giá trị; null → hiển thị theo `display_type`."
                                 },
                                 "available": {
                                     "type": "boolean"

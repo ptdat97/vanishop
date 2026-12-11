@@ -117,8 +117,7 @@
                                 "enum": [
                                     "swatch",
                                     "button",
-                                    "dropdown",
-                                    "image"
+                                    "dropdown"
                                 ]
                             },
                             "values": {

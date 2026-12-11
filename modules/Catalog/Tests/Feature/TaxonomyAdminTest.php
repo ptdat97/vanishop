@@ -73,8 +73,7 @@ it('tuỳ chọn biến thể (ADR-045): tạo loại (vd. Chất liệu, dropdo
         ->assertSessionHasNoErrors();
     $material = T::seed(fn () => OptionType::query()->where('code', 'material')->sole());
     expect($material->display_type->value)->toBe('dropdown')->and($material->is_filterable)->toBeTrue();
-    $this->post('/admin/catalog/option-types', ['code' => 'pattern', 'display_type' => 'image', 'position' => 6, 'translations' => ['vi' => ['name' => 'Hoạ tiết']]])->assertSessionHasNoErrors();
-    expect(T::seed(fn () => OptionType::query()->where('code', 'pattern')->sole()->display_type->value))->toBe('image');
+    $this->post('/admin/catalog/option-types', ['code' => 'pattern', 'display_type' => 'image', 'position' => 6, 'translations' => ['vi' => ['name' => 'Hoạ tiết']]])->assertSessionHasErrors('display_type');
     $this->post('/admin/catalog/option-types', ['code' => 'Có Dấu', 'display_type' => 'button', 'position' => 0, 'translations' => ['vi' => ['name' => 'X']]])->assertSessionHasErrors('code');
 
     $this->post("/admin/catalog/option-types/{$material->id}/values", ['code' => 'COTTON', 'position' => 1, 'translations' => ['vi' => ['name' => 'Cotton']]])->assertSessionHasNoErrors();
@@ -119,10 +118,10 @@ it('tạo nhanh từ form sản phẩm: thuộc tính (quick) quay lại form; m
     expect(T::seed(fn () => OptionValue::query()->where('code', 'XANH-NAVY')->sole()->family))->toBe('blue');
 });
 
-it('giá trị của loại kiểu ảnh nhận ảnh riêng từ Thư viện ảnh: ảnh đang dùng không xoá được, xoá giá trị thì nhả ảnh', function () {
+it('giá trị nhận ảnh nhãn mặc định từ Thư viện ảnh: ảnh đang dùng không xoá được, xoá giá trị thì nhả ảnh', function () {
     Storage::fake('public');
     $this->actingAs(T::staff(['admin.access', 'catalog.view', 'catalog.manage', 'media.view', 'media.manage']), 'staff');
-    $pattern = T::seed(fn () => OptionType::factory()->create(['code' => 'pattern', 'display_type' => 'image']));
+    $pattern = T::seed(fn () => OptionType::factory()->create(['code' => 'pattern', 'display_type' => 'button']));
     $mediaId = $this->postJson('/admin/media/upload', ['folder' => '', 'images' => [UploadedFile::fake()->image('ke-soc.jpg', 400, 400)]])->assertOk()->json('items.0.id');
     $url = "/admin/catalog/option-types/{$pattern->id}/values";
 

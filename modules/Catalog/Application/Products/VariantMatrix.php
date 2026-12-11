@@ -73,7 +73,8 @@ final class VariantMatrix
     }
 
     /**
-     * Lưu cả lưới (ADR-045). `$input`: axes (1–3: option_type_id, value_ids theo thứ tự), cells (values: id giá trị theo thứ
+     * Lưu cả lưới (ADR-045). `$input`: axes (1–3: option_type_id, value_ids theo thứ tự, labels tuỳ chọn: id giá trị => id ảnh
+     * nhãn của sản phẩm), cells (values: id giá trị theo thứ
      * tự trục, enabled, status, sku, barcode, weight_gram, fields: {"<provider>": {"<field>": giá trị}}).
      * Sản phẩm đơn (không màu, size…): axes rỗng + tối đa một ô `values: []` — một SKU không tuỳ chọn.
      * Chuyển sản phẩm đơn sang có biến thể: gửi trục + `adopt_single` (id giá trị theo thứ tự trục) — SKU đơn trở thành ô đó
@@ -276,6 +277,9 @@ final class VariantMatrix
             'axes.*.option_type_id' => ['required', 'integer', Rule::exists('option_types', 'id')],
             'axes.*.value_ids' => ['required', 'array', 'min:1', 'max:100'],
             'axes.*.value_ids.*' => ['integer', 'distinct'],
+            // Ảnh nhãn theo sản phẩm: id giá trị => id ảnh (Thư viện ảnh) hoặc null.
+            'axes.*.labels' => ['sometimes', 'array'],
+            'axes.*.labels.*' => ['nullable', 'integer', Rule::exists('media', 'id')],
             'cells' => ['present', 'array', 'max:1000'],
             'cells.*.values' => ['present', 'array'],
             'cells.*.values.*' => ['integer'],
@@ -297,7 +301,12 @@ final class VariantMatrix
         $input['cells'] = array_map(fn (mixed $cell) => is_array($cell) && is_string($cell['sku'] ?? null) ? [...$cell, 'sku' => strtoupper(trim($cell['sku']))] : $cell, (array) ($input['cells'] ?? []));
         $data = Validator::make($input, $rules, [], $labels)->validate();
 
-        $axes = array_map(fn (array $axis): array => ['option_type_id' => (int) $axis['option_type_id'], 'value_ids' => array_values(array_map('intval', $axis['value_ids']))], array_values($data['axes']));
+        $axes = array_map(function (array $axis): array {
+            $valueIds = array_values(array_map('intval', $axis['value_ids']));
+            $labels = array_key_exists('labels', $axis) ? array_filter(array_map(fn (mixed $id): ?int => $id === null ? null : (int) $id, array_intersect_key((array) $axis['labels'], array_flip($valueIds)))) : null;
+
+            return ['option_type_id' => (int) $axis['option_type_id'], 'value_ids' => $valueIds, ...($labels === null ? [] : ['labels' => $labels])];
+        }, array_values($data['axes']));
         $typeIds = array_column($axes, 'option_type_id');
         if ($axes === [] && count($data['cells']) > 1) {
             throw ValidationException::withMessages(['cells' => __('catalog::messages.single_variant_one')]);

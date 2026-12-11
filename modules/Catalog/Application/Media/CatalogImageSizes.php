@@ -9,7 +9,7 @@ use Modules\Catalog\Contracts\ImageSizeProvider;
 
 /**
  * Kích thước ảnh có tên của Core Catalog — nhân viên chỉnh rộng/cao/cắt khung ở Admin → Thư viện ảnh → Kích thước ảnh.
- * `catalog.option_image`: nhãn ảnh của loại tuỳ chọn kiểu ảnh ở bộ chọn biến thể (ô 48×64 → ảnh 2× cắt khung 96×128).
+ * `catalog.option_image`: ảnh nhãn của giá trị tuỳ chọn ở bộ chọn biến thể (ô 48×64 → ảnh 2× cắt khung 96×128).
  */
 final class CatalogImageSizes implements ImageSizeProvider
 {

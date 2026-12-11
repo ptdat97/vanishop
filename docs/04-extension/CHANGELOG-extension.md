@@ -6,6 +6,18 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.224 — 2026-12-11 · Extension API 1.102.0
+
+Ảnh nhãn thành lớp tuỳ chọn trên mọi kiểu hiển thị, gán **theo từng sản phẩm**: bỏ kiểu hiển thị riêng `image` (0.5.222). Ở bộ chọn biến thể, giá trị hiện bằng ảnh nhãn của sản phẩm → ảnh nhãn mặc định của giá trị (0.5.223) → không có thì theo kiểu của loại (ô màu / nút / thả xuống). Trục thả xuống có ít nhất một ảnh nhãn hiện thành ô. Ảnh vẫn ở kích thước `catalog.option_image`. Phá vỡ nhỏ ở Storefront API (dev, R38).
+
+- `OptionDisplayType::Image` gỡ; migration chuyển loại đang `image` về `button`. Khoá dịch `catalog::labels.option_display.image`, `catalog::admin.taxonomy_option_types.image_display_hint` gỡ.
+- Migration `product_option_values.image_media_id`. Ma trận biến thể: nút "+ ảnh" trên từng giá trị (chọn từ Thư viện ảnh), gửi `variants.axes[].labels` (id giá trị => id ảnh; có khoá thì giá trị thiếu bị bỏ ảnh, không có khoá thì giữ). `ProductOptions::syncAxes()` nhận `labels`; ghi nhận dùng ảnh owner `catalog.product`, vai trò `option-labels`. Nhân bản sản phẩm chép ảnh nhãn.
+- Ảnh nhãn của giá trị (Admin → Tuỳ chọn biến thể) dùng cho mọi kiểu, là mặc định cho mọi sản phẩm.
+- Storefront API v1: `options[].values[].label_image_url` (mới, nullable); `image_url` trở lại luôn là ảnh SKU 400px; `display_type` bỏ `image`.
+- `vani-base` `partials/variant-picker`: quyết định theo từng giá trị (`label_image_url`), không theo kiểu `image`.
+
+**Plugin cần cập nhật:** không. Theme con override `variant-picker` dùng `label_image_url` thay cho nhánh `image`.
+
 ## 0.5.223 — 2026-12-11 · Extension API 1.102.0
 
 Giá trị của loại tuỳ chọn kiểu `image` nhận **ảnh riêng** chọn từ Thư viện ảnh (Admin → Catalog → Tuỳ chọn biến thể → sửa giá trị → "Ảnh nhãn", tuỳ chọn). Nhãn ở bộ chọn biến thể: ảnh riêng → ảnh đầu tiên của SKU mang giá trị → tên; vẫn ở kích thước `catalog.option_image`. Không phá vỡ; Extension API không đổi.

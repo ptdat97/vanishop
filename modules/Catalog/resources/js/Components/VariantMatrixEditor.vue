@@ -34,7 +34,8 @@ interface Field { key: string; label: string; type: string; required: boolean; o
 interface Column { code: string; label: string; editable: boolean; fields: Field[] }
 interface OptionValue { id: number; code: string; name: string | null; hex: string | null; group: string | null }
 interface OptionType { id: number; code: string; name: string; display_type: string; values: OptionValue[] }
-interface Axis { option_type_id: number; value_ids: number[] }
+/** `labels`: ảnh nhãn của sản phẩm theo giá trị (id giá trị => id ảnh Thư viện); không có → hiện theo kiểu hiển thị. */
+interface Axis { option_type_id: number; value_ids: number[]; labels?: Record<number, number> }
 interface Image { id: number; url: string }
 interface Variant { id: number; sku: string; barcode: string | null; status: string; weight_gram: number | null; values: number[]; label: string; images: Image[] }
 interface Draft {
@@ -53,6 +54,8 @@ const props = defineProps<{
     urls: { option_types: string; option_type_store: string; option_value_store: string };
     productCode: string;
     axes: Axis[];
+    /** URL thu nhỏ của ảnh nhãn đang dùng (id ảnh => URL). */
+    labelImages?: Record<number, string>;
     optionTypes: OptionType[];
     variants: Variant[];
     columns: Column[];
@@ -93,7 +96,7 @@ function comboKey(valueIds: number[], axisList: Axis[] = activeAxes.value): stri
 
 function init(): void {
     initializing = true;
-    axes.value = props.axes.map((axis) => ({ option_type_id: axis.option_type_id, value_ids: [...axis.value_ids] }));
+    axes.value = props.axes.map((axis) => ({ option_type_id: axis.option_type_id, value_ids: [...axis.value_ids], labels: { ...(axis.labels ?? {}) } }));
     Object.keys(drafts).forEach((existing) => delete drafts[existing]);
     adoptTarget.value = null;
     for (const variant of props.variants.filter((item) => item.values.length > 0)) {
@@ -122,9 +125,7 @@ const valueImages = reactive<Record<number, number[]>>({});
 watch(valueImages, () => {
     if (!initializing) dirty.value = true;
 }, { deep: true });
-/** Trục nhận ảnh: loại hiển thị bằng ảnh, rồi loại ô màu, rồi trục đầu. */
-const imageAxis = computed<Axis | null>(() => activeAxes.value.find((axis) => typeById.value.get(axis.option_type_id)?.display_type === 'image')
-    ?? activeAxes.value.find((axis) => isSwatch(axis.option_type_id)) ?? activeAxes.value[0] ?? null);
+const imageAxis = computed<Axis | null>(() => activeAxes.value.find((axis) => isSwatch(axis.option_type_id)) ?? activeAxes.value[0] ?? null);
 const imageAxisIndex = computed(() => (imageAxis.value ? activeAxes.value.indexOf(imageAxis.value) : -1));
 /** Giá trị của trục ảnh đang có ít nhất một SKU bật. */
 const imageValues = computed<number[]>(() => (imageAxis.value
@@ -181,7 +182,7 @@ const newValue = reactive<Record<number, number | null>>({});
 
 function addAxis(): void {
     if (newTypeId.value && axes.value.length < MAX_AXES) {
-        axes.value = [...axes.value, { option_type_id: newTypeId.value, value_ids: [] }];
+        axes.value = [...axes.value, { option_type_id: newTypeId.value, value_ids: [], labels: {} }];
     }
     newTypeId.value = null;
 }
@@ -205,6 +206,26 @@ function addValue(axis: Axis): void {
         combos.value.filter((values) => values[position] === valueId).forEach((values) => toggle(values, true));
     }
     newValue[axis.option_type_id] = null;
+}
+
+// Ảnh nhãn theo sản phẩm (tuỳ chọn): chọn từ Thư viện ảnh, lưu cùng ma trận.
+const labelUrls = reactive<Record<number, string>>({ ...(props.labelImages ?? {}) });
+const labelTarget = ref<{ axis: Axis; valueId: number } | null>(null);
+const labelOf = (axis: Axis, valueId: number): string | null => {
+    const mediaId = axis.labels?.[valueId];
+    return mediaId ? labelUrls[mediaId] ?? null : null;
+};
+function pickLabel(items: MediaItem[]): void {
+    const item = items[0];
+    if (!item || !labelTarget.value) return;
+    const { axis, valueId } = labelTarget.value;
+    labelUrls[item.id] = item.thumb_url ?? item.url;
+    axis.labels = Object.assign({}, axis.labels, { [valueId]: item.id });
+    labelTarget.value = null;
+}
+function clearLabel(axis: Axis, valueId: number): void {
+    const { [valueId]: _removed, ...rest } = axis.labels ?? {};
+    axis.labels = rest;
 }
 
 async function removeValue(axis: Axis, valueId: number): Promise<void> {
@@ -473,7 +494,7 @@ function createValue(axis: Axis): void {
 }
 
 const quickType = reactive({ name: '', display_type: 'button' });
-const displayTypeOptions = [{ value: 'button', label: t('catalog::admin.variant_matrix_editor.button') }, { value: 'swatch', label: t('catalog::admin.variant_matrix_editor.swatch') }, { value: 'dropdown', label: t('catalog::admin.variant_matrix_editor.list') }, { value: 'image', label: t('catalog::admin.variant_matrix_editor.image') }];
+const displayTypeOptions = [{ value: 'button', label: t('catalog::admin.variant_matrix_editor.button') }, { value: 'swatch', label: t('catalog::admin.variant_matrix_editor.swatch') }, { value: 'dropdown', label: t('catalog::admin.variant_matrix_editor.list') }];
 
 function createType(): void {
     const name = quickType.name.trim();
@@ -517,7 +538,7 @@ const enabledCount = computed(() => rows.value.length);
                 <h3 class="text-sm font-semibold text-slate-900">{{ t('catalog::admin.variant_matrix_editor.text_1_options') }}</h3>
                 <a :href="urls.option_types" target="_blank" class="text-xs text-indigo-600 underline">{{ t('catalog::admin.variant_matrix_editor.option_catalogue') }}</a>
             </div>
-            <p class="text-xs text-slate-500">{{ t('catalog::admin.variant_matrix_editor.up_3_axes_colour_size') }}</p>
+            <p class="text-xs text-slate-500">{{ t('catalog::admin.variant_matrix_editor.up_3_axes_colour_size') }} {{ t('catalog::admin.variant_matrix_editor.label_image_hint') }}</p>
         <!-- Bước 1 — Tuỳ chọn: trục (kéo để đổi thứ tự) và giá trị (kéo để đổi thứ tự hiển thị) -->
         <div class="space-y-2">
             <Sortable v-slot="{ item: axis, handle }" v-model="axes" :item-key="(axis) => axis.option_type_id" :item-label="(axis) => t('catalog::admin.variant_matrix_editor.axis_option_type_id', { option_type_id: typeName(axis.option_type_id) })">
@@ -541,6 +562,23 @@ const enabledCount = computed(() => rows.value.length);
                             <SortHandle v-bind="valueHandle" />
                             <span v-if="isSwatch(axis.option_type_id)" class="inline-block h-3.5 w-3.5 rounded-full border border-slate-300" :style="{ background: valueById.get(valueId)?.hex ?? 'transparent' }" />
                             {{ valueName(valueId) }}
+                            <button
+                                type="button"
+                                class="flex items-center text-slate-400 hover:text-indigo-600"
+                                :title="t('catalog::admin.variant_matrix_editor.label_image_value', { value: valueName(valueId) })"
+                                :aria-label="t('catalog::admin.variant_matrix_editor.label_image_value', { value: valueName(valueId) })"
+                                @click="labelTarget = { axis, valueId }"
+                            >
+                                <img v-if="labelOf(axis, valueId)" :src="labelOf(axis, valueId) ?? ''" alt="" class="h-5 w-4 rounded-sm object-cover" />
+                                <span v-else class="text-[10px] uppercase">{{ t('catalog::admin.variant_matrix_editor.label_image_add') }}</span>
+                            </button>
+                            <button
+                                v-if="labelOf(axis, valueId)"
+                                type="button"
+                                class="text-[10px] text-slate-400 hover:text-red-600"
+                                :aria-label="t('catalog::admin.variant_matrix_editor.label_image_remove', { value: valueName(valueId) })"
+                                @click="clearLabel(axis, valueId)"
+                            >{{ t('catalog::admin.variant_matrix_editor.label_image_clear') }}</button>
                             <button
                                 type="button"
                                 class="text-slate-400 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-40"
@@ -817,6 +855,7 @@ const enabledCount = computed(() => rows.value.length);
                 </Offcanvas>
             </section>
         </div>
+        <MediaPicker :open="labelTarget !== null" :multiple="false" :title="labelTarget ? t('catalog::admin.variant_matrix_editor.label_image_value', { value: valueName(labelTarget.valueId) }) : undefined" @update:open="(value) => !value && (labelTarget = null)" @select="pickLabel" />
         <MediaPicker v-model:open="assign.picking" kind="any" :title="t('catalog::admin.variant_matrix_editor.choose_images_assign_multiple_skus')" @select="startAssign" />
         <Offcanvas v-model:open="assign.open" :title="t('catalog::admin.variant_matrix_editor.assign_images_skus')" :subtitle="t('catalog::admin.variant_matrix_editor.count_images_added_end_selected', { count: assign.media.length })" :dirty="assign.variantIds.length > 0 && !assign.busy">
             <div class="space-y-4">

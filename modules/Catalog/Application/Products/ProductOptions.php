@@ -7,6 +7,7 @@ namespace Modules\Catalog\Application\Products;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Application\Search\ProductListingProjector;
+use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Catalog\Domain\SkuPattern;
 use Modules\Catalog\Domain\VariantStatus;
 use Modules\Catalog\Events\VariantCreated;
@@ -22,7 +23,10 @@ final class ProductOptions
 {
     public const int MAX_AXES = 3;
 
-    public function __construct(private readonly ProductListingProjector $listing) {}
+    /** Owner ghi nhận dùng ảnh của sản phẩm ở Thư viện ảnh (cùng `ProductService`). */
+    public const string MEDIA_OWNER = 'catalog.product';
+
+    public function __construct(private readonly ProductListingProjector $listing, private readonly MediaDirectory $media) {}
 
     /**
      * Ghi trục (1–3 loại tuỳ chọn theo thứ tự) và giá trị sản phẩm dùng (theo thứ tự). Đổi tập loại khi đã có SKU → lỗi
@@ -31,7 +35,10 @@ final class ProductOptions
      * `$fromSingle`: sản phẩm đơn (chưa có trục, một SKU không tuỳ chọn) đang chuyển sang có biến thể — cho đặt trục lần đầu dù
      * đã có SKU; SKU đó được gắn vào một tổ hợp ngay sau (`adoptSingleVariant`).
      *
-     * @param  list<array{option_type_id: int, value_ids: list<int>}>  $axes
+     * `labels` (tuỳ chọn, theo trục): id giá trị => id ảnh nhãn của sản phẩm; có khoá `labels` thì giá trị không có trong đó bỏ
+     * ảnh nhãn, không có khoá thì giữ nguyên ảnh đang có.
+     *
+     * @param  list<array{option_type_id: int, value_ids: list<int>, labels?: array<int, int|null>}>  $axes
      *
      * @throws ValidationException
      */
@@ -76,13 +83,21 @@ final class ProductOptions
             }
             $optionIds = $product->options()->pluck('id', 'option_type_id');
             ProductOptionValue::query()->whereIn('product_option_id', $optionIds->values())->whereNotIn('option_value_id', $wanted)->delete();
+            $labelsSent = false;
             foreach ($axes as $axis) {
                 foreach ($axis['value_ids'] as $position => $valueId) {
+                    $labels = array_key_exists('labels', $axis) ? ['image_media_id' => $axis['labels'][$valueId] ?? null] : [];
+                    $labelsSent = $labelsSent || $labels !== [];
                     ProductOptionValue::query()->updateOrCreate(
                         ['product_option_id' => (int) $optionIds->get((int) $axis['option_type_id']), 'option_value_id' => $valueId],
-                        ['position' => $position],
+                        ['position' => $position, ...$labels],
                     );
                 }
+            }
+            // Thư viện ảnh không xoá ảnh nhãn đang dùng (gỡ khi xoá sản phẩm: releaseUsages('catalog.product')).
+            if ($labelsSent) {
+                $this->media->syncUsages(self::MEDIA_OWNER, $product->id, 'option-labels', ProductOptionValue::query()->whereIn('product_option_id', $optionIds->values())
+                    ->whereNotNull('image_media_id')->pluck('image_media_id')->map(fn (mixed $id): int => (int) $id)->unique()->values()->all());
             }
 
             if ($current !== $typeIds) {

@@ -92,7 +92,7 @@
 | [`product_link_group_items`](#product_link_group_items) | 4 |
 | [`product_link_groups`](#product_link_groups) | 5 |
 | [`product_listing`](#product_listing) | 8 |
-| [`product_option_values`](#product_option_values) | 6 |
+| [`product_option_values`](#product_option_values) | 7 |
 | [`product_options`](#product_options) | 6 |
 | [`product_translations`](#product_translations) | 9 |
 | [`product_video`](#product_video) | 3 |
@@ -1644,6 +1644,7 @@ Khoá ngoại: product_id → products(id) on delete cascade
 | `id` | bigint unsigned |  |  |
 | `product_option_id` | bigint unsigned |  |  |
 | `option_value_id` | bigint unsigned |  |  |
+| `image_media_id` | bigint unsigned | có |  |
 | `position` | int unsigned |  | `0` |
 | `created_at` | timestamp | có |  |
 | `updated_at` | timestamp | có |  |

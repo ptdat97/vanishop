@@ -473,10 +473,9 @@ final class StorefrontProductQuery
             ];
         }
 
-        // Ảnh riêng của giá trị (loại kiểu ảnh) — một truy vấn cho mọi trục.
-        $ownImages = $this->mediaUrls->urls($axes->filter(fn (ProductOption $axis): bool => $axis->type->display_type === OptionDisplayType::Image)
-            ->flatMap(fn (ProductOption $axis) => $this->axisValues($product, $axis))->pluck('image_media_id')->filter()->map(fn (mixed $id): int => (int) $id)->unique()->values()->all(),
-            CatalogImageSizes::OPTION_IMAGE);
+        // Ảnh nhãn: của sản phẩm cho giá trị, không có thì của giá trị (Admin → Tuỳ chọn biến thể) — một truy vấn cho mọi trục.
+        $labelIds = $product->optionValues->mapWithKeys(fn (ProductOptionValue $row): array => [$row->option_value_id => $row->image_media_id ?? $row->value?->image_media_id])->filter()->map(fn (mixed $id): int => (int) $id);
+        $labelUrls = $this->mediaUrls->urls($labelIds->unique()->values()->all(), CatalogImageSizes::OPTION_IMAGE);
 
         return [
             'options' => $axes->map(fn (ProductOption $axis): array => [
@@ -484,10 +483,9 @@ final class StorefrontProductQuery
                 'values' => $this->axisValues($product, $axis)->map(fn (OptionValue $value): array => [
                     'id' => $value->id, 'code' => $value->code, 'name' => $value->translate('name', $locale) ?? $value->code,
                     'hex' => $value->hex, 'family' => $value->family, 'group' => $value->group,
-                    // Loại kiểu ảnh: ảnh là nhãn → ảnh riêng của giá trị, không có thì ảnh SKU; kích thước có tên (mặc định
-                    // 96×128 cắt khung, chỉnh ở Admin).
-                    'image_url' => ($axis->type->display_type === OptionDisplayType::Image && $value->image_media_id !== null ? $ownImages[$value->image_media_id] ?? null : null) ?? self::imageUrl($this->variantsWith($product, $value->id)->flatMap(fn (Variant $variant) => $variant->gallery),
-                        $axis->type->display_type === OptionDisplayType::Image ? CatalogImageSizes::OPTION_IMAGE : 400),
+                    'image_url' => self::imageUrl($this->variantsWith($product, $value->id)->flatMap(fn (Variant $variant) => $variant->gallery), 400),
+                    // Ảnh nhãn (kích thước `catalog.option_image`, chỉnh ở Admin); null → hiện theo `display_type`.
+                    'label_image_url' => isset($labelIds[$value->id]) ? $labelUrls[$labelIds[$value->id]] ?? null : null,
                 ])->all(),
             ])->values()->all(),
             'variants' => $variants->map(function (Variant $variant) use ($types, $ordered, $commonIds): array {
@@ -552,7 +550,7 @@ final class StorefrontProductQuery
      *
      * @param  iterable<Mediable>  $items
      */
-    private static function imageUrl(iterable $items, int|string $size): ?string
+    private static function imageUrl(iterable $items, int $size): ?string
     {
         $items = collect($items);
 

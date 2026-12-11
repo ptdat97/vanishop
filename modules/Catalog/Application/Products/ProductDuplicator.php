@@ -63,6 +63,9 @@ final class ProductDuplicator
                     'value_ids' => $source->optionValues
                         ->filter(fn (mixed $value): bool => (int) $typeOf->get($value->option_value_id) === (int) $axis->option_type_id)
                         ->pluck('option_value_id')->map(fn (mixed $id): int => (int) $id)->values()->all(),
+                    // Ảnh nhãn theo sản phẩm đi theo bản sao.
+                    'labels' => $source->optionValues->filter(fn (mixed $value): bool => $value->image_media_id !== null && (int) $typeOf->get($value->option_value_id) === (int) $axis->option_type_id)
+                        ->mapWithKeys(fn (mixed $value): array => [(int) $value->option_value_id => (int) $value->image_media_id])->all(),
                 ])->values()->all());
             }
 

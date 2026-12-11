@@ -15,9 +15,9 @@ import CatalogTabs from '../../Components/CatalogTabs.vue';
 import type { NavItem, Translations } from '../../types';
 
 /**
- * Tuỳ chọn biến thể (ADR-045): loại tuỳ chọn dùng chung (Màu, Size, Chất liệu…) — kiểu hiển thị (ô màu, nút, thả xuống, ảnh SKU),
+ * Tuỳ chọn biến thể (ADR-045): loại tuỳ chọn dùng chung (Màu, Size, Chất liệu…) — kiểu hiển thị (ô màu, nút, thả xuống),
  * lọc được ở danh mục — và
- * giá trị của từng loại. Sản phẩm chọn 1–3 loại làm trục biến thể.
+ * giá trị của từng loại (ảnh nhãn mặc định tuỳ chọn; sản phẩm đặt ảnh riêng ở ma trận biến thể). Sản phẩm chọn 1–3 loại làm trục biến thể.
  */
 interface ValueRow {
     id: number;
@@ -102,7 +102,6 @@ const editingValueId = ref<number | null>(null);
 const valueForm = useForm({ code: '', group: '' as string | null, hex: '' as string | null, family: null as string | null, image_media_id: null as number | null, position: 0, translations: translationsFor(locales, { name: '' }) });
 const valueErrors = computed(() => valueForm.errors as Record<string, string | undefined>);
 const isSwatch = computed(() => selected.value?.display_type === 'swatch');
-const isImage = computed(() => selected.value?.display_type === 'image');
 
 function editValue(value: ValueRow): void {
     editingValueId.value = value.id;
@@ -179,8 +178,8 @@ const valueColumns = [
                 <DataTable :columns="valueColumns" :rows="selected.values" :row-label="(value) => value.code" :empty-text="t('catalog::admin.taxonomy_option_types.no_values_yet')">
                     <template #cell-name="{ row }">
                         <span class="flex items-center gap-2">
-                            <span v-if="isSwatch" class="inline-block h-4 w-4 rounded-full border border-slate-300" :style="{ background: row.hex ?? 'transparent' }" />
-                            <img v-else-if="isImage && row.image_url" :src="row.image_url" alt="" class="h-8 w-6 rounded border border-slate-200 object-cover" />
+                            <img v-if="row.image_url" :src="row.image_url" alt="" class="h-8 w-6 rounded border border-slate-200 object-cover" />
+                            <span v-else-if="isSwatch" class="inline-block h-4 w-4 rounded-full border border-slate-300" :style="{ background: row.hex ?? 'transparent' }" />
                             {{ row.translations[defaultLocale]?.name || row.code }}
                         </span>
                     </template>
@@ -202,7 +201,7 @@ const valueColumns = [
                     <input v-model="typeForm.translations[option.code].name" :class="inputClass" />
                 </FormField>
                 <FormField :label="t('catalog::admin.taxonomy_option_types.code')" :hint="t('catalog::admin.taxonomy_option_types.lowercase_material')" :error="typeErrors.code"><input v-model="typeForm.code" :class="inputClass" /></FormField>
-                <FormField :label="t('catalog::admin.taxonomy_option_types.shown_product_page')" :hint="typeForm.display_type === 'image' ? t('catalog::admin.taxonomy_option_types.image_display_hint') : undefined" :error="typeErrors.display_type"><Select v-model="typeForm.display_type" :options="displayOptions" /></FormField>
+                <FormField :label="t('catalog::admin.taxonomy_option_types.shown_product_page')" :error="typeErrors.display_type"><Select v-model="typeForm.display_type" :options="displayOptions" /></FormField>
                 <label class="flex items-center gap-2 text-sm"><input v-model="typeForm.is_filterable" type="checkbox" /> {{ t('catalog::admin.taxonomy_option_types.use_category_filter') }}</label>
                 <FormField :label="t('catalog::admin.taxonomy_option_types.order')" :error="typeErrors.position"><input v-model.number="typeForm.position" :class="inputClass" type="number" min="0" /></FormField>
                 <div class="flex gap-2">
@@ -221,7 +220,7 @@ const valueColumns = [
                     <FormField :label="t('catalog::admin.taxonomy_option_types.hex_code')" hint="#FFFFF0" :error="valueErrors.hex"><input v-model="valueForm.hex" :class="inputClass" /></FormField>
                     <FormField :label="t('catalog::admin.taxonomy_option_types.colour_family_filter')" :error="valueErrors.family"><Select v-model="valueForm.family" :options="codeOptions(families)" placeholder="—" /></FormField>
                 </template>
-                <FormField v-if="isImage" :label="t('catalog::admin.taxonomy_option_types.value_image')" :hint="t('catalog::admin.taxonomy_option_types.value_image_hint')" :error="valueErrors.image_media_id">
+                <FormField :label="t('catalog::admin.taxonomy_option_types.value_image')" :hint="t('catalog::admin.taxonomy_option_types.value_image_hint')" :error="valueErrors.image_media_id">
                     <MediaField v-model="valueForm.image_media_id" :label="t('catalog::admin.taxonomy_option_types.value_image')" />
                 </FormField>
                 <FormField v-if="!isSwatch" :label="t('catalog::admin.taxonomy_option_types.group')" :hint="t('catalog::admin.taxonomy_option_types.optional_size_system_alpha_vn')" :error="valueErrors.group"><input v-model="valueForm.group" :class="inputClass" /></FormField>

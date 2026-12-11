@@ -19,7 +19,9 @@
             <legend class="vani-overline mb-2">
                 {{ $axis['name'] }}<span class="font-medium" data-selected-option>@foreach ($axis['values'] as $value)@if ($value['selected']): {{ $value['name'] }}@endif @endforeach</span>
             </legend>
-            @if ($axis['display_type'] === 'dropdown')
+            {{-- Giá trị có ảnh nhãn hiện bằng ảnh; không có thì theo kiểu của loại (ô màu, nút, thả xuống). Trục thả xuống có ảnh nhãn → hiện thành ô. --}}
+            @php($hasLabels = collect($axis['values'])->contains(fn (array $value): bool => filled($value['label_image_url'] ?? null)))
+            @if ($axis['display_type'] === 'dropdown' && ! $hasLabels)
                 <select name="axis[{{ $axis['code'] }}]" class="min-h-11 max-w-full rounded-[var(--radius-theme)] border border-border px-3 text-base" aria-label="{{ $axis['name'] }}">
                     <option value="" @selected($axis['missing']) disabled>{{ $axis['name'] }}</option>
                     @foreach ($axis['values'] as $value)
@@ -27,24 +29,19 @@
                     @endforeach
                 </select>
             @else
-                @php($swatch = $axis['display_type'] === 'swatch')
-                {{-- Kiểu ảnh: ảnh đầu tiên của SKU mang giá trị làm nhãn; chưa có ảnh thì hiện tên. --}}
-                @php($image = $axis['display_type'] === 'image')
                 <div class="flex flex-wrap gap-2">
                     @foreach ($axis['values'] as $value)
+                        @php($image = $value['label_image_url'] ?? null)
+                        @php($swatch = ! $image && $axis['display_type'] === 'swatch')
                         <label data-option-status="{{ $value['status'] }}" @class([
                             'group/choice relative cursor-pointer has-[:focus-visible]:outline has-[:focus-visible]:outline-2',
-                            'rounded-full p-1.5 ring-1 ring-border has-[:checked]:ring-2 has-[:checked]:ring-primary data-[option-status=unavailable]:opacity-40' => $swatch,
                             'rounded-[var(--radius-theme)] p-0.5 ring-1 ring-border has-[:checked]:ring-2 has-[:checked]:ring-primary data-[option-status=sold_out]:opacity-60 data-[option-status=unavailable]:opacity-40' => $image,
-                            'flex min-h-11 min-w-12 flex-col items-center rounded-[var(--radius-theme)] border border-slate-300 px-3 py-2 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-white data-[option-status=sold_out]:text-slate-400 data-[option-status=sold_out]:line-through data-[option-status=unavailable]:border-dashed data-[option-status=unavailable]:text-slate-400' => ! $swatch && ! $image,
+                            'rounded-full p-1.5 ring-1 ring-border has-[:checked]:ring-2 has-[:checked]:ring-primary data-[option-status=unavailable]:opacity-40' => $swatch,
+                            'flex min-h-11 min-w-12 flex-col items-center rounded-[var(--radius-theme)] border border-slate-300 px-3 py-2 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-white data-[option-status=sold_out]:text-slate-400 data-[option-status=sold_out]:line-through data-[option-status=unavailable]:border-dashed data-[option-status=unavailable]:text-slate-400' => ! $image && ! $swatch,
                         ]) title="{{ $value['name'] }}">
                             <input type="radio" name="axis[{{ $axis['code'] }}]" value="{{ $value['code'] }}" data-option-id="{{ $value['id'] }}" class="sr-only" @checked($value['selected'])>
                             @if ($image)
-                                @if ($value['image_url'] ?? null)
-                                    <img src="{{ $value['image_url'] }}" alt="" class="block h-16 w-12 rounded-[var(--radius-theme)] object-cover" width="48" height="64" loading="lazy">
-                                @else
-                                    <span class="flex h-16 min-w-12 items-center justify-center rounded-[var(--radius-theme)] bg-slate-50 px-2 text-xs font-medium">{{ $value['name'] }}</span>
-                                @endif
+                                <img src="{{ $image }}" alt="" class="block h-16 w-12 rounded-[var(--radius-theme)] object-cover" width="48" height="64" loading="lazy">
                             @elseif (! $swatch)
                                 <span class="font-medium">{{ $value['name'] }}</span>
                             @elseif ($value['hex'] ?? null)

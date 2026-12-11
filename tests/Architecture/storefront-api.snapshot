@@ -1,4 +1,4 @@
-Storefront API v1 — VaniShop 0.5.223
+Storefront API v1 — VaniShop 0.5.224
 GET /address/provinces security[]
   200
     $: object
@@ -5280,7 +5280,7 @@ GET /products security[none,customerBearer,firstPartySession]
     $.meta.facets.options: array optional
     $.meta.facets.options[]: object
     $.meta.facets.options[].code: string
-    $.meta.facets.options[].display_type: string enum[swatch,button,dropdown,image]
+    $.meta.facets.options[].display_type: string enum[swatch,button,dropdown]
     $.meta.facets.options[].name: string
     $.meta.facets.options[].values: array
     $.meta.facets.options[].values[]: object
@@ -5386,7 +5386,7 @@ GET /products/{slug} security[none,customerBearer,firstPartySession]
     $.data.options: array
     $.data.options[]: object
     $.data.options[].code: string
-    $.data.options[].display_type: string enum[swatch,button,dropdown,image]
+    $.data.options[].display_type: string enum[swatch,button,dropdown]
     $.data.options[].name: string
     $.data.options[].values: array
     $.data.options[].values[]: object
@@ -5397,6 +5397,7 @@ GET /products/{slug} security[none,customerBearer,firstPartySession]
     $.data.options[].values[].hex: string|null optional
     $.data.options[].values[].id: integer
     $.data.options[].values[].image_url: string|null optional
+    $.data.options[].values[].label_image_url: string|null optional
     $.data.options[].values[].name: string|null
     $.data.price: object|null
     $.data.price.compare_at: object|null

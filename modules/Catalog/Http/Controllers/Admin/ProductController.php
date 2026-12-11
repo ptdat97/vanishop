@@ -33,6 +33,7 @@ use Modules\Catalog\Http\Requests\Admin\ProductRequest;
 use Modules\Catalog\Persistence\Models\Attribute;
 use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Persistence\Models\LinkType;
+use Modules\Catalog\Persistence\Models\Media;
 use Modules\Catalog\Persistence\Models\OptionType;
 use Modules\Catalog\Persistence\Models\OptionValue;
 use Modules\Catalog\Persistence\Models\Product;
@@ -499,7 +500,12 @@ final class ProductController
                     : $product->options->map(fn (ProductOption $axis): array => [
                         'option_type_id' => $axis->option_type_id,
                         'value_ids' => $product->optionValues->filter(fn (ProductOptionValue $row): bool => $optionValueTypes[$row->option_value_id] === $axis->option_type_id)->pluck('option_value_id')->values()->all(),
+                        // Ảnh nhãn của sản phẩm theo giá trị (id giá trị => id ảnh).
+                        'labels' => (object) $product->optionValues->filter(fn (ProductOptionValue $row): bool => $row->image_media_id !== null && $optionValueTypes[$row->option_value_id] === $axis->option_type_id)
+                            ->mapWithKeys(fn (ProductOptionValue $row): array => [$row->option_value_id => $row->image_media_id])->all(),
                     ])->values()->all(),
+                'labelImages' => (object) ($product === null ? [] : $this->queries->mediaByIds($product->optionValues->pluck('image_media_id')->filter()->map(fn (mixed $id): int => (int) $id)->unique()->values()->all())
+                    ->map(fn (Media $media): string => $media->url(160))->all()),
                 'optionTypes' => $optionTypes->map(fn (OptionType $type): array => [
                     'id' => $type->id, 'code' => $type->code, 'name' => $type->translate('name') ?? $type->code, 'display_type' => $type->display_type->value,
                     'values' => $type->values->map(fn (OptionValue $value): array => ['id' => $value->id, 'code' => $value->code, 'name' => $value->label(), 'hex' => $value->hex, 'group' => $value->group])->all(),
