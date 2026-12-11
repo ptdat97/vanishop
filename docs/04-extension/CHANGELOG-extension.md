@@ -6,6 +6,12 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.219 — 2026-12-11 · Extension API 1.102.0
+
+Menu di động (`vani-base`, `js/mobile-category-nav.js`): luôn mở sẵn mục cấp 1 đầu tiên. Trước đây nếu mục đầu là link thẳng (menu "Di động" có mục cấp 1 không con mà có link) thì mở sẵn mục thứ hai. Mục đầu không có con hiện trạng thái trống + "Xem tất cả"; bấm vào mục đó vẫn mở link như cũ. Không phá vỡ. Extension API không đổi.
+
+**Plugin cần cập nhật:** không.
+
 ## 0.5.218 — 2026-12-11 · Extension API 1.102.0
 
 Số điện thoại của khách trong Admin hiện dạng trong nước (0912345678) thay cho E.164. Không phá vỡ. Extension API không đổi. Dữ liệu lưu, Storefront/Integration API, `OrderDetail` và file xuất giữ E.164.

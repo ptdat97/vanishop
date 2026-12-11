@@ -2,6 +2,7 @@
 
 use Modules\Catalog\Persistence\Models\Category;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
+use Modules\Storefront\Application\Menus\MenuRepository;
 
 require_once __DIR__.'/../../modules/Catalog/Tests/Feature/CatalogTestHelpers.php';
 
@@ -43,6 +44,25 @@ it('mở menu di động, nhóm danh mục theo cây và đổi danh mục cấp
         ->assertMissing('#vani-cnav-tab-'.mobileNavCategoryId('my-pham').'-panel')
         ->assertScript('document.documentElement.scrollWidth <= window.innerWidth', true)
         ->assertMissing('#vani-mobile-menu [data-vani-bottom-nav]')
+        ->assertNoJavaScriptErrors();
+});
+
+it('menu "Di động" có mục đầu là link thẳng (không có con) vẫn mở sẵn mục đầu', function () {
+    $item = fn (array $overrides): array => ['link' => null, 'label' => [], 'badge' => null, 'enabled' => true, 'children' => [], ...$overrides];
+    $menus = app(MenuRepository::class);
+    $menus->saveDraft('mobile', [
+        $item(['link' => ['type' => 'route', 'value' => 'storefront.brands'], 'label' => ['vi' => 'Thương hiệu']]),
+        $item(['label' => ['vi' => 'Bộ sưu tập'], 'children' => [
+            $item(['link' => ['type' => 'route', 'value' => 'storefront.track'], 'label' => ['vi' => 'Tra cứu đơn']]),
+        ]]),
+    ]);
+    $menus->publish('mobile');
+
+    visit('/')->resize(375, 812)
+        ->click('[data-vani-mobile-menu-open]')
+        ->assertAttribute('#vani-cnav-tab-m0', 'aria-selected', 'true')
+        ->assertAttribute('#vani-cnav-tab-m1', 'aria-selected', 'false')
+        ->assertSeeIn('#vani-cnav-tab-m0-panel', 'Danh mục này chưa có danh mục con.')
         ->assertNoJavaScriptErrors();
 });
 

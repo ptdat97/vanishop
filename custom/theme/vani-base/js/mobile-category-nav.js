@@ -224,9 +224,8 @@ export function mountMobileCategoryNav(root) {
             return tab;
         });
         if (emptyStore) emptyStore.hidden = tabs.length > 0;
-        // Mục đầu tiên có nội dung (không phải link thẳng) được mở sẵn.
-        const first = tabs.find((tab) => !tab.vaniNode.navigate) ?? tabs[0];
-        if (first) select(first, { behavior: 'instant' });
+        // Luôn mở sẵn mục đầu tiên, kể cả khi nó là link thẳng (cột phải hiện trạng thái trống + "Xem tất cả").
+        if (tabs[0]) select(tabs[0], { behavior: 'instant' });
         root.dataset.state = 'ready';
     }
 
