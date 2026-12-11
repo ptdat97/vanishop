@@ -10,7 +10,6 @@ use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Catalog\Persistence\Models\OptionType;
 use Modules\Catalog\Persistence\Models\OptionValue;
 use Modules\Catalog\Persistence\Models\ProductOptionValue;
-use Modules\Catalog\Persistence\Models\Variant;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
@@ -160,40 +159,33 @@ it('dữ liệu cho bộ chọn tương tác (mỗi trục một hàng): trục 
         ->and($state['labels']['choose'])->toBe(__('storefront::messages.choose_option', ['name' => ':name']));
 });
 
-it('ảnh nhãn: của sản phẩm thắng của giá trị, không có thì hiện theo kiểu hiển thị (ô màu); trục thả xuống có ảnh nhãn hiện thành ô', function () {
+it('ảnh nhãn theo sản phẩm thay cho kiểu hiển thị; không có thì hiện ô màu; trục thả xuống có ảnh nhãn hiện thành ô', function () {
     Storage::fake('public');
-    $color = fn (Variant $variant): OptionValue => $variant->valueOf('color');
-    $urls = T::seed(function () use ($color) {
-        $store = fn (string $name): int => app(MediaLibrary::class)->store(UploadedFile::fake()->image($name, 300, 400))->id;
-        [$valueDefault, $productOwn] = [$store('mac-dinh.jpg'), $store('rieng.jpg')];
-        // Hồng: ảnh mặc định của giá trị + ảnh riêng của sản phẩm (thắng). Navy: không ảnh nhãn → ô màu.
-        $color($this->pinkS)->update(['image_media_id' => $valueDefault]);
-        ProductOptionValue::query()->where('option_value_id', $color($this->pinkS)->id)->update(['image_media_id' => $productOwn]);
+    $pinkRow = fn () => ProductOptionValue::query()->where('option_value_id', $this->pinkS->valueOf('color')->id);
+    $url = T::seed(function () use ($pinkRow) {
+        $mediaId = app(MediaLibrary::class)->store(UploadedFile::fake()->image('nhan.jpg', 300, 400))->id;
+        $pinkRow()->update(['image_media_id' => $mediaId]);
 
-        return ['own' => app(MediaUrls::class)->url($productOwn, CatalogImageSizes::OPTION_IMAGE), 'default' => app(MediaUrls::class)->url($valueDefault, CatalogImageSizes::OPTION_IMAGE)];
+        return app(MediaUrls::class)->url($mediaId, CatalogImageSizes::OPTION_IMAGE);
     });
     $page = fn () => variantPickerDom($this->get("/san-pham/{$this->slug}")->assertOk()->getContent());
     $label = fn (DOMXPath $dom, string $code) => $dom->query('//input[@name="axis[color]" and @value="'.$code.'"]/parent::label')->item(0);
 
     $dom = $page();
-    expect($dom->query('.//img', $label($dom, $this->pink))->item(0)?->getAttribute('src'))->toBe($urls['own'])->toContain('w96h128c')
+    expect($dom->query('.//img', $label($dom, $this->pink))->item(0)?->getAttribute('src'))->toBe($url)->toContain('w96h128c')
         ->and($dom->query('.//img', $label($dom, $this->navy))->length)->toBe(0)
         ->and($label($dom, $this->navy)->getAttribute('class'))->toContain('rounded-full')
         ->and($dom->query('//input[@name="axis[size]"]/parent::label//img')->length)->toBe(0);
     $this->getJson("/api/storefront/v1/products/{$this->slug}")->assertOk()
-        ->assertJsonPath('data.options.0.values.0.label_image_url', $urls['own'])
+        ->assertJsonPath('data.options.0.values.0.label_image_url', $url)
         ->assertJsonPath('data.options.0.values.1.label_image_url', null);
 
-    // Bỏ ảnh riêng của sản phẩm → ảnh mặc định của giá trị.
-    T::seed(fn () => ProductOptionValue::query()->where('option_value_id', $color($this->pinkS)->id)->update(['image_media_id' => null]));
-    expect($page()->query('//input[@name="axis[color]" and @value="'.$this->pink.'"]/parent::label//img')->item(0)?->getAttribute('src'))->toBe($urls['default']);
-
-    // Trục thả xuống: có ảnh nhãn → ô (radio) thay cho <select>.
+    // Trục thả xuống: có ảnh nhãn → ô (radio) thay cho <select>; bỏ ảnh → lại <select>.
     T::seed(fn () => OptionType::query()->where('code', OptionType::COLOR)->update(['display_type' => 'dropdown']));
     $dom = $page();
     expect($dom->query('//select[@name="axis[color]"]')->length)->toBe(0)
         ->and($dom->query('//input[@type="radio" and @name="axis[color]"]')->length)->toBe(2);
-    T::seed(fn () => $color($this->pinkS)->update(['image_media_id' => null]));
+    T::seed(fn () => $pinkRow()->update(['image_media_id' => null]));
     expect($page()->query('//select[@name="axis[color]"]')->length)->toBe(1);
 });
 

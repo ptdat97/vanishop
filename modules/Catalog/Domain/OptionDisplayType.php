@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Modules\Catalog\Domain;
 
 /**
- * Cách storefront hiển thị một loại tuỳ chọn (ADR-045): ô màu, nút, hoặc danh sách thả xuống. Giá trị có ảnh nhãn (theo sản
- * phẩm hoặc của giá trị) hiện bằng ảnh thay cho kiểu này.
+ * Cách storefront hiển thị một loại tuỳ chọn (ADR-045): ô màu, nút, hoặc danh sách thả xuống. Giá trị có ảnh nhãn (gán theo
+ * sản phẩm) hiện bằng ảnh thay cho kiểu này.
  */
 enum OptionDisplayType: string
 {

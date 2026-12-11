@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.225 — 2026-12-11 · Extension API 1.102.0
+
+Ảnh nhãn chỉ còn một cách gán: theo từng sản phẩm ở ma trận biến thể (0.5.224). Gỡ ảnh nhãn mặc định của giá trị (0.5.223). Nhãn ở bộ chọn = ảnh nhãn của sản phẩm, không có thì theo kiểu hiển thị. Storefront API không đổi hình dạng. Không phá vỡ; Extension API không đổi.
+
+- Migration gỡ cột `option_values.image_media_id` và ghi nhận dùng ảnh owner `catalog.option_value`.
+- Admin → Tuỳ chọn biến thể: bỏ ô "Ảnh nhãn" của giá trị; request giá trị không nhận `image_media_id`. Khoá dịch `catalog::admin.taxonomy_option_types.value_image`, `value_image_hint` gỡ.
+
+**Plugin cần cập nhật:** không.
+
 ## 0.5.224 — 2026-12-11 · Extension API 1.102.0
 
 Ảnh nhãn thành lớp tuỳ chọn trên mọi kiểu hiển thị, gán **theo từng sản phẩm**: bỏ kiểu hiển thị riêng `image` (0.5.222). Ở bộ chọn biến thể, giá trị hiện bằng ảnh nhãn của sản phẩm → ảnh nhãn mặc định của giá trị (0.5.223) → không có thì theo kiểu của loại (ô màu / nút / thả xuống). Trục thả xuống có ít nhất một ảnh nhãn hiện thành ô. Ảnh vẫn ở kích thước `catalog.option_image`. Phá vỡ nhỏ ở Storefront API (dev, R38).

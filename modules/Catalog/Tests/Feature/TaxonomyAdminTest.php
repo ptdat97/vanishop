@@ -1,7 +1,5 @@
 <?php
 
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Persistence\Models\Attribute;
 use Modules\Catalog\Persistence\Models\Brand;
@@ -73,7 +71,6 @@ it('tuỳ chọn biến thể (ADR-045): tạo loại (vd. Chất liệu, dropdo
         ->assertSessionHasNoErrors();
     $material = T::seed(fn () => OptionType::query()->where('code', 'material')->sole());
     expect($material->display_type->value)->toBe('dropdown')->and($material->is_filterable)->toBeTrue();
-    $this->post('/admin/catalog/option-types', ['code' => 'pattern', 'display_type' => 'image', 'position' => 6, 'translations' => ['vi' => ['name' => 'Hoạ tiết']]])->assertSessionHasErrors('display_type');
     $this->post('/admin/catalog/option-types', ['code' => 'Có Dấu', 'display_type' => 'button', 'position' => 0, 'translations' => ['vi' => ['name' => 'X']]])->assertSessionHasErrors('code');
 
     $this->post("/admin/catalog/option-types/{$material->id}/values", ['code' => 'COTTON', 'position' => 1, 'translations' => ['vi' => ['name' => 'Cotton']]])->assertSessionHasNoErrors();
@@ -116,26 +113,4 @@ it('tạo nhanh từ form sản phẩm: thuộc tính (quick) quay lại form; m
         'code' => 'XANH-NAVY', 'position' => 9, 'hex' => '#000080', 'family' => null, 'group' => null, 'translations' => ['vi' => ['name' => 'Xanh navy']],
     ])->assertSessionHasNoErrors();
     expect(T::seed(fn () => OptionValue::query()->where('code', 'XANH-NAVY')->sole()->family))->toBe('blue');
-});
-
-it('giá trị nhận ảnh nhãn mặc định từ Thư viện ảnh: ảnh đang dùng không xoá được, xoá giá trị thì nhả ảnh', function () {
-    Storage::fake('public');
-    $this->actingAs(T::staff(['admin.access', 'catalog.view', 'catalog.manage', 'media.view', 'media.manage']), 'staff');
-    $pattern = T::seed(fn () => OptionType::factory()->create(['code' => 'pattern', 'display_type' => 'button']));
-    $mediaId = $this->postJson('/admin/media/upload', ['folder' => '', 'images' => [UploadedFile::fake()->image('ke-soc.jpg', 400, 400)]])->assertOk()->json('items.0.id');
-    $url = "/admin/catalog/option-types/{$pattern->id}/values";
-
-    $this->post($url, ['code' => 'STRIPE', 'position' => 1, 'image_media_id' => 999_999])->assertSessionHasErrors('image_media_id');
-    $this->post($url, ['code' => 'STRIPE', 'position' => 1, 'image_media_id' => $mediaId])->assertSessionHasNoErrors();
-    $value = T::seed(fn () => OptionValue::query()->where('code', 'STRIPE')->sole());
-    expect($value->image_media_id)->toBe($mediaId);
-    $this->get('/admin/catalog/option-types')->assertInertia(fn (Assert $page) => $page->where('types', fn ($types) => collect($types)->firstWhere('code', 'pattern')['values'][0]['image_media_id'] === $mediaId));
-
-    // Gửi không kèm ảnh (thêm nhanh ở ma trận biến thể) → giữ ảnh.
-    $this->put("{$url}/{$value->id}", ['code' => 'STRIPE', 'position' => 2])->assertSessionHasNoErrors();
-    expect(T::seed(fn () => $value->fresh()->image_media_id))->toBe($mediaId);
-    $this->postJson('/admin/media/items/delete', ['ids' => [$mediaId]])->assertOk()->assertJsonPath('in_use', 1);
-
-    $this->delete("{$url}/{$value->id}")->assertSessionHasNoErrors();
-    $this->postJson('/admin/media/items/delete', ['ids' => [$mediaId]])->assertOk()->assertJsonPath('deleted', 1);
 });

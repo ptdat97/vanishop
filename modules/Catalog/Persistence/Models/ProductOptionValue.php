@@ -9,8 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Giá trị tuỳ chọn mà sản phẩm dùng trên một trục, theo thứ tự riêng của sản phẩm (vd. màu nào hiện trước). `image_media_id`:
- * ảnh nhãn riêng của sản phẩm cho giá trị này (Thư viện ảnh) — thắng ảnh nhãn của giá trị; không có cả hai thì hiện theo kiểu
- * hiển thị của loại.
+ * ảnh nhãn của sản phẩm cho giá trị này (Thư viện ảnh); không có thì hiện theo kiểu hiển thị của loại.
  *
  * @property int $id
  * @property int $product_option_id

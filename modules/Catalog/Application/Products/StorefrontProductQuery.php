@@ -473,8 +473,8 @@ final class StorefrontProductQuery
             ];
         }
 
-        // Ảnh nhãn: của sản phẩm cho giá trị, không có thì của giá trị (Admin → Tuỳ chọn biến thể) — một truy vấn cho mọi trục.
-        $labelIds = $product->optionValues->mapWithKeys(fn (ProductOptionValue $row): array => [$row->option_value_id => $row->image_media_id ?? $row->value?->image_media_id])->filter()->map(fn (mixed $id): int => (int) $id);
+        // Ảnh nhãn của sản phẩm theo giá trị (ma trận biến thể) — một truy vấn cho mọi trục.
+        $labelIds = $product->optionValues->mapWithKeys(fn (ProductOptionValue $row): array => [$row->option_value_id => $row->image_media_id])->filter()->map(fn (mixed $id): int => (int) $id);
         $labelUrls = $this->mediaUrls->urls($labelIds->unique()->values()->all(), CatalogImageSizes::OPTION_IMAGE);
 
         return [

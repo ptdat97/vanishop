@@ -7,7 +7,6 @@ namespace Modules\Catalog\Application\Taxonomy;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Application\Search\ProductListingProjector;
-use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Catalog\Domain\ColorFamily;
 use Modules\Catalog\Persistence\Models\OptionType;
 use Modules\Catalog\Persistence\Models\OptionValue;
@@ -18,10 +17,7 @@ use Modules\Identity\Contracts\AuditLogger;
  */
 final class OptionTypeService
 {
-    /** Owner ghi nhận dùng ảnh ở Thư viện ảnh (ảnh riêng của giá trị — không xoá được khi đang dùng). */
-    public const string MEDIA_OWNER = 'catalog.option_value';
-
-    public function __construct(private readonly AuditLogger $audit, private readonly ProductListingProjector $listing, private readonly MediaDirectory $media) {}
+    public function __construct(private readonly AuditLogger $audit, private readonly ProductListingProjector $listing) {}
 
     /**
      * @param  array{code: string, display_type: string, is_filterable: bool, position: int, translations: array<string, array{name: string}>}  $data
@@ -66,9 +62,6 @@ final class OptionTypeService
             throw ValidationException::withMessages(['option_type' => __('catalog::messages.option_type_in_use')]);
         }
         DB::transaction(function () use ($type): void {
-            foreach (OptionValue::query()->where('option_type_id', $type->id)->pluck('id') as $valueId) {
-                $this->media->releaseUsages(self::MEDIA_OWNER, (int) $valueId);
-            }
             OptionValue::query()->where('option_type_id', $type->id)->delete();
             $type->delete();
         });
@@ -76,7 +69,7 @@ final class OptionTypeService
     }
 
     /**
-     * @param  array{code: string, group: string|null, hex: string|null, family: string|null, image_media_id?: int|null, position: int, translations: array<string, array{name: string}>}  $data
+     * @param  array{code: string, group: string|null, hex: string|null, family: string|null, position: int, translations: array<string, array{name: string}>}  $data
      */
     public function saveValue(OptionType $type, array $data, ?OptionValue $value = null): OptionValue
     {
@@ -86,14 +79,7 @@ final class OptionTypeService
                 'code' => $data['code'], 'group' => $data['group'], 'hex' => $data['hex'] === null ? null : strtoupper($data['hex']),
                 // Không chọn nhóm màu mà có mã hex → nhóm gần nhất (vẫn lọc được ở danh mục).
                 'family' => $data['family'] ?? ($data['hex'] === null ? null : ColorFamily::nearest($data['hex'])?->value), 'position' => $data['position'],
-            ]);
-            if (array_key_exists('image_media_id', $data)) {
-                $value->image_media_id = $data['image_media_id'];
-            }
-            $value->setRelation('type', $type)->save();
-            if (array_key_exists('image_media_id', $data)) {
-                $this->media->syncUsages(self::MEDIA_OWNER, $value->id, 'image', $value->image_media_id === null ? [] : [$value->image_media_id]);
-            }
+            ])->setRelation('type', $type)->save();
             if ($value->wasChanged('filter_token')) {
                 $this->listing->projectLater($this->listing->productsUsingOptionValue($value->id));
             }
@@ -109,10 +95,7 @@ final class OptionTypeService
         if (DB::table('product_option_values')->where('option_value_id', $value->id)->exists()) {
             throw ValidationException::withMessages(['option_value' => __('catalog::messages.option_value_in_use_by_products')]);
         }
-        DB::transaction(function () use ($value): void {
-            $this->media->releaseUsages(self::MEDIA_OWNER, $value->id);
-            $value->delete();
-        });
+        $value->delete();
         $this->audit->record('catalog.option_value.deleted', 'option_value', $value->id, ['code' => $value->code]);
     }
 }

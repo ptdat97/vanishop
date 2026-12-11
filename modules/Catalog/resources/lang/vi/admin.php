@@ -436,8 +436,6 @@ return [
         'use_category_filter' => 'Dùng làm bộ lọc ở danh mục',
         'used_products' => 'Sản phẩm dùng',
         'value' => 'Giá trị',
-        'value_image' => 'Ảnh nhãn',
-        'value_image_hint' => 'Tuỳ chọn — ảnh nhãn mặc định trên mọi sản phẩm (mỗi sản phẩm đặt ảnh riêng được ở ma trận biến thể). Bỏ trống thì hiện theo kiểu hiển thị.',
         'values_deleted_too' => 'Xoá cả các giá trị của loại này.',
         'values_products' => ':count giá trị · :products sản phẩm:filterable',
         'values_selected' => 'Giá trị của ":selected"',

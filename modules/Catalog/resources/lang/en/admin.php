@@ -436,8 +436,6 @@ return [
         'use_category_filter' => 'Use as a category filter',
         'used_products' => 'Used by products',
         'value' => 'Value',
-        'value_image' => 'Label image',
-        'value_image_hint' => 'Optional — default label image on every product (each product can set its own in the variant matrix). Leave empty to show the display style.',
         'values_deleted_too' => 'Its values are deleted too.',
         'values_products' => ':count values · :products products:filterable',
         'values_selected' => 'Values of ":selected"',

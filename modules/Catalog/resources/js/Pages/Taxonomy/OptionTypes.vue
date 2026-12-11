@@ -2,7 +2,6 @@
 import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
 import FormField from '@admin/Components/FormField.vue';
-import MediaField from '@admin/Components/Media/MediaField.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Select from '@admin/Components/Select.vue';
 import { confirmAction } from '@admin/confirm';
@@ -15,9 +14,8 @@ import CatalogTabs from '../../Components/CatalogTabs.vue';
 import type { NavItem, Translations } from '../../types';
 
 /**
- * Tuỳ chọn biến thể (ADR-045): loại tuỳ chọn dùng chung (Màu, Size, Chất liệu…) — kiểu hiển thị (ô màu, nút, thả xuống),
- * lọc được ở danh mục — và
- * giá trị của từng loại (ảnh nhãn mặc định tuỳ chọn; sản phẩm đặt ảnh riêng ở ma trận biến thể). Sản phẩm chọn 1–3 loại làm trục biến thể.
+ * Tuỳ chọn biến thể (ADR-045): loại tuỳ chọn dùng chung (Màu, Size, Chất liệu…) — kiểu hiển thị, lọc được ở danh mục — và
+ * giá trị của từng loại. Sản phẩm chọn 1–3 loại làm trục biến thể.
  */
 interface ValueRow {
     id: number;
@@ -25,8 +23,6 @@ interface ValueRow {
     group: string | null;
     hex: string | null;
     family: string | null;
-    image_media_id: number | null;
-    image_url: string | null;
     position: number;
     translations: Translations<'name'>;
     products: number;
@@ -99,19 +95,19 @@ async function destroyType(type: TypeRow): Promise<void> {
 
 // Giá trị
 const editingValueId = ref<number | null>(null);
-const valueForm = useForm({ code: '', group: '' as string | null, hex: '' as string | null, family: null as string | null, image_media_id: null as number | null, position: 0, translations: translationsFor(locales, { name: '' }) });
+const valueForm = useForm({ code: '', group: '' as string | null, hex: '' as string | null, family: null as string | null, position: 0, translations: translationsFor(locales, { name: '' }) });
 const valueErrors = computed(() => valueForm.errors as Record<string, string | undefined>);
 const isSwatch = computed(() => selected.value?.display_type === 'swatch');
 
 function editValue(value: ValueRow): void {
     editingValueId.value = value.id;
-    valueForm.defaults({ code: value.code, group: value.group, hex: value.hex, family: value.family, image_media_id: value.image_media_id, position: value.position, translations: translationsFor(locales, { name: '' }, value.translations) });
+    valueForm.defaults({ code: value.code, group: value.group, hex: value.hex, family: value.family, position: value.position, translations: translationsFor(locales, { name: '' }, value.translations) });
     valueForm.reset();
 }
 
 function resetValue(): void {
     editingValueId.value = null;
-    valueForm.defaults({ code: '', group: '', hex: '', family: null, image_media_id: null, position: (selected.value?.values.length ?? 0) + 1, translations: translationsFor(locales, { name: '' }) });
+    valueForm.defaults({ code: '', group: '', hex: '', family: null, position: (selected.value?.values.length ?? 0) + 1, translations: translationsFor(locales, { name: '' }) });
     valueForm.reset();
     valueForm.clearErrors();
 }
@@ -178,8 +174,7 @@ const valueColumns = [
                 <DataTable :columns="valueColumns" :rows="selected.values" :row-label="(value) => value.code" :empty-text="t('catalog::admin.taxonomy_option_types.no_values_yet')">
                     <template #cell-name="{ row }">
                         <span class="flex items-center gap-2">
-                            <img v-if="row.image_url" :src="row.image_url" alt="" class="h-8 w-6 rounded border border-slate-200 object-cover" />
-                            <span v-else-if="isSwatch" class="inline-block h-4 w-4 rounded-full border border-slate-300" :style="{ background: row.hex ?? 'transparent' }" />
+                            <span v-if="isSwatch" class="inline-block h-4 w-4 rounded-full border border-slate-300" :style="{ background: row.hex ?? 'transparent' }" />
                             {{ row.translations[defaultLocale]?.name || row.code }}
                         </span>
                     </template>
@@ -220,10 +215,7 @@ const valueColumns = [
                     <FormField :label="t('catalog::admin.taxonomy_option_types.hex_code')" hint="#FFFFF0" :error="valueErrors.hex"><input v-model="valueForm.hex" :class="inputClass" /></FormField>
                     <FormField :label="t('catalog::admin.taxonomy_option_types.colour_family_filter')" :error="valueErrors.family"><Select v-model="valueForm.family" :options="codeOptions(families)" placeholder="—" /></FormField>
                 </template>
-                <FormField :label="t('catalog::admin.taxonomy_option_types.value_image')" :hint="t('catalog::admin.taxonomy_option_types.value_image_hint')" :error="valueErrors.image_media_id">
-                    <MediaField v-model="valueForm.image_media_id" :label="t('catalog::admin.taxonomy_option_types.value_image')" />
-                </FormField>
-                <FormField v-if="!isSwatch" :label="t('catalog::admin.taxonomy_option_types.group')" :hint="t('catalog::admin.taxonomy_option_types.optional_size_system_alpha_vn')" :error="valueErrors.group"><input v-model="valueForm.group" :class="inputClass" /></FormField>
+                <FormField v-else :label="t('catalog::admin.taxonomy_option_types.group')" :hint="t('catalog::admin.taxonomy_option_types.optional_size_system_alpha_vn')" :error="valueErrors.group"><input v-model="valueForm.group" :class="inputClass" /></FormField>
                 <FormField :label="t('catalog::admin.taxonomy_option_types.order')" :error="valueErrors.position"><input v-model.number="valueForm.position" :class="inputClass" type="number" min="0" /></FormField>
                 <div class="flex gap-2">
                     <button type="submit" :class="primaryButton" :disabled="valueForm.processing">{{ t('catalog::admin.taxonomy_option_types.save') }}</button>

@@ -28,18 +28,15 @@ final class OptionTypeController
     {
         Gate::authorize('catalog.view');
         ['types' => $typeUsage, 'values' => $used] = $service->usage();
-        $types = $this->queries->optionTypes();
-        $images = $this->queries->mediaByIds($types->flatMap(fn (OptionType $type) => $type->values->pluck('image_media_id'))->filter()->map(fn (mixed $id): int => (int) $id)->unique()->values()->all());
 
         return Inertia::render('Catalog::Taxonomy/OptionTypes', [
             'nav' => CatalogNavigation::all(),
-            'types' => $types->map(fn (OptionType $type): array => [
+            'types' => $this->queries->optionTypes()->map(fn (OptionType $type): array => [
                 'id' => $type->id, 'code' => $type->code, 'display_type' => $type->display_type->value, 'is_filterable' => $type->is_filterable,
                 'position' => $type->position, 'translations' => $type->translationsByLocale(),
                 'products' => $typeUsage[$type->id] ?? 0,
                 'values' => $type->values->map(fn (OptionValue $value): array => [
                     'id' => $value->id, 'code' => $value->code, 'group' => $value->group, 'hex' => $value->hex, 'family' => $value->family,
-                    'image_media_id' => $value->image_media_id, 'image_url' => $value->image_media_id === null ? null : $images->get($value->image_media_id)?->url(160),
                     'position' => $value->position, 'translations' => $value->translationsByLocale(), 'products' => (int) ($used[$value->id] ?? 0),
                 ])->all(),
             ])->all(),
