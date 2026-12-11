@@ -6,6 +6,16 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.211 — 2026-12-11 · Extension API 1.100.0
+
+Nhóm bộ lọc trang danh sách thu gọn được ([plan UI Basecoat bước 5](../../.ai/plans/2026-12-10-ui-basecoat.md)). Extension API không đổi.
+
+- Theme `vani-base`, partial `listing-filters`: mỗi nhóm `[data-filter]` đổi từ `<section>` sang `<details open>`, tiêu đề `<h2>` nằm trong `<summary class="vani-summary">` kèm mũi tên. Mặc định mở như trước; bấm hoặc Enter / Space trên tiêu đề để thu gọn, không cần JS. Lọc tại chỗ (`listing.js`) giữ các nhóm khách đã thu gọn.
+- Lớp mới `vani-summary` (theme và plugin dùng được): `<summary>` dạng hàng, ẩn marker mặc định, `[data-chevron]` bên trong xoay 180° khi `<details>` mở. Nút tóm tắt checkout dùng lớp này.
+- Không dùng JS accordion của Basecoat: `<details>` gốc đã đủ phím; accordion chỉ thêm đóng nhóm khác (không muốn) và nhóm bị vô hiệu (không có).
+
+**Plugin cần cập nhật:** không. Nhóm plugin thêm qua slot `vani.storefront.plp.filters` vẫn hiển thị như cũ; muốn thu gọn được thì dùng `<details open>` + `vani-summary`.
+
 ## 0.5.210 — 2026-12-11 · Extension API 1.100.0
 
 Tóm tắt đơn ở checkout (điện thoại) dùng `<details>` ([plan UI Basecoat bước 4](../../.ai/plans/2026-12-10-ui-basecoat.md)). Extension API không đổi.

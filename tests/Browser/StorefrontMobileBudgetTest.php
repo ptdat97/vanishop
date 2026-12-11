@@ -174,6 +174,36 @@ it('mở bộ lọc bằng bàn phím và trả focus về nút lọc sau khi ch
         ->assertNoJavaScriptErrors();
 })->with([375, 1280]);
 
+it('ngăn bộ lọc: mọi nhóm mở sẵn (tiêu đề + lựa chọn hiện)', function () {
+    $visibleGroups = "[...document.querySelectorAll('#vani-listing-filters [data-filter]')].map((group) => group.querySelector('h2').checkVisibility() && [...group.querySelectorAll('a, input')].every((control) => control.checkVisibility())).join()";
+    visit('/tim-kiem')->resize(375, 844)
+        ->click('[data-vani-drawer-open="vani-listing-filters"]')
+        ->assertVisible('#vani-listing-filters[open]')
+        ->assertScript("document.querySelectorAll('#vani-listing-filters [data-filter]').length >= 2", true)
+        ->assertScript("({$visibleGroups}).includes('false')", false)
+        ->assertNoJavaScriptErrors();
+});
+
+it('ngăn bộ lọc: thu gọn nhóm bằng tiêu đề (bàn phím được), lọc xong nhóm đã thu gọn vẫn thu gọn', function () {
+    $trigger = '[data-vani-drawer-open="vani-listing-filters"]';
+    $other = '#vani-listing-filters details[data-filter]:not([data-filter="brand"])';
+    $page = visit('/tim-kiem')->resize(375, 844)->click($trigger);
+    $key = $page->script("() => document.querySelector('{$other}').dataset.filter");
+    $group = "#vani-listing-filters details[data-filter=\"{$key}\"]";
+
+    $page->keys("{$group} > summary", 'Enter')
+        ->assertScript("document.querySelector('{$group}').open", false)
+        ->assertMissing("{$group} a, {$group} input:not([type=hidden])")
+        ->keys('#vani-listing-filters [data-filter="brand"] a', 'Enter')
+        ->assertSee('Bỏ tất cả bộ lọc')
+        ->click($trigger)
+        ->assertScript("document.querySelector('{$group}').open", false)
+        ->assertScript("document.querySelector('#vani-listing-filters [data-filter=\"brand\"]').open", true)
+        ->click("{$group} > summary")
+        ->assertScript("document.querySelector('{$group}').open", true)
+        ->assertNoJavaScriptErrors();
+});
+
 it('lọc tại chỗ giữ vị trí cuộn trên mobile', function () {
     $trigger = '[data-vani-drawer-open="vani-listing-filters"]';
     $page = visit('/tim-kiem')->resize(390, 844);

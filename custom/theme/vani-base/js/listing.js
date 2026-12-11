@@ -28,6 +28,10 @@ export async function listing(url, { push = true, focus = null, scrollToResults 
         const scrollY = window.scrollY;
         const filters = current.querySelector('#vani-listing-filters[open]');
         filters?.close();
+        // Nhóm bộ lọc (<details open>) khách đã thu gọn giữ thu gọn sau khi dựng lại.
+        current.querySelectorAll('#vani-listing-filters details[data-filter]:not([open])').forEach(({ dataset }) => {
+            next.querySelector(`#vani-listing-filters details[data-filter="${CSS.escape(dataset.filter)}"]`)?.removeAttribute('open');
+        });
         current.replaceWith(next);
         if (filters) {
             next.querySelector('[data-vani-drawer-open="vani-listing-filters"]')?.focus({ preventScroll: true });

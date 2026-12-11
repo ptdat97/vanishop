@@ -1125,6 +1125,19 @@ html:has(.vani-modal[open]) {
         text-transform: uppercase;
     }
 
+    /* <summary> dạng hàng (tiêu đề + mũi tên [data-chevron] xoay khi mở), không marker mặc định: nhóm bộ lọc, tóm tắt checkout. */
+    .vani-summary {
+        @apply flex cursor-pointer items-center justify-between gap-3;
+    }
+
+    .vani-summary::-webkit-details-marker {
+        display: none;
+    }
+
+    [open] > .vani-summary [data-chevron] {
+        rotate: 180deg;
+    }
+
     .vani-button-primary:where(a, button):hover:not(:disabled) {
         background-color: color-mix(in srgb, var(--color-primary), white 12%);
     }
@@ -1158,15 +1171,10 @@ html:has(.vani-modal[open]) {
         border-color: var(--color-danger);
     }
 
-    /* Nút mở / đóng khung tóm tắt checkout (<summary>): nhãn và mũi tên theo [open]. */
+    /* Nút mở / đóng khung tóm tắt checkout (<summary>): nhãn theo [open]. */
     [data-checkout-summary-panel][open] [data-show],
-    [data-checkout-summary-panel]:not([open]) [data-hide],
-    [data-checkout-summary-toggle]::-webkit-details-marker {
+    [data-checkout-summary-panel]:not([open]) [data-hide] {
         display: none;
-    }
-
-    [data-checkout-summary-panel][open] [data-chevron] {
-        rotate: 180deg;
     }
 }
 

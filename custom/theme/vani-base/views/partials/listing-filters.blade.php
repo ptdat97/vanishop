@@ -1,10 +1,10 @@
 <div class="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-sm">
-    {{-- Bộ lọc theo cấu hình Admin → Catalog → Bộ lọc (thứ tự, bật/tắt, kiểu hiển thị); link thường (SEO). --}}
+    {{-- Bộ lọc theo cấu hình Admin → Catalog → Bộ lọc (thứ tự, bật/tắt, kiểu hiển thị); link thường (SEO). Mỗi nhóm là <details open>: thu gọn được, không cần JS; listing.js giữ nhóm đã thu gọn khi dựng lại. --}}
     @foreach ($listingView['filters'] as $filter)
         @if ($filter['display'] === 'range')
             {{-- Khoảng giá niêm yết: form GET, giữ các bộ lọc đang chọn. --}}
-            <section data-filter="{{ $filter['key'] }}">
-                <h2 class="mb-2 font-semibold">{{ $filter['label'] }}</h2>
+            <details open data-filter="{{ $filter['key'] }}">
+                <summary class="vani-summary min-h-11"><h2 class="font-semibold">{{ $filter['label'] }}</h2><svg class="size-4 shrink-0 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-chevron><path d="m6 9 6 6 6-6"/></svg></summary>
                 <form method="get" action="{{ $listingView['action'] }}" class="space-y-2" data-vani-listing-range>
                     @foreach ($filter['range']['hidden_fields'] as $name => $value)
                         <input type="hidden" name="{{ $name }}" value="{{ $value }}">
@@ -23,11 +23,11 @@
                         @endif
                     </div>
                 </form>
-            </section>
+            </details>
             @continue
         @endif
-        <section data-filter="{{ $filter['key'] }}">
-            <h2 class="mb-2 font-semibold">{{ $filter['label'] }}</h2>
+        <details open data-filter="{{ $filter['key'] }}">
+            <summary class="vani-summary min-h-11"><h2 class="font-semibold">{{ $filter['label'] }}</h2><svg class="size-4 shrink-0 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-chevron><path d="m6 9 6 6 6-6"/></svg></summary>
             <ul @class(['flex flex-wrap gap-2' => $filter['display'] === 'swatch', 'space-y-1' => $filter['display'] !== 'swatch'])>
                 @foreach ($filter['options'] as $option)
                     <li>
@@ -44,7 +44,7 @@
                     </li>
                 @endforeach
             </ul>
-        </section>
+        </details>
     @endforeach
     <x-vani::hook-slot name="vani.storefront.plp.filters" :args="[$listing]" />
 </div>
