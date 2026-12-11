@@ -30,9 +30,23 @@ export function mountVariantIsland(form, picker, { options, variants, common_ima
 
     if (variantId.value && selectedVariant(initial)?.purchasable) variantId.disabled = false;
 
+    /**
+     * Ảnh theo lựa chọn — cùng quy tắc với VariantSelector::imagesFor (PHP): đủ trục → ảnh SKU; chọn dở → ảnh riêng của mọi SKU
+     * khớp (thứ tự SKU, không trùng); không có, hoặc không thu hẹp được (bằng ảnh riêng của mọi SKU) → ảnh chung.
+     */
+    const ownImages = (list) => [...new Set(list.filter((variant) => variant.own_images).flatMap((variant) => variant.images))];
+    const allOwnImages = ownImages(variants).length;
+    function imagesFor(values, variant) {
+        if (variant) return variant.images;
+        if (Object.keys(values).length === 0) return commonImages;
+        const picked = ownImages(variants.filter((candidate) => matches(candidate, values)));
+
+        return picked.length === 0 || picked.length === allOwnImages ? commonImages : picked;
+    }
+
     function sync(values) {
         const variant = selectedVariant(values);
-        const images = variant?.images ?? commonImages;
+        const images = imagesFor(values, variant);
 
         for (const { code, values: choices } of options) {
             const field = axes.get(code);

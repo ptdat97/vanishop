@@ -1,6 +1,7 @@
 <?php
 
 use Modules\Storefront\View\ProductPage;
+use Modules\Storefront\View\VariantSelector;
 
 /*
 | Dữ liệu hiển thị trang sản phẩm dựng sẵn ở Core (`$page` của `theme::pages.product`): metadata có dự phòng, ảnh phóng to,
@@ -68,4 +69,43 @@ it('mã giá trị được thoát trong thuộc tính HTML và dữ liệu nhú
     expect($html)->toContain('value="x&quot;]&lt;/style&gt;&lt;script&gt;"')
         ->not->toContain('</style><script>')
         ->and(substr_count($html, '</script>'))->toBe(1);
+});
+
+it('ảnh theo lựa chọn dở: màu chọn sẵn hiện ảnh riêng của màu; lựa chọn không thu hẹp được hoặc SKU không ảnh riêng → ảnh chung', function () {
+    $image = fn (int $id): array => ['id' => $id, 'url' => "/anh/{$id}.jpg", 'srcset' => null, 'thumb_url' => null, 'alt' => null];
+    $sku = fn (int $id, string $code, int $color, int $size, array $images, bool $default = false): array => [
+        'id' => $id, 'sku' => $code, 'is_active' => true, 'is_default' => $default, 'availability' => 'in_stock', 'price' => null,
+        'option_values' => [['option' => 'color', 'value_id' => $color], ['option' => 'size', 'value_id' => $size]],
+        'media' => ['primary_image_id' => $images[0], 'image_ids' => $images],
+    ];
+    // Ảnh chung 1; Hồng (S, M) ảnh 2, 3; Navy S ảnh 4; Navy M không ảnh riêng (nhận ảnh chung).
+    $product = ($this->product)([
+        'media' => ['common_image_ids' => [1], 'gallery' => array_map($image, [1, 2, 3, 4])],
+        'options' => [
+            ['code' => 'color', 'name' => 'Màu', 'display_type' => 'swatch', 'values' => [['id' => 10, 'code' => 'PNK', 'name' => 'Hồng'], ['id' => 11, 'code' => 'NVY', 'name' => 'Navy']]],
+            ['code' => 'size', 'name' => 'Size', 'display_type' => 'button', 'values' => [['id' => 20, 'code' => 'S', 'name' => 'S'], ['id' => 21, 'code' => 'M', 'name' => 'M']]],
+        ],
+        'variants' => [$sku(1, 'P-S', 10, 20, [2, 3], true), $sku(2, 'P-M', 10, 21, [2, 3]), $sku(3, 'N-S', 11, 20, [4]), $sku(4, 'N-M', 11, 21, [1])],
+        'price_hidden' => true,
+    ]);
+    $page = app(ProductPage::class)->for($product);
+    $state = $page['variant_state'];
+    $images = fn (array $selection): array => VariantSelector::imagesFor($state['variants'], $selection, $state['common_images']);
+
+    // Mở trang: Hồng chọn sẵn → gallery SSR chỉ hiện ảnh của Hồng (slide 1, 2), ảnh đầu là ảnh chính.
+    expect($state['initial_images'])->toBe([1, 2])
+        ->and(array_column($page['gallery']['slides'], 'hidden'))->toBe([true, false, false, true])
+        ->and($page['gallery']['slides'][1]['main'])->toBeTrue()
+        ->and(array_column($state['variants'], 'own_images'))->toBe([true, true, true, false])
+        ->and($images(['color' => 11]))->toBe([3])
+        ->and($images(['size' => 20]))->toBe([0]) // mọi màu đều có S: không thu hẹp được → ảnh chung
+        ->and($images(['size' => 21]))->toBe([1, 2])
+        ->and($images([]))->toBe([0])
+        // Link SKU (đủ trục) vẫn dùng ảnh của SKU; SKU không ảnh riêng → ảnh chung.
+        ->and(app(ProductPage::class)->for($product, 'N-S')['variant_state']['initial_images'])->toBe([3])
+        ->and(app(ProductPage::class)->for($product, 'N-M')['variant_state']['initial_images'])->toBe([0]);
+
+    // Không SKU nào có ảnh riêng → ảnh chung như trước.
+    $plain = ($this->product)([...$product, 'variants' => [$sku(1, 'P-S', 10, 20, [1], true), $sku(3, 'N-S', 11, 20, [1])]]);
+    expect(app(ProductPage::class)->for($plain)['variant_state']['initial_images'])->toBe([0]);
 });

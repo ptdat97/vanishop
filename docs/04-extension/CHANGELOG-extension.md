@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.228 — 2026-12-11 · Extension API 1.102.0
+
+Trang sản phẩm đổi ảnh ngay khi chọn một phần tổ hợp (vd. chỉ chọn màu), không cần chọn đủ trục: hiện ảnh riêng của mọi SKU khớp lựa chọn (thứ tự SKU, không trùng); không SKU khớp nào có ảnh riêng hoặc lựa chọn không thu hẹp được ảnh → ảnh chung; đủ trục → ảnh của SKU như trước. Màu chọn sẵn lúc mở trang hiện đúng ảnh của màu ngay ở HTML server trả về. Không phá vỡ; Storefront API không đổi.
+
+- `Storefront\View\VariantSelector::imagesFor()` (mới) tính `initial_images`; mỗi SKU trong dữ liệu bộ chọn (`data-variant-state`) thêm `own_images` (SKU có ảnh riêng, không chỉ nhận ảnh chung).
+- `vani-base` `js/product-variant-island.js`: cùng quy tắc khi đổi lựa chọn (sự kiện `vani:gallery-filter` như cũ). Theme con có island riêng nên áp dụng theo.
+
+**Plugin cần cập nhật:** không.
+
 ## 0.5.227 — 2026-12-11 · Extension API 1.102.0
 
 Ma trận biến thể (Admin): ảnh nhãn theo sản phẩm có hàng riêng "Ảnh nhãn" dưới mỗi trục ở bước 1 — mỗi giá trị một ô ảnh 48×64 (bấm để chọn từ Thư viện ảnh, "bỏ ảnh" để gỡ), thay nút "+ ảnh" nhỏ trong chip giá trị. Chỉ đổi giao diện; không phá vỡ. Khoá dịch `catalog::admin.variant_matrix_editor.label_images` thêm; `label_image_add`, `label_image_hint` gỡ.

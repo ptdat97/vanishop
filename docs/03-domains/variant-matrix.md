@@ -83,7 +83,7 @@ chung (không trục tự do theo từng sản phẩm); giá và tồn thuộc m
 - API chi tiết sản phẩm: `options` (mỗi trục một loại tuỳ chọn, `display_type` theo loại; giá trị có id, `available`), `variants` (mọi SKU, `is_active`, `is_default`,
   `option_values` theo id, `price`, `availability`, `media` trỏ ảnh), `media.gallery`, `inventory`, `purchase`.
 - **V4**: `variants[].extensions.<khoá nhà cung cấp>` — dữ liệu theo SKU mà nhà cung cấp cột chọn công bố (vd. plugin "mô tả size"
-  công bố số đo); mở trang với SKU chọn sẵn qua `?sku=<mã SKU>` (chọn đúng giá trị các trục, đổi ảnh của SKU); chọn chưa đủ trục mà bấm
+  công bố số đo); mở trang với SKU chọn sẵn qua `?sku=<mã SKU>` (chọn đúng giá trị các trục, đổi ảnh của SKU; chọn dở — vd. chỉ màu — đã đổi sang ảnh riêng của các SKU khớp, xem [storefront](../14-storefront/storefront.md)); chọn chưa đủ trục mà bấm
   thêm giỏ → báo lỗi ngay tại nhóm trục thiếu.
 - Theme mặc định (0.4.28): trục đầu theo kiểu hiển thị (ô màu / nút / danh sách), mỗi giá trị của trục đầu một nhóm SKU nhãn theo
   các trục còn lại; chọn → ảnh và giá của SKU. Một trục: chọn thẳng SKU. Form gửi `axis[<mã loại>]`.

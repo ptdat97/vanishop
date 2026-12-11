@@ -39,6 +39,8 @@ final class VariantSelector
                 'price_html' => $priceHtml($source),
                 'images' => $imageIndexes($source['media']['image_ids'] ?? []),
             ];
+            // SKU không có ảnh riêng nhận ảnh chung (`image_ids` = ảnh chung) — không góp vào ảnh của lựa chọn dở.
+            $variant['own_images'] = $variant['images'] !== [] && array_map('intval', $source['media']['image_ids'] ?? []) !== array_map('intval', $product['media']['common_image_ids'] ?? []);
             $variants[] = $variant;
             if ($requestedSku !== null && strcasecmp($variant['sku'], $requestedSku) === 0) {
                 $requested = $variant;
@@ -73,12 +75,36 @@ final class VariantSelector
             'variants' => $variants,
             'selected' => $selected,
             'common_images' => $commonImages,
-            'initial_images' => $requested['images'] ?? $commonImages,
+            'initial_images' => $requested['images'] ?? ($axes === [] ? $commonImages : self::imagesFor($variants, $selection, $commonImages)),
             'client_options' => array_map(fn (array $axis): array => [
                 'code' => $axis['code'], 'name' => $axis['name'], 'display_type' => $axis['display_type'],
                 'values' => array_map(fn (array $value): array => array_intersect_key($value, array_fill_keys(['id', 'code', 'name'], true)), $axis['values']),
             ], $options),
         ];
+    }
+
+    /**
+     * Ảnh của lựa chọn dở (chưa đủ trục) — cùng quy tắc với `product-variant-island.js`: ảnh riêng của mọi SKU khớp lựa chọn,
+     * theo thứ tự SKU, không trùng; không SKU khớp nào có ảnh riêng, hoặc lựa chọn không thu hẹp được ảnh (bằng ảnh riêng của
+     * mọi SKU, vd. mới chọn size) → ảnh chung. Đủ trục thì dùng ảnh của SKU (`images`).
+     *
+     * @param  list<array<string, mixed>>  $variants
+     * @param  array<string, int>  $selection
+     * @param  list<int>  $commonImages
+     * @return list<int>
+     */
+    public static function imagesFor(array $variants, array $selection, array $commonImages): array
+    {
+        if ($selection === []) {
+            return $commonImages;
+        }
+        $union = static fn (array $list): array => array_values(array_unique(array_merge([], ...array_map(
+            static fn (array $variant): array => $variant['own_images'] ? $variant['images'] : [],
+            $list,
+        ))));
+        $picked = $union(array_filter($variants, static fn (array $variant): bool => array_diff_assoc($selection, $variant['values']) === []));
+
+        return $picked === [] || count($picked) === count($union($variants)) ? $commonImages : $picked;
     }
 
     /** @param  list<array<string, mixed>>  $variants */
