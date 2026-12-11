@@ -8,7 +8,6 @@ use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Modules\Catalog\Application\Media\CatalogImageSizes;
 use Modules\Catalog\Application\Media\ImageSizes;
 use Modules\Catalog\Application\Media\MediaModels;
 use Modules\Catalog\Application\Search\ProductSearch;
@@ -475,7 +474,7 @@ final class StorefrontProductQuery
 
         // Ảnh nhãn của sản phẩm theo giá trị (ma trận biến thể) — một truy vấn cho mọi trục.
         $labelIds = $product->optionValues->mapWithKeys(fn (ProductOptionValue $row): array => [$row->option_value_id => $row->image_media_id])->filter()->map(fn (mixed $id): int => (int) $id);
-        $labelUrls = $this->mediaUrls->urls($labelIds->unique()->values()->all(), CatalogImageSizes::OPTION_IMAGE);
+        $labelUrls = $this->mediaUrls->urls($labelIds->unique()->values()->all(), 160, ImageSizes::PRODUCT);
 
         return [
             'options' => $axes->map(fn (ProductOption $axis): array => [
@@ -484,7 +483,7 @@ final class StorefrontProductQuery
                     'id' => $value->id, 'code' => $value->code, 'name' => $value->translate('name', $locale) ?? $value->code,
                     'hex' => $value->hex, 'family' => $value->family, 'group' => $value->group,
                     'image_url' => self::imageUrl($this->variantsWith($product, $value->id)->flatMap(fn (Variant $variant) => $variant->gallery), 400),
-                    // Ảnh nhãn (kích thước `catalog.option_image`, chỉnh ở Admin); null → hiện theo `display_type`.
+                    // Ảnh nhãn: bản thu nhỏ 160px của ảnh sản phẩm (như `thumb_url` của gallery); null → hiện theo `display_type`.
                     'label_image_url' => isset($labelIds[$value->id]) ? $labelUrls[$labelIds[$value->id]] ?? null : null,
                 ])->all(),
             ])->values()->all(),

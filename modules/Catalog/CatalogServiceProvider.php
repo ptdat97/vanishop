@@ -17,7 +17,6 @@ use Modules\Catalog\Application\Collections\EloquentCollectionDirectory;
 use Modules\Catalog\Application\Collections\EloquentCollectionPages;
 use Modules\Catalog\Application\EloquentCatalogLookup;
 use Modules\Catalog\Application\EloquentCategoryDirectory;
-use Modules\Catalog\Application\Media\CatalogImageSizes;
 use Modules\Catalog\Application\Media\EloquentMediaDirectory;
 use Modules\Catalog\Application\Media\EloquentMediaUrls;
 use Modules\Catalog\Application\Media\ImageCache;
@@ -43,7 +42,6 @@ use Modules\Catalog\Contracts\CollectionDirectory;
 use Modules\Catalog\Contracts\CollectionPages;
 use Modules\Catalog\Contracts\Data\DefaultWeight;
 use Modules\Catalog\Contracts\ImageFormat;
-use Modules\Catalog\Contracts\ImageSizeProvider;
 use Modules\Catalog\Contracts\ListingAvailability;
 use Modules\Catalog\Contracts\ListPrices;
 use Modules\Catalog\Contracts\MediaDirectory;
@@ -138,8 +136,6 @@ final class CatalogServiceProvider extends ModuleServiceProvider
         $this->app->make(Extensions::class)->kindContract('image_format', ImageFormat::TAG);
         // Nền tảng video sản phẩm (YouTube…) là plugin (vani.video-youtube); không có → không thêm được video.
         $this->app->make(Extensions::class)->kindContract('video', VideoDriver::TAG);
-        // Kích thước ảnh của Core (nhãn ảnh loại tuỳ chọn) — cùng cơ chế với kích thước plugin, chỉnh được ở Admin.
-        $this->app->make(Extensions::class)->tag([CatalogImageSizes::class], ImageSizeProvider::TAG);
     }
 
     public function boot(PermissionRegistry $permissions, AdminNavigation $navigation): void

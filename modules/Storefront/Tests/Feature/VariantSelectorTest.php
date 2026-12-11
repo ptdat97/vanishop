@@ -2,7 +2,7 @@
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Modules\Catalog\Application\Media\CatalogImageSizes;
+use Modules\Catalog\Application\Media\ImageSizes;
 use Modules\Catalog\Application\Media\MediaLibrary;
 use Modules\Catalog\Application\Products\ProductOptions;
 use Modules\Catalog\Application\Products\VariantImages;
@@ -166,13 +166,13 @@ it('ảnh nhãn theo sản phẩm thay cho kiểu hiển thị; không có thì 
         $mediaId = app(MediaLibrary::class)->store(UploadedFile::fake()->image('nhan.jpg', 300, 400))->id;
         $pinkRow()->update(['image_media_id' => $mediaId]);
 
-        return app(MediaUrls::class)->url($mediaId, CatalogImageSizes::OPTION_IMAGE);
+        return app(MediaUrls::class)->url($mediaId, 160, ImageSizes::PRODUCT);
     });
     $page = fn () => variantPickerDom($this->get("/san-pham/{$this->slug}")->assertOk()->getContent());
     $label = fn (DOMXPath $dom, string $code) => $dom->query('//input[@name="axis[color]" and @value="'.$code.'"]/parent::label')->item(0);
 
     $dom = $page();
-    expect($dom->query('.//img', $label($dom, $this->pink))->item(0)?->getAttribute('src'))->toBe($url)->toContain('w96h128c')
+    expect($dom->query('.//img', $label($dom, $this->pink))->item(0)?->getAttribute('src'))->toBe($url)->toContain('-w160')
         ->and($dom->query('.//img', $label($dom, $this->navy))->length)->toBe(0)
         ->and($label($dom, $this->navy)->getAttribute('class'))->toContain('rounded-full')
         ->and($dom->query('//input[@name="axis[size]"]/parent::label//img')->length)->toBe(0);
