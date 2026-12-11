@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'reset_selection' => 'Reset',
     'shop_product' => 'Shop this item',
     'care' => 'Care instructions',
     'color_count' => '{1} :count color|[2,*] :count colors',

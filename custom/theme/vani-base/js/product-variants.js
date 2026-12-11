@@ -30,15 +30,24 @@ export function mountVariantPickers() {
             first.querySelector('input, select')?.focus();
         }, { capture: true });
 
-        let choose;
+        let island;
         const pending = [];
-        picker.addEventListener('change', (event) => {
+        const clearError = () => {
             for (const field of fields) {
                 field.removeAttribute('aria-invalid');
                 field.removeAttribute('aria-describedby');
                 field.classList.remove('rounded', 'ring-2', 'ring-red-500', 'ring-offset-4');
             }
             error.hidden = true;
+        };
+        const run = (action) => (island ? action(island) : pending.push(action));
+        picker.querySelector('[data-variant-reset]')?.addEventListener('click', () => {
+            clearError();
+            run((api) => api.reset());
+            fields[0]?.querySelector('input, select')?.focus();
+        });
+        picker.addEventListener('change', (event) => {
+            clearError();
 
             const input = event.target;
             const axis = input.closest('[data-option-axis]');
@@ -46,16 +55,15 @@ export function mountVariantPickers() {
             if (!axis || !item?.hasAttribute('data-option-id')) return;
 
             const choice = [axis.dataset.optionAxis, Number(item.dataset.optionId)];
-            if (choose) choose(...choice);
-            else pending.push(choice);
+            run((api) => api.choose(...choice));
         });
 
         const start = () => {
             TRIGGERS.forEach((type) => picker.removeEventListener(type, start));
             import('./product-variant-island.js')
                 .then(({ mountVariantIsland }) => {
-                    choose = mountVariantIsland(form, picker, readVariantState(form));
-                    for (const choice of pending) choose(...choice);
+                    island = mountVariantIsland(form, picker, readVariantState(form));
+                    for (const action of pending) action(island);
                     pending.length = 0;
                 })
                 .catch((error) => console.error(error));

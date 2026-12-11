@@ -13,7 +13,11 @@
 <input type="hidden" name="pdp_product" value="{{ $productSlug }}">
 {{-- Giữ giao diện đọc SKU bằng radio checked cho các hook hiện có. Form thường gửi các trục cho tới khi island sẵn sàng. --}}
 <label hidden><input type="radio" name="variant_id" value="{{ $picker['selected']['id'] ?? '' }}" checked disabled></label>
+@php($anySelected = collect($picker['options'])->contains(fn (array $axis): bool => collect($axis['values'])->contains('selected', true)))
 <div class="space-y-4" data-variant-picker>
+    {{-- Cụm trục bên trái, nút "Chọn lại" giữa bên phải: bỏ mọi lựa chọn và `?sku=` trên URL (ẩn khi chưa chọn gì). --}}
+    <div class="flex items-center gap-3">
+    <div class="min-w-0 flex-1 space-y-4">
     @foreach ($picker['options'] as $axis)
         <fieldset data-option-axis="{{ $axis['code'] }}" @if ($axis['missing']) data-missing @endif>
             <legend class="vani-overline mb-2">
@@ -63,6 +67,9 @@
             @endif
         </fieldset>
     @endforeach
+    </div>
+    <button type="button" class="shrink-0 self-center text-sm text-accent underline underline-offset-4 hover:text-primary" data-variant-reset @if (! $anySelected) hidden @endif>{{ __('theme::product.reset_selection') }}</button>
+    </div>
     <p class="text-sm text-accent" aria-live="polite" data-variant-status @if ($picker['selected'] === null) hidden @endif>
         <span data-variant-sku>@if ($picker['selected']){{ str_replace(':sku', $picker['selected']['sku'], $labels['sku']) }}@endif</span>
         <span data-variant-availability @class(['text-red-600' => ($picker['selected']['availability'] ?? null) === 'out_of_stock'])>@if ($picker['selected']['availability'] ?? null) · {{ $labels[$picker['selected']['availability']] }}@endif</span>

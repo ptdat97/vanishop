@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'reset_selection' => 'Chọn lại',
     'shop_product' => 'Chọn mua',
     'care' => 'Hướng dẫn bảo quản',
     'color_count' => ':count màu',

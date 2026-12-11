@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.229 — 2026-12-11 · Extension API 1.102.0
+
+Trang sản phẩm (`vani-base`): nút **Chọn lại** giữa bên phải cụm trục biến thể — bỏ mọi lựa chọn, gỡ `?sku=` khỏi URL, gallery về ảnh chung, giá về khoảng giá; chỉ hiện khi đã chọn ít nhất một giá trị. Không phá vỡ; Storefront API không đổi.
+
+- `partials/variant-picker`: cụm trục bọc trong hàng flex cùng `<button data-variant-reset>`; khoá dịch `theme::product.reset_selection`.
+- `js/product-variant-island.js`: `mountVariantIsland()` trả `{ choose, reset }` thay vì hàm `choose` — theme con gọi island trực tiếp cần đổi theo. `js/product-variants.js` xếp hàng thao tác (chọn, chọn lại) tới khi island tải xong.
+
+**Plugin cần cập nhật:** không.
+
 ## 0.5.228 — 2026-12-11 · Extension API 1.102.0
 
 Trang sản phẩm đổi ảnh ngay khi chọn một phần tổ hợp (vd. chỉ chọn màu), không cần chọn đủ trục: hiện ảnh riêng của mọi SKU khớp lựa chọn (thứ tự SKU, không trùng); không SKU khớp nào có ảnh riêng hoặc lựa chọn không thu hẹp được ảnh → ảnh chung; đủ trục → ảnh của SKU như trước. Màu chọn sẵn lúc mở trang hiện đúng ảnh của màu ngay ở HTML server trả về. Không phá vỡ; Storefront API không đổi.

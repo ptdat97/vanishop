@@ -23,6 +23,7 @@ export function mountVariantIsland(form, picker, { options, variants, common_ima
     const status = picker.querySelector('[data-variant-status]');
     const skuLabel = status.querySelector('[data-variant-sku]');
     const availability = status.querySelector('[data-variant-availability]');
+    const reset = picker.querySelector('[data-variant-reset]');
 
     const selectedVariant = (values) => options.every(({ code }) => Object.hasOwn(values, code))
         ? variants.find((variant) => matches(variant, values))
@@ -86,6 +87,7 @@ export function mountVariantIsland(form, picker, { options, variants, common_ima
         purchase.textContent = labels[purchase.disabled ? 'out_of_stock' : 'add_to_cart'];
         if (buyNow) buyNow.disabled = purchase.disabled;
         status.hidden = !variant;
+        if (reset) reset.hidden = Object.keys(values).length === 0;
         skuLabel.textContent = variant ? labels.sku.replace(':sku', variant.sku) : '';
         availability.textContent = variant?.availability ? ` · ${labels[variant.availability]}` : '';
         availability.classList.toggle('text-red-600', variant?.availability === 'out_of_stock');
@@ -100,7 +102,7 @@ export function mountVariantIsland(form, picker, { options, variants, common_ima
 
     watch(selection, sync, { flush: 'sync' });
 
-    return (axis, id) => {
+    const choose = (axis, id) => {
         // Giữ giá trị vừa chọn, sau đó giữ các trục cũ còn tương thích và tự chọn giá trị duy nhất.
         const kept = Object.assign(Object.create(null), { [axis]: id });
         for (const { code } of options) {
@@ -115,4 +117,11 @@ export function mountVariantIsland(form, picker, { options, variants, common_ima
         }
         selection.value = kept;
     };
+
+    /** "Chọn lại": bỏ mọi lựa chọn — sync gỡ `?sku=` khỏi URL, trả gallery về ảnh chung, ẩn nút. */
+    const resetSelection = () => {
+        selection.value = Object.create(null);
+    };
+
+    return { choose, reset: resetSelection };
 }

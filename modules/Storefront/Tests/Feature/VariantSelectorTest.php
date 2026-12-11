@@ -46,6 +46,8 @@ it('SSR dựng một hàng mỗi trục, giữ size chưa chọn và không lặ
         ->and($dom->query('//fieldset[@data-option-axis="size" and @data-missing]')->length)->toBe(1)
         ->and($dom->query('//label[@data-option-status="sold_out"]/input[@name="axis[color]"]')->item(0)->getAttribute('value'))->toBe($this->navy)
         ->and($dom->query('//p[@data-variant-status and @hidden]')->length)->toBe(1)
+        // Màu chọn sẵn → nút "Chọn lại" hiện (giữa bên phải cụm trục).
+        ->and($dom->query('//div[@data-variant-picker]//button[@type="button" and @data-variant-reset and not(@hidden)]')->item(0)?->textContent)->toBe(__('theme::product.reset_selection'))
         ->and($html)->not->toContain('data-price-html=', 'data-images=')
         ->and(substr_count($html, 'data-variant-state'))->toBe(1);
 });
@@ -94,6 +96,7 @@ it('một trục chỉ chọn SKU khi khách chọn size hoặc mở link SKU', 
     $html = $this->get($path)->assertOk()->getContent();
     $dom = variantPickerDom($html);
     expect($dom->query('//input[@name="axis[size]" and @checked]')->length)->toBe(0)
+        ->and($dom->query('//button[@data-variant-reset and @hidden]')->length)->toBe(1) // chưa chọn gì → ẩn
         ->and($dom->query('//fieldset[@data-option-axis]')->length)->toBe(1)
         ->and($dom->query('//input[@name="variant_id"]')->item(0)->getAttribute('value'))->toBe('');
 
