@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Support\Carbon;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as Catalog;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as Checkout;
@@ -24,6 +25,7 @@ use Modules\Ordering\Events\OrderCompleted;
 use Modules\Ordering\Events\OrderLinesCancelled;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as Pricing;
 use Modules\Returns\Events\ReturnResolved;
+use Modules\Shared\Support\StoreClock;
 use Plugin\Loyalty\Application\AdminPanels;
 use Plugin\Loyalty\Application\Ledger;
 use Plugin\Loyalty\Console\ExpirePointsCommand;
@@ -374,6 +376,8 @@ it('mẫu tin về đơn có biến điểm tích, điểm đã dùng, số dư'
 });
 
 it('Admin: trang tích điểm (hạng + sổ điểm), sửa hạng theo khoá lạc quan; panel trên trang đơn', function () {
+    // Lọc ngày theo giờ cửa hàng: cố định lúc 18:30 UTC = 01:30 hôm sau giờ cửa hàng (+07) — ngày UTC và ngày cửa hàng khác nhau.
+    $this->travelTo(Carbon::parse('2026-12-11 18:30:00', 'UTC'));
     $order = loyaltyOrder($this, [[$this->s, 1]]);
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'loyalty.view', 'loyalty.manage'])->create(), 'staff');
 
@@ -389,10 +393,10 @@ it('Admin: trang tích điểm (hạng + sổ điểm), sửa hạng theo khoá 
     $this->put('/admin/plugins/vani-loyalty/tiers', $payload($lock, 2_000_000))->assertSessionHasNoErrors();
     $this->put('/admin/plugins/vani-loyalty/tiers', $payload($lock, 2_500_000))->assertSessionHasErrors('lock_version');
     expect(LoyaltyTier::query()->where('code', 'silver')->value('threshold_amount'))->toBe(2_000_000);
-    $today = now()->format('Y-m-d');
+    $today = StoreClock::now()->format('Y-m-d');
     $this->get("/admin/plugins/vani-loyalty?from={$today}&to={$today}")->assertInertia(fn (Assert $page) => $page->has('entries.data', 1)->where('filters.from', $today));
-    $this->get('/admin/plugins/vani-loyalty?from='.now()->addDay()->format('Y-m-d'))->assertInertia(fn (Assert $page) => $page->has('entries.data', 0));
-    $this->get("/admin/plugins/vani-loyalty?from={$today}&to=".now()->subDay()->format('Y-m-d'))->assertSessionHasErrors('to');
+    $this->get('/admin/plugins/vani-loyalty?from='.StoreClock::now()->modify('+1 day')->format('Y-m-d'))->assertInertia(fn (Assert $page) => $page->has('entries.data', 0));
+    $this->get("/admin/plugins/vani-loyalty?from={$today}&to=".StoreClock::now()->modify('-1 day')->format('Y-m-d'))->assertSessionHasErrors('to');
 
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'loyalty.view'])->create(), 'staff');
     $this->put('/admin/plugins/vani-loyalty/tiers', $payload($lock + 4, 1))->assertForbidden();
