@@ -6,6 +6,14 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.236 — 2026-12-11 · Extension API 1.102.0
+
+Components hoá UI theme `vani-base` — bước 5, khung popup và trạng thái. Partial `theme::partials.modal`, `theme::partials.drawer`, `theme::partials.empty-state`, `theme::partials.error-state` được **gỡ**, thay bằng component có slot: `<x-theme::modal id title>`, `<x-theme::drawer id title header close-attributes>`, `<x-theme::empty-state message action-url action-label>`, `<x-theme::error-state code title message>` (slot `icon`, slot nút). Nội dung là slot thay cho `contentView` / `contentData`; `dialogClass` / `dataAttributes` thành thuộc tính thường của component. Trạng thái trống gom về lớp `vani-empty-state` (danh sách, trang chủ, danh mục, trang giỏ; giỏ mini giữ bố cục giữa khung); nút phụ trang lỗi dùng `<x-theme::button variant="secondary">`. Markup `<dialog>` giữ nguyên (id, lớp, `aria-labelledby`, nút đóng). Storefront API không đổi.
+
+- Phá vỡ với plugin / theme con còn `@include('theme::partials.modal' | 'drawer' | 'empty-state' | 'error-state', […])`: đổi sang component tương ứng.
+
+**Plugin cần cập nhật:** `vani.size-chart` (đã cập nhật trong đợt, 1.2.7 — popup bảng size dùng `<x-theme::modal>`).
+
 ## 0.5.235 — 2026-12-11 · Extension API 1.102.0
 
 Components hoá UI theme `vani-base` — bước 4, thông báo. Component mới `<x-theme::alert>` (`type` success/error/warning/info, `as`, role mặc định theo loại) và lớp `vani-alert`, `vani-alert-{success,error,warning,info}`. Khung thanh toán / chuyển khoản / QR ở trang cảm ơn, lỗi đặt hàng checkout (`[data-checkout-errors]`), thông báo đăng ký, chặn xoá tài khoản, xác nhận đã nhận hàng, lỗi giỏ (`[data-vani-cart-error]`), ô flash / lỗi `business` của `partials.notification` dùng component; `partials.notification-item`, `partials.toast` và toast dựng bằng JS (`window.vani.toast`) dùng chung lớp màu. Gom về một chuẩn: viền nhạt cùng màu, `px-4 py-3`; khung vàng chữ `amber-900`, lỗi checkout / giỏ bỏ viền trái đậm. Không phá vỡ với plugin; Storefront API không đổi.

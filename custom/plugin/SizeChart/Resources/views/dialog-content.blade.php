@@ -1,6 +1,6 @@
 {{--
     Nội dung dialog bảng size (vani.size-chart).
-    Được include bởi `theme::partials.modal` qua `dialog.blade.php`.
+    Được include trong `<x-theme::modal>` của `dialog.blade.php`.
     $chart: SizeCharts::present
 --}}
 

@@ -3,12 +3,9 @@
 <p class="sr-only" role="status" data-vani-listing-status></p>
 <div class="scroll-mt-24" tabindex="-1" data-vani-listing>
     <x-vani::hook-slot name="vani.storefront.plp.before_listing" :args="[$listingView['context'], $listing]" />
-    @include('theme::partials.drawer', [
-        'id' => 'vani-listing-filters',
-        'title' => __('theme::catalog.filters'),
-        'contentView' => 'theme::partials.listing-filters',
-        'closeAttributes' => ['commandfor' => 'vani-listing-filters', 'command' => 'close'],
-    ])
+    <x-theme::drawer id="vani-listing-filters" :title="__('theme::catalog.filters')" :close-attributes="['commandfor' => 'vani-listing-filters', 'command' => 'close']">
+        @include('theme::partials.listing-filters')
+    </x-theme::drawer>
 
     <section>
         <div class="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-y border-border py-2 text-sm">
@@ -51,10 +48,7 @@
             </div>
         @endif
         @if ($listing['items'] === [])
-            @include('theme::partials.empty-state', [
-                'emptyMessage' => __('theme::catalog.no_matching_products'),
-                'emptyClass' => 'bg-subtle px-4 py-12 text-center text-slate-500',
-            ])
+            <x-theme::empty-state :message="__('theme::catalog.no_matching_products')" />
             <x-vani::hook-slot name="vani.storefront.plp.empty" :args="[$listingView['context'], $listing]" />
         @else
             @include('theme::partials.product-grid', ['products' => $listing['items'], 'stagger' => true, 'eager' => 2])

@@ -1,4 +1,4 @@
-{{-- Header gọn: tên cửa hàng ở giữa, nút đóng bên phải, ô tìm kiếm bên dưới. $id/$title từ theme::partials.drawer. --}}
+{{-- Header gọn: tên cửa hàng ở giữa, nút đóng bên phải, ô tìm kiếm bên dưới. $id/$title do layout truyền khi include mobile-menu-content (drawer `header=false`). --}}
 <div class="shrink-0 bg-white px-3 pt-[env(safe-area-inset-top)]">
     <h2 id="{{ $id }}-title" class="sr-only">{{ $title }}</h2>
     <div class="relative flex h-11 items-center justify-center">

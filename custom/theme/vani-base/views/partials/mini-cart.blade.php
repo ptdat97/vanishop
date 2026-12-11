@@ -6,11 +6,9 @@
     $cart: null | giỏ như Storefront API (CartPresenter::present) · $voucher: null | CartVoucher::preview (không dùng ở đây).
 --}}
 @if ($cart === null || $cart['lines'] === [])
-    @include('theme::partials.empty-state', [
-        'emptyMessage' => __('theme::cart.cart_empty'),
-        'emptyClass' => 'flex flex-1 flex-col items-center justify-center py-16 text-center text-slate-500',
-        'emptyAction' => ['url' => vani_route('storefront.home'), 'label' => __('theme::cart.continue_shopping'), 'close_cart' => true],
-    ])
+    <x-theme::empty-state :message="__('theme::cart.cart_empty')" class="flex flex-1 flex-col items-center justify-center rounded-none bg-transparent py-16">
+        <a href="{{ vani_route('storefront.home') }}" class="inline-flex min-h-10 items-center underline underline-offset-4" data-cart-close>{{ __('theme::cart.continue_shopping') }}</a>
+    </x-theme::empty-state>
 @else
     <ul class="flex-1 divide-y divide-border overflow-y-auto px-4" aria-label="{{ __('theme::cart.items_cart') }}">
         @foreach ($cart['lines'] as $line)

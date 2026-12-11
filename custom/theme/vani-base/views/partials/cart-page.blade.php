@@ -11,11 +11,7 @@
 @endphp
 <x-theme::alert type="error" as="p" class="mb-6" data-vani-cart-error hidden />
 @if ($cart === null || $cart['lines'] === [])
-    @include('theme::partials.empty-state', [
-        'emptyMessage' => __('theme::cart.cart_empty'),
-        'emptyClass' => 'bg-subtle px-6 py-20 text-center text-sm tracking-[0.04em] text-slate-600',
-        'emptyAction' => ['url' => vani_route('storefront.home'), 'label' => __('theme::cart.continue_shopping')],
-    ])
+    <x-theme::empty-state :message="__('theme::cart.cart_empty')" :action-url="vani_route('storefront.home')" :action-label="__('theme::cart.continue_shopping')" class="py-20" />
     <x-vani::hook-slot name="vani.storefront.cart.empty" />
 @else
     <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-12 xl:grid-cols-[minmax(0,1fr)_26rem] xl:gap-16">

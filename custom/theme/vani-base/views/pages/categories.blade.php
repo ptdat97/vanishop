@@ -18,7 +18,7 @@
         </div>
 
         @if ($categories === [])
-            <p class="rounded-[var(--radius-theme)] bg-slate-50 px-5 py-10 text-center text-slate-500">{{ __('theme::catalog.no_categories') }}</p>
+            <x-theme::empty-state :message="__('theme::catalog.no_categories')" />
         @else
             <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                 @foreach ($categories as $category)

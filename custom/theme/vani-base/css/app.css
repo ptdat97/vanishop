@@ -1163,6 +1163,11 @@ html:has(.vani-modal[open]) {
         @apply border-blue-200 bg-blue-50 text-blue-800;
     }
 
+    /* Trạng thái trống (<x-theme::empty-state>): danh sách, giỏ, danh mục. */
+    .vani-empty-state {
+        @apply rounded-[var(--radius-theme)] bg-subtle px-4 py-12 text-center text-sm text-slate-500;
+    }
+
     /* Tiêu đề trang (<x-theme::page-title>) và dòng phụ dưới tiêu đề. */
     .vani-page-title {
         @apply text-2xl font-semibold;

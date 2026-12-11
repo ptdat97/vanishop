@@ -264,7 +264,7 @@ StorefrontExtras có block `extras_featured_collection` tại Admin → Giao di�
 | Giỏ và checkout | `js/cart.js` nhận `html`/`page_html` do Blade render và phát `vani:content-updated` sau khi thay vùng. Khi mất phản hồi thêm hàng, chuyển khách về giỏ để kiểm tra. Checkout giữ cùng `idempotency_key` qua lần gửi lại và đối chiếu `expected_total` với tổng server tính. Storefront API dùng header `Idempotency-Key`. |
 | Wishlist | Khách vãng lai lưu ID sản phẩm trong trình duyệt và có thể xem/bỏ món ở `/yeu-thich`. HTML thẻ sản phẩm tuân theo chính sách nhìn giá của Storefront. Khách đã đăng nhập dùng trang tài khoản; thông báo giảm giá lấy giá riêng của khách từ hợp đồng `CustomerProductPrices`. |
 
-`theme::partials.checkout-summary` chứa danh sách dòng quote (ảnh, số lượng, phân loại), dòng mã giảm giá mở popup (0.5.196: `partials.checkout-voucher-dialog`, slot `vani.storefront.voucher.picker` cho ví mã; trang giỏ dùng `partials.cart-voucher` + `partials.cart-voucher-dialog`; giỏ mini `vani-base` không có ô mã, chỉ hiện mức giảm của mã đã gắn) và các số tiền checkout. Giữ `[data-checkout-summary]`, các slot bên trong và `data-vani-value` khi override. Nút đặt hàng ở cuối cột form (từ `lg`) và thanh đáy (điện thoại), không ở khung tóm tắt. `theme::partials.empty-state` dùng chung cho listing, trang giỏ và giỏ mini. Link tiếp tục mua ở giỏ mini giữ `data-cart-close`.
+`theme::partials.checkout-summary` chứa danh sách dòng quote (ảnh, số lượng, phân loại), dòng mã giảm giá mở popup (0.5.196: `partials.checkout-voucher-dialog`, slot `vani.storefront.voucher.picker` cho ví mã; trang giỏ dùng `partials.cart-voucher` + `partials.cart-voucher-dialog`; giỏ mini `vani-base` không có ô mã, chỉ hiện mức giảm của mã đã gắn) và các số tiền checkout. Giữ `[data-checkout-summary]`, các slot bên trong và `data-vani-value` khi override. Nút đặt hàng ở cuối cột form (từ `lg`) và thanh đáy (điện thoại), không ở khung tóm tắt. `<x-theme::empty-state>` dùng chung cho listing, trang chủ, danh mục, trang giỏ và giỏ mini. Link tiếp tục mua ở giỏ mini giữ `data-cart-close`.
 
 Storefront khai báo nhóm middleware qua `StorefrontRouteMiddleware`. Shared dùng nhóm API khi nạp route module. Extension dùng các nhóm API, trang plugin và tài khoản, theo thứ tự middleware và quy tắc cache do Storefront định nghĩa.
 
@@ -284,6 +284,7 @@ Kế hoạch: [.ai/plans/2026-12-10-ui-basecoat.md](../../.ai/plans/2026-12-10-u
   | `vani-input` | Ô nhập / chọn / văn bản của form tài khoản, tra cứu, đổi trả (checkout: `vani-checkout-input`); `aria-invalid="true"` → viền đỏ |
   | `vani-field-label`, `vani-field-label-checkout`, `vani-field-hint`, `vani-field-error` | Nhãn, gợi ý, lỗi của trường form |
   | `vani-alert`, `vani-alert-success`, `vani-alert-error`, `vani-alert-warning`, `vani-alert-info` | Khung thông báo và màu theo loại (thông báo trang, toast dùng chung lớp màu) |
+  | `vani-empty-state` | Khung trạng thái trống |
   | `vani-page-title`, `vani-page-subtitle` | Tiêu đề trang và dòng phụ |
   | `vani-button-danger` | Nút đỏ cho thao tác không hoàn tác (xoá tài khoản, huỷ đơn) |
   | `vani-badge` | Badge đếm (số món giỏ, số yêu thích, số lượng dòng) — vị trí, màu khác thêm utility |
@@ -302,6 +303,10 @@ Kế hoạch: [.ai/plans/2026-12-10-ui-basecoat.md](../../.ai/plans/2026-12-10-u
   | `<x-theme::page-title>` | `title` (h1, lớp `vani-page-title`); slot mặc định là dòng phụ (`vani-page-subtitle`), slot `actions` cùng hàng bên phải. Trang có tiêu đề kiểu riêng (trang chủ, danh mục, sản phẩm, giỏ, lỗi) không dùng. |
   | `<x-theme::account-layout>` | Khung trang tài khoản: `theme::partials.account-menu` + `<section>` nội dung; `narrow` giới hạn `max-w-lg` cho trang form. Trang tài khoản của plugin dùng component này. |
   | `<x-theme::alert>` | Khung thông báo: `type` (`success`, `error`, `warning`, `info`), `as` (thẻ bọc, mặc định `div`); role mặc định `alert` (error) / `status` (success), truyền `role` để đổi. |
+  | `<x-theme::modal>` | `<dialog class="vani-modal">` có thanh tiêu đề và nút đóng: `id`, `title`; slot là nội dung. Mở bằng `data-vani-modal-open="<id>"`; thuộc tính khác (class, `data-*`, `data-vani-modal-autoopen`) vào `<dialog>`. Plugin dùng cho popup (vd. bảng size). |
+  | `<x-theme::drawer>` | `<dialog class="vani-drawer">`: `id`, `title`, `header` (false: nội dung tự dựng tiêu đề `id="<id>-title"` và nút `data-vani-drawer-close`), `close-attributes` (thuộc tính cho nút đóng); slot là nội dung. |
+  | `<x-theme::empty-state>` | Trạng thái trống: `message`, `action-url` + `action-label` (link), hoặc slot thay link. Lớp `vani-empty-state`. |
+  | `<x-theme::error-state>` | Trang lỗi (`resources/views/errors/*`): `code`, `title`, `message`; slot `icon` (SVG), slot mặc định là các nút. |
   | `<x-theme::error>` | Lỗi không gắn với ô (`business`, nhóm lựa chọn): `name` (chuỗi hoặc mảng); slot in sau thông báo. |
 
   `theme::partials.checkout-button` nhận `size` và `block` (thay `class`).

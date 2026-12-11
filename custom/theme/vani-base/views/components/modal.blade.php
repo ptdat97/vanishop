@@ -1,0 +1,19 @@
+{{--
+    Modal dùng chung (<dialog class="vani-modal">). Mở bằng nút / link có data-vani-modal-open="<id>"; header.js lo đóng mở.
+      <x-theme::modal id="voucher-dialog" :title="__('theme::common.discount_code')" class="vani-voucher-dialog" data-voucher-dialog>
+          …nội dung…
+      </x-theme::modal>
+    Thuộc tính khác (class bổ sung, data-*, data-vani-modal-autoopen…) vào <dialog>; giá trị false thì bỏ.
+--}}
+@props(['id', 'title'])
+<dialog id="{{ $id }}" {{ $attributes->class('vani-modal') }} aria-labelledby="{{ $id }}-title">
+    <div class="flex max-h-[85dvh] flex-col">
+        <div class="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+            <h2 id="{{ $id }}-title" class="text-lg font-semibold">{{ $title }}</h2>
+            <button type="button" class="cursor-pointer px-2 text-2xl leading-none text-slate-500 hover:text-slate-900"
+                data-vani-modal-close
+                aria-label="{{ __('theme::common.close') }}">×</button>
+        </div>
+        {{ $slot }}
+    </div>
+</dialog>

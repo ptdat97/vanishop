@@ -59,13 +59,10 @@ it('render SSR: trang chủ, thương hiệu, tìm kiếm, PDP có giá và form
 it('renders reusable drawer content with escaped title and caller-provided attributes', function () {
     view()->addNamespace('theme', base_path('custom/theme/vani-base/views'));
 
-    $html = view('theme::partials.drawer', [
-        'id' => 'fixture-drawer',
-        'title' => 'Nội dung <an toàn>',
-        'contentView' => 'theme::partials.cart-drawer-content',
-        'dataAttributes' => ['data-fixture-drawer' => true],
-        'closeAttributes' => ['data-fixture-close' => true],
-    ])->render();
+    $html = Blade::render(
+        '<x-theme::drawer id="fixture-drawer" :title="$title" :close-attributes="[\'data-fixture-close\' => true]" data-fixture-drawer>@include(\'theme::partials.cart-drawer-content\')</x-theme::drawer>',
+        ['title' => 'Nội dung <an toàn>'],
+    );
 
     expect($html)->toContain('id="fixture-drawer"')
         ->toContain('aria-labelledby="fixture-drawer-title"')

@@ -7,12 +7,7 @@
 --}}
 <div data-cart-voucher>
     @include('theme::partials.voucher-trigger', ['dialogId' => 'voucher-dialog-'.($context ?? 'cart'), 'codes' => $voucher['codes'] ?? []])
-    @include('theme::partials.modal', [
-        'id' => 'voucher-dialog-'.($context ?? 'cart'),
-        'title' => __('theme::common.discount_code'),
-        'dialogClass' => 'vani-voucher-dialog',
-        'contentView' => 'theme::partials.cart-voucher-dialog',
-        'contentData' => ['voucher' => $voucher, 'context' => $context ?? 'cart'],
-        'dataAttributes' => ['data-voucher-dialog' => true, 'data-vani-modal-autoopen' => $errors->has('code')],
-    ])
+    <x-theme::modal :id="'voucher-dialog-'.($context ?? 'cart')" :title="__('theme::common.discount_code')" class="vani-voucher-dialog" data-voucher-dialog :data-vani-modal-autoopen="$errors->has('code')">
+        @include('theme::partials.cart-voucher-dialog', ['voucher' => $voucher, 'context' => $context ?? 'cart'])
+    </x-theme::modal>
 </div>

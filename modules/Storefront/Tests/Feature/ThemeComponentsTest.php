@@ -53,6 +53,14 @@ it('<x-theme::alert>: màu theo loại, role mặc định theo loại, truyền
         ->and(trim(Blade::render('<x-theme::alert type="lạ">Tin</x-theme::alert>')))->toBe('<div class="vani-alert vani-alert-info">Tin</div>');
 });
 
+it('trang lỗi dựng bằng <x-theme::error-state>: mã, biểu tượng, nút chính và phụ', function () {
+    $this->get('/khong-co-trang-nay-'.uniqid())->assertNotFound()
+        ->assertSee('[&>svg]:size-16', false)
+        ->assertSeeInOrder(['404', 'vani-button-primary', 'vani-button-secondary'], false);
+
+    expect(view('errors.500')->render())->toContain('500')->toContain('vani-button-secondary');
+});
+
 describe('theme con', function () {
     beforeEach(function () {
         $this->themes = storage_path('framework/testing/themes-'.uniqid());

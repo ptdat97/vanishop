@@ -18,7 +18,7 @@
             @if ($newest !== [])
                 @include('theme::partials.product-grid', ['products' => $newest, 'stagger' => true, 'eager' => 2])
             @else
-                @include('theme::partials.empty-state', ['emptyMessage' => __('theme::catalog.no_matching_products'), 'emptyClass' => 'bg-subtle p-8 text-center text-accent'])
+                <x-theme::empty-state :message="__('theme::catalog.no_matching_products')" />
             @endif
         </section>
 

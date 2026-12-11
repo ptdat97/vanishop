@@ -32,14 +32,9 @@
         @if ($voucherNotice ?? null)
             <p class="text-slate-500" data-voucher-notice>{{ $voucherNotice }} {{ __('theme::checkout.voucher_optional_hint') }}</p>
         @endif
-        @include('theme::partials.modal', [
-            'id' => 'voucher-dialog-checkout',
-            'title' => __('theme::common.discount_code'),
-            'dialogClass' => 'vani-voucher-dialog',
-            'contentView' => 'theme::partials.checkout-voucher-dialog',
-            'contentData' => ['vouchers' => $vouchers ?? null],
-            'dataAttributes' => ['data-voucher-dialog' => true, 'data-vani-modal-autoopen' => $errors->has('voucher_code')],
-        ])
+        <x-theme::modal id="voucher-dialog-checkout" :title="__('theme::common.discount_code')" class="vani-voucher-dialog" data-voucher-dialog :data-vani-modal-autoopen="$errors->has('voucher_code')">
+            @include('theme::partials.checkout-voucher-dialog', ['vouchers' => $vouchers ?? null])
+        </x-theme::modal>
     </div>
 
     <dl class="space-y-2 border-t border-border pt-5">

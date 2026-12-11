@@ -58,25 +58,13 @@
         @include('theme::partials.header.desktop')
         @include('theme::partials.header.mobile')
     </header>
-    @include('theme::partials.modal', [
-        'id' => 'vani-search-modal',
-        'title' => __('theme::layout.search_products'),
-        'contentView' => 'theme::partials.search-modal-content',
-        'dialogClass' => 'vani-search-modal',
-        'dataAttributes' => ['data-vani-search-modal' => true],
-    ])
-    @include('theme::partials.drawer', [
-        'id' => 'vani-mobile-menu',
-        'title' => __('theme::common.categories'),
-        'contentView' => 'theme::partials.mobile-menu-content',
-        'contentData' => [
-            // Menu "Di động" (chưa xuất bản → menu đầu trang); cả hai chưa có → cây danh mục Catalog qua Storefront API.
-            'items' => $shell['menus']['mobile'],
-        ],
-        'showHeader' => false,
-        'dialogClass' => 'vani-mobile-menu',
-        'dataAttributes' => ['data-vani-mobile-menu-dialog' => true],
-    ])
+    <x-theme::modal id="vani-search-modal" :title="__('theme::layout.search_products')" class="vani-search-modal" data-vani-search-modal>
+        @include('theme::partials.search-modal-content')
+    </x-theme::modal>
+    {{-- Menu "Di động" (chưa xuất bản → menu đầu trang); cả hai chưa có → cây danh mục Catalog qua Storefront API. --}}
+    <x-theme::drawer id="vani-mobile-menu" :title="__('theme::common.categories')" :header="false" class="vani-mobile-menu" data-vani-mobile-menu-dialog>
+        @include('theme::partials.mobile-menu-content', ['id' => 'vani-mobile-menu', 'title' => __('theme::common.categories'), 'items' => $shell['menus']['mobile']])
+    </x-theme::drawer>
     @endif
     <x-vani::hook-slot name="vani.storefront.layout.header.after" />
 
@@ -145,14 +133,9 @@
         Giỏ mini offcanvas (0.3.93): <dialog> mở bằng showModal() — khoá nền, giữ focus, Esc đóng. Nội dung = partial
         theme::partials.mini-cart do server render (CartController, JSON `html`).
     --}}
-    @include('theme::partials.drawer', [
-        'id' => 'vani-cart-drawer',
-        'title' => __('theme::common.cart'),
-        'contentView' => 'theme::partials.cart-drawer-content',
-        'dialogClass' => 'vani-offcanvas',
-        'dataAttributes' => ['data-vani-offcanvas-cart' => true],
-        'closeAttributes' => ['data-cart-close' => true],
-    ])
+    <x-theme::drawer id="vani-cart-drawer" :title="__('theme::common.cart')" :close-attributes="['data-cart-close' => true]" class="vani-offcanvas" data-vani-offcanvas-cart>
+        @include('theme::partials.cart-drawer-content')
+    </x-theme::drawer>
     {{-- URL cho window.vani (app.js) theo ngôn ngữ trang; giống nhau với mọi khách nên trang vẫn cache được. --}}
     <script type="application/json" data-vani-urls>@json($shell['urls'])</script>
     @if ($customerState !== null)

@@ -1,19 +1,14 @@
 {{--
     Bảng size trên trang sản phẩm (vani.size-chart). $chart: SizeCharts::present
     Hiển thị trong slot `vani.storefront.pdp.add_to_cart_fields` (ADR-025).
-    Sử dụng `theme::partials.modal` cho khung dialog dùng chung.
+    Khung dialog dùng chung của theme: `<x-theme::modal>`.
 --}}
 
 <div data-vani-size-chart>
     <button type="button" class="text-sm underline" data-size-chart-open>{{ __('vani-size-chart::storefront.size_chart') }}</button>
-    @include('theme::partials.modal', [
-        'id' => 'vani-size-chart-dialog',
-        'title' => $chart['name'],
-        'contentView' => 'vani-size-chart::dialog-content',
-        'contentData' => ['chart' => $chart],
-        'dialogClass' => 'max-w-2xl',
-        'dataAttributes' => ['data-size-chart-dialog' => true],
-    ])
+    <x-theme::modal id="vani-size-chart-dialog" :title="$chart['name']" class="max-w-2xl" data-size-chart-dialog>
+        @include('vani-size-chart::dialog-content', ['chart' => $chart])
+    </x-theme::modal>
 </div>
 <script>
 (function () {
