@@ -63,7 +63,7 @@
                     {{ __('theme::account.set_as_default_address') }}
                 </label>
                 <div class="flex gap-3">
-                    <button type="submit" class="rounded-[var(--radius-theme)] bg-primary px-4 py-2 font-medium text-white">{{ __('theme::account.save_address') }}</button>
+                    <button type="submit" class="vani-button">{{ __('theme::account.save_address') }}</button>
                     <a href="{{ vani_route('storefront.account.addresses') }}" class="px-4 py-2 underline">{{ __('theme::account.cancel') }}</a>
                 </div>
             </form>

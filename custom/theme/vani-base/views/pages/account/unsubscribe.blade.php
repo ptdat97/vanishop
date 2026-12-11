@@ -13,7 +13,7 @@
             <p class="mb-6 text-sm text-slate-600">{{ __('theme::account.unsubscribe_intro') }}</p>
             <form action="{{ $action }}" method="post">
                 @csrf
-                <button type="submit" class="rounded-[var(--radius-theme)] bg-primary px-4 py-2 font-medium text-white">{{ __('theme::account.unsubscribe_confirm') }}</button>
+                <button type="submit" class="vani-button">{{ __('theme::account.unsubscribe_confirm') }}</button>
             </form>
         @endif
         <p class="mt-6 text-sm"><a href="{{ vani_route('storefront.home') }}" class="underline">{{ __('theme::account.back_to_store') }}</a></p>

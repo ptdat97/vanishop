@@ -10,7 +10,7 @@
             <label for="voucher-code-{{ $context }}" class="sr-only">{{ __('theme::common.discount_code') }}</label>
             <input id="voucher-code-{{ $context }}" name="code" autocomplete="off" placeholder="{{ __('theme::cart.voucher_placeholder') }}" required maxlength="64"
                    class="min-w-0 flex-1 rounded-md border border-slate-300 px-3 py-2 uppercase">
-            <button type="submit" class="rounded-md bg-primary px-4 font-medium text-white">{{ __('theme::common.apply') }}</button>
+            <button type="submit" class="vani-button rounded-md py-0">{{ __('theme::common.apply') }}</button>
         </form>
     @else
         <p class="text-slate-500" data-voucher-full>{{ __('theme::cart.voucher_full') }}</p>

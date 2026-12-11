@@ -9,6 +9,6 @@
         @csrf
         <p class="w-full">{{ __('theme::order.received_question') }}</p>
         <label class="flex items-center gap-2"><input type="checkbox" name="waive_returns" value="1"> {{ __('theme::order.returns_not_needed') }}</label>
-        <button type="submit" class="rounded-[var(--radius-theme)] bg-primary px-4 py-1.5 font-medium text-white">{{ __('theme::order.confirm_received') }}</button>
+        <button type="submit" class="vani-button py-1.5">{{ __('theme::order.confirm_received') }}</button>
     </form>
 @endif

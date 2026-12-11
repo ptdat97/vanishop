@@ -21,7 +21,7 @@
                 <input id="password" name="password" type="password" autocomplete="current-password" required class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
             </div>
             <p role="alert" class="text-sm text-red-600" data-vani-form-error @if ($errors->any()) @else hidden @endif>{{ $errors->first('business') ?: $errors->first('email') ?: $errors->first('password') }}</p>
-            <button type="submit" class="w-full rounded-[var(--radius-theme)] bg-primary px-4 py-2 font-medium text-white">{{ __('theme::account.sign_in') }}</button>
+            <button type="submit" class="w-full vani-button">{{ __('theme::account.sign_in') }}</button>
         </form>
         <p class="mt-4 text-center text-sm">{{ __('theme::account.no_account_yet') }} <a href="{{ vani_route('storefront.account.register') }}" class="font-medium underline">{{ __('theme::account.sign_up') }}</a></p>
         {{-- Phương thức đăng nhập khác do plugin thêm (OTP theo số điện thoại, mạng xã hội…). --}}

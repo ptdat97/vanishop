@@ -33,3 +33,30 @@ it('nền, chữ, thanh cuộn của trang, nút chính và ô nhập giữ giao
         'input' => ['1px', 'rgb(214, 214, 209)', '2px', '44px'],
     ]);
 });
+
+it('nút đặc gọn và nút viền giữ giao diện hiện tại', function (string $url, string $selector, array $expected) {
+    C::store();
+    $page = visit($url)->resize(1280, 800);
+    $properties = array_keys($expected);
+    $actual = json_decode($page->script('JSON.stringify(Object.fromEntries('.json_encode($properties)."
+        .map((property) => [property, getComputedStyle(document.querySelector('{$selector}')).getPropertyValue(property)])))"), true);
+
+    expect($actual)->toBe($expected);
+    $page->assertNoJavaScriptErrors();
+})->with([
+    'nút đặc gọn, cả dòng (đăng nhập)' => ['/tai-khoan/dang-nhap', 'form[data-vani-login] button[type="submit"]', [
+        'display' => 'inline-block', 'background-color' => 'rgb(31, 31, 29)', 'color' => 'rgb(255, 255, 255)', 'border-top-width' => '0px',
+        'border-radius' => '2px', 'padding-top' => '8px', 'padding-right' => '16px', 'font-size' => '14px', 'font-weight' => '500',
+        'line-height' => '22.4px', 'height' => '38.3906px', 'text-transform' => 'none', 'letter-spacing' => 'normal',
+    ]],
+    'nút đặc gọn trong lưới (tra cứu đơn)' => ['/tra-cuu-don', 'main form button[type="submit"]', [
+        'display' => 'block', 'background-color' => 'rgb(31, 31, 29)', 'color' => 'rgb(255, 255, 255)', 'border-top-width' => '0px',
+        'border-radius' => '2px', 'padding-top' => '8px', 'padding-right' => '16px', 'font-size' => '14px', 'font-weight' => '500',
+        'line-height' => '22.4px', 'height' => '38.3906px', 'text-transform' => 'none', 'letter-spacing' => 'normal',
+    ]],
+    'nút viền (mở bộ lọc)' => ['/tim-kiem?q=dam', 'button[aria-controls="vani-listing-filters"]', [
+        'display' => 'flex', 'background-color' => 'rgba(0, 0, 0, 0)', 'color' => 'rgb(31, 31, 29)', 'border-top-width' => '1px',
+        'border-top-color' => 'rgb(233, 233, 230)', 'border-radius' => '2px', 'padding-top' => '0px', 'padding-right' => '12px',
+        'font-size' => '14px', 'font-weight' => '500', 'line-height' => '20px', 'min-height' => '44px', 'height' => '44px',
+    ]],
+]);

@@ -1093,8 +1093,34 @@ html:has(.vani-modal[open]) {
         @apply shrink-0 accent-primary;
     }
 
+    /*
+     * Nút (lớp vani-* — plugin và theme con dùng được):
+     *  - vani-button-primary: nút chính chữ hoa (mua, đặt hàng).
+     *  - vani-button: nút đặc gọn chữ thường (form tài khoản, tra cứu đơn, đổi trả, áp mã).
+     *  - vani-button-outline: nút viền (mở / áp bộ lọc).
+     * Thêm utility sau lớp để chỉnh từng chỗ (w-full, py-1.5, text-sm…) — utility thắng lớp components.
+     */
+    .vani-button,
+    .vani-button-outline,
     .vani-button-primary {
-        @apply inline-flex min-h-12 items-center justify-center rounded-[var(--radius-theme)] bg-primary px-6 py-3 text-center text-sm font-medium text-white;
+        @apply rounded-[var(--radius-theme)] font-medium;
+    }
+
+    .vani-button,
+    .vani-button-primary {
+        @apply bg-primary text-white;
+    }
+
+    .vani-button {
+        @apply px-4 py-2;
+    }
+
+    .vani-button-outline {
+        @apply min-h-11 border border-border px-3;
+    }
+
+    .vani-button-primary {
+        @apply inline-flex min-h-12 items-center justify-center px-6 py-3 text-center text-sm;
         letter-spacing: 0.08em;
         text-transform: uppercase;
     }

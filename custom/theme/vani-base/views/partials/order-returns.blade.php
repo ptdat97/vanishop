@@ -60,7 +60,7 @@
                             <span class="block text-slate-500">{{ __('theme::order.return_tracking_number_optional') }}</span>
                             <input name="tracking_number" maxlength="64" class="mt-1 rounded border border-slate-300 px-2 py-1">
                         </label>
-                        <button type="submit" class="rounded-[var(--radius-theme)] bg-primary px-4 py-1.5 text-sm font-medium text-white">{{ __('theme::order.mark_shipped_back') }}</button>
+                        <button type="submit" class="vani-button py-1.5 text-sm">{{ __('theme::order.mark_shipped_back') }}</button>
                     </form>
                 @endif
             </div>
@@ -140,7 +140,7 @@
                         @error('photos.*')<p class="mt-1 text-red-600">{{ $message }}</p>@enderror
                     </div>
                     <p class="text-xs text-slate-500">{{ __('theme::order.return_process_hint') }}</p>
-                    <button type="submit" class="rounded-[var(--radius-theme)] bg-primary px-4 py-2 font-medium text-white">{{ __('theme::order.submit_request') }}</button>
+                    <button type="submit" class="vani-button">{{ __('theme::order.submit_request') }}</button>
                 </form>
             </details>
         @endif

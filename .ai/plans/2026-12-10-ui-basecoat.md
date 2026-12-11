@@ -99,7 +99,7 @@ Quy trình mỗi bước:
 |---|---|---|---|---|
 | 0 | Owner duyệt (2026-12-10; sửa 2026-12-11: bỏ daisyUI) | — | — | ✅ |
 | 1 | Hạ tầng + test đặc tả giao diện nền. Đã thử daisyUI, đo, gỡ (xem Quyết định); giữ test đặc tả | `tests/Browser/ThemeComponentStyleTest.php` | Xanh trên code cũ | ✅ |
-| 2 | **Nút**: gộp các chuỗi class nút lặp (15 chỗ `rounded-md bg-primary px-4 …` và tương tự) thành `vani-button-primary` / `vani-button-secondary` / `vani-button-ghost` (`@apply`, chỉ thêm biến thể có ≥ 2 chỗ dùng). `vani-text-link` giữ | `css/app.css`, view theme có nút | `ThemeComponentStyleTest`, browser giỏ / checkout / voucher; CSS không tăng | ⬜ |
+| 2 | **Nút**: thêm `vani-button` (nút đặc gọn, 17 chỗ: form tài khoản, tra cứu / đổi trả đơn, áp mã) và `vani-button-outline` (nút viền bộ lọc, 2 chỗ); ba lớp nút dùng chung khối khai báo (bo góc, chữ đậm, nền) để bù dung lượng. Không cần `secondary` / `ghost` (không có chuỗi lặp ≥ 2). Badge `bg-primary px-1.5` để bước 8. `vani-text-link` giữ | `css/app.css`, 17 view theme | `ThemeComponentStyleTest` thêm 3 case (đăng nhập, tra cứu, nút bộ lọc) xanh trên code cũ và mới; browser 124/124 | ✅ |
 | 3 | **Menu chính cấp 2–3** → cài `basecoat-css@1.4.5` (ghim bản), `basecoat` + `navigation-menu`. Mục cấp 1 có con thành `<button>`, panel `[data-popover]` có "Xem tất cả {tên}". Không JS: giữ `group-focus-within` | `package.json`, `partials/menu`, `partials/menu-list`, `partials/header/desktop`, `js/app.js`, `lang/*/layout.php` | Browser mới: rê chuột mở / rời đóng; Tab / Enter mở, mũi tên, Escape đóng và trả focus, `aria-expanded`; không JS mở bằng focus. `MenuTest` giữ dữ liệu menu | ⬜ |
 | 4 | **Tóm tắt đơn ở checkout (điện thoại)** → `<details>` (không JS vẫn mở / đóng), bỏ code `data-open` trong `checkout.js` | `partials/checkout-summary-toggle`, `js/checkout.js` | `CheckoutMobileTest`: thu gọn mặc định, mở / đóng, tổng tiền trên nút | ⬜ |
 | 5 | **Nhóm bộ lọc danh sách** → `<details>` (Basecoat `accordion` với `data-multiple` nếu cần phím). Giữ nhóm đang mở sau khi `listing.js` dựng lại HTML | `partials/listing-filters`, `js/listing.js` | Browser: mở nhóm → lọc → nhóm vẫn mở, focus đúng | ⬜ |
@@ -117,7 +117,7 @@ Thứ tự: 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 11, cuối cùng là
 - Mỗi bước: `vendor/bin/pest --group=browser <file liên quan>` và test mới của bước.
 - Trước khi commit:
   - `npm run build`
-  - `vendor/bin/pest --group=browser` (hiện 121 test)
+  - `vendor/bin/pest --group=browser` (hiện 124 test)
   - `php artisan test --parallel --compact` (hiện 2753 test)
   - `php artisan test --compact --testsuite=Architecture`
 
@@ -126,6 +126,7 @@ Thứ tự: 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 11, cuối cùng là
 | Gốc | 45,1 KB / 14,8 kB (+ 0,7 kB helper) | 94,4 KB / 18,2 kB | 2026-12-11 |
 | 1 (thử daisyUI `include: button`) | không đổi | 104,2 KB / 19,5 kB | Vượt ngân sách 96 KB → gỡ |
 | 1 (sau khi gỡ) | không đổi | 94,4 KB / 18,2 kB | Chỉ thêm test |
+| 2 | không đổi | 94,8 KB (97 037 byte, +387) / 18,2 kB (+0) | Utility cũ vẫn dùng nơi khác nên không mất; còn 1,2 KB tới trần 96 KB |
 
 ## Docs cần cập nhật
 

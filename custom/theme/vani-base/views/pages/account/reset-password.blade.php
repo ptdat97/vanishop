@@ -22,7 +22,7 @@
                 <label for="password_confirmation" class="block text-sm">{{ __('theme::account.confirm_new_password') }}</label>
                 <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" required class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
             </div>
-            <button type="submit" class="w-full rounded-[var(--radius-theme)] bg-primary px-4 py-2 font-medium text-white">{{ __('theme::account.save_new_password') }}</button>
+            <button type="submit" class="w-full vani-button">{{ __('theme::account.save_new_password') }}</button>
         </form>
     </div>
 @endsection

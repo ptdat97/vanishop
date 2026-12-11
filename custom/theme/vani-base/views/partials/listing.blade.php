@@ -13,7 +13,7 @@
     <section>
         <div class="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-y border-border py-2 text-sm">
             <div class="flex flex-wrap items-center gap-3">
-                <button type="button" class="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-theme)] border border-border px-3 font-medium"
+                <button type="button" class="vani-button-outline inline-flex items-center gap-2"
                         data-vani-drawer-open="vani-listing-filters" aria-haspopup="dialog" aria-controls="vani-listing-filters"
                         commandfor="vani-listing-filters" command="show-modal">
                     {{ __('theme::catalog.filters') }}

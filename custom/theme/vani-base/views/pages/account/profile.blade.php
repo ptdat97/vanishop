@@ -49,7 +49,7 @@
                         @error('gender')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
                     </div>
                 </div>
-                <button type="submit" class="rounded-[var(--radius-theme)] bg-primary px-4 py-2 font-medium text-white">{{ __('theme::account.save_profile') }}</button>
+                <button type="submit" class="vani-button">{{ __('theme::account.save_profile') }}</button>
             </form>
             @if ($customer->email && ! $customer->emailVerified)
                 <form id="resend-email-verification" action="{{ vani_route('storefront.account.email.resend') }}" method="post" hidden>@csrf</form>

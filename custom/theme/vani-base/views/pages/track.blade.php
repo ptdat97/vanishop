@@ -14,7 +14,7 @@
             <label for="track-phone" class="block text-sm">{{ __('theme::order.track_phone_hint') }}</label>
             <input id="track-phone" name="phone" type="tel" required class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
         </div>
-        <button type="submit" class="self-end rounded-[var(--radius-theme)] bg-primary px-4 py-2 font-medium text-white">{{ __('theme::order.look_up') }}</button>
+        <button type="submit" class="self-end vani-button">{{ __('theme::order.look_up') }}</button>
     </form>
 
     @if (! empty($notFound))

@@ -49,7 +49,7 @@
                     <input type="checkbox" name="marketing_email" value="1" @checked(old('marketing_email')) class="mt-0.5">
                     <span>{{ __('theme::account.marketing_email_label') }}</span>
                 </label>
-                <button type="submit" class="w-full rounded-[var(--radius-theme)] bg-primary px-4 py-2 font-medium text-white">{{ __('theme::account.sign_up') }}</button>
+                <button type="submit" class="w-full vani-button">{{ __('theme::account.sign_up') }}</button>
             </form>
         @endif
         <p class="mt-4 text-center text-sm">{{ __('theme::account.already_have_account') }} <a href="{{ vani_route('storefront.account.login') }}" class="font-medium underline">{{ __('theme::account.sign_in') }}</a></p>

@@ -17,7 +17,7 @@
                             aria-label="{{ __('theme::catalog.price_to') }}" class="min-h-11 w-full min-w-0 rounded-[var(--radius-theme)] border border-border px-2 text-base">
                     </div>
                     <div class="flex items-center gap-3">
-                        <button type="submit" class="min-h-11 rounded-[var(--radius-theme)] border border-border px-3 font-medium">{{ __('theme::common.apply') }}</button>
+                        <button type="submit" class="vani-button-outline">{{ __('theme::common.apply') }}</button>
                         @if ($filter['range']['clear_url'])
                             <a href="{{ $filter['range']['clear_url'] }}" class="vani-text-link text-accent">{{ __('theme::catalog.clear_price_filter') }}</a>
                         @endif
