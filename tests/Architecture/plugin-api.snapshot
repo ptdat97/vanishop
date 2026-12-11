@@ -1,4 +1,4 @@
-Extension API 1.100.0
+Extension API 1.101.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -1195,6 +1195,8 @@ class Modules\Shared\Support\SpreadsheetRows
   static csv(string $path, int $maxRows = 5000): array
 class Modules\Shared\Support\StoreClock
   const INPUT_FORMAT = 'Y-m-d\\TH:i'
+  const TIMEZONE_SETTING = 'locale.timezone'
+  static useTimezoneSetting(?Closure $setting): void
   static timezone(): string
   static zone(): DateTimeZone
   static format(DateTimeInterface|string|null $at, string $kind = 'datetime'): ?string

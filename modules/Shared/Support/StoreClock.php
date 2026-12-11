@@ -5,23 +5,55 @@ declare(strict_types=1);
 namespace Modules\Shared\Support;
 
 use Carbon\CarbonImmutable;
+use Closure;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
 use Illuminate\Support\Carbon;
 
 /**
- * Giờ của cửa hàng: múi giờ và định dạng hiển thị lấy từ `vanishop.locale.timezone|formats` — Core không ghi cứng
- * múi giờ hay định dạng của thị trường nào. DB lưu UTC; chỉ đổi múi giờ khi hiển thị/nhập liệu.
+ * Giờ của cửa hàng: múi giờ lấy từ cấu hình Admin (`core` · `locale.timezone`, Tenancy đăng ký qua useTimezoneSetting()),
+ * chưa đặt thì `vanishop.locale.timezone` (`VANI_TIMEZONE`); định dạng hiển thị từ `vanishop.locale.formats` — Core không
+ * ghi cứng múi giờ hay định dạng của thị trường nào. DB lưu UTC; chỉ đổi múi giờ khi hiển thị/nhập liệu.
  */
 final class StoreClock
 {
     /** Định dạng của `<input type="datetime-local">` (chuẩn HTML, không theo thị trường). */
     public const string INPUT_FORMAT = 'Y-m-d\TH:i';
 
+    /** Khoá cấu hình (namespace `core`) của múi giờ đặt trong Admin. */
+    public const string TIMEZONE_SETTING = 'locale.timezone';
+
+    /** @var (Closure(): mixed)|null múi giờ đặt trong Admin (null = chưa đặt) */
+    private static ?Closure $timezoneSetting = null;
+
+    /** @var array<string, true>|null */
+    private static ?array $identifiers = null;
+
+    /**
+     * Nguồn múi giờ đặt trong Admin — đọc mỗi lần gọi (cấu hình nạp mỗi request/job), đổi trong Admin có hiệu lực ngay,
+     * kể cả queue worker đang chạy. Shared không biết Tenancy nên Tenancy đăng ký lúc boot. Chỉ Core gọi; plugin không gọi.
+     *
+     * @param  (Closure(): mixed)|null  $setting
+     */
+    public static function useTimezoneSetting(?Closure $setting): void
+    {
+        self::$timezoneSetting = $setting;
+    }
+
     public static function timezone(): string
     {
-        return (string) config('vanishop.locale.timezone', 'UTC');
+        $chosen = self::$timezoneSetting === null ? null : (self::$timezoneSetting)();
+
+        return is_string($chosen) && self::isTimezone($chosen) ? $chosen : (string) config('vanishop.locale.timezone', 'UTC');
+    }
+
+    /** Tên múi giờ IANA hợp lệ (vd. `Asia/Ho_Chi_Minh`, `UTC`). */
+    private static function isTimezone(string $timezone): bool
+    {
+        self::$identifiers ??= array_fill_keys(DateTimeZone::listIdentifiers(), true);
+
+        return isset(self::$identifiers[$timezone]);
     }
 
     public static function zone(): DateTimeZone

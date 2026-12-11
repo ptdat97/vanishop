@@ -12,6 +12,7 @@ use Modules\Shared\Support\StorefrontOrigin;
 use Modules\Tenancy\Application\DatabaseSettings;
 use Modules\Tenancy\Application\EloquentLegalEntityDirectory;
 use Modules\Tenancy\Application\SettingDefinitions;
+use Modules\Tenancy\Application\StoreTimezone;
 use Modules\Tenancy\Contracts\LegalEntityDirectory;
 use Modules\Tenancy\Contracts\Settings;
 
@@ -38,5 +39,6 @@ final class TenancyServiceProvider extends ModuleServiceProvider
         $this->bootModuleResources();
         // Migration có thể sửa thẳng bảng `settings` — bỏ cache cài đặt.
         Event::listen(MigrationsEnded::class, fn () => DatabaseSettings::invalidate($this->app->make(Cache::class)));
+        StoreTimezone::register($this->app, $this->app->make(Settings::class));
     }
 }

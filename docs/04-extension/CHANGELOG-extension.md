@@ -6,6 +6,16 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.214 — 2026-12-11 · Extension API 1.101.0
+
+Múi giờ cửa hàng đặt được trong Admin. Không phá vỡ.
+
+- **Cấu hình mới `core` · `locale.timezone`** (Admin → Cài đặt → Cửa hàng, ô chọn mọi múi giờ IANA kèm độ lệch): đặt thì thay `vanishop.locale.timezone` (`VANI_TIMEZONE`); để trống thì theo `.env` như trước. Đọc mỗi lần dùng (cấu hình nạp mỗi request/job) — đổi có hiệu lực ngay, kể cả queue worker. Dữ liệu đã lưu (UTC) không đổi. Giá trị lưu không phải múi giờ IANA hợp lệ bị bỏ qua.
+- `Shared\Support\StoreClock` (public API): thêm `TIMEZONE_SETTING = 'locale.timezone'` và `useTimezoneSetting(?Closure)` (Tenancy đăng ký nguồn múi giờ; plugin không gọi). `timezone()`, `zone()`, `format()`, `iso()`, `toInput()`, `fromInput()`, `now()` theo múi giờ Admin; `ReportPeriod` theo vì dùng `StoreClock::timezone()`.
+- `config/app.php` `schedule_timezone`: mặc định `null` (trước đây `VANI_TIMEZONE`) — Tenancy đặt theo múi giờ cửa hàng khi dựng lịch (mỗi `schedule:run`). `APP_SCHEDULE_TIMEZONE` đặt thì giữ.
+
+**Plugin cần cập nhật:** không. Plugin đọc `config('vanishop.locale.timezone')` trực tiếp nên đổi sang `StoreClock::timezone()` để theo Admin. Trong repo: không có.
+
 ## 0.5.213 — 2026-12-11 · Extension API 1.100.0
 
 Lớp badge đếm dùng chung ([plan UI Basecoat bước 8](../../.ai/plans/2026-12-10-ui-basecoat.md)). Giao diện không đổi. Extension API không đổi.

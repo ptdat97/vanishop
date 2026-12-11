@@ -70,8 +70,9 @@ Bắt đầu từ `.env.example`, đổi/thêm các giá trị sau. **Sau khi `c
 | `VANI_LOAD_TEST_IPS` | **Để trống** | Chỉ đặt trên staging khi load test (IP máy k6 bỏ qua rate limit); `vani:security:check` báo lỗi nếu còn ở production |
 | VNPay (Admin → Plugin → `vani.vnpay`) | Tắt sandbox khi đã có hợp đồng; nhập TMN Code và Hash Secret thật | Secret Admin được mã hoá bằng `APP_KEY` |
 | `VANI_PLUGINS_SAFE_MODE` | `false` | Chỉ bật khi xử lý sự cố — §10 |
-| `VANI_TIMEZONE` | Giữ mặc định `Asia/Ho_Chi_Minh` | Giờ hiển thị/nhập trong Admin, email cảnh báo, số đơn theo tháng, kỳ báo cáo; mặc định cho `APP_SCHEDULE_TIMEZONE`. Dữ liệu vẫn lưu UTC |
-| `APP_SCHEDULE_TIMEZONE` | Không đặt (theo `VANI_TIMEZONE`) | Lịch hằng đêm (backup 02:00, đối soát 03:30/04:00) |
+| Múi giờ cửa hàng (Admin → Cài đặt → Cửa hàng) | Để trống (theo `VANI_TIMEZONE`) | Đặt thì thay `VANI_TIMEZONE`, có hiệu lực ngay (kể cả queue worker): giờ hiển thị/nhập trong Admin, email, số đơn theo tháng, kỳ báo cáo, giờ chạy lịch hằng đêm. Dữ liệu đã lưu (UTC) không đổi |
+| `VANI_TIMEZONE` | Giữ mặc định `Asia/Ho_Chi_Minh` | Múi giờ cửa hàng khi Admin chưa đặt. Dữ liệu vẫn lưu UTC |
+| `APP_SCHEDULE_TIMEZONE` | Không đặt (theo múi giờ cửa hàng) | Lịch hằng đêm (backup 02:00, đối soát 03:30/04:00); đặt thì cố định, không theo Admin |
 
 Không đặt `VANI_OTP_LOG_SENDER=true` ở production (ghi OTP ra log).
 
@@ -100,7 +101,7 @@ Core không ghi cứng các giá trị dưới đây — tất cả nằm trong 
 |---|---|---|
 | Thị trường | `locale.default` (`VANI_LOCALE`), `locale.supported` (`VANI_LOCALES`, phân tách dấu phẩy), `locale.labels` | `vi`; chỉ `vi` (Owner 2026-11-05 — thêm `en` khi bán tiếng Anh; test chạy `vi,en`) |
 | | `locale.phone_policy` (`VANI_PHONE_POLICY`) | `vn` (plugin `vani.phone-vn`; tắt → chỉ nhận `+…`) |
-| | `locale.timezone` (`VANI_TIMEZONE`), `locale.formats.*` | `Asia/Ho_Chi_Minh`; `d/m/Y`, `d/m/Y H:i`… |
+| | `locale.timezone` (`VANI_TIMEZONE`; Admin → Cài đặt → Cửa hàng đặt thì thay), `locale.formats.*` | `Asia/Ho_Chi_Minh`; `d/m/Y`, `d/m/Y H:i`… |
 | | `locale.money.*` (dấu phân cách, ký hiệu), `currency` (`VANI_CURRENCY`) | `1.250.000 ₫`; `VND` |
 | | `tax.calculator` | `vn_vat_inclusive` |
 | Rate limit (request/phút/IP) | `rate_limits.storefront_api` (`VANI_RATE_STOREFRONT_API`), `storefront_trusted` (`VANI_RATE_STOREFRONT_TRUSTED`, theo khoá storefront — không theo IP), `cart_create`, `checkout`, `order_track`, `customer_auth`, `payment_callbacks`, `shipping_webhooks`, `integration_anonymous` | 240, 3000, 30, 20, 10, 20, 600, 600, 60 |
@@ -251,7 +252,7 @@ Cài bằng `sudo crontab -u www-data -e` — **đúng user chạy PHP-FPM**, kh
 - Ghi log ra file (không `>> /dev/null`): lệnh lỗi lặp lại mới có chỗ xem. Log chỉ có đầu ra của `schedule:run`; lỗi trong lệnh vẫn vào log ứng dụng.
 - `schedule:run` chạy lần lượt các lệnh đến hạn; lệnh chậm (backup 02:00) không làm mất lượt của phút sau — cron mở tiến trình mới mỗi phút, `withoutOverlapping()` chặn chạy trùng cùng lệnh.
 - **Nhiều web node**: đặt cron trên mọi node cũng được (`onOneServer` chỉ cho một node chạy) với điều kiện cache dùng chung (`CACHE_STORE=redis` hoặc `database`); store `file` thì mỗi node chạy riêng → hết hạn thanh toán, gửi outbox, xoá cache trang… chạy trùng (`vani:production:check` cảnh báo). Đơn giản nhất: chỉ đặt cron trên một node.
-- Giờ của lệnh hằng ngày theo `APP_SCHEDULE_TIMEZONE` (mặc định theo `VANI_TIMEZONE` = `Asia/Ho_Chi_Minh`). `php artisan schedule:list` in biểu thức cron theo **UTC** (vd. `0 19 * * *` = 02:00 giờ VN).
+- Giờ của lệnh hằng ngày theo `APP_SCHEDULE_TIMEZONE`; không đặt thì theo múi giờ cửa hàng (Admin → Cài đặt → Cửa hàng, chưa đặt thì `VANI_TIMEZONE` = `Asia/Ho_Chi_Minh`), đọc lại mỗi lần `schedule:run`. `php artisan schedule:list` in biểu thức cron theo **UTC** (vd. `0 19 * * *` = 02:00 giờ VN).
 
 Lịch của Core (giờ VN; plugin đang bật có thêm lệnh riêng — xem đầy đủ bằng `php artisan schedule:list`):
 
