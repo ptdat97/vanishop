@@ -93,7 +93,7 @@ it('form đăng ký của Blade: tự chấp nhận thì đăng nhập ngay; OTP
     H::fakeOtp();
     ($this->mode)(AuthService::VERIFY_OTP);
     $this->post('/tai-khoan/dang-ky', [...$form, 'email' => 'mai@example.com', 'phone' => '0987000002'])->assertRedirect('/tai-khoan/dang-ky/nhap-ma');
-    $this->get('/tai-khoan/dang-ky/nhap-ma')->assertOk()->assertSee('+84987000002');
+    $this->get('/tai-khoan/dang-ky/nhap-ma')->assertOk()->assertSee('số 0987000002.')->assertDontSee('+84987000002');
     $this->post('/tai-khoan/dang-ky/nhap-ma', ['code' => FakeOtpSender::$codes['+84987000002|register']])->assertRedirect()->assertSessionHas('status');
     expect(Customer::query()->where('email', 'mai@example.com')->sole()->phone_verified_at)->not->toBeNull();
 });

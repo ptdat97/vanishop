@@ -44,7 +44,7 @@ it('khách đăng nhập: điền sẵn người nhận + địa chỉ mặc đ�
     $html = $this->get('/thanh-toan')->assertOk()->getContent();
 
     expect($html)->toContain('value="Trần Văn Bình"')
-        ->toContain('value="+84987654321"')
+        ->toContain('value="0987654321"')
         ->toContain('value="'.$customer->email.'"')
         ->toContain('value="1 Hoàng Diệu"')
         ->toMatch('/<option value="01"\s+selected/')
@@ -59,7 +59,7 @@ it('khách chưa có địa chỉ: điền họ tên, SĐT, email từ hồ sơ;
 
     $this->get('/thanh-toan')->assertOk()
         ->assertSee('value="Nguyễn Thị Lan"', false)
-        ->assertSee('value="'.$customer->phone.'"', false)
+        ->assertSee('value="0912345678"', false)
         ->assertDontSee('data-checkout-saved-address', false);
 });
 

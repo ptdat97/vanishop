@@ -31,7 +31,7 @@ it('trang tài khoản cần đăng nhập; đăng nhập email + mật khẩu �
 
     ($this->signIn)();
 
-    $this->get('/tai-khoan')->assertOk()->assertSee('+84912345678')->assertSee('Đăng xuất');
+    $this->get('/tai-khoan')->assertOk()->assertSee('0912345678')->assertDontSee('+84912345678')->assertSee('Đăng xuất');
     $this->get('/gio-hang')->assertSee('600.000 ₫');
     // Trang chủ cache được (giống nhau với mọi khách); nhãn header lấy qua /_vani/phien.
     $this->getJson('/_vani/phien')->assertJsonPath('signed_in', true)->assertJsonPath('account.label', 'Tài khoản')->assertJsonPath('cart.count', 2);

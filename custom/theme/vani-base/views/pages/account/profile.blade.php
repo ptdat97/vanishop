@@ -13,7 +13,7 @@
                 @method('PUT')
                 <div>
                     <label class="block text-sm">{{ __('theme::common.phone_number') }}</label>
-                    <p class="mt-1 text-slate-600">{{ $customer->phone ?? '—' }}</p>
+                    <p class="mt-1 text-slate-600">{{ vani_phone($customer->phone) ?: '—' }}</p>
                 </div>
                 <div>
                     <label for="full_name" class="block text-sm">{{ __('theme::common.full_name') }}</label>

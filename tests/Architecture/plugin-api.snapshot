@@ -1,4 +1,4 @@
-Extension API 1.101.0
+Extension API 1.102.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -1324,6 +1324,7 @@ function vani_link(Modules\Storefront\Contracts\Data\LinkTarget|array $target): 
 function vani_locale(): string
 function vani_media(?int $mediaId): string
 function vani_money(int $amount): string
+function vani_phone(?string $phone): string
 function vani_plugin(string $pluginId): ?Modules\Extension\Contracts\Data\PluginInfo
 function vani_product_ratio(): array
 function vani_route(string $name, mixed $parameters = array (

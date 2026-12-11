@@ -16,7 +16,7 @@
                 @foreach ([['label', __('theme::account.label_home_office'), 'text', 'off', false], ['full_name', __('theme::common.recipient'), 'text', 'name', true], ['phone', __('theme::common.phone_number'), 'tel', 'tel', true]] as [$field, $label, $type, $autocomplete, $required])
                     <div>
                         <label for="{{ $field }}" class="block text-sm">{{ $label }}</label>
-                        <input id="{{ $field }}" name="{{ $field }}" type="{{ $type }}" autocomplete="{{ $autocomplete }}" @required($required) value="{{ old($field, $address[$field] ?? '') }}" class="vani-input mt-1">
+                        <input id="{{ $field }}" name="{{ $field }}" type="{{ $type }}" autocomplete="{{ $autocomplete }}" @required($required) value="{{ old($field, $field === 'phone' ? vani_phone($address['phone'] ?? null) : ($address[$field] ?? '')) }}" class="vani-input mt-1">
                         @error($field)<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
                     </div>
                 @endforeach

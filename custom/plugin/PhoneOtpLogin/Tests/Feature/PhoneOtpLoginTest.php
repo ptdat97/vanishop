@@ -101,7 +101,7 @@ it('trang đăng nhập có form OTP bên cạnh email: gửi mã → ô nhập 
     $this->get('/tai-khoan')->assertRedirect('/tai-khoan/dang-nhap');
 
     $this->post('/p/vani-phone-otp-login/verify', ['code' => FakeOtpSender::$codes['+84912345678|login']])->assertRedirect('/tai-khoan');
-    $this->get('/tai-khoan')->assertOk()->assertSee('+84912345678');
+    $this->get('/tai-khoan')->assertOk()->assertSee('0912345678')->assertDontSee('+84912345678');
     $this->get('/gio-hang')->assertSee('300.000 ₫');
 });
 

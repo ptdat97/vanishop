@@ -15,7 +15,7 @@
                 <div class="mb-3 rounded-[var(--radius-theme)] border border-slate-200 p-4 text-sm" data-address="{{ $address['id'] }}">
                     <p class="font-medium">
                         @if (! empty($address['label']))<span class="mr-1 rounded bg-slate-100 px-2 py-0.5 text-xs">{{ $address['label'] }}</span>@endif
-                        {{ $address['full_name'] ?? '' }} · {{ $address['phone'] ?? '' }}@if (! empty($address['is_default'])) <span class="text-xs text-accent">{{ __('theme::account.default') }}</span>@endif
+                        {{ $address['full_name'] ?? '' }} · {{ vani_phone($address['phone'] ?? null) }}@if (! empty($address['is_default'])) <span class="text-xs text-accent">{{ __('theme::account.default') }}</span>@endif
                     </p>
                     <p class="text-slate-600">{{ $address['street_line'] ?? '' }}, {{ $address['ward_name'] ?? '' }}, {{ $address['province_name'] ?? '' }}</p>
                     <div class="mt-2 flex flex-wrap gap-4">

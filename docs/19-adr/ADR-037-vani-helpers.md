@@ -17,6 +17,7 @@ Cần cú pháp ngắn cho plugin và view, mà không tạo một đường th�
    |---|---|---|
    | `vani_setting` | `(string $namespace, string $key, mixed $default = null): mixed` | `Tenancy\Contracts\Settings::get`. Plugin dùng plugin id làm namespace (như hiện nay) — không có helper riêng cho cấu hình plugin |
    | `vani_money` | `(int $amount): string` | `Shared\Support\MoneyFormatter::formatAmount` với tiền tệ của cửa hàng |
+   | `vani_phone` | `(?string $phone): string` | `Shared\Support\Phones::parse(…)->national()` — số lưu E.164 → dạng trong nước theo luật thị trường (VN: 0912345678); không đọc được thì giữ nguyên, null → "" (0.5.217) |
    | `vani_locale` | `(): string` | `CurrentContext::locale()`, rơi về `StoreLocale` |
    | `vani_customer` | `(): ?CustomerData` | Actor khách trong `CurrentContext` → `Customers` (DTO, không trả model) |
    | `vani_staff` | `(): ?Actor` | Actor nhân viên trong `CurrentContext` |

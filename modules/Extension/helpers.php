@@ -11,6 +11,7 @@ use Modules\Shared\Context\ActorType;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\MoneyFormatter;
+use Modules\Shared\Support\Phones;
 use Modules\Tenancy\Contracts\Settings;
 
 /*
@@ -106,6 +107,17 @@ if (! function_exists('vani_money')) {
     function vani_money(int $amount): string
     {
         return app(MoneyFormatter::class)->formatAmount($amount, (string) config('vanishop.currency'));
+    }
+}
+
+if (! function_exists('vani_phone')) {
+    /**
+     * Số điện thoại để hiển thị / điền sẵn vào ô nhập: dạng trong nước theo luật thị trường của cửa hàng
+     * (`vani_phone('+84912345678')` → "0912345678"). Chuỗi không đọc được là số điện thoại thì giữ nguyên; null → "".
+     */
+    function vani_phone(?string $phone): string
+    {
+        return $phone === null || $phone === '' ? '' : (Phones::parse($phone)?->national() ?? $phone);
     }
 }
 

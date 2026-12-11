@@ -6,6 +6,16 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.217 — 2026-12-11 · Extension API 1.102.0
+
+Số điện thoại của khách hiện dạng trong nước (0912345678) thay cho E.164 (+84912345678) ở storefront. Không phá vỡ. Dữ liệu lưu không đổi (E.164).
+
+- Helper mới `vani_phone(?string $phone): string` ([ADR-037](../19-adr/ADR-037-vani-helpers.md)): số lưu E.164 → dạng trong nước theo `PhoneNumberPolicy` của cửa hàng; chuỗi không đọc được giữ nguyên, null → "".
+- Theme `vani-base`: tài khoản (dòng dưới tên), hồ sơ, sổ địa chỉ, ô số điện thoại khi sửa địa chỉ, trang nhập mã OTP đăng ký dùng `vani_phone`.
+- `Storefront\View\CheckoutForm`: điền sẵn SĐT ở checkout (từ hồ sơ và sổ địa chỉ, cả ô chọn địa chỉ đã lưu) theo dạng trong nước. Gửi đi vẫn được chuẩn hoá về E.164 như trước.
+
+**Plugin cần cập nhật:** không. Theme con / plugin in số điện thoại của khách nên dùng `vani_phone()`.
+
 ## 0.5.216 — 2026-12-11 · Extension API 1.101.0
 
 Sửa lỗi trang giỏ: bấm ô chọn dòng / "Chọn tất cả" báo "Line ids (dòng 1) phải là số nguyên." Không phá vỡ. Extension API không đổi.

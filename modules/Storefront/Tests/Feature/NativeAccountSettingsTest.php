@@ -94,6 +94,20 @@ it('sổ địa chỉ: thêm theo danh mục (tên chuẩn), mã sai bị từ c
     expect(CustomerAddress::query()->whereKey($office->id)->exists())->toBeFalse()->and($home->fresh()->is_default)->toBeTrue();
 });
 
+it('số điện thoại hiện dạng trong nước (0912345678) ở hồ sơ, sổ địa chỉ và form sửa địa chỉ; lưu lại vẫn là cùng số', function () {
+    $customer = ($this->signIn)();
+    $this->post('/tai-khoan/dia-chi', ($this->address)(['phone' => '0987 654 321']))->assertRedirect('/tai-khoan/dia-chi');
+    $address = $customer->addresses()->sole();
+    expect($address->phone)->toBe('+84987654321');
+
+    $this->get('/tai-khoan/ho-so')->assertOk()->assertSee('0912345678')->assertDontSee('+84912345678');
+    $this->get('/tai-khoan/dia-chi')->assertOk()->assertSee('Nguyễn Thị Lan · 0987654321')->assertDontSee('+84987654321');
+    $this->get("/tai-khoan/dia-chi/{$address->id}/sua")->assertOk()->assertSee('value="0987654321"', false);
+
+    $this->put("/tai-khoan/dia-chi/{$address->id}", ($this->address)(['phone' => '0987654321']))->assertRedirect('/tai-khoan/dia-chi');
+    expect($address->refresh()->phone)->toBe('+84987654321');
+});
+
 it('không sửa/xoá được địa chỉ của khách khác', function () {
     $other = Customer::query()->create(['public_id' => (string) Str::ulid(), 'phone' => '+84987654321', 'status' => 'active']);
     $foreign = CustomerAddress::query()->create([
