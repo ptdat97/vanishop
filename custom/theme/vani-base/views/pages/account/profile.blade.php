@@ -11,19 +11,14 @@
             <form action="{{ vani_route('storefront.account.profile.update') }}" method="post" class="space-y-3">
                 @csrf
                 @method('PUT')
-                <div>
-                    <label class="block text-sm">{{ __('theme::common.phone_number') }}</label>
+                <x-theme::field :label="__('theme::common.phone_number')">
                     <p class="mt-1 text-slate-600">{{ vani_phone($customer->phone) ?: '—' }}</p>
-                </div>
-                <div>
-                    <label for="full_name" class="block text-sm">{{ __('theme::common.full_name') }}</label>
-                    <input id="full_name" name="full_name" type="text" autocomplete="name" required value="{{ old('full_name', $customer->fullName) }}" class="vani-input mt-1">
-                    @error('full_name')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
-                </div>
-                <div>
-                    <label for="email" class="block text-sm">Email</label>
-                    <input id="email" name="email" type="email" autocomplete="email" value="{{ old('email', $customer->email) }}" class="vani-input mt-1">
-                    @error('email')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
+                </x-theme::field>
+                <x-theme::field for="full_name" :label="__('theme::common.full_name')">
+                    <x-theme::input id="full_name" name="full_name" type="text" autocomplete="name" required value="{{ old('full_name', $customer->fullName) }}" />
+                </x-theme::field>
+                <x-theme::field for="email" label="Email">
+                    <x-theme::input id="email" name="email" type="email" autocomplete="email" value="{{ old('email', $customer->email) }}" />
                     @if ($customer->email && ! $customer->emailVerified)
                         {{-- Nút gửi lại thuộc form riêng (không lồng form) — thuộc tính `form`. --}}
                         <p class="mt-1 text-sm text-amber-700" data-email-unverified>
@@ -31,23 +26,19 @@
                             <button type="submit" form="resend-email-verification" class="underline">{{ __('theme::account.resend_verification_link') }}</button>
                         </p>
                     @endif
-                </div>
+                </x-theme::field>
                 <div class="grid gap-3 sm:grid-cols-2">
-                    <div>
-                        <label for="birth_date" class="block text-sm">{{ __('theme::account.date_birth') }}</label>
-                        <input id="birth_date" name="birth_date" type="date" autocomplete="bday" value="{{ old('birth_date', $customer->birthDate) }}" class="vani-input mt-1">
-                        @error('birth_date')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
-                    </div>
-                    <div>
-                        <label for="gender" class="block text-sm">{{ __('theme::account.gender') }}</label>
-                        <select id="gender" name="gender" class="vani-input mt-1">
+                    <x-theme::field for="birth_date" :label="__('theme::account.date_birth')">
+                        <x-theme::input id="birth_date" name="birth_date" type="date" autocomplete="bday" value="{{ old('birth_date', $customer->birthDate) }}" />
+                    </x-theme::field>
+                    <x-theme::field for="gender" :label="__('theme::account.gender')">
+                        <x-theme::select id="gender" name="gender">
                             <option value="">—</option>
                             @foreach (['female' => __('theme::account.female'), 'male' => 'Nam', 'other' => __('theme::account.other')] as $value => $label)
                                 <option value="{{ $value }}" @selected(old('gender', $customer->gender) === $value)>{{ $label }}</option>
                             @endforeach
-                        </select>
-                        @error('gender')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
-                    </div>
+                        </x-theme::select>
+                    </x-theme::field>
                 </div>
                 <x-theme::button type="submit">{{ __('theme::account.save_profile') }}</x-theme::button>
             </form>
@@ -61,22 +52,17 @@
                 @csrf
                 @method('PUT')
                 @if ($customer->hasPassword)
-                    <div>
-                        <label for="current_password" class="block text-sm">{{ __('theme::account.current_password') }}</label>
-                        <input id="current_password" name="current_password" type="password" autocomplete="current-password" required class="vani-input mt-1">
-                        @error('current_password')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
-                    </div>
+                    <x-theme::field for="current_password" :label="__('theme::account.current_password')">
+                        <x-theme::input id="current_password" name="current_password" type="password" autocomplete="current-password" required />
+                    </x-theme::field>
                 @endif
-                <div>
-                    <label for="password" class="block text-sm">{{ __('theme::account.new_password_at_least_8') }}</label>
-                    <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required class="vani-input mt-1">
-                    @error('password')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
-                </div>
-                <div>
-                    <label for="password_confirmation" class="block text-sm">{{ __('theme::account.confirm_new_password') }}</label>
-                    <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" required class="vani-input mt-1">
-                </div>
-                <button type="submit" class="rounded-[var(--radius-theme)] border border-primary px-4 py-2">{{ $customer->hasPassword ? __('theme::account.change_password') : __('theme::account.set_password') }}</button>
+                <x-theme::field for="password" :label="__('theme::account.new_password_at_least_8')">
+                    <x-theme::input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required />
+                </x-theme::field>
+                <x-theme::field for="password_confirmation" :label="__('theme::account.confirm_new_password')">
+                    <x-theme::input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" required />
+                </x-theme::field>
+                <x-theme::button type="submit" variant="outline">{{ $customer->hasPassword ? __('theme::account.change_password') : __('theme::account.set_password') }}</x-theme::button>
             </form>
 
             <h2 class="mb-1 mt-10 text-lg font-semibold">{{ __('theme::account.marketing_title') }}</h2>
@@ -85,12 +71,9 @@
                 @method('PUT')
                 <input type="hidden" name="channel" value="email">
                 <input type="hidden" name="purpose" value="marketing">
-                <label class="flex items-start gap-2 text-sm">
-                    <input type="hidden" name="granted" value="0">
-                    <input type="checkbox" name="granted" value="1" @checked($marketingEmail ?? false) class="mt-0.5">
-                    <span>{{ __('theme::account.marketing_email_label') }}</span>
-                </label>
-                <button type="submit" class="rounded-[var(--radius-theme)] border border-primary px-4 py-2">{{ __('theme::account.save_preferences') }}</button>
+                <input type="hidden" name="granted" value="0">
+                <x-theme::checkbox name="granted" value="1" :checked="$marketingEmail ?? false">{{ __('theme::account.marketing_email_label') }}</x-theme::checkbox>
+                <x-theme::button type="submit" variant="outline">{{ __('theme::account.save_preferences') }}</x-theme::button>
             </form>
 
             <h2 class="mb-1 mt-10 text-lg font-semibold">{{ __('theme::account.delete_account') }}</h2>

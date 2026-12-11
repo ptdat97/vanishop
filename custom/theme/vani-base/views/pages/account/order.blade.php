@@ -18,24 +18,18 @@
             @if ($order['can_cancel'])
                 <form action="{{ vani_route('storefront.account.order.cancel', $order['id']) }}" method="post" class="mt-8 grid max-w-lg gap-3">
                     @csrf
-                    <div>
-                        <label for="reason_code" class="block text-sm">{{ __('theme::account.cancellation_reason') }}</label>
-                        <select id="reason_code" name="reason_code" required @error('reason_code') aria-invalid="true" aria-describedby="reason-code-error" @enderror
-                                class="mt-1 min-h-11 w-full rounded border border-slate-300 px-3 text-base">
+                    <x-theme::field for="reason_code" :label="__('theme::account.cancellation_reason')">
+                        <x-theme::select id="reason_code" name="reason_code" required>
                             <option value="">{{ __('theme::account.choose_cancellation_reason') }}</option>
                             @foreach ($cancellationReasons as $code => $label)
                                 <option value="{{ $code }}" @selected(old('reason_code') === $code)>{{ $label }}</option>
                             @endforeach
-                        </select>
-                        @error('reason_code')<p id="reason-code-error" class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
-                    </div>
-                    <div>
-                        <label for="reason" class="block text-sm">{{ __('theme::account.cancellation_note') }}</label>
-                        <textarea id="reason" name="reason" rows="2" maxlength="255" @error('reason') aria-invalid="true" aria-describedby="reason-error" @enderror
-                                  class="vani-input mt-1 text-base">{{ old('reason') }}</textarea>
-                        @error('reason')<p id="reason-error" class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
-                    </div>
-                    <button type="submit" class="min-h-11 justify-self-start rounded border border-red-300 px-4 py-2 text-sm text-red-700">{{ __('theme::account.cancel_order') }}</button>
+                        </x-theme::select>
+                    </x-theme::field>
+                    <x-theme::field for="reason" :label="__('theme::account.cancellation_note')">
+                        <x-theme::textarea id="reason" name="reason" rows="2" maxlength="255">{{ old('reason') }}</x-theme::textarea>
+                    </x-theme::field>
+                    <x-theme::button type="submit" variant="danger" class="justify-self-start">{{ __('theme::account.cancel_order') }}</x-theme::button>
                 </form>
             @endif
         </section>

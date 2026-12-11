@@ -11,11 +11,9 @@
         </p>
         <form action="{{ vani_route('storefront.account.register.otp.verify') }}" method="post" class="space-y-3">
             @csrf
-            <div>
-                <label for="code" class="block text-sm">{{ __('theme::account.register_otp_code') }}</label>
-                <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" required maxlength="10" class="vani-input mt-1 tracking-widest">
-                @error('code')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
-            </div>
+            <x-theme::field for="code" :label="__('theme::account.register_otp_code')">
+                <x-theme::input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" required maxlength="10" class="tracking-widest" />
+            </x-theme::field>
             <x-theme::button type="submit" block>{{ __('theme::account.register_otp_submit') }}</x-theme::button>
         </form>
         <p class="mt-4 text-center text-sm"><a href="{{ vani_route('storefront.account.register') }}" class="underline">{{ __('theme::account.register_otp_restart') }}</a></p>

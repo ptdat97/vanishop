@@ -9,11 +9,9 @@
         <p class="mb-6 text-sm text-slate-600">{{ __('theme::account.forgot_password_intro') }}</p>
         <form action="{{ vani_route('storefront.account.password.email') }}" method="post" class="space-y-3">
             @csrf
-            <div>
-                <label for="email" class="block text-sm">Email</label>
-                <input id="email" name="email" type="email" autocomplete="email" value="{{ old('email') }}" required class="vani-input mt-1">
-                @error('email')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
-            </div>
+            <x-theme::field for="email" label="Email">
+                <x-theme::input id="email" name="email" type="email" autocomplete="email" value="{{ old('email') }}" required />
+            </x-theme::field>
             <x-theme::button type="submit" block>{{ __('theme::account.send_reset_link') }}</x-theme::button>
         </form>
         <p class="mt-4 text-center text-sm"><a href="{{ vani_route('storefront.account.login') }}" class="underline">{{ __('theme::account.back_sign') }}</a></p>

@@ -11,5 +11,5 @@
         <p class="text-sm text-red-600">{{ __('theme::checkout.no_payment_method') }}</p>
     @endforelse
     </div>
-    @error('payment_method')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
+    <x-theme::error name="payment_method" id="payment_method-error" />
 </fieldset>

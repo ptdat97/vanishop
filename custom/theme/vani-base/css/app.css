@@ -1053,7 +1053,7 @@ html:has(.vani-modal[open]) {
     }
 
     .vani-checkout-input {
-        @apply w-full rounded-md border border-border bg-white px-3 py-2.5 placeholder:text-slate-400;
+        @apply w-full scroll-mt-28 rounded-md border border-border bg-white px-3 py-2.5 placeholder:text-slate-400;
     }
 
     .vani-checkout-input:focus {
@@ -1086,12 +1086,14 @@ html:has(.vani-modal[open]) {
      *  - vani-button: nút đặc gọn chữ thường (form tài khoản, tra cứu đơn, đổi trả, áp mã).
      *  - vani-button-outline: nút viền (mở / áp bộ lọc).
      *  - vani-button-secondary: nút phụ viền màu chính, chữ hoa (Mua ngay cạnh Thêm vào giỏ).
+     *  - vani-button-danger: nút đặc đỏ cho thao tác không hoàn tác (xoá tài khoản, huỷ đơn).
      * Cỡ: vani-button-sm (nút phụ trong dòng), vani-button-lg (nút chốt checkout/giỏ). Theme dùng component
      * `<x-theme::button variant size>`; plugin dùng lớp trực tiếp. Utility thêm sau lớp vẫn thắng lớp components.
      */
     .vani-button,
     .vani-button-outline,
     .vani-button-secondary,
+    .vani-button-danger,
     .vani-button-primary {
         @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-theme)] text-center font-medium;
     }
@@ -1103,6 +1105,10 @@ html:has(.vani-modal[open]) {
 
     .vani-button {
         @apply px-4 py-2;
+    }
+
+    .vani-button-danger {
+        @apply bg-red-600 px-4 py-2 text-white hover:bg-red-700;
     }
 
     .vani-button-outline {
@@ -1136,6 +1142,27 @@ html:has(.vani-modal[open]) {
         @apply w-full rounded border border-slate-300 px-3 py-2;
     }
 
+    /* Trường form (<x-theme::field>): nhãn, gợi ý, lỗi. Nhãn checkout chữ hoa nhỏ. Ô có lỗi viền đỏ. */
+    .vani-field-label {
+        @apply block text-sm;
+    }
+
+    .vani-field-label-checkout {
+        @apply block text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-slate-500;
+    }
+
+    .vani-field-hint {
+        @apply mt-1 text-xs text-slate-500;
+    }
+
+    .vani-field-error {
+        @apply mt-1 text-sm text-red-600;
+    }
+
+    :is(.vani-input, .vani-checkout-input)[aria-invalid="true"] {
+        @apply border-red-600;
+    }
+
     /* <summary> dạng hàng (tiêu đề + mũi tên [data-chevron] xoay khi mở), không marker mặc định: nhóm bộ lọc, tóm tắt checkout. */
     .vani-summary {
         @apply flex cursor-pointer items-center justify-between gap-3;
@@ -1153,7 +1180,7 @@ html:has(.vani-modal[open]) {
         background-color: color-mix(in srgb, var(--color-primary), white 12%);
     }
 
-    :is(.vani-button, .vani-button-primary, .vani-button-outline, .vani-button-secondary):is(:disabled, [aria-disabled="true"]) {
+    :is(.vani-button, .vani-button-primary, .vani-button-outline, .vani-button-secondary, .vani-button-danger):is(:disabled, [aria-disabled="true"]) {
         cursor: not-allowed;
         opacity: 0.5;
     }

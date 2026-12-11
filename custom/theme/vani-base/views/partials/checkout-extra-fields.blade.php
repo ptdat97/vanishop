@@ -8,30 +8,30 @@
                 $id = $key;
                 $value = $values[$key] ?? '';
             @endphp
-            <div>
-                @if ($field['type'] === 'bool')
-                    <label class="flex items-start gap-2 text-sm">
-                        <input id="{{ $id }}" type="checkbox" name="{{ $name }}" value="1" @checked(! empty($value)) class="mt-0.5">
-                        <span>{{ $field['label'] }}</span>
-                    </label>
-                @else
-                    <label for="{{ $id }}" class="vani-overline">{{ $field['label'] }}@if ($field['required']) <span aria-hidden="true">*</span>@endif</label>
+            @if ($field['type'] === 'bool')
+                <x-theme::field :for="$id" :hint="$field['help']" variant="checkout">
+                    <x-theme::checkbox :id="$id" :name="$name" value="1" :checked="! empty($value)" :aria-describedby="$field['help'] ? $id.'-hint' : null">{{ $field['label'] }}</x-theme::checkbox>
+                </x-theme::field>
+            @else
+                <x-theme::field :for="$id" :label="$field['label']" :hint="$field['help']" :required="$field['required']" variant="checkout">
                     @if ($field['type'] === 'text')
-                        <textarea id="{{ $id }}" name="{{ $name }}" rows="2" maxlength="{{ $field['max'] }}" @required($field['required']) @error($key) aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror class="vani-input mt-1">{{ $value }}</textarea>
+                        <x-theme::textarea :id="$id" :name="$name" rows="2" :maxlength="$field['max']" :required="$field['required']">{{ $value }}</x-theme::textarea>
                     @elseif ($field['type'] === 'select')
-                        <select id="{{ $id }}" name="{{ $name }}" @required($field['required']) @error($key) aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror class="vani-input mt-1">
+                        <x-theme::select :id="$id" :name="$name" :required="$field['required']">
                             <option value=""></option>
                             @foreach ($field['options'] as $option)
                                 <option value="{{ $option['value'] }}" @selected((string) $value === $option['value'])>{{ $option['label'] }}</option>
                             @endforeach
-                        </select>
+                        </x-theme::select>
                     @else
-                        <input id="{{ $id }}" name="{{ $name }}" type="{{ ['int' => 'number', 'date' => 'date'][$field['type']] ?? 'text' }}" value="{{ $value }}" @if ($field['type'] === 'int') inputmode="numeric" @isset($field['min']) min="{{ $field['min'] }}" @endisset @isset($field['max']) max="{{ $field['max'] }}" @endisset @elseif ($field['max']) maxlength="{{ $field['max'] }}" @endif @required($field['required']) @error($key) aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror class="vani-input mt-1">
+                        <x-theme::input :id="$id" :name="$name" :type="['int' => 'number', 'date' => 'date'][$field['type']] ?? 'text'" :value="$value"
+                            :inputmode="$field['type'] === 'int' ? 'numeric' : null"
+                            :min="$field['type'] === 'int' ? ($field['min'] ?? null) : null"
+                            :max="$field['type'] === 'int' ? ($field['max'] ?? null) : null"
+                            :maxlength="$field['type'] !== 'int' ? ($field['max'] ?: null) : null" />
                     @endif
-                @endif
-                @if ($field['help'])<p class="mt-1 text-xs text-slate-500">{{ $field['help'] }}</p>@endif
-                @error($key)<p id="{{ $id }}-error" class="text-sm text-red-600">{{ $message }}</p>@enderror
-            </div>
+                </x-theme::field>
+            @endif
         @endforeach
     </fieldset>
 @endif

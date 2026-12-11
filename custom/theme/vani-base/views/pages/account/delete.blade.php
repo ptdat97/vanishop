@@ -25,17 +25,15 @@
                 </div>
             @elseif (! $customer->hasPassword)
                 {{-- Tài khoản chưa có mật khẩu (OTP/mạng xã hội): xác nhận bằng mã một lần gửi qua email hoặc SMS. --}}
-                @error('business')<p role="alert" class="mb-3 text-sm text-red-600">{{ $message }}</p>@enderror
+                <x-theme::error name="business" class="mb-3" />
                 @if ($codeSent)
                     <form action="{{ vani_route('storefront.account.delete.confirm') }}" method="post" class="space-y-3" data-deletion-code-form>
                         @csrf
-                        <div>
-                            <label for="code" class="block text-sm">{{ __('theme::account.enter_deletion_code') }}</label>
-                            <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required class="vani-input mt-1">
-                            @error('code')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
-                        </div>
+                        <x-theme::field for="code" :label="__('theme::account.enter_deletion_code')">
+                            <x-theme::input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required />
+                        </x-theme::field>
                         <div class="flex flex-wrap items-center gap-3">
-                            <button type="submit" class="rounded-[var(--radius-theme)] bg-red-600 px-4 py-2 font-medium text-white">{{ __('theme::account.permanently_delete_my_account') }}</button>
+                            <x-theme::button type="submit" variant="danger">{{ __('theme::account.permanently_delete_my_account') }}</x-theme::button>
                             <a href="{{ vani_route('storefront.account.profile') }}" class="text-sm underline">{{ __('theme::account.no_keep_my_account') }}</a>
                         </div>
                     </form>
@@ -43,19 +41,21 @@
                 <form action="{{ vani_route('storefront.account.delete.code') }}" method="post" class="{{ $codeSent ? 'mt-4' : '' }}">
                     @csrf
                     @unless ($codeSent)<p class="mb-3 text-sm">{{ __('theme::account.deletion_code_intro') }}</p>@endunless
-                    <button type="submit" class="{{ $codeSent ? 'text-sm underline' : 'rounded-[var(--radius-theme)] border border-slate-300 px-4 py-2 text-sm font-medium' }}">{{ $codeSent ? __('theme::account.resend_deletion_code') : __('theme::account.send_deletion_code') }}</button>
+                    @if ($codeSent)
+                        <button type="submit" class="text-sm underline">{{ __('theme::account.resend_deletion_code') }}</button>
+                    @else
+                        <x-theme::button type="submit" variant="outline">{{ __('theme::account.send_deletion_code') }}</x-theme::button>
+                    @endif
                 </form>
             @else
                 <form action="{{ vani_route('storefront.account.delete.confirm') }}" method="post" class="space-y-3">
                     @csrf
-                    @error('business')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
-                    <div>
-                        <label for="password" class="block text-sm">{{ __('theme::account.enter_password_confirm') }}</label>
-                        <input id="password" name="password" type="password" autocomplete="current-password" required class="vani-input mt-1">
-                        @error('password')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
-                    </div>
+                    <x-theme::error name="business" />
+                    <x-theme::field for="password" :label="__('theme::account.enter_password_confirm')">
+                        <x-theme::input id="password" name="password" type="password" autocomplete="current-password" required />
+                    </x-theme::field>
                     <div class="flex flex-wrap items-center gap-3">
-                        <button type="submit" class="rounded-[var(--radius-theme)] bg-red-600 px-4 py-2 font-medium text-white">{{ __('theme::account.permanently_delete_my_account') }}</button>
+                        <x-theme::button type="submit" variant="danger">{{ __('theme::account.permanently_delete_my_account') }}</x-theme::button>
                         <a href="{{ vani_route('storefront.account.profile') }}" class="text-sm underline">{{ __('theme::account.no_keep_my_account') }}</a>
                     </div>
                 </form>

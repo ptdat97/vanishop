@@ -4,7 +4,7 @@
       <x-theme::button variant="primary" size="lg" block>Đặt hàng</x-theme::button>
       <x-theme::button variant="outline" :href="$url">Xem tất cả</x-theme::button>
     variant: default (nút đặc gọn) | primary (nút chính chữ hoa) | secondary (viền màu chính, đi cạnh nút chính) |
-    outline (nút viền) | link (link chữ có gạch chân).
+    outline (nút viền) | danger (nút đỏ, thao tác không hoàn tác) | link (link chữ có gạch chân).
     size: md (mặc định) | sm | lg. block: rộng hết khung. href → thẻ <a>, không có → <button> (type mặc định "button").
     Thuộc tính khác (data-*, name, value, disabled, class bổ sung…) đi thẳng vào thẻ.
 --}}
@@ -15,6 +15,7 @@
             'primary' => 'vani-button-primary',
             'outline' => 'vani-button-outline',
             'secondary' => 'vani-button-secondary',
+            'danger' => 'vani-button-danger',
             'link' => 'vani-text-link',
             default => 'vani-button',
         },

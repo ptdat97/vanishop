@@ -10,5 +10,5 @@
         <p class="text-sm text-red-600">{{ __('theme::checkout.no_delivery_method') }}</p>
     @endforelse
     </div>
-    @error('shipping_method')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
+    <x-theme::error name="shipping_method" id="shipping_method-error" />
 </fieldset>

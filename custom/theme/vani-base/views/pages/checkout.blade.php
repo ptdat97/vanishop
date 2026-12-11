@@ -12,9 +12,6 @@
         // Kiểu dùng chung — flat luxury: nét mảnh, góc theo --radius-theme, nhãn in hoa giãn chữ, nhiều khoảng trắng.
         $groupClass = 'vani-checkout-group grid min-w-0 gap-x-4 gap-y-5 sm:grid-cols-2';
         $legendClass = 'vani-checkout-heading mb-6 text-[0.8125rem] font-semibold uppercase tracking-[0.18em] text-slate-900';
-        $labelClass = 'vani-overline block text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-slate-500';
-        $inputClass = 'vani-checkout-input mt-2 w-full scroll-mt-28 aria-[invalid=true]:border-red-600';
-        $errorClass = 'mt-1.5 text-xs text-red-600';
     @endphp
     {{--
         Bố cục checkout một trang kiểu Shopify (0.5.173): cột trái là form trên nền trắng, nội dung dồn về phía giữa màn hình;
@@ -63,13 +60,14 @@
                     @if (count($form['saved_addresses']) > 1)
                         {{-- app.js hiện ô này và điền các ô theo địa chỉ chọn; form đã điền sẵn địa chỉ mặc định. --}}
                         <div hidden class="sm:col-span-2" data-checkout-saved-address-wrap>
-                            <label for="checkout-saved-address" class="{{ $labelClass }}">{{ __('theme::checkout.saved_address') }}</label>
-                            <select id="checkout-saved-address" class="{{ $inputClass }}" data-checkout-saved-address>
-                                <option value="">{{ __('theme::checkout.choose_saved_address') }}</option>
-                                @foreach ($form['saved_addresses'] as $address)
-                                    <option value="{{ $address['id'] }}" data-fields="{{ json_encode($address['fields'], JSON_UNESCAPED_UNICODE) }}">{{ $address['label'] }}</option>
-                                @endforeach
-                            </select>
+                            <x-theme::field for="checkout-saved-address" :label="__('theme::checkout.saved_address')" variant="checkout">
+                                <x-theme::select id="checkout-saved-address" data-checkout-saved-address>
+                                    <option value="">{{ __('theme::checkout.choose_saved_address') }}</option>
+                                    @foreach ($form['saved_addresses'] as $address)
+                                        <option value="{{ $address['id'] }}" data-fields="{{ json_encode($address['fields'], JSON_UNESCAPED_UNICODE) }}">{{ $address['label'] }}</option>
+                                    @endforeach
+                                </x-theme::select>
+                            </x-theme::field>
                         </div>
                     @endif
                     @foreach ([
@@ -77,11 +75,9 @@
                         ['contact.phone', 'contact[phone]', __('theme::common.phone_number'), 'tel', 'tel', 'tel', ''],
                         ['contact.email', 'contact[email]', __('theme::checkout.email_optional'), 'email', 'email', 'email', 'sm:col-span-2'],
                     ] as [$key, $name, $label, $type, $autocomplete, $inputmode, $span])
-                        <div class="min-w-0 {{ $span }}">
-                            <label for="{{ $key }}" class="{{ $labelClass }}">{{ $label }}</label>
-                            <input id="{{ $key }}" name="{{ $name }}" type="{{ $type }}" autocomplete="{{ $autocomplete }}" inputmode="{{ $inputmode }}" value="{{ $values[$key] ?? '' }}" @error($key) aria-invalid="true" aria-describedby="{{ $key }}-error" @enderror class="{{ $inputClass }}">
-                            @error($key)<p id="{{ $key }}-error" class="{{ $errorClass }}">{{ $message }}</p>@enderror
-                        </div>
+                        <x-theme::field :for="$key" :label="$label" variant="checkout" @class(['min-w-0', $span])>
+                            <x-theme::input :id="$key" :name="$name" :type="$type" :autocomplete="$autocomplete" :inputmode="$inputmode" :value="$values[$key] ?? ''" />
+                        </x-theme::field>
                     @endforeach
                     <label class="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-slate-600 sm:col-span-2" data-checkout-marketing>
                         <input type="checkbox" name="marketing_email" value="1" @checked(! empty($values['marketing_email'])) class="mt-1 size-4 shrink-0 rounded-none accent-slate-900">
@@ -94,45 +90,37 @@
                 <fieldset class="{{ $groupClass }}">
                     <legend class="{{ $legendClass }}">{{ __('theme::common.delivery_address') }}</legend>
                     @if ($provinces !== null)
-                        <div class="min-w-0">
-                            <label for="province_code" class="{{ $labelClass }}">{{ __('theme::common.province_city') }}</label>
-                            <select id="province_code" name="shipping_address[province_code]" autocomplete="address-level1" @error('shipping_address.province_code') aria-invalid="true" aria-describedby="province_code-error" @enderror data-province-select data-wards-url="{{ url('/api/storefront/v1/address/provinces') }}" class="{{ $inputClass }}">
+                        <x-theme::field for="province_code" error="shipping_address.province_code" :label="__('theme::common.province_city')" variant="checkout" class="min-w-0">
+                            <x-theme::select id="province_code" name="shipping_address[province_code]" autocomplete="address-level1" data-province-select data-wards-url="{{ url('/api/storefront/v1/address/provinces') }}">
                                 <option value="">{{ __('theme::common.select_province') }}</option>
                                 @foreach ($provinces as $province)
                                     <option value="{{ $province['code'] }}" @selected(($values['shipping_address.province_code'] ?? '') === $province['code'])>{{ $province['name'] }}</option>
                                 @endforeach
-                            </select>
-                            @error('shipping_address.province_code')<p id="province_code-error" class="{{ $errorClass }}">{{ $message }}</p>@enderror
-                        </div>
-                        <div class="min-w-0">
-                            <label for="ward_code" class="{{ $labelClass }}">{{ __('theme::common.ward') }}</label>
+                            </x-theme::select>
+                        </x-theme::field>
+                        <x-theme::field for="ward_code" error="shipping_address.ward_code" :label="__('theme::common.ward')" variant="checkout" class="min-w-0">
                             {{-- Lọc danh sách phường/xã gõ không dấu (app.js hiện ô khi danh sách dài). --}}
-                            <input type="search" hidden placeholder="{{ __('theme::common.search_ward_hint') }}" aria-label="{{ __('theme::common.search_ward') }}" aria-controls="ward_code" autocomplete="off" class="{{ $inputClass }}" data-ward-filter>
-                            <select id="ward_code" name="shipping_address[ward_code]" autocomplete="address-level2" @error('shipping_address.ward_code') aria-invalid="true" aria-describedby="ward_code-error" @enderror data-ward-select class="{{ $inputClass }}">
+                            <input type="search" hidden placeholder="{{ __('theme::common.search_ward_hint') }}" aria-label="{{ __('theme::common.search_ward') }}" aria-controls="ward_code" autocomplete="off" class="vani-checkout-input mt-2" data-ward-filter>
+                            <x-theme::select id="ward_code" name="shipping_address[ward_code]" autocomplete="address-level2" data-ward-select>
                                 <option value="">{{ $wards === [] ? __('theme::common.select_province_first') : __('theme::common.select_ward') }}</option>
                                 @foreach ($wards as $ward)
                                     <option value="{{ $ward['code'] }}" @selected(($values['shipping_address.ward_code'] ?? '') === $ward['code'])>{{ $ward['name'] }}</option>
                                 @endforeach
-                            </select>
+                            </x-theme::select>
                             <button type="button" hidden data-ward-retry class="vani-text-link mt-2 text-xs uppercase tracking-[0.14em]">{{ __('theme::checkout.retry_wards') }}</button>
-                            @error('shipping_address.ward_code')<p id="ward_code-error" class="{{ $errorClass }}">{{ $message }}</p>@enderror
-                        </div>
-                        <div class="min-w-0 sm:col-span-2">
-                            <label for="shipping_address.street_line" class="{{ $labelClass }}">{{ __('theme::common.street_address') }}</label>
-                            <input id="shipping_address.street_line" name="shipping_address[street_line]" type="text" autocomplete="address-line1" value="{{ $values['shipping_address.street_line'] ?? '' }}" @error('shipping_address.street_line') aria-invalid="true" aria-describedby="shipping_address.street_line-error" @enderror class="{{ $inputClass }}">
-                            @error('shipping_address.street_line')<p id="shipping_address.street_line-error" class="{{ $errorClass }}">{{ $message }}</p>@enderror
-                        </div>
+                        </x-theme::field>
+                        <x-theme::field for="shipping_address.street_line" :label="__('theme::common.street_address')" variant="checkout" class="min-w-0 sm:col-span-2">
+                            <x-theme::input id="shipping_address.street_line" name="shipping_address[street_line]" autocomplete="address-line1" :value="$values['shipping_address.street_line'] ?? ''" />
+                        </x-theme::field>
                     @else
                         @foreach ([
                             ['shipping_address.province_name', 'shipping_address[province_name]', __('theme::common.province_city'), 'address-level1', ''],
                             ['shipping_address.ward_name', 'shipping_address[ward_name]', __('theme::common.ward'), 'address-level2', ''],
                             ['shipping_address.street_line', 'shipping_address[street_line]', __('theme::common.street_address'), 'address-line1', 'sm:col-span-2'],
                         ] as [$key, $name, $label, $autocomplete, $span])
-                            <div class="min-w-0 {{ $span }}">
-                                <label for="{{ $key }}" class="{{ $labelClass }}">{{ $label }}</label>
-                                <input id="{{ $key }}" name="{{ $name }}" type="text" autocomplete="{{ $autocomplete }}" value="{{ $values[$key] ?? '' }}" @error($key) aria-invalid="true" aria-describedby="{{ $key }}-error" @enderror class="{{ $inputClass }}">
-                                @error($key)<p id="{{ $key }}-error" class="{{ $errorClass }}">{{ $message }}</p>@enderror
-                            </div>
+                            <x-theme::field :for="$key" :label="$label" variant="checkout" @class(['min-w-0', $span])>
+                                <x-theme::input :id="$key" :name="$name" :autocomplete="$autocomplete" :value="$values[$key] ?? ''" />
+                            </x-theme::field>
                         @endforeach
                     @endif
                 </fieldset>
@@ -146,10 +134,9 @@
                 <x-vani::hook-slot name="vani.storefront.checkout.payment_after" :args="[$quote]" />
 
                 {{-- Ghi chú --}}
-                <div>
-                    <label for="note" class="{{ $labelClass }}">{{ __('theme::checkout.note') }}</label>
-                    <textarea id="note" name="note" rows="2" class="{{ $inputClass }} resize-y">{{ $values['note'] ?? '' }}</textarea>
-                </div>
+                <x-theme::field for="note" :label="__('theme::checkout.note')" variant="checkout">
+                    <x-theme::textarea id="note" name="note" rows="2" class="resize-y">{{ $values['note'] ?? '' }}</x-theme::textarea>
+                </x-theme::field>
 
                 {{-- Desktop: quay lại giỏ + đặt hàng (điện thoại dùng thanh đáy) --}}
                 <div class="hidden flex-col-reverse items-center gap-5 border-t border-border pt-8 lg:flex lg:flex-row lg:justify-between">

@@ -20,35 +20,23 @@
         @else
             <form action="{{ vani_route('storefront.account.register.store') }}" method="post" class="space-y-3">
                 @csrf
-                @error('business')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
-                <div>
-                    <label for="full_name" class="block text-sm">{{ __('theme::common.full_name') }}</label>
-                    <input id="full_name" name="full_name" type="text" autocomplete="name" value="{{ old('full_name') }}" required maxlength="120" class="vani-input mt-1">
-                    @error('full_name')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
-                </div>
-                <div>
-                    <label for="email" class="block text-sm">Email</label>
-                    <input id="email" name="email" type="email" autocomplete="email" value="{{ old('email') }}" required class="vani-input mt-1">
-                    @error('email')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
-                </div>
-                <div>
-                    <label for="phone" class="block text-sm">{{ __('theme::common.phone_number') }}</label>
-                    <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" value="{{ old('phone') }}" required maxlength="20" class="vani-input mt-1">
-                    @error('phone')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
-                </div>
-                <div>
-                    <label for="password" class="block text-sm">{{ __('theme::account.password_at_least_8_characters') }}</label>
-                    <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required class="vani-input mt-1">
-                    @error('password')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
-                </div>
-                <div>
-                    <label for="password_confirmation" class="block text-sm">{{ __('theme::account.confirm_password') }}</label>
-                    <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" required class="vani-input mt-1">
-                </div>
-                <label class="flex items-start gap-2 text-sm">
-                    <input type="checkbox" name="marketing_email" value="1" @checked(old('marketing_email')) class="mt-0.5">
-                    <span>{{ __('theme::account.marketing_email_label') }}</span>
-                </label>
+                <x-theme::error name="business" />
+                <x-theme::field for="full_name" :label="__('theme::common.full_name')">
+                    <x-theme::input id="full_name" name="full_name" type="text" autocomplete="name" value="{{ old('full_name') }}" required maxlength="120" />
+                </x-theme::field>
+                <x-theme::field for="email" label="Email">
+                    <x-theme::input id="email" name="email" type="email" autocomplete="email" value="{{ old('email') }}" required />
+                </x-theme::field>
+                <x-theme::field for="phone" :label="__('theme::common.phone_number')">
+                    <x-theme::input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" value="{{ old('phone') }}" required maxlength="20" />
+                </x-theme::field>
+                <x-theme::field for="password" :label="__('theme::account.password_at_least_8_characters')">
+                    <x-theme::input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required />
+                </x-theme::field>
+                <x-theme::field for="password_confirmation" :label="__('theme::account.confirm_password')">
+                    <x-theme::input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" required />
+                </x-theme::field>
+                <x-theme::checkbox name="marketing_email" value="1" :checked="old('marketing_email')">{{ __('theme::account.marketing_email_label') }}</x-theme::checkbox>
                 <x-theme::button type="submit" block>{{ __('theme::account.sign_up') }}</x-theme::button>
             </form>
         @endif

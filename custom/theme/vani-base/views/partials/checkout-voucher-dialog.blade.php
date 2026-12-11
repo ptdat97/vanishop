@@ -13,7 +13,7 @@
     @else
         <p class="text-slate-500" data-voucher-full>{{ __('theme::cart.voucher_full') }}</p>
     @endif
-    @error('voucher_code')<p role="alert" class="text-red-600" data-voucher-error>{{ $message }}</p>@enderror
+    <x-theme::error name="voucher_code" data-voucher-error />
 
     @if (($vouchers['codes'] ?? []) !== [])
         <section class="space-y-2">

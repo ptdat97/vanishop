@@ -6,14 +6,12 @@
     <h1 class="mb-6 text-2xl font-semibold">{{ __('theme::common.track_order') }}</h1>
     <form action="{{ vani_route('storefront.track.search') }}" method="post" class="mb-8 grid max-w-xl gap-3 sm:grid-cols-[1fr_1fr_auto]">
         @csrf
-        <div>
-            <label for="number" class="block text-sm">{{ __('theme::order.order_number') }}</label>
-            <input id="number" name="number" value="{{ old('number', request('number')) }}" required class="vani-input mt-1">
-        </div>
-        <div>
-            <label for="track-phone" class="block text-sm">{{ __('theme::order.track_phone_hint') }}</label>
-            <input id="track-phone" name="phone" type="tel" required class="vani-input mt-1">
-        </div>
+        <x-theme::field for="number" :label="__('theme::order.order_number')">
+            <x-theme::input id="number" name="number" value="{{ old('number', request('number')) }}" required />
+        </x-theme::field>
+        <x-theme::field for="track-phone" :label="__('theme::order.track_phone_hint')">
+            <x-theme::input id="track-phone" name="phone" type="tel" required />
+        </x-theme::field>
         <x-theme::button type="submit" class="self-end">{{ __('theme::order.look_up') }}</x-theme::button>
     </form>
 

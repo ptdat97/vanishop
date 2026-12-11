@@ -9,19 +9,14 @@
         <form action="{{ vani_route('storefront.account.password.update-forgotten', ['token' => $token]) }}" method="post" class="space-y-3">
             @csrf
             <input type="hidden" name="token" value="{{ $token }}">
-            @error('business')
-                <p role="alert" class="text-sm text-red-600">{{ $message }} <a href="{{ vani_route('storefront.account.password.forgot') }}" class="underline">{{ __('theme::account.send_new_link') }}</a></p>
-            @enderror
-            @error('token')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
-            <div>
-                <label for="password" class="block text-sm">{{ __('theme::account.new_password_at_least_8') }}</label>
-                <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required class="vani-input mt-1">
-                @error('password')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
-            </div>
-            <div>
-                <label for="password_confirmation" class="block text-sm">{{ __('theme::account.confirm_new_password') }}</label>
-                <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" required class="vani-input mt-1">
-            </div>
+            <x-theme::error name="business"><a href="{{ vani_route('storefront.account.password.forgot') }}" class="underline">{{ __('theme::account.send_new_link') }}</a></x-theme::error>
+            <x-theme::error name="token" />
+            <x-theme::field for="password" :label="__('theme::account.new_password_at_least_8')">
+                <x-theme::input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required />
+            </x-theme::field>
+            <x-theme::field for="password_confirmation" :label="__('theme::account.confirm_new_password')">
+                <x-theme::input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" required />
+            </x-theme::field>
             <x-theme::button type="submit" block>{{ __('theme::account.save_new_password') }}</x-theme::button>
         </form>
     </div>

@@ -40,13 +40,10 @@
                 @if ($return['can_add_photos'] ?? false)
                     <form action="{{ vani_route('storefront.order.returns.photos', [$order['id'], $return['id']]) }}" method="post" enctype="multipart/form-data" class="mt-3 flex flex-wrap items-end gap-2" data-return-add-photos>
                         @csrf
-                        <label class="block">
-                            <span class="block text-slate-600">{{ __('theme::order.add_more_photos') }}</span>
-                            <input name="photos[]" type="file" accept="image/jpeg,image/png,image/webp" multiple required class="mt-1 text-sm">
-                        </label>
-                        <button type="submit" class="rounded-[var(--radius-theme)] border border-slate-300 px-3 py-1.5">{{ __('theme::order.send_photos') }}</button>
-                        @error('photos')<p class="w-full text-red-600">{{ $message }}</p>@enderror
-                        @error('photos.*')<p class="w-full text-red-600">{{ $message }}</p>@enderror
+                        <x-theme::field for="return-{{ $return['id'] }}-photos" :label="__('theme::order.add_more_photos')" :error="['photos', 'photos.*']">
+                            <input id="return-{{ $return['id'] }}-photos" name="photos[]" type="file" accept="image/jpeg,image/png,image/webp" multiple required class="mt-1 text-sm">
+                        </x-theme::field>
+                        <x-theme::button type="submit" variant="outline" size="sm">{{ __('theme::order.send_photos') }}</x-theme::button>
                     </form>
                 @endif
                 @if ($return['return_tracking_number'] ?? null)
@@ -56,10 +53,9 @@
                 @if ($return['status'] === 'approved')
                     <form action="{{ vani_route('storefront.order.returns.shipped', [$order['id'], $return['id']]) }}" method="post" class="mt-3 flex flex-wrap items-end gap-2" data-return-shipped>
                         @csrf
-                        <label class="text-sm">
-                            <span class="block text-slate-500">{{ __('theme::order.return_tracking_number_optional') }}</span>
-                            <input name="tracking_number" maxlength="64" class="mt-1 rounded border border-slate-300 px-2 py-1">
-                        </label>
+                        <x-theme::field for="return-{{ $return['id'] }}-tracking" :label="__('theme::order.return_tracking_number_optional')" error="tracking_number">
+                            <x-theme::input id="return-{{ $return['id'] }}-tracking" name="tracking_number" maxlength="64" />
+                        </x-theme::field>
                         <x-theme::button type="submit" size="sm">{{ __('theme::order.mark_shipped_back') }}</x-theme::button>
                     </form>
                 @endif
@@ -117,28 +113,21 @@
                             @endforeach
                         </tbody>
                     </table>
-                    @error('lines')
-                        <p role="alert" class="text-red-700">{{ $message }}</p>
-                    @enderror
+                    <x-theme::error name="lines" />
 
-                    <div>
-                        <label for="return-reason" class="block">{{ __('theme::order.reason') }}</label>
-                        <select id="return-reason" name="reason_code" class="mt-1 rounded border border-slate-300 px-2 py-1">
+                    <x-theme::field for="return-reason" :label="__('theme::order.reason')" error="reason_code">
+                        <x-theme::select id="return-reason" name="reason_code">
                             @foreach ($returnForm['reasons'] as $code => $label)
                                 <option value="{{ $code }}" @selected(old('reason_code') === $code)>{{ $label }}</option>
                             @endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <label for="return-note" class="block">{{ __('theme::order.note_shop_optional') }}</label>
-                        <textarea id="return-note" name="note" rows="2" maxlength="500" class="vani-input mt-1">{{ old('note') }}</textarea>
-                    </div>
-                    <div>
-                        <label for="return-photos" class="block">{{ __('theme::order.return_photos_hint') }}</label>
+                        </x-theme::select>
+                    </x-theme::field>
+                    <x-theme::field for="return-note" :label="__('theme::order.note_shop_optional')" error="note">
+                        <x-theme::textarea id="return-note" name="note" rows="2" maxlength="500">{{ old('note') }}</x-theme::textarea>
+                    </x-theme::field>
+                    <x-theme::field for="return-photos" :label="__('theme::order.return_photos_hint')" :error="['photos', 'photos.*']">
                         <input id="return-photos" name="photos[]" type="file" accept="image/jpeg,image/png,image/webp" multiple class="mt-1 text-sm">
-                        @error('photos')<p class="mt-1 text-red-600">{{ $message }}</p>@enderror
-                        @error('photos.*')<p class="mt-1 text-red-600">{{ $message }}</p>@enderror
-                    </div>
+                    </x-theme::field>
                     <p class="text-xs text-slate-500">{{ __('theme::order.return_process_hint') }}</p>
                     <x-theme::button type="submit">{{ __('theme::order.submit_request') }}</x-theme::button>
                 </form>

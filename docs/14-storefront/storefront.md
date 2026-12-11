@@ -281,7 +281,9 @@ Kế hoạch: [.ai/plans/2026-12-10-ui-basecoat.md](../../.ai/plans/2026-12-10-u
   | `vani-button` | Nút đặc gọn (form tài khoản, tra cứu đơn, đổi trả, áp mã) |
   | `vani-button-outline` | Nút viền (bộ lọc) |
   | `vani-button-sm`, `vani-button-lg` | Cỡ nút, ghép sau một lớp nút ở trên; nút bị khoá (`disabled` / `aria-disabled="true"`) mờ và đổi con trỏ |
-  | `vani-input` | Ô nhập / chọn / văn bản của form tài khoản, tra cứu, đổi trả, ô thêm checkout (ô checkout chính: `vani-checkout-input`) |
+  | `vani-input` | Ô nhập / chọn / văn bản của form tài khoản, tra cứu, đổi trả (checkout: `vani-checkout-input`); `aria-invalid="true"` → viền đỏ |
+  | `vani-field-label`, `vani-field-label-checkout`, `vani-field-hint`, `vani-field-error` | Nhãn, gợi ý, lỗi của trường form |
+  | `vani-button-danger` | Nút đỏ cho thao tác không hoàn tác (xoá tài khoản, huỷ đơn) |
   | `vani-badge` | Badge đếm (số món giỏ, số yêu thích, số lượng dòng) — vị trí, màu khác thêm utility |
   | `vani-summary` | `<summary>` dạng hàng: ẩn marker, `[data-chevron]` bên trong xoay khi `<details>` mở |
   | `vani-text-link`, `vani-overline`, `vani-prose`, `vani-bottom-nav-*`, `vani-carousel*`, `vani-catalog-banner*`, `vani-editorial-title` | Như trước |
@@ -291,7 +293,11 @@ Kế hoạch: [.ai/plans/2026-12-10-ui-basecoat.md](../../.ai/plans/2026-12-10-u
 
   | Component | Tham số |
   | --- | --- |
-  | `<x-theme::button>` | `variant` (`default`, `primary`, `secondary`, `outline`, `link`), `size` (`sm`, `md`, `lg`), `href` (có thì render `<a>`), `type` (mặc định `button`), `block` (rộng hết khung). Thuộc tính khác (`name`, `data-*`, `disabled`, `class`) chuyển nguyên vào thẻ. |
+  | `<x-theme::button>` | `variant` (`default`, `primary`, `secondary`, `outline`, `danger`, `link`), `size` (`sm`, `md`, `lg`), `href` (có thì render `<a>`), `type` (mặc định `button`), `block` (rộng hết khung). Thuộc tính khác (`name`, `data-*`, `disabled`, `class`) chuyển nguyên vào thẻ. |
+  | `<x-theme::field>` | Khung trường: `for` (id ô), `label`, `error` (khoá lỗi, chuỗi hoặc mảng, mặc định = `for`), `hint`, `required` (dấu *), `variant` (`default`, `checkout`); slot `aside` cạnh nhãn. Lỗi in `<p id="{for}-error" role="alert">`, gợi ý `{for}-hint`. |
+  | `<x-theme::input>`, `<x-theme::select>`, `<x-theme::textarea>` | Ô nhập trong `field`: nhận `for` / `error` / `hint` / `variant` của trường (`@aware`) để gắn `aria-invalid`, `aria-describedby` và lớp `vani-input` (checkout: `vani-checkout-input`). |
+  | `<x-theme::checkbox>` | Ô tích có nhãn (slot), `checked`. |
+  | `<x-theme::error>` | Lỗi không gắn với ô (`business`, nhóm lựa chọn): `name` (chuỗi hoặc mảng); slot in sau thông báo. |
 
   `theme::partials.checkout-button` nhận `size` và `block` (thay `class`).
 - **Mở / đóng dùng `<details>` gốc** (không cần JS): tóm tắt đơn checkout (điện thoại), menu trang tài khoản (điện thoại), nhóm bộ lọc danh sách. Khung luôn mở trên màn rộng dùng `::details-content` (ngoài layer, trong `@supports`); trình duyệt chưa hỗ trợ thì `<summary>` vẫn hiện và JS mở sẵn.
