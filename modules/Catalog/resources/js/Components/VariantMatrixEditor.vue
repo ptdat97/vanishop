@@ -538,7 +538,7 @@ const enabledCount = computed(() => rows.value.length);
                 <h3 class="text-sm font-semibold text-slate-900">{{ t('catalog::admin.variant_matrix_editor.text_1_options') }}</h3>
                 <a :href="urls.option_types" target="_blank" class="text-xs text-indigo-600 underline">{{ t('catalog::admin.variant_matrix_editor.option_catalogue') }}</a>
             </div>
-            <p class="text-xs text-slate-500">{{ t('catalog::admin.variant_matrix_editor.up_3_axes_colour_size') }} {{ t('catalog::admin.variant_matrix_editor.label_image_hint') }}</p>
+            <p class="text-xs text-slate-500">{{ t('catalog::admin.variant_matrix_editor.up_3_axes_colour_size') }}</p>
         <!-- Bước 1 — Tuỳ chọn: trục (kéo để đổi thứ tự) và giá trị (kéo để đổi thứ tự hiển thị) -->
         <div class="space-y-2">
             <Sortable v-slot="{ item: axis, handle }" v-model="axes" :item-key="(axis) => axis.option_type_id" :item-label="(axis) => t('catalog::admin.variant_matrix_editor.axis_option_type_id', { option_type_id: typeName(axis.option_type_id) })">
@@ -564,23 +564,6 @@ const enabledCount = computed(() => rows.value.length);
                             {{ valueName(valueId) }}
                             <button
                                 type="button"
-                                class="flex items-center text-slate-400 hover:text-indigo-600"
-                                :title="t('catalog::admin.variant_matrix_editor.label_image_value', { value: valueName(valueId) })"
-                                :aria-label="t('catalog::admin.variant_matrix_editor.label_image_value', { value: valueName(valueId) })"
-                                @click="labelTarget = { axis, valueId }"
-                            >
-                                <img v-if="labelOf(axis, valueId)" :src="labelOf(axis, valueId) ?? ''" alt="" class="h-5 w-4 rounded-sm object-cover" />
-                                <span v-else class="text-[10px] uppercase">{{ t('catalog::admin.variant_matrix_editor.label_image_add') }}</span>
-                            </button>
-                            <button
-                                v-if="labelOf(axis, valueId)"
-                                type="button"
-                                class="text-[10px] text-slate-400 hover:text-red-600"
-                                :aria-label="t('catalog::admin.variant_matrix_editor.label_image_remove', { value: valueName(valueId) })"
-                                @click="clearLabel(axis, valueId)"
-                            >{{ t('catalog::admin.variant_matrix_editor.label_image_clear') }}</button>
-                            <button
-                                type="button"
                                 class="text-slate-400 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-40"
                                 :disabled="usedValueIds.has(valueId)"
                                 :title="usedValueIds.has(valueId) ? t('catalog::admin.variant_matrix_editor.skus_remain_turn_off_value') : undefined"
@@ -589,6 +572,30 @@ const enabledCount = computed(() => rows.value.length);
                             >✕</button>
                         </span>
                     </Sortable>
+                    <!-- Ảnh nhãn theo sản phẩm (tuỳ chọn): ô ảnh cho từng giá trị; trống → trang sản phẩm hiện theo kiểu hiển thị. -->
+                    <div v-if="axis.value_ids.length" class="flex flex-wrap items-start gap-2 border-t border-slate-100 pt-2">
+                        <span class="w-full text-xs font-medium text-slate-600">{{ t('catalog::admin.variant_matrix_editor.label_images') }}</span>
+                        <div v-for="valueId in axis.value_ids" :key="valueId" class="flex w-14 flex-col items-center gap-0.5">
+                            <button
+                                type="button"
+                                class="flex h-16 w-12 items-center justify-center overflow-hidden rounded border border-dashed border-slate-300 text-lg text-slate-400 hover:border-indigo-500 hover:text-indigo-600"
+                                :title="t('catalog::admin.variant_matrix_editor.label_image_value', { value: valueName(valueId) })"
+                                :aria-label="t('catalog::admin.variant_matrix_editor.label_image_value', { value: valueName(valueId) })"
+                                @click="labelTarget = { axis, valueId }"
+                            >
+                                <img v-if="labelOf(axis, valueId)" :src="labelOf(axis, valueId) ?? ''" alt="" class="h-full w-full object-cover" />
+                                <span v-else aria-hidden="true">+</span>
+                            </button>
+                            <span class="w-full truncate text-center text-[11px] text-slate-600">{{ valueName(valueId) }}</span>
+                            <button
+                                v-if="labelOf(axis, valueId)"
+                                type="button"
+                                class="text-[11px] text-red-600 hover:underline"
+                                :aria-label="t('catalog::admin.variant_matrix_editor.label_image_remove', { value: valueName(valueId) })"
+                                @click="clearLabel(axis, valueId)"
+                            >{{ t('catalog::admin.variant_matrix_editor.label_image_clear') }}</button>
+                        </div>
+                    </div>
                     <p v-if="!axis.value_ids.length" class="text-xs text-amber-700">{{ t('catalog::admin.variant_matrix_editor.no_values_chosen_empty_axes') }}</p>
                     <div class="space-y-1.5">
                         <!-- Chọn là thêm ngay (một thao tác). -->

@@ -6,6 +6,12 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.227 — 2026-12-11 · Extension API 1.102.0
+
+Ma trận biến thể (Admin): ảnh nhãn theo sản phẩm có hàng riêng "Ảnh nhãn" dưới mỗi trục ở bước 1 — mỗi giá trị một ô ảnh 48×64 (bấm để chọn từ Thư viện ảnh, "bỏ ảnh" để gỡ), thay nút "+ ảnh" nhỏ trong chip giá trị. Chỉ đổi giao diện; không phá vỡ. Khoá dịch `catalog::admin.variant_matrix_editor.label_images` thêm; `label_image_add`, `label_image_hint` gỡ.
+
+**Plugin cần cập nhật:** không.
+
 ## 0.5.226 — 2026-12-11 · Extension API 1.102.0
 
 Gỡ kích thước ảnh có tên `catalog.option_image` (0.5.222) cùng `Catalog\Application\Media\CatalogImageSizes` — Core không còn tự khai `ImageSizeProvider`. Ảnh nhãn biến thể (`options[].values[].label_image_url`) dùng bản thu nhỏ có sẵn: 160px theo tỉ lệ ảnh sản phẩm (như `media.gallery[].thumb_url`). Khoá dịch `catalog::texts.image_sizes.option_image` gỡ. Không phá vỡ; Extension API không đổi.
