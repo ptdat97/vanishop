@@ -203,6 +203,25 @@ it('lỗi checkout hiện theo trường; tổng thay đổi → quay lại đ�
     expect(Order::query()->withoutGlobalScopes()->count())->toBe(0);
 });
 
+it('giá tăng sau khi khách xem tổng: bị từ chối, trang thanh toán hiện tổng mới để khách xác nhận', function () {
+    $this->post('/gio-hang', ['variant_id' => $this->s->id]);
+    $this->get('/thanh-toan')->assertSee('name="expected_total" value="330000"', false);
+    T::seed(fn () => DB::table('prices')->where('variant_id', $this->s->id)->update(['amount' => 350_000]));
+
+    $this->post('/thanh-toan', ($this->checkout)())->assertRedirect('/thanh-toan')->assertSessionHasErrors('business');
+    // Như production (php-fpm: mỗi request dựng controller mới) — test dùng chung app nên bỏ controller đã nhớ trên route,
+    // không thì bản dựng giỏ nhớ trong CheckoutController của request đầu (giá cũ) được dùng lại.
+    foreach (app('router')->getRoutes() as $route) {
+        $route->flushController();
+    }
+    $this->get('/thanh-toan')->assertOk()
+        ->assertSee('name="expected_total" value="380000"', false)
+        ->assertSee('380.000 ₫')
+        ->assertDontSee('330.000 ₫');
+
+    expect(Order::query()->withoutGlobalScopes()->count())->toBe(0);
+});
+
 it('báo giá trong trang trả HTML rút gọn và giữ mã giảm giá đã áp dụng', function () {
     $this->post('/gio-hang', ['variant_id' => $this->s->id]);
     C::promotion(['name' => 'Giảm 10%'], ['GIAM10' => null]);
