@@ -1142,6 +1142,27 @@ html:has(.vani-modal[open]) {
         @apply w-full rounded border border-slate-300 px-3 py-2;
     }
 
+    /* Khung thông báo (<x-theme::alert>, thông báo trang, toast): khung + màu theo loại. Toast chỉ dùng lớp màu. */
+    .vani-alert {
+        @apply rounded-[var(--radius-theme)] border px-4 py-3 text-sm leading-relaxed;
+    }
+
+    .vani-alert-success {
+        @apply border-emerald-200 bg-emerald-50 text-emerald-800;
+    }
+
+    .vani-alert-error {
+        @apply border-red-200 bg-red-50 text-red-700;
+    }
+
+    .vani-alert-warning {
+        @apply border-amber-200 bg-amber-50 text-amber-900;
+    }
+
+    .vani-alert-info {
+        @apply border-blue-200 bg-blue-50 text-blue-800;
+    }
+
     /* Tiêu đề trang (<x-theme::page-title>) và dòng phụ dưới tiêu đề. */
     .vani-page-title {
         @apply text-2xl font-semibold;

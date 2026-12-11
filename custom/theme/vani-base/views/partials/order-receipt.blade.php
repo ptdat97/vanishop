@@ -1,9 +1,9 @@
 {{-- Khách xác nhận đã nhận hàng (§3.11-1): đơn đã giao (hoặc đang giao đã lâu). Không cần JS. --}}
 @php($receipt = $order['receipt'] ?? [])
 @if ($receipt['confirmed_at'] ?? null)
-    <p class="mt-6 rounded-[var(--radius-theme)] bg-emerald-50 px-4 py-2 text-sm text-emerald-800" data-order-received>
+    <x-theme::alert type="success" as="p" class="mt-6" data-order-received>
         {{ __('theme::order.received_confirmed') }} @if ($receipt['returns_waived'] ?? false){{ __('theme::order.returns_waived_order') }}@endif
-    </p>
+    </x-theme::alert>
 @elseif ($receipt['can_confirm'] ?? false)
     <form action="{{ vani_route('storefront.order.received', $order['id']) }}" method="post" class="mt-6 flex flex-wrap items-center gap-3 rounded-[var(--radius-theme)] border border-slate-200 p-4 text-sm" data-order-receipt>
         @csrf

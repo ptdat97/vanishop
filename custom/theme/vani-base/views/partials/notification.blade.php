@@ -12,8 +12,8 @@
         @endforeach
     @elseif ($placeholders ?? true)
         {{-- Chỗ trống để JS điền khi trang cache CDN (không có session trong HTML). --}}
-        <p role="status" class="mb-3 rounded-[var(--radius-theme)] bg-emerald-50 border border-emerald-200 px-4 py-2 text-sm text-emerald-800 hidden" data-vani-flash="status"></p>
-        <p role="alert" class="mb-3 rounded-[var(--radius-theme)] bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-700 hidden" data-vani-error-for="business"></p>
+        <x-theme::alert type="success" as="p" class="mb-3" hidden data-vani-flash="status" />
+        <x-theme::alert type="error" as="p" class="mb-3" hidden data-vani-error-for="business" />
     @endif
     @foreach ($templates ?? [] as $templateType)
         <template data-vani-notification-template="{{ $templateType }}">

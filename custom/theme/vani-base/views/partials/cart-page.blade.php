@@ -9,7 +9,7 @@
 @php
     $overlineClass = 'text-[0.6875rem] font-medium uppercase tracking-[0.14em]';
 @endphp
-<p role="alert" class="mb-6 rounded-[var(--radius-theme)] border-l-2 border-red-600 bg-red-50/70 px-4 py-3 text-sm text-red-700" data-vani-cart-error hidden></p>
+<x-theme::alert type="error" as="p" class="mb-6" data-vani-cart-error hidden />
 @if ($cart === null || $cart['lines'] === [])
     @include('theme::partials.empty-state', [
         'emptyMessage' => __('theme::cart.cart_empty'),

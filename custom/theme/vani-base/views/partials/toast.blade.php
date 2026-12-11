@@ -36,11 +36,7 @@
             $id = "vani-toast-{$index}";
         @endphp
         <div id="{{ $id }}"
-             class="vani-toast mb-2 rounded-[var(--radius-theme)] border p-3 text-sm leading-relaxed shadow-lg
-                     @if ($type === 'success') bg-emerald-50 border-emerald-200 text-emerald-800
-                     @elseif ($type === 'error') bg-red-50 border-red-200 text-red-700
-                     @elseif ($type === 'warning') bg-amber-50 border-amber-200 text-amber-800
-                     @else bg-blue-50 border-blue-200 text-blue-800 @endif"
+             class="vani-toast vani-alert-{{ in_array($type, ['success', 'error', 'warning'], true) ? $type : 'info' }} mb-2 rounded-[var(--radius-theme)] border p-3 text-sm leading-relaxed shadow-lg"
              role="{{ $type === 'error' ? 'alert' : 'status' }}"
              aria-live="polite"
              data-vani-toast

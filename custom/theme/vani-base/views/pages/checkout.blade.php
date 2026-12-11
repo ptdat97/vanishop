@@ -42,14 +42,14 @@
                 <h1 class="sr-only">{{ __('theme::checkout.checkout') }}</h1>
 
                 @if ($form['errors'] !== [])
-                    <div id="checkout-errors" role="alert" tabindex="-1" class="rounded-[var(--radius-theme)] border border-red-200 border-l-2 border-l-red-600 bg-red-50/70 px-5 py-4 text-sm text-red-700 outline-none focus-visible:ring-1 focus-visible:ring-red-600" data-checkout-errors>
+                    <x-theme::alert type="error" id="checkout-errors" role="alert" tabindex="-1" class="outline-none focus-visible:ring-1 focus-visible:ring-red-600" data-checkout-errors>
                         <p class="text-xs font-semibold uppercase tracking-[0.14em]">{{ __('theme::checkout.order_was_not_placed') }}</p>
                         <ul class="mt-2 list-disc space-y-1 pl-5">
                             @foreach ($form['errors'] as $error)
                                 <li>@if ($error['target'])<a href="#{{ $error['target'] }}" class="underline underline-offset-2 hover:no-underline">{{ $error['message'] }}</a>@else{{ $error['message'] }}@endif</li>
                             @endforeach
                         </ul>
-                    </div>
+                    </x-theme::alert>
                 @endif
 
                 <x-vani::hook-slot name="vani.storefront.checkout.contact_before" :args="[$quote]" />

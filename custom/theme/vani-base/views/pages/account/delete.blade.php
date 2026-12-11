@@ -13,7 +13,7 @@
         </x-theme::page-title>
 
         @if ($blockers !== [])
-            <div role="alert" class="rounded-[var(--radius-theme)] border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <x-theme::alert type="warning" role="alert">
                 <p class="font-medium">{{ __('theme::account.deletion_blocked_intro') }}</p>
                 <ul class="mt-2 list-inside list-disc">
                     @foreach ($blockers as $blocker)
@@ -21,7 +21,7 @@
                     @endforeach
                 </ul>
                 <p class="mt-2">{{ __('theme::account.deletion_wait_hint') }} <a href="{{ vani_route('storefront.account.orders') }}" class="underline">{{ __('theme::account.view_orders') }}</a>.</p>
-            </div>
+            </x-theme::alert>
         @elseif (! $customer->hasPassword)
             {{-- Tài khoản chưa có mật khẩu (OTP/mạng xã hội): xác nhận bằng mã một lần gửi qua email hoặc SMS. --}}
             <x-theme::error name="business" class="mb-3" />

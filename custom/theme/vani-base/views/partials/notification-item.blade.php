@@ -1,11 +1,7 @@
 {{-- Một thông báo (theme::partials.notification): $item = {id|null, type, role, message, dismissible}. --}}
 @php($type = $item['type'])
 <div @if ($item['id'] !== null) id="{{ $item['id'] }}" @endif
-     class="vani-notification-item mb-3 rounded-[var(--radius-theme)] border p-3 text-sm leading-relaxed
-            @if ($type === 'success') bg-emerald-50 border-emerald-200 text-emerald-800
-            @elseif ($type === 'error') bg-red-50 border-red-200 text-red-700
-            @elseif ($type === 'warning') bg-amber-50 border-amber-200 text-amber-800
-            @else bg-blue-50 border-blue-200 text-blue-800 @endif"
+     class="vani-notification-item vani-alert vani-alert-{{ in_array($type, ['success', 'error', 'warning'], true) ? $type : 'info' }} mb-3"
      role="{{ $item['role'] }}"
      aria-live="polite"
      data-vani-notification="{{ $type }}">

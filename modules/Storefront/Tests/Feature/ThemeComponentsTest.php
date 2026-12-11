@@ -45,6 +45,14 @@ it('<x-theme::field>: nhãn, gợi ý, lỗi theo khoá; ô bên trong tự gắ
         ->toContain('<p class="vani-field-error" role="alert" id="photos-error">Ảnh quá lớn.</p>');
 });
 
+it('<x-theme::alert>: màu theo loại, role mặc định theo loại, truyền role thì giữ', function () {
+    view()->replaceNamespace('theme', [base_path('custom/theme/vani-base/views')]);
+
+    expect(trim(Blade::render('<x-theme::alert type="error">Lỗi</x-theme::alert>')))->toBe('<div class="vani-alert vani-alert-error" role="alert">Lỗi</div>')
+        ->and(trim(Blade::render('<x-theme::alert type="warning" as="section" role="alert" data-x>Chú ý</x-theme::alert>')))->toBe('<section class="vani-alert vani-alert-warning" role="alert" data-x="data-x">Chú ý</section>')
+        ->and(trim(Blade::render('<x-theme::alert type="lạ">Tin</x-theme::alert>')))->toBe('<div class="vani-alert vani-alert-info">Tin</div>');
+});
+
 describe('theme con', function () {
     beforeEach(function () {
         $this->themes = storage_path('framework/testing/themes-'.uniqid());

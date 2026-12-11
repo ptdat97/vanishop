@@ -7,7 +7,7 @@
     <div class="mx-auto max-w-sm">
         <x-theme::page-title :title="__('theme::account.sign_up')" />
         @if ($sentTo)
-            <div role="status" class="space-y-2 rounded-[var(--radius-theme)] border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+            <x-theme::alert type="success" class="space-y-2">
                 <p class="font-medium">{{ __('theme::account.check_inbox') }}</p>
                 {{-- 0.5.197: email/SĐT đã có đơn với cửa hàng → giải thích vì sao vẫn phải xác minh (kể cả khi cửa hàng không bắt xác minh). --}}
                 @if ($existingCustomer ?? false)
@@ -15,8 +15,8 @@
                 @else
                     <p>{{ __('theme::account.verification_sent', ['email' => $sentTo]) }}</p>
                 @endif
-                <p class="text-emerald-800">{{ __('theme::account.email_not_received_hint') }}</p>
-            </div>
+                <p>{{ __('theme::account.email_not_received_hint') }}</p>
+            </x-theme::alert>
         @else
             <form action="{{ vani_route('storefront.account.register.store') }}" method="post" class="space-y-3">
                 @csrf

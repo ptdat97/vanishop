@@ -396,11 +396,7 @@ const ToastManager = (() => {
         const el = document.createElement('div');
         const id = nextIndex++;
         el.id = `vani-toast-js-${id}`;
-        el.className = `vani-toast mb-2 rounded-[var(--radius-theme)] border p-3 text-sm leading-relaxed shadow-lg
-            ${type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-            : type === 'error' ? 'bg-red-50 border-red-200 text-red-700'
-            : type === 'warning' ? 'bg-amber-50 border-amber-200 text-amber-800'
-            : 'bg-blue-50 border-blue-200 text-blue-800'}`;
+        el.className = `vani-toast vani-alert-${['success', 'error', 'warning'].includes(type) ? type : 'info'} mb-2 rounded-[var(--radius-theme)] border p-3 text-sm leading-relaxed shadow-lg`;
         el.setAttribute('role', type === 'error' ? 'alert' : 'status');
         el.setAttribute('aria-live', 'polite');
         el.setAttribute('data-vani-toast', '');
