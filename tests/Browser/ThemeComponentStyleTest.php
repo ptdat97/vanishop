@@ -68,3 +68,26 @@ it('nút đặc gọn và nút viền giữ giao diện hiện tại', function 
         'border-top-color' => 'rgb(214, 214, 209)', 'border-radius' => '4px', 'padding-top' => '8px', 'padding-left' => '12px', 'font-size' => '14px', 'height' => '40.3906px',
     ]],
 ]);
+
+it('badge số món (header) và badge số lượng (tóm tắt checkout) giữ giao diện hiện tại', function () {
+    ['s' => $variant] = C::store();
+    $properties = ['position', 'top', 'right', 'min-width', 'height', 'padding-left', 'border-radius', 'background-color', 'color', 'font-size', 'font-weight', 'line-height', 'text-align'];
+    $style = fn ($page, string $selector): array => json_decode($page->script('JSON.stringify(Object.fromEntries('.json_encode($properties)."
+        .map((property) => [property, getComputedStyle(document.querySelector('{$selector}')).getPropertyValue(property)])))"), true);
+
+    $page = visit("/san-pham/{$variant->product->slug}?sku={$variant->sku}")->resize(1280, 800)
+        ->click('form[data-variant-form] button[type="submit"]:not([name])')
+        ->assertVisible('[data-vani-header="desktop"] [data-vani-cart-count]');
+    expect($style($page, '[data-vani-header="desktop"] [data-vani-cart-count]'))->toBe([
+        'position' => 'absolute', 'top' => '-4px', 'right' => '-4px', 'min-width' => '20px', 'height' => '20px', 'padding-left' => '6px',
+        'border-radius' => '9999px', 'background-color' => 'rgb(31, 31, 29)', 'color' => 'rgb(255, 255, 255)', 'font-size' => '12px',
+        'font-weight' => '400', 'line-height' => '20px', 'text-align' => 'center',
+    ]);
+
+    $page->navigate('/thanh-toan')->resize(1280, 800);
+    expect($style($page, '[data-checkout-summary] span.absolute[aria-label]'))->toBe([
+        'position' => 'absolute', 'top' => '-8px', 'right' => '-8px', 'min-width' => '20px', 'height' => '20px', 'padding-left' => '6px',
+        'border-radius' => '9999px', 'background-color' => 'rgb(92, 92, 86)', 'color' => 'rgb(255, 255, 255)', 'font-size' => '12px',
+        'font-weight' => '500', 'line-height' => '20px', 'text-align' => 'center',
+    ]);
+});

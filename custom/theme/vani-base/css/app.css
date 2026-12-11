@@ -1020,8 +1020,18 @@ html:has(.vani-modal[open]) {
         @apply block size-[22px] stroke-[1.5];
     }
 
+    /* Badge đếm (số món giỏ, số yêu thích, số lượng dòng ở tóm tắt checkout). Vị trí và màu khác để utility. */
+    .vani-badge,
     .vani-bottom-nav-badge {
-        @apply absolute -right-2 -top-1 min-w-4 rounded-full bg-accent px-1 text-center text-[10px] leading-4 text-white;
+        @apply rounded-full text-center text-white;
+    }
+
+    .vani-badge {
+        @apply min-w-5 bg-primary px-1.5 text-xs leading-5;
+    }
+
+    .vani-bottom-nav-badge {
+        @apply absolute -right-2 -top-1 min-w-4 bg-accent px-1 text-[10px] leading-4;
     }
 
     .vani-text-link:hover {

@@ -7,7 +7,7 @@
   - "chọn daisyUI + Basecoat, viết lại plan chi tiết"
   - "đồng ý cả 5, commit rồi bắt đầu bước 1"
   - (sau bước 1) "Bỏ daisyUI, giữ Basecoat"
-- Trạng thái: Đang làm. Bước 1–7 xong (2026-12-11).
+- Trạng thái: Đang làm. Bước 1–8 xong (2026-12-11).
 
 ## Quyết định
 
@@ -107,7 +107,7 @@ Quy trình mỗi bước:
 | 5 | **Nhóm bộ lọc danh sách** → `<details>` (Basecoat `accordion` với `data-multiple` nếu cần phím). Giữ nhóm đang mở sau khi `listing.js` dựng lại HTML | `partials/listing-filters`, `js/listing.js` | Browser: mở nhóm → lọc → nhóm vẫn mở, focus đúng | ✅ |
 | 6 | **Menu tài khoản (điện thoại)** → `<details>` (Owner chọn 2026-12-11 thay Basecoat `dropdown-menu`: widget `role=menu`, `aria-hidden` khi đóng ẩn danh sách máy tính khỏi trình đọc màn hình, link plugin phải có `role=menuitem`). `mountAccountMenu` chỉ còn bấm ra ngoài / Escape | `partials/account-menu`, `js/header.js` | `AccountMenuTest` giữ kỳ vọng | ✅ |
 | 7 | **Ô nhập**: `vani-input` (input / select / textarea cùng kiểu, 33 chỗ: form tài khoản, tra cứu đơn, đổi trả, ô thêm của checkout). Không cần `vani-select` / `vani-textarea` (cùng kiểu). Ô checkout giữ `vani-checkout-input`. Bù CSS: gỡ rule chết `.vani-toast-progress` (+ keyframes) và `body:has([data-vani-cms-announcement]…)` (cả hai thuộc tính không còn nơi render) | `css/app.css`, 12 view theme | `ThemeComponentStyleTest` thêm 2 case ô nhập (xanh trên code cũ); browser 132/132 | ✅ |
-| 8 | **Badge**: số món giỏ, `vani-bottom-nav-badge`, chip mã giảm giá → `vani-badge` | `css/app.css`, partial liên quan | Browser hiện có | ⬜ |
+| 8 | **Badge**: `vani-badge` cho badge đếm — số món giỏ (header), số yêu thích (`vani.wishlist` 1.6.1), số lượng dòng ở tóm tắt checkout. Phần chung (`rounded-full text-center text-white`) gộp selector với `vani-bottom-nav-badge`. Không gộp: chip mã giảm giá (viền đứt, mono — khác hẳn), badge số bộ lọc ở danh sách (cao 16px, không min-width — gộp sẽ đổi giao diện) | `css/app.css`, `header/cart`, `checkout-summary`, wishlist `header` | `ThemeComponentStyleTest` thêm badge header + checkout (xanh trên code cũ) | ✅ |
 | 9 | **Khoá quy ước bằng test**: view plugin không chứa class móc Basecoat; plugin chỉ dùng `vani-*` | `tests/Architecture/…` | Architecture | ⬜ |
 | 10 | (Tuỳ chọn) Tab dọc danh mục chia đôi → Basecoat `tabs` nếu bớt được `mobile-category-nav.js` | `partials/mobile-category-nav/*`, `js/mobile-category-nav.js` | `MobileCategoryNavTest` | ⬜ |
 | 11 | **Tài liệu + giấy phép**: `storefront.md` mục "Thành phần UI"; CHANGELOG-extension (partial đổi markup); README theme ghi nguồn Basecoat (MIT) | docs, `custom/theme/vani-base/README.md` | — | ⬜ |
@@ -119,7 +119,7 @@ Thứ tự: 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 11, cuối cùng là
 - Mỗi bước: `vendor/bin/pest --group=browser <file liên quan>` và test mới của bước.
 - Trước khi commit:
   - `npm run build`
-  - `vendor/bin/pest --group=browser` (hiện 132 test)
+  - `vendor/bin/pest --group=browser` (hiện 133 test)
   - `php artisan test --parallel --compact` (hiện 2753 test)
   - `php artisan test --compact --testsuite=Architecture`
 
@@ -134,6 +134,7 @@ Thứ tự: 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 11, cuối cùng là
 | 5 | 53,3 KB (54 580 byte, +216) / 17,6 kB | 95,2 KB (97 496 byte, +88) / 18,4 kB | `<details open>` gốc, không nạp accordion Basecoat (không thêm gì khi `data-multiple`). Lớp `vani-summary` dùng chung với tóm tắt checkout. Còn 808 byte tới trần CSS. Core 0.5.211 |
 | 6 | 53,2 KB (54 462 byte, −118) / 17,6 kB | 95,4 KB (97 685 byte, +189) / 18,4 kB | `<details>` + `::details-content` ở ≥ md. Còn 619 byte tới trần CSS. Core 0.5.212 |
 | 7 | không đổi | 95,2 KB (97 487 byte, −198) / 18,3 kB | `vani-input` +212, gỡ CSS chết −410. Còn 817 byte tới trần |
+| 8 | không đổi | 95,4 KB (97 677 byte, +190) / 18,3 kB | Còn 627 byte tới trần. Core 0.5.213 |
 
 ## Docs cần cập nhật
 

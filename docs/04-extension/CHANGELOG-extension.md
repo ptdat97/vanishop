@@ -6,6 +6,16 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.213 — 2026-12-11 · Extension API 1.100.0
+
+Lớp badge đếm dùng chung ([plan UI Basecoat bước 8](../../.ai/plans/2026-12-10-ui-basecoat.md)). Giao diện không đổi. Extension API không đổi.
+
+- Theme `vani-base`: lớp mới `vani-badge` (theme và plugin dùng được) — badge đếm tròn, nền màu chính, chữ trắng 12px, cao 20px, rộng tối thiểu 20px; vị trí và màu khác để utility. Dùng cho số món giỏ ở header, số lượng dòng ở tóm tắt checkout (`bg-slate-600`). `vani-bottom-nav-badge` giữ tên.
+- Theme `vani-base`: bỏ `.vani-toast-progress` (không nơi nào render từ khi toast tự dựng bằng JS) — 0.5.212 trở về trước vẫn có.
+- `vani.wishlist` 1.6.1: badge số yêu thích ở header dùng `vani-badge`.
+
+**Plugin cần cập nhật:** không. Plugin có badge đếm nên dùng `vani-badge`.
+
 ## 0.5.212 — 2026-12-11 · Extension API 1.100.0
 
 Menu trang tài khoản (điện thoại) dùng `<details>` ([plan UI Basecoat bước 6](../../.ai/plans/2026-12-10-ui-basecoat.md); Owner chọn `<details>` thay Basecoat `dropdown-menu` ngày 2026-12-11). Extension API không đổi.

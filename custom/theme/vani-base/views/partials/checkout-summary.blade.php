@@ -9,7 +9,7 @@
                     @else
                         <span class="block size-16 rounded-lg border border-border bg-white" aria-hidden="true"></span>
                     @endif
-                    <span class="absolute -right-2 -top-2 min-w-5 rounded-full bg-slate-600 px-1.5 text-center text-xs font-medium leading-5 text-white" aria-label="{{ __('theme::checkout.quantity_badge', ['quantity' => $line['quantity']]) }}">{{ $line['quantity'] }}</span>
+                    <span class="vani-badge absolute -right-2 -top-2 bg-slate-600 font-medium" aria-label="{{ __('theme::checkout.quantity_badge', ['quantity' => $line['quantity']]) }}">{{ $line['quantity'] }}</span>
                 </span>
                 <span class="min-w-0 flex-1">
                     <span class="block break-words font-medium">{{ $line['name'] }}</span>
