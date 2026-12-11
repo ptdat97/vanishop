@@ -8,6 +8,7 @@ use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Modules\Catalog\Application\Media\CatalogImageSizes;
 use Modules\Catalog\Application\Media\ImageSizes;
 use Modules\Catalog\Application\Media\MediaModels;
 use Modules\Catalog\Application\Search\ProductSearch;
@@ -476,7 +477,9 @@ final class StorefrontProductQuery
                 'values' => $this->axisValues($product, $axis)->map(fn (OptionValue $value): array => [
                     'id' => $value->id, 'code' => $value->code, 'name' => $value->translate('name', $locale) ?? $value->code,
                     'hex' => $value->hex, 'family' => $value->family, 'group' => $value->group,
-                    'image_url' => self::imageUrl($this->variantsWith($product, $value->id)->flatMap(fn (Variant $variant) => $variant->gallery), 400),
+                    // Loại kiểu ảnh: ảnh là nhãn → kích thước có tên (mặc định 96×128 cắt khung, chỉnh ở Admin).
+                    'image_url' => self::imageUrl($this->variantsWith($product, $value->id)->flatMap(fn (Variant $variant) => $variant->gallery),
+                        $axis->type->display_type === OptionDisplayType::Image ? CatalogImageSizes::OPTION_IMAGE : 400),
                 ])->all(),
             ])->values()->all(),
             'variants' => $variants->map(function (Variant $variant) use ($types, $ordered, $commonIds): array {
@@ -541,7 +544,7 @@ final class StorefrontProductQuery
      *
      * @param  iterable<Mediable>  $items
      */
-    private static function imageUrl(iterable $items, int $size): ?string
+    private static function imageUrl(iterable $items, int|string $size): ?string
     {
         $items = collect($items);
 

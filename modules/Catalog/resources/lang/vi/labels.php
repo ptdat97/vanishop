@@ -8,7 +8,7 @@ return [
     'import_action' => ['create' => 'Tạo mới (nháp)', 'update' => 'Cập nhật', 'error' => 'Lỗi — bỏ qua'],
     'product_status' => ['draft' => 'Nháp', 'active' => 'Đang bán', 'archived' => 'Lưu trữ'],
     'option' => ['color' => 'Màu', 'size' => 'Size'],
-    'option_display' => ['swatch' => 'Ô màu', 'button' => 'Nút', 'dropdown' => 'Danh sách thả xuống'],
+    'option_display' => ['swatch' => 'Ô màu', 'button' => 'Nút', 'dropdown' => 'Danh sách thả xuống', 'image' => 'Ảnh'],
     'variant_status' => ['active' => 'Đang bán', 'inactive' => 'Ngừng bán'],
     // Loại lịch sử khiến SKU không xoá được (mã nhà cung cấp VariantUsage); mã plugin không có ở đây thì hiện nguyên mã.
     'variant_usage' => ['ordering' => 'đơn hàng', 'returns' => 'đổi trả', 'cart' => 'trong giỏ hàng', 'inventory' => 'tồn kho / giữ hàng', 'pricing' => 'bảng giá'],

@@ -14,7 +14,8 @@ import CatalogTabs from '../../Components/CatalogTabs.vue';
 import type { NavItem, Translations } from '../../types';
 
 /**
- * Tuỳ chọn biến thể (ADR-045): loại tuỳ chọn dùng chung (Màu, Size, Chất liệu…) — kiểu hiển thị, lọc được ở danh mục — và
+ * Tuỳ chọn biến thể (ADR-045): loại tuỳ chọn dùng chung (Màu, Size, Chất liệu…) — kiểu hiển thị (ô màu, nút, thả xuống, ảnh SKU),
+ * lọc được ở danh mục — và
  * giá trị của từng loại. Sản phẩm chọn 1–3 loại làm trục biến thể.
  */
 interface ValueRow {
@@ -196,7 +197,7 @@ const valueColumns = [
                     <input v-model="typeForm.translations[option.code].name" :class="inputClass" />
                 </FormField>
                 <FormField :label="t('catalog::admin.taxonomy_option_types.code')" :hint="t('catalog::admin.taxonomy_option_types.lowercase_material')" :error="typeErrors.code"><input v-model="typeForm.code" :class="inputClass" /></FormField>
-                <FormField :label="t('catalog::admin.taxonomy_option_types.shown_product_page')" :error="typeErrors.display_type"><Select v-model="typeForm.display_type" :options="displayOptions" /></FormField>
+                <FormField :label="t('catalog::admin.taxonomy_option_types.shown_product_page')" :hint="typeForm.display_type === 'image' ? t('catalog::admin.taxonomy_option_types.image_display_hint') : undefined" :error="typeErrors.display_type"><Select v-model="typeForm.display_type" :options="displayOptions" /></FormField>
                 <label class="flex items-center gap-2 text-sm"><input v-model="typeForm.is_filterable" type="checkbox" /> {{ t('catalog::admin.taxonomy_option_types.use_category_filter') }}</label>
                 <FormField :label="t('catalog::admin.taxonomy_option_types.order')" :error="typeErrors.position"><input v-model.number="typeForm.position" :class="inputClass" type="number" min="0" /></FormField>
                 <div class="flex gap-2">

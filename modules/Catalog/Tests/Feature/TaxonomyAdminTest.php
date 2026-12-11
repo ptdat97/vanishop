@@ -71,6 +71,8 @@ it('tuỳ chọn biến thể (ADR-045): tạo loại (vd. Chất liệu, dropdo
         ->assertSessionHasNoErrors();
     $material = T::seed(fn () => OptionType::query()->where('code', 'material')->sole());
     expect($material->display_type->value)->toBe('dropdown')->and($material->is_filterable)->toBeTrue();
+    $this->post('/admin/catalog/option-types', ['code' => 'pattern', 'display_type' => 'image', 'position' => 6, 'translations' => ['vi' => ['name' => 'Hoạ tiết']]])->assertSessionHasNoErrors();
+    expect(T::seed(fn () => OptionType::query()->where('code', 'pattern')->sole()->display_type->value))->toBe('image');
     $this->post('/admin/catalog/option-types', ['code' => 'Có Dấu', 'display_type' => 'button', 'position' => 0, 'translations' => ['vi' => ['name' => 'X']]])->assertSessionHasErrors('code');
 
     $this->post("/admin/catalog/option-types/{$material->id}/values", ['code' => 'COTTON', 'position' => 1, 'translations' => ['vi' => ['name' => 'Cotton']]])->assertSessionHasNoErrors();

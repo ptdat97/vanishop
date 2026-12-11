@@ -155,6 +155,21 @@ it('dữ liệu cho bộ chọn tương tác (mỗi trục một hàng): trục 
         ->and($state['labels']['choose'])->toBe(__('storefront::messages.choose_option', ['name' => ':name']));
 });
 
+it('loại tuỳ chọn kiểu ảnh: nhãn là ảnh SKU mang giá trị, chưa có ảnh thì hiện tên', function () {
+    Storage::fake('public');
+    T::seed(fn () => OptionType::query()->where('code', OptionType::COLOR)->update(['display_type' => 'image']));
+    T::seed(fn () => app(VariantImages::class)->addFiles($this->pinkS->product, $this->pinkS, [UploadedFile::fake()->image('hong.jpg', 600, 900)]));
+
+    $dom = variantPickerDom($this->get("/san-pham/{$this->slug}")->assertOk()->getContent());
+    $label = fn (string $code) => $dom->query('//input[@name="axis[color]" and @value="'.$code.'"]/parent::label')->item(0);
+
+    // Ảnh nhãn là kích thước có tên `catalog.option_image` (mặc định 96×128 cắt khung), không phải ảnh sản phẩm 400px.
+    expect($dom->query('.//img', $label($this->pink))->item(0)?->getAttribute('src'))->toContain('w96h128c')
+        ->and($dom->query('.//img', $label($this->navy))->length)->toBe(0)
+        ->and($label($this->navy)->textContent)->toContain($this->navyS->valueOf('color')->label())
+        ->and($dom->query('//input[@name="axis[size]"]/parent::label//img')->length)->toBe(0);
+});
+
 it('bộ chọn tương tác gửi mọi trục kèm SKU: server nhận khi SKU khớp mọi trục, chặn khi lệch trục sau', function () {
     $size = $this->pinkS->valueOf('size')->code;
     $this->post('/gio-hang', ['variant_id' => $this->pinkS->id, 'axis' => ['color' => $this->pink, 'size' => $size]])->assertSessionHasNoErrors();

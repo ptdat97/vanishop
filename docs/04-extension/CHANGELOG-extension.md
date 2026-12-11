@@ -6,6 +6,18 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.222 — 2026-12-11 · Extension API 1.102.0
+
+Kiểu hiển thị loại tuỳ chọn mới `image` (Admin → Catalog → Tuỳ chọn biến thể, cạnh ô màu / nút / thả xuống): bộ chọn biến thể ở trang sản phẩm dùng ảnh đầu tiên của SKU mang giá trị làm nhãn (`options[].values[].image_url`), chưa có ảnh thì hiện tên. Ảnh nhãn resize theo kích thước có tên mới của Core `catalog.option_image` (mặc định 96×128 cắt khung — 2× ô 48×64), nhân viên chỉnh được ở Admin → Thư viện ảnh → Kích thước ảnh. Không phá vỡ; Extension API không đổi.
+
+- `Catalog\Application\Media\CatalogImageSizes` — Core tự khai một `ImageSizeProvider` (tag `vani.catalog.image_sizes`); trục kiểu `image` trả `image_url` ở kích thước này, trục khác giữ 400px.
+- `OptionDisplayType::Image`; khoá dịch `catalog::labels.option_display.image`, `catalog::texts.image_sizes.option_image`, `catalog::admin.taxonomy_option_types.image_display_hint`. Lọc ở danh mục theo mã giá trị (như `button`/`dropdown`).
+- Storefront API v1: `options[].display_type` (product) và `facets.options[].display_type` (products meta) thêm giá trị `image` — client cần coi giá trị lạ như `button`.
+- Ma trận biến thể: trục kiểu `image` được ưu tiên làm trục nhận ảnh (trước trục ô màu); thêm nhanh loại tuỳ chọn có lựa chọn "Ảnh".
+- `vani-base` `partials/variant-picker`: nhánh `image` (ô ảnh 48×64, gạch chéo khi hết hàng). Theme con override partial này cần thêm nhánh, nếu không giá trị `image` rơi về kiểu nút.
+
+**Plugin cần cập nhật:** không.
+
 ## 0.5.221 — 2026-12-11 · Extension API 1.102.0
 
 Xoá sản phẩm trong Admin (một và hàng loạt) không còn giới hạn bản nháp: xoá được mọi trạng thái khi chưa SKU nào đã phát sinh lịch sử ở bất kỳ nhà cung cấp `VariantUsage` nào (đơn hàng, đổi trả, giỏ, tồn/giữ hàng, bảng giá ngoài niêm yết, plugin). Đã phát sinh → từ chối bằng `RuleViolation` mã `catalog.product_has_history` (409, `details.usages` = mã nhà cung cấp), giữ nguyên sản phẩm và lịch sử; dùng "Ngừng bán". Không phá vỡ. Extension API không đổi.

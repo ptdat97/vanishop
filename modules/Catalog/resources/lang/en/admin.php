@@ -423,6 +423,7 @@ return [
         'filterable_suffix' => ' · filterable',
         'group' => 'Group',
         'hex_code' => 'Hex code',
+        'image_display_hint' => 'Each value shows the first image of the SKUs carrying it (assign images in the product\'s variant matrix); without an image the name is shown.',
         'lowercase_material' => 'lowercase, e.g. material',
         'name_label' => 'Name (:label)',
         'no_option_types_yet' => 'No option types yet.',

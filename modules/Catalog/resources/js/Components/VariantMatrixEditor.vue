@@ -122,7 +122,9 @@ const valueImages = reactive<Record<number, number[]>>({});
 watch(valueImages, () => {
     if (!initializing) dirty.value = true;
 }, { deep: true });
-const imageAxis = computed<Axis | null>(() => activeAxes.value.find((axis) => isSwatch(axis.option_type_id)) ?? activeAxes.value[0] ?? null);
+/** Trục nhận ảnh: loại hiển thị bằng ảnh, rồi loại ô màu, rồi trục đầu. */
+const imageAxis = computed<Axis | null>(() => activeAxes.value.find((axis) => typeById.value.get(axis.option_type_id)?.display_type === 'image')
+    ?? activeAxes.value.find((axis) => isSwatch(axis.option_type_id)) ?? activeAxes.value[0] ?? null);
 const imageAxisIndex = computed(() => (imageAxis.value ? activeAxes.value.indexOf(imageAxis.value) : -1));
 /** Giá trị của trục ảnh đang có ít nhất một SKU bật. */
 const imageValues = computed<number[]>(() => (imageAxis.value
@@ -471,7 +473,7 @@ function createValue(axis: Axis): void {
 }
 
 const quickType = reactive({ name: '', display_type: 'button' });
-const displayTypeOptions = [{ value: 'button', label: t('catalog::admin.variant_matrix_editor.button') }, { value: 'swatch', label: t('catalog::admin.variant_matrix_editor.swatch') }, { value: 'dropdown', label: t('catalog::admin.variant_matrix_editor.list') }];
+const displayTypeOptions = [{ value: 'button', label: t('catalog::admin.variant_matrix_editor.button') }, { value: 'swatch', label: t('catalog::admin.variant_matrix_editor.swatch') }, { value: 'dropdown', label: t('catalog::admin.variant_matrix_editor.list') }, { value: 'image', label: t('catalog::admin.variant_matrix_editor.image') }];
 
 function createType(): void {
     const name = quickType.name.trim();

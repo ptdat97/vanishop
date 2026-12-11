@@ -423,6 +423,7 @@ return [
         'filterable_suffix' => ' · lọc được',
         'group' => 'Nhóm',
         'hex_code' => 'Mã hex',
+        'image_display_hint' => 'Mỗi giá trị hiện bằng ảnh đầu tiên của SKU mang giá trị đó (gán ảnh ở ma trận biến thể của sản phẩm); chưa có ảnh thì hiện tên.',
         'lowercase_material' => 'chữ thường, vd. material',
         'name_label' => 'Tên (:label)',
         'no_option_types_yet' => 'Chưa có loại tuỳ chọn.',
