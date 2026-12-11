@@ -19,7 +19,6 @@ return [
     'newest' => 'Mới nhất',
     'no_categories' => 'Cửa hàng chưa có danh mục nào.',
     'no_matching_products' => 'Không có sản phẩm phù hợp.',
-    'no_subcategories' => 'Danh mục này chưa có danh mục con.',
     'picked_for_you' => 'Dành cho bạn',
     'popular_searches' => 'Tìm kiếm nổi bật',
     'popular_searches_heading' => 'Tìm kiếm phổ biến',

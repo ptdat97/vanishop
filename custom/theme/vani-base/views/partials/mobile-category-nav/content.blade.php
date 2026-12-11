@@ -24,13 +24,8 @@
 
     <div data-cnav-panels></div>
 
-    <x-vani::hook-slot name="vani.storefront.header.nav" class="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-gray-600" />
-
     <template data-cnav-template="panel">
         <div role="tabpanel" tabindex="0" class="outline-none motion-safe:animate-fade-in"></div>
-    </template>
-    <template data-cnav-template="empty">
-        <p class="py-12 text-center text-sm text-gray-500">{{ __('theme::catalog.no_subcategories') }}</p>
     </template>
     <template data-cnav-template="all">
         <p class="mt-1 text-center">

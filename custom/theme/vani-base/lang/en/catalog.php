@@ -19,7 +19,6 @@ return [
     'newest' => 'Newest',
     'no_categories' => 'There are no categories yet.',
     'no_matching_products' => 'No matching products.',
-    'no_subcategories' => 'This category has no subcategories yet.',
     'picked_for_you' => 'Picked for you',
     'popular_searches' => 'Popular searches',
     'popular_searches_heading' => 'Popular searches',

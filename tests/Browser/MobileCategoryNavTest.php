@@ -38,16 +38,21 @@ it('mở menu di động, nhóm danh mục theo cây và đổi danh mục cấp
         ->assertSeeIn('#vani-cnav-tab-'.mobileNavCategoryId('my-pham').'-panel', 'Chăm sóc da')
         ->assertSeeIn('#vani-cnav-tab-'.mobileNavCategoryId('my-pham').'-panel', 'Serum');
 
-    $page->click('#vani-cnav-tab-'.mobileNavCategoryId('qua-tang'))
-        ->assertAttribute('#vani-cnav-tab-'.mobileNavCategoryId('qua-tang'), 'aria-selected', 'true')
-        ->assertSeeIn('#vani-cnav-tab-'.mobileNavCategoryId('qua-tang').'-panel', 'Danh mục này chưa có danh mục con.')
+    // Quà tặng không có con → dòng link full ngang dưới vùng chia đôi, không phải tab.
+    $page->assertMissing('#vani-cnav-tab-'.mobileNavCategoryId('qua-tang'))
+        ->assertSeeIn('[data-cnav-rows]', 'Quà tặng')
+        ->assertAttributeContains('[data-cnav-rows] a', 'href', '/danh-muc/qua-tang');
+
+    $page->click('#vani-cnav-tab-'.mobileNavCategoryId('gia-dung'))
+        ->assertAttribute('#vani-cnav-tab-'.mobileNavCategoryId('gia-dung'), 'aria-selected', 'true')
+        ->assertSeeIn('#vani-cnav-tab-'.mobileNavCategoryId('gia-dung').'-panel', 'Nồi chảo')
         ->assertMissing('#vani-cnav-tab-'.mobileNavCategoryId('my-pham').'-panel')
         ->assertScript('document.documentElement.scrollWidth <= window.innerWidth', true)
         ->assertMissing('#vani-mobile-menu [data-vani-bottom-nav]')
         ->assertNoJavaScriptErrors();
 });
 
-it('menu "Di động" có mục đầu là link thẳng (không có con) vẫn mở sẵn mục đầu', function () {
+it('menu "Di động": mục có con là tab (mở sẵn tab đầu), mục không con là dòng full ngang theo thứ tự', function () {
     $item = fn (array $overrides): array => ['link' => null, 'label' => [], 'badge' => null, 'enabled' => true, 'children' => [], ...$overrides];
     $menus = app(MenuRepository::class);
     $menus->saveDraft('mobile', [
@@ -55,14 +60,32 @@ it('menu "Di động" có mục đầu là link thẳng (không có con) vẫn m
         $item(['label' => ['vi' => 'Bộ sưu tập'], 'children' => [
             $item(['link' => ['type' => 'route', 'value' => 'storefront.track'], 'label' => ['vi' => 'Tra cứu đơn']]),
         ]]),
+        $item(['link' => ['type' => 'route', 'value' => 'storefront.search'], 'label' => ['vi' => 'Tìm kiếm'], 'badge' => 'new']),
     ]);
     $menus->publish('mobile');
 
     visit('/')->resize(375, 812)
         ->click('[data-vani-mobile-menu-open]')
-        ->assertAttribute('#vani-cnav-tab-m0', 'aria-selected', 'true')
-        ->assertAttribute('#vani-cnav-tab-m1', 'aria-selected', 'false')
-        ->assertSeeIn('#vani-cnav-tab-m0-panel', 'Danh mục này chưa có danh mục con.')
+        ->assertAttribute('#vani-cnav-tab-m1', 'aria-selected', 'true')
+        ->assertSeeIn('#vani-cnav-tab-m1-panel', 'Tra cứu đơn')
+        ->assertMissing('#vani-cnav-tab-m0')
+        ->assertScript("[...document.querySelectorAll('[data-cnav-rows] [data-cnav-name]')].map((el) => el.textContent).join('|')", 'Thương hiệu|Tìm kiếm')
+        ->assertVisible('[data-cnav-rows] li:last-child [data-cnav-badge="new"]')
+        ->assertNoJavaScriptErrors();
+});
+
+it('menu "Di động" không mục nào có con: bỏ vùng chia đôi, chỉ còn danh sách dòng', function () {
+    $item = fn (array $overrides): array => ['link' => null, 'label' => [], 'badge' => null, 'enabled' => true, 'children' => [], ...$overrides];
+    $menus = app(MenuRepository::class);
+    $menus->saveDraft('mobile', [
+        $item(['link' => ['type' => 'route', 'value' => 'storefront.brands'], 'label' => ['vi' => 'Thương hiệu']]),
+    ]);
+    $menus->publish('mobile');
+
+    visit('/')->resize(375, 812)
+        ->click('[data-vani-mobile-menu-open]')
+        ->assertVisible('[data-cnav-rows]')
+        ->assertMissing('[data-cnav-split]')
         ->assertNoJavaScriptErrors();
 });
 

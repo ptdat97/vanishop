@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.220 — 2026-12-11 · Extension API 1.102.0
+
+Menu di động (`vani-base`): mục cấp 1 không có danh mục con hiện thành dòng link full ngang ở danh sách dưới vùng chia đôi (giữ thứ tự); chỉ mục có con mới là tab ở cột trái, mở sẵn tab đầu. Không mục nào có con → bỏ vùng chia đôi, chỉ còn danh sách. Áp dụng cho cả menu "Di động" và cây danh mục Catalog. Không phá vỡ. Extension API không đổi.
+
+- Partial mới `partials/mobile-category-nav/rows` (`[data-cnav-rows-box]`, `<template data-cnav-template="row">`); vùng chia đôi có `[data-cnav-split]`. Slot `vani.storefront.header.nav` chuyển từ cột phải xuống dưới danh sách dòng.
+- Gỡ `<template data-cnav-template="empty">` và khoá dịch `theme::catalog.no_subcategories` (tab luôn có con). Node JS bỏ trường `navigate`.
+
+**Plugin cần cập nhật:** không. Theme con override `mobile-menu-content` cần thêm `data-cnav-split` và `@include` partial `rows`.
+
 ## 0.5.219 — 2026-12-11 · Extension API 1.102.0
 
 Menu di động (`vani-base`, `js/mobile-category-nav.js`): luôn mở sẵn mục cấp 1 đầu tiên. Trước đây nếu mục đầu là link thẳng (menu "Di động" có mục cấp 1 không con mà có link) thì mở sẵn mục thứ hai. Mục đầu không có con hiện trạng thái trống + "Xem tất cả"; bấm vào mục đó vẫn mở link như cũ. Không phá vỡ. Extension API không đổi.
