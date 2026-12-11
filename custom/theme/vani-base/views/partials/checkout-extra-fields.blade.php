@@ -17,16 +17,16 @@
                 @else
                     <label for="{{ $id }}" class="vani-overline">{{ $field['label'] }}@if ($field['required']) <span aria-hidden="true">*</span>@endif</label>
                     @if ($field['type'] === 'text')
-                        <textarea id="{{ $id }}" name="{{ $name }}" rows="2" maxlength="{{ $field['max'] }}" @required($field['required']) @error($key) aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror class="mt-1 w-full rounded border border-slate-300 px-3 py-2">{{ $value }}</textarea>
+                        <textarea id="{{ $id }}" name="{{ $name }}" rows="2" maxlength="{{ $field['max'] }}" @required($field['required']) @error($key) aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror class="vani-input mt-1">{{ $value }}</textarea>
                     @elseif ($field['type'] === 'select')
-                        <select id="{{ $id }}" name="{{ $name }}" @required($field['required']) @error($key) aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
+                        <select id="{{ $id }}" name="{{ $name }}" @required($field['required']) @error($key) aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror class="vani-input mt-1">
                             <option value=""></option>
                             @foreach ($field['options'] as $option)
                                 <option value="{{ $option['value'] }}" @selected((string) $value === $option['value'])>{{ $option['label'] }}</option>
                             @endforeach
                         </select>
                     @else
-                        <input id="{{ $id }}" name="{{ $name }}" type="{{ ['int' => 'number', 'date' => 'date'][$field['type']] ?? 'text' }}" value="{{ $value }}" @if ($field['type'] === 'int') inputmode="numeric" @isset($field['min']) min="{{ $field['min'] }}" @endisset @isset($field['max']) max="{{ $field['max'] }}" @endisset @elseif ($field['max']) maxlength="{{ $field['max'] }}" @endif @required($field['required']) @error($key) aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
+                        <input id="{{ $id }}" name="{{ $name }}" type="{{ ['int' => 'number', 'date' => 'date'][$field['type']] ?? 'text' }}" value="{{ $value }}" @if ($field['type'] === 'int') inputmode="numeric" @isset($field['min']) min="{{ $field['min'] }}" @endisset @isset($field['max']) max="{{ $field['max'] }}" @endisset @elseif ($field['max']) maxlength="{{ $field['max'] }}" @endif @required($field['required']) @error($key) aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror class="vani-input mt-1">
                     @endif
                 @endif
                 @if ($field['help'])<p class="mt-1 text-xs text-slate-500">{{ $field['help'] }}</p>@endif

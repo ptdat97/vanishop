@@ -8,11 +8,11 @@
         @csrf
         <div>
             <label for="number" class="block text-sm">{{ __('theme::order.order_number') }}</label>
-            <input id="number" name="number" value="{{ old('number', request('number')) }}" required class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
+            <input id="number" name="number" value="{{ old('number', request('number')) }}" required class="vani-input mt-1">
         </div>
         <div>
             <label for="track-phone" class="block text-sm">{{ __('theme::order.track_phone_hint') }}</label>
-            <input id="track-phone" name="phone" type="tel" required class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
+            <input id="track-phone" name="phone" type="tel" required class="vani-input mt-1">
         </div>
         <button type="submit" class="self-end vani-button">{{ __('theme::order.look_up') }}</button>
     </form>

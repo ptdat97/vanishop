@@ -15,12 +15,12 @@
             @error('token')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
             <div>
                 <label for="password" class="block text-sm">{{ __('theme::account.new_password_at_least_8') }}</label>
-                <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
+                <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required class="vani-input mt-1">
                 @error('password')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
             </div>
             <div>
                 <label for="password_confirmation" class="block text-sm">{{ __('theme::account.confirm_new_password') }}</label>
-                <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" required class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
+                <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" required class="vani-input mt-1">
             </div>
             <button type="submit" class="w-full vani-button">{{ __('theme::account.save_new_password') }}</button>
         </form>

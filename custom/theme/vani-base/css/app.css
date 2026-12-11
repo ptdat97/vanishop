@@ -613,19 +613,6 @@ html:has(.vani-modal[open]) {
     animation: vani-toast-slide-out 250ms var(--ease-luxury) forwards;
 }
 
-.vani-toast-progress {
-    position: absolute;
-    top: 0;
-    left: 0;
-    height: 3px;
-    border-radius: var(--radius-theme) var(--radius-theme) 0 0;
-    background: currentColor;
-    opacity: 0.5;
-    transform-origin: 0% 0%;
-    transform: scalex(1);
-    animation: vani-toast-progress linear forwards;
-}
-
 @keyframes vani-toast-slide-in {
     from {
         opacity: 0;
@@ -649,20 +636,11 @@ html:has(.vani-modal[open]) {
     }
 }
 
-@keyframes vani-toast-progress {
-    to {
-        transform: scalex(0);
-    }
-}
-
 @media (prefers-reduced-motion: reduce) {
     .vani-toast {
         animation: none;
     }
     .vani-toast-closing {
-        animation: none;
-    }
-    .vani-toast-progress {
         animation: none;
     }
 }
@@ -1124,6 +1102,11 @@ html:has(.vani-modal[open]) {
         text-transform: uppercase;
     }
 
+    /* Ô nhập form tài khoản, tra cứu đơn, đổi trả, ô thêm của checkout (input, select, textarea). Khoảng cách ngoài để utility. */
+    .vani-input {
+        @apply w-full rounded border border-slate-300 px-3 py-2;
+    }
+
     /* <summary> dạng hàng (tiêu đề + mũi tên [data-chevron] xoay khi mở), không marker mặc định: nhóm bộ lọc, tóm tắt checkout. */
     .vani-summary {
         @apply flex cursor-pointer items-center justify-between gap-3;
@@ -1207,6 +1190,3 @@ html:has(.vani-modal[open]) {
     }
 }
 
-body:has([data-vani-cms-announcement]:not([hidden])) [data-vani-announcement] {
-    display: none;
-}

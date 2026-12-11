@@ -13,7 +13,7 @@
             @csrf
             <div>
                 <label for="code" class="block text-sm">{{ __('theme::account.register_otp_code') }}</label>
-                <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" required maxlength="10" class="mt-1 w-full rounded border border-slate-300 px-3 py-2 tracking-widest">
+                <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" required maxlength="10" class="vani-input mt-1 tracking-widest">
                 @error('code')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
             </div>
             <button type="submit" class="w-full vani-button">{{ __('theme::account.register_otp_submit') }}</button>

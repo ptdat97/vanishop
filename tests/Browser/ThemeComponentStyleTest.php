@@ -59,4 +59,12 @@ it('nút đặc gọn và nút viền giữ giao diện hiện tại', function 
         'border-top-color' => 'rgb(233, 233, 230)', 'border-radius' => '2px', 'padding-top' => '0px', 'padding-right' => '12px',
         'font-size' => '14px', 'font-weight' => '500', 'line-height' => '20px', 'min-height' => '44px', 'height' => '44px',
     ]],
+    'ô nhập (email đăng nhập)' => ['/tai-khoan/dang-nhap', 'form[data-vani-login] input[name="email"]', [
+        'display' => 'inline-block', 'width' => '640px', 'margin-top' => '4px', 'background-color' => 'rgba(0, 0, 0, 0)', 'border-top-width' => '1px',
+        'border-top-color' => 'rgb(214, 214, 209)', 'border-radius' => '4px', 'padding-top' => '8px', 'padding-left' => '12px', 'font-size' => '14px', 'height' => '40.3906px',
+    ]],
+    'ô nhập (mã đơn, tra cứu)' => ['/tra-cuu-don', '#number', [
+        'display' => 'inline-block', 'width' => '535px', 'margin-top' => '4px', 'background-color' => 'rgba(0, 0, 0, 0)', 'border-top-width' => '1px',
+        'border-top-color' => 'rgb(214, 214, 209)', 'border-radius' => '4px', 'padding-top' => '8px', 'padding-left' => '12px', 'font-size' => '14px', 'height' => '40.3906px',
+    ]],
 ]);

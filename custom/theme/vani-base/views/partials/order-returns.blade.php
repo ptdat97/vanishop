@@ -131,7 +131,7 @@
                     </div>
                     <div>
                         <label for="return-note" class="block">{{ __('theme::order.note_shop_optional') }}</label>
-                        <textarea id="return-note" name="note" rows="2" maxlength="500" class="mt-1 w-full rounded border border-slate-300 px-3 py-2">{{ old('note') }}</textarea>
+                        <textarea id="return-note" name="note" rows="2" maxlength="500" class="vani-input mt-1">{{ old('note') }}</textarea>
                     </div>
                     <div>
                         <label for="return-photos" class="block">{{ __('theme::order.return_photos_hint') }}</label>

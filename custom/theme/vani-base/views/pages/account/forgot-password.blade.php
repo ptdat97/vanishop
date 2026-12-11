@@ -11,7 +11,7 @@
             @csrf
             <div>
                 <label for="email" class="block text-sm">Email</label>
-                <input id="email" name="email" type="email" autocomplete="email" value="{{ old('email') }}" required class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
+                <input id="email" name="email" type="email" autocomplete="email" value="{{ old('email') }}" required class="vani-input mt-1">
                 @error('email')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
             </div>
             <button type="submit" class="w-full vani-button">{{ __('theme::account.send_reset_link') }}</button>

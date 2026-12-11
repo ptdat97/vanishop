@@ -32,7 +32,7 @@
                     <div>
                         <label for="reason" class="block text-sm">{{ __('theme::account.cancellation_note') }}</label>
                         <textarea id="reason" name="reason" rows="2" maxlength="255" @error('reason') aria-invalid="true" aria-describedby="reason-error" @enderror
-                                  class="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-base">{{ old('reason') }}</textarea>
+                                  class="vani-input mt-1 text-base">{{ old('reason') }}</textarea>
                         @error('reason')<p id="reason-error" class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
                     </div>
                     <button type="submit" class="min-h-11 justify-self-start rounded border border-red-300 px-4 py-2 text-sm text-red-700">{{ __('theme::account.cancel_order') }}</button>

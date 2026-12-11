@@ -31,7 +31,7 @@
                         @csrf
                         <div>
                             <label for="code" class="block text-sm">{{ __('theme::account.enter_deletion_code') }}</label>
-                            <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
+                            <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required class="vani-input mt-1">
                             @error('code')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
                         </div>
                         <div class="flex flex-wrap items-center gap-3">
@@ -51,7 +51,7 @@
                     @error('business')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
                     <div>
                         <label for="password" class="block text-sm">{{ __('theme::account.enter_password_confirm') }}</label>
-                        <input id="password" name="password" type="password" autocomplete="current-password" required class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
+                        <input id="password" name="password" type="password" autocomplete="current-password" required class="vani-input mt-1">
                         @error('password')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
                     </div>
                     <div class="flex flex-wrap items-center gap-3">

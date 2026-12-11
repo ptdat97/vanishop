@@ -17,12 +17,12 @@
                 </div>
                 <div>
                     <label for="full_name" class="block text-sm">{{ __('theme::common.full_name') }}</label>
-                    <input id="full_name" name="full_name" type="text" autocomplete="name" required value="{{ old('full_name', $customer->fullName) }}" class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
+                    <input id="full_name" name="full_name" type="text" autocomplete="name" required value="{{ old('full_name', $customer->fullName) }}" class="vani-input mt-1">
                     @error('full_name')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
                 </div>
                 <div>
                     <label for="email" class="block text-sm">Email</label>
-                    <input id="email" name="email" type="email" autocomplete="email" value="{{ old('email', $customer->email) }}" class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
+                    <input id="email" name="email" type="email" autocomplete="email" value="{{ old('email', $customer->email) }}" class="vani-input mt-1">
                     @error('email')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
                     @if ($customer->email && ! $customer->emailVerified)
                         {{-- Nút gửi lại thuộc form riêng (không lồng form) — thuộc tính `form`. --}}
@@ -35,12 +35,12 @@
                 <div class="grid gap-3 sm:grid-cols-2">
                     <div>
                         <label for="birth_date" class="block text-sm">{{ __('theme::account.date_birth') }}</label>
-                        <input id="birth_date" name="birth_date" type="date" autocomplete="bday" value="{{ old('birth_date', $customer->birthDate) }}" class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
+                        <input id="birth_date" name="birth_date" type="date" autocomplete="bday" value="{{ old('birth_date', $customer->birthDate) }}" class="vani-input mt-1">
                         @error('birth_date')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
                     </div>
                     <div>
                         <label for="gender" class="block text-sm">{{ __('theme::account.gender') }}</label>
-                        <select id="gender" name="gender" class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
+                        <select id="gender" name="gender" class="vani-input mt-1">
                             <option value="">—</option>
                             @foreach (['female' => __('theme::account.female'), 'male' => 'Nam', 'other' => __('theme::account.other')] as $value => $label)
                                 <option value="{{ $value }}" @selected(old('gender', $customer->gender) === $value)>{{ $label }}</option>
@@ -63,18 +63,18 @@
                 @if ($customer->hasPassword)
                     <div>
                         <label for="current_password" class="block text-sm">{{ __('theme::account.current_password') }}</label>
-                        <input id="current_password" name="current_password" type="password" autocomplete="current-password" required class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
+                        <input id="current_password" name="current_password" type="password" autocomplete="current-password" required class="vani-input mt-1">
                         @error('current_password')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
                     </div>
                 @endif
                 <div>
                     <label for="password" class="block text-sm">{{ __('theme::account.new_password_at_least_8') }}</label>
-                    <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
+                    <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required class="vani-input mt-1">
                     @error('password')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
                 </div>
                 <div>
                     <label for="password_confirmation" class="block text-sm">{{ __('theme::account.confirm_new_password') }}</label>
-                    <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" required class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
+                    <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" required class="vani-input mt-1">
                 </div>
                 <button type="submit" class="rounded-[var(--radius-theme)] border border-primary px-4 py-2">{{ $customer->hasPassword ? __('theme::account.change_password') : __('theme::account.set_password') }}</button>
             </form>

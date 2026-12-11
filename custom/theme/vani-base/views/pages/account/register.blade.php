@@ -23,27 +23,27 @@
                 @error('business')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
                 <div>
                     <label for="full_name" class="block text-sm">{{ __('theme::common.full_name') }}</label>
-                    <input id="full_name" name="full_name" type="text" autocomplete="name" value="{{ old('full_name') }}" required maxlength="120" class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
+                    <input id="full_name" name="full_name" type="text" autocomplete="name" value="{{ old('full_name') }}" required maxlength="120" class="vani-input mt-1">
                     @error('full_name')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
                 </div>
                 <div>
                     <label for="email" class="block text-sm">Email</label>
-                    <input id="email" name="email" type="email" autocomplete="email" value="{{ old('email') }}" required class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
+                    <input id="email" name="email" type="email" autocomplete="email" value="{{ old('email') }}" required class="vani-input mt-1">
                     @error('email')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
                 </div>
                 <div>
                     <label for="phone" class="block text-sm">{{ __('theme::common.phone_number') }}</label>
-                    <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" value="{{ old('phone') }}" required maxlength="20" class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
+                    <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" value="{{ old('phone') }}" required maxlength="20" class="vani-input mt-1">
                     @error('phone')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
                 </div>
                 <div>
                     <label for="password" class="block text-sm">{{ __('theme::account.password_at_least_8_characters') }}</label>
-                    <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
+                    <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required class="vani-input mt-1">
                     @error('password')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
                 </div>
                 <div>
                     <label for="password_confirmation" class="block text-sm">{{ __('theme::account.confirm_password') }}</label>
-                    <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" required class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
+                    <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" required class="vani-input mt-1">
                 </div>
                 <label class="flex items-start gap-2 text-sm">
                     <input type="checkbox" name="marketing_email" value="1" @checked(old('marketing_email')) class="mt-0.5">
