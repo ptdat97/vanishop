@@ -355,10 +355,9 @@ html:has(.vani-modal[open]) {
     }
 }
 
-/* Menu trang tài khoản trên điện thoại (header.js — mountAccountMenu): danh sách thành dropdown dưới nút. Chưa có JS: danh
-   sách hiện như trên máy tính. */
+/* Menu trang tài khoản (<details>) trên điện thoại: danh sách thành dropdown dưới <summary>. */
 @media (max-width: 767px) {
-    [data-vani-account-menu-root][data-enhanced] [data-vani-account-menu-panel] {
+    [data-vani-account-menu-root] [data-vani-account-menu-panel] {
         @apply absolute z-50 max-h-[70vh] min-w-56 overflow-y-auto rounded border border-slate-200 bg-white p-3 shadow-lg;
     }
 }
@@ -1179,9 +1178,22 @@ html:has(.vani-modal[open]) {
 }
 
 /*
- * Khung tóm tắt checkout là <details>: điện thoại thu gọn sau <summary>; máy tính luôn mở (::details-content), ẩn <summary>.
- * Trình duyệt chưa có ::details-content: máy tính vẫn hiện <summary> (checkout.js tự mở khung). Ngoài layer để thắng utility flex.
+ * <details> luôn mở trên màn rộng (::details-content), ẩn <summary>: menu tài khoản (≥ md), khung tóm tắt checkout (≥ lg).
+ * Trình duyệt chưa có ::details-content: vẫn hiện <summary>, JS (header.js, checkout.js) mở sẵn. Ngoài layer để thắng utility flex.
  */
+@media (width >= 48rem) {
+    @supports selector(::details-content) {
+        [data-vani-account-menu-root] > summary {
+            display: none;
+        }
+
+        [data-vani-account-menu-root]::details-content {
+            content-visibility: visible;
+            display: contents;
+        }
+    }
+}
+
 @media (width >= 1024px) {
     @supports selector(::details-content) {
         [data-checkout-summary-toggle] {

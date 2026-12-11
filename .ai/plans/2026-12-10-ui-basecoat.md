@@ -7,7 +7,7 @@
   - "chọn daisyUI + Basecoat, viết lại plan chi tiết"
   - "đồng ý cả 5, commit rồi bắt đầu bước 1"
   - (sau bước 1) "Bỏ daisyUI, giữ Basecoat"
-- Trạng thái: Đang làm. Bước 1–5 xong (2026-12-11).
+- Trạng thái: Đang làm. Bước 1–6 xong (2026-12-11).
 
 ## Quyết định
 
@@ -17,6 +17,8 @@
 3. Trần JS +8 / CSS +6 kB gz.
 4. Mục menu cấp 1 có con thành nút, link danh mục cha vào panel ("Xem tất cả …").
 5. Làm menu tài khoản bằng Basecoat.
+
+**2026-12-11** — Bước 6: Owner chọn `<details>` cho menu tài khoản thay Basecoat `dropdown-menu` (quyết định 5 đổi; lý do ở bảng bước 6).
 
 **2026-12-11** — Bỏ daisyUI. Bước 1 đo thực tế:
 - daisyUI sinh **toàn bộ** CSS của component có trong `include`, kể cả khi view chưa dùng class (ước lượng ở plan cũ sai). Riêng `button` đã thêm 10 KB CSS chưa nén (+1,3 kB gz).
@@ -103,7 +105,7 @@ Quy trình mỗi bước:
 | 3 | **Menu chính cấp 2–3** → cài `basecoat-css@1.4.5` (ghim bản), `basecoat` + `navigation-menu`. Mục cấp 1 có con thành `<button>`, panel `[data-popover]` có "Xem tất cả {tên}". Không JS: giữ `group-focus-within` | `package.json`, `partials/menu`, `partials/menu-list`, `partials/header/desktop`, `js/app.js`, `lang/*/layout.php` | Browser mới: rê chuột mở / rời đóng; Tab / Enter mở, mũi tên, Escape đóng và trả focus, `aria-expanded`; không JS mở bằng focus. `MenuTest` giữ dữ liệu menu | ✅ |
 | 4 | **Tóm tắt đơn ở checkout (điện thoại)** → `<details>` (không JS vẫn mở / đóng), bỏ code `data-open` trong `checkout.js` | `partials/checkout-summary-toggle`, `js/checkout.js` | `CheckoutMobileTest`: thu gọn mặc định, mở / đóng, tổng tiền trên nút | ✅ |
 | 5 | **Nhóm bộ lọc danh sách** → `<details>` (Basecoat `accordion` với `data-multiple` nếu cần phím). Giữ nhóm đang mở sau khi `listing.js` dựng lại HTML | `partials/listing-filters`, `js/listing.js` | Browser: mở nhóm → lọc → nhóm vẫn mở, focus đúng | ✅ |
-| 6 | **Menu tài khoản (điện thoại)** → Basecoat `dropdown-menu` (đã duyệt), bỏ `mountAccountMenu` | `partials/account-menu`, `js/header.js` | `AccountMenuTest` giữ kỳ vọng + phím mũi tên | ⬜ |
+| 6 | **Menu tài khoản (điện thoại)** → `<details>` (Owner chọn 2026-12-11 thay Basecoat `dropdown-menu`: widget `role=menu`, `aria-hidden` khi đóng ẩn danh sách máy tính khỏi trình đọc màn hình, link plugin phải có `role=menuitem`). `mountAccountMenu` chỉ còn bấm ra ngoài / Escape | `partials/account-menu`, `js/header.js` | `AccountMenuTest` giữ kỳ vọng | ✅ |
 | 7 | **Ô nhập**: gộp class ô nhập lặp thành `vani-input` / `vani-select` / `vani-textarea` (giữ `id`, `name`, `aria-*`, cỡ chữ 16px iOS) | `css/app.css`, partial checkout / tài khoản / voucher | `ThemeComponentStyleTest`, `CheckoutMobileTest`, test lỗi form | ⬜ |
 | 8 | **Badge**: số món giỏ, `vani-bottom-nav-badge`, chip mã giảm giá → `vani-badge` | `css/app.css`, partial liên quan | Browser hiện có | ⬜ |
 | 9 | **Khoá quy ước bằng test**: view plugin không chứa class móc Basecoat; plugin chỉ dùng `vani-*` | `tests/Architecture/…` | Architecture | ⬜ |
@@ -130,6 +132,7 @@ Thứ tự: 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 11, cuối cùng là
 | 3 | 53,3 KB (54 569 byte, +9,5 KB) / 17,5 kB (+2,7) | 94,9 KB (97 153 byte, +116) / 18,3 kB | Basecoat lõi + `navigation-menu`; CSS chỉ thêm `aria-hidden:hidden` / `aria-[hidden=false]:block`, không rule cho lớp móc. `MainMenuTest` 3 test; Core 0.5.209 |
 | 4 | 53,1 KB (54 364 byte, −205) / 17,5 kB | 95,1 KB (97 408 byte, +255) / 18,4 kB | `<details>` + `::details-content`; bỏ toggle tự viết trong `checkout.js`. Còn 896 byte tới trần CSS — bước 5–8 phải bù. Core 0.5.210 |
 | 5 | 53,3 KB (54 580 byte, +216) / 17,6 kB | 95,2 KB (97 496 byte, +88) / 18,4 kB | `<details open>` gốc, không nạp accordion Basecoat (không thêm gì khi `data-multiple`). Lớp `vani-summary` dùng chung với tóm tắt checkout. Còn 808 byte tới trần CSS. Core 0.5.211 |
+| 6 | 53,2 KB (54 462 byte, −118) / 17,6 kB | 95,4 KB (97 685 byte, +189) / 18,4 kB | `<details>` + `::details-content` ở ≥ md. Còn 619 byte tới trần CSS. Core 0.5.212 |
 
 ## Docs cần cập nhật
 

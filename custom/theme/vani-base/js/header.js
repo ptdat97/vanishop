@@ -1,40 +1,28 @@
 import { mountMobileCategoryNav } from './mobile-category-nav.js';
 
 /**
- * Menu trang tài khoản trên điện thoại: nút mở/đóng danh sách thành dropdown dưới nút; bấm ra ngoài hoặc Escape thì đóng
- * (Escape trả focus về nút). Máy tính: danh sách luôn hiện. Chưa có JS: danh sách hiện, không có nút.
+ * Menu trang tài khoản (<details>, mở / đóng không cần JS): trên điện thoại bấm ra ngoài thì đóng, Escape đóng và trả focus về
+ * <summary>. Máy tính luôn mở bằng CSS; trình duyệt chưa có ::details-content thì mở sẵn ở đây.
  */
 export function mountAccountMenu() {
-    const desktop = window.matchMedia('(min-width: 48rem)');
-    document.querySelectorAll('[data-vani-account-menu-root]').forEach((root) => {
-        const toggle = root.querySelector('[data-vani-account-menu-toggle]');
-        const panel = root.querySelector('[data-vani-account-menu-panel]');
-        if (!toggle || !panel) return;
-
-        let open = false;
-        const render = () => {
-            toggle.setAttribute('aria-expanded', String(open));
-            panel.hidden = !open && !desktop.matches;
-        };
-        const setOpen = (value) => {
-            open = value;
-            render();
-        };
-
-        root.dataset.enhanced = '';
-        toggle.hidden = false;
-        toggle.addEventListener('click', () => setOpen(!open));
-        document.addEventListener('pointerdown', (event) => {
-            if (open && event.target instanceof Node && !root.contains(event.target)) setOpen(false);
-        });
-        document.addEventListener('keydown', (event) => {
-            if (event.key !== 'Escape' || !open) return;
-            setOpen(false);
-            toggle.focus();
-        });
-        desktop.addEventListener('change', render);
-        render();
+    const menu = document.querySelector('details[data-vani-account-menu-root]');
+    if (!menu) return;
+    const summary = menu.querySelector(':scope > summary');
+    const collapsible = () => menu.open && summary.checkVisibility();
+    document.addEventListener('pointerdown', (event) => {
+        if (collapsible() && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
     });
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || !collapsible()) return;
+        menu.open = false;
+        summary.focus();
+    });
+    if (!CSS.supports('selector(::details-content)')) {
+        const desktop = window.matchMedia('(min-width: 48rem)');
+        const sync = () => desktop.matches && (menu.open = true);
+        sync();
+        desktop.addEventListener('change', sync);
+    }
 }
 
 export function mountDialogs() {

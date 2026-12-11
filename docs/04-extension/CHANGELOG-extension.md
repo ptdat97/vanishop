@@ -6,6 +6,16 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.212 — 2026-12-11 · Extension API 1.100.0
+
+Menu trang tài khoản (điện thoại) dùng `<details>` ([plan UI Basecoat bước 6](../../.ai/plans/2026-12-10-ui-basecoat.md); Owner chọn `<details>` thay Basecoat `dropdown-menu` ngày 2026-12-11). Extension API không đổi.
+
+- Theme `vani-base`, partial `account-menu`: `[data-vani-account-menu-root]` là `<details>`, nút "Điều hướng tài khoản" là `<summary class="vani-summary">` (trước đây `<button aria-controls="vani-account-menu-dropdown">` do JS hiện). Không JS: thu gọn, bấm vẫn mở / đóng (trước đây không JS thì luôn hiện). Máy tính (≥ `md`) luôn mở bằng `::details-content`; trình duyệt chưa hỗ trợ thì hiện nút và header.js mở sẵn. Thuộc tính `data-enhanced` bỏ.
+- `header.js` `mountAccountMenu` chỉ còn: bấm ra ngoài thì đóng, Escape đóng và trả focus về `<summary>`.
+- Không dùng Basecoat `dropdown-menu`: là widget `role="menu"` (không hợp danh sách link điều hướng), gắn `aria-hidden` khi đóng (danh sách luôn hiện trên máy tính sẽ bị ẩn khỏi trình đọc màn hình), và link plugin ở slot `vani.storefront.account.menu` phải thêm `role="menuitem"`.
+
+**Plugin cần cập nhật:** không — link qua slot `vani.storefront.account.menu` giữ nguyên. Theme con override `partials.account-menu` nên theo markup mới.
+
 ## 0.5.211 — 2026-12-11 · Extension API 1.100.0
 
 Nhóm bộ lọc trang danh sách thu gọn được ([plan UI Basecoat bước 5](../../.ai/plans/2026-12-10-ui-basecoat.md)). Extension API không đổi.

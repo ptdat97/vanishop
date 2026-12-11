@@ -5,11 +5,12 @@ use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
 require_once __DIR__.'/../../modules/Customer/Tests/Feature/CustomerTestHelpers.php';
 
 /*
-| Menu trang tài khoản: điện thoại — nút "Điều hướng tài khoản" mở/đóng danh sách (bấm lại, Escape trả focus về nút, bấm ra
+| Menu trang tài khoản (<details>): điện thoại — <summary> "Điều hướng tài khoản" mở/đóng danh sách (bấm lại, Escape trả focus về nút, bấm ra
 | ngoài); máy tính — danh sách luôn hiện, không có nút.
 */
 
-$button = '[data-vani-account-menu-root] button[aria-controls="vani-account-menu-dropdown"]';
+$button = '[data-vani-account-menu-root] > summary';
+$expanded = "document.querySelector('[data-vani-account-menu-root]').open";
 $links = '[data-vani-account-menu-root] [data-vani-account-menu-links]';
 
 function accountMenuPage(bool $mobile): mixed
@@ -26,21 +27,21 @@ function accountMenuPage(bool $mobile): mixed
         ->wait(0.5);
 }
 
-it('điện thoại: nút mở/đóng danh sách tài khoản, Escape trả focus về nút, bấm ra ngoài thì đóng', function () use ($button, $links) {
+it('điện thoại: nút mở/đóng danh sách tài khoản, Escape trả focus về nút, bấm ra ngoài thì đóng', function () use ($button, $links, $expanded) {
     $page = accountMenuPage(mobile: true);
 
     $page->assertVisible($button)
         ->assertSeeIn($button, 'Điều hướng tài khoản')
-        ->assertAttribute($button, 'aria-expanded', 'false')
+        ->assertScript($expanded, false)
         ->assertMissing($links)
         ->click($button)
-        ->assertAttribute($button, 'aria-expanded', 'true')
+        ->assertScript($expanded, true)
         ->assertVisible($links)
         ->assertSeeIn($links, 'Đăng xuất')
         ->keys($button, 'Escape')
         ->assertMissing($links)
-        ->assertAttribute($button, 'aria-expanded', 'false')
-        ->assertScript("document.activeElement?.getAttribute('aria-controls') === 'vani-account-menu-dropdown'", true)
+        ->assertScript($expanded, false)
+        ->assertScript("document.activeElement?.matches('{$button}')", true)
         ->click($button)
         ->assertVisible($links)
         ->click($button)

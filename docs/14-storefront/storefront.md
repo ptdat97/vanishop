@@ -170,7 +170,7 @@ StorefrontExtras có block `extras_featured_collection` tại Admin → Giao di�
 | `partials.image` | `$sizes` | Từ `$layout` khi có `srcset` (`ResponsiveImage::sizes`). |
 | `partials.product-card`, `partials.mini-cart` | `$productFrame` | `aspect` (tỉ lệ ảnh sản phẩm), `card {width, height}`. |
 | `partials.notification` | `$notifications` | `[{id, type, role, message, dismissible}]` từ `messages` hoặc flash `status`/`error` (trừ trang cache CDN). |
-| `partials.account-menu` | `$accountLinks`, `$accountMenu` | Trang tài khoản Core `{url, label, active}`; trang của plugin. |
+| `partials.account-menu` | `$accountLinks`, `$accountMenu` | Trang tài khoản Core `{url, label, active}`; trang của plugin. `<details data-vani-account-menu-root>`: điện thoại thu gọn sau `<summary>` (dropdown), máy tính luôn mở. |
 
 - Ngày giờ đơn đã định dạng theo giờ cửa hàng: `placed_at_label` (danh sách đơn, chi tiết đơn tài khoản), `returnForm.deadline_label`.
 
