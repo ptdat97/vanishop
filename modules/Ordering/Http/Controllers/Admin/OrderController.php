@@ -54,6 +54,7 @@ use Modules\Shared\Support\Code128;
 use Modules\Shared\Support\ContactMask;
 use Modules\Shared\Support\ExternalCalls;
 use Modules\Shared\Support\MoneyFormatter;
+use Modules\Shared\Support\Phones;
 use Modules\Shared\Support\SimpleXlsx;
 use Modules\Shared\Support\StoreClock;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -183,7 +184,7 @@ final class OrderController
                 'placed_at' => StoreClock::format($order->placed_at),
                 'age_hours' => (int) floor($order->placed_at->diffInMinutes(now()) / 60),
                 'customer' => (string) ($order->customer_snapshot['full_name'] ?? ''),
-                'phone' => (string) $order->customer_phone,
+                'phone' => Phones::display($order->customer_phone),
                 'province' => (string) ($order->shipping_address['province_name'] ?? ''),
                 'items' => $order->lines->map(fn (OrderLine $line): array => ['sku' => $line->sku, 'quantity' => $line->quantity - $line->cancelled_quantity])->filter(fn (array $line): bool => $line['quantity'] > 0)->values()->all(),
                 'total' => $order->total_amount,
@@ -243,7 +244,8 @@ final class OrderController
         return Inertia::render('Ordering::Orders/Show', [
             'baseUrl' => route('admin.orders.orders.index'),
             'listUrl' => $this->ordersListUrl($request),
-            'order' => [...(array) $detail, 'placedAt' => StoreClock::format($detail->placedAt),
+            // SĐT dạng trong nước (0912345678) — bản che đã ở dạng này; OrderDetail (hợp đồng) giữ E.164.
+            'order' => [...(array) $detail, 'placedAt' => StoreClock::format($detail->placedAt), 'customer' => [...$detail->customer, 'phone' => $contacts ? Phones::display($detail->customer['phone']) : $detail->customer['phone']],
                 'events' => array_map(fn (array $event): array => [...$event, 'at' => StoreClock::format($event['at'])], $detail->events)],
             'labels' => [...__('ordering::labels'), 'cancellation_reasons' => app(CancellationReasons::class)->options()],
             'panels' => array_values(array_filter(Hook::slot('vani.admin.order.sidebar', $detail))),
@@ -490,7 +492,7 @@ final class OrderController
                     'barcode' => Code128::svg((string) $order->number),
                     'placed_at' => StoreClock::format($order->placed_at),
                     'recipient' => (string) ($order->customer_snapshot['full_name'] ?? ''),
-                    'phone' => (string) ($order->customer_snapshot['phone'] ?? $order->customer_phone),
+                    'phone' => Phones::display($order->customer_snapshot['phone'] ?? $order->customer_phone),
                     'address' => implode(', ', array_filter([$address['street_line'] ?? '', $address['ward_name'] ?? '', $address['province_name'] ?? ''])),
                     'shipping_method' => (string) ($order->shipping_method['label'] ?? ''),
                     'lines' => $lines->all(),

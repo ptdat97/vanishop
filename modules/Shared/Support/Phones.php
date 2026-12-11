@@ -23,6 +23,15 @@ final class Phones
     }
 
     /**
+     * Số để hiển thị / điền sẵn vào ô nhập: dạng trong nước theo luật thị trường ("+84912345678" → "0912345678").
+     * Dữ liệu lưu (E.164) không đổi. Chuỗi không đọc được là số điện thoại thì giữ nguyên; null → "".
+     */
+    public static function display(?string $phone): string
+    {
+        return $phone === null || $phone === '' ? '' : (self::parse($phone)?->national() ?? $phone);
+    }
+
+    /**
      * @throws InvalidPhoneNumber
      */
     public static function fromString(string $input): PhoneNumber

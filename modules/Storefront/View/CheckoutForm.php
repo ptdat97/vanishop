@@ -78,7 +78,7 @@ final class CheckoutForm
 
         return array_filter([
             'contact.full_name' => (string) $customer->fullName,
-            'contact.phone' => (string) self::phone($customer->phone),
+            'contact.phone' => Phones::display($customer->phone),
             'contact.email' => (string) $customer->email,
             ...$address,
         ], fn (string $value): bool => $value !== '');
@@ -90,20 +90,12 @@ final class CheckoutForm
      */
     private function addressFields(array $address): array
     {
-        $fields = ['contact.full_name' => $address['full_name'] ?? null, 'contact.phone' => self::phone(isset($address['phone']) ? (string) $address['phone'] : null)];
+        $fields = ['contact.full_name' => $address['full_name'] ?? null, 'contact.phone' => Phones::display(isset($address['phone']) ? (string) $address['phone'] : null)];
         foreach (['province_code', 'province_name', 'ward_code', 'ward_name', 'street_line'] as $key) {
             $fields["shipping_address.{$key}"] = $address[$key] ?? null;
         }
 
         return array_map(fn (mixed $value): string => (string) $value, array_filter($fields, fn (mixed $value): bool => $value !== null && $value !== ''));
-    }
-
-    /**
-     * Số lưu dạng E.164 → dạng trong nước khách quen gõ (0912345678); không đọc được thì giữ nguyên.
-     */
-    private static function phone(?string $phone): ?string
-    {
-        return $phone === null || $phone === '' ? $phone : (Phones::parse($phone)?->national() ?? $phone);
     }
 
     /**

@@ -6,6 +6,16 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.218 — 2026-12-11 · Extension API 1.102.0
+
+Số điện thoại của khách trong Admin hiện dạng trong nước (0912345678) thay cho E.164. Không phá vỡ. Extension API không đổi. Dữ liệu lưu, Storefront/Integration API, `OrderDetail` và file xuất giữ E.164.
+
+- Admin: danh sách và chi tiết khách (cả sổ địa chỉ), danh sách đơn, thẻ Khách ở chi tiết đơn. Bản che (không có `customers.pii`) vẫn là `091****678`. Link "xem đơn của số này" tìm như trước.
+- Phiếu in đóng gói: `orders[].phone` truyền cho view (cả mẫu `PackingSlipTemplate` của plugin) đổi sang dạng trong nước.
+- `Shared\Support\Phones::display()` (nội bộ Core) dùng chung cho Admin, `CheckoutForm` và helper `vani_phone()`.
+
+**Plugin cần cập nhật:** không. Mẫu phiếu in của plugin nhận SĐT dạng trong nước.
+
 ## 0.5.217 — 2026-12-11 · Extension API 1.102.0
 
 Số điện thoại của khách hiện dạng trong nước (0912345678) thay cho E.164 (+84912345678) ở storefront. Không phá vỡ. Dữ liệu lưu không đổi (E.164).

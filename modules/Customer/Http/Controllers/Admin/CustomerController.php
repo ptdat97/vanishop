@@ -28,6 +28,7 @@ use Modules\Ordering\Contracts\Data\OrderPermissions;
 use Modules\Shared\Http\ListFilters;
 use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\ContactMask;
+use Modules\Shared\Support\Phones;
 use Modules\Shared\Support\StoreClock;
 
 /**
@@ -105,7 +106,7 @@ final class CustomerController
             'segment' => ['customer_group_id' => $model->customer_group_id, 'tags' => $segments->tagsOf($model->id), 'groups' => $segments->groups()],
             // Ghi chú CSKH (nhân viên + plugin, EP v3 X6).
             'notes' => app(CustomerNotes::class)->latest($model->id),
-            'addresses' => Gate::allows(OrderPermissions::CUSTOMER_CONTACTS) ? $addresses->all($model->id) : array_map(fn (array $address): array => [
+            'addresses' => Gate::allows(OrderPermissions::CUSTOMER_CONTACTS) ? array_map(fn (array $address): array => [...$address, 'phone' => Phones::display($address['phone'])], $addresses->all($model->id)) : array_map(fn (array $address): array => [
                 ...$address, 'full_name' => ContactMask::name($address['full_name']), 'phone' => ContactMask::phone($address['phone']), 'street_line' => ContactMask::HIDDEN,
             ], $addresses->all($model->id)),
             'consents' => $consents->all($model->id),
@@ -170,7 +171,7 @@ final class CustomerController
 
         return [
             'id' => $customer->public_id, 'ref' => $customer->id,
-            'phone' => $contacts ? $customer->phone : ContactMask::phone($customer->phone),
+            'phone' => $contacts ? Phones::display($customer->phone) : ContactMask::phone($customer->phone),
             'email' => $contacts ? $customer->email : ContactMask::email($customer->email),
             'full_name' => $contacts ? $customer->full_name : ContactMask::name($customer->full_name),
             'status' => $customer->status->value, 'registered' => $customer->isRegistered(),

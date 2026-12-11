@@ -117,7 +117,7 @@ if (! function_exists('vani_phone')) {
      */
     function vani_phone(?string $phone): string
     {
-        return $phone === null || $phone === '' ? '' : (Phones::parse($phone)?->national() ?? $phone);
+        return Phones::display($phone);
     }
 }
 

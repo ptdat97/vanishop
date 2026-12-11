@@ -5,6 +5,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Persistence\Models\Customer;
+use Modules\Customer\Persistence\Models\CustomerAddress;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Shared\Support\SimpleXlsx;
 use Modules\Tenancy\Contracts\Settings;
@@ -49,13 +50,26 @@ it('không có customers.pii: đơn (danh sách, chi tiết) và khách (danh s�
     $this->get("/admin/orders/orders/print?ids[]={$this->order->id}")->assertForbidden();
 });
 
-it('có customers.pii: thấy đủ liên hệ', function () {
+it('có customers.pii: thấy đủ liên hệ; SĐT dạng trong nước (0912345678), dữ liệu vẫn lưu E.164', function () {
     ($this->as)(['orders.view', 'customers.view', 'customers.pii']);
+    CustomerAddress::query()->create([
+        'customer_id' => $this->customer->id, 'label' => 'Nhà', 'full_name' => 'Nguyễn Thị Lan', 'phone' => '+84987654321',
+        'province_code' => '29', 'province_name' => 'Thành phố Hồ Chí Minh', 'ward_code' => '70101065', 'ward_name' => 'Phường Bến Thành', 'street_line' => '12 Lê Lợi',
+    ]);
 
+    $this->get('/admin/orders/orders')->assertInertia(fn (Assert $page) => $page->where('orders.0.phone', '0912345678'));
     $this->get("/admin/orders/orders/{$this->order->id}")->assertInertia(fn (Assert $page) => $page
-        ->where('order.customer.full_name', 'Nguyễn Thị Lan')->where('order.shippingAddress.street_line', '12 Lê Lợi'));
-    $this->get('/admin/customers')->assertInertia(fn (Assert $page) => $page->where('customers.0.full_name', 'Nguyễn Thị Lan'));
-    $this->get("/admin/orders/orders/print?ids[]={$this->order->id}")->assertOk()->assertSee('12 Lê Lợi');
+        ->where('order.customer.full_name', 'Nguyễn Thị Lan')->where('order.shippingAddress.street_line', '12 Lê Lợi')
+        ->where('order.customer.phone', '0912345678')
+        // Link "đơn của số này" vẫn tìm được.
+        ->where('customerHistory.orders_url', fn (string $url) => str_contains(urldecode($url), '84912345678')));
+    $this->get('/admin/customers')->assertInertia(fn (Assert $page) => $page->where('customers.0.full_name', 'Nguyễn Thị Lan')->where('customers.0.phone', '0912345678'));
+    $this->get("/admin/customers/{$this->customer->public_id}")->assertInertia(fn (Assert $page) => $page
+        ->where('customer.phone', '0912345678')->where('addresses.0.phone', '0987654321'));
+    $this->get("/admin/orders/orders/print?ids[]={$this->order->id}")->assertOk()->assertSee('12 Lê Lợi')->assertSee('0912345678')->assertDontSee('+84912345678');
+
+    expect($this->customer->refresh()->phone)->toBe('+84912345678')
+        ->and($this->order->refresh()->customer_phone)->toBe('+84912345678');
 });
 
 it('xuất đơn cần orders.export; không có customers.pii thì cột liên hệ bị che, số liệu đủ; audit ghi có/không liên hệ', function () {
