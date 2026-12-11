@@ -167,11 +167,10 @@ it('từ chối toàn bộ thay đổi phân loại khi mục tiêu bị trùng 
         ->and($this->shirt->fresh()->lock_version)->toBe(0);
 });
 
-it('xoá hàng loạt chỉ xoá bản nháp, báo số sản phẩm bỏ qua', function () {
+it('xoá hàng loạt sản phẩm chưa có đơn hàng, mọi trạng thái (luật chặn sản phẩm đã có đơn: ProductDeleteTest)', function () {
     $this->post('/admin/catalog/products/bulk-delete', ['ids' => [$this->plain->id, $this->shirt->id]])
-        ->assertSessionHas('success', 'Đã xoá 1 sản phẩm nháp; bỏ qua 1 sản phẩm đã mở bán hoặc ngừng bán (dùng "Ngừng bán" để ẩn).');
-    expect(Product::query()->whereKey($this->plain->id)->exists())->toBeFalse()
-        ->and(Product::query()->whereKey($this->shirt->id)->exists())->toBeTrue();
+        ->assertSessionHas('success', 'Đã xoá 2 sản phẩm.');
+    expect(Product::query()->whereKey([$this->plain->id, $this->shirt->id])->exists())->toBeFalse();
 });
 
 it('chỉ xem catalog: không có thao tác hàng loạt, gọi trực tiếp bị 403', function () {

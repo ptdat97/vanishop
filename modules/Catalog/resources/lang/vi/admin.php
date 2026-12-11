@@ -179,7 +179,7 @@ return [
         'create' => 'Tạo',
         'creates_draft_same_description_categories' => 'Tạo bản nháp có cùng mô tả, danh mục, thuộc tính, biến thể, ảnh và giá niêm yết. Tồn kho không được chép.',
         'delete' => 'Xoá',
-        'delete_draft_product' => 'Xoá sản phẩm nháp này?',
+        'delete_product' => 'Xoá hẳn sản phẩm này? Sản phẩm đã có đơn hàng sẽ không xoá được — hãy dùng Ngừng bán.',
         'description' => 'Mô tả',
         'duplicate' => 'Nhân bản',
         'duplicate_product' => 'Nhân bản sản phẩm',

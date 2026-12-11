@@ -43,7 +43,7 @@ it('phát event sau commit: tạo sản phẩm → ProductCreated, xoá nháp �
     });
 
     $product = T::product($this->brand->id, ['status' => 'draft']);
-    T::seed(fn () => app(ProductService::class)->deleteDraft($product));
+    T::seed(fn () => app(ProductService::class)->delete($product));
 
     expect($events)->toBe(["ProductCreated:{$product->id}", "ProductArchived:{$product->id}"]);
 });

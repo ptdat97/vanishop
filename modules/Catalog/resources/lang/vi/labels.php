@@ -10,6 +10,8 @@ return [
     'option' => ['color' => 'Màu', 'size' => 'Size'],
     'option_display' => ['swatch' => 'Ô màu', 'button' => 'Nút', 'dropdown' => 'Danh sách thả xuống'],
     'variant_status' => ['active' => 'Đang bán', 'inactive' => 'Ngừng bán'],
+    // Loại lịch sử khiến SKU không xoá được (mã nhà cung cấp VariantUsage); mã plugin không có ở đây thì hiện nguyên mã.
+    'variant_usage' => ['ordering' => 'đơn hàng', 'returns' => 'đổi trả', 'cart' => 'trong giỏ hàng', 'inventory' => 'tồn kho / giữ hàng', 'pricing' => 'bảng giá'],
     'visibility' => ['active' => 'Hiển thị', 'hidden' => 'Ẩn'],
     'attribute_kind' => ['spec' => 'Hiển thị & lọc (spec)', 'internal' => 'Chỉ nội bộ (internal)'],
     // Bộ lọc storefront (§3.5-1): tên facet + nhóm màu, theo ngôn ngữ trang.

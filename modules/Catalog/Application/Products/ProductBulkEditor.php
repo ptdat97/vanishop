@@ -8,7 +8,6 @@ use Closure;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Application\Search\ProductListingProjector;
-use Modules\Catalog\Domain\ProductStatus;
 use Modules\Catalog\Events\ProductUpdated;
 use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Persistence\Models\Category;
@@ -16,6 +15,7 @@ use Modules\Catalog\Persistence\Models\Product;
 use Modules\Catalog\Persistence\Models\ProductCollection;
 use Modules\Extension\Facades\Hook;
 use Modules\Identity\Contracts\AuditLogger;
+use Modules\Shared\Domain\RuleViolation;
 
 /**
  * Sửa hàng loạt sản phẩm từ danh sách Admin (stabilization A4): gán/gỡ danh mục, đổi thương hiệu, thêm/gỡ bộ sưu tập, xoá bản
@@ -115,23 +115,26 @@ final class ProductBulkEditor
     }
 
     /**
-     * Xoá các sản phẩm nháp đã chọn; sản phẩm đã mở bán/ngừng bán bỏ qua (giữ lịch sử — dùng "Ngừng bán").
+     * Xoá các sản phẩm đã chọn (mọi trạng thái) qua `ProductService::delete()`; sản phẩm đã có đơn hàng hoặc lịch sử khác
+     * (`VariantUsage`) bị bỏ qua — giữ lịch sử, dùng "Ngừng bán". Id không tồn tại (đã xoá ở lần bấm trước) không tính.
      *
      * @param  list<int>  $productIds
      * @return array{deleted: int, skipped: int}
      */
-    public function deleteDrafts(array $productIds): array
+    public function delete(array $productIds): array
     {
         $deleted = 0;
         $skipped = 0;
         foreach (Product::query()->whereKey(array_values(array_unique($productIds)))->get() as $product) {
-            if ($product->status !== ProductStatus::Draft) {
+            try {
+                $this->products->delete($product);
+                $deleted++;
+            } catch (RuleViolation $violation) {
+                if ($violation->errorCode() !== 'catalog.product_has_history') {
+                    throw $violation;
+                }
                 $skipped++;
-
-                continue;
             }
-            $this->products->deleteDraft($product);
-            $deleted++;
         }
 
         return ['deleted' => $deleted, 'skipped' => $skipped];

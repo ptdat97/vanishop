@@ -6,6 +6,17 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.221 — 2026-12-11 · Extension API 1.102.0
+
+Xoá sản phẩm trong Admin (một và hàng loạt) không còn giới hạn bản nháp: xoá được mọi trạng thái khi chưa SKU nào đã phát sinh lịch sử ở bất kỳ nhà cung cấp `VariantUsage` nào (đơn hàng, đổi trả, giỏ, tồn/giữ hàng, bảng giá ngoài niêm yết, plugin). Đã phát sinh → từ chối bằng `RuleViolation` mã `catalog.product_has_history` (409, `details.usages` = mã nhà cung cấp), giữ nguyên sản phẩm và lịch sử; dùng "Ngừng bán". Không phá vỡ. Extension API không đổi.
+
+- `ProductService::deleteDraft()` → `delete()`; `ProductBulkEditor::deleteDrafts()` → `delete()` (bỏ qua sản phẩm đã phát sinh, đếm `skipped`). Nội bộ Core.
+- Kiểm tra "đã phát sinh" gom về `Catalog\Application\Products\VariantUsages` (`used`, `usedBy`, `release`), dùng chung cho ma trận biến thể và xoá sản phẩm; `VariantMatrix::usedVariantIds()` gỡ.
+- Xoá sản phẩm giờ gọi `VariantUsage::release()` của nhà cung cấp (trước đây xoá bản nháp không gọi): plugin cài `VariantUsage` cần dọn dữ liệu phụ thuộc ở đây.
+- Khoá dịch: `catalog::messages.only_draft_deletable` → `product_has_history`; `catalog::admin.products_form.delete_draft_product` → `delete_product`; `catalog::texts.product_controller.delete_draft` → `delete`; thêm `catalog::labels.variant_usage.*`.
+
+**Plugin cần cập nhật:** không, trừ plugin cài `VariantUsage` muốn dọn dữ liệu khi sản phẩm bị xoá (`release()`).
+
 ## 0.5.220 — 2026-12-11 · Extension API 1.102.0
 
 Menu di động (`vani-base`): mục cấp 1 không có danh mục con hiện thành dòng link full ngang ở danh sách dưới vùng chia đôi (giữ thứ tự); chỉ mục có con mới là tab ở cột trái, mở sẵn tab đầu. Không mục nào có con → bỏ vùng chia đôi, chỉ còn danh sách. Áp dụng cho cả menu "Di động" và cây danh mục Catalog. Không phá vỡ. Extension API không đổi.

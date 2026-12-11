@@ -10,6 +10,7 @@ return [
     'option' => ['color' => 'Colour', 'size' => 'Size'],
     'option_display' => ['swatch' => 'Swatches', 'button' => 'Buttons', 'dropdown' => 'Dropdown'],
     'variant_status' => ['active' => 'On sale', 'inactive' => 'Discontinued'],
+    'variant_usage' => ['ordering' => 'orders', 'returns' => 'returns', 'cart' => 'cart lines', 'inventory' => 'stock / reservations', 'pricing' => 'price lists'],
     'visibility' => ['active' => 'Visible', 'hidden' => 'Hidden'],
     'attribute_kind' => ['spec' => 'Shown & filterable (spec)', 'internal' => 'Internal only'],
     'facet' => ['brand' => 'Brand', 'price' => 'Price'],

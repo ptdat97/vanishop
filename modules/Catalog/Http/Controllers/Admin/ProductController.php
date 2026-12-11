@@ -25,6 +25,7 @@ use Modules\Catalog\Application\Products\ProductService;
 use Modules\Catalog\Application\Products\VariantImages;
 use Modules\Catalog\Application\Products\VariantMatrix;
 use Modules\Catalog\Application\Products\VariantOptions;
+use Modules\Catalog\Application\Products\VariantUsages;
 use Modules\Catalog\Application\Products\VideoDrivers;
 use Modules\Catalog\Contracts\Data\DefaultWeight;
 use Modules\Catalog\Domain\ProductStatus;
@@ -161,7 +162,7 @@ final class ProductController
     }
 
     /**
-     * Thao tác hàng loạt cho trạng thái, xoá bản nháp, xuất file, module Core và plugin.
+     * Thao tác hàng loạt cho trạng thái, xoá (sản phẩm chưa có đơn hàng/lịch sử), xuất file, module Core và plugin.
      *
      * @return list<array<string, mixed>>
      */
@@ -170,7 +171,7 @@ final class ProductController
         $actions = $canManage ? [
             ['key' => 'activate', 'label' => __('catalog::texts.product_controller.put_sale'), 'url' => route('admin.catalog.products.bulk-status'), 'confirm' => true, 'data' => ['status' => 'active']],
             ['key' => 'archive', 'label' => __('catalog::texts.product_controller.stop_selling_hide_from_store'), 'url' => route('admin.catalog.products.bulk-status'), 'confirm' => true, 'data' => ['status' => 'archived']],
-            ['key' => 'delete', 'label' => __('catalog::texts.product_controller.delete_draft'), 'url' => route('admin.catalog.products.bulk-delete'), 'confirm' => true],
+            ['key' => 'delete', 'label' => __('catalog::texts.product_controller.delete'), 'url' => route('admin.catalog.products.bulk-delete'), 'confirm' => true],
         ] : [];
         $actions[] = ['key' => 'export', 'label' => __('catalog::texts.product_controller.export_file'), 'url' => route('admin.catalog.products.export'), 'confirm' => false, 'method' => 'get'];
         array_push($actions, ...$screen->actions('product', 'bulk'));
@@ -237,7 +238,7 @@ final class ProductController
     {
         Gate::authorize('catalog.manage');
         $data = $request->validate(['ids' => ['required', 'array', 'min:1', 'max:'.self::BULK_MAX], 'ids.*' => ['integer', 'min:1']]);
-        $result = $editor->deleteDrafts(array_map('intval', $data['ids']));
+        $result = $editor->delete(array_map('intval', $data['ids']));
 
         return back()->with('success', $result['skipped'] === 0
             ? __('catalog::messages.bulk_deleted', ['count' => $result['deleted']])
@@ -419,7 +420,7 @@ final class ProductController
     {
         Gate::authorize('catalog.manage');
 
-        $products->deleteDraft($product);
+        $products->delete($product);
 
         return redirect()->route('admin.catalog.products.index')->with('success', __('catalog::messages.deleted'));
     }
@@ -490,7 +491,7 @@ final class ProductController
             'variantMatrix' => [
                 ...app(VariantMatrix::class)->columns($product, fn (string $permission): bool => Gate::allows($permission)),
                 // SKU đã phát sinh (đơn, giỏ, giữ hàng, tồn, bảng giá, đổi trả): quyết định chuyển về sản phẩm đơn được hay không.
-                'used' => $product === null ? [] : app(VariantMatrix::class)->usedVariantIds($product->variants->pluck('id')->map(fn (mixed $id): int => (int) $id)->all()),
+                'used' => $product === null ? [] : app(VariantUsages::class)->used($product->variants->pluck('id')->map(fn (mixed $id): int => (int) $id)->all()),
                 // Sản phẩm mới: sẵn trục Màu + Size (chỉ cần chọn giá trị; bỏ trục nếu không cần).
                 'axes' => $product === null
                     ? $optionTypes->whereIn('code', [OptionType::COLOR, OptionType::SIZE])->sortBy(fn (OptionType $type): int => $type->code === OptionType::COLOR ? 0 : 1)

@@ -83,22 +83,17 @@ it('mã và slug duy nhất trong brand', function () {
     $this->post($this->base, productPayload())->assertSessionHasErrors(['product_code', 'slug']);
 });
 
-it('cập nhật dùng lock_version, chỉ xoá được bản nháp', function () {
+it('cập nhật dùng lock_version', function () {
     $product = T::product($this->brand->id, ['product_code' => 'LM24-SH012', 'slug' => 'ao-so-mi-lua']);
     $payload = productPayload(['lock_version' => 0, 'status' => 'archived']);
 
     $this->put("{$this->base}/{$product->id}", $payload)->assertSessionHasNoErrors();
     $this->put("{$this->base}/{$product->id}", $payload)->assertSessionHasErrors('lock_version');
-    $this->delete("{$this->base}/{$product->id}")->assertSessionHasErrors('status');
 
     // Một người lưu nhiều lần liên tiếp: form lấy phiên bản mới server trả sau mỗi lần lưu (syncLockVersion) → không báo xung đột.
     $this->get("{$this->base}/{$product->id}/edit")->assertInertia(fn (Assert $page) => $page->where('product.lock_version', 1));
     $this->put("{$this->base}/{$product->id}", [...$payload, 'lock_version' => 1])->assertSessionHasNoErrors();
     $this->put("{$this->base}/{$product->id}", [...$payload, 'lock_version' => 2])->assertSessionHasNoErrors();
-
-    $draft = T::product($this->brand->id, ['status' => 'draft']);
-    $this->delete("{$this->base}/{$draft->id}")->assertRedirect();
-    expect(T::seed(fn () => Product::query()->find($draft->id)))->toBeNull();
 });
 
 it('ảnh theo SKU: tải lên, đổi thứ tự, áp cho mọi SKU cùng màu, xoá ảnh', function () {

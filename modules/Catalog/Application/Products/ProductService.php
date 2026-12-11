@@ -22,9 +22,11 @@ use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Persistence\Models\Category;
 use Modules\Catalog\Persistence\Models\Media;
 use Modules\Catalog\Persistence\Models\Product;
+use Modules\Catalog\Persistence\Models\Variant;
 use Modules\Extension\Facades\Hook;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Shared\Contracts\RichText;
+use Modules\Shared\Domain\RuleViolation;
 use Modules\Shared\Domain\Text\VietnameseText;
 
 /**
@@ -36,6 +38,7 @@ final class ProductService
         private readonly AuditLogger $audit,
         private readonly ProductListingProjector $listing,
         private readonly MediaDirectory $media,
+        private readonly VariantUsages $usages,
     ) {}
 
     public function create(ProductInput $input): Product
@@ -149,24 +152,48 @@ final class ProductService
     }
 
     /**
-     * Chỉ xoá được bản nháp; sản phẩm đã bán dùng trạng thái archived để giữ lịch sử.
+     * Xoá hẳn sản phẩm (mọi trạng thái) khi chưa SKU nào phát sinh lịch sử ở bất kỳ nhà cung cấp `VariantUsage` nào — đơn
+     * hàng, đổi trả, giỏ, tồn/giữ hàng, bảng giá ngoài niêm yết, dữ liệu của plugin. Đã phát sinh → từ chối (giữ lịch sử;
+     * dùng "Ngừng bán"). Kiểm tra trong transaction xoá: SKU vừa phát sinh giữa lúc xem và lúc xoá cũng bị chặn.
+     *
+     * @throws RuleViolation catalog.product_has_history
      */
-    public function deleteDraft(Product $product): void
+    public function delete(Product $product): void
     {
-        if ($product->status !== ProductStatus::Draft) {
-            throw ValidationException::withMessages(['status' => __('catalog::messages.only_draft_deletable')]);
-        }
-
         DB::transaction(function () use ($product): void {
+            $product = Product::query()->lockForUpdate()->findOrFail($product->id);
+            $variantIds = $product->variants()->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
+            $usedBy = $this->usages->usedBy($variantIds);
+            if ($usedBy !== []) {
+                throw self::hasHistory($usedBy);
+            }
+
+            $this->usages->release($variantIds);
             foreach ($product->variants as $variant) {
                 $variant->gallery()->delete();
             }
             $this->media->releaseUsages('catalog.product', $product->id);
             $product->variants()->delete(); // tổ hợp tuỳ chọn xoá theo khoá ngoại (cascade)
             $product->delete();
-            $this->audit->record('catalog.product.deleted', 'product', $product->id, ['product_code' => $product->product_code]);
+            $this->audit->record('catalog.product.deleted', 'product', $product->id, ['product_code' => $product->product_code, 'status' => $product->status->value]);
             event(new ProductArchived($product->id, $product->product_code));
         });
+    }
+
+    /**
+     * Lý do không xoá được: các SKU đã phát sinh (tối đa 5) và loại dữ liệu đã phát sinh, đơn hàng đứng đầu.
+     *
+     * @param  array<string, list<int>>  $usedBy
+     */
+    private static function hasHistory(array $usedBy): RuleViolation
+    {
+        $variantIds = array_values(array_unique(array_merge(...array_values($usedBy))));
+        $skus = Variant::query()->whereKey($variantIds)->orderBy('id')->limit(5)->pluck('sku')->implode(', ').(count($variantIds) > 5 ? '…' : '');
+        $codes = array_keys($usedBy);
+        usort($codes, fn (string $a, string $b): int => ($a !== 'ordering') <=> ($b !== 'ordering'));
+        $reasons = implode(', ', array_map(fn (string $code): string => trans()->has("catalog::labels.variant_usage.{$code}") ? __("catalog::labels.variant_usage.{$code}") : $code, $codes));
+
+        return RuleViolation::of('catalog.product_has_history', __('catalog::messages.product_has_history', ['skus' => $skus, 'reasons' => $reasons]), 409, ['usages' => $codes]);
     }
 
     /**

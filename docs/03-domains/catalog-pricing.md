@@ -54,6 +54,12 @@ erDiagram
 - Sản phẩm **không có biến thể** (túi, phụ kiện) có 0 trục và 1 SKU.
 - **Bundle / set** (set áo + quần): plugin `vani.bundles` (combo = danh sách sản phẩm + số lượng).
 - Trạng thái sản phẩm: `draft` → `active` → `archived`; lịch hiển thị `published_from/to`.
+- **Xoá sản phẩm** (Admin, một hoặc hàng loạt; quyền `catalog.manage`): mọi trạng thái, nhưng **chỉ khi chưa SKU nào đã phát sinh** ở
+  bất kỳ nhà cung cấp `VariantUsage` nào — đơn hàng, đổi trả, giỏ, tồn/giữ hàng, bảng giá ngoài niêm yết, dữ liệu plugin (cùng luật
+  với tắt ô ma trận, [variant-matrix §3.2](variant-matrix.md#32-lưu-cùng-request-và-transaction-với-form-sản-phẩm)). Đã phát sinh →
+  từ chối (lỗi `catalog.product_has_history`, báo SKU và loại lịch sử), dùng "Ngừng bán". Kiểm tra lại trong transaction xoá; xoá
+  thì nhà cung cấp `release()` dữ liệu phụ thuộc (giá niêm yết, dòng tồn bằng 0), ghi audit `catalog.product.deleted`, phát
+  `ProductArchived`. Xoá hàng loạt bỏ qua sản phẩm đã phát sinh và báo số bỏ qua.
 
 ### 1.1 Brand
 

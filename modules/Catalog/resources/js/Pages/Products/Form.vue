@@ -264,7 +264,7 @@ async function duplicate(): Promise<void> {
 }
 
 async function destroy(): Promise<void> {
-    if (props.product && (await confirmAction({ title: t('catalog::admin.products_form.delete_draft_product'), confirmLabel: t('catalog::admin.products_form.delete'), tone: 'danger' })) !== false) {
+    if (props.product && (await confirmAction({ title: t('catalog::admin.products_form.delete_product'), confirmLabel: t('catalog::admin.products_form.delete'), tone: 'danger' })) !== false) {
         router.delete(productUrl.value);
     }
 }
@@ -279,7 +279,7 @@ async function destroy(): Promise<void> {
             <Link :href="listUrl" :class="secondaryButton">{{ t('catalog::admin.products_form.back') }}</Link>
             <Link v-if="stockUrl" :href="stockUrl" :class="secondaryButton" data-stock-link>{{ t('catalog::admin.products_form.inventory') }}</Link>
             <button v-if="product" type="button" :class="secondaryButton" data-duplicate @click="duplicate">{{ t('catalog::admin.products_form.duplicate') }}</button>
-            <button v-if="product && product.status === 'draft'" type="button" :class="dangerButton" @click="destroy">{{ t('catalog::admin.products_form.delete') }}</button>
+            <button v-if="product" type="button" :class="dangerButton" data-delete @click="destroy">{{ t('catalog::admin.products_form.delete') }}</button>
         </PageHeader>
 
         <div v-if="missing.length" role="status" class="mb-4 flex gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" data-missing-details>

@@ -62,6 +62,7 @@ chung (không trục tự do theo từng sản phẩm); giá và tồn thuộc m
   trục và thứ tự giá trị, tạo ô mới, sửa ô đổi.
 - **Tắt một ô đã có**: SKU chưa phát sinh gì (không đơn, không giỏ đang mở, không biến động tồn) → **xoá**; đã phát sinh → chuyển
   **ngừng bán** (giữ lịch sử đơn và sổ tồn). "Đã phát sinh" do các module trả lời qua contract (Catalog không đọc bảng của họ).
+  Cùng luật chặn xoá sản phẩm ([catalog-pricing §1](catalog-pricing.md#1-mô-hình-sản-phẩm)).
 - Sau khi Catalog lưu xong, từng nhà cung cấp cột lưu phần của mình (giá vào bảng giá, tồn qua kiểm kê) — lỗi của một nhà cung cấp
   báo theo dòng, không làm mất phần Catalog đã lưu. Mọi thao tác ghi audit.
 - Quyền: `catalog.manage` cho phần Catalog; mỗi cột góp vào có quyền riêng (vd. giá cần quyền giá, tồn cần quyền điều chỉnh tồn) —

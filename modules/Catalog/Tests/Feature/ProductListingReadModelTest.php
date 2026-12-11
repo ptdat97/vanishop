@@ -105,7 +105,7 @@ it('giá niêm yết (Pricing) và còn hàng (Inventory) ghi vào read model; d
 
 it('xoá sản phẩm nháp xoá dòng read model', function () {
     ($this->as)(fn () => app(ProductService::class)->changeStatus($this->product->id, ProductStatus::Draft));
-    ($this->as)(fn () => app(ProductService::class)->deleteDraft($this->product->fresh()));
+    ($this->as)(fn () => app(ProductService::class)->delete($this->product->fresh()));
 
     expect(DB::table('product_listing')->count())->toBe(0)->and(DB::table('product_facet_values')->count())->toBe(0);
 });

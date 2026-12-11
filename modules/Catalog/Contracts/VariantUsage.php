@@ -10,7 +10,8 @@ use Modules\Shared\Contracts\PluginApi;
  * Extension point (variant-matrix §3.2–3.3): SKU nào đã phát sinh dữ liệu ở module/plugin của bạn (dòng đơn, dòng giỏ,
  * biến động tồn…). Tắt một ô trong ma trận biến thể: SKU có phát sinh ở bất kỳ nhà cung cấp nào → chỉ chuyển ngừng bán;
  * không phát sinh → mọi nhà cung cấp `release()` dữ liệu phụ thuộc không đáng giữ, rồi Catalog xoá hẳn SKU (cùng một
- * transaction). Nhà cung cấp lỗi khi kiểm tra được coi như "đã phát sinh" (an toàn: không xoá).
+ * transaction). Xoá sản phẩm dùng cùng luật: có SKU đã phát sinh → từ chối; không → `release()` rồi xoá. Nhà cung cấp lỗi khi
+ * kiểm tra được coi như "đã phát sinh" (an toàn: không xoá).
  */
 #[PluginApi]
 interface VariantUsage

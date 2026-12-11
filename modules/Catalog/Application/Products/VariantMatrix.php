@@ -12,7 +12,6 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Application\Search\ProductListingProjector;
 use Modules\Catalog\Contracts\VariantFieldProvider;
-use Modules\Catalog\Contracts\VariantUsage;
 use Modules\Catalog\Domain\VariantStatus;
 use Modules\Catalog\Events\ProductUpdated;
 use Modules\Catalog\Persistence\Models\Product;
@@ -37,6 +36,7 @@ final class VariantMatrix
         private readonly AuditLogger $audit,
         private readonly ProductOptions $options,
         private readonly ProductListingProjector $listing,
+        private readonly VariantUsages $usages,
     ) {}
 
     /**
@@ -117,7 +117,7 @@ final class VariantMatrix
             [$deleted, $deactivated] = $this->remove($toRemove);
             if ($kept !== null) {
                 // Kiểm tra lại trong transaction: SKU vừa phát sinh (đơn, giữ hàng…) giữa lúc kiểm tra và lúc lưu → huỷ cả lần lưu.
-                $late = $this->usedVariantIds($others);
+                $late = $this->usages->used($others);
                 if ($late !== []) {
                     throw ValidationException::withMessages(['collapse_to' => __('catalog::messages.collapse_used', ['skus' => Variant::query()->whereKey($late)->limit(5)->pluck('sku')->implode(', ')])]);
                 }
@@ -180,26 +180,6 @@ final class VariantMatrix
     }
 
     /**
-     * SKU đã phát sinh dữ liệu ở bất kỳ nhà cung cấp `VariantUsage` nào (đơn, giỏ, giữ hàng, tồn, bảng giá, đổi trả…). Nhà
-     * cung cấp lỗi → coi mọi SKU là đã phát sinh (an toàn: không xoá).
-     *
-     * @param  list<int>  $variantIds
-     * @return list<int>
-     */
-    public function usedVariantIds(array $variantIds): array
-    {
-        if ($variantIds === []) {
-            return [];
-        }
-        $used = [];
-        foreach ($this->extensions->implementations(VariantUsage::TAG, VariantUsage::class) as $usage) {
-            array_push($used, ...array_map('intval', (array) $this->extensions->call($usage, fn (): array => $usage->used($variantIds), $variantIds, 'catalog.variant_usage.used')));
-        }
-
-        return array_values(array_unique(array_intersect($variantIds, $used)));
-    }
-
-    /**
      * Chuyển ngược về sản phẩm đơn (`collapse_to`): sản phẩm đang có trục, SKU giữ lại thuộc sản phẩm; mọi SKU khác chưa phát
      * sinh gì (sẽ bị xoá) — có SKU đã phát sinh thì từ chối, kèm danh sách SKU. Trả SKU giữ lại, các SKU sẽ xoá và danh sách
      * SKU hiện có khoá theo ô không tuỳ chọn (để ô đó cập nhật chính SKU giữ lại).
@@ -221,7 +201,7 @@ final class VariantMatrix
         }
         $others = $existing->reject(fn (Variant $variant): bool => $variant->id === $kept->id);
         $otherIds = $others->pluck('id')->map(fn (mixed $id): int => (int) $id)->values()->all();
-        $used = $this->usedVariantIds($otherIds);
+        $used = $this->usages->used($otherIds);
         if ($used !== []) {
             $skus = $others->whereIn('id', $used)->pluck('sku')->take(5)->implode(', ').(count($used) > 5 ? '…' : '');
             throw ValidationException::withMessages(['collapse_to' => __('catalog::messages.collapse_used', ['skus' => $skus])]);
@@ -387,16 +367,13 @@ final class VariantMatrix
         if ($variantIds === []) {
             return [0, 0];
         }
-        $usages = $this->extensions->implementations(VariantUsage::TAG, VariantUsage::class);
-        $used = $this->usedVariantIds($variantIds);
+        $used = $this->usages->used($variantIds);
         $keep = array_values(array_intersect($variantIds, $used));
         $delete = array_values(array_diff($variantIds, $used));
 
         Variant::query()->whereIn('id', $keep)->update(['status' => VariantStatus::Inactive]);
         if ($delete !== []) {
-            foreach ($usages as $usage) {
-                $usage->release($delete);
-            }
+            $this->usages->release($delete);
             Variant::query()->whereIn('id', $delete)->delete();
         }
 

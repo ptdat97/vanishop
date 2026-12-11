@@ -179,7 +179,7 @@ return [
         'create' => 'Create',
         'creates_draft_same_description_categories' => 'Creates a draft with the same description, categories, attributes, variants, images and list price. Stock is not copied.',
         'delete' => 'Delete',
-        'delete_draft_product' => 'Delete this draft product?',
+        'delete_product' => 'Permanently delete this product? Products with orders cannot be deleted — use Stop selling instead.',
         'description' => 'Description',
         'duplicate' => 'Duplicate',
         'duplicate_product' => 'Duplicate product',

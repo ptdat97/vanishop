@@ -57,7 +57,7 @@ return [
         'category' => 'Category',
         'change_brand' => 'Change brand',
         'collections' => 'Collections',
-        'delete_draft' => 'Delete draft',
+        'delete' => 'Delete (no orders yet)',
         'export_file' => 'Export file',
         'put_sale' => 'Put on sale',
         'remove_from_category' => 'Remove from category',

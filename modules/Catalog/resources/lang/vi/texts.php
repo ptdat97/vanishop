@@ -57,7 +57,7 @@ return [
         'category' => 'Danh mục',
         'change_brand' => 'Đổi thương hiệu',
         'collections' => 'Bộ sưu tập',
-        'delete_draft' => 'Xoá bản nháp',
+        'delete' => 'Xoá (chưa có đơn hàng)',
         'export_file' => 'Xuất file',
         'put_sale' => 'Mở bán',
         'remove_from_category' => 'Gỡ khỏi danh mục',

@@ -17,7 +17,7 @@
 | Thời gian | `DATETIME(6)` lưu **UTC** cho bảng sự kiện/ledger; `DATETIME` cho còn lại; không dùng `TIMESTAMP` |
 | Enum | `VARCHAR` + PHP backed enum (không dùng ENUM của MySQL) |
 | JSON | Cột `json` cho snapshot, payload, cấu hình, `meta`; cần lọc thì tạo generated column + index |
-| Soft delete | Core **không** dùng soft delete: sản phẩm ngừng bán dùng trạng thái `archived`, chỉ xoá được sản phẩm nháp ([db-refactor §4.6](../20-roadmap/db-refactor.md#46-dọn-chỗ-lệch)); plugin tự quy định cho dữ liệu mình sở hữu. **Không** xoá order, payment, ledger. Customer dùng **ẩn danh hoá** thay cho xoá |
+| Soft delete | Core **không** dùng soft delete: sản phẩm ngừng bán dùng trạng thái `archived`; chỉ xoá hẳn được sản phẩm (mọi trạng thái) khi chưa SKU nào phát sinh lịch sử — đơn hàng, đổi trả, giỏ, tồn/giữ hàng, bảng giá ngoài niêm yết (`VariantUsage`, [catalog-pricing §1](../03-domains/catalog-pricing.md#1-mô-hình-sản-phẩm)); plugin tự quy định cho dữ liệu mình sở hữu. **Không** xoá order, payment, ledger. Customer dùng **ẩn danh hoá** thay cho xoá |
 | Optimistic lock | Cột `lock_version INT` trên aggregate được sửa qua Admin: `products`, `price_lists`, `promotions`, `orders`, `shipments`, `payments`, `locations` |
 | Pessimistic lock | `SELECT … FOR UPDATE` cho `stock_levels`, `vouchers`, `number_sequences`, `carts` (khi checkout), `payments` (khi IPN/refund) |
 | Phạm vi | Không có cột phạm vi brand/kênh: mọi dữ liệu thuộc một cửa hàng. `brand_id` chỉ xuất hiện như **thuộc tính catalog** (`products.brand_id`) và snapshot (`order_lines.brand_id`) |
