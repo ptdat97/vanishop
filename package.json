@@ -34,5 +34,8 @@
     },
     "optionalDependencies": {
         "@laravel/multiplex": "^0.4.1"
+    },
+    "dependencies": {
+        "basecoat-css": "1.4.5"
     }
 }

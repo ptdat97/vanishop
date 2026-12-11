@@ -6,6 +6,16 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.209 — 2026-12-11 · Extension API 1.100.0
+
+Menu chính máy tính dùng được bằng bàn phím ([plan UI Basecoat bước 3](../../.ai/plans/2026-12-10-ui-basecoat.md), Owner duyệt 2026-12-10). Extension API không đổi.
+
+- Theme `vani-base`, partial `theme::partials.menu`: cấp 1 bọc trong `<div class="navigation-menu">` (lớp móc cho JS Basecoat `navigation-menu`, không có CSS). Mục cấp 1 có con là `<button>` (trước đây là link); link của mục đó nằm đầu panel: "Xem tất cả {tên}" (`theme::catalog.view_all_name`). Panel cấp 2 là `<ul data-popover>`.
+- Có JS: rê chuột mở / rời đóng; Enter / Space / mũi tên xuống mở và focus link đầu; mũi tên đi trong panel và giữa các mục cấp 1; Escape đóng, trả focus về nút; `aria-expanded` trên nút. Không JS: panel mở khi rê chuột hoặc focus như trước.
+- Thêm package npm `basecoat-css` 1.4.5 (MIT, chỉ JS lõi + `navigation-menu`).
+
+**Plugin cần cập nhật:** theme con override `partials.menu` nên theo markup mới nếu muốn có điều hướng bằng bàn phím. Trong repo: không có.
+
 ## 0.5.208 — 2026-12-10 · Extension API 1.100.0
 
 Bỏ cài đặt "Chuyên đề" của theme (Owner duyệt): thanh điều hướng đáy không còn mục Chuyên đề từ 0.5.207 nên cài đặt không còn nơi dùng. Extension API không đổi.

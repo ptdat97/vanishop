@@ -7,7 +7,7 @@
   - "chọn daisyUI + Basecoat, viết lại plan chi tiết"
   - "đồng ý cả 5, commit rồi bắt đầu bước 1"
   - (sau bước 1) "Bỏ daisyUI, giữ Basecoat"
-- Trạng thái: Đang làm. Bước 1 xong (2026-12-11).
+- Trạng thái: Đang làm. Bước 1–3 xong (2026-12-11).
 
 ## Quyết định
 
@@ -100,7 +100,7 @@ Quy trình mỗi bước:
 | 0 | Owner duyệt (2026-12-10; sửa 2026-12-11: bỏ daisyUI) | — | — | ✅ |
 | 1 | Hạ tầng + test đặc tả giao diện nền. Đã thử daisyUI, đo, gỡ (xem Quyết định); giữ test đặc tả | `tests/Browser/ThemeComponentStyleTest.php` | Xanh trên code cũ | ✅ |
 | 2 | **Nút**: thêm `vani-button` (nút đặc gọn, 17 chỗ: form tài khoản, tra cứu / đổi trả đơn, áp mã) và `vani-button-outline` (nút viền bộ lọc, 2 chỗ); ba lớp nút dùng chung khối khai báo (bo góc, chữ đậm, nền) để bù dung lượng. Không cần `secondary` / `ghost` (không có chuỗi lặp ≥ 2). Badge `bg-primary px-1.5` để bước 8. `vani-text-link` giữ | `css/app.css`, 17 view theme | `ThemeComponentStyleTest` thêm 3 case (đăng nhập, tra cứu, nút bộ lọc) xanh trên code cũ và mới; browser 124/124 | ✅ |
-| 3 | **Menu chính cấp 2–3** → cài `basecoat-css@1.4.5` (ghim bản), `basecoat` + `navigation-menu`. Mục cấp 1 có con thành `<button>`, panel `[data-popover]` có "Xem tất cả {tên}". Không JS: giữ `group-focus-within` | `package.json`, `partials/menu`, `partials/menu-list`, `partials/header/desktop`, `js/app.js`, `lang/*/layout.php` | Browser mới: rê chuột mở / rời đóng; Tab / Enter mở, mũi tên, Escape đóng và trả focus, `aria-expanded`; không JS mở bằng focus. `MenuTest` giữ dữ liệu menu | ⬜ |
+| 3 | **Menu chính cấp 2–3** → cài `basecoat-css@1.4.5` (ghim bản), `basecoat` + `navigation-menu`. Mục cấp 1 có con thành `<button>`, panel `[data-popover]` có "Xem tất cả {tên}". Không JS: giữ `group-focus-within` | `package.json`, `partials/menu`, `partials/menu-list`, `partials/header/desktop`, `js/app.js`, `lang/*/layout.php` | Browser mới: rê chuột mở / rời đóng; Tab / Enter mở, mũi tên, Escape đóng và trả focus, `aria-expanded`; không JS mở bằng focus. `MenuTest` giữ dữ liệu menu | ✅ |
 | 4 | **Tóm tắt đơn ở checkout (điện thoại)** → `<details>` (không JS vẫn mở / đóng), bỏ code `data-open` trong `checkout.js` | `partials/checkout-summary-toggle`, `js/checkout.js` | `CheckoutMobileTest`: thu gọn mặc định, mở / đóng, tổng tiền trên nút | ⬜ |
 | 5 | **Nhóm bộ lọc danh sách** → `<details>` (Basecoat `accordion` với `data-multiple` nếu cần phím). Giữ nhóm đang mở sau khi `listing.js` dựng lại HTML | `partials/listing-filters`, `js/listing.js` | Browser: mở nhóm → lọc → nhóm vẫn mở, focus đúng | ⬜ |
 | 6 | **Menu tài khoản (điện thoại)** → Basecoat `dropdown-menu` (đã duyệt), bỏ `mountAccountMenu` | `partials/account-menu`, `js/header.js` | `AccountMenuTest` giữ kỳ vọng + phím mũi tên | ⬜ |
@@ -117,7 +117,7 @@ Thứ tự: 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 11, cuối cùng là
 - Mỗi bước: `vendor/bin/pest --group=browser <file liên quan>` và test mới của bước.
 - Trước khi commit:
   - `npm run build`
-  - `vendor/bin/pest --group=browser` (hiện 124 test)
+  - `vendor/bin/pest --group=browser` (hiện 127 test)
   - `php artisan test --parallel --compact` (hiện 2753 test)
   - `php artisan test --compact --testsuite=Architecture`
 
@@ -127,6 +127,7 @@ Thứ tự: 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 11, cuối cùng là
 | 1 (thử daisyUI `include: button`) | không đổi | 104,2 KB / 19,5 kB | Vượt ngân sách 96 KB → gỡ |
 | 1 (sau khi gỡ) | không đổi | 94,4 KB / 18,2 kB | Chỉ thêm test |
 | 2 | không đổi | 94,8 KB (97 037 byte, +387) / 18,2 kB (+0) | Utility cũ vẫn dùng nơi khác nên không mất; còn 1,2 KB tới trần 96 KB |
+| 3 | 53,3 KB (54 569 byte, +9,5 KB) / 17,5 kB (+2,7) | 94,9 KB (97 153 byte, +116) / 18,3 kB | Basecoat lõi + `navigation-menu`; CSS chỉ thêm `aria-hidden:hidden` / `aria-[hidden=false]:block`, không rule cho lớp móc. `MainMenuTest` 3 test; Core 0.5.209 |
 
 ## Docs cần cập nhật
 
