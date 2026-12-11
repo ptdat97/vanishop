@@ -1,4 +1,4 @@
-import { shallowRef, watch } from 'vue';
+import { computed, shallowRef, watch } from 'vue';
 
 const matches = (variant, selection, except) =>
     Object.entries(selection).every(([axis, id]) => axis === except || variant.values[axis] === id);
@@ -47,7 +47,6 @@ export function mountVariantIsland(form, picker, { options, variants, common_ima
 
     function sync(values) {
         const variant = selectedVariant(values);
-        const images = imagesFor(values, variant);
 
         for (const { code, values: choices } of options) {
             const field = axes.get(code);
@@ -97,13 +96,12 @@ export function mountVariantIsland(form, picker, { options, variants, common_ima
         if (variant) url.searchParams.set('sku', variant.sku);
         else url.searchParams.delete('sku');
         if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
-        gallery?.dispatchEvent(new CustomEvent('vani:gallery-filter', { detail: { indexes: images } }));
     }
 
     watch(selection, sync, { flush: 'sync' });
 
-    const choose = (axis, id) => {
-        // Giữ giá trị vừa chọn, sau đó giữ các trục cũ còn tương thích và tự chọn giá trị duy nhất.
+    /** Lựa chọn sau khi chọn `id` ở trục `axis`: giữ giá trị vừa chọn, các trục cũ còn tương thích, tự chọn giá trị duy nhất. */
+    const nextSelection = (axis, id) => {
         const kept = Object.assign(Object.create(null), { [axis]: id });
         for (const { code } of options) {
             if (code === axis || !Object.hasOwn(selection.value, code)) continue;
@@ -115,7 +113,33 @@ export function mountVariantIsland(form, picker, { options, variants, common_ima
             const reachable = values.filter((value) => variants.some((variant) => variant.values[code] === value.id && matches(variant, kept)));
             if (reachable.length === 1) kept[code] = reachable[0].id;
         }
-        selection.value = kept;
+
+        return kept;
+    };
+
+    const choose = (axis, id) => {
+        selection.value = nextSelection(axis, id);
+    };
+
+    /**
+     * Gallery theo trạng thái reactive: giá trị đang rê chuột (`hovered`) → ảnh của lựa chọn sẽ có nếu bấm (xem trước, chưa
+     * chọn); không rê → ảnh của lựa chọn hiện tại. Chọn, chọn lại hay rê chuột đều chỉ đổi ref — `watch` đẩy ảnh ra gallery.
+     */
+    const hovered = shallowRef(null);
+    const galleryImages = computed(() => {
+        const values = hovered.value ? nextSelection(hovered.value.axis, hovered.value.id) : selection.value;
+
+        return imagesFor(values, selectedVariant(values));
+    });
+    watch(galleryImages, (indexes) => {
+        gallery?.dispatchEvent(new CustomEvent('vani:gallery-filter', { detail: { indexes } }));
+    }, { flush: 'sync' });
+
+    const preview = (axis, id) => {
+        hovered.value = { axis, id };
+    };
+    const endPreview = () => {
+        hovered.value = null;
     };
 
     /** "Chọn lại": bỏ mọi lựa chọn — sync gỡ `?sku=` khỏi URL, trả gallery về ảnh chung, ẩn nút. */
@@ -123,5 +147,5 @@ export function mountVariantIsland(form, picker, { options, variants, common_ima
         selection.value = Object.create(null);
     };
 
-    return { choose, reset: resetSelection };
+    return { choose, reset: resetSelection, preview, endPreview };
 }

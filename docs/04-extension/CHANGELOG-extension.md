@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.230 — 2026-12-11 · Extension API 1.102.0
+
+Trang sản phẩm (`vani-base`): đổi ảnh khi **rê chuột** lên giá trị biến thể (ô màu, nút) — gallery xem trước ảnh của lựa chọn sẽ có nếu bấm, chưa chọn (không đổi giá, SKU, URL); rời chuột trả về ảnh của lựa chọn hiện tại; bấm vẫn là chọn. Chỉ với chuột (`pointerType === 'mouse'`), màn hình chạm giữ chạm để chọn. Không phá vỡ; Storefront API không đổi.
+
+- `js/product-variant-island.js`: gallery tính bằng Vue — `hovered` (`shallowRef`) + `computed` ảnh (giá trị đang rê, không thì lựa chọn hiện tại, cùng quy tắc `imagesFor`) + `watch` phát `vani:gallery-filter`; `sync()` không còn tự phát ảnh. `mountVariantIsland()` trả thêm `preview(axis, id)`, `endPreview()`.
+- `js/product-variants.js`: lắng nghe `pointerover`/`pointerout` trên bộ chọn, xếp hàng tới khi island tải xong như chọn/chọn lại.
+
+**Plugin cần cập nhật:** không.
+
 ## 0.5.229 — 2026-12-11 · Extension API 1.102.0
 
 Trang sản phẩm (`vani-base`): nút **Chọn lại** giữa bên phải cụm trục biến thể — bỏ mọi lựa chọn, gỡ `?sku=` khỏi URL, gallery về ảnh chung, giá về khoảng giá; chỉ hiện khi đã chọn ít nhất một giá trị. Không phá vỡ; Storefront API không đổi.
