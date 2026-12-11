@@ -7,7 +7,7 @@
   - "chọn daisyUI + Basecoat, viết lại plan chi tiết"
   - "đồng ý cả 5, commit rồi bắt đầu bước 1"
   - (sau bước 1) "Bỏ daisyUI, giữ Basecoat"
-- Trạng thái: Đang làm. Bước 1–9, 11 xong (2026-12-11).
+- Trạng thái: Xong (2026-12-11). Bước 1–9, 11 xong; bước 10 (tuỳ chọn) không làm.
 
 ## Quyết định
 
@@ -109,7 +109,7 @@ Quy trình mỗi bước:
 | 7 | **Ô nhập**: `vani-input` (input / select / textarea cùng kiểu, 33 chỗ: form tài khoản, tra cứu đơn, đổi trả, ô thêm của checkout). Không cần `vani-select` / `vani-textarea` (cùng kiểu). Ô checkout giữ `vani-checkout-input`. Bù CSS: gỡ rule chết `.vani-toast-progress` (+ keyframes) và `body:has([data-vani-cms-announcement]…)` (cả hai thuộc tính không còn nơi render) | `css/app.css`, 12 view theme | `ThemeComponentStyleTest` thêm 2 case ô nhập (xanh trên code cũ); browser 132/132 | ✅ |
 | 8 | **Badge**: `vani-badge` cho badge đếm — số món giỏ (header), số yêu thích (`vani.wishlist` 1.6.1), số lượng dòng ở tóm tắt checkout. Phần chung (`rounded-full text-center text-white`) gộp selector với `vani-bottom-nav-badge`. Không gộp: chip mã giảm giá (viền đứt, mono — khác hẳn), badge số bộ lọc ở danh sách (cao 16px, không min-width — gộp sẽ đổi giao diện) | `css/app.css`, `header/cart`, `checkout-summary`, wishlist `header` | `ThemeComponentStyleTest` thêm badge header + checkout (xanh trên code cũ) | ✅ |
 | 9 | **Khoá quy ước bằng test**: view storefront / JS public của plugin không dùng lớp móc Basecoat hay `data-popover` / `window.basecoat`; mọi lớp `vani-*` plugin dùng làm class (14 lớp hiện nay) phải có trong `app.css` của theme | `tests/Architecture/ThemeUiConventionsTest.php`, `.ai/architecture/boundaries.md` | Architecture 125; thử chèn `dropdown-menu` và lớp `vani-*` không tồn tại vào view plugin → cả hai test đỏ | ✅ |
-| 10 | (Tuỳ chọn) Tab dọc danh mục chia đôi → Basecoat `tabs` nếu bớt được `mobile-category-nav.js` | `partials/mobile-category-nav/*`, `js/mobile-category-nav.js` | `MobileCategoryNavTest` | ⬜ |
+| 10 | (Tuỳ chọn) Tab dọc danh mục chia đôi → Basecoat `tabs` nếu bớt được `mobile-category-nav.js`. **Không làm** (2026-12-11): `tabs` chỉ thay được xử lý phím ↑ ↓ Home End (~15 dòng); nó ẩn / hiện panel theo `getElementById` nên cần mọi panel có sẵn, trong khi JS dựng panel khi chọn, có mục cấp 1 bấm là mở link (`navigate`) và cuộn tab vào giữa — vẫn giữ gần hết code, thêm 0,8 kB gz | — | — | ➖ |
 | 11 | **Tài liệu + giấy phép**: `storefront.md` §5c "Thành phần UI" (bảng lớp `vani-*`, mẫu `<details>`, Basecoat chỉ JS + nguồn MIT + cách thêm / nâng bản). Theme không có README: ghi nguồn Basecoat ở §5c như Swiper / PhotoSwipe (§3a). CHANGELOG-extension đã ghi từng bước (0.5.209–0.5.213) | `docs/14-storefront/storefront.md` | — | ✅ |
 
 Thứ tự: 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 11, cuối cùng là 10 nếu cần.
@@ -189,4 +189,21 @@ Ghi chú 2026-12-11: số liệu daisyUI ở bảng trên (CSS "0 JS, chỉ sinh
 
 ## Kết quả
 
-(điền khi xong)
+2026-12-11, commit trên `main` (mỗi bước một commit):
+
+| Bước | Commit | Nội dung |
+|---|---|---|
+| 1 | d07478fe | Test đặc tả giao diện nền; thử và gỡ daisyUI |
+| 2 | 9a0dcb6d | `vani-button`, `vani-button-outline` |
+| 3 | 727a8f27 | Menu chính: Basecoat `navigation-menu` (Core 0.5.209) |
+| 4 | 3fef87fe | Tóm tắt checkout: `<details>` (0.5.210) |
+| 5 | 92f36673 | Nhóm bộ lọc: `<details open>`, `vani-summary` (0.5.211) |
+| 6 | 0d4b8b77 | Menu tài khoản: `<details>` (0.5.212) |
+| 7 | 9581a20e | `vani-input`, gỡ CSS chết |
+| 8 | 115af9dd | `vani-badge` (0.5.213, wishlist 1.6.1) |
+| 9 | 1df61bf7 | `ThemeUiConventionsTest` |
+| 11 | b5ed179c | `storefront.md` §5c |
+
+Tổng (gốc → cuối, chưa nén / gz): JS 45,1 KB / 14,8 kB → 53,2 KB / 17,6 kB (+2,8 kB gz, trần plan +8); CSS 96 650 → 97 677 byte / 18,2 → 18,3 kB (trần 98 304 byte, còn 627 byte). Basecoat dùng đúng một component (`navigation-menu`); bốn chỗ còn lại dùng phần tử gốc (`<details>`) nên bớt JS tự viết thay vì thêm. Test: browser 121 → 133, Architecture 123 → 125; bộ đầy đủ 2753 (2750 qua, 3 bỏ qua).
+
+Còn để ý: CSS sát trần 96 KB chưa nén — thêm giao diện sau này cần gỡ CSS cũ hoặc xem lại ngân sách (đo gz chỉ 18,3 kB).
