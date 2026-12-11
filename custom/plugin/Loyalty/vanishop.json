@@ -8,7 +8,7 @@
         "vi": "Khách tích điểm theo đơn hoàn tất, dùng điểm trừ tiền ở checkout, lên hạng theo chi tiêu 12 tháng (giá thành viên, khuyến mãi theo nhóm, quà sinh nhật). Nhân viên xem và cộng/trừ điểm ngay trên trang khách.",
         "en": "Customers earn points on completed orders, redeem them at checkout and move up tiers by 12-month spend (member prices, group promotions, birthday bonus). Staff view and adjust points on the customer page."
     },
-    "version": "1.0.1",
+    "version": "1.0.2",
     "kind": "feature",
     "provider": "Plugin\\Loyalty\\LoyaltyServiceProvider",
     "requires": {

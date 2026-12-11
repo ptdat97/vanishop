@@ -283,6 +283,7 @@ Kế hoạch: [.ai/plans/2026-12-10-ui-basecoat.md](../../.ai/plans/2026-12-10-u
   | `vani-button-sm`, `vani-button-lg` | Cỡ nút, ghép sau một lớp nút ở trên; nút bị khoá (`disabled` / `aria-disabled="true"`) mờ và đổi con trỏ |
   | `vani-input` | Ô nhập / chọn / văn bản của form tài khoản, tra cứu, đổi trả (checkout: `vani-checkout-input`); `aria-invalid="true"` → viền đỏ |
   | `vani-field-label`, `vani-field-label-checkout`, `vani-field-hint`, `vani-field-error` | Nhãn, gợi ý, lỗi của trường form |
+  | `vani-page-title`, `vani-page-subtitle` | Tiêu đề trang và dòng phụ |
   | `vani-button-danger` | Nút đỏ cho thao tác không hoàn tác (xoá tài khoản, huỷ đơn) |
   | `vani-badge` | Badge đếm (số món giỏ, số yêu thích, số lượng dòng) — vị trí, màu khác thêm utility |
   | `vani-summary` | `<summary>` dạng hàng: ẩn marker, `[data-chevron]` bên trong xoay khi `<details>` mở |
@@ -297,6 +298,8 @@ Kế hoạch: [.ai/plans/2026-12-10-ui-basecoat.md](../../.ai/plans/2026-12-10-u
   | `<x-theme::field>` | Khung trường: `for` (id ô), `label`, `error` (khoá lỗi, chuỗi hoặc mảng, mặc định = `for`), `hint`, `required` (dấu *), `variant` (`default`, `checkout`); slot `aside` cạnh nhãn. Lỗi in `<p id="{for}-error" role="alert">`, gợi ý `{for}-hint`. |
   | `<x-theme::input>`, `<x-theme::select>`, `<x-theme::textarea>` | Ô nhập trong `field`: nhận `for` / `error` / `hint` / `variant` của trường (`@aware`) để gắn `aria-invalid`, `aria-describedby` và lớp `vani-input` (checkout: `vani-checkout-input`). |
   | `<x-theme::checkbox>` | Ô tích có nhãn (slot), `checked`. |
+  | `<x-theme::page-title>` | `title` (h1, lớp `vani-page-title`); slot mặc định là dòng phụ (`vani-page-subtitle`), slot `actions` cùng hàng bên phải. Trang có tiêu đề kiểu riêng (trang chủ, danh mục, sản phẩm, giỏ, lỗi) không dùng. |
+  | `<x-theme::account-layout>` | Khung trang tài khoản: `theme::partials.account-menu` + `<section>` nội dung; `narrow` giới hạn `max-w-lg` cho trang form. Trang tài khoản của plugin dùng component này. |
   | `<x-theme::error>` | Lỗi không gắn với ô (`business`, nhóm lựa chọn): `name` (chuỗi hoặc mảng); slot in sau thông báo. |
 
   `theme::partials.checkout-button` nhận `size` và `block` (thay `class`).

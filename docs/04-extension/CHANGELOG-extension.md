@@ -6,6 +6,14 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.234 — 2026-12-11 · Extension API 1.102.0
+
+Components hoá UI theme `vani-base` — bước 3, khung trang. Component mới `<x-theme::page-title>` (h1 + dòng phụ + slot `actions`) và `<x-theme::account-layout>` (menu tài khoản + nội dung, `narrow` cho trang form). Trang tài khoản, đăng nhập / đăng ký / quên mật khẩu, tra cứu đơn, cảm ơn đặt hàng, thương hiệu, tìm kiếm dùng chúng; gom về một chuẩn: dòng phụ `mt-2 text-sm text-slate-600`, tiêu đề cách nội dung `mb-6`, nút "Thêm địa chỉ" dùng `<x-theme::button variant="outline" size="sm">`. Lớp mới `vani-page-title`, `vani-page-subtitle`. Không phá vỡ với plugin; Storefront API không đổi.
+
+- Trang tài khoản của plugin `vani.wishlist` (1.6.2), `vani.loyalty` (1.0.2), `vani.coupon-code` (0.1.15) dùng `<x-theme::account-layout>` + `<x-theme::page-title>`: cột menu cùng bề rộng với trang Core (12rem, trước là 14rem).
+
+**Plugin cần cập nhật:** không (ba plugin trên đã cập nhật trong đợt).
+
 ## 0.5.233 — 2026-12-11 · Extension API 1.102.0
 
 Components hoá UI theme `vani-base` — bước 2, trường form. Component mới `<x-theme::field>` (nhãn, gợi ý, lỗi, slot `aside`), `<x-theme::input|select|textarea>` (tự gắn `aria-invalid`, `aria-describedby` theo lỗi của trường), `<x-theme::checkbox>`, `<x-theme::error>` (lỗi không gắn ô). Mọi form của theme (tài khoản, tra cứu đơn, huỷ đơn, đổi trả, checkout, trường thêm của plugin ở checkout) dùng chúng; gom về một chuẩn: lỗi `<p id="{id}-error" role="alert" class="vani-field-error">` (checkout trước đây chữ nhỏ hơn, không `role`), trường thêm checkout theo kiểu nhãn / ô của checkout, nút xoá tài khoản / huỷ đơn dùng `<x-theme::button variant="danger">`, nút đổi mật khẩu / lưu tuỳ chọn dùng `outline`. Lớp mới `vani-field-label`, `vani-field-label-checkout`, `vani-field-hint`, `vani-field-error`, `vani-button-danger`; `vani-input` / `vani-checkout-input` có `aria-invalid="true"` thì viền đỏ. Không phá vỡ với plugin; Storefront API không đổi.

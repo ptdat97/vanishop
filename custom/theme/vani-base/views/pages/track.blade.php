@@ -3,7 +3,7 @@
 @section('title', __('theme::common.track_order'))
 
 @section('content')
-    <h1 class="mb-6 text-2xl font-semibold">{{ __('theme::common.track_order') }}</h1>
+    <x-theme::page-title :title="__('theme::common.track_order')" />
     <form action="{{ vani_route('storefront.track.search') }}" method="post" class="mb-8 grid max-w-xl gap-3 sm:grid-cols-[1fr_1fr_auto]">
         @csrf
         <x-theme::field for="number" :label="__('theme::order.order_number')">

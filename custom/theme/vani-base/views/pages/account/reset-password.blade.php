@@ -5,7 +5,7 @@
 
 @section('content')
     <div class="mx-auto max-w-sm">
-        <h1 class="mb-6 text-2xl font-semibold">{{ __('theme::account.set_new_password') }}</h1>
+        <x-theme::page-title :title="__('theme::account.set_new_password')" />
         <form action="{{ vani_route('storefront.account.password.update-forgotten', ['token' => $token]) }}" method="post" class="space-y-3">
             @csrf
             <input type="hidden" name="token" value="{{ $token }}">

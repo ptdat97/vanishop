@@ -1142,6 +1142,15 @@ html:has(.vani-modal[open]) {
         @apply w-full rounded border border-slate-300 px-3 py-2;
     }
 
+    /* Tiêu đề trang (<x-theme::page-title>) và dòng phụ dưới tiêu đề. */
+    .vani-page-title {
+        @apply text-2xl font-semibold;
+    }
+
+    .vani-page-subtitle {
+        @apply mt-2 text-sm text-slate-600;
+    }
+
     /* Trường form (<x-theme::field>): nhãn, gợi ý, lỗi. Nhãn checkout chữ hoa nhỏ. Ô có lỗi viền đỏ. */
     .vani-field-label {
         @apply block text-sm;

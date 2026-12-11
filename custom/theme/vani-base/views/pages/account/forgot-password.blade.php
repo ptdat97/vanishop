@@ -5,8 +5,7 @@
 
 @section('content')
     <div class="mx-auto max-w-sm">
-        <h1 class="mb-2 text-2xl font-semibold">{{ __('theme::account.forgot_password') }}</h1>
-        <p class="mb-6 text-sm text-slate-600">{{ __('theme::account.forgot_password_intro') }}</p>
+        <x-theme::page-title :title="__('theme::account.forgot_password')">{{ __('theme::account.forgot_password_intro') }}</x-theme::page-title>
         <form action="{{ vani_route('storefront.account.password.email') }}" method="post" class="space-y-3">
             @csrf
             <x-theme::field for="email" label="Email">

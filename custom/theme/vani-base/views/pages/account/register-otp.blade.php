@@ -5,10 +5,10 @@
 
 @section('content')
     <div class="mx-auto max-w-sm">
-        <h1 class="mb-2 text-2xl font-semibold">{{ __('theme::account.register_otp_title') }}</h1>
-        <p class="mb-6 text-sm text-slate-600">{{ __('theme::account.register_otp_sent', ['phone' => vani_phone($phone)]) }}
+        <x-theme::page-title :title="__('theme::account.register_otp_title')">
+            {{ __('theme::account.register_otp_sent', ['phone' => vani_phone($phone)]) }}
             @if ($existingCustomer ?? false)<span class="mt-2 block" data-register-existing-customer>{{ __('theme::account.register_otp_existing') }}</span>@endif
-        </p>
+        </x-theme::page-title>
         <form action="{{ vani_route('storefront.account.register.otp.verify') }}" method="post" class="space-y-3">
             @csrf
             <x-theme::field for="code" :label="__('theme::account.register_otp_code')">

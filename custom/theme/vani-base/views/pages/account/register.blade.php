@@ -5,7 +5,7 @@
 
 @section('content')
     <div class="mx-auto max-w-sm">
-        <h1 class="mb-6 text-2xl font-semibold">{{ __('theme::account.sign_up') }}</h1>
+        <x-theme::page-title :title="__('theme::account.sign_up')" />
         @if ($sentTo)
             <div role="status" class="space-y-2 rounded-[var(--radius-theme)] border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
                 <p class="font-medium">{{ __('theme::account.check_inbox') }}</p>
