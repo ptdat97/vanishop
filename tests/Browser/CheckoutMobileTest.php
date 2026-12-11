@@ -125,6 +125,38 @@ it('cho phép tải lại phường khi mạng lỗi và giữ mã đang nhập 
         ->assertNoJavaScriptErrors();
 });
 
+it('điện thoại: tóm tắt đơn thu gọn sau nút kèm tổng, bấm mở / đóng, giữ trạng thái khi tính lại; link ở thanh đáy mở tóm tắt; máy tính luôn hiện', function () {
+    $toggle = '[data-checkout-summary-toggle]';
+    $page = ($this->buyNow)();
+    $page->assertVisible($toggle)
+        ->assertSeeIn($toggle, 'Hiện tóm tắt đơn hàng')
+        ->assertSeeIn($toggle, '330.000')
+        ->assertMissing('#checkout-summary')
+        ->click($toggle)
+        ->assertVisible('#checkout-summary')
+        ->assertSeeIn($toggle, 'Ẩn tóm tắt đơn hàng')
+        ->select('#province_code', '29')
+        ->type('[data-ward-filter]', 'phuong ben thanh')
+        ->assertSeeIn('[data-checkout-quote-status]', 'Đã cập nhật')
+        ->assertVisible('#checkout-summary')
+        ->assertSeeIn($toggle, 'Ẩn tóm tắt đơn hàng')
+        ->click($toggle)
+        ->assertMissing('#checkout-summary')
+        ->assertSeeIn($toggle, 'Hiện tóm tắt đơn hàng')
+        ->click('[data-checkout-bar] a')
+        ->assertVisible('#checkout-summary')
+        ->assertScript("document.activeElement?.id === 'checkout-summary'", true)
+        ->resize(1280, 800)
+        ->assertMissing($toggle)
+        ->assertVisible('#checkout-summary');
+
+    $page->resize(375, 812)->click($toggle)->assertMissing('#checkout-summary')
+        ->resize(1280, 800)->assertVisible('#checkout-summary')
+        // Máy tính: khung tóm tắt dính đầu màn hình khi cuộn form.
+        ->assertScript("(async () => { scrollTo(0, 600); await new Promise((resolve) => requestAnimationFrame(resolve)); return scrollY > 100 && Math.round(document.querySelector('#checkout-summary').getBoundingClientRect().top) >= 0; })()", true)
+        ->assertNoJavaScriptErrors();
+});
+
 it('khách đăng nhập chọn địa chỉ đã lưu: điền người nhận, tỉnh, phường', function () {
     $customer = H::account('0912345678');
     foreach ([['Nhà', '01', 'Thành phố Hà Nội', '10101003', 'Phường Ba Đình', true], ['Công ty', '29', 'Thành phố Hồ Chí Minh', '70101065', 'Phường Bến Thành', false]] as [$label, $province, $provinceName, $ward, $wardName, $default]) {

@@ -1158,15 +1158,32 @@ html:has(.vani-modal[open]) {
         border-color: var(--color-danger);
     }
 
-    /* Điện thoại: khung tóm tắt thu gọn sau nút ở đầu trang (checkout.js đặt data-open). */
-    @media (width < 1024px) {
-        .js [data-checkout-summary-panel]:not([data-open]) {
-            display: none;
-        }
+    /* Nút mở / đóng khung tóm tắt checkout (<summary>): nhãn và mũi tên theo [open]. */
+    [data-checkout-summary-panel][open] [data-show],
+    [data-checkout-summary-panel]:not([open]) [data-hide],
+    [data-checkout-summary-toggle]::-webkit-details-marker {
+        display: none;
     }
 
-    [data-checkout-summary-toggle][aria-expanded="true"] [data-chevron] {
-        transform: rotate(180deg);
+    [data-checkout-summary-panel][open] [data-chevron] {
+        rotate: 180deg;
+    }
+}
+
+/*
+ * Khung tóm tắt checkout là <details>: điện thoại thu gọn sau <summary>; máy tính luôn mở (::details-content), ẩn <summary>.
+ * Trình duyệt chưa có ::details-content: máy tính vẫn hiện <summary> (checkout.js tự mở khung). Ngoài layer để thắng utility flex.
+ */
+@media (width >= 1024px) {
+    @supports selector(::details-content) {
+        [data-checkout-summary-toggle] {
+            display: none;
+        }
+
+        [data-checkout-summary-panel]::details-content {
+            content-visibility: visible;
+            display: contents;
+        }
     }
 }
 

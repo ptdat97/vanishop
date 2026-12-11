@@ -9,7 +9,7 @@
     @php($values = $form['values'])
     {{--
         Bố cục kiểu checkout một trang (0.5.173): trái là form trên nền trắng, phải là tóm tắt đơn trên nền nhạt kéo tới mép
-        màn hình. Điện thoại: tóm tắt thu gọn sau nút "Hiện tóm tắt đơn hàng" ở đầu trang (checkout.js), tổng + nút đặt hàng ở
+        màn hình. Điện thoại: tóm tắt thu gọn trong <details> ("Hiện tóm tắt đơn hàng" ở đầu trang, không cần JS), tổng + nút đặt hàng ở
         thanh đáy.
     --}}
     <form action="{{ vani_route('storefront.checkout.store') }}" method="post" class="vani-checkout grid pb-[calc(7rem+env(safe-area-inset-bottom))] lg:min-h-[calc(100vh-4.5rem)] lg:grid-cols-2 lg:pb-0" data-checkout-form>
@@ -17,9 +17,8 @@
         <input type="hidden" name="idempotency_key" value="{{ old('idempotency_key', $idempotencyKey) }}">
         <input type="hidden" name="expected_total" value="{{ $quote['total']['amount'] }}">
 
-        @include('theme::partials.checkout-summary-toggle')
-
-        <div class="vani-checkout-aside min-w-0 border-b border-border bg-subtle lg:col-start-2 lg:row-start-1 lg:border-b-0 lg:border-l" data-checkout-summary-panel>
+        <details class="vani-checkout-aside min-w-0 border-b border-border bg-subtle lg:col-start-2 lg:row-start-1 lg:border-b-0 lg:border-l" data-checkout-summary-panel>
+            @include('theme::partials.checkout-summary-toggle')
             <div class="px-4 py-6 lg:sticky lg:top-0 lg:max-w-[30rem] lg:px-10 lg:py-12">
                 <p class="sr-only mb-3 text-sm text-accent" role="status" data-checkout-quote-status
                     data-updating="{{ __('theme::checkout.quote_updating') }}"
@@ -27,7 +26,7 @@
                     data-failed="{{ __('theme::checkout.quote_failed') }}"></p>
                 @include('theme::partials.checkout-summary')
             </div>
-        </div>
+        </details>
 
         <div class="min-w-0 lg:col-start-1 lg:row-start-1">
         <div class="ml-auto w-full max-w-[36rem] space-y-8 px-4 py-6 lg:px-10 lg:py-12">

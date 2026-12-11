@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.210 — 2026-12-11 · Extension API 1.100.0
+
+Tóm tắt đơn ở checkout (điện thoại) dùng `<details>` ([plan UI Basecoat bước 4](../../.ai/plans/2026-12-10-ui-basecoat.md)). Extension API không đổi.
+
+- Theme `vani-base`: khung `[data-checkout-summary-panel]` là `<details>`, nút `[data-checkout-summary-toggle]` (partial `checkout-summary-toggle`) là `<summary>` của nó — bỏ `aria-expanded` / `aria-controls` tự đặt và thuộc tính `data-open`. Không JS: tóm tắt thu gọn, bấm vẫn mở / đóng (trước đây không JS thì luôn hiện). Máy tính luôn mở bằng `::details-content`; trình duyệt chưa hỗ trợ thì hiện nút và checkout.js mở sẵn.
+- `checkout.js` bỏ phần tự mở / đóng; còn mở khung khi bấm link `#checkout-summary` ở thanh đáy và khi popup mã giảm giá tự mở.
+
+**Plugin cần cập nhật:** theme con override `pages.checkout` hoặc `partials.checkout-summary-toggle` cần đổi cùng nhau (`<summary>` phải nằm đầu `<details>`). Trong repo: không có.
+
 ## 0.5.209 — 2026-12-11 · Extension API 1.100.0
 
 Menu chính máy tính dùng được bằng bàn phím ([plan UI Basecoat bước 3](../../.ai/plans/2026-12-10-ui-basecoat.md), Owner duyệt 2026-12-10). Extension API không đổi.

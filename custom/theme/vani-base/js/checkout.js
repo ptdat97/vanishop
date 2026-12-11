@@ -7,26 +7,18 @@ export function mountCheckout() {
     const selectors = ['[data-checkout-summary]', '[data-checkout-shipping]', '[data-checkout-payment]', '[data-checkout-bar]', '[data-checkout-summary-toggle]'];
     const panel = form.querySelector('[data-checkout-summary-panel]');
 
-    // Điện thoại: nút đầu trang mở/đóng khung tóm tắt (CSS ẩn khung khi chưa có data-open); link "#checkout-summary" của thanh
-    // đáy cũng mở khung. Nút bị thay khi tính lại báo giá → đọc trạng thái từ khung, bắt sự kiện ở form.
-    function syncSummaryToggle() {
-        const open = panel?.hasAttribute('data-open') ?? false;
-        const toggle = form.querySelector('[data-checkout-summary-toggle]');
-        if (!toggle) return;
-        toggle.setAttribute('aria-expanded', String(open));
-        toggle.querySelector('[data-show]').hidden = open;
-        toggle.querySelector('[data-hide]').hidden = !open;
-    }
-    function setSummaryOpen(open) {
-        panel?.toggleAttribute('data-open', open);
-        syncSummaryToggle();
-    }
+    // Khung tóm tắt là <details> (mở / đóng không cần JS). Link "#checkout-summary" của thanh đáy mở khung; lỗi mã giảm giá
+    // (0.5.196): popup mã tự mở (header.js) — mở luôn khung chứa popup. Trình duyệt chưa có ::details-content: máy tính mở sẵn.
+    const openSummary = () => panel && (panel.open = true);
     form.addEventListener('click', (event) => {
-        if (event.target.closest('[data-checkout-summary-toggle]')) setSummaryOpen(!panel?.hasAttribute('data-open'));
-        else if (event.target.closest('a[href="#checkout-summary"]')) setSummaryOpen(true);
+        if (event.target.closest('a[href="#checkout-summary"]')) openSummary();
     });
-    // Lỗi mã giảm giá (0.5.196): popup mã tự mở (header.js) — trên điện thoại mở luôn khung tóm tắt chứa popup.
-    if (form.querySelector('dialog[data-vani-modal-autoopen]')) setSummaryOpen(true);
+    if (form.querySelector('dialog[data-vani-modal-autoopen]')) openSummary();
+    if (!CSS.supports('selector(::details-content)')) {
+        const wide = matchMedia('(width >= 1024px)');
+        if (wide.matches) openSummary();
+        wide.addEventListener('change', () => wide.matches && openSummary());
+    }
     const ward = form.querySelector('[data-ward-select]');
     let pending = null;
     let placing = false;
@@ -88,7 +80,6 @@ export function mountCheckout() {
                     replacement.querySelector('[data-checkout-submit], a[href="#checkout-summary"]')?.focus({ preventScroll: true });
                 }
             }
-            syncSummaryToggle();
             currentTotal.value = quotedTotal.value;
             if (status) status.textContent = status.dataset.updated;
             document.dispatchEvent(new CustomEvent('vani:content-updated', { detail: { element: form } }));
