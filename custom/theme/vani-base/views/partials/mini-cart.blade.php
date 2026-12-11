@@ -61,7 +61,7 @@
             <p class="text-xs text-slate-500">{{ __('theme::cart.selection_hint') }}</p>
         @endif
         <div class="flex flex-col items-center gap-1">
-            @include('theme::partials.checkout-button', ['cart' => $cart, 'class' => 'vani-button-primary w-full'])
+            @include('theme::partials.checkout-button', ['cart' => $cart, 'block' => true])
             <a href="{{ vani_route('storefront.cart') }}" class="vani-text-link">{{ __('theme::cart.view_cart') }}</a>
         </div>
     </div>

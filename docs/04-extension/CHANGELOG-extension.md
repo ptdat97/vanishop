@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.232 — 2026-12-11 · Extension API 1.102.0
+
+Components hoá UI theme `vani-base` — bước 1, nút. Storefront đăng ký `Blade::anonymousComponentNamespace('theme::components', 'theme')`: `<x-theme::tên>` là view `theme::components.tên`, theo chuỗi theme (con → cha → base), nên theme con override được từng component. Component đầu tiên `<x-theme::button>` (`variant` default/primary/secondary/outline/link, `size` sm/md/lg, `href`, `type`, `block`); mọi nút trong view của theme dùng component này, gom các biến thể lệch về một chuẩn (đổi hình nhỏ: cỡ chữ, padding một số nút). Lớp mới `vani-button-secondary`, `vani-button-sm`, `vani-button-lg`; nút khoá (`disabled`, `aria-disabled="true"`) mờ chung. Không phá vỡ với plugin; Storefront API không đổi.
+
+- `partials/checkout-button` nhận `size`, `block` thay `class` — theme con gọi partial này với `class` cần đổi.
+- Nút "Mua ngay" (`[data-pdp-buy-now]`) dùng `vani-button-secondary`; bỏ rule chữ hoa riêng theo `[data-pdp-buy-now]`.
+
+**Plugin cần cập nhật:** không.
+
 ## 0.5.231 — 2026-12-11 · Extension API 1.102.0
 
 Gallery trang sản phẩm (`vani-base`): rê chuột lên **thumbnail** đổi ảnh lớn ngay (chỉ chuột, `pointerType === 'mouse'`; bấm vẫn đổi); desktop (từ `md`) đưa dải thumbnail sang **cột dọc bên trái** ảnh lớn — cao bằng ảnh lớn, cuộn dọc khi nhiều ảnh; di động giữ hàng ngang dưới ảnh. Hoàn nguyên xem trước ảnh khi rê chuột lên giá trị biến thể (0.5.230): `product-variant-island.js`, `product-variants.js` về như 0.5.229 (`mountVariantIsland()` trả `{ choose, reset }`). Không phá vỡ; Storefront API không đổi.

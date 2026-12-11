@@ -276,15 +276,24 @@ Kế hoạch: [.ai/plans/2026-12-10-ui-basecoat.md](../../.ai/plans/2026-12-10-u
 
   | Lớp | Dùng cho |
   | --- | --- |
-  | `vani-button-primary` | Nút chính chữ hoa (mua, đặt hàng) |
+  | `vani-button-primary` | Nút chính chữ hoa (thêm giỏ, đặt hàng, thanh toán) |
+  | `vani-button-secondary` | Nút phụ viền màu chính, chữ hoa (mua ngay) |
   | `vani-button` | Nút đặc gọn (form tài khoản, tra cứu đơn, đổi trả, áp mã) |
   | `vani-button-outline` | Nút viền (bộ lọc) |
+  | `vani-button-sm`, `vani-button-lg` | Cỡ nút, ghép sau một lớp nút ở trên; nút bị khoá (`disabled` / `aria-disabled="true"`) mờ và đổi con trỏ |
   | `vani-input` | Ô nhập / chọn / văn bản của form tài khoản, tra cứu, đổi trả, ô thêm checkout (ô checkout chính: `vani-checkout-input`) |
   | `vani-badge` | Badge đếm (số món giỏ, số yêu thích, số lượng dòng) — vị trí, màu khác thêm utility |
   | `vani-summary` | `<summary>` dạng hàng: ẩn marker, `[data-chevron]` bên trong xoay khi `<details>` mở |
   | `vani-text-link`, `vani-overline`, `vani-prose`, `vani-bottom-nav-*`, `vani-carousel*`, `vani-catalog-banner*`, `vani-editorial-title` | Như trước |
 
   Utility thêm sau lớp thắng lớp (lớp nằm ở `@layer components`): `vani-button py-1.5 text-sm`, `vani-badge bg-slate-600`.
+- **Component Blade của theme** (0.5.232): `<x-theme::tên>` là view `theme::components.tên` (`Blade::anonymousComponentNamespace`), tìm theo chuỗi theme như mọi view `theme::` — theme con đặt `views/components/tên.blade.php` để thay một component cho mọi trang của theme cha. View theme dùng component thay vì viết lại lớp; plugin vẫn dùng lớp `vani-*`.
+
+  | Component | Tham số |
+  | --- | --- |
+  | `<x-theme::button>` | `variant` (`default`, `primary`, `secondary`, `outline`, `link`), `size` (`sm`, `md`, `lg`), `href` (có thì render `<a>`), `type` (mặc định `button`), `block` (rộng hết khung). Thuộc tính khác (`name`, `data-*`, `disabled`, `class`) chuyển nguyên vào thẻ. |
+
+  `theme::partials.checkout-button` nhận `size` và `block` (thay `class`).
 - **Mở / đóng dùng `<details>` gốc** (không cần JS): tóm tắt đơn checkout (điện thoại), menu trang tài khoản (điện thoại), nhóm bộ lọc danh sách. Khung luôn mở trên màn rộng dùng `::details-content` (ngoài layer, trong `@supports`); trình duyệt chưa hỗ trợ thì `<summary>` vẫn hiện và JS mở sẵn.
 - **Basecoat** 1.4.5 (MIT, gói npm `basecoat-css`, ghim bản trong `package.json`): **chỉ JS, không dùng CSS** của Basecoat. `js/app.js` import lõi `basecoat-css/basecoat` rồi component; lõi tự khởi tạo phần tử có lớp móc, kể cả HTML dựng lại sau (`MutationObserver`). Hiện dùng `navigation-menu` cho menu chính máy tính (`partials.menu`). Lớp móc (`navigation-menu`, `[data-popover]`…) chỉ để JS tìm, không có rule CSS; trạng thái hiện / ẩn theo `aria-hidden` bằng utility. Plugin không dùng lớp móc hay `window.basecoat` (`ThemeUiConventionsTest`).
 - **Thêm component Basecoat:** chỉ khi hành vi phím / ARIA chưa có bằng phần tử gốc (`<details>`, `<dialog>`) và JS hiện có. Import component trong `app.js` sau lõi, đo JS (ngân sách `StorefrontMobileBudgetTest`: JS 64 KB, CSS 96 KB chưa nén), test trình duyệt cả có và không JS. Không dùng `dropdown-menu` cho danh sách link (là widget `role="menu"`, gắn `aria-hidden` khi đóng). Nâng bản: `npm install --save-exact basecoat-css@<bản>`, đọc changelog, chạy `MainMenuTest`.

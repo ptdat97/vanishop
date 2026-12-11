@@ -8,7 +8,7 @@
         <div class="flex gap-2">
             <label for="voucher_code" class="sr-only">{{ __('theme::common.discount_code') }}</label>
             <input id="voucher_code" name="voucher_code" value="{{ old('voucher_code') }}" autocomplete="off" placeholder="{{ __('theme::cart.voucher_placeholder') }}" class="vani-checkout-input min-w-0 flex-1 uppercase">
-            <button type="submit" name="action" value="quote" formnovalidate class="min-h-11 vani-button rounded-md py-0">{{ __('theme::common.apply') }}</button>
+            <x-theme::button type="submit" name="action" value="quote" formnovalidate>{{ __('theme::common.apply') }}</x-theme::button>
         </div>
     @else
         <p class="text-slate-500" data-voucher-full>{{ __('theme::cart.voucher_full') }}</p>

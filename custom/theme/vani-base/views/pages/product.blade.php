@@ -117,18 +117,18 @@
                 </div>
                 <x-vani::hook-slot name="vani.storefront.pdp.add_to_cart_fields" :args="[$product]" />
                 <div class="grid gap-2">
-                    <button type="submit" class="vani-button-primary w-full" data-pdp-purchase @disabled(! $page['purchase_enabled'])>
+                    <x-theme::button type="submit" variant="primary" block data-pdp-purchase :disabled="! $page['purchase_enabled']">
                         {{ $page['purchase_enabled'] ? __('theme::product.add_to_cart') : __('theme::product.out_of_stock') }}
-                    </button>
+                    </x-theme::button>
                     {{-- Mua ngay (§3.8): thêm rồi chỉ thanh toán riêng món này; món khác vẫn ở lại giỏ. --}}
                     @if ($product['in_stock'])
-                        <button type="submit" name="buy_now" value="1" data-pdp-buy-now class="min-h-11 w-full rounded-[var(--radius-theme)] border border-primary px-3 text-sm font-medium text-primary hover:bg-subtle disabled:opacity-50" @disabled(! $page['purchase_enabled'])>{{ __('theme::product.buy_now') }}</button>
+                        <x-theme::button type="submit" variant="secondary" block name="buy_now" value="1" data-pdp-buy-now :disabled="! $page['purchase_enabled']">{{ __('theme::product.buy_now') }}</x-theme::button>
                     @endif
                 </div>
             </form>
             @if ($page['can_buy'])
                 <div class="vani-pdp-shortcut md:hidden" data-pdp-shortcut hidden>
-                    <a href="#vani-purchase" class="vani-button-primary w-full">{{ __('theme::product.shop_product') }}</a>
+                    <x-theme::button href="#vani-purchase" variant="primary" block>{{ __('theme::product.shop_product') }}</x-theme::button>
                 </div>
             @endif
             <x-vani::hook-slot name="vani.storefront.pdp.after_add_to_cart" :args="[$product]" />

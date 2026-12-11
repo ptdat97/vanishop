@@ -6,7 +6,7 @@
     <h1 class="mt-2 text-3xl font-normal tracking-tight text-primary sm:text-4xl">{{ $title }}</h1>
     <p class="mt-4 max-w-md text-slate-500">{{ $message }}</p>
     <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-        <a href="{{ $primaryUrl }}" class="vani-button-primary">{{ $primaryLabel }}</a>
+        <x-theme::button :href="$primaryUrl" variant="primary">{{ $primaryLabel }}</x-theme::button>
         @if (($secondaryUrl ?? null) !== null)
             <a href="{{ $secondaryUrl }}" class="inline-flex min-h-12 items-center justify-center rounded-[var(--radius-theme)] border border-border px-6 text-sm font-medium hover:bg-subtle">{{ $secondaryLabel }}</a>
         @endif

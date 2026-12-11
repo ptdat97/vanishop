@@ -3,5 +3,5 @@
         <span class="vani-overline block text-slate-500">{{ __('theme::checkout.total') }}</span>
         <span class="text-base font-semibold underline underline-offset-4" data-total>{{ $quote['total']['formatted'] }}</span>
     </a>
-    <button type="submit" class="vani-button-primary shrink-0 px-4" data-checkout-submit>{{ __('theme::checkout.place_order') }}</button>
+    <x-theme::button type="submit" variant="primary" class="shrink-0 px-4" data-checkout-submit>{{ __('theme::checkout.place_order') }}</x-theme::button>
 </div>

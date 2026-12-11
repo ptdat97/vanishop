@@ -156,7 +156,7 @@
                     <a href="{{ vani_route('storefront.cart') }}" class="vani-text-link inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] no-underline hover:underline">
                         <i data-lucide="chevron-left" class="size-4" aria-hidden="true"></i>{{ __('theme::checkout.return_to_cart') }}
                     </a>
-                    <button type="submit" class="vani-button-primary h-14 min-w-56 rounded-[var(--radius-theme)] px-10 text-[0.8125rem] font-medium uppercase tracking-[0.18em]" data-checkout-submit>{{ __('theme::checkout.place_order') }}</button>
+                    <x-theme::button type="submit" variant="primary" size="lg" class="min-w-56" data-checkout-submit>{{ __('theme::checkout.place_order') }}</x-theme::button>
                 </div>
             </div>
         </div>

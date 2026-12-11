@@ -16,7 +16,7 @@
                 <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" required maxlength="10" class="vani-input mt-1 tracking-widest">
                 @error('code')<p role="alert" class="text-sm text-red-600">{{ $message }}</p>@enderror
             </div>
-            <button type="submit" class="w-full vani-button">{{ __('theme::account.register_otp_submit') }}</button>
+            <x-theme::button type="submit" block>{{ __('theme::account.register_otp_submit') }}</x-theme::button>
         </form>
         <p class="mt-4 text-center text-sm"><a href="{{ vani_route('storefront.account.register') }}" class="underline">{{ __('theme::account.register_otp_restart') }}</a></p>
     </div>

@@ -164,6 +164,9 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
         View::composer('theme::partials.account-menu', AccountMenuComposer::class);
         Blade::componentNamespace('Modules\\Storefront\\View\\Components', 'vani');
         Blade::anonymousComponentPath(__DIR__.'/resources/views/components', 'vani');
+        // Component giao diện của theme: `<x-theme::button>` → view `theme::components.button` — đi theo chuỗi theme (con → cha
+        // → base) như mọi view `theme::`, nên theme con override được từng component.
+        Blade::anonymousComponentNamespace('theme::components', 'theme');
 
         // Trang lỗi HTTP (resources/views/errors/*.blade.php) render TRƯỚC khi middleware `vani.theme` (UseActiveTheme) chạy —
         // vd. 404/405 do router ném trước khi route khớp. Đăng ký sẵn namespace view `theme::` (theme base) ở boot để

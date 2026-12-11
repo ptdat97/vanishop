@@ -7,9 +7,9 @@
     <div class="mb-8 rounded-[var(--radius-theme)] border border-slate-200 p-6 text-center" data-product-gone>
         <h1 class="text-2xl font-semibold">{{ __('theme::product.product_no_longer_available') }}</h1>
         <p class="mt-2 text-slate-600">{{ __('theme::product.no_longer_sold', ['name' => $name]) }}</p>
-        <a href="{{ $categoryUrl ?? vani_route('storefront.search') }}" class="vani-button mt-4 inline-block px-6 py-3">
+        <x-theme::button :href="$categoryUrl ?? vani_route('storefront.search')" class="mt-4">
             {{ $categoryUrl ? __('theme::product.browse_category') : __('theme::product.browse_all_products') }}
-        </a>
+        </x-theme::button>
     </div>
     @if ($suggestedProducts !== [])
         <h2 class="mb-4 text-lg font-semibold">{{ __('theme::product.may_also_like') }}</h2>

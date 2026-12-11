@@ -13,14 +13,14 @@
     <section>
         <div class="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-y border-border py-2 text-sm">
             <div class="flex flex-wrap items-center gap-3">
-                <button type="button" class="vani-button-outline inline-flex items-center gap-2"
+                <x-theme::button variant="outline"
                         data-vani-drawer-open="vani-listing-filters" aria-haspopup="dialog" aria-controls="vani-listing-filters"
                         commandfor="vani-listing-filters" command="show-modal">
                     {{ __('theme::catalog.filters') }}
                     @if ($listingView['active_filters'] !== [])
                         <span class="rounded-full bg-primary px-1.5 text-xs text-white">{{ count($listingView['active_filters']) }}</span>
                     @endif
-                </button>
+                </x-theme::button>
                 <p class="text-slate-500" data-vani-listing-count>{{ trans_choice('theme::catalog.product_count', $listing['total'], ['count' => $listing['total']]) }}</p>
             </div>
             {{-- Sắp xếp: form GET thường, giữ bộ lọc đang chọn; sắp theo giá ẩn khi cửa hàng ẩn giá với khách chưa đăng nhập. --}}

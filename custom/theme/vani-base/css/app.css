@@ -1085,12 +1085,15 @@ html:has(.vani-modal[open]) {
      *  - vani-button-primary: nút chính chữ hoa (mua, đặt hàng).
      *  - vani-button: nút đặc gọn chữ thường (form tài khoản, tra cứu đơn, đổi trả, áp mã).
      *  - vani-button-outline: nút viền (mở / áp bộ lọc).
-     * Thêm utility sau lớp để chỉnh từng chỗ (w-full, py-1.5, text-sm…) — utility thắng lớp components.
+     *  - vani-button-secondary: nút phụ viền màu chính, chữ hoa (Mua ngay cạnh Thêm vào giỏ).
+     * Cỡ: vani-button-sm (nút phụ trong dòng), vani-button-lg (nút chốt checkout/giỏ). Theme dùng component
+     * `<x-theme::button variant size>`; plugin dùng lớp trực tiếp. Utility thêm sau lớp vẫn thắng lớp components.
      */
     .vani-button,
     .vani-button-outline,
+    .vani-button-secondary,
     .vani-button-primary {
-        @apply rounded-[var(--radius-theme)] font-medium;
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-theme)] text-center font-medium;
     }
 
     .vani-button,
@@ -1103,13 +1106,29 @@ html:has(.vani-modal[open]) {
     }
 
     .vani-button-outline {
-        @apply min-h-11 border border-border px-3;
+        @apply border border-border px-3;
+    }
+
+    /* Nút phụ đi cạnh nút chính (Mua ngay): viền và chữ màu chính, chữ hoa như nút chính. */
+    .vani-button-secondary {
+        @apply border border-primary px-3 text-sm text-primary hover:bg-subtle;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
     }
 
     .vani-button-primary {
-        @apply inline-flex min-h-12 items-center justify-center px-6 py-3 text-center text-sm;
+        @apply min-h-12 px-6 py-3 text-sm;
         letter-spacing: 0.08em;
         text-transform: uppercase;
+    }
+
+    /* Cỡ đứng sau biến thể để thắng chiều cao/đệm của biến thể. */
+    .vani-button-sm {
+        @apply min-h-9 px-3 py-1.5 text-sm;
+    }
+
+    .vani-button-lg {
+        @apply min-h-14 px-10;
     }
 
     /* Ô nhập form tài khoản, tra cứu đơn, đổi trả, ô thêm của checkout (input, select, textarea). Khoảng cách ngoài để utility. */
@@ -1130,19 +1149,13 @@ html:has(.vani-modal[open]) {
         rotate: 180deg;
     }
 
-    .vani-button-primary:where(a, button):hover:not(:disabled) {
+    :is(.vani-button, .vani-button-primary):where(a, button):hover:not(:disabled) {
         background-color: color-mix(in srgb, var(--color-primary), white 12%);
     }
 
-    .vani-button-primary:disabled,
-    .vani-button-primary[aria-disabled="true"] {
+    :is(.vani-button, .vani-button-primary, .vani-button-outline, .vani-button-secondary):is(:disabled, [aria-disabled="true"]) {
+        cursor: not-allowed;
         opacity: 0.5;
-    }
-
-    /* Nút phụ trên PDP (Mua ngay) cùng "ngôn ngữ" với nút chính: chữ hoa cách khoảng — sang trọng, đồng bộ. */
-    [data-pdp-buy-now] {
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
     }
 
     [data-checkout-form] :is(input:not([type]), input[type="text"], input[type="email"], input[type="tel"], input[type="search"], select, textarea) {

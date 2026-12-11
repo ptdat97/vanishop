@@ -22,7 +22,7 @@
                 <label for="password_confirmation" class="block text-sm">{{ __('theme::account.confirm_new_password') }}</label>
                 <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" required class="vani-input mt-1">
             </div>
-            <button type="submit" class="w-full vani-button">{{ __('theme::account.save_new_password') }}</button>
+            <x-theme::button type="submit" block>{{ __('theme::account.save_new_password') }}</x-theme::button>
         </form>
     </div>
 @endsection

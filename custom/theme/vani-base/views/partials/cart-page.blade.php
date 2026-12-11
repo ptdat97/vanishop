@@ -111,7 +111,7 @@
                         <strong class="mt-0.5 block text-base font-semibold tabular-nums text-slate-900">{{ $cart['selected_subtotal']['formatted'] }}</strong>
                     @endif
                 </div>
-                @include('theme::partials.checkout-button', ['cart' => $cart, 'class' => 'vani-button-primary h-12 rounded-[var(--radius-theme)] px-5 text-[0.8125rem] font-medium uppercase tracking-[0.16em] sm:px-8'])
+                @include('theme::partials.checkout-button', ['cart' => $cart, 'size' => 'lg'])
             </div>
             <x-vani::hook-slot name="vani.storefront.cart.after_summary" :args="[$cart]" />
         </div>

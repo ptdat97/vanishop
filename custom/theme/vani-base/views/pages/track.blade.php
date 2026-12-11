@@ -14,7 +14,7 @@
             <label for="track-phone" class="block text-sm">{{ __('theme::order.track_phone_hint') }}</label>
             <input id="track-phone" name="phone" type="tel" required class="vani-input mt-1">
         </div>
-        <button type="submit" class="self-end vani-button">{{ __('theme::order.look_up') }}</button>
+        <x-theme::button type="submit" class="self-end">{{ __('theme::order.look_up') }}</x-theme::button>
     </form>
 
     @if (! empty($notFound))
