@@ -102,3 +102,22 @@ it('ảnh của thẻ dùng lại trong request: lấy lại theo id hay theo UR
     $media->forceFill(['width' => 1000, 'height' => 1500])->save();
     expect(app(MediaDirectory::class)->find([$media->id])[$media->id]->width)->toBe(1000);
 });
+
+it('trang sản phẩm rồi thẻ của chính nó (combo, liên kết): thương hiệu, loại và giá trị tuỳ chọn không tra lại', function () {
+    ['product' => $productId, 'colors' => $codes] = cardProduct(2);
+    $slug = Product::query()->findOrFail($productId)->slugFor('vi');
+    app()->forgetScopedInstances();
+    $reader = app(CatalogReader::class);
+
+    $detail = $reader->productDetail($slug, 'vi', now()->getTimestamp());
+    DB::enableQueryLog();
+    DB::flushQueryLog();
+    $card = $reader->productsByIds([$productId], 'vi', now()->getTimestamp())[0];
+    $repeated = array_filter(QueryLog::queries(), fn (string $sql): bool => preg_match('/from "(brands|option_types|option_values|option_value_translations|media)"/', $sql) === 1);
+
+    expect($repeated)->toBe([])
+        ->and($card['brand'])->toBe($detail['brand'])
+        ->and(array_column($card['colors'], 'code'))->toBe($codes)
+        ->and(collect($detail['options'])->firstWhere('code', 'color')['values'])->toHaveCount(2)
+        ->and($detail['variants'][0]['option_values'])->toHaveCount(2);
+});

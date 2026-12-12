@@ -90,24 +90,31 @@ final class EloquentVariantDirectory implements VariantDirectory
         };
 
         $names = DB::table('product_translations')->whereIn('product_id', $productIds)->orderBy('id')->get(['product_id', 'locale', 'name'])->groupBy('product_id')->map($pick);
-        $axes = DB::table('product_options')->whereIn('product_id', $productIds)->orderBy('position')->orderBy('id')->get(['product_id', 'option_type_id'])
-            ->groupBy('product_id')->map(fn (mixed $rows): array => $rows->pluck('option_type_id')->map(fn (mixed $id): int => (int) $id)->all());
+        // Trục và thứ tự giá trị của sản phẩm trong một truy vấn (trục chưa có giá trị vẫn giữ).
+        $axes = [];
         $positions = [];
-        foreach (DB::table('product_option_values as pov')->join('product_options as po', 'po.id', '=', 'pov.product_option_id')->whereIn('po.product_id', $productIds)
-            ->orderBy('pov.position')->orderBy('pov.id')->get(['po.product_id', 'pov.option_value_id', 'pov.position']) as $row) {
-            $positions[(int) $row->product_id][(int) $row->option_value_id] = (int) $row->position;
-        }
-        $chosen = [];
-        foreach (array_chunk($variantIds, 1000) as $chunk) {
-            foreach (DB::table('variant_option_values')->whereIn('variant_id', $chunk)->get(['variant_id', 'option_type_id', 'option_value_id']) as $row) {
-                $chosen[(int) $row->variant_id][(int) $row->option_type_id] = (int) $row->option_value_id;
+        foreach (DB::table('product_options as po')->leftJoin('product_option_values as pov', 'pov.product_option_id', '=', 'po.id')->whereIn('po.product_id', $productIds)
+            ->orderBy('po.position')->orderBy('po.id')->orderBy('pov.position')->orderBy('pov.id')->get(['po.product_id', 'po.option_type_id', 'pov.option_value_id', 'pov.position']) as $row) {
+            $axes[(int) $row->product_id][(int) $row->option_type_id] = (int) $row->option_type_id;
+            if ($row->option_value_id !== null) {
+                $positions[(int) $row->product_id][(int) $row->option_value_id] = (int) $row->position;
             }
         }
-        $valueIds = array_values(array_unique(array_merge([], ...array_map('array_values', $chosen))));
-        $values = $valueIds === [] ? collect() : DB::table('option_values')->whereIn('id', $valueIds)->get(['id', 'code', 'option_type_id'])->keyBy('id');
+        // Giá trị SKU mang, kèm mã giá trị và mã loại.
+        $chosen = [];
+        $valueCodes = [];
+        $typeCodes = [];
+        foreach (array_chunk($variantIds, 1000) as $chunk) {
+            foreach (DB::table('variant_option_values as vov')->join('option_values as ov', 'ov.id', '=', 'vov.option_value_id')->join('option_types as ot', 'ot.id', '=', 'vov.option_type_id')
+                ->whereIn('vov.variant_id', $chunk)->get(['vov.variant_id', 'vov.option_type_id', 'vov.option_value_id', 'ov.code as value_code', 'ot.code as type_code']) as $row) {
+                $chosen[(int) $row->variant_id][(int) $row->option_type_id] = (int) $row->option_value_id;
+                $valueCodes[(int) $row->option_value_id] = (string) $row->value_code;
+                $typeCodes[(int) $row->option_type_id] = (string) $row->type_code;
+            }
+        }
+        $valueIds = array_keys($valueCodes);
         $valueNames = $valueIds === [] ? collect() : DB::table('option_value_translations')->whereIn('option_value_id', $valueIds)->orderBy('id')->get(['option_value_id', 'locale', 'name'])->groupBy('option_value_id')->map($pick);
-        $typeIds = $values->pluck('option_type_id')->unique()->values()->all();
-        $types = $typeIds === [] ? collect() : DB::table('option_types')->whereIn('id', $typeIds)->pluck('code', 'id');
+        $typeIds = array_keys($typeCodes);
         $typeNames = $typeIds === [] ? collect() : DB::table('option_type_translations')->whereIn('option_type_id', $typeIds)->orderBy('id')->get(['option_type_id', 'locale', 'name'])->groupBy('option_type_id')->map($pick);
 
         $result = [];
@@ -116,18 +123,17 @@ final class EloquentVariantDirectory implements VariantDirectory
             $productId = (int) $row->product_id;
             $options = [];
             $sort = [];
-            foreach ($axes->get($productId, []) as $typeId) {
+            foreach ($axes[$productId] ?? [] as $typeId) {
                 $valueId = $chosen[$id][$typeId] ?? null;
-                $value = $valueId === null ? null : $values->get($valueId);
-                if ($value === null) {
+                if ($valueId === null) {
                     continue;
                 }
-                $typeCode = (string) $types->get($typeId);
+                $typeCode = $typeCodes[$typeId];
                 $options[] = [
                     'type' => $typeCode,
                     'name' => (string) ($typeNames->get($typeId) ?? $typeCode),
-                    'code' => (string) $value->code,
-                    'value' => (string) ($valueNames->get($valueId) ?? $value->code),
+                    'code' => $valueCodes[$valueId],
+                    'value' => (string) ($valueNames->get($valueId) ?? $valueCodes[$valueId]),
                 ];
                 $sort[] = sprintf('%05d', $positions[$productId][$valueId] ?? 99999);
             }

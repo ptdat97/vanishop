@@ -136,7 +136,7 @@ final class StorefrontProductQuery
         $product = Product::query()
             ->with(['translations', 'brand', 'options.type.translations', 'optionValues.value.translations', 'primaryCategory', 'attributeValues.attribute.translations', 'attributeValues.value.translations', 'videos', 'commonImages',
                 // Mọi SKU (cả ngừng bán) cho `variants`; thẻ và tổng hợp chỉ tính SKU đang bán.
-                'variants' => fn (Builder $query) => $query->with(['optionValues', 'gallery'])])
+                'variants' => fn (Builder $query) => $query->with(['gallery'])])
             ->whereLocalizedSlug($slug, $locale)
             ->first();
 
@@ -144,7 +144,12 @@ final class StorefrontProductQuery
             return null;
         }
 
-        $this->loadDetailGallery($product);
+        // Trang chi tiết đọc mới thương hiệu, loại và giá trị tuỳ chọn rồi ghi vào bộ nhớ của request: giá trị của SKU và thẻ sản
+        // phẩm (combo, liên kết) ở cùng trang dùng lại.
+        $this->brands = array_replace($this->brands, array_filter([(int) $product->brand_id => $product->brand]));
+        $this->optionTypes = array_replace($this->optionTypes, $product->options->pluck('type')->filter()->keyBy('id')->all());
+        $this->optionValues = array_replace($this->optionValues, $product->optionValues->pluck('value')->filter()->keyBy('id')->all());
+        $this->withReferences(new EloquentCollection([$product]));
         $this->detailedProducts[(int) $product->id] = $product;
 
         return [
@@ -162,12 +167,6 @@ final class StorefrontProductQuery
             'videos' => array_values(array_filter($product->videos->map(fn (Video $video): ?array => $this->videos->view($video))->all())),
             'links' => $this->links($product, $locale),
         ];
-    }
-
-    /** Nạp chung ảnh sản phẩm và SKU để PhotoSwipe và các block dùng lại model trong request. */
-    private function loadDetailGallery(Product $product): void
-    {
-        $this->mediaModels->attach($product->commonImages->concat($product->variants->flatMap(fn (Variant $variant) => $variant->gallery)));
     }
 
     /**

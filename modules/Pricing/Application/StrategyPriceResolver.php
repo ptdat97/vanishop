@@ -14,6 +14,7 @@ use Modules\Pricing\Contracts\Data\PricingContext;
 use Modules\Pricing\Contracts\Data\ResolvedPrice;
 use Modules\Pricing\Contracts\PriceResolver;
 use Modules\Pricing\Contracts\PricingStrategy;
+use Modules\Shared\Context\ReadOnlyRequest;
 use Modules\Tenancy\Contracts\Settings;
 
 /**
@@ -22,6 +23,9 @@ use Modules\Tenancy\Contracts\Settings;
  *
  * Giá plugin đổi qua hook `vani.service.pricing.prices` vẫn trong trần giảm của cửa hàng (0.5.190): giá không thấp hơn
  * giá gốc của strategy × (1 − trần), giá gạch không cao hơn giá gốc đó (không phóng đại % giảm, không nới trần ở checkout).
+ *
+ * Trong phạm vi chỉ đọc (`ReadOnlyRequest`, dựng trang công khai) giá của một SKU với cùng ngữ cảnh tra một lần: trang sản
+ * phẩm, thẻ sản phẩm liên kết và combo của plugin hỏi lại cùng SKU. Giỏ, đặt hàng (ghi) luôn tra mới.
  */
 final class StrategyPriceResolver implements PriceResolver
 {
@@ -29,7 +33,8 @@ final class StrategyPriceResolver implements PriceResolver
         private readonly Extensions $extensions,
         private readonly Settings $settings,
         private readonly string $defaultCode,
-        private readonly CustomerGroupDirectory $groups = new NoCustomerGroups,
+        private readonly CustomerGroupDirectory $groups,
+        private readonly ReadOnlyRequest $readOnly,
     ) {}
 
     public function forVariants(array $variantIds, PricingContext $context): array
@@ -39,10 +44,25 @@ final class StrategyPriceResolver implements PriceResolver
             $context = new PricingContext($context->now, $this->groups->groupOf($context->customerId), $context->customerId);
         }
 
+        $prices = $this->readOnly->rememberMany(
+            "pricing.prices:{$context->now}:{$context->customerGroupId}:{$context->customerId}:",
+            array_values(array_unique($variantIds)),
+            fn (array $missing): array => $this->load($missing, $context),
+        );
+
+        return array_filter($prices, fn (?ResolvedPrice $price): bool => $price !== null);
+    }
+
+    /**
+     * @param  list<int>  $variantIds
+     * @return array<int, ResolvedPrice>
+     */
+    private function load(array $variantIds, PricingContext $context): array
+    {
         $strategy = $this->strategy();
         $resolved = array_map(
             fn (ResolvedPrice $price): ResolvedPrice => $price->decision === null ? $price->withDecision(new PriceDecision($strategy->code(), PriceDecision::REASON_STRATEGY)) : $price,
-            $strategy->resolve(array_values(array_unique($variantIds)), $context),
+            $strategy->resolve($variantIds, $context),
         );
 
         return $this->withinCap(vani_filter('vani.service.pricing.prices', $resolved, $context), $resolved);

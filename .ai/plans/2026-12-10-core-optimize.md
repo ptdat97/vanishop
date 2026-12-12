@@ -130,11 +130,29 @@ từng trang trước/sau so byte giống hệt (trừ token CSRF). Thời gian 
 | 36 | `PageBlocks::render` dựng danh sách loại khối một lần; `StoreLocale::default` không đọc thêm `app.fallback_locale` | `Storefront/Application/PageBlocks`, `Shared/Support/StoreLocale` | test hiện có | ✅ |
 | 37 | Slug danh mục → id mỗi khối một truy vấn (trang chủ 4) | — | — | ⏸ không làm: ~0,2 ms/truy vấn; tra qua cây danh mục làm API danh sách (không có menu) đọc thêm |
 
+## Đợt 8 — Trang sản phẩm có combo khi không cache
+
+Đo như đợt 7, hai lượt xen kẽ cũ/mới; HTML 12 trang giống hệt (trừ token CSRF). Trang chủ và các trang còn lại không đổi.
+
+| Trang | Truy vấn | Thời gian |
+|---|---|---|
+| `/san-pham/ao-so-mi-lua-co-duc-dsc6826` (có combo) | 79 → 71 | 52,3 → 49,4 ms (−5%) |
+| `/san-pham/dam-lua-dang-suong-dsc6767` | 57 → 54 | 42,2 → 41,2 ms (−2%) |
+| `/danh-muc/dam`, `/bo-suu-tap/thu-dong-2026`, `/tim-kiem?q=dam` | −3 | trong sai số đo |
+
+| # | Việc | File | Test | Trạng thái |
+|---|---|---|---|---|
+| 38 | Phạm vi chỉ đọc (`ReadOnlyRequest`): mỗi SKU tra giá một lần theo thời điểm + nhóm khách + khách; hook `vani.service.pricing.prices` chỉ nhận SKU chưa tra. Ngoài phạm vi (giỏ, đặt hàng) luôn tra mới | `Pricing/Application/StrategyPriceResolver` | `PriceResolutionTest` (đỏ trên code cũ) | ✅ |
+| 39 | Trang chi tiết đọc mới thương hiệu, loại, giá trị tuỳ chọn rồi ghi vào bộ nhớ của request cho thẻ combo/liên kết | `Catalog/Application/Products/StorefrontProductQuery` | `ProductCardSummaryTest` (đỏ trên code cũ) | ✅ |
+| 40 | `VariantDirectory` đọc hàng loạt: 9 → 6 truy vấn (trục + thứ tự giá trị; giá trị SKU + mã loại). 98 SKU: 1,8 → 1,5 ms; kết quả so với bản cũ giống hệt ở `vi`, `en` | `Catalog/Application/Products/EloquentVariantDirectory` | test hiện có | ✅ |
+| 41 | 8 loại truy vấn còn lặp 2 lần (tồn, giá, quan hệ sản phẩm): lượt sau là SKU/sản phẩm **khác** (món kia của combo). Gộp cần combo khai báo trước sản phẩm của nó cho Core | — | — | ⏸ cần điểm mở rộng mới |
+
 ## Kiểm thử
 
 `php artisan test --compact modules/Cart modules/Checkout modules/Customer modules/Ordering modules/Storefront custom/plugin`
 (1221 pass) · `--testsuite=Architecture` (123 pass) · `--parallel` cả bộ (2738 pass, 3 skip) · PHPStan 9 module thương mại: 0 lỗi.
 Đợt 5: `--parallel` cả bộ 2751 (2748 pass, 3 skip) · Architecture 123 pass · PHPStan `modules custom/plugin`: 0 lỗi.
+Đợt 8: `--parallel` cả bộ 2781 (2778 pass, 3 skip) · Architecture 125 pass · PHPStan Catalog, Pricing: 0 lỗi.
 
 ## Docs cần cập nhật
 
