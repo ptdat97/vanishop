@@ -60,12 +60,15 @@ Bảng đã xoá (migration cũ vẫn tạo, migration sau xoá): `product_view_
 | `CatalogReader` | interface | plugin |
 | `CategoryDirectory` | interface | plugin (0.5.110) |
 | `CollectionDirectory` | interface | plugin |
+| `CollectionPages` | interface | giữa module |
 | `ImageFormat` | interface | tag `catalog.image-format`, plugin |
 | `ImageSizeProvider` | interface | tag `vani.catalog.image_sizes`, plugin |
+| `ListingAvailability` | interface | giữa module |
 | `ListPrices` | interface | giữa module |
 | `MediaDirectory` | interface | plugin |
 | `MediaUrls` | interface | plugin |
 | `ProductViewRecorder` | interface | giữa module |
+| `PublicationSchedule` | interface | giữa module |
 | `VariantDirectory` | interface | plugin |
 | `VariantFieldProvider` | interface | tag `vani.catalog.variant_fields`, plugin |
 | `VariantUsage` | interface | tag `vani.catalog.variant_usage`, plugin |
@@ -73,7 +76,7 @@ Bảng đã xoá (migration cũ vẫn tạo, migration sau xoá): `product_view_
 
 ## Event
 
-`ProductArchived`, `ProductCreated`, `ProductUpdated`, `ProductViewed`, `VariantCreated`
+`ProductArchived`, `ProductCreated`, `ProductDuplicated`, `ProductListingProjected`, `ProductUpdated`, `ProductViewed`, `VariantCreated`
 
 ---
 

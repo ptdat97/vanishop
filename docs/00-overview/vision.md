@@ -64,7 +64,7 @@ Cửa hàng bán lẻ trực tiếp cho người tiêu dùng (D2C/B2C — bán c
 | Kho | Một "Kho chính", sửa tồn trên lưới, nhập CSV | Plugin `vani.warehouse`: nhiều kho, chuyển kho, đối soát; ERP qua Integration API |
 | Đơn hàng | Nhân viên xử lý trên Admin theo hàng đợi việc; đơn kênh chat ở Pancake | Integration API v1 (đồng bộ đơn, ERP/ODO) |
 | Xác nhận đơn COD | Nhân viên gọi/nhắn xác nhận ([§2.2](#22-vận-hành-tại-việt-nam-có-người-ở-mỗi-chốt)); đơn đã trả online tự xác nhận | Bật `vani.cod` tự xác nhận (khách quen / mọi đơn), hoặc plugin nghe `OrderPlaced` gọi lệnh xác nhận |
-| Giao hàng | Nhân viên lọc đơn chờ đóng gói, in phiếu, đóng gói, đẩy lên nhiều hãng (bấm hàng loạt hoặc nhập mã/nhập file); web ghi mã vận đơn và trạng thái | Plugin hãng (`ShippingCarrier`), webhook trạng thái; bật `vanishop.fulfillment.booking = on_create` hoặc plugin đặt theo đợt |
+| Giao hàng | Nhân viên lọc đơn chờ đóng gói, in phiếu, đóng gói, đẩy lên nhiều hãng (bấm hàng loạt hoặc nhập mã/nhập file); web ghi mã vận đơn và trạng thái | Plugin hãng (`ShippingCarrier`), webhook trạng thái; đặt Admin → Cài đặt → Kho & giao hàng → "Đẩy vận đơn lên hãng" = `on_create` (`core.fulfillment.booking`) hoặc plugin đặt theo đợt |
 | Đổi trả | Khách gửi yêu cầu hoặc CSKH tạo hộ; CSKH duyệt, nhận hàng, hoàn tiền | `ReturnPolicy` của plugin tự duyệt ca đủ điều kiện (`autoApprove`) |
 | Ngôn ngữ, tiền tệ | Tiếng Việt, VND | Bật `VANI_LOCALES`, cột `currency` đã có ([§4](#4-không-nằm-trong-phạm-vi-non-goals)) |
 | Báo cáo | Báo cáo cơ bản trong Admin | Plugin báo cáo, dữ liệu sang ERP |

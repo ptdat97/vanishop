@@ -54,9 +54,9 @@ flowchart LR
 
 Xác thực HMAC ([api §5](../06-api/api.md)). Payload theo **canonical model** có version (`vanishop.order.v1`), JSON Schema trong [`docs/api/schemas/`](../api/schemas/README.md): envelope v1, `vanishop.order.v1`, `data` của 8 loại event; test bắt payload thật khớp schema (`PayloadSchemaTest`).
 
-**Đọc**: `GET /orders?updated_since=&cursor=`, `/orders/{number}`, `/returns`, `/customers`, `/catalog/variants`, `/payments`, `/events?after=<cursor>` (event feed thay cho webhook).
+**Đọc (Implemented)**: `GET /orders?updated_since=&cursor=`, `/orders/{number}`, `/events?after=<cursor>` (event feed thay cho webhook). *Designed*: `/returns`, `/customers`, `/catalog/variants`, `/payments`.
 
-**Ghi**: `POST /orders/{number}/acknowledgements`, `POST /orders/{number}/fulfillments`, `POST /orders/{number}/cancellation-decisions`, `PUT /inventory/levels`, `POST /inventory/snapshots`, `PUT /catalog/items`, `PUT /prices`, `POST /returns/{number}/receipts`, `POST /pos-orders`, `POST /cod-reconciliations`, `GET /jobs/{id}`.
+**Ghi (Implemented)**: `POST /orders/{number}/acknowledgements`, `PUT /inventory/levels`. *Designed*: `POST /orders/{number}/fulfillments`, `POST /orders/{number}/cancellation-decisions`, `POST /inventory/snapshots`, `PUT /catalog/items`, `PUT /prices`, `POST /returns/{number}/receipts`, `POST /pos-orders`, `POST /cod-reconciliations`, `GET /jobs/{id}`.
 
 Quy tắc ghi:
 - `Idempotency-Key` bắt buộc cho POST; PUT idempotent theo khoá tự nhiên.

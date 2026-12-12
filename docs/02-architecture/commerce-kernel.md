@@ -170,7 +170,7 @@ Done khi: cài mới → plugin hệ thống tự bật (hiện có 8: `vani.cod
 
 ## 7. Plugin công bố extension point
 
-Plugin có thể là "lõi" cho plugin khác (ví dụ `vani.loyalty` công bố `LoyaltyLedger` cho `vani.promotion-advanced` đổi điểm; `vani.einvoice` công bố `EInvoiceProvider` cho plugin nhà cung cấp hoá đơn):
+Plugin có thể là "lõi" cho plugin khác (ví dụ `vani.einvoice` công bố `EInvoiceProvider` cho plugin nhà cung cấp hoá đơn; `vani.bundles` công bố hook):
 
 - Contract/event đặt trong `Plugin\<Name>\Contracts`, `Plugin\<Name>\Events`; hook khai báo trong file của plugin, đăng ký bằng `PluginServiceProvider::publishHooks($file)` với tên `<plugin-id>.<…>` (Implemented 0.3.6). Tham chiếu: `custom/plugin/Bundles/hooks.php`.
 - Plugin dùng khai báo `requires.plugins`; resolver sắp thứ tự nạp và chặn tắt plugin đang được phụ thuộc (đã có).
@@ -185,7 +185,7 @@ Plugin có thể là "lõi" cho plugin khác (ví dụ `vani.loyalty` công bố
 | Tổng tiền không âm; adjustment truy vết được | Totals pipeline + guard cuối |
 | Order line là snapshot bất biến | Không có API sửa line |
 | Thao tác đúng quyền | Policy + `Authorizer` |
-| Message ra ngoài có idempotency, đi qua outbox | `IntegrationOutbox` là con đường duy nhất |
+| Message ra ngoài có idempotency, đi qua outbox | Outbox của Integration (`IntegrationEvents::publish`) là con đường duy nhất |
 | Tiền là `Money` | Contract chỉ nhận/trả `Money` |
 | Extension point bắt buộc luôn có implementation | Extension chặn tắt implementation cuối (§5) |
 

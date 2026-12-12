@@ -16,7 +16,8 @@
                 │ Wishlist · Reviews …                   │
                 ├───────────────────────────────────────┤
                 │ 2. Plugin hệ thống (bundled)           │
-                │ COD · Chuyển khoản · Phí ship · VAT VN │
+                │ COD · CK · Phí ship · VAT · SĐT/địa    │
+                │ giới VN · Editor · Khối trang chủ      │
                 └───────────────────┬───────────────────┘
                                     │ Extension Points (Contract · Event · Hook · Registry)
                 ┌───────────────────▼───────────────────┐
@@ -58,6 +59,7 @@
 | Chuyển một plugin từ `VaniCommerce/plugins/` sang | [vanicommerce-plugin-migration](05-plugin/vanicommerce-plugin-migration.md) (đặc tả → viết lại) |
 | Bổ sung tính năng còn thiếu so với hệ tham chiếu v3, theo từng module; helper `vani_*` | [reference-parity-refactor](20-roadmap/reference-parity-refactor.md) (đặc tả + kế hoạch R0–R4) |
 | Đổi Style → Product, read model listing/facet, chuẩn bị DB cho quy mô lớn | [db-refactor](20-roadmap/db-refactor.md) (kế hoạch G0–G3) |
+| Tách capability khỏi Core sang plugin, plugin nghiệp vụ kế tiếp | [core-plugin-extraction](20-roadmap/core-plugin-extraction.md) |
 | Đưa cửa hàng SME vào vận hành khi chưa dùng kết nối ngoài: plugin bật/tắt, giai đoạn, điều kiện mở bán | [go-live-sme](20-roadmap/go-live-sme.md) |
 | Việc đang làm, thứ tự ưu tiên, backlog giới hạn | [status — Đợt 0.5.x](00-overview/status.md), [reference-parity-refactor §6b](20-roadmap/reference-parity-refactor.md) |
 
@@ -70,20 +72,20 @@
 | **02-architecture** | [overview](02-architecture/overview.md) · [system-map](02-architecture/system-map.md) · [request-lifecycle](02-architecture/request-lifecycle.md) · [bounded-contexts](02-architecture/bounded-contexts.md) · [commerce-kernel](02-architecture/commerce-kernel.md) · [money](02-architecture/money.md) · [consistency](02-architecture/consistency.md) · [reference-comparison](02-architecture/reference-comparison.md) |
 | **03-domains** | [catalog-pricing](03-domains/catalog-pricing.md) · [customer](03-domains/customer.md) · [cart-checkout](03-domains/cart-checkout.md) · [variant-matrix](03-domains/variant-matrix.md) · [promotion](03-domains/promotion.md) · [notification](03-domains/notification.md) · [vietnam-localization](03-domains/vietnam-localization.md) |
 | **04-extension** | [extension-model](04-extension/extension-model.md) · [extension-point-catalog](04-extension/extension-point-catalog.md) · [CHANGELOG-extension](04-extension/CHANGELOG-extension.md) |
-| **05-plugin** | [plugin-system](05-plugin/plugin-system.md) · [plugin-catalog](05-plugin/plugin-catalog.md) · contracts: [lifecycle](05-plugin/contracts/plugin-lifecycle.md), [hook](05-plugin/contracts/hook-signatures.md), [payment-gateway](05-plugin/contracts/payment-gateway.md), [shipping-carrier](05-plugin/contracts/shipping-carrier.md) · specs: [free-shipping-progress](05-plugin/specs/free-shipping-progress.md), [lookbook](05-plugin/specs/lookbook.md), [loyalty](05-plugin/specs/loyalty.md), [scarcity-signals](05-plugin/specs/scarcity-signals.md), [size-chart](05-plugin/specs/size-chart.md), [store-content](05-plugin/specs/store-content.md), [store-omnichannel](05-plugin/specs/store-omnichannel.md), [storefront-extras](05-plugin/specs/storefront-extras.md), [tracking-pixels](05-plugin/specs/tracking-pixels.md), [wishlist](05-plugin/specs/wishlist.md), [workflow](05-plugin/specs/workflow.md) · [vanicommerce-plugin-migration](05-plugin/vanicommerce-plugin-migration.md) |
-| **06-api** | [api](06-api/api.md) |
+| **05-plugin** | [plugin-system](05-plugin/plugin-system.md) · [plugin-catalog](05-plugin/plugin-catalog.md) · contracts: [lifecycle](05-plugin/contracts/plugin-lifecycle.md), [hook](05-plugin/contracts/hook-signatures.md), [payment-gateway](05-plugin/contracts/payment-gateway.md), [shipping-carrier](05-plugin/contracts/shipping-carrier.md) · specs: [back-in-stock](05-plugin/specs/back-in-stock.md), [coupon-code](05-plugin/specs/coupon-code.md), [einvoice](05-plugin/specs/einvoice.md), [free-shipping-progress](05-plugin/specs/free-shipping-progress.md), [lookbook](05-plugin/specs/lookbook.md), [loyalty](05-plugin/specs/loyalty.md), [pricing-campaign](05-plugin/specs/pricing-campaign.md), [product-reviews](05-plugin/specs/product-reviews.md), [purchasing](05-plugin/specs/purchasing.md), [scarcity-signals](05-plugin/specs/scarcity-signals.md), [size-chart](05-plugin/specs/size-chart.md), [store-content](05-plugin/specs/store-content.md), [store-omnichannel](05-plugin/specs/store-omnichannel.md), [storefront-extras](05-plugin/specs/storefront-extras.md), [tracking-pixels](05-plugin/specs/tracking-pixels.md), [wishlist](05-plugin/specs/wishlist.md), [workflow](05-plugin/specs/workflow.md) · [vanicommerce-plugin-migration](05-plugin/vanicommerce-plugin-migration.md) |
+| **06-api**, **api** | [api](06-api/api.md) · [JSON Schema](api/schemas/README.md) · OpenAPI `docs/api/openapi/` |
 | **07-database** | [database](07-database/database.md) · [schema.generated](07-database/schema.generated.md) |
 | **08-inventory** | [inventory](08-inventory/inventory.md) |
 | **09-order** | [order](09-order/order.md) · [fulfillment](09-order/fulfillment.md) |
 | **10-payment** | [payment](10-payment/payment.md) |
 | **11-integration** | [integration-platform](11-integration/integration-platform.md) · [erp-integration](11-integration/erp-integration.md) |
-| **14-storefront** | [storefront](14-storefront/storefront.md) |
+| **14-storefront** | [storefront](14-storefront/storefront.md) · [kế hoạch nghiệm thu production](14-storefront/ke-hoach-production.md) · [flat-luxury-audit](14-storefront/flat-luxury-audit.md) |
 | **15-security** | [security](15-security/security.md) |
 | **16-observability** | [observability](16-observability/observability.md) |
 | **17-testing** | [testing](17-testing/testing.md) |
 | **18-operations** | [operations](18-operations/operations.md) · [production](18-operations/production.md) · [staff-guide](18-operations/staff-guide.md) |
 | **19-adr** | [Danh sách ADR](19-adr/README.md) |
-| **20-roadmap** | [roadmap](20-roadmap/roadmap.md) · [go-live-sme](20-roadmap/go-live-sme.md) · [reference-parity-refactor](20-roadmap/reference-parity-refactor.md) · [db-refactor](20-roadmap/db-refactor.md) |
+| **20-roadmap** | [roadmap](20-roadmap/roadmap.md) · [go-live-sme](20-roadmap/go-live-sme.md) · [reference-parity-refactor](20-roadmap/reference-parity-refactor.md) · [db-refactor](20-roadmap/db-refactor.md) · [core-plugin-extraction](20-roadmap/core-plugin-extraction.md) |
 
 ## Quy ước tài liệu
 

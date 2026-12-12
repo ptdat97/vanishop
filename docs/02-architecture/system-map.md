@@ -48,7 +48,7 @@ Vòng theo [commerce-kernel §1](commerce-kernel.md): Shared, Tenancy, Identity,
 | Vòng 0 — microkernel | **Extension** | Hook registry, plugin loader, lifecycle, kích hoạt toàn cửa hàng, registry implementation (`Extensions`) |
 | Vòng 1 — thương mại | Catalog, Pricing, Inventory, Cart, Promotion, Ordering, Customer, Payment, Checkout, Fulfillment, Returns | Primitives + invariants |
 | Vòng 1 — khung dùng chung | Notification, Integration | Extension point + primitive cho nhiều plugin |
-| Vòng 1 — tầng ghép | Storefront | Ghép dữ liệu từ contract của nhiều module cho bề mặt khách, không có bảng |
+| Vòng 1 — tầng ghép | Storefront | Ghép dữ liệu từ contract của nhiều module cho bề mặt khách, không có bảng riêng |
 
 `Extension` nạp plugin **trong `register()`** (`PluginLoader::load()`), nên provider của plugin được boot **cùng vòng** với module Core, sau khi mọi module đã đăng ký binding. Chi tiết: [request-lifecycle §1](request-lifecycle.md).
 
@@ -63,7 +63,7 @@ modules/<Ctx>/
 ├── Domain/                    # quy tắc thuần PHP (R8)
 ├── Application/               # use case, service, listener, job
 ├── Persistence/               # Eloquent model, migration
-├── Http/                      # controller, request, resource, routes/*.php
+├── Http/                      # controller, request, routes/*.php
 ├── Testing/                   # bộ contract test cho extension contract của module
 ├── resources/{js,lang}/
 └── Tests/
@@ -75,7 +75,7 @@ Plugin chỉ được dùng `Contracts`, `Events`, hook public, `PluginServicePr
 
 ```text
 Route (nhóm theo bề mặt) → Middleware (correlation id, scope, auth)
-  → Controller mỏng: Form Request + gọi Application/Contract + trả Resource/Inertia/View
+  → Controller mỏng: Form Request + gọi Application/Contract + trả JSON (mảng của Presenter/DTO)/Inertia/View
   → Application service (transaction, khoá, idempotency)  ──► Hook trong flow (filter/validate/action)
   → Domain (quy tắc)  → Persistence (Eloquent, chỉ bảng của module)
   → sau commit: Domain event → listener Core, plugin (onEvent), bridge → Integration outbox
@@ -83,7 +83,7 @@ Route (nhóm theo bề mặt) → Middleware (correlation id, scope, auth)
 
 | Lớp | Được làm | Không được làm |
 |---|---|---|
-| Controller | Validate, gọi Application/Contract, trả Resource/Inertia/View | Query DB trực tiếp, tính nghiệp vụ (R9) |
+| Controller | Validate, gọi Application/Contract, trả JSON/Inertia/View (không dùng API Resource) | Query DB trực tiếp, tính nghiệp vụ (R9) |
 | Application | Điều phối nhiều bước, transaction, gọi contract của module khác | Render HTML, gọi HTTP ngoài trong transaction checkout (R12) |
 | Domain | Quy tắc, value object | Dùng Eloquent/Facade/HTTP (R8) |
 | Theme / Blade / Vue | Hiển thị DTO đã chuẩn bị | Query DB, gọi repository, tính giá/tồn (R10) |
@@ -96,6 +96,6 @@ Route (nhóm theo bề mặt) → Middleware (correlation id, scope, auth)
 |---|---|---|
 | Module Core | 18 | `config/modules.php` |
 | Plugin và tác vụ định kỳ | Thay đổi theo manifest và code | `custom/plugin/*/vanishop.json`, module service providers |
-| Queue | `search`, `fulfillment`, `notifications` và queue mặc định | Job declarations trong `modules/` và `custom/plugin/` |
+| Queue | `notifications`, `fulfillment`, `default`, `catalog-sync`, `low` (theo thứ tự ưu tiên) | `config/horizon.php` |
 
 > Số liệu chi tiết dễ trôi; hãy đếm lại từ source trước khi ghi vào tài liệu. Chỗ tài liệu khác mâu thuẫn với code: sửa tài liệu theo code (R24) và ghi vào [status](../00-overview/status.md).

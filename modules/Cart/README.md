@@ -21,6 +21,8 @@ Giỏ hàng theo token, dòng giỏ có tuỳ chọn của plugin, gộp giỏ k
 | Contract | Loại | Ghi chú |
 |---|---|---|
 | `CartLineOption` | interface | tag `vani.cart.line_options`, plugin |
+| `CartLineRemover` | interface | giữa module |
+| `CartLineUpdater` | interface | giữa module |
 | `CartRejected` | class | plugin |
 | `Carts` | interface | giữa module |
 | `InvalidCartLineOption` | class | plugin |

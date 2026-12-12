@@ -10,7 +10,7 @@ Plugin đăng ký bằng `contribute(<Contract>::TAG, Implementation::class)` �
 
 | Contract | Tag | Context | Mặc định trong Core | Tài liệu |
 |---|---|---|---|---|
-| `PaymentGateway` | `vani.payment.gateways` | Payment | `cod`, `manual_bank_transfer`. **Implemented** + bộ contract test `PaymentGatewayContract`. Interface tuỳ chọn: `CapturesLater` (0.3.5), `CallbackResponder` (0.3.15: phản hồi IPN theo `CallbackOutcome`, tham chiếu `vani.vnpay`) | [payment](../10-payment/payment.md) |
+| `PaymentGateway` | `vani.payment.gateways` | Payment | — (mọi cổng là plugin; `cod`, `manual_bank_transfer` từ plugin hệ thống `vani.cod`, `vani.bank-transfer`). Bắt buộc ≥ 1. **Implemented** + bộ contract test `PaymentGatewayContract`. Interface tuỳ chọn: `ReceivesCallbacks`, `QueriesStatus`, `RefundsPayments`, `TracksRefunds`, `HandlesReturn` (0.5.60–0.5.62), `CapturesLater` (0.3.5), `CallbackResponder` (0.3.15: phản hồi IPN theo `CallbackOutcome`, tham chiếu `vani.vnpay`) | [payment](../10-payment/payment.md) |
 | `OrderRiskSignal` | `vani.ordering.risk_signals` | Ordering | — (plugin). **Implemented** (0.4.60, EP v3 X2): tín hiệu rủi ro đơn theo lô, hiện trên "Cần xác nhận" và trang đơn; tham chiếu `vani.cod-risk-guard` | [order §1.1](../09-order/order.md) |
 | `ConfirmationChannel` | `vani.ordering.confirmation_channels` | Ordering | — (plugin). **Implemented** (0.4.60): gửi yêu cầu xác nhận đơn cho khách (Zalo OA, tổng đài); contract test mẫu trong `modules/Ordering/Tests` | [order §1.1](../09-order/order.md) |
 | `RefundPayout` | `vani.payment.refund_payouts` | Payment | — (plugin). **Implemented** (0.4.63, EP v3 X5): chuyển trả khoản hoàn qua API ngân hàng/ví; contract test mẫu trong `modules/Payment/Tests` | [payment](../10-payment/payment.md) |
@@ -19,7 +19,6 @@ Plugin đăng ký bằng `contribute(<Contract>::TAG, Implementation::class)` �
 | `CarrierAssignment` | `vani.fulfillment.carrier_assignments` | Fulfillment | — (plugin). **Implemented** (0.4.61, EP v3 X3): chọn hãng cho vận đơn mới theo tuyến/thu hộ; tham chiếu `vani.carrier-routing` | [fulfillment](../09-order/fulfillment.md) |
 | `ReturnPickup` (interface tuỳ chọn của `ShippingCarrier`) | — | Fulfillment | — **Implemented** (0.4.61): hãng lấy hàng trả tại nhà khách; nút trên yêu cầu đổi trả đã duyệt | [order §7](../09-order/order.md) |
 | `PackingSlipTemplate` | `vani.ordering.packing_slips` | Ordering | Mẫu chuẩn A5 của Core. **Implemented** (0.4.61): mẫu phiếu giao của plugin, chọn trên trang in; contract test mẫu trong `modules/Ordering/Tests` | [fulfillment §3.0](../09-order/fulfillment.md) |
-| `FulfillmentMethod` | `vani.fulfillment.methods` | Fulfillment | `delivery` | [fulfillment](../09-order/fulfillment.md) |
 | `SourcingStrategy` | `vani.fulfillment.sourcing` | Fulfillment | `reserved_locations` (**Implemented**; đề xuất phải khớp hàng đang giữ) | [fulfillment](../09-order/fulfillment.md) |
 | `BackorderPolicy` | `vani.inventory.backorder_policies` | Inventory | — (plugin). **Implemented** (0.4.65, EP v3 X7): hạn mức đặt trước theo SKU, Core áp ở kho bù tồn (giữ vượt tồn thật tối đa hạn mức); tham chiếu `vani.preorder` | [ADR-047](../19-adr/ADR-047-backorder-incoming-stock.md) |
 | `InventoryStrategy` | `vani.inventory.strategies` | Inventory | `standard` (ATS = on_hand − reserved − safety). **Implemented**; strategy chỉ giảm được ATS (Core kẹp `min(strategy, standard)`) | [inventory](../08-inventory/inventory.md) |
@@ -33,7 +32,7 @@ Plugin đăng ký bằng `contribute(<Contract>::TAG, Implementation::class)` �
 | `FeeProvider` | `vani.checkout.fees` | Checkout | — (plugin). **Implemented** 0.5.185 (experimental): phí cộng vào tổng đơn — theo dòng (đọc tuỳ chọn `CartLineOption`) hoặc cả đơn; Core kiểm tra, tính thuế, lưu `order_fees`, giảm khi huỷ một phần, hoàn phí `refundable` khi trả hàng; khuyến mãi không giảm vào phí. Contract test `FeeProviderContract` | [cart-checkout §2](../03-domains/cart-checkout.md#2-totals-pipeline) |
 | `CheckoutValidator` | `vani.checkout.validators` | Checkout | `core` (giỏ, liên hệ, địa chỉ, giao hàng, thanh toán; `no_payment_method` khi không cổng nào khả dụng). **Implemented** | [cart-checkout](../03-domains/cart-checkout.md) |
 | `AddressDirectory` | `vani.address.directories` | Shared (từ 0.5.0; trước là Checkout) | — (plugin hệ thống `vani.provinces-vn`). **Implemented** (0.3.11): kiểm tra + chuẩn hoá địa chỉ giao hàng, API danh mục, chọn tỉnh/phường ở checkout native | [cart-checkout](../03-domains/cart-checkout.md) |
-| `ShippingRateProvider` | `vani.checkout.shipping_providers` | Checkout | Không có trong Core; phí cố định là plugin hệ thống `vani.shipping-flat-rate`, GHN là plugin (**Implemented**). Bắt buộc ≥ 1 | [cart-checkout](../03-domains/cart-checkout.md) |
+| `ShippingRateProvider` | `vani.checkout.shipping_providers` | Checkout | Không có trong Core; phí cố định là plugin hệ thống `vani.shipping-flat-rate` (**Implemented**); phí theo hãng là plugin hãng (chưa có). Bắt buộc ≥ 1 | [cart-checkout](../03-domains/cart-checkout.md) |
 | `PromotionRule` | `vani.promotion.rules` | Promotion | — (rule do plugin cung cấp). **Implemented** (rule chưa đăng ký → khuyến mãi bị bỏ qua + log). Rule chỉ phụ thuộc dòng hàng nên `implements CartContentRule` (0.3.31) để được kiểm tra lại khi khách bớt hàng | [promotion](../03-domains/promotion.md) |
 | `ExplainsIneligibility` | (gắn vào `PromotionRule`) | Promotion | — (plugin). **Implemented** (0.5.109): rule giải thích vì sao giỏ chưa đạt (`Ineligibility`: câu cho khách, số tiền còn thiếu) → `VoucherRejection::$hint/$shortfall`, Storefront `message` | [promotion §5.2](../03-domains/promotion.md) |
 | `PromotionAction` | `vani.promotion.actions` | Promotion | `amount_off_product`, `percent_off_product`, `amount_off_order`, `percent_off_order`. `amount_off`: một khoản chia cho các dòng đủ điều kiện (`percent_off` đã gỡ ở 0.5.238, dùng `percent_off_product`). Action cần số lượng/đơn giá của dòng (combo, BxGy, theo bậc) implement `ContextualPromotionAction` — Core gọi `applyInContext()` khi đánh giá giỏ và khi kiểm tra lại sau huỷ một phần; tham chiếu `vani.bundles`. `ShippingPromotionAction` đề xuất giảm cước sau khi chọn phương thức giao; `DescribesPromotionActionConfig` cung cấp JSON mẫu cho Admin. Tham chiếu `vani.promotion-rules` | [promotion](../03-domains/promotion.md) |
@@ -46,7 +45,9 @@ Plugin đăng ký bằng `contribute(<Contract>::TAG, Implementation::class)` �
 | `NotificationChannel` | `vani.notification.channels` | Notification | `mail`. **Implemented**; plugin: `zns` (`vani.zalo-zns`) | [notification](../03-domains/notification.md) |
 | `Connector` | `vani.integration.connectors` | Integration | — (connector là plugin). **Implemented** (slice 11): nhận message outbox theo `supports()`, trả `DeliveryResult` ok/retryable/permanent | [integration-platform](../11-integration/integration-platform.md) |
 | `InboundHandler` | `vani.integration.inbound` | Integration | —. **Implemented** (slice 11): xử lý message inbox theo `(system, message_type)`, trả `DeliveryResult` (thêm `stale`) | [integration-platform](../11-integration/integration-platform.md) |
-| `ErpConnector` (extends `Connector`) | `vani.integration.erp` | Integration | — | [erp-integration](../11-integration/erp-integration.md) |
+| `VariantUsage` | `vani.catalog.variant_usage` | Catalog | Core: đơn, giỏ, tồn, đổi trả, bảng giá. **Implemented**: SKU nào đã phát sinh dữ liệu ở module/plugin → tắt ô trong ma trận biến thể chỉ chuyển ngừng bán, không xoá; contract test `VariantUsageContract` | [variant-matrix §3](../03-domains/variant-matrix.md) |
+| `VariantFieldProvider` | `vani.catalog.variant_fields` | Catalog | Core: giá, tồn. **Implemented**: cột dữ liệu theo SKU trong ma trận biến thể của Admin; contract test `VariantFieldProviderContract` | [variant-matrix §3](../03-domains/variant-matrix.md) |
+| `AlertChannel` | `vani.alert-channels` | Shared | `mail` (`VANI_ALERT_EMAILS`). **Implemented** (0.3.30): kênh nhận cảnh báo vận hành (Telegram, Slack, Zalo…); contract test `AlertChannelContract` | [observability §7](../16-observability/observability.md) |
 | `CartLineOption` | `vani.cart.line_options` | Cart | — (plugin). **Implemented** (0.3.4): tuỳ chọn dòng giỏ theo plugin id, chuẩn hoá + từ chối, chụp sang dòng đơn; tự nó không đổi giá — phụ thu qua `FeeProvider` (0.5.185); contract test mẫu trong `modules/Cart/Tests` | [ADR-030](../19-adr/ADR-030-extension-surface-v2.md) |
 | `PluginHealthCheck` | `vani.health.checks` | Extension | — (plugin). **Implemented** (0.3.6): `vani:plugin:health` + doctor + trang Admin Plugin; tham chiếu `vani.zalo-zns` (thiếu khoá, sandbox) | [ADR-030](../19-adr/ADR-030-extension-surface-v2.md) |
 | `StorefrontEnricher` | `vani.storefront.enrichers` | Storefront | — (plugin). **Implemented** (0.3.1): làm giàu `product_card`/`product`/`cart`/`order` dưới `extensions.<plugin-id>`, batch, lỗi bị bỏ; contract test `StorefrontEnricherContract`; implementation plugin `vani.size-chart`. Từ 0.5.181 còn `brand`/`category`/`collection` (trang thương hiệu/danh mục/bộ sưu tập; tham chiếu `vani.store-contents`) | [ADR-030](../19-adr/ADR-030-extension-surface-v2.md) Từ 0.5.195 thêm `store` (vỏ cửa hàng `GET /store`, một phần tử id `store`; implementation `vani.store-contents` — thanh thông báo). |
@@ -77,7 +78,6 @@ Extension contract không có abstract base: mở rộng bằng field tuỳ ch�
 | `StockMovements` | `transferOut`/`transferIn` tại một kho do VaniShop quản lý: khoá dòng tồn, sổ biến động, `AvailabilityChanged`; chạy trong transaction của bên gọi; từ chối → `StockMovementRejected`. **Implemented** (0.3.88), dùng bởi `vani.warehouse` | Inventory |
 | `InventoryReconciliation` | `reconcileExternal(source, rows, apply)` — đối soát snapshot nguồn ngoài vào bảng đối soát chung. **Implemented** (0.3.88), dùng bởi `vani.warehouse` | Inventory |
 | `StockImporter` | Đặt tồn tuyệt đối theo SKU tại kho do VaniShop quản lý (movement `sync` + audit; kho authority ngoài dùng `InventorySync`). **Implemented** (0.3.27) | Inventory |
-| `InventoryAdjuster` | Điều chỉnh on-hand có lý do (movement) — hiện là service nội bộ `StockAdjustmentService`, chưa công bố contract (chờ Integration) | Inventory |
 | `AvailabilityReader` | Đọc ATS theo variant; không nhận channel hoặc location (**Implemented**) | Inventory |
 | `LowStockThresholds` | Ngưỡng "sắp hết hàng": `storeDefault()` (Admin) và `forProduct(productId, categories)` (khách xem, qua hook `vani.inventory.low_stock_threshold`) — một nguồn cho `low_stock` của Storefront API, theme và plugin. **Implemented** (0.5.182, experimental) | Inventory |
 | `Carts` | Giỏ: tạo, xem, thêm/sửa/xoá dòng, gộp, khoá cho checkout; `addLines()` thêm nhiều món trong một lần khoá giỏ (một món lỗi → không món nào được thêm; storefront `POST /gio-hang` với `items[]`, `window.vani.cart.addItems()`). **Implemented** | Cart |
@@ -98,10 +98,10 @@ Extension contract không có abstract base: mở rộng bằng field tuỳ ch�
 | `OrderActions` | Lệnh nhân viên cho plugin: xác nhận/huỷ theo chính sách, ghi chú — hook chặn + lịch sử nguồn `system:<plugin>`. **Implemented** (0.4.60, EP v3 X2) | Ordering |
 | `OrderRisks` | Tín hiệu rủi ro đã gộp (`forOrders`, `hasHigh`). **Implemented** (0.4.60) | Ordering |
 | `OrderTransitions` | Chuyển trạng thái qua state machine, cập nhật `payment_status`. **Implemented** | Ordering |
-| `Payments` | Phương thức khả dụng, tạo/khởi tạo payment, xác nhận thủ công, hoàn tiền (thay `PaymentRecorder` trong thiết kế); từ 0.4.63: `paymentId`, `collectCod`, `collectCodManually`. **Implemented** | Payment |
+| `Payments` | Phương thức khả dụng, tạo/khởi tạo payment, xác nhận thủ công, hoàn tiền (tên trong thiết kế cũ: PaymentRecorder); từ 0.4.63: `paymentId`, `collectCod`, `collectCodManually`. **Implemented** | Payment |
 | `ReturnPickups` | Gọi hãng đã giao đơn đến lấy hàng trả (`carrierLabel`, `book`). **Implemented** (0.4.61, EP v3 X3) | Fulfillment |
 | `Reconciliations` | Bảng đối soát chung: dòng khớp/lệch theo nguồn + tham chiếu; lệch vào hàng đợi "Đối soát lệch". **Implemented** (0.4.63, EP v3 X5) | Payment |
-| `ShipmentReader` | Vận đơn của một đơn (Storefront, panel Admin). **Implemented**. Ghi nhận trạng thái đi qua webhook chung/Admin, chưa công bố `ShipmentRecorder` | Fulfillment |
+| `ShipmentReader` | Vận đơn của một đơn (Storefront, panel Admin). **Implemented**. Ghi nhận trạng thái đi qua webhook chung hoặc Admin, không có contract ghi cho plugin | Fulfillment |
 | `InventoryReturns` | Nhập lại hàng về kho (movement `return`). **Implemented** | Inventory |
 | `Returns` | Tạo/xem/huỷ yêu cầu đổi/trả, số lượng còn trả được. **Implemented** | Returns |
 | `CustomerSegments` | Đọc nhóm/nhãn của khách; từ 0.4.64 ghi: `tag`, `untag`, `assignGroup` (nguồn + audit); từ 0.5.202 `tags(search, limit)` — tag đang dùng kèm số khách, cho ô chọn tag. **Implemented** (EP v3 X6) | Customer |
@@ -114,7 +114,20 @@ Extension contract không có abstract base: mở rộng bằng field tuỳ ch�
 | `CustomerAccounts` | Khách tự quản lý hồ sơ, mật khẩu, sổ địa chỉ, xoá tài khoản (`deletionBlockers`, `requestDeletionOtp`, `deleteAccount` — 0.3.57) (bề mặt ngoài Storefront API, vd. native storefront). **Implemented** (0.3.13) | Customer |
 | `CustomerApiSignIn` | Phản hồi đăng nhập của Storefront API sau khi một phương thức đăng nhập (plugin) đã cấp token: gộp giỏ vãng lai theo `cart_id` + `X-Vani-Cart-Token`, thân theo `customer-session.json`; `assertCart()` kiểm giỏ trước khi tạo phiên (0.5.162). Bản API của `CustomerSignIn`. **Implemented** (0.5.161, experimental; plugin `vani.phone-otp-login`) | Customer |
 | `Settings` | Đọc/ghi cấu hình và khai báo định nghĩa; cấu hình ở một cấp cửa hàng. **Implemented** | Tenancy |
-| `IntegrationOutbox` | Đưa message ra ngoài có đảm bảo | Integration |
+| `InventorySync` | Nhận tồn (số tuyệt đối + version) từ authority ngoài của một kho; bản cũ bị bỏ qua. **Implemented** (giữa module: Integration API dùng) | Inventory |
+| `StockOverview`, `StockJournal` | Đọc: duyệt SKU còn tồn bán online theo lô (0.5.97, báo cáo hàng bán chậm); sổ biến động theo SKU. **Implemented** | Inventory |
+| `CollectionDirectory` | Bộ sưu tập chứa từng sản phẩm (rule khuyến mãi theo bộ sưu tập). **Implemented** | Catalog |
+| `MediaDirectory` | Dùng ảnh của Thư viện ảnh: tra URL theo id, khai báo nơi đang dùng (`syncUsages`). **Implemented** (0.3.29) | Catalog |
+| `ProductCards` | Thẻ sản phẩm cho storefront theo id hoặc bộ lọc, cùng dạng lưới sản phẩm. Khối có thẻ cài thêm `PrefetchesProductCards` để Core dựng một lần. **Implemented** (0.3.43, 0.5.125) | Storefront |
+| `CustomerProductPrices` | Giá theo khách đang đăng nhập cho danh sách sản phẩm. **Implemented** | Storefront |
+| `SharedPageData` | Dữ liệu giống nhau ở mọi trang công khai (menu, mã giảm giá công khai): tính một lần, dùng tới lượt xoá cache trang kế tiếp hoặc mốc `PublicPageExpiry`. **Implemented** | Storefront |
+| `Campaigns` | Đọc chiến dịch, `sync` chiến dịch của plugin (experimental). **Implemented** | Promotion |
+| `Customers`, `PhoneOtpLogin` | Tra/tạo hồ sơ khách; khung đăng nhập OTP theo SĐT cho plugin (0.5.12, experimental). **Implemented** | Customer |
+| `Notifier` | Gửi một tin theo loại trên mọi kênh đang bật; idempotent theo khoá, tin marketing cần consent. **Implemented** | Notification |
+| `DeliveryStatistics`, `ReturnStatistics` | Số liệu giao hàng, đổi trả cho báo cáo (0.5.19). **Implemented** | Fulfillment, Returns |
+| `PageCacheTags`, `PageCacheInvalidator` | Ghi tag dữ liệu đã dùng khi dựng trang; xoá cache trang theo tag, gom lô mỗi phút ([ADR-051](../19-adr/ADR-051-tagged-page-cache.md), experimental). **Implemented** | Shared |
+| `Extensions` | Lấy implementation đang có hiệu lực của một tag; khai số lượng bắt buộc (`Requirement`). **Implemented** | Extension |
+| `PermissionRegistry`, `AuditLogger` | Khai báo quyền (kèm vai trò mẫu); ghi audit. **Implemented** | Identity |
 | `CurrentContext` | Actor/locale hiện tại; `runAs()` tạm thời đổi context | Shared |
 | `Authorizer` | Kiểm tra quyền ở phạm vi `owner` hoặc `location` | Identity |
 
@@ -126,15 +139,14 @@ Dispatch **sau commit**. Payload là DTO bất biến trong `Modules\<Ctx>\Event
 |---|---|
 | Catalog | `ProductCreated`, `ProductUpdated`, `ProductArchived`, `VariantCreated` (**Implemented**, `Modules\Catalog\Events`, sau commit); `ProductViewed` (lượt xem đã lọc trùng, phát ngoài transaction trong request beacon — listener phải nhẹ; công khai cho plugin từ 0.5.183, tham chiếu `vani.product-views`) |
 | Pricing | `PriceChanged` (**Implemented**) |
-| Inventory | `StockReserved`, `StockReleased`, `StockCommitted`, `StockAdjusted`, `AvailabilityChanged` (**Implemented**) |
+| Inventory | `StockReserved`, `StockReleased`, `StockCommitted`, `StockAdjusted`, `AvailabilityChanged` (**Implemented**); `StockTransferCreated`, `StockTransferShipped`, `StockTransferReceived`, `StockTransferCancelled` (phát từ plugin `vani.warehouse`) |
 | Customer | `CustomerRegistered`, `CustomerMerged`, `ConsentChanged`. Plugin dùng được: `CustomerRegistered` (0.5.200), `CustomerMerged`, `CustomerAnonymized` |
 | Cart | `CartUpdated`, `CartAbandoned` (**Implemented**; `CartAbandoned` từ 0.3.3, giỏ của khách không hoạt động quá ngưỡng) |
 | Ordering | `OrderPlaced`, `OrderConfirmed`, `OrderCancelled`, `OrderCompleted` (**Implemented**; `OrderCompleted` từ 0.3.1, khi hết hạn đổi trả sau giao), `OrderLinesCancelled`, `OrderDelivered` (0.5.186: đơn giao hết — `fulfillment_status` → `delivered`), `OrderStatusOverridden` (0.3.99: đổi trạng thái ngoài trình tự). Plugin dùng được (`#[PluginApi]`): `OrderPlaced`, `OrderConfirmed` (0.5.200), `OrderCompleted`, `OrderCancelled`, `OrderLinesCancelled`, `OrderDelivered` |
 | Payment | `PaymentCaptured`, `PaymentFailed`, `RefundCreated`, `RefundCompleted`, `PaymentAuthorized` (**Implemented**; `PaymentAuthorized` từ 0.3.5 — cổng `CapturesLater`). Plugin dùng được: `PaymentCaptured` (0.5.200) |
 | Fulfillment | `ShipmentCreated`, `ShipmentStatusChanged` (**Implemented**; giao thành công = `ShipmentStatusChanged` với `to = delivered`) |
 | Returns | `ReturnRequested`, `ReturnResolved` (**Implemented**; `ReturnResolved` mở cho plugin và mang `lines` từ 0.5.186; `ReturnRequested` mở cho plugin từ 0.5.200) |
-| Integration | `IntegrationMessageFailed`, `IntegrationMessageDead` |
-| Extension | `PluginEnabled`, `PluginDisabled` |
+| Shared | `PageCacheTagsInvalidated` (**Implemented**, experimental: lô tag vừa hết hiệu lực — plugin CDN nghe để xoá bản ở edge) |
 | Tenancy | `SettingChanged` (**Implemented**, 0.5.29 — `Settings::set`/`forget`; giá trị cấu hình `secret` không đi kèm event) |
 
 ## 4. Hooks public
@@ -142,7 +154,6 @@ Dispatch **sau commit**. Payload là DTO bất biến trong `Modules\<Ctx>\Event
 | Hook | Loại | Chạy trong transaction | Mục đích |
 |---|---|---|---|
 | `vani.catalog.listing.query` | filter | không | Sửa truy vấn danh sách sản phẩm (merchandising); tham số/kết quả `ProductSearchQuery`, sai kiểu bị bỏ qua. **Implemented** (0.3) |
-| `vani.catalog.product.view_data` | filter | không | Bổ sung dữ liệu hiển thị PDP |
 | `vani.customer.before_delete` | validate | không (trước khi kiểm mật khẩu; chỉ đọc) | Việc còn dở chặn khách tự xoá tài khoản; trả `list<{type, reference, label}>`, có mục → `customer.deletion_blocked`. Core: Ordering báo đơn chưa hoàn tất / đổi trả đang mở. Nhân viên ẩn danh hoá trong Admin không qua hook. **Implemented** (0.3.57) |
 | `vani.product.before_save` | validate | không (chạy trước transaction) | Chặn khi lưu sản phẩm (quy tắc riêng của cửa hàng); tham số `ProductDraft`. **Implemented** |
 | `vani.product.after_save` | action | có (chỉ ghi DB) | Plugin lưu dữ liệu mở rộng của sản phẩm; tham số `productId`. **Implemented** |
@@ -183,26 +194,27 @@ Từ 0.5.87 slot không nhận block Builder (Builder chỉ cho trang chủ): n�
 | `vani.storefront.plp.card_badges` | Nhãn phía trái ảnh trên thẻ sản phẩm ở danh sách | "Mới", "Bán chạy", "Freeship" |
 | `vani.storefront.plp.card_badges.right` | Góc trên bên phải ảnh trên thẻ sản phẩm; hỗ trợ nút bấm | Wishlist |
 | `vani.storefront.plp.empty` | Trạng thái danh sách không có sản phẩm; nhận context và listing | Gợi ý tìm kiếm, sản phẩm thay thế |
-| `vani.storefront.brands.before_list` / `brands.after_list` | Trước điều hướng chữ cái / sau danh sách thương hiệu (0.3.105); args: brandGroups | Nội dung chiến dịch, liên kết bổ sung |
+| `vani.storefront.brands.before_list` / `vani.storefront.brands.after_list` | Trước điều hướng chữ cái / sau danh sách thương hiệu (0.3.105); args: brandGroups | Nội dung chiến dịch, liên kết bổ sung |
 | `vani.storefront.pdp.before_gallery` | Trước thư viện ảnh; args: product (0.3.105) | Thông báo chiến dịch |
 | `vani.storefront.pdp.after_title` | Dưới tên sản phẩm | Đánh giá sao |
 | `vani.storefront.pdp.badges` | Hàng nhãn dưới tên sản phẩm, nhận dữ liệu `ProductViews::detail` | Nhãn chiến dịch, sắp hết hàng |
 | `vani.storefront.pdp.after_price` | Dưới giá | Trả góp, điểm thưởng dự kiến |
 | `vani.storefront.pdp.before_add_to_cart` | Sau giá, trước form thêm giỏ; args: product (0.3.105) | Ưu đãi, thông tin giao hàng |
+| `vani.storefront.pdp.add_to_cart_fields` | Trong form thêm giỏ, trước nút (0.3.4); trường đặt tên `options[<plugin id>][<field>]` (`CartLineOption`); args: product | Khắc tên, bảng size |
 | `vani.storefront.pdp.after_add_to_cart` | Dưới nút thêm giỏ | Bảng size, cam kết đổi trả |
 | `vani.storefront.pdp.after_details` | Sau mô tả | Lookbook, phối đồ, sản phẩm gợi ý |
-| `vani.storefront.pdp.after_videos` / `pdp.after_related_products` | Sau video / sau nhóm sản phẩm liên quan; args: product (0.3.105) | Nội dung bổ sung, chiến dịch |
+| `vani.storefront.pdp.after_videos` / `vani.storefront.pdp.after_related_products` | Sau video / sau nhóm sản phẩm liên quan; args: product (0.3.105) | Nội dung bổ sung, chiến dịch |
 | `vani.storefront.cart.after` | Sau danh sách dòng giỏ | Tiến độ freeship, upsell |
 | `vani.storefront.checkout.after_shipping` | Sau chọn phương thức giao | Ghi chú giao hàng, gói quà |
 | `vani.storefront.checkout.before_submit` | Trước nút đặt hàng | Xuất hoá đơn điện tử (trường `extra[<plugin id>]`) |
 | `vani.storefront.order.after_summary` | Trang cảm ơn / chi tiết đơn | Hướng dẫn chuyển khoản, điểm đã cộng |
-| `vani.storefront.header.nav` / `header.actions` | Menu chính / cụm thao tác cạnh giỏ (0.3.1) — chỉ header máy tính từ 0.5.207 | Trang plugin; wishlist, điểm |
+| `vani.storefront.header.nav` / `vani.storefront.header.actions` | Menu chính / cụm thao tác cạnh giỏ (0.3.1) — chỉ header máy tính từ 0.5.207 | Trang plugin; wishlist, điểm |
 | `vani.storefront.bottom_nav.items` | Mục ở thanh điều hướng đáy điện thoại, trước Tài khoản; `<li class="vani-bottom-nav-tab">` không bọc (0.5.207) | Wishlist |
 | `vani.storefront.footer.columns` | Cột footer (0.3.1) | Chính sách, đăng ký nhận tin |
-| `vani.storefront.layout.header.before` / `header.after` | Ngay trước / sau header (0.3.105); nằm trong HTML có cache CDN | Banner, thông báo công khai |
-| `vani.storefront.layout.main.before` / `main.after` | Đầu / cuối vùng nội dung mọi trang (0.3.105); HTML có thể được cache CDN | Khuyến mãi chung, ghi chú cửa hàng |
+| `vani.storefront.layout.header.before` / `vani.storefront.layout.header.after` | Ngay trước / sau header (0.3.105); nằm trong HTML có cache CDN | Banner, thông báo công khai |
+| `vani.storefront.layout.main.before` / `vani.storefront.layout.main.after` | Đầu / cuối vùng nội dung mọi trang (0.3.105); HTML có thể được cache CDN | Khuyến mãi chung, ghi chú cửa hàng |
 | `vani.storefront.layout.footer.after` | Sau footer mọi trang (0.3.105); nằm trong HTML có cache CDN | Dấu chứng nhận, nội dung liên hệ |
-| `vani.storefront.home.before_blocks` / `home.after_blocks` | Trước / sau các block trang chủ, kể cả page builder (0.3.105) | Banner chiến dịch, nội dung plugin |
+| `vani.storefront.home.before_blocks` / `vani.storefront.home.after_blocks` | Trước / sau các block trang chủ, kể cả page builder (0.3.105) | Banner chiến dịch, nội dung plugin |
 | `vani.storefront.categories.header` | Đầu trang tất cả danh mục (0.5.188); args: categories (`CatalogScreens::categoriesIndex`). Có nội dung mặc định của theme (tiêu đề + giới thiệu): plugin trả nội dung thì thay | Banner trang danh mục (`vani.store-contents`) |
 | `vani.storefront.plp.header` | Đầu trang danh mục / thương hiệu / bộ sưu tập (0.5.86); args: ngữ cảnh `{type, category, brand, collection}`. Có nội dung mặc định của theme (tên + mô tả): plugin trả nội dung thì thay | Banner có ảnh (`vani.store-contents`) |
 | `vani.storefront.plp.before_listing` | Đầu trang danh sách, trên bộ lọc và lưới (0.3.43); args: ngữ cảnh `{type: category\|brand\|search, category, brand}`, listing | Banner danh mục |
@@ -211,14 +223,14 @@ Từ 0.5.87 slot không nhận block Builder (Builder chỉ cho trang chủ): n�
 | `vani.storefront.plp.after_listing` | Sau bộ lọc, lưới và phân trang (0.3.105); args: context, listing | Banner cuối danh sách, điều khoản |
 | `vani.storefront.pdp.gallery_after` | Dưới ảnh sản phẩm (0.3.1) | Video, 360° |
 | `vani.storefront.cart.empty` | Sau thông báo giỏ hàng trống (0.3.105) | Gợi ý sản phẩm, liên kết mua sắm |
-| `vani.storefront.cart.before_lines` / `cart.after_summary` | Trước danh sách dòng / sau tổng kết giỏ (0.3.105); args: cart | Thông báo, ưu đãi |
+| `vani.storefront.cart.before_lines` / `vani.storefront.cart.after_summary` | Trước danh sách dòng / sau tổng kết giỏ (0.3.105); args: cart | Thông báo, ưu đãi |
 | `vani.storefront.voucher.picker` | Trong popup mã giảm giá của giỏ, checkout (0.5.196); args: context (`cart` \| `mini_cart` \| `checkout`) — `mini_cart` chỉ khi theme con đặt popup trong giỏ mini (`vani-base` không có). Ở checkout nằm trong form đặt hàng — không lồng form; giỏ mini dựng bằng JS — `<script>` không chạy | Ví mã, gợi ý mã (`vani.coupon-code`) |
-| `vani.storefront.checkout.order_summary` / `checkout.after_summary` | Trong / sau tóm tắt đơn ở checkout (0.3.105); args: quote | Thông tin giao dịch, thông báo khuyến mãi |
+| `vani.storefront.checkout.order_summary` / `vani.storefront.checkout.after_summary` | Trong / sau tóm tắt đơn ở checkout (0.3.105); args: quote | Thông tin giao dịch, thông báo khuyến mãi |
 | `vani.storefront.checkout.contact_before` | Trước phần thông tin người nhận (0.3.105); args: quote | Thanh tiến độ, thông báo checkout |
-| `vani.storefront.checkout.contact_after` / `address_after` / `payment_after` | Sau từng bước checkout (0.3.1); trường `extra[<plugin id>]` | Mã số thuế HĐĐT, ghi chú giao, ưu đãi theo cổng |
-| `vani.storefront.account.menu` / `account.dashboard` / `account.order_detail` | Menu, tổng quan, chi tiết đơn trong `/tai-khoan` (0.3.9); mục menu có trang riêng: `accountPage()` | Điểm thưởng, ví, hoá đơn |
+| `vani.storefront.checkout.contact_after` / `vani.storefront.checkout.address_after` / `vani.storefront.checkout.payment_after` | Sau từng bước checkout (0.3.1); trường `extra[<plugin id>]` | Mã số thuế HĐĐT, ghi chú giao, ưu đãi theo cổng |
+| `vani.storefront.account.menu` / `vani.storefront.account.dashboard` / `vani.storefront.account.order_detail` | Menu, tổng quan, chi tiết đơn trong `/tai-khoan` (0.3.9); mục menu có trang riêng: `accountPage()` | Điểm thưởng, ví, hoá đơn |
 | `vani.storefront.account.orders` | Sau danh sách đơn ở trang tổng quan hoặc tất cả đơn (0.3.105); args: orders | Điểm thưởng, thông tin thành viên |
-| `vani.storefront.account.addresses` / `account.profile` / `account.login` | Sau nội dung tương ứng trong tài khoản (0.3.105); profile nhận customer | Hướng dẫn, nội dung plugin |
+| `vani.storefront.account.addresses` / `vani.storefront.account.profile` / `vani.storefront.account.login` | Sau nội dung tương ứng trong tài khoản (0.3.105); profile nhận customer | Hướng dẫn, nội dung plugin |
 | `vani.storefront.track.after_order` | Sau thông tin đơn tìm thấy ở trang tra cứu (0.3.105); args: order | Trạng thái vận đơn, hỗ trợ |
 | `vani.storefront.order.before_summary` | Trước tóm tắt đơn ở trang cảm ơn hoặc chi tiết đơn tài khoản (0.3.105); args: order | Thông tin giao dịch, hướng dẫn |
 
@@ -241,7 +253,8 @@ Core gọi `vani_filter('vani.service.<module>.<kết quả>', $value, ...$args)
 | `vani.service.notification.request` | `NotificationRequest` | — | fail | Yêu cầu gửi thông báo trước khi chọn kênh/mẫu |
 | `vani.service.fulfillment.shipment_data` | `ShipmentData` | `Shipment` | fail | Dữ liệu gửi hãng vận chuyển (không đổi `codAmount`) |
 | `vani.service.catalog.products_by_ids` | `list<array>` | locale | skip | Thẻ sản phẩm theo id (bán chạy, đã xem) — 0.3.48 |
-| `vani.service.catalog.brands` / `catalog.brand` | `list<array>` / `array` | — / slug | skip | Danh sách / trang thương hiệu — 0.3.48 |
+| `vani.service.catalog.brands` / `vani.service.catalog.brand` | `list<array>` / `array` | — / slug | skip | Danh sách / trang thương hiệu — 0.3.48 |
+| `vani.service.catalog.suggestions` | `array` (products, categories, brands) | text, locale | skip | Gợi ý ô tìm kiếm; chỉ thêm khoá dưới id plugin — 0.3.71 |
 | `vani.service.payment.view` | `PaymentView` | `Payment` | skip | Hướng dẫn thanh toán hiển thị cho khách (không đổi tiền/trạng thái) — 0.3.48 |
 | `vani.service.returns.view` | `ReturnView` | `ReturnRequest` | skip | Yêu cầu đổi/trả hiển thị cho Admin/khách — 0.3.48 |
 
@@ -267,7 +280,7 @@ Tiền chỉ đổi qua `totals`, `pricing.prices`, `promotion.result`. Phân b�
 |---|---|
 | `adminMenu()` | Mục menu Admin + permission — Implemented |
 | `adminPages($namespace, $path)` | Trang Inertia của plugin (`'Promotion::Rules/Index'`) — Implemented. Trang dùng `@admin/Components`, gồm `AdminButton`, `AdminPanel`, `PageHeader`, `DataTable`, `Pagination`, các ô chọn và hộp thoại dùng chung. Chỉ component dùng chung import `reka-ui` ([ADR-039](../19-adr/ADR-039-admin-ui-reka.md)) |
-| `permissions()` | Khai báo permission — Implemented (gán role mẫu: Designed) |
+| `permissions()` | Khai báo permission — Implemented (gán vai trò mẫu bằng `presets`: `order_ops`, `marketing`, `content`, `analyst`) |
 | `settings()` | Khai báo cấu hình toàn cửa hàng → form tự sinh ở trang cấu hình của plugin (Admin → Plugin → `plugins/{plugin}/settings`); secret được mã hoá — Implemented |
 | `storefrontRoutes()` | Storefront API của plugin dưới `/api/storefront/v1/x/{slug}/…` (không ghi đè route Core) — Implemented (0.3.3) |
 | `accountPage(key, label, route)` | Mục menu tài khoản khách native trỏ tới trang của plugin — Implemented (0.3.9). Storefront ngoài đọc mục qua `GET /store` → `account_pages[{plugin, key, label, order}]` (0.5.163) |
@@ -301,13 +314,15 @@ Cột, thao tác hàng loạt và công cụ tải file của **module Core** tr
 
 ## 7. Extension point còn thiếu theo plugin dự kiến
 
-> Thiết kế đầy đủ và lộ trình theo đợt (W1–W6): [ADR-030](../19-adr/ADR-030-extension-surface-v2.md). Kế hoạch tiếp theo theo bài toán vận hành (X1–X7: màn vận hành Admin, ba chốt ADR-046, giao hàng theo tuyến, giá theo giá vốn, đối soát/chuyển trả tiền, khách hàng, đặt trước): [extension-point-catalog](extension-point-catalog.md). Bảng dưới giữ các điểm đã nêu trước đó; khi một đợt hoàn thành, chuyển dòng lên §1–§5.
+> Thiết kế đầy đủ và lộ trình theo đợt (W1–W6): [ADR-030](../19-adr/ADR-030-extension-surface-v2.md). Đợt theo bài toán vận hành (EP v3 X1–X7) đã xong ở 0.4.59–0.4.65. Bảng dưới giữ các điểm còn thiếu; khi một đợt hoàn thành, chuyển dòng lên §1–§5.
 
 Microkernel chỉ đúng khi plugin trong [plugin-catalog](../05-plugin/plugin-catalog.md) viết được **mà không sửa Core** ([ADR-029](../19-adr/ADR-029-commerce-microkernel.md)). Bảng dưới đối chiếu plugin dự kiến với extension point chúng cần nhưng Core **chưa có**. Làm extension point **trước** plugin, theo đợt của plugin dùng nó; mỗi điểm cần implementation tham chiếu + contract test (R26).
 
 | Extension point thiếu | Loại | Plugin cần | Đợt |
 |---|---|---|---|
-| `FulfillmentMethod` (`pickup`) + `ShipmentRecorder` | Contract | `vani.store-omnichannel` | P2 |
+| `FulfillmentMethod` (`pickup`) + contract ghi trạng thái vận đơn cho plugin (`ShipmentRecorder`) | Contract | `vani.store-omnichannel` | P2 |
+| `ErpConnector` (mở rộng `Connector`) | Contract | connector ERP ([erp-integration](../11-integration/erp-integration.md)) | ❄️ Đóng băng |
+| `MediaUploads`, hook `vani.storefront.structured_data.product` | Contract, hook | `vani.product-reviews` ([đặc tả](../05-plugin/specs/product-reviews.md)) | Sau go-live |
 | `adminApiRoutes()` | Registry | POS/app quản trị của plugin | P3 |
 | `integrationMessageTypes()` + JSON Schema | Registry | connector ERP | Khi chốt ERP |
 

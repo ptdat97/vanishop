@@ -100,7 +100,7 @@ DB_DATABASE=vanishop_bench php -d memory_limit=2G artisan vani:bench:measure [--
 - Storefront API: `style_code` → `product_code` trong [product.v1.json](../api/schemas/storefront/product.v1.json), [product-card.v1.json](../api/schemas/storefront/product-card.v1.json); cập nhật `tests/Architecture/storefront-api.snapshot`. Chưa phát hành nên giữ `v1`, ghi rõ trong CHANGELOG.
 - Payload tích hợp/ERP và file import/export: cột/field `style_code` → `product_code`. Cập nhật [erp-integration](../11-integration/erp-integration.md).
 - Extension API: đổi tên trong contract cho plugin là thay đổi khối `stable` → **tăng major** theo ADR-048 (chạy `VANI_UPDATE_API_SNAPSHOT=1`), sửa `requires.extension_api` của mọi plugin trong repo, ghi `docs/04-extension/CHANGELOG-extension.md`.
-- Structured data SEO ([StructuredData.php](../../modules/Storefront/View/StructuredData.php)): giữ đúng thuộc tính schema.org, chỉ đổi nguồn dữ liệu.
+- Structured data SEO ([StructuredData.php](../../modules/Storefront/Application/Seo/StructuredData.php)): giữ đúng thuộc tính schema.org, chỉ đổi nguồn dữ liệu.
 
 ### 3.4 Migration
 
@@ -197,7 +197,7 @@ product_facet_values
 |---|---|
 | Retention / archive | Command theo lịch cho `integration_logs`, `notification_logs`, `audit_logs`, `order_events`, `pulse_*`: chuyển dòng cũ hơn N tháng (cấu hình qua settings) sang bảng `*_archive` hoặc xoá theo chính sách. Xoá theo lô `id` tăng dần, không `DELETE` một lần cả bảng |
 | Partition | Chỉ chuẩn bị (runbook + migration mẫu), chưa bật: `PARTITION BY RANGE (TO_DAYS(created_at))` theo tháng cho `stock_movements`, `price_history` khi vượt ~50 triệu dòng. Bảng partition không có FK — hai bảng này vốn đã không có FK; PK phải gồm cột partition (`PRIMARY KEY (id, created_at)`) |
-| Đếm lượt xem | Hiện `upsert` mỗi lượt xem ([ProductViewCounter.php:33](../../modules/Catalog/Application/Products/ProductViewCounter.php#L33)) — dòng nóng bị tranh khoá. Đổi: `INCR` vào cache Redis theo `(product_id, giờ)`, job mỗi phút ghi dồn xuống `product_view_stats`. Gộp dữ liệu giờ cũ hơn 30 ngày thành theo ngày |
+| Đếm lượt xem | Hiện `upsert` mỗi lượt xem (`ProductViewCounter.php:33` (nay là [ViewCounter](../../custom/plugin/ProductViews/Infrastructure/ViewCounter.php) của `vani.product-views`)) — dòng nóng bị tranh khoá. Đổi: `INCR` vào cache Redis theo `(product_id, giờ)`, job mỗi phút ghi dồn xuống `product_view_stats`. Gộp dữ liệu giờ cũ hơn 30 ngày thành theo ngày |
 | Keyset pagination | Danh sách Admin lớn (đơn, tồn, biến động tồn) và sync API dùng `(sort_col, id)` thay `OFFSET` khi vượt trang N; giữ phân trang số trang cho trang đầu |
 | Lưới tồn và Tổng quan Admin (bổ sung sau G0, Owner 2026-11-26) | `EloquentVariantDirectory::searchIndex()` nạp mọi SKU và giá trị tuỳ chọn vào PHP để sắp xếp/phân trang — vượt 2 GB ở 1 triệu SKU. Đổi: lọc, sắp xếp, phân trang bằng SQL (keyset theo khoá sắp xếp), đếm "sắp hết hàng" của Tổng quan bằng truy vấn đếm |
 | Read replica | `config/database.php`: kết nối `mysql` có `read`/`write` + `sticky => true`. Báo cáo (plugin Reports, `EloquentOrderStatistics`) dùng kết nối replica riêng. Chỉ bật bằng env, mặc định tắt |

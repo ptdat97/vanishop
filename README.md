@@ -41,7 +41,7 @@ VaniShop ưu tiên mô hình SME trước: giao diện quản trị đơn giản
 
 ## Trạng thái hiện tại
 
-Snapshot source ngày 2026-11-30: Core `0.5.119`, Extension API `1.58.0`, 18 module và 31 plugin. Extension API vẫn ở giai đoạn `dev`; API Admin v1 chưa triển khai, Integration API v1 mới có một phần endpoint. Plugin chạy cùng process PHP, không phải sandbox.
+Snapshot source ngày 2026-12-12: Core `0.5.241`, Extension API `1.104.0`, 18 module và 38 plugin. Extension API vẫn ở giai đoạn `dev`; API Admin v1 chưa triển khai, Integration API v1 mới có một phần endpoint. Plugin chạy cùng process PHP, không phải sandbox.
 
 **Chưa sẵn sàng mở bán production.** Còn cần xác minh tích hợp được chọn trên sandbox/OA thật, load test staging, pentest/CSP, diễn tập khôi phục trên hạ tầng/bucket thực, điều kiện pháp lý và hosting. Tình trạng theo module/plugin, P0/P1/P2 và bằng chứng nằm trong [docs/00-overview/status.md](docs/00-overview/status.md); lịch sử API plugin ở [CHANGELOG-extension](docs/04-extension/CHANGELOG-extension.md).
 
@@ -50,8 +50,8 @@ Snapshot source ngày 2026-11-30: Core `0.5.119`, Extension API `1.58.0`, 18 mod
 ### 1. Catalog & Product Management
 
 - Quản lý danh mục và thương hiệu.
-- Mô hình sản phẩm thời trang Style → Color → Variant.
-- Quản lý màu sắc, kích thước và thuộc tính.
+- Mô hình sản phẩm: Product → 1–3 trục tuỳ chọn (màu, size…) → Variant/SKU; có sản phẩm đơn.
+- Quản lý loại tuỳ chọn và thuộc tính dùng chung.
 - Quản lý hình ảnh và thư viện media.
 - Bộ sưu tập sản phẩm.
 - Quản lý giá niêm yết, giá khuyến mãi và bảng giá thành viên.
@@ -110,7 +110,7 @@ Mức độ tích hợp thực tế phụ thuộc cấu hình và trạng thái 
 ### 6. Customer Management
 
 - Quản lý hồ sơ khách hàng thống nhất.
-- Đăng nhập bằng OTP hoặc mật khẩu.
+- Đăng nhập bằng email và mật khẩu; OTP theo SĐT qua plugin `vani.phone-otp-login`.
 - Quản lý địa chỉ giao hàng.
 - Lịch sử mua hàng.
 - Gộp hồ sơ khách hàng.
@@ -140,7 +140,7 @@ Mức độ tích hợp thực tế phụ thuộc cấu hình và trạng thái 
 
 VaniShop có module Integration phục vụ kết nối với hệ thống bên ngoài:
 
-- Transactional Outbox / Inbox.
+- Outbox / Inbox (ghi sau commit nghiệp vụ, đối soát bù hằng giờ).
 - Event feed.
 - Webhook ký HMAC.
 - Retry, backoff và dead-letter.
@@ -202,7 +202,7 @@ Không triển khai microservices ở giai đoạn hiện tại. Các module ch�
 └───────────────────────────────────────────────┘
 ```
 
-Sơ đồ thể hiện các loại capability, không phải danh sách plugin đã triển khai: Loyalty chưa có implementation; ERP connector đang đóng băng theo roadmap Phase 9.
+Sơ đồ thể hiện các loại capability, không phải danh sách plugin đã triển khai: ERP connector đang đóng băng theo roadmap Phase 9.
 
 ### Nguyên tắc kiến trúc
 
@@ -243,8 +243,8 @@ vanishop/
 │
 ├── custom/
 │   ├── plugin/
-│   │   ├── vani-cod/
-│   │   ├── vani-vietqr/
+│   │   ├── Cod/
+│   │   ├── VietQr/
 │   │   └── ...
 │   │
 │   └── theme/
@@ -287,7 +287,7 @@ Hệ thống hỗ trợ:
 - CLI management.
 - Compatibility checks.
 - Plugin-specific migrations và seeders.
-- Phạm vi bật plugin theo cửa hàng hoặc brand khi được hỗ trợ.
+- Plugin bật/tắt cho toàn cửa hàng.
 
 ### Nguyên tắc phát triển plugin
 
@@ -488,18 +488,19 @@ Một số nhóm endpoint:
 /api/storefront/v1/categories
 /api/storefront/v1/brands
 /api/storefront/v1/products
-/api/storefront/v1/search
+/api/storefront/v1/search/suggestions
 
-/api/storefront/v1/cart
+/api/storefront/v1/carts
 /api/storefront/v1/checkout
 
 /api/storefront/v1/orders
-/api/storefront/v1/account
+/api/storefront/v1/auth
+/api/storefront/v1/me
 ```
 
-API được thiết kế phục vụ native storefront, JavaScript của theme và khả năng mở rộng headless trong tương lai.
+API được thiết kế phục vụ native storefront, JavaScript của theme và storefront headless (repo kiểm chứng hợp đồng: [ADR-054](docs/19-adr/ADR-054-headless-contract-client.md)).
 
-**Định hướng API-first đang được củng cố:** Storefront API v1 sẽ là hợp đồng chung cho các tính năng storefront; Blade SSR là một consumer của Application layer, không phải nơi sở hữu logic nghiệp vụ. Một số phần vẫn đang trong lộ trình hợp nhất, chuẩn hóa validation và hoàn thiện hợp đồng API.
+**API-first:** mọi tính năng storefront có endpoint ở Storefront API v1 dùng chung use-case và validation với trang Blade ([ADR-044](docs/19-adr/ADR-044-storefront-api-first.md)); hợp đồng ở `docs/api/openapi` và `docs/api/schemas`.
 
 ---
 
@@ -542,8 +543,6 @@ VaniShop không định hướng trở thành SaaS multi-tenant hoặc marketpla
 
 ## Roadmap định hướng
 
-- Hoàn thiện API-first cho Storefront.
-- Chuẩn hóa contract và OpenAPI.
 - Hoàn thiện trải nghiệm Admin và Storefront.
 - Mở rộng plugin thanh toán và vận chuyển.
 - Hoàn thiện quy trình đổi trả, hoàn tiền và đối soát.

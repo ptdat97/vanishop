@@ -52,7 +52,7 @@ interface ErpConnector extends Connector
 }
 ```
 
-Implementation là plugin: `vani.erp-odoo` (`OdooConnector`), `vani.erp-sap` (`SapConnector`), `vani.erp-misa`, hoặc `vani.erp-custom` cho ERP tự viết. Nếu ERP có đội dev riêng, họ có thể **không cần connector** mà gọi thẳng Integration API (mô hình A).
+Implementation là plugin (chưa có, đóng băng): `vani.erp-odoo`, `vani.erp-sap`, `vani.erp-misa`, hoặc `vani.erp-custom` cho ERP tự viết. Nếu ERP có đội dev riêng, họ có thể **không cần connector** mà gọi thẳng Integration API (mô hình A).
 
 ## 4. Mapping
 

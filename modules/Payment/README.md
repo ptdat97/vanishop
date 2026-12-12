@@ -27,12 +27,17 @@ Khoản thanh toán, cổng (plugin), callback/IPN, thu khi giao, hoàn tiền, 
 |---|---|---|
 | `CallbackResponder` | interface | plugin |
 | `CapturesLater` | interface | plugin |
+| `HandlesReturn` | interface | plugin |
 | `InvalidCallback` | class | plugin |
 | `PaymentGateway` | interface | tag `vani.payment.gateways`, plugin |
 | `PaymentRejected` | class | plugin |
 | `Payments` | interface | plugin |
+| `QueriesStatus` | interface | plugin |
+| `ReceivesCallbacks` | interface | plugin |
 | `Reconciliations` | interface | plugin (experimental) |
 | `RefundPayout` | interface | tag `vani.payment.refund_payouts`, plugin (experimental) |
+| `RefundsPayments` | interface | plugin |
+| `TracksRefunds` | interface | plugin |
 
 ## Event
 

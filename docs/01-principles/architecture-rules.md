@@ -1,6 +1,6 @@
 # Architecture Rules
 
-> Trạng thái: **Designed**. Các rule được kiểm tra tự động (architecture test/CI) sẽ ghi rõ; phần còn lại kiểm tra khi review PR.
+> Trạng thái: **Partially Implemented**. Các rule được kiểm tra tự động (architecture test/CI) sẽ ghi rõ; phần còn lại kiểm tra khi review PR.
 
 Đây là **luật bắt buộc**. PR vi phạm rule chỉ được merge khi có ADR cho phép ngoại lệ.
 

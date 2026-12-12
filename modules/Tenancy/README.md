@@ -23,6 +23,10 @@ Cửa hàng và cấu hình theo namespace (core + plugin).
 | `LegalEntityDirectory` | interface | giữa module |
 | `Settings` | interface | plugin |
 
+## Event
+
+`SettingChanged`
+
 ---
 
 Bảng sở hữu và contract lấy từ code (migration `Schema::create`, `Contracts/`, `#[PluginApi]`); arch test D5 kiểm README liệt kê đủ bảng sở hữu. "plugin" = API cho plugin (ADR-048); "giữa module" = chỉ module khác của Core dùng.

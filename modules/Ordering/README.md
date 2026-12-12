@@ -41,7 +41,7 @@
 
 ## Event
 
-`OrderCancelled`, `OrderCompleted`, `OrderConfirmed`, `OrderLinesCancelled`, `OrderPlaced`, `OrderStatusOverridden`
+`OrderCancelled`, `OrderCompleted`, `OrderConfirmed`, `OrderDelivered`, `OrderLinesCancelled`, `OrderPlaced`, `OrderStatusOverridden`
 
 ---
 

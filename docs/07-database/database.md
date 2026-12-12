@@ -1,6 +1,6 @@
 # Database
 
-> Cột, kiểu, index, khoá ngoại thực tế của từng bảng: [schema.generated.md](schema.generated.md) (sinh bởi `php artisan vani:docs:schema`). Snapshot hiện tại đã lỗi thời: thiếu cột `collections.rules` do migration Catalog ngày 2026-11-30. Chạy `--check` và cập nhật snapshot từ MySQL tạm đã migrate theo migrations hiện tại; không dùng DB có dữ liệu cần giữ.
+> Cột, kiểu, index, khoá ngoại thực tế của từng bảng: [schema.generated.md](schema.generated.md) (sinh bởi `php artisan vani:docs:schema`). Đổi migration thì sinh lại từ MySQL tạm vừa migrate, không dùng DB có dữ liệu cần giữ; kiểm bằng `--check` (CI chạy).
 
 > Trạng thái: **Partially Implemented**. Migrations nằm trong 18 module Core và trong plugin sở hữu dữ liệu; không còn module/bảng tenant Brand hay Channel. Brand là thuộc tính Catalog (`products.brand_id`) và snapshot trên dòng đơn (`order_lines.brand_id`), không phải phạm vi dữ liệu ([ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)). Quyết định DB: [ADR-016](../19-adr/ADR-016-mysql.md); tình trạng capability: [status](../00-overview/status.md).
 
@@ -21,7 +21,7 @@
 | Optimistic lock | Cột `lock_version INT` trên aggregate được sửa qua Admin: `products`, `price_lists`, `promotions`, `orders`, `shipments`, `payments`, `locations` |
 | Pessimistic lock | `SELECT … FOR UPDATE` cho `stock_levels`, `vouchers`, `number_sequences`, `carts` (khi checkout), `payments` (khi IPN/refund) |
 | Phạm vi | Không có cột phạm vi brand/kênh: mọi dữ liệu thuộc một cửa hàng. `brand_id` chỉ xuất hiện như **thuộc tính catalog** (`products.brand_id`) và snapshot (`order_lines.brand_id`) |
-| Append-only | `stock_movements`, `order_events`, `payment_transactions`, `audit_logs`, `price_history`, `customer_consent_events`, `shipment_events`, `integration_logs`, `integration_events` |
+| Append-only | `stock_movements`, `order_events`, `payment_transactions`, `audit_logs`, `price_history`, `customer_consent_events`, `shipment_events`, `return_events`, `integration_events` |
 
 ## 2. Invariant: DB enforce hay App enforce
 
@@ -61,7 +61,7 @@ erDiagram
     VARIANTS ||--o{ STOCK_LEVELS : stocked
     STOCK_LEVELS ||--o{ STOCK_MOVEMENTS : logs
     ORDERS ||--o{ STOCK_RESERVATIONS : reserves
-    CUSTOMERS ||--o{ ADDRESSES : has
+    CUSTOMERS ||--o{ CUSTOMER_ADDRESSES : has
     CARTS ||--o{ CART_LINES : has
     ORDERS ||--o{ ORDER_LINES : has
     ORDERS ||--o{ ORDER_ADJUSTMENTS : has
@@ -71,7 +71,7 @@ erDiagram
     PAYMENTS ||--o{ REFUNDS : has
     ORDERS ||--o{ SHIPMENTS : fulfilled_by
     SHIPMENTS ||--o{ SHIPMENT_LINES : has
-    ORDERS ||--o{ RETURNS : returned
+    ORDERS ||--o{ RETURN_REQUESTS : returned
     PROMOTIONS ||--o{ VOUCHERS : issues
     PROMOTIONS ||--o{ PROMOTION_USAGES : used
 ```
@@ -80,24 +80,24 @@ erDiagram
 
 | Context | Bảng |
 |---|---|
-| Shared | `currencies`, `administrative_units`, `administrative_unit_mappings`, `idempotency_keys`, `number_sequences` |
+| Shared | `idempotency_keys`, `number_sequences`; hạ tầng ở `database/migrations`: `alert_states`, `backup_drills`, `cache_durable`. Địa giới hành chính không nằm trong DB Core (plugin `vani.provinces-vn`) |
 | Tenancy (cửa hàng) | `legal_entities` (một bản ghi: pháp nhân vận hành), `settings(key, value json, is_encrypted)` (một cấp; theme tokens là một setting) |
-| Identity | `staff_users`, `roles`, `role_permissions(role_id, permission)`: mã permission do module/plugin khai báo trong `PermissionRegistry` (không có bảng `permissions`), `'*'` = mọi quyền; `staff_role_assignments(staff_user_id, role_id)`, `audit_logs` |
-| Extension | `plugins(id VARCHAR PK = plugin id, version, status, installed_at, last_error)` (bật/tắt toàn cửa hàng) |
-| Catalog | `brands`, `products(brand_id NULL, meta json)`, `product_translations`, `option_types`, `option_values(filter_token)` (+ bản dịch), `product_options`, `product_option_values(product_option_id)`, `variants(option_key, meta json)`, read model `product_listing` + `product_facet_values` ([db-refactor §4.3](../20-roadmap/db-refactor.md#43-read-model-cho-listing-và-facet-owner-đã-duyệt)), `variant_option_values` (ADR-045 — biến thể theo loại tuỳ chọn dùng chung, 1–3 trục), `attributes`, `attribute_values`, `product_attribute_values`, `size_charts`, `categories`, `category_translations`, `category_product`, `collections`, `collection_rules`, `collection_product`, `media` |
-| Pricing | `price_lists`, `prices`, `price_history` |
-| Inventory | `locations`, `stock_levels`, `stock_reservations`, `stock_movements`, `inventory_reconciliations`, `inventory_reconciliation_lines`; chuyển kho thuộc plugin `vani.warehouse` (`plg_warehouse_*`) |
-| Customer | `customers(customer_group_id, meta json)`, `customer_consents`, `customer_consent_events`, `customer_addresses`, `customer_otps`, `customer_tokens`, `customer_groups`, `customer_tags` |
+| Identity | `staff_users`, `roles`, `role_permissions(role_id, permission)`: mã permission do module/plugin khai báo trong `PermissionRegistry` (không có bảng `permissions`), `'*'` = mọi quyền; `staff_role_assignments(staff_user_id, role_id)`, `staff_invite_tokens`, `staff_password_reset_tokens`, `audit_logs`, `audit_logs_archive` |
+| Extension | `plugins(id VARCHAR PK = plugin id, version, status, installed_at, last_error)` (bật/tắt toàn cửa hàng), `plugin_seeders` |
+| Catalog | `brands`, `products(brand_id NULL, meta json)`, `product_translations`, `option_types`, `option_values(filter_token)` (+ bản dịch), `product_options`, `product_option_values(product_option_id)`, `variants(option_key, meta json)`, read model `product_listing` + `product_facet_values` ([db-refactor §4.3](../20-roadmap/db-refactor.md#43-read-model-cho-listing-và-facet-owner-đã-duyệt)), `variant_option_values` (ADR-045 — biến thể theo loại tuỳ chọn dùng chung, 1–3 trục), `attributes`, `attribute_values`, `product_attribute_values`, `categories`, `category_product`, `collections(rules json)`, `collection_product` (danh mục, thuộc tính, bộ sưu tập có bảng `*_translations`), `slug_redirects`, `link_types`, `link_type_translations`, `product_link_groups`, `product_link_group_items`, `videos`, `product_video`, `media`, `media_folders`, `mediables` |
+| Pricing | `price_lists`, `prices`, `price_history`, read model `price_variant_index`, suất giá `price_quotas`, `price_quota_usages`, `price_quota_customers` |
+| Inventory | `locations`, `stock_levels`, `stock_reservations`, `stock_movements`, `inventory_reconciliations`, `inventory_reconciliation_lines`, `incoming_stock`, `stock_receipts`, `stock_receipt_lines`, `stock_counts`, `stock_count_lines`, read model `stock_grid_index` + `stock_grid_options`; chuyển kho thuộc plugin `vani.warehouse` (`plg_warehouse_*`) |
+| Customer | `customers(customer_group_id, meta json)`, `customer_consents`, `customer_consent_events`, `customer_addresses`, `customer_otps`, `customer_tokens`, `customer_groups`, `customer_tags`, `customer_identities`, `customer_notes` |
 | Cart | `carts(meta json)`, `cart_lines` |
-| Promotion | `promotions` (gồm `action_type`, `action_config`), `promotion_rules`, `vouchers`, `promotion_usages` |
-| Ordering | `orders(source, meta json)`, `order_lines(brand_id, brand_name, meta json)`, `order_adjustments`, `order_events`, `order_notes` |
-| Payment | `payments`, `payment_transactions`, `refunds` |
-| Fulfillment | `shipments`, `shipment_lines`, `shipment_events`, `shipping_rate_tables` |
-| Returns | `returns`, `return_lines`, `return_events` |
+| Promotion | `promotions` (gồm `action_type`, `action_config`), `promotion_rules`, `vouchers`, `promotion_usages`, `promotion_customer_usages`, `campaigns`, `campaign_price_lists` |
+| Ordering | `orders(source, meta json)`, `order_lines(brand_id, brand_name, meta json)`, `order_adjustments`, `order_fees`, `order_events` (gồm ghi chú nội bộ), `order_labels` |
+| Payment | `payments`, `payment_transactions`, `refunds`, sổ đối soát `reconciliation_entries`, phiên `vani:payment:verify` `payment_reconciliations` + `payment_reconciliation_lines` |
+| Fulfillment | `shipments`, `shipment_lines`, `shipment_events` |
+| Returns | `return_requests`, `return_lines`, `return_events`, `return_reasons`, `return_attachments` |
 | Notification | `notification_templates`, `notification_logs` (unique `idempotency_key`) |
-| Integration | `integration_clients`, `integration_client_keys`, `integration_webhook_subscriptions`, `integration_events` (event feed, append-only), `integration_ownerships`, `integration_outbox`, `integration_inbox`, `integration_logs`, `integration_mappings`, `external_references`, `integration_reconciliations` |
+| Integration | `integration_clients`, `integration_client_keys`, `integration_webhook_subscriptions`, `integration_events` (event feed, append-only), `integration_outbox`, `integration_inbox`, `integration_mappings`, `external_references`, `integration_reconciliations` |
 
-Bảng CMS do plugin `vani.cms` sở hữu: `plg_cms_pages`, `plg_cms_posts`, `plg_cms_categories`, `plg_cms_product_extras`, `plg_cms_category_banners`. Bảng của plugin khác: xem README của từng plugin; ví dụ trong [loyalty spec](../05-plugin/specs/loyalty.md).
+Bảng CMS do plugin `vani.cms` sở hữu: `plg_cms_pages`, `plg_cms_posts`, `plg_cms_categories`; nội dung bán hàng (điểm nổi bật, banner) của `vani.store-contents`: `plg_store_contents_product_extras`, `plg_store_contents_banners`. Bảng của plugin khác: xem README của từng plugin; ví dụ trong [loyalty spec](../05-plugin/specs/loyalty.md).
 
 ## 5. Index quan trọng
 
@@ -120,5 +120,5 @@ Bảng CMS do plugin `vani.cms` sở hữu: `plg_cms_pages`, `plg_cms_posts`, `p
 
 ## 7. Dữ liệu lớn
 
-- Archive định kỳ `integration_logs`, `order_events`, `audit_logs` sang bảng lưu trữ; cân nhắc `PARTITION BY RANGE` theo tháng khi vượt khoảng 50 triệu dòng (bảng partition không có FK).
-- Read replica cho báo cáo; module Reporting đọc từ replica.
+- `audit_logs` cũ hơn 24 tháng chuyển sang `audit_logs_archive` (`vani:audit:archive`); event/outbox/inbox đã xử lý dọn theo hạn (`vani:integration:prune`); `order_events` giữ nguyên. Cân nhắc `PARTITION BY RANGE` theo tháng khi vượt khoảng 50 triệu dòng (bảng partition không có FK).
+- Read replica cho báo cáo (tuỳ chọn): [operations §4.1](../18-operations/operations.md#41-bảng-lớn-read-replica-và-partition-db-refactor-g3).

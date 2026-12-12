@@ -8,25 +8,25 @@
 
 | Context | Sở hữu (dữ liệu, quy tắc) | Không sở hữu | Contract công bố chính |
 |---|---|---|---|
-| **Shared** | `Money`, `Currency`, `Phone`, `Address` VO, `CurrentContext`, `CorrelationId`, khung `PhoneNumberPolicy`/`AddressDirectory` | Nghiệp vụ; dữ liệu đặc thù thị trường (địa giới VN: plugin `vani.provinces-vn`, SĐT VN: `vani.phone-vn`) | — (kernel dùng chung) |
+| **Shared** | `Money`, `Currency`, `PhoneNumber`, `CurrentContext`, correlation id (middleware `AssignCorrelationId`), khung `PhoneNumberPolicy`/`AddressDirectory` | Nghiệp vụ; dữ liệu đặc thù thị trường (địa giới VN: plugin `vani.provinces-vn`, SĐT VN: `vani.phone-vn`) | — (kernel dùng chung) |
 | **Tenancy** (cửa hàng) | Thông tin cửa hàng + pháp nhân vận hành, theme tokens cấp cửa hàng, settings một cấp | Catalog | `Settings`, `LegalEntityDirectory` |
 | **Identity & Access** | Nhân viên, vai trò, permission (`owner`/`location`), audit log | Khách hàng | `Authorizer`, `AuditLogger` |
 | **Extension** | Hook registry, plugin loader, manifest, trạng thái plugin, settings schema | Nghiệp vụ plugin | `Hook`, `PluginDirectory`, `Extensions` |
 | **Catalog** | **Brand**, sản phẩm (product), loại tuỳ chọn, variant/SKU, thuộc tính, danh mục, bộ sưu tập, media, nội dung | Giá, tồn | `CatalogReader`, `VariantDirectory` |
 | **Pricing** | Bảng giá, giá theo variant, lịch giá, lịch sử giá, `PricingStrategy` | Khuyến mãi | `PriceResolver` |
-| **Inventory** | Location, stock level, reservation, movement/ledger, ATS | Chọn kho cho đơn (thuộc Fulfillment) | `InventoryReservation`, `InventoryAdjuster`, `AvailabilityReader` |
+| **Inventory** | Location, stock level, reservation, movement/ledger, ATS | Chọn kho cho đơn (thuộc Fulfillment) | `InventoryReservation`, `AvailabilityReader`, `StockMovements`, `InventorySync` |
 | **Customer** | Tài khoản hợp nhất, địa chỉ, nhóm khách, consent, xác thực khách | Loyalty | `CustomerDirectory` |
 | **Cart** | Giỏ, dòng giỏ, gộp giỏ, snapshot giá khi thêm | Tính tổng cuối cùng | `Carts` |
 | **Checkout** | Phiên checkout, totals pipeline, `PlaceOrder` (điều phối) | Đơn sau khi tạo | `TotalsCalculator` (extension), `CheckoutValidator` (extension) |
 | **Promotion** | Framework khuyến mãi: context, rule/action contract, đánh giá, stacking, ghi nhận sử dụng | Rule cụ thể (thuộc plugin) | `PromotionRule`, `PromotionAction` |
 | **Ordering** | Order, order line (snapshot, gồm brand), state machine, sự kiện đơn, nguồn đơn | Thanh toán, giao hàng | `OrderWriter` (**Implemented**), `OrderReader`, `OrderTransitions` |
 | **Payment** | Payment, transaction, refund, khung gateway, sổ đối soát (`Reconciliations`) | Cổng cụ thể — kể cả COD, chuyển khoản thủ công (plugin hệ thống `vani.cod`, `vani.bank-transfer`); nhập sao kê (`vani.bank-statement`) | `PaymentGateway` (extension), `Payments`, `Reconciliations` |
-| **Fulfillment** | Shipment, sourcing, fulfillment method, carrier abstraction, vận đơn thủ công, nhập bảng kê COD của hãng (`CodStatement` — dự kiến tách plugin sau go-live SME, [core-plugin-extraction T4](../20-roadmap/core-plugin-extraction.md)) | Tồn | `ShippingCarrier`, `SourcingStrategy`, `FulfillmentMethod`, `ShipmentRecorder` |
+| **Fulfillment** | Shipment, sourcing, carrier abstraction, vận đơn thủ công, nhập bảng kê COD của hãng (`CodStatement` — dự kiến tách plugin sau go-live SME, [core-plugin-extraction T4](../20-roadmap/core-plugin-extraction.md)) | Tồn | `ShippingCarrier`, `SourcingStrategy`, `CarrierAssignment`, `ShipmentReader`, `ShipmentBooking` |
 | **Returns** | Yêu cầu đổi/trả, kiểm hàng, quyết định hoàn | Hoàn tiền (gọi Payment) | `ReturnPolicy` |
 | **Content** (plugin `vani.cms`, `vani.store-contents`) | `vani.cms`: trang, bài viết, chuyên mục. `vani.store-contents`: thanh thông báo, hộp ưu đãi, banner đầu trang danh mục/thương hiệu/bộ sưu tập | Core commerce data | `StorefrontBlock`, `LinkType`, `SitemapProvider` |
 | **Notification** | Template theo loại tin × kênh gửi × locale, gửi tin, nhật ký gửi | Nội dung marketing | `NotificationChannel` |
 | **Reporting** → plugin `vani.reports` ([ADR-029](../19-adr/ADR-029-commerce-microkernel.md)) | Read model báo cáo, dashboard | Dữ liệu gốc | Core chỉ cung cấp `DashboardWidget` + slot dashboard |
-| **Integration** | Integration Client, API, webhook, outbox/inbox, mapping, ownership, connector framework | Nghiệp vụ domain | `Connector`, `IntegrationOutbox`, `ErpConnector` |
+| **Integration** | Integration Client, API, webhook, outbox/inbox, mapping, ownership, connector framework | Nghiệp vụ domain | `Connector`, `InboundHandler`, `IntegrationEvents` (`ErpConnector`: Planned) |
 | **Storefront** | Không có dữ liệu riêng: ghép Catalog + Pricing (+ Inventory, Promotion…) cho Storefront API và native storefront ([ADR-021](../19-adr/ADR-021-storefront-composition-module.md)) | Mọi dữ liệu nghiệp vụ | `ProductViews` (nội bộ) |
 
 ## 2. Context map
@@ -56,7 +56,7 @@ Kernel nền tảng = vòng 0; Integration và Notification thuộc vòng 1 (khu
 | Quan hệ | Kiểu | Ghi chú |
 |---|---|---|
 | Checkout → Inventory | Customer/Supplier, đồng bộ | `reserve()` trong transaction đặt hàng |
-| Checkout → Ordering | Đồng bộ | `CreateOrder` trong cùng transaction; Checkout điều phối |
+| Checkout → Ordering | Đồng bộ | `OrderWriter` trong cùng transaction; Checkout điều phối |
 | Ordering → Payment/Fulfillment | Event + Contract | Payment/Fulfillment cập nhật trạng thái qua `OrderTransitions` |
 | Integration → mọi context | Anti-Corruption Layer | Payload canonical có version; không lộ model nội bộ ra ngoài |
 | Plugin → Core | Conformist với Contract | Plugin tuân theo contract; Core không biết plugin |

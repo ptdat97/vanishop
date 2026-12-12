@@ -54,7 +54,7 @@ Báo giá và đặt đơn dùng chung `TotalsPipeline`. Xem thứ tự từ mã
 ## 3. Checkout flow
 
 1. **Liên hệ**: SĐT (bắt buộc), email (tuỳ chọn), họ tên.
-2. **Nhận hàng**: địa chỉ 2 cấp ([vietnam-localization](vietnam-localization.md)) hoặc phương thức khác do `FulfillmentMethod` cung cấp (nhận tại cửa hàng là plugin).
+2. **Nhận hàng**: địa chỉ 2 cấp ([vietnam-localization](vietnam-localization.md)) (nhận tại cửa hàng chưa có: cần extension point `FulfillmentMethod`, *Designed* — [extension-point-catalog §7](../04-extension/extension-point-catalog.md)).
 3. **Vận chuyển**: lựa chọn từ carrier đang bật + filter `vani.checkout.shipping_options`.
 4. **Thanh toán**: danh sách `PaymentGateway` có `isAvailable()` + filter `vani.checkout.payment_methods`.
 5. **Trường bổ sung** từ `checkoutFields()` (ví dụ xuất hoá đơn công ty).

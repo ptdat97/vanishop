@@ -42,7 +42,7 @@ Ký hiệu: ✅ xong · ⬜ chưa làm.
 |---|---|---|---|
 | G1 | Cập nhật trạng thái vận đơn hàng loạt: chọn nhiều hoặc dán mã vận đơn (`shipments/bulk-status`) | Trước đây chỉ đổi được từng vận đơn; nhập mã vận đơn không đổi trạng thái; bảng kê COD báo `not_delivered` khi vận đơn chưa `delivered` — thu COD, đối soát, tự hoàn tất đơn phụ thuộc thao tác từng đơn. Chi tiết: [fulfillment](../09-order/fulfillment.md) | ✅ 2026-12-03 |
 | G2 | Nhập đủ khối lượng SKU (L11). Không cần code: Catalog → Sản phẩm lọc được "SKU chưa nhập khối lượng (đang dùng mặc định)"; xuất/nhập file sản phẩm có cột "Khối lượng (g)". Làm cùng giai đoạn 2. Phần còn lại của L11 (gửi khối lượng qua API hãng) là kết nối ngoài | Phí giao và file gửi hãng | ⬜ (nhập dữ liệu) |
-| G3 | Sửa tài liệu lệch code ghi ở [module-features — Phát hiện khi rà soát](../00-overview/module-features.md#phát-hiện-khi-rà-soát) | Tránh hiểu sai khi vận hành | ✅ 2026-12-03 |
+| G3 | Sửa tài liệu lệch code ghi ở [module-features](../00-overview/module-features.md) | Tránh hiểu sai khi vận hành | ✅ 2026-12-03 |
 | G4 | Hướng dẫn thao tác theo vai trò, theo ba chốt có người ([ADR-046](../19-adr/ADR-046-staffed-operations-vietnam.md)): [staff-guide](../18-operations/staff-guide.md) | Đào tạo nhân viên | ✅ 2026-12-03 |
 
 ### Giai đoạn 2 — Dữ liệu thật (song song giai đoạn 1)

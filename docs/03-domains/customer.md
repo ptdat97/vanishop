@@ -23,7 +23,7 @@
 | Một SĐT (E.164) ứng với tối đa một customer đang hoạt động | DB: `UNIQUE(phone)` trên bản ghi chưa merge/ẩn danh (cột `phone_active` generated = `IF(status='active', phone, NULL)` + unique) |
 | Email (nếu có) duy nhất, không phân biệt hoa thường | DB: unique trên `email_normalized` |
 | Consent marketing phải có nguồn và thời điểm; rút consent có hiệu lực ngay | App: `ConsentService`; ledger `customer_consent_events` append-only |
-| Merge không mất đơn: đơn của khách bị merge được chuyển sang khách đích | App: transaction `MergeCustomers` + event `CustomerMerged` |
+| Merge không mất đơn: đơn của khách bị merge được chuyển sang khách đích | App: transaction `AccountLifecycle::merge` + event `CustomerMerged` |
 
 ## 3. Khách hàng hợp nhất
 

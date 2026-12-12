@@ -25,8 +25,8 @@ flowchart LR
 | ③ Đổi trả | Yêu cầu `requested` → "Đổi/trả chờ duyệt" | `ReturnService::approve`/`reject`, nhận hàng, hoàn tất | Nhập kho hàng bán được, hoàn tiền/đơn thay thế |
 
 - Đơn **đã trả tiền trước** (cổng online báo `paid`/`authorized`, hoặc nhân viên xác nhận đã nhận chuyển khoản — chính là chốt ① của đơn chuyển khoản) tự sang `confirmed`; đơn chuyển khoản/online chưa trả nằm ở "Chờ thanh toán", không vào "Cần xác nhận".
-- **Mặc định có người, tự động là điểm mở rộng** ([ADR-046 §4](../19-adr/ADR-046-staffed-operations-vietnam.md#decision)): ① `vani.cod` `auto_confirm_mode` (`off` mặc định · `trusted` · `all`) hoặc plugin nghe `OrderPlaced`; ② `vanishop.fulfillment.booking` (`manual` mặc định · `on_create`) hoặc plugin nghe `ShipmentCreated`/đặt theo đợt; ③ `ReturnPolicy` của plugin trả `autoApprove`. Tự động hoá chỉ gọi đúng lệnh của nhân viên với nguồn `system` (có `order_events`/`return_events` như người làm).
-- **Hiện trạng (0.4.53):** chốt ① đúng mặc định (`vani.cod` 1.2.0 tắt tự xác nhận; danh sách "Cần xác nhận" có nhãn rủi ro theo SĐT). Chốt ② đúng mặc định từ 0.4.54 (`vanishop.fulfillment.booking = manual`, "Đẩy lên hãng" hàng loạt). Chốt ③: `days_window` không tự duyệt, chính sách plugin tự duyệt có test. Kiểm chứng cả ba chốt ở mặc định và khi bật tự động: `tests/Feature/Operations/StaffedCheckpointsTest`.
+- **Mặc định có người, tự động là điểm mở rộng** ([ADR-046 §4](../19-adr/ADR-046-staffed-operations-vietnam.md#decision)): ① `vani.cod` `auto_confirm_mode` (`off` mặc định · `trusted` · `all`) hoặc plugin nghe `OrderPlaced`; ② `core.fulfillment.booking` ở Admin → Cài đặt (`manual` mặc định · `on_create`) hoặc plugin nghe `ShipmentCreated`/đặt theo đợt; ③ `ReturnPolicy` của plugin trả `autoApprove`. Tự động hoá chỉ gọi đúng lệnh của nhân viên với nguồn `system` (có `order_events`/`return_events` như người làm).
+- **Hiện trạng (0.4.53):** chốt ① đúng mặc định (`vani.cod` 1.2.0 tắt tự xác nhận; danh sách "Cần xác nhận" có nhãn rủi ro theo SĐT). Chốt ② đúng mặc định từ 0.4.54 (`core.fulfillment.booking = manual`, "Đẩy lên hãng" hàng loạt). Chốt ③: `days_window` không tự duyệt, chính sách plugin tự duyệt có test. Kiểm chứng cả ba chốt ở mặc định và khi bật tự động: `tests/Feature/Operations/StaffedCheckpointsTest`.
 
 ## 2. Order là bản ghi nghiệp vụ bất biến
 
@@ -45,9 +45,9 @@ Sau khi tạo, đơn giữ **snapshot** và không phụ thuộc dữ liệu cat
 | Brand của sản phẩm | `order_lines.brand_id` + `brand_name` (snapshot; brand là thuộc tính Catalog, [ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)) |
 | Nguồn đơn, tiền tệ | `orders.source` (`web`/`app`/`zalo`/`admin`/`pos`; `exchange` cho đơn thay thế), `currency_code`. Đơn không có scope brand/channel/legal entity |
 
-**Được thay đổi sau khi tạo** (luôn có `order_events`): trạng thái (qua state machine); địa chỉ giao **trước khi** fulfillment bắt đầu (lệnh `ChangeShippingAddress`, snapshot cũ lưu trong event); ghi chú; `meta` của plugin.
+**Được thay đổi sau khi tạo** (luôn có `order_events`): trạng thái (qua state machine); địa chỉ giao **trước khi** fulfillment bắt đầu (`OrderCommands::changeShippingAddress`, snapshot cũ lưu trong event); ghi chú; `meta` của plugin.
 
-**Không bao giờ thay đổi**: dòng hàng, giá, giảm giá, thuế. Muốn thay đổi thì dùng huỷ một phần (`CancelOrderLines`), đổi hàng (đơn mới liên kết `parent_order_id`), hoặc hoàn tiền.
+**Không bao giờ thay đổi**: dòng hàng, giá, giảm giá, thuế. Muốn thay đổi thì dùng huỷ một phần (`OrderCommands::cancelLines`), đổi hàng (đơn mới liên kết `parent_order_id`), hoặc hoàn tiền.
 
 ### 2.1 Huỷ một phần (Implemented, 0.3.18)
 
@@ -123,7 +123,7 @@ interface OrderTransitions   // public contract — cổng duy nhất để đ�
 
 ### Hết hạn thanh toán
 
-Đơn thanh toán online ở `pending` + `unpaid` quá TTL (mặc định 15 phút, theo gateway) → job `ExpireUnpaidOrders` chuyển `cancelled` (reason `payment_timeout`) → `OrderCancelled` → giải phóng reservation. IPN đến muộn sau khi đã huỷ → ghi nhận payment, tự động tạo refund và cảnh báo CSKH.
+Đơn thanh toán online ở `pending` + `unpaid` quá TTL (mặc định 15 phút, theo gateway) → lệnh `vani:payment:expire` (mỗi phút) chuyển `cancelled` (reason `payment_timeout`) → `OrderCancelled` → giải phóng reservation. IPN đến muộn sau khi đã huỷ → ghi nhận payment, tự động tạo refund và cảnh báo CSKH.
 
 ## 4. Một đơn cho nhiều brand
 
@@ -148,7 +148,7 @@ Một giỏ chứa sản phẩm của nhiều brand tạo **một đơn** (một
 
 > **Implemented (slice 9b)** — module `modules/Returns`: `return_requests` (số `<số đơn>-R<n>`, lý do, tiền hoàn tính được, tiền đã hoàn, `lock_version`), `return_lines` (tình trạng `sellable`/`damaged`), `return_events` (append-only). Khách gửi yêu cầu qua `POST /orders/{id}/returns` (token đơn + `Idempotency-Key` bắt buộc; cùng key/body replay response, khác body → 409) cho **dòng đã giao** trong hạn; nhân viên duyệt/từ chối/đang gửi về/nhận hàng/hoàn tất trong Admin (`/{admin}/returns/returns`), panel "Đổi/trả" trên trang đơn. Invariant **tổng trả mỗi dòng ≤ số đã giao** (khoá dòng đơn qua `OrderTransitions::lock`; concurrency test 4 yêu cầu cùng lúc → 1). Tiền hoàn = phần của các đơn vị trả trong thành tiền dòng đã phân bổ giảm giá (largest remainder — trả nhiều lần không vượt), **không hoàn phí giao**; nhân viên có thể hoàn ít hơn (trừ phí hư hỏng), không được nhiều hơn. Nhận hàng: dòng bán được nhập lại kho (location của vận đơn đã giao, movement `return`), dòng hư hỏng không nhập. Hoàn tất → `Payments::refundOrder` (cổng hỗ trợ thì tự động, COD/chuyển khoản thì chờ nhân viên chuyển trả). `return_status` của đơn tính lại sau mỗi thay đổi; đơn có yêu cầu đang mở không tự `completed`. `ReturnPolicy` (tag `vani.returns.policies`) mặc định `days_window` (số ngày đặt ở Admin → Cài đặt → Đơn hàng & đổi trả; nhân viên tạo hộ không bị giới hạn ngày). Event `ReturnRequested`, `ReturnResolved`.
 >
-> **Khác thiết kế:** bước `inspected` gộp vào `received` (ghi tình trạng khi nhận). **Đổi hàng:** §7.1 (0.3.32). **Chưa có:** store credit, nhân viên tạo yêu cầu hộ khách trong Admin (service đã hỗ trợ `source = staff`), nhãn trả hàng của hãng vận chuyển, trả tại cửa hàng (plugin).
+> **Khác thiết kế:** bước `inspected` gộp vào `received` (ghi tình trạng khi nhận). **Đổi hàng:** §7.1 (0.3.32). Nhân viên tạo yêu cầu hộ khách từ trang đơn (`returns/returns/create/{order}`). **Chưa có:** store credit, nhãn trả hàng của hãng vận chuyển, trả tại cửa hàng (plugin).
 
 ```mermaid
 stateDiagram-v2

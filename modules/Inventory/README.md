@@ -47,8 +47,10 @@ Tồn theo (kho, SKU), giữ hàng atomic, sổ biến động, đối soát n�
 | `LowStockThresholds` | interface | plugin (experimental); hook `vani.inventory.low_stock_threshold` |
 | `NotStockAuthority` | class | giữa module |
 | `StockImporter` | interface | giữa module |
+| `StockJournal` | interface | plugin |
 | `StockMovementRejected` | class | plugin |
 | `StockMovements` | interface | plugin |
+| `StockOverview` | interface | plugin |
 | `StockPageLink` | interface | tag `vani.inventory.stock_links`, plugin |
 | `StockUnavailable` | class | giữa module |
 

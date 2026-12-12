@@ -24,9 +24,16 @@ Kiểu tiền, ngữ cảnh request/actor, idempotency, số thứ tự, tiện 
 | `AddressDirectory` | interface | tag `vani.address.directories`, plugin |
 | `AlertChannel` | interface | tag `vani.alert-channels`, plugin |
 | `Metrics` | interface | giữa module |
+| `PageCacheInvalidator` | interface | plugin (experimental) |
+| `PageCacheTags` | interface | plugin (experimental) |
 | `PhoneNumberPolicy` | interface | tag `vani.phone.policies`, plugin |
 | `PluginApi` | class | giữa module |
+| `RichText` | class | plugin |
 | `ShippingAddresses` | interface | giữa module |
+
+## Event
+
+`PageCacheTagsInvalidated`
 
 ---
 

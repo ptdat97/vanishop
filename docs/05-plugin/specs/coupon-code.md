@@ -6,7 +6,7 @@
 
 Cửa hàng SME tạo **mã giảm giá cho sản phẩm** trên một form gọn (không phải ghép rule/action như Admin → Khuyến mãi), khách **thấy mã dùng được ngay ở giỏ/checkout/trang sản phẩm** và chọn mã tốt nhất bằng một nút. Toàn bộ tính tiền, lượt dùng, ngân sách, ghi nhận khi đặt đơn, hoàn khi huỷ, kiểm tra lại khi huỷ một phần do Core Promotion làm — plugin chỉ giữ nội dung hiển thị và đồng bộ.
 
-Ngoài phạm vi: mã giảm **phí vận chuyển** (cần action nhắm phí giao trong Core — roadmap §6b), phát mã qua Workflow (thuộc [`vani.workflow`](workflow.md), Designed).
+Ngoài phạm vi ban đầu: mã giảm **phí vận chuyển** (đã thêm ở 0.1.13 sau khi Core có `ShippingPromotionAction`), phát mã qua Workflow (thuộc [`vani.workflow`](workflow.md), Implemented).
 
 ## 2. Kiểm kê plugin cũ
 
@@ -14,9 +14,9 @@ Ngoài phạm vi: mã giảm **phí vận chuyển** (cần action nhắm phí g
 |---|---|
 | Mã: giảm trực tiếp / theo %, giảm tối đa, đơn tối thiểu, tổng lượt, lượt mỗi khách, bắt đầu/kết thúc, bật/tắt | Giữ; tính bằng Core (`percent_off_product` + `max_amount`, `amount_off`, rule `min_order_subtotal`, `usage_limit`, `usage_limit_per_customer`) |
 | Phạm vi: sản phẩm, danh mục, thương hiệu, nhóm khách (kể cả "khách chưa đăng nhập"); loại trừ hàng đang giảm giá | Giữ; rule `in_products`, `in_categories`, `in_brands`, `in_collections`, `in_customer_groups`, `exclude_on_sale` của `vani.promotion-rules`. "Khách chưa đăng nhập" = không chọn nhóm |
-| Mã giảm phí vận chuyển (phí tối thiểu, phương thức, khu vực, dùng kèm mã sản phẩm) | **Bỏ** khỏi plugin này (ngoài phạm vi §1) |
+| Mã giảm phí vận chuyển (phí tối thiểu, phương thức, khu vực, dùng kèm mã sản phẩm) | Bản đầu bỏ; 0.1.13 có mã giảm phí giao (số tiền/%), dùng chung được với một mã sản phẩm |
 | Mã mẫu + phát mã riêng cho khách (một lượt, hạn riêng) | Giữ; mã riêng là voucher gán khách của Core (`Vouchers::issue`) |
-| Hành động Workflow "phát mã" | Chuyển sang [`vani.workflow`](workflow.md) §5 (Designed): gọi `Vouchers::generate` của Core, không qua plugin này |
+| Hành động Workflow "phát mã" | Chuyển sang [`vani.workflow`](workflow.md) §5 (Implemented): gọi `Vouchers::generate` của Core, không qua plugin này |
 | Ô nhập mã, "Chọn mã tốt nhất", "Có N mã có thể áp dụng", danh sách voucher có trạng thái, modal điều kiện, sao chép mã | Giữ; trên ví voucher của Core API giỏ (`voucher_codes`, ADR-044) |
 | Trang tài khoản "Voucher của bạn" | Giữ |
 | Cột `coupon_code`/`coupon_discount` trên bảng đơn | **Đổi**: không thêm cột Core (ADR-027); đơn đã có `order_adjustments` + `promotion_usages` |

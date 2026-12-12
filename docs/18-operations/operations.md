@@ -1,6 +1,6 @@
 # Operations
 
-> Trạng thái: **Designed**. Cài đặt, deploy và xử lý sự cố với mã nguồn hiện tại: [production](production.md). Hạ tầng tại Việt Nam ([ADR-018](../19-adr/ADR-018-infrastructure-vietnam.md)). Giám sát: [observability](../16-observability/observability.md). CI: [testing §8](../17-testing/testing.md).
+> Trạng thái: **Partially Implemented** — queue, scheduler, cache, ảnh thu nhỏ, backup theo code; kiến trúc nhiều node, CDN và PITR là mục tiêu. Cài đặt, deploy và xử lý sự cố với mã nguồn hiện tại: [production](production.md). Hạ tầng tại Việt Nam ([ADR-018](../19-adr/ADR-018-infrastructure-vietnam.md)). Giám sát: [observability](../16-observability/observability.md). CI: [testing §8](../17-testing/testing.md).
 
 ## 1. Môi trường
 
@@ -44,21 +44,23 @@ Theo code (`config/horizon.php`, một supervisor, ưu tiên từ trên xuống)
 | `notifications` | Email/SMS/ZNS giao dịch (`SendNotificationJob`) | Cao nhất |
 | `fulfillment` | Đẩy vận đơn lên hãng (`BookShipmentJob`) | Cao |
 | `default` | Outbox tích hợp, việc tồn kho hàng loạt lớn (nhập file / sửa hàng loạt > 1.000 dòng — `ApplyStockChunkJob`, theo dõi ở bảng `job_batches`), việc khác | Trung bình |
-| `search` | Cập nhật giá niêm yết thấp nhất trên danh sách (`SyncListPrices`) | Thấp |
+| `catalog-sync` | Cập nhật read model danh sách: giá niêm yết, còn hàng, dựng lại listing (`SyncListPrices`, `SyncListingAvailability`, `RebuildProductListingJob`) | Thấp |
+| `low` | Việc nền ưu tiên thấp của plugin (luật `vani.workflow`) | Thấp nhất |
 
 IPN thanh toán xử lý ngay trong request callback; hàng giữ hết hạn và thanh toán quá hạn do lịch chạy mỗi phút (`vani:inventory:release-expired`, `vani:payment:expire`, `vani:payment:reconcile`), không qua queue. Tách queue riêng cho import/export lớn khi đo được nhu cầu.
 
 Job phải **idempotent**, có `tries`, `backoff`, `timeout`; job tích hợp theo cùng aggregate dùng `WithoutOverlapping`/`ShouldBeUnique`.
 
-## 4. Scheduler (tham khảo)
+## 4. Scheduler
+
+Giờ dưới đây là giờ Việt Nam; code đăng ký theo UTC. Danh sách đầy đủ: `php artisan schedule:list`.
 
 | Tần suất | Lệnh |
 |---|---|
 | Mỗi phút | Giải phóng reservation hết hạn; dispatcher outbox (bổ sung cho worker); kiểm tra thanh toán treo; ghi lượt xem sản phẩm từ cache xuống DB khi bật plugin `vani.product-views` (`vani:product-views:flush`) |
-| 5 phút | Health check connector; đồng bộ trạng thái vận đơn (fallback polling) |
-| Hằng giờ | Kích hoạt/kết thúc khuyến mãi & bảng giá theo lịch; giỏ bỏ quên |
-| Hằng đêm | Xoá ảnh đổi trả của yêu cầu đã đóng quá 90 ngày (`vani:returns:purge-attachments`, 03:45); snapshot tồn đối chiếu; chuyển điểm loyalty pending → available; hết hạn điểm; sitemap; feed sàn/quảng cáo; dọn log: `vani:integration:prune` (04:10, sự kiện/outbox đã gửi/inbox đã xử lý > `integration.retention_months`, mặc định 3), `vani:notification:prune` (04:20, > 6 tháng), `vani:audit:archive` (04:30, nhật ký thao tác > 24 tháng chuyển sang `audit_logs_archive`), `vani:catalog:flush-views --compact` (04:40, lượt xem theo giờ > 30 ngày gộp theo ngày). Nhật ký nghiệp vụ (`order_events`, `shipment_events`, `return_events`, `customer_consent_events`) không xoá |
-| Hằng tháng | Xét hạng thành viên |
+| 5 phút | Phát hiện giỏ bỏ quên (`vani:cart:detect-abandoned`); khoản hoàn đang chờ cổng (`vani:payment:refunds`); xả dần plugin bị tắt (`vani:plugin:finish-draining`); hoá đơn điện tử chờ xuất (`vani:einvoice:process`). Sức khoẻ plugin: 15 phút (`vani:plugin:health`) |
+| Hằng giờ | Hoàn tất đơn đã giao và hết hạn đổi trả (`vani:orders:complete-delivered`); đối soát đơn ↔ event feed (`vani:integration:reconcile-orders`); dọn khoá idempotency và cache `durable`. Khuyến mãi, bảng giá theo lịch không cần tác vụ: kiểm thời gian lúc tính giá |
+| Hằng đêm | Xoá ảnh đổi trả của yêu cầu đã đóng quá 90 ngày (`vani:returns:purge-attachments`, 03:45); kiểm sổ tồn (`vani:inventory:verify`, 03:30) và sổ thanh toán (`vani:payment:verify`, 04:00); dọn giỏ cũ (`vani:cart:prune`, 03:30); hết hạn điểm và xét hạng thành viên (`vani:loyalty:expire` 03:30, `vani:loyalty:tiers` 03:40 — plugin `vani.loyalty`); đồng bộ giá niêm yết (`vani:pricing:sync-list-prices`, 03:10); backup (`backup:clean` 01:30, `backup:run` 02:00); dọn log: `vani:integration:prune` (04:10, sự kiện/outbox đã gửi/inbox đã xử lý > `integration.retention_months`, mặc định 3), `vani:notification:prune` (04:20, > 6 tháng), `vani:audit:archive` (04:30, nhật ký thao tác > 24 tháng chuyển sang `audit_logs_archive`), `vani:product-views:flush --compact` (04:40, plugin `vani.product-views`: lượt xem theo giờ > 30 ngày gộp theo ngày). Nhật ký nghiệp vụ (`order_events`, `shipment_events`, `return_events`, `customer_consent_events`) không xoá |
 
 ### 4.1 Bảng lớn: read replica và partition (db-refactor G3)
 

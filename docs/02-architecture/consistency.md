@@ -4,18 +4,18 @@
 
 ## 1. Transaction boundary
 
-- **Một Application Command = tối đa một DB transaction.** Transaction mở ở Application layer, không mở trong Controller, Domain hay Listener.
+- **Một use case = tối đa một DB transaction.** Transaction mở ở Application layer, không mở trong Controller, Domain hay Listener.
 - Trong transaction **không** gọi HTTP, không gửi mail, không đẩy queue trực tiếp. Việc giao tiếp đối tác được gửi qua **outbox**. Domain event dispatch sau commit; listener Integration mới ghi event feed/outbox trong transaction riêng, nên không nguyên tử với transaction nghiệp vụ.
 - Transaction chạm nhiều context chỉ được phép khi context **sở hữu luồng** điều phối qua **Contract đồng bộ** của context kia và tất cả nằm cùng DB. Context bị chạm tới chỉ qua contract của nó (chuyển trạng thái `OrderTransitions`, giữ/nhả hàng `InventoryReservation`, ghi lượt dùng `PromotionEngine`) — không ai ghi trực tiếp bảng của context khác (R11). Bảng dưới ghi **chủ sở hữu** từng transaction.
 
-| Command | Chủ sở hữu | Phạm vi transaction | Ghi chú |
+| Use case | Chủ sở hữu | Phạm vi transaction | Ghi chú |
 |---|---|---|---|
 | `PlaceOrder` | Checkout | Cart (khoá) + Inventory reserve + Ordering create + Payment intent + Promotion usage | Transaction duy nhất **ghi dữ liệu mới vào nhiều context** trong một transaction. `OrderPlaced` dispatch sau commit; listener Integration ghi event feed/outbox trong transaction riêng. |
-| `ConfirmPayment` (IPN) | Payment | Payment + `OrderTransitions` + Inventory retain reservation | Idempotent theo mã giao dịch cổng; retain xoá hạn tự nhả hàng sau khi thu/ủy quyền thành công (hàng đã tự nhả → giữ lại; hết hàng → huỷ đơn, hoàn tiền), còn commit diễn ra khi mọi vận đơn rời kho |
-| `CancelOrder` | Ordering | Ordering + Inventory release | Domain event dispatch sau commit; Integration ghi event feed/outbox ở transaction riêng. Hoàn tiền qua event, bất đồng bộ. |
-| `CreateShipment` | Fulfillment | Fulfillment + `OrderTransitions` | Tạo vận đơn ở hãng thực hiện **sau commit** bằng job |
-| `AdjustStock` | Inventory | Inventory (stock level + movement) | |
-| `ApplyInboundInventory` | Inventory | Inventory | Kiểm tra `version` để chặn bản cũ |
+| `PaymentSettlement::processCallback` (IPN) | Payment | Payment + `OrderTransitions` + Inventory retain reservation | Idempotent theo mã giao dịch cổng; retain xoá hạn tự nhả hàng sau khi thu/ủy quyền thành công (hàng đã tự nhả → giữ lại; hết hàng → huỷ đơn, hoàn tiền), còn commit diễn ra khi mọi vận đơn rời kho |
+| `OrderCommands::cancel` | Ordering | Ordering | `OrderCancelled` dispatch sau commit: Checkout nhả hàng giữ + hoàn lượt mã (`UndoCancelledOrder`), Payment tất toán, Fulfillment huỷ vận đơn; Integration ghi event feed/outbox ở transaction riêng. |
+| `FulfillmentService::createForOrder` | Fulfillment | Fulfillment + `OrderTransitions` | Tạo vận đơn ở hãng thực hiện **sau commit** bằng job |
+| `StockAdjustmentService::adjust`/`count` | Inventory | Inventory (stock level + movement) | |
+| `InventorySync::syncOnHand` | Inventory | Inventory | Kiểm tra `version` để chặn bản cũ |
 
 ## 2. Domain event
 

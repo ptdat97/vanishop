@@ -25,11 +25,16 @@ Vòng đời plugin, registry implementation theo tag, hook có khai báo, phầ
 | `AdminScreen` | interface | giữa module |
 | `DashboardWidget` | interface | tag `vani.admin.dashboard.widgets`, plugin |
 | `Extensions` | interface | plugin |
+| `Flows` | interface | giữa module |
 | `PluginDirectory` | interface | giữa module |
 | `PluginHealthCheck` | interface | tag `vani.health.checks`, plugin |
 | `PluginViews` | interface | giữa module |
 | `ReportProvider` | interface | tag `vani.admin.reports`, plugin |
 | `Requirement` | enum | plugin |
+| `RichTextEditor` | interface | tag `vani.admin.rich_text.editors`, plugin |
+| `SettingActions` | interface | giữa module |
+| `SettingPermissions` | class | giữa module |
+| `StorefrontToasts` | interface | giữa module |
 
 ---
 

@@ -16,7 +16,7 @@
 >
 > **Dễ cấu hình — đợt 1 (2026-11-05, Core 0.3.83):** `vani:install` tạo "Kho chính" (`KHO-CHINH`, giao online, VaniShop quản lý tồn) khi chưa có kho (`vani:inventory:ensure-location`; trang tồn có nút tạo khi thiếu, cảnh báo khi không kho nào giao online). Admin → Tồn kho: mọi sản phẩm (tìm theo tên/mã/SKU, lọc hết hàng / sắp hết theo số bán được online, 50 SKU/trang), gõ số tồn thẳng vào ô và lưu nhiều ô một lần (movement `sync` như kiểm kê, lý do mặc định "Cập nhật tồn"; ô có tồn đổi sau khi mở trang bị bỏ qua — so `expected`); cộng/trừ và tồn an toàn ở nút "⋯". Nhập CSV (`sku`, `on_hand`, `location` tuỳ chọn; dấu `,` hoặc `;`; ≤ 5000 dòng) có trang xem trước, áp dụng một lần trong 30 phút, cùng kiểm tra xung đột; xuất CSV (UTF-8 BOM, mở bằng Excel, nhập lại được). Form sản phẩm có nút "Tồn kho" → lưới lọc theo sản phẩm. **0.3.84:** lưới gom theo sản phẩm (20 sản phẩm/trang), lọc màu/size; chọn nhiều (SKU, cả sản phẩm, cả trang, mọi kết quả lọc) để sửa hàng loạt tại một kho — đặt số tồn, cộng/trừ (bắt buộc lý do), hết hàng, tồn an toàn; mỗi SKU một biến động, SKU trừ quá tồn bị bỏ qua và báo lại; Enter chuyển ô. Đợt 2 (form kho, cấu hình trong Admin, tồn an toàn theo kho): xem [đánh giá](../20-roadmap/reference-parity-refactor.md) §6b.
 >
-> **Chưa có:** import Excel (.xlsx — CSV đã có), counter Redis cho flash sale, scope `location` trong RBAC, đối soát thanh toán với cổng (Phase 3 còn).
+> **Chưa có:** import Excel (.xlsx — CSV đã có), counter Redis cho flash sale. Quyền nhân viên luôn toàn cửa hàng, không giới hạn theo kho (Owner, 0.5.55).
 
 ## 1. Nguyên tắc
 
@@ -117,8 +117,8 @@ public function reserve(ReservationRequest $req): Reservation   // gọi trong t
 
 - Mức cô lập `READ COMMITTED` + `FOR UPDATE` trên đúng các dòng cần dùng. **Đã cấu hình** ở connection `mysql` (`DB_ISOLATION_LEVEL`, mặc định `READ COMMITTED`): concurrency test cho thấy `REPEATABLE READ` mặc định của MySQL sinh deadlock 1213 do gap lock.
 - **Hiện thực** (`ReservationService`): gộp số lượng theo variant → khoá `stock_levels` theo `(location_id, variant_id)` tăng dần (tạo dòng thiếu trước khi khoá) → **sau khi đã giữ khoá tồn** mới kiểm tra `reservation_key` đã có reservation `active` chưa (đọc thường, không `FOR UPDATE` — khoá dòng không tồn tại chính là nguồn gap lock) → phân bổ theo priority location giảm dần, tách sang location kế tiếp khi thiếu → ghi `stock_movements` + `stock_reservations` → event sau commit. Transaction thử lại tối đa 3 lần.
-- **Flash sale**: counter Redis `DECRBY` chặn trước; hết counter thì trả hết hàng ngay, không vào DB. Counter được nạp lại từ ATS DB định kỳ; DB luôn là nguồn đúng cuối cùng.
-- Job `ReleaseExpiredReservations` chạy mỗi phút, idempotent (chỉ xử lý `active` + `expires_at < now`).
+- **Flash sale** (*Planned*, chưa có code): counter Redis `DECRBY` chặn trước; hết counter thì trả hết hàng ngay, không vào DB. Hiện chỉ dùng khoá dòng MySQL; DB luôn là nguồn đúng cuối cùng.
+- Lệnh `vani:inventory:release-expired` chạy mỗi phút, idempotent (chỉ xử lý `active` + `expires_at < now`).
 
 ## 5. Tình huống cần xử lý
 
@@ -144,8 +144,8 @@ public function reserve(ReservationRequest $req): Reservation   // gọi trong t
 | Cơ chế | Khi nào |
 |---|---|
 | Delta `PUT /api/integration/v1/inventory/levels` (số tuyệt đối + `version`) | Mỗi biến động |
-| Snapshot `POST /api/integration/v1/inventory/snapshots` | Hằng đêm → reconciliation |
-| Connector pull (`ErpConnector::pullStock`) | Khi ERP không tự đẩy |
+| Snapshot: lệnh `vani:warehouse:reconcile` (plugin `vani.warehouse`, §6); endpoint Integration API: *Designed* | Hằng đêm → reconciliation |
+| Connector pull (`ErpConnector`: *Designed*, ERP đang đóng băng) | Khi ERP không tự đẩy |
 
 Chi tiết: [integration-platform](../11-integration/integration-platform.md), [erp-integration](../11-integration/erp-integration.md). Việc ghi của client không phải authority của location sẽ bị từ chối (`403 not_data_owner`).
 
@@ -170,5 +170,5 @@ Tra tồn tại cửa hàng, BOPIS, ship-from-store, endless aisle là plugin: [
 - Unit: `StockLevel::reserve/release/commit`, công thức ATS, `InventoryStrategy` không tăng được ATS.
 - Concurrency (MySQL thật, `tests/Concurrency`, group `concurrency`): **đã có** — 12 tiến trình giữ SKU tồn = 5 → đúng 5 thành công, 7 `StockUnavailable`; đơn nhiều SKU đảo thứ tự không deadlock.
 - Feature: hết hạn reservation; huỷ đơn; sync bản cũ bị bỏ qua; client không phải authority bị 403.
-- Chuyển kho: vòng đời `pending → shipped → received`, huỷ trước/sau khi gửi, nhận thiếu, chặn gửi vượt tồn và sai thứ tự trạng thái, audit (`StockTransferTest`, `StockTransferAdminTest`); bất biến tồn chạy `vani:inventory:verify` sau mỗi bước (`tests/Feature/Invariants/StockTransferInvariantsTest`).
+- Chuyển kho: vòng đời `pending → shipped → received`, huỷ trước/sau khi gửi, nhận thiếu, chặn gửi vượt tồn và sai thứ tự trạng thái, audit (`TransferTest`, `TransferAdminTest` trong `custom/plugin/Warehouse/Tests`); bất biến tồn chạy `vani:inventory:verify` sau mỗi bước (`tests/Feature/Invariants/StockTransferInvariantsTest`).
 - Reconciliation (`ReconciliationTest`, `tests/Feature/Invariants/ReconciliationInvariantsTest`): verify lưu phiên + dòng; `--repair-reserved` ghi line `repaired` + movement `reconcile`; tồn sửa ngoài sổ ghi line mở; nguồn ngoài áp `applied` (movement `sync`, `v<version>`) khi `stock_authority = source`; `--dry-run`/location VaniShop-managed chỉ ghi không áp; snapshot cũ hơn `sync_version` và dòng không tra được bị bỏ qua; Admin đối soát cần `inventory.view`.

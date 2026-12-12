@@ -94,7 +94,7 @@ $this->onFilter('vani.integration.order_payload',
 Cú pháp ngắn ([ADR-031](../19-adr/ADR-031-short-hook-syntax-auto-points.md)) — gọi được ở mọi nơi, vẫn đi qua HookManager:
 
 ```php
-$data = vani_filter('vani.catalog.product.view_data', $data, $product);   // Core
+$detail = vani_filter('vani.service.catalog.product_detail', $detail, $slug, $locale);   // Core
 vani_action('vani.order.after_create', $order);
 
 // Trong plugin (vd. boot()): listener tự gắn với plugin theo vị trí file → tắt plugin là tắt listener
@@ -184,7 +184,7 @@ Extension point public được đánh version theo **SemVer của API cho plugi
 
 ## 6. Kiểm thử
 
-- **Contract test suite** do Core cung cấp: mỗi contract có một bộ test trừu tượng (ví dụ `PaymentGatewayContractTests`) mà plugin implement phải chạy và pass ([testing §6](../17-testing/testing.md)).
+- **Contract test suite** do Core cung cấp: mỗi contract có một bộ test trừu tượng (ví dụ `Modules\Payment\Testing\PaymentGatewayContract`) mà plugin implement phải chạy và pass ([testing §6](../17-testing/testing.md)).
 - Test hook: plugin giả lập trong `modules/Extension/Tests/Fixtures` (`FixturePlugins`) đăng ký filter/action và kiểm tra Core gọi đúng thời điểm, đúng kiểu.
 - Arch test: plugin không dùng namespace internal của Core.
 - Mỗi extension point public có implementation tham chiếu + contract test (rule R26).

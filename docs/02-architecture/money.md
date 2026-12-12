@@ -39,7 +39,7 @@ final readonly class Money
 ```
 
 - Tỷ lệ phần trăm biểu diễn bằng **basis points** (số nguyên), không dùng float.
-- Eloquent cast `MoneyCast` đọc/ghi cặp `(x_amount, currency_code)`.
+- Model lưu số nguyên `x_amount` + `currency_code`; Application dựng `Money::of(...)` khi đọc (không có Eloquent cast riêng).
 - API trả về: `{ "amount": 159000, "currency": "VND", "formatted": "159.000 ₫" }`.
 
 ## 3. Làm tròn

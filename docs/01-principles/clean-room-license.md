@@ -1,6 +1,6 @@
 # Clean-room & License
 
-> Trạng thái: **Implemented** (quy trình; mã nguồn BeikeShop đã xoá khỏi máy phát triển) · kiểm tra tự động trong CI: **Designed**.
+> Trạng thái: **Implemented** (quy trình; mã nguồn BeikeShop đã xoá khỏi máy phát triển) · kiểm tra tự động trong CI: **Implemented** (`scripts/ci/clean-room-check.sh`, bước "Clean-room check").
 
 > Tài liệu này là **bắt buộc** với mọi thành viên, kể cả khi dùng AI agent sinh code. Đây là hướng dẫn kỹ thuật–quy trình, **không phải tư vấn pháp lý**; trước khi phát hành thương mại, Owner nên nhờ luật sư sở hữu trí tuệ rà soát.
 

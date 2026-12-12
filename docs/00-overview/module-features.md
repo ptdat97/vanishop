@@ -1,19 +1,20 @@
 # Tính năng theo module
 
-> Trạng thái: **Implemented** — tài liệu mô tả code, đối chiếu tại commit `2307c52f` (2026-12-02), Core `0.5.134`. Liệt kê **tính năng người dùng thấy được** của 18 module trong `modules/`: màn hình Admin, trang/endpoint storefront, lệnh Artisan, job theo lịch và phản ứng với event của module khác. Contract, bảng sở hữu và bất biến nằm ở `modules/<Tên>/README.md`; nghiệp vụ chi tiết ở tài liệu domain được dẫn link trong từng mục. Mức hoàn thiện tổng hợp: [status](status.md).
+> Trạng thái: **Implemented** — tài liệu mô tả code, đối chiếu ngày 2026-12-12, Core `0.5.241`. Liệt kê **tính năng người dùng thấy được** của 18 module trong `modules/`: màn hình Admin, trang/endpoint storefront, lệnh Artisan, job theo lịch và phản ứng với event của module khác. Contract, bảng sở hữu và bất biến nằm ở `modules/<Tên>/README.md`; nghiệp vụ chi tiết ở tài liệu domain được dẫn link trong từng mục. Mức hoàn thiện tổng hợp: [status](status.md).
 
 ## Cách đọc và đếm lại
 
 | Số liệu | Giá trị | Lệnh đếm lại |
 |---|---|---|
 | Module Core | 18 | `ls modules` hoặc `config/modules.php` |
-| Route (không tính vendor, gồm route plugin đang bật) | 515 | `php artisan route:list --except-vendor --json` |
-| Route thuộc module Core | 435 | nhóm theo namespace `Modules\<Tên>\` của `action` |
-| Job theo lịch | 30 (gồm backup, Horizon, metrics) | `php artisan schedule:list` |
-| Plugin trong `custom/plugin/` | 32 (môi trường dev lúc rà soát: 16 bật, 16 chỉ discovered) | `php artisan vani:plugin:list` |
+| Route (không tính vendor, gồm route của 38 plugin đang bật) | 577 | `php artisan route:list --except-vendor --json` |
+| Route thuộc module Core | 442 | nhóm theo namespace `Modules\<Tên>\` của `action` |
+| Job theo lịch | 34 (gồm backup, metrics, 7 job của plugin) | `php artisan schedule:list` |
+| Plugin trong `custom/plugin/` | 38 | `php artisan vani:plugin:list` |
 
 - "Admin" = trang Inertia dưới `/{đường dẫn Admin}` (mặc định `admin`, đổi được — [ADR-020](../19-adr/ADR-020-admin-path-no-2fa.md)). Đường dẫn ghi tương đối, bỏ tiền tố `admin/`.
 - "Storefront" = cặp trang Blade SSR tiếng Việt + endpoint `/api/storefront/v1` dùng chung use-case ([ADR-044](../19-adr/ADR-044-storefront-api-first.md)). Route storefront do module **Storefront** khai báo, nghiệp vụ nằm ở module được ghi trong cột.
+- Giờ chạy lịch trong bảng là UTC như trong code (giờ Việt Nam = +7).
 - Tính năng của plugin (CMS, wishlist, combo, lookbook, kho nhiều nơi…) **không** nằm ở đây — xem [plugin-catalog](../05-plugin/plugin-catalog.md).
 
 ## Bản đồ nhanh
@@ -23,21 +24,21 @@
 | 0 | Shared | Tiền, idempotency, số thứ tự, page cache | — | — | [money](../02-architecture/money.md) |
 | 0 | Tenancy | Cửa hàng, pháp nhân, cấu hình namespace | (qua Extension → Cài đặt) | `GET /store` | [ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md) |
 | 0 | Identity | Nhân viên, vai trò, đăng nhập Admin, audit | 29 route | — | [security](../15-security/security.md) |
-| 0 | Extension | Plugin, hook, cài đặt, báo cáo, widget | 21 route | — | [extension-model](../04-extension/extension-model.md) |
+| 0 | Extension | Plugin, hook, cài đặt, báo cáo, widget | 22 route | — | [extension-model](../04-extension/extension-model.md) |
 | 1 | Catalog | Sản phẩm, biến thể, danh mục, bộ sưu tập, media | 81 route | sản phẩm, danh mục, thương hiệu, tìm kiếm | [catalog-pricing](../03-domains/catalog-pricing.md) |
 | 1 | Pricing | Bảng giá, giá hàng loạt, hạn mức giá | 23 route | giá thành viên | [catalog-pricing](../03-domains/catalog-pricing.md) |
 | 1 | Inventory | Tồn kho, giữ hàng, phiếu nhập, kiểm kê | 29 route | tồn bán được trên PDP | [inventory](../08-inventory/inventory.md) |
 | 1 | Promotion | Khuyến mãi, mã giảm giá, chiến dịch | 17 route | áp mã vào giỏ | [promotion](../03-domains/promotion.md) |
 | 1 | Cart | Giỏ theo token, gộp giỏ, giỏ bỏ quên | — | giỏ hàng | [cart-checkout](../03-domains/cart-checkout.md) |
 | 1 | Checkout | Báo giá, đặt hàng idempotent, đơn thay thế, tạo đơn hộ | 5 route | thanh toán | [cart-checkout](../03-domains/cart-checkout.md) |
-| 1 | Customer | Tài khoản, địa chỉ, consent, nhóm, gộp/ẩn danh | 10 route | 25 endpoint `auth`/`me` + trang tài khoản | [customer](../03-domains/customer.md) |
+| 1 | Customer | Tài khoản, địa chỉ, consent, nhóm, gộp/ẩn danh | 10 route | 26 endpoint `auth`/`me` + trang tài khoản | [customer](../03-domains/customer.md) |
 | 1 | Ordering | Đơn hàng, máy trạng thái, xác nhận, huỷ, in phiếu | 18 route | xem/huỷ/tra cứu đơn | [order](../09-order/order.md) |
 | 1 | Payment | Khoản thanh toán, callback cổng, hoàn tiền, đối soát | 10 route | thanh toán lại, trạng thái | [payment](../10-payment/payment.md) |
 | 1 | Fulfillment | Vận đơn, đẩy lên hãng, webhook, đối soát COD | 16 route | webhook hãng | [fulfillment](../09-order/fulfillment.md) |
 | 1 | Returns | Đổi/trả, duyệt, nhận hàng, hoàn tiền, đổi hàng | 16 route | gửi/huỷ yêu cầu, ảnh | [order §7](../09-order/order.md#7-returns-rma) |
 | 1 | Notification | Mẫu tin, gửi bất đồng bộ, nhật ký, email thử | 6 route | — | [notification](../03-domains/notification.md) |
 | 1 | Integration | Outbox/inbox, event feed, webhook, API v1 (đóng băng) | 3 route | 5 endpoint `/api/integration/v1` | [integration-platform](../11-integration/integration-platform.md) |
-| 1 | Storefront | Trang SSR, theme, menu, Builder trang chủ, SEO, page cache | 15 route | 102 route (SSR + API) | [storefront](../14-storefront/storefront.md) |
+| 1 | Storefront | Trang SSR, theme, menu, Builder trang chủ, SEO, page cache | 15 route | 107 route (SSR + API) | [storefront](../14-storefront/storefront.md) |
 
 ## Vòng 0 — Microkernel
 
@@ -49,7 +50,7 @@
 | Idempotency | `IdempotencyStore` lưu response theo key; cùng key khác body → xung đột. Dùng cho đặt hàng, gửi đổi/trả |
 | Page cache | Gắn tag theo trang, tăng version tag theo lô (`BatchedPageCacheInvalidator`) |
 | Điểm mở rộng trung lập thị trường | `PhoneNumberPolicy`, `AddressDirectory`, `AlertChannel` (plugin `vani.phone-vn`, `vani.provinces-vn` lấp chỗ) |
-| Lệnh / lịch | `vani:idempotency:prune` (mỗi giờ), `vani:page-cache:invalidate` (mỗi phút) |
+| Lệnh / lịch | `vani:idempotency:prune`, `vani:cache:prune-durable` (mỗi giờ), `vani:page-cache:invalidate` (mỗi phút) |
 
 ### Tenancy
 
@@ -75,7 +76,7 @@
 |---|---|---|
 | Quản lý plugin | Danh sách, chi tiết, cài/bật/tắt/nâng cấp/gỡ, thao tác hàng loạt, trang cài đặt plugin (secret mã hoá), icon | `plugins`, `plugins/{plugin}/install|enable|disable|upgrade|uninstall|settings`, `plugins/bulk` |
 | CLI plugin | Cài, bật, tắt, gỡ, nâng cấp, seed, cache manifest, chẩn đoán, liệt kê hook, kiểm tra sức khoẻ | `vani:plugin:*`, `vani:flows`, `vani:install` |
-| Cài đặt | "Cài đặt hệ thống" theo nhóm, xoá cache (cấu hình plugin ở trang plugin `plugins/{plugin}/settings`) | `settings`, `settings/{group}`, `settings/cache/clear` |
+| Cài đặt | "Cài đặt hệ thống" theo nhóm (nơi duy nhất đặt cấu hình kinh doanh, vận hành), khoá storefront ngoài, xoá cache (cấu hình plugin ở trang plugin `plugins/{plugin}/settings`) | `settings`, `settings/system/{group}`, `settings/{group}`, `settings/cache/clear`, `settings/storefront-keys/{id}` |
 | Báo cáo | Khung báo cáo do plugin cung cấp (`ReportProvider`), xem + xuất file | `reports`, `reports/{key}`, `reports/{key}/export` |
 | Mở rộng Admin | Nút hành động/công cụ của plugin trên tài nguyên Core, widget dashboard, menu Admin, trang tài khoản khách của plugin | `extensions/{resource}/actions|tools/{plugin}/{key}` |
 | An toàn | Circuit breaker khi plugin lỗi, plugin không tương thích `requires.*` không được nạp, xả dần plugin bị tắt | `vani:plugin:health` (15 phút), `vani:plugin:finish-draining` (5 phút) |
@@ -251,7 +252,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | API cho storefront | Cặp endpoint cho mọi tính năng trên, dữ liệu trang chủ, menu, địa giới (tỉnh/phường), hồ sơ cửa hàng | `GET /pages/home`, `/menus/{location}`, `/address/provinces(/{province}/wards)`, `/store` |
 | Theme | Chọn/cấu hình theme | Admin `storefront/theme-settings` |
 | Menu | Sửa nháp, xuất bản, bỏ nháp, khôi phục phiên bản, chọn liên kết theo loại | Admin `storefront/menus*` |
-| Builder trang chủ | Khối Hero, lưới sản phẩm, lưới thương hiệu, văn bản; nháp/xuất bản/khôi phục; khối của plugin | Admin `storefront/builder/home*` |
+| Builder trang chủ | Khối lưới sản phẩm, lưới thương hiệu của Core; banner, văn bản và các khối khác của plugin (`vani.storefront-extras`…); nháp/xuất bản/khôi phục | Admin `storefront/builder/home*` |
 | SEO | Sitemap theo trang, robots, alternate, chia sẻ | `sitemap.xml`, `sitemap/{page}.xml`, `robots.txt` |
 | Page cache | Cache trang theo tag, xoá thủ công, liệt kê tag | Admin `storefront/page-cache/clear`, `vani:page-cache:tags` |
 | Khác | Xem trước chế độ bảo trì, phiên khách (`_vani/phien`) | Admin `storefront/maintenance-preview` |
@@ -275,14 +276,6 @@ Chỉ liệt kê listener đăng ký trong `*ServiceProvider.php` của Core (l�
 | `CustomerMerged` / `CustomerAnonymized` (Customer) | Promotion → gộp lượt mã · Returns → xoá ảnh đính kèm |
 | `SettingChanged` (Tenancy) | Catalog → khai báo media trong cài đặt · Storefront → xoá page cache |
 
-## Phát hiện khi rà soát
+## Giới hạn hiện tại
 
-Các chỗ tài liệu không khớp code tại `2307c52f`; **đã sửa 2026-12-03** (G3, [go-live-sme](../20-roadmap/go-live-sme.md)):
-
-| Tài liệu | Từng ghi | Code — đã sửa theo |
-|---|---|---|
-| [status.md](status.md) dòng "Route Admin" | `/inventory/locations`, `/inventory/transfers` là route Core | Thuộc plugin `vani.warehouse` (đang tắt); Core không có hai route này |
-| [status.md](status.md), [plugin-catalog](../05-plugin/plugin-catalog.md) | "31 plugin"; snapshot Core `0.5.119` | 32 plugin (thêm `vani.recently-viewed`); ghi chú cập nhật Core `0.5.134` ở đầu status.md, giữ nguyên snapshot cũ |
-| [order.md](../09-order/order.md) dòng Trạng thái và §7 | Đường dẫn Admin `/{admin}/orders/{brand}/orders`, `/{admin}/returns/{brand}/returns` | `admin/orders/orders`, `admin/returns/returns` — brand workspace đã bỏ theo [ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md) |
-
-Thiếu so với tài liệu thiết kế, đã ghi ở [status](status.md) và vẫn đúng: chưa có `/me/returns` cho khách đăng nhập, store credit, nhãn trả hàng của hãng, order group, Admin API v1.
+Thiếu so với tài liệu thiết kế, đã ghi ở [status](status.md): chưa có `/me/returns` cho khách đăng nhập, store credit, nhãn trả hàng của hãng, Admin API v1.

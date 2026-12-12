@@ -21,8 +21,11 @@ Không có bảng.
 | Contract | Loại | Ghi chú |
 |---|---|---|
 | `Checkout` | interface | giữa module |
+| `CheckoutFieldPolicy` | class | giữa module |
+| `CheckoutFields` | interface | giữa module |
 | `CheckoutRejected` | class | giữa module |
 | `CheckoutValidator` | interface | tag `vani.checkout.validators`, plugin |
+| `FeeProvider` | interface | tag `vani.checkout.fees`, plugin (experimental) |
 | `ReplacementOrders` | interface | giữa module |
 | `ReplacementUnavailable` | class | giữa module |
 | `ShippingRateProvider` | interface | tag `vani.checkout.shipping_providers`, plugin |
