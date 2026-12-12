@@ -6,6 +6,16 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.238 — 2026-12-12 · Extension API 1.103.0
+
+Gỡ loại khuyến mãi `percent_off`: tính giống hệt `percent_off_product` nên Admin có hai lựa chọn trùng. Migration chuyển khuyến mãi đã lưu; cấu hình (`basis_points`, `max_amount`) không đổi.
+
+`AppliedPromotion::$recheckConfig` có giá trị với mọi khuyến mãi tiền hàng (trước chỉ với `ContextualPromotionAction` và `OrderPromotionAction`): khách bớt hàng thì `PromotionEngine::recheck` tính theo khuyến mãi lúc đặt, không theo bản Admin sửa sau đó.
+
+- Phá vỡ: `ManagedPromotion` với action `percent_off` bị từ chối.
+
+**Plugin cần cập nhật:** plugin tạo khuyến mãi bằng `percent_off` đổi sang `percent_off_product`. `vani.coupon-code` đã cập nhật trong đợt (0.1.16).
+
 ## 0.5.237 — 2026-12-12 · Extension API 1.102.0
 
 Theme `vani-base`: component mới `<x-theme::quantity>` và lớp `vani-quantity`, `vani-quantity-button`, `vani-quantity-input` — trang sản phẩm có nút − / + như trang giỏ; giỏ mini dùng chung lớp. Bộ chọn biến thể: chữ của giá trị dạng nút (S / M / L) nằm giữa ô; bỏ `[data-option-status-name]` (chữ trạng thái ẩn trong từng giá trị) — trạng thái nằm ở `data-option-status` của `<label>` và dòng `[data-variant-status]`. Id nút trang giỏ đổi `qty-less-<id>` / `qty-more-<id>` → `qty-<id>-less` / `qty-<id>-more`. Storefront API không đổi.

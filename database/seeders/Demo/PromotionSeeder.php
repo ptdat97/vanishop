@@ -17,7 +17,7 @@ final class PromotionSeeder extends Seeder
     public function run(PromotionService $promotions): void
     {
         foreach ([
-            ['CHAO10', 'Chào bạn mới — giảm 10%', 'percent_off', ['basis_points' => 1000]],
+            ['CHAO10', 'Chào bạn mới — giảm 10%', 'percent_off_product', ['basis_points' => 1000]],
             ['GIAM50K', 'Giảm 50.000 ₫', 'amount_off', ['amount' => 50_000]],
         ] as [$code, $name, $action, $config]) {
             if (Promotion::query()->where('name', $name)->exists()) {

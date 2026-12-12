@@ -64,9 +64,9 @@ const columns = [
 ];
 
 function describe(type: string, label: string | null, config: Record<string, unknown>): string {
-    if (type === 'percent_off' || type === 'percent_off_product' || type === 'percent_off_order') {
+    if (type === 'percent_off_product' || type === 'percent_off_order') {
         const discount = t('promotion::admin.promotions_index.basis_points_off', { basis_points: Number(config.basis_points ?? 0) / 100 });
-        return type !== 'percent_off' && label ? `${label} · ${discount}` : discount;
+        return label ? `${label} · ${discount}` : discount;
     }
     if (type === 'amount_off' || type === 'amount_off_product' || type === 'amount_off_order') {
         const discount = t('promotion::admin.promotions_index.amount_off', { amount: money(Number(config.amount ?? 0)) });

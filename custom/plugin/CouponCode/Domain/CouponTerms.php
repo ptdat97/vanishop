@@ -30,7 +30,7 @@ final class CouponTerms
     public static function actionType(Coupon $coupon): string
     {
         return match ($coupon->discount_type) {
-            'percent' => 'percent_off',
+            'percent' => 'percent_off_product',
             self::SHIPPING => 'free_shipping',
             default => 'amount_off',
         };

@@ -23,7 +23,7 @@ beforeEach(function () {
     C::autoConfirmCod();
     ['s' => $this->s] = C::store(); // base S 300.000
     P::priceList(['code' => 'sale-he', 'type' => 'sale', 'priority' => 10], [$this->s->id => [240_000, 300_000]]);
-    C::promotion(['name' => 'Giảm 10% toàn shop', 'action_type' => 'percent_off', 'action_config' => ['basis_points' => 1000], 'priority' => 10]);
+    C::promotion(['name' => 'Giảm 10% toàn shop', 'action_type' => 'percent_off_product', 'action_config' => ['basis_points' => 1000], 'priority' => 10]);
     C::promotion(['name' => 'Mã giảm 20k', 'action_type' => 'amount_off', 'action_config' => ['amount' => 20_000], 'priority' => 0], ['GIAM20' => null]);
     $this->place = function (): Order {
         $created = $this->postJson('/api/storefront/v1/carts')->assertCreated();

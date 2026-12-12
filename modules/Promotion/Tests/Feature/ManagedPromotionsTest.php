@@ -69,8 +69,8 @@ it('action theo ngữ cảnh nhận số lượng dòng cả khi đánh giá l�
 });
 
 it('plugin đồng bộ, cập nhật và gỡ khuyến mãi theo khoá; Admin chỉ xem', function () {
-    $id = $this->managed->sync('vani.test', 'k1', new ManagedPromotion('Combo A', true, 'percent_off', ['basis_points' => 1000], startsAt: now()->getTimestamp()));
-    expect($this->managed->sync('vani.test', 'k1', new ManagedPromotion('Combo A mới', false, 'percent_off', ['basis_points' => 1500])))->toBe($id)
+    $id = $this->managed->sync('vani.test', 'k1', new ManagedPromotion('Combo A', true, 'percent_off_product', ['basis_points' => 1000], startsAt: now()->getTimestamp()));
+    expect($this->managed->sync('vani.test', 'k1', new ManagedPromotion('Combo A mới', false, 'percent_off_product', ['basis_points' => 1500])))->toBe($id)
         ->and(Promotion::query()->findOrFail($id)->only(['name', 'status', 'managed_by', 'managed_key']))
         ->toBe(['name' => 'Combo A mới', 'status' => 'inactive', 'managed_by' => 'vani.test', 'managed_key' => 'k1'])
         ->and($this->managed->ids('vani.test'))->toBe(['k1' => $id])
@@ -88,10 +88,10 @@ it('plugin đồng bộ, cập nhật và gỡ khuyến mãi theo khoá; Admin c
     $this->managed->remove('vani.test', 'k1');
     expect(Promotion::query()->findOrFail($id)->status)->toBe('inactive');
     expect($this->managed->ids('vani.test'))->toBe([]);
-    $replacement = $this->managed->sync('vani.test', 'k1', new ManagedPromotion('Combo mới', true, 'percent_off', ['basis_points' => 700]));
+    $replacement = $this->managed->sync('vani.test', 'k1', new ManagedPromotion('Combo mới', true, 'percent_off_product', ['basis_points' => 700]));
     expect($replacement)->not->toBe($id);
     $this->assertDatabaseHas('promotion_usages', ['promotion_id' => $id, 'order_id' => 1]);
-    $other = $this->managed->sync('vani.test', 'k3', new ManagedPromotion('Combo B', true, 'percent_off', ['basis_points' => 500]));
+    $other = $this->managed->sync('vani.test', 'k3', new ManagedPromotion('Combo B', true, 'percent_off_product', ['basis_points' => 500]));
     $this->managed->remove('vani.test', 'k3');
     expect(Promotion::query()->whereKey($other)->exists())->toBeFalse();
 });

@@ -126,7 +126,7 @@ flowchart TD
 | `OtpSender` | ≥ 1 | `email` (`log` chỉ dev) | Core (trung lập) | `modules/Customer/Application/OtpSenders` |
 | `PricingStrategy`, `InventoryStrategy`, `SourcingStrategy` | đúng 1 | `price_list_priority`, `standard`, `reserved_locations` | Core (định nghĩa bất biến; plugin chỉ được thu hẹp) | `modules/*/Application` |
 | `ReturnPolicy` | đúng 1 | `days_window` | Core (trung lập) | `modules/Returns/Application` |
-| `PromotionAction` | — | `percent_off`, `amount_off` | Core (primitive) | `modules/Promotion/Application/Actions` |
+| `PromotionAction` | — | `percent_off_product`, `percent_off_order`, `amount_off_product`, `amount_off_order`, `amount_off` | Core (primitive) | `modules/Promotion/Application/Actions` |
 | `TotalsCalculator`, `CheckoutValidator` | — | subtotal/promotion/shipping/tax/guard, `core` | Core (engine + bất biến) | `modules/Checkout/Application` |
 
 ## 4. Plugin hệ thống

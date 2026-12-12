@@ -17,7 +17,7 @@ Theo [ADR-029](../19-adr/ADR-029-commerce-microkernel.md), Core chỉ giữ mặ
 | Số điện thoại | `international` (chỉ nhận số dạng `+…`) | `vani.phone-vn` (0912…, 84…, +84…, số bàn 02…) |
 | Khối trang chủ | `product_grid`, `brand_grid` | `vani.storefront-extras` (banner `hero`, văn bản `rich_text` và các khối nội dung — 0.5.184) |
 | Phân bổ kho | `reserved_locations` | |
-| Khuyến mãi | Engine + action `percent_off`/`amount_off` + voucher. **Không có rule điều kiện** trong Core — rule đến từ plugin (`vani.promotion-rules`) | |
+| Khuyến mãi | Engine + action `percent_off_*`/`amount_off*` + voucher. **Không có rule điều kiện** trong Core — rule đến từ plugin (`vani.promotion-rules`) | |
 | Đổi trả | `days_window` | |
 | Thông báo | Email (`mail`) | |
 | Đăng nhập | Email + mật khẩu (xác minh email, quên mật khẩu); OTP theo SĐT là plugin `vani.phone-otp-login` |

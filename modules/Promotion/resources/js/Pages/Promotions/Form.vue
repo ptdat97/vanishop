@@ -120,7 +120,7 @@ function collectRules(): boolean {
     return true;
 }
 
-const percentageAction = computed(() => ['percent_off', 'percent_off_product', 'percent_off_order'].includes(form.action_type));
+const percentageAction = computed(() => ['percent_off_product', 'percent_off_order'].includes(form.action_type));
 const amountAction = computed(() => ['amount_off', 'amount_off_product', 'amount_off_order'].includes(form.action_type));
 const actionConfig = ref<Record<string, string>>(props.promotion ? {
     [props.promotion.action_type]: JSON.stringify({ ...props.promotion.action_config }, null, 2),

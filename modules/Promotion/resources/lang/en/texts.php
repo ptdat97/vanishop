@@ -17,7 +17,6 @@ return [
         'price_list' => 'price list',
     ],
     'percent_off_action' => [
-        'decrease' => 'Decrease by %',
         'discount_percentage_must_between_0' => 'The discount percentage must be between 0.01% and 100%.',
         'max_amount_positive' => 'The maximum discount must be an amount greater than 0.',
     ],

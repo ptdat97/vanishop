@@ -8,7 +8,8 @@ use Modules\Shared\Contracts\PluginApi;
 use Modules\Shared\Domain\Money\Money;
 
 /**
- * Extension point (tag `vani.promotion.actions`): cách tính giảm giá. Core có `percent_off`, `amount_off`.
+ * Extension point (tag `vani.promotion.actions`): cách tính giảm giá. Core có `percent_off_product`, `percent_off_order`,
+ * `amount_off_product`, `amount_off_order`, `amount_off`.
  */
 #[PluginApi]
 interface PromotionAction

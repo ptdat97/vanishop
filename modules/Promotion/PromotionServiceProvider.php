@@ -15,7 +15,6 @@ use Modules\Pricing\Contracts\Data\DiscountCap;
 use Modules\Promotion\Application\Actions\AmountOffAction;
 use Modules\Promotion\Application\Actions\AmountOffOrderAction;
 use Modules\Promotion\Application\Actions\AmountOffProductAction;
-use Modules\Promotion\Application\Actions\PercentOffAction;
 use Modules\Promotion\Application\Actions\PercentOffOrderAction;
 use Modules\Promotion\Application\Actions\PercentOffProductAction;
 use Modules\Promotion\Application\CampaignService;
@@ -55,7 +54,7 @@ final class PromotionServiceProvider extends ModuleServiceProvider
         $this->app->make(Extensions::class)->tag([
             PercentOffOrderAction::class, AmountOffOrderAction::class,
             PercentOffProductAction::class, AmountOffProductAction::class,
-            PercentOffAction::class, AmountOffAction::class,
+            AmountOffAction::class,
         ], PromotionRegistry::ACTIONS_TAG);
         $this->app->make(Extensions::class)->kindContract('promotion', PromotionRule::TAG);
         $this->app->bind(PromotionEngine::class, fn (Application $app): PromotionEvaluator => new PromotionEvaluator(

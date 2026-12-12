@@ -54,7 +54,7 @@ beforeEach(function () {
 function promotionPayload(array $overrides = []): array
 {
     return array_replace(['name' => 'Giảm 15%', 'status' => 'active', 'priority' => 0, 'stacking' => 'combinable', 'requires_voucher' => true,
-        'action_type' => 'percent_off', 'action_config' => ['basis_points' => 1500], 'usage_limit' => null, 'budget_amount' => null], $overrides);
+        'action_type' => 'percent_off_product', 'action_config' => ['basis_points' => 1500], 'usage_limit' => null, 'budget_amount' => null], $overrides);
 }
 
 it('tạo, sửa khuyến mãi với optimistic lock và audit', function () {
@@ -64,7 +64,7 @@ it('tạo, sửa khuyến mãi với optimistic lock và audit', function () {
     $this->get("{$this->base}/{$promotion->id}/edit")->assertInertia(fn (Assert $page) => $page->component('Promotion::Promotions/Form')
         ->where('promotion.action_config.basis_points', 1500)
         ->where('actions', fn (mixed $actions): bool => $actions->pluck('type')->all() === [
-            'percent_off_order', 'amount_off_order', 'percent_off_product', 'amount_off_product', 'percent_off', 'amount_off',
+            'percent_off_order', 'amount_off_order', 'percent_off_product', 'amount_off_product', 'amount_off',
         ]));
 
     $this->put("{$this->base}/{$promotion->id}", promotionPayload(['action_type' => 'amount_off', 'action_config' => ['amount' => 50_000], 'lock_version' => 0]))->assertSessionHasNoErrors();
@@ -157,4 +157,14 @@ it('danh sách khuyến mãi phân trang 30/50/100 dòng và tìm theo tên ho�
     $this->get("{$this->base}?page=2&q=".rawurlencode('đợt'))->assertInertia(fn (Assert $page) => $page->has('promotions', 1)
         ->where('filters.q', 'đợt')->where('pagination.total', 31)->where('promotions.0.name', 'Giảm đợt 1'));
     $this->get("{$this->base}?q=vip20")->assertInertia(fn (Assert $page) => $page->has('promotions', 1)->where('promotions.0.id', $vip->id));
+});
+
+it('migration chuyển khuyến mãi percent_off đã lưu sang percent_off_product, giữ cấu hình và loại khác', function () {
+    $old = Promotion::query()->create(promotionPayload(['action_type' => 'percent_off', 'action_config' => ['basis_points' => 1500, 'max_amount' => 50_000]]));
+    $other = Promotion::query()->create(promotionPayload(['action_type' => 'amount_off', 'action_config' => ['amount' => 1_000]]));
+
+    (require base_path('modules/Promotion/Persistence/Database/migrations/2026_12_12_000100_replace_percent_off_with_percent_off_product.php'))->up();
+
+    expect($old->fresh()->only(['action_type', 'action_config']))->toEqual(['action_type' => 'percent_off_product', 'action_config' => ['basis_points' => 1500, 'max_amount' => 50_000]])
+        ->and($other->fresh()->action_type)->toBe('amount_off');
 });

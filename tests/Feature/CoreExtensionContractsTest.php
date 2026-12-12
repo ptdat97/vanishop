@@ -37,7 +37,7 @@ use Modules\Pricing\Application\PriceListPriorityStrategy;
 use Modules\Pricing\Contracts\Data\PricingContext;
 use Modules\Pricing\Testing\PricingStrategyContract;
 use Modules\Promotion\Application\Actions\AmountOffAction;
-use Modules\Promotion\Application\Actions\PercentOffAction;
+use Modules\Promotion\Application\Actions\PercentOffProductAction;
 use Modules\Promotion\Testing\PromotionActionContract;
 use Modules\Returns\Application\DaysWindowPolicy;
 use Modules\Returns\Application\ReturnedVariants;
@@ -58,7 +58,7 @@ require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.
 TaxCalculatorContract::define('core none', fn () => app(NoTax::class));
 TotalsCalculatorContract::define('core subtotal', fn () => app(SubtotalCalculator::class), plugin: false);
 TotalsCalculatorContract::define('core guard', fn () => app(GuardCalculator::class), plugin: false);
-PromotionActionContract::define('core percent_off', fn () => new PercentOffAction, ['basis_points' => 1000], ['basis_points' => -5]);
+PromotionActionContract::define('core percent_off_product', fn () => new PercentOffProductAction, ['basis_points' => 1000], ['basis_points' => -5]);
 PromotionActionContract::define('core amount_off', fn () => new AmountOffAction, ['amount' => 50_000], ['amount' => 'abc']);
 ReturnPolicyContract::define('core days_window', fn () => app(DaysWindowPolicy::class));
 InventoryStrategyContract::define('core standard', fn () => app(StandardInventoryStrategy::class));

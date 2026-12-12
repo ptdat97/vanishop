@@ -161,7 +161,7 @@ Mỗi plugin mới: đặc tả trong `docs/05-plugin/specs/` trước khi code,
 |---|---|---|
 | Bất biến | Reservation/ATS, `BackorderService` + `IncomingStock` (ADR-047), `PriceQuotaService` (kiểm tra trong transaction checkout), `PromotionClawback`, `OrderTransitions`, totals pipeline, idempotency, outbox | 1 |
 | Khung | `CampaignService` (dùng bởi `vani.pricing-campaign`), `ReconciliationLedger`, `OrderRiskService`, `CustomerNotes`, `SocialLogin`, `PhoneOtpLogin`, `ReturnPickup`, `MemberPrices`, `LinkRegistry`, Builder, Menus, SEO | 2 |
-| Mặc định trung lập | `NoTax`, `international`, `manual`, `mail`, `email` OTP, `days_window`, `reserved_locations`, action `percent_off`/`amount_off` | 3 |
+| Mặc định trung lập | `NoTax`, `international`, `manual`, `mail`, `email` OTP, `days_window`, `reserved_locations`, action `percent_off_*`/`amount_off*` | 3 |
 | Vận hành cốt lõi | Import/export sản phẩm, tồn, bảng giá; kiểm kê; phân khúc khách (Pricing chọn bảng giá thành viên); chế độ bảo trì | 1–2 |
 
 ## 6. Đề xuất đã bỏ
@@ -212,9 +212,9 @@ Số đo P1, trung vị 15 lượt `PromotionEngine::evaluate` trên SQLite củ
 | 300 đã kết thúc | 10,0 ms | 1,0 ms |
 | 300 đã kết thúc + 300 cần mã, request chỉ đọc | 17,3 ms | 1,0 ms |
 
-### 8.3 Chờ Owner quyết
+### 8.3 Owner quyết 2026-12-12 (Core `0.5.238`, extension API `1.103.0`)
 
-| # | Vấn đề | Đề xuất |
+| # | Vấn đề | Quyết định |
 |---|---|---|
-| Q1 | **Sửa khuyến mãi làm đổi số tiền thu hồi của đơn đã đặt.** Khách bớt hàng → `recheck` dùng cấu hình **hiện tại** với action không theo ngữ cảnh (`percent_off`, `percent_off_product`, `amount_off`, action plugin chỉ implement `PromotionAction`). Đã tái hiện: đặt lúc giảm 10% (10.000đ), Admin sửa còn 2% → kiểm tra lại ra 2.000đ, phần hàng giữ lại bị thu hồi oan tới 8.000đ. Action theo đơn và theo ngữ cảnh không bị, vì đã lưu `promotion_usages.recheck_config` lúc đặt | Lưu `recheck_config` cho mọi khuyến mãi tiền hàng. Đơn đã đặt trước khi sửa giữ cách cũ |
-| Q2 | `percent_off` và `percent_off_product` tính giống hệt nhau nhưng hiện thành hai lựa chọn trong form Admin | Ẩn `percent_off` khi tạo mới, khuyến mãi đã lưu vẫn chạy và sửa được. Không gỡ mã loại: `vani.coupon-code` và dữ liệu đã lưu đang dùng |
+| Q1 ✅ | Admin sửa khuyến mãi làm đổi số tiền thu hồi của đơn đã đặt: khách bớt hàng thì `recheck` dùng cấu hình hiện tại. Đơn 500.000đ giảm 10%, sau đó Admin sửa mức giảm và điều kiện: khách bớt một món phải trả 300.000đ thay vì 270.000đ | Tính theo lúc đặt: lưu `promotion_usages.recheck_config` cho mọi khuyến mãi tiền hàng. Đơn đặt trước đó dùng cấu hình hiện tại |
+| Q2 ✅ | `percent_off` và `percent_off_product` tính giống hệt nhau | Gỡ hẳn `percent_off`; migration chuyển khuyến mãi đã lưu sang `percent_off_product`, `vani.coupon-code` 0.1.16 dùng loại mới |

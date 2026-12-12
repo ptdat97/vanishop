@@ -96,7 +96,7 @@ Ba class trong `modules/Promotion/Application`, sau contract `PromotionEngine`:
 | `buy_x_get_y` | Sản phẩm / giỏ | Plugin chọn các đơn vị Y rẻ nhất có thể nhận sau khi dành đủ đơn vị X |
 | `free_shipping` | Giao hàng | Plugin giảm hết phí của phương thức đủ điều kiện đã được chọn |
 
-Với giảm theo sản phẩm, dùng các rule `in_products` hoặc `in_collections` của plugin để giới hạn dòng nhận ưu đãi. Với giảm trên đơn, các rule quyết định đơn có đủ điều kiện. Engine phân bổ giảm trên toàn bộ tiền hàng và dồn phần vượt giá sàn của một dòng sang các dòng còn đủ dư địa. Hai mã `amount_off` và `percent_off` tiếp tục dùng cách tính trước đây cho khuyến mãi đã lưu.
+Với giảm theo sản phẩm, dùng các rule `in_products` hoặc `in_collections` của plugin để giới hạn dòng nhận ưu đãi. Với giảm trên đơn, các rule quyết định đơn có đủ điều kiện. Engine phân bổ giảm trên toàn bộ tiền hàng và dồn phần vượt giá sàn của một dòng sang các dòng còn đủ dư địa. `amount_off` chia một khoản `amount` cho các dòng đủ điều kiện (`vani.coupon-code` dùng).
 
 Phí giao được báo sau khi tính giảm tiền hàng, nên ưu đãi tiền hàng có thứ tự trước ưu đãi giao hàng. Trong mỗi bước dùng priority như thường lệ. Độc quyền chỉ chặn trong cùng loại (§4): ưu đãi tiền hàng độc quyền không chặn ưu đãi phí giao, ưu đãi phí giao độc quyền chỉ xét với ưu đãi phí giao khác. Mức giảm phí giao dùng chung quy trình kiểm voucher, giới hạn lượt và ngân sách. Có thể gắn voucher phí giao vào giỏ trước khi chọn phương thức hoặc nhập địa chỉ. Checkout kiểm tra lại theo cước thực tế. Đơn lưu phí giao sau giảm và một dòng điều chỉnh có `meta.target = shipping`. Huỷ một phần giữ phí giao đã chốt. Huỷ toàn đơn hoàn lượt và ngân sách.
 
@@ -115,7 +115,7 @@ Campaign gói **khuyến mãi + bảng giá sale/thành viên** chạy chung m�
 
 - **Lượt mỗi khách.** Báo giá checkout của khách vãng lai tra SĐT để kiểm lượt đã dùng. Vượt giới hạn trả `customer_limit`. Khi đặt đơn, `recordUsage` tăng bộ đếm có điều kiện trong transaction để xử lý hai đơn đồng thời. Huỷ đơn hoàn lượt. Gộp hồ sơ chuyển voucher riêng và cộng bộ đếm của hai hồ sơ.
 - **Mã riêng:** `vouchers.customer_id` — chỉ khách đó dùng được; khách khác/chưa đăng nhập nhận `not_owner`. Contract `Vouchers` cho plugin phát mã (mã chào mừng, ví voucher). Admin hiện cột "Khách" (id; tên do plugin hiện).
-- **Giảm tối đa:** `percent_off.max_amount` kẹp tổng giảm của khuyến mãi, chia lại theo tỷ trọng dòng.
+- **Giảm tối đa:** `percent_off_product.max_amount` kẹp tổng giảm của khuyến mãi, chia lại theo tỷ trọng dòng.
 - **Trần theo giá gốc:** `PromotionLine::$compareAt` (giá gạch khi dòng có giá từ bảng giá sale/thành viên hoặc giá gốc nhập tay). Trần của dòng = `max_bp × giá gốc × số lượng`, trừ phần đã giảm bằng giá (giá gốc − giá bán) — flash sale −50% thì không giảm thêm khi trần 50%. Dòng không có giá gạch: như cũ.
 - **Giải thích:** rule implement `ExplainsIneligibility` trả `Ineligibility` (câu, số tiền thiếu); voucher bị từ chối vì rule đó mang `hint`/`shortfall`. Storefront trả `message` = gợi ý hoặc câu theo lý do.
 - **Xem trước mã:** `Checkout\Contracts\VoucherPreview::forCart()` chạy totals pipeline cho từng mã (tối đa 50), cùng khuyến mãi tự động; dùng cho ví voucher của `vani.coupon-code`.
@@ -134,7 +134,7 @@ Rule tham chiếu: [InBrandsRule](../../custom/plugin/PromotionRules/Domain/Rule
 
 ### 6.1 Rule "thuộc brand"
 
-Rule `in_brands` (plugin `vani.promotion-rules`, Implemented) nhận danh sách slug thương hiệu, trả `Eligibility` gồm các dòng thuộc thương hiệu được chọn. Ví dụ "giảm 20% toàn bộ Urbanx" = promotion tự động + rule `in_brands` + action `percent_off`. Không cần phạm vi brand trong Core.
+Rule `in_brands` (plugin `vani.promotion-rules`, Implemented) nhận danh sách slug thương hiệu, trả `Eligibility` gồm các dòng thuộc thương hiệu được chọn. Ví dụ "giảm 20% toàn bộ Urbanx" = promotion tự động + rule `in_brands` + action `percent_off_product`. Không cần phạm vi brand trong Core.
 
 ## 7. Kiểm thử
 

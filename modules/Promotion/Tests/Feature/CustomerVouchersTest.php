@@ -101,7 +101,7 @@ it('Vouchers: sinh mã riêng có hạn cho khách, đọc theo khách; xoá mã
 
 it('ManagedPromotions: khuyến mãi cần mã + lượt mỗi khách; usage() trả lượt và tổng giảm theo khoá của plugin', function () {
     $managed = app(ManagedPromotions::class);
-    $id = $managed->sync('vani.coupon-code', '12', new ManagedPromotion('Mã 10%', true, 'percent_off', ['basis_points' => 1000],
+    $id = $managed->sync('vani.coupon-code', '12', new ManagedPromotion('Mã 10%', true, 'percent_off_product', ['basis_points' => 1000],
         requiresVoucher: true, usageLimitPerCustomer: 2));
     app(Vouchers::class)->create($id, 'GIAM10');
 

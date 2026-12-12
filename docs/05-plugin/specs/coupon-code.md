@@ -12,7 +12,7 @@ Ngoài phạm vi: mã giảm **phí vận chuyển** (cần action nhắm phí g
 
 | Tính năng cũ | Giữ / đổi |
 |---|---|
-| Mã: giảm trực tiếp / theo %, giảm tối đa, đơn tối thiểu, tổng lượt, lượt mỗi khách, bắt đầu/kết thúc, bật/tắt | Giữ; tính bằng Core (`percent_off` + `max_amount`, `amount_off`, rule `min_order_subtotal`, `usage_limit`, `usage_limit_per_customer`) |
+| Mã: giảm trực tiếp / theo %, giảm tối đa, đơn tối thiểu, tổng lượt, lượt mỗi khách, bắt đầu/kết thúc, bật/tắt | Giữ; tính bằng Core (`percent_off_product` + `max_amount`, `amount_off`, rule `min_order_subtotal`, `usage_limit`, `usage_limit_per_customer`) |
 | Phạm vi: sản phẩm, danh mục, thương hiệu, nhóm khách (kể cả "khách chưa đăng nhập"); loại trừ hàng đang giảm giá | Giữ; rule `in_products`, `in_categories`, `in_brands`, `in_collections`, `in_customer_groups`, `exclude_on_sale` của `vani.promotion-rules`. "Khách chưa đăng nhập" = không chọn nhóm |
 | Mã giảm phí vận chuyển (phí tối thiểu, phương thức, khu vực, dùng kèm mã sản phẩm) | **Bỏ** khỏi plugin này (ngoài phạm vi §1) |
 | Mã mẫu + phát mã riêng cho khách (một lượt, hạn riêng) | Giữ; mã riêng là voucher gán khách của Core (`Vouchers::issue`) |
@@ -52,7 +52,7 @@ Ngoài phạm vi: mã giảm **phí vận chuyển** (cần action nhắm phí g
 | A1 | `promotions.usage_limit_per_customer`; đếm theo (khuyến mãi, khách) bằng UPDATE có điều kiện trong `recordUsage`, hoàn trong `revertUsage`; lý do từ chối `customer_limit` |
 | A2 | `vouchers.customer_id`; lý do `not_owner`; contract `Vouchers` (`issue`, `forCustomer`, `revoke`) |
 | A3 | `ManagedPromotion::$requiresVoucher`, `$usageLimitPerCustomer`; `ManagedPromotions::usage(owner)` |
-| A4 | `percent_off.max_amount` (phân bổ theo tỷ lệ dòng) |
+| A4 | `percent_off_product.max_amount` (phân bổ theo tỷ lệ dòng) |
 | A5 | `PromotionLine::$compareAt`, `$priceListCode`; trần giảm tính theo giá niêm yết |
 | A6 | `VoucherPreview::forCart(CartKey, codes)` |
 | A7 | `ExplainsIneligibility` cho rule (số tiền/số lượng còn thiếu) |
