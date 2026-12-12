@@ -71,6 +71,9 @@ return [
             // Backup (spatie/laravel-backup): snapshot nhất quán InnoDB, KHÔNG LOCK TABLES — không chặn ghi đơn khi dump.
             'dump' => ['use_single_transaction', 'dump_binary_path' => env('DB_DUMP_BINARY_PATH', '')],
             'options' => extension_loaded('pdo_mysql') ? array_filter([
+                // Ghép tham số ở client: mỗi truy vấn một vòng đi–về tới MySQL thay vì hai (prepare + execute). Escape theo
+                // `charset` của kết nối; số nguyên vẫn trả về kiểu int.
+                PDO::ATTR_EMULATE_PREPARES => true,
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
                 // db-refactor §4.1: chỉ mục FULLTEXT ngram của products.search_text không dùng stopword (danh sách mặc định có
                 // "an", "la", "in"… là bigram của từ tiếng Việt). Thiết lập được chụp khi chỉ mục được dựng — cả khi InnoDB
@@ -96,6 +99,7 @@ return [
             'engine' => null,
             'isolation_level' => env('DB_ISOLATION_LEVEL', 'READ COMMITTED'),
             'options' => extension_loaded('pdo_mysql') ? array_filter([
+                PDO::ATTR_EMULATE_PREPARES => true, // như `mysql`
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
                 Mysql::ATTR_INIT_COMMAND => 'SET SESSION innodb_ft_enable_stopword = OFF',
             ]) : [],

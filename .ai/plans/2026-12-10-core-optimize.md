@@ -1,7 +1,7 @@
 # Rà soát và tối ưu Core thương mại
 
 - Ngày: 2026-12-10 · Yêu cầu: "rà soát lại dự án vanishop/ tiến hành improve, optimize lần lượt từng phần, tập trung từ core ecommerce trước"
-- Trạng thái: Xong (đợt 1, 2, 3 — storefront, 4 — admin)
+- Trạng thái: Xong (đợt 1–6; đợt 7 — render storefront khi không cache, 2026-12-12)
 
 ## Phân tích
 
@@ -99,6 +99,36 @@ sách), lưới dưới màn hình lazy; script dạng module. Không có view/J
 | 28 | Menu tài khoản (`AccountMenuDropdown.vue`) tải Vue + floating-ui **59,8 kB gz** ngay khi mở trang tài khoản, kể cả desktop. Owner chọn viết lại không dùng Vue: nút + danh sách render sẵn ở Blade, JS thuần trong `header.js` (mở/đóng, bấm ra ngoài, Escape trả focus), kiểu dropdown điện thoại trong CSS theme. Trang tài khoản: **−59,8 kB gz** JS; `app.js` giữ 14,4 kB gz; chưa có JS thì danh sách vẫn hiện (trước: chỉ hiện sau khi Vue mount) | ✅ `tests/Browser/AccountMenuTest.php` (xanh trên bản Vue cũ và bản mới; ảnh chụp điện thoại giống nhau) |
 | 29 | Island biến thể PDP (Vue, 49,1 kB gz) | ✅ đã tải khi khách chạm bộ chọn (pointerdown/focus/keydown), không ở lúc mở trang |
 | 30 | `app.js` gộp cart/checkout/session/listing (14,4 kB gz mọi trang) | ⏸ không tách: tiết kiệm ~3 kB gz đổi lấy request thêm |
+
+## Đợt 7 — Render storefront khi không cache
+
+Đo `VANI_PAGE_CACHE=off`, MySQL thật, mọi plugin bật, app khởi tạo mới mỗi lượt (opcache bật), trung vị 20–40 lượt; HTML
+từng trang trước/sau so byte giống hệt (trừ token CSRF). Thời gian xử lý request, không tính boot.
+
+| Trang | Trước | Sau | Truy vấn |
+|---|---|---|---|
+| `/` | 86,1 ms | 68,6 ms (−20%) | 53 → 48 |
+| `/danh-muc` | 49,7 ms | 38,1 ms (−23%) | 42 → 33 |
+| `/danh-muc/dam` | 60,3 ms | 50,0 ms (−17%) | 56 → 52 |
+| `/danh-muc/ao?sort=price_asc` | 52,3 ms | 43,7 ms (−16%) | 46 → 43 |
+| `/bo-suu-tap/thu-dong-2026` | 53,8 ms | 44,9 ms (−17%) | 58 → 56 |
+| `/thuong-hieu` | 19,3 ms | 17,9 ms (−7%) | 12 → 12 |
+| `/thuong-hieu/vani-studio` | 69,5 ms | 58,0 ms (−17%) | 45 → 42 |
+| `/tim-kiem?q=dam` | 57,7 ms | 48,0 ms (−17%) | 53 → 50 |
+| `/san-pham/dam-lua-dang-suong-dsc6767` | 50,9 ms | 42,4 ms (−17%) | 57 → 57 |
+| `/san-pham/ao-so-mi-lua-co-duc-dsc6826` | 64,1 ms | 53,0 ms (−17%) | 79 → 79 |
+| `/tai-khoan/dang-nhap` | 21,0 ms | 19,1 ms (−9%) | 11 → 11 |
+| `/tra-cuu-don` | 18,6 ms | 17,0 ms (−9%) | 11 → 11 |
+
+| # | Việc | File | Test | Trạng thái |
+|---|---|---|---|---|
+| 31 | `PDO::ATTR_EMULATE_PREPARES` cho `mysql`, `mysql_report`: một vòng mạng mỗi truy vấn thay vì prepare + execute — áp cho mọi trang, Admin, queue | `config/database.php` | group `concurrency`, `mysql` + cả bộ trên MySQL (so với tắt emulate) | ✅ |
+| 32 | Ảnh đọc qua một nơi (`MediaModels`): gallery thẻ/trang sản phẩm, tra theo id, theo checksum (`resized()`). Trang chủ: truy vấn `media` 11 → 6. Trần 2.000 ảnh để sitemap/queue không giữ cả catalog | `Catalog/Application/Media/{MediaModels,EloquentMediaUrls}`, `StorefrontProductQuery` | `ProductCardSummaryTest` (đỏ trên code cũ) | ✅ |
+| 33 | Trang tất cả danh mục, trang chủ chưa cấu hình, trang 410: sản phẩm gợi ý lấy bằng `forFilters` — không đếm tổng, không tính bộ lọc rồi bỏ | `Storefront/Application/CatalogScreens` | `ListingFiltersTest` (đỏ trên code cũ) | ✅ |
+| 34 | Trang danh sách: loại tuỳ chọn lọc được đọc một lần cho số đếm và cấu hình; loại ô màu không nạp giá trị | `Catalog/Application/{StorefrontCatalog,Search/FacetSettings}` | `ListingFiltersTest` (đỏ trên code cũ) | ✅ |
+| 35 | Dựng URL ảnh: kích thước theo nhóm nhớ trong request, định dạng (plugin `ImageFormat`) tra một lần mỗi `srcset`, thuộc tính model đọc một lần mỗi ảnh. Không nhớ định dạng cả request: bật/tắt plugin giữa chừng sẽ cũ (`MediaWebpPluginTest`) | `Catalog/Application/Media/{ImageCache,ImageSizes}` | test ảnh hiện có | ✅ |
+| 36 | `PageBlocks::render` dựng danh sách loại khối một lần; `StoreLocale::default` không đọc thêm `app.fallback_locale` | `Storefront/Application/PageBlocks`, `Shared/Support/StoreLocale` | test hiện có | ✅ |
+| 37 | Slug danh mục → id mỗi khối một truy vấn (trang chủ 4) | — | — | ⏸ không làm: ~0,2 ms/truy vấn; tra qua cây danh mục làm API danh sách (không có menu) đọc thêm |
 
 ## Kiểm thử
 

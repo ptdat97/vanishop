@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Application\Products\ProductOptions;
 use Modules\Catalog\Persistence\Models\Attribute;
@@ -13,6 +14,7 @@ use Modules\Pricing\Application\PriceListService;
 use Modules\Pricing\Persistence\Models\PriceList;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Tenancy\Contracts\Settings;
+use Tests\Support\QueryLog;
 
 beforeEach(function () {
     $this->lumiere = Brand::factory()->create(['slug' => 'lumiere', 'name' => 'Lumière']);
@@ -177,4 +179,19 @@ it('ẩn giá với khách chưa đăng nhập: không lọc, không sắp xếp
         ->and(array_column($response->json('meta.filters'), 'key'))->not->toContain('price')
         ->and($response->json('meta.facets'))->not->toHaveKey('price');
     $this->get('/tim-kiem')->assertOk()->assertDontSee('data-filter="price"', false)->assertDontSee('<option value="price_asc"', false);
+});
+
+it('trang tất cả danh mục chỉ dựng thẻ gợi ý (không tính bộ lọc); trang danh sách đọc loại tuỳ chọn một lần cho số đếm và cấu hình', function () {
+    $types = fn (): array => array_filter(QueryLog::queries(), fn (string $sql): bool => str_contains($sql, 'from "option_types" where "is_filterable"') && str_starts_with($sql, 'select *'));
+    $facets = fn (): array => array_filter(QueryLog::queries(), fn (string $sql): bool => str_contains($sql, 'fc.facet'));
+    app()->forgetScopedInstances();
+
+    DB::enableQueryLog();
+    $this->get('/danh-muc')->assertOk()->assertSee('Đầm lụa đen')->assertSee('Áo thun Urbanx');
+    expect($facets())->toBe([])->and($types())->toBe([]);
+
+    app()->forgetScopedInstances();
+    DB::flushQueryLog();
+    $this->get('/danh-muc/dam-vay')->assertOk()->assertSee('Đầm lụa đen');
+    expect($facets())->not->toBe([])->and($types())->toHaveCount(1);
 });

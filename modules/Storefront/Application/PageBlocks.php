@@ -228,10 +228,16 @@ final class PageBlocks
      */
     public function resolve(array $blocks): array
     {
-        if ($blocks === []) {
-            return [];
-        }
-        $types = $this->types();
+        return $blocks === [] ? [] : $this->resolveWith($this->types(), $blocks);
+    }
+
+    /**
+     * @param  array<string, StorefrontBlock>  $types
+     * @param  list<array{type: string, config: array<string, mixed>}>  $blocks
+     * @return list<array{type: string, data: array<string, mixed>}>
+     */
+    private function resolveWith(array $types, array $blocks): array
+    {
         $locale = App::getLocale();
         $prepared = [];
         foreach ($blocks as $block) {
@@ -285,9 +291,12 @@ final class PageBlocks
      */
     public function render(array $blocks, array $context = []): array
     {
+        if ($blocks === []) {
+            return [];
+        }
         $types = $this->types();
         $rendered = [];
-        foreach ($this->resolve($blocks) as $block) {
+        foreach ($this->resolveWith($types, $blocks) as $block) {
             try {
                 $html = new HtmlString(view($types[$block['type']]->view(), $block['data'] + $context)->render());
                 $rendered[] = [...$block, 'html' => $html];

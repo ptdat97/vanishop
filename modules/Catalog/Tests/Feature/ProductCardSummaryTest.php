@@ -2,8 +2,11 @@
 
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Contracts\CatalogReader;
+use Modules\Catalog\Contracts\MediaDirectory;
+use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Catalog\Persistence\Models\Media;
 use Modules\Catalog\Persistence\Models\OptionValue;
+use Modules\Catalog\Persistence\Models\Product;
 use Modules\Catalog\Persistence\Models\Variant;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
@@ -76,4 +79,26 @@ it('swatch thẻ sản phẩm theo thứ tự màu của sản phẩm, ảnh c�
     };
     $count([$first['product']]); // lượt đầu đưa cấu hình cửa hàng vào cache — không thuộc phần đo
     expect($count([$first['product'], $second['product']]))->toBe($count([$first['product']]));
+});
+
+it('ảnh của thẻ dùng lại trong request: lấy lại theo id hay theo URL không tra bảng media lần nữa; ảnh đổi thì đọc lại', function () {
+    ['product' => $productId] = cardProduct(2);
+    $media = cardMedia('cover');
+    $media->forceFill(['width' => 2000, 'height' => 3000])->save();
+    T::seed(fn () => Product::query()->findOrFail($productId)->commonImages()->create(['media_id' => $media->id, 'role' => 'gallery', 'position' => 1]));
+    app()->forgetScopedInstances();
+
+    DB::enableQueryLog();
+    DB::flushQueryLog();
+    $card = app(CatalogReader::class)->productsByIds([$productId], 'vi', now()->getTimestamp())[0];
+    app(MediaUrls::class)->resized(['cover' => $card['image_url']], []);
+    $found = app(MediaDirectory::class)->find([$media->id]);
+    $mediaQueries = array_filter(QueryLog::queries(), fn (string $sql): bool => str_contains($sql, 'from "media"'));
+
+    expect($card['image_url'])->toContain($media->checksum)
+        ->and($found[$media->id]->width)->toBe(2000)
+        ->and($mediaQueries)->toHaveCount(1);
+
+    $media->forceFill(['width' => 1000, 'height' => 1500])->save();
+    expect(app(MediaDirectory::class)->find([$media->id])[$media->id]->width)->toBe(1000);
 });

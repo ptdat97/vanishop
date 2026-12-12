@@ -78,9 +78,13 @@ final readonly class CatalogScreens
         ];
     }
 
-    /** @return list<array<string, mixed>> */
+    /**
+     * Chỉ cần thẻ sản phẩm: tìm id rồi dựng thẻ, không đếm tổng và không tính bộ lọc như `listing()`.
+     *
+     * @return list<array<string, mixed>>
+     */
     private function suggested(string $locale, int $now, ?string $categorySlug = null): array
     {
-        return $this->products->listing(new ProductFilters(now: $now, categorySlug: $categorySlug, perPage: self::SUGGESTED), $locale, $now)['items'];
+        return $this->products->forFilters(new ProductFilters(now: $now, categorySlug: $categorySlug, perPage: self::SUGGESTED), $locale);
     }
 }

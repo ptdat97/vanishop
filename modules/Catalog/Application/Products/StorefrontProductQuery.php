@@ -23,7 +23,6 @@ use Modules\Catalog\Domain\VariantStatus;
 use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Persistence\Models\Category;
 use Modules\Catalog\Persistence\Models\LinkType;
-use Modules\Catalog\Persistence\Models\Media;
 use Modules\Catalog\Persistence\Models\Mediable;
 use Modules\Catalog\Persistence\Models\OptionType;
 use Modules\Catalog\Persistence\Models\OptionValue;
@@ -168,17 +167,7 @@ final class StorefrontProductQuery
     /** Nạp chung ảnh sản phẩm và SKU để PhotoSwipe và các block dùng lại model trong request. */
     private function loadDetailGallery(Product $product): void
     {
-        $gallery = $product->commonImages->concat($product->variants->flatMap(fn (Variant $variant) => $variant->gallery));
-        $media = $this->mediaModels->get($gallery->pluck('media_id')->all());
-        $posterIds = array_values(array_filter(array_map(fn (Media $item): ?int => $item->poster_media_id, $media)));
-        $posters = $this->mediaModels->get($posterIds);
-
-        foreach ($media as $item) {
-            $item->setRelation('poster', $posters[$item->poster_media_id ?? 0] ?? null);
-        }
-        foreach ($gallery as $attachment) {
-            $attachment->setRelation('media', $media[$attachment->media_id] ?? null);
-        }
+        $this->mediaModels->attach($product->commonImages->concat($product->variants->flatMap(fn (Variant $variant) => $variant->gallery)));
     }
 
     /**
@@ -294,14 +283,14 @@ final class StorefrontProductQuery
      */
     private static function summaryRelations(): array
     {
-        return ['translations', 'options', 'optionValues', 'commonImages.media',
-            // Giá trị tuỳ chọn của SKU gắn sau (withReferences), dùng chung model giá trị — không eager load nhiều-nhiều.
-            'variants' => fn (\Illuminate\Contracts\Database\Eloquent\Builder $query) => $query->where('status', 'active')->with(['gallery.media.poster'])];
+        return ['translations', 'options', 'optionValues', 'commonImages',
+            // Giá trị tuỳ chọn của SKU và ảnh của gallery gắn sau (withReferences), dùng chung model đã nạp trong request.
+            'variants' => fn (\Illuminate\Contracts\Database\Eloquent\Builder $query) => $query->where('status', 'active')->with(['gallery'])];
     }
 
     /**
-     * Gắn `brand`, `options.type` và `optionValues.value` (kèm bản dịch) từ bộ nhớ của request (chỉ tra id chưa có): trang
-     * chủ nhiều khối sản phẩm không tra lại cùng thương hiệu, loại và giá trị tuỳ chọn.
+     * Gắn `brand`, `options.type`, `optionValues.value` (kèm bản dịch) và ảnh của gallery từ bộ nhớ của request (chỉ tra id
+     * chưa có): trang chủ nhiều khối sản phẩm không tra lại cùng thương hiệu, loại, giá trị tuỳ chọn và ảnh.
      *
      * @param  EloquentCollection<int, Product>  $products
      * @return EloquentCollection<int, Product>
@@ -331,7 +320,9 @@ final class StorefrontProductQuery
         foreach ($rows as $row) {
             $row->setRelation('value', $this->optionValues[(int) $row->option_value_id] ?? null);
         }
-        $this->attachVariantValues($products->flatMap(fn (Product $product) => $product->variants));
+        $variants = $products->flatMap(fn (Product $product) => $product->variants);
+        $this->attachVariantValues($variants);
+        $this->mediaModels->attach($products->flatMap(fn (Product $product) => $product->commonImages)->concat($variants->flatMap(fn (Variant $variant) => $variant->gallery)));
 
         return $products;
     }

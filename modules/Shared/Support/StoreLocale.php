@@ -12,7 +12,7 @@ final class StoreLocale
 {
     public static function default(): string
     {
-        return (string) config('vanishop.locale.default', config('app.fallback_locale'));
+        return (string) (config('vanishop.locale.default') ?? config('app.fallback_locale'));
     }
 
     /**

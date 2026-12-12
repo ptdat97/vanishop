@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Catalog\Application\Media;
 
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Contracts\Data\ImageSize;
@@ -42,6 +43,9 @@ final class ImageSizes
 
     /** @var array{widths: list<int>, productWidths: ?list<int>, ratio: ?array{int, int}, custom: list<CustomSize>, named: array<string, ImageSize>, variants: array<string, ImageSize>}|null */
     private ?array $memo = null;
+
+    /** @var array<string, list<ImageSize>> "ngôn ngữ|nhóm" → kích thước (nhãn theo ngôn ngữ); mỗi URL ảnh trên trang đều hỏi */
+    private array $responsive = [];
 
     public function __construct(
         private readonly Settings $settings,
@@ -89,6 +93,12 @@ final class ImageSizes
      * @return list<ImageSize>
      */
     public function responsive(?string $group = null): array
+    {
+        return $this->responsive[App::getLocale().'|'.$group] ??= $this->responsiveSizes($group);
+    }
+
+    /** @return list<ImageSize> */
+    private function responsiveSizes(?string $group): array
     {
         $product = $group === self::PRODUCT;
         $widths = $product ? ($this->productWidthOverrides() ?? $this->widths()) : $this->widths();
@@ -218,6 +228,7 @@ final class ImageSizes
             }
         });
         $this->memo = null;
+        $this->responsive = [];
     }
 
     public function ratioCode(): string

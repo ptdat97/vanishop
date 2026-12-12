@@ -77,7 +77,8 @@ final class ImageCache
         if ($variants === []) {
             return '';
         }
-        $sources = array_map(fn (ImageSize $size): string => $this->cachedUrl($media, $size, $group === ImageSizes::PRODUCT)." {$size->width}w", $variants);
+        $extension = $this->extensionFor($media);
+        $sources = array_map(fn (ImageSize $size): string => $this->cachedUrl($media, $size, $group === ImageSizes::PRODUCT, $extension)." {$size->width}w", $variants);
         $original = $this->originalDimensions($media);
         if ($original !== null && ($group !== ImageSizes::PRODUCT || $this->sizes->productRatio() === null)) {
             $sources[] = $this->original($media)." {$original[0]}w";
@@ -97,6 +98,7 @@ final class ImageCache
         }
 
         $variants = [];
+        $extension = null;
         foreach ($presets as $name) {
             $size = $this->sizes->named($name);
             if ($size === null || ! $this->allows($media, $size)) {
@@ -106,7 +108,8 @@ final class ImageCache
             $scale = min(1, $size->width / $media->width, ($size->height ?? $media->height) / $media->height);
             $width = $size->crop ? $size->width : max(1, (int) round($media->width * $scale));
             $height = $size->crop && $size->height !== null ? $size->height : max(1, (int) round($media->height * $scale));
-            $variants[$width] = ['url' => $this->cachedUrl($media, $size, false).'?resized=1', 'width' => $width, 'height' => $height];
+            $extension ??= $this->extensionFor($media);
+            $variants[$width] = ['url' => $this->cachedUrl($media, $size, false, $extension).'?resized=1', 'width' => $width, 'height' => $height];
         }
         if ($variants === []) {
             return null;
@@ -180,7 +183,13 @@ final class ImageCache
      */
     public function variantsFor(Media $media, ?string $group = null): array
     {
-        return array_values(array_filter($this->sizes->responsive($group), fn (ImageSize $size): bool => $this->allows($media, $size)));
+        // Đọc thuộc tính model một lần cho mọi kích thước: trang danh sách gọi hàm này vài lần cho mỗi ảnh.
+        [$width, $height] = [$media->width, $media->height];
+        if ($width === null || $height === null || ! isset(self::SOURCES[$media->mime_type])) {
+            return [];
+        }
+
+        return array_values(array_filter($this->sizes->responsive($group), fn (ImageSize $size): bool => self::fits($width, $height, $size)));
     }
 
     /**
@@ -189,14 +198,17 @@ final class ImageCache
      */
     public function allows(Media $media, ImageSize $size): bool
     {
-        if ($media->width === null || $media->height === null || ! isset(self::SOURCES[$media->mime_type])) {
-            return false;
-        }
+        return $media->width !== null && $media->height !== null && isset(self::SOURCES[$media->mime_type])
+            && self::fits($media->width, $media->height, $size);
+    }
+
+    private static function fits(int $width, int $height, ImageSize $size): bool
+    {
         if ($size->crop && $size->height !== null) {
-            return $size->width <= min($media->width, (int) floor($media->height * $size->width / $size->height));
+            return $size->width <= min($width, (int) floor($height * $size->width / $size->height));
         }
 
-        return $size->width < $media->width || ($size->height !== null && $size->height < $media->height);
+        return $size->width < $width || ($size->height !== null && $size->height < $height);
     }
 
     /**
@@ -316,13 +328,14 @@ final class ImageCache
         return 'media/'.substr($checksum, 0, 2)."/{$checksum}-{$key}.{$extension}";
     }
 
-    private function cachedUrl(Media $media, ImageSize $size, bool $product): string
+    /** `$extension`: đuôi file đã tra ({@see self::extensionFor()}) khi dựng nhiều kích thước của cùng ảnh. */
+    private function cachedUrl(Media $media, ImageSize $size, bool $product, ?string $extension = null): string
     {
         if ($product && $size->crop) {
             app(PageCacheTags::class)->add('media:'.$media->id);
         }
 
-        return asset('cache/'.self::relativePath($media->checksum, $this->derivativeKey($media, $size, $product), $this->extensionFor($media)));
+        return asset('cache/'.self::relativePath($media->checksum, $this->derivativeKey($media, $size, $product), $extension ?? $this->extensionFor($media)));
     }
 
     private function derivativeKey(Media $media, ImageSize $size, bool $product): string

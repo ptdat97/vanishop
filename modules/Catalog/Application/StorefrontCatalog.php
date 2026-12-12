@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Catalog\Application;
 
 use Illuminate\Contracts\Database\Query\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 use Modules\Catalog\Application\Categories\CategoryTreeQuery;
 use Modules\Catalog\Application\Products\StorefrontProductQuery;
@@ -65,10 +66,12 @@ final class StorefrontCatalog implements CatalogReader
         $query = $this->toSearchQuery($filters, $locale);
         $result = $this->products->list($query, $locale);
         $this->pageTags->products(array_column($result['items'], 'id'));
+        // Loại tuỳ chọn lọc được: một lần đọc cho cả số đếm (`facets`) và cấu hình bộ lọc (`filters`).
+        $optionTypes = $this->facetSettings->optionTypes();
         $facets = [
             'attributes' => $this->attributeFacets($result['facets']['attribute_values'], $locale),
             'brands' => $this->brandFacets($result['facets']['brands'] ?? []),
-            'options' => $this->optionFacets($result['facets']['options'] ?? [], $locale),
+            'options' => $this->optionFacets($optionTypes, $result['facets']['options'] ?? [], $locale),
             'price' => $result['facets']['price'] ?? null,
         ];
 
@@ -78,7 +81,7 @@ final class StorefrontCatalog implements CatalogReader
             'page' => $query->page,
             'per_page' => $query->limit(),
             'facets' => $facets,
-            'filters' => $this->filters($facets, $locale),
+            'filters' => $this->filters($facets, $optionTypes, $locale),
         ], $filters, $locale);
     }
 
@@ -251,14 +254,15 @@ final class StorefrontCatalog implements CatalogReader
      * `param` là khoá query của Storefront API / trang danh sách (`brand`, `opt.<mã>` = `opt[<mã>]`, `attr.<mã>` = `attr[<mã>]`).
      *
      * @param  array{attributes: list<array<string, mixed>>, brands: list<array<string, mixed>>, options: list<array{code: string, name: string, display_type: string, values: list<array{value: string, label: string, count: int, swatch?: string}>}>, price: array{min: int, max: int}|null}  $facets
+     * @param  Collection<int, OptionType>  $types
      * @return list<array{key: string, param: string, label: string, display: string, options: list<array{value: string, label: string, count: int, swatch?: string}>, range?: array{min: int, max: int}}>
      */
-    private function filters(array $facets, string $locale): array
+    private function filters(array $facets, Collection $types, string $locale): array
     {
         $attributes = collect($facets['attributes'])->keyBy('code');
         $optionTypes = collect($facets['options'])->keyBy('code');
         $filters = [];
-        foreach ($this->facetSettings->configured($locale) as $facet) {
+        foreach ($this->facetSettings->configured($locale, $types) as $facet) {
             if (! $facet['enabled']) {
                 continue;
             }
@@ -307,17 +311,16 @@ final class StorefrontCatalog implements CatalogReader
      * Facet theo loại tuỳ chọn lọc được (ADR-045), theo thứ tự loại. Loại ô màu: lựa chọn là nhóm màu (nhãn theo ngôn ngữ,
      * màu đại diện), theo thứ tự nhóm màu; loại khác: mã giá trị, nhãn là tên giá trị, theo thứ tự nhóm → vị trí giá trị.
      *
+     * @param  Collection<int, OptionType>  $types  loại tuỳ chọn lọc được ({@see FacetSettings::optionTypes()})
      * @param  array<string, array<string, int>>  $counts  mã loại => mã lọc => số sản phẩm
      * @return list<array{code: string, name: string, display_type: string, values: list<array{value: string, label: string, count: int, swatch?: string}>}>
      */
-    private function optionFacets(array $counts, string $locale): array
+    private function optionFacets(Collection $types, array $counts, string $locale): array
     {
-        if ($counts === []) {
-            return [];
-        }
-
-        $types = OptionType::query()->with(['translations', 'values' => fn (Builder $query) => $query->orderBy('group')->orderBy('position'), 'values.translations'])
-            ->where('is_filterable', true)->whereIn('code', array_map('strval', array_keys($counts)))->orderBy('position')->orderBy('code')->get();
+        $types = $types->filter(fn (OptionType $type): bool => isset($counts[$type->code]));
+        // Ô màu lọc theo nhóm màu: chỉ loại khác mới cần giá trị tuỳ chọn.
+        $types->filter(fn (OptionType $type): bool => $type->display_type !== OptionDisplayType::Swatch)
+            ->load(['values' => fn (Builder $query) => $query->orderBy('group')->orderBy('position'), 'values.translations']);
         $facets = [];
         foreach ($types as $type) {
             $typeCounts = $counts[$type->code] ?? [];

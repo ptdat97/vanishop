@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Catalog\Application\Search;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Domain\AttributeKind;
 use Modules\Catalog\Domain\OptionDisplayType;
@@ -25,16 +26,26 @@ final class FacetSettings
     public function __construct(private readonly Settings $settings) {}
 
     /**
+     * Loại tuỳ chọn lọc được (kèm bản dịch), theo thứ tự hiển thị.
+     *
+     * @return Collection<int, OptionType>
+     */
+    public function optionTypes(): Collection
+    {
+        return OptionType::query()->with('translations')->where('is_filterable', true)->orderBy('position')->orderBy('code')->get();
+    }
+
+    /**
+     * @param  Collection<int, OptionType>|null  $optionTypes  {@see self::optionTypes()} đã đọc; null = tự đọc
      * @return array<string, array{key: string, type: 'brand'|'price'|'option'|'attribute', code: string|null, label: string, displays: list<string>}>
      */
-    public function available(string $locale): array
+    public function available(string $locale, ?Collection $optionTypes = null): array
     {
         $facets = [
             'brand' => ['key' => 'brand', 'type' => 'brand', 'code' => null, 'label' => __('catalog::labels.facet.brand', [], $locale), 'displays' => ['list']],
             'price' => ['key' => 'price', 'type' => 'price', 'code' => null, 'label' => __('catalog::labels.facet.price', [], $locale), 'displays' => ['range']],
         ];
-        $optionTypes = OptionType::query()->with('translations')->where('is_filterable', true)->orderBy('position')->orderBy('code')->get();
-        foreach ($optionTypes as $type) {
+        foreach ($optionTypes ?? $this->optionTypes() as $type) {
             $facets["opt:{$type->code}"] = [
                 'key' => "opt:{$type->code}", 'type' => 'option', 'code' => $type->code, 'label' => (string) ($type->translate('name', $locale) ?? $type->code),
                 // Ô màu: mặc định hiện ô màu theo nhóm màu.
@@ -52,11 +63,12 @@ final class FacetSettings
     /**
      * Cấu hình đã lưu ghép với facet hiện có: theo thứ tự đã lưu, bỏ facet không còn, thêm facet mới ở cuối.
      *
+     * @param  Collection<int, OptionType>|null  $optionTypes  {@see self::optionTypes()} đã đọc; null = tự đọc
      * @return list<array{key: string, type: string, code: string|null, label: string, displays: list<string>, enabled: bool, display: string}>
      */
-    public function configured(string $locale): array
+    public function configured(string $locale, ?Collection $optionTypes = null): array
     {
-        $available = $this->available($locale);
+        $available = $this->available($locale, $optionTypes);
         $stored = $this->settings->get('core', self::SETTING);
         $result = [];
         foreach (is_array($stored) ? $stored : [] as $entry) {

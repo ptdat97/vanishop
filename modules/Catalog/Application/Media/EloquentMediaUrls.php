@@ -67,11 +67,11 @@ final class EloquentMediaUrls implements MediaUrls
                 $checksums[$key] = $match[1];
             }
         }
-        $byChecksum = $checksums === [] ? collect() : Media::query()->whereIn('checksum', array_values(array_unique($checksums)))->get()->keyBy('checksum');
+        $byChecksum = $checksums === [] ? [] : $this->models->byChecksum(array_values($checksums));
         $byId = $this->load(array_values(array_filter($images, is_int(...))));
         $result = [];
         foreach ($images as $key => $image) {
-            $media = is_int($image) ? ($byId[$image] ?? null) : $byChecksum->get($checksums[$key] ?? '');
+            $media = is_int($image) ? ($byId[$image] ?? null) : ($byChecksum[$checksums[$key] ?? ''] ?? null);
             if ($media !== null && ($resized = $this->cache->resized($media, $presets)) !== null) {
                 $result[$key] = $resized;
             }
