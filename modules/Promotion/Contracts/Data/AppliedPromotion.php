@@ -13,7 +13,7 @@ final readonly class AppliedPromotion
 {
     /**
      * @param  array<int, Money>  $lineDiscounts  khoá dòng => số tiền giảm (>= 0)
-     * @param  RecheckConfig|null  $recheckConfig
+     * @param  RecheckConfig|null  $recheckConfig  action và rule lúc tính, lưu theo đơn để `recheck`; null với ưu đãi phí giao
      */
     public function __construct(
         public int $promotionId,

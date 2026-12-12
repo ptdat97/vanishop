@@ -123,6 +123,23 @@ it('rule không phụ thuộc dòng hàng (vd. đơn đầu tiên) không bị k
         ->and(($this->usage)($promotion, $order))->toBe(60_000);
 });
 
+it('Admin sửa mức giảm và điều kiện sau khi đặt: khách bớt hàng vẫn tính theo khuyến mãi lúc đặt, không thu hồi oan', function () {
+    $promotion = C::promotion(['requires_voucher' => false, 'action_config' => ['basis_points' => 1000]]);
+    T::seed(fn () => $promotion->rules()->create(['rule_type' => 'fixture_min_subtotal', 'config' => ['min' => 300_000]]));
+    // S 300k + M 200k, giảm 10% → 450k.
+    $order = ($this->place)(['s' => 1, 'm' => 1], 450_000);
+    T::seed(function () use ($promotion): void {
+        $promotion->update(['action_config' => ['basis_points' => 200]]);
+        $promotion->rules()->update(['config' => json_encode(['min' => 900_000])]);
+    });
+
+    ($this->cancel)($order, 'm', 1, 'customer')->assertSessionHasNoErrors();
+
+    $order->refresh();
+    expect([$order->total_amount, $order->discount_amount, ($this->codAmount)($order), ($this->usage)($promotion, $order)])->toBe([270_000, 30_000, 270_000, 30_000])
+        ->and(DB::table('order_adjustments')->where('order_id', $order->id)->where('type', 'promotion_clawback')->exists())->toBeFalse();
+});
+
 it('Admin từ chối nguyên nhân lạ (không gửi = lỗi shop)', function () {
     $order = ($this->place)(['s' => 1, 'm' => 1], 500_000);
     ($this->cancel)($order, 'm', 1, 'khac')->assertSessionHasErrors('cause');

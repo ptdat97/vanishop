@@ -148,7 +148,8 @@ final class PromotionEvaluator implements PromotionEngine
             $voucher = $voucherByPromotion[$promotion->id] ?? null;
             $applied[] = new AppliedPromotion(
                 $promotion->id, $voucher?->id, $voucher?->code, $promotion->name, $lineDiscounts, $total,
-                $action instanceof ContextualPromotionAction || $action instanceof OrderPromotionAction ? $config : null,
+                // Khách bớt hàng sau này: `recheck` tính theo khuyến mãi lúc đặt, không theo bản Admin đã sửa. Phí giao không kiểm tra lại.
+                $shippingDiscount === null ? $config : null,
                 $shippingDiscount,
                 $shippingDiscount === null && $proposedTotal > $total->amount ? Money::of($proposedTotal, $context->currencyCode) : null,
                 requestedLineDiscounts: $shippingDiscount === null && $proposedTotal > $total->amount ? $proposedLines : [],
@@ -348,7 +349,7 @@ final class PromotionEvaluator implements PromotionEngine
             }
             $best = new AppliedPromotion(
                 $promotion->id, $voucher->id, $voucher->code, $promotion->name, $lineDiscounts, Money::of($total, $context->currencyCode),
-                $action instanceof ContextualPromotionAction || $action instanceof OrderPromotionAction ? $config : null,
+                $config,
                 requested: $proposedTotal > $total ? Money::of($proposedTotal, $context->currencyCode) : null,
                 requestedLineDiscounts: $proposedTotal > $total ? $proposedLines : [],
             );
