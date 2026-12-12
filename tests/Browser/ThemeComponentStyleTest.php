@@ -71,14 +71,14 @@ it('nút đặc gọn và nút viền giữ giao diện hiện tại', function 
     $page->assertNoJavaScriptErrors();
 })->with([
     'nút đặc gọn, cả dòng (đăng nhập)' => ['/tai-khoan/dang-nhap', 'form[data-vani-login] button[type="submit"]', [
-        'display' => 'inline-block', 'background-color' => 'rgb(31, 31, 29)', 'color' => 'rgb(255, 255, 255)', 'border-top-width' => '0px',
+        'display' => 'inline-flex', 'background-color' => 'rgb(31, 31, 29)', 'color' => 'rgb(255, 255, 255)', 'border-top-width' => '0px',
         'border-radius' => '2px', 'padding-top' => '8px', 'padding-right' => '16px', 'font-size' => '14px', 'font-weight' => '500',
-        'line-height' => '22.4px', 'height' => '38.3906px', 'text-transform' => 'none', 'letter-spacing' => 'normal',
+        'line-height' => '22.4px', 'height' => '44px', 'text-transform' => 'none', 'letter-spacing' => 'normal',
     ]],
     'nút đặc gọn trong lưới (tra cứu đơn)' => ['/tra-cuu-don', 'main form button[type="submit"]', [
-        'display' => 'block', 'background-color' => 'rgb(31, 31, 29)', 'color' => 'rgb(255, 255, 255)', 'border-top-width' => '0px',
+        'display' => 'flex', 'background-color' => 'rgb(31, 31, 29)', 'color' => 'rgb(255, 255, 255)', 'border-top-width' => '0px',
         'border-radius' => '2px', 'padding-top' => '8px', 'padding-right' => '16px', 'font-size' => '14px', 'font-weight' => '500',
-        'line-height' => '22.4px', 'height' => '38.3906px', 'text-transform' => 'none', 'letter-spacing' => 'normal',
+        'line-height' => '22.4px', 'height' => '44px', 'text-transform' => 'none', 'letter-spacing' => 'normal',
     ]],
     'nút viền (mở bộ lọc)' => ['/tim-kiem?q=dam', 'button[aria-controls="vani-listing-filters"]', [
         'display' => 'flex', 'background-color' => 'rgba(0, 0, 0, 0)', 'color' => 'rgb(31, 31, 29)', 'border-top-width' => '1px',

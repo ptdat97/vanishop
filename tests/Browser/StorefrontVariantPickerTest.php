@@ -30,10 +30,11 @@ it('chạm bộ chọn thì tải Vue, mỗi trục một hàng; SKU hết hàng
     });
     [$pink, $navy, $pinkSize] = T::seed(fn () => [$pinkS->valueOf('color')->code, $navyS->valueOf('color')->code, $pinkS->valueOf('size')->code]);
 
+    // Màu đầu (hồng) chọn sẵn: gallery hiện ảnh riêng của màu ngay từ HTML server, không dùng ảnh thay thế.
     $page = visit("/san-pham/{$product->slug}")->on()->mobile()
         ->assertPresent('fieldset[data-option-axis="size"]')
-        ->assertVisible('[data-gallery-placeholder]')
-        ->assertScript("document.querySelectorAll('[data-gallery-slide]:not([hidden])').length", 0);
+        ->assertMissing('[data-gallery-placeholder]')
+        ->assertScript("[...document.querySelectorAll('[data-gallery-slide]')].map((slide) => !slide.hidden).join()", 'true,false');
 
     $page->script(<<<'JS'
         document.querySelector('[data-variant-form]').addEventListener('change', (event) => {
@@ -54,14 +55,14 @@ it('chạm bộ chọn thì tải Vue, mỗi trục một hàng; SKU hết hàng
         ->assertMissing('[data-gallery-placeholder]')
         ->assertMissing('[data-gallery-counter]'); // một ảnh: ẩn bộ đếm, nút và thumbnail
 
-    // Đổi màu: size của màu cũ không có ở màu mới → bỏ chọn, chờ khách chọn size; nút mua mở lại.
+    // Đổi màu: size của màu cũ không có ở màu mới → bỏ chọn, chờ khách chọn size; gallery về ảnh của màu mới; nút mua mở lại.
     $page->click("fieldset[data-option-axis=\"color\"] label:has(input[value=\"{$pink}\"])")
         ->assertPresent('fieldset[data-option-axis="size"][data-missing]')
         ->assertMissing('[data-variant-status]')
         ->assertEnabled('[data-pdp-purchase]')
         ->assertQueryStringMissing('sku')
-        ->assertVisible('[data-gallery-placeholder]')
-        ->assertScript("document.querySelectorAll('[data-gallery-slide]:not([hidden])').length", 0)
+        ->assertMissing('[data-gallery-placeholder]')
+        ->assertScript("[...document.querySelectorAll('[data-gallery-slide]')].map((slide) => !slide.hidden).join()", 'true,false')
         ->click("fieldset[data-option-axis=\"size\"] label:has(input[value=\"{$pinkSize}\"])")
         ->assertSeeIn('[data-variant-status]', $pinkS->sku)
         ->assertEnabled('[data-pdp-purchase]')
@@ -73,6 +74,30 @@ it('chạm bộ chọn thì tải Vue, mỗi trục một hàng; SKU hết hàng
         ->click('[data-pdp-purchase]')
         ->assertVisible('dialog[data-vani-offcanvas-cart][open]')
         ->assertSeeIn('[data-vani-mini-cart-body]', 'Đầm lụa')
+        ->assertNoJavaScriptErrors();
+});
+
+it('màu đang chọn không có ảnh riêng và sản phẩm không có ảnh chung: hiện ảnh thay thế; chọn màu có ảnh thì đổi sang ảnh màu đó', function () {
+    Storage::fake('public');
+    ['s' => $pinkS] = C::store();
+    $product = $pinkS->product;
+    [$navyS] = P::variants($product, ['S']);
+    P::priceList(['code' => 'navy'], [$navyS->id => [300_000]]);
+    $navy = T::seed(function () use ($product, $navyS): string {
+        app(VariantImages::class)->addFiles($product, $navyS, [UploadedFile::fake()->image('navy.jpg', 610, 900)]);
+        $placeholder = app(MediaLibrary::class)->store(UploadedFile::fake()->image('thay-the.jpg', 600, 800));
+        app(Settings::class)->set('core', 'storefront.placeholder_image', $placeholder->id);
+
+        return $navyS->valueOf('color')->code;
+    });
+
+    visit("/san-pham/{$product->slug}")->on()->mobile()
+        ->assertVisible('[data-gallery-placeholder]')
+        ->assertScript("document.querySelectorAll('[data-gallery-slide]:not([hidden])').length", 0)
+        ->click("label:has(input[name=\"axis[color]\"][value=\"{$navy}\"])")
+        ->assertSeeIn('[data-variant-status]', $navyS->sku)
+        ->assertMissing('[data-gallery-placeholder]')
+        ->assertScript("document.querySelectorAll('[data-gallery-slide]:not([hidden])').length", 1)
         ->assertNoJavaScriptErrors();
 });
 
