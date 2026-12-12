@@ -21,8 +21,10 @@ use Modules\Promotion\Application\Actions\PercentOffProductAction;
 use Modules\Promotion\Application\CampaignService;
 use Modules\Promotion\Application\Listeners\MergeCustomerPromotions;
 use Modules\Promotion\Application\ManagedPromotionService;
+use Modules\Promotion\Application\PromotionCandidates;
 use Modules\Promotion\Application\PromotionEvaluator;
 use Modules\Promotion\Application\PromotionRegistry;
+use Modules\Promotion\Application\PromotionUsageLedger;
 use Modules\Promotion\Application\VoucherPromotionDirectory;
 use Modules\Promotion\Application\VoucherService;
 use Modules\Promotion\Contracts\Campaigns;
@@ -31,7 +33,6 @@ use Modules\Promotion\Contracts\PromotionEngine;
 use Modules\Promotion\Contracts\PromotionRule;
 use Modules\Promotion\Contracts\VoucherPromotions;
 use Modules\Promotion\Contracts\Vouchers;
-use Modules\Shared\Context\ReadOnlyRequest;
 use Modules\Shared\Support\ModuleServiceProvider;
 use Modules\Tenancy\Contracts\Settings;
 
@@ -62,7 +63,8 @@ final class PromotionServiceProvider extends ModuleServiceProvider
             // Giá sàn là bất biến của engine; mức trần do cửa hàng cấu hình (VN: 50%, NĐ 81/2018) — Admin → Cài đặt → Bán
             // hàng & thuế, đọc lúc dùng (mặc định VANI_PROMOTION_MAX_DISCOUNT_BP).
             DiscountCap::basisPoints($app->make(Settings::class)->get('core', DiscountCap::SETTING)),
-            $app->make(ReadOnlyRequest::class),
+            $app->make(PromotionCandidates::class),
+            $app->make(PromotionUsageLedger::class),
         ));
     }
 

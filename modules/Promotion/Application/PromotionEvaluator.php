@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Promotion\Application;
 
-use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -22,18 +21,18 @@ use Modules\Promotion\Contracts\ExplainsIneligibility;
 use Modules\Promotion\Contracts\OrderPromotionAction;
 use Modules\Promotion\Contracts\PromotionAction;
 use Modules\Promotion\Contracts\PromotionEngine;
-use Modules\Promotion\Contracts\PromotionUnavailable;
+use Modules\Promotion\Contracts\PromotionRule;
 use Modules\Promotion\Contracts\ShippingPromotionAction;
 use Modules\Promotion\Domain\DiscountMath;
 use Modules\Promotion\Domain\Stacking;
 use Modules\Promotion\Persistence\Models\Promotion;
 use Modules\Promotion\Persistence\Models\PromotionRuleRecord;
 use Modules\Promotion\Persistence\Models\Voucher;
-use Modules\Shared\Context\ReadOnlyRequest;
 use Modules\Shared\Domain\Money\Money;
 
 /**
- * Flow: docs/03-domains/promotion.md §4. Đánh giá chỉ đọc; ghi nhận dùng UPDATE có điều kiện (§5).
+ * Flow: docs/03-domains/promotion.md §4. Tính mức giảm; chọn khuyến mãi và mã ở
+ * `PromotionCandidates`, ghi lượt dùng ở `PromotionUsageLedger`.
  *
  * @phpstan-import-type RecheckConfig from AppliedPromotion
  */
@@ -42,13 +41,11 @@ final class PromotionEvaluator implements PromotionEngine
     /** Trần 100% giá dòng — không giới hạn ngoài tổng không âm (mặc định trung lập của Core, ADR-029). */
     public const int NO_CAP_BP = 10_000;
 
-    /** Khoá nhớ trong `ReadOnlyRequest`. */
-    private const string MEMO = 'promotion:';
-
     public function __construct(
         private readonly PromotionRegistry $registry,
         private readonly int $maxDiscountBasisPoints,
-        private readonly ReadOnlyRequest $readOnly,
+        private readonly PromotionCandidates $candidates,
+        private readonly PromotionUsageLedger $usage,
     ) {}
 
     public function evaluate(PromotionContext $context): PromotionResult
@@ -71,14 +68,9 @@ final class PromotionEvaluator implements PromotionEngine
             return new PromotionResult([], array_map(fn (string $code) => new VoucherRejection($code, 'not_applicable'), $context->voucherCodes));
         }
 
-        $usageCustomerId = $context->customerId ?? ($context->attributes['promotion_usage_customer_id'] ?? null);
-        $customerUsed = $this->customerUsage(is_int($usageCustomerId) ? $usageCustomerId : null);
-        [$voucherByPromotion, $rejected] = $this->vouchers($context, $customerUsed);
-
-        /** @var Collection<int, Promotion> $candidates */
-        $candidates = $this->activePromotions(array_keys($voucherByPromotion))
-            ->filter(fn (Promotion $promotion): bool => $promotion->isRunningAt($context->now) && ! $this->exhausted($promotion)
-                && ! $this->customerExhausted($promotion, $customerUsed));
+        [$candidates, $voucherByPromotion, $rejected] = $this->candidates->resolve($context, $actions);
+        // Tra rule một lần cho cả lượt: mỗi lần tra dựng lại mọi rule đã đăng ký.
+        $rules = $candidates->isEmpty() ? [] : $this->registry->rules();
 
         [$subtotals, $references, $discounted] = $this->lineAmounts($context);
 
@@ -108,7 +100,7 @@ final class PromotionEvaluator implements PromotionEngine
 
             $config = $this->configuration($promotion);
             $failure = null;
-            $eligibility = $this->eligibility($promotion->id, $config['rules'], $this->withPrior($context, $discounted), failure: $failure);
+            $eligibility = $this->eligibility($promotion->id, $config['rules'], $rules, $this->withPrior($context, $discounted), failure: $failure);
             if ($failure !== null) {
                 $failures[$promotion->id] = $failure;
             }
@@ -171,7 +163,7 @@ final class PromotionEvaluator implements PromotionEngine
         // Mã "không dùng chung" khách nhập bị chặn bởi khuyến mãi đã áp: giảm nhiều hơn tổng đang áp thì thay thế (có lợi
         // cho khách, 0.5.191). Chỉ ở bước tiền hàng — bước phí giao không thay được ưu đãi tiền hàng đã chốt.
         if ($shipping === null) {
-            $best = $this->bestExclusiveVoucher($blocked, $voucherByPromotion, $actions, $context, $subtotals, $references, $applied, $failures);
+            $best = $this->bestExclusiveVoucher($blocked, $voucherByPromotion, $actions, $rules, $context, $subtotals, $references, $applied, $failures);
             if ($best !== null) {
                 foreach ($applied as $displaced) {
                     $blocked[$displaced->promotionId] = $candidates->firstWhere('id', $displaced->promotionId);
@@ -198,7 +190,7 @@ final class PromotionEvaluator implements PromotionEngine
 
                     continue;
                 }
-                $explained = $failure === null ? null : $this->explain($context, $failure);
+                $explained = $failure === null ? null : $this->explain($context, $failure, $rules);
                 $rejected[] = new VoucherRejection($voucher->code, 'not_applicable', $explained?->message, $explained?->shortfall);
             }
         }
@@ -213,65 +205,23 @@ final class PromotionEvaluator implements PromotionEngine
             );
         }
 
-        return new PromotionResult($applied, $rejected, [...($merchandise->hints ?? []), ...$this->hints($candidates, $failures, $applied, $context, $shipping !== null)],
+        return new PromotionResult($applied, $rejected, [...($merchandise->hints ?? []), ...$this->hints($candidates, $failures, $applied, $rules, $context, $shipping !== null)],
             [...($merchandise->skipped ?? []), ...$skipped]);
     }
 
     public function recordUsage(int $orderId, ?int $customerId, string $currencyCode, PromotionResult $result): void
     {
-        foreach ($result->applied as $applied) {
-            if ($applied->voucherId !== null) {
-                $updated = DB::table('vouchers')->where('id', $applied->voucherId)
-                    ->where(fn (Builder $query) => $query->whereNull('usage_limit')->orWhereColumn('used_count', '<', 'usage_limit'))
-                    ->increment('used_count');
-                if ($updated === 0) {
-                    throw PromotionUnavailable::voucherExhausted((string) $applied->voucherCode);
-                }
-            }
-
-            $updated = DB::table('promotions')->where('id', $applied->promotionId)
-                ->where(fn (Builder $query) => $query->whereNull('usage_limit')->orWhereColumn('usage_count', '<', 'usage_limit'))
-                ->where(fn (Builder $query) => $query->whereNull('budget_amount')->orWhereRaw('budget_used_amount + ? <= budget_amount', [$applied->total->amount]))
-                ->update([
-                    'usage_count' => DB::raw('usage_count + 1'),
-                    'budget_used_amount' => DB::raw('budget_used_amount + '.(int) $applied->total->amount),
-                    'updated_at' => now(),
-                ]);
-            if ($updated === 0) {
-                throw PromotionUnavailable::limitReached($applied->name);
-            }
-            if ($customerId !== null) {
-                $this->countCustomerUsage($applied, $customerId);
-            }
-
-            DB::table('promotion_usages')->insert([
-                'promotion_id' => $applied->promotionId, 'voucher_id' => $applied->voucherId, 'order_id' => $orderId, 'customer_id' => $customerId,
-                'discount_amount' => $applied->total->amount, 'currency_code' => $currencyCode, 'status' => 'applied', 'created_at' => now(), 'updated_at' => now(),
-                'recheck_config' => $applied->recheckConfig === null ? null : json_encode($applied->recheckConfig, JSON_THROW_ON_ERROR),
-            ]);
-        }
+        $this->usage->record($orderId, $customerId, $currencyCode, $result);
     }
 
     public function revertUsage(int $orderId): void
     {
-        DB::transaction(function () use ($orderId): void {
-            $usages = DB::table('promotion_usages')->where('order_id', $orderId)->where('status', 'applied')->lockForUpdate()->get();
-            foreach ($usages as $usage) {
-                DB::table('promotion_usages')->where('id', $usage->id)->update(['status' => 'reverted', 'updated_at' => now()]);
-                DB::table('promotions')->where('id', $usage->promotion_id)->update([
-                    'usage_count' => DB::raw('CASE WHEN usage_count > 0 THEN usage_count - 1 ELSE 0 END'),
-                    'budget_used_amount' => DB::raw('CASE WHEN budget_used_amount > '.(int) $usage->discount_amount.' THEN budget_used_amount - '.(int) $usage->discount_amount.' ELSE 0 END'),
-                    'updated_at' => now(),
-                ]);
-                if ($usage->voucher_id !== null) {
-                    DB::table('vouchers')->where('id', $usage->voucher_id)->where('used_count', '>', 0)->decrement('used_count');
-                }
-                if ($usage->customer_id !== null) {
-                    DB::table('promotion_customer_usages')->where('promotion_id', $usage->promotion_id)->where('customer_id', $usage->customer_id)
-                        ->where('used_count', '>', 0)->decrement('used_count', 1, ['updated_at' => now()]);
-                }
-            }
-        });
+        $this->usage->revert($orderId);
+    }
+
+    public function adjustUsage(int $orderId, array $currentDiscounts): void
+    {
+        $this->usage->adjust($orderId, $currentDiscounts);
     }
 
     public function recheck(PromotionContext $context, array $promotionIds, ?int $orderId = null): array
@@ -286,12 +236,14 @@ final class PromotionEvaluator implements PromotionEngine
             }
         }
         [$subtotals, $references, $discounted] = $this->lineAmounts($context);
+        $actions = $this->registry->actions();
+        $rules = $this->registry->rules();
 
         $result = [];
         foreach ($promotionIds as $promotionId) {
             $config = $configs[$promotionId] ?? null;
-            $action = $config === null ? null : $this->registry->action($config['action_type']);
-            $eligibility = $config === null ? null : $this->eligibility($promotionId, $config['rules'], $this->withPrior($context, $discounted), cartContentOnly: true);
+            $action = $config === null ? null : $actions[$config['action_type']] ?? null;
+            $eligibility = $config === null ? null : $this->eligibility($promotionId, $config['rules'], $rules, $this->withPrior($context, $discounted), cartContentOnly: true);
             if ($config === null || $action === null || $action instanceof ShippingPromotionAction || $eligibility === null) {
                 continue; // không kiểm tra lại được → nơi gọi giữ nguyên
             }
@@ -311,155 +263,16 @@ final class PromotionEvaluator implements PromotionEngine
         return $result;
     }
 
-    public function adjustUsage(int $orderId, array $currentDiscounts): void
-    {
-        $usages = DB::table('promotion_usages')->where('order_id', $orderId)->where('status', 'applied')->whereIn('promotion_id', array_keys($currentDiscounts))->lockForUpdate()->get();
-        foreach ($usages as $usage) {
-            $released = (int) $usage->discount_amount - max(0, (int) $currentDiscounts[$usage->promotion_id]);
-            if ($released <= 0) {
-                continue;
-            }
-            DB::table('promotion_usages')->where('id', $usage->id)->update(['discount_amount' => (int) $usage->discount_amount - $released, 'updated_at' => now()]);
-            DB::table('promotions')->where('id', $usage->promotion_id)->update([
-                'budget_used_amount' => DB::raw('CASE WHEN budget_used_amount > '.$released.' THEN budget_used_amount - '.$released.' ELSE 0 END'),
-                'updated_at' => now(),
-            ]);
-        }
-    }
-
-    /**
-     * @param  array<int, int>  $customerUsed
-     * @return array{0: array<int, Voucher>, 1: list<VoucherRejection>}
-     */
-    private function vouchers(PromotionContext $context, array $customerUsed): array
-    {
-        $codes = array_values(array_unique(array_filter(array_map(Voucher::normalize(...), $context->voucherCodes))));
-        if ($codes === []) {
-            return [[], []];
-        }
-
-        // Ví mã ở trang giỏ tính thử từng mã: trong request chỉ đọc, tra voucher của cả danh sách sắp tính thử một lần (§6b L93).
-        $lookahead = $this->readOnly->active() ? array_filter(array_map(Voucher::normalize(...), array_filter((array) ($context->attributes[PromotionContext::VOUCHER_LOOKAHEAD] ?? []), 'is_string'))) : [];
-        $found = $this->readOnly->rememberMany(self::MEMO.'voucher:', array_values(array_unique([...$codes, ...$lookahead])),
-            fn (array $missing): array => Voucher::query()->with('promotion')->whereIn('code', $missing)->get()->keyBy('code')->all());
-        $vouchers = collect(array_filter(array_intersect_key($found, array_flip($codes))));
-        $actions = $this->registry->actions();
-        $byPromotion = [];
-        $rejected = [];
-        /** @var array<string, true> $types loại mã đã giữ chỗ — mỗi đơn tối đa một mã mỗi loại (0.5.194) */
-        $types = [];
-
-        foreach ($codes as $code) {
-            $voucher = $vouchers->get($code);
-            $promotion = $voucher?->promotion;
-
-            $reason = match (true) {
-                $voucher === null, $promotion === null => 'not_found',
-                $voucher->status !== 'active', ! $promotion->isRunningAt($context->now) => 'not_active',
-                $voucher->expires_at !== null && $voucher->expires_at->getTimestamp() <= $context->now => 'expired',
-                $voucher->customer_id !== null && $voucher->customer_id !== $context->customerId => 'not_owner',
-                ($voucher->usage_limit !== null && $voucher->used_count >= $voucher->usage_limit) || $this->exhausted($promotion) => 'exhausted',
-                $this->customerExhausted($promotion, $customerUsed) => 'customer_limit',
-                isset($byPromotion[$promotion->id]) => 'not_applicable', // một voucher cho mỗi khuyến mãi
-                isset($types[self::voucherType($actions[$promotion->action_type] ?? null)]) => VoucherRejection::DUPLICATE_TYPE,
-                default => null,
-            };
-
-            if ($reason === null) {
-                $byPromotion[$promotion->id] = $voucher;
-                $types[self::voucherType($actions[$promotion->action_type] ?? null)] = true;
-            } else {
-                $rejected[] = new VoucherRejection($code, $reason);
-            }
-        }
-
-        return [$byPromotion, $rejected];
-    }
-
-    /**
-     * Loại mã theo action của khuyến mãi (0.5.194): giảm phí giao hoặc giảm tiền hàng (mọi action còn lại, kể cả chưa đăng ký).
-     */
-    private static function voucherType(?PromotionAction $action): string
-    {
-        return $action instanceof ShippingPromotionAction ? VoucherRejection::TYPE_SHIPPING : VoucherRejection::TYPE_PRODUCT;
-    }
-
-    private function exhausted(Promotion $promotion): bool
-    {
-        return ($promotion->usage_limit !== null && $promotion->usage_count >= $promotion->usage_limit)
-            || ($promotion->budget_amount !== null && $promotion->budget_used_amount >= $promotion->budget_amount);
-    }
-
-    /**
-     * Lượt khách đã dùng theo khuyến mãi (đơn chưa huỷ). Khách chưa xác định (vãng lai ở giỏ) → rỗng: lượt mỗi khách được
-     * chặn lúc đặt đơn, khi Checkout đã giải khách theo SĐT.
-     *
-     * @return array<int, int> promotion id => lượt
-     */
-    private function customerUsage(?int $customerId): array
-    {
-        return $customerId === null ? [] : $this->readOnly->remember(self::MEMO.'usage:'.$customerId, fn (): array => DB::table('promotion_customer_usages')->where('customer_id', $customerId)->where('used_count', '>', 0)
-            ->pluck('used_count', 'promotion_id')->map(fn (mixed $count): int => (int) $count)->all());
-    }
-
-    /**
-     * Khuyến mãi đang bật không cần mã, cùng khuyến mãi của voucher hợp lệ — ưu tiên cao trước. Trong request chỉ đọc (trang
-     * giỏ tính tổng cho tiền hàng, phí giao và từng mã của ví) nạp mọi khuyến mãi đang bật một lần rồi lọc (§6b L93).
-     *
-     * @param  list<int>  $voucherPromotionIds
-     * @return Collection<int, Promotion>
-     */
-    private function activePromotions(array $voucherPromotionIds): Collection
-    {
-        if (! $this->readOnly->active()) {
-            return Promotion::query()->with('rules')->where('status', 'active')
-                ->where(fn (Builder $query) => $query->where('requires_voucher', false)->orWhereIn('id', $voucherPromotionIds))
-                ->orderByDesc('priority')->orderBy('id')->get();
-        }
-
-        $withVoucher = array_fill_keys($voucherPromotionIds, true);
-
-        return $this->readOnly->remember(self::MEMO.'active', fn (): Collection => Promotion::query()->with('rules')->where('status', 'active')
-            ->orderByDesc('priority')->orderBy('id')->get())
-            ->filter(fn (Promotion $promotion): bool => ! $promotion->requires_voucher || isset($withVoucher[$promotion->id]))->values();
-    }
-
-    /**
-     * @param  array<int, int>  $customerUsed
-     */
-    private function customerExhausted(Promotion $promotion, array $customerUsed): bool
-    {
-        return $promotion->usage_limit_per_customer !== null
-            && ($customerUsed[$promotion->id] ?? 0) >= $promotion->usage_limit_per_customer;
-    }
-
-    /**
-     * Đếm lượt của khách bằng UPDATE có điều kiện (trong transaction đặt hàng); hết lượt → PromotionUnavailable.
-     * Đếm cả khuyến mãi không giới hạn mỗi khách, để đặt giới hạn về sau vẫn tính đúng lượt đã dùng.
-     */
-    private function countCustomerUsage(AppliedPromotion $applied, int $customerId): void
-    {
-        $limit = DB::table('promotions')->where('id', $applied->promotionId)->value('usage_limit_per_customer');
-        DB::table('promotion_customer_usages')->insertOrIgnore([
-            'promotion_id' => $applied->promotionId, 'customer_id' => $customerId, 'used_count' => 0, 'created_at' => now(), 'updated_at' => now(),
-        ]);
-        $updated = DB::table('promotion_customer_usages')->where('promotion_id', $applied->promotionId)->where('customer_id', $customerId)
-            ->when($limit !== null, fn (Builder $query) => $query->where('used_count', '<', (int) $limit))
-            ->increment('used_count', 1, ['updated_at' => now()]);
-        if ($updated === 0) {
-            throw PromotionUnavailable::customerLimitReached($applied->name);
-        }
-    }
-
     /**
      * Khuyến mãi tự động (không cần mã) chưa áp vì rule giải thích được số tiền còn thiếu → gợi ý cho khách (0.5.193).
      *
      * @param  Collection<int, Promotion>  $candidates
      * @param  array<int, array{type: string, config: array<string, mixed>, candidates: Eligibility, context?: PromotionContext}>  $failures
      * @param  list<AppliedPromotion>  $applied
+     * @param  array<string, PromotionRule>  $rules
      * @return list<PromotionHint>
      */
-    private function hints(Collection $candidates, array $failures, array $applied, PromotionContext $context, bool $shipping): array
+    private function hints(Collection $candidates, array $failures, array $applied, array $rules, PromotionContext $context, bool $shipping): array
     {
         $appliedIds = array_fill_keys(array_map(fn (AppliedPromotion $promotion): int => $promotion->promotionId, $applied), true);
         $hints = [];
@@ -468,7 +281,7 @@ final class PromotionEvaluator implements PromotionEngine
             if ($promotion === null || $promotion->requires_voucher || isset($appliedIds[$promotionId])) {
                 continue;
             }
-            $explained = $this->explain($context, $failure);
+            $explained = $this->explain($context, $failure, $rules);
             if ($explained?->shortfall !== null && $explained->shortfall->isPositive()) {
                 $hints[] = new PromotionHint($promotionId, $promotion->name, $shipping ? PromotionHint::TARGET_SHIPPING : PromotionHint::TARGET_MERCHANDISE, $explained->shortfall, $explained->message);
             }
@@ -499,12 +312,13 @@ final class PromotionEvaluator implements PromotionEngine
      * @param  array<int, Promotion>  $blocked
      * @param  array<int, Voucher>  $voucherByPromotion
      * @param  array<string, PromotionAction>  $actions
+     * @param  array<string, PromotionRule>  $rules
      * @param  array<int, Money>  $subtotals
      * @param  array<int, Money>  $references
      * @param  list<AppliedPromotion>  $applied
      * @param  array<int, array{type: string, config: array<string, mixed>, candidates: Eligibility, context?: PromotionContext}>  $failures
      */
-    private function bestExclusiveVoucher(array $blocked, array $voucherByPromotion, array $actions, PromotionContext $context, array $subtotals, array $references, array $applied, array &$failures): ?AppliedPromotion
+    private function bestExclusiveVoucher(array $blocked, array $voucherByPromotion, array $actions, array $rules, PromotionContext $context, array $subtotals, array $references, array $applied, array &$failures): ?AppliedPromotion
     {
         $best = null;
         $toBeat = array_sum(array_map(fn (AppliedPromotion $promotion): int => $promotion->total->amount, $applied));
@@ -517,7 +331,7 @@ final class PromotionEvaluator implements PromotionEngine
             }
             $config = $this->configuration($promotion);
             $failure = null;
-            $eligibility = $this->eligibility($promotion->id, $config['rules'], $this->withPrior($context, $none), failure: $failure);
+            $eligibility = $this->eligibility($promotion->id, $config['rules'], $rules, $this->withPrior($context, $none), failure: $failure);
             if ($failure !== null) {
                 $failures[$promotion->id] = $failure;
             }
@@ -564,10 +378,11 @@ final class PromotionEvaluator implements PromotionEngine
 
     /**
      * @param  array{type: string, config: array<string, mixed>, candidates: Eligibility, context?: PromotionContext}  $failure
+     * @param  array<string, PromotionRule>  $rules
      */
-    private function explain(PromotionContext $context, array $failure): ?Ineligibility
+    private function explain(PromotionContext $context, array $failure, array $rules): ?Ineligibility
     {
-        $rule = $this->registry->rule($failure['type']);
+        $rule = $rules[$failure['type']] ?? null;
 
         return $rule instanceof ExplainsIneligibility ? $rule->explain($failure['context'] ?? $context, $failure['config'], $failure['candidates']) : null;
     }
@@ -637,17 +452,18 @@ final class PromotionEvaluator implements PromotionEngine
      * Mọi dòng của giỏ, lọc qua mọi rule (hoặc chỉ `CartContentRule` khi kiểm tra lại). Rule làm tập rỗng được ghi vào
      * `$failure` (để giải thích cho khách).
      *
-     * @param  list<array{type: string, config: array<string, mixed>}>  $rules
+     * @param  list<array{type: string, config: array<string, mixed>}>  $records  rule đã lưu của khuyến mãi
+     * @param  array<string, PromotionRule>  $rules  rule đang đăng ký, theo type
      *
      * @param-out array{type: string, config: array<string, mixed>, candidates: Eligibility, context?: PromotionContext}|null  $failure
      */
-    private function eligibility(int $promotionId, array $rules, PromotionContext $context, bool $cartContentOnly = false, ?array &$failure = null): ?Eligibility
+    private function eligibility(int $promotionId, array $records, array $rules, PromotionContext $context, bool $cartContentOnly = false, ?array &$failure = null): ?Eligibility
     {
         $failure = null;
         $eligibility = new Eligibility(array_map(fn (PromotionLine $line): int => $line->key, $context->lines));
 
-        foreach ($rules as $record) {
-            $rule = $this->registry->rule($record['type']);
+        foreach ($records as $record) {
+            $rule = $rules[$record['type']] ?? null;
             if ($cartContentOnly && $rule !== null && ! $rule instanceof CartContentRule) {
                 continue;
             }

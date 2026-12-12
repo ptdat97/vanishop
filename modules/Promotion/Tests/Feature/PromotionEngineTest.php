@@ -18,6 +18,7 @@ use Modules\Promotion\Tests\Fixtures\MinSubtotalFixtureRule;
 use Modules\Shared\Context\Actor;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Context\ReadOnlyRequest;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Tenancy\Contracts\Settings;
 
@@ -55,6 +56,57 @@ it('độc quyền: priority cao nhất thắng và dừng; bị bỏ qua nếu 
 
     DB::table('promotions')->where('name', 'Độc quyền 30%')->update(['priority' => 5]);
     expect(collect($this->engine->evaluate(($this->context)())->applied)->pluck('name')->all())->toBe(['Cộng dồn 10%']);
+});
+
+it('khuyến mãi của mã và khuyến mãi tự động xét chung một thứ tự: priority cao trước, bằng nhau thì tạo trước đi trước', function () {
+    C::promotion(['name' => 'Mã, tạo trước', 'priority' => 5], ['TRUOC' => null]);
+    C::promotion(['name' => 'Tự động, cùng priority', 'requires_voucher' => false, 'priority' => 5]);
+    C::promotion(['name' => 'Tự động, priority cao', 'requires_voucher' => false, 'priority' => 20]);
+    // Không bắt buộc mã nhưng có mã: vừa là khuyến mãi tự động vừa là khuyến mãi của mã — chỉ áp một lần.
+    C::promotion(['name' => 'Vừa tự động vừa có mã', 'requires_voucher' => false, 'priority' => 30, 'action_type' => 'amount_off', 'action_config' => ['amount' => 7_000]], ['CAHAI' => null]);
+
+    expect(collect($this->engine->evaluate(($this->context)(['TRUOC']))->applied)->pluck('name')->all())
+        ->toBe(['Vừa tự động vừa có mã', 'Tự động, priority cao', 'Mã, tạo trước', 'Tự động, cùng priority'])
+        ->and(collect($this->engine->evaluate(($this->context)(['CAHAI']))->applied)->pluck('voucherCode', 'name')->all())
+        ->toBe(['Vừa tự động vừa có mã' => 'CAHAI', 'Tự động, priority cao' => null, 'Tự động, cùng priority' => null]);
+});
+
+it('chỉ nạp khuyến mãi đang trong thời gian chạy; biên: đúng giờ bắt đầu thì chạy, đúng giờ kết thúc thì dừng', function () {
+    $this->freezeSecond();
+    C::promotion(['name' => 'Vừa bắt đầu', 'requires_voucher' => false, 'starts_at' => now()]);
+    C::promotion(['name' => 'Vừa kết thúc', 'requires_voucher' => false, 'ends_at' => now()]);
+    C::promotion(['name' => 'Đã kết thúc', 'requires_voucher' => false, 'ends_at' => now()->subMonth()]);
+    C::promotion(['name' => 'Sắp chạy', 'requires_voucher' => false, 'starts_at' => now()->addDay()]);
+    C::promotion(['name' => 'Cần mã, khách chưa nhập'], ['CHUANHAP' => null]);
+    $loaded = [];
+    Promotion::retrieved(function (Promotion $promotion) use (&$loaded): void {
+        $loaded[] = $promotion->name;
+    });
+
+    $applied = collect($this->engine->evaluate(($this->context)())->applied)->pluck('name')->all();
+    $inReadOnlyRequest = app(ReadOnlyRequest::class)->run(fn (): array => collect($this->engine->evaluate(($this->context)())->applied)->pluck('name')->all());
+
+    expect($applied)->toBe(['Vừa bắt đầu'])
+        ->and($inReadOnlyRequest)->toBe(['Vừa bắt đầu'])
+        ->and($loaded)->toBe(['Vừa bắt đầu', 'Vừa bắt đầu']);
+});
+
+it('ví mã trong request chỉ đọc: tính thử thêm mã không thêm truy vấn', function () {
+    $this->freezeSecond();
+    $codes = ['VI1', 'VI2', 'VI3'];
+    foreach ($codes as $code) {
+        $promotion = C::promotion(['name' => $code], [$code => null]);
+        $promotion->rules()->create(['rule_type' => 'fixture_min_subtotal', 'config' => ['min' => 1]]);
+    }
+    app(Extensions::class)->tag([MinSubtotalFixtureRule::class], PromotionRegistry::RULES_TAG);
+    $try = fn (string $code): array => collect($this->engine->evaluate(new PromotionContext(null, 'VND', ($this->context)()->lines, [$code], now()->getTimestamp(),
+        [PromotionContext::VOUCHER_LOOKAHEAD => $codes]))->applied)->pluck('name')->all();
+
+    app(ReadOnlyRequest::class)->run(function () use ($try): void {
+        expect($try('VI1'))->toBe(['VI1']);
+        DB::enableQueryLog();
+        expect($try('VI2'))->toBe(['VI2'])->and($try('VI3'))->toBe(['VI3'])->and(DB::getQueryLog())->toBe([]);
+    });
 });
 
 it('mã không dùng chung khách nhập: giảm nhiều hơn khuyến mãi đang áp thì thay thế, ít hơn thì từ chối not_combinable', function () {
