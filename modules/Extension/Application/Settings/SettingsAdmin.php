@@ -242,7 +242,9 @@ final class SettingsAdmin
                 $value = RichText::storeMarkdown((string) $value);
             }
             if ($definition->rules !== []) {
-                $validator = Validator::make(['value' => $value], ['value' => $definition->rules], [], ['value' => self::text($definition->label, $definition->key)]);
+                // `min`/`max` chỉ so theo giá trị khi có rule `integer`; không có thì Laravel so số ký tự.
+                $rules = is_int($value) ? ['integer', ...$definition->rules] : $definition->rules;
+                $validator = Validator::make(['value' => $value], ['value' => $rules], [], ['value' => self::text($definition->label, $definition->key)]);
                 if ($validator->fails()) {
                     throw ValidationException::withMessages(["values.{$key}" => $validator->errors()->first('value')]);
                 }

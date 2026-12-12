@@ -74,3 +74,19 @@ it('Email gửi đi: settings.mail sửa máy chủ và gửi thử được, m�
     ($this->as)(['settings.manage']);
     $this->put('/admin/settings', ['namespace' => 'core', 'values' => [MailSettings::PASSWORD => 'x', 'tax.calculator' => null]])->assertSessionHasNoErrors();
 });
+
+it('ô số trong Cài đặt kiểm khoảng theo giá trị, không theo số chữ số', function () {
+    $this->actingAs(T::staff(['admin.access', 'settings.manage']), 'staff');
+    $save = fn (string $key, int $value) => $this->put('/admin/settings', ['namespace' => 'core', 'values' => [$key => $value]]);
+
+    // min:1, max:100
+    $save('pricing.max_discount_percent', 0)->assertSessionHasErrors('values.pricing.max_discount_percent');
+    $save('pricing.max_discount_percent', 101)->assertSessionHasErrors('values.pricing.max_discount_percent');
+    $save('pricing.max_discount_percent', 100)->assertSessionHasNoErrors();
+    // min:7 — 90 ngày hợp lệ
+    $save('returns.attachments_retention_days', 90)->assertSessionHasNoErrors();
+    $save('returns.attachments_retention_days', 6)->assertSessionHasErrors('values.returns.attachments_retention_days');
+
+    expect(app(Settings::class)->get('core', 'pricing.max_discount_percent'))->toBe(100)
+        ->and(app(Settings::class)->get('core', 'returns.attachments_retention_days'))->toBe(90);
+});
