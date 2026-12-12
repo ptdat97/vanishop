@@ -27,7 +27,7 @@ final class CampaignController
 {
     public function __construct(private readonly AdminQueries $queries) {}
 
-    public function index(CampaignService $campaigns): Response
+    public function index(): Response
     {
         Gate::authorize('promotion.view');
 
@@ -40,7 +40,7 @@ final class CampaignController
                 'starts_at' => StoreClock::format($campaign->starts_at),
                 'ends_at' => StoreClock::format($campaign->ends_at),
                 'promotions_count' => (int) $campaign->getAttribute('promotions_count'),
-                'price_lists_count' => count($campaigns->priceListIds($campaign)),
+                'price_lists_count' => (int) $campaign->getAttribute('price_lists_count'),
                 'managed' => $campaign->isManaged(),
                 'edit_url' => $campaign->managedUrl() ?? route('admin.promotion.campaigns.edit', $campaign->id),
             ])->all(),

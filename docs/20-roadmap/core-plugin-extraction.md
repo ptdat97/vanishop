@@ -178,3 +178,43 @@ Mỗi plugin mới: đặc tả trong `docs/05-plugin/specs/` trước khi code,
 2. T4: tách sau go-live SME.
 3. T3 ✅ (0.5.184): `vani.storefront-extras` thành bundled (tự bật khi cài mới).
 4. N1 (`vani.url-redirects`): không cần — bỏ khỏi đợt go-live.
+
+## 8. Promotion: rà soát và tối ưu Core (2026-12-12)
+
+Đối chiếu Core `0.5.237`, extension API `1.102.0`. Cơ chế: [promotion](../03-domains/promotion.md).
+
+### 8.1 Ranh giới: không tách thêm
+
+| Thành phần | Kết luận | Tiêu chí ([commerce-kernel §2](../02-architecture/commerce-kernel.md#2-tiêu-chí-vào-core-hay-làm-plugin)) |
+|---|---|---|
+| Engine, giá sàn, stacking, lượt dùng, ngân sách, voucher | Giữ trong Core | Bất biến trong transaction đặt hàng |
+| `CampaignService`, `ManagedPromotions`, `Vouchers` | Giữ trong Core | Khung, `vani.pricing-campaign`, `vani.bundles`, `vani.coupon-code` dùng |
+| Action `percent_off*`, `amount_off*` | Giữ trong Core | Mặc định trung lập |
+| Rule (`in_brands`, `in_products`…), `buy_x_get_y`, `free_shipping` | Đã ở plugin | — |
+
+Core không chứa mã rule hay action nào của plugin.
+
+### 8.2 Đã làm
+
+| # | Vấn đề | Cách sửa | Kết quả |
+|---|---|---|---|
+| P1 ✅ | Mỗi lượt đánh giá đọc mọi khuyến mãi còn `active`, gồm cả đã kết thúc; request chỉ đọc còn đọc mọi khuyến mãi cần mã | Lọc thời gian ở SQL; khuyến mãi của mã lấy từ voucher đã đọc; tra rule một lần mỗi lượt | Xem số đo bên dưới |
+| P2 ✅ | `PromotionEvaluator` 670 dòng gồm chọn khuyến mãi, tính giảm và ghi lượt dùng | Tách `PromotionCandidates`, `PromotionUsageLedger`; contract `PromotionEngine` không đổi | Engine còn 486 dòng |
+| P3 ✅ | Admin → Khuyến mãi hiện toàn bộ, trong khi mỗi coupon của `vani.coupon-code` là một khuyến mãi | Phân trang 30/50/100 dòng, tìm theo tên hoặc đầu mã giảm giá | — |
+| P4 ✅ | Admin → Campaign: mỗi campaign một truy vấn đếm bảng giá | Đếm trong truy vấn danh sách | Số truy vấn không tăng theo số campaign |
+| P5 ✅ | Tài liệu Promotion lệch code (độc quyền chặn phí giao, ví dụ rule cũ) | Sửa theo code | — |
+
+Số đo P1, trung vị 15 lượt `PromotionEngine::evaluate` trên SQLite của bộ test, giỏ 5 dòng và một mã, mỗi khuyến mãi một rule. Luôn 4 truy vấn, trước và sau:
+
+| Dữ liệu (kèm 5 khuyến mãi tự động đang chạy) | Trước | Sau |
+|---|---|---|
+| Không có khuyến mãi cũ | 0,9 ms | 1,0 ms |
+| 300 đã kết thúc | 10,0 ms | 1,0 ms |
+| 300 đã kết thúc + 300 cần mã, request chỉ đọc | 17,3 ms | 1,0 ms |
+
+### 8.3 Chờ Owner quyết
+
+| # | Vấn đề | Đề xuất |
+|---|---|---|
+| Q1 | **Sửa khuyến mãi làm đổi số tiền thu hồi của đơn đã đặt.** Khách bớt hàng → `recheck` dùng cấu hình **hiện tại** với action không theo ngữ cảnh (`percent_off`, `percent_off_product`, `amount_off`, action plugin chỉ implement `PromotionAction`). Đã tái hiện: đặt lúc giảm 10% (10.000đ), Admin sửa còn 2% → kiểm tra lại ra 2.000đ, phần hàng giữ lại bị thu hồi oan tới 8.000đ. Action theo đơn và theo ngữ cảnh không bị, vì đã lưu `promotion_usages.recheck_config` lúc đặt | Lưu `recheck_config` cho mọi khuyến mãi tiền hàng. Đơn đã đặt trước khi sửa giữ cách cũ |
+| Q2 | `percent_off` và `percent_off_product` tính giống hệt nhau nhưng hiện thành hai lựa chọn trong form Admin | Ẩn `percent_off` khi tạo mới, khuyến mãi đã lưu vẫn chạy và sửa được. Không gỡ mã loại: `vani.coupon-code` và dữ liệu đã lưu đang dùng |

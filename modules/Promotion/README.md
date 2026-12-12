@@ -33,6 +33,7 @@ Khuyến mãi, mã giảm giá, chiến dịch (khuyến mãi + bảng giá ch�
 | `DescribesPromotionActionConfig` | interface | plugin |
 | `ExplainsIneligibility` | interface | plugin (0.5.109) |
 | `ManagedPromotions` | interface | plugin |
+| `OrderPromotionAction` | interface | tag `vani.promotion.actions`, plugin |
 | `PromotionAction` | interface | tag `vani.promotion.actions`, plugin |
 | `PromotionEngine` | interface | plugin |
 | `PromotionRule` | interface | tag `vani.promotion.rules`, plugin |

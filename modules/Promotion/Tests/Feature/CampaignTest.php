@@ -1,6 +1,7 @@
 <?php
 
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -150,4 +151,24 @@ it('campaign do plugin quản lý: sync ghi lịch xuống bảng giá của plu
 
     $campaigns->remove('vani.pricing-campaign', '3');
     expect(Campaign::query()->whereKey($id)->exists())->toBeFalse();
+});
+
+it('danh sách campaign đếm bảng giá theo từng campaign, số truy vấn không tăng theo số campaign', function () {
+    $this->post($this->base, ($this->payload)())->assertSessionHasNoErrors();
+    $queries = function (): int {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->get($this->base)->assertOk();
+
+        return count(DB::getQueryLog());
+    };
+    $queries();
+    $one = $queries();
+    foreach (range(1, 5) as $i) {
+        $this->post($this->base, ($this->payload)(['code' => "nhap-{$i}", 'promotion_ids' => [], 'price_list_ids' => [], 'starts_at' => '2026-01-01T00:00']))->assertSessionHasNoErrors();
+    }
+
+    expect($queries())->toBe($one);
+    $this->get($this->base)->assertInertia(fn (Assert $page) => $page->has('campaigns', 6)
+        ->where('campaigns', fn ($campaigns): bool => collect($campaigns)->pluck('price_lists_count', 'code')->filter()->all() === ['sale-1111' => 1]));
 });

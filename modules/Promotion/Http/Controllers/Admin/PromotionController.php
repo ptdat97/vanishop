@@ -41,10 +41,13 @@ final class PromotionController
     public function index(Request $request, AdminScreen $screen, PromotionRegistry $registry): Response
     {
         Gate::authorize('promotion.view');
+        $validated = $request->validate(['per_page' => ['sometimes', 'integer', Rule::in([30, 50, 100])]]);
+        $search = is_string($request->query('q')) ? trim($request->query('q')) : '';
         $extensionFilters = array_filter((array) $request->query('ext', []), 'is_string');
         $extensionIds = $screen->filterIds('promotion', $extensionFilters);
         $sort = ListSort::fromRequest($request, ['name' => 'name', 'period' => 'starts_at', 'usage' => 'usage_count']);
-        $promotions = $this->queries->promotions($extensionIds, $sort);
+        $page = $this->queries->promotions($extensionIds, $sort, (int) ($validated['per_page'] ?? 30), $search);
+        $promotions = collect($page->items());
 
         $actions = $registry->actions();
 
@@ -52,6 +55,8 @@ final class PromotionController
             'baseUrl' => route('admin.promotion.promotions.index'),
             'labels' => __('promotion::labels'),
             'sort' => $sort?->toArray(),
+            'filters' => ['q' => $search],
+            'pagination' => ['page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'from' => $page->firstItem(), 'to' => $page->lastItem(), 'total' => $page->total(), 'per_page' => $page->perPage()],
             'promotions' => $promotions->map(fn (Promotion $promotion): array => [
                 'id' => $promotion->id,
                 'name' => $promotion->name,

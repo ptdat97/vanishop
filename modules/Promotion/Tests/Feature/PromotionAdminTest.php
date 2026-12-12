@@ -142,3 +142,19 @@ it('kiểm tra quyền', function () {
     $this->get($this->base)->assertOk();
     $this->post($this->base, promotionPayload())->assertForbidden();
 });
+
+it('danh sách khuyến mãi phân trang 30/50/100 dòng và tìm theo tên hoặc đầu mã giảm giá, giữ điều kiện khi chuyển trang', function () {
+    foreach (range(1, 31) as $i) {
+        Promotion::query()->create([...promotionPayload(['name' => "Giảm đợt {$i}"])]);
+    }
+    $vip = Promotion::query()->create([...promotionPayload(['name' => 'Khách thân thiết 10%'])]);
+    $vip->vouchers()->create(['code' => 'VIP2026', 'status' => 'active']);
+
+    $this->get($this->base)->assertInertia(fn (Assert $page) => $page->has('promotions', 30)
+        ->where('promotions.0.id', $vip->id)->where('pagination.total', 32)->where('pagination.last_page', 2));
+    $this->get("{$this->base}?per_page=50")->assertInertia(fn (Assert $page) => $page->has('promotions', 32));
+    $this->get("{$this->base}?per_page=7")->assertSessionHasErrors('per_page');
+    $this->get("{$this->base}?page=2&q=".rawurlencode('đợt'))->assertInertia(fn (Assert $page) => $page->has('promotions', 1)
+        ->where('filters.q', 'đợt')->where('pagination.total', 31)->where('promotions.0.name', 'Giảm đợt 1'));
+    $this->get("{$this->base}?q=vip20")->assertInertia(fn (Assert $page) => $page->has('promotions', 1)->where('promotions.0.id', $vip->id));
+});

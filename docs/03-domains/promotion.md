@@ -52,8 +52,16 @@ flowchart LR
     G --> H[Ghi nhận mức giảm trong kết quả]
 ```
 
+Ba class trong `modules/Promotion/Application`, sau contract `PromotionEngine`:
+
+| Class | Việc |
+|---|---|
+| `PromotionCandidates` | Chọn khuyến mãi được xét (B, C) và lý do từ chối mã. Khuyến mãi tự động lọc khoảng bắt đầu–kết thúc ngay ở SQL, nên khuyến mãi đã kết thúc không làm chậm giỏ và checkout |
+| `PromotionEvaluator` | Áp rule, stacking, action, giá sàn (D–H); `recheck` khi huỷ một phần |
+| `PromotionUsageLedger` | Ghi, trả và điều chỉnh lượt dùng, ngân sách (§5) |
+
 - **Stacking**: `exclusive` có priority cao nhất thắng và dừng; `combinable` cộng dồn theo thứ tự priority, mỗi action tính trên giá **sau** action trước. Từ 0.5.194 `exclusive` chỉ chặn **trong cùng loại**: ưu đãi tiền hàng độc quyền không chặn ưu đãi phí giao và ngược lại.
-- **Kết hợp mã** (0.5.194, Owner duyệt): chỉ hai loại mã — giảm giá sản phẩm (`VoucherRejection::TYPE_PRODUCT`, action thường) và giảm phí giao (`TYPE_SHIPPING`, action là `ShippingPromotionAction`). Mỗi loại tối đa **một** mã, mỗi đơn tối đa **hai** mã khác loại. Mã cùng loại thứ hai bị từ chối `duplicate_type` — mã đứng trước trong danh sách giữ chỗ (mã hỏng vì không tồn tại/hết hạn/hết lượt… không giữ chỗ), không tự thay; khách đổi mã có chủ đích (Blade: "Đổi sang mã này", `replace`; API: `PUT /vouchers` cả danh sách). Luật ở engine (`PromotionEvaluator::vouchers()`) nên áp như nhau cho Storefront API, Blade, ví mã và đặt hàng. Giá tự động (flash sale, giá đặc biệt — Pricing) và khuyến mãi không cần mã **không** tính vào giới hạn mã; cộng dồn với chúng theo `stacking` và trần giảm. Báo giá xác thực lại mã mỗi lần giỏ, địa chỉ, phương thức giao đổi; đặt hàng với mã không còn dùng được → `422 checkout.voucher_rejected` (không tự bỏ mã).
+- **Kết hợp mã** (0.5.194, Owner duyệt): chỉ hai loại mã — giảm giá sản phẩm (`VoucherRejection::TYPE_PRODUCT`, action thường) và giảm phí giao (`TYPE_SHIPPING`, action là `ShippingPromotionAction`). Mỗi loại tối đa **một** mã, mỗi đơn tối đa **hai** mã khác loại. Mã cùng loại thứ hai bị từ chối `duplicate_type` — mã đứng trước trong danh sách giữ chỗ (mã hỏng vì không tồn tại/hết hạn/hết lượt… không giữ chỗ), không tự thay; khách đổi mã có chủ đích (Blade: "Đổi sang mã này", `replace`; API: `PUT /vouchers` cả danh sách). Luật ở engine (`PromotionCandidates::accept()`) nên áp như nhau cho Storefront API, Blade, ví mã và đặt hàng. Giá tự động (flash sale, giá đặc biệt — Pricing) và khuyến mãi không cần mã **không** tính vào giới hạn mã; cộng dồn với chúng theo `stacking` và trần giảm. Báo giá xác thực lại mã mỗi lần giỏ, địa chỉ, phương thức giao đổi; đặt hàng với mã không còn dùng được → `422 checkout.voucher_rejected` (không tự bỏ mã).
 - **Mã không dùng chung khách nhập** (0.5.191): khuyến mãi `exclusive` cần mã bị chặn vì đã có khuyến mãi khác được áp thì được tính riêng; giảm tiền hàng **nhiều hơn** tổng đang áp thì thay thế toàn bộ (có lợi cho khách), không thì bị từ chối với lý do `not_combinable` (câu riêng cho khách). Mã đủ điều kiện nhưng không xét vì khuyến mãi độc quyền đã dừng cũng nhận `not_combinable`. Chỉ ở bước tiền hàng. Mã thay thế ghi các khuyến mãi bị thay (`AppliedPromotion::$displaced` → `order_adjustments.meta.displaced`, 0.5.198).
 - **Kẹp trần có giải thích** (0.5.198): khuyến mãi bị kẹp theo trần giảm/giá sàn ghi số action đề xuất (`AppliedPromotion::$requested` → `order_adjustments.meta.requested_amount`); Admin → chi tiết đơn hiện "đề xuất X, chỉ áp Y". Từ 0.5.199 số đề xuất lưu theo dòng (`order_lines.meta.promotions_requested`, cùng mốc số lượng với `meta.promotions`) nên huỷ một phần tính lại theo số lượng còn lại; khuyến mãi bị thu hồi trên dòng thì bỏ số đề xuất của dòng. Khách thấy câu giải thích ở báo giá (`adjustments[].note`).
 - **Khuyến mãi tự động bị bỏ qua** (0.5.199): đủ điều kiện nhưng giảm 0 vì mọi dòng đã chạm trần (`discount_cap`) hoặc vượt ngân sách (`budget_exhausted`) → `PromotionResult::$skipped`, lưu `orders.meta.pricing_trace.skipped_promotions`. Khách chỉ thấy `discount_cap` (`skipped_promotions` ở giỏ/báo giá).
@@ -90,7 +98,7 @@ flowchart LR
 
 Với giảm theo sản phẩm, dùng các rule `in_products` hoặc `in_collections` của plugin để giới hạn dòng nhận ưu đãi. Với giảm trên đơn, các rule quyết định đơn có đủ điều kiện. Engine phân bổ giảm trên toàn bộ tiền hàng và dồn phần vượt giá sàn của một dòng sang các dòng còn đủ dư địa. Hai mã `amount_off` và `percent_off` tiếp tục dùng cách tính trước đây cho khuyến mãi đã lưu.
 
-Phí giao được báo sau khi tính giảm tiền hàng, nên ưu đãi tiền hàng có thứ tự trước ưu đãi giao hàng. Trong mỗi bước dùng priority như thường lệ. Ưu đãi tiền hàng độc quyền chặn ưu đãi phí giao. Ưu đãi phí giao độc quyền chỉ áp dụng khi chưa có ưu đãi nào. Mức giảm phí giao dùng chung quy trình kiểm voucher, giới hạn lượt và ngân sách. Có thể gắn voucher phí giao vào giỏ trước khi chọn phương thức hoặc nhập địa chỉ. Checkout kiểm tra lại theo cước thực tế. Đơn lưu phí giao sau giảm và một dòng điều chỉnh có `meta.target = shipping`. Huỷ một phần giữ phí giao đã chốt. Huỷ toàn đơn hoàn lượt và ngân sách.
+Phí giao được báo sau khi tính giảm tiền hàng, nên ưu đãi tiền hàng có thứ tự trước ưu đãi giao hàng. Trong mỗi bước dùng priority như thường lệ. Độc quyền chỉ chặn trong cùng loại (§4): ưu đãi tiền hàng độc quyền không chặn ưu đãi phí giao, ưu đãi phí giao độc quyền chỉ xét với ưu đãi phí giao khác. Mức giảm phí giao dùng chung quy trình kiểm voucher, giới hạn lượt và ngân sách. Có thể gắn voucher phí giao vào giỏ trước khi chọn phương thức hoặc nhập địa chỉ. Checkout kiểm tra lại theo cước thực tế. Đơn lưu phí giao sau giảm và một dòng điều chỉnh có `meta.target = shipping`. Huỷ một phần giữ phí giao đã chốt. Huỷ toàn đơn hoàn lượt và ngân sách.
 
 ## 5.1 Campaign (Implemented, 0.3.36)
 
@@ -122,31 +130,7 @@ Khuyến mãi, bảng giá sale/thành viên và campaign có thêm **lịch l�
 
 ## 6. Ví dụ plugin rule
 
-```php
-namespace Plugin\PromotionRules\Rules;
-
-final class FirstOrderRule implements PromotionRule
-{
-    public function __construct(private OrderReader $orders) {}
-
-    public function type(): string { return 'first_order'; }
-
-    public function configSchema(): array
-    {
-        return ['type' => 'object', 'properties' => []];
-    }
-
-    public function evaluate(PromotionContext $ctx, RuleConfig $config): Eligibility
-    {
-        if ($ctx->customer === null) {
-            return Eligibility::none();
-        }
-        $hasOrders = $this->orders->customerHasCompletedOrder($ctx->customer->id);
-
-        return $hasOrders ? Eligibility::none() : Eligibility::wholeCart($ctx->cart);
-    }
-}
-```
+Rule tham chiếu: [InBrandsRule](../../custom/plugin/PromotionRules/Domain/Rules/InBrandsRule.php) (`in_brands`). `evaluate()` nhận `PromotionContext`, cấu hình dạng mảng và tập dòng còn đủ điều kiện; trả tập đó hoặc `Eligibility::none()`.
 
 ### 6.1 Rule "thuộc brand"
 

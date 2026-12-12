@@ -6,9 +6,10 @@ import ExtensionActions from '@admin/Components/Extensions/ExtensionActions.vue'
 import ExtensionFilters from '@admin/Components/Extensions/ExtensionFilters.vue';
 import ExtensionTools from '@admin/Components/Extensions/ExtensionTools.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
+import Pagination from '@admin/Components/Pagination.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { useMoney } from '@admin/money';
-import { primaryButton, secondaryButton } from '@admin/styles';
+import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import type { ExtensionList } from '@admin/types';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { reactive, ref, watch } from 'vue';
@@ -39,13 +40,18 @@ const props = defineProps<{
     canManage: boolean;
     campaignsUrl: string;
     sort: ListSortState | null;
+    filters: { q: string };
+    pagination: { page: number; last_page: number; from: number | null; to: number | null; total: number; per_page: number };
     /** Cột/lọc/thao tác hàng loạt/công cụ của plugin (EP v3 X1). */
     extensions: ExtensionList;
 }>();
 const ext = reactive<Record<string, string>>({ ...props.extensions.filterValues });
 const selected = ref<number[]>([]);
 const list = useListQuery(() => props.baseUrl);
-const reload = (sort = props.sort): void => list.visit({ ext: { ...ext }, ...list.sortQuery(sort) });
+const q = ref(props.filters.q);
+const perPageOptions = [30, 50, 100];
+const reload = (page = 1, pageSize = props.pagination.per_page, sort = props.sort): void =>
+    list.visit({ q: q.value, ext: { ...ext }, ...list.sortQuery(sort), page, per_page: pageSize });
 watch(ext, () => reload());
 
 const money = useMoney();
@@ -85,6 +91,12 @@ function openPromotion(promotion: { managed: boolean; edit_url: string }): void 
         <Link v-if="canManage" :href="`${baseUrl}/create`" :class="primaryButton">{{ t('promotion::admin.promotions_index.add_promotion') }}</Link>
     </PageHeader>
     <ExtensionTools :tools="extensions.tools ?? []" />
+    <form class="mb-3 flex flex-wrap items-center gap-2" @submit.prevent="reload()">
+        <div class="w-72">
+            <input v-model="q" type="search" :class="inputClass" :placeholder="t('promotion::admin.promotions_index.name_or_voucher_code')" :aria-label="t('promotion::admin.promotions_index.search_promotions')" />
+        </div>
+        <button type="submit" :class="secondaryButton">{{ t('promotion::admin.promotions_index.search') }}</button>
+    </form>
     <div v-if="extensions.filters.length || extensions.actions.length" class="mb-2 flex flex-wrap items-center gap-2 text-sm">
         <ExtensionFilters v-model="ext" :filters="extensions.filters" />
         <template v-if="extensions.actions.length">
@@ -92,7 +104,7 @@ function openPromotion(promotion: { managed: boolean; edit_url: string }): void 
             <ExtensionActions :actions="extensions.actions" :ids="selected" :selection-description="t('promotion::admin.promotions_index.promotions')" />
         </template>
     </div>
-    <DataTable v-model:selected="selected" :sort="sort" :loading="list.loading.value" @sort="(next) => reload(next)" :extensions="extensions" :columns="columns" :rows="promotions" :row-label="(promotion) => promotion.name" :row-click="openPromotion" :empty-text="t('promotion::admin.promotions_index.no_promotions_yet')">
+    <DataTable v-model:selected="selected" :sort="sort" :loading="list.loading.value" @sort="(next) => reload(1, pagination.per_page, next)" :extensions="extensions" :columns="columns" :rows="promotions" :row-label="(promotion) => promotion.name" :row-click="openPromotion" :empty-text="filters.q ? t('promotion::admin.promotions_index.no_matching_promotions') : t('promotion::admin.promotions_index.no_promotions_yet')">
         <template #cell-name="{ row }">
             <div class="font-medium">{{ row.name }}</div>
             <div class="mt-1 flex flex-wrap items-center gap-1 text-xs text-slate-400">
@@ -106,4 +118,5 @@ function openPromotion(promotion: { managed: boolean; edit_url: string }): void 
         <template #cell-usage="{ row }">{{ row.usage_count }}<span v-if="row.usage_limit"> / {{ row.usage_limit }}</span></template>
         <template #cell-vouchers="{ row }">{{ row.requires_voucher ? row.vouchers_count : t('promotion::admin.promotions_index.automatic') }}</template>
     </DataTable>
+    <Pagination :current="pagination.page" :last="pagination.last_page" :from="pagination.from" :to="pagination.to" :total="pagination.total" :per-page="pagination.per_page" :per-page-options="perPageOptions" @change="reload($event)" @per-page-change="reload(1, $event)" />
 </template>
