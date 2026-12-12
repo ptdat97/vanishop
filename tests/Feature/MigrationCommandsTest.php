@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Modules\Extension\Application\Plugins\ManifestRepository;
 use Modules\Extension\Application\Plugins\PluginActivation;
+use Modules\Extension\Application\Plugins\PluginAssets;
 use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Application\Plugins\PluginStateCache;
 use Modules\Extension\Domain\Plugin\PluginStatus;
@@ -32,6 +33,8 @@ final class MigrationCommandsTest extends TestCase
         $this->temporary = storage_path('framework/testing/migrations-'.uniqid());
         File::ensureDirectoryExists($this->temporary);
         $this->app->instance(PluginStateCache::class, new PluginStateCache(new Filesystem, $this->temporary.'/cache.php'));
+        // Cài/gỡ plugin trong test không đụng tài nguyên đã publish của bản dev (`public/plugins`).
+        $this->app->instance(PluginAssets::class, new PluginAssets($this->temporary.'/public'));
         PluginActivation::forgetCache();
 
         $mysqlDatabase = getenv('VANI_MIGRATION_TEST_DATABASE');
