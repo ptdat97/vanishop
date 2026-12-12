@@ -9,7 +9,7 @@ import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { useDateTime } from '@admin/datetime';
 import { labelOptions, recordOptions } from '@admin/options';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
 const props = defineProps<{
@@ -66,7 +66,7 @@ function search(changes: { role?: number | null; status?: string | null; page?: 
         <button type="submit" :class="secondaryButton">{{ t('identity::admin.staff_index.search') }}</button>
     </form>
 
-    <DataTable :columns="columns" :rows="staff.data" :sort="sort" :loading="list.loading.value" @sort="(next) => search({ sort: next })" :row-label="(member) => member.email" :row-click="(member) => router.visit(`${props.baseUrl}/${member.id}/edit`)" :empty-text="t('identity::admin.staff_index.no_matching_staff')">
+    <DataTable :columns="columns" :rows="staff.data" :sort="sort" :loading="list.loading.value" @sort="(next) => search({ sort: next })" :row-label="(member) => member.email" :row-url="(member) => `${baseUrl}/${member.id}/edit`" :empty-text="t('identity::admin.staff_index.no_matching_staff')">
         <template #cell-name="{ row }">
             <div class="font-medium">{{ row.name }}</div>
             <div class="text-xs text-slate-400">{{ row.email }}</div>

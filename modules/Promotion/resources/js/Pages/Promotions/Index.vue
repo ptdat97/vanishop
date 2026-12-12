@@ -11,7 +11,7 @@ import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { useMoney } from '@admin/money';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import type { ExtensionList } from '@admin/types';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { reactive, ref, watch } from 'vue';
 import type { PromotionLabels } from '../../labels';
 
@@ -76,10 +76,8 @@ function describe(type: string, label: string | null, config: Record<string, unk
 }
 
 /** Mở dòng: khuyến mãi do plugin quản lý → màn hình sửa của plugin (plugin tự kiểm quyền); còn lại cần quyền sửa khuyến mãi. */
-function openPromotion(promotion: { managed: boolean; edit_url: string }): void {
-    if (props.canManage || promotion.managed) {
-        router.visit(promotion.edit_url);
-    }
+function promotionUrl(promotion: { managed: boolean; edit_url: string }): string | null {
+    return props.canManage || promotion.managed ? promotion.edit_url : null;
 }
 </script>
 
@@ -104,7 +102,7 @@ function openPromotion(promotion: { managed: boolean; edit_url: string }): void 
             <ExtensionActions :actions="extensions.actions" :ids="selected" :selection-description="t('promotion::admin.promotions_index.promotions')" />
         </template>
     </div>
-    <DataTable v-model:selected="selected" :sort="sort" :loading="list.loading.value" @sort="(next) => reload(1, pagination.per_page, next)" :extensions="extensions" :columns="columns" :rows="promotions" :row-label="(promotion) => promotion.name" :row-click="openPromotion" :empty-text="filters.q ? t('promotion::admin.promotions_index.no_matching_promotions') : t('promotion::admin.promotions_index.no_promotions_yet')">
+    <DataTable v-model:selected="selected" :sort="sort" :loading="list.loading.value" @sort="(next) => reload(1, pagination.per_page, next)" :extensions="extensions" :columns="columns" :rows="promotions" :row-label="(promotion) => promotion.name" :row-url="promotionUrl" :empty-text="filters.q ? t('promotion::admin.promotions_index.no_matching_promotions') : t('promotion::admin.promotions_index.no_promotions_yet')">
         <template #cell-name="{ row }">
             <div class="font-medium">{{ row.name }}</div>
             <div class="mt-1 flex flex-wrap items-center gap-1 text-xs text-slate-400">

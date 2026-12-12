@@ -4,7 +4,7 @@ import DataTable from '@admin/Components/DataTable.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { primaryButton, secondaryButton } from '@admin/styles';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 type State = 'draft' | 'scheduled' | 'running' | 'waiting' | 'ended' | 'stopped';
@@ -45,9 +45,9 @@ const columns = computed(() => [
             <a :href="urls.storefront" :class="secondaryButton">{{ t('vani-pricing-campaign::admin.index.view_page') }}</a>
             <Link v-if="can.manage" :href="urls.create" :class="primaryButton">{{ t('vani-pricing-campaign::admin.index.add') }}</Link>
         </PageHeader>
-        <DataTable :columns="columns" :rows="campaigns" :row-label="(row) => row.name" :row-click="(row) => router.visit(row.edit_url)" :empty-text="t('vani-pricing-campaign::admin.index.empty')">
+        <DataTable :columns="columns" :rows="campaigns" :row-label="(row) => row.name" :row-url="(row) => row.edit_url" :empty-text="t('vani-pricing-campaign::admin.index.empty')">
             <template #cell-name="{ row }">
-                <Link :href="row.edit_url" class="hover:underline">{{ row.name }}</Link>
+                <span class="font-medium">{{ row.name }}</span>
                 <div class="text-xs text-slate-500">{{ t(`vani-pricing-campaign::admin.template.${row.template}`) }}<template v-if="row.recurring"> · {{ t('vani-pricing-campaign::admin.index.recurring') }}</template></div>
                 <div class="text-xs text-slate-400">{{ row.period.join(' → ') }}</div>
             </template>

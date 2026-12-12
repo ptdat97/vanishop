@@ -70,9 +70,9 @@ function changePageSize(pageSize: number): void {
         </form>
     </div>
 
-    <DataTable :columns="columns" :rows="items.data" :row-label="(item) => item.title" :empty-text="t('vani-cms::admin.content_index.no_singular_yet', { singular: kindLabels[kind].singular })">
+    <DataTable :columns="columns" :rows="items.data" :row-label="(item) => item.title" :row-url="(item) => `${urls.index}/${item.id}`" :empty-text="t('vani-cms::admin.content_index.no_singular_yet', { singular: kindLabels[kind].singular })">
         <template #cell-title="{ row }">
-            <Link :href="`${urls.index}/${row.id}`" class="font-medium text-red-700 hover:underline">{{ row.title }}</Link>
+            <span class="font-medium">{{ row.title }}</span>
             <div class="text-xs text-slate-400">/{{ kind === 'pages' ? 'trang' : 'tin-tuc' }}/{{ row.slug }}</div>
         </template>
         <template #cell-status="{ row }">

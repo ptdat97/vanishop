@@ -8,7 +8,7 @@ import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { useListQuery } from '@admin/list';
 import { labelOptions } from '@admin/options';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
 type Receipt = { id: number; number: string; location: string | null; supplier: string | null; lines: number; units: number; status: string; created_at: string; received_at: string | null };
@@ -52,7 +52,7 @@ function search(page = 1): void {
         <button type="submit" :class="secondaryButton">{{ t('inventory::admin.receipts_index.filter') }}</button>
     </form>
 
-    <DataTable :columns="columns" :rows="receipts.data" :loading="list.loading.value" :row-label="(row) => row.number" :row-click="(row) => router.visit(`${urls.base}/${row.id}`)" :empty-text="t('inventory::admin.receipts_index.no_goods_receipts_yet')">
+    <DataTable :columns="columns" :rows="receipts.data" :loading="list.loading.value" :row-label="(row) => row.number" :row-url="(row) => `${urls.base}/${row.id}`" :empty-text="t('inventory::admin.receipts_index.no_goods_receipts_yet')">
         <template #cell-supplier="{ row }">{{ row.supplier ?? '—' }}</template>
         <template #cell-units="{ row }">{{ row.units }} <span class="text-xs text-slate-500">({{ row.lines }} SKU)</span></template>
         <template #cell-status="{ row }">

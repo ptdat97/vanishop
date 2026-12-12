@@ -4,7 +4,7 @@ import DataTable from '@admin/Components/DataTable.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { primaryButton, secondaryButton } from '@admin/styles';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { stateTone } from '../../priceListState';
 
 type Overview = {
@@ -98,7 +98,7 @@ const columns = [
             <p v-if="overview.warnings.capped" class="mt-2 text-xs text-slate-500">{{ t('pricing::admin.price_lists_index.only_first_checked_prices_were', { checked: overview.warnings.checked }) }}</p>
         </div>
     </section>
-    <DataTable :columns="columns" :rows="priceLists" :row-label="(list) => list.name" :row-click="(list) => router.visit(list.managed?.url ?? `${props.baseUrl}/${list.id}/prices`)" :empty-text="t('pricing::admin.price_lists_index.no_price_lists_yet')">
+    <DataTable :columns="columns" :rows="priceLists" :row-label="(list) => list.name" :row-url="(list) => list.managed?.url ?? `${baseUrl}/${list.id}/prices`" :empty-text="t('pricing::admin.price_lists_index.no_price_lists_yet')">
         <template #cell-name="{ row }">
             <div class="font-medium">{{ row.name }}</div>
             <div class="font-mono text-xs text-slate-400">{{ row.code }}</div>
@@ -114,7 +114,7 @@ const columns = [
             <span v-else class="text-slate-400">{{ t('pricing::admin.price_lists_index.unlimited') }}</span>
         </template>
         <template #cell-actions="{ row }">
-            <Link v-if="canManage && !row.managed" :href="`${baseUrl}/${row.id}/edit`" class="text-indigo-600 hover:underline" @click.stop>{{ t('pricing::admin.price_lists_index.information') }}</Link>
+            <Link v-if="canManage && !row.managed" :href="`${baseUrl}/${row.id}/edit`" class="text-indigo-600 hover:underline">{{ t('pricing::admin.price_lists_index.information') }}</Link>
         </template>
     </DataTable>
 </template>

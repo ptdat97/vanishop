@@ -2,7 +2,7 @@
 import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 
 type ReconciliationRun = {
     id: number;
@@ -39,8 +39,7 @@ const columns = [
         :subtitle="t('inventory::admin.reconciliations_index.results_vaniinventoryverify_daily_vaniwarehousereconcile_external')"
     />
 
-    <DataTable :columns="columns" :rows="runs" :empty-text="t('inventory::admin.reconciliations_index.no_reconciliation_sessions_yet')">
-        <template #cell-source_label="{ row }"><Link :href="`${baseUrl}/${row.id}`" class="text-indigo-600 hover:underline">{{ row.source_label }}</Link></template>
+    <DataTable :columns="columns" :rows="runs" :row-label="(run) => run.source_label" :row-url="(run) => `${baseUrl}/${run.id}`" :empty-text="t('inventory::admin.reconciliations_index.no_reconciliation_sessions_yet')">
         <template #cell-open="{ row }"><span :class="row.open > 0 ? 'font-medium text-red-600' : 'text-green-600'">{{ row.open }}</span></template>
     </DataTable>
 </template>

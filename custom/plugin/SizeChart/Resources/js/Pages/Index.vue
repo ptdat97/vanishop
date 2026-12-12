@@ -27,9 +27,9 @@ const columns = [
         <Link v-if="can.manage" :href="urls.create" :class="primaryButton">{{ t('vani-size-chart::admin.index.add_size_chart') }}</Link>
     </PageHeader>
 
-    <DataTable :columns="columns" :rows="charts" :row-label="(chart) => chart.name" :empty-text="t('vani-size-chart::admin.index.no_size_charts_yet')">
+    <DataTable :columns="columns" :rows="charts" :row-label="(chart) => chart.name" :row-url="(chart) => `${urls.base}/${chart.id}`" :empty-text="t('vani-size-chart::admin.index.no_size_charts_yet')">
         <template #cell-name="{ row }">
-            <Link :href="`${urls.base}/${row.id}`" class="font-medium text-indigo-600">{{ row.name }}</Link>
+            <span class="font-medium">{{ row.name }}</span>
             <span v-if="row.is_default" class="ml-2 rounded bg-indigo-50 px-1.5 py-0.5 text-xs text-indigo-700">{{ t('vani-size-chart::admin.index.default') }}</span>
         </template>
         <template #cell-assignments="{ row }">

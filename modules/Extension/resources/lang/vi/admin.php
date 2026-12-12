@@ -15,7 +15,6 @@ return [
         'bulk_skipped' => 'Bỏ qua do trạng thái không phù hợp: :ids',
         'all_statuses' => 'Mọi trạng thái',
         'all_types' => 'Mọi loại',
-        'details' => 'Chi tiết',
         'error' => 'Lỗi',
         'name_id_description_author' => 'Tên, id, mô tả hoặc tác giả',
         'no_matching_plugins' => 'Không có plugin phù hợp.',

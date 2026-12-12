@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.246 — 2026-12-12 · Extension API 1.108.0
+
+Bảng danh sách Admin mở trang theo một cách: bấm cả dòng.
+
+- **Mới:** `@admin/Components/DataTable.vue` thêm `rowUrl` (`(row) => string | null`): cả dòng là lối vào trang đích chính. Ctrl/⌘/Shift + bấm hoặc nút giữa chuột mở tab mới; Enter/Space khi dòng đang được chọn bằng bàn phím; `null` = dòng không bấm được. Bôi đen chữ trong dòng để sao chép không mở trang.
+- **Quy ước:** `rowClick` chỉ còn cho thao tác tại chỗ (mở hộp sửa, chọn dòng), không `router.visit` (`AdminUiTest` chặn). `Link`/`a` trong ô chỉ dùng cho trang khác trang đích chính, hoặc khi dòng không có một trang đích rõ ràng (vd. thanh toán, vận đơn).
+- Danh sách plugin bỏ liên kết "Chi tiết": bấm dòng. Các cột tên/mã không còn là liên kết riêng.
+- **Plugin đã cập nhật** (tăng patch): `vani.size-chart`, `vani.cms`, `vani.store-contents`, `vani.workflow`, `vani.lookbook`, `vani.bundles`, `vani.pricing-campaign`, `vani.coupon-code`, `vani.warehouse`.
+
 ## 0.5.245 — 2026-12-12 · Extension API 1.107.0
 
 Có lại `vani_route()` và `vani_phone()`, chỉ cho view Blade của theme và plugin ([ADR-037](../19-adr/ADR-037-vani-helpers.md)). HTML, URL và Storefront API không đổi.

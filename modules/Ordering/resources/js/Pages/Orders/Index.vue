@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
-import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 
 import { t } from '@admin/i18n';
 import { useListQuery, type ListSortState } from '@admin/list';
@@ -388,13 +388,14 @@ function clearFilters(): void {
     search();
 }
 
-function openOrder(order: Order): void {
+/** URL chi tiết đơn, kèm bộ lọc hiện tại để quay lại đúng danh sách. */
+function orderUrl(order: Order): string {
     const query =
         typeof window !== 'undefined'
             ? window.location.search
             : '';
 
-    router.visit(`${props.baseUrl}/${order.id}${query}`);
+    return `${props.baseUrl}/${order.id}${query}`;
 }
 
 /* --------------------------------------------------------------------------
@@ -917,7 +918,7 @@ function submitBulkStatus(): void {
 
     <!-- Orders table -->
     <DataTable v-model:selected="selected" :columns="columns" :rows="displayOrders" :extensions="extensions"
-        :sort="sort" :loading="list.loading.value" :row-label="(order) => order.number" :row-click="openOrder"
+        :sort="sort" :loading="list.loading.value" :row-label="(order) => order.number" :row-url="orderUrl"
         :empty-text="t('ordering::admin.orders_index.no_orders')
             " @sort="
             (next) =>

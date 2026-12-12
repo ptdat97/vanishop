@@ -53,10 +53,10 @@ function changePageSize(pageSize: number): void {
     <form class="mb-4 max-w-sm" @submit.prevent="search()">
         <input v-model="q" :class="inputClass" :placeholder="t('vani-lookbook::admin.index.search_name_path')" :aria-label="t('vani-lookbook::admin.index.search_lookbooks')" />
     </form>
-    <DataTable :columns="columns" :rows="lookbooks.data" :row-label="(row) => row.name ?? row.slug" :empty-text="t('vani-lookbook::admin.index.no_lookbooks_yet')">
+    <DataTable :columns="columns" :rows="lookbooks.data" :row-label="(row) => row.name ?? row.slug" :row-url="(row) => `${urls.index}/${row.id}`" :empty-text="t('vani-lookbook::admin.index.no_lookbooks_yet')">
         <template #cell-cover="{ row }"><img v-if="row.cover_url" :src="row.cover_url" alt="" class="h-12 w-12 rounded object-cover" /></template>
         <template #cell-name="{ row }">
-            <Link :href="`${urls.index}/${row.id}`" class="hover:underline">{{ row.name ?? row.slug }}</Link>
+            <span class="font-medium">{{ row.name ?? row.slug }}</span>
             <div class="text-xs text-slate-400">/lookbook/{{ row.slug }}</div>
         </template>
         <template #cell-active="{ row }"><StatusBadge :label="row.active ? t('vani-lookbook::admin.index.active') : t('vani-lookbook::admin.index.off')" :tone="row.active ? 'success' : 'neutral'" /></template>

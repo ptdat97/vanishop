@@ -114,3 +114,12 @@ it('form có lock_version truyền lockVersion cho useAdminForm (lưu liên ti�
 
     expect($offenders)->toBe([]);
 });
+
+it('mở trang từ DataTable bằng row-url; row-click chỉ cho thao tác tại chỗ', function () {
+    $offenders = array_values(array_filter(
+        adminUiFiles(),
+        fn (string $file): bool => preg_match('/:row-click="[^"]*router\./', (string) file_get_contents(base_path($file))) === 1,
+    ));
+
+    expect($offenders)->toBe([]);
+});

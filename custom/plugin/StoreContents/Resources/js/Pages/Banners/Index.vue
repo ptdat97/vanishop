@@ -38,13 +38,13 @@ const columns = [
         <Link v-if="can.manage" :href="urls.create" :class="primaryButton">{{ t('vani-store-contents::admin.banners_index.add_banner') }}</Link>
     </PageHeader>
 
-    <DataTable :columns="columns" :rows="banners" :row-label="(banner) => banner.subject" :empty-text="t('vani-store-contents::admin.banners_index.no_banners_yet')">
+    <DataTable :columns="columns" :rows="banners" :row-label="(banner) => banner.subject" :row-url="(banner) => `${urls.index}/${banner.id}`" :empty-text="t('vani-store-contents::admin.banners_index.no_banners_yet')">
         <template #cell-thumb="{ row }">
             <img v-if="row.thumb_url" :src="row.thumb_url" alt="" class="h-10 w-16 rounded object-cover" />
         </template>
         <template #cell-type="{ row }">{{ typeLabel(row.subject_type) }}</template>
         <template #cell-subject="{ row }">
-            <Link :href="`${urls.index}/${row.id}`" class="font-medium text-red-700 hover:underline">{{ row.subject }}</Link>
+            <span class="font-medium">{{ row.subject }}</span>
         </template>
         <template #cell-title="{ row }">{{ row.title ?? '—' }}</template>
         <template #cell-active="{ row }">{{ row.active ? t('vani-store-contents::admin.banners_index.active') : t('vani-store-contents::admin.banners_index.off') }}</template>

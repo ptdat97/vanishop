@@ -168,9 +168,9 @@ function changePageSize(perPage: number): void {
                 <button type="submit" form="mixed-return-receive-form" :class="primaryButton" :disabled="!canReceiveBatch || receiveForm.processing">{{ t('returns::admin.returns_show.confirm_goods_received') }}</button>
             </template>
         </Offcanvas>
-        <DataTable v-model:selected="selected" :columns="columns" :rows="returns" :sort="sort" :loading="list.loading.value" @sort="(next) => filter(props.status, 1, pagination.per_page, next)" :extensions="bulk" :row-label="(item) => item.number" :empty-text="search ? t('returns::admin.returns_index.no_matching_requests') : t('returns::admin.returns_index.no_requests_yet')">
+        <DataTable v-model:selected="selected" :columns="columns" :rows="returns" :sort="sort" :loading="list.loading.value" @sort="(next) => filter(props.status, 1, pagination.per_page, next)" :extensions="bulk" :row-label="(item) => item.number" :row-url="(item) => `${baseUrl}/${item.id}`" :empty-text="search ? t('returns::admin.returns_index.no_matching_requests') : t('returns::admin.returns_index.no_requests_yet')">
             <template #cell-number="{ row }">
-                <Link :href="`${baseUrl}/${row.id}`" class="font-mono text-indigo-600 hover:underline">{{ row.number }}</Link>
+                <span class="font-mono">{{ row.number }}</span>
                 <div class="text-xs text-slate-400">{{ row.created_at }} · {{ row.source === 'customer' ? t('returns::admin.returns_index.sent_customer') : t('returns::admin.returns_index.created_staff') }}</div>
             </template>
             <template #cell-order_number="{ row }">

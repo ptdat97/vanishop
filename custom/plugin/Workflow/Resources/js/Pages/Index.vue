@@ -53,9 +53,9 @@ function createTemplates(): void {
             <button v-if="can.manage" type="button" :class="secondaryButton" data-workflow-templates @click="createTemplates">{{ t('vani-workflow::admin.index.from_templates') }}</button>
             <Link v-if="can.manage" :href="urls.create" :class="primaryButton">{{ t('vani-workflow::admin.index.add') }}</Link>
         </PageHeader>
-        <DataTable :columns="columns" :rows="rules" :row-label="(row) => row.name" :empty-text="t('vani-workflow::admin.index.empty')">
+        <DataTable :columns="columns" :rows="rules" :row-label="(row) => row.name" :row-url="(row) => row.edit_url" :empty-text="t('vani-workflow::admin.index.empty')">
             <template #cell-name="{ row }">
-                <Link :href="row.edit_url" class="hover:underline">{{ row.name }}</Link>
+                <span class="font-medium">{{ row.name }}</span>
                 <div class="text-xs text-slate-500">{{ t('vani-workflow::admin.index.when', { trigger: row.trigger_label }) }}</div>
                 <div v-for="warning in row.warnings" :key="warning" class="text-xs text-amber-700" data-workflow-warning>⚠ {{ warning }}</div>
             </template>
@@ -64,7 +64,7 @@ function createTemplates(): void {
                 <span v-else class="text-slate-400">0</span>
             </template>
             <template #cell-active="{ row }">
-                <button v-if="can.manage" type="button" class="text-left" :aria-pressed="row.active" @click.stop="toggle(row)">
+                <button v-if="can.manage" type="button" class="text-left" :aria-pressed="row.active" @click="toggle(row)">
                     <StatusBadge :label="t(row.active ? 'vani-workflow::admin.index.on' : 'vani-workflow::admin.index.off')" :tone="row.active ? 'success' : 'neutral'" />
                 </button>
                 <StatusBadge v-else :label="t(row.active ? 'vani-workflow::admin.index.on' : 'vani-workflow::admin.index.off')" :tone="row.active ? 'success' : 'neutral'" />

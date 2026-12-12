@@ -42,9 +42,9 @@ const columns = computed(() => [
             <a :href="bundleUrls.storefront" :class="secondaryButton">{{ t('vani-bundles::admin.index.view_page') }}</a>
             <Link v-if="can.manage" :href="bundleUrls.create" :class="primaryButton">{{ t('vani-bundles::admin.index.add') }}</Link>
         </PageHeader>
-        <DataTable :columns="columns" :rows="bundles" :row-label="(row) => row.name" :empty-text="t('vani-bundles::admin.index.empty')">
+        <DataTable :columns="columns" :rows="bundles" :row-label="(row) => row.name" :row-url="(row) => row.edit_url" :empty-text="t('vani-bundles::admin.index.empty')">
             <template #cell-name="{ row }">
-                <Link :href="row.edit_url" class="hover:underline">{{ row.name }}</Link>
+                <span class="font-medium">{{ row.name }}</span>
                 <div class="text-xs text-slate-400">{{ row.period.join(' → ') }}</div>
             </template>
             <template #cell-discount_percent="{ row }">{{ row.discount_percent }}%</template>

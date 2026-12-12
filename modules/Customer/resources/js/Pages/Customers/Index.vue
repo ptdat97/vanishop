@@ -9,7 +9,7 @@ import Select from '@admin/Components/Select.vue';
 import { codeOptions, recordOptions } from '@admin/options';
 import { inputClass, secondaryButton } from '@admin/styles';
 import type { ExtensionList } from '@admin/types';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { computed, reactive } from 'vue';
 
 type CustomerFilters = { q: string; status: string; group: number | null; tag: string };
@@ -69,8 +69,8 @@ function clearFilters(): void {
     search();
 }
 
-function openCustomer(customer: { id: string }): void {
-    router.visit(`${props.baseUrl}/${customer.id}${window.location.search}`);
+function customerUrl(customer: { id: string }): string {
+    return `${props.baseUrl}/${customer.id}${window.location.search}`;
 }
 
 function changePageSize(pageSize: number): void {
@@ -99,7 +99,7 @@ function changePageSize(pageSize: number): void {
         <span v-if="hasActiveFilters" class="text-xs text-indigo-700" aria-live="polite">{{ t('customer::admin.customers_index.filtering') }}</span>
     </form>
 
-    <DataTable :columns="columns" :rows="customers" :sort="sort" :loading="list.loading.value" @sort="(next) => search(1, pagination.per_page, next)" :extensions="{ ...extensions, actions: [] }" :extension-id="(customer) => customer.ref" :row-label="(customer) => customer.id" :row-click="openCustomer" :empty-text="t('customer::admin.customers_index.no_customers')">
+    <DataTable :columns="columns" :rows="customers" :sort="sort" :loading="list.loading.value" @sort="(next) => search(1, pagination.per_page, next)" :extensions="{ ...extensions, actions: [] }" :extension-id="(customer) => customer.ref" :row-label="(customer) => customer.id" :row-url="customerUrl" :empty-text="t('customer::admin.customers_index.no_customers')">
         <template #cell-full_name="{ row }">
             <span class="font-medium">{{ row.full_name ?? t('customer::admin.customers_index.no_name_yet') }}</span>
             <div class="font-mono text-xs text-slate-400">

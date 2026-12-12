@@ -3,7 +3,7 @@ import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import { primaryButton, secondaryButton } from '@admin/styles';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 
 const columns = [
     { key: 'name', label: t('identity::admin.roles_index.roles') },
@@ -24,7 +24,7 @@ const props = defineProps<{
         <Link :href="staffUrl" :class="secondaryButton">{{ t('identity::admin.roles_index.staff') }}</Link>
         <Link :href="`${baseUrl}/create`" :class="primaryButton">{{ t('identity::admin.roles_index.add_role') }}</Link>
     </PageHeader>
-    <DataTable :columns="columns" :rows="roles" :row-label="(role) => role.name" :row-click="(role) => router.visit(`${props.baseUrl}/${role.id}/edit`)">
+    <DataTable :columns="columns" :rows="roles" :row-label="(role) => role.name" :row-url="(role) => `${baseUrl}/${role.id}/edit`">
         <template #cell-name="{ row }">
             <div class="font-medium">{{ row.name }}</div>
             <div class="font-mono text-xs text-slate-400">{{ row.code }}<span v-if="row.is_system"> {{ t('identity::admin.roles_index.system') }}</span></div>

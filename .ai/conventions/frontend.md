@@ -21,6 +21,7 @@ Hai giao diện, hai bộ luật. Skill Boost dùng kèm: `inertia-vue-developme
 | Gọi JSON ngoài Inertia | `http.ts` (`getJson`, `postJson`, `uploadJson`) |
 | Chỗ plugin chèn vào trang | `Components/Extensions/*` (`ExtensionActions`, `ExtensionFilters`, `ExtensionTools`) |
 
+- Mở trang từ `DataTable`: dòng có một trang đích chính → `:row-url="(row) => …"` (cả dòng bấm được), không thêm `Link` trùng đích trong ô. `Link`/`a` trong ô chỉ cho trang khác trang đích chính, hoặc khi dòng không có trang đích rõ ràng (nhiều thao tác, sửa tại chỗ). `row-click` chỉ cho thao tác không đổi trang (`AdminUiTest`).
 - Chữ: `t('<module>::admin.<trang>.<khoá>')` từ `@admin/i18n`; khoá nằm trong `resources/lang/{vi,en}/admin.php` của module.
 - Không `structuredClone` props Inertia (Proxy → `DataCloneError`).
 - Popup: `Dialog.vue` / `FullscreenDialog.vue`; bảng trượt từ phải `Offcanvas.vue` (Dialog `size="offcanvas"`, cùng tầng 50) cho biểu mẫu thao tác phụ của trang: nhập file, thao tác hàng loạt, hoàn tiền, ảnh một SKU… — không chèn form bật/tắt lên đầu/cuối danh sách; nút chính đặt ở `#footer` (`<button type="submit" form="…">`). Dialog giữa màn hình (`large`) chỉ cho nội dung cần bề ngang: thư viện ảnh, chọn SKU, bảng xem trước. Lớp nổi tự viết theo tầng z-index ở `styles.ts` (50 popup, 60 hộp xác nhận và toast, 70 `popupClass`). Không dựa vào thứ tự DOM: mọi lớp teleport vào `body`, và Dialog của trang mount lại (điều hướng Inertia) nằm sau hộp xác nhận của layout.

@@ -3,6 +3,7 @@ import { panelClass } from '@admin/styles';
 import { t } from '@admin/i18n';
 import { nextSort, type ListSortState } from '@admin/list';
 import type { ExtensionList } from '@admin/types';
+import { router } from '@inertiajs/vue3';
 import { computed, watch } from 'vue';
 
 export interface DataTableColumn {
@@ -23,6 +24,9 @@ export interface DataTableColumn {
  * Sắp xếp: cột `sortable` + `:sort` (trạng thái hiện tại) + `@sort` (trạng thái mới; `null` = thứ tự mặc định) —
  * thường qua `useListQuery` (@admin/list). `loading` làm mờ bảng khi đang tải. Trạng thái trống: slot `empty` (mặc định
  * `emptyText`).
+ * Mở dòng: dòng có một trang đích chính → `rowUrl` (cả dòng bấm được; Ctrl/⌘/Shift + bấm hoặc nút giữa chuột mở tab mới;
+ * `null` = dòng không bấm được). Thao tác tại chỗ không đổi trang (mở hộp sửa, chọn dòng) → `rowClick`. Liên kết tới trang
+ * khác trang đích chính, hoặc dòng không có trang đích rõ ràng → thẻ `Link`/`a` trong ô; bấm vào đó không kích hoạt dòng.
  */
 const props = withDefaults(
     defineProps<{
@@ -33,6 +37,9 @@ const props = withDefaults(
         rowKey?: (row: Row, index: number) => string | number;
         rowLabel?: (row: Row) => string;
         rowClass?: (row: Row) => string | undefined;
+        /** Trang đích chính của dòng; ưu tiên hơn `rowClick`. */
+        rowUrl?: (row: Row) => string | null | undefined;
+        /** Thao tác tại chỗ khi bấm dòng (không dùng để chuyển trang). */
         rowClick?: (row: Row) => void;
         /** Id số của dòng cho cột/thao tác của plugin (mặc định `row.id`). */
         extensionId?: (row: Row) => number;
@@ -53,6 +60,7 @@ const props = withDefaults(
         rowKey: (row: Row, index: number) => ((row as { id?: number | string }).id ?? index),
         rowLabel: (row: Row) => `#${String((row as { id?: number | string }).id ?? '')}`,
         rowClass: undefined,
+        rowUrl: undefined,
         rowClick: undefined,
         extensionId: (row: Row) => Number((row as { id?: number }).id),
         expanded: undefined,
@@ -117,16 +125,47 @@ function mobileColumnClass(column: DataTableColumn, index: number, row?: Row): s
     return classes;
 }
 
+function isClickable(row: Row): boolean {
+    return Boolean(props.rowUrl?.(row)) || props.rowClick !== undefined;
+}
+
+/** Bấm vào liên kết, nút hay ô nhập trong ô: phần tử đó tự xử lý, không mở dòng. */
+function onControl(event: MouseEvent): boolean {
+    return event.target instanceof Element && event.target.closest('a, button, input, select, textarea, form, label, [role="button"], [role="link"], [contenteditable="true"]') !== null;
+}
+
+function openRow(row: Row, newTab: boolean): void {
+    const url = props.rowUrl?.(row);
+    if (!url) {
+        props.rowClick?.(row);
+    } else if (newTab) {
+        window.open(url, '_blank', 'noopener');
+    } else {
+        router.visit(url);
+    }
+}
+
 function handleRowClick(event: MouseEvent, row: Row): void {
-    if (!props.rowClick) {
+    // Vừa bôi đen chữ trong dòng (để sao chép) thì không mở dòng.
+    if (!isClickable(row) || onControl(event) || window.getSelection()?.type === 'Range') {
         return;
     }
 
-    if (event.target instanceof Element && event.target.closest('a, button, input, select, textarea, form, label, [role="button"], [role="link"], [contenteditable="true"]')) {
-        return;
-    }
+    openRow(row, event.ctrlKey || event.metaKey || event.shiftKey);
+}
 
-    props.rowClick(row);
+/** Nút giữa chuột: mở trang của dòng ở tab mới như một liên kết. */
+function handleRowAuxClick(event: MouseEvent, row: Row): void {
+    if (event.button === 1 && props.rowUrl?.(row) && !onControl(event)) {
+        openRow(row, true);
+    }
+}
+
+/** Chặn chế độ cuộn tự động của nút giữa và việc bôi đen chữ khi Shift + bấm. */
+function handleRowMouseDown(event: MouseEvent, row: Row): void {
+    if ((event.button === 1 || event.shiftKey) && props.rowUrl?.(row) && !onControl(event)) {
+        event.preventDefault();
+    }
 }
 </script>
 
@@ -172,13 +211,16 @@ function handleRowClick(event: MouseEvent, row: Row): void {
                 <template v-for="(row, index) in rows" :key="rowKey(row, index)">
                 <tr
                     class="border-t border-slate-100 transition-colors hover:bg-slate-50"
-                    :class="[rowClass?.(row), isSelected(row) ? 'bg-indigo-50 hover:bg-indigo-50' : '', rowClick ? 'cursor-pointer focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:bg-indigo-50' : '']"
-                    :tabindex="rowClick ? 0 : undefined"
-                    :aria-label="rowClick ? t('shared::admin.data_table.open_row_label', { row_label: rowLabel(row) }) : undefined"
+                    :class="[rowClass?.(row), isSelected(row) ? 'bg-indigo-50 hover:bg-indigo-50' : '', isClickable(row) ? 'cursor-pointer focus-visible:outline-2 focus-visible:outline-indigo-600 focus-visible:bg-indigo-50' : '']"
+                    :tabindex="isClickable(row) ? 0 : undefined"
+                    :aria-label="isClickable(row) ? t('shared::admin.data_table.open_row_label', { row_label: rowLabel(row) }) : undefined"
+                    :data-row-url="rowUrl?.(row) ?? undefined"
                     :aria-selected="canSelect ? isSelected(row) : undefined"
                     @click="handleRowClick($event, row)"
-                    @keydown.enter.self="rowClick?.(row)"
-                    @keydown.space.self.prevent="rowClick?.(row)"
+                    @auxclick="handleRowAuxClick($event, row)"
+                    @mousedown="handleRowMouseDown($event, row)"
+                    @keydown.enter.self="openRow(row, $event.ctrlKey || $event.metaKey)"
+                    @keydown.space.self.prevent="openRow(row, false)"
                 >
                     <td v-if="canSelect" class="px-2 py-2 max-sm:sticky max-sm:left-0 max-sm:z-10" :class="isSelected(row) ? 'max-sm:bg-indigo-50' : 'max-sm:bg-white'">
                         <input v-model="selected" class="focus-visible:outline-2 focus-visible:outline-indigo-600" type="checkbox" :value="idOf(row)" :aria-label="t('shared::admin.data_table.select_row_label', { row_label: rowLabel(row) })" />

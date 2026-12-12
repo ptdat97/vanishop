@@ -1,6 +1,6 @@
 # Tính năng theo module
 
-> Trạng thái: **Implemented** — tài liệu mô tả code, đối chiếu ngày 2026-12-12, Core `0.5.245`. Liệt kê **tính năng người dùng thấy được** của 18 module trong `modules/`: màn hình Admin, trang/endpoint storefront, lệnh Artisan, job theo lịch và phản ứng với event của module khác. Contract, bảng sở hữu và bất biến nằm ở `modules/<Tên>/README.md`; nghiệp vụ chi tiết ở tài liệu domain được dẫn link trong từng mục. Mức hoàn thiện tổng hợp: [status](status.md).
+> Trạng thái: **Implemented** — tài liệu mô tả code, đối chiếu ngày 2026-12-12, Core `0.5.246`. Liệt kê **tính năng người dùng thấy được** của 18 module trong `modules/`: màn hình Admin, trang/endpoint storefront, lệnh Artisan, job theo lịch và phản ứng với event của module khác. Contract, bảng sở hữu và bất biến nằm ở `modules/<Tên>/README.md`; nghiệp vụ chi tiết ở tài liệu domain được dẫn link trong từng mục. Mức hoàn thiện tổng hợp: [status](status.md).
 
 ## Cách đọc và đếm lại
 

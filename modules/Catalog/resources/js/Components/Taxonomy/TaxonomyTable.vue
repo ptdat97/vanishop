@@ -2,7 +2,6 @@
 import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
-import { router } from '@inertiajs/vue3';
 import type { TaxonomyRow } from '../../types';
 
 /** Bảng danh sách chung của thương hiệu và bộ sưu tập: ảnh + tên, slug, số sản phẩm, trạng thái; bấm dòng để sửa. */
@@ -17,7 +16,7 @@ const columns = [
 </script>
 
 <template>
-    <DataTable :columns="columns" :rows="rows" :row-label="(row) => row.name ?? row.slug" :row-click="canManage ? (row) => router.visit(`${baseUrl}/${row.id}/edit`) : undefined" :empty-text="emptyText">
+    <DataTable :columns="columns" :rows="rows" :row-label="(row) => row.name ?? row.slug" :row-url="canManage ? (row) => `${baseUrl}/${row.id}/edit` : undefined" :empty-text="emptyText">
         <template #cell-name="{ row }">
             <span class="flex items-center gap-3">
                 <img v-if="row.image_url" :src="row.image_url" alt="" class="h-9 w-9 rounded object-cover" />

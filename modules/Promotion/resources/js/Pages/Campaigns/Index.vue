@@ -4,7 +4,7 @@ import DataTable from '@admin/Components/DataTable.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { primaryButton, secondaryButton } from '@admin/styles';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { campaignStateTone, type PromotionLabels } from '../../labels';
 
 defineProps<{
@@ -29,7 +29,7 @@ const columns = [
         <Link :href="promotionsUrl" :class="secondaryButton">{{ t('promotion::admin.campaigns_index.promotion') }}</Link>
         <Link v-if="canManage" :href="`${baseUrl}/create`" :class="primaryButton">{{ t('promotion::admin.campaigns_index.add_campaign') }}</Link>
     </PageHeader>
-    <DataTable :columns="columns" :rows="campaigns" :row-label="(campaign) => campaign.code" :row-click="(campaign) => router.visit(campaign.edit_url)" :empty-text="t('promotion::admin.campaigns_index.no_campaigns_yet')">
+    <DataTable :columns="columns" :rows="campaigns" :row-label="(campaign) => campaign.code" :row-url="(campaign) => campaign.edit_url" :empty-text="t('promotion::admin.campaigns_index.no_campaigns_yet')">
         <template #cell-name="{ row }">
             <span class="font-medium">{{ row.name }}</span>
             <div class="font-mono text-xs text-slate-400">{{ row.code }}</div>

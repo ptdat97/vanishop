@@ -156,6 +156,7 @@ const columns = [
             :rows="shown"
             :row-key="(plugin) => plugin.id"
             :row-label="(plugin) => plugin.name"
+            :row-url="(plugin) => `${baseUrl}/${plugin.id}`"
             :selection-key="(plugin) => plugin.id"
             :selectable="canManage"
             :loading="processing"
@@ -177,7 +178,7 @@ const columns = [
                 <div class="flex gap-3">
                     <PluginIcon :src="row.has_icon ? `${baseUrl}/${row.id}/icon` : null" :name="row.name" />
                     <div>
-                        <Link :href="`${baseUrl}/${row.id}`" class="font-medium hover:underline">{{ row.name }}</Link>
+                        <span class="font-medium">{{ row.name }}</span>
                         <span v-if="row.bundled" class="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600" :title="t('extension::admin.plugins_index.system_plugin_vaniinstall_installs_enables')">{{ t('extension::admin.plugins_index.system') }}</span>
                         <div class="text-xs text-slate-500">{{ row.id }}<span v-if="row.author"> · {{ row.author }}</span></div>
                         <div v-if="row.description" class="mt-0.5 text-xs text-slate-600">{{ row.description }}</div>
@@ -195,8 +196,7 @@ const columns = [
             </template>
             <template #cell-status="{ row }"><StatusBadge :label="labels.plugin_status[row.status] ?? row.status" :tone="pluginStatusTone(row.status)" /></template>
             <template #cell-actions="{ row }">
-                <Link v-if="row.has_settings" :href="`${baseUrl}/${row.id}/settings`" class="mr-3 text-indigo-600 hover:underline">{{ t('extension::admin.plugins_index.settings') }}</Link>
-                <Link :href="`${baseUrl}/${row.id}`" class="text-indigo-600 hover:underline">{{ t('extension::admin.plugins_index.details') }}</Link>
+                <Link v-if="row.has_settings" :href="`${baseUrl}/${row.id}/settings`" class="text-indigo-600 hover:underline">{{ t('extension::admin.plugins_index.settings') }}</Link>
             </template>
         </DataTable>
         <ul v-if="invalid.length" class="mt-4 space-y-1 text-sm text-red-600">

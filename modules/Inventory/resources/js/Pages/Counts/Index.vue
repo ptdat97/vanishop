@@ -9,7 +9,7 @@ import { useAdminForm } from '@admin/forms';
 import { useListQuery } from '@admin/list';
 import { labelOptions, recordOptions } from '@admin/options';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
 type Count = { id: number; number: string; location: string | null; note: string | null; lines: number; status: string; created_at: string; applied_at: string | null };
@@ -57,7 +57,7 @@ function filter(page = 1): void {
         <div class="w-44"><Select v-model="status" :options="labelOptions(statusLabels)" :empty-label="t('inventory::admin.counts_index.all_statuses')" :aria-label="t('inventory::admin.counts_index.status')" /></div>
         <button type="submit" :class="secondaryButton">{{ t('inventory::admin.counts_index.filter') }}</button>
     </form>
-    <DataTable :columns="columns" :rows="counts.data" :loading="list.loading.value" :row-label="(row) => row.number" :row-click="(row) => router.visit(`${urls.base}/${row.id}`)" :empty-text="t('inventory::admin.counts_index.no_stock_count_sessions_yet')">
+    <DataTable :columns="columns" :rows="counts.data" :loading="list.loading.value" :row-label="(row) => row.number" :row-url="(row) => `${urls.base}/${row.id}`" :empty-text="t('inventory::admin.counts_index.no_stock_count_sessions_yet')">
         <template #cell-note="{ row }">{{ row.note ?? '—' }}</template>
         <template #cell-status="{ row }">
             <StatusBadge :label="statusLabels[row.status] ?? row.status" :tone="row.status === 'applied' ? 'success' : row.status === 'counting' ? 'warning' : 'neutral'" />

@@ -184,10 +184,6 @@ function editProductUrl(product: { id: number }): string {
     return query.size ? `${url}?${new URLSearchParams({ list_query: query.toString() })}` : url;
 }
 
-function editProduct(product: { id: number }): void {
-    router.get(editProductUrl(product));
-}
-
 function openPriceEditor(productId: number, amount: number | null): void {
     editingPriceId.value = productId;
     priceDraft.value = amount === null ? '' : String(amount);
@@ -346,7 +342,7 @@ onBeforeUnmount(() => {
         <div v-else-if="extensions.actions.length && products.total > products.data.length" class="mb-2 text-sm" data-select-matching>
             <button type="button" class="font-medium text-indigo-700 underline disabled:opacity-50" :disabled="!resultsReady || loadingMatching" @click="selectAllMatching">{{ t('catalog::admin.products_index.select_all_total_products_matching', { total: products.total }) }}</button>
         </div>
-        <DataTable :selected="selected" :columns="columns" :rows="products.data" :extensions="extensions" :sort="sort" :loading="!resultsReady" @update:selected="updateSelection" @sort="(next) => search(1, products.per_page, next)" :row-label="(product) => product.product_code" :row-click="canManage ? editProduct : undefined" :empty-text="t('catalog::admin.products_index.no_products')">
+        <DataTable :selected="selected" :columns="columns" :rows="products.data" :extensions="extensions" :sort="sort" :loading="!resultsReady" @update:selected="updateSelection" @sort="(next) => search(1, products.per_page, next)" :row-label="(product) => product.product_code" :row-url="canManage ? editProductUrl : undefined" :empty-text="t('catalog::admin.products_index.no_products')">
             <template #cell-image="{ row }">
                 <component
                     :is="canManage ? Link : 'div'"

@@ -15,7 +15,6 @@ return [
         'bulk_skipped' => 'Skipped because of current state: :ids',
         'all_statuses' => 'All statuses',
         'all_types' => 'All types',
-        'details' => 'Details',
         'error' => 'Error',
         'name_id_description_author' => 'Name, id, description or author',
         'no_matching_plugins' => 'No matching plugins.',
