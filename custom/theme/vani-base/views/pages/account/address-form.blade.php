@@ -1,4 +1,3 @@
-@use('Modules\Shared\Support\LocalizedUrls')
 @extends('theme::layouts.app')
 @section('bottom_nav', 'account')
 
@@ -7,14 +6,14 @@
 @section('content')
     <x-theme::account-layout narrow>
         <x-theme::page-title :title="$address ? __('theme::account.edit_address') : __('theme::account.add_address')" />
-        <form action="{{ $address ? LocalizedUrls::route('storefront.account.addresses.update', $address['id']) : LocalizedUrls::route('storefront.account.addresses.store') }}" method="post" class="space-y-3">
+        <form action="{{ $address ? vani_route('storefront.account.addresses.update', $address['id']) : vani_route('storefront.account.addresses.store') }}" method="post" class="space-y-3">
             @csrf
             @if ($address)
                 @method('PUT')
             @endif
             @foreach ([['label', __('theme::account.label_home_office'), 'text', 'off', false], ['full_name', __('theme::common.recipient'), 'text', 'name', true], ['phone', __('theme::common.phone_number'), 'tel', 'tel', true]] as [$field, $label, $type, $autocomplete, $required])
                 <x-theme::field :for="$field" :label="$label">
-                    <x-theme::input :id="$field" :name="$field" :type="$type" :autocomplete="$autocomplete" :required="$required" value="{{ old($field, $field === 'phone' ? $phone : ($address[$field] ?? '')) }}" />
+                    <x-theme::input :id="$field" :name="$field" :type="$type" :autocomplete="$autocomplete" :required="$required" value="{{ old($field, $field === 'phone' ? vani_phone($address['phone'] ?? null) : ($address[$field] ?? '')) }}" />
                 </x-theme::field>
             @endforeach
 
@@ -50,7 +49,7 @@
             <x-theme::checkbox name="is_default" value="1" :checked="old('is_default', $address['is_default'] ?? false)">{{ __('theme::account.set_as_default_address') }}</x-theme::checkbox>
             <div class="flex gap-3">
                 <x-theme::button type="submit">{{ __('theme::account.save_address') }}</x-theme::button>
-                <a href="{{ LocalizedUrls::route('storefront.account.addresses') }}" class="px-4 py-2 underline">{{ __('theme::account.cancel') }}</a>
+                <a href="{{ vani_route('storefront.account.addresses') }}" class="px-4 py-2 underline">{{ __('theme::account.cancel') }}</a>
             </div>
         </form>
     </x-theme::account-layout>

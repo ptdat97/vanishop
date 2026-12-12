@@ -145,7 +145,10 @@ it('Tag extension point chỉ được định nghĩa trong Contracts (plugin th
     expect($offenders)->toBe([]);
 });
 
-it('ADR-037: không có hàm toàn cục của VaniShop — không helpers.php, không autoload.files, không khai báo hay gọi vani_*()', function () {
+it('ADR-037: hàm toàn cục chỉ ở modules/helpers.php (danh sách đóng) và chỉ view Blade gọi; class PHP dùng LocalizedUrls/Phones hoặc contract', function () {
+    $allowed = ['vani_phone', 'vani_route'];
+    preg_match_all('/function (\w+)\(/', (string) file_get_contents(base_path('modules/helpers.php')), $declared);
+    sort($declared[1]);
     $composer = json_decode((string) file_get_contents(base_path('composer.json')), true);
     $offenders = [];
     foreach (['modules', 'custom', 'app', 'resources/views', 'database'] as $directory) {
@@ -154,12 +157,20 @@ it('ADR-037: không có hàm toàn cục của VaniShop — không helpers.php, 
             if (! str_ends_with($path, '.php') || str_contains($path, '/node_modules/')) {
                 continue;
             }
-            if (basename($path) === 'helpers.php' || preg_match('/\bvani_[a-z_]+\(/', (string) file_get_contents($path)) === 1) {
-                $offenders[] = substr($path, strlen(base_path()) + 1);
+            $relative = str_replace('\\', '/', substr($path, strlen(base_path()) + 1));
+            if ($relative === 'modules/helpers.php') {
+                continue;
+            }
+            $source = (string) file_get_contents($path);
+            $isView = str_ends_with($path, '.blade.php');
+            preg_match_all('/\bvani_[a-z_]+(?=\()/', $source, $calls);
+            if (basename($path) === 'helpers.php' || array_diff($calls[0], $isView ? $allowed : []) !== [] || ($isView && str_contains($source, 'LocalizedUrls'))) {
+                $offenders[] = $relative;
             }
         }
     }
 
     expect($offenders)->toBe([])
-        ->and($composer['autoload']['files'] ?? [])->toBe([]);
+        ->and($declared[1])->toBe($allowed)
+        ->and($composer['autoload']['files'] ?? [])->toBe(['modules/helpers.php']);
 });

@@ -1,4 +1,3 @@
-@use('Modules\Shared\Support\LocalizedUrls')
 {{--
     Menu di động — Split Category Navigation (CategoryDiscovery): header + ô tìm kiếm, cột trái mục cấp 1, cột phải
     banner / nhóm / lưới của mục đang chọn. Thanh điều hướng dưới nằm ngoài menu (theme::partials.bottom-nav).
@@ -13,7 +12,7 @@
 --}}
 <div class="flex min-h-0 flex-1 flex-col bg-white" data-vani-mobile-menu data-vani-category-nav
     data-source="{{ route('api.storefront.v1.categories.index') }}" data-locale="{{ app()->getLocale() }}"
-    data-category-url="{{ LocalizedUrls::route('storefront.category', '__vani_slug__') }}">
+    data-category-url="{{ vani_route('storefront.category', '__vani_slug__') }}">
     @if ($items !== null)
         <script type="application/json" data-cnav-items>@json($items)</script>
     @endif

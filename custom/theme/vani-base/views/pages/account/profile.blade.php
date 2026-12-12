@@ -1,4 +1,3 @@
-@use('Modules\Shared\Support\LocalizedUrls')
 @extends('theme::layouts.app')
 @section('bottom_nav', 'account')
 
@@ -7,11 +6,11 @@
 @section('content')
     <x-theme::account-layout narrow>
         <x-theme::page-title :title="__('theme::account.profile')" />
-        <form action="{{ LocalizedUrls::route('storefront.account.profile.update') }}" method="post" class="space-y-3">
+        <form action="{{ vani_route('storefront.account.profile.update') }}" method="post" class="space-y-3">
             @csrf
             @method('PUT')
             <x-theme::field :label="__('theme::common.phone_number')">
-                <p class="mt-1 text-slate-600">{{ $phone ?: '—' }}</p>
+                <p class="mt-1 text-slate-600">{{ vani_phone($customer->phone) ?: '—' }}</p>
             </x-theme::field>
             <x-theme::field for="full_name" :label="__('theme::common.full_name')">
                 <x-theme::input id="full_name" name="full_name" type="text" autocomplete="name" required value="{{ old('full_name', $customer->fullName) }}" />
@@ -42,12 +41,12 @@
             <x-theme::button type="submit">{{ __('theme::account.save_profile') }}</x-theme::button>
         </form>
         @if ($customer->email && ! $customer->emailVerified)
-            <form id="resend-email-verification" action="{{ LocalizedUrls::route('storefront.account.email.resend') }}" method="post" hidden>@csrf</form>
+            <form id="resend-email-verification" action="{{ vani_route('storefront.account.email.resend') }}" method="post" hidden>@csrf</form>
         @endif
 
         <h2 class="mb-1 mt-10 text-lg font-semibold">{{ $customer->hasPassword ? __('theme::account.change_password') : __('theme::account.set_password') }}</h2>
         <p class="mb-4 text-sm text-slate-500">{{ __('theme::account.set_password_hint') }}</p>
-        <form action="{{ LocalizedUrls::route('storefront.account.password.update') }}" method="post" class="space-y-3">
+        <form action="{{ vani_route('storefront.account.password.update') }}" method="post" class="space-y-3">
             @csrf
             @method('PUT')
             @if ($customer->hasPassword)
@@ -65,7 +64,7 @@
         </form>
 
         <h2 class="mb-1 mt-10 text-lg font-semibold">{{ __('theme::account.marketing_title') }}</h2>
-        <form action="{{ LocalizedUrls::route('storefront.account.marketing.update') }}" method="post" class="space-y-3" data-account-marketing>
+        <form action="{{ vani_route('storefront.account.marketing.update') }}" method="post" class="space-y-3" data-account-marketing>
             @csrf
             @method('PUT')
             <input type="hidden" name="channel" value="email">
@@ -76,7 +75,7 @@
         </form>
 
         <h2 class="mb-1 mt-10 text-lg font-semibold">{{ __('theme::account.delete_account') }}</h2>
-        <p class="text-sm text-slate-500">{{ __('theme::account.deletion_intro') }} <a href="{{ LocalizedUrls::route('storefront.account.delete') }}" class="text-red-700 underline">{{ __('theme::account.delete_account') }}</a></p>
+        <p class="text-sm text-slate-500">{{ __('theme::account.deletion_intro') }} <a href="{{ vani_route('storefront.account.delete') }}" class="text-red-700 underline">{{ __('theme::account.delete_account') }}</a></p>
         <x-vani::hook-slot name="vani.storefront.account.profile" :args="[$customer]" />
     </x-theme::account-layout>
 @endsection

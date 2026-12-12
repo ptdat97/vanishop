@@ -1,4 +1,3 @@
-@use('Modules\Shared\Support\LocalizedUrls')
 @extends('theme::layouts.app')
 @section('bottom_nav', 'account')
 
@@ -16,7 +15,7 @@
         @include('theme::partials.order-returns')
 
         @if ($order['can_cancel'])
-            <form action="{{ LocalizedUrls::route('storefront.account.order.cancel', $order['id']) }}" method="post" class="mt-8 grid max-w-lg gap-3">
+            <form action="{{ vani_route('storefront.account.order.cancel', $order['id']) }}" method="post" class="mt-8 grid max-w-lg gap-3">
                 @csrf
                 <x-theme::field for="reason_code" :label="__('theme::account.cancellation_reason')">
                     <x-theme::select id="reason_code" name="reason_code" required>

@@ -1,6 +1,6 @@
 # ADR-037 — Bộ helper ngắn `vani_*` cho plugin và theme
 
-- Trạng thái: Accepted · Ngày: 2026-11-03 · Người quyết định: Owner · **Sửa đổi 2026-12-12**: gỡ helper không dùng (mục cuối)
+- Trạng thái: Accepted · Ngày: 2026-11-03 · Người quyết định: Owner · **Sửa đổi 2026-12-12**: chỉ còn `vani_route`, `vani_phone` cho view Blade (mục cuối là quy định hiện hành)
 - Triển khai: **Implemented** (Core 0.3.59: `vani_route`, `vani_link`; 0.3.69: còn lại + `MediaUrls`, `PluginDirectory`, arch test mục 4, helper trong `public-api.snapshot`). `vani_admin_url` nhận tham số kiểu `mixed` như `route()`; `vani_image` trả chuỗi rỗng khi không có ảnh và chưa cấu hình ảnh thay thế; `vani_asset` trả chuỗi rỗng khi file chưa publish. `PluginDirectory` có thêm `asset()` để `vani_asset` chỉ gọi một contract.
 - Liên quan: [ADR-034](ADR-034-vanicommerce-plugin-migration.md), [ADR-036](ADR-036-service-result-hooks.md), [reference-parity-refactor §4](../20-roadmap/reference-parity-refactor.md). Danh mục: [extension-point-catalog](../04-extension/extension-point-catalog.md).
 
@@ -61,3 +61,19 @@ Từ Core 0.5.244 / Extension API 1.106.0 không còn hàm toàn cục `vani_*`,
 Lý do: mỗi helper trùng một contract hoặc class đã mở cho plugin; phụ thuộc bị giấu, không thấy trong constructor; phần lớn chỉ có một đến hai nơi gọi. Thay thế: bảng trong [CHANGELOG-extension 0.5.244](../04-extension/CHANGELOG-extension.md). Đánh đổi: view theme khai thêm một dòng `@use(...)` cho `LocalizedUrls`; view plugin nhận URL dựng sẵn.
 
 Không tạo `CurrentCustomer`: `Storefront\Contracts\CurrentCart::customerId()` đã có sẵn cho plugin.
+
+## Sửa đổi 2026-12-12 (Owner, lần 3): giữ hai hàm cho view Blade
+
+Từ Core 0.5.245 / Extension API 1.107.0 có một file duy nhất `modules/helpers.php` (nạp qua `autoload.files`), thay mục 1, 2, 4 ở trên:
+
+- **Tiêu chí**: chỉ đưa vào hàm mà **view Blade** cần. View không inject được, và view plugin không được gọi lớp Core. Class PHP luôn inject contract hoặc gọi class hỗ trợ.
+- **Danh sách đóng**: thêm hàm phải sửa ADR này và arch test ADR-037. Số lần gọi đếm ngay trước khi gỡ ở 0.5.244:
+
+| Hàm cũ | Trong view | Trong class plugin | Quyết định |
+|---|---|---|---|
+| `vani_route` | 95 | 26 | **Giữ**, cho view |
+| `vani_phone` | 5 | 0 | **Giữ**, cho view |
+| `vani_asset`, `vani_setting`, `vani_customer`, `vani_money`, `vani_staff`, `vani_image` | 0 | 28 | Không: class inject được contract |
+| `vani_filter`, `vani_link`, `vani_media`, `vani_srcset`, `vani_product_ratio` | 0 | 0 | Không: chỉ Core dùng hoặc không ai dùng |
+
+- Cả hai hàm chỉ bọc class của `Shared`; không module nào khác cần hàm toàn cục. Không có `modules/<Tên>/helpers.php`.

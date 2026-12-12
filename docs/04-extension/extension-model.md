@@ -97,7 +97,7 @@ Core phát filter tại kết quả service bằng facade `Hook` ([ADR-036](../1
 $detail = Hook::filter('vani.service.catalog.product_detail', $detail, $slug, $locale);
 ```
 
-Plugin **chỉ** đăng ký bằng `$this->on…()` ở trên; priority mặc định `HookManager::DEFAULT_PRIORITY` = **100**. Không có hàm toàn cục `vani_*` (gỡ ở 0.5.243–0.5.244).
+Plugin **chỉ** đăng ký bằng `$this->on…()` ở trên; priority mặc định `HookManager::DEFAULT_PRIORITY` = **100**. Không có hàm toàn cục cho hook; hai hàm `vani_route()`, `vani_phone()` chỉ dành cho view Blade ([ADR-037](../19-adr/ADR-037-vani-helpers.md)).
 
 **Dò luồng hook** (0.3.54): `VANI_HOOKS_TRACE=true` (mặc định theo `APP_DEBUG`) ghi log debug mỗi lần gọi hook — `Hook <loại>: <tên>` kèm danh sách plugin đang nghe (`core` = Core). Nhiều dòng; tắt khi không cần. Production (`APP_DEBUG=false`) mặc định tắt.
 

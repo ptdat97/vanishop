@@ -15,7 +15,7 @@ Không vòng qua, không chép logic Core, không làm phiên bản kém hơn â
 Đổi file của plugin (trừ `Tests/`, `*.md`, `vanishop.json`) → tăng `version` trong `vanishop.json` (`PluginVersionTest`). Dùng Contracts/Events của plugin khác phải khai `requires.plugins`. `requires.extension_api` theo major hiện tại (`config('vanishop.extension_api')`).
 
 ## Chữ và storefront
-Khoá dịch `__('vani-<plugin>::<nhóm>.<khoá>')` (id plugin đổi `.` thành `-`), đăng ký bằng `$this->translations(...)` trong `boot()`; nhãn đăng ký lúc boot truyền khoá. Tính năng storefront có Storefront API trước (R37); view plugin chỉ in dữ liệu; URL dựng bằng `LocalizedUrls::route()` ở provider/controller/composer rồi truyền vào view.
+Khoá dịch `__('vani-<plugin>::<nhóm>.<khoá>')` (id plugin đổi `.` thành `-`), đăng ký bằng `$this->translations(...)` trong `boot()`; nhãn đăng ký lúc boot truyền khoá. Tính năng storefront có Storefront API trước (R37); view plugin chỉ in dữ liệu; URL storefront: trong view dùng `vani_route()`, trong class PHP dùng `LocalizedUrls::route()`.
 
 ## Test
 Có feature test; implement contract Core thì gọi `…Contract::define()` từ `Modules\<Ctx>\Testing`. Chạy `php artisan test --compact custom/plugin/<P>/Tests` và `--testsuite=Architecture`.

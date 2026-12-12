@@ -58,7 +58,7 @@ Domain ─✗─► Illuminate\Database, Illuminate\Support\Facades, Illuminate\
 | ADR-046 | Ba chốt có người (vd. đẩy vận đơn chỉ qua `pushToCarrier`) | `StaffedCheckpointsTest` |
 | Admin UI | Component chung, `useAdminForm`, toast, không ghi cứng ngôn ngữ/tiền | `AdminUiTest` |
 | Theme UI | View / JS public của plugin không dùng lớp móc Basecoat (`navigation-menu`, `dropdown-menu`, `accordion`…, `data-popover`); lớp `vani-*` plugin dùng phải do theme vani-base định nghĩa (gỡ / đổi tên lớp → ghi CHANGELOG-extension) | `ThemeUiConventionsTest` |
-| ADR-037 | Không hàm toàn cục: không `helpers.php`, không `autoload.files`, không `vani_*()` | `ArchitectureTest` |
+| ADR-037 | Hàm toàn cục chỉ ở `modules/helpers.php`, danh sách đóng (`vani_route`, `vani_phone`), chỉ view Blade gọi; class PHP dùng class/contract | `ArchitectureTest` |
 
 Luật không có test (vẫn bắt buộc): R13–R15, R18, R30–R31 idempotent/giữ hàng/snapshot đơn/truy vết; R33 lỗi concurrency thành regression test; R36 SME trước. Đọc trong [architecture-rules](../../docs/01-principles/architecture-rules.md) và [consistency](../../docs/02-architecture/consistency.md).
 

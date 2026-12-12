@@ -6,7 +6,7 @@
 @section('content')
     <x-theme::account-layout>
         <x-theme::page-title :title="$customer->fullName ? __('theme::account.hello_name', ['name' => $customer->fullName]) : __('theme::account.hello')">
-            {{ $phone }}@if ($customer->email) · {{ $customer->email }}@endif
+            {{ vani_phone($customer->phone) }}@if ($customer->email) · {{ $customer->email }}@endif
         </x-theme::page-title>
         <x-vani::hook-slot name="vani.storefront.account.dashboard" :args="[$customer]" />
 

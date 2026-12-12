@@ -12,7 +12,6 @@ use Modules\Inventory\Events\AvailabilityChanged;
 use Modules\Notification\Contracts\Data\NotificationType;
 use Modules\Notification\Contracts\NotificationCatalog;
 use Modules\Pricing\Events\PriceChanged;
-use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Contracts\Data\SlotView;
 use Plugin\Wishlist\Infrastructure\WishlistAlerts;
 use Plugin\Wishlist\Infrastructure\Wishlists;
@@ -66,8 +65,8 @@ final class WishlistServiceProvider extends PluginServiceProvider
         $button = fn (array $product, bool $compact): SlotView => new SlotView('vani-wishlist::button', ['productId' => (int) $product['id'], 'compact' => $compact]);
         $this->onSlot('vani.storefront.plp.card_badges.right', fn (array $product): SlotView => $button($product, true));
         $this->onSlot('vani.storefront.pdp.after_add_to_cart', fn (array $product): SlotView => $button($product, false));
-        $this->onSlot('vani.storefront.header.actions', fn (): SlotView => new SlotView('vani-wishlist::header', ['guestUrl' => LocalizedUrls::route('storefront.p.vani-wishlist.guest')]));
-        $this->onSlot('vani.storefront.bottom_nav.items', fn (): SlotView => new SlotView('vani-wishlist::bottom-nav', ['guestUrl' => LocalizedUrls::route('storefront.p.vani-wishlist.guest')]));
+        $this->onSlot('vani.storefront.header.actions', fn (): SlotView => new SlotView('vani-wishlist::header'));
+        $this->onSlot('vani.storefront.bottom_nav.items', fn (): SlotView => new SlotView('vani-wishlist::bottom-nav'));
         $this->onSlot('vani.storefront.layout.body_end', fn (): SlotView => new SlotView('vani-wishlist::script', [
             'scriptSrc' => $this->asset('wishlist.js'),
             'urls' => ['ids' => route('api.storefront.x.vani-wishlist.ids'), 'items' => route('api.storefront.x.vani-wishlist.items.store'), 'merge' => route('api.storefront.x.vani-wishlist.items.merge')],

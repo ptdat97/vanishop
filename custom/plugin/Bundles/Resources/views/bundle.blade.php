@@ -16,7 +16,7 @@
     @elseif ($bundle['description'] !== '')
         <p class="mb-4 text-sm text-accent">{{ $bundle['description'] }}</p>
     @endif
-    <form action="{{ $cartUrl }}" method="post" data-vani-bundle-form>
+    <form action="{{ vani_route('storefront.cart.add') }}" method="post" data-vani-bundle-form>
         <ul class="divide-y divide-border">
             @foreach ($bundle['items'] as $index => ['product' => $product, 'quantity' => $quantity, 'variants' => $variants, 'available' => $available, 'selected_variant_id' => $selectedVariantId])
                 <li class="flex gap-3 py-3" data-vani-bundle-item>
@@ -24,7 +24,7 @@
                         <img src="{{ $product['image_url'] }}" alt="" class="h-20 w-16 shrink-0 object-cover" loading="lazy" width="64" height="80">
                     @endif
                     <div class="min-w-0 flex-1">
-                        <a href="{{ $productUrls[$index] }}" class="text-sm font-medium hover:underline">{{ $product['name'] }}</a>
+                        <a href="{{ vani_route('storefront.product', $product['slug']) }}" class="text-sm font-medium hover:underline">{{ $product['name'] }}</a>
                         @if ($quantity > 1)<span class="text-sm text-accent"> × {{ $quantity }}</span>@endif
                         <div class="mt-1 text-sm">@include('theme::partials.price', ['price' => $product['price'] ?? null, 'product' => $product])</div>
                         <label class="mt-2 block text-xs text-accent">

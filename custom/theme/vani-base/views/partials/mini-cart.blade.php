@@ -1,4 +1,3 @@
-@use('Modules\Shared\Support\LocalizedUrls')
 {{--
     Nội dung giỏ mini (offcanvas, 0.3.93): server render rồi trả trong JSON (`html`) — CartController::payload(). Theme con
     override file này để đổi giao diện; nút dùng thuộc tính data-* để app.js bắt sự kiện:
@@ -8,7 +7,7 @@
 --}}
 @if ($cart === null || $cart['lines'] === [])
     <x-theme::empty-state :message="__('theme::cart.cart_empty')" class="flex flex-1 flex-col items-center justify-center rounded-none bg-transparent py-16">
-        <a href="{{ LocalizedUrls::route('storefront.home') }}" class="inline-flex min-h-10 items-center underline underline-offset-4" data-cart-close>{{ __('theme::cart.continue_shopping') }}</a>
+        <a href="{{ vani_route('storefront.home') }}" class="inline-flex min-h-10 items-center underline underline-offset-4" data-cart-close>{{ __('theme::cart.continue_shopping') }}</a>
     </x-theme::empty-state>
 @else
     <ul class="flex-1 divide-y divide-border overflow-y-auto px-4" aria-label="{{ __('theme::cart.items_cart') }}">
@@ -21,7 +20,7 @@
                 </div>
                 <div class="min-w-0 flex-1 text-sm">
                     @if ($line['product'])
-                        <a href="{{ LocalizedUrls::route('storefront.product', $line['product']['slug']) }}" class="line-clamp-2 font-medium">{{ $line['product']['name'] }}</a>
+                        <a href="{{ vani_route('storefront.product', $line['product']['slug']) }}" class="line-clamp-2 font-medium">{{ $line['product']['name'] }}</a>
                         @if ($line['product']['variant_label'] !== '')<p class="text-slate-500">{{ $line['product']['variant_label'] }}</p>@endif
                         @include('theme::partials.line-options', ['options' => $line['options']])
                     @else
@@ -61,7 +60,7 @@
         @endif
         <div class="flex flex-col items-center gap-1">
             @include('theme::partials.checkout-button', ['cart' => $cart, 'block' => true])
-            <a href="{{ LocalizedUrls::route('storefront.cart') }}" class="vani-text-link">{{ __('theme::cart.view_cart') }}</a>
+            <a href="{{ vani_route('storefront.cart') }}" class="vani-text-link">{{ __('theme::cart.view_cart') }}</a>
         </div>
     </div>
 @endif

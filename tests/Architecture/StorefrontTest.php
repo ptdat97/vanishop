@@ -54,7 +54,7 @@ it('view storefront của plugin chỉ in dữ liệu: không gọi lớp Core, 
     $offenders = [];
     foreach (glob(base_path('custom/plugin/*/Resources/views/{,*/,*/*/}*.blade.php'), GLOB_BRACE) as $file) {
         $source = (string) file_get_contents($file);
-        foreach (['\\Modules\\', '@php', 'request()', 'session('] as $needle) {
+        foreach (['Modules\\', '@php', 'request()', 'session('] as $needle) {
             if (str_contains($source, $needle)) {
                 $offenders[] = str_replace(base_path().'/', '', $file).": {$needle}";
             }

@@ -1,4 +1,3 @@
-@use('Modules\Shared\Support\LocalizedUrls')
 @extends('theme::layouts.app')
 @section('bottom_nav', 'search')
 
@@ -10,7 +9,7 @@
         <nav aria-label="{{ __('theme::catalog.popular_searches') }}" class="mb-6 flex flex-wrap items-center gap-2 text-sm" data-vani-popular-searches>
             <span class="text-slate-500">{{ __('theme::catalog.popular_searches') }}:</span>
             @foreach ($popularSearches as $term)
-                <a href="{{ LocalizedUrls::route('storefront.search', ['q' => $term]) }}" class="rounded-full border border-slate-300 px-3 py-1">{{ $term }}</a>
+                <a href="{{ vani_route('storefront.search', ['q' => $term]) }}" class="rounded-full border border-slate-300 px-3 py-1">{{ $term }}</a>
             @endforeach
         </nav>
     @endif

@@ -1,4 +1,3 @@
-@use('Modules\Shared\Support\LocalizedUrls')
 @php($isList = ($style ?? 'grid') === 'list')
 @php($colorCount = count($product['colors'] ?? []))
 <article @class(['group vani-product-card' => true, 'flex items-start gap-3 border-b border-border pb-4 last:border-0' => $isList]) data-vani-motion="rise" data-vani-motion-item data-vani-product="{{ $product['slug'] }}">
@@ -26,7 +25,7 @@
                 <p class="vani-overline text-accent">{{ $product['brand']['name'] }}</p>
             @endif
             <h3 class="text-sm leading-snug font-medium sm:text-base">
-                <a class="vani-product-card-link" href="{{ LocalizedUrls::route('storefront.product', $product['slug']) }}">{{ $product['name'] }}</a>
+                <a class="vani-product-card-link" href="{{ vani_route('storefront.product', $product['slug']) }}">{{ $product['name'] }}</a>
             </h3>
             <p class="text-sm leading-snug">@include('theme::partials.price', ['price' => $product['price'], 'product' => $product])</p>
             @if ($colorCount > 0)

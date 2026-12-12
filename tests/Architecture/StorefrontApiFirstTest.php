@@ -535,7 +535,6 @@ const STOREFRONT_VIEW_DATA = [
     ],
     'storefront.track' => ['order' => 'view-only: trang tra cứu trống (chưa có đơn); kết quả tra cứu là OrderPresenter như GET /orders/track'],
     'storefront.account' => [
-        'phone' => 'view-only: SĐT của khách dạng trong nước (GET /me trả E.164) — Phones::display',
         'customer' => 'CustomerSessions',
         'recentOrders' => 'OrderPresenter',
     ],
@@ -550,19 +549,16 @@ const STOREFRONT_VIEW_DATA = [
         'cancellationReasons' => 'OrderPresenter',
     ],
     'storefront.account.profile' => [
-        'phone' => 'view-only: SĐT của khách dạng trong nước (GET /me trả E.164) — Phones::display',
         'customer' => 'CustomerSessions',
         'marketingEmail' => 'CustomerAccounts',
     ],
     'storefront.account.addresses' => ['addresses' => 'CustomerSessions'],
     'storefront.account.addresses.create' => [
-        'phone' => 'view-only: SĐT điền sẵn vào form (rỗng khi thêm) — Phones::display',
         'address' => 'view-only: địa chỉ đang sửa (null khi thêm) — GET /me/addresses',
         'provinces' => 'AddressOptions',
         'wards' => 'AddressOptions',
     ],
     'storefront.account.addresses.edit' => [
-        'phone' => 'view-only: SĐT của địa chỉ dạng trong nước (GET /me/addresses trả E.164) — Phones::display',
         'address' => 'view-only: địa chỉ đang sửa — một phần tử của GET /me/addresses',
         'provinces' => 'AddressOptions',
         'wards' => 'AddressOptions',

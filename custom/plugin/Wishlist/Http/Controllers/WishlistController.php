@@ -26,7 +26,7 @@ final class WishlistController
     public function guest(Request $request): Response|RedirectResponse
     {
         return $this->customerId($request) === null
-            ? response()->view('vani-wishlist::guest', ['previewUrl' => LocalizedUrls::route('storefront.p.vani-wishlist.preview')])->header('Cache-Control', 'private, no-store')
+            ? response()->view('vani-wishlist::guest')->header('Cache-Control', 'private, no-store')
             : redirect()->to(LocalizedUrls::route('storefront.p.vani-wishlist.account.index'));
     }
 

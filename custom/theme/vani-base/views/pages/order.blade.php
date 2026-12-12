@@ -1,4 +1,3 @@
-@use('Modules\Shared\Support\LocalizedUrls')
 @extends('theme::layouts.app')
 
 @section('title', __('theme::common.order_title', ['number' => $order['number']]))
@@ -15,7 +14,7 @@
         <x-theme::alert type="warning" as="section" class="mb-6" data-payment-retry>
             <p class="mb-3">{{ ($payment['status'] ?? null) === 'failed' ? __('theme::order.payment_was_not_successful') : __('theme::order.order_awaiting_payment') }}</p>
             @if ($payment['error'] ?? null)<p class="mb-3 text-red-700">{{ $payment['error'] }}</p>@endif
-            <form action="{{ LocalizedUrls::route('storefront.order.pay', $order['id']) }}" method="post">
+            <form action="{{ vani_route('storefront.order.pay', $order['id']) }}" method="post">
                 @csrf
                 <x-theme::button type="submit">{{ ($payment['status'] ?? null) === 'failed' ? __('theme::order.try_payment_again') : __('theme::order.pay_now') }}</x-theme::button>
             </form>

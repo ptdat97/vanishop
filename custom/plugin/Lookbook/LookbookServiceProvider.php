@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace Plugin\Lookbook;
 
-use Illuminate\Contracts\View\View as BladeView;
-use Illuminate\Support\Facades\View;
 use Modules\Catalog\Contracts\ImageSizeProvider;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Identity\Contracts\PermissionRegistry;
-use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Contracts\SitemapProvider;
 use Modules\Storefront\Contracts\StorefrontBlock;
 use Plugin\Lookbook\Infrastructure\LatestLookbooksBlock;
@@ -43,8 +40,6 @@ final class LookbookServiceProvider extends PluginServiceProvider
         ], [PermissionRegistry::PRESET_CONTENT]);
 
         $this->storefrontViews($this->pluginPath('Resources/views'), 'vani-lookbook');
-        // URL chỉ view cần: không nằm trong dữ liệu khối (dữ liệu khối là Storefront API).
-        View::composer('vani-lookbook::blocks.latest', fn (BladeView $view): BladeView => $view->with('indexUrl', LocalizedUrls::route('storefront.p.vani-lookbook.index')));
         $this->storefrontPages($this->pluginPath('Http/routes/pages.php'), prefix: ['vi' => 'lookbook', 'en' => 'lookbook'], cacheable: true);
         $this->storefrontRoutes($this->pluginPath('Http/routes/storefront-api.php'));
         $this->contribute(StorefrontBlock::TAG, LatestLookbooksBlock::class);

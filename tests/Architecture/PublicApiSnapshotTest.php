@@ -39,6 +39,8 @@ it('public API của Core khớp snapshot (đổi API phải ghi CHANGELOG-exten
         }
     }
 
+    array_push($lines, ...array_values(publicApiHelpers()));
+
     $snapshot = __DIR__.'/public-api.snapshot';
     $current = 'VaniShop '.config('vanishop.version')."\n".implode("\n", $lines)."\n";
     if (getenv('VANI_UPDATE_API_SNAPSHOT') === '1' || ! is_file($snapshot)) {

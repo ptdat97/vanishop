@@ -78,3 +78,22 @@ function pluginApiClasses(): array
 
     return $classes;
 }
+
+/**
+ * Hàm toàn cục cho view (modules/helpers.php, ADR-037) cũng là API cho plugin: tên hàm => chữ ký.
+ *
+ * @return array<string, string>
+ */
+function publicApiHelpers(): array
+{
+    $lines = [];
+    foreach (get_defined_functions()['user'] as $function) {
+        $reflection = new ReflectionFunction($function);
+        if ($reflection->getFileName() === base_path('modules/helpers.php')) {
+            $lines[$reflection->getName()] = "function {$reflection->getName()}(".implode(', ', array_map('publicApiSignature', $reflection->getParameters())).'): '.$reflection->getReturnType();
+        }
+    }
+    ksort($lines);
+
+    return $lines;
+}

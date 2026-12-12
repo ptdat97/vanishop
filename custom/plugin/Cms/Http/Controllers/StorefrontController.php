@@ -54,7 +54,7 @@ final class StorefrontController
         $post = $this->visible(Post::query()->with('category'), $request, $slug);
         $this->singleLanguage('storefront.p.vani-cms.post', $slug);
 
-        return view('vani-cms::pages.post', ['post' => $this->presenter->post($post), 'preview' => ! $post->isPublic(), 'blogUrl' => LocalizedUrls::route('storefront.p.vani-cms.blog')]);
+        return view('vani-cms::pages.post', ['post' => $this->presenter->post($post), 'preview' => ! $post->isPublic()]);
     }
 
     public function apiPage(string $slug): JsonResponse
@@ -96,7 +96,6 @@ final class StorefrontController
         return view('vani-cms::pages.blog', [
             'posts' => $this->presenter->postSummaries($posts->getCollection()->all()),
             'paginator' => $posts,
-            'blogUrl' => LocalizedUrls::route('storefront.p.vani-cms.blog'),
             'category' => $category === null ? null : $this->presenter->category($category),
             'categories' => Category::query()->whereHas('posts', fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->published())->orderBy('sort_order')->orderBy('name')->get()
                 ->map(fn (Category $item): array => $this->presenter->category($item))->all(),

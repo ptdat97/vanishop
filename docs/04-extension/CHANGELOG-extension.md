@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.245 — 2026-12-12 · Extension API 1.107.0
+
+Có lại `vani_route()` và `vani_phone()`, chỉ cho view Blade của theme và plugin ([ADR-037](../19-adr/ADR-037-vani-helpers.md)). HTML, URL và Storefront API không đổi.
+
+- **Mới:** `modules/helpers.php` — file hàm toàn cục duy nhất, danh sách đóng: `vani_route()` (gọi `LocalizedUrls::route()`), `vani_phone()` (gọi `Phones::display()`). Class PHP vẫn dùng `LocalizedUrls` hoặc contract; arch test chặn. Các hàm khác gỡ ở 0.5.244 không quay lại.
+- **Phá vỡ:** view Blade không dùng `@use('Modules\Shared\Support\LocalizedUrls')` nữa → `vani_route()`. Trang tài khoản thôi truyền `$phone` và `phone_display` → `vani_phone($customer->phone)`, `vani_phone($address['phone'])`; riêng trang nhập mã đăng ký, `$phone` là số E.164.
+- **Plugin đã cập nhật** (tăng patch): `vani.bundles`, `vani.cms`, `vani.lookbook`, `vani.phone-otp-login`, `vani.recently-viewed`, `vani.wishlist`.
+- Sau khi cập nhật code phải chạy `composer dump-autoload` (hoặc `composer install`).
+
 ## 0.5.244 — 2026-12-12 · Extension API 1.106.0
 
 Gỡ toàn bộ hàm toàn cục `vani_*` ([ADR-037](../19-adr/ADR-037-vani-helpers.md)). HTML, URL, tiền và Storefront API không đổi.

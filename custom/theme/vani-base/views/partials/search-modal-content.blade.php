@@ -1,9 +1,8 @@
-@use('Modules\Shared\Support\LocalizedUrls')
 
 <div class="relative z-20 px-5 pb-6 pt-2 sm:px-7">
 
     <form
-        action="{{ LocalizedUrls::route('storefront.search') }}"
+        action="{{ vani_route('storefront.search') }}"
         method="get"
         role="search"
         class="relative z-20"
@@ -57,7 +56,7 @@
 
             <div class="flex flex-wrap gap-2">
                 @foreach ($popularSearches as $term)
-                    <a href="{{ LocalizedUrls::route('storefront.search', ['q' => $term]) }}"
+                    <a href="{{ vani_route('storefront.search', ['q' => $term]) }}"
                        class="rounded-[var(--radius-theme)] border border-slate-200 px-4 py-2
                               text-sm text-slate-600 transition
                               hover:border-slate-900 hover:bg-slate-900 hover:text-white">

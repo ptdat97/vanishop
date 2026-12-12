@@ -37,7 +37,7 @@ Mỗi ADR ghi một quyết định quan trọng theo mẫu: **Context · Proble
 | [034](ADR-034-vanicommerce-plugin-migration.md) | **VaniShop thay VaniCommerce; plugin của Owner chuyển sang bằng đặc tả rồi viết lại** | Accepted (§4 sửa đổi bởi 036) |
 | [035](ADR-035-product-links-videos-from-vanilo.md) | **Liên kết sản phẩm và video sản phẩm phỏng theo Vanilo (MIT), không phụ thuộc gói Vanilo** | Accepted |
 | [036](ADR-036-service-result-hooks.md) | **Hook tại kết quả service; chuyển plugin không bắt buộc đặc tả đầy đủ** | Accepted (2026-12-04: bỏ hook `vani.event.*`, dùng `onEvent()`) |
-| [037](ADR-037-vani-helpers.md) | **Bộ helper ngắn `vani_*` (danh sách đóng) cho plugin và theme, mỗi helper uỷ quyền một contract** | Accepted |
+| [037](ADR-037-vani-helpers.md) | **Bộ helper ngắn `vani_*` (danh sách đóng) cho plugin và theme, mỗi helper uỷ quyền một contract** — sửa đổi 2026-12-12: chỉ còn `vani_route`, `vani_phone` cho view Blade, ở `modules/helpers.php` | Accepted |
 | [038](ADR-038-localized-storefront-urls.md) | **URL storefront theo ngôn ngữ: `vi` không tiền tố, `en` dưới `/en` với đường dẫn + slug tiếng Anh, hreflang** | Accepted |
 | [039](ADR-039-admin-ui-reka.md) | Bộ component Admin trên Reka UI (headless) + Tailwind; trang module/plugin chỉ dùng `@admin/Components` | Accepted |
 | [040](ADR-040-typed-links-menus.md) | Link có kiểu (`LinkTarget`, `LinkResolver`, extension point `LinkType`) và menu storefront theo vị trí theme khai báo; nháp/xuất bản/phiên bản | Accepted |

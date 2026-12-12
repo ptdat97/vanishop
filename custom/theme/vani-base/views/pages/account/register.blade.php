@@ -1,4 +1,3 @@
-@use('Modules\Shared\Support\LocalizedUrls')
 @extends('theme::layouts.app')
 @section('bottom_nav', 'account')
 
@@ -19,7 +18,7 @@
                 <p>{{ __('theme::account.email_not_received_hint') }}</p>
             </x-theme::alert>
         @else
-            <form action="{{ LocalizedUrls::route('storefront.account.register.store') }}" method="post" class="space-y-3">
+            <form action="{{ vani_route('storefront.account.register.store') }}" method="post" class="space-y-3">
                 @csrf
                 <x-theme::error name="business" />
                 <x-theme::field for="full_name" :label="__('theme::common.full_name')">
@@ -41,6 +40,6 @@
                 <x-theme::button type="submit" block>{{ __('theme::account.sign_up') }}</x-theme::button>
             </form>
         @endif
-        <p class="mt-4 text-center text-sm">{{ __('theme::account.already_have_account') }} <a href="{{ LocalizedUrls::route('storefront.account.login') }}" class="font-medium underline">{{ __('theme::account.sign_in') }}</a></p>
+        <p class="mt-4 text-center text-sm">{{ __('theme::account.already_have_account') }} <a href="{{ vani_route('storefront.account.login') }}" class="font-medium underline">{{ __('theme::account.sign_in') }}</a></p>
     </div>
 @endsection

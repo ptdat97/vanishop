@@ -17,7 +17,6 @@ use Modules\Customer\Contracts\Requests\DeleteAccountRequest;
 use Modules\Customer\Contracts\Requests\PasswordRequest;
 use Modules\Customer\Contracts\Requests\ProfileRequest;
 use Modules\Shared\Support\LocalizedUrls;
-use Modules\Shared\Support\Phones;
 use Modules\Storefront\Application\AddressOptions;
 use Modules\Storefront\Application\SignedInCustomer;
 
@@ -39,7 +38,7 @@ final class AccountSettingsController
     {
         $customer = $this->required($request);
 
-        return view('theme::pages.account.profile', ['customer' => $customer, 'phone' => Phones::display($customer->phone), 'marketingEmail' => $this->accounts->marketingConsent($customer->id, 'email')]);
+        return view('theme::pages.account.profile', ['customer' => $customer, 'marketingEmail' => $this->accounts->marketingConsent($customer->id, 'email')]);
     }
 
     /** Bật/tắt nhận ưu đãi qua email trong trang hồ sơ. */
@@ -210,7 +209,6 @@ final class AccountSettingsController
 
         return view('theme::pages.account.address-form', [
             'address' => $address,
-            'phone' => Phones::display($address['phone'] ?? null),
             'provinces' => $directory?->provinces(),
             'wards' => $directory === null || $province === '' ? [] : $directory->wards($province),
         ]);

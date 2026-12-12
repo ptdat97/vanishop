@@ -1,4 +1,4 @@
-Extension API 1.106.0
+Extension API 1.107.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -1319,6 +1319,9 @@ interface Modules\Tenancy\Contracts\Settings
   explicit(string $namespace): array
   define(Modules\Tenancy\Contracts\Data\SettingDefinition $definition): void
   definitions(?string $namespace = NULL): array
+function vani_phone(?string $phone): string
+function vani_route(string $name, mixed $parameters = array (
+), ?string $locale = NULL, bool $absolute = true): string
 hook vani.admin.dashboard.tasks slot()
 hook vani.admin.order.sidebar slot(order: Modules\Ordering\Contracts\Data\OrderDetail)
 hook vani.admin.order.timeline slot(order: Modules\Ordering\Contracts\Data\OrderDetail)

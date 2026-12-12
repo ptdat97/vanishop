@@ -1,4 +1,3 @@
-@use('Modules\Shared\Support\LocalizedUrls')
 @extends('theme::layouts.app')
 
 {{-- $page: dữ liệu hiển thị Core dựng sẵn (Storefront\View\ProductPage) — metadata, breadcrumb, gallery, bộ chọn biến thể. --}}
@@ -82,7 +81,7 @@
 
         <div class="min-w-0 break-words md:sticky md:top-24">
             @if ($product['brand'])
-                <a href="{{ LocalizedUrls::route('storefront.brand', $product['brand']['slug']) }}" class="vani-text-link text-xs uppercase tracking-[0.14em] text-accent">{{ $product['brand']['name'] }}</a>
+                <a href="{{ vani_route('storefront.brand', $product['brand']['slug']) }}" class="vani-text-link text-xs uppercase tracking-[0.14em] text-accent">{{ $product['brand']['name'] }}</a>
             @endif
             <h1 class="vani-product-title mt-1">{{ $product['name'] }}</h1>
             <div class="mt-2 hidden flex-wrap items-start gap-1.5 has-[>*]:flex">
@@ -103,7 +102,7 @@
             <x-vani::hook-slot name="vani.storefront.pdp.before_add_to_cart" :args="[$product]" />
 
             {{-- Không @csrf/old() để HTML như nhau ở cả chế độ cache CDN (không phiên); POST /gio-hang miễn CSRF (cookie phiên SameSite=Lax). --}}
-            <form id="vani-purchase" tabindex="-1" action="{{ LocalizedUrls::route('storefront.cart.add') }}" method="post" class="mt-6 scroll-mt-24 space-y-4" data-variant-form>
+            <form id="vani-purchase" tabindex="-1" action="{{ vani_route('storefront.cart.add') }}" method="post" class="mt-6 scroll-mt-24 space-y-4" data-variant-form>
                 @if ($picker['options'] !== [])
                     @include('theme::partials.variant-picker', ['picker' => $picker, 'productSlug' => $product['slug'], 'canBuy' => $page['can_buy']])
                 @elseif ($selected !== null)

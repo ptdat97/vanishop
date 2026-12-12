@@ -1,4 +1,3 @@
-@use('Modules\Shared\Support\LocalizedUrls')
 @extends('theme::layouts.app')
 
 @section('title', __('theme::checkout.checkout'))
@@ -20,7 +19,7 @@
         Điện thoại: tóm tắt thu gọn trong <details> ("Hiện tóm tắt đơn hàng" ở đầu trang, không cần JS), tổng + nút đặt hàng ở
         thanh đáy. <details> đứng trước form trong DOM để Enter trong ô nhập bấm nút đầu tiên ("Áp dụng" — tính lại).
     --}}
-    <form action="{{ LocalizedUrls::route('storefront.checkout.store') }}" method="post" class="vani-checkout grid bg-white pb-[calc(1rem+env(safe-area-inset-bottom))] lg:min-h-[calc(100vh-4.5rem)] lg:grid-cols-2 lg:pb-0 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]" data-checkout-form>
+    <form action="{{ vani_route('storefront.checkout.store') }}" method="post" class="vani-checkout grid bg-white pb-[calc(1rem+env(safe-area-inset-bottom))] lg:min-h-[calc(100vh-4.5rem)] lg:grid-cols-2 lg:pb-0 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]" data-checkout-form>
         @csrf
         <input type="hidden" name="idempotency_key" value="{{ old('idempotency_key', $idempotencyKey) }}">
         <input type="hidden" name="expected_total" value="{{ $quote['total']['amount'] }}">
@@ -141,7 +140,7 @@
 
                 {{-- Desktop: quay lại giỏ + đặt hàng (điện thoại dùng thanh đáy) --}}
                 <div class="hidden flex-col-reverse items-center gap-5 border-t border-border pt-8 lg:flex lg:flex-row lg:justify-between">
-                    <a href="{{ LocalizedUrls::route('storefront.cart') }}" class="vani-text-link inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] no-underline hover:underline">
+                    <a href="{{ vani_route('storefront.cart') }}" class="vani-text-link inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] no-underline hover:underline">
                         <i data-lucide="chevron-left" class="size-4" aria-hidden="true"></i>{{ __('theme::checkout.return_to_cart') }}
                     </a>
                     <x-theme::button type="submit" variant="primary" size="lg" class="min-w-56" data-checkout-submit>{{ __('theme::checkout.place_order') }}</x-theme::button>

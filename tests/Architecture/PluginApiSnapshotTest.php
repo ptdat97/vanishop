@@ -6,7 +6,7 @@ use Modules\Shared\Contracts\PluginApi;
 require_once __DIR__.'/plugin-api.php';
 
 /*
-| API cho plugin (ADR-048): class #[PluginApi], PluginServiceProvider, class hỗ trợ (PLUGIN_PUBLIC_SUPPORT)
+| API cho plugin (ADR-048): class #[PluginApi], PluginServiceProvider, class hỗ trợ (PLUGIN_PUBLIC_SUPPORT), hàm cho view (modules/helpers.php)
 | và hook public được chụp vào plugin-api.snapshot với version `vanishop.extension_api` — tách khỏi version Core.
 |
 | Đổi bề mặt → test đỏ. Khi thay đổi là có chủ đích:
@@ -16,7 +16,7 @@ require_once __DIR__.'/plugin-api.php';
 */
 
 /**
- * Bề mặt theo khối: tên khối => [stability, dòng]. Khối là một class, PluginServiceProvider hoặc một hook.
+ * Bề mặt theo khối: tên khối => [stability, dòng]. Khối là một class, PluginServiceProvider, một hàm cho view hoặc một hook.
  *
  * @return array<string, array{0: string, 1: list<string>}>
  */
@@ -30,6 +30,10 @@ function pluginApiSurface(): array
     }
     foreach ([PluginServiceProvider::class, ...PLUGIN_PUBLIC_SUPPORT] as $class) {
         $blocks[$class] = [PluginApi::STABLE, publicApiLines(new ReflectionClass($class))];
+    }
+
+    foreach (publicApiHelpers() as $name => $line) {
+        $blocks["function {$name}"] = [PluginApi::STABLE, [$line]];
     }
 
     foreach (glob(base_path('modules/*/hooks.php')) ?: [] as $file) {

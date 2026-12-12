@@ -18,7 +18,6 @@ use Modules\Customer\Contracts\Requests\RegisterRequest;
 use Modules\Customer\Contracts\Requests\ResetPasswordRequest;
 use Modules\Ordering\Contracts\CustomerOrders;
 use Modules\Shared\Support\LocalizedUrls;
-use Modules\Shared\Support\Phones;
 use Modules\Shared\Support\StoreClock;
 use Modules\Storefront\Application\NativeCustomerSignIn;
 use Modules\Storefront\Application\OrderPresenter;
@@ -111,7 +110,7 @@ final class AccountController
         $request->session()->keep([self::REGISTER_OTP_PHONE, self::REGISTER_REASON]);
 
         return view('theme::pages.account.register-otp', [
-            'phone' => Phones::display($phone),
+            'phone' => $phone,
             'existingCustomer' => $request->session()->get(self::REGISTER_REASON) === CustomerSessions::REGISTRATION_REASON_EXISTING_CUSTOMER,
         ]);
     }
@@ -198,7 +197,6 @@ final class AccountController
 
         return view('theme::pages.account.dashboard', [
             'customer' => $customer,
-            'phone' => Phones::display($customer->phone),
             'recentOrders' => array_map($this->presenter->summary(...), $this->orders->ofCustomer($customer->id, 1, 5)['data']),
         ]);
     }
@@ -243,10 +241,7 @@ final class AccountController
     {
         $customer = $this->required($request);
 
-        return view('theme::pages.account.addresses', ['addresses' => array_map(
-            fn (array $address): array => [...$address, 'phone_display' => Phones::display($address['phone'] ?? null)],
-            $this->sessions->addresses($customer->id),
-        )]);
+        return view('theme::pages.account.addresses', ['addresses' => $this->sessions->addresses($customer->id)]);
     }
 
     private function signedIn(Request $request, string $token, int $customerId): RedirectResponse|JsonResponse

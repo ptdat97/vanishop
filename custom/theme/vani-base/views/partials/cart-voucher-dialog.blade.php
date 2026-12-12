@@ -1,4 +1,3 @@
-@use('Modules\Shared\Support\LocalizedUrls')
 {{--
     Nội dung popup mã giảm giá của giỏ (0.5.196): mã đang gắn (bỏ từng mã), ô nhập khi còn chỗ, lỗi, ví mã của plugin
     (slot vani.storefront.voucher.picker, args: context). Form POST; cart.js gửi JSON và dựng lại vùng giỏ.
@@ -6,7 +5,7 @@
 --}}
 <div class="space-y-4 overflow-y-auto p-4 text-sm">
     @if ($voucher === null || $voucher['can_add'])
-        <form action="{{ LocalizedUrls::route('storefront.cart.voucher') }}" method="post" class="flex gap-2" data-cart-voucher-form>
+        <form action="{{ vani_route('storefront.cart.voucher') }}" method="post" class="flex gap-2" data-cart-voucher-form>
             @csrf
             <label for="voucher-code-{{ $context }}" class="sr-only">{{ __('theme::common.discount_code') }}</label>
             <input id="voucher-code-{{ $context }}" name="code" autocomplete="off" placeholder="{{ __('theme::cart.voucher_placeholder') }}" required maxlength="64"
@@ -26,7 +25,7 @@
                     <span><span class="font-mono font-medium">{{ $attached['code'] }}</span>
                         @if ($attached['discount']['amount'] > 0)<span class="text-emerald-700">−{{ $attached['discount']['formatted'] }}</span>@endif
                     </span>
-                    <form action="{{ LocalizedUrls::route('storefront.cart.voucher') }}" method="post" data-cart-voucher-form>
+                    <form action="{{ vani_route('storefront.cart.voucher') }}" method="post" data-cart-voucher-form>
                         @csrf
                         <input type="hidden" name="remove" value="{{ $attached['code'] }}">
                         <button type="submit" class="text-slate-500 underline">{{ __('theme::cart.remove_code') }}</button>
