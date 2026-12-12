@@ -41,7 +41,7 @@
                             'group/choice relative cursor-pointer has-[:focus-visible]:outline has-[:focus-visible]:outline-2',
                             'rounded-[var(--radius-theme)] p-0.5 ring-1 ring-border has-[:checked]:ring-2 has-[:checked]:ring-primary data-[option-status=sold_out]:opacity-60 data-[option-status=unavailable]:opacity-40' => $image,
                             'rounded-full p-1.5 ring-1 ring-border has-[:checked]:ring-2 has-[:checked]:ring-primary data-[option-status=unavailable]:opacity-40' => $swatch,
-                            'flex min-h-11 min-w-12 flex-col items-center rounded-[var(--radius-theme)] border border-slate-300 px-3 py-2 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-white data-[option-status=sold_out]:text-slate-400 data-[option-status=sold_out]:line-through data-[option-status=unavailable]:border-dashed data-[option-status=unavailable]:text-slate-400' => ! $image && ! $swatch,
+                            'inline-flex min-h-11 min-w-12 items-center justify-center rounded-[var(--radius-theme)] border border-slate-300 px-3 py-2 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-white data-[option-status=sold_out]:text-slate-400 data-[option-status=sold_out]:line-through data-[option-status=unavailable]:border-dashed data-[option-status=unavailable]:text-slate-400' => ! $image && ! $swatch,
                         ]) title="{{ $value['name'] }}">
                             <input type="radio" name="axis[{{ $axis['code'] }}]" value="{{ $value['code'] }}" data-option-id="{{ $value['id'] }}" class="sr-only" @checked($value['selected'])>
                             @if ($image)
@@ -60,7 +60,9 @@
                             @elseif ($image)
                                 <span aria-hidden="true" class="pointer-events-none absolute inset-0 m-auto hidden h-px w-16 -rotate-[53deg] bg-slate-500 group-data-[option-status=sold_out]/choice:block"></span>
                             @endif
-                            <span class="sr-only">{{ $swatch || $image ? $value['name'] : '' }}<span data-option-status-name>{{ $value['status'] === 'available' ? '' : ' '.$labels[$value['status']] }}</span></span>
+                            @if ($swatch || $image)
+                                <span class="sr-only">{{ $value['name'] }}</span>
+                            @endif
                         </label>
                     @endforeach
                 </div>

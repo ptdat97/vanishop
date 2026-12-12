@@ -30,11 +30,11 @@
                         <p class="text-red-600">{{ __('storefront::messages.issue_'.$issue) }}</p>
                     @endforeach
                     <div class="mt-2 flex flex-wrap items-center gap-2">
-                        <div class="flex items-center rounded-[var(--radius-theme)] border border-border" role="group" aria-label="{{ __('theme::common.quantity') }}">
-                            <button type="button" class="size-11 disabled:opacity-40" data-cart-quantity data-line="{{ $line['id'] }}" data-quantity="{{ $line['quantity'] - 1 }}"
+                        <div class="vani-quantity" role="group" aria-label="{{ __('theme::common.quantity') }}">
+                            <button type="button" class="vani-quantity-button" data-cart-quantity data-line="{{ $line['id'] }}" data-quantity="{{ $line['quantity'] - 1 }}"
                                     @disabled($line['quantity'] <= 1) aria-label="{{ __('theme::cart.decrease_quantity') }}">−</button>
-                            <span class="min-w-6 text-center tabular-nums" aria-live="polite">{{ $line['quantity'] }}</span>
-                            <button type="button" class="size-11" data-cart-quantity data-line="{{ $line['id'] }}" data-quantity="{{ $line['quantity'] + 1 }}"
+                            <span class="min-w-6 self-center text-center tabular-nums" aria-live="polite">{{ $line['quantity'] }}</span>
+                            <button type="button" class="vani-quantity-button" data-cart-quantity data-line="{{ $line['id'] }}" data-quantity="{{ $line['quantity'] + 1 }}"
                                     aria-label="{{ __('theme::cart.increase_quantity') }}">+</button>
                         </div>
                         <button type="button" class="vani-text-link text-accent" data-cart-remove data-line="{{ $line['id'] }}">{{ __('theme::common.remove') }}</button>

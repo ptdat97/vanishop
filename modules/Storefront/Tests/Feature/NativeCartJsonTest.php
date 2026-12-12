@@ -145,7 +145,7 @@ it('trang giỏ đầy đủ (0.3.94): vùng thay được; JSON kèm X-Vani-Car
 
     $this->get('/gio-hang')->assertOk()
         ->assertSee('<div data-vani-cart-page aria-live="polite">', false)
-        ->assertSee('data-autosubmit data-line="'.$line.'"', false)
+        ->assertSee('data-autosubmit="data-autosubmit" data-line="'.$line.'"', false)
         ->assertSee('data-cart-remove-form data-line="'.$line.'"', false)
         ->assertDontSee('data-no-js', false);
 

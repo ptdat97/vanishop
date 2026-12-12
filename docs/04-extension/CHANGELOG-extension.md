@@ -6,6 +6,12 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.237 — 2026-12-12 · Extension API 1.102.0
+
+Theme `vani-base`: component mới `<x-theme::quantity>` và lớp `vani-quantity`, `vani-quantity-button`, `vani-quantity-input` — trang sản phẩm có nút − / + như trang giỏ; giỏ mini dùng chung lớp. Bộ chọn biến thể: chữ của giá trị dạng nút (S / M / L) nằm giữa ô; bỏ `[data-option-status-name]` (chữ trạng thái ẩn trong từng giá trị) — trạng thái nằm ở `data-option-status` của `<label>` và dòng `[data-variant-status]`. Id nút trang giỏ đổi `qty-less-<id>` / `qty-more-<id>` → `qty-<id>-less` / `qty-<id>-more`. Storefront API không đổi.
+
+**Plugin cần cập nhật:** không.
+
 ## 0.5.236 — 2026-12-11 · Extension API 1.102.0
 
 Components hoá UI theme `vani-base` — bước 5, khung popup và trạng thái. Partial `theme::partials.modal`, `theme::partials.drawer`, `theme::partials.empty-state`, `theme::partials.error-state` được **gỡ**, thay bằng component có slot: `<x-theme::modal id title>`, `<x-theme::drawer id title header close-attributes>`, `<x-theme::empty-state message action-url action-label>`, `<x-theme::error-state code title message>` (slot `icon`, slot nút). Nội dung là slot thay cho `contentView` / `contentData`; `dialogClass` / `dataAttributes` thành thuộc tính thường của component. Trạng thái trống gom về lớp `vani-empty-state` (danh sách, trang chủ, danh mục, trang giỏ; giỏ mini giữ bố cục giữa khung); nút phụ trang lỗi dùng `<x-theme::button variant="secondary">`. Markup `<dialog>` giữ nguyên (id, lớp, `aria-labelledby`, nút đóng). Storefront API không đổi.

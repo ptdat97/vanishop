@@ -67,13 +67,11 @@ export function mountVariantIsland(form, picker, { options, variants, common_ima
             for (const input of field.querySelectorAll('[data-option-id]')) {
                 const id = Number(input.dataset.optionId);
                 const key = statuses.get(id) ?? 'unavailable';
-                const suffix = labels[key] ? ` ${labels[key]}` : '';
                 if (select) {
-                    input.textContent = names.get(id) + suffix;
+                    input.textContent = names.get(id) + (labels[key] ? ` ${labels[key]}` : '');
                 } else {
                     input.checked = id === values[code];
                     input.parentElement.dataset.optionStatus = key;
-                    input.parentElement.querySelector('[data-option-status-name]').textContent = suffix;
                 }
             }
             if (select) select.value = selected?.code ?? '';

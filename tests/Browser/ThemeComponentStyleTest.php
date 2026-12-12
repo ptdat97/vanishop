@@ -10,13 +10,13 @@ require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.
 | Số đo lấy trên code trước khi đổi (2026-12-11).
 */
 
-it('nền, chữ, thanh cuộn của trang, nút chính và ô nhập giữ giao diện hiện tại', function () {
+it('nền, chữ, thanh cuộn của trang, nút chính và bộ số lượng giữ giao diện hiện tại', function () {
     ['s' => $variant] = C::store();
     $page = visit("/san-pham/{$variant->product->slug}?sku={$variant->sku}");
 
     $style = fn (string $selector, string $property): string => $page->script("getComputedStyle(document.querySelector('{$selector}')).getPropertyValue('{$property}')");
     $button = 'form[data-variant-form] button[type="submit"]:not([name])';
-    $quantity = 'form[data-variant-form] input[name="quantity"]';
+    $quantity = 'form[data-variant-form] .vani-quantity';
 
     $page->assertNoJavaScriptErrors();
     expect([
@@ -24,14 +24,40 @@ it('nền, chữ, thanh cuộn của trang, nút chính và ô nhập giữ giao
         'body' => [$style('body', 'background-color'), $style('body', 'color'), $style('body', 'line-height')],
         'button' => [$style($button, 'background-color'), $style($button, 'color'), $style($button, 'border-radius'), $style($button, 'padding-top'), $style($button, 'font-size')],
         'link' => [$style('.vani-site-header a', 'color'), $style('.vani-site-header a', 'text-decoration-line')],
-        'input' => [$style($quantity, 'border-top-width'), $style($quantity, 'border-top-color'), $style($quantity, 'border-radius'), $style($quantity, 'height')],
+        'quantity' => [$style($quantity, 'border-top-width'), $style($quantity, 'border-top-color'), $style($quantity, 'border-radius'), $style($quantity, 'height')],
     ])->toBe([
         'html' => ['rgba(0, 0, 0, 0)', 'normal', 'auto', 'auto'],
         'body' => ['rgb(255, 255, 255)', 'rgb(31, 31, 29)', '22.4px'],
         'button' => ['rgb(31, 31, 29)', 'rgb(255, 255, 255)', '2px', '12px', '14px'],
         'link' => ['rgb(31, 31, 29)', 'none'],
-        'input' => ['1px', 'rgb(214, 214, 209)', '2px', '44px'],
+        'quantity' => ['1px', 'rgb(233, 233, 230)', '2px', '46px'],
     ]);
+});
+
+it('trang sản phẩm: nút − / + đổi số lượng trong khoảng cho phép và thêm đúng số vào giỏ; chữ S nằm giữa ô', function () {
+    ['s' => $variant] = C::store();
+    $page = visit("/san-pham/{$variant->product->slug}?sku={$variant->sku}")->on()->mobile()
+        ->assertAttribute('#quantity-less', 'aria-disabled', 'true')
+        ->click('#quantity-more')
+        ->click('#quantity-more')
+        ->assertValue('#quantity', '3')
+        ->assertAttributeMissing('#quantity-less', 'aria-disabled')
+        ->click('#quantity-less')
+        ->assertValue('#quantity', '2');
+
+    // Lệch tâm giữa chữ và ô của giá trị dạng nút (S / M / L), tính bằng px.
+    $offset = $page->script(<<<'JS'
+        (() => {
+            const box = document.querySelector('[data-option-axis="size"] label[data-option-status]');
+            const [a, b] = [box, box.querySelector('span')].map((node) => node.getBoundingClientRect());
+            return Math.max(Math.abs(a.x + a.width / 2 - b.x - b.width / 2), Math.abs(a.y + a.height / 2 - b.y - b.height / 2));
+        })()
+        JS);
+    expect($offset)->toBeLessThan(1);
+
+    $page->click('[data-pdp-purchase]')->assertVisible('.vani-drawer[open] .vani-quantity')
+        ->assertSeeIn('.vani-drawer[open] .vani-quantity', '2')
+        ->assertNoJavaScriptErrors();
 });
 
 it('nút đặc gọn và nút viền giữ giao diện hiện tại', function (string $url, string $selector, array $expected) {

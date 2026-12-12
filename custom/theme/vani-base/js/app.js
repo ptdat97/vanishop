@@ -5,6 +5,7 @@ import { mountAccountMenu, mountDialogs, mountSearchSuggestions } from './header
 import { createSession } from './session.js';
 import { mountProduct } from './product.js';
 import { mountVariantPickers } from './product-variants.js';
+import { mountQuantitySteppers } from './quantity.js';
 import { mountCheckout } from './checkout.js';
 /* Basecoat (chỉ JS, không CSS): lõi trước rồi tới component; tự gắn vào phần tử có lớp móc, kể cả HTML dựng lại sau. */
 import 'basecoat-css/basecoat';
@@ -238,6 +239,7 @@ if (lightboxes.length) {
 
 mountProduct({ loadVendor, mountLightbox });
 mountVariantPickers();
+mountQuantitySteppers();
 
 mountCartPage();
 

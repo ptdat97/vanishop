@@ -1142,6 +1142,23 @@ html:has(.vani-modal[open]) {
         @apply w-full rounded border border-slate-300 px-3 py-2;
     }
 
+    /* Bộ tăng / giảm số lượng (<x-theme::quantity>: trang sản phẩm, trang giỏ; giỏ mini dùng lớp): khối liền, viền mảnh. */
+    .vani-quantity {
+        @apply flex w-fit items-stretch rounded-[var(--radius-theme)] border border-border;
+    }
+
+    .vani-quantity-button {
+        @apply size-11 shrink-0 text-slate-700 transition-colors hover:bg-subtle;
+    }
+
+    .vani-quantity-button:is(:disabled, [aria-disabled="true"]) {
+        @apply cursor-not-allowed bg-transparent opacity-40;
+    }
+
+    .vani-quantity-input {
+        @apply min-h-11 w-11 border-0 bg-transparent text-center text-base tabular-nums [appearance:textfield] focus-visible:outline-1 focus-visible:-outline-offset-1 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none;
+    }
+
     /* Khung thông báo (<x-theme::alert>, thông báo trang, toast): khung + màu theo loại. Toast chỉ dùng lớp màu. */
     .vani-alert {
         @apply rounded-[var(--radius-theme)] border px-4 py-3 text-sm leading-relaxed;

@@ -113,7 +113,7 @@
 
                 <div class="flex items-center gap-3">
                     <label for="quantity" class="text-sm">{{ __('theme::common.quantity') }}</label>
-                    <input id="quantity" name="quantity" type="number" min="{{ $product['purchase']['min_quantity'] }}" max="{{ $product['purchase']['max_quantity'] }}" value="{{ $product['purchase']['min_quantity'] }}" inputmode="numeric" class="min-h-11 w-20 rounded-[var(--radius-theme)] border border-slate-300 px-2 py-1.5">
+                    <x-theme::quantity id="quantity" name="quantity" :min="$product['purchase']['min_quantity']" :max="$product['purchase']['max_quantity']" :value="$product['purchase']['min_quantity']" />
                 </div>
                 <x-vani::hook-slot name="vani.storefront.pdp.add_to_cart_fields" :args="[$product]" />
                 <div class="grid gap-2">
