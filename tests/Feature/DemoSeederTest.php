@@ -1,7 +1,9 @@
 <?php
 
+use Database\Seeders\Demo\AfterSalesSeeder;
 use Database\Seeders\Demo\CatalogSeeder;
 use Database\Seeders\Demo\DemoCatalog;
+use Database\Seeders\Demo\DemoPassword;
 use Database\Seeders\Demo\HomeBlocksSeeder;
 use Database\Seeders\Demo\PhotoLibrary;
 use Database\Seeders\Demo\StoreSeeder;
@@ -101,6 +103,10 @@ it('DemoSeeder dựng cả cửa hàng (catalog có ảnh, kho, nội dung, tran
         'products' => DB::table('products')->count(), 'media' => DB::table('mediables')->where('role', 'gallery')->count(),
         'locations' => DB::table('locations')->count(), 'orders' => DB::table('orders')->count(), 'posts' => DB::table('plg_cms_posts')->count(),
         'lookbooks' => DB::table('plg_lookbooks')->count(), 'collections' => DB::table('collections')->count(), 'promotions' => DB::table('promotions')->count(),
+        'attribute_values' => DB::table('product_attribute_values')->count(), 'links' => DB::table('product_link_group_items')->count(), 'price_rows' => DB::table('prices')->count(),
+        'staff' => DB::table('staff_users')->count(), 'customer_notes' => DB::table('customer_notes')->count(), 'addresses' => DB::table('customer_addresses')->count(),
+        'returns' => DB::table('return_requests')->count(), 'refunds' => DB::table('refunds')->count(), 'reconciliations' => DB::table('reconciliation_entries')->count(),
+        'receipts' => DB::table('stock_receipts')->count(), 'stock_counts' => DB::table('stock_counts')->count(), 'incoming' => DB::table('incoming_stock')->count(), 'campaigns' => DB::table('campaigns')->count(),
         'pricing_campaigns' => DB::table('plg_pricing_campaigns')->count(), 'coupons' => DB::table('plg_coupons')->count(), 'vouchers' => DB::table('vouchers')->count(),
     ];
 
@@ -114,7 +120,7 @@ it('DemoSeeder dựng cả cửa hàng (catalog có ảnh, kho, nội dung, tran
         ->and(DB::table('locations')->pluck('code')->sort()->values()->all())->toBe(['CH-Q1', 'KHO-CHINH'])
         ->and(DB::table('stock_levels')->count())->toBe(12 + 8 + 11)
         ->and(DB::table('collections')->count())->toBeGreaterThan(0)
-        ->and(DB::table('promotions')->whereNull('managed_by')->count())->toBe(3)
+        ->and(DB::table('promotions')->whereNull('managed_by')->count())->toBe(6)
         // Miễn phí giao theo ngưỡng là khuyến mãi tự động (thay `free_over` của phí giao cố định — Core 0.5.193).
         ->and(DB::table('promotions')->where('action_type', 'free_shipping')->where('requires_voucher', false)->exists())->toBeTrue();
     expect(Product::query()->whereHas('commonImages')->count())->toBe(DB::table('products')->count());
@@ -164,10 +170,33 @@ it('DemoSeeder dựng cả cửa hàng (catalog có ảnh, kho, nội dung, tran
         ->and($orders->whereIn('fulfillment_status', ['shipped'])->count())->toBeGreaterThan(0);
     $this->artisan('vani:inventory:verify')->assertSuccessful();
 
+    // Nghiệp vụ Core: đổi trả đủ trạng thái, hoàn tiền xong và chờ chuyển, huỷ bớt món, tách kiện, giao lỗi, sao kê COD lệch, kho, CRM, nhân viên.
+    $afterSales = DB::table('orders')->where('note', AfterSalesSeeder::NOTE)->get();
+    expect($afterSales)->toHaveCount(11)
+        ->and(DB::table('return_requests')->where('resolution', 'refund')->pluck('status')->sort()->values()->all())->toBe(['in_transit', 'rejected', 'requested', 'resolved', 'resolved'])
+        ->and(DB::table('return_requests')->where('resolution', 'exchange')->value('status'))->toBe('resolved')
+        ->and(DB::table('orders')->where('source', 'exchange')->count())->toBe(1)
+        ->and(DB::table('refunds')->pluck('status')->unique()->count())->toBe(2)
+        ->and(DB::table('order_lines')->whereIn('order_id', $afterSales->pluck('id'))->where('cancelled_quantity', '>', 0)->count())->toBe(1)
+        ->and(DB::table('shipments')->where('status', '!=', 'cancelled')->select('order_id')->groupBy('order_id')->havingRaw('count(*) > 1')->get())->toHaveCount(1)
+        ->and(DB::table('shipments')->pluck('status')->all())->toContain('failed_attempt', 'returned')
+        ->and(DB::table('promotion_usages')->count())->toBeGreaterThan(0)
+        ->and($afterSales->whereNotNull('assignee_id')->count())->toBe(5)
+        ->and(DB::table('reconciliation_entries')->pluck('status')->countBy()->all())->toEqual(['matched' => 3, 'mismatch' => 2])
+        ->and(DB::table('stock_receipts')->pluck('status')->sort()->values()->all())->toBe(['cancelled', 'draft', 'received'])
+        ->and(DB::table('stock_counts')->pluck('status')->sort()->values()->all())->toBe(['applied', 'counting'])
+        ->and(DB::table('staff_users')->pluck('status')->countBy()->all())->toEqual(['active' => 4, 'invited' => 1, 'locked' => 1])
+        ->and(DB::table('campaigns')->where('code', 'demo-sale-tet')->value('status'))->toBe('active')
+        ->and(DB::table('product_attribute_values')->where('product_id', $product->id)->count())->toBeGreaterThanOrEqual(6);
+
+    // Khách VIP đăng nhập được bằng mật khẩu demo.
+    $this->postJson('/api/storefront/v1/auth/login', ['email' => 'lan.nguyen@example.com', 'password' => DemoPassword::LOCAL])->assertOk();
+
     // Storefront hiển thị được.
     $this->get('/')->assertOk()->assertSee('Hàng mới về')->assertSee('Thu Đông 2026')->assertSee('Giao nhanh 2h');
     $this->get('/danh-muc/dam')->assertOk()->assertSee('data-vani-store-contents-banner', false);
-    $this->get('/san-pham/'.$product->slug)->assertOk()->assertSee('VANIDEMO30K');
+    $this->get('/san-pham/'.$product->slug)->assertOk()->assertSee('VANIDEMO30K')->assertSee('Thành phần vải')->assertDontSee('Xưởng may');
+    $this->get('/bo-suu-tap/mac-dep-mot-mon')->assertOk()->assertSee('Mặc đẹp một món');
     $this->get('/uu-dai')->assertOk()->assertSee('Flash sale Vani Studio')->assertSee('Hot deal sắp mở');
     $this->get('/bo-suu-tap/thu-dong-2026')->assertOk()
         ->assertSeeInOrder(['data-collection-banner', 'Thu Đông 2026', 'Len, dạ và lụa cho mùa se lạnh.', 'data-vani-listing'], false);

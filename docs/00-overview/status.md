@@ -112,7 +112,7 @@
 
 Danh sách bảng và cột thật của Core: [schema.generated](../07-database/schema.generated.md) (sinh bằng `php artisan vani:docs:schema`, CI chạy `--check`); bảng theo context và bất biến: [database](../07-database/database.md). Bảng plugin (`plg_*`) ở README từng plugin.
 
-Dựng mới: `php artisan vani:install` (migrate + cài/bật 8 plugin hệ thống). Dữ liệu demo: `php artisan db:seed --class=DemoSeeder`.
+Dựng mới: `php artisan vani:install` (migrate + cài/bật 8 plugin hệ thống). Dữ liệu demo: `php artisan db:seed --class=DemoSeeder` — chạy lại chỉ bổ sung phần thiếu; minh hoạ catalog (thuộc tính, bộ lọc, liên kết, bộ sưu tập theo luật), khách (nhóm, tài khoản, giá thành viên), khuyến mãi và chiến dịch lên lịch, đơn và đổi trả đủ trạng thái, sao kê COD, phiếu nhập, kiểm kê, vai trò và nhân viên. Tài khoản demo ghi ở `database/seeders/Demo/StaffSeeder.php` và `CustomerSeeder.php`; mật khẩu biết trước chỉ ở môi trường `local`/`testing` (`DemoPassword`). Không tạo chủ cửa hàng: dùng `vani:staff:create-owner`.
 
 ## Plugin
 
