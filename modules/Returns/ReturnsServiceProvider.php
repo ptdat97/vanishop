@@ -60,12 +60,12 @@ final class ReturnsServiceProvider extends ModuleServiceProvider
         $this->app->make(Flows::class)->describe(ReturnsFlows::APPROVE, 'returns::texts.flows.approve', fn (): array => $this->app->make(ReturnsFlows::class)->approve());
         Hook::onSlot('vani.admin.dashboard.tasks', fn (): array => $this->app->make(ReturnDashboardTasks::class)());
         $this->app->make(Settings::class)->define(new SettingDefinition(
-            'core', 'returns.policy', 'returns::texts.returns_service_provider.return_policy', 'select', (string) config('vanishop.returns.policy', 'days_window'),
+            'core', 'returns.policy', 'returns::texts.returns_service_provider.return_policy', 'select', DaysWindowPolicy::CODE,
             optionsFromTag: ReturnPolicy::TAG, help: 'returns::texts.returns_service_provider.returnpolicy_applied_store_s_orders',
             group: SettingGroup::Orders,
         ));
         $this->app->make(Settings::class)->define(new SettingDefinition(
-            'core', ReturnService::ATTACHMENTS_RETENTION_DAYS, 'returns::texts.settings.attachments_retention_days', 'int', (int) config('vanishop.returns.attachments_retention_days', 90),
+            'core', ReturnService::ATTACHMENTS_RETENTION_DAYS, 'returns::texts.settings.attachments_retention_days', 'int', 90,
             help: 'returns::texts.settings.attachments_retention_days_help', rules: ['min:7', 'max:3650'], group: SettingGroup::Orders,
         ));
         $permissions->register('returns.view', 'returns::texts.returns_service_provider.view_return_exchange_requests', [PermissionRegistry::PRESET_ORDER_OPS, PermissionRegistry::PRESET_ANALYST]);

@@ -68,7 +68,7 @@ return [
     'timezone' => 'UTC',
 
     // Lịch chạy (backup 02:00, đối soát tồn 03:30, đối soát thanh toán 04:00…) tính theo giờ cửa hàng; dữ liệu vẫn lưu UTC.
-    // null = theo múi giờ cửa hàng (Admin → Cài đặt → Cửa hàng, chưa đặt thì VANI_TIMEZONE) — Tenancy\Application\StoreTimezone.
+    // null = theo múi giờ cửa hàng (Admin → Cài đặt → Cửa hàng, chưa đặt thì vanishop.locale.timezone) — Tenancy\Application\StoreTimezone.
     'schedule_timezone' => env('APP_SCHEDULE_TIMEZONE'),
 
     /*

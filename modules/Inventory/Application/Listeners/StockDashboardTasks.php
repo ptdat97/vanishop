@@ -6,6 +6,7 @@ namespace Modules\Inventory\Application\Listeners;
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
+use Modules\Inventory\Application\LowStockThreshold;
 use Modules\Inventory\Application\StockGrid;
 
 /**
@@ -16,7 +17,7 @@ final class StockDashboardTasks
 {
     public const string CACHE_KEY = 'vani:dashboard:stock-counts';
 
-    public function __construct(private readonly StockGrid $grid) {}
+    public function __construct(private readonly StockGrid $grid, private readonly LowStockThreshold $threshold) {}
 
     /**
      * @return list<array{key: string, label: string, count: int, url: string, tone: string, hint: string, order: int}>
@@ -31,7 +32,7 @@ final class StockDashboardTasks
 
         return [
             ['key' => 'stock.out', 'label' => __('inventory::texts.stock_dashboard_tasks.out_stock'), 'count' => $counts['out'], 'url' => $url('out'), 'tone' => 'danger', 'hint' => __('inventory::texts.stock_dashboard_tasks.variants_sale_updated_every_5'), 'order' => 70],
-            ['key' => 'stock.low', 'label' => __('inventory::texts.stock_dashboard_tasks.low_stock'), 'count' => $counts['low'], 'url' => $url('low'), 'tone' => 'warning', 'hint' => __('inventory::texts.stock_dashboard_tasks.most').(int) config('vanishop.inventory.low_stock_threshold', 3).__('inventory::texts.stock_dashboard_tasks.sellable_products'), 'order' => 71],
+            ['key' => 'stock.low', 'label' => __('inventory::texts.stock_dashboard_tasks.low_stock'), 'count' => $counts['low'], 'url' => $url('low'), 'tone' => 'warning', 'hint' => __('inventory::texts.stock_dashboard_tasks.most').$this->threshold->storeDefault().__('inventory::texts.stock_dashboard_tasks.sellable_products'), 'order' => 71],
         ];
     }
 }

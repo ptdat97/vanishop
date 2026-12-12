@@ -97,7 +97,7 @@ final class InventoryServiceProvider extends ModuleServiceProvider
         $this->app->bind(AvailabilityReader::class, fn (Application $app): StockAvailability => new StockAvailability(
             $app->make(Extensions::class),
             $app->make(Settings::class),
-            (string) config('vanishop.inventory.strategy', 'standard'),
+            StandardInventoryStrategy::CODE,
             $app->make(VariantDirectory::class),
             $app->make(OnlineLocations::class),
             $app->make(BackorderService::class),
@@ -121,12 +121,12 @@ final class InventoryServiceProvider extends ModuleServiceProvider
         Hook::onSlot('vani.admin.dashboard.tasks', fn (): array => $this->app->make(StockDashboardTasks::class)());
         $this->app->make(AdminScreen::class)->moduleColumn('product', 'inventory', fn (array $productIds): ?array => $this->app->make(ProductListStock::class)->column($productIds), order: 110);
         $this->app->make(Settings::class)->define(new SettingDefinition(
-            'core', 'inventory.strategy', 'inventory::texts.inventory_service_provider.sellable_quantity_calculation_ats', 'select', (string) config('vanishop.inventory.strategy', 'standard'),
+            'core', 'inventory.strategy', 'inventory::texts.inventory_service_provider.sellable_quantity_calculation_ats', 'select', StandardInventoryStrategy::CODE,
             optionsFromTag: InventoryStrategy::TAG, help: 'inventory::texts.inventory_service_provider.strategy_only_reduce_ats_compared',
             group: SettingGroup::Inventory,
         ));
         $this->app->make(Settings::class)->define(new SettingDefinition(
-            'core', LowStockThreshold::SETTING, 'inventory::texts.inventory_service_provider.low_stock_threshold', 'int', (int) config('vanishop.inventory.low_stock_threshold', 3),
+            'core', LowStockThreshold::SETTING, 'inventory::texts.inventory_service_provider.low_stock_threshold', 'int', LowStockThreshold::DEFAULT,
             help: 'inventory::texts.inventory_service_provider.below_sellable_quantity_admin_highlights',
             rules: ['min:0', 'max:1000'],
             group: SettingGroup::Inventory,

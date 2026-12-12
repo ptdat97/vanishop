@@ -8,9 +8,11 @@ use Modules\Inventory\Contracts\InventoryStrategy;
 
 final class StandardInventoryStrategy implements InventoryStrategy
 {
+    public const string CODE = 'standard';
+
     public function code(): string
     {
-        return 'standard';
+        return self::CODE;
     }
 
     public function adjust(array $standardAts): array

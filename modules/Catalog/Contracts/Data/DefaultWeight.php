@@ -7,8 +7,8 @@ namespace Modules\Catalog\Contracts\Data;
 use Modules\Tenancy\Contracts\Settings;
 
 /**
- * Khối lượng mặc định của một sản phẩm (gram) khi SKU chưa nhập khối lượng — Admin → Cài đặt → Kho & giao hàng (mặc
- * định VANI_FULFILLMENT_DEFAULT_ITEM_GRAM). Áp vào `SellableVariant::$weightGram` (phí giao lúc thanh toán, file gửi hãng).
+ * Khối lượng mặc định của một sản phẩm (gram) khi SKU chưa nhập khối lượng — Admin → Cài đặt → Kho & giao hàng (để
+ * trống = 300). Áp vào `SellableVariant::$weightGram` (phí giao lúc thanh toán, file gửi hãng).
  */
 final class DefaultWeight
 {

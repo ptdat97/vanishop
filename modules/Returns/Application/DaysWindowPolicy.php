@@ -13,11 +13,13 @@ use Modules\Returns\Contracts\ReturnPolicy;
  */
 final class DaysWindowPolicy implements ReturnPolicy
 {
+    public const string CODE = 'days_window';
+
     public function __construct(private readonly int $days) {}
 
     public function code(): string
     {
-        return 'days_window';
+        return self::CODE;
     }
 
     public function evaluate(ReturnContext $context): ReturnDecision

@@ -7,5 +7,5 @@
 
 return [
     // Phí giao cố định (₫).
-    'fee' => (int) env('VANI_SHIPPING_FLAT_FEE', 30_000),
+    'fee' => 30_000,
 ];

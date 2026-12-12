@@ -19,6 +19,7 @@ use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Shared\Context\Actor;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Tenancy\Contracts\Settings;
 use Tests\Support\QueryLog;
 
 require_once __DIR__.'/InventoryTestHelpers.php';
@@ -167,7 +168,7 @@ it('ATS cộng các location giao online, trừ giữ hàng và tồn an toàn; 
     };
     $this->app->instance('greedy-strategy', $greedy);
     $this->app->make(Extensions::class)->tag(['greedy-strategy'], InventoryStrategy::TAG);
-    config(['vanishop.inventory.strategy' => 'greedy']);
+    app(Settings::class)->set('core', 'inventory.strategy', 'greedy');
 
     expect(app(AvailabilityReader::class)->forVariants([$this->s->id]))->toBe([$this->s->id => 5]);
 });

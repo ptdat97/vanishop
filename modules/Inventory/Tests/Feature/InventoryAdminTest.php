@@ -8,6 +8,7 @@ use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Identity\Persistence\Models\AuditLog;
 use Modules\Identity\Persistence\Models\StaffUser;
+use Modules\Inventory\Application\Listeners\StockDashboardTasks;
 use Modules\Inventory\Application\LowStockThreshold;
 use Modules\Inventory\Application\StockGrid;
 use Modules\Inventory\Application\StockLedger;
@@ -106,7 +107,7 @@ it('variant/location không tồn tại trả 404', function () {
 });
 
 it('lưới tồn mới: tìm theo tên/SKU, lọc hết hàng / sắp hết, phân trang; sản phẩm mở lưới tồn theo mã', function () {
-    config(['vanishop.inventory.low_stock_threshold' => 3]);
+    app(Settings::class)->set('core', 'inventory.low_stock_threshold', 3);
     I::stock($this->hn, $this->s->id, 2);
     $other = T::product($this->brand->id, ['product_code' => 'LM-TS02', 'name' => 'Áo thun']);
     [$otherS] = P::variants($other, ['S']);
@@ -398,4 +399,11 @@ it('tồn an toàn lớn hơn tồn (cột UNSIGNED trên MySQL): số bán đư
 
     expect(app(StockQueries::class)->sellableByVariant([$this->hn->id]))->not->toHaveKey($this->s->id);
     $this->actingAs(T::staff(['admin.access', 'inventory.view']), 'staff')->get($this->stockUrl)->assertOk();
+});
+
+it('việc cần làm "Sắp hết hàng" ở Tổng quan ghi đúng ngưỡng đặt ở Admin', function () {
+    app(Settings::class)->set('core', 'inventory.low_stock_threshold', 8);
+    $this->actingAs(T::staff(['admin.access', 'inventory.view']), 'staff');
+
+    expect(collect(app(StockDashboardTasks::class)())->firstWhere('key', 'stock.low')['hint'])->toContain('≤ 8 ');
 });

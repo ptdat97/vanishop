@@ -368,13 +368,12 @@ final class ReturnService implements Returns
     }
 
     /**
-     * Chính sách đổi trả theo cấu hình `core.returns.policy` của cửa hàng (mặc định VANI_RETURN_POLICY).
+     * Chính sách đổi trả theo cấu hình `core.returns.policy` của cửa hàng.
      */
     private function policy(): ReturnPolicy
     {
-        $default = (string) config('vanishop.returns.policy', 'days_window');
-        $code = (string) $this->settings->get('core', 'returns.policy', $default);
-        $policy = $this->extensions->select(ReturnPolicy::TAG, $code, $default);
+        $code = (string) $this->settings->get('core', 'returns.policy', DaysWindowPolicy::CODE);
+        $policy = $this->extensions->select(ReturnPolicy::TAG, $code, DaysWindowPolicy::CODE);
 
         return $policy instanceof ReturnPolicy ? $policy : throw new \RuntimeException("ReturnPolicy [{$code}] chưa được đăng ký.");
     }

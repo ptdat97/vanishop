@@ -9,8 +9,8 @@ use Modules\Shared\Support\StoreClock;
 use Modules\Tenancy\Contracts\Settings;
 
 /*
-| Múi giờ cửa hàng đặt trong Admin → Cài đặt → Cửa hàng (`core` · `locale.timezone`); chưa đặt → `vanishop.locale.timezone`
-| (`VANI_TIMEZONE`). Lịch chạy theo múi giờ cửa hàng khi `APP_SCHEDULE_TIMEZONE` không đặt.
+| Múi giờ cửa hàng đặt trong Admin → Cài đặt → Cửa hàng (`core` · `locale.timezone`); chưa đặt → `vanishop.locale.timezone`.
+| Lịch chạy theo múi giờ cửa hàng khi `APP_SCHEDULE_TIMEZONE` không đặt.
 */
 
 beforeEach(function () {
@@ -18,7 +18,7 @@ beforeEach(function () {
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'settings.manage'])->create(), 'staff');
 });
 
-it('chưa đặt trong Admin: theo VANI_TIMEZONE; ô chọn ở nhóm Cửa hàng, mặc định là giá trị đó', function () {
+it('chưa đặt trong Admin: theo múi giờ mặc định; ô chọn ở nhóm Cửa hàng, mặc định là giá trị đó', function () {
     expect(StoreClock::timezone())->toBe('Asia/Ho_Chi_Minh');
 
     $this->get('/admin/settings/store')->assertInertia(fn (Assert $page) => $page
@@ -28,7 +28,7 @@ it('chưa đặt trong Admin: theo VANI_TIMEZONE; ô chọn ở nhóm Cửa hàn
             && $field['options']['UTC'] === 'UTC (UTC+00:00)'));
 });
 
-it('đặt trong Admin: giờ hiển thị / nhập, giờ hiện tại và giao diện Admin theo múi giờ mới; xoá thì về VANI_TIMEZONE', function () {
+it('đặt trong Admin: giờ hiển thị / nhập, giờ hiện tại và giao diện Admin theo múi giờ mới; xoá thì về mặc định', function () {
     $this->put('/admin/settings', ['namespace' => 'core', 'values' => ['locale.timezone' => 'Asia/Tokyo']])->assertSessionHasNoErrors();
 
     $this->travelTo(Carbon::parse('2026-12-11 18:30:00', 'UTC'));

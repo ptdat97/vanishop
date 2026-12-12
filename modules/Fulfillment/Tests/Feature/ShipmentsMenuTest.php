@@ -5,12 +5,13 @@ use Modules\Fulfillment\Contracts\ShippingCarrier;
 use Modules\Fulfillment\Tests\Feature\Fixtures\FakeApiCarrier;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
+use Modules\Tenancy\Contracts\Settings;
 
 require_once __DIR__.'/../../../Inventory/Tests/Feature/InventoryTestHelpers.php';
 
 /*
 | Menu Admin "Giao hàng" (ADR-043, SME trước): shop nhỏ làm việc giao hàng trên trang đơn — trang vận đơn riêng chỉ lên menu
-| khi có hãng tự đặt vận đơn qua API hoặc từ 2 kho giao online; `VANI_FULFILLMENT_MENU` ép always/never. Trang vẫn mở được.
+| khi có hãng tự đặt vận đơn qua API hoặc từ 2 kho giao online; Admin → Cài đặt ép luôn hiện/luôn ẩn. Trang vẫn mở được.
 */
 
 beforeEach(function () {
@@ -39,8 +40,8 @@ it('hiện khi có hãng tự đặt vận đơn qua API; cấu hình always/nev
     app(Extensions::class)->tag([FakeApiCarrier::class], ShippingCarrier::CARRIERS_TAG);
     expect(($this->menu)())->toBeTrue();
 
-    config(['vanishop.fulfillment.admin_menu' => 'never']);
+    app(Settings::class)->set('core', 'fulfillment.admin_menu', 'never');
     expect(($this->menu)())->toBeFalse();
-    config(['vanishop.fulfillment.admin_menu' => 'always']);
+    app(Settings::class)->set('core', 'fulfillment.admin_menu', 'always');
     expect(($this->menu)())->toBeTrue();
 });

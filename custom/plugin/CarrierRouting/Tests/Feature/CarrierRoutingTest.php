@@ -54,8 +54,8 @@ it('theo mức thu hộ; hãng chưa bật hoặc không quy tắc nào khớp �
     expect(($this->place)()->carrier_code)->toBe('fake_api');
 
     ($this->rules)('cod>=300000 = hang_chua_bat');
-    expect(($this->place)()->carrier_code)->toBe(config('vanishop.fulfillment.default_carrier'));
+    expect(($this->place)()->carrier_code)->toBe('manual');
 
     ($this->rules)("tinh:01 = fake_api\ndòng sai cú pháp");
-    expect(($this->place)()->carrier_code)->toBe(config('vanishop.fulfillment.default_carrier'));
+    expect(($this->place)()->carrier_code)->toBe('manual');
 });

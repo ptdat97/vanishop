@@ -70,7 +70,7 @@ final class PaymentServiceProvider extends ModuleServiceProvider
     {
         Hook::onSlot('vani.admin.dashboard.tasks', fn (): array => $this->app->make(PaymentDashboardTasks::class)());
         $this->app->make(Settings::class)->define(new SettingDefinition(
-            'core', CaptureAuthorizedOnShipment::SETTING, 'payment::texts.settings.capture_on', 'select', (string) config('vanishop.payment.capture_on', 'shipped'),
+            'core', CaptureAuthorizedOnShipment::SETTING, 'payment::texts.settings.capture_on', 'select', 'shipped',
             options: ['shipped' => 'payment::texts.settings.capture_on_shipped', 'manual' => 'payment::texts.settings.capture_on_manual'],
             help: 'payment::texts.settings.capture_on_help', group: SettingGroup::Sales,
         ));

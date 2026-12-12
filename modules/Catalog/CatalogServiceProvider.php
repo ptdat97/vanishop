@@ -178,7 +178,7 @@ final class CatalogServiceProvider extends ModuleServiceProvider
             group: SettingGroup::Appearance,
         ));
         $this->app->make(Settings::class)->define(new SettingDefinition(
-            'core', DefaultWeight::SETTING, 'catalog::texts.catalog_service_provider.default_weight_gram', 'int', (int) config('vanishop.fulfillment.default_item_weight_gram', 300),
+            'core', DefaultWeight::SETTING, 'catalog::texts.catalog_service_provider.default_weight_gram', 'int', 300,
             help: 'catalog::texts.catalog_service_provider.default_weight_gram_help', rules: ['min:1', 'max:50000'], group: SettingGroup::Inventory,
         ));
         $this->app->make(Settings::class)->define(new SettingDefinition(

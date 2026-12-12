@@ -13,9 +13,11 @@ use Modules\Fulfillment\Contracts\SourcingStrategy;
  */
 final class ReservedLocationSourcing implements SourcingStrategy
 {
+    public const string CODE = 'reserved_locations';
+
     public function code(): string
     {
-        return 'reserved_locations';
+        return self::CODE;
     }
 
     public function allocate(SourcingRequest $request): array

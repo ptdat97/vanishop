@@ -13,7 +13,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * Giờ của cửa hàng: múi giờ lấy từ cấu hình Admin (`core` · `locale.timezone`, Tenancy đăng ký qua useTimezoneSetting()),
- * chưa đặt thì `vanishop.locale.timezone` (`VANI_TIMEZONE`); định dạng hiển thị từ `vanishop.locale.formats` — Core không
+ * chưa đặt thì `vanishop.locale.timezone`; định dạng hiển thị từ `vanishop.locale.formats` — Core không
  * ghi cứng múi giờ hay định dạng của thị trường nào. DB lưu UTC; chỉ đổi múi giờ khi hiển thị/nhập liệu.
  */
 final class StoreClock

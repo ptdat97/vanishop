@@ -51,10 +51,10 @@ final class CartServiceProvider extends ModuleServiceProvider
         $settings = $this->app->make(Settings::class);
         $text = fn (string $key): string => "cart::texts.settings.{$key}";
         foreach ([
-            new SettingDefinition('core', CartSettings::MAX_LINE_QUANTITY, $text('max_line_quantity'), 'int', (int) config('vanishop.cart.max_line_quantity', 20), help: $text('max_line_quantity_help'), rules: ['min:1', 'max:999'], group: SettingGroup::Sales),
-            new SettingDefinition('core', CartSettings::MAX_LINES, $text('max_lines'), 'int', (int) config('vanishop.cart.max_lines', 50), help: $text('max_lines_help'), rules: ['min:1', 'max:200'], group: SettingGroup::Sales),
-            new SettingDefinition('core', CartSettings::ABANDONED_AFTER_MINUTES, $text('abandoned_after_minutes'), 'int', (int) config('vanishop.cart.abandoned_after_minutes', 60), help: $text('abandoned_after_minutes_help'), rules: ['min:15', 'max:10080'], group: SettingGroup::Sales),
-            new SettingDefinition('core', CartSettings::TTL_DAYS, $text('ttl_days'), 'int', (int) config('vanishop.cart.ttl_days', 30), help: $text('ttl_days_help'), rules: ['min:1', 'max:365'], group: SettingGroup::Sales),
+            new SettingDefinition('core', CartSettings::MAX_LINE_QUANTITY, $text('max_line_quantity'), 'int', 20, help: $text('max_line_quantity_help'), rules: ['min:1', 'max:999'], group: SettingGroup::Sales),
+            new SettingDefinition('core', CartSettings::MAX_LINES, $text('max_lines'), 'int', 50, help: $text('max_lines_help'), rules: ['min:1', 'max:200'], group: SettingGroup::Sales),
+            new SettingDefinition('core', CartSettings::ABANDONED_AFTER_MINUTES, $text('abandoned_after_minutes'), 'int', 60, help: $text('abandoned_after_minutes_help'), rules: ['min:15', 'max:10080'], group: SettingGroup::Sales),
+            new SettingDefinition('core', CartSettings::TTL_DAYS, $text('ttl_days'), 'int', 30, help: $text('ttl_days_help'), rules: ['min:1', 'max:365'], group: SettingGroup::Sales),
         ] as $definition) {
             $settings->define($definition);
         }

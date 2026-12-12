@@ -24,11 +24,13 @@ use Modules\Shared\Support\StoreClock;
  */
 final class PriceListPriorityStrategy implements PricingStrategy
 {
+    public const string CODE = 'price_list_priority';
+
     public function __construct(private readonly PriceQuotaService $quotas) {}
 
     public function code(): string
     {
-        return 'price_list_priority';
+        return self::CODE;
     }
 
     public function resolve(array $variantIds, PricingContext $context): array

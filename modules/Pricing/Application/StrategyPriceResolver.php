@@ -18,8 +18,8 @@ use Modules\Shared\Context\ReadOnlyRequest;
 use Modules\Tenancy\Contracts\Settings;
 
 /**
- * PriceResolver dùng PricingStrategy theo cấu hình `core.pricing.strategy` của cửa hàng (mặc định
- * VANI_PRICING_STRATEGY); strategy của plugin chỉ có mặt khi plugin được bật.
+ * PriceResolver dùng PricingStrategy theo cấu hình `core.pricing.strategy` của cửa hàng;
+ * strategy của plugin chỉ có mặt khi plugin được bật.
  *
  * Giá plugin đổi qua hook `vani.service.pricing.prices` vẫn trong trần giảm của cửa hàng (0.5.190): giá không thấp hơn
  * giá gốc của strategy × (1 − trần), giá gạch không cao hơn giá gốc đó (không phóng đại % giảm, không nới trần ở checkout).

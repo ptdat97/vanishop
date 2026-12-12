@@ -6,6 +6,23 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.240 — 2026-12-12 · Extension API 1.103.0
+
+Cấu hình kinh doanh và vận hành chỉ đặt ở Admin → Cài đặt; `.env` chỉ còn cấu hình hệ thống. Mặc định không đổi. Cửa hàng từng đặt các biến dưới đây khác mặc định phải nhập lại ở Admin **trước khi** nâng cấp:
+
+| Nhóm | Biến đã gỡ |
+|---|---|
+| Giỏ, giá, thuế, thanh toán | `VANI_CART_MAX_LINE_QUANTITY`, `VANI_CART_MAX_LINES`, `VANI_CART_TTL_DAYS`, `VANI_CART_ABANDONED_AFTER_MINUTES`, `VANI_PRICING_STRATEGY`, `VANI_TAX_CALCULATOR`, `VANI_PAYMENT_CAPTURE_ON` |
+| Kho, giao hàng | `VANI_INVENTORY_STRATEGY`, `VANI_LOW_STOCK_THRESHOLD`, `VANI_FULFILLMENT_AUTO_CREATE`, `VANI_FULFILLMENT_BOOKING`, `VANI_FULFILLMENT_CARRIER`, `VANI_FULFILLMENT_SOURCING`, `VANI_FULFILLMENT_MENU`, `VANI_FULFILLMENT_DEFAULT_ITEM_GRAM`, `VANI_SHIPPING_FLAT_FEE` |
+| Đơn, đổi trả | `VANI_ORDER_NUMBER_PREFIX`, `VANI_RETURN_WINDOW_DAYS`, `VANI_CONFIRM_RECEIPT_AFTER_DAYS`, `VANI_RETURN_POLICY`, `VANI_RETURN_ATTACHMENTS_RETENTION_DAYS` |
+| Cửa hàng | `VANI_TIMEZONE`, `VANI_THEME` |
+
+- Cài đặt mới `core.fulfillment.admin_menu` (Kho & giao hàng): luôn hiện, luôn ẩn hoặc tự động hiện menu "Giao hàng"; trước chỉ có biến môi trường.
+- Gỡ khoá `vanishop.{cart,pricing,fulfillment,inventory}.*`, `vanishop.payment.capture_on`, `vanishop.returns.{policy,attachments_retention_days}`, `vanishop.storefront.theme`. Code và test dùng `Settings` (`core`).
+- Sửa lỗi: ô "Sắp hết hàng" ở Tổng quan ghi ngưỡng theo biến môi trường thay vì ngưỡng đã đặt ở Admin.
+
+**Plugin cần cập nhật:** plugin đọc các khoá `vanishop.*` trên đổi sang `Settings`. `vani.shipping-flat-rate` đã cập nhật trong đợt (1.3.1).
+
 ## 0.5.239 — 2026-12-12 · Extension API 1.103.0
 
 Trần giảm giá có một nguồn duy nhất: Admin → Cài đặt → Bán hàng & thuế → "Mức giảm tối đa (%)"; để trống = 50%. Gỡ biến `VANI_PROMOTION_MAX_DISCOUNT_BP` và khoá `vanishop.promotion.max_discount_bp` (nhập nhầm `50` thay cho `5000` từng thành trần 1% mà không báo).

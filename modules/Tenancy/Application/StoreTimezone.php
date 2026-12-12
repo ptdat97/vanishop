@@ -15,7 +15,7 @@ use Modules\Tenancy\Contracts\Settings;
 use Throwable;
 
 /**
- * Múi giờ cửa hàng đặt trong Admin → Cài đặt → Cửa hàng (`core` · `locale.timezone`). Chưa đặt → `VANI_TIMEZONE`.
+ * Múi giờ cửa hàng đặt trong Admin → Cài đặt → Cửa hàng (`core` · `locale.timezone`). Chưa đặt → `vanishop.locale.timezone`.
  * Đổi có hiệu lực ngay cho hiển thị / nhập giờ, số đơn theo tháng, kỳ báo cáo, giờ chạy lịch hằng đêm (khi
  * `APP_SCHEDULE_TIMEZONE` không đặt). Dữ liệu đã lưu (UTC) không đổi.
  */
@@ -35,7 +35,7 @@ final class StoreTimezone
             try {
                 return app(Settings::class)->explicit('core')[StoreClock::TIMEZONE_SETTING] ?? null;
             } catch (Throwable) {
-                // Chưa có bảng `settings` (lúc cài đặt) hoặc không có ứng dụng → múi giờ trong `.env`.
+                // Chưa có bảng `settings` (lúc cài đặt) hoặc không có ứng dụng → múi giờ mặc định trong config.
                 return null;
             }
         });

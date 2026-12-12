@@ -77,12 +77,12 @@ final class FulfillmentServiceProvider extends ModuleServiceProvider
     }
 
     /**
-     * Menu "Giao hàng": `vanishop.fulfillment.admin_menu` = always | never | auto (có hãng tự đặt vận đơn qua API, hoặc từ
+     * Menu "Giao hàng" theo Admin → Cài đặt → Kho & giao hàng: always | never | auto (có hãng tự đặt vận đơn qua API, hoặc từ
      * 2 kho đang giao đơn online).
      */
     private function showsShipmentsMenu(): bool
     {
-        return match ((string) config('vanishop.fulfillment.admin_menu', 'auto')) {
+        return match ($this->app->make(FulfillmentSettings::class)->adminMenu()) {
             'always' => true,
             'never' => false,
             default => $this->app->make(CarrierRegistry::class)->hasAutoBooking()
@@ -96,7 +96,7 @@ final class FulfillmentServiceProvider extends ModuleServiceProvider
         $this->app->make(Flows::class)->describe(FulfillmentFlows::PUSH, 'fulfillment::texts.flows.push', fn (): array => $this->app->make(FulfillmentFlows::class)->push());
         Hook::onSlot('vani.admin.dashboard.tasks', fn (): array => $this->app->make(ShipmentDashboardTasks::class)());
         $this->app->make(Settings::class)->define(new SettingDefinition(
-            'core', 'fulfillment.sourcing', 'fulfillment::texts.fulfillment_service_provider.choose_shipping_warehouse_sourcing', 'select', (string) config('vanishop.fulfillment.sourcing', 'reserved_locations'),
+            'core', 'fulfillment.sourcing', 'fulfillment::texts.fulfillment_service_provider.choose_shipping_warehouse_sourcing', 'select', ReservedLocationSourcing::CODE,
             optionsFromTag: SourcingStrategy::TAG, help: 'fulfillment::texts.fulfillment_service_provider.sourcingstrategy_when_creating_shipments',
             group: SettingGroup::Inventory,
         ));

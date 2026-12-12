@@ -75,7 +75,7 @@ final class PricingServiceProvider extends ModuleServiceProvider
         $this->app->bind(ListPriceReader::class, BaseListPriceReader::class);
         $this->app->bindIf(CustomerGroupDirectory::class, NoCustomerGroups::class); // module Customer ghi đè
         $this->app->bind(PriceResolver::class, fn (Application $app): StrategyPriceResolver => new StrategyPriceResolver(
-            $app->make(Extensions::class), $app->make(Settings::class), (string) config('vanishop.pricing.strategy', 'price_list_priority'), $app->make(CustomerGroupDirectory::class), $app->make(ReadOnlyRequest::class),
+            $app->make(Extensions::class), $app->make(Settings::class), PriceListPriorityStrategy::CODE, $app->make(CustomerGroupDirectory::class), $app->make(ReadOnlyRequest::class),
         ));
     }
 
@@ -86,7 +86,7 @@ final class PricingServiceProvider extends ModuleServiceProvider
         $screen->moduleColumn('product', 'pricing', fn (array $productIds): ?array => $this->app->make(ProductListPrices::class)->column($productIds), order: 100);
         $screen->moduleActions('product', 'pricing', fn (): array => $this->app->make(ProductListPrices::class)->bulkActions());
         $this->app->make(Settings::class)->define(new SettingDefinition(
-            'core', 'pricing.strategy', 'pricing::texts.pricing_service_provider.how_selling_price_chosen', 'select', (string) config('vanishop.pricing.strategy', 'price_list_priority'),
+            'core', 'pricing.strategy', 'pricing::texts.pricing_service_provider.how_selling_price_chosen', 'select', PriceListPriorityStrategy::CODE,
             optionsFromTag: PricingStrategy::TAG, help: 'pricing::texts.pricing_service_provider.pricingstrategy_used_store',
             group: SettingGroup::Sales,
         ));

@@ -83,6 +83,11 @@ return [
         'tracking_number' => 'Mã vận đơn',
     ],
     'settings' => [
+        'admin_menu' => 'Menu "Giao hàng" trong Admin',
+        'admin_menu_always' => 'Luôn hiện',
+        'admin_menu_auto' => 'Tự động (khi có hãng kết nối API hoặc từ 2 kho giao online)',
+        'admin_menu_help' => 'Ẩn menu thì trang vận đơn vẫn mở được từ trang đơn hàng.',
+        'admin_menu_never' => 'Luôn ẩn',
         'auto_create' => 'Tự tạo vận đơn khi xác nhận đơn',
         'auto_create_help' => 'Tắt nếu muốn tự tạo vận đơn bằng tay cho từng đơn.',
         'booking' => 'Đẩy vận đơn lên hãng vận chuyển',

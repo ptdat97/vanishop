@@ -118,7 +118,7 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
         $this->app->singleton(Themes::class, fn (Application $app): Themes => new Themes(
             (string) config('vanishop.storefront.themes_path'),
             $app->make(Settings::class),
-            (string) config('vanishop.storefront.theme', Themes::BASE),
+            Themes::BASE,
         ));
         // Chuỗi dịch `theme::` theo chuỗi theme cha → con (ADR-049).
         $this->app->extend('translation.loader', fn (Loader $loader, Application $app): ThemeTranslationLoader => new ThemeTranslationLoader(
@@ -197,7 +197,7 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
             group: SettingGroup::Appearance,
         ));
         $settings->define(new SettingDefinition(
-            'core', 'theme', 'storefront::texts.storefront_service_provider.storefront_theme', 'select', (string) config('vanishop.storefront.theme', Themes::BASE),
+            'core', 'theme', 'storefront::texts.storefront_service_provider.storefront_theme', 'select', Themes::BASE,
             options: array_map(fn (Theme $theme): string => $theme->label, $this->app->make(Themes::class)->all()),
             help: 'storefront::texts.storefront_service_provider.store_s_active_theme_custom',
             group: SettingGroup::Appearance,

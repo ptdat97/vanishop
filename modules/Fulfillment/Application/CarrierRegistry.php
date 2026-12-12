@@ -53,13 +53,12 @@ final class CarrierRegistry
     }
 
     /**
-     * Sourcing theo cấu hình `core.fulfillment.sourcing` của cửa hàng (mặc định VANI_FULFILLMENT_SOURCING).
+     * Sourcing theo cấu hình `core.fulfillment.sourcing` của cửa hàng.
      */
     public function sourcing(): ?SourcingStrategy
     {
-        $default = (string) config('vanishop.fulfillment.sourcing', 'reserved_locations');
-        $code = (string) $this->settings->get('core', 'fulfillment.sourcing', $default);
-        $strategy = $this->extensions->select(SourcingStrategy::TAG, $code, $default);
+        $code = (string) $this->settings->get('core', 'fulfillment.sourcing', ReservedLocationSourcing::CODE);
+        $strategy = $this->extensions->select(SourcingStrategy::TAG, $code, ReservedLocationSourcing::CODE);
 
         return $strategy instanceof SourcingStrategy ? $strategy : null;
     }

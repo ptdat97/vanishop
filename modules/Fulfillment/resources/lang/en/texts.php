@@ -83,6 +83,11 @@ return [
         'tracking_number' => 'Tracking number',
     ],
     'settings' => [
+        'admin_menu' => '"Fulfilment" menu in the Admin',
+        'admin_menu_always' => 'Always show',
+        'admin_menu_auto' => 'Automatic (with an API carrier or at least 2 online warehouses)',
+        'admin_menu_help' => 'When hidden, shipments still open from the order page.',
+        'admin_menu_never' => 'Always hide',
         'auto_create' => 'Create shipments when orders are confirmed',
         'auto_create_help' => 'Turn off to create shipments manually for each order.',
         'booking' => 'Book shipments with the carrier',

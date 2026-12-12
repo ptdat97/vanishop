@@ -34,7 +34,7 @@ Native Storefront (Blade SSR + JavaScript thuần, theme `custom/theme/vani-base
 
 | Client | Cách dùng |
 |---|---|
-| **Tầng ghép** | Module `modules/Storefront` (**Implemented** cho API, [ADR-021](../19-adr/ADR-021-storefront-composition-module.md)): `ProductViews` gọi `CatalogReader` + `PriceResolver` + `AvailabilityReader` (chỉ công bố còn/hết/sắp hết, ngưỡng `inventory.low_stock_threshold`, mặc định từ `VANI_LOW_STOCK_THRESHOLD`); `CartPresenter` định dạng giỏ từ contract `Carts` |
+| **Tầng ghép** | Module `modules/Storefront` (**Implemented** cho API, [ADR-021](../19-adr/ADR-021-storefront-composition-module.md)): `ProductViews` gọi `CatalogReader` + `PriceResolver` + `AvailabilityReader` (chỉ công bố còn/hết/sắp hết, ngưỡng `inventory.low_stock_threshold`, đặt ở Admin, mặc định 3); `CartPresenter` định dạng giỏ từ contract `Carts` |
 | **Native storefront** | Controller storefront gọi **cùng Query/Command** mà API dùng, trong cùng process (không tự gọi HTTP tới chính mình, rule R19). Blade chỉ render DTO |
 | **Headless** (Next.js, mobile, Zalo Mini App) | Gọi `/api/storefront/v1` ([api](../06-api/api.md)). Repo `vanishop-nextjs` là client kiểm chứng hợp đồng ([ADR-054](../19-adr/ADR-054-headless-contract-client.md)), không thay Blade |
 
