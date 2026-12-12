@@ -115,7 +115,7 @@ final class PromotionEvaluator implements PromotionEngine
                     ? Money::of(max(0, min($proposal->amount, $shippingRemaining->amount)), $context->currencyCode)
                     : Money::zero($context->currencyCode);
             } else {
-                $lineDiscounts = $this->lineDiscounts($action, $eligibility, $context, $config['action_config'], $subtotals, $references, $discounted, $proposedTotal, $proposedLines);
+                $lineDiscounts = $this->lineDiscounts($action, $eligibility, $context, $config['action_config'], $subtotals, $references, $discounted, $this->maxDiscountBasisPoints, $proposedTotal, $proposedLines);
             }
             $total = $shippingDiscount ?? Money::of(array_sum(array_map(fn (Money $money): int => $money->amount, $lineDiscounts)), $context->currencyCode);
 
@@ -145,7 +145,7 @@ final class PromotionEvaluator implements PromotionEngine
             $voucher = $voucherByPromotion[$promotion->id] ?? null;
             $applied[] = new AppliedPromotion(
                 $promotion->id, $voucher?->id, $voucher?->code, $promotion->name, $lineDiscounts, $total,
-                // Khách bớt hàng sau này: `recheck` tính theo khuyến mãi lúc đặt, không theo bản Admin đã sửa. Phí giao không kiểm tra lại.
+                // Khách bớt hàng sau này: `recheck` tính theo khuyến mãi và trần giảm lúc đặt, không theo bản Admin đã sửa. Phí giao không kiểm tra lại.
                 $shippingDiscount === null ? $config : null,
                 $shippingDiscount,
                 $shippingDiscount === null && $proposedTotal > $total->amount ? Money::of($proposedTotal, $context->currencyCode) : null,
@@ -251,7 +251,7 @@ final class PromotionEvaluator implements PromotionEngine
                 continue;
             }
 
-            $lineDiscounts = $this->lineDiscounts($action, $eligibility, $context, $config['action_config'], $subtotals, $references, $discounted);
+            $lineDiscounts = $this->lineDiscounts($action, $eligibility, $context, $config['action_config'], $subtotals, $references, $discounted, $config['max_discount_bp'] ?? $this->maxDiscountBasisPoints);
             foreach ($lineDiscounts as $key => $discount) {
                 $discounted[$key] = $discounted[$key]->add($discount);
             }
@@ -338,7 +338,7 @@ final class PromotionEvaluator implements PromotionEngine
             }
             $proposedTotal = 0;
             $proposedLines = [];
-            $lineDiscounts = $this->lineDiscounts($action, $eligibility, $context, $config['action_config'], $subtotals, $references, $none, $proposedTotal, $proposedLines);
+            $lineDiscounts = $this->lineDiscounts($action, $eligibility, $context, $config['action_config'], $subtotals, $references, $none, $this->maxDiscountBasisPoints, $proposedTotal, $proposedLines);
             $total = array_sum(array_map(fn (Money $money): int => $money->amount, $lineDiscounts));
             if ($total <= max($toBeat, $best?->total->amount ?? 0)
                 || ($promotion->budget_amount !== null && $promotion->budget_used_amount + $total > $promotion->budget_amount)) {
@@ -402,11 +402,12 @@ final class PromotionEvaluator implements PromotionEngine
      * @param  array<int, Money>  $subtotals
      * @param  array<int, Money>  $references
      * @param  array<int, Money>  $discounted
+     * @param  int  $maxDiscountBasisPoints  trần giảm: mức hiện tại khi đánh giá giỏ, mức lúc đặt khi `recheck`
      * @param  int  $proposedTotal  (ra) tổng action đề xuất trước khi kẹp theo trần giảm — cho decision trace
      * @param  array<int, Money>  $proposedLines  (ra) đề xuất theo dòng trước khi kẹp
      * @return array<int, Money>
      */
-    private function lineDiscounts(PromotionAction $action, Eligibility $eligibility, PromotionContext $context, array $config, array $subtotals, array $references, array $discounted, int &$proposedTotal = 0, array &$proposedLines = []): array
+    private function lineDiscounts(PromotionAction $action, Eligibility $eligibility, PromotionContext $context, array $config, array $subtotals, array $references, array $discounted, int $maxDiscountBasisPoints, int &$proposedTotal = 0, array &$proposedLines = []): array
     {
         $remaining = [];
         $keys = $action instanceof OrderPromotionAction ? array_keys($subtotals) : $eligibility->keys;
@@ -417,13 +418,13 @@ final class PromotionEvaluator implements PromotionEngine
         $proposed = array_intersect_key($this->propose($action, $context, $remaining, $config), $remaining);
         $proposedTotal = array_sum(array_map(fn (Money $amount): int => $amount->amount, $proposed));
         $proposedLines = array_filter($proposed, fn (Money $amount): bool => $amount->isPositive());
-        $discounts = DiscountMath::capToFloor($proposed, $subtotals, $discounted, $this->maxDiscountBasisPoints, $references);
+        $discounts = DiscountMath::capToFloor($proposed, $subtotals, $discounted, $maxDiscountBasisPoints, $references);
 
         if ($action instanceof OrderPromotionAction) {
             $unallocated = array_sum(array_map(fn (Money $amount): int => $amount->amount, $proposed))
                 - array_sum(array_map(fn (Money $amount): int => $amount->amount, $discounts));
             if ($unallocated > 0) {
-                $room = DiscountMath::capToFloor($remaining, $subtotals, $discounted, $this->maxDiscountBasisPoints, $references);
+                $room = DiscountMath::capToFloor($remaining, $subtotals, $discounted, $maxDiscountBasisPoints, $references);
                 foreach ($discounts as $key => $discount) {
                     $room[$key] = $room[$key]->subtract($discount);
                 }
@@ -443,6 +444,7 @@ final class PromotionEvaluator implements PromotionEngine
             'action_type' => $promotion->action_type,
             'action_config' => $promotion->action_config,
             'rules' => $promotion->rules->map(fn (PromotionRuleRecord $rule): array => ['type' => $rule->rule_type, 'config' => $rule->config])->values()->all(),
+            'max_discount_bp' => $this->maxDiscountBasisPoints,
         ];
     }
 

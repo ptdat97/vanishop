@@ -217,4 +217,5 @@ Số đo P1, trung vị 15 lượt `PromotionEngine::evaluate` trên SQLite củ
 | # | Vấn đề | Quyết định |
 |---|---|---|
 | Q1 ✅ | Admin sửa khuyến mãi làm đổi số tiền thu hồi của đơn đã đặt: khách bớt hàng thì `recheck` dùng cấu hình hiện tại. Đơn 500.000đ giảm 10%, sau đó Admin sửa mức giảm và điều kiện: khách bớt một món phải trả 300.000đ thay vì 270.000đ | Tính theo lúc đặt: lưu `promotion_usages.recheck_config` cho mọi khuyến mãi tiền hàng. Đơn đặt trước đó dùng cấu hình hiện tại |
+| Q1b ✅ | Admin đổi trần giảm giá cũng làm đổi số tiền thu hồi của đơn đã đặt | Theo trần lúc đặt (Core `0.5.242`): lưu `max_discount_bp` trong `recheck_config`. Đơn đặt trước đó dùng trần hiện tại |
 | Q2 ✅ | `percent_off` và `percent_off_product` tính giống hệt nhau | Gỡ hẳn `percent_off`; migration chuyển khuyến mãi đã lưu sang `percent_off_product`, `vani.coupon-code` 0.1.16 dùng loại mới |

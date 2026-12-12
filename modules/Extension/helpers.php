@@ -23,7 +23,7 @@ use Modules\Tenancy\Contracts\Settings;
 
 if (! function_exists('vani_filter')) {
     /**
-     * Áp các filter đã đăng ký lên $value. `vani_filter('vani.catalog.product.view_data', $data, $product)`.
+     * Áp các filter đã đăng ký lên $value. `vani_filter('vani.service.catalog.product_detail', $product, $slug, $locale)`.
      */
     function vani_filter(string $hook, mixed $value, mixed ...$args): mixed
     {

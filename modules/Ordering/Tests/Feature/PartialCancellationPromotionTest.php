@@ -6,6 +6,7 @@ use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Persistence\Models\Order;
+use Modules\Pricing\Contracts\Data\DiscountCap;
 use Modules\Promotion\Contracts\PromotionRule;
 use Modules\Promotion\Persistence\Models\Promotion;
 use Modules\Promotion\Tests\Fixtures\FirstOrderFixtureRule;
@@ -137,6 +138,19 @@ it('Admin sửa mức giảm và điều kiện sau khi đặt: khách bớt hà
 
     $order->refresh();
     expect([$order->total_amount, $order->discount_amount, ($this->codAmount)($order), ($this->usage)($promotion, $order)])->toBe([270_000, 30_000, 270_000, 30_000])
+        ->and(DB::table('order_adjustments')->where('order_id', $order->id)->where('type', 'promotion_clawback')->exists())->toBeFalse();
+});
+
+it('Admin hạ trần giảm giá sau khi đặt: khách bớt hàng vẫn kiểm theo trần lúc đặt, không thu hồi oan', function () {
+    $promotion = C::promotion(['requires_voucher' => false, 'action_config' => ['basis_points' => 4000]]);
+    // S 300k + M 200k, giảm 40% (trần 50%) → 300k.
+    $order = ($this->place)(['s' => 1, 'm' => 1], 300_000);
+    T::seed(fn () => app(Settings::class)->set('core', DiscountCap::SETTING, 20));
+
+    ($this->cancel)($order, 'm', 1, 'customer')->assertSessionHasNoErrors();
+
+    $order->refresh();
+    expect([$order->total_amount, $order->discount_amount, ($this->codAmount)($order), ($this->usage)($promotion, $order)])->toBe([180_000, 120_000, 180_000, 120_000])
         ->and(DB::table('order_adjustments')->where('order_id', $order->id)->where('type', 'promotion_clawback')->exists())->toBeFalse();
 });
 

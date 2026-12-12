@@ -6,6 +6,10 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.242 — 2026-12-12 · Extension API 1.104.0
+
+Sửa lỗi: Admin hạ trần giảm giá rồi khách bớt hàng trong đơn đã đặt thì đơn bị thu hồi ưu đãi oan. `PromotionEngine::recheck` nay kẹp theo trần lúc đặt: `AppliedPromotion::$recheckConfig` có thêm khoá `max_discount_bp`, lưu ở `promotion_usages.recheck_config`. Đơn đặt trước bản này dùng trần hiện tại. Không migration, plugin không phải sửa.
+
 ## 0.5.241 — 2026-12-12 · Extension API 1.104.0
 
 Theme vani-base: toast giữa màn hình, tối ưu chuyển động, giảm CSS. Plugin khai báo được toast. Thuộc tính `data-vani-motion*` không đổi.
