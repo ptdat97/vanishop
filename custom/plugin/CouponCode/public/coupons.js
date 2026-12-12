@@ -10,7 +10,6 @@
         return;
     }
     window.vaniCouponCode = true;
-    const copiedText = document.querySelector('script[data-vani-coupon-script][data-copied]')?.dataset.copied ?? '';
     const toast = (message, type = 'success') => window.vani?.toast?.show?.(message, type);
 
     document.addEventListener('click', (event) => {
@@ -35,6 +34,7 @@
             use.disabled = true;
             window.vani?.cart
                 ?.applyVoucher(code, replace)
+                .then((state) => state?.message && toast(state.message))
                 .catch((error) => toast(error.errors?.code?.[0] ?? error.message, 'error'))
                 .finally(() => {
                     use.disabled = false;
@@ -44,7 +44,7 @@
         const copy = event.target.closest('[data-vani-coupon-copy]');
         if (copy) {
             event.preventDefault();
-            navigator.clipboard?.writeText(copy.dataset.vaniCouponCopy).then(() => toast(copiedText));
+            navigator.clipboard?.writeText(copy.dataset.vaniCouponCopy).then(() => document.dispatchEvent(new CustomEvent('vani:toast', { detail: { id: 'vani.coupon-code:copied' } })));
         }
     });
 })();

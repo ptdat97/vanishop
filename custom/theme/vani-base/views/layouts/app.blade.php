@@ -70,7 +70,7 @@
 
     <main id="main-content" tabindex="-1" @class(['mx-auto container px-4 py-6' => ! $checkoutChrome])>
         <x-vani::hook-slot name="vani.storefront.layout.main.before" />
-        @include('theme::partials.notification', ['pageCache' => $pageCache])
+        @include('theme::partials.notification', ['pageCache' => $pageCache, 'toast' => true])
 
         @yield('content')
         <x-vani::hook-slot name="vani.storefront.layout.main.after" />
@@ -138,12 +138,15 @@
     </x-theme::drawer>
     {{-- URL cho window.vani (app.js) theo ngôn ngữ trang; giống nhau với mọi khách nên trang vẫn cache được. --}}
     <script type="application/json" data-vani-urls>@json($shell['urls'])</script>
+    @if ($shell['toasts'])
+        {{-- Toast plugin khai báo (storefrontToast()); toast.js hiện khi có sự kiện `vani:toast`. --}}
+        <script type="application/json" data-vani-toasts>@json($shell['toasts'])</script>
+    @endif
     @if ($customerState !== null)
         {{-- Cùng dữ liệu với /_vani/phien (trừ flash — đã render ở trên) để JS dựng giỏ mini, giá thành viên như trang cache CDN. --}}
         <script type="application/json" data-vani-session-state>@json($customerState)</script>
     @endif
     <x-vani::hook-slot name="vani.storefront.layout.body_end" />
-    {{-- Toast container (thông báo tự động biến mất) — JS thêm toast vào đây sau các hành động AJAX. --}}
-    @include('theme::partials.toast', ['position' => 'top-right'])
+    <x-theme::toast />
 </body>
 </html>

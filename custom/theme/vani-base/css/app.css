@@ -1,14 +1,18 @@
 
-@import 'tailwindcss';
+@import 'tailwindcss' source(none);
 
 /* =========================================================
    01. SOURCES
 ========================================================= */
 
-@source '../views';
-@source '../../../../modules/Storefront/resources/views';
-@source '../../../plugin/*/Resources/views';
-@source '../../../plugin/*/resources/views';
+/* Chỉ quét storefront: để Tailwind tự dò cả project thì class của Admin và tài liệu lọt vào CSS khách tải.
+   Phải ghi mẫu file (đuôi .blade.php, .js…): đường dẫn có dấu sao mà chỉ tới thư mục thì không khớp file nào. */
+@source '../../*/views/**/*.blade.php';
+@source '../../*/js/**/*.js';
+@source '../../../../modules/Storefront/resources/views/**/*.blade.php';
+@source '../../../plugin/*/Resources/views/**/*.blade.php';
+@source '../../../plugin/*/public/**/*.js';
+@source '../../../plugin/*/Infrastructure/**/*.php';
 
 /* =========================================================
    02. DESIGN TOKENS
@@ -223,12 +227,18 @@
     html.vani-motion-ready [data-vani-motion-pending] {
         opacity: 0;
         transform: translateY(12px);
+        /* Ẩn lúc đang ở ngoài màn hình: áp ngay, chỉ chiều hiện ra mới có hiệu ứng. */
+        transition: none;
     }
 
     html.vani-motion-ready [data-vani-motion='fade'][data-vani-motion-pending] {
         transform: none;
     }
 
+}
+
+/* Phóng nhẹ khi rê chuột: chỉ thiết bị có chuột (màn cảm ứng giữ :hover sau khi chạm). */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     [data-vani-motion-hover] {
         transition:
             transform 700ms var(--ease-luxury);
@@ -288,6 +298,26 @@ html:has(.vani-offcanvas[open]) {
     .vani-drawer[open],
     .vani-offcanvas[open] {
         transform: translateX(100%);
+    }
+}
+
+/* Nền tối của drawer và modal mờ dần cùng nhịp với khung. */
+:is(.vani-drawer, .vani-offcanvas, .vani-modal)::backdrop {
+    opacity: 0;
+
+    transition:
+        opacity 250ms ease,
+        display 250ms allow-discrete,
+        overlay 250ms allow-discrete;
+}
+
+:is(.vani-drawer, .vani-offcanvas, .vani-modal)[open]::backdrop {
+    opacity: 1;
+}
+
+@starting-style {
+    :is(.vani-drawer, .vani-offcanvas, .vani-modal)[open]::backdrop {
+        opacity: 0;
     }
 }
 
@@ -500,6 +530,13 @@ html:has(.vani-modal[open]) {
    Thành phần `theme::partials.notification` (status / error / warning / info).
  ========================================================= */
 
+/* Thông báo chính của trang hiện bằng toast (toast.js); tắt JS thì vẫn đọc được tại đây. */
+@media (scripting: enabled) {
+    [data-vani-notification-toast] {
+        display: none;
+    }
+}
+
 .vani-notification-item {
     animation: vani-notification-slide-in 220ms var(--ease-luxury);
 }
@@ -517,6 +554,8 @@ html:has(.vani-modal[open]) {
 }
 
 .vani-notification-item[data-vani-notification].vani-notification-closing {
+    overflow: hidden;
+    interpolate-size: allow-keywords; /* thu chiều cao mượt từ auto; trình duyệt chưa hỗ trợ: co lại một nhịp */
     animation: vani-notification-slide-out 220ms var(--ease-luxury) forwards;
 }
 
@@ -539,109 +578,98 @@ html:has(.vani-modal[open]) {
         margin: 0;
         padding: 0;
         border: none;
-        overflow: hidden;
     }
 }
 
 /* =========================================================
-   10.6. TOAST (THÔNG BÁO TỰ ĐỘNG BIẾN MẤT)
-   Thành phần `theme::partials.toast` — floating toast, tự động đóng sau duration.
+   10.6. TOAST (<x-theme::toast>, js/toast.js)
+   Giữa màn hình, lớp trên cùng (popover) nên nổi trên cả drawer và modal.
  ========================================================= */
 
-.vani-toast-container {
+.vani-toast {
     position: fixed;
-    z-index: 100;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    padding: 1rem;
+    inset: 0;
+    margin: auto;
+    width: min(22rem, calc(100vw - 2rem));
+    height: fit-content;
+    max-height: calc(100dvh - 2rem);
+    padding: 2rem 2.5rem;
+    overflow: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-theme);
+    background: var(--color-surface);
+    color: var(--color-foreground);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    text-align: center;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    box-shadow: 0 24px 60px -20px rgb(31 31 29 / 0.28);
+    animation: vani-toast-in 280ms var(--ease-luxury);
+}
+
+/* Báo thành công / thông tin không chặn trang: chạm xuyên qua xuống thẻ sản phẩm, nút… bên dưới, trừ nút đóng. */
+.vani-toast:is([data-vani-toast='success'], [data-vani-toast='info']) {
     pointer-events: none;
 }
 
-.vani-toast-container.vani-toast-top-right {
-    top: 1rem;
-    right: 1rem;
-    align-items: flex-end;
+.vani-toast-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: 0 auto 0.875rem;
+    padding: 0.5rem;
+    border: 1px solid currentColor;
+    border-radius: 50%;
 }
 
-.vani-toast-container.vani-toast-top-left {
-    top: 1rem;
-    left: 1rem;
-    align-items: flex-start;
+.vani-toast[data-vani-toast='error'] .vani-toast-icon {
+    color: var(--color-danger);
 }
 
-.vani-toast-container.vani-toast-top-center {
-    top: 1rem;
-    left: 50%;
-    transform: translatex(-50%);
-    align-items: center;
+.vani-toast[data-vani-toast='warning'] .vani-toast-icon {
+    color: var(--color-gold);
 }
 
-.vani-toast-container.vani-toast-bottom-right {
-    bottom: 1rem;
-    right: 1rem;
-    align-items: flex-end;
-}
-
-.vani-toast-container.vani-toast-bottom-left {
-    bottom: 1rem;
-    left: 1rem;
-    align-items: flex-start;
-}
-
-.vani-toast {
-    min-width: 280px;
-    max-width: 420px;
+.vani-toast-close {
+    position: absolute;
+    top: 0;
+    right: 0;
     pointer-events: auto;
-    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-    animation: vani-toast-slide-in 250ms var(--ease-luxury);
-}
-
-.vani-toast button[data-vani-toast-close] {
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--color-muted);
+    font-size: 1.25rem;
     line-height: 1;
-    padding: 0;
-    background: transparent;
-    border: none;
 }
 
-.vani-toast button[data-vani-toast-close]:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
+.vani-toast-close:hover {
+    color: var(--color-foreground);
+}
+
+.vani-toast-close:focus-visible {
+    outline-offset: -4px;
+}
+
+/* Đổi chỗ khi dialog mở / đóng: không chạy lại hiệu ứng hiện. */
+.vani-toast-moved {
+    animation: none;
 }
 
 .vani-toast-closing {
-    animation: vani-toast-slide-out 250ms var(--ease-luxury) forwards;
+    animation: vani-toast-out 180ms ease-in forwards;
 }
 
-@keyframes vani-toast-slide-in {
+@keyframes vani-toast-in {
     from {
         opacity: 0;
-        transform: translatey(-12px);
-    }
-    to {
-        opacity: 1;
-        transform: translatey(0);
+        transform: translateY(8px) scale(0.97);
     }
 }
 
-@keyframes vani-toast-slide-out {
+@keyframes vani-toast-out {
     to {
         opacity: 0;
-        transform: translatey(-12px);
-        height: 0;
-        margin: 0;
-        padding: 0;
-        border: none;
-        overflow: hidden;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .vani-toast {
-        animation: none;
-    }
-    .vani-toast-closing {
-        animation: none;
+        transform: scale(0.98);
     }
 }
 
@@ -760,26 +788,14 @@ html:has(.vani-modal[open]) {
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
-    *::after {
+    *::after,
+    ::backdrop {
         scroll-behavior: auto !important;
+        animation-delay: 0s !important;
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
-    }
-
-    [data-vani-motion-hover]:hover,
-    [data-vani-motion-hover]:focus-within {
-        transform: none;
-    }
-
-    .vani-drawer,
-    .vani-offcanvas,
-    .vani-modal {
-        transition: none;
-    }
-
-    .vani-modal[open] {
-        opacity: 1;
-        transform: none;
+        transition-delay: 0s !important;
+        transition-duration: 0.01ms !important;
     }
 }
 
@@ -928,7 +944,7 @@ html:has(.vani-modal[open]) {
 }
 
 /* Thanh điều hướng đáy (theme::partials.bottom-nav) — điện thoại, mọi trang trừ thanh toán. Phần cố định đáy khác (thanh
-   mua nhanh PDP, thanh tổng tiền trang giỏ, toast dưới) nằm ngay trên nó; nội dung trang chừa chỗ để không bị che. */
+   mua nhanh PDP, thanh tổng tiền trang giỏ) nằm ngay trên nó; nội dung trang chừa chỗ để không bị che. */
 .vani-bottom-nav {
     position: fixed;
     inset: auto 0 0;
@@ -949,11 +965,6 @@ html:has(.vani-modal[open]) {
     .vani-has-bottom-nav [data-cart-bottom] {
         bottom: var(--vani-bottom-nav-height);
         padding-bottom: 0.5rem;
-    }
-
-    .vani-has-bottom-nav .vani-toast-container.vani-toast-bottom-right,
-    .vani-has-bottom-nav .vani-toast-container.vani-toast-bottom-left {
-        bottom: calc(1rem + var(--vani-bottom-nav-height));
     }
 }
 
@@ -1159,7 +1170,7 @@ html:has(.vani-modal[open]) {
         @apply min-h-11 w-11 border-0 bg-transparent text-center text-base tabular-nums [appearance:textfield] focus-visible:outline-1 focus-visible:-outline-offset-1 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none;
     }
 
-    /* Khung thông báo (<x-theme::alert>, thông báo trang, toast): khung + màu theo loại. Toast chỉ dùng lớp màu. */
+    /* Khung thông báo (<x-theme::alert>, thông báo trang): khung + màu theo loại. */
     .vani-alert {
         @apply rounded-[var(--radius-theme)] border px-4 py-3 text-sm leading-relaxed;
     }

@@ -20,6 +20,6 @@
                 @endforelse
             </div>
         @endforeach
-        <script src="{{ $scriptSrc }}" defer data-vani-coupon-script data-copied="{{ __('vani-coupon-code::texts.pdp.copied') }}"></script>
+        <script src="{{ $scriptSrc }}" defer data-vani-coupon-script></script>
     </x-theme::account-layout>
 @endsection

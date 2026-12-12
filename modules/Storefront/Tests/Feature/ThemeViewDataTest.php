@@ -2,6 +2,8 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
+use Illuminate\Support\MessageBag;
+use Illuminate\Support\ViewErrorBag;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Shared\Support\MoneyFormatter;
 use Modules\Storefront\View\Composers\ImageComposer;
@@ -77,6 +79,13 @@ it('thông báo: mỗi mục một id riêng; trang cache CDN không đọc flas
     expect(array_column($items, 'id'))->toBe(['vani-notification-0', 'vani-notification-1'])
         ->and(array_column($items, 'role'))->toBe(['status', 'alert'])
         ->and(($this->compose)(app(NotificationComposer::class), 'theme::partials.notification', ['pageCache' => true])['notifications'])->toBe([]);
+});
+
+it('thông báo: lỗi nghiệp vụ của lần chuyển trang (vd. thanh toán thất bại) hiện ở thông báo chung của trang', function () {
+    session()->flash('errors', (new ViewErrorBag)->put('default', new MessageBag(['business' => ['Thanh toán thất bại.'], 'email' => ['Email sai.']])));
+    $items = ($this->compose)(app(NotificationComposer::class), 'theme::partials.notification', [])['notifications'];
+
+    expect(array_column($items, 'message'))->toBe(['Thanh toán thất bại.'])->and($items[0]['type'])->toBe('error');
 });
 
 it('layout: chân trang (liên hệ, mạng xã hội, phương thức thanh toán, bản quyền mặc định), link tài khoản theo khách', function () {

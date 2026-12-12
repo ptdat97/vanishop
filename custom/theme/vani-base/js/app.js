@@ -7,6 +7,7 @@ import { mountProduct } from './product.js';
 import { mountVariantPickers } from './product-variants.js';
 import { mountQuantitySteppers } from './quantity.js';
 import { mountCheckout } from './checkout.js';
+import { createToast, mountDeclaredToasts, mountPageToasts, pageToast, removeWithAnimation } from './toast.js';
 /* Basecoat (chỉ JS, không CSS): lõi trước rồi tới component; tự gắn vào phần tử có lớp móc, kể cả HTML dựng lại sau. */
 import 'basecoat-css/basecoat';
 import 'basecoat-css/navigation-menu';
@@ -45,6 +46,8 @@ const t = (key, replace = {}) => Object.entries(replace).reduce((text, [name, va
  *   vani.cart.applyVoucher(code, replace?) · removeVoucher(code?) · open(state?) · close()   (0.5.194: tối đa một mã mỗi loại)
  *   vani.auth.login(email, password) · logout()
  *   vani.search.suggest(q) · listing(url)        vani.request(method, url, data, { as, signal, timeout, headers, keepalive, redirect, csrf })
+ *   vani.toast.show(message, type, duration) · queue(…) · dismiss()   (0.5.241: giữa màn hình, message là chữ thuần — toast.js)
+ *     Toast plugin khai báo bằng storefrontToast(): phát sự kiện `vani:toast` { id, params }.
  * Sự kiện: `vani:session` (có thể nhiều lần), `vani:cart` (detail = trạng thái giỏ), `vani:cart-updated` (mỗi thay đổi đúng một
  * lần, 0.3.43), `vani:content-updated` (đã thay HTML, detail.element). Hợp đồng đầy đủ: docs/14-storefront/storefront.md §5.
  */
@@ -64,14 +67,15 @@ const firstError = (error, field) => (error.errors?.[field] || [])[0] || error.m
 
 mountDialogs();
 
-const { cart, mountCartPage, mountMiniCart, mountProductCart } = createCart({ urls, request, cartPage, firstError });
+const toast = createToast();
+const { cart, mountCartPage, mountMiniCart, mountProductCart } = createCart({ urls, request, cartPage, firstError, toast });
 
 const search = {
     suggest: (query) => request('GET', urls.search_suggestions, { q: query }).then((json) => json.data ?? null, () => null),
     listing,
 };
 
-window.vani = { request, cart, auth, search, urls };
+window.vani = { request, cart, auth, search, urls, toast };
 
 /**
  * Thư viện giao diện cài qua npm, tách chunk riêng bằng import() động để chỉ tải khi cần. Theme con và plugin dùng chung:
@@ -100,6 +104,7 @@ window.vaniLoadVendor = loadVendor;
 const motionElementSelector = '[data-vani-motion]';
 const motionStaggerSelector = '[data-vani-motion-stagger]';
 const motionItemSelector = '[data-vani-motion-item]';
+const motionPendingAttribute = 'data-vani-motion-pending';
 if (
     document.querySelector(`${motionElementSelector}, ${motionStaggerSelector}`) &&
     !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
@@ -107,28 +112,36 @@ if (
 ) {
     const observed = new WeakSet();
     const staggered = new WeakSet();
+    // Phần tử có lúc tải trang, chưa biết nằm trong hay dưới màn hình đầu: lần báo đầu của observer quyết định, không tự đo
+    // vị trí (đo xen với ghi thuộc tính buộc trình duyệt tính lại layout cho từng thẻ).
+    const unmeasured = new WeakSet();
     // Mỗi phần tử theo dõi riêng; các mục so le hiện cùng một lượt (cùng hàng) lệch nhau 45 ms.
     const observer = new IntersectionObserver((entries) => {
-        const visible = entries.filter((entry) => entry.isIntersecting).map((entry) => entry.target);
-        visible.forEach((element) => observer.unobserve(element));
+        const revealing = [];
+        entries.forEach(({ target, isIntersecting, boundingClientRect }) => {
+            const first = unmeasured.delete(target);
+            if (isIntersecting || (first && boundingClientRect.bottom < 0)) {
+                observer.unobserve(target);
+                if (target.hasAttribute(motionPendingAttribute)) revealing.push(target);
+            } else if (first) {
+                target.setAttribute(motionPendingAttribute, '');
+            }
+        });
+        if (!revealing.length) return;
         requestAnimationFrame(() => {
             let order = 0;
-            visible.forEach((element) => {
+            revealing.forEach((element) => {
                 const delay = staggered.has(element) ? Math.min(order++, 6) * 45 : 0;
                 element.style.setProperty('--vani-motion-delay', `${delay}ms`);
-                element.removeAttribute('data-vani-motion-pending');
+                element.removeAttribute(motionPendingAttribute);
             });
         });
     });
-    const inFirstScreen = (element) => {
-        const rect = element.getBoundingClientRect();
-        return rect.top < window.innerHeight && rect.bottom > 0;
-    };
     const watch = (element, initial) => {
         if (observed.has(element)) return;
         observed.add(element);
-        if (initial && inFirstScreen(element)) return;
-        element.setAttribute('data-vani-motion-pending', '');
+        if (initial) unmeasured.add(element);
+        else element.setAttribute(motionPendingAttribute, '');
         observer.observe(element);
     };
 
@@ -336,7 +349,7 @@ document.querySelectorAll('[data-province-select]').forEach((province) => {
     });
 });
 
-mountCheckout();
+mountCheckout({ toast });
 
 // Form cần xác nhận (xoá địa chỉ…).
 document.querySelectorAll('form[data-confirm]').forEach((form) => {
@@ -351,7 +364,10 @@ dispatchInlineCartChange();
 
 mountSearchSuggestions(t);
 
-session.mount({ updateCartCount, dispatchCartChange });
+mountDeclaredToasts(toast);
+mountPageToasts(toast);
+
+session.mount({ updateCartCount, dispatchCartChange, notify: (text, type) => pageToast(toast, text, type) });
 
 mountMiniCart();
 
@@ -367,73 +383,5 @@ document.addEventListener('click', (event) => {
     if (!close) return;
     const item = close.closest('[data-vani-notification]');
     if (!item) return;
-    item.classList.add('vani-notification-closing');
-    item.addEventListener('animationend', () => item.remove(), { once: true });
+    removeWithAnimation(item, 'vani-notification-closing');
 });
-
-/* ── ToastManager: thông báo tự động biến mất (top-right, stackable) ────────── */
-const ToastManager = (() => {
-    const container = document.querySelector('[data-vani-toast-container]');
-    if (!container) return null;
-
-    let nextIndex = 0;
-    const timers = new Map();
-
-    const clearTimer = (id) => {
-        const timer = timers.get(id);
-        if (timer) {
-            clearTimeout(timer);
-            timers.delete(id);
-        }
-    };
-
-    const dismiss = (el) => {
-        if (!el || !el.isConnected) return;
-        clearTimer(Number(el.dataset.vaniToastId));
-        el.classList.add('vani-toast-closing');
-        el.addEventListener('animationend', () => el.remove(), { once: true });
-    };
-
-    const show = (message, type = 'info', duration = 5000) => {
-        const el = document.createElement('div');
-        const id = nextIndex++;
-        el.id = `vani-toast-js-${id}`;
-        el.className = `vani-toast vani-alert-${['success', 'error', 'warning'].includes(type) ? type : 'info'} mb-2 rounded-[var(--radius-theme)] border p-3 text-sm leading-relaxed shadow-lg`;
-        el.setAttribute('role', type === 'error' ? 'alert' : 'status');
-        el.setAttribute('aria-live', 'polite');
-        el.setAttribute('data-vani-toast', '');
-        el.setAttribute('data-vani-toast-id', id);
-        el.setAttribute('data-vani-toast-duration', duration);
-        el.innerHTML = `
-            <div class="flex items-start gap-3">
-                <p>${message}</p>
-                <button type="button"
-                        class="mt-0.5 shrink-0 inline-flex items-center rounded text-current hover:bg-current hover:text-white opacity-70 hover:opacity-100"
-                        data-vani-toast-close
-                        aria-label="${t('close')}">
-                    ×
-                </button>
-            </div>`;
-        container.appendChild(el);
-
-        const timer = setTimeout(() => dismiss(el), duration);
-        timers.set(id, timer);
-        return el;
-    };
-
-    // Bấm nút đóng trên mỗi toast
-    container.addEventListener('click', (event) => {
-        const close = event.target.closest('button[data-vani-toast-close]');
-        if (!close) return;
-        const el = close.closest('[data-vani-toast]');
-        if (el) dismiss(el);
-    });
-
-    return { show, dismiss };
-})();
-
-// Expose cho plugin / theme con sử dụng: window.vani.toast.show(msg, type, duration)
-if (typeof window.vani === 'undefined') {
-    window.vani = {};
-}
-window.vani.toast = ToastManager;

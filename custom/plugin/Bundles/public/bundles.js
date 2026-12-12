@@ -22,7 +22,9 @@ document.addEventListener('submit', async (event) => {
         await cart.open(state);
     } catch (failure) {
         const message = Object.values(failure?.errors ?? {}).flat()[0] ?? failure?.message;
-        if (failure?.status && message) {
+        if (failure?.status && message && window.vani.toast?.show(message, 'error')) {
+            // đã báo bằng toast
+        } else if (failure?.status && message) {
             error.textContent = message;
             error.hidden = false;
         } else {

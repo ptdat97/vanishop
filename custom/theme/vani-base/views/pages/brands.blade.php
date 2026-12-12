@@ -12,8 +12,8 @@
         @endforeach
     </nav>
     @foreach ($brandGroups as $letter => $group)
-        <section id="brands-{{ $loop->index }}" class="mb-8" data-brand-letter="{{ $letter }}" data-vani-motion="rise">
-            <h2 class="mb-3 text-lg font-semibold">{{ $letter }}</h2>
+        <section id="brands-{{ $loop->index }}" class="mb-8" data-brand-letter="{{ $letter }}">
+            <h2 class="mb-3 text-lg font-semibold" data-vani-motion="rise">{{ $letter }}</h2>
             <ul class="grid grid-cols-2 gap-4 md:grid-cols-4" data-vani-motion-stagger>
                 @foreach ($group as $brand)
                     <li data-vani-motion-item>

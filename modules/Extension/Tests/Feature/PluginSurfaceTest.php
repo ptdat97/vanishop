@@ -11,6 +11,7 @@ use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Extension\Contracts\Data\HealthStatus;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\PluginHealthCheck;
+use Modules\Extension\Contracts\StorefrontToasts;
 use Modules\Extension\Domain\Plugin\InvalidManifest;
 use Modules\Extension\Domain\Plugin\PluginManifest;
 use Modules\Extension\PluginServiceProvider;
@@ -126,6 +127,31 @@ it('G3: GET /store → account_pages = mục tài khoản của plugin đang b�
     app(PluginManager::class)->disable('fixture.storefront');
     expect($this->getJson('/api/storefront/v1/store')->json('data.account_pages'))->toBe([]);
 });
+
+it('storefrontToast(): trang in toast của plugin đang bật, câu đã dịch và giữ :name cho JS; tắt plugin thì hết', function () {
+    FixturePlugins::install(['Storefront' => ['id' => 'fixture.storefront', 'provider' => StorefrontFeaturePluginProvider::class]]);
+    app(CurrentContext::class)->set(ContextScope::system('test'));
+    app(PluginManager::class)->install('fixture.storefront');
+    app(PluginManager::class)->enable('fixture.storefront');
+    app()->forgetInstance(PluginLoader::class);
+    app(PluginLoader::class)->load();
+
+    preg_match('#<script type="application/json" data-vani-toasts>(.*?)</script>#s', (string) $this->get('/')->assertOk()->getContent(), $matches);
+    expect(json_decode($matches[1], true))->toBe(['fixture.storefront:viewed' => [
+        'message' => __('storefront::messages.voucher_applied'), 'type' => 'info', 'duration' => 5000,
+    ]])->and($matches[1])->toContain(':code');
+
+    app(PluginManager::class)->disable('fixture.storefront');
+    $this->get('/')->assertOk()->assertDontSee('data-vani-toasts', false);
+});
+
+it('storefrontToast(): khai báo sai bị từ chối lúc boot', function (array $toast) {
+    expect(fn () => app(StorefrontToasts::class)->add('acme.x', ...$toast))->toThrow(InvalidArgumentException::class);
+})->with([
+    'khoá' => [['Sai Khoá', 'acme::a.b']],
+    'loại' => [['ok', 'acme::a.b', 'danger']],
+    'thời gian âm' => [['ok', 'acme::a.b', 'info', -1]],
+]);
 
 it('G25: registry checkout chỉ nhận FieldDefinition và khoá không trùng; kiểu được nhập do Checkout lọc', function () {
     $registry = new CheckoutFieldRegistry;

@@ -24,7 +24,7 @@
     {{-- Mã giảm giá của giỏ (0.5.194): tối đa một mã giảm giá sản phẩm + một mã giảm phí giao; mỗi mã có nút bỏ riêng. Mã báo
          giá hiện tại không nhận (đổi địa chỉ, phương thức giao) hiện lý do — đặt hàng với mã đó bị từ chối. 0.5.196: một dòng
          gọn, chi tiết trong popup (nằm trong form checkout: nút là nút submit của form). --}}
-    <div class="space-y-2 border-t border-border pt-5" data-checkout-vouchers>
+    <div class="space-y-2 border-t border-border pt-5" data-checkout-vouchers @if ($voucherMessage ?? null) data-voucher-message="{{ $voucherMessage }}" @endif>
         @include('theme::partials.voucher-trigger', ['dialogId' => 'voucher-dialog-checkout', 'codes' => $vouchers['codes'] ?? []])
         @foreach ($vouchers['codes'] ?? [] as $attached)
             @if ($attached['message'])<p class="text-red-600" data-voucher-rejected>{{ $attached['code'] }}: {{ $attached['message'] }}</p>@endif

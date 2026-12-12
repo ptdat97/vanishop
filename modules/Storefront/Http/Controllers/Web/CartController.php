@@ -200,9 +200,7 @@ final class CartController
             if ($rejection !== null) {
                 throw ValidationException::withMessages(['code' => $rejection]);
             }
-            $message = $replacing === null
-                ? __('storefront::messages.voucher_applied', ['code' => $code])
-                : __('storefront::messages.voucher_switched', ['code' => $code, 'from' => $replacing]);
+            $message = CartVoucher::appliedMessage($code, $replacing);
         }
 
         return $request->expectsJson()

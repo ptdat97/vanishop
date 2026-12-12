@@ -1,13 +1,13 @@
 vani.abandoned-cart 1.0.1 c2b31eca2b606f45
 vani.bank-statement 1.0.2 591361a5a3bfc9c5
 vani.bank-transfer 1.0.5 39338f74bd14e559
-vani.bundles 1.5.6 f79334435e649d02
+vani.bundles 1.5.7 97456cdf20d4b02d
 vani.carrier-routing 1.0.3 9473ca6883a515d7
 vani.cms 1.10.0 0e582b5a6b5e155f
 vani.cod 1.3.6 d43198335571d850
 vani.cod-risk-guard 1.1.3 32d7efc1679cc91f
 vani.cost-price 1.2.0 57ba1fdd16422d5e
-vani.coupon-code 0.1.16 97d46ebcb3319d84
+vani.coupon-code 0.1.18 d99d50efe79fd2dd
 vani.einvoice 1.0.1 bc446ae97fa0fa6e
 vani.lookbook 1.3.9 4b35155cd1277815
 vani.loyalty 1.0.2 c18d6361bf198d6b
@@ -33,6 +33,6 @@ vani.video-youtube 1.0.2 512d2d14c4b695c0
 vani.vietqr 0.2.4 21508b5065b989bd
 vani.vnpay 1.1.3 3db5b32c8132091c
 vani.warehouse 1.1.5 028efe79651c096f
-vani.wishlist 1.6.2 2edee73ee9413463
+vani.wishlist 1.7.0 13677fc397077c5a
 vani.workflow 1.1.0 af3b782c9d3d22f8
 vani.zalo-zns 0.1.4 99856e7c12b651c2

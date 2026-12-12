@@ -76,11 +76,9 @@ it('renders reusable drawer content with escaped title and caller-provided attri
 it('thông báo dùng chung hiển thị từ session flash và tin nhắn tùy chỉnh', function () {
     view()->addNamespace('theme', base_path('custom/theme/vani-base/views'));
 
-    // Không có tin nhắn → chỗ trống để JS điền (trang cache CDN).
+    // Không có tin nhắn → khung rỗng (trang cache CDN: JS báo bằng toast từ /_vani/phien).
     $html = view('theme::partials.notification')->render();
-    expect($html)->toContain('data-vani-flash="status"')
-        ->toContain('data-vani-error-for="business"')
-        ->toContain('hidden');
+    expect($html)->toContain('data-vani-notification-container')->not->toContain('data-vani-notification=');
 
     // Tin nhắn thành công từ session flash (`status`).
     session()->flash('status', 'Đã thêm sản phẩm vào giỏ.');
@@ -111,41 +109,16 @@ it('thông báo dùng chung hiển thị từ session flash và tin nhắn tùy 
         ->toContain('data-vani-notification-close');
 });
 
-it('toast render từ messages tùy chỉnh, thoát HTML (chống XSS), có dữ liệu auto-dismiss', function () {
-    view()->addNamespace('theme', base_path('custom/theme/vani-base/views'));
+it('toast là mẫu rỗng in một lần cuối trang, có đủ biểu tượng theo loại và nút đóng', function () {
+    $html = (string) $this->get('/')->assertOk()->getContent();
 
-    // Không có toast → container trống, không có phần tử toast nào.
-    $html = view('theme::partials.toast')->render();
-    expect($html)->toContain('data-vani-toast-container');
-    expect(str_contains($html, 'data-vani-toast"'))->toBeFalse();
-
-    // Toast thành công.
-    $html = view('theme::partials.toast', [
-        'toasts' => [
-            ['type' => 'success', 'message' => 'Đã thêm sản phẩm vào giỏ.', 'duration' => 3000],
-            ['type' => 'error', 'message' => 'Thanh toán không thành công.', 'duration' => 5000],
-            ['type' => 'warning', 'message' => 'Sản phẩm sắp hết hàng.', 'dismissible' => false],
-        ],
-        'position' => 'top-center',
-    ])->render();
-    expect($html)->toContain('vani-toast-top-center')
-        ->toContain('Đã thêm sản phẩm vào giỏ.')
-        ->toContain('Thanh toán không thành công.')
-        ->toContain('Sản phẩm sắp hết hàng.')
-        ->toContain('data-vani-toast-duration="3000"')
-        ->toContain('data-vani-toast-duration="5000"')
-        ->toContain('role="status"')
-        ->toContain('role="alert"')
+    expect(substr_count($html, 'data-vani-toast-template'))->toBe(1)
+        ->and($html)->toContain('popover="manual" data-vani-toast>')
+        ->toContain('<p data-vani-toast-message></p>')
         ->toContain('data-vani-toast-close');
-    expect(str_contains($html, 'hidden'))->toBeFalse();
-
-    // XSS được thoát.
-    $html = view('theme::partials.toast', [
-        'toasts' => [
-            ['type' => 'info', 'message' => '<img src=x onerror=alert(1)>'],
-        ],
-    ])->render();
-    expect($html)->toContain('&lt;img src=x onerror=alert(1)&gt;');
+    foreach (['success', 'error', 'warning', 'info'] as $type) {
+        expect($html)->toContain('data-vani-toast-icon="'.$type.'"');
+    }
 });
 
 it('trang thương hiệu chỉ có sản phẩm của brand; brand ẩn, danh mục/sản phẩm không có → 404', function () {
@@ -247,6 +220,8 @@ it('áp / bỏ mã trong popup khi có JS (X-Vani-Checkout-View: voucher): đổ
         ->assertHeaderContains('Cache-Control', 'no-store')
         ->assertSee('name="expected_total" value="300000"', false)
         ->assertSee('data-checkout-voucher="GIAM10"', false)
+        // Câu cho toast, cùng câu với trang giỏ.
+        ->assertSee('data-voucher-message="'.__('storefront::messages.voucher_applied', ['code' => 'GIAM10']).'"', false)
         ->assertDontSee('data-voucher-notice', false)
         ->assertDontSee('data-checkout-form', false);
 
@@ -255,12 +230,22 @@ it('áp / bỏ mã trong popup khi có JS (X-Vani-Checkout-View: voucher): đổ
         ->assertOk()
         ->assertSee('data-voucher-notice', false)
         ->assertSee('Đơn vẫn đặt được, không kèm mã.')
+        ->assertDontSee('data-voucher-message', false)
         ->assertSee('name="expected_total" value="300000"', false);
 
     $this->post('/thanh-toan', [...($this->checkout)(), 'voucher_remove' => 'GIAM10', 'action' => 'quote'], $voucher)
         ->assertOk()
         ->assertSee('name="expected_total" value="330000"', false)
+        ->assertSee('data-voucher-message="'.__('storefront::messages.voucher_code_removed', ['code' => 'GIAM10']).'"', false)
         ->assertDontSee('data-checkout-voucher="GIAM10"', false);
+
+    // Gửi form thường (không JS): cùng câu báo, qua flash của trang.
+    $this->post('/thanh-toan', [...($this->checkout)(), 'voucher_code' => 'GIAM10', 'action' => 'quote'])
+        ->assertRedirect('/thanh-toan')->assertSessionHas('status', __('storefront::messages.voucher_applied', ['code' => 'GIAM10']));
+    $this->post('/thanh-toan', [...($this->checkout)(), 'voucher_remove' => 'GIAM10'])
+        ->assertRedirect('/thanh-toan')->assertSessionHas('status', __('storefront::messages.voucher_code_removed', ['code' => 'GIAM10']));
+    $this->post('/thanh-toan', [...($this->checkout)(), 'voucher_code' => 'KHONG-CO', 'action' => 'quote'])
+        ->assertSessionHas('voucher_notice')->assertSessionMissing('status');
 
     $this->get('/thanh-toan')->assertSee('330.000 ₫')->assertDontSee('data-checkout-voucher="GIAM10"', false);
     expect(Order::query()->withoutGlobalScopes()->count())->toBe(0);

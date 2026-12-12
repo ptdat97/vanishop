@@ -1,6 +1,6 @@
 {{--
     Khung thông báo dùng chung: <x-theme::alert type="warning">…</x-theme::alert>
-    type: success | error | warning | info (mặc định) — màu theo lớp `vani-alert-{type}` (cùng màu với thông báo / toast).
+    type: success | error | warning | info (mặc định) — màu theo lớp `vani-alert-{type}` (cùng màu với thông báo trang).
     as: thẻ bọc (div mặc định; p, section…). role mặc định: error → alert, success → status, còn lại không có — truyền
     `role` để đổi. Thuộc tính khác (id, hidden, data-*, class bổ sung) vào thẻ bọc.
 --}}

@@ -169,6 +169,7 @@ it('áp, nhập sai và bỏ mã giảm giá trong popup không tải lại tran
         ->click("{$dialog} button[name=\"action\"][value=\"quote\"]")
         ->assertSeeIn('[data-checkout-bar]', '300.000')
         ->assertMissing("{$dialog}[open]")
+        ->assertSeeIn('[data-vani-toast="success"]', __('storefront::messages.voucher_applied', ['code' => 'GIAM10']))
         ->assertSeeIn('[data-checkout-vouchers] [data-voucher-trigger]', 'GIAM10')
         ->assertScript('document.activeElement?.matches("[data-voucher-trigger]")', true)
         ->assertValue('input[name="expected_total"]', '300000')
@@ -183,6 +184,7 @@ it('áp, nhập sai và bỏ mã giảm giá trong popup không tải lại tran
         ->click("{$dialog} button[name=\"voucher_remove\"]")
         ->assertSeeIn('[data-checkout-bar]', '330.000')
         ->assertMissing('[data-checkout-vouchers] [data-voucher-chip]')
+        ->assertSeeIn('[data-vani-toast="success"]', __('storefront::messages.voucher_code_removed', ['code' => 'GIAM10']))
         ->assertScript('window.checkoutNotReloaded', true)
         ->assertPathIs('/thanh-toan')
         ->assertNoJavaScriptErrors();

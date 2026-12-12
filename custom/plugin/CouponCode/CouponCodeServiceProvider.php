@@ -40,6 +40,8 @@ final class CouponCodeServiceProvider extends PluginServiceProvider
         $this->accountRoutes($this->pluginPath('Http/routes/account.php'), ['vi' => 'ma-giam-gia', 'en' => 'vouchers']);
         $this->accountPage('vouchers', 'vani-coupon-code::texts.account.menu', 'storefront.p.vani-coupon-code.account.index', 320);
 
+        $this->storefrontToast('copied', 'vani-coupon-code::texts.pdp.copied');
+
         // Ví voucher: trang giỏ và checkout là trang riêng của từng khách (không cache) — tính thử mã ngay khi dựng trang.
         // Ví mã trong popup mã giảm giá (Core 0.5.196). Giỏ mini dựng bằng JS (script ví không chạy) → không hiện ví.
         $this->onSlot('vani.storefront.voucher.picker', fn (string $context): ?SlotView => in_array($context, ['cart', 'checkout'], true) ? $this->wallet($context) : null);

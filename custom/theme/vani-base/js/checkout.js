@@ -1,4 +1,5 @@
-export function mountCheckout() {
+/** `toast`: báo đã áp / đổi / bỏ mã giảm giá (câu do server trả kèm vùng tóm tắt); mã bị từ chối nhắc tại chỗ. */
+export function mountCheckout({ toast }) {
     const form = document.querySelector('form[data-checkout-form]');
     if (!form) return;
 
@@ -95,6 +96,8 @@ export function mountCheckout() {
             currentTotal.value = quotedTotal.value;
             if (status) status.textContent = status.dataset.updated;
             document.dispatchEvent(new CustomEvent('vani:content-updated', { detail: { element: form } }));
+            const voucherMessage = page.querySelector('[data-voucher-message]')?.dataset.voucherMessage;
+            if (voucherMessage) toast.show(voucherMessage, 'success');
         } catch {
             if (!request.signal.aborted && voucherButton?.isConnected) {
                 // Không áp được qua JS (mạng, lỗi kiểm tra) → gửi form thường như khi không có JS.

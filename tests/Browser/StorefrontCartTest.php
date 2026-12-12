@@ -43,11 +43,10 @@ it('bấm thêm hai lần chỉ thêm một món và phát một sự kiện, gi
         }
     JS);
     $page->assertVisible('dialog[data-vani-offcanvas-cart][open]')
-        // Thông báo giỏ mini dùng thành phần thông báo chung (theme::partials.notification): thấy được, bấm đóng được.
-        ->assertVisible('[data-vani-offcanvas-cart] [data-vani-notification="success"]')
-        ->click('[data-vani-offcanvas-cart] [data-vani-notification="success"] [data-vani-notification-close]')
-        ->assertMissing('[data-vani-offcanvas-cart] [data-vani-notification="success"]')
-        ->assertMissing('[data-vani-cart-message]')
+        // Đã thêm: toast nằm trong giỏ mini đang mở nên bấm đóng được.
+        ->assertVisible('[data-vani-offcanvas-cart] [data-vani-toast="success"]')
+        ->click('[data-vani-offcanvas-cart] [data-vani-toast-close]')
+        ->assertMissing('[data-vani-toast]')
         ->assertSeeIn('[data-vani-header="mobile"] [data-vani-cart-count]', '1')
         ->assertScript('window.cartAdds', 1);
     $page->script(<<<'JS'
@@ -65,11 +64,33 @@ it('bấm thêm hai lần chỉ thêm một món và phát một sự kiện, gi
         }
     JS);
     $page->click('[data-cart-quantity][data-quantity="2"]')
-        ->assertSeeIn('[data-vani-offcanvas-cart] [data-vani-notification="error"]', 'Connection lost')
+        ->assertSeeIn('[data-vani-offcanvas-cart] [data-vani-toast="error"]', 'Connection lost')
+        ->click('[data-vani-toast-close]')
+        ->assertMissing('[data-vani-toast]')
         ->click('[data-cart-quantity][data-quantity="2"]')
         ->assertSeeIn('[data-vani-header="mobile"] [data-vani-cart-count]', '2')
+        // Đổi số lượng không bật toast che nút; trình đọc màn hình vẫn được báo.
+        ->assertMissing('[data-vani-toast]')
+        ->assertScript("document.querySelector('[data-vani-cart-status]').textContent !== ''", true)
         ->navigate('/gio-hang')
         ->assertValue('input[data-autosubmit]', '2')
+        ->assertNoJavaScriptErrors();
+});
+
+it('trang giỏ: xoá dòng báo bằng toast; thông báo của lần chuyển trang cũng thành toast, không in hai lần', function () {
+    ['s' => $variant] = C::store();
+    $page = visit("/san-pham/{$variant->product->slug}?sku={$variant->sku}")->on()->mobile()
+        ->click('[data-pdp-purchase]')
+        ->assertVisible('[data-vani-offcanvas-cart][open]')
+        ->navigate('/gio-hang')
+        ->assertMissing('[data-vani-toast]');
+    $page->script("() => document.querySelector('[data-cart-remove-form]').requestSubmit()");
+    $page->assertSeeIn('[data-vani-toast="success"]', __('storefront::messages.cart_line_removed'))
+        ->navigate('/tai-khoan/quen-mat-khau')
+        ->fill('email', 'khach@example.com');
+    $page->script("() => document.querySelector('main form input[name=email]').form.submit()");
+    $page->assertSeeIn('[data-vani-toast="success"]', __('storefront::messages.password_reset_sent'))
+        ->assertScript("document.querySelectorAll('[data-vani-notification]').length", 0)
         ->assertNoJavaScriptErrors();
 });
 
@@ -127,7 +148,7 @@ it('chọn / bỏ chọn dòng ở trang giỏ tính lại tạm tính tại ch�
     $page->click("#cart-select-{$lineOfS}")
         ->assertSeeIn('[data-vani-value="cart.selected_subtotal"]', '200.000')
         ->assertNotChecked("#cart-select-{$lineOfS}")
-        ->assertMissing('[data-vani-notification="error"]')
+        ->assertMissing('[data-vani-toast="error"]')
         ->click('#cart-select-all')
         ->assertSeeIn('[data-vani-value="cart.selected_subtotal"]', '500.000')
         ->assertChecked("#cart-select-{$lineOfS}")

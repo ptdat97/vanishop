@@ -277,6 +277,7 @@ it('thẻ sản phẩm mở ảnh, lưu yêu thích và mở đăng nhập xem g
         ->assertScript("[...document.querySelectorAll('[data-vani-bottom-nav] li')].map((tab) => tab.textContent.trim()).join()", 'Tìm kiếm,Giỏ hàng,Yêu thích,Tài khoản')
         ->click($wishlist)
         ->assertAttribute($wishlist, 'aria-pressed', 'true')
+        ->assertSeeIn('[data-vani-toast="success"]', __('vani-wishlist::storefront.added'))
         ->assertSeeIn('[data-vani-bottom-nav] [data-vani-wishlist-count]', '1')
         ->assertPathIs('/danh-muc/dam');
     $page->script(<<<'JS'
@@ -389,6 +390,143 @@ it('sản phẩm dưới màn hình đầu chờ hiệu ứng và hiện ra khi 
     $page->script('() => window.scrollTo(0, document.body.scrollHeight)');
     $page->wait(1)
         ->assertScript("document.querySelectorAll('[data-vani-motion-pending]').length", 0)
+        ->assertNoJavaScriptErrors();
+});
+
+it('toast đóng được cả khi hiệu ứng bị tắt', function (string $css) {
+    $page = visit('/')->on()->mobile();
+    $page->script(<<<JS
+        () => {
+            const style = document.createElement('style');
+            style.textContent = '{$css}';
+            document.head.append(style);
+            window.vani.toast.show('Đã lưu', 'success', 0);
+        }
+    JS);
+    $page->assertVisible('[data-vani-toast]')->click('[data-vani-toast-close]');
+    $page->wait(1)
+        ->assertScript("document.querySelectorAll('[data-vani-toast]').length", 0)
+        ->assertNoJavaScriptErrors();
+})->with(['có hiệu ứng' => '', 'tắt hiệu ứng' => '* { animation: none !important; }']);
+
+it('toast nằm giữa màn hình, thay thông báo cũ, tự đóng và không dựng HTML trong nội dung', function () {
+    $page = visit('/')->on()->mobile();
+    $page->script(<<<'JS'
+        () => {
+            window.vani.toast.show('Cũ', 'info', 0);
+            window.vani.toast.show('<img src=x onerror="window.toastXss = true">', 'error', 0);
+        }
+    JS);
+    $page->wait(1)
+        ->assertScript("document.querySelectorAll('[data-vani-toast]').length", 1)
+        ->assertScript("document.querySelector('[data-vani-toast]').getAttribute('role')", 'alert')
+        ->assertScript("document.querySelector('[data-vani-toast-message]').textContent", '<img src=x onerror="window.toastXss = true">')
+        ->assertScript("document.querySelectorAll('[data-vani-toast] img').length", 0)
+        ->assertScript('window.toastXss === undefined', true)
+        ->assertScript(<<<'JS'
+            (() => {
+                const rect = document.querySelector('[data-vani-toast]').getBoundingClientRect();
+                return Math.abs(rect.left + rect.width / 2 - document.documentElement.clientWidth / 2) <= 1
+                    && Math.abs(rect.top + rect.height / 2 - window.innerHeight / 2) <= 1;
+            })()
+        JS, true);
+
+    $page->script("() => window.vani.toast.show('Tự đóng', 'success', 300)");
+    $page->wait(1)
+        ->assertScript("document.querySelectorAll('[data-vani-toast]').length", 0)
+        ->assertNoJavaScriptErrors();
+});
+
+it('toast plugin khai báo: hiện theo mã, thay :name bằng chữ thuần; mã lạ thì bỏ qua', function () {
+    T::seed(function (): void {
+        app(PluginManager::class)->install(WishlistServiceProvider::ID);
+        app(PluginManager::class)->enable(WishlistServiceProvider::ID);
+    });
+    app()->register(WishlistServiceProvider::class);
+    $page = visit('/danh-muc/dam');
+    $page->script(<<<'JS'
+        () => {
+            const fire = (id, params) => document.dispatchEvent(new CustomEvent('vani:toast', { detail: { id, params } }));
+            fire('vani.wishlist:full', { max: '<b>7</b>' });
+            fire('vani.wishlist:khong-co');
+            fire('constructor');
+        }
+    JS);
+    $page->assertSeeIn('[data-vani-toast="error"]', __('vani-wishlist::storefront.add_failed', ['max' => '<b>7</b>']))
+        ->assertScript("document.querySelectorAll('[data-vani-toast] b').length", 0)
+        ->assertScript("document.querySelectorAll('[data-vani-toast]').length", 1)
+        ->assertNoJavaScriptErrors();
+});
+
+it('toast hiện trên drawer đang mở và vẫn bấm đóng được', function () {
+    $page = visit('/')->on()->mobile();
+    $page->script(<<<'JS'
+        () => {
+            document.getElementById('vani-cart-drawer').showModal();
+            window.vani.toast.show('Đã cập nhật giỏ', 'success', 0);
+        }
+    JS);
+    $page->click('[data-vani-toast-close]')->wait(1)
+        ->assertScript("document.querySelectorAll('[data-vani-toast]').length", 0)
+        ->assertScript("document.getElementById('vani-cart-drawer').open", true)
+        ->assertNoJavaScriptErrors();
+});
+
+it('toast ở lại và vẫn bấm được khi giỏ mini đóng hoặc mở sau nó', function () {
+    $page = visit('/')->on()->mobile();
+    $page->script(<<<'JS'
+        () => {
+            document.getElementById('vani-cart-drawer').showModal();
+            window.vani.toast.show('Đã cập nhật giỏ', 'error', 0);
+            document.getElementById('vani-cart-drawer').close();
+        }
+    JS);
+    $page->wait(1)
+        ->assertVisible('body > [data-vani-toast]')
+        ->assertScript("document.querySelector('[data-vani-toast]').matches(':popover-open')", true);
+
+    $page->script("() => document.getElementById('vani-cart-drawer').showModal()");
+    $page->wait(1)
+        ->assertVisible('#vani-cart-drawer > [data-vani-toast]')
+        ->click('[data-vani-toast-close]')
+        ->assertMissing('[data-vani-toast]')
+        ->assertScript("document.getElementById('vani-cart-drawer').open", true)
+        ->assertNoJavaScriptErrors();
+});
+
+it('Esc trong toast chỉ đóng toast, trả focus về chỗ cũ', function () {
+    $page = visit('/')->on()->mobile();
+    $page->script(<<<'JS'
+        () => {
+            document.getElementById('vani-cart-drawer').showModal();
+            window.focusBefore = document.activeElement;
+            window.vani.toast.show('Lỗi', 'error', 0);
+            document.querySelector('[data-vani-toast-close]').focus();
+        }
+    JS);
+    $page->keys('[data-vani-toast-close]', 'Escape')
+        ->assertMissing('[data-vani-toast]')
+        ->assertScript("document.getElementById('vani-cart-drawer').open", true)
+        ->assertScript('document.activeElement === window.focusBefore', true)
+        ->assertNoJavaScriptErrors();
+});
+
+it('toast dừng đếm giờ khi khách chuyển tab, quay lại thì đếm tiếp', function () {
+    $page = visit('/')->on()->mobile();
+    $page->script(<<<'JS'
+        () => {
+            window.setHidden = (hidden) => {
+                Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
+                document.dispatchEvent(new Event('visibilitychange'));
+            };
+            window.vani.toast.show('Đã lưu', 'success', 800);
+            window.setHidden(true);
+        }
+    JS);
+    $page->wait(2)->assertVisible('[data-vani-toast]');
+    $page->script('() => window.setHidden(false)');
+    $page->wait(2)
+        ->assertScript("document.querySelectorAll('[data-vani-toast]').length", 0)
         ->assertNoJavaScriptErrors();
 });
 

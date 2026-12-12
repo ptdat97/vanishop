@@ -30,7 +30,7 @@ export function dispatchInlineCartChange() {
     }
 }
 
-export function createCart({ urls, request, cartPage, firstError }) {
+export function createCart({ urls, request, cartPage, firstError, toast }) {
     const offcanvas = document.querySelector('[data-vani-offcanvas-cart]');
     const offcanvasBody = offcanvas?.querySelector('[data-vani-mini-cart-body]');
     let cartOpener = null;
@@ -58,18 +58,14 @@ export function createCart({ urls, request, cartPage, firstError }) {
     }
 
     /**
-     * Thông báo của giỏ mini bằng thành phần thông báo chung (theme::partials.notification): một thông báo mỗi lúc, dựng từ
-     * `<template data-vani-notification-template>` (cùng markup với thông báo server render); rỗng = xoá.
+     * Báo kết quả thao tác giỏ: toast. `quiet` (đổi số lượng): số lượng và tổng tiền đổi ngay tại chỗ, khách thường bấm liên
+     * tiếp — chỉ báo cho trình đọc màn hình (`[data-vani-cart-status]`), toast giữa màn hình sẽ che nút đang bấm.
      */
-    function showCartMessage(text, type = 'success') {
-        const box = offcanvas?.querySelector('[data-vani-notification-container]');
-        if (!box) return;
-        box.querySelectorAll('[data-vani-notification]').forEach((item) => item.remove());
-        const template = box.querySelector(`template[data-vani-notification-template="${type}"]`);
-        if (!text || !template) return;
-        const item = template.content.firstElementChild.cloneNode(true);
-        item.querySelector('p').textContent = text;
-        box.append(item);
+    function notifyCart(message, { type = 'success', quiet = false } = {}) {
+        document.querySelectorAll('[data-vani-cart-status]').forEach((status) => {
+            status.textContent = quiet ? (message ?? '') : '';
+        });
+        if (message && !quiet) toast.show(message, type);
     }
 
     /** Form ô mã: `remove` bỏ một mã, `code` thêm mã (rỗng = bỏ hết). */
@@ -111,7 +107,7 @@ export function createCart({ urls, request, cartPage, firstError }) {
                 cartOpener = document.activeElement;
                 offcanvas.showModal();
             }
-            showCartMessage(state?.message ?? '');
+            notifyCart(state?.message);
             if (state) return Promise.resolve(state === appliedState ? state : applyCart(state));
             offcanvasBody?.setAttribute('aria-busy', 'true');
             return cart.get().catch(() => {
@@ -129,29 +125,20 @@ export function createCart({ urls, request, cartPage, firstError }) {
         // thay vùng [data-vani-cart-page] (không tải lại trang). Gắn sự kiện ở vùng bao ngoài vì nội dung bên trong được thay.
         if (cartPage) {
             let pending = false;
-            const run = async (action) => {
+            const run = async (action, quiet = false) => {
                 if (pending) return;
                 pending = true;
-                const error = cartPage.querySelector('[data-vani-cart-error]');
-                if (error) error.hidden = true;
                 cartPage.setAttribute('aria-busy', 'true');
                 try {
                     const state = await action();
-                    const status = document.querySelector('[data-vani-flash="status"]');
-                    if (status && state?.message) {
-                        status.textContent = state.message;
-                        status.hidden = false;
-                    }
+                    notifyCart(state?.message, { quiet });
                 } catch (failure) {
-                    // Tải lại trạng thái giỏ (số lượng trên ô có thể đã đổi tay) rồi báo lỗi tại chỗ.
+                    // Tải lại trạng thái giỏ (số lượng trên ô có thể đã đổi tay) rồi báo lỗi: mã giảm giá trong popup mã, còn lại toast.
                     await cart.get().catch(() => {});
                     const field = failure.errors?.code ? 'code' : Object.keys(failure.errors || {})[0];
-                    const target = field === 'code' ? cartPage.querySelector('[data-cart-voucher-error]') : cartPage.querySelector('[data-vani-cart-error]');
-                    if (target && field === 'code') showVoucherError(target, firstError(failure, field));
-                    else if (target) {
-                        target.textContent = field ? firstError(failure, field) : failure.message;
-                        target.hidden = false;
-                    }
+                    const target = field === 'code' ? cartPage.querySelector('[data-cart-voucher-error]') : null;
+                    if (target) showVoucherError(target, firstError(failure, field));
+                    else notifyCart(field ? firstError(failure, field) : failure.message, { type: 'error' });
                 } finally {
                     pending = false;
                     cartPage.setAttribute('aria-busy', 'false');
@@ -161,7 +148,7 @@ export function createCart({ urls, request, cartPage, firstError }) {
             const updateQuantity = (input, quantity) => {
                 if (quantity === Number(input.defaultValue)) return;
                 const line = Number(input.dataset.line);
-                run(() => (quantity === 0 ? cart.remove(line) : cart.update(line, quantity)));
+                run(() => (quantity === 0 ? cart.remove(line) : cart.update(line, quantity)), quantity !== 0);
             };
 
             cartPage.addEventListener('click', (event) => {
@@ -225,7 +212,6 @@ export function createCart({ urls, request, cartPage, firstError }) {
                 }),
             );
             offcanvas.addEventListener('close', () => {
-                showCartMessage('');
                 cartOpener?.focus?.();
             });
             // Bấm nền tối (ngoài khung) → đóng.
@@ -233,15 +219,14 @@ export function createCart({ urls, request, cartPage, firstError }) {
                 if (event.target === offcanvas) cart.close();
             });
 
-            const busy = async (action) => {
+            const busy = async (action, quiet = false) => {
                 offcanvasBody?.setAttribute('aria-busy', 'true');
                 const controls = offcanvasBody?.querySelectorAll('button:enabled, input:enabled') ?? [];
                 controls.forEach((control) => { control.disabled = true; });
                 try {
                     const state = await action();
-                    showCartMessage(state?.message ?? '');
+                    notifyCart(state?.message, { quiet });
                 } catch (error) {
-                    showCartMessage('');
                     // Lỗi theo trường (mã giảm giá…) hiện tại chỗ; lỗi khác: tải lại nội dung giỏ rồi báo.
                     if (error.errors?.code) {
                         await cart.get().catch(() => {});
@@ -250,7 +235,7 @@ export function createCart({ urls, request, cartPage, firstError }) {
                         return;
                     }
                     await cart.get().catch(() => {});
-                    showCartMessage(firstError(error, 'quantity'), 'error');
+                    notifyCart(firstError(error, 'quantity'), { type: 'error' });
                 } finally {
                     offcanvasBody?.setAttribute('aria-busy', 'false');
                     controls.forEach((control) => { control.disabled = false; });
@@ -263,7 +248,7 @@ export function createCart({ urls, request, cartPage, firstError }) {
                 if (event.target.closest('[data-cart-close]')) {
                     cart.close();
                 } else if (quantity) {
-                    busy(() => cart.update(Number(quantity.dataset.line), Number(quantity.dataset.quantity)));
+                    busy(() => cart.update(Number(quantity.dataset.line), Number(quantity.dataset.quantity)), Number(quantity.dataset.quantity) !== 0);
                 } else if (remove) {
                     busy(() => cart.remove(Number(remove.dataset.line)));
                 }

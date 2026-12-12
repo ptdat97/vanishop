@@ -26,6 +26,7 @@ use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\PluginViews;
 use Modules\Extension\Contracts\SettingPermissions;
+use Modules\Extension\Contracts\StorefrontToasts;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Shared\Contracts\PageCacheInvalidator;
@@ -465,6 +466,18 @@ abstract class PluginServiceProvider extends ServiceProvider
     protected function accountPage(string $key, string $label, string $route, int $order = 500): void
     {
         $this->app->make(AccountPages::class)->add($this->pluginId(), $key, $label, $route, $order);
+    }
+
+    /**
+     * Khai báo một toast storefront. JS của plugin hiện toast bằng sự kiện, theme lo giao diện, ngôn ngữ và trình đọc màn hình:
+     * `document.dispatchEvent(new CustomEvent('vani:toast', { detail: { id: '<plugin id>:<key>', params: { name: '…' } } }))`.
+     * `$message` là khoá dịch của plugin (`vani-<plugin>::nhóm.khoá`); `:name` trong câu lấy từ `params`, hiện dạng chữ thuần.
+     * `$type`: success | error | warning | info. `$duration` mili giây: null = theme tự tính, 0 = chỉ đóng bằng nút.
+     * Trả lời form chuyển trang: flash `status` là đủ, không cần khai báo.
+     */
+    protected function storefrontToast(string $key, string $message, string $type = 'success', ?int $duration = null): void
+    {
+        $this->app->make(StorefrontToasts::class)->add($this->pluginId(), $key, $message, $type, $duration);
     }
 
     private function pluginSlug(): string

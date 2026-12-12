@@ -57,6 +57,10 @@ final class WishlistServiceProvider extends PluginServiceProvider
         $this->accountPage('wishlist', 'vani-wishlist::storefront.wishlist', 'storefront.p.vani-wishlist.account.index', 300);
         $this->storefrontRoutes($this->pluginPath('Http/routes/storefront-api.php'));
 
+        $this->storefrontToast('added', 'vani-wishlist::storefront.added');
+        $this->storefrontToast('removed', 'vani-wishlist::storefront.removed');
+        $this->storefrontToast('full', 'vani-wishlist::storefront.add_failed', 'error');
+
         // HTML giống nhau với mọi khách (trang cache CDN): JS gửi bằng fetch, token CSRF lấy từ dữ liệu phiên.
         $button = fn (array $product, bool $compact): SlotView => new SlotView('vani-wishlist::button', ['productId' => (int) $product['id'], 'compact' => $compact]);
         $this->onSlot('vani.storefront.plp.card_badges.right', fn (array $product): SlotView => $button($product, true));

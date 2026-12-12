@@ -31,6 +31,10 @@
     // phản hồi `{data: {...}}`; lỗi → null.
     const call = (method, url, body = null) => request(method, url, body).then((json) => json?.data ?? null, () => null);
 
+    // Toast khai báo ở WishlistServiceProvider (storefrontToast()); lỗi từ server có câu riêng nên gọi thẳng.
+    const toast = (key, params = {}) => document.dispatchEvent(new CustomEvent('vani:toast', { detail: { id: `vani.wishlist:${key}`, params } }));
+    const failed = (error) => error?.message && window.vani?.toast?.show?.(error.message, 'error');
+
     const render = () => {
         document.querySelectorAll('[data-vani-wishlist]').forEach((wrapper) => {
             const active = ids.has(Number(wrapper.dataset.vaniWishlist));
@@ -106,19 +110,26 @@
         if (!session) return;
         const productId = Number(button.closest('[data-vani-wishlist]').dataset.vaniWishlist);
         if (!session.signed_in) {
-            ids.has(productId) ? ids.delete(productId) : ids.size < MAX && ids.add(productId);
+            const active = ids.has(productId);
+            if (!active && ids.size >= MAX) {
+                toast('full', { max: MAX });
+                return;
+            }
+            active ? ids.delete(productId) : ids.add(productId);
             writeLocal([...ids]);
             render();
             loadGuest();
+            toast(active ? 'removed' : 'added');
             return;
         }
-        (ids.has(productId) ? call('DELETE', `${config.itemsUrl}/${productId}`) : call('POST', config.itemsUrl, { product_id: productId }))
-            .then((data) => {
-                if (!data) return;
-                ids = new Set((data.ids || []).map(Number));
+        const active = ids.has(productId);
+        (active ? request('DELETE', `${config.itemsUrl}/${productId}`) : request('POST', config.itemsUrl, { product_id: productId }))
+            .then((json) => {
+                ids = new Set((json?.data?.ids || []).map(Number));
                 render();
+                toast(active ? 'removed' : 'added');
             })
-            .catch(() => {});
+            .catch(failed);
     });
 
     // Trang yêu thích trong tài khoản: bỏ một mẫu rồi gỡ thẻ khỏi lưới (hết mẫu: tải lại để hiện trạng thái trống).
@@ -130,24 +141,23 @@
             writeLocal([...ids]);
             render();
             loadGuest();
+            toast('removed');
             return;
         }
         if (!session.signed_in) return;
         event.preventDefault();
         button.disabled = true;
-        call('DELETE', `${config.itemsUrl}/${button.dataset.vaniWishlistRemove}`)
-            .then((data) => {
-                if (!data) {
-                    button.disabled = false;
-                    return;
-                }
-                ids = new Set((data.ids || []).map(Number));
+        request('DELETE', `${config.itemsUrl}/${button.dataset.vaniWishlistRemove}`)
+            .then((json) => {
+                ids = new Set((json?.data?.ids || []).map(Number));
                 button.closest('[data-vani-wishlist-item]')?.remove();
                 if (!document.querySelector('[data-vani-wishlist-item]')) window.location.reload();
                 render();
+                toast('removed');
             })
-            .catch(() => {
+            .catch((error) => {
                 button.disabled = false;
+                failed(error);
             });
     });
 

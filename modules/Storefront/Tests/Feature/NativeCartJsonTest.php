@@ -151,7 +151,7 @@ it('trang giỏ đầy đủ (0.3.94): vùng thay được; JSON kèm X-Vani-Car
 
     $page = ['X-Vani-Cart-View' => 'page'];
     $updated = $this->postJson("/gio-hang/{$line}", ['quantity' => 3], $page)->assertOk()->assertJsonPath('count', 4)->json('page_html');
-    expect($updated)->toContain('id="qty-'.$line.'" name="quantity" type="number" min="0" max="20" value="3"')->toContain('data-vani-cart-error');
+    expect($updated)->toContain('id="qty-'.$line.'" name="quantity" type="number" min="0" max="20" value="3"');
 
     // Bỏ chọn dòng thứ hai: tạm tính chỉ còn dòng đã chọn.
     $selected = $this->postJson('/gio-hang/chon', ['lines' => [$line]], $page)->assertOk()->assertJsonPath('cart.selected_count', 3)->json('page_html');

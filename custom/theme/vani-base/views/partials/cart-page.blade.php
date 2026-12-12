@@ -9,7 +9,6 @@
 @php
     $overlineClass = 'text-[0.6875rem] font-medium uppercase tracking-[0.14em]';
 @endphp
-<x-theme::alert type="error" as="p" class="mb-6" data-vani-cart-error hidden />
 @if ($cart === null || $cart['lines'] === [])
     <x-theme::empty-state :message="__('theme::cart.cart_empty')" :action-url="vani_route('storefront.home')" :action-label="__('theme::cart.continue_shopping')" class="py-20" />
     <x-vani::hook-slot name="vani.storefront.cart.empty" />

@@ -128,6 +128,7 @@ final class StorefrontFeaturePluginProvider extends PluginServiceProvider
         ]);
         $this->storefrontSettings(['title', 'limit', 'token']);
         $this->onSlot('vani.storefront.pdp.badges', fn (): null => null);
+        $this->storefrontToast('viewed', 'storefront::messages.voucher_applied', 'info', 5000);
     }
 }
 

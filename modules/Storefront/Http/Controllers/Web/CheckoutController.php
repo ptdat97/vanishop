@@ -90,11 +90,12 @@ final class CheckoutController
         if ($view === 'quote' && $request->input('action') === 'quote') {
             // Tính lại báo giá khi khách đổi địa chỉ/phương thức (gọi nhiều lần): chỉ đọc — giỏ, khuyến mãi, voucher tra một lần (§6b L94).
             // Mã đang gõ trong ô không được áp ở đây (chỉ "Áp dụng" mới áp).
-            return $this->readOnly->run(fn (): RedirectResponse|Response => $this->quoteView($request, $data, null));
+            return $this->readOnly->run(fn (): RedirectResponse|Response => $this->quoteView($request, $data));
         }
         if ($view === 'voucher' && ($request->input('action') === 'quote' || filled($data['voucher_remove'] ?? null))) {
             // "Áp dụng" / "Bỏ mã" trong popup mã khi có JS: đổi mã của giỏ như form thường rồi trả HTML rút gọn như báo giá
-            // (thay vùng tóm tắt, không tải lại trang). Mã bị từ chối → dòng nhắc `voucher_notice` trong vùng tóm tắt.
+            // (thay vùng tóm tắt, không tải lại trang). Mã bị từ chối → dòng nhắc `voucher_notice` trong vùng tóm tắt; đổi được
+            // mã → câu báo cho toast.
             if (! $this->cart->exists()) {
                 return redirect()->to(LocalizedUrls::route('storefront.checkout'))->withInput();
             }
@@ -112,13 +113,13 @@ final class CheckoutController
         // → đơn đặt không kèm mã đó. Mã **đã gắn** mà không còn dùng được → Checkout từ chối đặt (`checkout.voucher_rejected`).
         $key = $this->cart->key();
         if (filled($data['voucher_remove'] ?? null)) {
-            $this->changeVouchers($key, $data);
-
-            return redirect()->to(LocalizedUrls::route('storefront.checkout'))->withInput($request->except('voucher_code', 'voucher_remove'));
+            return redirect()->to(LocalizedUrls::route('storefront.checkout'))->withInput($request->except('voucher_code', 'voucher_remove'))
+                ->with('status', $this->changeVouchers($key, $data)['message']);
         }
-        $notice = $this->changeVouchers($key, $data);
+        $change = $this->changeVouchers($key, $data);
         if ($request->input('action') === 'quote') {
-            return redirect()->to(LocalizedUrls::route('storefront.checkout'))->withInput($request->except('voucher_code', 'voucher_replace'))->with('voucher_notice', $notice);
+            return redirect()->to(LocalizedUrls::route('storefront.checkout'))->withInput($request->except('voucher_code', 'voucher_replace'))
+                ->with(['voucher_notice' => $change['notice'], 'status' => $change['message']]);
         }
 
         try {
@@ -145,30 +146,37 @@ final class CheckoutController
 
     /**
      * Đổi mã của giỏ theo form: `voucher_remove` bỏ một mã; không thì thêm `voucher_code` (kèm `voucher_replace` — mã đang gắn
-     * khách chủ động đổi). Trả lời nhắc khi mã gõ vào không dùng được (không gắn), null nếu không có.
+     * khách chủ động đổi). `notice`: lời nhắc khi mã gõ vào không dùng được (không gắn); `message`: câu báo đã áp / đổi / bỏ mã
+     * (toast). Ô mã trống: cả hai null.
      *
      * @param  array<string, mixed>  $data
+     * @return array{notice: ?string, message: ?string}
      */
-    private function changeVouchers(CartKey $key, array $data): ?string
+    private function changeVouchers(CartKey $key, array $data): array
     {
         $removing = trim((string) ($data['voucher_remove'] ?? ''));
         if ($removing !== '') {
             $this->voucher->remove($key, $removing);
 
-            return null;
+            return ['notice' => null, 'message' => __('storefront::messages.voucher_code_removed', ['code' => $removing])];
         }
         $typed = trim((string) ($data['voucher_code'] ?? ''));
-        $replacing = trim((string) ($data['voucher_replace'] ?? ''));
+        if ($typed === '') {
+            return ['notice' => null, 'message' => null];
+        }
+        $replacing = trim((string) ($data['voucher_replace'] ?? '')) ?: null;
+        $notice = $this->voucher->add($key, $typed, $replacing);
 
-        return $typed === '' ? null : $this->voucher->add($key, $typed, $replacing === '' ? null : $replacing);
+        return ['notice' => $notice, 'message' => $notice === null ? CartVoucher::appliedMessage($typed, $replacing) : null];
     }
 
     /**
      * HTML rút gọn của checkout sau khi tính lại (partial `checkout-quote`): vùng tóm tắt, giao hàng, thanh toán, thanh đáy.
      *
      * @param  array<string, mixed>  $data
+     * @param  array{notice: ?string, message: ?string}  $voucherChange
      */
-    private function quoteView(CheckoutRequestForm $request, array $data, ?string $voucherNotice): RedirectResponse|Response
+    private function quoteView(CheckoutRequestForm $request, array $data, array $voucherChange = ['notice' => null, 'message' => null]): RedirectResponse|Response
     {
         if ($this->cart->current() === null) {
             return redirect()->to(LocalizedUrls::route('storefront.checkout'))->withInput();
@@ -178,12 +186,16 @@ final class CheckoutController
         $quote = $this->presenter->quote($checkoutQuote);
         $vouchers = $this->voucherBox($key, $checkoutQuote->totals, $quote['rejected_vouchers']);
         $quote['rejected_vouchers'] = [];
+        // Mã áp được cho giỏ nhưng báo giá hiện tại (địa chỉ, phương thức giao) không nhận: lý do hiện tại chỗ, không báo thành công.
+        $typed = trim((string) ($data['voucher_code'] ?? ''));
+        $applied = array_all($vouchers['codes'], fn (array $attached): bool => $attached['message'] === null || strcasecmp($attached['code'], $typed) !== 0);
 
         return response()->view('theme::partials.checkout-quote', [
             'quote' => $quote,
             'values' => Arr::dot($data),
             'vouchers' => $vouchers,
-            'voucherNotice' => $voucherNotice,
+            'voucherNotice' => $voucherChange['notice'],
+            'voucherMessage' => $applied ? $voucherChange['message'] : null,
         ])->header('Cache-Control', 'private, no-store');
     }
 

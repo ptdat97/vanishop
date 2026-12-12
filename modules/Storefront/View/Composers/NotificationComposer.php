@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Modules\Storefront\View\Composers;
 
 use Illuminate\Session\SessionManager;
+use Illuminate\Support\ViewErrorBag;
 use Illuminate\View\View;
 
 /**
  * `theme::partials.notification`: `$notifications` = `messages` truyền vào, hoặc flash phiên (`status` → thành công,
- * `error` → lỗi) khi `fromFlash` (mặc định) — trừ trang cache CDN (HTML giống nhau mọi khách; JS điền từ /_vani/phien).
+ * `error` → lỗi) và lỗi nghiệp vụ `business` của lần chuyển trang (vd. thanh toán thất bại) khi `fromFlash` (mặc định) — trừ trang cache CDN (HTML giống nhau mọi khách; JS điền từ /_vani/phien).
  * Mỗi mục có `id` riêng, `type`, `role`, `message`, `dismissible`.
  */
 final class NotificationComposer
@@ -27,6 +28,10 @@ final class NotificationComposer
                 if (is_string($message) && $message !== '') {
                     $items[] = ['type' => $type, 'message' => $message];
                 }
+            }
+            $errors = $this->session->get('errors');
+            if ($errors instanceof ViewErrorBag && ($message = $errors->getBag('default')->first('business')) !== '') {
+                $items[] = ['type' => 'error', 'message' => $message];
             }
         }
 

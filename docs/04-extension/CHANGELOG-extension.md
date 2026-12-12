@@ -6,6 +6,25 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.241 — 2026-12-12 · Extension API 1.104.0
+
+Theme vani-base: toast giữa màn hình, tối ưu chuyển động, giảm CSS. Plugin khai báo được toast. Thuộc tính `data-vani-motion*` không đổi.
+
+- **Mới — `PluginServiceProvider::storefrontToast(key, message, type, duration)`:** plugin khai báo toast bằng khoá dịch; JS của plugin phát sự kiện `vani:toast` với `{ id: '<plugin id>:<key>', params }`, theme hiện toast theo ngôn ngữ trang. Contract `Extension\Contracts\StorefrontToasts`, `$shell['toasts']` cho layout. Tham chiếu: `vani.wishlist`, `vani.coupon-code`. Theme con ghi đè `layouts/app.blade.php` phải in thêm `<script type="application/json" data-vani-toasts>`.
+- **Checkout báo toast khi áp, đổi, bỏ mã giảm giá**, cùng câu với trang giỏ. Mã bị từ chối vẫn nhắc tại chỗ. `theme::partials.checkout-summary` nhận thêm `$voucherMessage`.
+- **Toast là thành phần riêng** `<x-theme::toast>` + `js/toast.js`: nổi giữa màn hình, trên cả drawer / modal đang mở, mỗi lúc một thông báo. `window.vani.toast.show(message, type, duration)` và `dismiss()` giữ nguyên; thời gian mặc định 5 giây → 3 giây, lỗi / cảnh báo 6 giây; `0` = chỉ đóng bằng nút.
+- Toast ở lại trên cùng khi giỏ mini / popup mở hoặc đóng; chuyển tab thì tạm dừng đếm giờ; Esc khi đang focus trong toast chỉ đóng toast.
+- **Bảo mật:** `message` của toast là chữ thuần (`textContent`). Trước đây chèn thẳng vào HTML nên nội dung do khách nhập có thể chạy mã (XSS).
+- **Phá vỡ:** gỡ partial `theme::partials.toast` (tham số `toasts`, `position`, `class`) và lớp `vani-toast-container`, `vani-toast-top-*`, `vani-toast-bottom-*`. Theme con ghi đè `components/toast.blade.php`.
+- **Mọi thông báo kết quả dùng toast:** flash và lỗi `business` của trang, giỏ mini, trang giỏ, mã giảm giá; plugin `vani.wishlist` 1.7.0 (thêm / bỏ / lỗi), `vani.coupon-code` 0.1.18 (áp mã từ ví thành công), `vani.bundles` 1.5.7 (lỗi thêm combo). Lỗi ô nhập và trạng thái đơn giữ tại chỗ.
+- Sửa lỗi: lỗi `business` sau khi chuyển trang (vd. thanh toán thất bại, link xác minh email hết hạn) không hiện trên trang không cache CDN — `NotificationComposer` nay đọc cả lỗi này.
+- **Phá vỡ:** `theme::partials.notification` bỏ tham số `placeholders`, `templates`, thêm `toast`; gỡ `[data-vani-flash]`, `[data-vani-error-for="business"]` của layout và `[data-vani-cart-error]`.
+- **CSS 103 → 77 KB (chưa nén):** Tailwind chỉ quét view và JS của theme, `modules/Storefront`, view / `public/*.js` / `Infrastructure/*.php` của plugin. Class Tailwind viết ở chỗ khác không còn được sinh.
+- Sửa lỗi: khách bật "giảm chuyển động" thì toast không bao giờ đóng (chờ `animationend` của hiệu ứng đã tắt). Toast và thông báo nay gỡ khi mọi hiệu ứng xong, hoặc gỡ ngay nếu không có hiệu ứng.
+- Hiện dần khi cuộn tới: vị trí ban đầu lấy từ `IntersectionObserver`, không đo từng phần tử; phần tử ngoài màn hình ẩn ngay, không chạy transition thừa.
+- Khối `product_grid`, `brand_grid` và trang thương hiệu: `data-vani-motion` chuyển từ khung sang tiêu đề, vì khung và thẻ so le từng mờ chồng lên nhau. Theme con / plugin không đặt `data-vani-motion` trên phần tử chứa `data-vani-motion-stagger`.
+- Nền tối của drawer và modal mờ dần; `data-vani-motion-hover` chỉ phóng trên thiết bị có chuột; "giảm chuyển động" tắt cả transition, không chỉ animation.
+
 ## 0.5.240 — 2026-12-12 · Extension API 1.103.0
 
 Cấu hình kinh doanh và vận hành chỉ đặt ở Admin → Cài đặt; `.env` chỉ còn cấu hình hệ thống. Mặc định không đổi. Cửa hàng từng đặt các biến dưới đây khác mặc định phải nhập lại ở Admin **trước khi** nâng cấp:

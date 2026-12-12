@@ -107,6 +107,14 @@ final class CartVoucher
         return null;
     }
 
+    /** Câu báo đã áp mã (`add()` trả null): "Đã áp dụng mã…" hoặc "Đã đổi mã… sang…" khi có mã bị thay. */
+    public static function appliedMessage(string $code, ?string $replaced = null): string
+    {
+        return $replaced === null
+            ? __('storefront::messages.voucher_applied', ['code' => $code])
+            : __('storefront::messages.voucher_switched', ['code' => $code, 'from' => $replaced]);
+    }
+
     /** Bỏ một mã của giỏ (Blade). */
     public function remove(CartKey $cart, string $code): void
     {

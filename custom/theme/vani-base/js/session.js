@@ -115,7 +115,7 @@ export function createSession({ urls, cartPage, t }) {
      * Phần riêng của khách (storefront §5): không CDN thì layout nhúng sẵn `script[data-vani-session-state]`; trang cache CDN
      * lấy từ /_vani/phien (thêm flash + cart_change). Cùng một hàm áp dụng → hai chế độ hiển thị như nhau.
      */
-    function applySession(session, updateCartCount, dispatchCartChange) {
+    function applySession(session, updateCartCount, dispatchCartChange, notify) {
         if (!session) return;
         // Cho plugin (0.3.76): đọc `window.vaniSession` hoặc nghe `vani:session` — signed_in, csrf_token, cart…
         window.vaniSession = session;
@@ -130,11 +130,7 @@ export function createSession({ urls, cartPage, t }) {
         });
         // Luôn áp dụng (kể cả 0): trang khôi phục từ bộ nhớ trình duyệt có thể đang hiện số món cũ.
         updateCartCount(session.cart?.count ?? 0);
-        const status = document.querySelector('[data-vani-flash="status"]');
-        if (status && session.flash?.status) {
-            status.textContent = session.flash.status;
-            status.hidden = false;
-        }
+        if (session.flash?.status) notify(session.flash.status, 'success');
         current = session;
         const memberPrice = session.signed_in ? document.querySelector('[data-vani-member-price]') : null;
         const variants = memberPrice ? readVariantState(document.querySelector('[data-variant-form]'))?.variants : null;
@@ -143,10 +139,14 @@ export function createSession({ urls, cartPage, t }) {
             : [];
         fillCustomerPrices(document, memberPrice, variantIds);
         Object.entries(session.flash?.errors || {}).forEach(([field, message]) => {
-            const target = document.querySelector(`[data-vani-error-for="${field}"]`) || document.querySelector('[data-vani-error-for="business"]');
-            if (target && message) {
+            if (!message) return;
+            // Trang có chỗ báo lỗi của đúng trường thì hiện tại chỗ; không có thì toast.
+            const target = document.querySelector(`[data-vani-error-for="${field}"]`);
+            if (target) {
                 target.textContent = message;
                 target.hidden = false;
+            } else {
+                notify(message, 'error');
             }
         });
     }
@@ -199,9 +199,9 @@ export function createSession({ urls, cartPage, t }) {
             });
     }
 
-    function mount({ updateCartCount, dispatchCartChange }) {
+    function mount({ updateCartCount, dispatchCartChange, notify }) {
         document.addEventListener('vani:content-updated', (event) => fillCustomerPrices(event.detail?.element));
-        const apply = (session) => applySession(session, updateCartCount, dispatchCartChange);
+        const apply = (session) => applySession(session, updateCartCount, dispatchCartChange, notify);
         applyLoaded = apply;
         // Back/forward cache: trang hiện lại nguyên trạng cũ (số món, tài khoản) → lấy lại phiên; đăng nhập/đăng xuất ở nơi
         // khác thì tải lại trang (giá, nội dung theo khách đã điền không còn đúng).

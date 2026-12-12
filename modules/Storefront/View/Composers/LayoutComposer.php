@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Session\SessionManager;
 use Illuminate\Support\Facades\App;
 use Illuminate\View\View;
+use Modules\Extension\Contracts\StorefrontToasts;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Application\CustomerSessionState;
 use Modules\Storefront\Application\Menus\MenuPresenter;
@@ -39,6 +40,7 @@ final class LayoutComposer
         private readonly CustomerSessionState $sessionState,
         private readonly SessionManager $session,
         private readonly StoreShare $share,
+        private readonly StorefrontToasts $toasts,
     ) {}
 
     public function compose(View $view): void
@@ -103,6 +105,9 @@ final class LayoutComposer
             // Thay đổi giỏ của lần gửi trước → sự kiện `vani:cart-updated` (app.js). Trang có cache lấy qua /_vani/phien.
             'cart_change' => is_array($flash) ? $flash : null,
             'cart_changes' => $pageCache ? [] : $this->session->get(CartController::CHANGES_FLASH, []),
+            // Toast plugin khai báo (`storefrontToast()`), câu theo ngôn ngữ trang; `:name` còn nguyên để toast.js thay. Giống nhau
+            // với mọi khách nên nằm được trong trang cache CDN.
+            'toasts' => array_map(fn (array $toast): array => [...$toast, 'message' => (string) __($toast['message'])], $this->toasts->active()),
             // URL cho window.vani (app.js) theo ngôn ngữ trang; `987654321` = chỗ app.js thay bằng id dòng giỏ.
             'urls' => [
                 'cart' => LocalizedUrls::route('storefront.cart'),
