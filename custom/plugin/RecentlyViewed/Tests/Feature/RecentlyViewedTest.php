@@ -47,6 +47,12 @@ it('trang chủ không render block Đã xem từ cấu hình cũ', function () 
         ->assertDontSee('data-vani-recently-viewed-list', false);
 });
 
+it('giỏ trống vẫn hiện thanh Đã xem, mở nhiều lần không làm plugin bị ngắt', function () {
+    foreach (range(1, 6) as $visit) {
+        $this->get('/gio-hang')->assertOk()->assertSee('data-vani-recently-viewed-cart', false);
+    }
+});
+
 it('thanh Đã xem ở giỏ loại sản phẩm trong giỏ và tôn trọng cài đặt', function () {
     $this->post('/gio-hang', ['variant_id' => $this->s->id, 'quantity' => 1]);
 

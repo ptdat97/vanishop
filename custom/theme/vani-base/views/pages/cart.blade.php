@@ -10,5 +10,6 @@
     <div data-vani-cart-page aria-live="polite">
         @include('theme::partials.cart-page')
     </div>
-    <x-vani::hook-slot name="vani.storefront.cart.after" :args="[$cart]" />
+    {{-- Giỏ trống: $cart null → mảng rỗng (hợp đồng slot là array); null làm listener lỗi và plugin bị ngắt tạm. --}}
+    <x-vani::hook-slot name="vani.storefront.cart.after" :args="[$cart ?? []]" />
 @endsection
