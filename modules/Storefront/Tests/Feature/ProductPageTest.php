@@ -1,5 +1,6 @@
 <?php
 
+use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Storefront\View\ProductPage;
 use Modules\Storefront\View\VariantSelector;
 
@@ -33,7 +34,7 @@ it('metadata: meta_title/meta_description, thiếu thì dùng tên và đoạn �
 });
 
 it('gallery: ảnh phóng to chưa có metadata gốc dùng srcset; thiếu ảnh chung chỉ hiện khung ảnh thay thế', function () {
-    [$ratioW, $ratioH] = vani_product_ratio();
+    [$ratioW, $ratioH] = app(MediaUrls::class)->productRatio() ?? [3, 4];
     $gallery = app(ProductPage::class)->for(($this->product)())['gallery'];
 
     expect($gallery['slides'][0]['zoom'])->toBe(['url' => '/anh/1-1200.jpg', 'width' => 1200, 'height' => (int) round(1200 * $ratioH / $ratioW)])

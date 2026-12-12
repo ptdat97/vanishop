@@ -15,6 +15,7 @@ use Modules\Ordering\Contracts\Data\PlacedOrder;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\MoneyFormatter;
+use Modules\Storefront\Contracts\CurrentCart;
 use Plugin\Loyalty\Domain\Points;
 use Plugin\Loyalty\LoyaltyServiceProvider;
 
@@ -35,6 +36,7 @@ final class CheckoutPoints
         private readonly LoyaltySettings $settings,
         private readonly OrderReader $orders,
         private readonly MoneyFormatter $money,
+        private readonly CurrentCart $shopper,
     ) {}
 
     /**
@@ -85,7 +87,7 @@ final class CheckoutPoints
     public function totals(TotalsContext $context): TotalsContext
     {
         $requested = (int) ($context->attributes[self::ATTRIBUTE] ?? 0);
-        $signedIn = vani_customer()?->id;
+        $signedIn = $this->shopper->customerId();
         if ($requested <= 0 || $signedIn === null || $signedIn !== $context->customerId) {
             return $context;
         }
@@ -116,7 +118,7 @@ final class CheckoutPoints
     public function validate(CheckoutRequest $request, Totals $totals): array
     {
         $redemption = $this->redemption($totals);
-        $customerId = vani_customer()?->id;
+        $customerId = $this->shopper->customerId();
         if ($redemption === null || $customerId === null) {
             return [];
         }

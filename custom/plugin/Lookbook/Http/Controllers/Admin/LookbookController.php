@@ -15,6 +15,7 @@ use Inertia\Response;
 use Modules\Catalog\Contracts\CatalogLookup;
 use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Shared\Contracts\RichText;
+use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\Lookbook\Infrastructure\LookbookPresenter;
 use Plugin\Lookbook\Infrastructure\Lookbooks;
@@ -135,7 +136,7 @@ final class LookbookController
                     ], $image->product_ids ?? []),
                 ])->all(),
                 'category_id' => $lookbook->category_id, 'position' => $lookbook->position, 'active' => $lookbook->active, 'lock_version' => $lookbook->lock_version,
-                'public_url' => $lookbook->active ? vani_route('storefront.p.vani-lookbook.show', $lookbook->slug) : null,
+                'public_url' => $lookbook->active ? LocalizedUrls::route('storefront.p.vani-lookbook.show', $lookbook->slug) : null,
             ],
             'categories' => array_map(fn (array $category): array => ['value' => $category['id'], 'label' => $category['name'].($category['visible'] ? '' : __('vani-lookbook::texts.lookbook_controller.hidden'))], $this->catalog->search('category', '', $locale, 200)),
             'urls' => [

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Cache;
 use Modules\Inventory\Contracts\AvailabilityReader;
 use Modules\Inventory\Contracts\LowStockThresholds;
 use Modules\Ordering\Contracts\OrderStatistics;
+use Modules\Tenancy\Contracts\Settings;
 use Plugin\ScarcitySignals\ScarcitySignalsServiceProvider;
 
 /**
@@ -27,6 +28,7 @@ final class Signals
         private readonly AvailabilityReader $availability,
         private readonly OrderStatistics $statistics,
         private readonly LowStockThresholds $thresholds,
+        private readonly Settings $settings,
     ) {}
 
     /**
@@ -139,7 +141,7 @@ final class Signals
 
     public function setting(string $key, mixed $default = null): mixed
     {
-        return vani_setting(ScarcitySignalsServiceProvider::ID, $key, $default);
+        return $this->settings->get(ScarcitySignalsServiceProvider::ID, $key, $default);
     }
 
     /**

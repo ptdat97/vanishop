@@ -24,6 +24,7 @@ use Modules\Extension\Application\Storefront\StorefrontPrefixes;
 use Modules\Extension\Contracts\AccountPages;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Extension\Contracts\Extensions;
+use Modules\Extension\Contracts\PluginDirectory;
 use Modules\Extension\Contracts\PluginViews;
 use Modules\Extension\Contracts\SettingPermissions;
 use Modules\Extension\Contracts\StorefrontToasts;
@@ -58,6 +59,15 @@ abstract class PluginServiceProvider extends ServiceProvider
         $directory = dirname((string) (new ReflectionClass(static::class))->getFileName());
 
         return $directory.($path !== '' ? '/'.$path : '');
+    }
+
+    /**
+     * URL tài nguyên tĩnh đã publish của plugin này (manifest `assets`, tên file có hash). Chuỗi rỗng khi file không có
+     * hoặc chưa publish. Ngoài provider: inject `Extension\Contracts\PluginDirectory`.
+     */
+    protected function asset(string $path): string
+    {
+        return $this->app->make(PluginDirectory::class)->asset($this->pluginId(), $path) ?? '';
     }
 
     protected function onFilter(string $hook, callable $callback, int $priority = HookManager::DEFAULT_PRIORITY): void
@@ -374,7 +384,7 @@ abstract class PluginServiceProvider extends ServiceProvider
      * khác (ném lỗi lúc boot). Gọi nhiều lần với prefix khác nhau được; tên route vẫn là storefront.p.{slug}.…
      *
      * Theo ngôn ngữ (0.3.59, ADR-038): mảng `['vi' => 'tin-tuc', 'en' => 'news']` đăng ký thêm /en/news/… (tên
-     * storefront.en.p.{slug}.…). Chỉ khai báo chuỗi → trang chỉ có bản ngôn ngữ mặc định; `vani_route()` trả URL đó.
+     * storefront.en.p.{slug}.…). Chỉ khai báo chuỗi → trang chỉ có bản ngôn ngữ mặc định; `LocalizedUrls::route()` trả URL đó.
      *
      * @param  string|array<string, string>|null  $prefix
      * @param  bool  $cacheable  trang công khai (chỉ GET, không phụ thuộc khách) → chạy không phiên, CDN cache được

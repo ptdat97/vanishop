@@ -4,11 +4,11 @@
         "vi": "Theo dõi quảng cáo (Meta, GA4, GTM)",
         "en": "Ad tracking (Meta, GA4, GTM)"
     },
-    "version": "1.2.1",
+    "version": "1.2.2",
     "kind": "feature",
     "provider": "Plugin\\TrackingPixels\\TrackingPixelsServiceProvider",
     "requires": {
-        "extension_api": "^1.37",
+        "extension_api": "^1.106",
         "plugins": {}
     },
     "conflicts": [],

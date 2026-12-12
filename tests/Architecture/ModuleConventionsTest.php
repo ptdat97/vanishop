@@ -21,7 +21,7 @@ const ADMIN_ACTIONS_WITHOUT_PERMISSION = [
 ];
 
 it('mọi file class của module khai báo strict_types', function () {
-    // File route, hooks.php, helpers.php là file khai báo (không class) — theo quy ước hiện có, không bắt buộc.
+    // File route, hooks.php là file khai báo (không class) — theo quy ước hiện có, không bắt buộc.
     $missing = array_keys(array_filter(
         conventionSources(base_path('modules')),
         fn (string $source): bool => preg_match(DECLARES_TYPE, $source) === 1 && ! str_contains($source, 'declare(strict_types=1);'),

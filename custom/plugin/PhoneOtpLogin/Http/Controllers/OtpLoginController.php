@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Modules\Customer\Contracts\PhoneOtpLogin;
 use Modules\Shared\Domain\BusinessRuleViolation;
+use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Contracts\CustomerSignIn;
 
 /**
@@ -52,6 +53,6 @@ final class OtpLoginController
 
     private function back(): RedirectResponse
     {
-        return redirect()->to(vani_route('storefront.account.login'));
+        return redirect()->to(LocalizedUrls::route('storefront.account.login'));
     }
 }

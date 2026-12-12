@@ -278,8 +278,8 @@ it('video: tải lên MP4/WebM (giới hạn dung lượng riêng), đọc khung
     expect($mp4)->toMatchArray(['kind' => 'video', 'mime_type' => 'video/mp4', 'width' => 1920, 'height' => 1080, 'thumb_url' => null])
         ->and($doc)->toMatchArray(['kind' => 'video', 'mime_type' => 'video/webm', 'width' => null, 'thumb_url' => null])
         ->and($photo['kind'])->toBe('image')
-        ->and(vani_media($mp4['id']))->toBe($mp4['url'])
-        ->and(vani_image($mp4['id'], 400))->toBe($mp4['url']);
+        ->and(app(MediaUrls::class)->url($mp4['id']))->toBe($mp4['url'])
+        ->and(app(MediaUrls::class)->image($mp4['id'], 400))->toBe($mp4['url']);
 
     $this->getJson("{$this->base}/browse?kind=video&sort=original_name&order=asc")->assertOk()->assertJsonPath('items.*.name', ['doc.webm', 'hero.mp4'])
         ->assertJsonPath('limits.video_kb', 100 * 1024);

@@ -43,7 +43,7 @@ final class ReturnRecords
         $attachments = ReturnAttachment::query()->where('return_request_id', $return->id)->orderBy('id')->get();
         $exchangeVariants = $return->resolution === 'exchange' ? $this->variants->find($return->lines()->pluck('exchange_variant_id')->filter()->unique()->values()->all()) : [];
 
-        return vani_filter('vani.service.returns.view', new ReturnView(
+        return Hook::filter('vani.service.returns.view', new ReturnView(
             id: $return->id,
             publicId: $return->public_id,
             number: $return->number,

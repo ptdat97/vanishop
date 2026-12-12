@@ -8,12 +8,12 @@
         "vi": "Khối trang chủ: banner chính, đoạn văn bản, bán chạy, video hero, trình chiếu, lưới banner, sản phẩm theo tab, biểu tượng + chữ, nội dung Markdown.",
         "en": "Home page blocks: hero banner, text, bestsellers, video hero, slideshow, banner grid, product tabs, icon features and Markdown content."
     },
-    "version": "1.10.1",
+    "version": "1.10.2",
     "kind": "feature",
     "bundled": true,
     "provider": "Plugin\\StorefrontExtras\\StorefrontExtrasServiceProvider",
     "requires": {
-        "extension_api": "^1.80",
+        "extension_api": "^1.106",
         "plugins": {}
     },
     "conflicts": [],

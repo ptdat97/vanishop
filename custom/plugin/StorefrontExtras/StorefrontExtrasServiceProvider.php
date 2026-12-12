@@ -44,6 +44,6 @@ final class StorefrontExtrasServiceProvider extends PluginServiceProvider
         }
         $this->storefrontViews($this->pluginPath('Resources/views'), 'vani-storefront-extras');
 
-        $this->onSlot('vani.storefront.layout.body_end', fn (): SlotView => new SlotView('vani-storefront-extras::script', ['src' => vani_asset(self::ID, 'extras.js')]));
+        $this->onSlot('vani.storefront.layout.body_end', fn (): SlotView => new SlotView('vani-storefront-extras::script', ['src' => $this->asset('extras.js')]));
     }
 }

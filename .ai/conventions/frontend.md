@@ -32,5 +32,5 @@ Hai giao diện, hai bộ luật. Skill Boost dùng kèm: `inertia-vue-developme
 - Storefront **API-first** (R37/ADR-044): endpoint `/api/storefront/v1` có trước hoặc cùng lúc với trang Blade, dùng chung FormRequest và service ([storefront](../../docs/14-storefront/storefront.md), [api](../../docs/06-api/api.md)).
 - View không truy vấn DB; view của plugin chỉ in dữ liệu (không gọi lớp Core, không `@php`, không đọc request/session) — `StorefrontTest`.
 - Gọi mạng từ JS qua `window.vani.request(...)` (CSRF, locale, hết phiên 419); không `fetch` trực tiếp, không axios.
-- URL bằng `vani_route()` (theme/plugin); slot đã khai báo là public API — theme phải render.
+- URL bằng `LocalizedUrls::route()` (view theme: `@use(...)` đầu file; view plugin: nhận URL từ provider/controller); slot đã khai báo là public API — theme phải render.
 - Chữ: `__('<ns>::<nhóm>.<khoá>')`; theme có `lang/` riêng.

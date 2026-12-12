@@ -7,7 +7,7 @@ namespace Modules\Catalog\Contracts;
 use Modules\Shared\Contracts\PluginApi;
 
 /**
- * Service contract (0.3.69, ADR-037 — `vani_image()`): URL ảnh của Thư viện ảnh theo id, chọn bản thu nhỏ rộng ≥ $width
+ * Service contract (0.3.69): URL ảnh của Thư viện ảnh theo id, chọn bản thu nhỏ rộng ≥ $width
  * (không có thì ảnh gốc). Lưu id, tra URL lúc hiển thị — URL bản thu nhỏ đổi khi đổi định dạng/disk/kích thước.
  *
  * 0.5.144: "ảnh gốc" là bản đã xử lý trong cache (thu vừa khung `vanishop.media.cache.original`, mặc định 4160 × 6240,

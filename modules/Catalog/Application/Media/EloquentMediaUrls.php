@@ -86,7 +86,7 @@ final class EloquentMediaUrls implements MediaUrls
      */
     private function load(array $ids): array
     {
-        // Ghi nhớ trong request, dùng chung với MediaDirectory: một trang gọi vani_image() nhiều lần cho cùng ảnh.
+        // Ghi nhớ trong request, dùng chung với MediaDirectory: một trang tra cùng ảnh nhiều lần.
         return $this->models->get($ids);
     }
 

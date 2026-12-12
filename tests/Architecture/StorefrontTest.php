@@ -22,7 +22,7 @@ it('view của theme không truy vấn DB', function () {
     expect($offenders)->toBe([]);
 });
 
-it('plugin và theme không dựng URL file gốc trên disk media: ảnh lấy qua MediaUrls/MediaDirectory/vani_* (bản đã xử lý)', function () {
+it('plugin và theme không dựng URL file gốc trên disk media: ảnh lấy qua MediaUrls/MediaDirectory (bản đã xử lý)', function () {
     $root = (string) realpath(__DIR__.'/../../custom');
     $offenders = [];
     foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)) as $file) {

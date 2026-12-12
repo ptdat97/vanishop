@@ -7,6 +7,7 @@ namespace Plugin\Cms\Infrastructure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
 use Modules\Shared\Contracts\PageCacheTags;
+use Modules\Shared\Support\LocalizedUrls;
 use Plugin\Cms\CmsServiceProvider;
 use Plugin\Cms\Persistence\Page;
 
@@ -42,7 +43,7 @@ final class Navigation
             ];
         }, ['seconds' => 30]);
 
-        $url = fn (array $link): array => ['label' => $link['label'], 'url' => vani_route('storefront.p.vani-cms.page', $link['slug'])];
+        $url = fn (array $link): array => ['label' => $link['label'], 'url' => LocalizedUrls::route('storefront.p.vani-cms.page', $link['slug'])];
         $header = array_map($url, $data['header']);
 
         return $this->links = ['header' => $header, 'footer' => array_map($url, $data['footer'])];

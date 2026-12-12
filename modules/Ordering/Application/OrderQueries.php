@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Contracts\Data\VariantOptionsText;
+use Modules\Extension\Facades\Hook;
 use Modules\Ordering\Contracts\Data\OrderDetail;
 use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Ordering\Domain\OrderPolicy;
@@ -226,7 +227,7 @@ final class OrderQueries
             $address = ['province_name' => $address['province_name'] ?? '', 'ward_name' => $address['ward_name'] ?? '', 'street_line' => '***'];
         }
 
-        return vani_filter('vani.service.ordering.order_detail', new OrderDetail(
+        return Hook::filter('vani.service.ordering.order_detail', new OrderDetail(
             id: $order->id,
             publicId: $order->public_id,
             number: $order->number,

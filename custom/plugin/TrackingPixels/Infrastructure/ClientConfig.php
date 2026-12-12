@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\TrackingPixels\Infrastructure;
 
+use Modules\Extension\Contracts\PluginDirectory;
 use Modules\Shared\Domain\Money\Currency;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\TrackingPixels\TrackingPixelsServiceProvider;
@@ -14,7 +15,10 @@ use Plugin\TrackingPixels\TrackingPixelsServiceProvider;
  */
 final class ClientConfig
 {
-    public function __construct(private readonly TrackingSettings $tracking) {}
+    public function __construct(
+        private readonly TrackingSettings $tracking,
+        private readonly PluginDirectory $plugins,
+    ) {}
 
     /**
      * @return array{meta: string|null, ga4: string|null, gtm: string|null, consent: string, consent_expression: string|null, cookie: string, currency_exponent: int, debug: bool}|null null khi chưa cấu hình mã nào
@@ -40,7 +44,7 @@ final class ClientConfig
 
     public function scriptUrl(): string
     {
-        return vani_asset(TrackingPixelsServiceProvider::ID, 'tracking.js');
+        return $this->plugins->asset(TrackingPixelsServiceProvider::ID, 'tracking.js') ?? '';
     }
 
     /** Chữ thanh đồng ý cookie theo ngôn ngữ hiện tại (cài đặt → ngôn ngữ mặc định → câu mặc định của plugin). */

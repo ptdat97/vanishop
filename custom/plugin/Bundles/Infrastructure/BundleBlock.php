@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Plugin\Bundles\Infrastructure;
 
 use Modules\Extension\Contracts\Data\FieldDefinition;
+use Modules\Extension\Contracts\PluginDirectory;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Storefront\Contracts\PrefetchesProductCards;
 use Modules\Storefront\Contracts\StorefrontBlock;
+use Plugin\Bundles\BundlesServiceProvider;
 use Plugin\Bundles\Persistence\Bundle;
 
 /** Block "Combo sản phẩm" cho Builder Engine (trang chủ, bộ sưu tập, slot): hiện một combo đã chọn. */
@@ -17,7 +19,10 @@ final class BundleBlock implements PrefetchesProductCards, StorefrontBlock
 
     private const int MAX_CHOICES = 200;
 
-    public function __construct(private readonly BundlePresenter $presenter) {}
+    public function __construct(
+        private readonly BundlePresenter $presenter,
+        private readonly PluginDirectory $plugins,
+    ) {}
 
     public function type(): string
     {
@@ -50,7 +55,7 @@ final class BundleBlock implements PrefetchesProductCards, StorefrontBlock
         return [
             'title' => (string) ($config['title'] ?? ''),
             'bundle' => is_numeric($config['bundle'] ?? null) ? $this->presenter->find((int) $config['bundle'], $locale) : null,
-            'scriptSrc' => vani_asset('vani.bundles', 'bundles.js'),
+            'scriptSrc' => $this->plugins->asset(BundlesServiceProvider::ID, 'bundles.js') ?? '',
         ];
     }
 

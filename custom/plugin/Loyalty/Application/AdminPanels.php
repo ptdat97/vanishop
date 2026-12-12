@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Plugin\Loyalty\Application;
 
 use Illuminate\Support\Facades\Gate;
+use Modules\Identity\Contracts\CurrentStaff;
 use Modules\Ordering\Contracts\Data\OrderDetail;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Domain\RuleViolation;
@@ -22,6 +23,7 @@ final class AdminPanels
         private readonly Ledger $ledger,
         private readonly Tiers $tiers,
         private readonly MoneyFormatter $money,
+        private readonly CurrentStaff $staff,
     ) {}
 
     /**
@@ -61,8 +63,7 @@ final class AdminPanels
             throw RuleViolation::of('loyalty.invalid_adjustment', __('vani-loyalty::texts.errors.adjust_invalid'));
         }
         $points = (int) $raw;
-        $staff = vani_staff();
-        $this->ledger->adjust($customerId, $points, $values['reason'] ?? '', 'staff:'.($staff->id ?? 0));
+        $this->ledger->adjust($customerId, $points, $values['reason'] ?? '', 'staff:'.($this->staff->id() ?? 0));
 
         return __($points > 0 ? 'vani-loyalty::texts.panel.added' : 'vani-loyalty::texts.panel.deducted', ['points' => self::points(abs($points))]);
     }

@@ -70,5 +70,5 @@ it('cửa hàng một ngôn ngữ (cấu hình mặc định): không hreflang, 
 
     expect($this->get($this->vi)->assertOk()->getContent())->not->toContain('hreflang=')
         ->and($this->get('/')->assertOk()->getContent())->not->toContain('hreflang=');
-    expect($this->get('/sitemap.xml')->assertOk()->getContent())->toContain('<loc>'.$this->vi.'</loc>')->not->toContain('/en');
+    expect($this->get('/sitemap.xml')->assertOk()->getContent())->toContain('<loc>'.$this->vi.'</loc>')->not->toMatch('#/en[/<"]#'); // slug ngẫu nhiên có thể bắt đầu bằng "en"
 });

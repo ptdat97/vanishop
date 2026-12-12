@@ -8,13 +8,14 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
+use Modules\Extension\Contracts\PluginDirectory;
 use Plugin\PricingCampaign\Infrastructure\CampaignPresenter;
 use Plugin\PricingCampaign\PricingCampaignServiceProvider;
 
 /** Trang Ưu đãi (`/uu-dai`, `/en/deals`) và Storefront API của chiến dịch giá. */
 final class CampaignPageController
 {
-    public function __invoke(Request $request, CampaignPresenter $presenter): View
+    public function __invoke(Request $request, CampaignPresenter $presenter, PluginDirectory $plugins): View
     {
         $status = $this->status($request);
         $sort = $this->sort($request);
@@ -28,7 +29,7 @@ final class CampaignPageController
                 'running' => $request->fullUrlWithQuery(['status' => 'running']),
                 'upcoming' => $request->fullUrlWithQuery(['status' => 'upcoming']),
             ],
-            'scriptSrc' => vani_asset(PricingCampaignServiceProvider::ID, 'campaigns.js'),
+            'scriptSrc' => $plugins->asset(PricingCampaignServiceProvider::ID, 'campaigns.js') ?? '',
         ]);
     }
 

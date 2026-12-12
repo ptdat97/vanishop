@@ -57,7 +57,7 @@
 | Tra extension point / hook public | [extension-point-catalog](04-extension/extension-point-catalog.md), `php artisan vani:plugin:hooks` |
 | So với hệ tham chiếu VaniCommerce: học gì, giữ gì | [reference-comparison](02-architecture/reference-comparison.md) (đọc lưu ý clean-room trước) |
 | Chuyển một plugin từ `VaniCommerce/plugins/` sang | [vanicommerce-plugin-migration](05-plugin/vanicommerce-plugin-migration.md) (đặc tả → viết lại) |
-| Bổ sung tính năng còn thiếu so với hệ tham chiếu v3, theo từng module; helper `vani_*` | [reference-parity-refactor](20-roadmap/reference-parity-refactor.md) (đặc tả + kế hoạch R0–R4) |
+| Bổ sung tính năng còn thiếu so với hệ tham chiếu v3, theo từng module | [reference-parity-refactor](20-roadmap/reference-parity-refactor.md) (đặc tả + kế hoạch R0–R4) |
 | Đổi Style → Product, read model listing/facet, chuẩn bị DB cho quy mô lớn | [db-refactor](20-roadmap/db-refactor.md) (kế hoạch G0–G3) |
 | Tách capability khỏi Core sang plugin, plugin nghiệp vụ kế tiếp | [core-plugin-extraction](20-roadmap/core-plugin-extraction.md) |
 | Đưa cửa hàng SME vào vận hành khi chưa dùng kết nối ngoài: plugin bật/tắt, giai đoạn, điều kiện mở bán | [go-live-sme](20-roadmap/go-live-sme.md) |

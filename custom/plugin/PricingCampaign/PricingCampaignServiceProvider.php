@@ -80,7 +80,7 @@ final class PricingCampaignServiceProvider extends PluginServiceProvider
             $deal = $offer($product, true);
 
             return $deal === null ? null : new SlotView('vani-pricing-campaign::pdp', [
-                'offer' => $deal, 'productId' => (int) $product['id'], 'scriptSrc' => vani_asset(self::ID, 'campaigns.js'),
+                'offer' => $deal, 'productId' => (int) $product['id'], 'scriptSrc' => $this->asset('campaigns.js'),
                 'liveUrl' => route('api.storefront.x.vani-pricing-campaign.product', ['product' => (int) $product['id'], 'campaign_id' => $deal['campaign_id']]),
             ]);
         });

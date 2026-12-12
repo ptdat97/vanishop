@@ -8,11 +8,15 @@ use Modules\Extension\Contracts\DashboardWidget;
 use Modules\Extension\Contracts\Data\Metric;
 use Modules\Extension\Contracts\Data\ReportPeriod;
 use Modules\Ordering\Contracts\OrderStatistics;
+use Modules\Shared\Support\MoneyFormatter;
 use Plugin\Reports\ReportsServiceProvider;
 
 final class Revenue30DaysWidget implements DashboardWidget
 {
-    public function __construct(private readonly OrderStatistics $statistics) {}
+    public function __construct(
+        private readonly OrderStatistics $statistics,
+        private readonly MoneyFormatter $money,
+    ) {}
 
     public function key(): string
     {
@@ -44,6 +48,6 @@ final class Revenue30DaysWidget implements DashboardWidget
         $period = ReportPeriod::fromPreset('30d');
         $totals = $this->statistics->totals($period->from, $period->to);
 
-        return new Metric($this->label(), $totals->revenue, 'money_compact', sprintf(__('vani-reports::texts.revenue30_days_widget.s_orders_avg_s_order'), number_format($totals->ordersCount, 0, ',', '.'), vani_money($totals->averageOrderValue())));
+        return new Metric($this->label(), $totals->revenue, 'money_compact', sprintf(__('vani-reports::texts.revenue30_days_widget.s_orders_avg_s_order'), number_format($totals->ordersCount, 0, ',', '.'), $this->money->formatAmount($totals->averageOrderValue(), (string) config('vanishop.currency'))));
     }
 }

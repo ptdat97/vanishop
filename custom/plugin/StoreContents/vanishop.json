@@ -8,11 +8,11 @@
         "vi": "Nội dung bán hàng ngoài mô tả catalog: thanh thông báo đầu trang, hộp ưu đãi và điểm nổi bật ở trang sản phẩm, banner đầu trang tất cả danh mục, danh mục, thương hiệu và bộ sưu tập.",
         "en": "Selling content beyond catalog descriptions: announcement bar, offer box and highlights on product pages, banners at the top of the all-categories, category, brand and collection pages."
     },
-    "version": "1.2.0",
+    "version": "1.2.1",
     "kind": "content",
     "provider": "Plugin\\StoreContents\\StoreContentsServiceProvider",
     "requires": {
-        "extension_api": "^1.89",
+        "extension_api": "^1.106",
         "plugins": {}
     },
     "conflicts": [],

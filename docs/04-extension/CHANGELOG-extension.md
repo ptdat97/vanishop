@@ -6,6 +6,27 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.244 — 2026-12-12 · Extension API 1.106.0
+
+Gỡ toàn bộ hàm toàn cục `vani_*` ([ADR-037](../19-adr/ADR-037-vani-helpers.md)). HTML, URL, tiền và Storefront API không đổi.
+
+| Phá vỡ: đã gỡ | Dùng thay |
+|---|---|
+| `vani_route()` | `Shared\Support\LocalizedUrls::route()`; view theme khai `@use('Modules\Shared\Support\LocalizedUrls')` ở đầu file, view plugin nhận URL từ provider/controller |
+| `vani_setting()` | `Tenancy\Contracts\Settings::get()` |
+| `vani_money()` | `Shared\Support\MoneyFormatter` |
+| `vani_asset()` | `$this->asset('a.js')` trong provider; nơi khác `Extension\Contracts\PluginDirectory::asset()` (trả `null` khi không có file) |
+| `vani_customer()` | `Storefront\Contracts\CurrentCart::customerId()` |
+| `vani_staff()` | `Identity\Contracts\CurrentStaff::id()` |
+| `vani_image()`, `vani_media()`, `vani_srcset()`, `vani_product_ratio()` | `Catalog\Contracts\MediaUrls::image()`, `url()`, `srcset()`, `productRatio()` (trả `null` thay chuỗi rỗng) |
+| `vani_phone()` | Trang tài khoản nhận sẵn `$phone`; danh sách địa chỉ có `phone_display` |
+| `vani_filter()` | Facade `Extension\Facades\Hook::filter()` |
+| `vani_link()` | Không có: menu nhận URL tính sẵn |
+
+- **Mới cho plugin:** `PluginServiceProvider::asset()`, `Identity\Contracts\CurrentStaff`; mở `Extension\Contracts\PluginDirectory` và `PluginInfo`.
+- **Plugin đã cập nhật** (tăng patch): `vani.bundles`, `vani.cms`, `vani.coupon-code`, `vani.lookbook`, `vani.loyalty`, `vani.phone-otp-login`, `vani.preorder`, `vani.pricing-campaign`, `vani.recently-viewed`, `vani.reports`, `vani.scarcity-signals`, `vani.store-contents`, `vani.storefront-extras`, `vani.tracking-pixels`, `vani.wishlist`.
+- **Theme con** ghi đè view của `vani-base` phải đổi `vani_route()`, `vani_phone()` như bảng trên.
+
 ## 0.5.243 — 2026-12-12 · Extension API 1.105.0
 
 Gỡ 7 helper không plugin hay theme nào trong repo dùng, để mỗi việc còn một cách làm ([ADR-031](../19-adr/ADR-031-short-hook-syntax-auto-points.md), [ADR-037](../19-adr/ADR-037-vani-helpers.md)).

@@ -41,7 +41,7 @@ Xác thực API: Bearer (app) hoặc phiên web cùng nguồn — wishlist.js g�
 
 ## 5. Extension point dùng và phần Core bổ sung (bước 3)
 
-Đủ sẵn: slot thẻ sản phẩm/PDP/header/body_end, `storefrontPages`, `storefrontRoutes`, `accountPage`, `ProductCards`, `VariantDirectory`, `Notifier` + `NotificationCatalog`, events giá/tồn/khách, `assets` + `vani_asset`.
+Đủ sẵn: slot thẻ sản phẩm/PDP/header/body_end, `storefrontPages`, `storefrontRoutes`, `accountPage`, `ProductCards`, `VariantDirectory`, `Notifier` + `NotificationCatalog`, events giá/tồn/khách, `assets` + `PluginServiceProvider::asset()`.
 
 Thiếu — thêm vào Core 0.3.76:
 - **`accountRoutes($file, ['vi' => 'yeu-thich', 'en' => 'wishlist'])`**: trang plugin dưới đường dẫn tài khoản theo ngôn ngữ (`/tai-khoan/…`, `/en/account/…`), bắt buộc đăng nhập; đoạn đường dẫn không trùng trang tài khoản của Core hay plugin khác.

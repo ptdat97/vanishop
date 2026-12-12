@@ -26,6 +26,7 @@ use Modules\Catalog\Persistence\Models\OptionValue;
 use Modules\Catalog\Persistence\Models\Product;
 use Modules\Catalog\Persistence\Models\ProductCollection;
 use Modules\Catalog\Persistence\Models\SlugRedirect;
+use Modules\Extension\Facades\Hook;
 use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\StoreLocale;
@@ -48,7 +49,7 @@ final class StorefrontCatalog implements CatalogReader
     {
         $this->pageTags->add(PageCacheTags::CATALOG_TAXONOMY);
 
-        return vani_filter('vani.service.catalog.category_tree', $this->present($this->categories->tree(activeOnly: true, locale: $locale)), $locale);
+        return Hook::filter('vani.service.catalog.category_tree', $this->present($this->categories->tree(activeOnly: true, locale: $locale)), $locale);
     }
 
     public function category(string $slug, string $locale): ?array
@@ -75,7 +76,7 @@ final class StorefrontCatalog implements CatalogReader
             'price' => $result['facets']['price'] ?? null,
         ];
 
-        return vani_filter('vani.service.catalog.search', [
+        return Hook::filter('vani.service.catalog.search', [
             'items' => $result['items'],
             'total' => $result['total'],
             'page' => $query->page,
@@ -105,7 +106,7 @@ final class StorefrontCatalog implements CatalogReader
         $walk($this->categoryTree($locale));
         $brands = array_slice(array_filter($this->brands(), fn (array $brand): bool => str_contains(self::fold($brand['name']), $needle)), 0, 3);
 
-        return vani_filter('vani.service.catalog.suggestions', [
+        return Hook::filter('vani.service.catalog.suggestions', [
             'products' => array_map(fn (array $item): array => ['id' => (int) $item['id'], 'slug' => (string) $item['slug'], 'name' => $item['name'], 'image_url' => $item['image_url']], $found['items']),
             'categories' => $categories,
             'brands' => array_map(fn (array $brand): array => ['slug' => $brand['slug'], 'name' => $brand['name'], 'logo_url' => $brand['logo_url']], $brands),
@@ -116,7 +117,7 @@ final class StorefrontCatalog implements CatalogReader
     {
         $this->pageTags->add(PageCacheTags::CATALOG_TAXONOMY);
 
-        return vani_filter('vani.service.catalog.brands', Brand::query()->where('status', Brand::ACTIVE)->orderBy('position')->orderBy('name')->get()
+        return Hook::filter('vani.service.catalog.brands', Brand::query()->where('status', Brand::ACTIVE)->orderBy('position')->orderBy('name')->get()
             ->map(fn (Brand $brand): array => $this->brandView($brand))->all());
     }
 
@@ -125,7 +126,7 @@ final class StorefrontCatalog implements CatalogReader
         $brand = Brand::query()->where('slug', $slug)->where('status', Brand::ACTIVE)->first();
         $this->pageTags->add(PageCacheTags::CATALOG_TAXONOMY, ...($brand === null ? [] : ['brand:'.$brand->id]));
 
-        return $brand === null ? null : vani_filter('vani.service.catalog.brand', [...$this->brandView($brand), 'meta_title' => $brand->meta_title, 'meta_description' => $brand->meta_description], $slug);
+        return $brand === null ? null : Hook::filter('vani.service.catalog.brand', [...$this->brandView($brand), 'meta_title' => $brand->meta_title, 'meta_description' => $brand->meta_description], $slug);
     }
 
     public function productIds(ProductFilters $filters, string $locale): array
@@ -138,7 +139,7 @@ final class StorefrontCatalog implements CatalogReader
         $this->pageTags->add(PageCacheTags::CATALOG_TAXONOMY);
         $this->pageTags->products($productIds);
 
-        return vani_filter('vani.service.catalog.products_by_ids', $this->products->byIds($productIds, $locale, $now), $locale);
+        return Hook::filter('vani.service.catalog.products_by_ids', $this->products->byIds($productIds, $locale, $now), $locale);
     }
 
     public function slugRedirect(string $subject, string $slug, string $locale): ?string
@@ -179,7 +180,7 @@ final class StorefrontCatalog implements CatalogReader
             $this->pageTags->products([(int) $detail['id']]);
         }
 
-        return $detail === null ? null : vani_filter('vani.service.catalog.product_detail', $detail, $slug, $locale);
+        return $detail === null ? null : Hook::filter('vani.service.catalog.product_detail', $detail, $slug, $locale);
     }
 
     public function sellableVariants(array $variantIds, string $locale, int $now): array

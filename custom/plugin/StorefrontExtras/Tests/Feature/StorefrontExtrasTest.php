@@ -13,6 +13,7 @@ use Mockery\MockInterface;
 use Modules\Catalog\Application\Media\ImageCache;
 use Modules\Catalog\Application\Media\ImageSizes;
 use Modules\Catalog\Application\Media\MediaLibrary;
+use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Catalog\Persistence\Models\Category;
 use Modules\Catalog\Persistence\Models\Media;
 use Modules\Catalog\Persistence\Models\ProductCollection;
@@ -23,6 +24,7 @@ use Modules\Extension\Application\Plugins\ManifestRepository;
 use Modules\Extension\Application\Plugins\PluginAssets;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Ordering\Contracts\OrderStatistics;
+use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Application\Builder\BuilderEngine;
 use Modules\Storefront\Testing\StorefrontBlockContract;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\BannerGridBlock;
@@ -132,13 +134,13 @@ it('Video hero: video chọn từ Thư viện ảnh (id), di động riêng; ả
     $photo = extrasMedia('anh.jpg');
 
     $data = app(VideoHeroBlock::class)->resolve(['video' => $desktop->id, 'video_mobile' => $mobile->id], 'vi');
-    expect($data['video'])->toBe(['src' => vani_media($desktop->id), 'type' => 'video/mp4'])
-        ->and($data['videoMobile'])->toBe(['src' => vani_media($mobile->id), 'type' => 'video/webm'])
+    expect($data['video'])->toBe(['src' => app(MediaUrls::class)->url($desktop->id), 'type' => 'video/mp4'])
+        ->and($data['videoMobile'])->toBe(['src' => app(MediaUrls::class)->url($mobile->id), 'type' => 'video/webm'])
         ->and(fn () => app(VideoHeroBlock::class)->resolve(['video' => $photo->id], 'vi'))->toThrow(InvalidArgumentException::class)
         ->and(collect(app(VideoHeroBlock::class)->fields())->whereIn('key', ['video', 'video_mobile'])->pluck('type')->all())->toBe(['video', 'video']);
 
     $html = view(app(VideoHeroBlock::class)->view(), $data)->render();
-    expect($html)->toContain('src="'.vani_media($mobile->id).'" media="(max-width: 767px)" type="video/webm"')->toContain('type="video/mp4"');
+    expect($html)->toContain('src="'.app(MediaUrls::class)->url($mobile->id).'" media="(max-width: 767px)" type="video/webm"')->toContain('type="video/mp4"');
 
     // Chưa chọn poster → poster của video Thư viện (Core chụp khung hình khi tải lên, 1.7.0).
     expect($data['poster'])->toBe('');
@@ -324,7 +326,7 @@ it('lưới danh mục trang chủ giữ thứ tự đã chọn trên Blade và 
         ->assertJsonPath('data.0.data.categories.1', ['id' => $coats->id, 'slug' => 'coats', 'name' => 'Coats', 'image_url' => $imageUrl]);
     $html = $this->get('/en')->assertOk()->assertSeeInOrder(['Dresses', 'Coats'])->getContent();
     $grid = str($html)->after('data-block="extras_category_grid"')->before('</section>')->toString();
-    expect($grid)->toContain(vani_route('storefront.category', 'dresses', 'en'), vani_route('storefront.category', 'coats', 'en'), 'src="'.e($imageUrl).'"', 'viewBox="0 0 48 48"')
+    expect($grid)->toContain(LocalizedUrls::route('storefront.category', 'dresses', 'en'), LocalizedUrls::route('storefront.category', 'coats', 'en'), 'src="'.e($imageUrl).'"', 'viewBox="0 0 48 48"')
         ->and(substr_count($grid, 'data-category-card'))->toBe(2);
 });
 

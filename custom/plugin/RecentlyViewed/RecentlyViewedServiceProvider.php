@@ -6,7 +6,9 @@ namespace Plugin\RecentlyViewed;
 
 use Modules\Extension\PluginServiceProvider;
 use Modules\Identity\Contracts\PermissionRegistry;
+use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Contracts\Data\SlotView;
+use Modules\Tenancy\Contracts\Settings;
 
 /**
  * Lịch sử sản phẩm đã xem trong trình duyệt và các mục gợi ý PDP/giỏ hàng.
@@ -34,17 +36,18 @@ final class RecentlyViewedServiceProvider extends PluginServiceProvider
 
         $this->onSlot('vani.storefront.pdp.after_related_products', fn (array $product): SlotView => new SlotView(
             'vani-recently-viewed::pdp.recently-viewed',
-            ['productId' => (int) $product['id']],
+            ['productId' => (int) $product['id'], 'productUrl' => LocalizedUrls::route('storefront.product', '__slug__')],
         ));
         $this->onSlot('vani.storefront.cart.after', function (array $cart): ?SlotView {
-            if (! (bool) vani_setting(self::ID, 'recent_on_cart', true)) {
+            if (! (bool) $this->app->make(Settings::class)->get(self::ID, 'recent_on_cart', true)) {
                 return null;
             }
 
             return new SlotView('vani-recently-viewed::cart.recently-viewed', [
                 'title' => __('vani-recently-viewed::storefront.recently_viewed_title'),
+                'productUrl' => LocalizedUrls::route('storefront.product', '__slug__'),
                 'layout' => 'scroll',
-                'limit' => max(1, min(20, (int) vani_setting(self::ID, 'recent_on_cart_limit', 12))),
+                'limit' => max(1, min(20, (int) $this->app->make(Settings::class)->get(self::ID, 'recent_on_cart_limit', 12))),
                 'exclude' => array_values(array_filter(array_map(
                     fn (array $line): ?string => $line['product']['slug'] ?? null,
                     (array) ($cart['lines'] ?? []),
@@ -53,7 +56,7 @@ final class RecentlyViewedServiceProvider extends PluginServiceProvider
         });
         $this->onSlot('vani.storefront.layout.body_end', fn (): SlotView => new SlotView(
             'vani-recently-viewed::script',
-            ['src' => vani_asset(self::ID, 'recently-viewed.js')],
+            ['src' => $this->asset('recently-viewed.js')],
         ));
     }
 }

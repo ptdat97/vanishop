@@ -28,7 +28,7 @@ return [
         'media_library' => 'Thư viện ảnh',
         'placeholder_image' => 'Ảnh thay thế',
         'products' => 'Sản phẩm',
-        'shown_products_without_images_product' => 'Hiện thay cho sản phẩm chưa có ảnh (thẻ sản phẩm, Storefront API) và cho vani_image() khi thiếu ảnh. Để trống: khung trống của theme.',
+        'shown_products_without_images_product' => 'Hiện thay cho sản phẩm chưa có ảnh (thẻ sản phẩm, Storefront API) và nội dung của plugin khi thiếu ảnh. Để trống: khung trống của theme.',
         'product_code_digits' => 'Số chữ số của mã gợi ý',
         'product_code_digits_help' => 'Độ dài phần số khi dùng tiền tố, vd. 4 → SP0001.',
         'product_code_prefix' => 'Tiền tố mã sản phẩm',

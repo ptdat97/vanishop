@@ -1,5 +1,6 @@
+@use('Modules\Shared\Support\LocalizedUrls')
 {{-- $category gồm slug, name, image_url và parent_name tùy chọn. --}}
-<a href="{{ vani_route('storefront.category', $category['slug']) }}" class="group block min-w-0 border-b border-border pb-3" data-category-card>
+<a href="{{ LocalizedUrls::route('storefront.category', $category['slug']) }}" class="group block min-w-0 border-b border-border pb-3" data-category-card>
     <div class="mb-3 aspect-[4/3] overflow-hidden rounded-[var(--radius-theme)] bg-subtle">
         @if ($category['image_url'])
             <img src="{{ $category['image_url'] }}" alt="" class="h-full w-full object-cover" width="480" height="360" loading="lazy" decoding="async">

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Plugin\Cms\Infrastructure;
 
 use Illuminate\Database\Eloquent\Builder;
+use Modules\Shared\Support\LocalizedUrls;
 use Plugin\Cms\Persistence\Page;
 
 final class PageLinkType extends ContentLinkType
@@ -26,6 +27,6 @@ final class PageLinkType extends ContentLinkType
 
     protected function url(string $slug, string $locale): string
     {
-        return vani_route('storefront.p.vani-cms.page', $slug, $locale);
+        return LocalizedUrls::route('storefront.p.vani-cms.page', $slug, $locale);
     }
 }

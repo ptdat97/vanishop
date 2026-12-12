@@ -1,3 +1,4 @@
+@use('Modules\Shared\Support\LocalizedUrls')
 {{-- Đổi/trả trên storefront native (order §7, §7.1). Không cần JS: <details> mở form; đổi size/màu cùng mẫu chọn bằng select. --}}
 @php($returns = $order['returns'] ?? [])
 @if ($returns !== [] || ($returnForm ?? null) !== null)
@@ -12,7 +13,7 @@
                         · <span>{{ __('storefront::messages.return_statuses.'.$return['status']) }}</span>
                     </p>
                     @if ($return['status'] === 'requested')
-                        <form action="{{ vani_route('storefront.order.returns.cancel', [$order['id'], $return['id']]) }}" method="post">
+                        <form action="{{ LocalizedUrls::route('storefront.order.returns.cancel', [$order['id'], $return['id']]) }}" method="post">
                             @csrf
                             <button type="submit" class="text-sm text-red-700 underline">{{ __('theme::order.cancel_request') }}</button>
                         </form>
@@ -38,7 +39,7 @@
                 @endif
                 {{-- Yêu cầu chờ duyệt/đã duyệt, chưa đủ 5 ảnh: khách gửi thêm ảnh (CSKH hỏi thêm ảnh lỗi…). --}}
                 @if ($return['can_add_photos'] ?? false)
-                    <form action="{{ vani_route('storefront.order.returns.photos', [$order['id'], $return['id']]) }}" method="post" enctype="multipart/form-data" class="mt-3 flex flex-wrap items-end gap-2" data-return-add-photos>
+                    <form action="{{ LocalizedUrls::route('storefront.order.returns.photos', [$order['id'], $return['id']]) }}" method="post" enctype="multipart/form-data" class="mt-3 flex flex-wrap items-end gap-2" data-return-add-photos>
                         @csrf
                         <x-theme::field for="return-{{ $return['id'] }}-photos" :label="__('theme::order.add_more_photos')" :error="['photos', 'photos.*']">
                             <input id="return-{{ $return['id'] }}-photos" name="photos[]" type="file" accept="image/jpeg,image/png,image/webp" multiple required class="mt-1 text-sm">
@@ -51,7 +52,7 @@
                 @endif
                 {{-- Đã duyệt: khách báo đã gửi hàng về (§3.13-2), mã vận đơn tuỳ chọn. --}}
                 @if ($return['status'] === 'approved')
-                    <form action="{{ vani_route('storefront.order.returns.shipped', [$order['id'], $return['id']]) }}" method="post" class="mt-3 flex flex-wrap items-end gap-2" data-return-shipped>
+                    <form action="{{ LocalizedUrls::route('storefront.order.returns.shipped', [$order['id'], $return['id']]) }}" method="post" class="mt-3 flex flex-wrap items-end gap-2" data-return-shipped>
                         @csrf
                         <x-theme::field for="return-{{ $return['id'] }}-tracking" :label="__('theme::order.return_tracking_number_optional')" error="tracking_number">
                             <x-theme::input id="return-{{ $return['id'] }}-tracking" name="tracking_number" maxlength="64" />
@@ -65,7 +66,7 @@
         @if (($returnForm ?? null) !== null)
             <details class="rounded-[var(--radius-theme)] border border-slate-200 p-4" @if ($errors->has('lines') || $errors->has('business')) open @endif>
                 <summary class="cursor-pointer font-medium">{{ __('theme::order.request_return_exchange') }}</summary>
-                <form action="{{ vani_route('storefront.order.returns.store', $order['id']) }}" method="post" class="mt-4 space-y-4 text-sm" enctype="multipart/form-data">
+                <form action="{{ LocalizedUrls::route('storefront.order.returns.store', $order['id']) }}" method="post" class="mt-4 space-y-4 text-sm" enctype="multipart/form-data">
                     @csrf
                     <input type="hidden" name="idempotency_key" value="{{ old('idempotency_key', (string) \Illuminate\Support\Str::ulid()) }}">
                     @if ($returnForm['deadline_label'])

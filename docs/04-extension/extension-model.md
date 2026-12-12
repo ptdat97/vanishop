@@ -91,13 +91,13 @@ $this->onFilter('vani.integration.order_payload',
 // Tương tự: onAction(), onValidate() (trả list lỗi), onSlot() (trả một phần tử UI)
 ```
 
-Core phát filter tại kết quả service bằng `vani_filter()` ([ADR-036](../19-adr/ADR-036-service-result-hooks.md)), vẫn đi qua HookManager:
+Core phát filter tại kết quả service bằng facade `Hook` ([ADR-036](../19-adr/ADR-036-service-result-hooks.md)), vẫn đi qua HookManager:
 
 ```php
-$detail = vani_filter('vani.service.catalog.product_detail', $detail, $slug, $locale);
+$detail = Hook::filter('vani.service.catalog.product_detail', $detail, $slug, $locale);
 ```
 
-Đây là helper hook duy nhất. Plugin **chỉ** đăng ký bằng `$this->on…()` ở trên; priority mặc định `HookManager::DEFAULT_PRIORITY` = **100**. `vani_action()` và `vani_add_*()` đã gỡ ở 0.5.243.
+Plugin **chỉ** đăng ký bằng `$this->on…()` ở trên; priority mặc định `HookManager::DEFAULT_PRIORITY` = **100**. Không có hàm toàn cục `vani_*` (gỡ ở 0.5.243–0.5.244).
 
 **Dò luồng hook** (0.3.54): `VANI_HOOKS_TRACE=true` (mặc định theo `APP_DEBUG`) ghi log debug mỗi lần gọi hook — `Hook <loại>: <tên>` kèm danh sách plugin đang nghe (`core` = Core). Nhiều dòng; tắt khi không cần. Production (`APP_DEBUG=false`) mặc định tắt.
 

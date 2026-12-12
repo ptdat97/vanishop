@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Modules\Extension\Contracts\Data;
 
+use Modules\Shared\Contracts\PluginApi;
+
 /**
  * Thông tin chỉ đọc của một plugin (đọc qua `PluginDirectory`): manifest + trạng thái bật. Không thao tác lifecycle.
  */
+#[PluginApi]
 final readonly class PluginInfo
 {
     public function __construct(

@@ -1,3 +1,4 @@
+@use('Modules\Shared\Support\LocalizedUrls')
 {{--
     MobileBottomNavigation — thanh điều hướng cố định đáy màn hình điện thoại (< md), ngoài menu di động; layout render
     (trừ trang thanh toán). 3 mục, icon outline, mục đang mở màu nhấn: $current = search|cart|account (trang đặt
@@ -8,9 +9,9 @@
     và nhãn — class do theme định nghĩa (css/app.css).
 --}}
 @php($tabs = [
-    ['key' => 'search', 'label' => __('theme::common.search'), 'icon' => 'search', 'url' => vani_route('storefront.search'),
+    ['key' => 'search', 'label' => __('theme::common.search'), 'icon' => 'search', 'url' => LocalizedUrls::route('storefront.search'),
         'attributes' => ['data-vani-modal-open' => 'vani-search-modal', 'aria-haspopup' => 'dialog', 'aria-controls' => 'vani-search-modal']],
-    ['key' => 'cart', 'label' => __('theme::common.cart'), 'icon' => 'shopping-bag', 'url' => vani_route('storefront.cart'),
+    ['key' => 'cart', 'label' => __('theme::common.cart'), 'icon' => 'shopping-bag', 'url' => LocalizedUrls::route('storefront.cart'),
         'attributes' => ['data-vani-cart-open' => true, 'aria-haspopup' => 'dialog']],
     ['key' => 'account', 'label' => __('theme::common.account'), 'icon' => 'user-round', 'url' => $shell['account']['url'], 'attributes' => ['data-vani-account' => true]],
 ])

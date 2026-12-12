@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\Lookbook\Infrastructure;
 
+use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Contracts\SitemapProvider;
 use Plugin\Lookbook\Persistence\Lookbook;
 
@@ -19,8 +20,8 @@ final class LookbookSitemap implements SitemapProvider
         }
 
         return [
-            vani_route('storefront.p.vani-lookbook.index'),
-            ...Lookbook::query()->visible()->orderBy('position')->limit($limit - 1)->pluck('slug')->map(fn (string $slug): string => vani_route('storefront.p.vani-lookbook.show', $slug))->all(),
+            LocalizedUrls::route('storefront.p.vani-lookbook.index'),
+            ...Lookbook::query()->visible()->orderBy('position')->limit($limit - 1)->pluck('slug')->map(fn (string $slug): string => LocalizedUrls::route('storefront.p.vani-lookbook.show', $slug))->all(),
         ];
     }
 }

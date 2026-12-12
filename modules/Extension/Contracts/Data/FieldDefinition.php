@@ -86,7 +86,7 @@ final readonly class FieldDefinition
     }
 
     /**
-     * Ảnh của Thư viện ảnh (0.3.87): giá trị là id ảnh; hiển thị bằng `vani_image($id, …)` / `vani_srcset($id)`.
+     * Ảnh của Thư viện ảnh (0.3.87): giá trị là id ảnh; hiển thị bằng `Catalog\Contracts\MediaUrls::image()` / `srcset()`.
      */
     public static function media(string $key, string $label, bool $required = false, ?string $help = null): self
     {
@@ -94,7 +94,7 @@ final readonly class FieldDefinition
     }
 
     /**
-     * Video của Thư viện ảnh (0.3.91, mp4/webm): giá trị là id; hiển thị bằng `vani_media($id)` (video: URL file gốc).
+     * Video của Thư viện ảnh (0.3.91, mp4/webm): giá trị là id; hiển thị bằng `Catalog\Contracts\MediaUrls::url($id)` (video: URL file gốc).
      */
     public static function video(string $key, string $label, bool $required = false, ?string $help = null): self
     {

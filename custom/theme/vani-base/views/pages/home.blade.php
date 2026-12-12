@@ -1,3 +1,4 @@
+@use('Modules\Shared\Support\LocalizedUrls')
 @extends('theme::layouts.app')
 
 @section('content')
@@ -12,7 +13,7 @@
             <div class="mb-5 flex flex-wrap items-end justify-between gap-x-4 border-b border-border pb-3">
                 <h1 id="home-new-arrivals" class="vani-editorial-title">{{ __('theme::catalog.new_arrivals') }}</h1>
                 @if ($newest !== [])
-                    <a href="{{ vani_route('storefront.search') }}" class="vani-text-link">{{ __('theme::product.browse_all_products') }}</a>
+                    <a href="{{ LocalizedUrls::route('storefront.search') }}" class="vani-text-link">{{ __('theme::product.browse_all_products') }}</a>
                 @endif
             </div>
             @if ($newest !== [])
@@ -26,7 +27,7 @@
             <section class="mb-12" aria-labelledby="home-categories">
                 <div class="mb-4 flex flex-wrap items-end justify-between gap-x-4 border-b border-border pb-3">
                     <h2 id="home-categories" class="text-2xl font-medium tracking-tight">{{ __('theme::common.categories') }}</h2>
-                    <a href="{{ vani_route('storefront.categories') }}" class="vani-text-link">{{ __('theme::catalog.browse_categories') }}</a>
+                    <a href="{{ LocalizedUrls::route('storefront.categories') }}" class="vani-text-link">{{ __('theme::catalog.browse_categories') }}</a>
                 </div>
                 <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                     @foreach (array_slice($categories, 0, 8) as $category)

@@ -91,7 +91,7 @@ final class CheckoutService implements Checkout, VoucherPreview
         $context = $this->context($cart, $request, $this->signedInCustomer());
         $totals = $this->pipeline->run($context);
 
-        return vani_filter('vani.service.checkout.quote', new CheckoutQuote($totals, $totals->shippingOptions, $this->payments->available($totals, $request), $cart->isCheckoutReady()), $request);
+        return Hook::filter('vani.service.checkout.quote', new CheckoutQuote($totals, $totals->shippingOptions, $this->payments->available($totals, $request), $cart->isCheckoutReady()), $request);
     }
 
     public function forCart(CartKey $cart, array $codes): array

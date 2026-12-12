@@ -1,3 +1,4 @@
+@use('Modules\Shared\Support\LocalizedUrls')
 @extends('theme::layouts.app')
 @section('bottom_nav', 'account')
 
@@ -16,6 +17,6 @@
                 <x-theme::button type="submit">{{ __('theme::account.unsubscribe_confirm') }}</x-theme::button>
             </form>
         @endif
-        <p class="mt-6 text-sm"><a href="{{ vani_route('storefront.home') }}" class="underline">{{ __('theme::account.back_to_store') }}</a></p>
+        <p class="mt-6 text-sm"><a href="{{ LocalizedUrls::route('storefront.home') }}" class="underline">{{ __('theme::account.back_to_store') }}</a></p>
     </section>
 @endsection

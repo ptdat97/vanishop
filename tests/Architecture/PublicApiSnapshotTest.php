@@ -39,17 +39,6 @@ it('public API của Core khớp snapshot (đổi API phải ghi CHANGELOG-exten
         }
     }
 
-    // Helper toàn cục cho plugin/theme (ADR-036, ADR-037) cũng là public API.
-    // Helper nằm ở module sở hữu contract (vòng 0 không biết thương mại, R29): modules/<Module>/helpers.php.
-    $helperFiles = array_map(fn (string $file): string => str_replace('\\', '/', $file), glob(base_path('modules/*/helpers.php')) ?: []);
-    $helpers = array_filter(get_defined_functions()['user'], fn (string $function): bool => in_array(str_replace('\\', '/', (string) (new ReflectionFunction($function))->getFileName()), $helperFiles, true));
-    sort($helpers);
-    foreach ($helpers as $function) {
-        $reflection = new ReflectionFunction($function);
-        $return = $reflection->getReturnType() === null ? '' : ': '.$reflection->getReturnType();
-        $lines[] = "function {$reflection->getName()}(".implode(', ', array_map('publicApiSignature', $reflection->getParameters())).")$return";
-    }
-
     $snapshot = __DIR__.'/public-api.snapshot';
     $current = 'VaniShop '.config('vanishop.version')."\n".implode("\n", $lines)."\n";
     if (getenv('VANI_UPDATE_API_SNAPSHOT') === '1' || ! is_file($snapshot)) {

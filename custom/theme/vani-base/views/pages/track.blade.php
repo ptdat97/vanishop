@@ -1,10 +1,11 @@
+@use('Modules\Shared\Support\LocalizedUrls')
 @extends('theme::layouts.app')
 
 @section('title', __('theme::common.track_order'))
 
 @section('content')
     <x-theme::page-title :title="__('theme::common.track_order')" />
-    <form action="{{ vani_route('storefront.track.search') }}" method="post" class="mb-8 grid max-w-xl gap-3 sm:grid-cols-[1fr_1fr_auto]">
+    <form action="{{ LocalizedUrls::route('storefront.track.search') }}" method="post" class="mb-8 grid max-w-xl gap-3 sm:grid-cols-[1fr_1fr_auto]">
         @csrf
         <x-theme::field for="number" :label="__('theme::order.order_number')">
             <x-theme::input id="number" name="number" value="{{ old('number', request('number')) }}" required />

@@ -16,6 +16,7 @@ use Modules\Extension\Testing\StorefrontApiContract as Api;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Testing\StorefrontBlockContract;
 use Plugin\Lookbook\Infrastructure\LatestLookbooksBlock;
 use Plugin\Lookbook\Infrastructure\LookbookImageSizes;
@@ -172,7 +173,7 @@ it('gắn sản phẩm theo từng ảnh và giữ thứ tự, chỉ hiện sả
         ->assertJsonPath('data.images.1.products.0.name', 'Khăn len')
         ->assertJsonPath('data.images.2.products', []);
     $coatUrl = $response->json('data.images.0.products.1.url');
-    expect($coatUrl)->toBe(vani_route('storefront.product', 'wool-coat', 'en'))
+    expect($coatUrl)->toBe(LocalizedUrls::route('storefront.product', 'wool-coat', 'en'))
         ->and(substr_count($html, 'href="'.e($coatUrl).'"'))->toBe(2);
 
     $this->put("{$this->admin}/{$lookbook->id}", [

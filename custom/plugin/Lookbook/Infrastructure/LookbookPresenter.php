@@ -7,8 +7,10 @@ namespace Plugin\Lookbook\Infrastructure;
 use Illuminate\Support\Str;
 use Modules\Catalog\Contracts\CatalogLookup;
 use Modules\Catalog\Contracts\MediaDirectory;
+use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Shared\Contracts\RichText;
+use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\Lookbook\LookbookServiceProvider;
 use Plugin\Lookbook\Persistence\Lookbook;
@@ -22,6 +24,7 @@ final class LookbookPresenter
     public function __construct(
         private readonly MediaDirectory $media,
         private readonly CatalogLookup $catalog,
+        private readonly MediaUrls $mediaUrls,
     ) {}
 
     /**
@@ -36,8 +39,8 @@ final class LookbookPresenter
         return array_map(fn (Lookbook $lookbook): array => [
             'slug' => $lookbook->slug, 'name' => (string) $lookbook->text('name', $locale),
             // Kích thước có tên (Core 0.3.87): bìa cắt khung 2:3, chỉnh được ở Admin → Kích thước ảnh.
-            'cover_url' => ($id = $this->coverId($lookbook)) !== null && isset($covers[$id]) ? vani_image($id, LookbookImageSizes::COVER) : null,
-            'url' => vani_route('storefront.p.vani-lookbook.show', $lookbook->slug, $locale),
+            'cover_url' => ($id = $this->coverId($lookbook)) !== null && isset($covers[$id]) ? ($this->mediaUrls->image($id, LookbookImageSizes::COVER) ?? '') : null,
+            'url' => LocalizedUrls::route('storefront.p.vani-lookbook.show', $lookbook->slug, $locale),
             'images_count' => $lookbook->images->count(),
         ], $lookbooks);
     }
@@ -69,13 +72,13 @@ final class LookbookPresenter
                 'alt' => (string) ($image->alt[$locale] ?? $image->alt[StoreLocale::default()] ?? $name),
                 'width' => $media[$image->media_id]->width, 'height' => $media[$image->media_id]->height,
                 'products' => array_values(array_map(
-                    fn (int $id): array => ['name' => $products[$id]['name'], 'url' => vani_route('storefront.product', $products[$id]['slug'], $locale)],
+                    fn (int $id): array => ['name' => $products[$id]['name'], 'url' => LocalizedUrls::route('storefront.product', $products[$id]['slug'], $locale)],
                     array_intersect($image->product_ids ?? [], array_keys($products)),
                 )),
             ])->values()->all(),
             // Danh mục gắn đã ẩn/xoá → không có link (tiêu chí §8.6).
-            'category' => $category === null ? null : ['name' => $category['name'], 'url' => vani_route('storefront.category', $category['slug'], $locale)],
-            'url' => vani_route('storefront.p.vani-lookbook.show', $lookbook->slug, $locale),
+            'category' => $category === null ? null : ['name' => $category['name'], 'url' => LocalizedUrls::route('storefront.category', $category['slug'], $locale)],
+            'url' => LocalizedUrls::route('storefront.p.vani-lookbook.show', $lookbook->slug, $locale),
         ];
     }
 

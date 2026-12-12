@@ -9,8 +9,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
+use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Storefront\Contracts\PageSeo;
+use Modules\Tenancy\Contracts\Settings;
 use Plugin\Lookbook\Infrastructure\LookbookPresenter;
 use Plugin\Lookbook\LookbookServiceProvider;
 use Plugin\Lookbook\Persistence\Lookbook;
@@ -20,7 +22,11 @@ use Plugin\Lookbook\Persistence\Lookbook;
  */
 final class StorefrontController
 {
-    public function __construct(private readonly LookbookPresenter $presenter, private readonly PageSeo $seo) {}
+    public function __construct(
+        private readonly LookbookPresenter $presenter,
+        private readonly PageSeo $seo,
+        private readonly Settings $settings,
+    ) {}
 
     public function index(Request $request): View
     {
@@ -38,13 +44,13 @@ final class StorefrontController
         // Bản ngôn ngữ chưa dịch: hiện bản mặc định, noindex (ADR-038 §5).
         $urls = [];
         foreach (StoreLocale::supported() as $locale) {
-            $urls[$locale] = vani_route('storefront.p.vani-lookbook.show', $slug, $locale);
+            $urls[$locale] = LocalizedUrls::route('storefront.p.vani-lookbook.show', $slug, $locale);
         }
         $this->seo->alternates($urls, $lookbook->translatedLocales());
 
         $detail = $this->presenter->detail($lookbook, App::getLocale());
         // Breadcrumb dựng sẵn (partial breadcrumb của theme thêm Trang chủ, JSON-LD).
-        $crumbs = [['label' => __('vani-lookbook::storefront.lookbook'), 'url' => vani_route('storefront.p.vani-lookbook.index')], ['label' => (string) $detail['name']]];
+        $crumbs = [['label' => __('vani-lookbook::storefront.lookbook'), 'url' => LocalizedUrls::route('storefront.p.vani-lookbook.index')], ['label' => (string) $detail['name']]];
 
         return view('vani-lookbook::pages.show', ['lookbook' => $detail, 'crumbs' => $crumbs]);
     }
@@ -76,6 +82,6 @@ final class StorefrontController
 
     private function perPage(): int
     {
-        return max(6, min(48, (int) vani_setting(LookbookServiceProvider::ID, 'per_page', 12)));
+        return max(6, min(48, (int) $this->settings->get(LookbookServiceProvider::ID, 'per_page', 12)));
     }
 }

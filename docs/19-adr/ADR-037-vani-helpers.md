@@ -53,3 +53,11 @@ Tiện như hàm toàn cục cho người viết plugin và theme, đổi lấy 
 ## Sửa đổi 2026-12-12 (Owner): gỡ ba helper
 
 Gỡ `vani_locale`, `vani_admin_url`, `vani_plugin` (Core 0.5.243 / Extension API 1.105.0): không plugin hay theme nào trong repo dùng. Thay bằng `app()->getLocale()`, `route('admin.…')`, inject `Extension\Contracts\PluginDirectory`. Contract `PluginDirectory` giữ nguyên.
+
+## Sửa đổi 2026-12-12 (Owner): gỡ toàn bộ helper
+
+Từ Core 0.5.244 / Extension API 1.106.0 không còn hàm toàn cục `vani_*`, không còn `modules/*/helpers.php` và `autoload.files`. Arch test ADR-037 nay cấm tạo lại.
+
+Lý do: mỗi helper trùng một contract hoặc class đã mở cho plugin; phụ thuộc bị giấu, không thấy trong constructor; phần lớn chỉ có một đến hai nơi gọi. Thay thế: bảng trong [CHANGELOG-extension 0.5.244](../04-extension/CHANGELOG-extension.md). Đánh đổi: view theme khai thêm một dòng `@use(...)` cho `LocalizedUrls`; view plugin nhận URL dựng sẵn.
+
+Không tạo `CurrentCustomer`: `Storefront\Contracts\CurrentCart::customerId()` đã có sẵn cho plugin.

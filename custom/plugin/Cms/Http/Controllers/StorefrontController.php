@@ -8,7 +8,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\App;
+use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Contracts\PageSeo;
 use Plugin\Cms\Infrastructure\ContentPresenter;
 use Plugin\Cms\Persistence\Category;
@@ -54,7 +54,7 @@ final class StorefrontController
         $post = $this->visible(Post::query()->with('category'), $request, $slug);
         $this->singleLanguage('storefront.p.vani-cms.post', $slug);
 
-        return view('vani-cms::pages.post', ['post' => $this->presenter->post($post), 'preview' => ! $post->isPublic()]);
+        return view('vani-cms::pages.post', ['post' => $this->presenter->post($post), 'preview' => ! $post->isPublic(), 'blogUrl' => LocalizedUrls::route('storefront.p.vani-cms.blog')]);
     }
 
     public function apiPage(string $slug): JsonResponse
@@ -96,6 +96,7 @@ final class StorefrontController
         return view('vani-cms::pages.blog', [
             'posts' => $this->presenter->postSummaries($posts->getCollection()->all()),
             'paginator' => $posts,
+            'blogUrl' => LocalizedUrls::route('storefront.p.vani-cms.blog'),
             'category' => $category === null ? null : $this->presenter->category($category),
             'categories' => Category::query()->whereHas('posts', fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->published())->orderBy('sort_order')->orderBy('name')->get()
                 ->map(fn (Category $item): array => $this->presenter->category($item))->all(),
@@ -124,7 +125,7 @@ final class StorefrontController
     {
         $urls = [];
         foreach ((array) config('vanishop.locale.supported', []) as $locale) {
-            $urls[(string) $locale] = vani_route($route, $slug, (string) $locale);
+            $urls[(string) $locale] = LocalizedUrls::route($route, $slug, (string) $locale);
         }
         $this->seo->alternates($urls, [(string) config('vanishop.locale.default')]);
     }

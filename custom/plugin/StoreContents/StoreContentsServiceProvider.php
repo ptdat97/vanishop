@@ -76,7 +76,7 @@ final class StoreContentsServiceProvider extends PluginServiceProvider
             : new SlotView('vani-store-contents::announcement', [
                 'announcement' => $announcement,
                 'product' => trim(($announcement['bg'] ? "background-color:{$announcement['bg']};" : '').($announcement['fg'] ? "color:{$announcement['fg']};" : '')),
-                'scriptSrc' => (count($announcement['lines']) > 1 || $announcement['until'] !== null) ? vani_asset(self::ID, 'announcement.js') : '',
+                'scriptSrc' => (count($announcement['lines']) > 1 || $announcement['until'] !== null) ? $this->asset('announcement.js') : '',
             ]));
         $this->onSlot('vani.storefront.pdp.after_title', fn (array $product): ?SlotView => ($product['extensions'][self::ID]['highlights'] ?? []) === []
             ? null

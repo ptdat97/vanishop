@@ -18,7 +18,7 @@
 ## 2. Số điện thoại, tên, ngôn ngữ
 
 - Chuẩn hoá SĐT về E.164 (`+849xxxxxxxx`), chấp nhận nhập `09…`, `849…`, có/không khoảng trắng; kiểm tra đầu số di động hợp lệ.
-- Hiển thị SĐT dạng trong nước `09xxxxxxxx` (0.5.217 storefront, 0.5.218 Admin): `Shared\Support\Phones::display()` trong code Core, helper `vani_phone()` trong view theme/plugin; bản che `091****678` (`ContactMask`). Dữ liệu lưu, API và file xuất giữ E.164.
+- Hiển thị SĐT dạng trong nước `09xxxxxxxx` (0.5.217 storefront, 0.5.218 Admin): `Shared\Support\Phones::display()` ở controller/presenter, view chỉ in chuỗi đã dựng (`$phone`, `$address['phone_display']`); bản che `091****678` (`ContactMask`). Dữ liệu lưu, API và file xuất giữ E.164.
 - Họ tên: 1 trường `full_name` (người Việt không quen tách họ/tên); nếu cần thì tách phía sau.
 - Tiếng Việt có dấu: UTF-8 toàn hệ thống; collation/tìm kiếm **không phân biệt dấu** (collation `utf8mb4_0900_ai_ci` của MySQL cho so sánh không dấu; cột `search_text` đã bỏ dấu + chuyển `đ→d` cho tìm kiếm trong DB — tìm kiếm storefront cũng chạy bằng truy vấn SQL).
 - Slug URL: bỏ dấu (`áo sơ mi lụa` → `ao-so-mi-lua`), xử lý đúng chữ `đ` → `d`.

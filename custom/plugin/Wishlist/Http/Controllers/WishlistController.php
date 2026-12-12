@@ -8,6 +8,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Modules\Shared\Support\LocalizedUrls;
 use Plugin\Wishlist\Infrastructure\Wishlists;
 
 /**
@@ -25,8 +26,8 @@ final class WishlistController
     public function guest(Request $request): Response|RedirectResponse
     {
         return $this->customerId($request) === null
-            ? response()->view('vani-wishlist::guest')->header('Cache-Control', 'private, no-store')
-            : redirect()->to(vani_route('storefront.p.vani-wishlist.account.index'));
+            ? response()->view('vani-wishlist::guest', ['previewUrl' => LocalizedUrls::route('storefront.p.vani-wishlist.preview')])->header('Cache-Control', 'private, no-store')
+            : redirect()->to(LocalizedUrls::route('storefront.p.vani-wishlist.account.index'));
     }
 
     public function preview(Request $request): Response

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Plugin\PricingCampaign\Infrastructure;
 
 use Modules\Extension\Contracts\Data\FieldDefinition;
+use Modules\Extension\Contracts\PluginDirectory;
 use Modules\Storefront\Contracts\PrefetchesProductCards;
 use Modules\Storefront\Contracts\StorefrontBlock;
 use Plugin\PricingCampaign\Persistence\PricingCampaign;
@@ -17,7 +18,10 @@ final class CampaignBlock implements PrefetchesProductCards, StorefrontBlock
 
     private const int MAX_CHOICES = 200;
 
-    public function __construct(private readonly CampaignPresenter $presenter) {}
+    public function __construct(
+        private readonly CampaignPresenter $presenter,
+        private readonly PluginDirectory $plugins,
+    ) {}
 
     public function type(): string
     {
@@ -53,7 +57,7 @@ final class CampaignBlock implements PrefetchesProductCards, StorefrontBlock
         return [
             'title' => (string) ($config['title'] ?? ''),
             'campaign' => $this->presenter->find((int) ($config['campaign'] ?? 0), $locale, now()->getTimestamp(), $limit),
-            'scriptSrc' => vani_asset(PricingCampaignServiceProvider::ID, 'campaigns.js'),
+            'scriptSrc' => $this->plugins->asset(PricingCampaignServiceProvider::ID, 'campaigns.js') ?? '',
         ];
     }
 

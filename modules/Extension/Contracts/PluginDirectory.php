@@ -6,11 +6,13 @@ namespace Modules\Extension\Contracts;
 
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Extension\Contracts\Data\PluginInfo;
+use Modules\Shared\Contracts\PluginApi;
 
 /**
  * Service contract chỉ đọc (0.3.69, ADR-037): plugin khác, theme, view hỏi thông tin plugin và URL tài nguyên tĩnh của
- * plugin (`vani_asset()` dùng contract này).
+ * plugin (trong provider: `PluginServiceProvider::asset()`).
  */
+#[PluginApi]
 interface PluginDirectory
 {
     /**

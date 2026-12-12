@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Plugin\Cms\Infrastructure;
 
 use Illuminate\Database\Eloquent\Builder;
+use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Contracts\LinkType;
 use Plugin\Cms\Persistence\Category;
 
@@ -51,7 +52,7 @@ final class ArticleCategoryLinkType implements LinkType
         $ids = array_map('intval', array_filter($values, $this->accepts(...)));
 
         return $ids === [] ? [] : Category::query()->whereIn('id', $ids)->get()
-            ->mapWithKeys(fn (Category $category): array => [(string) $category->id => ['url' => vani_route('storefront.p.vani-cms.post', $category->slug, $locale), 'label' => $category->name]])
+            ->mapWithKeys(fn (Category $category): array => [(string) $category->id => ['url' => LocalizedUrls::route('storefront.p.vani-cms.post', $category->slug, $locale), 'label' => $category->name]])
             ->all();
     }
 }

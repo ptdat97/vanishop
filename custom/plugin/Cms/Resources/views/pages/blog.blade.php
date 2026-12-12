@@ -15,7 +15,7 @@
     {{-- Chuyên mục (1.4.0): chỉ chuyên mục có bài công khai. --}}
     @if (($categories ?? []) !== [])
         <nav aria-label="{{ __('vani-cms::storefront.categories') }}" class="mb-6 flex flex-wrap gap-2 text-sm" data-cms-categories>
-            <a href="{{ vani_route('storefront.p.vani-cms.blog') }}" @class(['rounded-full border px-3 py-1', 'border-primary font-semibold text-primary' => $category === null, 'border-slate-300' => $category !== null])>{{ __('vani-cms::storefront.all') }}</a>
+            <a href="{{ $blogUrl }}" @class(['rounded-full border px-3 py-1', 'border-primary font-semibold text-primary' => $category === null, 'border-slate-300' => $category !== null])>{{ __('vani-cms::storefront.all') }}</a>
             @foreach ($categories as $item)
                 <a href="{{ $item['url'] }}" @class(['rounded-full border px-3 py-1', 'border-primary font-semibold text-primary' => ($category['slug'] ?? null) === $item['slug'], 'border-slate-300' => ($category['slug'] ?? null) !== $item['slug']])>{{ $item['name'] }}</a>
             @endforeach

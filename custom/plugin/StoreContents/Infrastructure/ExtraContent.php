@@ -15,6 +15,7 @@ use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\StoreClock;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Storefront\Contracts\PublicPageExpiry;
+use Modules\Tenancy\Contracts\Settings;
 use Plugin\StoreContents\Persistence\Banner;
 use Plugin\StoreContents\Persistence\ProductExtra;
 use Plugin\StoreContents\StoreContentsServiceProvider;
@@ -41,6 +42,7 @@ final class ExtraContent
         private readonly Markdown $markdown,
         private readonly MediaDirectory $media,
         private readonly MediaUrls $mediaUrls,
+        private readonly Settings $settings,
     ) {}
 
     /**
@@ -378,6 +380,6 @@ final class ExtraContent
 
     private function setting(string $key, mixed $default = null): mixed
     {
-        return vani_setting(StoreContentsServiceProvider::ID, $key, $default);
+        return $this->settings->get(StoreContentsServiceProvider::ID, $key, $default);
     }
 }

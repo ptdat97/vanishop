@@ -7,7 +7,7 @@
 /** Lời gọi kiểm tra quyền: Gate, policy, hoặc service phân quyền theo nhóm cài đặt (`canManage`, `authorizeSave`). */
 const AUTHORIZATION_CALL = '/Gate::(authorize|allows|denies|check|any|inspect)\(|\$this->authorize\(|->can\(|->cannot\(|->canManage\(|->authorizeSave\(/';
 
-/** File khai class/interface/trait/enum (khác file route, hooks.php, helpers.php, config). */
+/** File khai class/interface/trait/enum (khác file route, hooks.php, config). */
 const DECLARES_TYPE = '/^(?:final\s+|abstract\s+|readonly\s+)*(?:class|interface|trait|enum)\s+\w+/m';
 
 /**

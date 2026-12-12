@@ -119,7 +119,7 @@ final class CatalogServiceProvider extends ModuleServiceProvider
         // Bộ lọc phụ của SkuPicker (EP v3 X1): plugin lọc SKU theo dữ liệu riêng (bộ sưu tập, nhãn…); id = variant id.
         $this->app->make(AdminScreen::class)->declareResource('variant');
         $this->app->bind(MediaDirectory::class, EloquentMediaDirectory::class);
-        // Scoped: ghi nhớ ảnh đã tra trong một request (theme gọi vani_image() nhiều lần).
+        // Scoped: ghi nhớ ảnh đã tra trong một request (một trang tra cùng ảnh nhiều lần).
         $this->app->scoped(MediaUrls::class, EloquentMediaUrls::class);
         $this->app->bind(ProductViewRecorder::class, ProductViewBeacon::class);
         $this->app->bind(CatalogImporter::class, ProductImporter::class);

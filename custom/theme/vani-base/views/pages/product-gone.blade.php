@@ -1,3 +1,4 @@
+@use('Modules\Shared\Support\LocalizedUrls')
 @extends('theme::layouts.app')
 
 {{-- Sản phẩm đã ngừng bán (HTTP 410, L44): $name, $categoryUrl (null nếu không còn danh mục), $suggestedProducts. --}}
@@ -7,7 +8,7 @@
     <div class="mb-8 rounded-[var(--radius-theme)] border border-slate-200 p-6 text-center" data-product-gone>
         <h1 class="text-2xl font-semibold">{{ __('theme::product.product_no_longer_available') }}</h1>
         <p class="mt-2 text-slate-600">{{ __('theme::product.no_longer_sold', ['name' => $name]) }}</p>
-        <x-theme::button :href="$categoryUrl ?? vani_route('storefront.search')" class="mt-4">
+        <x-theme::button :href="$categoryUrl ?? LocalizedUrls::route('storefront.search')" class="mt-4">
             {{ $categoryUrl ? __('theme::product.browse_category') : __('theme::product.browse_all_products') }}
         </x-theme::button>
     </div>

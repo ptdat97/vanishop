@@ -27,6 +27,7 @@ use Modules\Pricing\Contracts\ListPriceReader;
 use Modules\Pricing\Contracts\PriceQuotas;
 use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Domain\Schedule\WeeklySchedule;
+use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\StoreClock;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\PricingCampaign\Application\PricingCampaigns;
@@ -68,7 +69,7 @@ final class CampaignController
                     'edit_url' => route('admin.plugins.vani-pricing-campaign.edit', $campaign->id),
                 ];
             })->all(),
-            'urls' => ['create' => route('admin.plugins.vani-pricing-campaign.create'), 'storefront' => vani_route('storefront.p.vani-pricing-campaign.index')],
+            'urls' => ['create' => route('admin.plugins.vani-pricing-campaign.create'), 'storefront' => LocalizedUrls::route('storefront.p.vani-pricing-campaign.index')],
             'can' => ['manage' => Gate::allows('pricing_campaign.manage')],
         ]);
     }

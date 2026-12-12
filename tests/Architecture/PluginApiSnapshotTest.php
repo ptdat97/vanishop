@@ -6,7 +6,7 @@ use Modules\Shared\Contracts\PluginApi;
 require_once __DIR__.'/plugin-api.php';
 
 /*
-| API cho plugin (ADR-048): class #[PluginApi], PluginServiceProvider, class hỗ trợ (PLUGIN_PUBLIC_SUPPORT), helper vani_*
+| API cho plugin (ADR-048): class #[PluginApi], PluginServiceProvider, class hỗ trợ (PLUGIN_PUBLIC_SUPPORT)
 | và hook public được chụp vào plugin-api.snapshot với version `vanishop.extension_api` — tách khỏi version Core.
 |
 | Đổi bề mặt → test đỏ. Khi thay đổi là có chủ đích:
@@ -16,7 +16,7 @@ require_once __DIR__.'/plugin-api.php';
 */
 
 /**
- * Bề mặt theo khối: tên khối => [stability, dòng]. Khối là một class, PluginServiceProvider, một helper hoặc một hook.
+ * Bề mặt theo khối: tên khối => [stability, dòng]. Khối là một class, PluginServiceProvider hoặc một hook.
  *
  * @return array<string, array{0: string, 1: list<string>}>
  */
@@ -30,15 +30,6 @@ function pluginApiSurface(): array
     }
     foreach ([PluginServiceProvider::class, ...PLUGIN_PUBLIC_SUPPORT] as $class) {
         $blocks[$class] = [PluginApi::STABLE, publicApiLines(new ReflectionClass($class))];
-    }
-
-    $helperFiles = array_map(fn (string $file): string => str_replace('\\', '/', $file), glob(base_path('modules/*/helpers.php')) ?: []);
-    foreach (get_defined_functions()['user'] as $function) {
-        $reflection = new ReflectionFunction($function);
-        if (in_array(str_replace('\\', '/', (string) $reflection->getFileName()), $helperFiles, true)) {
-            $return = $reflection->getReturnType() === null ? '' : ': '.$reflection->getReturnType();
-            $blocks["function {$reflection->getName()}"] = [PluginApi::STABLE, ["function {$reflection->getName()}(".implode(', ', array_map('publicApiSignature', $reflection->getParameters())).")$return"]];
-        }
     }
 
     foreach (glob(base_path('modules/*/hooks.php')) ?: [] as $file) {

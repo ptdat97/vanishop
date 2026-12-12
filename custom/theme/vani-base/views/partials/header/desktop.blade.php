@@ -1,12 +1,13 @@
+@use('Modules\Shared\Support\LocalizedUrls')
 {{-- Header máy tính (≥ md): logo trái, menu chính giữa, cụm thao tác phải (tìm kiếm, slot plugin, ngôn ngữ, tài khoản, giỏ). --}}
 <div class="mx-auto hidden container grid-cols-[1fr_auto_1fr] items-center gap-x-4 px-4 py-2 md:grid" data-vani-header="desktop">
-    <a href="{{ vani_route('storefront.home') }}" class="min-w-0 break-words justify-self-start text-lg font-semibold tracking-[-0.035em] text-primary sm:text-xl">{{ config('app.name') }}</a>
+    <a href="{{ LocalizedUrls::route('storefront.home') }}" class="min-w-0 break-words justify-self-start text-lg font-semibold tracking-[-0.035em] text-primary sm:text-xl">{{ config('app.name') }}</a>
     <nav class="flex items-center justify-center gap-4" aria-label="{{ __('theme::layout.main_menu') }}">
         @if ($shell['menus']['header'] !== null)
             @include('theme::partials.menu', ['items' => $shell['menus']['header']])
         @else
-            <a href="{{ vani_route('storefront.categories') }}">{{ __('theme::common.categories') }}</a>
-            <a href="{{ vani_route('storefront.brands') }}">{{ __('theme::common.brands') }}</a>
+            <a href="{{ LocalizedUrls::route('storefront.categories') }}">{{ __('theme::common.categories') }}</a>
+            <a href="{{ LocalizedUrls::route('storefront.brands') }}">{{ __('theme::common.brands') }}</a>
         @endif
         <x-vani::hook-slot name="vani.storefront.header.nav" class="flex flex-wrap items-center gap-4 ml-4" />
     </nav>

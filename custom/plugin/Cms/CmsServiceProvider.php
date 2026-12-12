@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Plugin\Cms;
 
 use Database\Seeders\Demo\DemoContent;
+use Illuminate\Contracts\View\View as BladeView;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\View;
 use Modules\Catalog\Contracts\ImageSizeProvider;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Shared\Contracts\PageCacheTags;
+use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Contracts\Data\SlotView;
 use Modules\Storefront\Contracts\LinkType;
 use Modules\Storefront\Contracts\SitemapProvider;
@@ -101,6 +104,8 @@ final class CmsServiceProvider extends PluginServiceProvider
         $this->permissions(['cms.view' => 'vani-cms::texts.cms_service_provider.view_content_pages_posts', 'cms.manage' => 'vani-cms::texts.cms_service_provider.write_publish_delete_content'], [PermissionRegistry::PRESET_CONTENT]);
 
         $this->storefrontViews($this->pluginPath('Resources/views'), 'vani-cms');
+        // URL chỉ view cần: không nằm trong dữ liệu khối (dữ liệu khối là Storefront API).
+        View::composer('vani-cms::blocks.latest-posts', fn (BladeView $view): BladeView => $view->with('blogUrl', LocalizedUrls::route('storefront.p.vani-cms.blog')));
         $this->storefrontPages($this->pluginPath('Http/routes/pages.php'), prefix: ['vi' => 'trang', 'en' => 'pages'], cacheable: true);
         $this->storefrontPages($this->pluginPath('Http/routes/blog.php'), prefix: ['vi' => 'tin-tuc', 'en' => 'news'], cacheable: true);
         $this->storefrontRoutes($this->pluginPath('Http/routes/storefront-api.php'));

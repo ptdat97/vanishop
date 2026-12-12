@@ -9,6 +9,7 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rules\Password;
 use Modules\Identity\Application\AdminPathSetting;
+use Modules\Identity\Application\ContextCurrentStaff;
 use Modules\Identity\Application\DatabaseAuditLogger;
 use Modules\Identity\Application\EloquentStaffNames;
 use Modules\Identity\Application\InMemoryPermissionRegistry;
@@ -20,6 +21,7 @@ use Modules\Identity\Console\ResetStaffPasswordCommand;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Identity\Contracts\Authorizer;
+use Modules\Identity\Contracts\CurrentStaff;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Identity\Contracts\StaffDirectory;
 use Modules\Identity\Contracts\StaffNames;
@@ -46,6 +48,7 @@ final class IdentityServiceProvider extends ModuleServiceProvider
         $this->app->singleton(PermissionRegistry::class, InMemoryPermissionRegistry::class);
         $this->app->scoped(Authorizer::class, RbacAuthorizer::class);
         $this->app->scoped(AuditLogger::class, DatabaseAuditLogger::class);
+        $this->app->bind(CurrentStaff::class, ContextCurrentStaff::class);
         $this->app->bind(StaffNames::class, EloquentStaffNames::class);
         $this->app->bind(StaffDirectory::class, EloquentStaffNames::class);
         // Chụp khi config đã nạp và trước mọi request; dùng để trả phiên về mặc định cho request storefront.

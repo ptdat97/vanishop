@@ -19,6 +19,7 @@ use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Contracts\PageCacheInvalidator;
+use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Application\Builder\BuilderEngine;
 use Modules\Storefront\Application\PageBlocks;
 use Modules\Storefront\Application\Seo\SitemapFilesCache;
@@ -417,7 +418,7 @@ it('trang và tin tức có bản tiếng Anh dưới /en/pages, /en/news (ADR-0
 
     $this->get('/en/pages/gioi-thieu')->assertOk()->assertSee('<html lang="en"', false);
     $this->get('/en/news')->assertOk()->assertSee(url('/en/news/bo-suu-tap-thu'), false);
-    expect(vani_route('storefront.p.vani-cms.page', 'gioi-thieu', 'en'))->toBe(url('/en/pages/gioi-thieu'));
+    expect(LocalizedUrls::route('storefront.p.vani-cms.page', 'gioi-thieu', 'en'))->toBe(url('/en/pages/gioi-thieu'));
 });
 
 it('nội dung CMS chỉ một ngôn ngữ: bản /en noindex, canonical về bản tiếng Việt', function () {

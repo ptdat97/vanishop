@@ -12,6 +12,7 @@ use Modules\Checkout\Contracts\Data\TotalsContext;
 use Modules\Checkout\Contracts\Data\TotalsLine;
 use Modules\Checkout\Contracts\TotalsCalculator;
 use Modules\Extension\Contracts\Extensions;
+use Modules\Extension\Facades\Hook;
 use Modules\Shared\Domain\Money\Money;
 
 /**
@@ -34,7 +35,7 @@ final class TotalsPipeline
     public function run(TotalsContext $context): Totals
     {
         foreach ($this->steps() as $step) {
-            $context = $step instanceof TotalsCalculator ? $step->calculate($context) : vani_filter($step, $context);
+            $context = $step instanceof TotalsCalculator ? $step->calculate($context) : Hook::filter($step, $context);
         }
 
         $sum = fn (callable $pick): Money => array_reduce($context->lines, fn (Money $carry, TotalsLine $line): Money => $carry->add($pick($line)), $context->money(0));

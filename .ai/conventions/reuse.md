@@ -20,7 +20,7 @@ Trước khi viết helper, service hay component: tìm trong danh sách dưới
 | Cache phải giữ tới hạn (token, bản xem trước) | `Support\DurableCache`; khoá: `Support\CacheLocks` |
 | Xoá cache trang theo tag | `Application\PageCache\*` ([ADR-051](../../docs/19-adr/ADR-051-tagged-page-cache.md)) |
 | Địa chỉ theo danh mục địa giới | `Application\Addresses` |
-| URL storefront theo ngôn ngữ | `Support\LocalizedUrls` (Core); plugin/theme dùng `vani_route()` |
+| URL storefront theo ngôn ngữ | `Support\LocalizedUrls::route()` (Core, plugin, theme) |
 
 ## Backend — trong module thương mại
 

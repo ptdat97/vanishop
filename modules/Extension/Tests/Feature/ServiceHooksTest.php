@@ -9,6 +9,7 @@ use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Application\Hooks\HookManager;
 use Modules\Extension\Application\Hooks\HookRegistry;
 use Modules\Extension\Domain\Hooks\HookNotDeclared;
+use Modules\Extension\Facades\Hook;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Pricing\Contracts\Data\DiscountCap;
 use Modules\Pricing\Contracts\Data\ResolvedPrice;
@@ -18,7 +19,7 @@ use Modules\Tenancy\Contracts\Settings;
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
 /*
-| Điểm hook tại kết quả service nghiệp vụ (ADR-036): vani_filter('vani.service.<module>.<kết quả>', ...).
+| Điểm hook tại kết quả service nghiệp vụ (ADR-036): Hook::filter('vani.service.<module>.<kết quả>', ...).
 */
 
 beforeEach(function () {
@@ -45,8 +46,8 @@ function discountEveryLine(int $amount): void
 it('vani_filter đi qua HookManager: hook phải khai báo', function () {
     app(HookManager::class)->onFilter('vani.service.catalog.category_tree', fn (array $tree): array => [...$tree, ['slug' => 'them']]);
 
-    expect(vani_filter('vani.service.catalog.category_tree', [], 'vi'))->toBe([['slug' => 'them']])
-        ->and(fn () => vani_filter('vani.service.khong.khai.bao', 1))->toThrow(HookNotDeclared::class)
+    expect(Hook::filter('vani.service.catalog.category_tree', [], 'vi'))->toBe([['slug' => 'them']])
+        ->and(fn () => Hook::filter('vani.service.khong.khai.bao', 1))->toThrow(HookNotDeclared::class)
         ->and(app(HookRegistry::class)->get('vani.service.checkout.totals')->onError)->toBe('fail')
         ->and(app(HookRegistry::class)->get('vani.service.catalog.search')->onError)->toBe('skip');
 });

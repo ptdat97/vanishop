@@ -43,7 +43,7 @@ final class ProductPage
      */
     public function for(array $product, ?string $requestedSku = null): array
     {
-        // "Giữ tỉ lệ gốc" → khung 3:4 mặc định của theme (như `vani_product_ratio()`).
+        // "Giữ tỉ lệ gốc" → khung 3:4 mặc định của theme.
         [$ratioW, $ratioH] = $this->media->productRatio() ?? [3, 4];
 
         $state = VariantSelector::for($product, $requestedSku, self::priceHtml(...));

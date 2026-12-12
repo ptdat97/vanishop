@@ -31,6 +31,7 @@ Nhân viên, vai trò theo phạm vi (Owner/location), đăng nhập Admin, nh�
 | `PermissionRegistry` | interface | giữa module |
 | `StaffDirectory` | interface | giữa module |
 | `StaffNames` | interface | giữa module |
+| `CurrentStaff` | interface | plugin — id nhân viên đang thao tác ở Admin (0.5.244) |
 | `StaffRejected` | class | giữa module |
 
 ---

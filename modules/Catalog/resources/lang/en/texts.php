@@ -28,7 +28,7 @@ return [
         'media_library' => 'Media library',
         'placeholder_image' => 'Placeholder image',
         'products' => 'Products',
-        'shown_products_without_images_product' => 'Shown for products without images (product cards, Storefront API) and for vani_image() when an image is missing. Leave empty: the theme\'s empty frame.',
+        'shown_products_without_images_product' => 'Shown for products without images (product cards, Storefront API) and for plugin content when an image is missing. Leave empty: the theme\'s empty frame.',
         'product_code_digits' => 'Digits in suggested code',
         'product_code_digits_help' => 'Length of the number part when a prefix is set, e.g. 4 → SP0001.',
         'product_code_prefix' => 'Product code prefix',

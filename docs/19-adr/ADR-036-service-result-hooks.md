@@ -37,3 +37,7 @@ Mục 2b (domain event thành hook action `vani.event.<module>.<event>`) bị b�
 ## Sửa đổi 2026-12-12 (Owner): mục 1 chỉ còn `vani_filter()`
 
 Từ Core 0.5.243 plugin đăng ký listener bằng `PluginServiceProvider::onFilter()`; `vani_action()` và `vani_add_*()` đã gỡ ([ADR-031](ADR-031-short-hook-syntax-auto-points.md), sửa đổi cùng ngày). Hook tại kết quả service (mục 2) giữ nguyên.
+
+## Sửa đổi 2026-12-12 (Owner, Core 0.5.244): Core phát bằng `Hook::filter()`
+
+`vani_filter()` đã gỡ; Core gọi facade `Extension\Facades\Hook::filter()` tại kết quả service. Tên hook, đối số và quy tắc lỗi không đổi.

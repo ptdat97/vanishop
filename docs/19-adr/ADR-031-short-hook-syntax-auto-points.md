@@ -39,3 +39,7 @@ Lý do:
 ## Sửa đổi 2026-12-12 (Owner): thu hẹp mục 1
 
 Từ Core 0.5.243 / Extension API 1.105.0 chỉ còn `vani_filter()` (Core phát filter tại kết quả service). Gỡ `vani_action()`, `vani_add_filter()`, `vani_add_action()`, `vani_add_slot()` và việc suy ra plugin từ backtrace (`CallerPlugin`). Không plugin nào trong 38 plugin dùng; mọi plugin đăng ký bằng `PluginServiceProvider::onFilter()`/`onAction()`/`onSlot()`, biết chắc plugin sở hữu. Mỗi việc một cơ chế.
+
+## Sửa đổi 2026-12-12 (Owner, Core 0.5.244): bỏ hết mục 1
+
+Helper cuối cùng `vani_filter()` đã gỡ ([ADR-037](ADR-037-vani-helpers.md)). Phát hook: facade `Hook`; nghe hook: `PluginServiceProvider`.

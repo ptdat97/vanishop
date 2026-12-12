@@ -7,6 +7,7 @@ use Modules\Catalog\Application\Media\ImageCache;
 use Modules\Catalog\Application\Media\ImageSizes;
 use Modules\Catalog\Application\Media\MediaLibrary;
 use Modules\Catalog\Contracts\MediaDirectory;
+use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Catalog\Persistence\Models\Media;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Tenancy\Contracts\Settings;
@@ -84,7 +85,7 @@ it('ảnh gốc dùng chung: thu vừa khung cấu hình, ảnh nhỏ hơn khung
     expect($large->url())->toEndWith("{$large->checksum}-o600h900.jpg")
         ->and($large->srcset())->toEndWith("{$large->checksum}-o600h900.jpg 600w")
         ->and(app(MediaDirectory::class)->find([$large->id])[$large->id])->toMatchArray(['url' => $large->url(), 'width' => 600, 'height' => 750])
-        ->and(vani_media($large->id))->toBe($large->url());
+        ->and(app(MediaUrls::class)->url($large->id))->toBe($large->url());
 
     $this->get(parse_url($large->url(), PHP_URL_PATH))->assertOk()->assertHeader('Content-Type', 'image/jpeg');
     expect(getimagesize($cache->path($large->checksum, 'o600h900', 'jpg')))->toMatchArray([0 => 600, 1 => 750]);

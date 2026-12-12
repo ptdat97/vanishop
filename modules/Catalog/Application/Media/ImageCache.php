@@ -123,7 +123,7 @@ final class ImageCache
     }
 
     /**
-     * URL "ảnh gốc" dùng chung — mọi nơi cần ảnh không kèm kích thước (vani_media(), MediaUrls::url() không size,
+     * URL "ảnh gốc" dùng chung — mọi nơi cần ảnh không kèm kích thước (MediaUrls::url() không size,
      * MediaData::$url, srcset). Ảnh: bản thu vừa khung `vanishop.media.cache.original` trong cache; video (không xử lý
      * được) → file gốc.
      */

@@ -8,6 +8,7 @@ use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as Checkout;
 use Modules\Extension\Application\Hooks\HookManager;
 use Modules\Extension\Application\Plugins\PluginActivation;
 use Modules\Extension\Application\Plugins\PluginManager;
+use Modules\Extension\Contracts\PluginDirectory;
 use Modules\Extension\Testing\StorefrontApiContract;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as Inventory;
@@ -225,7 +226,7 @@ it('hiện combo đang chạy trên PDP và block Combo ở trang chủ với gi
     expect($html)->toMatch('/<option value="'.$lowStockShirt->id.'"\s+disabled/')
         ->and($html)->not->toContain('<option value="'.$unpricedSkirt->id.'"');
     expect(substr_count($html, 'data-vani-bundle-form'))->toBe(1);
-    expect(substr_count($html, vani_asset(BundlesServiceProvider::ID, 'bundles.js')))->toBe(1);
+    expect(substr_count($html, (string) app(PluginDirectory::class)->asset(BundlesServiceProvider::ID, 'bundles.js')))->toBe(1);
 
     Catalog::seed(fn () => app(Settings::class)->set('core', 'storefront.price_visibility', 'members'));
     $this->get($pdp)->assertDontSee('data-vani-bundle-total', false);

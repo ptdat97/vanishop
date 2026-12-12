@@ -18,6 +18,7 @@ use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Promotion\Contracts\ManagedPromotions;
 use Modules\Shared\Contracts\RichText;
+use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\StoreClock;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\Bundles\Application\Bundles;
@@ -60,7 +61,7 @@ final class BundleController
             ])->all(),
             'bundleUrls' => [
                 'create' => route('admin.plugins.vani-bundles.create'),
-                'storefront' => vani_route('storefront.p.vani-bundles.index'),
+                'storefront' => LocalizedUrls::route('storefront.p.vani-bundles.index'),
             ],
             'can' => ['manage' => Gate::allows('bundles.manage')],
         ]);

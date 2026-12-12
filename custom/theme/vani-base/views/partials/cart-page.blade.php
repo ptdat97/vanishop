@@ -1,3 +1,4 @@
+@use('Modules\Shared\Support\LocalizedUrls')
 {{--
     Thân trang giỏ (0.3.94) — trang `pages.cart` và JSON của CartController (`page_html`, khi JS trên trang giỏ gửi
     `X-Vani-Cart-View: page`) dùng chung: app.js thay vùng [data-vani-cart-page] sau mỗi thao tác, không tải lại trang.
@@ -10,7 +11,7 @@
     $overlineClass = 'text-[0.6875rem] font-medium uppercase tracking-[0.14em]';
 @endphp
 @if ($cart === null || $cart['lines'] === [])
-    <x-theme::empty-state :message="__('theme::cart.cart_empty')" :action-url="vani_route('storefront.home')" :action-label="__('theme::cart.continue_shopping')" class="py-20" />
+    <x-theme::empty-state :message="__('theme::cart.cart_empty')" :action-url="LocalizedUrls::route('storefront.home')" :action-label="__('theme::cart.continue_shopping')" class="py-20" />
     <x-vani::hook-slot name="vani.storefront.cart.empty" />
 @else
     <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-12 xl:grid-cols-[minmax(0,1fr)_26rem] xl:gap-16">
@@ -18,7 +19,7 @@
         <div class="min-w-0">
             <x-vani::hook-slot name="vani.storefront.cart.before_lines" :args="[$cart]" />
             {{-- Chọn dòng để thanh toán (§3.8): ô chọn thuộc form này qua thuộc tính form=, JS tự gửi khi đổi. --}}
-            <form id="cart-selection" action="{{ vani_route('storefront.cart.select') }}" method="post" class="mb-2 flex items-center gap-4">
+            <form id="cart-selection" action="{{ LocalizedUrls::route('storefront.cart.select') }}" method="post" class="mb-2 flex items-center gap-4">
                 @csrf
                 <label class="flex min-h-11 cursor-pointer items-center gap-3 {{ $overlineClass }} text-slate-600">
                     <input id="cart-select-all" type="checkbox" class="size-4 rounded-none accent-primary" data-select-all @checked(collect($cart['lines'])->every(fn ($line) => $line['selected'] || in_array('unavailable', $line['issues'], true)))>
@@ -35,7 +36,7 @@
                         </label>
                         <div class="col-span-2 min-w-0 wrap-anywhere sm:col-span-1 {{ $unavailable ? 'opacity-60' : '' }}">
                             @if ($line['product'])
-                                <a href="{{ vani_route('storefront.product', $line['product']['slug']) }}" class="text-sm font-medium uppercase tracking-[0.08em] text-slate-900 underline-offset-4 hover:underline">{{ $line['product']['name'] }}</a>
+                                <a href="{{ LocalizedUrls::route('storefront.product', $line['product']['slug']) }}" class="text-sm font-medium uppercase tracking-[0.08em] text-slate-900 underline-offset-4 hover:underline">{{ $line['product']['name'] }}</a>
                                 <p class="mt-1 text-xs tracking-[0.04em] text-slate-500">{{ $line['product']['variant_label'] !== '' ? $line['product']['variant_label'].' · ' : '' }}{{ $line['sku'] }}</p>
                                 <div class="mt-1 text-xs text-slate-500">@include('theme::partials.line-options', ['options' => $line['options']])</div>
                             @else
@@ -45,12 +46,12 @@
                                 <p class="mt-1 text-xs text-red-600">{{ __('storefront::messages.issue_'.$issue) }}</p>
                             @endforeach
                         </div>
-                        <form action="{{ vani_route('storefront.cart.update', $line['id']) }}" method="post" class="col-span-2 col-start-1 row-start-2 justify-self-start sm:col-span-1 sm:col-start-3 sm:row-start-1" data-cart-update-form data-line="{{ $line['id'] }}">
+                        <form action="{{ LocalizedUrls::route('storefront.cart.update', $line['id']) }}" method="post" class="col-span-2 col-start-1 row-start-2 justify-self-start sm:col-span-1 sm:col-start-3 sm:row-start-1" data-cart-update-form data-line="{{ $line['id'] }}">
                             @csrf
                             <x-theme::quantity id="qty-{{ $line['id'] }}" name="quantity" :min="0" :max="20" :value="$line['quantity']" step="data-cart-step" :label="__('theme::common.quantity').' · '.($line['product']['name'] ?? $line['sku'])" data-autosubmit data-line="{{ $line['id'] }}" />
                         </form>
                         <p class="col-start-3 row-start-2 text-right text-sm font-medium tabular-nums text-slate-900 sm:col-start-4 sm:row-start-1 sm:min-w-24" data-vani-value="line.total" data-vani-line="{{ $line['id'] }}" data-vani-amount="{{ $line['line_total']['amount'] ?? '' }}">{{ $line['line_total']['formatted'] ?? '—' }}</p>
-                        <form action="{{ vani_route('storefront.cart.remove', $line['id']) }}" method="post" class="col-span-2 col-start-2 row-start-3 justify-self-end sm:col-span-1 sm:col-start-5 sm:row-start-1" data-cart-remove-form data-line="{{ $line['id'] }}">
+                        <form action="{{ LocalizedUrls::route('storefront.cart.remove', $line['id']) }}" method="post" class="col-span-2 col-start-2 row-start-3 justify-self-end sm:col-span-1 sm:col-start-5 sm:row-start-1" data-cart-remove-form data-line="{{ $line['id'] }}">
                             @csrf
                             <button type="submit" class="vani-text-link min-h-11 {{ $overlineClass }} text-slate-500 underline underline-offset-4 hover:text-accent">{{ __('theme::common.remove') }}</button>
                         </form>

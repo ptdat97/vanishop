@@ -48,7 +48,7 @@ final class CouponCodeServiceProvider extends PluginServiceProvider
         $this->onSlot('vani.storefront.pdp.before_add_to_cart', function (array $product): ?SlotView {
             $offers = $this->app->make(CouponPresenter::class)->forProduct($product, App::getLocale(), now()->getTimestamp());
 
-            return $offers === [] ? null : new SlotView('vani-coupon-code::pdp', ['offers' => $offers, 'scriptSrc' => vani_asset(self::ID, 'coupons.js')]);
+            return $offers === [] ? null : new SlotView('vani-coupon-code::pdp', ['offers' => $offers, 'scriptSrc' => $this->asset('coupons.js')]);
         });
     }
 
@@ -61,6 +61,6 @@ final class CouponCodeServiceProvider extends PluginServiceProvider
         }
         $wallet = $this->app->make(CouponPresenter::class)->wallet($cart, $shopper->customerId(), App::getLocale(), now()->getTimestamp());
 
-        return $wallet['items'] === [] ? null : new SlotView('vani-coupon-code::wallet', [...$wallet, 'context' => $context, 'scriptSrc' => vani_asset(self::ID, 'coupons.js')]);
+        return $wallet['items'] === [] ? null : new SlotView('vani-coupon-code::wallet', [...$wallet, 'context' => $context, 'scriptSrc' => $this->asset('coupons.js')]);
     }
 }

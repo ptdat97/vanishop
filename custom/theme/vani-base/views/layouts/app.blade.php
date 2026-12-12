@@ -1,3 +1,4 @@
+@use('Modules\Shared\Support\LocalizedUrls')
 <!DOCTYPE html>
 {{-- $shell: dữ liệu layout Core dựng sẵn (Storefront\View\Composers\LayoutComposer) — layout chỉ in ra. --}}
 @php($pageCache = $shell['page_cache'])
@@ -46,8 +47,8 @@
     @if ($checkoutChrome)
     <header class="vani-checkout-header border-b border-border bg-surface">
         <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 lg:px-8">
-            <a href="{{ vani_route('storefront.home') }}" class="min-w-0 break-words text-xl font-semibold tracking-[-0.035em] text-primary sm:text-2xl">{{ config('app.name') }}</a>
-            <a href="{{ vani_route('storefront.cart') }}" class="vani-header-action text-primary" aria-label="{{ __('theme::checkout.return_to_cart') }}" title="{{ __('theme::checkout.return_to_cart') }}">
+            <a href="{{ LocalizedUrls::route('storefront.home') }}" class="min-w-0 break-words text-xl font-semibold tracking-[-0.035em] text-primary sm:text-2xl">{{ config('app.name') }}</a>
+            <a href="{{ LocalizedUrls::route('storefront.cart') }}" class="vani-header-action text-primary" aria-label="{{ __('theme::checkout.return_to_cart') }}" title="{{ __('theme::checkout.return_to_cart') }}">
                 <i data-lucide="shopping-bag" class="size-5" aria-hidden="true"></i>
             </a>
         </div>
@@ -88,7 +89,7 @@
                     @include('theme::partials.menu-list', ['items' => $items])
                 </nav>
             @empty
-                <nav class="space-y-1" aria-label="{{ __('theme::layout.help') }}"><a href="{{ vani_route('storefront.track') }}" class="block">{{ __('theme::common.track_order') }}</a></nav>
+                <nav class="space-y-1" aria-label="{{ __('theme::layout.help') }}"><a href="{{ LocalizedUrls::route('storefront.track') }}" class="block">{{ __('theme::common.track_order') }}</a></nav>
             @endforelse
             <x-vani::hook-slot name="vani.storefront.footer.columns" />
             @if ($contact = $shell['contact'])

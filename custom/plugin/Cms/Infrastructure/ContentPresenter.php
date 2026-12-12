@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\App;
 use Modules\Catalog\Contracts\Data\MediaData;
 use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Shared\Contracts\RichText;
+use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\StoreClock;
 use Modules\Storefront\Contracts\ProductCards;
 use Plugin\Cms\CmsServiceProvider;
@@ -37,7 +38,7 @@ final class ContentPresenter
 
         return [
             'slug' => $category->slug, 'name' => $category->name, ...$description,
-            'url' => vani_route('storefront.p.vani-cms.post', $category->slug),
+            'url' => LocalizedUrls::route('storefront.p.vani-cms.post', $category->slug),
             'meta_title' => $category->meta_title ?: $category->name, 'meta_description' => $category->meta_description ?: $description['description'],
         ];
     }
@@ -53,7 +54,7 @@ final class ContentPresenter
             'slug' => $page->slug, 'title' => $page->title, 'html' => $this->markdown->html($page->body),
             'meta_title' => $page->meta_title ?: $page->title,
             'meta_description' => $page->meta_description ?: $this->markdown->plain($page->body),
-            'url' => vani_route('storefront.p.vani-cms.page', $page->slug),
+            'url' => LocalizedUrls::route('storefront.p.vani-cms.page', $page->slug),
             'updated_at' => StoreClock::iso($page->updated_at),
         ];
     }
@@ -97,10 +98,10 @@ final class ContentPresenter
             'excerpt' => $post->excerpt ?: $this->markdown->plain($post->body, 200),
             'cover_url' => $post->cover_media_id === null ? $this->media->coverUrl($post) : $cover?->urlFor(1600),
             'cover_srcset' => $cover?->srcset(), 'cover_width' => $cover?->width, 'cover_height' => $cover?->height,
-            'url' => vani_route('storefront.p.vani-cms.post', $post->slug),
+            'url' => LocalizedUrls::route('storefront.p.vani-cms.post', $post->slug),
             'published_at' => StoreClock::iso($post->published_at),
             'published_date' => StoreClock::format($post->published_at, 'date'),
-            'category' => $post->category === null ? null : ['slug' => $post->category->slug, 'name' => $post->category->name, 'url' => vani_route('storefront.p.vani-cms.post', $post->category->slug)],
+            'category' => $post->category === null ? null : ['slug' => $post->category->slug, 'name' => $post->category->name, 'url' => LocalizedUrls::route('storefront.p.vani-cms.post', $post->category->slug)],
         ];
     }
 

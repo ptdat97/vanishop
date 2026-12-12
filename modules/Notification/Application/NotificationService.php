@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\DB;
 use Modules\Customer\Contracts\CustomerAccounts;
 use Modules\Customer\Contracts\Customers;
+use Modules\Extension\Facades\Hook;
 use Modules\Notification\Contracts\Data\NotificationRequest;
 use Modules\Notification\Contracts\Data\Recipient;
 use Modules\Notification\Contracts\NotificationCatalog;
@@ -33,7 +34,7 @@ final class NotificationService implements Notifier
 
     public function notify(NotificationRequest $request): array
     {
-        $request = vani_filter('vani.service.notification.request', $request);
+        $request = Hook::filter('vani.service.notification.request', $request);
         $available = $this->channels->all();
         $queued = [];
 

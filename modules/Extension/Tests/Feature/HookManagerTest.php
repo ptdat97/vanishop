@@ -146,7 +146,7 @@ it('slot chèn nội dung theo priority, truyền đối số của nơi gọi',
     Hook::onSlot('test.slot', fn (string $name) => "chào {$name}");
     Hook::onSlot('test.slot', fn () => 'đầu tiên', 50);
 
-    expect(vani_filter('test.filter', 'x'))->toBe('x')
+    expect(Hook::filter('test.filter', 'x'))->toBe('x')
         ->and(Hook::slot('test.slot', 'Lan'))->toBe(['đầu tiên', 'chào Lan']);
 });
 

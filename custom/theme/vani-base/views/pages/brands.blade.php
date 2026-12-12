@@ -1,3 +1,4 @@
+@use('Modules\Shared\Support\LocalizedUrls')
 @extends('theme::layouts.app')
 
 @section('title', __('theme::common.brands'))
@@ -17,7 +18,7 @@
             <ul class="grid grid-cols-2 gap-4 md:grid-cols-4" data-vani-motion-stagger>
                 @foreach ($group as $brand)
                     <li data-vani-motion-item>
-                        <a href="{{ vani_route('storefront.brand', $brand['slug']) }}" class="block rounded-[var(--radius-theme)] border border-slate-200 p-4 text-center" data-vani-motion-hover>
+                        <a href="{{ LocalizedUrls::route('storefront.brand', $brand['slug']) }}" class="block rounded-[var(--radius-theme)] border border-slate-200 p-4 text-center" data-vani-motion-hover>
                             @if ($brand['logo_url'])
                                 <img src="{{ $brand['logo_url'] }}" @if (! empty($brand['logo_srcset'])) srcset="{{ $brand['logo_srcset'] }}" sizes="112px" @endif alt="" width="112" height="48" class="mx-auto mb-2 w-28 h-12 max-w-full object-contain" loading="lazy">
                             @endif

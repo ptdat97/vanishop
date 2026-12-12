@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Plugin\PhoneOtpLogin;
 
 use Modules\Extension\PluginServiceProvider;
+use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Contracts\Data\SlotView;
 use Plugin\PhoneOtpLogin\Http\Controllers\OtpLoginController;
 
@@ -33,6 +34,8 @@ final class PhoneOtpLoginServiceProvider extends PluginServiceProvider
 
         $this->onSlot('vani.storefront.account.login', fn (): SlotView => new SlotView('vani-phone-otp-login::login-form', [
             'phone' => session()->get(OtpLoginController::PENDING_PHONE),
+            'requestUrl' => LocalizedUrls::route('storefront.p.vani-phone-otp-login.request'),
+            'verifyUrl' => LocalizedUrls::route('storefront.p.vani-phone-otp-login.verify'),
         ]));
     }
 }

@@ -7,6 +7,7 @@ namespace Modules\Pricing\Application;
 use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
 use Modules\Extension\Contracts\Extensions;
+use Modules\Extension\Facades\Hook;
 use Modules\Pricing\Contracts\CustomerGroupDirectory;
 use Modules\Pricing\Contracts\Data\DiscountCap;
 use Modules\Pricing\Contracts\Data\PriceDecision;
@@ -65,7 +66,7 @@ final class StrategyPriceResolver implements PriceResolver
             $strategy->resolve($variantIds, $context),
         );
 
-        return $this->withinCap(vani_filter('vani.service.pricing.prices', $resolved, $context), $resolved);
+        return $this->withinCap(Hook::filter('vani.service.pricing.prices', $resolved, $context), $resolved);
     }
 
     /**

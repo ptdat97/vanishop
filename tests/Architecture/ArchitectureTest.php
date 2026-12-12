@@ -40,7 +40,7 @@ foreach ($ring0 as $module) {
         ->ignoring("Modules\\{$module}\\Tests");
 }
 
-// arch() của Pest chỉ xét class: file hàm (helpers.php), file route, file hook không được kiểm. Quét token tên class
+// arch() của Pest chỉ xét class: file route, file hook không được kiểm. Quét token tên class
 // trong mọi file .php của vòng 0 để ranh giới R29 không phụ thuộc loại file.
 it('R29: mọi file PHP của vòng 0 (kể cả file hàm, route, hook) không tham chiếu module thương mại', function () use ($ring0, $modules) {
     $commerceModules = array_values(array_diff($modules, $ring0));
@@ -145,24 +145,21 @@ it('Tag extension point chỉ được định nghĩa trong Contracts (plugin th
     expect($offenders)->toBe([]);
 });
 
-it('ADR-037: class trong modules/ không gọi helper vani_* dành cho plugin/theme (inject contract)', function () {
-    $helpers = ['vani_setting', 'vani_money', 'vani_customer', 'vani_staff', 'vani_image', 'vani_media', 'vani_srcset', 'vani_product_ratio', 'vani_asset', 'vani_route', 'vani_link'];
+it('ADR-037: không có hàm toàn cục của VaniShop — không helpers.php, không autoload.files, không khai báo hay gọi vani_*()', function () {
+    $composer = json_decode((string) file_get_contents(base_path('composer.json')), true);
     $offenders = [];
-    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(base_path('modules'), FilesystemIterator::SKIP_DOTS)) as $file) {
-        $path = (string) $file;
-        if (! str_ends_with($path, '.php') || str_ends_with($path, '.blade.php') || str_contains($path, '/Tests/') || preg_match('#/modules/\w+/helpers\.php$#', $path) === 1) {
-            continue;
-        }
-        $tokens = token_get_all((string) file_get_contents($path));
-        foreach ($tokens as $index => $token) {
-            if (is_array($token) && $token[0] === T_STRING && in_array(strtolower($token[1]), $helpers, true)) {
-                $next = $tokens[$index + 1] ?? null;
-                if ($next === '(') {
-                    $offenders[] = substr($path, strlen(base_path()) + 1).':'.$token[2].' '.$token[1];
-                }
+    foreach (['modules', 'custom', 'app', 'resources/views', 'database'] as $directory) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(base_path($directory), FilesystemIterator::SKIP_DOTS)) as $file) {
+            $path = (string) $file;
+            if (! str_ends_with($path, '.php') || str_contains($path, '/node_modules/')) {
+                continue;
+            }
+            if (basename($path) === 'helpers.php' || preg_match('/\bvani_[a-z_]+\(/', (string) file_get_contents($path)) === 1) {
+                $offenders[] = substr($path, strlen(base_path()) + 1);
             }
         }
     }
 
-    expect($offenders)->toBe([]);
+    expect($offenders)->toBe([])
+        ->and($composer['autoload']['files'] ?? [])->toBe([]);
 });

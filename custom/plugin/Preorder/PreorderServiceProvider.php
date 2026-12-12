@@ -22,6 +22,7 @@ use Modules\Shared\Support\SpreadsheetRows;
 use Modules\Shared\Support\StoreClock;
 use Modules\Storefront\Contracts\Data\SlotView;
 use Modules\Storefront\Contracts\StorefrontEnricher;
+use Modules\Tenancy\Contracts\Settings;
 use Plugin\Preorder\Infrastructure\IncomingBackorderPolicy;
 use Plugin\Preorder\Infrastructure\PreorderProductEnricher;
 
@@ -69,7 +70,7 @@ final class PreorderServiceProvider extends PluginServiceProvider
         $this->onSlot('vani.storefront.pdp.add_to_cart_fields', function (array $product): ?SlotView {
             $dates = (array) ($product['extensions'][self::ID]['variants'] ?? []);
 
-            return $dates === [] ? null : new SlotView('vani-preorder::pdp-preorder', ['dates' => array_map(fn (?string $date): ?string => self::shortDate($date), $dates), 'scriptSrc' => vani_asset(self::ID, 'preorder.js')]);
+            return $dates === [] ? null : new SlotView('vani-preorder::pdp-preorder', ['dates' => array_map(fn (?string $date): ?string => self::shortDate($date), $dates), 'scriptSrc' => $this->asset('preorder.js')]);
         });
     }
 
@@ -151,7 +152,7 @@ final class PreorderServiceProvider extends PluginServiceProvider
         };
 
         $this->onValidate('vani.fulfillment.before_push', function (ShipmentData $shipment): array {
-            if (! (bool) vani_setting(self::ID, 'block_push', true)) {
+            if (! (bool) $this->app->make(Settings::class)->get(self::ID, 'block_push', true)) {
                 return [];
             }
             $order = $this->app->make(OrderReader::class)->findByNumber($shipment->orderNumber);
