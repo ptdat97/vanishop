@@ -4,17 +4,24 @@ declare(strict_types=1);
 
 namespace Modules\Pricing\Contracts\Data;
 
+use Modules\Tenancy\Contracts\Settings;
+
 /**
- * Mức giảm tối đa so với giá niêm yết (giá sale của bảng giá và khuyến mãi — VN: 50%, NĐ 81/2018). Cấu hình `core`
- * theo phần trăm (Admin → Cài đặt → Bán hàng & thuế); mặc định theo `vanishop.promotion.max_discount_bp` (.env).
+ * Mức giảm tối đa so với giá niêm yết, cho giá sale của bảng giá và khuyến mãi. Một nguồn duy nhất: Admin → Cài đặt →
+ * Bán hàng & thuế (`core`, theo phần trăm). Không đặt được bằng .env hay config.
  */
 final class DiscountCap
 {
     public const string SETTING = 'pricing.max_discount_percent';
 
-    /** Phần trăm cấu hình → basis point (100% = 10 000 = không giới hạn). */
-    public static function basisPoints(mixed $percent): int
+    /** Khi Admin để trống (VN: 50%, NĐ 81/2018). */
+    public const int DEFAULT_PERCENT = 50;
+
+    /** Trần đang có hiệu lực, theo basis point (10 000 = không giới hạn). Giá trị lưu ngoài 1–100 → mặc định. */
+    public static function basisPoints(Settings $settings): int
     {
-        return max(1, min(100, (int) $percent)) * 100;
+        $percent = filter_var($settings->get('core', self::SETTING), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 100]]);
+
+        return ($percent === false ? self::DEFAULT_PERCENT : $percent) * 100;
     }
 }

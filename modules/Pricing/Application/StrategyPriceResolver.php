@@ -75,7 +75,7 @@ final class StrategyPriceResolver implements PriceResolver
      */
     private function withinCap(array $filtered, array $resolved): array
     {
-        $capBasisPoints = DiscountCap::basisPoints($this->settings->get('core', DiscountCap::SETTING));
+        $capBasisPoints = DiscountCap::basisPoints($this->settings);
         foreach ($filtered as $variantId => $price) {
             $original = $resolved[$variantId] ?? null;
             if ($original === null || $price === $original) {

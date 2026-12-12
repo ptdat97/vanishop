@@ -187,6 +187,6 @@ final class CheckoutPresenter
 
     private function capPercent(): int
     {
-        return intdiv(DiscountCap::basisPoints($this->settings->get('core', DiscountCap::SETTING)), 100);
+        return intdiv(DiscountCap::basisPoints($this->settings), 100);
     }
 }

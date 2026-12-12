@@ -91,7 +91,7 @@ final class PricingServiceProvider extends ModuleServiceProvider
             group: SettingGroup::Sales,
         ));
         $this->app->make(Settings::class)->define(new SettingDefinition(
-            'core', DiscountCap::SETTING, 'pricing::texts.settings.max_discount_percent', 'int', intdiv((int) config('vanishop.promotion.max_discount_bp', 10_000), 100),
+            'core', DiscountCap::SETTING, 'pricing::texts.settings.max_discount_percent', 'int', DiscountCap::DEFAULT_PERCENT,
             help: 'pricing::texts.settings.max_discount_percent_help', rules: ['min:1', 'max:100'], group: SettingGroup::Sales,
         ));
         $permissions->register('pricing.view', 'pricing::texts.pricing_service_provider.view_price_lists', [PermissionRegistry::PRESET_MARKETING, PermissionRegistry::PRESET_CONTENT, PermissionRegistry::PRESET_ANALYST]);

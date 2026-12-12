@@ -6,6 +6,17 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.239 — 2026-12-12 · Extension API 1.103.0
+
+Trần giảm giá có một nguồn duy nhất: Admin → Cài đặt → Bán hàng & thuế → "Mức giảm tối đa (%)"; để trống = 50%. Gỡ biến `VANI_PROMOTION_MAX_DISCOUNT_BP` và khoá `vanishop.promotion.max_discount_bp` (nhập nhầm `50` thay cho `5000` từng thành trần 1% mà không báo).
+
+- Cửa hàng đã đặt biến này khác `5000`: nhập lại mức tương ứng (÷ 100) ở Admin. Giữ 50% thì không cần làm gì.
+- Phá vỡ (giữa module): `DiscountCap::basisPoints()` nhận `Settings` thay cho giá trị phần trăm. Thêm `DiscountCap::DEFAULT_PERCENT`.
+
+Sửa lỗi: ô `int` ở Admin → Cài đặt kiểm `min`/`max` của `SettingDefinition::$rules` theo giá trị. Trước đây so theo số chữ số: `min:1` nhận `0`, `min:7` từ chối `90`. Áp cho cả cài đặt của plugin.
+
+**Plugin cần cập nhật:** không.
+
 ## 0.5.238 — 2026-12-12 · Extension API 1.103.0
 
 Gỡ loại khuyến mãi `percent_off`: tính giống hệt `percent_off_product` nên Admin có hai lựa chọn trùng. Migration chuyển khuyến mãi đã lưu; cấu hình (`basis_points`, `max_amount`) không đổi.

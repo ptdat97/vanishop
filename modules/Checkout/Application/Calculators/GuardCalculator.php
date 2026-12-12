@@ -38,7 +38,7 @@ final class GuardCalculator implements TotalsCalculator
 
     public function calculate(TotalsContext $context): TotalsContext
     {
-        $capBasisPoints = DiscountCap::basisPoints($this->settings->get('core', DiscountCap::SETTING));
+        $capBasisPoints = DiscountCap::basisPoints($this->settings);
         $context = $context->withLines(array_map(function (TotalsLine $line) use ($context, $capBasisPoints): TotalsLine {
             $clamped = max(0, min($line->discount->amount, $line->subtotal->amount, $this->capRoom($line, $capBasisPoints)));
             if ($clamped !== $line->discount->amount) {

@@ -92,7 +92,7 @@ final class PriceListWorkspace
 
     public function capBasisPoints(): int
     {
-        return DiscountCap::basisPoints($this->settings->get('core', DiscountCap::SETTING));
+        return DiscountCap::basisPoints($this->settings);
     }
 
     /**

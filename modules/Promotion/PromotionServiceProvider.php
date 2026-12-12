@@ -59,9 +59,9 @@ final class PromotionServiceProvider extends ModuleServiceProvider
         $this->app->make(Extensions::class)->kindContract('promotion', PromotionRule::TAG);
         $this->app->bind(PromotionEngine::class, fn (Application $app): PromotionEvaluator => new PromotionEvaluator(
             $app->make(PromotionRegistry::class),
-            // Giá sàn là bất biến của engine; mức trần do cửa hàng cấu hình (VN: 50%, NĐ 81/2018) — Admin → Cài đặt → Bán
-            // hàng & thuế, đọc lúc dùng (mặc định VANI_PROMOTION_MAX_DISCOUNT_BP).
-            DiscountCap::basisPoints($app->make(Settings::class)->get('core', DiscountCap::SETTING)),
+            // Giá sàn là bất biến của engine; mức trần do cửa hàng cấu hình, đọc lúc dùng — Admin → Cài đặt → Bán
+            // hàng & thuế.
+            DiscountCap::basisPoints($app->make(Settings::class)),
             $app->make(PromotionCandidates::class),
             $app->make(PromotionUsageLedger::class),
         ));

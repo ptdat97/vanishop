@@ -3,7 +3,9 @@
 use Illuminate\Support\Facades\DB;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Contracts\Extensions;
+use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Pricing\Application\PriceListWorkspace;
+use Modules\Pricing\Contracts\Data\DiscountCap;
 use Modules\Promotion\Application\PromotionRegistry;
 use Modules\Promotion\Contracts\Data\Eligibility;
 use Modules\Promotion\Contracts\Data\PromotionContext;
@@ -250,4 +252,24 @@ it('chuyển phần giảm cấp đơn vượt giá sàn sang dòng còn dư đ�
     ], [], now()->getTimestamp());
 
     expect($this->engine->evaluate($context)->discountByLine())->toBe([2 => 100_000]);
+});
+
+it('trần giảm chỉ lấy từ Admin → Cài đặt: đổi có hiệu lực ngay, để trống về 50%, giá trị ngoài 1–100 bị từ chối', function () {
+    C::promotion(['requires_voucher' => false, 'action_config' => ['basis_points' => 8000]]); // 80% của 700.000đ
+    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'settings.manage'])->create(), 'staff');
+    $save = fn (mixed $percent) => $this->put('/admin/settings', ['namespace' => 'core', 'values' => [DiscountCap::SETTING => $percent]]);
+    $discount = fn (): int => app(PromotionEngine::class)->evaluate(($this->context)())->applied[0]->total->amount;
+
+    expect($discount())->toBe(350_000);
+    $save(30)->assertSessionHasNoErrors();
+    expect($discount())->toBe(210_000);
+    $save(0)->assertSessionHasErrors();
+    $save(101)->assertSessionHasErrors();
+    expect($discount())->toBe(210_000);
+    $save(null)->assertSessionHasNoErrors();
+    expect($discount())->toBe(350_000);
+
+    // Ghi thẳng giá trị hỏng (không qua form): về mặc định, không thành trần 1%.
+    app(Settings::class)->set('core', DiscountCap::SETTING, 0);
+    expect($discount())->toBe(350_000);
 });

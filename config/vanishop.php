@@ -8,7 +8,7 @@ return [
     /*
     | Phiên bản Core — plugin khai báo "requires.vanishop" dựa trên giá trị này (semver).
     */
-    'version' => '0.5.238',
+    'version' => '0.5.239',
 
     /*
     | Version API cho plugin (ADR-048) — tách khỏi version Core: chỉ tăng khi bề mặt trong plugin-api.snapshot đổi
@@ -436,12 +436,6 @@ return [
     'tax' => [
         // Mã TaxCalculator mặc định (plugin vani.tax-vn-vat: `vn_vat_inclusive`); không có hiệu lực → `none`.
         'calculator' => env('VANI_TAX_CALCULATOR', 'vn_vat_inclusive'),
-    ],
-
-    'promotion' => [
-        // Giá sàn: tổng giảm của một dòng không vượt tỷ lệ này (basis points; 5000 = 50%, NĐ 81/2018 — pháp chế xác nhận).
-        // Chính sách của cửa hàng tại VN; Core không cấu hình = 10000 (không giới hạn).
-        'max_discount_bp' => (int) env('VANI_PROMOTION_MAX_DISCOUNT_BP', 5000), // [Admin]
     ],
 
     // Dữ liệu demo (`php artisan db:seed --class=DemoSeeder`, chỉ dev): thư mục ảnh sản phẩm (trống = bộ ảnh đi kèm

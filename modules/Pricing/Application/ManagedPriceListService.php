@@ -109,7 +109,7 @@ final class ManagedPriceListService implements ManagedPriceLists
      */
     private function assertWithinCap(array $prices): void
     {
-        $bp = DiscountCap::basisPoints($this->settings->get('core', DiscountCap::SETTING));
+        $bp = DiscountCap::basisPoints($this->settings);
         if ($bp >= 10_000 || $prices === []) {
             return;
         }
