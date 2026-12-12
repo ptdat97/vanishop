@@ -2,7 +2,7 @@
 
 > **Mục tiêu hiện tại (2026-12-01): một cửa hàng, một người bán; ưu tiên trải nghiệm vận hành SME.** ERP connector vẫn đóng băng ([roadmap](../20-roadmap/roadmap.md)); hạng mục ngoài phạm vi: [ADR-033](../19-adr/ADR-033-out-of-scope.md).
 >
-> **Đối chiếu source ngày 2026-12-12, Core `0.5.242`, Extension API `1.104.0`**: 18 module, 38 plugin — giai đoạn `dev`, chưa cam kết tương thích ngược ([ADR-048](../19-adr/ADR-048-extension-api-version.md)). Đây là snapshot code, không phải xác nhận đã triển khai production. Thay đổi theo từng bản chỉ ghi ở [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md), không chép lại ở đây; backlog: [reference-parity-refactor §6b](../20-roadmap/reference-parity-refactor.md); tách Core/plugin: [core-plugin-extraction](../20-roadmap/core-plugin-extraction.md).
+> **Đối chiếu source ngày 2026-12-12, Core `0.5.243`, Extension API `1.105.0`**: 18 module, 38 plugin — giai đoạn `dev`, chưa cam kết tương thích ngược ([ADR-048](../19-adr/ADR-048-extension-api-version.md)). Đây là snapshot code, không phải xác nhận đã triển khai production. Thay đổi theo từng bản chỉ ghi ở [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md), không chép lại ở đây; backlog: [reference-parity-refactor §6b](../20-roadmap/reference-parity-refactor.md); tách Core/plugin: [core-plugin-extraction](../20-roadmap/core-plugin-extraction.md).
 >
 > Đếm lại: phiên bản `config/vanishop.php`; module `config/modules.php`; plugin `ls -d custom/plugin/*/ | wc -l`; trạng thái plugin `php artisan vani:plugin:list`.
 

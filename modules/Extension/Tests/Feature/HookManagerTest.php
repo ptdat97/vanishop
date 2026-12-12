@@ -142,9 +142,9 @@ it('priority mặc định 100 cho mọi loại hook: < 100 chạy trước list
         ->and(Hook::slot('test.slot'))->toBe(['trước', 'mặc định']);
 });
 
-it('vani_add_slot chèn nội dung theo priority', function () {
-    vani_add_slot('test.slot', fn (string $name) => "chào {$name}");
-    vani_add_slot('test.slot', fn () => 'đầu tiên', 50);
+it('slot chèn nội dung theo priority, truyền đối số của nơi gọi', function () {
+    Hook::onSlot('test.slot', fn (string $name) => "chào {$name}");
+    Hook::onSlot('test.slot', fn () => 'đầu tiên', 50);
 
     expect(vani_filter('test.filter', 'x'))->toBe('x')
         ->and(Hook::slot('test.slot', 'Lan'))->toBe(['đầu tiên', 'chào Lan']);

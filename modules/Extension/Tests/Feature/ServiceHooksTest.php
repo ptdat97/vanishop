@@ -42,8 +42,8 @@ function discountEveryLine(int $amount): void
     }, 10, 'vani.cod');
 }
 
-it('vani_filter và vani_add_filter đi qua HookManager: hook phải khai báo', function () {
-    vani_add_filter('vani.service.catalog.category_tree', fn (array $tree): array => [...$tree, ['slug' => 'them']]);
+it('vani_filter đi qua HookManager: hook phải khai báo', function () {
+    app(HookManager::class)->onFilter('vani.service.catalog.category_tree', fn (array $tree): array => [...$tree, ['slug' => 'them']]);
 
     expect(vani_filter('vani.service.catalog.category_tree', [], 'vi'))->toBe([['slug' => 'them']])
         ->and(fn () => vani_filter('vani.service.khong.khai.bao', 1))->toThrow(HookNotDeclared::class)

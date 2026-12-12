@@ -1,6 +1,6 @@
 # ADR-037 — Bộ helper ngắn `vani_*` cho plugin và theme
 
-- Trạng thái: Accepted · Ngày: 2026-11-03 · Người quyết định: Owner
+- Trạng thái: Accepted · Ngày: 2026-11-03 · Người quyết định: Owner · **Sửa đổi 2026-12-12**: gỡ helper không dùng (mục cuối)
 - Triển khai: **Implemented** (Core 0.3.59: `vani_route`, `vani_link`; 0.3.69: còn lại + `MediaUrls`, `PluginDirectory`, arch test mục 4, helper trong `public-api.snapshot`). `vani_admin_url` nhận tham số kiểu `mixed` như `route()`; `vani_image` trả chuỗi rỗng khi không có ảnh và chưa cấu hình ảnh thay thế; `vani_asset` trả chuỗi rỗng khi file chưa publish. `PluginDirectory` có thêm `asset()` để `vani_asset` chỉ gọi một contract.
 - Liên quan: [ADR-034](ADR-034-vanicommerce-plugin-migration.md), [ADR-036](ADR-036-service-result-hooks.md), [reference-parity-refactor §4](../20-roadmap/reference-parity-refactor.md). Danh mục: [extension-point-catalog](../04-extension/extension-point-catalog.md).
 
@@ -49,3 +49,7 @@ Cần cú pháp ngắn cho plugin và view, mà không tạo một đường th�
 
 ## Trade-offs
 Tiện như hàm toàn cục cho người viết plugin và theme, đổi lấy một danh sách helper đóng phải quản lý như public API.
+
+## Sửa đổi 2026-12-12 (Owner): gỡ ba helper
+
+Gỡ `vani_locale`, `vani_admin_url`, `vani_plugin` (Core 0.5.243 / Extension API 1.105.0): không plugin hay theme nào trong repo dùng. Thay bằng `app()->getLocale()`, `route('admin.…')`, inject `Extension\Contracts\PluginDirectory`. Contract `PluginDirectory` giữ nguyên.

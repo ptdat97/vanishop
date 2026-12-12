@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Database\Seeders\Demo;
 
 use Illuminate\Database\Seeder;
+use Modules\Extension\Contracts\PluginDirectory;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Plugin\Bundles\BundlesServiceProvider;
@@ -18,7 +19,7 @@ final class BundlesSeeder extends Seeder
         if (app()->isProduction()) {
             throw new RuntimeException('BundlesSeeder không chạy ở production.');
         }
-        if (vani_plugin(BundlesServiceProvider::ID)?->enabled !== true) {
+        if (app(PluginDirectory::class)->find(BundlesServiceProvider::ID)?->enabled !== true) {
             throw new RuntimeException('Cần bật vani.bundles để tạo combo mẫu.');
         }
 

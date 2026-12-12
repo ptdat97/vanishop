@@ -24,7 +24,6 @@ use Modules\Extension\Application\Admin\AdminMenuRegistry;
 use Modules\Extension\Application\Admin\Reports;
 use Modules\Extension\Application\Checkout\CheckoutFieldRegistry;
 use Modules\Extension\Application\Flows\FlowRegistry;
-use Modules\Extension\Application\Hooks\CallerPlugin;
 use Modules\Extension\Application\Hooks\HookManager;
 use Modules\Extension\Application\Hooks\HookRegistry;
 use Modules\Extension\Application\PendingMigrations;
@@ -139,7 +138,6 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
         $this->app->singleton(CheckoutFieldRegistry::class);
         $this->app->singleton(AccountPages::class, fn (Application $app): AccountPages => new AccountPageRegistry(fn (): PluginActivation => $app->make(PluginActivation::class)));
         $this->app->singleton(StorefrontToasts::class, fn (Application $app): StorefrontToasts => new StorefrontToastRegistry(fn (): PluginActivation => $app->make(PluginActivation::class)));
-        $this->app->singleton(CallerPlugin::class);
         $this->app->singleton(AdminExtensions::class, fn (Application $app): AdminExtensions => new AdminExtensions(fn (): PluginActivation => $app->make(PluginActivation::class), $app->make(PluginBreaker::class)));
         $this->app->alias(AdminExtensions::class, AdminScreen::class);
         $this->app->singleton(AdminNavigation::class, fn (Application $app): AdminNavigation => new AdminMenuRegistry(fn (): PluginActivation => $app->make(PluginActivation::class)));

@@ -146,7 +146,7 @@ it('Tag extension point chỉ được định nghĩa trong Contracts (plugin th
 });
 
 it('ADR-037: class trong modules/ không gọi helper vani_* dành cho plugin/theme (inject contract)', function () {
-    $helpers = ['vani_setting', 'vani_money', 'vani_locale', 'vani_customer', 'vani_staff', 'vani_admin_url', 'vani_image', 'vani_media', 'vani_srcset', 'vani_product_ratio', 'vani_asset', 'vani_plugin', 'vani_route', 'vani_link'];
+    $helpers = ['vani_setting', 'vani_money', 'vani_customer', 'vani_staff', 'vani_image', 'vani_media', 'vani_srcset', 'vani_product_ratio', 'vani_asset', 'vani_route', 'vani_link'];
     $offenders = [];
     foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(base_path('modules'), FilesystemIterator::SKIP_DOTS)) as $file) {
         $path = (string) $file;

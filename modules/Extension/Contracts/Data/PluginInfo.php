@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Modules\Extension\Contracts\Data;
 
 /**
- * Thông tin chỉ đọc của một plugin (ADR-037, `vani_plugin()`): manifest + trạng thái bật. Không thao tác lifecycle.
+ * Thông tin chỉ đọc của một plugin (đọc qua `PluginDirectory`): manifest + trạng thái bật. Không thao tác lifecycle.
  */
 final readonly class PluginInfo
 {

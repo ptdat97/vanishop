@@ -8,6 +8,7 @@ use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Contracts\Customers;
 use Modules\Extension\Application\Plugins\PluginAssets;
 use Modules\Extension\Application\Plugins\PluginManager;
+use Modules\Extension\Contracts\PluginDirectory;
 use Modules\Extension\Tests\Fixtures\FixturePlugins;
 use Modules\Shared\Context\Actor;
 use Modules\Shared\Context\ActorType;
@@ -46,11 +47,11 @@ describe('tài nguyên tĩnh plugin', function () {
             ->and(File::get("{$this->public}/fixture.widget/css/widget.{$hash}.css"))->toBe('body{color:red}')
             ->and(File::glob("{$this->public}/fixture.widget/*.php"))->toBe([])
             ->and(vani_asset('fixture.widget', 'evil.php'))->toBe('')
-            ->and(vani_plugin('fixture.widget'))->toMatchObject(['id' => 'fixture.widget', 'name' => 'Tiện ích', 'version' => '1.0.0', 'enabled' => true, 'author' => 'Lan'])
-            ->and(vani_plugin('khong.co'))->toBeNull();
+            ->and(app(PluginDirectory::class)->find('fixture.widget'))->toMatchObject(['id' => 'fixture.widget', 'name' => 'Tiện ích', 'version' => '1.0.0', 'enabled' => true, 'author' => 'Lan'])
+            ->and(app(PluginDirectory::class)->find('khong.co'))->toBeNull();
 
         $this->plugins->disable('fixture.widget');
-        expect(vani_plugin('fixture.widget')->enabled)->toBeFalse();
+        expect(app(PluginDirectory::class)->find('fixture.widget')->enabled)->toBeFalse();
         $this->plugins->uninstall('fixture.widget');
         expect(is_dir("{$this->public}/fixture.widget"))->toBeFalse();
     });
@@ -83,17 +84,14 @@ describe('tài nguyên tĩnh plugin', function () {
     });
 });
 
-it('vani_setting, vani_money, vani_locale, vani_admin_url', function () {
+it('vani_setting, vani_money', function () {
     app(CurrentContext::class)->set(ContextScope::system('test'));
     app(Settings::class)->set('core', 'storefront.per_page', 36);
     app(CurrentContext::class)->set(new ContextScope(Actor::guest(), 'en'));
 
     expect(vani_setting('core', 'storefront.per_page'))->toBe(36)
         ->and(vani_setting('core', 'khong.co', 'mac-dinh'))->toBe('mac-dinh')
-        ->and(vani_money(250_000))->toBe(app(MoneyFormatter::class)->formatAmount(250_000, (string) config('vanishop.currency')))
-        ->and(vani_locale())->toBe('en')
-        ->and(vani_admin_url('dashboard'))->toBe(route('admin.dashboard'))
-        ->and(vani_admin_url('admin.dashboard'))->toBe(route('admin.dashboard'));
+        ->and(vani_money(250_000))->toBe(app(MoneyFormatter::class)->formatAmount(250_000, (string) config('vanishop.currency')));
 });
 
 it('vani_customer chỉ trả khách đang đăng nhập (DTO); vani_staff chỉ trả nhân viên', function () {

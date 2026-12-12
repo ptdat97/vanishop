@@ -41,7 +41,7 @@ VaniShop ưu tiên mô hình SME trước: giao diện quản trị đơn giản
 
 ## Trạng thái hiện tại
 
-Snapshot source ngày 2026-12-12: Core `0.5.242`, Extension API `1.104.0`, 18 module và 38 plugin. Extension API vẫn ở giai đoạn `dev`; API Admin v1 chưa triển khai, Integration API v1 mới có một phần endpoint. Plugin chạy cùng process PHP, không phải sandbox.
+Snapshot source ngày 2026-12-12: Core `0.5.243`, Extension API `1.105.0`, 18 module và 38 plugin. Extension API vẫn ở giai đoạn `dev`; API Admin v1 chưa triển khai, Integration API v1 mới có một phần endpoint. Plugin chạy cùng process PHP, không phải sandbox.
 
 **Chưa sẵn sàng mở bán production.** Còn cần xác minh tích hợp được chọn trên sandbox/OA thật, load test staging, pentest/CSP, diễn tập khôi phục trên hạ tầng/bucket thực, điều kiện pháp lý và hosting. Tình trạng theo module/plugin, P0/P1/P2 và bằng chứng nằm trong [docs/00-overview/status.md](docs/00-overview/status.md); lịch sử API plugin ở [CHANGELOG-extension](docs/04-extension/CHANGELOG-extension.md).
 

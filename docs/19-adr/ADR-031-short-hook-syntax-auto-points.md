@@ -1,6 +1,6 @@
 # ADR-031 — Cú pháp hook ngắn và điểm mở rộng tự động, giữ kiểm soát của HookManager
 
-- Trạng thái: Accepted · Ngày: 2026-10-02 · Người quyết định: Owner · **Sửa đổi 2026-12-04**: bỏ mục 2 và 3 (mục cuối)
+- Trạng thái: Accepted · Ngày: 2026-10-02 · Người quyết định: Owner · **Sửa đổi 2026-12-04**: bỏ mục 2 và 3 (mục cuối) · **Sửa đổi 2026-12-12**: gỡ helper không dùng (mục cuối)
 - Mở rộng: [ADR-004](ADR-004-extension-points.md), [ADR-030](ADR-030-extension-surface-v2.md). Nghiên cứu: BeikeShop v3.0.0.11 (chỉ khái niệm, [clean-room](../01-principles/clean-room-license.md)).
 
 ## Context
@@ -35,3 +35,7 @@ Lý do:
 - `vani.admin.page.*` không có tác dụng thực: plugin thêm được prop vào trang Admin nhưng trang Vue chỉ hiện prop nó biết. Phần mở rộng Admin đi qua registry `AdminScreen` (form, cột, bộ lọc, thao tác, công cụ, tab).
 - `vani.storefront.view.*` và `vani.api.storefront.*` trùng với slot storefront (hiển thị), `StorefrontEnricher` (thêm dữ liệu cho sản phẩm, thẻ sản phẩm, giỏ, đơn — cả trang theme lẫn API) và theme con override view. Hai cơ chế cho một nhu cầu, trong khi điểm tự động gắn với tên view/route nên đổi tên là plugin mất tác dụng mà không báo lỗi (hệ quả (−) ở trên).
 - Cần thêm dữ liệu cho tài nguyên khác (danh mục, trang…): mở rộng `StorefrontEnricher` (đề xuất sửa Core, [plugin-system §10a](../05-plugin/plugin-system.md#10a-thiếu-điểm-mở-rộng--đề-xuất-sửa-core)) thay vì filter trên toàn bộ phản hồi.
+
+## Sửa đổi 2026-12-12 (Owner): thu hẹp mục 1
+
+Từ Core 0.5.243 / Extension API 1.105.0 chỉ còn `vani_filter()` (Core phát filter tại kết quả service). Gỡ `vani_action()`, `vani_add_filter()`, `vani_add_action()`, `vani_add_slot()` và việc suy ra plugin từ backtrace (`CallerPlugin`). Không plugin nào trong 38 plugin dùng; mọi plugin đăng ký bằng `PluginServiceProvider::onFilter()`/`onAction()`/`onSlot()`, biết chắc plugin sở hữu. Mỗi việc một cơ chế.

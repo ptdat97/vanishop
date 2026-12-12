@@ -6,6 +6,20 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.243 — 2026-12-12 · Extension API 1.105.0
+
+Gỡ 7 helper không plugin hay theme nào trong repo dùng, để mỗi việc còn một cách làm ([ADR-031](../19-adr/ADR-031-short-hook-syntax-auto-points.md), [ADR-037](../19-adr/ADR-037-vani-helpers.md)).
+
+| Phá vỡ: đã gỡ | Dùng thay |
+|---|---|
+| `vani_add_filter()`, `vani_add_action()`, `vani_add_slot()` | `$this->onFilter()`, `onAction()`, `onSlot()` trong `PluginServiceProvider` |
+| `vani_action()` | Không có: hook do Core phát |
+| `vani_locale()` | `app()->getLocale()` |
+| `vani_admin_url('x')` | `route('admin.x')` |
+| `vani_plugin($id)` | `Extension\Contracts\PluginDirectory::find($id)` |
+
+**Plugin cần cập nhật:** không plugin nào trong repo.
+
 ## 0.5.242 — 2026-12-12 · Extension API 1.104.0
 
 Sửa lỗi: Admin hạ trần giảm giá rồi khách bớt hàng trong đơn đã đặt thì đơn bị thu hồi ưu đãi oan. `PromotionEngine::recheck` nay kẹp theo trần lúc đặt: `AppliedPromotion::$recheckConfig` có thêm khoá `max_discount_bp`, lưu ở `promotion_usages.recheck_config`. Đơn đặt trước bản này dùng trần hiện tại. Không migration, plugin không phải sửa.

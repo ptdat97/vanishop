@@ -238,7 +238,7 @@ Các slot `layout.*` chạy trên HTML storefront có thể được cache CDN; 
 
 ### 4.2 Hook tại kết quả service (0.3.47, [ADR-036](../19-adr/ADR-036-service-result-hooks.md))
 
-Core gọi `vani_filter('vani.service.<module>.<kết quả>', $value, ...$args)` ngay tại kết quả của service nghiệp vụ; plugin đăng ký listener bằng `vani_add_filter()` trong `boot()`. Các helper `vani_*` đi qua HookManager (khai báo, kiểm kiểu, plugin sở hữu, đo thời gian). Filter phải trả **cùng kiểu** với đầu vào (DTO bất biến: tạo bản mới qua `with*()`/constructor).
+Core gọi `vani_filter('vani.service.<module>.<kết quả>', $value, ...$args)` ngay tại kết quả của service nghiệp vụ; plugin đăng ký listener bằng `$this->onFilter()` trong `boot()`. Cả hai đi qua HookManager (khai báo, kiểm kiểu, plugin sở hữu, đo thời gian). Filter phải trả **cùng kiểu** với đầu vào (DTO bất biến: tạo bản mới qua `with*()`/constructor).
 
 | Hook | Giá trị | Args thêm | Lỗi listener | Mục đích |
 |---|---|---|---|---|
@@ -260,7 +260,7 @@ Core gọi `vani_filter('vani.service.<module>.<kết quả>', $value, ...$args)
 
 ```php
 // Plugin: giảm theo điểm thưởng (tương đương "thêm một dòng total" ở hệ tham chiếu)
-vani_add_filter('vani.service.checkout.totals', function (TotalsContext $context): TotalsContext {
+$this->onFilter('vani.service.checkout.totals', function (TotalsContext $context): TotalsContext {
     $shares = $context->money(50_000)->allocate(array_map(fn (TotalsLine $line): int => $line->total()->amount, $context->lines));
     $lines = array_map(fn (TotalsLine $line, Money $share): TotalsLine => $line->withDiscount($line->discount->add($share)), $context->lines, $shares);
 
@@ -287,7 +287,7 @@ Tiền chỉ đổi qua `totals`, `pricing.prices`, `promotion.result`. Phân b�
 | `storefrontToast(key, message, type, duration)` | Khai báo toast storefront; JS của plugin phát `vani:toast` `{ id: '<plugin id>:<key>', params }`, theme hiện theo ngôn ngữ trang — Implemented (0.5.241, tham chiếu `vani.wishlist`). Cách dùng: [storefront §Toast](../14-storefront/storefront.md) |
 | `storefrontPages(file, prefix, cacheable)` theo ngôn ngữ | `prefix` nhận mảng `['vi' => 'tin-tuc', 'en' => 'news']` → thêm `/en/news/…` (tên `storefront.en.p.{slug}.…`); chuỗi = chỉ ngôn ngữ mặc định. Sinh URL bằng `vani_route()` — Implemented (0.3.59, ADR-038) |
 | `storefrontPages()` + `storefrontViews()` | Trang native `/p/{slug}/…` trong layout theme; theme override view plugin tại `custom/theme/<theme>/plugins/{slug}/` — Implemented (0.3.3). `prefix:` (0.3.14): URL đẹp `/{prefix}/…` (vd. `/tin-tuc`), không trùng route Core (`StorefrontPrefixes::RESERVED`, arch test) hay plugin khác — tham chiếu `vani.cms`. `cacheable: true` (0.3.34): trang không phiên, CDN cache được ([storefront §5](../14-storefront/storefront.md)) |
-| Helper plugin/theme (ADR-037) | `vani_setting`, `vani_money`, `vani_phone` (0.5.217), `vani_locale`, `vani_customer`, `vani_staff`, `vani_admin_url`, `vani_image` (`Catalog\Contracts\MediaUrls`), `vani_link`, `vani_route`, `vani_asset`, `vani_plugin` (`Extension\Contracts\PluginDirectory`) — Implemented (0.3.69). Class trong `modules/` không dùng (arch test) |
+| Helper plugin/theme (ADR-037) | `vani_setting`, `vani_money`, `vani_phone` (0.5.217), `vani_customer`, `vani_staff`, `vani_image` (`Catalog\Contracts\MediaUrls`), `vani_link`, `vani_route`, `vani_asset` (`Extension\Contracts\PluginDirectory`) — Implemented (0.3.69; gỡ `vani_locale`, `vani_admin_url`, `vani_plugin` ở 0.5.243). Class trong `modules/` không dùng (arch test) |
 | Origin storefront ngoài (0.5.164, G35/G36) | `vanishop.storefront.url` / `.mode` (`VANI_STOREFRONT_URL`, `VANI_STOREFRONT_MODE`): URL tuyệt đối của mọi route `storefront.*` (Core và plugin, qua `route()`, `vani_route()`, `LocalizedUrls`) dùng origin storefront ngoài, cùng đường dẫn; `headless` → route web `storefront.*` trả 404 (`Shared\Http\Middleware\StorefrontWebMode`, cuối nhóm `web`). `Shared\Support\StorefrontOrigin`. Không phải hook — plugin không cần làm gì nếu sinh URL bằng route. **Implemented** |
 | `accountRoutes(file, segment)` | Trang plugin dưới `/tai-khoan/{segment}` (`/en/account/…`), bắt buộc đăng nhập — Implemented (0.3.76, tham chiếu `vani.wishlist`). Gắn menu bằng `accountPage()` |
 | `webhookRoutes()` | `/api/integrations/{slug}/…` — Implemented |

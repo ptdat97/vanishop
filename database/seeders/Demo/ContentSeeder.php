@@ -7,6 +7,7 @@ namespace Database\Seeders\Demo;
 use Illuminate\Database\Seeder;
 use Modules\Catalog\Persistence\Models\Category;
 use Modules\Extension\Contracts\Extensions;
+use Modules\Extension\Contracts\PluginDirectory;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\Lookbook\Infrastructure\Lookbooks;
 use Plugin\Lookbook\Persistence\Lookbook;
@@ -48,7 +49,7 @@ final class ContentSeeder extends Seeder
 
     public static function enabled(string $pluginId): bool
     {
-        return vani_plugin($pluginId)?->enabled === true;
+        return app(PluginDirectory::class)->find($pluginId)?->enabled === true;
     }
 
     private function lookbooks(): void
