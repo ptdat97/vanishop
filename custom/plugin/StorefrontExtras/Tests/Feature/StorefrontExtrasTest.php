@@ -1,9 +1,11 @@
 <?php
 
+use Illuminate\Cache\Events\RetrievingManyKeys;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -100,6 +102,21 @@ it('Bán chạy: theo số lượng đã bán, bỏ sản phẩm không còn bá
 
     $products = app(BestsellersBlock::class)->resolve(['limit' => 2, 'days' => '30'], 'vi')['products'];
     expect(array_column($products, 'id'))->toBe([$this->s->product_id, $other->id]);
+});
+
+it('Bán chạy: khai báo trước thẻ rồi dựng khối chỉ đọc cache một lần cho mỗi khoảng ngày', function () {
+    $reads = [];
+    Event::listen(function (RetrievingManyKeys $event) use (&$reads): void {
+        $reads = [...$reads, ...array_filter($event->keys, fn (string $key): bool => str_starts_with($key, 'vani-extras:bestsellers:'))];
+    });
+
+    $block = app(BestsellersBlock::class);
+    foreach (['30', '7'] as $days) {
+        $block->productIds(['limit' => 2, 'days' => $days], 'vi');
+        $block->resolve(['limit' => 2, 'days' => $days], 'vi');
+    }
+
+    expect($reads)->toBe(['vani-extras:bestsellers:30', 'vani-extras:bestsellers:7']);
 });
 
 it('Video hero chưa chọn video thì không dựng; Markdown bỏ HTML thô và link javascript:', function () {

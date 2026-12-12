@@ -18,6 +18,9 @@ use Plugin\StorefrontExtras\Infrastructure\Products;
  */
 final class BestsellersBlock implements PrefetchesProductCards, StorefrontBlock
 {
+    /** @var array<int, list<int>> số ngày → id đã đọc; khối được tạo mới mỗi lần dựng trang nên không giữ qua request */
+    private array $idsByDays = [];
+
     public function __construct(
         private readonly OrderStatistics $statistics,
         private readonly Products $products,
@@ -84,7 +87,8 @@ final class BestsellersBlock implements PrefetchesProductCards, StorefrontBlock
     }
 
     /**
-     * Tươi 1 giờ, sau đó trả bản cũ trong lúc tính lại nền (chống dồn tải, §6b L59).
+     * Tươi 1 giờ, sau đó trả bản cũ trong lúc tính lại nền (chống dồn tải, §6b L59). `productIds()` và `resolve()` của
+     * cùng lần dựng trang chỉ đọc cache một lần.
      *
      * @param  array<string, mixed>  $config
      * @return list<int>
@@ -93,7 +97,7 @@ final class BestsellersBlock implements PrefetchesProductCards, StorefrontBlock
     {
         $days = in_array((string) ($config['days'] ?? '30'), ['7', '30', '90'], true) ? (int) $config['days'] : 30;
 
-        return array_map('intval', Cache::flexible("vani-extras:bestsellers:{$days}", [3600, 7200], fn (): array => array_column(
+        return $this->idsByDays[$days] ??= array_map('intval', Cache::flexible("vani-extras:bestsellers:{$days}", [3600, 7200], fn (): array => array_column(
             $this->statistics->topProducts(new DateTimeImmutable("-{$days} days"), new DateTimeImmutable, 60),
             'product_id',
         ), ['seconds' => 60]));

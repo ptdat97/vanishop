@@ -2,7 +2,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "vani.storefront-extras — Storefront API",
-        "version": "1.10.0",
+        "version": "1.10.1",
         "description": "Plugin không có route Storefront API riêng; tệp này công bố schema dữ liệu các khối trang chủ (`GET /pages/home` của Core) — `components.schemas[\"block.<type>\"]`, kiểm bằng Modules\\Storefront\\Testing\\StorefrontBlockContract (G15)."
     },
     "paths": {},
