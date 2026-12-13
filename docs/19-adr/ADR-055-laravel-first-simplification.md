@@ -1,7 +1,7 @@
 # ADR-055 — Laravel trước, thủ tục hợp đồng theo giai đoạn, gộp Tenancy vào Shared, gỡ hook chưa dùng
 
 - Trạng thái: **Accepted** · Ngày: 2026-12-13 · Người đề xuất: AI agent · Người quyết định: Owner (2026-12-13)
-- Code: §3 **Implemented** (Core 0.5.248). §1 (bỏ `action` hook), §2 và §4: làm theo đợt, xem [architecture-simplification §6](../20-roadmap/architecture-simplification.md#6-lộ-trình).
+- Code: **Implemented** (2026-12-13, Core 0.5.248 — giai đoạn dev không tăng version): §3 thủ tục theo giai đoạn, §1 + §4 bỏ `action` hook và gỡ 15 hook, §2 gộp Tenancy. Tiến độ các đợt khác: [architecture-simplification §6](../20-roadmap/architecture-simplification.md#6-lộ-trình).
 - Sửa đổi: [ADR-048](ADR-048-extension-api-version.md) phần "sửa đổi 2026-11-20" (giai đoạn dev chỉ hạ major xuống minor) và [R38](../01-principles/architecture-rules.md) về thủ tục version. Giữ nguyên quy tắc version của ADR-048 §5 cho giai đoạn `stable`.
 
 ## Context

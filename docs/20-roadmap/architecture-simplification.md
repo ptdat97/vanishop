@@ -1,6 +1,6 @@
 # Đánh giá kiến trúc và đề xuất tinh gọn (2026-12)
 
-> Trạng thái: **Partially Implemented** — Owner chốt 2026-12-13 nguyên tắc "Laravel trước", đợt A, C, E ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)); tiến độ ở [§6](#6-lộ-trình). Đợt B, D và luật R7 còn chờ quyết ([§8](#8-cần-owner-quyết-định)).
+> Trạng thái: **Partially Implemented** — Owner chốt 2026-12-13 nguyên tắc "Laravel trước", đợt A, C, E ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)) — cả ba đã xong; tiến độ ở [§6](#6-lộ-trình). Đợt B, D và luật R7 còn chờ quyết ([§8](#8-cần-owner-quyết-định)).
 
 ## 1. Kết luận ngắn
 
