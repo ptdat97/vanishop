@@ -11,12 +11,14 @@ use Illuminate\Support\Facades\Log;
 use Modules\Shared\Context\Actor;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Contracts\InTransactionEvent;
 use Throwable;
 
 /**
  * Domain event → listener của plugin: chỉ gọi khi plugin đang bật, chạy với actor hệ thống của plugin.
  *
- * Domain event là phản ứng phụ sau commit: lỗi của listener plugin được ghi log, không làm hỏng request/job.
+ * Domain event là phản ứng phụ sau commit: lỗi của listener plugin được ghi log, không làm hỏng request/job. Riêng event
+ * {@see InTransactionEvent} là một phần của thao tác: lỗi được ném tiếp để thao tác rollback.
  * Singleton: giữ danh sách plugin nghe từng event để `vani:flows` cho thấy ai chạy sau commit.
  */
 final class PluginEventListeners
@@ -79,6 +81,9 @@ final class PluginEventListeners
             try {
                 $this->resolve($handler)($payload);
             } catch (Throwable $exception) {
+                if ($payload instanceof InTransactionEvent) {
+                    throw $exception;
+                }
                 report($exception);
                 Log::error('Listener của plugin lỗi khi xử lý domain event.', [
                     'plugin' => $pluginId, 'event' => $payload::class, 'error' => $exception->getMessage(),

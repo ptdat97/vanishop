@@ -18,7 +18,6 @@ type LineTrace = {
         reason: string;
         candidates: Candidate[];
         excluded: Array<{ price_list_code: string; reason: string }>;
-        adjustment: { by: string; original_amount: number; original_compare_at: number | null } | null;
     } | null;
     guard: { requested: number; allowed: number } | null;
 };
@@ -67,10 +66,6 @@ const winner = (line: LineTrace): Candidate | undefined => line.price?.candidate
 
                 <p v-for="excluded in line.price?.excluded ?? []" :key="excluded.price_list_code">
                     {{ t(`ordering::admin.pricing_trace.excluded.${excluded.reason}`, { list: excluded.price_list_code }) }}
-                </p>
-
-                <p v-if="line.price?.adjustment" data-pricing-trace-adjustment>
-                    {{ t(`ordering::admin.pricing_trace.adjusted.${line.price.adjustment.by}`, { amount: money(line.price.adjustment.original_amount) }) }}
                 </p>
 
                 <p v-if="line.guard" data-pricing-trace-guard>

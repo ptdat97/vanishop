@@ -69,7 +69,7 @@ it('đặt hàng gọi hook đúng thứ tự, đúng phía của transaction nh
 
 it('vani:flows in các bước của luồng và báo thành công khi khai báo hook khớp', function () {
     $this->artisan('vani:flows', ['flow' => CheckoutFlows::PLACE_ORDER])
-        ->expectsOutputToContain('hook vani.order.after_create')
+        ->expectsOutputToContain('event OrderPlacing')
         ->expectsOutputToContain('TotalsCalculator guard')
         ->assertSuccessful();
 

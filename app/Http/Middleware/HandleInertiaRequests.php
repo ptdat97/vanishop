@@ -11,7 +11,6 @@ use Inertia\Inertia;
 use Inertia\Middleware;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\RichTextEditor;
-use Modules\Extension\Facades\Hook;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Shared\Support\AdminTranslations;
@@ -100,14 +99,8 @@ final class HandleInertiaRequests extends Middleware
     private function richTextEditor(): ?string
     {
         $editors = app(Extensions::class)->implementations(RichTextEditor::TAG, RichTextEditor::class, fn (RichTextEditor $editor): string => $editor->component());
-        $default = array_key_first($editors) ?? '';
-        $selected = Hook::filter('vani.admin.rich_text.editor', $default, array_keys($editors));
 
-        if ($selected === '') {
-            return null;
-        }
-
-        return is_string($selected) && isset($editors[$selected]) ? $selected : ($default ?: null);
+        return array_key_first($editors);
     }
 
     /**

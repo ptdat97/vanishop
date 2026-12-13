@@ -86,7 +86,7 @@ final class PlaceOrder
                 $order = $this->orders->create(OrderDraft::from($checkout, $totals, $reservation));  // snapshot
                 $payment = $this->payments->createIntent($order, $checkout->paymentMethod);
                 $this->promotions->recordUsage($order, $totals);                  // UPDATE có điều kiện
-                Hook::action('vani.order.after_create', OrderData::from($order)); // plugin ghi DB, không I/O
+                event(new OrderPlacing($order));                                  // InTransactionEvent: plugin ghi DB, không I/O; lỗi → rollback
                 $this->carts->markOrdered($cart, $order, $cart->selectedLines()); // chỉ dòng đã chọn rời giỏ
 
                 return new PlaceOrderResult($order, $payment);

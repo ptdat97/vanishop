@@ -25,17 +25,6 @@ it('hook vani.product.before_save chặn lưu khi plugin báo lỗi', function (
     expect(T::product($this->brand->id, ['product_code' => 'LM01'])->product_code)->toBe('LM01');
 });
 
-it('hook vani.product.after_save chạy trong transaction với id sản phẩm', function () {
-    $seen = [];
-    Hook::onAction('vani.product.after_save', function (int $productId) use (&$seen) {
-        $seen[] = $productId;
-    });
-
-    $product = T::product($this->brand->id);
-
-    expect($seen)->toBe([$product->id]);
-});
-
 it('phát event sau commit: tạo sản phẩm → ProductCreated, xoá nháp → ProductArchived', function () {
     $events = [];
     Event::listen([ProductCreated::class, ProductArchived::class], function (object $event) use (&$events): void {

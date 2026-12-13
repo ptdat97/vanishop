@@ -13,7 +13,6 @@ use Modules\Extension\Domain\Hooks\HookNotDeclared;
 use Modules\Extension\Domain\Hooks\HookNotPublic;
 use Modules\Extension\Domain\Hooks\HookReturnTypeMismatch;
 use Modules\Extension\Domain\Hooks\HookTransactionUndeclared;
-use Modules\Extension\Domain\Hooks\HookType;
 use Modules\Shared\Support\ExternalCalls;
 use Throwable;
 use TorMorten\Eventy\Events;
@@ -27,7 +26,7 @@ use TorMorten\Eventy\Events;
 final class HookManager
 {
     /**
-     * Priority mặc định cho mọi loại hook (filter, action, validate, slot). Số nhỏ chạy trước. 100 chừa chỗ hai phía:
+     * Priority mặc định cho mọi loại hook (filter, validate, slot). Số nhỏ chạy trước. 100 chừa chỗ hai phía:
      * cần chạy trước listener mặc định dùng < 100, cần chạy sau dùng > 100 (0.3.54; trước đó 10).
      */
     public const int DEFAULT_PRIORITY = 100;
@@ -68,14 +67,6 @@ final class HookManager
         $this->trace($name, 'filter');
 
         return $this->events->filter($name, $value, ...$args);
-    }
-
-    public function action(string $name, mixed ...$args): void
-    {
-        $this->assertDispatchable($name);
-        $this->trace($name, 'action');
-
-        $this->events->action($name, ...$args);
     }
 
     /**
@@ -135,26 +126,6 @@ final class HookManager
             Log::warning('Filter trả sai kiểu, bỏ qua kết quả của listener.', ['hook' => $name, 'plugin' => $pluginId, 'expected' => get_debug_type($value), 'actual' => get_debug_type($result)]);
 
             return $value;
-        });
-    }
-
-    public function onAction(string $name, callable $callback, int $priority = self::DEFAULT_PRIORITY, ?string $pluginId = null): void
-    {
-        $this->listen($name, $pluginId, $priority, function (mixed ...$args) use ($name, $callback, $pluginId): void {
-            if (! $this->isActive($pluginId)) {
-                return;
-            }
-
-            try {
-                $callback(...$args);
-            } catch (Throwable $exception) {
-                // Điểm on_error: skip (điểm hiển thị): listener lỗi không làm hỏng luồng.
-                if (! $this->skipsErrors($name)) {
-                    throw $exception;
-                }
-                report($exception);
-                Log::warning('Action lỗi, bỏ qua listener.', ['hook' => $name, 'plugin' => $pluginId]);
-            }
         });
     }
 
@@ -260,12 +231,7 @@ final class HookManager
 
         $callable = new HookListener($pluginId, $this->timed($name, $pluginId, $listener));
 
-        $type = $definition->type ?? HookType::Filter;
-        if ($type === HookType::Action) {
-            $this->events->addAction($name, $callable, $priority, self::MAX_ARGUMENTS);
-        } else {
-            $this->events->addFilter($name, $callable, $priority, self::MAX_ARGUMENTS);
-        }
+        $this->events->addFilter($name, $callable, $priority, self::MAX_ARGUMENTS);
     }
 
     /**

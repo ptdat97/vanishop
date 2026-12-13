@@ -211,6 +211,12 @@ interface Modules\Checkout\Contracts\TotalsCalculator
 interface Modules\Checkout\Contracts\VoucherPreview
   const MAX_CODES = 50
   forCart(Modules\Cart\Contracts\Data\CartKey $cart, array $codes): array
+class Modules\Checkout\Events\OrderPlacing
+  __construct(Modules\Ordering\Contracts\Data\PlacedOrder $order)
+  static dispatch(...$arguments)
+  static dispatchIf($boolean, ...$arguments)
+  static dispatchUnless($boolean, ...$arguments)
+  static broadcast(...$arguments)
 interface Modules\Customer\Contracts\AuthProvider
   const TAG = 'vani.customer.auth_providers'
   code(): string
@@ -962,12 +968,9 @@ class Modules\Pricing\Contracts\Data\PriceDecision
   const OUTCOME_LATER_LIST = 'later_list'
   const EXCLUDED_OUTSIDE_SCHEDULE = 'outside_schedule'
   const EXCLUDED_QUOTA_EXHAUSTED = 'quota_exhausted'
-  const ADJUSTED_BY_PLUGIN = 'plugin'
-  const ADJUSTED_BY_PLUGIN_CAPPED = 'plugin_capped'
   __construct(string $strategy, string $reason, array $candidates = array (
 ), array $excluded = array (
-), ?array $adjustment = NULL)
-  withAdjustment(string $by, int $originalAmount, ?int $originalCompareAt): self
+))
   toArray(): array
   static fromArray(array $data): self
 class Modules\Pricing\Contracts\Data\PriceQuotaRule
@@ -1161,6 +1164,7 @@ class Modules\Shared\Contracts\Data\Alert
   const RESOLVED = 'resolved'
   __construct(string $key, string $severity, string $state, string $title, string $detail, DateTimeImmutable $since)
   subject(): string
+interface Modules\Shared\Contracts\InTransactionEvent
 interface Modules\Shared\Contracts\PageCacheInvalidator [experimental]
   invalidate(string ...$tags): void
   invalidateNow(string ...$tags): void
@@ -1338,7 +1342,6 @@ function vani_route(string $name, mixed $parameters = array (
 hook vani.admin.dashboard.tasks slot()
 hook vani.admin.order.sidebar slot(order: Modules\Ordering\Contracts\Data\OrderDetail)
 hook vani.admin.order.timeline slot(order: Modules\Ordering\Contracts\Data\OrderDetail)
-hook vani.admin.rich_text.editor filter(editor: string, available: list<string>)
 hook vani.cart.validate_line validate(draft: Modules\Cart\Contracts\Data\CartLineDraft)
 hook vani.catalog.listing.query filter(query: Modules\Catalog\Contracts\Data\ProductSearchQuery)
 hook vani.checkout.after_validate validate(request: Modules\Checkout\Contracts\Data\CheckoutRequest, totals: Modules\Checkout\Contracts\Data\Totals)
@@ -1350,32 +1353,17 @@ hook vani.customer.before_delete validate(customerId: int)
 hook vani.fulfillment.before_push validate(shipment: Modules\Fulfillment\Contracts\Data\ShipmentData)
 hook vani.integration.order_payload filter(payload: array, order: Modules\Ordering\Contracts\Data\OrderData)
 hook vani.inventory.low_stock_threshold filter(threshold: int, productId: int, categories: list<array{id?: int, slug?: string}>)
-hook vani.order.after_create action(order: Modules\Ordering\Contracts\Data\PlacedOrder)
 hook vani.order.before_confirm validate(order: Modules\Ordering\Contracts\Data\OrderData)
 hook vani.order.before_create filter(meta: array, request: Modules\Checkout\Contracts\Data\CheckoutRequest, totals: Modules\Checkout\Contracts\Data\Totals)
-hook vani.order.cancellation_reasons filter(reasons: array<string, string>, builtIn: array<string, string>)
 hook vani.payment.before_refund validate(payment: Modules\Payment\Contracts\Data\PaymentView, amount: Modules\Shared\Domain\Money\Money, reason: string)
 hook vani.pricing.bulk.warnings_batch filter(warnings: array<int, list<string>>, rows: list<array{variant_id: int, list_amount: int|null, amount: int, price_list: string}>)
 hook vani.pricing.unit_costs filter(costs: array<int, int>, variantIds: list<int>)
-hook vani.product.after_save action(productId: int)
 hook vani.product.before_save validate(draft: Modules\Catalog\Contracts\Data\ProductDraft)
 hook vani.returns.before_approve validate(return: Modules\Returns\Contracts\Data\ReturnView)
-hook vani.service.catalog.brand filter(brand: array<string, mixed>, slug: string)
-hook vani.service.catalog.brands filter(brands: list<array<string, mixed>>)
-hook vani.service.catalog.category_tree filter(tree: list<array<string, mixed>>, locale: string)
-hook vani.service.catalog.product_detail filter(product: array<string, mixed>, slug: string, locale: string)
-hook vani.service.catalog.products_by_ids filter(items: list<array<string, mixed>>, locale: string)
-hook vani.service.catalog.search filter(result: array{items: list<array<string, mixed>>, total: int, page: int, per_page: int, facets: array<string, mixed>, filters: list<array<string, mixed>>}, filters: Modules\Catalog\Contracts\Data\ProductFilters, locale: string)
-hook vani.service.catalog.suggestions filter(result: array{products: list<array<string, mixed>>, categories: list<array<string, mixed>>, brands: list<array<string, mixed>>}, text: string, locale: string)
-hook vani.service.checkout.quote filter(quote: Modules\Checkout\Contracts\Data\CheckoutQuote, request: Modules\Checkout\Contracts\Data\CheckoutRequest)
 hook vani.service.checkout.totals filter(context: Modules\Checkout\Contracts\Data\TotalsContext)
 hook vani.service.customer.profile_attributes filter(attributes: array<string, mixed>, customerId: int)
 hook vani.service.fulfillment.shipment_data filter(data: Modules\Fulfillment\Contracts\Data\ShipmentData, shipment: Modules\Fulfillment\Persistence\Models\Shipment)
 hook vani.service.notification.request filter(request: Modules\Notification\Contracts\Data\NotificationRequest)
-hook vani.service.ordering.order_detail filter(detail: Modules\Ordering\Contracts\Data\OrderDetail, order: Modules\Ordering\Persistence\Models\Order, masked: bool)
-hook vani.service.payment.view filter(view: Modules\Payment\Contracts\Data\PaymentView, payment: Modules\Payment\Persistence\Models\Payment)
-hook vani.service.pricing.prices filter(prices: array<int, Modules\Pricing\Contracts\Data\ResolvedPrice>, context: Modules\Pricing\Contracts\Data\PricingContext)
-hook vani.service.returns.view filter(view: Modules\Returns\Contracts\Data\ReturnView, return: Modules\Returns\Persistence\Models\ReturnRequest)
 hook vani.storefront.account.addresses slot(addresses: list<array<string, mixed>>)
 hook vani.storefront.account.dashboard slot(customer: Modules\Customer\Contracts\Data\CustomerData)
 hook vani.storefront.account.login slot()

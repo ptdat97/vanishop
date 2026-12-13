@@ -26,14 +26,6 @@ return [
         'args' => [],
         'description' => 'Nhãn cách thanh toán cho bộ lọc/cột danh sách đơn Admin (Ordering không biết cổng nào được cài). Listener trả array<string, string> mã ⇒ nhãn. Internal: chỉ Payment góp (Payment đứng sau Ordering nên Ordering không gọi được contract của Payment; nhãn cổng của plugin đi qua GatewayRegistry).',
     ],
-    'vani.service.ordering.order_detail' => [
-        'type' => 'filter',
-        'visibility' => 'public',
-        'since' => '0.3.47',
-        'on_error' => 'skip',
-        'args' => ['detail' => 'Modules\\Ordering\\Contracts\\Data\\OrderDetail', 'order' => 'Modules\\Ordering\\Persistence\\Models\\Order', 'masked' => 'bool'],
-        'description' => 'Chi tiết đơn cho Admin và khách (masked = true: trang tra cứu công khai). Chỉ hiển thị — không ghi DB; số tiền đã chốt trên đơn.',
-    ],
     'vani.order.before_create' => [
         'type' => 'filter',
         'visibility' => 'public',
@@ -48,13 +40,5 @@ return [
         'since' => '0.4.60',
         'args' => ['order' => 'Modules\\Ordering\\Contracts\\Data\\OrderData'],
         'description' => 'Chặn xác nhận đơn (chốt ① ADR-046, EP v3 X2) — nhân viên bấm, xác nhận hàng loạt và tự động hoá (OrderActions, vani.cod) đều qua đây. Listener trả list<string> lý do; có lý do thì từ chối (order.confirm_blocked), đơn giữ "Cần xác nhận". Chỉ đọc, không I/O mạng chậm.',
-    ],
-    'vani.order.cancellation_reasons' => [
-        'type' => 'filter',
-        'visibility' => 'public',
-        'since' => '0.5.72',
-        'on_error' => 'skip',
-        'args' => ['reasons' => 'array<string, string>', 'builtIn' => 'array<string, string>'],
-        'description' => 'Thêm mã lý do huỷ và nhãn theo ngôn ngữ. Chỉ thêm mã mới, giữ mã do Core hoặc Admin khai báo.',
     ],
 ];

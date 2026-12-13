@@ -182,7 +182,7 @@ Mọi thao tác đi qua `PluginManager` — cùng kiểm tra, cache nạp plugin
 
 Form Catalog, CMS, Lookbook và khối văn bản Builder dùng chung `@admin/Components/RichTextField.vue`. Giá trị `v-model` là chuỗi HTML hoặc `null`. Server áp dụng `Modules\Shared\Contracts\RichText` để validate và sanitize trước khi lưu. Ảnh từ Thư viện ảnh có định danh `data-media-id` để ghi nhận nơi sử dụng.
 
-Plugin đăng ký một implementation của `RichTextEditor` bằng `contribute(RichTextEditor::TAG, ...)`. `component()` trả khóa `PluginFolder/Component` tương ứng với `custom/plugin/PluginFolder/Resources/js/AdminEditors/Component.vue`. Component nhận `modelValue`, `label`, `disabled`, `images` và phát `update:modelValue`. Inertia gửi khóa editor đã chọn. Vite chỉ tải chunk editor khi field cần dùng. Bộ lọc `vani.admin.rich_text.editor` nhận khóa mặc định và danh sách khóa đang hoạt động, có thể chọn một editor hoặc trả chuỗi rỗng để dùng textarea.
+Plugin đăng ký một implementation của `RichTextEditor` bằng `contribute(RichTextEditor::TAG, ...)`. `component()` trả khóa `PluginFolder/Component` tương ứng với `custom/plugin/PluginFolder/Resources/js/AdminEditors/Component.vue`. Component nhận `modelValue`, `label`, `disabled`, `images` và phát `update:modelValue`. Inertia gửi khóa editor đã chọn. Vite chỉ tải chunk editor khi field cần dùng. Có nhiều editor đang bật thì dùng editor đăng ký đầu tiên; không có editor nào thì dùng textarea.
 
 Form cấu hình và khối Builder khai `FieldDefinition::richText()` cho nội dung có định dạng. Đặt `legacyMarkdown: true` cho trường Builder trước đây lưu Markdown để mở lại đúng định dạng. Với cấu hình plugin, dùng kiểu `rich_text` của `SettingDefinition`. Trường do plugin tự lưu dùng `RichText::sanitize()` hoặc `RichText::storeMarkdown()` nếu đã hỗ trợ Markdown.
 
@@ -223,7 +223,7 @@ API đã có (**Implemented**, `modules/Extension/PluginServiceProvider.php`). M
 |---|---|---|
 | `pluginId()` (abstract) | Implemented | Trùng `id` trong manifest |
 | `pluginPath($path)` | Implemented | Đường dẫn trong thư mục plugin |
-| `onFilter` / `onAction` / `onValidate` / `onSlot` | Implemented | Nghe hook public, chỉ chạy khi plugin active |
+| `onFilter` / `onValidate` / `onSlot` | Implemented | Nghe hook public, chỉ chạy khi plugin active (`onAction` bỏ ở ADR-055: dùng `onEvent`) |
 | `onEvent($event, $handler)` | Implemented | Nghe domain event; chỉ chạy khi plugin đang bật. Lỗi được log, không làm hỏng flow. **Không** dùng `Event::listen()` trực tiếp |
 | `adminMenu($key, $label, $route, $permission, $order, $group)` | Implemented | Menu Admin, ẩn khi thiếu quyền hoặc plugin không active. `$group` (0.3.38): nhóm accordion trên sidebar — `sales`, `catalog`, `marketing`, `content`, `system`, mặc định `extensions` ("Mở rộng"); `$order` mặc định 900 để mục plugin không chỉ định thứ tự nằm cuối menu |
 | `permissions([...])` | Implemented | Khai báo permission vào `PermissionRegistry` |

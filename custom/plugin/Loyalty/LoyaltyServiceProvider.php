@@ -7,6 +7,7 @@ namespace Plugin\Loyalty;
 use Closure;
 use Illuminate\Console\Scheduling\Schedule;
 use Modules\Checkout\Contracts\Data\CheckoutFieldContext;
+use Modules\Checkout\Events\OrderPlacing;
 use Modules\Customer\Events\CustomerAnonymized;
 use Modules\Customer\Events\CustomerMerged;
 use Modules\Extension\PluginServiceProvider;
@@ -79,7 +80,7 @@ final class LoyaltyServiceProvider extends PluginServiceProvider
         $this->onFilter('vani.service.checkout.totals', $checkout('totals'));
         $this->onValidate('vani.checkout.after_validate', $checkout('validate'));
         $this->onFilter('vani.order.before_create', $checkout('meta'));
-        $this->onAction('vani.order.after_create', $checkout('created'));
+        $this->onEvent(OrderPlacing::class, fn (OrderPlacing $event) => $this->app->make(CheckoutPoints::class)->created($event->order));
 
         $this->onEvent(OrderPlaced::class, [OrderPoints::class, 'placed']);
         $this->onEvent(OrderCompleted::class, [OrderPoints::class, 'completed']);

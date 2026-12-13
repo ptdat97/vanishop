@@ -4,7 +4,6 @@ use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Contracts\Extensions;
-use Modules\Extension\Facades\Hook;
 use Modules\Ordering\Application\CancellationReasons;
 use Modules\Ordering\Contracts\OrderStatistics;
 use Modules\Ordering\Contracts\OrderStatusAction;
@@ -40,7 +39,7 @@ beforeEach(function () {
     RequeryPaymentStatusAction::$performed = [];
 });
 
-it('chọn lý do huỷ từ Admin hoặc plugin, lưu mã riêng và báo cáo cả ghi chú cũ', function () {
+it('chọn lý do huỷ khai báo ở Admin, lưu mã riêng và báo cáo cả ghi chú cũ', function () {
     $configured = ($this->place)();
     $legacy = ($this->place)();
     ($this->staff)(['orders.cancel', 'settings.manage']);
@@ -48,11 +47,10 @@ it('chọn lý do huỷ từ Admin hoặc plugin, lưu mã riêng và báo cáo 
         ->assertSessionHasErrors('values.'.CancellationReasons::SETTING);
     $this->put('/admin/settings', ['namespace' => 'core', 'values' => [CancellationReasons::SETTING => "invalid_address|Sai địa chỉ\nother|Lý do khác"]])
         ->assertSessionHasNoErrors();
-    Hook::onFilter('vani.order.cancellation_reasons', fn (array $reasons): array => [...$reasons, 'packing_damage' => 'Hỏng khi đóng gói']);
 
     $action = ($this->action)($configured, 'cancel');
     expect(array_column($action['fields'][0]['options'], 'label', 'value'))
-        ->toMatchArray(['invalid_address' => 'Sai địa chỉ', 'packing_damage' => 'Hỏng khi đóng gói']);
+        ->toMatchArray(['invalid_address' => 'Sai địa chỉ', 'other' => 'Lý do khác']);
     $this->post($action['url'], ['reason_code' => 'unknown'])->assertSessionHasErrors('reason_code');
     $this->post($action['url'], ['reason_code' => 'invalid_address', 'reason' => 'Đã gọi khách'])->assertSessionHasNoErrors();
     $this->post(($this->action)($legacy, 'cancel')['url'], ['reason' => 'Ghi chú tự do'])->assertSessionHasNoErrors();

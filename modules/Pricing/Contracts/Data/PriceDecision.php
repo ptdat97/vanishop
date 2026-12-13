@@ -8,14 +8,13 @@ use Modules\Shared\Contracts\PluginApi;
 
 /**
  * Vì sao variant có giá này (decision trace, 0.5.198): strategy nào chọn, theo lý do nào, các bảng giá đã xét và kết quả
- * của từng bảng, bảng nào bị loại trước khi xét, giá có bị plugin đổi (và kẹp theo trần giảm) không. Chụp vào dòng đơn
+ * của từng bảng, bảng nào bị loại trước khi xét. Chụp vào dòng đơn
  * (`order_lines.meta.pricing_trace.price`) để trả lời khách/nhân viên sau này, kể cả khi bảng giá đã đổi.
  *
  * Mọi số tiền là minor unit theo tiền tệ của giá. Strategy của plugin không điền thì Core ghi lý do {@see self::REASON_STRATEGY}.
  *
  * @phpstan-type Candidate array{price_list_code: string, type: string, priority: int, amount: int, compare_at: ?int, outcome: string}
  * @phpstan-type Excluded array{price_list_code: string, reason: string}
- * @phpstan-type Adjustment array{by: string, original_amount: int, original_compare_at: ?int}
  */
 #[PluginApi]
 final readonly class PriceDecision
@@ -49,37 +48,23 @@ final readonly class PriceDecision
     /** Suất giá của bảng đã hết, hoặc khách đã dùng hết lượt. */
     public const string EXCLUDED_QUOTA_EXHAUSTED = 'quota_exhausted';
 
-    /** Plugin đổi giá qua hook `vani.service.pricing.prices`. */
-    public const string ADJUSTED_BY_PLUGIN = 'plugin';
-
-    /** Plugin đổi giá vượt trần giảm của cửa hàng: Core đã kẹp lại (0.5.190). */
-    public const string ADJUSTED_BY_PLUGIN_CAPPED = 'plugin_capped';
-
     /**
      * @param  list<Candidate>  $candidates  các mức giá đã xét, theo thứ tự xếp hạng (mức thắng đầu tiên)
      * @param  list<Excluded>  $excluded
-     * @param  Adjustment|null  $adjustment
      */
     public function __construct(
         public string $strategy,
         public string $reason,
         public array $candidates = [],
         public array $excluded = [],
-        public ?array $adjustment = null,
     ) {}
 
-    public function withAdjustment(string $by, int $originalAmount, ?int $originalCompareAt): self
-    {
-        return new self($this->strategy, $this->reason, $this->candidates, $this->excluded,
-            ['by' => $by, 'original_amount' => $originalAmount, 'original_compare_at' => $originalCompareAt]);
-    }
-
     /**
-     * @return array{strategy: string, reason: string, candidates: list<Candidate>, excluded: list<Excluded>, adjustment: Adjustment|null}
+     * @return array{strategy: string, reason: string, candidates: list<Candidate>, excluded: list<Excluded>}
      */
     public function toArray(): array
     {
-        return ['strategy' => $this->strategy, 'reason' => $this->reason, 'candidates' => $this->candidates, 'excluded' => $this->excluded, 'adjustment' => $this->adjustment];
+        return ['strategy' => $this->strategy, 'reason' => $this->reason, 'candidates' => $this->candidates, 'excluded' => $this->excluded];
     }
 
     /**
@@ -88,7 +73,6 @@ final readonly class PriceDecision
     public static function fromArray(array $data): self
     {
         return new self((string) ($data['strategy'] ?? ''), (string) ($data['reason'] ?? self::REASON_STRATEGY),
-            array_values((array) ($data['candidates'] ?? [])), array_values((array) ($data['excluded'] ?? [])),
-            isset($data['adjustment']) && is_array($data['adjustment']) ? $data['adjustment'] : null);
+            array_values((array) ($data['candidates'] ?? [])), array_values((array) ($data['excluded'] ?? [])));
     }
 }

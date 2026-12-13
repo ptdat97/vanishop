@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Extension\Contracts\Data;
 
 use Modules\Extension\Contracts\Flows;
+use Modules\Shared\Contracts\InTransactionEvent;
 
 /**
  * Một bước của luồng nghiệp vụ ({@see Flows}): bước của Core, hook hoặc domain event (listener do
@@ -21,7 +22,7 @@ final readonly class FlowStep
         /** Plugin sở hữu implementation; null = Core. */
         public ?string $owner = null,
         public ?int $priority = null,
-        /** Domain event phát ở bước này (sau commit); plugin nghe bằng `onEvent()`. */
+        /** Domain event phát ở bước này (sau commit, hoặc trong transaction nếu là InTransactionEvent); plugin nghe bằng `onEvent()`. */
         public ?string $event = null,
     ) {}
 
@@ -40,7 +41,7 @@ final readonly class FlowStep
      */
     public static function event(string $event): self
     {
-        return new self($event, false, event: $event);
+        return new self($event, is_subclass_of($event, InTransactionEvent::class), event: $event);
     }
 
     public static function implementation(string $code, ?string $owner, bool $transaction, ?int $priority = null): self

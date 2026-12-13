@@ -133,7 +133,7 @@ Extension contract không có abstract base: mở rộng bằng field tuỳ ch�
 
 ## 3. Domain Events
 
-Dispatch **sau commit**. Payload là DTO bất biến trong `Modules\<Ctx>\Events`. Plugin nghe qua `PluginServiceProvider::onEvent()`; listener chỉ chạy khi plugin tương ứng đang bật. Việc bật plugin không lọc event theo brand hay channel.
+Dispatch **sau commit**, trừ event `InTransactionEvent` ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): phát trong transaction của thao tác, listener chỉ ghi DB, lỗi listener (kể cả của plugin) làm thao tác rollback. Payload là DTO bất biến trong `Modules\<Ctx>\Events`. Plugin nghe qua `PluginServiceProvider::onEvent()`; listener chỉ chạy khi plugin tương ứng đang bật. Việc bật plugin không lọc event theo brand hay channel.
 
 | Context | Events |
 |---|---|
@@ -141,6 +141,7 @@ Dispatch **sau commit**. Payload là DTO bất biến trong `Modules\<Ctx>\Event
 | Pricing | `PriceChanged` (**Implemented**) |
 | Inventory | `StockReserved`, `StockReleased`, `StockCommitted`, `StockAdjusted`, `AvailabilityChanged` (**Implemented**); `StockTransferCreated`, `StockTransferShipped`, `StockTransferReceived`, `StockTransferCancelled` (phát từ plugin `vani.warehouse`) |
 | Customer | `CustomerRegistered`, `CustomerMerged`, `ConsentChanged`. Plugin dùng được: `CustomerRegistered` (0.5.200), `CustomerMerged`, `CustomerAnonymized` |
+| Checkout | `OrderPlacing` (`InTransactionEvent`, thay hook `vani.order.after_create`): đơn vừa tạo, transaction đặt hàng chưa commit; plugin ghi dữ liệu của mình cùng đơn (vd. trừ điểm), ném lỗi thì đơn rollback. Plugin dùng được |
 | Cart | `CartUpdated`, `CartAbandoned` (**Implemented**; `CartAbandoned` từ 0.3.3, giỏ của khách không hoạt động quá ngưỡng) |
 | Ordering | `OrderPlaced`, `OrderConfirmed`, `OrderCancelled`, `OrderCompleted` (**Implemented**; `OrderCompleted` từ 0.3.1, khi hết hạn đổi trả sau giao), `OrderLinesCancelled`, `OrderDelivered` (0.5.186: đơn giao hết — `fulfillment_status` → `delivered`), `OrderStatusOverridden` (0.3.99: đổi trạng thái ngoài trình tự). Plugin dùng được (`#[PluginApi]`): `OrderPlaced`, `OrderConfirmed` (0.5.200), `OrderCompleted`, `OrderCancelled`, `OrderLinesCancelled`, `OrderDelivered` |
 | Payment | `PaymentCaptured`, `PaymentFailed`, `RefundCreated`, `RefundCompleted`, `PaymentAuthorized` (**Implemented**; `PaymentAuthorized` từ 0.3.5 — cổng `CapturesLater`). Plugin dùng được: `PaymentCaptured` (0.5.200) |
@@ -151,12 +152,13 @@ Dispatch **sau commit**. Payload là DTO bất biến trong `Modules\<Ctx>\Event
 
 ## 4. Hooks public
 
+Hook có ba loại: `filter` (sửa giá trị), `validate` (chặn thao tác, trả list lỗi), `slot` (giao diện). Loại `action` đã bỏ ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): việc "đã xảy ra" dùng Domain Event (§3). Hook chưa có plugin dùng mà trùng cơ chế khác đã gỡ; thêm lại khi có plugin thật cần ([plugin-system §10a](../05-plugin/plugin-system.md#10a-thiếu-điểm-mở-rộng--đề-xuất-sửa-core)).
+
 | Hook | Loại | Chạy trong transaction | Mục đích |
 |---|---|---|---|
 | `vani.catalog.listing.query` | filter | không | Sửa truy vấn danh sách sản phẩm (merchandising); tham số/kết quả `ProductSearchQuery`, sai kiểu bị bỏ qua. **Implemented** (0.3) |
 | `vani.customer.before_delete` | validate | không (trước khi kiểm mật khẩu; chỉ đọc) | Việc còn dở chặn khách tự xoá tài khoản; trả `list<{type, reference, label}>`, có mục → `customer.deletion_blocked`. Core: Ordering báo đơn chưa hoàn tất / đổi trả đang mở. Nhân viên ẩn danh hoá trong Admin không qua hook. **Implemented** (0.3.57) |
 | `vani.product.before_save` | validate | không (chạy trước transaction) | Chặn khi lưu sản phẩm (quy tắc riêng của cửa hàng); tham số `ProductDraft`. **Implemented** |
-| `vani.product.after_save` | action | có (chỉ ghi DB) | Plugin lưu dữ liệu mở rộng của sản phẩm; tham số `productId`. **Implemented** |
 | `vani.cart.validate_line` | validate | có (khoá giỏ; không I/O mạng) | Chặn thêm/tăng dòng giỏ (giới hạn mua mỗi khách, hàng chỉ bán tại cửa hàng…); tham số `CartLineDraft` (số lượng sau thay đổi). **Implemented** |
 | `vani.checkout.payment_methods` | filter | có (khi đặt hàng) | Ẩn/hiện phương thức thanh toán; tham số `(methods, Totals)`. **Implemented** |
 | `vani.checkout.shipping_options` | filter | có (khi đặt hàng) | Sửa danh sách phương thức giao; tham số `(options, TotalsContext)`. **Implemented** |
@@ -164,10 +166,8 @@ Dispatch **sau commit**. Payload là DTO bất biến trong `Modules\<Ctx>\Event
 | `vani.checkout.after_validate` | validate | có | Kiểm tra dựa trên tổng đã tính; tham số `(CheckoutRequest, Totals)`. **Implemented** |
 | `vani.checkout.context` | filter | có (khi đặt hàng; không I/O mạng) | Bổ sung `PromotionContext::$attributes` từ request (mã giới thiệu, chiến dịch). **Implemented** (0.3.4) |
 | `vani.order.before_create` | filter | có (không I/O mạng) | Bổ sung `orders.meta` (khoá theo plugin id) trước khi lưu; tham số `(meta, CheckoutRequest, Totals)`; không sửa giá/dòng. Đọc lại qua `OrderData::$meta`. **Implemented** (0.3) |
-| `vani.order.after_create` | action | có (chỉ ghi DB) | Plugin ghi dữ liệu gắn với đơn (attribution, điểm chờ); tham số `PlacedOrder`. **Implemented** |
 | `vani.order.before_confirm` | validate | không | Chặn xác nhận đơn (nhân viên, hàng loạt, tự động hoá); trả lý do. **Implemented** (0.4.60, EP v3 X2) |
 | `vani.inventory.low_stock_threshold` | filter | không | Ngưỡng "sắp hết hàng" khách thấy cho một sản phẩm; tham số `(threshold, productId, categories)`, trả int ≥ 0; lỗi listener bị bỏ qua. Admin dùng ngưỡng chung. Tham chiếu: `vani.scarcity-signals` (ngưỡng riêng theo danh mục). **Implemented** (0.5.182) |
-| `vani.order.cancellation_reasons` | filter | không | Bổ sung mã và nhãn lý do huỷ đơn theo locale. Mã đã khai báo bởi Core hoặc Admin được ưu tiên. **Implemented** (0.5.72) |
 | `vani.fulfillment.before_push` | validate | không | Chặn đẩy vận đơn lên hãng / nhập mã tay; tham số `ShipmentData`. **Implemented** (0.4.60) |
 | `vani.returns.before_approve` | validate | có (transaction duyệt) | Chặn duyệt đổi trả (cả tự duyệt); tham số `ReturnView`. **Implemented** (0.4.60) |
 | `vani.payment.before_refund` | validate | không | Chặn hoàn tiền do nhân viên tạo; tham số `(PaymentView, Money, reason)`. **Implemented** (0.4.60) |
@@ -175,7 +175,6 @@ Dispatch **sau commit**. Payload là DTO bất biến trong `Modules\<Ctx>\Event
 | `vani.pricing.unit_costs` | filter | không | Giá vốn đơn vị theo variant id (vd. `vani.cost-price`). Từ 0.5.71, đọc theo lô trong transaction tạo đơn để chụp vào dòng đơn. Trả số nguyên không âm, bỏ khoá của SKU chưa có giá vốn. |
 | `vani.integration.order_payload` | filter | không | Bổ sung payload canonical gửi đối tác; tham số `(payload, OrderData)`; chỉ được **thêm** khoá. **Implemented** (0.3) |
 | `vani.admin.dashboard.tasks` | slot | 0.3.101 | Ô "Việc cần làm" đầu trang tổng quan; trả `list<{key, label, count, url, tone?, hint?, order?}>`. **Implemented** (Ordering, Returns, Fulfillment, Payment, Inventory) |
-| `vani.admin.rich_text.editor` | filter | 0.5.175 | Chọn khóa editor từ danh sách đang bật. Trả chuỗi rỗng để dùng textarea. |
 | `vani.admin.order.sidebar` | slot | — | Panel trên trang đơn Admin; tham số `OrderDetail`, trả `{title, rows[{label, value}], link?, actions?}` — `actions` (0.3.96): `{key, label, url, data?, fields?, confirm?, tone?, primary?}`. **Implemented** (Payment, Fulfillment, Returns) |
 | `vani.admin.order.timeline` | slot | 0.3.96 | Sự kiện gộp vào lịch sử trang đơn Admin; tham số `OrderDetail`, trả `list<{ts, at, title, detail?, source?}>`. **Implemented** (Fulfillment, Payment) |
 | `vani.admin.order.payment_methods` | slot | 0.3.96 | Nhãn cách thanh toán cho danh sách đơn; trả `array<mã, nhãn>`. **Implemented** (Payment) **Internal** từ 0.5.146: chỉ Payment góp (bảng nhãn, không phải phần mở rộng màn hình; Payment đứng sau Ordering). Cột, thao tác hàng loạt, công cụ tải file của danh sách đơn/sản phẩm — của module Core lẫn plugin — đi qua registry `AdminScreen` (§5; module Core: `moduleColumn/moduleActions/moduleTools`, 0.5.149). |
@@ -238,25 +237,14 @@ Các slot `layout.*` chạy trên HTML storefront có thể được cache CDN; 
 
 ### 4.2 Hook tại kết quả service (0.3.47, [ADR-036](../19-adr/ADR-036-service-result-hooks.md))
 
-Core gọi `Hook::filter('vani.service.<module>.<kết quả>', $value, ...$args)` ngay tại kết quả của service nghiệp vụ; plugin đăng ký listener bằng `$this->onFilter()` trong `boot()`. Cả hai đi qua HookManager (khai báo, kiểm kiểu, plugin sở hữu, đo thời gian). Filter phải trả **cùng kiểu** với đầu vào (DTO bất biến: tạo bản mới qua `with*()`/constructor).
+Core gọi `Hook::filter('vani.service.<module>.<kết quả>', $value, ...$args)` ngay tại kết quả của service nghiệp vụ. Dữ liệu chỉ để hiển thị trên storefront gắn bằng `StorefrontEnricher` (§1), không qua hook (các hook `vani.service.catalog.*`, `checkout.quote`, `ordering.order_detail`, `payment.view`, `returns.view` đã gỡ, ADR-055); plugin đăng ký listener bằng `$this->onFilter()` trong `boot()`. Cả hai đi qua HookManager (khai báo, kiểm kiểu, plugin sở hữu, đo thời gian). Filter phải trả **cùng kiểu** với đầu vào (DTO bất biến: tạo bản mới qua `with*()`/constructor).
 
 | Hook | Giá trị | Args thêm | Lỗi listener | Mục đích |
 |---|---|---|---|---|
 | `vani.service.checkout.totals` | `TotalsContext` | — | fail (đặt hàng thất bại) | Sửa tổng sau mọi calculator, **trước** guard: giảm giá dòng, `Adjustment`, phí giao. Quote và đặt hàng cùng kết quả |
-| `vani.service.checkout.quote` | `CheckoutQuote` | `CheckoutRequest` | skip | Chỉ hiển thị (không đổi tiền ở đây) |
-| `vani.service.pricing.prices` | `array<int, ResolvedPrice>` | `PricingContext` | fail | Đổi giá hiệu lực theo variant (storefront, giỏ, checkout); không thêm/xoá khoá |
-| `vani.service.catalog.search` | `array` (items, total, facets…) | `ProductFilters`, locale | skip | Bổ sung item/facet danh sách sản phẩm |
-| `vani.service.catalog.product_detail` | `array` | slug, locale | skip | Bổ sung chi tiết sản phẩm (khi tìm thấy) |
-| `vani.service.catalog.category_tree` | `list<array>` | locale | skip | Cây danh mục storefront |
-| `vani.service.ordering.order_detail` | `OrderDetail` | `Order`, masked | skip | Chi tiết đơn cho Admin/khách |
 | `vani.service.customer.profile_attributes` | `array` | customerId | fail | Dữ liệu khách tự sửa hồ sơ trước khi lưu |
 | `vani.service.notification.request` | `NotificationRequest` | — | fail | Yêu cầu gửi thông báo trước khi chọn kênh/mẫu |
 | `vani.service.fulfillment.shipment_data` | `ShipmentData` | `Shipment` | fail | Dữ liệu gửi hãng vận chuyển (không đổi `codAmount`) |
-| `vani.service.catalog.products_by_ids` | `list<array>` | locale | skip | Thẻ sản phẩm theo id (bán chạy, đã xem) — 0.3.48 |
-| `vani.service.catalog.brands` / `vani.service.catalog.brand` | `list<array>` / `array` | — / slug | skip | Danh sách / trang thương hiệu — 0.3.48 |
-| `vani.service.catalog.suggestions` | `array` (products, categories, brands) | text, locale | skip | Gợi ý ô tìm kiếm; chỉ thêm khoá dưới id plugin — 0.3.71 |
-| `vani.service.payment.view` | `PaymentView` | `Payment` | skip | Hướng dẫn thanh toán hiển thị cho khách (không đổi tiền/trạng thái) — 0.3.48 |
-| `vani.service.returns.view` | `ReturnView` | `ReturnRequest` | skip | Yêu cầu đổi/trả hiển thị cho Admin/khách — 0.3.48 |
 
 ```php
 // Plugin: giảm theo điểm thưởng (tương đương "thêm một dòng total" ở hệ tham chiếu)
@@ -268,9 +256,9 @@ $this->onFilter('vani.service.checkout.totals', function (TotalsContext $context
 });
 ```
 
-**Domain event:** plugin nghe bằng `PluginServiceProvider::onEvent(Event::class, handler)` (§3) — chạy sau commit, chỉ khi plugin bật, lỗi listener bị ghi log và bỏ qua; việc chậm/gọi mạng đẩy vào queue. Họ hook `vani.event.*` (0.3.48) đã bỏ ở 0.5.146: mỗi việc một cơ chế.
+**Domain event:** plugin nghe bằng `PluginServiceProvider::onEvent(Event::class, handler)` (§3) — chạy sau commit, chỉ khi plugin bật, lỗi listener bị ghi log và bỏ qua; việc chậm/gọi mạng đẩy vào queue. Riêng `InTransactionEvent` (`OrderPlacing`) chạy trong transaction và lỗi listener làm thao tác rollback. Họ hook `vani.event.*` (0.3.48) đã bỏ ở 0.5.146: mỗi việc một cơ chế.
 
-Tiền chỉ đổi qua `totals`, `pricing.prices`, `promotion.result`. Phân bổ giảm giá về dòng (`TotalsLine::withDiscount`) là bắt buộc: `grandTotal` = Σ dòng + phí giao; `Adjustment` là bản ghi truy vết (lưu `order_adjustments`), không tự trừ tiền. `Checkout\Contracts\Data\TotalsLine` là `#[PluginApi]` từ 0.5.204 (trước đó plugin chỉ thấy dòng qua `TotalsContext` mà không được gọi tên class).
+Tiền chỉ đổi qua `vani.service.checkout.totals`, `PricingStrategy`/bảng giá và khuyến mãi. Phân bổ giảm giá về dòng (`TotalsLine::withDiscount`) là bắt buộc: `grandTotal` = Σ dòng + phí giao; `Adjustment` là bản ghi truy vết (lưu `order_adjustments`), không tự trừ tiền. `Checkout\Contracts\Data\TotalsLine` là `#[PluginApi]` từ 0.5.204 (trước đó plugin chỉ thấy dòng qua `TotalsContext` mà không được gọi tên class).
 
 **Lỗi nghiệp vụ của plugin** (0.5.204): `Modules\Shared\Domain\RuleViolation::of('<phạm vi>.<lỗi>', $thôngĐiệpĐãDịch, status: 422, details: [])` — Core hiển thị như lỗi nghiệp vụ của Core: Storefront/Integration API trả `{"error": {code, message, details}}`, form và thao tác Admin (`adminAction`) báo đúng thông điệp; ném trong hook đặt hàng thì đơn rollback. Plugin không kế thừa `BusinessRuleViolation` (R35).
 

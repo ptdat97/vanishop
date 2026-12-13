@@ -25,6 +25,7 @@ use Modules\Checkout\Contracts\Data\TotalsContext;
 use Modules\Checkout\Contracts\Data\TotalsLine;
 use Modules\Checkout\Contracts\Data\VoucherPreviewResult;
 use Modules\Checkout\Contracts\VoucherPreview;
+use Modules\Checkout\Events\OrderPlacing;
 use Modules\Customer\Contracts\CustomerAccounts;
 use Modules\Customer\Contracts\Customers;
 use Modules\Extension\Contracts\Extensions;
@@ -91,7 +92,7 @@ final class CheckoutService implements Checkout, VoucherPreview
         $context = $this->context($cart, $request, $this->signedInCustomer());
         $totals = $this->pipeline->run($context);
 
-        return Hook::filter('vani.service.checkout.quote', new CheckoutQuote($totals, $totals->shippingOptions, $this->payments->available($totals, $request), $cart->isCheckoutReady()), $request);
+        return new CheckoutQuote($totals, $totals->shippingOptions, $this->payments->available($totals, $request), $cart->isCheckoutReady());
     }
 
     public function forCart(CartKey $cart, array $codes): array
@@ -226,7 +227,7 @@ final class CheckoutService implements Checkout, VoucherPreview
                 $this->promotions->recordUsage($placed->id, $customerId, $totals->currencyCode, $totals->promotions ?? new PromotionResult([], []));
                 // Suất giá (0.5.117): trừ bằng UPDATE có điều kiện; vừa hết suất → PriceQuotaExceeded, đơn rollback.
                 $this->quotas->consume($placed->id, $customerId, $this->quotaLines($totals));
-                Hook::action('vani.order.after_create', $placed);
+                event(new OrderPlacing($placed));
                 // Dòng đã vào đơn rời giỏ; dòng chưa chọn ở lại (giỏ chỉ đóng khi hết dòng).
                 $this->carts->markOrdered($request->cart, $publicId, array_map(fn (CartLineView $line): int => $line->id, $cart->selectedLines()));
 

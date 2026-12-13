@@ -166,10 +166,6 @@ return [
             'outside_schedule' => 'Bảng :list không xét: ngoài khung giờ áp dụng.',
             'quota_exhausted' => 'Bảng :list không xét: hết suất giá hoặc khách đã dùng hết lượt.',
         ],
-        'adjusted' => [
-            'plugin' => 'Plugin đã đổi giá (giá trước khi đổi: :amount).',
-            'plugin_capped' => 'Plugin đổi giá vượt mức giảm tối đa của cửa hàng, đã kẹp lại (giá trước khi đổi: :amount).',
-        ],
         'skipped' => [
             'discount_cap' => 'Khuyến mãi «:name» không áp: các dòng đã giảm tối đa theo mức giảm tối đa của cửa hàng (lẽ ra giảm :amount).',
             'budget_exhausted' => 'Khuyến mãi «:name» không áp: ngân sách còn lại không đủ (lẽ ra giảm :amount).',

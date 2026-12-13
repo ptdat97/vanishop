@@ -35,10 +35,6 @@ return [
             'outside_schedule' => 'Bảng :list không xét: ngoài khung giờ áp dụng.',
             'quota_exhausted' => 'Bảng :list không xét: hết suất giá hoặc khách đã dùng hết lượt.',
         ],
-        'adjusted' => [
-            'plugin' => 'Plugin đã đổi giá (trước khi đổi: :amount).',
-            'plugin_capped' => 'Plugin đổi giá vượt mức giảm tối đa, đã kẹp lại (trước khi đổi: :amount).',
-        ],
     ],
     'price_list_workspace' => [
         'list' => 'niêm yết ',

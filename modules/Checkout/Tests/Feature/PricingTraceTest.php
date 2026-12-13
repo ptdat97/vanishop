@@ -15,13 +15,11 @@ use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Pricing\Contracts\Data\DiscountCap;
 use Modules\Pricing\Contracts\Data\PriceDecision;
-use Modules\Pricing\Contracts\Data\ResolvedPrice;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Promotion\Contracts\PromotionRule;
 use Modules\Promotion\Tests\Fixtures\MinSubtotalFixtureRule;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
-use Modules\Shared\Domain\Money\Money;
 use Modules\Tenancy\Contracts\Settings;
 
 require_once __DIR__.'/CheckoutTestHelpers.php';
@@ -75,7 +73,6 @@ it('dòng đơn chụp vì sao có giá: giá thấp nhất thắng, bảng ưu 
             ['base', 300_000, PriceDecision::OUTCOME_HIGHER_PRICE],
         ])
         ->and($price['excluded'])->toBe([['price_list_code' => 'gio-vang', 'reason' => PriceDecision::EXCLUDED_OUTSIDE_SCHEDULE]])
-        ->and($price['adjustment'])->toBeNull()
         ->and(($this->lineTrace)($order, $this->m->id)['price']['reason'])->toBe(PriceDecision::REASON_ONLY_PRICE);
 });
 
@@ -117,34 +114,6 @@ it('khuyến mãi không bị kẹp thì không ghi số đề xuất', function
 
     expect($meta)->not->toHaveKey('requested_amount')->not->toHaveKey('displaced')
         ->and(($this->lineTrace)($order, $this->s->id))->not->toHaveKey('guard');
-});
-
-it('plugin đổi giá: trace ghi giá trước khi đổi; đổi vượt trần thì ghi đã kẹp', function (int $pluginPrice, string $by) {
-    T::seed(fn () => app(Settings::class)->set('core', DiscountCap::SETTING, 50));
-    app(HookManager::class)->onFilter('vani.service.pricing.prices', fn (array $prices): array => array_map(
-        fn (ResolvedPrice $price): ResolvedPrice => new ResolvedPrice($price->variantId, Money::vnd($pluginPrice), null, null, $price->priceListCode),
-        $prices,
-    ), 10, 'vani.cod');
-
-    $order = ($this->place)([[$this->s, 1]]);
-    $price = ($this->lineTrace)($order, $this->s->id)['price'];
-
-    expect($price['adjustment'])->toBe(['by' => $by, 'original_amount' => 300_000, 'original_compare_at' => null])
-        ->and($price['reason'])->toBe(PriceDecision::REASON_ONLY_PRICE);
-})->with([
-    'trong trần' => [250_000, PriceDecision::ADJUSTED_BY_PLUGIN],
-    'vượt trần' => [1_000, PriceDecision::ADJUSTED_BY_PLUGIN_CAPPED],
-]);
-
-it('plugin dựng lại giá cùng số tiền không làm mất trace', function () {
-    app(HookManager::class)->onFilter('vani.service.pricing.prices', fn (array $prices): array => array_map(
-        fn (ResolvedPrice $price): ResolvedPrice => new ResolvedPrice($price->variantId, $price->amount, $price->compareAt, $price->discountPercent, $price->priceListCode),
-        $prices,
-    ), 10, 'vani.cod');
-
-    $price = ($this->lineTrace)(($this->place)([[$this->s, 1]]), $this->s->id)['price'];
-
-    expect($price['reason'])->toBe(PriceDecision::REASON_ONLY_PRICE)->and($price['adjustment'])->toBeNull();
 });
 
 it('chốt chặn checkout cắt giảm giá của hook: dòng đơn ghi số đề xuất và số được phép', function () {

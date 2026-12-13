@@ -51,7 +51,6 @@ final class ProductService
             $product->save();
             $this->syncRelations($product, $input);
 
-            Hook::action('vani.product.after_save', $product->id);
             $this->audit->record('catalog.product.created', 'product', $product->id, ['product_code' => $product->product_code]);
             event(new ProductCreated($product->id, $product->product_code));
             $this->listing->project($product->id);
@@ -77,7 +76,6 @@ final class ProductService
             $product->save();
             $this->syncRelations($product, $input);
 
-            Hook::action('vani.product.after_save', $product->id);
             $this->audit->record('catalog.product.updated', 'product', $product->id, ['product_code' => $product->product_code, 'status' => $product->status->value]);
 
             event($product->status === ProductStatus::Archived && ! $wasArchived
@@ -107,7 +105,6 @@ final class ProductService
             $product->lock_version++;
             $product->save();
 
-            Hook::action('vani.product.after_save', $product->id);
             $this->audit->record('catalog.product.status_changed', 'product', $product->id, ['product_code' => $product->product_code, 'status' => $status->value]);
             event($status === ProductStatus::Archived && ! $wasArchived
                 ? new ProductArchived($product->id, $product->product_code)

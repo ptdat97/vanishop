@@ -2,16 +2,15 @@
 
 > Kiểm chứng từ: `modules/Extension/Application/Hooks/HookManager.php`, `Domain/Hooks/*`, `modules/*/hooks.php`, `PluginServiceProvider`. Cơ chế: [extension-model §4](../../04-extension/extension-model.md). Danh mục hook public: [extension-point-catalog §4](../../04-extension/extension-point-catalog.md).
 
-## 1. Bốn loại hook
+## 1. Ba loại hook
 
 | Loại | Core phát | Plugin nghe | Listener nhận → trả | Kết quả Core nhận |
 |---|---|---|---|---|
 | `filter` | `Hook::filter($name, $value, ...$args)` | `onFilter($name, fn ($value, ...$args) => $value2)` | Giá trị **cùng kiểu** với `$value` | Giá trị sau mọi listener |
-| `action` | `Hook::action($name, ...$args)` | `onAction($name, fn (...$args): void)` | Không dùng giá trị trả về | — |
 | `validate` | `Hook::collect($name, ...$args)` | `onValidate($name, fn (...$args): array)` | `list<string>` lỗi của mình (rỗng = hợp lệ) | Gộp lỗi của mọi listener |
 | `slot` | `Hook::slot($name, ...$args)` | `onSlot($name, fn (...$args) => $item)` | **Một** phần tử hiển thị | `list` phần tử, theo priority |
 
-Listener `validate` và `slot` **không** nhận danh sách tích luỹ: Core tự gộp, plugin không thể xoá lỗi hay phần tử của plugin khác.
+Không có loại `action` ([ADR-055](../../19-adr/ADR-055-laravel-first-simplification.md)): việc "đã xảy ra" là domain event (§6). Listener `validate` và `slot` **không** nhận danh sách tích luỹ: Core tự gộp, plugin không thể xoá lỗi hay phần tử của plugin khác.
 
 ## 2. Tên hook phải được khai báo
 
@@ -35,13 +34,13 @@ Tra hook đang có: `php artisan vani:plugin:hooks`. Không đoán tên hook; th
 
 ## 3. Priority
 
-Mặc định **100** (`HookManager::DEFAULT_PRIORITY`, 0.3.54 — trước đó 10) cho filter, action, validate, slot; **số nhỏ chạy trước**: cần chạy trước listener mặc định dùng < 100, chạy sau dùng > 100. Cùng priority: theo thứ tự nạp plugin (thứ tự phụ thuộc). Ghi priority tường minh khi thứ tự quan trọng. Riêng `TotalsCalculator` (contract, không phải hook) dùng dải priority riêng: plugin 300–399.
+Mặc định **100** (`HookManager::DEFAULT_PRIORITY`, 0.3.54 — trước đó 10) cho filter, validate, slot; **số nhỏ chạy trước**: cần chạy trước listener mặc định dùng < 100, chạy sau dùng > 100. Cùng priority: theo thứ tự nạp plugin (thứ tự phụ thuộc). Ghi priority tường minh khi thứ tự quan trọng. Riêng `TotalsCalculator` (contract, không phải hook) dùng dải priority riêng: plugin 300–399.
 
 ## 4. Quy tắc khi chạy
 
 | Quy tắc | Hệ quả khi vi phạm |
 |---|---|
-| Hook chạy **trong transaction** (`vani.order.before_create`, `vani.order.after_create`, `vani.checkout.*_validate`, `vani.cart.validate_line`) chỉ ghi DB của plugin, không I/O mạng | Kéo dài khoá giỏ/tồn; exception → **rollback cả đơn** |
+| Hook chạy **trong transaction** (`vani.order.before_create`, `vani.checkout.*_validate`, `vani.cart.validate_line`) và listener của event `OrderPlacing` chỉ ghi DB của plugin, không I/O mạng | Kéo dài khoá giỏ/tồn; exception → **rollback cả đơn** |
 | Mỗi listener < 50 ms | `HookManager` đo mọi lần gọi theo hook × plugin, quá ngưỡng ghi log cảnh báo kèm plugin id |
 | `filter`/`validate` trong flow giao dịch ném exception → flow thất bại | Cố ý fail-fast, không nuốt lỗi |
 | `slot` ném exception → chỉ bỏ phần tử đó, ghi log | Plugin lỗi không làm sập trang |
@@ -74,7 +73,7 @@ $this->onFilter('vani.order.before_create', fn (array $meta, CheckoutRequest $re
 $this->onEvent(OrderPlaced::class, AwardPendingPoints::class);   // class-string → handle(OrderPlaced $event)
 ```
 
-- Dispatch **sau commit**; payload là DTO bất biến trong `Modules\<Ctx>\Events`.
+- Dispatch **sau commit**; payload là DTO bất biến trong `Modules\<Ctx>\Events`. Ngoại lệ: event `InTransactionEvent` (`Checkout\Events\OrderPlacing`) phát trong transaction, listener chỉ ghi DB, ném lỗi thì thao tác rollback.
 - Chạy khi plugin đang bật; không lọc theo brand ([ADR-028](../../19-adr/ADR-028-single-store-brand-as-catalog.md)).
 - Lỗi được log, **không** làm hỏng flow gốc. Việc phải đảm bảo tới nơi (gửi ERP, webhook) đi qua Integration outbox, không gọi HTTP trực tiếp trong listener.
 - Handler phải idempotent (R18): event có thể tới lại qua replay/đối soát.
@@ -85,7 +84,7 @@ $this->onEvent(OrderPlaced::class, AwardPendingPoints::class);   // class-string
 |---|---|
 | Chặn một thao tác kèm lý do | `validate` |
 | Thêm dữ liệu vào payload/đơn trong flow | `filter` |
-| Ghi dữ liệu của mình **cùng transaction** với Core | `action` trong transaction |
+| Ghi dữ liệu của mình **cùng transaction** với Core | `onEvent` một `InTransactionEvent` (vd. `OrderPlacing`) |
 | Phản ứng sau khi việc đã xảy ra | `onEvent` |
 | Cung cấp một cách làm khác (cổng, hãng, rule, kênh) | `contribute()` một contract |
 | Thêm UI | `slot` (hoặc trang Admin qua registry) |

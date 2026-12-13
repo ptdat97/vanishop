@@ -407,6 +407,12 @@ interface Modules\Checkout\Contracts\TotalsCalculator
 interface Modules\Checkout\Contracts\VoucherPreview
   const MAX_CODES = 50
   forCart(Modules\Cart\Contracts\Data\CartKey $cart, array $codes): array
+class Modules\Checkout\Events\OrderPlacing
+  __construct(Modules\Ordering\Contracts\Data\PlacedOrder $order)
+  static dispatch(...$arguments)
+  static dispatchIf($boolean, ...$arguments)
+  static dispatchUnless($boolean, ...$arguments)
+  static broadcast(...$arguments)
 interface Modules\Customer\Contracts\AuthProvider
   const TAG = 'vani.customer.auth_providers'
   code(): string
@@ -1539,12 +1545,9 @@ class Modules\Pricing\Contracts\Data\PriceDecision
   const OUTCOME_LATER_LIST = 'later_list'
   const EXCLUDED_OUTSIDE_SCHEDULE = 'outside_schedule'
   const EXCLUDED_QUOTA_EXHAUSTED = 'quota_exhausted'
-  const ADJUSTED_BY_PLUGIN = 'plugin'
-  const ADJUSTED_BY_PLUGIN_CAPPED = 'plugin_capped'
   __construct(string $strategy, string $reason, array $candidates = array (
 ), array $excluded = array (
-), ?array $adjustment = NULL)
-  withAdjustment(string $by, int $originalAmount, ?int $originalCompareAt): self
+))
   toArray(): array
   static fromArray(array $data): self
 class Modules\Pricing\Contracts\Data\PriceQuotaRule
@@ -1800,6 +1803,7 @@ class Modules\Shared\Contracts\Data\Alert
   const RESOLVED = 'resolved'
   __construct(string $key, string $severity, string $state, string $title, string $detail, DateTimeImmutable $since)
   subject(): string
+interface Modules\Shared\Contracts\InTransactionEvent
 interface Modules\Shared\Contracts\Metrics
   increment(string $name, int $by = 1, string $key = 'all'): void
   gauge(string $name, int $value, string $key = 'all'): void

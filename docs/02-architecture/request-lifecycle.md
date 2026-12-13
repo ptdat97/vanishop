@@ -76,7 +76,7 @@ POST /api/storefront/v1/checkout/{cart}/orders   (Idempotency-Key, expected_tota
         ├─ reserve tồn (khoá dòng tồn, R14)
         ├─ hook filter: vani.order.before_create (meta của plugin)
         ├─ OrderWriter (snapshot) · ghi lượt khuyến mãi
-        └─ hook action: vani.order.after_create (chỉ ghi DB của plugin)
+        └─ event OrderPlacing (trong transaction, chỉ ghi DB của plugin; lỗi → rollback)
       commit
   → sau commit: OrderPlaced → listener Core, plugin onEvent(),
                 bridge tích hợp → event feed + outbox (transaction riêng; khe hở được bù bằng

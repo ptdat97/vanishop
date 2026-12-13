@@ -4,7 +4,6 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Persistence\Models\Product;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as Catalog;
 use Modules\Extension\Application\Plugins\PluginManager;
-use Modules\Extension\Facades\Hook;
 use Modules\Shared\Contracts\RichText;
 use Tests\Support\JsonSchemaSubset;
 
@@ -41,10 +40,6 @@ it('giữ HTML định dạng và loại phần thực thi trước khi lưu và
     Catalog::seed(fn () => app(PluginManager::class)->enable('vani.tiptap-editor'));
     $this->get("/admin/catalog/products/{$product->id}/edit")
         ->assertInertia(fn (Assert $page) => $page->where('richTextEditor', 'TiptapEditor/Editor'));
-
-    Hook::onFilter('vani.admin.rich_text.editor', fn (string $editor, array $available): string => in_array($editor, $available, true) ? '' : $editor);
-    $this->get("/admin/catalog/products/{$product->id}/edit")
-        ->assertInertia(fn (Assert $page) => $page->where('richTextEditor', null));
 });
 
 it('lọc ảnh và URL không an toàn trong khi giữ định danh ảnh thư viện', function () {

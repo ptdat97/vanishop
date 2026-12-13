@@ -1,11 +1,12 @@
 <?php
 
 use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
+use Modules\Shared\Contracts\InTransactionEvent;
 
 /*
 | Ranh giới transaction (stabilization C3):
 | 1. Domain event chỉ phát khi transaction đã commit — listener (hoàn tiền, nhả hàng, tích hợp…) không thấy dữ liệu sẽ bị
-|    rollback.
+|    rollback. Ngoại lệ có chủ đích: event InTransactionEvent (ADR-055) là một phần của thao tác, listener lỗi thì rollback.
 | 2. Lời gọi ra dịch vụ ngoài của Core đi sau ExternalCalls::guard() — guard ném lỗi khi lời gọi nằm trong transaction
 |    chưa commit (dev/test), nên cả bộ test kiểm quy tắc này trên luồng thật.
 */
@@ -22,12 +23,12 @@ it('mọi domain event của Core phát sau khi transaction commit', function ()
     $immediate = [];
     foreach (glob(base_path('modules/*/Events/*.php')) as $file) {
         $class = 'Modules\\'.basename(dirname($file, 2)).'\\Events\\'.basename($file, '.php');
-        if (class_exists($class) && ! is_subclass_of($class, ShouldDispatchAfterCommit::class) && ! array_key_exists($class, EVENTS_DISPATCHED_IMMEDIATELY)) {
+        if (class_exists($class) && ! is_subclass_of($class, ShouldDispatchAfterCommit::class) && ! is_subclass_of($class, InTransactionEvent::class) && ! array_key_exists($class, EVENTS_DISPATCHED_IMMEDIATELY)) {
             $immediate[] = $class;
         }
     }
 
-    expect($immediate)->toBe([], 'Implement ShouldDispatchAfterCommit, hoặc ghi lý do vào EVENTS_DISPATCHED_IMMEDIATELY');
+    expect($immediate)->toBe([], 'Implement ShouldDispatchAfterCommit (hoặc InTransactionEvent nếu là một phần của thao tác), hoặc ghi lý do vào EVENTS_DISPATCHED_IMMEDIATELY');
 });
 
 it('lời gọi cổng thanh toán, hãng vận chuyển, kênh OTP trong Core đi sau ExternalCalls::guard()', function () {

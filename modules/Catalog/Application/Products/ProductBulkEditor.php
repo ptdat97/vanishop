@@ -13,14 +13,13 @@ use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Persistence\Models\Category;
 use Modules\Catalog\Persistence\Models\Product;
 use Modules\Catalog\Persistence\Models\ProductCollection;
-use Modules\Extension\Facades\Hook;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Shared\Domain\RuleViolation;
 
 /**
  * Sửa hàng loạt sản phẩm từ danh sách Admin (stabilization A4): gán/gỡ danh mục, đổi thương hiệu, thêm/gỡ bộ sưu tập, xoá bản
- * nháp. Mỗi sản phẩm một transaction với cùng hệ quả như lưu form: tăng lock_version (form đang mở sẽ báo dữ liệu cũ), hook
- * `vani.product.after_save`, audit, event ProductUpdated (cache, chỉ mục tìm kiếm). Sản phẩm không đổi gì thì không tính.
+ * nháp. Mỗi sản phẩm một transaction với cùng hệ quả như lưu form: tăng lock_version (form đang mở sẽ báo dữ liệu cũ),
+ * audit, event ProductUpdated (cache, chỉ mục tìm kiếm). Sản phẩm không đổi gì thì không tính.
  */
 final class ProductBulkEditor
 {
@@ -102,7 +101,6 @@ final class ProductBulkEditor
                 $product->lock_version++;
                 $product->save();
 
-                Hook::action('vani.product.after_save', $product->id);
                 $this->audit->record('catalog.product.bulk_edited', 'product', $product->id, ['product_code' => $product->product_code, ...$auditContext]);
                 event(new ProductUpdated($product->id, $product->product_code));
                 $this->listing->project($product->id);

@@ -75,11 +75,6 @@ abstract class PluginServiceProvider extends ServiceProvider
         $this->app->make(HookManager::class)->onFilter($hook, $callback, $priority, $this->pluginId());
     }
 
-    protected function onAction(string $hook, callable $callback, int $priority = HookManager::DEFAULT_PRIORITY): void
-    {
-        $this->app->make(HookManager::class)->onAction($hook, $callback, $priority, $this->pluginId());
-    }
-
     protected function onValidate(string $hook, callable $callback, int $priority = HookManager::DEFAULT_PRIORITY): void
     {
         $this->app->make(HookManager::class)->onValidate($hook, $callback, $priority, $this->pluginId());

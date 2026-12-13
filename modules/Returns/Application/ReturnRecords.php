@@ -43,7 +43,7 @@ final class ReturnRecords
         $attachments = ReturnAttachment::query()->where('return_request_id', $return->id)->orderBy('id')->get();
         $exchangeVariants = $return->resolution === 'exchange' ? $this->variants->find($return->lines()->pluck('exchange_variant_id')->filter()->unique()->values()->all()) : [];
 
-        return Hook::filter('vani.service.returns.view', new ReturnView(
+        return new ReturnView(
             id: $return->id,
             publicId: $return->public_id,
             number: $return->number,
@@ -75,7 +75,7 @@ final class ReturnRecords
                 'url' => URL::temporarySignedRoute('returns.attachment', now()->addMinutes(30), ['attachment' => $attachment->id]),
             ])->all(),
             acceptsAttachments: $return->status->acceptsAttachments() && $attachments->count() < Returns::MAX_ATTACHMENTS,
-        ), $return);
+        );
     }
 
     public function move(ReturnRequest $return, ReturnStatus $to, ?string $note, string $source): void

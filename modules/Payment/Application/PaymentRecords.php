@@ -10,7 +10,6 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
-use Modules\Extension\Facades\Hook;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Payment\Contracts\Data\InitiationType;
 use Modules\Payment\Contracts\Data\PaymentData;
@@ -134,7 +133,7 @@ final class PaymentRecords
         $order = $this->orders->find($payment->order_id);
         $action = $payment->meta['action'] ?? null;
 
-        return Hook::filter('vani.service.payment.view', new PaymentView(
+        return new PaymentView(
             publicId: $payment->public_id, gatewayCode: $payment->gateway_code, status: $payment->status->value, amount: $payment->amount,
             currencyCode: $payment->currency_code, orderPublicId: $order->publicId ?? '', orderNumber: $order->number ?? '',
             expiresAt: StoreClock::iso($payment->expires_at),
@@ -144,6 +143,6 @@ final class PaymentRecords
             actionError: $actionError,
             retryable: $payment->status->canRetry()
                 && ($payment->expires_at === null || $payment->expires_at->isFuture()) && $this->online($payment->gateway_code),
-        ), $payment);
+        );
     }
 }

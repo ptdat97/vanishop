@@ -4,10 +4,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Modules\Checkout\Contracts\CheckoutFields;
 use Modules\Checkout\Contracts\Data\CheckoutFieldContext;
+use Modules\Checkout\Events\OrderPlacing;
 use Modules\Checkout\Testing\Samples;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Contracts\Customers;
 use Modules\Extension\Application\Checkout\CheckoutFieldRegistry;
+use Modules\Extension\Application\Plugins\PluginEventListeners;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Extension\Facades\Hook;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
@@ -228,7 +230,7 @@ it('bắt buộc Idempotency-Key và expected_total', function () {
     ($this->place)(C::orderPayload())->assertStatus(422)->assertJsonPath('error.code', 'validation.failed');
 });
 
-it('lỗi sau khi đã giữ hàng (listener vani.order.after_create hỏng) → huỷ cả lượt: không đơn, không thanh toán, tồn/giữ hàng như cũ, giỏ còn mở; thử lại cùng key thì thành công', function () {
+it('lỗi sau khi đã giữ hàng (listener OrderPlacing của plugin hỏng) → huỷ cả lượt: không đơn, không thanh toán, tồn/giữ hàng như cũ, giỏ còn mở; thử lại cùng key thì thành công', function () {
     ($this->add)($this->s, 2);
     ($this->add)($this->m, 1);
     $total = ($this->quote)()->assertOk()->json('data.total.amount');
@@ -242,11 +244,12 @@ it('lỗi sau khi đã giữ hàng (listener vani.order.after_create hỏng) →
     ];
     $before = $state();
     $failing = true;
-    Hook::onAction('vani.order.after_create', function () use (&$failing): void {
+    // Listener của plugin cho event trong transaction (InTransactionEvent): lỗi không bị nuốt, đơn rollback.
+    app(PluginEventListeners::class)->listen(OrderPlacing::class, function () use (&$failing): void {
         if ($failing) {
             throw new RuntimeException('plugin hỏng sau khi giữ hàng');
         }
-    });
+    }, 'vani.cod');
 
     ($this->place)(C::orderPayload(['expected_total' => $total]))->assertServerError();
     expect($state())->toBe($before);

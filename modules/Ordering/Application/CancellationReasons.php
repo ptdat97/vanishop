@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Ordering\Application;
 
-use Modules\Extension\Facades\Hook;
 use Modules\Tenancy\Contracts\Settings;
 
 final class CancellationReasons
@@ -28,12 +27,6 @@ final class CancellationReasons
             [$code, $label] = array_map('trim', array_pad(explode('|', $line, 2), 2, ''));
             if ($this->valid($code, $label)) {
                 $options[$code] = $label;
-            }
-        }
-        $proposed = Hook::filter('vani.order.cancellation_reasons', [], $options);
-        foreach ((array) $proposed as $code => $label) {
-            if ($this->valid($code, $label)) {
-                $options[$code] ??= trim($label);
             }
         }
 

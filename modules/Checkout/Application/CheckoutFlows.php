@@ -7,6 +7,7 @@ namespace Modules\Checkout\Application;
 use Modules\Checkout\Application\Calculators\ShippingCalculator;
 use Modules\Checkout\Contracts\CheckoutValidator;
 use Modules\Checkout\Contracts\TotalsCalculator;
+use Modules\Checkout\Events\OrderPlacing;
 use Modules\Extension\Contracts\Data\FlowStep;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Ordering\Events\OrderPlaced;
@@ -35,11 +36,9 @@ final class CheckoutFlows
     {
         return [
             FlowStep::core(self::KEY.'load_cart', false),
-            FlowStep::hook('vani.service.pricing.prices', false),
             FlowStep::hook('vani.checkout.context', false),
             ...$this->totals(false),
             FlowStep::hook('vani.checkout.payment_methods', false),
-            FlowStep::hook('vani.service.checkout.quote', false),
         ];
     }
 
@@ -58,7 +57,6 @@ final class CheckoutFlows
             FlowStep::core(self::KEY.'claim_idempotency', false),
             FlowStep::core(self::KEY.'resolve_customer', false),
             FlowStep::core(self::KEY.'lock_cart', true),
-            FlowStep::hook('vani.service.pricing.prices', true),
             FlowStep::hook('vani.checkout.context', true),
             ...$this->totals(true),
             FlowStep::core(self::KEY.'check_vouchers', true),
@@ -72,7 +70,7 @@ final class CheckoutFlows
             FlowStep::core(self::KEY.'create_order', true),
             FlowStep::core(self::KEY.'create_payment', true),
             FlowStep::core(self::KEY.'record_promotions', true),
-            FlowStep::hook('vani.order.after_create', true),
+            FlowStep::event(OrderPlacing::class),
             FlowStep::core(self::KEY.'close_cart', true),
             FlowStep::event(OrderPlaced::class),
         ];

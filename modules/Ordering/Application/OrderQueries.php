@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Contracts\Data\VariantOptionsText;
-use Modules\Extension\Facades\Hook;
 use Modules\Ordering\Contracts\Data\OrderDetail;
 use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Ordering\Domain\OrderPolicy;
@@ -227,7 +226,7 @@ final class OrderQueries
             $address = ['province_name' => $address['province_name'] ?? '', 'ward_name' => $address['ward_name'] ?? '', 'street_line' => '***'];
         }
 
-        return Hook::filter('vani.service.ordering.order_detail', new OrderDetail(
+        return new OrderDetail(
             id: $order->id,
             publicId: $order->public_id,
             number: $order->number,
@@ -264,7 +263,7 @@ final class OrderQueries
                 'code' => $fee->code, 'label' => $fee->label, 'source' => $fee->source, 'amount' => $fee->amount, 'tax_amount' => $fee->tax_amount,
                 'order_line_id' => $fee->order_line_id, 'refundable' => $fee->refundable,
             ])->all(),
-        ), $order, $masked);
+        );
     }
 
     /**

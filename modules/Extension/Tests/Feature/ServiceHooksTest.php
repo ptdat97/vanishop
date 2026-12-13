@@ -1,6 +1,5 @@
 <?php
 
-use Modules\Catalog\Contracts\CatalogReader;
 use Modules\Checkout\Contracts\Data\Adjustment;
 use Modules\Checkout\Contracts\Data\ShippingOption;
 use Modules\Checkout\Contracts\Data\TotalsContext;
@@ -8,12 +7,12 @@ use Modules\Checkout\Contracts\Data\TotalsLine;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Application\Hooks\HookManager;
 use Modules\Extension\Application\Hooks\HookRegistry;
+use Modules\Extension\Domain\Hooks\HookDefinition;
 use Modules\Extension\Domain\Hooks\HookNotDeclared;
+use Modules\Extension\Domain\Hooks\HookType;
 use Modules\Extension\Facades\Hook;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Pricing\Contracts\Data\DiscountCap;
-use Modules\Pricing\Contracts\Data\ResolvedPrice;
-use Modules\Shared\Domain\Money\Money;
 use Modules\Tenancy\Contracts\Settings;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
@@ -43,13 +42,13 @@ function discountEveryLine(int $amount): void
     }, 10, 'vani.cod');
 }
 
-it('vani_filter đi qua HookManager: hook phải khai báo', function () {
-    app(HookManager::class)->onFilter('vani.service.catalog.category_tree', fn (array $tree): array => [...$tree, ['slug' => 'them']]);
+it('Hook::filter đi qua HookManager: hook phải khai báo', function () {
+    app(HookRegistry::class)->declare(new HookDefinition('vani.service.test.result', HookType::Filter, true, '0.1'));
+    app(HookManager::class)->onFilter('vani.service.test.result', fn (array $tree): array => [...$tree, ['slug' => 'them']]);
 
-    expect(Hook::filter('vani.service.catalog.category_tree', [], 'vi'))->toBe([['slug' => 'them']])
+    expect(Hook::filter('vani.service.test.result', [], 'vi'))->toBe([['slug' => 'them']])
         ->and(fn () => Hook::filter('vani.service.khong.khai.bao', 1))->toThrow(HookNotDeclared::class)
-        ->and(app(HookRegistry::class)->get('vani.service.checkout.totals')->onError)->toBe('fail')
-        ->and(app(HookRegistry::class)->get('vani.service.catalog.search')->onError)->toBe('skip');
+        ->and(app(HookRegistry::class)->get('vani.service.checkout.totals')->onError)->toBe('fail');
 });
 
 it('vani.service.checkout.totals: plugin giảm giá dòng → quote và đơn đặt cùng tổng, Adjustment lưu vào đơn', function () {
@@ -92,40 +91,10 @@ it('guard (trước thuế) kẹp giảm giá của hook theo trần giảm cử
         ->and($after['total']['amount'])->toBe(intdiv($subtotal, 2));
 });
 
-it('vani.service.pricing.prices: giá plugin đổi được dùng ở giỏ và checkout', function () {
-    app(HookManager::class)->onFilter('vani.service.pricing.prices', fn (array $prices): array => array_map(
-        fn (ResolvedPrice $price): ResolvedPrice => new ResolvedPrice($price->variantId, Money::vnd(250_000), $price->compareAt, $price->discountPercent, 'vani.cod'),
-        $prices,
-    ), 10, 'vani.cod');
+it('hook on_error skip: listener lỗi bị bỏ, listener khác vẫn chạy', function () {
+    app(HookRegistry::class)->declare(new HookDefinition('vani.service.test.view', HookType::Filter, true, '0.1', onError: 'skip'));
+    app(HookManager::class)->onFilter('vani.service.test.view', fn (array $product): array => [...$product, 'vani.cod' => ['badge' => 'Mới']], 10, 'vani.cod');
+    app(HookManager::class)->onFilter('vani.service.test.view', fn (array $product): array => throw new RuntimeException('plugin hỏng'), 20, 'vani.cod');
 
-    expect(($this->quote)()->json('data.lines.0.unit_price.amount'))->toBe(250_000);
-});
-
-it('vani.service.pricing.prices: giá plugin không xuống dưới trần giảm, giá gạch không bị phóng đại', function () {
-    app(Settings::class)->set('core', DiscountCap::SETTING, 50);
-    $listPrice = ($this->quote)()->json('data.lines.0.unit_price.amount');
-    app(HookManager::class)->onFilter('vani.service.pricing.prices', fn (array $prices): array => array_map(
-        fn (ResolvedPrice $price): ResolvedPrice => new ResolvedPrice($price->variantId, Money::vnd(1_000), Money::vnd($listPrice * 10), 99, 'vani.cod'),
-        $prices,
-    ), 10, 'vani.cod');
-
-    $line = ($this->quote)()->json('data.lines.0');
-    expect($line['unit_price']['amount'])->toBe(intdiv($listPrice, 2) + $listPrice % 2)
-        ->and($line['compare_at']['amount'] ?? null)->toBeNull();
-});
-
-it('vani.service.catalog.product_detail: listener lỗi bị bỏ (on_error skip), listener khác vẫn chạy', function () {
-    app(HookManager::class)->onFilter('vani.service.catalog.product_detail', fn (array $product): array => [...$product, 'vani.cod' => ['badge' => 'Mới']], 10, 'vani.cod');
-    app(HookManager::class)->onFilter('vani.service.catalog.product_detail', fn (array $product): array => throw new RuntimeException('plugin hỏng'), 20, 'vani.cod');
-
-    $this->getJson("/api/storefront/v1/products/{$this->s->product->slug}")->assertOk();
-    $detail = app(CatalogReader::class)->productDetail($this->s->product->slug, 'vi', now()->getTimestamp());
-
-    expect($detail['vani.cod'])->toBe(['badge' => 'Mới']);
-});
-
-it('vani.service.catalog.brands: thêm khoá vào thương hiệu trên Storefront API', function () {
-    app(HookManager::class)->onFilter('vani.service.catalog.brands', fn (array $brands): array => array_map(fn (array $brand): array => [...$brand, 'vani.cod' => true], $brands), 10, 'vani.cod');
-
-    expect(app(CatalogReader::class)->brands()[0])->toHaveKey('vani.cod');
+    expect(Hook::filter('vani.service.test.view', ['id' => 1]))->toBe(['id' => 1, 'vani.cod' => ['badge' => 'Mới']]);
 });

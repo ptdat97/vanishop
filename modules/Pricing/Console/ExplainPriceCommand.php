@@ -57,9 +57,6 @@ final class ExplainPriceCommand extends Command
         foreach ($decision->excluded as $excluded) {
             $this->line(__("pricing::texts.explain.excluded.{$excluded['reason']}", ['list' => $excluded['price_list_code']]));
         }
-        if ($decision->adjustment !== null) {
-            $this->line(__("pricing::texts.explain.adjusted.{$decision->adjustment['by']}", ['amount' => $money($decision->adjustment['original_amount'])]));
-        }
 
         return self::SUCCESS;
     }

@@ -57,7 +57,7 @@ final class FlowsCommand extends Command
     {
         return match (true) {
             $step->hook !== null => "hook {$step->hook}",
-            $step->event !== null => 'event '.class_basename($step->event).' (sau commit)',
+            $step->event !== null => 'event '.class_basename($step->event).($step->transaction ? '' : ' (sau commit)'),
             $step->owner !== null || $step->priority !== null => $step->name,
             default => __($step->name),
         };

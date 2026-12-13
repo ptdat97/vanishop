@@ -143,7 +143,7 @@ final class CheckoutPoints
         return $meta;
     }
 
-    /** `vani.order.after_create` (trong transaction đặt hàng): trừ điểm; thiếu → ném lỗi, đơn rollback. */
+    /** Event `OrderPlacing` (trong transaction đặt hàng): trừ điểm; thiếu → ném lỗi, đơn rollback. */
     public function created(PlacedOrder $placed): void
     {
         $order = $this->orders->find($placed->id);

@@ -53,20 +53,4 @@ return [
         'args' => ['context' => 'Modules\\Checkout\\Contracts\\Data\\TotalsContext'],
         'description' => 'Kết quả totals pipeline sau giá, khuyến mãi, phí giao và phí dịch vụ; trước chốt chặn guard và thuế (0.5.190). Trả TotalsContext mới qua with*() — thêm giảm giá dòng (withLines), Adjustment, đổi phí giao (withShipping). Guard cắt giảm giá vượt thành tiền dòng hoặc trần giảm của cửa hàng và phí giao âm; giảm giá ở đây không tính lượt/ngân sách khuyến mãi — ưu đãi có điều kiện, lượt, ngân sách nên làm PromotionRule/PromotionAction. Chạy cả khi quote và trong transaction đặt hàng: không I/O mạng. Lỗi listener → đặt hàng thất bại.',
     ],
-    'vani.service.checkout.quote' => [
-        'type' => 'filter',
-        'visibility' => 'public',
-        'since' => '0.3.47',
-        'on_error' => 'skip',
-        'args' => ['quote' => 'Modules\\Checkout\\Contracts\\Data\\CheckoutQuote', 'request' => 'Modules\\Checkout\\Contracts\\Data\\CheckoutRequest'],
-        'description' => 'Kết quả xem trước checkout (tổng, phương thức giao/thanh toán) trước khi trả về khách. Chỉ để hiển thị: tiền phải sửa ở vani.service.checkout.totals, nếu không tổng khi đặt hàng sẽ khác (totals_changed).',
-    ],
-    'vani.order.after_create' => [
-        'type' => 'action',
-        'visibility' => 'public',
-        'since' => '0.1',
-        'transaction' => true,
-        'args' => ['order' => 'Modules\\Ordering\\Contracts\\Data\\PlacedOrder'],
-        'description' => 'Chạy TRONG transaction đặt hàng: plugin chỉ ghi DB của mình (attribution, điểm chờ…), không I/O mạng. Lỗi → đơn rollback.',
-    ],
 ];

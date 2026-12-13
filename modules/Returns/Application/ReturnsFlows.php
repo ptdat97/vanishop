@@ -23,7 +23,6 @@ final class ReturnsFlows
     {
         return [
             FlowStep::core(self::KEY.'lock_return', true),
-            FlowStep::hook('vani.service.returns.view', true),
             FlowStep::hook('vani.returns.before_approve', true),
             FlowStep::core(self::KEY.'move_approved', true),
         ];

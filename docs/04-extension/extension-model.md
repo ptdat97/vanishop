@@ -64,12 +64,11 @@ vani.<context>.<subject?>.<moment>
 moment ∈ before_<verb> | after_<verb> | <noun> (filter dữ liệu) | slot UI
 ```
 
-Mỗi hook khai báo đúng tên (không có khai báo theo mẫu — bỏ 0.5.150, [ADR-031 sửa đổi](../19-adr/ADR-031-short-hook-syntax-auto-points.md)). Thêm `stability` (`stable`/`experimental`) và `on_error` (`fail`/`skip`) khi cần.
+Mỗi hook khai báo đúng tên (không có khai báo theo mẫu — bỏ 0.5.150, [ADR-031 sửa đổi](../19-adr/ADR-031-short-hook-syntax-auto-points.md)). Thêm `stability` (`stable`/`experimental`) và `on_error` (`fail`/`skip`) khi cần. Không có loại `action`: việc "đã xảy ra" là Laravel Event, plugin nghe bằng `onEvent()`; event cần chạy trong transaction mang `InTransactionEvent` ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)).
 
 | Loại | Ví dụ | Trả về |
 |---|---|---|
 | filter | `vani.catalog.listing.query`, `vani.integration.order_payload` | Giá trị đã sửa (cùng kiểu) |
-| action | `vani.order.after_create` | `void` |
 | validate | `vani.checkout.before_validate` | Danh sách lỗi (`ValidationIssue[]`) |
 | slot | `vani.storefront.pdp.after_price` | **Một** phần tử: dữ liệu có cấu trúc (Admin) hoặc view component (storefront); chỉ nối thêm ([ADR-025](../19-adr/ADR-025-native-storefront-ssr-slots.md)) |
 
@@ -82,19 +81,19 @@ use Modules\Extension\Facades\Hook;
 $query   = Hook::filter('vani.catalog.listing.query', $query, $context);
 $issues  = Hook::collect('vani.checkout.before_validate', $checkout);   // gộp lỗi từ mọi listener
 $tasks   = Hook::slot('vani.admin.dashboard.tasks');                  // listener lỗi bị bỏ qua, có log
-Hook::action('vani.order.after_create', $orderData);
+event(new OrderPlacing($placed));                                  // "đã xảy ra": Laravel Event, không phải hook
 
 // Plugin đăng ký trong boot() qua helper của PluginServiceProvider (gắn plugin id → chỉ chạy khi plugin active)
 $this->onFilter('vani.integration.order_payload',
     fn (array $payload, OrderData $order): array => $payload + ['gift_wrap' => true],
     priority: 110);   // > 100 (mặc định) → chạy sau listener mặc định
-// Tương tự: onAction(), onValidate() (trả list lỗi), onSlot() (trả một phần tử UI)
+// Tương tự: onValidate() (trả list lỗi), onSlot() (trả một phần tử UI); event: onEvent(OrderPlacing::class, …)
 ```
 
 Core phát filter tại kết quả service bằng facade `Hook` ([ADR-036](../19-adr/ADR-036-service-result-hooks.md)), vẫn đi qua HookManager:
 
 ```php
-$detail = Hook::filter('vani.service.catalog.product_detail', $detail, $slug, $locale);
+$context = Hook::filter('vani.service.checkout.totals', $context);
 ```
 
 Plugin **chỉ** đăng ký bằng `$this->on…()` ở trên; priority mặc định `HookManager::DEFAULT_PRIORITY` = **100**. Không có hàm toàn cục cho hook; hai hàm `vani_route()`, `vani_phone()` chỉ dành cho view Blade ([ADR-037](../19-adr/ADR-037-vani-helpers.md)).
@@ -119,15 +118,15 @@ return [
         'transaction' => true,   // chạy trong transaction đặt hàng
         'args' => ['request' => CheckoutRequest::class],
     ],
-    'vani.service.checkout.quote' => [
-        'type' => 'filter', 'visibility' => 'public', 'since' => '0.3.47',
-        'on_error' => 'skip',    // điểm hiển thị: listener lỗi bị bỏ
-        'args' => ['quote' => CheckoutQuote::class, 'request' => CheckoutRequest::class],
+    'vani.checkout.payment_methods' => [
+        'type' => 'filter', 'visibility' => 'public', 'since' => '0.1',
+        'transaction' => true,
+        'args' => ['methods' => 'list<array{code: string, label: string}>', 'totals' => Totals::class],
     ],
 ];
 ```
 
-- Gọi `Hook::filter/action` với tên **chưa khai báo** → exception ở môi trường local/test và bị CI chặn.
+- Gọi `Hook::filter/collect/slot` với tên **chưa khai báo** → exception ở môi trường local/test và bị CI chặn.
 - `transaction: true` (0.5.65): hook có thể chạy **trong transaction DB**. Strict (local/test) báo `HookTransactionUndeclared` khi hook chạy trong transaction mà chưa khai — khai báo luôn khớp thực tế, plugin đọc khai báo là biết được gọi mạng hay không.
 - `php artisan vani:plugin:hooks` liệt kê hook công khai, cột Transaction và plugin nào đang nghe.
 - `php artisan vani:flows [checkout.place_order]` (0.5.65, học từ step list của Lunar 2.x): các bước của luồng theo thứ tự chạy thật — bước Core, calculator/validator (Core hay plugin nào, priority), hook kèm listener, domain event sau commit kèm plugin nghe bằng `onEvent()` (0.5.146), bước nào trong transaction. Module mô tả luồng qua `Extension\Contracts\Flows`; thứ tự hook được test đối chiếu với lần chạy thật. Hiện có `checkout.quote`, `checkout.place_order` và ba chốt vận hành ADR-046 (0.5.147): `ordering.confirm` (xác nhận đơn), `fulfillment.push` (đẩy vận đơn lên hãng, kèm hãng tự đặt được), `returns.approve` (duyệt đổi/trả); mỗi luồng có test đối chiếu với lần chạy thật (`Modules\Extension\Tests\Feature\FlowTestHelpers`).
@@ -136,7 +135,7 @@ return [
 
 | Quy tắc | Lý do |
 |---|---|
-| Hook chạy **trong transaction** (khai `transaction: true`, ví dụ `vani.order.after_create`) chỉ được ghi DB của plugin, không I/O mạng, thời gian < 50 ms. Gọi HTTP qua HTTP client của Laravel trong transaction chưa commit bị `ExternalCalls` chặn (dev/test ném `ExternalCallInTransaction`, production ghi cảnh báo) — việc cần gọi mạng đẩy sang domain event (`onEvent()`, sau commit) hoặc queue | Không kéo dài lock, không làm hỏng checkout; rollback không thu hồi được việc đã làm ở phía ngoài |
+| Hook chạy **trong transaction** (khai `transaction: true`, ví dụ `vani.order.before_create`) và listener của event `InTransactionEvent` (`OrderPlacing`) chỉ được ghi DB của plugin, không I/O mạng, thời gian < 50 ms. Gọi HTTP qua HTTP client của Laravel trong transaction chưa commit bị `ExternalCalls` chặn (dev/test ném `ExternalCallInTransaction`, production ghi cảnh báo) — việc cần gọi mạng đẩy sang domain event (`onEvent()`, sau commit) hoặc queue | Không kéo dài lock, không làm hỏng checkout; rollback không thu hồi được việc đã làm ở phía ngoài |
 | Exception trong hook `validate`/`filter` của flow giao dịch → **fail flow** (rollback) | Rõ ràng hơn là bỏ qua lỗi âm thầm |
 | Exception trong **slot UI** → bỏ qua slot đó, ghi log, trang vẫn hiển thị | Plugin lỗi không được làm sập storefront |
 | Filter phải trả về **đúng kiểu** đầu vào; Core kiểm tra kiểu ở môi trường non-production | Chặn plugin trả dữ liệu sai |

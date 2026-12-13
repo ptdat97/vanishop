@@ -43,11 +43,11 @@ it('publishHooks: chỉ nhận hook bắt đầu bằng id plugin', function () 
         }
     };
     $file = storage_path('framework/testing/hooks-'.uniqid().'.php');
-    File::put($file, "<?php return ['acme.loyalty.points.earned' => ['type' => 'action', 'visibility' => 'public', 'since' => '1.0', 'args' => [], 'description' => 'x']];");
+    File::put($file, "<?php return ['acme.loyalty.points.earned' => ['type' => 'filter', 'visibility' => 'public', 'since' => '1.0', 'args' => [], 'description' => 'x']];");
     $provider->publish($file);
     expect(app(HookRegistry::class)->get('acme.loyalty.points.earned'))->not->toBeNull();
 
-    File::put($file, "<?php return ['vani.order.after_create2' => ['type' => 'action', 'visibility' => 'public', 'since' => '1.0', 'args' => [], 'description' => 'x']];");
+    File::put($file, "<?php return ['vani.order.after_create2' => ['type' => 'filter', 'visibility' => 'public', 'since' => '1.0', 'args' => [], 'description' => 'x']];");
     expect(fn () => $provider->publish($file))->toThrow(InvalidArgumentException::class, 'phải bắt đầu bằng "acme.loyalty."');
     File::delete($file);
 });

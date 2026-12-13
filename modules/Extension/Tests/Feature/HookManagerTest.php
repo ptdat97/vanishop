@@ -21,7 +21,6 @@ beforeEach(function () {
     $registry->declare(new HookDefinition('test.filter', HookType::Filter, true, '0.1'));
     $registry->declare(new HookDefinition('test.validate', HookType::Validate, true, '0.1'));
     $registry->declare(new HookDefinition('test.slot', HookType::Slot, true, '0.1'));
-    $registry->declare(new HookDefinition('test.action', HookType::Action, true, '0.1'));
     $registry->declare(new HookDefinition('test.internal', HookType::Filter, false, '0.1'));
 });
 
@@ -30,17 +29,6 @@ it('filter chạy theo priority và truyền tham số bổ sung', function () {
     Hook::onFilter('test.filter', fn (string $v) => $v.'-a', 5);
 
     expect(Hook::filter('test.filter', 'x', '!'))->toBe('x-a-b!');
-});
-
-it('action gọi listener với tham số', function () {
-    $received = null;
-    Hook::onAction('test.action', function (string $value) use (&$received) {
-        $received = $value;
-    });
-
-    Hook::action('test.action', 'done');
-
-    expect($received)->toBe('done');
 });
 
 it('validate gộp lỗi từ mọi listener', function () {
@@ -113,20 +101,24 @@ it('filter trả sai kiểu: strict → HookReturnTypeMismatch; production → b
 
 it('đo hook_duration_ms theo hook × plugin; listener chậm hơn ngưỡng bị ghi cảnh báo', function () {
     $manager = new HookManager(new Events, app(HookRegistry::class), fn () => app(PluginActivation::class), true, slowMs: 5);
-    $manager->onAction('test.action', fn () => usleep(10_000));
+    $manager->onValidate('test.validate', function (): array {
+        usleep(10_000);
+
+        return [];
+    });
     $manager->onFilter('test.filter', fn (string $value): string => $value);
     Log::spy();
 
-    $manager->action('test.action');
+    $manager->collect('test.validate');
     $manager->filter('test.filter', 'x');
     $manager->filter('test.filter', 'y');
 
     $timings = collect($manager->timings())->keyBy('hook');
-    expect($timings['test.action']['calls'])->toBe(1)
-        ->and($timings['test.action']['max_ms'])->toBeGreaterThan(5.0)
+    expect($timings['test.validate']['calls'])->toBe(1)
+        ->and($timings['test.validate']['max_ms'])->toBeGreaterThan(5.0)
         ->and($timings['test.filter']['calls'])->toBe(2)
         ->and($timings['test.filter']['plugin'])->toBe('core');
-    Log::shouldHaveReceived('warning')->withArgs(fn (string $message, array $context): bool => $context['hook'] === 'test.action' && $context['hook_duration_ms'] > 5)->once();
+    Log::shouldHaveReceived('warning')->withArgs(fn (string $message, array $context): bool => $context['hook'] === 'test.validate' && $context['hook_duration_ms'] > 5)->once();
 });
 
 it('priority mặc định 100 cho mọi loại hook: < 100 chạy trước listener mặc định, > 100 chạy sau', function () {
@@ -156,10 +148,10 @@ it('vanishop.hooks.trace: ghi log debug mỗi lần gọi hook kèm plugin đang
     Log::spy();
 
     $traced->filter('test.filter', 'x');
-    $traced->action('test.action');
+    $traced->collect('test.validate');
 
     Log::shouldHaveReceived('debug')->withArgs(fn (string $message, array $context): bool => $message === 'Hook filter: test.filter' && $context['listeners'] === ['core'])->once();
-    Log::shouldHaveReceived('debug')->withArgs(fn (string $message, array $context): bool => $message === 'Hook action: test.action' && $context['listeners'] === [])->once();
+    Log::shouldHaveReceived('debug')->withArgs(fn (string $message, array $context): bool => $message === 'Hook validate: test.validate' && $context['listeners'] === [])->once();
 
     $quiet = new HookManager(new Events, app(HookRegistry::class), fn () => app(PluginActivation::class), true);
     $quiet->filter('test.filter', 'x');

@@ -71,7 +71,7 @@ sequenceDiagram
     K->>C: đặt hàng
     C->>P: vani.checkout.after_validate → khoá tài khoản điểm, kiểm số dư
     C->>P: vani.order.before_create → meta {points, amount}
-    C->>P: vani.order.after_create → ghi redeem (UPDATE … WHERE available >= ?)
+    C->>P: event OrderPlacing → ghi redeem (UPDATE … WHERE available >= ?)
 ```
 
 - Ô **"Dùng điểm"** là trường checkout của plugin (`checkoutFields`, kiểu `int`). Chỉ hiện với khách đã đăng nhập có điểm khả dụng ≥ mức tối thiểu, kèm dòng gợi ý "Bạn có 1.200 điểm (tối đa dùng 800 điểm cho đơn này)" (Core K2, §9). Mức tối đa chỉ nằm trong gợi ý, không đặt `max` cho trường — đặt `max` thì Core từ chối số nhập vượt, trái với dòng dưới.
@@ -118,7 +118,7 @@ sequenceDiagram
 | Đưa số điểm vào phép tính tổng | `vani.checkout.context` (attributes) | ✅ |
 | Giảm tiền + truy vết | `vani.service.checkout.totals` (`Adjustment`, `withLines`) | ✅ |
 | Khoá và kiểm số dư trong transaction đặt hàng | `vani.checkout.after_validate` | ✅ |
-| Ghi điểm đổi gắn với đơn | `vani.order.before_create` (meta), `vani.order.after_create` | ✅ |
+| Ghi điểm đổi gắn với đơn | `vani.order.before_create` (meta), event `OrderPlacing` (trong transaction) | ✅ |
 | Tích, hoàn tất, huỷ, huỷ một phần, trả hàng | `OrderPlaced`, `OrderCompleted`, `OrderCancelled`, `OrderLinesCancelled`, `ReturnResolved` (đều `#[PluginApi]`) | ✅ |
 | Dòng đơn, phân bổ giảm giá, chi tiêu | `OrderReader::lines`, `priceBreakdown`, `customerStats` | ✅ |
 | Nhóm khách theo hạng | `CustomerSegments::assignGroup`, `segmentOf`, `groups` | ✅ |

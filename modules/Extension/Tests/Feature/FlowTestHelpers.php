@@ -33,7 +33,6 @@ final class FlowTestHelpers
         };
         foreach (array_unique(array_filter(array_map(fn (FlowStep $step): ?string => $step->hook, $steps))) as $name) {
             match (app(HookRegistry::class)->get($name)->type) {
-                HookType::Action => Hook::onAction($name, fn () => $record($name)),
                 HookType::Validate => Hook::onValidate($name, function () use ($record, $name): array {
                     $record($name);
 

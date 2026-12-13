@@ -35,10 +35,6 @@ return [
             'outside_schedule' => 'List :list skipped: outside its active hours.',
             'quota_exhausted' => 'List :list skipped: price quota used up or the customer reached their limit.',
         ],
-        'adjusted' => [
-            'plugin' => 'A plugin changed the price (before the change: :amount).',
-            'plugin_capped' => 'A plugin lowered the price past the maximum discount; it was capped (before the change: :amount).',
-        ],
     ],
     'price_list_workspace' => [
         'list' => 'list',
