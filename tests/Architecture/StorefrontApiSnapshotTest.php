@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__.'/plugin-api.php';
+
 /*
 | Bề mặt hợp đồng Storefront API v1 (ADR-044, stabilization S0.3): mọi thao tác, mã trạng thái và từng trường của
 | response (kiểu, bắt buộc, enum — đã giải `$ref`) trong docs/api/openapi/storefront-v1.json được chụp vào
@@ -114,7 +116,7 @@ it('bề mặt hợp đồng Storefront API khớp snapshot; đổi hợp đồn
     [$recordedHeader, $recordedSurface] = array_pad(explode("\n", $recorded, 2), 2, '');
 
     if (getenv('VANI_UPDATE_API_SNAPSHOT') === '1' || $recorded === '') {
-        if ($recorded !== '' && $recordedSurface !== $surface) {
+        if ($recorded !== '' && $recordedSurface !== $surface && ! contractStageIsDev()) {
             expect($recordedHeader)->not->toBe("Storefront API v1 — VaniShop {$version}", 'Hợp đồng đổi: tăng vanishop.version trước khi ghi snapshot');
         }
         file_put_contents($snapshot, "Storefront API v1 — VaniShop {$version}\n".$surface);

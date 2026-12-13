@@ -1,6 +1,6 @@
 # Đánh giá kiến trúc và đề xuất tinh gọn (2026-12)
 
-> Trạng thái: **Planned** — đề xuất, chờ Owner duyệt từng mục ở [§8](#8-cần-owner-quyết-định). Mục nào được duyệt thì ghi ADR mới ([docs rule](../../.ai/rules/docs.md)) rồi mới sửa code. Chưa có code nào đổi theo tài liệu này.
+> Trạng thái: **Partially Implemented** — Owner chốt 2026-12-13 nguyên tắc "Laravel trước", đợt A, C, E ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)); tiến độ ở [§6](#6-lộ-trình). Đợt B, D và luật R7 còn chờ quyết ([§8](#8-cần-owner-quyết-định)).
 
 ## 1. Kết luận ngắn
 
@@ -91,7 +91,7 @@ R38 đã nói giai đoạn dev không giữ tương thích ngược, nhưng quy 
 1. **Laravel trước.** Event cho "đã xảy ra", container cho DI, tagged binding cho "plugin cung cấp", Policy/Gate cho quyền, Form Request cho validate.
 2. **Interface khi có lý do:** plugin cài đặt nó (điểm mở rộng) hoặc đã có ≥ 2 cài đặt. Còn lại dùng class cụ thể.
 3. **Ranh giới bằng arch test, không bằng số tầng.** Giữ R7, R11 (không dùng Model/bảng của module khác); bỏ yêu cầu mọi lời gọi phải qua interface.
-4. **Nghi thức theo giai đoạn.** Dev: snapshot vẫn chạy để thấy hợp đồng đổi, không bắt tăng version. Phát hành (`extension_api_stage = stable`): bật lại đầy đủ quy trình version + CHANGELOG.
+4. **Nghi thức theo giai đoạn.** Dev: snapshot vẫn chạy để thấy hợp đồng đổi, không bắt tăng version. Phát hành (`contract_stage = stable`): bật lại đầy đủ quy trình version + CHANGELOG.
 
 ### 5.2 Ánh xạ cơ chế
 
@@ -128,13 +128,13 @@ R38 đã nói giai đoạn dev không giữ tương thích ngược, nhưng quy 
 
 Mỗi đợt: không đổi hành vi, toàn bộ test xanh, commit riêng, hoàn tác được.
 
-| Đợt | Việc | Công sức | Rủi ro |
-|---|---|---|---|
-| A — Nghi thức version | `extension_api_stage = dev`: bỏ bắt buộc tăng API/plugin version theo commit; snapshot vẫn kiểm; CHANGELOG ghi theo đợt | Nhỏ (test kiến trúc + docs) | Thấp |
-| B — Tài liệu | [§5.4](#54-tài-liệu) | Nhỏ–vừa | Thấp |
-| C — Hook chưa dùng | Gỡ khoảng 17 hook trong 25 hook chưa ai đăng ký (nhóm "bổ sung dữ liệu", `pricing.prices`, `integration.order_payload`, `rich_text.editor`, `cancellation_reasons` — [§4.2](#42-ba-cơ-chế-mở-rộng-song-song)); giữ hook chặn thao tác và lựa chọn checkout | Vừa | Thấp — không plugin nào phụ thuộc |
-| D — Interface một cài đặt | Theo từng module, đổi interface nội bộ (không `#[PluginApi]`) thành class cụ thể; sửa arch test R7 cho phép gọi class công khai | Lớn, chia theo module | Vừa — nhiều file, nhưng máy móc |
-| E — Gộp Tenancy vào Shared | Đổi namespace, binding, docs | Vừa | Thấp |
+| Đợt | Việc | Công sức | Rủi ro | Tiến độ |
+|---|---|---|---|---|
+| A — Nghi thức version | `contract_stage = dev`: bỏ bắt buộc tăng version Core/API/plugin; snapshot vẫn kiểm; CHANGELOG ghi vào "Chưa phát hành" | Nhỏ (test kiến trúc + docs) | Thấp | Xong (ADR-055 §3) |
+| B — Tài liệu | [§5.4](#54-tài-liệu) | Nhỏ–vừa | Thấp | Chờ quyết |
+| C — Hook chưa dùng | Gỡ 15 hook ([ADR-055 §4](../19-adr/ADR-055-laravel-first-simplification.md)); `vani.order.after_create` thành Event, bỏ loại `action` hook | Vừa | Thấp — chỉ Loyalty dùng `after_create` | Đã duyệt |
+| D — Interface một cài đặt | Theo từng module, đổi interface nội bộ (không `#[PluginApi]`) thành class cụ thể; sửa arch test R7 cho phép gọi class công khai | Lớn, chia theo module | Vừa — nhiều file, nhưng máy móc | Chờ quyết |
+| E — Gộp Tenancy vào Shared | Đổi namespace, binding, docs | Vừa | Thấp | Đã duyệt |
 
 Thứ tự đề xuất: A → B → C → E → D (D làm dần khi chạm module).
 
@@ -144,11 +144,10 @@ Modular monolith; plugin bật/tắt lúc chạy; `#[PluginApi]` và snapshot c�
 
 ## 8. Cần Owner quyết định
 
-1. Nguyên tắc [§5.1](#51-nguyên-tắc) ("interface khi có lý do") có thay luật R7 hiện tại không.
-2. Đợt A: giai đoạn dev bỏ bắt buộc tăng `extension_api` và version plugin theo từng thay đổi.
-3. Đợt C: gỡ những hook nào trong bảng [§4.2](#42-ba-cơ-chế-mở-rộng-song-song).
-4. Đợt E: gộp `Tenancy` vào `Shared`.
-5. Đợt B và D: làm ngay hay để sau đợt go-live ([go-live-sme](go-live-sme.md)).
+Đã chốt 2026-12-13 ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): nguyên tắc 1 của [§5.1](#51-nguyên-tắc), đợt A, đợt C (gỡ 15 hook), đợt E. Còn chờ:
+
+1. Nguyên tắc 2–3 của [§5.1](#51-nguyên-tắc) ("interface khi có lý do", ranh giới bằng arch test) có thay luật R7 hiện tại không.
+2. Đợt B và D: làm ngay hay để sau đợt go-live ([go-live-sme](go-live-sme.md)).
 
 ## 9. Cách đếm interface một cài đặt
 

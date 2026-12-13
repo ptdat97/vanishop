@@ -24,10 +24,10 @@ return [
     'database' => [
         'report_connection' => env('DB_REPORT_CONNECTION'),
     ],
-    // Giai đoạn của API cho plugin (Owner 2026-11-18): `dev` = đang phát triển, API chưa chốt — ưu tiên Core; thay đổi phá
-    // vỡ (đổi constructor DTO, đổi/xoá method…) chỉ cần tăng minor + ghi CHANGELOG-extension, plugin trong repo cập nhật
-    // theo trong cùng commit. `stable` = đã chốt: xoá/đổi phần stable bắt tăng major (ADR-048 §5).
-    'extension_api_stage' => env('VANI_EXTENSION_API_STAGE', 'dev'),
+    // Giai đoạn của hợp đồng (ADR-055). `dev`: snapshot trong tests/Architecture vẫn đỏ khi hợp đồng đổi, nhưng không bắt
+    // tăng version Core, extension_api hay version plugin; thay đổi ghi vào mục "Chưa phát hành" của CHANGELOG-extension.
+    // `stable` (khi phát hành): bắt tăng version đúng mức (xoá/đổi phần stable → major, ADR-048 §5) và tăng version plugin.
+    'contract_stage' => env('VANI_CONTRACT_STAGE', 'dev'),
 
     // Dấu báo PHP-FPM đọc lại file cache PHP do CLI ghi lại (opcache `validate_timestamps=0`) — Shared\Support\CompiledPhpFiles.
     'opcache_stamp_path' => $relativeToBase(env('VANI_OPCACHE_STAMP_PATH', 'bootstrap/cache')),

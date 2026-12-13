@@ -97,3 +97,11 @@ function publicApiHelpers(): array
 
     return $lines;
 }
+
+/**
+ * Giai đoạn dev (vanishop.contract_stage, ADR-055): snapshot vẫn kiểm hợp đồng, nhưng không bắt tăng version.
+ */
+function contractStageIsDev(): bool
+{
+    return config('vanishop.contract_stage') !== 'stable';
+}

@@ -1,9 +1,12 @@
 <?php
 
+require_once __DIR__.'/plugin-api.php';
+
 /*
 | Đổi code plugin phải tăng `version` trong vanishop.json (rà soát kiến trúc 2026-11-20 — 17 plugin từng quên tăng mà không
 | ai phát hiện). Mỗi plugin lưu version + dấu vân tay code (mọi file trừ Tests/ và *.md) trong plugin-versions.snapshot;
 | code đổi mà version giữ nguyên → đỏ. Cập nhật snapshot sau khi tăng version: VANI_UPDATE_API_SNAPSHOT=1.
+| Chỉ chạy khi vanishop.contract_stage = stable (ADR-055).
 */
 
 /**
@@ -36,6 +39,11 @@ function pluginFingerprints(): array
 }
 
 it('plugin đổi code thì phải tăng version (plugin-versions.snapshot)', function () {
+    if (contractStageIsDev()) {
+        // ADR-055: giai đoạn dev không bắt tăng version plugin. Khi phát hành (contract_stage = stable), plugin đổi code so
+        // với snapshot lần phát hành trước phải tăng version.
+        $this->markTestSkipped('vanishop.contract_stage = dev');
+    }
     $snapshotPath = __DIR__.'/plugin-versions.snapshot';
     $current = pluginFingerprints();
     $recorded = [];

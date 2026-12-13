@@ -10,9 +10,11 @@ require_once __DIR__.'/plugin-api.php';
 | và hook public được chụp vào plugin-api.snapshot với version `vanishop.extension_api` — tách khỏi version Core.
 |
 | Đổi bề mặt → test đỏ. Khi thay đổi là có chủ đích:
-|   1. tăng `vanishop.extension_api`: xoá/đổi chữ ký phần STABLE → tăng major; còn lại (thêm, đổi phần experimental,
-|      experimental → stable) → tăng minor. Ghi "Extension API x.y.z" trong docs/04-extension/CHANGELOG-extension.md
-|   2. chạy lại với VANI_UPDATE_API_SNAPSHOT=1 — test từ chối ghi khi mức tăng không đủ.
+|   - giai đoạn dev (vanishop.contract_stage, ADR-055): ghi vào mục "Chưa phát hành" của CHANGELOG-extension rồi chạy lại
+|     với VANI_UPDATE_API_SNAPSHOT=1; không cần tăng version.
+|   - giai đoạn stable: tăng `vanishop.extension_api` (xoá/đổi chữ ký phần STABLE → major; còn lại → minor), ghi
+|     "Extension API x.y.z" trong CHANGELOG-extension, chạy lại với VANI_UPDATE_API_SNAPSHOT=1 — test từ chối ghi khi mức
+|     tăng không đủ.
 */
 
 /**
@@ -111,12 +113,8 @@ it('API cho plugin khớp snapshot; đổi phải tăng extension_api đúng m�
     $recordedVersion = substr($recordedHeader, strlen('Extension API '));
 
     if (getenv('VANI_UPDATE_API_SNAPSHOT') === '1' || $recorded === '') {
-        $bump = $recorded === '' ? null : pluginApiRequiredBump($recordedBody, $body);
-        // Giai đoạn dev (vanishop.extension_api_stage): API chưa chốt — thay đổi phá vỡ chỉ cần tăng minor; plugin trong repo
-        // cập nhật theo (test của plugin chạy cùng bộ test nên bắt được chỗ chưa cập nhật).
-        if ($bump === 'major' && config('vanishop.extension_api_stage') === 'dev') {
-            $bump = 'minor';
-        }
+        // Giai đoạn dev (ADR-055): ghi snapshot không cần tăng version; plugin trong repo cập nhật theo trong cùng đợt.
+        $bump = $recorded === '' || contractStageIsDev() ? null : pluginApiRequiredBump($recordedBody, $body);
         if ($bump !== null) {
             [$oldMajor, $oldMinor] = array_map('intval', explode('.', $recordedVersion));
             [$newMajor, $newMinor] = array_map('intval', explode('.', $version));

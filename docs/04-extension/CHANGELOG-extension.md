@@ -6,6 +6,12 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## Chưa phát hành
+
+Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
+
+- **Đổi cấu hình:** `vanishop.extension_api_stage` (`VANI_EXTENSION_API_STAGE`) → `vanishop.contract_stage` (`VANI_CONTRACT_STAGE`). Ở `dev`, `PluginApiSnapshotTest` và `StorefrontApiSnapshotTest` không bắt tăng version, `PluginVersionTest` bỏ qua.
+
 ## 0.5.248 — 2026-12-13 · Extension API 1.110.0
 
 Bố cục trang chủ demo do plugin khai báo; seed của dự án không còn ghi tên plugin hay loại khối của plugin.

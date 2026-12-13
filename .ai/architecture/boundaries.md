@@ -50,7 +50,7 @@ Domain ─✗─► Illuminate\Database, Illuminate\Support\Facades, Illuminate\
 | R29 | Vòng 0 không tham chiếu module thương mại | `ArchitectureTest` |
 | R37, AF1, L45 | Storefront API-first, dùng chung FormRequest/service với Blade | `StorefrontApiFirstTest` |
 | AF3 | Mỗi khoá dữ liệu trang Blade GET (Core) lấy từ nguồn dùng chung với Storefront API (class controller API cũng dùng, hoặc màn hình ghép ghi ở api.md) hoặc khai `view-only: lý do` — `STOREFRONT_VIEW_DATA` | `StorefrontApiFirstTest` |
-| R38, ADR-048 | Đổi API plugin → tăng `extension_api`, CHANGELOG, snapshot; plugin đổi code → tăng version | `PluginApiSnapshotTest`, `PublicApiSnapshotTest`, `PluginVersionTest`, `PluginDependencyTest` |
+| R38, ADR-048, ADR-055 | Đổi hợp đồng → snapshot + CHANGELOG; tăng `extension_api`, version plugin chỉ ở `contract_stage = stable` | `PluginApiSnapshotTest`, `PublicApiSnapshotTest`, `PluginVersionTest`, `PluginDependencyTest` |
 | API contract | Bề mặt Storefront API khoá bằng snapshot | `StorefrontApiSnapshotTest` |
 | ADR-049 | Khoá dịch `ns::nhóm.khoá`, đủ vi/en, không JSON, không tiếng Việt cứng | `TranslationKeysTest` |
 | ADR-028 | Một cửa hàng; `brand_id` chỉ ở Catalog/Ordering | `SingleStoreTest` |

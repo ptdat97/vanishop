@@ -15,7 +15,7 @@ Hợp đồng **OpenAPI 3.1**: Storefront API ở [`docs/api/openapi/storefront-
 ## 2. Quy ước chung
 
 - JSON, `snake_case`, UTF-8. Thời gian ISO-8601 theo múi giờ cửa hàng, có offset (`2026-09-28T10:15:00+07:00`); client tự định dạng hiển thị. Map theo khoá (id → giá trị) luôn là object, rỗng là `{}`.
-- Hợp đồng Storefront API bị khoá bằng `tests/Architecture/storefront-api.snapshot`: đổi trường/thao tác phải tăng version Core và ghi [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md).
+- Hợp đồng Storefront API bị khoá bằng `tests/Architecture/storefront-api.snapshot`: đổi trường/thao tác phải cập nhật snapshot và ghi [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md); tăng version Core khi phát hành ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)).
 - **Tiền** trả về dạng object: `{ "amount": 1250000, "currency": "VND", "formatted": "1.250.000 ₫" }`.
 - ID theo loại tài nguyên (Owner chốt 2026-12-04, gap G12 của `vanishop-nextjs`): tài nguyên gắn với khách hoặc giao dịch — giỏ, đơn, khoản thanh toán, yêu cầu đổi trả, khách — dùng `public_id` (ULID, chuỗi 26 ký tự), **không** lộ ID tự tăng vì đoán được số lượng và dò được. Dữ liệu catalog công khai (sản phẩm, biến thể, giá trị tuỳ chọn, ảnh, danh mục, thương hiệu) và mục con chỉ truy cập được qua tài nguyên cha đã có quyền (dòng giỏ, dòng đơn, địa chỉ trong sổ địa chỉ của khách) dùng ID số. Kiểu từng trường theo schema trong `docs/api/schemas/storefront/`.
 - Phân trang: **Storefront API** dùng `?page=&per_page=` → `{ data: [...], meta: { page, per_page, total } }`; **Integration API** (feed) dùng cursor `?cursor=...&limit=` → `meta.next_cursor`.

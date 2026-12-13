@@ -287,7 +287,7 @@ Các rule trên là **ranh giới kiến trúc, không phải sandbox bảo mậ
 1. Tra [extension-point-catalog](../04-extension/extension-point-catalog.md) và `modules/*/Contracts/` để chắc chắn điểm mở rộng thật sự chưa có.
 2. Viết đề xuất trước khi viết code (mẫu bên dưới) và **chờ Owner duyệt**. Có thể đề xuất nhiều mục; Owner duyệt từng mục.
 3. Thiết kế điểm mở rộng **tổng quát**, dùng được cho plugin khác (rule R1), không đặt tên hay hành vi theo riêng plugin đang làm. Ưu tiên mở rộng tương thích: interface tuỳ chọn kế thừa contract cũ, tham số tuỳ chọn, contract mới.
-4. Làm Core trước, commit riêng: contract `#[PluginApi]`, implementation của Core, bộ contract test trong `Modules\<Ctx>\Testing` nếu là extension point có TAG (rule R26), test, tăng `vanishop.extension_api` đúng mức, cập nhật snapshot, ghi [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md) và [extension-point-catalog](../04-extension/extension-point-catalog.md).
+4. Làm Core trước, commit riêng: contract `#[PluginApi]`, implementation của Core, bộ contract test trong `Modules\<Ctx>\Testing` nếu là extension point có TAG (rule R26), test, cập nhật snapshot (giai đoạn `stable`: tăng `vanishop.extension_api` đúng mức — [ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)), ghi [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md) và [extension-point-catalog](../04-extension/extension-point-catalog.md).
 5. Sau đó làm plugin trên điểm mở rộng mới; plugin khai báo `requires.extension_api` tương ứng.
 
 **Mẫu đề xuất** (một dòng cho mỗi chỗ thiếu):

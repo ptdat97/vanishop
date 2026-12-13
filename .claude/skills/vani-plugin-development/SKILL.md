@@ -31,4 +31,4 @@ Tài liệu gốc: [plugin-system](../../../docs/05-plugin/plugin-system.md) (c�
 
 ## 4. Version
 
-Đổi file plugin (trừ `Tests/`, `*.md`, `vanishop.json`) → tăng `version` (`PluginVersionTest`), rồi `VANI_UPDATE_API_SNAPSHOT=1` cho `plugin-versions.snapshot`. Thêm plugin mới → cập nhật [plugin-catalog](../../../docs/05-plugin/plugin-catalog.md).
+Giai đoạn dev không tăng `version` plugin; khi phát hành (`contract_stage = stable`) plugin đổi code phải tăng (`PluginVersionTest`, ADR-055). Thêm plugin mới → cập nhật [plugin-catalog](../../../docs/05-plugin/plugin-catalog.md).

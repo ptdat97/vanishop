@@ -1,6 +1,7 @@
 # ADR-048 — Version API cho plugin tách khỏi version Core; đánh dấu API cho plugin và mức ổn định
 
 - Trạng thái: **Accepted** · Code: **Implemented** (Core 0.5.1, Extension API 1.0.0, 2026-11-17) · Người quyết định: Owner (2026-11-17, câu 1–3 của kế hoạch củng cố kiến trúc `architecture-consolidation.md` (đã gỡ khỏi docs 2026-11-18 — xem lịch sử git))
+- Sửa đổi bởi: [ADR-055](ADR-055-laravel-first-simplification.md) §3 — giai đoạn `dev` không bắt tăng `extension_api`; quy tắc §5 chỉ áp ở `contract_stage = stable` (thay `extension_api_stage`).
 - Liên quan: [extension-model §5](../04-extension/extension-model.md) (compatibility policy), [plugin-system §3, §6](../05-plugin/plugin-system.md), [architecture-rules R5](../01-principles/architecture-rules.md), [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md).
 
 ## Context

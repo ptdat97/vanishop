@@ -56,6 +56,7 @@ Mỗi ADR ghi một quyết định quan trọng theo mẫu: **Context · Proble
 | [050](ADR-050-product-replaces-style.md) | **Product thay Style**: bảng `styles` → `products`, tiền tố `style_*` → `product_*`, `style_id` → `product_id`, mã `product_code`; sửa migration gốc + `migrate:fresh`, gộp kết quả chuyển đổi ADR-045 | Accepted |
 | [033](ADR-033-out-of-scope.md) | **Phạm vi: những gì VaniShop không làm** (thay ADR-015 đã xoá) · bổ sung 2026-11-05: plugin chỉ phát triển nội bộ, chưa làm plugin SDK cho bên thứ ba | Accepted |
 | [030](ADR-030-extension-surface-v2.md) | **Bề mặt mở rộng v2: plugin bổ sung capability qua registry có kiểu (Admin, storefront, dòng giỏ, plugin nền)** | Accepted |
+| [055](ADR-055-laravel-first-simplification.md) | **Laravel trước, tinh gọn**: Event cho "đã xảy ra" (bỏ `action` hook), container cho phụ thuộc, tag cho cài đặt của plugin; gộp Tenancy vào Shared; giai đoạn `dev` snapshot vẫn kiểm nhưng không bắt tăng version (`contract_stage`); gỡ 15 hook chưa dùng | Accepted (2026-12-13) |
 | [054](ADR-054-headless-contract-client.md) | **`vanishop-nextjs`**: storefront Next.js ở repo riêng làm client kiểm chứng Storefront API (chỉ gọi API, không vòng qua); gap → đề xuất sửa Core; Blade vẫn là storefront mặc định | Accepted (2026-12-04) |
 
 "Accepted" nghĩa là quyết định đã được chốt, **không** có nghĩa là đã có code. Trạng thái implementation nằm ở [status](../00-overview/status.md).
