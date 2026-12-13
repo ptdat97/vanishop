@@ -29,7 +29,6 @@ final class PluginEventListeners
     public function __construct(
         private readonly Container $container,
         private readonly Dispatcher $events,
-        private readonly CurrentContext $context,
     ) {}
 
     /**
@@ -73,7 +72,7 @@ final class PluginEventListeners
      */
     private function dispatch(object $payload, callable|string|array $handler, string $pluginId): void
     {
-        $this->context->runAs(new ContextScope(Actor::system("plugin {$pluginId}")), function () use ($payload, $handler, $pluginId): void {
+        $this->container->make(CurrentContext::class)->runAs(new ContextScope(Actor::system("plugin {$pluginId}")), function () use ($payload, $handler, $pluginId): void {
             if (! $this->container->make(PluginActivation::class)->isActive($pluginId)) {
                 return;
             }

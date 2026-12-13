@@ -7,6 +7,7 @@ use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Tests\Fixtures\EventListeningPluginProvider;
 use Modules\Extension\Tests\Fixtures\FixturePlugins;
 use Modules\Payment\Events\PaymentCaptured;
+use Modules\Shared\Context\Actor;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 
@@ -54,4 +55,18 @@ it('plugin đã tắt không nhận event; listener lỗi không làm hỏng flo
     PaymentCaptured::dispatch(1, 10, 100_000, 'cod');
 
     expect(EventListeningPluginProvider::$received)->toBe([]);
+});
+
+it('listener đăng ký lúc boot dùng actor hệ thống trong scope mới của worker', function () {
+    ($this->enable)();
+    $this->app->forgetScopedInstances();
+    $context = app(CurrentContext::class);
+    $before = new ContextScope(Actor::staff(1));
+    $context->set($before);
+
+    PaymentCaptured::dispatch(1, 10, 100_000, 'cod');
+
+    expect(EventListeningPluginProvider::$received)->toBe([
+        ['event' => PaymentCaptured::class, 'actor' => 'system'],
+    ])->and($context->scope())->toBe($before);
 });
