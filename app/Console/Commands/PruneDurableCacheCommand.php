@@ -42,13 +42,12 @@ final class PruneDurableCacheCommand extends Command
 
     private function prune(Builder $table): int
     {
+        $cutoff = now()->getTimestamp();
         $deleted = 0;
         do {
-            $keys = (clone $table)->where('expiration', '<=', now()->getTimestamp())->limit(self::CHUNK)->pluck('key')->all();
-            if ($keys !== []) {
-                $deleted += (clone $table)->whereIn('key', $keys)->delete();
-            }
-        } while (count($keys) === self::CHUNK);
+            $batch = (clone $table)->where('expiration', '<=', $cutoff)->limit(self::CHUNK)->delete();
+            $deleted += $batch;
+        } while ($batch === self::CHUNK);
 
         return $deleted;
     }

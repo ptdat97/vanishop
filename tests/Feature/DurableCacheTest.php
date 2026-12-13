@@ -35,6 +35,27 @@ it('vani:cache:prune-durable xoá dòng hết hạn, giữ dòng còn hạn', fu
         ->and(DurableCache::store()->get('vani:fresh'))->toBe('mới');
 });
 
+it('vani:cache:prune-durable giữ giá trị được gia hạn ngay trước khi xoá', function () {
+    $this->freezeTime();
+    $store = DurableCache::store();
+    $store->put('vani:renewed', 'cũ', now()->addMinute());
+    $store->put('vani:expired', 'quá hạn', now()->addMinute());
+    $this->travel(2)->minutes();
+
+    $renewed = false;
+    DB::connection()->beforeExecuting(function (string $sql) use ($store, &$renewed): void {
+        if (! $renewed && str_starts_with(strtolower($sql), 'delete') && str_contains($sql, 'cache_durable')) {
+            $renewed = true;
+            $store->put('vani:renewed', 'mới', now()->addHour());
+        }
+    });
+
+    $this->artisan('vani:cache:prune-durable')->assertSuccessful();
+
+    expect($store->get('vani:renewed'))->toBe('mới')
+        ->and(DB::table('cache_durable')->count())->toBe(1);
+});
+
 it('vani:cache:prune-durable dọn cả store mặc định khi dùng bảng database (bản cache trang)', function () {
     config(['cache.default' => 'database']);
     Cache::put('vani:page:cu', 'html', now()->addMinute());
