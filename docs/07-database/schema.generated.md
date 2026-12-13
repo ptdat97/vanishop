@@ -1091,7 +1091,7 @@ Index: PK (id)
 | `dispatched_at` | timestamp | có |  |
 | `sent_at` | timestamp | có |  |
 
-Index: index (customer_id); unique (idempotency_key); index (status, created_at); index (type, created_at); PK (id)
+Index: index (created_at); index (customer_id); unique (idempotency_key); index (status, created_at); index (type, created_at); PK (id)
 
 ## notification_templates
 

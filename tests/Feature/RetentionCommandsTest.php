@@ -31,15 +31,17 @@ it('integration: xoá sự kiện, outbox đã gửi, inbox đã xử lý cũ h�
         ->and(DB::table('integration_events')->count())->toBe(1);
 });
 
-it('notification: xoá nhật ký gửi tin cũ hơn 6 tháng', function () {
-    foreach ([now()->subMonths(7), now()->subMonths(5)] as $at) {
-        DB::table('notification_logs')->insert(['idempotency_key' => (string) Str::ulid(), 'type' => 'order_placed', 'category' => 'transactional', 'channel' => 'mail',
+it('notification: xoá nhật ký quá hạn kể cả khi thời điểm ghi lệch thứ tự ID', function () {
+    $this->freezeTime();
+    $cutoff = now()->subMonths(6);
+    foreach (['new' => now()->subMonths(5), 'at-cutoff' => $cutoff, 'expired' => $cutoff->copy()->subSecond()] as $key => $at) {
+        DB::table('notification_logs')->insert(['idempotency_key' => $key, 'type' => 'order_placed', 'category' => 'transactional', 'channel' => 'mail',
             'recipient' => 'a@example.com', 'status' => 'sent', 'attempts' => 1, 'created_at' => $at]);
     }
 
     $this->artisan('vani:notification:prune')->assertSuccessful();
 
-    expect(DB::table('notification_logs')->count())->toBe(1);
+    expect(DB::table('notification_logs')->orderBy('id')->pluck('idempotency_key')->all())->toBe(['new', 'at-cutoff']);
 });
 
 it('audit: chuyển nhật ký cũ hơn 24 tháng sang archive, giữ nguyên id và nội dung', function () {
