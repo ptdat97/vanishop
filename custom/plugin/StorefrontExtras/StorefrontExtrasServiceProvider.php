@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Plugin\StorefrontExtras;
 
 use Modules\Catalog\Contracts\ImageSizeProvider;
+use Modules\Extension\Contracts\DemoContent;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Storefront\Contracts\Data\SlotView;
 use Modules\Storefront\Contracts\StorefrontBlock;
+use Plugin\StorefrontExtras\Database\StorefrontExtrasDemoContent;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\BannerGridBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\BestsellersBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\CategoryGridBlock;
@@ -36,6 +38,9 @@ final class StorefrontExtrasServiceProvider extends PluginServiceProvider
 
     public function boot(): void
     {
+        if ($this->app->runningInConsole() && ! $this->app->isProduction()) {
+            $this->contribute(DemoContent::TAG, StorefrontExtrasDemoContent::class);
+        }
         $this->translations($this->pluginPath('Resources/lang'), 'vani-storefront-extras');
         $this->contribute(ImageSizeProvider::TAG, ExtrasImageSizes::class);
 

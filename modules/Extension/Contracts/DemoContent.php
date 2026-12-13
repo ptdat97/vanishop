@@ -26,4 +26,13 @@ interface DemoContent
      * @return array<string, array{type: string, value: string}>
      */
     public function links(): array;
+
+    /**
+     * Khối trang chủ demo, chỉ dùng loại khối plugin tự đăng ký (`StorefrontBlock`). `position` xếp chung với khối của các
+     * plugin khác (tăng dần; quy ước: 10 banner đầu trang, 20 cam kết, 30 hàng mới về, 40–60 lưới, tab, bán chạy, 70+
+     * nội dung). Seed trang chủ dựng lại toàn bộ bố cục từ các khối này.
+     *
+     * @return list<array{type: string, config: array<string, mixed>, position: int}>
+     */
+    public function homeBlocks(DemoStore $store): array;
 }

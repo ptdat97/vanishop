@@ -8,13 +8,14 @@ use Illuminate\Database\Seeder;
 use Modules\Pricing\Application\PriceListService;
 use Modules\Pricing\Persistence\Models\PriceList;
 use Modules\Promotion\Application\CampaignService;
+use Modules\Promotion\Application\PromotionRegistry;
 use Modules\Promotion\Application\PromotionService;
 use Modules\Promotion\Persistence\Models\Campaign;
 use Modules\Promotion\Persistence\Models\Promotion;
 
 /**
  * Mã giảm giá để thử checkout: CHAO10 (giảm 10%), GIAM50K (giảm 50.000 ₫). Khuyến mãi tự động "Miễn phí giao đơn từ
- * 500.000 ₫" (cần `vani.promotion-rules`; thay ngưỡng `free_over` cũ của phí giao cố định — Core 0.5.193).
+ * 500.000 ₫" (khi có loại giảm `free_shipping` do plugin đăng ký; thay ngưỡng `free_over` cũ của phí giao cố định — Core 0.5.193).
  *
  * Thêm một lô mã dùng một lần có giới hạn ngân sách, một khuyến mãi đang tắt, và chiến dịch lên lịch "Sale Tết" gồm bảng giá
  * sale + khuyến mãi đơn hàng, tự chạy khi tới ngày (chiến dịch → Khuyến mãi trong Admin).
@@ -26,7 +27,7 @@ final class PromotionSeeder extends Seeder
     private const DEFAULTS = ['status' => 'active', 'starts_at' => null, 'ends_at' => null, 'priority' => 0, 'stacking' => 'combinable',
         'requires_voucher' => false, 'usage_limit' => null, 'budget_amount' => null];
 
-    public function run(PromotionService $promotions, CampaignService $campaigns, PriceListService $priceLists): void
+    public function run(PromotionService $promotions, CampaignService $campaigns, PriceListService $priceLists, PromotionRegistry $registry): void
     {
         foreach ([
             ['CHAO10', 'Chào bạn mới — giảm 10%', 'percent_off_product', ['basis_points' => 1000]],
@@ -41,7 +42,7 @@ final class PromotionSeeder extends Seeder
         }
 
         $freeShipping = 'Miễn phí giao đơn từ 500.000 ₫';
-        if (ContentSeeder::enabled('vani.promotion-rules') && ! Promotion::query()->where('name', $freeShipping)->exists()) {
+        if ($registry->action('free_shipping') !== null && ! Promotion::query()->where('name', $freeShipping)->exists()) {
             $promotions->save(['name' => $freeShipping, 'status' => 'active', 'starts_at' => null, 'ends_at' => null, 'priority' => 0,
                 'stacking' => 'combinable', 'requires_voucher' => false, 'action_type' => 'free_shipping', 'action_config' => [], 'usage_limit' => null, 'budget_amount' => null,
                 'rules' => [['type' => 'min_order_subtotal', 'config' => ['min_subtotal' => 500_000]]]]);

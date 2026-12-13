@@ -42,4 +42,9 @@ final class BundlesDemoContent implements DemoContent
     {
         return [];
     }
+
+    public function homeBlocks(DemoStore $store): array
+    {
+        return [];
+    }
 }

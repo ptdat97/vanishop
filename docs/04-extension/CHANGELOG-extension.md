@@ -6,6 +6,15 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.248 — 2026-12-13 · Extension API 1.110.0
+
+Bố cục trang chủ demo do plugin khai báo; seed của dự án không còn ghi tên plugin hay loại khối của plugin.
+
+- **Phá vỡ:** `Extension\Contracts\DemoContent` thêm `homeBlocks(DemoStore $store)`: khối trang chủ demo (`type`, `config`, `position`), chỉ dùng loại khối plugin tự đăng ký. Plugin không có khối trả `[]`. Seed trang chủ bỏ khối có loại chưa đăng ký.
+- `vani.storefront-extras` có `Database/StorefrontExtrasDemoContent.php` (trình chiếu, cam kết, lưới banner, tab, bán chạy); `vani.lookbook`, `vani.cms` khai báo khối lookbook, tin tức.
+- Khuyến mãi demo "Miễn phí giao đơn từ 500.000 ₫" vẫn là khuyến mãi thường (sửa được ở Admin), tạo khi có loại giảm `free_shipping` thay vì kiểm id plugin.
+- **Plugin đã cập nhật** (tăng patch): `vani.cms`, `vani.store-contents`, `vani.bundles`, `vani.lookbook`, `vani.size-chart`, `vani.pricing-campaign`, `vani.coupon-code`, `vani.storefront-extras`.
+
 ## 0.5.247 — 2026-12-13 · Extension API 1.109.0
 
 Dữ liệu demo của plugin nằm trong chính plugin. `DemoSeeder` không còn tham chiếu class plugin nào.

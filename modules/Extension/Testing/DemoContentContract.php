@@ -12,7 +12,9 @@ use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 
 /**
- * Hợp đồng `DemoContent`: seed được với dữ liệu demo đưa vào, chạy lại không thêm dòng nào, `links()` dùng khoá quy ước.
+ * Hợp đồng `DemoContent`: seed được với dữ liệu demo đưa vào, chạy lại không thêm dòng nào, `links()` dùng khoá quy ước,
+ * `homeBlocks()` đủ loại khối, cấu hình, vị trí (seed trang chủ bỏ loại
+ * khối chưa đăng ký).
  *
  *   DemoContentContract::define('vani.x', fn () => app(XDemoContent::class), fn () => new FakeDemoStore(products: [...]));
  */
@@ -47,6 +49,17 @@ final class DemoContentContract
                     expect(DemoContentContract::LINK_KEYS)->toContain($key);
                     expect(trim($link['type']))->not->toBeEmpty();
                     expect(trim($link['value']))->not->toBeEmpty();
+                }
+            });
+
+            it('homeBlocks() có loại khối, cấu hình và vị trí', function () use ($content, $store): void {
+                $blocks = $content()->homeBlocks($store());
+
+                expect($blocks)->toBeArray();
+                foreach ($blocks as $block) {
+                    expect(trim($block['type']))->not->toBeEmpty();
+                    expect($block['config'])->toBeArray();
+                    expect($block['position'])->toBeInt();
                 }
             });
         });

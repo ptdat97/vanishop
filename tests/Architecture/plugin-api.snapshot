@@ -1,4 +1,4 @@
-Extension API 1.109.0
+Extension API 1.110.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -367,6 +367,7 @@ interface Modules\Extension\Contracts\DemoContent
   const TAG = 'vani.demo.content'
   seed(Modules\Extension\Contracts\DemoStore $store): void
   links(): array
+  homeBlocks(Modules\Extension\Contracts\DemoStore $store): array
 interface Modules\Extension\Contracts\DemoStore
   productIds(): array
   activeProductIds(array $codes): array

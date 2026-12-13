@@ -41,4 +41,9 @@ final class LookbookDemoContent implements DemoContent
     {
         return ['lookbook' => ['type' => 'url', 'value' => '/lookbook']];
     }
+
+    public function homeBlocks(DemoStore $store): array
+    {
+        return [['type' => 'lookbook_latest', 'config' => ['title' => 'Lookbook', 'limit' => 3], 'position' => 70]];
+    }
 }

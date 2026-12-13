@@ -22,11 +22,14 @@ use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Application\Plugins\ManifestRepository;
 use Modules\Extension\Application\Plugins\PluginAssets;
+use Modules\Extension\Testing\DemoContentContract;
+use Modules\Extension\Testing\FakeDemoStore;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Ordering\Contracts\OrderStatistics;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Application\Builder\BuilderEngine;
 use Modules\Storefront\Testing\StorefrontBlockContract;
+use Plugin\StorefrontExtras\Database\StorefrontExtrasDemoContent;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\BannerGridBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\BestsellersBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\CategoryGridBlock;
@@ -393,3 +396,5 @@ it('Văn bản định dạng: dựng an toàn, từ chối tài liệu vượt 
     $this->put($this->url, ['blocks' => [['type' => 'rich_text', 'config' => ['body' => $tooLong]]]])
         ->assertSessionHasErrors(['blocks.0.config.body' => 'Nội dung không được vượt quá 5000 ký tự.']);
 });
+
+DemoContentContract::define('vani.storefront-extras', fn () => app(StorefrontExtrasDemoContent::class), fn () => new FakeDemoStore(images: ['VS-1' => [1]]));

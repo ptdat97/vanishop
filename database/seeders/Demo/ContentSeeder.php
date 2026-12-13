@@ -7,7 +7,6 @@ namespace Database\Seeders\Demo;
 use Illuminate\Database\Seeder;
 use Modules\Extension\Contracts\DemoContent;
 use Modules\Extension\Contracts\Extensions;
-use Modules\Extension\Contracts\PluginDirectory;
 
 /**
  * Dữ liệu demo của plugin đang bật: mỗi plugin tự khai báo qua tag `vani.demo.content` (`DemoContent`, file
@@ -23,10 +22,5 @@ final class ContentSeeder extends Seeder
                 $content->seed($store);
             }
         }
-    }
-
-    public static function enabled(string $pluginId): bool
-    {
-        return app(PluginDirectory::class)->find($pluginId)?->enabled === true;
     }
 }

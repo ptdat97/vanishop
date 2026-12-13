@@ -86,4 +86,9 @@ final class CmsDemoContent implements DemoContent
             }
         }
     }
+
+    public function homeBlocks(DemoStore $store): array
+    {
+        return [['type' => 'cms_latest_posts', 'config' => ['title' => 'Tin tức & phối đồ', 'limit' => 3], 'position' => 80]];
+    }
 }

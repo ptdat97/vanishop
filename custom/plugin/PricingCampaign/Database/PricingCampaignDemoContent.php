@@ -101,4 +101,9 @@ final class PricingCampaignDemoContent implements DemoContent
     {
         return [];
     }
+
+    public function homeBlocks(DemoStore $store): array
+    {
+        return [];
+    }
 }
