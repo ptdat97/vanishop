@@ -19,7 +19,7 @@ Nền móng đúng hướng và nên giữ: modular monolith, bất biến tiề
 | Class `#[PluginApi]` | 241 | `grep -rl '#\[PluginApi\]' modules \| wc -l` |
 | Interface ở `Contracts/` / trong đó ≤ 1 cài đặt | 165 / **137** | script ở [§9](#9-cách-đếm-interface-một-cài-đặt) |
 | Event / tag điểm mở rộng / hook khai báo | 41 / 49 / 101 | `find modules -path '*/Events/*' -name '*.php' \| wc -l`; `grep -rh 'const string TAG' modules \| wc -l`; `cat modules/*/hooks.php \| grep -cE "^\s*'vani\.[a-z_.]+'\s*=>"` |
-| Hook có plugin dùng | 42 / 101 | script ở [§9](#9-cách-đếm-interface-một-cài-đặt) |
+| Hook chưa có ai đăng ký (plugin, theme, module khác) | 25 / 101 (63 slot, 27 filter, 9 validate, 2 action) | script ở [§9](#9-cách-đếm-interface-một-cài-đặt); danh sách ở [§4.2](#42-ba-cơ-chế-mở-rộng-song-song) |
 | Commit 30 ngày qua / commit tăng Extension API | 584 / 50 (API đang ở 1.110.0) | `git log --since=2026-11-13 --oneline \| wc -l`; thêm `\| grep -c 'Extension API'` |
 | Dòng snapshot hợp đồng | ~9.100 | `cat tests/Architecture/*.snapshot \| wc -l` |
 | File test / thời gian bộ đầy đủ | 425 / ~3,6 phút | `find modules custom/plugin tests -name '*Test.php' \| wc -l` |
@@ -50,10 +50,19 @@ Laravel tự resolve class cụ thể qua container, nên interface không cần
 | Cơ chế | Số | Dùng cho |
 |---|---|---|
 | Laravel Event (`Events/`) | 41 | "Đã xảy ra" giữa module |
-| Hook kiểu WordPress (`hooks.php`, `Hook::filter/action/collect`, `onAction/onFilter/onSlot`) | 101 khai báo, 42 có plugin dùng | Sửa giá trị, chặn thao tác, slot giao diện |
+| Hook kiểu WordPress (`hooks.php`, `Hook::filter/action/collect`, `onAction/onFilter/onSlot`) | 101 khai báo, 25 chưa ai đăng ký | Sửa giá trị, chặn thao tác, slot giao diện |
 | Tag + `Extensions::tagged()` | 49 | Plugin cung cấp cài đặt (cổng thanh toán, hãng, khối…) |
 
-`action` hook trùng vai với Laravel Event. 59 hook chưa có plugin nào dùng nhưng vẫn là hợp đồng có snapshot. Mỗi tag bắt buộc có bộ `Testing/*Contract` (R26) — hợp lý cho cổng thanh toán, nặng cho điểm mở rộng nhỏ.
+`action` hook trùng vai với Laravel Event. 25 hook chưa ai đăng ký nhưng vẫn là hợp đồng có snapshot; Core đều có gọi và có test:
+
+| Nhóm | Hook | Dùng cho | Đề xuất |
+|---|---|---|---|
+| Chặn thao tác (validate) | `vani.cart.validate_line`, `vani.product.before_save`, `vani.payment.before_refund`, `vani.returns.before_approve` | Giới hạn mua mỗi khách, quy tắc riêng khi lưu sản phẩm, hoàn tiền vượt mức cần quản lý duyệt, chặn duyệt đổi trả | Giữ — bảo vệ bất biến, nhu cầu thật khi cửa hàng lớn lên |
+| Lựa chọn ở checkout | `vani.checkout.payment_methods`, `vani.checkout.shipping_options` | Ẩn COD cho đơn lớn, lọc/đổi phí phương thức giao | Giữ — đúng rủi ro COD ở Việt Nam |
+| Ghi DB khi lưu sản phẩm | `vani.product.after_save` (action) | Plugin lưu dữ liệu riêng cùng transaction | Giữ hoặc đổi thành Event chạy trong transaction |
+| Bổ sung dữ liệu hiển thị (`vani.service.*`, ADR-036) | `catalog.search`, `catalog.suggestions`, `catalog.product_detail`, `catalog.products_by_ids`, `catalog.brands`, `catalog.brand`, `catalog.category_tree`, `checkout.quote`, `ordering.order_detail`, `payment.view`, `returns.view`, `fulfillment.shipment_data` | Plugin gắn thêm khoá vào kết quả trả về storefront/Admin/hãng | Gỡ — chưa plugin nào cần sau 6 tuần; plugin hiện gắn dữ liệu bằng slot hoặc `StorefrontEnricher`. Thêm lại từng cái khi có plugin thật |
+| Sửa dữ liệu khác | `vani.catalog.listing.query`, `vani.service.pricing.prices`, `vani.service.customer.profile_attributes`, `vani.integration.order_payload` | Merchandising danh sách, chiến lược giá, trường hồ sơ riêng, payload gửi đối tác | Gỡ `pricing.prices` (giá đã mở rộng qua bảng giá, chiến dịch), `integration.order_payload` (Integration đóng băng); hai cái còn lại giữ chờ nhu cầu |
+| Danh mục mở rộng | `vani.order.cancellation_reasons`, `vani.admin.rich_text.editor` | Thêm lý do huỷ đơn; chọn trình soạn thảo khi có nhiều | Gỡ `rich_text.editor` (tag `RichTextEditor` đã đủ); lý do huỷ đã quản lý ở Admin → gỡ | Mỗi tag bắt buộc có bộ `Testing/*Contract` (R26) — hợp lý cho cổng thanh toán, nặng cho điểm mở rộng nhỏ.
 
 ### 4.3 Nghi thức version ở giai đoạn dev
 
@@ -91,7 +100,7 @@ R38 đã nói giai đoạn dev không giữ tương thích ngược, nhưng quy 
 | Module A dùng dịch vụ module B | Interface `B\Contracts\X` + cài đặt + binding | Class `final` công khai của B (vd. `B\Api\X` hoặc giữ ở `Contracts/` nhưng là class), arch test chỉ cho gọi `Api`/`Contracts`/`Events` của module khác |
 | Báo "đã xảy ra" | Event + một số `action` hook | Chỉ Laravel Event; plugin nghe Event (thêm Event vào `#[PluginApi]` khi plugin cần) |
 | Plugin cung cấp cài đặt | Tag + interface + bộ `Testing/*Contract` | Giữ. Bộ contract test chỉ bắt buộc cho điểm mở rộng đụng tiền/tồn/đơn (cổng thanh toán, hãng, khuyến mãi, thuế); điểm nhỏ (khối giao diện, demo) chỉ cần một test của cài đặt |
-| Sửa giá trị / chặn thao tác | 101 `filter`/`collect` hook | Giữ hook có plugin dùng (42); gỡ hook chưa ai dùng khỏi hợp đồng, thêm lại khi có plugin thật (đúng vision "chỉ thêm khi có plugin thật cần") |
+| Sửa giá trị / chặn thao tác | 101 hook (63 slot, 27 filter, 9 validate, 2 action) | Giữ hook đang có người đăng ký và hook chặn thao tác; gỡ các hook "bổ sung dữ liệu" chưa ai dùng ([§4.2](#42-ba-cơ-chế-mở-rộng-song-song)), thêm lại khi có plugin thật |
 | Slot giao diện | `onSlot` | Giữ (Blade stack không đủ: cần bật/tắt theo plugin) |
 | Plugin dùng Core | `#[PluginApi]` + snapshot | Giữ — đây là ranh giới cần thiết cho plugin độc lập |
 | Version | Mỗi đổi hợp đồng: Core + API + CHANGELOG + plugin | Dev: một version Core tăng theo đợt; snapshot cập nhật kèm commit, không cần tăng API. Stable: như hiện tại |
@@ -123,7 +132,7 @@ Mỗi đợt: không đổi hành vi, toàn bộ test xanh, commit riêng, hoàn
 |---|---|---|---|
 | A — Nghi thức version | `extension_api_stage = dev`: bỏ bắt buộc tăng API/plugin version theo commit; snapshot vẫn kiểm; CHANGELOG ghi theo đợt | Nhỏ (test kiến trúc + docs) | Thấp |
 | B — Tài liệu | [§5.4](#54-tài-liệu) | Nhỏ–vừa | Thấp |
-| C — Hook chưa dùng | Gỡ 59 hook không có plugin dùng khỏi `hooks.php`/snapshot (giữ chỗ Core phát nếu có test cần); đổi `action` hook có Event tương đương sang Event | Vừa | Thấp — không plugin nào phụ thuộc |
+| C — Hook chưa dùng | Gỡ khoảng 17 hook trong 25 hook chưa ai đăng ký (nhóm "bổ sung dữ liệu", `pricing.prices`, `integration.order_payload`, `rich_text.editor`, `cancellation_reasons` — [§4.2](#42-ba-cơ-chế-mở-rộng-song-song)); giữ hook chặn thao tác và lựa chọn checkout | Vừa | Thấp — không plugin nào phụ thuộc |
 | D — Interface một cài đặt | Theo từng module, đổi interface nội bộ (không `#[PluginApi]`) thành class cụ thể; sửa arch test R7 cho phép gọi class công khai | Lớn, chia theo module | Vừa — nhiều file, nhưng máy móc |
 | E — Gộp Tenancy vào Shared | Đổi namespace, binding, docs | Vừa | Thấp |
 
@@ -137,7 +146,7 @@ Modular monolith; plugin bật/tắt lúc chạy; `#[PluginApi]` và snapshot c�
 
 1. Nguyên tắc [§5.1](#51-nguyên-tắc) ("interface khi có lý do") có thay luật R7 hiện tại không.
 2. Đợt A: giai đoạn dev bỏ bắt buộc tăng `extension_api` và version plugin theo từng thay đổi.
-3. Đợt C: gỡ hook chưa có plugin dùng khỏi hợp đồng.
+3. Đợt C: gỡ những hook nào trong bảng [§4.2](#42-ba-cơ-chế-mở-rộng-song-song).
 4. Đợt E: gộp `Tenancy` vào `Shared`.
 5. Đợt B và D: làm ngay hay để sau đợt go-live ([go-live-sme](go-live-sme.md)).
 
@@ -151,8 +160,8 @@ n=0; s=0; for f in $(grep -rln '^interface' modules/*/Contracts/*.php); do
   [ "$c" -le 1 ] && s=$((s+1)); n=$((n+1))
 done; echo "interface=$n một_cài_đặt=$s"
 
-# Hook khai báo có plugin dùng
+# Hook chưa ai đăng ký: không xuất hiện ở plugin/theme (kể cả Blade) và module khác ngoài nơi phát
 cat modules/*/hooks.php | grep -oE "^\s*'vani\.[a-z_.]+'" | tr -d " '" | sort -u | while read -r h; do
-  grep -rqF "'$h'" custom/plugin --include='*.php' --exclude-dir=Tests && echo "$h"
-done | wc -l
+  grep -rqF "$h" custom --exclude-dir=Tests || echo "$h"
+done   # rồi loại hook `internal` mà module Core khác đăng ký (vd. vani.admin.order.payment_methods)
 ```
