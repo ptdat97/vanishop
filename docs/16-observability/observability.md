@@ -15,7 +15,7 @@ Request → Command → Domain Event → Outbox → Worker → Connector → Ext
 | Bước | Cách mang correlation id |
 |---|---|
 | HTTP vào | Middleware đọc `X-Correlation-Id` (nếu từ client tin cậy) hoặc sinh ULID; trả lại trong header response |
-| Trong process | Laravel `Context::add('correlation_id', …)`: tự có trong mọi log và **tự truyền sang queued job** |
+| Trong process | Laravel `Context::add('correlation_id', …)` đưa mã vào `extra` của log và tự truyền sang queued job |
 | Command / Domain event | DTO có `correlationId`; `order_events`, `stock_movements`, `audit_logs` lưu cột `correlation_id` |
 | Outbox / Inbox | Cột `correlation_id` |
 | Gọi ra ngoài | Header `X-Correlation-Id` + `Idempotency-Key` |

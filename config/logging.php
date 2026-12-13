@@ -1,7 +1,5 @@
 <?php
 
-use App\Logging\AttachContextProcessor;
-use App\Logging\ContextProcessor;
 use Monolog\Formatter\JsonFormatter;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
@@ -65,7 +63,6 @@ return [
             'driver' => 'single',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
-            'tap' => [AttachContextProcessor::class],
             'replace_placeholders' => true,
         ],
 
@@ -74,7 +71,6 @@ return [
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'max_files' => env('LOG_DAILY_DAYS', 14),
-            'tap' => [AttachContextProcessor::class],
             'replace_placeholders' => true,
         ],
 
@@ -86,7 +82,6 @@ return [
             'level' => env('LOG_LEVEL', 'debug'),
             'max_files' => env('LOG_DAILY_DAYS', 14),
             'formatter' => JsonFormatter::class,
-            'tap' => [AttachContextProcessor::class],
             'replace_placeholders' => true,
         ],
 
@@ -95,7 +90,6 @@ return [
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
             'max_files' => 3,
-            'tap' => [AttachContextProcessor::class],
             'replace_placeholders' => true,
         ],
 
@@ -117,7 +111,7 @@ return [
                 'port' => env('PAPERTRAIL_PORT'),
                 'connectionString' => 'tls://'.env('PAPERTRAIL_URL').':'.env('PAPERTRAIL_PORT'),
             ],
-            'processors' => [PsrLogMessageProcessor::class, ContextProcessor::class],
+            'processors' => [PsrLogMessageProcessor::class],
         ],
 
         'stderr' => [
@@ -128,7 +122,7 @@ return [
                 'stream' => 'php://stderr',
             ],
             'formatter' => env('LOG_STDERR_FORMATTER'),
-            'processors' => [PsrLogMessageProcessor::class, ContextProcessor::class],
+            'processors' => [PsrLogMessageProcessor::class],
         ],
 
         'syslog' => [
