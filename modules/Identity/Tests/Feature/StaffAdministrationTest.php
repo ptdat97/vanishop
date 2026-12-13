@@ -1,7 +1,10 @@
 <?php
 
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Mail\Events\MessageSending;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Password;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Identity\Persistence\Models\AuditLog;
@@ -220,6 +223,21 @@ describe('quên mật khẩu Admin', function () {
             ->assertSessionHasErrors(['email' => 'Link không hợp lệ hoặc đã hết hạn. Vui lòng yêu cầu link mới.']);
     });
 
+    it('giữ phản hồi chung và chỉ gửi một link khi yêu cầu lại trong thời gian chờ', function () {
+        $this->freezeTime();
+        $locked = StaffUser::factory()->create(['status' => StaffUser::STATUS_LOCKED]);
+        $invited = StaffUser::factory()->create(['status' => StaffUser::STATUS_INVITED]);
+
+        foreach ([$this->owner, $this->owner, $locked, $invited] as $staff) {
+            $this->post('/admin/quen-mat-khau', ['email' => $staff->email])
+                ->assertSessionHas('success', __('identity::staff.reset_link_sent'));
+        }
+
+        expect(sentLinks())->toHaveCount(1);
+        $this->assertDatabaseCount('staff_password_reset_tokens', 1);
+        expect(AuditLog::query()->where('action', 'identity.staff.password_reset_requested')->count())->toBe(1);
+    });
+
     it('giới hạn theo email + IP (chung một thông báo cho email có và không có)', function () {
         foreach (range(1, 3) as $attempt) {
             $this->post('/admin/quen-mat-khau', ['email' => 'ai-do@example.com'])->assertSessionHasNoErrors();
@@ -229,3 +247,21 @@ describe('quên mật khẩu Admin', function () {
         $this->post('/admin/quen-mat-khau', ['email' => $this->owner->email])->assertSessionHasNoErrors();
     });
 });
+
+it('lên lịch dọn token hết hạn theo từng broker Admin và giữ token còn hạn', function (string $broker, string $table, int $expiredMinutes) {
+    $this->freezeTime();
+    $oldStaff = StaffUser::factory()->create();
+    Password::broker($broker)->createToken($oldStaff);
+    Password::broker($broker)->createToken($this->owner);
+    DB::table($table)->where('email', $oldStaff->email)->update(['created_at' => now()->subMinutes($expiredMinutes)]);
+
+    $scheduled = collect(app(Schedule::class)->events())->first(fn ($event): bool => str_ends_with((string) $event->command, "auth:clear-resets '{$broker}'"));
+    expect($scheduled)->not->toBeNull();
+    $this->artisan('auth:clear-resets', ['name' => $broker])->assertSuccessful();
+
+    $this->assertDatabaseMissing($table, ['email' => $oldStaff->email]);
+    $this->assertDatabaseHas($table, ['email' => $this->owner->email]);
+})->with([
+    'đặt lại mật khẩu' => ['staff', 'staff_password_reset_tokens', 61],
+    'lời mời' => ['staff_invites', 'staff_invite_tokens', 1441],
+]);

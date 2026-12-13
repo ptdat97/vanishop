@@ -263,7 +263,7 @@ Lịch của Core (giờ VN; plugin đang bật có thêm lệnh riêng — xem 
 | 5 phút | `vani:cart:detect-abandoned`, `vani:payment:refunds`, `vani:plugin:finish-draining`, `horizon:snapshot` |
 | 15 phút | `vani:plugin:health` |
 | Hằng giờ | `vani:integration:reconcile-orders`, `vani:orders:complete-delivered`, `vani:idempotency:prune`, `vani:cache:prune-durable` (dọn dòng hết hạn của bảng `cache_durable` và `cache`) |
-| Hằng ngày | 01:30 `backup:clean` · 02:00 `backup:run` · 03:10 `vani:pricing:sync-list-prices` · 03:30 `vani:inventory:verify`, `vani:cart:prune` · 03:45 `vani:returns:purge-attachments` · 04:00 `vani:payment:verify` · 04:10 `vani:integration:prune` · 04:20 `vani:notification:prune` · 04:30 `vani:audit:archive` · 04:40 `vani:product-views:flush --compact` (plugin `vani.product-views`) · 09:00 `backup:monitor` |
+| Hằng ngày | 01:30 `backup:clean` · 02:00 `backup:run` · 03:10 `vani:pricing:sync-list-prices` · 03:30 `vani:inventory:verify`, `vani:cart:prune` · 03:45 `vani:returns:purge-attachments` · 04:00 `vani:payment:verify` · 04:10 `vani:integration:prune` · 04:20 `vani:notification:prune` · 04:25 `auth:clear-resets staff` và `auth:clear-resets staff_invites` (dọn token Admin hết hạn) · 04:30 `vani:audit:archive` · 04:40 `vani:product-views:flush --compact` (plugin `vani.product-views`) · 09:00 `backup:monitor` |
 
 Kiểm tra sau khi cài:
 

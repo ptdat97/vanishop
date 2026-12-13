@@ -35,18 +35,17 @@ final class StaffPasswords
      */
     public function sendReset(string $email): void
     {
-        $staff = StaffUser::query()->where('email', $email)->first();
-        if ($staff === null || ! $staff->isActive() || $this->broker(self::RESET)->getRepository()->recentlyCreatedToken($staff)) {
-            return;
-        }
-
-        $token = $this->broker(self::RESET)->createToken($staff);
-        $this->mail($staff, __('identity::staff.reset_subject'), __('identity::staff.reset_body', [
-            'name' => $staff->name,
-            'url' => route('admin.password.reset', ['token' => $token, 'email' => $staff->email]),
-            'minutes' => (int) config('auth.passwords.'.self::RESET.'.expire'),
-        ]));
-        $this->audit->record('identity.staff.password_reset_requested', 'staff_user', $staff->id);
+        $this->broker(self::RESET)->sendResetLink(
+            ['email' => $email, 'status' => StaffUser::STATUS_ACTIVE],
+            function (StaffUser $staff, string $token): void {
+                $this->mail($staff, __('identity::staff.reset_subject'), __('identity::staff.reset_body', [
+                    'name' => $staff->name,
+                    'url' => route('admin.password.reset', ['token' => $token, 'email' => $staff->email]),
+                    'minutes' => (int) config('auth.passwords.'.self::RESET.'.expire'),
+                ]));
+                $this->audit->record('identity.staff.password_reset_requested', 'staff_user', $staff->id);
+            },
+        );
     }
 
     public function sendInvite(StaffUser $staff): void

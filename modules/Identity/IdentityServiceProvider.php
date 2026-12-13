@@ -14,6 +14,7 @@ use Modules\Identity\Application\DatabaseAuditLogger;
 use Modules\Identity\Application\EloquentStaffNames;
 use Modules\Identity\Application\InMemoryPermissionRegistry;
 use Modules\Identity\Application\RbacAuthorizer;
+use Modules\Identity\Application\StaffPasswords;
 use Modules\Identity\Console\AdminPathCommand;
 use Modules\Identity\Console\ArchiveAuditCommand;
 use Modules\Identity\Console\CreateStaffCommand;
@@ -112,6 +113,8 @@ final class IdentityServiceProvider extends ModuleServiceProvider
             help: 'identity::texts.identity_service_provider.audit_archive_months_help', rules: ['min:6', 'max:240'], group: SettingGroup::Other,
         ));
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->command('auth:clear-resets', [StaffPasswords::RESET])->dailyAt('04:25')->onOneServer();
+            $schedule->command('auth:clear-resets', [StaffPasswords::INVITE])->dailyAt('04:25')->onOneServer();
             $schedule->command('vani:audit:archive')->dailyAt('04:30')->withoutOverlapping()->onOneServer();
         });
     }
