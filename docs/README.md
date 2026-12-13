@@ -59,8 +59,9 @@
 | Chuyển một plugin từ `VaniCommerce/plugins/` sang | [vanicommerce-plugin-migration](05-plugin/vanicommerce-plugin-migration.md) (đặc tả → viết lại) |
 | Bổ sung tính năng còn thiếu so với hệ tham chiếu v3, theo từng module | [reference-parity-refactor](20-roadmap/reference-parity-refactor.md) (đặc tả + kế hoạch R0–R4) |
 | Đổi Style → Product, read model listing/facet, chuẩn bị DB cho quy mô lớn | [db-refactor](20-roadmap/db-refactor.md) (kế hoạch G0–G3) |
-| Tách capability khỏi Core sang plugin, plugin nghiệp vụ kế tiếp | [core-plugin-extraction](20-roadmap/core-plugin-extraction.md) |
+| Tách capability khỏi Core sang plugin, plugin nghiệp vụ kế tiếp | [core-plugin-extraction](20-roadmap/core-plugin-extraction.md) · [architecture-simplification](20-roadmap/architecture-simplification.md) |
 | Đưa cửa hàng SME vào vận hành khi chưa dùng kết nối ngoài: plugin bật/tắt, giai đoạn, điều kiện mở bán | [go-live-sme](20-roadmap/go-live-sme.md) |
+| Đánh giá kiến trúc, đề xuất tinh gọn (chờ duyệt) | [architecture-simplification](20-roadmap/architecture-simplification.md) |
 | Việc đang làm, thứ tự ưu tiên, backlog giới hạn | [status — Đợt 0.5.x](00-overview/status.md), [reference-parity-refactor §6b](20-roadmap/reference-parity-refactor.md) |
 
 ## Cấu trúc
