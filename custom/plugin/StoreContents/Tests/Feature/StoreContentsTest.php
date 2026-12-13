@@ -10,10 +10,13 @@ use Modules\Catalog\Testing\ImageSizeProviderContract;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Application\Plugins\PluginManager;
+use Modules\Extension\Testing\DemoContentContract;
+use Modules\Extension\Testing\FakeDemoStore;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Storefront\Testing\StorefrontEnricherContract;
 use Modules\Tenancy\Contracts\Settings;
+use Plugin\StoreContents\Database\StoreContentsDemoContent;
 use Plugin\StoreContents\Infrastructure\AnnouncementEnricher;
 use Plugin\StoreContents\Infrastructure\BrandBannerEnricher;
 use Plugin\StoreContents\Infrastructure\CategoryBannerEnricher;
@@ -138,3 +141,5 @@ it('banner phần đầu trang (h1) thay phần đầu mặc định của theme
         ->assertSeeInOrder(['data-category-banner', '<h1 id="listing-title"', 'Áo', 'Áo sơ mi, áo thun.', 'href="#listing-products"'], false)
         ->assertDontSee('data-page-header', false);
 });
+
+DemoContentContract::define('vani.store-contents', fn () => app(StoreContentsDemoContent::class), fn () => new FakeDemoStore(products: ['VS-1' => test()->product->id]));

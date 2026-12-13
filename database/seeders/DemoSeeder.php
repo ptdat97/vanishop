@@ -8,11 +8,9 @@ use Database\Seeders\Demo\AfterSalesSeeder;
 use Database\Seeders\Demo\CatalogExtrasSeeder;
 use Database\Seeders\Demo\CatalogSeeder;
 use Database\Seeders\Demo\ContentSeeder;
-use Database\Seeders\Demo\CouponCodeSeeder;
 use Database\Seeders\Demo\CustomerSeeder;
 use Database\Seeders\Demo\InventorySeeder;
 use Database\Seeders\Demo\OrderSeeder;
-use Database\Seeders\Demo\PricingCampaignSeeder;
 use Database\Seeders\Demo\PromotionSeeder;
 use Database\Seeders\Demo\StaffSeeder;
 use Database\Seeders\Demo\StorefrontSeeder;
@@ -27,8 +25,6 @@ use Modules\Extension\Persistence\Models\PluginRecord;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
-use Plugin\CouponCode\CouponCodeServiceProvider;
-use Plugin\PricingCampaign\PricingCampaignServiceProvider;
 use RuntimeException;
 
 /**
@@ -51,7 +47,7 @@ final class DemoSeeder extends Seeder
     public const PLUGINS = [
         'vani.cms', 'vani.store-contents', 'vani.lookbook', 'vani.size-chart', 'vani.storefront-extras', 'vani.scarcity-signals',
         'vani.wishlist', 'vani.media-webp', 'vani.reports', 'vani.bundles', 'vani.promotion-rules',
-        PricingCampaignServiceProvider::ID, CouponCodeServiceProvider::ID,
+        'vani.pricing-campaign', 'vani.coupon-code',
     ];
 
     public function run(CurrentContext $context, PluginManager $plugins, ManifestRepository $manifests): void
@@ -63,15 +59,11 @@ final class DemoSeeder extends Seeder
         $context->runAs(ContextScope::system('demo seeder'), function () use ($plugins, $manifests): void {
             $this->enablePlugins($plugins, $manifests);
             $this->call([
-                StoreSeeder::class, StaffSeeder::class, CatalogSeeder::class, PromotionSeeder::class, ContentSeeder::class, StorefrontSeeder::class,
-                OrderSeeder::class, VariantShowcaseSeeder::class, CatalogExtrasSeeder::class, CustomerSeeder::class, AfterSalesSeeder::class, InventorySeeder::class,
+                StoreSeeder::class, StaffSeeder::class, CatalogSeeder::class, PromotionSeeder::class, OrderSeeder::class, VariantShowcaseSeeder::class,
+                CatalogExtrasSeeder::class, CustomerSeeder::class, AfterSalesSeeder::class, InventorySeeder::class,
+                // Plugin seed sau cùng (dùng sản phẩm, khách, nhóm khách ở trên); giao diện cần link trang của plugin.
+                ContentSeeder::class, StorefrontSeeder::class,
             ]);
-            if ($manifests->find(PricingCampaignServiceProvider::ID) !== null) {
-                $this->call(PricingCampaignSeeder::class);
-            }
-            if ($manifests->find(CouponCodeServiceProvider::ID) !== null) {
-                $this->call(CouponCodeSeeder::class);
-            }
         });
 
         // Tài nguyên tĩnh của plugin (JS thanh thông báo, trình chiếu…) + cache trạng thái plugin.

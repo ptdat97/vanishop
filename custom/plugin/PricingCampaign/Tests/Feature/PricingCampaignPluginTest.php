@@ -8,6 +8,8 @@ use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as Checkout;
 use Modules\Customer\Persistence\Models\CustomerGroup;
 use Modules\Extension\Application\Plugins\PluginActivation;
 use Modules\Extension\Application\Plugins\PluginManager;
+use Modules\Extension\Testing\DemoContentContract;
+use Modules\Extension\Testing\FakeDemoStore;
 use Modules\Extension\Testing\StorefrontApiContract;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Pricing\Application\PriceListService;
@@ -19,6 +21,7 @@ use Modules\Pricing\Persistence\Models\PriceList;
 use Modules\Promotion\Persistence\Models\Campaign;
 use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
 use Modules\Storefront\Testing\StorefrontBlockContract;
+use Plugin\PricingCampaign\Database\PricingCampaignDemoContent;
 use Plugin\PricingCampaign\Infrastructure\CampaignBlock;
 use Plugin\PricingCampaign\Infrastructure\CampaignPresenter;
 use Plugin\PricingCampaign\Persistence\PricingCampaign;
@@ -285,3 +288,5 @@ it('cache trang: chiến dịch đang bật tra một lần cho các trang; sử
 
     $this->get($page)->assertHeader('X-Vani-Cache', 'MISS')->assertSee('Giờ vàng · còn 10');
 });
+
+DemoContentContract::define('vani.pricing-campaign', fn () => app(PricingCampaignDemoContent::class), fn () => new FakeDemoStore(products: ['VS-1' => test()->s->product_id]));

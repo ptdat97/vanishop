@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\Bundles;
 
-use Database\Seeders\Demo\DemoContent;
+use Modules\Extension\Contracts\DemoContent;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Promotion\Contracts\PromotionAction;

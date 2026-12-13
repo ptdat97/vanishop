@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Plugin\PricingCampaign;
 
 use Illuminate\Support\Facades\App;
+use Modules\Extension\Contracts\DemoContent;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Pricing\Contracts\ListPriceReader;
@@ -12,6 +13,7 @@ use Modules\Pricing\Events\PriceChanged;
 use Modules\Storefront\Contracts\Data\SlotView;
 use Modules\Storefront\Contracts\StorefrontBlock;
 use Plugin\PricingCampaign\Application\PricingCampaigns;
+use Plugin\PricingCampaign\Database\PricingCampaignDemoContent;
 use Plugin\PricingCampaign\Infrastructure\CampaignBlock;
 use Plugin\PricingCampaign\Infrastructure\CampaignPresenter;
 use Plugin\PricingCampaign\Persistence\PricingCampaign;
@@ -28,6 +30,9 @@ final class PricingCampaignServiceProvider extends PluginServiceProvider
 
     public function boot(): void
     {
+        if ($this->app->runningInConsole() && ! $this->app->isProduction()) {
+            $this->contribute(DemoContent::TAG, PricingCampaignDemoContent::class);
+        }
         // Một presenter mỗi request: chiến dịch đang bật nạp một lần cho mọi thẻ sản phẩm.
         $this->app->scoped(CampaignPresenter::class);
         // Trang Ưu đãi / block / badge cache được: lưu chiến dịch → cache trang hết hiệu lực (ADR-051); giá đổi qua PriceChanged.

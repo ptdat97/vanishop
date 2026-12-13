@@ -1,6 +1,5 @@
 <?php
 
-use Database\Seeders\Demo\BundlesSeeder;
 use Illuminate\Support\HtmlString;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as Catalog;
@@ -9,6 +8,8 @@ use Modules\Extension\Application\Hooks\HookManager;
 use Modules\Extension\Application\Plugins\PluginActivation;
 use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Contracts\PluginDirectory;
+use Modules\Extension\Testing\DemoContentContract;
+use Modules\Extension\Testing\FakeDemoStore;
 use Modules\Extension\Testing\StorefrontApiContract;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as Inventory;
@@ -20,6 +21,7 @@ use Modules\Shared\Support\StoreClock;
 use Modules\Tenancy\Contracts\Settings;
 use Plugin\Bundles\Application\Bundles;
 use Plugin\Bundles\BundlesServiceProvider;
+use Plugin\Bundles\Database\BundlesDemoContent;
 use Plugin\Bundles\Persistence\Bundle;
 use Tests\TestCase;
 
@@ -66,16 +68,17 @@ function manageBundles(TestCase $test): void
 it('seed từng combo mẫu đủ sản phẩm và tạo khuyến mãi đúng một lần', function () {
     $shirt = Catalog::product(null, ['product_code' => 'VS-DSC6826']);
     $skirt = Catalog::product(null, ['product_code' => 'VS-DSC7406']);
-    Catalog::product(null, ['product_code' => 'VS-DTT9540']);
-    Catalog::product(null, ['product_code' => 'VS-VNQ9889']);
+    $blouse = Catalog::product(null, ['product_code' => 'VS-DTT9540']);
+    $trousers = Catalog::product(null, ['product_code' => 'VS-VNQ9889']);
+    $products = ['VS-DSC6826' => $shirt->id, 'VS-DSC7406' => $skirt->id, 'VS-DTT9540' => $blouse->id, 'VS-VNQ9889' => $trousers->id];
 
-    $this->seed(BundlesSeeder::class);
+    app(BundlesDemoContent::class)->seed(new FakeDemoStore($products));
     $office = Bundle::query()->sole();
     expect($office->slug)->toBe('set-cong-so');
     expect($office->requirement())->toBe([$shirt->id => 1, $skirt->id => 1]);
 
-    Catalog::product(null, ['product_code' => 'VS-VNQ7102']);
-    $this->seed(BundlesSeeder::class);
+    $cardigan = Catalog::product(null, ['product_code' => 'VS-VNQ7102']);
+    app(BundlesDemoContent::class)->seed(new FakeDemoStore([...$products, 'VS-VNQ7102' => $cardigan->id]));
     $this->assertDatabaseCount('plg_bundles', 2);
     $this->assertModelExists($office);
     expect(app(ManagedPromotions::class)->ids(BundlesServiceProvider::ID))->toHaveCount(2);
@@ -338,3 +341,5 @@ it('Builder trang chủ xếp loại block của plugin sau thành phần hệ t
             ->and(collect($types)->firstWhere('type', 'product_grid')['plugin'])->toBeNull();
     });
 });
+
+DemoContentContract::define('vani.bundles', fn () => app(BundlesDemoContent::class), fn () => new FakeDemoStore(array_map(fn (string $code): int => Catalog::product(null, ['product_code' => $code])->id, array_combine($codes = ['VS-DSC6826', 'VS-DSC7406', 'VS-DTT9540', 'VS-VNQ9889', 'VS-VNQ7102'], $codes))));

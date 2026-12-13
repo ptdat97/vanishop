@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Plugin\SizeChart;
 
 use Modules\Extension\Contracts\Data\FieldDefinition;
+use Modules\Extension\Contracts\DemoContent;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Storefront\Contracts\Data\SlotView;
 use Modules\Storefront\Contracts\StorefrontEnricher;
+use Plugin\SizeChart\Database\SizeChartDemoContent;
 use Plugin\SizeChart\Infrastructure\SizeChartEnricher;
 use Plugin\SizeChart\Infrastructure\SizeCharts;
 use Plugin\SizeChart\Persistence\SizeChart;
@@ -28,6 +30,9 @@ final class SizeChartServiceProvider extends PluginServiceProvider
 
     public function boot(): void
     {
+        if ($this->app->runningInConsole() && ! $this->app->isProduction()) {
+            $this->contribute(DemoContent::TAG, SizeChartDemoContent::class);
+        }
         // Dữ liệu hiện trên trang công khai: lưu/xoá → cache trang hết hiệu lực trong lô kế tiếp (ADR-051).
         $this->pageCacheModels([SizeChart::class], fn (): array => [self::ID.':charts']);
         // Chuỗi giao diện storefront của plugin theo ngôn ngữ (khoá = câu tiếng Việt, ADR-038); theme ghi đè được.

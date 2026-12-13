@@ -11,6 +11,8 @@ use Modules\Customer\Persistence\Models\CustomerGroup;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as Customers;
 use Modules\Extension\Application\Plugins\PluginActivation;
 use Modules\Extension\Application\Plugins\PluginManager;
+use Modules\Extension\Testing\DemoContentContract;
+use Modules\Extension\Testing\FakeDemoStore;
 use Modules\Extension\Testing\StorefrontApiContract;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as Inventory;
@@ -21,6 +23,7 @@ use Modules\Promotion\Persistence\Models\Voucher;
 use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
 use Modules\Shared\Support\StoreClock;
 use Plugin\CouponCode\CouponCodeServiceProvider;
+use Plugin\CouponCode\Database\CouponCodeDemoContent;
 use Plugin\CouponCode\Infrastructure\IssueCouponCodes;
 use Plugin\CouponCode\Persistence\Coupon;
 use Plugin\PromotionRules\PromotionRulesServiceProvider;
@@ -339,3 +342,5 @@ it('mã giảm phí giao (0.1.13, Core 0.5.194): action free_shipping giảm t�
     expect($wallet['FREESHIP'])->toMatchArray(['applicable' => true, 'applied' => false, 'replaces' => 'SHIP15K', 'title' => 'Miễn phí giao hàng'])
         ->and($wallet['SHIP15K'])->toMatchArray(['applied' => true, 'replaces' => null, 'title' => 'Giảm phí giao đến 15.000 ₫']);
 });
+
+DemoContentContract::define('vani.coupon-code', fn () => app(CouponCodeDemoContent::class), fn () => new FakeDemoStore);

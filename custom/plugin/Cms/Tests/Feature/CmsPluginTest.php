@@ -13,6 +13,8 @@ use Modules\Catalog\Application\Media\ImageCache;
 use Modules\Catalog\Persistence\Models\Media;
 use Modules\Catalog\Testing\ImageSizeProviderContract;
 use Modules\Extension\Application\Plugins\PluginManager;
+use Modules\Extension\Testing\DemoContentContract;
+use Modules\Extension\Testing\FakeDemoStore;
 use Modules\Extension\Testing\StorefrontApiContract as Api;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
@@ -27,6 +29,7 @@ use Modules\Storefront\Testing\LinkTypeContract;
 use Modules\Storefront\Testing\SitemapProviderContract;
 use Modules\Storefront\Testing\StorefrontBlockContract;
 use Plugin\Cms\CmsServiceProvider;
+use Plugin\Cms\Database\CmsDemoContent;
 use Plugin\Cms\Infrastructure\ArticleLinkType;
 use Plugin\Cms\Infrastructure\CmsImageSizes;
 use Plugin\Cms\Infrastructure\CmsSitemap;
@@ -435,3 +438,5 @@ SitemapProviderContract::define('vani.cms', fn () => app(CmsSitemap::class), fun
     cmsPage();
     cmsPost();
 });
+
+DemoContentContract::define('vani.cms', fn () => app(CmsDemoContent::class), fn () => new FakeDemoStore);

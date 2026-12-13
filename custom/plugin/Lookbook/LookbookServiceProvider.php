@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Plugin\Lookbook;
 
 use Modules\Catalog\Contracts\ImageSizeProvider;
+use Modules\Extension\Contracts\DemoContent;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Storefront\Contracts\SitemapProvider;
 use Modules\Storefront\Contracts\StorefrontBlock;
+use Plugin\Lookbook\Database\LookbookDemoContent;
 use Plugin\Lookbook\Infrastructure\LatestLookbooksBlock;
 use Plugin\Lookbook\Infrastructure\LookbookImageSizes;
 use Plugin\Lookbook\Infrastructure\LookbookSitemap;
@@ -30,6 +32,9 @@ final class LookbookServiceProvider extends PluginServiceProvider
 
     public function boot(): void
     {
+        if ($this->app->runningInConsole() && ! $this->app->isProduction()) {
+            $this->contribute(DemoContent::TAG, LookbookDemoContent::class);
+        }
         // Dữ liệu hiện trên trang công khai: lưu/xoá → cache trang hết hiệu lực trong lô kế tiếp (ADR-051).
         $this->pageCacheModels([Lookbook::class], fn (Lookbook $book): array => [self::ID.':listing', self::ID.':book:'.$book->id]);
         $this->pageCacheModels([LookbookImage::class], fn (LookbookImage $image): array => [self::ID.':listing', self::ID.':book:'.$image->lookbook_id]);

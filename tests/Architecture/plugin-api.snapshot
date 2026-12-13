@@ -1,4 +1,4 @@
-Extension API 1.108.0
+Extension API 1.109.0
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array
@@ -363,6 +363,18 @@ class Modules\Extension\Contracts\Data\Series
 class Modules\Extension\Contracts\Data\Table
   __construct(array $columns, array $rows, string $label = '')
   toArray(): array
+interface Modules\Extension\Contracts\DemoContent
+  const TAG = 'vani.demo.content'
+  seed(Modules\Extension\Contracts\DemoStore $store): void
+  links(): array
+interface Modules\Extension\Contracts\DemoStore
+  productIds(): array
+  activeProductIds(array $codes): array
+  productImages(): array
+  covers(int $count, int $offset = 0): array
+  categoryId(string $slug): ?int
+  customerId(string $email): ?int
+  customerGroupId(string $code): ?int
 interface Modules\Extension\Contracts\Extensions
   tag(array|string $abstracts, string $tag): void
   contribute(string $tag, string $abstract, string $pluginId): void

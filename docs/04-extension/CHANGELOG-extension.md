@@ -6,6 +6,16 @@ Ghi mọi thay đổi của extension point public: `Modules\*\Contracts`, `Modu
 
 Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x`, tăng số giữa (`0.1` → `0.2`) được coi là **có thể phá vỡ**, nên `^0.1` không nhận Core `0.2.x`.
 
+## 0.5.247 — 2026-12-13 · Extension API 1.109.0
+
+Dữ liệu demo của plugin nằm trong chính plugin. `DemoSeeder` không còn tham chiếu class plugin nào.
+
+- **Mới:** `Extension\Contracts\DemoContent` (tag `vani.demo.content`): `seed(DemoStore $store)` và `links()` (khoá `news`, `lookbook`, `about`, `returns`, `size_guide`, `privacy` để seed menu). Plugin đăng ký khi `runningInConsole() && ! isProduction()`, đặt class ở `Database/<Tên>DemoContent.php`.
+- **Mới:** `Extension\Contracts\DemoStore`: sản phẩm, ảnh, danh mục, khách, nhóm khách demo. `DemoSeeder` truyền bản cài đặt; Core không đăng ký binding. Test plugin dùng `Extension\Testing\FakeDemoStore` và chạy `Extension\Testing\DemoContentContract::define()` (seed được, chạy lại không thêm dòng, khoá link đúng quy ước).
+- **Phá vỡ:** gỡ `Database\Seeders\Demo\DemoContent` → `Extension\Contracts\DemoContent`; `seed()` nhận `DemoStore`, thay `DemoCatalog::*` bằng `$store->productIds()`, `activeProductIds()`, `productImages()`, `covers()`, `categoryId()`. Gỡ `BundlesSeeder`, `PricingCampaignSeeder`, `CouponCodeSeeder`.
+- Arch test: `database/seeders` không dùng `Plugin\`; plugin không dùng `Database\Seeders\`.
+- **Plugin đã cập nhật** (tăng patch): `vani.cms`, `vani.store-contents`, `vani.bundles`; seed chuyển vào plugin: `vani.lookbook`, `vani.size-chart`, `vani.pricing-campaign`, `vani.coupon-code`.
+
 ## 0.5.246 — 2026-12-12 · Extension API 1.108.0
 
 Bảng danh sách Admin mở trang theo một cách: bấm cả dòng.

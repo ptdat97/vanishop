@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Plugin\CouponCode;
 
 use Illuminate\Support\Facades\App;
+use Modules\Extension\Contracts\DemoContent;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Storefront\Contracts\CurrentCart;
 use Modules\Storefront\Contracts\Data\SlotView;
+use Plugin\CouponCode\Database\CouponCodeDemoContent;
 use Plugin\CouponCode\Infrastructure\CouponPresenter;
 use Plugin\CouponCode\Persistence\Coupon;
 
@@ -23,6 +25,9 @@ final class CouponCodeServiceProvider extends PluginServiceProvider
 
     public function boot(): void
     {
+        if ($this->app->runningInConsole() && ! $this->app->isProduction()) {
+            $this->contribute(DemoContent::TAG, CouponCodeDemoContent::class);
+        }
         // Mã công khai hiện ở trang sản phẩm (cache được): lưu/xoá mã → cache trang hết hiệu lực (ADR-051).
         $this->pageCacheModels([Coupon::class]);
         $this->translations($this->pluginPath('Resources/lang'), 'vani-coupon-code');

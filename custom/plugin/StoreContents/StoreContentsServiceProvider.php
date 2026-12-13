@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Plugin\StoreContents;
 
-use Database\Seeders\Demo\DemoContent;
 use Modules\Catalog\Contracts\ImageSizeProvider;
 use Modules\Extension\Contracts\Data\FieldDefinition;
+use Modules\Extension\Contracts\DemoContent;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Shared\Support\StoreLocale;

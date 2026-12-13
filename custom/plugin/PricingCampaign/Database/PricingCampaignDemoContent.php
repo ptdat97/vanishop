@@ -2,25 +2,34 @@
 
 declare(strict_types=1);
 
-namespace Database\Seeders\Demo;
+namespace Plugin\PricingCampaign\Database;
 
 use Carbon\CarbonImmutable;
-use Illuminate\Database\Seeder;
-use Modules\Customer\Persistence\Models\CustomerGroup;
+use Modules\Extension\Contracts\DemoContent;
+use Modules\Extension\Contracts\DemoStore;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\PricingCampaign\Application\PricingCampaigns;
 use Plugin\PricingCampaign\Persistence\PricingCampaign;
 
-final class PricingCampaignSeeder extends Seeder
+/**
+ * Bốn chiến dịch giá demo: flash sale có suất (đang chạy), hot deal sắp mở, sale cuối tuần lặp lại, giá thành viên cho nhóm
+ * VIP. Chạy lại làm mới chiến dịch đã hết hạn để trang Ưu đãi luôn có chiến dịch đang chạy và sắp tới.
+ */
+final class PricingCampaignDemoContent implements DemoContent
 {
-    public function run(PricingCampaigns $campaigns): void
+    public const string VIP_GROUP = 'demo-vip';
+
+    public function __construct(private readonly PricingCampaigns $campaigns) {}
+
+    public function seed(DemoStore $store): void
     {
-        $products = DemoCatalog::productIds();
+        $products = $store->productIds();
         if ($products === []) {
             return;
         }
 
-        $group = CustomerGroup::query()->firstOrCreate(['code' => 'demo-vip'], ['name' => 'VIP demo']);
+        // Nhóm VIP do seed khách của cửa hàng tạo; chưa có thì bỏ chiến dịch giá thành viên.
+        $vipGroup = $store->customerGroupId(self::VIP_GROUP);
         $now = now()->toImmutable()->utc();
         $defaults = [
             'status' => 'active',
@@ -59,15 +68,18 @@ final class PricingCampaignSeeder extends Seeder
             ],
             [
                 'template' => 'member', 'name' => '[demo] Giá thành viên', 'label' => 'Giá thành viên VIP',
-                'badge' => 'VIP', 'priority' => 110, 'customer_group_id' => $group->id,
+                'badge' => 'VIP', 'priority' => 110, 'customer_group_id' => $vipGroup,
                 'content' => 'Giá riêng cho khách nhóm **VIP**, đăng nhập để xem.',
                 'items' => [['product_id' => $memberProduct, 'strategy' => 'percent', 'value' => 30]],
             ],
         ] as $campaign) {
+            if (array_key_exists('customer_group_id', $campaign) && $campaign['customer_group_id'] === null) {
+                continue;
+            }
             $data = array_replace($defaults, $campaign);
             $existing = PricingCampaign::query()->where('name', $campaign['name'])->first();
             if ($existing === null || self::stale($existing, $data, $now)) {
-                $campaigns->save($data, $existing, $existing?->lock_version);
+                $this->campaigns->save($data, $existing, $existing?->lock_version);
             }
         }
     }
@@ -83,5 +95,10 @@ final class PricingCampaignSeeder extends Seeder
         return $campaign->ends_at->lessThanOrEqualTo($now)
             || ($data['starts_at'] > $now && $campaign->starts_at->lessThanOrEqualTo($now))
             || (($data['content'] ?? '') !== '' && (string) $campaign->text('content', StoreLocale::default()) === '');
+    }
+
+    public function links(): array
+    {
+        return [];
     }
 }

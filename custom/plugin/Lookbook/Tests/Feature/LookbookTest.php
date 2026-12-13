@@ -12,12 +12,15 @@ use Modules\Catalog\Persistence\Models\Media;
 use Modules\Catalog\Testing\ImageSizeProviderContract;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Extension\Application\Plugins\PluginManager;
+use Modules\Extension\Testing\DemoContentContract;
+use Modules\Extension\Testing\FakeDemoStore;
 use Modules\Extension\Testing\StorefrontApiContract as Api;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Testing\StorefrontBlockContract;
+use Plugin\Lookbook\Database\LookbookDemoContent;
 use Plugin\Lookbook\Infrastructure\LatestLookbooksBlock;
 use Plugin\Lookbook\Infrastructure\LookbookImageSizes;
 use Plugin\Lookbook\Infrastructure\Lookbooks;
@@ -230,3 +233,5 @@ it('chi tiết: breadcrumb dựng ở controller (Lookbook → tên, JSON-LD), �
         ->and($images[1][0])->toContain('fetchpriority="high"')->not->toContain('loading="lazy"')
         ->and($images[1][1])->toContain('loading="lazy"');
 });
+
+DemoContentContract::define('vani.lookbook', fn () => app(LookbookDemoContent::class), fn () => new FakeDemoStore(images: ['VS-1' => [lookbookMedia('a.jpg')->id, lookbookMedia('b.jpg')->id]]));

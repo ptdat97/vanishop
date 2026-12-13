@@ -15,6 +15,14 @@ arch('R4: Core không phụ thuộc Plugin')
     ->expect('Modules')
     ->not->toUse('Plugin');
 
+arch('R4: seeder của dự án không phụ thuộc Plugin (dữ liệu demo của plugin nằm trong plugin — DemoContent)')
+    ->expect('Database\\Seeders')
+    ->not->toUse('Plugin');
+
+arch('R5: plugin không dùng seeder của dự án (chỉ DemoContent, DemoStore)')
+    ->expect('Plugin')
+    ->not->toUse('Database\\Seeders');
+
 arch('R4: app/ không phụ thuộc Plugin')
     ->expect('App')
     ->not->toUse('Plugin');

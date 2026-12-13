@@ -10,6 +10,7 @@ use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Persistence\Models\Category;
 use Modules\Catalog\Persistence\Models\Product;
 use Modules\Catalog\Persistence\Models\ProductCollection;
+use Modules\Extension\Contracts\DemoContent;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Storefront\Application\Builder\BuilderEngine;
@@ -100,7 +101,7 @@ final class StorefrontSeeder extends Seeder
             ])), $anyCover()),
             $collections === [] ? null : $item(null, 'Bộ sưu tập', array_map(fn (array $entry): array => [...$entry, 'id' => (string) Str::ulid(), 'image_media_id' => $anyCover() ?? $entry['image_media_id']], $collections), $anyCover()),
             $brands === [] ? null : $item(['type' => 'route', 'value' => 'storefront.brands'], 'Thương hiệu', $brands, $anyCover()),
-            ContentSeeder::enabled('vani.lookbook') ? $item(['type' => 'url', 'value' => '/lookbook'], 'Lookbook') : null,
+            isset($content['lookbook']) ? $item($content['lookbook'], 'Lookbook') : null,
             isset($content['news']) ? $item($content['news'], 'Tin tức') : null,
         ]));
     }
@@ -125,7 +126,7 @@ final class StorefrontSeeder extends Seeder
             ($link = $category(CatalogSeeder::NEW_ARRIVALS)) === null ? null : $item($link, null, [], 'new'),
             ($link = $category('nu')) === null ? null : $item($link, null, $women),
             $collections === [] ? null : $item(null, 'Bộ sưu tập', $collections),
-            ContentSeeder::enabled('vani.lookbook') ? $item(['type' => 'url', 'value' => '/lookbook'], 'Lookbook') : null,
+            isset($content['lookbook']) ? $item($content['lookbook'], 'Lookbook') : null,
             $page('news', 'Tin tức'),
         ]));
 

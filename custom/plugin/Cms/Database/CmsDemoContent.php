@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Plugin\Cms\Database;
 
-use Database\Seeders\Demo\DemoCatalog;
-use Database\Seeders\Demo\DemoContent;
 use Modules\Catalog\Contracts\MediaDirectory;
+use Modules\Extension\Contracts\DemoContent;
+use Modules\Extension\Contracts\DemoStore;
 use Plugin\Cms\Infrastructure\CmsMedia;
 use Plugin\Cms\Persistence\Category as NewsCategory;
 use Plugin\Cms\Persistence\Page;
@@ -16,11 +16,11 @@ final class CmsDemoContent implements DemoContent
 {
     public function __construct(private readonly MediaDirectory $media) {}
 
-    public function seed(): void
+    public function seed(DemoStore $store): void
     {
         $this->pages();
-        $productIds = DemoCatalog::productIds();
-        $this->posts($this->media, $productIds);
+        $productIds = $store->productIds();
+        $this->posts($this->media, $productIds, $store->covers(4, 2));
     }
 
     public function links(): array
@@ -57,14 +57,16 @@ final class CmsDemoContent implements DemoContent
         }
     }
 
-    /** @param list<int> $products */
-    private function posts(MediaDirectory $media, array $products): void
+    /**
+     * @param  list<int>  $products
+     * @param  list<int>  $covers
+     */
+    private function posts(MediaDirectory $media, array $products, array $covers): void
     {
         $categories = [];
         foreach (['xu-huong' => 'Xu hướng', 'phoi-do' => 'Phối đồ'] as $slug => $name) {
             $categories[$slug] = NewsCategory::query()->firstOrCreate(['slug' => $slug], ['name' => $name, 'sort_order' => count($categories)])->id;
         }
-        $covers = DemoCatalog::covers(4, 2);
         $posts = [
             ['5-cach-phoi-dam-lua-di-lam', '5 cách phối đầm lụa đi làm', 'phoi-do', 'Đầm lụa không chỉ để đi tiệc: thêm blazer, giày bệt là sẵn sàng cho văn phòng.', "## 1. Thêm blazer dáng dài\n\nBlazer trung tính giúp đầm lụa **đứng dáng** hơn.\n\n## 2. Giày bệt mũi nhọn\n\nThoải mái cả ngày mà vẫn thanh lịch."],
             ['xu-huong-thu-dong-2026', 'Xu hướng Thu Đông 2026', 'xu-huong', 'Gam be, navy và chất liệu len mỏng lên ngôi mùa này.', "Mùa Thu Đông 2026 ưu tiên **tông trung tính** và chất liệu mềm.\n\n- Len dệt kim mỏng\n- Dạ dáng ngắn\n- Lụa satin màu trầm"],

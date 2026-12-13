@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Plugin\Cms;
 
-use Database\Seeders\Demo\DemoContent;
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Contracts\ImageSizeProvider;
+use Modules\Extension\Contracts\DemoContent;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Shared\Contracts\PageCacheTags;

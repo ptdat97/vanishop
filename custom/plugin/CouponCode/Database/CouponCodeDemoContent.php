@@ -2,18 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Database\Seeders\Demo;
+namespace Plugin\CouponCode\Database;
 
-use Illuminate\Database\Seeder;
-use Modules\Customer\Persistence\Models\Customer;
-use Modules\Promotion\Persistence\Models\Voucher;
-use Modules\Shared\Support\Phones;
+use Modules\Extension\Contracts\DemoContent;
+use Modules\Extension\Contracts\DemoStore;
 use Plugin\CouponCode\Application\Coupons;
 use Plugin\CouponCode\Persistence\Coupon;
 
-final class CouponCodeSeeder extends Seeder
+/** Hai mã dùng chung hiện ở trang sản phẩm và một mẫu mã riêng, phát một mã cho khách demo `lan.nguyen@example.com`. */
+final class CouponCodeDemoContent implements DemoContent
 {
-    public function run(Coupons $coupons): void
+    public function __construct(private readonly Coupons $coupons) {}
+
+    public function seed(DemoStore $store): void
     {
         $now = now()->toImmutable()->utc();
         $defaults = [
@@ -40,21 +41,26 @@ final class CouponCodeSeeder extends Seeder
                 'description' => 'Giảm 30.000 ₫ cho đơn từ 300.000 ₫.',
             ],
         ] as $offer) {
-            if (! Coupon::query()->where('code', $offer['code'])->exists() && ! Voucher::query()->where('code', $offer['code'])->exists()) {
-                $coupons->save(array_replace($defaults, $offer, ['kind' => Coupon::KIND_SHARED]));
+            if (! Coupon::query()->where('code', $offer['code'])->exists()) {
+                $this->coupons->save(array_replace($defaults, $offer, ['kind' => Coupon::KIND_SHARED]));
             }
         }
 
         $template = Coupon::query()->where('kind', Coupon::KIND_TEMPLATE)->where('name', '[demo] Mã riêng cho khách')->first();
-        $template ??= $coupons->save(array_replace($defaults, [
+        $template ??= $this->coupons->save(array_replace($defaults, [
             'kind' => Coupon::KIND_TEMPLATE, 'prefix' => 'VANIDEMOVIP', 'name' => '[demo] Mã riêng cho khách',
             'discount_type' => 'amount', 'discount_value' => 40_000, 'valid_days' => 14,
             'public' => false, 'description' => 'Giảm 40.000 ₫, dùng một lần.',
         ]));
 
-        $customer = Customer::query()->where('phone', Phones::fromString('0912345678')->e164)->where('email', 'lan.nguyen@example.com')->first(['id']);
-        if ($customer !== null && $template->active && ($template->ends_at === null || $template->ends_at->isFuture())) {
-            $coupons->issue($template, [$customer->id], $now->getTimestamp());
+        $customerId = $store->customerId('lan.nguyen@example.com');
+        if ($customerId !== null && $template->active && ($template->ends_at === null || $template->ends_at->isFuture())) {
+            $this->coupons->issue($template, [$customerId], $now->getTimestamp());
         }
+    }
+
+    public function links(): array
+    {
+        return [];
     }
 }

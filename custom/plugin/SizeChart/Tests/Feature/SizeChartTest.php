@@ -5,9 +5,12 @@ use Modules\Catalog\Persistence\Models\Category;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Application\Plugins\PluginManager;
+use Modules\Extension\Testing\DemoContentContract;
+use Modules\Extension\Testing\FakeDemoStore;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Storefront\Testing\StorefrontEnricherContract;
+use Plugin\SizeChart\Database\SizeChartDemoContent;
 use Plugin\SizeChart\Infrastructure\SizeChartEnricher;
 use Plugin\SizeChart\Infrastructure\SizeCharts;
 use Plugin\SizeChart\Persistence\SizeChart;
@@ -115,3 +118,5 @@ it('Admin: tạo, sửa (xung đột lock_version), xoá bỏ mọi gán; gán b
     $this->delete("/admin/plugins/vani-size-chart/{$chart->id}")->assertRedirect();
     expect(SizeChart::query()->count())->toBe(0)->and($this->charts->assignedChart('brand', $this->brand->id))->toBeNull();
 });
+
+DemoContentContract::define('vani.size-chart', fn () => app(SizeChartDemoContent::class), fn () => new FakeDemoStore);
