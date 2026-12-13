@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Observability;
 
+use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
-use Symfony\Component\Process\Process;
 use Throwable;
 use ZipArchive;
 
@@ -185,16 +186,19 @@ final class BackupRestoreDrill
     {
         $binaryDir = (string) ($base['dump']['dump_binary_path'] ?? '');
         $binary = $binaryDir === '' ? 'mysql' : rtrim($binaryDir, '/').'/mysql';
-        $process = new Process(
-            [$binary, '--host='.$base['host'], '--port='.$base['port'], '--user='.$base['username'], '--default-character-set=utf8mb4', $database],
-            null,
-            ['MYSQL_PWD' => (string) ($base['password'] ?? '')],
-            fopen($dump, 'r'),
-            3600,
-        );
-        $process->run();
-        if (! $process->isSuccessful()) {
-            throw new RuntimeException('Nạp dump lỗi: '.trim($process->getErrorOutput()));
+        $input = fopen($dump, 'rb');
+        if ($input === false) {
+            throw new FileNotFoundException($dump);
+        }
+
+        try {
+            $result = Process::timeout(3600)->env(['MYSQL_PWD' => (string) ($base['password'] ?? '')])->input($input)
+                ->run([$binary, '--host='.$base['host'], '--port='.$base['port'], '--user='.$base['username'], '--default-character-set=utf8mb4', $database]);
+        } finally {
+            fclose($input);
+        }
+        if ($result->failed()) {
+            throw new RuntimeException('Nạp dump lỗi: '.trim($result->errorOutput()));
         }
     }
 

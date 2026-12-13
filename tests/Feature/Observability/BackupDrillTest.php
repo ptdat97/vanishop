@@ -3,6 +3,7 @@
 use App\Observability\AlertRules;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -63,6 +64,28 @@ it('backup hỏng hoặc không có backup → không đạt, mã thoát 1, vẫ
     $this->artisan('vani:backup:drill')->expectsOutputToContain('zip hỏng')->assertFailed();
 
     expect(DB::table('backup_drills')->pluck('status')->all())->toBe(['failed', 'failed']);
+})->skip(fn () => DB::getDriverName() !== 'mysql', 'Cần MySQL');
+
+it('ghi lỗi mysql và xoá DB tạm khi quá trình nạp dump thất bại', function () use ($drillDatabases) {
+    $archive = Storage::disk('local')->path(config('backup.backup.name').'/fixture.zip');
+    File::ensureDirectoryExists(dirname($archive));
+    $zip = new ZipArchive;
+    expect($zip->open($archive, ZipArchive::CREATE))->toBeTrue();
+    $zip->addFromString('db-dumps/fixture.sql', 'SELECT 1;');
+    $zip->close();
+    Process::fake(['*mysql*--host=*' => Process::result(errorOutput: 'fixture import error', exitCode: 1)])
+        ->preventStrayProcesses();
+
+    $this->artisan('vani:backup:drill')->expectsOutputToContain('Nạp dump lỗi: fixture import error')->assertFailed();
+
+    $drill = DB::table('backup_drills')->sole();
+    $details = json_decode($drill->details, true, flags: JSON_THROW_ON_ERROR);
+    expect($drill->status)->toBe('failed')
+        ->and($details['dropped'])->toBeTrue()
+        ->and($drillDatabases())->not->toContain($details['drill_database']);
+    Process::assertRanTimes(fn ($process): bool => is_array($process->command)
+        && basename($process->command[0]) === 'mysql'
+        && end($process->command) === $details['drill_database']);
 })->skip(fn () => DB::getDriverName() !== 'mysql', 'Cần MySQL');
 
 it('cảnh báo: production chưa diễn tập / quá hạn → backup.drill_stale; diễn tập gần đây → ổn', function () {
