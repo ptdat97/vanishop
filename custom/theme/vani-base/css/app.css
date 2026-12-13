@@ -595,7 +595,7 @@ html:has(.vani-modal[open]) {
     max-height: calc(100dvh - 2rem);
     padding: 2rem 2.5rem;
     overflow: auto;
-    border: 1px solid var(--color-border);
+    /* border: 1px solid var(--color-border); */
     border-radius: var(--radius-theme);
     background: var(--color-surface);
     color: var(--color-foreground);
@@ -604,7 +604,7 @@ html:has(.vani-modal[open]) {
     text-align: center;
     overflow-wrap: anywhere;
     text-wrap: balance;
-    box-shadow: 0 24px 60px -20px rgb(31 31 29 / 0.28);
+    box-shadow: 0 24px 60px -20px rgb(31 31 29 / 0.15), 0 8px 16px -8px rgb(31 31 29 / 0.15);
     animation: vani-toast-in 280ms var(--ease-luxury);
 }
 
