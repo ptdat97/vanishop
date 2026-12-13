@@ -111,11 +111,14 @@ final class PriceListWorkspace
      */
     public function rows(PriceList $list, string $text, int $page, int $perPage, string $path, ?array $only = null): LengthAwarePaginator
     {
-        $query = $this->inList($list, $text, $only);
-        $total = (clone $query)->count();
-        $slice = $this->search->ordered($query)->offset(max(0, $page - 1) * $perPage)->limit($perPage)->pluck('i.variant_id')->map(fn (mixed $id): int => (int) $id)->all();
+        $paginator = $this->search->ordered($this->inList($list, $text, $only))
+            ->paginate($perPage, ['i.variant_id'], page: max(1, $page))
+            ->withPath($path)
+            ->appends(array_filter(['q' => $text]));
 
-        return new LengthAwarePaginator($this->describe($list, $slice), $total, $perPage, $page, ['path' => $path, 'query' => array_filter(['q' => $text])]);
+        $variantIds = $paginator->getCollection()->pluck('variant_id')->map(fn (mixed $id): int => (int) $id)->all();
+
+        return $paginator->setCollection(collect($this->describe($list, $variantIds)));
     }
 
     /**
