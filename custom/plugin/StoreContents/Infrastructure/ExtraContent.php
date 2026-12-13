@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Modules\Catalog\Contracts\ContentImages;
 use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Shared\Contracts\PageCacheTags;
@@ -43,6 +44,7 @@ final class ExtraContent
         private readonly MediaDirectory $media,
         private readonly MediaUrls $mediaUrls,
         private readonly Settings $settings,
+        private readonly ContentImages $contentImages,
     ) {}
 
     /**
@@ -195,14 +197,14 @@ final class ExtraContent
      * Banner đang bật của một đối tượng catalog, đã trình bày cho storefront.
      *
      * @param  'category'|'brand'|'collection'  $subjectType
-     * @return array{title: ?string, html: ?string, button_text: ?string, button_url: ?string, desktop: ?string, desktop_srcset: string, mobile: ?string}|null
+     * @return array{title: ?string, html: ?string, button_text: ?string, button_url: ?string, desktop: ?string, desktop_srcset: string, mobile: ?string, responsive_image: ?array}|null
      */
     public function banner(string $subjectType, int $subjectId, string $locale): ?array
     {
         app(PageCacheTags::class)->add(StoreContentsServiceProvider::ID.':banner:'.$subjectType.':'.$subjectId);
         $banner = Banner::query()->where('subject_type', $subjectType)->where('subject_id', $subjectId)->where('active', true)->first();
 
-        return $banner === null ? null : $this->present($banner, $locale);
+        return $banner === null ? null : $this->present($banner, $locale, $this->bannerImages([$banner->subject_id => $banner])[$banner->subject_id] ?? null);
     }
 
     /**
@@ -210,7 +212,7 @@ final class ExtraContent
      *
      * @param  'category'|'brand'|'collection'  $subjectType
      * @param  list<array<string, mixed>>  $items
-     * @return array<int, array{banner: array{title: ?string, html: ?string, button_text: ?string, button_url: ?string, desktop: ?string, desktop_srcset: string, mobile: ?string}}>
+     * @return array<int, array{banner: array{title: ?string, html: ?string, button_text: ?string, button_url: ?string, desktop: ?string, desktop_srcset: string, mobile: ?string, responsive_image: ?array}}>
      */
     public function banners(string $subjectType, array $items, string $locale): array
     {
@@ -218,10 +220,11 @@ final class ExtraContent
         app(PageCacheTags::class)->add(...array_map(fn (int $id): string => StoreContentsServiceProvider::ID.':banner:'.$subjectType.':'.$id, $ids));
         $banners = Banner::query()->where('subject_type', $subjectType)->whereIn('subject_id', $ids)->where('active', true)->get()->keyBy('subject_id');
 
+        $images = $this->bannerImages($banners);
         $result = [];
         foreach ($ids as $id) {
             $banner = $banners->get($id);
-            if ($banner !== null && ($presented = $this->present($banner, $locale)) !== null) {
+            if ($banner !== null && ($presented = $this->present($banner, $locale, $images[$id] ?? null)) !== null) {
                 $result[$id] = ['banner' => $presented];
             }
         }
@@ -229,10 +232,21 @@ final class ExtraContent
         return $result;
     }
 
+    /** @param iterable<int, Banner> $banners */
+    private function bannerImages(iterable $banners): array
+    {
+        $pairs = [];
+        foreach ($banners as $id => $banner) {
+            $pairs[$id] = ['desktop' => (int) $banner->desktop_media_id, 'mobile' => (int) $banner->mobile_media_id];
+        }
+
+        return $this->contentImages->resolve($pairs);
+    }
+
     /**
-     * @return array{title: ?string, html: ?string, button_text: ?string, button_url: ?string, desktop: ?string, desktop_srcset: string, mobile: ?string}|null
+     * @return array{title: ?string, html: ?string, button_text: ?string, button_url: ?string, desktop: ?string, desktop_srcset: string, mobile: ?string, responsive_image: ?array}|null
      */
-    private function present(Banner $banner, string $locale): ?array
+    private function present(Banner $banner, string $locale, ?array $responsive): ?array
     {
         $default = StoreLocale::default();
         $markdown = $banner->text('markdown', $locale, $default);
@@ -244,6 +258,7 @@ final class ExtraContent
             'html' => $markdown === null ? null : $this->markdown->html($markdown),
             'button_text' => $buttonText,
             'button_url' => $buttonText !== null && self::allowedUrl($banner->button_url) ? $banner->button_url : null,
+            'responsive_image' => $responsive,
             'desktop' => $desktop,
             'desktop_srcset' => $this->mediaUrls->srcset($banner->desktop_media_id),
             // Không có ảnh mobile → dùng ảnh desktop.

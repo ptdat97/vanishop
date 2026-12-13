@@ -12,6 +12,7 @@ export interface MenuItem {
     label: Record<string, string>;
     badge: 'new' | 'sale' | null;
     image_media_id: number | null;
+    image_mobile_media_id?: number | null;
     enabled: boolean;
     visible_from: string | null;
     visible_to: string | null;
@@ -44,6 +45,7 @@ export function newMenuItem(): MenuItem {
         label: {},
         badge: null,
         image_media_id: null,
+        image_mobile_media_id: null,
         enabled: true,
         visible_from: null,
         visible_to: null,

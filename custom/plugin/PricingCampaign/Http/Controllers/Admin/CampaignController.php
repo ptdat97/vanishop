@@ -164,6 +164,7 @@ final class CampaignController
                 'badge_style' => $campaign->badge_style,
                 'accent_color' => $campaign->accent_color,
                 'banner_media_id' => $campaign->banner_media_id,
+                'banner_mobile_media_id' => $campaign->banner_mobile_media_id,
                 'show_countdown' => $campaign->show_countdown,
                 'show_stock' => $campaign->show_stock,
                 'priority' => $campaign->priority,
@@ -260,7 +261,8 @@ final class CampaignController
             'content' => RichText::rules(1000),
             'badge_style' => ['required', Rule::in(PricingCampaign::BADGE_STYLES)],
             'accent_color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
-            'banner_media_id' => ['nullable', 'integer', 'min:1'],
+            'banner_media_id' => ['nullable', 'integer', 'min:1', 'required_with:banner_mobile_media_id'],
+            'banner_mobile_media_id' => ['nullable', 'integer', 'min:1'],
             'show_countdown' => ['required', 'boolean'],
             'show_stock' => ['required', 'boolean'],
             'priority' => ['required', 'integer', 'min:1', 'max:1000'],
@@ -286,10 +288,13 @@ final class CampaignController
         if ($data['ends_at']->lessThanOrEqualTo($data['starts_at'])) {
             throw ValidationException::withMessages(['ends_at' => __('vani-pricing-campaign::texts.ends_after_starts')]);
         }
-        if (isset($data['banner_media_id'])) {
-            $image = app(MediaDirectory::class)->find([(int) $data['banner_media_id']])[(int) $data['banner_media_id']] ?? null;
-            if ($image === null || ! str_starts_with($image->mimeType, 'image/')) {
-                throw ValidationException::withMessages(['banner_media_id' => __('storefront::texts.page_blocks.choose_image')]);
+        foreach (['banner_media_id', 'banner_mobile_media_id'] as $field) {
+            if (isset($data[$field])) {
+                $id = (int) $data[$field];
+                $image = app(MediaDirectory::class)->find([$id])[$id] ?? null;
+                if ($image === null || ! str_starts_with($image->mimeType, 'image/')) {
+                    throw ValidationException::withMessages([$field => __('storefront::texts.page_blocks.choose_image')]);
+                }
             }
         }
         $known = app(VariantDirectory::class)->ofProducts(array_map(fn (array $item): int => (int) $item['product_id'], $data['items']));

@@ -119,6 +119,7 @@ final class CollectionController
                 'status' => $collection->status,
                 'position' => $collection->position,
                 'image_media_id' => $collection->image_media_id,
+                'image_mobile_media_id' => $collection->image_mobile_media_id,
                 'lock_version' => $collection->lock_version,
                 'translations' => $collection->translationsByLocale(),
                 'rules' => $collection->rules,

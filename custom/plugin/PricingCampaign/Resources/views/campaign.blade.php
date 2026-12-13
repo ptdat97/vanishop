@@ -1,7 +1,13 @@
 {{-- Một chiến dịch (trang Ưu đãi, block Builder): banner, nhãn, đếm ngược, nội dung, lưới sản phẩm của theme. --}}
 <section class="mb-12 space-y-4" data-vani-campaign="{{ $campaign['id'] }}">
     @if ($campaign['banner_url'])
-        <img src="{{ $campaign['banner_url'] }}" alt="" class="w-full rounded-[var(--radius-theme)] object-cover" loading="lazy">
+        @include('theme::partials.image', [
+            'src' => $campaign['banner_url'], 'srcset' => $campaign['responsive_image']['desktop']['srcset'] ?? null,
+            'mobileSource' => $campaign['responsive_image']['mobile'] ?? null,
+            'width' => $campaign['responsive_image']['desktop']['width'] ?? null,
+            'height' => $campaign['responsive_image']['desktop']['height'] ?? null,
+            'layout' => [1152, 1, 1], 'class' => 'aspect-4/5 h-auto w-full rounded-[var(--radius-theme)] object-cover md:aspect-video',
+        ])
     @endif
     <div class="flex flex-wrap items-baseline justify-between gap-2">
         <h2 class="text-2xl font-medium tracking-tight" @if ($campaign['accent_color']) style="color: {{ $campaign['accent_color'] }}" @endif>{{ $title ?? $campaign['label'] }}</h2>

@@ -9,9 +9,14 @@
         </div>
         @if ($imageUrl !== '')
             {{-- Banner đầu trang thường là ảnh lớn nhất (LCP): tải ngay, ưu tiên cao; srcset khi ảnh từ Thư viện ảnh. --}}
-            <div class="row-start-1 aspect-[4/3] max-h-[36rem] overflow-hidden md:col-start-2">
-                <img src="{{ $imageUrl }}" alt="" class="h-full w-full object-cover" width="800" height="600" fetchpriority="high" decoding="async"
-                     @if (($imageSrcset ?? '') !== '') srcset="{{ $imageSrcset }}" sizes="(min-width: 1440px) 760px, (min-width: 768px) 60vw, 100vw" @endif>
+            <div class="row-start-1 aspect-4/5 overflow-hidden md:col-start-2 md:aspect-video">
+                @include('theme::partials.image', [
+                    'src' => isset($responsive_image['mobile']) ? $responsive_image['desktop']['url'] : $imageUrl,
+                    'srcset' => isset($responsive_image['mobile']) ? $responsive_image['desktop']['srcset'] : $imageSrcset,
+                    'mobileSource' => $responsive_image['mobile'] ?? null,
+                    'imageSizes' => '(min-width: 1440px) 760px, (min-width: 768px) 60vw, 100vw',
+                    'width' => 800, 'height' => 600, 'loading' => 'eager', 'class' => 'h-full w-full object-cover',
+                ])
             </div>
         @endif
     </div>

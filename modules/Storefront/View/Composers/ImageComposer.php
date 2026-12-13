@@ -17,6 +17,8 @@ final class ImageComposer
     {
         $data = $view->getData();
         [$container, $columns, $mobileColumns] = array_values((array) ($data['layout'] ?? [])) + [null, 1, 1];
-        $view->with('sizes', ($data['srcset'] ?? null) ? ResponsiveImage::sizes($container === null ? null : (int) $container, (int) $columns, (int) $mobileColumns) : null);
+        $defaultSizes = ResponsiveImage::sizes($container === null ? null : (int) $container, (int) $columns, (int) $mobileColumns);
+        $view->with('sizes', ($data['srcset'] ?? null) ? ($data['imageSizes'] ?? $defaultSizes) : null);
+        $view->with('mobileSizes', $data['mobileSizes'] ?? $defaultSizes);
     }
 }

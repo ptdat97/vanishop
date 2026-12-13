@@ -111,6 +111,9 @@ final class MenuPresenter
             if (is_int($item['image_media_id'] ?? null)) {
                 $mediaIds[] = $item['image_media_id'];
             }
+            if (is_int($item['image_mobile_media_id'] ?? null)) {
+                $mediaIds[] = $item['image_mobile_media_id'];
+            }
             $this->collect((array) ($item['children'] ?? []), $targets, $mediaIds);
         }
     }
@@ -146,11 +149,13 @@ final class MenuPresenter
             }
 
             $image = is_int($item['image_media_id'] ?? null) ? ($images[$item['image_media_id']] ?? null) : null;
+            $mobile = $images[$item['image_mobile_media_id'] ?? 0] ?? null;
             $shown[] = [
                 'label' => $label,
                 'url' => $url,
                 'badge' => $item['badge'] ?? null,
                 'image_url' => $image?->urlFor(480),
+                ...($image !== null && $mobile !== null ? ['image_mobile_url' => $mobile->urlFor(480)] : []),
                 'children' => $this->present((array) ($item['children'] ?? []), $resolved, $images, $locale, $now),
             ];
         }

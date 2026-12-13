@@ -37,6 +37,7 @@ const props = defineProps<{
         status: string;
         position: number;
         image_media_id: number | null;
+        image_mobile_media_id: number | null;
         lock_version: number;
         translations: Translations<Fields>;
         product_codes: string;
@@ -57,6 +58,7 @@ const { form, save } = useAdminForm({
     status: props.collection?.status ?? 'active',
     position: props.collection?.position ?? 0,
     image_media_id: props.collection?.image_media_id ?? null,
+    image_mobile_media_id: props.collection?.image_mobile_media_id ?? null,
     lock_version: props.collection?.lock_version ?? null,
     translations: translationsFor(locales, emptyTranslation, props.collection?.translations),
     product_codes: props.collection?.product_codes ?? '',
@@ -185,6 +187,9 @@ async function destroy(): Promise<void> {
             </div>
             <FormField :label="t('catalog::admin.taxonomy.image')" :hint="t('catalog::admin.collections.image_hint')" :error="errors.image_media_id">
                 <MediaField v-model="form.image_media_id" :label="t('catalog::admin.taxonomy.image')" />
+            </FormField>
+            <FormField :label="t('storefront::admin.responsive_images.mobile')" :error="errors.image_mobile_media_id">
+                <MediaField v-model="form.image_mobile_media_id" :label="t('storefront::admin.responsive_images.mobile')" />
             </FormField>
         </template>
     </TaxonomyFormLayout>

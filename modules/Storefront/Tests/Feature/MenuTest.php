@@ -1,8 +1,11 @@
 <?php
 
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
+use Modules\Catalog\Application\Media\MediaLibrary;
 use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Persistence\Models\Category;
 use Modules\Catalog\Persistence\Models\ProductCollection;
@@ -127,6 +130,20 @@ it('ảnh mục menu theo image_depth của vị trí: "mobile" giữ ảnh mọ
     $header = app(MenuRepository::class)->state('header')['draft'][0];
     expect([$mobile['image_media_id'], $mobile['children'][0]['image_media_id'], $mobile['children'][0]['children'][0]['image_media_id']])->toBe([11, 12, 13])
         ->and([$header['image_media_id'], $header['children'][0]['image_media_id'], $header['children'][0]['children'][0]['image_media_id']])->toBe([11, null, null]);
+});
+
+it('ảnh mobile của menu đi theo bản xuất bản và được ghi nhận đang dùng', function () {
+    Storage::fake('public');
+    $desktop = app(MediaLibrary::class)->store(UploadedFile::fake()->image('menu-desktop.jpg', 800, 480));
+    $mobile = app(MediaLibrary::class)->store(UploadedFile::fake()->image('menu-mobile.jpg', 640, 800));
+    $item = ($this->item)(['label' => ['vi' => 'Thời trang'], 'image_media_id' => $desktop->id, 'image_mobile_media_id' => $mobile->id]);
+    $this->put("{$this->url}/mobile", ['items' => [$item]])->assertSessionHasNoErrors();
+    $this->post("{$this->url}/mobile/publish")->assertSessionHasNoErrors();
+
+    $published = app(MenuPresenter::class)->items('mobile', 'vi')[0];
+    expect($published['image_url'])->toContain($desktop->checksum)
+        ->and($published['image_mobile_url'])->toContain($mobile->checksum);
+    $this->assertDatabaseHas('mediables', ['mediable_type' => 'storefront.menu', 'role' => 'mobile', 'media_id' => $mobile->id]);
 });
 
 it('storefront bỏ mục tắt, ngoài khung giờ, hoặc trỏ tới đối tượng đã ẩn (kèm nhánh con)', function () {

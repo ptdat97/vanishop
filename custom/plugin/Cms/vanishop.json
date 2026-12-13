@@ -18,7 +18,7 @@
     "data": {
         "owned": ["plg_cms_pages", "plg_cms_posts", "plg_cms_categories"],
         "references": {
-            "plg_cms_posts.cover_media_id": "media.id"
+            "plg_cms_posts.cover_media_id": "media.id", "plg_cms_posts.cover_mobile_media_id": "media.id"
         }
     }
 }

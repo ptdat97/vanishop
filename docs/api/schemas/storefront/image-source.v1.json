@@ -1,0 +1,30 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [
+        "url",
+        "srcset",
+        "width",
+        "height"
+    ],
+    "properties": {
+        "url": {
+            "type": "string"
+        },
+        "srcset": {
+            "type": "string"
+        },
+        "width": {
+            "type": [
+                "integer",
+                "null"
+            ]
+        },
+        "height": {
+            "type": [
+                "integer",
+                "null"
+            ]
+        }
+    }
+}

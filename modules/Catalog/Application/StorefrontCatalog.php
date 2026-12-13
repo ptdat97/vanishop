@@ -389,6 +389,7 @@ final class StorefrontCatalog implements CatalogReader
             'meta_title' => $node['meta_title'] ?? null,
             'meta_description' => $node['meta_description'] ?? null,
             'image_url' => $node['image_url'],
+            ...(isset($node['responsive_image']) ? ['responsive_image' => $node['responsive_image']] : []),
             'children' => $this->present($node['children']),
         ], $nodes);
     }

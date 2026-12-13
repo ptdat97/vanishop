@@ -41,8 +41,8 @@ export function fromMenu(items, path = 'm', level = 1) {
             name: item.label ?? '',
             url: item.url ?? null,
             badge: item.badge ?? null,
-            image_url: level === 1 ? null : (item.image_url ?? null),
-            banner: level === 1 && item.image_url ? { image_url: item.image_url } : null,
+            image_url: level === 1 ? null : (item.image_mobile_url ?? item.image_url ?? null),
+            banner: level === 1 && item.image_url ? { image_url: item.image_mobile_url ?? item.image_url } : null,
             children,
         };
     });

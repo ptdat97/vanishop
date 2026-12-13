@@ -2,9 +2,13 @@
      $markers: thuộc tính data-* đánh dấu banner (vd. listing-banner, category-banner). --}}
 <section class="vani-catalog-banner mb-8 overflow-hidden rounded-[var(--radius-theme)] bg-subtle md:mb-12" aria-labelledby="{{ $titleId }}" @foreach ($markers as $marker) data-{{ $marker }} @endforeach>
     @if ($bannerImage)
-        <div class="vani-catalog-banner-media overflow-hidden">
-            <img src="{{ $bannerImage }}" alt="" class="h-full w-full object-cover" width="1600" height="900" fetchpriority="high" decoding="async"
-                @if ($bannerImageSrcset) srcset="{{ $bannerImageSrcset }}" sizes="(min-width: 1440px) 700px, (min-width: 768px) 60vw, 100vw" @endif>
+        <div class="vani-catalog-banner-media aspect-4/5 overflow-hidden md:aspect-video">
+            @include('theme::partials.image', [
+                'src' => $bannerImage, 'srcset' => $bannerImageSrcset, 'mobileSource' => $responsiveImage['mobile'] ?? null,
+                'imageSizes' => '(min-width: 1440px) 700px, (min-width: 768px) 60vw, 100vw',
+                'width' => $responsiveImage['desktop']['width'] ?? 1600, 'height' => $responsiveImage['desktop']['height'] ?? 900,
+                'loading' => 'eager', 'class' => 'h-full w-full object-cover',
+            ])
         </div>
     @endif
     <div class="vani-catalog-banner-copy flex flex-col items-start justify-center">

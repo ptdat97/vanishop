@@ -99,6 +99,15 @@ final class CategoryService
      */
     private function syncImage(Category $category, CategoryInput $input): void
     {
+        if ($input->replacesMobileImage || ($input->replacesImage && $input->imageMediaId === null)) {
+            if ($input->mobileImageMediaId === null) {
+                $this->media->detach($category, 'image-mobile');
+            } else {
+                $mobile = Media::query()->find($input->mobileImageMediaId)
+                    ?? throw ValidationException::withMessages(['image_mobile_media_id' => __('catalog::messages.media_not_found')]);
+                $this->media->attachSingle($category, 'image-mobile', $mobile);
+            }
+        }
         if (! $input->replacesImage) {
             return;
         }

@@ -12,6 +12,8 @@ return [
         'content' => 'Rich text image (:width px)',
     ],
     'repeater' => [
+        'mobile_image' => 'Mobile image (optional)',
+        'main_image_required' => 'Choose the main image before the mobile image.',
         'slides' => 'Slides',
         'cells' => 'Banner tiles',
         'items' => 'Features',

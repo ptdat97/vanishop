@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Plugin\Cms\Infrastructure;
 
 use Illuminate\Support\Facades\App;
+use Modules\Catalog\Contracts\ContentImages;
 use Modules\Catalog\Contracts\Data\MediaData;
 use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Shared\Contracts\RichText;
@@ -25,6 +26,7 @@ final class ContentPresenter
         private readonly Markdown $markdown,
         private readonly CmsMedia $media,
         private readonly ProductCards $products,
+        private readonly ContentImages $contentImages,
     ) {}
 
     /**
@@ -113,6 +115,9 @@ final class ContentPresenter
         return [
             ...$this->postSummary($post),
             'cover_url' => $this->media->coverUrl($post, CmsImageSizes::POST_COVER),
+            'responsive_image' => $this->contentImages->resolve([[
+                'desktop' => (int) $post->cover_media_id, 'mobile' => (int) $post->cover_mobile_media_id,
+            ]])[0] ?? null,
             'html' => $this->markdown->html($post->body),
             'meta_title' => $post->meta_title ?: $post->title,
             'meta_description' => $post->meta_description ?: ($post->excerpt ?: $this->markdown->plain($post->body)),

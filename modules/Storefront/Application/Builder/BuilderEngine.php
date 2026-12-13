@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Storefront\Application\Builder;
 
+use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Shared\Contracts\Settings;
@@ -57,8 +58,10 @@ final class BuilderEngine
     public function save(array $blocks): array
     {
         ['blocks' => $clean, 'media_ids' => $mediaIds] = $this->blocks->validate($blocks);
-        $this->settings->set('core', self::SETTING, $clean);
-        $this->media->syncUsages(self::MEDIA_OWNER, 1, self::HOME, $mediaIds);
+        DB::transaction(function () use ($clean, $mediaIds): void {
+            $this->settings->set('core', self::SETTING, $clean);
+            $this->media->syncUsages(self::MEDIA_OWNER, 1, self::HOME, $mediaIds);
+        });
         [$this->stored, $this->loaded] = [$clean, true];
 
         return $clean;
@@ -66,8 +69,10 @@ final class BuilderEngine
 
     public function reset(): void
     {
-        $this->settings->forget('core', self::SETTING);
-        $this->media->syncUsages(self::MEDIA_OWNER, 1, self::HOME, []);
+        DB::transaction(function (): void {
+            $this->settings->forget('core', self::SETTING);
+            $this->media->syncUsages(self::MEDIA_OWNER, 1, self::HOME, []);
+        });
         [$this->stored, $this->loaded] = [null, true];
     }
 }

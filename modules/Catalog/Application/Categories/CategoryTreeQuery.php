@@ -6,6 +6,7 @@ namespace Modules\Catalog\Application\Categories;
 
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Collection;
+use Modules\Catalog\Contracts\ContentImages;
 use Modules\Catalog\Domain\CategoryStatus;
 use Modules\Catalog\Persistence\Models\Category;
 use Modules\Catalog\Persistence\Models\Mediable;
@@ -20,6 +21,8 @@ final class CategoryTreeQuery
 {
     /** @var array<string, list<CategoryNode>> */
     private array $memo = [];
+
+    public function __construct(private readonly ContentImages $contentImages) {}
 
     public function forget(): void
     {
@@ -79,9 +82,22 @@ final class CategoryTreeQuery
     {
         $nodes = [];
         $roots = [];
-
+        $pairs = [];
+        foreach ($categories as $category) {
+            $mobile = $category->media->firstWhere('role', 'image-mobile');
+            if ($mobile !== null) {
+                $pairs[$category->id] = [
+                    'desktop' => (int) $category->media->firstWhere('role', 'image')?->media_id,
+                    'mobile' => (int) $mobile->media_id,
+                ];
+            }
+        }
+        $images = $this->contentImages->resolve($pairs);
         foreach ($categories as $category) {
             $nodes[$category->id] = $this->node($category, $locale);
+            if (isset($images[$category->id])) {
+                $nodes[$category->id]['responsive_image'] = $images[$category->id];
+            }
         }
 
         // Duyệt ngược (sâu nhất, vị trí lớn nhất trước) để con được gắn vào cha đã hoàn chỉnh, giữ đúng thứ tự.

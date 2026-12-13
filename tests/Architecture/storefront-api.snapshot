@@ -1320,6 +1320,17 @@ GET /categories security[]
     $.data[].meta_description: string|null optional
     $.data[].meta_title: string|null optional
     $.data[].name: string|null
+    $.data[].responsive_image: object|null optional
+    $.data[].responsive_image.desktop: object
+    $.data[].responsive_image.desktop.height: integer|null
+    $.data[].responsive_image.desktop.srcset: string
+    $.data[].responsive_image.desktop.url: string
+    $.data[].responsive_image.desktop.width: integer|null
+    $.data[].responsive_image.mobile: object optional
+    $.data[].responsive_image.mobile.height: integer|null
+    $.data[].responsive_image.mobile.srcset: string
+    $.data[].responsive_image.mobile.url: string
+    $.data[].responsive_image.mobile.width: integer|null
     $.data[].seo: object optional
     $.data[].seo.breadcrumb: array
     $.data[].seo.breadcrumb[]: object
@@ -1361,6 +1372,17 @@ GET /categories/{slug} security[]
     $.data.meta_description: string|null optional
     $.data.meta_title: string|null optional
     $.data.name: string|null
+    $.data.responsive_image: object|null optional
+    $.data.responsive_image.desktop: object
+    $.data.responsive_image.desktop.height: integer|null
+    $.data.responsive_image.desktop.srcset: string
+    $.data.responsive_image.desktop.url: string
+    $.data.responsive_image.desktop.width: integer|null
+    $.data.responsive_image.mobile: object optional
+    $.data.responsive_image.mobile.height: integer|null
+    $.data.responsive_image.mobile.srcset: string
+    $.data.responsive_image.mobile.url: string
+    $.data.responsive_image.mobile.width: integer|null
     $.data.seo: object optional
     $.data.seo.breadcrumb: array
     $.data.seo.breadcrumb[]: object
@@ -1655,6 +1677,17 @@ GET /collections/{slug} security[none,customerBearer,firstPartySession]
     $.data.meta_description: string|null
     $.data.meta_title: string|null
     $.data.name: string
+    $.data.responsive_image: object|null optional
+    $.data.responsive_image.desktop: object
+    $.data.responsive_image.desktop.height: integer|null
+    $.data.responsive_image.desktop.srcset: string
+    $.data.responsive_image.desktop.url: string
+    $.data.responsive_image.desktop.width: integer|null
+    $.data.responsive_image.mobile: object optional
+    $.data.responsive_image.mobile.height: integer|null
+    $.data.responsive_image.mobile.srcset: string
+    $.data.responsive_image.mobile.url: string
+    $.data.responsive_image.mobile.width: integer|null
     $.data.seo: object
     $.data.seo.breadcrumb: array
     $.data.seo.breadcrumb[]: object
@@ -3044,6 +3077,7 @@ GET /menus/{location} security[]
     $.data[].badge: string|null
     $.data[].children: array
     $.data[].children[]: → menu-item.v1.json (đệ quy)
+    $.data[].image_mobile_url: string optional
     $.data[].image_url: string|null
     $.data[].label: string
     $.data[].url: string|null

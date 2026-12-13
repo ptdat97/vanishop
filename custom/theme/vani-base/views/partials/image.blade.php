@@ -9,8 +9,21 @@
              alt="" width="{{ $width }}" height="{{ $height }}" loading="lazy" decoding="async" fetchpriority="low" class="{{ $class ?? '' }}">
     </picture>
 @else
+@if ($mobileSource ?? null)
+<picture>
+    <source media="(max-width: 767px)" srcset="{{ $mobileSource['srcset'] ?: $mobileSource['url'] }}"
+        @if ($mobileSource['srcset']) sizes="{{ $mobileSizes }}" @endif
+        @if ($mobileSource['width'] && $mobileSource['height']) width="{{ $mobileSource['width'] }}" height="{{ $mobileSource['height'] }}" @endif>
+@endif
 <img src="{{ $src }}" alt="{{ $alt ?? '' }}"
      @if ($sizes) srcset="{{ $srcset }}" sizes="{{ $sizes }}" @endif
-     @if ($width ?? null) width="{{ $width }}" @endif @if ($height ?? null) height="{{ $height }}" @endif
+     @if (($width ?? null) && ($height ?? null))
+         width="{{ $width }}" height="{{ $height }}"
+     @elseif ($width ?? null)
+         width="{{ $width }}"
+     @elseif ($height ?? null)
+         height="{{ $height }}"
+     @endif
      loading="{{ $loading ?? 'lazy' }}" decoding="async" @if (($loading ?? 'lazy') === 'eager') fetchpriority="high" @endif class="{{ $class ?? '' }}">
+@if ($mobileSource ?? null)</picture>@endif
 @endif

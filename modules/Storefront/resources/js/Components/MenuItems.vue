@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { t } from '@admin/i18n';
 import DateInput from '@admin/Components/DateInput.vue';
+import MediaField from '@admin/Components/Media/MediaField.vue';
 import MediaPicker from '@admin/Components/Media/MediaPicker.vue';
 import Select from '@admin/Components/Select.vue';
 import Sortable from '@admin/Components/Sortable.vue';
@@ -124,7 +125,10 @@ const fieldError = (path: number[], field: string): string | undefined => props.
                 <div v-if="level <= (imageDepth ?? 1)" class="flex items-center gap-3 md:col-span-2">
                     <img v-if="item.image_media_id && context.images[item.image_media_id]" :src="context.images[item.image_media_id]" alt="" class="h-12 w-12 rounded object-cover" />
                     <button type="button" :class="secondaryButton" @click="picking = item">{{ item.image_media_id ? t('storefront::admin.menu_items.change_image') : level === 1 ? t('storefront::admin.menu_items.image_mega_menu_banner') : t('storefront::admin.menu_items.image_category_tile') }}</button>
-                    <button v-if="item.image_media_id" type="button" class="text-red-600 hover:underline" @click="item.image_media_id = null">{{ t('storefront::admin.menu_items.remove_image') }}</button>
+                    <button v-if="item.image_media_id" type="button" class="text-red-600 hover:underline" @click="item.image_media_id = null; item.image_mobile_media_id = null">{{ t('storefront::admin.menu_items.remove_image') }}</button>
+                    <MediaField v-if="item.image_media_id" :model-value="item.image_mobile_media_id ?? null"
+                        :label="t('storefront::admin.responsive_images.mobile')" @update:model-value="item.image_mobile_media_id = typeof $event === 'number' ? $event : null" />
+                    <p v-if="fieldError(itemPath, 'image_mobile_media_id')" class="text-sm text-red-600">{{ fieldError(itemPath, 'image_mobile_media_id') }}</p>
                 </div>
                 <div v-if="level < maxDepth" class="md:col-span-2">
                     <button type="button" :class="secondaryButton" @click="addChild(item)">{{ t('storefront::admin.menu_items.sub_item') }}</button>

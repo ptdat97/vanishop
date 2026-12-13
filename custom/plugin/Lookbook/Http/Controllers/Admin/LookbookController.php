@@ -127,6 +127,7 @@ final class LookbookController
         return Inertia::render('Lookbook::Form', [
             'lookbook' => $lookbook === null ? null : [
                 'id' => $lookbook->id, 'slug' => $lookbook->slug, 'translations' => $translations,
+                'cover_mobile_media_id' => $lookbook->cover_mobile_media_id,
                 'cover' => $lookbook->cover_media_id === null ? null : ['id' => $lookbook->cover_media_id, 'url' => ($media[$lookbook->cover_media_id] ?? null)?->urlFor(400)],
                 'images' => $lookbook->images->map(fn (LookbookImage $image): array => [
                     'media_id' => $image->media_id, 'alt' => (object) ($image->alt ?? []), 'thumb_url' => ($media[$image->media_id] ?? null)?->urlFor(160),
@@ -158,7 +159,8 @@ final class LookbookController
             // Khoá lạc quan khi sửa: người lưu sau được báo, không ghi đè im lặng.
             'lock_version' => [$lookbook === null ? 'nullable' : 'required', 'integer', 'min:0'],
             'slug' => ['nullable', 'string', 'max:120', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/'],
-            'cover_media_id' => ['nullable', 'integer'],
+            'cover_media_id' => ['nullable', 'integer', 'required_with:cover_mobile_media_id'],
+            'cover_mobile_media_id' => ['nullable', 'integer', 'min:1'],
             'category_id' => ['nullable', 'integer'],
             'position' => ['nullable', 'integer', 'min:0', 'max:65535'],
             'active' => ['boolean'],

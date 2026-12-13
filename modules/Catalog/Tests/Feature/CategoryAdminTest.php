@@ -125,6 +125,25 @@ it('tải ảnh danh mục, khử trùng lặp theo checksum', function () {
     expect(array_values(array_filter(Storage::disk('public')->allFiles(), fn (string $file): bool => preg_match('/-w\d+\.webp$/', $file) !== 1)))->toHaveCount(1);
 });
 
+it('lưu ảnh bìa mobile của danh mục và công bố hai nguồn ảnh qua API', function () {
+    Storage::fake('public');
+    $category = T::seed(fn () => Category::factory()->create(['slug' => 'mobile-covers']));
+    $this->actingAs(T::staff(['admin.access', 'catalog.view', 'catalog.manage', 'media.view', 'media.manage']), 'staff');
+    [$desktop, $mobile] = $this->postJson('/admin/media/upload', ['images' => [
+        UploadedFile::fake()->image('desktop.jpg', 1200, 800),
+        UploadedFile::fake()->image('mobile.jpg', 640, 800),
+    ]])->assertOk()->json('items');
+    $this->put("{$this->base}/{$category->id}", categoryPayload([
+        'slug' => $category->slug, 'lock_version' => $category->fresh()->lock_version,
+        'image_media_id' => $desktop['id'], 'image_mobile_media_id' => $mobile['id'],
+    ]))->assertSessionHasNoErrors();
+
+    $this->assertDatabaseHas('mediables', ['mediable_id' => $category->id, 'role' => 'image-mobile', 'media_id' => $mobile['id']]);
+    $this->getJson('/api/storefront/v1/categories/mobile-covers')->assertOk()
+        ->assertJsonPath('data.responsive_image.desktop.width', 1200)
+        ->assertJsonPath('data.responsive_image.mobile.width', 640);
+});
+
 it('từ chối file không phải ảnh', function () {
     $category = T::seed(fn () => Category::factory()->create());
 

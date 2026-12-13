@@ -39,7 +39,9 @@ final class CategoryRequest extends FormRequest
             'status' => ['required', Rule::enum(CategoryStatus::class)],
             'position' => ['required', 'integer', 'min:0', 'max:100000'],
             'lock_version' => [$category instanceof Category ? 'required' : 'nullable', 'integer', 'min:0'],
-            'image_media_id' => ['nullable', 'integer', Rule::exists('media', 'id')],
+            'image_media_id' => ['nullable', 'integer', 'required_with:image_mobile_media_id', Rule::exists('media', 'id')
+                ->where(fn ($query) => $query->when($this->filled('image_mobile_media_id'), fn ($query) => $query->where('mime_type', 'like', 'image/%')))],
+            'image_mobile_media_id' => ['nullable', 'integer', Rule::exists('media', 'id')->where(fn ($query) => $query->where('mime_type', 'like', 'image/%'))],
             'translations' => ['required', 'array'],
             'translations.'.StoreLocale::default().'.name' => ['required', 'string', 'max:255'],
             'translations.*' => ['array'],
@@ -66,6 +68,8 @@ final class CategoryRequest extends FormRequest
             position: (int) $this->validated('position'),
             imageMediaId: $this->validated('image_media_id') === null ? null : (int) $this->validated('image_media_id'),
             replacesImage: true,
+            mobileImageMediaId: $this->validated('image_mobile_media_id') === null ? null : (int) $this->validated('image_mobile_media_id'),
+            replacesMobileImage: $this->has('image_mobile_media_id'),
         );
     }
 }

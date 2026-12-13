@@ -3,7 +3,7 @@
         @if ($image !== null)
             <div class="aspect-[4/5] overflow-hidden bg-subtle">
                 @include('theme::partials.image', [
-                    'src' => $image['url'], 'srcset' => $image['srcset'], 'alt' => $alt,
+                    'src' => $image['url'], 'srcset' => $image['srcset'], 'mobileSource' => $responsive_image['mobile'] ?? null, 'alt' => $alt,
                     'layout' => [1152, 2, 1], 'width' => $image['width'], 'height' => $image['height'],
                     'class' => 'h-full w-full object-cover',
                 ])

@@ -34,10 +34,13 @@ Thêm khối cho page builder trang chủ và các vị trí gợi ý mua thêm:
 ### 3.3 Khối "Video hero"
 
 - Cấu hình: URL video máy tính, URL video di động (tuỳ chọn), ảnh poster (Thư viện ảnh), tiêu đề/nội dung phủ (Markdown ngắn) và bật/tắt phủ, chữ + link nút, tự phát (luôn kèm tắt tiếng — trình duyệt chặn tự phát có tiếng), lặp, nút phát/dừng (bắt buộc khi không tự phát).
+- Poster mobile tuỳ chọn dùng dưới 768 px. Có thể dùng poster chính đã chọn hoặc poster tự tạo từ video làm ảnh mặc định.
 - URL video phải là `https` và đuôi `.mp4`/`.webm` (lưu trên S3/CDN của cửa hàng); Thư viện ảnh hiện chỉ nhận ảnh.
 - Tôn trọng "giảm chuyển động": không tự phát, hiện poster + nút phát. Video tải lười, có `poster` để không làm chậm LCP.
 
 ### 3.4 Kích thước ảnh của plugin
+
+Hero, Featured Collection, từng slide và từng ô Banner Grid có thể chọn riêng ảnh mobile trong Builder. Storefront API bổ sung `responsive_image` ở vị trí có cấu hình ảnh mobile hợp lệ. Các khoá ảnh hiện có tiếp tục dùng cho ảnh chính.
 
 | Nhóm preset `storefront-extras.*` | Cỡ mặc định |
 | --- | --- |

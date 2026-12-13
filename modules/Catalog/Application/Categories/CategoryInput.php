@@ -20,5 +20,7 @@ final readonly class CategoryInput
         public int $position = 0,
         public ?int $imageMediaId = null,
         public bool $replacesImage = false,
+        public ?int $mobileImageMediaId = null,
+        public bool $replacesMobileImage = false,
     ) {}
 }

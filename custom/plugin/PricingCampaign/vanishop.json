@@ -24,7 +24,7 @@
         "references": {
             "plg_pricing_campaigns.price_list_id": "price_lists.id",
             "plg_pricing_campaigns.campaign_id": "campaigns.id",
-            "plg_pricing_campaigns.banner_media_id": "media.id",
+            "plg_pricing_campaigns.banner_media_id": "media.id", "plg_pricing_campaigns.banner_mobile_media_id": "media.id",
             "plg_pricing_campaign_items.product_id": "products.id"
         }
     }

@@ -28,7 +28,9 @@ final class CollectionRequest extends FormRequest
                 Rule::unique('collections', 'slug')->ignore($collection instanceof ProductCollection ? $collection->id : null)],
             'status' => ['required', Rule::in(['active', 'hidden'])],
             'position' => ['required', 'integer', 'min:0'],
-            'image_media_id' => ['nullable', 'integer', Rule::exists('media', 'id')],
+            'image_media_id' => ['nullable', 'integer', 'required_with:image_mobile_media_id', Rule::exists('media', 'id')
+                ->where(fn ($query) => $query->when($this->filled('image_mobile_media_id'), fn ($query) => $query->where('mime_type', 'like', 'image/%')))],
+            'image_mobile_media_id' => ['nullable', 'integer', Rule::exists('media', 'id')->where(fn ($query) => $query->where('mime_type', 'like', 'image/%'))],
             // Khoá lạc quan khi sửa: hai người sửa cùng bộ sưu tập → người lưu sau được báo, không ghi đè im lặng.
             'lock_version' => [$collection instanceof ProductCollection ? 'required' : 'nullable', 'integer', 'min:0'],
             'translations.'.StoreLocale::default().'.name' => ['required', 'string', 'max:255'],
@@ -43,7 +45,7 @@ final class CollectionRequest extends FormRequest
     }
 
     /**
-     * @return array{slug: string, status: string, position: int, rules?: array{category_ids?: list<int>, brand_ids?: list<int>}|null, image_media_id: int|null, translations: array<string, array{name: string, description?: string|null, meta_title?: string|null, meta_description?: string|null}>}
+     * @return array{slug: string, status: string, position: int, rules?: array{category_ids?: list<int>, brand_ids?: list<int>}|null, image_media_id: int|null, image_mobile_media_id?: int|null, translations: array<string, array{name: string, description?: string|null, meta_title?: string|null, meta_description?: string|null}>}
      */
     public function toData(): array
     {
@@ -53,6 +55,7 @@ final class CollectionRequest extends FormRequest
             'position' => (int) $this->validated('position'),
             ...($this->has('rules') ? ['rules' => $this->validated('rules') === null ? null : self::normalizeRules($this->validated('rules'))] : []),
             'image_media_id' => $this->validated('image_media_id') === null ? null : (int) $this->validated('image_media_id'),
+            ...($this->has('image_mobile_media_id') ? ['image_mobile_media_id' => $this->validated('image_mobile_media_id') === null ? null : (int) $this->validated('image_mobile_media_id')] : []),
             'translations' => $this->normalizeLocalizedSlugs(array_filter(
                 array_intersect_key((array) $this->validated('translations', []), array_flip(StoreLocale::supported())),
                 fn (mixed $fields): bool => is_array($fields) && filled($fields['name'] ?? null),

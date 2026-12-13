@@ -29,7 +29,7 @@ final class Lookbooks
     public function __construct(private readonly MediaDirectory $media) {}
 
     /**
-     * @param  array{lock_version?: ?int, slug?: ?string, translations: array<string, array<string, ?string>>, cover_media_id?: ?int, category_id?: ?int, position?: ?int, active?: bool, images?: list<array{media_id: int, alt?: array<string, ?string>, product_ids?: list<int>}>}  $data
+     * @param  array{lock_version?: ?int, slug?: ?string, translations: array<string, array<string, ?string>>, cover_media_id?: ?int, cover_mobile_media_id?: ?int, category_id?: ?int, position?: ?int, active?: bool, images?: list<array{media_id: int, alt?: array<string, ?string>, product_ids?: list<int>}>}  $data
      */
     public function save(?Lookbook $lookbook, array $data): Lookbook
     {
@@ -56,13 +56,21 @@ final class Lookbooks
             throw ValidationException::withMessages(['images' => __('vani-lookbook::texts.lookbooks.most').self::MAX_IMAGES.__('vani-lookbook::texts.lookbooks.photos')]);
         }
         $cover = isset($data['cover_media_id']) ? (int) $data['cover_media_id'] : null;
-        $mediaIds = array_values(array_unique([...array_map(fn (array $image): int => (int) $image['media_id'], $images), ...($cover === null ? [] : [$cover])]));
-        $found = $mediaIds === [] ? [] : $this->media->find($mediaIds);
-        if (count($found) !== count($mediaIds)) {
+        $mobile = isset($data['cover_mobile_media_id']) ? (int) $data['cover_mobile_media_id'] : null;
+        $mediaIds = array_values(array_unique([...array_map(fn (array $image): int => (int) $image['media_id'], $images), ...array_filter([$cover])]));
+        $idsToFind = $mobile === null ? $mediaIds : array_values(array_unique([...$mediaIds, $mobile]));
+        $found = $idsToFind === [] ? [] : $this->media->find($idsToFind);
+        if ($mobile !== null && ! str_starts_with($found[$mobile]->mimeType ?? '', 'image/')) {
+            throw ValidationException::withMessages(['cover_mobile_media_id' => __('storefront::texts.page_blocks.choose_image')]);
+        }
+        if ($mobile !== null && ! str_starts_with($found[$cover]->mimeType ?? '', 'image/')) {
+            throw ValidationException::withMessages(['cover_media_id' => __('storefront::texts.page_blocks.choose_image')]);
+        }
+        if (array_diff($mediaIds, array_keys($found)) !== []) {
             throw ValidationException::withMessages(['images' => __('vani-lookbook::texts.lookbooks.some_images_no_longer_media')]);
         }
 
-        return DB::transaction(function () use ($lookbook, $data, $translations, $slug, $images, $cover): Lookbook {
+        return DB::transaction(function () use ($lookbook, $data, $translations, $slug, $images, $cover, $mobile): Lookbook {
             if ($lookbook !== null) {
                 // Tăng phiên bản có điều kiện: hai người lưu cùng lúc → chỉ một người thành công.
                 $updated = Lookbook::query()->whereKey($lookbook->id)->where('lock_version', (int) ($data['lock_version'] ?? -1))->increment('lock_version');
@@ -74,7 +82,7 @@ final class Lookbooks
             }
             $lookbook ??= new Lookbook;
             $lookbook->fill([
-                'slug' => $slug, 'translations' => $translations, 'cover_media_id' => $cover,
+                'slug' => $slug, 'translations' => $translations, 'cover_media_id' => $cover, 'cover_mobile_media_id' => $mobile,
                 'category_id' => isset($data['category_id']) && (int) $data['category_id'] > 0 ? (int) $data['category_id'] : null,
                 'position' => (int) ($data['position'] ?? 0), 'active' => (bool) ($data['active'] ?? false),
             ])->save();
@@ -92,7 +100,7 @@ final class Lookbooks
             }
 
             $this->media->syncUsages(self::OWNER, $lookbook->id, 'gallery', array_map(fn (array $image): int => (int) $image['media_id'], $images));
-            $this->media->syncUsages(self::OWNER, $lookbook->id, 'cover', $cover === null ? [] : [$cover]);
+            $this->media->syncUsages(self::OWNER, $lookbook->id, 'cover', array_values(array_filter([$cover, $mobile])));
             $ids = array_merge(...array_map(fn (array $fields): array => RichText::mediaIds($fields['description'] ?? ''), array_values($translations)));
             $this->media->syncUsages(self::OWNER, $lookbook->id, 'rich-text', $ids);
 

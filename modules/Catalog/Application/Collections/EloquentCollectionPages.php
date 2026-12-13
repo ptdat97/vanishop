@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Modules\Catalog\Application\Collections;
 
 use Modules\Catalog\Contracts\CollectionPages;
+use Modules\Catalog\Contracts\ContentImages;
 use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Catalog\Persistence\Models\ProductCollection;
 use Modules\Shared\Contracts\RichText;
 
 final class EloquentCollectionPages implements CollectionPages
 {
-    public function __construct(private readonly MediaUrls $media) {}
+    public function __construct(private readonly MediaUrls $media, private readonly ContentImages $contentImages) {}
 
     public function published(string $slug, string $locale): ?array
     {
@@ -49,6 +50,9 @@ final class EloquentCollectionPages implements CollectionPages
             // Ảnh bìa từ Thư viện ảnh (bản thu nhỏ 1600px cho banner đầu trang và ảnh chia sẻ).
             'image_url' => $collection->image_media_id === null ? null : $this->media->url($collection->image_media_id, 1600),
             'image_srcset' => $this->media->srcset($collection->image_media_id),
+            ...($collection->image_mobile_media_id === null ? [] : ['responsive_image' => $this->contentImages->resolve([[
+                'desktop' => (int) $collection->image_media_id, 'mobile' => (int) $collection->image_mobile_media_id,
+            ]])[0] ?? null]),
             'status' => $collection->status,
         ];
     }

@@ -133,6 +133,7 @@ final class ContentController
                 'published_at' => StoreClock::toInput($item->published_at),
                 'excerpt' => $item instanceof Post ? $item->excerpt : null,
                 'cover_media_id' => $item instanceof Post ? $item->cover_media_id : null,
+                'cover_mobile_media_id' => $item instanceof Post ? $item->cover_mobile_media_id : null,
                 'cover_url' => $item instanceof Post ? $this->covers->coverUrl($item, 800) : null,
                 'category_id' => $item instanceof Post ? $item->category_id : null,
                 // Sản phẩm gắn bài (1.4.0): id + tên để hiện danh sách đã chọn (mẫu ẩn vẫn liệt kê, có ghi chú).
@@ -205,7 +206,8 @@ final class ContentController
             'published_at' => ['nullable', 'date'],
             ...($kind === 'posts'
                 ? [
-                    'excerpt' => ['nullable', 'string', 'max:500'], 'cover_media_id' => ['nullable', 'integer'], 'remove_cover' => ['boolean'],
+                    'excerpt' => ['nullable', 'string', 'max:500'], 'cover_media_id' => ['nullable', 'integer', 'required_with:cover_mobile_media_id'],
+                    'cover_mobile_media_id' => ['nullable', 'integer', 'min:1'], 'remove_cover' => ['boolean'],
                     'category_id' => ['nullable', 'integer', Rule::exists('plg_cms_categories', 'id')],
                     'product_ids' => ['nullable', 'array', 'max:'.Post::MAX_PRODUCTS], 'product_ids.*' => ['integer', 'min:1', 'distinct'],
                 ]
@@ -220,9 +222,17 @@ final class ContentController
             $data['product_ids'] = array_values(array_map('intval', $data['product_ids'] ?? [])) ?: null;
         }
         $cover = isset($data['cover_media_id']) ? (int) $data['cover_media_id'] : null;
+        $mobile = isset($data['cover_mobile_media_id']) ? (int) $data['cover_mobile_media_id'] : null;
+        $covers = $this->media->find(array_values(array_filter([$cover, $mobile])));
+        if ($mobile !== null && ! str_starts_with($covers[$mobile]->mimeType ?? '', 'image/')) {
+            throw ValidationException::withMessages(['cover_mobile_media_id' => __('storefront::texts.page_blocks.choose_image')]);
+        }
+        if ($mobile !== null && ! str_starts_with($covers[$cover]->mimeType ?? '', 'image/')) {
+            throw ValidationException::withMessages(['cover_media_id' => __('storefront::texts.page_blocks.choose_image')]);
+        }
         $removeCover = (bool) ($data['remove_cover'] ?? false);
         unset($data['cover_media_id'], $data['remove_cover']);
-        if ($cover !== null && $this->media->find([$cover]) === []) {
+        if ($cover !== null && ! isset($covers[$cover])) {
             throw ValidationException::withMessages(['cover_media_id' => __('vani-cms::texts.content_controller.cover_image_no_longer_media')]);
         }
 
@@ -238,6 +248,7 @@ final class ContentController
         }
         $item->fill([...$data, 'published_at' => $publishedAt, ...($kind === 'posts' ? [
             'cover_media_id' => $removeCover ? null : $cover,
+            'cover_mobile_media_id' => $removeCover ? null : $mobile,
         ] : []), ...($kind === 'pages' ? [
             'show_in_header' => $request->boolean('show_in_header'), 'show_in_footer' => $request->boolean('show_in_footer'),
             'sort_order' => (int) ($data['sort_order'] ?? 0),
@@ -247,7 +258,7 @@ final class ContentController
             // Ảnh đang dùng (bìa + chèn trong bài) → Thư viện ảnh không cho xoá.
             $this->media->syncUsages($this->ownerType($kind), $item->id, 'body', Markdown::mediaIds($item->body));
             if ($item instanceof Post) {
-                $this->media->syncUsages(CmsMedia::POST, $item->id, 'cover', $item->cover_media_id === null ? [] : [$item->cover_media_id]);
+                $this->media->syncUsages(CmsMedia::POST, $item->id, 'cover', array_values(array_filter([$item->cover_media_id, $item->cover_mobile_media_id])));
             }
         });
     }

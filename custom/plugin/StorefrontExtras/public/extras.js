@@ -20,6 +20,11 @@
     // Video hero: nút phát/dừng; "giảm chuyển động" → không tự phát.
     document.querySelectorAll('[data-extras-video]').forEach((video) => {
         const toggle = video.parentElement.querySelector('[data-extras-video-toggle]');
+        const poster = video.parentElement.querySelector('[data-extras-video-poster]');
+        if (poster) {
+            video.addEventListener('playing', () => { poster.hidden = true; });
+            if (!video.paused && video.currentTime > 0) poster.hidden = true;
+        }
         const label = () => {
             if (toggle) toggle.textContent = video.paused ? toggle.dataset.labelPlay : toggle.dataset.labelPause;
         };

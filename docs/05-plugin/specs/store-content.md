@@ -37,7 +37,7 @@ Cho Owner thêm nội dung bán hàng ngoài mô tả sản phẩm: thanh thông
 ### 3.3 Banner danh mục
 
 - Nhập ở form danh mục: tiêu đề và nội dung ngắn có định dạng, ảnh nền máy tính, ảnh nền di động (tuỳ chọn, mặc định dùng ảnh máy tính), chữ nút và link nút (link nội bộ hoặc `https`). Hiện trên đầu trang danh mục, trước bộ lọc.
-- Ảnh chọn từ Thư viện ảnh, khai báo sử dụng.
+- Ảnh chọn từ Thư viện ảnh và được ghi nhận sử dụng. Banner dùng partial ảnh responsive của theme. Payload `extensions.vani.store-contents.banner` bổ sung `responsive_image` khi có cặp nguồn hợp lệ. Header Catalog đọc cặp ảnh bìa danh mục hoặc bộ sưu tập từ payload Catalog.
 
 ## 4. Dữ liệu
 

@@ -28,6 +28,7 @@ const props = defineProps<{
         id: number;
         slug: string;
         translations: Record<string, Partial<Texts>>;
+        cover_mobile_media_id: number | null;
         cover: { id: number; url: string | null } | null;
         images: Image[];
         category_id: number | null;
@@ -47,6 +48,7 @@ const images = ref<Image[]>((props.lookbook?.images ?? []).map((image) => ({ ...
 const coverId = ref<number | null>(props.lookbook?.cover?.id ?? null);
 const picking = ref(false);
 const { form, save } = useAdminForm({
+    cover_mobile_media_id: props.lookbook?.cover_mobile_media_id ?? null,
     slug: props.lookbook?.slug ?? '',
     translations: Object.fromEntries(locales.map((locale) => [locale.code, { name: '', description: '', meta_title: '', meta_description: '', ...(props.lookbook?.translations[locale.code] ?? {}) }])) as Record<string, Texts>,
     category_id: props.lookbook?.category_id ?? (null as number | null),
@@ -168,7 +170,9 @@ async function destroy(): Promise<void> {
                 <section class="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
                     <h2 class="text-sm font-medium">{{ t('vani-lookbook::admin.form.cover_image') }}</h2>
                     <MediaField v-model="coverId" :label="t('vani-lookbook::admin.form.cover_image_2')" :disabled="!can.manage" />
-                    <p v-if="!coverId" class="text-xs text-slate-500">{{ t('vani-lookbook::admin.form.not_chosen_use_first_photo') }}</p>
+                    <MediaField v-model="form.cover_mobile_media_id" :label="t('storefront::admin.responsive_images.mobile')" :disabled="!can.manage" />
+                    <p v-if="form.errors.cover_mobile_media_id" class="text-sm text-red-600">{{ form.errors.cover_mobile_media_id }}</p>
+                    <p v-if="!coverId"  class="text-xs text-slate-500">{{ t('vani-lookbook::admin.form.not_chosen_use_first_photo') }}</p>
                 </section>
             </aside>
         </form>

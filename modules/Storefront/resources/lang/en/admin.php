@@ -3,6 +3,10 @@
 // Chuỗi giao diện Vue của Admin (ADR-049) — đọc bằng t('<namespace>::admin.<trang>.<khoá>').
 
 return [
+    'responsive_images' => [
+        'main' => 'Main image',
+        'mobile' => 'Mobile image (optional)',
+    ],
     'builder' => [
         'responsive_preview' => 'Responsive preview',
         'preview_help' => 'Preview the draft home page with the active theme.',

@@ -26,7 +26,7 @@ type ProductOption = { value: string; label: string; list_min?: number | null; l
 const props = defineProps<{
     campaign: null | {
         id: number; template: string; name: string; label: string; badge: string; content: string; badge_style: string; accent_color: string | null;
-        banner_media_id: number | null; show_countdown: boolean; show_stock: boolean; priority: number; customer_group_id: number | null;
+        banner_media_id: number | null; banner_mobile_media_id: number | null; show_countdown: boolean; show_stock: boolean; priority: number; customer_group_id: number | null;
         starts_at: string; ends_at: string; recurrence: WeeklyWindow[] | null; quota_total: number | null; per_customer_total: number | null;
         status: string; state: string; lock_version: number; items: Item[]; warnings: string[];
     };
@@ -46,6 +46,7 @@ const { form, save } = useAdminForm({
     badge_style: props.campaign?.badge_style ?? 'danger',
     accent_color: props.campaign?.accent_color ?? (null as string | null),
     banner_media_id: props.campaign?.banner_media_id ?? (null as number | null),
+    banner_mobile_media_id: props.campaign?.banner_mobile_media_id ?? (null as number | null),
     show_countdown: props.campaign?.show_countdown ?? true,
     show_stock: props.campaign?.show_stock ?? true,
     priority: props.campaign?.priority ?? 40,
@@ -176,7 +177,9 @@ const option = (prefix: string, values: string[]) => values.map((value) => ({ va
                     <label class="flex items-center gap-2 text-sm"><input v-model="form.show_stock" type="checkbox" /> {{ t('vani-pricing-campaign::admin.form.show_stock') }}</label>
                     <div class="sm:col-span-2">
                         <MediaField v-model="form.banner_media_id" :label="t('vani-pricing-campaign::admin.form.banner')" :disabled="!can.manage" />
-                        <p v-if="errors.banner_media_id" class="mt-2 text-sm text-red-600">{{ errors.banner_media_id }}</p>
+                        <MediaField v-model="form.banner_mobile_media_id" :label="t('storefront::admin.responsive_images.mobile')" :disabled="!can.manage" />
+                        <p v-if="errors.banner_mobile_media_id" class="mt-2 text-sm text-red-600">{{ errors.banner_mobile_media_id }}</p>
+                        <p v-if="errors.banner_media_id"  class="mt-2 text-sm text-red-600">{{ errors.banner_media_id }}</p>
                     </div>
                 </section>
 

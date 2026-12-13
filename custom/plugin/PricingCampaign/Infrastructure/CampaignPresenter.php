@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Plugin\PricingCampaign\Infrastructure;
 
 use Illuminate\Support\Carbon;
+use Modules\Catalog\Contracts\ContentImages;
 use Modules\Catalog\Contracts\Data\VariantData;
 use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Catalog\Contracts\VariantDirectory;
@@ -52,6 +53,7 @@ final class CampaignPresenter
         private readonly PriceResolver $prices,
         private readonly MoneyFormatter $money,
         private readonly SharedPageData $shared,
+        private readonly ContentImages $contentImages,
     ) {}
 
     /**
@@ -206,6 +208,9 @@ final class CampaignPresenter
             'content' => str_starts_with(ltrim($content), '<') ? RichText::plain($content) : $content,
             // Nội dung đã chuyển sang HTML (markdown, bỏ HTML thô, chặn link không an toàn) — một nguồn cho Blade và API (G40).
             'content_html' => $content === '' ? null : RichText::renderMarkdown($content),
+            'responsive_image' => $this->contentImages->resolve([[
+                'desktop' => (int) $campaign->banner_media_id, 'mobile' => (int) $campaign->banner_mobile_media_id,
+            ]])[0] ?? null,
             'banner_url' => $campaign->banner_media_id === null ? null : ($this->media->find([$campaign->banner_media_id])[$campaign->banner_media_id] ?? null)?->urlFor(1600),
             'running' => $running,
             'starts_at' => $start === null ? null : StoreClock::iso(Carbon::createFromTimestamp($start)),

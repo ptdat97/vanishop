@@ -4425,6 +4425,9 @@
             }
         },
         "schemas": {
+            "ResponsiveImage": {
+                "$ref": "../schemas/storefront/responsive-image.v1.json"
+            },
             "block.product_grid": {
                 "$ref": "../schemas/storefront/blocks/product_grid.v1.json"
             },

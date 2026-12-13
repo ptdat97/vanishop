@@ -13,6 +13,7 @@ use Modules\Shared\Support\StoreLocale;
  * @property int $id
  * @property string $slug
  * @property array<string, array{name?: string|null, description?: string|null, meta_title?: string|null, meta_description?: string|null}> $translations
+ * @property int|null $cover_mobile_media_id
  * @property int|null $cover_media_id
  * @property int|null $category_id
  * @property int $position
@@ -27,7 +28,7 @@ final class Lookbook extends Model
 
     protected function casts(): array
     {
-        return ['translations' => 'array', 'cover_media_id' => 'integer', 'category_id' => 'integer', 'position' => 'integer', 'active' => 'boolean', 'lock_version' => 'integer'];
+        return ['translations' => 'array', 'cover_media_id' => 'integer', 'cover_mobile_media_id' => 'integer', 'category_id' => 'integer', 'position' => 'integer', 'active' => 'boolean', 'lock_version' => 'integer'];
     }
 
     /**

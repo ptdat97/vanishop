@@ -1,11 +1,15 @@
 {{-- Banner đầu trang danh mục / thương hiệu / bộ sưu tập, trước bộ lọc. Ảnh mobile thiếu → ảnh desktop. --}}
 <section class="relative mb-6 overflow-hidden rounded-[var(--radius-theme)] bg-slate-100" data-vani-store-contents-banner>
     @if ($banner['desktop'])
-        <picture>
-            @if ($banner['mobile'])<source media="(max-width: 767px)" srcset="{{ $banner['mobile'] }}">@endif
-            <source media="(min-width: 1280px)" srcset="{{ $banner['desktop'] }}">
-            <img src="{{ $banner['desktop'] }}" alt="{{ $banner['title'] ?? '' }}" @if (! empty($banner['desktop_srcset'])) srcset="{{ $banner['desktop_srcset'] }}" sizes="(min-width: 96rem) 86rem, (min-width: 80rem) 71rem, 100vw" @endif class="h-48 w-full object-cover md:h-72" fetchpriority="high">
-        </picture>
+        @include('theme::partials.image', [
+            'src' => $banner['desktop'], 'srcset' => $banner['desktop_srcset'],
+            'mobileSource' => $banner['responsive_image']['mobile'] ?? null,
+            'width' => $banner['responsive_image']['desktop']['width'] ?? null,
+            'height' => $banner['responsive_image']['desktop']['height'] ?? null,
+            'alt' => $banner['title'] ?? '', 'loading' => 'eager',
+            'imageSizes' => '(min-width: 96rem) 86rem, (min-width: 80rem) 71rem, 100vw',
+            'class' => 'aspect-4/5 h-auto w-full object-cover md:aspect-video',
+        ])
     @endif
     @if ($banner['title'] || $banner['html'] || $banner['button_url'])
         <div @class(['p-6', 'absolute inset-0 flex flex-col justify-center bg-black/30 text-white' => $banner['desktop']])>

@@ -62,6 +62,9 @@
                         "items": {
                             "type": "integer"
                         }
+                    },
+                    "responsive_image": {
+                        "$ref": "../../../../../docs/api/schemas/storefront/responsive-image.v1.json"
                     }
                 }
             }

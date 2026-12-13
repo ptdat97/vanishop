@@ -6,6 +6,7 @@ namespace Plugin\Lookbook\Infrastructure;
 
 use Illuminate\Support\Str;
 use Modules\Catalog\Contracts\CatalogLookup;
+use Modules\Catalog\Contracts\ContentImages;
 use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Shared\Contracts\PageCacheTags;
@@ -25,6 +26,7 @@ final class LookbookPresenter
         private readonly MediaDirectory $media,
         private readonly CatalogLookup $catalog,
         private readonly MediaUrls $mediaUrls,
+        private readonly ContentImages $contentImages,
     ) {}
 
     /**
@@ -66,6 +68,9 @@ final class LookbookPresenter
             'meta_title' => $lookbook->text('meta_title', $locale) ?? $name,
             'meta_description' => $lookbook->text('meta_description', $locale) ?? ($description === null ? null : Str::limit(strip_tags($description), 160)),
             'cover_url' => $cover?->urlFor(1600),
+            'responsive_image' => $this->contentImages->resolve([[
+                'desktop' => (int) $lookbook->cover_media_id, 'mobile' => (int) $lookbook->cover_mobile_media_id,
+            ]])[0] ?? null,
             'images' => $lookbook->images->filter(fn (mixed $image): bool => isset($media[$image->media_id]))->map(fn (mixed $image): array => [
                 'url' => $media[$image->media_id]->urlFor(800), 'full_url' => $media[$image->media_id]->url,
                 'srcset' => $media[$image->media_id]->srcset() ?: null,

@@ -923,10 +923,6 @@ html:has(.vani-modal[open]) {
     padding: clamp(1.5rem, 5vw, 4.5rem);
 }
 
-.vani-catalog-banner-media {
-    aspect-ratio: 16 / 10;
-}
-
 .vani-product-title {
     font-size: clamp(1.875rem, 4vw, 3rem);
     line-height: 1.12;

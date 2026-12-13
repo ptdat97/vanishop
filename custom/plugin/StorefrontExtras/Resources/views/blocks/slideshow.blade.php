@@ -7,9 +7,14 @@
             @foreach ($slides as $slide)
                 <figure @class(['relative w-full', 'swiper-slide' => $multiple]) aria-roledescription="slide" aria-label="{{ $loop->iteration }} / {{ count($slides) }}">
                     {{-- Slide đầu là ảnh lớn nhất trên trang (LCP): tải ngay, ưu tiên cao; slide sau tải lười. --}}
-                    <img src="{{ $slide['image'] }}" alt="{{ $slide['title'] }}" class="h-[50vh] max-h-[560px] w-full object-cover" decoding="async"
-                         @if (($slide['srcset'] ?? '') !== '') srcset="{{ $slide['srcset'] }}" sizes="(min-width: 1152px) 1152px, 100vw" @endif
-                         @if ($loop->first) fetchpriority="high" @else loading="lazy" @endif>
+                    @include('theme::partials.image', [
+                        'src' => $slide['image'], 'srcset' => $slide['srcset'], 'alt' => $slide['title'],
+                        'mobileSource' => $slide['responsive_image']['mobile'] ?? null,
+                        'width' => $slide['responsive_image']['desktop']['width'] ?? null,
+                        'height' => $slide['responsive_image']['desktop']['height'] ?? null,
+                        'layout' => [1152, 1, 1], 'loading' => $loop->first ? 'eager' : 'lazy',
+                        'class' => 'aspect-4/5 h-auto w-full object-cover md:aspect-video',
+                    ])
                     @if ($slide['title'] !== '' || $slide['text'] !== '')
                         <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-6 text-white">
                             @if ($slide['title'] !== '')<p class="text-2xl font-semibold">{{ $slide['title'] }}</p>@endif

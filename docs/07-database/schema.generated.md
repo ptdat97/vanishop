@@ -25,7 +25,7 @@
 | [`category_translations`](#category_translations) | 8 |
 | [`collection_product`](#collection_product) | 3 |
 | [`collection_translations`](#collection_translations) | 8 |
-| [`collections`](#collections) | 9 |
+| [`collections`](#collections) | 10 |
 | [`customer_addresses`](#customer_addresses) | 13 |
 | [`customer_consent_events`](#customer_consent_events) | 9 |
 | [`customer_consents`](#customer_consents) | 9 |
@@ -480,6 +480,7 @@ Khoá ngoại: collection_id → collections(id) on delete cascade
 | `created_at` | timestamp | có |  |
 | `updated_at` | timestamp | có |  |
 | `rules` | json | có |  |
+| `image_mobile_media_id` | bigint unsigned | có |  |
 
 Index: unique (slug); PK (id)
 

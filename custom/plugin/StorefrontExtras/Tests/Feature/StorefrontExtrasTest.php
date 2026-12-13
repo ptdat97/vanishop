@@ -150,6 +150,12 @@ it('Video hero: video chọn từ Thư viện ảnh (id), di động riêng; ả
     $desktop->forceFill(['poster_media_id' => $photo->id])->save();
     expect(app(VideoHeroBlock::class)->resolve(['video' => $desktop->id], 'vi')['poster'])->toBe($photo->url(ExtrasImageSizes::HERO[2]).'?resized=1');
 
+    $mobilePoster = extrasMedia('poster-doc.jpg');
+    $responsive = app(VideoHeroBlock::class)->resolve(['video' => $desktop->id, 'poster_mobile' => $mobilePoster->id], 'vi');
+    expect($responsive['responsive_image']['desktop']['url'])->toBe($responsive['poster'])
+        ->and($responsive['responsive_image']['mobile']['url'])->toBe($mobilePoster->url(ExtrasImageSizes::HERO[2]).'?resized=1')
+        ->and(view(app(VideoHeroBlock::class)->view(), $responsive)->render())->toContain('data-extras-video-poster', $responsive['responsive_image']['mobile']['url']);
+
     try {
         app(BuilderEngine::class)->save([['type' => 'extras_video_hero', 'config' => ['video' => $photo->id, 'poster' => $desktop->id, 'video_mobile' => 99999999]]]);
         $this->fail('Phải từ chối tệp sai loại hoặc không tồn tại.');
@@ -230,6 +236,32 @@ it('tải ảnh slideshow và banner theo batch; ô không có ảnh Thư viện
     expect($mediaQueries)->toBe(2)
         ->and($slides)->toHaveCount(3)
         ->and($cells)->toHaveCount(2);
+});
+
+it('lưu ảnh mobile theo từng slide và trả cùng nguồn cho HTML và Storefront API', function () {
+    $desktop = extrasMedia('slide-desktop.jpg', width: 1536);
+    $mobile = extrasMedia('slide-mobile.jpg', width: 768);
+    $other = extrasMedia('slide-other.jpg', width: 768);
+    $this->actingAs(T::staff(['admin.access', 'storefront.manage']), 'staff');
+    $url = route('admin.storefront.builder.edit');
+    $block = fn (array $slides): array => ['blocks' => [['type' => 'extras_slideshow', 'config' => ['slides' => $slides]]]];
+
+    $this->put($url, $block([['media_mobile' => $mobile->id]]))->assertSessionHasErrors('blocks.0.config.slides.0.media');
+    $this->put($url, $block([['media' => $desktop->id, 'media_mobile' => 999999]]))->assertSessionHasErrors('blocks.0.config.slides.0.media_mobile');
+    $this->put($url, $block([
+        ['media' => $desktop->id, 'media_mobile' => $mobile->id, 'title' => 'Ảnh theo thiết bị'],
+        ['media' => $other->id],
+    ]))->assertSessionHasNoErrors();
+
+    $this->assertDatabaseHas('mediables', ['media_id' => $mobile->id, 'mediable_type' => 'storefront.builder', 'role' => 'home']);
+    $slides = $this->getJson('/api/storefront/v1/pages/home')->assertOk()->json('data.0.data.slides');
+    expect($slides[0]['responsive_image']['mobile']['url'])->toContain($mobile->checksum)
+        ->and($slides[0]['responsive_image']['desktop']['url'])->toBe($slides[0]['image'])
+        ->and($slides[1]['responsive_image'])->not->toHaveKey('mobile');
+    $this->get('/')->assertSee('media="(max-width: 767px)"', false)->assertSee($slides[0]['responsive_image']['mobile']['url']);
+
+    $this->put($url, $block([['media' => $desktop->id]]))->assertSessionHasNoErrors();
+    $this->assertDatabaseMissing('mediables', ['media_id' => $mobile->id, 'mediable_type' => 'storefront.builder', 'role' => 'home']);
 });
 
 it('khối dùng bản thu nhỏ lớn nhất khi thiếu cỡ yêu cầu và bỏ ảnh không thể thu nhỏ', function () {

@@ -30,6 +30,10 @@ Hợp đồng **OpenAPI 3.1**: Storefront API ở [`docs/api/openapi/storefront-
 - Rate limit: storefront theo IP; admin theo nhân viên; integration theo client. Máy chủ storefront ngoài gửi `X-Vani-Storefront-Key` khi đọc dữ liệu công khai dùng chung. `GET/HEAD` thuộc route cho phép, không kèm token hoặc cookie phiên, dùng hạn mức riêng của khóa (`VANI_RATE_STOREFRONT_TRUSTED`). Khoá thiếu hoặc sai dùng hạn mức IP. Beacon `POST /products/views` chấp nhận `viewer_id` từ phiên cùng nguồn hoặc proxy BFF chuyên dụng. Xem [cấu hình production](../18-operations/production.md#2-biến-môi-trường-production).
 - **Authorization:** Integration dùng scope của client, allowlist và ownership dữ liệu; Admin dùng permission. Staff hiện không có RBAC theo `location` (ADR-028); không coi location scope là capability đã triển khai.
 
+### Ảnh desktop và mobile
+
+Các nội dung cho phép chọn ảnh mobile có thể trả `responsive_image` với nguồn `desktop` và nguồn `mobile` tuỳ chọn. Mỗi nguồn có `url`, `srcset`, `width` và `height`. Client dùng ảnh desktop làm mặc định. Vani Base dùng nguồn mobile dưới 768 px. Các khoá ảnh đã công bố trước đây vẫn dùng được. Định dạng dùng chung nằm trong [schema ảnh responsive](../api/schemas/storefront/responsive-image.v1.json). Menu cung cấp `image_mobile_url` cho ảnh điều hướng mobile.
+
 ### Định dạng lỗi
 
 ```json

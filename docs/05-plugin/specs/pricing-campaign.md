@@ -27,7 +27,7 @@ Một màn hình để chạy mọi loại **chiến dịch giá**: flash sale, 
 
 ## 3. Dữ liệu
 
-- `plg_pricing_campaigns`: id, mẫu (`flash_sale` \| `hot_deal` \| `member` \| `weekend` \| `custom` — chỉ để điền sẵn form), tên nội bộ, nhãn, badge chữ/kiểu, màu nhấn, `banner_media_id`, nội dung, hiện đếm ngược, hiện thanh suất, ưu tiên, nhóm khách (member), bắt đầu/kết thúc, lịch lặp (JSON `WeeklySchedule`), suất cả chiến dịch, giới hạn/khách cả chiến dịch, trạng thái, `price_list_id`, `campaign_id` (Core, không FK), `lock_version`.
+- `plg_pricing_campaigns`: id, mẫu (`flash_sale` \| `hot_deal` \| `member` \| `weekend` \| `custom` — chỉ để điền sẵn form), tên nội bộ, nhãn, badge chữ/kiểu, màu nhấn, `banner_media_id`, `banner_mobile_media_id` (tuỳ chọn), nội dung, hiện đếm ngược, hiện thanh suất, ưu tiên, nhóm khách (member), bắt đầu/kết thúc, lịch lặp (JSON `WeeklySchedule`), suất cả chiến dịch, giới hạn/khách cả chiến dịch, trạng thái, `price_list_id`, `campaign_id` (Core, không FK), `lock_version`.
 - `plg_pricing_campaign_items`: campaign id, `product_id` (Core, không FK), chiến lược, giá trị, suất, giới hạn/khách, thứ tự. Duy nhất (chiến dịch, sản phẩm).
 - Suất đã bán và lượt mua theo khách ở Core (`price_quotas`), không ở plugin.
 
@@ -45,7 +45,7 @@ Một màn hình để chạy mọi loại **chiến dịch giá**: flash sale, 
 
 - **Thẻ sản phẩm** (`StorefrontEnricher` `product_card` + slot `plp.card_badges`): badge của chiến dịch đang thắng giá (theo `ResolvedPrice::$priceListCode`), "Còn N suất" khi bật.
 - **Trang sản phẩm**: đếm ngược tới hết khung hiện tại (lịch lặp: tới hết khung giờ hôm nay), thanh "Đã bán x%", "Mỗi khách tối đa N"; chiến dịch sắp diễn ra → "Bắt đầu sau…" kèm giá dự kiến.
-- **Trang `/uu-dai`** (`storefrontPages`, `/en/deals`): chiến dịch đang chạy và sắp chạy, banner, nội dung, lưới sản phẩm; lọc, sắp xếp (tham số lọc thêm vào `page_cache.query_params`).
+- **Trang `/uu-dai`** (`storefrontPages`, `/en/deals`): chiến dịch đang chạy và sắp chạy, banner có thể chọn ảnh mobile riêng, nội dung, lưới sản phẩm; lọc, sắp xếp (tham số lọc thêm vào `page_cache.query_params`).
 - **Block "Chiến dịch giá"** cho Builder: chọn chiến dịch hoặc "tự động — ưu tiên cao nhất đang chạy", số sản phẩm.
 - Số suất còn lại đọc qua API không cache (JS cập nhật); HTML trong cache trang hết hạn theo mốc đổi giá (`nextChangeAfter` hiểu lịch lặp).
 - Storefront API `x/vani-pricing-campaign/*` + `openapi.json` (ADR-044).

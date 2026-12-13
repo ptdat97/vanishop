@@ -35,10 +35,10 @@ Admin → Nội dung → **Lookbook**: danh sách (ảnh bìa, tên, số ảnh,
 
 | Bảng | Cột chính |
 |---|---|
-| `plg_lookbooks` | `id`, `slug` (unique), `translations` (JSON: `name`, `description`, `meta_title`, `meta_description` theo locale), `cover_media_id`, `category_id` (null), `position`, `active`, `lock_version`, timestamps |
+| `plg_lookbooks` | `id`, `slug` (unique), `translations` (JSON: `name`, `description`, `meta_title`, `meta_description` theo locale), `cover_media_id`, `cover_mobile_media_id` (null), `category_id` (null), `position`, `active`, `lock_version`, timestamps |
 | `plg_lookbook_images` | `lookbook_id`, `media_id`, `alt` (JSON theo locale), `position` |
 
-Ảnh khai báo sử dụng với Thư viện ảnh. `data.owned` hai bảng, `references` danh mục (danh mục bị xoá → bỏ gắn, không lỗi trang).
+Khi có ảnh bìa mobile, trang chi tiết hiện ảnh bìa responsive. Thumbnail và ảnh chia sẻ tiếp tục lấy ảnh chính. Ảnh khai báo sử dụng với Thư viện ảnh. `data.owned` hai bảng, `references` danh mục (danh mục bị xoá → bỏ gắn, không lỗi trang).
 
 ## 5. Cấu hình
 

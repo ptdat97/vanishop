@@ -12,6 +12,8 @@ return [
         'content' => 'Ảnh trong nội dung (:width px)',
     ],
     'repeater' => [
+        'mobile_image' => 'Ảnh mobile (tuỳ chọn)',
+        'main_image_required' => 'Chọn ảnh chính trước ảnh mobile.',
         'slides' => 'Slide',
         'cells' => 'Ô banner',
         'items' => 'Mục cam kết',

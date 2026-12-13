@@ -122,6 +122,9 @@ interface Modules\Catalog\Contracts\CollectionPages
   published(string $slug, string $locale): ?array
   editable(int $id, string $locale): ?array
   sitemapSlugs(int $limit): iterable
+interface Modules\Catalog\Contracts\ContentImages
+  resolve(array $pairs, array $presets = array (
+)): array
 class Modules\Catalog\Contracts\Data\DefaultWeight
   const SETTING = 'catalog.default_weight_gram'
   static grams(Modules\Shared\Contracts\Settings $settings): int

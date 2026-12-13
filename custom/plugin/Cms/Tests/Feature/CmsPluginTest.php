@@ -206,6 +206,30 @@ it('Admin: tạo trang (slug từ tiêu đề có dấu), slug trùng → lỗi,
     Carbon::setTestNow();
 });
 
+it('ảnh bìa mobile của bài viết xuất hiện trên trang chi tiết, trong API và trong danh sách ảnh đang dùng', function () {
+    Storage::fake('public');
+    config(['vanishop.media.cache.path' => storage_path('framework/testing/image-cache-'.bin2hex(random_bytes(4)))]);
+    app()->forgetInstance(ImageCache::class);
+    $staff = StaffUser::factory()->withPermissions(['admin.access', 'cms.view', 'cms.manage', 'media.view', 'media.manage'])->create();
+    $this->actingAs($staff, 'staff');
+    [$cover, $mobile] = $this->postJson('/admin/media/upload', [
+        'images' => [UploadedFile::fake()->image('bia-ngang.jpg', 1600, 900), UploadedFile::fake()->image('bia-doc.jpg', 800, 1000)],
+    ])->assertOk()->json('items');
+
+    $input = ['title' => 'Bìa theo thiết bị', 'body' => 'Nội dung', 'status' => 'published', 'cover_mobile_media_id' => $mobile['id']];
+    $this->post("{$this->admin}/posts", $input)->assertSessionHasErrors('cover_media_id');
+    $this->post("{$this->admin}/posts", [...$input, 'cover_media_id' => $cover['id']])->assertRedirect()->assertSessionHasNoErrors();
+
+    $url = '/api/storefront/v1/x/vani-cms/posts/bia-theo-thiet-bi';
+    $response = Api::assertResponse($this->getJson($url), dirname(__DIR__, 2), '/posts/{slug}', 'GET')->assertOk()
+        ->assertJsonPath('data.responsive_image.mobile.width', 800)
+        ->assertJsonPath('data.responsive_image.mobile.height', 1000);
+    $this->get('/tin-tuc/bia-theo-thiet-bi')->assertOk()
+        ->assertSee('media="(max-width: 767px)"', false)
+        ->assertSee($response->json('data.responsive_image.mobile.url'));
+    $this->postJson('/admin/media/items/delete', ['ids' => [$mobile['id']]])->assertOk()->assertJsonPath('in_use', 1);
+});
+
 it('Admin: bài viết dùng ảnh bìa + ảnh trong bài từ Thư viện ảnh; xem trước Markdown; quyền xem không sửa được; plugin tắt → 404', function () {
     Storage::fake('public');
     config(['vanishop.media.cache.path' => storage_path('framework/testing/image-cache-'.bin2hex(random_bytes(4)))]);

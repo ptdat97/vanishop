@@ -1,10 +1,20 @@
 {{-- Video hero: tự phát luôn tắt tiếng; JS tôn trọng "giảm chuyển động" (dừng + hiện nút phát). --}}
 <section class="relative mb-10 overflow-hidden rounded-[var(--radius-theme)] bg-slate-900 text-white" data-block="extras_video_hero">
     <video class="h-[60vh] max-h-[640px] w-full object-cover" playsinline muted preload="none" data-extras-video
-           @if ($poster !== '') poster="{{ $poster }}" @endif @if ($autoplay) autoplay @endif @if ($loop) loop @endif>
+           @if ($poster !== '' && ! ($responsive_image['mobile'] ?? null)) poster="{{ $poster }}" @endif @if ($autoplay) autoplay @endif @if ($loop) loop @endif>
         @if ($videoMobile)<source src="{{ $videoMobile['src'] }}" media="(max-width: 767px)" type="{{ $videoMobile['type'] }}">@endif
         <source src="{{ $video['src'] }}" type="{{ $video['type'] }}">
     </video>
+    @if ($responsive_image['mobile'] ?? null)
+        <div class="pointer-events-none absolute inset-0" data-extras-video-poster aria-hidden="true">
+            @include('theme::partials.image', [
+                'src' => $poster, 'srcset' => $responsive_image['desktop']['srcset'],
+                'width' => $responsive_image['desktop']['width'], 'height' => $responsive_image['desktop']['height'],
+                'mobileSource' => $responsive_image['mobile'], 'loading' => 'lazy', 'class' => 'h-full w-full object-cover',
+                'layout' => [1152, 1, 1],
+            ])
+        </div>
+    @endif
     <button type="button" class="absolute bottom-4 right-4 rounded-full bg-black/60 px-4 py-2 text-sm" data-extras-video-toggle
             data-label-play="{{ __('vani-storefront-extras::storefront.play_video') }}" data-label-pause="{{ __('vani-storefront-extras::storefront.pause_video') }}">{{ $autoplay ? __('vani-storefront-extras::storefront.pause_video') : __('vani-storefront-extras::storefront.play_video') }}</button>
     @if ($title !== '' || $text !== '' || ($ctaLabel !== '' && $ctaUrl !== ''))

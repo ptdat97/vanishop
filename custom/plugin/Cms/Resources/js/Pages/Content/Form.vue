@@ -7,6 +7,7 @@ import DateInput from '@admin/Components/DateInput.vue';
 import Combobox from '@admin/Components/Combobox.vue';
 import FormField from '@admin/Components/FormField.vue';
 import RichTextField from '@admin/Components/RichTextField.vue';
+import MediaField from '@admin/Components/Media/MediaField.vue';
 import MediaPicker from '@admin/Components/Media/MediaPicker.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Select from '@admin/Components/Select.vue';
@@ -31,6 +32,7 @@ type Item = {
     published_at: string | null;
     excerpt: string | null;
     cover_media_id: number | null;
+    cover_mobile_media_id: number | null;
     cover_url: string | null;
     category_id: number | null;
     products: Array<{ id: number; name: string; visible: boolean }>;
@@ -68,6 +70,7 @@ const { form, save } = useAdminForm({
     published_at: props.item?.published_at ?? '',
     excerpt: props.item?.excerpt ?? '',
     cover_media_id: props.item?.cover_media_id ?? (null as number | null),
+    cover_mobile_media_id: props.item?.cover_mobile_media_id ?? (null as number | null),
     remove_cover: false,
     category_id: props.item?.category_id ?? (null as number | null),
     product_ids: (props.item?.products ?? []).map((product) => product.id),
@@ -160,6 +163,7 @@ function setCover([item]: MediaItem[]): void {
 
 function removeCover(): void {
     form.cover_media_id = null;
+    form.cover_mobile_media_id = null;
     form.remove_cover = true;
     coverUrl.value = null;
 }
@@ -258,7 +262,9 @@ function removeCover(): void {
                     <button type="button" :class="secondaryButton" @click="picking = true">{{ coverUrl ? t('vani-cms::admin.content_form.change_image') : t('vani-cms::admin.content_form.choose_image') }}</button>
                     <button v-if="coverUrl" type="button" :class="secondaryButton" @click="removeCover">{{ t('vani-cms::admin.content_form.remove') }}</button>
                 </div>
-                <p v-if="form.errors.cover_media_id" class="text-sm text-red-600">
+                <MediaField v-model="form.cover_mobile_media_id" :label="t('storefront::admin.responsive_images.mobile')" :disabled="!can.manage" />
+                <p v-if="form.errors.cover_mobile_media_id" class="text-sm text-red-600">{{ form.errors.cover_mobile_media_id }}</p>
+                <p v-if="form.errors.cover_media_id"  class="text-sm text-red-600">
                     {{ form.errors.cover_media_id }}
                 </p>
             </section>

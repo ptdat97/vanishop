@@ -38,6 +38,9 @@
             "items": {
                 "$ref": "menu-item.v1.json"
             }
+        },
+        "image_mobile_url": {
+            "type": "string"
         }
     }
 }

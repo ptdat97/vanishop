@@ -1,6 +1,8 @@
 <?php
 
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Modules\Catalog\Application\Media\MediaLibrary;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as Catalog;
 use Modules\Shared\Contracts\Settings;
 use Modules\Storefront\Application\Builder\BuilderEngine;
@@ -44,3 +46,29 @@ it('sửa repeater, xem trước trên viewport desktop và nhập bố cục v�
 
     expect(app(BuilderEngine::class)->blocks()[0]['type'])->toBe('extras_features');
 });
+
+it('slideshow chọn một nguồn ảnh theo viewport khi tải trang', function (int $width, string $source) {
+    [$desktop, $mobile] = Catalog::seed(function (): array {
+        app()->register(StorefrontExtrasServiceProvider::class);
+        $desktop = app(MediaLibrary::class)->store(UploadedFile::fake()->image('slide-desktop.jpg', 1536, 850));
+        $mobile = app(MediaLibrary::class)->store(UploadedFile::fake()->image('slide-mobile.jpg', 768, 1000));
+        app(BuilderEngine::class)->save([['type' => 'extras_slideshow', 'config' => ['slides' => [
+            ['media' => $desktop->id, 'media_mobile' => $mobile->id],
+        ]]]]);
+
+        return [$desktop->checksum, $mobile->checksum];
+    });
+
+    $expected = $source === 'mobile' ? $mobile : $desktop;
+    $unused = $source === 'mobile' ? $desktop : $mobile;
+    $page = visit('/robots.txt')->resize($width, 850)->navigate('/?picture-test='.$width);
+    $page->assertScript(<<<JS
+        (() => {
+            const img = document.querySelector('[data-extras-slideshow] picture img');
+            return img !== null && img.complete && img.naturalWidth > 0 && img.currentSrc.includes('{$expected}');
+        })()
+        JS, true)
+        ->assertNoJavaScriptErrors();
+
+    $page->assertScript("performance.getEntriesByType('resource').some(entry => entry.name.includes('{$unused}'))", false);
+})->with(['mobile' => [390, 'mobile'], 'trước breakpoint' => [767, 'mobile'], 'desktop' => [768, 'desktop'], 'desktop rộng' => [1440, 'desktop']]);

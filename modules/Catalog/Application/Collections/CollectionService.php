@@ -26,7 +26,7 @@ final class CollectionService
     public const string MEDIA_OWNER = 'collection';
 
     /**
-     * @param  array{slug: string, status: string, position: int, rules?: array{category_ids?: list<int>, brand_ids?: list<int>}|null, image_media_id?: int|null, translations: array<string, array{name: string, description?: string|null, meta_title?: string|null, meta_description?: string|null}>}  $data
+     * @param  array{slug: string, status: string, position: int, rules?: array{category_ids?: list<int>, brand_ids?: list<int>}|null, image_media_id?: int|null, image_mobile_media_id?: int|null, translations: array<string, array{name: string, description?: string|null, meta_title?: string|null, meta_description?: string|null}>}  $data
      * @param  list<string>  $productCodes  thứ tự hiển thị
      * @param  int|null  $expectedLockVersion  phiên bản form đã mở (sửa); khác phiên bản hiện tại → StaleRecord
      */
@@ -56,6 +56,9 @@ final class CollectionService
             if (array_key_exists('image_media_id', $data)) {
                 $collection->image_media_id = $data['image_media_id'];
             }
+            if (array_key_exists('image_mobile_media_id', $data) || $collection->image_media_id === null) {
+                $collection->image_mobile_media_id = $data['image_mobile_media_id'] ?? null;
+            }
             $collection->save();
             $translations = $data['translations'];
             foreach ($translations as &$fields) {
@@ -67,9 +70,9 @@ final class CollectionService
             $collection->syncTranslations($translations);
             $ids = $collection->translations()->pluck('description')->flatMap(fn (?string $description): array => RichText::mediaIds($description ?? ''))->unique()->values()->all();
             $this->media->syncUsages(self::MEDIA_OWNER, $collection->id, 'rich-text', $ids);
-            if (array_key_exists('image_media_id', $data)) {
-                $this->media->syncUsages(self::MEDIA_OWNER, $collection->id, 'image', $collection->image_media_id === null ? [] : [$collection->image_media_id]);
-            }
+            $this->media->syncUsages(self::MEDIA_OWNER, $collection->id, 'image', array_values(array_filter([
+                $collection->image_media_id, $collection->image_mobile_media_id,
+            ])));
 
             if ($rules === null) {
                 $before = $collection->products()->pluck('products.id')->map('intval')->all();

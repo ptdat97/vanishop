@@ -31,6 +31,9 @@
         "linkUrl": {
             "type": "string",
             "description": "Chỉ đường dẫn nội bộ (`/…`) hoặc http(s); giá trị khác thành chuỗi rỗng."
+        },
+        "responsive_image": {
+            "$ref": "../../../../../docs/api/schemas/storefront/responsive-image.v1.json"
         }
     }
 }

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * @property string|null $excerpt
+ * @property int|null $cover_mobile_media_id
  * @property int|null $cover_media_id ảnh bìa từ Thư viện ảnh
  * @property int|null $category_id chuyên mục (1.4.0)
  * @property list<int>|null $product_ids mẫu sản phẩm gắn cuối bài (1.4.0, tối đa MAX_PRODUCTS)
@@ -20,7 +21,7 @@ final class Post extends Content
 
     protected function casts(): array
     {
-        return [...parent::casts(), 'cover_media_id' => 'integer', 'category_id' => 'integer', 'product_ids' => 'array'];
+        return [...parent::casts(), 'cover_media_id' => 'integer', 'cover_mobile_media_id' => 'integer', 'category_id' => 'integer', 'product_ids' => 'array'];
     }
 
     /**

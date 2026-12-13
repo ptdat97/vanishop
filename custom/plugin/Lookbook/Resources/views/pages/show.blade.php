@@ -18,6 +18,15 @@
         <div class="vani-prose mb-8 max-w-3xl">{!! $lookbook['description_html'] !!}</div>
     @endif
 
+    @if ($lookbook['responsive_image']['mobile'] ?? null)
+        @include('theme::partials.image', [
+            'src' => $lookbook['responsive_image']['desktop']['url'], 'srcset' => $lookbook['responsive_image']['desktop']['srcset'],
+            'mobileSource' => $lookbook['responsive_image']['mobile'],
+            'width' => $lookbook['responsive_image']['desktop']['width'], 'height' => $lookbook['responsive_image']['desktop']['height'],
+            'layout' => [1152, 1, 1], 'loading' => 'eager', 'class' => 'mb-8 max-h-[36rem] w-full object-cover',
+        ])
+    @endif
+
     {{-- Thư viện ảnh: bấm mở ảnh gốc (không cần JS). Ảnh qua partial ảnh của theme (lưới 3 cột trong khung 1152px → `sizes`). --}}
     <div class="columns-1 gap-4 sm:columns-2 lg:columns-3" data-lookbook-gallery>
         @foreach ($lookbook['images'] as $image)

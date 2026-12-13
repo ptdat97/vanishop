@@ -18,6 +18,7 @@ use Modules\Shared\Support\StoreLocale;
  * @property string $slug
  * @property string $status
  * @property int $position
+ * @property int|null $image_mobile_media_id
  * @property int|null $image_media_id
  * @property int $lock_version
  * @property array{category_ids?: list<int>, brand_ids?: list<int>}|null $rules
@@ -29,7 +30,7 @@ final class ProductCollection extends Model
 
     protected $table = 'collections';
 
-    protected $fillable = ['slug', 'status', 'position', 'image_media_id', 'rules'];
+    protected $fillable = ['slug', 'status', 'position', 'image_media_id', 'image_mobile_media_id', 'rules'];
 
     protected function casts(): array
     {

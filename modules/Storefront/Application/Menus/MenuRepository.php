@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Modules\Storefront\Application\Menus;
 
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\StoreClock;
 use Modules\Storefront\Application\Theme\Themes;
@@ -37,6 +39,7 @@ final class MenuRepository
         private readonly Settings $settings,
         private readonly Themes $themes,
         private readonly LinkResolver $links,
+        private readonly MediaDirectory $media,
     ) {}
 
     /**
@@ -126,7 +129,26 @@ final class MenuRepository
     private function write(string $location, array $changes): void
     {
         $stored = $this->settings->get('core', self::SETTING.$location);
-        $this->settings->set('core', self::SETTING.$location, [...(is_array($stored) ? $stored : []), ...$changes]);
+        $state = [...(is_array($stored) ? $stored : []), ...$changes];
+        $ids = [];
+        $collect = function (array $items) use (&$collect, &$ids): void {
+            foreach ($items as $item) {
+                if (isset($item['image_mobile_media_id'])) {
+                    $ids[] = (int) $item['image_media_id'];
+                    $ids[] = (int) $item['image_mobile_media_id'];
+                }
+                $collect($item['children'] ?? []);
+            }
+        };
+        $collect($state['draft'] ?? []);
+        $collect($state['published'] ?? []);
+        foreach ($state['versions'] ?? [] as $version) {
+            $collect($version['items'] ?? []);
+        }
+        DB::transaction(function () use ($location, $state, $ids): void {
+            $this->settings->set('core', self::SETTING.$location, $state);
+            $this->media->syncUsages('storefront.menu', 1, $location, array_values(array_unique($ids)));
+        });
     }
 
     /**
@@ -176,12 +198,26 @@ final class MenuRepository
             }
 
             $media = $item['image_media_id'] ?? null;
+            $mobile = $item['image_mobile_media_id'] ?? null;
+            if ($mobile !== null && $level <= $imageDepth) {
+                if (! is_numeric($media) || (int) $media <= 0) {
+                    throw ValidationException::withMessages(["{$key}.image_media_id" => __('validation.required', ['attribute' => __('storefront::admin.responsive_images.main')])]);
+                }
+                $resolved = $this->media->find(is_numeric($mobile) ? [(int) $media, (int) $mobile] : [(int) $media]);
+                if (! str_starts_with($resolved[(int) $media]->mimeType ?? '', 'image/')) {
+                    throw ValidationException::withMessages(["{$key}.image_media_id" => __('storefront::texts.page_blocks.choose_image')]);
+                }
+                if (! is_numeric($mobile) || ! str_starts_with($resolved[(int) $mobile]->mimeType ?? '', 'image/')) {
+                    throw ValidationException::withMessages(["{$key}.image_mobile_media_id" => __('storefront::texts.page_blocks.choose_image')]);
+                }
+            }
             $clean[] = [
                 'id' => preg_match('/^[a-z0-9]{1,24}$/', (string) ($item['id'] ?? '')) === 1 ? (string) $item['id'] : bin2hex(random_bytes(6)),
                 'link' => $link?->toArray(),
                 'label' => $label,
                 'badge' => $badge === '' ? null : $badge,
                 'image_media_id' => $level <= $imageDepth && is_numeric($media) && (int) $media > 0 ? (int) $media : null,
+                ...($level <= $imageDepth && $mobile !== null ? ['image_mobile_media_id' => (int) $mobile] : []),
                 'enabled' => (bool) ($item['enabled'] ?? true),
                 'visible_from' => $from,
                 'visible_to' => $to,

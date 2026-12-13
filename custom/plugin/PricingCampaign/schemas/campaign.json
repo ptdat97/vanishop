@@ -95,6 +95,9 @@
             "items": {
                 "$ref": "../../../../docs/api/schemas/storefront/product-card.v1.json"
             }
+        },
+        "responsive_image": {
+            "$ref": "../../../../docs/api/schemas/storefront/responsive-image.v1.json"
         }
     }
 }

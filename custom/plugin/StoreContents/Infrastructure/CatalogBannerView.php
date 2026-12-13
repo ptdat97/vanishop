@@ -51,6 +51,7 @@ final class CatalogBannerView
             'introHtml' => $page['description_html'] ?? null,
             'bannerImage' => $page['image_url'] ?? null,
             'bannerImageSrcset' => $page['image_srcset'] ?? null,
+            'responsiveImage' => $page['responsive_image'] ?? null,
             'actionUrl' => '#listing-products',
             'actionLabel' => __('vani-store-contents::storefront.browse_products'),
         ]);
@@ -70,6 +71,7 @@ final class CatalogBannerView
             'introHtml' => null,
             'bannerImage' => null,
             'bannerImageSrcset' => null,
+            'responsiveImage' => null,
             ...$data,
         ]);
     }

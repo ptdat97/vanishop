@@ -63,6 +63,7 @@ final class PricingCampaigns
             $campaign->fill([
                 'template' => $data['template'], 'name' => $data['name'], 'translations' => $translations, 'badge_style' => $data['badge_style'],
                 'accent_color' => $data['accent_color'] ?? null, 'banner_media_id' => $data['banner_media_id'] ?? null,
+                'banner_mobile_media_id' => $data['banner_mobile_media_id'] ?? null,
                 'show_countdown' => (bool) $data['show_countdown'], 'show_stock' => (bool) $data['show_stock'], 'priority' => (int) $data['priority'],
                 'customer_group_id' => $data['customer_group_id'] ?? null, 'starts_at' => $data['starts_at'], 'ends_at' => $data['ends_at'],
                 'recurrence' => WeeklySchedule::fromArray($data['recurrence'] ?? null)?->toArray(),
@@ -79,7 +80,7 @@ final class PricingCampaigns
             $this->sync($campaign);
             $inlineIds = collect($translations)->flatMap(fn (array $fields): array => RichText::mediaIds((string) ($fields['content'] ?? '')))->unique()->values()->all();
             $this->media->syncUsages(self::MEDIA_OWNER, $campaign->id, 'rich-text', $inlineIds);
-            $this->media->syncUsages(self::MEDIA_OWNER, $campaign->id, 'banner', $campaign->banner_media_id === null ? [] : [$campaign->banner_media_id]);
+            $this->media->syncUsages(self::MEDIA_OWNER, $campaign->id, 'banner', array_values(array_filter([$campaign->banner_media_id, $campaign->banner_mobile_media_id])));
 
             return $campaign;
         });

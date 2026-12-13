@@ -75,6 +75,7 @@ final class CategoryController
                 'lock_version' => $category->lock_version,
                 'translations' => $category->translationsByLocale(),
                 'image_media_id' => $image?->media_id,
+                'image_mobile_media_id' => $category->media->firstWhere('role', 'image-mobile')?->media_id,
             ],
             'parents' => $this->parentOptions($tree->tree(), exclude: $category->id),
             'extensionSections' => $screen->formSections('category', $category->id),

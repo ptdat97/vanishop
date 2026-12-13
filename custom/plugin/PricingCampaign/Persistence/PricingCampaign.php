@@ -18,6 +18,7 @@ use Modules\Shared\Support\StoreLocale;
  * @property array<string, array{label?: string, badge?: string, content?: string}> $translations
  * @property string $badge_style
  * @property string|null $accent_color
+ * @property int|null $banner_mobile_media_id
  * @property int|null $banner_media_id
  * @property bool $show_countdown
  * @property bool $show_stock
@@ -43,13 +44,13 @@ final class PricingCampaign extends Model
 
     protected $table = 'plg_pricing_campaigns';
 
-    protected $fillable = ['template', 'name', 'translations', 'badge_style', 'accent_color', 'banner_media_id', 'show_countdown', 'show_stock', 'priority',
+    protected $fillable = ['template', 'name', 'translations', 'badge_style', 'accent_color', 'banner_media_id', 'banner_mobile_media_id', 'show_countdown', 'show_stock', 'priority',
         'customer_group_id', 'starts_at', 'ends_at', 'recurrence', 'quota_total', 'per_customer_total', 'status', 'price_list_id', 'campaign_id', 'lock_version'];
 
     protected function casts(): array
     {
         return [
-            'translations' => 'array', 'banner_media_id' => 'integer', 'show_countdown' => 'boolean', 'show_stock' => 'boolean', 'priority' => 'integer',
+            'translations' => 'array', 'banner_media_id' => 'integer', 'banner_mobile_media_id' => 'integer', 'show_countdown' => 'boolean', 'show_stock' => 'boolean', 'priority' => 'integer',
             'customer_group_id' => 'integer', 'starts_at' => 'datetime', 'ends_at' => 'datetime', 'recurrence' => 'array', 'quota_total' => 'integer',
             'per_customer_total' => 'integer', 'price_list_id' => 'integer', 'campaign_id' => 'integer', 'lock_version' => 'integer',
         ];

@@ -86,6 +86,7 @@ Brand là nhóm sản phẩm theo thương hiệu, **không** là phạm vi dữ
 
 - **Category**: **một cây** cho cả cửa hàng (dùng `parent_id` + đường dẫn materialized `path`), chứa sản phẩm của mọi brand. Duyệt theo brand dùng trang brand + bộ lọc, không dùng cây riêng.
 - **Collection**: tập hợp thủ công hoặc tự động. Tự động hiện chỉ hỗ trợ danh sách `category_ids` và `brand_ids`: khớp bất kỳ category được chọn và bất kỳ brand được chọn; nếu có cả hai nhóm thì sản phẩm phải khớp cả hai. Chỉ sản phẩm `active` được đưa vào; khi thay rule hoặc thông tin sản phẩm liên quan, Catalog cập nhật membership `collection_product` và read model. Không hỗ trợ điều kiện tag, mùa, tồn kho hay biểu thức tuỳ ý. Dùng cho landing page và campaign.
+- **Ảnh bìa**: danh mục và bộ sưu tập có thể chọn thêm ảnh mobile trong form Admin. Storefront API kèm `responsive_image` khi cặp ảnh phân giải được. Header StoreContents dùng cặp này khi hiển thị ảnh bìa.
 - **Merchandising**: ghim vị trí sản phẩm, sắp xếp theo doanh số/tồn/mới; ẩn sản phẩm hết size chủ lực.
 - **Taxonomy Google/Meta**: ánh xạ category → `google_product_category` để xuất feed quảng cáo.
 
