@@ -5,8 +5,8 @@ use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Extension\Application\Settings\SettingsAdmin;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Notification\Application\Mail\MailSettings;
-use Modules\Tenancy\Contracts\Data\SettingDefinition;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Data\SettingDefinition;
+use Modules\Shared\Contracts\Settings;
 
 /*
 | Quyền Admin → Cài đặt: `settings.manage` = toàn bộ; `settings.<nhóm>` chỉ nhóm đó; `settings.plugin.<id>` chỉ plugin

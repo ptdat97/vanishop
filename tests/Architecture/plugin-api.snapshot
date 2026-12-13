@@ -1164,6 +1164,32 @@ class Modules\Shared\Contracts\Data\Alert
   const RESOLVED = 'resolved'
   __construct(string $key, string $severity, string $state, string $title, string $detail, DateTimeImmutable $since)
   subject(): string
+class Modules\Shared\Contracts\Data\SettingDefinition
+  const TYPES = array (
+  0 => 'string',
+  1 => 'secret',
+  2 => 'text',
+  3 => 'rich_text',
+  4 => 'int',
+  5 => 'bool',
+  6 => 'select',
+  7 => 'media',
+)
+  __construct(string $namespace, string $key, string $label, string $type = 'string', mixed $default = NULL, array $options = array (
+), ?string $help = NULL, ?string $optionsFromTag = NULL, array $rules = array (
+), ?Modules\Shared\Contracts\Data\SettingGroup $group = NULL)
+enum Modules\Shared\Contracts\Data\SettingGroup
+  const Store = \Modules\Shared\Contracts\Data\SettingGroup::Store
+  const Appearance = \Modules\Shared\Contracts\Data\SettingGroup::Appearance
+  const Seo = \Modules\Shared\Contracts\Data\SettingGroup::Seo
+  const Sales = \Modules\Shared\Contracts\Data\SettingGroup::Sales
+  const Inventory = \Modules\Shared\Contracts\Data\SettingGroup::Inventory
+  const Orders = \Modules\Shared\Contracts\Data\SettingGroup::Orders
+  const Mail = \Modules\Shared\Contracts\Data\SettingGroup::Mail
+  const Other = \Modules\Shared\Contracts\Data\SettingGroup::Other
+  static cases(): array
+  static from(string|int $value): static
+  static tryFrom(string|int $value): ?static
 interface Modules\Shared\Contracts\InTransactionEvent
 interface Modules\Shared\Contracts\PageCacheInvalidator [experimental]
   invalidate(string ...$tags): void
@@ -1192,6 +1218,13 @@ class Modules\Shared\Contracts\RichText
   static description(?string $value): array
   static plain(string $value): string
   static mediaIds(string $value): array
+interface Modules\Shared\Contracts\Settings
+  get(string $namespace, string $key, mixed $default = NULL): mixed
+  set(string $namespace, string $key, mixed $value): void
+  forget(string $namespace, string $key): void
+  explicit(string $namespace): array
+  define(Modules\Shared\Contracts\Data\SettingDefinition $definition): void
+  definitions(?string $namespace = NULL): array
 class Modules\Shared\Events\PageCacheTagsInvalidated [experimental]
   __construct(array $tags)
   everything(): bool
@@ -1303,39 +1336,6 @@ interface Modules\Storefront\Contracts\StorefrontEnricher
 )
   resource(): string
   enrich(array $items, string $locale): array
-class Modules\Tenancy\Contracts\Data\SettingDefinition
-  const TYPES = array (
-  0 => 'string',
-  1 => 'secret',
-  2 => 'text',
-  3 => 'rich_text',
-  4 => 'int',
-  5 => 'bool',
-  6 => 'select',
-  7 => 'media',
-)
-  __construct(string $namespace, string $key, string $label, string $type = 'string', mixed $default = NULL, array $options = array (
-), ?string $help = NULL, ?string $optionsFromTag = NULL, array $rules = array (
-), ?Modules\Tenancy\Contracts\Data\SettingGroup $group = NULL)
-enum Modules\Tenancy\Contracts\Data\SettingGroup
-  const Store = \Modules\Tenancy\Contracts\Data\SettingGroup::Store
-  const Appearance = \Modules\Tenancy\Contracts\Data\SettingGroup::Appearance
-  const Seo = \Modules\Tenancy\Contracts\Data\SettingGroup::Seo
-  const Sales = \Modules\Tenancy\Contracts\Data\SettingGroup::Sales
-  const Inventory = \Modules\Tenancy\Contracts\Data\SettingGroup::Inventory
-  const Orders = \Modules\Tenancy\Contracts\Data\SettingGroup::Orders
-  const Mail = \Modules\Tenancy\Contracts\Data\SettingGroup::Mail
-  const Other = \Modules\Tenancy\Contracts\Data\SettingGroup::Other
-  static cases(): array
-  static from(string|int $value): static
-  static tryFrom(string|int $value): ?static
-interface Modules\Tenancy\Contracts\Settings
-  get(string $namespace, string $key, mixed $default = NULL): mixed
-  set(string $namespace, string $key, mixed $value): void
-  forget(string $namespace, string $key): void
-  explicit(string $namespace): array
-  define(Modules\Tenancy\Contracts\Data\SettingDefinition $definition): void
-  definitions(?string $namespace = NULL): array
 function vani_phone(?string $phone): string
 function vani_route(string $name, mixed $parameters = array (
 ), ?string $locale = NULL, bool $absolute = true): string

@@ -6,8 +6,8 @@ use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Fulfillment\Persistence\Models\Shipment;
 use Modules\Ordering\Persistence\Models\Order;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\SimpleXlsx;
-use Modules\Tenancy\Contracts\Settings;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 

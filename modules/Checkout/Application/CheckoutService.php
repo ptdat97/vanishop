@@ -52,11 +52,11 @@ use Modules\Shared\Application\IdempotencyStore;
 use Modules\Shared\Context\ActorType;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Contracts\Metrics;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Contracts\ShippingAddresses;
 use Modules\Shared\Domain\BusinessRuleViolation;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\Phones;
-use Modules\Tenancy\Contracts\Settings;
 use Throwable;
 
 /**

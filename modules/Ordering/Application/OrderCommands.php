@@ -26,9 +26,9 @@ use Modules\Ordering\Persistence\Models\OrderFee;
 use Modules\Ordering\Persistence\Models\OrderLine;
 use Modules\Promotion\Contracts\PromotionEngine;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Contracts\ShippingAddresses;
 use Modules\Shared\Domain\Money\Money;
-use Modules\Tenancy\Contracts\Settings;
 
 /**
  * Thao tác trên đơn ngoài luồng đặt hàng: xác nhận, huỷ, đổi địa chỉ, ghi chú. Mọi thao tác ghi order_events.

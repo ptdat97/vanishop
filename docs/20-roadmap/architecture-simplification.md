@@ -134,7 +134,7 @@ Mỗi đợt: không đổi hành vi, toàn bộ test xanh, commit riêng, hoàn
 | B — Tài liệu | [§5.4](#54-tài-liệu) | Nhỏ–vừa | Thấp | Chờ quyết |
 | C — Hook chưa dùng | Gỡ 15 hook ([ADR-055 §4](../19-adr/ADR-055-laravel-first-simplification.md)); `vani.order.after_create` thành Event, bỏ loại `action` hook | Vừa | Thấp — chỉ Loyalty dùng `after_create` | Xong: còn 85 hook (63 slot, 13 filter, 9 validate) |
 | D — Interface một cài đặt | Theo từng module, đổi interface nội bộ (không `#[PluginApi]`) thành class cụ thể; sửa arch test R7 cho phép gọi class công khai | Lớn, chia theo module | Vừa — nhiều file, nhưng máy móc | Chờ quyết |
-| E — Gộp Tenancy vào Shared | Đổi namespace, binding, docs | Vừa | Thấp | Đã duyệt |
+| E — Gộp Tenancy vào Shared | Đổi namespace, binding, docs | Vừa | Thấp | Xong: 17 module; `ModuleBoundaryTest` C1 chặn module thương mại dùng `Shared\Persistence\Models` |
 
 Thứ tự đề xuất: A → B → C → E → D (D làm dần khi chạm module).
 

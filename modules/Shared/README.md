@@ -4,18 +4,21 @@
 
 ## Trách nhiệm
 
-Kiểu tiền, ngữ cảnh request/actor, idempotency, số thứ tự, tiện ích giờ/ngôn ngữ/tiền của cửa hàng; điểm mở rộng trung lập thị trường (số điện thoại, địa giới, kênh cảnh báo).
+Kiểu tiền, ngữ cảnh request/actor, idempotency, số thứ tự, tiện ích giờ/ngôn ngữ/tiền của cửa hàng; cấu hình theo namespace (core + plugin), pháp nhân và múi giờ của cửa hàng (gộp từ module Tenancy, [ADR-055](../../docs/19-adr/ADR-055-laravel-first-simplification.md)); điểm mở rộng trung lập thị trường (số điện thoại, địa giới, kênh cảnh báo).
 
 ## Bất biến
 
 - Tiền là số nguyên minor unit + tiền tệ (`Money`), không float (R16).
 - Mỗi lệnh có idempotency key chỉ chạy một lần (`IdempotencyStore`).
 - Không biết khái niệm thương mại nào (R29).
+- Một cửa hàng, một người bán ([ADR-028](../../docs/19-adr/ADR-028-single-store-brand-as-catalog.md)). Cấu hình đọc qua `Settings`; giá trị mặc định ở `config/vanishop.php`. Module khác không dùng Model `SettingRecord`, `LegalEntity` (`ModuleBoundaryTest` C1).
 
 ## Bảng sở hữu
 
 - `idempotency_keys`
+- `legal_entities`
 - `number_sequences`
+- `settings`
 
 ## Contract công bố
 
@@ -23,17 +26,20 @@ Kiểu tiền, ngữ cảnh request/actor, idempotency, số thứ tự, tiện 
 |---|---|---|
 | `AddressDirectory` | interface | tag `vani.address.directories`, plugin |
 | `AlertChannel` | interface | tag `vani.alert-channels`, plugin |
+| `InTransactionEvent` | interface | plugin |
+| `LegalEntityDirectory` | interface | giữa module |
 | `Metrics` | interface | giữa module |
 | `PageCacheInvalidator` | interface | plugin (experimental) |
 | `PageCacheTags` | interface | plugin (experimental) |
 | `PhoneNumberPolicy` | interface | tag `vani.phone.policies`, plugin |
 | `PluginApi` | class | giữa module |
 | `RichText` | class | plugin |
+| `Settings` | interface | plugin |
 | `ShippingAddresses` | interface | giữa module |
 
 ## Event
 
-`PageCacheTagsInvalidated`
+`PageCacheTagsInvalidated`, `SettingChanged`
 
 ---
 

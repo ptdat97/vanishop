@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\Tenancy\Tests\Feature\Fixtures;
+namespace Modules\Shared\Tests\Feature\Fixtures;
 
 use Modules\Checkout\Contracts\Data\TotalsContext;
 use Modules\Checkout\Contracts\TaxCalculator;

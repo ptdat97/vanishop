@@ -6,7 +6,7 @@ namespace Plugin\ZaloZns\Infrastructure;
 
 use Modules\Extension\Contracts\Data\HealthStatus;
 use Modules\Extension\Contracts\PluginHealthCheck;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 use Plugin\ZaloZns\ZaloZnsServiceProvider;
 
 /**

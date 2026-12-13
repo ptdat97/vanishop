@@ -6,7 +6,7 @@ namespace Plugin\TaxVnVat\Infrastructure;
 
 use Modules\Checkout\Contracts\Data\TotalsContext;
 use Modules\Checkout\Contracts\TaxCalculator;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 use Plugin\TaxVnVat\TaxVnVatServiceProvider;
 
 /**

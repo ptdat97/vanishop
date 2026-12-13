@@ -7,7 +7,7 @@ namespace Modules\Checkout\Application\Tax;
 use Modules\Checkout\Contracts\Data\TotalsContext;
 use Modules\Checkout\Contracts\TaxCalculator;
 use Modules\Extension\Contracts\Extensions;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 use RuntimeException;
 
 /**

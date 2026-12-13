@@ -3,7 +3,7 @@
 use Modules\Catalog\Application\Products\ProductOptions;
 use Modules\Catalog\Contracts\CatalogReader;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 /*
 | Khối lượng mặc định (Admin → Cài đặt → Kho & giao hàng): SKU chưa nhập khối lượng dùng giá trị mặc định khi bán — phí giao

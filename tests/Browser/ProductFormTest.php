@@ -11,7 +11,7 @@ use Modules\Catalog\Persistence\Models\Product;
 use Modules\Catalog\Persistence\Models\Variant;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 /*
 | Form sản phẩm trên trình duyệt thật. Hồi quy 2026-11-13: trang "Thêm sản phẩm" treo — template truyền

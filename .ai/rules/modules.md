@@ -6,7 +6,7 @@ paths:
 # Core modules
 
 ## Ranh giới
-Chỉ dùng `Contracts/` và `Events/` của module khác, và chỉ của module đứng trước trong `config/modules.php` (Events thì từ mọi module). Vòng 0 (Shared, Tenancy, Identity, Extension) không tham chiếu module thương mại. Không tham chiếu `Plugin\`. Chi tiết: `.ai/architecture/boundaries.md`.
+Chỉ dùng `Contracts/` và `Events/` của module khác, và chỉ của module đứng trước trong `config/modules.php` (Events thì từ mọi module). Vòng 0 (Shared, Identity, Extension) không tham chiếu module thương mại. Không tham chiếu `Plugin\`. Chi tiết: `.ai/architecture/boundaries.md`.
 
 ## Đặt code đúng tầng
 `Domain/` không dùng Eloquent, Facade, HTTP. Use case ghi ở `Application/*Service.php` hoặc class use case riêng; query cho Admin ở `Application/AdminQueries.php`. Controller không `::query()`, không `DB::`. Không tạo `Application/Commands|Queries`, không thêm `JsonResource` (code thật không dùng — `.ai/conventions/backend.md`).

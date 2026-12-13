@@ -6,7 +6,7 @@ namespace Modules\Inventory\Application;
 
 use Modules\Extension\Facades\Hook;
 use Modules\Inventory\Contracts\LowStockThresholds;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 /**
  * Ngưỡng "sắp hết hàng": số bán được (ATS) ≤ ngưỡng thì Admin tô cảnh báo và storefront báo "sắp hết hàng".

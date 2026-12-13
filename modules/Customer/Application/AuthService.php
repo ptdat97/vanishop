@@ -20,11 +20,11 @@ use Modules\Customer\Events\CustomerRegistered;
 use Modules\Customer\Persistence\Models\Customer;
 use Modules\Customer\Persistence\Models\CustomerIdentity;
 use Modules\Customer\Persistence\Models\CustomerToken;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\CacheLocks;
 use Modules\Shared\Support\DurableCache;
 use Modules\Shared\Support\Phones;
 use Modules\Shared\Support\StoreLocale;
-use Modules\Tenancy\Contracts\Settings;
 
 /**
  * Đăng nhập khách. Mặc định của Core (0.5.12): **email + mật khẩu** — đăng ký chờ xác minh qua link email, tài khoản chỉ tạo

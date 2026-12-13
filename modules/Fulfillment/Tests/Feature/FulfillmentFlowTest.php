@@ -25,8 +25,8 @@ use Modules\Ordering\Events\OrderConfirmed;
 use Modules\Ordering\Events\OrderLinesCancelled;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Returns\Persistence\Models\ReturnRequest;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\SimpleXlsx;
-use Modules\Tenancy\Contracts\Settings;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 

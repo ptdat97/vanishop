@@ -11,8 +11,8 @@ use Modules\Payment\Domain\PaymentStatus;
 use Modules\Payment\Persistence\Models\Payment;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Domain\BusinessRuleViolation;
-use Modules\Tenancy\Contracts\Settings;
 
 /**
  * Vận đơn rời kho → thu các khoản đang giữ tiền của đơn (`core.payment.capture_on = shipped`).

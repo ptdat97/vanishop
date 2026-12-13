@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Modules\Tenancy\Application;
+namespace Modules\Shared\Application;
 
 use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Modules\Shared\Support\StoreClock;
-use Modules\Tenancy\Contracts\Data\SettingDefinition;
-use Modules\Tenancy\Contracts\Data\SettingGroup;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Data\SettingDefinition;
+use Modules\Shared\Contracts\Data\SettingGroup;
+use Modules\Shared\Contracts\Settings;
 use Throwable;
 
 /**
@@ -24,10 +24,10 @@ final class StoreTimezone
     public static function register(Application $app, Settings $settings): void
     {
         $settings->define(new SettingDefinition(
-            'core', StoreClock::TIMEZONE_SETTING, 'tenancy::texts.timezone.label', 'select',
+            'core', StoreClock::TIMEZONE_SETTING, 'shared::texts.timezone.label', 'select',
             (string) config('vanishop.locale.timezone'),
             options: self::options(),
-            help: 'tenancy::texts.timezone.help',
+            help: 'shared::texts.timezone.help',
             group: SettingGroup::Store,
         ));
 

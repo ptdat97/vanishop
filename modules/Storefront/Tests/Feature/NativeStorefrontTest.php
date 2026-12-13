@@ -16,10 +16,10 @@ use Modules\Extension\Application\Hooks\HookManager;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Contracts\Settings;
 use Modules\Storefront\Application\NativeCart;
 use Modules\Storefront\Application\Theme\Themes;
 use Modules\Storefront\Contracts\Data\SlotView;
-use Modules\Tenancy\Contracts\Settings;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 

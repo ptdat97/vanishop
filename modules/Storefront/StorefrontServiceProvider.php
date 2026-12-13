@@ -18,8 +18,12 @@ use Illuminate\View\View as ViewInstance;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\PermissionRegistry;
+use Modules\Shared\Contracts\Data\SettingDefinition;
+use Modules\Shared\Contracts\Data\SettingGroup;
 use Modules\Shared\Contracts\PageCacheTags;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Events\PageCacheTagsInvalidated;
+use Modules\Shared\Events\SettingChanged;
 use Modules\Shared\Http\RateLimits;
 use Modules\Shared\Http\StorefrontRouteMiddleware;
 use Modules\Shared\Support\ModuleServiceProvider;
@@ -78,10 +82,6 @@ use Modules\Storefront\View\Composers\LayoutComposer;
 use Modules\Storefront\View\Composers\ListingComposer;
 use Modules\Storefront\View\Composers\NotificationComposer;
 use Modules\Storefront\View\Composers\ProductFrameComposer;
-use Modules\Tenancy\Contracts\Data\SettingDefinition;
-use Modules\Tenancy\Contracts\Data\SettingGroup;
-use Modules\Tenancy\Contracts\Settings;
-use Modules\Tenancy\Events\SettingChanged;
 
 /**
  * Tầng ghép cho storefront (Storefront API và native storefront): không có bảng riêng,

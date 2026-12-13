@@ -10,7 +10,7 @@ use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Contracts\Data\ImageSize;
 use Modules\Catalog\Contracts\ImageSizeProvider;
 use Modules\Extension\Contracts\Extensions;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 use Throwable;
 
 /**

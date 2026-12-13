@@ -2,8 +2,8 @@
 
 use Illuminate\Support\Facades\Storage;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as Catalog;
+use Modules\Shared\Contracts\Settings;
 use Modules\Storefront\Application\Builder\BuilderEngine;
-use Modules\Tenancy\Contracts\Settings;
 use Plugin\StorefrontExtras\StorefrontExtrasServiceProvider;
 
 require_once __DIR__.'/../../modules/Catalog/Tests/Feature/CatalogTestHelpers.php';

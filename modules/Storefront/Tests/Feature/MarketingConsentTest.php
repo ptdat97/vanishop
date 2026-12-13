@@ -10,8 +10,8 @@ use Modules\Notification\Contracts\Data\NotificationType;
 use Modules\Notification\Contracts\Data\Recipient;
 use Modules\Notification\Contracts\NotificationCatalog;
 use Modules\Notification\Contracts\Notifier;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\StorefrontOrigin;
-use Modules\Tenancy\Contracts\Settings;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 require_once __DIR__.'/../../../Customer/Tests/Feature/CustomerTestHelpers.php';

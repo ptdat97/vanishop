@@ -4,7 +4,7 @@
 
 ## 1. Phong cách kiến trúc
 
-**Microkernel thương mại** trên **Laravel + Modular Monolith + DDD (pragmatic) + API-first**: microkernel (Extension, Identity, Tenancy, Shared) → Commerce Core → plugin hệ thống → plugin nghiệp vụ ([commerce-kernel](commerce-kernel.md), [ADR-029](../19-adr/ADR-029-commerce-microkernel.md)).
+**Microkernel thương mại** trên **Laravel + Modular Monolith + DDD (pragmatic) + API-first**: microkernel (Extension, Identity, Shared) → Commerce Core → plugin hệ thống → plugin nghiệp vụ ([commerce-kernel](commerce-kernel.md), [ADR-029](../19-adr/ADR-029-commerce-microkernel.md)).
 
 | Lựa chọn | Lý do | ADR |
 |---|---|---|
@@ -66,7 +66,7 @@ vanishop/
 ├── app/                    # Khung ứng dụng: Providers, middleware chung, Console
 │   └── Providers/ModuleServiceProvider.php
 ├── modules/                # Commerce Kernel — namespace Modules\<Context>\
-│   ├── Shared/  Tenancy/  Identity/  Extension/
+│   ├── Shared/  Identity/  Extension/
 │   ├── Catalog/ Pricing/  Inventory/ Customer/ Cart/ Checkout/
 │   ├── Ordering/ Payment/ Fulfillment/ Returns/ Promotion/
 │   └── Notification/ Integration/ Storefront/

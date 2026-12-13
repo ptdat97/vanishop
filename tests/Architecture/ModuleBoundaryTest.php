@@ -9,7 +9,7 @@
 |   M5/R11: bảng thuộc module/plugin tạo ra nó (Schema::create); module/plugin khác không DB::table/join/exists: bảng đó.
 */
 
-const BOUNDARY_RING0 = ['Shared', 'Tenancy', 'Identity', 'Extension'];
+const BOUNDARY_RING0 = ['Shared', 'Identity', 'Extension'];
 
 /** Nợ đã biết của M1 — chỉ được ngắn lại (Identity→AdminNavigation đã trả ở C1, 0.5.3). */
 const MODULE_ORDER_DEBT = [];
@@ -168,14 +168,18 @@ it('P4/R26: mỗi điểm mở rộng có TAG có bộ contract test trong Testi
     expect($missing)->toBe([]);
 });
 
-it('C1: module thương mại chỉ dùng API khai báo của Identity/Extension/Tenancy (Contracts, Events, Facades, Domain value type)', function () {
+it('C1: module thương mại chỉ dùng API khai báo của Identity/Extension (Contracts, Events, Facades, Domain value type), không dùng Model của Shared (settings, pháp nhân)', function () {
     $modules = require base_path('config/modules.php');
     $offenders = [];
     foreach (array_diff($modules, BOUNDARY_RING0) as $module) {
         foreach (boundaryFiles(base_path("modules/{$module}")) as $path) {
             foreach (boundaryReferences($path) as [$target, $rest, $line]) {
                 $layer = explode('\\', $rest)[0];
-                if (in_array($target, ['Identity', 'Extension', 'Tenancy'], true) && ! in_array($layer, ['Contracts', 'Events', 'Facades', 'Domain', 'Testing', 'PluginServiceProvider'], true)) {
+                if (in_array($target, ['Identity', 'Extension'], true) && ! in_array($layer, ['Contracts', 'Events', 'Facades', 'Domain', 'Testing', 'PluginServiceProvider'], true)) {
+                    $offenders[] = boundaryRelative($path).":{$line} Modules\\{$target}\\{$rest}";
+                }
+                // Tenancy gộp vào Shared (ADR-055): bảng settings, legal_entities vẫn chỉ đọc/ghi qua Settings, LegalEntityDirectory.
+                if ($target === 'Shared' && str_starts_with($rest, 'Persistence\\Models\\')) {
                     $offenders[] = boundaryRelative($path).":{$line} Modules\\{$target}\\{$rest}";
                 }
             }

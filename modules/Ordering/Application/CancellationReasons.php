@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Ordering\Application;
 
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 final class CancellationReasons
 {

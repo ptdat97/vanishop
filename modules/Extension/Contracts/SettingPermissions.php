@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Extension\Contracts;
 
-use Modules\Tenancy\Contracts\Data\SettingGroup;
+use Modules\Shared\Contracts\Data\SettingGroup;
 
 /**
  * Quyền của Admin → Cài đặt: `settings.manage` = toàn bộ; từng nhóm của Cài đặt hệ thống `settings.<nhóm>` (vd.

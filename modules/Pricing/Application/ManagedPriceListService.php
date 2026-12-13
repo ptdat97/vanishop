@@ -15,7 +15,7 @@ use Modules\Pricing\Contracts\PriceQuotas;
 use Modules\Pricing\Domain\PriceListType;
 use Modules\Pricing\Persistence\Models\Price;
 use Modules\Pricing\Persistence\Models\PriceList;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 final class ManagedPriceListService implements ManagedPriceLists
 {

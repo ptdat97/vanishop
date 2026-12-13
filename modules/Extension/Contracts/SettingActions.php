@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Extension\Contracts;
 
-use Modules\Tenancy\Contracts\Data\SettingGroup;
+use Modules\Shared\Contracts\Data\SettingGroup;
 
 /**
  * Service contract: nút thao tác trên trang một nhóm của Cài đặt hệ thống (vd. "Gửi email thử" ở nhóm Email gửi đi).

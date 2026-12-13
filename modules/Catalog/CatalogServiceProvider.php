@@ -79,13 +79,13 @@ use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Inventory\Events\AvailabilityChanged;
 use Modules\Pricing\Events\PriceChanged;
+use Modules\Shared\Contracts\Data\SettingDefinition;
+use Modules\Shared\Contracts\Data\SettingGroup;
 use Modules\Shared\Contracts\PageCacheInvalidator;
 use Modules\Shared\Contracts\PageCacheTags;
+use Modules\Shared\Contracts\Settings;
+use Modules\Shared\Events\SettingChanged;
 use Modules\Shared\Support\ModuleServiceProvider;
-use Modules\Tenancy\Contracts\Data\SettingDefinition;
-use Modules\Tenancy\Contracts\Data\SettingGroup;
-use Modules\Tenancy\Contracts\Settings;
-use Modules\Tenancy\Events\SettingChanged;
 
 final class CatalogServiceProvider extends ModuleServiceProvider
 {

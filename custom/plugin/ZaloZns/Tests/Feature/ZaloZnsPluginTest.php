@@ -14,7 +14,7 @@ use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Notification\Contracts\Data\OutgoingMessage;
 use Modules\Notification\Contracts\Data\Recipient;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 use Plugin\ZaloZns\Infrastructure\ZnsChannel;
 use Plugin\ZaloZns\ZaloZnsServiceProvider;
 

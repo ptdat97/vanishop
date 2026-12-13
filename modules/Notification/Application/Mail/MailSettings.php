@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\Notification\Application\Mail;
 
-use Modules\Tenancy\Contracts\Data\SettingDefinition;
-use Modules\Tenancy\Contracts\Data\SettingGroup;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Data\SettingDefinition;
+use Modules\Shared\Contracts\Data\SettingGroup;
+use Modules\Shared\Contracts\Settings;
 
 /**
  * Cấu hình email gửi đi (Admin → Cài đặt → Email gửi đi): cách gửi (theo máy chủ `.env` hoặc SMTP của cửa hàng) và

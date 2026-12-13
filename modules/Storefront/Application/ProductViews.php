@@ -19,10 +19,10 @@ use Modules\Pricing\Contracts\Data\PricingContext;
 use Modules\Pricing\Contracts\Data\ResolvedPrice;
 use Modules\Pricing\Contracts\PriceResolver;
 use Modules\Shared\Contracts\RichText;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\MoneyFormatter;
 use Modules\Storefront\Contracts\CustomerProductPrices;
 use Modules\Storefront\Contracts\ProductCards;
-use Modules\Tenancy\Contracts\Settings;
 use Throwable;
 
 /**

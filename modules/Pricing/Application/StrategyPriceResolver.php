@@ -13,7 +13,7 @@ use Modules\Pricing\Contracts\Data\ResolvedPrice;
 use Modules\Pricing\Contracts\PriceResolver;
 use Modules\Pricing\Contracts\PricingStrategy;
 use Modules\Shared\Context\ReadOnlyRequest;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 /**
  * PriceResolver dùng PricingStrategy theo cấu hình `core.pricing.strategy` của cửa hàng;

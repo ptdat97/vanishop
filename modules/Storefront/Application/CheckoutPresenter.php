@@ -18,9 +18,9 @@ use Modules\Pricing\Contracts\Data\DiscountCap;
 use Modules\Promotion\Contracts\Data\PromotionHint;
 use Modules\Promotion\Contracts\Data\PromotionResult;
 use Modules\Promotion\Contracts\Data\VoucherRejection;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\MoneyFormatter;
-use Modules\Tenancy\Contracts\Settings;
 
 final class CheckoutPresenter
 {

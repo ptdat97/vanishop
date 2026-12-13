@@ -17,7 +17,7 @@ use Modules\Catalog\Persistence\Models\Product;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 require_once __DIR__.'/CatalogTestHelpers.php';
 require_once __DIR__.'/../../../Pricing/Tests/Feature/PricingTestHelpers.php';

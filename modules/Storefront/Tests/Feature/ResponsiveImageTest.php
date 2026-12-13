@@ -8,8 +8,8 @@ use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Contracts\Settings;
 use Modules\Storefront\View\ResponsiveImage;
-use Modules\Tenancy\Contracts\Settings;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 

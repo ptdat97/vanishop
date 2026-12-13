@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\VnPay\Infrastructure;
 
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 use Plugin\VnPay\VnPayServiceProvider;
 
 /**

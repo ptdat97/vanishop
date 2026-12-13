@@ -11,7 +11,7 @@ use Modules\Ordering\Persistence\Models\Order;
 use Modules\Returns\Contracts\ReturnPolicy;
 use Modules\Returns\Persistence\Models\ReturnRequest;
 use Modules\Returns\Tests\Feature\Fixtures\AutoApproveWrongSizePolicy;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 require_once __DIR__.'/../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 

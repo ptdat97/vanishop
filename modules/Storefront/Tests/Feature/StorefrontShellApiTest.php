@@ -4,8 +4,8 @@ use Modules\Catalog\Persistence\Models\Category;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Identity\Persistence\Models\StaffUser;
+use Modules\Shared\Contracts\Settings;
 use Modules\Storefront\Application\Menus\MenuPresenter;
-use Modules\Tenancy\Contracts\Settings;
 use Tests\Support\JsonSchemaSubset;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';

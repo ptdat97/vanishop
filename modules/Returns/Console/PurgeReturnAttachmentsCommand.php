@@ -7,7 +7,7 @@ namespace Modules\Returns\Console;
 use Illuminate\Console\Command;
 use Modules\Returns\Application\ReturnAttachmentPurge;
 use Modules\Returns\Application\ReturnService;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 /**
  * Hằng đêm: xoá ảnh đổi trả của yêu cầu đã đóng quá hạn lưu (backlog L16).

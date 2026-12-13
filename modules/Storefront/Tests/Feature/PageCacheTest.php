@@ -13,8 +13,8 @@ use Modules\Pricing\Contracts\PriceListSchedule;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
 use Modules\Shared\Contracts\PageCacheTags;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Events\PageCacheTagsInvalidated;
-use Modules\Tenancy\Contracts\Settings;
 use Tests\Support\QueryLog;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';

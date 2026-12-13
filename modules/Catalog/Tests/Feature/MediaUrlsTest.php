@@ -7,7 +7,7 @@ use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 

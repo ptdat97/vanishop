@@ -2,14 +2,14 @@
 
 > Trạng thái: **Partially Implemented**. Bảng này mô tả các bounded context hiện có trong code. Theo [ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md), không còn context/module **Brand** hay **Channel**; brand là thực thể của **Catalog**.
 >
-> Bảng gồm cả module Core và capability do plugin sở hữu; các dòng ghi rõ plugin không thuộc danh sách 18 module Core.
+> Bảng gồm cả module Core và capability do plugin sở hữu; các dòng ghi rõ plugin không thuộc danh sách 17 module Core.
 
 ## 1. Danh sách context
 
 | Context | Sở hữu (dữ liệu, quy tắc) | Không sở hữu | Contract công bố chính |
 |---|---|---|---|
 | **Shared** | `Money`, `Currency`, `PhoneNumber`, `CurrentContext`, correlation id (middleware `AssignCorrelationId`), khung `PhoneNumberPolicy`/`AddressDirectory` | Nghiệp vụ; dữ liệu đặc thù thị trường (địa giới VN: plugin `vani.provinces-vn`, SĐT VN: `vani.phone-vn`) | — (kernel dùng chung) |
-| **Tenancy** (cửa hàng) | Thông tin cửa hàng + pháp nhân vận hành, theme tokens cấp cửa hàng, settings một cấp | Catalog | `Settings`, `LegalEntityDirectory` |
+| **Shared — cửa hàng** (gộp từ Tenancy, ADR-055) | Thông tin cửa hàng + pháp nhân vận hành, theme tokens cấp cửa hàng, settings một cấp | Catalog | `Settings`, `LegalEntityDirectory` |
 | **Identity & Access** | Nhân viên, vai trò, permission (`owner`/`location`), audit log | Khách hàng | `Authorizer`, `AuditLogger` |
 | **Extension** | Hook registry, plugin loader, manifest, trạng thái plugin, settings schema | Nghiệp vụ plugin | `Hook`, `PluginDirectory`, `Extensions` |
 | **Catalog** | **Brand**, sản phẩm (product), loại tuỳ chọn, variant/SKU, thuộc tính, danh mục, bộ sưu tập, media, nội dung | Giá, tồn | `CatalogReader`, `VariantDirectory` |
@@ -34,8 +34,7 @@
 ```mermaid
 flowchart TB
     subgraph Kernel nền tảng
-      SH[Shared] --- TN[Tenancy]
-      ID[Identity] --- EX[Extension]
+      SH[Shared] --- ID[Identity] --- EX[Extension]
     end
     CAT[Catalog] --> PR[Pricing]
     CAT --> INV[Inventory]
@@ -116,9 +115,9 @@ Http ──► Application ──► Domain
 `App\Providers\ModuleServiceProvider` đọc `config/modules.php` (danh sách module theo thứ tự phụ thuộc) rồi đăng ký `<Context>ServiceProvider` của từng module. Service provider của module nạp route, migration, view, lang, trang Inertia, hooks.php và bind các Contract.
 
 ```php
-// config/modules.php (2026-11-17) — upstream trước; Content và Reporting đã là plugin (vani.cms, vani.reports)
+// config/modules.php (2026-12-13) — upstream trước; Content và Reporting đã là plugin (vani.cms, vani.reports); Tenancy gộp vào Shared (ADR-055)
 return [
-    'Shared', 'Tenancy', 'Identity', 'Extension',
+    'Shared', 'Identity', 'Extension',
     'Catalog', 'Pricing', 'Inventory', 'Cart', 'Promotion', 'Ordering', 'Customer',
     'Payment', 'Checkout', 'Fulfillment', 'Returns', 'Notification', 'Integration', 'Storefront',
 ];

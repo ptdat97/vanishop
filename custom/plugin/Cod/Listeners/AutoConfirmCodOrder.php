@@ -10,7 +10,7 @@ use Modules\Ordering\Contracts\OrderActions;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Contracts\OrderRisks;
 use Modules\Ordering\Events\OrderPlaced;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 use Plugin\Cod\CodServiceProvider;
 
 /**

@@ -9,7 +9,7 @@ use Modules\Customer\Contracts\OtpSender;
 use Modules\Extension\Contracts\PluginHealthCheck;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Notification\Contracts\NotificationChannel;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 use Plugin\ZaloZns\Infrastructure\ZnsChannel;
 use Plugin\ZaloZns\Infrastructure\ZnsClient;
 use Plugin\ZaloZns\Infrastructure\ZnsHealthCheck;

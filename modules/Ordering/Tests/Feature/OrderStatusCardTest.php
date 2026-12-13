@@ -9,7 +9,7 @@ use Modules\Ordering\Contracts\OrderStatistics;
 use Modules\Ordering\Contracts\OrderStatusAction;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Ordering\Tests\Fixtures\RequeryPaymentStatusAction;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 

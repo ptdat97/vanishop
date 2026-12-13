@@ -30,9 +30,9 @@ use Modules\Returns\Events\ReturnResolved;
 use Modules\Returns\Persistence\Models\ReturnAttachment;
 use Modules\Returns\Persistence\Models\ReturnLine;
 use Modules\Returns\Persistence\Models\ReturnRequest;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\StoreClock;
-use Modules\Tenancy\Contracts\Settings;
 
 /**
  * Service contract `Returns` (docs/09-order/order.md §7). Luật số lượng/tiền/tình trạng ở `Domain/` (architecture-

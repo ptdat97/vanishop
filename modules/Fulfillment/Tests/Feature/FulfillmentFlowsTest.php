@@ -10,7 +10,7 @@ use Modules\Fulfillment\Application\FulfillmentFlows;
 use Modules\Fulfillment\Application\FulfillmentService;
 use Modules\Fulfillment\Persistence\Models\Shipment;
 use Modules\Fulfillment\Tests\Feature\Fixtures\FakeApiCarrier;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 require_once __DIR__.'/../../../Extension/Tests/Feature/FlowTestHelpers.php';

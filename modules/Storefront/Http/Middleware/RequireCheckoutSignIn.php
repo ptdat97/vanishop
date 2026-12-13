@@ -7,8 +7,8 @@ namespace Modules\Storefront\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Modules\Customer\Contracts\CustomerSessions;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\LocalizedUrls;
-use Modules\Tenancy\Contracts\Settings;
 use Symfony\Component\HttpFoundation\Response;
 
 /**

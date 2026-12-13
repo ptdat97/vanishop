@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Modules\Notification\Console;
 
 use Illuminate\Console\Command;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\ChunkedPrune;
-use Modules\Tenancy\Contracts\Settings;
 
 /**
  * Xoá nhật ký gửi tin cũ hơn `notification.retention_months` (mặc định 6, db-refactor G3). Chạy hằng đêm; chạy lại an toàn.

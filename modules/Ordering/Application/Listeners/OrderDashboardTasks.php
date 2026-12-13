@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Gate;
 use Modules\Ordering\Application\OrderQueries;
 use Modules\Ordering\Contracts\Data\OrderSettings;
 use Modules\Ordering\Domain\OrderStage;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 /**
  * Ô "Việc cần làm" của đơn hàng trên trang tổng quan (slot vani.admin.dashboard.tasks, 0.3.101): hàng đợi theo giai đoạn

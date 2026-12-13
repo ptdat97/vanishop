@@ -6,8 +6,8 @@ namespace Modules\Identity\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\ChunkedPrune;
-use Modules\Tenancy\Contracts\Settings;
 
 /**
  * Chuyển nhật ký thao tác cũ hơn `identity.audit_archive_months` (mặc định 24) sang `audit_logs_archive` theo lô

@@ -14,13 +14,13 @@ use Illuminate\Validation\ValidationException;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\SettingPermissions;
 use Modules\Identity\Contracts\AuditLogger;
+use Modules\Shared\Contracts\Data\SettingDefinition;
+use Modules\Shared\Contracts\Data\SettingGroup;
 use Modules\Shared\Contracts\RichText;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\StorefrontKeys;
 use Modules\Shared\Support\StorefrontOrigin;
 use Modules\Shared\Support\StoreLocale;
-use Modules\Tenancy\Contracts\Data\SettingDefinition;
-use Modules\Tenancy\Contracts\Data\SettingGroup;
-use Modules\Tenancy\Contracts\Settings;
 
 /**
  * Màn hình cấu hình của cửa hàng: dữ liệu form (giá trị đã đặt + giá trị hiệu lực) và lưu có audit.

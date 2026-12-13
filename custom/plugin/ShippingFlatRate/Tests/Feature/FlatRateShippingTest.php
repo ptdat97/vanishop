@@ -3,7 +3,7 @@
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Testing\Samples;
 use Modules\Checkout\Testing\ShippingRateProviderContract;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 use Plugin\ShippingFlatRate\Infrastructure\FlatRateShipping;
 
 ShippingRateProviderContract::define('vani.shipping-flat-rate', fn () => app(FlatRateShipping::class));

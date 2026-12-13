@@ -1,6 +1,6 @@
 # Tính năng theo module
 
-> Trạng thái: **Implemented** — tài liệu mô tả code, đối chiếu ngày 2026-12-12, Core `0.5.246`. Liệt kê **tính năng người dùng thấy được** của 18 module trong `modules/`: màn hình Admin, trang/endpoint storefront, lệnh Artisan, job theo lịch và phản ứng với event của module khác. Contract, bảng sở hữu và bất biến nằm ở `modules/<Tên>/README.md`; nghiệp vụ chi tiết ở tài liệu domain được dẫn link trong từng mục. Mức hoàn thiện tổng hợp: [status](status.md).
+> Trạng thái: **Implemented** — tài liệu mô tả code, đối chiếu ngày 2026-12-12, Core `0.5.246`. Liệt kê **tính năng người dùng thấy được** của 17 module trong `modules/`: màn hình Admin, trang/endpoint storefront, lệnh Artisan, job theo lịch và phản ứng với event của module khác. Contract, bảng sở hữu và bất biến nằm ở `modules/<Tên>/README.md`; nghiệp vụ chi tiết ở tài liệu domain được dẫn link trong từng mục. Mức hoàn thiện tổng hợp: [status](status.md).
 
 ## Cách đọc và đếm lại
 
@@ -21,8 +21,7 @@
 
 | Vòng | Module | Tính năng chính | Admin | Storefront / API | Tài liệu |
 |---|---|---|---|---|---|
-| 0 | Shared | Tiền, idempotency, số thứ tự, page cache | — | — | [money](../02-architecture/money.md) |
-| 0 | Tenancy | Cửa hàng, pháp nhân, cấu hình namespace | (qua Extension → Cài đặt) | `GET /store` | [ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md) |
+| 0 | Shared | Tiền, idempotency, số thứ tự, page cache; cửa hàng, pháp nhân, cấu hình namespace (gộp Tenancy, [ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)) | (qua Extension → Cài đặt) | `GET /store` | [money](../02-architecture/money.md) |
 | 0 | Identity | Nhân viên, vai trò, đăng nhập Admin, audit | 29 route | — | [security](../15-security/security.md) |
 | 0 | Extension | Plugin, hook, cài đặt, báo cáo, widget | 22 route | — | [extension-model](../04-extension/extension-model.md) |
 | 1 | Catalog | Sản phẩm, biến thể, danh mục, bộ sưu tập, media | 81 route | sản phẩm, danh mục, thương hiệu, tìm kiếm | [catalog-pricing](../03-domains/catalog-pricing.md) |
@@ -52,7 +51,7 @@
 | Điểm mở rộng trung lập thị trường | `PhoneNumberPolicy`, `AddressDirectory`, `AlertChannel` (plugin `vani.phone-vn`, `vani.provinces-vn` lấp chỗ) |
 | Lệnh / lịch | `vani:idempotency:prune`, `vani:cache:prune-durable` (mỗi giờ), `vani:page-cache:invalidate` (mỗi phút) |
 
-### Tenancy
+Cửa hàng và cấu hình (gộp từ Tenancy):
 
 - Một cửa hàng, một người bán; pháp nhân (`legal_entities`) cho thông tin xuất hoá đơn/chứng từ.
 - `Settings` đọc cấu hình theo namespace (core + plugin), mặc định ở `config/vanishop.php`; giao diện sửa nằm ở Extension → Cài đặt.
@@ -274,7 +273,7 @@ Chỉ liệt kê listener đăng ký trong `*ServiceProvider.php` của Core (l�
 | `ProductListingProjected` (Catalog) | Pricing → chỉ mục giá · Inventory → tồn trên listing, lưới tồn |
 | `AvailabilityChanged` (Inventory) | Inventory → listing, lưới tồn · Catalog → xoá page cache |
 | `CustomerMerged` / `CustomerAnonymized` (Customer) | Promotion → gộp lượt mã · Returns → xoá ảnh đính kèm |
-| `SettingChanged` (Tenancy) | Catalog → khai báo media trong cài đặt · Storefront → xoá page cache |
+| `SettingChanged` (Shared) | Catalog → khai báo media trong cài đặt · Storefront → xoá page cache |
 
 ## Giới hạn hiện tại
 

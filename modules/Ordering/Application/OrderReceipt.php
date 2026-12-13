@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\DB;
 use Modules\Ordering\Contracts\Data\OrderSettings;
 use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Ordering\Persistence\Models\Order;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\StoreClock;
-use Modules\Tenancy\Contracts\Settings;
 
 /**
  * Khách xác nhận đã nhận hàng (reference-parity §3.11-1): khi đơn đã giao hết, hoặc đang giao quá

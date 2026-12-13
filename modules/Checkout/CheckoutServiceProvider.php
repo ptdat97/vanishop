@@ -34,10 +34,10 @@ use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\Flows;
 use Modules\Extension\Contracts\Requirement;
 use Modules\Ordering\Events\OrderCancelled;
+use Modules\Shared\Contracts\Data\SettingDefinition;
+use Modules\Shared\Contracts\Data\SettingGroup;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\ModuleServiceProvider;
-use Modules\Tenancy\Contracts\Data\SettingDefinition;
-use Modules\Tenancy\Contracts\Data\SettingGroup;
-use Modules\Tenancy\Contracts\Settings;
 
 final class CheckoutServiceProvider extends ModuleServiceProvider
 {

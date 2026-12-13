@@ -14,8 +14,8 @@ use Modules\Extension\Tests\Fixtures\FixturePlugins;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Identity\Persistence\Models\AuditLog;
 use Modules\Identity\Persistence\Models\StaffUser;
-use Modules\Tenancy\Contracts\Data\SettingDefinition;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Data\SettingDefinition;
+use Modules\Shared\Contracts\Settings;
 
 require_once __DIR__.'/../Fixtures/FixturePlugins.php';
 

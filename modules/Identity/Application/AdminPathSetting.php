@@ -9,10 +9,10 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route as Router;
 use Illuminate\Validation\ValidationException;
 use Modules\Identity\Contracts\AuditLogger;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\AdminPath;
 use Modules\Shared\Support\RouteCache;
 use Modules\Shared\Support\StoreLocale;
-use Modules\Tenancy\Contracts\Settings;
 use Throwable;
 
 /**

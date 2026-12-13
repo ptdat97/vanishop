@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Plugin\PromotionRules\Infrastructure;
 
 use Modules\Promotion\Contracts\Data\PromotionHint;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\MoneyFormatter;
 use Modules\Shared\Support\StoreLocale;
-use Modules\Tenancy\Contracts\Settings;
 use Plugin\PromotionRules\PromotionRulesServiceProvider;
 
 /**

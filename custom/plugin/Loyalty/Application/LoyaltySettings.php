@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\Loyalty\Application;
 
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 use Plugin\Loyalty\LoyaltyServiceProvider;
 
 /**

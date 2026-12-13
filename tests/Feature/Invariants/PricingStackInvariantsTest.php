@@ -11,8 +11,8 @@ use Modules\Pricing\Contracts\Data\DiscountCap;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Domain\Money\Money;
-use Modules\Tenancy\Contracts\Settings;
 use Plugin\PromotionRules\PromotionRulesServiceProvider;
 
 require_once __DIR__.'/../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';

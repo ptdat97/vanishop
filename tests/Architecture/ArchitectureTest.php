@@ -39,7 +39,7 @@ foreach ($modules as $module) {
 
 // Vòng 0 (microkernel, ADR-029) không biết thương mại: không dùng module nào ngoài vòng 0, kể cả Contracts/Events.
 // Test của vòng 0 được dùng helper/fixture thương mại để kiểm tra tích hợp.
-$ring0 = ['Shared', 'Tenancy', 'Identity', 'Extension'];
+$ring0 = ['Shared', 'Identity', 'Extension'];
 $commerce = array_map(fn (string $module): string => "Modules\\{$module}", array_values(array_diff($modules, $ring0)));
 foreach ($ring0 as $module) {
     arch("R29: vòng 0 {$module} không phụ thuộc module thương mại")

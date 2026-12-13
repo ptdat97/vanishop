@@ -46,10 +46,10 @@ use Modules\Pricing\Contracts\PriceResolver;
 use Modules\Pricing\Contracts\PricingStrategy;
 use Modules\Pricing\Events\PriceChanged;
 use Modules\Shared\Context\ReadOnlyRequest;
+use Modules\Shared\Contracts\Data\SettingDefinition;
+use Modules\Shared\Contracts\Data\SettingGroup;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\ModuleServiceProvider;
-use Modules\Tenancy\Contracts\Data\SettingDefinition;
-use Modules\Tenancy\Contracts\Data\SettingGroup;
-use Modules\Tenancy\Contracts\Settings;
 
 final class PricingServiceProvider extends ModuleServiceProvider
 {

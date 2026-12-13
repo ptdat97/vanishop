@@ -195,7 +195,7 @@ Không triển khai microservices ở giai đoạn hiện tại. Các module ch�
 ├───────────────────────────────────────────────┤
 │                Microkernel                    │
 │                                               │
-│ Shared · Tenancy · Identity · Extension       │
+│ Shared · Identity · Extension                 │
 │                                               │
 │ Plugin Lifecycle · Hook Registry · Event Bus  │
 │ Settings · Permissions · Audit · Money        │
@@ -223,7 +223,6 @@ vanishop/
 │
 ├── modules/
 │   ├── Shared/
-│   ├── Tenancy/
 │   ├── Identity/
 │   ├── Extension/
 │   ├── Catalog/

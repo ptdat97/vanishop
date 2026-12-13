@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Notification\Application\Mail\MailSettings;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 /*
 | Admin → Cài đặt → Email gửi đi: mailer mặc định `vani` đọc cấu hình lúc gửi — chưa đặt SMTP thì gửi bằng MAIL_MAILER

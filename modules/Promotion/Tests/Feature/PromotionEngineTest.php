@@ -21,8 +21,8 @@ use Modules\Shared\Context\Actor;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Context\ReadOnlyRequest;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Domain\Money\Money;
-use Modules\Tenancy\Contracts\Settings;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 

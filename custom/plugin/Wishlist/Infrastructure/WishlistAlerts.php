@@ -10,9 +10,9 @@ use Modules\Customer\Contracts\Customers;
 use Modules\Notification\Contracts\Data\NotificationRequest;
 use Modules\Notification\Contracts\Data\Recipient;
 use Modules\Notification\Contracts\Notifier;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\StoreLocale;
-use Modules\Tenancy\Contracts\Settings;
 use Plugin\Wishlist\Persistence\WishlistItem;
 use Plugin\Wishlist\WishlistServiceProvider;
 

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Modules\Catalog\Listeners;
 
 use Modules\Catalog\Contracts\MediaDirectory;
-use Modules\Tenancy\Contracts\Settings;
-use Modules\Tenancy\Events\SettingChanged;
+use Modules\Shared\Contracts\Settings;
+use Modules\Shared\Events\SettingChanged;
 
 /**
  * Cấu hình kiểu `media` (Ảnh thay thế, Ảnh khi chia sẻ link, cấu hình `media` của plugin…) đổi → khai báo ảnh đang chọn

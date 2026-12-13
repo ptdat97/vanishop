@@ -12,7 +12,7 @@ use Inertia\Response;
 use Modules\Extension\Application\Settings\SettingsAdmin;
 use Modules\Extension\Contracts\SettingActions;
 use Modules\Extension\Contracts\SettingPermissions;
-use Modules\Tenancy\Contracts\Data\SettingGroup;
+use Modules\Shared\Contracts\Data\SettingGroup;
 
 /**
  * Admin → Cài đặt: "Cài đặt hệ thống" (namespace `core`, chia nhóm nhỏ theo SettingGroup — mỗi nhóm một trang).

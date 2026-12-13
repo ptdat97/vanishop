@@ -8,7 +8,7 @@ use Modules\Fulfillment\Persistence\Models\Shipment;
 use Modules\Ordering\Application\OrderStatusChanger;
 use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Ordering\Persistence\Models\Order;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 

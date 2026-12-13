@@ -7,8 +7,8 @@ namespace Modules\Integration\Console;
 use Illuminate\Console\Command;
 use Illuminate\Database\Query\Builder;
 use Modules\Integration\Domain\MessageStatus;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\ChunkedPrune;
-use Modules\Tenancy\Contracts\Settings;
 
 /**
  * Xoá log tích hợp cũ (db-refactor G3): sự kiện, outbox đã gửi, inbox đã xử lý cũ hơn `integration.retention_months`

@@ -9,7 +9,7 @@ use Modules\Extension\Application\Plugins\PluginActivation;
 use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 use Plugin\MediaWebp\Infrastructure\WebpFormat;
 use Plugin\MediaWebp\MediaWebpServiceProvider;
 

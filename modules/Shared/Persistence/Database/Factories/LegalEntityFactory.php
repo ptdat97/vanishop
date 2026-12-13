@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\Tenancy\Persistence\Database\Factories;
+namespace Modules\Shared\Persistence\Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\Tenancy\Persistence\Models\LegalEntity;
+use Modules\Shared\Persistence\Models\LegalEntity;
 
 /**
  * @extends Factory<LegalEntity>

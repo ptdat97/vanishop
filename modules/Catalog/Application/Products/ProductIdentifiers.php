@@ -7,7 +7,7 @@ namespace Modules\Catalog\Application\Products;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Str;
 use Modules\Catalog\Persistence\Models\Product;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 /**
  * Mã sản phẩm và slug tự sinh — form thêm sản phẩm, nhân bản, nhập file dùng chung.

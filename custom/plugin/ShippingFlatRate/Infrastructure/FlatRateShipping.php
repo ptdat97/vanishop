@@ -7,7 +7,7 @@ namespace Plugin\ShippingFlatRate\Infrastructure;
 use Modules\Checkout\Contracts\Data\ShippingOption;
 use Modules\Checkout\Contracts\Data\TotalsContext;
 use Modules\Checkout\Contracts\ShippingRateProvider;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 use Plugin\ShippingFlatRate\ShippingFlatRateServiceProvider;
 
 /**

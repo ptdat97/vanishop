@@ -32,8 +32,8 @@ use Modules\Promotion\Contracts\PromotionEngine;
 use Modules\Promotion\Contracts\PromotionRule;
 use Modules\Promotion\Contracts\VoucherPromotions;
 use Modules\Promotion\Contracts\Vouchers;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\ModuleServiceProvider;
-use Modules\Tenancy\Contracts\Settings;
 
 final class PromotionServiceProvider extends ModuleServiceProvider
 {

@@ -18,11 +18,11 @@ use Modules\Inventory\Contracts\IncomingStock;
 use Modules\Inventory\Events\StockAdjusted;
 use Modules\Ordering\Contracts\Data\OrderDetail;
 use Modules\Ordering\Contracts\OrderReader;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\SpreadsheetRows;
 use Modules\Shared\Support\StoreClock;
 use Modules\Storefront\Contracts\Data\SlotView;
 use Modules\Storefront\Contracts\StorefrontEnricher;
-use Modules\Tenancy\Contracts\Settings;
 use Plugin\Preorder\Infrastructure\IncomingBackorderPolicy;
 use Plugin\Preorder\Infrastructure\PreorderProductEnricher;
 

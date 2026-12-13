@@ -6,7 +6,7 @@ namespace Modules\Catalog\Application\Media;
 
 use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Catalog\Persistence\Models\Media;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 final class EloquentMediaUrls implements MediaUrls
 {

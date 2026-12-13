@@ -6,11 +6,11 @@ namespace Modules\Storefront\Application\Menus;
 
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\StoreClock;
 use Modules\Storefront\Application\Theme\Themes;
 use Modules\Storefront\Contracts\Data\LinkTarget;
 use Modules\Storefront\Contracts\LinkResolver;
-use Modules\Tenancy\Contracts\Settings;
 use Throwable;
 
 /**

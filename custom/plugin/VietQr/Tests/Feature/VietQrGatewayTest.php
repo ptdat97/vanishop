@@ -11,8 +11,8 @@ use Modules\Payment\Contracts\InvalidCallback;
 use Modules\Payment\Contracts\QueriesStatus;
 use Modules\Payment\Contracts\RefundsPayments;
 use Modules\Payment\Testing\PaymentGatewayContract;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Domain\Money\Money;
-use Modules\Tenancy\Contracts\Settings;
 use Plugin\VietQr\Infrastructure\VietQrGateway;
 use Plugin\VietQr\VietQrServiceProvider;
 

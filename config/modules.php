@@ -12,7 +12,6 @@
 
 return [
     'Shared',
-    'Tenancy',
     'Identity',
     'Extension',
     'Catalog',

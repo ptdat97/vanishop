@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Modules\Storefront\Application;
 
 use Illuminate\Support\Carbon;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 use Symfony\Component\HttpFoundation\Cookie;
 
 /**

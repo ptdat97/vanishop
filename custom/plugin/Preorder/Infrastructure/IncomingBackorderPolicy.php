@@ -7,7 +7,7 @@ namespace Plugin\Preorder\Infrastructure;
 use Modules\Inventory\Contracts\BackorderPolicy;
 use Modules\Inventory\Contracts\Data\BackorderAllowance;
 use Modules\Inventory\Contracts\IncomingStock;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 use Plugin\Preorder\PreorderServiceProvider;
 
 /**

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Modules\Fulfillment\Application;
 
 use Modules\Fulfillment\Contracts\ShippingCarrier;
-use Modules\Tenancy\Contracts\Data\SettingDefinition;
-use Modules\Tenancy\Contracts\Data\SettingGroup;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Data\SettingDefinition;
+use Modules\Shared\Contracts\Data\SettingGroup;
+use Modules\Shared\Contracts\Settings;
 
 /**
  * Cấu hình giao hàng của cửa hàng (Admin → Cài đặt → Kho & giao hàng).

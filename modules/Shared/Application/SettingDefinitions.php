@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Modules\Tenancy\Application;
+namespace Modules\Shared\Application;
 
-use Modules\Tenancy\Contracts\Data\SettingDefinition;
+use Modules\Shared\Contracts\Data\SettingDefinition;
 
 /**
  * Danh mục định nghĩa cấu hình (singleton): module Core và plugin khai báo lúc boot.

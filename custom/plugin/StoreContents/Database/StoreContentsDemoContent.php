@@ -6,8 +6,8 @@ namespace Plugin\StoreContents\Database;
 
 use Modules\Extension\Contracts\DemoContent;
 use Modules\Extension\Contracts\DemoStore;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\StoreLocale;
-use Modules\Tenancy\Contracts\Settings;
 use Plugin\StoreContents\Infrastructure\ExtraContent;
 use Plugin\StoreContents\Persistence\Banner;
 use Plugin\StoreContents\StoreContentsServiceProvider;

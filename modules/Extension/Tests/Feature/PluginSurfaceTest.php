@@ -21,7 +21,7 @@ use Modules\Extension\Tests\Fixtures\GreetingPluginProvider;
 use Modules\Extension\Tests\Fixtures\StorefrontFeaturePluginProvider;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 require_once __DIR__.'/../Fixtures/FixturePlugins.php';
 

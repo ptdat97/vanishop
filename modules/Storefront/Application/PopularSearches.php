@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Storefront\Application;
 
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 /**
  * Từ khoá tìm kiếm nổi bật (`core`/`storefront.popular_searches`, reference-parity §3.2): mỗi dòng một từ khoá.

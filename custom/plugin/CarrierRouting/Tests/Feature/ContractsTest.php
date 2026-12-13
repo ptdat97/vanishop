@@ -6,7 +6,7 @@ use Modules\Fulfillment\Contracts\Data\CarrierAssignmentContext;
 use Modules\Fulfillment\Testing\CarrierAssignmentContract;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 use Plugin\CarrierRouting\CarrierRoutingServiceProvider;
 use Plugin\CarrierRouting\Infrastructure\RoutingRules;
 

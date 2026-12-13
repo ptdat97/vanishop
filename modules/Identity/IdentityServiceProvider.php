@@ -28,10 +28,10 @@ use Modules\Identity\Contracts\StaffNames;
 use Modules\Identity\Http\Middleware\ConfigureAdminSession;
 use Modules\Identity\Http\Middleware\ResolveStaffContext;
 use Modules\Identity\Persistence\Models\StaffUser;
+use Modules\Shared\Contracts\Data\SettingDefinition;
+use Modules\Shared\Contracts\Data\SettingGroup;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\ModuleServiceProvider;
-use Modules\Tenancy\Contracts\Data\SettingDefinition;
-use Modules\Tenancy\Contracts\Data\SettingGroup;
-use Modules\Tenancy\Contracts\Settings;
 
 final class IdentityServiceProvider extends ModuleServiceProvider
 {

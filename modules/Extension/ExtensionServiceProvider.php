@@ -83,10 +83,10 @@ use Modules\Extension\Persistence\Models\PluginRecord;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Identity\Contracts\PermissionRegistry;
+use Modules\Shared\Contracts\Data\SettingGroup;
 use Modules\Shared\Support\CompiledPhpFiles;
 use Modules\Shared\Support\ModuleServiceProvider;
 use Modules\Shared\Support\RouteCache;
-use Modules\Tenancy\Contracts\Data\SettingGroup;
 use Throwable;
 use TorMorten\Eventy\Events;
 

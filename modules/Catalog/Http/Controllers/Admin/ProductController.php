@@ -43,12 +43,12 @@ use Modules\Catalog\Persistence\Models\ProductOptionValue;
 use Modules\Catalog\Persistence\Models\Variant;
 use Modules\Catalog\Persistence\Models\Video;
 use Modules\Extension\Contracts\AdminScreen;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\BulkRun;
 use Modules\Shared\Support\SimpleXlsx;
 use Modules\Shared\Support\SpreadsheetRows;
 use Modules\Shared\Support\StoreClock;
-use Modules\Tenancy\Contracts\Settings;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 

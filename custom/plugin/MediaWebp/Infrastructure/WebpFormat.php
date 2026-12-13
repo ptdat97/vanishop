@@ -7,7 +7,7 @@ namespace Plugin\MediaWebp\Infrastructure;
 use Intervention\Image\Encoders\WebpEncoder;
 use Intervention\Image\Interfaces\EncoderInterface;
 use Modules\Catalog\Contracts\ImageFormat;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 use Plugin\MediaWebp\MediaWebpServiceProvider;
 
 /**

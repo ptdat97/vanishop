@@ -10,7 +10,7 @@ use Modules\Extension\Application\Checkout\CheckoutFieldRegistry;
 use Modules\Extension\Application\Storefront\StorefrontFeatureRegistry;
 use Modules\Extension\Contracts\Data\PluginInfo;
 use Modules\Extension\Contracts\PluginDirectory;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 use Throwable;
 
 final class PluginDirectoryService implements PluginDirectory

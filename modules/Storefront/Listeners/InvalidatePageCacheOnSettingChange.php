@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Modules\Storefront\Listeners;
 
 use Modules\Shared\Contracts\PageCacheInvalidator;
+use Modules\Shared\Events\SettingChanged;
 use Modules\Shared\Support\StorefrontOrigin;
 use Modules\Storefront\Application\Maintenance;
 use Modules\Storefront\Application\PriceVisibility;
-use Modules\Tenancy\Events\SettingChanged;
 
 /**
  * Cấu hình đổi → tag cache trang (ADR-051 §4):

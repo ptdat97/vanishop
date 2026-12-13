@@ -7,7 +7,7 @@ namespace Plugin\CarrierRouting\Infrastructure;
 use Modules\Fulfillment\Contracts\CarrierAssignment;
 use Modules\Fulfillment\Contracts\Data\CarrierAssignmentContext;
 use Modules\Fulfillment\Contracts\Data\CarrierChoice;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 use Plugin\CarrierRouting\CarrierRoutingServiceProvider;
 
 /**

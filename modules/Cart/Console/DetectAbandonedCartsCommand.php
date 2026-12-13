@@ -12,7 +12,7 @@ use Modules\Cart\Contracts\Data\CartSettings;
 use Modules\Cart\Domain\CartStatus;
 use Modules\Cart\Events\CartAbandoned;
 use Modules\Cart\Persistence\Models\Cart;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 /**
  * Phát CartAbandoned cho giỏ của khách còn hàng, không hoạt động quá ngưỡng (chạy 5 phút/lần).

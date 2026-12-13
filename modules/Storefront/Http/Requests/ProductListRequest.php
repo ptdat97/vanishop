@@ -8,7 +8,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Modules\Catalog\Contracts\Data\ProductFilters;
 use Modules\Catalog\Contracts\Data\ProductSearchQuery;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 /**
  * GET /products?q=&category=&collection=&brand=urbanx,lumiere&opt[color]=white,black&opt[size]=S,M&price_min=200000&price_max=500000&attr[material]=silk,linen&sort=&page=&per_page=

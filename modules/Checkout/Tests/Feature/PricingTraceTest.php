@@ -20,7 +20,7 @@ use Modules\Promotion\Contracts\PromotionRule;
 use Modules\Promotion\Tests\Fixtures\MinSubtotalFixtureRule;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 require_once __DIR__.'/CheckoutTestHelpers.php';
 

@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Modules\Tenancy\Persistence\Models;
+namespace Modules\Shared\Persistence\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Modules\Tenancy\Persistence\Database\Factories\LegalEntityFactory;
+use Modules\Shared\Persistence\Database\Factories\LegalEntityFactory;
 
 /**
  * Pháp nhân (công ty có MST) — xuất hoá đơn, nhận tiền.

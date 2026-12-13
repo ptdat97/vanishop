@@ -33,7 +33,7 @@ use Modules\Catalog\Persistence\Models\ProductOptionValue;
 use Modules\Catalog\Persistence\Models\Variant;
 use Modules\Catalog\Persistence\Models\Video;
 use Modules\Extension\Facades\Hook;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 /**
  * Dữ liệu sản phẩm cho storefront (native và Storefront API dùng chung — ADR-009).

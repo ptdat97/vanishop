@@ -6,11 +6,11 @@ namespace Modules\Storefront\Application;
 
 use Modules\Extension\Contracts\AccountPages;
 use Modules\Extension\Contracts\PluginDirectory;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\MoneyFormatter;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Storefront\Application\Theme\Themes;
 use Modules\Storefront\Application\Theme\ThemeSettings;
-use Modules\Tenancy\Contracts\Settings;
 
 /**
  * "Vỏ" của cửa hàng cho mọi kênh (ADR-044): thông tin cần để dựng đầu/chân trang và quyết định

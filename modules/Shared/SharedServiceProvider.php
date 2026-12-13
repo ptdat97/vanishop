@@ -13,6 +13,7 @@ use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Database\DatabaseManager;
+use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
@@ -23,15 +24,21 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Validation\Factory as ValidationFactory;
+use Modules\Shared\Application\DatabaseSettings;
+use Modules\Shared\Application\EloquentLegalEntityDirectory;
 use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
 use Modules\Shared\Application\PageCache\RequestPageTags;
+use Modules\Shared\Application\SettingDefinitions;
+use Modules\Shared\Application\StoreTimezone;
 use Modules\Shared\Console\InvalidatePageCacheCommand;
 use Modules\Shared\Console\PruneIdempotencyKeysCommand;
 use Modules\Shared\Context\ActorType;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Context\ReadOnlyRequest;
+use Modules\Shared\Contracts\LegalEntityDirectory;
 use Modules\Shared\Contracts\PageCacheInvalidator;
 use Modules\Shared\Contracts\PageCacheTags;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Http\LocalizedValidator;
 use Modules\Shared\Http\Middleware\FirstPartySession;
 use Modules\Shared\Http\Middleware\ResolveStorefrontContext;
@@ -66,6 +73,13 @@ final class SharedServiceProvider extends ModuleServiceProvider
         $this->app->singleton(BatchedPageCacheInvalidator::class);
         $this->app->alias(BatchedPageCacheInvalidator::class, PageCacheInvalidator::class);
         $this->app->singleton(MoneyFormatter::class, fn (): MoneyFormatter => MoneyFormatter::fromConfig());
+        $this->app->bind(LegalEntityDirectory::class, EloquentLegalEntityDirectory::class);
+        // Định nghĩa cài đặt sống suốt tiến trình; giá trị nạp một lần mỗi request/job (scoped).
+        $this->app->singleton(SettingDefinitions::class);
+        $this->app->scoped(Settings::class, DatabaseSettings::class);
+        $this->app->scoped(StorefrontOrigin::class, fn (): StorefrontOrigin => new StorefrontOrigin(
+            fn (string $key, mixed $default): mixed => $this->app->make(Settings::class)->explicit('core')[$key] ?? $default,
+        ));
         $this->app->extend('cache', fn (CacheManager $cache): CacheManager => self::registerResilientRedis($cache));
     }
 
@@ -161,5 +175,8 @@ final class SharedServiceProvider extends ModuleServiceProvider
         }
 
         $this->bootModuleResources();
+        // Migration có thể sửa thẳng bảng `settings` — bỏ cache cài đặt.
+        Event::listen(MigrationsEnded::class, fn () => DatabaseSettings::invalidate($this->app->make(Repository::class)));
+        StoreTimezone::register($this->app, $this->app->make(Settings::class));
     }
 }

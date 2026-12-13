@@ -28,7 +28,7 @@
                 │ Notification · Integration             │
                 ├───────────────────────────────────────┤
                 │ 0. Microkernel                         │
-                │ Extension · Identity · Tenancy · Shared│
+                │ Extension · Identity · Shared          │
                 └───────────────────┬───────────────────┘
                 ┌───────────────────▼───────────────────┐
                 │ Infrastructure  MySQL · Redis · S3 ·   │

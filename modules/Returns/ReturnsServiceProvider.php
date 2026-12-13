@@ -30,10 +30,10 @@ use Modules\Returns\Contracts\ReturnPolicy;
 use Modules\Returns\Contracts\Returns;
 use Modules\Returns\Contracts\ReturnStatistics;
 use Modules\Returns\Listeners\PurgeAnonymizedCustomerAttachments;
+use Modules\Shared\Contracts\Data\SettingDefinition;
+use Modules\Shared\Contracts\Data\SettingGroup;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\ModuleServiceProvider;
-use Modules\Tenancy\Contracts\Data\SettingDefinition;
-use Modules\Tenancy\Contracts\Data\SettingGroup;
-use Modules\Tenancy\Contracts\Settings;
 
 final class ReturnsServiceProvider extends ModuleServiceProvider
 {

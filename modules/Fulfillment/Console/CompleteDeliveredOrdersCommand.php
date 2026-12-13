@@ -14,7 +14,7 @@ use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Contracts\OrderTransitions;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 /**
  * Đơn đã giao hết và quá hạn đổi trả → completed (OrderCompleted: loyalty, hoá đơn điện tử… lắng nghe).

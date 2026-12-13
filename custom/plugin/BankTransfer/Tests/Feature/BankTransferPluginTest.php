@@ -3,8 +3,8 @@
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Payment\Contracts\Data\PaymentContext;
 use Modules\Payment\Testing\PaymentGatewayContract;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Domain\Money\Money;
-use Modules\Tenancy\Contracts\Settings;
 use Plugin\BankTransfer\Infrastructure\ManualBankTransferGateway;
 
 PaymentGatewayContract::define('vani.bank-transfer', function () {

@@ -27,7 +27,7 @@ Thứ tự module (ai được dùng Contracts của ai): `config/modules.php` �
 ```text
 plugin ──► Modules\*\Contracts|Events|Testing có #[PluginApi], PluginServiceProvider, Shared\Domain
 module A ─► Contracts/Events của module B (B đứng trước A trong config/modules.php)
-vòng 0 (Shared, Tenancy, Identity, Extension) ─✗─► module thương mại
+vòng 0 (Shared, Identity, Extension) ─✗─► module thương mại
 modules/, app/ ─✗─► Plugin\
 Domain ─✗─► Illuminate\Database, Illuminate\Support\Facades, Illuminate\Http (R8)
 ```

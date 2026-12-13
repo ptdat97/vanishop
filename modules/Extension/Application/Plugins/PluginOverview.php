@@ -14,7 +14,7 @@ use Modules\Extension\Domain\Plugin\PluginManifest;
 use Modules\Extension\Domain\Plugin\PluginStatus;
 use Modules\Extension\Persistence\Models\PluginRecord;
 use Modules\Identity\Contracts\AdminNavigation;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 /**
  * Dữ liệu cho Admin → Plugin (plugin-system §5b): danh sách và trang chi tiết. Chỉ đọc; thao tác vòng đời đi qua

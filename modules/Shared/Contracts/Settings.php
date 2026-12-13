@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\Tenancy\Contracts;
+namespace Modules\Shared\Contracts;
 
 use Modules\Shared\Contracts\PluginApi;
-use Modules\Tenancy\Contracts\Data\SettingDefinition;
+use Modules\Shared\Contracts\Data\SettingDefinition;
 
 /**
  * Service contract: cấu hình của cửa hàng (một cấp, ADR-028) cho Core và plugin.

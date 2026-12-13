@@ -13,7 +13,7 @@ use Modules\Extension\Domain\Hooks\HookType;
 use Modules\Extension\Facades\Hook;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Pricing\Contracts\Data\DiscountCap;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 

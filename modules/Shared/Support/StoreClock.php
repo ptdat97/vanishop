@@ -12,7 +12,7 @@ use DateTimeZone;
 use Illuminate\Support\Carbon;
 
 /**
- * Giờ của cửa hàng: múi giờ lấy từ cấu hình Admin (`core` · `locale.timezone`, Tenancy đăng ký qua useTimezoneSetting()),
+ * Giờ của cửa hàng: múi giờ lấy từ cấu hình Admin (`core` · `locale.timezone`, StoreTimezone đăng ký qua useTimezoneSetting()),
  * chưa đặt thì `vanishop.locale.timezone`; định dạng hiển thị từ `vanishop.locale.formats` — Core không
  * ghi cứng múi giờ hay định dạng của thị trường nào. DB lưu UTC; chỉ đổi múi giờ khi hiển thị/nhập liệu.
  */
@@ -32,7 +32,7 @@ final class StoreClock
 
     /**
      * Nguồn múi giờ đặt trong Admin — đọc mỗi lần gọi (cấu hình nạp mỗi request/job), đổi trong Admin có hiệu lực ngay,
-     * kể cả queue worker đang chạy. Shared không biết Tenancy nên Tenancy đăng ký lúc boot. Chỉ Core gọi; plugin không gọi.
+     * kể cả queue worker đang chạy. StoreTimezone (đọc Settings) đăng ký lúc boot. Chỉ Core gọi; plugin không gọi.
      *
      * @param  (Closure(): mixed)|null  $setting
      */

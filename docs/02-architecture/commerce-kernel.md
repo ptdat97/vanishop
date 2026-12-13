@@ -22,7 +22,7 @@
 │  │  │    Fulfillment · Returns · Notification · Integration ·      │  │  │
 │  │  │    Storefront (tầng ghép)                                    │  │  │
 │  │  │  ┌────────────────────────────────────────────────────────┐  │  │  │
-│  │  │  │ 0. Microkernel   modules/{Shared,Tenancy,Identity,     │  │  │  │
+│  │  │  │ 0. Microkernel   modules/{Shared,Identity,             │  │  │  │
 │  │  │  │                          Extension}                    │  │  │  │
 │  │  │  │    plugin lifecycle · extension registry · hook bus ·  │  │  │  │
 │  │  │  │    event bus theo plugin · settings · quyền · audit ·  │  │  │  │
@@ -63,7 +63,7 @@ Cùng hệ thống, nhìn theo **nhóm nghiệp vụ** thay vì theo vòng — d
    └───────────────────────────┬───────────────────────────┘
    ┌──────────────── Microkernel (vòng 0) ─────────────────┐
    │  Extension (plugin, hook, event) · Identity ·          │
-   │  Tenancy (cửa hàng, cấu hình) · Shared (Money, …)      │
+   │  Shared (Money, cửa hàng, cấu hình, …)                 │
    └────────────────────────────────────────────────────────┘
 ```
 
@@ -73,7 +73,7 @@ Cùng hệ thống, nhìn theo **nhóm nghiệp vụ** thay vì theo vòng — d
 | Commerce | `Pricing`, `Promotion`, `Customer`, `Cart`, `Checkout`, `Ordering`, `Payment`, `Inventory`, `Fulfillment`, `Returns` | Primitive + bất biến của luồng bán |
 | Khung dùng chung | `Notification`, `Integration`, `Storefront` | Thuộc Core (vòng 1), **không** thuộc nền tảng: Notification/Integration biết về đơn hàng (mẫu `order_placed`, payload `vanishop.order.v1`), đặt ở vòng 0 sẽ vi phạm R29 |
 | CMS / nội dung | Plugin `vani.cms` (**Implemented**) | Sở hữu trang, bài viết, chuyên mục, banner và nội dung thêm; dùng extension points của Storefront |
-| Microkernel | `Extension`, `Identity`, `Tenancy`, `Shared` | Không biết thương mại |
+| Microkernel | `Extension`, `Identity`, `Shared` | Không biết thương mại |
 
 ## 2. Tiêu chí: vào Core hay làm plugin
 
@@ -104,7 +104,7 @@ flowchart TD
 
 | Module | Vòng | Ghi chú |
 |---|---|---|
-| Shared, Tenancy, Identity, Extension | 0 | Tenancy = cửa hàng + settings ([ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)) |
+| Shared, Identity, Extension | 0 | Shared gồm cả cửa hàng + settings ([ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md), gộp Tenancy ở [ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)) |
 | Brand, Channel module | — | Không còn module riêng; brand thuộc Catalog ([ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)) |
 | Catalog (gồm brand), Pricing, Inventory, Customer, Cart, Promotion, Checkout, Ordering, Payment, Fulfillment, Returns | 1 | Primitive + bất biến + extension point |
 | Notification, Integration | 1 (khung) | Kênh gửi, connector là plugin |
@@ -203,7 +203,7 @@ Ranh giới không chỉ dựa vào review — vi phạm làm đỏ arch test:
 
 | Ranh giới | Kiểm tra | Cách làm đúng khi cần |
 |---|---|---|
-| Vòng 0 không biết thương mại | R29 (`ArchitectureTest`): `Shared`/`Tenancy`/`Identity`/`Extension` không dùng module vòng 1 (trừ `Tests/`). Kiểm cả class (`arch()`) lẫn mọi file `.php` theo token — file hàm, route, hook (0.4.1) | Registry của vòng 0 nhận khai báo từ module sở hữu. Ví dụ: tài nguyên Admin — Catalog/Ordering/Customer gọi `AdminScreen::declareResource()` trong `register()`; nhóm menu Admin `sales`/`catalog`/`marketing`/`content` do Ordering/Catalog/Promotion/Storefront khai báo. Giá trị của cửa hàng đọc từ cấu hình: đoạn đầu URL bị giữ chỗ lấy từ `vanishop.locale.paths`, nguồn đơn từ `vanishop.storefront.sources` |
+| Vòng 0 không biết thương mại | R29 (`ArchitectureTest`): `Shared`/`Identity`/`Extension` không dùng module vòng 1 (trừ `Tests/`). Kiểm cả class (`arch()`) lẫn mọi file `.php` theo token — file hàm, route, hook (0.4.1) | Registry của vòng 0 nhận khai báo từ module sở hữu. Ví dụ: tài nguyên Admin — Catalog/Ordering/Customer gọi `AdminScreen::declareResource()` trong `register()`; nhóm menu Admin `sales`/`catalog`/`marketing`/`content` do Ordering/Catalog/Promotion/Storefront khai báo. Giá trị của cửa hàng đọc từ cấu hình: đoạn đầu URL bị giữ chỗ lấy từ `vanishop.locale.paths`, nguồn đơn từ `vanishop.storefront.sources` |
 | Vòng 1 không biết vòng 2–3 | R4 (không `use Plugin\`); R28 (`MicrokernelTest`): `modules/` không có implementation cổng/phí giao/thuế ngoài danh sách trung lập, và không có literal trùng mã `code()` của cổng/thuế/hãng do plugin cung cấp hay id plugin — trong `.php` và trong giao diện Core (`.vue`, `.ts`, `.js`, `.blade.php`, 0.4.1) | Chọn theo **capability** hoặc **cấu hình**. Ví dụ: đơn đổi hàng thu chênh qua `Payments::collectOnDeliveryGateway()` (cổng có `collectsOnDelivery`), cảnh báo tỷ lệ lỗi bỏ qua `Payments::offlineGateways()`; thuế mặc định đặt ở `config/vanishop.php` của cửa hàng, Core chỉ biết `none` |
 | Plugin không dùng nội bộ Core | R5 theo **danh sách cho phép** (0.4.1): plugin chỉ tham chiếu `Contracts`, `Events`, `Testing`, `Shared\Domain`, `PluginServiceProvider` và class hỗ trợ đã chốt (`Shared\Support\{StoreLocale, StoreClock, MoneyFormatter, LocalizedUrls}`, `Extension\Facades\Hook`) — tất cả nằm trong `public-api.snapshot` | Thiếu thì thêm extension point (§9); thêm class hỗ trợ = sửa danh sách + snapshot + CHANGELOG-extension |
 

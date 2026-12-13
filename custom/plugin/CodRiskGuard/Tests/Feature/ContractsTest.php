@@ -6,7 +6,7 @@ use Modules\Ordering\Testing\OrderRiskSignalContract;
 use Modules\Ordering\Tests\Fixtures\ContractOrders;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 use Plugin\CodRiskGuard\CodRiskGuardServiceProvider;
 use Plugin\CodRiskGuard\Infrastructure\RiskRules;
 

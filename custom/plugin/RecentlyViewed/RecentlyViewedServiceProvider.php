@@ -6,8 +6,8 @@ namespace Plugin\RecentlyViewed;
 
 use Modules\Extension\PluginServiceProvider;
 use Modules\Identity\Contracts\PermissionRegistry;
+use Modules\Shared\Contracts\Settings;
 use Modules\Storefront\Contracts\Data\SlotView;
-use Modules\Tenancy\Contracts\Settings;
 
 /**
  * Lịch sử sản phẩm đã xem trong trình duyệt và các mục gợi ý PDP/giỏ hàng.

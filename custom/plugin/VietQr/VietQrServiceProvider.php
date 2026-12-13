@@ -7,7 +7,7 @@ namespace Plugin\VietQr;
 use Illuminate\Contracts\Foundation\Application;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Payment\Contracts\PaymentGateway;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 use Plugin\VietQr\Infrastructure\VietQrGateway;
 
 final class VietQrServiceProvider extends PluginServiceProvider

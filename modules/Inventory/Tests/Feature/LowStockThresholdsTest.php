@@ -4,7 +4,7 @@ use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Extension\Facades\Hook;
 use Modules\Inventory\Application\LowStockThreshold;
 use Modules\Inventory\Contracts\LowStockThresholds;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 it('ngưỡng chung lấy từ cài đặt cửa hàng; ngưỡng theo sản phẩm đi qua filter với id sản phẩm và danh mục', function () {
     T::seed(fn () => app(Settings::class)->set('core', LowStockThreshold::SETTING, 4));

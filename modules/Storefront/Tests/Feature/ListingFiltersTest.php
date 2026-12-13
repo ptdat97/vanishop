@@ -13,7 +13,7 @@ use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Pricing\Application\PriceListService;
 use Modules\Pricing\Persistence\Models\PriceList;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 use Tests\Support\QueryLog;
 
 beforeEach(function () {

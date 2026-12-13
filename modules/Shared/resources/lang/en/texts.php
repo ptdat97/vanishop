@@ -21,4 +21,8 @@ return [
         'request_idempotency_key_being_processed' => 'A request with this Idempotency-Key is being processed. Please try again later.',
     ],
     'weekly_schedule_invalid' => 'Invalid weekly schedule: pick at least one day, times as HH:MM, at most 3 windows.',
+    'timezone' => [
+        'label' => 'Store timezone',
+        'help' => 'Times shown and entered in the Admin, emails, monthly order numbers, report periods and the time nightly jobs run. Saved data does not change (stored in UTC). Leave empty to use the default time zone.',
+    ],
 ];

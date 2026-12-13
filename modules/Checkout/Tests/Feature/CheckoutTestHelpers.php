@@ -11,7 +11,7 @@ use Modules\Inventory\Persistence\Models\Location;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Promotion\Persistence\Models\Promotion;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 require_once __DIR__.'/../../../Inventory/Tests/Feature/InventoryTestHelpers.php';
 

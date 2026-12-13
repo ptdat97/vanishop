@@ -9,7 +9,7 @@ use Illuminate\Support\Collection;
 use Modules\Cart\Contracts\Data\CartSettings;
 use Modules\Cart\Domain\CartStatus;
 use Modules\Cart\Persistence\Models\Cart;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 /**
  * Xoá giỏ không hoạt động quá hạn (mặc định 30 ngày). Giỏ đã đặt hàng được giữ lại để truy vết.

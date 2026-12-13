@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
 use JsonException;
 use Modules\Extension\Contracts\Data\FieldDefinition;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 /**
  * Theme của native storefront (storefront §2, ADR-025): một theme đang hoạt động cho cả cửa hàng (cấu hình

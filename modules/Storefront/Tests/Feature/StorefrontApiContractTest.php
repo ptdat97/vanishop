@@ -29,8 +29,8 @@ use Modules\Pricing\Persistence\Models\PriceList;
 use Modules\Returns\Persistence\Models\ReturnRequest;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\StoreClock;
-use Modules\Tenancy\Contracts\Settings;
 use Tests\Support\JsonSchemaSubset;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';

@@ -41,11 +41,11 @@ use Modules\Integration\Domain\RetryPolicy;
 use Modules\Integration\Http\Middleware\AuthenticateIntegrationClient;
 use Modules\Integration\Http\Middleware\RequireIntegrationScope;
 use Modules\Integration\Persistence\Models\IntegrationClient;
+use Modules\Shared\Contracts\Data\SettingDefinition;
+use Modules\Shared\Contracts\Data\SettingGroup;
 use Modules\Shared\Contracts\Metrics;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\ModuleServiceProvider;
-use Modules\Tenancy\Contracts\Data\SettingDefinition;
-use Modules\Tenancy\Contracts\Data\SettingGroup;
-use Modules\Tenancy\Contracts\Settings;
 
 /**
  * Integration platform: event feed, outbox/inbox, webhook, Integration API v1, replay (ADR-005, ADR-013).

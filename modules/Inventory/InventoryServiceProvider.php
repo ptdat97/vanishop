@@ -60,10 +60,10 @@ use Modules\Inventory\Contracts\StockMovements;
 use Modules\Inventory\Contracts\StockOverview;
 use Modules\Inventory\Events\AvailabilityChanged;
 use Modules\Inventory\Persistence\Models\Location;
+use Modules\Shared\Contracts\Data\SettingDefinition;
+use Modules\Shared\Contracts\Data\SettingGroup;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\ModuleServiceProvider;
-use Modules\Tenancy\Contracts\Data\SettingDefinition;
-use Modules\Tenancy\Contracts\Data\SettingGroup;
-use Modules\Tenancy\Contracts\Settings;
 
 final class InventoryServiceProvider extends ModuleServiceProvider
 {

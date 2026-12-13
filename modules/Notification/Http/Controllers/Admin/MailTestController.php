@@ -10,7 +10,7 @@ use Illuminate\Mail\Message;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use Modules\Extension\Contracts\SettingPermissions;
-use Modules\Tenancy\Contracts\Data\SettingGroup;
+use Modules\Shared\Contracts\Data\SettingGroup;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 /**

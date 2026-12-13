@@ -5,7 +5,7 @@ use Modules\Fulfillment\Contracts\ShippingCarrier;
 use Modules\Fulfillment\Tests\Feature\Fixtures\FakeApiCarrier;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 require_once __DIR__.'/../../../Inventory/Tests/Feature/InventoryTestHelpers.php';
 

@@ -20,8 +20,8 @@ use Modules\Catalog\Persistence\Models\LinkType;
 use Modules\Catalog\Persistence\Models\MediaFolder;
 use Modules\Catalog\Persistence\Models\Product;
 use Modules\Catalog\Persistence\Models\ProductCollection;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\StoreLocale;
-use Modules\Tenancy\Contracts\Settings;
 
 /**
  * Phần catalog ngoài sản phẩm/danh mục: thuộc tính (bảng thông số, bộ lọc, thuộc tính nội bộ), thương hiệu thứ hai, sản

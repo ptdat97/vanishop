@@ -6,8 +6,8 @@ namespace Modules\Storefront\Application\Builder;
 
 use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Shared\Contracts\PageCacheTags;
+use Modules\Shared\Contracts\Settings;
 use Modules\Storefront\Application\PageBlocks;
-use Modules\Tenancy\Contracts\Settings;
 
 /**
  * Builder trang chủ (Admin → Giao diện → Trang chủ): danh sách block admin kéo thả, lưu ở `core.storefront.builder.home`.

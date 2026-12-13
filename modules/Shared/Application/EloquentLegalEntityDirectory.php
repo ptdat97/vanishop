@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\Tenancy\Application;
+namespace Modules\Shared\Application;
 
-use Modules\Tenancy\Contracts\LegalEntityDirectory;
-use Modules\Tenancy\Persistence\Models\LegalEntity;
+use Modules\Shared\Contracts\LegalEntityDirectory;
+use Modules\Shared\Persistence\Models\LegalEntity;
 
 final class EloquentLegalEntityDirectory implements LegalEntityDirectory
 {

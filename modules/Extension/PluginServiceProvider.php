@@ -30,13 +30,13 @@ use Modules\Extension\Contracts\SettingPermissions;
 use Modules\Extension\Contracts\StorefrontToasts;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\PermissionRegistry;
+use Modules\Shared\Contracts\Data\SettingDefinition;
 use Modules\Shared\Contracts\PageCacheInvalidator;
 use Modules\Shared\Contracts\PageCacheTags;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Http\StorefrontRouteMiddleware;
 use Modules\Shared\Support\AdminPath;
 use Modules\Shared\Support\StoreLocale;
-use Modules\Tenancy\Contracts\Data\SettingDefinition;
-use Modules\Tenancy\Contracts\Settings;
 use ReflectionClass;
 
 /**
@@ -145,7 +145,7 @@ abstract class PluginServiceProvider extends ServiceProvider
 
     /**
      * Khai báo cấu hình của plugin (namespace = plugin id) → Admin → Cài đặt sinh form.
-     * Đọc lúc chạy qua contract `Modules\Tenancy\Contracts\Settings::get($pluginId, $key, $default)`.
+     * Đọc lúc chạy qua contract `Modules\Shared\Contracts\Settings::get($pluginId, $key, $default)`.
      *
      * Giá trị theo ngôn ngữ: khai một khoá cho mỗi ngôn ngữ cửa hàng, vd. `message.vi`, `message.en` (`StoreLocale::supported()`).
      *

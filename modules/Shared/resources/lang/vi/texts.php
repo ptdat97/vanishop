@@ -21,4 +21,8 @@ return [
         'request_idempotency_key_being_processed' => 'Yêu cầu với Idempotency-Key này đang được xử lý. Vui lòng thử lại sau.',
     ],
     'weekly_schedule_invalid' => 'Lịch lặp theo tuần không hợp lệ: chọn ít nhất một ngày, giờ dạng HH:MM, tối đa 3 khung.',
+    'timezone' => [
+        'label' => 'Múi giờ cửa hàng',
+        'help' => 'Giờ hiển thị và nhập trong Admin, email, số đơn theo tháng, kỳ báo cáo và giờ chạy tác vụ hằng đêm. Dữ liệu đã lưu không đổi (lưu theo UTC). Để trống: dùng múi giờ mặc định.',
+    ],
 ];

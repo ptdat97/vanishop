@@ -7,7 +7,7 @@ use Modules\Identity\Application\AdminPathSetting;
 use Modules\Identity\Application\RecordStaffLogin;
 use Modules\Identity\Persistence\Models\AuditLog;
 use Modules\Identity\Persistence\Models\StaffUser;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 /**
  * Đặt biến môi trường cho lần boot kế tiếp. Repository env của Laravel là static và nhớ các biến nó đã nạp

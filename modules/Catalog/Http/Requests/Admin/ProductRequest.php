@@ -14,8 +14,8 @@ use Modules\Catalog\Application\Products\VariantImages;
 use Modules\Catalog\Domain\ProductStatus;
 use Modules\Catalog\Persistence\Models\Product;
 use Modules\Shared\Contracts\RichText;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\StoreLocale;
-use Modules\Tenancy\Contracts\Settings;
 
 final class ProductRequest extends FormRequest
 {

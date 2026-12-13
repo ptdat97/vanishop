@@ -11,7 +11,7 @@ use Modules\Inventory\Domain\StockLevel;
 use Modules\Inventory\Persistence\Models\StockLevelRecord;
 use Modules\Inventory\Persistence\Models\StockMovement;
 use Modules\Shared\Context\CurrentContext;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 /**
  * Đọc/ghi dòng tồn có khoá và ghi sổ biến động. Chỉ dùng BÊN TRONG transaction.

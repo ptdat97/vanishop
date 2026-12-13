@@ -124,7 +124,7 @@ interface Modules\Catalog\Contracts\CollectionPages
   sitemapSlugs(int $limit): iterable
 class Modules\Catalog\Contracts\Data\DefaultWeight
   const SETTING = 'catalog.default_weight_gram'
-  static grams(Modules\Tenancy\Contracts\Settings $settings): int
+  static grams(Modules\Shared\Contracts\Settings $settings): int
 class Modules\Catalog\Contracts\Data\ImageSize
   const MIN = 16
   const MAX = 8000
@@ -755,11 +755,11 @@ interface Modules\Extension\Contracts\RichTextEditor
   const TAG = 'vani.admin.rich_text.editors'
   component(): string
 interface Modules\Extension\Contracts\SettingActions
-  add(Modules\Tenancy\Contracts\Data\SettingGroup $group, string $label, string $route): void
-  for(Modules\Tenancy\Contracts\Data\SettingGroup $group): array
+  add(Modules\Shared\Contracts\Data\SettingGroup $group, string $label, string $route): void
+  for(Modules\Shared\Contracts\Data\SettingGroup $group): array
 class Modules\Extension\Contracts\SettingPermissions
   const ALL = 'settings.manage'
-  static forGroup(Modules\Tenancy\Contracts\Data\SettingGroup $group): string
+  static forGroup(Modules\Shared\Contracts\Data\SettingGroup $group): string
   static forPlugin(string $pluginId): string
 interface Modules\Extension\Contracts\StorefrontToasts
   const TYPES = array (
@@ -1528,7 +1528,7 @@ interface Modules\Pricing\Contracts\CustomerGroupDirectory
 class Modules\Pricing\Contracts\Data\DiscountCap
   const SETTING = 'pricing.max_discount_percent'
   const DEFAULT_PERCENT = 50
-  static basisPoints(Modules\Tenancy\Contracts\Settings $settings): int
+  static basisPoints(Modules\Shared\Contracts\Settings $settings): int
 class Modules\Pricing\Contracts\Data\ManagedPriceList
   const TYPE_SALE = 'sale'
   const TYPE_MEMBER = 'member'
@@ -1803,7 +1803,35 @@ class Modules\Shared\Contracts\Data\Alert
   const RESOLVED = 'resolved'
   __construct(string $key, string $severity, string $state, string $title, string $detail, DateTimeImmutable $since)
   subject(): string
+class Modules\Shared\Contracts\Data\SettingDefinition
+  const TYPES = array (
+  0 => 'string',
+  1 => 'secret',
+  2 => 'text',
+  3 => 'rich_text',
+  4 => 'int',
+  5 => 'bool',
+  6 => 'select',
+  7 => 'media',
+)
+  __construct(string $namespace, string $key, string $label, string $type = 'string', mixed $default = NULL, array $options = array (
+), ?string $help = NULL, ?string $optionsFromTag = NULL, array $rules = array (
+), ?Modules\Shared\Contracts\Data\SettingGroup $group = NULL)
+enum Modules\Shared\Contracts\Data\SettingGroup
+  const Store = \Modules\Shared\Contracts\Data\SettingGroup::Store
+  const Appearance = \Modules\Shared\Contracts\Data\SettingGroup::Appearance
+  const Seo = \Modules\Shared\Contracts\Data\SettingGroup::Seo
+  const Sales = \Modules\Shared\Contracts\Data\SettingGroup::Sales
+  const Inventory = \Modules\Shared\Contracts\Data\SettingGroup::Inventory
+  const Orders = \Modules\Shared\Contracts\Data\SettingGroup::Orders
+  const Mail = \Modules\Shared\Contracts\Data\SettingGroup::Mail
+  const Other = \Modules\Shared\Contracts\Data\SettingGroup::Other
+  static cases(): array
+  static from(string|int $value): static
+  static tryFrom(string|int $value): ?static
 interface Modules\Shared\Contracts\InTransactionEvent
+interface Modules\Shared\Contracts\LegalEntityDirectory
+  all(): array
 interface Modules\Shared\Contracts\Metrics
   increment(string $name, int $by = 1, string $key = 'all'): void
   gauge(string $name, int $value, string $key = 'all'): void
@@ -1838,12 +1866,25 @@ class Modules\Shared\Contracts\RichText
   static description(?string $value): array
   static plain(string $value): string
   static mediaIds(string $value): array
+interface Modules\Shared\Contracts\Settings
+  get(string $namespace, string $key, mixed $default = NULL): mixed
+  set(string $namespace, string $key, mixed $value): void
+  forget(string $namespace, string $key): void
+  explicit(string $namespace): array
+  define(Modules\Shared\Contracts\Data\SettingDefinition $definition): void
+  definitions(?string $namespace = NULL): array
 interface Modules\Shared\Contracts\ShippingAddresses
   directory(): ?Modules\Shared\Contracts\AddressDirectory
   normalize(array $address): ?array
 class Modules\Shared\Events\PageCacheTagsInvalidated
   __construct(array $tags)
   everything(): bool
+  static dispatch(...$arguments)
+  static dispatchIf($boolean, ...$arguments)
+  static dispatchUnless($boolean, ...$arguments)
+  static broadcast(...$arguments)
+class Modules\Shared\Events\SettingChanged
+  __construct(string $namespace, string $key, mixed $value)
   static dispatch(...$arguments)
   static dispatchIf($boolean, ...$arguments)
   static dispatchUnless($boolean, ...$arguments)
@@ -1961,47 +2002,6 @@ interface Modules\Storefront\Contracts\StorefrontEnricher
 )
   resource(): string
   enrich(array $items, string $locale): array
-class Modules\Tenancy\Contracts\Data\SettingDefinition
-  const TYPES = array (
-  0 => 'string',
-  1 => 'secret',
-  2 => 'text',
-  3 => 'rich_text',
-  4 => 'int',
-  5 => 'bool',
-  6 => 'select',
-  7 => 'media',
-)
-  __construct(string $namespace, string $key, string $label, string $type = 'string', mixed $default = NULL, array $options = array (
-), ?string $help = NULL, ?string $optionsFromTag = NULL, array $rules = array (
-), ?Modules\Tenancy\Contracts\Data\SettingGroup $group = NULL)
-enum Modules\Tenancy\Contracts\Data\SettingGroup
-  const Store = \Modules\Tenancy\Contracts\Data\SettingGroup::Store
-  const Appearance = \Modules\Tenancy\Contracts\Data\SettingGroup::Appearance
-  const Seo = \Modules\Tenancy\Contracts\Data\SettingGroup::Seo
-  const Sales = \Modules\Tenancy\Contracts\Data\SettingGroup::Sales
-  const Inventory = \Modules\Tenancy\Contracts\Data\SettingGroup::Inventory
-  const Orders = \Modules\Tenancy\Contracts\Data\SettingGroup::Orders
-  const Mail = \Modules\Tenancy\Contracts\Data\SettingGroup::Mail
-  const Other = \Modules\Tenancy\Contracts\Data\SettingGroup::Other
-  static cases(): array
-  static from(string|int $value): static
-  static tryFrom(string|int $value): ?static
-interface Modules\Tenancy\Contracts\LegalEntityDirectory
-  all(): array
-interface Modules\Tenancy\Contracts\Settings
-  get(string $namespace, string $key, mixed $default = NULL): mixed
-  set(string $namespace, string $key, mixed $value): void
-  forget(string $namespace, string $key): void
-  explicit(string $namespace): array
-  define(Modules\Tenancy\Contracts\Data\SettingDefinition $definition): void
-  definitions(?string $namespace = NULL): array
-class Modules\Tenancy\Events\SettingChanged
-  __construct(string $namespace, string $key, mixed $value)
-  static dispatch(...$arguments)
-  static dispatchIf($boolean, ...$arguments)
-  static dispatchUnless($boolean, ...$arguments)
-  static broadcast(...$arguments)
 function vani_phone(?string $phone): string
 function vani_route(string $name, mixed $parameters = array (
 ), ?string $locale = NULL, bool $absolute = true): string

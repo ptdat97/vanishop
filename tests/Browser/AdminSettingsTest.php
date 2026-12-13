@@ -2,7 +2,7 @@
 
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Inventory\Application\LowStockThreshold;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 beforeEach(function () {
     T::seed(function (): void {

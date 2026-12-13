@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\EInvoice\Application;
 
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 use Plugin\EInvoice\Contracts\Data\InvoiceParty;
 use Plugin\EInvoice\EInvoiceServiceProvider;
 

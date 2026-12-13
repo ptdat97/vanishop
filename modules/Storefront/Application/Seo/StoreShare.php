@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Modules\Storefront\Application\Seo;
 
 use Modules\Catalog\Contracts\MediaUrls;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 /**
  * Giá trị mặc định khi chia sẻ link và cho Google (Admin → Cài đặt): mô tả cửa hàng (`core`/`storefront.meta_description`

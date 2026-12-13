@@ -10,7 +10,7 @@ use Modules\Checkout\Contracts\Data\TotalsContext;
 use Modules\Checkout\Contracts\Data\TotalsLine;
 use Modules\Checkout\Contracts\TotalsCalculator;
 use Modules\Pricing\Contracts\Data\DiscountCap;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 /**
  * Chốt chặn (790, trước thuế để thuế tính trên số đã kẹp): mọi giảm giá — kể cả của calculator plugin (300–399) và hook

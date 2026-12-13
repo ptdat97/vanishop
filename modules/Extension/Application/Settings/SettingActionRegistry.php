@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Modules\Extension\Application\Settings;
 
 use Modules\Extension\Contracts\SettingActions;
-use Modules\Tenancy\Contracts\Data\SettingGroup;
+use Modules\Shared\Contracts\Data\SettingGroup;
 
 final class SettingActionRegistry implements SettingActions
 {

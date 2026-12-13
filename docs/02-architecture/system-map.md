@@ -25,7 +25,7 @@ Ngoài ra có hai cửa vào **từ hệ thống ngoài** (không phải bề m�
 | Namespace | Thư mục | Vai trò | Được sửa khi thêm capability? |
 |---|---|---|---|
 | `App\` | `app/` | Khung Laravel: provider nạp module, middleware Inertia, dashboard tối thiểu, logging | Hạn chế, không chứa nghiệp vụ |
-| `Modules\` | `modules/` | **Commerce Kernel**: 18 module | Chỉ khi thêm **extension point tổng quát** (R1) |
+| `Modules\` | `modules/` | **Commerce Kernel**: 17 module | Chỉ khi thêm **extension point tổng quát** (R1) |
 | `Plugin\` | `custom/plugin/` | Capability nghiệp vụ | Có |
 
 Theme storefront hiện tại là `custom/theme/vani-base`.
@@ -35,16 +35,16 @@ Theme storefront hiện tại là `custom/theme/vani-base`.
 `App\Providers\ModuleServiceProvider` đăng ký provider của từng module theo **đúng thứ tự** trong `config/modules.php` (upstream trước):
 
 ```text
-Shared → Tenancy → Identity → Extension
+Shared → Identity → Extension
 → Catalog → Pricing → Inventory → Cart → Promotion → Ordering → Customer
 → Payment → Checkout → Fulfillment → Returns → Notification → Integration → Storefront
 ```
 
-Vòng theo [commerce-kernel §1](commerce-kernel.md): Shared, Tenancy, Identity, Extension = **vòng 0** (microkernel); module thương mại = **vòng 1**; plugin = vòng 2–3. Brand là model của Catalog, không phải module tenancy.
+Vòng theo [commerce-kernel §1](commerce-kernel.md): Shared, Identity, Extension = **vòng 0** (microkernel); module thương mại = **vòng 1**; plugin = vòng 2–3. Brand là model của Catalog, không phải module tenancy.
 
 | Nhóm | Module | Vai trò |
 |---|---|---|
-| Vòng 0 — nền tảng | Shared, Tenancy, Identity | Money, context, settings, nhân viên + RBAC + audit |
+| Vòng 0 — nền tảng | Shared, Identity | Money, context, settings, nhân viên + RBAC + audit |
 | Vòng 0 — microkernel | **Extension** | Hook registry, plugin loader, lifecycle, kích hoạt toàn cửa hàng, registry implementation (`Extensions`) |
 | Vòng 1 — thương mại | Catalog, Pricing, Inventory, Cart, Promotion, Ordering, Customer, Payment, Checkout, Fulfillment, Returns | Primitives + invariants |
 | Vòng 1 — khung dùng chung | Notification, Integration | Extension point + primitive cho nhiều plugin |

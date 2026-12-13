@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Cache;
 use Modules\Inventory\Contracts\AvailabilityReader;
 use Modules\Inventory\Contracts\LowStockThresholds;
 use Modules\Ordering\Contracts\OrderStatistics;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 use Plugin\ScarcitySignals\ScarcitySignalsServiceProvider;
 
 /**

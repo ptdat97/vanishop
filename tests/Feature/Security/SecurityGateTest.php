@@ -2,7 +2,7 @@
 
 use Illuminate\Support\Facades\Redis;
 use Modules\Notification\Application\Mail\MailSettings;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 /*
 | Go-live gate (bảo mật): header bảo mật trên mọi response; vani:security:check chặn cấu hình production sai.

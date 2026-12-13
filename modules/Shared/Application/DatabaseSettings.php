@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Modules\Tenancy\Application;
+namespace Modules\Shared\Application;
 
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Modules\Shared\Contracts\PageCacheTags;
-use Modules\Tenancy\Contracts\Data\SettingDefinition;
-use Modules\Tenancy\Contracts\Settings;
-use Modules\Tenancy\Events\SettingChanged;
-use Modules\Tenancy\Persistence\Models\SettingRecord;
+use Modules\Shared\Contracts\Data\SettingDefinition;
+use Modules\Shared\Contracts\Settings;
+use Modules\Shared\Events\SettingChanged;
+use Modules\Shared\Persistence\Models\SettingRecord;
 use Throwable;
 
 /**

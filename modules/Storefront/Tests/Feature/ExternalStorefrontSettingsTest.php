@@ -4,9 +4,9 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Identity\Persistence\Models\StaffUser;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Http\RateLimits;
 use Modules\Shared\Support\StorefrontOrigin;
-use Modules\Tenancy\Contracts\Settings;
 
 it('Cài đặt Giao diện mặc định dùng Blade và chỉ dùng URL đã lưu khi chọn Headless', function () {
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'settings.manage'])->create(), 'staff');
@@ -130,7 +130,7 @@ it('chỉ xuất link nhạy cảm đến origin production đã duyệt', funct
 it('chuyển khóa lưu cũ thành hash và giữ khả năng xác thực', function () {
     $key = str_repeat('m', 32);
     app(Settings::class)->set('core', StorefrontOrigin::KEYS_SETTING, $key);
-    (require base_path('modules/Tenancy/Persistence/Database/migrations/2026_12_07_000100_hash_storefront_trusted_keys.php'))->up();
+    (require base_path('modules/Shared/Persistence/Database/migrations/2026_12_07_000100_hash_storefront_trusted_keys.php'))->up();
     $row = DB::table('settings')->where(['namespace' => 'core', 'key' => StorefrontOrigin::KEYS_SETTING])->sole();
     expect(json_decode(Crypt::decryptString($row->value), true))->toBe(['sha256' => [hash('sha256', $key)]]);
     $this->getJson('/api/storefront/v1/store', [RateLimits::STOREFRONT_KEY_HEADER => $key])->assertOk()->assertHeader('X-RateLimit-Limit', '3000');

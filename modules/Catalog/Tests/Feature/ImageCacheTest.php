@@ -10,7 +10,7 @@ use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Catalog\Persistence\Models\Media;
 use Modules\Identity\Persistence\Models\StaffUser;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 beforeEach(function () {
     Storage::fake('public');

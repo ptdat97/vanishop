@@ -10,10 +10,10 @@ use Modules\Catalog\Contracts\Data\VariantOptionsText;
 use Modules\Fulfillment\Domain\ShipmentStatus;
 use Modules\Fulfillment\Persistence\Models\Shipment;
 use Modules\Ordering\Contracts\OrderReader;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Domain\BusinessRuleViolation;
 use Modules\Shared\Support\Phones;
 use Modules\Shared\Support\StoreLocale;
-use Modules\Tenancy\Contracts\Settings;
 
 /**
  * Trao đổi file với hãng vận chuyển (0.3.97) — shop đẩy đơn lên nhiều hãng bằng tay (SME, vision §2.1):

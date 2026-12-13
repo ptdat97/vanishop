@@ -12,11 +12,11 @@ use Modules\Catalog\Persistence\Models\Product;
 use Modules\Catalog\Persistence\Models\ProductCollection;
 use Modules\Extension\Contracts\DemoContent;
 use Modules\Extension\Contracts\Extensions;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Storefront\Application\Builder\BuilderEngine;
 use Modules\Storefront\Application\Menus\MenuRepository;
 use Modules\Storefront\Application\Theme\ThemeSettings;
-use Modules\Tenancy\Contracts\Settings;
 
 /**
  * Giao diện: trang chủ (trình chiếu, cam kết, hàng mới, lưới banner, tab sản phẩm, bán chạy, lookbook, tin tức, đã xem),

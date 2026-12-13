@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Pricing\Contracts\Data;
 
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 /**
  * Mức giảm tối đa so với giá niêm yết, cho giá sale của bảng giá và khuyến mãi. Một nguồn duy nhất: Admin → Cài đặt →

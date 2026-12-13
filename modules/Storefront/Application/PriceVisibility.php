@@ -6,7 +6,7 @@ namespace Modules\Storefront\Application;
 
 use Modules\Shared\Context\ActorType;
 use Modules\Shared\Context\CurrentContext;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 /**
  * Chỗ duy nhất quyết định có hiện giá không (`core` / `storefront.price_visibility`, reference-parity §3.2). `members`:

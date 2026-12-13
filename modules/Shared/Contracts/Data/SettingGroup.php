@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\Tenancy\Contracts\Data;
+namespace Modules\Shared\Contracts\Data;
 
 use Modules\Shared\Contracts\PluginApi;
 

@@ -29,9 +29,9 @@ use Modules\Payment\Tests\Feature\Fixtures\FakeOnlineGateway;
 use Modules\Payment\Tests\Fixtures\LimitedPayout;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\ExternalCallInTransaction;
-use Modules\Tenancy\Contracts\Settings;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 

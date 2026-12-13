@@ -16,8 +16,8 @@ use Modules\Pricing\Domain\BulkPriceRule;
 use Modules\Pricing\Domain\PriceListType;
 use Modules\Pricing\Persistence\Models\Price;
 use Modules\Pricing\Persistence\Models\PriceList;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\MoneyFormatter;
-use Modules\Tenancy\Contracts\Settings;
 
 /**
  * Trang làm việc của một bảng giá (đợt 1 — thao tác gọn): mọi SKU đang có trong bảng (tìm, phân trang), tìm sản phẩm để

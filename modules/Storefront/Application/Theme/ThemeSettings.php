@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Shared\Contracts\RichText;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\StoreLocale;
-use Modules\Tenancy\Contracts\Settings;
 
 /**
  * Giá trị cấu hình đầu/chân trang… theo schema theme khai báo (reference-parity §3.16-3). Core không biết trường nào:

@@ -15,7 +15,7 @@ use Modules\Ordering\Persistence\Models\Order;
 use Modules\Payment\Persistence\Models\Payment;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 use Plugin\Preorder\PreorderServiceProvider;
 
 require_once __DIR__.'/../../../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';

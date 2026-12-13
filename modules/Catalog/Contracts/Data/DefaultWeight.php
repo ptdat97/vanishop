@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Catalog\Contracts\Data;
 
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 
 /**
  * Khối lượng mặc định của một sản phẩm (gram) khi SKU chưa nhập khối lượng — Admin → Cài đặt → Kho & giao hàng (để

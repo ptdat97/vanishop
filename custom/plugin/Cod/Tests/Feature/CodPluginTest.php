@@ -7,7 +7,7 @@ use Modules\Extension\Application\Plugins\PluginOperationFailed;
 use Modules\Payment\Testing\PaymentGatewayContract;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
-use Modules\Tenancy\Contracts\Settings;
+use Modules\Shared\Contracts\Settings;
 use Plugin\Cod\Infrastructure\CodGateway;
 
 require_once __DIR__.'/../../../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
