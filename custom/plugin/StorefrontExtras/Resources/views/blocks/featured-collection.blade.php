@@ -10,7 +10,7 @@
             </div>
         @endif
         <div class="min-w-0">
-            <h2 class="vani-editorial-title text-primary">{{ $title }}</h2>
+            <h2 class="vani-section-title text-primary">{{ $title }}</h2>
             @if (! empty($description_html))
                 <div class="vani-prose mt-3 max-w-prose text-slate-600">{!! $description_html !!}</div>
             @elseif ($description !== '')

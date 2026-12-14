@@ -18,7 +18,7 @@
         @if ($eyebrow)
             <p class="mb-3 text-xs text-accent">{{ $eyebrow }}</p>
         @endif
-        <h1 id="{{ $titleId }}" class="vani-editorial-title">{{ $heading }}</h1>
+        <h1 id="{{ $titleId }}" class="vani-page-title">{{ $heading }}</h1>
         @if ($introHtml)
             <div class="vani-prose mt-3 max-w-prose text-sm leading-relaxed text-accent sm:text-base">{!! $introHtml !!}</div>
         @elseif ($intro)

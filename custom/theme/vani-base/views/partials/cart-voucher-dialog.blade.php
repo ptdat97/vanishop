@@ -19,7 +19,7 @@
 
     @if (($voucher['codes'] ?? []) !== [])
         <section class="space-y-2">
-            <h3 class="font-medium">{{ __('theme::cart.voucher_applied') }}</h3>
+            <h3 class="vani-panel-title">{{ __('theme::cart.voucher_applied') }}</h3>
             @foreach ($voucher['codes'] as $attached)
                 <div class="flex items-center justify-between gap-2 rounded-md border border-dashed border-emerald-500 bg-emerald-50/50 px-3 py-2" data-cart-voucher-code="{{ $attached['code'] }}">
                     <span><span class="font-mono font-medium">{{ $attached['code'] }}</span>

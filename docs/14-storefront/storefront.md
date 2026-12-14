@@ -192,7 +192,7 @@ StorefrontExtras có block `extras_featured_collection` tại Admin → Giao di�
 
 ## 4b. Đầu & chân trang theo schema theme
 
-Vani Base dùng khung toàn chiều rộng với cùng lề ngang cho header, Hero, lưới sản phẩm, footer và Builder Preview. Lề là 16 px dưới `md` và co giãn từ 32 đến 48 px trên desktop. Tiêu đề nhóm dùng chữ hoa cỡ 13–14 px, độ đậm vừa, chiều cao dòng 1,5 và khoảng cách chữ 0,16 em. Tiêu đề trang và Hero lớn hơn theo viewport. Điều hướng, thao tác, nhãn form, thông báo, tên sản phẩm và nội dung giữ nguyên cách viết. Văn bản dài và form giữ chiều rộng dễ đọc trong khung toàn trang.
+Vani Base dùng khung toàn chiều rộng với cùng lề ngang cho header, Hero, lưới sản phẩm, footer và Builder Preview. Lề là 16 px dưới `md` và co giãn từ 32 đến 48 px trên desktop. Tiêu đề dùng chữ hoa, chiều cao dòng 1,5 và khoảng cách chữ 0,16 em. Hộp thoại và các nhóm checkout dùng cỡ 13–14 px, độ đậm 500. Nhóm nội dung dùng cỡ 14–16 px, độ đậm 500. Tiêu đề trang và chi tiết sản phẩm dùng cỡ 20–30 px, độ đậm 600. Hero và slideshow dùng cỡ 24–42 px, độ đậm 400. Điều hướng, thao tác, nhãn form, thông báo, tên trên thẻ sản phẩm và nội dung giữ nguyên cách viết. Văn bản dài và form giữ chiều rộng dễ đọc trong khung toàn trang.
 
 > **Implemented** (Core 0.3.65, [reference-parity §3.16-3](../20-roadmap/reference-parity-refactor.md)).
 

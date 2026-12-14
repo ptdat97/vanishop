@@ -38,7 +38,6 @@
     );
 
     --tracking-heading: 0.16em;
-    --tracking-display: 0.18em;
 
     /* Brand */
     --color-primary: var(--vani-color-primary, #1f1f1d);
@@ -786,38 +785,38 @@ html:has(.vani-modal[open]) {
     }
 }
 
-.vani-editorial-title,
-.vani-page-title,
-.vani-section-title,
 .vani-panel-title,
+.vani-page-title,
+.vani-product-title,
+.vani-editorial-title,
+.vani-section-title,
 .vani-checkout-heading,
 .vani-slide-title,
-:where(#main-content h1):not(:where(.vani-product-title, .vani-prose *)),
+:where(#main-content h1, #main-content h2, body > footer h2):not(:where(summary *, .vani-auth *, .vani-prose *, .vani-product-card *, [data-vani-bundle] *)) {
+    @apply leading-normal tracking-heading uppercase wrap-anywhere;
+}
+
+.vani-panel-title,
+.vani-checkout-heading {
+    @apply text-[0.8125rem] font-medium md:text-sm;
+}
+
+.vani-section-title,
 :where(#main-content h2, body > footer h2):not(:where(summary *, .vani-auth *, .vani-prose *, .vani-product-card *, [data-vani-bundle] *)) {
-    @apply font-medium tracking-heading uppercase wrap-anywhere;
+    @apply text-sm font-medium md:text-base;
+}
+
+.vani-page-title,
+.vani-product-title,
+:where(#main-content h1):not(:where(.vani-auth *, .vani-prose *)) {
+    @apply font-semibold;
+    font-size: clamp(1.25rem, 2.2vw, 1.875rem);
 }
 
 .vani-editorial-title,
 .vani-slide-title {
-    @apply leading-[1.3] tracking-display;
-    font-size: clamp(1.375rem, 2.8vw, 2.75rem);
-}
-
-.vani-page-title,
-:where(#main-content h1):not(:where(.vani-product-title, .vani-prose *)) {
-    @apply leading-snug;
-    font-size: clamp(1.25rem, 2.3vw, 2rem);
-}
-
-.vani-section-title,
-.vani-panel-title,
-.vani-checkout-heading,
-:where(#main-content h2, body > footer h2):not(:where(summary *, .vani-auth *, .vani-prose *, .vani-product-card *, [data-vani-bundle] *)) {
-    @apply text-[0.8125rem] leading-normal md:text-sm;
-}
-
-[data-block='extras_featured_collection'] .vani-editorial-title {
-    @apply text-[0.8125rem] leading-normal tracking-heading md:text-sm;
+    @apply font-normal;
+    font-size: clamp(1.5rem, 3.3vw, 2.625rem);
 }
 
 [data-extras-slides] figure:has(figcaption) {
@@ -930,13 +929,6 @@ html:has(.vani-modal[open]) {
 
 .vani-catalog-banner-copy {
     padding: clamp(1.5rem, 5vw, 4.5rem);
-}
-
-.vani-product-title {
-    font-size: clamp(1.875rem, 4vw, 3rem);
-    line-height: 1.12;
-    letter-spacing: -0.035em;
-    font-weight: 400;
 }
 
 .vani-pdp-shortcut {

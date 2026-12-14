@@ -141,7 +141,20 @@ it('sắp xếp mobile giữ bộ lọc và focus khi cập nhật kết quả t
 
 it('gallery mobile đổi ảnh ngay và chỉ tải PhotoSwipe khi khách phóng to', function () {
     $page = visit("/san-pham/{$this->product->slug}?sku={$this->s->sku}")->on()->mobile();
-    $page->assertScript("performance.getEntriesByType('resource').some(({ name }) => /photoswipe|swiper-bundle/.test(name))", false)
+    $page->assertScript(<<<'JS'
+        (() => {
+            const style = (selector) => getComputedStyle(document.querySelector(selector));
+            const product = style('h1.vani-product-title');
+            const panel = style('#vani-search-modal-title');
+            const tracking = (style) => parseFloat(style.letterSpacing) / parseFloat(style.fontSize);
+            return product.textTransform === 'uppercase'
+                && Math.abs(tracking(product) - tracking(panel)) < 0.005
+                && parseFloat(product.fontSize) > parseFloat(panel.fontSize)
+                && Number(product.fontWeight) > Number(panel.fontWeight)
+                && ['[data-product-price]', '[data-variant-picker] legend', '[data-pdp-purchase]'].every(selector => style(selector).textTransform === 'none');
+        })()
+        JS, true)
+        ->assertScript("performance.getEntriesByType('resource').some(({ name }) => /photoswipe|swiper-bundle/.test(name))", false)
         ->click('[data-gallery-next]')
         ->assertSeeIn('[data-gallery-position]', '2')
         ->assertVisible('[data-gallery-thumb][data-index="1"][aria-current="true"]');
