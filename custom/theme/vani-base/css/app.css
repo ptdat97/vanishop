@@ -1,12 +1,9 @@
-
 @import 'tailwindcss' source(none);
 
 /* =========================================================
    01. SOURCES
-========================================================= */
-
-/* Chỉ quét storefront: để Tailwind tự dò cả project thì class của Admin và tài liệu lọt vào CSS khách tải.
-   Phải ghi mẫu file (đuôi .blade.php, .js…): đường dẫn có dấu sao mà chỉ tới thư mục thì không khớp file nào. */
+   Chỉ quét storefront để tránh lọt class của Admin hoặc tài liệu.
+   ========================================================= */
 @source '../../*/views/**/*.blade.php';
 @source '../../*/js/**/*.js';
 @source '../../../../modules/Storefront/resources/views/**/*.blade.php';
@@ -15,11 +12,9 @@
 @source '../../../plugin/*/Infrastructure/**/*.php';
 
 /* =========================================================
-   02. DESIGN TOKENS
-   Theme configuration -> --vani-* CSS variables
-   All tokens can be overridden by theme.json / theme.tokens.
-========================================================= */
-
+   02. DESIGN TOKENS — EDITORIAL FASHION SYSTEM
+   Ánh xạ qua --vani-* để hỗ trợ override từ theme.json / theme.tokens.
+   ========================================================= */
 @theme {
     /* Typography */
     --font-sans: var(
@@ -37,39 +32,40 @@
         serif
     );
 
-    --tracking-heading: 0.16em;
+    --tracking-heading: 0.18em;
+    --tracking-editorial: 0.08em;
 
-    /* Brand */
-    --color-primary: var(--vani-color-primary, #1f1f1d);
-    --color-accent: var(--vani-color-accent, #6b6b63);
+    /* Brand & Editorial Accents */
+    --color-primary: var(--vani-color-primary, #181816);
+    --color-accent: var(--vani-color-accent, #5e5e56);
     --color-surface: var(--vani-color-surface, #ffffff);
 
-    /* Neutral */
-    --color-foreground: var(--vani-color-foreground, #1f1f1d);
-    --color-background: var(--vani-color-background, #ffffff);
-    --color-muted: var(--vani-color-muted, #777771);
-    --color-subtle: var(--vani-color-subtle, #f7f7f5);
-    --color-border: var(--vani-color-border, #e9e9e6);
+    /* Neutral Palette */
+    --color-foreground: var(--vani-color-foreground, #181816);
+    --color-background: var(--vani-color-background, #fcfcfb);
+    --color-muted: var(--vani-color-muted, #6e6e66);
+    --color-subtle: var(--vani-color-subtle, #f4f3ef);
+    --color-border: var(--vani-color-border, #e5e3dc);
 
-    /* Fashion accents */
-    --color-gold: var(--vani-color-gold, #c9a24d);
-    --color-olive: var(--vani-color-olive, #6b8e23);
-    --color-slate: var(--vani-color-slate, #6c7a89);
-    --color-danger: var(--vani-color-danger, #bf0000);
+    /* Fashion Accents */
+    --color-gold: var(--vani-color-gold, #b89242);
+    --color-olive: var(--vani-color-olive, #586e2d);
+    --color-slate: var(--vani-color-slate, #5f6d7a);
+    --color-danger: var(--vani-color-danger, #a61b1b);
 
-    /* Neutral scale */
-    --color-gray-50: #fafaf9;
-    --color-gray-100: #f5f5f3;
-    --color-gray-200: #e9e9e6;
-    --color-gray-300: #d6d6d1;
-    --color-gray-400: #a5a59f;
-    --color-gray-500: #777771;
-    --color-gray-600: #5c5c56;
-    --color-gray-700: #42423e;
-    --color-gray-800: #30302d;
-    --color-gray-900: #1f1f1d;
+    /* Neutral Scale */
+    --color-gray-50: #fcfcfb;
+    --color-gray-100: #f4f3ef;
+    --color-gray-200: #e5e3dc;
+    --color-gray-300: #cfcdc4;
+    --color-gray-400: #9d9b92;
+    --color-gray-500: #6e6e66;
+    --color-gray-600: #54544d;
+    --color-gray-700: #3d3d38;
+    --color-gray-800: #292926;
+    --color-gray-900: #181816;
 
-    /* Container */
+    /* Alias Compatibility */
     --color-slate-50: var(--color-subtle);
     --color-slate-100: var(--color-subtle);
     --color-slate-200: var(--color-border);
@@ -80,29 +76,30 @@
     --color-slate-700: var(--color-gray-700);
     --color-slate-900: var(--color-foreground);
 
+    /* Breakpoints */
     --container-sm: 640px;
     --container-md: 768px;
     --container-lg: 1024px;
     --container-xl: 1200px;
     --container-2xl: 1440px;
 
-    /* Radius */
-    --radius-theme: var(--vani-radius, 2px);
-    --radius-sm: 2px;
-    --radius-md: 3px;
-    --radius-lg: 4px;
-    --radius-xl: 6px;
+    /* Sharp Editorial Radius */
+    --radius-theme: var(--vani-radius, 0px);
+    --radius-sm: 0px;
+    --radius-md: 2px;
+    --radius-lg: 2px;
+    --radius-xl: 4px;
     --radius-full: 9999px;
 
     /* Motion */
     --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
-    --animate-fade-in: fade-in 250ms ease-out;
+    --ease-runway: cubic-bezier(0.19, 1, 0.22, 1);
+    --animate-fade-in: vani-fade-in 320ms var(--ease-luxury) both;
 }
 
 /* =========================================================
    03. CONTAINER
-========================================================= */
-
+   ========================================================= */
 @utility container {
     --vani-page-gutter: 1rem;
     width: 100%;
@@ -111,14 +108,13 @@
     padding-inline: var(--vani-page-gutter);
 
     @media (width >= 48rem) {
-        --vani-page-gutter: clamp(2rem, 3vw, 3rem);
+        --vani-page-gutter: clamp(1.75rem, 3.2vw, 3.5rem);
     }
 }
 
 /* =========================================================
    04. BASE
-========================================================= */
-
+   ========================================================= */
 @layer base {
     html {
         scroll-behavior: smooth;
@@ -133,7 +129,8 @@
         font-family: var(--font-sans);
         font-size: 14px;
         font-weight: 400;
-        line-height: 1.6;
+        line-height: 1.65;
+        font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     }
 
     button:not(:disabled) {
@@ -146,7 +143,6 @@
 
     a,
     button {
-        /* Mobile-first: bỏ double-tap zoom chậm trên thao tác chạm — nút phản hồi ngay khi chạm. */
         touch-action: manipulation;
     }
 
@@ -168,7 +164,7 @@
 
     input::placeholder,
     textarea::placeholder {
-        color: var(--color-gray-600);
+        color: var(--color-muted);
         opacity: 1;
     }
 
@@ -177,21 +173,20 @@
     select:focus-visible,
     button:focus-visible,
     a:focus-visible {
-        outline: 2px solid var(--color-primary);
+        outline: 1.5px solid var(--color-primary);
         outline-offset: 3px;
     }
 
     ::selection {
         background: var(--color-primary);
-        color: #ffffff;
+        color: var(--color-surface);
     }
 }
 
 /* =========================================================
    05. MOTION
-========================================================= */
-
-@keyframes fade-in {
+   ========================================================= */
+@keyframes vani-fade-in {
     from {
         opacity: 0;
     }
@@ -202,48 +197,42 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    /* Hiện dần khi cuộn tới (app.js): JS gắn data-vani-motion-pending lúc chưa thấy, gỡ khi thấy → transition. */
     html.vani-motion-ready [data-vani-motion],
     html.vani-motion-ready [data-vani-motion-item] {
         transition:
-            opacity 650ms var(--ease-luxury) var(--vani-motion-delay, 0ms),
-            transform 650ms var(--ease-luxury) var(--vani-motion-delay, 0ms);
+            opacity 700ms var(--ease-luxury) var(--vani-motion-delay, 0ms),
+            transform 700ms var(--ease-luxury) var(--vani-motion-delay, 0ms);
     }
 
     html.vani-motion-ready [data-vani-motion-pending] {
         opacity: 0;
-        transform: translateY(12px);
-        /* Ẩn lúc đang ở ngoài màn hình: áp ngay, chỉ chiều hiện ra mới có hiệu ứng. */
+        transform: translateY(14px);
         transition: none;
     }
 
     html.vani-motion-ready [data-vani-motion='fade'][data-vani-motion-pending] {
         transform: none;
     }
-
 }
 
-/* Phóng nhẹ khi rê chuột: chỉ thiết bị có chuột (màn cảm ứng giữ :hover sau khi chạm). */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     [data-vani-motion-hover] {
-        transition:
-            transform 700ms var(--ease-luxury);
+        transition: transform 750ms var(--ease-runway);
     }
 
     [data-vani-motion-hover]:hover,
     [data-vani-motion-hover]:focus-within {
-        transform: scale(1.02);
+        transform: scale(1.025);
     }
 }
 
 /* =========================================================
    06. DRAWER / OFFCANVAS
-========================================================= */
-
+   ========================================================= */
 .vani-drawer,
 .vani-offcanvas {
     margin: 0 0 0 auto;
-    width: min(100vw, 26rem);
+    width: min(100vw, 27rem);
     max-width: 100vw;
     height: 100dvh;
     max-height: 100dvh;
@@ -255,19 +244,20 @@
     background: var(--color-surface);
     color: var(--color-foreground);
 
-    box-shadow: none;
+    box-shadow: -20px 0 50px -28px rgb(24 24 22 / 0.16);
 
     transform: translateX(100%);
 
     transition:
-        transform 250ms var(--ease-luxury),
-        display 250ms allow-discrete,
-        overlay 250ms allow-discrete;
+        transform 320ms var(--ease-runway),
+        display 320ms allow-discrete,
+        overlay 320ms allow-discrete;
 }
 
 .vani-drawer::backdrop,
 .vani-offcanvas::backdrop {
-    background: rgb(31 31 29 / 0.35);
+    background: rgb(24 24 22 / 0.42);
+    backdrop-filter: blur(2px);
 }
 
 .vani-drawer[open],
@@ -287,14 +277,13 @@ html:has(.vani-offcanvas[open]) {
     }
 }
 
-/* Nền tối của drawer và modal mờ dần cùng nhịp với khung. */
 :is(.vani-drawer, .vani-offcanvas, .vani-modal)::backdrop {
     opacity: 0;
 
     transition:
-        opacity 250ms ease,
-        display 250ms allow-discrete,
-        overlay 250ms allow-discrete;
+        opacity 260ms ease,
+        display 260ms allow-discrete,
+        overlay 260ms allow-discrete;
 }
 
 :is(.vani-drawer, .vani-offcanvas, .vani-modal)[open]::backdrop {
@@ -309,10 +298,9 @@ html:has(.vani-offcanvas[open]) {
 
 /* =========================================================
    07. MODAL
-========================================================= */
-
+   ========================================================= */
 .vani-modal {
-    width: min(42rem, calc(100vw - 2rem));
+    width: min(44rem, calc(100vw - 2rem));
     max-width: calc(100vw - 2rem);
     max-height: 85dvh;
 
@@ -324,20 +312,21 @@ html:has(.vani-offcanvas[open]) {
     background: var(--color-surface);
     color: var(--color-foreground);
 
-    box-shadow: none;
+    box-shadow: 0 28px 70px -24px rgb(24 24 22 / 0.22);
 
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
 
     transition:
-        opacity 200ms ease,
-        transform 250ms var(--ease-luxury),
-        display 200ms allow-discrete,
-        overlay 200ms allow-discrete;
+        opacity 220ms ease,
+        transform 300ms var(--ease-runway),
+        display 220ms allow-discrete,
+        overlay 220ms allow-discrete;
 }
 
 .vani-modal::backdrop {
-    background: rgb(31 31 29 / 0.4);
+    background: rgb(24 24 22 / 0.46);
+    backdrop-filter: blur(2px);
 }
 
 .vani-modal[open] {
@@ -345,7 +334,6 @@ html:has(.vani-offcanvas[open]) {
     transform: translateY(0);
 }
 
-/* Popup mã giảm giá (0.5.196): hẹp hơn modal chung; điện thoại: sát đáy màn hình. */
 .vani-modal.vani-voucher-dialog {
     width: min(30rem, calc(100vw - 2rem));
 }
@@ -355,7 +343,7 @@ html:has(.vani-offcanvas[open]) {
         width: 100vw;
         max-width: 100vw;
         margin: auto 0 0;
-        border-radius: var(--radius-theme) var(--radius-theme) 0 0;
+        border-radius: 0;
         padding-bottom: env(safe-area-inset-bottom);
     }
 }
@@ -367,11 +355,10 @@ html:has(.vani-modal[open]) {
 @starting-style {
     .vani-modal[open] {
         opacity: 0;
-        transform: translateY(8px);
+        transform: translateY(10px);
     }
 }
 
-/* Menu trang tài khoản (<details>) trên điện thoại: danh sách thành dropdown dưới <summary>. */
 @media (max-width: 767px) {
     [data-vani-account-menu-root] [data-vani-account-menu-panel] {
         @apply absolute z-50 max-h-[70vh] min-w-56 overflow-y-auto rounded-[var(--radius-theme)] border border-border bg-surface p-3 shadow-sm;
@@ -380,24 +367,19 @@ html:has(.vani-modal[open]) {
 
 /* =========================================================
    08. MOBILE DRAWER
-========================================================= */
-
+   ========================================================= */
 @media (max-width: 767px) {
     .vani-drawer,
     .vani-offcanvas {
         margin: auto 0 0;
-
         width: 100vw;
         max-width: 100vw;
-
-        /*height: min(85dvh, 48rem);
-        max-height: 85dvh;*/
 
         border: 0;
         border-top: 1px solid var(--color-border);
         border-radius: 0;
 
-        box-shadow: none;
+        box-shadow: 0 -16px 40px -24px rgb(24 24 22 / 0.18);
 
         transform: translateY(100%);
     }
@@ -425,8 +407,7 @@ html:has(.vani-modal[open]) {
 
 /* =========================================================
    09. MOBILE MENU
-========================================================= */
-
+   ========================================================= */
 .js [data-vani-search-open],
 .js [data-vani-mobile-menu-open] {
     display: inline-flex;
@@ -440,8 +421,7 @@ html:has(.vani-modal[open]) {
 
 /* =========================================================
    10. CAROUSEL / SWIPER
-========================================================= */
-
+   ========================================================= */
 .vani-carousel {
     position: relative;
     overflow: hidden;
@@ -473,37 +453,37 @@ html:has(.vani-modal[open]) {
     align-items: center;
     justify-content: center;
 
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 2.75rem;
+    height: 2.75rem;
 
     transform: translateY(-50%);
 
     border: 1px solid var(--color-border);
     border-radius: 0;
 
-    background: rgb(255 255 255 / 0.92);
+    background: rgb(255 255 255 / 0.94);
     color: var(--color-primary);
 
-    font-size: 1.25rem;
+    font-size: 1.125rem;
     line-height: 1;
 
     box-shadow: none;
 
     transition:
-        background-color 200ms ease,
-        color 200ms ease,
-        border-color 200ms ease;
+        background-color 240ms var(--ease-luxury),
+        color 240ms var(--ease-luxury),
+        border-color 240ms var(--ease-luxury);
 }
 
 .vani-carousel-nav:hover:not(:disabled) {
     background: var(--color-primary);
-    color: #ffffff;
+    color: var(--color-surface);
     border-color: var(--color-primary);
 }
 
 .vani-carousel-nav:disabled,
 .vani-carousel-nav.swiper-button-disabled {
-    opacity: 0.35;
+    opacity: 0.3;
     cursor: default;
 }
 
@@ -513,10 +493,7 @@ html:has(.vani-modal[open]) {
 
 /* =========================================================
    10.5. THÔNG BÁO DÙNG CHUNG
-   Thành phần `theme::partials.notification` (status / error / warning / info).
- ========================================================= */
-
-/* Thông báo chính của trang hiện bằng toast (toast.js); tắt JS thì vẫn đọc được tại đây. */
+   ========================================================= */
 @media (scripting: enabled) {
     [data-vani-notification-toast] {
         display: none;
@@ -524,7 +501,7 @@ html:has(.vani-modal[open]) {
 }
 
 .vani-notification-item {
-    animation: vani-notification-slide-in 220ms var(--ease-luxury);
+    animation: vani-notification-slide-in 240ms var(--ease-luxury);
 }
 
 .vani-notification-item button[data-vani-notification-close] {
@@ -541,7 +518,7 @@ html:has(.vani-modal[open]) {
 
 .vani-notification-item[data-vani-notification].vani-notification-closing {
     overflow: hidden;
-    interpolate-size: allow-keywords; /* thu chiều cao mượt từ auto; trình duyệt chưa hỗ trợ: co lại một nhịp */
+    interpolate-size: allow-keywords;
     animation: vani-notification-slide-out 220ms var(--ease-luxury) forwards;
 }
 
@@ -550,6 +527,7 @@ html:has(.vani-modal[open]) {
         opacity: 0;
         transform: translateY(-6px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
@@ -569,32 +547,29 @@ html:has(.vani-modal[open]) {
 
 /* =========================================================
    10.6. TOAST (<x-theme::toast>, js/toast.js)
-   Giữa màn hình, lớp trên cùng (popover) nên nổi trên cả drawer và modal.
- ========================================================= */
-
+   ========================================================= */
 .vani-toast {
     position: fixed;
     inset: 0;
     margin: auto;
-    width: min(22rem, calc(100vw - 2rem));
+    width: min(23rem, calc(100vw - 2rem));
     height: fit-content;
     max-height: calc(100dvh - 2rem);
     padding: 2rem 2.5rem;
     overflow: auto;
-    /* border: 1px solid var(--color-border); */
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-theme);
     background: var(--color-surface);
     color: var(--color-foreground);
     font-size: 0.875rem;
-    line-height: 1.6;
+    line-height: 1.65;
     text-align: center;
     overflow-wrap: anywhere;
     text-wrap: balance;
-    box-shadow: 0 24px 60px -20px rgb(31 31 29 / 0.15), 0 8px 16px -8px rgb(31 31 29 / 0.15);
-    animation: vani-toast-in 280ms var(--ease-luxury);
+    box-shadow: 0 24px 60px -20px rgb(24 24 22 / 0.16), 0 8px 18px -8px rgb(24 24 22 / 0.12);
+    animation: vani-toast-in 300ms var(--ease-runway);
 }
 
-/* Báo thành công / thông tin không chặn trang: chạm xuyên qua xuống thẻ sản phẩm, nút… bên dưới, trừ nút đóng. */
 .vani-toast:is([data-vani-toast='success'], [data-vani-toast='info']) {
     pointer-events: none;
 }
@@ -636,7 +611,6 @@ html:has(.vani-modal[open]) {
     outline-offset: -4px;
 }
 
-/* Đổi chỗ khi dialog mở / đóng: không chạy lại hiệu ứng hiện. */
 .vani-toast-moved {
     animation: none;
 }
@@ -648,7 +622,7 @@ html:has(.vani-modal[open]) {
 @keyframes vani-toast-in {
     from {
         opacity: 0;
-        transform: translateY(8px) scale(0.97);
+        transform: translateY(10px) scale(0.98);
     }
 }
 
@@ -660,46 +634,54 @@ html:has(.vani-modal[open]) {
 }
 
 /* =========================================================
-   11. PROSE / RICH CONTENT
-========================================================= */
-
+   11. PROSE / EDITORIAL RICH CONTENT
+   ========================================================= */
 .vani-prose {
     color: var(--color-foreground);
     font-size: 0.9375rem;
-    line-height: 1.85;
+    line-height: 1.9;
     overflow-wrap: break-word;
 }
 
 .vani-prose > * + * {
-    margin-top: 1em;
+    margin-top: 1.1em;
 }
 
 .vani-prose h2 {
-    margin-top: 1.75em;
-    font-size: 1.5rem;
-    line-height: 1.3;
-    font-weight: 500;
-    letter-spacing: -0.025em;
+    margin-top: 1.85em;
+    font-family: var(--font-serif);
+    font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+    line-height: 1.25;
+    font-weight: 400;
+    letter-spacing: -0.015em;
 }
 
 .vani-prose h3 {
     margin-top: 1.5em;
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     line-height: 1.4;
     font-weight: 500;
+    letter-spacing: 0.02em;
 }
 
 .vani-prose h4 {
     margin-top: 1.25em;
-    font-size: 1rem;
+    font-size: 0.9375rem;
     font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-editorial);
 }
 
 .vani-prose a {
     color: var(--color-primary);
     text-decoration: underline;
-    text-decoration-color: var(--color-muted);
-    text-underline-offset: 3px;
+    text-decoration-color: var(--color-gold);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 200ms ease;
+}
+
+.vani-prose a:hover {
+    text-decoration-color: var(--color-primary);
 }
 
 .vani-prose ul {
@@ -713,9 +695,11 @@ html:has(.vani-modal[open]) {
 }
 
 .vani-prose blockquote {
-    border-left: 2px solid var(--color-border);
-    padding-left: 1em;
-    color: var(--color-muted);
+    border-left: 1.5px solid var(--color-gold);
+    padding-left: 1.25rem;
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: var(--color-gray-700);
 }
 
 .vani-prose img {
@@ -733,12 +717,15 @@ html:has(.vani-modal[open]) {
 .vani-prose th,
 .vani-prose td {
     border: 1px solid var(--color-border);
-    padding: 0.75em;
+    padding: 0.75rem 0.875rem;
     text-align: left;
 }
 
 .vani-prose th {
     font-weight: 500;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-editorial);
     background: var(--color-subtle);
 }
 
@@ -746,15 +733,13 @@ html:has(.vani-modal[open]) {
     background: var(--color-subtle);
     border: 1px solid var(--color-border);
     border-radius: 2px;
-    padding: 0.1em 0.3em;
+    padding: 0.1em 0.35em;
     font-size: 0.875em;
 }
 
 /* =========================================================
    12. JS-ONLY CONTROLS
-   Hidden until app.js marks <html class="js"> (no dead buttons before JS loads).
-========================================================= */
-
+   ========================================================= */
 [data-js-only] {
     display: none;
 }
@@ -768,9 +753,8 @@ html:has(.vani-modal[open]) {
 }
 
 /* =========================================================
-   13. ACCESSIBILITY
-========================================================= */
-
+   13. ACCESSIBILITY & EDITORIAL TYPOGRAPHY HIERARCHY
+   ========================================================= */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -809,14 +793,17 @@ html:has(.vani-modal[open]) {
 .vani-page-title,
 .vani-product-title,
 :where(#main-content h1):not(:where(.vani-auth *, .vani-prose *)) {
-    @apply font-semibold;
-    font-size: clamp(1.25rem, 2.2vw, 1.875rem);
+    font-family: var(--font-serif);
+    @apply font-normal normal-case tracking-[0.02em];
+    font-size: clamp(1.375rem, 2.4vw, 2rem);
 }
 
 .vani-editorial-title,
 .vani-slide-title {
-    @apply font-normal;
-    font-size: clamp(1.5rem, 3.3vw, 2.625rem);
+    font-family: var(--font-serif);
+    @apply font-normal normal-case tracking-[0.01em];
+    font-size: clamp(1.625rem, 3.5vw, 2.875rem);
+    line-height: 1.15;
 }
 
 [data-extras-slides] figure:has(figcaption) {
@@ -828,7 +815,7 @@ html:has(.vani-modal[open]) {
 [data-extras-slides] figcaption {
     position: static;
     align-self: center;
-    padding: clamp(1rem, 3vw, 3.5rem);
+    padding: clamp(1.25rem, 3.2vw, 3.75rem);
     background: none;
     color: var(--color-foreground);
 }
@@ -838,6 +825,7 @@ html:has(.vani-modal[open]) {
     background: transparent;
     color: inherit;
     text-decoration: underline;
+    text-decoration-color: var(--color-gold);
     text-underline-offset: 0.35em;
 }
 
@@ -846,9 +834,12 @@ html:has(.vani-modal[open]) {
 }
 
 [data-vani-announcement] {
-    @apply text-xs;
+    @apply text-[11px] tracking-[0.14em] uppercase;
 }
 
+/* =========================================================
+   14. PRODUCT CARD & LOOKBOOK
+   ========================================================= */
 .vani-product-card-hover {
     display: none;
 }
@@ -870,16 +861,16 @@ html:has(.vani-modal[open]) {
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .vani-product-card-hover {
-        transition: opacity 360ms cubic-bezier(0.22, 1, 0.36, 1);
+        transition: opacity 420ms var(--ease-luxury);
     }
 
     :is(.vani-product-card-media:not(:has(.vani-product-card-hover)), .vani-product-card-hover) > img {
-        transition: transform 700ms var(--ease-luxury);
+        transition: transform 760ms var(--ease-runway);
     }
 
     .vani-product-card:is(:hover, :has(.vani-product-card-link:focus-visible))
         :is(.vani-product-card-media:not(:has(.vani-product-card-hover)), .vani-product-card-hover) > img {
-        transform: scale(1.018);
+        transform: scale(1.024);
     }
 }
 
@@ -890,22 +881,26 @@ html:has(.vani-modal[open]) {
 }
 
 .vani-product-card-link:focus-visible::after {
-    outline: 2px solid var(--color-primary);
+    outline: 1.5px solid var(--color-primary);
     outline-offset: 3px;
 }
 
 .vani-product-card-link:hover,
 .vani-product-card-link:focus-visible {
     text-decoration: underline;
-    text-underline-offset: 0.2em;
+    text-decoration-color: var(--color-gold);
+    text-underline-offset: 0.25em;
 }
 
-/* Tên sản phẩm tối đa 2 dòng: các thẻ cùng hàng thẳng hàng, không bị tên quá dài phá vỡ lưới (mobile-first). */
 .vani-product-card h3 {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
+}
+
+.vani-product-card [data-vani-price-for] {
+    font-variant-numeric: tabular-nums;
 }
 
 .vani-product-card [data-vani-price-for],
@@ -921,6 +916,19 @@ html:has(.vani-modal[open]) {
     border: 1px solid var(--color-border);
     background: var(--color-surface);
     box-shadow: none;
+    transition:
+        border-color 200ms ease,
+        background-color 200ms ease,
+        color 200ms ease;
+}
+
+.vani-product-card [data-vani-wishlist-button]:hover {
+    border-color: var(--color-primary);
+}
+
+.vani-product-card [data-vani-wishlist-button][aria-pressed='true'] {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
 }
 
 .vani-product-card [data-vani-wishlist-button][aria-pressed='true'] svg {
@@ -940,8 +948,6 @@ html:has(.vani-modal[open]) {
     background-color: var(--color-surface);
 }
 
-/* Thanh điều hướng đáy (theme::partials.bottom-nav) — điện thoại, mọi trang trừ thanh toán. Phần cố định đáy khác (thanh
-   mua nhanh PDP, thanh tổng tiền trang giỏ) nằm ngay trên nó; nội dung trang chừa chỗ để không bị che. */
 .vani-bottom-nav {
     position: fixed;
     inset: auto 0 0;
@@ -973,7 +979,8 @@ html:has(.vani-modal[open]) {
 
 [data-lookbook-products] a:hover,
 [data-lookbook-products] a:focus-visible {
-    text-decoration-thickness: 2px;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: var(--color-gold);
 }
 
 [data-lookbook-product-markers] a {
@@ -997,9 +1004,12 @@ html:has(.vani-modal[open]) {
     }
 }
 
+/* =========================================================
+   15. COMPONENTS LAYER
+   ========================================================= */
 @layer components {
     .vani-header-action {
-        @apply inline-flex min-h-11 items-center justify-center rounded-[var(--radius-theme)] px-2 text-foreground hover:bg-subtle;
+        @apply inline-flex min-h-11 items-center justify-center rounded-[var(--radius-theme)] px-2 text-foreground transition-colors hover:bg-subtle;
     }
 
     .js .vani-header-action {
@@ -1007,16 +1017,15 @@ html:has(.vani-modal[open]) {
     }
 
     .vani-text-link {
-        @apply inline-flex min-h-11 items-center text-sm underline underline-offset-4;
+        @apply inline-flex min-h-11 items-center text-sm underline decoration-gold underline-offset-4 transition-colors hover:decoration-primary;
     }
 
-    /* Mục thanh điều hướng đáy (theme::partials.bottom-nav) — plugin dùng lại cho mục chèn qua slot vani.storefront.bottom_nav.items. */
     .vani-bottom-nav-tab {
         @apply min-w-0 flex-1;
     }
 
     .vani-bottom-nav-item {
-        @apply flex h-full flex-col items-center justify-center gap-1 text-[11px] leading-none text-gray-600 [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary aria-[current=page]:text-accent;
+        @apply flex h-full flex-col items-center justify-center gap-1 text-[11px] leading-none text-gray-600 [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary aria-[current=page]:text-primary aria-[current=page]:font-medium;
     }
 
     .vani-bottom-nav-icon {
@@ -1028,10 +1037,9 @@ html:has(.vani-modal[open]) {
         @apply block size-[22px] stroke-[1.5];
     }
 
-    /* Badge đếm (số món giỏ, số yêu thích, số lượng dòng ở tóm tắt checkout). Vị trí và màu khác để utility. */
     .vani-badge,
     .vani-bottom-nav-badge {
-        @apply rounded-full text-center text-white;
+        @apply rounded-full text-center text-surface tabular-nums;
     }
 
     .vani-badge {
@@ -1039,17 +1047,21 @@ html:has(.vani-modal[open]) {
     }
 
     .vani-bottom-nav-badge {
-        @apply absolute -right-2 -top-1 min-w-4 bg-accent px-1 text-[10px] leading-4;
+        @apply absolute -right-2 -top-1 min-w-4 bg-gold px-1 text-[10px] font-medium leading-4 text-primary;
     }
 
     .vani-text-link:hover {
-        text-decoration-thickness: 2px;
+        text-decoration-thickness: 1.5px;
     }
 
     .vani-overline,
     .vani-field-label,
     .vani-field-label-checkout {
         @apply text-xs leading-normal font-normal;
+    }
+
+    .vani-overline {
+        @apply uppercase tracking-editorial text-muted;
     }
 
     .vani-auth {
@@ -1065,10 +1077,10 @@ html:has(.vani-modal[open]) {
     }
 
     .vani-auth form > button[type='submit'] {
-        @apply min-h-11 text-sm font-medium;
+        @apply min-h-11 text-sm font-medium tracking-[0.08em] uppercase;
     }
 
-    /* Checkout một trang (0.5.173): nhóm có tiêu đề, ô nhập bo góc, lựa chọn xếp liền khối trong một khung. */
+    /* Checkout một trang */
     .vani-checkout-group {
         @apply min-w-0;
     }
@@ -1078,7 +1090,7 @@ html:has(.vani-modal[open]) {
     }
 
     .vani-checkout-input {
-        @apply min-h-11 w-full scroll-mt-28 rounded-[var(--radius-theme)] border border-border bg-surface px-3 py-2.5 text-base placeholder:text-slate-400;
+        @apply min-h-11 w-full scroll-mt-28 rounded-[var(--radius-theme)] border border-border bg-surface px-3.5 py-2.5 text-base transition-colors placeholder:text-slate-400;
     }
 
     .vani-checkout-input:focus {
@@ -1090,7 +1102,7 @@ html:has(.vani-modal[open]) {
     }
 
     .vani-checkout-choice {
-        @apply flex min-h-14 cursor-pointer items-center gap-3 px-4 py-3 text-sm;
+        @apply flex min-h-14 cursor-pointer items-center gap-3 px-4 py-3 text-sm transition-colors hover:bg-gray-50;
     }
 
     .vani-checkout-choices > .vani-checkout-choice + .vani-checkout-choice {
@@ -1105,51 +1117,41 @@ html:has(.vani-modal[open]) {
         @apply shrink-0 accent-primary;
     }
 
-    /*
-     * Nút (lớp vani-* — plugin và theme con dùng được):
-     *  - vani-button-primary: nút chính (mua, đặt hàng).
-     *  - vani-button: nút đặc gọn (form tài khoản, tra cứu đơn, đổi trả, áp mã).
-     *  - vani-button-outline: nút viền (mở / áp bộ lọc).
-     *  - vani-button-secondary: nút phụ viền màu chính (Mua ngay cạnh Thêm vào giỏ).
-     *  - vani-button-danger: nút đặc đỏ cho thao tác không hoàn tác (xoá tài khoản, huỷ đơn).
-     * Cỡ: vani-button-sm (nút phụ trong dòng), vani-button-lg (nút chốt checkout/giỏ). Theme dùng component
-     * `<x-theme::button variant size>`; plugin dùng lớp trực tiếp. Utility thêm sau lớp vẫn thắng lớp components.
-     */
+    /* Hệ thống nút chuẩn hóa (vani-button*) */
     .vani-button,
     .vani-button-outline,
     .vani-button-secondary,
     .vani-button-danger,
     .vani-button-primary {
-        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-theme)] text-center text-sm leading-snug font-medium transition-colors;
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-theme)] text-center text-sm leading-snug font-medium tracking-[0.06em] transition-colors;
     }
 
     .vani-button,
     .vani-button-primary {
-        @apply bg-primary text-white;
+        @apply bg-primary text-surface;
     }
 
     .vani-button {
         @apply px-4 py-2;
     }
 
+    .vani-button-primary {
+        @apply min-h-12 px-6 py-3 uppercase;
+    }
+
     .vani-button-danger {
-        @apply bg-red-600 px-4 py-2 text-white hover:bg-red-700;
+        @apply bg-danger px-4 py-2 text-surface;
     }
 
     .vani-button-outline {
-        @apply border border-border px-3 hover:border-primary hover:bg-subtle;
+        @apply border border-border bg-surface px-3.5 text-foreground hover:border-primary hover:bg-subtle;
     }
 
-    /* Nút phụ đi cạnh nút chính (Mua ngay): viền và chữ màu chính. */
     .vani-button-secondary {
-        @apply border border-primary px-3 text-primary hover:bg-subtle;
+        @apply border border-primary bg-transparent px-3.5 text-primary hover:bg-primary hover:text-surface;
     }
 
-    .vani-button-primary {
-        @apply min-h-12 px-6 py-3;
-    }
-
-    /* Cỡ đứng sau biến thể để thắng chiều cao/đệm của biến thể. */
+    /* Cỡ nút đặt sau biến thể để ưu tiên chiều cao và padding */
     .vani-button-sm {
         @apply min-h-9 px-3 py-1.5 text-xs;
     }
@@ -1158,52 +1160,52 @@ html:has(.vani-modal[open]) {
         @apply min-h-12 px-5 sm:px-8;
     }
 
-    /* Ô nhập form tài khoản, tra cứu đơn, đổi trả, ô thêm của checkout (input, select, textarea). Khoảng cách ngoài để utility. */
+    /* Ô nhập form chung */
     .vani-input {
-        @apply min-h-11 w-full rounded-[var(--radius-theme)] border border-slate-300 bg-surface px-3 py-2 text-base;
+        @apply min-h-11 w-full rounded-[var(--radius-theme)] border border-border bg-surface px-3.5 py-2 text-base transition-colors focus:border-primary focus:outline-none;
     }
 
-    /* Bộ tăng / giảm số lượng (<x-theme::quantity>: trang sản phẩm, trang giỏ; giỏ mini dùng lớp): khối liền, viền mảnh. */
+    /* Bộ chọn số lượng */
     .vani-quantity {
-        @apply flex w-fit items-stretch rounded-[var(--radius-theme)] border border-border;
+        @apply flex w-fit items-stretch rounded-[var(--radius-theme)] border border-border bg-surface;
     }
 
     .vani-quantity-button {
-        @apply size-11 shrink-0 text-slate-700 transition-colors hover:bg-subtle;
+        @apply size-11 shrink-0 text-slate-700 transition-colors hover:bg-subtle hover:text-primary;
     }
 
-    .vani-quantity-button:is(:disabled, [aria-disabled="true"]) {
-        @apply cursor-not-allowed bg-transparent opacity-40;
+    .vani-quantity-button:is(:disabled, [aria-disabled='true']) {
+        @apply cursor-not-allowed bg-transparent opacity-35;
     }
 
     .vani-quantity-input {
         @apply min-h-11 w-11 border-0 bg-transparent text-center text-base tabular-nums [appearance:textfield] focus-visible:outline-1 focus-visible:-outline-offset-1 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none;
     }
 
-    /* Khung thông báo (<x-theme::alert>, thông báo trang): khung + màu theo loại. */
+    /* Khung thông báo */
     .vani-alert {
         @apply rounded-[var(--radius-theme)] border px-4 py-3 text-sm leading-relaxed;
     }
 
     .vani-alert-success {
-        @apply border-emerald-200 bg-emerald-50 text-emerald-800;
+        @apply border-olive/30 bg-olive/10 text-olive;
     }
 
     .vani-alert-error {
-        @apply border-red-200 bg-red-50 text-red-700;
+        @apply border-danger/30 bg-danger/10 text-danger;
     }
 
     .vani-alert-warning {
-        @apply border-amber-200 bg-amber-50 text-amber-900;
+        @apply border-gold/40 bg-gold/10 text-gray-800;
     }
 
     .vani-alert-info {
-        @apply border-blue-200 bg-blue-50 text-blue-800;
+        @apply border-slate/30 bg-slate/10 text-slate;
     }
 
-    /* Trạng thái trống (<x-theme::empty-state>): danh sách, giỏ, danh mục. */
+    /* Trạng thái trống */
     .vani-empty-state {
-        @apply rounded-[var(--radius-theme)] bg-subtle px-5 py-14 text-center text-sm text-slate-600 md:py-20;
+        @apply rounded-[var(--radius-theme)] border border-border bg-subtle px-5 py-14 text-center text-sm text-slate-600 md:py-20;
     }
 
     .vani-page-subtitle {
@@ -1220,14 +1222,14 @@ html:has(.vani-modal[open]) {
     }
 
     .vani-field-error {
-        @apply mt-1 text-sm text-red-600;
+        @apply mt-1 text-sm text-danger;
     }
 
-    :is(.vani-input, .vani-checkout-input)[aria-invalid="true"] {
-        @apply border-red-600;
+    :is(.vani-input, .vani-checkout-input)[aria-invalid='true'] {
+        @apply border-danger;
     }
 
-    /* <summary> dạng hàng (tiêu đề + mũi tên [data-chevron] xoay khi mở), không marker mặc định: nhóm bộ lọc, tóm tắt checkout. */
+    /* Accordion / Summary */
     .vani-summary {
         @apply flex cursor-pointer items-center justify-between gap-3;
     }
@@ -1240,67 +1242,16 @@ html:has(.vani-modal[open]) {
         rotate: 180deg;
     }
 
+    /* Trạng thái hover / disabled cho nút */
     :is(.vani-button, .vani-button-primary):where(a, button):hover:not(:disabled) {
-        background-color: color-mix(in srgb, var(--color-primary), white 12%);
+        background-color: color-mix(in srgb, var(--color-primary), white 14%);
     }
 
-    :is(.vani-button, .vani-button-primary, .vani-button-outline, .vani-button-secondary, .vani-button-danger):is(:disabled, [aria-disabled="true"]) {
-        cursor: not-allowed;
-        opacity: 0.5;
+    .vani-button-danger:where(a, button):hover:not(:disabled) {
+        background-color: color-mix(in srgb, var(--color-danger), black 12%);
     }
 
-    [data-checkout-form] :is(input:not([type]), input[type="text"], input[type="email"], input[type="tel"], input[type="search"], select, textarea) {
-        min-height: 2.75rem;
-    }
-
-    @media (width < 1024px) {
-        [data-checkout-form] :is(input:not([type]), input[type="text"], input[type="email"], input[type="tel"], input[type="search"], select, textarea) {
-            font-size: 1rem;
-        }
-
-        [data-checkout-form] :is(input, select, textarea, button):focus {
-            scroll-margin-bottom: calc(6rem + env(safe-area-inset-bottom));
-        }
-    }
-
-    [data-checkout-form] [aria-invalid="true"] {
-        border-color: var(--color-danger);
-    }
-
-    /* Nút mở / đóng khung tóm tắt checkout (<summary>): nhãn theo [open]. */
-    [data-checkout-summary-panel][open] [data-show],
-    [data-checkout-summary-panel]:not([open]) [data-hide] {
-        display: none;
+    :is(.vani-button, .vani-button-primary, .vani-button-outline, .vani-button-secondary, .vani-button-danger):is(:disabled, [aria-disabled='true']) {
+        @apply cursor-not-allowed opacity-45;
     }
 }
-
-/*
- * <details> luôn mở trên màn rộng (::details-content), ẩn <summary>: menu tài khoản (≥ md), khung tóm tắt checkout (≥ lg).
- * Trình duyệt chưa có ::details-content: vẫn hiện <summary>, JS (header.js, checkout.js) mở sẵn. Ngoài layer để thắng utility flex.
- */
-@media (width >= 48rem) {
-    @supports selector(::details-content) {
-        [data-vani-account-menu-root] > summary {
-            display: none;
-        }
-
-        [data-vani-account-menu-root]::details-content {
-            content-visibility: visible;
-            display: contents;
-        }
-    }
-}
-
-@media (width >= 1024px) {
-    @supports selector(::details-content) {
-        [data-checkout-summary-toggle] {
-            display: none;
-        }
-
-        [data-checkout-summary-panel]::details-content {
-            content-visibility: visible;
-            display: contents;
-        }
-    }
-}
-
