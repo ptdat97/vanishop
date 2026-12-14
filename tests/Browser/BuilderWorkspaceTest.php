@@ -61,7 +61,10 @@ it('slideshow chọn một nguồn ảnh theo viewport khi tải trang', functio
 
     $expected = $source === 'mobile' ? $mobile : $desktop;
     $unused = $source === 'mobile' ? $desktop : $mobile;
+    $ratio = $source === 'mobile' ? '4 / 5' : '16 / 9';
+
     $page = visit('/robots.txt')->resize($width, 850)->navigate('/?picture-test='.$width);
+
     $page->assertScript(<<<JS
         (() => {
             const img = document.querySelector('[data-extras-slideshow] picture img');
@@ -71,4 +74,10 @@ it('slideshow chọn một nguồn ảnh theo viewport khi tải trang', functio
         ->assertNoJavaScriptErrors();
 
     $page->assertScript("performance.getEntriesByType('resource').some(entry => entry.name.includes('{$unused}'))", false);
+    $page->assertScript(<<<JS
+        (() => {
+            const { width, height } = document.querySelector('[data-extras-slideshow] picture img').getBoundingClientRect();
+            return Math.abs(width - height * ({$ratio})) < 1;
+        })()
+        JS, true);
 })->with(['mobile' => [390, 'mobile'], 'trước breakpoint' => [767, 'mobile'], 'desktop' => [768, 'desktop'], 'desktop rộng' => [1440, 'desktop']]);

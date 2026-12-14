@@ -4,7 +4,7 @@
 --}}
 <div class="min-w-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-6 pt-2" data-cnav-content>
     <div data-cnav-skeleton aria-busy="true" aria-label="{{ __('theme::common.loading') }}">
-        <span class="mb-4 block aspect-[5/2] animate-pulse rounded bg-gray-100"></span>
+        <span class="mb-4 block aspect-4/5 animate-pulse rounded bg-gray-100"></span>
         <span class="mx-auto mb-4 block h-3 w-24 animate-pulse rounded bg-gray-100"></span>
         <span class="grid grid-cols-3 gap-x-2 gap-y-5">
             @foreach (range(1, 9) as $index)
