@@ -12,7 +12,7 @@
         <div class="text-accent [&>svg]:size-16" aria-hidden="true">{{ $icon }}</div>
     @endisset
     <p class="vani-overline mt-6 text-accent">{{ __('theme::errors.code', ['code' => $code]) }}</p>
-    <h1 class="mt-2 text-3xl font-normal tracking-tight text-primary sm:text-4xl">{{ $title }}</h1>
+    <h1 class="vani-page-title mt-3 text-primary">{{ $title }}</h1>
     <p class="mt-4 max-w-md text-slate-500">{{ $message }}</p>
     <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
         {{ $slot }}

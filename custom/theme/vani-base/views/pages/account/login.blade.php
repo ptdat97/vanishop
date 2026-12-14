@@ -4,10 +4,10 @@
 @section('title', __('theme::account.sign_in'))
 
 @section('content')
-    <div class="mx-auto max-w-sm">
+    <div class="vani-auth">
         <x-theme::page-title :title="__('theme::account.sign_in')" />
         {{-- app.js gửi JSON (window.vani.auth.login) — không tải lại trang. --}}
-        <form action="{{ vani_route('storefront.account.authenticate') }}" method="post" class="space-y-3" data-vani-login>
+        <form action="{{ vani_route('storefront.account.authenticate') }}" method="post" class="space-y-5" data-vani-login>
             @csrf
             <x-theme::field for="email" label="Email">
                 <x-theme::input id="email" name="email" type="email" autocomplete="email" value="{{ old('email') }}" required />

@@ -4,9 +4,9 @@
     Trang có kiểu tiêu đề riêng (trang chủ, danh mục, sản phẩm, giỏ, lỗi) không dùng component này.
 --}}
 @props(['title'])
-<div {{ $attributes->class('mb-6') }}>
+<div {{ $attributes->class('mb-8 md:mb-12') }}>
     @isset($actions)
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-baseline justify-between gap-4">
             <h1 class="vani-page-title">{{ $title }}</h1>
             {{ $actions }}
         </div>

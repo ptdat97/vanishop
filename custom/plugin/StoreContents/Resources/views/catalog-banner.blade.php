@@ -16,7 +16,7 @@
             <img src="{{ $logoUrl }}" @if ($logoSrcset) srcset="{{ $logoSrcset }}" sizes="128px" @endif alt="{{ $logoAlt ?? '' }}" width="128" height="56" class="mb-4 h-14 w-32 max-w-full object-contain object-left">
         @endif
         @if ($eyebrow)
-            <p class="mb-3 text-xs font-medium uppercase tracking-[0.14em] text-accent">{{ $eyebrow }}</p>
+            <p class="mb-3 text-xs text-accent">{{ $eyebrow }}</p>
         @endif
         <h1 id="{{ $titleId }}" class="vani-editorial-title">{{ $heading }}</h1>
         @if ($introHtml)

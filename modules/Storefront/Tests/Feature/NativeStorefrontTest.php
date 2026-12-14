@@ -424,7 +424,7 @@ it('trang sản phẩm hết hàng có badge trong cột thông tin trước gi�
     $product = T::product($this->urbanx->id, ['name' => 'Áo khoác hết hàng']);
 
     $this->get(route('storefront.product', $product->slug))->assertOk()
-        ->assertSeeInOrder(['class="min-w-0 break-words md:sticky md:top-24"', 'data-vani-stock-label="out-of-stock"', 'Hết hàng', 'data-product-price'], false);
+        ->assertSeeInOrder(['data-vani-product-details', 'data-vani-stock-label="out-of-stock"', 'Hết hàng', 'data-product-price'], false);
 });
 
 it('theme slots xuất hiện đúng vị trí trên PDP, danh sách rỗng, danh sách thương hiệu và giỏ rỗng', function () {

@@ -102,9 +102,21 @@ it('trang chính ở màn 375px: không cuộn ngang, ảnh có kích thước, 
 it('bố cục theo chiều rộng giữ trang vừa màn hình và bộ lọc đúng trạng thái', function () {
     foreach (['/', '/danh-muc/dam', "/san-pham/{$this->product->slug}"] as $path) {
         $page = visit($path);
-        foreach ([320, 375, 390, 768, 1024, 1280, 1440] as $width) {
+        foreach ([320, 375, 390, 768, 1024, 1280, 1440, 1920] as $width) {
             $page->resize($width, 844)->assertNoJavaScriptErrors();
             expect(mobilePageMetrics($page)['overflow'])->toBeLessThanOrEqual(0, "{$path} ({$width}px): cuộn ngang");
+            $page->assertScript(<<<'JS'
+                (() => {
+                    const main = document.getElementById('main-content');
+                    const header = document.querySelector(`[data-vani-header="${innerWidth >= 768 ? 'desktop' : 'mobile'}"]`);
+                    const footer = document.querySelector('body > footer .container');
+                    const gutter = getComputedStyle(main).paddingInlineStart;
+                    return Math.abs(main.getBoundingClientRect().width - document.documentElement.clientWidth) < 1
+                        && getComputedStyle(header).paddingInlineStart === gutter
+                        && getComputedStyle(footer).paddingInlineStart === gutter
+                        && (innerWidth >= 768 ? parseFloat(gutter) >= 32 && parseFloat(gutter) <= 48 : gutter === '16px');
+                })()
+                JS, true);
             if ($path === '/danh-muc/dam') {
                 $page->assertVisible('[data-vani-drawer-open="vani-listing-filters"]')
                     ->assertScript("document.querySelector('#vani-listing-filters').open", false);
@@ -574,7 +586,7 @@ it('thẻ ảnh chuyển lớp khi hover desktop và bỏ lớp phụ khi dùng 
     visit($path)->assertPresent($layer.' img[loading=lazy]')->assertScript($opacity, '0')
         ->assertScript($scale, 1)
         ->hover($card)->wait(0.75)->assertScript($opacity, '1')
-        ->assertScript("Math.abs({$scale} - 1.035) < 0.001")
+        ->assertScript("{$scale} > 1 && {$scale} <= 1.025")
         ->hover('.vani-site-header')->wait(0.4)->assertScript($opacity, '0')
         ->assertNoJavaScriptErrors();
 

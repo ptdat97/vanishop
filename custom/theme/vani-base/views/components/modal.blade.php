@@ -8,8 +8,8 @@
 @props(['id', 'title'])
 <dialog id="{{ $id }}" {{ $attributes->class('vani-modal') }} aria-labelledby="{{ $id }}-title">
     <div class="flex max-h-[85dvh] flex-col">
-        <div class="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-            <h2 id="{{ $id }}-title" class="text-lg font-semibold">{{ $title }}</h2>
+        <div class="flex items-center justify-between gap-4 border-b border-border px-5 py-4 sm:px-6">
+            <h2 id="{{ $id }}-title" class="vani-panel-title">{{ $title }}</h2>
             <button type="button" class="cursor-pointer px-2 text-2xl leading-none text-slate-500 hover:text-slate-900"
                 data-vani-modal-close
                 aria-label="{{ __('theme::common.close') }}">×</button>

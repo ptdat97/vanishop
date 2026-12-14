@@ -10,8 +10,8 @@
 <dialog id="{{ $id }}" {{ $attributes->class('vani-drawer') }} aria-labelledby="{{ $id }}-title">
     <div class="flex h-full flex-col">
         @if ($header)
-            <div class="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-                <h2 id="{{ $id }}-title" class="text-lg font-semibold">{{ $title }}</h2>
+            <div class="flex items-center justify-between gap-4 border-b border-border px-5 py-4 sm:px-6">
+                <h2 id="{{ $id }}-title" class="vani-panel-title">{{ $title }}</h2>
                 <button type="button" class="size-10 text-2xl leading-none text-slate-500 hover:text-slate-900"
                     data-vani-drawer-close {{ new \Illuminate\View\ComponentAttributeBag($closeAttributes) }}
                     aria-label="{{ __('theme::common.close') }}">×</button>

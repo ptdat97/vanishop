@@ -11,7 +11,6 @@
 
         // Kiểu dùng chung — flat luxury: nét mảnh, góc theo --radius-theme, nhãn in hoa giãn chữ, nhiều khoảng trắng.
         $groupClass = 'vani-checkout-group grid min-w-0 gap-x-4 gap-y-5 sm:grid-cols-2';
-        $legendClass = 'vani-checkout-heading mb-6 text-[0.8125rem] font-semibold uppercase tracking-[0.18em] text-slate-900';
     @endphp
     {{--
         Bố cục checkout một trang kiểu Shopify (0.5.173): cột trái là form trên nền trắng, nội dung dồn về phía giữa màn hình;
@@ -19,7 +18,7 @@
         Điện thoại: tóm tắt thu gọn trong <details> ("Hiện tóm tắt đơn hàng" ở đầu trang, không cần JS), tổng + nút đặt hàng ở
         thanh đáy. <details> đứng trước form trong DOM để Enter trong ô nhập bấm nút đầu tiên ("Áp dụng" — tính lại).
     --}}
-    <form action="{{ vani_route('storefront.checkout.store') }}" method="post" class="vani-checkout grid bg-white pb-[calc(1rem+env(safe-area-inset-bottom))] lg:min-h-[calc(100vh-4.5rem)] lg:grid-cols-2 lg:pb-0 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]" data-checkout-form>
+    <form action="{{ vani_route('storefront.checkout.store') }}" method="post" class="vani-checkout grid bg-surface pb-[calc(1rem+env(safe-area-inset-bottom))] lg:min-h-[calc(100vh-4.5rem)] lg:grid-cols-2 lg:pb-0 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]" data-checkout-form>
         @csrf
         <input type="hidden" name="idempotency_key" value="{{ old('idempotency_key', $idempotencyKey) }}">
         <input type="hidden" name="expected_total" value="{{ $quote['total']['amount'] }}">
@@ -27,7 +26,7 @@
         {{-- Cột phải: tóm tắt đơn hàng --}}
         <details class="vani-checkout-aside min-w-0 border-b border-border bg-subtle lg:col-start-2 lg:row-start-1 lg:border-b-0 lg:border-l" data-checkout-summary-panel>
             @include('theme::partials.checkout-summary-toggle')
-            <div class="px-5 py-6 sm:px-8 lg:sticky lg:top-0 lg:max-w-[30rem] lg:px-12 lg:py-14">
+            <div class="px-5 py-6 sm:px-8 lg:sticky lg:top-0 lg:max-w-[34rem] lg:px-12 lg:py-16">
                 <p class="sr-only mb-3 text-sm text-accent" role="status" data-checkout-quote-status
                     data-updating="{{ __('theme::checkout.quote_updating') }}"
                     data-updated="{{ __('theme::checkout.quote_updated') }}"
@@ -38,12 +37,12 @@
 
         {{-- Cột trái: thông tin đặt hàng --}}
         <div class="min-w-0 lg:col-start-1 lg:row-start-1">
-            <div class="ml-auto w-full max-w-[36rem] space-y-12 px-5 py-8 sm:px-8 lg:px-12 lg:py-14 xl:pr-16">
+            <div class="ml-auto w-full max-w-[36rem] space-y-12 px-5 py-8 sm:px-8 lg:px-12 lg:py-16 xl:pr-16">
                 <h1 class="sr-only">{{ __('theme::checkout.checkout') }}</h1>
 
                 @if ($form['errors'] !== [])
                     <x-theme::alert type="error" id="checkout-errors" role="alert" tabindex="-1" class="outline-none focus-visible:ring-1 focus-visible:ring-red-600" data-checkout-errors>
-                        <p class="text-xs font-semibold uppercase tracking-[0.14em]">{{ __('theme::checkout.order_was_not_placed') }}</p>
+                        <p class="text-sm font-medium">{{ __('theme::checkout.order_was_not_placed') }}</p>
                         <ul class="mt-2 list-disc space-y-1 pl-5">
                             @foreach ($form['errors'] as $error)
                                 <li>@if ($error['target'])<a href="#{{ $error['target'] }}" class="underline underline-offset-2 hover:no-underline">{{ $error['message'] }}</a>@else{{ $error['message'] }}@endif</li>
@@ -56,7 +55,7 @@
 
                 {{-- Liên hệ --}}
                 <fieldset class="{{ $groupClass }}">
-                    <legend class="{{ $legendClass }}">{{ __('theme::checkout.contact') }}</legend>
+                    <legend class="vani-checkout-heading">{{ __('theme::checkout.contact') }}</legend>
                     @if (count($form['saved_addresses']) > 1)
                         {{-- app.js hiện ô này và điền các ô theo địa chỉ chọn; form đã điền sẵn địa chỉ mặc định. --}}
                         <div hidden class="sm:col-span-2" data-checkout-saved-address-wrap>
@@ -88,7 +87,7 @@
 
                 {{-- Địa chỉ giao hàng --}}
                 <fieldset class="{{ $groupClass }}">
-                    <legend class="{{ $legendClass }}">{{ __('theme::common.delivery_address') }}</legend>
+                    <legend class="vani-checkout-heading">{{ __('theme::common.delivery_address') }}</legend>
                     @if ($provinces !== null)
                         <x-theme::field for="province_code" error="shipping_address.province_code" :label="__('theme::common.province_city')" variant="checkout" class="min-w-0">
                             <x-theme::select id="province_code" name="shipping_address[province_code]" autocomplete="address-level1" data-province-select data-wards-url="{{ url('/api/storefront/v1/address/provinces') }}">
@@ -107,7 +106,7 @@
                                     <option value="{{ $ward['code'] }}" @selected(($values['shipping_address.ward_code'] ?? '') === $ward['code'])>{{ $ward['name'] }}</option>
                                 @endforeach
                             </x-theme::select>
-                            <button type="button" hidden data-ward-retry class="vani-text-link mt-2 text-xs uppercase tracking-[0.14em]">{{ __('theme::checkout.retry_wards') }}</button>
+                            <button type="button" hidden data-ward-retry class="vani-text-link mt-2 text-xs">{{ __('theme::checkout.retry_wards') }}</button>
                         </x-theme::field>
                         <x-theme::field for="shipping_address.street_line" :label="__('theme::common.street_address')" variant="checkout" class="min-w-0 sm:col-span-2">
                             <x-theme::input id="shipping_address.street_line" name="shipping_address[street_line]" autocomplete="address-line1" :value="$values['shipping_address.street_line'] ?? ''" />
@@ -140,7 +139,7 @@
 
                 {{-- Desktop: quay lại giỏ + đặt hàng (điện thoại dùng thanh đáy) --}}
                 <div class="hidden flex-col-reverse items-center gap-5 border-t border-border pt-8 lg:flex lg:flex-row lg:justify-between">
-                    <a href="{{ vani_route('storefront.cart') }}" class="vani-text-link inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] no-underline hover:underline">
+                    <a href="{{ vani_route('storefront.cart') }}" class="vani-text-link inline-flex items-center gap-1.5 text-xs no-underline hover:underline">
                         <i data-lucide="chevron-left" class="size-4" aria-hidden="true"></i>{{ __('theme::checkout.return_to_cart') }}
                     </a>
                     <x-theme::button type="submit" variant="primary" size="lg" class="min-w-56" data-checkout-submit>{{ __('theme::checkout.place_order') }}</x-theme::button>

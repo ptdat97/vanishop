@@ -4,9 +4,9 @@
 @section('title', __('theme::account.set_new_password'))
 
 @section('content')
-    <div class="mx-auto max-w-sm">
+    <div class="vani-auth">
         <x-theme::page-title :title="__('theme::account.set_new_password')" />
-        <form action="{{ vani_route('storefront.account.password.update-forgotten', ['token' => $token]) }}" method="post" class="space-y-3">
+        <form action="{{ vani_route('storefront.account.password.update-forgotten', ['token' => $token]) }}" method="post" class="space-y-5">
             @csrf
             <input type="hidden" name="token" value="{{ $token }}">
             <x-theme::error name="business"><a href="{{ vani_route('storefront.account.password.forgot') }}" class="underline">{{ __('theme::account.send_new_link') }}</a></x-theme::error>

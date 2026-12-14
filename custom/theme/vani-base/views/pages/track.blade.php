@@ -18,7 +18,7 @@
     @if (! empty($notFound))
         <p role="alert" class="text-sm text-red-600">{{ __('theme::order.track_not_found') }}</p>
     @elseif ($order)
-        <h2 class="mb-2 font-semibold">{{ __('theme::common.order_title', ['number' => $order['number']]) }} · {{ $order['status']['label'] ?? $order['order_status'] }}</h2>
+        <h2 class="vani-panel-title mb-3">{{ __('theme::common.order_title', ['number' => $order['number']]) }} · {{ $order['status']['label'] ?? $order['order_status'] }}</h2>
         @include('theme::partials.order-summary')
         <x-vani::hook-slot name="vani.storefront.track.after_order" :args="[$order]" />
     @endif

@@ -9,7 +9,7 @@
             @csrf
             <label for="voucher-code-{{ $context }}" class="sr-only">{{ __('theme::common.discount_code') }}</label>
             <input id="voucher-code-{{ $context }}" name="code" autocomplete="off" placeholder="{{ __('theme::cart.voucher_placeholder') }}" required maxlength="64"
-                   class="min-w-0 flex-1 rounded-md border border-slate-300 px-3 py-2 uppercase">
+                   class="min-w-0 flex-1 rounded-md border border-slate-300 px-3 py-2">
             <x-theme::button type="submit">{{ __('theme::common.apply') }}</x-theme::button>
         </form>
     @else

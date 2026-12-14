@@ -2,7 +2,7 @@
 <div class="shrink-0 bg-white px-3 pt-[env(safe-area-inset-top)]">
     <h2 id="{{ $id }}-title" class="sr-only">{{ $title }}</h2>
     <div class="relative flex h-11 items-center justify-center">
-        <a href="{{ vani_route('storefront.home') }}" class="max-w-[60%] truncate text-[15px] font-semibold text-gray-900">{{ config('app.name') }}</a>
+        <a href="{{ vani_route('storefront.home') }}" class="max-w-[60%] truncate text-[15px] font-semibold tracking-tight text-primary">{{ config('app.name') }}</a>
         <button type="button" data-vani-drawer-close aria-label="{{ __('theme::common.close') }}"
             class="absolute right-0 inline-flex h-8 min-w-12 items-center justify-center rounded-full border border-gray-200 px-3 text-xl leading-none text-gray-700 active:bg-gray-100 focus-visible:outline-2 focus-visible:outline-primary">×</button>
     </div>

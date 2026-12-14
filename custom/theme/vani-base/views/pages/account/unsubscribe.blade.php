@@ -6,7 +6,7 @@
 @section('content')
     {{-- Link huỷ nhận tin trong email marketing: GET hỏi lại, POST (giữ chữ ký trong URL) mới huỷ. --}}
     <section class="mx-auto max-w-md py-10 text-center" data-unsubscribe>
-        <h1 class="mb-3 text-2xl font-semibold">{{ __('theme::account.unsubscribe_title') }}</h1>
+        <h1 class="vani-page-title mb-4">{{ __('theme::account.unsubscribe_title') }}</h1>
         @if ($done)
             <p class="text-sm text-slate-600" role="status">{{ __('theme::account.unsubscribe_done') }}</p>
         @else

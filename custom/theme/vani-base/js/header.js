@@ -83,7 +83,7 @@ export function mountSearchSuggestions(t) {
         const group = (title, items, render) => {
             if (!items.length) return [];
             const heading = document.createElement('p');
-            heading.className = 'px-2 pt-2 text-xs font-medium uppercase text-slate-500';
+            heading.className = 'px-2 pt-2 text-xs font-medium text-slate-500';
             heading.textContent = title;
             return [heading, ...items.map(render)];
         };

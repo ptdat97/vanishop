@@ -50,7 +50,7 @@
     {{-- Popular searches --}}
     @if (($popularSearches ?? []) !== [])
         <section class="mt-8">
-            <h3 class="mb-4 text-xs font-semibold uppercase tracking-wider">
+            <h3 class="vani-panel-title mb-4">
                 {{ __('theme::catalog.popular_searches_heading') }}
             </h3>
 

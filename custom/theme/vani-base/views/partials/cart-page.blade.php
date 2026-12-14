@@ -6,9 +6,6 @@
     Bố cục flat luxury: từ lg chia 2 cột — trái là danh sách sản phẩm, phải là tóm tắt + nút thanh toán (dính khi cuộn).
     Dưới lg, cột phải dùng `display: contents` để thanh đáy [data-cart-bottom] vẫn dính theo cả vùng giỏ như trước.
 --}}
-@php
-    $overlineClass = 'text-[0.6875rem] font-medium uppercase tracking-[0.14em]';
-@endphp
 @if ($cart === null || $cart['lines'] === [])
     <x-theme::empty-state :message="__('theme::cart.cart_empty')" :action-url="vani_route('storefront.home')" :action-label="__('theme::cart.continue_shopping')" class="py-20" />
     <x-vani::hook-slot name="vani.storefront.cart.empty" />
@@ -20,7 +17,7 @@
             {{-- Chọn dòng để thanh toán (§3.8): ô chọn thuộc form này qua thuộc tính form=, JS tự gửi khi đổi. --}}
             <form id="cart-selection" action="{{ vani_route('storefront.cart.select') }}" method="post" class="mb-2 flex items-center gap-4">
                 @csrf
-                <label class="flex min-h-11 cursor-pointer items-center gap-3 {{ $overlineClass }} text-slate-600">
+                <label class="flex min-h-11 cursor-pointer items-center gap-3 text-xs text-slate-600">
                     <input id="cart-select-all" type="checkbox" class="size-4 rounded-none accent-primary" data-select-all @checked(collect($cart['lines'])->every(fn ($line) => $line['selected'] || in_array('unavailable', $line['issues'], true)))>
                     {{ __('theme::cart.select_all') }}
                 </label>
@@ -35,11 +32,11 @@
                         </label>
                         <div class="col-span-2 min-w-0 wrap-anywhere sm:col-span-1 {{ $unavailable ? 'opacity-60' : '' }}">
                             @if ($line['product'])
-                                <a href="{{ vani_route('storefront.product', $line['product']['slug']) }}" class="text-sm font-medium uppercase tracking-[0.08em] text-slate-900 underline-offset-4 hover:underline">{{ $line['product']['name'] }}</a>
-                                <p class="mt-1 text-xs tracking-[0.04em] text-slate-500">{{ $line['product']['variant_label'] !== '' ? $line['product']['variant_label'].' · ' : '' }}{{ $line['sku'] }}</p>
+                                <a href="{{ vani_route('storefront.product', $line['product']['slug']) }}" class="text-sm font-medium text-primary underline-offset-4 hover:underline">{{ $line['product']['name'] }}</a>
+                                <p class="mt-1 text-xs text-slate-500">{{ $line['product']['variant_label'] !== '' ? $line['product']['variant_label'].' · ' : '' }}{{ $line['sku'] }}</p>
                                 <div class="mt-1 text-xs text-slate-500">@include('theme::partials.line-options', ['options' => $line['options']])</div>
                             @else
-                                <p class="text-sm font-medium uppercase tracking-[0.08em] text-slate-500">{{ __('theme::cart.product_no_longer_available') }}</p>
+                                <p class="vani-overline text-slate-600">{{ __('theme::cart.product_no_longer_available') }}</p>
                             @endif
                             @foreach ($line['issues'] as $issue)
                                 <p class="mt-1 text-xs text-red-600">{{ __('storefront::messages.issue_'.$issue) }}</p>
@@ -52,7 +49,7 @@
                         <p class="col-start-3 row-start-2 text-right text-sm font-medium tabular-nums text-slate-900 sm:col-start-4 sm:row-start-1 sm:min-w-24" data-vani-value="line.total" data-vani-line="{{ $line['id'] }}" data-vani-amount="{{ $line['line_total']['amount'] ?? '' }}">{{ $line['line_total']['formatted'] ?? '—' }}</p>
                         <form action="{{ vani_route('storefront.cart.remove', $line['id']) }}" method="post" class="col-span-2 col-start-2 row-start-3 justify-self-end sm:col-span-1 sm:col-start-5 sm:row-start-1" data-cart-remove-form data-line="{{ $line['id'] }}">
                             @csrf
-                            <button type="submit" class="vani-text-link min-h-11 {{ $overlineClass }} text-slate-500 underline underline-offset-4 hover:text-accent">{{ __('theme::common.remove') }}</button>
+                            <button type="submit" class="vani-text-link min-h-11 text-xs text-slate-500 underline underline-offset-4 hover:text-accent">{{ __('theme::common.remove') }}</button>
                         </form>
                     </li>
                 @endforeach
@@ -61,8 +58,9 @@
         </div>
 
         {{-- Cột phải: tóm tắt. `contents` dưới lg để thanh đáy dính theo cả vùng giỏ (giữ hành vi cũ). --}}
-        <div class="contents lg:sticky lg:top-8 lg:block">
-            <div class="mt-10 ml-auto flex max-w-md flex-col gap-5 rounded-[var(--radius-theme)] bg-subtle p-5 text-sm sm:p-6 lg:mt-0 lg:max-w-none lg:rounded-b-none lg:p-8">
+        <div class="contents lg:sticky lg:top-24 lg:block">
+            <div class="mt-10 ml-auto flex max-w-md flex-col gap-5 border-t border-border bg-subtle p-5 text-sm sm:p-6 lg:mt-0 lg:max-w-none lg:rounded-b-none lg:p-8">
+                <h2 class="vani-panel-title text-primary">{{ __('theme::checkout.order_summary') }}</h2>
                 <div class="w-full">@include('theme::partials.cart-voucher', ['voucher' => $voucher ?? null])</div>
                 <div class="space-y-3 border-t border-border pt-5">
                     <p class="flex items-baseline justify-between gap-4">
@@ -75,7 +73,7 @@
                             <span class="tabular-nums">−{{ $discountSummary['discount']['formatted'] }}</span>
                         </p>
                         <p class="flex items-baseline justify-between gap-4 border-t border-border pt-3">
-                            <span class="{{ $overlineClass }} text-slate-900">{{ __('theme::cart.estimated_total') }}</span>
+                            <span class="text-xs text-slate-900">{{ __('theme::cart.estimated_total') }}</span>
                             <strong class="text-base font-semibold tabular-nums text-slate-900">{{ $discountSummary['total']['formatted'] }}</strong>
                         </p>
                     @endif
@@ -90,13 +88,13 @@
                     <p class="text-xs leading-relaxed text-red-600">{{ __('theme::cart.fix_lines_before_checkout') }}</p>
                 @endif
             </div>
-            <div class="sticky bottom-0 z-20 mt-4 -mx-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-t border-border bg-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:static md:mx-0 md:ml-auto md:max-w-md md:px-0 lg:mt-0 lg:max-w-none lg:rounded-b-[var(--radius-theme)] lg:bg-subtle lg:px-8 lg:pt-6 lg:pb-8" data-cart-bottom>
+            <div class="sticky bottom-0 z-20 mt-4 -mx-(--vani-page-gutter) grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-t border-border bg-surface px-(--vani-page-gutter) pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:static md:mx-0 md:ml-auto md:max-w-md md:px-0 lg:mt-0 lg:max-w-none lg:rounded-b-[var(--radius-theme)] lg:bg-subtle lg:px-8 lg:pt-6 lg:pb-8" data-cart-bottom>
                 <div class="min-w-0">
                     @if (($discountSummary['discount']['amount'] ?? 0) > 0)
-                        <span class="block {{ $overlineClass }} text-slate-500">{{ __('theme::cart.estimated_total') }}</span>
+                        <span class="block text-xs text-slate-500">{{ __('theme::cart.estimated_total') }}</span>
                         <strong class="mt-0.5 block text-base font-semibold tabular-nums text-slate-900">{{ $discountSummary['total']['formatted'] }}</strong>
                     @else
-                        <span class="block {{ $overlineClass }} text-slate-500">{{ __('theme::checkout.subtotal') }}</span>
+                        <span class="block text-xs text-slate-500">{{ __('theme::checkout.subtotal') }}</span>
                         <strong class="mt-0.5 block text-base font-semibold tabular-nums text-slate-900">{{ $cart['selected_subtotal']['formatted'] }}</strong>
                     @endif
                 </div>

@@ -53,7 +53,8 @@ it('slideshow chọn một nguồn ảnh theo viewport khi tải trang', functio
         $desktop = app(MediaLibrary::class)->store(UploadedFile::fake()->image('slide-desktop.jpg', 1536, 850));
         $mobile = app(MediaLibrary::class)->store(UploadedFile::fake()->image('slide-mobile.jpg', 768, 1000));
         app(BuilderEngine::class)->save([['type' => 'extras_slideshow', 'config' => ['slides' => [
-            ['media' => $desktop->id, 'media_mobile' => $mobile->id],
+            ['media' => $desktop->id, 'media_mobile' => $mobile->id, 'title' => 'Bộ sưu tập mới',
+                'text' => 'Thiết kế cho mỗi ngày.', 'link' => '/tim-kiem', 'label' => 'Khám phá'],
         ]]]]);
 
         return [$desktop->checksum, $mobile->checksum];
@@ -78,6 +79,21 @@ it('slideshow chọn một nguồn ảnh theo viewport khi tải trang', functio
         (() => {
             const { width, height } = document.querySelector('[data-extras-slideshow] picture img').getBoundingClientRect();
             return Math.abs(width - height * ({$ratio})) < 1;
+        })()
+        JS, true);
+    $page->assertScript(<<<'JS'
+        (() => {
+            const { left, right } = document.querySelector('[data-extras-slideshow]').getBoundingClientRect();
+            const main = document.getElementById('main-content');
+            const gutter = parseFloat(getComputedStyle(main).paddingInlineStart);
+            return Math.abs(left - gutter) < 1 && Math.abs(right - (document.documentElement.clientWidth - gutter)) < 1;
+        })()
+        JS, true);
+    $page->assertScript(<<<'JS'
+        (() => {
+            const caption = document.querySelector('[data-extras-slideshow] figcaption');
+            const casing = (selector) => getComputedStyle(caption.querySelector(selector)).textTransform;
+            return casing('h2') === 'uppercase' && casing('p') === 'none' && casing('a') === 'none';
         })()
         JS, true);
 })->with(['mobile' => [390, 'mobile'], 'trước breakpoint' => [767, 'mobile'], 'desktop' => [768, 'desktop'], 'desktop rộng' => [1440, 'desktop']]);

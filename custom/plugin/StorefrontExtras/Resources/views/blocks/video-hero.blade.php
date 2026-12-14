@@ -19,7 +19,7 @@
             data-label-play="{{ __('vani-storefront-extras::storefront.play_video') }}" data-label-pause="{{ __('vani-storefront-extras::storefront.pause_video') }}">{{ $autoplay ? __('vani-storefront-extras::storefront.pause_video') : __('vani-storefront-extras::storefront.play_video') }}</button>
     @if ($title !== '' || $text !== '' || ($ctaLabel !== '' && $ctaUrl !== ''))
         <div class="absolute inset-0 flex flex-col items-start justify-end gap-3 bg-gradient-to-t from-black/60 to-transparent p-8">
-            @if ($title !== '')<h2 class="text-3xl font-semibold">{{ $title }}</h2>@endif
+            @if ($title !== '')<h2 class="vani-editorial-title">{{ $title }}</h2>@endif
             @if ($text !== '')<p class="max-w-xl">{{ $text }}</p>@endif
             @if ($ctaLabel !== '' && $ctaUrl !== '')<a href="{{ $ctaUrl }}" class="rounded-[var(--radius-theme)] bg-white px-6 py-3 font-medium text-slate-900">{{ $ctaLabel }}</a>@endif
         </div>

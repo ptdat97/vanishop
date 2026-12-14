@@ -13,7 +13,7 @@
 <body class="flex min-h-screen items-center justify-center bg-surface px-4 font-sans text-slate-900 antialiased">
     <main class="max-w-lg text-center">
         <p class="text-xl font-semibold text-primary">{{ config('app.name') }}</p>
-        <h1 class="mt-6 text-2xl font-semibold">{{ __('storefront::messages.maintenance_title') }}</h1>
+        <h1 class="vani-page-title mt-6">{{ __('storefront::messages.maintenance_title') }}</h1>
         <p class="mt-3 whitespace-pre-line text-slate-600">{{ $message }}</p>
     </main>
 </body>

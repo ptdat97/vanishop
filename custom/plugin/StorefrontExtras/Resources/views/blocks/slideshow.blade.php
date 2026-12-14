@@ -17,7 +17,7 @@
                     ])
                     @if ($slide['title'] !== '' || $slide['text'] !== '')
                         <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-6 text-white">
-                            @if ($slide['title'] !== '')<p class="text-2xl font-semibold">{{ $slide['title'] }}</p>@endif
+                            @if ($slide['title'] !== '')<h2 class="vani-slide-title text-2xl font-medium">{{ $slide['title'] }}</h2>@endif
                             @if ($slide['text'] !== '')<p>{{ $slide['text'] }}</p>@endif
                             @if ($slide['link'] !== '' && $slide['label'] !== '')<a href="{{ $slide['link'] }}" class="mt-3 inline-block rounded-[var(--radius-theme)] bg-white px-4 py-2 text-sm font-medium text-slate-900">{{ $slide['label'] }}</a>@endif
                         </figcaption>

@@ -24,7 +24,16 @@ it('khách vãng lai đặt COD trên điện thoại: tìm phường không d�
     $page = ($this->buyNow)();
     $page->assertVisible('[data-checkout-bar]')
         ->assertMissing('[data-checkout-summary] button[type="submit"]:not([name])')
-        ->assertSeeIn('[data-checkout-bar]', '330.000');
+        ->assertSeeIn('[data-checkout-bar]', '330.000')
+        ->assertScript(<<<'JS'
+            (() => {
+                const casing = (selector) => getComputedStyle(document.querySelector(selector)).textTransform;
+                return casing('legend.vani-checkout-heading') === 'uppercase'
+                    && casing('label[for="contact.full_name"]') === 'none'
+                    && casing('[data-checkout-bar] button[type="submit"]') === 'none'
+                    && casing('[data-checkout-summary-toggle] [data-total]') === 'none';
+            })()
+            JS, true);
 
     $page->script("() => { document.querySelector('[data-checkout-summary]').dataset.stale = '1'; }");
     $page->fill('#contact\\.full_name', 'Nguyễn Thị Lan')

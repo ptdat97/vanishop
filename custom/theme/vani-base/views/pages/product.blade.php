@@ -19,7 +19,7 @@
 @section('content')
     @include('theme::partials.breadcrumb', ['crumbs' => $page['crumbs']])
 
-    <div class="grid items-start gap-3 md:grid-cols-[minmax(0,4fr)_minmax(0,3fr)] md:gap-6 lg:gap-12">
+    <div class="grid items-start gap-3 md:grid-cols-[minmax(0,4fr)_minmax(0,3fr)] md:gap-8 lg:gap-14 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         @php($gallery = $page['gallery'])
         @php($picker = $page['variant_state'])
         @php($selected = $picker['selected'])
@@ -41,7 +41,7 @@
                                 <a href="{{ $slide['zoom']['url'] }}" data-pswp-width="{{ $slide['zoom']['width'] }}" data-pswp-height="{{ $slide['zoom']['height'] }}" target="_blank" rel="noopener" class="block h-full cursor-zoom-in"
                                    aria-label="{{ $slide['zoom_label'] }}">
                                     <img {{ $slide['main'] ? 'data-gallery-main' : 'data-gallery-image' }} src="{{ $slide['url'] }}" alt="{{ $slide['alt'] }}" width="{{ $slide['width'] }}" height="{{ $slide['height'] }}"
-                                         @if ($slide['srcset']) srcset="{{ $slide['srcset'] }}" sizes="(min-width: 1536px) 760px, (min-width: 1280px) 640px, (min-width: 768px) 57vw, 100vw" @endif
+                                         @if ($slide['srcset']) srcset="{{ $slide['srcset'] }}" sizes="(min-width: 1280px) 60vw, (min-width: 768px) 57vw, 100vw" @endif
                                          @if ($slide['main']) fetchpriority="high" @else loading="lazy" @endif decoding="async" class="h-full w-full object-contain md:object-cover">
                                 </a>
                                 @endif
@@ -79,9 +79,9 @@
             </div>
         </div>
 
-        <div class="min-w-0 break-words md:sticky md:top-24">
+        <div class="min-w-0 break-words md:sticky md:top-24 xl:max-w-[36rem]" data-vani-product-details>
             @if ($product['brand'])
-                <a href="{{ vani_route('storefront.brand', $product['brand']['slug']) }}" class="vani-text-link text-xs uppercase tracking-[0.14em] text-accent">{{ $product['brand']['name'] }}</a>
+                <a href="{{ vani_route('storefront.brand', $product['brand']['slug']) }}" class="vani-text-link vani-overline text-accent">{{ $product['brand']['name'] }}</a>
             @endif
             <h1 class="vani-product-title mt-1">{{ $product['name'] }}</h1>
             <div class="mt-2 hidden flex-wrap items-start gap-1.5 has-[>*]:flex">
@@ -135,7 +135,7 @@
 
             @if ($page['description_html'] !== '')
                 <details open class="mt-8 border-y border-border py-3">
-                    <summary class="vani-overline cursor-pointer">{{ __('theme::product.description') }}</summary>
+                    <summary class="cursor-pointer"><h2 class="vani-panel-title inline">{{ __('theme::product.description') }}</h2></summary>
                     <div class="vani-prose mt-3 text-sm">{!! $page['description_html'] !!}</div>
                 </details>
             @endif
@@ -149,7 +149,7 @@
             @endif
             @if ($page['care_html'] !== '')
                 <details class="mt-4 border-b border-border pb-3">
-                    <summary class="vani-overline cursor-pointer py-2">{{ __('theme::product.care') }}</summary>
+                    <summary class="cursor-pointer py-2"><h2 class="vani-panel-title inline">{{ __('theme::product.care') }}</h2></summary>
                     <div class="vani-prose mt-2 text-sm text-accent">{!! $page['care_html'] !!}</div>
                 </details>
             @endif
@@ -160,7 +160,7 @@
     {{-- Video: embed_url do plugin VideoDriver trả về (https), theme tự dựng iframe. --}}
     @if (($product['videos'] ?? []) !== [])
         <section class="mt-12">
-            <h2 class="mb-4 text-lg font-medium">Video</h2>
+            <h2 class="vani-section-title mb-4">Video</h2>
             <div class="grid gap-6 md:grid-cols-2" data-vani-motion-stagger>
                 @foreach ($product['videos'] as $video)
                     @if ($video['embed_url'] !== null)
@@ -178,7 +178,7 @@
 
     @foreach ($product['links'] ?? [] as $link)
         <section class="mt-12">
-            <h2 class="mb-4 text-lg font-medium">{{ $link['name'] ?? $link['code'] }}</h2>
+            <h2 class="vani-section-title mb-4">{{ $link['name'] ?? $link['code'] }}</h2>
             @include('theme::partials.product-grid', ['products' => array_slice($link['products'], 0, 8), 'stagger' => true])
         </section>
     @endforeach

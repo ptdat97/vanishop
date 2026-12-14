@@ -20,7 +20,7 @@
     <div class="min-w-0 flex-1 space-y-4">
     @foreach ($picker['options'] as $axis)
         <fieldset data-option-axis="{{ $axis['code'] }}" @if ($axis['missing']) data-missing @endif>
-            <legend class="vani-overline mb-2">
+            <legend class="mb-2 text-xs text-slate-600">
                 {{ $axis['name'] }}<span class="font-medium" data-selected-option>@foreach ($axis['values'] as $value)@if ($value['selected']): {{ $value['name'] }}@endif @endforeach</span>
             </legend>
             {{-- Giá trị có ảnh nhãn hiện bằng ảnh; không có thì theo kiểu của loại (ô màu, nút, thả xuống). Trục thả xuống có ảnh nhãn → hiện thành ô. --}}

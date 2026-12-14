@@ -4,7 +4,7 @@
 @section('title', __('theme::account.sign_up'))
 
 @section('content')
-    <div class="mx-auto max-w-sm">
+    <div class="vani-auth">
         <x-theme::page-title :title="__('theme::account.sign_up')" />
         @if ($sentTo)
             <x-theme::alert type="success" class="space-y-2">
@@ -18,7 +18,7 @@
                 <p>{{ __('theme::account.email_not_received_hint') }}</p>
             </x-theme::alert>
         @else
-            <form action="{{ vani_route('storefront.account.register.store') }}" method="post" class="space-y-3">
+            <form action="{{ vani_route('storefront.account.register.store') }}" method="post" class="space-y-5">
                 @csrf
                 <x-theme::error name="business" />
                 <x-theme::field for="full_name" :label="__('theme::common.full_name')">

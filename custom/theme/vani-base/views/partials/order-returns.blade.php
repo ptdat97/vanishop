@@ -2,7 +2,7 @@
 @php($returns = $order['returns'] ?? [])
 @if ($returns !== [] || ($returnForm ?? null) !== null)
     <section class="mt-8" aria-labelledby="returns-heading">
-        <h2 id="returns-heading" class="mb-3 text-lg font-semibold">{{ __('theme::order.returns_exchanges') }}</h2>
+        <h2 id="returns-heading" class="vani-panel-title mb-3">{{ __('theme::order.returns_exchanges') }}</h2>
 
         @foreach ($returns as $return)
             <div class="mb-3 rounded-[var(--radius-theme)] border border-slate-200 p-4 text-sm" data-return="{{ $return['number'] }}">

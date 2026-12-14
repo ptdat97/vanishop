@@ -1,5 +1,5 @@
 <aside id="checkout-summary" tabindex="-1" class="min-w-0 scroll-mt-24 space-y-5 text-sm" data-checkout-summary>
-    <h2 class="sr-only">{{ __('theme::checkout.order_summary') }}</h2>
+    <h2 class="vani-panel-title sr-only text-primary lg:not-sr-only">{{ __('theme::checkout.order_summary') }}</h2>
     <ul class="space-y-4">
         @foreach ($quote['lines'] as $line)
             <li class="flex items-center gap-4">

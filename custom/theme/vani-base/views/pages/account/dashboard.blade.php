@@ -10,7 +10,7 @@
         </x-theme::page-title>
         <x-vani::hook-slot name="vani.storefront.account.dashboard" :args="[$customer]" />
 
-        <h2 class="mb-3 mt-6 font-semibold">{{ __('theme::account.recent_orders') }}</h2>
+        <h2 class="vani-panel-title mb-4 mt-8">{{ __('theme::account.recent_orders') }}</h2>
         @include('theme::pages.account._order-list', ['orders' => $recentOrders])
     </x-theme::account-layout>
 @endsection

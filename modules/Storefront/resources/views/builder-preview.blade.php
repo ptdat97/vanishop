@@ -9,7 +9,7 @@
     @vite('custom/theme/vani-base/css/app.css')
 </head>
 <body class="bg-surface font-sans">
-    <main class="container mx-auto space-y-6 px-4 py-6">
+    <main id="main-content" class="container space-y-6 py-6 md:py-10">
         @forelse ($blocks as $block)
             <div inert>{{ $block['html'] }}</div>
         @empty

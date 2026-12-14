@@ -21,7 +21,7 @@
         </x-theme::alert>
     @elseif (($payment['status'] ?? null) === 'pending' && ($payment['action']['type'] ?? null) === 'qr' && ! empty($payment['action']['qr']))
         <x-theme::alert type="warning" as="section" class="mb-6">
-            <h2 class="mb-2 font-semibold">{{ __('theme::order.scan_pay') }}</h2>
+            <h2 class="vani-panel-title mb-2">{{ __('theme::order.scan_pay') }}</h2>
             @if (str_starts_with($payment['action']['qr'], 'https://'))
                 <img src="{{ $payment['action']['qr'] }}" alt="{{ __('theme::order.payment_qr_alt', ['number' => $order['number']]) }}" class="h-56 w-56">
             @endif
@@ -30,7 +30,7 @@
 
     @if (($payment['action']['instructions'] ?? null) !== null && ($payment['status'] ?? null) !== 'paid')
         <x-theme::alert type="warning" as="section" class="mb-6">
-            <h2 class="mb-2 font-semibold">{{ __('theme::order.payment_instructions') }}</h2>
+            <h2 class="vani-panel-title mb-2">{{ __('theme::order.payment_instructions') }}</h2>
             <dl class="grid grid-cols-[10rem_1fr] gap-y-1">
                 @foreach ($payment['action']['instructions'] as $field => $value)
                     <dt class="text-slate-600">{{ $payment['action']['instruction_labels'][$field] ?? $field }}</dt><dd class="font-medium">{{ $value }}</dd>

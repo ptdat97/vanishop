@@ -4,7 +4,7 @@
         @if ($filter['display'] === 'range')
             {{-- Khoảng giá niêm yết: form GET, giữ các bộ lọc đang chọn. --}}
             <details open data-filter="{{ $filter['key'] }}">
-                <summary class="vani-summary min-h-11"><h2 class="font-semibold">{{ $filter['label'] }}</h2><svg class="size-4 shrink-0 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-chevron><path d="m6 9 6 6 6-6"/></svg></summary>
+                <summary class="vani-summary min-h-11"><h2 class="text-sm font-medium">{{ $filter['label'] }}</h2><svg class="size-4 shrink-0 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-chevron><path d="m6 9 6 6 6-6"/></svg></summary>
                 <form method="get" action="{{ $listingView['action'] }}" class="space-y-2" data-vani-listing-range>
                     @foreach ($filter['range']['hidden_fields'] as $name => $value)
                         <input type="hidden" name="{{ $name }}" value="{{ $value }}">
@@ -27,7 +27,7 @@
             @continue
         @endif
         <details open data-filter="{{ $filter['key'] }}">
-            <summary class="vani-summary min-h-11"><h2 class="font-semibold">{{ $filter['label'] }}</h2><svg class="size-4 shrink-0 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-chevron><path d="m6 9 6 6 6-6"/></svg></summary>
+            <summary class="vani-summary min-h-11"><h2 class="text-sm font-medium">{{ $filter['label'] }}</h2><svg class="size-4 shrink-0 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-chevron><path d="m6 9 6 6 6-6"/></svg></summary>
             <ul @class(['flex flex-wrap gap-2' => $filter['display'] === 'swatch', 'space-y-1' => $filter['display'] !== 'swatch'])>
                 @foreach ($filter['options'] as $option)
                     <li>

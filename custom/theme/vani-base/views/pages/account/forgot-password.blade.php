@@ -4,9 +4,9 @@
 @section('title', __('theme::account.forgot_password'))
 
 @section('content')
-    <div class="mx-auto max-w-sm">
+    <div class="vani-auth">
         <x-theme::page-title :title="__('theme::account.forgot_password')">{{ __('theme::account.forgot_password_intro') }}</x-theme::page-title>
-        <form action="{{ vani_route('storefront.account.password.email') }}" method="post" class="space-y-3">
+        <form action="{{ vani_route('storefront.account.password.email') }}" method="post" class="space-y-5">
             @csrf
             <x-theme::field for="email" label="Email">
                 <x-theme::input id="email" name="email" type="email" autocomplete="email" value="{{ old('email') }}" required />

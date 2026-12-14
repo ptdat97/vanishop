@@ -44,7 +44,7 @@
             <form id="resend-email-verification" action="{{ vani_route('storefront.account.email.resend') }}" method="post" hidden>@csrf</form>
         @endif
 
-        <h2 class="mb-1 mt-10 text-lg font-semibold">{{ $customer->hasPassword ? __('theme::account.change_password') : __('theme::account.set_password') }}</h2>
+        <h2 class="vani-panel-title mb-4 mt-12 border-t border-border pt-6">{{ $customer->hasPassword ? __('theme::account.change_password') : __('theme::account.set_password') }}</h2>
         <p class="mb-4 text-sm text-slate-500">{{ __('theme::account.set_password_hint') }}</p>
         <form action="{{ vani_route('storefront.account.password.update') }}" method="post" class="space-y-3">
             @csrf
@@ -63,7 +63,7 @@
             <x-theme::button type="submit" variant="outline">{{ $customer->hasPassword ? __('theme::account.change_password') : __('theme::account.set_password') }}</x-theme::button>
         </form>
 
-        <h2 class="mb-1 mt-10 text-lg font-semibold">{{ __('theme::account.marketing_title') }}</h2>
+        <h2 class="vani-panel-title mb-4 mt-12 border-t border-border pt-6">{{ __('theme::account.marketing_title') }}</h2>
         <form action="{{ vani_route('storefront.account.marketing.update') }}" method="post" class="space-y-3" data-account-marketing>
             @csrf
             @method('PUT')
@@ -74,7 +74,7 @@
             <x-theme::button type="submit" variant="outline">{{ __('theme::account.save_preferences') }}</x-theme::button>
         </form>
 
-        <h2 class="mb-1 mt-10 text-lg font-semibold">{{ __('theme::account.delete_account') }}</h2>
+        <h2 class="vani-panel-title mb-4 mt-12 border-t border-border pt-6">{{ __('theme::account.delete_account') }}</h2>
         <p class="text-sm text-slate-500">{{ __('theme::account.deletion_intro') }} <a href="{{ vani_route('storefront.account.delete') }}" class="text-red-700 underline">{{ __('theme::account.delete_account') }}</a></p>
         <x-vani::hook-slot name="vani.storefront.account.profile" :args="[$customer]" />
     </x-theme::account-layout>
