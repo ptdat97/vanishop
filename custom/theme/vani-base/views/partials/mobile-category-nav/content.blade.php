@@ -25,7 +25,7 @@
     <div data-cnav-panels></div>
 
     <template data-cnav-template="panel">
-        <div role="tabpanel" tabindex="0" class="outline-none motion-safe:animate-fade-in"></div>
+        <div role="tabpanel" tabindex="0" class="focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary motion-safe:animate-fade-in"></div>
     </template>
     <template data-cnav-template="all">
         <p class="mt-2 text-center">

@@ -28,9 +28,9 @@
     @endif
 
     {{-- Thư viện ảnh: bấm mở ảnh gốc (không cần JS). Ảnh qua partial ảnh của theme (lưới 3 cột trong khung 1152px → `sizes`). --}}
-    <div class="columns-1 gap-4 sm:columns-2 lg:columns-3" data-lookbook-gallery>
+    <div class="columns-1 gap-5 sm:columns-2 lg:columns-3 lg:gap-8" data-lookbook-gallery>
         @foreach ($lookbook['images'] as $image)
-            <figure class="mb-4 break-inside-avoid">
+            <figure class="mb-6 break-inside-avoid lg:mb-10">
                 <div class="relative">
                     <a href="{{ $image['full_url'] }}" target="_blank" rel="noopener" class="block">
                         @include('theme::partials.image', [
@@ -41,7 +41,7 @@
                     @if ($image['products'] !== [])
                         <div class="absolute inset-x-2 bottom-2 flex flex-wrap gap-1" data-lookbook-product-markers>
                             @foreach ($image['products'] as $product)
-                                <a href="{{ $product['url'] }}" aria-label="{{ __('vani-lookbook::storefront.view_product', ['name' => $product['name']]) }}" class="grid size-9 place-items-center rounded-[var(--radius-theme)] border border-border bg-surface text-xs font-medium tabular-nums text-primary shadow-none transition-colors hover:border-primary hover:bg-primary hover:text-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{{ $loop->iteration }}</a>
+                                <a href="{{ $product['url'] }}" aria-label="{{ __('vani-lookbook::storefront.view_product', ['name' => $product['name']]) }}" class="grid size-11 place-items-center rounded-[var(--radius-full)] border border-border bg-surface text-xs font-medium tabular-nums text-primary shadow-none transition-colors hover:border-primary hover:bg-primary hover:text-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{{ $loop->iteration }}</a>
                             @endforeach
                         </div>
                     @endif
@@ -50,7 +50,7 @@
                     <figcaption class="mt-2 px-1">
                         <ol class="list-inside list-decimal text-sm" data-lookbook-products>
                             @foreach ($image['products'] as $product)
-                                <li><a href="{{ $product['url'] }}" class="inline-block py-1 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-primary">{{ $product['name'] }}</a></li>
+                                <li><a href="{{ $product['url'] }}" class="inline-flex min-h-11 items-center underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-primary">{{ $product['name'] }}</a></li>
                             @endforeach
                         </ol>
                     </figcaption>

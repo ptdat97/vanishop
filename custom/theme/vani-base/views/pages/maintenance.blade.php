@@ -8,6 +8,9 @@
     <title>{{ __('storefront::messages.maintenance_title') }} — {{ config('app.name') }}</title>
     {{-- Token in thô (không escape): `&#039;` trong <style> làm hỏng font-family. Giá trị cửa hàng nhập đã lọc ở Themes::tokens() (chặn ;{}<>). --}}
     <style>:root{@foreach ($themeTokens ?? [] as $token => $value)--vani-{!! $token !!}:{!! $value !!};@endforeach}</style>
+    @if (str_contains(($themeTokens['font-sans'] ?? 'Anivele').' '.($themeTokens['font-serif'] ?? ''), 'Anivele'))
+        @fonts('anivele')
+    @endif
     @vite(['custom/theme/vani-base/css/app.css'])
 </head>
 <body class="flex min-h-screen items-center justify-center bg-background px-4 font-sans text-foreground antialiased">

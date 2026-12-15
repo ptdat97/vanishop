@@ -16,8 +16,8 @@
 @php($anySelected = collect($picker['options'])->contains(fn (array $axis): bool => collect($axis['values'])->contains('selected', true)))
 <div class="space-y-4" data-variant-picker>
     {{-- Cụm trục bên trái, nút "Chọn lại" giữa bên phải: bỏ mọi lựa chọn và `?sku=` trên URL (ẩn khi chưa chọn gì). --}}
-    <div class="flex items-center gap-3">
-    <div class="min-w-0 flex-1 space-y-4">
+    <div class="flex flex-col items-start gap-2 sm:flex-row sm:items-start sm:gap-3">
+    <div class="w-full min-w-0 flex-1 space-y-4">
     @foreach ($picker['options'] as $axis)
         <fieldset data-option-axis="{{ $axis['code'] }}" @if ($axis['missing']) data-missing @endif>
             <legend class="mb-2.5 text-[11px] tracking-[0.14em] uppercase text-muted">
@@ -26,41 +26,35 @@
             {{-- Giá trị có ảnh nhãn hiện bằng ảnh; không có thì theo kiểu của loại (ô màu, nút, thả xuống). Trục thả xuống có ảnh nhãn → hiện thành ô. --}}
             @php($hasLabels = collect($axis['values'])->contains(fn (array $value): bool => filled($value['label_image_url'] ?? null)))
             @if ($axis['display_type'] === 'dropdown' && ! $hasLabels)
-                <select name="axis[{{ $axis['code'] }}]" class="min-h-11 max-w-full rounded-[var(--radius-theme)] border border-border bg-surface px-3 text-base text-foreground focus:border-primary focus:outline-none sm:text-sm" aria-label="{{ $axis['name'] }}">
+                <x-theme::select bare name="axis[{{ $axis['code'] }}]" class="min-h-11 max-w-full rounded-[var(--radius-theme)] border border-border bg-surface px-3 text-base text-foreground focus:border-primary sm:text-sm" aria-label="{{ $axis['name'] }}">
                     <option value="" @selected($axis['missing']) disabled>{{ $axis['name'] }}</option>
                     @foreach ($axis['values'] as $value)
                         <option value="{{ $value['code'] }}" data-option-id="{{ $value['id'] }}" @selected($value['selected'])>{{ $value['name'] }}{{ $value['status'] === 'available' ? '' : ' '.$labels[$value['status']] }}</option>
                     @endforeach
-                </select>
+                </x-theme::select>
             @else
-                <div class="flex flex-wrap gap-2">
+                <div class="flex flex-wrap items-start gap-2">
                     @foreach ($axis['values'] as $value)
-                        @php($image = $value['label_image_url'] ?? null)
-                        @php($swatch = ! $image && $axis['display_type'] === 'swatch')
+                        @php($isSwatch = $axis['display_type'] === 'swatch')
+                        @php($color = $isSwatch ? ($value['hex'] ?? null) : null)
+                        @php($image = $value['label_image_url'] ?? ($isSwatch && ! $color ? ($value['image_url'] ?? null) : null))
                         <label data-option-status="{{ $value['status'] }}" @class([
-                            'group/choice relative cursor-pointer transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2',
-                            'rounded-[var(--radius-theme)] p-0.5 ring-1 ring-border has-[:checked]:ring-1 has-[:checked]:ring-primary data-[option-status=sold_out]:opacity-60 data-[option-status=unavailable]:opacity-40' => $image,
-                            'rounded-full p-1.5 ring-1 ring-border has-[:checked]:ring-1 has-[:checked]:ring-primary data-[option-status=unavailable]:opacity-40' => $swatch,
-                            'inline-flex min-h-11 min-w-12 items-center justify-center rounded-[var(--radius-theme)] border border-border bg-surface px-3.5 py-2 text-xs tracking-[0.08em] uppercase hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-surface data-[option-status=sold_out]:text-muted data-[option-status=sold_out]:line-through data-[option-status=unavailable]:border-dashed data-[option-status=unavailable]:text-muted' => ! $image && ! $swatch,
+                            'group/choice relative cursor-pointer transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary',
+                            'shrink-0 rounded-none outline-1 -outline-offset-1 outline-border has-[:checked]:outline-primary data-[option-status=sold_out]:opacity-60 data-[option-status=unavailable]:opacity-40' => $image,
+                            'inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-full)] border border-border has-[:checked]:border-primary has-[:checked]:outline-1 has-[:checked]:-outline-offset-1 has-[:checked]:outline-primary data-[option-status=unavailable]:opacity-40' => ! $image && $color,
+                            'inline-flex min-h-11 min-w-11 items-center justify-center rounded-none border border-border bg-surface px-3.5 py-2 text-xs tracking-[0.08em] uppercase hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-surface data-[option-status=sold_out]:text-muted data-[option-status=sold_out]:line-through data-[option-status=unavailable]:border-dashed data-[option-status=unavailable]:text-muted' => ! $image && ! $color,
                         ]) title="{{ $value['name'] }}">
                             <input type="radio" name="axis[{{ $axis['code'] }}]" value="{{ $value['code'] }}" data-option-id="{{ $value['id'] }}" class="sr-only" @checked($value['selected'])>
                             @if ($image)
-                                <img src="{{ $image }}" alt="" class="block h-16 w-12 rounded-[var(--radius-theme)] object-cover" width="48" height="64" loading="lazy">
-                            @elseif (! $swatch)
-                                <span class="font-medium">{{ $value['name'] }}</span>
-                            @elseif ($value['hex'] ?? null)
-                                <span class="block h-8 w-8 rounded-full border border-border" style="background: {{ $value['hex'] }}"></span>
-                            @elseif ($value['image_url'] ?? null)
-                                <img src="{{ $value['image_url'] }}" alt="" class="block h-8 w-8 rounded-full border border-border object-cover" width="32" height="32" loading="lazy">
-                            @else
-                                <span class="flex h-8 min-w-8 items-center justify-center rounded-full px-2 text-xs">{{ $value['name'] }}</span>
-                            @endif
-                            @if ($swatch)
+                                <img src="{{ $image }}" alt="" class="block aspect-[2/3] w-12 object-cover" width="48" height="72" loading="lazy">
+                                <span aria-hidden="true" class="pointer-events-none absolute inset-0 m-auto hidden h-px w-16 -rotate-[56deg] bg-muted group-data-[option-status=sold_out]/choice:block"></span>
+                            @elseif ($color)
+                                <span class="block size-8 rounded-[var(--radius-full)] border border-border" style="background: {{ $color }}"></span>
                                 <span aria-hidden="true" class="pointer-events-none absolute inset-0 m-auto hidden h-px w-9 -rotate-45 bg-muted group-data-[option-status=sold_out]/choice:block"></span>
-                            @elseif ($image)
-                                <span aria-hidden="true" class="pointer-events-none absolute inset-0 m-auto hidden h-px w-16 -rotate-[53deg] bg-muted group-data-[option-status=sold_out]/choice:block"></span>
+                            @else
+                                <span class="font-medium">{{ $value['name'] }}</span>
                             @endif
-                            @if ($swatch || $image)
+                            @if ($image || $color)
                                 <span class="sr-only">{{ $value['name'] }}</span>
                             @endif
                         </label>
@@ -70,7 +64,7 @@
         </fieldset>
     @endforeach
     </div>
-    <button type="button" class="shrink-0 self-center text-xs tracking-[0.08em] uppercase text-muted underline decoration-gold underline-offset-4 hover:text-primary" data-variant-reset @if (! $anySelected) hidden @endif>{{ __('theme::product.reset_selection') }}</button>
+    <button type="button" class="inline-flex min-h-11 shrink-0 items-center text-[11px] tracking-[0.14em] uppercase text-muted underline decoration-gold underline-offset-4 hover:text-primary" data-variant-reset @if (! $anySelected) hidden @endif>{{ __('theme::product.reset_selection') }}</button>
     </div>
     <p class="text-xs text-muted" aria-live="polite" data-variant-status @if ($picker['selected'] === null) hidden @endif>
         <span data-variant-sku>@if ($picker['selected']){{ str_replace(':sku', $picker['selected']['sku'], $labels['sku']) }}@endif</span>

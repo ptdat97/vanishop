@@ -96,8 +96,10 @@ it('slideshow chọn một nguồn ảnh theo viewport khi tải trang', functio
             const heading = getComputedStyle(caption.querySelector('h2'));
             const panel = getComputedStyle(document.getElementById('vani-search-modal-title'));
             const tracking = (style) => parseFloat(style.letterSpacing) / parseFloat(style.fontSize);
-            return casing('h2') === 'uppercase' && casing('p') === 'none' && casing('a') === 'none'
-                && Math.abs(tracking(heading) - tracking(panel)) < 0.005
+            return casing('h2') === 'none' && casing('p') === 'none' && casing('a') === 'uppercase'
+                && heading.fontFamily.includes('Anivele')
+                && Math.abs(tracking(heading) - 0.015) < 0.001
+                && Math.abs(tracking(panel) - 0.16) < 0.001
                 && parseFloat(heading.fontSize) > parseFloat(panel.fontSize)
                 && Number(heading.fontWeight) < Number(panel.fontWeight);
         })()

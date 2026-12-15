@@ -31,8 +31,8 @@
     @foreach ($seo['hreflang'] ?? [] as $hreflang => $href)<link rel="alternate" hreflang="{{ $hreflang }}" href="{{ $href }}">@endforeach
     {{-- Token in thô (không escape): `&#039;` trong <style> làm hỏng font-family. Giá trị cửa hàng nhập đã lọc ở Themes::tokens() (chặn ;{}<>). --}}
     <style>:root{@foreach ($themeTokens ?? [] as $token => $value)--vani-{!! $token !!}:{!! $value !!};@endforeach}</style>
-    {{-- Font mặc định của theme (Anivele, vite.config.js): chỉ nạp khi token `font-sans` còn dùng nó. --}}
-    @if (str_contains((string) ($themeTokens['font-sans'] ?? ''), 'Anivele'))
+    {{-- Nạp font Vite khi được dùng trong bộ token hiện tại. --}}
+    @if (str_contains(($themeTokens['font-sans'] ?? 'Anivele').' '.($themeTokens['font-serif'] ?? ''), 'Anivele'))
         @fonts('anivele')
     @endif
     @vite(['custom/theme/vani-base/css/app.css', 'custom/theme/vani-base/js/app.js'])
@@ -48,7 +48,7 @@
         <div class="container flex items-center justify-between gap-4 py-4">
             <a href="{{ vani_route('storefront.home') }}" class="min-w-0 wrap-anywhere font-serif text-xl font-normal tracking-[0.04em] text-primary sm:text-2xl">{{ config('app.name') }}</a>
             <a href="{{ vani_route('storefront.cart') }}" class="vani-header-action text-primary" aria-label="{{ __('theme::checkout.return_to_cart') }}" title="{{ __('theme::checkout.return_to_cart') }}">
-                <i data-lucide="shopping-bag" class="size-5 stroke-[1.35]" aria-hidden="true"></i>
+                <i data-lucide="shopping-bag" class="size-5 stroke-[1.5]" aria-hidden="true"></i>
             </a>
         </div>
     </header>
@@ -68,7 +68,7 @@
     @endif
     <x-vani::hook-slot name="vani.storefront.layout.header.after" />
 
-    <main id="main-content" tabindex="-1" @class(['container py-6 md:py-10' => ! $checkoutChrome])>
+    <main id="main-content" tabindex="-1" @class(['container py-8 md:py-14' => ! $checkoutChrome])>
         <x-vani::hook-slot name="vani.storefront.layout.main.before" />
         @include('theme::partials.notification', ['pageCache' => $pageCache, 'toast' => true])
 
@@ -81,35 +81,35 @@
         <p class="container py-4 text-xs text-muted">{{ $shell['copyright'] }}</p>
     </footer>
     @else
-    <footer class="mt-16 border-t border-border bg-subtle md:mt-24">
-        <div class="container grid gap-x-8 gap-y-8 py-10 text-sm text-muted sm:grid-cols-2 lg:grid-cols-4 lg:py-16">
+    <footer class="vani-site-footer mt-16 border-t border-border bg-background md:mt-28">
+        <div class="container grid gap-x-8 gap-y-10 py-12 text-sm text-muted sm:grid-cols-2 lg:grid-cols-4 lg:py-20">
             @forelse ($shell['menus']['footer'] as $location => $items)
-                <nav class="space-y-1" aria-label="{{ $location }}" data-menu="{{ $location }}">
+                <nav aria-label="{{ $location }}" data-menu="{{ $location }}">
                     @include('theme::partials.menu-list', ['items' => $items])
                 </nav>
             @empty
                 <nav aria-labelledby="footer-help-heading">
-                    <h2 id="footer-help-heading" class="vani-panel-title mb-3 text-primary">{{ __('theme::layout.help') }}</h2>
-                    <a href="{{ vani_route('storefront.track') }}" class="block">{{ __('theme::common.track_order') }}</a>
+                    <h2 id="footer-help-heading" class="vani-panel-title text-primary">{{ __('theme::layout.help') }}</h2>
+                    <a href="{{ vani_route('storefront.track') }}">{{ __('theme::common.track_order') }}</a>
                 </nav>
             @endforelse
             <x-vani::hook-slot name="vani.storefront.footer.columns" />
             @if ($contact = $shell['contact'])
                 <div>
-                    <h2 class="vani-panel-title mb-3 text-primary">{{ __('theme::layout.contact') }}</h2>
-                    <address class="space-y-1 not-italic wrap-anywhere" data-vani-footer-contact>
-                        @if ($contact['phone'])<a href="{{ $contact['phone_href'] }}" class="block">{{ $contact['phone'] }}</a>@endif
-                        @if ($contact['email'])<a href="mailto:{{ $contact['email'] }}" class="block">{{ $contact['email'] }}</a>@endif
+                    <h2 class="vani-panel-title text-primary">{{ __('theme::layout.contact') }}</h2>
+                    <address class="flex flex-col items-start not-italic wrap-anywhere" data-vani-footer-contact>
+                        @if ($contact['phone'])<a href="{{ $contact['phone_href'] }}">{{ $contact['phone'] }}</a>@endif
+                        @if ($contact['email'])<a href="mailto:{{ $contact['email'] }}">{{ $contact['email'] }}</a>@endif
                         @if ($contact['address'])<p>{!! nl2br(e($contact['address'])) !!}</p>@endif
                         @if ($contact['socials'] !== [])
-                            <p class="flex flex-wrap gap-3 pt-1">
+                            <p class="flex flex-wrap gap-x-3">
                                 @foreach ($contact['socials'] as $social)<a href="{{ $social['url'] }}" rel="noopener" target="_blank">{{ $social['network'] }}</a>@endforeach
                             </p>
                         @endif
                     </address>
                 </div>
             @endif
-            <div class="col-span-full flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5 text-xs">
+            <div class="col-span-full flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6 text-[11px] tracking-heading uppercase">
                 <p>{{ $shell['copyright'] }}</p>
                 @if ($shell['payment_methods'] !== [])
                     <ul class="flex flex-wrap gap-x-4 gap-y-1" aria-label="{{ __('theme::layout.payment_methods') }}">

@@ -22,12 +22,12 @@
                 value="{{ $shell['search_query'] ?? '' }}"
                 placeholder="{{ __('theme::catalog.search_prompt') }}"
                 class="min-w-0 flex-1 border-0 bg-transparent px-3 py-4
-                       text-base text-foreground outline-none ring-0 focus:ring-0 sm:text-sm"
+                       text-base text-foreground focus-visible:-outline-offset-2 sm:text-sm"
                 autocomplete="off"
             >
 
             <button type="submit" aria-label="{{ __('theme::common.search') }}"
-                    class="flex size-11 items-center justify-center text-foreground transition-colors hover:text-primary">
+                    class="flex size-11 items-center justify-center rounded-[var(--radius-full)] text-foreground transition-colors hover:text-primary">
                 <svg viewBox="0 0 24 24" fill="none"
                      stroke="currentColor" stroke-width="1.35"
                      class="size-5">

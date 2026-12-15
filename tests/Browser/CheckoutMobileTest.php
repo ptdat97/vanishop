@@ -29,8 +29,8 @@ it('khách vãng lai đặt COD trên điện thoại: tìm phường không d�
             (() => {
                 const casing = (selector) => getComputedStyle(document.querySelector(selector)).textTransform;
                 return casing('legend.vani-checkout-heading') === 'uppercase'
-                    && casing('label[for="contact.full_name"]') === 'none'
-                    && casing('[data-checkout-bar] button[type="submit"]') === 'none'
+                    && casing('label[for="contact.full_name"]') === 'uppercase'
+                    && casing('[data-checkout-bar] button[type="submit"]') === 'uppercase'
                     && casing('[data-checkout-summary-toggle] [data-total]') === 'none';
             })()
             JS, true);

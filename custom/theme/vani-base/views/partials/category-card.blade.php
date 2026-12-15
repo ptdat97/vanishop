@@ -14,7 +14,7 @@
             @if ($category['parent_name'] ?? null)
                 <p class="vani-overline mb-1 text-muted">{{ $category['parent_name'] }}</p>
             @endif
-            <h3 class="underline-offset-4 group-hover:underline group-hover:decoration-gold">{{ $category['name'] }}</h3>
+            <h3><span class="vani-hover-underline">{{ $category['name'] }}</span></h3>
         </div>
         <span aria-hidden="true" class="text-muted">›</span>
     </div>

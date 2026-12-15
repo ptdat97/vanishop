@@ -6,6 +6,9 @@
     <meta name="robots" content="noindex">
     <title>{{ __('storefront::admin.builder.responsive_preview') }}</title>
     <style>:root{@foreach ($themeTokens ?? [] as $token => $value)--vani-{!! $token !!}:{!! $value !!};@endforeach}</style>
+    @if (str_contains(($themeTokens['font-sans'] ?? 'Anivele').' '.($themeTokens['font-serif'] ?? ''), 'Anivele'))
+        @fonts('anivele')
+    @endif
     @vite('custom/theme/vani-base/css/app.css')
 </head>
 <body class="bg-background font-sans text-foreground antialiased">

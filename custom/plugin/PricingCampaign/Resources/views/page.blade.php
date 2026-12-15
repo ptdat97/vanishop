@@ -17,11 +17,11 @@
             @if (($status ?? 'all') !== 'all')
                 <input type="hidden" name="status" value="{{ $status }}" />
             @endif
-            <select name="sort" onchange="this.form.submit()" class="min-h-11 rounded-[var(--radius-theme)] border border-border bg-surface px-3 py-1.5 text-xs tracking-[0.1em] uppercase text-primary focus:border-primary focus:outline-none" aria-label="{{ __('vani-pricing-campaign::texts.storefront.sort_label') }}">
+            <x-theme::select bare name="sort" onchange="this.form.submit()" class="min-h-11 rounded-[var(--radius-theme)] border border-border bg-surface px-3 py-1.5 text-xs tracking-[0.1em] uppercase text-primary focus:border-primary" aria-label="{{ __('vani-pricing-campaign::texts.storefront.sort_label') }}">
                 @foreach (['default' => 'sort_default', 'ending_soon' => 'sort_ending_soon', 'low_stock' => 'sort_low_stock'] as $key => $labelKey)
                     <option value="{{ $key }}" @selected(($sort ?? 'default') === $key)>{{ __('vani-pricing-campaign::texts.storefront.' . $labelKey) }}</option>
                 @endforeach
-            </select>
+            </x-theme::select>
         </form>
     </div>
     @forelse ($campaigns as $campaign)

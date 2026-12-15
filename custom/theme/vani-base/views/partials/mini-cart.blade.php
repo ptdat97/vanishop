@@ -7,12 +7,12 @@
 --}}
 @if ($cart === null || $cart['lines'] === [])
     <x-theme::empty-state :message="__('theme::cart.cart_empty')" class="flex flex-1 flex-col items-center justify-center rounded-none bg-transparent py-16">
-        <a href="{{ vani_route('storefront.home') }}" class="inline-flex min-h-10 items-center underline underline-offset-4" data-cart-close>{{ __('theme::cart.continue_shopping') }}</a>
+        <a href="{{ vani_route('storefront.home') }}" class="inline-flex min-h-11 items-center underline underline-offset-4" data-cart-close>{{ __('theme::cart.continue_shopping') }}</a>
     </x-theme::empty-state>
 @else
-    <ul class="flex-1 divide-y divide-border overflow-y-auto px-4" aria-label="{{ __('theme::cart.items_cart') }}">
+    <ul class="flex-1 divide-y divide-border overflow-y-auto px-4 sm:px-6" aria-label="{{ __('theme::cart.items_cart') }}">
         @foreach ($cart['lines'] as $line)
-            <li class="flex gap-3 py-4" data-line="{{ $line['id'] }}">
+            <li class="flex flex-wrap items-start gap-3 py-5" data-line="{{ $line['id'] }}">
                 <div class="w-16 shrink-0 self-start overflow-hidden rounded-[var(--radius-theme)] bg-subtle min-[390px]:w-20" style="aspect-ratio: {{ $productFrame['aspect'] }}">
                     @if ($line['product']['image_url'] ?? null)
                         <img src="{{ $line['product']['image_url'] }}" alt="" width="{{ $productFrame['card']['width'] }}" height="{{ $productFrame['card']['height'] }}" loading="lazy" decoding="async" class="h-full w-full object-cover">
@@ -20,7 +20,7 @@
                 </div>
                 <div class="min-w-0 flex-1 text-sm">
                     @if ($line['product'])
-                        <a href="{{ vani_route('storefront.product', $line['product']['slug']) }}" class="line-clamp-2 font-normal text-foreground underline-offset-4 hover:underline hover:decoration-gold">{{ $line['product']['name'] }}</a>
+                        <a href="{{ vani_route('storefront.product', $line['product']['slug']) }}" class="line-clamp-2 wrap-anywhere font-normal text-foreground"><span class="vani-hover-underline">{{ $line['product']['name'] }}</span></a>
                         @if ($line['product']['variant_label'] !== '')<p class="mt-0.5 text-xs text-muted">{{ $line['product']['variant_label'] }}</p>@endif
                         @include('theme::partials.line-options', ['options' => $line['options']])
                     @else
@@ -45,7 +45,7 @@
         @endforeach
     </ul>
 
-    <div class="space-y-3 border-t border-border bg-subtle p-5 pb-[max(1rem,env(safe-area-inset-bottom))] text-sm">
+    <div class="space-y-4 border-t border-border bg-surface px-4 pt-5 sm:px-6 pb-[max(1rem,env(safe-area-inset-bottom))] text-sm">
         <dl class="space-y-1.5">
             <div class="flex justify-between"><dt class="text-muted">{{ __('theme::cart.subtotal_selected', ['count' => $cart['selected_count']]) }}</dt><dd class="tabular-nums text-foreground">{{ $cart['selected_subtotal']['formatted'] }}</dd></div>
             @if (($discountSummary['discount']['amount'] ?? 0) > 0)

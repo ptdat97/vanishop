@@ -24,7 +24,7 @@
         <input type="hidden" name="expected_total" value="{{ $quote['total']['amount'] }}">
 
         {{-- Cột phải: tóm tắt đơn hàng --}}
-        <details class="vani-checkout-aside min-w-0 border-b border-border bg-subtle lg:col-start-2 lg:row-start-1 lg:border-b-0 lg:border-l" data-checkout-summary-panel>
+        <details class="vani-checkout-aside min-w-0 border-b border-border bg-background lg:col-start-2 lg:row-start-1 lg:border-b-0 lg:border-l" data-checkout-summary-panel>
             @include('theme::partials.checkout-summary-toggle')
             <div class="px-5 py-6 sm:px-8 lg:sticky lg:top-0 lg:max-w-[34rem] lg:px-12 lg:py-16">
                 <p class="sr-only mb-3 text-sm text-accent" role="status" data-checkout-quote-status
@@ -37,11 +37,11 @@
 
         {{-- Cột trái: thông tin đặt hàng --}}
         <div class="min-w-0 lg:col-start-1 lg:row-start-1">
-            <div class="ml-auto w-full max-w-[36rem] space-y-12 px-5 py-8 sm:px-8 lg:px-12 lg:py-16 xl:pr-16">
-                <h1 class="sr-only">{{ __('theme::checkout.checkout') }}</h1>
+            <div class="ml-auto w-full max-w-[36rem] space-y-9 lg:space-y-12 px-5 py-8 sm:px-8 lg:px-12 lg:py-16 xl:pr-16">
+                <h1 class="vani-page-title">{{ __('theme::checkout.checkout') }}</h1>
 
                 @if ($form['errors'] !== [])
-                    <x-theme::alert type="error" id="checkout-errors" role="alert" tabindex="-1" class="outline-none focus-visible:ring-1 focus-visible:ring-danger" data-checkout-errors>
+                    <x-theme::alert type="error" id="checkout-errors" role="alert" tabindex="-1" class="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger" data-checkout-errors>
                         <p class="text-sm font-medium">{{ __('theme::checkout.order_was_not_placed') }}</p>
                         <ul class="mt-2 list-disc space-y-1 pl-5">
                             @foreach ($form['errors'] as $error)
@@ -139,10 +139,10 @@
 
                 {{-- Desktop: quay lại giỏ + đặt hàng (điện thoại dùng thanh đáy) --}}
                 <div class="hidden flex-col-reverse items-center gap-5 border-t border-border pt-8 lg:flex lg:flex-row lg:justify-between">
-                    <a href="{{ vani_route('storefront.cart') }}" class="vani-text-link inline-flex items-center gap-1.5 text-xs no-underline hover:underline">
-                        <i data-lucide="chevron-left" class="size-4 stroke-[1.35]" aria-hidden="true"></i>{{ __('theme::checkout.return_to_cart') }}
+                    <a href="{{ vani_route('storefront.cart') }}" class="vani-text-link inline-flex items-center gap-1.5 text-xs no-underline">
+                        <i data-lucide="chevron-left" class="size-4 stroke-[1.35]" aria-hidden="true"></i><span class="vani-hover-underline">{{ __('theme::checkout.return_to_cart') }}</span>
                     </a>
-                    <x-theme::button type="submit" variant="primary" size="lg" class="min-w-56" data-checkout-submit>{{ __('theme::checkout.place_order') }}</x-theme::button>
+                    <x-theme::button type="submit" variant="primary" size="lg" class="w-full lg:w-auto lg:min-w-56" data-checkout-submit>{{ __('theme::checkout.place_order') }}</x-theme::button>
                 </div>
             </div>
         </div>

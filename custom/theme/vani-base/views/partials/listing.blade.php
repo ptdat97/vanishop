@@ -8,14 +8,14 @@
     </x-theme::drawer>
 
     <section>
-        <div class="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-y border-border py-2 text-sm">
+        <div class="mb-7 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-y border-border py-2 text-sm">
             <div class="flex flex-wrap items-center gap-3">
                 <x-theme::button variant="outline"
                         data-vani-drawer-open="vani-listing-filters" aria-haspopup="dialog" aria-controls="vani-listing-filters"
                         commandfor="vani-listing-filters" command="show-modal">
                     {{ __('theme::catalog.filters') }}
                     @if ($listingView['active_filters'] !== [])
-                        <span class="rounded-[var(--radius-theme)] bg-primary px-1.5 py-0.5 text-[11px] leading-none tabular-nums text-surface">{{ count($listingView['active_filters']) }}</span>
+                        <span class="vani-badge">{{ count($listingView['active_filters']) }}</span>
                     @endif
                 </x-theme::button>
                 <p class="vani-overline tabular-nums text-muted" data-vani-listing-count>{{ trans_choice('theme::catalog.product_count', $listing['total'], ['count' => $listing['total']]) }}</p>
@@ -26,19 +26,19 @@
                     <input type="hidden" name="{{ $name }}" value="{{ $value }}">
                 @endforeach
                 <label for="vani-listing-sort" class="vani-overline text-muted">{{ __('theme::catalog.sort_by') }}</label>
-                <select id="vani-listing-sort" name="sort" class="min-h-11 max-w-full rounded-[var(--radius-theme)] border border-border bg-surface px-3 text-xs tracking-[0.08em] uppercase text-primary shadow-none focus:border-primary focus:outline-none">
+                <x-theme::select bare id="vani-listing-sort" name="sort" class="min-h-11 max-w-full rounded-[var(--radius-theme)] border border-border bg-surface px-3 text-xs tracking-[0.14em] uppercase text-primary shadow-none focus:border-primary">
                     <option value="newest" @selected($listingView['sort']['current'] === 'newest')>{{ __('theme::catalog.newest') }}</option>
                     @if ($listingView['sort']['by_price'])
                         <option value="price_asc" @selected($listingView['sort']['current'] === 'price_asc')>{{ __('theme::catalog.price_low_high') }}</option>
                         <option value="price_desc" @selected($listingView['sort']['current'] === 'price_desc')>{{ __('theme::catalog.price_high_low') }}</option>
                     @endif
-                </select>
+                </x-theme::select>
             </form>
         </div>
         @if ($listingView['active_filters'] !== [] || $listingView['clear_filters_url'])
             <div class="mb-5 flex flex-wrap items-center gap-2 text-sm">
                 @foreach ($listingView['active_filters'] as $chip)
-                    <a href="{{ $chip['url'] }}" aria-label="{{ __('theme::catalog.remove_filter', ['filter' => $chip['label']]) }}" class="inline-flex min-h-11 max-w-full items-center gap-2 break-words rounded-[var(--radius-theme)] border border-border bg-subtle px-3 text-xs tracking-[0.08em] uppercase transition-colors hover:border-primary">
+                    <a href="{{ $chip['url'] }}" aria-label="{{ __('theme::catalog.remove_filter', ['filter' => $chip['label']]) }}" class="inline-flex min-h-11 max-w-full items-center gap-2 break-words rounded-[var(--radius-theme)] border border-border bg-subtle px-3 text-xs tracking-[0.14em] uppercase transition-colors hover:border-primary">
                         {{ $chip['label'] }} <span aria-hidden="true">×</span>
                     </a>
                 @endforeach

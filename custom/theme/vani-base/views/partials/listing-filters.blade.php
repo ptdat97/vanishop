@@ -11,10 +11,10 @@
                     @endforeach
                     <div class="flex items-center gap-2">
                         <input type="number" name="price_min" min="0" step="1000" inputmode="numeric" value="{{ $filter['range']['min_value'] }}" placeholder="{{ $filter['range']['min_placeholder'] }}"
-                            aria-label="{{ __('theme::catalog.price_from') }}" class="min-h-11 w-full min-w-0 rounded-[var(--radius-theme)] border border-border bg-surface px-3 text-base tabular-nums focus:border-primary focus:outline-none sm:text-sm">
+                            aria-label="{{ __('theme::catalog.price_from') }}" class="min-h-11 w-full min-w-0 rounded-[var(--radius-theme)] border border-border bg-surface px-3 text-base tabular-nums focus:border-primary sm:text-sm">
                         <span aria-hidden="true" class="text-muted">–</span>
                         <input type="number" name="price_max" min="0" step="1000" inputmode="numeric" value="{{ $filter['range']['max_value'] }}" placeholder="{{ $filter['range']['max_placeholder'] }}"
-                            aria-label="{{ __('theme::catalog.price_to') }}" class="min-h-11 w-full min-w-0 rounded-[var(--radius-theme)] border border-border bg-surface px-3 text-base tabular-nums focus:border-primary focus:outline-none sm:text-sm">
+                            aria-label="{{ __('theme::catalog.price_to') }}" class="min-h-11 w-full min-w-0 rounded-[var(--radius-theme)] border border-border bg-surface px-3 text-base tabular-nums focus:border-primary sm:text-sm">
                     </div>
                     <div class="flex items-center gap-3">
                         <x-theme::button type="submit" variant="outline">{{ __('theme::common.apply') }}</x-theme::button>
@@ -35,7 +35,7 @@
                            @class(['flex min-h-11 items-center gap-1.5', 'min-w-11 justify-center' => $filter['display'] === 'swatch', 'font-medium text-primary underline decoration-gold underline-offset-4' => $option['active'] && $filter['display'] !== 'swatch', 'text-foreground hover:text-primary' => ! $option['active'] && $filter['display'] !== 'swatch'])
                            @if ($filter['display'] === 'swatch') title="{{ $option['label'] }} ({{ $option['count'] }})" @endif>
                             @if ($filter['display'] === 'swatch')
-                                <span @class(['block h-7 w-7 rounded-full border', 'ring-1 ring-primary ring-offset-2' => $option['active'], 'border-border' => ! $option['active']]) style="background: {{ $option['swatch'] ?? '#e5e3dc' }}"></span>
+                                <span @class(['block h-7 w-7 rounded-[var(--radius-theme)] border', 'border-primary outline-1 outline-offset-2 outline-primary' => $option['active'], 'border-border' => ! $option['active']]) style="background: {{ $option['swatch'] ?? '#e5e3dc' }}"></span>
                                 <span class="sr-only">{{ $option['label'] }} ({{ $option['count'] }})</span>
                             @else
                                 {{ $option['label'] }} <span class="tabular-nums text-muted">({{ $option['count'] }})</span>

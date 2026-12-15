@@ -166,6 +166,7 @@ it('ảnh nhãn theo sản phẩm thay cho kiểu hiển thị; không có thì 
     Storage::fake('public');
     $pinkRow = fn () => ProductOptionValue::query()->where('option_value_id', $this->pinkS->valueOf('color')->id);
     $url = T::seed(function () use ($pinkRow) {
+        OptionValue::query()->whereKey($this->navyS->valueOf('color')->id)->update(['hex' => '#172554']);
         $mediaId = app(MediaLibrary::class)->store(UploadedFile::fake()->image('nhan.jpg', 300, 400))->id;
         $pinkRow()->update(['image_media_id' => $mediaId]);
 
@@ -175,10 +176,16 @@ it('ảnh nhãn theo sản phẩm thay cho kiểu hiển thị; không có thì 
     $label = fn (DOMXPath $dom, string $code) => $dom->query('//input[@name="axis[color]" and @value="'.$code.'"]/parent::label')->item(0);
 
     $dom = $page();
-    expect($dom->query('.//img', $label($dom, $this->pink))->item(0)?->getAttribute('src'))->toBe($url)->toContain('-w160')
+    $image = $dom->query('.//img', $label($dom, $this->pink))->item(0);
+    $sizeLabel = $dom->query('//input[@name="axis[size]"]/parent::label')->item(0);
+    expect($image?->getAttribute('src'))->toBe($url)->toContain('-w160')
+        ->and($image->getAttribute('width'))->toBe('48')
+        ->and($image->getAttribute('height'))->toBe('72')
+        ->and($image->getAttribute('class'))->toContain('aspect-[2/3]', 'object-cover')
         ->and($dom->query('.//img', $label($dom, $this->navy))->length)->toBe(0)
-        ->and($label($dom, $this->navy)->getAttribute('class'))->toContain('rounded-full')
-        ->and($dom->query('//input[@name="axis[size]"]/parent::label//img')->length)->toBe(0);
+        ->and($label($dom, $this->navy)->getAttribute('class'))->toContain('rounded-[var(--radius-full)]', 'size-11')
+        ->and($sizeLabel->getAttribute('class'))->toContain('rounded-none', 'min-h-11', 'min-w-11')
+        ->and($dom->query('.//img', $sizeLabel)->length)->toBe(0);
     $this->getJson("/api/storefront/v1/products/{$this->slug}")->assertOk()
         ->assertJsonPath('data.options.0.values.0.label_image_url', $url)
         ->assertJsonPath('data.options.0.values.1.label_image_url', null);

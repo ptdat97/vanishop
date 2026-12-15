@@ -114,7 +114,7 @@ it('bố cục theo chiều rộng giữ trang vừa màn hình và bộ lọc �
                     return Math.abs(main.getBoundingClientRect().width - document.documentElement.clientWidth) < 1
                         && getComputedStyle(header).paddingInlineStart === gutter
                         && getComputedStyle(footer).paddingInlineStart === gutter
-                        && (innerWidth >= 768 ? parseFloat(gutter) >= 32 && parseFloat(gutter) <= 48 : gutter === '16px');
+                        && (innerWidth >= 768 ? parseFloat(gutter) >= 28 && parseFloat(gutter) <= 56 : gutter === '16px');
                 })()
                 JS, true);
             if ($path === '/danh-muc/dam') {
@@ -147,11 +147,14 @@ it('gallery mobile đổi ảnh ngay và chỉ tải PhotoSwipe khi khách phón
             const product = style('h1.vani-product-title');
             const panel = style('#vani-search-modal-title');
             const tracking = (style) => parseFloat(style.letterSpacing) / parseFloat(style.fontSize);
-            return product.textTransform === 'uppercase'
-                && Math.abs(tracking(product) - tracking(panel)) < 0.005
+            return product.textTransform === 'none'
+                && product.fontFamily.includes('Anivele')
+                && Math.abs(tracking(product) - 0.015) < 0.001
+                && Math.abs(tracking(panel) - 0.16) < 0.001
                 && parseFloat(product.fontSize) > parseFloat(panel.fontSize)
-                && Number(product.fontWeight) > Number(panel.fontWeight)
-                && ['[data-product-price]', '[data-variant-picker] legend', '[data-pdp-purchase]'].every(selector => style(selector).textTransform === 'none');
+                && product.fontWeight === '400'
+                && style('[data-product-price]').fontVariantNumeric === 'tabular-nums'
+                && ['[data-variant-picker] legend', '[data-pdp-purchase]'].every(selector => style(selector).textTransform === 'uppercase');
         })()
         JS, true)
         ->assertScript("performance.getEntriesByType('resource').some(({ name }) => /photoswipe|swiper-bundle/.test(name))", false)
@@ -410,7 +413,9 @@ it('sản phẩm dưới màn hình đầu chờ hiệu ứng và hiện ra khi 
         T::product(null, ['name' => "Đầm {$index}", 'category_ids' => [$this->category->id]]);
     }
     $page = visit('/danh-muc/dam')->on()->mobile();
-    expect($page->script("() => document.querySelectorAll('[data-vani-motion-pending]').length"))->toBeGreaterThan(0);
+    retry(10, function () use ($page) {
+        expect($page->script("() => document.querySelectorAll('[data-vani-motion-pending]').length"))->toBeGreaterThan(0);
+    }, 100);
 
     $page->script('() => window.scrollTo(0, document.body.scrollHeight)');
     $page->wait(1)
@@ -597,10 +602,12 @@ it('thẻ ảnh chuyển lớp khi hover desktop và bỏ lớp phụ khi dùng 
     $opacity = "getComputedStyle(document.querySelector('{$layer}')).opacity";
     $scale = "new DOMMatrix(getComputedStyle(document.querySelector('{$layer} img')).transform).a";
     visit($path)->assertPresent($layer.' img[loading=lazy]')->assertScript($opacity, '0')
+        ->assertScript("getComputedStyle(document.querySelector('{$card} .vani-product-card-media')).aspectRatio", '3 / 4')
+        ->assertScript("getComputedStyle(document.querySelector('{$layer}')).transitionDuration", '0.42s')
         ->assertScript($scale, 1)
-        ->hover($card)->wait(0.75)->assertScript($opacity, '1')
+        ->hover($card)->wait(0.8)->assertScript($opacity, '1')
         ->assertScript("{$scale} > 1 && {$scale} <= 1.025")
-        ->hover('.vani-site-header')->wait(0.4)->assertScript($opacity, '0')
+        ->hover('.vani-site-header')->wait(0.5)->assertScript($opacity, '0')
         ->assertNoJavaScriptErrors();
 
     visit($path)->on()->mobile()

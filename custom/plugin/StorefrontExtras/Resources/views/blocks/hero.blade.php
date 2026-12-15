@@ -1,6 +1,6 @@
-<section class="mb-12 overflow-hidden bg-subtle md:mb-16" data-block="hero" data-vani-motion="rise">
+<section class="mb-16 overflow-hidden bg-subtle md:mb-24" data-block="hero" data-vani-motion="rise">
     <div @class(['grid items-center', 'md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' => $imageUrl !== ''])>
-        <div class="min-w-0 px-5 py-7 sm:p-8 lg:p-12">
+        <div class="min-w-0 p-[clamp(1.75rem,4vw,5rem)]">
             <h2 class="vani-editorial-title text-primary">{{ $title }}</h2>
             @if ($subtitle !== '')<p class="mt-3 max-w-prose break-words text-sm leading-relaxed text-accent sm:text-base">{{ $subtitle }}</p>@endif
             @if ($linkUrl !== '' && $linkLabel !== '')
@@ -9,7 +9,7 @@
         </div>
         @if ($imageUrl !== '')
             {{-- Banner đầu trang thường là ảnh lớn nhất (LCP): tải ngay, ưu tiên cao; srcset khi ảnh từ Thư viện ảnh. --}}
-            <div class="row-start-1 aspect-4/5 overflow-hidden md:col-start-2 md:aspect-video">
+            <div class="row-start-1 aspect-4/5 overflow-hidden md:col-start-2 md:aspect-[5/4]">
                 @include('theme::partials.image', [
                     'src' => isset($responsive_image['mobile']) ? $responsive_image['desktop']['url'] : $imageUrl,
                     'srcset' => isset($responsive_image['mobile']) ? $responsive_image['desktop']['srcset'] : $imageSrcset,

@@ -1,6 +1,7 @@
 {{--
-    Ô chọn dùng chung — như <x-theme::input>; slot là các <option>.
+    Ô chọn dùng chung; slot nhận <option> hoặc <optgroup>. Dùng bare để tự định kiểu bố cục của trường.
 --}}
+@props(['bare' => false])
 @aware(['for' => null, 'error' => null, 'hint' => null, 'variant' => 'default'])
 @php
     // Lỗi của trường → aria-invalid; gợi ý / lỗi → aria-describedby ("{id}-hint", "{id}-error" do <x-theme::field> in ra).
@@ -11,4 +12,4 @@
     $controlAttributes = array_filter(['aria-invalid' => $invalid ? 'true' : null, 'aria-describedby' => $describedBy ?: null]);
     $controlClass = $variant === 'checkout' ? 'vani-checkout-input mt-2' : 'vani-input mt-1';
 @endphp
-<select {{ $attributes->merge($controlAttributes)->class($controlClass) }}>{{ $slot }}</select>
+<select {{ $attributes->merge($controlAttributes)->class(['vani-select', $controlClass => ! $bare]) }}>{{ $slot }}</select>

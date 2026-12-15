@@ -88,23 +88,23 @@
                                     <td class="py-2 pr-2">{{ $line['name'] }}<span class="block text-xs text-muted">{{ $line['variant'] }}</span></td>
                                     <td class="py-2 pr-2">
                                         <label class="sr-only" for="return-qty-{{ $line['id'] }}">{{ __('theme::order.quantity_return_name', ['name' => $line['name']]) }}</label>
-                                        <select id="return-qty-{{ $line['id'] }}" name="lines[{{ $line['id'] }}][quantity]" class="min-h-9 rounded-[var(--radius-theme)] border border-border bg-surface px-2 py-1 tabular-nums">
+                                        <x-theme::select bare id="return-qty-{{ $line['id'] }}" name="lines[{{ $line['id'] }}][quantity]" class="min-h-11 rounded-[var(--radius-theme)] border border-border bg-surface px-2 py-1 tabular-nums">
                                             @for ($quantity = 0; $quantity <= $line['returnable']; $quantity++)
                                                 <option value="{{ $quantity }}" @selected((int) old("lines.{$line['id']}.quantity", 0) === $quantity)>{{ $quantity }}</option>
                                             @endfor
-                                        </select>
+                                        </x-theme::select>
                                     </td>
                                     <td class="py-2">
                                         @if ($line['exchange_options'] !== [])
                                             <label class="sr-only" for="return-exchange-{{ $line['id'] }}">{{ __('theme::order.exchange_item_for', ['name' => $line['name']]) }}</label>
-                                            <select id="return-exchange-{{ $line['id'] }}" name="lines[{{ $line['id'] }}][exchange_variant_id]" class="min-h-9 rounded-[var(--radius-theme)] border border-border bg-surface px-2 py-1">
+                                            <x-theme::select bare id="return-exchange-{{ $line['id'] }}" name="lines[{{ $line['id'] }}][exchange_variant_id]" class="min-h-11 rounded-[var(--radius-theme)] border border-border bg-surface px-2 py-1">
                                                 <option value="">{{ __('theme::order.select_size_colour') }}</option>
                                                 @foreach ($line['exchange_options'] as $option)
                                                     <option value="{{ $option['variant_id'] }}" @disabled(! $option['available']) @selected((int) old("lines.{$line['id']}.exchange_variant_id") === $option['variant_id'])>
                                                         {{ $option['label'] }}{{ $option['available'] ? '' : __('theme::order.option_out_of_stock_suffix') }}
                                                     </option>
                                                 @endforeach
-                                            </select>
+                                            </x-theme::select>
                                         @else
                                             <span class="text-xs text-muted">{{ __('theme::order.no_exchange_options') }}</span>
                                         @endif

@@ -24,20 +24,20 @@
                         <img src="{{ $product['image_url'] }}" alt="" class="h-20 w-16 shrink-0 object-cover" loading="lazy" width="64" height="80">
                     @endif
                     <div class="min-w-0 flex-1">
-                        <a href="{{ vani_route('storefront.product', $product['slug']) }}" class="text-sm font-normal underline-offset-4 hover:underline hover:decoration-gold">{{ $product['name'] }}</a>
+                        <a href="{{ vani_route('storefront.product', $product['slug']) }}" class="text-sm font-normal"><span class="vani-hover-underline">{{ $product['name'] }}</span></a>
                         @if ($quantity > 1)<span class="text-sm tabular-nums text-muted"> × {{ $quantity }}</span>@endif
                         <div class="mt-1 text-sm">@include('theme::partials.price', ['price' => $product['price'] ?? null, 'product' => $product])</div>
                         <label class="mt-2 block text-xs text-muted">
                             <span class="sr-only">{{ __('vani-bundles::texts.choose_variant_for', ['name' => $product['name']]) }}</span>
                             <input type="hidden" name="items[{{ $index }}][quantity]" value="{{ $quantity }}">
-                            <select name="items[{{ $index }}][variant_id]" class="mt-1 min-h-11 w-full rounded-[var(--radius-theme)] border border-border bg-surface px-2.5 py-1.5 text-sm text-foreground focus:border-primary focus:outline-none" required @disabled(! $available)>
+                            <x-theme::select bare name="items[{{ $index }}][variant_id]" class="mt-1 min-h-11 w-full rounded-[var(--radius-theme)] border border-border bg-surface px-2.5 py-1.5 text-sm text-foreground focus:border-primary" required :disabled="! $available">
                                 <option value="">{{ __('vani-bundles::texts.choose_variant') }}</option>
                                 @foreach ($variants as $variant)
                                     <option value="{{ $variant['id'] }}" @disabled(! $variant['available']) @selected($selectedVariantId === $variant['id'])>
                                         {{ $variant['label'] }}@if (! $variant['available']) — {{ __('vani-bundles::texts.out_of_stock') }}@endif
                                     </option>
                                 @endforeach
-                            </select>
+                            </x-theme::select>
                         </label>
                     </div>
                 </li>

@@ -4,13 +4,7 @@ use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 
 require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
-/*
-| Giao diện nền của theme vani-base (kế hoạch .ai/plans/2026-12-10-ui-daisyui-basecoat.md): khi dựng lại lớp `vani-*`
-| (nút, ô nhập…) bằng @apply hay thêm JS Basecoat, nền / chữ / thanh cuộn của trang, nút chính và ô nhập giữ nguyên.
-| Số đo lấy trên code trước khi đổi (2026-12-11).
-*/
-
-it('nền, chữ, thanh cuộn của trang, nút chính và bộ số lượng giữ giao diện hiện tại', function () {
+it('nền, chữ, thanh cuộn của trang, nút chính và bộ số lượng theo giao diện Flat Luxury', function () {
     ['s' => $variant] = C::store();
     $page = visit("/san-pham/{$variant->product->slug}?sku={$variant->sku}");
 
@@ -27,10 +21,10 @@ it('nền, chữ, thanh cuộn của trang, nút chính và bộ số lượng g
         'quantity' => [$style($quantity, 'border-top-width'), $style($quantity, 'border-top-color'), $style($quantity, 'border-radius'), $style($quantity, 'height')],
     ])->toBe([
         'html' => ['rgba(0, 0, 0, 0)', 'normal', 'auto', 'auto'],
-        'body' => ['rgb(255, 255, 255)', 'rgb(31, 31, 29)', '22.4px'],
-        'button' => ['rgb(31, 31, 29)', 'rgb(255, 255, 255)', '2px', '12px', '14px'],
-        'link' => ['rgb(31, 31, 29)', 'none'],
-        'quantity' => ['1px', 'rgb(233, 233, 230)', '2px', '46px'],
+        'body' => ['rgb(252, 252, 251)', 'rgb(24, 24, 22)', '23.1px'],
+        'button' => ['rgb(24, 24, 22)', 'rgb(255, 255, 255)', '0px', '12px', '12px'],
+        'link' => ['rgb(24, 24, 22)', 'none'],
+        'quantity' => ['1px', 'rgb(229, 227, 220)', '0px', '46px'],
     ]);
 });
 
@@ -60,9 +54,10 @@ it('trang sản phẩm: nút − / + đổi số lượng trong khoảng cho ph�
         ->assertNoJavaScriptErrors();
 });
 
-it('nút đặc gọn và nút viền giữ giao diện hiện tại', function (string $url, string $selector, array $expected) {
+it('nút đặc gọn và nút viền theo giao diện Flat Luxury', function (string $url, string $selector, array $expected) {
     C::store();
     $page = visit($url)->resize(1280, 800);
+    $page->script('async () => { await document.fonts.ready; }');
     $properties = array_keys($expected);
     $actual = json_decode($page->script('JSON.stringify(Object.fromEntries('.json_encode($properties)."
         .map((property) => [property, getComputedStyle(document.querySelector('{$selector}')).getPropertyValue(property)])))"), true);
@@ -71,31 +66,31 @@ it('nút đặc gọn và nút viền giữ giao diện hiện tại', function 
     $page->assertNoJavaScriptErrors();
 })->with([
     'nút đặc gọn, cả dòng (đăng nhập)' => ['/tai-khoan/dang-nhap', 'form[data-vani-login] button[type="submit"]', [
-        'display' => 'inline-flex', 'background-color' => 'rgb(31, 31, 29)', 'color' => 'rgb(255, 255, 255)', 'border-top-width' => '0px',
-        'border-radius' => '2px', 'padding-top' => '8px', 'padding-right' => '16px', 'font-size' => '14px', 'font-weight' => '500',
-        'line-height' => '22.4px', 'height' => '44px', 'text-transform' => 'none', 'letter-spacing' => 'normal',
+        'display' => 'inline-flex', 'background-color' => 'rgb(24, 24, 22)', 'color' => 'rgb(255, 255, 255)', 'border-top-width' => '0px',
+        'border-radius' => '0px', 'padding-top' => '8px', 'padding-right' => '16px', 'font-size' => '12px', 'font-weight' => '500',
+        'line-height' => '16.5px', 'height' => '44px', 'text-transform' => 'uppercase', 'letter-spacing' => '1.92px',
     ]],
     'nút đặc gọn trong lưới (tra cứu đơn)' => ['/tra-cuu-don', 'main form button[type="submit"]', [
-        'display' => 'flex', 'background-color' => 'rgb(31, 31, 29)', 'color' => 'rgb(255, 255, 255)', 'border-top-width' => '0px',
-        'border-radius' => '2px', 'padding-top' => '8px', 'padding-right' => '16px', 'font-size' => '14px', 'font-weight' => '500',
-        'line-height' => '22.4px', 'height' => '44px', 'text-transform' => 'none', 'letter-spacing' => 'normal',
+        'display' => 'flex', 'background-color' => 'rgb(24, 24, 22)', 'color' => 'rgb(255, 255, 255)', 'border-top-width' => '0px',
+        'border-radius' => '0px', 'padding-top' => '8px', 'padding-right' => '16px', 'font-size' => '12px', 'font-weight' => '500',
+        'line-height' => '16.5px', 'height' => '44px', 'text-transform' => 'uppercase', 'letter-spacing' => '1.92px',
     ]],
     'nút viền (mở bộ lọc)' => ['/tim-kiem?q=dam', 'button[aria-controls="vani-listing-filters"]', [
-        'display' => 'flex', 'background-color' => 'rgba(0, 0, 0, 0)', 'color' => 'rgb(31, 31, 29)', 'border-top-width' => '1px',
-        'border-top-color' => 'rgb(233, 233, 230)', 'border-radius' => '2px', 'padding-top' => '0px', 'padding-right' => '12px',
-        'font-size' => '14px', 'font-weight' => '500', 'line-height' => '20px', 'min-height' => '44px', 'height' => '44px',
+        'display' => 'flex', 'background-color' => 'rgb(255, 255, 255)', 'color' => 'rgb(24, 24, 22)', 'border-top-width' => '1px',
+        'border-top-color' => 'rgb(229, 227, 220)', 'border-radius' => '0px', 'padding-top' => '0px', 'padding-right' => '16px',
+        'font-size' => '12px', 'font-weight' => '500', 'line-height' => '16.5px', 'min-height' => '44px', 'height' => '44px',
     ]],
     'ô nhập (email đăng nhập)' => ['/tai-khoan/dang-nhap', 'form[data-vani-login] input[name="email"]', [
-        'display' => 'inline-block', 'width' => '640px', 'margin-top' => '4px', 'background-color' => 'rgba(0, 0, 0, 0)', 'border-top-width' => '1px',
-        'border-top-color' => 'rgb(214, 214, 209)', 'border-radius' => '4px', 'padding-top' => '8px', 'padding-left' => '12px', 'font-size' => '14px', 'height' => '40.3906px',
+        'display' => 'inline-block', 'width' => '640px', 'margin-top' => '4px', 'background-color' => 'rgb(255, 255, 255)', 'border-top-width' => '1px',
+        'border-top-color' => 'rgb(229, 227, 220)', 'border-radius' => '0px', 'padding-top' => '8px', 'padding-left' => '14px', 'font-size' => '16px', 'height' => '44px',
     ]],
     'ô nhập (mã đơn, tra cứu)' => ['/tra-cuu-don', '#number', [
-        'display' => 'inline-block', 'width' => '535px', 'margin-top' => '4px', 'background-color' => 'rgba(0, 0, 0, 0)', 'border-top-width' => '1px',
-        'border-top-color' => 'rgb(214, 214, 209)', 'border-radius' => '4px', 'padding-top' => '8px', 'padding-left' => '12px', 'font-size' => '14px', 'height' => '40.3906px',
+        'display' => 'inline-block', 'width' => '541.391px', 'margin-top' => '4px', 'background-color' => 'rgb(255, 255, 255)', 'border-top-width' => '1px',
+        'border-top-color' => 'rgb(229, 227, 220)', 'border-radius' => '0px', 'padding-top' => '8px', 'padding-left' => '14px', 'font-size' => '16px', 'height' => '44px',
     ]],
 ]);
 
-it('badge số món (header) và badge số lượng (tóm tắt checkout) giữ giao diện hiện tại', function () {
+it('bo tròn badge đếm trong header, thanh điều hướng dưới và tóm tắt checkout', function () {
     ['s' => $variant] = C::store();
     $properties = ['position', 'top', 'right', 'min-width', 'height', 'padding-left', 'border-radius', 'background-color', 'color', 'font-size', 'font-weight', 'line-height', 'text-align'];
     $style = fn ($page, string $selector): array => json_decode($page->script('JSON.stringify(Object.fromEntries('.json_encode($properties)."
@@ -106,14 +101,18 @@ it('badge số món (header) và badge số lượng (tóm tắt checkout) giữ
         ->assertVisible('[data-vani-header="desktop"] [data-vani-cart-count]');
     expect($style($page, '[data-vani-header="desktop"] [data-vani-cart-count]'))->toBe([
         'position' => 'absolute', 'top' => '-4px', 'right' => '-4px', 'min-width' => '20px', 'height' => '20px', 'padding-left' => '6px',
-        'border-radius' => '9999px', 'background-color' => 'rgb(31, 31, 29)', 'color' => 'rgb(255, 255, 255)', 'font-size' => '12px',
+        'border-radius' => '9999px', 'background-color' => 'rgb(24, 24, 22)', 'color' => 'rgb(255, 255, 255)', 'font-size' => '11px',
         'font-weight' => '400', 'line-height' => '20px', 'text-align' => 'center',
     ]);
 
-    $page->navigate('/thanh-toan')->resize(1280, 800);
+    $bottomBadge = '[data-vani-bottom-nav] [data-vani-cart-count]';
+    $page->resize(390, 844)->assertVisible($bottomBadge);
+    expect($style($page, $bottomBadge)['border-radius'])->toBe('9999px');
+
+    $page->resize(1280, 800)->navigate('/thanh-toan');
     expect($style($page, '[data-checkout-summary] span.absolute[aria-label]'))->toBe([
         'position' => 'absolute', 'top' => '-8px', 'right' => '-8px', 'min-width' => '20px', 'height' => '20px', 'padding-left' => '6px',
-        'border-radius' => '9999px', 'background-color' => 'rgb(92, 92, 86)', 'color' => 'rgb(255, 255, 255)', 'font-size' => '12px',
+        'border-radius' => '9999px', 'background-color' => 'rgb(24, 24, 22)', 'color' => 'rgb(255, 255, 255)', 'font-size' => '11px',
         'font-weight' => '500', 'line-height' => '20px', 'text-align' => 'center',
     ]);
 });

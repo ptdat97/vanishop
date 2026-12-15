@@ -7,7 +7,7 @@
         @foreach ($breadcrumb['items'] as $crumb)
             <li @if ($crumb['current']) aria-current="page" class="text-foreground" @endif>
                 @unless ($loop->first)<span aria-hidden="true" class="me-1">/</span>@endunless
-                @if ($crumb['url'])<a href="{{ $crumb['url'] }}" class="underline-offset-4 hover:text-primary hover:underline hover:decoration-gold">{{ $crumb['label'] }}</a>@else{{ $crumb['label'] }}@endif
+                @if ($crumb['url'])<a href="{{ $crumb['url'] }}" class="hover:text-primary"><span class="vani-hover-underline">{{ $crumb['label'] }}</span></a>@else{{ $crumb['label'] }}@endif
             </li>
         @endforeach
     </ol>

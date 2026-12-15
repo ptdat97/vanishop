@@ -9,7 +9,7 @@
         <p>{{ $item['message'] }}</p>
         @if ($item['dismissible'])
             <button type="button"
-                    class="mt-0.5 shrink-0 inline-flex items-center rounded text-current hover:bg-current hover:text-white opacity-70 hover:opacity-100"
+                    class="ms-auto inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-full)] text-current hover:bg-subtle"
                     data-vani-notification-close
                     aria-label="{{ __('theme::common.close') }}"
                     title="{{ __('theme::common.close') }}">×</button>

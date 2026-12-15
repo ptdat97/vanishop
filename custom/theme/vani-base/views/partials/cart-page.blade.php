@@ -32,7 +32,7 @@
                         </label>
                         <div class="col-span-2 min-w-0 wrap-anywhere sm:col-span-1 {{ $unavailable ? 'opacity-60' : '' }}">
                             @if ($line['product'])
-                                <a href="{{ vani_route('storefront.product', $line['product']['slug']) }}" class="text-sm font-normal text-primary underline-offset-4 hover:underline hover:decoration-gold">{{ $line['product']['name'] }}</a>
+                                <a href="{{ vani_route('storefront.product', $line['product']['slug']) }}" class="text-sm font-normal text-primary"><span class="vani-hover-underline">{{ $line['product']['name'] }}</span></a>
                                 <p class="mt-1 text-xs text-muted">{{ $line['product']['variant_label'] !== '' ? $line['product']['variant_label'].' · ' : '' }}{{ $line['sku'] }}</p>
                                 <div class="mt-1 text-xs text-muted">@include('theme::partials.line-options', ['options' => $line['options']])</div>
                             @else
