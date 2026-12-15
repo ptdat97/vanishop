@@ -104,7 +104,7 @@ it('storefront: trang sản phẩm có đếm ngược và suất còn lại, tr
     $pluginDir = dirname(__DIR__, 2);
 
     $this->get(route('storefront.product', $this->s->product->slug))->assertOk()
-        ->assertSeeInOrder(['class="min-w-0 break-words md:sticky md:top-24"', 'data-slot="vani.storefront.pdp.badges"', 'data-vani-campaign-badge', 'Flash sale · còn 10', 'data-product-price'], false)
+        ->assertSeeInOrder(['data-vani-product-details', 'data-slot="vani.storefront.pdp.badges"', 'data-vani-campaign-badge', 'Flash sale · còn 10', 'data-product-price'], false)
         ->assertSee('data-vani-campaign-offer', false)->assertSee('data-vani-countdown', false)->assertSee('Còn 10 suất')->assertSee('Mỗi khách tối đa 2');
     $this->get('/uu-dai')->assertOk()->assertSee('data-vani-campaign=', false)
         ->assertSeeInOrder(['data-vani-campaign-badge', 'Flash sale · còn 10'], false);

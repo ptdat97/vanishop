@@ -45,7 +45,7 @@
         @endforeach
     </ul>
 
-    <div class="space-y-4 border-t border-border bg-surface px-4 pt-5 sm:px-6 pb-[max(1rem,env(safe-area-inset-bottom))] text-sm">
+    <div class="space-y-4 bg-surface px-4 pt-5 sm:px-6 pb-[max(1rem,env(safe-area-inset-bottom))] text-sm">
         <dl class="space-y-1.5">
             <div class="flex justify-between"><dt class="text-muted">{{ __('theme::cart.subtotal_selected', ['count' => $cart['selected_count']]) }}</dt><dd class="tabular-nums text-foreground">{{ $cart['selected_subtotal']['formatted'] }}</dd></div>
             @if (($discountSummary['discount']['amount'] ?? 0) > 0)

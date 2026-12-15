@@ -33,7 +33,7 @@ it('<x-theme::field>: nhãn, gợi ý, lỗi theo khoá; ô bên trong tự gắ
     expect($field)
         ->toContain('<label for="province_code" class="vani-field-label-checkout">Tỉnh</label>')
         ->toContain('aria-invalid="true" aria-describedby="province_code-hint province_code-error"')
-        ->toContain('class="vani-checkout-input mt-2"')
+        ->toContain('class="vani-select vani-checkout-input mt-2"')
         ->toContain('<p class="vani-field-hint" id="province_code-hint">Theo địa chỉ mới</p>')
         ->toContain('<p class="vani-field-error" role="alert" id="province_code-error">Chọn tỉnh.</p>');
 

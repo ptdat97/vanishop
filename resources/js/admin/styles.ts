@@ -15,7 +15,8 @@ export const inputClass =
  *   60 — hộp xác nhận (ConfirmDialog) và thông báo (Toaster): trên mọi popup;
  *   70 — danh sách thả xuống, gợi ý, lịch (`popupClass`): trên cả hộp xác nhận (ô chọn trong hộp xác nhận).
  */
-export const popupClass = 'z-[70] rounded-md border border-slate-200 bg-white shadow-lg';
+export const popupSurfaceClass = 'z-[70] rounded-md border border-slate-200 bg-white';
+export const popupClass = `${popupSurfaceClass} shadow-lg`;
 export const optionClass =
     'relative flex cursor-pointer items-center rounded py-1.5 pr-3 pl-7 text-sm text-slate-700 outline-none select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:bg-indigo-50 data-highlighted:text-indigo-700';
 

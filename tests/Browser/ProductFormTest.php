@@ -75,6 +75,24 @@ it('hiện đủ ô SKU, barcode, khối lượng, trạng thái và giá trong 
     visit('/admin/catalog/products/create')
         ->resize(390, 844)
         ->assertScript($fieldsFit)
+        ->keys('[data-single-variant] button[role="combobox"]', 'Space')
+        ->assertVisible('[role="listbox"]')
+        ->assertScript(<<<'JS'
+            (() => {
+                const select = document.querySelector('[data-single-variant] button[role="combobox"]');
+                const menu = document.querySelector('[role="listbox"]');
+                const focusedOption = menu.querySelector('[role="option"][data-highlighted]');
+                const triggerWidth = select.getBoundingClientRect().width;
+                const menuBounds = menu.getBoundingClientRect();
+                const focusStyle = focusedOption && getComputedStyle(focusedOption);
+                return Math.abs(triggerWidth - menuBounds.width) < 1
+                    && menuBounds.left >= 0 && menuBounds.right <= innerWidth
+                    && getComputedStyle(menu).boxShadow === 'none'
+                    && focusStyle?.outlineStyle === 'solid' && focusStyle.outlineWidth === '1px';
+            })()
+            JS)
+        ->keys('[role="option"][data-highlighted]', 'Escape')
+        ->assertAttribute('[data-single-variant] button[role="combobox"]', 'aria-expanded', 'false')
         ->resize(1280, 844)
         ->assertScript($fieldsFit)
         ->assertNoJavaScriptErrors();

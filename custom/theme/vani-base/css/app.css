@@ -1128,56 +1128,76 @@ html:has(.vani-modal[open]) {
     }
 
     @supports (appearance: base-select) and selector(::picker(select)) {
-        .vani-select:not([multiple], [size]:not([size="1"])),
-        .vani-select::picker(select) {
+        .vani-select:not([multiple], [size]:not([size="1"])) {
             appearance: base-select;
-        }
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
 
-        .vani-select::picker(select) {
-            max-block-size: min(20rem, 45dvh);
-            max-inline-size: calc(100vw - 2rem);
-            margin-block: 0.25rem;
-            overflow: auto;
-            overscroll-behavior: contain;
-            border: 1px solid var(--color-border);
-            border-radius: var(--radius-theme);
-            background: var(--color-surface);
-            color: var(--color-foreground);
-            box-shadow: none;
-        }
+            &::picker(select) {
+                appearance: base-select;
+                inline-size: anchor-size(width);
+                max-block-size: min(20rem, 45dvh);
+                max-inline-size: calc(100vw - 2rem);
+                margin-block: 0.25rem;
+                overflow: auto;
+                overscroll-behavior: contain;
+                border: 1px solid var(--color-border);
+                border-radius: var(--radius-theme);
+                background: var(--color-surface);
+                color: var(--color-foreground);
+                box-shadow: none;
+            }
 
-        .vani-select::picker-icon {
-            color: var(--color-muted);
-            transition: rotate 240ms var(--ease-luxury);
-        }
+            &::picker-icon {
+                flex: none;
+                inline-size: 0.4375rem;
+                block-size: 0.4375rem;
+                margin-inline-start: auto;
+                border-right: 1.25px solid currentColor;
+                border-bottom: 1.25px solid currentColor;
+                color: var(--color-muted);
+                transform: translateY(-1px) rotate(45deg);
+                transition: transform 240ms var(--ease-luxury);
+                content: '';
+            }
 
-        .vani-select:open::picker-icon {
-            rotate: 180deg;
-        }
+            &:open::picker-icon {
+                transform: translateY(1px) rotate(225deg);
+            }
 
-        .vani-select option {
-            @apply min-h-11 gap-2 whitespace-normal px-3 py-2 text-sm leading-snug normal-case tracking-normal wrap-anywhere;
-        }
+            & option {
+                @apply flex min-h-11 items-center gap-2 whitespace-normal px-3 py-2 text-sm leading-snug normal-case tracking-normal wrap-anywhere;
+            }
 
-        .vani-select option:checked {
-            @apply bg-subtle text-primary;
-        }
+            & option:checked {
+                @apply bg-subtle text-primary;
+            }
 
-        .vani-select option:focus-visible {
-            @apply outline-2 -outline-offset-2 outline-primary;
-        }
+            & option:focus-visible {
+                @apply bg-subtle outline-1 -outline-offset-1 outline-muted;
+            }
 
-        .vani-select option:disabled {
-            @apply text-muted opacity-70;
-        }
+            & option:disabled {
+                @apply text-muted opacity-70;
+            }
 
-        .vani-select option:not(:disabled):hover {
-            @apply bg-subtle;
-        }
+            & option:disabled:checked {
+                @apply bg-transparent;
+            }
 
-        .vani-select option::checkmark {
-            order: 1;
-            margin-inline-start: auto;
+            & option:disabled::checkmark {
+                display: none;
+            }
+
+            & option:not(:disabled):hover {
+                @apply bg-subtle;
+            }
+
+            & option::checkmark {
+                order: 1;
+                margin-inline-start: auto;
+            }
         }
     }
 
@@ -1303,7 +1323,7 @@ html:has(.vani-modal[open]) {
 
     /* Trạng thái trống (<x-theme::empty-state>): danh sách, giỏ, danh mục. */
     .vani-empty-state {
-        @apply rounded-[var(--radius-theme)] border-y border-border px-5 py-14 text-center text-sm text-slate-600 md:py-20;
+        @apply rounded-[var(--radius-theme)] px-5 py-14 text-center text-sm text-slate-600 md:py-20;
     }
 
     .vani-page-subtitle {

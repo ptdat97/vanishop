@@ -26,7 +26,7 @@
             {{-- Giá trị có ảnh nhãn hiện bằng ảnh; không có thì theo kiểu của loại (ô màu, nút, thả xuống). Trục thả xuống có ảnh nhãn → hiện thành ô. --}}
             @php($hasLabels = collect($axis['values'])->contains(fn (array $value): bool => filled($value['label_image_url'] ?? null)))
             @if ($axis['display_type'] === 'dropdown' && ! $hasLabels)
-                <x-theme::select bare name="axis[{{ $axis['code'] }}]" class="min-h-11 max-w-full rounded-[var(--radius-theme)] border border-border bg-surface px-3 text-base text-foreground focus:border-primary sm:text-sm" aria-label="{{ $axis['name'] }}">
+                <x-theme::select bare name="axis[{{ $axis['code'] }}]" class="min-h-11 min-w-[min(9rem,100%)] max-w-full rounded-[var(--radius-theme)] border border-border bg-surface px-3 text-base text-foreground focus:border-primary sm:text-sm" aria-label="{{ $axis['name'] }}">
                     <option value="" @selected($axis['missing']) disabled>{{ $axis['name'] }}</option>
                     @foreach ($axis['values'] as $value)
                         <option value="{{ $value['code'] }}" data-option-id="{{ $value['id'] }}" @selected($value['selected'])>{{ $value['name'] }}{{ $value['status'] === 'available' ? '' : ' '.$labels[$value['status']] }}</option>
