@@ -99,25 +99,30 @@ final class PageCacheStore
      * @param  list<string>  $tags
      * @param  array<string, string>  $headers
      */
-    public function put(string $key, string $content, int $status, array $headers, array $tags, int $ttl, mixed $generation): bool
+    public function put(string $key, string $content, int $status, array $headers, array $tags, int $expiresAt, mixed $generation): bool
     {
         $tags = array_values(array_unique([PageCacheTags::EVERYTHING, ...$tags]));
 
-        return $this->guard(function () use ($key, $content, $status, $headers, $tags, $ttl, $generation): bool {
+        return $this->guard(function () use ($key, $content, $status, $headers, $tags, $expiresAt, $generation): bool {
+            if ($expiresAt <= now()->getTimestamp()) {
+                return false;
+            }
+
             [$versions] = $this->versions->current($tags);
             if ($this->cache->get(self::GENERATION_KEY) !== $generation) {
                 return false;
             }
 
             $encoded = self::encode($content);
-            if ($encoded === null) {
+            $storedAt = now()->getTimestamp();
+            if ($encoded === null || $expiresAt <= $storedAt) {
                 return false;
             }
 
             return $this->cache->put($key, [
-                'content' => $encoded, 'encoding' => self::ENCODING, 'status' => $status, 'headers' => $headers, 'tags' => $tags, 'versions' => $versions, 'stored_at' => now()->getTimestamp(),
-                'expires_at' => now()->getTimestamp() + $ttl,
-            ], $ttl);
+                'content' => $encoded, 'encoding' => self::ENCODING, 'status' => $status, 'headers' => $headers, 'tags' => $tags, 'versions' => $versions, 'stored_at' => $storedAt,
+                'expires_at' => $expiresAt,
+            ], $expiresAt - $storedAt);
         }, false);
     }
 
@@ -132,14 +137,15 @@ final class PageCacheStore
     {
         $key = self::SCHEDULE_KEY.md5(serialize($this->generation()));
         $cached = $this->guard(fn (): mixed => $this->cache->get($key), null);
-        if (is_array($cached) && array_key_exists('at', $cached) && (int) ($cached['until'] ?? 0) > $now && ($cached['at'] === null || (int) $cached['at'] > $now)) {
+        if (is_array($cached) && array_key_exists('at', $cached) && ($cached['from'] ?? PHP_INT_MAX) <= $now && ($cached['until'] ?? 0) > $now) {
             return $cached['at'] === null ? null : (int) $cached['at'];
         }
 
         $at = $compute();
         $until = min($at ?? PHP_INT_MAX, $now + max(1, $maxTtl));
-        if ($until > $now) {
-            $this->guard(fn (): bool => $this->cache->put($key, ['at' => $at, 'until' => $until], $until - $now), false);
+        $ttl = $until - now()->getTimestamp();
+        if ($ttl > 0) {
+            $this->guard(fn (): bool => $this->cache->put($key, ['at' => $at, 'from' => $now, 'until' => $until], $ttl), false);
         }
 
         return $at;

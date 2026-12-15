@@ -6,6 +6,7 @@ use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Contracts\Cache\Repository as CacheContract;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\View;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Application\Hooks\HookManager;
@@ -100,6 +101,25 @@ it('store cache lỗi (Redis mất kết nối): trang vẫn phục vụ, không
     $this->get($this->product)->assertOk()->assertHeader('X-Vani-Cache', 'BYPASS')->assertHeader('X-Vani-Cache-Reason', 'cache_error')
         ->assertSee($this->s->product->translate('name', 'vi'));
 });
+
+it('CDN không giữ phản hồi đang render khi cache bị xoá', function (bool $search) {
+    config(['vanishop.storefront.page_cache.mode' => 'cdn']);
+    $url = $search ? '/tim-kiem?q=lua' : $this->product;
+    $firstRender = true;
+    View::composer('theme::layouts.app', function () use (&$firstRender): void {
+        if ($firstRender) {
+            $firstRender = false;
+            app(PageCacheInvalidator::class)->invalidateNow('product:'.$this->s->product_id);
+        }
+    });
+
+    $this->get($url)->assertOk()->assertHeader('X-Vani-Cache', 'BYPASS')
+        ->assertHeader('X-Vani-Cache-Reason', $search ? 'search' : 'stale_render')
+        ->assertHeader('Cache-Control', 'no-store, private')->assertHeaderMissing('Cache-Tag');
+    $this->get($url)->assertHeader('X-Vani-Cache', $search ? 'BYPASS' : 'MISS')
+        ->assertHeader('Cache-Control', 'max-age=0, public, s-maxage=300, stale-while-revalidate=600');
+    $this->get($url)->assertHeader('X-Vani-Cache', $search ? 'BYPASS' : 'HIT');
+})->with(['sản phẩm' => false, 'tìm kiếm' => true]);
 
 it('lô xoá lỗi giữa chừng (plugin CDN lỗi): tag còn trong hàng đợi, lô sau xoá lại', function () {
     $this->get($this->product);

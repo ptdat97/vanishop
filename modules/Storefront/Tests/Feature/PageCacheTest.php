@@ -15,6 +15,7 @@ use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
 use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Events\PageCacheTagsInvalidated;
+use Modules\Storefront\Application\PageCache\ContentSchedule;
 use Tests\Support\QueryLog;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
@@ -143,6 +144,35 @@ it('bảng giá hẹn giờ: bản cache hết hạn đúng lúc sale bắt đ�
     Cache::put(BatchedPageCacheInvalidator::PROCESSED_AT_KEY, now()->getTimestamp(), 3600);
 
     $this->get($this->product)->assertHeader('X-Vani-Cache', 'MISS')->assertSee('250.000');
+});
+
+it('sale bắt đầu khi trang đang render: bản giá cũ không được lưu trong ứng dụng hoặc CDN', function () {
+    config(['vanishop.storefront.page_cache.mode' => 'cdn']);
+    P::priceList(['type' => 'sale', 'priority' => 10, 'starts_at' => now()->addMinutes(10)], [$this->s->id => [250_000]]);
+    $firstRender = true;
+    View::composer('theme::layouts.app', function () use (&$firstRender): void {
+        if ($firstRender) {
+            $firstRender = false;
+            $this->travel(11)->minutes();
+            app(ContentSchedule::class)->nextChange(now()->getTimestamp());
+        }
+    });
+
+    $this->get($this->product)->assertOk()->assertDontSee('250.000')
+        ->assertHeader('X-Vani-Cache', 'BYPASS')->assertHeader('X-Vani-Cache-Reason', 'expired')
+        ->assertHeader('Cache-Control', 'no-store, private')->assertHeaderMissing('Cache-Tag');
+    $this->get($this->product)->assertHeader('X-Vani-Cache', 'MISS')->assertSee('250.000');
+    $this->get($this->product)->assertHeader('X-Vani-Cache', 'HIT')->assertSee('250.000');
+});
+
+it('tìm kiếm ở chế độ app không truy vấn lịch chỉ dùng cho cache', function () {
+    DB::enableQueryLog();
+
+    $this->get('/tim-kiem?q=lua')->assertOk()->assertHeader('X-Vani-Cache', 'BYPASS')
+        ->assertHeader('Cache-Control', 'no-store, private');
+
+    $scheduleReads = array_filter(QueryLog::queries(), fn (string $sql): bool => str_contains($sql, 'from "price_lists" where "status"'));
+    expect(count($scheduleReads))->toBe(0);
 });
 
 it('mốc lịch bảng giá tính một lần cho các trang; đổi lịch (có lượt xoá) thì tính lại', function () {

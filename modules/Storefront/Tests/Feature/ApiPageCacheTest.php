@@ -31,7 +31,11 @@ it('khách vãng lai: MISS rồi HIT cùng nội dung; ETag khớp → 304 khôn
     $second = $this->getJson($this->api)->assertOk()->assertHeader('X-Vani-Cache', 'HIT');
 
     expect($second->getContent())->toBe($first->getContent());
-    $this->getJson($this->api, ['If-None-Match' => $first->headers->get('ETag')])->assertStatus(304)->assertContent('');
+    $etag = $first->headers->get('ETag');
+    foreach ([$etag, 'W/'.$etag, '*'] as $validator) {
+        $this->getJson($this->api, ['If-None-Match' => $validator])->assertStatus(304)->assertContent('');
+    }
+    $this->getJson($this->api, ['If-None-Match' => '"old"'])->assertOk()->assertContent($first->getContent());
 });
 
 it('danh sách, danh mục, thương hiệu, vỏ trang dùng cache; gợi ý tìm kiếm thì không', function (string $path) {

@@ -8,8 +8,9 @@ use Modules\Shared\Contracts\Settings;
 require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 require_once __DIR__.'/../../modules/Customer/Tests/Feature/CustomerTestHelpers.php';
 
-it('cập nhật giá, tài khoản và số món sau khi khách đăng nhập', function (bool $cachePages) {
-    config(['vanishop.storefront.page_cache.mode' => $cachePages ? 'app' : 'off']);
+it('cập nhật giá, tài khoản và số món sau khi khách đăng nhập', function (string $mode) {
+    config(['vanishop.storefront.page_cache.mode' => $mode]);
+    $cachePages = $mode !== 'off';
     T::seed(fn () => app(Settings::class)->set('core', 'storefront.price_visibility', 'members'));
     ['s' => $variant] = C::store();
     $customer = H::account('0912345678');
@@ -44,7 +45,7 @@ it('cập nhật giá, tài khoản và số món sau khi khách đăng nhập',
         ->assertAttributeDoesntContain('header [data-vani-account]', 'href', '/dang-nhap')
         ->assertScript('window.vaniSession.signed_in', true)
         ->assertNoJavaScriptErrors();
-})->with(['phiên nhúng' => false, 'phiên tải qua JSON' => true]);
+})->with(['off', 'app', 'cdn']);
 
 it('ẩn giá với khách chưa đăng nhập: vùng DOM thay sau (lọc danh sách, giỏ mini, plugin) cũng được điền giá cho khách đã đăng nhập', function () {
     config(['vanishop.storefront.page_cache.mode' => 'app']);

@@ -54,11 +54,7 @@ final class CachedResponses
         }
         $key = $this->keys->for($request, $reason);
         if ($key === null) {
-            // Tìm kiếm, lọc nhiều: không lưu trong ứng dụng (quá nhiều tổ hợp); CDN vẫn cache được nếu trang dùng chung.
-            $response = $this->render($request, $next, $api);
-            $shareable = $this->unshareableReason($request, $response) === null;
-
-            return $this->finish($request, $response, 'BYPASS', $reason, $shareable, $api, $this->collectedTags(), $shareable ? now()->getTimestamp() + $this->ttl($request) : null);
+            return $this->renderWithoutKey($request, $next, $reason, $api);
         }
 
         $entry = $this->store->get($key, $schedulerStale);
@@ -93,12 +89,30 @@ final class CachedResponses
         return $this->finish($request, $result['response'], $result['stored'] ? 'MISS' : 'BYPASS', $result['reason'], $result['expires_at'] !== null, $api, $result['tags'], $result['expires_at']);
     }
 
+    private function renderWithoutKey(Request $request, Closure $next, ?string $reason, bool $api): Response
+    {
+        // Tìm kiếm, lọc nhiều: chỉ tính hạn và kiểm tra generation nếu kết quả có thể lưu ở CDN.
+        $cdn = $this->allowsCdn($api);
+        $generation = $cdn ? $this->store->generation() : null;
+        $startedAt = now()->getTimestamp();
+        $response = $this->render($request, $next, $api);
+        $shareable = $this->unshareableReason($request, $response) === null;
+        $expiresAt = null;
+        if ($shareable && $cdn) {
+            $expiresAt = $this->expiresAt($request, $startedAt);
+            $shareable = $this->store->generation() === $generation && ! $this->store->failed();
+        }
+
+        return $this->finish($request, $response, 'BYPASS', $reason, $shareable, $api, $this->collectedTags(), $expiresAt);
+    }
+
     /**
      * @return array{response: Response, stored: bool, reason: ?string, tags: list<string>, expires_at: ?int}
      */
     private function renderAndStore(Request $request, Closure $next, string $key, bool $owner, bool $api): array
     {
         $generation = $this->store->generation();
+        $startedAt = now()->getTimestamp();
         $response = $this->render($request, $next, $api);
         $tags = $this->collectedTags();
 
@@ -107,21 +121,20 @@ final class CachedResponses
             return ['response' => $response, 'stored' => false, 'reason' => $reason, 'tags' => $tags, 'expires_at' => null];
         }
 
-        $ttl = $this->ttl($request);
-        // Request khác đang render cùng trang (chờ quá hạn): không ghi đè, vẫn là trang dùng chung.
-        $stored = $owner && $ttl > 0 && $this->store->put(
+        $expiresAt = $owner ? $this->expiresAt($request, $startedAt) : null;
+        $stored = $expiresAt !== null && ! $this->store->failed() && $this->store->put(
             $key, (string) $response->getContent(), $response->getStatusCode(),
-            array_filter(['Content-Type' => (string) $response->headers->get('Content-Type')]), $tags, $ttl, $generation,
+            array_filter(['Content-Type' => (string) $response->headers->get('Content-Type')]), $tags, $expiresAt, $generation,
         );
         $reason = match (true) {
             $stored => null,
             $this->store->failed() => 'cache_error',
             ! $owner => 'busy',
-            $ttl <= 0 => 'expired',
+            $expiresAt <= now()->getTimestamp() => 'expired',
             default => 'stale_render',
         };
 
-        return ['response' => $response, 'stored' => $stored, 'reason' => $reason, 'tags' => $tags, 'expires_at' => now()->getTimestamp() + max(0, $ttl)];
+        return ['response' => $response, 'stored' => $stored, 'reason' => $reason, 'tags' => $tags, 'expires_at' => $stored ? $expiresAt : null];
     }
 
     /**
@@ -183,16 +196,18 @@ final class CachedResponses
      * Hạn bản cache: tối đa `ttl`, ngắn lại tới mốc đổi nội dung sớm nhất (lịch thông báo của plugin, bảng giá, khung giờ
      * hiển thị sản phẩm).
      */
-    private function ttl(Request $request): int
+    private function expiresAt(Request $request, int $startedAt): int
     {
-        $now = now()->getTimestamp();
-        $ttl = (int) config('vanishop.storefront.page_cache.ttl', 3600);
-        $until = array_filter([
-            PublicPageExpiry::timestamp($request),
-            app(ContentSchedule::class)->nextChange($now),
-        ], fn (?int $at): bool => $at !== null);
+        return min(
+            $startedAt + (int) config('vanishop.storefront.page_cache.ttl', 3600),
+            PublicPageExpiry::timestamp($request) ?? PHP_INT_MAX,
+            app(ContentSchedule::class)->nextChange($startedAt) ?? PHP_INT_MAX,
+        );
+    }
 
-        return $until === [] ? $ttl : min($ttl, min($until) - $now);
+    private function allowsCdn(bool $api): bool
+    {
+        return PublicPageCache::mode() === PublicPageCache::MODE_CDN && (! $api || ! $this->prices->membersOnly());
     }
 
     /**
@@ -218,11 +233,13 @@ final class CachedResponses
         }
         // HTML: ngôn ngữ nằm trong URL (ADR-038). API: ngôn ngữ theo header X-Vani-Locale.
         $response->headers->set('Vary', $api ? 'Accept-Encoding, X-Vani-Locale' : 'Accept-Encoding');
+        $remaining = $expiresAt === null ? null : $expiresAt - now()->getTimestamp();
+        $shareable = $shareable && ($remaining === null || $remaining > 0);
         if ($api && $shareable) {
             $response = $this->withEtag($request, $response);
         }
 
-        if (! $shareable || PublicPageCache::mode() !== PublicPageCache::MODE_CDN || ($api && $this->prices->membersOnly())) {
+        if (! $shareable || ! $this->allowsCdn($api)) {
             $response->headers->set('Cache-Control', 'private, no-store');
 
             return $response;
@@ -234,8 +251,7 @@ final class CachedResponses
         $config = (array) config('vanishop.storefront.page_cache');
         $fresh = (int) ($config['s_maxage'] ?? 300);
         $stale = (int) ($config['stale_while_revalidate'] ?? 600);
-        if ($expiresAt !== null) {
-            $remaining = max(0, $expiresAt - now()->getTimestamp());
+        if ($remaining !== null) {
             $fresh = min($fresh, $remaining);
             $stale = min($stale, $remaining - $fresh);
         }
@@ -253,11 +269,8 @@ final class CachedResponses
      */
     private function withEtag(Request $request, Response $response): Response
     {
-        $etag = '"'.sha1((string) $response->getContent()).'"';
-        $response->headers->set('ETag', $etag);
-        if (in_array($etag, $request->getETags(), true)) {
-            $response->setNotModified();
-        }
+        $response->setEtag(sha1((string) $response->getContent()));
+        $response->isNotModified($request);
 
         return $response;
     }

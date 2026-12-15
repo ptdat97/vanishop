@@ -138,6 +138,10 @@ it('Redis lỗi giữa lúc lấy khoá: lấy khoá cùng tên, cùng chủ ở
 describe('Redis thật', function () {
     beforeEach(function () {
         config(['database.redis.'.$this->connection => [...config('database.redis.cache'), 'database' => 15, 'timeout' => 0.5]]);
+        // TestCase có thể đã khởi tạo Redis manager trước khi cấu hình kết nối dành riêng cho test.
+        app()->forgetInstance('redis');
+        Redis::clearResolvedInstance('redis');
+
         try {
             Redis::connection($this->connection)->ping();
         } catch (Throwable) {
