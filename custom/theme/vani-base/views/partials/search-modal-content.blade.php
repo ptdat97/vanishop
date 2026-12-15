@@ -57,9 +57,9 @@
             <div class="flex flex-wrap gap-2">
                 @foreach ($popularSearches as $term)
                     <a href="{{ vani_route('storefront.search', ['q' => $term]) }}"
-                       class="inline-flex min-h-11 items-center rounded-[var(--radius-theme)] border border-border px-4 py-2
+                       class="inline-flex min-h-11 items-center rounded-[var(--radius-theme)] bg-subtle px-4 py-2
                               text-xs tracking-[0.12em] uppercase text-muted transition-colors
-                              hover:border-primary hover:bg-primary hover:text-surface">
+                              hover:bg-border hover:text-primary">
                         {{ $term }}
                     </a>
                 @endforeach

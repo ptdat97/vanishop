@@ -27,7 +27,7 @@
     @forelse ($campaigns as $campaign)
         @include('vani-pricing-campaign::campaign', ['campaign' => $campaign])
     @empty
-        <p class="rounded-[var(--radius-theme)] border border-border bg-subtle p-6 text-sm text-muted">{{ __('vani-pricing-campaign::texts.storefront.page_empty') }}</p>
+        <p class="rounded-[var(--radius-theme)] bg-subtle p-6 text-sm text-muted">{{ __('vani-pricing-campaign::texts.storefront.page_empty') }}</p>
     @endforelse
     <script src="{{ $scriptSrc }}" defer data-vani-campaign-script
             data-units="{{ json_encode(['d' => __('vani-pricing-campaign::texts.storefront.day'), 'h' => __('vani-pricing-campaign::texts.storefront.hour'), 'm' => __('vani-pricing-campaign::texts.storefront.minute'), 's' => __('vani-pricing-campaign::texts.storefront.second')]) }}"></script>

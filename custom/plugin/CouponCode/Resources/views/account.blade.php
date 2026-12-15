@@ -9,7 +9,7 @@
             <div class="space-y-2" data-vani-coupon-group="{{ $group }}">
                 <h2 class="vani-panel-title text-primary">{{ __('vani-coupon-code::texts.account.'.$group) }}</h2>
                 @forelse ($vouchers[$group] as $offer)
-                    <div class="flex items-start gap-3 rounded-[var(--radius-theme)] border border-border bg-surface p-3.5 {{ $group === 'usable' ? '' : 'opacity-60' }}">
+                    <div class="flex items-start gap-3 rounded-[var(--radius-theme)] bg-subtle p-3.5 {{ $group === 'usable' ? '' : 'opacity-60' }}">
                         @include('vani-coupon-code::offer', ['offer' => $offer])
                         @if ($group === 'usable')
                             <button type="button" class="vani-button-outline vani-button-sm shrink-0" data-vani-coupon-copy="{{ $offer['code'] }}">{{ __('vani-coupon-code::texts.pdp.copy') }}</button>

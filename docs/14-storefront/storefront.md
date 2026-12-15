@@ -295,7 +295,8 @@ Kế hoạch: [.ai/plans/2026-12-10-ui-basecoat.md](../../.ai/plans/2026-12-10-u
   | `vani-button-secondary` | Nút phụ viền màu chính, chữ hoa (mua ngay) |
   | `vani-button` | Nút đặc gọn (form tài khoản, tra cứu đơn, đổi trả, áp mã) |
   | `vani-button-outline` | Nút viền (bộ lọc) |
-  | `vani-button-sm`, `vani-button-lg` | Cỡ nút, ghép sau một lớp nút ở trên; nút bị khoá (`disabled` / `aria-disabled="true"`) mờ và đổi con trỏ |
+  | `vani-button-xs`, `vani-button-sm`, `vani-button-lg`, `vani-button-xl` | Cỡ nút, dùng cùng một lớp biến thể ở trên. Cỡ `xs` và `sm` cao tối thiểu 28 và 32 px trên màn hình từ 768 px dùng chuột, hoặc 44 px trên màn hình nhỏ và thiết bị cảm ứng. `lg` và `xl` cao tối thiểu 48 và 56 px. |
+  | `vani-button-wide` | Nút rộng tối thiểu 10 rem khi khung chứa đủ chỗ. |
   | `vani-input` | Ô nhập / chọn / văn bản của form tài khoản, tra cứu, đổi trả (checkout: `vani-checkout-input`); `aria-invalid="true"` → viền đỏ |
   | `vani-field-label`, `vani-field-label-checkout`, `vani-field-hint`, `vani-field-error` | Nhãn, gợi ý, lỗi của trường form |
   | `vani-alert`, `vani-alert-success`, `vani-alert-error`, `vani-alert-warning`, `vani-alert-info` | Khung thông báo và màu theo loại (thông báo trang, toast dùng chung lớp màu) |
@@ -311,7 +312,7 @@ Kế hoạch: [.ai/plans/2026-12-10-ui-basecoat.md](../../.ai/plans/2026-12-10-u
 
   | Component | Tham số |
   | --- | --- |
-  | `<x-theme::button>` | `variant` (`default`, `primary`, `secondary`, `outline`, `danger`, `link`), `size` (`sm`, `md`, `lg`), `href` (có thì render `<a>`), `type` (mặc định `button`), `block` (rộng hết khung). Thuộc tính khác (`name`, `data-*`, `disabled`, `class`) chuyển nguyên vào thẻ. |
+  | `<x-theme::button>` | `variant` (`default`, `primary`, `secondary`, `outline`, `danger`, `link`), `size` (`xs`, `sm`, `md` mặc định, `lg`, `xl`), `width` (`auto` theo nội dung, `wide` tối thiểu 10 rem, `full` toàn hàng, `responsive` toàn hàng dưới 768 px và theo nội dung từ 768 px). `block` ưu tiên chiều rộng toàn hàng. `href` render `<a>`, `type` mặc định là `button`. Thuộc tính khác (`name`, `data-*`, `disabled`, `class`) chuyển nguyên vào thẻ. |
   | `<x-theme::field>` | Khung trường: `for` (id ô), `label`, `error` (khoá lỗi, chuỗi hoặc mảng, mặc định = `for`), `hint`, `required` (dấu *), `variant` (`default`, `checkout`); slot `aside` cạnh nhãn. Lỗi in `<p id="{for}-error" role="alert">`, gợi ý `{for}-hint`. |
   | `<x-theme::input>`, `<x-theme::select>`, `<x-theme::textarea>` | Ô nhập trong `field`: nhận `for` / `error` / `hint` / `variant` của trường (`@aware`) để gắn `aria-invalid`, `aria-describedby` và lớp `vani-input` (checkout: `vani-checkout-input`). |
   | `<x-theme::select>` | Slot nhận `<option>` hoặc `<optgroup>`. Dùng `bare` khi cần tự đặt lớp bố cục của ô chọn. Trình duyệt hỗ trợ `appearance: base-select` hiển thị dropdown theo theme. Các trình duyệt khác dùng bộ chọn của hệ thống. |

@@ -1,7 +1,7 @@
 @if ($orders === [])
     <p class="text-sm text-muted">{{ __('theme::account.no_orders_yet') }}</p>
 @else
-    <ul class="divide-y divide-border border-y border-border text-sm">
+    <ul class="divide-y divide-border border-b border-border text-sm">
         @foreach ($orders as $order)
             <li class="flex flex-wrap items-center justify-between gap-2 py-3.5">
                 <a href="{{ vani_route('storefront.account.order', $order['id']) }}" class="font-medium text-primary underline decoration-gold underline-offset-4">{{ $order['number'] }}</a>

@@ -54,7 +54,7 @@
                     @if ($gallery['navigation'])
                         <button type="button" class="vani-carousel-nav left-2 min-h-11 min-w-11" data-gallery-previous data-js-only @if ($gallery['visible_count'] < 2) hidden @else disabled @endif aria-label="{{ __('theme::common.previous_image') }}">‹</button>
                         <button type="button" class="vani-carousel-nav right-2 min-h-11 min-w-11" data-gallery-next data-js-only @if ($gallery['visible_count'] < 2) hidden @endif aria-label="{{ __('theme::common.next_image') }}">›</button>
-                        <span class="pointer-events-none absolute right-2 bottom-2 rounded-[var(--radius-full)] border border-border bg-surface/95 px-2.5 py-1 text-[11px] tabular-nums text-foreground" data-js-only data-gallery-counter @if ($gallery['visible_count'] < 2) hidden @endif>
+                        <span class="pointer-events-none absolute right-2 bottom-2 rounded-[var(--radius-full)] bg-surface/95 px-2.5 py-1 text-[11px] tabular-nums text-foreground" data-js-only data-gallery-counter @if ($gallery['visible_count'] < 2) hidden @endif>
                             <span data-gallery-position>1</span> / <span data-gallery-total>{{ $gallery['visible_count'] }}</span>
                         </span>
                     @endif

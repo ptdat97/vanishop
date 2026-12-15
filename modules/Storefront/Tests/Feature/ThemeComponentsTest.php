@@ -18,6 +18,23 @@ it('<x-theme::button> lấy component của theme đang dùng', function () {
         ->assertSee('<button type="submit" class="vani-button self-end">', false);
 });
 
+it('<x-theme::button> chọn kích thước và chiều rộng độc lập, block ưu tiên toàn hàng', function () {
+    view()->replaceNamespace('theme', [base_path('custom/theme/vani-base/views')]);
+
+    $buttons = Blade::render(<<<'BLADE'
+        <x-theme::button variant="outline" size="xs" width="wide" data-copy>Sao chép</x-theme::button>
+        <x-theme::button variant="primary" size="xl" width="responsive" href="/thanh-toan">Đặt hàng</x-theme::button>
+        <x-theme::button size="lg" width="wide" block disabled>Tạm khoá</x-theme::button>
+        <x-theme::button size="sm" width="full" type="submit">Lưu</x-theme::button>
+        BLADE);
+
+    expect($buttons)
+        ->toContain('<button type="button" class="vani-button-outline vani-button-xs vani-button-wide" data-copy="data-copy">')
+        ->toContain('<a href="/thanh-toan" class="vani-button-primary vani-button-xl w-full md:w-auto">')
+        ->toContain('<button type="button" class="vani-button vani-button-lg w-full" disabled="disabled">')
+        ->toContain('<button type="submit" class="vani-button vani-button-sm w-full">');
+});
+
 it('<x-theme::field>: nhãn, gợi ý, lỗi theo khoá; ô bên trong tự gắn aria-invalid và aria-describedby', function () {
     view()->replaceNamespace('theme', [base_path('custom/theme/vani-base/views')]);
     view()->share('errors', (new ViewErrorBag)->put('default', new MessageBag([

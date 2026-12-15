@@ -8,7 +8,7 @@
     </x-theme::drawer>
 
     <section>
-        <div class="mb-7 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-y border-border py-2 text-sm">
+        <div class="mb-7 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border pb-3 text-sm">
             <div class="flex flex-wrap items-center gap-3">
                 <x-theme::button variant="outline"
                         data-vani-drawer-open="vani-listing-filters" aria-haspopup="dialog" aria-controls="vani-listing-filters"
@@ -38,7 +38,7 @@
         @if ($listingView['active_filters'] !== [] || $listingView['clear_filters_url'])
             <div class="mb-5 flex flex-wrap items-center gap-2 text-sm">
                 @foreach ($listingView['active_filters'] as $chip)
-                    <a href="{{ $chip['url'] }}" aria-label="{{ __('theme::catalog.remove_filter', ['filter' => $chip['label']]) }}" class="inline-flex min-h-11 max-w-full items-center gap-2 break-words rounded-[var(--radius-theme)] border border-border bg-subtle px-3 text-xs tracking-[0.14em] uppercase transition-colors hover:border-primary">
+                    <a href="{{ $chip['url'] }}" aria-label="{{ __('theme::catalog.remove_filter', ['filter' => $chip['label']]) }}" class="inline-flex min-h-11 max-w-full items-center gap-2 break-words rounded-[var(--radius-theme)] bg-subtle px-3 text-xs tracking-[0.14em] uppercase transition-colors hover:bg-border">
                         {{ $chip['label'] }} <span aria-hidden="true">×</span>
                     </a>
                 @endforeach

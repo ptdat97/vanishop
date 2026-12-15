@@ -59,7 +59,7 @@
 
         {{-- Cột phải: tóm tắt. `contents` dưới lg để thanh đáy dính theo cả vùng giỏ (giữ hành vi cũ). --}}
         <div class="contents lg:sticky lg:top-24 lg:block">
-            <div class="mt-10 ml-auto flex max-w-md flex-col gap-5 border border-border bg-subtle p-5 text-sm sm:p-6 lg:mt-0 lg:max-w-none lg:border-b-0 lg:p-8">
+            <div class="mt-10 ml-auto flex max-w-md flex-col gap-5 bg-subtle p-5 text-sm sm:p-6 lg:mt-0 lg:max-w-none lg:p-8">
                 <h2 class="vani-panel-title text-primary">{{ __('theme::checkout.order_summary') }}</h2>
                 <div class="w-full">@include('theme::partials.cart-voucher', ['voucher' => $voucher ?? null])</div>
                 <div class="space-y-3 border-t border-border pt-5">
@@ -88,7 +88,7 @@
                     <p class="text-xs leading-relaxed text-danger">{{ __('theme::cart.fix_lines_before_checkout') }}</p>
                 @endif
             </div>
-            <div class="sticky bottom-0 z-20 mt-4 -mx-(--vani-page-gutter) grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-t border-border bg-background px-(--vani-page-gutter) pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:static md:mx-0 md:ml-auto md:max-w-md md:px-0 lg:mt-0 lg:max-w-none lg:border lg:border-t-0 lg:border-border lg:bg-subtle lg:px-8 lg:pt-4 lg:pb-8" data-cart-bottom>
+            <div class="sticky bottom-0 z-20 mt-4 -mx-(--vani-page-gutter) grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-t border-border bg-background px-(--vani-page-gutter) pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:static md:mx-0 md:ml-auto md:max-w-md md:px-0 lg:mt-0 lg:max-w-none lg:border-t-0 lg:bg-subtle lg:px-8 lg:pt-4 lg:pb-8" data-cart-bottom>
                 <div class="min-w-0">
                     @if (($discountSummary['discount']['amount'] ?? 0) > 0)
                         <span class="vani-overline block text-muted">{{ __('theme::cart.estimated_total') }}</span>

@@ -23,7 +23,7 @@
                 @if ($level === 1 && $item['image_url'])<img src="{{ $item['image_url'] }}" alt="" class="h-6 w-6 rounded-[var(--radius-theme)] object-cover">@endif
                 <span @class(['vani-hover-underline' => $level === 1 && ($opensPanel || $item['url'] !== null)])>{{ $item['label'] }}</span>
                 @if ($item['badge'])
-                    <span class="rounded-[var(--radius-theme)] border border-border bg-subtle px-1.5 text-[10px] tracking-[0.12em] uppercase text-muted">{{ $item['badge'] === 'new' ? __('theme::catalog.new') : 'Sale' }}</span>
+                    <span class="rounded-[var(--radius-theme)] bg-subtle px-1.5 text-[10px] tracking-[0.12em] uppercase text-muted">{{ $item['badge'] === 'new' ? __('theme::catalog.new') : 'Sale' }}</span>
                 @endif
             @if ($opensPanel)</button>@elseif ($item['url'] !== null)</a>@else</span>@endif
             @if ($item['children'] !== [])

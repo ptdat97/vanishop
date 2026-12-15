@@ -1,5 +1,5 @@
 {{-- Trang sản phẩm (slot pdp.after_price): chiến dịch đang chạy (đếm ngược tới hết lượt, suất còn lại, giới hạn mỗi khách) hoặc sắp chạy. --}}
-<div class="my-3 space-y-2 rounded-[var(--radius-theme)] border border-border bg-subtle p-3.5 text-sm" style="border-color: {{ $offer['accent_color'] ?? 'var(--color-border)' }}" data-vani-campaign-offer data-live-url="{{ $liveUrl }}">
+<div class="my-3 space-y-2 rounded-[var(--radius-theme)] border-s border-border bg-subtle p-3.5 text-sm" style="border-color: {{ $offer['accent_color'] ?? 'var(--color-border)' }}" data-vani-campaign-offer data-live-url="{{ $liveUrl }}">
     <p class="text-xs font-medium tracking-[0.12em] uppercase" @if ($offer['accent_color']) style="color: {{ $offer['accent_color'] }}" @endif>{{ $offer['label'] }}</p>
     @if ($offer['show_countdown'])
         <p class="tabular-nums">

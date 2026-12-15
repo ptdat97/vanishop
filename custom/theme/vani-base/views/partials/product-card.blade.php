@@ -20,7 +20,7 @@
                 <x-vani::hook-slot name="vani.storefront.plp.card_badges.right" :args="[$product]" class="pointer-events-auto ms-auto flex max-w-full shrink-0 flex-col items-end gap-1.5" />
             </div>
         </div>
-        <div @class(['flex min-w-0 flex-col gap-1 wrap-anywhere' => true, 'pt-3 md:pt-4 [&_h3]:min-h-[2lh]' => ! $isList])>
+        <div @class(['flex min-w-0 flex-col gap-1 wrap-anywhere' => true, 'pt-3 md:pt-4 [&_h3]:min-h-[1.25lh]' => ! $isList])>
             @if ($product['brand'])
                 <p class="vani-overline text-muted">{{ $product['brand']['name'] }}</p>
             @endif

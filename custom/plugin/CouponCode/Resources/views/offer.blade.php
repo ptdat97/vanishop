@@ -1,7 +1,7 @@
 {{-- Một mã: ưu đãi, điều kiện, HSD. $offer: CouponPresenter Offer (+ applicable/applied/message ở ví). --}}
 <div class="min-w-0 flex-1">
     <p class="font-medium text-foreground">{{ $offer['title'] }}
-        <span class="ms-1 rounded-[var(--radius-theme)] border border-border bg-subtle px-1.5 py-0.5 font-mono text-xs">{{ $offer['code'] }}</span>
+        <span class="ms-1 rounded-[var(--radius-theme)] bg-surface px-1.5 py-0.5 font-mono text-xs">{{ $offer['code'] }}</span>
         @if ($offer['personal'])<span class="ms-1 text-xs text-gold">{{ __('vani-coupon-code::texts.wallet.personal') }}</span>@endif
     </p>
     @if (! empty($offer['description_html']))

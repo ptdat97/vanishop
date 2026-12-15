@@ -1,5 +1,5 @@
 {{-- Một combo: $bundle (BundlePresenter). Chọn phân loại từng món rồi thêm cả bộ bằng window.vani.cart.addItems (bundles.js). --}}
-<section class="border border-border p-4 sm:p-5" data-vani-bundle="{{ $bundle['id'] }}" aria-label="{{ $bundle['name'] }}">
+<section class="bg-subtle p-4 sm:p-5" data-vani-bundle="{{ $bundle['id'] }}" aria-label="{{ $bundle['name'] }}">
     @if ($bundle['image_url'] !== null)
         <img src="{{ $bundle['image_url'] }}" alt="" class="mb-4 h-40 w-full object-cover" loading="lazy">
     @endif

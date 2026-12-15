@@ -22,12 +22,12 @@
                 <div class="overflow-x-auto" data-size-table="{{ $variant }}" @if ($variant === 'display') hidden @endif>
                     <table class="w-full border-collapse text-center tabular-nums">
                         @foreach ($rows as $r => $row)
-                            <tr @class(['bg-subtle font-medium' => $r === 0])>
+                            <tr @class(['bg-subtle font-medium' => $r === 0, 'border-t border-border' => $r > 0])>
                                 @foreach ($row as $c => $cell)
                                     @if ($r === 0 || $c === 0)
-                                        <th class="border border-border px-2.5 py-1.5" scope="{{ $r === 0 ? 'col' : 'row' }}">{{ $cell }}</th>
+                                        <th class="px-2.5 py-2" scope="{{ $r === 0 ? 'col' : 'row' }}">{{ $cell }}</th>
                                     @else
-                                        <td class="border border-border px-2.5 py-1.5">{{ $cell }}</td>
+                                        <td class="px-2.5 py-2">{{ $cell }}</td>
                                     @endif
                                 @endforeach
                             </tr>
@@ -38,7 +38,7 @@
         @endif
     @endforeach
     @if ($chart['advisor'])
-        <section class="rounded-[var(--radius-theme)] border border-border bg-subtle p-4" data-size-advisor data-rules='@json($chart['advisor']['rules'])'>
+        <section class="rounded-[var(--radius-theme)] bg-subtle p-4" data-size-advisor data-rules='@json($chart['advisor']['rules'])'>
             <h3 class="vani-panel-title mb-3 text-primary">{{ __('vani-size-chart::storefront.find_my_size') }}</h3>
             <div class="flex flex-wrap items-end gap-3">
                 <label class="flex flex-col gap-1.5 text-xs tracking-[0.1em] uppercase text-muted">{{ __('vani-size-chart::storefront.height_cm') }}<input type="number" min="50" max="250" class="vani-input w-28 tabular-nums" data-advisor-height></label>

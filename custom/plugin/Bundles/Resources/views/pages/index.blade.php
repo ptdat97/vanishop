@@ -8,7 +8,7 @@
     <x-vani::hook-slot name="vani.bundles.page.before_list" />
 
     @if ($bundles === [])
-        <p class="border border-border p-5 text-sm text-accent">{{ __('vani-bundles::texts.page_empty') }}</p>
+        <p class="bg-subtle p-5 text-sm text-accent">{{ __('vani-bundles::texts.page_empty') }}</p>
     @else
         <div class="grid items-start gap-4 lg:grid-cols-2" data-vani-bundle-list>
             @foreach ($bundles as $bundle)

@@ -16,7 +16,7 @@
                         'class' => 'aspect-4/5 h-auto w-full object-cover md:aspect-video',
                     ])
                     @if ($slide['title'] !== '' || $slide['text'] !== '')
-                        <figcaption class="border-t border-border md:border-t-0 md:border-s">
+                        <figcaption>
                             @if ($slide['title'] !== '')<h2 class="vani-slide-title">{{ $slide['title'] }}</h2>@endif
                             @if ($slide['text'] !== '')<p class="mt-3 max-w-prose text-sm text-muted">{{ $slide['text'] }}</p>@endif
                             @if ($slide['link'] !== '' && $slide['label'] !== '')<a href="{{ $slide['link'] }}" class="vani-text-link mt-4 text-xs tracking-heading uppercase text-primary">{{ $slide['label'] }}</a>@endif

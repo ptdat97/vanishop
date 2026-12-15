@@ -1,13 +1,13 @@
 <aside id="checkout-summary" tabindex="-1" class="min-w-0 scroll-mt-24 space-y-5 text-sm tabular-nums" data-checkout-summary>
     <h2 class="vani-panel-title sr-only text-primary lg:not-sr-only">{{ __('theme::checkout.order_summary') }}</h2>
-    <ul class="divide-y divide-border border-y border-border">
+    <ul class="divide-y divide-border border-b border-border">
         @foreach ($quote['lines'] as $line)
             <li class="flex items-center gap-4 py-4">
                 <span class="relative shrink-0">
                     @if ($line['image_url'] ?? null)
-                        <img src="{{ $line['image_url'] }}" alt="" width="64" height="64" loading="lazy" class="size-16 rounded-[var(--radius-theme)] border border-border bg-surface object-cover">
+                        <img src="{{ $line['image_url'] }}" alt="" width="64" height="64" loading="lazy" class="size-16 rounded-[var(--radius-theme)] bg-subtle object-cover">
                     @else
-                        <span class="block size-16 rounded-[var(--radius-theme)] border border-border bg-surface" aria-hidden="true"></span>
+                        <span class="block size-16 rounded-[var(--radius-theme)] bg-subtle" aria-hidden="true"></span>
                     @endif
                     <span class="vani-badge absolute -right-2 -top-2 bg-primary font-medium" aria-label="{{ __('theme::checkout.quantity_badge', ['quantity' => $line['quantity']]) }}">{{ $line['quantity'] }}</span>
                 </span>

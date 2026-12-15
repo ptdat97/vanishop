@@ -11,9 +11,9 @@
             </x-slot:actions>
         </x-theme::page-title>
         @forelse ($addresses as $address)
-            <div class="mb-3 rounded-[var(--radius-theme)] border border-border bg-surface p-4 text-sm" data-address="{{ $address['id'] }}">
+            <div class="mb-3 rounded-[var(--radius-theme)] bg-subtle p-4 text-sm" data-address="{{ $address['id'] }}">
                 <p class="font-medium tabular-nums text-foreground">
-                    @if (! empty($address['label']))<span class="mr-1.5 rounded-[var(--radius-theme)] border border-border bg-subtle px-2 py-0.5 text-[11px] tracking-[0.08em] uppercase">{{ $address['label'] }}</span>@endif
+                    @if (! empty($address['label']))<span class="mr-1.5 rounded-[var(--radius-theme)] bg-surface px-2 py-0.5 text-[11px] tracking-[0.08em] uppercase">{{ $address['label'] }}</span>@endif
                     {{ $address['full_name'] ?? '' }} · {{ vani_phone($address['phone'] ?? null) }}@if (! empty($address['is_default'])) <span class="ms-1 text-[11px] tracking-[0.1em] uppercase text-gold">{{ __('theme::account.default') }}</span>@endif
                 </p>
                 <p class="mt-1 text-muted">{{ $address['street_line'] ?? '' }}, {{ $address['ward_name'] ?? '' }}, {{ $address['province_name'] ?? '' }}</p>

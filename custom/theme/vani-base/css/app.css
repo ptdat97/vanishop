@@ -737,7 +737,7 @@ html:has(.vani-modal[open]) {
 
 .vani-prose th,
 .vani-prose td {
-    border: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
     padding: 0.75em;
     text-align: left;
 }
@@ -749,7 +749,6 @@ html:has(.vani-modal[open]) {
 
 .vani-prose code {
     background: var(--color-subtle);
-    border: 1px solid var(--color-border);
     border-radius: 2px;
     padding: 0.1em 0.3em;
     font-size: 0.875em;
@@ -932,7 +931,6 @@ html:has(.vani-modal[open]) {
     min-width: 2.75rem;
     min-height: 2.75rem;
     justify-content: center;
-    border: 1px solid var(--color-border);
     background: var(--color-surface);
     box-shadow: none;
 }
@@ -998,6 +996,10 @@ html:has(.vani-modal[open]) {
 @media (min-width: 768px) {
     #vani-cart-drawer {
         width: 29rem;
+    }
+
+    #vani-listing-filters {
+        width: 34rem;
     }
 
     [data-extras-slides] figure:has(figcaption) {
@@ -1232,8 +1234,8 @@ html:has(.vani-modal[open]) {
      *  - vani-button-outline: nút viền (mở / áp bộ lọc).
      *  - vani-button-secondary: nút phụ viền màu chính (Mua ngay cạnh Thêm vào giỏ).
      *  - vani-button-danger: nút đặc đỏ cho thao tác không hoàn tác (xoá tài khoản, huỷ đơn).
-     * Cỡ: vani-button-sm (nút phụ trong dòng), vani-button-lg (nút chốt checkout/giỏ). Theme dùng component
-     * `<x-theme::button variant size>`; plugin dùng lớp trực tiếp. Utility thêm sau lớp vẫn thắng lớp components.
+     * Cỡ: vani-button-xs, vani-button-sm, mặc định, vani-button-lg, vani-button-xl. Theme dùng component
+     * `<x-theme::button variant size width>`; plugin dùng lớp trực tiếp. Utility thêm sau lớp vẫn thắng lớp components.
      */
     .vani-button,
     .vani-button-outline,
@@ -1270,12 +1272,32 @@ html:has(.vani-modal[open]) {
     }
 
     /* Cỡ đứng sau biến thể để thắng chiều cao/đệm của biến thể. */
+    .vani-button-xs {
+        @apply min-h-11 gap-1.5 px-2 py-1 text-[11px];
+
+        @media (width >= 48rem) and (hover: hover) and (pointer: fine) {
+            @apply min-h-7;
+        }
+    }
+
     .vani-button-sm {
-        @apply min-h-11 px-3 py-1.5 text-xs;
+        @apply min-h-11 px-2.5 py-1 text-xs;
+
+        @media (width >= 48rem) and (hover: hover) and (pointer: fine) {
+            @apply min-h-8;
+        }
     }
 
     .vani-button-lg {
         @apply min-h-12 px-5 sm:px-8;
+    }
+
+    .vani-button-xl {
+        @apply min-h-14 px-6 py-3.5 text-[13px] md:px-10;
+    }
+
+    .vani-button-wide {
+        min-inline-size: min(10rem, 100%);
     }
 
     /* Ô nhập form tài khoản, tra cứu đơn, đổi trả, ô thêm của checkout (input, select, textarea). Khoảng cách ngoài để utility. */

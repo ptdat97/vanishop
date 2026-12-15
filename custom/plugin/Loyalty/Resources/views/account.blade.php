@@ -7,16 +7,16 @@
     <x-theme::account-layout class="space-y-6 text-sm" data-vani-loyalty-account>
         <x-theme::page-title :title="__('vani-loyalty::storefront.menu')" />
         <div class="grid gap-3 sm:grid-cols-3">
-            <div class="rounded-[var(--radius-theme)] border border-border bg-surface p-4">
+            <div class="rounded-[var(--radius-theme)] bg-subtle p-4">
                 <p class="vani-overline text-muted">{{ __('vani-loyalty::storefront.tier') }}</p>
                 <p class="mt-1 font-serif text-xl font-normal text-primary" data-vani-loyalty-tier>{{ $summary['tier']['name'] ?? '—' }}</p>
             </div>
-            <div class="rounded-[var(--radius-theme)] border border-border bg-surface p-4">
+            <div class="rounded-[var(--radius-theme)] bg-subtle p-4">
                 <p class="vani-overline text-muted">{{ __('vani-loyalty::storefront.available') }}</p>
                 <p class="mt-1 text-lg font-medium tabular-nums text-primary" data-vani-loyalty-available>{{ number_format($summary['available'], 0, ',', '.') }}</p>
                 <p class="mt-0.5 text-xs tabular-nums text-muted">{{ __('vani-loyalty::storefront.worth', ['value' => $summary['available_value']['formatted']]) }}</p>
             </div>
-            <div class="rounded-[var(--radius-theme)] border border-border bg-surface p-4">
+            <div class="rounded-[var(--radius-theme)] bg-subtle p-4">
                 <p class="vani-overline text-muted">{{ __('vani-loyalty::storefront.pending') }}</p>
                 <p class="mt-1 text-lg font-medium tabular-nums text-primary">{{ number_format($summary['pending'], 0, ',', '.') }}</p>
                 <p class="mt-0.5 text-xs text-muted">{{ __('vani-loyalty::storefront.pending_help') }}</p>

@@ -13,8 +13,8 @@
             <a class="flex min-h-12 items-center justify-between gap-3 px-4 text-sm text-foreground [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary active:bg-subtle" data-cnav-link>
                 <span class="flex min-w-0 items-center gap-1.5">
                     <span class="truncate" data-cnav-name></span>
-                    <span class="shrink-0 rounded-[var(--radius-theme)] border border-border bg-subtle px-1 text-[9px] font-medium tracking-[0.1em] uppercase leading-4 text-muted" data-cnav-badge="new" hidden>{{ __('theme::catalog.new') }}</span>
-                    <span class="shrink-0 rounded-[var(--radius-theme)] border border-border bg-subtle px-1 text-[9px] font-medium tracking-[0.1em] uppercase leading-4 text-muted" data-cnav-badge="sale" hidden>Sale</span>
+                    <span class="shrink-0 rounded-[var(--radius-theme)] bg-subtle px-1 text-[9px] font-medium tracking-[0.1em] uppercase leading-4 text-muted" data-cnav-badge="new" hidden>{{ __('theme::catalog.new') }}</span>
+                    <span class="shrink-0 rounded-[var(--radius-theme)] bg-subtle px-1 text-[9px] font-medium tracking-[0.1em] uppercase leading-4 text-muted" data-cnav-badge="sale" hidden>Sale</span>
                 </span>
                 <span class="shrink-0 text-lg leading-none text-muted" aria-hidden="true">›</span>
             </a>

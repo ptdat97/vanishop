@@ -5,7 +5,7 @@
         <h2 id="returns-heading" class="vani-panel-title mb-3">{{ __('theme::order.returns_exchanges') }}</h2>
 
         @foreach ($returns as $return)
-            <div class="mb-3 rounded-[var(--radius-theme)] border border-border bg-surface p-4 text-sm" data-return="{{ $return['number'] }}">
+            <div class="mb-3 rounded-[var(--radius-theme)] bg-subtle p-4 text-sm" data-return="{{ $return['number'] }}">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <p>
                         <strong>{{ $return['number'] }}</strong> · {{ ($return['resolution'] ?? 'refund') === 'exchange' ? __('theme::order.exchange') : __('theme::order.return_refund') }}
@@ -32,7 +32,7 @@
                 @if (($return['attachments'] ?? []) !== [])
                     <div class="mt-2 flex flex-wrap gap-2" data-return-photos>
                         @foreach ($return['attachments'] as $attachment)
-                            <a href="{{ $attachment['url'] }}" target="_blank" rel="noopener"><img src="{{ $attachment['url'] }}" alt="{{ __('theme::order.attached_photo') }}" class="h-16 w-16 rounded-[var(--radius-theme)] border border-border object-cover" loading="lazy"></a>
+                            <a href="{{ $attachment['url'] }}" target="_blank" rel="noopener"><img src="{{ $attachment['url'] }}" alt="{{ __('theme::order.attached_photo') }}" class="h-16 w-16 rounded-[var(--radius-theme)] object-cover" loading="lazy"></a>
                         @endforeach
                     </div>
                 @endif

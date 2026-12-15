@@ -8,7 +8,7 @@
     {{-- Nhóm theo chữ cái đầu (§3.5-3): thanh chữ cái nhảy tới nhóm, không cần JS. --}}
     <nav aria-label="{{ __('theme::catalog.by_letter') }}" class="mb-8 flex flex-wrap gap-1.5 text-xs tabular-nums" data-brand-letters>
         @foreach (array_keys($brandGroups) as $letter)
-            <a href="#brands-{{ $loop->index }}" class="inline-grid min-h-11 min-w-11 place-items-center rounded-[var(--radius-theme)] border border-border px-2.5 font-medium transition-colors hover:border-primary hover:bg-subtle">{{ $letter }}</a>
+            <a href="#brands-{{ $loop->index }}" class="inline-grid min-h-11 min-w-11 place-items-center rounded-[var(--radius-theme)] px-2.5 font-medium transition-colors hover:bg-subtle">{{ $letter }}</a>
         @endforeach
     </nav>
     @foreach ($brandGroups as $letter => $group)
@@ -17,7 +17,7 @@
             <ul class="grid grid-cols-2 gap-4 md:grid-cols-4" data-vani-motion-stagger>
                 @foreach ($group as $brand)
                     <li data-vani-motion-item>
-                        <a href="{{ vani_route('storefront.brand', $brand['slug']) }}" class="block rounded-[var(--radius-theme)] border border-border bg-surface p-5 text-center text-sm transition-colors hover:border-primary" data-vani-motion-hover>
+                        <a href="{{ vani_route('storefront.brand', $brand['slug']) }}" class="block rounded-[var(--radius-theme)] p-5 text-center text-sm transition-colors hover:bg-subtle" data-vani-motion-hover>
                             @if ($brand['logo_url'])
                                 <img src="{{ $brand['logo_url'] }}" @if (! empty($brand['logo_srcset'])) srcset="{{ $brand['logo_srcset'] }}" sizes="112px" @endif alt="" width="112" height="48" class="mx-auto mb-2 w-28 h-12 max-w-full object-contain" loading="lazy">
                             @endif
