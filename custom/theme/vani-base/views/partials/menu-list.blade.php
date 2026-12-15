@@ -3,7 +3,7 @@
     @foreach ($items as $item)
         <li>
             @if ($item['url'] !== null)
-                <a href="{{ $item['url'] }}" class="block py-1 underline-offset-4 hover:underline">{{ $item['label'] }}@if ($item['badge']) <span class="text-xs text-slate-600">{{ $item['badge'] === 'new' ? __('theme::catalog.new') : 'Sale' }}</span>@endif</a>
+                <a href="{{ $item['url'] }}" class="block py-1 underline-offset-4 hover:text-primary hover:underline hover:decoration-gold">{{ $item['label'] }}@if ($item['badge']) <span class="text-[11px] tracking-[0.12em] uppercase text-muted">{{ $item['badge'] === 'new' ? __('theme::catalog.new') : 'Sale' }}</span>@endif</a>
             @else
                 <h2 class="vani-panel-title mb-2 text-primary">{{ $item['label'] }}</h2>
             @endif

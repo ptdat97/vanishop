@@ -5,7 +5,7 @@
         {{ __('theme::order.received_confirmed') }} @if ($receipt['returns_waived'] ?? false){{ __('theme::order.returns_waived_order') }}@endif
     </x-theme::alert>
 @elseif ($receipt['can_confirm'] ?? false)
-    <form action="{{ vani_route('storefront.order.received', $order['id']) }}" method="post" class="mt-6 flex flex-wrap items-center gap-3 rounded-[var(--radius-theme)] border border-slate-200 p-4 text-sm" data-order-receipt>
+    <form action="{{ vani_route('storefront.order.received', $order['id']) }}" method="post" class="mt-6 flex flex-wrap items-center gap-3 rounded-[var(--radius-theme)] border border-border bg-surface p-4 text-sm" data-order-receipt>
         @csrf
         <p class="w-full">{{ __('theme::order.received_question') }}</p>
         <label class="flex items-center gap-2"><input type="checkbox" name="waive_returns" value="1"> {{ __('theme::order.returns_not_needed') }}</label>

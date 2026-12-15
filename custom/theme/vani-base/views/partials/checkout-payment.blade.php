@@ -1,6 +1,6 @@
 <fieldset id="checkout-payment" tabindex="-1" class="vani-checkout-group" data-checkout-payment>
     <legend class="vani-checkout-heading">{{ __('theme::checkout.payment') }}</legend>
-    <p class="-mt-2 mb-3 text-sm text-slate-500">{{ __('theme::checkout.payment_secure') }}</p>
+    <p class="-mt-2 mb-3 text-sm text-muted">{{ __('theme::checkout.payment_secure') }}</p>
     <div class="vani-checkout-choices">
     @forelse ($quote['payment_methods'] as $method)
         <label class="vani-checkout-choice">
@@ -8,7 +8,7 @@
             {{ $method['label'] }}
         </label>
     @empty
-        <p class="text-sm text-red-600">{{ __('theme::checkout.no_payment_method') }}</p>
+        <p class="p-4 text-sm text-danger">{{ __('theme::checkout.no_payment_method') }}</p>
     @endforelse
     </div>
     <x-theme::error name="payment_method" id="payment_method-error" />

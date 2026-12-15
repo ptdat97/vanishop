@@ -10,7 +10,7 @@
        (ADR-044), tải lần đầu mở drawer, skeleton trong lúc chờ. Không có banner (muốn có banner thì tạo menu "Di động").
     Markup nằm trong <template> của các partial `theme::partials.mobile-category-nav.*` — theme con override từng file.
 --}}
-<div class="flex min-h-0 flex-1 flex-col bg-white" data-vani-mobile-menu data-vani-category-nav
+<div class="flex min-h-0 flex-1 flex-col bg-surface" data-vani-mobile-menu data-vani-category-nav
     data-source="{{ route('api.storefront.v1.categories.index') }}" data-locale="{{ app()->getLocale() }}"
     data-category-url="{{ vani_route('storefront.category', '__vani_slug__') }}">
     @if ($items !== null)
@@ -18,7 +18,7 @@
     @endif
     @include('theme::partials.mobile-category-nav.header')
 
-    <div class="flex min-h-0 flex-1 border-t border-gray-100" data-cnav-split>
+    <div class="flex min-h-0 flex-1 border-t border-border" data-cnav-split>
         @include('theme::partials.mobile-category-nav.sidebar')
         @include('theme::partials.mobile-category-nav.content')
     </div>

@@ -1,13 +1,13 @@
 @if ($orders === [])
-    <p class="text-sm text-slate-500">{{ __('theme::account.no_orders_yet') }}</p>
+    <p class="text-sm text-muted">{{ __('theme::account.no_orders_yet') }}</p>
 @else
-    <ul class="divide-y divide-slate-200 border-y border-slate-200 text-sm">
+    <ul class="divide-y divide-border border-y border-border text-sm">
         @foreach ($orders as $order)
-            <li class="flex flex-wrap items-center justify-between gap-2 py-3">
-                <a href="{{ vani_route('storefront.account.order', $order['id']) }}" class="font-medium underline">{{ $order['number'] }}</a>
-                <span class="text-slate-500">{{ $order['placed_at_label'] }}</span>
-                <span>{{ $order['status'] }}</span>
-                <span class="font-medium">{{ $order['total']['formatted'] ?? '' }}</span>
+            <li class="flex flex-wrap items-center justify-between gap-2 py-3.5">
+                <a href="{{ vani_route('storefront.account.order', $order['id']) }}" class="font-medium text-primary underline decoration-gold underline-offset-4">{{ $order['number'] }}</a>
+                <span class="tabular-nums text-muted">{{ $order['placed_at_label'] }}</span>
+                <span class="text-foreground">{{ $order['status'] }}</span>
+                <span class="font-medium tabular-nums text-foreground">{{ $order['total']['formatted'] ?? '' }}</span>
             </li>
         @endforeach
     </ul>

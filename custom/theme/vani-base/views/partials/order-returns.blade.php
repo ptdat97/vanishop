@@ -5,34 +5,34 @@
         <h2 id="returns-heading" class="vani-panel-title mb-3">{{ __('theme::order.returns_exchanges') }}</h2>
 
         @foreach ($returns as $return)
-            <div class="mb-3 rounded-[var(--radius-theme)] border border-slate-200 p-4 text-sm" data-return="{{ $return['number'] }}">
+            <div class="mb-3 rounded-[var(--radius-theme)] border border-border bg-surface p-4 text-sm" data-return="{{ $return['number'] }}">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <p>
                         <strong>{{ $return['number'] }}</strong> · {{ ($return['resolution'] ?? 'refund') === 'exchange' ? __('theme::order.exchange') : __('theme::order.return_refund') }}
-                        · <span>{{ __('storefront::messages.return_statuses.'.$return['status']) }}</span>
+                        · <span class="text-muted">{{ __('storefront::messages.return_statuses.'.$return['status']) }}</span>
                     </p>
                     @if ($return['status'] === 'requested')
                         <form action="{{ vani_route('storefront.order.returns.cancel', [$order['id'], $return['id']]) }}" method="post">
                             @csrf
-                            <button type="submit" class="text-sm text-red-700 underline">{{ __('theme::order.cancel_request') }}</button>
+                            <button type="submit" class="vani-text-link min-h-9 text-xs text-danger">{{ __('theme::order.cancel_request') }}</button>
                         </form>
                     @endif
                 </div>
-                <ul class="mt-2 text-slate-600">
+                <ul class="mt-2 text-muted">
                     @foreach ($return['lines'] as $line)
                         <li>{{ $line['name'] }} × {{ $line['quantity'] }}</li>
                     @endforeach
                 </ul>
                 @if ($return['reason'] ?? null)
-                    <p class="mt-1 text-slate-500">{{ __('theme::order.reason_value', ['reason' => $return['reason']]) }}</p>
+                    <p class="mt-1 text-muted">{{ __('theme::order.reason_value', ['reason' => $return['reason']]) }}</p>
                 @endif
                 @if (($return['resolution'] ?? 'refund') === 'refund')
-                    <p class="mt-1 text-slate-500">{{ __('theme::order.estimated_refund_amount', ['amount' => $return['refund']['formatted'] ?? '']) }}</p>
+                    <p class="mt-1 tabular-nums text-muted">{{ __('theme::order.estimated_refund_amount', ['amount' => $return['refund']['formatted'] ?? '']) }}</p>
                 @endif
                 @if (($return['attachments'] ?? []) !== [])
                     <div class="mt-2 flex flex-wrap gap-2" data-return-photos>
                         @foreach ($return['attachments'] as $attachment)
-                            <a href="{{ $attachment['url'] }}" target="_blank" rel="noopener"><img src="{{ $attachment['url'] }}" alt="{{ __('theme::order.attached_photo') }}" class="h-16 w-16 rounded object-cover" loading="lazy"></a>
+                            <a href="{{ $attachment['url'] }}" target="_blank" rel="noopener"><img src="{{ $attachment['url'] }}" alt="{{ __('theme::order.attached_photo') }}" class="h-16 w-16 rounded-[var(--radius-theme)] border border-border object-cover" loading="lazy"></a>
                         @endforeach
                     </div>
                 @endif
@@ -47,7 +47,7 @@
                     </form>
                 @endif
                 @if ($return['return_tracking_number'] ?? null)
-                    <p class="mt-1 text-slate-500">{{ __('theme::order.return_tracking_number_number', ['number' => $return['return_tracking_number']]) }}</p>
+                    <p class="mt-1 text-muted">{{ __('theme::order.return_tracking_number_number', ['number' => $return['return_tracking_number']]) }}</p>
                 @endif
                 {{-- Đã duyệt: khách báo đã gửi hàng về (§3.13-2), mã vận đơn tuỳ chọn. --}}
                 @if ($return['status'] === 'approved')
@@ -63,32 +63,32 @@
         @endforeach
 
         @if (($returnForm ?? null) !== null)
-            <details class="rounded-[var(--radius-theme)] border border-slate-200 p-4" @if ($errors->has('lines') || $errors->has('business')) open @endif>
-                <summary class="cursor-pointer font-medium">{{ __('theme::order.request_return_exchange') }}</summary>
+            <details class="rounded-[var(--radius-theme)] border border-border bg-surface p-4" @if ($errors->has('lines') || $errors->has('business')) open @endif>
+                <summary class="vani-summary min-h-11 text-xs tracking-[0.12em] uppercase text-primary">{{ __('theme::order.request_return_exchange') }}<svg class="size-4 shrink-0 text-muted transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-chevron><path d="m6 9 6 6 6-6"/></svg></summary>
                 <form action="{{ vani_route('storefront.order.returns.store', $order['id']) }}" method="post" class="mt-4 space-y-4 text-sm" enctype="multipart/form-data">
                     @csrf
                     <input type="hidden" name="idempotency_key" value="{{ old('idempotency_key', (string) \Illuminate\Support\Str::ulid()) }}">
                     @if ($returnForm['deadline_label'])
-                        <p class="text-slate-500">{{ __('theme::order.return_deadline_date', ['date' => $returnForm['deadline_label']]) }}</p>
+                        <p class="text-xs text-muted">{{ __('theme::order.return_deadline_date', ['date' => $returnForm['deadline_label']]) }}</p>
                     @endif
 
                     <fieldset>
-                        <legend class="mb-2 font-medium">{{ __('theme::order.return_intent_prefix') }}</legend>
-                        <label class="mr-4"><input type="radio" name="resolution" value="refund" @checked(old('resolution', 'refund') === 'refund')> {{ __('theme::order.return_refund_short') }}</label>
-                        <label><input type="radio" name="resolution" value="exchange" @checked(old('resolution') === 'exchange')> {{ __('theme::order.exchange_free_option') }}</label>
+                        <legend class="mb-2 vani-overline text-muted">{{ __('theme::order.return_intent_prefix') }}</legend>
+                        <label class="mr-4 inline-flex items-center gap-1.5"><input type="radio" name="resolution" value="refund" class="accent-primary" @checked(old('resolution', 'refund') === 'refund')> {{ __('theme::order.return_refund_short') }}</label>
+                        <label class="inline-flex items-center gap-1.5"><input type="radio" name="resolution" value="exchange" class="accent-primary" @checked(old('resolution') === 'exchange')> {{ __('theme::order.exchange_free_option') }}</label>
                     </fieldset>
 
                     <table class="w-full">
-                        <thead class="text-left text-slate-500">
+                        <thead class="text-left text-xs uppercase tracking-[0.1em] text-muted">
                             <tr><th class="py-1 font-normal">{{ __('theme::common.products') }}</th><th class="py-1 font-normal">{{ __('theme::common.quantity') }}</th><th class="py-1 font-normal">{{ __('theme::order.exchange_if_exchanging') }}</th></tr>
                         </thead>
                         <tbody>
                             @foreach ($returnForm['lines'] as $line)
-                                <tr class="border-t border-slate-100 align-top">
-                                    <td class="py-2 pr-2">{{ $line['name'] }}<span class="block text-xs text-slate-500">{{ $line['variant'] }}</span></td>
+                                <tr class="border-t border-border align-top">
+                                    <td class="py-2 pr-2">{{ $line['name'] }}<span class="block text-xs text-muted">{{ $line['variant'] }}</span></td>
                                     <td class="py-2 pr-2">
                                         <label class="sr-only" for="return-qty-{{ $line['id'] }}">{{ __('theme::order.quantity_return_name', ['name' => $line['name']]) }}</label>
-                                        <select id="return-qty-{{ $line['id'] }}" name="lines[{{ $line['id'] }}][quantity]" class="rounded border border-slate-300 px-2 py-1">
+                                        <select id="return-qty-{{ $line['id'] }}" name="lines[{{ $line['id'] }}][quantity]" class="min-h-9 rounded-[var(--radius-theme)] border border-border bg-surface px-2 py-1 tabular-nums">
                                             @for ($quantity = 0; $quantity <= $line['returnable']; $quantity++)
                                                 <option value="{{ $quantity }}" @selected((int) old("lines.{$line['id']}.quantity", 0) === $quantity)>{{ $quantity }}</option>
                                             @endfor
@@ -97,7 +97,7 @@
                                     <td class="py-2">
                                         @if ($line['exchange_options'] !== [])
                                             <label class="sr-only" for="return-exchange-{{ $line['id'] }}">{{ __('theme::order.exchange_item_for', ['name' => $line['name']]) }}</label>
-                                            <select id="return-exchange-{{ $line['id'] }}" name="lines[{{ $line['id'] }}][exchange_variant_id]" class="rounded border border-slate-300 px-2 py-1">
+                                            <select id="return-exchange-{{ $line['id'] }}" name="lines[{{ $line['id'] }}][exchange_variant_id]" class="min-h-9 rounded-[var(--radius-theme)] border border-border bg-surface px-2 py-1">
                                                 <option value="">{{ __('theme::order.select_size_colour') }}</option>
                                                 @foreach ($line['exchange_options'] as $option)
                                                     <option value="{{ $option['variant_id'] }}" @disabled(! $option['available']) @selected((int) old("lines.{$line['id']}.exchange_variant_id") === $option['variant_id'])>
@@ -106,7 +106,7 @@
                                                 @endforeach
                                             </select>
                                         @else
-                                            <span class="text-xs text-slate-500">{{ __('theme::order.no_exchange_options') }}</span>
+                                            <span class="text-xs text-muted">{{ __('theme::order.no_exchange_options') }}</span>
                                         @endif
                                     </td>
                                 </tr>
@@ -128,7 +128,7 @@
                     <x-theme::field for="return-photos" :label="__('theme::order.return_photos_hint')" :error="['photos', 'photos.*']">
                         <input id="return-photos" name="photos[]" type="file" accept="image/jpeg,image/png,image/webp" multiple class="mt-1 text-sm">
                     </x-theme::field>
-                    <p class="text-xs text-slate-500">{{ __('theme::order.return_process_hint') }}</p>
+                    <p class="text-xs text-muted">{{ __('theme::order.return_process_hint') }}</p>
                     <x-theme::button type="submit">{{ __('theme::order.submit_request') }}</x-theme::button>
                 </form>
             </details>

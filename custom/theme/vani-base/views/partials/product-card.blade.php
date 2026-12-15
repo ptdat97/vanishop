@@ -22,14 +22,14 @@
         </div>
         <div @class(['flex min-w-0 flex-col gap-1 wrap-anywhere' => true, 'pt-3 md:pt-4' => ! $isList])>
             @if ($product['brand'])
-                <p class="vani-overline text-accent">{{ $product['brand']['name'] }}</p>
+                <p class="vani-overline text-muted">{{ $product['brand']['name'] }}</p>
             @endif
-            <h3 class="text-sm leading-snug font-normal sm:text-base">
+            <h3 class="text-sm leading-snug font-normal text-foreground sm:text-[15px]">
                 <a class="vani-product-card-link" href="{{ vani_route('storefront.product', $product['slug']) }}">{{ $product['name'] }}</a>
             </h3>
             <p class="text-sm leading-snug tabular-nums">@include('theme::partials.price', ['price' => $product['price'], 'product' => $product])</p>
             @if ($colorCount > 0)
-                <p class="text-xs text-accent">{{ trans_choice('theme::product.color_count', $colorCount) }}</p>
+                <p class="text-xs tabular-nums text-muted">{{ trans_choice('theme::product.color_count', $colorCount) }}</p>
             @endif
         </div>
     </div>

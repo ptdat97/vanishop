@@ -10,6 +10,6 @@
     <x-vani::hook-slot name="vani.storefront.account.menu" />
     <form action="{{ vani_route('storefront.account.logout') }}" method="post" class="pt-2">
         @csrf
-        <button type="submit" class="px-3 py-2 text-slate-600 underline underline-offset-4">{{ __('theme::account.sign_out') }}</button>
+        <button type="submit" class="px-3 py-2 text-xs tracking-[0.08em] uppercase text-muted underline decoration-gold underline-offset-4 hover:text-primary">{{ __('theme::account.sign_out') }}</button>
     </form>
 </nav>

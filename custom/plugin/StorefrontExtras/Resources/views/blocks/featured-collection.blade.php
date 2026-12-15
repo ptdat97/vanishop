@@ -12,11 +12,11 @@
         <div class="min-w-0">
             <h2 class="vani-section-title text-primary">{{ $title }}</h2>
             @if (! empty($description_html))
-                <div class="vani-prose mt-3 max-w-prose text-slate-600">{!! $description_html !!}</div>
+                <div class="vani-prose mt-3 max-w-prose text-muted">{!! $description_html !!}</div>
             @elseif ($description !== '')
-                <p class="mt-3 max-w-prose text-slate-600">{{ $description }}</p>
+                <p class="mt-3 max-w-prose text-muted">{{ $description }}</p>
             @endif
-            <a href="{{ $url }}" class="mt-3 inline-flex min-h-10 items-center text-sm font-medium underline underline-offset-4">{{ __('vani-storefront-extras::storefront.view_collection') }}</a>
+            <a href="{{ $url }}" class="vani-text-link mt-3">{{ __('vani-storefront-extras::storefront.view_collection') }}</a>
             <div class="mt-4">
                 @include('theme::partials.product-grid', [
                     'products' => $products, 'gridClass' => 'grid grid-cols-2 gap-x-2.5 gap-y-6 md:gap-x-6',

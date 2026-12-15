@@ -4,9 +4,9 @@
 @section('title', __('theme::product.product_no_longer_available'))
 
 @section('content')
-    <div class="mb-8 rounded-[var(--radius-theme)] border border-slate-200 p-6 text-center" data-product-gone>
+    <div class="mb-10 rounded-[var(--radius-theme)] border border-border bg-subtle p-8 text-center" data-product-gone>
         <h1 class="vani-page-title">{{ __('theme::product.product_no_longer_available') }}</h1>
-        <p class="mt-2 text-slate-600">{{ __('theme::product.no_longer_sold', ['name' => $name]) }}</p>
+        <p class="mt-2 text-muted">{{ __('theme::product.no_longer_sold', ['name' => $name]) }}</p>
         <x-theme::button :href="$categoryUrl ?? vani_route('storefront.search')" class="mt-4">
             {{ $categoryUrl ? __('theme::product.browse_category') : __('theme::product.browse_all_products') }}
         </x-theme::button>

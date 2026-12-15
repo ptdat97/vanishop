@@ -1,6 +1,6 @@
 {{-- Thanh thông báo nhiều dòng. HTML render sẵn dòng đầu; JS (announcement.js) xoay vòng, nút trước/sau. --}}
 {{-- $product, $scriptSrc: provider dựng sẵn. --}}
-<div class="relative bg-primary px-10 py-2 text-center text-sm text-white [&_a]:underline" data-vani-store-contents-announcement
+<div class="relative bg-primary px-10 py-2 text-center text-[11px] tracking-[0.16em] uppercase text-surface [&_a]:underline [&_a]:decoration-gold [&_a]:underline-offset-4" data-vani-store-contents-announcement
      data-pause="{{ $announcement['pause_ms'] }}" data-fade="{{ $announcement['fade_ms'] }}" @if ($announcement['until']) data-until="{{ $announcement['until'] }}" @endif
      @if ($product !== '') style="{{ $product }}" @endif role="region" aria-label="{{ __('vani-store-contents::storefront.announcements') }}">
     @foreach ($announcement['lines'] as $index => $line)

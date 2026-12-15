@@ -12,7 +12,7 @@
     <section id="category-list" class="mb-14 scroll-mt-24" aria-labelledby="category-list-title">
         <div class="mb-5 flex items-end justify-between gap-4">
             <div>
-                <p class="vani-overline text-accent">{{ __('theme::common.categories') }}</p>
+                <p class="vani-overline text-muted">{{ __('theme::common.categories') }}</p>
                 <h2 id="category-list-title" class="vani-section-title mt-2">{{ __('theme::catalog.shop_by_category') }}</h2>
             </div>
         </div>
@@ -31,7 +31,7 @@
     @if ($suggestedProducts !== [])
         <section aria-labelledby="suggested-products-title" data-suggested-products>
             <div class="mb-5">
-                <p class="vani-overline text-accent">{{ __('theme::catalog.picked_for_you') }}</p>
+                <p class="vani-overline text-muted">{{ __('theme::catalog.picked_for_you') }}</p>
                 <h2 id="suggested-products-title" class="vani-section-title mt-2">{{ __('theme::catalog.recommended_products') }}</h2>
             </div>
             @include('theme::partials.product-grid', ['products' => $suggestedProducts, 'stagger' => true])

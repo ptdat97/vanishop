@@ -11,29 +11,29 @@
             </x-slot:actions>
         </x-theme::page-title>
         @forelse ($addresses as $address)
-            <div class="mb-3 rounded-[var(--radius-theme)] border border-slate-200 p-4 text-sm" data-address="{{ $address['id'] }}">
-                <p class="font-medium">
-                    @if (! empty($address['label']))<span class="mr-1 rounded bg-slate-100 px-2 py-0.5 text-xs">{{ $address['label'] }}</span>@endif
-                    {{ $address['full_name'] ?? '' }} · {{ vani_phone($address['phone'] ?? null) }}@if (! empty($address['is_default'])) <span class="text-xs text-accent">{{ __('theme::account.default') }}</span>@endif
+            <div class="mb-3 rounded-[var(--radius-theme)] border border-border bg-surface p-4 text-sm" data-address="{{ $address['id'] }}">
+                <p class="font-medium tabular-nums text-foreground">
+                    @if (! empty($address['label']))<span class="mr-1.5 rounded-[var(--radius-theme)] border border-border bg-subtle px-2 py-0.5 text-[11px] tracking-[0.08em] uppercase">{{ $address['label'] }}</span>@endif
+                    {{ $address['full_name'] ?? '' }} · {{ vani_phone($address['phone'] ?? null) }}@if (! empty($address['is_default'])) <span class="ms-1 text-[11px] tracking-[0.1em] uppercase text-gold">{{ __('theme::account.default') }}</span>@endif
                 </p>
-                <p class="text-slate-600">{{ $address['street_line'] ?? '' }}, {{ $address['ward_name'] ?? '' }}, {{ $address['province_name'] ?? '' }}</p>
-                <div class="mt-2 flex flex-wrap gap-4">
-                    <a href="{{ vani_route('storefront.account.addresses.edit', $address['id']) }}" class="underline">{{ __('theme::account.edit') }}</a>
+                <p class="mt-1 text-muted">{{ $address['street_line'] ?? '' }}, {{ $address['ward_name'] ?? '' }}, {{ $address['province_name'] ?? '' }}</p>
+                <div class="mt-3 flex flex-wrap gap-4 text-xs tracking-[0.08em] uppercase">
+                    <a href="{{ vani_route('storefront.account.addresses.edit', $address['id']) }}" class="underline decoration-gold underline-offset-4">{{ __('theme::account.edit') }}</a>
                     @if (empty($address['is_default']))
                         <form action="{{ vani_route('storefront.account.addresses.default', $address['id']) }}" method="post">
                             @csrf
-                            <button type="submit" class="underline">{{ __('theme::account.make_default') }}</button>
+                            <button type="submit" class="underline decoration-gold underline-offset-4">{{ __('theme::account.make_default') }}</button>
                         </form>
                     @endif
                     <form action="{{ vani_route('storefront.account.addresses.destroy', $address['id']) }}" method="post" data-confirm="{{ __('theme::account.delete_address') }}">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="text-red-600 underline">{{ __('theme::common.remove') }}</button>
+                        <button type="submit" class="text-danger underline underline-offset-4">{{ __('theme::common.remove') }}</button>
                     </form>
                 </div>
             </div>
         @empty
-            <p class="text-sm text-slate-500">{{ __('theme::account.no_addresses_yet_add_one') }}</p>
+            <p class="text-sm text-muted">{{ __('theme::account.no_addresses_yet_add_one') }}</p>
         @endforelse
         <x-vani::hook-slot name="vani.storefront.account.addresses" :args="[$addresses]" />
     </x-theme::account-layout>

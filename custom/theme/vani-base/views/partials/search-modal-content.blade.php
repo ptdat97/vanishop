@@ -13,8 +13,8 @@
             {{ __('theme::common.search') }}
         </label>
 
-        <div class="flex items-center border-b-2 border-slate-200
-                    transition-colors focus-within:border-slate-900">
+        <div class="flex items-center border-b border-border
+                    transition-colors focus-within:border-primary">
             <input
                 id="vani-search-modal-q"
                 name="q"
@@ -22,14 +22,14 @@
                 value="{{ $shell['search_query'] ?? '' }}"
                 placeholder="{{ __('theme::catalog.search_prompt') }}"
                 class="min-w-0 flex-1 border-0 bg-transparent px-3 py-4
-                       text-base outline-none ring-0 focus:ring-0"
+                       text-base text-foreground outline-none ring-0 focus:ring-0 sm:text-sm"
                 autocomplete="off"
             >
 
             <button type="submit" aria-label="{{ __('theme::common.search') }}"
-                    class="flex size-10 items-center justify-center">
+                    class="flex size-11 items-center justify-center text-foreground transition-colors hover:text-primary">
                 <svg viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="1.8"
+                     stroke="currentColor" stroke-width="1.35"
                      class="size-5">
                     <circle cx="11" cy="11" r="7"/>
                     <path stroke-linecap="round" d="m20 20-4-4"/>
@@ -42,8 +42,8 @@
             data-vani-suggest-box
             hidden
             class="relative mt-3 w-full
-           rounded-[var(--radius-theme)] border border-slate-200
-           bg-white p-2 text-sm"
+           rounded-[var(--radius-theme)] border border-border
+           bg-surface p-2 text-sm shadow-none"
         ></div>
     </form>
 
@@ -57,9 +57,9 @@
             <div class="flex flex-wrap gap-2">
                 @foreach ($popularSearches as $term)
                     <a href="{{ vani_route('storefront.search', ['q' => $term]) }}"
-                       class="rounded-[var(--radius-theme)] border border-slate-200 px-4 py-2
-                              text-sm text-slate-600 transition
-                              hover:border-slate-900 hover:bg-slate-900 hover:text-white">
+                       class="inline-flex min-h-11 items-center rounded-[var(--radius-theme)] border border-border px-4 py-2
+                              text-xs tracking-[0.12em] uppercase text-muted transition-colors
+                              hover:border-primary hover:bg-primary hover:text-surface">
                         {{ $term }}
                     </a>
                 @endforeach

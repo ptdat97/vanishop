@@ -10,7 +10,7 @@
             @csrf
             @method('PUT')
             <x-theme::field :label="__('theme::common.phone_number')">
-                <p class="mt-1 text-slate-600">{{ vani_phone($customer->phone) ?: '—' }}</p>
+                <p class="mt-1 tabular-nums text-muted">{{ vani_phone($customer->phone) ?: '—' }}</p>
             </x-theme::field>
             <x-theme::field for="full_name" :label="__('theme::common.full_name')">
                 <x-theme::input id="full_name" name="full_name" type="text" autocomplete="name" required value="{{ old('full_name', $customer->fullName) }}" />
@@ -19,9 +19,9 @@
                 <x-theme::input id="email" name="email" type="email" autocomplete="email" value="{{ old('email', $customer->email) }}" />
                 @if ($customer->email && ! $customer->emailVerified)
                     {{-- Nút gửi lại thuộc form riêng (không lồng form) — thuộc tính `form`. --}}
-                    <p class="mt-1 text-sm text-amber-700" data-email-unverified>
+                    <p class="mt-1 text-xs text-gold" data-email-unverified>
                         {{ __('theme::account.email_not_verified_yet') }}
-                        <button type="submit" form="resend-email-verification" class="underline">{{ __('theme::account.resend_verification_link') }}</button>
+                        <button type="submit" form="resend-email-verification" class="underline underline-offset-4">{{ __('theme::account.resend_verification_link') }}</button>
                     </p>
                 @endif
             </x-theme::field>
@@ -45,7 +45,7 @@
         @endif
 
         <h2 class="vani-panel-title mb-4 mt-12 border-t border-border pt-6">{{ $customer->hasPassword ? __('theme::account.change_password') : __('theme::account.set_password') }}</h2>
-        <p class="mb-4 text-sm text-slate-500">{{ __('theme::account.set_password_hint') }}</p>
+        <p class="mb-4 text-sm text-muted">{{ __('theme::account.set_password_hint') }}</p>
         <form action="{{ vani_route('storefront.account.password.update') }}" method="post" class="space-y-3">
             @csrf
             @method('PUT')
@@ -75,7 +75,7 @@
         </form>
 
         <h2 class="vani-panel-title mb-4 mt-12 border-t border-border pt-6">{{ __('theme::account.delete_account') }}</h2>
-        <p class="text-sm text-slate-500">{{ __('theme::account.deletion_intro') }} <a href="{{ vani_route('storefront.account.delete') }}" class="text-red-700 underline">{{ __('theme::account.delete_account') }}</a></p>
+        <p class="text-sm text-muted">{{ __('theme::account.deletion_intro') }} <a href="{{ vani_route('storefront.account.delete') }}" class="text-danger underline underline-offset-4">{{ __('theme::account.delete_account') }}</a></p>
         <x-vani::hook-slot name="vani.storefront.account.profile" :args="[$customer]" />
     </x-theme::account-layout>
 @endsection

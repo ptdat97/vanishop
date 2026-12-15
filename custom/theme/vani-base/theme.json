@@ -2,10 +2,13 @@
     "label": "VaniShop Base",
     "parent": null,
     "tokens": {
-        "color-primary": "#1f1f1d",
-        "color-accent": "#5c5c56",
+        "color-primary": "#181816",
+        "color-accent": "#5e5e56",
         "color-surface": "#ffffff",
-        "radius": "2px",
+        "color-background": "#fcfcfb",
+        "color-subtle": "#f4f3ef",
+        "color-border": "#e5e3dc",
+        "radius": "0px",
         "font-sans": "'Anivele', ui-sans-serif, system-ui, sans-serif"
     },
     "menus": {

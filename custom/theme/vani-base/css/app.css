@@ -70,8 +70,8 @@
     --color-slate-100: var(--color-subtle);
     --color-slate-200: var(--color-border);
     --color-slate-300: var(--color-gray-300);
-    --color-slate-400: var(--color-gray-600);
-    --color-slate-500: var(--color-gray-600);
+    --color-slate-400: var(--color-muted);
+    --color-slate-500: var(--color-muted);
     --color-slate-600: var(--color-gray-600);
     --color-slate-700: var(--color-gray-700);
     --color-slate-900: var(--color-foreground);
@@ -86,9 +86,9 @@
     /* Sharp Editorial Radius */
     --radius-theme: var(--vani-radius, 0px);
     --radius-sm: 0px;
-    --radius-md: 2px;
-    --radius-lg: 2px;
-    --radius-xl: 4px;
+    --radius-md: 0px;
+    --radius-lg: 0px;
+    --radius-xl: 0px;
     --radius-full: 9999px;
 
     /* Motion */
@@ -361,7 +361,7 @@ html:has(.vani-modal[open]) {
 
 @media (max-width: 767px) {
     [data-vani-account-menu-root] [data-vani-account-menu-panel] {
-        @apply absolute z-50 max-h-[70vh] min-w-56 overflow-y-auto rounded-[var(--radius-theme)] border border-border bg-surface p-3 shadow-sm;
+        @apply absolute z-50 max-h-[70vh] min-w-56 overflow-y-auto rounded-[var(--radius-theme)] border border-border bg-surface p-3 shadow-none;
     }
 }
 
@@ -580,7 +580,7 @@ html:has(.vani-modal[open]) {
     margin: 0 auto 0.875rem;
     padding: 0.5rem;
     border: 1px solid currentColor;
-    border-radius: 50%;
+    border-radius: var(--radius-theme);
 }
 
 .vani-toast[data-vani-toast='error'] .vani-toast-icon {
@@ -732,7 +732,7 @@ html:has(.vani-modal[open]) {
 .vani-prose code {
     background: var(--color-subtle);
     border: 1px solid var(--color-border);
-    border-radius: 2px;
+    border-radius: var(--radius-theme);
     padding: 0.1em 0.35em;
     font-size: 0.875em;
 }
@@ -777,32 +777,33 @@ html:has(.vani-modal[open]) {
 .vani-checkout-heading,
 .vani-slide-title,
 :where(#main-content h1, #main-content h2, body > footer h2):not(:where(summary *, .vani-auth *, .vani-prose *, .vani-product-card *, [data-vani-bundle] *)) {
-    @apply leading-normal tracking-heading uppercase wrap-anywhere;
+    @apply leading-normal tracking-[0.16em] uppercase wrap-anywhere;
 }
 
 .vani-panel-title,
 .vani-checkout-heading {
-    @apply text-[0.8125rem] font-medium md:text-sm;
+    @apply text-[11px] font-medium tracking-[0.16em] md:text-xs;
 }
 
 .vani-section-title,
 :where(#main-content h2, body > footer h2):not(:where(summary *, .vani-auth *, .vani-prose *, .vani-product-card *, [data-vani-bundle] *)) {
-    @apply text-sm font-medium md:text-base;
+    @apply text-xs font-medium tracking-[0.16em] md:text-[13px];
 }
 
 .vani-page-title,
 .vani-product-title,
 :where(#main-content h1):not(:where(.vani-auth *, .vani-prose *)) {
     font-family: var(--font-serif);
-    @apply font-normal normal-case tracking-[0.02em];
-    font-size: clamp(1.375rem, 2.4vw, 2rem);
+    @apply font-normal normal-case tracking-[0.015em];
+    font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+    line-height: 1.2;
 }
 
 .vani-editorial-title,
 .vani-slide-title {
     font-family: var(--font-serif);
     @apply font-normal normal-case tracking-[0.01em];
-    font-size: clamp(1.625rem, 3.5vw, 2.875rem);
+    font-size: clamp(1.75rem, 3.6vw, 3rem);
     line-height: 1.15;
 }
 
@@ -831,10 +832,16 @@ html:has(.vani-modal[open]) {
 
 .vani-site-header {
     color: var(--color-foreground);
+    box-shadow: none;
+}
+
+.vani-site-header svg.lucide,
+.vani-checkout-header svg.lucide {
+    stroke-width: 1.35;
 }
 
 [data-vani-announcement] {
-    @apply text-[11px] tracking-[0.14em] uppercase;
+    @apply text-[11px] tracking-[0.16em] uppercase;
 }
 
 /* =========================================================
@@ -1009,7 +1016,7 @@ html:has(.vani-modal[open]) {
    ========================================================= */
 @layer components {
     .vani-header-action {
-        @apply inline-flex min-h-11 items-center justify-center rounded-[var(--radius-theme)] px-2 text-foreground transition-colors hover:bg-subtle;
+        @apply inline-flex min-h-11 items-center justify-center rounded-[var(--radius-theme)] px-2 text-foreground shadow-none transition-colors hover:bg-subtle;
     }
 
     .js .vani-header-action {
@@ -1017,7 +1024,7 @@ html:has(.vani-modal[open]) {
     }
 
     .vani-text-link {
-        @apply inline-flex min-h-11 items-center text-sm underline decoration-gold underline-offset-4 transition-colors hover:decoration-primary;
+        @apply inline-flex min-h-11 items-center text-xs tracking-[0.08em] underline decoration-gold underline-offset-4 transition-colors hover:decoration-primary;
     }
 
     .vani-bottom-nav-tab {
@@ -1025,25 +1032,25 @@ html:has(.vani-modal[open]) {
     }
 
     .vani-bottom-nav-item {
-        @apply flex h-full flex-col items-center justify-center gap-1 text-[11px] leading-none text-gray-600 [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary aria-[current=page]:text-primary aria-[current=page]:font-medium;
+        @apply flex h-full flex-col items-center justify-center gap-1 text-[10px] tracking-[0.08em] uppercase leading-none text-muted [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary aria-[current=page]:text-primary aria-[current=page]:font-medium;
     }
 
     .vani-bottom-nav-icon {
-        @apply relative block size-[22px];
+        @apply relative block size-[20px];
     }
 
     .vani-bottom-nav-icon > i,
     .vani-bottom-nav-icon > svg {
-        @apply block size-[22px] stroke-[1.5];
+        @apply block size-[20px] stroke-[1.35];
     }
 
     .vani-badge,
     .vani-bottom-nav-badge {
-        @apply rounded-full text-center text-surface tabular-nums;
+        @apply rounded-[var(--radius-theme)] text-center text-surface tabular-nums;
     }
 
     .vani-badge {
-        @apply min-w-5 bg-primary px-1.5 text-xs leading-5;
+        @apply min-w-5 bg-primary px-1.5 text-[11px] leading-5;
     }
 
     .vani-bottom-nav-badge {
@@ -1057,27 +1064,27 @@ html:has(.vani-modal[open]) {
     .vani-overline,
     .vani-field-label,
     .vani-field-label-checkout {
-        @apply text-xs leading-normal font-normal;
+        @apply text-[11px] leading-normal font-normal tracking-[0.14em] uppercase;
     }
 
     .vani-overline {
-        @apply uppercase tracking-editorial text-muted;
+        @apply text-muted;
     }
 
     .vani-auth {
-        @apply mx-auto max-w-sm py-6 sm:py-12;
+        @apply mx-auto max-w-sm py-8 sm:py-14;
     }
 
     .vani-auth form > label {
-        @apply text-xs text-slate-600;
+        @apply text-[11px] tracking-[0.14em] uppercase text-muted;
     }
 
     .vani-auth form > input:not([type='hidden']) {
-        @apply min-h-11 text-base;
+        @apply min-h-11 text-base sm:text-sm;
     }
 
     .vani-auth form > button[type='submit'] {
-        @apply min-h-11 text-sm font-medium tracking-[0.08em] uppercase;
+        @apply min-h-11 text-xs font-medium tracking-[0.16em] uppercase;
     }
 
     /* Checkout một trang */
@@ -1089,20 +1096,36 @@ html:has(.vani-modal[open]) {
         @apply mb-4 text-primary;
     }
 
+    .vani-checkout-aside:not([open]) .vani-checkout-toggle [data-hide],
+    .vani-checkout-aside[open] .vani-checkout-toggle [data-show] {
+        display: none;
+    }
+
+    @media (min-width: 1024px) {
+        .vani-checkout-toggle {
+            display: none;
+        }
+
+        .vani-checkout-aside::details-content {
+            content-visibility: visible;
+            display: block;
+        }
+    }
+
     .vani-checkout-input {
-        @apply min-h-11 w-full scroll-mt-28 rounded-[var(--radius-theme)] border border-border bg-surface px-3.5 py-2.5 text-base transition-colors placeholder:text-slate-400;
+        @apply min-h-11 w-full scroll-mt-28 rounded-[var(--radius-theme)] border border-border bg-surface px-3.5 py-2.5 text-base text-foreground shadow-none transition-colors placeholder:text-muted sm:text-sm;
     }
 
     .vani-checkout-input:focus {
-        @apply border-primary outline-none ring-1 ring-primary;
+        @apply border-primary outline-none ring-0;
     }
 
     .vani-checkout-choices {
-        @apply overflow-hidden rounded-[var(--radius-theme)] border border-border bg-surface;
+        @apply overflow-hidden rounded-[var(--radius-theme)] border border-border bg-surface shadow-none;
     }
 
     .vani-checkout-choice {
-        @apply flex min-h-14 cursor-pointer items-center gap-3 px-4 py-3 text-sm transition-colors hover:bg-gray-50;
+        @apply flex min-h-14 cursor-pointer items-center gap-3 px-4 py-3 text-sm transition-colors hover:bg-subtle;
     }
 
     .vani-checkout-choices > .vani-checkout-choice + .vani-checkout-choice {
@@ -1110,7 +1133,7 @@ html:has(.vani-modal[open]) {
     }
 
     .vani-checkout-choice:has(input:checked) {
-        @apply relative z-[1] bg-subtle outline outline-1 -outline-offset-1 outline-primary;
+        @apply relative z-[1] bg-subtle outline-1 -outline-offset-1 outline-primary;
     }
 
     .vani-checkout-choice input {
@@ -1123,7 +1146,8 @@ html:has(.vani-modal[open]) {
     .vani-button-secondary,
     .vani-button-danger,
     .vani-button-primary {
-        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-theme)] text-center text-sm leading-snug font-medium tracking-[0.06em] transition-colors;
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-theme)] text-center text-xs leading-snug font-medium tracking-[0.16em] uppercase shadow-none transition-colors duration-300;
+        transition-timing-function: var(--ease-luxury);
     }
 
     .vani-button,
@@ -1132,46 +1156,46 @@ html:has(.vani-modal[open]) {
     }
 
     .vani-button {
-        @apply px-4 py-2;
+        @apply px-5 py-2.5;
     }
 
     .vani-button-primary {
-        @apply min-h-12 px-6 py-3 uppercase;
+        @apply min-h-12 px-6 py-3;
     }
 
     .vani-button-danger {
-        @apply bg-danger px-4 py-2 text-surface;
+        @apply bg-danger px-5 py-2.5 text-surface;
     }
 
     .vani-button-outline {
-        @apply border border-border bg-surface px-3.5 text-foreground hover:border-primary hover:bg-subtle;
+        @apply border border-border bg-surface px-4 text-foreground hover:border-primary hover:bg-subtle;
     }
 
     .vani-button-secondary {
-        @apply border border-primary bg-transparent px-3.5 text-primary hover:bg-primary hover:text-surface;
+        @apply border border-primary bg-transparent px-4 text-primary hover:bg-primary hover:text-surface;
     }
 
     /* Cỡ nút đặt sau biến thể để ưu tiên chiều cao và padding */
     .vani-button-sm {
-        @apply min-h-9 px-3 py-1.5 text-xs;
+        @apply min-h-9 px-3.5 py-1.5 text-[11px] tracking-[0.14em];
     }
 
     .vani-button-lg {
-        @apply min-h-12 px-5 sm:px-8;
+        @apply min-h-12 px-6 sm:px-8;
     }
 
     /* Ô nhập form chung */
     .vani-input {
-        @apply min-h-11 w-full rounded-[var(--radius-theme)] border border-border bg-surface px-3.5 py-2 text-base transition-colors focus:border-primary focus:outline-none;
+        @apply min-h-11 w-full rounded-[var(--radius-theme)] border border-border bg-surface px-3.5 py-2 text-base text-foreground shadow-none transition-colors focus:border-primary focus:outline-none sm:text-sm;
     }
 
     /* Bộ chọn số lượng */
     .vani-quantity {
-        @apply flex w-fit items-stretch rounded-[var(--radius-theme)] border border-border bg-surface;
+        @apply flex w-fit items-stretch rounded-[var(--radius-theme)] border border-border bg-surface shadow-none;
     }
 
     .vani-quantity-button {
-        @apply size-11 shrink-0 text-slate-700 transition-colors hover:bg-subtle hover:text-primary;
+        @apply size-11 shrink-0 text-foreground transition-colors hover:bg-subtle hover:text-primary;
     }
 
     .vani-quantity-button:is(:disabled, [aria-disabled='true']) {
@@ -1179,12 +1203,12 @@ html:has(.vani-modal[open]) {
     }
 
     .vani-quantity-input {
-        @apply min-h-11 w-11 border-0 bg-transparent text-center text-base tabular-nums [appearance:textfield] focus-visible:outline-1 focus-visible:-outline-offset-1 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none;
+        @apply min-h-11 w-11 border-0 bg-transparent text-center text-sm tabular-nums [appearance:textfield] focus-visible:outline-1 focus-visible:-outline-offset-1 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none;
     }
 
     /* Khung thông báo */
     .vani-alert {
-        @apply rounded-[var(--radius-theme)] border px-4 py-3 text-sm leading-relaxed;
+        @apply rounded-[var(--radius-theme)] border px-4 py-3 text-sm leading-relaxed shadow-none;
     }
 
     .vani-alert-success {
@@ -1205,24 +1229,24 @@ html:has(.vani-modal[open]) {
 
     /* Trạng thái trống */
     .vani-empty-state {
-        @apply rounded-[var(--radius-theme)] border border-border bg-subtle px-5 py-14 text-center text-sm text-slate-600 md:py-20;
+        @apply rounded-[var(--radius-theme)] border border-border bg-subtle px-5 py-14 text-center text-sm text-muted md:py-20;
     }
 
     .vani-page-subtitle {
-        @apply mt-3 max-w-prose text-sm leading-relaxed text-slate-600;
+        @apply mt-3 max-w-prose text-sm leading-relaxed text-muted;
     }
 
     .vani-field-label,
     .vani-field-label-checkout {
-        @apply mb-1 block text-slate-600;
+        @apply mb-1.5 block text-muted;
     }
 
     .vani-field-hint {
-        @apply mt-1 text-xs text-slate-500;
+        @apply mt-1.5 text-xs text-muted;
     }
 
     .vani-field-error {
-        @apply mt-1 text-sm text-danger;
+        @apply mt-1.5 text-xs text-danger;
     }
 
     :is(.vani-input, .vani-checkout-input)[aria-invalid='true'] {

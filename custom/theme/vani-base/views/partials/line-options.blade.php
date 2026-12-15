@@ -2,7 +2,7 @@
 @foreach ($options ?? [] as $plugin => $values)
     @foreach ($values as $field => $value)
         @if ($value !== null && $value !== '')
-            <span class="block text-xs text-slate-500" data-line-option="{{ $plugin }}.{{ $field }}">{{ $value }}</span>
+            <span class="block text-xs text-muted" data-line-option="{{ $plugin }}.{{ $field }}">{{ $value }}</span>
         @endif
     @endforeach
 @endforeach

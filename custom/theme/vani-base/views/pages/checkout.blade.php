@@ -41,7 +41,7 @@
                 <h1 class="sr-only">{{ __('theme::checkout.checkout') }}</h1>
 
                 @if ($form['errors'] !== [])
-                    <x-theme::alert type="error" id="checkout-errors" role="alert" tabindex="-1" class="outline-none focus-visible:ring-1 focus-visible:ring-red-600" data-checkout-errors>
+                    <x-theme::alert type="error" id="checkout-errors" role="alert" tabindex="-1" class="outline-none focus-visible:ring-1 focus-visible:ring-danger" data-checkout-errors>
                         <p class="text-sm font-medium">{{ __('theme::checkout.order_was_not_placed') }}</p>
                         <ul class="mt-2 list-disc space-y-1 pl-5">
                             @foreach ($form['errors'] as $error)
@@ -78,8 +78,8 @@
                             <x-theme::input :id="$key" :name="$name" :type="$type" :autocomplete="$autocomplete" :inputmode="$inputmode" :value="$values[$key] ?? ''" />
                         </x-theme::field>
                     @endforeach
-                    <label class="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-slate-600 sm:col-span-2" data-checkout-marketing>
-                        <input type="checkbox" name="marketing_email" value="1" @checked(! empty($values['marketing_email'])) class="mt-1 size-4 shrink-0 rounded-none accent-slate-900">
+                    <label class="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-muted sm:col-span-2" data-checkout-marketing>
+                        <input type="checkbox" name="marketing_email" value="1" @checked(! empty($values['marketing_email'])) class="mt-1 size-4 shrink-0 rounded-none accent-primary">
                         <span>{{ __('theme::checkout.marketing_email') }}</span>
                     </label>
                 </fieldset>
@@ -140,7 +140,7 @@
                 {{-- Desktop: quay lại giỏ + đặt hàng (điện thoại dùng thanh đáy) --}}
                 <div class="hidden flex-col-reverse items-center gap-5 border-t border-border pt-8 lg:flex lg:flex-row lg:justify-between">
                     <a href="{{ vani_route('storefront.cart') }}" class="vani-text-link inline-flex items-center gap-1.5 text-xs no-underline hover:underline">
-                        <i data-lucide="chevron-left" class="size-4" aria-hidden="true"></i>{{ __('theme::checkout.return_to_cart') }}
+                        <i data-lucide="chevron-left" class="size-4 stroke-[1.35]" aria-hidden="true"></i>{{ __('theme::checkout.return_to_cart') }}
                     </a>
                     <x-theme::button type="submit" variant="primary" size="lg" class="min-w-56" data-checkout-submit>{{ __('theme::checkout.place_order') }}</x-theme::button>
                 </div>

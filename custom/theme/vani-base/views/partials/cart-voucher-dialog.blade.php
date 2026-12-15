@@ -9,26 +9,26 @@
             @csrf
             <label for="voucher-code-{{ $context }}" class="sr-only">{{ __('theme::common.discount_code') }}</label>
             <input id="voucher-code-{{ $context }}" name="code" autocomplete="off" placeholder="{{ __('theme::cart.voucher_placeholder') }}" required maxlength="64"
-                   class="min-w-0 flex-1 rounded-md border border-slate-300 px-3 py-2">
+                   class="vani-input min-w-0 flex-1">
             <x-theme::button type="submit">{{ __('theme::common.apply') }}</x-theme::button>
         </form>
     @else
-        <p class="text-slate-500" data-voucher-full>{{ __('theme::cart.voucher_full') }}</p>
+        <p class="text-muted" data-voucher-full>{{ __('theme::cart.voucher_full') }}</p>
     @endif
-    <p role="alert" class="text-red-600" data-cart-voucher-error @unless ($errors->has('code')) hidden @endunless>{{ $errors->first('code') }}</p>
+    <p role="alert" class="text-xs text-danger" data-cart-voucher-error @unless ($errors->has('code')) hidden @endunless>{{ $errors->first('code') }}</p>
 
     @if (($voucher['codes'] ?? []) !== [])
         <section class="space-y-2">
             <h3 class="vani-panel-title">{{ __('theme::cart.voucher_applied') }}</h3>
             @foreach ($voucher['codes'] as $attached)
-                <div class="flex items-center justify-between gap-2 rounded-md border border-dashed border-emerald-500 bg-emerald-50/50 px-3 py-2" data-cart-voucher-code="{{ $attached['code'] }}">
+                <div class="flex items-center justify-between gap-2 rounded-[var(--radius-theme)] border border-olive/50 bg-olive/5 px-3 py-2" data-cart-voucher-code="{{ $attached['code'] }}">
                     <span><span class="font-mono font-medium">{{ $attached['code'] }}</span>
-                        @if ($attached['discount']['amount'] > 0)<span class="text-emerald-700">−{{ $attached['discount']['formatted'] }}</span>@endif
+                        @if ($attached['discount']['amount'] > 0)<span class="tabular-nums text-olive">−{{ $attached['discount']['formatted'] }}</span>@endif
                     </span>
                     <form action="{{ vani_route('storefront.cart.voucher') }}" method="post" data-cart-voucher-form>
                         @csrf
                         <input type="hidden" name="remove" value="{{ $attached['code'] }}">
-                        <button type="submit" class="text-slate-500 underline">{{ __('theme::cart.remove_code') }}</button>
+                        <button type="submit" class="vani-text-link min-h-9 text-xs text-muted">{{ __('theme::cart.remove_code') }}</button>
                     </form>
                 </div>
             @endforeach

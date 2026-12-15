@@ -15,7 +15,7 @@
     ['key' => 'account', 'label' => __('theme::common.account'), 'icon' => 'user-round', 'url' => $shell['account']['url'], 'attributes' => ['data-vani-account' => true]],
 ])
 @php($cartCount = $customerState['cart']['count'] ?? 0)
-<nav aria-label="{{ __('theme::catalog.navigation_bar') }}" class="vani-bottom-nav border-t border-gray-100 bg-white pb-[env(safe-area-inset-bottom)] md:hidden" data-vani-bottom-nav>
+<nav aria-label="{{ __('theme::catalog.navigation_bar') }}" class="vani-bottom-nav border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden" data-vani-bottom-nav>
     <ul class="flex h-[54px]">
         @foreach ($tabs as $tab)
             @if ($tab['key'] === 'account')

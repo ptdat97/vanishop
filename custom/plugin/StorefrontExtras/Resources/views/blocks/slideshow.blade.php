@@ -16,10 +16,10 @@
                         'class' => 'aspect-4/5 h-auto w-full object-cover md:aspect-video',
                     ])
                     @if ($slide['title'] !== '' || $slide['text'] !== '')
-                        <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-6 text-white">
-                            @if ($slide['title'] !== '')<h2 class="vani-slide-title text-2xl font-medium">{{ $slide['title'] }}</h2>@endif
-                            @if ($slide['text'] !== '')<p>{{ $slide['text'] }}</p>@endif
-                            @if ($slide['link'] !== '' && $slide['label'] !== '')<a href="{{ $slide['link'] }}" class="mt-3 inline-block rounded-[var(--radius-theme)] bg-white px-4 py-2 text-sm font-medium text-slate-900">{{ $slide['label'] }}</a>@endif
+                        <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-primary/65 to-transparent p-6 text-surface">
+                            @if ($slide['title'] !== '')<h2 class="vani-slide-title">{{ $slide['title'] }}</h2>@endif
+                            @if ($slide['text'] !== '')<p class="mt-2 text-sm">{{ $slide['text'] }}</p>@endif
+                            @if ($slide['link'] !== '' && $slide['label'] !== '')<a href="{{ $slide['link'] }}" class="mt-4 inline-flex min-h-11 items-center rounded-[var(--radius-theme)] bg-surface px-5 py-2.5 text-xs font-medium tracking-[0.14em] uppercase text-primary">{{ $slide['label'] }}</a>@endif
                         </figcaption>
                     @elseif ($slide['link'] !== '')
                         <a href="{{ $slide['link'] }}" class="absolute inset-0"><span class="sr-only">{{ __('vani-storefront-extras::storefront.view') }}</span></a>

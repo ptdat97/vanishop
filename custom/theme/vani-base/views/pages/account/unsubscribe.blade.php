@@ -8,9 +8,9 @@
     <section class="mx-auto max-w-md py-10 text-center" data-unsubscribe>
         <h1 class="vani-page-title mb-4">{{ __('theme::account.unsubscribe_title') }}</h1>
         @if ($done)
-            <p class="text-sm text-slate-600" role="status">{{ __('theme::account.unsubscribe_done') }}</p>
+            <p class="text-sm text-muted" role="status">{{ __('theme::account.unsubscribe_done') }}</p>
         @else
-            <p class="mb-6 text-sm text-slate-600">{{ __('theme::account.unsubscribe_intro') }}</p>
+            <p class="mb-6 text-sm text-muted">{{ __('theme::account.unsubscribe_intro') }}</p>
             <form action="{{ $action }}" method="post">
                 @csrf
                 <x-theme::button type="submit">{{ __('theme::account.unsubscribe_confirm') }}</x-theme::button>

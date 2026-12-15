@@ -3,19 +3,19 @@
 @section('title', __('vani-lookbook::storefront.lookbook'))
 
 @section('content')
-    <h1 class="mb-6 text-3xl font-semibold">{{ __('vani-lookbook::storefront.lookbook') }}</h1>
+    <h1 class="vani-page-title mb-8">{{ __('vani-lookbook::storefront.lookbook') }}</h1>
     @if ($lookbooks === [])
-        <p class="text-sm text-slate-500">{{ __('vani-lookbook::storefront.no_lookbooks_yet') }}</p>
+        <p class="text-sm text-muted">{{ __('vani-lookbook::storefront.no_lookbooks_yet') }}</p>
     @else
-        <div class="grid grid-cols-2 gap-6 md:grid-cols-3">
+        <div class="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 md:gap-y-12">
             @foreach ($lookbooks as $lookbook)
                 @include('vani-lookbook::_card', ['lookbook' => $lookbook])
             @endforeach
         </div>
         @if ($paginator->hasPages())
-            <nav aria-label="{{ __('vani-lookbook::storefront.pagination') }}" class="mt-8 flex justify-between text-sm">
-                @if ($paginator->previousPageUrl())<a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="underline">{{ __('vani-lookbook::storefront.previous') }}</a>@else<span></span>@endif
-                @if ($paginator->nextPageUrl())<a href="{{ $paginator->nextPageUrl() }}" rel="next" class="underline">{{ __('vani-lookbook::storefront.next') }}</a>@endif
+            <nav aria-label="{{ __('vani-lookbook::storefront.pagination') }}" class="mt-10 flex justify-between text-xs tracking-[0.12em] uppercase">
+                @if ($paginator->previousPageUrl())<a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="vani-text-link">{{ __('vani-lookbook::storefront.previous') }}</a>@else<span></span>@endif
+                @if ($paginator->nextPageUrl())<a href="{{ $paginator->nextPageUrl() }}" rel="next" class="vani-text-link">{{ __('vani-lookbook::storefront.next') }}</a>@endif
             </nav>
         @endif
     @endif

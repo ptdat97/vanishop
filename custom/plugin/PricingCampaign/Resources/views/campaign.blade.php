@@ -9,17 +9,17 @@
             'layout' => [1152, 1, 1], 'class' => 'aspect-4/5 h-auto w-full rounded-[var(--radius-theme)] object-cover md:aspect-video',
         ])
     @endif
-    <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 class="text-2xl font-medium tracking-tight" @if ($campaign['accent_color']) style="color: {{ $campaign['accent_color'] }}" @endif>{{ $title ?? $campaign['label'] }}</h2>
+    <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-3">
+        <h2 class="vani-section-title" @if ($campaign['accent_color']) style="color: {{ $campaign['accent_color'] }}" @endif>{{ $title ?? $campaign['label'] }}</h2>
         @if ($campaign['show_countdown'])
-            <p class="text-sm">
+            <p class="text-xs tabular-nums text-muted">
                 {{ $campaign['running'] ? __('vani-pricing-campaign::texts.storefront.ends_in') : __('vani-pricing-campaign::texts.storefront.starts_in') }}
                 @include('vani-pricing-campaign::countdown', ['at' => $campaign['running'] ? $campaign['ends_at'] : $campaign['starts_at']])
             </p>
         @endif
     </div>
     @if ($campaign['content_html'] !== null)
-        <div class="prose prose-sm max-w-none text-slate-600">{!! $campaign['content_html'] !!}</div>
+        <div class="vani-prose max-w-none text-muted">{!! $campaign['content_html'] !!}</div>
     @endif
     @if ($campaign['products'] !== [])
         @include('theme::partials.product-grid', ['products' => $campaign['products']])

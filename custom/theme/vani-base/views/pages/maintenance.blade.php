@@ -10,11 +10,11 @@
     <style>:root{@foreach ($themeTokens ?? [] as $token => $value)--vani-{!! $token !!}:{!! $value !!};@endforeach}</style>
     @vite(['custom/theme/vani-base/css/app.css'])
 </head>
-<body class="flex min-h-screen items-center justify-center bg-surface px-4 font-sans text-slate-900 antialiased">
+<body class="flex min-h-screen items-center justify-center bg-background px-4 font-sans text-foreground antialiased">
     <main class="max-w-lg text-center">
-        <p class="text-xl font-semibold text-primary">{{ config('app.name') }}</p>
+        <p class="font-serif text-2xl font-normal tracking-[0.04em] text-primary">{{ config('app.name') }}</p>
         <h1 class="vani-page-title mt-6">{{ __('storefront::messages.maintenance_title') }}</h1>
-        <p class="mt-3 whitespace-pre-line text-slate-600">{{ $message }}</p>
+        <p class="mt-3 whitespace-pre-line text-muted">{{ $message }}</p>
     </main>
 </body>
 </html>

@@ -11,7 +11,7 @@
             <x-theme::button type="submit" name="action" value="quote" formnovalidate>{{ __('theme::common.apply') }}</x-theme::button>
         </div>
     @else
-        <p class="text-slate-500" data-voucher-full>{{ __('theme::cart.voucher_full') }}</p>
+        <p class="text-muted" data-voucher-full>{{ __('theme::cart.voucher_full') }}</p>
     @endif
     <x-theme::error name="voucher_code" data-voucher-error />
 
@@ -19,12 +19,12 @@
         <section class="space-y-2">
             <h3 class="vani-panel-title">{{ __('theme::cart.voucher_applied') }}</h3>
             @foreach ($vouchers['codes'] as $attached)
-                <div class="flex items-center justify-between gap-2 rounded-md border border-dashed px-3 py-2 {{ $attached['message'] ? 'border-red-400' : 'border-emerald-500 bg-emerald-50/50' }}" data-checkout-voucher="{{ $attached['code'] }}">
+                <div class="flex items-center justify-between gap-2 rounded-[var(--radius-theme)] border px-3 py-2 {{ $attached['message'] ? 'border-danger/60' : 'border-olive/50 bg-olive/5' }}" data-checkout-voucher="{{ $attached['code'] }}">
                     <span><span class="font-mono font-medium">{{ $attached['code'] }}</span>
-                        @if ($attached['discount']['amount'] > 0)<span class="text-emerald-700">−{{ $attached['discount']['formatted'] }}</span>@endif
-                        @if ($attached['message'])<span class="block text-red-600">{{ $attached['message'] }}</span>@endif
+                        @if ($attached['discount']['amount'] > 0)<span class="tabular-nums text-olive">−{{ $attached['discount']['formatted'] }}</span>@endif
+                        @if ($attached['message'])<span class="block text-xs text-danger">{{ $attached['message'] }}</span>@endif
                     </span>
-                    <button type="submit" name="voucher_remove" value="{{ $attached['code'] }}" formnovalidate class="shrink-0 text-slate-500 underline">{{ __('theme::cart.remove_code') }}</button>
+                    <button type="submit" name="voucher_remove" value="{{ $attached['code'] }}" formnovalidate class="vani-text-link min-h-9 shrink-0 text-xs text-muted">{{ __('theme::cart.remove_code') }}</button>
                 </div>
             @endforeach
         </section>

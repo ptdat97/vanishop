@@ -39,21 +39,21 @@
     @stack('head')
     <x-vani::hook-slot name="vani.storefront.layout.head" :wrap="false" />
 </head>
-<body @class(['min-h-screen bg-surface font-sans text-slate-900 antialiased', 'vani-has-bottom-nav' => ! $checkoutChrome])>
-    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded focus:bg-white focus:px-4 focus:py-2">{{ __('theme::layout.skip_to_content') }}</a>
+<body @class(['min-h-screen bg-background font-sans text-foreground antialiased', 'vani-has-bottom-nav' => ! $checkoutChrome])>
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-[var(--radius-theme)] focus:border focus:border-border focus:bg-surface focus:px-4 focus:py-2">{{ __('theme::layout.skip_to_content') }}</a>
     <x-vani::hook-slot name="vani.storefront.layout.body_start" />
     <x-vani::hook-slot name="vani.storefront.layout.header.before" />
     @if ($checkoutChrome)
-    <header class="vani-checkout-header border-b border-border bg-surface">
+    <header class="vani-checkout-header border-b border-border bg-background">
         <div class="container flex items-center justify-between gap-4 py-4">
-            <a href="{{ vani_route('storefront.home') }}" class="min-w-0 wrap-anywhere text-lg font-semibold tracking-tight text-primary sm:text-xl">{{ config('app.name') }}</a>
+            <a href="{{ vani_route('storefront.home') }}" class="min-w-0 wrap-anywhere font-serif text-xl font-normal tracking-[0.04em] text-primary sm:text-2xl">{{ config('app.name') }}</a>
             <a href="{{ vani_route('storefront.cart') }}" class="vani-header-action text-primary" aria-label="{{ __('theme::checkout.return_to_cart') }}" title="{{ __('theme::checkout.return_to_cart') }}">
-                <i data-lucide="shopping-bag" class="size-5" aria-hidden="true"></i>
+                <i data-lucide="shopping-bag" class="size-5 stroke-[1.35]" aria-hidden="true"></i>
             </a>
         </div>
     </header>
     @else
-    <header class="vani-site-header sticky top-0 z-50 border-b border-border bg-surface">
+    <header class="vani-site-header sticky top-0 z-50 border-b border-border bg-background">
         {{-- Hai bản theo màn hình: desktop giữ bố cục đầy đủ, mobile gọn (menu · logo · giỏ). Slot header chỉ render ở bản desktop. --}}
         @include('theme::partials.header.desktop')
         @include('theme::partials.header.mobile')
@@ -78,11 +78,11 @@
 
     @if ($checkoutChrome)
     <footer class="border-t border-border">
-        <p class="container py-4 text-xs text-slate-500">{{ $shell['copyright'] }}</p>
+        <p class="container py-4 text-xs text-muted">{{ $shell['copyright'] }}</p>
     </footer>
     @else
-    <footer class="mt-14 border-t border-border bg-subtle md:mt-24">
-        <div class="container grid gap-x-8 gap-y-8 py-9 text-sm text-slate-500 sm:grid-cols-2 lg:grid-cols-4 lg:py-14">
+    <footer class="mt-16 border-t border-border bg-subtle md:mt-24">
+        <div class="container grid gap-x-8 gap-y-8 py-10 text-sm text-muted sm:grid-cols-2 lg:grid-cols-4 lg:py-16">
             @forelse ($shell['menus']['footer'] as $location => $items)
                 <nav class="space-y-1" aria-label="{{ $location }}" data-menu="{{ $location }}">
                     @include('theme::partials.menu-list', ['items' => $items])

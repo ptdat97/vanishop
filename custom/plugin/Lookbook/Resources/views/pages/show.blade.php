@@ -12,7 +12,7 @@
 
 @section('content')
     @include('theme::partials.breadcrumb', ['crumbs' => $crumbs])
-    <h1 class="mb-4 text-3xl font-semibold">{{ $lookbook['name'] }}</h1>
+    <h1 class="vani-page-title mb-4">{{ $lookbook['name'] }}</h1>
     @if ($lookbook['description_html'])
         {{-- Markdown đã bỏ HTML thô và link không an toàn. --}}
         <div class="vani-prose mb-8 max-w-3xl">{!! $lookbook['description_html'] !!}</div>
@@ -41,7 +41,7 @@
                     @if ($image['products'] !== [])
                         <div class="absolute inset-x-2 bottom-2 flex flex-wrap gap-1" data-lookbook-product-markers>
                             @foreach ($image['products'] as $product)
-                                <a href="{{ $product['url'] }}" aria-label="{{ __('vani-lookbook::storefront.view_product', ['name' => $product['name']]) }}" class="grid size-9 place-items-center rounded-full bg-white text-sm font-medium text-slate-900 shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{{ $loop->iteration }}</a>
+                                <a href="{{ $product['url'] }}" aria-label="{{ __('vani-lookbook::storefront.view_product', ['name' => $product['name']]) }}" class="grid size-9 place-items-center rounded-[var(--radius-theme)] border border-border bg-surface text-xs font-medium tabular-nums text-primary shadow-none transition-colors hover:border-primary hover:bg-primary hover:text-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{{ $loop->iteration }}</a>
                             @endforeach
                         </div>
                     @endif
@@ -60,6 +60,6 @@
     </div>
 
     @if ($lookbook['category'])
-        <p class="mt-8"><a href="{{ $lookbook['category']['url'] }}" class="rounded-[var(--radius-theme)] bg-primary px-6 py-3 font-medium text-white" data-lookbook-category>{{ __('vani-lookbook::storefront.shop_look', ['name' => $lookbook['category']['name']]) }}</a></p>
+        <p class="mt-10"><a href="{{ $lookbook['category']['url'] }}" class="vani-button-primary" data-lookbook-category>{{ __('vani-lookbook::storefront.shop_look', ['name' => $lookbook['category']['name']]) }}</a></p>
     @endif
 @endsection

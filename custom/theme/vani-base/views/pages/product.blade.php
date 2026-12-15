@@ -54,7 +54,7 @@
                     @if ($gallery['navigation'])
                         <button type="button" class="vani-carousel-nav left-2 min-h-11 min-w-11" data-gallery-previous data-js-only @if ($gallery['visible_count'] < 2) hidden @else disabled @endif aria-label="{{ __('theme::common.previous_image') }}">‹</button>
                         <button type="button" class="vani-carousel-nav right-2 min-h-11 min-w-11" data-gallery-next data-js-only @if ($gallery['visible_count'] < 2) hidden @endif aria-label="{{ __('theme::common.next_image') }}">›</button>
-                        <span class="pointer-events-none absolute right-2 bottom-2 rounded bg-surface/95 px-2 py-1 text-xs tabular-nums" data-js-only data-gallery-counter @if ($gallery['visible_count'] < 2) hidden @endif>
+                        <span class="pointer-events-none absolute right-2 bottom-2 rounded-[var(--radius-theme)] border border-border bg-surface/95 px-2.5 py-1 text-[11px] tabular-nums text-foreground" data-js-only data-gallery-counter @if ($gallery['visible_count'] < 2) hidden @endif>
                             <span data-gallery-position>1</span> / <span data-gallery-total>{{ $gallery['visible_count'] }}</span>
                         </span>
                     @endif
@@ -63,7 +63,7 @@
                     <div class="relative md:w-20 md:shrink-0" data-gallery-thumbs data-js-only @if ($gallery['visible_count'] < 2) hidden @endif>
                     <div class="mt-2 flex gap-2 overflow-x-auto pb-1 md:absolute md:inset-0 md:mt-0 md:flex-col md:overflow-x-hidden md:overflow-y-auto md:pb-0 md:[scrollbar-width:thin]">
                         @foreach ($gallery['thumbs'] as $thumb)
-                            <button type="button" data-gallery-thumb data-index="{{ $thumb['index'] }}" @if ($thumb['hidden']) hidden @endif @class(['w-12 shrink-0 overflow-hidden rounded-[var(--radius-theme)] border md:w-full', 'border-primary' => $thumb['active'], 'border-slate-200' => ! $thumb['active']]) style="aspect-ratio: {{ $gallery['aspect'] }}" aria-label="{{ $thumb['label'] }}" @if ($thumb['active']) aria-current="true" @endif>
+                            <button type="button" data-gallery-thumb data-index="{{ $thumb['index'] }}" @if ($thumb['hidden']) hidden @endif @class(['w-12 shrink-0 overflow-hidden rounded-[var(--radius-theme)] border transition-colors md:w-full', 'border-primary' => $thumb['active'], 'border-border hover:border-muted' => ! $thumb['active']]) style="aspect-ratio: {{ $gallery['aspect'] }}" aria-label="{{ $thumb['label'] }}" @if ($thumb['active']) aria-current="true" @endif>
                                 @if ($thumb['thumb_url'])
                                     <img src="{{ $thumb['thumb_url'] }}" alt="" loading="lazy" decoding="async" width="{{ $thumb['width'] }}" height="{{ $thumb['height'] }}" class="h-full w-full object-cover">
                                 @else
@@ -81,7 +81,7 @@
 
         <div class="min-w-0 break-words md:sticky md:top-24 xl:max-w-[36rem]" data-vani-product-details>
             @if ($product['brand'])
-                <a href="{{ vani_route('storefront.brand', $product['brand']['slug']) }}" class="vani-text-link vani-overline text-accent">{{ $product['brand']['name'] }}</a>
+                <a href="{{ vani_route('storefront.brand', $product['brand']['slug']) }}" class="vani-text-link vani-overline text-muted">{{ $product['brand']['name'] }}</a>
             @endif
             <h1 class="vani-product-title mt-1">{{ $product['name'] }}</h1>
             <div class="mt-2 hidden flex-wrap items-start gap-1.5 has-[>*]:flex">
@@ -92,31 +92,31 @@
             </div>
             <x-vani::hook-slot name="vani.storefront.pdp.after_title" :args="[$product]" />
 
-            <p class="mt-2 text-lg md:mt-3" aria-live="polite" aria-atomic="true" data-product-price data-vani-value="in_stock" data-vani-code="{{ $product['in_stock'] ? '1' : '0' }}">@if ($selected['price_html'] ?? null){!! $selected['price_html'] !!}@else @include('theme::partials.price', ['price' => $product['price'], 'product' => $product]) @endif</p>
+            <p class="mt-3 text-lg tabular-nums md:mt-4" aria-live="polite" aria-atomic="true" data-product-price data-vani-value="in_stock" data-vani-code="{{ $product['in_stock'] ? '1' : '0' }}">@if ($selected['price_html'] ?? null){!! $selected['price_html'] !!}@else @include('theme::partials.price', ['price' => $product['price'], 'product' => $product]) @endif</p>
             @if ($picker['options'] !== [] && ($selected['price_html'] ?? null))
                 <template data-variant-range-price>@include('theme::partials.price', ['price' => $product['price'], 'product' => $product])</template>
             @endif
             {{-- Giá thành viên (Phase 8): trang cache được hiện giá chung; JS điền giá theo nhóm của khách đăng nhập. --}}
-            <p class="mt-1 text-sm font-medium text-accent" data-vani-member-price data-route="{{ route('api.storefront.v1.me.prices') }}" hidden></p>
+            <p class="mt-1 text-xs font-medium tabular-nums text-muted" data-vani-member-price data-route="{{ route('api.storefront.v1.me.prices') }}" hidden></p>
             <x-vani::hook-slot name="vani.storefront.pdp.after_price" :args="[$product]" />
             <x-vani::hook-slot name="vani.storefront.pdp.before_add_to_cart" :args="[$product]" />
 
             {{-- Không @csrf/old() để HTML như nhau ở cả chế độ cache CDN (không phiên); POST /gio-hang miễn CSRF (cookie phiên SameSite=Lax). --}}
-            <form id="vani-purchase" tabindex="-1" action="{{ vani_route('storefront.cart.add') }}" method="post" class="mt-6 scroll-mt-24 space-y-4" data-variant-form>
+            <form id="vani-purchase" tabindex="-1" action="{{ vani_route('storefront.cart.add') }}" method="post" class="mt-6 scroll-mt-24 space-y-5" data-variant-form>
                 @if ($picker['options'] !== [])
                     @include('theme::partials.variant-picker', ['picker' => $picker, 'productSlug' => $product['slug'], 'canBuy' => $page['can_buy']])
                 @elseif ($selected !== null)
                     <input type="hidden" name="variant_id" value="{{ $selected['id'] }}" @disabled(! $selected['purchasable'])>
                 @endif
                 {{-- Không CDN: lỗi của lần gửi trước render sẵn; trang cache CDN: JS điền từ /_vani/phien. --}}
-                <p id="vani-variant-error" role="alert" class="text-sm text-red-600" data-vani-error-for="variant_id" @unless ($errors->has('variant_id')) hidden @endunless>{{ $errors->first('variant_id') }}</p>
+                <p id="vani-variant-error" role="alert" class="text-xs text-danger" data-vani-error-for="variant_id" @unless ($errors->has('variant_id')) hidden @endunless>{{ $errors->first('variant_id') }}</p>
 
-                <div class="flex items-center gap-3">
-                    <label for="quantity" class="text-sm">{{ __('theme::common.quantity') }}</label>
+                <div class="flex items-center gap-4">
+                    <label for="quantity" class="vani-overline text-muted">{{ __('theme::common.quantity') }}</label>
                     <x-theme::quantity id="quantity" name="quantity" :min="$product['purchase']['min_quantity']" :max="$product['purchase']['max_quantity']" :value="$product['purchase']['min_quantity']" />
                 </div>
                 <x-vani::hook-slot name="vani.storefront.pdp.add_to_cart_fields" :args="[$product]" />
-                <div class="grid gap-2">
+                <div class="grid gap-2.5">
                     <x-theme::button type="submit" variant="primary" block data-pdp-purchase :disabled="! $page['purchase_enabled']">
                         {{ $page['purchase_enabled'] ? __('theme::product.add_to_cart') : __('theme::product.out_of_stock') }}
                     </x-theme::button>
@@ -134,23 +134,23 @@
             <x-vani::hook-slot name="vani.storefront.pdp.after_add_to_cart" :args="[$product]" />
 
             @if ($page['description_html'] !== '')
-                <details open class="mt-8 border-y border-border py-3">
-                    <summary class="cursor-pointer"><h2 class="vani-panel-title inline">{{ __('theme::product.description') }}</h2></summary>
+                <details open class="mt-8 border-y border-border py-3.5">
+                    <summary class="vani-summary min-h-11"><h2 class="vani-panel-title text-primary">{{ __('theme::product.description') }}</h2><svg class="size-4 shrink-0 text-muted transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-chevron><path d="m6 9 6 6 6-6"/></svg></summary>
                     <div class="vani-prose mt-3 text-sm">{!! $page['description_html'] !!}</div>
                 </details>
             @endif
             @if ($product['attributes'] !== [])
-                <dl class="mt-6 grid grid-cols-[8rem_1fr] gap-y-1 text-sm">
+                <dl class="mt-6 grid grid-cols-[8.5rem_1fr] gap-y-2 border-b border-border pb-6 text-sm">
                     @foreach ($product['attributes'] as $attribute)
-                        <dt class="text-slate-500">{{ $attribute['name'] }}</dt>
-                        <dd>{{ is_array($attribute['value']) ? implode(', ', $attribute['value']) : $attribute['value'] }}</dd>
+                        <dt class="text-muted">{{ $attribute['name'] }}</dt>
+                        <dd class="text-foreground">{{ is_array($attribute['value']) ? implode(', ', $attribute['value']) : $attribute['value'] }}</dd>
                     @endforeach
                 </dl>
             @endif
             @if ($page['care_html'] !== '')
-                <details class="mt-4 border-b border-border pb-3">
-                    <summary class="cursor-pointer py-2"><h2 class="vani-panel-title inline">{{ __('theme::product.care') }}</h2></summary>
-                    <div class="vani-prose mt-2 text-sm text-accent">{!! $page['care_html'] !!}</div>
+                <details class="border-b border-border py-3.5">
+                    <summary class="vani-summary min-h-11"><h2 class="vani-panel-title text-primary">{{ __('theme::product.care') }}</h2><svg class="size-4 shrink-0 text-muted transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-chevron><path d="m6 9 6 6 6-6"/></svg></summary>
+                    <div class="vani-prose mt-3 text-sm text-muted">{!! $page['care_html'] !!}</div>
                 </details>
             @endif
             <x-vani::hook-slot name="vani.storefront.pdp.after_details" :args="[$product]" />
@@ -159,12 +159,12 @@
 
     {{-- Video: embed_url do plugin VideoDriver trả về (https), theme tự dựng iframe. --}}
     @if (($product['videos'] ?? []) !== [])
-        <section class="mt-12">
-            <h2 class="vani-section-title mb-4">Video</h2>
+        <section class="mt-14">
+            <h2 class="vani-section-title mb-5 border-b border-border pb-3">Video</h2>
             <div class="grid gap-6 md:grid-cols-2" data-vani-motion-stagger>
                 @foreach ($product['videos'] as $video)
                     @if ($video['embed_url'] !== null)
-                        <div class="aspect-video overflow-hidden rounded-[var(--radius-theme)] bg-slate-100" data-vani-motion-item>
+                        <div class="aspect-video overflow-hidden rounded-[var(--radius-theme)] bg-subtle" data-vani-motion-item>
                             <iframe src="{{ $video['embed_url'] }}" title="{{ $video['title'] ?? $product['name'] }}" loading="lazy" class="h-full w-full" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
                         </div>
                     @else

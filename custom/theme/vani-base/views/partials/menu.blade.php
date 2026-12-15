@@ -6,24 +6,24 @@
 --}}
 @php($level ??= 1)
 @if ($level === 1)<div class="navigation-menu">@endif
-<ul @class(['flex flex-wrap items-center justify-center gap-x-5 gap-y-1' => $level === 1, 'absolute left-0 top-full z-20 hidden min-w-48 rounded-[var(--radius-theme)] border border-border bg-surface p-2 text-sm font-normal tracking-normal shadow-sm group-hover:block group-focus-within:block aria-hidden:hidden aria-[hidden=false]:block' => $level === 2, 'pl-3' => $level > 2]) @if ($level === 2) data-popover @endif>
+<ul @class(['flex flex-wrap items-center justify-center gap-x-6 gap-y-1' => $level === 1, 'absolute left-0 top-full z-20 hidden min-w-52 rounded-[var(--radius-theme)] border border-border bg-surface p-2 text-sm font-normal normal-case tracking-normal shadow-none group-hover:block group-focus-within:block aria-hidden:hidden aria-[hidden=false]:block' => $level === 2, 'pl-3' => $level > 2]) @if ($level === 2) data-popover @endif>
     @if ($level === 2 && ($parent['url'] ?? null) !== null)
-        <li><a href="{{ $parent['url'] }}" class="block rounded px-3 py-1.5 font-medium hover:bg-slate-50">{{ __('theme::catalog.view_all_name', ['name' => $parent['label']]) }}</a></li>
+        <li><a href="{{ $parent['url'] }}" class="block rounded-[var(--radius-theme)] px-3 py-1.5 font-medium text-primary hover:bg-subtle">{{ __('theme::catalog.view_all_name', ['name' => $parent['label']]) }}</a></li>
     @endif
     @foreach ($items as $item)
         @php($opensPanel = $level === 1 && $item['children'] !== [])
         <li @class(['group relative' => $opensPanel])>
             @if ($opensPanel)
-                <button type="button" @class(['inline-flex cursor-pointer items-center gap-1', 'font-medium' => $item['url'] === null])>
+                <button type="button" @class(['inline-flex cursor-pointer items-center gap-1.5 underline-offset-4 hover:underline hover:decoration-gold', 'font-medium' => $item['url'] === null])>
             @elseif ($item['url'] !== null)
-                <a href="{{ $item['url'] }}" @class(['inline-flex items-center gap-1', 'block rounded px-3 py-1.5 hover:bg-slate-50' => $level > 1])>
+                <a href="{{ $item['url'] }}" @class(['inline-flex items-center gap-1.5', 'underline-offset-4 hover:underline hover:decoration-gold' => $level === 1, 'block rounded-[var(--radius-theme)] px-3 py-1.5 hover:bg-subtle' => $level > 1])>
             @else
-                <span @class(['inline-flex items-center gap-1 font-medium', 'block px-3 py-1.5 text-xs text-slate-600' => $level > 1])>
+                <span @class(['inline-flex items-center gap-1.5 font-medium', 'block px-3 py-1.5 text-[11px] tracking-[0.14em] uppercase text-muted' => $level > 1])>
             @endif
-                @if ($level === 1 && $item['image_url'])<img src="{{ $item['image_url'] }}" alt="" class="h-6 w-6 rounded object-cover">@endif
+                @if ($level === 1 && $item['image_url'])<img src="{{ $item['image_url'] }}" alt="" class="h-6 w-6 rounded-[var(--radius-theme)] object-cover">@endif
                 {{ $item['label'] }}
                 @if ($item['badge'])
-                    <span class="rounded-sm bg-subtle px-1.5 text-[10px] text-slate-600">{{ $item['badge'] === 'new' ? __('theme::catalog.new') : 'Sale' }}</span>
+                    <span class="rounded-[var(--radius-theme)] border border-border bg-subtle px-1.5 text-[10px] tracking-[0.12em] uppercase text-muted">{{ $item['badge'] === 'new' ? __('theme::catalog.new') : 'Sale' }}</span>
                 @endif
             @if ($opensPanel)</button>@elseif ($item['url'] !== null)</a>@else</span>@endif
             @if ($item['children'] !== [])

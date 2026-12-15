@@ -12,7 +12,7 @@
         @if ($header)
             <div class="flex items-center justify-between gap-4 border-b border-border px-5 py-4 sm:px-6">
                 <h2 id="{{ $id }}-title" class="vani-panel-title">{{ $title }}</h2>
-                <button type="button" class="size-10 text-2xl leading-none text-slate-500 hover:text-slate-900"
+                <button type="button" class="inline-flex size-11 items-center justify-center text-xl leading-none text-muted transition-colors hover:text-primary"
                     data-vani-drawer-close {{ new \Illuminate\View\ComponentAttributeBag($closeAttributes) }}
                     aria-label="{{ __('theme::common.close') }}">×</button>
             </div>

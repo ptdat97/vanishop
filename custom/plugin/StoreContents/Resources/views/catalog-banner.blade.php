@@ -16,13 +16,13 @@
             <img src="{{ $logoUrl }}" @if ($logoSrcset) srcset="{{ $logoSrcset }}" sizes="128px" @endif alt="{{ $logoAlt ?? '' }}" width="128" height="56" class="mb-4 h-14 w-32 max-w-full object-contain object-left">
         @endif
         @if ($eyebrow)
-            <p class="mb-3 text-xs text-accent">{{ $eyebrow }}</p>
+            <p class="vani-overline mb-3 text-muted">{{ $eyebrow }}</p>
         @endif
         <h1 id="{{ $titleId }}" class="vani-page-title">{{ $heading }}</h1>
         @if ($introHtml)
-            <div class="vani-prose mt-3 max-w-prose text-sm leading-relaxed text-accent sm:text-base">{!! $introHtml !!}</div>
+            <div class="vani-prose mt-3 max-w-prose text-sm leading-relaxed text-muted sm:text-base">{!! $introHtml !!}</div>
         @elseif ($intro)
-            <p class="mt-3 max-w-prose text-sm leading-relaxed text-accent sm:text-base">{{ $intro }}</p>
+            <p class="mt-3 max-w-prose text-sm leading-relaxed text-muted sm:text-base">{{ $intro }}</p>
         @endif
         <a href="{{ $actionUrl }}" class="vani-text-link mt-3">{{ $actionLabel }}</a>
     </div>

@@ -17,12 +17,12 @@
 @section('content')
     <article class="mx-auto max-w-3xl">
         @include('vani-cms::_preview-notice')
-        <nav class="mb-4 text-sm text-slate-500"><a href="{{ vani_route('storefront.p.vani-cms.blog') }}" class="underline">{{ __('vani-cms::storefront.news') }}</a></nav>
-        <h1 class="mb-2 text-3xl font-semibold">{{ $post['title'] }}</h1>
+        <nav class="vani-overline mb-4 text-muted"><a href="{{ vani_route('storefront.p.vani-cms.blog') }}" class="underline decoration-gold underline-offset-4">{{ __('vani-cms::storefront.news') }}</a></nav>
+        <h1 class="vani-page-title mb-3">{{ $post['title'] }}</h1>
         @if ($post['published_date'])
-            <p class="mb-6 text-sm text-slate-500">
+            <p class="vani-overline mb-6 text-muted">
                 <time datetime="{{ $post['published_at'] }}">{{ $post['published_date'] }}</time>
-                @if ($post['category'] ?? null) · <a href="{{ $post['category']['url'] }}" class="underline" data-cms-post-category>{{ $post['category']['name'] }}</a>@endif
+                @if ($post['category'] ?? null) · <a href="{{ $post['category']['url'] }}" class="underline decoration-gold underline-offset-4" data-cms-post-category>{{ $post['category']['name'] }}</a>@endif
             </p>
         @endif
         @if ($post['cover_url'])
@@ -38,8 +38,8 @@
     </article>
     {{-- Sản phẩm gắn với bài (1.4.0): thẻ sản phẩm của theme. --}}
     @if (($post['products'] ?? []) !== [])
-        <section class="mx-auto mt-12 max-w-5xl" data-cms-post-products>
-            <h2 class="mb-4 text-lg font-semibold">{{ __('vani-cms::storefront.post_products') }}</h2>
+        <section class="mx-auto mt-14 max-w-5xl" data-cms-post-products>
+            <h2 class="vani-section-title mb-5 border-b border-border pb-3">{{ __('vani-cms::storefront.post_products') }}</h2>
             @include('theme::partials.product-grid', ['products' => $post['products']])
         </section>
     @endif

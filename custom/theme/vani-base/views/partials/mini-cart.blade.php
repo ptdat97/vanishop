@@ -20,16 +20,16 @@
                 </div>
                 <div class="min-w-0 flex-1 text-sm">
                     @if ($line['product'])
-                        <a href="{{ vani_route('storefront.product', $line['product']['slug']) }}" class="line-clamp-2 font-medium">{{ $line['product']['name'] }}</a>
-                        @if ($line['product']['variant_label'] !== '')<p class="text-slate-500">{{ $line['product']['variant_label'] }}</p>@endif
+                        <a href="{{ vani_route('storefront.product', $line['product']['slug']) }}" class="line-clamp-2 font-normal text-foreground underline-offset-4 hover:underline hover:decoration-gold">{{ $line['product']['name'] }}</a>
+                        @if ($line['product']['variant_label'] !== '')<p class="mt-0.5 text-xs text-muted">{{ $line['product']['variant_label'] }}</p>@endif
                         @include('theme::partials.line-options', ['options' => $line['options']])
                     @else
-                        <p class="font-medium text-slate-500">{{ __('theme::cart.product_no_longer_available') }}</p>
+                        <p class="font-medium text-muted">{{ __('theme::cart.product_no_longer_available') }}</p>
                     @endif
                     @foreach ($line['issues'] as $issue)
-                        <p class="text-red-600">{{ __('storefront::messages.issue_'.$issue) }}</p>
+                        <p class="mt-0.5 text-xs text-danger">{{ __('storefront::messages.issue_'.$issue) }}</p>
                     @endforeach
-                    <div class="mt-2 flex flex-wrap items-center gap-2">
+                    <div class="mt-2.5 flex flex-wrap items-center gap-3">
                         <div class="vani-quantity" role="group" aria-label="{{ __('theme::common.quantity') }}">
                             <button type="button" class="vani-quantity-button" data-cart-quantity data-line="{{ $line['id'] }}" data-quantity="{{ $line['quantity'] - 1 }}"
                                     @disabled($line['quantity'] <= 1) aria-label="{{ __('theme::cart.decrease_quantity') }}">−</button>
@@ -37,26 +37,26 @@
                             <button type="button" class="vani-quantity-button" data-cart-quantity data-line="{{ $line['id'] }}" data-quantity="{{ $line['quantity'] + 1 }}"
                                     aria-label="{{ __('theme::cart.increase_quantity') }}">+</button>
                         </div>
-                        <button type="button" class="vani-text-link text-accent" data-cart-remove data-line="{{ $line['id'] }}">{{ __('theme::common.remove') }}</button>
+                        <button type="button" class="vani-text-link text-muted" data-cart-remove data-line="{{ $line['id'] }}">{{ __('theme::common.remove') }}</button>
                     </div>
                 </div>
-                <p class="shrink-0 text-sm font-medium">{{ $line['line_total']['formatted'] ?? '—' }}</p>
+                <p class="shrink-0 text-sm font-medium tabular-nums text-foreground">{{ $line['line_total']['formatted'] ?? '—' }}</p>
             </li>
         @endforeach
     </ul>
 
-    <div class="space-y-3 border-t border-border bg-subtle p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-sm">
-        <dl class="space-y-1">
-            <div class="flex justify-between"><dt>{{ __('theme::cart.subtotal_selected', ['count' => $cart['selected_count']]) }}</dt><dd>{{ $cart['selected_subtotal']['formatted'] }}</dd></div>
+    <div class="space-y-3 border-t border-border bg-subtle p-5 pb-[max(1rem,env(safe-area-inset-bottom))] text-sm">
+        <dl class="space-y-1.5">
+            <div class="flex justify-between"><dt class="text-muted">{{ __('theme::cart.subtotal_selected', ['count' => $cart['selected_count']]) }}</dt><dd class="tabular-nums text-foreground">{{ $cart['selected_subtotal']['formatted'] }}</dd></div>
             @if (($discountSummary['discount']['amount'] ?? 0) > 0)
-                <div class="flex justify-between text-emerald-700"><dt>{{ __('theme::common.discount') }}</dt><dd>−{{ $discountSummary['discount']['formatted'] }}</dd></div>
-                <div class="flex justify-between font-semibold"><dt>{{ __('theme::cart.estimated_total') }}</dt><dd>{{ $discountSummary['total']['formatted'] }}</dd></div>
+                <div class="flex justify-between text-olive"><dt>{{ __('theme::common.discount') }}</dt><dd class="tabular-nums">−{{ $discountSummary['discount']['formatted'] }}</dd></div>
+                <div class="flex justify-between border-t border-border pt-2 font-medium text-primary"><dt>{{ __('theme::cart.estimated_total') }}</dt><dd class="tabular-nums">{{ $discountSummary['total']['formatted'] }}</dd></div>
             @endif
         </dl>
-        <p class="text-xs text-slate-500">{{ __('theme::cart.shipping_calculated_at_checkout') }}</p>
-        <p class="text-xs text-slate-500">{{ __('theme::cart.voucher_at_cart_checkout') }}</p>
+        <p class="text-xs text-muted">{{ __('theme::cart.shipping_calculated_at_checkout') }}</p>
+        <p class="text-xs text-muted">{{ __('theme::cart.voucher_at_cart_checkout') }}</p>
         @if ($cart['checkout_ready'] && $cart['selected_count'] < $cart['item_count'])
-            <p class="text-xs text-slate-500">{{ __('theme::cart.selection_hint') }}</p>
+            <p class="text-xs text-muted">{{ __('theme::cart.selection_hint') }}</p>
         @endif
         <div class="flex flex-col items-center gap-1">
             @include('theme::partials.checkout-button', ['cart' => $cart, 'block' => true])

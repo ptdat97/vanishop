@@ -15,18 +15,18 @@
                         commandfor="vani-listing-filters" command="show-modal">
                     {{ __('theme::catalog.filters') }}
                     @if ($listingView['active_filters'] !== [])
-                        <span class="rounded-full bg-primary px-1.5 text-xs text-white">{{ count($listingView['active_filters']) }}</span>
+                        <span class="rounded-[var(--radius-theme)] bg-primary px-1.5 py-0.5 text-[11px] leading-none tabular-nums text-surface">{{ count($listingView['active_filters']) }}</span>
                     @endif
                 </x-theme::button>
-                <p class="vani-overline text-slate-500" data-vani-listing-count>{{ trans_choice('theme::catalog.product_count', $listing['total'], ['count' => $listing['total']]) }}</p>
+                <p class="vani-overline tabular-nums text-muted" data-vani-listing-count>{{ trans_choice('theme::catalog.product_count', $listing['total'], ['count' => $listing['total']]) }}</p>
             </div>
             {{-- Sắp xếp: form GET thường, giữ bộ lọc đang chọn; sắp theo giá ẩn khi cửa hàng ẩn giá với khách chưa đăng nhập. --}}
             <form method="get" action="{{ $listingView['action'] }}" class="flex items-center gap-2" data-vani-sort>
                 @foreach ($listingView['sort']['hidden_fields'] as $name => $value)
                     <input type="hidden" name="{{ $name }}" value="{{ $value }}">
                 @endforeach
-                <label for="vani-listing-sort" class="vani-overline text-slate-500">{{ __('theme::catalog.sort_by') }}</label>
-                <select id="vani-listing-sort" name="sort" class="min-h-11 max-w-full rounded-[var(--radius-theme)] border border-border bg-surface px-2 text-primary focus:border-primary">
+                <label for="vani-listing-sort" class="vani-overline text-muted">{{ __('theme::catalog.sort_by') }}</label>
+                <select id="vani-listing-sort" name="sort" class="min-h-11 max-w-full rounded-[var(--radius-theme)] border border-border bg-surface px-3 text-xs tracking-[0.08em] uppercase text-primary shadow-none focus:border-primary focus:outline-none">
                     <option value="newest" @selected($listingView['sort']['current'] === 'newest')>{{ __('theme::catalog.newest') }}</option>
                     @if ($listingView['sort']['by_price'])
                         <option value="price_asc" @selected($listingView['sort']['current'] === 'price_asc')>{{ __('theme::catalog.price_low_high') }}</option>
@@ -38,7 +38,7 @@
         @if ($listingView['active_filters'] !== [] || $listingView['clear_filters_url'])
             <div class="mb-5 flex flex-wrap items-center gap-2 text-sm">
                 @foreach ($listingView['active_filters'] as $chip)
-                    <a href="{{ $chip['url'] }}" aria-label="{{ __('theme::catalog.remove_filter', ['filter' => $chip['label']]) }}" class="inline-flex min-h-11 max-w-full items-center gap-2 break-words border border-border bg-subtle px-3">
+                    <a href="{{ $chip['url'] }}" aria-label="{{ __('theme::catalog.remove_filter', ['filter' => $chip['label']]) }}" class="inline-flex min-h-11 max-w-full items-center gap-2 break-words rounded-[var(--radius-theme)] border border-border bg-subtle px-3 text-xs tracking-[0.08em] uppercase transition-colors hover:border-primary">
                         {{ $chip['label'] }} <span aria-hidden="true">×</span>
                     </a>
                 @endforeach
@@ -55,12 +55,12 @@
         @endif
 
         @if ($listingView['pages'] !== [])
-            <nav class="mt-8 flex flex-wrap gap-2 text-sm" aria-label="{{ __('theme::common.pagination') }}" data-vani-pagination>
+            <nav class="mt-10 flex flex-wrap gap-2 text-xs tabular-nums" aria-label="{{ __('theme::common.pagination') }}" data-vani-pagination>
                 @foreach ($listingView['pages'] as $page)
                     @if ($page['current'])
-                        <span aria-current="page" class="inline-grid min-h-11 min-w-11 place-items-center rounded border border-primary font-semibold">{{ $page['number'] }}</span>
+                        <span aria-current="page" class="inline-grid min-h-11 min-w-11 place-items-center rounded-[var(--radius-theme)] border border-primary bg-primary font-medium text-surface">{{ $page['number'] }}</span>
                     @else
-                        <a href="{{ $page['url'] }}" class="inline-grid min-h-11 min-w-11 place-items-center rounded border border-border">{{ $page['number'] }}</a>
+                        <a href="{{ $page['url'] }}" class="inline-grid min-h-11 min-w-11 place-items-center rounded-[var(--radius-theme)] border border-border text-foreground transition-colors hover:border-primary hover:bg-subtle">{{ $page['number'] }}</a>
                     @endif
                 @endforeach
             </nav>

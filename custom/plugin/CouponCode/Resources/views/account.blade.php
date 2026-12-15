@@ -7,16 +7,16 @@
         <x-theme::page-title :title="__('vani-coupon-code::texts.account.title')" />
         @foreach (['usable', 'used', 'expired'] as $group)
             <div class="space-y-2" data-vani-coupon-group="{{ $group }}">
-                <h2 class="font-medium">{{ __('vani-coupon-code::texts.account.'.$group) }}</h2>
+                <h2 class="vani-panel-title text-primary">{{ __('vani-coupon-code::texts.account.'.$group) }}</h2>
                 @forelse ($vouchers[$group] as $offer)
-                    <div class="flex items-start gap-3 rounded border border-border p-3 {{ $group === 'usable' ? '' : 'opacity-60' }}">
+                    <div class="flex items-start gap-3 rounded-[var(--radius-theme)] border border-border bg-surface p-3.5 {{ $group === 'usable' ? '' : 'opacity-60' }}">
                         @include('vani-coupon-code::offer', ['offer' => $offer])
                         @if ($group === 'usable')
-                            <button type="button" class="shrink-0 rounded border border-slate-300 px-2 py-1 text-xs" data-vani-coupon-copy="{{ $offer['code'] }}">{{ __('vani-coupon-code::texts.pdp.copy') }}</button>
+                            <button type="button" class="vani-button-outline vani-button-sm shrink-0" data-vani-coupon-copy="{{ $offer['code'] }}">{{ __('vani-coupon-code::texts.pdp.copy') }}</button>
                         @endif
                     </div>
                 @empty
-                    <p class="text-slate-500">{{ __('vani-coupon-code::texts.account.empty') }}</p>
+                    <p class="text-muted">{{ __('vani-coupon-code::texts.account.empty') }}</p>
                 @endforelse
             </div>
         @endforeach
