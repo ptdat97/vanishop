@@ -83,7 +83,7 @@ window.vani = { request, cart, auth, search, urls, toast };
  * Motion cung cấp `animate`, `inView`, `scroll` cho animation DOM; ví dụ: `const { animate } = await vaniLoadVendor('motion')`.
  */
 const VENDORS = {
-    swiper: () => Promise.all([import('swiper/bundle'), import('swiper/css/bundle')]).then(([module]) => module.default),
+    swiper: () => import('./swiper.js').then((module) => module.default),
     photoswipe: () => Promise.all([import('photoswipe/lightbox'), import('photoswipe/style.css')]).then(([module]) => module.default),
     motion: () => import('motion'),
 };
