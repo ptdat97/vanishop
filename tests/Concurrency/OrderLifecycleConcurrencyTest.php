@@ -77,6 +77,7 @@ function lifecycleTasks(int $count, string $operation, int $id, int $extra = 0):
                 app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => match ($operation) {
                     'cancel' => app(OrderCommands::class)->cancel($id, 'Khách gọi huỷ', 'staff'),
                     'delivered' => app(FulfillmentService::class)->updateStatus($id, ShipmentStatus::Delivered, "carrier-event-{$i}", 'carrier'),
+                    'ship' => app(FulfillmentService::class)->createForOrder($id),
                     'receive' => app(ReturnService::class)->receive($id, [$extra => 'sellable'], null),
                     'resolve' => app(ReturnService::class)->resolve($id, null, null),
                 });
@@ -155,6 +156,17 @@ it('nhân viên huỷ một đơn từ 4 nơi cùng lúc → huỷ đúng một 
         ->and(DB::table('orders')->value('order_status'))->toBe('cancelled')
         ->and((int) DB::table('order_events')->where('order_id', $orderId)->where('to_status', 'cancelled')->count())->toBe(1)
         ->and(lifecycleStock($this->variant->id))->toBe(['on_hand' => 10, 'reserved' => 0]);
+});
+
+it('tạo vận đơn cho một đơn từ 4 nơi cùng lúc (listener xác nhận, nút, hàng loạt) → một bộ vận đơn, các lần khác bị từ chối gọn', function () {
+    $orderId = lifecycleOrder($this->variant->id, 'cod', 'lifecycle-ship');
+    // Bỏ vận đơn tạo lúc xác nhận để tạo lại song song.
+    app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(FulfillmentService::class)->cancel(Shipment::query()->where('order_id', $orderId)->sole()->id, 'test'));
+
+    $results = Concurrency::driver('process')->run(lifecycleTasks(4, 'ship', $orderId));
+
+    expect(array_count_values($results))->toEqualCanonicalizing(['ok' => 1, 'shipment.exists' => 3])
+        ->and(Shipment::query()->where('order_id', $orderId)->where('status', '!=', ShipmentStatus::Cancelled->value)->count())->toBe(1);
 });
 
 it('hãng gửi 4 webhook "đã giao" (khác mã sự kiện) cùng lúc → chuyển trạng thái một lần, tồn kho trừ một lần', function () {

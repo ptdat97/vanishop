@@ -100,7 +100,8 @@ final class RefundService
         }
 
         DB::transaction(function () use ($orderId, $amount, $cancellationId, $reason): void {
-            $payments = Payment::query()->where('order_id', $orderId)->lockForUpdate()->get();
+            // Cùng thứ tự khoá với ghi nhận tiền (khoá chính, id tăng dần): IPN/thu COD đến cùng lúc không deadlock.
+            $payments = $this->records->lockOrderPayments($orderId);
             $cod = $payments->first(fn (Payment $payment): bool => $payment->status === PaymentStatus::Pending && $this->records->collectsOnDelivery($payment->gateway_code));
             if ($cod !== null) {
                 $cod->update(['amount' => CodRules::amountAfterPartialCancellation((int) $cod->amount, $amount), 'lock_version' => $cod->lock_version + 1]);

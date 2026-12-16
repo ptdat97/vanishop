@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Fulfillment\Application;
 
 use DateTimeImmutable;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -70,11 +71,19 @@ final class FulfillmentService implements ShipmentBooking
         $carrier = $this->registry->carrier($carrierCode) ?? throw new \InvalidArgumentException("Carrier [{$carrierCode}] chưa đăng ký.");
 
         $ids = DB::transaction(function () use ($orderId, $carrierCode, $serviceCode, $assignedBy): array {
+            // Khoá đơn theo khoá chính rồi mới đọc: các lần tạo song song (listener xác nhận, nhân viên bấm, hàng loạt) xếp
+            // hàng — lần sau thấy vận đơn đã có — và không tạo vận đơn cho đơn vừa bị huỷ. Không khoá bằng locking read trên
+            // index `order_id` khi chưa có dòng (khoá khoảng trống → deadlock thay vì từ chối).
+            try {
+                $this->transitions->lock($orderId);
+            } catch (ModelNotFoundException) {
+                throw FulfillmentRejected::orderNotReady('missing');
+            }
             $order = $this->orders->find($orderId) ?? throw FulfillmentRejected::orderNotReady('missing');
             if (! in_array($order->status, [OrderStatus::Confirmed, OrderStatus::Processing], true)) {
                 throw FulfillmentRejected::orderNotReady($order->status->value);
             }
-            if (Shipment::query()->where('order_id', $orderId)->where('status', '!=', ShipmentStatus::Cancelled)->lockForUpdate()->exists()) {
+            if (Shipment::query()->where('order_id', $orderId)->where('status', '!=', ShipmentStatus::Cancelled)->exists()) {
                 throw FulfillmentRejected::alreadyHasShipments();
             }
 
