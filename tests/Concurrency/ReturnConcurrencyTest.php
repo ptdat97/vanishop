@@ -58,6 +58,7 @@ function returnTasks(int $count, int $orderId, int $lineId): array
 
 function deliveredOrderForReturn(): void
 {
+    C::freeShipping();
     ['s' => $variant] = C::store();
     app(CurrentContext::class)->set(new ContextScope(Actor::guest(), 'vi'));
     $key = app(Carts::class)->create('VND')->key;
