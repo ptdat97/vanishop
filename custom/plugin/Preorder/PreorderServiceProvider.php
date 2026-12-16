@@ -107,7 +107,11 @@ final class PreorderServiceProvider extends PluginServiceProvider
                     if ($date === false) {
                         throw ValidationException::withMessages(['file' => __('vani-preorder::texts.preorder_service_provider.arrival_date_sku_invalid_use', ['sku' => $sku])]);
                     }
-                    $incoming->set($variant->id, (int) ($row[1] ?? 0), $date, 'staff');
+                    $quantity = self::parseQuantity(trim((string) ($row[1] ?? '')));
+                    if ($quantity === null) {
+                        throw ValidationException::withMessages(['file' => __('vani-preorder::texts.preorder_service_provider.quantity_sku_invalid', ['sku' => $sku])]);
+                    }
+                    $incoming->set($variant->id, $quantity, $date, 'staff');
                     $saved++;
                 }
                 if ($saved === 0) {
@@ -221,6 +225,20 @@ final class PreorderServiceProvider extends PluginServiceProvider
         $parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
 
         return $parsed === false ? $date : $parsed->format('d/m');
+    }
+
+    /**
+     * Số lượng theo cách viết của bảng tính VN: "1.200", "1,200" → 1200; "40.00" → 40; trống → 0 (xoá hàng đang về);
+     * số âm hoặc chữ → null.
+     */
+    private static function parseQuantity(string $value): ?int
+    {
+        if ($value === '') {
+            return 0;
+        }
+        $digits = str_replace(['.', ',', ' '], '', (string) preg_replace('/[.,]\d{1,2}$/', '', $value));
+
+        return preg_match('/^\d+$/', $digits) === 1 ? (int) $digits : null;
     }
 
     /**

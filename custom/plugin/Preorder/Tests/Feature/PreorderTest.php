@@ -60,6 +60,24 @@ it('nhập hàng đang về từ file ở Tồn kho: kiểm quyền, SKU lạ, n
         ->and($this->get('/admin/inventory/stock')->viewData('page')['props']['extensions']['values'][$this->s->id]['vani.preorder:incoming'])->toBe('5 · về 30/11');
 });
 
+it('nhập hàng đang về: số lượng có dấu ngăn nghìn (1.000 / 1,000) hoặc phần thập phân đọc đúng; số âm hoặc chữ bị từ chối', function () {
+    $url = route('admin.extensions.tool', ['resource' => 'stock', 'plugin' => PreorderServiceProvider::ID, 'key' => 'import_incoming']);
+    $file = fn (string $content) => UploadedFile::fake()->createWithContent('incoming.csv', $content);
+    $this->actingAs(T::staff(['admin.access', 'inventory.view', 'inventory.adjust']), 'staff');
+    $quantity = fn (): int => app(IncomingStock::class)->forVariants([$this->s->id])[$this->s->id]->quantity;
+
+    $this->post($url, ['file' => $file("SKU;Số lượng\n{$this->s->sku};1.200\n")])->assertSessionHasNoErrors();
+    expect($quantity())->toBe(1_200);
+    $this->post($url, ['file' => $file("SKU;Số lượng\n{$this->s->sku};\"1,500\"\n")])->assertSessionHasNoErrors();
+    expect($quantity())->toBe(1_500);
+    $this->post($url, ['file' => $file("SKU;Số lượng\n{$this->s->sku};40.00\n")])->assertSessionHasNoErrors();
+    expect($quantity())->toBe(40);
+
+    $this->post($url, ['file' => $file("SKU;Số lượng\n{$this->s->sku};-5\n")])->assertSessionHasErrors('file');
+    $this->post($url, ['file' => $file("SKU;Số lượng\n{$this->s->sku};năm\n")])->assertSessionHasErrors('file');
+    expect($quantity())->toBe(40);
+});
+
 it('SKU hết hàng có hàng đang về: bán được tới % đang về; trang sản phẩm báo "Đặt trước"; tắt % thì hết', function () {
     expect(($this->ats)())->toBe(0);
     T::seed(fn () => app(IncomingStock::class)->set($this->s->id, 10, '2026-11-30', 'staff'));

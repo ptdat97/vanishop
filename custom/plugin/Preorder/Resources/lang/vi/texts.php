@@ -4,6 +4,7 @@
 
 return [
     'preorder_service_provider' => [
+        'quantity_sku_invalid' => 'Số lượng đang về của :sku không hợp lệ — nhập số nguyên không âm.',
         'arrival_date_sku_invalid_use' => 'Ngày về của :sku không hợp lệ — dùng dd/mm/yyyy.',
         'arriving' => ' · về ',
         'awaiting_stock' => ' · chờ hàng ',

@@ -4,6 +4,7 @@
 
 return [
     'preorder_service_provider' => [
+        'quantity_sku_invalid' => 'The incoming quantity of :sku is invalid — enter a non-negative whole number.',
         'arrival_date_sku_invalid_use' => 'The arrival date of :sku is invalid — use dd/mm/yyyy.',
         'arriving' => ' · arriving',
         'awaiting_stock' => ' · awaiting stock',
