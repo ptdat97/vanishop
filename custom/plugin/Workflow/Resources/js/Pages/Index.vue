@@ -5,7 +5,7 @@ import PageHeader from '@admin/Components/PageHeader.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { primaryButton, secondaryButton } from '@admin/styles';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 
 interface Row {
     id: number;
@@ -40,8 +40,11 @@ const columns = computed(() => [
 function toggle(row: Row): void {
     router.post(row.active_url, { active: !row.active }, { preserveScroll: true });
 }
+const creatingTemplates = ref(false);
 function createTemplates(): void {
-    router.post(props.urls.templates, {}, { preserveScroll: true });
+    if (creatingTemplates.value) return;
+    creatingTemplates.value = true;
+    router.post(props.urls.templates, {}, { preserveScroll: true, onFinish: () => (creatingTemplates.value = false) });
 }
 </script>
 
@@ -50,7 +53,7 @@ function createTemplates(): void {
         <Head :title="t('vani-workflow::admin.index.title')" />
         <PageHeader :title="t('vani-workflow::admin.index.title')" :subtitle="t('vani-workflow::admin.index.subtitle')">
             <Link :href="urls.runs" :class="secondaryButton">{{ t('vani-workflow::admin.index.runs') }}</Link>
-            <button v-if="can.manage" type="button" :class="secondaryButton" data-workflow-templates @click="createTemplates">{{ t('vani-workflow::admin.index.from_templates') }}</button>
+            <button v-if="can.manage" type="button" :class="secondaryButton" :disabled="creatingTemplates" data-workflow-templates @click="createTemplates">{{ t('vani-workflow::admin.index.from_templates') }}</button>
             <Link v-if="can.manage" :href="urls.create" :class="primaryButton">{{ t('vani-workflow::admin.index.add') }}</Link>
         </PageHeader>
         <DataTable :columns="columns" :rows="rules" :row-label="(row) => row.name" :row-url="(row) => row.edit_url" :empty-text="t('vani-workflow::admin.index.empty')">

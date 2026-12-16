@@ -14,7 +14,7 @@ import { useMoney } from '@admin/money';
 import { labelOptions } from '@admin/options';
 import { dangerButton, inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { computed, reactive } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { type ReturnLabels, returnStatusTone } from '../../labels';
 
 const props = defineProps<{
@@ -90,8 +90,11 @@ async function transition(to: string): Promise<void> {
     router.post(`${url.value}/transition`, { to, note, lock_version: props.return.lockVersion }, { preserveScroll: true });
 }
 
+const receiving = ref(false);
 function receive(): void {
-    router.post(`${url.value}/receive`, { conditions }, { preserveScroll: true });
+    if (receiving.value) return;
+    receiving.value = true;
+    router.post(`${url.value}/receive`, { conditions }, { preserveScroll: true, onFinish: () => (receiving.value = false) });
 }
 
 function resolve(): void {
@@ -135,7 +138,7 @@ function resolve(): void {
                 {{ t('returns::admin.returns_show.calculated_refund_total') }} <strong><MoneyText :amount="props.return.refundAmount" /></strong><span v-if="props.return.refundedAmount !== null"> {{ t('returns::admin.returns_show.refunded') }} <MoneyText :amount="props.return.refundedAmount" /></span>
                 <span v-if="returnShipping.fee > 0"> {{ t('returns::admin.returns_show.return_shipping_fee') }} <MoneyText :amount="returnShipping.fee" /> ({{ returnShipping.payer === 'store' ? t('returns::admin.returns_show.paid_store') : t('returns::admin.returns_show.paid_customer') }})</span>
             </span>
-            <button v-if="can.receive" type="button" :class="primaryButton" @click="receive">{{ t('returns::admin.returns_show.confirm_goods_received') }}</button>
+            <button v-if="can.receive" type="button" :class="primaryButton" :disabled="receiving" @click="receive">{{ t('returns::admin.returns_show.confirm_goods_received') }}</button>
         </div>
     </section>
 
