@@ -4,6 +4,7 @@
 
 return [
     'plugins_index' => [
+        'subtitle' => ':count plugins in custom/plugin',
         'bulk_install' => 'Install selected',
         'bulk_enable' => 'Enable selected',
         'bulk_disable' => 'Disable selected',
@@ -94,6 +95,7 @@ return [
         'reports_provided_plugins_figures_use' => 'Reports provided by plugins; figures use Vietnam time and exclude cancelled orders.',
     ],
     'reports_show' => [
+        'view' => 'View',
         'date' => 'To date',
         'export_csv' => 'Export CSV',
         'from_date' => 'From date',

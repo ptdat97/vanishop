@@ -64,7 +64,7 @@ function choose(preset: string): void {
         <div class="w-40"><DateInput v-model="start" :aria-label="t('extension::admin.reports_show.from_date')" /></div>
         <span class="text-slate-400">→</span>
         <div class="w-40"><DateInput v-model="end" :aria-label="t('extension::admin.reports_show.date')" /></div>
-        <button :class="[secondaryButton, period.preset === 'custom' ? 'border-slate-900 text-slate-900' : '']" @click="choose('custom')">Xem</button>
+        <button :class="[secondaryButton, period.preset === 'custom' ? 'border-slate-900 text-slate-900' : '']" @click="choose('custom')">{{ t('extension::admin.reports_show.view') }}</button>
         <span v-if="errors.period" class="text-sm text-red-600">{{ errors.period }}</span>
     </div>
 

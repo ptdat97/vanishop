@@ -142,7 +142,8 @@ async function runBulk(action: BulkAction): Promise<void> {
                     : 'primary',
         });
 
-        if (!confirmed) {
+        // confirmAction: false khi huỷ, chuỗi (rỗng khi không hỏi lý do) khi đồng ý.
+        if (confirmed === false) {
             processing.value = false;
             return;
         }
@@ -236,7 +237,7 @@ const columns = [
 
         <PageHeader
             title="Plugin"
-            :subtitle="`${plugins.length} plugin trong custom/plugin`"
+            :subtitle="t('extension::admin.plugins_index.subtitle', { count: plugins.length })"
         />
 
         <!-- Filters -->
