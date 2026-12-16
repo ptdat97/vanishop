@@ -15,7 +15,7 @@ import { computed, ref } from 'vue';
 import PluginIcon from '../../Components/PluginIcon.vue';
 import { type PluginLabels, pluginStatusTone } from '../../pluginLabels';
 
-type BulkAction = 'install' | 'enable' | 'disable' | 'uninstall';
+type BulkAction = 'install' | 'enable' | 'disable' | 'uninstall' | 'upgrade';
 
 type BulkResult = {
     action: BulkAction;
@@ -43,7 +43,7 @@ type Plugin = {
     has_icon: boolean;
     upgrade_available: boolean;
     has_settings: boolean;
-    actions: Array<BulkAction | 'upgrade'>;
+    actions: BulkAction[];
 };
 
 const props = defineProps<{
@@ -77,7 +77,19 @@ const actions = computed<Record<BulkAction, string>>(() => ({
     enable: t('extension::admin.plugins_index.bulk_enable'),
     disable: t('extension::admin.plugins_index.bulk_disable'),
     uninstall: t('extension::admin.plugins_index.bulk_uninstall'),
+    upgrade: t('extension::admin.plugins_index.bulk_upgrade'),
 }));
+
+/** Plugin có bản mới trong code (manifest > bản đã cài): chọn nhanh để nâng cấp hàng loạt. */
+const upgradable = computed(() =>
+    props.plugins.filter((plugin) => plugin.actions.includes('upgrade')),
+);
+
+function selectUpgradable(): void {
+    selected.value = upgradable.value
+        .slice(0, props.bulkLimit)
+        .map((plugin) => plugin.id);
+}
 
 const applicable = (action: BulkAction): boolean =>
     selectedPlugins.value.some((plugin) =>
@@ -120,7 +132,9 @@ async function runBulk(action: BulkAction): Promise<void> {
             details:
                 action === 'uninstall'
                     ? [t('extension::admin.plugins_index.bulk_keep_data')]
-                    : undefined,
+                    : action === 'upgrade'
+                      ? [t('extension::admin.plugins_index.bulk_upgrade_migrations')]
+                      : undefined,
             confirmLabel: actions.value[action],
             tone:
                 action === 'disable' || action === 'uninstall'
@@ -139,7 +153,7 @@ async function runBulk(action: BulkAction): Promise<void> {
             {
                 preserveScroll: true,
                 onSuccess: () => {
-                    if (action === 'uninstall') {
+                    if (action === 'uninstall' || action === 'upgrade') {
                         selected.value = [];
                     }
                 },
@@ -260,6 +274,21 @@ const columns = [
                     "
                 />
             </div>
+
+            <AdminButton
+                v-if="canManage && upgradable.length"
+                variant="secondary"
+                class="ml-auto"
+                :disabled="processing"
+                data-plugin-select-upgradable
+                @click="selectUpgradable"
+            >
+                {{
+                    t('extension::admin.plugins_index.select_upgradable', {
+                        count: upgradable.length,
+                    })
+                }}
+            </AdminButton>
         </div>
 
         <!-- Bulk result -->
@@ -294,9 +323,12 @@ const columns = [
                 class="text-slate-600"
             >
                 {{
-                    t('extension::admin.plugins_index.bulk_skipped', {
-                        ids: result.skipped.join(', '),
-                    })
+                    t(
+                        result.action === 'upgrade'
+                            ? 'extension::admin.plugins_index.bulk_skipped_upgrade'
+                            : 'extension::admin.plugins_index.bulk_skipped',
+                        { ids: result.skipped.join(', ') },
+                    )
                 }}
             </p>
         </AdminPanel>

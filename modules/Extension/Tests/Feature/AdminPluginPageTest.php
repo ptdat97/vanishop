@@ -153,6 +153,30 @@ describe('quản lý plugin trên Admin', function () {
         $this->assertDatabaseMissing('plugins', ['id' => 'fixture.future']);
     });
 
+    it('nâng cấp hàng loạt: phụ thuộc nâng trước, bỏ qua plugin đã mới nhất hoặc chưa cài', function () {
+        foreach (['fixture.base', 'fixture.child', 'fixture.greeting'] as $id) {
+            app(PluginManager::class)->install($id);
+        }
+        FixturePlugins::withMigration($this->root, 'Base');
+        foreach (['Base' => [], 'Child' => ['requires' => ['vanishop' => '^0.5', 'plugins' => ['fixture.base' => '^1.1']]]] as $directory => $changes) {
+            $path = "{$this->root}/{$directory}/vanishop.json";
+            File::put($path, json_encode([...json_decode(File::get($path), true, flags: JSON_THROW_ON_ERROR), 'version' => '1.1.0', ...$changes], JSON_THROW_ON_ERROR));
+        }
+        app()->instance(ManifestRepository::class, new ManifestRepository($this->root));
+
+        $this->get('/admin/plugins')->assertInertia(fn (Assert $page) => $page->where('plugins', fn (iterable $plugins): bool => collect($plugins)
+            ->filter(fn (array $plugin): bool => in_array('upgrade', $plugin['actions'], true))->pluck('id')->sort()->values()->all() === ['fixture.base', 'fixture.child']));
+
+        $this->post('/admin/plugins/bulk', ['action' => 'upgrade', 'ids' => ['fixture.child', 'fixture.greeting', 'fixture.base', 'fixture.future']])
+            ->assertRedirect('/admin/plugins')
+            ->assertInertiaFlash('pluginBulkResult', ['action' => 'upgrade', 'completed' => ['fixture.base', 'fixture.child'], 'skipped' => ['fixture.greeting', 'fixture.future'], 'failed' => []]);
+
+        expect(PluginRecord::query()->whereKey(['fixture.base', 'fixture.child', 'fixture.greeting'])->pluck('version', 'id')->all())
+            ->toEqual(['fixture.base' => '1.1.0', 'fixture.child' => '1.1.0', 'fixture.greeting' => '1.0.0'])
+            ->and(Schema::hasTable('plg_fixture_items'))->toBeTrue()
+            ->and(AuditLog::query()->where('action', 'extension.plugin.upgraded')->orderBy('id')->pluck('subject_id')->all())->toBe(['fixture.base', 'fixture.child']);
+    });
+
     it('báo lỗi cho các plugin trong vòng phụ thuộc và vẫn cài plugin độc lập', function () {
         foreach (['Base' => 'fixture.child', 'Child' => 'fixture.base'] as $directory => $dependency) {
             $path = "{$this->root}/{$directory}/vanishop.json";
@@ -172,7 +196,7 @@ describe('quản lý plugin trên Admin', function () {
     });
 
     it('kiểm tra thao tác, danh sách id và quyền trước khi xử lý hàng loạt', function () {
-        $this->postJson('/admin/plugins/bulk', ['action' => 'upgrade', 'ids' => ['fixture.base', 'fixture.base', '../fixture']])
+        $this->postJson('/admin/plugins/bulk', ['action' => 'purge', 'ids' => ['fixture.base', 'fixture.base', '../fixture']])
             ->assertUnprocessable()->assertJsonValidationErrors(['action', 'ids.0', 'ids.1', 'ids.2']);
 
         $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'extension.plugins.view'])->create(), 'staff');

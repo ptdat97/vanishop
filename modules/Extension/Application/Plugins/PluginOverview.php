@@ -122,12 +122,12 @@ final class PluginOverview
     {
         $actions = [];
         foreach (PluginBulkAction::cases() as $action) {
-            if ($action->supports($record?->status)) {
+            if ($action === PluginBulkAction::Upgrade ? $this->upgradeAvailable($manifest, $record) : $action->supports($record?->status)) {
                 $actions[] = $action->value;
             }
         }
 
-        return $this->upgradeAvailable($manifest, $record) ? [...$actions, 'upgrade'] : $actions;
+        return $actions;
     }
 
     private function upgradeAvailable(PluginManifest $manifest, ?PluginRecord $record): bool

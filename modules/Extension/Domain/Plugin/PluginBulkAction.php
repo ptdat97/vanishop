@@ -10,7 +10,9 @@ enum PluginBulkAction: string
     case Enable = 'enable';
     case Disable = 'disable';
     case Uninstall = 'uninstall';
+    case Upgrade = 'upgrade';
 
+    /** Trạng thái cho phép thao tác; Upgrade còn cần manifest mới hơn bản đã cài (`BulkPluginOperations`, `PluginOverview`). */
     public function supports(?PluginStatus $status): bool
     {
         return match ($this) {
@@ -18,6 +20,7 @@ enum PluginBulkAction: string
             self::Enable => in_array($status, [PluginStatus::Installed, PluginStatus::Disabled, PluginStatus::Draining], true),
             self::Disable => in_array($status, [PluginStatus::Enabled, PluginStatus::Draining], true),
             self::Uninstall => in_array($status, [PluginStatus::Installed, PluginStatus::Disabled, PluginStatus::Failed], true),
+            self::Upgrade => $status !== null,
         };
     }
 }

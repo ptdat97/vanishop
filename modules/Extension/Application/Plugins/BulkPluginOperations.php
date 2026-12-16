@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Extension\Application\Plugins;
 
+use Composer\Semver\Comparator;
 use Modules\Extension\Domain\Plugin\CircularDependency;
 use Modules\Extension\Domain\Plugin\DependencyProblem;
 use Modules\Extension\Domain\Plugin\DependencyResolver;
@@ -35,7 +36,9 @@ final class BulkPluginOperations
             $manifest = $this->manifests->find($id);
             if ($manifest === null) {
                 $failed[$id] = __('extension::texts.plugin_manager.plugin_plugin_id_not_found', ['plugin_id' => $id]);
-            } elseif (! $action->supports($records->get($id)?->status)) {
+            } elseif (! $action->supports($records->get($id)?->status)
+                || ($action === PluginBulkAction::Upgrade && Comparator::equalTo($manifest->version, (string) $records->get($id)?->version))) {
+                // Upgrade: đã ở version trong code → không có gì để nâng. Manifest cũ hơn bản đã cài để PluginManager báo lỗi.
                 $skipped[] = $id;
             } else {
                 $selected[$id] = $manifest;
@@ -75,8 +78,12 @@ final class BulkPluginOperations
                         PluginBulkAction::Enable => $this->plugins->enable($id),
                         PluginBulkAction::Disable => $this->plugins->disable($id),
                         PluginBulkAction::Uninstall => $this->plugins->uninstall($id),
+                        PluginBulkAction::Upgrade => $this->plugins->upgrade($id),
                     };
                     $completed[] = $id;
+                    unset($failed[$id]);
+                } catch (PluginAlreadyCurrent) {
+                    $skipped[] = $id;
                     unset($failed[$id]);
                 } catch (PluginOperationFailed $exception) {
                     $failed[$id] = $exception->getMessage();
