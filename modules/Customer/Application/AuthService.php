@@ -415,14 +415,19 @@ final class AuthService
         CustomerToken::query()->where('customer_id', $customerId)->delete();
     }
 
-    public function setPassword(int $customerId, ?string $current, string $new): void
+    public function setPassword(int $customerId, ?string $current, string $new, ?string $keepToken = null): void
     {
         $customer = Customer::query()->findOrFail($customerId);
         if ($customer->password !== null && ($current === null || ! Hash::check($current, $customer->password))) {
             throw CustomerRejected::passwordMismatch();
         }
 
-        $customer->update(['password' => $new]);
+        DB::transaction(function () use ($customer, $new, $keepToken): void {
+            $customer->update(['password' => $new]);
+            CustomerToken::query()->where('customer_id', $customer->id)
+                ->when($keepToken !== null && $keepToken !== '', fn ($query) => $query->where('token_hash', '!=', hash('sha256', (string) $keepToken)))
+                ->delete();
+        });
     }
 
     public static function normalizeEmail(string $email): string

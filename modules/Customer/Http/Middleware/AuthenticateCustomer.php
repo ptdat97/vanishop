@@ -62,6 +62,19 @@ final class AuthenticateCustomer
         return $token === '' ? null : $this->auth->authenticate($token);
     }
 
+    /**
+     * Token của phiên đang gọi: Bearer, hoặc token trong phiên web cùng nguồn.
+     */
+    public static function token(Request $request): string
+    {
+        $token = (string) $request->bearerToken();
+        if ($token === '' && $request->hasSession()) {
+            $token = (string) $request->session()->get(CustomerSession::SESSION_KEY, '');
+        }
+
+        return $token;
+    }
+
     public static function customer(Request $request): Customer
     {
         $customer = $request->attributes->get(self::ATTRIBUTE);

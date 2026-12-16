@@ -63,6 +63,16 @@ it('đặt mật khẩu lần đầu (tài khoản OTP/mạng xã hội), đổi
     expect(Hash::check('matkhau-moi-2', $customer->fresh()->password))->toBeTrue();
 });
 
+it('đổi mật khẩu trên web: phiên trên thiết bị khác bị đăng xuất, phiên hiện tại vẫn đăng nhập', function () {
+    $customer = ($this->signIn)();
+    $other = $this->postJson(H::API.'/auth/login', ['email' => $customer->email, 'password' => H::PASSWORD], H::CHANNEL)->assertOk()->json('meta.token');
+
+    $this->put('/tai-khoan/mat-khau', ['current_password' => H::PASSWORD, 'password' => 'matkhau-moi-1', 'password_confirmation' => 'matkhau-moi-1'])->assertRedirect('/tai-khoan/ho-so');
+
+    $this->getJson(H::API.'/me', H::auth($other))->assertStatus(401);
+    $this->get('/tai-khoan/ho-so')->assertOk();
+});
+
 it('sổ địa chỉ: thêm theo danh mục (tên chuẩn), mã sai bị từ chối, sửa, đặt mặc định, xoá', function () {
     $customer = ($this->signIn)();
 

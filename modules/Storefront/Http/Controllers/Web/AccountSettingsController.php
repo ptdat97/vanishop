@@ -18,6 +18,7 @@ use Modules\Customer\Contracts\Requests\PasswordRequest;
 use Modules\Customer\Contracts\Requests\ProfileRequest;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Application\AddressOptions;
+use Modules\Storefront\Application\NativeCustomerSignIn;
 use Modules\Storefront\Application\SignedInCustomer;
 
 /**
@@ -109,7 +110,7 @@ final class AccountSettingsController
     {
         $customer = $this->required($request);
         $data = $request->validated();
-        $this->accounts->setPassword($customer->id, $data['current_password'] ?? null, $data['password']);
+        $this->accounts->setPassword($customer->id, $data['current_password'] ?? null, $data['password'], (string) $request->session()->get(NativeCustomerSignIn::TOKEN, ''));
 
         return redirect()->to(LocalizedUrls::route('storefront.account.profile'))->with('status', __('storefront::messages.password_saved'));
     }

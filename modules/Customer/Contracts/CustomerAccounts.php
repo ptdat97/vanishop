@@ -18,9 +18,10 @@ interface CustomerAccounts
     public function updateProfile(int $customerId, array $attributes): CustomerData;
 
     /**
-     * Đặt mật khẩu lần đầu (`$current` = null) hoặc đổi (phải đúng mật khẩu hiện tại).
+     * Đặt mật khẩu lần đầu (`$current` = null) hoặc đổi (phải đúng mật khẩu hiện tại). Mọi phiên khác của khách bị thu
+     * hồi; chỉ giữ phiên của token `$keepToken` (phiên đang thao tác), null → thu hồi tất cả.
      */
-    public function setPassword(int $customerId, ?string $current, string $new): void;
+    public function setPassword(int $customerId, ?string $current, string $new, ?string $keepToken = null): void;
 
     /**
      * @return array<string, mixed>|null địa chỉ thuộc khách, null nếu không có

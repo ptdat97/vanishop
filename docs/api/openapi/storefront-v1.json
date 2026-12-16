@@ -3296,6 +3296,7 @@
             "put": {
                 "tags": ["Tài khoản"],
                 "summary": "Đặt/đổi mật khẩu",
+                "description": "Thu hồi mọi phiên khác của khách (token khác nhận 401); phiên đang gọi được giữ.",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/Locale"

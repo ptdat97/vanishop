@@ -425,7 +425,7 @@ interface Modules\Customer\Contracts\AuthProvider
 class Modules\Customer\Contracts\AuthProviderFailed extends RuntimeException
 interface Modules\Customer\Contracts\CustomerAccounts
   updateProfile(int $customerId, array $attributes): Modules\Customer\Contracts\Data\CustomerData
-  setPassword(int $customerId, ?string $current, string $new): void
+  setPassword(int $customerId, ?string $current, string $new, ?string $keepToken = NULL): void
   address(int $customerId, int $addressId): ?array
   addAddress(int $customerId, array $data): array
   updateAddress(int $customerId, int $addressId, array $data): array

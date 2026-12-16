@@ -29,9 +29,9 @@ final class CustomerAccountService implements CustomerAccounts
         return $this->customers->updateProfile($customerId, array_intersect_key($attributes, array_flip(['full_name', 'email', 'birth_date', 'gender'])));
     }
 
-    public function setPassword(int $customerId, ?string $current, string $new): void
+    public function setPassword(int $customerId, ?string $current, string $new, ?string $keepToken = null): void
     {
-        $this->auth->setPassword($customerId, $current, $new);
+        $this->auth->setPassword($customerId, $current, $new, $keepToken);
     }
 
     public function address(int $customerId, int $addressId): ?array

@@ -107,6 +107,18 @@ it('khách vãng lai dùng email đã xác minh của tài khoản, SĐT chưa c
     expect(Order::query()->withoutGlobalScopes()->latest('id')->first()->customer_id)->not->toBe($account->id);
 });
 
+it('đổi mật khẩu thu hồi các phiên khác của khách; phiên đang dùng để đổi vẫn giữ', function () {
+    $customer = H::account();
+    $login = fn (): string => $this->postJson(H::API.'/auth/login', ['email' => $customer->email, 'password' => H::PASSWORD], H::CHANNEL)->assertOk()->json('meta.token');
+    $current = $login();
+    $other = $login();
+
+    $this->putJson(H::API.'/me/password', ['current_password' => H::PASSWORD, 'password' => 'mat-khau-moi-123', 'password_confirmation' => 'mat-khau-moi-123'], H::auth($current))->assertNoContent();
+
+    $this->getJson(H::API.'/me', H::auth($other))->assertStatus(401);
+    $this->getJson(H::API.'/me', H::auth($current))->assertOk();
+});
+
 it('đăng nhập email + mật khẩu (không phân biệt hoa thường); sai quá 5 lần bị chặn; đổi mật khẩu phải đúng mật khẩu hiện tại', function () {
     $customer = H::account();
     $token = $this->postJson(H::API.'/auth/login', ['email' => strtoupper($customer->email), 'password' => H::PASSWORD], H::CHANNEL)->assertOk()

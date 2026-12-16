@@ -56,7 +56,7 @@ final class AccountController
     public function password(PasswordRequest $request, CustomerAccounts $accounts): JsonResponse
     {
         $data = $request->validated();
-        $accounts->setPassword(AuthenticateCustomer::customer($request)->id, $data['current_password'] ?? null, $data['password']);
+        $accounts->setPassword(AuthenticateCustomer::customer($request)->id, $data['current_password'] ?? null, $data['password'], AuthenticateCustomer::token($request));
 
         return response()->json(null, 204);
     }
