@@ -110,6 +110,7 @@ Campaign gói **khuyến mãi + bảng giá sale/thành viên** chạy chung m�
 - Gắn bảng giá cần thêm quyền `pricing.manage`; người chỉ có `promotion.manage` sửa campaign không đụng danh sách bảng giá.
 - **Báo cáo** trên trang campaign: số đơn dùng khuyến mãi của campaign, doanh thu (`OrderStatistics::summarize`), tổng giảm khuyến mãi, số khách, đơn huỷ. Chưa tính: đơn chỉ hưởng giá sale của bảng giá campaign mà không dùng khuyến mãi (dòng đơn chưa lưu nguồn bảng giá).
 - Tách thành viên khỏi campaign không đổi trạng thái của thành viên đó.
+- Khuyến mãi do plugin quản lý (`ManagedPromotions`) không gắn được vào campaign của Admin: campaign ghi lịch và trạng thái xuống thành viên, sẽ vòng qua chặn "chỉ plugin sửa".
 
 ## 5.2 Lượt mỗi khách, mã riêng, giảm tối đa, trần theo giá gốc (Implemented, 0.5.109)
 
@@ -126,7 +127,7 @@ Khuyến mãi, bảng giá sale/thành viên và campaign có thêm **lịch l�
 
 ## 5.4 Campaign do plugin quản lý (Implemented, 0.5.118)
 
-`Campaigns::sync(owner, key, ManagedCampaign)`: plugin (vd. `vani.pricing-campaign`) tạo campaign của mình, thành viên gồm bảng giá do plugin quản lý (`ManagedPriceLists`). Admin → Campaign hiện chỉ xem, liên kết sang plugin; báo cáo campaign dùng chung.
+`Campaigns::sync(owner, key, ManagedCampaign)`: plugin (vd. `vani.pricing-campaign`) tạo campaign của mình, thành viên gồm bảng giá do plugin quản lý (`ManagedPriceLists`) và khuyến mãi của Admin hoặc của chính plugin; bảng giá, khuyến mãi của plugin khác bị từ chối. Admin → Campaign hiện chỉ xem, liên kết sang plugin; báo cáo campaign dùng chung.
 
 ## 6. Ví dụ plugin rule
 

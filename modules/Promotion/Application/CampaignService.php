@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Promotion\Application;
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -166,10 +167,18 @@ final class CampaignService implements Campaigns
     }
 
     /**
+     * Khuyến mãi thành viên: khuyến mãi của Admin, hoặc của chính plugin quản lý campaign (`$owner`). Khuyến mãi của plugin
+     * khác không gắn được — campaign ghi lịch và trạng thái xuống thành viên, vòng qua chặn "chỉ plugin sửa".
+     *
      * @param  list<int>  $promotionIds
      */
-    private function syncPromotions(Campaign $campaign, array $promotionIds): void
+    private function syncPromotions(Campaign $campaign, array $promotionIds, ?string $owner = null): void
     {
+        $foreign = Promotion::query()->whereKey($promotionIds)->whereNotNull('managed_by')
+            ->when($owner !== null, fn (Builder $query) => $query->where('managed_by', '!=', $owner))->exists();
+        if ($foreign) {
+            throw ValidationException::withMessages(['promotion_ids' => __('promotion::messages.campaign_promotion_managed')]);
+        }
         $taken = Promotion::query()->whereKey($promotionIds)->whereNotNull('campaign_id')->where('campaign_id', '!=', $campaign->id)->pluck('name')->all();
         if ($taken !== []) {
             throw ValidationException::withMessages(['promotion_ids' => __('promotion::messages.campaign_member_taken', ['names' => implode(', ', $taken)])]);
@@ -198,7 +207,7 @@ final class CampaignService implements Campaigns
                 'lock_version' => ($campaign->lock_version ?? 0) + 1,
             ])->save();
 
-            $this->syncPromotions($campaign, $managed->promotionIds);
+            $this->syncPromotions($campaign, $managed->promotionIds, $owner);
             $this->syncPriceLists($campaign, $managed->priceListIds, $owner);
             $this->apply($campaign, 'campaign_synced');
             $this->audit->record($campaign->wasRecentlyCreated ? 'promotion.campaign.created' : 'promotion.campaign.updated', 'campaign', $campaign->id, ['code' => $campaign->code, 'owner' => $owner]);

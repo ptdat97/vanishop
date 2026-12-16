@@ -25,7 +25,7 @@ final readonly class ManagedCampaign
     /**
      * @param  string  $status  DRAFT | ACTIVE | STOPPED
      * @param  list<int>  $priceListIds
-     * @param  list<int>  $promotionIds
+     * @param  list<int>  $promotionIds  khuyến mãi của Admin hoặc do chính plugin quản lý (`ManagedPromotions`); của plugin khác → ValidationException
      * @param  string|null  $editRoute  route Admin của plugin để sửa, nhận một tham số là khoá của plugin
      */
     public function __construct(

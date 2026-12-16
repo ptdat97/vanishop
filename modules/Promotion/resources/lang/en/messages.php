@@ -17,6 +17,7 @@ return [
     'campaign_transition_invalid' => 'This campaign cannot change to that status.',
     'campaign_member_taken' => 'Already part of another campaign: :names.',
     'campaign_price_list_invalid' => 'Only sale/member price lists can be attached (not the base price list).',
+    'campaign_promotion_managed' => 'Plugin-managed promotions cannot be added to this campaign.',
     'campaign_activated' => 'Campaign activated — its promotions and price lists run on schedule.',
     'campaign_stopped_now' => 'Campaign stopped — all of its promotions and price lists are off.',
     'campaign_managed' => 'This campaign is managed by a plugin — edit it on the plugin screen.',

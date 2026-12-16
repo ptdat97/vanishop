@@ -95,6 +95,23 @@ it('từ chối: lịch sai, bảng giá base, thành viên đã thuộc campaig
     expect(Campaign::query()->count())->toBe(0)->and($this->promotion->fresh()->campaign_id)->toBeNull();
 });
 
+it('khuyến mãi do plugin quản lý: Admin không chọn/gắn được vào campaign; plugin chỉ gắn được khuyến mãi của chính mình', function () {
+    $managed = C::promotion(['name' => 'Combo của plugin']);
+    T::seed(fn () => $managed->update(['managed_by' => 'vani.bundles', 'managed_key' => '7', 'status' => 'active']));
+
+    $this->get("{$this->base}/create")->assertInertia(fn (Assert $page) => $page->where('promotions', fn ($promotions): bool => collect($promotions)->pluck('id')->doesntContain($managed->id)));
+    $this->post($this->base, ($this->payload)(['promotion_ids' => [$managed->id]]))->assertSessionHasErrors('promotion_ids');
+    expect(Campaign::query()->count())->toBe(0)->and($managed->fresh()->status)->toBe('active');
+
+    $campaigns = app(Campaigns::class);
+    $window = [now()->addDay()->getTimestamp(), now()->addDays(2)->getTimestamp()];
+    expect(fn () => $campaigns->sync('vani.khac', '1', new ManagedCampaign('X', 'draft', ...$window, promotionIds: [$managed->id])))->toThrow(ValidationException::class)
+        ->and($managed->fresh()->campaign_id)->toBeNull();
+
+    $id = $campaigns->sync('vani.bundles', '1', new ManagedCampaign('Combo 12.12', 'draft', ...$window, promotionIds: [$managed->id, $this->promotion->id]));
+    expect($managed->fresh()->campaign_id)->toBe($id)->and($this->promotion->fresh()->campaign_id)->toBe($id);
+});
+
 it('không có quyền bảng giá: sửa campaign không đụng tới danh sách bảng giá', function () {
     $this->post($this->base, ($this->payload)());
     $campaign = Campaign::query()->sole();

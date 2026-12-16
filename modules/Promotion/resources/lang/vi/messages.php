@@ -17,6 +17,7 @@ return [
     'campaign_transition_invalid' => 'Không thể chuyển trạng thái campaign này.',
     'campaign_member_taken' => 'Đã thuộc campaign khác: :names.',
     'campaign_price_list_invalid' => 'Chỉ gắn được bảng giá sale/member (không gắn bảng giá base).',
+    'campaign_promotion_managed' => 'Khuyến mãi do plugin quản lý không gắn được vào campaign này.',
     'campaign_activated' => 'Đã kích hoạt campaign — khuyến mãi và bảng giá chạy theo lịch.',
     'campaign_stopped_now' => 'Đã dừng campaign — mọi khuyến mãi và bảng giá của campaign đã tắt.',
     'campaign_managed' => 'Campaign này do plugin quản lý — sửa ở màn hình của plugin.',

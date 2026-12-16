@@ -47,13 +47,13 @@ final class AdminQueries
     }
 
     /**
-     * Khuyến mãi chọn được cho chiến dịch: chưa thuộc chiến dịch nào hoặc thuộc chính chiến dịch đang sửa.
+     * Khuyến mãi chọn được cho chiến dịch: không do plugin quản lý, chưa thuộc chiến dịch nào hoặc thuộc chính chiến dịch đang sửa.
      *
      * @return Collection<int, Promotion>
      */
     public function promotionsForCampaign(?int $campaignId): Collection
     {
-        return Promotion::query()->where(fn (Builder $query) => $query->whereNull('campaign_id')->when($campaignId !== null, fn (Builder $q) => $q->orWhere('campaign_id', $campaignId)))
+        return Promotion::query()->whereNull('managed_by')->where(fn (Builder $query) => $query->whereNull('campaign_id')->when($campaignId !== null, fn (Builder $q) => $q->orWhere('campaign_id', $campaignId)))
             ->orderByDesc('id')->get(['id', 'name', 'requires_voucher']);
     }
 }
