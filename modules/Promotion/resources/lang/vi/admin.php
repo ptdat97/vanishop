@@ -42,6 +42,7 @@ return [
         'status' => 'Trạng thái',
     ],
     'promotions_form' => [
+        'vouchers_count' => 'Mã giảm giá (:count)',
         'priority' => 'Độ ưu tiên',
         'action_config' => 'Cấu hình giảm giá (JSON)',
         'invalid_action_config' => 'Nhập một đối tượng JSON hợp lệ.',
@@ -102,6 +103,7 @@ return [
         'valid_until' => 'Hiệu lực đến',
     ],
     'promotions_index' => [
+        'priority_value' => 'ưu tiên :priority',
         'campaigns' => 'Campaign',
         'managed' => 'Plugin',
         'active_period' => 'Hiệu lực',

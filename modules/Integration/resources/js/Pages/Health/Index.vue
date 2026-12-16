@@ -182,7 +182,7 @@ function resume(id: number): void {
                 <button v-if="can.replay && ['failed', 'dead'].includes(row.status)" class="text-indigo-600 hover:underline" @click="replay([row.id])">{{ t('integration::admin.health_index.resend') }}</button>
             </template>
             <template #expanded="{ row }">
-                <div class="mb-1 text-xs text-slate-500">Correlation ID: {{ row.correlation_id ?? '—' }}</div>
+                <div class="mb-1 text-xs text-slate-500">{{ t('integration::admin.health_index.correlation_id', { id: row.correlation_id ?? '—' }) }}</div>
                 <pre class="max-h-80 overflow-auto text-xs">{{ JSON.stringify(row.payload, null, 2) }}</pre>
             </template>
         </DataTable>

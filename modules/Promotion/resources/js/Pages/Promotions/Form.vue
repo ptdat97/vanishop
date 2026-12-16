@@ -261,7 +261,7 @@ function toggleVoucher(voucher: { id: number; status: string }): void {
     </form>
 
     <section v-if="promotion && promotion.requires_voucher" class="mt-6 max-w-3xl rounded-lg border border-slate-200 bg-white p-5">
-        <h2 class="mb-3 font-semibold">Voucher ({{ vouchersTotal }})</h2>
+        <h2 class="mb-3 font-semibold">{{ t('promotion::admin.promotions_form.vouchers_count', { count: vouchersTotal }) }}</h2>
         <form v-if="!promotion.managed" class="mb-4 grid gap-3 sm:grid-cols-5" @submit.prevent="createVouchers">
             <input v-model="voucherForm.code" :class="inputClass" :placeholder="t('promotion::admin.promotions_form.specific_code_sale10')" />
             <input v-model="voucherForm.prefix" :class="inputClass" :placeholder="t('promotion::admin.promotions_form.prefix')" />

@@ -123,3 +123,57 @@ it('mở trang từ DataTable bằng row-url; row-click chỉ cho thao tác tạ
 
     expect($offenders)->toBe([]);
 });
+
+/**
+ * Chữ cố định trong template Vue của Admin: nội dung giữa các thẻ, thuộc tính hiển thị tĩnh (`title="…"`) và thuộc tính bind chỉ là
+ * một chuỗi (`:placeholder="'…'"`). Chữ không dấu ("Xem", "Kho") và tiếng Anh ("Priority") lọt qua luật 5 của TranslationKeysTest.
+ *
+ * @return list<string> `file:dòng: chữ`
+ */
+function adminHardCodedTexts(): array
+{
+    // Thuật ngữ giữ nguyên ở mọi ngôn ngữ; mã/đường dẫn/lệnh nhận ra bằng mẫu bên dưới.
+    $allowed = ['SKU', 'Email', 'Email:', 'SEO', 'Barcode', 'Video', '▶ Video', 'Plugin', 'Lookbook', 'Menu', 'Tag', 'Size', 'Catalog', 'Link', 'File', 'Meta title', 'Meta description', 'Integration Client'];
+    $technical = '~^([/#]|https?:|vani[.:]|php artisan|[a-z0-9_.*:-]+$)~';
+    $attributes = 'title|subtitle|label|placeholder|aria-label|empty-text|empty-label|confirm-label|description|hint';
+    $found = [];
+    foreach (adminUiFiles() as $file) {
+        if (! str_ends_with($file, '.vue')) {
+            continue;
+        }
+        $source = (string) file_get_contents(base_path($file));
+        if (preg_match('~<template>(.*)</template>~s', $source, $match, PREG_OFFSET_CAPTURE) !== 1) {
+            continue;
+        }
+        [$template, $offset] = $match[1];
+        $template = (string) preg_replace_callback('~<!--.*?-->~s', fn (array $m): string => str_repeat("\n", substr_count($m[0], "\n")), $template);
+        $candidates = [];
+        preg_match_all('~(?<![:\w@-])(?:'.$attributes.')="([^"]*)"~', $template, $static, PREG_OFFSET_CAPTURE);
+        $candidates = [...$candidates, ...$static[1]];
+        preg_match_all('~:(?:'.$attributes.')="\s*(?:\'([^\'`]*)\'|`([^`$]*)`)\s*"~', $template, $bound, PREG_OFFSET_CAPTURE | PREG_UNMATCHED_AS_NULL);
+        foreach ($bound[0] as $index => $whole) {
+            $candidates[] = $bound[1][$index][0] !== null ? $bound[1][$index] : $bound[2][$index];
+        }
+        // Nội dung giữa thẻ: bỏ giá trị thuộc tính (có thể chứa `>`) và `{{ … }}`, giữ nguyên vị trí dòng.
+        $blank = fn (array $m): string => preg_replace('~[^\n]~', ' ', $m[0]);
+        $markup = (string) preg_replace_callback('~"[^"]*"|\{\{.*?\}\}~s', $blank, $template);
+        preg_match_all('~>([^<>]+)<~u', $markup, $texts, PREG_OFFSET_CAPTURE);
+        $candidates = [...$candidates, ...$texts[1]];
+        foreach ($candidates as [$raw, $position]) {
+            $raw = (string) $raw;
+            $text = trim((string) preg_replace('~\s+~u', ' ', $raw));
+            $term = trim($text, ' ·:()-—,./');
+            if (preg_match('~\p{L}{2,}~u', $text) !== 1 || in_array($text, $allowed, true) || in_array($term, $allowed, true) || preg_match($technical, $text) === 1) {
+                continue;
+            }
+            $line = substr_count($source, "\n", 0, $offset + $position + strlen($raw) - strlen(ltrim($raw))) + 1;
+            $found[] = "{$file}:{$line}: {$text}";
+        }
+    }
+
+    return $found;
+}
+
+it('template Vue không ghi cứng chữ hiển thị: dùng t(\'<module>::admin.<trang>.<khoá>\')', function () {
+    expect(adminHardCodedTexts())->toBe([]);
+});

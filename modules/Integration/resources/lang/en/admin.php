@@ -4,6 +4,7 @@
 
 return [
     'health_index' => [
+        'correlation_id' => 'Correlation ID: :id',
         'payload' => 'Payload',
         'target_placeholder' => 'Target / system',
         'active_keys_active' => ':active_keys active',

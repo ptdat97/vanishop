@@ -13,7 +13,7 @@ Dùng `@admin/Components/*` và helper `@admin/*` (`useAdminForm`, `confirmActio
 Mở trang từ `DataTable` bằng `row-url` trên cả dòng; `Link`/`a` trong ô chỉ cho đích khác hoặc dòng phức tạp; `row-click` chỉ cho thao tác tại chỗ.
 
 ## Chữ và định dạng
-`t('<module>::admin.<trang>.<khoá>')`; khoá đủ `vi`/`en` trong `resources/lang/{vi,en}/admin.php`. Không ghi cứng ngôn ngữ, `₫`, bảng nhãn trạng thái (server dịch qua `<module>::labels`). Không ghi id/mã plugin trong giao diện Core.
+`t('<module>::admin.<trang>.<khoá>')`; khoá đủ `vi`/`en` trong `resources/lang/{vi,en}/admin.php`. Không ghi cứng ngôn ngữ, `₫`, bảng nhãn trạng thái (server dịch qua `<module>::labels`). Không ghi id/mã plugin trong giao diện Core. Chữ cố định trong template (nội dung thẻ, `title`/`label`/`placeholder`/`aria-label`…) bị `AdminUiTest` chặn, kể cả chữ không dấu; thuật ngữ giữ nguyên (SKU, Email…) thêm vào danh sách cho phép của test.
 
 ## Form
 Form tạo/sửa dùng `useAdminForm`, truyền `lockVersion` khi có `lock_version`. Không `structuredClone` props Inertia.

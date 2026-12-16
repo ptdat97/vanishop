@@ -108,7 +108,7 @@ function promotionUrl(promotion: { managed: boolean; edit_url: string }): string
             <div class="mt-1 flex flex-wrap items-center gap-1 text-xs text-slate-400">
                 <StatusBadge v-if="row.managed" :label="t('promotion::admin.promotions_index.managed')" tone="info" />
                 <StatusBadge :label="row.running ? t('promotion::admin.promotions_index.running') : row.status === 'active' ? t('promotion::admin.promotions_index.outside_period') : (labels.promotion_status[row.status] ?? row.status)" :tone="row.running ? 'success' : 'neutral'" />
-                {{ row.stacking === 'exclusive' ? t('promotion::admin.promotions_index.exclusive') : t('promotion::admin.promotions_index.stackable') }} · priority {{ row.priority }}
+                {{ row.stacking === 'exclusive' ? t('promotion::admin.promotions_index.exclusive') : t('promotion::admin.promotions_index.stackable') }} · {{ t('promotion::admin.promotions_index.priority_value', { priority: row.priority }) }}
             </div>
         </template>
         <template #cell-action="{ row }">{{ describe(row.action_type, row.action_label, row.action_config) }}</template>

@@ -4,6 +4,7 @@
 
 return [
     'health_index' => [
+        'correlation_id' => 'Mã tương quan: :id',
         'payload' => 'Nội dung gửi',
         'target_placeholder' => 'Đích / hệ thống',
         'active_keys_active' => ':active_keys còn hiệu lực',

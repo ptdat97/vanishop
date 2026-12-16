@@ -42,6 +42,7 @@ return [
         'status' => 'Status',
     ],
     'promotions_form' => [
+        'vouchers_count' => 'Vouchers (:count)',
         'priority' => 'Priority',
         'action_config' => 'Discount configuration (JSON)',
         'invalid_action_config' => 'Enter a valid JSON object.',
@@ -102,6 +103,7 @@ return [
         'valid_until' => 'Valid until',
     ],
     'promotions_index' => [
+        'priority_value' => 'priority :priority',
         'campaigns' => 'Campaigns',
         'managed' => 'Plugin',
         'active_period' => 'Active period',
