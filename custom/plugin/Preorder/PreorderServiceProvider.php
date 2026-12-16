@@ -55,11 +55,7 @@ final class PreorderServiceProvider extends PluginServiceProvider
             if ($event->onHandDelta <= 0) {
                 return;
             }
-            $incoming = $this->app->make(IncomingStock::class);
-            $current = $incoming->forVariants([$event->variantId])[$event->variantId] ?? null;
-            if ($current !== null) {
-                $incoming->set($event->variantId, $current->quantity - $event->onHandDelta, $current->expectedOn, $current->source);
-            }
+            $this->app->make(IncomingStock::class)->reduce($event->variantId, $event->onHandDelta);
         });
 
         $this->extendStockScreen();

@@ -40,6 +40,21 @@ final class IncomingStockService implements IncomingStock
         event(new AvailabilityChanged([$variantId]));
     }
 
+    public function reduce(int $variantId, int $quantity): void
+    {
+        if ($quantity <= 0) {
+            return;
+        }
+
+        // Mỗi câu lệnh khoá dòng và đọc số mới nhất: lần trừ đồng thời chờ nhau, không ghi đè.
+        $changed = DB::transaction(fn (): bool => DB::table('incoming_stock')->where('variant_id', $variantId)->where('quantity', '>', $quantity)
+            ->decrement('quantity', $quantity, ['updated_at' => now()]) > 0
+            || DB::table('incoming_stock')->where('variant_id', $variantId)->where('quantity', '<=', $quantity)->delete() > 0);
+        if ($changed) {
+            event(new AvailabilityChanged([$variantId]));
+        }
+    }
+
     public function forVariants(array $variantIds): array
     {
         if ($variantIds === []) {

@@ -549,6 +549,7 @@ class Modules\Inventory\Contracts\Data\LocationData
   toArray(): array
 interface Modules\Inventory\Contracts\IncomingStock [experimental]
   set(int $variantId, int $quantity, ?string $expectedOn, string $source): void
+  reduce(int $variantId, int $quantity): void
   forVariants(array $variantIds): array
   dueBy(string $date): array
 interface Modules\Inventory\Contracts\InventoryReconciliation

@@ -20,6 +20,12 @@ interface IncomingStock
     public function set(int $variantId, int $quantity, ?string $expectedOn, string $source): void;
 
     /**
+     * Trừ `quantity` khỏi số đang về của SKU (hàng đã về kho), nguyên tử: hai lần nhập kho đồng thời không mất lần trừ nào.
+     * Còn ≤ 0 → xoá. Giữ ngày dự kiến và nguồn. `quantity` ≤ 0 hoặc SKU không có hàng đang về → không làm gì.
+     */
+    public function reduce(int $variantId, int $quantity): void;
+
+    /**
      * @param  list<int>  $variantIds
      * @return array<int, IncomingStockData> variant id => hàng đang về (không có: bỏ qua)
      */
