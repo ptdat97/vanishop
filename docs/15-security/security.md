@@ -20,6 +20,7 @@ Admin chạy cùng domain với storefront, dưới đường dẫn **cấu hìn
 | Rate limit đăng nhập (5 lần/phút theo email + IP) | Implemented |
 | Chỉ nhân viên `active` đăng nhập được; bị khoá thì bị đăng xuất ở request kế tiếp | Implemented |
 | Audit đăng nhập/đăng xuất | Implemented |
+| Đổi hoặc đặt lại mật khẩu nhân viên thì mọi phiên Admin khác của người đó bị đăng xuất ở request kế tiếp (dấu vân tay HMAC của hash mật khẩu lưu trong phiên); phiên vừa đổi mật khẩu được giữ | Implemented (`ResolveStaffContext`) |
 | Mật khẩu ≥ 12 ký tự (`Password::defaults()`); kiểm tra danh sách mật khẩu bị lộ (`uncompromised()`, bật mặc định ở production qua `VANI_ADMIN_CHECK_BREACHED_PASSWORDS`, chỉ gửi 5 ký tự đầu của hash SHA-1 ra ngoài) | Implemented |
 | Cookie phiên Admin riêng `vanishop_admin_session`, path = đường dẫn Admin (kể cả `XSRF-TOKEN`), hết hạn sau `VANI_ADMIN_IDLE_MINUTES` (30) phút không hoạt động | Implemented (`ConfigureAdminSession`) |
 | IP allowlist tuỳ chọn `VANI_ADMIN_IP_ALLOWLIST` (IP/CIDR), ngoài danh sách thì trả **404**, không lộ Admin. Khuyến nghị bật ở production. Sau CDN/proxy cần cấu hình trusted proxies để lấy đúng IP khách | Implemented (`AdminGate`) |

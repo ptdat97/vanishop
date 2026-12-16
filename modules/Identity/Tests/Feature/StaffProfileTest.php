@@ -35,6 +35,30 @@ it('đổi mật khẩu cần mật khẩu hiện tại đúng và theo chính s
         ->and(AuditLog::query()->where('action', 'identity.staff.password_changed')->exists())->toBeTrue();
 });
 
+it('mật khẩu đổi ở nơi khác (đặt lại qua link, máy khác) → phiên Admin đang mở bị đăng xuất; phiên vừa đổi mật khẩu thì giữ', function () {
+    // Mỗi request nạp lại nhân viên từ phiên như request thật (test giữ guard trong bộ nhớ giữa các request).
+    $fresh = function (): void {
+        app('auth')->forgetGuards();
+    };
+    app('auth')->forgetGuards();
+    $this->post('/admin/login', ['email' => $this->staff->email, 'password' => 'mat-khau-cu-123'])->assertRedirect();
+    $fresh();
+    $this->get('/admin/ho-so')->assertOk();
+
+    $fresh();
+    $this->put('/admin/ho-so/mat-khau', ['current_password' => 'mat-khau-cu-123', 'password' => 'Mat-khau-moi-456!', 'password_confirmation' => 'Mat-khau-moi-456!'])
+        ->assertSessionHasNoErrors();
+    $fresh();
+    $this->get('/admin/ho-so')->assertOk();
+
+    // Máy khác đặt lại mật khẩu: phiên này còn giữ dấu mật khẩu cũ.
+    $this->staff->fresh()->forceFill(['password' => 'Mat-khau-khac-789!'])->save();
+    $fresh();
+    $this->get('/admin/ho-so')->assertRedirect(route('admin.login'));
+    $fresh();
+    $this->get('/admin/ho-so')->assertRedirect(route('admin.login'));
+});
+
 it('vani:staff:reset-password in link đặt lại (đang hoạt động) hoặc lời mời (chưa kích hoạt); từ chối nhân viên bị khoá, email lạ', function () {
     $this->artisan('vani:staff:reset-password', ['email' => $this->staff->email])
         ->expectsOutputToContain(url('/admin/dat-lai-mat-khau/'))->assertSuccessful();

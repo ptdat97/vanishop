@@ -18,16 +18,22 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Admin: CurrentContext = nhân viên đang đăng nhập + locale. Ngôn ngữ Admin theo hồ sơ nhân viên (§3.3-3) nếu cửa hàng
  * hỗ trợ, không thì ngôn ngữ mặc định.
+ *
+ * Phiên giữ dấu mật khẩu của nhân viên: mật khẩu đổi ở nơi khác (đặt lại qua link, máy khác) → phiên này bị đăng xuất; phiên
+ * vừa đổi mật khẩu lưu dấu mới nên giữ. Dấu gắn với id nhân viên (khác `AuthenticateSession` của Laravel): đăng nhập người
+ * khác trên cùng trình duyệt không bị coi là đổi mật khẩu.
  */
 final class ResolveStaffContext
 {
+    private const string PASSWORD_KEY = 'vani.staff_password';
+
     public function __construct(private readonly CurrentContext $context) {}
 
     public function handle(Request $request, Closure $next): Response
     {
         $staff = $request->user('staff');
 
-        if (! $staff instanceof StaffUser || ! $staff->isActive()) {
+        if (! $staff instanceof StaffUser || ! $staff->isActive() || $this->passwordChangedElsewhere($request, $staff)) {
             Auth::guard('staff')->logout();
 
             return redirect()->route('admin.login');
@@ -43,6 +49,24 @@ final class ResolveStaffContext
             locale: app()->getLocale(),
         ));
 
-        return $next($request);
+        $response = $next($request);
+        if ($request->hasSession()) {
+            $request->session()->put(self::PASSWORD_KEY, ['id' => $staff->id, 'hash' => self::fingerprint($staff)]);
+        }
+
+        return $response;
+    }
+
+    private function passwordChangedElsewhere(Request $request, StaffUser $staff): bool
+    {
+        $stored = $request->hasSession() ? $request->session()->get(self::PASSWORD_KEY) : null;
+
+        return is_array($stored) && ($stored['id'] ?? null) === $staff->id && ! hash_equals((string) ($stored['hash'] ?? ''), self::fingerprint($staff));
+    }
+
+    /** HMAC của hash mật khẩu — phiên không chứa hash mật khẩu thật. */
+    private static function fingerprint(StaffUser $staff): string
+    {
+        return hash_hmac('sha256', (string) $staff->getAuthPassword(), (string) config('app.key'));
     }
 }
