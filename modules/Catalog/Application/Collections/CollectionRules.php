@@ -20,17 +20,19 @@ use Modules\Shared\Contracts\PageCacheInvalidator;
  * Admin/storefront, nên "Đầm" gồm cả danh mục con, "màu đen" theo nhóm màu như khách lọc:
  * - `category` / `brand` / `attribute` (giá trị thuộc tính) / `option` (mã lọc của tuỳ chọn): khớp bất kỳ giá trị đã chọn;
  * - `new_within_days`: sản phẩm tạo trong N ngày gần nhất (lệnh hằng ngày cập nhật — `vani:catalog:refresh-collections`);
+ * - `price`: giá bán thấp nhất khách vãng lai thấy lúc này (`sale_price_min`, Pricing ghi — gồm sale/chiến dịch đang chạy)
+ *   trong khoảng `min`–`max` (đơn vị nhỏ nhất, bỏ trống một đầu được); sản phẩm chưa có giá không khớp;
  * - `match`: `all` = khớp mọi điều kiện, `any` = khớp ít nhất một;
  * - `in_stock_only`: chỉ sản phẩm còn hàng (mặc định giữ cả sản phẩm hết hàng — bộ sưu tập không nhảy theo tồn);
  * - `include` / `exclude`: id sản phẩm thêm/loại bằng tay, ưu tiên hơn điều kiện.
  * Chỉ sản phẩm `active` khớp điều kiện; sản phẩm thêm tay vào được như bộ sưu tập thủ công (storefront vẫn ẩn bản nháp).
  *
- * @phpstan-type Condition array{type: string, ids?: list<int>, attribute_id?: int, option_type_id?: int, tokens?: list<string>, days?: int}
+ * @phpstan-type Condition array{type: string, ids?: list<int>, attribute_id?: int, option_type_id?: int, tokens?: list<string>, days?: int, min?: int|null, max?: int|null}
  * @phpstan-type Rules array{match: string, conditions: list<Condition>, in_stock_only: bool, include: list<int>, exclude: list<int>}
  */
 final class CollectionRules
 {
-    public const array TYPES = ['category', 'brand', 'attribute', 'option', 'new_within_days'];
+    public const array TYPES = ['category', 'brand', 'attribute', 'option', 'new_within_days', 'price'];
 
     /** Số sản phẩm thêm/loại tay tối đa mỗi bộ sưu tập. */
     public const int MAX_MANUAL = 500;
@@ -169,6 +171,16 @@ final class CollectionRules
     public static function usesTime(array $rules): bool
     {
         return in_array('new_within_days', array_column($rules['conditions'] ?? [], 'type'), true);
+    }
+
+    /**
+     * Bộ sưu tập có điều kiện khoảng giá — giá bán đổi thì tính lại.
+     *
+     * @param  array<string, mixed>  $rules
+     */
+    public static function usesPrice(array $rules): bool
+    {
+        return in_array('price', array_column($rules['conditions'] ?? [], 'type'), true);
     }
 
     /**
@@ -334,6 +346,9 @@ final class CollectionRules
             'attribute' => $facet('attribute:'.($condition['attribute_id'] ?? 0), $condition['ids'] ?? []),
             'option' => $facet('option:'.($optionCodes[$condition['option_type_id'] ?? 0] ?? ''), $condition['tokens'] ?? []),
             'new_within_days' => $query->where('pl.created_at', '>=', now()->subDays((int) ($condition['days'] ?? 0))),
+            'price' => $query->whereNotNull('pl.sale_price_min')
+                ->when(($condition['min'] ?? null) !== null, fn (Builder $inner) => $inner->where('pl.sale_price_min', '>=', $condition['min']))
+                ->when(($condition['max'] ?? null) !== null, fn (Builder $inner) => $inner->where('pl.sale_price_min', '<=', $condition['max'])),
             default => $query->whereRaw('1 = 0'),
         };
     }
@@ -353,10 +368,28 @@ final class CollectionRules
             'attribute' => $ids !== [] && DB::table('attribute_values')->where('attribute_id', (int) ($raw['attribute_id'] ?? 0))->whereIn('id', $ids)->count() === count($ids)
                 ? ['type' => 'attribute', 'attribute_id' => (int) $raw['attribute_id'], 'ids' => $ids] : null,
             'option' => $this->optionCondition($raw),
+            'price' => $this->priceCondition($raw),
             'new_within_days' => is_numeric($raw['days'] ?? null) && (int) $raw['days'] >= 1 && (int) $raw['days'] <= 365
                 ? ['type' => 'new_within_days', 'days' => (int) $raw['days']] : null,
             default => null,
         };
+    }
+
+    /**
+     * Khoảng giá: ít nhất một đầu, không âm, `min` ≤ `max`.
+     *
+     * @param  array<string, mixed>  $raw
+     * @return Condition|null
+     */
+    private function priceCondition(array $raw): ?array
+    {
+        $bound = fn (string $key): ?int => is_numeric($raw[$key] ?? null) && (int) $raw[$key] >= 0 ? (int) $raw[$key] : null;
+        [$min, $max] = [$bound('min'), $bound('max')];
+        if (($min === null && $max === null) || ($min !== null && $max !== null && $min > $max)) {
+            return null;
+        }
+
+        return ['type' => 'price', 'min' => $min, 'max' => $max];
     }
 
     /**

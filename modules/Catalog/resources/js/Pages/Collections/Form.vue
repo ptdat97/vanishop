@@ -5,6 +5,7 @@ import { useAdminForm } from '@admin/forms';
 import ExtensionFormSections from '@admin/Components/Extensions/ExtensionFormSections.vue';
 import FormField from '@admin/Components/FormField.vue';
 import MediaField from '@admin/Components/Media/MediaField.vue';
+import MoneyInput from '@admin/Components/MoneyInput.vue';
 import MultiSelect from '@admin/Components/MultiSelect.vue';
 import Select from '@admin/Components/Select.vue';
 import { confirmAction } from '@admin/confirm';
@@ -22,10 +23,10 @@ import TaxonomyFormLayout from '../../Components/Taxonomy/TaxonomyFormLayout.vue
 import type { CatalogLabels, Translations } from '../../types';
 
 type Fields = 'name' | 'slug' | 'description' | 'meta_title' | 'meta_description';
-type ConditionType = 'category' | 'brand' | 'attribute' | 'option' | 'new_within_days';
-type Condition = { type: ConditionType; ids?: number[]; attribute_id?: number; option_type_id?: number; tokens?: string[]; days?: number };
+type ConditionType = 'category' | 'brand' | 'attribute' | 'option' | 'new_within_days' | 'price';
+type Condition = { type: ConditionType; ids?: number[]; attribute_id?: number; option_type_id?: number; tokens?: string[]; days?: number; min?: number | null; max?: number | null };
 type Rules = { match: 'all' | 'any'; conditions: Condition[]; in_stock_only: boolean; include: string; exclude: string };
-type EditableCondition = { type: ConditionType; ids: number[]; attribute_id: number | null; option_type_id: number | null; tokens: string[]; days: number };
+type EditableCondition = { type: ConditionType; ids: number[]; attribute_id: number | null; option_type_id: number | null; tokens: string[]; days: number; min: number | null; max: number | null };
 type ValueGroup<T> = { id: number; label: string; values: Array<{ id: T; label: string }> };
 type Preview = { total: number; products: Array<{ code: string; name: string | null }> };
 
@@ -54,7 +55,7 @@ const baseUrl = computed(() => props.baseUrl);
 const MAX_CONDITIONS = 10;
 
 function editable(condition: Condition): EditableCondition {
-    return { type: condition.type, ids: condition.ids ?? [], attribute_id: condition.attribute_id ?? null, option_type_id: condition.option_type_id ?? null, tokens: condition.tokens ?? [], days: condition.days ?? 30 };
+    return { type: condition.type, ids: condition.ids ?? [], attribute_id: condition.attribute_id ?? null, option_type_id: condition.option_type_id ?? null, tokens: condition.tokens ?? [], days: condition.days ?? 30, min: condition.min ?? null, max: condition.max ?? null };
 }
 
 /** Chỉ gửi khoá của loại điều kiện (server từ chối khoá thừa/rỗng). */
@@ -66,6 +67,8 @@ function payload(condition: EditableCondition): Condition {
             return { type: 'option', option_type_id: condition.option_type_id ?? 0, tokens: condition.tokens };
         case 'new_within_days':
             return { type: 'new_within_days', days: condition.days };
+        case 'price':
+            return { type: 'price', min: condition.min, max: condition.max };
         default:
             return { type: condition.type, ids: condition.ids };
     }
@@ -112,6 +115,7 @@ const typeOptions = computed(() => [
     ...(props.ruleOptions.attributes.length ? [{ value: 'attribute' as const, label: t('catalog::admin.collections.rule_attribute') }] : []),
     ...(props.ruleOptions.options.length ? [{ value: 'option' as const, label: t('catalog::admin.collections.rule_option') }] : []),
     { value: 'new_within_days' as const, label: t('catalog::admin.collections.rule_new_within_days') },
+    { value: 'price' as const, label: t('catalog::admin.collections.rule_price') },
 ]);
 const attributeOptions = computed(() => recordOptions(props.ruleOptions.attributes));
 const optionTypeOptions = computed(() => recordOptions(props.ruleOptions.options));
@@ -227,6 +231,17 @@ async function destroy(): Promise<void> {
                         <FormField :for="`collection-condition-${index}-tokens`" :label="t('catalog::admin.collections.rule_values')">
                             <MultiSelect :id="`collection-condition-${index}-tokens`" v-model="condition.tokens" :options="optionTokens(condition.option_type_id)" :disabled="condition.option_type_id === null" />
                         </FormField>
+                    </div>
+                    <div v-else-if="condition.type === 'price'" class="space-y-1">
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            <FormField :label="t('catalog::admin.collections.rule_price_min')">
+                                <MoneyInput v-model="condition.min" data-price-min />
+                            </FormField>
+                            <FormField :label="t('catalog::admin.collections.rule_price_max')">
+                                <MoneyInput v-model="condition.max" data-price-max />
+                            </FormField>
+                        </div>
+                        <p class="text-xs text-slate-500">{{ t('catalog::admin.collections.rule_price_hint') }}</p>
                     </div>
                     <FormField v-else :for="`collection-condition-${index}-days`" :label="t('catalog::admin.collections.rule_days')" :hint="t('catalog::admin.collections.rule_days_hint')">
                         <input :id="`collection-condition-${index}-days`" v-model.number="condition.days" :class="inputClass" type="number" min="1" max="365" />

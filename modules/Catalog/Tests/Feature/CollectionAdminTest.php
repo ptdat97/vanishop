@@ -291,3 +291,29 @@ it('chặn xoá thuộc tính hoặc loại tuỳ chọn đang là điều kiệ
     $this->delete("/admin/catalog/attributes/{$material->id}")->assertSessionHasNoErrors();
     $this->delete("/admin/catalog/option-types/{$fabric->option_type_id}")->assertSessionHasNoErrors();
 });
+
+it('điều kiện khoảng giá theo giá bán thật: sale đang chạy đưa sản phẩm vào, hết sale thì rời bộ sưu tập', function () {
+    $onSale = T::product($this->brand->id, ['product_code' => 'SALE01']);
+    $cheap = T::product($this->brand->id, ['product_code' => 'CHEAP01']);
+    $dear = T::product($this->brand->id, ['product_code' => 'DEAR01']);
+    [$onSaleVariant] = P::variants($onSale, ['S']);
+    [$cheapVariant] = P::variants($cheap, ['S']);
+    [$dearVariant] = P::variants($dear, ['S']);
+    P::priceList(['code' => 'base'], [$onSaleVariant->id => [500_000], $cheapVariant->id => [200_000], $dearVariant->id => [400_000]]);
+    P::priceList(['code' => 'sale', 'type' => 'sale', 'priority' => 10, 'ends_at' => now()->addHour()], [$onSaleVariant->id => [250_000]]);
+    $base = '/admin/catalog/collections';
+
+    $this->post($base, [...collectionPayload(''), 'rules' => automaticRules([['type' => 'price', 'min' => 300_000, 'max' => 100_000]])])->assertSessionHasErrors('rules.conditions.0');
+    $this->post($base, [...collectionPayload(''), 'rules' => automaticRules([['type' => 'price', 'min' => null, 'max' => null]])])->assertSessionHasErrors('rules.conditions.0');
+    $this->post($base, [...collectionPayload(''), 'rules' => automaticRules([['type' => 'price', 'min' => 100_000, 'max' => 300_000]])])->assertSessionHasNoErrors();
+    $collection = ProductCollection::query()->sole();
+    expect($collection->rules['conditions'])->toBe([['type' => 'price', 'min' => 100_000, 'max' => 300_000]])
+        ->and($collection->products()->pluck('product_code')->sort()->values()->all())->toBe(['CHEAP01', 'SALE01']);
+
+    $this->artisan('vani:pricing:sync-sale-prices')->assertSuccessful();
+    $this->travel(2)->hours();
+    $this->artisan('vani:pricing:sync-sale-prices')->assertSuccessful();
+
+    expect($collection->products()->pluck('product_code')->all())->toBe(['CHEAP01']);
+    $this->assertDatabaseMissing('product_facet_values', ['facet' => 'collection', 'token' => (string) $collection->id, 'product_id' => $onSale->id]);
+});

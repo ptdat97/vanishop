@@ -94,6 +94,10 @@ return [
         'include_hint' => 'One code per line; added even if they do not match.',
         'exclude' => 'Always exclude (product codes)',
         'exclude_hint' => 'One code per line; removed even if they match.',
+        'rule_price' => 'Selling price range',
+        'rule_price_min' => 'Price from',
+        'rule_price_max' => 'Price to',
+        'rule_price_hint' => 'Lowest price shoppers see now, including running sales and campaigns; leave one end empty for no limit.',
     ],
     'variant_weight_input' => [
         'label' => 'Weight (g)',

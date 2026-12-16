@@ -5,15 +5,22 @@ declare(strict_types=1);
 namespace Modules\Pricing\Application;
 
 use Illuminate\Support\Collection;
+use Modules\Catalog\Contracts\Data\VariantData;
 use Modules\Catalog\Contracts\ListPrices;
 use Modules\Catalog\Contracts\VariantDirectory;
+use Modules\Pricing\Contracts\Data\PricingContext;
+use Modules\Pricing\Contracts\PriceResolver;
 use Modules\Pricing\Persistence\Models\Price;
 use Modules\Pricing\Persistence\Models\PriceList;
 
 /**
- * Ghi giá niêm yết thấp nhất của sản phẩm sang Catalog (`ListPrices`) để trang danh sách lọc/sắp xếp theo giá.
- * Giá niêm yết = bảng giá `base`, mức mua từ 1 sản phẩm; lấy mức thấp nhất trong các biến thể của sản phẩm (kể cả
- * biến thể ngừng bán — Catalog không báo đổi trạng thái biến thể sang Pricing; lệnh chạy hằng ngày tự sửa lệch).
+ * Ghi giá của sản phẩm sang Catalog (`ListPrices`):
+ * - giá niêm yết thấp nhất (lọc/sắp xếp trang danh sách) = bảng giá `base`, mức mua từ 1 sản phẩm, thấp nhất trong các
+ *   biến thể (kể cả biến thể ngừng bán; lệnh chạy hằng ngày tự sửa lệch);
+ * - giá bán thấp nhất (điều kiện khoảng giá của bộ sưu tập) = giá `PriceResolver` cho khách vãng lai lúc này — gồm
+ *   bảng giá sale/chiến dịch đang chạy và còn suất — thấp nhất trong các SKU đang bán.
+ * Giá bán đổi theo thời gian không kèm sự kiện nên còn tính lại tại mốc lịch bảng giá (`vani:pricing:sync-sale-prices`)
+ * và khi suất giá hết/mở lại (PriceQuotaService).
  */
 final class ListPriceSync
 {
@@ -24,6 +31,7 @@ final class ListPriceSync
     public function __construct(
         private readonly VariantDirectory $variants,
         private readonly ListPrices $listPrices,
+        private readonly PriceResolver $prices,
     ) {}
 
     /**
@@ -61,9 +69,11 @@ final class ListPriceSync
     }
 
     /**
+     * Tính lại cho các sản phẩm này.
+     *
      * @param  list<int>  $productIds
      */
-    private function forProducts(array $productIds): void
+    public function forProducts(array $productIds): void
     {
         if ($productIds === []) {
             return;
@@ -82,6 +92,36 @@ final class ListPriceSync
         }
 
         $this->listPrices->setMinimums($minimums);
+        $this->listPrices->setSaleMinimums($this->saleMinimums($byProduct, $productIds));
+    }
+
+    /**
+     * @param  array<int, list<VariantData>>  $byProduct
+     * @param  list<int>  $productIds
+     * @return array<int, int|null>
+     */
+    private function saleMinimums(array $byProduct, array $productIds): array
+    {
+        $selling = [];
+        foreach ($byProduct as $productId => $variants) {
+            foreach ($variants as $variant) {
+                if ($variant->status === 'active') {
+                    $selling[$variant->id] = (int) $productId;
+                }
+            }
+        }
+        $resolved = $selling === [] ? [] : $this->prices->forVariants(array_keys($selling), new PricingContext(now()->getTimestamp()));
+
+        $minimums = array_fill_keys($productIds, null);
+        foreach ($resolved as $variantId => $price) {
+            $productId = $selling[$variantId] ?? null;
+            if ($productId !== null) {
+                $amount = $price->amount->amount;
+                $minimums[$productId] = $minimums[$productId] === null ? $amount : min($minimums[$productId], $amount);
+            }
+        }
+
+        return $minimums;
     }
 
     private function baseListId(): ?int

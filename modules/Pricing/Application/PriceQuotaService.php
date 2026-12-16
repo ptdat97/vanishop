@@ -18,7 +18,8 @@ use Modules\Pricing\Contracts\PriceQuotas;
 
 /**
  * Suất giá ({@see PriceQuotas}). Một dòng hàng có thể thuộc nhiều suất của cùng bảng giá (cả bảng + theo sản phẩm + theo
- * variant): phải còn đủ ở mọi suất.
+ * variant): phải còn đủ ở mọi suất. Suất hết hoặc mở lại (bán, huỷ, trả, sửa suất) đổi giá khách vãng lai thấy mà không có
+ * PriceChanged: đẩy SyncListPricesJob tính lại giá bán thấp nhất sang Catalog sau commit.
  *
  * @phpstan-type QuotaRow object{id: int, price_list_id: int, scope: string, scope_id: int, quota_limit: int|null, sold: int, per_customer_limit: int|null}
  */
@@ -56,6 +57,8 @@ final class PriceQuotaService implements PriceQuotas
                     DB::table('price_quotas')->insert([...$values, 'price_list_id' => $priceListId, 'scope' => $rule->scope, 'scope_id' => $rule->scopeId, 'sold' => 0, 'created_at' => now()]);
                 }
             }
+            // Sửa/gỡ suất có thể làm suất hết hoặc mở lại: tính lại giá bán của cả bảng giá.
+            $this->repriceLater([(object) ['price_list_id' => $priceListId, 'scope' => PriceQuotaRule::SCOPE_LIST, 'scope_id' => 0]]);
         });
     }
 
@@ -98,6 +101,9 @@ final class PriceQuotaService implements PriceQuotas
                 ->increment('sold', $quantity, ['updated_at' => now()]);
             if ($updated === 0) {
                 throw new PriceQuotaExceeded;
+            }
+            if ($quota->quota_limit !== null && (int) DB::table('price_quotas')->where('id', $quotaId)->value('sold') >= (int) $quota->quota_limit) {
+                $this->repriceLater([$quota]); // vừa hết suất: giá về giá thường
             }
             if ($customerId !== null) {
                 DB::table('price_quota_customers')->insertOrIgnore(['price_quota_id' => $quotaId, 'customer_id' => $customerId, 'used' => 0, 'created_at' => now(), 'updated_at' => now()]);
@@ -232,12 +238,38 @@ final class PriceQuotaService implements PriceQuotas
         return array_map(fn (VariantData $variant): int => $variant->productId, $this->variants->find(array_values(array_unique($variantIds))));
     }
 
+    /**
+     * Tính lại giá bán của các biến thể có giá trong bảng giá của suất và thuộc phạm vi suất (sau commit, chạy nền).
+     *
+     * @param  list<object>  $quotas
+     */
+    private function repriceLater(array $quotas): void
+    {
+        $variantIds = [];
+        foreach ($quotas as $quota) {
+            $priced = DB::table('prices')->where('price_list_id', $quota->price_list_id)->distinct()->pluck('variant_id')->map(fn (mixed $id): int => (int) $id)->all();
+            $products = (string) $quota->scope === PriceQuotaRule::SCOPE_PRODUCT ? $this->productsOf($priced) : [];
+            foreach ($priced as $variantId) {
+                if ($this->covers($quota, $variantId, $products[$variantId] ?? 0)) {
+                    $variantIds[] = $variantId;
+                }
+            }
+        }
+        if ($variantIds !== []) {
+            SyncListPricesJob::dispatch(array_values(array_unique($variantIds)));
+        }
+    }
+
     private function give(object $usage, int $quantity): void
     {
         if ($quantity <= 0) {
             return;
         }
         DB::table('price_quota_usages')->where('id', $usage->id)->update(['quantity' => (int) $usage->quantity - $quantity, 'updated_at' => now()]);
+        $quota = DB::table('price_quotas')->where('id', $usage->price_quota_id)->first();
+        if ($quota !== null && $quota->quota_limit !== null && (int) $quota->sold >= (int) $quota->quota_limit) {
+            $this->repriceLater([$quota]); // hết suất → mở lại
+        }
         DB::table('price_quotas')->where('id', $usage->price_quota_id)
             ->update(['sold' => DB::raw('CASE WHEN sold > '.$quantity.' THEN sold - '.$quantity.' ELSE 0 END'), 'updated_at' => now()]);
         if ($usage->customer_id !== null) {

@@ -206,6 +206,7 @@ interface Modules\Catalog\Contracts\ImageSizeProvider
   sizes(): array
 interface Modules\Catalog\Contracts\ListPrices
   setMinimums(array $minimumByProduct): void
+  setSaleMinimums(array $minimumByProduct): void
 interface Modules\Catalog\Contracts\ListingAvailability
   setInStock(array $inStockByProduct): void
 interface Modules\Catalog\Contracts\MediaDirectory

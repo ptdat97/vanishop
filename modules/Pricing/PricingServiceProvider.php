@@ -35,6 +35,7 @@ use Modules\Pricing\Application\StrategyPriceResolver;
 use Modules\Pricing\Application\VariantPriceFields;
 use Modules\Pricing\Console\ExplainPriceCommand;
 use Modules\Pricing\Console\SyncListPricesCommand;
+use Modules\Pricing\Console\SyncSalePricesCommand;
 use Modules\Pricing\Contracts\CustomerGroupDirectory;
 use Modules\Pricing\Contracts\Data\DiscountCap;
 use Modules\Pricing\Contracts\ListPriceReader;
@@ -106,16 +107,17 @@ final class PricingServiceProvider extends ModuleServiceProvider
         $this->bootModuleResources();
 
         // Giá niêm yết thấp nhất của sản phẩm cho bộ lọc/sắp xếp theo giá (Catalog `ListPrices`): theo event + tự sửa lệch hằng ngày.
-        Event::listen(PriceChanged::class, SyncListPrices::class);
+        Event::listen([PriceChanged::class, ProductListingProjected::class], SyncListPrices::class);
         Event::listen(ProductDuplicated::class, CopyDuplicatedPrices::class);
         Event::listen(ProductListingProjected::class, SyncPriceVariantIndex::class);
         Event::listen(OrderCancelled::class, [ReturnPriceQuotas::class, 'cancelled']);
         Event::listen(OrderLinesCancelled::class, [ReturnPriceQuotas::class, 'linesCancelled']);
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('vani:pricing:sync-list-prices')->dailyAt('03:10')->withoutOverlapping()->onOneServer();
+            $schedule->command('vani:pricing:sync-sale-prices')->everyMinute()->withoutOverlapping()->onOneServer();
         });
         if ($this->app->runningInConsole()) {
-            $this->commands([SyncListPricesCommand::class, ExplainPriceCommand::class]);
+            $this->commands([SyncListPricesCommand::class, SyncSalePricesCommand::class, ExplainPriceCommand::class]);
         }
     }
 }

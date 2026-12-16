@@ -11,7 +11,6 @@ use Modules\Catalog\Application\Taxonomy\OptionTypeService;
 use Modules\Catalog\Application\Taxonomy\TaxonomyService;
 use Modules\Catalog\Contracts\Data\ProductSearchQuery;
 use Modules\Catalog\Contracts\Data\ProductSearchResult;
-use Modules\Catalog\Contracts\ListPrices;
 use Modules\Catalog\Domain\CategoryStatus;
 use Modules\Catalog\Domain\ProductStatus;
 use Modules\Catalog\Persistence\Models\Attribute;
@@ -90,17 +89,17 @@ it('xoá thuộc tính bỏ facet của nó', function () {
     expect(($this->facets)('attribute'))->toBe([]);
 });
 
-it('giá niêm yết (Pricing) và còn hàng (Inventory) ghi vào read model; dựng lại giữ nguyên hai cột này', function () {
+it('giá niêm yết, giá bán (Pricing) và còn hàng (Inventory) ghi vào read model; dựng lại tính lại từ bảng giá', function () {
     [$variant] = P::variants($this->product, ['S']);
-    app(ListPrices::class)->setMinimums([$this->product->id => 250_000]);
+    P::priceList(['code' => 'base'], [$variant->id => [250_000]]);
     event(new AvailabilityChanged([$variant->id])); // chưa có tồn → hết hàng
 
-    expect(($this->listing)())->toMatchObject(['list_price_min' => 250_000, 'in_stock' => 0]);
+    expect(($this->listing)())->toMatchObject(['list_price_min' => 250_000, 'sale_price_min' => 250_000, 'in_stock' => 0]);
 
-    DB::table('product_listing')->where('product_id', $this->product->id)->update(['status' => 'x']);
+    DB::table('product_listing')->where('product_id', $this->product->id)->update(['status' => 'x', 'list_price_min' => 1, 'sale_price_min' => 1]);
     $this->artisan('vani:catalog:rebuild-listing')->assertSuccessful();
 
-    expect(($this->listing)())->toMatchObject(['status' => 'active', 'list_price_min' => 250_000]);
+    expect(($this->listing)())->toMatchObject(['status' => 'active', 'list_price_min' => 250_000, 'sale_price_min' => 250_000]);
 });
 
 it('xoá sản phẩm nháp xoá dòng read model', function () {

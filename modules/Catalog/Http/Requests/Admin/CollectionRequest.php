@@ -16,6 +16,9 @@ final class CollectionRequest extends FormRequest
     use AuthorizesCatalogManage;
     use ValidatesLocalizedSlugs;
 
+    /** Mốc giá lớn nhất của điều kiện khoảng giá (đơn vị nhỏ nhất) — bằng giới hạn số tiền của bảng giá. */
+    private const int MAX_PRICE = 1_000_000_000_000;
+
     /**
      * @return array<string, mixed>
      */
@@ -74,7 +77,7 @@ final class CollectionRequest extends FormRequest
             'rules' => [$required ? 'required' : 'nullable', 'array:match,conditions,in_stock_only,include,exclude'],
             'rules.match' => ['sometimes', Rule::in(['all', 'any'])],
             'rules.conditions' => ['required_with:rules', 'array', 'list', 'max:10'],
-            'rules.conditions.*' => ['array:type,ids,attribute_id,option_type_id,tokens,days'],
+            'rules.conditions.*' => ['array:type,ids,attribute_id,option_type_id,tokens,days,min,max'],
             'rules.conditions.*.type' => ['required', Rule::in(CollectionRules::TYPES)],
             'rules.conditions.*.ids' => ['sometimes', 'array', 'list', 'max:50'],
             'rules.conditions.*.ids.*' => ['integer'],
@@ -83,6 +86,8 @@ final class CollectionRequest extends FormRequest
             'rules.conditions.*.tokens' => ['sometimes', 'array', 'list', 'max:50'],
             'rules.conditions.*.tokens.*' => ['string', 'max:32'],
             'rules.conditions.*.days' => ['sometimes', 'integer', 'min:1', 'max:365'],
+            'rules.conditions.*.min' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:'.self::MAX_PRICE],
+            'rules.conditions.*.max' => ['sometimes', 'nullable', 'integer', 'min:0', 'max:'.self::MAX_PRICE],
             'rules.in_stock_only' => ['sometimes', 'boolean'],
             'rules.include' => ['nullable', 'string', 'max:20000'],
             'rules.exclude' => ['nullable', 'string', 'max:20000'],

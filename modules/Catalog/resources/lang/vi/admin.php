@@ -94,6 +94,10 @@ return [
         'include_hint' => 'Mỗi dòng một mã; thêm dù không khớp điều kiện.',
         'exclude' => 'Luôn loại (mã sản phẩm)',
         'exclude_hint' => 'Mỗi dòng một mã; loại dù khớp điều kiện.',
+        'rule_price' => 'Khoảng giá bán',
+        'rule_price_min' => 'Giá từ',
+        'rule_price_max' => 'Giá đến',
+        'rule_price_hint' => 'Giá bán thấp nhất khách thấy lúc này, gồm giá sale và chiến dịch đang chạy; để trống một đầu nếu không giới hạn.',
     ],
     'variant_weight_input' => [
         'label' => 'Khối lượng (g)',
