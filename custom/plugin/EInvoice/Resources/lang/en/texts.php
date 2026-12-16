@@ -36,6 +36,7 @@ return [
         'already_replacing' => 'This invoice already has a replacement.',
         'awaiting_manual_number' => 'Waiting for the invoice number issued in the invoicing software.',
         'no_lines' => 'The invoice has no lines.',
+        'interrupted' => 'Issuing was interrupted with no result — resending with the same reference.',
         'no_provider' => 'No e-invoice provider configured.',
         'not_issued' => 'The invoice has not been issued.',
         'not_open' => 'The invoice is already issued or cancelled — use cancel/replace.',

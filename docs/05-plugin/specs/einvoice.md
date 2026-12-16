@@ -59,7 +59,7 @@ Cài đặt `consumer_invoices` (mặc định bật): lập cả cho khách kh�
 
 ### 3.3 Trạng thái và hàng đợi
 
-`pending` → `issuing` → `issued` | `failed`. `failed` có lý do; lỗi tạm thử lại tự động (lùi dần, tối đa 5 lần/24 giờ), sau đó chờ nhân viên. Nhà cung cấp `manual`: `pending` đến khi nhân viên nhập số hoá đơn. Không có nhà cung cấp đang bật → `pending`, panel đơn báo "Chưa cấu hình nhà cung cấp".
+`pending` → `issuing` → `issued` | `failed`. `failed` có lý do; lỗi tạm thử lại tự động (lùi dần, tối đa 5 lần/24 giờ), sau đó chờ nhân viên. Kẹt `issuing` quá 15 phút (tiến trình bị ngắt sau khi giành quyền) → lệnh `vani:einvoice:process` gửi lại theo cùng `reference` (nhà cung cấp idempotent), hết lượt thử thì `failed`. Nhà cung cấp `manual`: `pending` đến khi nhân viên nhập số hoá đơn. Không có nhà cung cấp đang bật → `pending`, panel đơn báo "Chưa cấu hình nhà cung cấp".
 
 ### 3.4 Đổi trả, huỷ, thay thế
 

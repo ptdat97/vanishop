@@ -36,6 +36,7 @@ return [
         'already_replacing' => 'Hoá đơn này đang có hoá đơn thay thế.',
         'awaiting_manual_number' => 'Chờ nhập số hoá đơn đã xuất ở phần mềm hoá đơn.',
         'no_lines' => 'Hoá đơn không có dòng nào.',
+        'interrupted' => 'Phát hành bị ngắt giữa chừng, chưa rõ kết quả — gửi lại theo cùng mã tham chiếu.',
         'no_provider' => 'Chưa cấu hình nhà cung cấp hoá đơn điện tử.',
         'not_issued' => 'Hoá đơn chưa phát hành.',
         'not_open' => 'Hoá đơn đã phát hành hoặc đã huỷ — dùng huỷ/thay thế.',

@@ -30,6 +30,12 @@ final readonly class Invoices
     /** Phút chờ trước lần thử lại thứ n (lỗi tạm); hết danh sách → failed, chờ nhân viên. */
     public const array BACKOFF_MINUTES = [1, 5, 30, 120, 480];
 
+    /**
+     * "Đang phát hành" lâu hơn số phút này (job timeout 60 giây) → tiến trình đã bị ngắt giữa chừng: gửi lại, nhà cung cấp
+     * idempotent theo `reference`.
+     */
+    public const int STALE_ISSUING_MINUTES = 15;
+
     public function __construct(
         private OrderReader $orders,
         private InvoiceDrafts $drafts,
@@ -231,9 +237,10 @@ final readonly class Invoices
         return $replacement;
     }
 
-    /** Hoá đơn đến hạn thử lại (lệnh định kỳ). */
+    /** Hoá đơn đến hạn thử lại (lệnh định kỳ), kể cả hoá đơn kẹt "đang phát hành" do tiến trình bị ngắt. */
     public function processDue(int $limit = 100): int
     {
+        $this->reclaimInterrupted();
         $ids = Invoice::query()->where('status', InvoiceStatus::Pending->value)
             ->where(fn ($query) => $query->whereNull('next_attempt_at')->orWhere('next_attempt_at', '<=', now()))
             ->orderBy('id')->limit($limit)->pluck('id');
@@ -311,6 +318,28 @@ final readonly class Invoices
         }
         $invoice->update(['status' => InvoiceStatus::Failed, 'error' => mb_substr($message, 0, 500), 'next_attempt_at' => null]);
         $this->log($invoice, 'failed', $message, 'system');
+    }
+
+    /**
+     * Hoá đơn kẹt `issuing` (worker chết, deploy, timeout sau khi giành quyền): về `pending` để gửi lại ngay; hết lượt thử →
+     * `failed`, chờ nhân viên thử lại hoặc nhập số.
+     */
+    private function reclaimInterrupted(): void
+    {
+        $staleBefore = now()->subMinutes(self::STALE_ISSUING_MINUTES);
+        $ids = Invoice::query()->where('status', InvoiceStatus::Issuing->value)->where('updated_at', '<=', $staleBefore)->orderBy('id')->pluck('id');
+        foreach ($ids as $id) {
+            DB::transaction(function () use ($id, $staleBefore): void {
+                $invoice = Invoice::query()->whereKey($id)->lockForUpdate()->first();
+                if ($invoice === null || $invoice->status !== InvoiceStatus::Issuing || $invoice->updated_at?->gt($staleBefore)) {
+                    return;
+                }
+                $message = __('vani-einvoice::texts.invoices.interrupted');
+                $retry = isset(self::BACKOFF_MINUTES[$invoice->attempts]);
+                $invoice->update(['status' => $retry ? InvoiceStatus::Pending : InvoiceStatus::Failed, 'error' => $message, 'next_attempt_at' => $retry ? now() : null]);
+                $this->log($invoice, $retry ? 'retrying' : 'failed', $message, 'system');
+            });
+        }
     }
 
     /** Giữ "chờ" kèm lý do (chưa có nhà cung cấp, chờ nhập số tay, chờ hoá đơn gốc); không ghi nhật ký lặp lại. */

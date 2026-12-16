@@ -126,6 +126,24 @@ it('lỗi tạm thì hẹn thử lại; hết hạn chờ thì lệnh định k�
     expect($invoice->fresh()->status)->toBe(InvoiceStatus::Issued);
 });
 
+it('tiến trình phát hành bị ngắt giữa chừng (kẹt "đang phát hành") → lệnh định kỳ gửi lại theo cùng mã tham chiếu', function () {
+    ($this->setting)('provider', 'fake');
+    FakeEInvoiceProvider::$failures = [EInvoiceRejected::temporary('Hệ thống bận')];
+    ($this->place)()->assertCreated();
+    ($this->deliver)();
+    $invoice = Invoice::query()->sole();
+    // Worker chết sau khi giành quyền, trước khi nhà cung cấp trả lời.
+    Invoice::query()->whereKey($invoice->id)->update(['status' => InvoiceStatus::Issuing->value, 'next_attempt_at' => null]);
+
+    $this->travel(5)->minutes();
+    $this->artisan('vani:einvoice:process')->assertSuccessful();
+    expect($invoice->fresh()->status)->toBe(InvoiceStatus::Issuing);
+
+    $this->travel(15)->minutes();
+    $this->artisan('vani:einvoice:process')->assertSuccessful();
+    expect($invoice->fresh()->status)->toBe(InvoiceStatus::Issued);
+});
+
 it('dữ liệu sai thì báo lỗi, nhân viên sửa người mua rồi phát hành lại', function () {
     ($this->setting)('provider', 'fake');
     FakeEInvoiceProvider::$failures = [EInvoiceRejected::invalid('MST không tồn tại')];
