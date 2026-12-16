@@ -2,10 +2,11 @@
 import { t } from '@admin/i18n';
 import { useAdminForm } from '@admin/forms';
 import FormField from '@admin/Components/FormField.vue';
+import FormSaveBar from '@admin/Components/FormSaveBar.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import { confirmAction } from '@admin/confirm';
-import { dangerButton, inputClass, primaryButton, secondaryButton } from '@admin/styles';
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { inputClass } from '@admin/styles';
+import { Head, router, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
 const props = defineProps<{
@@ -54,8 +55,7 @@ const errors = computed(() => usePage().props.errors as Record<string, string>);
 
 <template>
     <Head :title="role ? t('identity::admin.roles_form.role_name', { name: role.name }) : t('identity::admin.roles_form.add_role')" />
-    <PageHeader :title="role ? t('identity::admin.roles_form.role_name', { name: role.name }) : t('identity::admin.roles_form.add_role')" :subtitle="role?.is_system ? t('identity::admin.roles_form.system_role_cannot_edited') : undefined">
-        <Link :href="baseUrl" :class="secondaryButton">{{ t('identity::admin.roles_form.back') }}</Link>
+    <PageHeader :back-url="baseUrl" :title="role ? t('identity::admin.roles_form.role_name', { name: role.name }) : t('identity::admin.roles_form.add_role')" :subtitle="role?.is_system ? t('identity::admin.roles_form.system_role_cannot_edited') : undefined">
     </PageHeader>
 
 
@@ -79,7 +79,7 @@ const errors = computed(() => usePage().props.errors as Record<string, string>);
         </div>
     </section>
 
-    <form class="max-w-3xl space-y-4 rounded-lg border border-slate-200 bg-white p-5" @submit.prevent="submit">
+    <form id="role-form" class="max-w-3xl space-y-4 rounded-lg border border-slate-200 bg-white p-5" @submit.prevent="submit">
         <fieldset :disabled="role?.is_system" class="space-y-4">
             <div class="grid gap-4 sm:grid-cols-2">
                 <FormField :label="t('identity::admin.roles_form.name')" :error="form.errors.name"><input v-model="form.name" :class="inputClass" /></FormField>
@@ -105,11 +105,8 @@ const errors = computed(() => usePage().props.errors as Record<string, string>);
                     </div>
                 </div>
             </div>
-            <div v-if="!role?.is_system"><button type="submit" :class="primaryButton" :disabled="form.processing">{{ t('identity::admin.roles_form.save') }}</button></div>
         </fieldset>
     </form>
 
-    <div v-if="role && !role.is_system" class="mt-4">
-        <button :class="dangerButton" :disabled="role.assigned" :title="role.assigned ? t('identity::admin.roles_form.role_assigned') : undefined" @click="destroy">{{ t('identity::admin.roles_form.delete_role') }}</button>
-    </div>
+    <FormSaveBar v-if="!role?.is_system" form="role-form" :processing="form.processing" :dirty="form.isDirty" :deletable="!!role" :delete-label="t('identity::admin.roles_form.delete_role')" :delete-disabled="role?.assigned" :delete-hint="role?.assigned ? t('identity::admin.roles_form.role_assigned') : null" @delete="destroy" />
 </template>

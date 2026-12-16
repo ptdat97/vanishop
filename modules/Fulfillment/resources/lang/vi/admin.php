@@ -5,7 +5,6 @@
 return [
     'cod_statements_preview' => [
         'apply_matched_matched_mismatched_mismatched' => 'Áp dụng: :matched khớp, :mismatched lệch',
-        'back' => 'Quay lại',
         'carrier_fee' => 'Phí hãng',
         'carrier_recorded_cod' => 'Hãng ghi thu hộ',
         'cod_statement_file' => 'Bảng kê COD: :file',

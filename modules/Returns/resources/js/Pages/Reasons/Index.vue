@@ -67,7 +67,6 @@ async function destroy(reason: Reason): Promise<void> {
 
 <template>
     <Head :title="t('returns::admin.reasons_index.return_reasons')" />
-    <p class="mb-2 text-sm text-slate-500">{{ t('returns::admin.reasons_index.returns') }}</p>
     <PageHeader :title="t('returns::admin.reasons_index.return_reasons')" :subtitle="t('returns::admin.reasons_index.customers_choose_one_when_sending')">
     </PageHeader>
 

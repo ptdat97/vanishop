@@ -4,14 +4,15 @@ import { t } from '@admin/i18n';
 import { useAdminForm } from '@admin/forms';
 import FormField from '@admin/Components/FormField.vue';
 import MediaField from '@admin/Components/Media/MediaField.vue';
+import FormSaveBar from '@admin/Components/FormSaveBar.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Combobox from '@admin/Components/Combobox.vue';
 import Select from '@admin/Components/Select.vue';
 import { getJson } from '@admin/http';
 import { confirmAction } from '@admin/confirm';
 import { useStoreLocales } from '@admin/locales';
-import { dangerButton, inputClass, primaryButton, secondaryButton } from '@admin/styles';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { inputClass } from '@admin/styles';
+import { Head, router } from '@inertiajs/vue3';
 import { computed, watch } from 'vue';
 
 type Texts = { title: string; markdown: string; button_text: string };
@@ -83,11 +84,10 @@ async function destroy(): Promise<void> {
 
 <template>
     <Head :title="banner ? t('vani-store-contents::admin.banners_form.edit_banner') : t('vani-store-contents::admin.banners_form.add_banner')" />
-    <PageHeader :title="banner ? (banner.content[defaultLocale]?.title || t('vani-store-contents::admin.banners_form.edit_banner')) : t('vani-store-contents::admin.banners_form.add_banner')">
-        <Link :href="urls.index" :class="secondaryButton">{{ t('vani-store-contents::admin.banners_form.list') }}</Link>
+    <PageHeader :back-url="urls.index" :title="banner ? (banner.content[defaultLocale]?.title || t('vani-store-contents::admin.banners_form.edit_banner')) : t('vani-store-contents::admin.banners_form.add_banner')">
     </PageHeader>
 
-    <form class="grid gap-6 lg:grid-cols-[1fr_20rem]" @submit.prevent="submit">
+    <form id="banner-form" class="grid gap-6 lg:grid-cols-[1fr_20rem]" @submit.prevent="submit">
         <div class="space-y-4">
             <section v-for="locale in locales" :key="locale.code" class="space-y-3 rounded-lg border border-slate-200 bg-white p-5">
                 <h2 class="text-sm font-medium">{{ locale.label }}</h2>
@@ -115,10 +115,6 @@ async function destroy(): Promise<void> {
                     <input v-model="form.button_url" :class="inputClass" maxlength="500" placeholder="/danh-muc/…" :disabled="!can.manage" />
                 </FormField>
                 <label class="flex items-center gap-2 text-sm"><input v-model="form.active" type="checkbox" :disabled="!can.manage" /> {{ t('vani-store-contents::admin.banners_form.active') }}</label>
-                <div v-if="can.manage" class="flex gap-2">
-                    <button type="submit" :class="primaryButton" :disabled="form.processing">{{ t('vani-store-contents::admin.banners_form.save') }}</button>
-                    <button v-if="banner" type="button" :class="dangerButton" @click="destroy">{{ t('vani-store-contents::admin.banners_form.delete') }}</button>
-                </div>
             </section>
             <section class="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
                 <h2 class="text-sm font-medium">{{ t('vani-store-contents::admin.banners_form.desktop_image') }}</h2>
@@ -133,5 +129,6 @@ async function destroy(): Promise<void> {
             </section>
         </aside>
     </form>
+    <FormSaveBar v-if="can.manage" form="banner-form" :processing="form.processing" :dirty="form.isDirty" :deletable="!!banner" @delete="destroy" />
 </template>
 

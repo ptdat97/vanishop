@@ -97,7 +97,7 @@ it('tự lọc, chọn toàn bộ kết quả một lần và giữ bộ lọc k
         ->assertMissing('[data-product-bulk-bar]:visible')
         ->click('tr[aria-label="Mở OPS31"]')
         ->assertSee('Sửa: OPS31')
-        ->click('a >> text=Quay lại')
+        ->click('[data-page-back]')
         ->assertQueryStringHas('q', 'OPS31')
         ->assertValue($search, 'OPS31')
         ->click('button >> text=Xóa bộ lọc')

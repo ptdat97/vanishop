@@ -40,7 +40,7 @@ it('soạn HTML và tải ảnh trong Tiptap, sau đó mở nội dung bằng te
         ->click('[role="dialog"] button >> text=Chọn 1 ảnh')
         ->assertPresent($editor.' >> css=img[data-media-id]')
         ->assertSeeIn($editor.' >> css=h2 a', 'Chất liệu')
-        ->click('[data-product-save]')
+        ->click('[data-form-save]')
         ->assertSee('Sửa: RICH-BROWSER')
         ->assertNoJavaScriptErrors();
 

@@ -5,12 +5,13 @@ import DateInput from '@admin/Components/DateInput.vue';
 import WeeklyScheduleInput, { type WeeklyWindow } from '@admin/Components/WeeklyScheduleInput.vue';
 import ExtensionTabs from '@admin/Components/Extensions/ExtensionTabs.vue';
 import FormField from '@admin/Components/FormField.vue';
+import FormSaveBar from '@admin/Components/FormSaveBar.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { confirmAction } from '@admin/confirm';
-import { dangerButton, inputClass, primaryButton, secondaryButton } from '@admin/styles';
+import { dangerButton, inputClass, primaryButton } from '@admin/styles';
 import type { ExtensionDetail } from '@admin/types';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { campaignStateTone, type PromotionLabels } from '../../labels';
 
@@ -78,13 +79,11 @@ async function destroy(): Promise<void> {
 
 <template>
     <Head :title="campaign ? campaign.name : t('promotion::admin.campaigns_form.add_campaign')" />
-    <PageHeader :title="campaign ? campaign.name : t('promotion::admin.campaigns_form.add_campaign')">
-        <StatusBadge v-if="campaign" :label="labels.campaign_state[campaign.state] ?? campaign.state" :tone="campaignStateTone(campaign.state)" />
-        <Link :href="baseUrl" :class="secondaryButton">{{ t('promotion::admin.campaigns_form.list') }}</Link>
+    <PageHeader :back-url="baseUrl" :title="campaign ? campaign.name : t('promotion::admin.campaigns_form.add_campaign')">
+        <template v-if="campaign" #badges><StatusBadge :label="labels.campaign_state[campaign.state] ?? campaign.state" :tone="campaignStateTone(campaign.state)" /></template>
         <template v-if="campaign && can.manage">
             <button v-if="campaign.status === 'draft'" type="button" :class="primaryButton" @click="act('activate')">{{ t('promotion::admin.campaigns_form.activate') }}</button>
             <button v-if="campaign.status !== 'stopped'" type="button" :class="dangerButton" @click="act('stop')">{{ t('promotion::admin.campaigns_form.stop_now') }}</button>
-            <button v-if="campaign.status === 'draft'" type="button" :class="secondaryButton" @click="destroy">{{ t('promotion::admin.campaigns_form.delete') }}</button>
         </template>
     </PageHeader>
 
@@ -92,7 +91,7 @@ async function destroy(): Promise<void> {
     <!-- Kết quả chiến dịch: tab do plugin báo cáo góp vào (vd. vani.reports). -->
     <div v-if="extensions.tabs.length" class="mb-6"><ExtensionTabs :tabs="extensions.tabs" /></div>
 
-    <form class="grid gap-6 lg:grid-cols-2" @submit.prevent="submit">
+    <form id="campaign-form" class="grid gap-6 lg:grid-cols-2" @submit.prevent="submit">
         <div class="space-y-3 rounded-lg border border-slate-200 bg-white p-5">
             <FormField :label="t('promotion::admin.campaigns_form.name')" :error="errors.name"><input v-model="form.name" :class="inputClass" :disabled="!editable" :placeholder="t('promotion::admin.campaigns_form.name_placeholder')" /></FormField>
             <FormField :label="t('promotion::admin.campaigns_form.code')" :hint="t('promotion::admin.campaigns_form.lowercase_sale_1111')" :error="errors.code"><input v-model="form.code" :class="inputClass" :disabled="!editable" /></FormField>
@@ -100,7 +99,6 @@ async function destroy(): Promise<void> {
             <FormField :label="t('promotion::admin.campaigns_form.starts_store_time')" :error="errors.starts_at"><DateInput v-model="form.starts_at" with-time :disabled="!editable" /></FormField>
             <FormField :label="t('promotion::admin.campaigns_form.ends_store_time')" :error="errors.ends_at"><DateInput v-model="form.ends_at" with-time :disabled="!editable" /></FormField>
             <div class="sm:col-span-2"><WeeklyScheduleInput v-model="form.recurrence" :disabled="!editable" :error="errors.recurrence" /></div>
-            <button v-if="editable" type="submit" :class="primaryButton" :disabled="form.processing">{{ t('promotion::admin.campaigns_form.save') }}</button>
             <p class="text-xs text-slate-500">{{ t('promotion::admin.campaigns_form.campaign_controls_schedule_status_all') }}</p>
         </div>
 
@@ -126,4 +124,5 @@ async function destroy(): Promise<void> {
             </fieldset>
         </div>
     </form>
+    <FormSaveBar v-if="editable" form="campaign-form" :processing="form.processing" :dirty="form.isDirty" :deletable="campaign?.status === 'draft' && can.manage" @delete="destroy" />
 </template>

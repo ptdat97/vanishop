@@ -29,12 +29,12 @@ it('thẻ cài đặt mở biểu mẫu trên URL ngắn và quay lại được
     expect($value($page, LowStockThreshold::SETTING))->toBe('7');
 
     $page->fill('[data-setting="inventory.low_stock_threshold"] input', '9')
-        ->click('form button[type="submit"]')
+        ->click('[data-form-save]')
         ->assertSee('Đã lưu cấu hình.')
         ->assertPathIs('/admin/settings/inventory');
     expect(T::seed(fn () => app(Settings::class)->get('core', LowStockThreshold::SETTING)))->toEqual(9);
 
-    $page->click('[data-settings-back]')
+    $page->click('[data-page-back]')
         ->assertPathIs('/admin/settings')
         ->click('[data-settings-card="system:store"]')
         ->assertPathIs('/admin/settings/store')
@@ -81,7 +81,7 @@ it('thêm và thu hồi khóa storefront trong Admin mà không hiện lại gi�
     $input = '[data-setting="storefront_trusted_keys"] input[type="password"]';
     $page = visit('/admin/settings/appearance')
         ->fill($input, $key)
-        ->click('form button[type="submit"]')
+        ->click('[data-form-save]')
         ->assertSeeIn('[data-storefront-keys]', $id)
         ->assertDontSee($key);
 
@@ -109,7 +109,7 @@ it('tạo khóa storefront trong trình duyệt, sao chép và lưu cùng một 
     $page->click('Sao chép khóa');
     expect($page->script("document.querySelector('{$input}').selectionEnd"))->toBe(64);
 
-    $page->click('form button[type="submit"]')
+    $page->click('[data-form-save]')
         ->assertSeeIn('[data-storefront-keys]', substr(hash('sha256', $key), 0, 24))
         ->assertPresent("{$input}[type=password]")
         ->assertDontSee('Sao chép khóa')

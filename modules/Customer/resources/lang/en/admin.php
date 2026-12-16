@@ -66,7 +66,6 @@ return [
         'group_tags' => 'Group & tags',
         'guest' => 'Guest',
         'last_sign' => 'Last sign-in:',
-        'list' => 'List',
         'merge' => 'Merge',
         'merge_customer_into_target_customer' => 'Merge this customer into (target customer ID)',
         'merge_into_target' => 'Merge into :target?',

@@ -63,17 +63,17 @@ it('nút Back của trình duyệt khi còn thay đổi chưa lưu → hỏi l�
 it('rời trang khi còn thay đổi chưa lưu → hỏi lại; "Thôi" ở lại, "Rời trang" thì đi; đã lưu thì không hỏi', function () {
     $page = visit($this->edit);
 
-    $page->type(NAME_INPUT, 'Chưa lưu')->click('Về trang giá')
+    $page->type(NAME_INPUT, 'Chưa lưu')->click('[data-page-back]')
         ->assertSee('Rời trang khi còn thay đổi chưa lưu?')
         ->click('Thôi')
         ->assertPathIs($this->edit)
         ->assertValue(NAME_INPUT, 'Chưa lưu');
 
-    $page->click('Về trang giá')->click('Rời trang')->assertPathIs("/admin/pricing/price-lists/{$this->list->id}/prices");
+    $page->click('[data-page-back]')->click('Rời trang')->assertPathIs("/admin/pricing/price-lists/{$this->list->id}/prices");
     expect($this->list->fresh()->name)->toBe('Bảng giá');
 
     $saved = visit($this->edit);
     $saved->type(NAME_INPUT, 'Đã lưu rồi')->press('Lưu')->assertSee('Đã lưu.')
-        ->click('Về trang giá')->assertPathIs("/admin/pricing/price-lists/{$this->list->id}/prices")->assertDontSee('Rời trang khi còn thay đổi chưa lưu?')
+        ->click('[data-page-back]')->assertPathIs("/admin/pricing/price-lists/{$this->list->id}/prices")->assertDontSee('Rời trang khi còn thay đổi chưa lưu?')
         ->assertNoJavaScriptErrors();
 });

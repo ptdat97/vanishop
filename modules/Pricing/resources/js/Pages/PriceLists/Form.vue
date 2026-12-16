@@ -4,12 +4,13 @@ import { useAdminForm } from '@admin/forms';
 import DateInput from '@admin/Components/DateInput.vue';
 import WeeklyScheduleInput, { type WeeklyWindow } from '@admin/Components/WeeklyScheduleInput.vue';
 import FormField from '@admin/Components/FormField.vue';
+import FormSaveBar from '@admin/Components/FormSaveBar.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Select from '@admin/Components/Select.vue';
 import { confirmAction } from '@admin/confirm';
 import { recordOptions } from '@admin/options';
-import { dangerButton, inputClass, primaryButton, secondaryButton } from '@admin/styles';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { inputClass } from '@admin/styles';
+import { Head, router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
 /**
@@ -78,12 +79,10 @@ async function destroy(): Promise<void> {
 
 <template>
     <Head :title="priceList ? t('pricing::admin.price_lists_form.price_list_details') : t('pricing::admin.price_lists_form.add_price_list')" />
-    <PageHeader :title="priceList ? t('pricing::admin.price_lists_form.price_list_details_name', { name: priceList.name }) : t('pricing::admin.price_lists_form.add_price_list')">
-        <Link :href="priceList ? `${baseUrl}/${priceList.id}/prices` : baseUrl" :class="secondaryButton">{{ priceList ? t('pricing::admin.price_lists_form.back_prices') : t('pricing::admin.price_lists_form.back') }}</Link>
-        <button v-if="priceList && !isMainBase" type="button" :class="dangerButton" @click="destroy">{{ t('pricing::admin.price_lists_form.delete') }}</button>
+    <PageHeader :back-url="priceList ? `${baseUrl}/${priceList.id}/prices` : baseUrl" :title="priceList ? t('pricing::admin.price_lists_form.price_list_details_name', { name: priceList.name }) : t('pricing::admin.price_lists_form.add_price_list')">
     </PageHeader>
 
-    <form class="grid max-w-3xl gap-4 rounded-lg border border-slate-200 bg-white p-5 sm:grid-cols-2" @submit.prevent="submit">
+    <form id="price-list-form" class="grid max-w-3xl gap-4 rounded-lg border border-slate-200 bg-white p-5 sm:grid-cols-2" @submit.prevent="submit">
         <FormField :label="t('pricing::admin.price_lists_form.type')" class="sm:col-span-2" :error="form.errors.type">
             <div v-if="isMainBase" class="text-sm text-slate-600">{{ labels.price_list_type.base }} — {{ typeHelp.base }}</div>
             <div v-else class="grid gap-2 sm:grid-cols-2" role="radiogroup" :aria-label="t('pricing::admin.price_lists_form.price_list_type')">
@@ -116,6 +115,6 @@ async function destroy(): Promise<void> {
             </div>
         </details>
 
-        <div class="sm:col-span-2"><button type="submit" :class="primaryButton" :disabled="form.processing">{{ priceList ? t('pricing::admin.price_lists_form.save') : t('pricing::admin.price_lists_form.create_price_list') }}</button></div>
     </form>
+    <FormSaveBar form="price-list-form" :processing="form.processing" :dirty="form.isDirty" :save-label="priceList ? undefined : t('pricing::admin.price_lists_form.create_price_list')" :deletable="!!priceList && !isMainBase" @delete="destroy" />
 </template>

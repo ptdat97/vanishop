@@ -42,7 +42,6 @@ return [
         'no_blocks_yet_add_block' => 'No blocks yet. Add a block below.',
         'no_content_yet' => 'No content yet',
         'save' => 'Save',
-        'storefront_design' => 'Storefront design',
         'type_plugin_disabled' => ':type (plugin disabled)',
         'use_default' => 'Use default',
         'use_default_home_page_again' => 'Use the default home page again?',
@@ -72,7 +71,6 @@ return [
         'save_draft' => 'Save draft',
         'save_draft_publish' => 'Save the draft and publish?',
         'save_publish' => 'Save and publish',
-        'storefront_design' => 'Storefront design',
         'unsaved_changes' => 'Unsaved changes',
     ],
     'design_tabs' => [
@@ -87,7 +85,6 @@ return [
         'header_footer' => 'Header & footer',
         'leave_empty_use_default_language' => 'Leave empty = use the default-language version',
         'save' => 'Save',
-        'storefront_design' => 'Storefront design',
     ],
     'link_picker' => [
         'page' => 'Page',

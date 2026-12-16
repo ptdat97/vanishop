@@ -2,8 +2,7 @@
 import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
-import { secondaryButton } from '@admin/styles';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 
 defineProps<{
     backUrl: string;
@@ -37,9 +36,7 @@ const signed = (value: number): string => (value > 0 ? `+${value}` : value === 0
 
 <template>
     <Head :title="t('inventory::admin.stock_movements.stock_history_sku', { sku: variant.sku })" />
-    <p class="mb-2 text-sm text-slate-500">{{ t('inventory::admin.stock_movements.inventory') }}</p>
-    <PageHeader :title="t('inventory::admin.stock_movements.stock_history_sku_2', { sku: variant.sku })" :subtitle="t('inventory::admin.stock_movements.append_only_ledger_latest_100')">
-        <Link :href="backUrl" :class="secondaryButton">{{ t('inventory::admin.stock_movements.back') }}</Link>
+    <PageHeader :back-url="backUrl" :title="t('inventory::admin.stock_movements.stock_history_sku_2', { sku: variant.sku })" :subtitle="t('inventory::admin.stock_movements.append_only_ledger_latest_100')">
     </PageHeader>
     <DataTable :columns="columns" :rows="movements" :empty-text="t('inventory::admin.stock_movements.no_movements_yet')">
         <template #cell-on_hand="{ row }">{{ signed(row.on_hand_delta) }} → {{ row.on_hand_after }}</template>

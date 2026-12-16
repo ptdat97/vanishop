@@ -61,12 +61,17 @@ return [
         'remove' => 'Remove',
     ],
     'forms' => [
+        'save' => 'Save',
+        'saving' => 'Saving…',
+        'delete' => 'Delete',
+        'unsaved' => 'Unsaved changes',
         'leave_page' => 'Leave page',
         'leave_page_unsaved_changes' => 'Leave the page with unsaved changes?',
         'not_saved_yet_check_fields' => 'Not saved yet: check the fields with errors.',
         'unsaved_changes_lost' => 'Unsaved changes will be lost.',
     ],
     'layout' => [
+        'back' => 'Back to list',
         'close_navigation' => 'Close navigation',
         'navigation' => 'Admin navigation',
         'sections' => 'Pages in this section',

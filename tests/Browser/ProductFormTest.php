@@ -115,7 +115,7 @@ it('sản phẩm đơn: nhập giá → Lưu tạo sản phẩm kèm một SKU t
     $saveIsSticky = <<<'JS'
         (() => {
             window.scrollTo(0, 640);
-            const save = document.querySelector('[data-product-save]');
+            const save = document.querySelector('[data-form-save]');
             const bar = save.parentElement.getBoundingClientRect();
             return window.scrollY > 0 && Math.abs(bar.bottom - innerHeight) <= 1
                 && save.form?.id === 'catalog-product-form';
@@ -131,7 +131,7 @@ it('sản phẩm đơn: nhập giá → Lưu tạo sản phẩm kèm một SKU t
         ->assertScript($saveIsSticky)
         ->resize(390, 844)
         ->assertScript($saveIsSticky)
-        ->click('[data-product-save]')
+        ->click('[data-form-save]')
         ->assertSee('Sửa: LM-ONE-01')
         ->assertPresent('[data-single-variant]')
         ->assertNotPresent('[data-product-kind]')
@@ -154,7 +154,7 @@ it('bấm ảnh ở danh sách mở mục ảnh chung, lưu ảnh và giữ bộ
         ->click('[data-product-common-images] button >> text=Thêm Ảnh chung')
         ->click('[role="dialog"] button[title="anh-chung.jpg"]')
         ->click('[role="dialog"] button >> text=Chọn 1 ảnh')
-        ->click('[data-product-save]')
+        ->click('[data-form-save]')
         ->assertSee('Đã lưu.')
         ->click('a[href$="?q=ANH-INDEX"]')
         ->assertPathIs('/admin/catalog/products')

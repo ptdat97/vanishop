@@ -39,7 +39,8 @@ Mọi trang Admin của module và plugin đã dùng bộ component. `tests/Arch
 | `AdminButton` | Mặc định là nút phụ với `type="button"`. Chọn `variant="primary"` cho thao tác chính, `variant="danger"` cho thao tác nguy hiểm. Với điều hướng Inertia, đặt một `Link` bên trong `AdminButton as-child` để giữ thẻ liên kết. |
 | `AdminPanel` | Khung nền có viền cho Dashboard, Thư viện ảnh và phần mở rộng. Dùng prop `as` khi cần giữ thẻ `section`, `aside` hoặc `form`. Trang tự đặt lưới và khoảng đệm. |
 | `ProgressBar` | Thanh tiến độ tải lên dùng chung trong `FileInput` và `MediaManager`. Truyền `value` từ 0 đến 100 và `label` cho công nghệ hỗ trợ. |
-| `PageHeader`, `Pagination` | Dùng cho tiêu đề trang và điều hướng trang kết quả. Thư viện ảnh dùng `Pagination compact` trong thanh thao tác. |
+| `PageHeader`, `Pagination` | Dùng cho tiêu đề trang và điều hướng trang kết quả. Trang chi tiết/tạo/sửa truyền `back-url` (mũi tên quay lại danh sách) và đặt badge trạng thái ở slot `badges`. Thư viện ảnh dùng `Pagination compact` trong thanh thao tác. |
+| `FormSaveBar` | Thanh lưu dính đáy của mọi form tạo/sửa: Xoá bên trái, nhắc thay đổi chưa lưu và nút Lưu bên phải. |
 
 `@admin/styles` chứa class dùng chung cho nút, khung nội dung, ô nhập và danh sách lựa chọn. `Select`, `Combobox`, `MultiSelect` và `DateInput` dùng cùng style cho vỏ ô nhập và popup. Token màu và bo góc lấy từ `resources/css/admin.css`.
 

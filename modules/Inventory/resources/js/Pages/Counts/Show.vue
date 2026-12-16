@@ -96,8 +96,8 @@ async function cancel(): Promise<void> {
 
 <template>
     <Head :title="t('inventory::admin.counts_show.stock_count_number', { number: count.number })" />
-    <PageHeader :title="t('inventory::admin.counts_show.stock_count_number', { number: count.number })" :subtitle="[count.location, count.note, count.applied_at ? t('inventory::admin.counts_show.applied_applied', { applied_at: count.applied_at }) : null].filter(Boolean).join(' · ')">
-        <StatusBadge :label="statusLabels[count.status] ?? count.status" :tone="count.status === 'applied' ? 'success' : count.status === 'counting' ? 'warning' : 'neutral'" />
+    <PageHeader :back-url="urls.index" :title="t('inventory::admin.counts_show.stock_count_number', { number: count.number })" :subtitle="[count.location, count.note, count.applied_at ? t('inventory::admin.counts_show.applied_applied', { applied_at: count.applied_at }) : null].filter(Boolean).join(' · ')">
+        <template #badges><StatusBadge :label="statusLabels[count.status] ?? count.status" :tone="count.status === 'applied' ? 'success' : count.status === 'counting' ? 'warning' : 'neutral'" /></template>
         <Link :href="urls.index" :class="secondaryButton">{{ t('inventory::admin.counts_show.sessions') }}</Link>
         <button v-if="canManage" type="button" :class="dangerButton" data-cancel @click="cancel">{{ t('inventory::admin.counts_show.cancel_session') }}</button>
         <button v-if="canManage" type="button" :class="primaryButton" :disabled="!lines.length" data-apply @click="apply">{{ t('inventory::admin.counts_show.apply') }}</button>

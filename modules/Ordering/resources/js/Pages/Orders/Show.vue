@@ -1057,49 +1057,23 @@ function addNote(): void {
     })
         " />
 
-    <p class="mb-2 text-sm text-slate-500">
-        {{ t('ordering::admin.orders_show.orders') }}
-    </p>
-
-    <!-- Status summary -->
-    <div class="mb-2 flex flex-wrap gap-2">
-        <StatusBadge :label="labels.stage[stage] ?? stage" :tone="stageTone(stage)" />
-
-        <StatusBadge :label="labels.order_status[order.orderStatus] ??
-            order.orderStatus
-            " :tone="orderStatusTone(order.orderStatus)" />
-
-        <StatusBadge :label="labels.payment_status[order.paymentStatus] ??
-            order.paymentStatus
-            " :tone="paymentStatusTone(order.paymentStatus)" />
-    </div>
-
-    <!-- Header -->
-    <PageHeader :title="t('ordering::admin.orders_show.order_number', {
-        number: order.number,
-    })
-        " :subtitle="`${order.placedAt} · ${order.customerStatus.label}`
-            ">
-        <Link :href="listUrl" :class="secondaryButton">
-            {{ t('ordering::admin.orders_show.list') }}
-        </Link>
+    <PageHeader :back-url="listUrl" :title="t('ordering::admin.orders_show.order_number', { number: order.number })"
+        :subtitle="`${order.placedAt} · ${order.customerStatus.label}`">
+        <template #badges>
+            <StatusBadge :label="labels.stage[stage] ?? stage" :tone="stageTone(stage)" />
+            <StatusBadge :label="labels.order_status[order.orderStatus] ?? order.orderStatus" :tone="orderStatusTone(order.orderStatus)" />
+            <StatusBadge :label="labels.payment_status[order.paymentStatus] ?? order.paymentStatus" :tone="paymentStatusTone(order.paymentStatus)" />
+            <span v-if="stage === 'to_confirm' && customerFlag" data-confirm-risk>
+                <StatusBadge :label="customerFlag.label" :tone="customerFlag.tone" />
+            </span>
+            <span v-for="risk in risks" :key="`${risk.source}:${risk.label}`" :title="risk.reason ?? undefined" data-risk>
+                <StatusBadge :label="risk.label" :tone="riskTone(risk.level)" />
+            </span>
+        </template>
 
         <a :href="printUrl" target="_blank" rel="noopener" :class="secondaryButton">
-            {{
-                t(
-                    'ordering::admin.orders_show.print_packing_slip',
-                )
-            }}
+            {{ t('ordering::admin.orders_show.print_packing_slip') }}
         </a>
-
-        <span v-if="stage === 'to_confirm' && customerFlag" class="self-center" data-confirm-risk>
-            <StatusBadge :label="customerFlag.label" :tone="customerFlag.tone" />
-        </span>
-
-        <span v-for="risk in risks" :key="`${risk.source}:${risk.label}`" class="self-center"
-            :title="risk.reason ?? undefined" data-risk>
-            <StatusBadge :label="risk.label" :tone="riskTone(risk.level)" />
-        </span>
 
         <button v-if="nextAction" type="button" :class="primaryButton" :disabled="actionPending" data-next-action
             @click="runAction(nextAction)">

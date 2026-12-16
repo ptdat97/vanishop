@@ -4,7 +4,7 @@
 
 return [
     'taxonomy' => [
-        'back' => 'Quay lại',
+
         'delete' => 'Xoá',
         'save' => 'Lưu',
         'edit' => 'Sửa',
@@ -159,7 +159,6 @@ return [
         'add_product' => 'Thêm sản phẩm',
         'attribute_name' => 'Tên thuộc tính',
         'attributes' => 'Thuộc tính',
-        'back' => 'Quay lại',
         'brand' => 'Thương hiệu',
         'cancel_conversion' => 'Huỷ chuyển đổi',
         'cannot_convert_count_skus_have' => 'Không chuyển được: :count SKU đã phát sinh (đơn hàng, giỏ, giữ hàng, tồn kho, bảng giá hoặc đổi trả) — xoá sẽ mất lịch sử. Giữ sản phẩm có biến thể và ngừng bán các SKU không dùng.',
@@ -342,7 +341,6 @@ return [
     'taxonomy_attribute_form' => [
         'add_attribute' => 'Thêm thuộc tính',
         'add_value' => 'Thêm giá trị',
-        'back' => 'Quay lại',
         'code' => 'Mã',
         'delete' => 'Xoá',
         'delete_attribute' => 'Xoá thuộc tính này?',
@@ -353,7 +351,6 @@ return [
         'name_label_default_locale' => 'Tên (:label):default_locale',
         'order' => 'Thứ tự',
         'remove' => 'Bỏ',
-        'save' => 'Lưu',
         'type' => 'Loại',
         'use_storefront_filter' => 'Dùng làm bộ lọc trên storefront',
         'value' => 'Giá trị',

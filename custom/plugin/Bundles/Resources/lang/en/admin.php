@@ -18,7 +18,6 @@ return [
     ],
     'form' => [
         'add' => 'Add bundle',
-        'list' => 'List',
         'delete' => 'Delete',
         'delete_title' => 'Delete bundle?',
         'delete_message' => 'The bundle promotion is removed too. Placed orders keep their discount.',
@@ -39,6 +38,5 @@ return [
         'search_products' => 'Search products by name or code',
         'add_product' => 'Add product to bundle',
         'image' => 'Bundle image',
-        'save' => 'Save',
     ],
 ];

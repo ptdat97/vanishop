@@ -9,13 +9,14 @@ import DateInput from '@admin/Components/DateInput.vue';
 import FormField from '@admin/Components/FormField.vue';
 import MediaField from '@admin/Components/Media/MediaField.vue';
 import MoneyText from '@admin/Components/MoneyText.vue';
+import FormSaveBar from '@admin/Components/FormSaveBar.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Select from '@admin/Components/Select.vue';
 import WeeklyScheduleInput, { type WeeklyWindow } from '@admin/Components/WeeklyScheduleInput.vue';
 import { confirmAction } from '@admin/confirm';
-import { dangerButton, inputClass, primaryButton, secondaryButton } from '@admin/styles';
+import { inputClass, secondaryButton } from '@admin/styles';
 import type { SharedProps } from '@admin/types';
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { Head, router, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
 type Strategy = 'fixed_price' | 'percent' | 'amount';
@@ -139,16 +140,14 @@ const option = (prefix: string, values: string[]) => values.map((value) => ({ va
 <template>
     <div>
         <Head :title="campaign ? campaign.name : t('vani-pricing-campaign::admin.form.add')" />
-        <PageHeader :title="campaign ? campaign.name : t('vani-pricing-campaign::admin.form.add')" :subtitle="campaign ? t(`vani-pricing-campaign::admin.state.${campaign.state}`) : undefined">
-            <Link :href="urls.index" :class="secondaryButton">{{ t('vani-pricing-campaign::admin.form.list') }}</Link>
-            <button v-if="campaign && can.manage" type="button" :class="dangerButton" @click="destroy">{{ t('vani-pricing-campaign::admin.form.delete') }}</button>
+        <PageHeader :back-url="urls.index" :title="campaign ? campaign.name : t('vani-pricing-campaign::admin.form.add')" :subtitle="campaign ? t(`vani-pricing-campaign::admin.state.${campaign.state}`) : undefined">
         </PageHeader>
 
         <ul v-if="campaign?.warnings.length" class="mb-4 max-w-4xl space-y-1 rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" data-campaign-warnings>
             <li v-for="warning in campaign.warnings" :key="warning">{{ warning }}</li>
         </ul>
 
-        <form class="grid max-w-4xl gap-4" @submit.prevent="submit">
+        <form id="pricing-campaign-form" class="grid max-w-4xl gap-4" @submit.prevent="submit">
             <fieldset :disabled="!can.manage" class="contents">
                 <section class="grid gap-4 rounded-lg border border-slate-200 bg-white p-5 sm:grid-cols-2">
                     <h2 class="font-medium sm:col-span-2">{{ t('vani-pricing-campaign::admin.form.display') }}</h2>
@@ -235,8 +234,8 @@ const option = (prefix: string, values: string[]) => values.map((value) => ({ va
                     <p v-if="errors.items" class="mt-2 text-sm text-red-600">{{ errors.items }}</p>
                 </section>
 
-                <div v-if="can.manage"><button type="submit" :class="primaryButton" :disabled="form.processing">{{ t('vani-pricing-campaign::admin.form.save') }}</button></div>
             </fieldset>
         </form>
+        <FormSaveBar v-if="can.manage" form="pricing-campaign-form" :processing="form.processing" :dirty="form.isDirty" :deletable="!!campaign" @delete="destroy" />
     </div>
 </template>

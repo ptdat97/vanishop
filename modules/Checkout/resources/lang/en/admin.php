@@ -27,7 +27,6 @@ return [
         'house_number_street' => 'House number, street',
         'no_products_yet' => 'No products yet.',
         'no_sku_sale_found' => 'No SKU on sale found',
-        'order_list' => 'Order list',
         'order_note' => 'Order note',
         'orders_received_phone_zalo_facebook' => 'Orders received by phone, Zalo, Facebook… Same prices, promotions and stock reservation as web orders.',
         'payment' => 'Payment',

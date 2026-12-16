@@ -4,7 +4,7 @@
 
 return [
     'taxonomy' => [
-        'back' => 'Back',
+
         'delete' => 'Delete',
         'save' => 'Save',
         'edit' => 'Edit',
@@ -159,7 +159,6 @@ return [
         'add_product' => 'Add product',
         'attribute_name' => 'Attribute name',
         'attributes' => 'Attributes',
-        'back' => 'Back',
         'brand' => 'Brand',
         'cancel_conversion' => 'Cancel conversion',
         'cannot_convert_count_skus_have' => 'Cannot convert: :count SKUs have activity (orders, carts, reservations, stock, price lists or returns) — deleting would lose history. Keep the product with variants and discontinue the unused SKUs.',
@@ -342,7 +341,6 @@ return [
     'taxonomy_attribute_form' => [
         'add_attribute' => 'Add attribute',
         'add_value' => 'Add value',
-        'back' => 'Back',
         'code' => 'Code',
         'delete' => 'Delete',
         'delete_attribute' => 'Delete this attribute?',
@@ -353,7 +351,6 @@ return [
         'name_label_default_locale' => 'Name (:label):default_locale',
         'order' => 'Order',
         'remove' => 'Remove',
-        'save' => 'Save',
         'type' => 'Type',
         'use_storefront_filter' => 'Use as a storefront filter',
         'value' => 'Value',

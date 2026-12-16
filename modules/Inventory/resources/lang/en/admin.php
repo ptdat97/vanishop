@@ -73,7 +73,6 @@ return [
         'products' => 'Products',
         'quantity' => 'Quantity',
         'quantity_sku' => 'Quantity :sku',
-        'receipt_list' => 'Receipt list',
         'receive_into_stock' => 'Receive into stock?',
         'receive_into_stock_2' => 'Receive into stock',
         'received_received' => 'Received at :received_at',
@@ -104,7 +103,6 @@ return [
     'reconciliations_index' => [
         'checked' => 'Checked',
         'differences' => 'Differences',
-        'inventory' => 'Inventory',
         'no_reconciliation_sessions_yet' => 'No reconciliation sessions yet.',
         'open' => 'Open',
         'resolved' => 'Resolved',
@@ -121,7 +119,6 @@ return [
         'difference_type' => 'Difference type',
         'differences' => 'Differences',
         'expected' => 'Expected',
-        'inventory' => 'Inventory',
         'open' => 'Open',
         'reconciliation_id_source_label' => 'Reconciliation #:id — :source_label',
         'resolved_open' => 'Resolved / open',
@@ -133,7 +130,6 @@ return [
     ],
     'stock_import' => [
         'apply_change_changes' => 'Apply :change changes',
-        'back' => 'Back',
         'current' => 'Current',
         'file_has_no_lines_change' => 'The file has no lines to change.',
         'hide_unchanged_lines' => 'Hide unchanged lines',
@@ -244,8 +240,6 @@ return [
     ],
     'stock_movements' => [
         'append_only_ledger_latest_100' => 'Append-only ledger; latest 100 lines.',
-        'back' => 'Back',
-        'inventory' => 'Inventory',
         'no_movements_yet' => 'No movements yet.',
         'performed' => 'Performed by',
         'reason_reference' => 'Reason / reference',

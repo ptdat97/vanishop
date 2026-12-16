@@ -9,13 +9,14 @@ import FormField from '@admin/Components/FormField.vue';
 import RichTextField from '@admin/Components/RichTextField.vue';
 import MediaField from '@admin/Components/Media/MediaField.vue';
 import MediaPicker from '@admin/Components/Media/MediaPicker.vue';
+import FormSaveBar from '@admin/Components/FormSaveBar.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Select from '@admin/Components/Select.vue';
 import { confirmAction } from '@admin/confirm';
 import { useStoreLocales } from '@admin/locales';
-import { dangerButton, inputClass, primaryButton, secondaryButton } from '@admin/styles';
+import { dangerButton, inputClass, secondaryButton } from '@admin/styles';
 import type { MediaItem } from '@admin/types';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
 type Texts = { name: string; description: string; meta_title: string; meta_description: string };
@@ -99,12 +100,11 @@ async function destroy(): Promise<void> {
 <template>
     <div>
         <Head :title="lookbook ? t('vani-lookbook::admin.form.edit_lookbook') : t('vani-lookbook::admin.form.add_lookbook')" />
-        <PageHeader :title="lookbook ? (lookbook.translations[defaultLocale]?.name ?? lookbook.slug) : t('vani-lookbook::admin.form.add_lookbook')">
-            <Link :href="urls.index" :class="secondaryButton">{{ t('vani-lookbook::admin.form.list') }}</Link>
+        <PageHeader :back-url="urls.index" :title="lookbook ? (lookbook.translations[defaultLocale]?.name ?? lookbook.slug) : t('vani-lookbook::admin.form.add_lookbook')">
             <a v-if="lookbook?.public_url" :href="lookbook.public_url" target="_blank" rel="noopener" :class="secondaryButton">{{ t('vani-lookbook::admin.form.view_page') }}</a>
         </PageHeader>
 
-        <form class="grid gap-6 lg:grid-cols-[1fr_20rem]" @submit.prevent="submit">
+        <form id="lookbook-form" class="grid gap-6 lg:grid-cols-[1fr_20rem]" @submit.prevent="submit">
             <div class="space-y-4">
                 <section v-for="locale in locales" :key="locale.code" class="space-y-3 rounded-lg border border-slate-200 bg-white p-5">
                     <h2 class="text-sm font-medium">{{ locale.label }}</h2>
@@ -162,10 +162,6 @@ async function destroy(): Promise<void> {
                     <FormField :label="t('vani-lookbook::admin.form.related_category')" :hint="t('vani-lookbook::admin.form.see_more_hint')" :error="errors.category_id">
                         <Select v-model="form.category_id" :options="categories" :empty-label="t('vani-lookbook::admin.form.none')" :empty-value="null" :disabled="!can.manage" />
                     </FormField>
-                    <div v-if="can.manage" class="flex gap-2">
-                        <button type="submit" :class="primaryButton" :disabled="form.processing">{{ t('vani-lookbook::admin.form.save') }}</button>
-                        <button v-if="lookbook" type="button" :class="dangerButton" @click="destroy">{{ t('vani-lookbook::admin.form.delete') }}</button>
-                    </div>
                 </section>
                 <section class="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
                     <h2 class="text-sm font-medium">{{ t('vani-lookbook::admin.form.cover_image') }}</h2>
@@ -177,5 +173,6 @@ async function destroy(): Promise<void> {
             </aside>
         </form>
         <MediaPicker v-model:open="picking" :title="t('vani-lookbook::admin.form.add_photos_lookbook')" multiple @select="pick" />
+        <FormSaveBar v-if="can.manage" form="lookbook-form" :processing="form.processing" :dirty="form.isDirty" :deletable="!!lookbook" @delete="destroy" />
     </div>
 </template>

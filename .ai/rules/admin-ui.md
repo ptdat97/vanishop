@@ -10,7 +10,9 @@ paths:
 ## Component chung
 Dùng `@admin/Components/*` và helper `@admin/*` (`useAdminForm`, `confirmAction`, `toast`, `useListQuery`, `useMoney`) — danh sách ở `.ai/conventions/frontend.md`. Không phần tử form thô, không `window.confirm/alert`, không tự vẽ khung lỗi/flash chung, không import thư viện kéo-thả ngoài `Sortable.vue` (`AdminUiTest`).
 
-Trang con của một mục menu (vd. Kho: Tồn kho, Phiếu nhập, Kiểm kê) khai báo tab ở server bằng `AdminNavigation::tab()` (plugin: `adminMenuTab()`); layout tự vẽ thanh tab và sáng mục sidebar. Không đặt nút chuyển sang trang con ở `PageHeader` — `PageHeader` chỉ chứa thao tác (Thêm, Xuất, Lưu…).
+Trang con của một mục menu (vd. Kho: Tồn kho, Phiếu nhập, Kiểm kê) khai báo tab ở server bằng `AdminNavigation::tab()` (plugin: `adminMenuTab()`); layout tự vẽ thanh tab ở trang danh sách và sáng mục sidebar. Không đặt nút chuyển sang trang con ở `PageHeader` — `PageHeader` chỉ chứa thao tác (Thêm, Xuất, In, Huỷ phiếu…).
+
+Trang chi tiết/tạo/sửa (không có thanh tab): quay lại danh sách bằng `PageHeader :back-url` (mũi tên cạnh tiêu đề; URL danh sách giữ bộ lọc nếu có) — không nút "Danh sách/Quay lại", không dòng chữ nhỏ trên tiêu đề; badge trạng thái ở slot `#badges`, không lặp trạng thái ở `subtitle`. Form tạo/sửa lưu bằng `FormSaveBar` (thanh dính đáy: Xoá bên trái, nhắc chưa lưu + Lưu bên phải; form có `id`, thanh đặt cuối trang với `form="<id>"`); thao tác trạng thái (Huỷ phiếu, Dừng chiến dịch, Khoá tài khoản…) ở `PageHeader`.
 
 Mở trang từ `DataTable` bằng `row-url` trên cả dòng; `Link`/`a` trong ô chỉ cho đích khác hoặc dòng phức tạp; `row-click` chỉ cho thao tác tại chỗ.
 

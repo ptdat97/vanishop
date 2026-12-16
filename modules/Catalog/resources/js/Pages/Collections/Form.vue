@@ -113,7 +113,7 @@ async function destroy(): Promise<void> {
 
 <template>
     <Head :title="title" />
-    <TaxonomyFormLayout :title="title" :back-url="baseUrl" :processing="form.processing" :can-delete="collection !== null" @submit="submit" @delete="destroy">
+    <TaxonomyFormLayout :title="title" :back-url="baseUrl" :processing="form.processing" :dirty="form.isDirty" :can-delete="collection !== null" @submit="submit" @delete="destroy">
         <div class="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
             <LocaleTabs v-model="locale" :locales="locales" />
             <FormField :label="locale === defaultLocale ? t('catalog::admin.taxonomy.name_required') : t('catalog::admin.taxonomy.name')" :error="errors[`translations.${locale}.name`]">

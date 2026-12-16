@@ -46,7 +46,6 @@ function submit(): void {
 
 <template>
     <Head :title="t('storefront::admin.design_theme_settings.header_footer')" />
-    <p class="mb-2 text-sm text-slate-500">{{ t('storefront::admin.design_theme_settings.storefront_design') }}</p>
     <PageHeader :title="t('storefront::admin.design_theme_settings.header_footer')" :subtitle="t('storefront::admin.design_theme_settings.fields_declared_current_theme')">
         <button v-if="sections.length" type="button" :class="primaryButton" :disabled="form.processing" @click="submit">{{ t('storefront::admin.design_theme_settings.save') }}</button>
         <ClearPageCacheButton />

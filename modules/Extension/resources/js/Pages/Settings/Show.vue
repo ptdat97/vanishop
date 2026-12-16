@@ -2,7 +2,7 @@
 import { t } from '@admin/i18n';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import { secondaryButton } from '@admin/styles';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import SettingsForm, { type SettingField } from '../../Components/SettingsForm.vue';
 
@@ -25,8 +25,7 @@ function runAction(url: string): void {
 <template>
     <div>
         <Head :title="t('extension::admin.settings_show.settings_title', { title })" />
-        <PageHeader :title="title">
-            <Link :href="baseUrl" :class="secondaryButton" data-settings-back>{{ t('extension::admin.settings_show.back_list') }}</Link>
+        <PageHeader :back-url="baseUrl" :title="title">
         </PageHeader>
 
         <SettingsForm :action="action" :namespace="namespace" :fields="fields">

@@ -10,7 +10,7 @@ import { HttpError, postJson } from '@admin/http';
 import { recordOptions } from '@admin/options';
 import { dangerButton, inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import { useAdminForm, useLeaveGuard } from '@admin/forms';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
 import { computed, onUnmounted, ref } from 'vue';
 
 type Line = { variant_id: number; sku: string; name: string; quantity: number };
@@ -149,9 +149,8 @@ async function cancel(): Promise<void> {
 <template>
     <div>
     <Head :title="receipt ? t('inventory::admin.receipts_form.goods_receipt_number', { number: receipt.number }) : t('inventory::admin.receipts_form.create_goods_receipt')" />
-    <PageHeader :title="receipt ? t('inventory::admin.receipts_form.goods_receipt_number', { number: receipt.number }) : t('inventory::admin.receipts_form.create_goods_receipt')" :subtitle="receipt?.received_at ? t('inventory::admin.receipts_form.received_received', { received_at: receipt.received_at }) : undefined">
-        <StatusBadge v-if="receipt" :label="statusLabels[receipt.status] ?? receipt.status" :tone="receipt.status === 'received' ? 'success' : receipt.status === 'draft' ? 'warning' : 'neutral'" />
-        <Link :href="urls.index" :class="secondaryButton">{{ t('inventory::admin.receipts_form.receipt_list') }}</Link>
+    <PageHeader :back-url="urls.index" :title="receipt ? t('inventory::admin.receipts_form.goods_receipt_number', { number: receipt.number }) : t('inventory::admin.receipts_form.create_goods_receipt')" :subtitle="receipt?.received_at ? t('inventory::admin.receipts_form.received_received', { received_at: receipt.received_at }) : undefined">
+        <template v-if="receipt" #badges><StatusBadge :label="statusLabels[receipt.status] ?? receipt.status" :tone="receipt.status === 'received' ? 'success' : receipt.status === 'draft' ? 'warning' : 'neutral'" /></template>
         <button v-if="editable && receipt" type="button" :class="dangerButton" data-cancel @click="cancel">{{ t('inventory::admin.receipts_form.cancel_transfer') }}</button>
     </PageHeader>
 

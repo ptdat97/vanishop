@@ -5,7 +5,6 @@
 return [
     'cod_statements_preview' => [
         'apply_matched_matched_mismatched_mismatched' => 'Apply: :matched matched, :mismatched mismatched',
-        'back' => 'Back',
         'carrier_fee' => 'Carrier fee',
         'carrier_recorded_cod' => 'Carrier-recorded COD',
         'cod_statement_file' => 'COD statement: :file',

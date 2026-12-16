@@ -113,7 +113,6 @@ function changePageSize(perPage: number): void {
 <template>
     <div>
         <Head :title="t('returns::admin.returns_index.return_exchange')" />
-        <p class="mb-2 text-sm text-slate-500">{{ t('returns::admin.returns_index.return_exchange') }}</p>
         <PageHeader :title="t('returns::admin.returns_index.return_exchange_requests')" :subtitle="t('returns::admin.returns_index.refunds_calculated_from_line_totals')">
         </PageHeader>
 

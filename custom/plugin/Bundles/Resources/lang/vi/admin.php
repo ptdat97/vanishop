@@ -20,7 +20,6 @@ return [
     ],
     'form' => [
         'add' => 'Thêm combo',
-        'list' => 'Danh sách',
         'delete' => 'Xoá',
         'delete_title' => 'Xoá combo?',
         'delete_message' => 'Khuyến mãi của combo cũng bị gỡ. Đơn đã đặt giữ nguyên mức giảm.',
@@ -41,6 +40,5 @@ return [
         'search_products' => 'Tìm sản phẩm theo tên hoặc mã',
         'add_product' => 'Thêm sản phẩm vào combo',
         'image' => 'Ảnh combo',
-        'save' => 'Lưu',
     ],
 ];

@@ -460,14 +460,6 @@ async function reset(): Promise<void> {
 
         <Head :title="title" />
 
-        <!-- Page heading -->
-        <p class="mb-2 text-sm text-slate-500">
-            {{
-                t(
-                    'storefront::admin.design_home_blocks.storefront_design',
-                )
-            }}
-        </p>
 
         <PageHeader :title="title" :subtitle="subtitle">
             <a v-if="previewUrl" :href="previewUrl" target="_blank" rel="noopener noreferrer" :class="secondaryButton">

@@ -64,7 +64,6 @@ return [
         'published' => 'Published',
         'published_empty_publish_now_choose' => 'Published + empty: publish now. Choose a future time: it appears automatically when the time comes.',
         'remove' => 'Remove',
-        'save' => 'Save',
         'search_products_name_code' => 'Search products by name/code…',
         'section_heading_paragraph_bold_link' => '## Section heading
 

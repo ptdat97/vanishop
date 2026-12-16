@@ -239,9 +239,8 @@ const warningLabel = (warning: string): string => (warning === 'over_cap' ? t('p
 <template>
     <div>
     <Head :title="t('pricing::admin.price_lists_prices.price_list_name', { name: priceList.name })" />
-    <p class="mb-2 text-sm text-slate-500"><Link :href="baseUrl" class="hover:underline">{{ t('pricing::admin.price_lists_prices.price_lists') }}</Link></p>
-    <PageHeader :title="priceList.name" :subtitle="`${labels.price_list_type[priceList.type] ?? priceList.type} · ${priceList.starts_at || priceList.ends_at ? `${priceList.starts_at ?? '—'} → ${priceList.ends_at ?? '—'}` : t('pricing::admin.price_lists_prices.no_time_limit')}`">
-        <StatusBadge :label="labels.price_list_state[priceList.state] ?? priceList.state" :tone="stateTone(priceList.state)" class="self-center" />
+    <PageHeader :back-url="baseUrl" :title="priceList.name" :subtitle="`${labels.price_list_type[priceList.type] ?? priceList.type} · ${priceList.starts_at || priceList.ends_at ? `${priceList.starts_at ?? '—'} → ${priceList.ends_at ?? '—'}` : t('pricing::admin.price_lists_prices.no_time_limit')}`">
+        <template #badges><StatusBadge :label="labels.price_list_state[priceList.state] ?? priceList.state" :tone="stateTone(priceList.state)" /></template>
         <Link v-if="managed?.url" :href="managed.url" :class="primaryButton" data-managed-link>{{ t('pricing::admin.price_lists_prices.open_plugin_screen') }}</Link>
         <button v-if="managed && !managed.plugin_enabled && priceList.state !== 'inactive' && canManage" type="button" :class="secondaryButton" data-deactivate-managed @click="router.post(`${listUrl}/deactivate`, {}, { preserveScroll: true })">{{ t('pricing::admin.price_lists_prices.deactivate_managed') }}</button>
         <Link v-if="canManage && !managed" :href="`${listUrl}/edit`" :class="secondaryButton">{{ t('pricing::admin.price_lists_prices.price_list_details') }}</Link>

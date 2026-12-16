@@ -111,11 +111,14 @@ async function anonymize(): Promise<void> {
 
 <template>
     <Head :title="customer.full_name ?? customer.id" />
-    <PageHeader
+    <PageHeader :back-url="listUrl"
         :title="customer.full_name ?? t('customer::admin.customers_show.no_name_yet')"
-        :subtitle="`${customer.id} · ${labels.customer_status[customer.status] ?? customer.status} · ${customer.registered ? t('customer::admin.customers_show.account') : t('customer::admin.customers_show.guest')}`"
+        :subtitle="customer.id"
     >
-        <Link :href="listUrl" :class="secondaryButton">{{ t('customer::admin.customers_show.list') }}</Link>
+        <template #badges>
+            <StatusBadge :label="labels.customer_status[customer.status] ?? customer.status" :tone="customer.status === 'active' ? 'success' : 'neutral'" />
+            <StatusBadge :label="customer.registered ? t('customer::admin.customers_show.account') : t('customer::admin.customers_show.guest')" tone="neutral" />
+        </template>
         <ExtensionActions :actions="extensions.actions" :ids="[extensions.id]" />
     </PageHeader>
 

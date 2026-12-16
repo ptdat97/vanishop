@@ -3,7 +3,7 @@ import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
-import { primaryButton, secondaryButton } from '@admin/styles';
+import { primaryButton } from '@admin/styles';
 import { Head, Link } from '@inertiajs/vue3';
 import { stateTone } from '../../priceListState';
 
@@ -47,7 +47,6 @@ const columns = [
 
 <template>
     <Head :title="t('pricing::admin.price_lists_index.price_lists')" />
-    <p class="mb-2 text-sm text-slate-500">{{ t('pricing::admin.price_lists_index.selling_price') }}</p>
     <PageHeader :title="t('pricing::admin.price_lists_index.price_lists')" :subtitle="t('pricing::admin.price_lists_index.click_price_list_view_edit')">
         <Link v-if="canManage" :href="`${baseUrl}/create`" :class="primaryButton">{{ t('pricing::admin.price_lists_index.add_price_list') }}</Link>
     </PageHeader>

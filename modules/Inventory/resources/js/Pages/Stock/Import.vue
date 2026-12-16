@@ -2,8 +2,8 @@
 import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
-import { primaryButton, secondaryButton } from '@admin/styles';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { primaryButton } from '@admin/styles';
+import { Head, router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
 type Line = { line: number; sku: string; location: string; current: number | null; new: number | null; status: string };
@@ -37,8 +37,7 @@ function apply(): void {
 
 <template>
     <Head :title="t('inventory::admin.stock_import.stock_import_preview')" />
-    <PageHeader :title="t('inventory::admin.stock_import.preview_file', { file: preview.file })" :subtitle="t('inventory::admin.stock_import.nothing_written_yet_check_then')">
-        <Link :href="urls.back" :class="secondaryButton">{{ t('inventory::admin.stock_import.back') }}</Link>
+    <PageHeader :back-url="urls.back" :title="t('inventory::admin.stock_import.preview_file', { file: preview.file })" :subtitle="t('inventory::admin.stock_import.nothing_written_yet_check_then')">
         <button v-if="urls.apply" type="button" :class="primaryButton" :disabled="applying" data-apply @click="apply">{{ t('inventory::admin.stock_import.apply_change_changes', { change: preview.summary.change ?? 0 }) }}</button>
     </PageHeader>
 

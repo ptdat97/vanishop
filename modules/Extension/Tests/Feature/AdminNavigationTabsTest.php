@@ -5,19 +5,23 @@ use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Persistence\Models\StaffUser;
 
 /*
-| Trang con của mục menu là tab (`AdminNavigation::tab`): layout vẽ thanh tab, sidebar sáng mục chứa trang. Tab lọc theo quyền;
-| trang tạo/sửa thuộc tab của danh sách; nhiều mẫu cùng khớp thì mẫu dài nhất thắng.
+| Trang con của mục menu là tab (`AdminNavigation::tab`): layout vẽ thanh tab ở trang danh sách, sidebar sáng mục chứa trang.
+| Tab lọc theo quyền; trang tạo/sửa/chi tiết chỉ sáng mục, không có thanh tab; nhiều mẫu cùng khớp thì mẫu dài nhất thắng.
 */
 
 $tabs = fn (string $url, array $permissions): array => test()->actingAs(StaffUser::factory()->withPermissions(['admin.access', ...$permissions])->create(), 'staff')
     ->get($url)->assertOk()->viewData('page')['props']['navigationTabs'];
 
-it('trang tạo phiếu nhập thuộc tab Phiếu nhập của mục Kho; tab theo thứ tự khai báo', function () use ($tabs) {
-    $result = $tabs('/admin/inventory/receipts/create', ['inventory.view', 'inventory.adjust']);
+it('danh sách phiếu nhập có thanh tab của mục Kho theo thứ tự khai báo', function () use ($tabs) {
+    $result = $tabs('/admin/inventory/receipts', ['inventory.view']);
 
     expect($result['menu'])->toBe('inventory')
         ->and(array_column($result['tabs'], 'key'))->toBe(['stock', 'receipts', 'counts', 'reconciliations'])
         ->and(collect($result['tabs'])->firstWhere('current', true)['key'])->toBe('receipts');
+});
+
+it('trang tạo phiếu nhập sáng mục Kho nhưng không có thanh tab', function () use ($tabs) {
+    expect($tabs('/admin/inventory/receipts/create', ['inventory.view', 'inventory.adjust']))->toBe(['menu' => 'inventory', 'tabs' => []]);
 });
 
 it('mẫu dài nhất thắng: /admin/staff/roles thuộc tab Vai trò, không phải Nhân viên', function () use ($tabs) {

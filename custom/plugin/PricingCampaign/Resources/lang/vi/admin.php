@@ -49,7 +49,6 @@ return [
     ],
     'form' => [
         'add' => 'Thêm chiến dịch giá',
-        'list' => 'Danh sách',
         'delete' => 'Xoá',
         'delete_title' => 'Xoá chiến dịch?',
         'delete_message' => 'Bảng giá và Campaign của chiến dịch cũng bị gỡ. Đơn đã đặt giữ nguyên giá.',
@@ -99,6 +98,5 @@ return [
         'remove' => 'Bỏ',
         'strategy_hint' => 'Đồng giá và giảm số tiền tính bằng :symbol; giảm % từ 1–99. Giá làm tròn lên tới 1.000đ, áp cho mọi size/màu; giá chiến dịch không vượt mức giảm tối đa của cửa hàng.',
         'no_products' => 'Chưa có sản phẩm — thêm theo tên hoặc cả danh mục.',
-        'save' => 'Lưu',
     ],
 ];

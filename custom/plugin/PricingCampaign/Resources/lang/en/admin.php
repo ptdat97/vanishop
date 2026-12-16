@@ -49,7 +49,6 @@ return [
     ],
     'form' => [
         'add' => 'Add pricing campaign',
-        'list' => 'List',
         'delete' => 'Delete',
         'delete_title' => 'Delete campaign?',
         'delete_message' => 'Its price list and Campaign are removed too. Placed orders keep their prices.',
@@ -99,6 +98,5 @@ return [
         'remove' => 'Remove',
         'strategy_hint' => 'Fixed price and amount off are in :symbol; percent off 1–99. Prices round up to 1,000 and apply to every size/colour; campaign prices stay within the store maximum discount.',
         'no_products' => 'No products yet — add by name or a whole category.',
-        'save' => 'Save',
     ],
 ];

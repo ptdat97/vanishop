@@ -20,7 +20,6 @@ return [
     'form' => [
         'title_new' => 'Luật mới',
         'subtitle' => 'Khi một sự kiện xảy ra, nếu đủ mọi điều kiện, thì chạy lần lượt các bước.',
-        'back' => 'Danh sách luật',
         'runs' => 'Lượt chạy của luật',
         'name' => 'Tên luật',
         'when' => 'Khi',
@@ -57,7 +56,6 @@ return [
         'wait_hint' => '≈ :days ngày. Hết hạn chờ thì kiểm lại toàn bộ điều kiện.',
         'run_limit' => 'Giới hạn số lần chạy',
         'active' => 'Bật luật',
-        'save' => 'Lưu',
         'delete' => 'Xoá luật',
         'confirm_delete' => 'Xoá luật này và mọi lượt chạy của nó?',
         'dry_run' => 'Thử luật',

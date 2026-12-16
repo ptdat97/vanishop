@@ -49,7 +49,6 @@ return [
     ],
     'roles_form' => [
         'add_role' => 'Thêm vai trò',
-        'back' => 'Quay lại',
         'code' => 'Mã',
         'delete' => 'Xoá',
         'delete_role' => 'Xoá vai trò',
@@ -61,7 +60,6 @@ return [
         'preset_hint' => 'Chọn một mẫu để điền sẵn tên và quyền, rồi chỉnh thêm nếu cần trước khi lưu.',
         'role_assigned' => 'Vai trò đang được gán',
         'role_name' => 'Vai trò: :name',
-        'save' => 'Lưu',
         'start_from_preset' => 'Bắt đầu từ vai trò mẫu',
         'system_role_cannot_edited' => 'Vai trò hệ thống — không sửa được.',
     ],
@@ -77,7 +75,6 @@ return [
     ],
     'staff_form' => [
         'add_role' => 'Thêm vai trò',
-        'back' => 'Quay lại',
         'full_name' => 'Họ tên',
         'invite_staff' => 'Mời nhân viên',
         'lock' => 'Khoá',
@@ -85,7 +82,6 @@ return [
         'remove' => 'Bỏ',
         'resend_invitation' => 'Gửi lại lời mời',
         'roles' => 'Vai trò',
-        'save' => 'Lưu',
         'send_invitation' => 'Gửi lời mời',
         'staff_member_signed_out_cannot' => 'Nhân viên bị đăng xuất và không đăng nhập được.',
         'staff_name' => 'Nhân viên: :name',

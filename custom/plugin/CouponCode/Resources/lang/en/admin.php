@@ -30,7 +30,6 @@ return [
     ],
     'form' => [
         'add' => 'Add coupon',
-        'list' => 'List',
         'promotion' => 'View promotion',
         'delete' => 'Delete',
         'delete_title' => 'Delete coupon?',
@@ -86,7 +85,6 @@ return [
         'active' => 'Enabled',
         'exclusive' => 'Cannot be combined with other promotions',
         'public' => 'Show to customers in the voucher wallet and on product pages',
-        'save' => 'Save',
         'customer' => 'Customer',
         'expires_at' => 'Expires',
     ],

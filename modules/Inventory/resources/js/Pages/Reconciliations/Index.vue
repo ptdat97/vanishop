@@ -33,7 +33,6 @@ const columns = [
 
 <template>
     <Head :title="t('inventory::admin.reconciliations_index.stock_reconciliation')" />
-    <p class="mb-2 text-sm text-slate-500">{{ t('inventory::admin.reconciliations_index.inventory') }}</p>
     <PageHeader
         :title="t('inventory::admin.reconciliations_index.stock_reconciliation')"
         :subtitle="t('inventory::admin.reconciliations_index.results_vaniinventoryverify_daily_vaniwarehousereconcile_external')"

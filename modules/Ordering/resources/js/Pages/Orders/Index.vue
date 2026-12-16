@@ -662,9 +662,6 @@ function submitBulkStatus(): void {
 
     <Head :title="t('ordering::admin.orders_index.orders')" />
 
-    <p class="mb-2 text-sm text-slate-500">
-        {{ t('ordering::admin.orders_index.orders') }}
-    </p>
 
     <!-- Page header -->
     <PageHeader :title="t('ordering::admin.orders_index.orders')" :subtitle="t('ordering::admin.orders_index.total_orders', {

@@ -187,7 +187,6 @@ async function cancel(id: number): Promise<void> {
 <template>
     <div>
     <Head :title="t('fulfillment::admin.shipments_index.fulfilment')" />
-    <p class="mb-2 text-sm text-slate-500">{{ t('fulfillment::admin.shipments_index.fulfilment') }}</p>
     <PageHeader :title="t('fulfillment::admin.shipments_index.shipments')" :subtitle="t('fulfillment::admin.shipments_index.stock_deducted_once_every_shipment')">
         <button v-if="canManage" type="button" :class="secondaryButton" data-tracking-status-toggle @click="showTrackingStatus = !showTrackingStatus">{{ t('fulfillment::admin.shipments_index.bulk_status_by_tracking') }}</button>
         <button v-if="codStatementUrl" type="button" :class="secondaryButton" data-cod-statement-toggle @click="showCodStatement = !showCodStatement">{{ t('fulfillment::admin.shipments_index.import_cod_statement') }}</button>

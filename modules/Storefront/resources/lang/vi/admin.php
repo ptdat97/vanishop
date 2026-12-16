@@ -42,7 +42,6 @@ return [
         'no_blocks_yet_add_block' => 'Chưa có khối nào. Thêm khối bên dưới.',
         'no_content_yet' => 'Chưa điền nội dung',
         'save' => 'Lưu',
-        'storefront_design' => 'Giao diện',
         'type_plugin_disabled' => ':type (plugin đã tắt)',
         'use_default' => 'Dùng mặc định',
         'use_default_home_page_again' => 'Dùng lại trang chủ mặc định?',
@@ -72,7 +71,6 @@ return [
         'save_draft' => 'Lưu nháp',
         'save_draft_publish' => 'Lưu nháp rồi xuất bản?',
         'save_publish' => 'Lưu và xuất bản',
-        'storefront_design' => 'Giao diện',
         'unsaved_changes' => 'Có thay đổi chưa lưu',
     ],
     'design_tabs' => [
@@ -87,7 +85,6 @@ return [
         'header_footer' => 'Đầu & chân trang',
         'leave_empty_use_default_language' => 'Để trống = dùng bản ngôn ngữ mặc định',
         'save' => 'Lưu',
-        'storefront_design' => 'Giao diện',
     ],
     'link_picker' => [
         'page' => 'Trang',

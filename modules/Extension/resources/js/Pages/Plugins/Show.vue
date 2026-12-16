@@ -82,8 +82,7 @@ const formatDate = useDateTime();
 
 <template>
     <Head :title="`Plugin: ${plugin.name}`" />
-    <PageHeader :title="plugin.name" :subtitle="plugin.id">
-        <Link :href="baseUrl" :class="secondaryButton">{{ t('extension::admin.plugins_show.plugin_list') }}</Link>
+    <PageHeader :back-url="baseUrl" :title="plugin.name" :subtitle="plugin.id">
         <Link v-if="plugin.has_settings && canConfigure" :href="url('settings')" :class="primaryButton">{{ t('extension::admin.plugins_show.settings') }}</Link>
     </PageHeader>
 

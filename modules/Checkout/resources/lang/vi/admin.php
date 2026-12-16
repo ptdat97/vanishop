@@ -27,7 +27,6 @@ return [
         'house_number_street' => 'Số nhà, đường',
         'no_products_yet' => 'Chưa có sản phẩm nào.',
         'no_sku_sale_found' => 'Không tìm thấy SKU đang bán',
-        'order_list' => 'Danh sách đơn',
         'order_note' => 'Ghi chú đơn',
         'orders_received_phone_zalo_facebook' => 'Đơn nhận qua điện thoại, Zalo, Facebook… Cùng giá, khuyến mãi và giữ hàng như đơn web.',
         'payment' => 'Thanh toán',

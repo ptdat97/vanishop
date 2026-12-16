@@ -73,7 +73,6 @@ return [
         'products' => 'Sản phẩm',
         'quantity' => 'Số lượng',
         'quantity_sku' => 'Số lượng :sku',
-        'receipt_list' => 'Danh sách phiếu',
         'receive_into_stock' => 'Nhập kho?',
         'receive_into_stock_2' => 'Nhập kho',
         'received_received' => 'Nhập kho lúc :received_at',
@@ -104,7 +103,6 @@ return [
     'reconciliations_index' => [
         'checked' => 'Đã kiểm',
         'differences' => 'Chênh lệch',
-        'inventory' => 'Tồn kho',
         'no_reconciliation_sessions_yet' => 'Chưa có phiên đối soát nào.',
         'open' => 'Còn mở',
         'resolved' => 'Đã xử lý',
@@ -121,7 +119,6 @@ return [
         'difference_type' => 'Loại chênh lệch',
         'differences' => 'Chênh lệch',
         'expected' => 'Đúng ra',
-        'inventory' => 'Tồn kho',
         'open' => 'Còn mở',
         'reconciliation_id_source_label' => 'Đối soát #:id — :source_label',
         'resolved_open' => 'Đã xử lý / còn mở',
@@ -133,7 +130,6 @@ return [
     ],
     'stock_import' => [
         'apply_change_changes' => 'Áp dụng :change thay đổi',
-        'back' => 'Quay lại',
         'current' => 'Hiện tại',
         'file_has_no_lines_change' => 'File không có dòng nào cần thay đổi.',
         'hide_unchanged_lines' => 'Ẩn dòng không đổi',
@@ -244,8 +240,6 @@ return [
     ],
     'stock_movements' => [
         'append_only_ledger_latest_100' => 'Sổ cái chỉ ghi thêm; 100 dòng gần nhất.',
-        'back' => 'Quay lại',
-        'inventory' => 'Tồn kho',
         'no_movements_yet' => 'Chưa có biến động nào.',
         'performed' => 'Người thực hiện',
         'reason_reference' => 'Lý do / tham chiếu',

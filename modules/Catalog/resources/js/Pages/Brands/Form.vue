@@ -77,6 +77,7 @@ async function destroy(): Promise<void> {
         :title="title"
         :back-url="baseUrl"
         :processing="form.processing"
+        :dirty="form.isDirty"
         :can-delete="brand !== null && brand.products_count === 0"
         :delete-hint="brand !== null && brand.products_count > 0 ? t('catalog::admin.brands.in_use') : null"
         @submit="submit"

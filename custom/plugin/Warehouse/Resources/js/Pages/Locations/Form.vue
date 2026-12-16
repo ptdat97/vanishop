@@ -2,11 +2,12 @@
 import { t } from '@admin/i18n';
 import { useAdminForm } from '@admin/forms';
 import FormField from '@admin/Components/FormField.vue';
+import FormSaveBar from '@admin/Components/FormSaveBar.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Select from '@admin/Components/Select.vue';
 import { codeOptions, labelOptions } from '@admin/options';
-import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
-import { Head, Link } from '@inertiajs/vue3';
+import { inputClass } from '@admin/styles';
+import { Head } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import type { WarehouseLabels } from '../../labels';
 
@@ -76,11 +77,10 @@ function submit(): void {
 
 <template>
     <Head :title="location ? t('vani-warehouse::admin.locations_form.edit_location') : t('vani-warehouse::admin.locations_form.add_location')" />
-    <PageHeader :title="location ? t('vani-warehouse::admin.locations_form.edit_location_name', { name: location.name }) : t('vani-warehouse::admin.locations_form.add_location')">
-        <Link :href="baseUrl" :class="secondaryButton">{{ t('vani-warehouse::admin.locations_form.back') }}</Link>
+    <PageHeader :back-url="baseUrl" :title="location ? t('vani-warehouse::admin.locations_form.edit_location_name', { name: location.name }) : t('vani-warehouse::admin.locations_form.add_location')">
     </PageHeader>
 
-    <form class="grid max-w-3xl gap-4 rounded-lg border border-slate-200 bg-white p-5 sm:grid-cols-2" @submit.prevent="submit">
+    <form id="location-form" class="grid max-w-3xl gap-4 rounded-lg border border-slate-200 bg-white p-5 sm:grid-cols-2" @submit.prevent="submit">
         <FormField :label="t('vani-warehouse::admin.locations_form.name')" :error="form.errors.name"><input v-model="form.name" :class="inputClass" /></FormField>
         <FormField :label="t('vani-warehouse::admin.locations_form.code')" :hint="t('vani-warehouse::admin.locations_form.uppercase_letters_digits_example_wh')" :error="form.errors.code"><input v-model="form.code" :class="inputClass" /></FormField>
         <FormField :label="t('vani-warehouse::admin.locations_form.type')" :error="form.errors.type">
@@ -110,6 +110,6 @@ function submit(): void {
         <FormField :label="t('vani-warehouse::admin.locations_form.status')" :error="form.errors.status">
             <Select v-model="form.status" :options="labelOptions(labels.location_status)" />
         </FormField>
-        <div class="sm:col-span-2"><button type="submit" :class="primaryButton" :disabled="form.processing">{{ t('vani-warehouse::admin.locations_form.save') }}</button></div>
     </form>
+    <FormSaveBar form="location-form" :processing="form.processing" :dirty="form.isDirty" />
 </template>

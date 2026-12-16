@@ -20,7 +20,6 @@ return [
     'form' => [
         'title_new' => 'New rule',
         'subtitle' => 'When an event happens and every condition holds, run the steps in order.',
-        'back' => 'All rules',
         'runs' => 'Runs of this rule',
         'name' => 'Rule name',
         'when' => 'When',
@@ -57,7 +56,6 @@ return [
         'wait_hint' => '≈ :days days. When the wait is over, every condition is checked again.',
         'run_limit' => 'Run limit',
         'active' => 'Enable rule',
-        'save' => 'Save',
         'delete' => 'Delete rule',
         'confirm_delete' => 'Delete this rule and all its runs?',
         'dry_run' => 'Dry run',

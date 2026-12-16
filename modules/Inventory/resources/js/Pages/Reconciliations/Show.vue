@@ -3,7 +3,7 @@ import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import type { InventoryLabels } from '../../labels';
 
@@ -53,10 +53,7 @@ const title = computed(() => t('inventory::admin.reconciliations_show.reconcilia
 
 <template>
     <Head :title="t('inventory::admin.reconciliations_show.stock_reconciliation')" />
-    <p class="mb-2 text-sm text-slate-500">
-        <Link :href="backUrl" class="text-indigo-600 hover:underline">{{ t('inventory::admin.reconciliations_show.inventory') }}</Link>
-    </p>
-    <PageHeader :title="title" :subtitle="t('inventory::admin.reconciliations_show.difference_expected_actual_open_lines')" />
+    <PageHeader :back-url="backUrl" :title="title" :subtitle="t('inventory::admin.reconciliations_show.difference_expected_actual_open_lines')" />
 
     <dl class="mb-6 grid grid-cols-2 gap-3 rounded-lg border border-slate-200 bg-white p-5 text-sm sm:grid-cols-5">
         <div><dt class="text-slate-500">{{ t('inventory::admin.reconciliations_show.source') }}</dt><dd class="mt-1 font-medium">{{ run.source_label }}</dd></div>

@@ -3,7 +3,7 @@ import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
 import MoneyText from '@admin/Components/MoneyText.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
-import { primaryButton, secondaryButton } from '@admin/styles';
+import { primaryButton } from '@admin/styles';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
@@ -54,8 +54,7 @@ function tone(status: string): string {
 
 <template>
     <Head :title="t('fulfillment::admin.cod_statements_preview.cod_statement_preview')" />
-    <PageHeader :title="t('fulfillment::admin.cod_statements_preview.cod_statement_file', { file: preview.file })" :subtitle="t('fulfillment::admin.cod_statements_preview.nothing_written_yet_matching_rows')">
-        <Link :href="urls.back" :class="secondaryButton">{{ t('fulfillment::admin.cod_statements_preview.back') }}</Link>
+    <PageHeader :back-url="urls.back" :title="t('fulfillment::admin.cod_statements_preview.cod_statement_file', { file: preview.file })" :subtitle="t('fulfillment::admin.cod_statements_preview.nothing_written_yet_matching_rows')">
         <button v-if="urls.apply" type="button" :class="primaryButton" :disabled="applying" data-apply @click="apply">
             {{ t('fulfillment::admin.cod_statements_preview.apply_matched_matched_mismatched_mismatched', { matched, mismatched }) }}
         </button>

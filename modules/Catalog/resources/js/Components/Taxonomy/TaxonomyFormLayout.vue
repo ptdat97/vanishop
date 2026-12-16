@@ -1,36 +1,40 @@
 <script setup lang="ts">
-import { t } from '@admin/i18n';
+import FormSaveBar from '@admin/Components/FormSaveBar.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
-import { dangerButton, primaryButton, secondaryButton } from '@admin/styles';
-import { Link } from '@inertiajs/vue3';
 
 /**
- * Khuôn trang tạo/sửa chung của thương hiệu, danh mục, bộ sưu tập: đầu trang (quay lại, xoá), cột chính
- * (nội dung, SEO, phần form của plugin) và cột phụ (đường dẫn, hiển thị, ảnh, nút Lưu).
+ * Khuôn trang tạo/sửa chung của thương hiệu, danh mục, bộ sưu tập: đầu trang (mũi tên quay lại), cột chính
+ * (nội dung, SEO, phần form của plugin), cột phụ (đường dẫn, hiển thị, ảnh) và thanh lưu dính đáy (Xoá, Lưu).
+ * `deleteHint`: lý do chưa xoá được (nút Xoá bị khoá, hiện lý do khi rê chuột).
  */
-defineProps<{ title: string; backUrl: string; processing: boolean; canDelete?: boolean; deleteHint?: string | null }>();
+defineProps<{ title: string; backUrl: string; processing: boolean; dirty: boolean; canDelete?: boolean; deleteHint?: string | null }>();
 defineEmits<{ submit: []; delete: [] }>();
 </script>
 
 <template>
     <div>
-        <PageHeader :title="title">
-            <Link :href="backUrl" :class="secondaryButton">{{ t('catalog::admin.taxonomy.back') }}</Link>
-            <button v-if="canDelete" type="button" :class="dangerButton" @click="$emit('delete')">{{ t('catalog::admin.taxonomy.delete') }}</button>
-        </PageHeader>
-        <p v-if="deleteHint" class="-mt-3 mb-4 text-xs text-slate-500">{{ deleteHint }}</p>
+        <PageHeader :title="title" :back-url="backUrl" />
 
-        <form class="grid gap-6 lg:grid-cols-3" data-taxonomy-form @submit.prevent="$emit('submit')">
-            <div class="space-y-6 lg:col-span-2">
-                <slot />
-            </div>
-            <div class="space-y-6">
-                <div class="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
-                    <slot name="aside" />
-                    <button type="submit" :class="primaryButton" class="w-full" :disabled="processing">{{ t('catalog::admin.taxonomy.save') }}</button>
+        <form data-taxonomy-form @submit.prevent="$emit('submit')">
+            <div class="grid gap-6 lg:grid-cols-3">
+                <div class="space-y-6 lg:col-span-2">
+                    <slot />
                 </div>
-                <slot name="aside-after" />
+                <div class="space-y-6">
+                    <div class="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
+                        <slot name="aside" />
+                    </div>
+                    <slot name="aside-after" />
+                </div>
             </div>
+            <FormSaveBar
+                :processing="processing"
+                :dirty="dirty"
+                :deletable="canDelete || !!deleteHint"
+                :delete-disabled="!canDelete"
+                :delete-hint="deleteHint"
+                @delete="$emit('delete')"
+            />
         </form>
     </div>
 </template>

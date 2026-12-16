@@ -104,10 +104,8 @@ function resolve(): void {
 
 <template>
     <Head :title="t('returns::admin.returns_show.return_exchange_number', { number: props.return.number })" />
-    <p class="mb-2 text-sm text-slate-500">{{ t('returns::admin.returns_show.return_exchange') }}</p>
-    <div class="mb-2"><StatusBadge :label="labels.return_status[props.return.status] ?? props.return.status" :tone="returnStatusTone(props.return.status)" /></div>
-    <PageHeader :title="t('returns::admin.returns_show.request_number', { number: props.return.number })" :subtitle="labels.return_status[props.return.status] ?? props.return.status">
-        <Link :href="baseUrl" :class="secondaryButton">{{ t('returns::admin.returns_show.list') }}</Link>
+    <PageHeader :back-url="baseUrl" :title="t('returns::admin.returns_show.request_number', { number: props.return.number })">
+        <template #badges><StatusBadge :label="labels.return_status[props.return.status] ?? props.return.status" :tone="returnStatusTone(props.return.status)" /></template>
         <Link :href="orderUrl" :class="secondaryButton">{{ t('returns::admin.returns_show.order_order_number', { order_number: orderNumber }) }}</Link>
         <button v-if="can.approve" type="button" :class="primaryButton" @click="transition('approved')">{{ t('returns::admin.returns_show.approve') }}</button>
         <button v-if="can.in_transit" type="button" :class="secondaryButton" @click="transition('in_transit')">{{ t('returns::admin.returns_show.customer_shipped') }}</button>

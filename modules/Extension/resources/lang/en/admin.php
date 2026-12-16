@@ -35,7 +35,7 @@ return [
         'warning' => 'Warning',
     ],
     'plugins_settings' => [
-        'back_plugin' => 'Back to plugin',
+
         'leave_empty_use_default_value' => 'Leave empty = use the default value. Secrets are not shown again.',
         'settings_name' => 'Settings: :name',
     ],
@@ -69,7 +69,6 @@ return [
         'not_run_yet' => 'not run yet',
         'off' => 'Off',
         'only_known_while_plugin_enabled' => 'Only known while the plugin is enabled.',
-        'plugin_list' => 'Plugin list',
         'plugin_s_data_kept' => 'The plugin\'s data is kept.',
         'plugins_depending_plugin' => 'Plugins depending on this plugin',
         'ran_ran' => 'ran :ran_at',
@@ -137,7 +136,7 @@ return [
         'system_settings_hint' => 'Store-wide settings, grouped by topic.',
     ],
     'settings_show' => [
-        'back_list' => 'Back to list',
+
         'save_before_action' => 'Save your changes before trying.',
         'settings_title' => 'Settings: :title',
     ],

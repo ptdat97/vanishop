@@ -9,11 +9,12 @@ import FormField from '@admin/Components/FormField.vue';
 import RichTextField from '@admin/Components/RichTextField.vue';
 import MediaField from '@admin/Components/Media/MediaField.vue';
 import MediaPicker from '@admin/Components/Media/MediaPicker.vue';
+import FormSaveBar from '@admin/Components/FormSaveBar.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Select from '@admin/Components/Select.vue';
 import { confirmAction } from '@admin/confirm';
 import { getJson, postJson } from '@admin/http';
-import { dangerButton, inputClass, primaryButton, secondaryButton } from '@admin/styles';
+import { inputClass, secondaryButton } from '@admin/styles';
 import type { MediaItem } from '@admin/types';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
@@ -172,14 +173,13 @@ function removeCover(): void {
 
 <template>
     <Head :title="item ? item.title : t('vani-cms::admin.content_form.add_label', { label })" />
-    <PageHeader :title="item ? item.title : t('vani-cms::admin.content_form.add_label', { label })" :subtitle="item?.public_url ?? undefined">
-        <Link :href="urls.index" :class="secondaryButton">← {{ kindLabels[kind].plural }}</Link>
+    <PageHeader :back-url="urls.index" :title="item ? item.title : t('vani-cms::admin.content_form.add_label', { label })" :subtitle="item?.public_url ?? undefined">
         <a v-if="item" :href="item.public_url ?? item.preview_url" target="_blank" rel="noopener" :class="secondaryButton">
             {{ item.public_url ? t('vani-cms::admin.content_form.view_store') : t('vani-cms::admin.content_form.preview') }}
         </a>
     </PageHeader>
 
-    <form class="grid gap-6 lg:grid-cols-[1fr_20rem]" @submit.prevent="submit">
+    <form id="cms-content-form" class="grid gap-6 lg:grid-cols-[1fr_20rem]" @submit.prevent="submit">
         <div class="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
             <FormField :label="t('vani-cms::admin.content_form.title')" :error="form.errors.title">
                 <input v-model="form.title" :class="inputClass" maxlength="200" required :disabled="!can.manage" />
@@ -229,10 +229,6 @@ function removeCover(): void {
                     <DateInput v-model="form.published_at" with-time :disabled="!can.manage" />
                 </FormField>
                 <p class="text-xs text-slate-500">{{ t('vani-cms::admin.content_form.published_empty_publish_now_choose') }}</p>
-                <div v-if="can.manage" class="flex gap-2">
-                    <button type="submit" :class="primaryButton" :disabled="form.processing || busy">{{ t('vani-cms::admin.content_form.save') }}</button>
-                    <button v-if="item" type="button" :class="dangerButton" @click="destroy">{{ t('vani-cms::admin.content_form.delete') }}</button>
-                </div>
             </section>
 
             <section v-if="kind === 'posts'" class="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
@@ -299,6 +295,7 @@ function removeCover(): void {
         </aside>
     </form>
     <MediaPicker v-model:open="picking" :title="t('vani-cms::admin.content_form.choose_cover_image')" :multiple="false" @select="setCover" />
+    <FormSaveBar v-if="can.manage" form="cms-content-form" :processing="form.processing" :dirty="form.isDirty" :disabled="busy" :deletable="!!item" @delete="destroy" />
 </template>
 
 <style scoped>

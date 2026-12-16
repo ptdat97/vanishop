@@ -35,7 +35,7 @@ return [
         'warning' => 'Cảnh báo',
     ],
     'plugins_settings' => [
-        'back_plugin' => 'Quay lại plugin',
+
         'leave_empty_use_default_value' => 'Để trống = dùng giá trị mặc định. Secret không hiển thị lại.',
         'settings_name' => 'Cấu hình: :name',
     ],
@@ -69,7 +69,6 @@ return [
         'not_run_yet' => 'chưa chạy',
         'off' => 'Tắt',
         'only_known_while_plugin_enabled' => 'Chỉ biết khi plugin đang bật.',
-        'plugin_list' => 'Danh sách plugin',
         'plugin_s_data_kept' => 'Dữ liệu của plugin được giữ lại.',
         'plugins_depending_plugin' => 'Plugin phụ thuộc vào plugin này',
         'ran_ran' => 'đã chạy :ran_at',
@@ -137,7 +136,7 @@ return [
         'system_settings_hint' => 'Cấu hình chung của cửa hàng, chia theo chủ đề.',
     ],
     'settings_show' => [
-        'back_list' => 'Quay lại danh sách',
+
         'save_before_action' => 'Lưu thay đổi trước khi thử.',
         'settings_title' => 'Cài đặt: :title',
     ],

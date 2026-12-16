@@ -2,12 +2,13 @@
 import { t } from '@admin/i18n';
 import { useAdminForm } from '@admin/forms';
 import FormField from '@admin/Components/FormField.vue';
+import FormSaveBar from '@admin/Components/FormSaveBar.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Select from '@admin/Components/Select.vue';
 import { confirmAction } from '@admin/confirm';
 import { recordOptions } from '@admin/options';
-import { dangerButton, inputClass, primaryButton, secondaryButton } from '@admin/styles';
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { dangerButton, inputClass, secondaryButton } from '@admin/styles';
+import { Head, router, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 type Assignment = { role_id: number | null };
@@ -49,12 +50,16 @@ const errors = computed(() => usePage().props.errors as Record<string, string>);
 
 <template>
     <Head :title="staff ? t('identity::admin.staff_form.staff_name', { name: staff.name }) : t('identity::admin.staff_form.invite_staff')" />
-    <PageHeader :title="staff ? t('identity::admin.staff_form.staff_name', { name: staff.name }) : t('identity::admin.staff_form.invite_staff')" :subtitle="staff ? `${staff.email} · ${labels.staff_status[staff.status] ?? staff.status}` : t('identity::admin.staff_form.staff_receive_email_set_their')">
-        <Link :href="baseUrl" :class="secondaryButton">{{ t('identity::admin.staff_form.back') }}</Link>
+    <PageHeader :back-url="baseUrl" :title="staff ? t('identity::admin.staff_form.staff_name', { name: staff.name }) : t('identity::admin.staff_form.invite_staff')" :subtitle="staff ? `${staff.email} · ${labels.staff_status[staff.status] ?? staff.status}` : t('identity::admin.staff_form.staff_receive_email_set_their')">
+        <template v-if="staff && !staff.is_self">
+            <button v-if="staff.status === 'invited'" :class="secondaryButton" @click="action('resend-invite')">{{ t('identity::admin.staff_form.resend_invitation') }}</button>
+            <button v-if="staff.status !== 'locked'" :class="dangerButton" @click="action('lock', { title: t('identity::admin.staff_form.lock_staff_member'), message: t('identity::admin.staff_form.staff_member_signed_out_cannot'), confirmLabel: t('identity::admin.staff_form.lock') })">{{ t('identity::admin.staff_form.lock') }}</button>
+            <button v-else :class="secondaryButton" @click="action('unlock')">{{ t('identity::admin.staff_form.unlock') }}</button>
+        </template>
     </PageHeader>
 
 
-    <form class="max-w-3xl space-y-4 rounded-lg border border-slate-200 bg-white p-5" @submit.prevent="submit">
+    <form id="staff-form" class="max-w-3xl space-y-4 rounded-lg border border-slate-200 bg-white p-5" @submit.prevent="submit">
         <div class="grid gap-4 sm:grid-cols-2">
             <FormField :label="t('identity::admin.staff_form.full_name')" :error="form.errors.name"><input v-model="form.name" :class="inputClass" /></FormField>
             <FormField v-if="!staff" label="Email" :error="form.errors.email"><input v-model="form.email" type="email" :class="inputClass" /></FormField>
@@ -71,12 +76,7 @@ const errors = computed(() => usePage().props.errors as Record<string, string>);
             <button type="button" :class="secondaryButton" @click="addAssignment">{{ t('identity::admin.staff_form.add_role') }}</button>
         </fieldset>
 
-        <div><button type="submit" :class="primaryButton" :disabled="form.processing">{{ staff ? t('identity::admin.staff_form.save') : t('identity::admin.staff_form.send_invitation') }}</button></div>
     </form>
 
-    <div v-if="staff && !staff.is_self" class="mt-4 flex max-w-3xl flex-wrap gap-2">
-        <button v-if="staff.status === 'invited'" :class="secondaryButton" @click="action('resend-invite')">{{ t('identity::admin.staff_form.resend_invitation') }}</button>
-        <button v-if="staff.status !== 'locked'" :class="dangerButton" @click="action('lock', { title: t('identity::admin.staff_form.lock_staff_member'), message: t('identity::admin.staff_form.staff_member_signed_out_cannot'), confirmLabel: t('identity::admin.staff_form.lock') })">{{ t('identity::admin.staff_form.lock') }}</button>
-        <button v-else :class="secondaryButton" @click="action('unlock')">{{ t('identity::admin.staff_form.unlock') }}</button>
-    </div>
+    <FormSaveBar form="staff-form" :processing="form.processing" :dirty="form.isDirty" :save-label="staff ? undefined : t('identity::admin.staff_form.send_invitation')" />
 </template>

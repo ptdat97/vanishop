@@ -8,11 +8,12 @@ import RichTextField from '@admin/Components/RichTextField.vue';
 import FullscreenDialog from '@admin/Components/FullscreenDialog.vue';
 import MediaField from '@admin/Components/Media/MediaField.vue';
 import MultiSelect from '@admin/Components/MultiSelect.vue';
+import FormSaveBar from '@admin/Components/FormSaveBar.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Select from '@admin/Components/Select.vue';
 import { confirmAction, promptFields } from '@admin/confirm';
 import { codeOptions, recordOptions } from '@admin/options';
-import { dangerButton, inputClass, primaryButton, secondaryButton } from '@admin/styles';
+import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import { initialExtensionValues, type ExtensionSection } from '@admin/types';
 import { translationsFor, useStoreLocales } from '@admin/locales';
 import { slugify } from '@admin/slug';
@@ -275,11 +276,9 @@ async function destroy(): Promise<void> {
 <template>
     <div>
         <Head :title="product ? t('catalog::admin.products_form.edit_product') : t('catalog::admin.products_form.add_product')" />
-        <PageHeader :title="product ? t('catalog::admin.products_form.edit_product_code', { product_code: product.product_code }) : t('catalog::admin.products_form.add_product')">
-            <Link :href="listUrl" :class="secondaryButton">{{ t('catalog::admin.products_form.back') }}</Link>
+        <PageHeader :back-url="listUrl" :title="product ? t('catalog::admin.products_form.edit_product_code', { product_code: product.product_code }) : t('catalog::admin.products_form.add_product')">
             <Link v-if="stockUrl" :href="stockUrl" :class="secondaryButton" data-stock-link>{{ t('catalog::admin.products_form.inventory') }}</Link>
             <button v-if="product" type="button" :class="secondaryButton" data-duplicate @click="duplicate">{{ t('catalog::admin.products_form.duplicate') }}</button>
-            <button v-if="product" type="button" :class="dangerButton" data-delete @click="destroy">{{ t('catalog::admin.products_form.delete') }}</button>
         </PageHeader>
 
         <div v-if="missing.length" role="status" class="mb-4 flex gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" data-missing-details>
@@ -549,10 +548,6 @@ async function destroy(): Promise<void> {
                 </FormField>
             </div>
         </form>
-        <div class="sticky bottom-0 z-20 mt-4 flex justify-end border-t border-slate-200 bg-white px-4 py-3">
-            <button type="submit" form="catalog-product-form" :class="primaryButton" :disabled="form.processing" data-product-save>
-                {{ form.processing ? t('catalog::admin.products_index.saving') : t('catalog::admin.products_form.save') }}
-            </button>
-        </div>
+        <FormSaveBar form="catalog-product-form" :processing="form.processing" :dirty="form.isDirty" :deletable="!!product" @delete="destroy" />
     </div>
 </template>

@@ -7,7 +7,7 @@ import Select from '@admin/Components/Select.vue';
 import { useListQuery } from '@admin/list';
 import { recordOptions } from '@admin/options';
 import { inputClass, secondaryButton } from '@admin/styles';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
 type Row = { id: number; at: string; sku: string; product: string | null; price_list: string | null; old: string | null; new: string | null; old_compare: string | null; new_compare: string | null; actor: string };
@@ -41,7 +41,6 @@ function search(page = 1, perPage = props.rows.per_page): void {
 <template>
     <Head :title="t('pricing::admin.history_index.price_history')" />
     <PageHeader :title="t('pricing::admin.history_index.price_history')" :subtitle="t('pricing::admin.history_index.total_price_changes', { total: rows.total })">
-        <Link :href="urls.priceLists" :class="secondaryButton">{{ t('pricing::admin.history_index.price_lists') }}</Link>
     </PageHeader>
 
     <form class="mb-4 flex flex-wrap gap-2" @submit.prevent="search()">

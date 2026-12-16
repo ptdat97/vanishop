@@ -66,7 +66,6 @@ return [
         'group_tags' => 'Nhóm & tag',
         'guest' => 'Khách vãng lai',
         'last_sign' => 'Đăng nhập gần nhất:',
-        'list' => 'Danh sách',
         'merge' => 'Hợp nhất',
         'merge_customer_into_target_customer' => 'Hợp nhất khách này vào (mã khách đích)',
         'merge_into_target' => 'Hợp nhất vào :target?',

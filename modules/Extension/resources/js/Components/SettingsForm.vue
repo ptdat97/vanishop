@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AdminButton from '@admin/Components/AdminButton.vue';
+import FormSaveBar from '@admin/Components/FormSaveBar.vue';
 import RichTextField from '@admin/Components/RichTextField.vue';
 import { t } from '@admin/i18n';
 import { confirmAction } from '@admin/confirm';
@@ -11,7 +12,7 @@ import { useAdminForm } from '@admin/forms';
 import MediaField from '@admin/Components/Media/MediaField.vue';
 import Select from '@admin/Components/Select.vue';
 import { labelOptions } from '@admin/options';
-import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
+import { inputClass, secondaryButton } from '@admin/styles';
 
 type StorefrontKey = { id: string; last_used_at: string | null; revoke_url: string };
 
@@ -106,7 +107,8 @@ async function revoke(key: StorefrontKey): Promise<void> {
 </script>
 
 <template>
-    <form class="min-w-0 space-y-4 rounded-xl border border-slate-200 bg-white p-5 text-sm shadow-sm" @submit.prevent="submit">
+    <div>
+    <form :id="formId" class="min-w-0 space-y-4 rounded-xl border border-slate-200 bg-white p-5 text-sm shadow-sm" @submit.prevent="submit">
         <div v-if="title" class="border-b border-slate-100 pb-4">
             <h2 class="text-base font-semibold text-slate-900">{{ title }}</h2>
             <p v-if="subtitle" class="mt-1 font-mono text-xs text-slate-500">{{ subtitle }}</p>
@@ -171,9 +173,9 @@ async function revoke(key: StorefrontKey): Promise<void> {
             </div>
         </div>
         <p v-if="!fields.length" class="text-slate-500">{{ t('extension::admin.settings_form.no_settings') }}</p>
-        <div v-if="fields.length" class="flex flex-wrap items-center gap-2">
-            <button type="submit" :class="primaryButton" :disabled="form.processing">{{ t('extension::admin.settings_form.save') }}</button>
-            <slot name="actions" />
-        </div>
     </form>
+    <FormSaveBar v-if="fields.length" :form="formId" :processing="form.processing" :dirty="form.isDirty">
+        <template #start><slot name="actions" /></template>
+    </FormSaveBar>
+    </div>
 </template>

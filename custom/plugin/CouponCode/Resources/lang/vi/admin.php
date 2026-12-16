@@ -30,7 +30,6 @@ return [
     ],
     'form' => [
         'add' => 'Thêm mã giảm giá',
-        'list' => 'Danh sách',
         'promotion' => 'Xem khuyến mãi',
         'delete' => 'Xoá',
         'delete_title' => 'Xoá mã giảm giá?',
@@ -86,7 +85,6 @@ return [
         'active' => 'Đang bật',
         'exclusive' => 'Không dùng chung với khuyến mãi khác',
         'public' => 'Hiện cho khách ở ví voucher và trang sản phẩm',
-        'save' => 'Lưu',
         'customer' => 'Khách',
         'expires_at' => 'Hết hạn',
     ],

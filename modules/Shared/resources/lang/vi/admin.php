@@ -61,12 +61,17 @@ return [
         'remove' => 'Bỏ',
     ],
     'forms' => [
+        'save' => 'Lưu',
+        'saving' => 'Đang lưu…',
+        'delete' => 'Xoá',
+        'unsaved' => 'Có thay đổi chưa lưu',
         'leave_page' => 'Rời trang',
         'leave_page_unsaved_changes' => 'Rời trang khi còn thay đổi chưa lưu?',
         'not_saved_yet_check_fields' => 'Chưa lưu được: kiểm tra các ô báo lỗi.',
         'unsaved_changes_lost' => 'Các thay đổi chưa lưu sẽ mất.',
     ],
     'layout' => [
+        'back' => 'Quay lại danh sách',
         'close_navigation' => 'Đóng điều hướng',
         'navigation' => 'Điều hướng quản trị',
         'sections' => 'Trang trong mục này',

@@ -72,6 +72,10 @@ final class AdminMenuRegistry implements AdminNavigation
             return ['menu' => null, 'tabs' => []];
         }
         $menu = $this->tabs[$current]['menu'];
+        if ($routeName !== $this->tabs[$current]['route']) {
+            // Trang chi tiết/tạo/sửa thuộc tab: chỉ giữ mục sidebar, không vẽ thanh tab (quay lại bằng mũi tên ở PageHeader).
+            return ['menu' => $menu, 'tabs' => []];
+        }
         $tabs = array_filter($this->tabs, fn (array $tab, string $id): bool => $tab['menu'] === $menu && ($id === $current || $this->allowed($tab)), ARRAY_FILTER_USE_BOTH);
         uksort($tabs, fn (string $a, string $b): int => [$tabs[$a]['order'], $a] <=> [$tabs[$b]['order'], $b]);
 

@@ -58,7 +58,7 @@ it('cảnh báo khi rời đơn đang sửa địa chỉ và gửi được lý 
     $url = "/admin/orders/orders/{$order->id}";
 
     visit($url)->click('#order-edit-address')->type('#order-street-line', '22 Lê Lợi')
-        ->click('Danh sách')->assertSee('Rời trang khi còn thay đổi chưa lưu?')
+        ->click('[data-page-back]')->assertSee('Rời trang khi còn thay đổi chưa lưu?')
         ->press('Rời trang')->assertPathIs('/admin/orders/orders')->assertNoJavaScriptErrors();
 
     visit($url)->press('Huỷ đơn')

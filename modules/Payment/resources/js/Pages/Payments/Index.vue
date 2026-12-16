@@ -191,7 +191,6 @@ async function completeRefund(id: number): Promise<void> {
 <template>
     <div>
     <Head :title="t('payment::admin.payments_index.payment')" />
-    <p class="mb-2 text-sm text-slate-500">{{ t('payment::admin.payments_index.payment') }}</p>
     <PageHeader :title="t('payment::admin.payments_index.payment')" :subtitle="t('payment::admin.payments_index.confirm_bank_transfers_record_cod')" />
     <ExtensionTools :tools="extensions.tools ?? []" />
 

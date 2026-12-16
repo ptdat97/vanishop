@@ -7,10 +7,11 @@ import DataTable from '@admin/Components/DataTable.vue';
 import DateInput from '@admin/Components/DateInput.vue';
 import FormField from '@admin/Components/FormField.vue';
 import MultiSelect from '@admin/Components/MultiSelect.vue';
+import FormSaveBar from '@admin/Components/FormSaveBar.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Select from '@admin/Components/Select.vue';
 import { confirmAction } from '@admin/confirm';
-import { dangerButton, inputClass, primaryButton, secondaryButton } from '@admin/styles';
+import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import type { SharedProps } from '@admin/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
@@ -135,13 +136,11 @@ const issuedColumns = [
 <template>
     <div>
         <Head :title="coupon ? coupon.name : t('vani-coupon-code::admin.form.add')" />
-        <PageHeader :title="coupon ? coupon.name : t('vani-coupon-code::admin.form.add')">
-            <Link :href="couponUrls.index" :class="secondaryButton">{{ t('vani-coupon-code::admin.form.list') }}</Link>
+        <PageHeader :back-url="couponUrls.index" :title="coupon ? coupon.name : t('vani-coupon-code::admin.form.add')">
             <Link v-if="coupon?.promotion_url" :href="coupon.promotion_url" :class="secondaryButton">{{ t('vani-coupon-code::admin.form.promotion') }}</Link>
-            <button v-if="coupon && can.manage" type="button" :class="dangerButton" @click="destroy">{{ t('vani-coupon-code::admin.form.delete') }}</button>
         </PageHeader>
 
-        <form class="grid max-w-3xl gap-4" @submit.prevent="submit">
+        <form id="coupon-form" class="grid max-w-3xl gap-4" @submit.prevent="submit">
             <fieldset :disabled="!can.manage" class="contents">
                 <section class="grid gap-4 rounded-lg border border-slate-200 bg-white p-5 sm:grid-cols-2">
                     <FormField v-if="!coupon" class="sm:col-span-2" :label="t('vani-coupon-code::admin.form.kind')" :hint="t(`vani-coupon-code::admin.form.kind_${form.kind}_hint`)">
@@ -222,7 +221,6 @@ const issuedColumns = [
                     <label v-if="form.kind === 'shared'" class="flex items-center gap-2 text-sm sm:col-span-2"><input v-model="form.public" type="checkbox" /> {{ t('vani-coupon-code::admin.form.public') }}</label>
                 </section>
 
-                <div v-if="can.manage"><button type="submit" :class="primaryButton" :disabled="form.processing">{{ t('vani-coupon-code::admin.form.save') }}</button></div>
             </fieldset>
         </form>
 
@@ -256,5 +254,6 @@ const issuedColumns = [
                 <template #cell-expires_at="{ row }">{{ row.expires_at ?? '—' }}</template>
             </DataTable>
         </section>
+        <FormSaveBar v-if="can.manage" form="coupon-form" :processing="form.processing" :dirty="form.isDirty" :deletable="!!coupon" @delete="destroy" />
     </div>
 </template>

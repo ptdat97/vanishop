@@ -85,7 +85,6 @@ async function cancel(id: number): Promise<void> {
 
 <template>
     <Head :title="t('vani-warehouse::admin.transfers_index.stock_transfers')" />
-    <p class="mb-2 text-sm text-slate-500">{{ t('vani-warehouse::admin.transfers_index.inventory') }}</p>
     <PageHeader :title="t('vani-warehouse::admin.transfers_index.stock_transfers')" :subtitle="t('vani-warehouse::admin.transfers_index.pending_shipped_received_when_shipped')" />
 
 

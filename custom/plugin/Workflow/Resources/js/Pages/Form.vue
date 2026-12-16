@@ -2,6 +2,7 @@
 import AdminPanel from '@admin/Components/AdminPanel.vue';
 import FormField from '@admin/Components/FormField.vue';
 import MultiSelect from '@admin/Components/MultiSelect.vue';
+import FormSaveBar from '@admin/Components/FormSaveBar.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Select from '@admin/Components/Select.vue';
 import SortHandle from '@admin/Components/SortHandle.vue';
@@ -11,7 +12,7 @@ import { confirmAction } from '@admin/confirm';
 import { useAdminForm } from '@admin/forms';
 import { getJson, HttpError, postJson } from '@admin/http';
 import { t } from '@admin/i18n';
-import { dangerButton, inputClass, primaryButton, secondaryButton } from '@admin/styles';
+import { inputClass, secondaryButton } from '@admin/styles';
 import type { SharedProps } from '@admin/types';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
@@ -169,8 +170,7 @@ async function dryRun(): Promise<void> {
 <template>
     <div>
         <Head :title="rule ? rule.name : t('vani-workflow::admin.form.title_new')" />
-        <PageHeader :title="rule ? rule.name : t('vani-workflow::admin.form.title_new')" :subtitle="t('vani-workflow::admin.form.subtitle')">
-            <Link :href="urls.index" :class="secondaryButton">{{ t('vani-workflow::admin.form.back') }}</Link>
+        <PageHeader :back-url="urls.index" :title="rule ? rule.name : t('vani-workflow::admin.form.title_new')" :subtitle="t('vani-workflow::admin.form.subtitle')">
             <Link v-if="urls.runs" :href="urls.runs" :class="secondaryButton">{{ t('vani-workflow::admin.form.runs') }}</Link>
         </PageHeader>
 
@@ -182,7 +182,7 @@ async function dryRun(): Promise<void> {
             {{ t('vani-workflow::admin.form.open_runs_notice', { count: rule.open_runs }) }}
         </p>
 
-        <form class="grid gap-4 lg:grid-cols-3" @submit.prevent="submit">
+        <form id="workflow-rule-form" class="grid gap-4 lg:grid-cols-3" @submit.prevent="submit">
             <div class="space-y-4 lg:col-span-2">
                 <AdminPanel class="space-y-4">
                     <FormField :label="t('vani-workflow::admin.form.name')" for="wf-name" :error="errors.name">
@@ -275,10 +275,6 @@ async function dryRun(): Promise<void> {
                         <input v-model="form.active" type="checkbox" :disabled="!can.manage" />
                         {{ t('vani-workflow::admin.form.active') }}
                     </label>
-                    <div v-if="can.manage" class="flex gap-2">
-                        <button type="submit" :class="primaryButton" :disabled="form.processing">{{ t('vani-workflow::admin.form.save') }}</button>
-                        <button v-if="urls.delete" type="button" :class="dangerButton" @click="destroy">{{ t('vani-workflow::admin.form.delete') }}</button>
-                    </div>
                 </AdminPanel>
 
                 <AdminPanel class="space-y-3" data-workflow-dry-run>
@@ -316,5 +312,6 @@ async function dryRun(): Promise<void> {
         <datalist id="vani-workflow-tags">
             <option v-for="option in tagSuggestions" :key="option.value" :value="option.value" :label="option.label" />
         </datalist>
+        <FormSaveBar v-if="can.manage" form="workflow-rule-form" :processing="form.processing" :dirty="form.isDirty" :deletable="!!urls.delete" @delete="destroy" />
     </div>
 </template>

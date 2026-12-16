@@ -9,7 +9,7 @@ import { useAdminForm } from '@admin/forms';
 import { HttpError, getJson, postJson } from '@admin/http';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import type { Option } from '@admin/types';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import { computed, onUnmounted, ref, watch } from 'vue';
 
 type Line = { variant_id: number; sku: string; name: string; quantity: number };
@@ -185,8 +185,7 @@ function submit(): void {
 <template>
     <div>
     <Head :title="t('checkout::admin.admin_orders_create.create_order')" />
-    <PageHeader :title="t('checkout::admin.admin_orders_create.create_order')" :subtitle="t('checkout::admin.admin_orders_create.orders_received_phone_zalo_facebook')">
-        <Link :href="urls.orders" :class="secondaryButton">{{ t('checkout::admin.admin_orders_create.order_list') }}</Link>
+    <PageHeader :back-url="urls.orders" :title="t('checkout::admin.admin_orders_create.create_order')" :subtitle="t('checkout::admin.admin_orders_create.orders_received_phone_zalo_facebook')">
     </PageHeader>
 
     <form class="grid gap-6 lg:grid-cols-3" @submit.prevent="submit">

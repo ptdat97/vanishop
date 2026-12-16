@@ -49,7 +49,6 @@ return [
     ],
     'roles_form' => [
         'add_role' => 'Add role',
-        'back' => 'Back',
         'code' => 'Code',
         'delete' => 'Delete',
         'delete_role' => 'Delete role',
@@ -61,7 +60,6 @@ return [
         'preset_hint' => 'Pick a preset to prefill the name and permissions, then adjust before saving.',
         'role_assigned' => 'The role is assigned',
         'role_name' => 'Role: :name',
-        'save' => 'Save',
         'start_from_preset' => 'Start from a preset',
         'system_role_cannot_edited' => 'System role — cannot be edited.',
     ],
@@ -77,7 +75,6 @@ return [
     ],
     'staff_form' => [
         'add_role' => 'Add role',
-        'back' => 'Back',
         'full_name' => 'Full name',
         'invite_staff' => 'Invite staff',
         'lock' => 'Lock',
@@ -85,7 +82,6 @@ return [
         'remove' => 'Remove',
         'resend_invitation' => 'Resend invitation',
         'roles' => 'Roles',
-        'save' => 'Save',
         'send_invitation' => 'Send invitation',
         'staff_member_signed_out_cannot' => 'The staff member is signed out and cannot sign in.',
         'staff_name' => 'Staff: :name',

@@ -64,7 +64,6 @@ return [
         'published' => 'Đăng',
         'published_empty_publish_now_choose' => 'Đăng + để trống: đăng ngay. Chọn thời điểm trong tương lai: tự hiện khi tới giờ.',
         'remove' => 'Bỏ',
-        'save' => 'Lưu',
         'search_products_name_code' => 'Tìm sản phẩm theo tên/mã…',
         'section_heading_paragraph_bold_link' => '## Tiêu đề mục
 
