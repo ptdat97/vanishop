@@ -6,6 +6,7 @@ namespace Modules\Catalog\Application\Taxonomy;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Modules\Catalog\Application\Collections\CollectionRules;
 use Modules\Catalog\Application\Search\ProductListingProjector;
 use Modules\Catalog\Domain\ColorFamily;
 use Modules\Catalog\Persistence\Models\OptionType;
@@ -62,6 +63,8 @@ final class OptionTypeService
             throw ValidationException::withMessages(['option_type' => __('catalog::messages.option_type_in_use')]);
         }
         DB::transaction(function () use ($type): void {
+            // Loại không còn sản phẩm dùng: gỡ khỏi điều kiện bộ sưu tập không đổi thành viên, chỉ dọn tham chiếu.
+            app(CollectionRules::class)->releaseOptionType($type->id);
             OptionValue::query()->where('option_type_id', $type->id)->delete();
             $type->delete();
         });

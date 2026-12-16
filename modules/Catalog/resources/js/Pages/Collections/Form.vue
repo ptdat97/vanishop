@@ -22,14 +22,18 @@ import TaxonomyFormLayout from '../../Components/Taxonomy/TaxonomyFormLayout.vue
 import type { CatalogLabels, Translations } from '../../types';
 
 type Fields = 'name' | 'slug' | 'description' | 'meta_title' | 'meta_description';
-type Rules = { category_ids: number[]; brand_ids: number[] };
+type ConditionType = 'category' | 'brand' | 'attribute' | 'option' | 'new_within_days';
+type Condition = { type: ConditionType; ids?: number[]; attribute_id?: number; option_type_id?: number; tokens?: string[]; days?: number };
+type Rules = { match: 'all' | 'any'; conditions: Condition[]; in_stock_only: boolean; include: string; exclude: string };
+type EditableCondition = { type: ConditionType; ids: number[]; attribute_id: number | null; option_type_id: number | null; tokens: string[]; days: number };
+type ValueGroup<T> = { id: number; label: string; values: Array<{ id: T; label: string }> };
 type Preview = { total: number; products: Array<{ code: string; name: string | null }> };
 
 const props = defineProps<{
     baseUrl: string;
     labels: CatalogLabels;
     previewUrl: string;
-    ruleOptions: Record<'categories' | 'brands', Array<{ id: number; label: string }>>;
+    ruleOptions: Record<'categories' | 'brands', Array<{ id: number; label: string }>> & { attributes: ValueGroup<number>[]; options: ValueGroup<string>[] };
     collection: null | {
         id: number;
         slug: string;
@@ -47,6 +51,25 @@ const props = defineProps<{
 }>();
 
 const baseUrl = computed(() => props.baseUrl);
+const MAX_CONDITIONS = 10;
+
+function editable(condition: Condition): EditableCondition {
+    return { type: condition.type, ids: condition.ids ?? [], attribute_id: condition.attribute_id ?? null, option_type_id: condition.option_type_id ?? null, tokens: condition.tokens ?? [], days: condition.days ?? 30 };
+}
+
+/** Chỉ gửi khoá của loại điều kiện (server từ chối khoá thừa/rỗng). */
+function payload(condition: EditableCondition): Condition {
+    switch (condition.type) {
+        case 'attribute':
+            return { type: 'attribute', attribute_id: condition.attribute_id ?? 0, ids: condition.ids };
+        case 'option':
+            return { type: 'option', option_type_id: condition.option_type_id ?? 0, tokens: condition.tokens };
+        case 'new_within_days':
+            return { type: 'new_within_days', days: condition.days };
+        default:
+            return { type: condition.type, ids: condition.ids };
+    }
+}
 const { locales, defaultLocale } = useStoreLocales();
 const locale = ref(defaultLocale);
 const title = computed(() => (props.collection ? t('catalog::admin.collections.edit') : t('catalog::admin.collections.add')));
@@ -62,7 +85,13 @@ const { form, save } = useAdminForm({
     translations: translationsFor(locales, emptyTranslation, props.collection?.translations),
     product_codes: props.collection?.product_codes ?? '',
     mode: props.collection?.rules ? 'automatic' : 'manual',
-    rules: props.collection?.rules ?? { category_ids: [], brand_ids: [] },
+    rules: {
+        match: props.collection?.rules?.match ?? 'all',
+        conditions: (props.collection?.rules?.conditions ?? [{ type: 'category' }]).map(editable),
+        in_stock_only: props.collection?.rules?.in_stock_only ?? false,
+        include: props.collection?.rules?.include ?? '',
+        exclude: props.collection?.rules?.exclude ?? '',
+    },
     extensions: initialExtensionValues(props.extensionSections),
 }, { lockVersion: () => props.collection?.lock_version });
 const errors = computed(() => form.errors as Record<string, string | undefined>);
@@ -73,8 +102,37 @@ const modeOptions = computed(() => [
     { value: 'manual', label: t('catalog::admin.collections.manual') },
     { value: 'automatic', label: t('catalog::admin.collections.automatic') },
 ]);
-const canPreview = computed(() => form.rules.category_ids.length > 0 || form.rules.brand_ids.length > 0);
-const rulesKey = computed(() => JSON.stringify([form.mode, form.rules]));
+const matchOptions = computed(() => [
+    { value: 'all' as const, label: t('catalog::admin.collections.match_all') },
+    { value: 'any' as const, label: t('catalog::admin.collections.match_any') },
+]);
+const typeOptions = computed(() => [
+    { value: 'category' as const, label: t('catalog::admin.collections.rule_categories') },
+    { value: 'brand' as const, label: t('catalog::admin.collections.rule_brands') },
+    ...(props.ruleOptions.attributes.length ? [{ value: 'attribute' as const, label: t('catalog::admin.collections.rule_attribute') }] : []),
+    ...(props.ruleOptions.options.length ? [{ value: 'option' as const, label: t('catalog::admin.collections.rule_option') }] : []),
+    { value: 'new_within_days' as const, label: t('catalog::admin.collections.rule_new_within_days') },
+]);
+const attributeOptions = computed(() => recordOptions(props.ruleOptions.attributes));
+const optionTypeOptions = computed(() => recordOptions(props.ruleOptions.options));
+const attributeValues = (attributeId: number | null) => recordOptions(props.ruleOptions.attributes.find((attribute) => attribute.id === attributeId)?.values ?? []);
+const optionTokens = (typeId: number | null) => (props.ruleOptions.options.find((type) => type.id === typeId)?.values ?? []).map((value) => ({ value: value.id, label: value.label }));
+
+function changeType(condition: EditableCondition, type: ConditionType): void {
+    Object.assign(condition, editable({ type }));
+}
+
+function addCondition(): void {
+    form.rules.conditions.push(editable({ type: 'category' }));
+}
+
+function removeCondition(index: number): void {
+    form.rules.conditions.splice(index, 1);
+}
+
+const rulesPayload = computed(() => ({ ...form.rules, conditions: form.rules.conditions.map(payload) }));
+const canPreview = computed(() => form.rules.conditions.length > 0);
+const rulesKey = computed(() => JSON.stringify([form.mode, rulesPayload.value]));
 const previewState = ref<{ key: string; result?: Preview; error?: string } | null>(null);
 const preview = computed(() => previewState.value?.key === rulesKey.value ? previewState.value : null);
 const previewing = ref(false);
@@ -86,7 +144,7 @@ async function previewRules(): Promise<void> {
     previewState.value = null;
     previewing.value = true;
     try {
-        const result = await postJson<Preview>(props.previewUrl, { rules: form.rules });
+        const result = await postJson<Preview>(props.previewUrl, { rules: rulesPayload.value });
         previewState.value = { key, result };
     } catch (error) {
         previewState.value = { key, error: error instanceof Error ? error.message : t('catalog::admin.collections.preview_failed') };
@@ -96,7 +154,7 @@ async function previewRules(): Promise<void> {
 }
 
 function submit(): void {
-    form.transform(({ mode, ...data }) => ({ ...data, rules: mode === 'automatic' ? data.rules : null, product_codes: mode === 'manual' ? data.product_codes : '' }));
+    form.transform(({ mode, ...data }) => ({ ...data, rules: mode === 'automatic' ? rulesPayload.value : null, product_codes: mode === 'manual' ? data.product_codes : '' }));
     if (props.collection) {
         save('put', `${baseUrl.value}/${props.collection.id}`);
     } else {
@@ -138,12 +196,50 @@ async function destroy(): Promise<void> {
             </FormField>
             <template v-else>
                 <p class="text-sm text-slate-600">{{ t('catalog::admin.collections.rules_hint') }}</p>
-                <div class="grid gap-3 sm:grid-cols-2">
-                    <FormField for="collection-rule-categories" :label="t('catalog::admin.collections.rule_categories')">
-                        <MultiSelect id="collection-rule-categories" v-model="form.rules.category_ids" :options="recordOptions(ruleOptions.categories)" />
+                <FormField for="collection-rule-match" :label="t('catalog::admin.collections.match')">
+                    <Select id="collection-rule-match" v-model="form.rules.match" :options="matchOptions" />
+                </FormField>
+                <div v-for="(condition, index) in form.rules.conditions" :key="index" class="space-y-3 rounded-md border border-slate-200 p-3" data-collection-condition>
+                    <div class="flex items-end gap-2">
+                        <FormField class="flex-1" :for="`collection-condition-${index}`" :label="t('catalog::admin.collections.condition_type')" :error="errors[`rules.conditions.${index}`]">
+                            <Select :id="`collection-condition-${index}`" :model-value="condition.type" :options="typeOptions" @update:model-value="changeType(condition, $event)" />
+                        </FormField>
+                        <button type="button" :class="secondaryButton" :aria-label="t('catalog::admin.collections.remove_condition')" data-remove-condition @click="removeCondition(index)">✕</button>
+                    </div>
+                    <FormField v-if="condition.type === 'category'" :for="`collection-condition-${index}-ids`" :label="t('catalog::admin.collections.rule_categories')" :hint="t('catalog::admin.collections.rule_categories_hint')">
+                        <MultiSelect :id="`collection-condition-${index}-ids`" v-model="condition.ids" :options="recordOptions(ruleOptions.categories)" />
                     </FormField>
-                    <FormField for="collection-rule-brands" :label="t('catalog::admin.collections.rule_brands')">
-                        <MultiSelect id="collection-rule-brands" v-model="form.rules.brand_ids" :options="recordOptions(ruleOptions.brands)" />
+                    <FormField v-else-if="condition.type === 'brand'" :for="`collection-condition-${index}-ids`" :label="t('catalog::admin.collections.rule_brands')">
+                        <MultiSelect :id="`collection-condition-${index}-ids`" v-model="condition.ids" :options="recordOptions(ruleOptions.brands)" />
+                    </FormField>
+                    <div v-else-if="condition.type === 'attribute'" class="grid gap-3 sm:grid-cols-2">
+                        <FormField :for="`collection-condition-${index}-attribute`" :label="t('catalog::admin.collections.rule_attribute')">
+                            <Select :id="`collection-condition-${index}-attribute`" :model-value="condition.attribute_id" :options="attributeOptions" :placeholder="t('catalog::admin.collections.choose')" @update:model-value="condition.attribute_id = $event; condition.ids = []" />
+                        </FormField>
+                        <FormField :for="`collection-condition-${index}-ids`" :label="t('catalog::admin.collections.rule_values')">
+                            <MultiSelect :id="`collection-condition-${index}-ids`" v-model="condition.ids" :options="attributeValues(condition.attribute_id)" :disabled="condition.attribute_id === null" />
+                        </FormField>
+                    </div>
+                    <div v-else-if="condition.type === 'option'" class="grid gap-3 sm:grid-cols-2">
+                        <FormField :for="`collection-condition-${index}-option`" :label="t('catalog::admin.collections.rule_option')">
+                            <Select :id="`collection-condition-${index}-option`" :model-value="condition.option_type_id" :options="optionTypeOptions" :placeholder="t('catalog::admin.collections.choose')" @update:model-value="condition.option_type_id = $event; condition.tokens = []" />
+                        </FormField>
+                        <FormField :for="`collection-condition-${index}-tokens`" :label="t('catalog::admin.collections.rule_values')">
+                            <MultiSelect :id="`collection-condition-${index}-tokens`" v-model="condition.tokens" :options="optionTokens(condition.option_type_id)" :disabled="condition.option_type_id === null" />
+                        </FormField>
+                    </div>
+                    <FormField v-else :for="`collection-condition-${index}-days`" :label="t('catalog::admin.collections.rule_days')" :hint="t('catalog::admin.collections.rule_days_hint')">
+                        <input :id="`collection-condition-${index}-days`" v-model.number="condition.days" :class="inputClass" type="number" min="1" max="365" />
+                    </FormField>
+                </div>
+                <button v-if="form.rules.conditions.length < MAX_CONDITIONS" type="button" :class="secondaryButton" data-add-condition @click="addCondition">{{ t('catalog::admin.collections.add_condition') }}</button>
+                <label class="flex items-center gap-2 text-sm"><input v-model="form.rules.in_stock_only" type="checkbox" data-in-stock-only /> {{ t('catalog::admin.collections.in_stock_only') }}</label>
+                <div class="grid gap-3 sm:grid-cols-2">
+                    <FormField :label="t('catalog::admin.collections.include')" :hint="t('catalog::admin.collections.include_hint')" :error="errors['rules.include']">
+                        <textarea v-model="form.rules.include" :class="inputClass" class="font-mono" rows="4" data-rule-include />
+                    </FormField>
+                    <FormField :label="t('catalog::admin.collections.exclude')" :hint="t('catalog::admin.collections.exclude_hint')" :error="errors['rules.exclude']">
+                        <textarea v-model="form.rules.exclude" :class="inputClass" class="font-mono" rows="4" data-rule-exclude />
                     </FormField>
                 </div>
                 <p v-for="error in ruleErrors" :key="error" class="text-sm text-red-600" role="alert">{{ error }}</p>

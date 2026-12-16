@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Catalog;
 
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -35,6 +36,7 @@ use Modules\Catalog\Application\Search\ProductListingProjector;
 use Modules\Catalog\Application\StorefrontCatalog;
 use Modules\Catalog\Console\MediaCacheCommand;
 use Modules\Catalog\Console\RebuildListingCommand;
+use Modules\Catalog\Console\RefreshCollectionsCommand;
 use Modules\Catalog\Contracts\CatalogImporter;
 use Modules\Catalog\Contracts\CatalogLookup;
 use Modules\Catalog\Contracts\CatalogReader;
@@ -158,8 +160,11 @@ final class CatalogServiceProvider extends ModuleServiceProvider
         Media::deleted($forgetMedia);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([MediaCacheCommand::class, RebuildListingCommand::class]);
+            $this->commands([MediaCacheCommand::class, RebuildListingCommand::class, RefreshCollectionsCommand::class]);
         }
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->command('vani:catalog:refresh-collections')->dailyAt('03:20')->withoutOverlapping()->onOneServer();
+        });
 
         // Không lưu tên class vào cột *_type (đổi namespace không làm hỏng dữ liệu).
         Relation::morphMap(['catalog.category' => Category::class, 'catalog.product' => Product::class, 'catalog.variant' => Variant::class, 'catalog.media' => Media::class]);

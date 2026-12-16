@@ -139,7 +139,7 @@ final class CategoryService
             }
 
             $products = $this->listing->productsInCategories([$category->id]);
-            $touched = $this->rules->releaseReference('category_ids', $category->id, 'category');
+            $touched = $this->rules->releaseCategory($category->id);
             $this->reassignPrimaryCategory($category->id);
             $category->media()->delete();
             $category->delete();

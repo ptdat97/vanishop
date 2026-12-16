@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Application\Collections\CollectionRules;
 use Modules\Catalog\Application\Search\ListingCacheVersion;
+use Modules\Catalog\Application\Search\ProductListingProjector;
 use Modules\Catalog\Application\StaleRecord;
 use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Catalog\Domain\AttributeInputType;
@@ -65,7 +66,9 @@ final class TaxonomyService
     public function deleteAttribute(Attribute $attribute): void
     {
         DB::transaction(function () use ($attribute): void {
+            $touched = app(CollectionRules::class)->releaseAttributeValues($attribute->id, $attribute->values()->pluck('id')->map(fn (mixed $id): int => (int) $id)->all());
             $attribute->delete();
+            app(ProductListingProjector::class)->projectLater($touched);
             DB::table('product_facet_values')->where('facet', "attribute:{$attribute->id}")->delete();
             app(ListingCacheVersion::class)->bump();
             $this->audit->record('catalog.attribute.deleted', 'attribute', $attribute->id, ['code' => $attribute->code]);
@@ -111,7 +114,7 @@ final class TaxonomyService
 
         DB::transaction(function () use ($brand): void {
             // Thương hiệu không còn sản phẩm: gỡ khỏi điều kiện bộ sưu tập tự động không đổi thành viên, chỉ dọn id chết.
-            app(CollectionRules::class)->releaseReference('brand_ids', $brand->id, 'brand');
+            app(CollectionRules::class)->releaseBrand($brand->id);
             $brand->delete();
             app(MediaDirectory::class)->releaseUsages('brand', $brand->id);
             $this->audit->record('catalog.brand.deleted', 'brand', $brand->id, ['code' => $brand->code]);
@@ -155,7 +158,11 @@ final class TaxonomyService
     private function syncValues(Attribute $attribute, array $values): void
     {
         $codes = array_column($values, 'code');
+        // Giá trị bị bỏ: gỡ khỏi điều kiện bộ sưu tập tự động trước (chặn nếu là giá trị duy nhất của điều kiện).
+        $removed = $attribute->values()->whereNotIn('code', $codes)->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
+        $touched = $removed === [] ? [] : app(CollectionRules::class)->releaseAttributeValues($attribute->id, $removed);
         $attribute->values()->whereNotIn('code', $codes)->delete();
+        app(ProductListingProjector::class)->projectLater($touched);
         // Read model trang danh sách (db-refactor §4.3): bỏ facet của giá trị đã xoá (product_attribute_values xoá theo cascade).
         DB::table('product_facet_values')->where('facet', "attribute:{$attribute->id}")
             ->whereNotIn('token', $attribute->values()->pluck('id')->map(fn (mixed $id): string => (string) $id)->all())->delete();

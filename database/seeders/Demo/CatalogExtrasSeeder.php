@@ -149,7 +149,7 @@ final class CatalogExtrasSeeder extends Seeder
         }
         $this->collections->save([
             'slug' => 'mac-dep-mot-mon', 'status' => 'active', 'position' => 2, 'image_media_id' => DemoCatalog::covers(1, 5)[0] ?? null,
-            'rules' => ['category_ids' => $categoryIds, 'brand_ids' => []],
+            'rules' => ['match' => 'all', 'conditions' => [['type' => 'category', 'ids' => $categoryIds]], 'in_stock_only' => false, 'include' => '', 'exclude' => ''],
             'translations' => [StoreLocale::default() => ['name' => 'Mặc đẹp một món', 'description' => 'Đầm và set phối sẵn — mặc là đi, không cần nghĩ.']],
         ], []);
     }

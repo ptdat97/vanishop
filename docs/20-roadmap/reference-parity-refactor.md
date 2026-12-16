@@ -508,6 +508,7 @@ Tổng hợp giới hạn đã biết của các lát R1–R3. Không làm trong
 | L102 (2026-12-16) | Trang Tích điểm (`vani.loyalty`) có phân trang chuẩn nhưng chưa có trạng thái "không có kết quả khớp bộ lọc" + Xoá bộ lọc vì sổ điểm tải lại một phần (`only`), chưa dùng `useListQuery` | `vani.loyalty` | Cho `useListQuery.visit` nhận `only`, hoặc tách sổ điểm thành trang riêng |
 | L103 (2026-12-16) | Danh sách Chiến dịch giá tra suất bán (`PriceQuotas::status`) từng dòng — tối đa một trang (30–100 truy vấn) | `vani.pricing-campaign`, Pricing | Hàm tra suất theo lô trong `PriceQuotas` |
 | L104 (2026-12-16) | Các đợt rà Admin theo chuẩn ecommerce còn lại sau bảng danh sách và bộ lọc: thao tác hàng loạt (thanh chọn, xác nhận, kết quả từng dòng), xuất/nhập file (mẫu, xem trước, báo lỗi theo dòng), Admin trên màn hình nhỏ (bảng cuộn ngang, thanh lưu dính đáy), trang tổng quan/dashboard | Admin | Làm theo thứ tự Owner chọn; mỗi đợt hỏi phạm vi trước khi làm |
+| L105 (2026-12-16) | Điều kiện tuỳ chọn của bộ sưu tập tự động lưu mã lọc (`filter_token`); đổi mã/nhóm màu, đổi kiểu hiển thị của loại hoặc xoá giá trị tuỳ chọn không cập nhật điều kiện — điều kiện thôi khớp và lần sửa bộ sưu tập sau báo "điều kiện không hợp lệ" | Catalog (`CollectionRules`, `OptionTypeService`) | Khi mã lọc đổi/biến mất: đổi/gỡ trong điều kiện như `release()`, chặn khi điều kiện rỗng |
 
 ## 7. Quyết định của Owner (2026-11-03)
 

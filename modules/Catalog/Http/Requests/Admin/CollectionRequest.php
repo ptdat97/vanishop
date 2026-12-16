@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\Catalog\Http\Requests\Admin;
 
-use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Modules\Catalog\Application\Collections\CollectionRules;
 use Modules\Catalog\Persistence\Models\ProductCollection;
 use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\StoreLocale;
@@ -45,7 +45,7 @@ final class CollectionRequest extends FormRequest
     }
 
     /**
-     * @return array{slug: string, status: string, position: int, rules?: array{category_ids?: list<int>, brand_ids?: list<int>}|null, image_media_id: int|null, image_mobile_media_id?: int|null, translations: array<string, array{name: string, description?: string|null, meta_title?: string|null, meta_description?: string|null}>}
+     * @return array{slug: string, status: string, position: int, rules?: array<string, mixed>|null, image_media_id: int|null, image_mobile_media_id?: int|null, translations: array<string, array{name: string, description?: string|null, meta_title?: string|null, meta_description?: string|null}>}
      */
     public function toData(): array
     {
@@ -53,7 +53,7 @@ final class CollectionRequest extends FormRequest
             'slug' => (string) $this->validated('slug'),
             'status' => (string) $this->validated('status'),
             'position' => (int) $this->validated('position'),
-            ...($this->has('rules') ? ['rules' => $this->validated('rules') === null ? null : self::normalizeRules($this->validated('rules'))] : []),
+            ...($this->has('rules') ? ['rules' => $this->validated('rules') === null ? null : (array) $this->validated('rules')] : []),
             'image_media_id' => $this->validated('image_media_id') === null ? null : (int) $this->validated('image_media_id'),
             ...($this->has('image_mobile_media_id') ? ['image_mobile_media_id' => $this->validated('image_mobile_media_id') === null ? null : (int) $this->validated('image_mobile_media_id')] : []),
             'translations' => $this->normalizeLocalizedSlugs(array_filter(
@@ -63,34 +63,30 @@ final class CollectionRequest extends FormRequest
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * Hình dạng điều kiện bộ sưu tập tự động; id còn tồn tại và mã sản phẩm thêm/loại kiểm ở `CollectionRules::fromInput()`.
+     *
+     * @return array<string, mixed>
+     */
     public static function membershipRules(bool $required = false): array
     {
         return [
-            'rules' => [$required ? 'required' : 'nullable', 'array:category_ids,brand_ids', static function (string $attribute, mixed $value, Closure $fail): void {
-                if (is_array($value) && empty($value['category_ids']) && empty($value['brand_ids'])) {
-                    $fail(__('catalog::messages.collection_rules_required'));
-                }
-            }],
-            'rules.category_ids' => ['sometimes', 'array', 'list', 'max:50'],
-            'rules.category_ids.*' => ['required', 'integer', 'distinct', Rule::exists('categories', 'id')],
-            'rules.brand_ids' => ['sometimes', 'array', 'list', 'max:50'],
-            'rules.brand_ids.*' => ['required', 'integer', 'distinct', Rule::exists('brands', 'id')],
+            'rules' => [$required ? 'required' : 'nullable', 'array:match,conditions,in_stock_only,include,exclude'],
+            'rules.match' => ['sometimes', Rule::in(['all', 'any'])],
+            'rules.conditions' => ['required_with:rules', 'array', 'list', 'max:10'],
+            'rules.conditions.*' => ['array:type,ids,attribute_id,option_type_id,tokens,days'],
+            'rules.conditions.*.type' => ['required', Rule::in(CollectionRules::TYPES)],
+            'rules.conditions.*.ids' => ['sometimes', 'array', 'list', 'max:50'],
+            'rules.conditions.*.ids.*' => ['integer'],
+            'rules.conditions.*.attribute_id' => ['sometimes', 'integer'],
+            'rules.conditions.*.option_type_id' => ['sometimes', 'integer'],
+            'rules.conditions.*.tokens' => ['sometimes', 'array', 'list', 'max:50'],
+            'rules.conditions.*.tokens.*' => ['string', 'max:32'],
+            'rules.conditions.*.days' => ['sometimes', 'integer', 'min:1', 'max:365'],
+            'rules.in_stock_only' => ['sometimes', 'boolean'],
+            'rules.include' => ['nullable', 'string', 'max:20000'],
+            'rules.exclude' => ['nullable', 'string', 'max:20000'],
         ];
-    }
-
-    /**
-     * @param  array{category_ids?: list<int|string>, brand_ids?: list<int|string>}  $rules
-     * @return array{category_ids: list<int>, brand_ids: list<int>}
-     */
-    public static function normalizeRules(array $rules): array
-    {
-        $categories = array_map('intval', $rules['category_ids'] ?? []);
-        $brands = array_map('intval', $rules['brand_ids'] ?? []);
-        sort($categories);
-        sort($brands);
-
-        return ['category_ids' => $categories, 'brand_ids' => $brands];
     }
 
     /**

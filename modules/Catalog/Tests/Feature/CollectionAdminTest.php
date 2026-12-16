@@ -1,16 +1,24 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Contracts\CollectionDirectory;
+use Modules\Catalog\Persistence\Models\Attribute;
 use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Persistence\Models\Category;
 use Modules\Catalog\Persistence\Models\Media;
 use Modules\Catalog\Persistence\Models\Mediable;
+use Modules\Catalog\Persistence\Models\OptionValue;
 use Modules\Catalog\Persistence\Models\Product;
 use Modules\Catalog\Persistence\Models\ProductCollection;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
+use Modules\Inventory\Events\AvailabilityChanged;
+use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
+use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 
 require_once __DIR__.'/CatalogTestHelpers.php';
+require_once __DIR__.'/../../../Inventory/Tests/Feature/InventoryTestHelpers.php';
+require_once __DIR__.'/../../../Pricing/Tests/Feature/PricingTestHelpers.php';
 
 beforeEach(function () {
     $this->brand = Brand::factory()->create(['slug' => 'lumiere']);
@@ -24,6 +32,18 @@ beforeEach(function () {
 function collectionPayload(string $codes): array
 {
     return ['slug' => 'he-2026', 'status' => 'active', 'position' => 0, 'translations' => ['vi' => ['name' => 'Hè 2026']], 'product_codes' => $codes];
+}
+
+/**
+ * Điều kiện bộ sưu tập tự động như form gửi.
+ *
+ * @param  list<array<string, mixed>>  $conditions
+ * @param  array<string, mixed>  $extra
+ * @return array<string, mixed>
+ */
+function automaticRules(array $conditions, array $extra = []): array
+{
+    return ['match' => 'all', 'conditions' => $conditions, 'in_stock_only' => false, 'include' => '', 'exclude' => '', ...$extra];
 }
 
 it('tạo bộ sưu tập theo danh sách mã, giữ thứ tự', function () {
@@ -65,7 +85,7 @@ it('xem trước theo danh mục và thương hiệu rồi cập nhật thành v
     $matched = T::product($this->brand->id, ['product_code' => 'MATCH', 'name' => 'Đầm Lumiere', 'category_ids' => [$category->id]]);
     $sameCategory = T::product($this->other->id, ['product_code' => 'CATEGORY', 'name' => 'Chân váy', 'category_ids' => [$category->id]]);
     $draft = T::product($this->brand->id, ['product_code' => 'DRAFT', 'category_ids' => [$category->id], 'status' => 'draft']);
-    $rules = ['category_ids' => [$category->id, $otherCategory->id], 'brand_ids' => [$this->brand->id]];
+    $rules = automaticRules([['type' => 'category', 'ids' => [$category->id, $otherCategory->id]], ['type' => 'brand', 'ids' => [$this->brand->id]]]);
     $base = '/admin/catalog/collections';
     $members = fn (ProductCollection $collection): array => $collection->products()->pluck('product_code')->sort()->values()->all();
 
@@ -91,7 +111,7 @@ it('xem trước theo danh mục và thương hiệu rồi cập nhật thành v
     $this->assertDatabaseHas('product_facet_values', ['product_id' => $sameCategory->id, 'facet' => 'collection', 'token' => (string) $collection->id]);
     $this->get('/bo-suu-tap/he-2026')->assertOk()->assertSee('Chân váy')->assertDontSee('Đầm Lumiere');
 
-    $this->put("{$base}/{$collection->id}", [...collectionPayload(''), 'rules' => ['brand_ids' => [$this->other->id]], 'lock_version' => 0])
+    $this->put("{$base}/{$collection->id}", [...collectionPayload(''), 'rules' => automaticRules([['type' => 'brand', 'ids' => [$this->other->id]]]), 'lock_version' => 0])
         ->assertSessionHasNoErrors();
     expect($members($collection))->toBe(['UX01']);
 
@@ -103,10 +123,17 @@ it('xem trước theo danh mục và thương hiệu rồi cập nhật thành v
 
 it('từ chối quy tắc trống hoặc tham chiếu sai và yêu cầu quyền quản lý khi xem trước', function () {
     $base = '/admin/catalog/collections';
-    $this->postJson($base.'/preview', ['rules' => ['brand_ids' => []]])->assertUnprocessable()->assertJsonValidationErrors('rules');
-    $this->post($base, [...collectionPayload(''), 'rules' => ['brand_ids' => [999_999]]])->assertSessionHasErrors('rules.brand_ids.0');
+    $this->postJson($base.'/preview', ['rules' => automaticRules([])])->assertUnprocessable()->assertJsonValidationErrors('rules.conditions');
+    $this->postJson($base.'/preview', ['rules' => automaticRules([['type' => 'brand', 'ids' => []]])])->assertUnprocessable()
+        ->assertJsonValidationErrors(['rules.conditions.0' => __('catalog::messages.collection_condition_invalid'), 'rules' => __('catalog::messages.collection_rules_required')]);
+    $this->post($base, [...collectionPayload(''), 'rules' => automaticRules([['type' => 'brand', 'ids' => [999_999]]])])->assertSessionHasErrors('rules.conditions.0');
+    $this->post($base, [...collectionPayload(''), 'rules' => automaticRules([['type' => 'new_within_days', 'days' => 400]])])->assertSessionHasErrors('rules.conditions.0.days');
+    $this->post($base, [...collectionPayload(''), 'rules' => automaticRules([['type' => 'brand', 'ids' => [$this->brand->id]]], ['include' => 'LM01 KHONGCO', 'exclude' => 'LM01'])])
+        ->assertSessionHasErrors(['rules.include' => __('catalog::messages.product_codes_not_found', ['codes' => 'KHONGCO'])]);
+    $this->post($base, [...collectionPayload(''), 'rules' => automaticRules([['type' => 'brand', 'ids' => [$this->brand->id]]], ['include' => 'LM01', 'exclude' => 'LM01'])])
+        ->assertSessionHasErrors(['rules.exclude' => __('catalog::messages.collection_include_exclude_overlap', ['codes' => 'LM01'])]);
     $this->actingAs(T::staff(['admin.access', 'catalog.view']), 'staff');
-    $this->postJson($base.'/preview', ['rules' => ['brand_ids' => [$this->brand->id]]])->assertForbidden();
+    $this->postJson($base.'/preview', ['rules' => automaticRules([['type' => 'brand', 'ids' => [$this->brand->id]]])])->assertForbidden();
     $this->assertDatabaseCount('collections', 0);
 });
 
@@ -133,7 +160,7 @@ it('điều kiện danh mục gồm cả danh mục con; chuyển nhánh cây c�
     T::product($this->brand->id, ['product_code' => 'MAXI', 'category_ids' => [$maxi->id]]);
     T::product($this->brand->id, ['product_code' => 'TOP', 'category_ids' => [$tops->id]]);
     $base = '/admin/catalog/collections';
-    $rules = ['category_ids' => [$dresses->id]];
+    $rules = automaticRules([['type' => 'category', 'ids' => [$dresses->id]]]);
 
     $this->postJson($base.'/preview', ['rules' => $rules])->assertOk()->assertJsonPath('total', 1)->assertJsonPath('products.0.code', 'MAXI');
     $this->post($base, [...collectionPayload(''), 'rules' => $rules])->assertSessionHasNoErrors();
@@ -156,8 +183,8 @@ it('xoá danh mục/thương hiệu: gỡ id khỏi điều kiện bộ sưu t�
     $empty = Brand::factory()->create();
     T::product($this->brand->id, ['product_code' => 'DRESS', 'category_ids' => [$dresses->id]]);
     $base = '/admin/catalog/collections';
-    $this->post($base, [...collectionPayload(''), 'rules' => ['category_ids' => [$dresses->id, $skirts->id], 'brand_ids' => [$this->brand->id, $empty->id]]])->assertSessionHasNoErrors();
-    $this->post($base, [...collectionPayload(''), 'slug' => 'chan-vay', 'translations' => ['vi' => ['name' => 'Chân váy']], 'rules' => ['category_ids' => [$skirts->id], 'brand_ids' => []]])->assertSessionHasNoErrors();
+    $this->post($base, [...collectionPayload(''), 'rules' => automaticRules([['type' => 'category', 'ids' => [$dresses->id, $skirts->id]], ['type' => 'brand', 'ids' => [$this->brand->id, $empty->id]]])])->assertSessionHasNoErrors();
+    $this->post($base, [...collectionPayload(''), 'slug' => 'chan-vay', 'translations' => ['vi' => ['name' => 'Chân váy']], 'rules' => automaticRules([['type' => 'category', 'ids' => [$skirts->id]]])])->assertSessionHasNoErrors();
     [$both, $onlySkirts] = ProductCollection::query()->orderBy('id')->get()->all();
 
     $this->delete("/admin/catalog/categories/{$skirts->id}")->assertSessionHasErrors(['category' => __('catalog::messages.used_by_collection_rules', ['collections' => 'Chân váy'])]);
@@ -166,7 +193,101 @@ it('xoá danh mục/thương hiệu: gỡ id khỏi điều kiện bộ sưu t�
     $onlySkirts->delete();
     $this->delete("/admin/catalog/categories/{$skirts->id}")->assertSessionHasNoErrors();
     $this->delete("/admin/catalog/brands/{$empty->id}")->assertSessionHasNoErrors();
-    expect($both->fresh()->rules)->toBe(['category_ids' => [$dresses->id], 'brand_ids' => [$this->brand->id]])
+    expect($both->fresh()->rules['conditions'])->toBe([['type' => 'category', 'ids' => [$dresses->id]], ['type' => 'brand', 'ids' => [$this->brand->id]]])
         ->and($both->fresh()->lock_version)->toBe(2)
         ->and($both->products()->pluck('product_code')->all())->toBe(['DRESS']);
+});
+
+it('điều kiện thuộc tính và tuỳ chọn (theo nhóm màu), khớp bất kỳ hoặc tất cả, thêm/loại tay ưu tiên hơn điều kiện', function () {
+    [$material, $silk, $linen] = T::seed(function () {
+        $material = Attribute::factory()->create(['code' => 'material', 'input_type' => 'select', 'is_filterable' => true]);
+
+        return [$material, $material->values()->create(['code' => 'silk']), $material->values()->create(['code' => 'linen'])];
+    });
+    $silkWhite = T::product($this->brand->id, ['product_code' => 'SILKWHITE', 'attributes' => [$material->id => $silk->id]]);
+    T::product($this->brand->id, ['product_code' => 'SILK', 'attributes' => [$material->id => $silk->id]]);
+    T::product($this->brand->id, ['product_code' => 'LINEN', 'attributes' => [$material->id => $linen->id]]);
+    $white = T::product($this->brand->id, ['product_code' => 'WHITE']);
+    P::variants($silkWhite, ['S']);
+    P::variants($white, ['S']);
+    $colorTypeId = (int) DB::table('option_types')->where('code', 'color')->value('id');
+    $conditions = [['type' => 'attribute', 'attribute_id' => $material->id, 'ids' => [$silk->id]], ['type' => 'option', 'option_type_id' => $colorTypeId, 'tokens' => ['white']]];
+    $base = '/admin/catalog/collections';
+    $this->get($base.'/create')->assertInertia(fn (Assert $page) => $page
+        ->where('ruleOptions.attributes.0.values', [['id' => $silk->id, 'label' => 'silk'], ['id' => $linen->id, 'label' => 'linen']])
+        ->where('ruleOptions.options', fn ($options) => collect($options)->firstWhere('id', $colorTypeId)['values'] === [['id' => 'white', 'label' => __('catalog::labels.color_family.white')]]));
+
+    $this->post($base, [...collectionPayload(''), 'rules' => automaticRules($conditions, ['match' => 'any', 'include' => 'LM01', 'exclude' => 'SILK'])])->assertSessionHasNoErrors();
+    $collection = ProductCollection::query()->sole();
+    $members = fn (): array => $collection->products()->pluck('product_code')->sort()->values()->all();
+    expect($members())->toBe(['LM01', 'SILKWHITE', 'WHITE']);
+    $this->assertDatabaseHas('product_facet_values', ['product_id' => $white->id, 'facet' => 'collection', 'token' => (string) $collection->id]);
+    $this->get("{$base}/{$collection->id}/edit")->assertInertia(fn (Assert $page) => $page
+        ->where('collection.rules.include', 'LM01')->where('collection.rules.exclude', 'SILK')->where('collection.rules.match', 'any'));
+
+    $this->put("{$base}/{$collection->id}", [...collectionPayload(''), 'rules' => automaticRules($conditions, ['include' => 'LM01']), 'lock_version' => 0])->assertSessionHasNoErrors();
+    expect($members())->toBe(['LM01', 'SILKWHITE']);
+});
+
+it('sản phẩm mới trong N ngày rời bộ sưu tập khi quá hạn qua lệnh hằng ngày', function () {
+    $this->post('/admin/catalog/collections', [...collectionPayload(''), 'rules' => automaticRules([['type' => 'new_within_days', 'days' => 7]])])->assertSessionHasNoErrors();
+    $collection = ProductCollection::query()->sole();
+    expect($collection->products()->count())->toBe(3);
+
+    $this->travel(8)->days();
+    $fresh = T::product($this->brand->id, ['product_code' => 'NEW01']);
+    $this->artisan('vani:catalog:refresh-collections')->assertSuccessful();
+
+    expect($collection->products()->pluck('product_code')->all())->toBe(['NEW01']);
+    $this->assertDatabaseMissing('product_facet_values', ['facet' => 'collection', 'token' => (string) $collection->id, 'product_id' => T::seed(fn () => Product::where('product_code', 'LM01')->value('id'))]);
+    $this->assertDatabaseHas('product_facet_values', ['facet' => 'collection', 'token' => (string) $collection->id, 'product_id' => $fresh->id]);
+});
+
+it('chỉ còn hàng: sản phẩm vào/ra bộ sưu tập khi tồn kho đổi', function () {
+    $product = T::product($this->brand->id, ['product_code' => 'STOCK01']);
+    [$variant] = P::variants($product, ['S']);
+    $location = I::location();
+    $this->post('/admin/catalog/collections', [...collectionPayload(''), 'rules' => automaticRules([['type' => 'brand', 'ids' => [$this->brand->id]]], ['in_stock_only' => true])])->assertSessionHasNoErrors();
+    $collection = ProductCollection::query()->sole();
+    expect($collection->products()->count())->toBe(0);
+
+    I::stock($location, $variant->id, 5);
+    event(new AvailabilityChanged([$variant->id]));
+    expect($collection->products()->pluck('product_code')->all())->toBe(['STOCK01']);
+    $this->assertDatabaseHas('product_facet_values', ['facet' => 'collection', 'token' => (string) $collection->id, 'product_id' => $product->id]);
+
+    I::stock($location, $variant->id, 0);
+    event(new AvailabilityChanged([$variant->id]));
+    expect($collection->products()->count())->toBe(0);
+    $this->assertDatabaseMissing('product_facet_values', ['facet' => 'collection', 'token' => (string) $collection->id, 'product_id' => $product->id]);
+});
+
+it('chuyển điều kiện dạng cũ (danh mục + thương hiệu) sang danh sách điều kiện', function () {
+    $collection = T::seed(fn () => ProductCollection::query()->create(['slug' => 'cu', 'status' => 'active', 'position' => 0]));
+    DB::table('collections')->where('id', $collection->id)->update(['rules' => json_encode(['category_ids' => [], 'brand_ids' => [$this->brand->id]])]);
+
+    (require base_path('modules/Catalog/Persistence/Database/migrations/2026_12_16_180000_convert_collection_rules_to_conditions.php'))->up();
+
+    expect($collection->fresh()->rules)->toBe(['match' => 'all', 'conditions' => [['type' => 'brand', 'ids' => [$this->brand->id]]], 'in_stock_only' => false, 'include' => [], 'exclude' => []]);
+});
+
+it('chặn xoá thuộc tính hoặc loại tuỳ chọn đang là điều kiện bộ sưu tập', function () {
+    [$material, $silk] = T::seed(function () {
+        $material = Attribute::factory()->create(['input_type' => 'select', 'is_filterable' => true]);
+
+        return [$material, $material->values()->create(['code' => 'silk'])];
+    });
+    $fabric = T::seed(fn () => OptionValue::factory()->create(['code' => 'cotton']));
+    $base = '/admin/catalog/collections';
+    $this->post($base, [...collectionPayload(''), 'rules' => automaticRules([['type' => 'attribute', 'attribute_id' => $material->id, 'ids' => [$silk->id]]])])->assertSessionHasNoErrors();
+    $this->post($base, [...collectionPayload(''), 'slug' => 'vai', 'translations' => ['vi' => ['name' => 'Vải']], 'rules' => automaticRules([['type' => 'option', 'option_type_id' => $fabric->option_type_id, 'tokens' => ['cotton']]])])->assertSessionHasNoErrors();
+
+    $this->delete("/admin/catalog/attributes/{$material->id}")->assertSessionHasErrors(['attribute' => __('catalog::messages.used_by_collection_rules', ['collections' => 'Hè 2026'])]);
+    $this->delete("/admin/catalog/option-types/{$fabric->option_type_id}")->assertSessionHasErrors(['option_type' => __('catalog::messages.used_by_collection_rules', ['collections' => 'Vải'])]);
+    $this->assertDatabaseHas('attributes', ['id' => $material->id]);
+    $this->assertDatabaseHas('option_types', ['id' => $fabric->option_type_id]);
+
+    ProductCollection::query()->delete();
+    $this->delete("/admin/catalog/attributes/{$material->id}")->assertSessionHasNoErrors();
+    $this->delete("/admin/catalog/option-types/{$fabric->option_type_id}")->assertSessionHasNoErrors();
 });

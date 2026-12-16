@@ -1,8 +1,11 @@
 <?php
 
 return [
+    'collection_rules_required' => 'Add at least one condition to the automatic collection.',
+    'collection_condition_invalid' => 'This condition is incomplete or refers to a deleted item.',
+    'collection_include_exclude_overlap' => 'Codes both included and excluded: :codes.',
+    'collection_manual_too_many' => 'At most :max product codes.',
     'used_by_collection_rules' => 'Used as the only condition of automatic collections: :collections. Change those collections first.',
-    'collection_rules_required' => 'Select at least one category or brand.',
     'collection_automatic_edit' => 'This automatic collection gets its products from the configured rules.',
     'media_focal_point_saved' => 'Focal point saved.',
     'media_focal_point_requires_image' => 'A focal point requires an image with valid dimensions.',

@@ -21,7 +21,7 @@ use Modules\Shared\Support\StoreLocale;
  * @property int|null $image_mobile_media_id
  * @property int|null $image_media_id
  * @property int $lock_version
- * @property array{category_ids?: list<int>, brand_ids?: list<int>}|null $rules
+ * @property array{match: string, conditions: list<array{type: string, ids?: list<int>, attribute_id?: int, option_type_id?: int, tokens?: list<string>, days?: int}>, in_stock_only: bool, include: list<int>, exclude: list<int>}|null $rules điều kiện bộ sưu tập tự động (CollectionRules)
  */
 final class ProductCollection extends Model
 {

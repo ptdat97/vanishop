@@ -26,13 +26,14 @@ final class CollectionService
     public const string MEDIA_OWNER = 'collection';
 
     /**
-     * @param  array{slug: string, status: string, position: int, rules?: array{category_ids?: list<int>, brand_ids?: list<int>}|null, image_media_id?: int|null, image_mobile_media_id?: int|null, translations: array<string, array{name: string, description?: string|null, meta_title?: string|null, meta_description?: string|null}>}  $data
+     * @param  array{slug: string, status: string, position: int, rules?: array<string, mixed>|null, image_media_id?: int|null, image_mobile_media_id?: int|null, translations: array<string, array{name: string, description?: string|null, meta_title?: string|null, meta_description?: string|null}>}  $data
      * @param  list<string>  $productCodes  thứ tự hiển thị
      * @param  int|null  $expectedLockVersion  phiên bản form đã mở (sửa); khác phiên bản hiện tại → StaleRecord
      */
     public function save(array $data, array $productCodes, ?ProductCollection $collection = null, ?int $expectedLockVersion = null): ProductCollection
     {
-        $rules = array_key_exists('rules', $data) ? $data['rules'] : $collection?->rules;
+        // Điều kiện từ form (thô) → điều kiện đã kiểm; không gửi `rules` thì giữ điều kiện hiện tại.
+        $rules = array_key_exists('rules', $data) ? ($data['rules'] === null ? null : $this->rules->fromInput($data['rules'])) : $collection?->rules;
         $codes = $rules === null ? array_values(array_unique(array_filter(array_map('trim', $productCodes)))) : [];
         $products = Product::query()->whereIn('product_code', $codes)->pluck('id', 'product_code');
 

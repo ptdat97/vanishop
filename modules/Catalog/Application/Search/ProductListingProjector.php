@@ -157,10 +157,6 @@ final class ProductListingProjector
                 $add('category', $categoryId, (int) $row->product_id);
             }
         }
-        app(CollectionRules::class)->refreshProducts($found);
-        foreach (DB::table('collection_product')->whereIn('product_id', $found)->get(['product_id', 'collection_id']) as $row) {
-            $add('collection', (string) $row->collection_id, (int) $row->product_id);
-        }
         foreach (DB::table('product_attribute_values')->whereIn('product_id', $found)->whereNotNull('attribute_value_id')
             ->get(['product_id', 'attribute_id', 'attribute_value_id']) as $row) {
             $add("attribute:{$row->attribute_id}", (string) $row->attribute_value_id, (int) $row->product_id);
@@ -175,6 +171,16 @@ final class ProductListingProjector
             $add("option:{$row->code}", (string) $row->filter_token, (int) $row->product_id);
         }
         foreach (array_chunk(array_values($rows), 1000) as $chunk) {
+            DB::table('product_facet_values')->insert($chunk);
+        }
+
+        // Bộ sưu tập tự động đánh giá trên facet vừa ghi (danh mục, thuộc tính, tuỳ chọn) — nên chạy sau, rồi ghi facet bộ sưu tập.
+        app(CollectionRules::class)->refreshProducts($found);
+        $collections = [];
+        foreach (DB::table('collection_product')->whereIn('product_id', $found)->get(['product_id', 'collection_id']) as $row) {
+            $collections[] = ['facet' => 'collection', 'token' => (string) $row->collection_id, 'product_id' => (int) $row->product_id];
+        }
+        foreach (array_chunk($collections, 1000) as $chunk) {
             DB::table('product_facet_values')->insert($chunk);
         }
     }

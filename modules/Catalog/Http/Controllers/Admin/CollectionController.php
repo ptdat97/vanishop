@@ -83,7 +83,7 @@ final class CollectionController
         Gate::authorize('catalog.manage');
         $data = $request->validate(CollectionRequest::membershipRules(required: true));
 
-        return response()->json($rules->preview(CollectionRequest::normalizeRules($data['rules'])));
+        return response()->json($rules->preview($rules->fromInput($data['rules'])));
     }
 
     public function update(ProductCollection $collection, CollectionRequest $request, CollectionService $collections, AdminScreen $screen): RedirectResponse
@@ -105,6 +105,8 @@ final class CollectionController
 
     private function form(?ProductCollection $collection, AdminScreen $screen): Response
     {
+        $rules = app(CollectionRules::class);
+
         return Inertia::render('Catalog::Collections/Form', [
             'baseUrl' => route('admin.catalog.collections.index'),
             'labels' => __('catalog::labels'),
@@ -112,6 +114,7 @@ final class CollectionController
             'ruleOptions' => [
                 'categories' => $this->tree->options(),
                 'brands' => $this->queries->brands()->map(fn (Brand $brand): array => ['id' => $brand->id, 'label' => $brand->name])->all(),
+                ...$this->queries->collectionRuleOptions(),
             ],
             'collection' => $collection === null ? null : [
                 'id' => $collection->id,
@@ -122,7 +125,7 @@ final class CollectionController
                 'image_mobile_media_id' => $collection->image_mobile_media_id,
                 'lock_version' => $collection->lock_version,
                 'translations' => $collection->translationsByLocale(),
-                'rules' => $collection->rules,
+                'rules' => $collection->rules === null ? null : [...$collection->rules, ...$rules->manualCodes($collection->rules)],
                 'product_codes' => $collection->rules === null ? $collection->products->pluck('product_code')->implode("\n") : '',
                 'products_count' => (int) $collection->getAttribute('products_count'),
             ],

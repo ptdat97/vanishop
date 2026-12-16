@@ -1,8 +1,11 @@
 <?php
 
 return [
+    'collection_rules_required' => 'Thêm ít nhất một điều kiện cho bộ sưu tập tự động.',
+    'collection_condition_invalid' => 'Điều kiện chưa đủ hoặc tham chiếu mục đã bị xoá.',
+    'collection_include_exclude_overlap' => 'Mã vừa thêm vừa loại: :codes.',
+    'collection_manual_too_many' => 'Tối đa :max mã sản phẩm.',
     'used_by_collection_rules' => 'Đang dùng làm điều kiện duy nhất của bộ sưu tập tự động: :collections. Sửa điều kiện bộ sưu tập trước khi xoá.',
-    'collection_rules_required' => 'Chọn ít nhất một danh mục hoặc thương hiệu.',
     'collection_automatic_edit' => 'Bộ sưu tập tự động lấy sản phẩm theo điều kiện đã lưu.',
     'media_focal_point_saved' => 'Đã lưu điểm lấy nét.',
     'media_focal_point_requires_image' => 'Điểm lấy nét cần ảnh có kích thước hợp lệ.',

@@ -9,8 +9,10 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Application\Search\SearchTextMatch;
+use Modules\Catalog\Domain\OptionDisplayType;
 use Modules\Catalog\Domain\ProductStatus;
 use Modules\Catalog\Persistence\Models\Attribute;
+use Modules\Catalog\Persistence\Models\AttributeValue;
 use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Persistence\Models\Category;
 use Modules\Catalog\Persistence\Models\LinkType;
@@ -227,6 +229,40 @@ final class AdminQueries
     public function attributes(): Collection
     {
         return Attribute::query()->with(['translations', 'values.translations'])->orderBy('position')->orderBy('code')->get();
+    }
+
+    /**
+     * Lựa chọn cho điều kiện bộ sưu tập tự động: thuộc tính có giá trị, tuỳ chọn theo mã lọc (ô màu theo nhóm màu — như
+     * khách lọc ở storefront; loại khác theo mã giá trị).
+     *
+     * @return array{attributes: list<array{id: int, label: string, values: list<array{id: int, label: string}>}>, options: list<array{id: int, label: string, values: list<array{id: string, label: string}>}>}
+     */
+    public function collectionRuleOptions(): array
+    {
+        $attributes = $this->attributes()->filter(fn (Attribute $attribute): bool => $attribute->values->isNotEmpty())
+            ->map(fn (Attribute $attribute): array => [
+                'id' => $attribute->id,
+                'label' => (string) ($attribute->translate('name') ?? $attribute->code),
+                'values' => $attribute->values->map(fn (AttributeValue $value): array => ['id' => $value->id, 'label' => (string) ($value->translate('label') ?? $value->code)])->values()->all(),
+            ])->values()->all();
+
+        $options = [];
+        foreach ($this->optionTypes() as $type) {
+            $values = [];
+            foreach ($type->values as $value) {
+                $token = $value->filter_token;
+                if ($token === null || $token === '' || isset($values[$token])) {
+                    continue;
+                }
+                $values[$token] = ['id' => $token, 'label' => $type->display_type === OptionDisplayType::Swatch
+                    ? __("catalog::labels.color_family.{$token}") : (string) ($value->label() ?: $value->code)];
+            }
+            if ($values !== []) {
+                $options[] = ['id' => $type->id, 'label' => (string) ($type->translate('name') ?? $type->code), 'values' => array_values($values)];
+            }
+        }
+
+        return ['attributes' => $attributes, 'options' => $options];
     }
 
     /**
