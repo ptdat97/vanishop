@@ -57,6 +57,8 @@ Cửa hàng có **một theme đang hoạt động** (cấu hình `theme`, mặc
 
 View fallback: theme đang hoạt động → `custom/theme/vani-base` → view mặc định của module. Theme con chỉ override **ít file**.
 
+> **Dùng nội bộ, không ưu tiên theme con** (Owner 2026-12-16). VaniShop phục vụ một cửa hàng; giao diện sửa thẳng trong `vani-base`. Cơ chế theme con (`parent`, fallback view, schema `settings`) giữ nguyên nhưng không phải mục tiêu: không viết hướng dẫn chuyển đổi, không giữ view/partial cũ hay alias cho theme con, CHANGELOG không cần mục "Theme con cần cập nhật". Lớp `vani-*` vẫn là API giao diện cho **plugin**.
+
 ```
 custom/theme/vani-base/
 ├── theme.json            # tên, parent, blocks hỗ trợ, token mặc định, menus, settings (đầu/chân trang)
