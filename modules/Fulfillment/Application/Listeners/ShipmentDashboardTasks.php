@@ -10,7 +10,7 @@ use Modules\Fulfillment\Persistence\Models\Shipment;
 
 /**
  * Ô "Việc cần làm" của giao hàng (0.3.101): vận đơn giao không thành công (gọi lại khách / hẹn giao lại); đặt vận đơn lỗi
- * (chỉ hiện khi có — hãng kết nối API). Mở trang vận đơn đã lọc (trang vẫn mở được khi menu "Giao hàng" ẩn, ADR-043).
+ * (chỉ hiện khi có — hãng kết nối API). Mở trang vận đơn đã lọc.
  */
 final class ShipmentDashboardTasks
 {

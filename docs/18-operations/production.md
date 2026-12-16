@@ -116,7 +116,7 @@ Core không ghi cứng các giá trị dưới đây — tất cả nằm trong 
 | | Mức giảm tối đa %, thu tiền online đã giữ | 50% (NĐ 81/2018); khi vận đơn rời kho |
 | | Cách chọn giá bán, cách tính thuế | `price_list_priority`; `vn_vat_inclusive` |
 | Kho & giao hàng | Tự tạo vận đơn, đẩy vận đơn lên hãng, hãng mặc định, khối lượng mặc định mỗi sản phẩm — SKU chưa nhập khối lượng dùng giá trị này khi tính phí giao và làm file gửi hãng | bật; khi bấm; `manual`; 300 g |
-| | Ngưỡng sắp hết hàng, cách tính tồn bán được, cách chọn kho xuất, menu "Giao hàng" (tự động: hiện khi có hãng API hoặc từ 2 kho giao online, ADR-043) | 3; `standard`; `reserved_locations`; tự động |
+| | Ngưỡng sắp hết hàng, cách tính tồn bán được, cách chọn kho xuất | 3; `standard`; `reserved_locations` |
 | Đơn hàng & đổi trả | Tiền tố mã đơn, số ngày đổi trả, cho bấm "Đã nhận hàng" sau, giữ ảnh đổi trả, cảnh báo đơn tồn đọng sau, chính sách đổi trả | `VN`; 7; 5 ngày; 90 ngày; 24 giờ; `days_window` |
 | Plugin → Phí giao cố định | Phí giao | 30.000 ₫ |
 | Email gửi đi | SMTP, người gửi (`MAIL_*`) | theo `.env` |

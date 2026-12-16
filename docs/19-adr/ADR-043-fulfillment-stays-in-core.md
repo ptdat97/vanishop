@@ -20,7 +20,7 @@
 2. **Phần vận hành nâng cao là plugin, đã có điểm mở rộng:** hãng vận chuyển kết nối API (`ShippingCarrier` — vd. plugin hãng: tự đặt vận đơn, webhook), giao từ nhiều kho (`SourcingStrategy` + `vani.warehouse`), phí giao (`ShippingRateProvider`), thao tác trạng thái của hãng trên trang đơn (`OrderStatusAction`), cột/thao tác danh sách đơn (slot).
 3. **Làm gọn cho SME ở giao diện, không ở module:**
    - Việc giao hàng hằng ngày làm trên danh sách đơn + trang đơn (hàng đợi "Chờ giao hãng", thẻ Giao hàng, xuất/nhập file cho hãng, in phiếu — 0.3.96–0.3.97).
-   - Menu Admin "Giao hàng" (trang vận đơn riêng) **chỉ hiện khi cần**: có hãng tự đặt vận đơn qua API, hoặc từ 2 kho đang giao đơn online. Cấu hình `core.fulfillment.admin_menu` (`auto` | `always` | `never`; từ 0.5.240 đặt ở Admin → Cài đặt → Kho & giao hàng). Trang vẫn mở được từ link trên trang đơn (0.3.100).
+   - ~~Menu Admin "Giao hàng" (trang vận đơn riêng) **chỉ hiện khi cần**: có hãng tự đặt vận đơn qua API, hoặc từ 2 kho đang giao đơn online. Cấu hình `core.fulfillment.admin_menu` (`auto` | `always` | `never`; từ 0.5.240 đặt ở Admin → Cài đặt → Kho & giao hàng). Trang vẫn mở được từ link trên trang đơn (0.3.100).~~ Bỏ — xem Sửa đổi 2026-12-16.
    - Mặc định **một đơn một vận đơn**: chỉ tách nhiều kiện khi có nhiều kho (sourcing theo kho đang giữ hàng).
 
 ## Alternatives
@@ -31,5 +31,12 @@
 ## Consequences
 
 - (+) Bất biến tồn kho, COD, đổi trả giữ nguyên trong Core; bộ test bất biến không đổi.
-- (+) Shop nhỏ không thấy trang vận đơn riêng; doanh nghiệp lớn bật hãng API hoặc `vani.warehouse` là menu tự hiện.
+- ~~(+) Shop nhỏ không thấy trang vận đơn riêng; doanh nghiệp lớn bật hãng API hoặc `vani.warehouse` là menu tự hiện.~~ (bỏ 2026-12-16)
 - (−) Core vẫn mang module Fulfillment (~2.400 dòng) kể cả khi shop chỉ nhập mã tay.
+
+## Sửa đổi 2026-12-16 (Owner): không ẩn menu "Giao hàng" theo quy mô cửa hàng
+
+- Menu "Giao hàng" luôn hiện với nhân viên có quyền `fulfillment.view`, như mọi mục Core khác. Gỡ cài đặt `core.fulfillment.admin_menu` (`auto` | `always` | `never`) và điều kiện "có hãng API hoặc từ 2 kho giao online".
+- Lý do: menu theo cấu trúc ecommerce chuẩn giúp nhân viên tìm đúng chỗ (vd. tra vận đơn giao không thành công); một mục lúc hiện lúc ẩn tuỳ cấu hình gây khó hướng dẫn. Đơn giản cho SME giữ ở luồng thao tác: việc giao hằng ngày vẫn làm trên danh sách đơn + trang đơn (mục 3 ý đầu, vision §2.1 nguyên tắc 2).
+- Giữ nguyên: thao tác "Đẩy lên hãng" và ô việc "Đặt vận đơn lỗi" chỉ có khi có hãng kết nối API (không có hãng thì không có việc để làm).
+

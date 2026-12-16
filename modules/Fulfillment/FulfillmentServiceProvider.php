@@ -42,8 +42,6 @@ use Modules\Fulfillment\Domain\ShipmentStatus;
 use Modules\Fulfillment\Persistence\Models\Shipment;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\PermissionRegistry;
-use Modules\Inventory\Contracts\Data\LocationData;
-use Modules\Inventory\Contracts\LocationRegistry;
 use Modules\Ordering\Contracts\Data\OrderDetail;
 use Modules\Ordering\Events\OrderCancelled;
 use Modules\Ordering\Events\OrderConfirmed;
@@ -76,20 +74,6 @@ final class FulfillmentServiceProvider extends ModuleServiceProvider
         $this->app->make(Extensions::class)->requires(SourcingStrategy::TAG, Requirement::ExactlyOne, 'fulfillment::texts.fulfillment_service_provider.choose_shipping_warehouse');
     }
 
-    /**
-     * Menu "Giao hàng" theo Admin → Cài đặt → Kho & giao hàng: always | never | auto (có hãng tự đặt vận đơn qua API, hoặc từ
-     * 2 kho đang giao đơn online).
-     */
-    private function showsShipmentsMenu(): bool
-    {
-        return match ($this->app->make(FulfillmentSettings::class)->adminMenu()) {
-            'always' => true,
-            'never' => false,
-            default => $this->app->make(CarrierRegistry::class)->hasAutoBooking()
-                || count(array_filter($this->app->make(LocationRegistry::class)->all(), fn (LocationData $location): bool => $location->status === 'active' && $location->shipsOnlineOrders)) >= 2,
-        };
-    }
-
     public function boot(PermissionRegistry $permissions, AdminNavigation $navigation): void
     {
         // `vani:flows`: chốt vận hành (ADR-046), bước dựng lúc xem (plugin đang bật).
@@ -104,9 +88,9 @@ final class FulfillmentServiceProvider extends ModuleServiceProvider
         $permissions->register('fulfillment.view', 'fulfillment::texts.fulfillment_service_provider.view_shipments', [PermissionRegistry::PRESET_ORDER_OPS]);
         $permissions->register('fulfillment.manage', 'fulfillment::texts.fulfillment_service_provider.create_update_cancel_shipments', [PermissionRegistry::PRESET_ORDER_OPS]);
 
-        // SME trước (vision §2.1, ADR-043): việc giao hàng hằng ngày làm trên danh sách đơn + trang đơn; trang vận đơn riêng
-        // chỉ lên menu khi cửa hàng có hãng kết nối API hoặc nhiều kho — vẫn mở được từ link trên trang đơn.
-        $navigation->add('fulfillment', 'fulfillment::texts.fulfillment_service_provider.fulfilment', 'admin.fulfillment.home', 'fulfillment.view', 60, group: 'sales', when: fn (): bool => $this->showsShipmentsMenu());
+        // Menu đầy đủ như mọi mục khác, chỉ theo quyền (ADR-043, sửa đổi 2026-12-16). Việc giao hằng ngày vẫn làm trên danh sách
+        // đơn + trang đơn; trang vận đơn là nơi tra cứu, xử lý giao không thành công.
+        $navigation->add('fulfillment', 'fulfillment::texts.fulfillment_service_provider.fulfilment', 'admin.fulfillment.home', 'fulfillment.view', 60, group: 'sales');
 
         Event::listen(OrderConfirmed::class, CreateShipmentsOnConfirm::class);
         Event::listen(OrderCancelled::class, CancelShipmentsOnOrderCancel::class);

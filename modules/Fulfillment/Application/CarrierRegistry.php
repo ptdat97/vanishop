@@ -37,7 +37,7 @@ final class CarrierRegistry
     }
 
     /**
-     * Có hãng kết nối API tự đặt vận đơn (`autoBooking`) — bật thao tác "Đẩy lên hãng", menu "Giao hàng".
+     * Có hãng kết nối API tự đặt vận đơn (`autoBooking`) — bật thao tác "Đẩy lên hãng".
      */
     public function hasAutoBooking(): bool
     {

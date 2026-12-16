@@ -21,8 +21,6 @@ final class FulfillmentSettings
 
     public const string DEFAULT_CARRIER = 'fulfillment.default_carrier';
 
-    public const string ADMIN_MENU = 'fulfillment.admin_menu';
-
     public function __construct(private readonly Settings $settings) {}
 
     public static function define(Settings $settings): void
@@ -35,8 +33,6 @@ final class FulfillmentSettings
                 options: ['manual' => $text('booking_manual'), 'on_create' => $text('booking_on_create')], help: $text('booking_help'), group: $group),
             new SettingDefinition('core', self::DEFAULT_CARRIER, $text('default_carrier'), 'select', 'manual',
                 optionsFromTag: ShippingCarrier::CARRIERS_TAG, help: $text('default_carrier_help'), group: $group),
-            new SettingDefinition('core', self::ADMIN_MENU, $text('admin_menu'), 'select', 'auto',
-                options: ['auto' => $text('admin_menu_auto'), 'always' => $text('admin_menu_always'), 'never' => $text('admin_menu_never')], help: $text('admin_menu_help'), group: $group),
         ] as $definition) {
             $settings->define($definition);
         }
@@ -52,12 +48,6 @@ final class FulfillmentSettings
     public function bookOnCreate(): bool
     {
         return $this->settings->get('core', self::BOOKING) === 'on_create';
-    }
-
-    /** Menu Admin "Giao hàng" (ADR-043): `auto` | `always` | `never`. */
-    public function adminMenu(): string
-    {
-        return (string) $this->settings->get('core', self::ADMIN_MENU);
     }
 
     public function defaultCarrier(): string
