@@ -128,7 +128,10 @@ final class CategoryService
     public function delete(Category $category): void
     {
         DB::transaction(function () use ($category): void {
-            if (Category::query()->where('parent_id', $category->id)->lockForUpdate()->exists()) {
+            // Khoá dòng danh mục trước khi kiểm tra con: tạo/chuyển danh mục con vào đây khoá dòng cha (`parentOrNull`) nên chờ
+            // lần xoá xong (rồi báo không thấy cha), hoặc lần xoá chờ con được tạo xong rồi mới đếm.
+            Category::query()->whereKey($category->id)->lockForUpdate()->firstOrFail();
+            if (Category::query()->where('parent_id', $category->id)->exists()) {
                 throw new CategoryHasChildren;
             }
 
