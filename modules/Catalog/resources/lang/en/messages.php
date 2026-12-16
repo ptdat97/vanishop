@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'used_by_collection_rules' => 'Used as the only condition of automatic collections: :collections. Change those collections first.',
     'collection_rules_required' => 'Select at least one category or brand.',
     'collection_automatic_edit' => 'This automatic collection gets its products from the configured rules.',
     'media_focal_point_saved' => 'Focal point saved.',

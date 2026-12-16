@@ -125,3 +125,48 @@ it('cùng khuôn với danh mục: ảnh bìa từ Thư viện ảnh, SEO theo n
         ->where('collection.translations.vi.meta_title', 'Hè rực rỡ')->where('extensionSections', []));
     expect(T::seed(fn () => Mediable::query()->where(['mediable_type' => 'collection', 'mediable_id' => $collection->id])->pluck('media_id')->all()))->toBe([$media->id]);
 });
+
+it('điều kiện danh mục gồm cả danh mục con; chuyển nhánh cây cập nhật thành viên', function () {
+    $dresses = Category::factory()->create();
+    $maxi = Category::factory()->childOf($dresses)->create();
+    $tops = Category::factory()->create();
+    T::product($this->brand->id, ['product_code' => 'MAXI', 'category_ids' => [$maxi->id]]);
+    T::product($this->brand->id, ['product_code' => 'TOP', 'category_ids' => [$tops->id]]);
+    $base = '/admin/catalog/collections';
+    $rules = ['category_ids' => [$dresses->id]];
+
+    $this->postJson($base.'/preview', ['rules' => $rules])->assertOk()->assertJsonPath('total', 1)->assertJsonPath('products.0.code', 'MAXI');
+    $this->post($base, [...collectionPayload(''), 'rules' => $rules])->assertSessionHasNoErrors();
+    $collection = ProductCollection::query()->sole();
+    expect($collection->products()->pluck('product_code')->all())->toBe(['MAXI']);
+
+    // Chuyển "Áo" vào dưới "Đầm": sản phẩm của nhánh mới vào bộ sưu tập; chuyển "Đầm maxi" ra ngoài: rời bộ sưu tập.
+    $move = fn (Category $category, ?int $parentId) => $this->put("/admin/catalog/categories/{$category->id}", [
+        'slug' => $category->slug, 'parent_id' => $parentId, 'status' => 'active', 'position' => 0, 'lock_version' => $category->fresh()->lock_version,
+        'translations' => ['vi' => ['name' => "Danh mục {$category->id}"]],
+    ])->assertSessionHasNoErrors();
+    $move($tops, $dresses->id);
+    $move($maxi, null);
+    expect($collection->products()->pluck('product_code')->all())->toBe(['TOP']);
+});
+
+it('xoá danh mục/thương hiệu: gỡ id khỏi điều kiện bộ sưu tập; chặn khi đó là điều kiện duy nhất của nhóm', function () {
+    $dresses = Category::factory()->create();
+    $skirts = Category::factory()->create();
+    $empty = Brand::factory()->create();
+    T::product($this->brand->id, ['product_code' => 'DRESS', 'category_ids' => [$dresses->id]]);
+    $base = '/admin/catalog/collections';
+    $this->post($base, [...collectionPayload(''), 'rules' => ['category_ids' => [$dresses->id, $skirts->id], 'brand_ids' => [$this->brand->id, $empty->id]]])->assertSessionHasNoErrors();
+    $this->post($base, [...collectionPayload(''), 'slug' => 'chan-vay', 'translations' => ['vi' => ['name' => 'Chân váy']], 'rules' => ['category_ids' => [$skirts->id], 'brand_ids' => []]])->assertSessionHasNoErrors();
+    [$both, $onlySkirts] = ProductCollection::query()->orderBy('id')->get()->all();
+
+    $this->delete("/admin/catalog/categories/{$skirts->id}")->assertSessionHasErrors(['category' => __('catalog::messages.used_by_collection_rules', ['collections' => 'Chân váy'])]);
+    $this->assertDatabaseHas('categories', ['id' => $skirts->id]);
+
+    $onlySkirts->delete();
+    $this->delete("/admin/catalog/categories/{$skirts->id}")->assertSessionHasNoErrors();
+    $this->delete("/admin/catalog/brands/{$empty->id}")->assertSessionHasNoErrors();
+    expect($both->fresh()->rules)->toBe(['category_ids' => [$dresses->id], 'brand_ids' => [$this->brand->id]])
+        ->and($both->fresh()->lock_version)->toBe(2)
+        ->and($both->products()->pluck('product_code')->all())->toBe(['DRESS']);
+});

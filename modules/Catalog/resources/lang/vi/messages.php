@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'used_by_collection_rules' => 'Đang dùng làm điều kiện duy nhất của bộ sưu tập tự động: :collections. Sửa điều kiện bộ sưu tập trước khi xoá.',
     'collection_rules_required' => 'Chọn ít nhất một danh mục hoặc thương hiệu.',
     'collection_automatic_edit' => 'Bộ sưu tập tự động lấy sản phẩm theo điều kiện đã lưu.',
     'media_focal_point_saved' => 'Đã lưu điểm lấy nét.',

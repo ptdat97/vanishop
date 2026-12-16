@@ -65,6 +65,7 @@ it('di chuyển danh mục kéo theo cả cây con', function () {
 
     T::seed(function () use ($b, $child, $grandchild) {
         expect($child->refresh()->path)->toBe("/{$b->id}/{$child->id}/")
+            ->and($child->parent_id)->toBe($b->id)
             ->and($grandchild->refresh()->path)->toBe("/{$b->id}/{$child->id}/{$grandchild->id}/")
             ->and($grandchild->depth)->toBe(3);
     });
@@ -180,4 +181,17 @@ it('ngôn ngữ bản dịch theo cấu hình cửa hàng: bắt buộc ngôn ng
     $this->get("{$this->base}/create")->assertInertia(fn (Assert $page) => $page
         ->where('app.defaultLocale', 'en')
         ->where('app.locales', [['code' => 'en', 'label' => 'English'], ['code' => 'fr', 'label' => 'Français']]));
+});
+
+it('xoá danh mục chính của sản phẩm: chọn danh mục còn lại làm danh mục chính, không để trống', function () {
+    [$dresses, $sale] = T::seed(fn () => Category::factory()->count(2)->create()->all());
+    $product = T::seed(fn () => T::product(null, ['product_code' => 'DAM01', 'category_ids' => [$dresses->id, $sale->id], 'primary_category_id' => $dresses->id]));
+    $only = T::seed(fn () => T::product(null, ['product_code' => 'DAM02', 'category_ids' => [$dresses->id], 'primary_category_id' => $dresses->id]));
+
+    $this->actingAs($this->staff, 'staff')->delete("{$this->base}/{$dresses->id}")->assertSessionHasNoErrors();
+
+    T::seed(function () use ($product, $only, $sale) {
+        expect($product->fresh()->primary_category_id)->toBe($sale->id)
+            ->and($only->fresh()->primary_category_id)->toBeNull();
+    });
 });

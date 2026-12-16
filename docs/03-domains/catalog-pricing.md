@@ -18,7 +18,7 @@
 > | Variant/SKU (tổ hợp giá trị tuỳ chọn, SKU/barcode duy nhất, sinh ma trận), bảng giá cấp cửa hàng (có thể gắn nhóm khách), `PricingStrategy` `price_list_priority`, `price_history` | Implemented (slice 3) |
 > | Giá thành viên theo nhóm khách (0.3.35): bảng giá gắn `customer_group_id` (loại `member` bắt buộc), `PricingContext.customerId` → `PriceResolver` tự tra nhóm qua `Pricing\Contracts\CustomerGroupDirectory` (module Customer cung cấp); giỏ/checkout của khách đăng nhập tính giá nhóm; trang công khai (cache) hiện giá chung, giá thành viên qua `GET /api/storefront/v1/me/prices` (JS của theme gọi bằng phiên cùng nguồn, ADR-044) | Implemented |
 > | Giá theo số lượng, import Excel giá | Designed |
-> | Bộ sưu tập tự động | Implemented (2026-11-30): luật giới hạn ở `category_ids` và `brand_ids`; điều kiện OR trong từng nhóm, AND giữa nhóm category và brand; chỉ sản phẩm active. Không phải rule builder tuỳ ý. |
+> | Bộ sưu tập tự động | Implemented (2026-11-30): luật giới hạn ở `category_ids` (gồm danh mục con) và `brand_ids`; điều kiện OR trong từng nhóm, AND giữa nhóm category và brand; chỉ sản phẩm active. Không phải rule builder tuỳ ý. |
 > | Merchandising ghim vị trí trong Admin | Designed |
 > | Resize ảnh: tạo bản thu nhỏ khi có request đầu tiên. Admin cấu hình bề rộng chung, bề rộng và tỉ lệ ảnh sản phẩm, kích thước tự tạo và kích thước do plugin khai báo. Xem [§4](#4-nội-dung--media) | Implemented |
 
@@ -84,8 +84,8 @@ Brand là nhóm sản phẩm theo thương hiệu, **không** là phạm vi dữ
 
 ## 3. Danh mục, bộ sưu tập, merchandising
 
-- **Category**: **một cây** cho cả cửa hàng (dùng `parent_id` + đường dẫn materialized `path`), chứa sản phẩm của mọi brand. Duyệt theo brand dùng trang brand + bộ lọc, không dùng cây riêng.
-- **Collection**: tập hợp thủ công hoặc tự động. Tự động hiện chỉ hỗ trợ danh sách `category_ids` và `brand_ids`: khớp bất kỳ category được chọn và bất kỳ brand được chọn; nếu có cả hai nhóm thì sản phẩm phải khớp cả hai. Chỉ sản phẩm `active` được đưa vào; khi thay rule hoặc thông tin sản phẩm liên quan, Catalog cập nhật membership `collection_product` và read model. Không hỗ trợ điều kiện tag, mùa, tồn kho hay biểu thức tuỳ ý. Dùng cho landing page và campaign.
+- **Category**: **một cây** cho cả cửa hàng (dùng `parent_id` + đường dẫn materialized `path`), chứa sản phẩm của mọi brand. Duyệt theo brand dùng trang brand + bộ lọc, không dùng cây riêng. Đổi danh mục cha cập nhật `parent_id`, `path`, `depth` của cả cây con trong một transaction (`path` là nguồn đúng). Xoá danh mục đang là **danh mục chính** của sản phẩm thì danh mục chính chuyển sang danh mục còn lại của sản phẩm (id nhỏ nhất, như gỡ danh mục hàng loạt); không còn danh mục nào thì để trống.
+- **Collection**: tập hợp thủ công hoặc tự động. Tự động hiện chỉ hỗ trợ danh sách `category_ids` và `brand_ids`: khớp bất kỳ category được chọn (kể cả danh mục con của nó, như bộ lọc Admin/storefront; chuyển nhánh cây thì thành viên cập nhật theo cây mới) và bất kỳ brand được chọn; nếu có cả hai nhóm thì sản phẩm phải khớp cả hai. Xoá danh mục/thương hiệu gỡ id khỏi điều kiện các bộ sưu tập (tăng `lock_version`); nếu đó là id duy nhất của nhóm thì không cho xoá — bộ sưu tập sẽ âm thầm nới ra — mà báo tên bộ sưu tập cần sửa trước. Chỉ sản phẩm `active` được đưa vào; khi thay rule hoặc thông tin sản phẩm liên quan, Catalog cập nhật membership `collection_product` và read model. Không hỗ trợ điều kiện tag, mùa, tồn kho hay biểu thức tuỳ ý. Dùng cho landing page và campaign.
 - **Ảnh bìa**: danh mục và bộ sưu tập có thể chọn thêm ảnh mobile trong form Admin. Storefront API kèm `responsive_image` khi cặp ảnh phân giải được. Header StoreContents dùng cặp này khi hiển thị ảnh bìa.
 - **Merchandising**: ghim vị trí sản phẩm, sắp xếp theo doanh số/tồn/mới; ẩn sản phẩm hết size chủ lực.
 - **Taxonomy Google/Meta**: ánh xạ category → `google_product_category` để xuất feed quảng cáo.

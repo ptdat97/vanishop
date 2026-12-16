@@ -6,6 +6,7 @@ namespace Modules\Catalog\Application\Taxonomy;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Modules\Catalog\Application\Collections\CollectionRules;
 use Modules\Catalog\Application\Search\ListingCacheVersion;
 use Modules\Catalog\Application\StaleRecord;
 use Modules\Catalog\Contracts\MediaDirectory;
@@ -108,9 +109,13 @@ final class TaxonomyService
             throw ValidationException::withMessages(['brand' => __('catalog::messages.brand_in_use')]);
         }
 
-        $brand->delete();
-        app(MediaDirectory::class)->releaseUsages('brand', $brand->id);
-        $this->audit->record('catalog.brand.deleted', 'brand', $brand->id, ['code' => $brand->code]);
+        DB::transaction(function () use ($brand): void {
+            // Thương hiệu không còn sản phẩm: gỡ khỏi điều kiện bộ sưu tập tự động không đổi thành viên, chỉ dọn id chết.
+            app(CollectionRules::class)->releaseReference('brand_ids', $brand->id, 'brand');
+            $brand->delete();
+            app(MediaDirectory::class)->releaseUsages('brand', $brand->id);
+            $this->audit->record('catalog.brand.deleted', 'brand', $brand->id, ['code' => $brand->code]);
+        });
     }
 
     /**

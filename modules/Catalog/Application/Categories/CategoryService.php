@@ -6,6 +6,7 @@ namespace Modules\Catalog\Application\Categories;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Modules\Catalog\Application\Collections\CollectionRules;
 use Modules\Catalog\Application\Media\MediaLibrary;
 use Modules\Catalog\Application\Search\ProductListingProjector;
 use Modules\Catalog\Application\StaleRecord;
@@ -16,6 +17,7 @@ use Modules\Catalog\Domain\Category\CategoryPath;
 use Modules\Catalog\Persistence\Models\Category;
 use Modules\Catalog\Persistence\Models\Media;
 use Modules\Catalog\Persistence\Models\Mediable;
+use Modules\Catalog\Persistence\Models\Product;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Shared\Contracts\RichText;
 
@@ -24,7 +26,7 @@ use Modules\Shared\Contracts\RichText;
  */
 final class CategoryService
 {
-    public function __construct(private readonly AuditLogger $audit, private readonly MediaLibrary $media, private readonly ProductListingProjector $listing) {}
+    public function __construct(private readonly AuditLogger $audit, private readonly MediaLibrary $media, private readonly ProductListingProjector $listing, private readonly CollectionRules $rules) {}
 
     public function create(CategoryInput $input): Category
     {
@@ -62,7 +64,8 @@ final class CategoryService
             if ($input->parentId !== $category->parent_id) {
                 $this->moveSubtree($category, $input->parentId);
                 // Facet danh mục lưu cả danh mục cha: sản phẩm trong cây con dựng lại theo cây mới.
-                $subtree = Category::query()->where('path', 'like', $category->refresh()->path.'%')->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
+                // Không `refresh()`: sẽ xoá `parent_id`/`path` mới vừa đặt ở `$category` trước khi lưu.
+                $subtree = Category::query()->where('path', 'like', $category->path.'%')->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
                 $this->listing->projectLater($this->listing->productsInCategories($subtree));
             }
 
@@ -136,12 +139,26 @@ final class CategoryService
             }
 
             $products = $this->listing->productsInCategories([$category->id]);
+            $touched = $this->rules->releaseReference('category_ids', $category->id, 'category');
+            $this->reassignPrimaryCategory($category->id);
             $category->media()->delete();
             $category->delete();
-            $this->listing->projectLater($products);
+            $this->listing->projectLater(array_values(array_unique([...$products, ...$touched])));
 
             $this->audit->record('catalog.category.deleted', 'category', $category->id, ['slug' => $category->slug]);
         });
+    }
+
+    /**
+     * Sản phẩm có danh mục chính sắp xoá: chọn danh mục còn lại (id nhỏ nhất, như khi gỡ danh mục hàng loạt) thay vì để
+     * khoá ngoại đặt null — breadcrumb và URL chuẩn không nhảy theo danh mục đoán.
+     */
+    private function reassignPrimaryCategory(int $categoryId): void
+    {
+        foreach (Product::query()->where('primary_category_id', $categoryId)->lockForUpdate()->pluck('id') as $productId) {
+            $next = DB::table('category_product')->where('product_id', $productId)->where('category_id', '!=', $categoryId)->min('category_id');
+            Product::query()->whereKey($productId)->update(['primary_category_id' => $next === null ? null : (int) $next]);
+        }
     }
 
     private function moveSubtree(Category $category, ?int $newParentId): void
