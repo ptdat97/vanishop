@@ -300,8 +300,8 @@ final class CartService implements CartLineRemover, CartLineUpdater, Carts
 
     public function lockForCheckout(CartKey $key): CartView
     {
-        $this->find($key);
-        $cart = Cart::query()->where('public_id', $key->publicId)->lockForUpdate()->firstOrFail();
+        // Khoá và kiểm quyền trong cùng một lần đọc, như mọi thay đổi giỏ (`mutate`).
+        $cart = $this->findLocked($key);
         $this->assertOpen($cart);
 
         return $this->build($cart);
@@ -337,8 +337,7 @@ final class CartService implements CartLineRemover, CartLineUpdater, Carts
         // Phần còn lại của giỏ được chọn lại (backlog L5, Owner 2026-11-18): khách quay lại giỏ là thanh toán được ngay.
         CartLine::query()->where('cart_id', $cart->id)->update(['selected' => true]);
         // Mã giảm giá đã dùng cho đơn vừa đặt: không mang sang phần còn lại của giỏ.
-        $cart->update(['meta' => [...($cart->meta ?? []), 'last_order_id' => $orderPublicId], 'voucher_codes' => null]);
-        $this->touch($cart);
+        $this->touch($cart, ['meta' => [...($cart->meta ?? []), 'last_order_id' => $orderPublicId], 'voucher_codes' => null]);
     }
 
     /**
@@ -485,6 +484,11 @@ final class CartService implements CartLineRemover, CartLineUpdater, Carts
         $prices = $this->prices->forVariants($variantIds, new PricingContext($this->now(), customerId: $into->customer_id));
         $stock = $this->availability->forVariants($variantIds);
         $lineCount = $existing->count();
+        // Đủ hàng xét theo tổng của variant trên mọi dòng (khác tuỳ chọn), như khi thêm vào giỏ.
+        $variantQuantities = [];
+        foreach ($existing as $line) {
+            $variantQuantities[$line->variant_id] = ($variantQuantities[$line->variant_id] ?? 0) + $line->quantity;
+        }
 
         foreach ($incoming as $line) {
             $current = $existing->get("{$line->variant_id}|{$line->options_hash}");
@@ -492,10 +496,12 @@ final class CartService implements CartLineRemover, CartLineUpdater, Carts
                 continue;
             }
 
-            $quantity = $this->limits->mergedQuantity($current->quantity ?? 0, $line->quantity, $stock[$line->variant_id] ?? 0);
+            $otherLines = ($variantQuantities[$line->variant_id] ?? 0) - ($current->quantity ?? 0);
+            $quantity = $this->limits->mergedQuantity($current->quantity ?? 0, $line->quantity, ($stock[$line->variant_id] ?? 0) - $otherLines);
             if ($quantity < 1) {
                 continue;
             }
+            $variantQuantities[$line->variant_id] = $otherLines + $quantity;
 
             CartLine::query()->updateOrCreate(
                 ['cart_id' => $into->id, 'variant_id' => $line->variant_id, 'options_hash' => $line->options_hash],
@@ -601,10 +607,13 @@ final class CartService implements CartLineRemover, CartLineUpdater, Carts
         }
     }
 
-    private function touch(Cart $cart): void
+    /**
+     * @param  array<string, mixed>  $changes  thay đổi khác của giỏ, ghi cùng một lệnh
+     */
+    private function touch(Cart $cart, array $changes = []): void
     {
         $this->readOnly->forget(self::MEMO);
-        $cart->update(['lock_version' => $cart->lock_version + 1, 'last_activity_at' => now()]);
+        $cart->update([...$changes, 'lock_version' => $cart->lock_version + 1, 'last_activity_at' => now()]);
         event(new CartUpdated($cart->public_id, $cart->customer_id));
     }
 

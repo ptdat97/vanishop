@@ -88,13 +88,26 @@ final class OrderFactory implements OrderWriter
         $actor = $this->context->has() ? $this->context->actor() : null;
         DB::table('order_events')->insert([
             'order_id' => $order->id, 'type' => 'placed', 'from_status' => null, 'to_status' => OrderStatus::Pending->value,
-            'actor_type' => $actor?->type->value, 'actor_id' => $actor?->id, 'source' => 'customer', 'correlation_id' => Context::get('correlation_id'),
+            'actor_type' => $actor?->type->value, 'actor_id' => $actor?->id, 'source' => self::eventSource($draft->source), 'correlation_id' => Context::get('correlation_id'),
             'data' => json_encode(['payment_method' => $draft->paymentMethod, 'total' => $draft->totalAmount]), 'created_at' => now(),
         ]);
 
         event(new OrderPlaced($order->id, $order->public_id, $number, $draft->customerId, $draft->totalAmount, $draft->currencyCode, $order->locale));
 
         return new PlacedOrder($order->id, $order->public_id, $number, OrderStatus::Pending->value, $draft->paymentStatus, $draft->totalAmount, $draft->currencyCode, $accessToken);
+    }
+
+    /**
+     * Ai đặt đơn, theo nguồn đơn (order §3: nguồn của `order_events`): nhân viên tạo hộ (Admin, tại quầy), hệ thống (đơn
+     * thay thế khi đổi hàng), còn lại là khách.
+     */
+    private static function eventSource(string $orderSource): string
+    {
+        return match ($orderSource) {
+            'admin', 'pos' => 'staff',
+            'exchange' => 'system',
+            default => 'customer',
+        };
     }
 
     /**
@@ -117,11 +130,16 @@ final class OrderFactory implements OrderWriter
 
     private function assertBalanced(OrderDraft $draft): void
     {
-        $lines = array_sum(array_map(fn (mixed $line): int => $line->totalAmount, $draft->lines));
-        $subtotal = array_sum(array_map(fn (mixed $line): int => $line->subtotalAmount, $draft->lines));
-        $discount = array_sum(array_map(fn (mixed $line): int => $line->discountAmount, $draft->lines));
+        $lines = array_sum(array_map(fn (OrderLineDraft $line): int => $line->totalAmount, $draft->lines));
+        $subtotal = array_sum(array_map(fn (OrderLineDraft $line): int => $line->subtotalAmount, $draft->lines));
+        $discount = array_sum(array_map(fn (OrderLineDraft $line): int => $line->discountAmount, $draft->lines));
+        // Từng dòng: tạm tính = đơn giá × số lượng, 0 ≤ giảm giá ≤ tạm tính, thành tiền = tạm tính − giảm giá (huỷ một phần,
+        // trả hàng, thu hồi khuyến mãi tính theo tỷ lệ trên các số này).
+        $unbalancedLines = array_filter($draft->lines, fn (OrderLineDraft $line): bool => $line->quantity < 1 || $line->unitAmount < 0
+            || $line->subtotalAmount !== $line->unitAmount * $line->quantity || $line->discountAmount < 0
+            || $line->discountAmount > $line->subtotalAmount || $line->totalAmount !== $line->subtotalAmount - $line->discountAmount);
 
-        if ($draft->lines === [] || $subtotal !== $draft->subtotalAmount || $discount !== $draft->discountAmount
+        if ($draft->lines === [] || $unbalancedLines !== [] || $subtotal !== $draft->subtotalAmount || $discount !== $draft->discountAmount
             || $lines + $draft->shippingAmount + $this->feeTotal($draft) !== $draft->totalAmount || $draft->totalAmount < 0
             || array_filter($draft->fees, fn (OrderFeeDraft $fee): bool => $fee->amount <= 0 || ($fee->lineIndex !== null && ! isset($draft->lines[$fee->lineIndex]))) !== []) {
             throw new InvalidArgumentException('Số liệu đơn không cân: tổng dòng/giảm giá/phí không khớp tổng đơn.');

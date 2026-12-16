@@ -207,6 +207,22 @@ it('gộp giỏ: cộng dồn có kẹp, bỏ dòng không bán được, đóng
         ->and(rejectedCode(fn () => $this->carts->addLine($guest, $this->s->id, 1)))->toBe('cart.closed');
 });
 
+it('gộp giỏ: kẹp theo số có thể bán của cả variant khi variant nằm ở nhiều dòng khác tuỳ chọn', function () {
+    $guest = $this->carts->create('VND')->key;
+    $member = $this->carts->create('VND')->key;
+    $this->carts->addLine($guest, $this->m->id, 1);
+    $guestCart = Cart::query()->where('public_id', $guest->publicId)->firstOrFail();
+    CartLine::query()->create(['cart_id' => $guestCart->id, 'variant_id' => $this->m->id, 'options_hash' => 'engraved', 'quantity' => 1, 'selected' => true, 'unit_price_snapshot' => 500_000]);
+    $this->carts->addLine($member, $this->m->id, 1);
+
+    $view = $this->carts->merge($guest, $member);
+
+    // Còn 2 chiếc M: dòng thường cộng dồn lên 2, dòng khắc tên không còn hàng để nhận.
+    expect(array_sum(array_map(fn ($line): int => $line->quantity, $view->lines)))->toBe(2)
+        ->and($view->lines)->toHaveCount(1)
+        ->and($view->isCheckoutReady())->toBeTrue();
+});
+
 it('phát CartUpdated sau mỗi thay đổi', function () {
     Event::fake([CartUpdated::class]);
     $key = $this->carts->create('VND')->key;

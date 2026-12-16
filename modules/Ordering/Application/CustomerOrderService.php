@@ -110,10 +110,16 @@ final class CustomerOrderService implements CustomerOrders
         return Order::query()->with(['lines', 'adjustments', 'fees'])->where('public_id', $publicId)->where('customer_id', $customerId)->first();
     }
 
+    /**
+     * Token sai → không nạp dòng/phí/điều chỉnh của đơn (dò token chỉ tốn một truy vấn).
+     */
     private function authorized(string $publicId, string $accessToken): ?Order
     {
-        $order = Order::query()->with(['lines', 'adjustments', 'fees'])->where('public_id', $publicId)->first();
+        $order = Order::query()->where('public_id', $publicId)->first();
+        if ($order === null || $order->access_token_hash === null || ! hash_equals($order->access_token_hash, hash('sha256', $accessToken))) {
+            return null;
+        }
 
-        return $order !== null && $order->access_token_hash !== null && hash_equals($order->access_token_hash, hash('sha256', $accessToken)) ? $order : null;
+        return $order->load(['lines', 'adjustments', 'fees']);
     }
 }

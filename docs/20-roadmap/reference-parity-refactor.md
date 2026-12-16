@@ -188,7 +188,7 @@ Mọi thao tác ghi audit qua `AuditLogger`. **Vị trí**: Core `Identity`. **�
 
 **Vị trí**: Core `Cart` + `Checkout` + `Storefront`. **Ưu tiên**: P1. **Test**: feature (đặt đơn giữ dòng chưa chọn), invariant (đơn chỉ có dòng đã chọn), API schema.
 
-**Trạng thái**: **Implemented** (Core 0.3.64) — `cart_lines.selected`, `Carts::buyNow/select/deselect/selectOnly/markOrdered`, `PUT /carts/{id}/selection`, `POST /gio-hang/chon`, nút "Mua ngay", giỏ mini qua `/_vani/phien`. Sau khi đặt, dòng chưa chọn giữ nguyên trạng thái bỏ chọn. Test: `CartSelectionTest`, `tests/Feature/Invariants/CartSelectionInvariantsTest.php`.
+**Trạng thái**: **Implemented** (Core 0.3.64) — `cart_lines.selected`, `Carts::buyNow/select/deselect/selectOnly/markOrdered`, `PUT /carts/{id}/selection`, `POST /gio-hang/chon`, nút "Mua ngay", giỏ mini qua `/_vani/phien`. Sau khi đặt, dòng còn lại của giỏ được chọn lại (backlog L5, Owner 2026-11-18). Test: `CartSelectionTest`, `tests/Feature/Invariants/CartSelectionInvariantsTest.php`.
 
 ### 3.9 Promotion
 

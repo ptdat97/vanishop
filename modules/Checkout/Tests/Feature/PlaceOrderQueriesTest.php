@@ -9,8 +9,8 @@ use Tests\Support\QueryLog;
 require_once __DIR__.'/CheckoutTestHelpers.php';
 
 /*
-| Đặt hàng (khách vãng lai mới, có email): hồ sơ khách theo SĐT tra một lần; giỏ đọc để xác thực, khoá, rồi một lần khi
-| đóng giỏ — không đọc lại giỏ hay khách đã có trong tay. Số truy vấn đọc không tăng theo số dòng (chỉ phần ghi tăng).
+| Đặt hàng (khách vãng lai mới, có email): hồ sơ khách theo SĐT tra một lần; giỏ đọc hai lần (khoá kèm xác thực, rồi khi
+| đóng giỏ) — không đọc lại giỏ hay khách đã có trong tay. Số truy vấn đọc không tăng theo số dòng (chỉ phần ghi tăng).
 */
 
 beforeEach(function () {
@@ -44,12 +44,12 @@ function placeOrderQueries(object $test, array $variants, string $phone): array
     return QueryLog::queries();
 }
 
-it('đặt hàng tra hồ sơ khách theo SĐT một lần, đọc giỏ ba lần (xác thực, khoá, đóng giỏ)', function () {
+it('đặt hàng tra hồ sơ khách theo SĐT một lần, đọc giỏ hai lần (khoá kèm xác thực, đóng giỏ)', function () {
     $queries = placeOrderQueries($this, [$this->s, $this->m], '0912345678');
     $count = fn (string $pattern): int => count(array_filter($queries, fn (string $sql): bool => (bool) preg_match($pattern, $sql)));
 
     expect($count('/^select .* from "customers" where "phone_active"/'))->toBe(1)
-        ->and($count('/^select .* from "carts"/'))->toBe(3);
+        ->and($count('/^select .* from "carts"/'))->toBe(2);
 });
 
 it('số truy vấn đọc khi đặt hàng không tăng theo số dòng', function () {
