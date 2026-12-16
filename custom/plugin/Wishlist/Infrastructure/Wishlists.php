@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\Wishlist\Infrastructure;
 
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
 use Modules\Storefront\Contracts\CustomerProductPrices;
@@ -55,11 +56,15 @@ final class Wishlists
             if ($card === null) {
                 continue;
             }
-            WishlistItem::query()->create([
-                'customer_id' => $customerId, 'product_id' => $productId,
-                'price_amount' => $snapshot['prices'][$productId]['amount'] ?? null, 'price_group_id' => $snapshot['group_id'],
-                'in_stock' => (bool) ($card['in_stock'] ?? true),
-            ]);
+            try {
+                WishlistItem::query()->create([
+                    'customer_id' => $customerId, 'product_id' => $productId,
+                    'price_amount' => $snapshot['prices'][$productId]['amount'] ?? null, 'price_group_id' => $snapshot['group_id'],
+                    'in_stock' => (bool) ($card['in_stock'] ?? true),
+                ]);
+            } catch (UniqueConstraintViolationException) {
+                continue; // request song song (bấm tim hai lần) đã thêm mẫu này
+            }
             $added++;
         }
 

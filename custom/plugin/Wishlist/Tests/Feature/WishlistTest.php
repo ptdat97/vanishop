@@ -251,3 +251,14 @@ it('gộp hồ sơ khách chuyển danh sách (bỏ trùng); ẩn danh hoá xoá
     event(new CustomerAnonymized(1002));
     expect(WishlistItem::query()->count())->toBe(0);
 });
+
+it('bấm tim hai lần cùng lúc: request đến sau thấy mẫu đã có thì bỏ qua, không lỗi', function () {
+    $customerId = ($this->signIn)();
+    // Request kia ghi đúng mẫu này giữa lúc đọc danh sách và lúc ghi.
+    WishlistItem::creating(function (WishlistItem $item): void {
+        WishlistItem::withoutEvents(fn () => WishlistItem::query()->create($item->getAttributes()));
+    });
+
+    expect(app(Wishlists::class)->add($customerId, [$this->product->id]))->toBe(0)
+        ->and(WishlistItem::query()->where('customer_id', $customerId)->count())->toBe(1);
+});

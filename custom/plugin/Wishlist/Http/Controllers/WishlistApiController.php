@@ -43,7 +43,11 @@ final class WishlistApiController
     {
         $data = $request->validated();
         $customerId = $this->customerId($request);
-        if (! in_array((int) $data['product_id'], $this->wishlists->ids($customerId), true) && $this->wishlists->add($customerId, [(int) $data['product_id']]) === 0) {
+        $productId = (int) $data['product_id'];
+        $added = in_array($productId, $this->wishlists->ids($customerId), true) || $this->wishlists->add($customerId, [$productId]) > 0
+            // Request song song (bấm tim hai lần) vừa thêm mẫu này: coi như đã thêm.
+            || in_array($productId, $this->wishlists->ids($customerId), true);
+        if (! $added) {
             return response()->json(['error' => ['code' => 'wishlist.unavailable', 'message' => __('vani-wishlist::storefront.add_failed', ['max' => Wishlists::MAX])]], 422);
         }
 
