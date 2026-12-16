@@ -38,7 +38,7 @@ beforeEach(function () {
 });
 
 it('PDP: breadcrumb theo danh mục chính + JSON-LD BreadcrumbList, trang hiện tại không có item', function () {
-    $html = $this->get('/san-pham/dam-lua')->assertOk()->assertSee('data-vani-breadcrumb', false)->getContent();
+    $html = $this->get('/san-pham/dam-lua')->assertOk()->assertSee('data-vani-breadcrumb', false)->assertSee('<nav aria-label="Đường dẫn trang"', false)->getContent();
 
     expect(breadcrumbLd($html)['itemListElement'])->toBe([
         ['@type' => 'ListItem', 'position' => 1, 'name' => 'Trang chủ', 'item' => url('/')],

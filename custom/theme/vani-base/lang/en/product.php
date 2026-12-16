@@ -23,4 +23,5 @@ return [
     'in_stock' => 'In stock',
     'low_stock_status' => 'Low stock',
     'combination_unavailable' => '(not available with current selection)',
+    'videos' => 'Video',
 ];

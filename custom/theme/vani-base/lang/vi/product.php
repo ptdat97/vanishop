@@ -23,4 +23,5 @@ return [
     'in_stock' => 'Còn hàng',
     'low_stock_status' => 'Sắp hết hàng',
     'combination_unavailable' => '(không có với lựa chọn hiện tại)',
+    'videos' => 'Video',
 ];
