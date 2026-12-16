@@ -15,7 +15,7 @@ import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { confirmAction, promptFields } from '@admin/confirm';
 import { codeOptions } from '@admin/options';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
-import type { ExtensionList } from '@admin/types';
+import type { ExtensionList, ListPageProps } from '@admin/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, reactive, ref } from 'vue';
 
@@ -49,9 +49,8 @@ const props = defineProps<{
     canManage: boolean;
     /** Nhập bảng kê COD của hãng (A9) — null khi không có quyền xác nhận thanh toán. */
     codStatementUrl: string | null;
-    pagination: { page: number; last_page: number; from: number | null; to: number | null; total: number; per_page: number };
+    pagination: ListPageProps;
     sort: ListSortState | null;
-    perPageOptions: number[];
     /** Cột/lọc/thao tác hàng loạt/công cụ của plugin (EP v3 X1). */
     extensions: ExtensionList;
 }>();
@@ -243,7 +242,7 @@ async function cancel(id: number): Promise<void> {
             <button v-for="target in bulkTargets" :key="target.status" type="button" :class="secondaryButton" :disabled="bulkStatus.processing" :data-bulk-status="target.status" @click="moveSelected(target.status, target.ids)">{{ label(target.status) }} ({{ target.ids.length }})</button>
         </template>
     </div>
-    <DataTable v-model:selected="selected" :selectable="canSelectShipments" :columns="columns" :rows="shipments" :sort="sort" :loading="list.loading.value" @sort="(next) => search(1, pagination.per_page, next)" :extensions="extensions" :row-label="(row) => row.tracking_number ?? row.order_number ?? String(row.id)" :row-class="() => 'align-top'" :empty-text="t('fulfillment::admin.shipments_index.no_shipments_yet')">
+    <DataTable v-model:selected="selected" :selectable="canSelectShipments" :columns="columns" :rows="shipments" :sort="sort" :list="list" @sort="(next) => search(1, pagination.per_page, next)" :extensions="extensions" :row-label="(row) => row.tracking_number ?? row.order_number ?? String(row.id)" :row-class="() => 'align-top'" :empty-text="t('fulfillment::admin.shipments_index.no_shipments_yet')">
         <template #cell-order_number="{ row }">
             <Link :href="row.order_url" class="text-indigo-600 hover:underline">{{ row.order_number ?? '—' }}</Link>
             <div class="font-sans text-xs text-slate-400">{{ t('fulfillment::admin.shipments_index.items_products', { items: row.items }) }}</div>
@@ -266,6 +265,6 @@ async function cancel(id: number): Promise<void> {
         </template>
     </DataTable>
 
-    <Pagination :current="pagination.page" :last="pagination.last_page" :from="pagination.from" :to="pagination.to" :total="pagination.total" :per-page="pagination.per_page" :per-page-options="perPageOptions" @change="goToPage" @per-page-change="changePageSize" />
+    <Pagination :page="pagination" @change="goToPage" @per-page-change="changePageSize" />
     </div>
 </template>

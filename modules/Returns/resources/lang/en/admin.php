@@ -60,7 +60,6 @@ return [
         'all' => 'All',
         'count_selected' => ':count selected',
         'created_staff' => 'created by staff',
-        'no_matching_requests' => 'No matching requests.',
         'no_requests_yet' => 'No requests yet.',
         'order' => 'Order',
         'reason' => 'Reason',

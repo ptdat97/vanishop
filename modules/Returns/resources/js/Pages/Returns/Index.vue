@@ -14,7 +14,7 @@ import Pagination from '@admin/Components/Pagination.vue';
 import Select from '@admin/Components/Select.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
-import type { ExtensionAction, ExtensionList } from '@admin/types';
+import type { ExtensionAction, ExtensionList, ListPageProps } from '@admin/types';
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { computed, reactive, ref } from 'vue';
 import { type ReturnLabels, returnStatusTone } from '../../labels';
@@ -36,9 +36,8 @@ const props = defineProps<{
     /** Cột/lọc/thao tác hàng loạt/công cụ của plugin (EP v3 X1). */
     extensions: ExtensionList;
     returns: Array<{ id: number; number: string; status: string; reason_code: string; refund_amount: number; source: string; order_number: string | null; order_url: string; created_at: string | null }>;
-    pagination: { page: number; last_page: number; from: number | null; to: number | null; total: number; per_page: number };
+    pagination: ListPageProps;
     sort: ListSortState | null;
-    perPageOptions: number[];
 }>();
 
 const selected = ref<number[]>([]);
@@ -165,7 +164,7 @@ function changePageSize(perPage: number): void {
                 <button type="submit" form="mixed-return-receive-form" :class="primaryButton" :disabled="!canReceiveBatch || receiveForm.processing">{{ t('returns::admin.returns_show.confirm_goods_received') }}</button>
             </template>
         </Offcanvas>
-        <DataTable v-model:selected="selected" :columns="columns" :rows="returns" :sort="sort" :loading="list.loading.value" @sort="(next) => filter(props.status, 1, pagination.per_page, next)" :extensions="bulk" :row-label="(item) => item.number" :row-url="(item) => `${baseUrl}/${item.id}`" :empty-text="search ? t('returns::admin.returns_index.no_matching_requests') : t('returns::admin.returns_index.no_requests_yet')">
+        <DataTable v-model:selected="selected" :columns="columns" :rows="returns" :sort="sort" :list="list" @sort="(next) => filter(props.status, 1, pagination.per_page, next)" :extensions="bulk" :row-label="(item) => item.number" :row-url="(item) => `${baseUrl}/${item.id}`" :empty-text="t('returns::admin.returns_index.no_requests_yet')">
             <template #cell-number="{ row }">
                 <span class="font-mono">{{ row.number }}</span>
                 <div class="text-xs text-slate-400">{{ row.created_at }} · {{ row.source === 'customer' ? t('returns::admin.returns_index.sent_customer') : t('returns::admin.returns_index.created_staff') }}</div>
@@ -177,6 +176,6 @@ function changePageSize(perPage: number): void {
             <template #cell-refund_amount="{ row }"><MoneyText :amount="row.refund_amount" /></template>
             <template #cell-status="{ row }"><StatusBadge :label="labels.return_status[row.status] ?? row.status" :tone="returnStatusTone(row.status)" /></template>
         </DataTable>
-        <Pagination :current="pagination.page" :last="pagination.last_page" :from="pagination.from" :to="pagination.to" :total="pagination.total" :per-page="pagination.per_page" :per-page-options="perPageOptions" @change="goToPage" @per-page-change="changePageSize" />
+        <Pagination :page="pagination" @change="goToPage" @per-page-change="changePageSize" />
     </div>
 </template>

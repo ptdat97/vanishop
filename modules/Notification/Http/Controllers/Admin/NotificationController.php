@@ -17,6 +17,7 @@ use Modules\Notification\Contracts\Data\NotificationType;
 use Modules\Notification\Contracts\NotificationCatalog;
 use Modules\Notification\Persistence\Models\NotificationLog;
 use Modules\Notification\Persistence\Models\NotificationTemplate;
+use Modules\Shared\Http\ListPage;
 use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\StoreClock;
 use Modules\Shared\Support\StoreLocale;
@@ -90,10 +91,7 @@ final class NotificationController
     public function logs(Request $request, NotificationCatalog $catalog): Response
     {
         Gate::authorize('notifications.view');
-        $validated = $request->validate([
-            'per_page' => ['sometimes', 'integer', Rule::in([25, 50, 100])],
-        ]);
-        $perPage = (int) ($validated['per_page'] ?? 50);
+        $perPage = ListPage::perPage($request);
         $status = is_string($request->query('status')) ? $request->query('status') : null;
         $q = is_string($request->query('q')) ? trim($request->query('q')) : '';
         $sort = ListSort::fromRequest($request, ['created_at' => 'created_at', 'status' => 'status']);
@@ -104,7 +102,7 @@ final class NotificationController
             'labels' => __('notification::labels'),
             // Tên loại thông báo (NotificationCatalog) thay cho mã thô — 0.3.101.
             'typeLabels' => array_map(fn (NotificationType $type): string => __($type->label), $catalog->types()),
-            'filters' => ['status' => $status, 'q' => $q, 'per_page' => $page->perPage()],
+            'filters' => ['status' => $status, 'q' => $q],
             'sort' => $sort?->toArray(),
             'statuses' => [NotificationLog::QUEUED, NotificationLog::SENT, NotificationLog::FAILED, NotificationLog::SKIPPED],
             'logs' => collect($page->items())->map(fn (NotificationLog $log): array => [
@@ -113,7 +111,7 @@ final class NotificationController
                 'created_at' => StoreClock::format($log->created_at),
                 'sent_at' => StoreClock::format($log->sent_at),
             ])->all(),
-            'pagination' => ['page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'from' => $page->firstItem(), 'to' => $page->lastItem(), 'total' => $page->total(), 'per_page' => $page->perPage()],
+            'pagination' => ListPage::props($page),
         ]);
     }
 

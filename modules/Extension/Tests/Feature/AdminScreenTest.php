@@ -55,7 +55,7 @@ it('phần mở rộng của plugin chưa bật bị ẩn; cột lỗi bị bỏ
         ->where("extensions.values.{$this->product->id}", ['vani.cod:ok' => 'v']));
 
     $this->get('/admin/catalog/products?ext[vani.cod:a]=y&ext[vani.bank-transfer:b]=y')->assertInertia(fn (Assert $page) => $page
-        ->has('products.data', 1)->where('products.data.0.id', $other->id));
+        ->has('products', 1)->where('products.0.id', $other->id));
 });
 
 it('phần danh sách của module Core (0.5.149): luôn có, đứng trước phần của plugin, giữ ô sửa nhanh và liên kết', function () {
@@ -91,7 +91,7 @@ it('phần có permission: không có quyền thì cột, bộ lọc, phần for
         }, permission: 'pricing.manage');
 
     $this->get('/admin/catalog/products?ext[vani.cod:cost]=y')->assertInertia(fn (Assert $page) => $page
-        ->where('extensions.columns', [])->where('extensions.filters', [])->has('products.data', 1));
+        ->where('extensions.columns', [])->where('extensions.filters', [])->has('products', 1));
     $this->get("/admin/catalog/products/{$this->product->id}/edit")->assertInertia(fn (Assert $page) => $page->where('extensionSections', []));
     $this->put("/admin/catalog/products/{$this->product->id}", ($this->payload)([]))->assertSessionHasNoErrors();
     expect($saved)->toBe([]);

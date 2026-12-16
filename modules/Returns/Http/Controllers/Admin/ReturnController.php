@@ -27,14 +27,12 @@ use Modules\Returns\Domain\ReturnStatus;
 use Modules\Returns\Persistence\Models\ReturnLine;
 use Modules\Returns\Persistence\Models\ReturnRequest;
 use Modules\Shared\Domain\BusinessRuleViolation;
+use Modules\Shared\Http\ListPage;
 use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\StoreClock;
 
 final class ReturnController
 {
-    /** Số dòng mỗi trang (mặc định là giá trị đầu) — như danh sách đơn hàng. */
-    private const array PER_PAGE_OPTIONS = [30, 50, 100];
-
     public function __construct(private readonly ReturnReasons $reasons, private readonly AdminQueries $queries) {}
 
     public function home(): RedirectResponse
@@ -51,7 +49,7 @@ final class ReturnController
         $extensionIds = $screen->filterIds('return', $extensionFilters);
         $status = (string) $request->query('status', '');
         $search = strtoupper(trim((string) $request->query('q', '')));
-        $perPage = in_array((int) $request->query('per_page'), self::PER_PAGE_OPTIONS, true) ? (int) $request->query('per_page') : self::PER_PAGE_OPTIONS[0];
+        $perPage = ListPage::perPage($request);
         $sort = ListSort::fromRequest($request, ['number' => 'return_requests.created_at', 'refund_amount' => 'return_requests.refund_amount']);
         $page = $this->queries->returns($status, $search, $search === '' ? null : ($orders->findByNumber($search)->id ?? 0), $extensionIds, $perPage, $sort);
         $numbers = $orders->numbers(collect($page->items())->pluck('order_id')->map(fn (mixed $id): int => (int) $id)->all());
@@ -74,8 +72,7 @@ final class ReturnController
             // Cột/lọc/thao tác hàng loạt/công cụ của plugin (EP v3 X1); thao tác hàng loạt của plugin nối sau của Core.
             'extensions' => $screen->listProps('return', collect($page->items())->pluck('id')->map(fn (mixed $id): int => (int) $id)->all(), $extensionFilters),
             'counts' => $this->queries->countsByStatus(),
-            'pagination' => ['page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'from' => $page->firstItem(), 'to' => $page->lastItem(), 'total' => $page->total(), 'per_page' => $page->perPage()],
-            'perPageOptions' => self::PER_PAGE_OPTIONS,
+            'pagination' => ListPage::props($page),
             'returns' => collect($page->items())->map(fn (ReturnRequest $return): array => [
                 'id' => $return->id, 'number' => $return->number, 'status' => $return->status->value, 'reason_code' => $return->reason_code,
                 'refund_amount' => $return->refund_amount, 'source' => $return->source,

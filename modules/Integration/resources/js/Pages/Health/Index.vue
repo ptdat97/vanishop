@@ -169,7 +169,7 @@ function resume(id: number): void {
     </div>
 
     <div class="mb-8">
-        <DataTable :columns="messageColumns" :rows="messages" :sort="sort" :loading="list.loading.value" @sort="(next) => filter({}, next)" :row-class="() => 'align-top'" :expanded="(message) => opened === message.id" :empty-text="t('integration::admin.health_index.no_messages_match_filter')">
+        <DataTable :columns="messageColumns" :rows="messages" :sort="sort" :list="list" @sort="(next) => filter({}, next)" :row-class="() => 'align-top'" :expanded="(message) => opened === message.id" :empty-text="t('integration::admin.health_index.no_messages_match_filter')">
             <template #cell-id="{ row }">
                 {{ row.id }}
                 <div class="text-slate-400">{{ row.at }}</div>

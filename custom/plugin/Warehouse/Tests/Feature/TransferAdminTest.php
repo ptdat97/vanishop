@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Extension\Application\Plugins\PluginManager;
@@ -66,4 +67,18 @@ it('màn hình chuyển kho cần quyền xem; thao tác cần quyền chuyển 
         'to_location_id' => $this->hcm->id,
         'lines' => [['sku' => $this->s->sku, 'quantity' => 1]],
     ])->assertForbidden();
+});
+
+it('danh sách phiếu chuyển: phân trang server (không còn cắt 100 phiếu), tìm theo mã phiếu hoặc tham chiếu', function () {
+    $now = now();
+    DB::table('plg_warehouse_transfers')->insert(array_map(fn (int $i): array => [
+        'public_id' => sprintf('01TRANSFER%016d', $i), 'from_location_id' => $this->hn->id, 'to_location_id' => $this->hcm->id,
+        'reference' => $i === 7 ? 'PN-2026-007' : null, 'created_at' => $now, 'updated_at' => $now,
+    ], range(1, 105)));
+    ($this->manager)();
+
+    $this->get($this->url)->assertInertia(fn (Assert $page) => $page->has('transfers', 30)->where('pagination.total', 105)->where('pagination.last', 4));
+    $this->get("{$this->url}?page=4")->assertInertia(fn (Assert $page) => $page->has('transfers', 15));
+    $this->get("{$this->url}?q=PN-2026")->assertInertia(fn (Assert $page) => $page->has('transfers', 1)->where('transfers.0.reference', 'PN-2026-007'));
+    $this->get("{$this->url}?q=0000000000000042")->assertInertia(fn (Assert $page) => $page->where('pagination.total', 1));
 });

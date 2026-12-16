@@ -1,5 +1,8 @@
-import { router } from '@inertiajs/vue3';
-import { ref, type Ref } from 'vue';
+import { router, usePage } from '@inertiajs/vue3';
+import { computed, ref, type ComputedRef, type Ref } from 'vue';
+import { hasFilters, NOT_FILTERS } from './listFilters';
+
+export { hasFilters } from './listFilters';
 
 /** Trạng thái sắp xếp của danh sách (DataTable `:sort`, server `ListSort`). */
 export interface ListSortState {
@@ -32,8 +35,17 @@ export function cleanQuery(query: Record<string, QueryValue>): Record<string, Qu
     return result;
 }
 
+export interface ListQueryOptions {
+    /** Khoá query giữ nguyên khi xoá bộ lọc và không tính là bộ lọc (vd. tab trạng thái của màn hình). */
+    keep?: string[];
+}
+
 export interface ListQuery {
     loading: Ref<boolean>;
+    /** Danh sách đang lọc (URL có bộ lọc) — DataTable `:list` dùng để hiện "không có kết quả khớp bộ lọc". */
+    filtered: ComputedRef<boolean>;
+    /** Bỏ mọi bộ lọc, giữ sắp xếp/số dòng/`keep`; tải lại trang để ô lọc về trống. */
+    clear: () => void;
     /** Tải lại danh sách với query mới; đổi bộ lọc/sắp xếp mà không truyền `page` → về trang 1. */
     visit: (query: Record<string, QueryValue>) => void;
     /** Query cho DataTable `@sort`: gộp `sort`/`direction` vào query hiện tại của trang. */
@@ -44,13 +56,30 @@ export interface ListQuery {
  * Điều hướng danh sách Admin (lọc, sắp xếp, phân trang ở server) — giữ trạng thái trang, vị trí cuộn, thay lịch sử:
  *   const list = useListQuery(() => props.baseUrl);
  *   const search = (page = 1) => list.visit({ q: q.value, status: status.value, ...list.sortQuery(props.sort), page });
- *   <DataTable :sort="sort" :loading="list.loading.value" @sort="(next) => list.visit({ …bộ lọc, ...list.sortQuery(next) })" />
+ *   <DataTable :sort="sort" :list="list" @sort="(next) => list.visit({ …bộ lọc, ...list.sortQuery(next) })" />
  */
-export function useListQuery(url: () => string): ListQuery {
+export function useListQuery(url: () => string, options: ListQueryOptions = {}): ListQuery {
     const loading = ref(false);
+    const page = usePage();
+    const search = computed(() => (page.url.includes('?') ? page.url.slice(page.url.indexOf('?')) : ''));
 
     return {
         loading,
+        filtered: computed(() => hasFilters(search.value, options.keep)),
+        clear() {
+            const kept: Record<string, string> = {};
+            for (const [key, value] of new URLSearchParams(search.value.slice(1))) {
+                if ([...NOT_FILTERS, ...(options.keep ?? [])].includes(key) && key !== 'page') {
+                    kept[key] = value;
+                }
+            }
+            router.get(url(), kept, {
+                preserveScroll: true,
+                replace: true,
+                onStart: () => (loading.value = true),
+                onFinish: () => (loading.value = false),
+            });
+        },
         visit(query) {
             router.get(url(), cleanQuery(query) as Record<string, string>, {
                 preserveState: true,

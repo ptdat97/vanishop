@@ -173,15 +173,15 @@ it('phân trang SKU đã lọc và giữ tổng khi trang vượt số trang', f
     $base = P::priceList(['code' => 'base'], []);
     $sale = P::priceList(['code' => 'sale-1111', 'type' => 'sale', 'priority' => 10], [$this->s->id => [250_000]]);
     manySkusInSale($this, 51, $sale->id, $base->id);
-    $path = "{$this->base}/{$sale->id}/prices?q=BULK";
+    $path = "{$this->base}/{$sale->id}/prices?q=BULK&per_page=50";
 
     $this->get($path.'&page=2')->assertInertia(fn (Assert $page) => $page
         ->has('rows', 1)
         ->where('rows.0.amount', 180_000)
-        ->where('pagination', ['page' => 2, 'last_page' => 2, 'from' => 51, 'to' => 51, 'total' => 51, 'per_page' => 50]));
+        ->where('pagination', ['current' => 2, 'last' => 2, 'from' => 51, 'to' => 51, 'total' => 51, 'per_page' => 50, 'per_page_options' => [30, 50, 100]]));
     $this->get($path.'&page=3')->assertInertia(fn (Assert $page) => $page
         ->has('rows', 0)
-        ->where('pagination', ['page' => 3, 'last_page' => 2, 'from' => null, 'to' => null, 'total' => 51, 'per_page' => 50]));
+        ->where('pagination', ['current' => 3, 'last' => 2, 'from' => null, 'to' => null, 'total' => 51, 'per_page' => 50, 'per_page_options' => [30, 50, 100]]));
 });
 
 it('áp giá cả bảng: đổi đủ mọi SKU (trước đây cắt âm thầm về 2.000 SKU đầu)', function () {

@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Modules\Inventory\Http\Controllers\Admin;
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Inventory\Application\ReconciliationQueries;
 use Modules\Inventory\Persistence\Models\InventoryReconciliation;
+use Modules\Shared\Http\ListPage;
 
 /**
  * Màn hình "Đối soát tồn kho" — chỉ đọc, dữ liệu do `vani:inventory:verify`
@@ -16,13 +18,15 @@ use Modules\Inventory\Persistence\Models\InventoryReconciliation;
  */
 final class ReconciliationController
 {
-    public function index(ReconciliationQueries $queries): Response
+    public function index(Request $request, ReconciliationQueries $queries): Response
     {
         Gate::authorize('inventory.view');
+        $page = $queries->page(ListPage::perPage($request));
 
         return Inertia::render('Inventory::Reconciliations/Index', [
             'baseUrl' => route('admin.inventory.reconciliations.index'),
-            'runs' => $queries->recent(),
+            'runs' => $page->items(),
+            'pagination' => ListPage::props($page),
         ]);
     }
 

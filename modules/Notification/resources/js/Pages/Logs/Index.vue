@@ -4,6 +4,7 @@ import { useListQuery, type ListSortState } from '@admin/list';
 import DataTable from '@admin/Components/DataTable.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Pagination from '@admin/Components/Pagination.vue';
+import type { ListPageProps } from '@admin/types';
 import Select from '@admin/Components/Select.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { codeOptions } from '@admin/options';
@@ -15,7 +16,7 @@ const props = defineProps<{
     baseUrl: string;
     labels: { log_status: Record<string, string> };
     typeLabels: Record<string, string>;
-    filters: { status: string | null; q: string; per_page: number };
+    filters: { status: string | null; q: string };
     sort: ListSortState | null;
     statuses: string[];
     logs: Array<{
@@ -30,7 +31,7 @@ const props = defineProps<{
         created_at: string;
         sent_at: string | null;
     }>;
-    pagination: { page: number; last_page: number; from: number | null; to: number | null; total: number; per_page: number };
+    pagination: ListPageProps;
 }>();
 
 const columns = [
@@ -43,7 +44,6 @@ const columns = [
 const tone = (status: string): 'neutral' | 'info' | 'success' | 'warning' | 'danger' =>
     (({ queued: 'info', sent: 'success', failed: 'danger' }) as const)[status as 'queued'] ?? 'neutral';
 const filters = reactive({ q: props.filters.q, status: props.filters.status ?? '' });
-const perPageOptions = [25, 50, 100];
 const list = useListQuery(() => props.baseUrl);
 const hasActiveFilters = computed(() => Boolean(filters.q || filters.status));
 
@@ -77,7 +77,7 @@ function changePageSize(pageSize: number): void {
         <span v-if="hasActiveFilters" class="text-xs text-indigo-700" aria-live="polite">{{ t('notification::admin.logs_index.filtering') }}</span>
     </form>
 
-    <DataTable :columns="columns" :rows="logs" :sort="sort" :loading="list.loading.value" @sort="(next) => search(1, pagination.per_page, next)" :row-class="() => 'align-top'" :empty-text="t('notification::admin.logs_index.no_messages_yet')">
+    <DataTable :columns="columns" :rows="logs" :sort="sort" :list="list" @sort="(next) => search(1, pagination.per_page, next)" :row-class="() => 'align-top'" :empty-text="t('notification::admin.logs_index.no_messages_yet')">
         <template #cell-created_at="{ row }">
             {{ row.created_at }}
             <div v-if="row.sent_at" class="text-slate-400">{{ t('notification::admin.logs_index.sent_sent', { sent_at: row.sent_at }) }}</div>
@@ -92,5 +92,5 @@ function changePageSize(pageSize: number): void {
         </template>
     </DataTable>
 
-    <Pagination :current="pagination.page" :last="pagination.last_page" :from="pagination.from" :to="pagination.to" :total="pagination.total" :per-page="pagination.per_page" :per-page-options="perPageOptions" @change="search($event)" @per-page-change="changePageSize" />
+    <Pagination :page="pagination" @change="search($event)" @per-page-change="changePageSize" />
 </template>

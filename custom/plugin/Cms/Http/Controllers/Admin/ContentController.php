@@ -20,6 +20,7 @@ use Modules\Catalog\Contracts\CatalogReader;
 use Modules\Catalog\Contracts\Data\ProductFilters;
 use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Shared\Contracts\RichText;
+use Modules\Shared\Http\ListPage;
 use Modules\Shared\Support\StoreClock;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\Cms\Infrastructure\CmsMedia;
@@ -46,10 +47,7 @@ final class ContentController
     public function index(Request $request, string $kind): Response
     {
         Gate::authorize('cms.view');
-        $validated = $request->validate([
-            'per_page' => ['sometimes', 'integer', Rule::in([20, 50, 100])],
-        ]);
-        $perPage = (int) ($validated['per_page'] ?? 20);
+        $perPage = ListPage::perPage($request);
         $search = trim((string) $request->query('q', ''));
         $items = $this->model($kind)->newQuery()
             ->when($search !== '', fn (Builder $query) => $query->where('title', 'like', '%'.$search.'%'))
@@ -64,7 +62,8 @@ final class ContentController
                 'published_at' => StoreClock::format($item->published_at),
                 'updated_at' => StoreClock::format($item->updated_at),
                 'url' => $item->isPublic() ? $this->publicUrl($kind, $item->slug) : null,
-            ]),
+            ])->items(),
+            'pagination' => ListPage::props($items),
             'can' => ['manage' => Gate::allows('cms.manage')],
             'urls' => $this->urls($kind),
         ]);

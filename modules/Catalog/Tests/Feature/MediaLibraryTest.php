@@ -308,9 +308,9 @@ it('lưu và sửa ảnh chung theo thứ tự, dùng lại khi SKU chưa có �
     $url = "/admin/catalog/products/{$product->id}";
 
     $this->get("{$url}/edit")->assertInertia(fn (Assert $page) => $page->where('product.common_media_ids', [$second, $first]));
-    $this->get('/admin/catalog/products?q=ANH-CHUNG&missing=image')->assertInertia(fn (Assert $page) => $page->where('products.total', 0));
+    $this->get('/admin/catalog/products?q=ANH-CHUNG&missing=image')->assertInertia(fn (Assert $page) => $page->where('pagination.total', 0));
     $cover = Media::query()->findOrFail($second)->url(160);
-    $this->get('/admin/catalog/products?q=ANH-CHUNG')->assertInertia(fn (Assert $page) => $page->where('products.data.0.image_url', $cover));
+    $this->get('/admin/catalog/products?q=ANH-CHUNG')->assertInertia(fn (Assert $page) => $page->where('products.0.image_url', $cover));
 
     [$withImage, $withoutImage] = PricingTestHelpers::variants($product, ['S', 'M']);
     $this->post("{$url}/variants/{$withImage->id}/images/library", ['media_ids' => [$skuImage]])->assertSessionHasNoErrors();

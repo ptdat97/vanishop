@@ -5,6 +5,7 @@ import DataTable from '@admin/Components/DataTable.vue';
 import DateInput from '@admin/Components/DateInput.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Pagination from '@admin/Components/Pagination.vue';
+import type { ListPageProps } from '@admin/types';
 import Select from '@admin/Components/Select.vue';
 import { inputClass, panelClass, primaryButton, secondaryButton } from '@admin/styles';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
@@ -32,21 +33,14 @@ interface Entry {
     order: string | null;
     reason: string | null;
 }
-interface Paginated<T> {
-    data: T[];
-    current_page: number;
-    last_page: number;
-    from: number | null;
-    to: number | null;
-    total: number;
-}
 
 /** Admin → Marketing → Tích điểm (vani.loyalty): bảng hạng thành viên + sổ điểm toàn cửa hàng. */
 const props = defineProps<{
     tiers: Tier[];
     lock_version: number;
     groups: Array<{ value: number; label: string }>;
-    entries: Paginated<Entry>;
+    entries: Entry[];
+    pagination: ListPageProps;
     filters: { phone: string; type: string; from: string; to: string };
     types: Array<{ value: string; label: string }>;
     urls: { index: string; tiers: string; settings: string };
@@ -80,8 +74,8 @@ const tierErrors = computed(() => Object.entries(form.errors).filter(([key]) => 
 function save(): void {
     form.put(props.urls.tiers, { preserveScroll: true });
 }
-function search(page = 1): void {
-    router.get(props.urls.index, { phone: filters.phone || undefined, type: filters.type || undefined, from: filters.from || undefined, to: filters.to || undefined, page: page > 1 ? page : undefined }, { preserveState: true, preserveScroll: true, only: ['entries', 'filters'] });
+function search(page = 1, perPage = props.pagination.per_page): void {
+    router.get(props.urls.index, { phone: filters.phone || undefined, type: filters.type || undefined, from: filters.from || undefined, to: filters.to || undefined, page: page > 1 ? page : undefined, per_page: perPage === props.pagination.per_page_options[0] ? undefined : perPage }, { preserveState: true, preserveScroll: true, only: ['entries', 'pagination', 'filters'] });
 }
 </script>
 
@@ -133,7 +127,7 @@ function search(page = 1): void {
                 </label>
                 <button type="submit" :class="secondaryButton">{{ t('vani-loyalty::admin.page.filter') }}</button>
             </form>
-            <DataTable :columns="columns" :rows="entries.data" :row-label="(row) => `${row.customer} ${row.type_label}`" :empty-text="t('vani-loyalty::admin.page.empty')">
+            <DataTable :columns="columns" :rows="entries" :row-label="(row) => `${row.customer} ${row.type_label}`" :empty-text="t('vani-loyalty::admin.page.empty')">
                 <template #cell-customer="{ row }">
                     <Link v-if="row.customer_url" :href="row.customer_url" class="hover:underline">{{ row.customer }}</Link>
                     <span v-else>{{ row.customer }}</span>
@@ -144,7 +138,7 @@ function search(page = 1): void {
                 <template #cell-order="{ row }">{{ row.order ?? '' }}</template>
                 <template #cell-reason="{ row }">{{ row.reason ?? '' }}</template>
             </DataTable>
-            <Pagination :current="entries.current_page" :last="entries.last_page" :from="entries.from" :to="entries.to" :total="entries.total" @change="search" />
+            <Pagination :page="pagination" @change="search" @per-page-change="(size) => search(1, size)" />
         </section>
     </div>
 </template>

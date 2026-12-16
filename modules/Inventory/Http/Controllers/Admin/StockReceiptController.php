@@ -19,6 +19,7 @@ use Modules\Inventory\Application\SkuQuantityRows;
 use Modules\Inventory\Application\StockReceiptService;
 use Modules\Inventory\Persistence\Models\Location;
 use Modules\Inventory\Persistence\Models\StockReceipt;
+use Modules\Shared\Http\ListPage;
 use Modules\Shared\Support\SpreadsheetRows;
 use Modules\Shared\Support\StoreClock;
 use RuntimeException;
@@ -34,19 +35,17 @@ final class StockReceiptController
     {
         Gate::authorize('inventory.view');
         $data = $request->validate(['q' => ['nullable', 'string', 'max:100'], 'status' => ['nullable', Rule::in([StockReceipt::DRAFT, StockReceipt::RECEIVED, StockReceipt::CANCELLED])]]);
-        $page = $this->queries->receipts(trim((string) ($data['q'] ?? '')), $data['status'] ?? null, 30);
+        $page = $this->queries->receipts(trim((string) ($data['q'] ?? '')), $data['status'] ?? null, ListPage::perPage($request));
 
         return Inertia::render('Inventory::Receipts/Index', [
             'filters' => ['q' => $data['q'] ?? '', 'status' => $data['status'] ?? null],
             'statusLabels' => __('inventory::labels.receipt_status'),
-            'receipts' => [
-                'data' => $page->getCollection()->map(fn (StockReceipt $receipt): array => [
-                    'id' => $receipt->id, 'number' => $receipt->number, 'location' => $receipt->location?->name, 'supplier' => $receipt->supplier,
-                    'lines' => (int) $receipt->getAttribute('lines_count'), 'units' => (int) $receipt->getAttribute('lines_sum_quantity'), 'status' => $receipt->status,
-                    'created_at' => StoreClock::format($receipt->created_at), 'received_at' => StoreClock::format($receipt->received_at),
-                ])->all(),
-                'current' => $page->currentPage(), 'last' => $page->lastPage(), 'from' => $page->firstItem(), 'to' => $page->lastItem(), 'total' => $page->total(), 'per_page' => $page->perPage(),
-            ],
+            'pagination' => ListPage::props($page),
+            'receipts' => $page->getCollection()->map(fn (StockReceipt $receipt): array => [
+                'id' => $receipt->id, 'number' => $receipt->number, 'location' => $receipt->location?->name, 'supplier' => $receipt->supplier,
+                'lines' => (int) $receipt->getAttribute('lines_count'), 'units' => (int) $receipt->getAttribute('lines_sum_quantity'), 'status' => $receipt->status,
+                'created_at' => StoreClock::format($receipt->created_at), 'received_at' => StoreClock::format($receipt->received_at),
+            ])->all(),
             'canManage' => Gate::allows('inventory.adjust'),
             'urls' => ['base' => route('admin.inventory.receipts.index'), 'create' => route('admin.inventory.receipts.create')],
         ]);

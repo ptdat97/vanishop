@@ -18,6 +18,7 @@ use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Promotion\Contracts\ManagedPromotions;
 use Modules\Shared\Contracts\RichText;
+use Modules\Shared\Http\ListPage;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\StoreClock;
 use Modules\Shared\Support\StoreLocale;
@@ -39,15 +40,22 @@ final class BundleController
         private readonly VariantDirectory $variants,
     ) {}
 
-    public function index(ManagedPromotions $promotions): Response
+    public function index(Request $request, ManagedPromotions $promotions): Response
     {
         Gate::authorize('bundles.view');
         $now = now()->getTimestamp();
         $promotionIds = Gate::allows('promotion.view') ? $promotions->ids(BundlesServiceProvider::ID) : [];
         $locale = StoreLocale::default();
+        $search = trim((string) $request->query('q', ''));
+        $like = '%'.addcslashes($search, '%_\\').'%';
+        $page = Bundle::query()->withCount('items')
+            ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner->where('slug', 'like', $like)->orWhere('translations', 'like', $like)))
+            ->orderBy('position')->orderByDesc('id')->paginate(ListPage::perPage($request))->withQueryString();
 
         return Inertia::render('Bundles::Index', [
-            'bundles' => Bundle::query()->withCount('items')->orderBy('position')->orderByDesc('id')->get()->map(fn (Bundle $bundle): array => [
+            'filters' => ['q' => $search],
+            'pagination' => ListPage::props($page),
+            'bundles' => $page->getCollection()->map(fn (Bundle $bundle): array => [
                 'id' => $bundle->id,
                 'name' => $bundle->text('name', $locale),
                 'slug' => $bundle->slug,

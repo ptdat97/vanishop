@@ -2,13 +2,16 @@
 import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
+import Pagination from '@admin/Components/Pagination.vue';
 import Select from '@admin/Components/Select.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { confirmAction } from '@admin/confirm';
+import { useListQuery } from '@admin/list';
 import { recordOptions } from '@admin/options';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
+import type { ListPageProps } from '@admin/types';
 import { Head, router, useForm, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import type { WarehouseLabels } from '../../labels';
 
 type TransferLine = { variant_id: number; quantity: number; received_quantity: number | null };
@@ -30,9 +33,15 @@ const props = defineProps<{
     baseUrl: string;
     labels: WarehouseLabels;
     locations: Array<{ id: number; code: string; name: string; external: boolean }>;
+    filters: { q: string };
     transfers: Transfer[];
+    pagination: ListPageProps;
     canManage: boolean;
 }>();
+
+const q = ref(props.filters.q);
+const list = useListQuery(() => props.baseUrl);
+const search = (page = 1, perPage = props.pagination.per_page): void => list.visit({ q: q.value.trim(), page, per_page: perPage });
 
 const errors = computed(() => usePage().props.errors as Record<string, string>);
 const internal = computed(() => props.locations.filter((location) => !location.external));
@@ -117,7 +126,10 @@ async function cancel(id: number): Promise<void> {
         </div>
     </form>
 
-    <DataTable :columns="columns" :rows="transfers" :row-class="() => 'align-top'" :row-label="(transfer) => transfer.public_id" :empty-text="t('vani-warehouse::admin.transfers_index.no_stock_transfers_yet')">
+    <form class="mb-4 max-w-sm" role="search" @submit.prevent="search()">
+        <input v-model="q" type="search" :class="inputClass" :placeholder="t('vani-warehouse::admin.transfers_index.search')" :aria-label="t('vani-warehouse::admin.transfers_index.search')" />
+    </form>
+    <DataTable :columns="columns" :rows="transfers" :list="list" :row-class="() => 'align-top'" :row-label="(transfer) => transfer.public_id" :empty-text="t('vani-warehouse::admin.transfers_index.no_stock_transfers_yet')">
         <template #cell-public_id="{ row }">
             <div class="font-mono text-xs">{{ row.public_id }}</div>
             <div class="text-xs text-slate-400">{{ row.at }}</div>
@@ -136,4 +148,5 @@ async function cancel(id: number): Promise<void> {
             </template>
         </template>
     </DataTable>
+    <Pagination :page="pagination" @change="search" @per-page-change="(size) => search(1, size)" />
 </template>

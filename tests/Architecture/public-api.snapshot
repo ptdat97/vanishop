@@ -1901,6 +1901,27 @@ class Modules\Shared\Events\SettingChanged
   static dispatchIf($boolean, ...$arguments)
   static dispatchUnless($boolean, ...$arguments)
   static broadcast(...$arguments)
+class Modules\Shared\Http\ListPage
+  const PER_PAGE_OPTIONS = array (
+  0 => 30,
+  1 => 50,
+  2 => 100,
+)
+  static perPage(Illuminate\Http\Request $request, array $options = array (
+  0 => 30,
+  1 => 50,
+  2 => 100,
+)): int
+  static props(Illuminate\Contracts\Pagination\LengthAwarePaginator $page, array $options = array (
+  0 => 30,
+  1 => 50,
+  2 => 100,
+)): array
+  static counted(int $current, int $perPage, int $total, array $options = array (
+  0 => 30,
+  1 => 50,
+  2 => 100,
+)): array
 class Modules\Shared\Support\LocalizedUrls
   static route(string $name, mixed $parameters = array (
 ), ?string $locale = NULL, bool $absolute = true): string

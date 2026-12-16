@@ -23,6 +23,7 @@ use Modules\Fulfillment\Persistence\Models\Shipment;
 use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Shared\Domain\BusinessRuleViolation;
+use Modules\Shared\Http\ListPage;
 use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\SimpleXlsx;
 use Modules\Shared\Support\SpreadsheetRows;
@@ -32,9 +33,6 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 final class ShipmentController
 {
     public function __construct(private readonly AdminQueries $queries) {}
-
-    /** Số dòng mỗi trang (mặc định là giá trị đầu) — như danh sách đơn hàng. */
-    private const array PER_PAGE_OPTIONS = [30, 50, 100];
 
     /**
      * Trạng thái nhân viên ghi tay: đã bàn giao, giao không thành công, đã giao, đang hoàn, đã hoàn về. "Đang vận
@@ -58,7 +56,7 @@ final class ShipmentController
         $number = strtoupper(trim((string) $request->query('order', '')));
         $order = $number === '' ? null : $orders->findByNumber($number);
 
-        $perPage = in_array((int) $request->query('per_page'), self::PER_PAGE_OPTIONS, true) ? (int) $request->query('per_page') : self::PER_PAGE_OPTIONS[0];
+        $perPage = ListPage::perPage($request);
         $sort = ListSort::fromRequest($request, ['cod_amount' => 'shipments.cod_amount', 'created_at' => 'shipments.created_at']);
         $page = $this->queries->shipments($status, $number === '' ? null : ($order->id ?? 0), $extensionIds, $perPage, $sort);
         $shipments = collect($page->items());
@@ -95,8 +93,7 @@ final class ShipmentController
                 'bulk_next' => array_values(array_map(fn (ShipmentStatus $to): string => $to->value, array_filter(BulkShipmentStatus::STATUSES, fn (ShipmentStatus $to): bool => $shipment->status->rank() >= 1 && $shipment->status->canMoveTo($to)))),
                 'can_cancel' => $shipment->status->canMoveTo(ShipmentStatus::Cancelled),
             ])->all(),
-            'pagination' => ['page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'from' => $page->firstItem(), 'to' => $page->lastItem(), 'total' => $page->total(), 'per_page' => $page->perPage()],
-            'perPageOptions' => self::PER_PAGE_OPTIONS,
+            'pagination' => ListPage::props($page),
             'canManage' => Gate::allows('fulfillment.manage'),
             'codStatementUrl' => Gate::allows('payments.confirm') ? route('admin.fulfillment.cod-statements.preview') : null,
             // Cột/lọc/thao tác hàng loạt/công cụ tải file của plugin (EP v3 X1).

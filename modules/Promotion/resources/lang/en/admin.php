@@ -111,7 +111,6 @@ return [
         'exclusive' => 'exclusive',
         'higher_priority_evaluated_first_exclusive' => 'Higher priority is evaluated first. Exclusive promotions apply only when no other promotion applies; the total discount per line never goes below the floor price.',
         'name_or_voucher_code' => 'Name or voucher code',
-        'no_matching_promotions' => 'No matching promotions.',
         'search' => 'Search',
         'search_promotions' => 'Search promotions',
         'no_promotions_yet' => 'No promotions yet.',

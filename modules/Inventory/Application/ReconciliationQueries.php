@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Inventory\Application;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Inventory\Persistence\Models\InventoryReconciliation;
 use Modules\Inventory\Persistence\Models\InventoryReconciliationLine;
@@ -18,13 +19,12 @@ final class ReconciliationQueries
     public function __construct(private readonly VariantDirectory $variants) {}
 
     /**
-     * @return list<array<string, mixed>>
+     * @return LengthAwarePaginator<int, array<string, mixed>>
      */
-    public function recent(int $limit = 100): array
+    public function page(int $perPage): LengthAwarePaginator
     {
-        return InventoryReconciliation::query()->orderByDesc('id')->limit($limit)->get()
-            ->map(fn (InventoryReconciliation $run): array => $this->run($run))
-            ->all();
+        return InventoryReconciliation::query()->orderByDesc('id')->paginate($perPage)->withQueryString()
+            ->through(fn (InventoryReconciliation $run): array => $this->run($run));
     }
 
     /**

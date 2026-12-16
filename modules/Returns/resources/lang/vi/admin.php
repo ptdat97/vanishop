@@ -60,7 +60,6 @@ return [
         'all' => 'Tất cả',
         'count_selected' => 'Đã chọn :count',
         'created_staff' => 'nhân viên tạo',
-        'no_matching_requests' => 'Không có yêu cầu khớp.',
         'no_requests_yet' => 'Chưa có yêu cầu nào.',
         'order' => 'Đơn',
         'reason' => 'Lý do',

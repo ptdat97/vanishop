@@ -5,7 +5,7 @@ import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { t } from '@admin/i18n';
 import { useListQuery, type ListSortState } from '@admin/list';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
-import type { ExtensionList } from '@admin/types';
+import type { ExtensionList, ListPageProps } from '@admin/types';
 
 import DataTable from '@admin/Components/DataTable.vue';
 import DateInput from '@admin/Components/DateInput.vue';
@@ -102,15 +102,6 @@ type BulkStatusOption = {
     }>;
 };
 
-type PaginationData = {
-    current: number;
-    last: number;
-    from: number | null;
-    to: number | null;
-    total: number;
-    per_page: number;
-};
-
 type SelectOption = {
     value: string;
     label: string;
@@ -153,7 +144,7 @@ const props = defineProps<{
     };
 
     orders: Order[];
-    pagination: PaginationData;
+    pagination: ListPageProps;
     extensions: ExtensionList;
     tools: ImportTool[];
 }>();
@@ -915,7 +906,7 @@ function submitBulkStatus(): void {
 
     <!-- Orders table -->
     <DataTable v-model:selected="selected" :columns="columns" :rows="displayOrders" :extensions="extensions"
-        :sort="sort" :loading="list.loading.value" :row-label="(order) => order.number" :row-url="orderUrl"
+        :sort="sort" :list="list" :row-label="(order) => order.number" :row-url="orderUrl"
         :empty-text="t('ordering::admin.orders_index.no_orders')
             " @sort="
             (next) =>
@@ -1018,7 +1009,5 @@ function submitBulkStatus(): void {
     </DataTable>
 
     <!-- Pagination -->
-    <Pagination :current="pagination.current" :last="pagination.last" :from="pagination.from" :to="pagination.to"
-        :total="pagination.total" :per-page="pagination.per_page" :per-page-options="[30, 50, 100]" @change="search"
-        @per-page-change="changePageSize" />
+    <Pagination :page="pagination" @change="search" @per-page-change="changePageSize" />
 </template>

@@ -6,6 +6,7 @@ return [
     'index' => [
         'title' => 'Coupon codes',
         'subtitle' => 'Codes entered in cart/checkout. Each code creates a promotion under Promotions (read-only there).',
+        'search' => 'Search by code or name…',
         'add' => 'Add coupon',
         'coupon' => 'Coupon',
         'offer' => 'Offer',

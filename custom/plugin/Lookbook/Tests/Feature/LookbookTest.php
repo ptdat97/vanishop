@@ -89,8 +89,8 @@ it('Admin: tạo lookbook (slug tự sinh từ tên, trùng thì báo lỗi), da
 
     $this->post($this->admin, ['translations' => ['vi' => ['name' => 'Hè rực rỡ']]])->assertSessionHasErrors('slug');
     $this->get("{$this->admin}?per_page=50")->assertOk()->assertInertia(fn (Assert $page) => $page->component('Lookbook::Index')
-        ->where('lookbooks.data.0.images_count', 1)->where('lookbooks.per_page', 50));
-    $this->get("{$this->admin}?per_page=101")->assertSessionHasErrors('per_page');
+        ->where('lookbooks.0.images_count', 1)->where('pagination.per_page', 50));
+    $this->get("{$this->admin}?per_page=101")->assertOk()->assertInertia(fn (Assert $page) => $page->where('pagination.per_page', 30));
     $this->get("{$this->admin}/{$lookbook->id}")->assertOk()->assertInertia(fn (Assert $page) => $page->component('Lookbook::Form')->where('lookbook.images.0.media_id', $media->id)->where('lookbook.lock_version', 0));
 
     // Sửa theo phiên bản đã mở; người thứ hai còn giữ phiên bản cũ → báo xung đột, không ghi đè.

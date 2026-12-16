@@ -1,7 +1,7 @@
 <script setup lang="ts" generic="Row extends object, SelectionKey extends string | number = number">
 import { panelClass } from '@admin/styles';
 import { t } from '@admin/i18n';
-import { nextSort, type ListSortState } from '@admin/list';
+import { nextSort, type ListQuery, type ListSortState } from '@admin/list';
 import type { ExtensionList } from '@admin/types';
 import { router } from '@inertiajs/vue3';
 import { computed, watch } from 'vue';
@@ -23,7 +23,8 @@ export interface DataTableColumn {
  * đang hiển thị (đổi trang/lọc → bỏ dòng không còn thấy). Khoá dòng mặc định là `row.id`; bảng không có id truyền `rowKey`.
  * Sắp xếp: cột `sortable` + `:sort` (trạng thái hiện tại) + `@sort` (trạng thái mới; `null` = thứ tự mặc định) —
  * thường qua `useListQuery` (@admin/list). `loading` làm mờ bảng khi đang tải. Trạng thái trống: slot `empty` (mặc định
- * `emptyText`).
+ * `emptyText`). `list` (kết quả `useListQuery`): làm mờ khi đang tải và, khi đang lọc mà không có dòng, hiện "không có kết quả
+ * khớp bộ lọc" kèm nút Xoá bộ lọc thay cho `emptyText`.
  * Mở dòng: dòng có một trang đích chính → `rowUrl` (cả dòng bấm được; Ctrl/⌘/Shift + bấm hoặc nút giữa chuột mở tab mới;
  * `null` = dòng không bấm được). Thao tác tại chỗ không đổi trang (mở hộp sửa, chọn dòng) → `rowClick`. Liên kết tới trang
  * khác trang đích chính, hoặc dòng không có trang đích rõ ràng → thẻ `Link`/`a` trong ô; bấm vào đó không kích hoạt dòng.
@@ -53,6 +54,7 @@ const props = withDefaults(
         selectable?: boolean;
         sort?: ListSortState | null;
         loading?: boolean;
+        list?: Pick<ListQuery, 'loading' | 'filtered' | 'clear'>;
     }>(),
     {
         extensions: undefined,
@@ -67,11 +69,14 @@ const props = withDefaults(
         selectable: false,
         sort: null,
         loading: false,
+        list: undefined,
     },
 );
 const selected = defineModel<SelectionKey[]>('selected', { default: () => [] });
 const emit = defineEmits<{ sort: [sort: ListSortState | null] }>();
 
+const busy = computed(() => props.loading || (props.list?.loading.value ?? false));
+const filteredEmpty = computed(() => props.rows.length === 0 && (props.list?.filtered.value ?? false));
 const extensionColumns = computed(() => props.extensions?.columns ?? []);
 const canSelect = computed(() => props.selectable || (props.extensions?.actions.length ?? 0) > 0);
 const span = computed(() => props.columns.length + extensionColumns.value.length + (canSelect.value ? 1 : 0));
@@ -181,8 +186,8 @@ function handleRowMouseDown(event: MouseEvent, row: Row): void {
         role="region"
         :aria-label="t('shared::admin.data_table.data_table_scroll_horizontally_see')"
         tabindex="0"
-        :aria-busy="loading || undefined"
-        :class="[bare ? '' : panelClass, loading ? 'pointer-events-none opacity-60' : '']"
+        :aria-busy="busy || undefined"
+        :class="[bare ? '' : panelClass, busy ? 'pointer-events-none opacity-60' : '']"
     >
         <table class="w-full max-sm:min-w-max text-sm">
             <thead class="border-b border-slate-200 bg-slate-50 text-left text-[11px] tracking-[0.08em] text-slate-500 uppercase">
@@ -246,7 +251,13 @@ function handleRowMouseDown(event: MouseEvent, row: Row): void {
                 </tr>
                 </template>
                 <tr v-if="!rows.length">
-                    <td :colspan="span" class="px-4 py-6 text-center text-slate-500"><slot name="empty">{{ emptyText }}</slot></td>
+                    <td :colspan="span" class="px-4 py-6 text-center text-slate-500">
+                        <p v-if="filteredEmpty" data-filtered-empty>
+                            {{ t('shared::admin.data_table.no_filtered_results') }}
+                            <button type="button" class="ml-1 font-medium text-slate-900 underline underline-offset-2 hover:text-slate-700" data-clear-filters @click="list?.clear()">{{ t('shared::admin.data_table.clear_filters') }}</button>
+                        </p>
+                        <slot v-else name="empty">{{ emptyText }}</slot>
+                    </td>
                 </tr>
             </tbody>
             <tfoot v-if="$slots.footer" class="border-t border-slate-200 bg-slate-50">

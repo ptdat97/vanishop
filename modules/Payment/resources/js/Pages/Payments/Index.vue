@@ -14,7 +14,7 @@ import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { confirmAction } from '@admin/confirm';
 import { useMoney } from '@admin/money';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
-import type { ExtensionList } from '@admin/types';
+import type { ExtensionList, ListPageProps } from '@admin/types';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed, reactive, ref, watch } from 'vue';
 
@@ -41,9 +41,8 @@ type Props = {
     }>;
     refunds: Array<{ id: number; payment_id: number; amount: number; reason: string; paying_out: boolean; created_at: string | null; order_number: string | null; order_url: string | null }>;
     can: { confirm: boolean; refund: boolean };
-    pagination: { page: number; last_page: number; from: number | null; to: number | null; total: number; per_page: number };
+    pagination: ListPageProps;
     sort: ListSortState | null;
-    perPageOptions: number[];
     /** Cột/lọc/thao tác hàng loạt/công cụ của plugin (EP v3 X1). */
     extensions: ExtensionList;
     /** Kênh chuyển trả của plugin (EP v3 X5). */
@@ -240,7 +239,7 @@ async function completeRefund(id: number): Promise<void> {
         <span class="text-slate-500">{{ t('payment::admin.payments_index.count_selected', { count: selected.length }) }}</span>
         <ExtensionActions :actions="extensions.actions" :ids="selected" :selection-description="t('payment::admin.payments_index.payments')" />
     </div>
-    <DataTable v-model:selected="selected" :sort="sort" :loading="list.loading.value" @sort="(next) => filter(props.status ?? '', 1, pagination.per_page, next)" :extensions="extensions" :row-label="(row) => row.order_number ?? String(row.id)" :columns="columns" :rows="payments" :empty-text="search ? t('payment::admin.payments_index.no_payments_order') : t('payment::admin.payments_index.no_payments_yet')">
+    <DataTable v-model:selected="selected" :sort="sort" :list="list" @sort="(next) => filter(props.status ?? '', 1, pagination.per_page, next)" :extensions="extensions" :row-label="(row) => row.order_number ?? String(row.id)" :columns="columns" :rows="payments" :empty-text="t('payment::admin.payments_index.no_payments_yet')">
         <template #cell-order_number="{ row }">
             <Link :href="row.order_url" class="text-indigo-600 hover:underline">{{ row.order_number ?? '—' }}</Link>
         </template>
@@ -262,7 +261,7 @@ async function completeRefund(id: number): Promise<void> {
             <span v-else-if="hint(row)" class="text-xs text-slate-400">{{ hint(row) }}</span>
         </template>
     </DataTable>
-    <Pagination :current="pagination.page" :last="pagination.last_page" :from="pagination.from" :to="pagination.to" :total="pagination.total" :per-page="pagination.per_page" :per-page-options="perPageOptions" @change="goToPage" @per-page-change="changePageSize" />
+    <Pagination :page="pagination" @change="goToPage" @per-page-change="changePageSize" />
 
     <Offcanvas v-model:open="refundOpen" :title="t('payment::admin.payments_index.refund')" :subtitle="refunding ? t('payment::admin.payments_index.most_refunding', { refunding: money(refunding.max) }) : undefined" :dirty="refundForm.isDirty && !refundForm.processing">
         <template #default>

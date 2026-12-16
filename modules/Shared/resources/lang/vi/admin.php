@@ -23,6 +23,8 @@ return [
         'pending_queues_have_work' => ':pending hàng đợi đang có việc',
     ],
     'data_table' => [
+        'no_filtered_results' => 'Không có kết quả khớp bộ lọc.',
+        'clear_filters' => 'Xoá bộ lọc',
         'count_selected' => 'Đã chọn :count',
         'data_table_scroll_horizontally_see' => 'Bảng dữ liệu; cuộn ngang để xem thêm cột',
         'deselect' => 'Bỏ chọn',

@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { t } from '@admin/i18n';
+import { useListQuery } from '@admin/list';
 import DataTable from '@admin/Components/DataTable.vue';
 import MoneyText from '@admin/Components/MoneyText.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
+import Pagination from '@admin/Components/Pagination.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
-import { primaryButton } from '@admin/styles';
-import { Head, Link } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { inputClass, primaryButton } from '@admin/styles';
+import type { ListPageProps } from '@admin/types';
+import { Head, Link, usePage } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
 
 type State = 'running' | 'scheduled' | 'ended' | 'off';
 
@@ -27,11 +30,18 @@ interface Row {
 }
 
 /** Admin → Marketing → Mã giảm giá (vani.coupon-code): mỗi mã là một khuyến mãi cần nhập mã, tự đồng bộ ở Khuyến mãi. */
-defineProps<{
+const props = defineProps<{
+    filters: { q: string };
+    pagination: ListPageProps;
     coupons: Row[];
     couponUrls: { create: string };
     can: { manage: boolean };
 }>();
+
+const q = ref(props.filters.q);
+const page = usePage();
+const list = useListQuery(() => page.url.split('?')[0]);
+const search = (target = 1, perPage = props.pagination.per_page): void => list.visit({ q: q.value.trim(), page: target, per_page: perPage });
 
 const tones: Record<State, 'success' | 'info' | 'neutral'> = { running: 'success', scheduled: 'info', ended: 'neutral', off: 'neutral' };
 const columns = computed(() => [
@@ -49,7 +59,10 @@ const columns = computed(() => [
         <PageHeader :title="t('vani-coupon-code::admin.index.title')" :subtitle="t('vani-coupon-code::admin.index.subtitle')">
             <Link v-if="can.manage" :href="couponUrls.create" :class="primaryButton">{{ t('vani-coupon-code::admin.index.add') }}</Link>
         </PageHeader>
-        <DataTable :columns="columns" :rows="coupons" :row-label="(row) => row.name" :row-url="(row) => row.edit_url" :empty-text="t('vani-coupon-code::admin.index.empty')">
+        <form class="mb-4 max-w-sm" role="search" @submit.prevent="search()">
+            <input v-model="q" type="search" :class="inputClass" :placeholder="t('vani-coupon-code::admin.index.search')" :aria-label="t('vani-coupon-code::admin.index.search')" />
+        </form>
+        <DataTable :columns="columns" :rows="coupons" :list="list" :row-label="(row) => row.name" :row-url="(row) => row.edit_url" :empty-text="t('vani-coupon-code::admin.index.empty')">
             <template #cell-name="{ row }">
                 <span class="font-medium">{{ row.name }}</span>
                 <div class="font-mono text-xs text-slate-500">{{ row.code ?? t('vani-coupon-code::admin.index.template') }}</div>
@@ -71,5 +84,6 @@ const columns = computed(() => [
                 <span v-if="row.public" class="ms-2 text-xs text-slate-500">{{ t('vani-coupon-code::admin.index.public') }}</span>
             </template>
         </DataTable>
+        <Pagination :page="pagination" @change="search" @per-page-change="(size) => search(1, size)" />
     </div>
 </template>

@@ -24,6 +24,17 @@ export interface StoreLocaleOption {
     label: string;
 }
 
+/** Phân trang danh sách Admin (`Modules\\Shared\\Http\\ListPage::props()`). */
+export interface ListPageProps {
+    current: number;
+    last: number;
+    from: number | null;
+    to: number | null;
+    total: number;
+    per_page: number;
+    per_page_options: number[];
+}
+
 /** Quy tắc định dạng tiền của cửa hàng (`MoneyFormatter::rules()`). */
 export interface MoneyRules {
     currency: string;

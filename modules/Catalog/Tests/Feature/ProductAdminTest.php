@@ -133,9 +133,9 @@ it('danh sách sản phẩm tìm được theo tên không dấu', function () {
     T::product($this->other->id, ['name' => 'Áo thun brand khác']);
 
     $this->get("{$this->base}?q=dam")->assertInertia(fn (Assert $page) => $page
-        ->component('Catalog::Products/Index')->where('products.total', 1)->where('products.data.0.name', 'Đầm lụa đen')->where('products.per_page', 30));
-    $this->get("{$this->base}?per_page=50")->assertInertia(fn (Assert $page) => $page->where('products.per_page', 50));
-    $this->get("{$this->base}?per_page=101")->assertSessionHasErrors('per_page');
+        ->component('Catalog::Products/Index')->where('pagination.total', 1)->where('products.0.name', 'Đầm lụa đen')->where('pagination.per_page', 30));
+    $this->get("{$this->base}?per_page=50")->assertInertia(fn (Assert $page) => $page->where('pagination.per_page', 50));
+    $this->get("{$this->base}?per_page=101")->assertOk()->assertInertia(fn (Assert $page) => $page->where('pagination.per_page', 30));
 });
 
 it('danh sách sản phẩm sắp theo cột được phép; khoá lạ giữ thứ tự mặc định (mới cập nhật trước)', function () {
@@ -144,7 +144,7 @@ it('danh sách sản phẩm sắp theo cột được phép; khoá lạ giữ th
         Product::factory()->create(['product_code' => 'A-100', 'updated_at' => now()->subDays(2)]);
         Product::factory()->create(['product_code' => 'C-300', 'updated_at' => now()]);
     });
-    $codes = fn (string $query): array => $this->get("{$this->base}?{$query}")->assertOk()->viewData('page')['props']['products']['data'];
+    $codes = fn (string $query): array => $this->get("{$this->base}?{$query}")->assertOk()->viewData('page')['props']['products'];
 
     expect(array_column($codes('sort=product_code&direction=asc'), 'product_code'))->toBe(['A-100', 'B-200', 'C-300'])
         ->and(array_column($codes('sort=product_code&direction=desc'), 'product_code'))->toBe(['C-300', 'B-200', 'A-100'])

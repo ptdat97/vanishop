@@ -20,6 +20,7 @@ use Modules\Promotion\Contracts\Data\VoucherData;
 use Modules\Promotion\Contracts\ManagedPromotions;
 use Modules\Promotion\Contracts\Vouchers;
 use Modules\Shared\Contracts\RichText;
+use Modules\Shared\Http\ListPage;
 use Modules\Shared\Support\StoreClock;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\CouponCode\Application\Coupons;
@@ -44,14 +45,21 @@ final class CouponController
         private readonly CustomerSegments $segments,
     ) {}
 
-    public function index(ManagedPromotions $promotions): Response
+    public function index(Request $request, ManagedPromotions $promotions): Response
     {
         Gate::authorize('coupon_code.view');
         $now = now()->getTimestamp();
         $usage = $promotions->usage(CouponCodeServiceProvider::ID);
+        $search = trim((string) $request->query('q', ''));
+        $like = '%'.addcslashes($search, '%_\\').'%';
+        $page = Coupon::query()
+            ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner->where('code', 'like', $like)->orWhere('prefix', 'like', $like)->orWhere('name', 'like', $like)))
+            ->orderByDesc('id')->paginate(ListPage::perPage($request))->withQueryString();
 
         return Inertia::render('CouponCode::Index', [
-            'coupons' => Coupon::query()->orderByDesc('id')->get()->map(fn (Coupon $coupon): array => [
+            'filters' => ['q' => $search],
+            'pagination' => ListPage::props($page),
+            'coupons' => $page->getCollection()->map(fn (Coupon $coupon): array => [
                 'id' => $coupon->id,
                 'name' => $coupon->name,
                 'code' => $coupon->kind === Coupon::KIND_SHARED ? $coupon->code : null,

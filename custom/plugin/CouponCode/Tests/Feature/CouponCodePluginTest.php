@@ -344,3 +344,19 @@ it('mã giảm phí giao (0.1.13, Core 0.5.194): action free_shipping giảm t�
 });
 
 DemoContentContract::define('vani.coupon-code', fn () => app(CouponCodeDemoContent::class), fn () => new FakeDemoStore);
+
+it('danh sách mã: phân trang server 30 dòng, tìm theo mã hoặc tên, giữ bộ lọc khi chuyển trang', function () {
+    $now = now();
+    DB::table('plg_coupons')->insert(array_map(fn (int $i): array => [
+        'kind' => 'shared', 'code' => sprintf('SALE%02d', $i), 'name' => "Mã số {$i}", 'translations' => '{}', 'discount_type' => 'amount', 'discount_value' => 10_000,
+        'scope_values' => '[]', 'scope_slugs' => '[]', 'customer_groups' => '[]', 'created_at' => $now, 'updated_at' => $now,
+    ], range(1, 31)));
+    DB::table('plg_coupons')->insert(['kind' => 'template', 'prefix' => 'VIP', 'name' => 'Tri ân khách VIP', 'translations' => '{}', 'discount_type' => 'percent', 'discount_value' => 5,
+        'scope_values' => '[]', 'scope_slugs' => '[]', 'customer_groups' => '[]', 'created_at' => $now, 'updated_at' => $now]);
+    manageCoupons($this);
+
+    $this->get($this->base)->assertInertia(fn (Assert $page) => $page->has('coupons', 30)->where('pagination.total', 32)->where('pagination.last', 2));
+    $this->get("{$this->base}?q=sale&page=2")->assertInertia(fn (Assert $page) => $page->has('coupons', 1)->where('pagination.total', 31)->where('filters.q', 'sale'));
+    $this->get("{$this->base}?q=tri ân")->assertInertia(fn (Assert $page) => $page->has('coupons', 1)->where('coupons.0.name', 'Tri ân khách VIP'));
+    $this->get("{$this->base}?q=vip")->assertInertia(fn (Assert $page) => $page->where('pagination.total', 1));
+});

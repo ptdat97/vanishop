@@ -10,6 +10,8 @@ if (! defined('PLUGIN_PUBLIC_SUPPORT')) {
     /** Class hỗ trợ ngoài Contracts/Events mà plugin được dùng: giờ/ngôn ngữ/tiền/URL của cửa hàng và facade hook. */
     define('PLUGIN_PUBLIC_SUPPORT', [
         'Modules\\Extension\\Facades\\Hook',
+        // Phân trang chung của danh sách Admin (số dòng/trang, props cho Pagination.vue).
+        'Modules\\Shared\\Http\\ListPage',
         'Modules\\Shared\\Support\\LocalizedUrls',
         'Modules\\Shared\\Support\\MoneyFormatter',
         // EP v3 X1: plugin đọc file tải lên qua adminTool (nhập sao kê, nhập tồn…).

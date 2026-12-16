@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\Shared\Http\ListPage;
 use Plugin\EInvoice\Application\InvoiceQueries;
 use Plugin\EInvoice\Application\Invoices;
 use Plugin\EInvoice\Contracts\Data\InvoiceParty;
@@ -26,11 +27,13 @@ final class InvoiceController
         Gate::authorize('einvoice.view');
         $status = $request->string('status')->toString();
         $status = InvoiceStatus::tryFrom($status)?->value;
+        $page = $queries->paginate($status, $request->string('q')->trim()->toString(), ListPage::perPage($request));
 
         return Inertia::render('EInvoice::Invoices/Index', [
             'labels' => __('vani-einvoice::labels'),
             'filters' => ['status' => $status, 'q' => $request->string('q')->trim()->toString()],
-            'invoices' => $queries->paginate($status, $request->string('q')->trim()->toString()),
+            'invoices' => $page->items(),
+            'pagination' => ListPage::props($page),
             'counts' => $queries->counts(),
         ]);
     }

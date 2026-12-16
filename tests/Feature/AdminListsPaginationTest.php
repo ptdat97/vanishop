@@ -65,8 +65,8 @@ it('vận đơn và thanh toán: 31 bản ghi → trang 1 có 30, trang 2 có 1;
         $this->get($url)->assertInertia(fn (Assert $page) => $page->has($prop, 30)
             ->where("{$prop}.0.order_number", $latest)
             ->where("{$prop}.0.order_url", route('admin.orders.orders.show', ['order' => end($orders)]))
-            ->where('pagination.total', 31)->where('pagination.last_page', 2));
-        $this->get("{$url}?page=2")->assertInertia(fn (Assert $page) => $page->has($prop, 1)->where('pagination.page', 2));
+            ->where('pagination.total', 31)->where('pagination.last', 2)->where('pagination.per_page_options', [30, 50, 100]));
+        $this->get("{$url}?page=2")->assertInertia(fn (Assert $page) => $page->has($prop, 1)->where('pagination.current', 2)->where('pagination.from', 31)->where('pagination.to', 31));
         $this->get("{$url}?per_page=50")->assertInertia(fn (Assert $page) => $page->has($prop, 31)->where('pagination.per_page', 50));
         $this->get("{$url}?per_page=7")->assertInertia(fn (Assert $page) => $page->where('pagination.per_page', 30)); // chỉ nhận 30/50/100
     }

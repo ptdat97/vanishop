@@ -78,7 +78,7 @@ it('Admin: applies allowed order page sizes and rejects unsupported values', fun
     ($this->staff)();
 
     $this->get("{$this->admin}?per_page=50")->assertInertia(fn (Assert $page) => $page->where('pagination.per_page', 50));
-    $this->get("{$this->admin}?per_page=500")->assertSessionHasErrors('per_page');
+    $this->get("{$this->admin}?per_page=500")->assertOk()->assertInertia(fn (Assert $page) => $page->where('pagination.per_page', 30));
 });
 
 it('Admin: chi tiết đơn có panel thanh toán do module Payment cung cấp', function () {

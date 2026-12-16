@@ -13,6 +13,7 @@ use Inertia\Response;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Inventory\Contracts\Data\LocationData;
 use Modules\Inventory\Contracts\LocationRegistry;
+use Modules\Shared\Http\ListPage;
 use Plugin\Warehouse\Application\TransferQueries;
 use Plugin\Warehouse\Application\TransferService;
 use Plugin\Warehouse\Http\Requests\TransferRequest;
@@ -23,9 +24,11 @@ use Plugin\Warehouse\Persistence\Transfer;
  */
 final class TransferController
 {
-    public function index(TransferQueries $queries, LocationRegistry $locations): Response
+    public function index(Request $request, TransferQueries $queries, LocationRegistry $locations): Response
     {
         Gate::authorize('inventory.view');
+        $search = trim((string) $request->query('q', ''));
+        $page = $queries->page($search, ListPage::perPage($request));
 
         return Inertia::render('Warehouse::Transfers/Index', [
             'labels' => __('vani-warehouse::labels'),
@@ -36,7 +39,9 @@ final class TransferController
                 'name' => $location->name,
                 'external' => ! $location->managesOnHand(),
             ], $locations->all()),
-            'transfers' => $queries->recent(),
+            'filters' => ['q' => $search],
+            'transfers' => $page->items(),
+            'pagination' => ListPage::props($page),
             'canManage' => Gate::allows('warehouse.transfer'),
         ]);
     }

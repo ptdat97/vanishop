@@ -194,7 +194,7 @@ it('trả hàng sau hoàn tất thu hồi điểm khả dụng, không để âm
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'orders.view', 'loyalty.view'])->create(), 'staff');
     $panel = collect($this->get("/admin/orders/orders/{$order->id}")->assertOk()->viewData('page')['props']['panels'])->firstWhere('title', 'Tích điểm');
     expect(collect($panel['rows'])->firstWhere('label', 'Thiếu chưa thu hồi')['value'] ?? null)->toBe('20 điểm');
-    $this->get('/admin/plugins/vani-loyalty?type=revert')->assertInertia(fn (Assert $page) => $page->where('entries.data.0.reason', 'thiếu 20 điểm chưa thu hồi'));
+    $this->get('/admin/plugins/vani-loyalty?type=revert')->assertInertia(fn (Assert $page) => $page->where('entries.0.reason', 'thiếu 20 điểm chưa thu hồi'));
 });
 
 it('lên hạng gán nhóm khách của hạng; khách ở nhóm gán tay giữ nhóm; báo khách đổi hạng', function () {
@@ -382,7 +382,7 @@ it('Admin: trang tích điểm (hạng + sổ điểm), sửa hạng theo khoá 
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'loyalty.view', 'loyalty.manage'])->create(), 'staff');
 
     $page = $this->get('/admin/plugins/vani-loyalty')->assertOk();
-    $page->assertInertia(fn (Assert $page) => $page->component('Loyalty::Index')->has('tiers', 4)->where('entries.data.0.type', 'earn')->where('can.manage', true));
+    $page->assertInertia(fn (Assert $page) => $page->component('Loyalty::Index')->has('tiers', 4)->where('entries.0.type', 'earn')->where('can.manage', true));
     $tiers = LoyaltyTier::query()->orderBy('threshold_amount')->get();
     $payload = fn (int $lock, int $silverThreshold) => ['lock_version' => $lock, 'tiers' => $tiers->map(fn (LoyaltyTier $tier) => [
         'id' => $tier->id, 'name' => $tier->name, 'threshold_amount' => $tier->code === 'silver' ? $silverThreshold : $tier->threshold_amount,
@@ -394,8 +394,8 @@ it('Admin: trang tích điểm (hạng + sổ điểm), sửa hạng theo khoá 
     $this->put('/admin/plugins/vani-loyalty/tiers', $payload($lock, 2_500_000))->assertSessionHasErrors('lock_version');
     expect(LoyaltyTier::query()->where('code', 'silver')->value('threshold_amount'))->toBe(2_000_000);
     $today = StoreClock::now()->format('Y-m-d');
-    $this->get("/admin/plugins/vani-loyalty?from={$today}&to={$today}")->assertInertia(fn (Assert $page) => $page->has('entries.data', 1)->where('filters.from', $today));
-    $this->get('/admin/plugins/vani-loyalty?from='.StoreClock::now()->modify('+1 day')->format('Y-m-d'))->assertInertia(fn (Assert $page) => $page->has('entries.data', 0));
+    $this->get("/admin/plugins/vani-loyalty?from={$today}&to={$today}")->assertInertia(fn (Assert $page) => $page->has('entries', 1)->where('filters.from', $today));
+    $this->get('/admin/plugins/vani-loyalty?from='.StoreClock::now()->modify('+1 day')->format('Y-m-d'))->assertInertia(fn (Assert $page) => $page->has('entries', 0));
     $this->get("/admin/plugins/vani-loyalty?from={$today}&to=".StoreClock::now()->modify('-1 day')->format('Y-m-d'))->assertSessionHasErrors('to');
 
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'loyalty.view'])->create(), 'staff');

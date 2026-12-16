@@ -9,12 +9,12 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Catalog\Contracts\CatalogLookup;
 use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Shared\Contracts\RichText;
+use Modules\Shared\Http\ListPage;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\Lookbook\Infrastructure\LookbookPresenter;
@@ -36,10 +36,7 @@ final class LookbookController
     public function index(Request $request): Response
     {
         Gate::authorize('lookbook.view');
-        $validated = $request->validate([
-            'per_page' => ['sometimes', 'integer', Rule::in([20, 50, 100])],
-        ]);
-        $perPage = (int) ($validated['per_page'] ?? 20);
+        $perPage = ListPage::perPage($request);
         $search = trim((string) $request->query('q', ''));
         $paginator = Lookbook::query()->withCount('images')
             ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $inner) => $inner->where('slug', 'like', '%'.addcslashes($search, '%_\\').'%')->orWhere('translations', 'like', '%'.addcslashes($search, '%_\\').'%')))
@@ -52,7 +49,8 @@ final class LookbookController
                 'id' => $lookbook->id, 'name' => $lookbook->text('name', StoreLocale::default()), 'slug' => $lookbook->slug,
                 'images_count' => $lookbook->images_count, 'active' => $lookbook->active, 'position' => $lookbook->position,
                 'cover_url' => ($covers[$lookbook->cover_media_id ?? 0] ?? null)?->urlFor(160),
-            ]),
+            ])->items(),
+            'pagination' => ListPage::props($paginator),
             'urls' => ['index' => route('admin.plugins.vani-lookbook.index'), 'create' => route('admin.plugins.vani-lookbook.create')],
             'can' => ['manage' => Gate::allows('lookbook.manage')],
         ]);

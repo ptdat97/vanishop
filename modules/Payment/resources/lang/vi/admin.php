@@ -32,7 +32,6 @@ return [
         'mark_reconciliation_line_resolved' => 'Đánh dấu đã xử lý dòng đối soát?',
         'method' => 'Phương thức',
         'most_refunding' => 'Tối đa :refunding',
-        'no_payments_order' => 'Không có thanh toán của đơn này.',
         'no_payments_yet' => 'Chưa có thanh toán nào.',
         'note' => 'Ghi chú',
         'order' => 'Đơn',

@@ -19,6 +19,7 @@ use Modules\Inventory\Application\SkuQuantityRows;
 use Modules\Inventory\Application\StockCountService;
 use Modules\Inventory\Persistence\Models\Location;
 use Modules\Inventory\Persistence\Models\StockCount;
+use Modules\Shared\Http\ListPage;
 use Modules\Shared\Support\SpreadsheetRows;
 use Modules\Shared\Support\StoreClock;
 use RuntimeException;
@@ -35,19 +36,17 @@ final class StockCountController
     {
         Gate::authorize('inventory.view');
         $status = $request->validate(['status' => ['nullable', Rule::in([StockCount::COUNTING, StockCount::APPLIED, StockCount::CANCELLED])]])['status'] ?? null;
-        $page = $this->queries->counts($status, 30);
+        $page = $this->queries->counts($status, ListPage::perPage($request));
 
         return Inertia::render('Inventory::Counts/Index', [
             'filters' => ['status' => $status],
             'statusLabels' => __('inventory::labels.count_status'),
-            'counts' => [
-                'data' => $page->getCollection()->map(fn (StockCount $count): array => [
-                    'id' => $count->id, 'number' => $count->number, 'location' => $count->location?->name, 'note' => $count->note,
-                    'lines' => (int) $count->getAttribute('lines_count'), 'status' => $count->status,
-                    'created_at' => StoreClock::format($count->created_at), 'applied_at' => StoreClock::format($count->applied_at),
-                ])->all(),
-                'current' => $page->currentPage(), 'last' => $page->lastPage(), 'from' => $page->firstItem(), 'to' => $page->lastItem(), 'total' => $page->total(), 'per_page' => $page->perPage(),
-            ],
+            'pagination' => ListPage::props($page),
+            'counts' => $page->getCollection()->map(fn (StockCount $count): array => [
+                'id' => $count->id, 'number' => $count->number, 'location' => $count->location?->name, 'note' => $count->note,
+                'lines' => (int) $count->getAttribute('lines_count'), 'status' => $count->status,
+                'created_at' => StoreClock::format($count->created_at), 'applied_at' => StoreClock::format($count->applied_at),
+            ])->all(),
             'locations' => array_map(fn (Location $location): array => ['id' => $location->id, 'label' => "{$location->code} — {$location->name}"], $this->queries->managedLocations()),
             'canManage' => Gate::allows('inventory.adjust'),
             'urls' => ['base' => route('admin.inventory.counts.index'), 'store' => route('admin.inventory.counts.store')],

@@ -8,7 +8,7 @@ import Pagination from '@admin/Components/Pagination.vue';
 import Select from '@admin/Components/Select.vue';
 import { codeOptions, recordOptions } from '@admin/options';
 import { inputClass, secondaryButton } from '@admin/styles';
-import type { ExtensionList } from '@admin/types';
+import type { ExtensionList, ListPageProps } from '@admin/types';
 import { Head } from '@inertiajs/vue3';
 import { computed, reactive } from 'vue';
 
@@ -30,7 +30,7 @@ const props = defineProps<{
         created_at: string | null;
         group: string | null;
     }>;
-    pagination: { page: number; last_page: number; from: number | null; to: number | null; total: number; per_page: number };
+    pagination: ListPageProps;
     sort: ListSortState | null;
     extensions: Omit<ExtensionList, 'actions'>;
 }>();
@@ -50,7 +50,6 @@ const filters = reactive<CustomerFilters>({
     group: props.filters.group,
     tag: props.filters.tag ?? '',
 });
-const perPageOptions = [30, 50, 100];
 const ext = reactive<Record<string, string>>({ ...props.extensions.filterValues });
 const hasActiveFilters = computed(() =>
     Object.values(filters).some((value) => value !== '' && value !== null) || Object.values(ext).some((value) => value !== ''),
@@ -97,7 +96,7 @@ function changePageSize(pageSize: number): void {
         <span v-if="hasActiveFilters" class="text-xs text-indigo-700" aria-live="polite">{{ t('customer::admin.customers_index.filtering') }}</span>
     </form>
 
-    <DataTable :columns="columns" :rows="customers" :sort="sort" :loading="list.loading.value" @sort="(next) => search(1, pagination.per_page, next)" :extensions="{ ...extensions, actions: [] }" :extension-id="(customer) => customer.ref" :row-label="(customer) => customer.id" :row-url="customerUrl" :empty-text="t('customer::admin.customers_index.no_customers')">
+    <DataTable :columns="columns" :rows="customers" :sort="sort" :list="list" @sort="(next) => search(1, pagination.per_page, next)" :extensions="{ ...extensions, actions: [] }" :extension-id="(customer) => customer.ref" :row-label="(customer) => customer.id" :row-url="customerUrl" :empty-text="t('customer::admin.customers_index.no_customers')">
         <template #cell-full_name="{ row }">
             <span class="font-medium">{{ row.full_name ?? t('customer::admin.customers_index.no_name_yet') }}</span>
             <div class="font-mono text-xs text-slate-400">
@@ -110,5 +109,5 @@ function changePageSize(pageSize: number): void {
         <template #cell-group="{ row }">{{ row.group ?? '—' }}</template>
     </DataTable>
 
-    <Pagination :current="pagination.page" :last="pagination.last_page" :from="pagination.from" :to="pagination.to" :total="pagination.total" :per-page="pagination.per_page" :per-page-options="perPageOptions" @change="search($event)" @per-page-change="changePageSize" />
+    <Pagination :page="pagination" @change="search($event)" @per-page-change="changePageSize" />
 </template>

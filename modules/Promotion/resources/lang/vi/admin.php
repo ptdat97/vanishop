@@ -111,7 +111,6 @@ return [
         'exclusive' => 'độc quyền',
         'higher_priority_evaluated_first_exclusive' => 'Priority cao đánh giá trước. Loại độc quyền chỉ áp khi chưa có khuyến mãi nào khác; tổng giảm mỗi dòng không vượt giá sàn.',
         'name_or_voucher_code' => 'Tên hoặc mã giảm giá',
-        'no_matching_promotions' => 'Không có khuyến mãi nào khớp.',
         'search' => 'Tìm',
         'search_promotions' => 'Tìm khuyến mãi',
         'no_promotions_yet' => 'Chưa có khuyến mãi nào.',

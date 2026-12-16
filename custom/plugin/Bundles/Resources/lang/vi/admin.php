@@ -4,6 +4,7 @@
 
 return [
     'index' => [
+        'search' => 'Tìm theo tên hoặc đường dẫn…',
         'title' => 'Combo sản phẩm',
         'subtitle' => 'Bán theo bộ, giảm khi khách mua đủ các món. Mỗi combo tự tạo một khuyến mãi ở Khuyến mãi.',
         'add' => 'Thêm combo',

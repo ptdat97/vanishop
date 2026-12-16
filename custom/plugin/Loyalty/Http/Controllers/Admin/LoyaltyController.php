@@ -18,6 +18,7 @@ use Modules\Customer\Contracts\CustomerSegments;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Shared\Contracts\PhoneNumberPolicy;
+use Modules\Shared\Http\ListPage;
 use Modules\Shared\Support\StoreClock;
 use Plugin\Loyalty\Application\AdminPanels;
 use Plugin\Loyalty\Persistence\LoyaltyAccount;
@@ -47,9 +48,9 @@ final class LoyaltyController
             ->when($filters['type'] ?? null, fn ($query, $type) => $query->where('type', $type))
             ->when($filters['from'] ?? null, fn ($query, $from) => $query->where('created_at', '>=', StoreClock::fromInput($from.'T00:00')))
             ->when($filters['to'] ?? null, fn ($query, $to) => $query->where('created_at', '<', StoreClock::fromInput($to.'T00:00')->addDay()))
-            ->orderByDesc('id')->paginate(50)->withQueryString();
+            ->orderByDesc('id')->paginate(ListPage::perPage($request))->withQueryString();
         $people = $directory->summaries(array_values(array_unique($entries->getCollection()->pluck('customer_id')->all())));
-        // Tối đa 50 khách mỗi trang; CustomerSummary không có public id nên tra một lần mỗi khách.
+        // Tối đa một trang khách; CustomerSummary không có public id nên tra một lần mỗi khách.
         $links = array_map(fn (int $id): ?string => ($publicId = $customers->find($id)?->publicId) === null ? null : route('admin.customers.show', $publicId), array_combine(array_keys($people), array_keys($people)));
         $numbers = $orders->numbers(array_values(array_unique(array_filter($entries->getCollection()->pluck('order_id')->all()))));
         $tierCounts = LoyaltyAccount::query()->whereNotNull('tier_id')->groupBy('tier_id')->selectRaw('tier_id, count(*) as total')->pluck('total', 'tier_id');
@@ -73,7 +74,8 @@ final class LoyaltyController
                 'customer_url' => $links[$entry->customer_id] ?? null,
                 'order' => $numbers[$entry->order_id] ?? null,
                 'reason' => AdminPanels::note($entry) ?: null,
-            ]),
+            ])->items(),
+            'pagination' => ListPage::props($entries),
             'filters' => ['phone' => $filters['phone'] ?? '', 'type' => $filters['type'] ?? '', 'from' => $filters['from'] ?? '', 'to' => $filters['to'] ?? ''],
             'types' => array_map(fn (string $type): array => ['value' => $type, 'label' => __("vani-loyalty::texts.types.{$type}")], self::TYPES),
             'urls' => ['index' => route('admin.plugins.vani-loyalty.index'), 'tiers' => route('admin.plugins.vani-loyalty.tiers'), 'settings' => route('admin.plugins.settings', ['plugin' => 'vani.loyalty'])],

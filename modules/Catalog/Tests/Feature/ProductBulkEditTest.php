@@ -31,7 +31,7 @@ beforeEach(function () {
     $this->shirt = T::product($this->urbanx->id, ['product_code' => 'AO01']);
     $this->plain = T::product(null, ['product_code' => 'TUI01', 'status' => 'draft']);
     $this->codes = fn (array $query): array => collect($this->get('/admin/catalog/products?'.http_build_query($query))->assertOk()
-        ->viewData('page')['props']['products']['data'])->pluck('product_code')->sort()->values()->all();
+        ->viewData('page')['props']['products'])->pluck('product_code')->sort()->values()->all();
 });
 
 it('lọc theo danh mục (gồm danh mục con), thương hiệu (cả "chưa có"), bộ sưu tập; trang có lựa chọn và thao tác hàng loạt', function () {
@@ -201,7 +201,7 @@ it('báo và lọc sản phẩm thiếu dữ liệu: chưa có SKU, ảnh, danh 
         ->and(($this->codes)(['missing' => 'category']))->toBe(['AO01', 'TUI01'])
         ->and(($this->codes)(['missing' => 'description']))->toBe(['AO01', 'TUI01']);
 
-    $rows = collect($this->get('/admin/catalog/products')->viewData('page')['props']['products']['data'])->keyBy('product_code');
+    $rows = collect($this->get('/admin/catalog/products')->viewData('page')['props']['products'])->keyBy('product_code');
     expect($rows['DAM01']['missing'])->toBe([])
         ->and($rows['AO01']['missing'])->toBe(['Chưa có ảnh', 'Chưa có danh mục', 'SKU chưa nhập khối lượng (đang dùng mặc định)', 'Chưa có mô tả']);
     $this->get('/admin/catalog/products?missing=gia')->assertSessionHasErrors('missing');

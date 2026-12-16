@@ -6,6 +6,7 @@ return [
     'index' => [
         'title' => 'Mã giảm giá',
         'subtitle' => 'Mã nhập ở giỏ/checkout. Mỗi mã tự tạo một khuyến mãi ở Khuyến mãi (chỉ xem ở đó).',
+        'search' => 'Tìm theo mã hoặc tên…',
         'add' => 'Thêm mã',
         'coupon' => 'Mã',
         'offer' => 'Ưu đãi',

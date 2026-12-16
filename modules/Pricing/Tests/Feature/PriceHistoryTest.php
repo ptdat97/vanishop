@@ -28,23 +28,23 @@ it('ghi lại mỗi lần đổi giá; trang lịch sử hiện SKU, sản phẩ
 
     $this->get('/admin/pricing/history')->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('Pricing::History/Index')
-        ->where('rows.total', 3)
-        ->where('rows.data.0.sku', $this->s->sku)
-        ->where('rows.data.0.product', fn (string $product): bool => str_starts_with($product, 'Đầm lụa'))
-        ->where('rows.data.0.price_list', 'Bảng giá')
-        ->where('rows.data.0.old', '300.000 ₫')
-        ->where('rows.data.0.new', '270.000 ₫')
-        ->where('rows.data.0.old_compare', null)
-        ->where('rows.data.0.new_compare', '300.000 ₫')
-        ->where('rows.data.0.actor', 'Lan CSKH')
-        ->where('rows.data.2.old', null));
+        ->where('pagination.total', 3)
+        ->where('rows.0.sku', $this->s->sku)
+        ->where('rows.0.product', fn (string $product): bool => str_starts_with($product, 'Đầm lụa'))
+        ->where('rows.0.price_list', 'Bảng giá')
+        ->where('rows.0.old', '300.000 ₫')
+        ->where('rows.0.new', '270.000 ₫')
+        ->where('rows.0.old_compare', null)
+        ->where('rows.0.new_compare', '300.000 ₫')
+        ->where('rows.0.actor', 'Lan CSKH')
+        ->where('rows.2.old', null));
 });
 
 it('tìm theo SKU/mã sản phẩm và lọc theo bảng giá', function () {
     $this->post('/admin/pricing/base-prices/bulk', ['ids' => [$this->dress->id, $this->shirt->id], 'mode' => 'set', 'value' => 300_000]);
     $this->put("/admin/pricing/price-lists/{$this->sale->id}/prices", ['prices' => [['variant_id' => $this->a->id, 'amount' => 199_000, 'compare_at_amount' => null]]])->assertSessionHasNoErrors();
 
-    $total = fn (array $query): int => $this->get('/admin/pricing/history?'.http_build_query($query))->viewData('page')['props']['rows']['total'];
+    $total = fn (array $query): int => $this->get('/admin/pricing/history?'.http_build_query($query))->viewData('page')['props']['pagination']['total'];
     expect($total(['q' => 'AO01']))->toBe(2)
         ->and($total(['q' => $this->s->sku]))->toBe(1)
         ->and($total(['price_list' => $this->sale->id]))->toBe(1)

@@ -151,9 +151,9 @@ it('danh sách khuyến mãi phân trang 30/50/100 dòng và tìm theo tên ho�
     $vip->vouchers()->create(['code' => 'VIP2026', 'status' => 'active']);
 
     $this->get($this->base)->assertInertia(fn (Assert $page) => $page->has('promotions', 30)
-        ->where('promotions.0.id', $vip->id)->where('pagination.total', 32)->where('pagination.last_page', 2));
+        ->where('promotions.0.id', $vip->id)->where('pagination.total', 32)->where('pagination.last', 2));
     $this->get("{$this->base}?per_page=50")->assertInertia(fn (Assert $page) => $page->has('promotions', 32));
-    $this->get("{$this->base}?per_page=7")->assertSessionHasErrors('per_page');
+    $this->get("{$this->base}?per_page=7")->assertOk()->assertInertia(fn (Assert $page) => $page->where('pagination.per_page', 30));
     $this->get("{$this->base}?page=2&q=".rawurlencode('đợt'))->assertInertia(fn (Assert $page) => $page->has('promotions', 1)
         ->where('filters.q', 'đợt')->where('pagination.total', 31)->where('promotions.0.name', 'Giảm đợt 1'));
     $this->get("{$this->base}?q=vip20")->assertInertia(fn (Assert $page) => $page->has('promotions', 1)->where('promotions.0.id', $vip->id));

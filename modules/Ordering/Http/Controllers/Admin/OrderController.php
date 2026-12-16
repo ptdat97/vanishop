@@ -49,6 +49,7 @@ use Modules\Ordering\Persistence\Models\OrderLine;
 use Modules\Shared\Contracts\ShippingAddresses;
 use Modules\Shared\Domain\BusinessRuleViolation;
 use Modules\Shared\Http\ListFilters;
+use Modules\Shared\Http\ListPage;
 use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\Code128;
 use Modules\Shared\Support\ContactMask;
@@ -101,9 +102,8 @@ final class OrderController
         Gate::authorize('orders.view');
         $validated = $request->validate([
             'actionable' => ['sometimes', 'boolean'],
-            'per_page' => ['sometimes', 'integer', Rule::in([30, 50, 100])],
         ]);
-        $perPage = (int) ($validated['per_page'] ?? 30);
+        $perPage = ListPage::perPage($request);
         $keys = self::LIST_FILTER_KEYS;
         $filters = array_map(fn (mixed $value): string => is_scalar($value) ? (string) $value : '', array_replace(array_fill_keys($keys, ''), $request->only($keys)));
         $extensionFilters = (array) $request->query('ext', []);
@@ -200,7 +200,7 @@ final class OrderController
                     ? [...$histories[(string) $order->customer_phone], 'orders' => $histories[(string) $order->customer_phone]['orders'] - 1]
                     : null,
             ]))->all(),
-            'pagination' => ['current' => $page->currentPage(), 'last' => $page->lastPage(), 'from' => $page->firstItem(), 'to' => $page->lastItem(), 'total' => $page->total(), 'per_page' => $page->perPage()],
+            'pagination' => ListPage::props($page),
             'extensions' => [
                 ...$screen->columns('order', $ids),
                 'filters' => $screen->filters('order'),

@@ -27,6 +27,7 @@ use Modules\Pricing\Contracts\ListPriceReader;
 use Modules\Pricing\Contracts\PriceQuotas;
 use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Domain\Schedule\WeeklySchedule;
+use Modules\Shared\Http\ListPage;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\StoreClock;
 use Modules\Shared\Support\StoreLocale;
@@ -47,13 +48,19 @@ final class CampaignController
         private readonly CustomerSegments $segments,
     ) {}
 
-    public function index(PriceQuotas $quotas): Response
+    public function index(Request $request, PriceQuotas $quotas): Response
     {
         Gate::authorize('pricing_campaign.view');
         $now = now()->getTimestamp();
+        $search = trim((string) $request->query('q', ''));
+        $page = PricingCampaign::query()->withCount('items')
+            ->when($search !== '', fn ($query) => $query->where('name', 'like', '%'.addcslashes($search, '%_\\').'%'))
+            ->orderByDesc('id')->paginate(ListPage::perPage($request))->withQueryString();
 
         return Inertia::render('PricingCampaign::Index', [
-            'campaigns' => PricingCampaign::query()->withCount('items')->orderByDesc('id')->get()->map(function (PricingCampaign $campaign) use ($now, $quotas): array {
+            'filters' => ['q' => $search],
+            'pagination' => ListPage::props($page),
+            'campaigns' => $page->getCollection()->map(function (PricingCampaign $campaign) use ($now, $quotas): array {
                 $list = $campaign->price_list_id === null ? null : collect($quotas->status($campaign->price_list_id))->firstWhere('scope', PriceQuotaRule::SCOPE_LIST);
 
                 return [

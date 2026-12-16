@@ -3,6 +3,7 @@ import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Pagination from '@admin/Components/Pagination.vue';
+import type { ListPageProps } from '@admin/types';
 import Select from '@admin/Components/Select.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { useListQuery } from '@admin/list';
@@ -17,7 +18,8 @@ type Receipt = { id: number; number: string; location: string | null; supplier: 
 const props = defineProps<{
     filters: { q: string; status: string | null };
     statusLabels: Record<string, string>;
-    receipts: { data: Receipt[]; current: number; last: number; from: number | null; to: number | null; total: number; per_page: number };
+    receipts: Receipt[];
+    pagination: ListPageProps;
     canManage: boolean;
     urls: { base: string; create: string };
 }>();
@@ -34,14 +36,14 @@ const columns = [
     { key: 'date', label: t('inventory::admin.receipts_index.date'), class: 'whitespace-nowrap tabular-nums' },
 ];
 
-function search(page = 1): void {
-    list.visit({ q: q.value, status: status.value, page });
+function search(page = 1, perPage = props.pagination.per_page): void {
+    list.visit({ q: q.value, status: status.value, page, per_page: perPage });
 }
 </script>
 
 <template>
     <Head :title="t('inventory::admin.receipts_index.goods_receipts')" />
-    <PageHeader :title="t('inventory::admin.receipts_index.goods_receipts')" :subtitle="t('inventory::admin.receipts_index.total_goods_receipts', { total: receipts.total })">
+    <PageHeader :title="t('inventory::admin.receipts_index.goods_receipts')" :subtitle="t('inventory::admin.receipts_index.total_goods_receipts', { total: pagination.total })">
         <Link v-if="canManage" :href="urls.create" :class="primaryButton">{{ t('inventory::admin.receipts_index.create_goods_receipt') }}</Link>
     </PageHeader>
 
@@ -51,7 +53,7 @@ function search(page = 1): void {
         <button type="submit" :class="secondaryButton">{{ t('inventory::admin.receipts_index.filter') }}</button>
     </form>
 
-    <DataTable :columns="columns" :rows="receipts.data" :loading="list.loading.value" :row-label="(row) => row.number" :row-url="(row) => `${urls.base}/${row.id}`" :empty-text="t('inventory::admin.receipts_index.no_goods_receipts_yet')">
+    <DataTable :columns="columns" :rows="receipts" :list="list" :row-label="(row) => row.number" :row-url="(row) => `${urls.base}/${row.id}`" :empty-text="t('inventory::admin.receipts_index.no_goods_receipts_yet')">
         <template #cell-supplier="{ row }">{{ row.supplier ?? '—' }}</template>
         <template #cell-units="{ row }">{{ row.units }} <span class="text-xs text-slate-500">({{ row.lines }} SKU)</span></template>
         <template #cell-status="{ row }">
@@ -59,5 +61,5 @@ function search(page = 1): void {
         </template>
         <template #cell-date="{ row }">{{ row.received_at ?? row.created_at }}</template>
     </DataTable>
-    <Pagination :current="receipts.current" :last="receipts.last" :from="receipts.from" :to="receipts.to" :total="receipts.total" :per-page="receipts.per_page" @change="search" />
+    <Pagination :page="pagination" @change="search" @per-page-change="(size) => search(1, size)" />
 </template>

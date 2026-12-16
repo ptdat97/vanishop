@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { t } from '@admin/i18n';
+import { useListQuery } from '@admin/list';
 import DataTable from '@admin/Components/DataTable.vue';
 import MoneyText from '@admin/Components/MoneyText.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Pagination from '@admin/Components/Pagination.vue';
+import type { ListPageProps } from '@admin/types';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { inputClass, secondaryButton } from '@admin/styles';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
 type Row = {
@@ -28,7 +30,8 @@ type Row = {
 const props = defineProps<{
     labels: { status: Record<string, string>; kind: Record<string, string> };
     filters: { status: string | null; q: string };
-    invoices: { data: Row[]; current_page: number; last_page: number; from: number | null; to: number | null; total: number; per_page: number };
+    invoices: Row[];
+    pagination: ListPageProps;
     counts: Record<string, number>;
 }>();
 
@@ -43,8 +46,11 @@ const columns = [
 const tone = (status: string): 'neutral' | 'info' | 'success' | 'warning' | 'danger' =>
     (({ pending: 'warning', issuing: 'info', issued: 'success', failed: 'danger', cancelled: 'neutral', replaced: 'neutral' }) as const)[status as 'pending'] ?? 'neutral';
 
+// Nút trạng thái là tab: "Xoá bộ lọc" giữ tab đang chọn.
+const list = useListQuery(() => window.location.pathname, { keep: ['status'] });
+
 function load(params: Record<string, string | number | null>): void {
-    router.get(window.location.pathname, { status: props.filters.status, q: q.value, ...params }, { preserveState: true, preserveScroll: true });
+    list.visit({ status: props.filters.status, q: q.value, ...params });
 }
 </script>
 
@@ -64,7 +70,7 @@ function load(params: Record<string, string | number | null>): void {
         </form>
     </div>
 
-    <DataTable :columns="columns" :rows="invoices.data" :row-class="() => 'align-top'" :row-label="(row) => row.order_number" :empty-text="t('vani-einvoice::admin.invoices_index.empty')">
+    <DataTable :columns="columns" :rows="invoices" :list="list" :row-class="() => 'align-top'" :row-label="(row) => row.order_number" :empty-text="t('vani-einvoice::admin.invoices_index.empty')">
         <template #cell-order="{ row }">
             <Link :href="row.order_url" class="font-mono text-sm text-indigo-600 hover:underline">{{ row.order_number }}</Link>
             <div class="text-xs text-slate-400">{{ labels.kind[row.kind] ?? row.kind }} · {{ row.created_at }}</div>
@@ -85,5 +91,5 @@ function load(params: Record<string, string | number | null>): void {
             <MoneyText :amount="row.kind === 'adjustment' ? -row.total : row.total" />
         </template>
     </DataTable>
-    <Pagination :current="invoices.current_page" :last="invoices.last_page" :from="invoices.from" :to="invoices.to" :total="invoices.total" @change="(page) => load({ page })" />
+    <Pagination :page="pagination" @change="(page) => load({ page })" @per-page-change="(size) => load({ page: 1, per_page: size })" />
 </template>

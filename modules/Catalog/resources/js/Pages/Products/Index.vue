@@ -15,7 +15,7 @@ import { getJson } from '@admin/http';
 import { labelOptions, recordOptions } from '@admin/options';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import { toast } from '@admin/toast';
-import type { ExtensionList } from '@admin/types';
+import type { ExtensionList, ListPageProps } from '@admin/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import ProductBulkClassification from '../../Components/ProductBulkClassification.vue';
@@ -29,15 +29,8 @@ const props = defineProps<{
     sort: ListSortState | null;
     /** Lượt nhập file chạy nền vừa bắt đầu — hỏi tiến độ ở URL này. */
     importRunUrl: string | null;
-    products: {
-        data: Array<{ id: number; product_code: string; name: string | null; brand: string | null; status: string; skus: number; image_url: string | null; missing: string[] }>;
-        current: number;
-        last: number;
-        from: number | null;
-        to: number | null;
-        total: number;
-        per_page: number;
-    };
+    products: Array<{ id: number; product_code: string; name: string | null; brand: string | null; status: string; skus: number; image_url: string | null; missing: string[] }>;
+    pagination: ListPageProps;
     canManage: boolean;
     classificationUrl: string | null;
     canManagePrices: boolean;
@@ -65,7 +58,6 @@ const list = useListQuery(() => baseUrl.value);
 const resultsReady = computed(() => draftKey.value === appliedKey.value && !list.loading.value);
 const brandOptions = computed(() => [{ value: 'none', label: t('catalog::admin.products_index.no_brand') }, ...props.filterOptions.brands.map((item) => ({ value: String(item.id), label: item.label }))]);
 const classificationOptions = computed(() => ({ ...props.filterOptions, collections: props.filterOptions.collections.filter((collection) => !collection.automatic) }));
-const perPageOptions = [30, 50, 100];
 const selected = ref<number[]>([]);
 // "Chọn tất cả kết quả lọc" (A5): id mọi sản phẩm khớp bộ lọc đang áp dụng (tối đa 2000) — thao tác hàng loạt nhận danh sách này.
 const matching = ref<{ ids: number[]; total: number; capped: boolean } | null>(null);
@@ -81,7 +73,7 @@ function updateSelection(ids: number[]): void {
 }
 
 function keepVisibleSelection(): void {
-    const visible = new Set(props.products.data.map((product) => product.id));
+    const visible = new Set(props.products.map((product) => product.id));
     updateSelection(selected.value.filter((id) => visible.has(id)));
 }
 
@@ -121,7 +113,7 @@ async function selectAllMatching(): Promise<void> {
         const result = await getJson<NonNullable<typeof matching.value>>(`${baseUrl.value}/ids`, query);
         if (revision === selectionRevision && products === props.products && resultsReady.value) {
             const ids = new Set(result.ids);
-            selected.value = products.data.filter((product) => ids.has(product.id)).map((product) => product.id);
+            selected.value = products.filter((product) => ids.has(product.id)).map((product) => product.id);
             matching.value = result;
         }
     } catch {
@@ -159,7 +151,7 @@ function submitImport(): void {
     importForm.post(props.fileUrls.import, { forceFormData: true });
 }
 
-function search(pageNumber = 1, pageSize = props.products.per_page, sort = props.sort): void {
+function search(pageNumber = 1, pageSize = props.pagination.per_page, sort = props.sort): void {
     if (filterTimer !== null) {
         clearTimeout(filterTimer);
         filterTimer = null;
@@ -268,7 +260,7 @@ async function pollImport(): Promise<void> {
         return;
     }
     if (importRun.value.finished) {
-        router.reload({ only: ['products'] });
+        router.reload({ only: ['products', 'pagination'] });
         return;
     }
     importTimer = setTimeout(pollImport, 2000);
@@ -283,7 +275,7 @@ onBeforeUnmount(() => {
 <template>
     <div>
         <Head :title="t('catalog::admin.products_index.products')" />
-        <PageHeader :title="t('catalog::admin.products_index.products')" :subtitle="t('catalog::admin.products_index.total_products', { total: products.total })">
+        <PageHeader :title="t('catalog::admin.products_index.products')" :subtitle="t('catalog::admin.products_index.total_products', { total: pagination.total })">
             <a :href="fileUrls.export" :class="secondaryButton" data-export>{{ t('catalog::admin.products_index.export_file') }}</a>
             <button v-if="canManage" type="button" :class="secondaryButton" data-import-toggle @click="showImport = !showImport">{{ t('catalog::admin.products_index.import_file') }}</button>
             <Link v-if="canManage" :href="`${baseUrl}/create`" :class="primaryButton">{{ t('catalog::admin.products_index.add_product') }}</Link>
@@ -335,13 +327,13 @@ onBeforeUnmount(() => {
         </div>
         <div v-if="matching" class="mb-2 rounded-md border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm text-indigo-900" data-select-matching>
             {{ t('catalog::admin.products_index.all_count_products_matching_filter', { count: matching.ids.length }) }}<span v-if="matching.capped"> {{ t('catalog::admin.products_index.most_count_total_narrow_filter', { count: matching.ids.length, total: matching.total }) }}</span>.
-            <button type="button" class="ml-1 underline" @click="updateSelection(products.data.map((product) => product.id))">{{ t('catalog::admin.products_index.select_only_page') }}</button>
+            <button type="button" class="ml-1 underline" @click="updateSelection(products.map((product) => product.id))">{{ t('catalog::admin.products_index.select_only_page') }}</button>
             <button type="button" class="ml-3 underline" @click="updateSelection([])">{{ t('catalog::admin.products_index.clear_selection') }}</button>
         </div>
-        <div v-else-if="extensions.actions.length && products.total > products.data.length" class="mb-2 text-sm" data-select-matching>
-            <button type="button" class="font-medium text-indigo-700 underline disabled:opacity-50" :disabled="!resultsReady || loadingMatching" @click="selectAllMatching">{{ t('catalog::admin.products_index.select_all_total_products_matching', { total: products.total }) }}</button>
+        <div v-else-if="extensions.actions.length && pagination.total > products.length" class="mb-2 text-sm" data-select-matching>
+            <button type="button" class="font-medium text-indigo-700 underline disabled:opacity-50" :disabled="!resultsReady || loadingMatching" @click="selectAllMatching">{{ t('catalog::admin.products_index.select_all_total_products_matching', { total: pagination.total }) }}</button>
         </div>
-        <DataTable :selected="selected" :columns="columns" :rows="products.data" :extensions="extensions" :sort="sort" :loading="!resultsReady" @update:selected="updateSelection" @sort="(next) => search(1, products.per_page, next)" :row-label="(product) => product.product_code" :row-url="canManage ? editProductUrl : undefined" :empty-text="t('catalog::admin.products_index.no_products')">
+        <DataTable :selected="selected" :columns="columns" :rows="products" :extensions="extensions" :sort="sort" :loading="!resultsReady" :list="list" @update:selected="updateSelection" @sort="(next) => search(1, pagination.per_page, next)" :row-label="(product) => product.product_code" :row-url="canManage ? editProductUrl : undefined" :empty-text="t('catalog::admin.products_index.no_products')">
             <template #cell-image="{ row }">
                 <component
                     :is="canManage ? Link : 'div'"
@@ -420,6 +412,6 @@ onBeforeUnmount(() => {
             </template>
         </DataTable>
 
-        <Pagination :current="products.current" :last="products.last" :from="products.from" :to="products.to" :total="products.total" :per-page="products.per_page" :per-page-options="perPageOptions" @change="search" @per-page-change="changePageSize" />
+        <Pagination :page="pagination" @change="search" @per-page-change="changePageSize" />
     </div>
 </template>

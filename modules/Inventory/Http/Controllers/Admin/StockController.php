@@ -27,14 +27,12 @@ use Modules\Inventory\Application\StockQueries;
 use Modules\Inventory\Contracts\StockPageLink;
 use Modules\Inventory\Http\Requests\StockChangeRequest;
 use Modules\Inventory\Persistence\Models\Location;
+use Modules\Shared\Http\ListPage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class StockController
 {
     public function __construct(private readonly AdminQueries $queries) {}
-
-    /** Sản phẩm mỗi trang (mọi variant của một sản phẩm luôn cùng trang). */
-    private const int PER_PAGE = 20;
 
     public function home(): RedirectResponse
     {
@@ -51,10 +49,8 @@ final class StockController
     {
         Gate::authorize('inventory.view');
 
-        $validated = $request->validate([
-            'per_page' => ['sometimes', 'integer', Rule::in([20, 50, 100])],
-        ]);
-        $perPage = (int) ($validated['per_page'] ?? self::PER_PAGE);
+        // Phân trang theo sản phẩm: mọi variant của một sản phẩm luôn cùng trang.
+        $perPage = ListPage::perPage($request);
         $criteria = $this->criteria($request->query());
         $page = max(1, (int) $request->query('page', 1));
         $result = $grid->page([...$criteria, 'ids' => $screen->filterIds('stock', $criteria['ext'])], $page, $perPage);
@@ -85,7 +81,8 @@ final class StockController
             ],
             'query' => $criteria,
             'optionFilters' => $result['option_filters'],
-            'pagination' => ['page' => $page, 'per_page' => $perPage, 'total' => $result['total_products'], 'variants' => $result['total_variants']],
+            'pagination' => ListPage::counted($page, $perPage, $result['total_products']),
+            'variantTotal' => $result['total_variants'],
             'threshold' => $lowStock->value(),
             'warnings' => ['no_location' => $result['locations'] === [], 'no_online_location' => $result['locations'] !== [] && $online === []],
             'mainLocation' => count($result['locations']) === 1 ? $result['locations'][0]->only(['id', 'name', 'address', 'province_code', 'lock_version']) : null,

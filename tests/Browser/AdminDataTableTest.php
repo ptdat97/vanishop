@@ -46,3 +46,11 @@ it('bôi đen chữ trong dòng để sao chép không mở trang', function () 
 
     $page->wait(0.5)->assertPathIs($this->index)->assertNoJavaScriptErrors();
 });
+
+it('lọc không ra dòng: báo "không có kết quả khớp bộ lọc" và nút Xoá bộ lọc về danh sách đầy đủ, khác với chưa có dữ liệu', function () {
+    $history = '/admin/pricing/history';
+    $page = visit("{$history}?q=khong-co-sku-nay&per_page=50")->assertPresent('[data-filtered-empty]')->assertSee('Không có kết quả khớp bộ lọc.');
+
+    $page->click('[data-clear-filters]')->assertQueryStringMissing('q')->assertQueryStringHas('per_page', '50')
+        ->assertMissing('[data-filtered-empty]')->assertSee('Chưa có lần đổi giá nào.')->assertNoJavaScriptErrors();
+});

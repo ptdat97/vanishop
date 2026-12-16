@@ -9,7 +9,7 @@ Hai giao diện, hai bộ luật. Skill Boost dùng kèm: `inertia-vue-developme
 
 | Cần | Dùng |
 |---|---|
-| Bảng, phân trang, lọc/sắp xếp theo URL | `Components/DataTable.vue`, `Pagination.vue`, `list.ts` (`useListQuery`, `nextSort`) |
+| Bảng, phân trang, lọc/sắp xếp theo URL | `Components/DataTable.vue` (`:list` → trạng thái "không khớp bộ lọc" + Xoá bộ lọc), `Pagination.vue` (`:page` = props `ListPage::props()` ở server), `list.ts` (`useListQuery` → `filtered`/`clear`, `nextSort`) |
 | Tiêu đề trang, nút, panel | `PageHeader.vue` (`back-url` mũi tên quay lại, slot `#badges`), `AdminButton.vue`, `AdminPanel.vue`, `styles.ts` (`primaryButton`, `inputClass`…) |
 | Lưu/Xoá form tạo/sửa | `FormSaveBar.vue` — thanh dính đáy (`processing`, `dirty`, `form`, `deletable`, `delete-hint`, slot `#start`) |
 | Tab trang con của mục menu | `ModuleTabs.vue` — layout tự vẽ từ `navigationTabs` ở trang danh sách (khai báo `AdminNavigation::tab()` ở server); trang không tự dựng tab |

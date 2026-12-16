@@ -15,7 +15,7 @@ import { getJson } from '@admin/http';
 import { useListQuery } from '@admin/list';
 import { labelOptions } from '@admin/options';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
-import type { ExtensionList } from '@admin/types';
+import type { ExtensionList, ListPageProps } from '@admin/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import type { InventoryLabels } from '../../labels';
@@ -39,7 +39,9 @@ const props = defineProps<{
     mainLocation: { id: number; name: string; address: string | null; province_code: string | null; lock_version: number } | null;
     query: Criteria;
     optionFilters: OptionFilter[];
-    pagination: { page: number; per_page: number; total: number; variants: number };
+    pagination: ListPageProps;
+    /** Tổng SKU khớp bộ lọc (phân trang theo sản phẩm). */
+    variantTotal: number;
     threshold: number;
     warnings: { no_location: boolean; no_online_location: boolean };
     locations: StockLocation[];
@@ -72,9 +74,6 @@ const columns = computed(() => [
     ...props.locations.map((location, index) => ({ key: `location-${index}`, label: location.code })),
     { key: 'actions', label: '', align: 'right' as const },
 ]);
-const lastPage = computed(() => Math.max(1, Math.ceil(props.pagination.total / props.pagination.per_page)));
-const firstResult = computed(() => (props.pagination.total === 0 ? null : (props.pagination.page - 1) * props.pagination.per_page + 1));
-const lastResult = computed(() => Math.min(props.pagination.page * props.pagination.per_page, props.pagination.total));
 const editableLocations = computed(() => props.locations.filter((location) => !location.external));
 
 /* ---------- Sửa từng ô ---------- */
@@ -121,7 +120,6 @@ function save(): void {
 }
 
 /* ---------- Lọc, phân trang ---------- */
-const perPageOptions = [20, 50, 100];
 const list = useListQuery(() => props.urls.base);
 
 function params(overrides: Partial<Criteria> & { page?: number; per_page?: number } = {}): Record<string, string | number | Record<string, string> | undefined> {
@@ -161,7 +159,7 @@ const selected = ref<number[]>([]);
 const allMatching = ref(false);
 const pageIds = computed(() => rows.value.map((row) => row.id));
 const pageAllSelected = computed(() => pageIds.value.length > 0 && pageIds.value.every((id) => selected.value.includes(id)));
-const selectedCount = computed(() => (allMatching.value ? props.pagination.variants : selected.value.length));
+const selectedCount = computed(() => (allMatching.value ? props.variantTotal : selected.value.length));
 const selectionScope = computed(() => (allMatching.value ? t('inventory::admin.stock_index.matching_filter_every_page') : t('inventory::admin.stock_index.current_page')));
 watch(selected, () => {
     if (!pageAllSelected.value) allMatching.value = false;
@@ -290,7 +288,7 @@ async function pollRun(): Promise<void> {
         return;
     }
     if (run.value.finished) {
-        router.reload({ only: ['products', 'pagination'] });
+        router.reload({ only: ['products', 'pagination', 'variantTotal'] });
         return;
     }
     runTimer = setTimeout(pollRun, 2000);
@@ -376,8 +374,8 @@ onBeforeUnmount(() => runTimer && clearTimeout(runTimer));
         <span class="font-medium" aria-live="polite">
             {{ allMatching ? t('inventory::admin.stock_index.all_selected_count_skus_matching', { selected_count: selectedCount }) : t('inventory::admin.stock_index.selected_count_skus_current_page', { selected_count: selectedCount }) }}
         </span>
-        <button v-if="pageAllSelected && !allMatching && pagination.variants > pageIds.length" type="button" class="text-indigo-700 underline" @click="allMatching = true">
-            {{ t('inventory::admin.stock_index.select_all_variants_skus_matching', { variants: pagination.variants }) }}
+        <button v-if="pageAllSelected && !allMatching && variantTotal > pageIds.length" type="button" class="text-indigo-700 underline" @click="allMatching = true">
+            {{ t('inventory::admin.stock_index.select_all_variants_skus_matching', { variants: variantTotal }) }}
         </button>
         <Select v-model="bulk.action" :options="bulkActions" class="w-52" :aria-label="t('inventory::admin.stock_index.bulk_actions')" />
         <input v-if="bulk.action !== 'zero'" v-model.number="bulk.quantity" type="number" :class="[inputClass, 'w-24']" :placeholder="bulk.action === 'adjust' ? '+10 / -2' : t('inventory::admin.stock_index.quantity')" :aria-label="t('inventory::admin.stock_index.quantity')" />
@@ -390,7 +388,7 @@ onBeforeUnmount(() => runTimer && clearTimeout(runTimer));
     </div>
 
     <div v-if="locations.length" data-stock-grid>
-        <DataTable :columns="columns" :rows="rows" :loading="list.loading.value" :row-class="(row) => (row.first ? 'align-top border-t-2 border-slate-200' : 'align-top')" :row-label="(row) => row.sku" :empty-text="t('inventory::admin.stock_index.no_matching_products')">
+        <DataTable :columns="columns" :rows="rows" :list="list" :row-class="(row) => (row.first ? 'align-top border-t-2 border-slate-200' : 'align-top')" :row-label="(row) => row.sku" :empty-text="t('inventory::admin.stock_index.no_matching_products')">
             <template #head-select>
                 <input type="checkbox" :checked="pageAllSelected" :aria-label="t('inventory::admin.stock_index.select_whole_page')" @change="toggle(pageIds, ($event.target as HTMLInputElement).checked)" />
             </template>
@@ -444,8 +442,8 @@ onBeforeUnmount(() => runTimer && clearTimeout(runTimer));
             </template>
         </DataTable>
     </div>
-    <p class="mt-2 text-xs text-slate-500">{{ t('inventory::admin.stock_index.total_products_variants_skus', { total: pagination.total, variants: pagination.variants }) }}</p>
-    <Pagination :current="pagination.page" :last="lastPage" :from="firstResult" :to="lastResult" :total="pagination.total" :per-page="pagination.per_page" :per-page-options="perPageOptions" @change="(target) => visit(params({ page: target }))" @per-page-change="changePageSize" />
+    <p class="mt-2 text-xs text-slate-500">{{ t('inventory::admin.stock_index.total_products_variants_skus', { total: pagination.total, variants: variantTotal }) }}</p>
+    <Pagination :page="pagination" @change="(target) => visit(params({ page: target }))" @per-page-change="changePageSize" />
 
     <div v-if="dirty" class="sticky bottom-0 mt-4 flex flex-wrap items-center gap-2 rounded-lg border border-indigo-200 bg-white p-3 shadow-lg" data-stock-savebar>
         <span class="text-sm font-medium">{{ t('inventory::admin.stock_index.dirty_cells_edited', { dirty }) }}</span>

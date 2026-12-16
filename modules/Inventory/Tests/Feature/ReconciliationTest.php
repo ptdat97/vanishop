@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Inventory\Application\StockAdjustmentService;
@@ -91,4 +92,12 @@ it('màn hình đối soát cần quyền xem tồn kho và hiển thị phiên 
 
     $this->actingAs(T::staff(['admin.access']), 'staff');
     $this->get('/admin/inventory/reconciliations')->assertForbidden();
+});
+
+it('danh sách phiên đối soát: phân trang server, không còn cắt 100 phiên mới nhất', function () {
+    DB::table('inventory_reconciliations')->insert(array_map(fn (int $i): array => ['source' => 'internal_verify', 'started_at' => now()->subMinutes($i)], range(1, 101)));
+    $this->actingAs(T::staff(['admin.access', 'inventory.view']), 'staff');
+
+    $this->get('/admin/inventory/reconciliations')->assertInertia(fn (Assert $page) => $page->has('runs', 30)->where('pagination.total', fn (int $total): bool => $total >= 101));
+    $this->get('/admin/inventory/reconciliations?per_page=100&page=2')->assertInertia(fn (Assert $page) => $page->where('pagination.current', 2)->where('pagination.per_page', 100)->has('runs'));
 });

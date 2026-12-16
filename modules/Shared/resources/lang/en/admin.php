@@ -23,6 +23,8 @@ return [
         'pending_queues_have_work' => ':pending queues have work',
     ],
     'data_table' => [
+        'no_filtered_results' => 'No results match the filters.',
+        'clear_filters' => 'Clear filters',
         'count_selected' => ':count selected',
         'data_table_scroll_horizontally_see' => 'Data table; scroll horizontally to see more columns',
         'deselect' => 'Deselect',

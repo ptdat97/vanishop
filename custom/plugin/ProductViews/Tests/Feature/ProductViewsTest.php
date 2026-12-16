@@ -88,7 +88,7 @@ it('Admin: cột "Lượt xem 30 ngày" ở danh sách sản phẩm', function (
 
     $this->actingAs(T::staff(['admin.access', 'catalog.view']), 'staff')
         ->get('/admin/catalog/products')->assertOk()
-        ->assertInertia(fn (Assert $page) => $page->missing('products.data.0.views')
+        ->assertInertia(fn (Assert $page) => $page->missing('products.0.views')
             ->where('extensions.columns', fn (mixed $columns): bool => collect($columns)->contains('key', 'vani.product-views:views'))
             ->where("extensions.values.{$this->product->id}", fn (mixed $values): bool => collect($values)->get('vani.product-views:views') === 7));
 });

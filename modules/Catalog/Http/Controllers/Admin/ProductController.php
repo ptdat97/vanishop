@@ -44,6 +44,7 @@ use Modules\Catalog\Persistence\Models\Variant;
 use Modules\Catalog\Persistence\Models\Video;
 use Modules\Extension\Contracts\AdminScreen;
 use Modules\Shared\Contracts\Settings;
+use Modules\Shared\Http\ListPage;
 use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\BulkRun;
 use Modules\Shared\Support\SimpleXlsx;
@@ -65,7 +66,7 @@ final class ProductController
     {
         Gate::authorize('catalog.view');
 
-        $perPage = (int) ($request->validate(['per_page' => ['sometimes', 'integer', Rule::in([30, 50, 100])]])['per_page'] ?? 30);
+        $perPage = ListPage::perPage($request);
         ['search' => $search, 'status' => $status, 'taxonomy' => $taxonomy, 'plugin_ids' => $pluginIds] = $this->listFilters($request, $screen);
         $sort = ListSort::fromRequest($request, ['product_code' => 'product_code', 'status' => 'status']);
 
@@ -89,24 +90,17 @@ final class ProductController
             // Lượt nhập file chạy nền vừa bắt đầu (applyImport chuyển về đây với ?import_run=…).
             'importRunUrl' => is_string($request->query('import_run')) && preg_match('/^[0-9a-z-]{36}$/', (string) $request->query('import_run')) === 1 && $canManage
                 ? route('admin.catalog.products.import.runs.show', (string) $request->query('import_run')) : null,
-            'products' => [
-                'data' => $products->getCollection()->map(fn (Product $product): array => [
-                    'missing' => array_map(fn (string $key): string => __(AdminQueries::MISSING[$key]), $missing[$product->id] ?? []),
-                    'id' => $product->id,
-                    'product_code' => $product->product_code,
-                    'name' => $product->translate('name'),
-                    'status' => $product->status->value,
-                    'brand' => $product->brand?->name,
-                    'skus' => $product->variants_count,
-                    'image_url' => $product->commonImages->first()?->media->url(160),
-                ])->all(),
-                'current' => $products->currentPage(),
-                'last' => $products->lastPage(),
-                'from' => $products->firstItem(),
-                'to' => $products->lastItem(),
-                'total' => $products->total(),
-                'per_page' => $products->perPage(),
-            ],
+            'pagination' => ListPage::props($products),
+            'products' => $products->getCollection()->map(fn (Product $product): array => [
+                'missing' => array_map(fn (string $key): string => __(AdminQueries::MISSING[$key]), $missing[$product->id] ?? []),
+                'id' => $product->id,
+                'product_code' => $product->product_code,
+                'name' => $product->translate('name'),
+                'status' => $product->status->value,
+                'brand' => $product->brand?->name,
+                'skus' => $product->variants_count,
+                'image_url' => $product->commonImages->first()?->media->url(160),
+            ])->all(),
             'canManage' => $canManage,
             'classificationUrl' => $canManage ? route('admin.catalog.products.bulk-classify') : null,
             'canManagePrices' => Gate::allows('pricing.manage'),

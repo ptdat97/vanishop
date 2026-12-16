@@ -16,6 +16,7 @@ use Modules\Customer\Contracts\Customers;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Shared\Contracts\PhoneNumberPolicy;
+use Modules\Shared\Http\ListPage;
 use Modules\Shared\Support\StoreClock;
 use Plugin\Workflow\Jobs\ProcessRun;
 use Plugin\Workflow\Persistence\WorkflowRule;
@@ -48,7 +49,7 @@ final class RunController
             ->when($filters['to'] ?? null, fn ($query, $to) => $query->where('created_at', '<', StoreClock::fromInput($to.'T00:00')->addDay()))
             ->when($orderId !== null, fn ($query) => $query->where('order_id', $orderId))
             ->when($customerId !== null, fn ($query) => $query->where('customer_id', $customerId))
-            ->orderByDesc('id')->paginate(30)->withQueryString();
+            ->orderByDesc('id')->paginate(ListPage::perPage($request))->withQueryString();
         $numbers = $orders->numbers(array_values(array_unique(array_filter($runs->getCollection()->pluck('order_id')->all()))));
 
         return Inertia::render('Workflow::Runs', [
@@ -72,7 +73,8 @@ final class RunController
                     'note' => $this->note($entry),
                     'at' => StoreClock::format(Carbon::parse($entry['at'])),
                 ], $run->log ?? []),
-            ]),
+            ])->items(),
+            'pagination' => ListPage::props($runs),
             'filters' => ['rule' => $filters['rule'] ?? null, 'status' => $filters['status'] ?? null, 'from' => $filters['from'] ?? null,
                 'to' => $filters['to'] ?? null, 'order' => $filters['order'] ?? '', 'phone' => $filters['phone'] ?? ''],
             'rules' => WorkflowRule::query()->orderBy('name')->get(['id', 'name'])->map(fn (WorkflowRule $rule): array => ['value' => $rule->id, 'label' => $rule->name])->all(),

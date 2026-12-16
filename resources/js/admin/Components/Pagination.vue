@@ -3,15 +3,38 @@ import { t } from '@admin/i18n';
 import { PaginationEllipsis, PaginationList, PaginationListItem, PaginationNext, PaginationPrev, PaginationRoot } from 'reka-ui';
 import Select from '@admin/Components/Select.vue';
 import { actionFocusClass } from '@admin/styles';
+import type { ListPageProps } from '@admin/types';
 import { computed } from 'vue';
 
 /** Phân trang server-side; khoảng kết quả được truyền từ paginator để không phải ước lượng. */
-const props = defineProps<{ current: number; last: number; from?: number | null; to?: number | null; total?: number; perPage?: number; perPageOptions?: number[]; compact?: boolean }>();
+/**
+ * Phân trang danh sách Admin. Danh sách chính truyền `page` = props `ListPage::props()` của server (trang, tổng, số dòng/trang
+ * và lựa chọn); danh sách phụ (popup, thư viện ảnh) truyền từng prop. `change` = trang mới, `perPageChange` = số dòng mới.
+ */
+const props = defineProps<{
+    page?: ListPageProps;
+    current?: number;
+    last?: number;
+    from?: number | null;
+    to?: number | null;
+    total?: number;
+    perPage?: number;
+    perPageOptions?: number[];
+    compact?: boolean;
+}>();
 const emit = defineEmits<{ change: [page: number]; perPageChange: [perPage: number] }>();
+
+const current = computed(() => props.page?.current ?? props.current ?? 1);
+const last = computed(() => props.page?.last ?? props.last ?? 1);
+const from = computed(() => props.page?.from ?? props.from);
+const to = computed(() => props.page?.to ?? props.to);
+const total = computed(() => props.page?.total ?? props.total);
+const perPage = computed(() => props.page?.per_page ?? props.perPage);
+const perPageOptions = computed(() => props.page?.per_page_options ?? props.perPageOptions);
 
 const item = `${actionFocusClass} min-w-9 rounded-md border px-3 py-1.5 text-sm`;
 const inactiveItem = 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40';
-const perPageChoices = computed(() => (props.perPageOptions ?? []).map((value) => ({ value, label: t('shared::admin.pagination.per_page_option', { value }) })));
+const perPageChoices = computed(() => (perPageOptions.value ?? []).map((value) => ({ value, label: t('shared::admin.pagination.per_page_option', { value }) })));
 </script>
 
 <template>

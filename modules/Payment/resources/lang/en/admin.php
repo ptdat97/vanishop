@@ -32,7 +32,6 @@ return [
         'mark_reconciliation_line_resolved' => 'Mark this reconciliation line as resolved?',
         'method' => 'Method',
         'most_refunding' => 'At most :refunding',
-        'no_payments_order' => 'No payments for this order.',
         'no_payments_yet' => 'No payments yet.',
         'note' => 'Note',
         'order' => 'Order',

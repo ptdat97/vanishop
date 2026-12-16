@@ -22,15 +22,13 @@ use Modules\Payment\Domain\PaymentStatus;
 use Modules\Payment\Persistence\Models\Payment;
 use Modules\Payment\Persistence\Models\Refund;
 use Modules\Shared\Domain\Money\Money;
+use Modules\Shared\Http\ListPage;
 use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\StoreClock;
 
 final class PaymentController
 {
     public function __construct(private readonly AdminQueries $queries) {}
-
-    /** Số dòng mỗi trang (mặc định là giá trị đầu) — như danh sách đơn hàng. */
-    private const array PER_PAGE_OPTIONS = [30, 50, 100];
 
     public function home(): RedirectResponse
     {
@@ -46,7 +44,7 @@ final class PaymentController
         $extensionIds = $screen->filterIds('payment', $extensionFilters);
         $status = $request->query('status');
         $search = is_string($request->query('q')) ? trim($request->query('q')) : '';
-        $perPage = in_array((int) $request->query('per_page'), self::PER_PAGE_OPTIONS, true) ? (int) $request->query('per_page') : self::PER_PAGE_OPTIONS[0];
+        $perPage = ListPage::perPage($request);
         $sort = ListSort::fromRequest($request, ['amount' => 'payments.amount', 'created_at' => 'payments.created_at']);
         $orderId = $search === '' ? null : ($orders->findByNumber($search)->id ?? 0);
         $page = $this->queries->payments(is_string($status) ? $status : '', $orderId, $extensionIds, $perPage, $sort);
@@ -83,8 +81,7 @@ final class PaymentController
                 'can_capture' => $payment->status === PaymentStatus::Authorized && $gateways->get($payment->gateway_code) instanceof CapturesLater,
                 'can_refund' => $payment->status->hasCollected() && $payment->refunded_amount < $payment->amount,
             ])->all(),
-            'pagination' => ['page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'from' => $page->firstItem(), 'to' => $page->lastItem(), 'total' => $page->total(), 'per_page' => $page->perPage()],
-            'perPageOptions' => self::PER_PAGE_OPTIONS,
+            'pagination' => ListPage::props($page),
             // EP v3 X5: kênh chuyển trả của plugin; dòng đối soát lệch chờ xử lý.
             'payouts' => array_values(array_map(fn (mixed $payout): array => ['code' => $payout->code(), 'label' => $payout->label()], $service->payouts())),
             'reconciliationUrl' => route('admin.payment.reconciliation.bulk-resolve'),

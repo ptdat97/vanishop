@@ -2,6 +2,9 @@
 import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
+import Pagination from '@admin/Components/Pagination.vue';
+import { useListQuery } from '@admin/list';
+import type { ListPageProps } from '@admin/types';
 import { Head } from '@inertiajs/vue3';
 
 type ReconciliationRun = {
@@ -16,10 +19,14 @@ type ReconciliationRun = {
     finished_at: string | null;
 };
 
-defineProps<{
+const props = defineProps<{
     baseUrl: string;
     runs: ReconciliationRun[];
+    pagination: ListPageProps;
 }>();
+
+const list = useListQuery(() => props.baseUrl);
+const go = (page = 1, perPage = props.pagination.per_page): void => list.visit({ page, per_page: perPage });
 
 const columns = [
     { key: 'source_label', label: t('inventory::admin.reconciliations_index.source') },
@@ -38,7 +45,8 @@ const columns = [
         :subtitle="t('inventory::admin.reconciliations_index.results_vaniinventoryverify_daily_vaniwarehousereconcile_external')"
     />
 
-    <DataTable :columns="columns" :rows="runs" :row-label="(run) => run.source_label" :row-url="(run) => `${baseUrl}/${run.id}`" :empty-text="t('inventory::admin.reconciliations_index.no_reconciliation_sessions_yet')">
+    <DataTable :columns="columns" :rows="runs" :list="list" :row-label="(run) => run.source_label" :row-url="(run) => `${baseUrl}/${run.id}`" :empty-text="t('inventory::admin.reconciliations_index.no_reconciliation_sessions_yet')">
         <template #cell-open="{ row }"><span :class="row.open > 0 ? 'font-medium text-red-600' : 'text-green-600'">{{ row.open }}</span></template>
     </DataTable>
+    <Pagination :page="pagination" @change="go" @per-page-change="(size) => go(1, size)" />
 </template>

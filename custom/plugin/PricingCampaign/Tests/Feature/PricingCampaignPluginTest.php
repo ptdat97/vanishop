@@ -290,3 +290,15 @@ it('cache trang: chiến dịch đang bật tra một lần cho các trang; sử
 });
 
 DemoContentContract::define('vani.pricing-campaign', fn () => app(PricingCampaignDemoContent::class), fn () => new FakeDemoStore(products: ['VS-1' => test()->s->product_id]));
+
+it('danh sách chiến dịch: phân trang server, tìm theo tên', function () {
+    $now = now();
+    DB::table('plg_pricing_campaigns')->insert(array_map(fn (int $i): array => [
+        'name' => "Flash sale {$i}", 'translations' => '{}', 'starts_at' => $now, 'ends_at' => $now->copy()->addDay(), 'created_at' => $now, 'updated_at' => $now,
+    ], range(1, 31)));
+    DB::table('plg_pricing_campaigns')->insert(['name' => 'Tri ân thành viên', 'translations' => '{}', 'starts_at' => $now, 'ends_at' => $now->copy()->addDay(), 'created_at' => $now, 'updated_at' => $now]);
+
+    $this->get($this->base)->assertInertia(fn (Assert $page) => $page->has('campaigns', 30)->where('pagination.total', 32));
+    $this->get("{$this->base}?page=2")->assertInertia(fn (Assert $page) => $page->has('campaigns', 2)->where('pagination.current', 2));
+    $this->get("{$this->base}?q=tri ân")->assertInertia(fn (Assert $page) => $page->has('campaigns', 1)->where('campaigns.0.name', 'Tri ân thành viên'));
+});

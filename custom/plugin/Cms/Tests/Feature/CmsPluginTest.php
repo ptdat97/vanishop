@@ -184,8 +184,8 @@ it('Admin: tạo trang (slug từ tiêu đề có dấu), slug trùng → lỗi,
     Carbon::setTestNow('2026-10-03T03:00:00Z');
     $this->actingAs($this->editor, 'staff');
 
-    $this->get("{$this->admin}/pages?per_page=50")->assertOk()->assertInertia(fn (Assert $page) => $page->component('Cms::Content/Index')->where('kind', 'pages')->where('items.per_page', 50));
-    $this->get("{$this->admin}/pages?per_page=101")->assertSessionHasErrors('per_page');
+    $this->get("{$this->admin}/pages?per_page=50")->assertOk()->assertInertia(fn (Assert $page) => $page->component('Cms::Content/Index')->where('kind', 'pages')->where('pagination.per_page', 50));
+    $this->get("{$this->admin}/pages?per_page=101")->assertOk()->assertInertia(fn (Assert $page) => $page->where('pagination.per_page', 30));
     $this->post("{$this->admin}/pages", ['title' => 'Chính sách bảo mật', 'body' => 'Nội dung', 'status' => 'published', 'show_in_footer' => '1'])
         ->assertRedirect()->assertSessionHasNoErrors();
     $page = Page::query()->sole();
@@ -197,7 +197,7 @@ it('Admin: tạo trang (slug từ tiêu đề có dấu), slug trùng → lỗi,
         ->assertRedirect()->assertSessionHasNoErrors();
     expect($page->fresh())->slug->toBe('bao-mat')->and($page->fresh()->published_at->toIso8601String())->toBe('2026-10-05T01:00:00+00:00');
 
-    $this->get("{$this->admin}/pages")->assertInertia(fn (Assert $p) => $p->where('items.data.0.status', 'scheduled'));
+    $this->get("{$this->admin}/pages")->assertInertia(fn (Assert $p) => $p->where('items.0.status', 'scheduled'));
     $this->get("{$this->admin}/pages/{$page->id}")->assertInertia(fn (Assert $p) => $p->component('Cms::Content/Form')
         ->where('item.published_at', '2026-10-05T08:00')->where('item.preview_url', fn (string $url) => str_contains($url, 'signature=')));
 

@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { t } from '@admin/i18n';
+import { useListQuery } from '@admin/list';
 import DataTable from '@admin/Components/DataTable.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Pagination from '@admin/Components/Pagination.vue';
+import type { ListPageProps } from '@admin/types';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import { kindLabels as kindLabelsOf, statusLabels as statusLabelsOf, type Kind } from './labels';
 const kindLabels = kindLabelsOf();
@@ -14,29 +16,22 @@ const statusLabels = statusLabelsOf();
 const props = defineProps<{
     kind: Kind;
     search: string;
-    items: {
-        data: Array<{
-            id: number;
-            title: string;
-            slug: string;
-            status: string;
-            published_at: string | null;
-            updated_at: string | null;
-            url: string | null;
-        }>;
-        current_page: number;
-        last_page: number;
-        from: number | null;
-        to: number | null;
-        total: number;
-        per_page: number;
-    };
+    items: Array<{
+        id: number;
+        title: string;
+        slug: string;
+        status: string;
+        published_at: string | null;
+        updated_at: string | null;
+        url: string | null;
+    }>;
+    pagination: ListPageProps;
     can: { manage: boolean };
     urls: { index: string; create: string };
 }>();
 
 const q = ref(props.search);
-const perPageOptions = [20, 50, 100];
+const list = useListQuery(() => props.urls.index);
 const columns = [
     { key: 'title', label: t('vani-cms::admin.content_index.title') },
     { key: 'status', label: t('vani-cms::admin.content_index.status') },
@@ -44,8 +39,8 @@ const columns = [
     { key: 'actions', label: '', align: 'right' as const },
 ];
 
-function submitSearch(page = 1, pageSize = props.items.per_page): void {
-    router.get(props.urls.index, { q: q.value || undefined, page: page > 1 ? page : undefined, per_page: pageSize }, { preserveState: true });
+function submitSearch(page = 1, pageSize = props.pagination.per_page): void {
+    list.visit({ q: q.value, page, per_page: pageSize });
 }
 
 function changePageSize(pageSize: number): void {
@@ -66,7 +61,7 @@ function changePageSize(pageSize: number): void {
         </form>
     </div>
 
-    <DataTable :columns="columns" :rows="items.data" :row-label="(item) => item.title" :row-url="(item) => `${urls.index}/${item.id}`" :empty-text="t('vani-cms::admin.content_index.no_singular_yet', { singular: kindLabels[kind].singular })">
+    <DataTable :columns="columns" :rows="items" :list="list" :row-label="(item) => item.title" :row-url="(item) => `${urls.index}/${item.id}`" :empty-text="t('vani-cms::admin.content_index.no_singular_yet', { singular: kindLabels[kind].singular })">
         <template #cell-title="{ row }">
             <span class="font-medium">{{ row.title }}</span>
             <div class="text-xs text-slate-400">/{{ kind === 'pages' ? 'trang' : 'tin-tuc' }}/{{ row.slug }}</div>
@@ -80,5 +75,5 @@ function changePageSize(pageSize: number): void {
         </template>
     </DataTable>
 
-    <Pagination :current="items.current_page" :last="items.last_page" :from="items.from" :to="items.to" :total="items.total" :per-page="items.per_page" :per-page-options="perPageOptions" @change="submitSearch" @per-page-change="changePageSize" />
+    <Pagination :page="pagination" @change="submitSearch" @per-page-change="changePageSize" />
 </template>

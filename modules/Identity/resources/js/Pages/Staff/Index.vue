@@ -4,6 +4,7 @@ import { useListQuery, type ListSortState } from '@admin/list';
 import DataTable from '@admin/Components/DataTable.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Pagination from '@admin/Components/Pagination.vue';
+import type { ListPageProps } from '@admin/types';
 import Select from '@admin/Components/Select.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { useDateTime } from '@admin/datetime';
@@ -18,15 +19,8 @@ const props = defineProps<{
     filters: { q: string; role: number | null; status: string | null };
     sort: ListSortState | null;
     roles: Array<{ id: number; name: string }>;
-    staff: {
-        data: Array<{ id: number; name: string; email: string; status: string; roles: string[]; last_login_at: string | null }>;
-        current_page: number;
-        last_page: number;
-        from: number | null;
-        to: number | null;
-        total: number;
-        per_page: number;
-    };
+    staff: Array<{ id: number; name: string; email: string; status: string; roles: string[]; last_login_at: string | null }>;
+    pagination: ListPageProps;
 }>();
 
 const formatDate = useDateTime();
@@ -39,17 +33,16 @@ const columns = [
 const q = ref(props.filters.q);
 const list = useListQuery(() => props.baseUrl);
 
-const perPageOptions = [25, 50, 100];
 
 function search(changes: { role?: number | null; status?: string | null; page?: number; per_page?: number; sort?: ListSortState | null } = {}): void {
     const { sort = props.sort, ...rest } = changes;
-    list.visit({ q: q.value, role: props.filters.role, status: props.filters.status, per_page: props.staff.per_page, ...list.sortQuery(sort), ...rest });
+    list.visit({ q: q.value, role: props.filters.role, status: props.filters.status, per_page: props.pagination.per_page, ...list.sortQuery(sort), ...rest });
 }
 </script>
 
 <template>
     <Head :title="t('identity::admin.staff_index.staff')" />
-    <PageHeader :title="t('identity::admin.staff_index.staff')" :subtitle="t('identity::admin.staff_index.total_staff', { total: staff.total })">
+    <PageHeader :title="t('identity::admin.staff_index.staff')" :subtitle="t('identity::admin.staff_index.total_staff', { total: pagination.total })">
         <Link :href="`${baseUrl}/create`" :class="primaryButton">{{ t('identity::admin.staff_index.invite_staff') }}</Link>
     </PageHeader>
 
@@ -64,7 +57,7 @@ function search(changes: { role?: number | null; status?: string | null; page?: 
         <button type="submit" :class="secondaryButton">{{ t('identity::admin.staff_index.search') }}</button>
     </form>
 
-    <DataTable :columns="columns" :rows="staff.data" :sort="sort" :loading="list.loading.value" @sort="(next) => search({ sort: next })" :row-label="(member) => member.email" :row-url="(member) => `${baseUrl}/${member.id}/edit`" :empty-text="t('identity::admin.staff_index.no_matching_staff')">
+    <DataTable :columns="columns" :rows="staff" :sort="sort" :list="list" @sort="(next) => search({ sort: next })" :row-label="(member) => member.email" :row-url="(member) => `${baseUrl}/${member.id}/edit`" :empty-text="t('identity::admin.staff_index.no_matching_staff')">
         <template #cell-name="{ row }">
             <div class="font-medium">{{ row.name }}</div>
             <div class="text-xs text-slate-400">{{ row.email }}</div>
@@ -75,5 +68,5 @@ function search(changes: { role?: number | null; status?: string | null; page?: 
         </template>
         <template #cell-last_login_at="{ row }">{{ formatDate(row.last_login_at) }}</template>
     </DataTable>
-    <Pagination :current="staff.current_page" :last="staff.last_page" :from="staff.from" :to="staff.to" :total="staff.total" :per-page="staff.per_page" :per-page-options="perPageOptions" @change="search({ page: $event })" @per-page-change="search({ page: 1, per_page: $event })" />
+    <Pagination :page="pagination" @change="search({ page: $event })" @per-page-change="search({ page: 1, per_page: $event })" />
 </template>

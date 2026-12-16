@@ -343,3 +343,16 @@ it('Builder trang chủ xếp loại block của plugin sau thành phần hệ t
 });
 
 DemoContentContract::define('vani.bundles', fn () => app(BundlesDemoContent::class), fn () => new FakeDemoStore(array_map(fn (string $code): int => Catalog::product(null, ['product_code' => $code])->id, array_combine($codes = ['VS-DSC6826', 'VS-DSC7406', 'VS-DTT9540', 'VS-VNQ9889', 'VS-VNQ7102'], $codes))));
+
+it('danh sách combo: phân trang server, tìm theo tên hoặc đường dẫn', function () {
+    foreach (range(1, 31) as $i) {
+        Bundle::query()->create(['slug' => "combo-{$i}", 'translations' => ['vi' => ['name' => "Combo số {$i}"]], 'discount_basis_points' => 1000, 'position' => $i]);
+    }
+    Bundle::query()->create(['slug' => 'set-dam-he', 'translations' => ['vi' => ['name' => 'Bộ đầm mùa hè']], 'discount_basis_points' => 1000, 'position' => 99]);
+    manageBundles($this);
+    $url = route('admin.plugins.vani-bundles.index');
+
+    $this->get($url)->assertInertia(fn (Assert $page) => $page->has('bundles', 30)->where('pagination.total', fn (int $total): bool => $total >= 32));
+    $this->get("{$url}?q=set-dam")->assertInertia(fn (Assert $page) => $page->has('bundles', 1)->where('bundles.0.slug', 'set-dam-he'));
+    $this->get("{$url}?q=combo-&per_page=50")->assertInertia(fn (Assert $page) => $page->has('bundles', 31)->where('pagination.per_page', 50));
+});

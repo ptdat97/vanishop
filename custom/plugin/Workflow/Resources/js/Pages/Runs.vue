@@ -3,6 +3,7 @@ import DataTable from '@admin/Components/DataTable.vue';
 import DateInput from '@admin/Components/DateInput.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Pagination from '@admin/Components/Pagination.vue';
+import type { ListPageProps } from '@admin/types';
 import Select from '@admin/Components/Select.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { confirmAction } from '@admin/confirm';
@@ -31,7 +32,8 @@ type Row = {
 
 /** Lượt chạy của luật tự động hoá: lọc, xem từng bước, chạy lại lượt lỗi, huỷ lượt đang chờ (spec §7.3). */
 const props = defineProps<{
-    runs: { data: Row[]; current_page: number; last_page: number; from: number | null; to: number | null; total: number };
+    runs: Row[];
+    pagination: ListPageProps;
     filters: { rule: number | null; status: string | null; from: string | null; to: string | null; order: string; phone: string };
     rules: Array<{ value: number; label: string }>;
     statuses: Array<{ value: string; label: string }>;
@@ -41,7 +43,7 @@ const props = defineProps<{
 
 const filters = reactive({ ...props.filters, rule: props.filters.rule ? Number(props.filters.rule) : null });
 const list = useListQuery(() => props.urls.index);
-const search = (page = 1) => list.visit({ ...filters, page });
+const search = (page = 1, perPage = props.pagination.per_page) => list.visit({ ...filters, page, per_page: perPage });
 const selected = ref<number[]>([]);
 const open = ref<number | null>(null);
 
@@ -78,7 +80,7 @@ async function bulk(kind: 'retry' | 'cancel', ids: number[], clear: () => void):
             <button type="submit" class="sr-only">{{ t('vani-workflow::admin.runs.filter') }}</button>
         </form>
 
-        <DataTable v-model:selected="selected" :columns="columns" :rows="runs.data" :selectable="can.manage" :loading="list.loading.value" :row-label="(row) => `#${row.id}`" :row-class="() => 'align-top'" :row-click="(row) => (open = open === row.id ? null : row.id)" :empty-text="t('vani-workflow::admin.runs.empty')">
+        <DataTable v-model:selected="selected" :columns="columns" :rows="runs" :selectable="can.manage" :list="list" :row-label="(row) => `#${row.id}`" :row-class="() => 'align-top'" :row-click="(row) => (open = open === row.id ? null : row.id)" :empty-text="t('vani-workflow::admin.runs.empty')">
             <template #bulk="{ selected: ids, clear }">
                 <button type="button" class="rounded px-2 py-1 text-xs underline" @click="bulk('retry', ids as number[], clear)">{{ t('vani-workflow::admin.runs.retry') }}</button>
                 <button type="button" class="rounded px-2 py-1 text-xs underline" @click="bulk('cancel', ids as number[], clear)">{{ t('vani-workflow::admin.runs.cancel') }}</button>
@@ -103,6 +105,6 @@ async function bulk(kind: 'retry' | 'cancel', ids: number[], clear: () => void):
                 <div v-if="row.last_error" class="mt-1 max-w-xs text-xs text-red-700">{{ row.last_error }}</div>
             </template>
         </DataTable>
-        <Pagination :current="runs.current_page" :last="runs.last_page" :from="runs.from" :to="runs.to" :total="runs.total" @change="(page) => search(page)" />
+        <Pagination :page="pagination" @change="(page) => search(page)" @per-page-change="(size) => search(1, size)" />
     </div>
 </template>

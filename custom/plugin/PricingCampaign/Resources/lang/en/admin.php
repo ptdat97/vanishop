@@ -4,6 +4,7 @@
 
 return [
     'index' => [
+        'search' => 'Search by campaign name…',
         'title' => 'Pricing campaigns',
         'subtitle' => 'Flash sales, hot deals, member prices, weekend sales, golden hours. Each campaign creates a price list and a Campaign (read-only there).',
         'view_page' => 'View Deals page',

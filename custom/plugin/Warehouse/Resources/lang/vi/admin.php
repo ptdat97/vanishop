@@ -36,6 +36,7 @@ return [
         'yes' => 'Có',
     ],
     'transfers_index' => [
+        'search' => 'Tìm theo mã phiếu hoặc tham chiếu…',
         'sku_placeholder' => 'SKU, vd. LM-DR01-M',
         'cancel' => 'Huỷ',
         'cancel_transfer' => 'Huỷ phiếu chuyển kho?',

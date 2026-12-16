@@ -7,7 +7,6 @@ namespace Modules\Customer\Http\Controllers\Admin;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -26,6 +25,7 @@ use Modules\Ordering\Contracts\CustomerOrders;
 use Modules\Ordering\Contracts\Data\OrderDetail;
 use Modules\Ordering\Contracts\Data\OrderPermissions;
 use Modules\Shared\Http\ListFilters;
+use Modules\Shared\Http\ListPage;
 use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\ContactMask;
 use Modules\Shared\Support\Phones;
@@ -41,10 +41,7 @@ final class CustomerController
     public function index(Request $request, CustomerQueries $queries, AdminScreen $screen, CustomerSegmentService $segments): Response
     {
         Gate::authorize('customers.view');
-        $validated = $request->validate([
-            'per_page' => ['sometimes', 'integer', Rule::in([30, 50, 100])],
-        ]);
-        $perPage = (int) ($validated['per_page'] ?? 30);
+        $perPage = ListPage::perPage($request);
         $q = is_string($request->query('q')) ? $request->query('q') : null;
         $status = is_string($request->query('status')) ? $request->query('status') : null;
         $extensionFilters = (array) $request->query('ext', []);
@@ -63,7 +60,7 @@ final class CustomerController
             'statuses' => array_column(CustomerStatus::cases(), 'value'),
             'groups' => $groups,
             'customers' => collect($page->items())->map(fn (Customer $customer): array => [...$this->row($customer), 'group' => $groupNames[$customer->customer_group_id] ?? null])->all(),
-            'pagination' => ['page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'from' => $page->firstItem(), 'to' => $page->lastItem(), 'total' => $page->total(), 'per_page' => $page->perPage()],
+            'pagination' => ListPage::props($page),
             'extensions' => [
                 ...$screen->columns('customer', collect($page->items())->pluck('id')->all()),
                 'filters' => $screen->filters('customer'),

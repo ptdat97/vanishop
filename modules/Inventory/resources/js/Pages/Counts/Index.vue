@@ -3,6 +3,7 @@ import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Pagination from '@admin/Components/Pagination.vue';
+import type { ListPageProps } from '@admin/types';
 import Select from '@admin/Components/Select.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { useAdminForm } from '@admin/forms';
@@ -18,7 +19,8 @@ type Count = { id: number; number: string; location: string | null; note: string
 const props = defineProps<{
     filters: { status: string | null };
     statusLabels: Record<string, string>;
-    counts: { data: Count[]; current: number; last: number; from: number | null; to: number | null; total: number; per_page: number };
+    counts: Count[];
+    pagination: ListPageProps;
     locations: Array<{ id: number; label: string }>;
     canManage: boolean;
     urls: { base: string; store: string };
@@ -36,8 +38,8 @@ const columns = [
     { key: 'date', label: t('inventory::admin.counts_index.date'), class: 'whitespace-nowrap tabular-nums' },
 ];
 
-function filter(page = 1): void {
-    list.visit({ status: status.value, page });
+function filter(page = 1, perPage = props.pagination.per_page): void {
+    list.visit({ status: status.value, page, per_page: perPage });
 }
 </script>
 
@@ -56,12 +58,12 @@ function filter(page = 1): void {
         <div class="w-44"><Select v-model="status" :options="labelOptions(statusLabels)" :empty-label="t('inventory::admin.counts_index.all_statuses')" :aria-label="t('inventory::admin.counts_index.status')" /></div>
         <button type="submit" :class="secondaryButton">{{ t('inventory::admin.counts_index.filter') }}</button>
     </form>
-    <DataTable :columns="columns" :rows="counts.data" :loading="list.loading.value" :row-label="(row) => row.number" :row-url="(row) => `${urls.base}/${row.id}`" :empty-text="t('inventory::admin.counts_index.no_stock_count_sessions_yet')">
+    <DataTable :columns="columns" :rows="counts" :list="list" :row-label="(row) => row.number" :row-url="(row) => `${urls.base}/${row.id}`" :empty-text="t('inventory::admin.counts_index.no_stock_count_sessions_yet')">
         <template #cell-note="{ row }">{{ row.note ?? '—' }}</template>
         <template #cell-status="{ row }">
             <StatusBadge :label="statusLabels[row.status] ?? row.status" :tone="row.status === 'applied' ? 'success' : row.status === 'counting' ? 'warning' : 'neutral'" />
         </template>
         <template #cell-date="{ row }">{{ row.applied_at ?? row.created_at }}</template>
     </DataTable>
-    <Pagination :current="counts.current" :last="counts.last" :from="counts.from" :to="counts.to" :total="counts.total" :per-page="counts.per_page" @change="filter" />
+    <Pagination :page="pagination" @change="filter" @per-page-change="(size) => filter(1, size)" />
 </template>

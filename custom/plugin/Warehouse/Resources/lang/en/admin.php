@@ -36,6 +36,7 @@ return [
         'yes' => 'Yes',
     ],
     'transfers_index' => [
+        'search' => 'Search by transfer code or reference…',
         'sku_placeholder' => 'SKU, e.g. LM-DR01-M',
         'cancel' => 'Cancel',
         'cancel_transfer' => 'Cancel this transfer?',

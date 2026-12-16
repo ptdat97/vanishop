@@ -49,8 +49,8 @@ describe('nhân viên', function () {
         StaffUser::factory()->create(['name' => 'Lan Bán Hàng', 'status' => 'locked'])->roleAssignments()->create(['role_id' => $this->clerk->id]);
 
         $this->actingAs($this->owner, 'staff')->get('/admin/staff?q=lan&status=locked&role='.$this->clerk->id.'&per_page=50')->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->component('Identity::Staff/Index')->where('staff.total', 1)->where('staff.data.0.roles', ['Bán hàng'])->where('staff.per_page', 50));
-        $this->get('/admin/staff?per_page=101')->assertSessionHasErrors('per_page');
+            ->assertInertia(fn (Assert $page) => $page->component('Identity::Staff/Index')->where('pagination.total', 1)->where('staff.0.roles', ['Bán hàng'])->where('pagination.per_page', 50));
+        $this->get('/admin/staff?per_page=101')->assertOk()->assertInertia(fn (Assert $page) => $page->where('pagination.per_page', 30));
 
         $this->actingAs(StaffUser::factory()->withPermissions(['admin.access'])->create(), 'staff')->get('/admin/staff')->assertForbidden();
     });
@@ -59,7 +59,7 @@ describe('nhân viên', function () {
         StaffUser::factory()->create(['name' => 'An Kho', 'status' => 'active', 'last_login_at' => now()->subDays(3)]);
         StaffUser::factory()->create(['name' => 'Bình Kho', 'status' => 'active', 'last_login_at' => now()->subDay()]);
         $this->actingAs($this->owner, 'staff');
-        $names = fn (string $query): array => array_column($this->get("/admin/staff{$query}")->assertOk()->viewData('page')['props']['staff']['data'], 'name');
+        $names = fn (string $query): array => array_column($this->get("/admin/staff{$query}")->assertOk()->viewData('page')['props']['staff'], 'name');
 
         expect($names('?q=kho&sort=name&direction=desc'))->toBe(['Bình Kho', 'An Kho'])
             ->and($names('?q=kho&sort=last_login_at&direction=asc'))->toBe(['An Kho', 'Bình Kho'])

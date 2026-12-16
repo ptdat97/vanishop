@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\EInvoice\Application;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Modules\Shared\Support\StoreClock;
 use Plugin\EInvoice\Domain\InvoiceStatus;
 use Plugin\EInvoice\Persistence\Invoice;
@@ -14,9 +15,9 @@ use Plugin\EInvoice\Persistence\Invoice;
 final class InvoiceQueries
 {
     /**
-     * @return array<string, mixed> trang Laravel đã toArray
+     * @return LengthAwarePaginator<int, array<string, mixed>>
      */
-    public function paginate(?string $status, string $search, int $perPage = 30): array
+    public function paginate(?string $status, string $search, int $perPage): LengthAwarePaginator
     {
         $query = Invoice::query()->orderByDesc('id');
         if ($status !== null) {
@@ -26,7 +27,15 @@ final class InvoiceQueries
             $query->where(fn ($inner) => $inner->where('order_number', strtoupper($search))->orWhere('number', $search)->orWhere('buyer->tax_code', $search));
         }
 
-        return $query->paginate($perPage)->withQueryString()->through(fn (Invoice $invoice): array => [
+        return $query->paginate($perPage)->withQueryString()->through(fn (Invoice $invoice): array => $this->row($invoice));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function row(Invoice $invoice): array
+    {
+        return [
             'id' => $invoice->id,
             'order_id' => $invoice->order_id,
             'order_number' => $invoice->order_number,
@@ -41,7 +50,7 @@ final class InvoiceQueries
             'error' => $invoice->status === InvoiceStatus::Issued ? null : $invoice->error,
             'issued_at' => StoreClock::format($invoice->issued_at),
             'created_at' => StoreClock::format($invoice->created_at),
-        ])->toArray();
+        ];
     }
 
     /**

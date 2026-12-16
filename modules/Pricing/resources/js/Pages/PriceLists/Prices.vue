@@ -18,7 +18,7 @@ import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { confirmAction } from '@admin/confirm';
 import { getJson, HttpError, postJson } from '@admin/http';
 import type { SkuPickerProduct } from '@admin/skuPicker';
-import type { ExtensionFilter, ExtensionList } from '@admin/types';
+import type { ExtensionFilter, ExtensionList, ListPageProps } from '@admin/types';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed, reactive, ref, watch } from 'vue';
@@ -65,8 +65,7 @@ const props = defineProps<{
     priceList: { id: number; code: string; name: string; type: string; state: string; starts_at: string | null; ends_at: string | null };
     q: string;
     rows: Row[];
-    pagination: { page: number; last_page: number; from: number | null; to: number | null; total: number; per_page: number };
-    perPageOptions: number[];
+    pagination: ListPageProps;
     summary: { products: number; variants: number; warnings: Record<string, number> };
     capPercent: number;
     canManage: boolean;
@@ -93,7 +92,7 @@ const search = ref(props.q);
 const selected = ref<number[]>([]);
 
 function visit(page?: number, perPage = props.pagination.per_page): void {
-    router.get(`${listUrl.value}/prices`, { q: search.value.trim() || undefined, ext: { ...ext }, page, per_page: perPage === props.perPageOptions[0] ? undefined : perPage }, { preserveState: true, preserveScroll: true });
+    router.get(`${listUrl.value}/prices`, { q: search.value.trim() || undefined, ext: { ...ext }, page, per_page: perPage === props.pagination.per_page_options[0] ? undefined : perPage }, { preserveState: true, preserveScroll: true });
 }
 
 // Sửa giá trong ô: chỉ gửi các dòng đã đổi.
@@ -311,7 +310,7 @@ const warningLabel = (warning: string): string => (warning === 'over_cap' ? t('p
         <button type="button" :class="primaryButton" :disabled="saveForm.processing" data-save-edits @click="saveEdits">{{ t('pricing::admin.price_lists_prices.save_count_edited_prices', { count: dirtyRows.length }) }}</button>
         <span class="text-xs text-slate-500">{{ t('pricing::admin.price_lists_prices.empty_price_remove_sku_from') }}</span>
     </div>
-    <Pagination :current="pagination.page" :last="pagination.last_page" :from="pagination.from" :to="pagination.to" :total="pagination.total" :per-page="pagination.per_page" :per-page-options="perPageOptions" @change="(page) => visit(page)" @per-page-change="(perPage) => visit(undefined, perPage)" />
+    <Pagination :page="pagination" @change="(page) => visit(page)" @per-page-change="(perPage) => visit(undefined, perPage)" />
 
     <Offcanvas v-model:open="importOpen" :title="t('pricing::admin.price_lists_prices.import_prices')" :dirty="importForm.isDirty && !importForm.processing">
         <div class="space-y-3 text-sm">

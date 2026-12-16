@@ -53,7 +53,7 @@ it('lưới tồn: variant × location, ATS = tồn − giữ − an toàn', fun
         ->where('products.0.sellable', 8)
         ->where('canAdjust', false)
         ->where('urls.locations', null));
-    $this->get("{$this->stockUrl}?per_page=101")->assertSessionHasErrors('per_page');
+    $this->get("{$this->stockUrl}?per_page=101")->assertOk()->assertInertia(fn (Assert $page) => $page->where('pagination.per_page', 30));
 
     $this->post($this->stockUrl, ['location_id' => $this->hn->id, 'variant_id' => $this->s->id, 'action' => 'adjust', 'quantity' => 1, 'reason' => 'x'])->assertForbidden();
 });
@@ -335,12 +335,13 @@ it('cửa hàng lớn (6.000 biến thể): lưới tồn, Tổng quan, "chọn 
     $this->actingAs(T::staff(['admin.access', 'inventory.view', 'inventory.adjust', 'catalog.view']), 'staff');
 
     DB::enableQueryLog();
-    $page = $this->get("{$this->stockUrl}?page=16")->assertOk()->viewData('page')['props'];
+    $page = $this->get("{$this->stockUrl}?page=11")->assertOk()->viewData('page')['props'];
     $queries = count(QueryLog::entries());
     DB::disableQueryLog();
 
-    expect($page['pagination'])->toMatchArray(['total' => 301, 'variants' => $total])
-        ->and(collect($page['products'])->pluck('product_code')->all())->toHaveCount(1) // trang cuối: 301 mẫu, 20 mẫu/trang
+    expect($page['pagination'])->toMatchArray(['total' => 301, 'current' => 11, 'last' => 11, 'from' => 301, 'to' => 301])
+        ->and($page['variantTotal'])->toBe($total)
+        ->and(collect($page['products'])->pluck('product_code')->all())->toHaveCount(1) // trang cuối: 301 mẫu, 30 mẫu/trang
         ->and($queries)->toBeLessThan(40)
         ->and(app(StockGrid::class)->attentionCounts()['out'])->toBe($total - 1)
         ->and(app(StockGrid::class)->variantIds(['filter' => 'out']))->toHaveCount($total - 1)

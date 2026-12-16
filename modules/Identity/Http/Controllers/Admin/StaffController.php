@@ -7,13 +7,13 @@ namespace Modules\Identity\Http\Controllers\Admin;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Identity\Application\AdminQueries;
 use Modules\Identity\Application\StaffAdministration;
 use Modules\Identity\Http\Requests\StaffRequest;
 use Modules\Identity\Persistence\Models\StaffUser;
+use Modules\Shared\Http\ListPage;
 use Modules\Shared\Http\ListSort;
 
 /**
@@ -26,10 +26,7 @@ final class StaffController
     public function index(Request $request): Response
     {
         Gate::authorize('staff.manage');
-        $validated = $request->validate([
-            'per_page' => ['sometimes', 'integer', Rule::in([25, 50, 100])],
-        ]);
-        $perPage = (int) ($validated['per_page'] ?? 25);
+        $perPage = ListPage::perPage($request);
         $search = trim((string) $request->query('q', ''));
         $role = (int) $request->query('role', 0);
         $status = (string) $request->query('status', '');
@@ -43,22 +40,15 @@ final class StaffController
             'filters' => ['q' => $search, 'role' => $role ?: null, 'status' => $status ?: null],
             'sort' => $sort?->toArray(),
             'roles' => $this->queries->roleOptions(['id', 'name']),
-            'staff' => [
-                'data' => $staff->getCollection()->map(fn (StaffUser $member): array => [
-                    'id' => $member->id,
-                    'name' => $member->name,
-                    'email' => $member->email,
-                    'status' => $member->status,
-                    'roles' => $member->roleAssignments->map(fn (mixed $assignment): string => $assignment->role->name)->unique()->values()->all(),
-                    'last_login_at' => $member->last_login_at?->toIso8601String(),
-                ])->all(),
-                'current_page' => $staff->currentPage(),
-                'last_page' => $staff->lastPage(),
-                'from' => $staff->firstItem(),
-                'to' => $staff->lastItem(),
-                'total' => $staff->total(),
-                'per_page' => $staff->perPage(),
-            ],
+            'pagination' => ListPage::props($staff),
+            'staff' => $staff->getCollection()->map(fn (StaffUser $member): array => [
+                'id' => $member->id,
+                'name' => $member->name,
+                'email' => $member->email,
+                'status' => $member->status,
+                'roles' => $member->roleAssignments->map(fn (mixed $assignment): string => $assignment->role->name)->unique()->values()->all(),
+                'last_login_at' => $member->last_login_at?->toIso8601String(),
+            ])->all(),
         ]);
     }
 

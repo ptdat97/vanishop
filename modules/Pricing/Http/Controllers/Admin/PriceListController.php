@@ -28,6 +28,7 @@ use Modules\Pricing\Http\Requests\BulkPricesRequest;
 use Modules\Pricing\Http\Requests\PriceListRequest;
 use Modules\Pricing\Http\Requests\PricesRequest;
 use Modules\Pricing\Persistence\Models\PriceList;
+use Modules\Shared\Http\ListPage;
 use Modules\Shared\Support\DelimitedSpreadsheetRows;
 use Modules\Shared\Support\MoneyFormatter;
 use Modules\Shared\Support\SimpleXlsx;
@@ -38,9 +39,6 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 final class PriceListController
 {
     public function __construct(private readonly AdminQueries $queries) {}
-
-    /** Số SKU mỗi trang ở trang làm việc bảng giá (mặc định là giá trị đầu). */
-    private const array PER_PAGE_OPTIONS = [50, 100, 200];
 
     public function home(): RedirectResponse
     {
@@ -155,7 +153,7 @@ final class PriceListController
         Gate::authorize('pricing.view');
         $extensionFilters = array_filter((array) $request->query('ext', []), 'is_string');
         $text = trim((string) ($request->query('q') ?? $request->query('product', '')));
-        $perPage = in_array((int) $request->query('per_page'), self::PER_PAGE_OPTIONS, true) ? (int) $request->query('per_page') : self::PER_PAGE_OPTIONS[0];
+        $perPage = ListPage::perPage($request);
         $page = $workspace->rows($priceList, $text, max(1, (int) $request->query('page', 1)), $perPage, route('admin.pricing.price-lists.prices', $priceList), $screen->filterIds('price_list_item', $extensionFilters));
 
         return Inertia::render('Pricing::PriceLists/Prices', [
@@ -168,8 +166,7 @@ final class PriceListController
             ],
             'q' => $text,
             'rows' => $page->items(),
-            'pagination' => ['page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'from' => $page->firstItem(), 'to' => $page->lastItem(), 'total' => $page->total(), 'per_page' => $page->perPage()],
-            'perPageOptions' => self::PER_PAGE_OPTIONS,
+            'pagination' => ListPage::props($page),
             'summary' => $workspace->summary($priceList),
             'capPercent' => intdiv($workspace->capBasisPoints(), 100),
             // Giá niêm yết sửa ở sản phẩm (form, ma trận, danh sách sản phẩm) — trang bảng giá chỉ xem.
