@@ -23,13 +23,13 @@ final class ReturnService implements InventoryReturns
         }
 
         DB::transaction(function () use ($locationId, $variantId, $quantity, $reason, $reference): void {
-            // Idempotent theo reference (vd. "shipment:{id}:returned") — webhook/job có thể chạy lại.
+            $location = Location::query()->findOrFail($locationId);
+            $record = $this->ledger->lock([[$locationId, $variantId]], createMissing: true)["{$locationId}:{$variantId}"];
+            // Idempotent theo reference + kho + SKU (vd. "shipment:{id}:returned") — webhook/job có thể chạy lại. Kiểm sau khi
+            // khoá dòng tồn: hai lần chạy song song xếp hàng, lần sau thấy biến động của lần trước.
             if (StockMovement::query()->where('type', MovementType::Return)->where('reference', $reference)->where('variant_id', $variantId)->where('location_id', $locationId)->exists()) {
                 return;
             }
-
-            $location = Location::query()->findOrFail($locationId);
-            $record = $this->ledger->lock([[$locationId, $variantId]], createMissing: true)["{$locationId}:{$variantId}"];
             $level = $record->toDomain();
             $after = $location->managesOnHand() ? $level->adjust($quantity) : $level;
 

@@ -425,8 +425,13 @@ final class FulfillmentService implements ShipmentBooking
         ]);
 
         if ($to === ShipmentStatus::Returned) {
+            // Gộp theo SKU: cùng SKU có thể nằm ở nhiều dòng đơn (khác tuỳ chọn) mà reference chống trùng tính theo vận đơn + SKU.
+            $quantities = [];
             foreach ($shipment->lines()->get() as $line) {
-                $this->returns->restock($shipment->location_id, $line->variant_id, $line->quantity, 'returned_to_sender', "shipment:{$shipment->public_id}:returned");
+                $quantities[$line->variant_id] = ($quantities[$line->variant_id] ?? 0) + $line->quantity;
+            }
+            foreach ($quantities as $variantId => $quantity) {
+                $this->returns->restock($shipment->location_id, $variantId, $quantity, 'returned_to_sender', "shipment:{$shipment->public_id}:returned");
             }
         }
 

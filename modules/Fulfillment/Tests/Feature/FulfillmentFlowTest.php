@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Inertia\Testing\AssertableInertia as Assert;
+use Modules\Cart\Contracts\CartLineOption;
+use Modules\Cart\Tests\Feature\Fixtures\EngravingOption;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Contracts\ShippingRateProvider;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
@@ -29,6 +31,7 @@ use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\SimpleXlsx;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
+require_once __DIR__.'/../../../Cart/Tests/Feature/Fixtures/EngravingOption.php';
 
 beforeEach(function () {
     C::autoConfirmCod();
@@ -125,6 +128,28 @@ it('hàng hoàn về: nhập lại kho, đơn "hoàn về", nhân viên huỷ đ
     $this->post("/admin/orders/orders/{$order->id}/cancel", ['reason' => 'Khách bom hàng'])->assertSessionHasNoErrors();
     expect(($this->order)()->order_status->value)->toBe('cancelled')
         ->and(DB::table('payments')->value('status'))->toBe('cancelled');
+});
+
+it('hàng hoàn về: cùng SKU ở hai dòng đơn (khác tuỳ chọn) → nhập lại kho đủ cả hai, một biến động', function () {
+    app(Extensions::class)->contribute(CartLineOption::TAG, EngravingOption::class, 'vani.cod');
+    $created = $this->postJson("{$this->api}/carts")->assertCreated();
+    $headers = ['X-Vani-Cart-Token' => $created->json('meta.token')];
+    $cart = $created->json('data.id');
+    $this->postJson("{$this->api}/carts/{$cart}/lines", ['variant_id' => $this->s->id, 'quantity' => 1], $headers)->assertOk();
+    $this->postJson("{$this->api}/carts/{$cart}/lines", ['variant_id' => $this->s->id, 'quantity' => 2, 'options' => ['vani.cod' => ['text' => 'LAN']]], $headers)->assertOk();
+    $this->postJson("{$this->api}/checkout/{$cart}/orders", C::orderPayload(['expected_total' => 930_000]), [...$headers, 'Idempotency-Key' => "k-{$cart}"])->assertCreated();
+    $shipment = Shipment::query()->withoutGlobalScopes()->sole();
+    ($this->asStaff)();
+    $this->post("{$this->ship}/{$shipment->id}/book", ['tracking_number' => 'GHN2'])->assertSessionHasNoErrors();
+    $this->post("{$this->ship}/{$shipment->id}/status", ['status' => 'picked_up'])->assertSessionHasNoErrors();
+    expect(($this->level)($this->s)->on_hand)->toEqual(7);
+
+    foreach (['failed_attempt', 'returning', 'returned'] as $status) {
+        $this->post("{$this->ship}/{$shipment->id}/status", ['status' => $status])->assertSessionHasNoErrors();
+    }
+
+    expect(($this->level)($this->s)->on_hand)->toEqual(10)
+        ->and(DB::table('stock_movements')->where('type', 'return')->pluck('on_hand_delta')->all())->toBe([3]);
 });
 
 it('huỷ đơn khi vận đơn chưa lấy hàng → huỷ vận đơn, nhả hàng', function () {
