@@ -121,6 +121,7 @@ return [
         'no' => 'Không',
         'off' => 'Tắt',
         'remove_image' => 'Gỡ ảnh',
+        'sale' => 'Sale',
         'show_from_store_time' => 'Hiện từ (giờ cửa hàng)',
         'sub_item' => '+ Mục con',
         'unnamed' => '(chưa đặt tên)',

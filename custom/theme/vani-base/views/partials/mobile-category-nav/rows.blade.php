@@ -14,7 +14,7 @@
                 <span class="flex min-w-0 items-center gap-1.5">
                     <span class="truncate" data-cnav-name></span>
                     <span class="shrink-0 rounded-[var(--radius-theme)] bg-subtle px-1 text-[9px] font-medium tracking-[0.1em] uppercase leading-4 text-muted" data-cnav-badge="new" hidden>{{ __('theme::catalog.new') }}</span>
-                    <span class="shrink-0 rounded-[var(--radius-theme)] bg-subtle px-1 text-[9px] font-medium tracking-[0.1em] uppercase leading-4 text-muted" data-cnav-badge="sale" hidden>Sale</span>
+                    <span class="shrink-0 rounded-[var(--radius-theme)] bg-subtle px-1 text-[9px] font-medium tracking-[0.1em] uppercase leading-4 text-muted" data-cnav-badge="sale" hidden>{{ __('theme::catalog.sale') }}</span>
                 </span>
                 <span class="shrink-0 text-lg leading-none text-muted" aria-hidden="true">›</span>
             </a>

@@ -146,6 +146,16 @@ it('ảnh mobile của menu đi theo bản xuất bản và được ghi nhận 
     $this->assertDatabaseHas('mediables', ['mediable_type' => 'storefront.menu', 'role' => 'mobile', 'media_id' => $mobile->id]);
 });
 
+it('ảnh mục menu header (cấp 1) tải lười, có kích thước: header desktop ẩn trên điện thoại thì không tải ảnh', function () {
+    Storage::fake('public');
+    $image = app(MediaLibrary::class)->store(UploadedFile::fake()->image('menu.jpg', 800, 480));
+    $this->put("{$this->url}/header", ['items' => [($this->item)(['label' => ['vi' => 'Nữ'], 'image_media_id' => $image->id])]])->assertSessionHasNoErrors();
+    $this->post("{$this->url}/header/publish")->assertSessionHasNoErrors();
+
+    $html = $this->get('/')->assertOk()->getContent();
+    expect($html)->toMatch('/<img src="[^"]*'.$image->checksum.'[^"]*" alt="" width="24" height="24" loading="lazy" decoding="async"/');
+});
+
 it('storefront bỏ mục tắt, ngoài khung giờ, hoặc trỏ tới đối tượng đã ẩn (kèm nhánh con)', function () {
     $hidden = T::seed(fn () => Category::factory()->hidden()->create(['slug' => 'an-di']));
     $this->put("{$this->url}/header", ['items' => [

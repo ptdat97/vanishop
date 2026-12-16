@@ -15,6 +15,7 @@ return [
     'home_intro' => 'Tìm sản phẩm phù hợp với bạn',
     'navigation_bar' => 'Thanh điều hướng',
     'new' => 'Mới',
+    'sale' => 'Sale',
     'new_arrivals' => 'Sản phẩm mới',
     'newest' => 'Mới nhất',
     'no_categories' => 'Cửa hàng chưa có danh mục nào.',

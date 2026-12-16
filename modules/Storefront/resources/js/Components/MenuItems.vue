@@ -35,7 +35,7 @@ const opened = ref<string | null>(null);
 const picking = ref<MenuItem | null>(null);
 const badgeOptions = [
     { value: 'new' as const, label: t('storefront::admin.menu_items.new') },
-    { value: 'sale' as const, label: 'Sale' },
+    { value: 'sale' as const, label: t('storefront::admin.menu_items.sale') },
 ];
 
 function title(item: MenuItem): string {
@@ -90,7 +90,7 @@ const fieldError = (path: number[], field: string): string | undefined => props.
                     <span v-if="item.children.length" class="ml-1 text-xs text-slate-400">{{ t('storefront::admin.menu_items.count_sub_items', { count: item.children.length }) }}</span>
                 </button>
                 <StatusBadge v-if="!item.enabled" :label="t('storefront::admin.menu_items.off')" />
-                <StatusBadge v-if="item.badge" :label="item.badge === 'new' ? t('storefront::admin.menu_items.new') : 'Sale'" :tone="item.badge === 'new' ? 'success' : 'danger'" />
+                <StatusBadge v-if="item.badge" :label="item.badge === 'new' ? t('storefront::admin.menu_items.new') : t('storefront::admin.menu_items.sale')" :tone="item.badge === 'new' ? 'success' : 'danger'" />
                 <StatusBadge v-if="context.linkLabels[item.id]?.exists === false" :label="t('storefront::admin.menu_items.broken_link')" tone="danger" />
                 <button type="button" class="px-2 text-red-600 hover:underline" @click="remove(siblings, index)">{{ t('storefront::admin.menu_items.delete') }}</button>
             </div>

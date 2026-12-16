@@ -15,6 +15,7 @@ return [
     'home_intro' => 'Find products that fit your style',
     'navigation_bar' => 'Navigation bar',
     'new' => 'New',
+    'sale' => 'Sale',
     'new_arrivals' => 'New arrivals',
     'newest' => 'Newest',
     'no_categories' => 'There are no categories yet.',

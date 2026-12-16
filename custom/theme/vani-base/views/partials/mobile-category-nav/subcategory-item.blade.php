@@ -6,7 +6,7 @@
                 <img alt="" loading="lazy" decoding="async" class="size-full object-cover" data-cnav-image>
                 <span class="absolute inset-0 flex items-center justify-center font-serif text-base font-normal text-muted" data-cnav-initial hidden aria-hidden="true"></span>
                 <span class="absolute left-0 top-0 rounded-[var(--radius-theme)] bg-surface px-1 text-[9px] font-medium leading-4 text-foreground" data-cnav-badge="new" hidden>{{ __('theme::catalog.new') }}</span>
-                <span class="absolute left-0 top-0 rounded-[var(--radius-theme)] bg-surface px-1 text-[9px] font-medium leading-4 text-foreground" data-cnav-badge="sale" hidden>Sale</span>
+                <span class="absolute left-0 top-0 rounded-[var(--radius-theme)] bg-surface px-1 text-[9px] font-medium leading-4 text-foreground" data-cnav-badge="sale" hidden>{{ __('theme::catalog.sale') }}</span>
             </span>
             <span class="line-clamp-2 w-full break-words text-xs leading-snug text-foreground" data-cnav-name></span>
         </a>

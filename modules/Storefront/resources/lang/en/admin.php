@@ -121,6 +121,7 @@ return [
         'no' => 'No',
         'off' => 'Off',
         'remove_image' => 'Remove image',
+        'sale' => 'Sale',
         'show_from_store_time' => 'Show from (store time)',
         'sub_item' => '+ Sub-item',
         'unnamed' => '(unnamed)',
