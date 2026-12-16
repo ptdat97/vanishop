@@ -65,7 +65,10 @@ it('không xác minh, chỉ SĐT trùng khách vãng lai → mã OTP tới SĐT;
 
     $account = Customer::query()->whereNotNull('registered_at')->sole();
     expect($account->phone_verified_at)->not->toBeNull()
-        ->and(Order::query()->withoutGlobalScopes()->sole()->customer_id)->toBe($account->id);
+        ->and(Order::query()->withoutGlobalScopes()->sole()->customer_id)->toBe($account->id)
+        // Email do người đặt đơn vãng lai nhập (chưa ai chứng minh) không thành email tài khoản: quên mật khẩu gửi tới email người đăng ký.
+        ->and($account->email)->toBe('lan@example.com')
+        ->and($account->email_verified_at)->toBeNull();
 });
 
 it('OTP: gửi mã tới SĐT, đúng mã → tài khoản; không có kênh tới SĐT thì dùng link email; SĐT đã có tài khoản → 409', function () {

@@ -76,6 +76,16 @@ it('khách đăng nhập đặt hàng từ giỏ của mình → đơn gắn kh�
     expect((int) $customer->fresh()->orders_count)->toBe(0)->and((int) $customer->fresh()->total_spent)->toBe(0);
 });
 
+it('đơn vãng lai dùng SĐT của tài khoản chưa có email → không ghi email người đặt vào tài khoản (chặn chiếm tài khoản qua quên mật khẩu)', function () {
+    $account = H::account('0912345678');
+    $account->update(['email' => null, 'email_verified_at' => null]);
+
+    H::guestOrder($this, $this->s->id, 'takeover-1', ['phone' => '0912345678', 'email' => 'ke-gian@example.com']);
+
+    expect(Order::query()->withoutGlobalScopes()->sole()->customer_id)->toBe($account->id)
+        ->and($account->fresh()->email)->toBeNull();
+});
+
 it('hai đơn vãng lai cùng SĐT → cùng một profile ẩn', function () {
     H::guestOrder($this, $this->s->id, 'same-phone-1');
     H::guestOrder($this, $this->s->id, 'same-phone-2', ['phone' => '+84 912 345 678']);

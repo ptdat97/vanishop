@@ -213,7 +213,11 @@ final class AuthService
                     + ($phone !== null && ($target->phone ?? null) === null && ($byPhone === null || $byPhone->id === $target?->id) ? ['phone' => $phone] : []);
 
                 if ($target !== null) {
-                    $target->update($attributes + ['email' => $target->email ?? $email]
+                    // Email tài khoản là email người đăng ký nhập: email cũ của hồ sơ vãng lai do người đặt hàng gõ, chưa ai
+                    // chứng minh — giữ lại thì "quên mật khẩu" gửi link tới người đó. Email đổi → chưa xác minh (trừ khi vừa
+                    // chứng minh bằng link email).
+                    $emailChanged = self::normalizeEmail((string) $target->email) !== $email;
+                    $target->update($attributes + ['email' => $email] + ($emailChanged && $proof !== 'email' ? ['email_verified_at' => null] : [])
                         + (($target->full_name ?? '') === '' && $fullName !== '' ? ['full_name' => $fullName] : []));
                     $customer = $target;
                 } else {

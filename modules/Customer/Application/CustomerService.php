@@ -56,6 +56,11 @@ final class CustomerService implements Customers
         // Đã tra theo SĐT ở trên: chỉ tạo khi chưa có (không tra lại).
         $customer = $existing ?? $this->createByPhone($e164, $fullName);
 
+        // Bổ sung tên/email chỉ cho hồ sơ ẩn: người đặt hàng chưa chứng minh gì, không được ghi vào tài khoản đã đăng ký
+        // (email lạ trên tài khoản → "quên mật khẩu" gửi link chiếm tài khoản tới người đặt).
+        if ($customer->isRegistered()) {
+            return $customer->id;
+        }
         $changes = [];
         if (($customer->full_name ?? '') === '' && trim($fullName) !== '') {
             $changes['full_name'] = trim($fullName);
@@ -64,7 +69,15 @@ final class CustomerService implements Customers
             $changes['email'] = $email;
         }
         if ($changes !== []) {
-            $customer->update($changes);
+            try {
+                $customer->update($changes);
+            } catch (UniqueConstraintViolationException) {
+                // Đơn song song cùng email vừa ghi email đó cho hồ sơ khác: email liên hệ vẫn nằm trên đơn.
+                unset($changes['email']);
+                if ($changes !== []) {
+                    $customer->update($changes);
+                }
+            }
         }
 
         return $customer->id;
