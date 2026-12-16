@@ -213,11 +213,21 @@ numprocs=2
 process_name=%(program_name)s_%(process_num)02d
 autostart=true
 autorestart=true
-stopwaitsecs=120
+stopwaitsecs=680
 stdout_logfile=/var/www/vanishop/shared/storage/logs/queue.log
+
+[program:vanishop-queue-bulk]
+command=php /var/www/vanishop/current/artisan queue:work database --queue=bulk --sleep=3 --tries=3 --timeout=620 --max-time=3600
+user=www-data
+autostart=true
+autorestart=true
+stopwaitsecs=680
+stdout_logfile=/var/www/vanishop/shared/storage/logs/queue-bulk.log
 ```
 
-`--timeout` phải nhỏ hơn `retry_after` của connection `database` (90 giây, `DB_QUEUE_RETRY_AFTER`), nếu không job chạy lâu bị worker khác nhận lại. Sau deploy: `php artisan queue:restart` (worker thoát sau job đang chạy, supervisor khởi động lại với mã mới). Worker chết thì cảnh báo `queue.wait` báo khi job chờ quá `VANI_ALERT_QUEUE_WAIT` (mặc định 120 giây).
+Queue `bulk` xử lý nhập sản phẩm, cập nhật tồn kho hàng loạt và phát mã giảm giá theo nhóm. Job dài nhất có timeout 600 giây. Redis và database giữ chỗ tối thiểu 660 giây (`REDIS_QUEUE_RETRY_AFTER`, `DB_QUEUE_RETRY_AFTER`) để worker khác chỉ lấy lại job sau khi đã qua timeout. Nếu worker chết khi đang giữ job, job có thể chờ hết khoảng giữ chỗ mới được nhận lại.
+
+Khi nâng cấp, thêm worker `bulk` và nạp lại cấu hình Supervisor cùng đợt triển khai. Worker giao dịch tiếp tục đọc queue `default` để xử lý các job tồn trước khi nâng cấp. Sau deploy chạy `php artisan queue:restart` để các worker database nạp mã mới sau khi xong job hiện tại. Cảnh báo `queue.wait` báo khi job chờ quá `VANI_ALERT_QUEUE_WAIT` (mặc định 120 giây).
 
 **Horizon — nhiều web node** (supervisor):
 
@@ -227,16 +237,16 @@ command=php /var/www/vanishop/current/artisan horizon
 user=www-data
 autostart=true
 autorestart=true
-stopwaitsecs=120
+stopwaitsecs=680
 stdout_logfile=/var/www/vanishop/shared/storage/logs/horizon.log
 ```
 
-Queue đang dùng: `notifications`, `fulfillment`, `default`, `catalog-sync`, `low` (`config/horizon.php`, production tối đa 10 process). Dashboard: `/{đường dẫn Admin}/system/horizon` (quyền `system.monitor`).
+Horizon cấp worker riêng cho ba nhóm. Production mặc định giữ 6 tiến trình cho `notifications,fulfillment,default` và cho phép `catalog-sync,low` và `bulk` tăng từ 1 lên tối đa 2 tiến trình mỗi nhóm. Số tiến trình từng nhóm chỉnh qua `HORIZON_PRIMARY_PROCESSES`, `HORIZON_BACKGROUND_PROCESSES` và `HORIZON_BULK_PROCESSES`. Các môi trường khác chạy một tiến trình mỗi nhóm. Dashboard nằm tại `/{đường dẫn Admin}/system/horizon` và yêu cầu quyền `system.monitor`.
 
-Khi queue chính là Redis (`QUEUE_CONNECTION=failover` hoặc `redis`), scheduler chạy thêm `horizon:snapshot` (5 phút) và `vani:queue:fallback-work` (mỗi phút, tối đa 50 giây).
+Khi dùng `QUEUE_CONNECTION=failover`, chạy các worker database cùng Horizon để xử lý ngay job chuyển sang bảng `jobs`. Scheduler chạy `horizon:snapshot` mỗi 5 phút và `vani:queue:fallback-work` mỗi phút. Worker dự phòng dùng ngân sách 50 giây giữa các job và hoàn thành job hiện tại trước khi thoát.
 
 - `vani:queue:fallback-work` xử lý job đã rơi sang bảng `jobs` (Redis lỗi lúc đẩy).
-- Lệnh này cũng xử lý job trên Redis khi không có tiến trình Horizon nào. Horizon tạm dừng bằng `horizon:pause` thì không xử lý thay.
+- Khi Horizon dừng, worker dự phòng lấy cả job Redis hẹn giờ đã đến hạn và job có lượt giữ chỗ đã hết hạn. `horizon:pause` vẫn giữ queue Redis ở chế độ tạm dừng.
 - Lần nào lệnh phải xử lý thay đều ghi log cảnh báo.
 
 Queue `database` (một node) không đăng ký lệnh nào của Horizon.
@@ -378,7 +388,7 @@ Sự cố thường gặp:
 
 ## 13. Staging và dev bằng Docker
 
-Chỉ dùng cho **staging và dev** (Owner chốt 2026-12-03); production vẫn theo §1–§12. Một container `app` giống một web node ([ADR-052](../19-adr/ADR-052-sme-load-targets.md)): Nginx + PHP-FPM + 2 tiến trình `queue:work` (queue `database`) + `schedule:work` dưới supervisord; MySQL 8.4 nối qua unix socket (§2); Mailpit nhận mọi email nên staging không gửi thư thật; k6 (profile `load`) để đo tải. File: `compose.yaml` (staging), `compose.dev.yaml` (dev), `docker/`.
+Chỉ dùng cho **staging và dev** (Owner chốt 2026-12-03). Supervisor trong container `app` chạy Nginx, PHP-FPM, hai worker database cho queue thường, một worker database cho `bulk` và `schedule:work`. MySQL 8.4 nối qua unix socket (§2). Mailpit nhận email staging. Profile `load` chạy k6 để đo tải. File triển khai gồm `compose.yaml` (staging), `compose.dev.yaml` (dev) và `docker/`.
 
 **Dựng staging** (máy Linux có Docker; đã kiểm 2026-12-03 trên Docker 29):
 

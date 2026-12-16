@@ -2,6 +2,18 @@
 
 use Illuminate\Support\Str;
 
+$primaryProcesses = max(1, (int) env('HORIZON_PRIMARY_PROCESSES', 6));
+
+$workerDefaults = [
+    'connection' => 'redis',
+    'balance' => false,
+    'maxProcesses' => 1,
+    'maxTime' => 3600,
+    'memory' => 128,
+    'tries' => 3,
+    'timeout' => 80,
+];
+
 return [
 
     /*
@@ -99,7 +111,12 @@ return [
     */
 
     'waits' => [
+        'redis:notifications' => 60,
+        'redis:fulfillment' => 60,
         'redis:default' => 60,
+        'redis:catalog-sync' => 120,
+        'redis:low' => 300,
+        'redis:bulk' => 300,
     ],
 
     /*
@@ -200,44 +217,37 @@ return [
 
     'defaults' => [
         'supervisor-1' => [
-            'connection' => 'redis',
-            // Thứ tự ưu tiên: thông báo giao dịch, vận đơn, mặc định (outbox tích hợp…), đồng bộ giá niêm yết sang Catalog,
-            // việc nền ưu tiên thấp (`low`: không chặn luồng bán, vd. luật tự động hoá của plugin).
-            'queue' => ['notifications', 'fulfillment', 'default', 'catalog-sync', 'low'],
-            'balance' => 'auto',
-            'autoScalingStrategy' => 'time',
-            'maxProcesses' => 1,
-            'maxTime' => 0,
-            'maxJobs' => 0,
-            'memory' => 128,
-            'tries' => 3,
-            'timeout' => 90,
-            'nice' => 0,
+            ...$workerDefaults,
+            'queue' => ['notifications', 'fulfillment', 'default'],
+        ],
+        'supervisor-background' => [
+            ...$workerDefaults,
+            'queue' => ['catalog-sync', 'low'],
+        ],
+        'supervisor-bulk' => [
+            ...$workerDefaults,
+            'queue' => ['bulk'],
+            'timeout' => 620,
         ],
     ],
 
     'environments' => [
         'production' => [
             'supervisor-1' => [
-                'maxProcesses' => 10,
-                'balanceMaxShift' => 1,
-                'balanceCooldown' => 3,
+                // Worker default có thể còn nhận job dài đã được xếp hàng trước khi deploy.
+                'minProcesses' => $primaryProcesses,
+                'maxProcesses' => $primaryProcesses,
+            ],
+            'supervisor-background' => [
+                'maxProcesses' => max(1, (int) env('HORIZON_BACKGROUND_PROCESSES', 2)),
+            ],
+            'supervisor-bulk' => [
+                'maxProcesses' => max(1, (int) env('HORIZON_BULK_PROCESSES', 2)),
             ],
         ],
 
-        'local' => [
-            'supervisor-1' => [
-                'maxProcesses' => 3,
-            ],
-        ],
-
-        // Môi trường khác (staging…): Horizon khớp tên môi trường theo mẫu, không có mục nào khớp thì master chạy mà không có
-        // worker nào — job nằm trên Redis không ai xử lý (gặp khi diễn tập staging Docker, ADR-053).
-        '*' => [
-            'supervisor-1' => [
-                'maxProcesses' => 3,
-            ],
-        ],
+        // Local và staging dùng một worker mỗi nhóm.
+        '*' => [],
     ],
 
     /*

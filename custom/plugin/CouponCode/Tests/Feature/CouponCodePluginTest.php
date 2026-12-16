@@ -203,7 +203,7 @@ it('mã mẫu: phát mã riêng cho khách chọn (không phát trùng), cả nh
     $this->post("{$this->base}/{$coupon->id}/issue", ['target' => 'customers', 'customer_ids' => [$lan->id]])->assertSessionHasNoErrors();
     Queue::fake();
     $this->post("{$this->base}/{$coupon->id}/issue", ['target' => 'segment', 'group_id' => $vip->id])->assertSessionHasNoErrors();
-    Queue::assertPushed(IssueCouponCodes::class, fn (IssueCouponCodes $job): bool => $job->couponId === $coupon->id && $job->groupId === $vip->id);
+    Queue::assertPushedOn('bulk', IssueCouponCodes::class, fn (IssueCouponCodes $job): bool => $job->couponId === $coupon->id && $job->groupId === $vip->id);
     app()->call([new IssueCouponCodes($coupon->id, $vip->id, null), 'handle']);
 
     $vouchers = app(Vouchers::class)->ofPromotion((int) $coupon->promotion_id);

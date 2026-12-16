@@ -27,7 +27,9 @@ final class IssueCouponCodes implements ShouldQueue
         public readonly int $couponId,
         public readonly ?int $groupId,
         public readonly ?string $tag,
-    ) {}
+    ) {
+        $this->onQueue('bulk');
+    }
 
     public function handle(Coupons $coupons, CustomerDirectory $customers): void
     {

@@ -20,18 +20,18 @@ use Throwable;
  * - Horizon không chạy (chưa cài supervisor, chết sau deploy, môi trường không có supervisor nào): job trên Redis không ai nhận — lệnh này xử lý tạm và ghi log
  *   cảnh báo. Horizon đang tạm dừng (`horizon:pause`) là chủ ý nên không xử lý thay.
  *
- * Mỗi lượt chạy tối đa `--max-time` giây rồi thoát, `withoutOverlapping` chặn chạy chồng.
+ * Worker kiểm tra `--max-time` giữa các job và hoàn thành job đang chạy trước khi thoát.
  */
 final class QueueFallbackWorkCommand extends Command
 {
     protected $signature = 'vani:queue:fallback-work
-        {--max-time=50 : Số giây tối đa cho cả lượt}';
+        {--max-time=50 : Ngân sách chạy giữa các job, chia cho các kết nối}';
 
     protected $description = 'Xử lý job khi Horizon không chạy hoặc job rơi sang queue dự phòng';
 
     public function handle(QueueWait $queues, QueueManager $manager): int
     {
-        $names = $this->queueNames();
+        $names = $queues->names();
         $targets = [];
         foreach ($queues->fallbackConnections() as $connection) {
             if ($this->hasJobs($manager, $connection, $names)) {
@@ -67,18 +67,6 @@ final class QueueFallbackWorkCommand extends Command
     }
 
     /**
-     * Thứ tự ưu tiên queue như Horizon (`config/horizon.php`).
-     *
-     * @return list<string>
-     */
-    private function queueNames(): array
-    {
-        $names = config('horizon.defaults.supervisor-1.queue', ['default']);
-
-        return array_values(array_map(strval(...), is_array($names) ? $names : [$names]));
-    }
-
-    /**
      * @param  list<string>  $names
      */
     private function hasJobs(QueueManager $manager, string $connection, array $names): bool
@@ -86,7 +74,8 @@ final class QueueFallbackWorkCommand extends Command
         try {
             $queue = $manager->connection($connection);
             foreach ($names as $name) {
-                if ((int) $queue->pendingSize($name) > 0) {
+                // pop() mới chuyển job hẹn giờ đã đến hạn và job hết lượt giữ chỗ về hàng chờ.
+                if ((int) $queue->size($name) > 0) {
                     return true;
                 }
             }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Observability;
 
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Laravel\Horizon\WaitTimeCalculator;
 
@@ -13,6 +14,15 @@ use Laravel\Horizon\WaitTimeCalculator;
  */
 final class QueueWait
 {
+    /** @return list<string> */
+    public function names(): array
+    {
+        $groups = array_column((array) config('horizon.defaults'), 'queue');
+        $names = array_merge(...array_map(Arr::wrap(...), $groups));
+
+        return array_values(array_unique($names ?: ['default']));
+    }
+
     /**
      * Kết nối queue chính: `QUEUE_CONNECTION=failover` (ADR-053) thì là kết nối đầu tiên của chuỗi (redis), các kết nối sau
      * chỉ nhận job khi kết nối trước lỗi.

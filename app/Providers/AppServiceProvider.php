@@ -11,6 +11,7 @@ use App\Observability\RecordCommerceMetrics;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Foundation\DevCommands;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
@@ -54,6 +55,16 @@ class AppServiceProvider extends ServiceProvider
     {
         self::trustProxies((string) config('vanishop.trusted_proxies'));
         self::useAppUrlOrigin((string) config('app.url'), (string) $this->app->environment());
+        if ($this->app->runningInConsole()) {
+            $queueWait = $this->app->make(QueueWait::class);
+            $queues = implode(',', $queueWait->names());
+            if ($queueWait->driver() !== 'redis') {
+                DevCommands::except('horizon');
+                DevCommands::artisan("queue:listen --queue={$queues} --tries=1 --timeout=620", 'queue');
+            } elseif (in_array('database', $queueWait->fallbackConnections(), true)) {
+                DevCommands::artisan("queue:listen database --queue={$queues} --tries=1 --timeout=620", 'queue-failover');
+            }
+        }
         // Dashboard vận hành (Horizon, Pulse — ADR-032): chỉ nhân viên có quyền system.monitor.
         $permissions->register('system.monitor', 'shared::texts.app_service_provider.view_operations_dashboard_queues_performance');
         Gate::define('viewPulse', fn (?Authenticatable $user = null): bool => $user !== null && Gate::forUser($user)->allows('system.monitor'));
@@ -66,7 +77,7 @@ class AppServiceProvider extends ServiceProvider
             // Queue `database` (một web node) không cần Redis — không chạy lệnh nào của Horizon.
             if ($this->app->make(QueueWait::class)->driver() === 'redis') {
                 $schedule->command('horizon:snapshot')->everyFiveMinutes()->onOneServer();
-                $schedule->command('vani:queue:fallback-work')->everyMinute()->withoutOverlapping(5)->onOneServer()->runInBackground();
+                $schedule->command('vani:queue:fallback-work')->everyMinute()->withoutOverlapping(30)->onOneServer()->runInBackground();
             }
             $schedule->command('vani:metrics:snapshot')->everyMinute()->withoutOverlapping()->onOneServer();
             $schedule->command('vani:alerts:check')->everyMinute()->withoutOverlapping()->onOneServer();

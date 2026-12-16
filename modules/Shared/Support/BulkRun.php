@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Bus;
 
 /**
  * Việc hàng loạt lớn chạy nền (tồn kho L20, nhập file sản phẩm): các lô là job `Batchable` trong một `Bus::batch` (bảng
- * `job_batches`, queue `default`). Mỗi lô cộng dồn bộ đếm và lỗi (tối đa MAX_ERRORS) vào cache; Admin hỏi tiến độ qua
+ * `job_batches`, queue `bulk`). Mỗi lô cộng dồn bộ đếm và lỗi (tối đa MAX_ERRORS) vào cache; Admin hỏi tiến độ qua
  * `status()`.
  */
 final class BulkRun
@@ -24,7 +24,7 @@ final class BulkRun
     public static function dispatch(string $label, array $jobs): string
     {
         // Bộ đếm tạo khi lô đầu ghi kết quả (record) — queue `sync` chạy hết lô ngay trong dispatch().
-        return Bus::batch($jobs)->name($label)->allowFailures()->onQueue('default')->dispatch()->id;
+        return Bus::batch($jobs)->name($label)->allowFailures()->onQueue('bulk')->dispatch()->id;
     }
 
     /**

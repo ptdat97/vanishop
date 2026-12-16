@@ -1,15 +1,18 @@
 <?php
 
 use App\Observability\AlertRules;
+use Illuminate\Bus\Batchable;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Redis;
 use Laravel\Horizon\Contracts\SupervisorRepository;
 use Modules\Shared\Contracts\Data\Alert;
+use Modules\Shared\Support\BulkRun;
 use Modules\Shared\Support\RedisCacheBreaker;
 
 /*
@@ -63,12 +66,47 @@ it('QUEUE_CONNECTION=failover: job rơi sang database → cảnh báo liệt kê
         ->and(app(AlertRules::class)->evaluate()['redis.fallback'])->toBeNull();
 });
 
-it('queue Redis mà Horizon không chạy: vani:queue:fallback-work xử lý job trên Redis', function () {
+it('worker database giữ chỗ đủ lâu cho job bulk và lấy lại job khi lượt giữ chỗ hết hạn', function () {
+    config(['queue.default' => 'failover']);
+    $queue = Queue::connection('database');
+    $queue->push(new FallbackProbeJob, '', 'bulk');
+    expect($queue->pop('bulk'))->not->toBeNull();
+
+    $this->travel(601)->seconds();
+    expect($queue->pop('bulk'))->toBeNull();
+    $this->travel(config('queue.connections.database.retry_after') - 600)->seconds();
+
+    $this->artisan('vani:queue:fallback-work', ['--max-time' => 5])
+        ->expectsOutputToContain('database: job rơi sang queue dự phòng')->assertSuccessful();
+
+    expect(Cache::get('fallback-probe'))->toBeTrue()
+        ->and($queue->size('bulk'))->toBe(0);
+});
+
+it('Redis từ chối kết nối: lô hàng loạt vào queue bulk trên database và worker cập nhật tiến độ', function () {
+    config([
+        'queue.default' => 'failover',
+        'database.redis.bulk-unavailable' => [...config('database.redis.default'), 'host' => '127.0.0.1', 'port' => 1, 'timeout' => 0.2],
+        'queue.connections.redis.connection' => 'bulk-unavailable',
+    ]);
+    app()->forgetInstance('redis');
+    Redis::clearResolvedInstance('redis');
+
+    $runId = BulkRun::dispatch('Nhập dữ liệu', [new FallbackProbeJob]);
+
+    expect(Queue::connection('database')->size('bulk'))->toBe(1);
+    $this->artisan('queue:work', ['connection' => 'database', '--queue' => 'bulk', '--once' => true])->assertSuccessful();
+
+    expect(Bus::findBatch($runId)?->finished())->toBeTrue();
+});
+
+it('queue Redis mà Horizon không chạy: worker dự phòng xử lý job hẹn giờ đã đến hạn', function () {
     config([
         'database.redis.vani-queue-test' => [...config('database.redis.default'), 'database' => 14, 'timeout' => 0.5],
         'queue.default' => 'redis', 'queue.connections.redis.connection' => 'vani-queue-test',
     ]);
     app()->forgetInstance('redis');
+    Redis::clearResolvedInstance('redis');
     try {
         Redis::connection('vani-queue-test')->flushdb();
         $horizon = app(SupervisorRepository::class)->all();
@@ -78,12 +116,13 @@ it('queue Redis mà Horizon không chạy: vani:queue:fallback-work xử lý job
     if ($horizon !== []) {
         $this->markTestSkipped('Horizon đang chạy trên máy này.');
     }
-    Queue::connection('redis')->push(new FallbackProbeJob, '', 'default');
+    Queue::connection('redis')->later(5, new FallbackProbeJob, '', 'bulk');
+    $this->travel(6)->seconds();
 
     $this->artisan('vani:queue:fallback-work', ['--max-time' => 5])->expectsOutputToContain('redis: Horizon không chạy')->assertSuccessful();
 
     expect(Cache::get('fallback-probe'))->toBeTrue()
-        ->and(Queue::connection('redis')->size('default'))->toBe(0);
+        ->and(Queue::connection('redis')->size('bulk'))->toBe(0);
     Redis::connection('vani-queue-test')->flushdb();
 });
 
@@ -103,7 +142,7 @@ it('queue database (một web node): không lịch Horizon, không worker dự p
 
 final class FallbackProbeJob implements ShouldQueue
 {
-    use Queueable;
+    use Batchable, Queueable;
 
     public function handle(): void
     {
