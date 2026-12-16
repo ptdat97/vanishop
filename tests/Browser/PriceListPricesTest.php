@@ -50,6 +50,30 @@ it('đến từ danh sách sản phẩm ("Đưa vào bảng giá…"): hộp tho
     expect(Price::query()->where('price_list_id', $this->list->id)->pluck('amount')->all())->toBe([239_000, 239_000]);
 });
 
+it('đổi cách tính khi đang chờ xem trước: bỏ kết quả cũ, nút áp dụng vẫn tắt tới khi xem trước lại', function () {
+    $page = visit("/admin/pricing/price-lists/{$this->list->id}/prices?add={$this->product->id}");
+
+    // Làm chậm yêu cầu xem trước để kịp sửa cách tính trong lúc chờ.
+    $page->script(<<<'JS'
+        const original = window.fetch;
+        window.fetch = (url, init) => String(url).includes('/bulk/preview')
+            ? new Promise((resolve) => setTimeout(resolve, 800)).then(() => original(url, init))
+            : original(url, init);
+        JS);
+
+    $page->type('input[aria-label="Giảm %"]', '20')
+        ->click('[data-preview]')
+        ->type('input[aria-label="Giảm %"]', '50')
+        ->wait(1.5)
+        ->assertDontSee('2 SKU đổi giá')
+        ->assertDisabled('[data-apply]')
+        ->click('[data-preview]')->assertSee('2 SKU đổi giá')
+        ->click('[data-apply]')->assertSee('Đã cập nhật giá 2 SKU.');
+
+    $page->assertNoJavaScriptErrors();
+    expect(Price::query()->where('price_list_id', $this->list->id)->pluck('amount')->all())->toBe([150_000, 150_000]);
+});
+
 it('bảng giá niêm yết: chỉ xem, chỉ đường sửa giá ở sản phẩm', function () {
     $base = PriceList::query()->where('code', 'base')->sole();
 

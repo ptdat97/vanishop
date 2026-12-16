@@ -169,10 +169,14 @@ async function loadPreview(): Promise<void> {
     }
     previewing.value = true;
     ruleError.value = '';
+    // Cách tính/phạm vi đổi trong lúc chờ → bỏ kết quả: không để bản xem trước cũ mở nút áp dụng cho cách tính mới.
+    const requested = JSON.stringify(payload());
+    const current = () => JSON.stringify(payload()) === requested;
     try {
-        preview.value = (await postJson<{ data: NonNullable<typeof preview.value> }>(`${listUrl.value}/bulk/preview`, payload())).data;
+        const result = (await postJson<{ data: NonNullable<typeof preview.value> }>(`${listUrl.value}/bulk/preview`, JSON.parse(requested))).data;
+        if (current()) preview.value = result;
     } catch (error) {
-        ruleError.value = error instanceof HttpError ? (Object.values(error.errors)[0]?.[0] ?? error.message) : t('pricing::admin.price_lists_prices.could_not_preview');
+        if (current()) ruleError.value = error instanceof HttpError ? (Object.values(error.errors)[0]?.[0] ?? error.message) : t('pricing::admin.price_lists_prices.could_not_preview');
     } finally {
         previewing.value = false;
     }
