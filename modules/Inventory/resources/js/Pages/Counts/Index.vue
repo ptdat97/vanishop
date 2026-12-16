@@ -48,7 +48,7 @@ function filter(page = 1): void {
     </PageHeader>
 
     <form v-if="canManage && locations.length" class="mb-6 flex flex-wrap items-end gap-2 rounded-lg border border-slate-200 bg-white p-4 text-sm" data-start-count @submit.prevent="save('post', urls.store)">
-        <label class="w-64"><span class="mb-1 block font-medium">Kho</span><Select v-model="form.location_id" :options="recordOptions(locations)" :aria-label="t('inventory::admin.counts_index.warehouse_count')" /></label>
+        <label class="w-64"><span class="mb-1 block font-medium">{{ t('inventory::admin.counts_index.warehouse') }}</span><Select v-model="form.location_id" :options="recordOptions(locations)" :aria-label="t('inventory::admin.counts_index.warehouse_count')" /></label>
         <label class="min-w-64 flex-1"><span class="mb-1 block font-medium">{{ t('inventory::admin.counts_index.note_area_shelf') }}</span><input v-model="form.note" :class="inputClass" maxlength="500" /></label>
         <button type="submit" :class="primaryButton" :disabled="form.processing">{{ t('inventory::admin.counts_index.start_counting') }}</button>
     </form>

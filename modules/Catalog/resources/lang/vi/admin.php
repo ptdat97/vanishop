@@ -405,6 +405,7 @@ return [
         'status' => 'Trạng thái',
     ],
     'taxonomy_option_types' => [
+        'code_hint' => 'vd. IVR, M, COTTON',
         'add_option_type' => 'Thêm loại tuỳ chọn',
         'add_value' => 'Thêm giá trị',
         'add_value_selected' => 'Thêm giá trị cho ":selected"',

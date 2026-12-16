@@ -4,6 +4,8 @@
 
 return [
     'campaigns_form' => [
+        'voucher_suffix' => '(cần mã)',
+        'name_placeholder' => 'vd. Sale 11.11',
         'activate' => 'Kích hoạt',
         'activate_campaign' => 'Kích hoạt campaign?',
         'add_campaign' => 'Thêm campaign',
@@ -29,6 +31,7 @@ return [
         'stop_now' => 'Dừng ngay',
     ],
     'campaigns_index' => [
+        'title' => 'Campaign',
         'add_campaign' => 'Thêm campaign',
         'bundle_promotions_sale_member_price' => 'Gói khuyến mãi + bảng giá sale/thành viên chạy chung một lịch; kích hoạt hoặc dừng tất cả bằng một nút.',
         'member' => 'Thành viên',
@@ -39,6 +42,7 @@ return [
         'status' => 'Trạng thái',
     ],
     'promotions_form' => [
+        'priority' => 'Độ ưu tiên',
         'action_config' => 'Cấu hình giảm giá (JSON)',
         'invalid_action_config' => 'Nhập một đối tượng JSON hợp lệ.',
         'unit_discount_amount' => 'Giảm mỗi sản phẩm (:symbol)',
@@ -98,6 +102,7 @@ return [
         'valid_until' => 'Hiệu lực đến',
     ],
     'promotions_index' => [
+        'campaigns' => 'Campaign',
         'managed' => 'Plugin',
         'active_period' => 'Hiệu lực',
         'add_promotion' => 'Thêm khuyến mãi',

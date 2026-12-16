@@ -24,8 +24,8 @@ const columns = [
 </script>
 
 <template>
-    <Head title="Campaign" />
-    <PageHeader title="Campaign" :subtitle="t('promotion::admin.campaigns_index.bundle_promotions_sale_member_price')">
+    <Head :title="t('promotion::admin.campaigns_index.title')" />
+    <PageHeader :title="t('promotion::admin.campaigns_index.title')" :subtitle="t('promotion::admin.campaigns_index.bundle_promotions_sale_member_price')">
         <Link :href="promotionsUrl" :class="secondaryButton">{{ t('promotion::admin.campaigns_index.promotion') }}</Link>
         <Link v-if="canManage" :href="`${baseUrl}/create`" :class="primaryButton">{{ t('promotion::admin.campaigns_index.add_campaign') }}</Link>
     </PageHeader>

@@ -80,7 +80,7 @@ function changePageSize(pageSize: number): void {
         </template>
         <template #cell-date="{ row }">{{ (kind === 'posts' ? row.published_at : row.updated_at) ?? '—' }}</template>
         <template #cell-actions="{ row }">
-            <a v-if="row.url" :href="row.url" target="_blank" rel="noopener" class="text-xs text-indigo-600 hover:underline">Xem</a>
+            <a v-if="row.url" :href="row.url" target="_blank" rel="noopener" class="text-xs text-indigo-600 hover:underline">{{ t('vani-cms::admin.content_index.view') }}</a>
         </template>
     </DataTable>
 

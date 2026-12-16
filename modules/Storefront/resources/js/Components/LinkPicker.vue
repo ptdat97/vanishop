@@ -45,7 +45,7 @@ function pickOption(value: string): void {
     <div class="space-y-2">
         <Select :model-value="link?.type ?? ''" :options="typeOptions" :empty-label="t('storefront::admin.link_picker.no_link_group_heading')" :aria-label="t('storefront::admin.link_picker.link_type')" @change="setType" />
         <template v-if="link && type">
-            <Select v-if="type.options.length" :model-value="link.value" :options="type.options" :placeholder="t('storefront::admin.link_picker.choose_page')" aria-label="Trang" @change="pickOption" />
+            <Select v-if="type.options.length" :model-value="link.value" :options="type.options" :placeholder="t('storefront::admin.link_picker.choose_page')" :aria-label="t('storefront::admin.link_picker.page')" @change="pickOption" />
             <template v-else-if="type.searchable">
                 <p v-if="link.value" class="text-xs" :class="selectedLabel?.exists === false ? 'text-red-600' : 'text-slate-600'">
                     {{ t('storefront::admin.link_picker.points') }} <strong>{{ selectedLabel?.label ?? `#${link.value}` }}</strong>

@@ -405,6 +405,7 @@ return [
         'status' => 'Status',
     ],
     'taxonomy_option_types' => [
+        'code_hint' => 'e.g. IVR, M, COTTON',
         'add_option_type' => 'Add option type',
         'add_value' => 'Add value',
         'add_value_selected' => 'Add a value to ":selected"',

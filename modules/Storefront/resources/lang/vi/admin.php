@@ -93,6 +93,7 @@ return [
         'storefront_design' => 'Giao diện',
     ],
     'link_picker' => [
+        'page' => 'Trang',
         'choose_page' => 'Chọn trang',
         'link_type' => 'Loại link',
         'no_link_group_heading' => '— Không có link (tiêu đề nhóm) —',

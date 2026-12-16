@@ -86,7 +86,7 @@ async function destroy(group: GroupRow): Promise<void> {
         <form v-if="canManage" class="space-y-3 rounded-lg border border-slate-200 bg-white p-5" @submit.prevent="submit">
             <h2 class="text-sm font-medium">{{ editingId ? t('customer::admin.customers_groups.edit_group') : t('customer::admin.customers_groups.add_group') }}</h2>
             <p v-if="errors.group" class="text-xs text-red-600">{{ errors.group }}</p>
-            <FormField :label="t('customer::admin.customers_groups.name')" :error="errors.name"><input v-model="form.name" :class="inputClass" placeholder="vd. VIP" /></FormField>
+            <FormField :label="t('customer::admin.customers_groups.name')" :error="errors.name"><input v-model="form.name" :class="inputClass" :placeholder="t('customer::admin.customers_groups.name_placeholder')" /></FormField>
             <FormField :label="t('customer::admin.customers_groups.code')" :hint="t('customer::admin.customers_groups.lowercase_vip')" :error="errors.code"><input v-model="form.code" :class="inputClass" /></FormField>
             <FormField :label="t('customer::admin.customers_groups.description')" :error="errors.description"><input v-model="form.description" :class="inputClass" /></FormField>
             <FormField :label="t('customer::admin.customers_groups.order')" :error="errors.position"><input v-model.number="form.position" :class="inputClass" type="number" min="0" /></FormField>

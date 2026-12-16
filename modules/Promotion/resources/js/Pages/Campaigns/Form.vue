@@ -94,7 +94,7 @@ async function destroy(): Promise<void> {
 
     <form class="grid gap-6 lg:grid-cols-2" @submit.prevent="submit">
         <div class="space-y-3 rounded-lg border border-slate-200 bg-white p-5">
-            <FormField :label="t('promotion::admin.campaigns_form.name')" :error="errors.name"><input v-model="form.name" :class="inputClass" :disabled="!editable" placeholder="vd. Sale 11.11" /></FormField>
+            <FormField :label="t('promotion::admin.campaigns_form.name')" :error="errors.name"><input v-model="form.name" :class="inputClass" :disabled="!editable" :placeholder="t('promotion::admin.campaigns_form.name_placeholder')" /></FormField>
             <FormField :label="t('promotion::admin.campaigns_form.code')" :hint="t('promotion::admin.campaigns_form.lowercase_sale_1111')" :error="errors.code"><input v-model="form.code" :class="inputClass" :disabled="!editable" /></FormField>
             <FormField :label="t('promotion::admin.campaigns_form.description')" :error="errors.description"><textarea v-model="form.description" rows="2" :class="inputClass" :disabled="!editable" /></FormField>
             <FormField :label="t('promotion::admin.campaigns_form.starts_store_time')" :error="errors.starts_at"><DateInput v-model="form.starts_at" with-time :disabled="!editable" /></FormField>
@@ -110,7 +110,7 @@ async function destroy(): Promise<void> {
                 <p v-if="errors.promotion_ids" class="mb-2 text-sm text-red-600">{{ errors.promotion_ids }}</p>
                 <label v-for="promotion in promotions" :key="promotion.id" class="flex items-center gap-2 py-1 text-sm">
                     <input v-model="form.promotion_ids" type="checkbox" :value="promotion.id" :disabled="!editable" />
-                    {{ promotion.name }}<span v-if="promotion.requires_voucher" class="text-xs text-slate-400">(voucher)</span>
+                    {{ promotion.name }}<span v-if="promotion.requires_voucher" class="text-xs text-slate-400">{{ t('promotion::admin.campaigns_form.voucher_suffix') }}</span>
                 </label>
                 <p v-if="!promotions.length" class="text-sm text-slate-500">{{ t('promotion::admin.campaigns_form.no_promotions_outside_other_campaigns') }}</p>
             </fieldset>

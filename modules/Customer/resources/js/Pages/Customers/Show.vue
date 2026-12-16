@@ -155,7 +155,7 @@ async function anonymize(): Promise<void> {
             </section>
 
             <section class="rounded-lg border border-slate-200 bg-white p-4">
-                <h2 class="mb-3 font-semibold">Consent</h2>
+                <h2 class="mb-3 font-semibold">{{ t('customer::admin.customers_show.consent') }}</h2>
                 <div v-for="consent in consents" :key="`${consent.channel}-${consent.purpose}`" class="text-sm">
                     {{ consent.channel }} · {{ consent.purpose }}:
                     <strong :class="consent.granted ? 'text-green-700' : 'text-slate-500'">{{ consent.granted ? t('customer::admin.customers_show.consented') : t('customer::admin.customers_show.withdrawn') }}</strong>
@@ -174,7 +174,7 @@ async function anonymize(): Promise<void> {
                 </label>
                 <label class="block">
                     <span class="text-slate-500">{{ t('customer::admin.customers_show.tags_comma_separated') }}</span>
-                    <input v-model="segmentForm.tags" :class="inputClass" :disabled="!can.segment" placeholder="vd. khach-si, kol" />
+                    <input v-model="segmentForm.tags" :class="inputClass" :disabled="!can.segment" :placeholder="t('customer::admin.customers_show.tags_placeholder')" />
                 </label>
                 <p v-for="(error, key) in segmentForm.errors" :key="key" class="text-red-600">{{ error }}</p>
                 <button v-if="can.segment" type="submit" :class="secondaryButton" :disabled="segmentForm.processing">{{ t('customer::admin.customers_show.save') }}</button>

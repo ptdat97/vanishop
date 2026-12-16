@@ -93,6 +93,7 @@ return [
         'storefront_design' => 'Storefront design',
     ],
     'link_picker' => [
+        'page' => 'Page',
         'choose_page' => 'Choose page',
         'link_type' => 'Link type',
         'no_link_group_heading' => '— No link (group heading) —',

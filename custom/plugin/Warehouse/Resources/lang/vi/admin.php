@@ -38,6 +38,7 @@ return [
         'yes' => 'Có',
     ],
     'transfers_index' => [
+        'sku_placeholder' => 'SKU, vd. LM-DR01-M',
         'cancel' => 'Huỷ',
         'cancel_transfer' => 'Huỷ phiếu chuyển kho?',
         'cancel_transfer_2' => 'Huỷ phiếu',

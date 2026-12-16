@@ -4,6 +4,7 @@
 
 return [
     'categories_index' => [
+        'pages' => 'Pages',
         'add_category' => 'Add category',
         'cancel' => 'Cancel',
         'delete' => 'Delete',
@@ -77,6 +78,7 @@ Paragraph… **bold**, [link](https://…), - list',
         'view_store' => 'View in store',
     ],
     'content_index' => [
+        'view' => 'View',
         'add_singular' => 'Add :singular',
         'category' => 'Category',
         'content' => 'Content',

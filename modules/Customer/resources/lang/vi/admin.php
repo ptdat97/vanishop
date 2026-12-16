@@ -4,6 +4,7 @@
 
 return [
     'customers_groups' => [
+        'name_placeholder' => 'vd. VIP',
         'add_group' => 'Thêm nhóm',
         'cancel' => 'Huỷ',
         'code' => 'Mã',
@@ -46,6 +47,8 @@ return [
         'type' => 'Loại',
     ],
     'customers_show' => [
+        'consent' => 'Đồng ý nhận tin',
+        'tags_placeholder' => 'vd. khach-quen, kol',
         'account' => 'Tài khoản',
         'actions' => 'Thao tác',
         'add' => 'Thêm',

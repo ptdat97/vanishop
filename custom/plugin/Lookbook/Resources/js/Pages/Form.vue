@@ -101,7 +101,7 @@ async function destroy(): Promise<void> {
         <Head :title="lookbook ? t('vani-lookbook::admin.form.edit_lookbook') : t('vani-lookbook::admin.form.add_lookbook')" />
         <PageHeader :title="lookbook ? (lookbook.translations[defaultLocale]?.name ?? lookbook.slug) : t('vani-lookbook::admin.form.add_lookbook')">
             <Link :href="urls.index" :class="secondaryButton">{{ t('vani-lookbook::admin.form.list') }}</Link>
-            <a v-if="lookbook?.public_url" :href="lookbook.public_url" target="_blank" rel="noopener" :class="secondaryButton">Xem trang</a>
+            <a v-if="lookbook?.public_url" :href="lookbook.public_url" target="_blank" rel="noopener" :class="secondaryButton">{{ t('vani-lookbook::admin.form.view_page') }}</a>
         </PageHeader>
 
         <form class="grid gap-6 lg:grid-cols-[1fr_20rem]" @submit.prevent="submit">

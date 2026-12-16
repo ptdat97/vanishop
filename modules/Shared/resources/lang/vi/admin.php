@@ -90,6 +90,7 @@ return [
         'you_need_permission_view_media' => 'Cần quyền xem Thư viện ảnh để chọn :label.',
     ],
     'media_media_manager' => [
+        'view' => 'Xem',
         'focal_point' => 'Điểm lấy nét',
         'focal_point_help' => 'Chọn trên ảnh hoặc dùng thanh trượt. Khi cắt theo tỉ lệ sản phẩm, hệ thống giữ vùng quanh điểm này.',
         'focal_horizontal' => 'Vị trí ngang',

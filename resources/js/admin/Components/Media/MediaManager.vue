@@ -494,7 +494,7 @@ onMounted(load);
             <div v-if="meta.last_page > 1 || selected.size || pick" class="flex flex-wrap items-center gap-2 border-t border-slate-100 p-3 text-sm">
                 <Pagination :current="meta.page" :last="meta.last_page" compact @change="goTo" />
 
-                <AdminButton v-if="selected.size === 1" @click="previewing = selectedItems[0]">Xem</AdminButton>
+                <AdminButton v-if="selected.size === 1" @click="previewing = selectedItems[0]">{{ t('shared::admin.media_media_manager.view') }}</AdminButton>
                 <template v-if="canManage && selected.size">
                     <span class="ml-2 text-slate-500">{{ t('shared::admin.media_media_manager.selected_selected', { selected: selected.size }) }}</span>
                     <AdminButton v-if="selected.size === 1" @click="renameItem">{{ t('shared::admin.media_media_manager.rename') }}</AdminButton>

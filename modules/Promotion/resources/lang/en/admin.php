@@ -4,6 +4,8 @@
 
 return [
     'campaigns_form' => [
+        'voucher_suffix' => '(voucher)',
+        'name_placeholder' => 'e.g. 11.11 Sale',
         'activate' => 'Activate',
         'activate_campaign' => 'Activate the campaign?',
         'add_campaign' => 'Add campaign',
@@ -29,6 +31,7 @@ return [
         'stop_now' => 'Stop now',
     ],
     'campaigns_index' => [
+        'title' => 'Campaigns',
         'add_campaign' => 'Add campaign',
         'bundle_promotions_sale_member_price' => 'Bundle promotions + sale/member price lists on one schedule; activate or stop everything with one button.',
         'member' => 'Member',
@@ -39,6 +42,7 @@ return [
         'status' => 'Status',
     ],
     'promotions_form' => [
+        'priority' => 'Priority',
         'action_config' => 'Discount configuration (JSON)',
         'invalid_action_config' => 'Enter a valid JSON object.',
         'unit_discount_amount' => 'Discount per item (:symbol)',
@@ -98,6 +102,7 @@ return [
         'valid_until' => 'Valid until',
     ],
     'promotions_index' => [
+        'campaigns' => 'Campaigns',
         'managed' => 'Plugin',
         'active_period' => 'Active period',
         'add_promotion' => 'Add promotion',

@@ -4,6 +4,7 @@
 
 return [
     'counts_index' => [
+        'warehouse' => 'Warehouse',
         'all_statuses' => 'All statuses',
         'count_while_still_selling_only' => 'Count while still selling: only the difference between the count and the stock at counting time is recorded on apply.',
         'date' => 'Date',
@@ -146,6 +147,8 @@ return [
         'stock_import_preview' => 'Stock import preview',
     ],
     'stock_index' => [
+        'finished' => 'Done —',
+        'warehouse' => 'Warehouse',
         'action_selected_count_skus_selection' => ':action for :selected_count SKUs :selection_scope at :code?',
         'actions' => 'Actions',
         'add' => 'add',

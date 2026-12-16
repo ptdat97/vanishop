@@ -68,7 +68,7 @@ async function destroy(category: Category): Promise<void> {
     <Head :title="t('vani-cms::admin.categories_index.news_categories')" />
     <PageHeader :title="t('vani-cms::admin.categories_index.news_categories')" :subtitle="t('vani-cms::admin.categories_index.tin_tuc_path_shared_posts')">
         <Link :href="urls.posts" :class="secondaryButton">{{ t('vani-cms::admin.categories_index.posts') }}</Link>
-        <Link :href="urls.pages" :class="secondaryButton">Trang</Link>
+        <Link :href="urls.pages" :class="secondaryButton">{{ t('vani-cms::admin.categories_index.pages') }}</Link>
     </PageHeader>
 
     <div class="grid gap-6 lg:grid-cols-3">

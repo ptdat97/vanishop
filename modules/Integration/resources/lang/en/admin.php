@@ -4,6 +4,8 @@
 
 return [
     'health_index' => [
+        'payload' => 'Payload',
+        'target_placeholder' => 'Target / system',
         'active_keys_active' => ':active_keys active',
         'attempts' => 'Attempts',
         'create_clients_issue_keys_register' => 'Create clients, issue keys and register webhooks with the commands',

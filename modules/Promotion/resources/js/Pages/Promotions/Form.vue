@@ -223,7 +223,7 @@ function toggleVoucher(voucher: { id: number; status: string }): void {
         <FormField :label="t('promotion::admin.promotions_form.valid_from')" :error="form.errors.starts_at"><DateInput v-model="form.starts_at" with-time /></FormField>
         <FormField :label="t('promotion::admin.promotions_form.valid_until')" :error="form.errors.ends_at"><DateInput v-model="form.ends_at" with-time /></FormField>
         <div class="sm:col-span-2"><WeeklyScheduleInput v-model="form.recurrence" :error="form.errors.recurrence" /></div>
-        <FormField label="Priority" :hint="t('promotion::admin.promotions_form.higher_evaluated_first')" :error="form.errors.priority">
+        <FormField :label="t('promotion::admin.promotions_form.priority')" :hint="t('promotion::admin.promotions_form.higher_evaluated_first')" :error="form.errors.priority">
             <input v-model.number="form.priority" :class="inputClass" type="number" />
         </FormField>
         <FormField :label="t('promotion::admin.promotions_form.combination')" :error="form.errors.stacking">

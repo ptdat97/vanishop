@@ -4,6 +4,7 @@
 
 return [
     'form' => [
+        'view_page' => 'Xem trang',
         'rich_description' => 'Mô tả',
         'active_shown_store' => 'Đang bật (hiện trên cửa hàng)',
         'add_lookbook' => 'Thêm lookbook',

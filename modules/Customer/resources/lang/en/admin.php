@@ -4,6 +4,7 @@
 
 return [
     'customers_groups' => [
+        'name_placeholder' => 'e.g. VIP',
         'add_group' => 'Add group',
         'cancel' => 'Cancel',
         'code' => 'Code',
@@ -46,6 +47,8 @@ return [
         'type' => 'Type',
     ],
     'customers_show' => [
+        'consent' => 'Consent',
+        'tags_placeholder' => 'e.g. regular, kol',
         'account' => 'Account',
         'actions' => 'Actions',
         'add' => 'Add',

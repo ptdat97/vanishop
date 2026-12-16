@@ -315,7 +315,7 @@ onBeforeUnmount(() => runTimer && clearTimeout(runTimer));
         <p class="font-medium">{{ run.label }}</p>
         <div class="mt-2 h-2 overflow-hidden rounded bg-slate-100"><div class="h-full bg-indigo-600 transition-all" :style="{ width: `${run.progress}%` }"></div></div>
         <p class="mt-2 text-slate-600">
-            <template v-if="run.finished">Xong — </template><template v-else>{{ t('inventory::admin.stock_index.running_progress', { progress: run.progress }) }} </template>
+            <template v-if="run.finished">{{ t('inventory::admin.stock_index.finished') }} </template><template v-else>{{ t('inventory::admin.stock_index.running_progress', { progress: run.progress }) }} </template>
             {{ t('inventory::admin.stock_index.recorded_updated', { updated: run.counts.updated }) }}<template v-if="run.counts.unchanged">{{ t('inventory::admin.stock_index.unchanged_unchanged', { unchanged: run.counts.unchanged }) }}</template><template v-if="run.counts.conflicts">{{ t('inventory::admin.stock_index.conflicts_conflicts_stock_changed_after', { conflicts: run.counts.conflicts }) }}</template><template v-if="run.counts.skipped">{{ t('inventory::admin.stock_index.skipped_skipped', { skipped: run.counts.skipped }) }}</template><template v-if="run.failed_jobs">{{ t('inventory::admin.stock_index.failed_jobs_failed_batches_see', { failed_jobs: run.failed_jobs }) }}</template>.
         </p>
     </section>
@@ -386,7 +386,7 @@ onBeforeUnmount(() => runTimer && clearTimeout(runTimer));
         <Select v-model="bulk.action" :options="bulkActions" class="w-52" :aria-label="t('inventory::admin.stock_index.bulk_actions')" />
         <input v-if="bulk.action !== 'zero'" v-model.number="bulk.quantity" type="number" :class="[inputClass, 'w-24']" :placeholder="bulk.action === 'adjust' ? '+10 / -2' : t('inventory::admin.stock_index.quantity')" :aria-label="t('inventory::admin.stock_index.quantity')" />
         <span>{{ t('inventory::admin.stock_index.text') }}</span>
-        <Select v-model="bulk.location_id" :options="bulkLocationOptions" class="w-56" aria-label="Kho" />
+        <Select v-model="bulk.location_id" :options="bulkLocationOptions" class="w-56" :aria-label="t('inventory::admin.stock_index.warehouse')" />
         <input v-model="bulk.reason" :class="[inputClass, 'w-56']" :placeholder="bulk.action === 'adjust' ? t('inventory::admin.stock_index.reason_required') : t('inventory::admin.stock_index.reason_optional')" maxlength="255" :aria-label="t('inventory::admin.stock_index.reason')" />
         <button type="button" :class="primaryButton" :disabled="bulkProcessing || !bulk.location_id || (bulk.action === 'adjust' && !bulk.reason.trim())" @click="applyBulk">{{ t('inventory::admin.stock_index.apply') }}</button>
         <ExtensionActions v-if="!allMatching" :actions="extensions.actions" :ids="selected" selection-description="SKU" />

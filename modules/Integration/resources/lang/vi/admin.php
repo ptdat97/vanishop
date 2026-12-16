@@ -4,6 +4,8 @@
 
 return [
     'health_index' => [
+        'payload' => 'Nội dung gửi',
+        'target_placeholder' => 'Đích / hệ thống',
         'active_keys_active' => ':active_keys còn hiệu lực',
         'attempts' => 'Lần thử',
         'create_clients_issue_keys_register' => 'Tạo client, cấp key và đăng ký webhook bằng lệnh',

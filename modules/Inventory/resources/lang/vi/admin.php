@@ -4,6 +4,7 @@
 
 return [
     'counts_index' => [
+        'warehouse' => 'Kho',
         'all_statuses' => 'Mọi trạng thái',
         'count_while_still_selling_only' => 'Đếm trong lúc vẫn bán: chỉ phần chênh giữa số đếm và tồn lúc đếm được ghi khi áp dụng.',
         'date' => 'Ngày',
@@ -146,6 +147,8 @@ return [
         'stock_import_preview' => 'Xem trước nhập tồn',
     ],
     'stock_index' => [
+        'finished' => 'Xong —',
+        'warehouse' => 'Kho',
         'action_selected_count_skus_selection' => ':action cho :selected_count SKU :selection_scope tại :code?',
         'actions' => 'Thao tác',
         'add' => 'cộng',

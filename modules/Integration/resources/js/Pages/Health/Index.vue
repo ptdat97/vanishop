@@ -158,7 +158,7 @@ function resume(id: number): void {
         <input
             :class="[inputClass, 'w-48']"
             :value="filters.target ?? ''"
-            placeholder="Target / system"
+            :placeholder="t('integration::admin.health_index.target_placeholder')"
             @change="
                 filter({
                     target: ($event.target as HTMLInputElement).value || null,
@@ -178,7 +178,7 @@ function resume(id: number): void {
                 <StatusBadge :label="labels.message_status[row.status] ?? row.status" :tone="statusTone(row.status)" />
             </template>
             <template #cell-actions="{ row }">
-                <button class="mr-3 text-indigo-600 hover:underline" @click="opened = opened === row.id ? null : row.id">Payload</button>
+                <button class="mr-3 text-indigo-600 hover:underline" @click="opened = opened === row.id ? null : row.id">{{ t('integration::admin.health_index.payload') }}</button>
                 <button v-if="can.replay && ['failed', 'dead'].includes(row.status)" class="text-indigo-600 hover:underline" @click="replay([row.id])">{{ t('integration::admin.health_index.resend') }}</button>
             </template>
             <template #expanded="{ row }">

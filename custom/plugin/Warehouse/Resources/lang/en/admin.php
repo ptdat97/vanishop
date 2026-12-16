@@ -38,6 +38,7 @@ return [
         'yes' => 'Yes',
     ],
     'transfers_index' => [
+        'sku_placeholder' => 'SKU, e.g. LM-DR01-M',
         'cancel' => 'Cancel',
         'cancel_transfer' => 'Cancel this transfer?',
         'cancel_transfer_2' => 'Cancel transfer',

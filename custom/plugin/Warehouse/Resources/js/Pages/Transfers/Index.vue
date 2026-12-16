@@ -104,7 +104,7 @@ async function cancel(id: number): Promise<void> {
 
         <div class="grid gap-2">
             <div v-for="(line, index) in form.lines" :key="index" class="flex gap-2">
-                <input v-model="line.sku" :class="inputClass" placeholder="SKU, vd. LM-DR01-M" />
+                <input v-model="line.sku" :class="inputClass" :placeholder="t('vani-warehouse::admin.transfers_index.sku_placeholder')" />
                 <input v-model.number="line.quantity" :class="inputClass" type="number" min="1" class="max-w-28" />
                 <button type="button" :class="secondaryButton" @click="removeLine(index)">{{ t('vani-warehouse::admin.transfers_index.delete') }}</button>
             </div>

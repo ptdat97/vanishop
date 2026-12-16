@@ -85,7 +85,7 @@ function promotionUrl(promotion: { managed: boolean; edit_url: string }): string
     <Head :title="t('promotion::admin.promotions_index.promotion')" />
     <p class="mb-2 text-sm text-slate-500">{{ t('promotion::admin.promotions_index.promotion') }}</p>
     <PageHeader :title="t('promotion::admin.promotions_index.promotion')" :subtitle="t('promotion::admin.promotions_index.higher_priority_evaluated_first_exclusive')">
-        <Link :href="campaignsUrl" :class="secondaryButton">Campaign</Link>
+        <Link :href="campaignsUrl" :class="secondaryButton">{{ t('promotion::admin.promotions_index.campaigns') }}</Link>
         <Link v-if="canManage" :href="`${baseUrl}/create`" :class="primaryButton">{{ t('promotion::admin.promotions_index.add_promotion') }}</Link>
     </PageHeader>
     <ExtensionTools :tools="extensions.tools ?? []" />

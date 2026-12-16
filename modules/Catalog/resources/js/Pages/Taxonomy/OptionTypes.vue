@@ -210,7 +210,7 @@ const valueColumns = [
                 <FormField v-for="option in locales" :key="option.code" :label="t('catalog::admin.taxonomy_option_types.name_label', { label: option.label })" :error="valueErrors[`translations.${option.code}.name`]">
                     <input v-model="valueForm.translations[option.code].name" :class="inputClass" />
                 </FormField>
-                <FormField :label="t('catalog::admin.taxonomy_option_types.code')" hint="vd. IVR, M, COTTON" :error="valueErrors.code"><input v-model="valueForm.code" :class="inputClass" /></FormField>
+                <FormField :label="t('catalog::admin.taxonomy_option_types.code')" :hint="t('catalog::admin.taxonomy_option_types.code_hint')" :error="valueErrors.code"><input v-model="valueForm.code" :class="inputClass" /></FormField>
                 <template v-if="isSwatch">
                     <FormField :label="t('catalog::admin.taxonomy_option_types.hex_code')" hint="#FFFFF0" :error="valueErrors.hex"><input v-model="valueForm.hex" :class="inputClass" /></FormField>
                     <FormField :label="t('catalog::admin.taxonomy_option_types.colour_family_filter')" :error="valueErrors.family"><Select v-model="valueForm.family" :options="codeOptions(families)" placeholder="—" /></FormField>

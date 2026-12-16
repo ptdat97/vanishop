@@ -90,6 +90,7 @@ return [
         'you_need_permission_view_media' => 'You need permission to view the Media library to choose :label.',
     ],
     'media_media_manager' => [
+        'view' => 'View',
         'focal_point' => 'Focal point',
         'focal_point_help' => 'Choose on the image or use the sliders. Product crops keep the area around this point in view.',
         'focal_horizontal' => 'Horizontal position',

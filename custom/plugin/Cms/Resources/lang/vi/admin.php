@@ -4,6 +4,7 @@
 
 return [
     'categories_index' => [
+        'pages' => 'Trang',
         'add_category' => 'Thêm chuyên mục',
         'cancel' => 'Huỷ',
         'delete' => 'Xoá',
@@ -77,6 +78,7 @@ return [
         'view_store' => 'Xem trên cửa hàng',
     ],
     'content_index' => [
+        'view' => 'Xem',
         'add_singular' => 'Thêm :singular',
         'category' => 'Chuyên mục',
         'content' => 'Nội dung',
