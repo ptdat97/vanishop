@@ -69,9 +69,9 @@ final class CostPriceServiceProvider extends PluginServiceProvider
             }
             $values = [];
             foreach (array_slice($rows, 1) as $row) {
-                $digits = preg_replace('/\D+/', '', (string) ($row[$cost] ?? ''));
-                if (trim((string) ($row[$sku] ?? '')) !== '' && $digits !== '') {
-                    $values[trim((string) $row[$sku])] = (int) $digits;
+                $amount = self::amount((string) ($row[$cost] ?? ''));
+                if (trim((string) ($row[$sku] ?? '')) !== '' && $amount !== null) {
+                    $values[trim((string) $row[$sku])] = $amount;
                 }
             }
             $found = $this->app->make(VariantDirectory::class)->findBySkus(array_map('strval', array_keys($values)));
@@ -81,5 +81,19 @@ final class CostPriceServiceProvider extends PluginServiceProvider
 
             return __('vani-cost-price::texts.cost_price_service_provider.imported_cost_prices').count($found).' SKU'.(count($values) > count($found) ? '; '.(count($values) - count($found)).__('vani-cost-price::texts.cost_price_service_provider.skus_not_found') : '.');
         }, help: 'vani-cost-price::texts.cost_price_service_provider.xlsx_csv_file_columns_sku');
+    }
+
+    /**
+     * Ô giá vốn (₫): "120.000", "120,000.00", "120.000,00" → 120000. Trống hoặc số âm → null (bỏ qua dòng).
+     */
+    private static function amount(string $cell): ?int
+    {
+        $cell = trim($cell);
+        if (preg_match('/^[^\d]*[-−(]/u', $cell) === 1) {
+            return null;
+        }
+        $digits = (string) preg_replace('/\D+/', '', (string) preg_replace('/[.,]\d{1,2}$/', '', $cell));
+
+        return $digits === '' ? null : (int) $digits;
     }
 }

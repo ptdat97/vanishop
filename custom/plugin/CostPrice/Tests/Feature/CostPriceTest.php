@@ -108,3 +108,12 @@ it('cảnh báo giá vốn đọc theo lô: số truy vấn giá vốn không t�
     expect($costReads())->toBe($small)
         ->and($small['overview'])->toBe(1);
 });
+
+it('nhập giá vốn: phần thập phân .00/,00 đọc đúng; số âm bị bỏ qua', function () {
+    $tool = route('admin.extensions.tool', ['resource' => 'price_list_item', 'plugin' => CostPriceServiceProvider::ID, 'key' => 'import_cost']);
+    $this->post($tool, ['file' => UploadedFile::fake()->createWithContent('cost.csv', "SKU;Giá vốn\n{$this->s->sku};125000.00\n{$this->m->sku};-90.000\n")])
+        ->assertSessionHas('success', 'Đã nhập giá vốn 1 SKU.');
+
+    expect(DB::table('plg_cost_prices')->pluck('amount', 'variant_id')->map(fn (mixed $amount): int => (int) $amount)->all())
+        ->toBe([$this->s->id => 125_000, $this->m->id => 150_000]);
+});
