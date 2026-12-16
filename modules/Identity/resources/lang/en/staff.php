@@ -4,6 +4,7 @@ return [
     'cannot_change_self' => 'You cannot lock yourself or change your own roles.',
     'last_owner' => 'At least one active Owner must remain.',
     'exceeds_own_permissions' => 'You cannot grant permissions you do not have.',
+    'outranks' => 'This staff member has permissions you do not have — only someone holding all of them can change this account.',
     'role_in_use' => 'This role is assigned to staff and cannot be deleted.',
     'system_role' => 'System roles cannot be edited or deleted.',
     'invited' => 'Invitation sent to :email.',

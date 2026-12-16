@@ -99,10 +99,10 @@ final class StaffController
         return back()->with('success', __('identity::staff.locked'));
     }
 
-    public function unlock(StaffUser $staff, StaffAdministration $administration): RedirectResponse
+    public function unlock(StaffUser $staff, Request $request, StaffAdministration $administration): RedirectResponse
     {
         Gate::authorize('staff.manage');
-        $administration->unlock($staff);
+        $administration->unlock($this->actor($request), $staff);
 
         return back()->with('success', __('identity::staff.unlocked'));
     }

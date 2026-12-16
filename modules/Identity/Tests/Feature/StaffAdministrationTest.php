@@ -138,16 +138,27 @@ describe('nhân viên', function () {
         expect($this->owner->refresh()->status)->toBe('active')->and($this->owner->name)->toBe('Chủ cửa hàng');
     });
 
-    it('không khoá hoặc hạ quyền Owner cuối cùng (người thao tác có staff.manage nhưng không phải Owner)', function () {
+    it('chỉ thao tác nhân viên có quyền nằm trong quyền của mình: quản lý không khoá, mở khoá, hạ quyền Owner hay người có quyền mình không có', function () {
         $manager = StaffUser::factory()->withPermissions(['admin.access', 'staff.manage', 'orders.view'])->create();
+        $secondOwner = makeOwner(); // còn Owner khác: luật "Owner cuối" không chặn, chỉ luật thứ bậc
+        $warehouse = StaffUser::factory()->withPermissions(['admin.access', 'inventory.manage'])->create(['last_login_at' => now()]);
+        $clerk = StaffUser::factory()->create();
+        $clerk->roleAssignments()->create(['role_id' => $this->clerk->id]);
+        $outranks = ['business' => 'Nhân viên này có quyền mà bạn không có — chỉ người có đủ các quyền đó mới thao tác được.'];
 
-        $this->actingAs($manager, 'staff')->post("/admin/staff/{$this->owner->id}/lock")->assertSessionHasErrors(['business' => 'Phải còn ít nhất một nhân viên Owner đang hoạt động.']);
-        $this->put("/admin/staff/{$this->owner->id}", ['name' => 'Chủ shop', 'assignments' => [['role_id' => $this->clerk->id]]])->assertSessionHasErrors('business');
-        expect($this->owner->refresh()->status)->toBe('active');
+        $this->actingAs($manager, 'staff')->post("/admin/staff/{$secondOwner->id}/lock")->assertSessionHasErrors($outranks);
+        $this->put("/admin/staff/{$secondOwner->id}", ['name' => 'Chủ 2', 'assignments' => [['role_id' => $this->clerk->id]]])->assertSessionHasErrors($outranks);
+        $this->post("/admin/staff/{$warehouse->id}/lock")->assertSessionHasErrors($outranks);
+        $warehouse->forceFill(['status' => 'locked'])->save();
+        $this->post("/admin/staff/{$warehouse->id}/unlock")->assertSessionHasErrors($outranks);
+        expect($secondOwner->refresh()->status)->toBe('active')->and(ownerRole()->id)->toBeIn($secondOwner->roleAssignments()->pluck('role_id')->all())
+            ->and($warehouse->refresh()->status)->toBe('locked');
 
-        // Có Owner thứ hai → khoá được.
-        makeOwner();
-        $this->actingAs($this->owner, 'staff')->post("/admin/staff/{$manager->id}/lock")->assertSessionHasNoErrors();
+        // Nhân viên có quyền nằm trong quyền của mình → thao tác được; Owner thao tác được mọi người.
+        $this->post("/admin/staff/{$clerk->id}/lock")->assertSessionHasNoErrors();
+        $this->actingAs($this->owner, 'staff')->post("/admin/staff/{$warehouse->id}/unlock")->assertSessionHasNoErrors();
+        $this->post("/admin/staff/{$secondOwner->id}/lock")->assertSessionHasNoErrors();
+        expect($clerk->refresh()->status)->toBe('locked')->and($warehouse->refresh()->status)->toBe('active')->and($secondOwner->refresh()->status)->toBe('locked');
     });
 
     it('không cấp vai trò có quyền mình không có (vai trò `*` chỉ Owner cấp được)', function () {

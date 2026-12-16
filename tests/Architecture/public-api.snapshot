@@ -887,6 +887,7 @@ class Modules\Identity\Contracts\StaffRejected extends Modules\Shared\Domain\Bus
   static self(): self
   static lastOwner(): self
   static exceedsOwnPermissions(): self
+  static outranks(): self
   static roleInUse(): self
   static systemRole(): self
   errorCode(): string

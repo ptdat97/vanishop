@@ -31,6 +31,11 @@ final class StaffRejected extends BusinessRuleViolation
         return new self(__('identity::staff.exceeds_own_permissions'), 'identity.exceeds_own_permissions');
     }
 
+    public static function outranks(): self
+    {
+        return new self(__('identity::staff.outranks'), 'identity.staff_outranks');
+    }
+
     public static function roleInUse(): self
     {
         return new self(__('identity::staff.role_in_use'), 'identity.role_in_use');

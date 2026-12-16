@@ -20,7 +20,8 @@ use Modules\Identity\Persistence\Models\StaffUser;
  * - tạo = mời qua email (link đặt mật khẩu 24 giờ), không đặt mật khẩu hộ; không xoá cứng (chỉ khoá);
  * - không tự khoá, không tự đổi vai trò của chính mình; không khoá/hạ quyền Owner cuối cùng (nhân viên đang hoạt động
  *   có vai trò `*`);
- * - không cấp vai trò có quyền mà người thao tác không có (chống leo thang quyền).
+ * - không cấp vai trò có quyền mà người thao tác không có (chống leo thang quyền);
+ * - chỉ đổi vai trò, khoá, mở khoá nhân viên có quyền nằm trong quyền của mình (Owner chỉ Owner khác thao tác được).
  *
  * @phpstan-type Assignment array{role_id: int}
  */
@@ -74,6 +75,7 @@ final class StaffAdministration
             throw StaffRejected::self();
         }
         if ($changed) {
+            $this->assertOutranks($actor, $staff);
             $this->assertCanGrant($actor, $assignments);
         }
 
@@ -94,6 +96,7 @@ final class StaffAdministration
         if ($actor->is($staff)) {
             throw StaffRejected::self();
         }
+        $this->assertOutranks($actor, $staff);
 
         DB::transaction(function () use ($staff): void {
             $this->lockOwners();
@@ -107,11 +110,12 @@ final class StaffAdministration
     /**
      * Mở khoá: nhân viên chưa từng đặt mật khẩu (chưa đăng nhập lần nào) quay về `invited` và nhận lời mời mới.
      */
-    public function unlock(StaffUser $staff): void
+    public function unlock(StaffUser $actor, StaffUser $staff): void
     {
         if ($staff->status !== StaffUser::STATUS_LOCKED) {
             return;
         }
+        $this->assertOutranks($actor, $staff);
 
         $neverSignedIn = $staff->last_login_at === null;
         $staff->forceFill(['status' => $neverSignedIn ? StaffUser::STATUS_INVITED : StaffUser::STATUS_ACTIVE])->save();
@@ -141,12 +145,36 @@ final class StaffAdministration
      */
     public function assertHolds(StaffUser $actor, iterable $permissions): void
     {
+        if (! $this->holdsAll($actor, $permissions)) {
+            throw StaffRejected::exceedsOwnPermissions();
+        }
+    }
+
+    /**
+     * Người thao tác phải có mọi quyền nhân viên đang giữ (nhân viên có `*` → chỉ Owner): quản lý không khoá, mở khoá hay
+     * hạ vai trò người có quyền cao hơn mình.
+     */
+    private function assertOutranks(StaffUser $actor, StaffUser $staff): void
+    {
+        $held = RolePermission::query()->whereIn('role_id', $staff->roleAssignments()->select('role_id'))->pluck('permission')->unique()->all();
+        if (! $this->holdsAll($actor, $held)) {
+            throw StaffRejected::outranks();
+        }
+    }
+
+    /**
+     * @param  iterable<string>  $permissions
+     */
+    private function holdsAll(StaffUser $actor, iterable $permissions): bool
+    {
         foreach ($permissions as $permission) {
             $allowed = $permission === PermissionRegistry::WILDCARD ? $this->isOwner($actor) : $this->authorizer->allows($actor->id, $permission);
             if (! $allowed) {
-                throw StaffRejected::exceedsOwnPermissions();
+                return false;
             }
         }
+
+        return true;
     }
 
     /**

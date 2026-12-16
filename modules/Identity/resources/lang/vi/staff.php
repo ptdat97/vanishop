@@ -4,6 +4,7 @@ return [
     'cannot_change_self' => 'Không thể tự khoá hoặc tự đổi vai trò của chính mình.',
     'last_owner' => 'Phải còn ít nhất một nhân viên Owner đang hoạt động.',
     'exceeds_own_permissions' => 'Không thể cấp quyền mà bạn không có.',
+    'outranks' => 'Nhân viên này có quyền mà bạn không có — chỉ người có đủ các quyền đó mới thao tác được.',
     'role_in_use' => 'Vai trò đang được gán cho nhân viên, không xoá được.',
     'system_role' => 'Vai trò hệ thống không sửa hoặc xoá được.',
     'invited' => 'Đã gửi lời mời tới :email.',
