@@ -1,0 +1,56 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://vanishop.dev/schemas/storefront/responses/collections.json",
+    "title": "GET /collections",
+    "description": "Bộ sưu tập đang hiện, theo thứ tự sắp xếp ở Admin (tối đa 200). Nội dung đầy đủ: GET /collections/{slug}; sản phẩm: GET /products?collection={slug}.",
+    "type": "object",
+    "required": [
+        "data"
+    ],
+    "properties": {
+        "data": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "slug",
+                    "name",
+                    "description",
+                    "image_url",
+                    "image_srcset"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "slug": {
+                        "type": "string",
+                        "description": "Slug theo ngôn ngữ của request."
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Mô tả dạng văn bản thuần (đã bỏ định dạng)."
+                    },
+                    "image_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Ảnh bìa (bản 800px) cho thẻ."
+                    },
+                    "image_srcset": {
+                        "type": "string"
+                    }
+                }
+            }
+        }
+    }
+}

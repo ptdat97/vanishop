@@ -28,6 +28,7 @@ Route::middleware('vani.api-cache')->group(function () {
 });
 // Khách đăng nhập (Bearer) thấy giá khi cửa hàng ẩn giá với khách chưa đăng nhập (`storefront.price_visibility`).
 Route::middleware('vani.customer:optional')->group(function () {
+    Route::get('collections', [CollectionController::class, 'index'])->middleware('vani.api-cache')->name('collections.index');
     Route::get('collections/{slug}', [CollectionController::class, 'show'])->middleware('vani.api-cache')->name('collections.show');
     Route::get('products', [ProductController::class, 'index'])->middleware('vani.api-cache')->name('products.index');
     // Beacon lượt xem PDP (miễn CSRF — chỉ cộng lượt xem, đã lọc trùng; StorefrontServiceProvider).

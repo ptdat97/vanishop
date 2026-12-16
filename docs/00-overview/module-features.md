@@ -247,7 +247,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 
 | Nhóm | Tính năng | Route |
 |---|---|---|
-| Trang SSR | Trang chủ, danh mục, sản phẩm, bộ sưu tập, thương hiệu, tìm kiếm, giỏ, thanh toán, đơn, tra cứu đơn, tài khoản (URL tiếng Việt — ADR-038) | `/`, `danh-muc*`, `san-pham/{slug}`, `bo-suu-tap/{slug}`, `thuong-hieu*`, `tim-kiem`, `gio-hang*`, `thanh-toan`, `don-hang*`, `tra-cuu-don`, `tai-khoan*` |
+| Trang SSR | Trang chủ, danh mục, sản phẩm, bộ sưu tập, thương hiệu, tìm kiếm, giỏ, thanh toán, đơn, tra cứu đơn, tài khoản (URL tiếng Việt — ADR-038) | `/`, `danh-muc*`, `san-pham/{slug}`, `bo-suu-tap*`, `thuong-hieu*`, `tim-kiem`, `gio-hang*`, `thanh-toan`, `don-hang*`, `tra-cuu-don`, `tai-khoan*` |
 | API cho storefront | Cặp endpoint cho mọi tính năng trên, dữ liệu trang chủ, menu, địa giới (tỉnh/phường), hồ sơ cửa hàng | `GET /pages/home`, `/menus/{location}`, `/address/provinces(/{province}/wards)`, `/store` |
 | Theme | Chọn/cấu hình theme | Admin `storefront/theme-settings` |
 | Menu | Sửa nháp, xuất bản, bỏ nháp, khôi phục phiên bản, chọn liên kết theo loại | Admin `storefront/menus*` |

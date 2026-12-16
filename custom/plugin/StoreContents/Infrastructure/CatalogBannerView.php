@@ -7,8 +7,9 @@ namespace Plugin\StoreContents\Infrastructure;
 use Modules\Storefront\Contracts\Data\SlotView;
 
 /**
- * Banner đầu trang (có h1) thay phần đầu mặc định của theme: trang tất cả danh mục (slot `categories.header`) và trang
- * danh mục / thương hiệu / bộ sưu tập (slot `plp.header`). Một view `catalog-banner` cho mọi trang.
+ * Banner đầu trang (có h1) thay phần đầu mặc định của theme: trang tất cả danh mục / bộ sưu tập / thương hiệu (slot
+ * `categories.header`, `collections.header`, `brands.header`) và trang danh mục / thương hiệu / bộ sưu tập (slot
+ * `plp.header`). Một view `catalog-banner` cho mọi trang.
  */
 final class CatalogBannerView
 {
@@ -29,6 +30,38 @@ final class CatalogBannerView
             'intro' => __('vani-store-contents::storefront.categories_intro'),
             'actionUrl' => '#category-list',
             'actionLabel' => __('vani-store-contents::storefront.browse_categories'),
+        ]);
+    }
+
+    /**
+     * Trang tất cả bộ sưu tập: dòng chữ nhỏ, tiêu đề, giới thiệu, link xuống danh sách bộ sưu tập.
+     */
+    public static function collections(): SlotView
+    {
+        return self::view([
+            'titleId' => 'collections-title',
+            'markers' => ['listing-banner', 'collections-banner'],
+            'eyebrow' => __('vani-store-contents::storefront.explore_collections'),
+            'heading' => __('vani-store-contents::storefront.collections_heading'),
+            'intro' => __('vani-store-contents::storefront.collections_intro'),
+            'actionUrl' => '#collection-list',
+            'actionLabel' => __('vani-store-contents::storefront.browse_collections'),
+        ]);
+    }
+
+    /**
+     * Trang tất cả thương hiệu: dòng chữ nhỏ, tiêu đề, giới thiệu, link xuống thanh chữ cái và danh sách thương hiệu.
+     */
+    public static function brands(): SlotView
+    {
+        return self::view([
+            'titleId' => 'brands-title',
+            'markers' => ['listing-banner', 'brands-banner'],
+            'eyebrow' => __('vani-store-contents::storefront.explore_brands'),
+            'heading' => __('vani-store-contents::storefront.brands_heading'),
+            'intro' => __('vani-store-contents::storefront.brands_intro'),
+            'actionUrl' => '#brand-list',
+            'actionLabel' => __('vani-store-contents::storefront.browse_brands'),
         ]);
     }
 

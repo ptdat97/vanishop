@@ -8,11 +8,9 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
-use Modules\Catalog\Contracts\CatalogReader;
 use Modules\Catalog\Contracts\CollectionPages;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\StoreLocale;
-use Modules\Storefront\Application\BrandIndex;
 use Modules\Storefront\Application\CatalogPageResolver;
 use Modules\Storefront\Application\CatalogScreens;
 use Modules\Storefront\Application\ProductViews;
@@ -22,12 +20,11 @@ use Modules\Storefront\Contracts\PageSeo;
 use Modules\Storefront\Http\Requests\ProductListRequest;
 
 /**
- * Trang danh sách (PLP): danh mục, thương hiệu, tìm kiếm — cùng ProductViews/ProductFilters với GET /api/storefront/v1/products.
+ * Trang danh sách (PLP): danh mục, bộ sưu tập, thương hiệu, tìm kiếm — cùng ProductViews/ProductFilters với GET /api/storefront/v1/products.
  */
 final class CatalogController
 {
     public function __construct(
-        private readonly CatalogReader $catalog,
         private readonly ProductViews $products,
         private readonly CatalogPageResolver $pages,
     ) {}
@@ -35,6 +32,11 @@ final class CatalogController
     public function categories(CatalogScreens $screens): View
     {
         return view('theme::pages.categories', $screens->categoriesIndex(App::getLocale(), now()->getTimestamp()));
+    }
+
+    public function collections(CatalogScreens $screens): View
+    {
+        return view('theme::pages.collections', $screens->collectionsIndex(App::getLocale(), now()->getTimestamp()));
     }
 
     public function category(ProductListRequest $request, string $slug, PageSeo $seo): View|RedirectResponse
@@ -77,12 +79,9 @@ final class CatalogController
         ]);
     }
 
-    public function brands(): View
+    public function brands(CatalogScreens $screens): View
     {
-        $brands = $this->catalog->brands();
-
-        // Nhóm theo chữ cái đầu (§3.5-3); `brands` giữ thứ tự hiển thị cho theme cũ.
-        return view('theme::pages.brands', ['brands' => $brands, 'brandGroups' => BrandIndex::group($brands)]);
+        return view('theme::pages.brands', $screens->brandsIndex(App::getLocale(), now()->getTimestamp()));
     }
 
     public function brand(ProductListRequest $request, string $slug, PageSeo $seo): View|RedirectResponse

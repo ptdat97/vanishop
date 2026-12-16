@@ -61,9 +61,11 @@ it('trang chủ: mô tả + ảnh chia sẻ của cửa hàng; JSON-LD Organizat
         ->and($graph[0]['logo'])->toBe(url($image->url(1600)))
         ->and($graph[1]['potentialAction']['target']['urlTemplate'])->toBe(url('/tim-kiem').'?q={search_term_string}');
 
-    // Trang khác không có JSON-LD cửa hàng; mô tả cửa hàng là mô tả dự phòng.
-    $this->get('/thuong-hieu')->assertOk()->assertDontSee('"@graph"', false)
+    // Trang khác không có JSON-LD cửa hàng; trang không có mô tả riêng dùng mô tả cửa hàng làm dự phòng.
+    $this->get('/tra-cuu-don')->assertOk()->assertDontSee('"@graph"', false)
         ->assertSee('<meta name="description" content="Thời trang nữ thiết kế, giao nhanh toàn quốc.">', false);
+    $this->get('/thuong-hieu')->assertOk()->assertDontSee('"@graph"', false)
+        ->assertSee('<meta name="description" content="'.__('theme::catalog.brands_intro').'">', false);
 });
 
 it('sản phẩm: og:type product, ảnh chia sẻ là ảnh đầu gallery', function () {

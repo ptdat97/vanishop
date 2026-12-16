@@ -99,8 +99,11 @@ final class StoreContentsServiceProvider extends PluginServiceProvider
 
             return $banner === null ? null : new SlotView('vani-store-contents::banner', ['banner' => $banner]);
         });
-        // Banner đầu trang có h1 — thay phần đầu mặc định của theme: trang tất cả danh mục; danh mục / thương hiệu / bộ sưu tập.
+        // Banner đầu trang có h1 — thay phần đầu mặc định của theme: trang tất cả danh mục / bộ sưu tập / thương hiệu;
+        // danh mục / thương hiệu / bộ sưu tập.
         $this->onSlot('vani.storefront.categories.header', fn (): SlotView => CatalogBannerView::categories());
+        $this->onSlot('vani.storefront.collections.header', fn (): SlotView => CatalogBannerView::collections());
+        $this->onSlot('vani.storefront.brands.header', fn (): SlotView => CatalogBannerView::brands());
         $this->onSlot('vani.storefront.plp.header', function (array $context): ?SlotView {
             $type = $context['type'] ?? null;
             $page = in_array($type, CatalogBannerView::LISTING_TYPES, true) ? ($context[$type] ?? null) : null;

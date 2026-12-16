@@ -369,9 +369,10 @@ it('L45: mỗi cặp Blade ↔ API gọi cùng service tầng Application/Contra
 const STOREFRONT_API_READ_PAIRS = [
     'storefront.home' => ['api.storefront.v1.pages.home', 'api.storefront.v1.store.show', 'api.storefront.v1.menus.show'],
     'storefront.categories' => ['api.storefront.v1.categories.index'],
+    'storefront.collections' => ['api.storefront.v1.collections.index', 'api.storefront.v1.products.index'],
     'storefront.collection' => ['api.storefront.v1.collections.show', 'api.storefront.v1.products.index'],
     'storefront.category' => ['api.storefront.v1.categories.show', 'api.storefront.v1.products.index'],
-    'storefront.brands' => ['api.storefront.v1.brands.index'],
+    'storefront.brands' => ['api.storefront.v1.brands.index', 'api.storefront.v1.products.index'],
     'storefront.brand' => ['api.storefront.v1.brands.show', 'api.storefront.v1.products.index'],
     'storefront.search' => ['api.storefront.v1.products.index', 'api.storefront.v1.search.suggestions'],
     'storefront.product' => ['api.storefront.v1.products.show'],
@@ -483,6 +484,7 @@ const STOREFRONT_VIEW_DATA = [
         '...$screens->homeFallback' => 'CatalogScreens',
     ],
     'storefront.categories' => ['=$screens->categoriesIndex' => 'CatalogScreens'],
+    'storefront.collections' => ['=$screens->collectionsIndex' => 'CatalogScreens'],
     'storefront.collection' => [
         'collection' => 'CollectionPages',
         'crumbs' => 'SeoPresenter',
@@ -495,10 +497,7 @@ const STOREFRONT_VIEW_DATA = [
         'meta' => 'SeoPresenter',
         '...$this->listing' => 'ProductViews',
     ],
-    'storefront.brands' => [
-        'brands' => 'CatalogReader',
-        'brandGroups' => 'view-only: cùng danh sách `brands` nhóm theo chữ cái đầu (BrandIndex) — trình bày',
-    ],
+    'storefront.brands' => ['=$screens->brandsIndex' => 'CatalogScreens'],
     'storefront.brand' => [
         'brand' => 'CatalogPageResolver',
         'crumbs' => 'SeoPresenter',

@@ -3,6 +3,7 @@
 return [
     'account' => 'Account',
     'apply' => 'Apply',
+    'collections' => 'Collections',
     'brands' => 'Brands',
     'cart' => 'Cart',
     'categories' => 'Categories',

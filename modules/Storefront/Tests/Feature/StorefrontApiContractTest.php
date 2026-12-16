@@ -321,6 +321,7 @@ it('khách vãng lai: vỏ trang, catalog, địa chỉ, giỏ, checkout, đơn,
     expect($get('/categories/dam-vay', '/categories/{slug}')->json('data.seo.breadcrumb.0.label'))->toBe(__('storefront::labels.home'));
     T::seed(fn () => ProductCollection::query()->create(['slug' => 'mua-he', 'status' => 'active']));
     expect($get('/collections/mua-he', '/collections/{slug}')->json('data.seo.json_ld'))->toHaveCount(1);
+    expect($get('/collections', '/collections')->json('data.*.slug'))->toBe(['mua-he']);
     $get('/brands', '/brands');
     expect($get("/brands/{$this->brand->slug}", '/brands/{slug}')->json('data.seo.title'))->toBe($this->brand->name);
     $slug = $get('/products', '/products')->json('data.0.slug');

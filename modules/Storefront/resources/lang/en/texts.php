@@ -65,6 +65,7 @@ return [
         'brand' => 'Brand',
         'cart' => 'Cart',
         'category' => 'Category',
+        'collection' => 'Collection',
         'home_page' => 'Home page',
         'my_orders' => 'My orders',
         'store_page' => 'Store page',

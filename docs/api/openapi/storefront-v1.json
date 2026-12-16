@@ -423,6 +423,45 @@
                 }
             }
         },
+        "/collections": {
+            "get": {
+                "tags": ["Catalog"],
+                "summary": "Bộ sưu tập đang hiện",
+                "description": "Trang tất cả bộ sưu tập: tên, mô tả ngắn, ảnh bìa, theo thứ tự ở Admin. Sản phẩm bằng GET /products?collection={slug}.",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Locale"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Source"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Danh sách bộ sưu tập.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../schemas/storefront/responses/collections.json"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    }
+                },
+                "security": [
+                    {},
+                    {
+                        "customerBearer": []
+                    },
+                    {
+                        "firstPartySession": []
+                    }
+                ]
+            }
+        },
         "/collections/{slug}": {
             "get": {
                 "tags": ["Catalog"],

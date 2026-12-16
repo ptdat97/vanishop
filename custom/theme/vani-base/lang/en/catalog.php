@@ -37,4 +37,10 @@ return [
     'store_no_categories' => 'The store has no categories yet.',
     'try_again' => 'Try again',
     'view_all_name' => 'View all :name',
+    'brands_intro' => 'Choose a brand to see its products.',
+    'collections_heading' => 'Explore our collections',
+    'collections_intro' => 'Collections curated by season and style.',
+    'no_brands' => 'The store has no brands yet.',
+    'no_collections' => 'The store has no collections yet.',
+    'shop_by_collection' => 'All collections',
 ];

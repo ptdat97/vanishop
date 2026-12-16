@@ -2,6 +2,7 @@
 
 return [
     'home' => 'Trang chủ',
+    'collections' => 'Bộ sưu tập',
     'brands' => 'Thương hiệu',
     'account' => 'Tài khoản',
     'sign_in' => 'Đăng nhập',

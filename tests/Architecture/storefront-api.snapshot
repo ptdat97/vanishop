@@ -1657,6 +1657,24 @@ POST /checkout/{cart}/quote security[cartToken,customerBearer,firstPartySession]
     $.error.correlation_id: string|null optional
     $.error.details: object|array optional
     $.error.message: string
+GET /collections security[none,customerBearer,firstPartySession]
+  200
+    $: object
+    $.data: array
+    $.data[]: object closed
+    $.data[].description: string|null
+    $.data[].id: integer
+    $.data[].image_srcset: string
+    $.data[].image_url: string|null
+    $.data[].name: string
+    $.data[].slug: string
+  429
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
 GET /collections/{slug} security[none,customerBearer,firstPartySession]
   200
     $: object

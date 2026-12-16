@@ -5,7 +5,7 @@
 > | Phần | Trạng thái |
 > |---|---|
 > | Theme `vani-base` (`custom/theme/vani-base`), theme đang hoạt động `core.theme` + theme con (`parent`), token `theme.tokens` → CSS variables | Implemented |
-> | Trang SSR: `/`, `/danh-muc/{slug}`, `/thuong-hieu`, `/thuong-hieu/{slug}`, `/tim-kiem`, `/san-pham/{slug}` (JSON-LD `Product`; breadcrumb + JSON-LD `BreadcrumbList` ở PDP, danh mục, thương hiệu — 0.3.66), `/gio-hang`, `/thanh-toan`, `/don-hang/{id}` | Implemented |
+> | Trang SSR: `/`, `/danh-muc`, `/danh-muc/{slug}`, `/bo-suu-tap`, `/bo-suu-tap/{slug}`, `/thuong-hieu`, `/thuong-hieu/{slug}`, `/tim-kiem`, `/san-pham/{slug}` (JSON-LD `Product`; breadcrumb + JSON-LD `BreadcrumbList` ở PDP, danh mục, thương hiệu — 0.3.66), `/gio-hang`, `/thanh-toan`, `/don-hang/{id}` | Implemented |
 > | Slot storefront (`modules/Storefront/hooks.php`) + `<x-vani::hook-slot>` | Implemented; `vani.storefront.account.menu` bổ sung mục menu ngoài các trang tài khoản do plugin đăng ký qua `accountPage()` |
 > | Đảo tương tác | JavaScript thuần điều phối listing, phiên và giỏ. Swiper và PhotoSwipe tải theo nhu cầu. Menu tài khoản tải Vue riêng khi có điểm mount. |
 > | Tài khoản `/tai-khoan` (đăng nhập email + mật khẩu — OTP theo SĐT là plugin `vani.phone-otp-login`, tổng quan, đơn hàng + huỷ, địa chỉ; giỏ vãng lai gộp khi đăng nhập), tra cứu đơn `/tra-cuu-don`, `robots.txt`, `sitemap.xml` | Implemented (2026-10-02) |
@@ -104,8 +104,9 @@ StorefrontExtras có block `extras_featured_collection` tại Admin → Giao di�
 
 ### Trang bộ sưu tập
 
-- Trang danh mục, thương hiệu, bộ sưu tập dùng chung bố cục: phần đầu, rồi danh sách sản phẩm. Phần đầu mặc định của theme (`theme::partials.page-header`) chỉ có tiêu đề h1 + mô tả; banner (ảnh bìa danh mục/bộ sưu tập hoặc logo thương hiệu, nút cuộn tới lưới) do plugin `vani.store-contents` dựng ở slot `vani.storefront.plp.header` (0.5.188). Trang tất cả danh mục tương tự: phần đầu mặc định là tiêu đề + giới thiệu, banner ở slot `vani.storefront.categories.header`. SEO lấy từ tiêu đề/mô tả SEO nhập ở Admin, trống thì dùng tên và đoạn đầu mô tả; ảnh chia sẻ là ảnh bìa/logo.
+- Trang danh mục, thương hiệu, bộ sưu tập dùng chung bố cục: phần đầu, rồi danh sách sản phẩm. Phần đầu mặc định của theme (`theme::partials.page-header`) chỉ có tiêu đề h1 + mô tả; banner (ảnh bìa danh mục/bộ sưu tập hoặc logo thương hiệu, nút cuộn tới lưới) do plugin `vani.store-contents` dựng ở slot `vani.storefront.plp.header` (0.5.188). Trang tất cả danh mục, tất cả bộ sưu tập, tất cả thương hiệu tương tự: phần đầu mặc định là tiêu đề + giới thiệu, banner ở slot `vani.storefront.categories.header`, `vani.storefront.collections.header`, `vani.storefront.brands.header`; cuối trang là 8 sản phẩm gợi ý. SEO lấy từ tiêu đề/mô tả SEO nhập ở Admin, trống thì dùng tên và đoạn đầu mô tả; ảnh chia sẻ là ảnh bìa/logo.
 - Nội dung thêm ở trang danh sách do plugin chèn bằng code tại slot `vani.storefront.plp.*` (vd. banner danh mục của `vani.cms`).
+- Trang tất cả bộ sưu tập ở `/bo-suu-tap` và `/en/collections`: thẻ ảnh bìa, tên, mô tả ngắn của bộ sưu tập đang hiện, theo thứ tự sắp xếp ở Admin (tối đa 200), có trong sitemap và loại link "Bộ sưu tập" của menu. Breadcrumb trang bộ sưu tập có cấp "Bộ sưu tập" trỏ về trang này. Storefront API `GET /collections` trả cùng danh sách.
 - Trang công khai ở `/bo-suu-tap/{slug}` và `/en/collections/{slug}`. Bộ lọc và phân trang giữ phạm vi bộ sưu tập. Storefront API `GET /collections/{slug}` trả tên, mô tả, SEO, ảnh bìa; `GET /products?collection={slug}` trả sản phẩm. URL tìm kiếm cũ với tham số `collection` vẫn truy cập được.
 
 ## 3a. URL theo ngôn ngữ

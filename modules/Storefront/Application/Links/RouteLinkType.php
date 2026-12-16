@@ -17,6 +17,7 @@ final class RouteLinkType implements LinkType
     private const array ROUTES = [
         'storefront.home' => 'storefront::texts.route_link_type.home_page',
         'storefront.categories' => 'storefront::texts.route_link_type.category',
+        'storefront.collections' => 'storefront::texts.route_link_type.collection',
         'storefront.brands' => 'storefront::texts.route_link_type.brand',
         'storefront.search' => 'storefront::texts.route_link_type.all_products',
         'storefront.cart' => 'storefront::texts.route_link_type.cart',

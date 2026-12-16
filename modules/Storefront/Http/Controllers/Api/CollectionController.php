@@ -12,6 +12,12 @@ use Modules\Storefront\Application\Seo\SeoPresenter;
 
 final class CollectionController
 {
+    /** Bộ sưu tập đang hiện cho trang tất cả bộ sưu tập (theo thứ tự ở Admin); sản phẩm: `GET /products?collection={slug}`. */
+    public function index(CollectionPages $pages): JsonResponse
+    {
+        return response()->json(['data' => $pages->listed(App::getLocale())]);
+    }
+
     /**
      * Thông tin trang bộ sưu tập (tên, mô tả, SEO, ảnh bìa); sản phẩm lấy qua `GET /products?collection={slug}`.
      */

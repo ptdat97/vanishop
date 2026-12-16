@@ -6,6 +6,7 @@
             @include('theme::partials.menu', ['items' => $shell['menus']['header']])
         @else
             <a href="{{ vani_route('storefront.categories') }}" class="inline-flex min-h-11 items-center"><span class="vani-hover-underline">{{ __('theme::common.categories') }}</span></a>
+            <a href="{{ vani_route('storefront.collections') }}" class="inline-flex min-h-11 items-center"><span class="vani-hover-underline">{{ __('theme::common.collections') }}</span></a>
             <a href="{{ vani_route('storefront.brands') }}" class="inline-flex min-h-11 items-center"><span class="vani-hover-underline">{{ __('theme::common.brands') }}</span></a>
         @endif
         <x-vani::hook-slot name="vani.storefront.header.nav" class="flex flex-wrap items-center gap-x-6 gap-y-1" />

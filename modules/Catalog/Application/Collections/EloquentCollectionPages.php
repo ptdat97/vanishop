@@ -8,11 +8,19 @@ use Modules\Catalog\Contracts\CollectionPages;
 use Modules\Catalog\Contracts\ContentImages;
 use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Catalog\Persistence\Models\ProductCollection;
+use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Shared\Contracts\RichText;
 
 final class EloquentCollectionPages implements CollectionPages
 {
-    public function __construct(private readonly MediaUrls $media, private readonly ContentImages $contentImages) {}
+    /** Cỡ ảnh bìa trên thẻ của trang tất cả bộ sưu tập. */
+    private const int CARD_IMAGE_SIZE = 800;
+
+    public function __construct(
+        private readonly MediaUrls $media,
+        private readonly ContentImages $contentImages,
+        private readonly PageCacheTags $pageTags,
+    ) {}
 
     public function published(string $slug, string $locale): ?array
     {
@@ -28,11 +36,36 @@ final class EloquentCollectionPages implements CollectionPages
         return $collection === null ? null : $this->data($collection, $locale);
     }
 
+    public function listed(string $locale): array
+    {
+        // Thêm, sửa, ẩn bộ sưu tập đều xoá `catalog:taxonomy` (CatalogServiceProvider).
+        $this->pageTags->add(PageCacheTags::CATALOG_TAXONOMY);
+        $collections = ProductCollection::query()->where('status', 'active')->with('translations')
+            ->orderBy('position')->orderBy('id')->limit(self::LISTED_LIMIT)->get();
+        $images = $this->media->urls($collections->pluck('image_media_id')->filter()->map(fn (mixed $id): int => (int) $id)->values()->all(), self::CARD_IMAGE_SIZE);
+
+        return $collections->map(fn (ProductCollection $collection): array => [
+            'id' => $collection->id,
+            'slug' => $collection->slugFor($locale),
+            'name' => (string) $collection->translate('name', $locale),
+            'description' => $this->plainDescription($collection->translate('description', $locale)),
+            'image_url' => $collection->image_media_id === null ? null : ($images[$collection->image_media_id] ?? null),
+            'image_srcset' => $this->media->srcset($collection->image_media_id),
+        ])->values()->all();
+    }
+
     public function sitemapSlugs(int $limit): iterable
     {
         foreach (ProductCollection::query()->where('status', 'active')->with('translations')->orderBy('id')->limit($limit)->get(['id', 'slug']) as $collection) {
             yield ['slugs' => $collection->slugs(), 'locales' => $collection->translatedLocales()];
         }
+    }
+
+    private function plainDescription(?string $description): ?string
+    {
+        $plain = $description === null ? '' : trim(RichText::plain($description));
+
+        return $plain === '' ? null : $plain;
     }
 
     /** @return array{id: int, slug: string, slugs: array<string, string>, locales: list<string>, name: string, description: string|null, description_html?: string, meta_title: string|null, meta_description: string|null, image_url: string|null, image_srcset: string, status: string} */

@@ -73,7 +73,7 @@ return [
     */
     'reserved_paths' => [
         'api', 'tai-khoan', 'up', 'build', 'storage', 'sitemap.xml', 'robots.txt', 'favicon.ico',
-        'danh-muc', 'thuong-hieu', 'tim-kiem', 'san-pham', 'gio-hang', 'thanh-toan', 'don-hang', 'p', 'tra-cuu-don', 'cache', '_vani',
+        'danh-muc', 'bo-suu-tap', 'thuong-hieu', 'tim-kiem', 'san-pham', 'gio-hang', 'thanh-toan', 'don-hang', 'p', 'tra-cuu-don', 'cache', '_vani',
         // Tiền tố ngôn ngữ không mặc định (ADR-038).
         'en',
     ],
@@ -242,6 +242,7 @@ return [
                 'home' => '/',
                 'categories' => 'danh-muc',
                 'category' => 'danh-muc/{slug}',
+                'collections' => 'bo-suu-tap',
                 'collection' => 'bo-suu-tap/{slug}',
                 'brands' => 'thuong-hieu',
                 'brand' => 'thuong-hieu/{slug}',
@@ -290,6 +291,7 @@ return [
                 'home' => '/',
                 'categories' => 'categories',
                 'category' => 'category/{slug}',
+                'collections' => 'collections',
                 'collection' => 'collections/{slug}',
                 'brands' => 'brands',
                 'brand' => 'brands/{slug}',

@@ -119,8 +119,10 @@ interface Modules\Catalog\Contracts\CategoryDirectory
 interface Modules\Catalog\Contracts\CollectionDirectory
   slugsForProducts(array $productIds): array
 interface Modules\Catalog\Contracts\CollectionPages
+  const LISTED_LIMIT = 200
   published(string $slug, string $locale): ?array
   editable(int $id, string $locale): ?array
+  listed(string $locale): array
   sitemapSlugs(int $limit): iterable
 interface Modules\Catalog\Contracts\ContentImages
   resolve(array $pairs, array $presets = array (

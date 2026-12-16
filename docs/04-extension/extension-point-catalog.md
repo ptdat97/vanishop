@@ -214,6 +214,8 @@ Từ 0.5.87 slot không nhận block Builder (Builder chỉ cho trang chủ): n�
 | `vani.storefront.layout.footer.after` | Sau footer mọi trang (0.3.105); nằm trong HTML có cache CDN | Dấu chứng nhận, nội dung liên hệ |
 | `vani.storefront.home.before_blocks` / `vani.storefront.home.after_blocks` | Trước / sau các block trang chủ, kể cả page builder (0.3.105) | Banner chiến dịch, nội dung plugin |
 | `vani.storefront.categories.header` | Đầu trang tất cả danh mục (0.5.188); args: categories (`CatalogScreens::categoriesIndex`). Có nội dung mặc định của theme (tiêu đề + giới thiệu): plugin trả nội dung thì thay | Banner trang danh mục (`vani.store-contents`) |
+| `vani.storefront.collections.header` | Đầu trang tất cả bộ sưu tập (0.5.248, chưa phát hành); args: collections (`CatalogScreens::collectionsIndex`). Có nội dung mặc định của theme (tiêu đề + giới thiệu): plugin trả nội dung thì thay | Banner trang bộ sưu tập (`vani.store-contents`) |
+| `vani.storefront.brands.header` | Đầu trang tất cả thương hiệu (0.5.248, chưa phát hành); args: brandGroups. Có nội dung mặc định của theme (tiêu đề + giới thiệu): plugin trả nội dung thì thay | Banner trang thương hiệu (`vani.store-contents`) |
 | `vani.storefront.plp.header` | Đầu trang danh mục / thương hiệu / bộ sưu tập (0.5.86); args: ngữ cảnh `{type, category, brand, collection}`. Có nội dung mặc định của theme (tên + mô tả): plugin trả nội dung thì thay | Banner có ảnh (`vani.store-contents`) |
 | `vani.storefront.plp.before_listing` | Đầu trang danh sách, trên bộ lọc và lưới (0.3.43); args: ngữ cảnh `{type: category\|brand\|search, category, brand}`, listing | Banner danh mục |
 | `vani.storefront.plp.filters` | Bộ lọc bổ sung trang danh sách (0.3.1) | Lọc theo dữ liệu plugin |

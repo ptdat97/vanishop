@@ -37,4 +37,10 @@ return [
     'store_no_categories' => 'Cửa hàng chưa có danh mục.',
     'try_again' => 'Thử lại',
     'view_all_name' => 'Xem tất cả :name',
+    'brands_intro' => 'Chọn thương hiệu để xem sản phẩm của thương hiệu đó.',
+    'collections_heading' => 'Khám phá bộ sưu tập',
+    'collections_intro' => 'Những bộ sưu tập được chọn lọc theo mùa và phong cách.',
+    'no_brands' => 'Cửa hàng chưa có thương hiệu nào.',
+    'no_collections' => 'Cửa hàng chưa có bộ sưu tập nào.',
+    'shop_by_collection' => 'Tất cả bộ sưu tập',
 ];

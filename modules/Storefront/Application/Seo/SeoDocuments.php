@@ -92,6 +92,7 @@ final class SeoDocuments
         $all = fn (string $route, mixed $parameters = []): array => array_combine($locales, array_map(fn (string $locale): string => LocalizedUrls::route($route, $parameters, $locale), $locales));
 
         $groups[] = $all('storefront.home');
+        $groups[] = $all('storefront.collections');
         $groups[] = $all('storefront.brands');
         $walk = function (array $nodes) use (&$walk, &$groups, $locales): void {
             foreach ($nodes as $node) {

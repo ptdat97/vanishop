@@ -402,6 +402,15 @@ it('theme slots mở rộng layout, trang chủ, trang thương hiệu và danh 
     expect(strpos($card, 'WISHLIST:'.$this->product->slug))->toBeGreaterThan(strpos($card, '</a>'));
 });
 
+it('trang tất cả thương hiệu: phần đầu mặc định, slot đầu trang thay phần đầu, sản phẩm gợi ý sau danh sách', function () {
+    skipOnMysqlSearch();
+    $this->get('/thuong-hieu')->assertOk()
+        ->assertSeeInOrder(['data-page-header', '<h1 id="brands-title"', __('theme::catalog.brands_intro'), 'id="brand-list"', $this->urbanx->name, 'data-suggested-products', 'data-vani-product="'.$this->product->slug.'"'], false);
+
+    app(HookManager::class)->onSlot('vani.storefront.brands.header', fn (array $groups) => new HtmlString('<p>BANNER-TH:'.count($groups).'</p>'));
+    $this->get('/thuong-hieu')->assertOk()->assertSee('BANNER-TH:', false)->assertDontSee('data-page-header', false);
+});
+
 it('thẻ sản phẩm hiển thị số màu, nhãn hết hàng và nhãn plugin theo độ ưu tiên của hook', function () {
     skipOnMysqlSearch();
     $product = T::product($this->urbanx->id, ['name' => 'Áo khoác thử nhãn', 'slug' => 'ao-khoac-thu-nhan']);

@@ -2,6 +2,7 @@
 
 return [
     'home' => 'Home',
+    'collections' => 'Collections',
     'brands' => 'Brands',
     'account' => 'Account',
     'sign_in' => 'Sign in',

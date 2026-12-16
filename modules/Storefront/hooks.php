@@ -196,6 +196,22 @@ return [
         ],
         'description' => 'Đầu trang tất cả danh mục. Plugin trả nội dung thì thay phần đầu trang mặc định của theme (tiêu đề, giới thiệu).',
     ],
+    'vani.storefront.collections.header' => [
+        'type' => 'slot',
+        'visibility' => 'public',
+        'since' => '0.5.248',
+        'args' => [
+            'collections' => 'list<array{id: int, slug: string, name: string, description: string|null, image_url: string|null, image_srcset: string}> (CatalogScreens::collectionsIndex)',
+        ],
+        'description' => 'Đầu trang tất cả bộ sưu tập. Plugin trả nội dung thì thay phần đầu trang mặc định của theme (tiêu đề, giới thiệu).',
+    ],
+    'vani.storefront.brands.header' => [
+        'type' => 'slot',
+        'visibility' => 'public',
+        'since' => '0.5.248',
+        'args' => ['brandGroups' => 'array<string, list<array<string, mixed>>>'],
+        'description' => 'Đầu trang tất cả thương hiệu. Plugin trả nội dung thì thay phần đầu trang mặc định của theme (tiêu đề, giới thiệu).',
+    ],
     'vani.storefront.plp.before_listing' => [
         'type' => 'slot',
         'visibility' => 'public',

@@ -69,7 +69,7 @@ final class SeoPresenter
      */
     public static function collectionCrumbs(array $collection): array
     {
-        return [['label' => (string) $collection['name']]];
+        return [['label' => __('storefront::labels.collections'), 'url' => LocalizedUrls::route('storefront.collections')], ['label' => (string) $collection['name']]];
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Storefront\Application;
 
 use Modules\Catalog\Contracts\CatalogReader;
+use Modules\Catalog\Contracts\CollectionPages;
 use Modules\Catalog\Contracts\Data\ProductFilters;
 use Modules\Shared\Support\LocalizedUrls;
 
@@ -14,6 +15,8 @@ use Modules\Shared\Support\LocalizedUrls;
  * - trang chủ chưa cấu hình khối: `GET /categories` + `GET /brands` + `GET /products?per_page=8`;
  * - trang tất cả danh mục: cây `GET /categories` (làm phẳng), `GET /products?per_page=8` (banner đầu trang là của theme;
  *   client headless có thể lấy ảnh khối `hero` của plugin `vani.storefront-extras` trong `GET /pages/home`);
+ * - trang tất cả bộ sưu tập: `GET /collections`, `GET /products?per_page=8`;
+ * - trang tất cả thương hiệu: `GET /brands` (nhóm theo chữ cái đầu ở phía client), `GET /products?per_page=8`;
  * - sản phẩm ngừng bán (410 `storefront.product_discontinued`): `GET /products?category={details.category_slug}&per_page=8`.
  */
 final readonly class CatalogScreens
@@ -23,6 +26,7 @@ final readonly class CatalogScreens
 
     public function __construct(
         private CatalogReader $catalog,
+        private CollectionPages $collections,
         private ProductViews $products,
     ) {}
 
@@ -59,6 +63,33 @@ final readonly class CatalogScreens
 
         return [
             'categories' => $categories,
+            'suggestedProducts' => $this->suggested($locale, $now),
+        ];
+    }
+
+    /**
+     * @return array{collections: list<array{id: int, slug: string, name: string, description: string|null, image_url: string|null, image_srcset: string}>, suggestedProducts: list<array<string, mixed>>}
+     */
+    public function collectionsIndex(string $locale, int $now): array
+    {
+        return [
+            'collections' => $this->collections->listed($locale),
+            'suggestedProducts' => $this->suggested($locale, $now),
+        ];
+    }
+
+    /**
+     * `brands` giữ thứ tự hiển thị của `GET /brands`; `brandGroups` là cùng danh sách nhóm theo chữ cái đầu ({@see BrandIndex}).
+     *
+     * @return array{brands: list<array<string, mixed>>, brandGroups: array<string, list<array<string, mixed>>>, suggestedProducts: list<array<string, mixed>>}
+     */
+    public function brandsIndex(string $locale, int $now): array
+    {
+        $brands = $this->catalog->brands();
+
+        return [
+            'brands' => $brands,
+            'brandGroups' => BrandIndex::group($brands),
             'suggestedProducts' => $this->suggested($locale, $now),
         ];
     }

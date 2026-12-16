@@ -3,6 +3,7 @@
 return [
     'account' => 'Tài khoản',
     'apply' => 'Áp dụng',
+    'collections' => 'Bộ sưu tập',
     'brands' => 'Thương hiệu',
     'cart' => 'Giỏ hàng',
     'categories' => 'Danh mục',

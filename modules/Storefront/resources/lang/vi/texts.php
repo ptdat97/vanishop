@@ -65,6 +65,7 @@ return [
         'brand' => 'Thương hiệu',
         'cart' => 'Giỏ hàng',
         'category' => 'Danh mục',
+        'collection' => 'Bộ sưu tập',
         'home_page' => 'Trang chủ',
         'my_orders' => 'Đơn hàng của tôi',
         'store_page' => 'Trang của cửa hàng',
