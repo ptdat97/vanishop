@@ -31,7 +31,7 @@ beforeEach(function () {
  *
  * @return list<Closure>
  */
-function categoryDeleteVersusCreateTasks(int $parentId, int $creators): array
+function categoryDeleteVersusCreateTasks(int $parentId, int $childCount): array
 {
     $run = static function (Closure $work): string {
         try {
@@ -47,7 +47,7 @@ function categoryDeleteVersusCreateTasks(int $parentId, int $creators): array
         }
     };
     $tasks = [static fn (): string => $run(fn () => app(CategoryService::class)->delete(Category::query()->findOrFail($parentId)))];
-    foreach (range(1, $creators) as $index) {
+    foreach (range(1, $childCount) as $index) {
         $tasks[] = static fn (): string => $run(fn () => app(CategoryService::class)->create(
             new CategoryInput("con-{$index}", CategoryStatus::Active, ['vi' => ['name' => "Con {$index}"]], parentId: $parentId),
         ));
