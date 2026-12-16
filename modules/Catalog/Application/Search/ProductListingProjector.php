@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Modules\Catalog\Application\Search;
 
 use Closure;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Application\Collections\CollectionRules;
 use Modules\Catalog\Domain\VariantStatus;
@@ -122,12 +124,97 @@ final class ProductListingProjector
     }
 
     /**
+     * Dữ liệu điều kiện bộ sưu tập đọc của các sản phẩm trước khi dựng lại.
+     *
+     * @param  list<int>  $productIds
+     * @return array<int, array{listing: array{status: string, brand_id: int|null, created_at: string|null}, facets: array<string, list<string>>}>
+     */
+    private function snapshot(array $productIds): array
+    {
+        if ($productIds === []) {
+            return [];
+        }
+        $snapshot = [];
+        foreach (DB::table('product_listing')->whereIn('product_id', $productIds)->get(['product_id', 'status', 'brand_id', 'created_at']) as $row) {
+            $snapshot[(int) $row->product_id] = ['listing' => $this->listingFields($row), 'facets' => []];
+        }
+        foreach (DB::table('product_facet_values')->whereIn('product_id', $productIds)->where('facet', '!=', 'collection')->get(['product_id', 'facet', 'token']) as $row) {
+            if (isset($snapshot[(int) $row->product_id])) {
+                $snapshot[(int) $row->product_id]['facets'][(string) $row->facet][] = (string) $row->token;
+            }
+        }
+
+        return $snapshot;
+    }
+
+    /**
+     * Trường đổi theo sản phẩm, theo cách gọi của {@see CollectionRules::fields()}: sản phẩm chưa có dòng hoặc đổi trạng thái
+     * → mọi bộ sưu tập xét lại; còn lại so thương hiệu, ngày tạo và từng nhóm facet.
+     *
+     * @param  array<int, array{listing: array{status: string, brand_id: int|null, created_at: string|null}, facets: array<string, list<string>>}>  $before
+     * @param  Collection<int, \stdClass>  $products
+     * @param  array<string, array{facet: string, token: string, product_id: int}>  $rows
+     * @return array<int, list<string>>
+     */
+    private function changedFields(array $before, Collection $products, array $rows): array
+    {
+        $after = [];
+        foreach ($rows as $row) {
+            $after[$row['product_id']][$row['facet']][] = $row['token'];
+        }
+        $changed = [];
+        foreach ($products as $product) {
+            $id = (int) $product->id;
+            $old = $before[$id] ?? null;
+            $now = $this->listingFields($product);
+            if ($old === null || $old['listing']['status'] !== $now['status']) {
+                $changed[$id] = [CollectionRules::ANY_FIELD];
+
+                continue;
+            }
+            $fields = [];
+            if ($old['listing']['brand_id'] !== $now['brand_id']) {
+                $fields[] = 'brand';
+            }
+            if ($old['listing']['created_at'] !== $now['created_at']) {
+                $fields[] = 'created_at';
+            }
+            $facets = $after[$id] ?? [];
+            foreach (array_unique([...array_keys($old['facets']), ...array_keys($facets)]) as $facet) {
+                $oldTokens = $old['facets'][$facet] ?? [];
+                $newTokens = $facets[$facet] ?? [];
+                sort($oldTokens);
+                sort($newTokens);
+                if ($oldTokens !== $newTokens) {
+                    $fields[] = (string) $facet;
+                }
+            }
+            $changed[$id] = $fields;
+        }
+
+        return $changed;
+    }
+
+    /**
+     * @return array{status: string, brand_id: int|null, created_at: string|null}
+     */
+    private function listingFields(object $row): array
+    {
+        return [
+            'status' => (string) $row->status,
+            'brand_id' => $row->brand_id === null ? null : (int) $row->brand_id,
+            'created_at' => $row->created_at === null ? null : Carbon::parse($row->created_at)->toDateTimeString(),
+        ];
+    }
+
+    /**
      * @param  list<int>  $ids
      */
     private function rebuild(array $ids): void
     {
         $products = DB::table('products')->whereIn('id', $ids)->get(['id', 'status', 'published_from', 'published_to', 'brand_id', 'created_at']);
         $found = $products->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
+        $before = $this->snapshot($found);
 
         DB::table('product_facet_values')->whereIn('product_id', $ids)->delete();
         if (($gone = array_diff($ids, $found)) !== []) {
@@ -175,7 +262,8 @@ final class ProductListingProjector
         }
 
         // Bộ sưu tập tự động đánh giá trên facet vừa ghi (danh mục, thuộc tính, tuỳ chọn) — nên chạy sau, rồi ghi facet bộ sưu tập.
-        app(CollectionRules::class)->refreshProducts($found);
+        // Chỉ bộ sưu tập có điều kiện dùng trường đã đổi của sản phẩm.
+        app(CollectionRules::class)->refreshChanged($this->changedFields($before, $products, $rows));
         $collections = [];
         foreach (DB::table('collection_product')->whereIn('product_id', $found)->get(['product_id', 'collection_id']) as $row) {
             $collections[] = ['facet' => 'collection', 'token' => (string) $row->collection_id, 'product_id' => (int) $row->product_id];

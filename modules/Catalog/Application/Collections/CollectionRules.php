@@ -111,23 +111,77 @@ final class CollectionRules
         ];
     }
 
+    /** Trường đổi làm mọi bộ sưu tập phải xét lại sản phẩm (trạng thái — chỉ sản phẩm active khớp; sản phẩm mới dựng). */
+    public const string ANY_FIELD = '*';
+
     /**
-     * Dựng lại thành viên của các bộ sưu tập tự động cho các sản phẩm vừa đổi. Gọi sau khi facet của sản phẩm đã ghi.
+     * Dựng lại thành viên của các bộ sưu tập tự động cho các sản phẩm vừa đổi — chỉ bộ sưu tập có điều kiện dùng trường đã
+     * đổi của sản phẩm (xem {@see self::fields()}); sửa tên, mô tả, ảnh… không chạm bộ sưu tập nào. Gọi sau khi facet của
+     * sản phẩm đã ghi.
      *
-     * @param  list<int>  $productIds
-     * @param  (Closure(array<string, mixed>): bool)|null  $affects  chỉ bộ sưu tập có điều kiện thoả (null = mọi bộ sưu tập tự động)
-     * @return list<int>
+     * @param  array<int, list<string>>  $changedFields  product id => trường đổi (`ANY_FIELD` = xét mọi bộ sưu tập)
+     * @return list<int> sản phẩm vào/ra
      */
-    public function refreshProducts(array $productIds, ?Closure $affects = null): array
+    public function refreshChanged(array $changedFields): array
     {
+        $changedFields = array_filter($changedFields, fn (array $fields): bool => $fields !== []);
+        if ($changedFields === []) {
+            return [];
+        }
+        $collections = ProductCollection::query()->whereNotNull('rules')->orderBy('id')->sharedLock()->get(['id', 'rules']);
+        $optionCodes = $this->optionCodes($collections->pluck('rules')->all());
+
         $touched = [];
-        foreach (ProductCollection::query()->whereNotNull('rules')->orderBy('id')->sharedLock()->get(['id', 'rules']) as $collection) {
-            if ($affects === null || $affects($collection->rules)) {
+        foreach ($collections as $collection) {
+            $uses = array_flip([self::ANY_FIELD, ...self::fields($collection->rules, $optionCodes)]);
+            $productIds = array_keys(array_filter($changedFields, fn (array $fields): bool => array_intersect_key(array_flip($fields), $uses) !== []));
+            if ($productIds !== []) {
                 $touched = [...$touched, ...$this->refresh($collection, $productIds)];
             }
         }
 
         return array_values(array_unique($touched));
+    }
+
+    /**
+     * Trường dữ liệu sản phẩm điều kiện của bộ sưu tập đọc: `category`, `brand`, `attribute:{id}`, `option:{mã loại}` (tên
+     * facet), `created_at`, `price` (giá bán), `stock` (còn hàng).
+     *
+     * @param  Rules  $rules
+     * @param  array<int, string>  $optionCodes  id loại tuỳ chọn => mã
+     * @return list<string>
+     */
+    public static function fields(array $rules, array $optionCodes): array
+    {
+        $fields = $rules['in_stock_only'] ? ['stock'] : [];
+        foreach ($rules['conditions'] as $condition) {
+            $fields[] = match ($condition['type']) {
+                'attribute' => 'attribute:'.($condition['attribute_id'] ?? 0),
+                'option' => 'option:'.($optionCodes[$condition['option_type_id'] ?? 0] ?? ''),
+                'new_within_days' => 'created_at',
+                default => $condition['type'],
+            };
+        }
+
+        return array_values(array_unique($fields));
+    }
+
+    /**
+     * @param  list<Rules|null>  $rulesList
+     * @return array<int, string>
+     */
+    private function optionCodes(array $rulesList): array
+    {
+        $typeIds = [];
+        foreach ($rulesList as $rules) {
+            foreach ($rules['conditions'] ?? [] as $condition) {
+                if ($condition['type'] === 'option') {
+                    $typeIds[] = (int) ($condition['option_type_id'] ?? 0);
+                }
+            }
+        }
+
+        return $typeIds === [] ? [] : DB::table('option_types')->whereIn('id', array_unique($typeIds))->pluck('code', 'id')->map(fn (mixed $code): string => (string) $code)->all();
     }
 
     /**
@@ -171,24 +225,6 @@ final class CollectionRules
     public static function usesTime(array $rules): bool
     {
         return in_array('new_within_days', array_column($rules['conditions'] ?? [], 'type'), true);
-    }
-
-    /**
-     * Bộ sưu tập có điều kiện khoảng giá — giá bán đổi thì tính lại.
-     *
-     * @param  array<string, mixed>  $rules
-     */
-    public static function usesPrice(array $rules): bool
-    {
-        return in_array('price', array_column($rules['conditions'] ?? [], 'type'), true);
-    }
-
-    /**
-     * @param  array<string, mixed>  $rules
-     */
-    public static function usesStock(array $rules): bool
-    {
-        return (bool) ($rules['in_stock_only'] ?? false);
     }
 
     /**

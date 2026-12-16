@@ -512,7 +512,7 @@ Tổng hợp giới hạn đã biết của các lát R1–R3. Không làm trong
 | L106 (2026-12-16) | Bộ lọc/sắp xếp giá ở trang danh sách (Admin, storefront, Storefront API) vẫn theo giá niêm yết `list_price_min`; khách thấy giá sale nhưng lọc theo giá gốc. Đã có `sale_price_min` | Catalog, Storefront | Đổi `ProductSearchQuery` lọc/sắp xếp theo `sale_price_min` (hoặc thêm tuỳ chọn), cập nhật Storefront API + snapshot |
 | L107 (2026-12-16) | `vani:pricing:sync-sale-prices` qua mốc lịch giá thì tính lại giá bán của mọi sản phẩm có giá niêm yết — ổn với SME (vài nghìn sản phẩm), chậm với catalog lớn và nhiều mốc trong ngày | Pricing | Chỉ tính lại biến thể của các bảng giá có mốc vừa qua |
 | L108 (2026-12-16) | Plugin chưa góp được loại điều kiện bộ sưu tập tự động (P2 — `CollectionConditionProvider`; Core giữ validation/truy vấn/cache) | Catalog, plugin | Contract cung cấp điều kiện trên read model khi có plugin cần |
-| L109 (2026-12-16) | Bộ sưu tập tự động tính lại bằng cách duyệt mọi bộ sưu tập có điều kiện mỗi lần sản phẩm đổi (`CollectionRules::refreshProducts`) — ổn với ~10–50 bộ sưu tập, chưa có chỉ mục phụ thuộc theo trường | Catalog | Chỉ mục trường → bộ sưu tập dùng trường đó (đợt 3 lọc theo trường đổi) |
+| L109 ✅ (2026-12-17) | Sản phẩm đổi chỉ tính lại bộ sưu tập tự động có điều kiện dùng trường đã đổi (`CollectionRules::refreshChanged`, projector so dữ liệu trước/sau; giá bán, còn hàng cùng cơ chế); sửa tên/mô tả/ảnh không chạm bộ sưu tập. Vẫn đọc điều kiện mọi bộ sưu tập một lần mỗi lô — đủ với vài trăm bộ sưu tập | Catalog | Chỉ mục trường → bộ sưu tập khi số bộ sưu tập lên hàng nghìn |
 
 ## 7. Quyết định của Owner (2026-11-03)
 

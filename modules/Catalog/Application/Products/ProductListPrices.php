@@ -27,26 +27,26 @@ final class ProductListPrices implements ListingAvailability, ListPrices
 
     public function setSaleMinimums(array $minimumByProduct): void
     {
-        $this->refreshCollections($this->write('sale_price_min', $minimumByProduct, fn (?int $value): ?int => $value), CollectionRules::usesPrice(...));
+        $this->refreshCollections($this->write('sale_price_min', $minimumByProduct, fn (?int $value): ?int => $value), 'price');
     }
 
     public function setInStock(array $inStockByProduct): void
     {
-        $this->refreshCollections($this->write('in_stock', $inStockByProduct, fn (bool $value): bool => $value), CollectionRules::usesStock(...));
+        $this->refreshCollections($this->write('in_stock', $inStockByProduct, fn (bool $value): bool => $value), 'stock');
     }
 
     /**
      * Bộ sưu tập tự động có điều kiện dùng cột vừa đổi tính lại cho đúng các sản phẩm đó.
      *
      * @param  list<int>  $changed
-     * @param  \Closure(array<string, mixed>): bool  $uses
+     * @param  string  $field  trường theo {@see CollectionRules::fields()}
      */
-    private function refreshCollections(array $changed, \Closure $uses): void
+    private function refreshCollections(array $changed, string $field): void
     {
         if ($changed === []) {
             return;
         }
-        $touched = app(CollectionRules::class)->refreshProducts($changed, $uses);
+        $touched = app(CollectionRules::class)->refreshChanged(array_fill_keys($changed, [$field]));
         app(ProductListingProjector::class)->projectLater($touched); // ghi lại facet bộ sưu tập của sản phẩm vào/ra
     }
 

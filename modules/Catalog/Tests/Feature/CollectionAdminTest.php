@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
+use Modules\Catalog\Application\Search\ProductListingProjector;
 use Modules\Catalog\Contracts\CollectionDirectory;
 use Modules\Catalog\Persistence\Models\Attribute;
 use Modules\Catalog\Persistence\Models\Brand;
@@ -316,4 +317,33 @@ it('điều kiện khoảng giá theo giá bán thật: sale đang chạy đưa 
 
     expect($collection->products()->pluck('product_code')->all())->toBe(['CHEAP01']);
     $this->assertDatabaseMissing('product_facet_values', ['facet' => 'collection', 'token' => (string) $collection->id, 'product_id' => $onSale->id]);
+});
+
+it('dựng lại sản phẩm chỉ tính lại bộ sưu tập có điều kiện dùng trường đã đổi', function () {
+    $dresses = Category::factory()->create();
+    $product = T::product($this->brand->id, ['product_code' => 'SCOPE01']);
+    $base = '/admin/catalog/collections';
+    foreach (range(1, 8) as $index) {
+        $this->post($base, [...collectionPayload(''), 'slug' => "brand-{$index}", 'rules' => automaticRules([['type' => 'brand', 'ids' => [$this->other->id]]])])->assertSessionHasNoErrors();
+    }
+    $this->post($base, [...collectionPayload(''), 'slug' => 'dam', 'rules' => automaticRules([['type' => 'category', 'ids' => [$dresses->id]]])])->assertSessionHasNoErrors();
+    $byCategory = ProductCollection::query()->where('slug', 'dam')->sole();
+    $refreshed = function (Closure $change) use ($product): array {
+        $collections = [];
+        DB::listen(function ($query) use (&$collections): void {
+            if (str_contains($query->sql, 'from "collection_product" where "collection_id" = ?')) {
+                $collections[] = $query->bindings[0];
+            }
+        });
+        $change();
+        app(ProductListingProjector::class)->project($product->id);
+
+        return array_values(array_unique($collections));
+    };
+
+    expect($refreshed(fn () => null))->toBe([]);
+    expect($refreshed(fn () => DB::table('category_product')->insert(['category_id' => $dresses->id, 'product_id' => $product->id])))->toBe([$byCategory->id])
+        ->and($byCategory->products()->pluck('product_code')->all())->toBe(['SCOPE01']);
+    expect($refreshed(fn () => DB::table('products')->where('id', $product->id)->update(['status' => 'draft'])))->toHaveCount(9)
+        ->and($byCategory->products()->count())->toBe(0);
 });
