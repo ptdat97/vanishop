@@ -206,7 +206,7 @@ it('voucher hết lượt sau khi khách xem tổng → 422 checkout.voucher_rej
     ($this->vouchers)([])->assertOk();
     ($this->place)(C::orderPayload(['expected_total' => $quote->json('data.total.amount')]), 'k-retry-12345')
         ->assertCreated()
-        ->assertJsonPath('meta.dropped_vouchers', []);
+        ->assertJsonMissingPath('meta');
     expect(Order::query()->withoutGlobalScopes()->count())->toBe(1);
 });
 

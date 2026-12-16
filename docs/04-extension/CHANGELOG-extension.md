@@ -10,6 +10,7 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Phá vỡ — Storefront API:** `POST /checkout/{cart}/orders` bỏ `meta.dropped_vouchers` (luôn rỗng từ 0.5.194, mã hỏng trả `422 checkout.voucher_rejected`); phản hồi chỉ còn `data`. Schema `responses/order-placed.json` cập nhật. **Client cần cập nhật:** headless không đọc `meta.dropped_vouchers`.
 - Hook `vani.cart.validate_line` chạy cả khi gộp giỏ lúc đăng nhập, cho dòng nhận thêm hàng ở giỏ đích (`CartLineDraft` mang giỏ đích, số lượng sau gộp); bị chặn thì dòng giữ nguyên, không từ chối đăng nhập. Plugin giới hạn mua mỗi khách không còn bị lách qua gộp giỏ.
 
 - `Catalog\Contracts\ContentImages` phân giải ảnh desktop và mobile theo lô. Theme nhận nguồn mobile tuỳ chọn trên `theme::partials.image`. Storefront API bổ sung `responsive_image` cho ảnh biên tập và `image_mobile_url` cho mục menu, giữ các trường ảnh cũ. StorefrontExtras hỗ trợ cặp ảnh poster cho Video Hero.

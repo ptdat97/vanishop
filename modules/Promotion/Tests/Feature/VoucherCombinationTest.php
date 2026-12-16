@@ -71,7 +71,7 @@ it('hai mã khác loại cùng áp vào báo giá và đơn: giảm tiền hàng
         ->assertJsonPath('data.shipping_fee.amount', 0)
         ->assertJsonPath('data.shipping_discount.amount', 30_000)
         ->assertJsonPath('data.total.amount', 270_000);
-    ($this->place)(270_000)->assertCreated()->assertJsonPath('meta.dropped_vouchers', []);
+    ($this->place)(270_000)->assertCreated()->assertJsonMissingPath('meta');
 
     $order = Order::query()->withoutGlobalScopes()->sole();
     expect($order->total_amount)->toBe(270_000)->and($order->shipping_amount)->toBe(0)

@@ -1448,11 +1448,6 @@ POST /checkout/{cart}/orders security[cartToken,customerBearer,firstPartySession
     $.data.total.amount: integer
     $.data.total.currency: string
     $.data.total.formatted: string
-    $.meta: object
-    $.meta.dropped_vouchers: array
-    $.meta.dropped_vouchers[]: object
-    $.meta.dropped_vouchers[].code: string
-    $.meta.dropped_vouchers[].reason: string
   400
     $: object closed
     $.error: object closed

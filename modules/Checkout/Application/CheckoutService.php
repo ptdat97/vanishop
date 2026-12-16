@@ -506,8 +506,6 @@ final class CheckoutService implements Checkout, VoucherPreview
             'payment_status' => $order->paymentStatus,
             'total' => ['amount' => $order->totalAmount, 'currency' => $order->currencyCode],
             'item_count' => array_sum(array_map(fn (TotalsLine $line): int => $line->quantity, $totals->lines)),
-            // Từ 0.5.194 mã hỏng chặn đặt hàng (`checkout.voucher_rejected`) nên luôn rỗng; giữ khoá cho hợp đồng API (api.md).
-            'dropped_vouchers' => [],
         ];
     }
 }
