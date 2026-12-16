@@ -10,6 +10,7 @@ return [
     'disabled' => 'Rule disabled. Waiting runs were cancelled.',
     'stale' => 'Someone else just edited this rule. Reload the page to see the latest version.',
     'templates_created' => 'Created :count template rule(s), disabled.',
+    'templates_busy' => 'Template rules are being created in another session, try again in a few seconds.',
     'runs_retried' => 'Retried :count run(s).',
     'runs_cancelled' => 'Cancelled :count run(s).',
     'wait_hours' => 'wait :hours hours',

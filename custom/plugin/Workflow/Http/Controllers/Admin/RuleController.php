@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\Workflow\Http\Controllers\Admin;
 
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -70,7 +71,11 @@ final class RuleController
     public function templates(): RedirectResponse
     {
         Gate::authorize('workflow.manage');
-        $created = $this->rules->createTemplates();
+        try {
+            $created = $this->rules->createTemplates();
+        } catch (LockTimeoutException) {
+            return back()->withErrors(['business' => __('vani-workflow::texts.templates_busy')]);
+        }
 
         return back()->with('success', __('vani-workflow::texts.templates_created', ['count' => $created]));
     }

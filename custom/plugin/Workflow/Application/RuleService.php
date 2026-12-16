@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Plugin\Workflow\Application;
 
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -92,10 +94,20 @@ final class RuleService
         $this->types->refresh();
     }
 
+    /** Khoá tạo luật mẫu: kiểm "đã có" rồi mới tạo → hai lần bấm đồng thời không tạo trùng. */
+    public const string TEMPLATES_LOCK = 'vani-workflow:templates';
+
     /**
      * Tạo 5 luật mẫu (spec §1, D4) ở trạng thái tắt; mẫu đã tạo thì bỏ qua. Trả số luật đã tạo.
+     *
+     * @throws LockTimeoutException khi lần tạo khác giữ khoá quá 10 giây
      */
     public function createTemplates(): int
+    {
+        return Cache::lock(self::TEMPLATES_LOCK, 30)->block(10, fn (): int => $this->createMissingTemplates());
+    }
+
+    private function createMissingTemplates(): int
     {
         $existing = WorkflowRule::query()->whereNotNull('template')->pluck('template')->all();
         $created = 0;

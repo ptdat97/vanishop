@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as Catalog;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
@@ -327,8 +328,14 @@ it('ẩn danh khách huỷ lượt đang chờ của khách đó', function () {
 
 it('Admin: luật mẫu tạo ở trạng thái tắt, một lần; luật thiếu khuyến mãi không bật được; khoá lạc quan', function () {
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'workflow.view', 'workflow.manage'])->create(), 'staff');
+    // Tạo trong khoá: lần bấm đồng thời chờ, không tạo trùng.
+    $lockedDuringCreate = [];
+    WorkflowRule::creating(function () use (&$lockedDuringCreate): void {
+        $lockedDuringCreate[] = Cache::lock(RuleService::TEMPLATES_LOCK, 1)->get() === false;
+    });
     $this->post('/admin/plugins/vani-workflow/templates')->assertSessionHasNoErrors();
     $this->post('/admin/plugins/vani-workflow/templates');
+    expect($lockedDuringCreate)->toHaveCount(5)->each->toBeTrue();
 
     $rules = WorkflowRule::query()->orderBy('id')->get();
     expect($rules)->toHaveCount(5)

@@ -10,6 +10,7 @@ return [
     'disabled' => 'Đã tắt luật. Lượt đang chờ đã huỷ.',
     'stale' => 'Luật vừa được người khác sửa. Tải lại trang để xem bản mới.',
     'templates_created' => 'Đã tạo :count luật mẫu ở trạng thái tắt.',
+    'templates_busy' => 'Đang tạo luật mẫu ở phiên khác, thử lại sau ít giây.',
     'runs_retried' => 'Đã chạy lại :count lượt.',
     'runs_cancelled' => 'Đã huỷ :count lượt.',
     'wait_hours' => 'chờ :hours giờ',

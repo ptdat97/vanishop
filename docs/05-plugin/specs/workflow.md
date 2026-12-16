@@ -149,7 +149,7 @@ Menu **Marketing → Tự động hoá**. Quyền `workflow.view`, `workflow.man
 
 - Cột: tên, "Khi", số lần chạy 30 ngày, số lượt lỗi (bấm vào để lọc lượt chạy), số lượt đang chờ, bật/tắt.
 - Luật có điều kiện hoặc hành động trỏ tới dữ liệu đã xoá thì hiện biểu tượng cảnh báo.
-- Nút **Tạo từ mẫu**: 5 luật ở §1, tạo ra ở trạng thái tắt (D4).
+- Nút **Tạo từ mẫu**: 5 luật ở §1, tạo ra ở trạng thái tắt (D4). Mẫu đã tạo thì bỏ qua; thao tác chạy trong khoá cache nên hai lần bấm cùng lúc không tạo trùng (chờ quá 10 giây → báo thử lại).
 
 ### 7.2 Form luật
 
