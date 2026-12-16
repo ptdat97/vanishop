@@ -29,4 +29,8 @@ return [
         'promotion' => 'Promotion',
         'view_promotions' => 'View promotions',
     ],
+    'tabs' => [
+        'promotion_promotions' => 'Promotions',
+        'promotion_campaigns' => 'Campaigns',
+    ],
 ];

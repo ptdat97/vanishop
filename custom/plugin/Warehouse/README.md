@@ -7,6 +7,6 @@ php artisan vani:plugin:install vani.warehouse && php artisan vani:plugin:enable
 ```
 
 - **Admin → Kho/cửa hàng**: danh sách/tạo/sửa kho (`LocationRegistry`), quyền `warehouse.locations.manage`. **Admin → Chuyển kho**: xem phiếu cần `inventory.view`; tạo, xuất, nhận, huỷ phiếu cần `warehouse.transfer`.
-- **Tồn kho**: mọi biến động đi qua `StockMovements` của Core (sổ `stock_movements`); phát `StockTransferCreated|Shipped|Received|Cancelled`. Liên kết từ trang tồn (`StockPageLink`); báo biến thể đã có trong phiếu chuyển (`VariantUsage`).
+- **Tồn kho**: mọi biến động đi qua `StockMovements` của Core (sổ `stock_movements`); phát `StockTransferCreated|Shipped|Received|Cancelled`. trang Chuyển kho, Kho & cửa hàng là tab dưới menu Kho (`adminMenuTab`), `StockPageLink` báo Core plugin quản lý danh sách kho; báo biến thể đã có trong phiếu chuyển (`VariantUsage`).
 - **Lệnh**: `vani:warehouse:reconcile` (đối soát tồn với nguồn ngoài, `InventoryReconciliation`), `vani:warehouse:stock-card` (thẻ kho theo SKU từ sổ biến động).
 - **Dữ liệu**: `plg_warehouse_transfers`, `plg_warehouse_transfer_lines`.

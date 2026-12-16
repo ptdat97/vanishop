@@ -30,7 +30,6 @@ final class RoleController
 
         return Inertia::render('Identity::Roles/Index', [
             'baseUrl' => route('admin.staff.roles.index'),
-            'staffUrl' => route('admin.staff.index'),
             'roles' => $this->queries->rolesWithUsage()->map(fn (Role $role): array => [
                 ...$role->only(['id', 'code', 'name', 'is_system']),
                 'permissions_count' => $role->permissions_count,

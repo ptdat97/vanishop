@@ -6,6 +6,7 @@ import { t } from '@admin/i18n';
 import AdminButton from '../Components/AdminButton.vue';
 import ConfirmDialog from '../Components/ConfirmDialog.vue';
 import LocaleSwitcher from '../Components/LocaleSwitcher.vue';
+import ModuleTabs from '../Components/ModuleTabs.vue';
 import Toaster from '../Components/Toaster.vue';
 import type { NavigationItem, SharedProps } from '../types';
 
@@ -140,9 +141,15 @@ watch(
     { immediate: true },
 );
 
+const moduleTabs = computed(() => page.props.navigationTabs?.tabs ?? []);
+
 function isCurrent(key: string, url: string): boolean {
     const path = new URL(url, window.location.origin).pathname;
     const current = page.url.split('?')[0];
+    const tabMenu = page.props.navigationTabs?.menu ?? null;
+    if (tabMenu !== null) {
+        return tabMenu === key;
+    }
 
     return current === path
         || (key !== 'dashboard' && key !== 'plugins' && current.startsWith(path + '/'));
@@ -248,6 +255,7 @@ function logout(): void {
                 </div>
             </header>
             <main class="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-8 sm:py-8" :style="{ '--admin-topbar-height': `${topbarHeight}px` }">
+                <ModuleTabs v-if="moduleTabs.length > 1" :tabs="moduleTabs" />
                 <slot />
             </main>
         </div>

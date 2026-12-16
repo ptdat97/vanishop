@@ -7,7 +7,7 @@ import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { confirmAction } from '@admin/confirm';
 import { useStoreLocales } from '@admin/locales';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Head, router, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
 interface Reason {
@@ -21,7 +21,7 @@ interface Reason {
 }
 
 /** Danh mục lý do đổi trả (§3.13-1). Lý do đã dùng: không đổi mã, không xoá — chỉ tắt. */
-const props = defineProps<{ baseUrl: string; returnsUrl: string; reasons: Reason[]; canManage: boolean }>();
+const props = defineProps<{ baseUrl: string; reasons: Reason[]; canManage: boolean }>();
 
 const { locales, defaultLocale } = useStoreLocales();
 const editing = ref<Reason | null>(null);
@@ -69,7 +69,6 @@ async function destroy(reason: Reason): Promise<void> {
     <Head :title="t('returns::admin.reasons_index.return_reasons')" />
     <p class="mb-2 text-sm text-slate-500">{{ t('returns::admin.reasons_index.returns') }}</p>
     <PageHeader :title="t('returns::admin.reasons_index.return_reasons')" :subtitle="t('returns::admin.reasons_index.customers_choose_one_when_sending')">
-        <Link :href="returnsUrl" :class="secondaryButton">{{ t('returns::admin.reasons_index.return_requests') }}</Link>
     </PageHeader>
 
     <div class="grid gap-6 lg:grid-cols-3">

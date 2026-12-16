@@ -36,6 +36,8 @@ final class WorkflowServiceProvider extends PluginServiceProvider
         ], [PermissionRegistry::PRESET_MARKETING]);
 
         $this->adminMenu('workflow', 'vani-workflow::texts.menu', 'admin.plugins.vani-workflow.index', 'workflow.view', 260, group: 'marketing');
+        $this->adminMenuTab('workflow', 'rules', 'vani-workflow::texts.tabs.rules', 'admin.plugins.vani-workflow.index', 'workflow.view', 10);
+        $this->adminMenuTab('workflow', 'runs', 'vani-workflow::texts.tabs.runs', 'admin.plugins.vani-workflow.runs.index', 'workflow.view', 20);
         $this->adminRoutes($this->pluginPath('Http/routes/admin.php'));
         $this->adminPages('Workflow', $this->pluginPath('Resources/js/Pages'));
 

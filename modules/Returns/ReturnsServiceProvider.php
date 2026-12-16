@@ -73,6 +73,8 @@ final class ReturnsServiceProvider extends ModuleServiceProvider
         $permissions->register('returns.refund', 'returns::texts.returns_service_provider.complete_returns_exchanges_refund');
 
         $navigation->add('returns', 'returns::texts.returns_service_provider.return_exchange', 'admin.returns.home', 'returns.view', 70, group: 'sales');
+        $navigation->tab('returns', 'returns', 'returns::texts.tabs.returns_returns', 'admin.returns.returns.index', 'returns.view', 10);
+        $navigation->tab('returns', 'reasons', 'returns::texts.tabs.returns_reasons', 'admin.returns.reasons.index', 'returns.view', 20);
         Hook::onSlot('vani.admin.order.sidebar', fn (OrderDetail $order) => $this->app->make(OrderReturnsPanel::class)($order), priority: 110);
 
         // Ảnh đổi trả là dữ liệu cá nhân (L16): xoá khi yêu cầu đóng quá hạn lưu, và ngay khi khách bị ẩn danh hoá.

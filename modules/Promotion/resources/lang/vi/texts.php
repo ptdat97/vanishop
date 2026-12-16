@@ -29,4 +29,8 @@ return [
         'promotion' => 'Khuyến mãi',
         'view_promotions' => 'Xem khuyến mãi',
     ],
+    'tabs' => [
+        'promotion_promotions' => 'Khuyến mãi',
+        'promotion_campaigns' => 'Chiến dịch',
+    ],
 ];

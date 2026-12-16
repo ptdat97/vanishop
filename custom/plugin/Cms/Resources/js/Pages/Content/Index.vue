@@ -32,7 +32,7 @@ const props = defineProps<{
         per_page: number;
     };
     can: { manage: boolean };
-    urls: { pages: string; posts: string; index: string; create: string; categories?: string };
+    urls: { index: string; create: string };
 }>();
 
 const q = ref(props.search);
@@ -56,14 +56,10 @@ function changePageSize(pageSize: number): void {
 <template>
     <Head :title="t('vani-cms::admin.content_index.content_plural', { plural: kindLabels[kind].plural })" />
     <PageHeader :title="t('vani-cms::admin.content_index.content')" :subtitle="t('vani-cms::admin.content_index.store_pages_about_policies_news')">
-        <Link v-if="kind === 'posts' && urls.categories" :href="urls.categories" :class="secondaryButton">{{ t('vani-cms::admin.content_index.category') }}</Link>
         <Link v-if="can.manage" :href="urls.create" :class="primaryButton">{{ t('vani-cms::admin.content_index.add_singular', { singular: kindLabels[kind].singular }) }}</Link>
     </PageHeader>
 
     <div class="mb-4 flex flex-wrap items-center gap-2">
-        <Link v-for="(labels, key) in kindLabels" :key="key" :href="urls[key]" :class="[secondaryButton, kind === key ? 'border-slate-900 text-slate-900' : '']">
-            {{ labels.plural }}
-        </Link>
         <form class="ml-auto flex gap-2" @submit.prevent="submitSearch()">
             <input v-model="q" type="search" :placeholder="t('vani-cms::admin.content_index.search_title')" :class="[inputClass, 'w-56']" />
             <button type="submit" :class="secondaryButton">{{ t('vani-cms::admin.content_index.search') }}</button>

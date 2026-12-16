@@ -40,7 +40,6 @@ final class StaffController
         return Inertia::render('Identity::Staff/Index', [
             'baseUrl' => route('admin.staff.index'),
             'labels' => __('identity::labels'),
-            'rolesUrl' => route('admin.staff.roles.index'),
             'filters' => ['q' => $search, 'role' => $role ?: null, 'status' => $status ?: null],
             'sort' => $sort?->toArray(),
             'roles' => $this->queries->roleOptions(['id', 'name']),

@@ -27,7 +27,6 @@ final class ReasonController
 
         return Inertia::render('Returns::Reasons/Index', [
             'baseUrl' => route('admin.returns.reasons.index'),
-            'returnsUrl' => route('admin.returns.returns.index'),
             'reasons' => array_values(array_map(fn (ReturnReason $reason): array => [
                 'id' => $reason->id, 'code' => $reason->code, 'names' => $reason->names, 'position' => $reason->position,
                 'is_active' => $reason->is_active, 'store_fault' => $reason->store_fault, 'used' => $this->reasons->used($reason),

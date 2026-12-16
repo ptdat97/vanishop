@@ -10,7 +10,6 @@ import { campaignStateTone, type PromotionLabels } from '../../labels';
 defineProps<{
     baseUrl: string;
     labels: PromotionLabels;
-    promotionsUrl: string;
     campaigns: Array<{ id: number; code: string; name: string; state: string; starts_at: string; ends_at: string; promotions_count: number; price_lists_count: number; managed: boolean; edit_url: string }>;
     canManage: boolean;
 }>();
@@ -26,7 +25,6 @@ const columns = [
 <template>
     <Head :title="t('promotion::admin.campaigns_index.title')" />
     <PageHeader :title="t('promotion::admin.campaigns_index.title')" :subtitle="t('promotion::admin.campaigns_index.bundle_promotions_sale_member_price')">
-        <Link :href="promotionsUrl" :class="secondaryButton">{{ t('promotion::admin.campaigns_index.promotion') }}</Link>
         <Link v-if="canManage" :href="`${baseUrl}/create`" :class="primaryButton">{{ t('promotion::admin.campaigns_index.add_campaign') }}</Link>
     </PageHeader>
     <DataTable :columns="columns" :rows="campaigns" :row-label="(campaign) => campaign.code" :row-url="(campaign) => campaign.edit_url" :empty-text="t('promotion::admin.campaigns_index.no_campaigns_yet')">

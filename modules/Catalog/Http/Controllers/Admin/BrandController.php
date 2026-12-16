@@ -30,7 +30,7 @@ final class BrandController
         $logos = $this->queries->mediaByIds($brands->pluck('logo_media_id')->filter()->map(fn (mixed $id): int => (int) $id)->values()->all());
 
         return Inertia::render('Catalog::Brands/Index', [
-            'nav' => CatalogNavigation::all(),
+            'baseUrl' => route('admin.catalog.brands.index'),
             'labels' => __('catalog::labels'),
             'brands' => $brands->map(fn (Brand $brand): array => [
                 'id' => $brand->id,
@@ -86,7 +86,7 @@ final class BrandController
     private function form(?Brand $brand, AdminScreen $screen): Response
     {
         return Inertia::render('Catalog::Brands/Form', [
-            'nav' => CatalogNavigation::all(),
+            'baseUrl' => route('admin.catalog.brands.index'),
             'labels' => __('catalog::labels'),
             'brand' => $brand === null ? null : [
                 'id' => $brand->id,

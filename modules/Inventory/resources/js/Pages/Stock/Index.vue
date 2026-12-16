@@ -35,8 +35,7 @@ type OptionFilter = { code: string; name: string; values: string[] };
 const props = defineProps<{
     labels: InventoryLabels;
     bulkRun: { url: string } | null;
-    urls: { base: string; batch: string; bulk: string; change: string; export: string; import: string; movements: string; receipts: string; counts: string; provinces: string; locations: string | null; default_location: string | null; main_location: string | null };
-    links: Array<{ label: string; url: string }>;
+    urls: { base: string; batch: string; bulk: string; change: string; export: string; import: string; movements: string; provinces: string; locations: string | null; default_location: string | null; main_location: string | null };
     mainLocation: { id: number; name: string; address: string | null; province_code: string | null; lock_version: number } | null;
     query: Criteria;
     optionFilters: OptionFilter[];
@@ -303,11 +302,8 @@ onBeforeUnmount(() => runTimer && clearTimeout(runTimer));
 <template>
     <Head :title="t('inventory::admin.stock_index.inventory')" />
     <PageHeader :title="t('inventory::admin.stock_index.inventory')" :subtitle="t('inventory::admin.stock_index.type_stock_into_cells_enter')">
-        <Link :href="urls.receipts" :class="secondaryButton" data-receipts>{{ t('inventory::admin.stock_index.goods_receipts') }}</Link>
-        <Link :href="urls.counts" :class="secondaryButton" data-counts>{{ t('inventory::admin.stock_index.stock_counts') }}</Link>
         <a :href="urls.export" :class="secondaryButton">{{ t('inventory::admin.stock_index.export_csv') }}</a>
         <button v-if="canAdjust && locations.length" type="button" :class="secondaryButton" @click="showImport = !showImport">{{ t('inventory::admin.stock_index.import_csv') }}</button>
-        <Link v-for="link in links" :key="link.url" :href="link.url" :class="secondaryButton">{{ link.label }}</Link>
         <button v-if="urls.main_location" type="button" :class="secondaryButton" @click="editingLocation = !editingLocation">{{ t('inventory::admin.stock_index.main_warehouse') }}</button>
     </PageHeader>
     <ExtensionTools :tools="extensions.tools ?? []" />

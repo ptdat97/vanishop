@@ -81,7 +81,7 @@ final class ProductController
         $canManage = Gate::allows('catalog.manage');
 
         return Inertia::render('Catalog::Products/Index', [
-            'nav' => CatalogNavigation::all(),
+            'baseUrl' => route('admin.catalog.products.index'),
             'labels' => __('catalog::labels'),
             'filters' => ['q' => $search, 'status' => $status, 'category' => $taxonomy['category'], 'brand' => $taxonomy['brand'] === null ? null : (string) $taxonomy['brand'], 'collection' => $taxonomy['collection'], 'missing' => $taxonomy['missing']],
             'filterOptions' => [...$options, 'missing' => array_map(fn (string $label): string => __($label), AdminQueries::MISSING)],
@@ -311,7 +311,6 @@ final class ProductController
         $preview = $file->preview($rows, $request->file('file')->getClientOriginalName());
 
         return Inertia::render('Catalog::Products/Import', [
-            'nav' => CatalogNavigation::all(),
             'preview' => $preview,
             'actionLabels' => __('catalog::labels.import_action'),
             'urls' => ['back' => route('admin.catalog.products.index'), 'apply' => $preview['token'] === null ? null : route('admin.catalog.products.import.apply', $preview['token'])],
@@ -484,7 +483,8 @@ final class ProductController
         $optionValueTypes = $optionTypes->flatMap(fn (OptionType $type) => $type->values)->mapWithKeys(fn (OptionValue $value): array => [$value->id => $value->option_type_id])->all();
 
         return Inertia::render('Catalog::Products/Form', [
-            'nav' => CatalogNavigation::all(),
+            'baseUrl' => route('admin.catalog.products.index'),
+            'linkTypesUrl' => route('admin.catalog.link-types.index'),
             'labels' => __('catalog::labels'),
             'defaultWeightGram' => DefaultWeight::grams(app(Settings::class)),
             // Ma trận biến thể (variant-matrix §3, ADR-045): trục của sản phẩm (1–3 loại tuỳ chọn + giá trị theo thứ tự), danh mục

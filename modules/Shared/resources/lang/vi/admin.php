@@ -69,6 +69,7 @@ return [
     'layout' => [
         'close_navigation' => 'Đóng điều hướng',
         'navigation' => 'Điều hướng quản trị',
+        'sections' => 'Trang trong mục này',
         'close_menu' => 'Đóng menu',
         'close' => 'Đóng',
         'open_menu' => 'Mở menu',

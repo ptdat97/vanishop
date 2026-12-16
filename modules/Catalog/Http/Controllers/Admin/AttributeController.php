@@ -28,7 +28,7 @@ final class AttributeController
         $attributes = $this->queries->attributesWithUsage();
 
         return Inertia::render('Catalog::Taxonomy/Attributes', [
-            'nav' => CatalogNavigation::all(),
+            'baseUrl' => route('admin.catalog.attributes.index'),
             'labels' => __('catalog::labels'),
             'attributes' => $attributes->map(fn (Attribute $attribute): array => [
                 'id' => $attribute->id,
@@ -92,7 +92,7 @@ final class AttributeController
     private function form(?Attribute $attribute): Response
     {
         return Inertia::render('Catalog::Taxonomy/AttributeForm', [
-            'nav' => CatalogNavigation::all(),
+            'baseUrl' => route('admin.catalog.attributes.index'),
             'labels' => __('catalog::labels'),
             'attribute' => $attribute === null ? null : [
                 'id' => $attribute->id,

@@ -7,7 +7,7 @@ import { useDateTime } from '@admin/datetime';
 import { dangerButton, primaryButton, secondaryButton } from '@admin/styles';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { computed, provide, reactive, ref } from 'vue';
-import DesignTabs from '../../Components/DesignTabs.vue';
+import ClearPageCacheButton from '../../Components/ClearPageCacheButton.vue';
 import MenuItems from '../../Components/MenuItems.vue';
 import { type LinkTypeOption, type MenuItem, menuEditorKey, newMenuItem } from '../../menu';
 
@@ -91,8 +91,8 @@ async function restore(version: number): Promise<void> {
             <button type="button" :class="secondaryButton" :disabled="processing" @click="save()">{{ t('storefront::admin.design_menus.save_draft') }}</button>
             <button type="button" :class="primaryButton" :disabled="processing" @click="publish">{{ t('storefront::admin.design_menus.publish') }}</button>
         </template>
+        <ClearPageCacheButton />
     </PageHeader>
-    <DesignTabs active="menus" />
 
     <p v-if="!locations.length" class="rounded-lg border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">{{ t('storefront::admin.design_menus.current_theme_declares_no_menu') }}</p>
 

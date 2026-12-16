@@ -30,7 +30,7 @@ final class OptionTypeController
         ['types' => $typeUsage, 'values' => $used] = $service->usage();
 
         return Inertia::render('Catalog::Taxonomy/OptionTypes', [
-            'nav' => CatalogNavigation::all(),
+            'baseUrl' => route('admin.catalog.option-types.index'),
             'types' => $this->queries->optionTypes()->map(fn (OptionType $type): array => [
                 'id' => $type->id, 'code' => $type->code, 'display_type' => $type->display_type->value, 'is_filterable' => $type->is_filterable,
                 'position' => $type->position, 'translations' => $type->translationsByLocale(),

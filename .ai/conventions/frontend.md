@@ -11,6 +11,7 @@ Hai giao diện, hai bộ luật. Skill Boost dùng kèm: `inertia-vue-developme
 |---|---|
 | Bảng, phân trang, lọc/sắp xếp theo URL | `Components/DataTable.vue`, `Pagination.vue`, `list.ts` (`useListQuery`, `nextSort`) |
 | Tiêu đề trang, nút, panel | `PageHeader.vue`, `AdminButton.vue`, `AdminPanel.vue`, `styles.ts` (`primaryButton`, `inputClass`…) |
+| Tab trang con của mục menu | `ModuleTabs.vue` — layout tự vẽ từ `navigationTabs` (khai báo `AdminNavigation::tab()` ở server); trang không tự dựng tab |
 | Ô nhập | `FormField.vue`, `Select.vue`, `Combobox.vue`, `MultiSelect.vue`, `DateInput.vue`, `FileInput.vue`, `SkuPicker.vue` |
 | Form tạo/sửa | `forms.ts` → `useAdminForm` (chống gửi lặp, `lockVersion`, cảnh báo rời trang) |
 | Xác nhận / hỏi lý do | `confirm.ts` → `confirmAction`, `promptFields` (không `window.confirm`) |

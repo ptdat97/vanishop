@@ -39,4 +39,10 @@ return [
     'stock_unavailable' => [
         'not_enough_stock_variant_variant' => 'Not enough stock for variant #:variant_id: requested :requested, available :available.',
     ],
+    'tabs' => [
+        'inventory_stock' => 'Stock',
+        'inventory_receipts' => 'Goods receipts',
+        'inventory_counts' => 'Stock counts',
+        'inventory_reconciliations' => 'Stock reconciliation',
+    ],
 ];

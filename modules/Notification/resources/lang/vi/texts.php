@@ -42,4 +42,8 @@ return [
         'retention_months_help' => 'Nhật ký email/SMS/ZNS cũ hơn số tháng này bị xoá mỗi đêm.',
         'view_message_templates_send_log' => 'Xem mẫu tin và nhật ký gửi',
     ],
+    'tabs' => [
+        'notifications_templates' => 'Mẫu thông báo',
+        'notifications_logs' => 'Nhật ký gửi',
+    ],
 ];

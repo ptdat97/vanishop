@@ -7,8 +7,6 @@ import SortHandle from '@admin/Components/SortHandle.vue';
 import { primaryButton } from '@admin/styles';
 import { Head, useForm } from '@inertiajs/vue3';
 import { computed } from 'vue';
-import CatalogTabs from '../../Components/CatalogTabs.vue';
-import type { NavItem } from '../../types';
 
 interface Facet {
     key: string;
@@ -23,11 +21,11 @@ interface Facet {
  * Bộ lọc của trang danh sách (§3.5-1): bật/tắt, thứ tự (kéo-thả), kiểu hiển thị. Tuỳ chọn biến thể lấy từ loại đánh dấu "lọc được"
  * (ADR-045), thuộc tính lấy từ "dùng để lọc".
  */
-const props = defineProps<{ nav: NavItem[]; facets: Facet[]; displayLabels: Record<string, string>; canManage: boolean }>();
+const props = defineProps<{ baseUrl: string; facets: Facet[]; displayLabels: Record<string, string>; canManage: boolean }>();
 
 const form = useForm<{ facets: Facet[] }>({ facets: props.facets.map((facet) => ({ ...facet })) });
 const errors = computed(() => form.errors as Record<string, string | undefined>);
-const baseUrl = computed(() => props.nav.find((item) => item.key === 'filters')?.url ?? '');
+const baseUrl = computed(() => props.baseUrl);
 const displayOptions = (facet: Facet) => facet.displays.map((value) => ({ value, label: props.displayLabels[value] ?? value }));
 const kindLabel: Record<Facet['type'], string> = { brand: t('catalog::admin.taxonomy_filters.brand'), price: t('catalog::admin.taxonomy_filters.list_price'), option: t('catalog::admin.taxonomy_filters.variant_options_skus_sale'), attribute: t('catalog::admin.taxonomy_filters.attributes') };
 
@@ -38,7 +36,6 @@ function save(): void {
 
 <template>
     <Head :title="t('catalog::admin.taxonomy_filters.filters')" />
-    <CatalogTabs :nav="nav" active="filters" />
     <PageHeader :title="t('catalog::admin.taxonomy_filters.filters')" :subtitle="t('catalog::admin.taxonomy_filters.filters_category_brand_search_pages')">
         <button v-if="canManage" type="button" :class="primaryButton" :disabled="form.processing" @click="save">{{ t('catalog::admin.taxonomy_filters.save') }}</button>
     </PageHeader>

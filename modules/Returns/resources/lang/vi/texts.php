@@ -48,4 +48,8 @@ return [
         'attachments_retention_days' => 'Giữ ảnh đổi trả (ngày)',
         'attachments_retention_days_help' => 'Ảnh khách gửi kèm yêu cầu đổi trả bị xoá sau số ngày này kể từ khi yêu cầu đóng.',
     ],
+    'tabs' => [
+        'returns_returns' => 'Yêu cầu đổi trả',
+        'returns_reasons' => 'Lý do đổi trả',
+    ],
 ];

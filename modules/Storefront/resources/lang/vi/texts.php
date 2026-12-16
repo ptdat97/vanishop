@@ -109,4 +109,9 @@ return [
     'url_link_type' => [
         'custom_path' => 'Đường dẫn tuỳ chọn',
     ],
+    'tabs' => [
+        'storefront_builder' => 'Trang chủ',
+        'storefront_menus' => 'Menu',
+        'storefront_theme_settings' => 'Đầu & chân trang',
+    ],
 ];

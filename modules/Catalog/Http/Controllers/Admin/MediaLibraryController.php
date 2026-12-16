@@ -40,7 +40,6 @@ final class MediaLibraryController
 
         return Inertia::render('Catalog::Media/Index', [
             'libraryUrl' => route('admin.media.index'),
-            'sizesUrl' => route('admin.media.sizes.index'),
             'canManage' => Gate::allows('media.manage'),
         ]);
     }

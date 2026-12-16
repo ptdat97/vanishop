@@ -313,6 +313,18 @@ abstract class PluginServiceProvider extends ServiceProvider
     }
 
     /**
+     * Trang của plugin thành một tab dưới mục menu có sẵn (vd. "Chuyển kho" dưới `inventory`) thay vì một mục menu riêng
+     * (khác `adminTab()`: tab trên trang chi tiết).
+     * Tab ẩn khi thiếu quyền hoặc plugin tắt; xem {@see AdminNavigation::tab()} về `$routes`.
+     *
+     * @param  list<string>  $routes
+     */
+    protected function adminMenuTab(string $menuKey, string $key, string $label, string $route, ?string $permission = null, int $order = 900, array $routes = []): void
+    {
+        $this->app->make(AdminNavigation::class)->tab($menuKey, $key, $label, $route, $permission, $order, $this->pluginId(), $routes);
+    }
+
+    /**
      * @param  array<string, string>  $permissions  code => mô tả (khoá dịch)
      * @param  list<string>  $presets  vai trò mẫu có các quyền này (PermissionRegistry::PRESET_*), vd. quyền nội dung → `content`
      */

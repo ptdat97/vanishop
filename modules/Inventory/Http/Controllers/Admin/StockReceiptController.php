@@ -48,7 +48,7 @@ final class StockReceiptController
                 'current' => $page->currentPage(), 'last' => $page->lastPage(), 'from' => $page->firstItem(), 'to' => $page->lastItem(), 'total' => $page->total(), 'per_page' => $page->perPage(),
             ],
             'canManage' => Gate::allows('inventory.adjust'),
-            'urls' => ['base' => route('admin.inventory.receipts.index'), 'create' => route('admin.inventory.receipts.create'), 'stock' => route('admin.inventory.stock.index')],
+            'urls' => ['base' => route('admin.inventory.receipts.index'), 'create' => route('admin.inventory.receipts.create')],
         ]);
     }
 

@@ -51,8 +51,9 @@ it('tìm theo SKU/mã sản phẩm và lọc theo bảng giá', function () {
         ->and($total(['q' => 'khong-co-gi']))->toBe(0);
 });
 
-it('cần quyền xem giá; trang bảng giá có link Lịch sử giá', function () {
-    $this->get('/admin/pricing/price-lists')->assertInertia(fn (Assert $page) => $page->where('historyUrl', url('/admin/pricing/history')));
+it('cần quyền xem giá; mục Giá bán có tab Bảng giá, Lịch sử giá', function () {
+    $this->get('/admin/pricing/history')->assertInertia(fn (Assert $page) => $page->where('navigationTabs.menu', 'pricing')
+        ->where('navigationTabs.tabs.1', ['key' => 'history', 'label' => 'Lịch sử giá', 'url' => url('/admin/pricing/history'), 'current' => true]));
     $this->actingAs(T::staff(['admin.access', 'catalog.view']), 'staff');
     $this->get('/admin/pricing/history')->assertForbidden();
 });

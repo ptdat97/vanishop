@@ -74,6 +74,8 @@ final class PromotionServiceProvider extends ModuleServiceProvider
 
         $navigation->group('marketing', 'Marketing', 205);
         $navigation->add('promotion', 'promotion::texts.promotion_service_provider.promotion', 'admin.promotion.home', 'promotion.view', 210, group: 'marketing');
+        $navigation->tab('promotion', 'promotions', 'promotion::texts.tabs.promotion_promotions', 'admin.promotion.promotions.index', 'promotion.view', 10);
+        $navigation->tab('promotion', 'campaigns', 'promotion::texts.tabs.promotion_campaigns', 'admin.promotion.campaigns.index', 'promotion.view', 20);
 
         $this->loadAdminRoutes($this->modulePath('Http/routes/admin-home.php'));
         $this->loadAdminSectionRoutes('promotion', $this->modulePath('Http/routes/admin-workspace.php'));

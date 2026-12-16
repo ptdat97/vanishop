@@ -11,7 +11,7 @@ import { inputClass, primaryButton } from '@admin/styles';
 import type { ExtensionField, ExtensionFieldValue } from '@admin/types';
 import { Head } from '@inertiajs/vue3';
 import { computed } from 'vue';
-import DesignTabs from '../../Components/DesignTabs.vue';
+import ClearPageCacheButton from '../../Components/ClearPageCacheButton.vue';
 
 type Field = ExtensionField & { format: 'url' | 'email' | null; translatable: boolean };
 type Section = { code: string; label: string; fields: Field[] };
@@ -49,8 +49,8 @@ function submit(): void {
     <p class="mb-2 text-sm text-slate-500">{{ t('storefront::admin.design_theme_settings.storefront_design') }}</p>
     <PageHeader :title="t('storefront::admin.design_theme_settings.header_footer')" :subtitle="t('storefront::admin.design_theme_settings.fields_declared_current_theme')">
         <button v-if="sections.length" type="button" :class="primaryButton" :disabled="form.processing" @click="submit">{{ t('storefront::admin.design_theme_settings.save') }}</button>
+        <ClearPageCacheButton />
     </PageHeader>
-    <DesignTabs active="theme-settings" />
 
     <p v-if="!sections.length" class="rounded-lg border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">{{ t('storefront::admin.design_theme_settings.current_theme_declares_no_header') }}</p>
 

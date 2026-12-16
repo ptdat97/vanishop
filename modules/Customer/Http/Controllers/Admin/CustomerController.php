@@ -62,7 +62,6 @@ final class CustomerController
             'sort' => $sort?->toArray(),
             'statuses' => array_column(CustomerStatus::cases(), 'value'),
             'groups' => $groups,
-            'groupsUrl' => route('admin.customer-groups.index'),
             'customers' => collect($page->items())->map(fn (Customer $customer): array => [...$this->row($customer), 'group' => $groupNames[$customer->customer_group_id] ?? null])->all(),
             'pagination' => ['page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'from' => $page->firstItem(), 'to' => $page->lastItem(), 'total' => $page->total(), 'per_page' => $page->perPage()],
             'extensions' => [

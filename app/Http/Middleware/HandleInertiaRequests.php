@@ -87,6 +87,8 @@ final class HandleInertiaRequests extends Middleware
             'navigation' => $visibleNavigation,
             // Nhóm accordion của sidebar (chỉ nhóm có mục hiển thị).
             'navigationGroups' => fn (): array => $staff instanceof StaffUser ? app(AdminNavigation::class)->visibleGroups($visibleNavigation()) : [],
+            // Trang con của mục menu đang mở: layout vẽ thanh tab (≥ 2 tab) và sáng mục `menu` trên sidebar.
+            'navigationTabs' => fn (): array => $staff instanceof StaffUser ? app(AdminNavigation::class)->tabsFor($request->route()?->getName()) : ['menu' => null, 'tabs' => []],
             // media: Thư viện ảnh cho modal chọn ảnh (MediaPicker); null khi nhân viên không có quyền media.view.
             'urls' => fn (): array => $staff instanceof StaffUser ? [
                 'logout' => route('admin.logout'),

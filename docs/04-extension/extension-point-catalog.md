@@ -22,7 +22,7 @@ Plugin đăng ký bằng `contribute(<Contract>::TAG, Implementation::class)` �
 | `SourcingStrategy` | `vani.fulfillment.sourcing` | Fulfillment | `reserved_locations` (**Implemented**; đề xuất phải khớp hàng đang giữ) | [fulfillment](../09-order/fulfillment.md) |
 | `BackorderPolicy` | `vani.inventory.backorder_policies` | Inventory | — (plugin). **Implemented** (0.4.65, EP v3 X7): hạn mức đặt trước theo SKU, Core áp ở kho bù tồn (giữ vượt tồn thật tối đa hạn mức); tham chiếu `vani.preorder` | [ADR-047](../19-adr/ADR-047-backorder-incoming-stock.md) |
 | `InventoryStrategy` | `vani.inventory.strategies` | Inventory | `standard` (ATS = on_hand − reserved − safety). **Implemented**; strategy chỉ giảm được ATS (Core kẹp `min(strategy, standard)`) | [inventory](../08-inventory/inventory.md) |
-| `StockPageLink` | `vani.inventory.stock_links` | Inventory | — (plugin); `vani.warehouse` thêm liên kết chuyển kho và quản lý kho (0.3.88) | [inventory](../08-inventory/inventory.md) |
+| `StockPageLink` | `vani.inventory.stock_links` | Inventory | — (plugin); `vani.warehouse` báo plugin quản lý danh sách kho (0.3.88; trang của plugin là tab dưới menu Kho, không còn nút) | [inventory](../08-inventory/inventory.md) |
 | `PricingStrategy` | `vani.pricing.strategies` | Pricing | `price_list_priority`: **Implemented** (chọn ở Admin → Cài đặt, `core.pricing.strategy`) | [catalog-pricing](../03-domains/catalog-pricing.md) |
 | `BulkPriceMode` | `vani.pricing.bulk_modes` | Pricing | Core: giảm %, giảm số tiền, đồng giá. **Implemented** (0.4.62, EP v3 X4): cách tính thêm cho "Áp giá…"; tham chiếu `vani.cost-price` (Giá vốn + %) | [catalog-pricing §6.1a](../03-domains/catalog-pricing.md) |
 | `PriceRounding` | `vani.pricing.roundings` | Pricing | Core: tới 1.000đ. **Implemented** (0.4.62): cách làm tròn thêm; tham chiếu đuôi 9.000 của `vani.cost-price` | [catalog-pricing §6.1a](../03-domains/catalog-pricing.md) |
@@ -268,6 +268,7 @@ Tiền chỉ đổi qua `vani.service.checkout.totals`, `PricingStrategy`/bảng
 | Registry | Ví dụ |
 |---|---|
 | `adminMenu()` | Mục menu Admin + permission — Implemented |
+| `adminMenuTab()` | Trang của plugin thành tab dưới mục menu có sẵn (`AdminNavigation::tab()`) — Implemented, chưa phát hành |
 | `adminPages($namespace, $path)` | Trang Inertia của plugin (`'Promotion::Rules/Index'`) — Implemented. Trang dùng `@admin/Components`, gồm `AdminButton`, `AdminPanel`, `PageHeader`, `DataTable`, `Pagination`, các ô chọn và hộp thoại dùng chung. Chỉ component dùng chung import `reka-ui` ([ADR-039](../19-adr/ADR-039-admin-ui-reka.md)) |
 | `permissions()` | Khai báo permission — Implemented (gán vai trò mẫu bằng `presets`: `order_ops`, `marketing`, `content`, `analyst`) |
 | `settings()` | Khai báo cấu hình toàn cửa hàng → form tự sinh ở trang cấu hình của plugin (Admin → Plugin → `plugins/{plugin}/settings`); secret được mã hoá — Implemented |

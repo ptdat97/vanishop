@@ -115,6 +115,9 @@ final class CmsServiceProvider extends PluginServiceProvider
         $this->onSlot('vani.storefront.footer.columns', fn (): ?SlotView => $this->links('footer'));
 
         $this->adminMenu('cms', 'vani-cms::texts.cms_service_provider.content', 'admin.plugins.vani-cms.pages.index', 'cms.view', 620, 'content');
+        $this->adminMenuTab('cms', 'pages', 'vani-cms::texts.tabs.pages', 'admin.plugins.vani-cms.pages.index', 'cms.view', 10);
+        $this->adminMenuTab('cms', 'posts', 'vani-cms::texts.tabs.posts', 'admin.plugins.vani-cms.posts.index', 'cms.view', 20);
+        $this->adminMenuTab('cms', 'categories', 'vani-cms::texts.tabs.categories', 'admin.plugins.vani-cms.categories.index', 'cms.view', 30);
         $this->adminRoutes($this->pluginPath('Http/routes/admin.php'));
         $this->adminPages('Cms', $this->pluginPath('Resources/js/Pages'));
     }

@@ -5,16 +5,15 @@ import PageHeader from '@admin/Components/PageHeader.vue';
 import { primaryButton } from '@admin/styles';
 import { Head, Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
-import CatalogTabs from '../../Components/CatalogTabs.vue';
-import type { CatalogLabels, NavItem } from '../../types';
+import type { CatalogLabels } from '../../types';
 
 const props = defineProps<{
-    nav: NavItem[];
+    baseUrl: string;
     labels: CatalogLabels;
     attributes: Array<{ id: number; code: string; name: string | null; kind: string; input_type: string; is_filterable: boolean; values_count: number }>;
     canManage: boolean;
 }>();
-const baseUrl = computed(() => props.nav.find((item) => item.key === 'attributes')?.url ?? '');
+const baseUrl = computed(() => props.baseUrl);
 const columns = [
     { key: 'name', label: t('catalog::admin.taxonomy_attributes.name'), class: 'font-medium' },
     { key: 'code', label: t('catalog::admin.taxonomy_attributes.code'), class: 'font-mono text-xs' },
@@ -27,7 +26,6 @@ const columns = [
 
 <template>
     <Head :title="t('catalog::admin.taxonomy_attributes.attributes')" />
-    <CatalogTabs :nav="nav" active="attributes" />
     <PageHeader :title="t('catalog::admin.taxonomy_attributes.attributes')" :subtitle="t('catalog::admin.taxonomy_attributes.material_fit_season_internal_attributes')">
         <Link v-if="canManage" :href="`${baseUrl}/create`" :class="primaryButton">{{ t('catalog::admin.taxonomy_attributes.add_attribute') }}</Link>
     </PageHeader>

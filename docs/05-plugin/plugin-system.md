@@ -226,6 +226,7 @@ API đã có (**Implemented**, `modules/Extension/PluginServiceProvider.php`). M
 | `pluginPath($path)` | Implemented | Đường dẫn trong thư mục plugin |
 | `onFilter` / `onValidate` / `onSlot` | Implemented | Nghe hook public, chỉ chạy khi plugin active (`onAction` bỏ ở ADR-055: dùng `onEvent`) |
 | `onEvent($event, $handler)` | Implemented | Nghe domain event; chỉ chạy khi plugin đang bật. Lỗi được log, không làm hỏng flow. **Không** dùng `Event::listen()` trực tiếp |
+| `adminMenuTab($menuKey, $key, $label, $route, $permission, $order, $routes)` | Implemented (chưa phát hành) | Trang của plugin thành **tab** dưới mục menu có sẵn (vd. `vani.warehouse`: Chuyển kho, Kho & cửa hàng dưới `inventory`; `vani.cms`: Trang, Bài viết, Chuyên mục dưới `cms`). Layout Admin vẽ thanh tab khi mục có từ 2 tab xem được; tab ẩn khi thiếu quyền/plugin tắt. `$routes`: mẫu tên route thuộc tab (mặc định suy từ `$route`: `x.index` → `x.*`) |
 | `adminMenu($key, $label, $route, $permission, $order, $group)` | Implemented | Menu Admin, ẩn khi thiếu quyền hoặc plugin không active. `$group` (0.3.38): nhóm accordion trên sidebar — `sales`, `catalog`, `marketing`, `content`, `system`, mặc định `extensions` ("Mở rộng"); `$order` mặc định 900 để mục plugin không chỉ định thứ tự nằm cuối menu |
 | `permissions([...])` | Implemented | Khai báo permission vào `PermissionRegistry` |
 | `adminRoutes($file)` | Implemented | `/{đường dẫn Admin}/plugins/{slug}/…`, route name `admin.plugins.{slug}.…`, middleware Admin + `vani.plugin-active` (404 khi plugin không active) |

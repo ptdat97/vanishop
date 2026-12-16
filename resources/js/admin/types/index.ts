@@ -47,6 +47,14 @@ export interface Option {
     label: string;
 }
 
+/** Tab trang con của một mục menu Admin. */
+export interface NavigationTab {
+    key: string;
+    label: string;
+    url: string;
+    current: boolean;
+}
+
 export interface SharedProps {
     app: { name: string; locale: string; locales: StoreLocaleOption[]; defaultLocale: string; money: MoneyRules; clock: StoreClockRules; localeUrl: string };
     /** Chuỗi giao diện Vue theo `namespace::admin` (ADR-049) — đọc qua `t()`/`tc()` của `@admin/i18n`. */
@@ -55,6 +63,8 @@ export interface SharedProps {
     auth: { staff: StaffUser | null };
     navigation: NavigationItem[];
     navigationGroups: NavigationGroup[];
+    /** Mục menu chứa trang đang mở + tab trang con của mục đó (`AdminNavigation::tabsFor`). */
+    navigationTabs?: { menu: string | null; tabs: NavigationTab[] };
     urls: { logout?: string; profile?: string; media?: string | null };
     [key: string]: unknown;
 }

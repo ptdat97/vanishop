@@ -171,8 +171,18 @@ final class CatalogServiceProvider extends ModuleServiceProvider
         $permissions->register('media.manage', 'catalog::texts.catalog_service_provider.manage_media_library_upload_folders', [PermissionRegistry::PRESET_CONTENT]);
 
         $navigation->group('catalog', 'catalog::texts.catalog_service_provider.products', 95);
-        $navigation->add('catalog', 'Catalog', 'admin.catalog.home', 'catalog.view', 100, group: 'catalog');
+        $navigation->add('catalog', 'catalog::texts.tabs.catalog_products', 'admin.catalog.home', 'catalog.view', 100, group: 'catalog');
+        $navigation->tab('catalog', 'products', 'catalog::texts.tabs.catalog_products', 'admin.catalog.products.index', 'catalog.view', 10);
+        $navigation->tab('catalog', 'categories', 'catalog::texts.tabs.catalog_categories', 'admin.catalog.categories.index', 'catalog.view', 20);
+        $navigation->tab('catalog', 'collections', 'catalog::texts.tabs.catalog_collections', 'admin.catalog.collections.index', 'catalog.view', 30);
+        $navigation->tab('catalog', 'brands', 'catalog::texts.tabs.catalog_brands', 'admin.catalog.brands.index', 'catalog.view', 40);
+        $navigation->tab('catalog', 'option-types', 'catalog::texts.tabs.catalog_option_types', 'admin.catalog.option-types.index', 'catalog.view', 50);
+        $navigation->tab('catalog', 'attributes', 'catalog::texts.tabs.catalog_attributes', 'admin.catalog.attributes.index', 'catalog.view', 60);
+        $navigation->tab('catalog', 'filters', 'catalog::texts.tabs.catalog_filters', 'admin.catalog.filters.index', 'catalog.view', 70);
+        $navigation->tab('catalog', 'link-types', 'catalog::texts.tabs.catalog_link_types', 'admin.catalog.link-types.index', 'catalog.view', 80);
         $navigation->add('media', 'catalog::texts.catalog_service_provider.media_library', 'admin.media.index', 'media.view', 610, group: 'content');
+        $navigation->tab('media', 'library', 'catalog::texts.tabs.media_library', 'admin.media.index', 'media.view', 10);
+        $navigation->tab('media', 'sizes', 'catalog::texts.tabs.media_sizes', 'admin.media.sizes.index', 'media.view', 20);
 
         $this->app->make(Settings::class)->define(new SettingDefinition(
             'core', EloquentMediaUrls::PLACEHOLDER_SETTING, 'catalog::texts.catalog_service_provider.placeholder_image', 'media',

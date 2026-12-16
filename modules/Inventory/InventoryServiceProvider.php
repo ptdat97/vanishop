@@ -142,6 +142,10 @@ final class InventoryServiceProvider extends ModuleServiceProvider
         $permissions->register('inventory.locations.manage', 'inventory::texts.inventory_service_provider.edit_main_warehouse_details_create');
 
         $navigation->add('inventory', 'inventory::texts.inventory_service_provider.inventory', 'admin.inventory.home', 'inventory.view', 140, group: 'catalog');
+        $navigation->tab('inventory', 'stock', 'inventory::texts.tabs.inventory_stock', 'admin.inventory.stock.index', 'inventory.view', 10, routes: ['admin.inventory.stock.*', 'admin.inventory.movements.*']);
+        $navigation->tab('inventory', 'receipts', 'inventory::texts.tabs.inventory_receipts', 'admin.inventory.receipts.index', 'inventory.view', 20);
+        $navigation->tab('inventory', 'counts', 'inventory::texts.tabs.inventory_counts', 'admin.inventory.counts.index', 'inventory.view', 30);
+        $navigation->tab('inventory', 'reconciliations', 'inventory::texts.tabs.inventory_reconciliations', 'admin.inventory.reconciliations.index', 'inventory.view', 80);
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('vani:inventory:release-expired')->everyMinute()->withoutOverlapping()->onOneServer();

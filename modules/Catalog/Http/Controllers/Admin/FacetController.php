@@ -23,7 +23,7 @@ final class FacetController
         Gate::authorize('catalog.view');
 
         return Inertia::render('Catalog::Taxonomy/Filters', [
-            'nav' => CatalogNavigation::all(),
+            'baseUrl' => route('admin.catalog.filters.index'),
             'facets' => $facets->configured(StoreLocale::default()),
             'displayLabels' => __('catalog::labels.facet_display'),
             'canManage' => Gate::allows('catalog.manage'),

@@ -134,6 +134,9 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
         $permissions->register('storefront.manage', 'storefront::texts.storefront_service_provider.edit_storefront_design_home_page', [PermissionRegistry::PRESET_CONTENT]);
         $navigation->group('content', 'storefront::texts.storefront_service_provider.content_design', 590);
         $navigation->add('storefront', 'storefront::texts.storefront_service_provider.storefront_design', 'admin.storefront.home', 'storefront.manage', 600, group: 'content');
+        $navigation->tab('storefront', 'builder', 'storefront::texts.tabs.storefront_builder', 'admin.storefront.builder.edit', 'storefront.manage', 10, routes: ['admin.storefront.builder.*', 'admin.storefront.home']);
+        $navigation->tab('storefront', 'menus', 'storefront::texts.tabs.storefront_menus', 'admin.storefront.menus.edit', 'storefront.manage', 20, routes: ['admin.storefront.menus.*']);
+        $navigation->tab('storefront', 'theme-settings', 'storefront::texts.tabs.storefront_theme_settings', 'admin.storefront.theme-settings.edit', 'storefront.manage', 30, routes: ['admin.storefront.theme-settings.*']);
 
         $router->aliasMiddleware('vani.theme', UseActiveTheme::class);
         $router->aliasMiddleware('vani.page-cache', PublicPageCache::class);

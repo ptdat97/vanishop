@@ -50,7 +50,7 @@ final class StockCountController
             ],
             'locations' => array_map(fn (Location $location): array => ['id' => $location->id, 'label' => "{$location->code} — {$location->name}"], $this->queries->managedLocations()),
             'canManage' => Gate::allows('inventory.adjust'),
-            'urls' => ['base' => route('admin.inventory.counts.index'), 'store' => route('admin.inventory.counts.store'), 'stock' => route('admin.inventory.stock.index')],
+            'urls' => ['base' => route('admin.inventory.counts.index'), 'store' => route('admin.inventory.counts.store')],
         ]);
     }
 

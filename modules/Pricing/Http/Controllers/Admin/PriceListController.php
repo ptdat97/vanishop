@@ -58,7 +58,6 @@ final class PriceListController
 
         return Inertia::render('Pricing::PriceLists/Index', [
             'baseUrl' => route('admin.pricing.price-lists.index'),
-            'historyUrl' => route('admin.pricing.history'),
             // A5: tổng quan giá đang chạy — đợt đang chạy/sắp bắt đầu, SKU thiếu giá niêm yết, cảnh báo (giá vốn…).
             'overview' => $this->overview($overview),
             'labels' => __('pricing::labels'),

@@ -8,7 +8,7 @@ import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { confirmAction } from '@admin/confirm';
 import { t } from '@admin/i18n';
 import { useListQuery } from '@admin/list';
-import { inputClass, secondaryButton } from '@admin/styles';
+import { inputClass } from '@admin/styles';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { computed, reactive, ref } from 'vue';
 
@@ -35,7 +35,7 @@ const props = defineProps<{
     filters: { rule: number | null; status: string | null; from: string | null; to: string | null; order: string; phone: string };
     rules: Array<{ value: number; label: string }>;
     statuses: Array<{ value: string; label: string }>;
-    urls: { index: string; rules: string; retry: string; cancel: string };
+    urls: { index: string; retry: string; cancel: string };
     can: { manage: boolean };
 }>();
 
@@ -66,7 +66,6 @@ async function bulk(kind: 'retry' | 'cancel', ids: number[], clear: () => void):
     <div>
         <Head :title="t('vani-workflow::admin.runs.title')" />
         <PageHeader :title="t('vani-workflow::admin.runs.title')" :subtitle="t('vani-workflow::admin.runs.subtitle')">
-            <Link :href="urls.rules" :class="secondaryButton">{{ t('vani-workflow::admin.runs.back') }}</Link>
         </PageHeader>
 
         <form class="mb-4 grid gap-2 sm:grid-cols-3 lg:grid-cols-6" @submit.prevent="search()">

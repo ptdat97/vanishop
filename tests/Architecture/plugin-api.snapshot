@@ -577,7 +577,6 @@ interface Modules\Inventory\Contracts\StockOverview
   stockedVariants(int $afterVariantId = 0, int $limit = 1000): array
 interface Modules\Inventory\Contracts\StockPageLink
   const TAG = 'vani.inventory.stock_links'
-  label(): string
   url(): ?string
   managesLocations(): bool
 class Modules\Inventory\Events\AvailabilityChanged

@@ -41,4 +41,9 @@ return [
     'page_link_type' => [
         'content_page' => 'Content page',
     ],
+    'tabs' => [
+        'pages' => 'Pages',
+        'posts' => 'Posts',
+        'categories' => 'Categories',
+    ],
 ];

@@ -109,4 +109,9 @@ return [
     'url_link_type' => [
         'custom_path' => 'Custom path',
     ],
+    'tabs' => [
+        'storefront_builder' => 'Home page',
+        'storefront_menus' => 'Menus',
+        'storefront_theme_settings' => 'Header & footer',
+    ],
 ];

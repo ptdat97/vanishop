@@ -9,7 +9,7 @@ import { useAdminForm } from '@admin/forms';
 import { useListQuery } from '@admin/list';
 import { labelOptions, recordOptions } from '@admin/options';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
 type Count = { id: number; number: string; location: string | null; note: string | null; lines: number; status: string; created_at: string; applied_at: string | null };
@@ -21,7 +21,7 @@ const props = defineProps<{
     counts: { data: Count[]; current: number; last: number; from: number | null; to: number | null; total: number; per_page: number };
     locations: Array<{ id: number; label: string }>;
     canManage: boolean;
-    urls: { base: string; store: string; stock: string };
+    urls: { base: string; store: string };
 }>();
 
 const status = ref(props.filters.status ?? '');
@@ -44,7 +44,6 @@ function filter(page = 1): void {
 <template>
     <Head :title="t('inventory::admin.counts_index.stock_counts')" />
     <PageHeader :title="t('inventory::admin.counts_index.stock_counts')" :subtitle="t('inventory::admin.counts_index.count_while_still_selling_only')">
-        <Link :href="urls.stock" :class="secondaryButton">{{ t('inventory::admin.counts_index.inventory') }}</Link>
     </PageHeader>
 
     <form v-if="canManage && locations.length" class="mb-6 flex flex-wrap items-end gap-2 rounded-lg border border-slate-200 bg-white p-4 text-sm" data-start-count @submit.prevent="save('post', urls.store)">

@@ -37,4 +37,8 @@ return [
         'reset_password' => 'Đặt lại mật khẩu',
         'set_first_password' => 'Đặt mật khẩu lần đầu',
     ],
+    'tabs' => [
+        'staff_staff' => 'Nhân viên',
+        'staff_roles' => 'Vai trò',
+    ],
 ];

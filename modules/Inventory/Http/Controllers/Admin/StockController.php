@@ -77,8 +77,6 @@ final class StockController
                 'export' => route('admin.inventory.stock.export'),
                 'import' => route('admin.inventory.stock.import'),
                 'movements' => route('admin.inventory.movements.index'),
-                'receipts' => route('admin.inventory.receipts.index'),
-                'counts' => route('admin.inventory.counts.index'),
                 // Danh mục tỉnh/thành cho form Kho chính (AddressDirectory của plugin, qua Storefront API); không có → nhập mã tay.
                 'provinces' => url('/api/storefront/v1/address/provinces'),
                 'locations' => array_values(array_filter(array_map(fn (StockPageLink $link): ?string => $link->url(), $managed)))[0] ?? null,
@@ -90,7 +88,6 @@ final class StockController
             'pagination' => ['page' => $page, 'per_page' => $perPage, 'total' => $result['total_products'], 'variants' => $result['total_variants']],
             'threshold' => $lowStock->value(),
             'warnings' => ['no_location' => $result['locations'] === [], 'no_online_location' => $result['locations'] !== [] && $online === []],
-            'links' => array_values(array_filter(array_map(fn (StockPageLink $link): ?array => ($url = $link->url()) === null ? null : ['label' => $link->label(), 'url' => $url], $links))),
             'mainLocation' => count($result['locations']) === 1 ? $result['locations'][0]->only(['id', 'name', 'address', 'province_code', 'lock_version']) : null,
             'locations' => array_map(fn (Location $location): array => [
                 'id' => $location->id, 'code' => $location->code, 'name' => $location->name,

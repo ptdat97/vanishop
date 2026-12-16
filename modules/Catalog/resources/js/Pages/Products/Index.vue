@@ -17,12 +17,11 @@ import { toast } from '@admin/toast';
 import type { ExtensionList } from '@admin/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
-import CatalogTabs from '../../Components/CatalogTabs.vue';
 import ProductBulkClassification from '../../Components/ProductBulkClassification.vue';
-import type { CatalogLabels, NavItem } from '../../types';
+import type { CatalogLabels } from '../../types';
 
 const props = defineProps<{
-    nav: NavItem[];
+    baseUrl: string;
     labels: CatalogLabels;
     filters: { q: string; status: string | null; category: number | null; brand: string | null; collection: number | null; missing: string | null };
     filterOptions: Record<'categories' | 'brands' | 'collections', Array<{ id: number; label: string; automatic?: boolean }>> & { missing: Record<string, string> };
@@ -45,7 +44,7 @@ const props = defineProps<{
     extensions: ExtensionList;
 }>();
 
-const baseUrl = computed(() => props.nav.find((item) => item.key === 'products')?.url ?? '');
+const baseUrl = computed(() => props.baseUrl);
 const page = usePage();
 const appliedFilters = computed(() => ({ ...props.filters, ext: props.extensions.filterValues }));
 const filters = reactive({
@@ -283,7 +282,6 @@ onBeforeUnmount(() => {
 <template>
     <div>
         <Head :title="t('catalog::admin.products_index.products')" />
-        <CatalogTabs :nav="nav" active="products" />
         <PageHeader :title="t('catalog::admin.products_index.products')" :subtitle="t('catalog::admin.products_index.total_products', { total: products.total })">
             <a :href="fileUrls.export" :class="secondaryButton" data-export>{{ t('catalog::admin.products_index.export_file') }}</a>
             <button v-if="canManage" type="button" :class="secondaryButton" data-import-toggle @click="showImport = !showImport">{{ t('catalog::admin.products_index.import_file') }}</button>

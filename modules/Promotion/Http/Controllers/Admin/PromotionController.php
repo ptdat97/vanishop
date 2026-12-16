@@ -78,7 +78,6 @@ final class PromotionController
                 'ends_at' => StoreClock::format($promotion->ends_at),
             ])->all(),
             'canManage' => Gate::allows('promotion.manage'),
-            'campaignsUrl' => route('admin.promotion.campaigns.index'),
             // Cột/lọc/thao tác hàng loạt/công cụ của plugin (EP v3 X1).
             'extensions' => $screen->listProps('promotion', $promotions->pluck('id')->map(fn (mixed $id): int => (int) $id)->all(), $extensionFilters),
         ]);

@@ -114,4 +114,8 @@ return [
         'lookup_order' => 'Số đơn, vd. VN2412001',
         'lookup_customer' => 'SĐT của khách',
     ],
+    'tabs' => [
+        'rules' => 'Luật',
+        'runs' => 'Lượt chạy',
+    ],
 ];

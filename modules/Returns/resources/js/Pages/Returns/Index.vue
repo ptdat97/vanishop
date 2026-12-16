@@ -25,7 +25,6 @@ type ReceivePreview = {
 };
 
 const props = defineProps<{
-    reasonsUrl: string;
     baseUrl: string;
     labels: ReturnLabels;
     status: string;
@@ -116,7 +115,6 @@ function changePageSize(perPage: number): void {
         <Head :title="t('returns::admin.returns_index.return_exchange')" />
         <p class="mb-2 text-sm text-slate-500">{{ t('returns::admin.returns_index.return_exchange') }}</p>
         <PageHeader :title="t('returns::admin.returns_index.return_exchange_requests')" :subtitle="t('returns::admin.returns_index.refunds_calculated_from_line_totals')">
-            <Link :href="reasonsUrl" :class="secondaryButton">{{ t('returns::admin.returns_index.return_reasons') }}</Link>
         </PageHeader>
 
         <form class="mb-3 flex max-w-md gap-2" @submit.prevent="filter(status)">

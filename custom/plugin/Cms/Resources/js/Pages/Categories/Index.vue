@@ -6,7 +6,7 @@ import FormField from '@admin/Components/FormField.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import { confirmAction } from '@admin/confirm';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Head, router, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
 interface Category {
@@ -21,7 +21,7 @@ interface Category {
 }
 
 /** Chuyên mục tin tức (vani.cms 1.4.0): một cấp, URL /tin-tuc/{đường dẫn} — không trùng đường dẫn bài viết. */
-const props = defineProps<{ categories: Category[]; urls: { index: string; pages: string; posts: string }; can: { manage: boolean } }>();
+const props = defineProps<{ categories: Category[]; urls: { index: string }; can: { manage: boolean } }>();
 
 const editing = ref<Category | null>(null);
 const columns = [
@@ -67,8 +67,6 @@ async function destroy(category: Category): Promise<void> {
 <template>
     <Head :title="t('vani-cms::admin.categories_index.news_categories')" />
     <PageHeader :title="t('vani-cms::admin.categories_index.news_categories')" :subtitle="t('vani-cms::admin.categories_index.tin_tuc_path_shared_posts')">
-        <Link :href="urls.posts" :class="secondaryButton">{{ t('vani-cms::admin.categories_index.posts') }}</Link>
-        <Link :href="urls.pages" :class="secondaryButton">{{ t('vani-cms::admin.categories_index.pages') }}</Link>
     </PageHeader>
 
     <div class="grid gap-6 lg:grid-cols-3">

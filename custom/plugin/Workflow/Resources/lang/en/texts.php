@@ -114,4 +114,8 @@ return [
         'lookup_order' => 'Order number, e.g. VN2412001',
         'lookup_customer' => 'Customer phone',
     ],
+    'tabs' => [
+        'rules' => 'Rules',
+        'runs' => 'Runs',
+    ],
 ];

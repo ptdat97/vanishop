@@ -9,7 +9,7 @@ import Select from '@admin/Components/Select.vue';
 import { codeOptions, recordOptions } from '@admin/options';
 import { inputClass, secondaryButton } from '@admin/styles';
 import type { ExtensionList } from '@admin/types';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import { computed, reactive } from 'vue';
 
 type CustomerFilters = { q: string; status: string; group: number | null; tag: string };
@@ -19,7 +19,6 @@ const props = defineProps<{
     filters: { q: string | null; status: string | null; group: number | null; tag: string | null };
     statuses: string[];
     groups: Array<{ id: number; code: string; name: string }>;
-    groupsUrl: string;
     customers: Array<{
         id: string;
         ref: number;
@@ -81,7 +80,6 @@ function changePageSize(pageSize: number): void {
 <template>
     <Head :title="t('customer::admin.customers_index.customers')" />
     <PageHeader :title="t('customer::admin.customers_index.customers')" :subtitle="t('customer::admin.customers_index.total_customers', { total: pagination.total })">
-        <Link :href="groupsUrl" :class="secondaryButton">{{ t('customer::admin.customers_index.customer_groups') }}</Link>
     </PageHeader>
 
     <form class="mb-3 flex flex-wrap items-center gap-2" @submit.prevent="search()">

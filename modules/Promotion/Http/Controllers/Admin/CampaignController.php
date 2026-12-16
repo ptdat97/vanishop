@@ -34,7 +34,6 @@ final class CampaignController
         return Inertia::render('Promotion::Campaigns/Index', [
             'baseUrl' => route('admin.promotion.campaigns.index'),
             'labels' => __('promotion::labels'),
-            'promotionsUrl' => route('admin.promotion.promotions.index'),
             'campaigns' => $this->queries->campaigns()->map(fn (Campaign $campaign): array => [
                 'id' => $campaign->id, 'code' => $campaign->code, 'name' => $campaign->name, 'state' => $campaign->state(),
                 'starts_at' => StoreClock::format($campaign->starts_at),

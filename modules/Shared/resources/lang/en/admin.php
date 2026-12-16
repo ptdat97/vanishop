@@ -69,6 +69,7 @@ return [
     'layout' => [
         'close_navigation' => 'Close navigation',
         'navigation' => 'Admin navigation',
+        'sections' => 'Pages in this section',
         'close_menu' => 'Close menu',
         'close' => 'Close',
         'open_menu' => 'Open menu',

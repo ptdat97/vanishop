@@ -125,6 +125,8 @@ final class CustomerServiceProvider extends ModuleServiceProvider
         $permissions->register('customers.segment', 'customer::texts.customer_service_provider.manage_customer_groups_assign_groups', [PermissionRegistry::PRESET_MARKETING]);
 
         $navigation->add('customers', 'customer::texts.customer_service_provider.customers', 'admin.customers.index', 'customers.view', 110);
+        $navigation->tab('customers', 'customers', 'customer::texts.tabs.customers_customers', 'admin.customers.index', 'customers.view', 10);
+        $navigation->tab('customers', 'groups', 'customer::texts.tabs.customers_groups', 'admin.customer-groups.index', 'customers.view', 20);
 
         $router->aliasMiddleware('vani.customer', AuthenticateCustomer::class);
         $router->aliasMiddleware('vani.customer-session', CustomerSession::class);

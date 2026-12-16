@@ -127,7 +127,6 @@ async function remove(template: Template): Promise<void> {
 <template>
     <Head :title="t('notification::admin.templates_index.message_templates')" />
     <PageHeader :title="t('notification::admin.templates_index.message_templates')" :subtitle="t('notification::admin.templates_index.transactional_messages_type_channel_variables')">
-        <Link :href="baseUrl.replace(/templates$/, 'logs')" :class="secondaryButton">{{ t('notification::admin.templates_index.send_log') }}</Link>
         <button v-if="can.manage" :class="primaryButton" @click="open(null)">{{ t('notification::admin.templates_index.add_template') }}</button>
     </PageHeader>
 

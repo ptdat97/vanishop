@@ -22,7 +22,7 @@ final class LinkTypeController
         Gate::authorize('catalog.view');
 
         return Inertia::render('Catalog::Taxonomy/LinkTypes', [
-            'nav' => CatalogNavigation::all(),
+            'baseUrl' => route('admin.catalog.link-types.index'),
             'linkTypes' => $this->queries->linkTypesWithUsage()
                 ->map(fn (LinkType $type): array => [
                     'id' => $type->id,

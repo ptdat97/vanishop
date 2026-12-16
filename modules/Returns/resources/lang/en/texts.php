@@ -48,4 +48,8 @@ return [
         'attachments_retention_days' => 'Keep return photos (days)',
         'attachments_retention_days_help' => 'Photos attached to return requests are deleted this many days after the request closes.',
     ],
+    'tabs' => [
+        'returns_returns' => 'Return requests',
+        'returns_reasons' => 'Return reasons',
+    ],
 ];

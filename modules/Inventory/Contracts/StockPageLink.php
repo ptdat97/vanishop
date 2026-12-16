@@ -7,16 +7,15 @@ namespace Modules\Inventory\Contracts;
 use Modules\Shared\Contracts\PluginApi;
 
 /**
- * Extension point (tag `vani.inventory.stock_links`, 0.3.88): nút trên trang Admin → Tồn kho do plugin đóng góp (vd.
- * `vani.warehouse`: Chuyển kho, Kho & cửa hàng). Chỉ plugin đang bật mới có nút — tắt plugin là nút biến mất.
- * `managesLocations()` = plugin quản lý danh sách kho → Core ẩn form "Kho chính" (cửa hàng một kho).
+ * Extension point (tag `vani.inventory.stock_links`, 0.3.88): plugin quản lý danh sách kho (vd. `vani.warehouse`). Chỉ
+ * plugin đang bật mới tính. `managesLocations()` = plugin quản lý danh sách kho → Core ẩn form "Kho chính" và trỏ cảnh báo
+ * "chưa có kho giao online" tới `url()`. Trang của plugin hiện thành tab dưới menu Kho (`PluginServiceProvider::adminMenuTab()`),
+ * không còn là nút trên trang Tồn kho.
  */
 #[PluginApi]
 interface StockPageLink
 {
     public const string TAG = 'vani.inventory.stock_links';
-
-    public function label(): string;
 
     /**
      * URL; null = ẩn (vd. nhân viên không có quyền).

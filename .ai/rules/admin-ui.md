@@ -10,6 +10,8 @@ paths:
 ## Component chung
 Dùng `@admin/Components/*` và helper `@admin/*` (`useAdminForm`, `confirmAction`, `toast`, `useListQuery`, `useMoney`) — danh sách ở `.ai/conventions/frontend.md`. Không phần tử form thô, không `window.confirm/alert`, không tự vẽ khung lỗi/flash chung, không import thư viện kéo-thả ngoài `Sortable.vue` (`AdminUiTest`).
 
+Trang con của một mục menu (vd. Kho: Tồn kho, Phiếu nhập, Kiểm kê) khai báo tab ở server bằng `AdminNavigation::tab()` (plugin: `adminMenuTab()`); layout tự vẽ thanh tab và sáng mục sidebar. Không đặt nút chuyển sang trang con ở `PageHeader` — `PageHeader` chỉ chứa thao tác (Thêm, Xuất, Lưu…).
+
 Mở trang từ `DataTable` bằng `row-url` trên cả dòng; `Link`/`a` trong ô chỉ cho đích khác hoặc dòng phức tạp; `row-click` chỉ cho thao tác tại chỗ.
 
 ## Chữ và định dạng

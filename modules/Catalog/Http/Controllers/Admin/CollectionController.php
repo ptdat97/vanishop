@@ -35,7 +35,7 @@ final class CollectionController
         $images = $this->queries->mediaByIds($collections->pluck('image_media_id')->filter()->map(fn (mixed $id): int => (int) $id)->values()->all());
 
         return Inertia::render('Catalog::Collections/Index', [
-            'nav' => CatalogNavigation::all(),
+            'baseUrl' => route('admin.catalog.collections.index'),
             'labels' => __('catalog::labels'),
             'collections' => $collections->map(fn (ProductCollection $collection): array => [
                 'id' => $collection->id,
@@ -106,7 +106,7 @@ final class CollectionController
     private function form(?ProductCollection $collection, AdminScreen $screen): Response
     {
         return Inertia::render('Catalog::Collections/Form', [
-            'nav' => CatalogNavigation::all(),
+            'baseUrl' => route('admin.catalog.collections.index'),
             'labels' => __('catalog::labels'),
             'previewUrl' => route('admin.catalog.collections.preview'),
             'ruleOptions' => [

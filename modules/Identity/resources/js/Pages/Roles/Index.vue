@@ -13,7 +13,6 @@ const columns = [
 
 const props = defineProps<{
     baseUrl: string;
-    staffUrl: string;
     roles: Array<{ id: number; code: string; name: string; is_system: boolean; permissions_count: number; assignments_count: number }>;
 }>();
 </script>
@@ -21,7 +20,6 @@ const props = defineProps<{
 <template>
     <Head :title="t('identity::admin.roles_index.roles')" />
     <PageHeader :title="t('identity::admin.roles_index.roles')" :subtitle="t('identity::admin.roles_index.permission_sets_assigned_staff')">
-        <Link :href="staffUrl" :class="secondaryButton">{{ t('identity::admin.roles_index.staff') }}</Link>
         <Link :href="`${baseUrl}/create`" :class="primaryButton">{{ t('identity::admin.roles_index.add_role') }}</Link>
     </PageHeader>
     <DataTable :columns="columns" :rows="roles" :row-label="(role) => role.name" :row-url="(role) => `${baseUrl}/${role.id}/edit`">

@@ -1,9 +1,3 @@
-export interface NavItem {
-    key: string;
-    label: string;
-    url: string;
-}
-
 export interface CategoryNode {
     id: number;
     slug: string;

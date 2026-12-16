@@ -78,4 +78,8 @@ gạch ',
         'max_discount_percent' => 'Mức giảm tối đa (%)',
         'max_discount_percent_help' => 'Giá sale và khuyến mãi không giảm quá % này so với giá niêm yết (Việt Nam: 50% theo NĐ 81/2018). 100 = không giới hạn.',
     ],
+    'tabs' => [
+        'pricing_price_lists' => 'Bảng giá',
+        'pricing_history' => 'Lịch sử giá',
+    ],
 ];

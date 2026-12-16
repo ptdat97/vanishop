@@ -37,4 +37,8 @@ return [
         'reset_password' => 'Reset password',
         'set_first_password' => 'Set your first password',
     ],
+    'tabs' => [
+        'staff_staff' => 'Staff',
+        'staff_roles' => 'Roles',
+    ],
 ];

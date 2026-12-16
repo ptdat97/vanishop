@@ -38,7 +38,6 @@ final class CategoryController
             ])->all(),
             'urls' => [
                 'index' => route('admin.plugins.vani-cms.categories.index'),
-                'pages' => route('admin.plugins.vani-cms.pages.index'), 'posts' => route('admin.plugins.vani-cms.posts.index'),
             ],
             'can' => ['manage' => Gate::allows('cms.manage')],
         ]);

@@ -67,4 +67,16 @@ return [
     'stale_record' => [
         'data_was_updated_someone_else' => 'The data was updated by someone else. Please reload the page and edit again.',
     ],
+    'tabs' => [
+        'media_library' => 'Media library',
+        'media_sizes' => 'Image sizes',
+        'catalog_products' => 'Products',
+        'catalog_categories' => 'Categories',
+        'catalog_collections' => 'Collections',
+        'catalog_brands' => 'Brands',
+        'catalog_option_types' => 'Variant options',
+        'catalog_attributes' => 'Attributes',
+        'catalog_filters' => 'Filters',
+        'catalog_link_types' => 'Link types',
+    ],
 ];

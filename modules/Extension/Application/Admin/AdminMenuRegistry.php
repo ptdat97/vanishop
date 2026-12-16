@@ -7,6 +7,7 @@ namespace Modules\Extension\Application\Admin;
 use Closure;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 use Modules\Extension\Application\Plugins\PluginActivation;
 use Modules\Identity\Contracts\AdminNavigation;
 
@@ -21,6 +22,9 @@ final class AdminMenuRegistry implements AdminNavigation
 {
     /** @var array<string, array{key: string, label: string, route: string, permission: string|null, order: int, plugin: string|null, group: string|null, when: (Closure(): bool)|null}> */
     private array $items = [];
+
+    /** @var array<string, array{menu: string, key: string, label: string, route: string, permission: string|null, order: int, plugin: string|null, routes: list<string>}> */
+    private array $tabs = [];
 
     /** @var array<string, array{key: string, label: string, order: int}> */
     private array $groups = [self::FALLBACK_GROUP => ['key' => self::FALLBACK_GROUP, 'label' => 'extension::texts.admin_menu_registry.extensions', 'order' => 900]];
@@ -44,6 +48,39 @@ final class AdminMenuRegistry implements AdminNavigation
     public function group(string $key, string $label, int $order): void
     {
         $this->groups[$key] = compact('key', 'label', 'order');
+    }
+
+    public function tab(string $menuKey, string $key, string $label, string $route, ?string $permission = null, int $order = 100, ?string $pluginId = null, array $routes = []): void
+    {
+        $routes = $routes !== [] ? $routes : (str_ends_with($route, '.index') ? [substr($route, 0, -6).'.*'] : [$route, $route.'.*']);
+        $this->tabs[$menuKey.'.'.$key] = ['menu' => $menuKey, 'key' => $key, 'label' => $label, 'route' => $route, 'permission' => $permission,
+            'order' => $order, 'plugin' => $pluginId, 'routes' => $routes];
+    }
+
+    public function tabsFor(?string $routeName): array
+    {
+        $current = null;
+        $best = -1;
+        foreach ($routeName === null ? [] : $this->tabs as $id => $tab) {
+            foreach ($tab['routes'] as $pattern) {
+                if (strlen($pattern) > $best && Str::is($pattern, $routeName)) {
+                    [$current, $best] = [$id, strlen($pattern)];
+                }
+            }
+        }
+        if ($current === null) {
+            return ['menu' => null, 'tabs' => []];
+        }
+        $menu = $this->tabs[$current]['menu'];
+        $tabs = array_filter($this->tabs, fn (array $tab, string $id): bool => $tab['menu'] === $menu && ($id === $current || $this->allowed($tab)), ARRAY_FILTER_USE_BOTH);
+        uksort($tabs, fn (string $a, string $b): int => [$tabs[$a]['order'], $a] <=> [$tabs[$b]['order'], $b]);
+
+        return ['menu' => $menu, 'tabs' => array_map(fn (array $tab, string $id): array => [
+            'key' => $tab['key'],
+            'label' => __($tab['label']),
+            'url' => route($tab['route']),
+            'current' => $id === $current,
+        ], $tabs, array_keys($tabs))];
     }
 
     public function visibleGroups(array $visibleItems): array
@@ -73,10 +110,7 @@ final class AdminMenuRegistry implements AdminNavigation
      */
     public function visibleItems(): array
     {
-        $items = array_filter($this->items, fn (array $item): bool => Route::has($item['route'])
-            && ($item['permission'] === null || Gate::allows($item['permission']))
-            && ($item['plugin'] === null || ($this->activation)()->isActive($item['plugin']))
-            && ($item['when'] === null || ($item['when'])()));
+        $items = array_filter($this->items, fn (array $item): bool => $this->allowed($item) && ($item['when'] === null || ($item['when'])()));
 
         usort($items, fn (array $a, array $b): int => [$a['order'], $a['key']] <=> [$b['order'], $b['key']]);
 
@@ -86,5 +120,17 @@ final class AdminMenuRegistry implements AdminNavigation
             'url' => route($item['route']),
             'group' => $item['group'] === null ? null : (isset($this->groups[$item['group']]) ? $item['group'] : self::FALLBACK_GROUP),
         ], $items);
+    }
+
+    /**
+     * Route có, nhân viên có quyền, plugin (nếu có) đang bật.
+     *
+     * @param  array{route: string, permission: string|null, plugin: string|null}  $entry
+     */
+    private function allowed(array $entry): bool
+    {
+        return Route::has($entry['route'])
+            && ($entry['permission'] === null || Gate::allows($entry['permission']))
+            && ($entry['plugin'] === null || ($this->activation)()->isActive($entry['plugin']));
     }
 }

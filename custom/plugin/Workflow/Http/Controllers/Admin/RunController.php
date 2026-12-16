@@ -77,7 +77,7 @@ final class RunController
                 'to' => $filters['to'] ?? null, 'order' => $filters['order'] ?? '', 'phone' => $filters['phone'] ?? ''],
             'rules' => WorkflowRule::query()->orderBy('name')->get(['id', 'name'])->map(fn (WorkflowRule $rule): array => ['value' => $rule->id, 'label' => $rule->name])->all(),
             'statuses' => array_map(fn (string $status): array => ['value' => $status, 'label' => __("vani-workflow::texts.statuses.{$status}")], WorkflowRun::STATUSES),
-            'urls' => ['index' => route('admin.plugins.vani-workflow.runs.index'), 'rules' => route('admin.plugins.vani-workflow.index'),
+            'urls' => ['index' => route('admin.plugins.vani-workflow.runs.index'),
                 'retry' => route('admin.plugins.vani-workflow.runs.retry'), 'cancel' => route('admin.plugins.vani-workflow.runs.cancel')],
             'can' => ['manage' => Gate::allows('workflow.manage')],
         ]);

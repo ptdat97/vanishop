@@ -59,7 +59,6 @@ final class ReturnController
         return Inertia::render('Returns::Returns/Index', [
             'labels' => $this->labels(),
             'baseUrl' => route('admin.returns.returns.index'),
-            'reasonsUrl' => route('admin.returns.reasons.index'),
             'status' => $status,
             'search' => $search,
             'sort' => $sort?->toArray(),

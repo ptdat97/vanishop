@@ -24,7 +24,7 @@ final class CategoryController
         Gate::authorize('catalog.view');
 
         return Inertia::render('Catalog::Categories/Index', [
-            'nav' => CatalogNavigation::all(),
+            'baseUrl' => route('admin.catalog.categories.index'),
             'labels' => __('catalog::labels'),
             'tree' => $tree->tree(),
             'canManage' => Gate::allows('catalog.manage'),
@@ -36,7 +36,7 @@ final class CategoryController
         Gate::authorize('catalog.manage');
 
         return Inertia::render('Catalog::Categories/Form', [
-            'nav' => CatalogNavigation::all(),
+            'baseUrl' => route('admin.catalog.categories.index'),
             'labels' => __('catalog::labels'),
             'category' => null,
             'parents' => $this->parentOptions($tree->tree()),
@@ -64,7 +64,7 @@ final class CategoryController
         $screen = app(AdminScreen::class);
 
         return Inertia::render('Catalog::Categories/Form', [
-            'nav' => CatalogNavigation::all(),
+            'baseUrl' => route('admin.catalog.categories.index'),
             'labels' => __('catalog::labels'),
             'category' => [
                 'id' => $category->id,

@@ -5,14 +5,11 @@ import PageHeader from '@admin/Components/PageHeader.vue';
 import { primaryButton, secondaryButton } from '@admin/styles';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
-import CatalogTabs from '../../Components/CatalogTabs.vue';
-import type { NavItem } from '../../types';
 
 type Product = { code: string; lines: number[]; action: 'create' | 'update' | 'error'; name: string | null; new_skus: number; updated_skus: number; notes: string[]; errors: string[] };
 
 /** Xem trước nhập sản phẩm (A4): chưa ghi gì cho tới khi bấm Áp dụng; sản phẩm lỗi được bỏ qua. */
 const props = defineProps<{
-    nav: NavItem[];
     preview: { token: string | null; file: string; products: Product[]; summary: { create: number; update: number; error: number } };
     urls: { back: string; apply: string | null };
     actionLabels: Record<Product['action'], string>;
@@ -50,7 +47,6 @@ function lineRange(lines: number[]): string {
 <template>
     <div>
         <Head :title="t('catalog::admin.products_import.product_import_preview')" />
-        <CatalogTabs :nav="nav" active="products" />
         <PageHeader :title="t('catalog::admin.products_import.preview_file', { file: preview.file })" :subtitle="t('catalog::admin.products_import.nothing_written_yet_check_then')">
             <Link :href="urls.back" :data="{ import: 1 }" :class="secondaryButton">{{ t('catalog::admin.products_import.choose_another_file') }}</Link>
             <button v-if="urls.apply" type="button" :class="primaryButton" :disabled="applying" data-apply @click="apply">

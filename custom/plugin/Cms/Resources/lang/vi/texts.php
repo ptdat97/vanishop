@@ -41,4 +41,9 @@ return [
     'page_link_type' => [
         'content_page' => 'Trang nội dung',
     ],
+    'tabs' => [
+        'pages' => 'Trang',
+        'posts' => 'Bài viết',
+        'categories' => 'Chuyên mục',
+    ],
 ];

@@ -9,8 +9,7 @@ import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import { translationsFor, useStoreLocales } from '@admin/locales';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
-import CatalogTabs from '../../Components/CatalogTabs.vue';
-import type { NavItem, Translations } from '../../types';
+import type { Translations } from '../../types';
 
 interface LinkTypeRow {
     id: number;
@@ -21,8 +20,8 @@ interface LinkTypeRow {
     translations: Translations<'name'>;
 }
 
-const props = defineProps<{ nav: NavItem[]; linkTypes: LinkTypeRow[]; canManage: boolean }>();
-const baseUrl = computed(() => props.nav.find((item) => item.key === 'link-types')?.url ?? '');
+const props = defineProps<{ baseUrl: string; linkTypes: LinkTypeRow[]; canManage: boolean }>();
+const baseUrl = computed(() => props.baseUrl);
 const editingId = ref<number | null>(null);
 const columns = [
     { key: 'name', label: t('catalog::admin.taxonomy_link_types.name') },
@@ -68,7 +67,6 @@ async function destroy(type: LinkTypeRow): Promise<void> {
 
 <template>
     <Head :title="t('catalog::admin.taxonomy_link_types.link_type')" />
-    <CatalogTabs :nav="nav" active="link-types" />
     <PageHeader :title="t('catalog::admin.taxonomy_link_types.link_type')" :subtitle="t('catalog::admin.taxonomy_link_types.groups_suggested_products_product_page')" />
 
 

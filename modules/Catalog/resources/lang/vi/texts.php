@@ -67,4 +67,16 @@ return [
     'stale_record' => [
         'data_was_updated_someone_else' => 'Dữ liệu đã được người khác cập nhật. Vui lòng tải lại trang rồi sửa lại.',
     ],
+    'tabs' => [
+        'media_library' => 'Thư viện ảnh',
+        'media_sizes' => 'Kích thước ảnh',
+        'catalog_products' => 'Sản phẩm',
+        'catalog_categories' => 'Danh mục',
+        'catalog_collections' => 'Bộ sưu tập',
+        'catalog_brands' => 'Thương hiệu',
+        'catalog_option_types' => 'Tuỳ chọn biến thể',
+        'catalog_attributes' => 'Thuộc tính',
+        'catalog_filters' => 'Bộ lọc',
+        'catalog_link_types' => 'Loại liên kết',
+    ],
 ];

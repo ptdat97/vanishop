@@ -38,7 +38,6 @@ const props = defineProps<{
         ends_at: string | null;
     }>;
     canManage: boolean;
-    campaignsUrl: string;
     sort: ListSortState | null;
     filters: { q: string };
     pagination: { page: number; last_page: number; from: number | null; to: number | null; total: number; per_page: number };
@@ -85,7 +84,6 @@ function promotionUrl(promotion: { managed: boolean; edit_url: string }): string
     <Head :title="t('promotion::admin.promotions_index.promotion')" />
     <p class="mb-2 text-sm text-slate-500">{{ t('promotion::admin.promotions_index.promotion') }}</p>
     <PageHeader :title="t('promotion::admin.promotions_index.promotion')" :subtitle="t('promotion::admin.promotions_index.higher_priority_evaluated_first_exclusive')">
-        <Link :href="campaignsUrl" :class="secondaryButton">{{ t('promotion::admin.promotions_index.campaigns') }}</Link>
         <Link v-if="canManage" :href="`${baseUrl}/create`" :class="primaryButton">{{ t('promotion::admin.promotions_index.add_promotion') }}</Link>
     </PageHeader>
     <ExtensionTools :tools="extensions.tools ?? []" />

@@ -858,6 +858,9 @@ interface Modules\Identity\Contracts\AdminNavigation
   const FALLBACK_GROUP = 'extensions'
   add(string $key, string $label, string $route, ?string $permission = NULL, int $order = 100, ?string $pluginId = NULL, ?Closure $when = NULL, ?string $group = NULL): void
   group(string $key, string $label, int $order): void
+  tab(string $menuKey, string $key, string $label, string $route, ?string $permission = NULL, int $order = 100, ?string $pluginId = NULL, array $routes = array (
+)): void
+  tabsFor(?string $routeName): array
   visibleGroups(array $visibleItems): array
   forPlugin(string $pluginId): array
   visibleItems(): array
@@ -1030,7 +1033,6 @@ interface Modules\Inventory\Contracts\StockOverview
   stockedVariants(int $afterVariantId = 0, int $limit = 1000): array
 interface Modules\Inventory\Contracts\StockPageLink
   const TAG = 'vani.inventory.stock_links'
-  label(): string
   url(): ?string
   managesLocations(): bool
 class Modules\Inventory\Contracts\StockUnavailable extends Modules\Shared\Domain\BusinessRuleViolation

@@ -8,15 +8,10 @@ use Illuminate\Support\Facades\Gate;
 use Modules\Inventory\Contracts\StockPageLink;
 
 /**
- * Nút "Kho & cửa hàng" trên trang Tồn kho; plugin quản lý danh sách kho nên Core ẩn form "Kho chính".
+ * Plugin quản lý danh sách kho: Core ẩn form "Kho chính", cảnh báo trên trang Tồn kho trỏ tới trang "Kho & cửa hàng".
  */
 final class LocationsLink implements StockPageLink
 {
-    public function label(): string
-    {
-        return __('vani-warehouse::texts.locations_link.warehouses_stores');
-    }
-
     public function url(): ?string
     {
         return Gate::allows('warehouse.locations.manage') ? route('admin.plugins.vani-warehouse.locations.index') : null;

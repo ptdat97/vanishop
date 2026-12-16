@@ -16,7 +16,7 @@ import { toast } from '@admin/toast';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 
-import DesignTabs from '../../Components/DesignTabs.vue';
+import ClearPageCacheButton from '../../Components/ClearPageCacheButton.vue';
 import BuilderField from '../../Components/BuilderField.vue';
 import BuilderPreview from '../../Components/BuilderPreview.vue';
 import {
@@ -494,10 +494,9 @@ async function reset(): Promise<void> {
                     )
                 }}
             </button>
+            <ClearPageCacheButton />
         </PageHeader>
 
-        <!-- Design navigation -->
-        <DesignTabs active="builder" />
 
         <div class="space-y-4">
 

@@ -26,6 +26,22 @@ interface AdminNavigation
     public function group(string $key, string $label, int $order): void;
 
     /**
+     * Trang con của mục menu `$menuKey`: layout Admin vẽ thanh tab ở đầu trang khi mục có từ 2 tab xem được (lọc theo quyền
+     * và plugin đang bật như menu). `$routes`: mẫu tên route (`Str::is`) thuộc tab — trang tạo/sửa/chi tiết vẫn sáng tab;
+     * bỏ trống thì suy từ `$route` (`x.index` → `x.*`). Nhiều tab cùng khớp thì mẫu dài nhất thắng.
+     *
+     * @param  list<string>  $routes
+     */
+    public function tab(string $menuKey, string $key, string $label, string $route, ?string $permission = null, int $order = 100, ?string $pluginId = null, array $routes = []): void;
+
+    /**
+     * Mục menu chứa trang đang mở và các tab xem được của mục đó (rỗng khi route không thuộc tab nào).
+     *
+     * @return array{menu: string|null, tabs: list<array{key: string, label: string, url: string, current: bool}>}
+     */
+    public function tabsFor(?string $routeName): array;
+
+    /**
      * Các nhóm có ít nhất một mục trong `$visibleItems` (kết quả `visibleItems()` của request — truyền lại để không tính
      * menu hai lần, 0.5.149), theo thứ tự.
      *

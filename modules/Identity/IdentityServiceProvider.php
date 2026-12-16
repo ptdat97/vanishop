@@ -85,6 +85,8 @@ final class IdentityServiceProvider extends ModuleServiceProvider
         $permissions->register('admin.access', 'identity::texts.identity_service_provider.access_admin_area');
         $permissions->register('staff.manage', 'identity::texts.identity_service_provider.manage_staff_roles');
         $navigation->add('staff', 'identity::texts.identity_service_provider.staff', 'admin.staff.index', 'staff.manage', 810, group: 'system');
+        $navigation->tab('staff', 'staff', 'identity::texts.tabs.staff_staff', 'admin.staff.index', 'staff.manage', 10);
+        $navigation->tab('staff', 'roles', 'identity::texts.tabs.staff_roles', 'admin.staff.roles.index', 'staff.manage', 20);
         $navigation->add('admin-path', 'identity::texts.admin_path.nav', 'admin.security.admin-path.edit', self::SUPER_ADMIN, 830, group: 'system');
 
         // Permission đã khai báo trong registry được quyết định bởi RBAC của Identity.

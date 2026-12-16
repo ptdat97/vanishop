@@ -39,4 +39,10 @@ return [
     'stock_unavailable' => [
         'not_enough_stock_variant_variant' => 'Không đủ hàng cho variant #:variant_id: cần :requested, còn :available.',
     ],
+    'tabs' => [
+        'inventory_stock' => 'Tồn kho',
+        'inventory_receipts' => 'Phiếu nhập',
+        'inventory_counts' => 'Kiểm kê',
+        'inventory_reconciliations' => 'Đối soát tồn',
+    ],
 ];

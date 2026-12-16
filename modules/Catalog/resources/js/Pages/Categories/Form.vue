@@ -14,16 +14,15 @@ import { translationsFor, useStoreLocales } from '@admin/locales';
 import { slugify } from '@admin/slug';
 import { Head, router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
-import CatalogTabs from '../../Components/CatalogTabs.vue';
 import LocaleTabs from '../../Components/Taxonomy/LocaleTabs.vue';
 import SeoFields from '../../Components/Taxonomy/SeoFields.vue';
 import TaxonomyFormLayout from '../../Components/Taxonomy/TaxonomyFormLayout.vue';
-import type { CatalogLabels, NavItem, Translations } from '../../types';
+import type { CatalogLabels, Translations } from '../../types';
 
 type Fields = 'name' | 'slug' | 'description' | 'meta_title' | 'meta_description';
 
 const props = defineProps<{
-    nav: NavItem[];
+    baseUrl: string;
     labels: CatalogLabels;
     category: null | {
         id: number;
@@ -40,7 +39,7 @@ const props = defineProps<{
     extensionSections: ExtensionSection[];
 }>();
 
-const baseUrl = computed(() => props.nav.find((item) => item.key === 'categories')?.url ?? '');
+const baseUrl = computed(() => props.baseUrl);
 const { locales, defaultLocale } = useStoreLocales();
 const locale = ref(defaultLocale);
 const title = computed(() => (props.category ? t('catalog::admin.categories.edit') : t('catalog::admin.categories.add')));
@@ -76,7 +75,6 @@ async function destroy(): Promise<void> {
 
 <template>
     <Head :title="title" />
-    <CatalogTabs :nav="nav" active="categories" />
     <TaxonomyFormLayout :title="title" :back-url="baseUrl" :processing="form.processing" :can-delete="category !== null" @submit="submit" @delete="destroy">
         <div class="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
             <LocaleTabs v-model="locale" :locales="locales" />

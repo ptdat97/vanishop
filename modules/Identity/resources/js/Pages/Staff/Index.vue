@@ -15,7 +15,6 @@ import { ref } from 'vue';
 const props = defineProps<{
     baseUrl: string;
     labels: { staff_status: Record<string, string> };
-    rolesUrl: string;
     filters: { q: string; role: number | null; status: string | null };
     sort: ListSortState | null;
     roles: Array<{ id: number; name: string }>;
@@ -51,7 +50,6 @@ function search(changes: { role?: number | null; status?: string | null; page?: 
 <template>
     <Head :title="t('identity::admin.staff_index.staff')" />
     <PageHeader :title="t('identity::admin.staff_index.staff')" :subtitle="t('identity::admin.staff_index.total_staff', { total: staff.total })">
-        <Link :href="rolesUrl" :class="secondaryButton">{{ t('identity::admin.staff_index.roles') }}</Link>
         <Link :href="`${baseUrl}/create`" :class="primaryButton">{{ t('identity::admin.staff_index.invite_staff') }}</Link>
     </PageHeader>
 

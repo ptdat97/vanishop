@@ -62,7 +62,6 @@ final class RuleController
             'urls' => [
                 'create' => route('admin.plugins.vani-workflow.create'),
                 'templates' => route('admin.plugins.vani-workflow.templates'),
-                'runs' => route('admin.plugins.vani-workflow.runs.index'),
             ],
             'can' => ['manage' => Gate::allows('workflow.manage')],
         ]);

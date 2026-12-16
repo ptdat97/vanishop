@@ -13,14 +13,13 @@ import { initialExtensionValues, type ExtensionSection } from '@admin/types';
 import { slugify } from '@admin/slug';
 import { Head, router } from '@inertiajs/vue3';
 import { computed } from 'vue';
-import CatalogTabs from '../../Components/CatalogTabs.vue';
 import SeoFields from '../../Components/Taxonomy/SeoFields.vue';
 import TaxonomyFormLayout from '../../Components/Taxonomy/TaxonomyFormLayout.vue';
-import type { CatalogLabels, NavItem } from '../../types';
+import type { CatalogLabels } from '../../types';
 
 /** Thương hiệu một ngôn ngữ, một slug cho mọi ngôn ngữ (ADR-028); cùng khuôn trang với danh mục và bộ sưu tập. */
 const props = defineProps<{
-    nav: NavItem[];
+    baseUrl: string;
     labels: CatalogLabels;
     brand: null | {
         id: number;
@@ -39,7 +38,7 @@ const props = defineProps<{
     extensionSections: ExtensionSection[];
 }>();
 
-const baseUrl = computed(() => props.nav.find((item) => item.key === 'brands')?.url ?? '');
+const baseUrl = computed(() => props.baseUrl);
 const title = computed(() => (props.brand ? t('catalog::admin.brands.edit') : t('catalog::admin.brands.add')));
 
 const { form, save } = useAdminForm({
@@ -74,7 +73,6 @@ async function destroy(): Promise<void> {
 
 <template>
     <Head :title="title" />
-    <CatalogTabs :nav="nav" active="brands" />
     <TaxonomyFormLayout
         :title="title"
         :back-url="baseUrl"

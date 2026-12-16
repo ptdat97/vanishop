@@ -10,8 +10,7 @@ import { dangerButton, inputClass, primaryButton, secondaryButton } from '@admin
 import { translationsFor, useStoreLocales } from '@admin/locales';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { computed } from 'vue';
-import CatalogTabs from '../../Components/CatalogTabs.vue';
-import type { CatalogLabels, NavItem, Translations } from '../../types';
+import type { CatalogLabels, Translations } from '../../types';
 
 interface ValueRow {
     code: string;
@@ -19,7 +18,7 @@ interface ValueRow {
 }
 
 const props = defineProps<{
-    nav: NavItem[];
+    baseUrl: string;
     labels: CatalogLabels;
     attribute: null | {
         id: number;
@@ -36,7 +35,7 @@ const props = defineProps<{
     inputTypes: string[];
 }>();
 
-const baseUrl = computed(() => props.nav.find((item) => item.key === 'attributes')?.url ?? '');
+const baseUrl = computed(() => props.baseUrl);
 const { locales, defaultLocale } = useStoreLocales();
 
 const { form, save } = useAdminForm({
@@ -81,7 +80,6 @@ async function destroy(): Promise<void> {
 
 <template>
     <Head :title="attribute ? t('catalog::admin.taxonomy_attribute_form.edit_attribute') : t('catalog::admin.taxonomy_attribute_form.add_attribute')" />
-    <CatalogTabs :nav="nav" active="attributes" />
     <PageHeader :title="attribute ? t('catalog::admin.taxonomy_attribute_form.edit_attribute') : t('catalog::admin.taxonomy_attribute_form.add_attribute')">
         <Link :href="baseUrl" :class="secondaryButton">{{ t('catalog::admin.taxonomy_attribute_form.back') }}</Link>
         <button v-if="attribute" type="button" :class="dangerButton" @click="destroy">{{ t('catalog::admin.taxonomy_attribute_form.delete') }}</button>

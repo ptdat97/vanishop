@@ -19,7 +19,7 @@ const props = defineProps<{
     statusLabels: Record<string, string>;
     receipts: { data: Receipt[]; current: number; last: number; from: number | null; to: number | null; total: number; per_page: number };
     canManage: boolean;
-    urls: { base: string; create: string; stock: string };
+    urls: { base: string; create: string };
 }>();
 
 const q = ref(props.filters.q);
@@ -42,7 +42,6 @@ function search(page = 1): void {
 <template>
     <Head :title="t('inventory::admin.receipts_index.goods_receipts')" />
     <PageHeader :title="t('inventory::admin.receipts_index.goods_receipts')" :subtitle="t('inventory::admin.receipts_index.total_goods_receipts', { total: receipts.total })">
-        <Link :href="urls.stock" :class="secondaryButton">{{ t('inventory::admin.receipts_index.inventory') }}</Link>
         <Link v-if="canManage" :href="urls.create" :class="primaryButton">{{ t('inventory::admin.receipts_index.create_goods_receipt') }}</Link>
     </PageHeader>
 

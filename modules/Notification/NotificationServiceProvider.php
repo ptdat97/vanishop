@@ -80,7 +80,9 @@ final class NotificationServiceProvider extends ModuleServiceProvider
         $permissions->register('notifications.view', 'notification::texts.notification_service_provider.view_message_templates_send_log', [PermissionRegistry::PRESET_ORDER_OPS, PermissionRegistry::PRESET_MARKETING]);
         $permissions->register('notifications.manage', 'notification::texts.notification_service_provider.edit_message_templates', [PermissionRegistry::PRESET_MARKETING]);
 
-        $navigation->add('notifications', 'notification::texts.notification_service_provider.notifications', 'admin.notifications.templates.index', 'notifications.view', 220, group: 'marketing');
+        $navigation->add('notifications', 'notification::texts.notification_service_provider.notifications', 'admin.notifications.templates.index', 'notifications.view', 815, group: 'system');
+        $navigation->tab('notifications', 'templates', 'notification::texts.tabs.notifications_templates', 'admin.notifications.templates.index', 'notifications.view', 10);
+        $navigation->tab('notifications', 'logs', 'notification::texts.tabs.notifications_logs', 'admin.notifications.logs', 'notifications.view', 20);
 
         Event::listen(OrderPlaced::class, [SendOrderNotifications::class, 'orderPlaced']);
         Event::listen(OrderCancelled::class, [SendOrderNotifications::class, 'orderCancelled']);

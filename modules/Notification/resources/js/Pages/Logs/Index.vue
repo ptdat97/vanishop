@@ -8,7 +8,7 @@ import Select from '@admin/Components/Select.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { codeOptions } from '@admin/options';
 import { inputClass, secondaryButton } from '@admin/styles';
-import { Head, Link } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import { computed, reactive } from 'vue';
 
 const props = defineProps<{
@@ -65,7 +65,6 @@ function changePageSize(pageSize: number): void {
 <template>
     <Head :title="t('notification::admin.logs_index.notification_log')" />
     <PageHeader :title="t('notification::admin.logs_index.notification_log')" :subtitle="t('notification::admin.logs_index.total_messages_recipients_masked', { total: pagination.total })">
-        <Link :href="baseUrl.replace(/logs$/, 'templates')" :class="secondaryButton">{{ t('notification::admin.logs_index.message_templates') }}</Link>
     </PageHeader>
 
     <form class="mb-3 flex flex-wrap items-center gap-2" @submit.prevent="search()">

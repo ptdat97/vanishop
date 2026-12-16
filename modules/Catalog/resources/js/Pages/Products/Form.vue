@@ -18,18 +18,18 @@ import { translationsFor, useStoreLocales } from '@admin/locales';
 import { slugify } from '@admin/slug';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { computed, onMounted, reactive, ref } from 'vue';
-import CatalogTabs from '../../Components/CatalogTabs.vue';
 import DefaultVariantEditor from '../../Components/DefaultVariantEditor.vue';
 import ProductLinks from '../../Components/ProductLinks.vue';
 import ProductVideos from '../../Components/ProductVideos.vue';
 import VariantMatrixEditor from '../../Components/VariantMatrixEditor.vue';
-import type { CatalogLabels, LinkGroupRow, NavItem, Translations, VideoRow } from '../../types';
+import type { CatalogLabels, LinkGroupRow, Translations, VideoRow } from '../../types';
 
 type Fields = 'name' | 'slug' | 'description' | 'care_instructions' | 'meta_title' | 'meta_description';
 type AttributeValue = number | number[] | string | boolean | null;
 
 const props = defineProps<{
-    nav: NavItem[];
+    baseUrl: string;
+    linkTypesUrl: string;
     stockUrl?: string | null;
     labels: CatalogLabels;
     defaultWeightGram: number;
@@ -76,9 +76,9 @@ const props = defineProps<{
     };
 }>();
 
-const baseUrl = computed(() => props.nav.find((item) => item.key === 'products')?.url ?? '');
+const baseUrl = computed(() => props.baseUrl);
 const productUrl = computed(() => (props.product ? `${baseUrl.value}/${props.product.id}` : ''));
-const linkTypesUrl = computed(() => props.nav.find((item) => item.key === 'link-types')?.url ?? '');
+const linkTypesUrl = computed(() => props.linkTypesUrl);
 const { locales, defaultLocale } = useStoreLocales();
 const page = usePage();
 const listUrl = computed(() => {
@@ -275,7 +275,6 @@ async function destroy(): Promise<void> {
 <template>
     <div>
         <Head :title="product ? t('catalog::admin.products_form.edit_product') : t('catalog::admin.products_form.add_product')" />
-        <CatalogTabs :nav="nav" active="products" />
         <PageHeader :title="product ? t('catalog::admin.products_form.edit_product_code', { product_code: product.product_code }) : t('catalog::admin.products_form.add_product')">
             <Link :href="listUrl" :class="secondaryButton">{{ t('catalog::admin.products_form.back') }}</Link>
             <Link v-if="stockUrl" :href="stockUrl" :class="secondaryButton" data-stock-link>{{ t('catalog::admin.products_form.inventory') }}</Link>

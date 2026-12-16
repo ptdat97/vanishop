@@ -15,7 +15,6 @@ type Overview = {
 };
 
 const props = defineProps<{
-    historyUrl: string;
     overview: Overview;
     baseUrl: string;
     labels: { price_list_type: Record<string, string>; price_list_state: Record<string, string> };
@@ -50,7 +49,6 @@ const columns = [
     <Head :title="t('pricing::admin.price_lists_index.price_lists')" />
     <p class="mb-2 text-sm text-slate-500">{{ t('pricing::admin.price_lists_index.selling_price') }}</p>
     <PageHeader :title="t('pricing::admin.price_lists_index.price_lists')" :subtitle="t('pricing::admin.price_lists_index.click_price_list_view_edit')">
-        <Link :href="historyUrl" :class="secondaryButton" data-history>{{ t('pricing::admin.price_lists_index.price_history') }}</Link>
         <Link v-if="canManage" :href="`${baseUrl}/create`" :class="primaryButton">{{ t('pricing::admin.price_lists_index.add_price_list') }}</Link>
     </PageHeader>
     <section class="mb-6 grid gap-3 md:grid-cols-3" data-price-overview>

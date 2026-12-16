@@ -25,7 +25,7 @@ interface Row {
 /** Admin → Marketing → Tự động hoá (vani.workflow): danh sách luật "Khi · Nếu · Thì". */
 const props = defineProps<{
     rules: Row[];
-    urls: { create: string; templates: string; runs: string };
+    urls: { create: string; templates: string };
     can: { manage: boolean };
 }>();
 
@@ -52,7 +52,6 @@ function createTemplates(): void {
     <div>
         <Head :title="t('vani-workflow::admin.index.title')" />
         <PageHeader :title="t('vani-workflow::admin.index.title')" :subtitle="t('vani-workflow::admin.index.subtitle')">
-            <Link :href="urls.runs" :class="secondaryButton">{{ t('vani-workflow::admin.index.runs') }}</Link>
             <button v-if="can.manage" type="button" :class="secondaryButton" :disabled="creatingTemplates" data-workflow-templates @click="createTemplates">{{ t('vani-workflow::admin.index.from_templates') }}</button>
             <Link v-if="can.manage" :href="urls.create" :class="primaryButton">{{ t('vani-workflow::admin.index.add') }}</Link>
         </PageHeader>

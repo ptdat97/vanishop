@@ -42,4 +42,8 @@ return [
         'retention_months_help' => 'Email/SMS/ZNS delivery logs older than this are deleted nightly.',
         'view_message_templates_send_log' => 'View message templates and the send log',
     ],
+    'tabs' => [
+        'notifications_templates' => 'Message templates',
+        'notifications_logs' => 'Send log',
+    ],
 ];

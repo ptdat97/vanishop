@@ -10,8 +10,7 @@ import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import { translationsFor, useStoreLocales } from '@admin/locales';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { computed, nextTick, ref } from 'vue';
-import CatalogTabs from '../../Components/CatalogTabs.vue';
-import type { NavItem, Translations } from '../../types';
+import type { Translations } from '../../types';
 
 /**
  * Tuỳ chọn biến thể (ADR-045): loại tuỳ chọn dùng chung (Màu, Size, Chất liệu…) — kiểu hiển thị, lọc được ở danh mục — và
@@ -38,8 +37,8 @@ interface TypeRow {
     values: ValueRow[];
 }
 
-const props = defineProps<{ nav: NavItem[]; types: TypeRow[]; displayTypes: string[]; displayLabels: Record<string, string>; families: string[]; canManage: boolean }>();
-const baseUrl = computed(() => props.nav.find((item) => item.key === 'option-types')?.url ?? '');
+const props = defineProps<{ baseUrl: string; types: TypeRow[]; displayTypes: string[]; displayLabels: Record<string, string>; families: string[]; canManage: boolean }>();
+const baseUrl = computed(() => props.baseUrl);
 const { locales, defaultLocale } = useStoreLocales();
 const displayOptions = computed(() => props.displayTypes.map((value) => ({ value, label: props.displayLabels[value] ?? value })));
 
@@ -143,7 +142,6 @@ const valueColumns = [
 
 <template>
     <Head :title="t('catalog::admin.taxonomy_option_types.variant_options')" />
-    <CatalogTabs :nav="nav" active="option-types" />
     <PageHeader :title="t('catalog::admin.taxonomy_option_types.variant_options')" :subtitle="t('catalog::admin.taxonomy_option_types.shared_option_types_colour_size')">
         <button v-if="canManage" type="button" :class="primaryButton" @click="startNewType">{{ t('catalog::admin.taxonomy_option_types.add_option_type') }}</button>
     </PageHeader>
