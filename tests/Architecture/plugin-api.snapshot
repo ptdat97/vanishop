@@ -313,12 +313,13 @@ class Modules\Extension\Contracts\Data\FieldDefinition
   1 => 'text',
   2 => 'rich_text',
   3 => 'int',
-  4 => 'bool',
-  5 => 'select',
-  6 => 'date',
-  7 => 'media',
-  8 => 'video',
-  9 => 'repeater',
+  4 => 'money',
+  5 => 'bool',
+  6 => 'select',
+  7 => 'date',
+  8 => 'media',
+  9 => 'video',
+  10 => 'repeater',
 )
   __construct(string $key, string $label, string $type = 'string', bool $required = false, array $options = array (
 ), ?string $help = NULL, int $max = 255, array $fields = array (
@@ -327,6 +328,7 @@ class Modules\Extension\Contracts\Data\FieldDefinition
   static text(string $key, string $label, bool $required = false, ?string $help = NULL, int $max = 5000): self
   static richText(string $key, string $label, bool $required = false, ?string $help = NULL, int $max = 5000, bool $legacyMarkdown = false): self
   static int(string $key, string $label, bool $required = false, ?string $help = NULL, ?int $min = NULL, ?int $max = NULL): self
+  static money(string $key, string $label, bool $required = false, ?string $help = NULL, ?int $max = NULL): self
   static bool(string $key, string $label, ?string $help = NULL): self
   static select(string $key, string $label, array $options, bool $required = false, ?string $help = NULL): self
   static date(string $key, string $label, bool $required = false, ?string $help = NULL): self
@@ -1174,9 +1176,10 @@ class Modules\Shared\Contracts\Data\SettingDefinition
   2 => 'text',
   3 => 'rich_text',
   4 => 'int',
-  5 => 'bool',
-  6 => 'select',
-  7 => 'media',
+  5 => 'money',
+  6 => 'bool',
+  7 => 'select',
+  8 => 'media',
 )
   __construct(string $namespace, string $key, string $label, string $type = 'string', mixed $default = NULL, array $options = array (
 ), ?string $help = NULL, ?string $optionsFromTag = NULL, array $rules = array (

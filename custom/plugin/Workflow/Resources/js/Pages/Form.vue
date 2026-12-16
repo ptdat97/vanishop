@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MoneyInput from '@admin/Components/MoneyInput.vue';
 import AdminPanel from '@admin/Components/AdminPanel.vue';
 import FormField from '@admin/Components/FormField.vue';
 import MultiSelect from '@admin/Components/MultiSelect.vue';
@@ -13,8 +14,7 @@ import { useAdminForm } from '@admin/forms';
 import { getJson, HttpError, postJson } from '@admin/http';
 import { t } from '@admin/i18n';
 import { inputClass, secondaryButton } from '@admin/styles';
-import type { SharedProps } from '@admin/types';
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
 type Option<T = string | number> = { value: T; label: string };
@@ -54,7 +54,6 @@ const props = defineProps<{
     can: { manage: boolean };
 }>();
 
-const symbol = usePage<SharedProps>().props.app.money.symbol;
 const { form, save } = useAdminForm({
     name: props.rule?.name ?? '',
     trigger: props.rule?.trigger ?? 'order_placed',
@@ -202,7 +201,7 @@ async function dryRun(): Promise<void> {
                             <button v-if="can.manage" type="button" class="text-xs text-red-600 hover:underline" @click="form.conditions.splice(index, 1)">{{ t('vani-workflow::admin.form.remove') }}</button>
                         </div>
                         <template v-if="conditionInfo(condition.type)?.input === 'money'">
-                            <div class="flex items-center gap-2"><input v-model.number="condition.value" type="number" min="0" step="1000" :class="inputClass" /><span class="text-sm text-slate-500">{{ symbol }}</span></div>
+                            <MoneyInput v-model="condition.value as number | null" />
                         </template>
                         <input v-else-if="conditionInfo(condition.type)?.input === 'number'" v-model.number="condition.value" type="number" min="1" :class="inputClass" />
                         <MultiSelect v-else-if="listOptions[condition.type]" v-model="condition.value as string[]" :options="listOptions[condition.type]" />

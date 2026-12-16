@@ -214,13 +214,13 @@ function submit(): void {
 
             <div class="grid gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-2">
                 <h2 class="font-medium sm:col-span-2">{{ t('checkout::admin.admin_orders_create.recipient') }}</h2>
-                <FormField :label="t('checkout::admin.admin_orders_create.full_name')" :error="form.errors.full_name"><input v-model="form.full_name" :class="inputClass" maxlength="120" required /></FormField>
-                <FormField :label="t('checkout::admin.admin_orders_create.phone_number')" :error="form.errors.phone"><input v-model="form.phone" :class="inputClass" type="tel" maxlength="20" required /></FormField>
+                <FormField :label="t('checkout::admin.admin_orders_create.full_name')" :error="form.errors.full_name" required><input v-model="form.full_name" :class="inputClass" maxlength="120" required /></FormField>
+                <FormField :label="t('checkout::admin.admin_orders_create.phone_number')" :error="form.errors.phone" required><input v-model="form.phone" :class="inputClass" type="tel" maxlength="20" required /></FormField>
                 <FormField :label="t('checkout::admin.admin_orders_create.email_optional')" :error="form.errors.email"><input v-model="form.email" :class="inputClass" type="email" maxlength="190" /></FormField>
                 <div class="hidden sm:block" />
-                <FormField :label="t('checkout::admin.admin_orders_create.province_city')" :error="form.errors.province_code"><Combobox v-model="form.province_code" :options="provinces" :placeholder="t('checkout::admin.admin_orders_create.choose_province_city')" :aria-label="t('checkout::admin.admin_orders_create.province_city')" /></FormField>
-                <FormField :label="t('checkout::admin.admin_orders_create.ward')" :error="form.errors.ward_code"><Combobox v-model="form.ward_code" :options="wards" :disabled="!wards.length" :placeholder="t('checkout::admin.admin_orders_create.choose_ward')" :aria-label="t('checkout::admin.admin_orders_create.ward')" /></FormField>
-                <FormField :label="t('checkout::admin.admin_orders_create.house_number_street')" :error="form.errors.street_line" class="sm:col-span-2"><input v-model="form.street_line" :class="inputClass" maxlength="255" required @change="recalc" /></FormField>
+                <FormField :label="t('checkout::admin.admin_orders_create.province_city')" :error="form.errors.province_code" required><Combobox v-model="form.province_code" :options="provinces" :placeholder="t('checkout::admin.admin_orders_create.choose_province_city')" :aria-label="t('checkout::admin.admin_orders_create.province_city')" /></FormField>
+                <FormField :label="t('checkout::admin.admin_orders_create.ward')" :error="form.errors.ward_code" required><Combobox v-model="form.ward_code" :options="wards" :disabled="!wards.length" :placeholder="t('checkout::admin.admin_orders_create.choose_ward')" :aria-label="t('checkout::admin.admin_orders_create.ward')" /></FormField>
+                <FormField :label="t('checkout::admin.admin_orders_create.house_number_street')" :error="form.errors.street_line" class="sm:col-span-2" required><input v-model="form.street_line" :class="inputClass" maxlength="255" required @change="recalc" /></FormField>
                 <FormField :label="t('checkout::admin.admin_orders_create.order_note')" :error="form.errors.note" class="sm:col-span-2"><textarea v-model="form.note" :class="inputClass" rows="2" maxlength="1000"></textarea></FormField>
             </div>
         </section>

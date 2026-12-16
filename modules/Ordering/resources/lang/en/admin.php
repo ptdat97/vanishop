@@ -22,8 +22,7 @@ return [
         'new_status' => 'New status',
         'reason' => 'Reason',
         'choose_reason' => 'Choose a reason',
-        'note' => 'Note (optional)',
-        'note_required' => 'Note (required)',
+        'note' => 'Note',
         'bulk_override_note' => 'A note is required if any order changes out of sequence.',
     ],
     'orders_index' => [

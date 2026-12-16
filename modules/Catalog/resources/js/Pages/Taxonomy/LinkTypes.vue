@@ -89,8 +89,8 @@ async function destroy(type: LinkTypeRow): Promise<void> {
             <FormField v-for="option in locales" :key="option.code" :label="t('catalog::admin.taxonomy_link_types.display_name_label', { label: option.label })" :error="errors[`translations.${option.code}.name`]">
                 <input v-model="form.translations[option.code].name" :class="inputClass" />
             </FormField>
-            <FormField :label="t('catalog::admin.taxonomy_link_types.code')" :hint="t('catalog::admin.taxonomy_link_types.lowercase_letters_digits_hyphens_similar')" :error="errors.code"><input v-model="form.code" :class="inputClass" /></FormField>
-            <FormField :label="t('catalog::admin.taxonomy_link_types.order_product_page')" :error="errors.position"><input v-model.number="form.position" :class="inputClass" type="number" min="0" /></FormField>
+            <FormField :label="t('catalog::admin.taxonomy_link_types.code')" :hint="t('catalog::admin.taxonomy_link_types.lowercase_letters_digits_hyphens_similar')" :error="errors.code" required><input v-model="form.code" :class="inputClass" /></FormField>
+            <FormField :label="t('catalog::admin.taxonomy_link_types.order_product_page')" :error="errors.position" required><input v-model.number="form.position" :class="inputClass" type="number" min="0" /></FormField>
             <label class="flex items-center gap-2 text-sm"><input v-model="form.is_active" type="checkbox" /> {{ t('catalog::admin.taxonomy_link_types.shown_storefront') }}</label>
             <div class="flex gap-2">
                 <button type="submit" :class="primaryButton" :disabled="form.processing">{{ t('catalog::admin.taxonomy_link_types.save') }}</button>

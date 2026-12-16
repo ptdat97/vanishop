@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MoneyInput from '@admin/Components/MoneyInput.vue';
 import { t } from '@admin/i18n';
 import { useAdminForm } from '@admin/forms';
 import DataTable from '@admin/Components/DataTable.vue';
@@ -200,7 +201,7 @@ function toggleVoucher(voucher: { id: number; status: string }): void {
     <p v-if="promotion?.managed" class="mb-4 max-w-3xl rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-800" data-managed-promotion>{{ t('promotion::admin.promotions_form.managed_note', { owner: promotion.managed.owner }) }}</p>
     <form id="promotion-form" class="grid max-w-3xl gap-4 rounded-lg border border-slate-200 bg-white p-5 sm:grid-cols-2" @submit.prevent="submit">
         <fieldset :disabled="!!promotion?.managed" class="contents">
-        <FormField :label="t('promotion::admin.promotions_form.name')" :error="form.errors.name"><input v-model="form.name" :class="inputClass" /></FormField>
+        <FormField :label="t('promotion::admin.promotions_form.name')" :error="form.errors.name" required><input v-model="form.name" :class="inputClass" /></FormField>
         <FormField :label="t('promotion::admin.promotions_form.status')" :error="form.errors.status">
             <Select v-model="form.status" :options="labelOptions(labels.promotion_status)" />
         </FormField>
@@ -211,10 +212,10 @@ function toggleVoucher(voucher: { id: number; status: string }): void {
             <input v-model.number="percent" :class="inputClass" type="number" step="0.01" min="0.01" max="100" />
         </FormField>
         <FormField v-if="percentageAction" :label="t('promotion::admin.promotions_form.max_discount_symbol', { symbol })" :hint="t('promotion::admin.promotions_form.leave_empty_unlimited')">
-            <input v-model.number="maxAmount" :class="inputClass" type="number" min="1" />
+            <MoneyInput v-model="maxAmount" />
         </FormField>
         <FormField v-else-if="amountAction" :label="form.action_type === 'amount_off_product' ? t('promotion::admin.promotions_form.unit_discount_amount', { symbol }) : t('promotion::admin.promotions_form.discount_amount_symbol', { symbol })" :error="form.errors.action_config">
-            <input v-model.number="amount" :class="inputClass" type="number" min="1" />
+            <MoneyInput v-model="amount" />
         </FormField>
         <FormField v-else :label="t('promotion::admin.promotions_form.action_config')" :error="actionError ?? form.errors.action_config">
             <textarea v-model="actionConfig[form.action_type]" :class="[inputClass, 'font-mono text-xs']" :placeholder="actionExample" rows="5" />
@@ -222,7 +223,7 @@ function toggleVoucher(voucher: { id: number; status: string }): void {
         <FormField :label="t('promotion::admin.promotions_form.valid_from')" :error="form.errors.starts_at"><DateInput v-model="form.starts_at" with-time /></FormField>
         <FormField :label="t('promotion::admin.promotions_form.valid_until')" :error="form.errors.ends_at"><DateInput v-model="form.ends_at" with-time /></FormField>
         <div class="sm:col-span-2"><WeeklyScheduleInput v-model="form.recurrence" :error="form.errors.recurrence" /></div>
-        <FormField :label="t('promotion::admin.promotions_form.priority')" :hint="t('promotion::admin.promotions_form.higher_evaluated_first')" :error="form.errors.priority">
+        <FormField :label="t('promotion::admin.promotions_form.priority')" :hint="t('promotion::admin.promotions_form.higher_evaluated_first')" :error="form.errors.priority" required>
             <input v-model.number="form.priority" :class="inputClass" type="number" />
         </FormField>
         <FormField :label="t('promotion::admin.promotions_form.combination')" :error="form.errors.stacking">
@@ -235,7 +236,7 @@ function toggleVoucher(voucher: { id: number; status: string }): void {
             <input v-model.number="form.usage_limit_per_customer" :class="inputClass" type="number" min="1" />
         </FormField>
         <FormField :label="t('promotion::admin.promotions_form.budget_symbol', { symbol })" :hint="t('promotion::admin.promotions_form.maximum_total_discount_leave_empty')" :error="form.errors.budget_amount">
-            <input v-model.number="form.budget_amount" :class="inputClass" type="number" min="1" />
+            <MoneyInput v-model="form.budget_amount" />
         </FormField>
         <label class="flex items-center gap-2 text-sm sm:col-span-2"><input v-model="form.requires_voucher" type="checkbox" /> {{ t('promotion::admin.promotions_form.requires_voucher_code_unchecked_applied') }}</label>
         <div class="sm:col-span-2">

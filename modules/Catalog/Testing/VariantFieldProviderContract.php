@@ -45,7 +45,7 @@ final class VariantFieldProviderContract
                 $sample = [];
                 foreach ($instance->fields() as $index => $field) {
                     $sample[$field->key] = match ($field->type) {
-                        'int' => 1000 * ($index + 1), // tăng dần: trường so sánh (vd. giá gốc > giá bán) vẫn hợp lệ
+                        'int', 'money' => 1000 * ($index + 1), // tăng dần: trường so sánh (vd. giá gốc > giá bán) vẫn hợp lệ
                         'bool' => true,
                         'select' => (string) array_key_first($field->options),
                         default => 'mẫu',

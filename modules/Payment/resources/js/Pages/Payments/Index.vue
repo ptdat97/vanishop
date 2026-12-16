@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MoneyInput from '@admin/Components/MoneyInput.vue';
 import { t } from '@admin/i18n';
 import { useListQuery, type ListSortState } from '@admin/list';
 import DataTable from '@admin/Components/DataTable.vue';
@@ -269,7 +270,7 @@ async function completeRefund(id: number): Promise<void> {
                 <p v-if="refunding.order" class="text-sm text-slate-600">{{ t('payment::admin.payments_index.order') }} <strong>{{ refunding.order }}</strong></p>
                 <label class="grid gap-1 text-sm">
                     <span class="font-medium">{{ t('payment::admin.payments_index.refund_amount') }}</span>
-                    <input v-model.number="refundForm.amount" :class="inputClass" type="number" min="1" :max="refunding.max" required />
+                    <MoneyInput v-model="refundForm.amount" :max="refunding.max" />
                 </label>
                 <label class="grid gap-1 text-sm">
                     <span class="font-medium">{{ t('payment::admin.payments_index.reason') }}</span>

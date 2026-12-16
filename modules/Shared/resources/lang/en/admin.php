@@ -61,6 +61,7 @@ return [
         'remove' => 'Remove',
     ],
     'forms' => [
+        'required' => 'required',
         'save' => 'Save',
         'saving' => 'Saving…',
         'delete' => 'Delete',

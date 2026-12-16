@@ -14,7 +14,7 @@ return [
         'edit_category' => 'Edit category',
         'leave_empty_generated_from_name' => 'Leave empty: generated from the name',
         'name' => 'Name',
-        'name_2' => 'Name *',
+        'name_2' => 'Name',
         'news_categories' => 'News categories',
         'no_categories_yet' => 'No categories yet.',
         'order' => 'Order',

@@ -301,7 +301,7 @@ async function destroy(): Promise<void> {
                             {{ option.label }}
                         </button>
                     </div>
-                    <FormField :label="locale === defaultLocale ? t('catalog::admin.products_form.product_name_required') : t('catalog::admin.products_form.product_name')" :error="errors[`translations.${locale}.name`]">
+                    <FormField :label="t('catalog::admin.products_form.product_name')" :error="errors[`translations.${locale}.name`]" :required="locale === defaultLocale">
                         <input v-model="form.translations[locale].name" :class="inputClass" />
                     </FormField>
                     <FormField v-if="locale !== defaultLocale" :label="t('catalog::admin.products_form.slug_language')" :hint="t('catalog::admin.products_form.empty_use_base_slug_changing')" :error="errors[`translations.${locale}.slug`]">

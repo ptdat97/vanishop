@@ -42,7 +42,7 @@ function useDefault(): void {
             {{ t('identity::admin.admin_path.current') }}
             <code class="rounded bg-slate-100 px-1.5 py-0.5">{{ baseUrl }}{{ path }}</code>
         </p>
-        <FormField :label="t('identity::admin.admin_path.new_path')" for="admin-path" :hint="t('identity::admin.admin_path.hint')" :error="form.errors.path">
+        <FormField :label="t('identity::admin.admin_path.new_path')" for="admin-path" :hint="t('identity::admin.admin_path.hint')" :error="form.errors.path" required>
             <div class="flex items-center gap-2">
                 <span class="shrink-0 text-sm text-slate-500">{{ baseUrl }}</span>
                 <input id="admin-path" v-model="form.path" :class="inputClass" class="font-mono" autocomplete="off" spellcheck="false" />

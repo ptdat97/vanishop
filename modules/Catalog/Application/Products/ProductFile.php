@@ -564,7 +564,7 @@ final class ProductFile
     private function fieldValue(FieldDefinition $field, string $raw): string|int|bool|null
     {
         return match ($field->type) {
-            'int' => ctype_digit($digits = (string) preg_replace('/[.,\s]|đ|₫|vnd/iu', '', $raw)) ? (int) $digits : null,
+            'int', 'money' => ctype_digit($digits = (string) preg_replace('/[.,\s]|đ|₫|vnd/iu', '', $raw)) ? (int) $digits : null,
             'bool' => match (Str::lower(Str::ascii($raw))) {
                 '1', 'co', 'yes', 'true', 'x' => true,
                 '0', 'khong', 'no', 'false' => false,

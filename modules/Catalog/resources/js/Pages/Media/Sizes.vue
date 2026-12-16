@@ -119,7 +119,7 @@ async function flush(): Promise<void> {
                 <FormField for="product-image-ratio" :label="t('catalog::admin.media_sizes.product_image_ratio')" :hint="t('catalog::admin.media_sizes.product_gallery_images_cropped_centred')" :error="errors.product_ratio">
                     <Select id="product-image-ratio" v-model="form.product_ratio" :options="ratios" :disabled="!canManage" />
                 </FormField>
-                <FormField for="image-quality" :label="t('catalog::admin.media_sizes.quality_30_100')" :hint="t('catalog::admin.media_sizes.text_80_balances_file_size_sharpness')" :error="errors.quality">
+                <FormField for="image-quality" :label="t('catalog::admin.media_sizes.quality_30_100')" :hint="t('catalog::admin.media_sizes.text_80_balances_file_size_sharpness')" :error="errors.quality" required>
                     <input id="image-quality" v-model.number="form.quality" type="number" min="30" max="100" :class="inputClass" :disabled="!canManage" />
                 </FormField>
                 <FormField for="image-widths" :label="t('catalog::admin.media_sizes.widths_px_most_widths', { widths: limits.widths })" :hint="t('catalog::admin.media_sizes.separated_commas_browsers_pick_version')" :error="widthError('widths')" class="md:col-span-2">
@@ -153,13 +153,13 @@ async function flush(): Promise<void> {
                 </div>
                 <p v-if="errors.custom_sizes" class="text-sm text-red-600">{{ errors.custom_sizes }}</p>
                 <div v-for="(size, index) in customSizes" :key="size.id" class="grid items-start gap-3 border-t border-slate-200 pt-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <FormField :for="`custom-size-${size.id}-label`" :label="t('catalog::admin.media_sizes.custom_label')" :error="errors[`custom_sizes.${index}.label`]">
+                    <FormField :for="`custom-size-${size.id}-label`" :label="t('catalog::admin.media_sizes.custom_label')" :error="errors[`custom_sizes.${index}.label`]" required>
                         <input :id="`custom-size-${size.id}-label`" v-model="size.label" :class="inputClass" maxlength="100" required :disabled="!canManage" />
                     </FormField>
-                    <FormField :for="`custom-size-${size.id}-code`" :label="t('catalog::admin.media_sizes.custom_code')" :error="errors[`custom_sizes.${index}.code`]">
+                    <FormField :for="`custom-size-${size.id}-code`" :label="t('catalog::admin.media_sizes.custom_code')" :error="errors[`custom_sizes.${index}.code`]" required>
                         <input :id="`custom-size-${size.id}-code`" v-model="size.code" :class="inputClass" placeholder="banner-mobile" maxlength="48" required :disabled="!canManage" />
                     </FormField>
-                    <FormField :for="`custom-size-${size.id}-width`" :label="t('catalog::admin.media_sizes.custom_width')" :error="errors[`custom_sizes.${index}.width`]">
+                    <FormField :for="`custom-size-${size.id}-width`" :label="t('catalog::admin.media_sizes.custom_width')" :error="errors[`custom_sizes.${index}.width`]" required>
                         <input :id="`custom-size-${size.id}-width`" v-model.number="size.width" :class="inputClass" type="number" :min="limits.min" :max="limits.max" required :disabled="!canManage" />
                     </FormField>
                     <FormField :for="`custom-size-${size.id}-height`" :label="t('catalog::admin.media_sizes.custom_height')" :error="errors[`custom_sizes.${index}.height`]">

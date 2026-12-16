@@ -9,7 +9,7 @@ return [
         'add_banner' => 'Add banner',
         'button_link' => 'Button link',
         'button_text' => 'Button text',
-        'subject' => 'Subject *',
+        'subject' => 'Subject',
         'subject_type' => 'Type',
         'subject_category' => 'Category',
         'subject_brand' => 'Brand',

@@ -14,7 +14,7 @@ return [
         'edit_category' => 'Sửa chuyên mục',
         'leave_empty_generated_from_name' => 'Để trống: tạo từ tên',
         'name' => 'Tên',
-        'name_2' => 'Tên *',
+        'name_2' => 'Tên',
         'news_categories' => 'Chuyên mục tin tức',
         'no_categories_yet' => 'Chưa có chuyên mục.',
         'order' => 'Thứ tự',

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MoneyInput from '@admin/Components/MoneyInput.vue';
 import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
 import MoneyText from '@admin/Components/MoneyText.vue';
@@ -162,10 +163,10 @@ function resolve(): void {
 
     <form v-if="can.resolve && !isExchange" class="mb-6 grid max-w-md gap-3 rounded-lg border border-slate-200 bg-white p-5" @submit.prevent="resolve">
         <p class="font-medium">{{ t('returns::admin.returns_show.complete_refund') }}</p>
-        <input v-model.number="resolveForm.amount" :class="inputClass" type="number" min="0" :max="props.return.refundAmount" :aria-label="t('returns::admin.returns_show.refund')" />
+        <MoneyInput v-model="resolveForm.amount" :max="props.return.refundAmount" :aria-label="t('returns::admin.returns_show.refund')" />
         <fieldset class="grid gap-2 rounded border border-slate-200 p-3 text-sm" data-return-shipping>
             <legend class="px-1 font-medium">{{ t('returns::admin.returns_show.return_shipping_fee_2') }}</legend>
-            <input v-model.number="resolveForm.return_shipping_fee" :class="inputClass" type="number" min="0" placeholder="0" :aria-label="t('returns::admin.returns_show.return_shipping_fee_2')" />
+            <MoneyInput v-model="resolveForm.return_shipping_fee" :aria-label="t('returns::admin.returns_show.return_shipping_fee_2')" />
             <label class="flex items-center gap-2"><input v-model="resolveForm.return_shipping_payer" type="radio" value="store" /> {{ t('returns::admin.returns_show.paid_store_not_deducted_from') }}</label>
             <label class="flex items-center gap-2"><input v-model="resolveForm.return_shipping_payer" type="radio" value="customer" /> {{ t('returns::admin.returns_show.paid_customer_deducted_from_refund') }}</label>
             <p v-if="returnShipping.store_fault" class="text-xs text-amber-700">{{ t('returns::admin.returns_show.return_reason_store_s_fault') }}</p>

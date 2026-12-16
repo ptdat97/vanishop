@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MoneyInput from '@admin/Components/MoneyInput.vue';
 import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
 import FileInput from '@admin/Components/FileInput.vue';
@@ -791,6 +792,9 @@ const enabledCount = computed(() => rows.value.length);
                             />
                             <div v-else-if="field.type === 'select'" class="min-w-40">
                                 <Select :model-value="fieldValue(row.draft, column, field) as string | null" :options="labelOptions(field.options)" :disabled="!column.editable" :aria-label="field.label" @change="setField(row.draft, column, field, $event)" />
+                            </div>
+                            <div v-else-if="field.type === 'money'" class="min-w-36">
+                                <MoneyInput :model-value="fieldValue(row.draft, column, field) as number | null" :disabled="!column.editable" :aria-label="field.label" :title="field.help ?? undefined" @update:model-value="setField(row.draft, column, field, $event ?? '')" />
                             </div>
                             <input
                                 v-else

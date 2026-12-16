@@ -84,7 +84,7 @@ async function destroy(category: Category): Promise<void> {
 
         <form v-if="can.manage" class="space-y-3 rounded-lg border border-slate-200 bg-white p-5" @submit.prevent="submit">
             <h2 class="text-sm font-medium">{{ editing ? t('vani-cms::admin.categories_index.edit_category') : t('vani-cms::admin.categories_index.add_category') }}</h2>
-            <FormField :label="t('vani-cms::admin.categories_index.name_2')" :error="errors.name"><input v-model="form.name" :class="inputClass" maxlength="120" /></FormField>
+            <FormField :label="t('vani-cms::admin.categories_index.name_2')" :error="errors.name" required><input v-model="form.name" :class="inputClass" maxlength="120" /></FormField>
             <FormField :label="t('vani-cms::admin.categories_index.path_tin_tuc')" :error="errors.slug"><input v-model="form.slug" :class="inputClass" maxlength="120" :placeholder="t('vani-cms::admin.categories_index.leave_empty_generated_from_name')" /></FormField>
             <FormField :label="t('vani-cms::admin.categories_index.description')" :error="errors.description"><RichTextField v-model="form.description" :label="t('vani-cms::admin.categories_index.description')" :rows="2" /></FormField>
             <FormField :label="t('vani-cms::admin.categories_index.seo_title')" :error="errors.meta_title"><input v-model="form.meta_title" :class="inputClass" maxlength="200" /></FormField>

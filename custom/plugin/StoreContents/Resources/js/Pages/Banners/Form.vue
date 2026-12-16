@@ -108,7 +108,7 @@ async function destroy(): Promise<void> {
                 <FormField :label="t('vani-store-contents::admin.banners_form.subject_type')">
                     <Select v-model="form.subject_type" :options="subjectTypes" :disabled="!can.manage" />
                 </FormField>
-                <FormField :label="t('vani-store-contents::admin.banners_form.subject')" :error="errors.subject_id">
+                <FormField :label="t('vani-store-contents::admin.banners_form.subject')" :error="errors.subject_id" required>
                     <Combobox v-model="subjectId" :search="searchSubjects" :selected-label="subjectLabel ?? undefined" :placeholder="t('vani-store-contents::admin.banners_form.choose_subject')" :aria-label="t('vani-store-contents::admin.banners_form.subject')" :disabled="!can.manage" />
                 </FormField>
                 <FormField :label="t('vani-store-contents::admin.banners_form.button_link')" :hint="t('vani-store-contents::admin.banners_form.store_path_https')" :error="errors.button_url">

@@ -181,7 +181,7 @@ function removeCover(): void {
 
     <form id="cms-content-form" class="grid gap-6 lg:grid-cols-[1fr_20rem]" @submit.prevent="submit">
         <div class="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
-            <FormField :label="t('vani-cms::admin.content_form.title')" :error="form.errors.title">
+            <FormField :label="t('vani-cms::admin.content_form.title')" :error="form.errors.title" required>
                 <input v-model="form.title" :class="inputClass" maxlength="200" required :disabled="!can.manage" />
             </FormField>
             <FormField :label="t('vani-cms::admin.content_form.path_prefix', { prefix })" :error="form.errors.slug">

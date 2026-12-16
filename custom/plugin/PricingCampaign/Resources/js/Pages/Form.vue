@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MoneyInput from '@admin/Components/MoneyInput.vue';
 import RichTextField from '@admin/Components/RichTextField.vue';
 import { t } from '@admin/i18n';
 import { useAdminForm } from '@admin/forms';
@@ -154,7 +155,7 @@ const option = (prefix: string, values: string[]) => values.map((value) => ({ va
                     <FormField :label="t('vani-pricing-campaign::admin.form.template')" :hint="t('vani-pricing-campaign::admin.form.template_hint')">
                         <Select :model-value="form.template" :options="option('template', options.templates)" @update:model-value="applyTemplate" />
                     </FormField>
-                    <FormField :label="t('vani-pricing-campaign::admin.form.name') + ' *'" :error="errors.name" :hint="t('vani-pricing-campaign::admin.form.name_hint')">
+                    <FormField :label="t('vani-pricing-campaign::admin.form.name')" :error="errors.name" :hint="t('vani-pricing-campaign::admin.form.name_hint')" required>
                         <input v-model="form.name" :class="inputClass" maxlength="120" />
                     </FormField>
                     <FormField :label="t('vani-pricing-campaign::admin.form.label')" :error="errors.label" :hint="t('vani-pricing-campaign::admin.form.label_hint')">
@@ -184,13 +185,13 @@ const option = (prefix: string, values: string[]) => values.map((value) => ({ va
 
                 <section class="grid gap-4 rounded-lg border border-slate-200 bg-white p-5 sm:grid-cols-2">
                     <h2 class="font-medium sm:col-span-2">{{ t('vani-pricing-campaign::admin.form.schedule') }}</h2>
-                    <FormField :label="t('vani-pricing-campaign::admin.form.starts_at') + ' *'" :error="errors.starts_at"><DateInput v-model="form.starts_at" with-time :disabled="!can.manage" /></FormField>
-                    <FormField :label="t('vani-pricing-campaign::admin.form.ends_at') + ' *'" :error="errors.ends_at"><DateInput v-model="form.ends_at" with-time :disabled="!can.manage" /></FormField>
+                    <FormField :label="t('vani-pricing-campaign::admin.form.starts_at')" :error="errors.starts_at" required><DateInput v-model="form.starts_at" with-time :disabled="!can.manage" /></FormField>
+                    <FormField :label="t('vani-pricing-campaign::admin.form.ends_at')" :error="errors.ends_at" required><DateInput v-model="form.ends_at" with-time :disabled="!can.manage" /></FormField>
                     <div class="sm:col-span-2"><WeeklyScheduleInput v-model="form.recurrence" :disabled="!can.manage" :error="errors.recurrence" /></div>
                     <FormField :label="t('vani-pricing-campaign::admin.form.status')" :hint="t('vani-pricing-campaign::admin.form.status_hint')">
                         <Select v-model="form.status" :options="option('status', options.statuses)" />
                     </FormField>
-                    <FormField :label="t('vani-pricing-campaign::admin.form.priority')" :error="errors.priority" :hint="t('vani-pricing-campaign::admin.form.priority_hint')">
+                    <FormField :label="t('vani-pricing-campaign::admin.form.priority')" :error="errors.priority" :hint="t('vani-pricing-campaign::admin.form.priority_hint')" required>
                         <input v-model.number="form.priority" type="number" min="1" max="1000" :class="inputClass" />
                     </FormField>
                     <FormField v-if="groups.length" :label="t('vani-pricing-campaign::admin.form.customer_group')" :hint="t('vani-pricing-campaign::admin.form.customer_group_hint')" :error="errors.customer_group_id">
@@ -213,7 +214,8 @@ const option = (prefix: string, values: string[]) => values.map((value) => ({ va
                     <div v-if="can.manage" class="mb-3 flex flex-wrap items-end gap-2 rounded bg-slate-50 p-2 text-sm">
                         <span class="text-slate-500">{{ t('vani-pricing-campaign::admin.form.defaults') }}</span>
                         <div class="w-40"><Select v-model="defaults.strategy" :options="option('strategy', options.strategies)" /></div>
-                        <input v-model.number="defaults.value" type="number" min="1" :class="[inputClass, 'w-28']" :aria-label="t('vani-pricing-campaign::admin.form.value')" />
+                        <input v-if="defaults.strategy === 'percent'" v-model.number="defaults.value" type="number" min="1" max="100" :class="[inputClass, 'w-28']" :aria-label="t('vani-pricing-campaign::admin.form.value')" />
+                        <MoneyInput v-else v-model="defaults.value" :min="1" class="w-36" :aria-label="t('vani-pricing-campaign::admin.form.value')" />
                         <input v-model.number="defaults.quota" type="number" min="1" :class="[inputClass, 'w-24']" :placeholder="t('vani-pricing-campaign::admin.form.quota')" :aria-label="t('vani-pricing-campaign::admin.form.quota')" />
                         <input v-model.number="defaults.per_customer" type="number" min="1" :class="[inputClass, 'w-24']" :placeholder="t('vani-pricing-campaign::admin.form.per_customer')" :aria-label="t('vani-pricing-campaign::admin.form.per_customer')" />
                         <button type="button" :class="secondaryButton" @click="applyDefaults(true)">{{ t('vani-pricing-campaign::admin.form.apply_empty') }}</button>
@@ -223,7 +225,7 @@ const option = (prefix: string, values: string[]) => values.map((value) => ({ va
                         <template #cell-label="{ row }"><span class="block max-w-56 truncate">{{ row.label }}</span></template>
                         <template #cell-list="{ row }"><template v-if="row.list_min !== null"><MoneyText :amount="row.list_min" /><template v-if="row.list_max !== row.list_min"> – <MoneyText :amount="row.list_max ?? 0" /></template></template><span v-else class="text-red-600">—</span></template>
                         <template #cell-strategy="{ row }"><div class="w-36"><Select v-model="row.strategy" :options="option('strategy', options.strategies)" :aria-label="t('vani-pricing-campaign::admin.form.strategy')" /></div></template>
-                        <template #cell-value="{ row }"><input v-model.number="row.value" type="number" min="1" :class="[inputClass, 'w-28']" :aria-label="t('vani-pricing-campaign::admin.form.value_for', { name: row.label })" /></template>
+                        <template #cell-value="{ row }"><input v-if="row.strategy === 'percent'" v-model.number="row.value" type="number" min="1" max="100" :class="[inputClass, 'w-28']" :aria-label="t('vani-pricing-campaign::admin.form.value_for', { name: row.label })" /><MoneyInput v-else v-model="row.value" :min="1" class="w-36" :aria-label="t('vani-pricing-campaign::admin.form.value_for', { name: row.label })" /></template>
                         <template #cell-sale="{ row }"><template v-if="salePrice(row, row.list_min) !== null"><MoneyText :amount="salePrice(row, row.list_min) ?? 0" /><template v-if="row.list_max !== row.list_min && salePrice(row, row.list_max) !== null && salePrice(row, row.list_max) !== salePrice(row, row.list_min)"> – <MoneyText :amount="salePrice(row, row.list_max) ?? 0" /></template></template><span v-else class="text-red-600">{{ t('vani-pricing-campaign::admin.form.no_discount') }}</span></template>
                         <template #cell-quota="{ row }"><input v-model.number="row.quota" type="number" min="1" :class="[inputClass, 'w-20']" :aria-label="t('vani-pricing-campaign::admin.form.quota')" /></template>
                         <template #cell-per_customer="{ row }"><input v-model.number="row.per_customer" type="number" min="1" :class="[inputClass, 'w-20']" :aria-label="t('vani-pricing-campaign::admin.form.per_customer')" /></template>

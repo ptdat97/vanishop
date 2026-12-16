@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MoneyInput from '@admin/Components/MoneyInput.vue';
 import AdminButton from '@admin/Components/AdminButton.vue';
 import FormSaveBar from '@admin/Components/FormSaveBar.vue';
 import RichTextField from '@admin/Components/RichTextField.vue';
@@ -19,7 +20,7 @@ type StorefrontKey = { id: string; last_used_at: string | null; revoke_url: stri
 export type SettingField = {
     key: string;
     label: string;
-    type: 'string' | 'secret' | 'text' | 'rich_text' | 'int' | 'bool' | 'select' | 'media';
+    type: 'string' | 'secret' | 'text' | 'rich_text' | 'int' | 'money' | 'bool' | 'select' | 'media';
     help: string | null;
     options: Record<string, string>;
     is_set: boolean;
@@ -134,6 +135,15 @@ async function revoke(key: StorefrontKey): Promise<void> {
                     v-else-if="field.type === 'media'"
                     :model-value="form.values[field.key] ? Number(form.values[field.key]) : null"
                     @update:model-value="(id) => (form.values[field.key] = id ? String(id) : '')"
+                />
+                <MoneyInput
+                    v-else-if="field.type === 'money'"
+                    :id="`${formId}-${field.key}`"
+                    :model-value="form.values[field.key] === '' || form.values[field.key] === null || form.values[field.key] === undefined ? null : Number(form.values[field.key])"
+                    :aria-label="field.label"
+                    :disabled="field.editable === false"
+                    :placeholder="t('extension::admin.settings_form.default')"
+                    @update:model-value="(amount) => (form.values[field.key] = amount === null ? '' : String(amount))"
                 />
                 <input
                     v-else

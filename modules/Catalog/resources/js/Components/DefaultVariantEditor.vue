@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MoneyInput from '@admin/Components/MoneyInput.vue';
 import { t } from '@admin/i18n';
 import AdminButton from '@admin/Components/AdminButton.vue';
 import FormField from '@admin/Components/FormField.vue';
@@ -135,6 +136,7 @@ function removeImage(imageId: number): void {
                     @change="setField(column, field, ($event.target as HTMLInputElement).checked)"
                 />
                 <Select v-else-if="field.type === 'select'" :id="id" :model-value="fieldValue(column, field) as string | null" :options="labelOptions(field.options)" :disabled="!column.editable" :aria-label="field.label" @change="setField(column, field, $event)" />
+                <MoneyInput v-else-if="field.type === 'money'" :id="id" :model-value="fieldValue(column, field) as number | null" :disabled="!column.editable" :aria-label="field.label" @update:model-value="setField(column, field, $event ?? '')" />
                 <input
                     v-else
                     :id="id"

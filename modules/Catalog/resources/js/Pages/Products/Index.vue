@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MoneyInput from '@admin/Components/MoneyInput.vue';
 import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
 import ExtensionActions from '@admin/Components/Extensions/ExtensionActions.vue';
@@ -132,7 +133,7 @@ async function selectAllMatching(): Promise<void> {
     }
 }
 const editingPriceId = ref<number | null>(null);
-const priceDraft = ref('');
+const priceDraft = ref<number | null>(null);
 const priceError = ref('');
 const savingPrice = ref(false);
 // Sửa tồn trong ô (cửa hàng một kho): Inventory gửi sẵn URL lưu, kho và tồn từng màu/size; chỉ gửi ô đã đổi.
@@ -185,7 +186,7 @@ function editProductUrl(product: { id: number }): string {
 
 function openPriceEditor(productId: number, amount: number | null): void {
     editingPriceId.value = productId;
-    priceDraft.value = amount === null ? '' : String(amount);
+    priceDraft.value = amount;
     priceError.value = '';
 }
 
@@ -374,15 +375,12 @@ onBeforeUnmount(() => {
                 <div v-if="canManagePrices && url" class="min-w-52">
                     <form v-if="editingPriceId === row.id" class="flex flex-wrap items-center gap-2" @submit.prevent="savePrice(url)">
                         <label class="sr-only" :for="`base-price-${row.id}`">{{ t('catalog::admin.products_index.list_price_every_size') }}</label>
-                        <input
+                        <MoneyInput
                             :id="`base-price-${row.id}`"
                             v-model="priceDraft"
-                            :class="inputClass"
-                            class="w-32"
-                            type="number"
-                            min="1"
-                            max="1000000000"
-                            step="1"
+                            class="w-36"
+                            :min="1"
+                            :max="1000000000"
                             required
                             :placeholder="t('catalog::admin.products_index.new_price')"
                         />

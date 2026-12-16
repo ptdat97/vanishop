@@ -166,6 +166,7 @@ return [
         'choose_image_from_media_library' => 'Choose an image from the Media library.',
         'most_2000_characters' => 'At most 2000 characters.',
         'must_integer' => 'Must be an integer.',
+        'must_amount' => 'Must be a non-negative amount.',
         'must_true_false' => 'Must be true/false.',
         'setting_does_not_exist' => 'The setting does not exist.',
         'value_not_list' => 'The value is not in the list.',

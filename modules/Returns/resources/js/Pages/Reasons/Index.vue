@@ -90,7 +90,7 @@ async function destroy(reason: Reason): Promise<void> {
             <FormField v-for="locale in locales" :key="locale.code" :label="t('returns::admin.reasons_index.name_label', { label: locale.label }) + (locale.code === defaultLocale ? ' *' : '')" :error="errors[`names.${locale.code}`]">
                 <input v-model="form.names[locale.code]" :class="inputClass" />
             </FormField>
-            <FormField :label="t('returns::admin.reasons_index.code')" :hint="t('returns::admin.reasons_index.lowercase_letters_digits_underscore_wrong')" :error="errors.code">
+            <FormField :label="t('returns::admin.reasons_index.code')" :hint="t('returns::admin.reasons_index.lowercase_letters_digits_underscore_wrong')" :error="errors.code" required>
                 <input v-model="form.code" :class="inputClass" :disabled="editing?.used" />
             </FormField>
             <FormField :label="t('returns::admin.reasons_index.order')" :error="errors.position"><input v-model.number="form.position" :class="inputClass" type="number" min="0" /></FormField>

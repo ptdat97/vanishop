@@ -61,8 +61,8 @@ const errors = computed(() => usePage().props.errors as Record<string, string>);
 
     <form id="staff-form" class="max-w-3xl space-y-4 rounded-lg border border-slate-200 bg-white p-5" @submit.prevent="submit">
         <div class="grid gap-4 sm:grid-cols-2">
-            <FormField :label="t('identity::admin.staff_form.full_name')" :error="form.errors.name"><input v-model="form.name" :class="inputClass" /></FormField>
-            <FormField v-if="!staff" label="Email" :error="form.errors.email"><input v-model="form.email" type="email" :class="inputClass" /></FormField>
+            <FormField :label="t('identity::admin.staff_form.full_name')" :error="form.errors.name" required><input v-model="form.name" :class="inputClass" /></FormField>
+            <FormField v-if="!staff" label="Email" :error="form.errors.email" required><input v-model="form.email" type="email" :class="inputClass" /></FormField>
         </div>
 
         <fieldset :disabled="staff?.is_self">

@@ -22,7 +22,7 @@ return [
         'could_not_calculate_total' => 'Không tính được tiền.',
         'create_order' => 'Tạo đơn',
         'discount' => 'Giảm giá',
-        'email_optional' => 'Email (không bắt buộc)',
+        'email_optional' => 'Email',
         'full_name' => 'Họ tên',
         'house_number_street' => 'Số nhà, đường',
         'no_products_yet' => 'Chưa có sản phẩm nào.',

@@ -81,8 +81,8 @@ function submit(): void {
     </PageHeader>
 
     <form id="location-form" class="grid max-w-3xl gap-4 rounded-lg border border-slate-200 bg-white p-5 sm:grid-cols-2" @submit.prevent="submit">
-        <FormField :label="t('vani-warehouse::admin.locations_form.name')" :error="form.errors.name"><input v-model="form.name" :class="inputClass" /></FormField>
-        <FormField :label="t('vani-warehouse::admin.locations_form.code')" :hint="t('vani-warehouse::admin.locations_form.uppercase_letters_digits_example_wh')" :error="form.errors.code"><input v-model="form.code" :class="inputClass" /></FormField>
+        <FormField :label="t('vani-warehouse::admin.locations_form.name')" :error="form.errors.name" required><input v-model="form.name" :class="inputClass" /></FormField>
+        <FormField :label="t('vani-warehouse::admin.locations_form.code')" :hint="t('vani-warehouse::admin.locations_form.uppercase_letters_digits_example_wh')" :error="form.errors.code" required><input v-model="form.code" :class="inputClass" /></FormField>
         <FormField :label="t('vani-warehouse::admin.locations_form.type')" :error="form.errors.type">
             <Select v-model="form.type" :options="codeOptions(types, labels.location_type)" />
         </FormField>
@@ -91,13 +91,13 @@ function submit(): void {
         <FormField for="warehouse-priority" :label="t('vani-warehouse::admin.locations_form.priority')" :hint="t('vani-warehouse::admin.locations_form.higher_priority_reserves_stock_first')" :error="customPriority ? undefined : form.errors.priority">
             <Select id="warehouse-priority" v-model="priority" :options="priorities.map((value) => ({ value, label: String(value) }))" :empty-label="t('vani-warehouse::admin.locations_form.custom_priority')" :empty-value="null" />
         </FormField>
-        <FormField v-if="customPriority" for="warehouse-custom-priority" :label="t('vani-warehouse::admin.locations_form.custom_priority')" :error="form.errors.priority">
+        <FormField v-if="customPriority" for="warehouse-custom-priority" :label="t('vani-warehouse::admin.locations_form.custom_priority')" :error="form.errors.priority" required>
             <input id="warehouse-custom-priority" v-model.number="form.priority" :class="inputClass" type="number" min="-1000" max="1000" required />
         </FormField>
         <FormField for="warehouse-authority" :label="t('vani-warehouse::admin.locations_form.manages_physical_stock')" :hint="t('vani-warehouse::admin.locations_form.vanishop_adjusted_here_another_code')" :error="customAuthority ? undefined : form.errors.stock_authority">
             <Select id="warehouse-authority" v-model="authority" :options="stockAuthorities.map((value) => ({ value, label: value === 'vanishop' ? 'VaniShop' : value }))" :empty-label="t('vani-warehouse::admin.locations_form.custom_authority')" :empty-value="null" />
         </FormField>
-        <FormField v-if="customAuthority" for="warehouse-custom-authority" :label="t('vani-warehouse::admin.locations_form.custom_authority')" :error="form.errors.stock_authority">
+        <FormField v-if="customAuthority" for="warehouse-custom-authority" :label="t('vani-warehouse::admin.locations_form.custom_authority')" :error="form.errors.stock_authority" required>
             <input id="warehouse-custom-authority" v-model="form.stock_authority" :class="inputClass" maxlength="64" required />
         </FormField>
         <FormField :label="t('vani-warehouse::admin.locations_form.capabilities')" :error="form.errors.ships_online_orders">

@@ -347,6 +347,7 @@ final class SettingsAdmin
 
         return match ($definition->type) {
             'int' => filter_var($value, FILTER_VALIDATE_INT) !== false ? (int) $value : throw $error(__('extension::texts.settings_admin.must_integer')),
+            'money' => filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]) !== false ? (int) $value : throw $error(__('extension::texts.settings_admin.must_amount')),
             'media' => filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) !== false ? (int) $value : throw $error(__('extension::texts.settings_admin.choose_image_from_media_library')),
             'bool' => filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? throw $error(__('extension::texts.settings_admin.must_true_false')),
             'select' => is_scalar($value) && array_key_exists((string) $value, $this->options($definition)) ? (string) $value : throw $error(__('extension::texts.settings_admin.value_not_list')),

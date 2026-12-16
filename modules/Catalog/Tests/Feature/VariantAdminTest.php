@@ -111,6 +111,8 @@ it('màn hình sửa sản phẩm có cột góp vào (giá, tồn ở kho duy n
     $this->get("{$this->base}/edit")->assertInertia(fn (Assert $page) => $page
         ->where('variantMatrix.columns.0.code', 'pricing')
         ->where('variantMatrix.columns.0.editable', true)
+        ->where('variantMatrix.columns.0.fields.0.type', 'money')
+        ->where('variantMatrix.columns.0.fields.1.type', 'money')
         ->where('variantMatrix.columns.1.code', 'inventory')
         ->where("variantMatrix.values.{$variant->id}", ['pricing' => ['price' => 350_000, 'compare_at' => null], 'inventory' => ['on_hand' => 7]])
         ->where('variantMatrix.axes.0.option_type_id', $this->colorType)->has('variantMatrix.optionTypes'));

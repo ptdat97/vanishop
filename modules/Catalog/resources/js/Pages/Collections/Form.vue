@@ -116,7 +116,7 @@ async function destroy(): Promise<void> {
     <TaxonomyFormLayout :title="title" :back-url="baseUrl" :processing="form.processing" :dirty="form.isDirty" :can-delete="collection !== null" @submit="submit" @delete="destroy">
         <div class="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
             <LocaleTabs v-model="locale" :locales="locales" />
-            <FormField :label="locale === defaultLocale ? t('catalog::admin.taxonomy.name_required') : t('catalog::admin.taxonomy.name')" :error="errors[`translations.${locale}.name`]">
+            <FormField :label="t('catalog::admin.taxonomy.name')" :error="errors[`translations.${locale}.name`]" :required="locale === defaultLocale">
                 <input v-model="form.translations[locale].name" :class="inputClass" type="text" />
             </FormField>
             <FormField v-if="locale !== defaultLocale" :label="t('catalog::admin.taxonomy.slug_language')" :hint="t('catalog::admin.taxonomy.slug_language_hint')" :error="errors[`translations.${locale}.slug`]">
@@ -169,7 +169,7 @@ async function destroy(): Promise<void> {
         <ExtensionFormSections v-model="form.extensions" :sections="extensionSections" :errors="errors" />
 
         <template #aside>
-            <FormField :label="t('catalog::admin.taxonomy.slug')" :hint="t('catalog::admin.taxonomy.slug_hint')" :error="errors.slug">
+            <FormField :label="t('catalog::admin.taxonomy.slug')" :hint="t('catalog::admin.taxonomy.slug_hint')" :error="errors.slug" required>
                 <div class="flex gap-2">
                     <input v-model="form.slug" :class="inputClass" type="text" />
                     <button v-if="!collection" type="button" :class="secondaryButton" :disabled="!form.translations[defaultLocale].name" @click="form.slug = slugify(form.translations[defaultLocale].name ?? '')">{{ t('catalog::admin.taxonomy.generate_from_name') }}</button>
@@ -179,7 +179,7 @@ async function destroy(): Promise<void> {
                 <FormField :label="t('catalog::admin.taxonomy.status')" :error="errors.status">
                     <Select v-model="form.status" :options="labelOptions(labels.visibility)" />
                 </FormField>
-                <FormField :label="t('catalog::admin.taxonomy.order')" :error="errors.position">
+                <FormField :label="t('catalog::admin.taxonomy.order')" :error="errors.position" required>
                     <input v-model.number="form.position" :class="inputClass" type="number" min="0" />
                 </FormField>
             </div>

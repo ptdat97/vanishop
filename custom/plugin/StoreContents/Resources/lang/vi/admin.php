@@ -9,7 +9,7 @@ return [
         'add_banner' => 'Thêm banner',
         'button_link' => 'Link nút',
         'button_text' => 'Chữ trên nút',
-        'subject' => 'Đối tượng *',
+        'subject' => 'Đối tượng',
         'subject_type' => 'Loại',
         'subject_category' => 'Danh mục',
         'subject_brand' => 'Thương hiệu',

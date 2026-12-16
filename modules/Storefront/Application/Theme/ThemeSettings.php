@@ -107,7 +107,7 @@ final class ThemeSettings
                 'email' => ['format' => 'email'],
                 default => [],
             },
-            'int', 'media', 'video' => ['type' => ['integer', 'null']],
+            'int', 'money', 'media', 'video' => ['type' => ['integer', 'null']],
             'bool' => ['type' => 'boolean'],
             'select' => ['enum' => [...array_map('strval', array_keys($field->options)), null]],
             'date' => ['type' => ['string', 'null'], 'format' => 'date'],
@@ -166,7 +166,7 @@ final class ThemeSettings
     {
         return match ($field->type) {
             'bool' => filter_var($value, FILTER_VALIDATE_BOOL),
-            'int' => is_numeric($value) ? (int) $value : null,
+            'int', 'money' => is_numeric($value) ? (int) $value : null,
             'rich_text' => self::filled($value) ? RichText::sanitize(trim((string) $value)) : null,
             default => self::filled($value) ? trim((string) $value) : null,
         };

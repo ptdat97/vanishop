@@ -92,16 +92,16 @@ async function destroy(): Promise<void> {
         <form id="bundle-form" class="grid max-w-3xl gap-4" @submit.prevent="submit">
             <fieldset :disabled="!can.manage" class="contents">
                 <section class="grid gap-4 rounded-lg border border-slate-200 bg-white p-5 sm:grid-cols-2">
-                    <FormField :label="t('vani-bundles::admin.form.name') + ' *'" :error="errors.name">
+                    <FormField :label="t('vani-bundles::admin.form.name')" :error="errors.name" required>
                         <input v-model="form.name" :class="inputClass" maxlength="120" @blur="suggestSlug" />
                     </FormField>
-                    <FormField :label="t('vani-bundles::admin.form.slug') + ' *'" :error="errors.slug" :hint="t('vani-bundles::admin.form.slug_hint')">
+                    <FormField :label="t('vani-bundles::admin.form.slug')" :error="errors.slug" :hint="t('vani-bundles::admin.form.slug_hint')" required>
                         <input v-model="form.slug" :class="inputClass" maxlength="120" />
                     </FormField>
                     <FormField class="sm:col-span-2" :label="t('vani-bundles::admin.form.description')" :error="errors.description">
                         <RichTextField v-model="form.description" :label="t('vani-bundles::admin.form.description')" :rows="2" />
                     </FormField>
-                    <FormField :label="t('vani-bundles::admin.form.discount_percent') + ' *'" :error="errors.discount_percent" :hint="t('vani-bundles::admin.form.discount_hint')">
+                    <FormField :label="t('vani-bundles::admin.form.discount_percent')" :error="errors.discount_percent" :hint="t('vani-bundles::admin.form.discount_hint')" required>
                         <input v-model.number="form.discount_percent" type="number" :min="limits.min_percent" :max="limits.max_percent" :class="inputClass" />
                     </FormField>
                     <FormField :label="t('vani-bundles::admin.form.position')" :error="errors.position">

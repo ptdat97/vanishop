@@ -30,10 +30,10 @@ final class ShippingFlatRateServiceProvider extends PluginServiceProvider
     {
         $this->translations($this->pluginPath('resources/lang'), 'vani-shipping-flat-rate');
         $this->settings([
-            ['key' => 'fee', 'label' => 'vani-shipping-flat-rate::texts.shipping_flat_rate_service_provider.shipping_fee', 'type' => 'int', 'default' => config('vani.shipping-flat-rate.fee', 30_000), 'help' => 'vani-shipping-flat-rate::texts.shipping_flat_rate_service_provider.leave_empty_use_vani_shipping', 'rules' => ['min:0']],
+            ['key' => 'fee', 'label' => 'vani-shipping-flat-rate::texts.shipping_flat_rate_service_provider.shipping_fee', 'type' => 'money', 'default' => config('vani.shipping-flat-rate.fee', 30_000), 'help' => 'vani-shipping-flat-rate::texts.shipping_flat_rate_service_provider.leave_empty_use_vani_shipping', 'rules' => ['min:0']],
             // Phụ phí theo khối lượng (1.2.0): khối lượng giỏ (gram, dòng đã chọn) do Checkout truyền vào.
             ['key' => 'included_grams', 'label' => 'vani-shipping-flat-rate::texts.shipping_flat_rate_service_provider.weight_included_shipping_fee_grams', 'type' => 'int', 'help' => 'vani-shipping-flat-rate::texts.shipping_flat_rate_service_provider.above_surcharge_per_kg_rounded', 'rules' => ['min:0']],
-            ['key' => 'fee_per_extra_kg', 'label' => 'vani-shipping-flat-rate::texts.shipping_flat_rate_service_provider.surcharge_per_extra_kg', 'type' => 'int', 'rules' => ['min:0']],
+            ['key' => 'fee_per_extra_kg', 'label' => 'vani-shipping-flat-rate::texts.shipping_flat_rate_service_provider.surcharge_per_extra_kg', 'type' => 'money', 'rules' => ['min:0']],
         ]);
 
         $this->contribute(ShippingRateProvider::TAG, FlatRateShipping::class);

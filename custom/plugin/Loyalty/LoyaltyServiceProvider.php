@@ -58,7 +58,7 @@ final class LoyaltyServiceProvider extends PluginServiceProvider
             'loyalty.adjust' => 'vani-loyalty::admin.permissions.adjust',
         ], [PermissionRegistry::PRESET_MARKETING]);
         $this->settings(array_map(fn (string $key): array => [
-            'key' => $key, 'label' => "vani-loyalty::admin.settings.{$key}", 'type' => 'int', 'default' => LoyaltySettings::DEFAULTS[$key],
+            'key' => $key, 'label' => "vani-loyalty::admin.settings.{$key}", 'type' => in_array($key, LoyaltySettings::MONEY, true) ? 'money' : 'int', 'default' => LoyaltySettings::DEFAULTS[$key],
             'help' => "vani-loyalty::admin.settings.{$key}_help", 'rules' => LoyaltySettings::RULES[$key],
         ], array_keys(LoyaltySettings::DEFAULTS)), [PermissionRegistry::PRESET_MARKETING]);
 

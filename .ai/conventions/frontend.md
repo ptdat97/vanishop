@@ -13,7 +13,7 @@ Hai giao diện, hai bộ luật. Skill Boost dùng kèm: `inertia-vue-developme
 | Tiêu đề trang, nút, panel | `PageHeader.vue` (`back-url` mũi tên quay lại, slot `#badges`), `AdminButton.vue`, `AdminPanel.vue`, `styles.ts` (`primaryButton`, `inputClass`…) |
 | Lưu/Xoá form tạo/sửa | `FormSaveBar.vue` — thanh dính đáy (`processing`, `dirty`, `form`, `deletable`, `delete-hint`, slot `#start`) |
 | Tab trang con của mục menu | `ModuleTabs.vue` — layout tự vẽ từ `navigationTabs` ở trang danh sách (khai báo `AdminNavigation::tab()` ở server); trang không tự dựng tab |
-| Ô nhập | `FormField.vue`, `Select.vue`, `Combobox.vue`, `MultiSelect.vue`, `DateInput.vue`, `FileInput.vue`, `SkuPicker.vue` |
+| Ô nhập | `FormField.vue` (`required` → dấu *; tự gắn nhãn), `MoneyInput.vue` (số tiền, nhóm nghìn + ký hiệu), `Select.vue`, `Combobox.vue`, `MultiSelect.vue`, `DateInput.vue`, `FileInput.vue`, `SkuPicker.vue` |
 | Form tạo/sửa | `forms.ts` → `useAdminForm` (chống gửi lặp, `lockVersion`, cảnh báo rời trang) |
 | Xác nhận / hỏi lý do | `confirm.ts` → `confirmAction`, `promptFields` (không `window.confirm`) |
 | Thông báo | `toast.ts` → `toast()`; flash từ server tự thành toast — trang không tự vẽ khung lỗi chung |

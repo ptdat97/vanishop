@@ -22,7 +22,7 @@ return [
         'could_not_calculate_total' => 'Could not calculate the total.',
         'create_order' => 'Create order',
         'discount' => 'Discount',
-        'email_optional' => 'Email (optional)',
+        'email_optional' => 'Email',
         'full_name' => 'Full name',
         'house_number_street' => 'House number, street',
         'no_products_yet' => 'No products yet.',

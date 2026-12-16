@@ -61,6 +61,7 @@ return [
         'remove' => 'Bỏ',
     ],
     'forms' => [
+        'required' => 'bắt buộc',
         'save' => 'Lưu',
         'saving' => 'Đang lưu…',
         'delete' => 'Xoá',

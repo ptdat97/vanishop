@@ -1206,7 +1206,7 @@ function addNote(): void {
                         'ordering::admin.orders_show.reason_partial_cancellation',
                     )
                         " :error="cancelLinesForm.errors.reason
-                            " class="min-w-64 flex-1">
+                            " class="min-w-64 flex-1" required>
                         <input v-model="cancelLinesForm.reason
                             " :class="inputClass" maxlength="255" required :placeholder="t(
                                 'ordering::admin.orders_show.size_m_out_stock',
@@ -1695,14 +1695,8 @@ function addNote(): void {
                                     " />
                         </FormField>
 
-                        <FormField for="order-status-note" :label="t(
-                            chosenStatus.mode ===
-                                'forced'
-                                ? 'ordering::admin.status_change.note_required'
-                                : 'ordering::admin.status_change.note',
-                        )
-                            " :error="statusForm.errors.reason
-                                ">
+                        <FormField for="order-status-note" :label="t('ordering::admin.status_change.note')" :error="statusForm.errors.reason"
+                            :required="chosenStatus.mode === 'forced'">
                             <input id="order-status-note" v-model="statusForm.reason
                                 " :class="inputClass" maxlength="255" :required="chosenStatus.mode ===
                                     'forced'
@@ -1887,7 +1881,7 @@ function addNote(): void {
                         'ordering::admin.orders_show.house_number_street',
                     )
                         " :error="addressForm.errors.street_line
-                            ">
+                            " required>
                         <input id="order-street-line" v-model="addressForm.street_line
                             " :class="inputClass" />
                     </FormField>
@@ -1897,7 +1891,7 @@ function addNote(): void {
                             'ordering::admin.orders_show.province_city',
                         )
                             " :error="addressForm.errors.province_code
-                                ">
+                                " required>
                             <Combobox id="order-province" v-model="addressForm.province_code
                                 " :options="provinceOptions
                                     " :placeholder="t(
@@ -1915,7 +1909,7 @@ function addNote(): void {
                                         'ordering::admin.orders_show.could_not_load_list_wards',
                                     )
                                     : undefined)
-                                ">
+                                " required>
                             <Combobox id="order-ward" v-model="addressForm.ward_code
                                 " :options="wardOptions" :placeholder="t(
                                     'ordering::admin.orders_show.type_search_wards',
@@ -1944,7 +1938,7 @@ function addNote(): void {
                             'ordering::admin.orders_show.ward_code',
                         )
                             " :error="addressForm.errors.ward_code
-                                ">
+                                " required>
                             <input v-model="addressForm.ward_code
                                 " :class="inputClass" />
                         </FormField>
@@ -1962,7 +1956,7 @@ function addNote(): void {
                             'ordering::admin.orders_show.province_city_code',
                         )
                             " :error="addressForm.errors.province_code
-                                ">
+                                " required>
                             <input v-model="addressForm.province_code
                                 " :class="inputClass" />
                         </FormField>
@@ -1972,7 +1966,7 @@ function addNote(): void {
                         'ordering::admin.orders_show.reason',
                     )
                         " :error="addressForm.errors.reason
-                            ">
+                            " required>
                         <input v-model="addressForm.reason
                             " :class="inputClass" maxlength="255" />
                     </FormField>

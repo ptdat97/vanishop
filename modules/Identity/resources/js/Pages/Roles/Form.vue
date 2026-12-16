@@ -82,8 +82,8 @@ const errors = computed(() => usePage().props.errors as Record<string, string>);
     <form id="role-form" class="max-w-3xl space-y-4 rounded-lg border border-slate-200 bg-white p-5" @submit.prevent="submit">
         <fieldset :disabled="role?.is_system" class="space-y-4">
             <div class="grid gap-4 sm:grid-cols-2">
-                <FormField :label="t('identity::admin.roles_form.name')" :error="form.errors.name"><input v-model="form.name" :class="inputClass" /></FormField>
-                <FormField v-if="!role" :label="t('identity::admin.roles_form.code')" :hint="t('identity::admin.roles_form.lowercase_letters_digits_example_kho')" :error="form.errors.code"><input v-model="form.code" :class="inputClass" /></FormField>
+                <FormField :label="t('identity::admin.roles_form.name')" :error="form.errors.name" required><input v-model="form.name" :class="inputClass" /></FormField>
+                <FormField v-if="!role" :label="t('identity::admin.roles_form.code')" :hint="t('identity::admin.roles_form.lowercase_letters_digits_example_kho')" :error="form.errors.code" required><input v-model="form.code" :class="inputClass" /></FormField>
             </div>
             <p v-if="role?.is_system && role.permissions.includes('*')" class="text-sm text-slate-600">{{ t('identity::admin.roles_form.full_access_every_current_permission') }}</p>
             <div v-else class="space-y-3">

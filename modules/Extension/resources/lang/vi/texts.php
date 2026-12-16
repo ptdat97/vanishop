@@ -166,6 +166,7 @@ return [
         'choose_image_from_media_library' => 'Chọn ảnh từ Thư viện ảnh.',
         'most_2000_characters' => 'Tối đa 2000 ký tự.',
         'must_integer' => 'Phải là số nguyên.',
+        'must_amount' => 'Phải là số tiền không âm.',
         'must_true_false' => 'Phải là đúng/sai.',
         'setting_does_not_exist' => 'Cấu hình không tồn tại.',
         'value_not_list' => 'Giá trị không nằm trong danh sách.',

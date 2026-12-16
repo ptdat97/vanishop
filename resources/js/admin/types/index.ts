@@ -73,7 +73,7 @@ export interface SharedProps {
 export interface ExtensionField {
     key: string;
     label: string;
-    type: 'string' | 'text' | 'rich_text' | 'int' | 'bool' | 'select' | 'date' | 'media' | 'video';
+    type: 'string' | 'text' | 'rich_text' | 'int' | 'money' | 'bool' | 'select' | 'date' | 'media' | 'video';
     required: boolean;
     options: Record<string, string>;
     help: string | null;

@@ -33,8 +33,8 @@ final class VariantPriceFields implements VariantFieldProvider
     public function fields(): array
     {
         return [
-            FieldDefinition::int('price', __('pricing::labels.matrix.price')),
-            FieldDefinition::int('compare_at', __('pricing::labels.matrix.compare_at'), help: __('pricing::labels.matrix.compare_at_help')),
+            FieldDefinition::money('price', __('pricing::labels.matrix.price')),
+            FieldDefinition::money('compare_at', __('pricing::labels.matrix.compare_at'), help: __('pricing::labels.matrix.compare_at_help')),
         ];
     }
 

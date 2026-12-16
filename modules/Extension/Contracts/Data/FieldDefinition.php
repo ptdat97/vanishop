@@ -14,8 +14,11 @@ use Modules\Shared\Contracts\RichText;
 #[PluginApi]
 final readonly class FieldDefinition
 {
-    /** `media` (0.3.87): id ảnh của Thư viện ảnh; `video` (0.3.91): id video của Thư viện ảnh — ô chọn dùng chung. */
-    public const array TYPES = ['string', 'text', 'rich_text', 'int', 'bool', 'select', 'date', 'media', 'video', 'repeater'];
+    /**
+     * `media` (0.3.87): id ảnh của Thư viện ảnh; `video` (0.3.91): id video của Thư viện ảnh — ô chọn dùng chung. `money`: số tiền
+     * nguyên minor unit (VND: đồng), không âm — Admin hiện ô tiền có nhóm nghìn và ký hiệu tiền.
+     */
+    public const array TYPES = ['string', 'text', 'rich_text', 'int', 'money', 'bool', 'select', 'date', 'media', 'video', 'repeater'];
 
     /**
      * @param  array<array-key, string>  $options  (select) giá trị => nhãn
@@ -32,7 +35,7 @@ final readonly class FieldDefinition
         public array $fields = [],
         public bool $editable = true,
         public bool $legacyMarkdown = false,
-        /** Giới hạn giá trị của trường `int` (0.5.203), null = không giới hạn. */
+        /** Giới hạn giá trị của trường `int`/`money` (0.5.203), null = không giới hạn (`money` mặc định tối thiểu 0). */
         public ?int $minValue = null,
         public ?int $maxValue = null,
     ) {
@@ -65,6 +68,12 @@ final readonly class FieldDefinition
     public static function int(string $key, string $label, bool $required = false, ?string $help = null, ?int $min = null, ?int $max = null): self
     {
         return new self($key, $label, 'int', $required, help: $help, minValue: $min, maxValue: $max);
+    }
+
+    /** Số tiền minor unit (VND: đồng), không âm; Admin nhập bằng ô tiền định dạng. */
+    public static function money(string $key, string $label, bool $required = false, ?string $help = null, ?int $max = null): self
+    {
+        return new self($key, $label, 'money', $required, help: $help, minValue: 0, maxValue: $max);
     }
 
     public static function bool(string $key, string $label, ?string $help = null): self
@@ -117,7 +126,7 @@ final readonly class FieldDefinition
         return match ($this->type) {
             'string', 'text' => [$presence, 'string', "max:{$this->max}"],
             'rich_text' => RichText::rules($this->max, $this->required),
-            'int' => [$presence, 'integer', ...($this->minValue === null ? [] : ["min:{$this->minValue}"]), ...($this->maxValue === null ? [] : ["max:{$this->maxValue}"])],
+            'int', 'money' => [$presence, 'integer', ...($this->minValue === null ? [] : ["min:{$this->minValue}"]), ...($this->maxValue === null ? [] : ["max:{$this->maxValue}"])],
             'bool' => ['nullable', 'boolean'],
             'select' => [$presence, 'string', 'in:'.implode(',', array_map('strval', array_keys($this->options)))],
             'date' => [$presence, 'date_format:Y-m-d'],

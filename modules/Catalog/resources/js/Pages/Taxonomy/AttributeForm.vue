@@ -89,10 +89,10 @@ async function destroy(): Promise<void> {
             <FormField v-for="option in locales" :key="option.code" :label="t('catalog::admin.taxonomy_attribute_form.name_label_default_locale', { label: option.label, default_locale: option.code === defaultLocale ? ' *' : '' })" :error="errors[`translations.${option.code}.name`]">
                 <input v-model="form.translations[option.code].name" :class="inputClass" type="text" />
             </FormField>
-            <FormField :label="t('catalog::admin.taxonomy_attribute_form.code')" :hint="t('catalog::admin.taxonomy_attribute_form.lowercase_letters_digits_underscore_example')" :error="errors.code">
+            <FormField :label="t('catalog::admin.taxonomy_attribute_form.code')" :hint="t('catalog::admin.taxonomy_attribute_form.lowercase_letters_digits_underscore_example')" :error="errors.code" required>
                 <input v-model="form.code" :class="inputClass" type="text" />
             </FormField>
-            <FormField :label="t('catalog::admin.taxonomy_attribute_form.order')" :error="errors.position">
+            <FormField :label="t('catalog::admin.taxonomy_attribute_form.order')" :error="errors.position" required>
                 <input v-model.number="form.position" :class="inputClass" type="number" min="0" />
             </FormField>
             <FormField :label="t('catalog::admin.taxonomy_attribute_form.type')" :error="errors.kind">
@@ -114,7 +114,7 @@ async function destroy(): Promise<void> {
             </div>
             <p v-if="errors.values" class="text-sm text-red-600">{{ errors.values }}</p>
             <div v-for="(value, index) in form.values" :key="index" class="grid items-start gap-2 sm:grid-cols-[repeat(var(--cols),minmax(0,1fr))_auto]" :style="{ '--cols': locales.length + 1 }">
-                <FormField :label="t('catalog::admin.taxonomy_attribute_form.code')" :error="errors[`values.${index}.code`]">
+                <FormField :label="t('catalog::admin.taxonomy_attribute_form.code')" :error="errors[`values.${index}.code`]" required>
                     <input v-model="value.code" :class="inputClass" type="text" />
                 </FormField>
                 <FormField v-for="option in locales" :key="option.code" :label="t('catalog::admin.taxonomy_attribute_form.label_label', { label: option.label })" :error="errors[`values.${index}.translations.${option.code}.label`]">

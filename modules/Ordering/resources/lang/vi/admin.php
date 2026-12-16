@@ -22,8 +22,7 @@ return [
         'new_status' => 'Trạng thái mới',
         'reason' => 'Lý do',
         'choose_reason' => 'Chọn lý do',
-        'note' => 'Ghi chú (không bắt buộc)',
-        'note_required' => 'Ghi chú (bắt buộc)',
+        'note' => 'Ghi chú',
         'bulk_override_note' => 'Cần ghi chú nếu có đơn chuyển ngoài trình tự.',
     ],
     'orders_index' => [

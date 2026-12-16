@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MoneyInput from '@admin/Components/MoneyInput.vue';
 import RichTextField from '@admin/Components/RichTextField.vue';
 import { t } from '@admin/i18n';
 import { useAdminForm } from '@admin/forms';
@@ -146,13 +147,13 @@ const issuedColumns = [
                     <FormField v-if="!coupon" class="sm:col-span-2" :label="t('vani-coupon-code::admin.form.kind')" :hint="t(`vani-coupon-code::admin.form.kind_${form.kind}_hint`)">
                         <Select v-model="form.kind" :options="[{ value: 'shared', label: t('vani-coupon-code::admin.form.kind_shared') }, { value: 'template', label: t('vani-coupon-code::admin.form.kind_template') }]" />
                     </FormField>
-                    <FormField v-if="form.kind === 'shared'" :label="t('vani-coupon-code::admin.form.code') + ' *'" :error="errors.code" :hint="coupon ? t('vani-coupon-code::admin.form.code_fixed') : t('vani-coupon-code::admin.form.code_hint')">
+                    <FormField v-if="form.kind === 'shared'" :label="t('vani-coupon-code::admin.form.code')" :error="errors.code" :hint="coupon ? t('vani-coupon-code::admin.form.code_fixed') : t('vani-coupon-code::admin.form.code_hint')" required>
                         <input v-model="form.code" :class="[inputClass, 'font-mono uppercase']" maxlength="32" :disabled="!!coupon" />
                     </FormField>
-                    <FormField v-else :label="t('vani-coupon-code::admin.form.prefix') + ' *'" :error="errors.prefix" :hint="t('vani-coupon-code::admin.form.prefix_hint')">
+                    <FormField v-else :label="t('vani-coupon-code::admin.form.prefix')" :error="errors.prefix" :hint="t('vani-coupon-code::admin.form.prefix_hint')" required>
                         <input v-model="form.prefix" :class="[inputClass, 'font-mono uppercase']" maxlength="12" />
                     </FormField>
-                    <FormField :label="t('vani-coupon-code::admin.form.name') + ' *'" :error="errors.name" :hint="t('vani-coupon-code::admin.form.name_hint')">
+                    <FormField :label="t('vani-coupon-code::admin.form.name')" :error="errors.name" :hint="t('vani-coupon-code::admin.form.name_hint')" required>
                         <input v-model="form.name" :class="inputClass" maxlength="120" />
                     </FormField>
                     <FormField class="sm:col-span-2" :label="t('vani-coupon-code::admin.form.description')" :error="errors.description" :hint="t('vani-coupon-code::admin.form.description_hint')">
@@ -173,16 +174,17 @@ const issuedColumns = [
                         />
                     </FormField>
                     <FormField v-if="form.discount_type === 'shipping'" :label="t('vani-coupon-code::admin.form.shipping_max', { symbol })" :error="errors.max_discount" :hint="t('vani-coupon-code::admin.form.shipping_max_hint')">
-                        <input v-model.number="form.max_discount" type="number" min="1" :class="inputClass" />
+                        <MoneyInput v-model="form.max_discount" :min="1" />
                     </FormField>
-                    <FormField v-else :label="(form.discount_type === 'percent' ? t('vani-coupon-code::admin.form.percent_value') : t('vani-coupon-code::admin.form.amount_value', { symbol })) + ' *'" :error="errors.discount_value">
-                        <input v-model.number="form.discount_value" type="number" min="1" :max="form.discount_type === 'percent' ? limits.max_percent : undefined" :class="inputClass" />
+                    <FormField v-else :label="(form.discount_type === 'percent' ? t('vani-coupon-code::admin.form.percent_value') : t('vani-coupon-code::admin.form.amount_value', { symbol }))" :error="errors.discount_value" required>
+                        <input v-if="form.discount_type === 'percent'" v-model.number="form.discount_value" type="number" min="1" :max="limits.max_percent" :class="inputClass" />
+                        <MoneyInput v-else v-model="form.discount_value" :min="1" />
                     </FormField>
                     <FormField v-if="form.discount_type === 'percent'" :label="t('vani-coupon-code::admin.form.max_discount', { symbol })" :error="errors.max_discount" :hint="t('vani-coupon-code::admin.form.empty_unlimited')">
-                        <input v-model.number="form.max_discount" type="number" min="1" :class="inputClass" />
+                        <MoneyInput v-model="form.max_discount" :min="1" />
                     </FormField>
                     <FormField :label="t('vani-coupon-code::admin.form.min_subtotal', { symbol })" :error="errors.min_subtotal" :hint="t('vani-coupon-code::admin.form.min_subtotal_hint')">
-                        <input v-model.number="form.min_subtotal" type="number" min="1" :class="inputClass" />
+                        <MoneyInput v-model="form.min_subtotal" :min="1" />
                     </FormField>
                     <FormField v-if="form.min_subtotal" :label="t('vani-coupon-code::admin.form.min_subtotal_basis')">
                         <Select v-model="form.min_subtotal_basis" :options="[{ value: 'after_discount', label: t('vani-coupon-code::admin.form.basis_after_discount') }, { value: 'before_discount', label: t('vani-coupon-code::admin.form.basis_before_discount') }]" />
@@ -194,7 +196,7 @@ const issuedColumns = [
                     <FormField :label="t('vani-coupon-code::admin.form.scope')">
                         <Select v-model="form.scope_type" :options="scopeOptions" />
                     </FormField>
-                    <FormField v-if="form.scope_type !== 'all'" :label="t(`vani-coupon-code::admin.form.scope_${form.scope_type}`) + ' *'" :error="errors.scope_values">
+                    <FormField v-if="form.scope_type !== 'all'" :label="t(`vani-coupon-code::admin.form.scope_${form.scope_type}`)" :error="errors.scope_values" required>
                         <MultiSelect :key="form.scope_type" v-model="form.scope_values" :search="searchScope" :selected-options="coupon?.scope ?? []" :disabled="!can.manage" />
                     </FormField>
                     <label class="flex items-center gap-2 text-sm sm:col-span-2"><input v-model="form.exclude_on_sale" type="checkbox" /> {{ t('vani-coupon-code::admin.form.exclude_on_sale') }}</label>

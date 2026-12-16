@@ -17,6 +17,9 @@ final class LoyaltySettings
         'expiry_months' => 12, 'reminder_days' => 14,
     ];
 
+    /** Cấu hình là số tiền (đồng) — Admin nhập bằng ô tiền định dạng. */
+    public const array MONEY = ['earn_unit', 'point_value'];
+
     /** Luật kiểm khi lưu cấu hình. */
     public const array RULES = [
         'earn_unit' => ['min:1', 'max:100000000'], 'point_value' => ['min:1', 'max:100000000'], 'min_redeem' => ['min:0', 'max:10000000'],

@@ -85,7 +85,7 @@ async function destroy(): Promise<void> {
     >
         <div class="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
             <p v-if="errors.brand" class="text-xs text-red-600">{{ errors.brand }}</p>
-            <FormField :label="t('catalog::admin.taxonomy.name_required')" :error="errors.name">
+            <FormField :label="t('catalog::admin.taxonomy.name')" :error="errors.name" required>
                 <input v-model="form.name" :class="inputClass" type="text" />
             </FormField>
             <FormField :label="t('catalog::admin.taxonomy.description')" :error="errors.description">
@@ -97,20 +97,20 @@ async function destroy(): Promise<void> {
         <ExtensionFormSections v-model="form.extensions" :sections="extensionSections" :errors="errors" />
 
         <template #aside>
-            <FormField :label="t('catalog::admin.taxonomy.slug')" :hint="t('catalog::admin.taxonomy.slug_hint')" :error="errors.slug">
+            <FormField :label="t('catalog::admin.taxonomy.slug')" :hint="t('catalog::admin.taxonomy.slug_hint')" :error="errors.slug" required>
                 <div class="flex gap-2">
                     <input v-model="form.slug" :class="inputClass" type="text" />
                     <button v-if="!brand" type="button" :class="secondaryButton" :disabled="!form.name" @click="form.slug = slugify(form.name)">{{ t('catalog::admin.taxonomy.generate_from_name') }}</button>
                 </div>
             </FormField>
-            <FormField :label="t('catalog::admin.brands.code')" :hint="t('catalog::admin.brands.code_hint')" :error="errors.code">
+            <FormField :label="t('catalog::admin.brands.code')" :hint="t('catalog::admin.brands.code_hint')" :error="errors.code" required>
                 <input v-model="form.code" :class="inputClass" class="font-mono" type="text" />
             </FormField>
             <div class="grid grid-cols-2 gap-4">
                 <FormField :label="t('catalog::admin.taxonomy.status')" :hint="t('catalog::admin.brands.hidden_hint')" :error="errors.status">
                     <Select v-model="form.status" :options="labelOptions(labels.visibility) as Array<{ value: 'active' | 'hidden'; label: string }>" />
                 </FormField>
-                <FormField :label="t('catalog::admin.taxonomy.order')" :error="errors.position">
+                <FormField :label="t('catalog::admin.taxonomy.order')" :error="errors.position" required>
                     <input v-model.number="form.position" :class="inputClass" type="number" min="0" />
                 </FormField>
             </div>

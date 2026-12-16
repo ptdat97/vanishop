@@ -41,6 +41,7 @@ Mọi trang Admin của module và plugin đã dùng bộ component. `tests/Arch
 | `ProgressBar` | Thanh tiến độ tải lên dùng chung trong `FileInput` và `MediaManager`. Truyền `value` từ 0 đến 100 và `label` cho công nghệ hỗ trợ. |
 | `PageHeader`, `Pagination` | Dùng cho tiêu đề trang và điều hướng trang kết quả. Trang chi tiết/tạo/sửa truyền `back-url` (mũi tên quay lại danh sách) và đặt badge trạng thái ở slot `badges`. Thư viện ảnh dùng `Pagination compact` trong thanh thao tác. |
 | `FormSaveBar` | Thanh lưu dính đáy của mọi form tạo/sửa: Xoá bên trái, nhắc thay đổi chưa lưu và nút Lưu bên phải. |
+| `FormField`, `MoneyInput` | `FormField` tự gắn nhãn với ô nhập, đánh dấu ô bắt buộc (`required`, dấu *) và ô lỗi. `MoneyInput` nhập số tiền: nhóm nghìn khi gõ, ký hiệu tiền theo cấu hình cửa hàng, giá trị là số nguyên minor unit. |
 
 `@admin/styles` chứa class dùng chung cho nút, khung nội dung, ô nhập và danh sách lựa chọn. `Select`, `Combobox`, `MultiSelect` và `DateInput` dùng cùng style cho vỏ ô nhập và popup. Token màu và bo góc lấy từ `resources/css/admin.css`.
 
