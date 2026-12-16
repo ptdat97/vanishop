@@ -26,7 +26,7 @@ final class MediaWebpServiceProvider extends PluginServiceProvider
         $this->translations($this->pluginPath('Resources/lang'), 'vani-media-webp');
         $this->settings([
             ['key' => 'convert_png', 'label' => 'vani-media-webp::texts.media_webp_service_provider.also_convert_png_images', 'type' => 'bool', 'help' => 'vani-media-webp::texts.media_webp_service_provider.default_turn_off_if_png'],
-            ['key' => 'quality', 'label' => 'vani-media-webp::texts.media_webp_service_provider.webp_quality_1_100', 'type' => 'int', 'help' => 'vani-media-webp::texts.media_webp_service_provider.leave_empty_use_vanishop_media'],
+            ['key' => 'quality', 'label' => 'vani-media-webp::texts.media_webp_service_provider.webp_quality_1_100', 'type' => 'int', 'help' => 'vani-media-webp::texts.media_webp_service_provider.leave_empty_use_vanishop_media', 'rules' => ['min:1', 'max:100']],
         ]);
 
         $this->contribute(ImageFormat::TAG, WebpFormat::class);

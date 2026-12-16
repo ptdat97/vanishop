@@ -4,6 +4,7 @@ use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Testing\TaxCalculatorContract;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Application\Plugins\PluginManager;
+use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Contracts\Settings;
@@ -36,4 +37,12 @@ it('tắt plugin thuế → Core dùng `none` (không thuế), checkout vẫn ch
     app(PluginManager::class)->disable('vani.tax-vn-vat');
 
     expect(($this->tax)())->toBe(0);
+});
+
+it('Admin chỉ lưu được thuế suất 0–10.000 điểm cơ bản (0–100%)', function () {
+    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'settings.manage'])->create(), 'staff');
+
+    $this->put('/admin/settings', ['namespace' => 'vani.tax-vn-vat', 'values' => ['rate_bp' => -1_000]])->assertSessionHasErrors('values.rate_bp');
+    $this->put('/admin/settings', ['namespace' => 'vani.tax-vn-vat', 'values' => ['rate_bp' => 10_001]])->assertSessionHasErrors('values.rate_bp');
+    $this->put('/admin/settings', ['namespace' => 'vani.tax-vn-vat', 'values' => ['rate_bp' => 0]])->assertSessionHasNoErrors();
 });

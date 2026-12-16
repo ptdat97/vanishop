@@ -48,7 +48,7 @@ final class VietQrServiceProvider extends PluginServiceProvider
             ['key' => 'account_name', 'label' => 'vani-vietqr::texts.viet_qr_service_provider.account_holder', 'default' => config('vani.vietqr.account.account_name', ''), 'help' => 'vani-vietqr::texts.viet_qr_service_provider.leave_empty_use_default'],
             ['key' => 'template', 'label' => 'vani-vietqr::texts.viet_qr_service_provider.qr_template', 'default' => config('vani.vietqr.account.template', 'compact2'), 'help' => 'vani-vietqr::texts.viet_qr_service_provider.leave_empty_use_default'],
             ['key' => 'secret', 'label' => 'vani-vietqr::texts.viet_qr_service_provider.callback_secret', 'type' => 'secret', 'default' => config('vani.vietqr.secret', ''), 'help' => 'vani-vietqr::texts.viet_qr_service_provider.secret_help'],
-            ['key' => 'ttl', 'label' => 'vani-vietqr::texts.viet_qr_service_provider.payment_timeout_seconds', 'type' => 'int', 'default' => config('vani.vietqr.ttl', 900), 'help' => 'vani-vietqr::texts.viet_qr_service_provider.leave_empty_use_default'],
+            ['key' => 'ttl', 'label' => 'vani-vietqr::texts.viet_qr_service_provider.payment_timeout_seconds', 'type' => 'int', 'default' => config('vani.vietqr.ttl', 900), 'help' => 'vani-vietqr::texts.viet_qr_service_provider.leave_empty_use_default', 'rules' => ['min:300']],
         ]);
         $this->contribute(PaymentGateway::TAG, VietQrGateway::class);
     }

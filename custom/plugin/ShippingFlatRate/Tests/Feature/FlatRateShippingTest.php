@@ -3,6 +3,7 @@
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Testing\Samples;
 use Modules\Checkout\Testing\ShippingRateProviderContract;
+use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Shared\Contracts\Settings;
 use Plugin\ShippingFlatRate\Infrastructure\FlatRateShipping;
 
@@ -37,4 +38,12 @@ it('phụ phí theo khối lượng giỏ (1.2.0): mỗi kg vượt mức gồm 
 
     T::seed(fn () => app(Settings::class)->set('vani.shipping-flat-rate', 'included_grams', 2_000));
     expect($fee())->toBe(30_000);
+});
+
+it('Admin không lưu được phí giao âm (làm giảm tổng đơn); để trống thì về mặc định', function () {
+    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'settings.manage'])->create(), 'staff');
+
+    $this->put('/admin/settings', ['namespace' => 'vani.shipping-flat-rate', 'values' => ['fee' => -30_000]])->assertSessionHasErrors('values.fee');
+    $this->put('/admin/settings', ['namespace' => 'vani.shipping-flat-rate', 'values' => ['fee' => 0]])->assertSessionHasNoErrors();
+    $this->put('/admin/settings', ['namespace' => 'vani.shipping-flat-rate', 'values' => ['fee' => '']])->assertSessionHasNoErrors();
 });
