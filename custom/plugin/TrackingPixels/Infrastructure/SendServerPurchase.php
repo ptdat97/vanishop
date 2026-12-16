@@ -14,7 +14,7 @@ use RuntimeException;
 
 /**
  * Gửi sự kiện mua từ server: Meta Conversions API và/hoặc GA4 Measurement Protocol. Dữ liệu định danh băm SHA-256
- * trước khi gửi. Lỗi/timeout → thử lại có giới hạn; hết lượt thì bỏ (chỉ ghi log khi bật debug). Không ảnh hưởng đơn.
+ * trước khi xếp hàng ({@see self::hashedCustomer()}) — hàng đợi và `failed_jobs` không giữ email/SĐT gốc. Lỗi/timeout → thử lại có giới hạn; hết lượt thì bỏ (chỉ ghi log khi bật debug). Không ảnh hưởng đơn.
  */
 final class SendServerPurchase implements ShouldQueue
 {
@@ -65,9 +65,9 @@ final class SendServerPurchase implements ShouldQueue
             'client_user_agent' => $browser['user_agent'],
             'fbp' => $browser['fbp'],
             'fbc' => $browser['fbc'],
-            'em' => self::hashed(strtolower(trim((string) $customer['email']))),
-            'ph' => self::hashed(preg_replace('/\D+/', '', (string) $customer['phone']) ?? ''),
-            'external_id' => self::hashed((string) $customer['id']),
+            'em' => $customer['em'],
+            'ph' => $customer['ph'],
+            'external_id' => $customer['external_id'],
         ], fn (mixed $value): bool => $value !== null && $value !== '' && $value !== []);
 
         $body = [
@@ -130,6 +130,20 @@ final class SendServerPurchase implements ShouldQueue
         } catch (\Throwable $exception) {
             return "{$platform}: {$exception->getMessage()}";
         }
+    }
+
+    /**
+     * Định danh khách đã băm (chuẩn hoá theo Meta: email chữ thường, SĐT chỉ chữ số) — gọi khi dựng job.
+     *
+     * @return array{em: list<string>|null, ph: list<string>|null, external_id: list<string>|null}
+     */
+    public static function hashedCustomer(?string $email, ?string $phone, ?string $id): array
+    {
+        return [
+            'em' => self::hashed(strtolower(trim((string) $email))),
+            'ph' => self::hashed(preg_replace('/\D+/', '', (string) $phone) ?? ''),
+            'external_id' => self::hashed((string) $id),
+        ];
     }
 
     /**

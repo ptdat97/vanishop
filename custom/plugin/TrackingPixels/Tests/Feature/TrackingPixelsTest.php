@@ -169,6 +169,9 @@ it('server-side: chỉ gửi khi bật và khách đã đồng ý cookie; job b�
     $order = Order::query()->withoutGlobalScopes()->latest('id')->first();
     Queue::assertPushed(SendServerPurchase::class, fn (SendServerPurchase $job): bool => $job->meta && $job->ga4
         && $job->purchase['event_id'] === "purchase-{$order->public_id}" && $job->purchase['browser']['fbp'] === 'fb.1.2.3');
+    // Hàng đợi (kể cả failed_jobs) chỉ giữ giá trị đã băm, không có email/SĐT gốc.
+    $payload = serialize(Queue::pushed(SendServerPurchase::class)->first());
+    expect($payload)->not->toContain('lan@example.com')->not->toContain('912345678');
 
     Http::fake(['graph.facebook.com/*' => Http::response(['events_received' => 1]), 'www.google-analytics.com/*' => Http::response('', 204)]);
     /** @var SendServerPurchase $job */
@@ -186,7 +189,7 @@ it('nền tảng lỗi: job ném lỗi để thử lại, hết lượt thì d�
     ($this->configure)(['ga4_measurement_id' => 'G-TEST1234', 'ga4_mp_enabled' => true, 'ga4_api_secret' => 'sec']);
     Http::fake(['*' => Http::response('', 500)]);
     $purchase = ['event_id' => 'purchase-x', 'event_time' => 1, 'source_url' => '', 'transaction_id' => 'VN1', 'currency' => 'VND', 'value' => 1, 'tax' => 0, 'shipping' => 0,
-        'payment_type' => 'cod', 'items' => [], 'customer' => ['email' => null, 'phone' => null, 'id' => null], 'browser' => ['ip' => null, 'user_agent' => '', 'fbp' => null, 'fbc' => null, 'ga' => null]];
+        'payment_type' => 'cod', 'items' => [], 'customer' => SendServerPurchase::hashedCustomer(null, null, null), 'browser' => ['ip' => null, 'user_agent' => '', 'fbp' => null, 'fbc' => null, 'ga' => null]];
 
     $job = (new SendServerPurchase($purchase, false, true))->withFakeQueueInteractions();
     expect(fn () => $job->handle(app(TrackingSettings::class)))->toThrow(RuntimeException::class);

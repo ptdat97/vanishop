@@ -51,11 +51,7 @@ final class QueueServerPurchase
             'shipping' => Payloads::major([...$currency, 'amount' => $breakdown->shipping ?? 0]),
             'payment_type' => $order->paymentMethod,
             'items' => $items,
-            'customer' => [
-                'email' => $order->recipient['email'] ?? null,
-                'phone' => $order->recipient['phone'],
-                'id' => $order->customerId === null ? null : (string) $order->customerId,
-            ],
+            'customer' => SendServerPurchase::hashedCustomer($order->recipient['email'] ?? null, $order->recipient['phone'], $order->customerId === null ? null : (string) $order->customerId),
             'browser' => [
                 'ip' => $this->request->ip(),
                 'user_agent' => (string) $this->request->userAgent(),

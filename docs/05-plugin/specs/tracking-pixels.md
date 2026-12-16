@@ -42,7 +42,7 @@ Gửi sự kiện thương mại điện tử chuẩn tới Meta Pixel, Google A
 ### 3.2 Server (tuỳ chọn)
 
 - Nghe `OrderPlaced`: dựng sự kiện mua (cùng mã sự kiện với trình duyệt, suy ra từ id công khai của đơn), đẩy job gửi Meta và/hoặc GA4. Job có timeout ngắn, thử lại có giới hạn, lỗi chỉ ghi log khi bật debug; không bao giờ ảnh hưởng đặt hàng.
-- Dữ liệu định danh gửi đi: email, SĐT (E.164), mã khách — **băm SHA-256** trước khi gửi; IP, user agent, cookie định danh của nền tảng (đọc lúc đặt hàng, lưu trong job, không lưu DB).
+- Dữ liệu định danh gửi đi: email, SĐT (E.164), mã khách — **băm SHA-256** ngay khi dựng job (hàng đợi và `failed_jobs` không giữ giá trị gốc); IP, user agent, cookie định danh của nền tảng (đọc lúc đặt hàng, lưu trong job, không lưu DB).
 - Gửi server-side chỉ khi khách đã đồng ý cookie: đọc cookie `vani_consent` (do thanh đồng ý hoặc biểu thức tuỳ chỉnh ghi) trong request đặt hàng; không đồng ý thì không gửi.
 
 ## 4. Dữ liệu
