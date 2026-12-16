@@ -15,8 +15,8 @@ import { inputClass, secondaryButton } from '@admin/styles';
 import { initialExtensionValues, type ExtensionSection } from '@admin/types';
 import { translationsFor, useStoreLocales } from '@admin/locales';
 import { slugify } from '@admin/slug';
-import { Head, router } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import LocaleTabs from '../../Components/Taxonomy/LocaleTabs.vue';
 import SeoFields from '../../Components/Taxonomy/SeoFields.vue';
 import TaxonomyFormLayout from '../../Components/Taxonomy/TaxonomyFormLayout.vue';
@@ -34,6 +34,7 @@ const props = defineProps<{
     baseUrl: string;
     labels: CatalogLabels;
     previewUrl: string;
+    productsUrl: string | null;
     ruleOptions: Record<'categories' | 'brands', Array<{ id: number; label: string }>> & { attributes: ValueGroup<number>[]; options: ValueGroup<string>[] };
     collection: null | {
         id: number;
@@ -98,8 +99,14 @@ const { form, save } = useAdminForm({
     extensions: initialExtensionValues(props.extensionSections),
 }, { lockVersion: () => props.collection?.lock_version });
 const errors = computed(() => form.errors as Record<string, string | undefined>);
+/** Lỗi của điều kiện thứ `index` (cả lỗi của ô con: số ngày, giá, giá trị…). */
+function conditionError(index: number): string | undefined {
+    const prefix = `rules.conditions.${index}`;
+    return Object.entries(errors.value).find(([key, message]) => message && (key === prefix || key.startsWith(`${prefix}.`)))?.[1];
+}
+/** Lỗi chung của điều kiện chưa hiện ở ô nào (thiếu điều kiện…); lỗi từng điều kiện, thêm/loại tay hiện tại chỗ. */
 const ruleErrors = computed(() => [...new Set(Object.entries(errors.value)
-    .filter(([key, message]) => message && (key === 'rules' || key.startsWith('rules.')))
+    .filter(([key, message]) => message && (key === 'rules' || key === 'rules.conditions' || key === 'rules.match'))
     .map(([, message]) => message))]);
 const modeOptions = computed(() => [
     { value: 'manual', label: t('catalog::admin.collections.manual') },
@@ -131,27 +138,62 @@ function addCondition(): void {
 }
 
 function removeCondition(index: number): void {
-    form.rules.conditions.splice(index, 1);
+    if (form.rules.conditions.length > 1) {
+        form.rules.conditions.splice(index, 1);
+    }
 }
 
+/** Điều kiện đã nhập đủ để server chấp nhận — chỉ tự xem trước khi mọi điều kiện đủ. */
+function complete(condition: EditableCondition): boolean {
+    switch (condition.type) {
+        case 'attribute':
+            return condition.attribute_id !== null && condition.ids.length > 0;
+        case 'option':
+            return condition.option_type_id !== null && condition.tokens.length > 0;
+        case 'new_within_days':
+            return Number.isInteger(condition.days) && condition.days >= 1 && condition.days <= 365;
+        case 'price':
+            return (condition.min !== null || condition.max !== null) && (condition.min === null || condition.max === null || condition.min <= condition.max);
+        default:
+            return condition.ids.length > 0;
+    }
+}
+
+// Chuyển bộ sưu tập thủ công sang tự động: giữ sản phẩm đang có bằng danh sách "luôn thêm".
+watch(() => form.mode, (mode) => {
+    if (mode === 'automatic' && !props.collection?.rules && form.rules.include.trim() === '' && form.product_codes.trim() !== '') {
+        form.rules.include = form.product_codes;
+    }
+});
+
 const rulesPayload = computed(() => ({ ...form.rules, conditions: form.rules.conditions.map(payload) }));
-const canPreview = computed(() => form.rules.conditions.length > 0);
+const canPreview = computed(() => form.rules.conditions.length > 0 && form.rules.conditions.every(complete));
 const rulesKey = computed(() => JSON.stringify([form.mode, rulesPayload.value]));
 const previewState = ref<{ key: string; result?: Preview; error?: string } | null>(null);
-const preview = computed(() => previewState.value?.key === rulesKey.value ? previewState.value : null);
+/** Kết quả xem trước gần nhất; `stale` khi điều kiện đã đổi sau lần xem (đang chờ/đang tải lại). */
+const preview = computed(() => previewState.value === null ? null : { ...previewState.value, stale: previewState.value.key !== rulesKey.value });
 const previewing = ref(false);
 
+// Tự xem trước khi điều kiện đổi và đã nhập đủ (chờ người dùng ngừng gõ).
+let previewTimer: ReturnType<typeof setTimeout> | undefined;
+watch(rulesKey, () => {
+    clearTimeout(previewTimer);
+    if (form.mode === 'automatic' && canPreview.value) {
+        previewTimer = setTimeout(() => void previewRules(), 600);
+    }
+}, { immediate: true });
+onBeforeUnmount(() => clearTimeout(previewTimer));
+
 async function previewRules(): Promise<void> {
-    if (!canPreview.value || previewing.value) return;
+    if (!canPreview.value) return;
 
     const key = rulesKey.value;
-    previewState.value = null;
     previewing.value = true;
     try {
         const result = await postJson<Preview>(props.previewUrl, { rules: rulesPayload.value });
-        previewState.value = { key, result };
+        if (key === rulesKey.value) previewState.value = { key, result };
     } catch (error) {
-        previewState.value = { key, error: error instanceof Error ? error.message : t('catalog::admin.collections.preview_failed') };
+        if (key === rulesKey.value) previewState.value = { key, error: error instanceof Error ? error.message : t('catalog::admin.collections.preview_failed') };
     } finally {
         previewing.value = false;
     }
@@ -200,15 +242,15 @@ async function destroy(): Promise<void> {
             </FormField>
             <template v-else>
                 <p class="text-sm text-slate-600">{{ t('catalog::admin.collections.rules_hint') }}</p>
-                <FormField for="collection-rule-match" :label="t('catalog::admin.collections.match')">
+                <FormField v-if="form.rules.conditions.length > 1" for="collection-rule-match" :label="t('catalog::admin.collections.match')">
                     <Select id="collection-rule-match" v-model="form.rules.match" :options="matchOptions" />
                 </FormField>
                 <div v-for="(condition, index) in form.rules.conditions" :key="index" class="space-y-3 rounded-md border border-slate-200 p-3" data-collection-condition>
                     <div class="flex items-end gap-2">
-                        <FormField class="flex-1" :for="`collection-condition-${index}`" :label="t('catalog::admin.collections.condition_type')" :error="errors[`rules.conditions.${index}`]">
+                        <FormField class="flex-1" :for="`collection-condition-${index}`" :label="t('catalog::admin.collections.condition_type')" :error="conditionError(index)">
                             <Select :id="`collection-condition-${index}`" :model-value="condition.type" :options="typeOptions" @update:model-value="changeType(condition, $event)" />
                         </FormField>
-                        <button type="button" :class="secondaryButton" :aria-label="t('catalog::admin.collections.remove_condition')" data-remove-condition @click="removeCondition(index)">✕</button>
+                        <button type="button" :class="secondaryButton" :aria-label="t('catalog::admin.collections.remove_condition')" :disabled="form.rules.conditions.length === 1" data-remove-condition @click="removeCondition(index)">✕</button>
                     </div>
                     <FormField v-if="condition.type === 'category'" :for="`collection-condition-${index}-ids`" :label="t('catalog::admin.collections.rule_categories')" :hint="t('catalog::admin.collections.rule_categories_hint')">
                         <MultiSelect :id="`collection-condition-${index}-ids`" v-model="condition.ids" :options="recordOptions(ruleOptions.categories)" />
@@ -258,11 +300,14 @@ async function destroy(): Promise<void> {
                     </FormField>
                 </div>
                 <p v-for="error in ruleErrors" :key="error" class="text-sm text-red-600" role="alert">{{ error }}</p>
-                <button type="button" :class="secondaryButton" :disabled="!canPreview || previewing" data-collection-preview @click="previewRules">
-                    {{ previewing ? t('catalog::admin.collections.previewing') : t('catalog::admin.collections.preview_rules') }}
-                </button>
-                <p v-if="preview?.error" class="text-sm text-red-600" role="alert">{{ preview.error }}</p>
-                <div v-if="preview?.result" class="space-y-2 rounded-md border border-slate-200 bg-slate-50 p-3 text-sm" aria-live="polite" data-collection-preview-result>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button type="button" :class="secondaryButton" :disabled="!canPreview || previewing" data-collection-preview @click="previewRules">
+                        {{ previewing ? t('catalog::admin.collections.previewing') : t('catalog::admin.collections.preview_rules') }}
+                    </button>
+                    <span v-if="!canPreview" class="text-xs text-slate-500" data-preview-incomplete>{{ t('catalog::admin.collections.preview_incomplete') }}</span>
+                </div>
+                <p v-if="preview?.error && !preview.stale" class="text-sm text-red-600" role="alert">{{ preview.error }}</p>
+                <div v-if="preview?.result" class="space-y-2 rounded-md border border-slate-200 bg-slate-50 p-3 text-sm transition-opacity" :class="{ 'opacity-50': preview.stale }" aria-live="polite" :aria-busy="preview.stale" data-collection-preview-result>
                     <p>{{ t('catalog::admin.collections.preview_count', { count: preview.result.total }) }}</p>
                     <ul v-if="preview.result.products.length" class="max-h-48 space-y-1 overflow-auto">
                         <li v-for="product in preview.result.products" :key="product.code">
@@ -274,7 +319,10 @@ async function destroy(): Promise<void> {
                     </p>
                 </div>
             </template>
-            <p v-if="collection && !preview?.result" class="text-xs text-slate-500">{{ t('catalog::admin.taxonomy.products_count', { count: collection.products_count }) }}</p>
+            <p v-if="collection" class="text-xs text-slate-500">
+                {{ t('catalog::admin.collections.saved_count', { count: collection.products_count }) }}
+                <Link v-if="productsUrl" :href="productsUrl" class="ml-1 text-indigo-700 underline-offset-2 hover:underline" data-collection-products>{{ t('catalog::admin.collections.view_products') }}</Link>
+            </p>
         </div>
         <SeoFields v-model:title="form.translations[locale].meta_title" v-model:description="form.translations[locale].meta_description" :title-error="errors[`translations.${locale}.meta_title`]" :description-error="errors[`translations.${locale}.meta_description`]" />
         <ExtensionFormSections v-model="form.extensions" :sections="extensionSections" :errors="errors" />

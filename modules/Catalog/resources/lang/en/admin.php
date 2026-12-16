@@ -98,6 +98,9 @@ return [
         'rule_price_min' => 'Price from',
         'rule_price_max' => 'Price to',
         'rule_price_hint' => 'Lowest price shoppers see now, including running sales and campaigns; leave one end empty for no limit.',
+        'preview_incomplete' => 'Complete the conditions to preview.',
+        'saved_count' => 'Currently :count products (as last saved).',
+        'view_products' => 'View products',
     ],
     'variant_weight_input' => [
         'label' => 'Weight (g)',

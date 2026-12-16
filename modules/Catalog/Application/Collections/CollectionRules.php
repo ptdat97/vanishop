@@ -60,8 +60,8 @@ final class CollectionRules
             }
             $conditions[] = $condition;
         }
-        if ($conditions === []) {
-            $errors['rules'] ??= __('catalog::messages.collection_rules_required');
+        if ($conditions === [] && $errors === []) {
+            $errors['rules'] = __('catalog::messages.collection_rules_required');
         }
 
         $include = $this->productIds((string) ($input['include'] ?? ''), 'rules.include', $errors);

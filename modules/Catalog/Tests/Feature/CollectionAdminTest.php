@@ -126,7 +126,7 @@ it('từ chối quy tắc trống hoặc tham chiếu sai và yêu cầu quyền
     $base = '/admin/catalog/collections';
     $this->postJson($base.'/preview', ['rules' => automaticRules([])])->assertUnprocessable()->assertJsonValidationErrors('rules.conditions');
     $this->postJson($base.'/preview', ['rules' => automaticRules([['type' => 'brand', 'ids' => []]])])->assertUnprocessable()
-        ->assertJsonValidationErrors(['rules.conditions.0' => __('catalog::messages.collection_condition_invalid'), 'rules' => __('catalog::messages.collection_rules_required')]);
+        ->assertJsonValidationErrors(['rules.conditions.0' => __('catalog::messages.collection_condition_invalid')])->assertJsonMissingValidationErrors('rules');
     $this->post($base, [...collectionPayload(''), 'rules' => automaticRules([['type' => 'brand', 'ids' => [999_999]]])])->assertSessionHasErrors('rules.conditions.0');
     $this->post($base, [...collectionPayload(''), 'rules' => automaticRules([['type' => 'new_within_days', 'days' => 400]])])->assertSessionHasErrors('rules.conditions.0.days');
     $this->post($base, [...collectionPayload(''), 'rules' => automaticRules([['type' => 'brand', 'ids' => [$this->brand->id]]], ['include' => 'LM01 KHONGCO', 'exclude' => 'LM01'])])
@@ -149,7 +149,7 @@ it('cùng khuôn với danh mục: ảnh bìa từ Thư viện ảnh, SEO theo n
     $this->put("/admin/catalog/collections/{$collection->id}", $edit(['lock_version' => 1, 'image_media_id' => 999_999]))->assertSessionHasErrors('image_media_id');
 
     $this->get("/admin/catalog/collections/{$collection->id}/edit")->assertInertia(fn (Assert $page) => $page
-        ->where('collection.image_media_id', $media->id)->where('collection.lock_version', 1)
+        ->where('collection.image_media_id', $media->id)->where('productsUrl', route('admin.catalog.products.index', ['collection' => $collection->id]))->where('collection.lock_version', 1)
         ->where('collection.translations.vi.meta_title', 'Hè rực rỡ')->where('extensionSections', []));
     expect(T::seed(fn () => Mediable::query()->where(['mediable_type' => 'collection', 'mediable_id' => $collection->id])->pluck('media_id')->all()))->toBe([$media->id]);
 });

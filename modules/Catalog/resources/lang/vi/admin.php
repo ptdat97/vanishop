@@ -98,6 +98,9 @@ return [
         'rule_price_min' => 'Giá từ',
         'rule_price_max' => 'Giá đến',
         'rule_price_hint' => 'Giá bán thấp nhất khách thấy lúc này, gồm giá sale và chiến dịch đang chạy; để trống một đầu nếu không giới hạn.',
+        'preview_incomplete' => 'Nhập đủ điều kiện để xem trước.',
+        'saved_count' => 'Đang có :count sản phẩm (theo lần lưu gần nhất).',
+        'view_products' => 'Xem danh sách sản phẩm',
     ],
     'variant_weight_input' => [
         'label' => 'Khối lượng (g)',

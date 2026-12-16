@@ -111,6 +111,7 @@ final class CollectionController
             'baseUrl' => route('admin.catalog.collections.index'),
             'labels' => __('catalog::labels'),
             'previewUrl' => route('admin.catalog.collections.preview'),
+            'productsUrl' => $collection === null ? null : route('admin.catalog.products.index', ['collection' => $collection->id]),
             'ruleOptions' => [
                 'categories' => $this->tree->options(),
                 'brands' => $this->queries->brands()->map(fn (Brand $brand): array => ['id' => $brand->id, 'label' => $brand->name])->all(),
