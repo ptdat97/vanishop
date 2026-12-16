@@ -189,6 +189,20 @@ it('plugin chặn dòng giỏ qua hook vani.cart.validate_line', function () {
     }
 });
 
+it('gộp giỏ chạy hook vani.cart.validate_line: dòng bị plugin chặn giữ nguyên ở giỏ đích, dòng khác vẫn gộp', function () {
+    $guest = $this->carts->create('VND')->key;
+    $member = $this->carts->create('VND')->key;
+    $this->carts->addLine($guest, $this->s->id, 2);
+    $this->carts->addLine($guest, $this->l->id, 1);
+    $this->carts->addLine($member, $this->s->id, 1);
+    Hook::onValidate('vani.cart.validate_line', fn (mixed $draft) => $draft->quantity > 2 ? ['Mỗi khách tối đa 2 sản phẩm này.'] : []);
+
+    $view = $this->carts->merge($guest, $member);
+
+    expect(collect($view->lines)->pluck('quantity', 'variantId')->all())->toBe([$this->s->id => 1, $this->l->id => 1])
+        ->and($this->carts->view($guest)->status)->toBe('merged');
+});
+
 it('gộp giỏ: cộng dồn có kẹp, bỏ dòng không bán được, đóng giỏ nguồn', function () {
     $guest = $this->carts->create('VND')->key;
     $member = $this->carts->create('VND')->key;

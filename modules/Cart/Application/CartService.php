@@ -498,7 +498,7 @@ final class CartService implements CartLineRemover, CartLineUpdater, Carts
 
             $otherLines = ($variantQuantities[$line->variant_id] ?? 0) - ($current->quantity ?? 0);
             $quantity = $this->limits->mergedQuantity($current->quantity ?? 0, $line->quantity, ($stock[$line->variant_id] ?? 0) - $otherLines);
-            if ($quantity < 1) {
+            if ($quantity < 1 || ($quantity > ($current->quantity ?? 0) && ! $this->mergeAllowedByRules($into, $line, $quantity, $sellable[$line->variant_id], $prices[$line->variant_id]))) {
                 continue;
             }
             $variantQuantities[$line->variant_id] = $otherLines + $quantity;
@@ -518,6 +518,17 @@ final class CartService implements CartLineRemover, CartLineUpdater, Carts
         $this->touch($into);
 
         return $this->build($into);
+    }
+
+    /**
+     * Quy tắc plugin (`vani.cart.validate_line`) cho dòng nhận thêm hàng khi gộp: bị chặn thì dòng đích giữ nguyên — gộp
+     * chạy lúc đăng nhập nên bỏ qua dòng đó, không từ chối cả lần đăng nhập.
+     */
+    private function mergeAllowedByRules(Cart $into, CartLine $line, int $quantity, SellableVariant $variant, ResolvedPrice $price): bool
+    {
+        $options = (array) ($line->meta['options'] ?? []);
+
+        return Hook::collect('vani.cart.validate_line', new CartLineDraft($into->public_id, $into->customer_id, $line->variant_id, $variant->brandId, $quantity, $price->amount->amount, $options)) === [];
     }
 
     private function otherLinesQuantity(Cart $cart, int $variantId, ?int $exceptLineId): int
