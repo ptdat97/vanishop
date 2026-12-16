@@ -26,7 +26,7 @@ use Throwable;
  * - Thứ tự theo (target, aggregate): chỉ lấy message đầu hàng — message sau chờ khi message trước còn
  *   `pending`/`processing` (đang retry). Message `failed`/`dead` không chặn hàng đợi; replay khi đã sửa.
  * - `processing` quá hạn (worker chết giữa chừng) được trả về `pending` → at-least-once; phía nhận khử
- *   trùng lặp bằng `Idempotency-Key = message_id`.
+ *   trùng lặp bằng `Idempotency-Key = message_id`. Mỗi message gia hạn khoá trước khi gửi; message đã bị thu hồi thì bỏ qua.
  */
 final class OutboxWorker
 {
@@ -113,6 +113,11 @@ final class OutboxWorker
         Context::add('correlation_id', $record->correlation_id ?? $previous);
 
         try {
+            // Gia hạn khoá ngay trước khi gửi: batch chậm (mỗi webhook tới 13 s) có thể quá hạn `processing`; message đã bị
+            // worker khác thu hồi thì bỏ qua — không gửi trùng.
+            if (! $this->renewLease($record)) {
+                return;
+            }
             try {
                 $result = $this->router->deliver($record);
             } catch (CircuitOpen $open) {
@@ -163,6 +168,21 @@ final class OutboxWorker
 
         $level = $status === MessageStatus::Pending ? 'info' : 'error';
         Log::log($level, 'Gửi message tích hợp thất bại.', [...$context, 'status' => $status->value, 'error' => $result->error]);
+    }
+
+    /**
+     * Còn giữ message (đúng lock_token, còn `processing`) thì gia hạn khoá. Kiểm tra bằng truy vấn đọc: MySQL đếm dòng thực sự
+     * đổi, gia hạn trong cùng giây với lúc nhận message trả 0 dù vẫn giữ.
+     */
+    private function renewLease(OutboxRecord $record): bool
+    {
+        $owned = $record->newQuery()->whereKey($record->getKey())->where('lock_token', $record->lock_token)->where('status', MessageStatus::Processing);
+        if (! (clone $owned)->exists()) {
+            return false;
+        }
+        $owned->update(['locked_at' => now()]);
+
+        return true;
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Integration\Tests\Feature\Fixtures;
 
+use Closure;
 use Modules\Integration\Contracts\Connector;
 use Modules\Integration\Contracts\Data\DeliveryResult;
 use Modules\Integration\Contracts\Data\HealthStatus;
@@ -24,10 +25,14 @@ final class FakeErpConnector implements Connector
     /** Ghi mỗi lần gửi vào file (concurrency test nhiều tiến trình). */
     public static ?string $logFile = null;
 
+    /** Chạy trong lúc gửi (vd. giả lập worker khác chen vào giữa batch). */
+    public static ?Closure $during = null;
+
     public static function reset(): void
     {
         self::$sent = [];
         self::$results = [];
+        self::$during = null;
     }
 
     public function system(): string
@@ -43,6 +48,9 @@ final class FakeErpConnector implements Connector
     public function send(OutboxMessage $message): DeliveryResult
     {
         self::$sent[] = $message;
+        if (self::$during !== null) {
+            (self::$during)($message);
+        }
         if (self::$logFile !== null) {
             file_put_contents(self::$logFile, "{$message->messageId} {$message->aggregateId} {$message->messageType}".PHP_EOL, FILE_APPEND | LOCK_EX);
         }

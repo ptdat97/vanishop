@@ -170,7 +170,7 @@ Kết quả ghi vào `integration_reconciliations`, có báo cáo chênh lệch 
 | Envelope | Như [api §5.1](../06-api/api.md), thêm `aggregate: {type, id}` |
 | Trạng thái message | `pending` (chờ gửi hoặc đã hẹn retry), `processing`, `sent`, `failed` (lỗi vĩnh viễn: 4xx, mapping thiếu, connector bị tắt — không tự retry), `dead` (hết lượt retry). Inbox dùng `received` thay cho `pending`, `processed` thay cho `sent`, thêm `ignored_stale` |
 | Thứ tự | Worker chỉ lấy message đầu hàng của mỗi (target, aggregate): message sau chờ khi message trước còn `pending`/`processing`. `failed`/`dead` **không** chặn hàng (tránh kẹt vô hạn); replay sau khi sửa |
-| Retry | 6 lần thử lại (1m, 5m, 15m, 1h, 6h, 24h ± 20%), tổng 7 lần gửi; cấu hình `vanishop.integration.retry_delays`. Message `processing` quá `processing_timeout` (600s) được trả về hàng đợi |
+| Retry | 6 lần thử lại (1m, 5m, 15m, 1h, 6h, 24h ± 20%), tổng 7 lần gửi; cấu hình `vanishop.integration.retry_delays`. Message `processing` quá `processing_timeout` (600s) được trả về hàng đợi; worker gia hạn khoá trước mỗi lần gửi và bỏ qua message đã bị worker khác thu hồi (batch chậm không gửi trùng) |
 | Webhook | Subscription thuộc một Integration Client (dùng data scope của client). Lỗi liên tục ≥ 24h → `paused` + log cảnh báo; khi `paused` không nhận message mới, đối tác bắt kịp qua `GET /events?after=` rồi được bật lại trong Admin. Mẫu `event_types`: `*`, `order.*`, hoặc tên chính xác |
 | Key | `integration_client_keys.secret` lưu **mã hoá** bằng `APP_KEY` (không phải hash) vì server cần secret để kiểm HMAC. Tối đa 2 key còn hiệu lực |
 | Chữ ký request | `X-Vani-Key-Id` + `X-Vani-Signature: t=,v1=hmac(secret, t + "." + METHOD + "." + path?query + "." + body)` — xem [api §5.1](../06-api/api.md) |

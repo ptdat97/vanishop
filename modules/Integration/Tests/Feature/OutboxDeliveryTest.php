@@ -202,6 +202,25 @@ it('worker cũ trả lỗi muộn không ghi đè trạng thái sent của worke
         ->and(($this->row)()->attempts)->toBe(1);
 });
 
+it('message cuối batch bị worker khác thu hồi trong lúc batch còn chạy → worker này không gửi trùng', function () {
+    $this->subscription->delete();
+    app(Extensions::class)->tag([FakeErpConnector::class], Connector::TAG);
+    H::publish('order.created', 'LU-1');
+    H::publish('order.created', 'LU-2');
+    // Gửi LU-1 lâu quá hạn processing: worker B thu hồi LU-2 và đang giữ nó bằng token của B.
+    FakeErpConnector::$during = function (OutboxMessage $message): void {
+        if ($message->aggregateId === 'LU-1') {
+            OutboxRecord::query()->where('aggregate_id', 'LU-2')->update(['status' => 'processing', 'locked_at' => now(), 'lock_token' => 'worker-B']);
+        }
+    };
+
+    ($this->work)();
+
+    expect(array_map(fn (OutboxMessage $message): string => $message->aggregateId, FakeErpConnector::$sent))->toBe(['LU-1'])
+        ->and(($this->row)('LU-1')->status->value)->toBe('sent')
+        ->and(($this->row)('LU-2')->lock_token)->toBe('worker-B');
+});
+
 ConnectorContract::define(
     'fixture fake-erp (mẫu cách dùng bộ contract)',
     fn () => new FakeErpConnector,
