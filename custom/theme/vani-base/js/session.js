@@ -1,4 +1,26 @@
 import { readVariantState } from './product-variants.js';
+
+/** `AbortSignal.timeout` / `AbortSignal.any` chưa có trên Safari < 16 / < 17.4: tự dựng bằng AbortController. */
+function timeoutSignal(ms) {
+    if (AbortSignal.timeout) return AbortSignal.timeout(ms);
+    const controller = new AbortController();
+    setTimeout(() => controller.abort(new DOMException('The operation timed out.', 'TimeoutError')), ms);
+    return controller.signal;
+}
+
+function anySignal(signals) {
+    if (signals.length < 2) return signals[0];
+    if (AbortSignal.any) return AbortSignal.any(signals);
+    const controller = new AbortController();
+    for (const signal of signals) {
+        if (signal.aborted) {
+            controller.abort(signal.reason);
+            break;
+        }
+        signal.addEventListener('abort', () => controller.abort(signal.reason), { once: true });
+    }
+    return controller.signal;
+}
 export function createSession({ urls, cartPage, t }) {
     let csrfToken = null;
     /** Phiên đã áp dụng gần nhất: vùng DOM thay sau (`vani:content-updated`) dùng lại để điền phần riêng của khách. */
@@ -76,7 +98,7 @@ export function createSession({ urls, cartPage, t }) {
                 body = JSON.stringify(data ?? {});
             }
         }
-        const signals = [signal, timeout ? AbortSignal.timeout(timeout) : null].filter(Boolean);
+        const signals = [signal, timeout ? timeoutSignal(timeout) : null].filter(Boolean);
         const response = await fetch(url, {
             method,
             headers: { ...headers, ...extra },
@@ -84,7 +106,7 @@ export function createSession({ urls, cartPage, t }) {
             credentials: 'same-origin',
             keepalive,
             redirect,
-            signal: signals.length > 1 ? AbortSignal.any(signals) : signals[0],
+            signal: anySignal(signals),
         });
         // Phiên hết hạn (419): lấy token mới, thử lại một lần.
         if (response.status === 419 && withCsrf && !options.retried) {
