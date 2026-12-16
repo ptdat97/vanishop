@@ -17,8 +17,10 @@ import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
 type Option<T = string | number> = { value: T; label: string };
-type Condition = { type: string; value: unknown };
-type Step = { id?: string; type: string; config: Record<string, unknown>; notification_type?: string | null };
+/** Giá trị điều kiện/cấu hình bước: kiểu dữ liệu form của Inertia không nhận `unknown`. */
+type FieldValue = string | number | boolean | null | Array<string | number>;
+type Condition = { type: string; value: FieldValue };
+type Step = { id?: string; type: string; config: Record<string, FieldValue>; notification_type?: string | null };
 type TriggerOption = Option<string> & { conditions: string[]; steps: string[]; lookup: string };
 type DryRun = {
     found: boolean;
@@ -90,7 +92,7 @@ function addCondition(type: string): void {
 
 const newStep = ref('');
 function addStep(type: string): void {
-    const defaults: Record<string, Record<string, unknown>> = {
+    const defaults: Record<string, Record<string, FieldValue>> = {
         notify: { category: 'transactional' },
         issue_voucher: { promotion_id: null, prefix: '', valid_days: 30 },
         tag: { tag: '' },
