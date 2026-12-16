@@ -106,6 +106,10 @@ final class ReturnService implements Returns
 
             $orderLines = collect($this->orders->lines($orderId))->keyBy('id');
             $taken = $this->records->takenQuantities($orderId);
+            $exceeded = ReturnLimits::firstExceeded($lines, $delivered, $taken);
+            if ($exceeded !== null) {
+                throw ReturnRejected::quantityExceeded(...$exceeded);
+            }
             $count = ReturnRequest::query()->where('order_id', $orderId)->count();
 
             $return = ReturnRequest::query()->create([
@@ -113,11 +117,6 @@ final class ReturnService implements Returns
                 'status' => ReturnStatus::Requested, 'reason_code' => $reasonCode, 'resolution' => $exchanges === [] ? 'refund' : 'exchange', 'customer_note' => $note === null ? null : mb_substr(trim($note), 0, 500),
                 'source' => $source, 'refund_amount' => 0, 'currency_code' => $order->currencyCode,
             ]);
-
-            $exceeded = ReturnLimits::firstExceeded($lines, $delivered, $taken);
-            if ($exceeded !== null) {
-                throw ReturnRejected::quantityExceeded(...$exceeded);
-            }
 
             $total = 0;
             foreach ($lines as $lineId => $quantity) {
