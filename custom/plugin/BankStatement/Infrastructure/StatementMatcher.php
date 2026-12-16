@@ -4,17 +4,20 @@ declare(strict_types=1);
 
 namespace Plugin\BankStatement\Infrastructure;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Payment\Contracts\Payments;
 use Modules\Payment\Contracts\Reconciliations;
+use Modules\Shared\Domain\BusinessRuleViolation;
 use Plugin\BankStatement\BankStatementServiceProvider;
 
 /**
  * Khớp sao kê với đơn chuyển khoản (EP v3 X5): nội dung chuyển khoản chứa số đơn (cửa hàng hướng dẫn "nội dung = số đơn")
  * + số tiền đúng bằng khoản chờ → xác nhận đã nhận tiền (`Payments::confirmManually`). Thiếu/thừa tiền, không thấy số đơn,
- * đơn không chờ chuyển khoản → dòng lệch trong `Reconciliations`. Idempotent theo mã giao dịch ngân hàng.
+ * đơn không chờ chuyển khoản, cổng không cho xác nhận tay → dòng lệch trong `Reconciliations`. Chỉ đọc tiền vào: dòng ghi
+ * nợ (số âm) bị bỏ qua. Idempotent theo mã giao dịch ngân hàng.
  */
 final class StatementMatcher
 {
@@ -42,8 +45,8 @@ final class StatementMatcher
         $result = ['confirmed' => 0, 'mismatched' => 0, 'duplicate' => 0];
         foreach (array_slice($rows, 1) as $row) {
             $reference = trim((string) ($row[$ref] ?? ''));
-            $paid = (int) preg_replace('/\D+/', '', (string) ($row[$amount] ?? ''));
-            if ($reference === '' || $paid <= 0) {
+            $paid = self::credit((string) ($row[$amount] ?? ''));
+            if ($reference === '' || $paid === null || $paid <= 0) {
                 continue;
             }
             $outcome = $this->match($reference, $paid, (string) ($row[$content] ?? ''));
@@ -75,11 +78,35 @@ final class StatementMatcher
 
             return $record(false, $note) ? 'mismatched' : 'duplicate';
         }
-        if (! $record(true, __('vani-bank-statement::texts.statement_matcher.order_number', ['number' => $order->number]))) {
-            return 'duplicate';
-        }
-        $this->payments->confirmManually($paymentId, __('vani-bank-statement::texts.statement_matcher.bank_statement_reference', ['reference' => $reference]));
 
-        return 'confirmed';
+        try {
+            $confirmed = DB::transaction(function () use ($record, $order, $paymentId, $reference): bool {
+                if (! $record(true, __('vani-bank-statement::texts.statement_matcher.order_number', ['number' => $order->number]))) {
+                    return false;
+                }
+                $this->payments->confirmManually($paymentId, __('vani-bank-statement::texts.statement_matcher.bank_statement_reference', ['reference' => $reference]));
+
+                return true;
+            });
+        } catch (BusinessRuleViolation $rejected) {
+            $note = __('vani-bank-statement::texts.statement_matcher.order_number_cannot_confirm', ['number' => $order->number, 'reason' => $rejected->getMessage()]);
+
+            return $record(false, $note) ? 'mismatched' : 'duplicate';
+        }
+
+        return $confirmed ? 'confirmed' : 'duplicate';
+    }
+
+    /**
+     * Số tiền ghi có (₫): "330.000", "330,000.00", "330.000,00" → 330000. Ghi nợ ("-330.000", "(330.000)") → null.
+     */
+    private static function credit(string $cell): ?int
+    {
+        $cell = trim($cell);
+        if (preg_match('/^[^\d]*[-−(]/u', $cell) === 1) {
+            return null;
+        }
+
+        return (int) preg_replace('/\D+/', '', (string) preg_replace('/[.,]\d{1,2}$/', '', $cell));
     }
 }

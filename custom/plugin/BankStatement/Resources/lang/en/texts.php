@@ -13,6 +13,7 @@ return [
         'no_order_number_found_description' => 'No order number found in the description:',
         'order_number' => 'Order :number',
         'order_number_amount_does_not' => 'Order :number: amount does not match',
+        'order_number_cannot_confirm' => 'Order :number: the payment cannot be confirmed from a statement (:reason)',
         'order_number_not_awaiting_bank' => 'Order :number: not awaiting a bank transfer (:status)',
         'statement_needs_columns_m_gd' => 'The statement needs the columns "Mã GD", "Số tiền", "Nội dung" in the first row.',
     ],

@@ -62,3 +62,26 @@ it('khớp số đơn + đúng tiền → xác nhận đã nhận tiền; lệch
 it('sao kê thiếu cột bắt buộc bị từ chối', function () {
     $this->post($this->tool, ['file' => UploadedFile::fake()->createWithContent('saoke.csv', "Ngày;Tiền\n1;2\n")])->assertSessionHasErrors('file');
 });
+
+it('số tiền ghi nợ (âm) bị bỏ qua; số tiền có phần thập phân .00/,00 đọc đúng', function () {
+    [$a, $b, $c] = [($this->place)(), ($this->place)(), ($this->place)()];
+    $csv = "Mã GD;Số tiền;Nội dung\nFT101;-330.000;Hoan tien {$a->number}\nFT102;330000.00;{$b->number}\nFT103;\"330.000,00\";{$c->number}\n";
+
+    $this->post($this->tool, ['file' => UploadedFile::fake()->createWithContent('saoke.csv', $csv)])
+        ->assertSessionHas('success', 'Đã xác nhận 2 chuyển khoản; 0 giao dịch lệch (xem "Đối soát lệch"); bỏ qua 0 giao dịch đã nhập.');
+
+    $status = fn (Order $order): string => Payment::query()->withoutGlobalScopes()->where('order_id', $order->id)->value('status')->value;
+    expect($status($a))->toBe('pending')->and($status($b))->toBe('paid')->and($status($c))->toBe('paid');
+});
+
+it('khoản chờ của cổng không cho xác nhận tay → dòng lệch có ghi chú, các dòng sau vẫn được nhập', function () {
+    [$a, $b] = [($this->place)(), ($this->place)()];
+    DB::table('payments')->where('order_id', $a->id)->update(['gateway_code' => 'vnpay']);
+    $csv = "Mã GD;Số tiền;Nội dung\nFT201;330000;{$a->number}\nFT202;330000;{$b->number}\n";
+
+    $this->post($this->tool, ['file' => UploadedFile::fake()->createWithContent('saoke.csv', $csv)])
+        ->assertSessionHas('success', 'Đã xác nhận 1 chuyển khoản; 1 giao dịch lệch (xem "Đối soát lệch"); bỏ qua 0 giao dịch đã nhập.');
+
+    expect(DB::table('reconciliation_entries')->where('reference', 'FT201')->value('status'))->toBe('mismatch')
+        ->and(Payment::query()->withoutGlobalScopes()->where('order_id', $b->id)->value('status')->value)->toBe('paid');
+});

@@ -13,6 +13,7 @@ return [
         'no_order_number_found_description' => 'Không tìm thấy số đơn trong nội dung: ',
         'order_number' => 'Đơn :number',
         'order_number_amount_does_not' => 'Đơn :number: số tiền không khớp',
+        'order_number_cannot_confirm' => 'Đơn :number: cổng thanh toán không cho xác nhận theo sao kê (:reason)',
         'order_number_not_awaiting_bank' => 'Đơn :number: không chờ chuyển khoản (:status)',
         'statement_needs_columns_m_gd' => 'Sao kê cần cột "Mã GD", "Số tiền", "Nội dung" ở dòng đầu.',
     ],
