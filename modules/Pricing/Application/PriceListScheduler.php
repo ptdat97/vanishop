@@ -50,6 +50,38 @@ final class PriceListScheduler implements PriceListSchedule
         });
     }
 
+    /**
+     * Bảng giá đang bật có mốc bắt đầu/kết thúc (kể cả mở/đóng của lịch tuần) trong khoảng (`$since`, `$until`] — giá hiệu
+     * lực của các biến thể trong bảng đó đã đổi (không có PriceChanged). Không thuộc contract: lệnh tính lại giá bán dùng.
+     *
+     * @return list<int>
+     */
+    public function listsChangedBetween(int $since, int $until): array
+    {
+        if ($until <= $since) {
+            return [];
+        }
+        [$from, $to] = [Carbon::createFromTimestamp($since), Carbon::createFromTimestamp($until)];
+        $ids = PriceList::query()->where('status', 'active')
+            ->where(fn (Builder $query) => $query->where(fn (Builder $starts) => $starts->where('starts_at', '>', $from)->where('starts_at', '<=', $to))
+                ->orWhere(fn (Builder $ends) => $ends->where('ends_at', '>', $from)->where('ends_at', '<=', $to)))
+            ->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
+
+        $recurring = PriceList::query()->where('status', 'active')->whereNotNull('recurrence')
+            ->where(fn (Builder $query) => $query->whereNull('ends_at')->orWhere('ends_at', '>', $from))->get(['id', 'recurrence']);
+        foreach ($recurring as $list) {
+            $boundary = $list->schedule()?->nextBoundaryAfter($since, StoreClock::zone());
+            if ($boundary !== null && $boundary <= $until) {
+                $ids[] = $list->id;
+            }
+        }
+
+        $ids = array_values(array_unique($ids));
+        sort($ids);
+
+        return $ids;
+    }
+
     public function nextChangeAfter(int $now): ?int
     {
         $at = Carbon::createFromTimestamp($now);

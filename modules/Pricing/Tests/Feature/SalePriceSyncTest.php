@@ -1,11 +1,13 @@
 <?php
 
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Pricing\Contracts\Data\PriceQuotaRule;
 use Modules\Pricing\Contracts\Data\QuotaLine;
 use Modules\Pricing\Contracts\PriceQuotas;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
+use Modules\Shared\Support\StoreClock;
 
 require_once __DIR__.'/../../../Catalog/Tests/Feature/CatalogTestHelpers.php';
 require_once __DIR__.'/PricingTestHelpers.php';
@@ -56,4 +58,36 @@ it('suất giá hết thì giá bán về giá thường; huỷ đơn mở lại
 
     $quotas->revert(101);
     expect(($this->salePrice)())->toBe(200_000);
+});
+
+it('qua mốc lịch chỉ tính lại sản phẩm có giá trong bảng giá vừa qua mốc', function () {
+    $other = T::product(null, ['product_code' => 'AO01']);
+    [$otherVariant] = P::variants($other, ['M']);
+    P::priceList(['code' => 'base-ao'], [$otherVariant->id => [200_000]]);
+    P::priceList(['code' => 'sale', 'type' => 'sale', 'priority' => 10, 'ends_at' => now()->addHour()], [$this->small->id => [300_000]]);
+    $this->artisan('vani:pricing:sync-sale-prices')->assertSuccessful();
+    // Lệch cố ý ở sản phẩm không thuộc bảng giá qua mốc: lệnh không được chạm tới (lệnh hằng ngày mới sửa lệch).
+    DB::table('product_listing')->where('product_id', $other->id)->update(['sale_price_min' => 1]);
+
+    $this->travel(2)->hours();
+    $this->artisan('vani:pricing:sync-sale-prices')->assertSuccessful()->expectsOutputToContain('1 bảng giá');
+
+    expect(($this->salePrice)())->toBe(450_000)
+        ->and(DB::table('product_listing')->where('product_id', $other->id)->value('sale_price_min'))->toBe(1);
+});
+
+it('bảng giá theo lịch tuần: tính lại khi khung giờ mở và đóng', function () {
+    $this->travelTo(Carbon::parse('2026-12-14 09:30', StoreClock::zone()));
+    $sale = P::priceList(['code' => 'gio-vang', 'type' => 'sale', 'priority' => 10], [$this->small->id => [200_000], $this->large->id => [200_000]]);
+    T::seed(fn () => $sale->update(['recurrence' => [['days' => [1, 2, 3, 4, 5, 6, 7], 'from' => '10:00', 'to' => '12:00']]]));
+    $this->artisan('vani:pricing:sync-sale-prices')->assertSuccessful();
+    expect(($this->salePrice)())->toBe(450_000);
+
+    $this->travelTo(Carbon::parse('2026-12-14 10:01', StoreClock::zone()));
+    $this->artisan('vani:pricing:sync-sale-prices')->assertSuccessful();
+    expect(($this->salePrice)())->toBe(200_000);
+
+    $this->travelTo(Carbon::parse('2026-12-14 12:01', StoreClock::zone()));
+    $this->artisan('vani:pricing:sync-sale-prices')->assertSuccessful();
+    expect(($this->salePrice)())->toBe(450_000);
 });
