@@ -7,6 +7,9 @@ return [
         'customer_cannot_merged_itself' => 'Không thể hợp nhất khách với chính nó.',
         'only_two_active_customers_merged' => 'Chỉ hợp nhất được hai khách đang hoạt động.',
     ],
+    'admin_search' => [
+        'customers' => 'Khách hàng',
+    ],
     'customer_controller' => [
         'target_customer_not_found' => 'Không tìm thấy khách đích.',
     ],

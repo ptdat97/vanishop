@@ -6,6 +6,7 @@ namespace Modules\Ordering;
 
 use Modules\Catalog\Contracts\VariantUsage;
 use Modules\Extension\Contracts\AdminScreen;
+use Modules\Extension\Contracts\AdminSearchProvider;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\Flows;
 use Modules\Extension\Facades\Hook;
@@ -17,6 +18,7 @@ use Modules\Ordering\Application\CustomerOrderService;
 use Modules\Ordering\Application\EloquentOrderReader;
 use Modules\Ordering\Application\EloquentOrderStatistics;
 use Modules\Ordering\Application\Listeners\OrderDashboardTasks;
+use Modules\Ordering\Application\OrderAdminSearch;
 use Modules\Ordering\Application\OrderCommands;
 use Modules\Ordering\Application\OrderedVariants;
 use Modules\Ordering\Application\OrderFactory;
@@ -67,6 +69,7 @@ final class OrderingServiceProvider extends ModuleServiceProvider
 
     public function boot(PermissionRegistry $permissions, AdminNavigation $navigation): void
     {
+        $this->app->make(Extensions::class)->tag([OrderAdminSearch::class], AdminSearchProvider::TAG);
         // `vani:flows`: chốt vận hành (ADR-046), bước dựng lúc xem (plugin đang bật).
         $this->app->make(Flows::class)->describe(OrderingFlows::CONFIRM, 'ordering::texts.flows.confirm', fn (): array => $this->app->make(OrderingFlows::class)->confirm());
         Hook::onSlot('vani.admin.dashboard.tasks', fn (): array => $this->app->make(OrderDashboardTasks::class)());

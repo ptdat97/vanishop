@@ -5,11 +5,12 @@ import { t } from '@admin/i18n';
 import InsightView from '@admin/Components/Insights/InsightView.vue';
 import PeriodPicker from '@admin/Components/Insights/PeriodPicker.vue';
 import type { InsightData } from '@admin/Components/Insights/types';
-import { Head, Link } from '@inertiajs/vue3';
+import { Deferred, Head, Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 const props = defineProps<{
-    widgets: Array<{
+    /** Tải sau khi trang hiện (`Inertia::defer`): chưa có thì vẽ khung chờ. */
+    widgets?: Array<{
         key: string;
         label: string;
         width: number;
@@ -61,15 +62,30 @@ const span: Record<number, string> = {
                 </Link>
             </div>
         </section>
-        <PeriodPicker v-if="widgets.length" :period="period" :presets="presets" class="mb-4" />
-        <div v-if="widgets.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <AdminPanel v-for="widget in widgets" :key="widget.key" as="section" class="p-5" :class="span[widget.width]">
-                <h2 class="mb-3 text-sm font-medium text-slate-500">
-                    {{ widget.label }}
-                </h2>
-                <InsightView :data="widget.data" />
-            </AdminPanel>
-        </div>
-        <p v-else-if="!tasks.length" class="text-sm text-slate-500">{{ t('shared::admin.dashboard.no_content_yet_enable_reports') }}</p>
+        <Deferred data="widgets">
+            <template #fallback>
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" role="status" :aria-label="t('shared::admin.dashboard.loading_widgets')" data-widgets-loading>
+                    <div v-for="index in 6" :key="index" class="h-36 animate-pulse rounded-lg border border-slate-200 bg-white p-5">
+                        <div class="h-3 w-1/3 rounded bg-slate-100" />
+                        <div class="mt-4 h-7 w-1/2 rounded bg-slate-100" />
+                        <div class="mt-6 h-8 rounded bg-slate-100" />
+                    </div>
+                </div>
+            </template>
+            <template #default="{ reloading }">
+                <template v-if="widgets?.length">
+                    <PeriodPicker :period="period" :presets="presets" class="mb-4" />
+                    <div class="grid gap-4 transition-opacity sm:grid-cols-2 lg:grid-cols-3" :class="reloading ? 'opacity-60' : ''">
+                        <AdminPanel v-for="widget in widgets" :key="widget.key" as="section" class="p-5" :class="span[widget.width]">
+                            <h2 class="mb-3 text-sm font-medium text-slate-500">
+                                {{ widget.label }}
+                            </h2>
+                            <InsightView :data="widget.data" />
+                        </AdminPanel>
+                    </div>
+                </template>
+                <p v-else-if="!tasks.length" class="text-sm text-slate-500">{{ t('shared::admin.dashboard.no_content_yet_enable_reports') }}</p>
+            </template>
+        </Deferred>
     </div>
 </template>

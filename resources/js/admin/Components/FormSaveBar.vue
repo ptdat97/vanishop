@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { t } from '@admin/i18n';
 import { dangerButton, primaryButton } from '@admin/styles';
+import { useShortcut } from '@admin/useShortcut';
+import { ref } from 'vue';
 
 /**
  * Thanh lưu dính đáy trang của mọi form tạo/sửa: Xoá (nếu có) bên trái, nhắc "có thay đổi chưa lưu" và nút Lưu bên phải.
  * Đặt trong `<form>` (nút Lưu là `submit`); đặt ngoài form thì truyền `form` = id của form. Thao tác trạng thái
  * (Huỷ phiếu, Dừng chiến dịch…) để ở `PageHeader`, không đặt ở đây.
  */
-withDefaults(
+const props = withDefaults(
     defineProps<{
         processing: boolean;
         dirty?: boolean;
@@ -24,6 +26,12 @@ withDefaults(
     { dirty: false, form: undefined, saveLabel: undefined, disabled: false, deletable: false, deleteLabel: undefined, deleteDisabled: false, deleteHint: null },
 );
 defineEmits<{ delete: [] }>();
+
+const saveButton = ref<HTMLButtonElement | null>(null);
+// Ctrl/⌘ + S: lưu như bấm nút Lưu (kể cả khi đang gõ trong ô); bỏ qua khi đang lưu hoặc nút bị khoá.
+useShortcut('mod+s', () => {
+    if (!props.processing && !props.disabled) saveButton.value?.click();
+}, { label: t('shared::admin.shortcuts.save_form') });
 </script>
 
 <template>
@@ -45,6 +53,7 @@ defineEmits<{ delete: [] }>();
         <slot name="start" />
         <span v-if="dirty" class="ml-auto text-sm text-slate-500" data-form-dirty>{{ t('shared::admin.forms.unsaved') }}</span>
         <button
+            ref="saveButton"
             type="submit"
             :form="form"
             :class="[primaryButton, dirty ? '' : 'ml-auto']"

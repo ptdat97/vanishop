@@ -103,12 +103,14 @@ it('Tổng quan: widget theo thứ tự + quyền, widget lỗi bị bỏ, slot 
     $this->actingAs($staff, 'staff')->get('/admin')->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('Dashboard')
-            ->has('widgets', 2)
-            ->where('widgets.0.key', 'metric')
-            ->where('widgets.0.data', ['kind' => 'metric', 'label' => 'Đơn', 'value' => 7, 'format' => 'number', 'hint' => 'hint', 'previous' => null, 'trend' => []])
-            ->where('widgets.1.key', 'series')
-            ->where('widgets.1.width', 3)
-            ->where('widgets.1.data.values', [100, 250]));
+            ->missing('widgets')
+            ->loadDeferredProps(fn (Assert $reload) => $reload
+                ->has('widgets', 2)
+                ->where('widgets.0.key', 'metric')
+                ->where('widgets.0.data', ['kind' => 'metric', 'label' => 'Đơn', 'value' => 7, 'format' => 'number', 'hint' => 'hint', 'previous' => null, 'trend' => []])
+                ->where('widgets.1.key', 'series')
+                ->where('widgets.1.width', 3)
+                ->where('widgets.1.data.values', [100, 250])));
 });
 
 it('Báo cáo: menu chỉ hiện khi có báo cáo xem được; trang danh sách + chi tiết theo khoảng thời gian', function () {
@@ -205,10 +207,13 @@ it('Tổng quan: widget nhận khoảng thời gian đã chọn (mặc định 7
     $staff = StaffUser::factory()->withPermissions(['admin.access'])->create();
     $this->actingAs($staff, 'staff');
 
-    $this->get('/admin')->assertInertia(fn (Assert $page) => $page->where('period.preset', '7d')->where('widgets.0.data.value', 7)->has('presets.custom'));
-    $this->get('/admin?preset=custom&start=2026-09-01&end=2026-09-10')->assertInertia(fn (Assert $page) => $page->where('period', ['preset' => 'custom', 'start' => '2026-09-01', 'end' => '2026-09-10'])->where('widgets.0.data.value', 10));
+    $this->get('/admin')->assertInertia(fn (Assert $page) => $page->where('period.preset', '7d')->has('presets.custom')
+        ->loadDeferredProps(fn (Assert $reload) => $reload->where('widgets.0.data.value', 7)));
+    $this->get('/admin?preset=custom&start=2026-09-01&end=2026-09-10')->assertInertia(fn (Assert $page) => $page->where('period', ['preset' => 'custom', 'start' => '2026-09-01', 'end' => '2026-09-10'])
+        ->loadDeferredProps(fn (Assert $reload) => $reload->where('widgets.0.data.value', 10)));
     $this->get('/admin?preset=custom&start=2026-09-10&end=2026-09-01')->assertOk()->assertInertia(fn (Assert $page) => $page->where('period.preset', '7d'));
     $this->get('/admin?preset[]=x')->assertOk()->assertInertia(fn (Assert $page) => $page->where('period.preset', '7d'));
 
-    expect($seen)->toHaveCount(4);
+    // Widget chỉ chạy ở lượt tải sau (deferred), không chạy khi mở trang.
+    expect($seen)->toHaveCount(2);
 });

@@ -3,6 +3,9 @@
 // Chuỗi hiển thị từ server (ADR-049): nhãn định nghĩa, thông báo, lỗi — đọc bằng __('<namespace>::texts.<mục>.<khoá>').
 
 return [
+    'admin_search' => [
+        'orders' => 'Đơn hàng',
+    ],
     'flows' => [
         'audit' => 'Ghi nhật ký thao tác (nguồn: nhân viên hoặc system:<plugin>)',
         'confirm' => 'Xác nhận đơn (chốt ①: nhân viên, hàng loạt, tự động hoá của plugin)',

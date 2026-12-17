@@ -10,6 +10,20 @@ return [
         'open_list' => 'Mở danh sách',
         'searching' => 'Đang tìm…',
     ],
+    'command_palette' => [
+        'description' => 'Gõ tên trang, số đơn, SĐT, tên hoặc mã sản phẩm, khách hàng.',
+        'failed' => 'Không tìm được, thử lại.',
+        'hint_close' => 'đóng',
+        'hint_new_tab' => 'mở tab mới',
+        'hint_open' => 'mở',
+        'hint_select' => 'chọn',
+        'no_results' => 'Không tìm thấy kết quả.',
+        'open' => 'Tìm nhanh',
+        'pages' => 'Trang',
+        'placeholder' => 'Tìm trang, số đơn, SĐT, sản phẩm, khách hàng…',
+        'searching' => 'Đang tìm…',
+        'title' => 'Tìm nhanh',
+    ],
     'confirm_dialog' => [
         'choose' => '— Chọn —',
         'consented' => 'Đồng ý',
@@ -21,6 +35,7 @@ return [
         'nothing_pending' => 'Không có việc tồn đọng',
         'overview' => 'Tổng quan',
         'pending_queues_have_work' => ':pending hàng đợi đang có việc',
+        'loading_widgets' => 'Đang tải số liệu…',
     ],
     'data_table' => [
         'no_filtered_results' => 'Không có kết quả khớp bộ lọc.',
@@ -201,6 +216,13 @@ return [
     ],
     'select' => [
         'choose' => '— Chọn —',
+    ],
+    'shortcuts' => [
+        'group_general' => 'Chung',
+        'group_page' => 'Trang này',
+        'save_form' => 'Lưu',
+        'show_help' => 'Xem phím tắt',
+        'title' => 'Phím tắt',
     ],
     'sku_picker' => [
         'collapse_all' => 'Thu gọn tất cả',

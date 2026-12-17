@@ -139,6 +139,9 @@ return [
         'ward' => 'Ward',
         'ward_code' => 'Ward code',
         'which_vat' => 'Of which VAT',
+        'shortcut_confirm_next' => 'Run ":action" for this order?',
+        'shortcut_next_action' => 'Next step for the order (asks first)',
+        'shortcut_note' => 'Write an internal note',
     ],
     'pricing_trace' => [
         'title' => 'Why this price',

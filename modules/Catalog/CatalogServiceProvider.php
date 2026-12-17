@@ -27,6 +27,7 @@ use Modules\Catalog\Application\Media\MediaLibrary;
 use Modules\Catalog\Application\Media\MediaModels;
 use Modules\Catalog\Application\Products\EloquentVariantDirectory;
 use Modules\Catalog\Application\Products\ListingPublicationSchedule;
+use Modules\Catalog\Application\Products\ProductAdminSearch;
 use Modules\Catalog\Application\Products\ProductIdentifiers;
 use Modules\Catalog\Application\Products\ProductImporter;
 use Modules\Catalog\Application\Products\ProductListPrices;
@@ -78,6 +79,7 @@ use Modules\Catalog\Persistence\Models\ProductCollection;
 use Modules\Catalog\Persistence\Models\ProductCollectionTranslation;
 use Modules\Catalog\Persistence\Models\Variant;
 use Modules\Extension\Contracts\AdminScreen;
+use Modules\Extension\Contracts\AdminSearchProvider;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\PermissionRegistry;
@@ -147,6 +149,7 @@ final class CatalogServiceProvider extends ModuleServiceProvider
 
     public function boot(PermissionRegistry $permissions, AdminNavigation $navigation): void
     {
+        $this->app->make(Extensions::class)->tag([ProductAdminSearch::class], AdminSearchProvider::TAG);
         // Ảnh chọn ở cấu hình kiểu `media` là "đang dùng" trong Thư viện ảnh (backlog L22).
         Event::listen(SettingChanged::class, DeclareSettingMedia::class);
         // Cache trang (ADR-051): sản phẩm, giá, tồn đổi → xoá theo tag trong lô kế tiếp.

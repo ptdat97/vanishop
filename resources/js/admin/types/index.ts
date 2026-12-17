@@ -76,7 +76,7 @@ export interface SharedProps {
     navigationGroups: NavigationGroup[];
     /** Mục menu chứa trang đang mở + tab trang con của mục đó (`AdminNavigation::tabsFor`). */
     navigationTabs?: { menu: string | null; tabs: NavigationTab[] };
-    urls: { logout?: string; profile?: string; media?: string | null };
+    urls: { logout?: string; profile?: string; media?: string | null; search?: string };
     [key: string]: unknown;
 }
 

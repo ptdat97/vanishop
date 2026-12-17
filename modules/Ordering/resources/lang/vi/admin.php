@@ -139,6 +139,9 @@ return [
         'ward' => 'Phường/xã',
         'ward_code' => 'Mã phường/xã',
         'which_vat' => 'Trong đó VAT',
+        'shortcut_confirm_next' => 'Chạy bước ":action" cho đơn này?',
+        'shortcut_next_action' => 'Bước tiếp theo của đơn (hỏi lại trước)',
+        'shortcut_note' => 'Viết ghi chú nội bộ',
     ],
     'pricing_trace' => [
         'title' => 'Vì sao ra giá này',

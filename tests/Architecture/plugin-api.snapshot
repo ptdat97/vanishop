@@ -296,6 +296,13 @@ class Modules\Customer\Events\CustomerRegistered
   static dispatchIf($boolean, ...$arguments)
   static dispatchUnless($boolean, ...$arguments)
   static broadcast(...$arguments)
+interface Modules\Extension\Contracts\AdminSearchProvider
+  const TAG = 'vani.admin.search'
+  key(): string
+  label(): string
+  permission(): ?string
+  order(): int
+  search(string $term, int $limit): array
 interface Modules\Extension\Contracts\DashboardWidget
   const TAG = 'vani.admin.dashboard.widgets'
   key(): string
@@ -375,6 +382,9 @@ class Modules\Extension\Contracts\Data\ReportPeriod
 class Modules\Extension\Contracts\Data\ReportResult
   __construct(Modules\Extension\Contracts\Data\Table $table, array $summary = array (
 ), Modules\Extension\Contracts\Data\Series|Modules\Extension\Contracts\Data\Breakdown|Modules\Extension\Contracts\Data\Heatmap|null $chart = NULL)
+  toArray(): array
+class Modules\Extension\Contracts\Data\SearchResult
+  __construct(string $title, string $url, ?string $subtitle = NULL)
   toArray(): array
 class Modules\Extension\Contracts\Data\Series
   const STYLES = array (

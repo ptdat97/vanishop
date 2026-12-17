@@ -18,6 +18,7 @@ use Modules\Customer\Application\AccountEmails;
 use Modules\Customer\Application\AuthService;
 use Modules\Customer\Application\ConsentService;
 use Modules\Customer\Application\CustomerAccountService;
+use Modules\Customer\Application\CustomerAdminSearch;
 use Modules\Customer\Application\CustomerApiSignInService;
 use Modules\Customer\Application\CustomerDirectoryService;
 use Modules\Customer\Application\CustomerNoteService;
@@ -45,6 +46,7 @@ use Modules\Customer\Http\Middleware\CustomerSession;
 use Modules\Customer\Persistence\Models\Customer;
 use Modules\Customer\Persistence\Models\CustomerAccessToken;
 use Modules\Extension\Contracts\AdminScreen;
+use Modules\Extension\Contracts\AdminSearchProvider;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\Requirement;
 use Modules\Extension\Facades\Hook;
@@ -113,6 +115,7 @@ final class CustomerServiceProvider extends ModuleServiceProvider
 
     public function boot(PermissionRegistry $permissions, AdminNavigation $navigation, Router $router): void
     {
+        $this->app->make(Extensions::class)->tag([CustomerAdminSearch::class], AdminSearchProvider::TAG);
         // Xác minh khi khách tự đăng ký (0.5.114): Admin → Cài đặt → Bán hàng & thuế.
         $this->app->make(Settings::class)->define(new SettingDefinition(
             'core', AuthService::VERIFICATION_SETTING, 'customer::texts.registration_verification.label', 'select', AuthService::VERIFY_EMAIL,

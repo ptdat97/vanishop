@@ -10,6 +10,9 @@ return [
         'no_sku' => 'No SKU',
         'sku_missing_weight' => 'SKU without weight (using the default)',
     ],
+    'admin_search' => [
+        'products' => 'Products',
+    ],
     'catalog_navigation' => [
         'attributes' => 'Attributes',
         'brand' => 'Brand',

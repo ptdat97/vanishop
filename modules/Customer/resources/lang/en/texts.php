@@ -7,6 +7,9 @@ return [
         'customer_cannot_merged_itself' => 'A customer cannot be merged with itself.',
         'only_two_active_customers_merged' => 'Only two active customers can be merged.',
     ],
+    'admin_search' => [
+        'customers' => 'Customers',
+    ],
     'customer_controller' => [
         'target_customer_not_found' => 'Target customer not found.',
     ],

@@ -7,6 +7,7 @@ use Modules\Extension\Http\Controllers\Admin\CacheController;
 use Modules\Extension\Http\Controllers\Admin\OperationTaskController;
 use Modules\Extension\Http\Controllers\Admin\PluginController;
 use Modules\Extension\Http\Controllers\Admin\ReportController;
+use Modules\Extension\Http\Controllers\Admin\SearchController;
 use Modules\Extension\Http\Controllers\Admin\SettingsController;
 
 Route::get('plugins', [PluginController::class, 'index'])->name('plugins.index');
@@ -35,6 +36,7 @@ Route::post('extensions/{resource}/tools/{plugin}/{key}', AdminToolController::c
 Route::post('extensions/{resource}/actions/{plugin}/{key}', AdminActionController::class)
     ->where(['resource' => '[a-z_]+', 'plugin' => '[a-z0-9.-]+', 'key' => '[a-z0-9_.-]+'])
     ->name('extensions.action');
+Route::get('search', SearchController::class)->middleware('throttle:120,1')->name('search');
 Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
 Route::get('reports/{key}', [ReportController::class, 'show'])->where('key', '[a-z0-9_-]+')->name('reports.show');
 Route::get('reports/{key}/export', [ReportController::class, 'export'])->where('key', '[a-z0-9_-]+')->name('reports.export');

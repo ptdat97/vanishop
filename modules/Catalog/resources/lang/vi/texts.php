@@ -10,6 +10,9 @@ return [
         'no_sku' => 'Chưa có SKU',
         'sku_missing_weight' => 'SKU chưa nhập khối lượng (đang dùng mặc định)',
     ],
+    'admin_search' => [
+        'products' => 'Sản phẩm',
+    ],
     'catalog_navigation' => [
         'attributes' => 'Thuộc tính',
         'brand' => 'Thương hiệu',

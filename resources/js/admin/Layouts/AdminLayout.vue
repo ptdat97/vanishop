@@ -3,10 +3,14 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import { useElementSize } from '@vueuse/core';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { t } from '@admin/i18n';
+import { comboLabel } from '@admin/shortcuts';
+import { isMac } from '@admin/useShortcut';
 import AdminButton from '../Components/AdminButton.vue';
+import CommandPalette from '../Components/CommandPalette.vue';
 import ConfirmDialog from '../Components/ConfirmDialog.vue';
 import LocaleSwitcher from '../Components/LocaleSwitcher.vue';
 import ModuleTabs from '../Components/ModuleTabs.vue';
+import ShortcutHelp from '../Components/ShortcutHelp.vue';
 import Toaster from '../Components/Toaster.vue';
 import type { NavigationItem, SharedProps } from '../types';
 
@@ -155,6 +159,9 @@ function isCurrent(key: string, url: string): boolean {
         || (key !== 'dashboard' && key !== 'plugins' && current.startsWith(path + '/'));
 }
 
+const paletteOpen = ref(false);
+const paletteKeys = comboLabel('mod+k', isMac());
+
 function logout(): void {
     if (page.props.urls.logout) {
         router.post(page.props.urls.logout);
@@ -246,6 +253,15 @@ function logout(): void {
                 >
                     {{ t('shared::admin.layout.open_menu') }}
                 </button>
+                <button
+                    type="button"
+                    class="flex items-center gap-3 rounded-md border border-slate-300 px-3 py-1.5 text-slate-500 hover:border-slate-900 hover:text-slate-900 md:mr-auto md:min-w-64"
+                    data-open-command-palette
+                    @click="paletteOpen = true"
+                >
+                    <span>{{ t('shared::admin.command_palette.open') }}</span>
+                    <kbd class="ml-auto rounded border border-slate-200 bg-slate-50 px-1.5 font-sans text-xs" aria-hidden="true">{{ paletteKeys }}</kbd>
+                </button>
                 <div class="flex min-w-0 items-center justify-end gap-4 max-md:flex-wrap max-md:gap-2">
                     <LocaleSwitcher />
                     <a href="/" target="_blank" rel="noopener noreferrer" class="text-slate-600 hover:text-slate-900">{{ t('shared::admin.layout.view_store') }}</a>
@@ -261,5 +277,7 @@ function logout(): void {
         </div>
         <Toaster />
         <ConfirmDialog />
+        <CommandPalette v-model:open="paletteOpen" />
+        <ShortcutHelp />
     </div>
 </template>

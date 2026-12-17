@@ -10,6 +10,20 @@ return [
         'open_list' => 'Open the list',
         'searching' => 'Searching…',
     ],
+    'command_palette' => [
+        'description' => 'Type a page name, order number, phone, product or customer name or code.',
+        'failed' => 'Search failed, try again.',
+        'hint_close' => 'close',
+        'hint_new_tab' => 'open in new tab',
+        'hint_open' => 'open',
+        'hint_select' => 'select',
+        'no_results' => 'No results.',
+        'open' => 'Quick search',
+        'pages' => 'Pages',
+        'placeholder' => 'Search pages, order numbers, phones, products, customers…',
+        'searching' => 'Searching…',
+        'title' => 'Quick search',
+    ],
     'confirm_dialog' => [
         'choose' => '— Choose —',
         'consented' => 'Consented',
@@ -21,6 +35,7 @@ return [
         'nothing_pending' => 'Nothing pending',
         'overview' => 'Overview',
         'pending_queues_have_work' => ':pending queues have work',
+        'loading_widgets' => 'Loading figures…',
     ],
     'data_table' => [
         'no_filtered_results' => 'No results match the filters.',
@@ -201,6 +216,13 @@ return [
     ],
     'select' => [
         'choose' => '— Choose —',
+    ],
+    'shortcuts' => [
+        'group_general' => 'General',
+        'group_page' => 'This page',
+        'save_form' => 'Save',
+        'show_help' => 'Show keyboard shortcuts',
+        'title' => 'Keyboard shortcuts',
     ],
     'sku_picker' => [
         'collapse_all' => 'Collapse all',

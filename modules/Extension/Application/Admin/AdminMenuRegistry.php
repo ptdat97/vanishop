@@ -126,6 +126,19 @@ final class AdminMenuRegistry implements AdminNavigation
         ], $items);
     }
 
+    public function visibleTabs(): array
+    {
+        $tabs = array_filter($this->tabs, fn (array $tab): bool => $this->allowed($tab));
+        uasort($tabs, fn (array $a, array $b): int => [$a['menu'], $a['order'], $a['key']] <=> [$b['menu'], $b['order'], $b['key']]);
+
+        return array_values(array_map(fn (array $tab): array => [
+            'key' => $tab['key'],
+            'label' => __($tab['label']),
+            'url' => route($tab['route']),
+            'menu' => isset($this->items[$tab['menu']]) ? __($this->items[$tab['menu']]['label']) : null,
+        ], $tabs));
+    }
+
     /**
      * Route có, nhân viên có quyền, plugin (nếu có) đang bật.
      *

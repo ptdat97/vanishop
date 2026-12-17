@@ -11,6 +11,7 @@ import PricingTrace from '../../Components/PricingTrace.vue';
 import Select from '@admin/Components/Select.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { toast } from '@admin/toast';
+import { useShortcut } from '@admin/useShortcut';
 import {
     confirmAction,
     promptFields,
@@ -1028,6 +1029,17 @@ function statusLabel(status: string): string {
  * Notes
  * -------------------------------------------------------------------------- */
 
+const noteInput = ref<HTMLInputElement | null>(null);
+
+// Phím tắt của trang đơn (bảng "Phím tắt" — phím ?): bước tiếp theo luôn hỏi lại trước khi chạy.
+useShortcut('mod+enter', () => {
+    const action = nextAction.value;
+    if (!action || actionPending.value) return;
+    runAction(action.fields?.length || action.confirm ? action : { ...action, confirm: t('ordering::admin.orders_show.shortcut_confirm_next', { action: action.label }) });
+}, { label: t('ordering::admin.orders_show.shortcut_next_action') });
+useShortcut('n', () => noteInput.value?.focus(), { label: t('ordering::admin.orders_show.shortcut_note') });
+useShortcut('p', () => window.open(props.printUrl, '_blank', 'noopener'), { label: t('ordering::admin.orders_show.print_packing_slip') });
+
 const noteForm = useForm({
     note: '',
 });
@@ -1585,7 +1597,7 @@ function addNote(): void {
 
                 <!-- Internal note -->
                 <form v-if="can.note" class="mt-3 flex gap-2" @submit.prevent="addNote">
-                    <input v-model="noteForm.note" :class="inputClass" :placeholder="t(
+                    <input ref="noteInput" v-model="noteForm.note" :class="inputClass" :placeholder="t(
                         'ordering::admin.orders_show.internal_note',
                     )
                         " maxlength="2000" />

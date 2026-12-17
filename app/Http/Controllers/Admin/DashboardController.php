@@ -27,7 +27,8 @@ final class DashboardController
         $period = $this->period($request);
 
         return Inertia::render('Dashboard', [
-            'widgets' => $widgets->visible($period),
+            // Widget tính số liệu (có thể chậm): tải sau khi trang đã hiện, trang vẽ khung chờ.
+            'widgets' => Inertia::defer(fn (): array => $widgets->visible($period)),
             'tasks' => $this->tasks(),
             'period' => $period->toArray(),
             'presets' => array_map(fn (string $label): string => __($label), ReportPeriod::PRESETS),

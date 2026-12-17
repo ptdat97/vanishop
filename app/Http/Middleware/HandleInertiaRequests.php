@@ -93,6 +93,7 @@ final class HandleInertiaRequests extends Middleware
             'urls' => fn (): array => $staff instanceof StaffUser ? [
                 'logout' => route('admin.logout'),
                 'profile' => route('admin.profile.edit'),
+                'search' => route('admin.search'),
                 'media' => Gate::forUser($staff)->allows('media.view') ? route('admin.media.index') : null,
             ] : [],
         ];

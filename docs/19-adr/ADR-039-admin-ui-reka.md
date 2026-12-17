@@ -41,6 +41,11 @@ Mọi trang Admin của module và plugin đã dùng bộ component. `tests/Arch
 - Cột đầu (và ô chọn dòng) cố định khi cuộn ngang trên mọi màn hình; cột thao tác cố định bên phải trên điện thoại như trước.
 - Vẫn không dùng TanStack Table: lọc, sắp xếp, phân trang ở server nên thư viện bảng phía client không thêm được gì; đủ bằng `DataTable` + Reka (không dependency mới).
 
+### Bổ sung 2026-12-18 — Bảng lệnh Ctrl/⌘ + K, phím tắt, tải sau
+- Bảng lệnh (`CommandPalette`, Reka `Dialog`): mở bằng Ctrl/⌘ + K hoặc nút "Tìm nhanh" trên thanh đầu. Gõ thì hiện ngay trang khớp trong menu; từ 2 ký tự gọi `GET /admin/search` (`admin.search`, chờ 200 ms sau phím cuối): trang Admin (mục menu + tab trang con, tìm không dấu) và nhóm kết quả của `AdminSearchProvider` theo quyền — Core khai đơn hàng (số đơn, SĐT), sản phẩm (tên, mã), khách (tên, SĐT, email); liên hệ bị che khi thiếu `customers.pii`. ↑/↓ chọn, Enter mở, Ctrl/⌘ + Enter mở tab mới. Đổi từ khoá thì bỏ kết quả cũ ngay để Enter không mở nhầm.
+- Phím tắt (`@admin/useShortcut`, hàm thuần trong `@admin/shortcuts.ts`): `mod` là ⌘ trên Mac, Ctrl nơi khác; phím đơn không chạy khi đang gõ trong ô nhập; phím của trang không chạy khi có hộp thoại mở. Chung: Ctrl/⌘ + K, `?` (danh sách phím tắt — `ShortcutHelp`), Ctrl/⌘ + S (Lưu của `FormSaveBar`, mọi form tạo/sửa). Trang đơn: Ctrl/⌘ + Enter chạy bước tiếp theo (luôn hỏi lại), N tới ô ghi chú nội bộ, P in đơn.
+- Tổng quan tải ô báo cáo sau khung trang (`Inertia::defer`, prop `widgets`), hiện khung xám nhấp nháy trong lúc chờ.
+
 ### Component và style dùng chung
 
 | Thành phần | Cách dùng |

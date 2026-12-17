@@ -63,4 +63,12 @@ interface AdminNavigation
      * @return list<array{key: string, label: string, url: string, group: string|null}>
      */
     public function visibleItems(): array;
+
+    /**
+     * Mọi tab trang con nhân viên xem được (lọc như `tabsFor`), kèm nhãn mục menu chứa tab — cho bảng lệnh Ctrl+K tìm tới
+     * trang con ("Danh mục", "Phiếu nhập"…) không có trên sidebar.
+     *
+     * @return list<array{key: string, label: string, url: string, menu: string|null}>
+     */
+    public function visibleTabs(): array;
 }
