@@ -68,6 +68,10 @@ final class OperationRunRecorder
         $background = Context::getHidden(ArtisanProcess::CONTEXT_KEY);
         if (is_array($background) && ($background['task'] ?? null) === $task->key) {
             Context::forgetHidden(ArtisanProcess::CONTEXT_KEY);
+            if (($background['detached'] ?? false) === true && function_exists('posix_setsid')) {
+                // Tách khỏi nhóm tiến trình của worker: Ctrl+C ở terminal, supervisor/Horizon dừng cả nhóm không kéo tiến trình nền theo.
+                posix_setsid();
+            }
             $this->begin($task, self::TRIGGER_MANUAL, isset($background['staff']) ? (int) $background['staff'] : null, (string) ($background['output'] ?? ''));
 
             return;

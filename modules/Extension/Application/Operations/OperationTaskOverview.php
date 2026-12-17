@@ -34,8 +34,11 @@ final class OperationTaskOverview
     /** Lượt chạy tay chờ quá ngưỡng này (phút) mà worker chưa nhận: trang cảnh báo chưa có worker cho queue `bulk`. */
     public const int QUEUE_WAIT_WARNING_MINUTES = 2;
 
-    /** Lệnh chạy worker cho lượt "Chạy ngay" (RunOperationTaskJob ở queue `bulk`, timeout 600 giây). */
+    /** Lệnh chạy worker cho lượt "Chạy ngay" khi queue là `database` (RunOperationTaskJob ở queue `bulk`, timeout 600 giây). */
     public const string WORKER_COMMAND = 'php artisan queue:work --queue=bulk --timeout=620';
+
+    /** Queue Redis (`redis`, `failover` có Redis đứng đầu): Horizon xử lý queue `bulk` (supervisor-bulk trong config/horizon.php). */
+    public const string HORIZON_COMMAND = 'php artisan horizon';
 
     /** Lượt theo lịch được phép trễ (phút) trước khi báo trễ lịch: cron chạy lần lượt, lệnh trước có thể chậm. */
     private const int OVERDUE_GRACE_MINUTES = 10;
@@ -184,6 +187,29 @@ final class OperationTaskOverview
         }
 
         return $started->lt($now->subMinutes($task->runsInBackground() ? self::STALE_BACKGROUND_MINUTES : self::STALE_RUNNING_MINUTES));
+    }
+
+    /**
+     * Worker xử lý lượt "Chạy ngay" theo queue đang dùng — cảnh báo khi lượt chờ quá lâu chỉ đúng lệnh cần chạy.
+     *
+     * @return array{horizon: bool, command: string, minutes: int}
+     */
+    public function worker(): array
+    {
+        $horizon = self::queueDriver() === 'redis';
+
+        return ['horizon' => $horizon, 'command' => $horizon ? self::HORIZON_COMMAND : self::WORKER_COMMAND, 'minutes' => self::QUEUE_WAIT_WARNING_MINUTES];
+    }
+
+    /** Driver của queue mặc định; `failover` lấy kết nối đứng đầu (nơi job vào khi không có sự cố). */
+    private static function queueDriver(): string
+    {
+        $connection = (array) config('queue.connections.'.config('queue.default'));
+        if (($connection['driver'] ?? null) === 'failover') {
+            $connection = (array) config('queue.connections.'.($connection['connections'][0] ?? ''));
+        }
+
+        return (string) ($connection['driver'] ?? '');
     }
 
     /** Đang chờ queue (chưa treo) quá ngưỡng cảnh báo: worker queue `bulk` không chạy. */

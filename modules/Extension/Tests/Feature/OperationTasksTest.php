@@ -290,6 +290,7 @@ it('cảnh báo chưa có worker khi lượt chạy tay chờ quá 2 phút, kèm
 
     ($this->as)(['system.monitor']);
     $this->get('/admin/operations')->assertInertia(fn (Assert $page) => $page
+        ->where('worker.horizon', false)
         ->where('worker.command', 'php artisan queue:work --queue=bulk --timeout=620')
         ->where('tasks', fn ($tasks) => collect($tasks)->pluck('waiting_long', 'key')->only(['cart.prune', 'catalog.rebuild-listing', 'payment.expire'])->sortKeys()->all() === [
             'cart.prune' => true,
@@ -297,6 +298,17 @@ it('cảnh báo chưa có worker khi lượt chạy tay chờ quá 2 phút, kèm
             'payment.expire' => false,
         ]));
     $this->get('/admin/operations/cart.prune')->assertInertia(fn (Assert $page) => $page->where('task.waiting_long', true)->where('task.status', 'queued'));
+});
+
+it('queue Redis (failover có Redis đứng đầu): cảnh báo trỏ tới Horizon, job gắn tag tìm được trong Horizon', function () {
+    config(['queue.default' => 'failover']);
+    ($this->as)(['system.monitor']);
+
+    $this->get('/admin/operations')->assertInertia(fn (Assert $page) => $page
+        ->where('worker.horizon', true)
+        ->where('worker.command', 'php artisan horizon'));
+    expect((new RunOperationTaskJob('media.warm', 7))->tags())->toBe(['operation-task:media.warm', 'staff:7'])
+        ->and((new RunOperationTaskJob('media.warm', null))->tags())->toBe(['operation-task:media.warm']);
 });
 
 it('tác vụ chạy nền: job mở tiến trình tách rời không giới hạn thời gian, tác vụ thành đang chạy ngay', function () {

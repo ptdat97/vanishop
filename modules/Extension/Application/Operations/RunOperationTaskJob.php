@@ -29,6 +29,21 @@ final class RunOperationTaskJob implements ShouldQueue
         $this->onQueue('bulk');
     }
 
+    /**
+     * Nhãn tìm job trong Horizon (Jobs → tìm theo tag).
+     *
+     * @return list<string>
+     */
+    public function tags(): array
+    {
+        $tags = ['operation-task:'.$this->taskKey];
+        if ($this->staffId !== null) {
+            $tags[] = 'staff:'.$this->staffId;
+        }
+
+        return $tags;
+    }
+
     public function handle(OperationTaskRegistry $tasks, OperationTaskExecutor $executor): void
     {
         $task = $tasks->find($this->taskKey);

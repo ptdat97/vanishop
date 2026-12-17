@@ -18,7 +18,7 @@ const props = defineProps<{
     runUrl: string;
     runLimit: number;
     canRun: boolean;
-    worker: { command: string; minutes: number };
+    worker: { command: string; minutes: number; horizon: boolean };
     labels: {
         operation_status: Record<string, string>;
         operation_group: Record<string, string>;
@@ -97,7 +97,7 @@ const columns = [
         <Head :title="t('extension::admin.operations_index.title')" />
         <PageHeader :title="t('extension::admin.operations_index.title')" :subtitle="t('extension::admin.operations_index.subtitle')" />
 
-        <QueueStalledWarning v-if="stalled" :command="worker.command" :minutes="worker.minutes" />
+        <QueueStalledWarning v-if="stalled" :command="worker.command" :minutes="worker.minutes" :horizon="worker.horizon" />
 
         <div class="mb-3 flex flex-wrap items-center gap-2">
             <input v-model="q" :class="[inputClass, 'w-72']" :placeholder="t('extension::admin.operations_index.search')" :aria-label="t('extension::admin.operations_index.search')" />

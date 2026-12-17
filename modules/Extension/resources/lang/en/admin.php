@@ -141,7 +141,8 @@ return [
         'settings_title' => 'Settings: :title',
     ],
     'operations_index' => [
-        'queue_stalled' => 'Tasks have been queued for over :minutes minutes without running: no worker is processing the bulk queue. Servers: check the vanishop-queue-bulk supervisor program or Horizon. Local development: run the command below.',
+        'queue_stalled' => 'Tasks have been queued for over :minutes minutes without running: no worker is processing the bulk queue. Servers: check the vanishop-queue-bulk supervisor program. Local development: run the command below.',
+        'queue_stalled_horizon' => 'Tasks have been queued for over :minutes minutes without running: Horizon is not processing the bulk queue. Servers: check php artisan horizon:status, the vanishop-horizon supervisor program and supervisor-bulk in config/horizon.php; if Horizon is paused, run horizon:continue. Local development: run the command below.',
         'title' => 'Operation tasks',
         'subtitle' => 'Background commands that keep store data correct: schedule, last run and run now when needed.',
         'search' => 'Search by name, description or command',

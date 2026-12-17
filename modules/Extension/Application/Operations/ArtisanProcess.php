@@ -33,22 +33,22 @@ final class ArtisanProcess
     /** Chạy và chờ xong; quá `$timeoutSeconds` thì tiến trình bị dừng (ProcessTimedOutException). */
     public function run(OperationTask $task, ?int $staffId, int $timeoutSeconds): ProcessResult
     {
-        return $this->pending($task, $staffId)->timeout($timeoutSeconds)->run($this->commandLine($task));
+        return $this->pending($task, $staffId, detached: false)->timeout($timeoutSeconds)->run($this->commandLine($task));
     }
 
     /** Mở tiến trình tách rời rồi trả về ngay. */
     public function start(OperationTask $task, ?int $staffId): void
     {
-        $this->pending($task, $staffId)->forever()->run($this->commandLine($task).' &');
+        $this->pending($task, $staffId, detached: true)->forever()->run($this->commandLine($task).' &');
     }
 
-    private function pending(OperationTask $task, ?int $staffId): PendingProcess
+    private function pending(OperationTask $task, ?int $staffId, bool $detached): PendingProcess
     {
         $log = self::logPath($task);
         File::ensureDirectoryExists(dirname($log));
         $context = Context::scope(
             fn (): string => (string) json_encode(Context::dehydrate()),
-            hidden: [self::CONTEXT_KEY => ['task' => $task->key, 'staff' => $staffId, 'output' => $log]],
+            hidden: [self::CONTEXT_KEY => ['task' => $task->key, 'staff' => $staffId, 'output' => $log, 'detached' => $detached]],
         );
 
         return Process::path(base_path())->env(['__LARAVEL_CONTEXT' => $context]);
