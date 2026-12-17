@@ -132,6 +132,13 @@ return [
             'expire' => 60,
             'throttle' => 60,
         ],
+        // Khách xác minh email sau khi đổi/thêm email trong hồ sơ (module Customer): link một lần 24 giờ.
+        'customer_email_verifications' => [
+            'provider' => 'customers',
+            'table' => 'customer_email_verification_tokens',
+            'expire' => 1440,
+            'throttle' => 0,
+        ],
         'staff_invites' => [
             'provider' => 'staff_users',
             'table' => 'staff_invite_tokens',

@@ -393,7 +393,7 @@ it('khách: đăng ký (link email), hồ sơ, mật khẩu, sổ địa chỉ, 
     // L40: đổi email → email mới chưa xác minh, tự gửi link; gửi lại; bấm link → đã xác minh.
     expect($call('PATCH', '/me', '/me', ['full_name' => 'Lan', 'email' => 'lan.moi@example.com', 'phone' => '0987100002'])->json('data.email_verified'))->toBeFalse();
     assertStorefrontContract($this->postJson("{$this->api}/me/email/verification", [], $auth)->assertStatus(202), '/me/email/verification', 'POST');
-    assertStorefrontContract($this->postJson("{$this->api}/auth/email/verify", ['token' => Cu::mailedToken('lan.moi@example.com')])->assertOk(), '/auth/email/verify', 'POST')
+    assertStorefrontContract($this->postJson("{$this->api}/auth/email/verify", ['email' => 'lan.moi@example.com', 'token' => Cu::mailedToken('lan.moi@example.com')])->assertOk(), '/auth/email/verify', 'POST')
         ->assertJsonPath('data.email_verified', true);
     $this->postJson("{$this->api}/me/email/verification", [], $auth)->assertStatus(409);
     $this->patchJson("{$this->api}/me", ['full_name' => 'Lan', 'email' => 'lan@example.com', 'phone' => '0987100003'], $auth)->assertOk();

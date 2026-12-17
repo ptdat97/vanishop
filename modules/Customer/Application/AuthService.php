@@ -23,7 +23,6 @@ use Modules\Customer\Persistence\Models\Customer;
 use Modules\Customer\Persistence\Models\CustomerIdentity;
 use Modules\Customer\Persistence\Models\CustomerToken;
 use Modules\Shared\Contracts\Settings;
-use Modules\Shared\Support\CacheLocks;
 use Modules\Shared\Support\DurableCache;
 use Modules\Shared\Support\Phones;
 use Modules\Shared\Support\StoreLocale;
@@ -52,7 +51,8 @@ final class AuthService
     /** Password broker của khách (config/auth.php): bảng `customer_password_reset_tokens`, hạn 60 phút. */
     public const string PASSWORD_BROKER = 'customers';
 
-    private const string EMAIL_VERIFY_KEY = 'vani:customer-email-verify:';
+    /** Broker xác minh email đổi/thêm trong hồ sơ (config/auth.php): bảng `customer_email_verification_tokens`, 24 giờ. */
+    public const string EMAIL_VERIFICATION_BROKER = 'customer_email_verifications';
 
     /** Số email đăng ký/đặt lại gửi tới một địa chỉ trong 10 phút (chống dùng cửa hàng để spam hộp thư). */
     private const int EMAILS_PER_ADDRESS = 3;
@@ -347,7 +347,7 @@ final class AuthService
         }
         RateLimiter::hit("customer-reset:{$email}", 600);
 
-        $this->passwords()->sendResetLink(['email_normalized' => $email], function (Customer $customer, string $token) use ($email): void {
+        $this->broker(self::PASSWORD_BROKER)->sendResetLink(['email_normalized' => $email], function (Customer $customer, string $token) use ($email): void {
             $this->emails->sendPasswordReset($email, $customer->full_name, $token, (int) config('auth.passwords.'.self::PASSWORD_BROKER.'.expire'));
         });
     }
@@ -358,7 +358,7 @@ final class AuthService
      */
     public function resetPassword(string $email, string $token, string $password): void
     {
-        $status = DB::transaction(fn (): string => $this->passwords()->reset(
+        $status = DB::transaction(fn (): string => $this->broker(self::PASSWORD_BROKER)->reset(
             ['email_normalized' => self::normalizeEmail($email), 'token' => $token, 'password' => $password],
             function (Customer $customer, string $password): void {
                 $customer->update(['password' => $password, 'email_verified_at' => $customer->email_verified_at ?? now()]);
@@ -438,6 +438,10 @@ final class AuthService
         return mb_strtolower(trim($email));
     }
 
+    /**
+     * Link xác minh email hiện tại của tài khoản (broker `customer_email_verifications`, 24 giờ): token khoá theo email,
+     * link mới thay link cũ.
+     */
     public function sendEmailVerification(int $customerId): bool
     {
         $customer = Customer::query()->find($customerId);
@@ -447,22 +451,22 @@ final class AuthService
         $email = self::normalizeEmail($customer->email);
         $this->throttleEmails("customer-email-verify:{$email}");
 
-        $token = Str::random(64);
-        DurableCache::store()->put(self::EMAIL_VERIFY_KEY.hash('sha256', $token), ['customer_id' => $customer->id, 'email' => $email], now()->addHours($this->verifyTtlHours));
-        $this->emails->sendEmailChangeVerification($customer->email, $customer->full_name, $token, $this->verifyTtlHours);
+        $token = $this->broker(self::EMAIL_VERIFICATION_BROKER)->createToken($customer);
+        $this->emails->sendEmailChangeVerification($customer->email, $customer->full_name, $token, intdiv((int) config('auth.passwords.'.self::EMAIL_VERIFICATION_BROKER.'.expire'), 60));
 
         return true;
     }
 
-    public function verifyEmail(string $token): ?CustomerData
+    /** Link dùng một lần; email của tài khoản đã đổi tiếp, tài khoản không còn hoạt động, token sai/hết hạn → null. */
+    public function verifyEmail(string $email, string $token): ?CustomerData
     {
-        $pending = $this->consumeEmailChallenge(self::EMAIL_VERIFY_KEY, $token);
-
-        return DB::transaction(function () use ($pending): ?CustomerData {
-            $customer = $this->emailChallengeCustomer($pending);
-            if ($customer === null) {
+        return DB::transaction(function () use ($email, $token): ?CustomerData {
+            $customer = Customer::query()->where('email_normalized', self::normalizeEmail($email))->lockForUpdate()->first();
+            $broker = $this->broker(self::EMAIL_VERIFICATION_BROKER);
+            if ($customer === null || ! $broker->tokenExists($customer, $token)) {
                 return null;
             }
+            $broker->deleteToken($customer);
             if ($customer->email_verified_at === null) {
                 $customer->update(['email_verified_at' => now()]);
             }
@@ -471,27 +475,10 @@ final class AuthService
         });
     }
 
-    private function consumeEmailChallenge(string $prefix, string $token): mixed
-    {
-        $key = $prefix.hash('sha256', $token);
-
-        return CacheLocks::lock(DurableCache::store(), $key.':consume', 10)->get(fn (): mixed => DurableCache::store()->pull($key));
-    }
-
-    private function emailChallengeCustomer(mixed $pending): ?Customer
-    {
-        if (! is_array($pending) || ! isset($pending['customer_id'], $pending['email'])) {
-            return null;
-        }
-        $customer = Customer::query()->where('status', CustomerStatus::Active)->lockForUpdate()->find((int) $pending['customer_id']);
-
-        return $customer?->email !== null && self::normalizeEmail($customer->email) === $pending['email'] ? $customer : null;
-    }
-
-    private function passwords(): PasswordBroker
+    private function broker(string $name): PasswordBroker
     {
         /** @var PasswordBroker */
-        return $this->brokers->broker(self::PASSWORD_BROKER);
+        return $this->brokers->broker($name);
     }
 
     private function activeByEmail(string $email): ?Customer

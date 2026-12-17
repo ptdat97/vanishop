@@ -10,7 +10,7 @@ use Modules\Shared\Support\LocalizedUrls;
 
 /**
  * Email của luồng đăng ký/mật khẩu bằng email (Core 0.5.12). Link trỏ về trang của storefront native; frontend headless
- * đặt `vanishop.customer.email_auth.verify_url|reset_url` (có `{token}`; `reset_url` thêm `{email}`) để link về app riêng.
+ * đặt `vanishop.customer.email_auth.verify_url|reset_url` (có `{token}`; `reset_url`, `verify_email_url` thêm `{email}`) để link về app riêng.
  */
 final class AccountEmails
 {
@@ -27,7 +27,7 @@ final class AccountEmails
     /** Xác minh email của tài khoản đang có (đổi/thêm email trong hồ sơ — 0.5.32). */
     public function sendEmailChangeVerification(string $email, ?string $fullName, string $token, int $ttlHours): void
     {
-        $url = $this->url('verify_email_url', 'storefront.account.email.verify', $token);
+        $url = $this->url('verify_email_url', 'storefront.account.email.verify', $token, $email);
         $body = __('customer::messages.verify_email_change_body', ['name' => $fullName ?? $email, 'url' => $url, 'hours' => $ttlHours]);
 
         Mail::raw($body, function (Message $message) use ($email, $fullName): void {
@@ -45,7 +45,7 @@ final class AccountEmails
         });
     }
 
-    /** `$email` (đặt lại mật khẩu) đi kèm token: Password broker tra token theo email. */
+    /** `$email` (đặt lại mật khẩu, xác minh email đổi mới) đi kèm token: broker tra token theo email. */
     private function url(string $configKey, string $route, string $token, ?string $email = null): string
     {
         $template = (string) config("vanishop.customer.email_auth.{$configKey}", '');

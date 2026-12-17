@@ -2790,8 +2790,8 @@
         "/auth/email/verify": {
             "post": {
                 "tags": ["Tài khoản"],
-                "summary": "Xác minh email sau khi đổi email trong hồ sơ (token trong link) — không đăng nhập",
-                "description": "Body `token` (64 ký tự) từ link trong email. Sai/hết hạn hoặc email đã đổi tiếp → 422 `customer.email_link_invalid`.",
+                "summary": "Xác minh email sau khi đổi email trong hồ sơ (email + token trong link) — không đăng nhập",
+                "description": "Body `email` và `token` (64 ký tự) từ link trong email (hiệu lực 24 giờ, dùng một lần). Sai/hết hạn hoặc email đã đổi tiếp → 422 `customer.email_link_invalid`.",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/Locale"
@@ -2806,8 +2806,13 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
-                                "required": ["token"],
+                                "required": ["email", "token"],
                                 "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "maxLength": 190
+                                    },
                                     "token": {
                                         "type": "string",
                                         "minLength": 64,

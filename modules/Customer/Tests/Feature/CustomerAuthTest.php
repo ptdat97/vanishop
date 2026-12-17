@@ -176,9 +176,27 @@ it('link đặt lại hết hạn sau 60 phút; token hết hạn được dọn
 
     $this->postJson(H::API.'/auth/password/reset', ['email' => $customer->email, 'token' => H::mailedToken($customer->email), 'password' => 'moi-12345', 'password_confirmation' => 'moi-12345'])
         ->assertUnprocessable()->assertJsonPath('error.code', 'customer.password_reset_invalid');
-    expect(collect(app(Schedule::class)->events())->contains(fn ($event): bool => str_ends_with((string) $event->command, "auth:clear-resets 'customers'")))->toBeTrue();
+    $commands = collect(app(Schedule::class)->events())->map(fn ($event): string => (string) $event->command);
+    expect($commands->contains(fn (string $command): bool => str_ends_with($command, "auth:clear-resets 'customers'")))->toBeTrue()
+        ->and($commands->contains(fn (string $command): bool => str_ends_with($command, "auth:clear-resets 'customer_email_verifications'")))->toBeTrue();
     $this->artisan('auth:clear-resets', ['name' => 'customers'])->assertSuccessful();
     $this->assertDatabaseCount('customer_password_reset_tokens', 0);
+});
+
+it('link xác minh email đổi mới: hết hiệu lực khi email đổi tiếp hoặc quá 24 giờ', function () {
+    H::account();
+    $token = H::login($this);
+    $this->patchJson(H::API.'/me', ['email' => 'lan.moi@example.com'], H::auth($token))->assertOk();
+    $first = H::mailedToken('lan.moi@example.com');
+    $this->patchJson(H::API.'/me', ['email' => 'lan.khac@example.com'], H::auth($token))->assertOk();
+
+    $this->postJson(H::API.'/auth/email/verify', ['email' => 'lan.moi@example.com', 'token' => $first])->assertUnprocessable()->assertJsonPath('error.code', 'customer.email_link_invalid');
+    $this->postJson(H::API.'/auth/email/verify', ['email' => 'lan.khac@example.com', 'token' => $first])->assertUnprocessable();
+
+    $second = H::mailedToken('lan.khac@example.com');
+    $this->travel(25)->hours();
+    $this->postJson(H::API.'/auth/email/verify', ['email' => 'lan.khac@example.com', 'token' => $second])->assertUnprocessable();
+    expect(Customer::query()->sole()->email_verified_at)->toBeNull();
 });
 
 it('link đặt lại từ email cũ không đặt mật khẩu hay xác minh email mới', function () {

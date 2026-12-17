@@ -72,10 +72,10 @@ interface CustomerSessions
     public function sendEmailVerification(int $customerId): bool;
 
     /**
-     * Bấm link xác minh email: đánh dấu đã xác minh nếu email của tài khoản vẫn là email đã gửi link. Link một lần;
-     * sai/hết hạn/email đã đổi tiếp → null.
+     * Bấm link xác minh email (email + token trong link): đánh dấu đã xác minh nếu email của tài khoản vẫn là email đã gửi
+     * link. Link một lần, 24 giờ; sai/hết hạn/email đã đổi tiếp → null.
      */
-    public function verifyEmail(string $token): ?CustomerData;
+    public function verifyEmail(string $email, string $token): ?CustomerData;
 
     /**
      * @return list<array<string, mixed>>

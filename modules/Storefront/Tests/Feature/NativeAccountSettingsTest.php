@@ -194,12 +194,13 @@ it('L40: đổi email → email mới chưa xác minh, tự gửi link; hồ sơ
 
     $this->post('/tai-khoan/xac-minh-email')->assertRedirect('/tai-khoan/ho-so')->assertSessionHasNoErrors();
     $link = H::mailedLink('lan.moi@example.com');
-    expect($link)->toContain('/tai-khoan/xac-minh-email/');
+    expect($link)->toContain('/tai-khoan/xac-minh-email/')->toContain('email=lan.moi%40example.com');
 
-    $this->get('/tai-khoan/xac-minh-email/'.str_repeat('x', 64))->assertRedirect('/tai-khoan/ho-so')->assertSessionHasErrors('business');
-    $this->get(parse_url($link, PHP_URL_PATH))->assertRedirect('/tai-khoan/ho-so')->assertSessionHas('status', 'Đã xác minh email.');
+    $this->get('/tai-khoan/xac-minh-email/'.str_repeat('x', 64).'?email=lan.moi%40example.com')->assertRedirect('/tai-khoan/ho-so')->assertSessionHasErrors('business');
+    $this->get(parse_url($link, PHP_URL_PATH))->assertSessionHasErrors('business');
+    $this->get($link)->assertRedirect('/tai-khoan/ho-so')->assertSessionHas('status', 'Đã xác minh email.');
     expect($customer->fresh()->email_verified_at)->not->toBeNull();
     $this->get('/tai-khoan/ho-so')->assertDontSee('data-email-unverified', false);
     // Link dùng một lần.
-    $this->get(parse_url($link, PHP_URL_PATH))->assertSessionHasErrors('business');
+    $this->get($link)->assertSessionHasErrors('business');
 });

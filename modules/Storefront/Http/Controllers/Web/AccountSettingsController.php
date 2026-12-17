@@ -95,10 +95,10 @@ final class AccountSettingsController
         return redirect()->to(LocalizedUrls::route('storefront.account.profile'))->with('status', __('customer::messages.email_verification_sent', ['email' => $customer->email]));
     }
 
-    /** Link trong email xác minh (không cần đăng nhập — token đủ). */
-    public function verifyEmail(string $token): RedirectResponse
+    /** Link trong email xác minh (không cần đăng nhập — email + token trong link đủ). */
+    public function verifyEmail(Request $request, string $token): RedirectResponse
     {
-        $customer = $this->sessions->verifyEmail($token);
+        $customer = $this->sessions->verifyEmail((string) $request->query('email', ''), $token);
         $target = LocalizedUrls::route('storefront.account.profile');
 
         return $customer === null

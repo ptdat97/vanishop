@@ -504,7 +504,7 @@ interface Modules\Customer\Contracts\CustomerSessions
   authenticate(string $token): ?Modules\Customer\Contracts\Data\CustomerData
   logout(string $token): void
   sendEmailVerification(int $customerId): bool
-  verifyEmail(string $token): ?Modules\Customer\Contracts\Data\CustomerData
+  verifyEmail(string $email, string $token): ?Modules\Customer\Contracts\Data\CustomerData
   addresses(int $customerId): array
 interface Modules\Customer\Contracts\Customers
   find(int $customerId): ?Modules\Customer\Contracts\Data\CustomerData

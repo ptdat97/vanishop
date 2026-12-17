@@ -78,12 +78,12 @@ final class AuthController
     }
 
     /**
-     * Xác minh email sau khi đổi email trong hồ sơ (0.5.32): token từ link trong email. Không tạo phiên đăng nhập.
+     * Xác minh email sau khi đổi email trong hồ sơ (0.5.32): email + token từ link trong email. Không tạo phiên đăng nhập.
      */
     public function verifyEmail(Request $request): JsonResponse
     {
-        $data = $request->validate(['token' => ['required', 'string', 'size:64']]);
-        $customer = $this->auth->verifyEmail($data['token']) ?? throw CustomerRejected::emailLinkInvalid();
+        $data = $request->validate(['email' => ['required', 'string', 'email', 'max:190'], 'token' => ['required', 'string', 'size:64']]);
+        $customer = $this->auth->verifyEmail($data['email'], $data['token']) ?? throw CustomerRejected::emailLinkInvalid();
 
         return response()->json(['data' => ['email' => $customer->email, 'email_verified' => $customer->emailVerified]]);
     }

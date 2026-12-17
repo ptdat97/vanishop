@@ -29,6 +29,7 @@
 | [`customer_addresses`](#customer_addresses) | 13 |
 | [`customer_consent_events`](#customer_consent_events) | 9 |
 | [`customer_consents`](#customer_consents) | 9 |
+| [`customer_email_verification_tokens`](#customer_email_verification_tokens) | 3 |
 | [`customer_groups`](#customer_groups) | 7 |
 | [`customer_identities`](#customer_identities) | 7 |
 | [`customer_notes`](#customer_notes) | 7 |
@@ -542,6 +543,16 @@ Index: index (customer_id); PK (id)
 Index: unique (customer_id, channel, purpose); PK (id)
 
 Khoá ngoại: customer_id → customers(id) on delete cascade
+
+## customer_email_verification_tokens
+
+| Cột | Kiểu | Null | Mặc định |
+|---|---|---|---|
+| `email` | varchar(255) |  |  |
+| `token` | varchar(255) |  |  |
+| `created_at` | timestamp | có |  |
+
+Index: PK (email)
 
 ## customer_groups
 

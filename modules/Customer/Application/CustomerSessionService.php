@@ -67,9 +67,9 @@ final class CustomerSessionService implements CustomerSessions
         return $this->auth->sendEmailVerification($customerId);
     }
 
-    public function verifyEmail(string $token): ?CustomerData
+    public function verifyEmail(string $email, string $token): ?CustomerData
     {
-        return $this->auth->verifyEmail($token);
+        return $this->auth->verifyEmail($email, $token);
     }
 
     public function addresses(int $customerId): array

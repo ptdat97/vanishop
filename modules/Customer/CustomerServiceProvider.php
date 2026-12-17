@@ -140,6 +140,7 @@ final class CustomerServiceProvider extends ModuleServiceProvider
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('auth:clear-resets', [AuthService::PASSWORD_BROKER])->dailyAt('04:25')->onOneServer();
+            $schedule->command('auth:clear-resets', [AuthService::EMAIL_VERIFICATION_BROKER])->dailyAt('04:25')->onOneServer();
         });
 
         RateLimiter::for('vani-customer-auth', fn (Request $request): Limit => RateLimits::perMinuteByIp($request, (int) config('vanishop.rate_limits.customer_auth', 20), 'customer-auth:'));
