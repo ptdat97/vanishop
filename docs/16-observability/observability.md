@@ -94,7 +94,7 @@ Công cụ: Laravel Pulse (dashboard ứng dụng) + Prometheus/Grafana tự hos
 
 ### 7.1 Đã có (0.3.30)
 
-`vani:alerts:check` chạy mỗi phút (scheduler, một server), đánh giá các điều kiện dưới đây và báo qua mọi kênh `Shared\Contracts\AlertChannel` đang bật. Core có kênh `mail` (gửi ngay tới `VANI_ALERT_EMAILS`, không qua queue); plugin đóng góp kênh khác (Telegram, Slack, Zalo…) qua `contribute(AlertChannel::TAG, …)`. Lỗi của một kênh được cô lập.
+`vani:alerts:check` chạy mỗi phút (scheduler, một server), đánh giá các điều kiện dưới đây và báo bằng Laravel Notification `Shared\Contracts\AlertNotification`, gửi on-demand và đồng bộ (`notifyNow`, không qua queue): email qua kênh `mail` của Laravel tới `VANI_ALERT_EMAILS`, cộng mọi kênh `Shared\Contracts\AlertChannel` đang bật — plugin đóng góp kênh Telegram, Slack, Zalo… là custom notification channel (`send($notifiable, AlertNotification $notification)`, cảnh báo ở `$notification->alert`) qua `contribute(AlertChannel::TAG, …)`. Lỗi của một kênh được cô lập.
 
 Trạng thái lưu ở `alert_states`: sự cố mới → báo ngay; còn → nhắc lại sau 30 phút (khẩn), 2 giờ (cao), 1 ngày (thường); hết → báo "đã ổn". Không gửi lặp mỗi phút. Cảnh báo đang mở hiện ở ô "Cảnh báo vận hành" trên trang Tổng quan Admin (quyền `system.monitor`). Metric `alerts.fired` (key = mức). `--dry-run` chỉ in, không gửi.
 

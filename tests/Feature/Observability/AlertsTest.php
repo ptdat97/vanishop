@@ -10,7 +10,9 @@ use Illuminate\Support\Str;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Shared\Contracts\AlertChannel;
+use Modules\Shared\Contracts\AlertNotification;
 use Modules\Shared\Contracts\Data\Alert;
+use Modules\Shared\Testing\AlertChannelContract;
 
 require_once __DIR__.'/../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
@@ -28,9 +30,9 @@ final class RecordingAlertChannel implements AlertChannel
         return 'recording';
     }
 
-    public function send(Alert $alert): void
+    public function send(object $notifiable, AlertNotification $notification): void
     {
-        self::$sent[] = $alert;
+        self::$sent[] = $notification->alert;
     }
 }
 
@@ -41,11 +43,13 @@ final class BrokenAlertChannel implements AlertChannel
         return 'broken';
     }
 
-    public function send(Alert $alert): void
+    public function send(object $notifiable, AlertNotification $notification): void
     {
         throw new RuntimeException('kênh hỏng');
     }
 }
+
+AlertChannelContract::define('kênh plugin mẫu', fn () => new RecordingAlertChannel, fn () => new Alert('queue.stuck', Alert::CRITICAL, Alert::FIRING, 'Hàng đợi kẹt', 'Có job chờ quá 10 phút.', new DateTimeImmutable));
 
 function deadOrderMessage(): void
 {

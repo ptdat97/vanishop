@@ -3,7 +3,6 @@
 namespace App\Providers;
 
 use App\Livewire\Pulse\CommerceMetricsCard;
-use App\Observability\MailAlertChannel;
 use App\Observability\OpenAlertsWidget;
 use App\Observability\PulseMetrics;
 use App\Observability\QueueWait;
@@ -27,7 +26,6 @@ use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Shared\Application\Addresses;
 use Modules\Shared\Application\Phone\InternationalPhonePolicy;
 use Modules\Shared\Contracts\AddressDirectory;
-use Modules\Shared\Contracts\AlertChannel;
 use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Metrics;
 use Modules\Shared\Contracts\OperationTasks;
@@ -91,8 +89,6 @@ class AppServiceProvider extends ServiceProvider
             $tasks->define(new OperationTask('cache.prune-durable', 'vani:cache:prune-durable', 'shared::texts.operations.durable_cache.label', 'shared::texts.operations.durable_cache.description', OperationTask::CLEANUP, run: OperationTask::RUN_NOW));
             $tasks->define(new OperationTask('backup.run', 'backup:run', 'shared::texts.operations.backup.label', 'shared::texts.operations.backup.description', OperationTask::MONITORING));
         });
-        // Cảnh báo tự động: kênh email của Core; plugin thêm kênh qua AlertChannel::TAG.
-        $this->app->make(Extensions::class)->tag([MailAlertChannel::class], AlertChannel::TAG);
         $this->app->make(Extensions::class)->tag([OpenAlertsWidget::class], DashboardWidget::TAG);
         $this->app->make(Extensions::class)->tag([InternationalPhonePolicy::class], PhoneNumberPolicy::TAG);
         $this->app->make(Extensions::class)->requires(PhoneNumberPolicy::TAG, Requirement::ExactlyOne, 'shared::texts.app_service_provider.phone_number_format');

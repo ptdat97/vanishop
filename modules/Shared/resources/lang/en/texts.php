@@ -4,6 +4,10 @@
 
 return [
     'alert' => [
+        'high' => 'HIGH',
+        'mail_details' => 'Severity: :severity · Code: :key',
+        'mail_since' => 'Started: :at (:timezone)',
+        'mail_website' => 'Website: :url',
         'normal' => 'NORMAL',
         'ongoing_level' => '[ONGOING] [:level]',
         'resolved_level' => '[RESOLVED] [:level]',

@@ -621,7 +621,7 @@ Sự cố thường gặp:
 
 ## 12. Chưa có (cần biết khi vận hành)
 
-- **Cảnh báo tự động** đã có (0.3.30, [observability §7.1](../16-observability/observability.md)): email tới `VANI_ALERT_EMAILS`, thêm Telegram/Slack/Zalo bằng plugin `AlertChannel`. Vẫn cần dịch vụ giám sát ngoài gọi `/health` mỗi 1–5 phút, vì khi scheduler/server chết thì không còn gì tự gửi cảnh báo. Chưa có gọi điện on-call.
+- **Cảnh báo tự động** đã có (0.3.30, [observability §7.1](../16-observability/observability.md)): email (Laravel Notification) tới `VANI_ALERT_EMAILS`, thêm Telegram/Slack/Zalo bằng plugin `AlertChannel` (custom notification channel). Vẫn cần dịch vụ giám sát ngoài gọi `/health` mỗi 1–5 phút, vì khi scheduler/server chết thì không còn gì tự gửi cảnh báo. Chưa có gọi điện on-call.
 - Tracing, Prometheus/Grafana chưa có ([observability](../16-observability/observability.md)).
 - PHP-FPM: đặt `pm.max_children` theo RAM (≈ RAM dành cho PHP ÷ bộ nhớ một tiến trình, thường 60–100 MB) và tăng `listen.backlog`. Số tiến trình quá ít thì quá tải sẽ thành lỗi `Connection refused` ở Nginx thay vì chậm dần — đo local 2026-12-03 với 5 tiến trình chịu được 500 đơn/phút nhưng không chịu được gấp đôi.
 - Một web node là cấu hình đã kiểm chứng và là cấu hình mở bán SME ([ADR-052](../19-adr/ADR-052-sme-load-targets.md)); nhiều node cần Redis dùng chung (`VANI_WEB_NODES` > 1), media trên S3 và cân nhắc CDN trước `/cache/`.

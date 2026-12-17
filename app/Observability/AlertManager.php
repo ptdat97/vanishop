@@ -8,14 +8,17 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Shared\Contracts\AlertChannel;
+use Modules\Shared\Contracts\AlertNotification;
 use Modules\Shared\Contracts\Data\Alert;
 use Modules\Shared\Contracts\Metrics;
 use Throwable;
 
 /**
- * Đánh giá AlertRules rồi báo qua mọi AlertChannel đang bật, theo trạng thái lưu ở `alert_states`:
+ * Đánh giá AlertRules rồi báo bằng `AlertNotification` (Laravel Notification): email tới VANI_ALERT_EMAILS và mọi
+ * AlertChannel của plugin đang bật, theo trạng thái lưu ở `alert_states`:
  * mới phát sinh → báo ngay; còn → nhắc lại theo `repeat_minutes` của mức độ; hết → báo "đã ổn". Không gửi lặp mỗi phút.
  *
  * DB không truy cập được (không đánh giá/lưu được trạng thái) → báo một cảnh báo khẩn `database`, chống lặp bằng cache.
@@ -107,9 +110,17 @@ final class AlertManager
     private function deliver(Alert $alert): void
     {
         Log::log($alert->severity === Alert::CRITICAL && $alert->state !== Alert::RESOLVED ? 'critical' : 'warning', $alert->subject(), ['alert' => $alert->key, 'detail' => $alert->detail]);
-
+        $notification = new AlertNotification($alert);
+        $recipients = array_values(array_filter((array) config('vanishop.alerts.mail_to')));
+        if ($recipients !== []) {
+            try {
+                Notification::route('mail', $recipients)->notifyNow($notification);
+            } catch (Throwable $exception) {
+                report($exception); // email lỗi không chặn kênh khác
+            }
+        }
         foreach ($this->extensions->implementations(AlertChannel::TAG, AlertChannel::class) as $channel) {
-            $this->extensions->call($channel, fn () => $channel->send($alert), null, "alert.send.{$channel->code()}");
+            $this->extensions->call($channel, fn () => Notification::route($channel::class, $channel->code())->notifyNow($notification), null, "alert.send.{$channel->code()}");
         }
     }
 }

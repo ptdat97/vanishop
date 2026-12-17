@@ -1,6 +1,5 @@
 <?php
 
-use App\Observability\MailAlertChannel;
 use Illuminate\Support\Facades\Mail;
 use Modules\Cart\Application\CartedVariants;
 use Modules\Cart\Contracts\Data\CartKey;
@@ -43,9 +42,7 @@ use Modules\Returns\Application\DaysWindowPolicy;
 use Modules\Returns\Application\ReturnedVariants;
 use Modules\Returns\Testing\ReturnPolicyContract;
 use Modules\Shared\Application\Phone\InternationalPhonePolicy;
-use Modules\Shared\Contracts\Data\Alert;
 use Modules\Shared\Domain\Money\Money;
-use Modules\Shared\Testing\AlertChannelContract;
 use Modules\Shared\Testing\PhoneNumberPolicyContract;
 use Symfony\Component\Mailer\Exception\TransportException;
 
@@ -102,11 +99,6 @@ foreach ([
     VariantUsageContract::define("core {$name}", fn () => app($class), $variantIds);
 }
 PhoneNumberPolicyContract::define('core international', fn () => app(InternationalPhonePolicy::class), ['+84912345678', '0084 912 345 678']);
-AlertChannelContract::define('core mail', function () {
-    Mail::fake();
-
-    return app(MailAlertChannel::class);
-}, fn () => new Alert('queue.stuck', 'critical', 'open', 'Hàng đợi kẹt', 'Có job chờ quá 10 phút.', new DateTimeImmutable));
 
 require_once __DIR__.'/../../modules/Ordering/Tests/Fixtures/ContractOrders.php';
 require_once __DIR__.'/../../modules/Ordering/Tests/Fixtures/RequeryPaymentStatusAction.php';

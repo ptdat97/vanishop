@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Modules\Shared\Testing;
 
 use Closure;
+use Illuminate\Notifications\AnonymousNotifiable;
 use Modules\Shared\Contracts\AlertChannel;
+use Modules\Shared\Contracts\AlertNotification;
 use Modules\Shared\Contracts\Data\Alert;
 
 /**
@@ -24,7 +26,7 @@ final class AlertChannelContract
             it('có mã ổn định', fn () => expect($channel()->code())->toMatch('/^[a-z][a-z0-9_-]*$/'));
 
             it('gửi cảnh báo mẫu không lỗi', function () use ($channel, $alert): void {
-                $channel()->send($alert());
+                $channel()->send(new AnonymousNotifiable, new AlertNotification($alert()));
                 expect(true)->toBeTrue();
             });
         });

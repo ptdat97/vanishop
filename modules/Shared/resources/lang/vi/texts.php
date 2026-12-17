@@ -4,6 +4,10 @@
 
 return [
     'alert' => [
+        'high' => 'CAO',
+        'mail_details' => 'Mức độ: :severity · Mã: :key',
+        'mail_since' => 'Bắt đầu: :at (:timezone)',
+        'mail_website' => 'Website: :url',
         'normal' => 'THƯỜNG',
         'ongoing_level' => '[CÒN] [:level]',
         'resolved_level' => '[ĐÃ ỔN] [:level]',

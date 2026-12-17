@@ -1159,7 +1159,11 @@ interface Modules\Shared\Contracts\AddressDirectory
 interface Modules\Shared\Contracts\AlertChannel
   const TAG = 'vani.alert-channels'
   code(): string
-  send(Modules\Shared\Contracts\Data\Alert $alert): void
+  send(object $notifiable, Modules\Shared\Contracts\AlertNotification $notification): void
+class Modules\Shared\Contracts\AlertNotification extends Illuminate\Notifications\Notification
+  __construct(Modules\Shared\Contracts\Data\Alert $alert)
+  via(object $notifiable): array
+  toMail(object $notifiable): Illuminate\Notifications\Messages\MailMessage
 class Modules\Shared\Contracts\Data\Alert
   const CRITICAL = 'critical'
   const HIGH = 'high'
