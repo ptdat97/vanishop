@@ -2961,7 +2961,7 @@
         "/auth/password/reset": {
             "post": {
                 "tags": ["Tài khoản"],
-                "summary": "Đặt mật khẩu mới bằng token trong link email (thu hồi mọi phiên)",
+                "summary": "Đặt mật khẩu mới bằng email + token trong link email (thu hồi mọi phiên)",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/Locale"
@@ -2976,8 +2976,13 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
-                                "required": ["token", "password", "password_confirmation"],
+                                "required": ["email", "token", "password", "password_confirmation"],
                                 "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "maxLength": 190
+                                    },
                                     "token": {
                                         "type": "string",
                                         "minLength": 64,

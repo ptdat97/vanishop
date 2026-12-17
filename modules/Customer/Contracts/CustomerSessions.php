@@ -58,7 +58,8 @@ interface CustomerSessions
     /** Gửi link đặt lại mật khẩu nếu email là tài khoản; không báo email có tồn tại hay không. */
     public function requestPasswordReset(string $email): void;
 
-    public function resetPassword(string $token, string $password): void;
+    /** Đặt mật khẩu mới bằng email + token trong link; sai/hết hạn → `CustomerRejected` `customer.password_reset_invalid`. */
+    public function resetPassword(string $email, string $token, string $password): void;
 
     public function authenticate(string $token): ?CustomerData;
 

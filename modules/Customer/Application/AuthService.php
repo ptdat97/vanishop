@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Customer\Application;
 
+use Illuminate\Auth\Passwords\PasswordBroker;
+use Illuminate\Contracts\Auth\PasswordBrokerFactory;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
@@ -47,7 +49,8 @@ final class AuthService
 
     public const string VERIFY_OTP = 'otp';
 
-    private const string RESET_KEY = 'vani:customer-password-reset:';
+    /** Password broker của khách (config/auth.php): bảng `customer_password_reset_tokens`, hạn 60 phút. */
+    public const string PASSWORD_BROKER = 'customers';
 
     private const string EMAIL_VERIFY_KEY = 'vani:customer-email-verify:';
 
@@ -60,9 +63,9 @@ final class AuthService
         private readonly AccountEmails $emails,
         private readonly ConsentService $consents,
         private readonly Settings $settings,
+        private readonly PasswordBrokerFactory $brokers,
         private readonly int $tokenTtlDays = 90,
         private readonly int $verifyTtlHours = 24,
-        private readonly int $resetTtlMinutes = 60,
     ) {}
 
     /**
@@ -332,8 +335,8 @@ final class AuthService
     }
 
     /**
-     * Quên mật khẩu: gửi link đặt lại nếu email là tài khoản đã đăng ký. Không báo email có tồn tại hay không (chống dò
-     * tài khoản) — kể cả khi bị giới hạn tần suất.
+     * Quên mật khẩu: gửi link đặt lại (Password broker `customers`) nếu email là tài khoản đã đăng ký. Không báo email có
+     * tồn tại hay không (chống dò tài khoản) — kể cả khi bị giới hạn tần suất.
      */
     public function requestPasswordReset(string $email): void
     {
@@ -344,27 +347,27 @@ final class AuthService
         }
         RateLimiter::hit("customer-reset:{$email}", 600);
 
-        $token = Str::random(64);
-        DurableCache::store()->put(self::RESET_KEY.hash('sha256', $token), ['customer_id' => $customer->id, 'email' => $email], now()->addMinutes($this->resetTtlMinutes));
-        $this->emails->sendPasswordReset($email, $customer->full_name, $token, $this->resetTtlMinutes);
+        $this->passwords()->sendResetLink(['email_normalized' => $email], function (Customer $customer, string $token) use ($email): void {
+            $this->emails->sendPasswordReset($email, $customer->full_name, $token, (int) config('auth.passwords.'.self::PASSWORD_BROKER.'.expire'));
+        });
     }
 
     /**
      * Đặt mật khẩu mới bằng link email (dùng một lần): thu hồi mọi phiên cũ; link chứng minh sở hữu email nên email được
-     * đánh dấu đã xác minh.
+     * đánh dấu đã xác minh. Email đã đổi sau khi gửi link, tài khoản bị khoá/gộp → link không còn hiệu lực.
      */
-    public function resetPassword(string $token, string $password): void
+    public function resetPassword(string $email, string $token, string $password): void
     {
-        $pending = $this->consumeEmailChallenge(self::RESET_KEY, $token);
-        DB::transaction(function () use ($pending, $password): void {
-            $customer = $this->emailChallengeCustomer($pending);
-            if ($customer === null) {
-                throw CustomerRejected::passwordResetInvalid();
-            }
-
-            $customer->update(['password' => $password, 'email_verified_at' => $customer->email_verified_at ?? now()]);
-            $this->revokeAll($customer->id);
-        });
+        $status = DB::transaction(fn (): string => $this->passwords()->reset(
+            ['email_normalized' => self::normalizeEmail($email), 'token' => $token, 'password' => $password],
+            function (Customer $customer, string $password): void {
+                $customer->update(['password' => $password, 'email_verified_at' => $customer->email_verified_at ?? now()]);
+                $this->revokeAll($customer->id);
+            },
+        ));
+        if ($status !== PasswordBroker::PASSWORD_RESET) {
+            throw CustomerRejected::passwordResetInvalid();
+        }
     }
 
     /**
@@ -483,6 +486,12 @@ final class AuthService
         $customer = Customer::query()->where('status', CustomerStatus::Active)->lockForUpdate()->find((int) $pending['customer_id']);
 
         return $customer?->email !== null && self::normalizeEmail($customer->email) === $pending['email'] ? $customer : null;
+    }
+
+    private function passwords(): PasswordBroker
+    {
+        /** @var PasswordBroker */
+        return $this->brokers->broker(self::PASSWORD_BROKER);
     }
 
     private function activeByEmail(string $email): ?Customer

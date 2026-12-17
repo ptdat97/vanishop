@@ -413,8 +413,8 @@ return [
         // Đăng ký bằng email (mặc định của Core, 0.5.12): link xác minh và link đặt lại mật khẩu gửi qua email.
         'email_auth' => [
             'verify_ttl_hours' => (int) env('VANI_CUSTOMER_VERIFY_TTL_HOURS', 24),
-            'reset_ttl_minutes' => (int) env('VANI_CUSTOMER_RESET_TTL_MINUTES', 60),
-            // URL trong email trỏ về app riêng (`{token}` được thay).
+            // URL trong email trỏ về app riêng (`{token}` được thay; `reset_url` còn có `{email}`). Hạn link đặt lại mật khẩu:
+            // broker `customers` trong config/auth.php.
             'verify_url' => env('VANI_CUSTOMER_VERIFY_URL'),
             'reset_url' => env('VANI_CUSTOMER_RESET_URL'),
             // Xác minh email sau khi đổi/thêm email trong hồ sơ (0.5.32).

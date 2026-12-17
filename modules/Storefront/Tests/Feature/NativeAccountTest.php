@@ -71,13 +71,14 @@ it('quên mật khẩu: không lộ email có phải tài khoản; link đặt m
 
     $link = H::mailedLink($customer->email);
     expect($link)->toStartWith(url('/tai-khoan/dat-lai-mat-khau/'));
-    $this->get($link)->assertOk()->assertSee('Đặt mật khẩu mới');
+    $this->get($link)->assertOk()->assertSee('Đặt mật khẩu mới')->assertSee('name="email" value="'.$customer->email.'"', false);
     $token = H::mailedToken($customer->email);
-    $this->post($link, ['token' => $token, 'password' => 'mat-khau-moi-9', 'password_confirmation' => 'mat-khau-moi-9'])
+    $form = ['email' => $customer->email, 'token' => $token];
+    $this->post($link, $form + ['password' => 'mat-khau-moi-9', 'password_confirmation' => 'mat-khau-moi-9'])
         ->assertRedirect('/tai-khoan/dang-nhap')->assertSessionHas('status', 'Đã đặt mật khẩu mới. Vui lòng đăng nhập lại.');
     $this->getJson('/api/storefront/v1/me', H::auth($oldToken))->assertUnauthorized();
 
-    $this->from($link)->post($link, ['token' => $token, 'password' => 'mat-khau-moi-0', 'password_confirmation' => 'mat-khau-moi-0'])->assertSessionHasErrors('business');
+    $this->from($link)->post($link, $form + ['password' => 'mat-khau-moi-0', 'password_confirmation' => 'mat-khau-moi-0'])->assertSessionHasErrors('business');
     $this->post('/tai-khoan/dang-nhap', ['email' => $customer->email, 'password' => 'mat-khau-moi-9'])->assertRedirect('/tai-khoan');
 });
 

@@ -9,8 +9,10 @@
         <form action="{{ vani_route('storefront.account.password.update-forgotten', ['token' => $token]) }}" method="post" class="space-y-5">
             @csrf
             <input type="hidden" name="token" value="{{ $token }}">
+            <input type="hidden" name="email" value="{{ $email }}">
             <x-theme::error name="business"><a href="{{ vani_route('storefront.account.password.forgot') }}" class="underline">{{ __('theme::account.send_new_link') }}</a></x-theme::error>
             <x-theme::error name="token" />
+            <x-theme::error name="email" />
             <x-theme::field for="password" :label="__('theme::account.new_password_at_least_8')">
                 <x-theme::input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required />
             </x-theme::field>

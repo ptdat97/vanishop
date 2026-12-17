@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Modules\Customer;
 
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Auth\PasswordBrokerFactory;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
@@ -93,10 +95,9 @@ final class CustomerServiceProvider extends ModuleServiceProvider
         ));
         $this->app->bind(AuthService::class, fn (Application $app): AuthService => new AuthService(
             $app->make(OtpService::class), $app->make(CustomerService::class), $app->make(AccountEmails::class), $app->make(ConsentService::class),
-            $app->make(Settings::class),
+            $app->make(Settings::class), $app->make(PasswordBrokerFactory::class),
             (int) config('vanishop.customer.token_ttl_days', 90),
             (int) config('vanishop.customer.email_auth.verify_ttl_hours', 24),
-            (int) config('vanishop.customer.email_auth.reset_ttl_minutes', 60),
         ));
         // OTP theo SĐT: phương thức bổ sung do plugin `vani.phone-otp-login` bật (0.5.12).
         $this->app->bind(PhoneOtpLogin::class, PhoneOtpLoginService::class);
@@ -136,6 +137,10 @@ final class CustomerServiceProvider extends ModuleServiceProvider
         Hook::onSlot('vani.admin.order.sidebar', fn (OrderDetail $order) => $this->app->make(OrderCustomerNotesPanel::class)($order), priority: 120);
         Event::listen(OrderCancelled::class, RefreshCustomerStats::class);
         Event::listen(OrderLinesCancelled::class, RefreshCustomerStats::class);
+
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->command('auth:clear-resets', [AuthService::PASSWORD_BROKER])->dailyAt('04:25')->onOneServer();
+        });
 
         RateLimiter::for('vani-customer-auth', fn (Request $request): Limit => RateLimits::perMinuteByIp($request, (int) config('vanishop.rate_limits.customer_auth', 20), 'customer-auth:'));
 

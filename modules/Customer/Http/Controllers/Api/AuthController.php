@@ -109,12 +109,12 @@ final class AuthController
     }
 
     /**
-     * Mật khẩu mới bằng token trong link email; mọi phiên cũ bị thu hồi — đăng nhập lại bằng mật khẩu mới.
+     * Mật khẩu mới bằng email + token trong link email; mọi phiên cũ bị thu hồi — đăng nhập lại bằng mật khẩu mới.
      */
     public function resetPassword(ResetPasswordRequest $request): JsonResponse
     {
         $data = $request->validated();
-        $this->auth->resetPassword($data['token'], $data['password']);
+        $this->auth->resetPassword($data['email'], $data['token'], $data['password']);
 
         return response()->json(null, 204);
     }

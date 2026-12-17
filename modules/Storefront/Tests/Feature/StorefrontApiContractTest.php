@@ -468,7 +468,7 @@ it('huỷ nhận tin bằng token trong link email khớp schema (G34)', functio
 it('quên mật khẩu → link email → đặt mật khẩu mới khớp schema', function () {
     $email = Cu::account()->email;
     assertStorefrontContract($this->postJson("{$this->api}/auth/password/forgot", ['email' => $email])->assertStatus(202), '/auth/password/forgot', 'POST');
-    $reset = ['token' => Cu::mailedToken($email), 'password' => 'mat-khau-moi-9', 'password_confirmation' => 'mat-khau-moi-9'];
+    $reset = ['email' => $email, 'token' => Cu::mailedToken($email), 'password' => 'mat-khau-moi-9', 'password_confirmation' => 'mat-khau-moi-9'];
     assertStorefrontContract($this->postJson("{$this->api}/auth/password/reset", $reset)->assertNoContent(), '/auth/password/reset', 'POST');
 });
 

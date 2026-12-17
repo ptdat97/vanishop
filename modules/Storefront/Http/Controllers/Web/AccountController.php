@@ -165,15 +165,15 @@ final class AccountController
         return redirect()->to(LocalizedUrls::route('storefront.account.password.forgot'))->with('status', __('storefront::messages.password_reset_sent'));
     }
 
-    public function resetPasswordForm(string $token): View
+    public function resetPasswordForm(Request $request, string $token): View
     {
-        return view('theme::pages.account.reset-password', ['token' => $token]);
+        return view('theme::pages.account.reset-password', ['token' => $token, 'email' => (string) $request->query('email', '')]);
     }
 
     public function resetPassword(ResetPasswordRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        $this->sessions->resetPassword($data['token'], $data['password']);
+        $this->sessions->resetPassword($data['email'], $data['token'], $data['password']);
 
         return redirect()->to(LocalizedUrls::route('storefront.account.login'))->with('status', __('storefront::messages.password_reset_done'));
     }

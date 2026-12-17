@@ -45,9 +45,9 @@ final class CustomerSessionService implements CustomerSessions
         $this->auth->requestPasswordReset($email);
     }
 
-    public function resetPassword(string $token, string $password): void
+    public function resetPassword(string $email, string $token, string $password): void
     {
-        $this->auth->resetPassword($token, $password);
+        $this->auth->resetPassword($email, $token, $password);
     }
 
     public function authenticate(string $token): ?CustomerData

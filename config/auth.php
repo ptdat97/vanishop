@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Modules\Customer\Persistence\Models\Customer;
 use Modules\Identity\Persistence\Models\StaffUser;
 
 return [
@@ -79,6 +80,12 @@ return [
             'model' => StaffUser::class,
         ],
 
+        // Khách storefront (module Customer): chỉ dùng cho broker đặt lại mật khẩu; phiên khách là token Bearer (ADR-024).
+        'customers' => [
+            'driver' => 'eloquent',
+            'model' => Customer::class,
+        ],
+
         // 'users' => [
         //     'driver' => 'database',
         //     'table' => 'users',
@@ -115,6 +122,13 @@ return [
         'staff' => [
             'provider' => 'staff_users',
             'table' => 'staff_password_reset_tokens',
+            'expire' => 60,
+            'throttle' => 60,
+        ],
+        // Khách quên mật khẩu (module Customer): link một lần 60 phút, chỉ tài khoản đang hoạt động đã đăng ký.
+        'customers' => [
+            'provider' => 'customers',
+            'table' => 'customer_password_reset_tokens',
             'expire' => 60,
             'throttle' => 60,
         ],

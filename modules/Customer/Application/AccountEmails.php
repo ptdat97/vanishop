@@ -10,7 +10,7 @@ use Modules\Shared\Support\LocalizedUrls;
 
 /**
  * Email của luồng đăng ký/mật khẩu bằng email (Core 0.5.12). Link trỏ về trang của storefront native; frontend headless
- * đặt `vanishop.customer.email_auth.verify_url|reset_url` (có `{token}`) để link về app riêng.
+ * đặt `vanishop.customer.email_auth.verify_url|reset_url` (có `{token}`; `reset_url` thêm `{email}`) để link về app riêng.
  */
 final class AccountEmails
 {
@@ -37,7 +37,7 @@ final class AccountEmails
 
     public function sendPasswordReset(string $email, ?string $fullName, string $token, int $ttlMinutes): void
     {
-        $url = $this->url('reset_url', 'storefront.account.password.reset', $token);
+        $url = $this->url('reset_url', 'storefront.account.password.reset', $token, $email);
         $body = __('customer::messages.reset_password_body', ['name' => $fullName ?? $email, 'url' => $url, 'minutes' => $ttlMinutes]);
 
         Mail::raw($body, function (Message $message) use ($email, $fullName): void {
@@ -45,10 +45,15 @@ final class AccountEmails
         });
     }
 
-    private function url(string $configKey, string $route, string $token): string
+    /** `$email` (đặt lại mật khẩu) đi kèm token: Password broker tra token theo email. */
+    private function url(string $configKey, string $route, string $token, ?string $email = null): string
     {
         $template = (string) config("vanishop.customer.email_auth.{$configKey}", '');
+        $parameters = ['token' => $token] + ($email === null ? [] : ['email' => $email]);
+        if ($template === '') {
+            return LocalizedUrls::route($route, $parameters);
+        }
 
-        return $template !== '' ? str_replace('{token}', rawurlencode($token), $template) : LocalizedUrls::route($route, ['token' => $token]);
+        return str_replace(array_map(fn (string $key): string => '{'.$key.'}', array_keys($parameters)), array_map(rawurlencode(...), $parameters), $template);
     }
 }

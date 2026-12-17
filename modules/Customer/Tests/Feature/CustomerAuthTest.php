@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Events\CustomerRegistered;
@@ -153,14 +154,31 @@ it('quên mật khẩu: luôn 202; link đặt lại một lần, thu hồi mọ
     $this->postJson(H::API.'/auth/password/forgot', ['email' => $customer->email], H::CHANNEL)->assertStatus(202)->assertJsonPath('data.email', $customer->email);
     $token = H::mailedToken($customer->email);
 
-    $this->postJson(H::API.'/auth/password/reset', ['token' => $token, 'password' => 'moi-12345', 'password_confirmation' => 'khac'], H::CHANNEL)->assertStatus(422);
-    $this->postJson(H::API.'/auth/password/reset', ['token' => $token, 'password' => 'moi-12345', 'password_confirmation' => 'moi-12345'], H::CHANNEL)->assertNoContent();
+    expect(H::mailedLink($customer->email))->toContain('email='.rawurlencode($customer->email));
+
+    $this->postJson(H::API.'/auth/password/reset', ['email' => $customer->email, 'token' => $token, 'password' => 'moi-12345', 'password_confirmation' => 'khac'], H::CHANNEL)->assertStatus(422);
+    $this->postJson(H::API.'/auth/password/reset', ['email' => 'khac@example.com', 'token' => $token, 'password' => 'moi-12345', 'password_confirmation' => 'moi-12345'], H::CHANNEL)
+        ->assertStatus(422)->assertJsonPath('error.code', 'customer.password_reset_invalid');
+    $this->postJson(H::API.'/auth/password/reset', ['email' => strtoupper($customer->email), 'token' => $token, 'password' => 'moi-12345', 'password_confirmation' => 'moi-12345'], H::CHANNEL)->assertNoContent();
     $this->getJson(H::API.'/me', H::auth($old))->assertStatus(401);
     expect($customer->fresh()->email_verified_at)->not->toBeNull();
-    $this->postJson(H::API.'/auth/password/reset', ['token' => $token, 'password' => 'lan-nua-123', 'password_confirmation' => 'lan-nua-123'], H::CHANNEL)
+    $this->postJson(H::API.'/auth/password/reset', ['email' => $customer->email, 'token' => $token, 'password' => 'lan-nua-123', 'password_confirmation' => 'lan-nua-123'], H::CHANNEL)
         ->assertStatus(422)->assertJsonPath('error.code', 'customer.password_reset_invalid');
 
     $this->postJson(H::API.'/auth/login', ['email' => $customer->email, 'password' => 'moi-12345'], H::CHANNEL)->assertOk();
+});
+
+it('link đặt lại hết hạn sau 60 phút; token hết hạn được dọn hằng ngày', function () {
+    $customer = H::account();
+    $this->postJson(H::API.'/auth/password/forgot', ['email' => $customer->email])->assertStatus(202);
+    $this->assertDatabaseCount('customer_password_reset_tokens', 1);
+    $this->travel(61)->minutes();
+
+    $this->postJson(H::API.'/auth/password/reset', ['email' => $customer->email, 'token' => H::mailedToken($customer->email), 'password' => 'moi-12345', 'password_confirmation' => 'moi-12345'])
+        ->assertUnprocessable()->assertJsonPath('error.code', 'customer.password_reset_invalid');
+    expect(collect(app(Schedule::class)->events())->contains(fn ($event): bool => str_ends_with((string) $event->command, "auth:clear-resets 'customers'")))->toBeTrue();
+    $this->artisan('auth:clear-resets', ['name' => 'customers'])->assertSuccessful();
+    $this->assertDatabaseCount('customer_password_reset_tokens', 0);
 });
 
 it('link đặt lại từ email cũ không đặt mật khẩu hay xác minh email mới', function () {
@@ -170,7 +188,7 @@ it('link đặt lại từ email cũ không đặt mật khẩu hay xác minh em
     $reset = H::mailedToken($customer->email);
     $this->patchJson(H::API.'/me', ['email' => 'new-address@example.test'], H::auth($token))->assertOk();
 
-    $this->postJson(H::API.'/auth/password/reset', ['token' => $reset, 'password' => 'moi-12345', 'password_confirmation' => 'moi-12345'])
+    $this->postJson(H::API.'/auth/password/reset', ['email' => $customer->email, 'token' => $reset, 'password' => 'moi-12345', 'password_confirmation' => 'moi-12345'])
         ->assertUnprocessable()->assertJsonPath('error.code', 'customer.password_reset_invalid');
     expect($customer->fresh()->email_verified_at)->toBeNull();
     $this->getJson(H::API.'/me', H::auth($token))->assertOk();

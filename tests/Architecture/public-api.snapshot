@@ -500,7 +500,7 @@ interface Modules\Customer\Contracts\CustomerSessions
   verifyRegistrationOtp(string $phone, string $code, ?string $device = NULL): array
   loginWithPassword(string $email, string $password, string $ip, ?string $device = NULL): array
   requestPasswordReset(string $email): void
-  resetPassword(string $token, string $password): void
+  resetPassword(string $email, string $token, string $password): void
   authenticate(string $token): ?Modules\Customer\Contracts\Data\CustomerData
   logout(string $token): void
   sendEmailVerification(int $customerId): bool

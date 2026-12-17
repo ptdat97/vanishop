@@ -21,6 +21,7 @@ Tài khoản khách hợp nhất (email là cách đăng nhập mặc định: �
 - `customer_consent_events`
 - `customer_otps`
 - `customer_tokens`
+- `customer_password_reset_tokens`
 - `customer_identities`
 - `customer_groups`
 - `customer_tags`

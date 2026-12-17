@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Modules\Customer\Persistence\Models;
 
+use Illuminate\Contracts\Auth\CanResetPassword;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use LogicException;
 use Modules\Customer\Domain\CustomerStatus;
 
 /**
@@ -35,7 +37,7 @@ use Modules\Customer\Domain\CustomerStatus;
  * @property Carbon|null $last_order_at
  * @property Carbon|null $created_at
  */
-final class Customer extends Model
+final class Customer extends Model implements CanResetPassword
 {
     protected $fillable = [
         'public_id', 'phone', 'email', 'full_name', 'birth_date', 'gender', 'preferred_locale', 'status', 'registered_at', 'phone_verified_at', 'email_verified_at',
@@ -69,5 +71,22 @@ final class Customer extends Model
     public function isRegistered(): bool
     {
         return $this->registered_at !== null;
+    }
+
+    /** Khoá dòng token trong `customer_password_reset_tokens` (Password broker `customers`). */
+    public function getEmailForPasswordReset(): string
+    {
+        return mb_strtolower(trim((string) $this->email));
+    }
+
+    /**
+     * Email đặt lại mật khẩu do `AuthService::requestPasswordReset()` gửi (link theo storefront native/headless), không qua
+     * Notification của model.
+     *
+     * @param  string  $token
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        throw new LogicException('Gửi link đặt lại mật khẩu của khách qua AuthService::requestPasswordReset().');
     }
 }

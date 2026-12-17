@@ -33,6 +33,7 @@
 | [`customer_identities`](#customer_identities) | 7 |
 | [`customer_notes`](#customer_notes) | 7 |
 | [`customer_otps`](#customer_otps) | 10 |
+| [`customer_password_reset_tokens`](#customer_password_reset_tokens) | 3 |
 | [`customer_tags`](#customer_tags) | 4 |
 | [`customer_tokens`](#customer_tokens) | 7 |
 | [`customers`](#customers) | 25 |
@@ -604,6 +605,16 @@ Khoá ngoại: customer_id → customers(id) on delete cascade
 | `created_at` | timestamp |  |  |
 
 Index: index (phone, purpose, created_at); PK (id)
+
+## customer_password_reset_tokens
+
+| Cột | Kiểu | Null | Mặc định |
+|---|---|---|---|
+| `email` | varchar(255) |  |  |
+| `token` | varchar(255) |  |  |
+| `created_at` | timestamp | có |  |
+
+Index: PK (email)
 
 ## customer_tags
 
