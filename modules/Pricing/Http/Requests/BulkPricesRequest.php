@@ -15,6 +15,7 @@ use Modules\Pricing\Contracts\PriceRounding;
 use Modules\Pricing\Domain\BulkPriceRule;
 use Modules\Pricing\Domain\PriceListType;
 use Modules\Pricing\Persistence\Models\PriceList;
+use Modules\Shared\Support\MoneyFormatter;
 
 /**
  * Áp giá hàng loạt / xem trước trên trang làm việc bảng giá. Phạm vi: SKU đã chọn (`variant_ids`), sản phẩm đã chọn để thêm
@@ -125,7 +126,9 @@ final class BulkPricesRequest extends FormRequest
         };
         $ids = array_values(array_unique($ids));
         if (count($ids) > PriceListWorkspace::MAX_BULK) {
-            throw ValidationException::withMessages(['scope' => __('pricing::messages.bulk_too_many', ['count' => number_format(count($ids), 0, ',', '.'), 'max' => number_format(PriceListWorkspace::MAX_BULK, 0, ',', '.')])]);
+            $numbers = app(MoneyFormatter::class);
+
+            throw ValidationException::withMessages(['scope' => __('pricing::messages.bulk_too_many', ['count' => $numbers->number(count($ids)), 'max' => $numbers->number(PriceListWorkspace::MAX_BULK)])]);
         }
 
         return $ids;

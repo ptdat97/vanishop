@@ -10,6 +10,7 @@ use Modules\Extension\Contracts\Data\ReportPeriod;
 use Modules\Extension\Contracts\Data\ReportResult;
 use Modules\Extension\Contracts\Data\Table;
 use Modules\Extension\Contracts\ReportProvider;
+use Modules\Shared\Support\MoneyFormatter;
 use Plugin\Reports\Infrastructure\GrossProfit;
 use Plugin\Reports\ReportsServiceProvider;
 
@@ -17,7 +18,7 @@ final class GrossProfitByProductReport implements ReportProvider
 {
     private const int LIMIT = 500;
 
-    public function __construct(private readonly GrossProfit $grossProfit) {}
+    public function __construct(private readonly GrossProfit $grossProfit, private readonly MoneyFormatter $money) {}
 
     public function key(): string
     {
@@ -83,7 +84,7 @@ final class GrossProfitByProductReport implements ReportProvider
         if ($missing > 0 && ! $this->grossProfit->hasCostSource()) {
             return __('vani-reports::texts.gross_profit_by_product_report.no_cost_price_source_enable');
         }
-        $hint = $missing === 0 ? null : 'Doanh thu '.number_format($uncostedRevenue, 0, ',', '.').__('vani-reports::texts.gross_profit_by_product_report.not_included_profit');
+        $hint = $missing === 0 ? null : __('vani-reports::texts.gross_profit_by_product_report.uncosted_revenue', ['amount' => $this->money->formatAmount($uncostedRevenue, (string) config('vanishop.currency'))]);
 
         return $variants > self::LIMIT ? trim(($hint ?? '').__('vani-reports::texts.gross_profit_by_product_report.table_shows_first').self::LIMIT.__('vani-reports::texts.gross_profit_by_product_report.skus'), ' ·') : $hint;
     }

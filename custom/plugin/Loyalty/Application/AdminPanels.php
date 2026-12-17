@@ -36,16 +36,16 @@ final class AdminPanels
         $expiring = array_sum(array_column($this->ledger->expiring($customerId, 30), 'points'));
         $rows = [
             ['label' => __('vani-loyalty::texts.panel.tier'), 'value' => $tier->name ?? '—'],
-            ['label' => __('vani-loyalty::texts.panel.available'), 'value' => self::points($account->available ?? 0)],
-            ['label' => __('vani-loyalty::texts.panel.pending'), 'value' => self::points($account->pending ?? 0)],
-            ['label' => __('vani-loyalty::texts.panel.expiring_30'), 'value' => self::points($expiring)],
+            ['label' => __('vani-loyalty::texts.panel.available'), 'value' => $this->points($account->available ?? 0)],
+            ['label' => __('vani-loyalty::texts.panel.pending'), 'value' => $this->points($account->pending ?? 0)],
+            ['label' => __('vani-loyalty::texts.panel.expiring_30'), 'value' => $this->points($expiring)],
             ['label' => __('vani-loyalty::texts.panel.spend_12m'), 'value' => $this->money->format(Money::vnd($account->spend_12m ?? 0))],
         ];
         if (($conflict = $this->tiers->manualGroupConflict($customerId)) !== null) {
             $rows[] = ['label' => __('vani-loyalty::texts.panel.group_warning'), 'value' => __('vani-loyalty::texts.panel.group_kept', $conflict + ['tier' => $tier->name ?? ''])];
         }
         foreach (Entry::query()->where('customer_id', $customerId)->orderByDesc('id')->limit(10)->get() as $entry) {
-            $rows[] = ['label' => StoreClock::format($entry->created_at).' · '.__("vani-loyalty::texts.types.{$entry->type}"), 'value' => self::signed($entry).(($note = self::note($entry)) !== '' ? " ({$note})" : '')];
+            $rows[] = ['label' => StoreClock::format($entry->created_at).' · '.__("vani-loyalty::texts.types.{$entry->type}"), 'value' => $this->signed($entry).(($note = $this->note($entry)) !== '' ? " ({$note})" : '')];
         }
 
         return $rows;
@@ -65,7 +65,7 @@ final class AdminPanels
         $points = (int) $raw;
         $this->ledger->adjust($customerId, $points, $values['reason'] ?? '', 'staff:'.($this->staff->id() ?? 0));
 
-        return __($points > 0 ? 'vani-loyalty::texts.panel.added' : 'vani-loyalty::texts.panel.deducted', ['points' => self::points(abs($points))]);
+        return __($points > 0 ? 'vani-loyalty::texts.panel.added' : 'vani-loyalty::texts.panel.deducted', ['points' => $this->points(abs($points))]);
     }
 
     /**
@@ -86,43 +86,43 @@ final class AdminPanels
         $earned = $sum(Entry::EARN);
         $released = $sum(Entry::RELEASE);
         $rows = [
-            ['label' => __('vani-loyalty::texts.panel.earned'), 'value' => self::points($earned)],
+            ['label' => __('vani-loyalty::texts.panel.earned'), 'value' => $this->points($earned)],
             ['label' => __('vani-loyalty::texts.panel.status'), 'value' => __($released > 0 ? 'vani-loyalty::texts.panel.released' : 'vani-loyalty::texts.panel.waiting')],
         ];
         if (($reverted = -$sum(Entry::REVERT)) > 0) {
-            $rows[] = ['label' => __('vani-loyalty::texts.panel.reverted'), 'value' => self::points($reverted)];
+            $rows[] = ['label' => __('vani-loyalty::texts.panel.reverted'), 'value' => $this->points($reverted)];
         }
         if (($shortfall = (int) $entries->where('type', Entry::REVERT)->sum(fn (Entry $entry): int => (int) ($entry->meta['shortfall'] ?? 0))) > 0) {
-            $rows[] = ['label' => __('vani-loyalty::texts.panel.shortfall'), 'value' => self::points($shortfall)];
+            $rows[] = ['label' => __('vani-loyalty::texts.panel.shortfall'), 'value' => $this->points($shortfall)];
         }
         if (($redeemed = -$sum(Entry::REDEEM)) > 0) {
-            $rows[] = ['label' => __('vani-loyalty::texts.panel.redeemed'), 'value' => self::points($redeemed)];
+            $rows[] = ['label' => __('vani-loyalty::texts.panel.redeemed'), 'value' => $this->points($redeemed)];
         }
         if (($refunded = $sum(Entry::REFUND)) > 0) {
-            $rows[] = ['label' => __('vani-loyalty::texts.panel.refunded'), 'value' => self::points($refunded)];
+            $rows[] = ['label' => __('vani-loyalty::texts.panel.refunded'), 'value' => $this->points($refunded)];
         }
 
         return ['title' => __('vani-loyalty::texts.panel.title'), 'rows' => $rows];
     }
 
     /** Ghi chú của dòng sổ: lý do của nhân viên, kèm phần điểm thu hồi bị thiếu (khách đã dùng hết — spec §3). */
-    public static function note(Entry $entry): string
+    public function note(Entry $entry): string
     {
         $shortfall = (int) ($entry->meta['shortfall'] ?? 0);
-        $notes = array_filter([(string) $entry->reason, $shortfall > 0 ? __('vani-loyalty::texts.panel.shortfall_note', ['points' => self::points($shortfall)]) : '']);
+        $notes = array_filter([(string) $entry->reason, $shortfall > 0 ? __('vani-loyalty::texts.panel.shortfall_note', ['points' => $this->points($shortfall)]) : '']);
 
         return implode(' · ', $notes);
     }
 
-    public static function points(int $points): string
+    public function points(int $points): string
     {
-        return __('vani-loyalty::texts.points', ['points' => number_format($points, 0, ',', '.')]);
+        return __('vani-loyalty::texts.points', ['points' => $this->money->number($points)]);
     }
 
-    public static function signed(Entry $entry): string
+    public function signed(Entry $entry): string
     {
         $points = $entry->points;
 
-        return ($points > 0 ? '+' : ($points < 0 ? '−' : '')).number_format(abs($points), 0, ',', '.');
+        return ($points > 0 ? '+' : ($points < 0 ? '−' : '')).$this->money->number(abs($points));
     }
 }

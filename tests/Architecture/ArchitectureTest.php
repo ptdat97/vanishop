@@ -153,8 +153,8 @@ it('Tag extension point chỉ được định nghĩa trong Contracts (plugin th
     expect($offenders)->toBe([]);
 });
 
-it('ADR-037: hàm toàn cục chỉ ở modules/helpers.php (danh sách đóng) và chỉ view Blade gọi; class PHP dùng LocalizedUrls/Phones hoặc contract', function () {
-    $allowed = ['vani_phone', 'vani_route'];
+it('ADR-037: hàm toàn cục chỉ ở modules/helpers.php (danh sách đóng) và chỉ view Blade gọi; class PHP dùng LocalizedUrls/Phones/StoreClock/MoneyFormatter hoặc contract', function () {
+    $allowed = ['vani_date', 'vani_number', 'vani_phone', 'vani_route'];
     preg_match_all('/function (\w+)\(/', (string) file_get_contents(base_path('modules/helpers.php')), $declared);
     sort($declared[1]);
     $composer = json_decode((string) file_get_contents(base_path('composer.json')), true);

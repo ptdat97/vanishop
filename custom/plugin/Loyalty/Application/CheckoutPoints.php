@@ -57,10 +57,10 @@ final class CheckoutPoints
         }
 
         return [FieldDefinition::int(self::FIELD, 'vani-loyalty::texts.checkout.use_points', help: __('vani-loyalty::texts.checkout.help', [
-            'available' => number_format($available, 0, ',', '.'),
+            'available' => $this->money->number($available),
             'value' => $this->money->format(Money::of($available * $this->settings->pointValue(), $context->totals->currencyCode)),
-            'max' => number_format($max, 0, ',', '.'),
-            'min' => number_format($this->settings->minRedeem(), 0, ',', '.'),
+            'max' => $this->money->number($max),
+            'min' => $this->money->number($this->settings->minRedeem()),
         ]), min: 0)];
     }
 
@@ -103,7 +103,7 @@ final class CheckoutPoints
 
         return $context->withLines($lines)->withAdjustment(new Adjustment(
             self::TYPE, LoyaltyServiceProvider::ID, null,
-            __('vani-loyalty::texts.checkout.adjustment', ['points' => number_format($points, 0, ',', '.')]),
+            __('vani-loyalty::texts.checkout.adjustment', ['points' => $this->money->number($points)]),
             Money::of(-$amount, $context->currencyCode),
             ['points' => $points, 'requested' => $requested],
         ));

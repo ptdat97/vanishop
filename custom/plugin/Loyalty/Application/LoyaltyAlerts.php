@@ -11,6 +11,7 @@ use Modules\Notification\Contracts\Data\NotificationType;
 use Modules\Notification\Contracts\Data\Recipient;
 use Modules\Notification\Contracts\NotificationCatalog;
 use Modules\Notification\Contracts\Notifier;
+use Modules\Shared\Support\MoneyFormatter;
 use Modules\Shared\Support\StoreClock;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\Loyalty\LoyaltyServiceProvider;
@@ -26,7 +27,7 @@ final class LoyaltyAlerts
 
     public const string POINTS_EXPIRING = 'loyalty_points_expiring';
 
-    public function __construct(private readonly Notifier $notifier, private readonly Customers $customers) {}
+    public function __construct(private readonly Notifier $notifier, private readonly Customers $customers, private readonly MoneyFormatter $money) {}
 
     public static function define(NotificationCatalog $catalog): void
     {
@@ -47,7 +48,7 @@ final class LoyaltyAlerts
     public function pointsExpiring(int $customerId, int $points, Carbon $expiresAt, int $lotId): void
     {
         $this->send(self::POINTS_EXPIRING, "{$customerId}:lot:{$lotId}", $customerId,
-            ['points' => number_format($points, 0, ',', '.'), 'expires_at' => StoreClock::format($expiresAt, 'date')], NotificationRequest::MARKETING);
+            ['points' => $this->money->number($points), 'expires_at' => StoreClock::format($expiresAt, 'date')], NotificationRequest::MARKETING);
     }
 
     /**

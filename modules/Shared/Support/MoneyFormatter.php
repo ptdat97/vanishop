@@ -54,6 +54,14 @@ final class MoneyFormatter
     }
 
     /**
+     * Số nguyên để hiển thị (điểm, số lượng, số đơn) với dấu nhóm nghìn của cửa hàng: 1250000 → "1.250.000" (VN).
+     */
+    public function number(int $value): string
+    {
+        return number_format($value, 0, $this->decimalSeparator, $this->thousandsSeparator);
+    }
+
+    /**
      * Số rút gọn cho dashboard (reference-parity §3.1-1): 1 250 → "1,3 N", 2 400 000 → "2,4 Tr", 1 200 000 000 → "1,2 Tỷ";
      * một chữ số thập phân (bỏ ",0"), dưới 1 000 giữ nguyên. Đơn vị theo ngôn ngữ (`vanishop.locale.compact_units`),
      * ngôn ngữ chưa khai báo → K/M/B.

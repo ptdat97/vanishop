@@ -1296,6 +1296,7 @@ class Modules\Shared\Support\MoneyFormatter
   static fromConfig(): self
   formatAmount(int $amount, string $currency): string
   format(Modules\Shared\Domain\Money\Money $money): string
+  number(int $value): string
   compact(int|float $value, string $locale): string
   compactMoney(Modules\Shared\Domain\Money\Money $money, string $locale): string
   rules(string $currency, ?string $locale = NULL): array
@@ -1387,6 +1388,8 @@ interface Modules\Storefront\Contracts\StorefrontEnricher
 )
   resource(): string
   enrich(array $items, string $locale): array
+function vani_date(DateTimeInterface|string|null $at, string $kind = 'date'): string
+function vani_number(int $value): string
 function vani_phone(?string $phone): string
 function vani_route(string $name, mixed $parameters = array (
 ), ?string $locale = NULL, bool $absolute = true): string

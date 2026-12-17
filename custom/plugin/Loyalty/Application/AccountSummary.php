@@ -65,7 +65,7 @@ final class AccountSummary
         }
 
         return [['type' => 'loyalty_points', 'reference' => (string) $account->pending, 'label' => __('vani-loyalty::storefront.deletion_pending', [
-            'pending' => number_format($account->pending, 0, ',', '.'), 'available' => number_format($account->available, 0, ',', '.'),
+            'pending' => $this->money->number($account->pending), 'available' => $this->money->number($account->available),
         ])]];
     }
 

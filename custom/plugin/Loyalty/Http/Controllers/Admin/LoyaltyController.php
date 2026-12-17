@@ -33,7 +33,7 @@ final class LoyaltyController
 {
     public const array TYPES = [Entry::EARN, Entry::RELEASE, Entry::REVERT, Entry::REDEEM, Entry::REFUND, Entry::EXPIRE, Entry::ADJUST, Entry::BONUS];
 
-    public function index(Request $request, CustomerDirectory $directory, Customers $customers, CustomerSegments $segments, OrderReader $orders, PhoneNumberPolicy $phones): Response
+    public function index(Request $request, CustomerDirectory $directory, Customers $customers, CustomerSegments $segments, OrderReader $orders, PhoneNumberPolicy $phones, AdminPanels $panels): Response
     {
         Gate::authorize('loyalty.view');
         $filters = $request->validate([
@@ -69,11 +69,11 @@ final class LoyaltyController
                 'type' => $entry->type,
                 'type_label' => __("vani-loyalty::texts.types.{$entry->type}"),
                 'points' => $entry->points,
-                'points_label' => AdminPanels::signed($entry),
+                'points_label' => $panels->signed($entry),
                 'customer' => $people[$entry->customer_id]->fullName ?? $people[$entry->customer_id]->phone ?? "#{$entry->customer_id}",
                 'customer_url' => $links[$entry->customer_id] ?? null,
                 'order' => $numbers[$entry->order_id] ?? null,
-                'reason' => AdminPanels::note($entry) ?: null,
+                'reason' => $panels->note($entry) ?: null,
             ])->items(),
             'pagination' => ListPage::props($entries),
             'filters' => ['phone' => $filters['phone'] ?? '', 'type' => $filters['type'] ?? '', 'from' => $filters['from'] ?? '', 'to' => $filters['to'] ?? ''],

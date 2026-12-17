@@ -13,11 +13,12 @@ use Modules\Extension\Contracts\Data\Table;
 use Modules\Extension\Contracts\ReportProvider;
 use Modules\Ordering\Contracts\Data\SalesBucket;
 use Modules\Ordering\Contracts\OrderStatistics;
+use Modules\Shared\Support\MoneyFormatter;
 use Plugin\Reports\ReportsServiceProvider;
 
 final class DailySalesReport implements ReportProvider
 {
-    public function __construct(private readonly OrderStatistics $statistics) {}
+    public function __construct(private readonly OrderStatistics $statistics, private readonly MoneyFormatter $money) {}
 
     public function key(): string
     {
@@ -53,7 +54,7 @@ final class DailySalesReport implements ReportProvider
                 ], $days),
             ),
             [
-                new Metric('Doanh thu', $totals->revenue, 'money', __('vani-reports::texts.daily_sales_report.discounts_discount_shipping_shipping', ['discount' => $this->vnd($totals->discount), 'shipping' => $this->vnd($totals->shipping)])),
+                new Metric('Doanh thu', $totals->revenue, 'money', __('vani-reports::texts.daily_sales_report.discounts_discount_shipping_shipping', ['discount' => $this->money->formatAmount($totals->discount, (string) config('vanishop.currency')), 'shipping' => $this->money->formatAmount($totals->shipping, (string) config('vanishop.currency'))])),
                 new Metric(__('vani-reports::texts.daily_sales_report.orders'), $totals->ordersCount, 'number', __('vani-reports::texts.daily_sales_report.cancelled_cancelled_count', ['cancelled_count' => $totals->cancelledCount])),
                 new Metric(__('vani-reports::texts.daily_sales_report.average_order_value'), $totals->averageOrderValue(), 'money'),
                 new Metric(__('vani-reports::texts.daily_sales_report.buyers'), $totals->customersCount, 'number'),
@@ -65,10 +66,5 @@ final class DailySalesReport implements ReportProvider
                 __('vani-reports::texts.daily_sales_report.revenue_day'),
             ),
         );
-    }
-
-    private function vnd(int $amount): string
-    {
-        return number_format($amount, 0, ',', '.').' ₫';
     }
 }

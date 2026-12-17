@@ -339,6 +339,8 @@ it('nhân viên cộng/trừ điểm từ trang khách: bắt buộc lý do, có
 });
 
 it('Storefront API: điểm và lịch sử của khách đăng nhập khớp openapi.json; cần đăng nhập; trang tài khoản in cùng dữ liệu', function () {
+    // 18:30 UTC = 01:30 hôm sau giờ cửa hàng (+07): trang tài khoản in ngày theo giờ cửa hàng.
+    $this->travelTo(Carbon::parse('2026-12-11 18:30:00', 'UTC'));
     $dir = dirname(__DIR__, 2);
     StorefrontApiContract::assertRoutesDocumented($dir);
     $this->ledger->adjust($this->customer->id, 1_200, 'Tặng', 'staff:1');
@@ -356,7 +358,8 @@ it('Storefront API: điểm và lịch sử của khách đăng nhập khớp op
     StorefrontApiContract::assertResponse($this->getJson(LOYALTY_API.'/x/vani-loyalty/me/ledger?page=0', Customers::auth($this->token)), $dir, '/me/ledger', 'GET')->assertUnprocessable();
 
     Customers::webLogin($this);
-    $this->get('/tai-khoan/diem-thuong')->assertOk()->assertSee('1.230')->assertSee('Member')->assertSee('Silver');
+    $this->get('/tai-khoan/diem-thuong')->assertOk()->assertSee('1.230')->assertSee('Member')->assertSee('Silver')
+        ->assertSee('12/12/2026')->assertDontSee('11/12/2026');
     // PDP: điểm dự kiến theo hạng thấp nhất, giá thấp nhất của sản phẩm (200.000 → 20 điểm).
     $this->get('/san-pham/'.$this->s->product->slug)->assertOk()->assertSee('Tích từ 20 điểm', false);
     expect($this->getJson(LOYALTY_API.'/products/'.$this->s->product->slug)->assertOk()->json('data.extensions')[LoyaltyServiceProvider::ID] ?? null)

@@ -13,12 +13,12 @@
             </div>
             <div class="rounded-[var(--radius-theme)] bg-subtle p-4">
                 <p class="vani-overline text-muted">{{ __('vani-loyalty::storefront.available') }}</p>
-                <p class="mt-1 text-lg font-medium tabular-nums text-primary" data-vani-loyalty-available>{{ number_format($summary['available'], 0, ',', '.') }}</p>
+                <p class="mt-1 text-lg font-medium tabular-nums text-primary" data-vani-loyalty-available>{{ vani_number($summary['available']) }}</p>
                 <p class="mt-0.5 text-xs tabular-nums text-muted">{{ __('vani-loyalty::storefront.worth', ['value' => $summary['available_value']['formatted']]) }}</p>
             </div>
             <div class="rounded-[var(--radius-theme)] bg-subtle p-4">
                 <p class="vani-overline text-muted">{{ __('vani-loyalty::storefront.pending') }}</p>
-                <p class="mt-1 text-lg font-medium tabular-nums text-primary">{{ number_format($summary['pending'], 0, ',', '.') }}</p>
+                <p class="mt-1 text-lg font-medium tabular-nums text-primary">{{ vani_number($summary['pending']) }}</p>
                 <p class="mt-0.5 text-xs text-muted">{{ __('vani-loyalty::storefront.pending_help') }}</p>
             </div>
         </div>
@@ -27,7 +27,7 @@
         @endif
         <p class="tabular-nums text-muted">{{ __('vani-loyalty::storefront.spend_12m', ['amount' => $summary['spend_12m']['formatted']]) }}</p>
         @foreach ($summary['expiring'] as $lot)
-            <p class="tabular-nums text-gold">{{ __('vani-loyalty::storefront.expiring', ['points' => number_format($lot['points'], 0, ',', '.'), 'date' => \Illuminate\Support\Carbon::parse($lot['expires_at'])->format('d/m/Y')]) }}</p>
+            <p class="tabular-nums text-gold">{{ __('vani-loyalty::storefront.expiring', ['points' => vani_number($lot['points']), 'date' => vani_date($lot['expires_at'])]) }}</p>
         @endforeach
         <p class="text-xs text-muted">{{ __('vani-loyalty::storefront.rules', ['unit' => $summary['rules']['earn_unit']['formatted'], 'value' => $summary['rules']['point_value']['formatted'], 'months' => $summary['rules']['expiry_months']]) }}</p>
 
@@ -35,8 +35,8 @@
             <h2 class="vani-panel-title text-primary">{{ __('vani-loyalty::storefront.history') }}</h2>
             @forelse ($ledger['data'] as $entry)
                 <div class="flex justify-between gap-3 border-b border-border py-2.5">
-                    <span><span class="tabular-nums text-muted">{{ \Illuminate\Support\Carbon::parse($entry['created_at'])->format('d/m/Y') }}</span> · {{ $entry['label'] }}</span>
-                    <span @class(['font-medium tabular-nums', 'text-olive' => $entry['points'] > 0, 'text-muted' => $entry['bucket'] === 'pending'])>{{ ($entry['points'] > 0 ? '+' : '−').number_format(abs($entry['points']), 0, ',', '.') }}</span>
+                    <span><span class="tabular-nums text-muted">{{ vani_date($entry['created_at']) }}</span> · {{ $entry['label'] }}</span>
+                    <span @class(['font-medium tabular-nums', 'text-olive' => $entry['points'] > 0, 'text-muted' => $entry['bucket'] === 'pending'])>{{ ($entry['points'] > 0 ? '+' : '−').vani_number(abs($entry['points'])) }}</span>
                 </div>
             @empty
                 <p class="text-muted">{{ __('vani-loyalty::storefront.empty') }}</p>

@@ -67,7 +67,7 @@ return [
         'margin_margin' => 'Margin :margin%',
         'missing_cost_price' => 'Missing cost price',
         'no_cost_price_source_enable' => 'No cost price source — enable the Cost price plugin and import cost prices by SKU',
-        'not_included_profit' => ' ₫ not included in profit',
+        'uncosted_revenue' => 'Revenue of :amount not included in profit',
         'note' => 'Note',
         'products' => 'Products',
         'quantity' => 'Quantity',

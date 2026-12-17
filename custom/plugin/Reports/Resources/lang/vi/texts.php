@@ -67,7 +67,7 @@ return [
         'margin_margin' => 'Biên :margin%',
         'missing_cost_price' => 'Thiếu giá vốn',
         'no_cost_price_source_enable' => 'Chưa có nguồn giá vốn — bật plugin Giá vốn và nhập giá vốn theo SKU',
-        'not_included_profit' => ' ₫ chưa tính lợi nhuận',
+        'uncosted_revenue' => 'Doanh thu :amount chưa tính lợi nhuận',
         'note' => 'Ghi chú',
         'products' => 'Sản phẩm',
         'quantity' => 'Số lượng',

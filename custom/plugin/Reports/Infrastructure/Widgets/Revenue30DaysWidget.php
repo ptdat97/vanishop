@@ -48,6 +48,6 @@ final class Revenue30DaysWidget implements DashboardWidget
         $period = ReportPeriod::fromPreset('30d');
         $totals = $this->statistics->totals($period->from, $period->to);
 
-        return new Metric($this->label(), $totals->revenue, 'money_compact', sprintf(__('vani-reports::texts.revenue30_days_widget.s_orders_avg_s_order'), number_format($totals->ordersCount, 0, ',', '.'), $this->money->formatAmount($totals->averageOrderValue(), (string) config('vanishop.currency'))));
+        return new Metric($this->label(), $totals->revenue, 'money_compact', sprintf(__('vani-reports::texts.revenue30_days_widget.s_orders_avg_s_order'), $this->money->number($totals->ordersCount), $this->money->formatAmount($totals->averageOrderValue(), (string) config('vanishop.currency'))));
     }
 }

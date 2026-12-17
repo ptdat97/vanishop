@@ -96,7 +96,7 @@ Core phát filter tại kết quả service bằng facade `Hook` ([ADR-036](../1
 $context = Hook::filter('vani.service.checkout.totals', $context);
 ```
 
-Plugin **chỉ** đăng ký bằng `$this->on…()` ở trên; priority mặc định `HookManager::DEFAULT_PRIORITY` = **100**. Không có hàm toàn cục cho hook; hai hàm `vani_route()`, `vani_phone()` chỉ dành cho view Blade ([ADR-037](../19-adr/ADR-037-vani-helpers.md)).
+Plugin **chỉ** đăng ký bằng `$this->on…()` ở trên; priority mặc định `HookManager::DEFAULT_PRIORITY` = **100**. Không có hàm toàn cục cho hook; bốn hàm `vani_route()`, `vani_phone()`, `vani_number()`, `vani_date()` chỉ dành cho view Blade ([ADR-037](../19-adr/ADR-037-vani-helpers.md)).
 
 **Dò luồng hook** (0.3.54): `VANI_HOOKS_TRACE=true` (mặc định theo `APP_DEBUG`) ghi log debug mỗi lần gọi hook — `Hook <loại>: <tên>` kèm danh sách plugin đang nghe (`core` = Core). Nhiều dòng; tắt khi không cần. Production (`APP_DEBUG=false`) mặc định tắt.
 

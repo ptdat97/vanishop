@@ -1,6 +1,6 @@
 # ADR-037 — Bộ helper ngắn `vani_*` cho plugin và theme
 
-- Trạng thái: Accepted · Ngày: 2026-11-03 · Người quyết định: Owner · **Sửa đổi 2026-12-12**: chỉ còn `vani_route`, `vani_phone` cho view Blade (mục cuối là quy định hiện hành)
+- Trạng thái: Accepted · Ngày: 2026-11-03 · Người quyết định: Owner · **Sửa đổi 2026-12-12**: chỉ còn `vani_route`, `vani_phone` cho view Blade; **2026-12-17**: thêm `vani_number`, `vani_date` (hai mục cuối là quy định hiện hành)
 - Triển khai: **Implemented** (Core 0.3.59: `vani_route`, `vani_link`; 0.3.69: còn lại + `MediaUrls`, `PluginDirectory`, arch test mục 4, helper trong `public-api.snapshot`). `vani_admin_url` nhận tham số kiểu `mixed` như `route()`; `vani_image` trả chuỗi rỗng khi không có ảnh và chưa cấu hình ảnh thay thế; `vani_asset` trả chuỗi rỗng khi file chưa publish. `PluginDirectory` có thêm `asset()` để `vani_asset` chỉ gọi một contract.
 - Liên quan: [ADR-034](ADR-034-vanicommerce-plugin-migration.md), [ADR-036](ADR-036-service-result-hooks.md), [reference-parity-refactor §4](../20-roadmap/reference-parity-refactor.md). Danh mục: [extension-point-catalog](../04-extension/extension-point-catalog.md).
 
@@ -77,3 +77,17 @@ Từ Core 0.5.245 / Extension API 1.107.0 có một file duy nhất `modules/hel
 | `vani_filter`, `vani_link`, `vani_media`, `vani_srcset`, `vani_product_ratio` | 0 | 0 | Không: chỉ Core dùng hoặc không ai dùng |
 
 - Cả hai hàm chỉ bọc class của `Shared`; không module nào khác cần hàm toàn cục. Không có `modules/<Tên>/helpers.php`.
+
+## Sửa đổi 2026-12-17 (Owner, lần 4): thêm `vani_number`, `vani_date`
+
+Rà soát view Blade (170 file): 19 chỗ ghi cứng `number_format($x, 0, ',', '.')` (5 trong view Loyalty, 14 trong class Loyalty, Reports, Pricing) và 2 chỗ `Carbon::parse(...)->format('d/m/Y')` trong view Loyalty. Cách viết này bỏ qua cấu hình `vanishop.locale` (dấu nhóm nghìn, định dạng ngày) và múi giờ cửa hàng: ngày lệch một ngày trong khoảng 0–7 giờ (UTC+7). View plugin không gọi được `MoneyFormatter`/`StoreClock`, nên thêm hai hàm theo đúng tiêu chí của lần 3:
+
+| Hàm | Chữ ký | Uỷ quyền cho |
+|---|---|---|
+| `vani_number` | `(int $value): string` | `Shared\Support\MoneyFormatter::number` (mới) — dấu nhóm nghìn của cửa hàng |
+| `vani_date` | `(DateTimeInterface\|string\|null $at, string $kind = 'date'): string` | `Shared\Support\StoreClock::format` — múi giờ và `formats.<kind>` của cửa hàng; null → "" |
+
+- View nhận dữ liệu thô (số nguyên, ISO-8601) như Storefront API trả, tự định dạng khi in; không thêm khoá `*_formatted` song song. Tiền vẫn in `formatted` có sẵn.
+- Class PHP gọi thẳng `MoneyFormatter::number()` (inject) và `StoreClock::format()`; arch test ADR-037 vẫn chặn class gọi hàm `vani_*`.
+
+Lệnh đếm lại: `grep -rnE "number_format\([^;]*'[.,]'\s*,\s*'[.,]'" modules custom --include='*.php'` (sau sửa đổi: 0 ngoài test).

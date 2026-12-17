@@ -6,6 +6,7 @@ namespace Plugin\Loyalty\Application;
 
 use Modules\Notification\Contracts\Data\NotificationRequest;
 use Modules\Ordering\Contracts\OrderReader;
+use Modules\Shared\Support\MoneyFormatter;
 use Plugin\Loyalty\LoyaltyServiceProvider;
 use Plugin\Loyalty\Persistence\LoyaltyAccount;
 use Plugin\Loyalty\Persistence\LoyaltyLedgerEntry as Entry;
@@ -17,7 +18,7 @@ use Plugin\Loyalty\Persistence\LoyaltyLedgerEntry as Entry;
  */
 final class OrderNotificationVariables
 {
-    public function __construct(private readonly OrderReader $orders, private readonly OrderPoints $points) {}
+    public function __construct(private readonly OrderReader $orders, private readonly OrderPoints $points, private readonly MoneyFormatter $money) {}
 
     public function __invoke(NotificationRequest $request): NotificationRequest
     {
@@ -28,7 +29,7 @@ final class OrderNotificationVariables
         }
         $earned = Entry::query()->where('type', Entry::EARN)->where('order_id', $order->id)->value('points');
         $used = (int) ($order->meta[LoyaltyServiceProvider::ID]['redeem_points'] ?? 0);
-        $format = fn (int $points): string => number_format($points, 0, ',', '.');
+        $format = $this->money->number(...);
 
         return new NotificationRequest($request->type, $request->key, $request->recipient, [
             ...$request->variables,

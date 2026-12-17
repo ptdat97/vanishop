@@ -72,7 +72,10 @@ it('định dạng tiền theo cấu hình (kiểu Việt Nam); mặc định tr
     expect($formatter->format(Money::vnd(1_250_000)))->toBe('1.250.000 ₫')
         ->and($formatter->format(Money::vnd(-5_000)))->toBe('-5.000 ₫')
         ->and($formatter->format(Money::of(1_250, 'USD')))->toBe('12,50 $')
-        ->and($formatter->toArray(Money::vnd(159_000)))->toBe(['amount' => 159_000, 'currency' => 'VND', 'formatted' => '159.000 ₫']);
+        ->and($formatter->toArray(Money::vnd(159_000)))->toBe(['amount' => 159_000, 'currency' => 'VND', 'formatted' => '159.000 ₫'])
+        ->and($formatter->number(1_250_000))->toBe('1.250.000')
+        ->and($formatter->number(-1_230))->toBe('-1.230')
+        ->and((new MoneyFormatter)->number(1_250_000))->toBe('1,250,000');
 });
 
 it('quy tắc định dạng cho client khớp cấu hình; tiền tệ thiếu ký hiệu in mã', function () {
