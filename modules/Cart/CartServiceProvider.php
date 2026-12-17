@@ -18,8 +18,10 @@ use Modules\Cart\Contracts\Data\CartSettings;
 use Modules\Cart\Domain\CartLimits;
 use Modules\Catalog\Contracts\VariantUsage;
 use Modules\Extension\Contracts\Extensions;
+use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Data\SettingDefinition;
 use Modules\Shared\Contracts\Data\SettingGroup;
+use Modules\Shared\Contracts\OperationTasks;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\ModuleServiceProvider;
 
@@ -62,6 +64,10 @@ final class CartServiceProvider extends ModuleServiceProvider
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('vani:cart:prune')->dailyAt('03:30')->withoutOverlapping()->onOneServer();
             $schedule->command('vani:cart:detect-abandoned')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+        });
+        $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
+            $tasks->define(new OperationTask('cart.detect-abandoned', 'vani:cart:detect-abandoned', 'cart::texts.operations.detect_abandoned.label', 'cart::texts.operations.detect_abandoned.description', OperationTask::ORDERS));
+            $tasks->define(new OperationTask('cart.prune', 'vani:cart:prune', 'cart::texts.operations.prune.label', 'cart::texts.operations.prune.description', OperationTask::CLEANUP));
         });
 
         if ($this->app->runningInConsole()) {

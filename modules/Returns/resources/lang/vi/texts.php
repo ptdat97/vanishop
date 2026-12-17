@@ -52,4 +52,7 @@ return [
         'returns_returns' => 'Yêu cầu đổi trả',
         'returns_reasons' => 'Lý do đổi trả',
     ],
+    'operations' => [
+        'purge_attachments' => ['label' => 'Xoá ảnh đổi trả cũ', 'description' => 'Xoá ảnh của yêu cầu đổi trả đã đóng quá hạn lưu.'],
+    ],
 ];

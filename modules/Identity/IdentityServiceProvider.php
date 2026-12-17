@@ -29,8 +29,10 @@ use Modules\Identity\Contracts\StaffNames;
 use Modules\Identity\Http\Middleware\ConfigureAdminSession;
 use Modules\Identity\Http\Middleware\ResolveStaffContext;
 use Modules\Identity\Persistence\Models\StaffUser;
+use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Data\SettingDefinition;
 use Modules\Shared\Contracts\Data\SettingGroup;
+use Modules\Shared\Contracts\OperationTasks;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\ModuleServiceProvider;
 
@@ -118,6 +120,9 @@ final class IdentityServiceProvider extends ModuleServiceProvider
             $schedule->command('auth:clear-resets', [StaffPasswords::RESET])->dailyAt('04:25')->onOneServer();
             $schedule->command('auth:clear-resets', [StaffPasswords::INVITE])->dailyAt('04:25')->onOneServer();
             $schedule->command('vani:audit:archive')->dailyAt('04:30')->withoutOverlapping()->onOneServer();
+        });
+        $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
+            $tasks->define(new OperationTask('audit.archive', 'vani:audit:archive', 'identity::texts.operations.audit_archive.label', 'identity::texts.operations.audit_archive.description', OperationTask::CLEANUP));
         });
     }
 }

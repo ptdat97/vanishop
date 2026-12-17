@@ -38,8 +38,10 @@ use Modules\Payment\Contracts\Payments;
 use Modules\Payment\Contracts\Reconciliations;
 use Modules\Payment\Domain\PaymentStatus;
 use Modules\Payment\Persistence\Models\Payment;
+use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Data\SettingDefinition;
 use Modules\Shared\Contracts\Data\SettingGroup;
+use Modules\Shared\Contracts\OperationTasks;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\ModuleServiceProvider;
 
@@ -105,6 +107,12 @@ final class PaymentServiceProvider extends ModuleServiceProvider
             $schedule->command('vani:payment:reconcile')->everyMinute()->withoutOverlapping()->onOneServer();
             $schedule->command('vani:payment:refunds')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
             $schedule->command('vani:payment:verify')->dailyAt('04:00')->withoutOverlapping()->onOneServer();
+        });
+        $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
+            $tasks->define(new OperationTask('payment.expire', 'vani:payment:expire', 'payment::texts.operations.expire.label', 'payment::texts.operations.expire.description', OperationTask::ORDERS));
+            $tasks->define(new OperationTask('payment.reconcile', 'vani:payment:reconcile', 'payment::texts.operations.reconcile.label', 'payment::texts.operations.reconcile.description', OperationTask::ORDERS));
+            $tasks->define(new OperationTask('payment.refunds', 'vani:payment:refunds', 'payment::texts.operations.refunds.label', 'payment::texts.operations.refunds.description', OperationTask::ORDERS));
+            $tasks->define(new OperationTask('payment.verify', 'vani:payment:verify', 'payment::texts.operations.verify.label', 'payment::texts.operations.verify.description', OperationTask::ORDERS));
         });
 
         if ($this->app->runningInConsole()) {

@@ -1,0 +1,172 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Extension\Application\Operations;
+
+use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Modules\Extension\Application\Plugins\PluginActivation;
+use Modules\Extension\Persistence\Models\OperationTaskRun;
+use Modules\Extension\Persistence\Models\OperationTaskState;
+use Modules\Identity\Contracts\StaffNames;
+use Modules\Shared\Contracts\Data\OperationTask;
+use Modules\Shared\Support\StoreClock;
+
+/**
+ * Dữ liệu trang Admin → Hệ thống → Tác vụ vận hành: tác vụ của Core và plugin đang bật, lịch chạy, lượt chạy gần nhất và
+ * trạng thái tổng hợp (kiểu Index Management: bình thường / đang chạy / lỗi / trễ lịch).
+ */
+final class OperationTaskOverview
+{
+    /** Lượt đang chạy quá ngưỡng này (phút) coi như bị ngắt giữa chừng (tiến trình bị kill, máy khởi động lại). */
+    private const int STALE_RUNNING_MINUTES = 120;
+
+    /** Lượt chờ queue quá ngưỡng này (phút) thì cho bấm chạy lại (worker từng dừng, job đã mất). */
+    private const int STALE_QUEUED_MINUTES = 30;
+
+    /** Lượt theo lịch được phép trễ (phút) trước khi báo trễ lịch: cron chạy lần lượt, lệnh trước có thể chậm. */
+    private const int OVERDUE_GRACE_MINUTES = 10;
+
+    public function __construct(
+        private readonly OperationTaskRegistry $tasks,
+        private readonly OperationSchedules $schedules,
+        private readonly PluginActivation $plugins,
+        private readonly StaffNames $staff,
+    ) {}
+
+    /**
+     * @return array<string, OperationTask>
+     */
+    public function visibleTasks(): array
+    {
+        return array_filter($this->tasks->all(), function (OperationTask $task): bool {
+            $pluginId = $this->tasks->pluginOf($task->key);
+
+            return $pluginId === null || $this->plugins->isActive($pluginId);
+        });
+    }
+
+    public function find(string $key): ?OperationTask
+    {
+        return $this->visibleTasks()[$key] ?? null;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function rows(): array
+    {
+        $tasks = $this->visibleTasks();
+        $states = OperationTaskState::query()->whereIn('task_key', array_keys($tasks))->get()->keyBy('task_key');
+        $rows = [];
+        foreach ($tasks as $task) {
+            $rows[] = $this->row($task, $states->get($task->key));
+        }
+        $order = array_flip(OperationTask::GROUPS);
+        usort($rows, fn (array $a, array $b): int => [$order[$a['group']], $a['label']] <=> [$order[$b['group']], $b['label']]);
+
+        return $rows;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function detail(OperationTask $task): array
+    {
+        $state = OperationTaskState::query()->find($task->key);
+        $row = $this->row($task, $state);
+        $row['last_succeeded_at'] = StoreClock::format($state?->last_succeeded_at);
+        $row['last_failed_at'] = StoreClock::format($state?->last_failed_at);
+        $row['error'] = $state?->error;
+
+        return $row;
+    }
+
+    /**
+     * @return array{page: LengthAwarePaginator<int, OperationTaskRun>, rows: list<array<string, mixed>>}
+     */
+    public function runs(OperationTask $task, int $perPage): array
+    {
+        $page = OperationTaskRun::query()->where('task_key', $task->key)->orderByDesc('id')->paginate($perPage)->withQueryString();
+        $staffIds = array_values(array_unique(array_filter(array_map(fn (OperationTaskRun $run): ?int => $run->staff_id, $page->items()))));
+        $names = $staffIds === [] ? [] : $this->staff->names($staffIds);
+
+        return ['page' => $page, 'rows' => array_map(fn (OperationTaskRun $run): array => [
+            'id' => $run->id,
+            'status' => $run->status,
+            'trigger' => $run->trigger,
+            'staff' => $run->staff_id === null ? null : ($names[$run->staff_id] ?? '#'.$run->staff_id),
+            'started_at' => StoreClock::format($run->started_at),
+            'duration' => self::duration($run->duration_ms),
+            'exit_code' => $run->exit_code,
+            'output' => $run->output,
+            'error' => $run->status === OperationRunRecorder::SKIPPED && $run->error !== null ? __($run->error) : $run->error,
+        ], $page->items())];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function row(OperationTask $task, ?OperationTaskState $state): array
+    {
+        return [
+            'key' => $task->key,
+            'label' => __($task->label),
+            'description' => __($task->description),
+            'group' => $task->group,
+            'command' => $task->command,
+            'manual_command' => $task->manualCommand,
+            'runnable' => $task->runnable,
+            'plugin' => $this->tasks->pluginOf($task->key),
+            'schedule' => $this->scheduleLabel($task),
+            'status' => $this->status($task, $state),
+            'trigger' => $state?->trigger,
+            'started_at' => StoreClock::format($state?->started_at),
+            'duration' => self::duration($state?->duration_ms),
+            'failed' => $state?->status === OperationRunRecorder::FAILED,
+        ];
+    }
+
+    /**
+     * `queued` → `running` → `interrupted` → `failed` → `overdue` → `never` → `ok`.
+     */
+    public function status(OperationTask $task, ?OperationTaskState $state): string
+    {
+        if ($state?->queued_at !== null && $state->queued_at->gte(CarbonImmutable::now()->subMinutes(self::STALE_QUEUED_MINUTES))) {
+            return 'queued';
+        }
+        if ($state?->status === OperationRunRecorder::RUNNING) {
+            return $state->started_at !== null && $state->started_at->lt(CarbonImmutable::now()->subMinutes(self::STALE_RUNNING_MINUTES)) ? 'interrupted' : 'running';
+        }
+        if ($state?->status === OperationRunRecorder::FAILED) {
+            return 'failed';
+        }
+        if ($state?->started_at === null) {
+            return 'never';
+        }
+        $due = $this->schedules->lastDueBefore($task->command, CarbonImmutable::now(), self::OVERDUE_GRACE_MINUTES);
+
+        return $due !== null && $state->started_at->lt($due->subMinute()) ? 'overdue' : 'ok';
+    }
+
+    private function scheduleLabel(OperationTask $task): string
+    {
+        $schedule = $this->schedules->describe($task->command);
+        if ($schedule === null) {
+            return __('extension::texts.operations.schedule.manual');
+        }
+
+        return __('extension::texts.operations.schedule.'.$schedule['kind'], ['value' => (string) $schedule['value']]);
+    }
+
+    private static function duration(?int $milliseconds): ?string
+    {
+        return match (true) {
+            $milliseconds === null => null,
+            $milliseconds < 1000 => __('extension::texts.operations.duration.ms', ['value' => $milliseconds]),
+            $milliseconds < 60_000 => __('extension::texts.operations.duration.seconds', ['value' => round($milliseconds / 1000, 1)]),
+            default => __('extension::texts.operations.duration.minutes', ['minutes' => intdiv($milliseconds, 60_000), 'seconds' => intdiv($milliseconds % 60_000, 1000)]),
+        };
+    }
+}

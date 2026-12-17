@@ -174,4 +174,26 @@ return [
     'settings_controller' => [
         'settings_saved' => 'Settings saved.',
     ],
+    'operations' => [
+        'nav' => 'Operation tasks',
+        'run_permission' => 'Run operation tasks now (System → Operation tasks)',
+        'skipped_overlapping' => 'Skipped: the task is already running on schedule.',
+        'schedule' => [
+            'manual' => 'Manual',
+            'every_minute' => 'Every minute',
+            'minutes' => 'Every :value minutes',
+            'hourly' => 'Hourly',
+            'hourly_at' => 'Hourly at minute :value',
+            'daily' => 'Daily at :value',
+            'cron' => 'Schedule :value',
+        ],
+        'duration' => [
+            'ms' => ':value ms',
+            'seconds' => ':value s',
+            'minutes' => ':minutes min :seconds s',
+        ],
+        'tasks' => [
+            'prune' => ['label' => 'Prune operation task history', 'description' => 'Deletes operation task run history older than 30 days.'],
+        ],
+    ],
 ];

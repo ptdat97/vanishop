@@ -45,4 +45,9 @@ return [
         'inventory_counts' => 'Stock counts',
         'inventory_reconciliations' => 'Stock reconciliation',
     ],
+    'operations' => [
+        'release_expired' => ['label' => 'Release expired reservations', 'description' => 'Releases stock held for carts and orders whose reservation expired.'],
+        'verify' => ['label' => 'Verify stock', 'description' => 'Checks stock against the movement ledger, reserved quantities against active holds and that nothing is negative. Records results only.'],
+        'sync_grid' => ['label' => 'Rebuild stock grid', 'description' => 'Recalculates sellable quantities in the Admin stock grid for every SKU.'],
+    ],
 ];

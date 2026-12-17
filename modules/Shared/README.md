@@ -29,6 +29,7 @@ Kiểu tiền, ngữ cảnh request/actor, idempotency, số thứ tự, tiện 
 | `InTransactionEvent` | interface | plugin |
 | `LegalEntityDirectory` | interface | giữa module |
 | `Metrics` | interface | giữa module |
+| `OperationTasks` | interface | giữa module (plugin khai qua `PluginServiceProvider::operationTasks()`) |
 | `PageCacheInvalidator` | interface | plugin (experimental) |
 | `PageCacheTags` | interface | plugin (experimental) |
 | `PhoneNumberPolicy` | interface | tag `vani.phone.policies`, plugin |

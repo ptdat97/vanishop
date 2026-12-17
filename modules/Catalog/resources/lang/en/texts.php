@@ -79,4 +79,9 @@ return [
         'catalog_filters' => 'Filters',
         'catalog_link_types' => 'Link types',
     ],
+    'operations' => [
+        'rebuild_listing' => ['label' => 'Rebuild product listing', 'description' => 'Rebuilds listing, filter and price index data from source data. Use when listings look wrong.'],
+        'refresh_collections' => ['label' => 'Refresh automatic collections', 'description' => 'Updates automatic collections with time-based conditions. Run now recalculates every collection.'],
+        'warm_media' => ['label' => 'Warm image thumbnails', 'description' => 'Generates every image size ahead so shoppers do not wait on first view. Several servers: run on each one.'],
+    ],
 ];

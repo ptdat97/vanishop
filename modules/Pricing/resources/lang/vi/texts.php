@@ -82,4 +82,8 @@ gạch ',
         'pricing_price_lists' => 'Bảng giá',
         'pricing_history' => 'Lịch sử giá',
     ],
+    'operations' => [
+        'list_prices' => ['label' => 'Đồng bộ giá niêm yết', 'description' => 'Ghi giá niêm yết thấp nhất của sản phẩm sang danh mục để lọc và sắp xếp theo giá.'],
+        'sale_prices' => ['label' => 'Cập nhật giá bán theo lịch', 'description' => 'Tính lại giá bán khi bảng giá đến giờ bắt đầu hoặc kết thúc.'],
+    ],
 ];

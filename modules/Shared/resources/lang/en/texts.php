@@ -25,4 +25,12 @@ return [
         'label' => 'Store timezone',
         'help' => 'Times shown and entered in the Admin, emails, monthly order numbers, report periods and the time nightly jobs run. Saved data does not change (stored in UTC). Leave empty to use the default time zone.',
     ],
+    'operations' => [
+        'page_cache' => ['label' => 'Refresh page cache', 'description' => 'Applies pending data changes to the public page cache. Run now clears the whole page cache.'],
+        'idempotency' => ['label' => 'Prune idempotency keys', 'description' => 'Deletes expired Idempotency-Key records (24 hours).'],
+        'alerts' => ['label' => 'Check alerts', 'description' => 'Evaluates operational alert conditions and notifies the on-call people by email or alert channels.'],
+        'metrics' => ['label' => 'Snapshot operational metrics', 'description' => 'Records pending payments, outbox backlog… to Pulse and the scheduler heartbeat for /health.'],
+        'durable_cache' => ['label' => 'Prune expired cache', 'description' => 'Deletes expired rows from the cache and cache_durable tables (tokens, import previews).'],
+        'backup' => ['label' => 'Backup', 'description' => 'Backs up the database and data files to the backup storage. Run now creates a full backup.'],
+    ],
 ];

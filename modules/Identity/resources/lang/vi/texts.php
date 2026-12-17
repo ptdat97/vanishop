@@ -41,4 +41,7 @@ return [
         'staff_staff' => 'Nhân viên',
         'staff_roles' => 'Vai trò',
     ],
+    'operations' => [
+        'audit_archive' => ['label' => 'Lưu trữ nhật ký thao tác', 'description' => 'Chuyển nhật ký thao tác quá 24 tháng sang bảng lưu trữ.'],
+    ],
 ];

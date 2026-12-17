@@ -26,8 +26,10 @@ use Modules\Notification\Contracts\NotificationChannel;
 use Modules\Notification\Contracts\Notifier;
 use Modules\Ordering\Events\OrderCancelled;
 use Modules\Ordering\Events\OrderPlaced;
+use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Data\SettingDefinition;
 use Modules\Shared\Contracts\Data\SettingGroup;
+use Modules\Shared\Contracts\OperationTasks;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\ModuleServiceProvider;
 
@@ -65,6 +67,9 @@ final class NotificationServiceProvider extends ModuleServiceProvider
         ));
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('vani:notification:prune')->dailyAt('04:20')->withoutOverlapping()->onOneServer();
+        });
+        $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
+            $tasks->define(new OperationTask('notification.prune', 'vani:notification:prune', 'notification::texts.operations.prune.label', 'notification::texts.operations.prune.description', OperationTask::CLEANUP));
         });
         if ($this->app->runningInConsole()) {
             $this->commands([PruneLogsCommand::class]);

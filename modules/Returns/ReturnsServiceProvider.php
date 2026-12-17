@@ -30,8 +30,10 @@ use Modules\Returns\Contracts\ReturnPolicy;
 use Modules\Returns\Contracts\Returns;
 use Modules\Returns\Contracts\ReturnStatistics;
 use Modules\Returns\Listeners\PurgeAnonymizedCustomerAttachments;
+use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Data\SettingDefinition;
 use Modules\Shared\Contracts\Data\SettingGroup;
+use Modules\Shared\Contracts\OperationTasks;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\ModuleServiceProvider;
 
@@ -81,6 +83,9 @@ final class ReturnsServiceProvider extends ModuleServiceProvider
         Event::listen(CustomerAnonymized::class, PurgeAnonymizedCustomerAttachments::class);
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('vani:returns:purge-attachments')->dailyAt('03:45')->withoutOverlapping()->onOneServer();
+        });
+        $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
+            $tasks->define(new OperationTask('returns.purge-attachments', 'vani:returns:purge-attachments', 'returns::texts.operations.purge_attachments.label', 'returns::texts.operations.purge_attachments.description', OperationTask::CLEANUP));
         });
         if ($this->app->runningInConsole()) {
             $this->commands([PurgeReturnAttachmentsCommand::class]);

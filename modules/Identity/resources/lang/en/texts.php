@@ -41,4 +41,7 @@ return [
         'staff_staff' => 'Staff',
         'staff_roles' => 'Roles',
     ],
+    'operations' => [
+        'audit_archive' => ['label' => 'Archive audit log', 'description' => 'Moves audit log entries older than 24 months to the archive table.'],
+    ],
 ];

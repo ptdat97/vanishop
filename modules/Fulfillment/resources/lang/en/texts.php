@@ -97,4 +97,7 @@ return [
         'delivery_failed' => 'Delivery failed',
         'shipment_booking_failed' => 'Shipment booking failed',
     ],
+    'operations' => [
+        'complete_delivered' => ['label' => 'Complete delivered orders', 'description' => 'Marks delivered orders past the return window as completed.'],
+    ],
 ];

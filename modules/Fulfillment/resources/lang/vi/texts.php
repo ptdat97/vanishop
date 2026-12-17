@@ -97,4 +97,7 @@ return [
         'delivery_failed' => 'Giao không thành công',
         'shipment_booking_failed' => 'Đặt vận đơn lỗi',
     ],
+    'operations' => [
+        'complete_delivered' => ['label' => 'Hoàn tất đơn đã giao', 'description' => 'Chuyển đơn đã giao và hết hạn đổi trả sang Hoàn tất.'],
+    ],
 ];

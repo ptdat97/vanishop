@@ -1815,6 +1815,26 @@ class Modules\Shared\Contracts\Data\Alert
   const RESOLVED = 'resolved'
   __construct(string $key, string $severity, string $state, string $title, string $detail, DateTimeImmutable $since)
   subject(): string
+class Modules\Shared\Contracts\Data\OperationTask
+  const ORDERS = 'orders'
+  const INVENTORY = 'inventory'
+  const CATALOG = 'catalog'
+  const CUSTOMERS = 'customers'
+  const INTEGRATION = 'integration'
+  const CLEANUP = 'cleanup'
+  const MONITORING = 'monitoring'
+  const GROUPS = array (
+  0 => 'orders',
+  1 => 'inventory',
+  2 => 'catalog',
+  3 => 'customers',
+  4 => 'integration',
+  5 => 'cleanup',
+  6 => 'monitoring',
+)
+  __construct(string $key, string $command, string $label, string $description, string $group, ?string $manualCommand = NULL, bool $runnable = true)
+  commandName(): string
+  options(): array
 class Modules\Shared\Contracts\Data\SettingDefinition
   const TYPES = array (
   0 => 'string',
@@ -1848,6 +1868,8 @@ interface Modules\Shared\Contracts\LegalEntityDirectory
 interface Modules\Shared\Contracts\Metrics
   increment(string $name, int $by = 1, string $key = 'all'): void
   gauge(string $name, int $value, string $key = 'all'): void
+interface Modules\Shared\Contracts\OperationTasks
+  define(Modules\Shared\Contracts\Data\OperationTask $task, ?string $pluginId = NULL): void
 interface Modules\Shared\Contracts\PageCacheInvalidator
   invalidate(string ...$tags): void
   invalidateNow(string ...$tags): void

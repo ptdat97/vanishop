@@ -46,4 +46,7 @@ return [
         'notifications_templates' => 'Mẫu thông báo',
         'notifications_logs' => 'Nhật ký gửi',
     ],
+    'operations' => [
+        'prune' => ['label' => 'Dọn nhật ký gửi tin', 'description' => 'Xoá nhật ký gửi email, tin nhắn cũ hơn số tháng cấu hình.'],
+    ],
 ];

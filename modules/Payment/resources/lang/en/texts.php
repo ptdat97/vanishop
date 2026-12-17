@@ -51,4 +51,10 @@ return [
         'capture_on_manual' => 'When staff click "Capture"',
         'capture_on_shipped' => 'When the shipment leaves the warehouse',
     ],
+    'operations' => [
+        'expire' => ['label' => 'Expire unpaid orders', 'description' => 'Cancels online-payment orders past their payment deadline, releases stock and restores promotion usage.'],
+        'reconcile' => ['label' => 'Query pending payments', 'description' => 'Asks the payment gateway for the status of payments without a result (missing IPN).'],
+        'refunds' => ['label' => 'Sync refunds', 'description' => 'Asks the payment gateway for the status of refunds in progress.'],
+        'verify' => ['label' => 'Verify payments', 'description' => 'Compares payments captured in the last 7 days with the gateway. Records differences without fixing them.'],
+    ],
 ];

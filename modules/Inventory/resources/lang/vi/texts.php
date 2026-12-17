@@ -45,4 +45,9 @@ return [
         'inventory_counts' => 'Kiểm kê',
         'inventory_reconciliations' => 'Đối soát tồn',
     ],
+    'operations' => [
+        'release_expired' => ['label' => 'Trả hàng giữ hết hạn', 'description' => 'Giải phóng số lượng đang giữ cho giỏ hàng, đơn hàng đã hết hạn giữ.'],
+        'verify' => ['label' => 'Đối soát tồn kho', 'description' => 'Kiểm tra tồn khớp sổ biến động, số đang giữ khớp hàng giữ và không có tồn âm. Chỉ ghi kết quả, không tự sửa.'],
+        'sync_grid' => ['label' => 'Tính lại lưới tồn', 'description' => 'Tính lại số bán được trên lưới tồn kho trong Admin cho mọi SKU.'],
+    ],
 ];

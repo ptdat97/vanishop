@@ -520,13 +520,14 @@ Lịch của Core (giờ VN; plugin đang bật có thêm lệnh riêng — xem 
 | 5 phút | `vani:cart:detect-abandoned`, `vani:payment:refunds`, `vani:plugin:finish-draining`, `horizon:snapshot` |
 | 15 phút | `vani:plugin:health` |
 | Hằng giờ | `vani:integration:reconcile-orders`, `vani:orders:complete-delivered`, `vani:idempotency:prune`, `vani:cache:prune-durable` (dọn dòng hết hạn của bảng `cache_durable` và `cache`) |
-| Hằng ngày | 01:30 `backup:clean` · 02:00 `backup:run` · 03:10 `vani:pricing:sync-list-prices` · 03:20 `vani:catalog:refresh-collections` · 03:30 `vani:inventory:verify`, `vani:cart:prune` · 03:45 `vani:returns:purge-attachments` · 04:00 `vani:payment:verify` · 04:10 `vani:integration:prune` · 04:20 `vani:notification:prune` · 04:25 `auth:clear-resets staff` và `auth:clear-resets staff_invites` (dọn token Admin hết hạn) · 04:30 `vani:audit:archive` · 04:40 `vani:product-views:flush --compact` (plugin `vani.product-views`) · 09:00 `backup:monitor` |
+| Hằng ngày | 01:30 `backup:clean` · 02:00 `backup:run` · 03:10 `vani:pricing:sync-list-prices` · 03:20 `vani:catalog:refresh-collections` · 03:30 `vani:inventory:verify`, `vani:cart:prune` · 03:45 `vani:returns:purge-attachments` · 04:00 `vani:payment:verify` · 04:10 `vani:integration:prune` · 04:20 `vani:notification:prune` · 04:25 `auth:clear-resets staff` và `auth:clear-resets staff_invites` (dọn token Admin hết hạn) · 04:30 `vani:audit:archive` · 04:35 `vani:operations:prune` · 04:40 `vani:product-views:flush --compact` (plugin `vani.product-views`) · 09:00 `backup:monitor` |
 
 Kiểm tra sau khi cài:
 
 | Kiểm tra | Cách |
 |---|---|
 | Lịch đã nạp đủ | `php artisan schedule:list` |
+| Tác vụ chạy đúng lịch | Admin → Hệ thống → Tác vụ vận hành: trạng thái *Lỗi*, *Bị ngắt*, *Trễ lịch* (§14) |
 | Cron đang chạy thật | `/health` (header `X-Health-Token`) → `scheduler: ok`; quá 5 phút không có nhịp → `degraded`. Hoặc `tail storage/logs/scheduler.log` |
 | Toàn bộ release | `php artisan vani:production:check --runtime` |
 
@@ -696,6 +697,22 @@ Container chạy thêm Horizon. Worker `queue:work database` vẫn chạy để 
 
 ## 14. Danh mục lệnh `vani:*`
 
+### Tác vụ vận hành trong Admin
+
+Lệnh vận hành (nhóm 14.3–14.7, trừ lệnh cần tham số nhập tay) hiện ở **Admin → Hệ thống → Tác vụ vận hành**, giống trang Index Management của Magento. Lệnh quản trị hệ thống (14.1, 14.2, 14.8) chỉ chạy bằng dòng lệnh.
+
+- **Danh sách tác vụ:** mỗi dòng có nhóm, lịch chạy (đọc từ scheduler), lần chạy gần nhất, thời gian chạy và nguồn chạy. Nguồn chạy là *Lịch / dòng lệnh* hoặc *Nhân viên*. Trạng thái gồm *Bình thường*, *Đang chờ*, *Đang chạy*, *Lỗi*, *Trễ lịch*, *Bị ngắt* và *Chưa chạy*:
+  - *Trễ lịch*: lượt theo lịch đã đến hạn hơn 10 phút mà chưa chạy, thường do cron dừng hoặc khoá `withoutOverlapping` còn sót (§6).
+  - *Bị ngắt*: tác vụ báo đang chạy quá 2 giờ, thường do tiến trình bị kill.
+- **Chạy ngay:** chọn một hoặc nhiều tác vụ (tối đa 50) hoặc bấm ở trang chi tiết. Job chạy trên queue `bulk` (§6) với tham số cố định của tác vụ, ví dụ `vani:catalog:refresh-collections --all` hay `vani:page-cache:invalidate --all`. Tác vụ đang chạy theo lịch thì lượt chạy tay bị bỏ qua (dùng chung khoá `withoutOverlapping`). Tác vụ đang chờ hoặc đang chạy thì không xếp thêm lượt. Mỗi lần bấm ghi nhật ký thao tác `operations.task_queued`.
+- **Trang chi tiết:** dòng lệnh, lỗi gần nhất và lịch sử chạy kèm đầu ra của lượt chạy tay. Lịch sử giữ 30 ngày (`vani:operations:prune`), gồm lượt lỗi, lượt chạy tay và mọi lượt của tác vụ chạy từ hằng giờ trở lên. Tác vụ chạy mỗi phút chỉ giữ trạng thái lượt gần nhất.
+- **Quyền:** xem cần `system.monitor` (như Horizon, Pulse). Bấm chạy cần thêm `system.operations.run`.
+- Lượt chạy bằng dòng lệnh trên máy chủ cũng được ghi nhận, với nguồn *Lịch / dòng lệnh*.
+- Không có queue worker thì lượt chạy tay đứng ở *Đang chờ*. Sau 30 phút có thể bấm lại.
+- Module và plugin khai tác vụ qua `Shared\Contracts\OperationTasks` hoặc `PluginServiceProvider::operationTasks()` ([plugin-system](../05-plugin/plugin-system.md)).
+
+### Tra cứu lệnh
+
 Danh sách tra cứu đầy đủ tất cả lệnh Artisan riêng của VaniShop. Tham số chép từ `$signature` của từng lệnh. Xem trợ giúp bằng `php artisan <lệnh> --help`. Đếm lại bằng:
 
 ```bash
@@ -788,6 +805,7 @@ Cột **Lịch** ghi lệnh mà scheduler tự chạy, theo giờ cửa hàng (�
 | `vani:idempotency:prune` | | Hằng giờ | Xoá `Idempotency-Key` đã hết hạn (24 giờ) |
 | `vani:notification:prune` | | 04:20 | Xoá nhật ký gửi tin cũ hơn số tháng cấu hình |
 | `vani:audit:archive` | | 04:30 | Chuyển nhật ký thao tác quá 24 tháng sang `audit_logs_archive` |
+| `vani:operations:prune` | | 04:35 | Xoá lịch sử lượt chạy tác vụ vận hành quá 30 ngày (trang Tác vụ vận hành) |
 | `vani:backup:drill` | `--fresh`, `--with-files`, `--disk=`, `--keep` | | Diễn tập khôi phục: nạp bản backup mới nhất vào DB tạm, đối chiếu, xoá DB tạm, ghi `backup_drills`. *Mã thoát 1* khi không đạt. Chạy mỗi quý với `--fresh --with-files` (§9) |
 
 Lịch của các lệnh Laravel/gói ngoài không có tiền tố `vani:`: `backup:clean` 01:30, `backup:run` 02:00, `backup:monitor` 09:00, `auth:clear-resets` 04:25, `horizon:snapshot` 5 phút (§6).

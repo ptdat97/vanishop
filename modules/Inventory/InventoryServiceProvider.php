@@ -60,8 +60,10 @@ use Modules\Inventory\Contracts\StockMovements;
 use Modules\Inventory\Contracts\StockOverview;
 use Modules\Inventory\Events\AvailabilityChanged;
 use Modules\Inventory\Persistence\Models\Location;
+use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Data\SettingDefinition;
 use Modules\Shared\Contracts\Data\SettingGroup;
+use Modules\Shared\Contracts\OperationTasks;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\ModuleServiceProvider;
 
@@ -150,6 +152,11 @@ final class InventoryServiceProvider extends ModuleServiceProvider
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('vani:inventory:release-expired')->everyMinute()->withoutOverlapping()->onOneServer();
             $schedule->command('vani:inventory:verify')->dailyAt('03:30')->withoutOverlapping()->onOneServer();
+        });
+        $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
+            $tasks->define(new OperationTask('inventory.release-expired', 'vani:inventory:release-expired', 'inventory::texts.operations.release_expired.label', 'inventory::texts.operations.release_expired.description', OperationTask::INVENTORY));
+            $tasks->define(new OperationTask('inventory.verify', 'vani:inventory:verify', 'inventory::texts.operations.verify.label', 'inventory::texts.operations.verify.description', OperationTask::INVENTORY));
+            $tasks->define(new OperationTask('inventory.sync-stock-grid', 'vani:inventory:sync-stock-grid', 'inventory::texts.operations.sync_grid.label', 'inventory::texts.operations.sync_grid.description', OperationTask::INVENTORY));
         });
 
         if ($this->app->runningInConsole()) {

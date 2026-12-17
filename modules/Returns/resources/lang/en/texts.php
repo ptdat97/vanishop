@@ -52,4 +52,7 @@ return [
         'returns_returns' => 'Return requests',
         'returns_reasons' => 'Return reasons',
     ],
+    'operations' => [
+        'purge_attachments' => ['label' => 'Purge return photos', 'description' => 'Deletes photos of closed return requests past the retention period.'],
+    ],
 ];

@@ -1,0 +1,241 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Modules\Extension\Application\Operations;
+
+use Carbon\CarbonImmutable;
+use Closure;
+use Illuminate\Console\Events\CommandFinished;
+use Illuminate\Console\Events\CommandStarting;
+use Modules\Extension\Persistence\Models\OperationTaskRun;
+use Modules\Extension\Persistence\Models\OperationTaskState;
+use Modules\Shared\Contracts\Data\OperationTask;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Output\BufferedOutput;
+use Throwable;
+
+/**
+ * Ghi nhận lượt chạy tác vụ vận hành: lệnh chạy theo lịch hoặc gõ ở dòng lệnh (nghe CommandStarting/CommandFinished trong
+ * tiến trình của lệnh) và lượt nhân viên bấm "Chạy ngay" (RunOperationTaskJob gọi `runManually`).
+ *
+ * Mỗi tác vụ giữ một dòng trạng thái. Lịch sử chỉ giữ lượt lỗi, lượt chạy tay và lượt của tác vụ chạy từ hằng giờ trở lên
+ * — tác vụ mỗi phút không đẻ hàng nghìn dòng mỗi ngày. Ghi nhận không bao giờ làm hỏng lệnh: lỗi DB (chưa migrate…) bị bỏ qua.
+ */
+final class OperationRunRecorder
+{
+    public const string RUNNING = 'running';
+
+    public const string SUCCEEDED = 'succeeded';
+
+    public const string FAILED = 'failed';
+
+    public const string SKIPPED = 'skipped';
+
+    /** Lịch hoặc dòng lệnh trên máy chủ. */
+    public const string TRIGGER_SCHEDULE = 'schedule';
+
+    /** Nhân viên bấm "Chạy ngay" trong Admin. */
+    public const string TRIGGER_MANUAL = 'manual';
+
+    /** Tác vụ có lịch dày hơn ngưỡng này (phút) chỉ lưu lịch sử lượt lỗi và lượt chạy tay. */
+    private const int HISTORY_MIN_INTERVAL = 60;
+
+    private const int MAX_TEXT = 20_000;
+
+    /** @var list<array{task: OperationTask, trigger: string, staff: int|null, started: CarbonImmutable, clock: float, error: string|null}> */
+    private array $active = [];
+
+    /** Tác vụ đang chạy tay trong tiến trình này: CommandStarting của chính lệnh đó không tính là lượt chạy theo lịch. */
+    private ?string $manualKey = null;
+
+    /** @var array{key: string, run: int|null, at: float}|null lượt vừa lỗi chưa có thông điệp: lỗi được báo ngay sau CommandFinished */
+    private ?array $unexplainedFailure = null;
+
+    public function __construct(
+        private readonly OperationTaskRegistry $tasks,
+        private readonly OperationSchedules $schedules,
+    ) {}
+
+    public function commandStarting(CommandStarting $event): void
+    {
+        $task = $this->taskOf($event->command, $event->input);
+        if ($task === null || $task->key === $this->manualKey) {
+            return;
+        }
+        $this->begin($task, self::TRIGGER_SCHEDULE, null);
+    }
+
+    public function commandFinished(CommandFinished $event): void
+    {
+        $task = $this->taskOf($event->command, $event->input);
+        if ($task === null || $task->key === $this->manualKey) {
+            return;
+        }
+        $this->finish($task->key, $event->exitCode);
+    }
+
+    /**
+     * Lỗi được báo trong tiến trình lệnh: gắn thông điệp vào lượt đang chạy, hoặc vào lượt vừa kết thúc lỗi — lệnh ném lỗi thì
+     * CommandFinished (mã thoát ≠ 0) đến trước, Kernel báo lỗi sau.
+     */
+    public function exceptionReported(Throwable $exception): void
+    {
+        $message = self::clip($exception::class.': '.$exception->getMessage());
+        $last = array_key_last($this->active);
+        if ($last !== null) {
+            $this->active[$last]['error'] ??= $message;
+
+            return;
+        }
+        $failure = $this->unexplainedFailure;
+        $this->unexplainedFailure = null;
+        if ($failure === null || hrtime(true) / 1e6 - $failure['at'] > 5000) {
+            return;
+        }
+        $this->write(function () use ($failure, $message): void {
+            OperationTaskState::query()->where('task_key', $failure['key'])->whereNull('error')->update(['error' => $message]);
+            if ($failure['run'] !== null) {
+                OperationTaskRun::query()->whereKey($failure['run'])->whereNull('error')->update(['error' => $message]);
+            }
+        });
+    }
+
+    /** Tiến trình kết thúc khi lệnh còn dở (lỗi không bắt được): ghi lượt đó là lỗi. */
+    public function terminating(): void
+    {
+        while ($this->active !== []) {
+            $run = $this->active[array_key_last($this->active)];
+            $this->finish($run['task']->key, 1);
+        }
+    }
+
+    /** Nhân viên bấm "Chạy ngay": lượt chờ queue xử lý. */
+    public function markQueued(OperationTask $task, ?int $staffId): void
+    {
+        $this->write(fn () => OperationTaskState::query()->updateOrCreate(['task_key' => $task->key], ['queued_at' => CarbonImmutable::now(), 'queued_by' => $staffId]));
+    }
+
+    /**
+     * Chạy tay một tác vụ và ghi nhận kết quả kèm đầu ra của lệnh.
+     *
+     * @param  Closure(BufferedOutput): int  $call
+     */
+    public function runManually(OperationTask $task, ?int $staffId, Closure $call): int
+    {
+        $output = new BufferedOutput;
+        $this->manualKey = $task->key;
+        $this->begin($task, self::TRIGGER_MANUAL, $staffId);
+        try {
+            $exitCode = $call($output);
+            $this->finish($task->key, $exitCode, $output->fetch());
+        } catch (Throwable $exception) {
+            $exitCode = 1;
+            $this->finish($task->key, $exitCode, $output->fetch(), $exception::class.': '.$exception->getMessage());
+        } finally {
+            $this->manualKey = null;
+        }
+
+        return $exitCode;
+    }
+
+    /** Lượt chạy tay không chạy được (đang chạy theo lịch, tác vụ không còn…): bỏ trạng thái chờ, ghi lịch sử. */
+    public function skipped(OperationTask $task, ?int $staffId, string $reason): void
+    {
+        $now = CarbonImmutable::now();
+        $this->write(function () use ($task, $staffId, $reason, $now): void {
+            OperationTaskState::query()->updateOrCreate(['task_key' => $task->key], ['queued_at' => null, 'queued_by' => null]);
+            OperationTaskRun::query()->create([
+                'task_key' => $task->key, 'trigger' => self::TRIGGER_MANUAL, 'staff_id' => $staffId, 'status' => self::SKIPPED,
+                'started_at' => $now, 'finished_at' => $now, 'duration_ms' => 0, 'error' => $reason,
+            ]);
+        });
+    }
+
+    private function begin(OperationTask $task, string $trigger, ?int $staffId): void
+    {
+        $now = CarbonImmutable::now();
+        $this->active[] = ['task' => $task, 'trigger' => $trigger, 'staff' => $staffId, 'started' => $now, 'clock' => hrtime(true) / 1e6, 'error' => null];
+        $values = ['status' => self::RUNNING, 'trigger' => $trigger, 'started_at' => $now, 'finished_at' => null, 'duration_ms' => null, 'exit_code' => null, 'error' => null];
+        if ($trigger === self::TRIGGER_MANUAL) {
+            $values += ['queued_at' => null, 'queued_by' => null];
+        }
+        $this->write(fn () => OperationTaskState::query()->updateOrCreate(['task_key' => $task->key], $values));
+    }
+
+    private function finish(string $key, int $exitCode, ?string $output = null, ?string $error = null): void
+    {
+        $index = null;
+        foreach ($this->active as $position => $run) {
+            if ($run['task']->key === $key) {
+                $index = $position;
+            }
+        }
+        if ($index === null) {
+            return;
+        }
+        $run = $this->active[$index];
+        array_splice($this->active, $index, 1);
+
+        $now = CarbonImmutable::now();
+        $status = $exitCode === 0 ? self::SUCCEEDED : self::FAILED;
+        $error = self::clip($error ?? $run['error']);
+        $duration = (int) max(0, round(hrtime(true) / 1e6 - $run['clock']));
+        $this->unexplainedFailure = $status === self::FAILED && $error === null ? ['key' => $run['task']->key, 'run' => null, 'at' => hrtime(true) / 1e6] : null;
+        $this->write(function () use ($run, $now, $status, $error, $duration, $exitCode, $output): void {
+            OperationTaskState::query()->updateOrCreate(['task_key' => $run['task']->key], [
+                'status' => $status, 'finished_at' => $now, 'duration_ms' => $duration, 'exit_code' => $exitCode, 'error' => $error,
+                $status === self::SUCCEEDED ? 'last_succeeded_at' : 'last_failed_at' => $now,
+            ]);
+            if (! $this->keepsHistory($run['task'], $run['trigger'], $status)) {
+                return;
+            }
+            $saved = OperationTaskRun::query()->create([
+                'task_key' => $run['task']->key, 'trigger' => $run['trigger'], 'staff_id' => $run['staff'], 'status' => $status,
+                'started_at' => $run['started'], 'finished_at' => $now, 'duration_ms' => $duration, 'exit_code' => $exitCode,
+                'output' => self::clip($output), 'error' => $error,
+            ]);
+            if ($this->unexplainedFailure !== null) {
+                $this->unexplainedFailure['run'] = $saved->id;
+            }
+        });
+    }
+
+    private function keepsHistory(OperationTask $task, string $trigger, string $status): bool
+    {
+        if ($trigger === self::TRIGGER_MANUAL || $status !== self::SUCCEEDED) {
+            return true;
+        }
+        $interval = $this->schedules->intervalMinutes($task->command);
+
+        return $interval === null || $interval >= self::HISTORY_MIN_INTERVAL;
+    }
+
+    private function taskOf(?string $command, InputInterface $input): ?OperationTask
+    {
+        if ($command === null) {
+            return null;
+        }
+
+        return $this->tasks->match($command, fn (string $option): bool => $input->hasParameterOption($option, true));
+    }
+
+    private static function clip(?string $text): ?string
+    {
+        $text = $text === null ? null : trim($text);
+        if ($text === null || $text === '') {
+            return null;
+        }
+
+        return mb_strlen($text) > self::MAX_TEXT ? mb_substr($text, 0, self::MAX_TEXT).'…' : $text;
+    }
+
+    private function write(Closure $write): void
+    {
+        try {
+            $write();
+        } catch (Throwable) {
+            // Bảng chưa có (cài mới, migrate chưa chạy) hoặc DB lỗi: lệnh vẫn chạy, chỉ không ghi nhận.
+        }
+    }
+}

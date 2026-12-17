@@ -33,4 +33,10 @@ return [
     'order_feed' => [
         'invalid_cursor' => 'Invalid cursor.',
     ],
+    'operations' => [
+        'dispatch' => ['label' => 'Dispatch integration outbox', 'description' => 'Delivers events to partner webhooks and connectors, retrying on failure.'],
+        'process_inbox' => ['label' => 'Process integration inbox', 'description' => 'Processes inbound partner messages (ERP, POS).'],
+        'reconcile_orders' => ['label' => 'Reconcile order events', 'description' => 'Compares orders with the integration event feed for the last 25 hours and re-emits missing events.'],
+        'prune' => ['label' => 'Prune integration logs', 'description' => 'Deletes processed events, outbox and inbox messages older than the configured number of months.'],
+    ],
 ];

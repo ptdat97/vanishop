@@ -63,6 +63,8 @@
 | [`notification_logs`](#notification_logs) | 19 |
 | [`notification_templates`](#notification_templates) | 11 |
 | [`number_sequences`](#number_sequences) | 6 |
+| [`operation_task_runs`](#operation_task_runs) | 11 |
+| [`operation_task_states`](#operation_task_states) | 12 |
 | [`option_type_translations`](#option_type_translations) | 4 |
 | [`option_types`](#option_types) | 7 |
 | [`option_value_translations`](#option_value_translations) | 4 |
@@ -1124,6 +1126,43 @@ Index: index (type, channel, locale); PK (id)
 | `updated_at` | timestamp | có |  |
 
 Index: unique (scope, period); PK (id)
+
+## operation_task_runs
+
+| Cột | Kiểu | Null | Mặc định |
+|---|---|---|---|
+| `id` | bigint unsigned |  |  |
+| `task_key` | varchar(128) |  |  |
+| `trigger` | varchar(16) |  |  |
+| `staff_id` | bigint unsigned | có |  |
+| `status` | varchar(16) |  |  |
+| `started_at` | datetime(3) |  |  |
+| `finished_at` | datetime(3) | có |  |
+| `duration_ms` | int unsigned | có |  |
+| `exit_code` | smallint | có |  |
+| `output` | text | có |  |
+| `error` | text | có |  |
+
+Index: index (started_at); index (task_key, id); PK (id)
+
+## operation_task_states
+
+| Cột | Kiểu | Null | Mặc định |
+|---|---|---|---|
+| `task_key` | varchar(128) |  |  |
+| `status` | varchar(16) | có |  |
+| `trigger` | varchar(16) | có |  |
+| `started_at` | datetime(3) | có |  |
+| `finished_at` | datetime(3) | có |  |
+| `duration_ms` | int unsigned | có |  |
+| `exit_code` | smallint | có |  |
+| `error` | text | có |  |
+| `last_succeeded_at` | datetime | có |  |
+| `last_failed_at` | datetime | có |  |
+| `queued_at` | datetime | có |  |
+| `queued_by` | bigint unsigned | có |  |
+
+Index: PK (task_key)
 
 ## option_type_translations
 

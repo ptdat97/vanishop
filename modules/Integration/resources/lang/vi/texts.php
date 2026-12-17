@@ -33,4 +33,10 @@ return [
     'order_feed' => [
         'invalid_cursor' => 'Cursor không hợp lệ.',
     ],
+    'operations' => [
+        'dispatch' => ['label' => 'Gửi outbox tích hợp', 'description' => 'Gửi sự kiện tới webhook đối tác và connector, thử lại khi lỗi.'],
+        'process_inbox' => ['label' => 'Xử lý inbox tích hợp', 'description' => 'Xử lý message đối tác gửi vào (ERP, POS).'],
+        'reconcile_orders' => ['label' => 'Đối soát sự kiện đơn hàng', 'description' => 'So đơn hàng với luồng sự kiện tích hợp trong 25 giờ qua và phát bù sự kiện bị thiếu.'],
+        'prune' => ['label' => 'Dọn log tích hợp', 'description' => 'Xoá sự kiện, outbox và inbox đã xử lý cũ hơn số tháng cấu hình.'],
+    ],
 ];

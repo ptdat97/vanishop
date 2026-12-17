@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Extension\Http\Controllers\Admin\AdminActionController;
 use Modules\Extension\Http\Controllers\Admin\AdminToolController;
 use Modules\Extension\Http\Controllers\Admin\CacheController;
+use Modules\Extension\Http\Controllers\Admin\OperationTaskController;
 use Modules\Extension\Http\Controllers\Admin\PluginController;
 use Modules\Extension\Http\Controllers\Admin\ReportController;
 use Modules\Extension\Http\Controllers\Admin\SettingsController;
@@ -37,3 +38,6 @@ Route::post('extensions/{resource}/actions/{plugin}/{key}', AdminActionControlle
 Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
 Route::get('reports/{key}', [ReportController::class, 'show'])->where('key', '[a-z0-9_-]+')->name('reports.show');
 Route::get('reports/{key}/export', [ReportController::class, 'export'])->where('key', '[a-z0-9_-]+')->name('reports.export');
+Route::get('operations', [OperationTaskController::class, 'index'])->name('operations.index');
+Route::post('operations/run', [OperationTaskController::class, 'run'])->name('operations.run');
+Route::get('operations/{task}', [OperationTaskController::class, 'show'])->where('task', '[a-z0-9][a-z0-9._-]*')->name('operations.show');

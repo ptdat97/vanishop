@@ -47,8 +47,10 @@ use Modules\Ordering\Events\OrderCancelled;
 use Modules\Ordering\Events\OrderConfirmed;
 use Modules\Ordering\Events\OrderLinesCancelled;
 use Modules\Ordering\Events\OrderStatusOverridden;
+use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Data\SettingDefinition;
 use Modules\Shared\Contracts\Data\SettingGroup;
+use Modules\Shared\Contracts\OperationTasks;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\ModuleServiceProvider;
 
@@ -119,6 +121,9 @@ final class FulfillmentServiceProvider extends ModuleServiceProvider
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('vani:orders:complete-delivered')->hourly()->withoutOverlapping()->onOneServer();
+        });
+        $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
+            $tasks->define(new OperationTask('orders.complete-delivered', 'vani:orders:complete-delivered', 'fulfillment::texts.operations.complete_delivered.label', 'fulfillment::texts.operations.complete_delivered.description', OperationTask::ORDERS));
         });
 
         if ($this->app->runningInConsole()) {

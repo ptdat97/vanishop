@@ -51,4 +51,10 @@ return [
         'capture_on_manual' => 'Khi nhân viên bấm "Thu tiền"',
         'capture_on_shipped' => 'Khi vận đơn rời kho',
     ],
+    'operations' => [
+        'expire' => ['label' => 'Huỷ đơn quá hạn thanh toán', 'description' => 'Huỷ đơn thanh toán online quá hạn chưa trả, trả hàng về kho và hoàn lượt khuyến mãi.'],
+        'reconcile' => ['label' => 'Hỏi cổng giao dịch treo', 'description' => 'Hỏi cổng thanh toán trạng thái các giao dịch chưa nhận được kết quả (IPN không tới).'],
+        'refunds' => ['label' => 'Cập nhật khoản hoàn tiền', 'description' => 'Hỏi cổng thanh toán trạng thái các khoản hoàn đang xử lý.'],
+        'verify' => ['label' => 'Đối soát thanh toán', 'description' => 'Đối chiếu khoản đã thu 7 ngày qua với cổng thanh toán. Chỉ ghi chênh lệch, không tự sửa.'],
+    ],
 ];

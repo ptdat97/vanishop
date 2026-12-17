@@ -47,8 +47,10 @@ use Modules\Pricing\Contracts\PriceResolver;
 use Modules\Pricing\Contracts\PricingStrategy;
 use Modules\Pricing\Events\PriceChanged;
 use Modules\Shared\Context\ReadOnlyRequest;
+use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Data\SettingDefinition;
 use Modules\Shared\Contracts\Data\SettingGroup;
+use Modules\Shared\Contracts\OperationTasks;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\ModuleServiceProvider;
 
@@ -115,6 +117,10 @@ final class PricingServiceProvider extends ModuleServiceProvider
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('vani:pricing:sync-list-prices')->dailyAt('03:10')->withoutOverlapping()->onOneServer();
             $schedule->command('vani:pricing:sync-sale-prices')->everyMinute()->withoutOverlapping()->onOneServer();
+        });
+        $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
+            $tasks->define(new OperationTask('pricing.sync-list-prices', 'vani:pricing:sync-list-prices', 'pricing::texts.operations.list_prices.label', 'pricing::texts.operations.list_prices.description', OperationTask::CATALOG));
+            $tasks->define(new OperationTask('pricing.sync-sale-prices', 'vani:pricing:sync-sale-prices', 'pricing::texts.operations.sale_prices.label', 'pricing::texts.operations.sale_prices.description', OperationTask::CATALOG));
         });
         if ($this->app->runningInConsole()) {
             $this->commands([SyncListPricesCommand::class, SyncSalePricesCommand::class, ExplainPriceCommand::class]);

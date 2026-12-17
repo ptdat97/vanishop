@@ -30,7 +30,9 @@ use Modules\Extension\Contracts\SettingPermissions;
 use Modules\Extension\Contracts\StorefrontToasts;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\PermissionRegistry;
+use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Data\SettingDefinition;
+use Modules\Shared\Contracts\OperationTasks;
 use Modules\Shared\Contracts\PageCacheInvalidator;
 use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Shared\Contracts\Settings;
@@ -116,6 +118,26 @@ abstract class PluginServiceProvider extends ServiceProvider
             $define($schedule);
             foreach (array_slice($schedule->events(), $before) as $event) {
                 $event->when(fn (): bool => $this->app->make(PluginActivation::class)->isActive($pluginId));
+            }
+        });
+    }
+
+    /**
+     * Tác vụ vận hành của plugin (Admin → Hệ thống → Tác vụ vận hành): lệnh chạy theo lịch hoặc chạy tay để giữ dữ liệu
+     * đúng. Chỉ hiện khi plugin đang bật. Lịch vẫn khai bằng `schedule()`; trang đọc lịch theo dòng lệnh `command`.
+     * Không khai lệnh quản trị hay lệnh cần tham số nhập tay.
+     *
+     *   $this->operationTasks([new OperationTask('loyalty.expire', 'vani:loyalty:expire',
+     *       'vani-loyalty::texts.operations.expire.label', 'vani-loyalty::texts.operations.expire.description', OperationTask::CUSTOMERS)]);
+     *
+     * @param  list<OperationTask>  $tasks
+     */
+    protected function operationTasks(array $tasks): void
+    {
+        $pluginId = $this->pluginId();
+        $this->callAfterResolving(OperationTasks::class, function (OperationTasks $registry) use ($tasks, $pluginId): void {
+            foreach ($tasks as $task) {
+                $registry->define($task, $pluginId);
             }
         });
     }

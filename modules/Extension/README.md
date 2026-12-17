@@ -14,6 +14,8 @@ Vòng đời plugin, registry implementation theo tag, hook có khai báo, phầ
 
 ## Bảng sở hữu
 
+- `operation_task_runs`
+- `operation_task_states`
 - `plugins`
 - `plugin_seeders`
 

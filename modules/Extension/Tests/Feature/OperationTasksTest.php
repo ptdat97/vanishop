@@ -1,0 +1,218 @@
+<?php
+
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia as Assert;
+use Modules\Extension\Application\Operations\OperationRunRecorder;
+use Modules\Extension\Application\Operations\OperationSchedules;
+use Modules\Extension\Application\Operations\OperationTaskRegistry;
+use Modules\Extension\Application\Operations\RunOperationTaskJob;
+use Modules\Extension\Persistence\Models\OperationTaskRun;
+use Modules\Extension\Persistence\Models\OperationTaskState;
+use Modules\Identity\Persistence\Models\AuditLog;
+use Modules\Identity\Persistence\Models\StaffUser;
+use Modules\Shared\Contracts\Data\OperationTask;
+use Modules\Shared\Contracts\OperationTasks;
+
+/*
+| Admin → Hệ thống → Tác vụ vận hành (production.md §14): danh mục tác vụ do module/plugin khai, lịch đọc từ scheduler,
+| ghi nhận lượt chạy (lịch/dòng lệnh, chạy ngay qua queue), quyền xem system.monitor, chạy system.operations.run.
+*/
+
+beforeEach(function () {
+    // Laravel chỉ phát CommandStarting/CommandFinished ngoài unit test; bật lại để thấy lượt chạy như trên máy chủ.
+    app(Kernel::class)->rerouteSymfonyCommandEvents();
+    $this->as = fn (array $permissions) => $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', ...$permissions])->create(), 'staff');
+    $this->define = function (string $key, string $command, ?string $manual = null): OperationTask {
+        $task = new OperationTask($key, $command, 'test.label', 'test.description', OperationTask::CLEANUP, $manual);
+        app(OperationTasks::class)->define($task);
+
+        return $task;
+    };
+});
+
+it('mọi tác vụ Core trỏ tới lệnh có thật và có nhãn, mô tả đủ vi + en', function () {
+    $tasks = app(OperationTaskRegistry::class)->all();
+    $commands = array_keys(Artisan::all());
+
+    expect(count($tasks))->toBeGreaterThan(25);
+    foreach ($tasks as $task) {
+        expect($commands)->toContain($task->commandName());
+        foreach (['vi', 'en'] as $locale) {
+            expect(trans($task->label, [], $locale))->not->toBe($task->label, "{$task->key} thiếu nhãn {$locale}")
+                ->and(trans($task->description, [], $locale))->not->toBe($task->description, "{$task->key} thiếu mô tả {$locale}");
+        }
+    }
+});
+
+it('không đưa lệnh quản trị hệ thống vào danh mục', function () {
+    $commands = array_map(fn (OperationTask $task): string => $task->commandName(), app(OperationTaskRegistry::class)->all());
+
+    expect($commands)->not->toContain('vani:install')
+        ->not->toContain('vani:plugin:enable')
+        ->not->toContain('vani:admin-path')
+        ->not->toContain('vani:staff:create-owner')
+        ->not->toContain('vani:production:check');
+});
+
+it('đọc lịch từ scheduler theo dòng lệnh', function () {
+    $schedules = app(OperationSchedules::class);
+
+    expect($schedules->describe('vani:payment:expire'))->toBe(['kind' => 'every_minute', 'value' => null])
+        ->and($schedules->describe('vani:payment:refunds'))->toBe(['kind' => 'minutes', 'value' => 5])
+        ->and($schedules->describe('vani:idempotency:prune'))->toBe(['kind' => 'hourly', 'value' => null])
+        ->and($schedules->describe('vani:inventory:verify'))->toBe(['kind' => 'daily', 'value' => '03:30'])
+        ->and($schedules->describe('vani:catalog:rebuild-listing'))->toBeNull()
+        ->and($schedules->intervalMinutes('vani:payment:expire'))->toBe(1)
+        ->and($schedules->intervalMinutes('vani:idempotency:prune'))->toBe(60);
+});
+
+it('chỉ nhân viên có system.monitor xem được; nút chạy theo system.operations.run', function () {
+    ($this->as)(['orders.view']);
+    $this->get('/admin/operations')->assertForbidden();
+    $this->get('/admin/operations/payment.expire')->assertForbidden();
+
+    ($this->as)(['system.monitor']);
+    $this->get('/admin/operations')->assertInertia(fn (Assert $page) => $page
+        ->component('Extension::Operations/Index')
+        ->where('canRun', false)
+        ->where('tasks', fn ($tasks) => collect($tasks)->firstWhere('key', 'payment.expire')['schedule'] === __('extension::texts.operations.schedule.every_minute')));
+    $this->get('/admin/operations/payment.expire')->assertInertia(fn (Assert $page) => $page->component('Extension::Operations/Show')->where('task.key', 'payment.expire'));
+    $this->get('/admin/operations/khong-co')->assertNotFound();
+    $this->post('/admin/operations/run', ['keys' => ['payment.expire']])->assertForbidden();
+
+    ($this->as)(['system.monitor', 'system.operations.run']);
+    $this->get('/admin/operations')->assertInertia(fn (Assert $page) => $page->where('canRun', true));
+});
+
+it('ẩn tác vụ của plugin không bật', function () {
+    app(OperationTasks::class)->define(new OperationTask('ghost.task', 'vani:idempotency:prune', 'test.label', 'test.description', OperationTask::CLEANUP), 'vani.khong-ton-tai');
+
+    ($this->as)(['system.monitor']);
+    $this->get('/admin/operations')->assertInertia(fn (Assert $page) => $page
+        ->where('tasks', fn ($tasks) => collect($tasks)->pluck('key')->doesntContain('ghost.task')));
+    $this->get('/admin/operations/ghost.task')->assertNotFound();
+});
+
+it('ghi nhận lượt chạy theo lịch/dòng lệnh: tác vụ mỗi phút chỉ giữ trạng thái, tác vụ hằng giờ giữ lịch sử', function () {
+    Artisan::call('vani:page-cache:invalidate');
+    Artisan::call('vani:idempotency:prune');
+
+    $frequent = OperationTaskState::query()->find('page-cache.invalidate');
+    expect($frequent->status)->toBe(OperationRunRecorder::SUCCEEDED)
+        ->and($frequent->trigger)->toBe(OperationRunRecorder::TRIGGER_SCHEDULE)
+        ->and($frequent->last_succeeded_at)->not->toBeNull()
+        ->and(OperationTaskRun::query()->where('task_key', 'page-cache.invalidate')->exists())->toBeFalse()
+        ->and(OperationTaskState::query()->find('idempotency.prune')->status)->toBe(OperationRunRecorder::SUCCEEDED)
+        ->and(OperationTaskRun::query()->where('task_key', 'idempotency.prune')->sole()->status)->toBe(OperationRunRecorder::SUCCEEDED);
+});
+
+it('lượt lỗi luôn vào lịch sử; tác vụ có tuỳ chọn cố định khớp đúng dòng lệnh', function () {
+    Artisan::command('vani:test:op {--deep}', function () {
+        return $this->option('deep') ? 0 : 3;
+    });
+    ($this->define)('test.op', 'vani:test:op');
+    ($this->define)('test.op-deep', 'vani:test:op --deep');
+
+    Artisan::call('vani:test:op');
+    Artisan::call('vani:test:op --deep');
+
+    expect(OperationTaskState::query()->find('test.op'))
+        ->status->toBe(OperationRunRecorder::FAILED)
+        ->exit_code->toBe(3)
+        ->last_failed_at->not->toBeNull()
+        ->and(OperationTaskState::query()->find('test.op-deep')->status)->toBe(OperationRunRecorder::SUCCEEDED)
+        ->and(OperationTaskRun::query()->where('task_key', 'test.op')->sole()->status)->toBe(OperationRunRecorder::FAILED);
+});
+
+it('lệnh ném lỗi: lượt chạy là lỗi và giữ thông điệp lỗi được báo sau đó', function () {
+    Artisan::command('vani:test:boom', function () {
+        throw new RuntimeException('hết bộ nhớ giữa chừng');
+    });
+    ($this->define)('test.boom', 'vani:test:boom');
+
+    try {
+        Artisan::call('vani:test:boom');
+    } catch (RuntimeException $exception) {
+        report($exception);
+    }
+
+    expect(OperationTaskState::query()->find('test.boom'))
+        ->status->toBe(OperationRunRecorder::FAILED)
+        ->error->toContain('hết bộ nhớ giữa chừng')
+        ->and(OperationTaskRun::query()->where('task_key', 'test.boom')->sole()->error)->toContain('hết bộ nhớ giữa chừng');
+});
+
+it('chạy ngay: xếp job vào queue bulk, ghi audit, bấm lại khi đang chờ thì bỏ qua', function () {
+    Queue::fake();
+    ($this->as)(['system.monitor', 'system.operations.run']);
+
+    $this->post('/admin/operations/run', ['keys' => ['catalog.rebuild-listing', 'cart.prune']])->assertRedirect()->assertSessionHas('success');
+
+    Queue::assertPushedOn('bulk', RunOperationTaskJob::class);
+    Queue::assertPushed(RunOperationTaskJob::class, 2);
+    expect(OperationTaskState::query()->find('catalog.rebuild-listing')->queued_at)->not->toBeNull()
+        ->and(AuditLog::query()->where('action', 'operations.task_queued')->count())->toBe(2);
+
+    $this->post('/admin/operations/run', ['keys' => ['catalog.rebuild-listing']])->assertSessionHas('error');
+    Queue::assertPushed(RunOperationTaskJob::class, 2);
+
+    $this->post('/admin/operations/run', ['keys' => []])->assertSessionHasErrors('keys');
+    $this->get('/admin/operations')->assertInertia(fn (Assert $page) => $page
+        ->where('tasks', fn ($tasks) => collect($tasks)->firstWhere('key', 'catalog.rebuild-listing')['status'] === 'queued'));
+});
+
+it('job chạy dòng lệnh khi chạy ngay, ghi lượt chạy tay kèm nhân viên và đầu ra', function () {
+    Artisan::command('vani:test:manual {--all}', function () {
+        $this->line($this->option('all') ? 'đã chạy tất cả' : 'chạy một phần');
+
+        return 0;
+    });
+    ($this->define)('test.manual', 'vani:test:manual', 'vani:test:manual --all');
+    $staff = StaffUser::factory()->create();
+
+    (new RunOperationTaskJob('test.manual', $staff->id))->handle(app(OperationTaskRegistry::class), app(OperationSchedules::class), app(OperationRunRecorder::class), app(Kernel::class));
+
+    $run = OperationTaskRun::query()->where('task_key', 'test.manual')->sole();
+    expect($run)
+        ->trigger->toBe(OperationRunRecorder::TRIGGER_MANUAL)
+        ->staff_id->toBe($staff->id)
+        ->status->toBe(OperationRunRecorder::SUCCEEDED)
+        ->output->toContain('đã chạy tất cả')
+        ->and(OperationTaskState::query()->find('test.manual'))->trigger->toBe(OperationRunRecorder::TRIGGER_MANUAL)->queued_at->toBeNull();
+});
+
+it('job bỏ lượt chạy tay khi tác vụ đang chạy theo lịch (cùng khoá withoutOverlapping)', function () {
+    $event = app(OperationSchedules::class)->event('vani:inventory:verify');
+    expect($event->mutex->create($event))->toBeTrue();
+
+    (new RunOperationTaskJob('inventory.verify', null))->handle(app(OperationTaskRegistry::class), app(OperationSchedules::class), app(OperationRunRecorder::class), app(Kernel::class));
+
+    expect(OperationTaskRun::query()->where('task_key', 'inventory.verify')->sole()->status)->toBe(OperationRunRecorder::SKIPPED)
+        ->and(OperationTaskState::query()->find('inventory.verify')->status)->toBeNull();
+    $event->mutex->forget($event);
+});
+
+it('báo trễ lịch khi tác vụ theo lịch lâu không chạy, bị ngắt khi đang chạy quá lâu', function () {
+    OperationTaskState::query()->create(['task_key' => 'payment.expire', 'status' => OperationRunRecorder::SUCCEEDED, 'started_at' => now()->subHour()]);
+    OperationTaskState::query()->create(['task_key' => 'payment.reconcile', 'status' => OperationRunRecorder::RUNNING, 'started_at' => now()->subHours(3)]);
+    OperationTaskState::query()->create(['task_key' => 'payment.refunds', 'status' => OperationRunRecorder::SUCCEEDED, 'started_at' => now()]);
+
+    ($this->as)(['system.monitor']);
+    $this->get('/admin/operations')->assertInertia(fn (Assert $page) => $page->where('tasks', fn ($tasks) => collect($tasks)->pluck('status', 'key')->only(['payment.expire', 'payment.reconcile', 'payment.refunds', 'payment.verify'])->sortKeys()->all() === [
+        'payment.expire' => 'overdue',
+        'payment.reconcile' => 'interrupted',
+        'payment.refunds' => 'ok',
+        'payment.verify' => 'never',
+    ]));
+});
+
+it('vani:operations:prune xoá lịch sử quá 30 ngày, giữ lịch sử mới', function () {
+    OperationTaskRun::query()->create(['task_key' => 'cart.prune', 'trigger' => 'schedule', 'status' => 'succeeded', 'started_at' => now()->subDays(31)]);
+    OperationTaskRun::query()->create(['task_key' => 'cart.prune', 'trigger' => 'schedule', 'status' => 'succeeded', 'started_at' => now()->subDays(2)]);
+
+    $this->artisan('vani:operations:prune')->assertSuccessful();
+
+    expect(OperationTaskRun::query()->where('task_key', 'cart.prune')->count())->toBe(1);
+});

@@ -7,4 +7,7 @@ return [
     'cache_cleared' => 'Đã xoá cache. Trang và dữ liệu được dựng lại ở lượt xem kế tiếp.',
     'cache_shares_redis_database' => 'Không xoá được: store cache dùng chung database Redis với phiên đăng nhập/queue. Đặt REDIS_CACHE_DB riêng (docs/18-operations/production.md).',
     'cache_shares_durable_store' => 'Không xoá được: store cache mặc định trùng store durable (CACHE_DURABLE_STORE) — xoá sẽ mất token và bản xem trước nhập file.',
+    'operations_queued' => 'Đã xếp :count tác vụ vào hàng đợi. Kết quả hiện trên trang khi chạy xong.',
+    'operations_queued_some_skipped' => 'Đã xếp :count tác vụ vào hàng đợi. Bỏ qua (đang chờ/đang chạy hoặc không chạy tay được): :tasks.',
+    'operations_nothing_queued' => 'Không có tác vụ nào được chạy: :tasks đang chờ, đang chạy hoặc không chạy tay được.',
 ];

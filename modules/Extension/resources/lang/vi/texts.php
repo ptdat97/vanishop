@@ -174,4 +174,26 @@ return [
     'settings_controller' => [
         'settings_saved' => 'Đã lưu cấu hình.',
     ],
+    'operations' => [
+        'nav' => 'Tác vụ vận hành',
+        'run_permission' => 'Chạy ngay tác vụ vận hành (Hệ thống → Tác vụ vận hành)',
+        'skipped_overlapping' => 'Bỏ qua: tác vụ đang chạy theo lịch.',
+        'schedule' => [
+            'manual' => 'Chạy tay',
+            'every_minute' => 'Mỗi phút',
+            'minutes' => 'Mỗi :value phút',
+            'hourly' => 'Hằng giờ',
+            'hourly_at' => 'Hằng giờ, phút :value',
+            'daily' => 'Hằng ngày :value',
+            'cron' => 'Lịch :value',
+        ],
+        'duration' => [
+            'ms' => ':value ms',
+            'seconds' => ':value giây',
+            'minutes' => ':minutes phút :seconds giây',
+        ],
+        'tasks' => [
+            'prune' => ['label' => 'Dọn lịch sử tác vụ vận hành', 'description' => 'Xoá lịch sử lượt chạy tác vụ vận hành cũ hơn 30 ngày.'],
+        ],
+    ],
 ];

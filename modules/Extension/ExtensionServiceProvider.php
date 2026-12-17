@@ -13,6 +13,7 @@ use Illuminate\Database\Console\Migrations\RefreshCommand;
 use Illuminate\Database\Events\DatabaseRefreshed;
 use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Event;
@@ -26,6 +27,9 @@ use Modules\Extension\Application\Checkout\CheckoutFieldRegistry;
 use Modules\Extension\Application\Flows\FlowRegistry;
 use Modules\Extension\Application\Hooks\HookManager;
 use Modules\Extension\Application\Hooks\HookRegistry;
+use Modules\Extension\Application\Operations\OperationRunRecorder;
+use Modules\Extension\Application\Operations\OperationSchedules;
+use Modules\Extension\Application\Operations\OperationTaskRegistry;
 use Modules\Extension\Application\PendingMigrations;
 use Modules\Extension\Application\PluginMigrator;
 use Modules\Extension\Application\Plugins\DeprecationScanner;
@@ -66,6 +70,7 @@ use Modules\Extension\Console\PluginListCommand;
 use Modules\Extension\Console\PluginSeedCommand;
 use Modules\Extension\Console\PluginUninstallCommand;
 use Modules\Extension\Console\PluginUpgradeCommand;
+use Modules\Extension\Console\PruneOperationRunsCommand;
 use Modules\Extension\Console\RefreshMigrationsCommand;
 use Modules\Extension\Contracts\AccountPages;
 use Modules\Extension\Contracts\AdminScreen;
@@ -78,12 +83,15 @@ use Modules\Extension\Contracts\SettingPermissions;
 use Modules\Extension\Contracts\StorefrontToasts;
 use Modules\Extension\Domain\Plugin\DependencyResolver;
 use Modules\Extension\Facades\Hook;
+use Modules\Extension\Http\Controllers\Admin\OperationTaskController;
 use Modules\Extension\Http\Middleware\EnsurePluginActive;
 use Modules\Extension\Persistence\Models\PluginRecord;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Identity\Contracts\PermissionRegistry;
+use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Data\SettingGroup;
+use Modules\Shared\Contracts\OperationTasks;
 use Modules\Shared\Support\CompiledPhpFiles;
 use Modules\Shared\Support\ModuleServiceProvider;
 use Modules\Shared\Support\RouteCache;
@@ -185,6 +193,12 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
         ));
         $this->app->bind(PluginDirectory::class, PluginDirectoryService::class);
 
+        // Tác vụ vận hành (Admin → Hệ thống → Tác vụ vận hành): danh mục do module/plugin khai, lịch đọc từ scheduler.
+        $this->app->singleton(OperationTaskRegistry::class);
+        $this->app->alias(OperationTaskRegistry::class, OperationTasks::class);
+        $this->app->singleton(OperationSchedules::class);
+        $this->app->singleton(OperationRunRecorder::class);
+
         // Nạp plugin đã cài: đặt ở register() để provider của plugin được boot cùng vòng với Core.
         // Cache plugin/route do lệnh CLI ghi lại từ lần trước: PHP-FPM bỏ bản biên dịch cũ trước khi `require`.
         CompiledPhpFiles::refresh();
@@ -197,7 +211,9 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('vani:plugin:health')->everyFifteenMinutes()->withoutOverlapping()->onOneServer();
             $schedule->command('vani:plugin:finish-draining')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+            $schedule->command('vani:operations:prune')->dailyAt('04:35')->withoutOverlapping()->onOneServer();
         });
+        $this->bootOperationTasks($permissions);
 
         $permissions->register('extension.plugins.view', 'extension::texts.extension_service_provider.view_plugin_list');
         $permissions->register('extension.plugins.manage', 'extension::texts.extension_service_provider.install_enable_disable_plugins');
@@ -225,6 +241,7 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
         // Hiện khi xem được danh sách plugin, hoặc chỉ có quyền cấu hình một vài plugin (thấy riêng các plugin đó).
         $navigation->add('plugins', 'Plugin', 'admin.plugins.index', 'admin.access', 810, when: fn (): bool => Gate::allows('extension.plugins.view') || $this->app->make(SettingsAdmin::class)->configurablePlugins() !== []);
         // Hiện khi có quyền sửa ít nhất một nhóm Cài đặt hệ thống.
+        $navigation->add('operations', 'extension::texts.operations.nav', 'admin.operations.index', 'system.monitor', 825, group: 'system');
         $navigation->add('settings', 'extension::texts.extension_service_provider.settings', 'admin.settings.index', 'admin.access', 840, when: fn (): bool => $this->app->make(SettingsAdmin::class)->canOpenAny(), group: 'system');
 
         $this->loadAdminRoutes($this->modulePath('Http/routes/admin.php'));
@@ -263,7 +280,30 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
                 FlowsCommand::class,
                 PluginUpgradeCommand::class,
                 PluginDoctorCommand::class,
+                PruneOperationRunsCommand::class,
             ]);
+        }
+    }
+
+    /**
+     * Ghi nhận lượt chạy tác vụ vận hành (lệnh theo lịch, dòng lệnh, `Artisan::call`) và tác vụ của chính Extension.
+     */
+    private function bootOperationTasks(PermissionRegistry $permissions): void
+    {
+        $permissions->register(OperationTaskController::RUN_PERMISSION, 'extension::texts.operations.run_permission');
+        $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
+            $tasks->define(new OperationTask('operations.prune', 'vani:operations:prune', 'extension::texts.operations.tasks.prune.label', 'extension::texts.operations.tasks.prune.description', OperationTask::CLEANUP));
+        });
+        Event::listen(CommandStarting::class, fn (CommandStarting $event) => $this->app->make(OperationRunRecorder::class)->commandStarting($event));
+        Event::listen(CommandFinished::class, fn (CommandFinished $event) => $this->app->make(OperationRunRecorder::class)->commandFinished($event));
+        if ($this->app->runningInConsole()) {
+            $this->app->terminating(fn () => $this->app->make(OperationRunRecorder::class)->terminating());
+            // Lỗi do Kernel báo (`report()` ghi log kèm exception) — không phụ thuộc ExceptionHandler nào đang bọc (Collision ở dev).
+            Event::listen(MessageLogged::class, function (MessageLogged $event): void {
+                if (($event->context['exception'] ?? null) instanceof Throwable) {
+                    $this->app->make(OperationRunRecorder::class)->exceptionReported($event->context['exception']);
+                }
+            });
         }
     }
 
