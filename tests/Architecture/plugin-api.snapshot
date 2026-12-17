@@ -1186,7 +1186,7 @@ class Modules\Shared\Contracts\Data\OperationTask
   5 => 'cleanup',
   6 => 'monitoring',
 )
-  __construct(string $key, string $command, string $label, string $description, string $group, ?string $manualCommand = NULL, bool $runnable = true)
+  __construct(string $key, string $command, string $label, string $description, string $group, ?string $manualCommand = NULL, bool $runnable = true, bool $background = false)
   commandName(): string
   options(): array
 class Modules\Shared\Contracts\Data\SettingDefinition

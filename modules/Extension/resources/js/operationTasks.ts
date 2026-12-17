@@ -6,6 +6,8 @@ export type OperationTaskRow = {
     command: string;
     manual_command: string;
     runnable: boolean;
+    /** Tác vụ chạy nền: đường dẫn file log (tương đối thư mục ứng dụng); null = chạy trong job. */
+    background: string | null;
     plugin: string | null;
     schedule: string;
     status: string;

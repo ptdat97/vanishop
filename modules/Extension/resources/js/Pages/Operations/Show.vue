@@ -126,6 +126,7 @@ const columns = [
                     <dd>{{ task.last_failed_at ?? '—' }}</dd>
                 </div>
             </dl>
+            <p v-if="task.runnable && task.background" class="mt-3 text-xs text-slate-500" data-operation-background>{{ t('extension::admin.operations_show.background', { log: task.background }) }}</p>
             <p v-if="!task.runnable" class="mt-3 text-xs text-slate-500">{{ t('extension::admin.operations_show.not_runnable') }}</p>
         </AdminPanel>
 

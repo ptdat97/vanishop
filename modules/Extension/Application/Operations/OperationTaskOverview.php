@@ -22,6 +22,9 @@ final class OperationTaskOverview
     /** Lượt đang chạy quá ngưỡng này (phút) coi như bị ngắt giữa chừng (tiến trình bị kill, máy khởi động lại). */
     private const int STALE_RUNNING_MINUTES = 120;
 
+    /** Tác vụ chạy nền (không giới hạn thời gian, vd. tạo trước ảnh của thư viện lớn) được chạy lâu hơn trước khi coi là bị ngắt. */
+    private const int STALE_BACKGROUND_MINUTES = 1440;
+
     /** Lượt chờ queue quá ngưỡng này (phút) thì cho bấm chạy lại (worker từng dừng, job đã mất). */
     private const int STALE_QUEUED_MINUTES = 30;
 
@@ -124,6 +127,7 @@ final class OperationTaskOverview
             'command' => $task->command,
             'manual_command' => $task->manualCommand,
             'runnable' => $task->runnable,
+            'background' => $task->background ? str_replace(base_path().DIRECTORY_SEPARATOR, '', BackgroundArtisan::logPath($task)) : null,
             'plugin' => $this->tasks->pluginOf($task->key),
             'schedule' => $this->scheduleLabel($task),
             'status' => $this->status($task, $state),
@@ -144,7 +148,9 @@ final class OperationTaskOverview
             return 'queued';
         }
         if ($state?->status === OperationRunRecorder::RUNNING) {
-            return $state->started_at !== null && $state->started_at->lt(CarbonImmutable::now()->subMinutes(self::STALE_RUNNING_MINUTES)) ? 'interrupted' : 'running';
+            $limit = $task->background ? self::STALE_BACKGROUND_MINUTES : self::STALE_RUNNING_MINUTES;
+
+            return $state->started_at !== null && $state->started_at->lt(CarbonImmutable::now()->subMinutes($limit)) ? 'interrupted' : 'running';
         }
         if ($state?->status === OperationRunRecorder::FAILED) {
             return 'failed';

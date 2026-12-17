@@ -170,7 +170,7 @@ final class CatalogServiceProvider extends ModuleServiceProvider
         $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
             $tasks->define(new OperationTask('catalog.rebuild-listing', 'vani:catalog:rebuild-listing', 'catalog::texts.operations.rebuild_listing.label', 'catalog::texts.operations.rebuild_listing.description', OperationTask::CATALOG));
             $tasks->define(new OperationTask('catalog.refresh-collections', 'vani:catalog:refresh-collections', 'catalog::texts.operations.refresh_collections.label', 'catalog::texts.operations.refresh_collections.description', OperationTask::CATALOG, manualCommand: 'vani:catalog:refresh-collections --all'));
-            $tasks->define(new OperationTask('media.warm', 'vani:media:cache --warm', 'catalog::texts.operations.warm_media.label', 'catalog::texts.operations.warm_media.description', OperationTask::CATALOG));
+            $tasks->define(new OperationTask('media.warm', 'vani:media:cache --warm', 'catalog::texts.operations.warm_media.label', 'catalog::texts.operations.warm_media.description', OperationTask::CATALOG, background: true));
         });
 
         // Không lưu tên class vào cột *_type (đổi namespace không làm hỏng dữ liệu).

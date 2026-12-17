@@ -160,6 +160,7 @@ return [
         'auto_refresh' => 'Refreshing automatically while tasks run.',
     ],
     'operations_show' => [
+        'background' => 'Run now starts a background process on the server with no time limit. Output goes to :log; the history keeps the end of this file when the run finishes.',
         'command' => 'Command',
         'manual_command' => 'Command when run now',
         'schedule' => 'Schedule',

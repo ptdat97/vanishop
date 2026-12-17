@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Console\Events\CommandStarting;
+use Illuminate\Support\Facades\Context;
 use Modules\Extension\Persistence\Models\OperationTaskRun;
 use Modules\Extension\Persistence\Models\OperationTaskState;
 use Modules\Shared\Contracts\Data\OperationTask;
@@ -43,7 +44,7 @@ final class OperationRunRecorder
 
     private const int MAX_TEXT = 20_000;
 
-    /** @var list<array{task: OperationTask, trigger: string, staff: int|null, started: CarbonImmutable, clock: float, error: string|null}> */
+    /** @var list<array{task: OperationTask, trigger: string, staff: int|null, started: CarbonImmutable, clock: float, error: string|null, log: string|null}> */
     private array $active = [];
 
     /** Tác vụ đang chạy tay trong tiến trình này: CommandStarting của chính lệnh đó không tính là lượt chạy theo lịch. */
@@ -61,6 +62,14 @@ final class OperationRunRecorder
     {
         $task = $this->taskOf($event->command, $event->input);
         if ($task === null || $task->key === $this->manualKey) {
+            return;
+        }
+        // Tiến trình nền do "Chạy ngay" mở (BackgroundArtisan): lượt chạy tay của nhân viên, đầu ra ở file log.
+        $background = Context::getHidden(BackgroundArtisan::CONTEXT_KEY);
+        if (is_array($background) && ($background['task'] ?? null) === $task->key) {
+            Context::forgetHidden(BackgroundArtisan::CONTEXT_KEY);
+            $this->begin($task, self::TRIGGER_MANUAL, isset($background['staff']) ? (int) $background['staff'] : null, (string) ($background['output'] ?? ''));
+
             return;
         }
         $this->begin($task, self::TRIGGER_SCHEDULE, null);
@@ -139,6 +148,15 @@ final class OperationRunRecorder
         return $exitCode;
     }
 
+    /** Job đã mở tiến trình nền cho lượt chạy tay: tác vụ thành "đang chạy" ngay, tiến trình con ghi nhận phần còn lại. */
+    public function startedInBackground(OperationTask $task, ?int $staffId): void
+    {
+        $this->write(fn () => OperationTaskState::query()->updateOrCreate(['task_key' => $task->key], [
+            'status' => self::RUNNING, 'trigger' => self::TRIGGER_MANUAL, 'started_at' => CarbonImmutable::now(), 'finished_at' => null,
+            'duration_ms' => null, 'exit_code' => null, 'error' => null, 'queued_at' => null, 'queued_by' => null,
+        ]));
+    }
+
     /** Lượt chạy tay không chạy được (đang chạy theo lịch, tác vụ không còn…): bỏ trạng thái chờ, ghi lịch sử. */
     public function skipped(OperationTask $task, ?int $staffId, string $reason): void
     {
@@ -152,10 +170,10 @@ final class OperationRunRecorder
         });
     }
 
-    private function begin(OperationTask $task, string $trigger, ?int $staffId): void
+    private function begin(OperationTask $task, string $trigger, ?int $staffId, ?string $log = null): void
     {
         $now = CarbonImmutable::now();
-        $this->active[] = ['task' => $task, 'trigger' => $trigger, 'staff' => $staffId, 'started' => $now, 'clock' => hrtime(true) / 1e6, 'error' => null];
+        $this->active[] = ['task' => $task, 'trigger' => $trigger, 'staff' => $staffId, 'started' => $now, 'clock' => hrtime(true) / 1e6, 'error' => null, 'log' => $log === '' ? null : $log];
         $values = ['status' => self::RUNNING, 'trigger' => $trigger, 'started_at' => $now, 'finished_at' => null, 'duration_ms' => null, 'exit_code' => null, 'error' => null];
         if ($trigger === self::TRIGGER_MANUAL) {
             $values += ['queued_at' => null, 'queued_by' => null];
@@ -180,6 +198,7 @@ final class OperationRunRecorder
         $now = CarbonImmutable::now();
         $status = $exitCode === 0 ? self::SUCCEEDED : self::FAILED;
         $error = self::clip($error ?? $run['error']);
+        $output ??= $run['log'] === null ? null : self::tail($run['log']);
         $duration = (int) max(0, round(hrtime(true) / 1e6 - $run['clock']));
         $this->unexplainedFailure = $status === self::FAILED && $error === null ? ['key' => $run['task']->key, 'run' => null, 'at' => hrtime(true) / 1e6] : null;
         $this->write(function () use ($run, $now, $status, $error, $duration, $exitCode, $output): void {
@@ -218,6 +237,19 @@ final class OperationRunRecorder
         }
 
         return $this->tasks->match($command, fn (string $option): bool => $input->hasParameterOption($option, true));
+    }
+
+    /** Phần cuối file log của tiến trình nền (đầu ra của lệnh tới lúc này). */
+    private static function tail(string $path): ?string
+    {
+        $size = is_file($path) ? (int) filesize($path) : 0;
+        if ($size === 0) {
+            return null;
+        }
+        $read = min($size, self::MAX_TEXT * 4);
+        $content = (string) file_get_contents($path, false, null, $size - $read, $read);
+
+        return mb_substr(mb_scrub($content), -self::MAX_TEXT);
     }
 
     private static function clip(?string $text): ?string

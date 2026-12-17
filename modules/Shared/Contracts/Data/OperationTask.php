@@ -15,6 +15,10 @@ use Modules\Shared\Contracts\PluginApi;
  * `command` là dòng lệnh đúng như khi đăng ký lịch (vd. `vani:product-views:flush --compact`): trang đọc lịch chạy và ghi
  * nhận lượt chạy theo dòng này. `manualCommand` là dòng lệnh khi nhân viên bấm "Chạy ngay" (mặc định bằng `command`), vd.
  * tính lại mọi bộ sưu tập bằng `--all`. Tham số cố định — nhân viên không nhập tham số. `label`, `description` là khoá dịch.
+ *
+ * `background`: "Chạy ngay" mở tiến trình riêng trên máy chủ của worker thay vì chạy trong job — không bị giới hạn thời gian
+ * của queue (job tối đa 600 giây). Dùng cho việc có thể chạy hàng giờ (tạo trước ảnh). Tiến trình nền không giữ khoá
+ * `withoutOverlapping` của lịch; tác vụ đang chạy vẫn không nhận thêm lượt.
  */
 #[PluginApi]
 final readonly class OperationTask
@@ -53,6 +57,7 @@ final readonly class OperationTask
         public string $group,
         ?string $manualCommand = null,
         public bool $runnable = true,
+        public bool $background = false,
     ) {
         if (preg_match('/^[a-z0-9][a-z0-9._-]{0,127}$/', $key) !== 1) {
             throw new InvalidArgumentException("Mã tác vụ vận hành không hợp lệ: {$key}");

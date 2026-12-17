@@ -160,6 +160,7 @@ return [
         'auto_refresh' => 'Đang tự cập nhật trong lúc tác vụ chạy.',
     ],
     'operations_show' => [
+        'background' => 'Chạy ngay mở tiến trình nền trên máy chủ, không giới hạn thời gian. Đầu ra ghi vào :log; lịch sử lấy phần cuối file này khi chạy xong.',
         'command' => 'Lệnh',
         'manual_command' => 'Lệnh khi chạy ngay',
         'schedule' => 'Lịch',

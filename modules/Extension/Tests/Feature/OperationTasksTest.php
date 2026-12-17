@@ -1,9 +1,14 @@
 <?php
 
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Context;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia as Assert;
+use Modules\Extension\Application\Operations\BackgroundArtisan;
 use Modules\Extension\Application\Operations\OperationRunRecorder;
 use Modules\Extension\Application\Operations\OperationSchedules;
 use Modules\Extension\Application\Operations\OperationTaskRegistry;
@@ -172,7 +177,7 @@ it('job chạy dòng lệnh khi chạy ngay, ghi lượt chạy tay kèm nhân v
     ($this->define)('test.manual', 'vani:test:manual', 'vani:test:manual --all');
     $staff = StaffUser::factory()->create();
 
-    (new RunOperationTaskJob('test.manual', $staff->id))->handle(app(OperationTaskRegistry::class), app(OperationSchedules::class), app(OperationRunRecorder::class), app(Kernel::class));
+    app()->call([new RunOperationTaskJob('test.manual', $staff->id), 'handle']);
 
     $run = OperationTaskRun::query()->where('task_key', 'test.manual')->sole();
     expect($run)
@@ -187,7 +192,7 @@ it('job bỏ lượt chạy tay khi tác vụ đang chạy theo lịch (cùng kh
     $event = app(OperationSchedules::class)->event('vani:inventory:verify');
     expect($event->mutex->create($event))->toBeTrue();
 
-    (new RunOperationTaskJob('inventory.verify', null))->handle(app(OperationTaskRegistry::class), app(OperationSchedules::class), app(OperationRunRecorder::class), app(Kernel::class));
+    app()->call([new RunOperationTaskJob('inventory.verify', null), 'handle']);
 
     expect(OperationTaskRun::query()->where('task_key', 'inventory.verify')->sole()->status)->toBe(OperationRunRecorder::SKIPPED)
         ->and(OperationTaskState::query()->find('inventory.verify')->status)->toBeNull();
@@ -221,6 +226,51 @@ it('cảnh báo chưa có worker khi lượt chạy tay chờ quá 2 phút, kèm
             'payment.expire' => false,
         ]));
     $this->get('/admin/operations/cart.prune')->assertInertia(fn (Assert $page) => $page->where('task.waiting_long', true)->where('task.status', 'queued'));
+});
+
+it('tác vụ chạy nền: job mở tiến trình tách rời không giới hạn thời gian, tác vụ thành đang chạy ngay', function () {
+    Process::fake();
+    $staff = StaffUser::factory()->create();
+
+    app()->call([new RunOperationTaskJob('media.warm', $staff->id), 'handle']);
+
+    Process::assertRan(function (PendingProcess $process): bool {
+        $context = json_decode((string) $process->environment['__LARAVEL_CONTEXT'], true);
+
+        return str_contains((string) $process->command, 'vani:media:cache --warm > ')
+            && str_ends_with((string) $process->command, ' 2>&1 &')
+            && $process->timeout === null
+            && str_contains((string) json_encode($context['hidden'] ?? []), 'media.warm');
+    });
+    expect(OperationTaskState::query()->find('media.warm'))
+        ->status->toBe(OperationRunRecorder::RUNNING)
+        ->trigger->toBe(OperationRunRecorder::TRIGGER_MANUAL)
+        ->queued_at->toBeNull()
+        ->and(OperationTaskRun::query()->where('task_key', 'media.warm')->exists())->toBeFalse();
+
+    ($this->as)(['system.monitor']);
+    $this->get('/admin/operations/media.warm')->assertInertia(fn (Assert $page) => $page->where('task.background', 'storage/logs/operations/media.warm.log'));
+});
+
+it('tiến trình nền ghi lượt chạy tay của nhân viên kèm phần cuối file log', function () {
+    Artisan::command('vani:test:long', fn () => 0);
+    $task = new OperationTask('test.long', 'vani:test:long', 'test.label', 'test.description', OperationTask::CATALOG, background: true);
+    app(OperationTasks::class)->define($task);
+    $log = BackgroundArtisan::logPath($task);
+    File::ensureDirectoryExists(dirname($log));
+    File::put($log, "Đã có 1200 bản thu nhỏ trong cache.\n");
+    $staff = StaffUser::factory()->create();
+
+    Context::addHidden(BackgroundArtisan::CONTEXT_KEY, ['task' => 'test.long', 'staff' => $staff->id, 'output' => $log]);
+    Artisan::call('vani:test:long');
+    File::delete($log);
+
+    expect(OperationTaskRun::query()->where('task_key', 'test.long')->sole())
+        ->trigger->toBe(OperationRunRecorder::TRIGGER_MANUAL)
+        ->staff_id->toBe($staff->id)
+        ->status->toBe(OperationRunRecorder::SUCCEEDED)
+        ->output->toBe('Đã có 1200 bản thu nhỏ trong cache.')
+        ->and(Context::hasHidden(BackgroundArtisan::CONTEXT_KEY))->toBeFalse();
 });
 
 it('vani:operations:prune xoá lịch sử quá 30 ngày, giữ lịch sử mới', function () {
