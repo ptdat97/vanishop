@@ -64,10 +64,10 @@ final class OperationRunRecorder
         if ($task === null || $task->key === $this->manualKey) {
             return;
         }
-        // Tiến trình nền do "Chạy ngay" mở (BackgroundArtisan): lượt chạy tay của nhân viên, đầu ra ở file log.
-        $background = Context::getHidden(BackgroundArtisan::CONTEXT_KEY);
+        // Tiến trình con do "Chạy ngay" mở (ArtisanProcess): lượt chạy tay của nhân viên, đầu ra ở file log.
+        $background = Context::getHidden(ArtisanProcess::CONTEXT_KEY);
         if (is_array($background) && ($background['task'] ?? null) === $task->key) {
-            Context::forgetHidden(BackgroundArtisan::CONTEXT_KEY);
+            Context::forgetHidden(ArtisanProcess::CONTEXT_KEY);
             $this->begin($task, self::TRIGGER_MANUAL, isset($background['staff']) ? (int) $background['staff'] : null, (string) ($background['output'] ?? ''));
 
             return;
@@ -155,6 +155,36 @@ final class OperationRunRecorder
             'status' => self::RUNNING, 'trigger' => self::TRIGGER_MANUAL, 'started_at' => CarbonImmutable::now(), 'finished_at' => null,
             'duration_ms' => null, 'exit_code' => null, 'error' => null, 'pid' => null, 'host' => null, 'queued_at' => null, 'queued_by' => null,
         ]));
+    }
+
+    /** Tiến trình con đã tự ghi nhận lượt chạy bắt đầu từ `$since` (chưa ghi = không khởi động được). */
+    public function startedSince(OperationTask $task, CarbonImmutable $since): bool
+    {
+        $startedAt = OperationTaskState::query()->whereKey($task->key)->value('started_at');
+
+        return $startedAt !== null && CarbonImmutable::parse($startedAt)->gte($since);
+    }
+
+    /**
+     * Lượt chạy tay hỏng ngoài lệnh: tiến trình con không khởi động được (không thấy binary PHP…) hoặc quá giờ bị dừng —
+     * ghi lỗi để trang không còn "đang chạy".
+     */
+    public function failedOutside(OperationTask $task, ?int $staffId, CarbonImmutable $startedAt, string $error, ?string $output): void
+    {
+        $now = CarbonImmutable::now();
+        $duration = (int) max(0, $startedAt->diffInMilliseconds($now));
+        $this->write(function () use ($task, $staffId, $startedAt, $now, $duration, $error, $output): void {
+            OperationTaskState::query()->updateOrCreate(['task_key' => $task->key], [
+                'status' => self::FAILED, 'trigger' => self::TRIGGER_MANUAL, 'started_at' => $startedAt, 'finished_at' => $now,
+                'duration_ms' => $duration, 'exit_code' => 1, 'error' => self::clip($error), 'pid' => null, 'host' => null,
+                'last_failed_at' => $now, 'queued_at' => null, 'queued_by' => null,
+            ]);
+            OperationTaskRun::query()->create([
+                'task_key' => $task->key, 'trigger' => self::TRIGGER_MANUAL, 'staff_id' => $staffId, 'status' => self::FAILED,
+                'started_at' => $startedAt, 'finished_at' => $now, 'duration_ms' => $duration, 'exit_code' => 1,
+                'output' => self::clip($output), 'error' => self::clip($error),
+            ]);
+        });
     }
 
     /** Lượt chạy tay không chạy được (đang chạy theo lịch, tác vụ không còn…): bỏ trạng thái chờ, ghi lịch sử. */

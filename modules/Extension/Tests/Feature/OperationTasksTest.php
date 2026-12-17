@@ -8,9 +8,10 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia as Assert;
-use Modules\Extension\Application\Operations\BackgroundArtisan;
+use Modules\Extension\Application\Operations\ArtisanProcess;
 use Modules\Extension\Application\Operations\OperationRunRecorder;
 use Modules\Extension\Application\Operations\OperationSchedules;
+use Modules\Extension\Application\Operations\OperationTaskExecutor;
 use Modules\Extension\Application\Operations\OperationTaskRegistry;
 use Modules\Extension\Application\Operations\RunOperationTaskJob;
 use Modules\Extension\Persistence\Models\OperationTaskRun;
@@ -35,6 +36,13 @@ beforeEach(function () {
 
         return $task;
     };
+    // Tiến trình `php artisan …` của tác vụ RUN_NOW: nhận Context như tiến trình thật rồi chạy lệnh trong tiến trình test.
+    $this->fakeChildProcess = fn () => Process::fake(function (PendingProcess $process) {
+        Context::hydrate(json_decode((string) $process->environment['__LARAVEL_CONTEXT'], true));
+        preg_match("/artisan'? (.+?) >/", (string) $process->command, $command);
+
+        return Process::result(exitCode: Artisan::call($command[1]));
+    });
 });
 
 it('mọi tác vụ Core trỏ tới lệnh có thật và có nhãn, mô tả đủ vi + en', function () {
@@ -151,6 +159,7 @@ it('lệnh ném lỗi: lượt chạy là lỗi và giữ thông điệp lỗi �
 
 it('chạy ngay: tác vụ ngắn chạy xong trong request, tác vụ dài xếp queue bulk, ghi audit, bấm lại khi đang chờ thì bỏ qua', function () {
     Queue::fake();
+    ($this->fakeChildProcess)();
     $staff = StaffUser::factory()->withPermissions(['admin.access', 'system.monitor', 'system.operations.run'])->create();
     $this->actingAs($staff, 'staff');
 
@@ -159,6 +168,7 @@ it('chạy ngay: tác vụ ngắn chạy xong trong request, tác vụ dài xế
 
     Queue::assertPushedOn('bulk', RunOperationTaskJob::class);
     Queue::assertPushed(RunOperationTaskJob::class, 1);
+    Process::assertRan(fn (PendingProcess $process): bool => str_contains((string) $process->command, 'vani:cart:prune > ') && $process->timeout === OperationTaskExecutor::NOW_TIMEOUT_SECONDS);
     expect(OperationTaskState::query()->find('catalog.rebuild-listing')->queued_at)->not->toBeNull()
         ->and(OperationTaskState::query()->find('cart.prune'))->status->toBe(OperationRunRecorder::SUCCEEDED)->trigger->toBe(OperationRunRecorder::TRIGGER_MANUAL)
         ->and(OperationTaskRun::query()->where('task_key', 'cart.prune')->sole()->staff_id)->toBe($staff->id)
@@ -174,6 +184,7 @@ it('chạy ngay: tác vụ ngắn chạy xong trong request, tác vụ dài xế
 
 it('tác vụ ngắn chạy lỗi: báo lỗi ngay trên trang', function () {
     Queue::fake();
+    ($this->fakeChildProcess)();
     Artisan::command('vani:test:quick-fail', fn () => 2);
     app(OperationTasks::class)->define(new OperationTask('test.quick-fail', 'vani:test:quick-fail', 'test.label', 'test.description', OperationTask::CLEANUP, run: OperationTask::RUN_NOW));
     ($this->as)(['system.monitor', 'system.operations.run']);
@@ -182,6 +193,19 @@ it('tác vụ ngắn chạy lỗi: báo lỗi ngay trên trang', function () {
 
     Queue::assertNothingPushed();
     expect(OperationTaskRun::query()->where('task_key', 'test.quick-fail')->sole())->status->toBe(OperationRunRecorder::FAILED)->exit_code->toBe(2);
+});
+
+it('tác vụ ngắn không mở được tiến trình con: ghi lượt lỗi thay vì để đang chạy', function () {
+    Process::fake(fn () => Process::result(errorOutput: 'sh: php: command not found', exitCode: 127));
+    ($this->as)(['system.monitor', 'system.operations.run']);
+
+    $this->post('/admin/operations/run', ['keys' => ['cart.prune']])->assertSessionHas('error');
+
+    expect(OperationTaskState::query()->find('cart.prune'))->status->toBe(OperationRunRecorder::FAILED)
+        ->and(OperationTaskRun::query()->where('task_key', 'cart.prune')->sole())
+        ->status->toBe(OperationRunRecorder::FAILED)
+        ->error->toBe(__('extension::texts.operations.not_started', ['code' => 127]))
+        ->output->toBe('sh: php: command not found');
 });
 
 it('job chạy dòng lệnh khi chạy ngay, ghi lượt chạy tay kèm nhân viên và đầu ra', function () {
@@ -303,12 +327,12 @@ it('tiến trình nền ghi lượt chạy tay của nhân viên kèm phần cu�
     Artisan::command('vani:test:long', fn () => 0);
     $task = new OperationTask('test.long', 'vani:test:long', 'test.label', 'test.description', OperationTask::CATALOG, run: OperationTask::RUN_BACKGROUND);
     app(OperationTasks::class)->define($task);
-    $log = BackgroundArtisan::logPath($task);
+    $log = ArtisanProcess::logPath($task);
     File::ensureDirectoryExists(dirname($log));
     File::put($log, "Đã có 1200 bản thu nhỏ trong cache.\n");
     $staff = StaffUser::factory()->create();
 
-    Context::addHidden(BackgroundArtisan::CONTEXT_KEY, ['task' => 'test.long', 'staff' => $staff->id, 'output' => $log]);
+    Context::addHidden(ArtisanProcess::CONTEXT_KEY, ['task' => 'test.long', 'staff' => $staff->id, 'output' => $log]);
     Artisan::call('vani:test:long');
     File::delete($log);
 
@@ -317,7 +341,7 @@ it('tiến trình nền ghi lượt chạy tay của nhân viên kèm phần cu�
         ->staff_id->toBe($staff->id)
         ->status->toBe(OperationRunRecorder::SUCCEEDED)
         ->output->toBe('Đã có 1200 bản thu nhỏ trong cache.')
-        ->and(Context::hasHidden(BackgroundArtisan::CONTEXT_KEY))->toBeFalse();
+        ->and(Context::hasHidden(ArtisanProcess::CONTEXT_KEY))->toBeFalse();
 });
 
 it('vani:operations:prune xoá lịch sử quá 30 ngày, giữ lịch sử mới', function () {

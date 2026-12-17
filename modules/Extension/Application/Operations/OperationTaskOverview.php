@@ -131,7 +131,7 @@ final class OperationTaskOverview
             'manual_command' => $task->manualCommand,
             'runnable' => $task->runnable,
             'run' => $task->run,
-            'log' => $task->runsInBackground() ? str_replace(base_path().DIRECTORY_SEPARATOR, '', BackgroundArtisan::logPath($task)) : null,
+            'log' => $task->runsInBackground() ? str_replace(base_path().DIRECTORY_SEPARATOR, '', ArtisanProcess::logPath($task)) : null,
             'plugin' => $this->tasks->pluginOf($task->key),
             'schedule' => $this->scheduleLabel($task),
             'status' => $this->status($task, $state),
