@@ -28,14 +28,14 @@ it('trang tài khoản không lặp truy vấn: token xác thực một lần, g
     $duplicates = collect($queries)->countBy(fn (array $query): string => serialize([$query['query'], $query['bindings']]))
         ->filter(fn (int $count): bool => $count > 1)->keys()->all();
 
-    expect(count(array_filter($queries, fn (array $query): bool => str_contains($query['query'], 'from "customer_tokens"'))))->toBe(1)
+    expect(count(array_filter($queries, fn (array $query): bool => str_contains($query['query'], 'from "personal_access_tokens"'))))->toBe(1)
         ->and($duplicates)->toBe([]);
 })->with(['tổng quan' => '/tai-khoan', 'đơn hàng' => '/tai-khoan/don-hang', 'địa chỉ' => '/tai-khoan/dia-chi', 'hồ sơ' => '/tai-khoan/ho-so']);
 
 it('trang tài khoản vẫn chuyển về đăng nhập khi token trong phiên không còn hiệu lực', function () {
     H::fakeOtp();
     H::webLogin($this);
-    DB::table('customer_tokens')->delete();
+    DB::table('personal_access_tokens')->delete();
 
     $this->get('/tai-khoan')->assertRedirect();
     $this->get('/tai-khoan/dang-nhap')->assertOk()->assertSee('name="password"', false);

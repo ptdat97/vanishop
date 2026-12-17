@@ -45,6 +45,12 @@ return [
             'provider' => 'users',
         ],
 
+        // Khách storefront (module Customer, ADR-057): personal access token của Sanctum; chỉ nhận token của `Customer`.
+        'sanctum' => [
+            'driver' => 'sanctum',
+            'provider' => 'customers',
+        ],
+
         // Nhân viên Admin (module Identity)
         'staff' => [
             'driver' => 'session',
@@ -80,7 +86,7 @@ return [
             'model' => StaffUser::class,
         ],
 
-        // Khách storefront (module Customer): chỉ dùng cho broker đặt lại mật khẩu; phiên khách là token Bearer (ADR-024).
+        // Khách storefront (module Customer): guard `sanctum` và các broker link email của khách.
         'customers' => [
             'driver' => 'eloquent',
             'model' => Customer::class,

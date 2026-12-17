@@ -20,7 +20,7 @@ Tài khoản khách hợp nhất (email là cách đăng nhập mặc định: �
 - `customer_consents`
 - `customer_consent_events`
 - `customer_otps`
-- `customer_tokens`
+- `personal_access_tokens` (token phiên Sanctum, ADR-057; thay `customer_tokens` — migration cũ còn tạo, migration `move_customer_tokens_to_sanctum` gỡ)
 - `customer_password_reset_tokens`
 - `customer_email_verification_tokens`
 - `customer_identities`

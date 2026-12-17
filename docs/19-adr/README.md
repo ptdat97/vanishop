@@ -26,7 +26,7 @@ Mỗi ADR ghi một quyết định quan trọng theo mẫu: **Context · Proble
 | [021](ADR-021-storefront-composition-module.md) | Module Storefront làm tầng ghép (Catalog + Pricing + …) | Accepted |
 | [022](ADR-022-guest-cart-token.md) | Giỏ khách vãng lai: id công khai + token bí mật, giỏ không giữ hàng | Accepted (sửa đổi bởi 044) |
 | [023](ADR-023-stateless-checkout.md) | Checkout không lưu phiên; PlaceOrder một transaction; một brand mỗi đơn | Accepted (sửa đổi bởi 028) |
-| [024](ADR-024-customer-api-token.md) | Phiên khách trên Storefront API: token Bearer mờ (hash), không dùng Sanctum | Accepted (sửa đổi bởi 044) |
+| [024](ADR-024-customer-api-token.md) | Phiên khách trên Storefront API: token Bearer mờ (hash), không dùng Sanctum | Superseded bởi 057 |
 | [025](ADR-025-native-storefront-ssr-slots.md) | Native storefront: SSR-first (SEO, tốc độ), JS cho tương tác, slot UI chỉ nối thêm, thay khối bằng override theme | Accepted (sửa đổi bởi 028; 2026-11-19: không hỗ trợ tắt JS) |
 | [026](ADR-026-plugin-deploy-via-code.md) | Plugin chỉ vào hệ thống qua mã nguồn + CI, không upload qua Admin | Accepted |
 | [027](ADR-027-plugin-data-no-core-columns.md) | Plugin mở rộng dữ liệu bằng bảng `plg_*` + `meta`, không thêm cột vào bảng Core | Accepted |
@@ -58,6 +58,7 @@ Mỗi ADR ghi một quyết định quan trọng theo mẫu: **Context · Proble
 | [030](ADR-030-extension-surface-v2.md) | **Bề mặt mở rộng v2: plugin bổ sung capability qua registry có kiểu (Admin, storefront, dòng giỏ, plugin nền)** | Accepted |
 | [055](ADR-055-laravel-first-simplification.md) | **Laravel trước, tinh gọn**: Event cho "đã xảy ra" (bỏ `action` hook), container cho phụ thuộc, tag cho cài đặt của plugin; gộp Tenancy vào Shared; giai đoạn `dev` snapshot vẫn kiểm nhưng không bắt tăng version (`contract_stage`); gỡ 15 hook chưa dùng | Accepted (2026-12-13) |
 | [056](ADR-056-redis-without-fallback.md) | **Redis/Horizon không dự phòng**: cache `redis` là driver gốc của Laravel, queue nhiều node là `redis` (Horizon); gỡ `ResilientRedisStore`, queue `failover`, `vani:queue:fallback-work`, cảnh báo `redis.fallback`; Redis/Horizon lỗi thì chấp nhận gián đoạn | Accepted (2026-12-17) |
+| [057](ADR-057-customer-sessions-sanctum.md) | **Phiên khách dùng Laravel Sanctum**: personal access token (`personal_access_tokens`, `<id>|…`), guard `sanctum` đọc Bearer hoặc token trong phiên web cùng nguồn; gỡ `customer_tokens` | Accepted |
 | [054](ADR-054-headless-contract-client.md) | **`vanishop-nextjs`**: storefront Next.js ở repo riêng làm client kiểm chứng Storefront API (chỉ gọi API, không vòng qua); gap → đề xuất sửa Core; Blade vẫn là storefront mặc định | Accepted (2026-12-04) |
 
 "Accepted" nghĩa là quyết định đã được chốt, **không** có nghĩa là đã có code. Trạng thái implementation nằm ở [status](../00-overview/status.md).

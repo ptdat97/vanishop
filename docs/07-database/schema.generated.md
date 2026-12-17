@@ -36,7 +36,6 @@
 | [`customer_otps`](#customer_otps) | 10 |
 | [`customer_password_reset_tokens`](#customer_password_reset_tokens) | 3 |
 | [`customer_tags`](#customer_tags) | 4 |
-| [`customer_tokens`](#customer_tokens) | 7 |
 | [`customers`](#customers) | 25 |
 | [`external_references`](#external_references) | 7 |
 | [`failed_jobs`](#failed_jobs) | 7 |
@@ -82,6 +81,7 @@
 | [`payment_reconciliations`](#payment_reconciliations) | 7 |
 | [`payment_transactions`](#payment_transactions) | 10 |
 | [`payments`](#payments) | 15 |
+| [`personal_access_tokens`](#personal_access_tokens) | 10 |
 | [`plugin_seeders`](#plugin_seeders) | 3 |
 | [`plugins`](#plugins) | 7 |
 | [`price_history`](#price_history) | 11 |
@@ -637,22 +637,6 @@ Index: PK (email)
 | `created_at` | timestamp | có |  |
 
 Index: unique (customer_id, tag); index (tag); PK (id)
-
-Khoá ngoại: customer_id → customers(id) on delete cascade
-
-## customer_tokens
-
-| Cột | Kiểu | Null | Mặc định |
-|---|---|---|---|
-| `id` | bigint unsigned |  |  |
-| `customer_id` | bigint unsigned |  |  |
-| `token_hash` | char(64) |  |  |
-| `name` | varchar(64) | có |  |
-| `last_used_at` | timestamp | có |  |
-| `expires_at` | timestamp |  |  |
-| `created_at` | timestamp |  |  |
-
-Index: index (customer_id); unique (token_hash); PK (id)
 
 Khoá ngoại: customer_id → customers(id) on delete cascade
 
@@ -1482,6 +1466,23 @@ Khoá ngoại: payment_id → payments(id)
 Index: index (order_id); unique (public_id); index (status, expires_at); index (status); PK (id)
 
 Khoá ngoại: order_id → orders(id)
+
+## personal_access_tokens
+
+| Cột | Kiểu | Null | Mặc định |
+|---|---|---|---|
+| `id` | bigint unsigned |  |  |
+| `tokenable_type` | varchar(255) |  |  |
+| `tokenable_id` | bigint unsigned |  |  |
+| `name` | text |  |  |
+| `token` | varchar(64) |  |  |
+| `abilities` | text | có |  |
+| `last_used_at` | timestamp | có |  |
+| `expires_at` | timestamp | có |  |
+| `created_at` | timestamp | có |  |
+| `updated_at` | timestamp | có |  |
+
+Index: index (expires_at); unique (token); index (tokenable_type, tokenable_id); PK (id)
 
 ## plugin_seeders
 

@@ -3,8 +3,10 @@
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
+use Modules\Customer\Domain\CustomerStatus;
 use Modules\Customer\Events\CustomerRegistered;
 use Modules\Customer\Persistence\Models\Customer;
+use Modules\Customer\Persistence\Models\CustomerAccessToken;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
 use Modules\Ordering\Persistence\Models\Order;
 
@@ -168,6 +170,30 @@ it('quên mật khẩu: luôn 202; link đặt lại một lần, thu hồi mọ
     $this->postJson(H::API.'/auth/login', ['email' => $customer->email, 'password' => 'moi-12345'], H::CHANNEL)->assertOk();
 });
 
+it('phiên là token Sanctum: hết hạn sau 90 ngày, khách không còn hoạt động → 401; last_used_at ghi tối đa 5 phút một lần', function () {
+    $customer = H::account();
+    $token = H::login($this);
+    expect($token)->toMatch('/^\d+\|\w{40,}$/');
+    $record = CustomerAccessToken::findToken($token);
+    expect($record->tokenable_type)->toBe('customer')->and($record->expires_at->isSameDay(now()->addDays(90)))->toBeTrue();
+
+    $this->getJson(H::API.'/me', H::auth($token))->assertOk();
+    $first = $record->fresh()->last_used_at;
+    $this->travel(2)->minutes();
+    $this->getJson(H::API.'/me', H::auth($token))->assertOk();
+    expect($record->fresh()->last_used_at->equalTo($first))->toBeTrue();
+    $this->travel(4)->minutes();
+    $this->getJson(H::API.'/me', H::auth($token))->assertOk();
+    expect($record->fresh()->last_used_at->gt($first))->toBeTrue();
+
+    $customer->update(['status' => CustomerStatus::Merged]);
+    $this->getJson(H::API.'/me', H::auth($token))->assertUnauthorized()->assertJsonPath('error.code', 'customer.unauthenticated');
+    $customer->update(['status' => CustomerStatus::Active]);
+    $this->getJson(H::API.'/me', H::auth($token))->assertOk();
+    $this->travel(91)->days();
+    $this->getJson(H::API.'/me', H::auth($token))->assertUnauthorized();
+});
+
 it('link đặt lại hết hạn sau 60 phút; token hết hạn được dọn hằng ngày', function () {
     $customer = H::account();
     $this->postJson(H::API.'/auth/password/forgot', ['email' => $customer->email])->assertStatus(202);
@@ -178,7 +204,8 @@ it('link đặt lại hết hạn sau 60 phút; token hết hạn được dọn
         ->assertUnprocessable()->assertJsonPath('error.code', 'customer.password_reset_invalid');
     $commands = collect(app(Schedule::class)->events())->map(fn ($event): string => (string) $event->command);
     expect($commands->contains(fn (string $command): bool => str_ends_with($command, "auth:clear-resets 'customers'")))->toBeTrue()
-        ->and($commands->contains(fn (string $command): bool => str_ends_with($command, "auth:clear-resets 'customer_email_verifications'")))->toBeTrue();
+        ->and($commands->contains(fn (string $command): bool => str_ends_with($command, "auth:clear-resets 'customer_email_verifications'")))->toBeTrue()
+        ->and($commands->contains(fn (string $command): bool => str_ends_with($command, 'sanctum:prune-expired --hours=24')))->toBeTrue();
     $this->artisan('auth:clear-resets', ['name' => 'customers'])->assertSuccessful();
     $this->assertDatabaseCount('customer_password_reset_tokens', 0);
 });

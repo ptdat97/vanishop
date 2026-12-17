@@ -52,7 +52,7 @@ it('đăng nhập kèm giỏ sai token → 404 cart.not_found trước khi tạo
     $this->postJson(H::API.'/auth/login', ['email' => H::email(), 'password' => H::PASSWORD, 'cart_id' => $cartId], [...H::CHANNEL, 'X-Vani-Cart-Token' => 'sai'])
         ->assertNotFound()->assertJsonPath('error.code', 'cart.not_found');
 
-    expect(DB::table('customer_tokens')->count())->toBe(0);
+    expect(DB::table('personal_access_tokens')->count())->toBe(0);
     $this->getJson(H::API."/carts/{$cartId}", [...H::CHANNEL, 'X-Vani-Cart-Token' => $cartToken])->assertOk()->assertJsonPath('data.item_count', 1);
 });
 

@@ -8,10 +8,12 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Auth\PasswordBrokerFactory;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
+use Laravel\Sanctum\Sanctum;
 use Modules\Customer\Application\AccountEmails;
 use Modules\Customer\Application\AuthService;
 use Modules\Customer\Application\ConsentService;
@@ -40,6 +42,8 @@ use Modules\Customer\Contracts\OtpSender;
 use Modules\Customer\Contracts\PhoneOtpLogin;
 use Modules\Customer\Http\Middleware\AuthenticateCustomer;
 use Modules\Customer\Http\Middleware\CustomerSession;
+use Modules\Customer\Persistence\Models\Customer;
+use Modules\Customer\Persistence\Models\CustomerAccessToken;
 use Modules\Extension\Contracts\AdminScreen;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\Requirement;
@@ -129,6 +133,12 @@ final class CustomerServiceProvider extends ModuleServiceProvider
         $navigation->tab('customers', 'customers', 'customer::texts.tabs.customers_customers', 'admin.customers.index', 'customers.view', 10);
         $navigation->tab('customers', 'groups', 'customer::texts.tabs.customers_groups', 'admin.customer-groups.index', 'customers.view', 20);
 
+        // Phiên khách = personal access token của Sanctum (ADR-057): Bearer, hoặc token trong phiên web cùng nguồn (ADR-044).
+        Relation::morphMap(['customer' => Customer::class]);
+        Sanctum::usePersonalAccessTokenModel(CustomerAccessToken::class);
+        Sanctum::getAccessTokenFromRequestUsing(fn (Request $request): string => AuthenticateCustomer::token($request));
+        Sanctum::authenticateAccessTokensUsing(fn (CustomerAccessToken $token, bool $isValid): bool => $isValid && $token->isUsableByCustomer());
+
         $router->aliasMiddleware('vani.customer', AuthenticateCustomer::class);
         $router->aliasMiddleware('vani.customer-session', CustomerSession::class);
 
@@ -141,6 +151,7 @@ final class CustomerServiceProvider extends ModuleServiceProvider
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('auth:clear-resets', [AuthService::PASSWORD_BROKER])->dailyAt('04:25')->onOneServer();
             $schedule->command('auth:clear-resets', [AuthService::EMAIL_VERIFICATION_BROKER])->dailyAt('04:25')->onOneServer();
+            $schedule->command('sanctum:prune-expired', ['--hours' => 24])->dailyAt('04:25')->onOneServer();
         });
 
         RateLimiter::for('vani-customer-auth', fn (Request $request): Limit => RateLimits::perMinuteByIp($request, (int) config('vanishop.rate_limits.customer_auth', 20), 'customer-auth:'));

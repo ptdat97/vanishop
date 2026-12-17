@@ -4340,7 +4340,7 @@
             "customerBearer": {
                 "type": "http",
                 "scheme": "bearer",
-                "description": "Token khách (ADR-024) từ /auth/otp/verify hoặc /auth/login."
+                "description": "Token khách (Sanctum personal access token, dạng `<id>|…`, ADR-057) từ /auth/login hoặc /auth/register/verify."
             },
             "cartToken": {
                 "type": "apiKey",

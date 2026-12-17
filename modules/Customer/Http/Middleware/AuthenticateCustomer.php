@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Modules\Customer\Http\Middleware;
 
 use Closure;
+use Illuminate\Auth\RequestGuard;
+use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Http\Request;
-use Modules\Customer\Application\AuthService;
 use Modules\Customer\Contracts\CustomerRejected;
 use Modules\Customer\Contracts\CustomerSessions;
 use Modules\Customer\Persistence\Models\Customer;
@@ -17,7 +18,7 @@ use Modules\Shared\Context\CurrentContext;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * `Authorization: Bearer <token>` (ADR-024). `vani.customer` bắt buộc đăng nhập; `vani.customer:optional` cho
+ * Guard `sanctum` (ADR-057): `Authorization: Bearer <token>`, hoặc token trong phiên web cùng nguồn (ADR-044). `vani.customer` bắt buộc đăng nhập; `vani.customer:optional` cho
  * route dùng được cả khi chưa đăng nhập (giỏ, checkout). Token sai/hết hạn luôn là 401, kể cả ở chế độ optional.
  * Chạy SAU `vani.storefront-context`: giữ locale, chỉ thay actor bằng khách hàng.
  */
@@ -26,14 +27,16 @@ final class AuthenticateCustomer
     public const string ATTRIBUTE = CustomerSessions::REQUEST_ATTRIBUTE;
 
     public function __construct(
-        private readonly AuthService $auth,
+        private readonly AuthFactory $auth,
         private readonly CurrentContext $context,
     ) {}
 
     public function handle(Request $request, Closure $next, string $mode = 'required'): Response
     {
-        $token = (string) $request->bearerToken();
-        $customer = $token === '' ? $this->fromSession($request) : ($this->auth->authenticate($token) ?? throw CustomerRejected::unauthenticated());
+        $customer = $this->resolve($request);
+        if ($customer === null && $request->bearerToken() !== null) {
+            throw CustomerRejected::unauthenticated();
+        }
         if ($customer === null) {
             if ($mode === 'optional') {
                 return $next($request);
@@ -52,18 +55,27 @@ final class AuthenticateCustomer
     }
 
     /**
-     * Phiên web cùng nguồn (FirstPartySession, ADR-044): JS của theme gọi API bằng phiên đăng nhập của trang. Token trong
-     * phiên hết hạn/đã đăng xuất → coi như chưa đăng nhập (như CustomerSession của Blade), không 401.
+     * Khách đã nhận diện trong request này (`vani.customer-session` chạy trước) hoặc qua guard `sanctum`. Guard nhớ người
+     * dùng theo đối tượng guard, nên quên trước khi đọc — mỗi request xác thực lại. Token trong phiên web hết hạn/đã đăng
+     * xuất → chưa đăng nhập (như CustomerSession của Blade); Bearer sai → 401 ở `handle()`.
      */
-    private function fromSession(Request $request): ?Customer
+    private function resolve(Request $request): ?Customer
     {
-        $token = $request->hasSession() ? (string) $request->session()->get(CustomerSession::SESSION_KEY, '') : '';
+        $identified = $request->attributes->get(self::ATTRIBUTE);
+        if ($identified instanceof Customer) {
+            return $identified;
+        }
+        $guard = $this->auth->guard('sanctum');
+        if ($guard instanceof RequestGuard) {
+            $guard->forgetUser();
+        }
+        $customer = $guard->user();
 
-        return $token === '' ? null : $this->auth->authenticate($token);
+        return $customer instanceof Customer ? $customer : null;
     }
 
     /**
-     * Token của phiên đang gọi: Bearer, hoặc token trong phiên web cùng nguồn.
+     * Token của phiên đang gọi: Bearer, hoặc token trong phiên web cùng nguồn (cũng là nguồn token của guard `sanctum`).
      */
     public static function token(Request $request): string
     {

@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Modules\Customer\Persistence\Models;
 
+use Illuminate\Auth\Authenticatable as AuthenticatableUser;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\CanResetPassword;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Laravel\Sanctum\HasApiTokens;
 use LogicException;
 use Modules\Customer\Domain\CustomerStatus;
 
@@ -37,8 +40,13 @@ use Modules\Customer\Domain\CustomerStatus;
  * @property Carbon|null $last_order_at
  * @property Carbon|null $created_at
  */
-final class Customer extends Model implements CanResetPassword
+final class Customer extends Model implements Authenticatable, CanResetPassword
 {
+    /** Người dùng của provider `customers` (config/auth.php); phiên đăng nhập là personal access token của Sanctum (ADR-057). */
+    use AuthenticatableUser;
+
+    use HasApiTokens;
+
     protected $fillable = [
         'public_id', 'phone', 'email', 'full_name', 'birth_date', 'gender', 'preferred_locale', 'status', 'registered_at', 'phone_verified_at', 'email_verified_at',
         'password', 'merged_into_id', 'meta', 'last_login_at', 'orders_count', 'total_spent', 'first_order_at', 'last_order_at',

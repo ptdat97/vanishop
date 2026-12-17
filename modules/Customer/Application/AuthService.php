@@ -6,6 +6,7 @@ namespace Modules\Customer\Application;
 
 use Illuminate\Auth\Passwords\PasswordBroker;
 use Illuminate\Contracts\Auth\PasswordBrokerFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
@@ -20,8 +21,8 @@ use Modules\Customer\Contracts\Data\OtpPurpose;
 use Modules\Customer\Domain\CustomerStatus;
 use Modules\Customer\Events\CustomerRegistered;
 use Modules\Customer\Persistence\Models\Customer;
+use Modules\Customer\Persistence\Models\CustomerAccessToken;
 use Modules\Customer\Persistence\Models\CustomerIdentity;
-use Modules\Customer\Persistence\Models\CustomerToken;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\DurableCache;
 use Modules\Shared\Support\Phones;
@@ -31,7 +32,7 @@ use Modules\Shared\Support\StoreLocale;
  * Đăng nhập khách. Mặc định của Core (0.5.12): **email + mật khẩu** — đăng ký chờ xác minh qua link email, tài khoản chỉ tạo
  * (hoặc nhận hồ sơ khách vãng lai cùng email) khi bấm link, nên không ai chiếm được lịch sử đơn của email không thuộc mình.
  * OTP theo SĐT là phương thức bổ sung do plugin bật (`vani.phone-otp-login` qua contract `PhoneOtpLogin`); đăng nhập mạng xã
- * hội qua `AuthProvider`. Phiên API là token Bearer mờ, chỉ lưu sha256 (ADR-024).
+ * hội qua `AuthProvider`. Phiên API là personal access token của Sanctum (ADR-057).
  */
 final class AuthService
 {
@@ -390,32 +391,30 @@ final class AuthService
         RateLimiter::clear($key);
     }
 
+    /** Token phiên (Sanctum, ADR-057) → khách; sai/hết hạn/khách không còn hoạt động → null. */
     public function authenticate(string $token): ?Customer
     {
-        if ($token === '') {
+        $record = $token === '' ? null : CustomerAccessToken::findToken($token)?->load('tokenable');
+        if (! $record instanceof CustomerAccessToken || ! $record->isUsableByCustomer()) {
             return null;
         }
+        $record->forceFill(['last_used_at' => now()])->save();
 
-        $record = CustomerToken::query()->with('customer')->where('token_hash', hash('sha256', $token))->first();
-        if ($record === null || $record->expires_at->isPast() || ! $record->customer->isActive()) {
-            return null;
-        }
-
-        if ($record->last_used_at === null || $record->last_used_at->lt(now()->subMinutes(5))) {
-            $record->forceFill(['last_used_at' => now()])->save();
-        }
-
-        return $record->customer;
+        /** @var Customer */
+        return $record->tokenable;
     }
 
     public function logout(string $token): void
     {
-        CustomerToken::query()->where('token_hash', hash('sha256', $token))->delete();
+        $record = $token === '' ? null : CustomerAccessToken::findToken($token);
+        if ($record instanceof CustomerAccessToken && $record->tokenable instanceof Customer) {
+            $record->delete();
+        }
     }
 
     public function revokeAll(int $customerId): void
     {
-        CustomerToken::query()->where('customer_id', $customerId)->delete();
+        $this->tokensOf($customerId)->delete();
     }
 
     public function setPassword(int $customerId, ?string $current, string $new, ?string $keepToken = null): void
@@ -424,12 +423,11 @@ final class AuthService
         if ($customer->password !== null && ($current === null || ! Hash::check($current, $customer->password))) {
             throw CustomerRejected::passwordMismatch();
         }
+        $kept = $keepToken === null || $keepToken === '' ? null : CustomerAccessToken::findToken($keepToken);
 
-        DB::transaction(function () use ($customer, $new, $keepToken): void {
+        DB::transaction(function () use ($customer, $new, $kept): void {
             $customer->update(['password' => $new]);
-            CustomerToken::query()->where('customer_id', $customer->id)
-                ->when($keepToken !== null && $keepToken !== '', fn ($query) => $query->where('token_hash', '!=', hash('sha256', (string) $keepToken)))
-                ->delete();
+            $this->tokensOf($customer->id)->when($kept instanceof CustomerAccessToken, fn ($query) => $query->whereKeyNot($kept->getKey()))->delete();
         });
     }
 
@@ -495,15 +493,19 @@ final class AuthService
     }
 
     /**
+     * @return Builder<CustomerAccessToken>
+     */
+    private function tokensOf(int $customerId): Builder
+    {
+        return CustomerAccessToken::query()->where('tokenable_type', (new Customer)->getMorphClass())->where('tokenable_id', $customerId);
+    }
+
+    /**
      * @return array{customer: CustomerData, token: string, customer_id: int}
      */
     private function startSession(Customer $customer, ?string $device): array
     {
-        $token = Str::random(64);
-        CustomerToken::query()->create([
-            'customer_id' => $customer->id, 'token_hash' => hash('sha256', $token), 'name' => $device === null ? null : mb_substr($device, 0, 64),
-            'expires_at' => now()->addDays($this->tokenTtlDays),
-        ]);
+        $token = $customer->createToken(mb_substr($device ?? 'storefront', 0, 64), ['*'], now()->addDays($this->tokenTtlDays))->plainTextToken;
         $customer->update(['last_login_at' => now()]);
 
         return ['customer' => CustomerService::toData($customer), 'token' => $token, 'customer_id' => $customer->id];
