@@ -94,10 +94,7 @@ return [
         'reports_provided_plugins_figures_use' => 'Báo cáo do plugin cung cấp; số liệu tính theo giờ Việt Nam, không gồm đơn đã huỷ.',
     ],
     'reports_show' => [
-        'view' => 'Xem',
-        'date' => 'Đến ngày',
         'export_csv' => 'Xuất CSV',
-        'from_date' => 'Từ ngày',
         'report_cannot_run_right_now' => 'Báo cáo tạm thời không chạy được (đã ghi log). Thử lại sau hoặc kiểm tra plugin cung cấp báo cáo.',
     ],
     'settings_form' => [

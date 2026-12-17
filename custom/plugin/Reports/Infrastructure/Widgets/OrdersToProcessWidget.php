@@ -6,6 +6,7 @@ namespace Plugin\Reports\Infrastructure\Widgets;
 
 use Modules\Extension\Contracts\DashboardWidget;
 use Modules\Extension\Contracts\Data\Metric;
+use Modules\Extension\Contracts\Data\ReportPeriod;
 use Modules\Ordering\Contracts\OrderStatistics;
 
 final class OrdersToProcessWidget implements DashboardWidget
@@ -37,7 +38,8 @@ final class OrdersToProcessWidget implements DashboardWidget
         return 20;
     }
 
-    public function render(): Metric
+    /** Số đơn đang chờ hiện tại — không theo kỳ đang xem. */
+    public function render(ReportPeriod $period): Metric
     {
         $counts = $this->statistics->countByStatus();
         $pending = $counts['pending'] ?? 0;

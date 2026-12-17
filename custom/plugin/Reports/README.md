@@ -3,7 +3,8 @@
 Plugin báo cáo bán hàng (Ring 3, `kind: analytics`), là implementation tham chiếu của `DashboardWidget` và `ReportProvider` (ADR-030 W6b). Plugin không có bảng riêng: mọi số liệu đọc qua service contract `Modules\Ordering\Contracts\OrderStatistics`, `Modules\Returns\Contracts\ReturnStatistics`, `Modules\Fulfillment\Contracts\DeliveryStatistics`.
 
 - Quyền `reports.view`: thấy các widget doanh thu và Admin → Báo cáo. Widget "Đơn cần xử lý" chỉ cần quyền `orders.view`.
-- Widget Tổng quan: doanh thu hôm nay, đơn cần xử lý, doanh thu 30 ngày (kèm giá trị TB/đơn), biểu đồ 14 ngày, sản phẩm doanh thu cao.
+- Widget Tổng quan, theo kỳ nhân viên chọn (mặc định 7 ngày): Doanh thu, Số đơn, Giá trị TB/đơn (so với kỳ trước, đường xu hướng theo ngày), đơn cần xử lý (hiện tại, không theo kỳ), doanh thu theo ngày chồng kỳ trước, tỷ trọng doanh thu theo phương thức thanh toán, sản phẩm doanh thu cao, doanh thu theo thứ trong tuần (lưới nhiệt). Số liệu cùng kỳ chỉ truy vấn một lần mỗi request (`PeriodSales`).
+- Báo cáo nhóm theo chiều (sản phẩm, thương hiệu, thanh toán, kênh) có biểu đồ vòng 6 nhóm lớn nhất + "Khác".
 - Báo cáo: doanh thu theo ngày, theo sản phẩm, theo thương hiệu, theo phương thức thanh toán, theo kênh. Mỗi báo cáo chọn được khoảng thời gian và xuất CSV (Core lo phần CSV).
 - Lợi nhuận gộp theo ngày và theo sản phẩm (1.3.5) dùng giá vốn theo SKU được chụp khi đặt đơn qua hook `vani.pricing.unit_costs`. Các dòng cũ và dòng thiếu giá vốn lúc đặt được ghi riêng trong doanh thu thiếu giá vốn. Báo cáo vẫn đọc giá vốn đã chụp khi nguồn giá vốn hiện tại tắt. Tỷ lệ COD giao thất bại dựa trên số kiện có kết quả trong kỳ, với kiện hoàn về được tính vào ngày bắt đầu hoàn.
 - Lợi nhuận sau trả hàng và phí giao theo ngày đặt (1.5.0): hàng trả, tiền hoàn, phí hãng và ship trả hàng cửa hàng chịu của đơn tính về ngày đặt của đơn gốc; hàng trả đã nhập lại kho trả lại giá vốn. Kèm tỷ lệ trả theo kỳ bán và số kiện chưa có phí hãng.

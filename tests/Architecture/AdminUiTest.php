@@ -68,6 +68,15 @@ it('kéo-thả chỉ qua Sortable: chỉ component này import vuedraggable/sort
         ->and(adminUiOffenders('/<button[^>]*>\\s*[↑↓←→]\\s*<\\/button>/u'))->toBe([], 'Dùng Sortable + SortHandle từ @admin/Components');
 });
 
+it('biểu đồ chỉ qua Components/Charts: chỉ thư mục này import echarts/vue-echarts (ADR-058)', function () {
+    $offenders = array_values(array_filter(
+        adminUiFiles(),
+        fn (string $file): bool => ! str_starts_with($file, 'resources/js/admin/Components/Charts/') && preg_match("/from '(echarts|vue-echarts)[^']*'|import\\('(echarts|vue-echarts)/", (string) file_get_contents(base_path($file))) === 1,
+    ));
+
+    expect($offenders)->toBe([], 'Dùng InsightView (dữ liệu Series/Breakdown/Heatmap) — không import ECharts trực tiếp');
+});
+
 it('giao diện Admin không ghi cứng ngôn ngữ hay ký hiệu tiền tệ', function () {
     $offenders = array_values(array_filter(adminUiFiles(), fn (string $file): bool => preg_match('/vi-VN|₫/u', (string) file_get_contents(base_path($file))) === 1));
 

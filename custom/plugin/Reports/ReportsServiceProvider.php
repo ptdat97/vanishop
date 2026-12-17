@@ -9,6 +9,7 @@ use Modules\Extension\Contracts\ReportProvider;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Plugin\Reports\Infrastructure\CampaignResults;
+use Plugin\Reports\Infrastructure\PeriodSales;
 use Plugin\Reports\Infrastructure\Reports\BrandSalesReport;
 use Plugin\Reports\Infrastructure\Reports\ChannelSalesReport;
 use Plugin\Reports\Infrastructure\Reports\CodAgingReport;
@@ -23,11 +24,14 @@ use Plugin\Reports\Infrastructure\Reports\ReorderSuggestionsReport;
 use Plugin\Reports\Infrastructure\Reports\ReturnReasonsReport;
 use Plugin\Reports\Infrastructure\Reports\ReturnsByProductReport;
 use Plugin\Reports\Infrastructure\Reports\SlowMoversReport;
+use Plugin\Reports\Infrastructure\Widgets\AverageOrderWidget;
+use Plugin\Reports\Infrastructure\Widgets\OrdersCountWidget;
 use Plugin\Reports\Infrastructure\Widgets\OrdersToProcessWidget;
-use Plugin\Reports\Infrastructure\Widgets\Revenue30DaysWidget;
-use Plugin\Reports\Infrastructure\Widgets\RevenueTodayWidget;
-use Plugin\Reports\Infrastructure\Widgets\Sales14DaysWidget;
+use Plugin\Reports\Infrastructure\Widgets\PaymentMethodsWidget;
+use Plugin\Reports\Infrastructure\Widgets\RevenueWidget;
+use Plugin\Reports\Infrastructure\Widgets\SalesTrendWidget;
 use Plugin\Reports\Infrastructure\Widgets\TopProductsWidget;
+use Plugin\Reports\Infrastructure\Widgets\WeekdayHeatmapWidget;
 
 /**
  * Plugin báo cáo bán hàng (W6b, tham chiếu cho DashboardWidget + ReportProvider): widget Tổng quan và báo cáo
@@ -46,12 +50,23 @@ final class ReportsServiceProvider extends PluginServiceProvider
         return self::ID;
     }
 
+    /** Widget trang Tổng quan (contract test dùng chung danh sách). */
+    public const array WIDGETS = [
+        RevenueWidget::class, OrdersCountWidget::class, AverageOrderWidget::class, OrdersToProcessWidget::class,
+        SalesTrendWidget::class, PaymentMethodsWidget::class, TopProductsWidget::class, WeekdayHeatmapWidget::class,
+    ];
+
+    public function register(): void
+    {
+        $this->app->scoped(PeriodSales::class);
+    }
+
     public function boot(): void
     {
         $this->translations($this->pluginPath('Resources/lang'), 'vani-reports');
         $this->permissions([self::PERMISSION => 'vani-reports::texts.reports_service_provider.view_sales_reports_revenue_widgets'], [PermissionRegistry::PRESET_MARKETING, PermissionRegistry::PRESET_ANALYST]);
 
-        foreach ([RevenueTodayWidget::class, OrdersToProcessWidget::class, Revenue30DaysWidget::class, Sales14DaysWidget::class, TopProductsWidget::class] as $widget) {
+        foreach (self::WIDGETS as $widget) {
             $this->contribute(DashboardWidget::TAG, $widget);
         }
 

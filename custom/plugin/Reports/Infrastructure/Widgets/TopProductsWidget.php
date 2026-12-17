@@ -24,7 +24,7 @@ final class TopProductsWidget implements DashboardWidget
 
     public function label(): string
     {
-        return __('vani-reports::texts.top_products_widget.top_products_revenue_30_days');
+        return __('vani-reports::texts.top_products_widget.top_products');
     }
 
     public function permission(): string
@@ -34,7 +34,7 @@ final class TopProductsWidget implements DashboardWidget
 
     public function width(): int
     {
-        return 1;
+        return 2;
     }
 
     public function order(): int
@@ -42,9 +42,8 @@ final class TopProductsWidget implements DashboardWidget
         return 50;
     }
 
-    public function render(): Table
+    public function render(ReportPeriod $period): Table
     {
-        $period = ReportPeriod::fromPreset('30d');
         $products = $this->statistics->breakdown(SalesDimension::Product, $period->from, $period->to, 5);
 
         return new Table(

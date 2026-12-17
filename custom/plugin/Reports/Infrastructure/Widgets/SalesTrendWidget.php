@@ -8,21 +8,24 @@ use Modules\Extension\Contracts\DashboardWidget;
 use Modules\Extension\Contracts\Data\ReportPeriod;
 use Modules\Extension\Contracts\Data\Series;
 use Modules\Ordering\Contracts\Data\SalesBucket;
-use Modules\Ordering\Contracts\OrderStatistics;
+use Plugin\Reports\Infrastructure\PeriodSales;
 use Plugin\Reports\ReportsServiceProvider;
 
-final class Sales14DaysWidget implements DashboardWidget
+/**
+ * Biểu đồ doanh thu theo ngày của kỳ đang xem, chồng đường kỳ trước để so sánh. Kỳ một ngày vẽ cột.
+ */
+final class SalesTrendWidget implements DashboardWidget
 {
-    public function __construct(private readonly OrderStatistics $statistics) {}
+    public function __construct(private readonly PeriodSales $sales) {}
 
     public function key(): string
     {
-        return 'reports_sales_14d';
+        return 'reports_sales_trend';
     }
 
     public function label(): string
     {
-        return __('vani-reports::texts.sales14_days_widget.revenue_14_days');
+        return __('vani-reports::texts.dashboard.revenue_by_day');
     }
 
     public function permission(): string
@@ -37,20 +40,21 @@ final class Sales14DaysWidget implements DashboardWidget
 
     public function order(): int
     {
-        return 40;
+        return 30;
     }
 
-    public function render(): Series
+    public function render(ReportPeriod $period): Series
     {
-        $today = ReportPeriod::fromPreset('today');
-        $days = $this->statistics->daily($today->from->modify('-13 days'), $today->to, $today->timezone);
+        $revenue = fn (SalesBucket $day): int => $day->revenue;
+        $days = $this->sales->daily($period);
 
         return new Series(
             array_map(fn (SalesBucket $day): string => $day->label, $days),
-            array_map(fn (SalesBucket $day): int => $day->revenue, $days),
-            // Số rút gọn (Core 0.3.73): nhãn cột gọn hơn — "2,4 Tr ₫".
+            $this->sales->trend($period, $revenue),
             'money_compact',
             $this->label(),
+            count($days) > 1 ? 'area' : 'bar',
+            [$this->sales->previousOverlay($period, $revenue)],
         );
     }
 }

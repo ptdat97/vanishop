@@ -73,6 +73,13 @@ return [
         'not_saved_yet_check_fields' => 'Not saved yet: check the fields with errors.',
         'unsaved_changes_lost' => 'Unsaved changes will be lost.',
     ],
+    'insights' => [
+        'chart_loading' => 'Loading chart…',
+        'new_this_period' => 'New this period',
+        'no_data' => 'No data for this period.',
+        'previous_value' => 'Previous period: :value',
+        'vs_previous' => 'vs. previous period',
+    ],
     'layout' => [
         'back' => 'Back to list',
         'close_navigation' => 'Close navigation',
@@ -179,6 +186,12 @@ return [
         'rows' => 'Rows',
         'rows_per_page' => 'Rows per page',
         'showing_from_total_results' => 'Showing :from–:to of :total results',
+    ],
+    'period_picker' => [
+        'apply' => 'View',
+        'from' => 'From',
+        'period' => 'Period',
+        'to' => 'To',
     ],
     'select' => [
         'choose' => '— Choose —',

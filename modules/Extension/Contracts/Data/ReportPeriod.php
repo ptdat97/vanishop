@@ -65,6 +65,14 @@ final readonly class ReportPeriod
         return new self($from, $to->modify('+1 day'), 'custom', $timezone);
     }
 
+    /** Kỳ trước để so sánh: cùng số ngày, liền trước `from` (preset `custom`). */
+    public function previous(): self
+    {
+        $days = $this->days();
+
+        return new self($this->from->modify("-{$days} days"), $this->from, 'custom', $this->timezone);
+    }
+
     /** Ngày cuối (bao gồm), Y-m-d. */
     public function lastDay(): string
     {

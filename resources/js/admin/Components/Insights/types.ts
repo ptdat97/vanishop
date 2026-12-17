@@ -1,31 +1,9 @@
 import { formatMoney } from '@admin/money';
 import type { MoneyRules, SharedProps } from '@admin/types';
 import { usePage } from '@inertiajs/vue3';
+import type { ValueFormat } from './data';
 
-/** Dữ liệu có kiểu do DashboardWidget/ReportProvider trả về (Modules\Extension\Contracts\Data). */
-export type ValueFormat = 'number' | 'money' | 'percent' | 'compact' | 'money_compact' | 'text';
-
-export type MetricData = {
-    kind: 'metric';
-    label: string;
-    value: number;
-    format: ValueFormat;
-    hint: string | null;
-};
-export type SeriesData = {
-    kind: 'series';
-    label: string;
-    labels: string[];
-    values: number[];
-    format: ValueFormat;
-};
-export type TableData = {
-    kind: 'table';
-    label: string;
-    columns: Array<{ key: string; label: string; format: ValueFormat }>;
-    rows: Array<Record<string, string | number | boolean | null>>;
-};
-export type InsightData = MetricData | SeriesData | TableData;
+export * from './data';
 
 /** Định dạng giá trị của báo cáo theo cấu hình cửa hàng (dấu phân cách và ký hiệu tiền từ `app.money`). */
 export function formatValue(value: string | number | boolean | null | undefined, format: ValueFormat, rules: MoneyRules): string {

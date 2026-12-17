@@ -2,11 +2,14 @@
 
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Extension\Contracts\DashboardWidget;
+use Modules\Extension\Contracts\Data\Breakdown;
 use Modules\Extension\Contracts\Data\Column;
+use Modules\Extension\Contracts\Data\Heatmap;
 use Modules\Extension\Contracts\Data\Metric;
 use Modules\Extension\Contracts\Data\ReportPeriod;
 use Modules\Extension\Contracts\Data\ReportResult;
 use Modules\Extension\Contracts\Data\Series;
+use Modules\Extension\Contracts\Data\SeriesOverlay;
 use Modules\Extension\Contracts\Data\Table;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\ReportProvider;
@@ -43,9 +46,9 @@ function testWidget(string $key, Closure $render, ?string $permission = null, in
             return $this->o;
         }
 
-        public function render(): Metric|Series|Table
+        public function render(ReportPeriod $period): Metric|Series|Table|Breakdown|Heatmap
         {
-            return ($this->r)();
+            return ($this->r)($period);
         }
     };
 }
@@ -102,7 +105,7 @@ it('Tổng quan: widget theo thứ tự + quyền, widget lỗi bị bỏ, slot 
             ->component('Dashboard')
             ->has('widgets', 2)
             ->where('widgets.0.key', 'metric')
-            ->where('widgets.0.data', ['kind' => 'metric', 'label' => 'Đơn', 'value' => 7, 'format' => 'number', 'hint' => 'hint'])
+            ->where('widgets.0.data', ['kind' => 'metric', 'label' => 'Đơn', 'value' => 7, 'format' => 'number', 'hint' => 'hint', 'previous' => null, 'trend' => []])
             ->where('widgets.1.key', 'series')
             ->where('widgets.1.width', 3)
             ->where('widgets.1.data.values', [100, 250]));
@@ -173,5 +176,39 @@ it('ReportPeriod: preset theo giờ Việt Nam, khoảng không hợp lệ bị 
         ->and(fn () => ReportPeriod::fromPreset('year'))->toThrow(InvalidArgumentException::class)
         ->and(fn () => ReportPeriod::fromPreset('custom', '2026-13-01', '2026-12-01'))->toThrow(InvalidArgumentException::class)
         ->and(fn () => new Metric('x', 1, 'bogus'))->toThrow(InvalidArgumentException::class)
-        ->and(fn () => new Series(['a'], [1, 2]))->toThrow(InvalidArgumentException::class);
+        ->and(fn () => new Series(['a'], [1, 2]))->toThrow(InvalidArgumentException::class)
+        ->and(ReportPeriod::fromPreset('7d', now: $now)->previous()->toArray())->toBe(['preset' => 'custom', 'start' => '2026-09-19', 'end' => '2026-09-25'])
+        ->and(ReportPeriod::fromPreset('today', now: $now)->previous()->toArray())->toBe(['preset' => 'custom', 'start' => '2026-10-01', 'end' => '2026-10-01']);
+});
+
+it('dữ liệu biểu đồ: chuỗi phụ, kiểu vẽ, tỷ trọng, lưới nhiệt — kiểm tra kích thước và giá trị', function () {
+    expect((new Series(['a', 'b'], [1, 2], 'money', 'DT', 'area', [new SeriesOverlay('Kỳ trước', [3, 4])]))->toArray())
+        ->toBe(['kind' => 'series', 'label' => 'DT', 'labels' => ['a', 'b'], 'values' => [1, 2], 'format' => 'money', 'style' => 'area', 'overlays' => [['label' => 'Kỳ trước', 'values' => [3, 4]]]])
+        ->and((new Breakdown(['COD', 'CK'], [70, 30], 'money', 'TT'))->toArray())
+        ->toBe(['kind' => 'breakdown', 'label' => 'TT', 'labels' => ['COD', 'CK'], 'values' => [70, 30], 'format' => 'money'])
+        ->and((new Heatmap(['01/10', '08/10'], ['T2'], [[5, null]]))->toArray()['values'])->toBe([[5, null]])
+        ->and((new Metric('DT', 10, 'money', previous: 8, trend: [4, 6]))->toArray())->toMatchArray(['previous' => 8, 'trend' => [4, 6]])
+        ->and(fn () => new Series(['a'], [1], style: 'pie'))->toThrow(InvalidArgumentException::class)
+        ->and(fn () => new Series(['a', 'b'], [1, 2], overlays: [new SeriesOverlay('x', [1])]))->toThrow(InvalidArgumentException::class)
+        ->and(fn () => new Breakdown(['a'], [-1]))->toThrow(InvalidArgumentException::class)
+        ->and(fn () => new Heatmap(['a', 'b'], ['T2'], [[1]]))->toThrow(InvalidArgumentException::class)
+        ->and(fn () => new Heatmap(['a'], ['T2', 'T3'], [[1]]))->toThrow(InvalidArgumentException::class);
+});
+
+it('Tổng quan: widget nhận khoảng thời gian đã chọn (mặc định 7 ngày; khoảng sai → mặc định)', function () {
+    $seen = [];
+    registerInsight(DashboardWidget::TAG, 'test.w.period', testWidget('period', function (ReportPeriod $period) use (&$seen) {
+        $seen[] = $period->toArray();
+
+        return new Metric('Đơn', $period->days());
+    }));
+    $staff = StaffUser::factory()->withPermissions(['admin.access'])->create();
+    $this->actingAs($staff, 'staff');
+
+    $this->get('/admin')->assertInertia(fn (Assert $page) => $page->where('period.preset', '7d')->where('widgets.0.data.value', 7)->has('presets.custom'));
+    $this->get('/admin?preset=custom&start=2026-09-01&end=2026-09-10')->assertInertia(fn (Assert $page) => $page->where('period', ['preset' => 'custom', 'start' => '2026-09-01', 'end' => '2026-09-10'])->where('widgets.0.data.value', 10));
+    $this->get('/admin?preset=custom&start=2026-09-10&end=2026-09-01')->assertOk()->assertInertia(fn (Assert $page) => $page->where('period.preset', '7d'));
+    $this->get('/admin?preset[]=x')->assertOk()->assertInertia(fn (Assert $page) => $page->where('period.preset', '7d'));
+
+    expect($seen)->toHaveCount(4);
 });

@@ -615,7 +615,10 @@ interface Modules\Extension\Contracts\DashboardWidget
   permission(): ?string
   width(): int
   order(): int
-  render(): Modules\Extension\Contracts\Data\Metric|Modules\Extension\Contracts\Data\Series|Modules\Extension\Contracts\Data\Table
+  render(Modules\Extension\Contracts\Data\ReportPeriod $period): Modules\Extension\Contracts\Data\Metric|Modules\Extension\Contracts\Data\Series|Modules\Extension\Contracts\Data\Table|Modules\Extension\Contracts\Data\Breakdown|Modules\Extension\Contracts\Data\Heatmap
+class Modules\Extension\Contracts\Data\Breakdown
+  __construct(array $labels, array $values, string $format = 'number', string $label = '')
+  toArray(): array
 class Modules\Extension\Contracts\Data\Column
   __construct(string $key, string $label, string $format = 'text')
   toArray(): array
@@ -672,8 +675,12 @@ class Modules\Extension\Contracts\Data\HealthStatus
   static ok(string $message = ''): self
   static warning(string $message): self
   static error(string $message): self
+class Modules\Extension\Contracts\Data\Heatmap
+  __construct(array $columns, array $rows, array $values, string $format = 'number', string $label = '')
+  toArray(): array
 class Modules\Extension\Contracts\Data\Metric
-  __construct(string $label, int|float $value, string $format = 'number', ?string $hint = NULL)
+  __construct(string $label, int|float $value, string $format = 'number', ?string $hint = NULL, int|float|null $previous = NULL, array $trend = array (
+))
   toArray(): array
 class Modules\Extension\Contracts\Data\PluginInfo
   __construct(string $id, string $name, string $version, string $kind, bool $enabled, ?string $author = NULL)
@@ -688,15 +695,25 @@ class Modules\Extension\Contracts\Data\ReportPeriod
 )
   __construct(DateTimeImmutable $from, DateTimeImmutable $to, string $preset = 'custom', ?string $timezone = NULL)
   static fromPreset(string $preset, ?string $start = NULL, ?string $end = NULL, ?DateTimeImmutable $now = NULL, ?string $timezone = NULL): self
+  previous(): self
   lastDay(): string
   days(): int
   toArray(): array
 class Modules\Extension\Contracts\Data\ReportResult
   __construct(Modules\Extension\Contracts\Data\Table $table, array $summary = array (
-), ?Modules\Extension\Contracts\Data\Series $chart = NULL)
+), Modules\Extension\Contracts\Data\Series|Modules\Extension\Contracts\Data\Breakdown|Modules\Extension\Contracts\Data\Heatmap|null $chart = NULL)
   toArray(): array
 class Modules\Extension\Contracts\Data\Series
-  __construct(array $labels, array $values, string $format = 'number', string $label = '')
+  const STYLES = array (
+  0 => 'bar',
+  1 => 'line',
+  2 => 'area',
+)
+  __construct(array $labels, array $values, string $format = 'number', string $label = '', string $style = 'bar', array $overlays = array (
+))
+  toArray(): array
+class Modules\Extension\Contracts\Data\SeriesOverlay
+  __construct(string $label, array $values)
   toArray(): array
 class Modules\Extension\Contracts\Data\Table
   __construct(array $columns, array $rows, string $label = '')

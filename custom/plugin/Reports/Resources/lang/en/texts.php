@@ -15,6 +15,19 @@ return [
         'shipments' => 'Shipments',
         'amount' => 'COD amount',
     ],
+    'dashboard' => [
+        'average_order' => 'Average order value',
+        'cancelled_count' => ':count cancelled',
+        'customers_count' => ':count customers',
+        'orders' => 'Orders',
+        'orders_count' => ':count orders',
+        'other' => 'Other',
+        'previous_period' => 'Previous period',
+        'revenue' => 'Revenue',
+        'revenue_by_day' => 'Revenue by day',
+        'revenue_by_weekday' => 'Revenue by day of week',
+        'weekdays' => [1 => 'Mon', 2 => 'Tue', 3 => 'Wed', 4 => 'Thu', 5 => 'Fri', 6 => 'Sat', 7 => 'Sun'],
+    ],
     'order_cancellations' => [
         'title' => 'Order cancellations by reason',
         'description' => 'Counts cancellations by reason and cancellation time. Events without a code appear as unclassified.',
@@ -170,17 +183,6 @@ return [
         'sold' => 'Sold',
         'sold_sold_total' => 'Sold :sold_total',
     ],
-    'revenue30_days_widget' => [
-        'revenue_30_days' => 'Revenue (30 days)',
-        's_orders_avg_s_order' => '%s orders · avg %s/order',
-    ],
-    'revenue_today_widget' => [
-        'orders_count_orders' => ':orders_count orders',
-        'revenue_today' => 'Revenue today',
-    ],
-    'sales14_days_widget' => [
-        'revenue_14_days' => 'Revenue (14 days)',
-    ],
     'slow_movers_report' => [
         'cover_days' => 'Days of cover',
         'description' => 'Active SKUs with stock that would take more than :days days to sell at the current period\'s rate (or did not sell at all in the period). Products without stock tracking are skipped.',
@@ -196,6 +198,6 @@ return [
     ],
     'top_products_widget' => [
         'products' => 'Products',
-        'top_products_revenue_30_days' => 'Top products by revenue (30 days)',
+        'top_products' => 'Top products by revenue',
     ],
 ];

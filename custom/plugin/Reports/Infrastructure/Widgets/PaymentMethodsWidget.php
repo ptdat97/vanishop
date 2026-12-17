@@ -5,23 +5,28 @@ declare(strict_types=1);
 namespace Plugin\Reports\Infrastructure\Widgets;
 
 use Modules\Extension\Contracts\DashboardWidget;
-use Modules\Extension\Contracts\Data\Metric;
+use Modules\Extension\Contracts\Data\Breakdown;
 use Modules\Extension\Contracts\Data\ReportPeriod;
+use Modules\Ordering\Contracts\Data\SalesDimension;
 use Modules\Ordering\Contracts\OrderStatistics;
+use Plugin\Reports\Infrastructure\SalesBreakdown;
 use Plugin\Reports\ReportsServiceProvider;
 
-final class RevenueTodayWidget implements DashboardWidget
+/**
+ * Tỷ trọng doanh thu theo phương thức thanh toán (COD, chuyển khoản…) của kỳ đang xem.
+ */
+final class PaymentMethodsWidget implements DashboardWidget
 {
     public function __construct(private readonly OrderStatistics $statistics) {}
 
     public function key(): string
     {
-        return 'reports_revenue_today';
+        return 'reports_payment_methods';
     }
 
     public function label(): string
     {
-        return __('vani-reports::texts.revenue_today_widget.revenue_today');
+        return __('vani-reports::texts.payment_method_sales_report.revenue_payment');
     }
 
     public function permission(): string
@@ -36,14 +41,11 @@ final class RevenueTodayWidget implements DashboardWidget
 
     public function order(): int
     {
-        return 10;
+        return 40;
     }
 
-    public function render(): Metric
+    public function render(ReportPeriod $period): Breakdown
     {
-        $period = ReportPeriod::fromPreset('today');
-        $totals = $this->statistics->totals($period->from, $period->to);
-
-        return new Metric($this->label(), $totals->revenue, 'money', __('vani-reports::texts.revenue_today_widget.orders_count_orders', ['orders_count' => $totals->ordersCount]));
+        return SalesBreakdown::chart($this->statistics->breakdown(SalesDimension::PaymentMethod, $period->from, $period->to), $this->label());
     }
 }

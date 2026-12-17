@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
+use Modules\Extension\Contracts\Data\ReportPeriod;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Shared\Contracts\AlertChannel;
 use Modules\Shared\Contracts\AlertNotification;
@@ -189,7 +190,7 @@ it('ô "Cảnh báo vận hành" liệt kê cảnh báo đang mở, mức nặng
     deadOrderMessage();
     app(AlertManager::class)->run();
 
-    $table = app(OpenAlertsWidget::class)->render()->toArray();
+    $table = app(OpenAlertsWidget::class)->render(ReportPeriod::fromPreset('today'))->toArray();
     expect($table['rows'])->toHaveCount(1)
         ->and($table['rows'][0])->toMatchArray(['level' => 'Khẩn', 'title' => 'Message order.* vào dead']);
 });

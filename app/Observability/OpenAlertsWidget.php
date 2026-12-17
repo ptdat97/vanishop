@@ -7,6 +7,7 @@ namespace App\Observability;
 use Illuminate\Support\Facades\DB;
 use Modules\Extension\Contracts\DashboardWidget;
 use Modules\Extension\Contracts\Data\Column;
+use Modules\Extension\Contracts\Data\ReportPeriod;
 use Modules\Extension\Contracts\Data\Table;
 use Modules\Shared\Support\StoreClock;
 
@@ -42,7 +43,8 @@ final class OpenAlertsWidget implements DashboardWidget
         return 0;
     }
 
-    public function render(): Table
+    /** Cảnh báo đang mở — không theo kỳ đang xem. */
+    public function render(ReportPeriod $period): Table
     {
         $rows = DB::table('alert_states')->where('status', 'firing')->get()
             ->sortBy(fn (object $row): int => array_search($row->severity, array_keys(self::LEVELS), true) ?: 0)

@@ -18,6 +18,7 @@
         "@vitejs/plugin-vue": "^6.0.9",
         "@vueuse/core": "^14.4.0",
         "concurrently": "^10.0.3",
+        "echarts": "^6.1.0",
         "laravel-vite-plugin": "^3.1",
         "lucide": "^1.70.0",
         "motion": "^14.10.1",
@@ -29,6 +30,7 @@
         "typescript": "^5.9.3",
         "vite": "^8.0.0",
         "vue": "^3.5.43",
+        "vue-echarts": "^8.4.0",
         "vue-tsc": "^3.3.11",
         "vuedraggable": "^4.1.0"
     },

@@ -6,6 +6,8 @@ import vue from '@vitejs/plugin-vue';
 import { fileURLToPath, URL } from 'node:url';
 
 export default defineConfig({
+    // Ngân sách JS đo theo gzip ở tests/Architecture/AdminBundleBudgetTest (ADR-058); chunk ECharts nạp lười ~640 KB chưa nén.
+    build: { chunkSizeWarningLimit: 700 },
     plugins: [
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/admin.ts', 'custom/theme/vani-base/css/app.css', 'custom/theme/vani-base/js/app.js'],

@@ -94,10 +94,7 @@ return [
         'reports_provided_plugins_figures_use' => 'Reports provided by plugins; figures use Vietnam time and exclude cancelled orders.',
     ],
     'reports_show' => [
-        'view' => 'View',
-        'date' => 'To date',
         'export_csv' => 'Export CSV',
-        'from_date' => 'From date',
         'report_cannot_run_right_now' => 'The report cannot run right now (logged). Try again later or check the plugin providing the report.',
     ],
     'settings_form' => [

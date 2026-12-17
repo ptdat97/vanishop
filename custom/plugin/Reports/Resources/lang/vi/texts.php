@@ -15,6 +15,19 @@ return [
         'shipments' => 'Số kiện',
         'amount' => 'Tiền COD',
     ],
+    'dashboard' => [
+        'average_order' => 'Giá trị TB/đơn',
+        'cancelled_count' => 'Đã huỷ :count',
+        'customers_count' => ':count khách',
+        'orders' => 'Số đơn',
+        'orders_count' => ':count đơn',
+        'other' => 'Khác',
+        'previous_period' => 'Kỳ trước',
+        'revenue' => 'Doanh thu',
+        'revenue_by_day' => 'Doanh thu theo ngày',
+        'revenue_by_weekday' => 'Doanh thu theo thứ trong tuần',
+        'weekdays' => [1 => 'Thứ 2', 2 => 'Thứ 3', 3 => 'Thứ 4', 4 => 'Thứ 5', 5 => 'Thứ 6', 6 => 'Thứ 7', 7 => 'Chủ nhật'],
+    ],
     'order_cancellations' => [
         'title' => 'Huỷ đơn theo lý do',
         'description' => 'Đếm lượt huỷ đơn theo lý do và thời điểm huỷ. Các lượt chưa có mã nằm trong nhóm chưa phân loại.',
@@ -170,17 +183,6 @@ return [
         'sold' => 'Đã bán',
         'sold_sold_total' => 'Đã bán :sold_total',
     ],
-    'revenue30_days_widget' => [
-        'revenue_30_days' => 'Doanh thu 30 ngày',
-        's_orders_avg_s_order' => '%s đơn · TB %s/đơn',
-    ],
-    'revenue_today_widget' => [
-        'orders_count_orders' => ':orders_count đơn',
-        'revenue_today' => 'Doanh thu hôm nay',
-    ],
-    'sales14_days_widget' => [
-        'revenue_14_days' => 'Doanh thu 14 ngày',
-    ],
     'slow_movers_report' => [
         'cover_days' => 'Đủ bán (ngày)',
         'description' => 'SKU đang bán còn tồn mà với tốc độ bán của kỳ đang xem phải hơn :days ngày mới bán hết (hoặc không bán được gì trong kỳ). Bỏ qua sản phẩm không theo dõi tồn.',
@@ -196,6 +198,6 @@ return [
     ],
     'top_products_widget' => [
         'products' => 'Sản phẩm',
-        'top_products_revenue_30_days' => 'Sản phẩm doanh thu cao (30 ngày)',
+        'top_products' => 'Sản phẩm doanh thu cao',
     ],
 ];

@@ -6,6 +6,7 @@ namespace Modules\Extension\Application\Admin;
 
 use Illuminate\Support\Facades\Gate;
 use Modules\Extension\Contracts\DashboardWidget;
+use Modules\Extension\Contracts\Data\ReportPeriod;
 use Modules\Extension\Contracts\Extensions;
 
 /**
@@ -18,7 +19,7 @@ final class DashboardWidgets
     /**
      * @return list<array{key: string, label: string, width: int, plugin: string|null, data: array<string, mixed>}>
      */
-    public function visible(): array
+    public function visible(ReportPeriod $period): array
     {
         $widgets = array_filter(
             $this->extensions->implementations(DashboardWidget::TAG, DashboardWidget::class, fn (DashboardWidget $widget): string => $widget->key()),
@@ -28,7 +29,7 @@ final class DashboardWidgets
 
         $result = [];
         foreach ($widgets as $widget) {
-            $data = $this->extensions->call($widget, fn () => $widget->render()->toArray(), null, 'dashboard_widget');
+            $data = $this->extensions->call($widget, fn () => $widget->render($period)->toArray(), null, 'dashboard_widget');
             if ($data === null) {
                 continue;
             }

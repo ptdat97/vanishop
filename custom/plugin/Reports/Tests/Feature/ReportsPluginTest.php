@@ -97,13 +97,24 @@ it('widget Tổng quan + báo cáo của plugin; nhân viên thiếu quyền ch�
 
     $this->actingAs($manager, 'staff')->get('/admin')->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->where('widgets', fn (mixed $widgets) => collect($widgets)->pluck('key')->all() === ['reports_revenue_today', 'reports_orders_to_process', 'reports_revenue_30d', 'reports_sales_14d', 'reports_top_products'])
-            ->where('widgets.0.data.value', 500_000)
-            ->where('widgets.0.data.hint', '2 đơn')
+            ->where('widgets', fn (mixed $widgets) => collect($widgets)->pluck('key')->all() === [
+                'reports_revenue', 'reports_orders', 'reports_average_order', 'reports_orders_to_process',
+                'reports_sales_trend', 'reports_payment_methods', 'reports_top_products', 'reports_weekday_heatmap',
+            ])
+            // Mặc định 7 ngày (26/09–02/10), kỳ trước 19/09–25/09 không có đơn.
+            ->where('widgets.0.data', fn (mixed $data) => $data['value'] === 600_000 && $data['previous'] === 0 && $data['hint'] === '3 đơn'
+                && $data['trend'] === [0, 0, 0, 0, 0, 100_000, 500_000])
             ->where('widgets.0.plugin', 'vani.reports')
             ->where('widgets.1.data.value', 3)
-            ->where('widgets.3.data.labels', fn (mixed $labels) => count($labels) === 14 && $labels[13] === '02/10')
-            ->where('widgets.4.data.rows.0', ['product' => 'Quần jean', 'quantity' => 2, 'revenue' => 450_000])
+            ->where('widgets.2.data.value', 200_000)
+            ->where('widgets.3.data.value', 3)
+            ->where('widgets.4.data', fn (mixed $data) => $data['style'] === 'area' && count($data['labels']) === 7 && $data['labels'][6] === '02/10'
+                && $data['overlays'][0]['values'] === [0, 0, 0, 0, 0, 0, 0])
+            ->where('widgets.5.data', fn (mixed $data) => $data['kind'] === 'breakdown' && $data['values'] === [300_000, 300_000])
+            ->where('widgets.6.data.rows.0', ['product' => 'Quần jean', 'quantity' => 2, 'revenue' => 450_000])
+            // 26/09/2026 là thứ 7: hai tuần (21/09, 28/09); thứ 5 01/10 = 100k, thứ 6 02/10 = 500k, thứ 2 21/09 ngoài kỳ.
+            ->where('widgets.7.data', fn (mixed $data) => $data['columns'] === ['21/09', '28/09'] && $data['rows'][0] === 'Thứ 2'
+                && $data['values'][0] === [null, 0] && $data['values'][3] === [null, 100_000] && $data['values'][4] === [null, 500_000] && $data['values'][5] === [0, null])
             ->where('navigation', fn (mixed $items) => collect($items)->pluck('key')->contains('reports')));
 
     $this->actingAs($manager, 'staff')->get('/admin/reports')
@@ -123,6 +134,10 @@ it('widget Tổng quan + báo cáo của plugin; nhân viên thiếu quyền ch�
             ->where('result.summary.1.hint', 'Đã huỷ 1')
             ->has('result.table.rows', 7)
             ->where('result.table.rows.6', ['date' => '2026-10-02', 'orders' => 2, 'revenue' => 500_000, 'average' => 250_000]));
+
+    $this->actingAs($manager, 'staff')->get('/admin?preset=today')
+        ->assertInertia(fn (Assert $page) => $page->where('widgets.0.data.value', 500_000)->where('widgets.0.data.previous', 100_000)
+            ->where('widgets.4.data.style', 'bar'));
 
     $this->actingAs($manager, 'staff')->get('/admin/reports/sales-by-channel?preset=7d')
         ->assertInertia(fn (Assert $page) => $page

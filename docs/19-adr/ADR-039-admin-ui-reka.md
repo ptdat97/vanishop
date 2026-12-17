@@ -32,6 +32,10 @@ Mọi trang Admin của module và plugin đã dùng bộ component. `tests/Arch
 - Như `reka-ui`: **chỉ `Sortable.vue` được import `vuedraggable`/`sortablejs`**; trang module/plugin không tự viết `draggable=`, `@dragstart` hay nút Lên/Xuống. Kiểm tra: `tests/Architecture/AdminUiTest.php`.
 - Đã chuyển: page builder trang chủ, menu (cây), bộ lọc danh sách, video sản phẩm, `MediaField` nhiều ảnh, sản phẩm trong bài viết (`vani.cms`), ảnh lookbook (`vani.lookbook`), khối bảng size (`vani.size-chart`).
 
+### Bổ sung 2026-12-17 — Biểu đồ và ngân sách JS ([ADR-058](ADR-058-admin-charts-bundle-budget.md))
+- Dependency được duyệt: `echarts` + `vue-echarts`. Chỉ `@admin/Components/Charts` import; `AdminChart` nạp lười, trang dùng `InsightView` (dữ liệu `Metric`/`Series`/`Breakdown`/`Heatmap`/`Table`). Bộ chọn kỳ dùng chung: `Insights/PeriodPicker`.
+- Ngân sách gzip: JS mọi trang Admin ≤ 200 KB, mỗi chunk nạp theo trang ≤ 350 KB (`tests/Architecture/AdminBundleBudgetTest.php`).
+
 ### Component và style dùng chung
 
 | Thành phần | Cách dùng |

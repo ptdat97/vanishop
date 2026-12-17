@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
+use InvalidArgumentException;
 use Modules\Extension\Application\Admin\DashboardWidgets;
+use Modules\Extension\Contracts\Data\ReportPeriod;
 use Modules\Extension\Facades\Hook;
 
 /**
@@ -15,14 +18,32 @@ use Modules\Extension\Facades\Hook;
  */
 final class DashboardController
 {
-    public function __invoke(DashboardWidgets $widgets): Response
+    /** Khoảng thời gian mặc định của các widget (đủ điểm để thấy xu hướng). */
+    public const string DEFAULT_PRESET = '7d';
+
+    public function __invoke(Request $request, DashboardWidgets $widgets): Response
     {
         Gate::authorize('admin.access');
+        $period = $this->period($request);
 
         return Inertia::render('Dashboard', [
-            'widgets' => $widgets->visible(),
+            'widgets' => $widgets->visible($period),
             'tasks' => $this->tasks(),
+            'period' => $period->toArray(),
+            'presets' => array_map(fn (string $label): string => __($label), ReportPeriod::PRESETS),
         ]);
+    }
+
+    /** Khoảng sai (ngày không hợp lệ, kết thúc trước bắt đầu) → về mặc định thay vì báo lỗi trên trang chủ Admin. */
+    private function period(Request $request): ReportPeriod
+    {
+        try {
+            $text = fn (string $key): ?string => is_string($request->query($key)) ? $request->query($key) : null;
+
+            return ReportPeriod::fromPreset($text('preset') ?? self::DEFAULT_PRESET, $text('start'), $text('end'));
+        } catch (InvalidArgumentException) {
+            return ReportPeriod::fromPreset(self::DEFAULT_PRESET);
+        }
     }
 
     /**

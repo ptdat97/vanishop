@@ -3,6 +3,7 @@ import AdminPanel from '@admin/Components/AdminPanel.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import { t } from '@admin/i18n';
 import InsightView from '@admin/Components/Insights/InsightView.vue';
+import PeriodPicker from '@admin/Components/Insights/PeriodPicker.vue';
 import type { InsightData } from '@admin/Components/Insights/types';
 import { Head, Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
@@ -17,6 +18,9 @@ const props = defineProps<{
     }>;
     /** "Việc cần làm" (0.3.101): hàng đợi có số đếm do module góp (slot vani.admin.dashboard.tasks). */
     tasks: Array<{ key: string; label: string; count: number; url: string; tone: 'warning' | 'danger' | 'info'; hint: string | null }>;
+    /** Kỳ của các widget (`?preset=`, mặc định 7 ngày) và nhãn preset do server dịch. */
+    period: { preset: string; start: string; end: string };
+    presets: Record<string, string>;
 }>();
 
 const pending = computed(() => props.tasks.filter((task) => task.count > 0).length);
@@ -57,6 +61,7 @@ const span: Record<number, string> = {
                 </Link>
             </div>
         </section>
+        <PeriodPicker v-if="widgets.length" :period="period" :presets="presets" class="mb-4" />
         <div v-if="widgets.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <AdminPanel v-for="widget in widgets" :key="widget.key" as="section" class="p-5" :class="span[widget.width]">
                 <h2 class="mb-3 text-sm font-medium text-slate-500">

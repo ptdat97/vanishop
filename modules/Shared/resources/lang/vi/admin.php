@@ -73,6 +73,13 @@ return [
         'not_saved_yet_check_fields' => 'Chưa lưu được: kiểm tra các ô báo lỗi.',
         'unsaved_changes_lost' => 'Các thay đổi chưa lưu sẽ mất.',
     ],
+    'insights' => [
+        'chart_loading' => 'Đang tải biểu đồ…',
+        'new_this_period' => 'Mới trong kỳ',
+        'no_data' => 'Chưa có số liệu trong kỳ này.',
+        'previous_value' => 'Kỳ trước: :value',
+        'vs_previous' => 'so với kỳ trước',
+    ],
     'layout' => [
         'back' => 'Quay lại danh sách',
         'close_navigation' => 'Đóng điều hướng',
@@ -179,6 +186,12 @@ return [
         'rows' => 'Số dòng',
         'rows_per_page' => 'Số dòng mỗi trang',
         'showing_from_total_results' => 'Đang xem :from–:to trên :total kết quả',
+    ],
+    'period_picker' => [
+        'apply' => 'Xem',
+        'from' => 'Từ ngày',
+        'period' => 'Khoảng thời gian',
+        'to' => 'Đến ngày',
     ],
     'select' => [
         'choose' => '— Chọn —',

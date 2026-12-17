@@ -13,6 +13,7 @@ use Modules\Extension\Contracts\ReportProvider;
 use Modules\Ordering\Contracts\Data\SalesBucket;
 use Modules\Ordering\Contracts\Data\SalesDimension;
 use Modules\Ordering\Contracts\OrderStatistics;
+use Plugin\Reports\Infrastructure\SalesBreakdown;
 use Plugin\Reports\ReportsServiceProvider;
 
 /**
@@ -61,6 +62,7 @@ abstract class BreakdownReport implements ReportProvider
                 'revenue' => $bucket->revenue, 'share' => $revenue === 0 ? 0 : round($bucket->revenue * 100 / $revenue, 1),
             ], $buckets)),
             [new Metric(__('vani-reports::texts.common.revenue'), $revenue, 'money'), new Metric($this->groupLabel(), count($buckets), 'number', count($buckets) >= static::LIMIT ? __('vani-reports::texts.breakdown_report.showing_first').static::LIMIT.__('vani-reports::texts.breakdown_report.groups') : null)],
+            SalesBreakdown::chart($buckets, $this->label()),
         );
     }
 }

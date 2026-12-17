@@ -18,7 +18,7 @@ final readonly class ReportResult
     public function __construct(
         public Table $table,
         public array $summary = [],
-        public ?Series $chart = null,
+        public Series|Breakdown|Heatmap|null $chart = null,
     ) {}
 
     /**
