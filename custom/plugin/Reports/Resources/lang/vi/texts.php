@@ -3,6 +3,10 @@
 // Chuỗi hiển thị từ server (ADR-049): nhãn định nghĩa, thông báo, lỗi — đọc bằng __('<namespace>::texts.<mục>.<khoá>').
 
 return [
+    'common' => [
+        'quantity_short' => 'SL',
+        'revenue' => 'Doanh thu',
+    ],
     'cod_aging' => [
         'title' => 'COD đã giao chờ đối soát',
         'description' => 'Số kiện và tiền COD chưa khớp bảng kê hiện tại, theo hãng và số ngày kể từ khi giao.',

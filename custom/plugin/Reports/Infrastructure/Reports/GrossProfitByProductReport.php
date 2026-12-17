@@ -59,7 +59,7 @@ final class GrossProfitByProductReport implements ReportProvider
         return new ReportResult(
             new Table(
                 [
-                    new Column('sku', 'SKU'), new Column('product', __('vani-reports::texts.gross_profit_by_product_report.products')), new Column('quantity', __('vani-reports::texts.gross_profit_by_product_report.quantity'), 'number'), new Column('revenue', 'Doanh thu', 'money'),
+                    new Column('sku', 'SKU'), new Column('product', __('vani-reports::texts.gross_profit_by_product_report.products')), new Column('quantity', __('vani-reports::texts.gross_profit_by_product_report.quantity'), 'number'), new Column('revenue', __('vani-reports::texts.common.revenue'), 'money'),
                     new Column('cost', __('vani-reports::texts.gross_profit_by_product_report.cost_price'), 'money'), new Column('profit', __('vani-reports::texts.gross_profit_by_product_report.gross_profit'), 'money'), new Column('margin', __('vani-reports::texts.gross_profit_by_product_report.margin'), 'percent'), new Column('note', __('vani-reports::texts.gross_profit_by_product_report.note')),
                 ],
                 array_map(fn (array $row): array => [

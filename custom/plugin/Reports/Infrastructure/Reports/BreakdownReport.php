@@ -53,14 +53,14 @@ abstract class BreakdownReport implements ReportProvider
         if ($this->withQuantity()) {
             $columns[] = new Column('quantity', __('vani-reports::texts.breakdown_report.quantity'), 'number');
         }
-        array_push($columns, new Column('revenue', 'Doanh thu', 'money'), new Column('share', __('vani-reports::texts.breakdown_report.share'), 'percent'));
+        array_push($columns, new Column('revenue', __('vani-reports::texts.common.revenue'), 'money'), new Column('share', __('vani-reports::texts.breakdown_report.share'), 'percent'));
 
         return new ReportResult(
             new Table($columns, array_map(fn (SalesBucket $bucket): array => [
                 'group' => $this->displayLabel($bucket), 'orders' => $bucket->ordersCount, 'quantity' => $bucket->quantity,
                 'revenue' => $bucket->revenue, 'share' => $revenue === 0 ? 0 : round($bucket->revenue * 100 / $revenue, 1),
             ], $buckets)),
-            [new Metric('Doanh thu', $revenue, 'money'), new Metric($this->groupLabel(), count($buckets), 'number', count($buckets) >= static::LIMIT ? __('vani-reports::texts.breakdown_report.showing_first').static::LIMIT.__('vani-reports::texts.breakdown_report.groups') : null)],
+            [new Metric(__('vani-reports::texts.common.revenue'), $revenue, 'money'), new Metric($this->groupLabel(), count($buckets), 'number', count($buckets) >= static::LIMIT ? __('vani-reports::texts.breakdown_report.showing_first').static::LIMIT.__('vani-reports::texts.breakdown_report.groups') : null)],
         );
     }
 }

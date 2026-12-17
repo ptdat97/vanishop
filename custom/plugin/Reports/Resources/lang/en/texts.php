@@ -3,6 +3,10 @@
 // Chuỗi hiển thị từ server (ADR-049): nhãn định nghĩa, thông báo, lỗi — đọc bằng __('<namespace>::texts.<mục>.<khoá>').
 
 return [
+    'common' => [
+        'quantity_short' => 'Qty',
+        'revenue' => 'Revenue',
+    ],
     'cod_aging' => [
         'title' => 'Delivered COD awaiting reconciliation',
         'description' => 'Current unmatched COD volume by carrier and age since delivery.',
