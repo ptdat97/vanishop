@@ -15,6 +15,5 @@ return [
     ],
     'operations' => [
         'detect_abandoned' => ['label' => 'Phát hiện giỏ bỏ quên', 'description' => 'Đánh dấu giỏ hàng không hoạt động để plugin gửi nhắc giỏ hàng.'],
-        'prune' => ['label' => 'Dọn giỏ hàng cũ', 'description' => 'Xoá giỏ hàng không hoạt động quá số ngày cấu hình.'],
     ],
 ];

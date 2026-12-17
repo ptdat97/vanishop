@@ -58,3 +58,14 @@ it('complete của request cũ không ghi đè kết quả của request mới',
     expect($row->status)->toBe('completed')
         ->and(json_decode((string) $row->response_body, true))->toBe(['by' => 'b']);
 });
+
+it('model:prune xoá key hết hạn, giữ key còn hạn', function () {
+    $store = app(IdempotencyStore::class);
+    $store->complete($store->claim('scope', 'cu', 'hash'), 201, []);
+    $this->travel(25)->hours();
+    $store->complete($store->claim('scope', 'moi', 'hash'), 201, []);
+
+    $this->artisan('model:prune')->assertSuccessful();
+
+    expect(DB::table('idempotency_keys')->pluck('key')->all())->toBe(['moi']);
+});

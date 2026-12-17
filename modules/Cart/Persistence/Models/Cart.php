@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Modules\Cart\Persistence\Models;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Modules\Cart\Contracts\Data\CartSettings;
 use Modules\Cart\Domain\CartStatus;
+use Modules\Shared\Contracts\Settings;
 
 /**
  * Giỏ của cửa hàng; chứa sản phẩm của mọi brand.
@@ -24,6 +28,8 @@ use Modules\Cart\Domain\CartStatus;
  */
 final class Cart extends Model
 {
+    use MassPrunable;
+
     protected $fillable = ['public_id', 'token_hash', 'customer_id', 'currency_code', 'status', 'voucher_codes', 'meta', 'lock_version', 'last_activity_at'];
 
     protected function casts(): array
@@ -45,5 +51,18 @@ final class Cart extends Model
     public function lines(): HasMany
     {
         return $this->hasMany(CartLine::class)->orderBy('id');
+    }
+
+    /**
+     * Giỏ bỏ quên (`model:prune`): đang mở hoặc đã gộp, không hoạt động quá `CartSettings::TTL_DAYS` ngày (mặc định 30).
+     * Giỏ đã đặt hàng được giữ để truy vết.
+     *
+     * @return Builder<self>
+     */
+    public function prunable(): Builder
+    {
+        $days = (int) app(Settings::class)->get('core', CartSettings::TTL_DAYS);
+
+        return self::query()->whereIn('status', [CartStatus::Active, CartStatus::Merged])->where('last_activity_at', '<', now()->subDays($days));
     }
 }

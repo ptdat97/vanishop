@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Plugin\Workflow\Persistence;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -32,6 +34,8 @@ use Illuminate\Support\Carbon;
  */
 final class WorkflowRun extends Model
 {
+    use MassPrunable;
+
     public const string PENDING = 'pending';
 
     public const string RUNNING = 'running';
@@ -69,5 +73,18 @@ final class WorkflowRun extends Model
     public function rule(): BelongsTo
     {
         return $this->belongsTo(WorkflowRule::class, 'rule_id');
+    }
+
+    /** Lượt xong / bỏ qua / hết hạn / huỷ giữ 90 ngày; lượt lỗi giữ đến khi xử lý (spec §6). */
+    public const int KEEP_DAYS = 90;
+
+    /**
+     * @return Builder<self>
+     */
+    public function prunable(): Builder
+    {
+        return self::query()
+            ->whereIn('status', [self::DONE, self::SKIPPED, self::EXPIRED, self::CANCELLED])
+            ->where('updated_at', '<', now()->subDays(self::KEEP_DAYS));
     }
 }

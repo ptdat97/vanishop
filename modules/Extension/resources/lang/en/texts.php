@@ -194,8 +194,5 @@ return [
             'seconds' => ':value s',
             'minutes' => ':minutes min :seconds s',
         ],
-        'tasks' => [
-            'prune' => ['label' => 'Prune operation task history', 'description' => 'Deletes operation task run history older than 30 days.'],
-        ],
     ],
 ];

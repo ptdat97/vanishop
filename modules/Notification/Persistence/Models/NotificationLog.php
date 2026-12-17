@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Modules\Notification\Persistence\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Modules\Shared\Contracts\Settings;
 
 /**
  * @property int $id
@@ -30,6 +33,8 @@ use Illuminate\Support\Carbon;
  */
 final class NotificationLog extends Model
 {
+    use MassPrunable;
+
     public const UPDATED_AT = null;
 
     public const string QUEUED = 'queued';
@@ -45,5 +50,18 @@ final class NotificationLog extends Model
     protected function casts(): array
     {
         return ['customer_id' => 'integer', 'meta' => 'array', 'attempts' => 'integer', 'dispatched_at' => 'datetime', 'sent_at' => 'datetime'];
+    }
+
+    /** Cài đặt số tháng giữ nhật ký gửi tin (mặc định 6, db-refactor G3). */
+    public const string RETENTION_SETTING = 'notification.retention_months';
+
+    /**
+     * @return Builder<self>
+     */
+    public function prunable(): Builder
+    {
+        $months = max(1, (int) app(Settings::class)->get('core', self::RETENTION_SETTING, 6));
+
+        return self::query()->where('created_at', '<', now()->subMonths($months));
     }
 }

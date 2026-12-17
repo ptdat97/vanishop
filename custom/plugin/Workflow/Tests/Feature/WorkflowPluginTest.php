@@ -21,7 +21,6 @@ use Modules\Ordering\Contracts\OrderActions;
 use Modules\Ordering\Events\OrderDelivered;
 use Modules\Promotion\Contracts\Vouchers;
 use Plugin\Workflow\Application\RuleService;
-use Plugin\Workflow\Console\PruneRunsCommand;
 use Plugin\Workflow\Console\RunDueCommand;
 use Plugin\Workflow\Domain\Steps;
 use Plugin\Workflow\Persistence\WorkflowRule;
@@ -42,7 +41,6 @@ function workflowEnable(): void
     app()->register(WorkflowServiceProvider::class);
     app(PluginActivation::class)->flush();
     app(Kernel::class)->registerCommand(app(RunDueCommand::class));
-    app(Kernel::class)->registerCommand(app(PruneRunsCommand::class));
 }
 
 /** Bật/tắt plugin (lịch của plugin chỉ chạy khi plugin bật). */
@@ -373,9 +371,20 @@ it('dọn lượt đã kết thúc quá 90 ngày, giữ lượt lỗi', function
         WorkflowRun::query()->create(['rule_id' => $rule->id, 'rule_version' => 0, 'trigger' => 'customer_registered', 'dedupe_key' => "k{$index}", 'status' => $status]);
     }
     $this->travel(91)->days();
-    $this->artisan('vani:workflow:prune')->assertSuccessful();
+    $this->artisan('model:prune')->assertSuccessful();
 
     expect(WorkflowRun::query()->pluck('status')->all())->toBe([WorkflowRun::FAILED]);
+});
+
+it('plugin đang tắt: model:prune không dọn lượt tự động hoá', function () {
+    $rule = W::rule('customer_registered', [['type' => 'tag', 'config' => ['tag' => 'moi']]]);
+    WorkflowRun::query()->create(['rule_id' => $rule->id, 'rule_version' => 0, 'trigger' => 'customer_registered', 'dedupe_key' => 'k-tat', 'status' => WorkflowRun::DONE]);
+    workflowToggle(false);
+    $this->travel(91)->days();
+
+    $this->artisan('model:prune')->assertSuccessful();
+
+    expect(WorkflowRun::query()->count())->toBe(1);
 });
 
 it('bước + lưu tiến độ là một transaction: lưu tiến độ lỗi sau khi bước đã ghi → bước rollback, thử lại không ghi chú trùng', function () {

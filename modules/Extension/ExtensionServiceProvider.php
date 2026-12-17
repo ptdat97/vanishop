@@ -70,7 +70,6 @@ use Modules\Extension\Console\PluginListCommand;
 use Modules\Extension\Console\PluginSeedCommand;
 use Modules\Extension\Console\PluginUninstallCommand;
 use Modules\Extension\Console\PluginUpgradeCommand;
-use Modules\Extension\Console\PruneOperationRunsCommand;
 use Modules\Extension\Console\RefreshMigrationsCommand;
 use Modules\Extension\Contracts\AccountPages;
 use Modules\Extension\Contracts\AdminScreen;
@@ -85,11 +84,11 @@ use Modules\Extension\Domain\Plugin\DependencyResolver;
 use Modules\Extension\Facades\Hook;
 use Modules\Extension\Http\Controllers\Admin\OperationTaskController;
 use Modules\Extension\Http\Middleware\EnsurePluginActive;
+use Modules\Extension\Persistence\Models\OperationTaskRun;
 use Modules\Extension\Persistence\Models\PluginRecord;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Identity\Contracts\PermissionRegistry;
-use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Data\SettingGroup;
 use Modules\Shared\Contracts\OperationTasks;
 use Modules\Shared\Support\CompiledPhpFiles;
@@ -211,7 +210,6 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('vani:plugin:health')->everyFifteenMinutes()->withoutOverlapping()->onOneServer();
             $schedule->command('vani:plugin:finish-draining')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
-            $schedule->command('vani:operations:prune')->dailyAt('04:35')->withoutOverlapping()->onOneServer();
         });
         $this->bootOperationTasks($permissions);
 
@@ -280,7 +278,6 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
                 FlowsCommand::class,
                 PluginUpgradeCommand::class,
                 PluginDoctorCommand::class,
-                PruneOperationRunsCommand::class,
             ]);
         }
     }
@@ -290,10 +287,9 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
      */
     private function bootOperationTasks(PermissionRegistry $permissions): void
     {
+        $this->prunableModels([OperationTaskRun::class]);
         $permissions->register(OperationTaskController::RUN_PERMISSION, 'extension::texts.operations.run_permission');
-        $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
-            $tasks->define(new OperationTask('operations.prune', 'vani:operations:prune', 'extension::texts.operations.tasks.prune.label', 'extension::texts.operations.tasks.prune.description', OperationTask::CLEANUP, run: OperationTask::RUN_NOW));
-        });
+        $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {});
         Event::listen(CommandStarting::class, fn (CommandStarting $event) => $this->app->make(OperationRunRecorder::class)->commandStarting($event));
         Event::listen(CommandFinished::class, fn (CommandFinished $event) => $this->app->make(OperationRunRecorder::class)->commandFinished($event));
         if ($this->app->runningInConsole()) {

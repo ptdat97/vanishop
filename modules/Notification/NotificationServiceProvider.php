@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Notification;
 
-use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Mail\MailManager;
 use Illuminate\Support\Facades\Event;
 use Modules\Extension\Contracts\Extensions;
@@ -19,17 +18,15 @@ use Modules\Notification\Application\Listeners\SendOrderNotifications;
 use Modules\Notification\Application\Mail\MailSettings;
 use Modules\Notification\Application\Mail\SettingsMailTransport;
 use Modules\Notification\Application\NotificationService;
-use Modules\Notification\Console\PruneLogsCommand;
 use Modules\Notification\Contracts\Data\NotificationType;
 use Modules\Notification\Contracts\NotificationCatalog;
 use Modules\Notification\Contracts\NotificationChannel;
 use Modules\Notification\Contracts\Notifier;
+use Modules\Notification\Persistence\Models\NotificationLog;
 use Modules\Ordering\Events\OrderCancelled;
 use Modules\Ordering\Events\OrderPlaced;
-use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Data\SettingDefinition;
 use Modules\Shared\Contracts\Data\SettingGroup;
-use Modules\Shared\Contracts\OperationTasks;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\ModuleServiceProvider;
 
@@ -62,18 +59,10 @@ final class NotificationServiceProvider extends ModuleServiceProvider
     {
         // Lưu giữ nhật ký gửi tin (db-refactor G3).
         $this->app->make(Settings::class)->define(new SettingDefinition(
-            'core', PruneLogsCommand::SETTING, 'notification::texts.notification_service_provider.retention_months', 'int', 6,
+            'core', NotificationLog::RETENTION_SETTING, 'notification::texts.notification_service_provider.retention_months', 'int', 6,
             help: 'notification::texts.notification_service_provider.retention_months_help', rules: ['min:1', 'max:120'], group: SettingGroup::Other,
         ));
-        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
-            $schedule->command('vani:notification:prune')->dailyAt('04:20')->withoutOverlapping()->onOneServer();
-        });
-        $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
-            $tasks->define(new OperationTask('notification.prune', 'vani:notification:prune', 'notification::texts.operations.prune.label', 'notification::texts.operations.prune.description', OperationTask::CLEANUP, run: OperationTask::RUN_NOW));
-        });
-        if ($this->app->runningInConsole()) {
-            $this->commands([PruneLogsCommand::class]);
-        }
+        $this->prunableModels([NotificationLog::class]);
 
         $catalog = $this->app->make(NotificationCatalog::class);
         $order = ['store_name', 'customer_name', 'order_number', 'total'];

@@ -49,7 +49,7 @@
 | Idempotency | `IdempotencyStore` lưu response theo key; cùng key khác body → xung đột. Dùng cho đặt hàng, gửi đổi/trả |
 | Page cache | Gắn tag theo trang, tăng version tag theo lô (`BatchedPageCacheInvalidator`) |
 | Điểm mở rộng trung lập thị trường | `PhoneNumberPolicy`, `AddressDirectory`, `AlertChannel` (plugin `vani.phone-vn`, `vani.provinces-vn` lấp chỗ) |
-| Lệnh / lịch | `vani:idempotency:prune`, `vani:cache:prune-durable` (mỗi giờ), `vani:page-cache:invalidate` (mỗi phút) |
+| Lệnh / lịch | `model:prune` (03:30, dọn dữ liệu quá hạn của mọi model đã khai), `vani:cache:prune-durable` (mỗi giờ), `vani:page-cache:invalidate` (mỗi phút) |
 
 Cửa hàng và cấu hình (gộp từ Tenancy):
 
@@ -148,7 +148,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | Giỏ hàng | Tạo giỏ theo token (`X-Vani-Cart-Token`), thêm/sửa/xoá dòng, chọn dòng để thanh toán, tuỳ chọn dòng do plugin chuẩn hoá | `POST /carts`, `/carts/{cart}/lines*`, `PUT /carts/{cart}/selection`; Blade `gio-hang*` |
 | Gộp giỏ | Gộp giỏ khách vãng lai vào giỏ tài khoản khi đăng nhập | `POST /auth/login` (`cart_id`), `GET /me/cart` |
 | Giỏ bỏ quên | Phát `CartAbandoned` (plugin `vani.abandoned-cart` gửi nhắc) | `vani:cart:detect-abandoned` (5 phút) |
-| Dọn dẹp | Xoá giỏ cũ | `vani:cart:prune` (20:30) |
+| Dọn dẹp | Xoá giỏ cũ | `model:prune` (03:30, `Cart` là `MassPrunable`) |
 
 ### Checkout
 
@@ -230,7 +230,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | Nhật ký | Xem tin đã gửi/lỗi | `logs` |
 | Email | Gửi email thử theo cấu hình SMTP trong Cài đặt | `mail/test` |
 | Gửi | Bất đồng bộ, idempotent theo key; tin marketing cần consent; kênh là plugin (ví dụ `vani.zalo-zns`) | — |
-| Lịch | Dọn nhật ký cũ (21:20) | `vani:notification:prune` |
+| Lịch | Dọn nhật ký cũ (03:30) | `model:prune` (`NotificationLog` là `MassPrunable`) |
 | Phản ứng event | `OrderPlaced`, `OrderCancelled`, `ShipmentStatusChanged` → gửi tin cho khách | — |
 
 ### Integration (đóng băng tăng trưởng)

@@ -270,6 +270,7 @@ Tiền chỉ đổi qua `vani.service.checkout.totals`, `PricingStrategy`/bảng
 | `adminMenu()` | Mục menu Admin + permission — Implemented |
 | `adminMenuTab()` | Trang của plugin thành tab dưới mục menu có sẵn (`AdminNavigation::tab()`) — Implemented, chưa phát hành |
 | `operationTasks(list<OperationTask>)` | Tác vụ vận hành của plugin hiện ở Admin → Hệ thống → Tác vụ vận hành (lịch, lượt chạy gần nhất, chạy ngay); contract `Shared\Contracts\OperationTasks` — Implemented, chưa phát hành ([production §14](../18-operations/production.md#14-danh-mục-lệnh-vani)) |
+| `prunableModels(list<class-string<Model>>)` | Model của plugin cần dọn định kỳ: dùng `MassPrunable`/`Prunable` của Laravel, `model:prune` của Core (03:30) dọn khi plugin đang bật. Core module dùng `ModuleServiceProvider::prunableModels()` |
 | `adminPages($namespace, $path)` | Trang Inertia của plugin (`'Promotion::Rules/Index'`) — Implemented. Trang dùng `@admin/Components`, gồm `AdminButton`, `AdminPanel`, `PageHeader`, `DataTable`, `Pagination`, các ô chọn và hộp thoại dùng chung. Chỉ component dùng chung import `reka-ui` ([ADR-039](../19-adr/ADR-039-admin-ui-reka.md)) |
 | `permissions()` | Khai báo permission — Implemented (gán vai trò mẫu bằng `presets`: `order_ops`, `marketing`, `content`, `analyst`) |
 | `settings()` | Khai báo cấu hình toàn cửa hàng → form tự sinh ở trang cấu hình của plugin (Admin → Plugin → `plugins/{plugin}/settings`); secret được mã hoá — Implemented |

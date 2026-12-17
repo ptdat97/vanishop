@@ -511,8 +511,8 @@ Lịch của Core (giờ VN; plugin đang bật có thêm lệnh riêng — xem 
 | Mỗi phút | `vani:inventory:release-expired` (trả hàng giữ quá hạn), `vani:payment:expire`, `vani:payment:reconcile`, `vani:integration:dispatch`, `vani:integration:process-inbox`, `vani:page-cache:invalidate` (lô xoá cache trang, ADR-051), `vani:pricing:sync-sale-prices` (qua mốc lịch bảng giá thì tính lại giá bán cho bộ sưu tập theo khoảng giá), `vani:product-views:flush` (plugin `vani.product-views`, khi bật), `vani:metrics:snapshot` (kèm nhịp tim scheduler cho `/health`), `vani:alerts:check` (cảnh báo tự động), `vani:pulse:digest` (khi `PULSE_INGEST_DRIVER=redis`; thêm `--trim` lúc phút 50 mỗi giờ để dọn số liệu quá 7 ngày) |
 | 5 phút | `vani:cart:detect-abandoned`, `vani:payment:refunds`, `vani:plugin:finish-draining`, `horizon:snapshot` |
 | 15 phút | `vani:plugin:health` |
-| Hằng giờ | `vani:integration:reconcile-orders`, `vani:orders:complete-delivered`, `vani:idempotency:prune`, `vani:cache:prune-durable` (dọn dòng hết hạn của bảng `cache_durable` và `cache`) |
-| Hằng ngày | 01:30 `backup:clean` · 02:00 `backup:run` · 03:10 `vani:pricing:sync-list-prices` · 03:20 `vani:catalog:refresh-collections` · 03:30 `vani:inventory:verify`, `vani:cart:prune` · 03:45 `vani:returns:purge-attachments` · 04:00 `vani:payment:verify` · 04:10 `vani:integration:prune` · 04:20 `vani:notification:prune` · 04:25 `auth:clear-resets staff` và `auth:clear-resets staff_invites` (dọn token Admin hết hạn) · 04:30 `vani:audit:archive` · 04:35 `vani:operations:prune` · 04:40 `vani:product-views:flush --compact` (plugin `vani.product-views`) · 09:00 `backup:monitor` |
+| Hằng giờ | `vani:integration:reconcile-orders`, `vani:orders:complete-delivered`, `vani:cache:prune-durable` (dọn dòng hết hạn của bảng `cache_durable` và `cache`) |
+| Hằng ngày | 01:30 `backup:clean` · 02:00 `backup:run` · 03:10 `vani:pricing:sync-list-prices` · 03:20 `vani:catalog:refresh-collections` · 03:30 `vani:inventory:verify`, `model:prune` · 03:45 `vani:returns:purge-attachments` · 04:00 `vani:payment:verify` · 04:10 `vani:integration:prune` · 04:25 `auth:clear-resets` (staff, staff_invites, customers, customer_email_verifications), `sanctum:prune-expired` · 04:30 `vani:audit:archive` · 04:40 `vani:product-views:flush --compact` (plugin `vani.product-views`) · 09:00 `backup:monitor` |
 
 Kiểm tra sau khi cài:
 
@@ -697,7 +697,7 @@ Lệnh vận hành (nhóm 14.3–14.7, trừ lệnh cần tham số nhập tay) 
   - *Hàng đợi*: tác vụ dài hoặc gọi dịch vụ ngoài chạy bằng job trên queue `bulk` (§6). Job bị giới hạn 600 giây.
   - *Tiến trình nền* (hiện có *Tạo trước ảnh thu nhỏ*): job chỉ mở tiến trình `php artisan …` tách rời trên máy của worker rồi kết thúc, nên lệnh chạy đến khi xong, không giới hạn thời gian. Đầu ra ghi vào `storage/logs/operations/<mã tác vụ>.log`, lịch sử giữ phần cuối file. Nếu tiến trình không khởi động được (sau 2 phút chưa tự ghi nhận) thì tác vụ thành *Bị ngắt*. Khi không kiểm tra được PID, ngưỡng là 24 giờ. Tiến trình này không do supervisor quản lý: deploy không dừng nó, khởi động lại máy thì mất.
   - Tác vụ đang chạy theo lịch thì lượt chạy tay bị bỏ qua (dùng chung khoá `withoutOverlapping`). Tác vụ đang chờ hoặc đang chạy thì không nhận thêm lượt. Mỗi lần bấm ghi nhật ký thao tác `operations.task_run`.
-- **Trang chi tiết:** dòng lệnh, lỗi gần nhất và lịch sử chạy kèm đầu ra của lượt chạy tay. Lịch sử giữ 30 ngày (`vani:operations:prune`), gồm lượt lỗi, lượt chạy tay và mọi lượt của tác vụ chạy từ hằng giờ trở lên. Tác vụ chạy mỗi phút chỉ giữ trạng thái lượt gần nhất.
+- **Trang chi tiết:** dòng lệnh, lỗi gần nhất và lịch sử chạy kèm đầu ra của lượt chạy tay. Lịch sử giữ 30 ngày (`model:prune`), gồm lượt lỗi, lượt chạy tay và mọi lượt của tác vụ chạy từ hằng giờ trở lên. Tác vụ chạy mỗi phút chỉ giữ trạng thái lượt gần nhất.
 - **Quyền:** xem cần `system.monitor` (như Horizon, Pulse). Bấm chạy cần thêm `system.operations.run`.
 - Lượt chạy bằng dòng lệnh trên máy chủ cũng được ghi nhận, với nguồn *Lịch / dòng lệnh*.
 - Lượt chạy tay của tác vụ *Hàng đợi* và *Tiến trình nền* cần worker của queue `bulk` (§6). Một node: chương trình `vanishop-queue-bulk`. Lệnh `php artisan queue:work` không có `--queue` chỉ nhận queue `default`. Nhiều node (Horizon): `supervisor-bulk` trong `config/horizon.php`. Khi lượt chạy tay chờ quá 2 phút, trang hiện cảnh báo theo queue đang dùng. Với queue `database`, cảnh báo kèm lệnh `php artisan queue:work --queue=bulk --timeout=620`. Với `redis`, cảnh báo nhắc kiểm tra `horizon:status`, chương trình `vanishop-horizon`, `horizon:continue` khi Horizon đang tạm dừng, và kèm lệnh `php artisan horizon`. Sau 30 phút ở *Đang chờ*, có thể bấm chạy lại.
@@ -759,7 +759,6 @@ Cột **Lịch** ghi lệnh mà scheduler tự chạy, theo giờ cửa hàng (�
 | `vani:payment:verify` | `--days=7` | 04:00 | Đối soát khoản đã thu với cổng. Chỉ ghi chênh lệch, không tự sửa |
 | `vani:orders:complete-delivered` | | Hằng giờ | Hoàn tất đơn đã giao và đã quá hạn đổi trả |
 | `vani:cart:detect-abandoned` | `--minutes=` | 5 phút | Phát sự kiện giỏ bị bỏ quên cho plugin nhắc giỏ |
-| `vani:cart:prune` | `--days=` | 03:30 | Xoá giỏ không hoạt động quá hạn (mặc định theo Admin → Cài đặt) |
 | `vani:returns:purge-attachments` | `--days=` | 03:45 | Xoá ảnh đổi trả của yêu cầu đã đóng quá hạn lưu (mặc định 90 ngày) |
 
 ### 14.4 Catalog, giá, ảnh, cache trang
@@ -795,13 +794,10 @@ Cột **Lịch** ghi lệnh mà scheduler tự chạy, theo giờ cửa hàng (�
 | `vani:metrics:snapshot` | | Mỗi phút | Chụp gauge vận hành vào Pulse (thanh toán chờ, outbox tồn…) và ghi nhịp tim scheduler cho `/health` |
 | `vani:pulse:digest` | `--trim` | Mỗi phút (`--trim` phút 50 mỗi giờ) | Đưa số liệu Pulse từ Redis vào DB. Chỉ đăng ký khi `PULSE_INGEST_DRIVER=redis` |
 | `vani:cache:prune-durable` | | Hằng giờ | Xoá dòng hết hạn của store cache `durable` và bảng `cache` |
-| `vani:idempotency:prune` | | Hằng giờ | Xoá `Idempotency-Key` đã hết hạn (24 giờ) |
-| `vani:notification:prune` | | 04:20 | Xoá nhật ký gửi tin cũ hơn số tháng cấu hình |
 | `vani:audit:archive` | | 04:30 | Chuyển nhật ký thao tác quá 24 tháng sang `audit_logs_archive` |
-| `vani:operations:prune` | | 04:35 | Xoá lịch sử lượt chạy tác vụ vận hành quá 30 ngày (trang Tác vụ vận hành) |
 | `vani:backup:drill` | `--fresh`, `--with-files`, `--disk=`, `--keep` | | Diễn tập khôi phục: nạp bản backup mới nhất vào DB tạm, đối chiếu, xoá DB tạm, ghi `backup_drills`. *Mã thoát 1* khi không đạt. Chạy mỗi quý với `--fresh --with-files` (§9) |
 
-Lịch của các lệnh Laravel/gói ngoài không có tiền tố `vani:`: `backup:clean` 01:30, `backup:run` 02:00, `backup:monitor` 09:00, `auth:clear-resets` 04:25, `horizon:snapshot` 5 phút (§6).
+Lịch của các lệnh Laravel/gói ngoài không có tiền tố `vani:`: `backup:clean` 01:30, `backup:run` 02:00, `backup:monitor` 09:00, `auth:clear-resets` và `sanctum:prune-expired` 04:25, `horizon:snapshot` 5 phút (§6). `model:prune` 03:30 (tác vụ "Dọn dữ liệu cũ"): xoá dữ liệu quá hạn của mọi model module/plugin đang bật đã khai `prunableModels()` — giỏ không hoạt động quá số ngày cài đặt (Admin → Cài đặt), nhật ký gửi tin quá `notification.retention_months`, lịch sử lượt chạy tác vụ vận hành quá 30 ngày, `Idempotency-Key` hết hạn, lượt tự động hoá đã kết thúc quá 90 ngày (`vani.workflow`). Xem trước: `php artisan model:prune --pretend`; một model: `--model="Modules\\Cart\\Persistence\\Models\\Cart"`.
 
 ### 14.7 Lệnh của plugin
 
@@ -813,7 +809,6 @@ Lịch của các lệnh Laravel/gói ngoài không có tiền tố `vani:`: `ba
 | `vani:loyalty:verify` | `vani.loyalty` | | | Đối soát số dư điểm với sổ điểm và lô |
 | `vani:einvoice:process` | `vani.einvoice` | `--limit=100` | 5 phút | Phát hành hoá đơn điện tử đến hạn thử lại |
 | `vani:workflow:run-due` | `vani.workflow` | `--limit=100` | Mỗi phút | Chạy lượt tự động hoá đến hạn: hết hạn chờ, thử lại, job bị mất |
-| `vani:workflow:prune` | `vani.workflow` | | 04:40 | Xoá lượt tự động hoá đã kết thúc quá 90 ngày |
 | `vani:warehouse:stock-card` | `vani.warehouse` | `{sku}`, `--location=`, `--limit=100` | | Xem thẻ kho của SKU từ sổ biến động |
 | `vani:warehouse:reconcile` | `vani.warehouse` | `--source=`, `--file=`, `--json=`, `--dry-run` | | Đối soát tồn với nguồn ngoài theo snapshot JSON. `--dry-run` chỉ ghi bảng đối soát, không áp số |
 

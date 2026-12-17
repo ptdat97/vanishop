@@ -15,6 +15,5 @@ return [
     ],
     'operations' => [
         'detect_abandoned' => ['label' => 'Detect abandoned carts', 'description' => 'Flags inactive carts so plugins can send cart reminders.'],
-        'prune' => ['label' => 'Prune old carts', 'description' => 'Deletes carts inactive longer than the configured number of days.'],
     ],
 ];

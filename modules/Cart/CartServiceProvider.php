@@ -10,12 +10,12 @@ use Modules\Cart\Application\CartedVariants;
 use Modules\Cart\Application\CartService;
 use Modules\Cart\Application\CartViewBuilder;
 use Modules\Cart\Console\DetectAbandonedCartsCommand;
-use Modules\Cart\Console\PruneCartsCommand;
 use Modules\Cart\Contracts\CartLineRemover;
 use Modules\Cart\Contracts\CartLineUpdater;
 use Modules\Cart\Contracts\Carts;
 use Modules\Cart\Contracts\Data\CartSettings;
 use Modules\Cart\Domain\CartLimits;
+use Modules\Cart\Persistence\Models\Cart;
 use Modules\Catalog\Contracts\VariantUsage;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Shared\Contracts\Data\OperationTask;
@@ -62,16 +62,15 @@ final class CartServiceProvider extends ModuleServiceProvider
         }
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
-            $schedule->command('vani:cart:prune')->dailyAt('03:30')->withoutOverlapping()->onOneServer();
             $schedule->command('vani:cart:detect-abandoned')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
         });
+        $this->prunableModels([Cart::class]);
         $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
             $tasks->define(new OperationTask('cart.detect-abandoned', 'vani:cart:detect-abandoned', 'cart::texts.operations.detect_abandoned.label', 'cart::texts.operations.detect_abandoned.description', OperationTask::ORDERS, run: OperationTask::RUN_NOW));
-            $tasks->define(new OperationTask('cart.prune', 'vani:cart:prune', 'cart::texts.operations.prune.label', 'cart::texts.operations.prune.description', OperationTask::CLEANUP, run: OperationTask::RUN_NOW));
         });
 
         if ($this->app->runningInConsole()) {
-            $this->commands([PruneCartsCommand::class, DetectAbandonedCartsCommand::class]);
+            $this->commands([DetectAbandonedCartsCommand::class]);
         }
 
         $this->bootModuleResources();

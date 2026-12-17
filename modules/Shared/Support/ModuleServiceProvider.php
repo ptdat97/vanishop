@@ -7,6 +7,7 @@ namespace Modules\Shared\Support;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\View\FileViewFinder;
+use Modules\Shared\Console\PruneModelsCommand;
 use Modules\Shared\Http\StorefrontRouteMiddleware;
 
 /**
@@ -23,6 +24,17 @@ abstract class ModuleServiceProvider extends ServiceProvider
     protected function modulePath(string $path = ''): string
     {
         return base_path('modules/'.$this->moduleName().($path !== '' ? '/'.$path : ''));
+    }
+
+    /**
+     * Model có dữ liệu cần dọn định kỳ (`MassPrunable`/`Prunable`): lệnh `model:prune` theo lịch dọn mọi model đã khai
+     * (`PruneModelsCommand`).
+     *
+     * @param  list<class-string>  $models
+     */
+    protected function prunableModels(array $models): void
+    {
+        $this->app->tag($models, PruneModelsCommand::TAG);
     }
 
     /**

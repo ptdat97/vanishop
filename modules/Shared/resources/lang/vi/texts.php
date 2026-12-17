@@ -27,7 +27,7 @@ return [
     ],
     'operations' => [
         'page_cache' => ['label' => 'Làm mới cache trang', 'description' => 'Áp dụng các thay đổi dữ liệu đang chờ lên cache trang công khai. Chạy ngay: xoá toàn bộ cache trang.'],
-        'idempotency' => ['label' => 'Dọn khoá chống gửi trùng', 'description' => 'Xoá Idempotency-Key đã hết hạn (24 giờ).'],
+        'prune_models' => ['label' => 'Dọn dữ liệu cũ', 'description' => 'Xoá dữ liệu quá hạn giữ của mọi module và plugin đang bật (model:prune): giỏ hàng bỏ quên, nhật ký gửi tin, lịch sử tác vụ vận hành, Idempotency-Key hết hạn, lịch sử tự động hoá…'],
         'alerts' => ['label' => 'Kiểm tra cảnh báo', 'description' => 'Đánh giá điều kiện cảnh báo vận hành và báo cho người trực qua email hoặc kênh cảnh báo.'],
         'metrics' => ['label' => 'Chụp số liệu vận hành', 'description' => 'Ghi số thanh toán chờ, outbox tồn đọng… vào Pulse và nhịp tim scheduler cho /health.'],
         'durable_cache' => ['label' => 'Dọn cache hết hạn', 'description' => 'Xoá dòng hết hạn của bảng cache và cache_durable (token, bản xem trước nhập file).'],

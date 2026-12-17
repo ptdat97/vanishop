@@ -30,6 +30,7 @@ use Modules\Extension\Contracts\SettingPermissions;
 use Modules\Extension\Contracts\StorefrontToasts;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\PermissionRegistry;
+use Modules\Shared\Console\PruneModelsCommand;
 use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Data\SettingDefinition;
 use Modules\Shared\Contracts\OperationTasks;
@@ -118,6 +119,24 @@ abstract class PluginServiceProvider extends ServiceProvider
             $define($schedule);
             foreach (array_slice($schedule->events(), $before) as $event) {
                 $event->when(fn (): bool => $this->app->make(PluginActivation::class)->isActive($pluginId));
+            }
+        });
+    }
+
+    /**
+     * Model của plugin có dữ liệu cần dọn định kỳ: model dùng `MassPrunable` (hoặc `Prunable`) của Laravel, điều kiện xoá
+     * ở `prunable()`. Lệnh `model:prune` theo lịch của Core (Tác vụ vận hành "Dọn dữ liệu cũ") dọn model của plugin đang bật.
+     *
+     *   $this->prunableModels([WorkflowRun::class]);
+     *
+     * @param  list<class-string<Model>>  $models
+     */
+    protected function prunableModels(array $models): void
+    {
+        $pluginId = $this->pluginId();
+        $this->callAfterResolving(PruneModelsCommand::class, function () use ($models, $pluginId): void {
+            if ($this->app->make(PluginActivation::class)->isActive($pluginId)) {
+                $this->app->tag($models, PruneModelsCommand::TAG);
             }
         });
     }

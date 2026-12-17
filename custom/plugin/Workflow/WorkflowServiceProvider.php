@@ -12,8 +12,8 @@ use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Shared\Contracts\Data\OperationTask;
 use Plugin\Workflow\Application\EventListeners;
 use Plugin\Workflow\Application\NotificationTypes;
-use Plugin\Workflow\Console\PruneRunsCommand;
 use Plugin\Workflow\Console\RunDueCommand;
+use Plugin\Workflow\Persistence\WorkflowRun;
 
 /**
  * Tự động hoá theo sự kiện (spec docs/05-plugin/specs/workflow.md): luật "Khi · Nếu · Thì" trên event Core, chạy nền
@@ -52,15 +52,14 @@ final class WorkflowServiceProvider extends PluginServiceProvider
         $this->app->make(NotificationTypes::class)->defineAll();
 
         if ($this->app->runningInConsole()) {
-            $this->commands([RunDueCommand::class, PruneRunsCommand::class]);
+            $this->commands([RunDueCommand::class]);
         }
         $this->schedule(function (Schedule $schedule): void {
             $schedule->command('vani:workflow:run-due')->everyMinute()->withoutOverlapping(5);
-            $schedule->command('vani:workflow:prune')->dailyAt('04:40')->onOneServer();
         });
+        $this->prunableModels([WorkflowRun::class]);
         $this->operationTasks([
             new OperationTask('workflow.run-due', 'vani:workflow:run-due', 'vani-workflow::texts.operations.run_due.label', 'vani-workflow::texts.operations.run_due.description', OperationTask::INTEGRATION),
-            new OperationTask('workflow.prune', 'vani:workflow:prune', 'vani-workflow::texts.operations.prune.label', 'vani-workflow::texts.operations.prune.description', OperationTask::CLEANUP, run: OperationTask::RUN_NOW),
         ]);
     }
 }

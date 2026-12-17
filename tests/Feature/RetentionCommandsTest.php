@@ -39,7 +39,7 @@ it('notification: xoá nhật ký quá hạn kể cả khi thời điểm ghi l�
             'recipient' => 'a@example.com', 'status' => 'sent', 'attempts' => 1, 'created_at' => $at]);
     }
 
-    $this->artisan('vani:notification:prune')->assertSuccessful();
+    $this->artisan('model:prune')->assertSuccessful();
 
     expect(DB::table('notification_logs')->orderBy('id')->pluck('idempotency_key')->all())->toBe(['new', 'at-cutoff']);
 });

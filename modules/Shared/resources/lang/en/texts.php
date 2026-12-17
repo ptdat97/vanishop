@@ -27,7 +27,7 @@ return [
     ],
     'operations' => [
         'page_cache' => ['label' => 'Refresh page cache', 'description' => 'Applies pending data changes to the public page cache. Run now clears the whole page cache.'],
-        'idempotency' => ['label' => 'Prune idempotency keys', 'description' => 'Deletes expired Idempotency-Key records (24 hours).'],
+        'prune_models' => ['label' => 'Prune old data', 'description' => 'Deletes data past its retention period for every module and enabled plugin (model:prune): abandoned carts, notification logs, operation task history, expired Idempotency-Keys, automation history…'],
         'alerts' => ['label' => 'Check alerts', 'description' => 'Evaluates operational alert conditions and notifies the on-call people by email or alert channels.'],
         'metrics' => ['label' => 'Snapshot operational metrics', 'description' => 'Records pending payments, outbox backlog… to Pulse and the scheduler heartbeat for /health.'],
         'durable_cache' => ['label' => 'Prune expired cache', 'description' => 'Deletes expired rows from the cache and cache_durable tables (tokens, import previews).'],

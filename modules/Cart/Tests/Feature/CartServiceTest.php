@@ -253,7 +253,7 @@ it('dọn giỏ không hoạt động, giữ giỏ đã đặt hàng', function 
     Cart::query()->whereIn('public_id', [$old->publicId, $converted->publicId])->update(['last_activity_at' => now()->subDays(31)]);
     Cart::query()->where('public_id', $converted->publicId)->update(['status' => 'converted']);
 
-    $this->artisan('vani:cart:prune')->assertSuccessful();
+    $this->artisan('model:prune')->assertSuccessful();
 
     expect(Cart::query()->pluck('public_id')->sort()->values()->all())->toBe(collect([$converted->publicId, $fresh->publicId])->sort()->values()->all())
         ->and(DB::table('cart_lines')->count())->toBe(0);

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Extension\Persistence\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
@@ -24,6 +26,8 @@ use Illuminate\Support\Carbon;
  */
 final class OperationTaskRun extends Model
 {
+    use MassPrunable;
+
     protected $table = 'operation_task_runs';
 
     public $timestamps = false;
@@ -39,5 +43,16 @@ final class OperationTaskRun extends Model
             'duration_ms' => 'integer',
             'exit_code' => 'integer',
         ];
+    }
+
+    /** Số ngày giữ lịch sử lượt chạy (trạng thái lượt gần nhất của mỗi tác vụ ở `operation_task_states`, không bị xoá). */
+    public const int RETENTION_DAYS = 30;
+
+    /**
+     * @return Builder<self>
+     */
+    public function prunable(): Builder
+    {
+        return self::query()->where('started_at', '<', now()->subDays(self::RETENTION_DAYS));
     }
 }

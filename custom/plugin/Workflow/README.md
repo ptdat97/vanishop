@@ -29,7 +29,7 @@ Admin → Marketing → **Tự động hoá** (quyền `workflow.view`, `workflo
 - Lỗi: mỗi bước thử tối đa 3 lần (1 phút, 5 phút); lỗi cấu hình (khuyến mãi đã tắt, nhóm đã xoá) chuyển "Lỗi" ngay. Luật lỗi không ảnh hưởng đặt hàng, giao hàng, đổi trả.
 - Tắt luật: huỷ lượt đang chờ. Tắt plugin: lượt giữ nguyên; bật lại thì lượt quá hạn hơn 24 giờ chuyển "Hết hạn".
 - Ẩn danh khách: huỷ lượt đang chờ của khách. Gộp hồ sơ: chuyển lượt và khoá "mỗi khách một lần" sang hồ sơ được giữ.
-- `vani:workflow:prune` hằng ngày: xoá lượt xong/bỏ qua/hết hạn/huỷ quá 90 ngày; lượt lỗi giữ đến khi xử lý.
+- Lượt xong/bỏ qua/hết hạn/huỷ quá 90 ngày bị xoá bởi `model:prune` hằng ngày của Core (`WorkflowRun` là `MassPrunable`, khai `prunableModels()`); lượt lỗi giữ đến khi xử lý.
 
 ## Vận hành
 

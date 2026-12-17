@@ -74,11 +74,12 @@ it('đọc lịch từ scheduler theo dòng lệnh', function () {
 
     expect($schedules->describe('vani:payment:expire'))->toBe(['kind' => 'every_minute', 'value' => null])
         ->and($schedules->describe('vani:payment:refunds'))->toBe(['kind' => 'minutes', 'value' => 5])
-        ->and($schedules->describe('vani:idempotency:prune'))->toBe(['kind' => 'hourly', 'value' => null])
+        ->and($schedules->describe('vani:cache:prune-durable'))->toBe(['kind' => 'hourly', 'value' => null])
+        ->and($schedules->describe('model:prune'))->toBe(['kind' => 'daily', 'value' => '03:30'])
         ->and($schedules->describe('vani:inventory:verify'))->toBe(['kind' => 'daily', 'value' => '03:30'])
         ->and($schedules->describe('vani:catalog:rebuild-listing'))->toBeNull()
         ->and($schedules->intervalMinutes('vani:payment:expire'))->toBe(1)
-        ->and($schedules->intervalMinutes('vani:idempotency:prune'))->toBe(60);
+        ->and($schedules->intervalMinutes('vani:cache:prune-durable'))->toBe(60);
 });
 
 it('chỉ nhân viên có system.monitor xem được; nút chạy theo system.operations.run', function () {
@@ -100,7 +101,7 @@ it('chỉ nhân viên có system.monitor xem được; nút chạy theo system.o
 });
 
 it('ẩn tác vụ của plugin không bật', function () {
-    app(OperationTasks::class)->define(new OperationTask('ghost.task', 'vani:idempotency:prune', 'test.label', 'test.description', OperationTask::CLEANUP), 'vani.khong-ton-tai');
+    app(OperationTasks::class)->define(new OperationTask('ghost.task', 'vani:cache:prune-durable', 'test.label', 'test.description', OperationTask::CLEANUP), 'vani.khong-ton-tai');
 
     ($this->as)(['system.monitor']);
     $this->get('/admin/operations')->assertInertia(fn (Assert $page) => $page
@@ -110,15 +111,15 @@ it('ẩn tác vụ của plugin không bật', function () {
 
 it('ghi nhận lượt chạy theo lịch/dòng lệnh: tác vụ mỗi phút chỉ giữ trạng thái, tác vụ hằng giờ giữ lịch sử', function () {
     Artisan::call('vani:page-cache:invalidate');
-    Artisan::call('vani:idempotency:prune');
+    Artisan::call('model:prune');
 
     $frequent = OperationTaskState::query()->find('page-cache.invalidate');
     expect($frequent->status)->toBe(OperationRunRecorder::SUCCEEDED)
         ->and($frequent->trigger)->toBe(OperationRunRecorder::TRIGGER_SCHEDULE)
         ->and($frequent->last_succeeded_at)->not->toBeNull()
         ->and(OperationTaskRun::query()->where('task_key', 'page-cache.invalidate')->exists())->toBeFalse()
-        ->and(OperationTaskState::query()->find('idempotency.prune')->status)->toBe(OperationRunRecorder::SUCCEEDED)
-        ->and(OperationTaskRun::query()->where('task_key', 'idempotency.prune')->sole()->status)->toBe(OperationRunRecorder::SUCCEEDED);
+        ->and(OperationTaskState::query()->find('models.prune')->status)->toBe(OperationRunRecorder::SUCCEEDED)
+        ->and(OperationTaskRun::query()->where('task_key', 'models.prune')->sole()->status)->toBe(OperationRunRecorder::SUCCEEDED);
 });
 
 it('lượt lỗi luôn vào lịch sử; tác vụ có tuỳ chọn cố định khớp đúng dòng lệnh', function () {
@@ -163,15 +164,15 @@ it('chạy ngay: tác vụ ngắn chạy xong trong request, tác vụ dài xế
     $staff = StaffUser::factory()->withPermissions(['admin.access', 'system.monitor', 'system.operations.run'])->create();
     $this->actingAs($staff, 'staff');
 
-    $this->post('/admin/operations/run', ['keys' => ['catalog.rebuild-listing', 'cart.prune']])->assertRedirect()
-        ->assertSessionHas('success', __('extension::messages.operations_done', ['tasks' => __('cart::texts.operations.prune.label')]).' '.__('extension::messages.operations_queued', ['count' => 1]));
+    $this->post('/admin/operations/run', ['keys' => ['catalog.rebuild-listing', 'cache.prune-durable']])->assertRedirect()
+        ->assertSessionHas('success', __('extension::messages.operations_done', ['tasks' => __('shared::texts.operations.durable_cache.label')]).' '.__('extension::messages.operations_queued', ['count' => 1]));
 
     Queue::assertPushedOn('bulk', RunOperationTaskJob::class);
     Queue::assertPushed(RunOperationTaskJob::class, 1);
-    Process::assertRan(fn (PendingProcess $process): bool => str_contains((string) $process->command, 'vani:cart:prune > ') && $process->timeout === OperationTaskExecutor::NOW_TIMEOUT_SECONDS);
+    Process::assertRan(fn (PendingProcess $process): bool => str_contains((string) $process->command, 'vani:cache:prune-durable > ') && $process->timeout === OperationTaskExecutor::NOW_TIMEOUT_SECONDS);
     expect(OperationTaskState::query()->find('catalog.rebuild-listing')->queued_at)->not->toBeNull()
-        ->and(OperationTaskState::query()->find('cart.prune'))->status->toBe(OperationRunRecorder::SUCCEEDED)->trigger->toBe(OperationRunRecorder::TRIGGER_MANUAL)
-        ->and(OperationTaskRun::query()->where('task_key', 'cart.prune')->sole()->staff_id)->toBe($staff->id)
+        ->and(OperationTaskState::query()->find('cache.prune-durable'))->status->toBe(OperationRunRecorder::SUCCEEDED)->trigger->toBe(OperationRunRecorder::TRIGGER_MANUAL)
+        ->and(OperationTaskRun::query()->where('task_key', 'cache.prune-durable')->sole()->staff_id)->toBe($staff->id)
         ->and(AuditLog::query()->where('action', 'operations.task_run')->count())->toBe(2);
 
     $this->post('/admin/operations/run', ['keys' => ['catalog.rebuild-listing']])->assertSessionHas('error');
@@ -199,10 +200,10 @@ it('tác vụ ngắn không mở được tiến trình con: ghi lượt lỗi t
     Process::fake(fn () => Process::result(errorOutput: 'sh: php: command not found', exitCode: 127));
     ($this->as)(['system.monitor', 'system.operations.run']);
 
-    $this->post('/admin/operations/run', ['keys' => ['cart.prune']])->assertSessionHas('error');
+    $this->post('/admin/operations/run', ['keys' => ['cache.prune-durable']])->assertSessionHas('error');
 
-    expect(OperationTaskState::query()->find('cart.prune'))->status->toBe(OperationRunRecorder::FAILED)
-        ->and(OperationTaskRun::query()->where('task_key', 'cart.prune')->sole())
+    expect(OperationTaskState::query()->find('cache.prune-durable'))->status->toBe(OperationRunRecorder::FAILED)
+        ->and(OperationTaskRun::query()->where('task_key', 'cache.prune-durable')->sole())
         ->status->toBe(OperationRunRecorder::FAILED)
         ->error->toBe(__('extension::texts.operations.not_started', ['code' => 127]))
         ->output->toBe('sh: php: command not found');
@@ -285,19 +286,19 @@ it('ghi tiến trình của lượt đang chạy', function () {
 });
 
 it('cảnh báo chưa có worker khi lượt chạy tay chờ quá 2 phút, kèm lệnh chạy worker', function () {
-    OperationTaskState::query()->create(['task_key' => 'cart.prune', 'queued_at' => now()->subMinutes(5)]);
+    OperationTaskState::query()->create(['task_key' => 'models.prune', 'queued_at' => now()->subMinutes(5)]);
     OperationTaskState::query()->create(['task_key' => 'catalog.rebuild-listing', 'queued_at' => now()->subSeconds(30)]);
 
     ($this->as)(['system.monitor']);
     $this->get('/admin/operations')->assertInertia(fn (Assert $page) => $page
         ->where('worker.horizon', false)
         ->where('worker.command', 'php artisan queue:work --queue=bulk --timeout=620')
-        ->where('tasks', fn ($tasks) => collect($tasks)->pluck('waiting_long', 'key')->only(['cart.prune', 'catalog.rebuild-listing', 'payment.expire'])->sortKeys()->all() === [
-            'cart.prune' => true,
+        ->where('tasks', fn ($tasks) => collect($tasks)->pluck('waiting_long', 'key')->only(['models.prune', 'catalog.rebuild-listing', 'payment.expire'])->sortKeys()->all() === [
             'catalog.rebuild-listing' => false,
+            'models.prune' => true,
             'payment.expire' => false,
         ]));
-    $this->get('/admin/operations/cart.prune')->assertInertia(fn (Assert $page) => $page->where('task.waiting_long', true)->where('task.status', 'queued'));
+    $this->get('/admin/operations/models.prune')->assertInertia(fn (Assert $page) => $page->where('task.waiting_long', true)->where('task.status', 'queued'));
 });
 
 it('queue Redis: cảnh báo trỏ tới Horizon, job gắn tag tìm được trong Horizon', function () {
@@ -356,11 +357,11 @@ it('tiến trình nền ghi lượt chạy tay của nhân viên kèm phần cu�
         ->and(Context::hasHidden(ArtisanProcess::CONTEXT_KEY))->toBeFalse();
 });
 
-it('vani:operations:prune xoá lịch sử quá 30 ngày, giữ lịch sử mới', function () {
-    OperationTaskRun::query()->create(['task_key' => 'cart.prune', 'trigger' => 'schedule', 'status' => 'succeeded', 'started_at' => now()->subDays(31)]);
-    OperationTaskRun::query()->create(['task_key' => 'cart.prune', 'trigger' => 'schedule', 'status' => 'succeeded', 'started_at' => now()->subDays(2)]);
+it('model:prune xoá lịch sử lượt chạy quá 30 ngày, giữ lịch sử mới', function () {
+    OperationTaskRun::query()->create(['task_key' => 'payment.expire', 'trigger' => 'schedule', 'status' => 'succeeded', 'started_at' => now()->subDays(31)]);
+    OperationTaskRun::query()->create(['task_key' => 'payment.expire', 'trigger' => 'schedule', 'status' => 'succeeded', 'started_at' => now()->subDays(2)]);
 
-    $this->artisan('vani:operations:prune')->assertSuccessful();
+    $this->artisan('model:prune')->assertSuccessful();
 
-    expect(OperationTaskRun::query()->where('task_key', 'cart.prune')->count())->toBe(1);
+    expect(OperationTaskRun::query()->where('task_key', 'payment.expire')->count())->toBe(1);
 });

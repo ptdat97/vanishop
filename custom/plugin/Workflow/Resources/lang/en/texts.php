@@ -120,6 +120,5 @@ return [
     ],
     'operations' => [
         'run_due' => ['label' => 'Run due automations', 'description' => 'Runs automation steps that are due: wait timeouts, retries, lost jobs.'],
-        'prune' => ['label' => 'Prune automation history', 'description' => 'Deletes finished automation runs older than 90 days.'],
     ],
 ];

@@ -10,6 +10,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Translation\Translator;
+use Illuminate\Database\Console\PruneCommand;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Foundation\Http\Events\RequestHandled;
@@ -29,7 +30,7 @@ use Modules\Shared\Application\PageCache\RequestPageTags;
 use Modules\Shared\Application\SettingDefinitions;
 use Modules\Shared\Application\StoreTimezone;
 use Modules\Shared\Console\InvalidatePageCacheCommand;
-use Modules\Shared\Console\PruneIdempotencyKeysCommand;
+use Modules\Shared\Console\PruneModelsCommand;
 use Modules\Shared\Context\ActorType;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Context\ReadOnlyRequest;
@@ -43,6 +44,7 @@ use Modules\Shared\Http\LocalizedValidator;
 use Modules\Shared\Http\Middleware\FirstPartySession;
 use Modules\Shared\Http\Middleware\ResolveStorefrontContext;
 use Modules\Shared\Http\RateLimits;
+use Modules\Shared\Persistence\Models\IdempotencyKey;
 use Modules\Shared\Support\CompiledPhpFiles;
 use Modules\Shared\Support\DatabaseSessionHandler;
 use Modules\Shared\Support\ExternalCalls;
@@ -64,6 +66,9 @@ final class SharedServiceProvider extends ModuleServiceProvider
 
     public function register(): void
     {
+        // `model:prune` dọn model module/plugin đã khai, không chỉ `app/Models`.
+        $this->app->extend(PruneCommand::class, fn (PruneCommand $command, Application $app): PruneModelsCommand => $app->make(PruneModelsCommand::class));
+        $this->prunableModels([IdempotencyKey::class]);
         $this->app->scoped(CurrentContext::class);
         $this->app->scoped(ReadOnlyRequest::class);
         // Cache trang (ADR-051): bộ gom tag theo request, hàng đợi xoá dùng chung.
@@ -140,16 +145,17 @@ final class SharedServiceProvider extends ModuleServiceProvider
         });
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
-            $schedule->command('vani:idempotency:prune')->hourly()->withoutOverlapping()->onOneServer();
+            // Dọn dữ liệu cũ của mọi model đã khai `prunableModels()` (module và plugin đang bật).
+            $schedule->command('model:prune')->dailyAt('03:30')->withoutOverlapping()->onOneServer();
             $schedule->command('vani:page-cache:invalidate')->everyMinute()->withoutOverlapping()->onOneServer();
         });
         $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
             $tasks->define(new OperationTask('page-cache.invalidate', 'vani:page-cache:invalidate', 'shared::texts.operations.page_cache.label', 'shared::texts.operations.page_cache.description', OperationTask::CATALOG, manualCommand: 'vani:page-cache:invalidate --all', run: OperationTask::RUN_NOW));
-            $tasks->define(new OperationTask('idempotency.prune', 'vani:idempotency:prune', 'shared::texts.operations.idempotency.label', 'shared::texts.operations.idempotency.description', OperationTask::CLEANUP, run: OperationTask::RUN_NOW));
+            $tasks->define(new OperationTask('models.prune', 'model:prune', 'shared::texts.operations.prune_models.label', 'shared::texts.operations.prune_models.description', OperationTask::CLEANUP));
         });
 
         if ($this->app->runningInConsole()) {
-            $this->commands([PruneIdempotencyKeysCommand::class, InvalidatePageCacheCommand::class]);
+            $this->commands([InvalidatePageCacheCommand::class]);
         }
 
         $this->bootModuleResources();

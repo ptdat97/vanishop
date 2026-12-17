@@ -87,9 +87,4 @@ final class IdempotencyStore
             ->where('owner', $claim->token)->where('status', 'processing')
             ->delete();
     }
-
-    public function pruneExpired(): int
-    {
-        return DB::table('idempotency_keys')->where('expires_at', '<', now())->delete();
-    }
 }

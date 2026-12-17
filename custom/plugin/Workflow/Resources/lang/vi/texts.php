@@ -120,6 +120,5 @@ return [
     ],
     'operations' => [
         'run_due' => ['label' => 'Chạy tự động hoá đến hạn', 'description' => 'Chạy các bước tự động hoá đến giờ: hết thời gian chờ, thử lại, việc bị mất.'],
-        'prune' => ['label' => 'Dọn lịch sử tự động hoá', 'description' => 'Xoá lượt tự động hoá đã kết thúc quá 90 ngày.'],
     ],
 ];

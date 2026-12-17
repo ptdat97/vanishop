@@ -194,8 +194,5 @@ return [
             'seconds' => ':value giây',
             'minutes' => ':minutes phút :seconds giây',
         ],
-        'tasks' => [
-            'prune' => ['label' => 'Dọn lịch sử tác vụ vận hành', 'description' => 'Xoá lịch sử lượt chạy tác vụ vận hành cũ hơn 30 ngày.'],
-        ],
     ],
 ];

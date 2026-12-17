@@ -2,7 +2,7 @@
 
 > Trạng thái: **Cart Completed trong phạm vi hiện tại**, **Checkout Partial** — xem [status](../00-overview/status.md) và [go-live gate](../20-roadmap/roadmap.md#5-go-live-gate).
 >
-> **Cart đã có:** module `modules/Cart` (`carts`, `cart_lines`), contract `Carts` (create, view, addLine cộng dồn, updateLine, removeLine, merge), lỗi công khai `CartRejected` (mã `cart.*`), giới hạn số lượng/dòng (`vanishop.cart.*`), giá chụp khi thêm + cờ `price_changed`, cờ `insufficient_stock`/`unavailable` trên dòng, `subtotal` theo giá hiện tại, hook `vani.cart.validate_line`, event `CartUpdated`, lệnh `vani:cart:prune` (hằng ngày), Storefront API `/carts`. Định danh giỏ: [ADR-022](../19-adr/ADR-022-guest-cart-token.md).
+> **Cart đã có:** module `modules/Cart` (`carts`, `cart_lines`), contract `Carts` (create, view, addLine cộng dồn, updateLine, removeLine, merge), lỗi công khai `CartRejected` (mã `cart.*`), giới hạn số lượng/dòng (`vanishop.cart.*`), giá chụp khi thêm + cờ `price_changed`, cờ `insufficient_stock`/`unavailable` trên dòng, `subtotal` theo giá hiện tại, hook `vani.cart.validate_line`, event `CartUpdated`, dọn giỏ bỏ quên bằng `model:prune` (`Cart` là `MassPrunable`, hằng ngày), Storefront API `/carts`. Định danh giỏ: [ADR-022](../19-adr/ADR-022-guest-cart-token.md).
 >
 > **Đã có (Cart):** gắn với khách hàng và gộp giỏ khi đăng nhập, `CartAbandoned`, trang giỏ native cùng giỏ mini. Chi tiết hành vi ở §1.
 >

@@ -46,7 +46,4 @@ return [
         'notifications_templates' => 'Message templates',
         'notifications_logs' => 'Send log',
     ],
-    'operations' => [
-        'prune' => ['label' => 'Prune notification log', 'description' => 'Deletes email and message send logs older than the configured number of months.'],
-    ],
 ];
