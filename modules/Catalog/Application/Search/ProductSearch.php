@@ -74,9 +74,9 @@ final class ProductSearch
         }
         match ($query->sort) {
             ProductSearchQuery::SORT_CODE => $ordered->orderBy(DB::table('products')->select('product_code')->whereColumn('products.id', 'pl.product_id')),
-            // Sản phẩm chưa có giá luôn xếp cuối.
-            ProductSearchQuery::SORT_PRICE_ASC => $ordered->orderByRaw('pl.list_price_min is null')->orderBy('pl.list_price_min'),
-            ProductSearchQuery::SORT_PRICE_DESC => $ordered->orderByRaw('pl.list_price_min is null')->orderByDesc('pl.list_price_min'),
+            // Theo giá bán khách vãng lai thấy lúc này (gồm sale/chiến dịch đang chạy); sản phẩm chưa có giá luôn xếp cuối.
+            ProductSearchQuery::SORT_PRICE_ASC => $ordered->orderByRaw('pl.sale_price_min is null')->orderBy('pl.sale_price_min'),
+            ProductSearchQuery::SORT_PRICE_DESC => $ordered->orderByRaw('pl.sale_price_min is null')->orderByDesc('pl.sale_price_min'),
             default => $ordered->orderByDesc('pl.created_at'),
         };
 
@@ -135,10 +135,10 @@ final class ProductSearch
         }
         if ($except !== 'price') {
             if ($query->priceMin !== null) {
-                $scope->where('pl.list_price_min', '>=', $query->priceMin);
+                $scope->where('pl.sale_price_min', '>=', $query->priceMin);
             }
             if ($query->priceMax !== null) {
-                $scope->where('pl.list_price_min', '<=', $query->priceMax);
+                $scope->where('pl.sale_price_min', '<=', $query->priceMax);
             }
         }
 
@@ -159,14 +159,14 @@ final class ProductSearch
     }
 
     /**
-     * Khoảng giá niêm yết của kết quả (áp mọi bộ lọc trừ bộ lọc giá); null khi không sản phẩm nào có giá.
+     * Khoảng giá bán của kết quả (áp mọi bộ lọc trừ bộ lọc giá); null khi không sản phẩm nào có giá.
      *
      * @return array{min: int, max: int}|null
      */
     private function priceFacet(Builder $base, ProductSearchQuery $query): ?array
     {
-        $range = $this->scoped($base, $query, except: 'price')->whereNotNull('pl.list_price_min')
-            ->selectRaw('min(pl.list_price_min) as lowest, max(pl.list_price_min) as highest')->first();
+        $range = $this->scoped($base, $query, except: 'price')->whereNotNull('pl.sale_price_min')
+            ->selectRaw('min(pl.sale_price_min) as lowest, max(pl.sale_price_min) as highest')->first();
 
         return $range === null || $range->lowest === null ? null : ['min' => (int) $range->lowest, 'max' => (int) $range->highest];
     }

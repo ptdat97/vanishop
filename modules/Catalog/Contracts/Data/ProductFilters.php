@@ -15,7 +15,7 @@ final readonly class ProductFilters
     /**
      * @param  list<string>  $brandSlugs  thương hiệu (rỗng = mọi brand)
      * @param  array<string, list<string>>  $attributes  mã thuộc tính => mã giá trị
-     * @param  int|null  $priceMin  khoảng giá niêm yết (đơn vị nhỏ nhất của tiền tệ cửa hàng)
+     * @param  int|null  $priceMin  khoảng giá bán (giá thấp nhất khách vãng lai thấy lúc này, đơn vị nhỏ nhất của tiền tệ cửa hàng)
      * @param  array<string, list<string>>  $options  mã loại tuỳ chọn => mã lọc (nhóm màu với loại ô màu, mã giá trị với loại khác)
      */
     public function __construct(

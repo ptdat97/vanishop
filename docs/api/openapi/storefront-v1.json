@@ -601,7 +601,7 @@
                         "name": "price_min",
                         "in": "query",
                         "required": false,
-                        "description": "Giá niêm yết tối thiểu, đơn vị nhỏ nhất của tiền tệ.",
+                        "description": "Giá bán tối thiểu (giá thấp nhất khách vãng lai thấy lúc này, gồm sale/chiến dịch đang chạy), đơn vị nhỏ nhất của tiền tệ.",
                         "schema": {
                             "type": "integer",
                             "minimum": 0,
@@ -612,7 +612,7 @@
                         "name": "price_max",
                         "in": "query",
                         "required": false,
-                        "description": "Giá niêm yết tối đa, đơn vị nhỏ nhất của tiền tệ.",
+                        "description": "Giá bán tối đa (như `price_min`), đơn vị nhỏ nhất của tiền tệ.",
                         "schema": {
                             "type": "integer",
                             "minimum": 0,

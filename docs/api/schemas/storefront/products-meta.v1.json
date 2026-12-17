@@ -223,7 +223,7 @@
                     },
                     "range": {
                         "type": "object",
-                        "description": "Chỉ có ở bộ lọc giá (`display: range`): giá niêm yết nhỏ nhất/lớn nhất, đơn vị nhỏ nhất của tiền tệ.",
+                        "description": "Chỉ có ở bộ lọc giá (`display: range`): giá bán nhỏ nhất/lớn nhất (giá thấp nhất khách vãng lai thấy lúc này của từng sản phẩm), đơn vị nhỏ nhất của tiền tệ.",
                         "required": [
                             "min",
                             "max"

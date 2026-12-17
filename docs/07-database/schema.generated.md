@@ -91,7 +91,7 @@
 | [`product_facet_values`](#product_facet_values) | 3 |
 | [`product_link_group_items`](#product_link_group_items) | 4 |
 | [`product_link_groups`](#product_link_groups) | 5 |
-| [`product_listing`](#product_listing) | 8 |
+| [`product_listing`](#product_listing) | 9 |
 | [`product_option_values`](#product_option_values) | 7 |
 | [`product_options`](#product_options) | 6 |
 | [`product_translations`](#product_translations) | 9 |
@@ -1630,10 +1630,11 @@ Khoá ngoại: link_type_id → link_types(id); root_product_id → products(id)
 | `published_to` | datetime | có |  |
 | `brand_id` | bigint unsigned | có |  |
 | `list_price_min` | bigint | có |  |
+| `sale_price_min` | bigint | có |  |
 | `in_stock` | tinyint(1) |  | `1` |
 | `created_at` | datetime |  |  |
 
-Index: PK (product_id); index (brand_id, status); index (status, created_at, product_id); index (status, list_price_min, product_id); index (status, published_from)
+Index: PK (product_id); index (brand_id, status); index (status, created_at, product_id); index (status, list_price_min, product_id); index (status, published_from); index (status, sale_price_min, product_id)
 
 Khoá ngoại: product_id → products(id) on delete cascade
 

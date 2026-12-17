@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Modules\Catalog\Contracts;
 
 /**
- * Service contract (0.4.4; giá bán 2026-12-16): Pricing ghi giá niêm yết thấp nhất và giá bán thấp nhất của sản phẩm sang Catalog để trang danh sách lọc và sắp
- * xếp theo giá (`ProductSearchQuery::$priceMin/$priceMax`, sort `price_asc`/`price_desc`). Catalog không đọc bảng giá
- * (không phụ thuộc Pricing) — đây là bản sao chỉ dùng cho tìm kiếm, không phải giá bán: giá hiển thị và giá tính tiền
- * luôn do `PriceResolver` quyết định.
+ * Service contract (0.4.4; giá bán 2026-12-16): Pricing ghi giá niêm yết thấp nhất và giá bán thấp nhất của sản phẩm sang
+ * Catalog. Giá bán thấp nhất dùng cho lọc/sắp xếp trang danh sách (`ProductSearchQuery::$priceMin/$priceMax`, sort
+ * `price_asc`/`price_desc`, khoảng giá của bộ lọc) và điều kiện khoảng giá của bộ sưu tập tự động. Catalog không đọc bảng
+ * giá (không phụ thuộc Pricing) — đây là bản sao chỉ dùng cho tìm kiếm: giá hiển thị và giá tính tiền luôn do
+ * `PriceResolver` quyết định.
  */
 interface ListPrices
 {

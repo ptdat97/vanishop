@@ -36,17 +36,17 @@ beforeEach(function () {
     T::seed(fn () => $shirt->valueOf('color')->update(['family' => 'white']));
 });
 
-it('mặc định: thương hiệu, loại tuỳ chọn lọc được (màu theo nhóm màu, size), thuộc tính lọc được — đúng thứ tự, nhãn theo ngôn ngữ; facet không có giá trị thì ẩn', function () {
+it('mặc định: thương hiệu, giá, loại tuỳ chọn lọc được (màu theo nhóm màu, size), thuộc tính lọc được — đúng thứ tự, nhãn theo ngôn ngữ; facet không có giá trị thì ẩn', function () {
     $filters = $this->getJson('/api/storefront/v1/products')->assertOk()->json('meta.filters');
 
-    expect(array_column($filters, 'key'))->toBe(['brand', 'opt:color', 'opt:size', 'attr:material'])
-        ->and($filters[1])->toMatchArray(['param' => 'opt.color', 'label' => 'Màu', 'display' => 'swatch'])
-        ->and(collect($filters[1]['options'])->firstWhere('value', 'black'))->toMatchArray(['label' => 'Đen', 'count' => 1, 'swatch' => '#111827'])
-        ->and($filters[3])->toMatchArray(['param' => 'attr.material', 'label' => 'Chất liệu'])
-        ->and($filters[3]['options'][0])->toMatchArray(['value' => 'silk', 'label' => 'Lụa']);
+    expect(array_column($filters, 'key'))->toBe(['brand', 'price', 'opt:color', 'opt:size', 'attr:material'])
+        ->and($filters[2])->toMatchArray(['param' => 'opt.color', 'label' => 'Màu', 'display' => 'swatch'])
+        ->and(collect($filters[2]['options'])->firstWhere('value', 'black'))->toMatchArray(['label' => 'Đen', 'count' => 1, 'swatch' => '#111827'])
+        ->and($filters[4])->toMatchArray(['param' => 'attr.material', 'label' => 'Chất liệu'])
+        ->and($filters[4]['options'][0])->toMatchArray(['value' => 'silk', 'label' => 'Lụa']);
 
     expect(array_column($this->getJson('/api/storefront/v1/products?q=urbanx')->json('meta.filters'), 'key'))->not->toContain('attr:material');
-    expect(collect($this->getJson('/api/storefront/v1/products', ['X-Vani-Locale' => 'en'])->json('meta.filters.1.options'))->firstWhere('value', 'black')['label'])->toBe('Black');
+    expect(collect($this->getJson('/api/storefront/v1/products', ['X-Vani-Locale' => 'en'])->json('meta.filters.2.options'))->firstWhere('value', 'black')['label'])->toBe('Black');
 });
 
 it('Admin → Catalog → Bộ lọc: đổi thứ tự, tắt, ô màu → storefront theo cấu hình; khoá lạ bị từ chối', function () {
@@ -64,7 +64,7 @@ it('Admin → Catalog → Bộ lọc: đổi thứ tự, tắt, ô màu → stor
     ]])->assertSessionHasNoErrors();
 
     $filters = $this->getJson('/api/storefront/v1/products')->json('meta.filters');
-    expect(array_column($filters, 'key'))->toBe(['attr:material', 'opt:color', 'opt:size'])
+    expect(array_column($filters, 'key'))->toBe(['attr:material', 'opt:color', 'price', 'opt:size'])
         ->and($filters[1]['display'])->toBe('list');
 
     $html = $this->get('/tim-kiem')->assertOk()->assertSee('data-filter="opt:color"', false)->assertDontSee('data-filter="brand"', false)->getContent();
@@ -194,4 +194,14 @@ it('trang tất cả danh mục chỉ dựng thẻ gợi ý (không tính bộ l
     DB::flushQueryLog();
     $this->get('/danh-muc/dam-vay')->assertOk()->assertSee('Đầm lụa đen');
     expect($facets())->not->toBe([])->and($types())->toHaveCount(1);
+});
+
+it('lọc, sắp xếp và khoảng giá theo giá bán khách thấy (gồm sale đang chạy), không theo giá niêm yết', function () {
+    $dressVariant = Variant::query()->orderBy('id')->first();
+    P::priceList(['code' => 'sale', 'type' => 'sale', 'priority' => 10], [$dressVariant->id => [100_000]]);
+    $list = fn (string $query) => $this->getJson('/api/storefront/v1/products'.$query)->assertOk();
+
+    expect(collect($list('?price_max=120000')->json('data'))->pluck('slug')->all())->toBe(['dam-lua-den'])
+        ->and(collect($list('?sort=price_asc')->json('data'))->pluck('slug')->all())->toBe(['dam-lua-den', 'ao-thun-urbanx'])
+        ->and(collect($list('')->json('meta.filters'))->firstWhere('key', 'price')['range'])->toBe(['min' => 100_000, 'max' => 150_000]);
 });
