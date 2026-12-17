@@ -513,6 +513,7 @@ Tổng hợp giới hạn đã biết của các lát R1–R3. Không làm trong
 | L107 ✅ (2026-12-17) | `vani:pricing:sync-sale-prices` chỉ tính lại giá bán của biến thể có giá trong các bảng giá đang bật vừa qua mốc (bắt đầu, kết thúc, mở/đóng lịch tuần) kể từ lần chạy trước (`PriceListScheduler::listsChangedBetween`) | Pricing | — |
 | L108 (2026-12-16) | Plugin chưa góp được loại điều kiện bộ sưu tập tự động (P2 — `CollectionConditionProvider`; Core giữ validation/truy vấn/cache) | Catalog, plugin | Contract cung cấp điều kiện trên read model khi có plugin cần |
 | L109 ✅ (2026-12-17) | Sản phẩm đổi chỉ tính lại bộ sưu tập tự động có điều kiện dùng trường đã đổi (`CollectionRules::refreshChanged`, projector so dữ liệu trước/sau; giá bán, còn hàng cùng cơ chế); sửa tên/mô tả/ảnh không chạm bộ sưu tập. Vẫn đọc điều kiện mọi bộ sưu tập một lần mỗi lô — đủ với vài trăm bộ sưu tập | Catalog | Chỉ mục trường → bộ sưu tập khi số bộ sưu tập lên hàng nghìn |
+| L110 (2026-12-17) | Cài đặt bảng Admin (ẩn/hiện cột, mật độ dòng) lưu trong localStorage theo nhân viên trên từng trình duyệt — đổi máy thì về mặc định. Chưa có cuộn ảo: danh sách lớn đã phân trang ở server (tồn kho, bảng giá, đơn…); danh sách tải hết ở client là phiên kiểm kê (`Counts/Show`, mọi dòng đã đếm) và ma trận biến thể — chậm khi vài nghìn dòng. | Shared (Admin UI), Inventory, Catalog | Lưu cài đặt ở server khi cần đồng bộ nhiều máy; cuộn ảo hoặc phân trang client cho phiên kiểm kê lớn (`useVirtualList` của `@vueuse/core` đã có, không cần thư viện mới) |
 
 ## 7. Quyết định của Owner (2026-11-03)
 

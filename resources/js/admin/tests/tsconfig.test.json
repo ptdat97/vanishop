@@ -10,5 +10,5 @@
         "outDir": "../../../../node_modules/.cache/vani-admin",
         "rootDir": ".."
     },
-    "files": ["../search.ts", "../upload.ts", "../toast.ts", "../skuPicker.ts", "../translate.ts", "../textTranslator.ts", "../http.ts", "../moneyInput.ts", "../listFilters.ts", "../Components/Insights/data.ts", "../Components/Charts/options.ts"]
+    "files": ["../search.ts", "../upload.ts", "../toast.ts", "../skuPicker.ts", "../translate.ts", "../textTranslator.ts", "../http.ts", "../moneyInput.ts", "../listFilters.ts", "../tableSettings.ts", "../Components/Insights/data.ts", "../Components/Charts/options.ts"]
 }

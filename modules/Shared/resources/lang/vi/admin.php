@@ -33,6 +33,12 @@ return [
         'select_all_current_page' => 'Chọn tất cả trên trang hiện tại',
         'select_row_label' => 'Chọn :row_label',
         'sort_label' => 'Sắp xếp theo :label',
+        'density_comfortable' => 'Thoáng',
+        'density_compact' => 'Gọn',
+        'reset_columns' => 'Hiện cột mặc định',
+        'row_density' => 'Mật độ dòng',
+        'table_settings' => 'Cài đặt bảng',
+        'visible_columns' => 'Cột hiển thị',
     ],
     'date_input' => [
         'next_month' => 'Tháng sau',

@@ -36,6 +36,11 @@ Mọi trang Admin của module và plugin đã dùng bộ component. `tests/Arch
 - Dependency được duyệt: `echarts` + `vue-echarts`. Chỉ `@admin/Components/Charts` import; `AdminChart` nạp lười, trang dùng `InsightView` (dữ liệu `Metric`/`Series`/`Breakdown`/`Heatmap`/`Table`). Bộ chọn kỳ dùng chung: `Insights/PeriodPicker`.
 - Ngân sách gzip: JS mọi trang Admin ≤ 200 KB, mỗi chunk nạp theo trang ≤ 350 KB (`tests/Architecture/AdminBundleBudgetTest.php`).
 
+### Bổ sung 2026-12-17 — Cài đặt bảng của `DataTable`
+- Nút "Cài đặt bảng" cuối dòng tiêu đề (`TableSettingsMenu`, Reka `DropdownMenu`): ẩn/hiện cột (cột đầu và cột `actions` luôn hiện; cột khai `hidden` ẩn mặc định, `hideable: false` luôn hiện; cột plugin cũng chọn được) và mật độ dòng Thoáng/Gọn (dùng chung mọi bảng). Lưu theo nhân viên trên trình duyệt (`@admin/tableSettings`, localStorage). Tự bật cho bảng danh sách có `list` (khoá = tên trang Inertia); bảng khác truyền `tableId`, `:table-id="false"` để tắt.
+- Cột đầu (và ô chọn dòng) cố định khi cuộn ngang trên mọi màn hình; cột thao tác cố định bên phải trên điện thoại như trước.
+- Vẫn không dùng TanStack Table: lọc, sắp xếp, phân trang ở server nên thư viện bảng phía client không thêm được gì; đủ bằng `DataTable` + Reka (không dependency mới).
+
 ### Component và style dùng chung
 
 | Thành phần | Cách dùng |
@@ -43,6 +48,7 @@ Mọi trang Admin của module và plugin đã dùng bộ component. `tests/Arch
 | `AdminButton` | Mặc định là nút phụ với `type="button"`. Chọn `variant="primary"` cho thao tác chính, `variant="danger"` cho thao tác nguy hiểm. Với điều hướng Inertia, đặt một `Link` bên trong `AdminButton as-child` để giữ thẻ liên kết. |
 | `AdminPanel` | Khung nền có viền cho Dashboard, Thư viện ảnh và phần mở rộng. Dùng prop `as` khi cần giữ thẻ `section`, `aside` hoặc `form`. Trang tự đặt lưới và khoảng đệm. |
 | `ProgressBar` | Thanh tiến độ tải lên dùng chung trong `FileInput` và `MediaManager`. Truyền `value` từ 0 đến 100 và `label` cho công nghệ hỗ trợ. |
+| `DataTable` | Bảng danh sách: cột, slot `cell-<key>`, sắp xếp qua server, `rowUrl`, chọn dòng; cài đặt bảng (ẩn cột, mật độ) cho danh sách có `list` hoặc `tableId`. |
 | `PageHeader`, `Pagination` | Dùng cho tiêu đề trang và điều hướng trang kết quả. Trang chi tiết/tạo/sửa truyền `back-url` (mũi tên quay lại danh sách) và đặt badge trạng thái ở slot `badges`. Thư viện ảnh dùng `Pagination compact` trong thanh thao tác. |
 | `FormSaveBar` | Thanh lưu dính đáy của mọi form tạo/sửa: Xoá bên trái, nhắc thay đổi chưa lưu và nút Lưu bên phải. |
 | `FormField`, `MoneyInput` | `FormField` tự gắn nhãn với ô nhập, đánh dấu ô bắt buộc (`required`, dấu *) và ô lỗi. `MoneyInput` nhập số tiền: nhóm nghìn khi gõ, ký hiệu tiền theo cấu hình cửa hàng, giá trị là số nguyên minor unit. |

@@ -33,6 +33,12 @@ return [
         'select_all_current_page' => 'Select all on the current page',
         'select_row_label' => 'Select :row_label',
         'sort_label' => 'Sort by :label',
+        'density_comfortable' => 'Comfortable',
+        'density_compact' => 'Compact',
+        'reset_columns' => 'Show default columns',
+        'row_density' => 'Row density',
+        'table_settings' => 'Table settings',
+        'visible_columns' => 'Visible columns',
     ],
     'date_input' => [
         'next_month' => 'Next month',
