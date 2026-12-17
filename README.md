@@ -415,7 +415,23 @@ npm run build
 composer run dev
 ```
 
-Ứng dụng sẽ khởi chạy theo cấu hình development của Laravel.
+Ứng dụng sẽ khởi chạy theo cấu hình development của Laravel. Lệnh này chạy `php artisan dev`, gồm web server, log, Vite và queue worker. Queue worker phụ thuộc `QUEUE_CONNECTION`:
+
+| `QUEUE_CONNECTION` | Worker do `composer run dev` chạy |
+| --- | --- |
+| `database` (mặc định) | `queue:listen` đọc mọi queue (`notifications,fulfillment,default,catalog-sync,low,bulk`) |
+| `redis` | `php artisan horizon` |
+| `failover` | `php artisan horizon` và `queue:listen database` (xử lý job rơi sang bảng `jobs` khi Redis lỗi) |
+
+**Chạy Horizon trên máy dev** (giống production nhiều web node, [ADR-053](docs/19-adr/ADR-053-redis-with-fallback.md)):
+
+1. Cần Redis tại `REDIS_HOST:REDIS_PORT` và extension `phpredis`. Kiểm tra bằng `php artisan tinker --execute 'echo Redis::connection()->ping();'`.
+2. Trong `.env`, đặt `QUEUE_CONNECTION=failover`. Nếu đang dùng `php artisan config:cache`, chạy lại `php artisan config:clear`.
+3. Dừng các `queue:work` chạy tay (chúng chỉ đọc bảng `jobs`), rồi chạy `composer run dev`.
+4. Kiểm tra bằng `php artisan horizon:status` và `php artisan horizon:supervisors`. Máy dev có ba supervisor, mỗi supervisor một worker: `supervisor-1` (`notifications,fulfillment,default`), `supervisor-background` (`catalog-sync,low`) và `supervisor-bulk` (`bulk`, timeout 620 giây). Số tiến trình production ở [production §6](docs/18-operations/production.md).
+5. Dashboard ở `/{đường dẫn Admin}/system/horizon`, cần quyền `system.monitor`. Trang Admin → Hệ thống → Tác vụ vận hành đọc `QUEUE_CONNECTION`: khi lượt "Chạy ngay" chờ quá 2 phút, cảnh báo nhắc chạy `php artisan horizon`.
+
+Worker Horizon giữ code đã nạp lúc khởi động. Sau khi sửa job, listener hoặc service mà job dùng, khởi động lại `composer run dev`. Muốn quay lại queue `database`, đặt `QUEUE_CONNECTION=database` rồi khởi động lại `composer run dev`.
 
 > Lưu ý: `composer run setup` cũng cung cấp quy trình cài đặt tự động gồm Composer dependencies, `.env`, application key, VaniShop installer và frontend build. Có thể sử dụng quy trình này thay cho các bước cài đặt thủ công tương ứng.
 
