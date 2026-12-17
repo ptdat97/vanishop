@@ -25,6 +25,9 @@ final class OperationTaskOverview
     /** Tác vụ chạy nền (không giới hạn thời gian, vd. tạo trước ảnh của thư viện lớn) được chạy lâu hơn trước khi coi là bị ngắt. */
     private const int STALE_BACKGROUND_MINUTES = 1440;
 
+    /** Job đã mở tiến trình nền mà quá ngưỡng này (phút) tiến trình chưa tự ghi nhận: tiến trình không khởi động được. */
+    private const int BACKGROUND_START_MINUTES = 2;
+
     /** Lượt chờ queue quá ngưỡng này (phút) thì cho bấm chạy lại (worker từng dừng, job đã mất). */
     private const int STALE_QUEUED_MINUTES = 30;
 
@@ -148,9 +151,7 @@ final class OperationTaskOverview
             return 'queued';
         }
         if ($state?->status === OperationRunRecorder::RUNNING) {
-            $limit = $task->background ? self::STALE_BACKGROUND_MINUTES : self::STALE_RUNNING_MINUTES;
-
-            return $state->started_at !== null && $state->started_at->lt(CarbonImmutable::now()->subMinutes($limit)) ? 'interrupted' : 'running';
+            return $this->interrupted($task, $state) ? 'interrupted' : 'running';
         }
         if ($state?->status === OperationRunRecorder::FAILED) {
             return 'failed';
@@ -161,6 +162,27 @@ final class OperationTaskOverview
         $due = $this->schedules->lastDueBefore($task->command, CarbonImmutable::now(), self::OVERDUE_GRACE_MINUTES);
 
         return $due !== null && $state->started_at->lt($due->subMinute()) ? 'overdue' : 'ok';
+    }
+
+    /**
+     * Lượt "đang chạy" đã chết: tiến trình ghi nhận không còn trên máy chủ này (worker bị kill vì hết giờ, tiến trình nền bị
+     * dừng), tiến trình nền không khởi động được, hoặc chạy quá ngưỡng thời gian (tiến trình ở máy chủ khác, không kiểm tra được).
+     */
+    private function interrupted(OperationTask $task, OperationTaskState $state): bool
+    {
+        $started = $state->started_at;
+        if ($started === null) {
+            return false;
+        }
+        $now = CarbonImmutable::now();
+        if ($state->pid !== null && ! OperationProcess::alive($state->pid, $state->host)) {
+            return true;
+        }
+        if ($state->pid === null && $task->background && $started->lt($now->subMinutes(self::BACKGROUND_START_MINUTES))) {
+            return true;
+        }
+
+        return $started->lt($now->subMinutes($task->background ? self::STALE_BACKGROUND_MINUTES : self::STALE_RUNNING_MINUTES));
     }
 
     /** Đang chờ queue (chưa treo) quá ngưỡng cảnh báo: worker queue `bulk` không chạy. */

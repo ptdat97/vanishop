@@ -153,7 +153,7 @@ final class OperationRunRecorder
     {
         $this->write(fn () => OperationTaskState::query()->updateOrCreate(['task_key' => $task->key], [
             'status' => self::RUNNING, 'trigger' => self::TRIGGER_MANUAL, 'started_at' => CarbonImmutable::now(), 'finished_at' => null,
-            'duration_ms' => null, 'exit_code' => null, 'error' => null, 'queued_at' => null, 'queued_by' => null,
+            'duration_ms' => null, 'exit_code' => null, 'error' => null, 'pid' => null, 'host' => null, 'queued_at' => null, 'queued_by' => null,
         ]));
     }
 
@@ -174,7 +174,7 @@ final class OperationRunRecorder
     {
         $now = CarbonImmutable::now();
         $this->active[] = ['task' => $task, 'trigger' => $trigger, 'staff' => $staffId, 'started' => $now, 'clock' => hrtime(true) / 1e6, 'error' => null, 'log' => $log === '' ? null : $log];
-        $values = ['status' => self::RUNNING, 'trigger' => $trigger, 'started_at' => $now, 'finished_at' => null, 'duration_ms' => null, 'exit_code' => null, 'error' => null];
+        $values = ['status' => self::RUNNING, 'trigger' => $trigger, 'started_at' => $now, 'finished_at' => null, 'duration_ms' => null, 'exit_code' => null, 'error' => null, ...OperationProcess::current()];
         if ($trigger === self::TRIGGER_MANUAL) {
             $values += ['queued_at' => null, 'queued_by' => null];
         }

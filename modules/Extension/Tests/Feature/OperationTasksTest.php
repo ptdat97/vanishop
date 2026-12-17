@@ -213,6 +213,37 @@ it('báo trễ lịch khi tác vụ theo lịch lâu không chạy, bị ngắt 
     ]));
 });
 
+it('lượt đang chạy mà tiến trình đã chết (worker bị kill, tiến trình nền dừng) là bị ngắt ngay', function () {
+    $host = gethostname();
+    $dead = 2_147_483_647;
+    OperationTaskState::query()->create(['task_key' => 'payment.expire', 'status' => OperationRunRecorder::RUNNING, 'started_at' => now()->subMinute(), 'pid' => $dead, 'host' => $host]);
+    OperationTaskState::query()->create(['task_key' => 'payment.reconcile', 'status' => OperationRunRecorder::RUNNING, 'started_at' => now()->subMinute(), 'pid' => getmypid(), 'host' => $host]);
+    OperationTaskState::query()->create(['task_key' => 'payment.refunds', 'status' => OperationRunRecorder::RUNNING, 'started_at' => now()->subMinute(), 'pid' => $dead, 'host' => 'may-khac']);
+    OperationTaskState::query()->create(['task_key' => 'media.warm', 'status' => OperationRunRecorder::RUNNING, 'started_at' => now()->subMinutes(5)]);
+    expect(app(OperationTaskRegistry::class)->find('media.warm')->background)->toBeTrue();
+
+    ($this->as)(['system.monitor']);
+    $this->get('/admin/operations')->assertInertia(fn (Assert $page) => $page->where('tasks', fn ($tasks) => collect($tasks)->pluck('status', 'key')->only(['payment.expire', 'payment.reconcile', 'payment.refunds', 'media.warm'])->sortKeys()->all() === [
+        'media.warm' => 'interrupted',
+        'payment.expire' => 'interrupted',
+        'payment.reconcile' => 'running',
+        'payment.refunds' => 'running',
+    ]));
+});
+
+it('ghi tiến trình của lượt đang chạy', function () {
+    Artisan::command('vani:test:pid', function () {
+        expect(OperationTaskState::query()->find('test.pid'))->pid->toBe(getmypid())->host->toBe(gethostname());
+
+        return 0;
+    });
+    ($this->define)('test.pid', 'vani:test:pid');
+
+    Artisan::call('vani:test:pid');
+
+    expect(OperationTaskState::query()->find('test.pid')->status)->toBe(OperationRunRecorder::SUCCEEDED);
+});
+
 it('cảnh báo chưa có worker khi lượt chạy tay chờ quá 2 phút, kèm lệnh chạy worker', function () {
     OperationTaskState::query()->create(['task_key' => 'cart.prune', 'queued_at' => now()->subMinutes(5)]);
     OperationTaskState::query()->create(['task_key' => 'catalog.rebuild-listing', 'queued_at' => now()->subSeconds(30)]);

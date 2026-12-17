@@ -64,7 +64,7 @@
 | [`notification_templates`](#notification_templates) | 11 |
 | [`number_sequences`](#number_sequences) | 6 |
 | [`operation_task_runs`](#operation_task_runs) | 11 |
-| [`operation_task_states`](#operation_task_states) | 12 |
+| [`operation_task_states`](#operation_task_states) | 14 |
 | [`option_type_translations`](#option_type_translations) | 4 |
 | [`option_types`](#option_types) | 7 |
 | [`option_value_translations`](#option_value_translations) | 4 |
@@ -1157,6 +1157,8 @@ Index: index (started_at); index (task_key, id); PK (id)
 | `duration_ms` | int unsigned | có |  |
 | `exit_code` | smallint | có |  |
 | `error` | text | có |  |
+| `pid` | int unsigned | có |  |
+| `host` | varchar(255) | có |  |
 | `last_succeeded_at` | datetime | có |  |
 | `last_failed_at` | datetime | có |  |
 | `queued_at` | datetime | có |  |

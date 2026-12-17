@@ -18,6 +18,8 @@ use Illuminate\Support\Carbon;
  * @property int|null $duration_ms
  * @property int|null $exit_code
  * @property string|null $error
+ * @property int|null $pid tiến trình của lượt đang chạy
+ * @property string|null $host máy chủ chạy tiến trình đó
  * @property Carbon|null $last_succeeded_at
  * @property Carbon|null $last_failed_at
  * @property Carbon|null $queued_at
@@ -35,7 +37,7 @@ final class OperationTaskState extends Model
 
     public $timestamps = false;
 
-    protected $fillable = ['task_key', 'status', 'trigger', 'started_at', 'finished_at', 'duration_ms', 'exit_code', 'error', 'last_succeeded_at', 'last_failed_at', 'queued_at', 'queued_by'];
+    protected $fillable = ['task_key', 'status', 'trigger', 'started_at', 'finished_at', 'duration_ms', 'exit_code', 'error', 'pid', 'host', 'last_succeeded_at', 'last_failed_at', 'queued_at', 'queued_by'];
 
     protected function casts(): array
     {
@@ -44,6 +46,7 @@ final class OperationTaskState extends Model
             'finished_at' => 'datetime',
             'duration_ms' => 'integer',
             'exit_code' => 'integer',
+            'pid' => 'integer',
             'last_succeeded_at' => 'datetime',
             'last_failed_at' => 'datetime',
             'queued_at' => 'datetime',
