@@ -708,7 +708,7 @@ Lệnh vận hành (nhóm 14.3–14.7, trừ lệnh cần tham số nhập tay) 
 - **Trang chi tiết:** dòng lệnh, lỗi gần nhất và lịch sử chạy kèm đầu ra của lượt chạy tay. Lịch sử giữ 30 ngày (`vani:operations:prune`), gồm lượt lỗi, lượt chạy tay và mọi lượt của tác vụ chạy từ hằng giờ trở lên. Tác vụ chạy mỗi phút chỉ giữ trạng thái lượt gần nhất.
 - **Quyền:** xem cần `system.monitor` (như Horizon, Pulse). Bấm chạy cần thêm `system.operations.run`.
 - Lượt chạy bằng dòng lệnh trên máy chủ cũng được ghi nhận, với nguồn *Lịch / dòng lệnh*.
-- Không có queue worker thì lượt chạy tay đứng ở *Đang chờ*. Sau 30 phút có thể bấm lại.
+- Lượt chạy tay cần worker của queue `bulk` (§6). Lệnh `php artisan queue:work` không có `--queue` chỉ nhận queue `default`. Khi lượt chạy tay chờ quá 2 phút, trang hiện cảnh báo chưa có worker kèm lệnh `php artisan queue:work --queue=bulk --timeout=620`. Sau 30 phút ở *Đang chờ*, có thể bấm chạy lại.
 - Module và plugin khai tác vụ qua `Shared\Contracts\OperationTasks` hoặc `PluginServiceProvider::operationTasks()` ([plugin-system](../05-plugin/plugin-system.md)).
 
 ### Tra cứu lệnh

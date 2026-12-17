@@ -11,12 +11,14 @@ import { useListQuery } from '@admin/list';
 import type { ListPageProps } from '@admin/types';
 import { Head, router, usePoll } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
+import QueueStalledWarning from '../../Components/QueueStalledWarning.vue';
 import { type OperationTaskRow, operationRunTone, operationStatusTone } from '../../operationTasks';
 
 const props = defineProps<{
     baseUrl: string;
     runUrl: string;
     canRun: boolean;
+    worker: { command: string; minutes: number };
     labels: {
         operation_status: Record<string, string>;
         operation_run_status: Record<string, string>;
@@ -86,6 +88,8 @@ const columns = [
                 {{ t('extension::admin.operations_index.run_now') }}
             </AdminButton>
         </PageHeader>
+
+        <QueueStalledWarning v-if="task.waiting_long" :command="worker.command" :minutes="worker.minutes" />
 
         <AdminPanel as="section" class="mb-4 p-4 text-sm">
             <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">

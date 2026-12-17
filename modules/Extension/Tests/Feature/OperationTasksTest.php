@@ -208,6 +208,21 @@ it('báo trễ lịch khi tác vụ theo lịch lâu không chạy, bị ngắt 
     ]));
 });
 
+it('cảnh báo chưa có worker khi lượt chạy tay chờ quá 2 phút, kèm lệnh chạy worker', function () {
+    OperationTaskState::query()->create(['task_key' => 'cart.prune', 'queued_at' => now()->subMinutes(5)]);
+    OperationTaskState::query()->create(['task_key' => 'catalog.rebuild-listing', 'queued_at' => now()->subSeconds(30)]);
+
+    ($this->as)(['system.monitor']);
+    $this->get('/admin/operations')->assertInertia(fn (Assert $page) => $page
+        ->where('worker.command', 'php artisan queue:work --queue=bulk --timeout=620')
+        ->where('tasks', fn ($tasks) => collect($tasks)->pluck('waiting_long', 'key')->only(['cart.prune', 'catalog.rebuild-listing', 'payment.expire'])->sortKeys()->all() === [
+            'cart.prune' => true,
+            'catalog.rebuild-listing' => false,
+            'payment.expire' => false,
+        ]));
+    $this->get('/admin/operations/cart.prune')->assertInertia(fn (Assert $page) => $page->where('task.waiting_long', true)->where('task.status', 'queued'));
+});
+
 it('vani:operations:prune xoá lịch sử quá 30 ngày, giữ lịch sử mới', function () {
     OperationTaskRun::query()->create(['task_key' => 'cart.prune', 'trigger' => 'schedule', 'status' => 'succeeded', 'started_at' => now()->subDays(31)]);
     OperationTaskRun::query()->create(['task_key' => 'cart.prune', 'trigger' => 'schedule', 'status' => 'succeeded', 'started_at' => now()->subDays(2)]);

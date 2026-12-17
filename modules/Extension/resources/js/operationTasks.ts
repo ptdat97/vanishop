@@ -13,6 +13,7 @@ export type OperationTaskRow = {
     started_at: string | null;
     duration: string | null;
     failed: boolean;
+    waiting_long: boolean;
 };
 
 export type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';

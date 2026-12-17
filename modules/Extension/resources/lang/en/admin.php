@@ -141,6 +141,7 @@ return [
         'settings_title' => 'Settings: :title',
     ],
     'operations_index' => [
+        'queue_stalled' => 'Tasks have been queued for over :minutes minutes without running: no worker is processing the bulk queue. Servers: check the vanishop-queue-bulk supervisor program or Horizon. Local development: run the command below.',
         'title' => 'Operation tasks',
         'subtitle' => 'Background commands that keep store data correct: schedule, last run and run now when needed.',
         'search' => 'Search by name, description or command',

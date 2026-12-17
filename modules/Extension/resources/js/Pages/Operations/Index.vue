@@ -10,6 +10,7 @@ import { codeOptions, labelOptions } from '@admin/options';
 import { inputClass } from '@admin/styles';
 import { Head, router, usePoll } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
+import QueueStalledWarning from '../../Components/QueueStalledWarning.vue';
 import { type OperationTaskRow, operationStatusTone } from '../../operationTasks';
 
 const props = defineProps<{
@@ -17,6 +18,7 @@ const props = defineProps<{
     runUrl: string;
     runLimit: number;
     canRun: boolean;
+    worker: { command: string; minutes: number };
     labels: {
         operation_status: Record<string, string>;
         operation_group: Record<string, string>;
@@ -42,6 +44,9 @@ const shown = computed(() => {
             (!status.value || task.status === status.value),
     );
 });
+
+/** Lượt chạy tay chờ quá lâu: worker queue `bulk` không chạy. */
+const stalled = computed(() => props.tasks.some((task) => task.waiting_long));
 
 const attention = computed(() => props.tasks.filter((task) => ['failed', 'interrupted', 'overdue'].includes(task.status)).length);
 
@@ -91,6 +96,8 @@ const columns = [
     <div>
         <Head :title="t('extension::admin.operations_index.title')" />
         <PageHeader :title="t('extension::admin.operations_index.title')" :subtitle="t('extension::admin.operations_index.subtitle')" />
+
+        <QueueStalledWarning v-if="stalled" :command="worker.command" :minutes="worker.minutes" />
 
         <div class="mb-3 flex flex-wrap items-center gap-2">
             <input v-model="q" :class="[inputClass, 'w-72']" :placeholder="t('extension::admin.operations_index.search')" :aria-label="t('extension::admin.operations_index.search')" />

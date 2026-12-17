@@ -25,6 +25,12 @@ final class OperationTaskOverview
     /** Lượt chờ queue quá ngưỡng này (phút) thì cho bấm chạy lại (worker từng dừng, job đã mất). */
     private const int STALE_QUEUED_MINUTES = 30;
 
+    /** Lượt chạy tay chờ quá ngưỡng này (phút) mà worker chưa nhận: trang cảnh báo chưa có worker cho queue `bulk`. */
+    public const int QUEUE_WAIT_WARNING_MINUTES = 2;
+
+    /** Lệnh chạy worker cho lượt "Chạy ngay" (RunOperationTaskJob ở queue `bulk`, timeout 600 giây). */
+    public const string WORKER_COMMAND = 'php artisan queue:work --queue=bulk --timeout=620';
+
     /** Lượt theo lịch được phép trễ (phút) trước khi báo trễ lịch: cron chạy lần lượt, lệnh trước có thể chậm. */
     private const int OVERDUE_GRACE_MINUTES = 10;
 
@@ -125,6 +131,7 @@ final class OperationTaskOverview
             'started_at' => StoreClock::format($state?->started_at),
             'duration' => self::duration($state?->duration_ms),
             'failed' => $state?->status === OperationRunRecorder::FAILED,
+            'waiting_long' => $this->waitingLong($state),
         ];
     }
 
@@ -148,6 +155,17 @@ final class OperationTaskOverview
         $due = $this->schedules->lastDueBefore($task->command, CarbonImmutable::now(), self::OVERDUE_GRACE_MINUTES);
 
         return $due !== null && $state->started_at->lt($due->subMinute()) ? 'overdue' : 'ok';
+    }
+
+    /** Đang chờ queue (chưa treo) quá ngưỡng cảnh báo: worker queue `bulk` không chạy. */
+    private function waitingLong(?OperationTaskState $state): bool
+    {
+        $queuedAt = $state?->queued_at;
+        $now = CarbonImmutable::now();
+
+        return $queuedAt !== null
+            && $queuedAt->lt($now->subMinutes(self::QUEUE_WAIT_WARNING_MINUTES))
+            && $queuedAt->gte($now->subMinutes(self::STALE_QUEUED_MINUTES));
     }
 
     private function scheduleLabel(OperationTask $task): string
