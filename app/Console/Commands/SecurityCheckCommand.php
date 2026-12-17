@@ -9,7 +9,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Redis;
 use Modules\Extension\Application\PendingMigrations;
 use Modules\Notification\Application\Mail\MailSettings;
-use Modules\Shared\Support\ResilientRedisStore;
+use Modules\Shared\Support\RedisCacheDatabase;
 use Modules\Shared\Support\StorefrontOrigin;
 use Modules\Storefront\Application\Headless\DeliverCacheInvalidation;
 use Throwable;
@@ -101,7 +101,7 @@ final class SecurityCheckCommand extends Command
 
         if ((int) config('vanishop.deployment.web_nodes', 1) > 1) {
             return [
-                ['warning', 'QUEUE_CONNECTION nên là failover (Redis + Horizon, dự phòng database — ADR-053) khi chạy nhiều web node', in_array($queue, ['sync', 'database'], true)],
+                ['warning', 'QUEUE_CONNECTION nên là redis (Horizon) khi chạy nhiều web node', in_array($queue, ['sync', 'database'], true)],
                 ['warning', 'CACHE_STORE nên là redis khi chạy nhiều web node (dùng chung giữa server, khoá scheduler onOneServer)', in_array($cache, ['file', 'array', 'database'], true)],
                 ['warning', 'SESSION_DRIVER nên là redis khi chạy nhiều web node', in_array($session, ['file', 'array'], true)],
             ];
@@ -124,7 +124,7 @@ final class SecurityCheckCommand extends Command
     {
         $queues = app(QueueWait::class);
         $durable = array_filter([
-            'queue' => $queues->driver() === 'redis' ? (string) config('queue.connections.'.$queues->connection().'.connection', 'default') : null,
+            'queue' => $queues->driver() === 'redis' ? (string) config('queue.connections.'.config('queue.default').'.connection', 'default') : null,
             'session' => config('session.driver') === 'redis' ? (string) (config('session.connection') ?? 'default') : null,
         ]);
 
@@ -140,8 +140,7 @@ final class SecurityCheckCommand extends Command
     }
 
     /**
-     * Cache trên Redis (ADR-053): không có store dự phòng thì Redis lỗi là cả trang lỗi; DB cache trùng DB của queue/phiên
-     * thì Redis hồi phục không xoá được bản cũ (FLUSHDB xoá cả job), "Xoá cache" trong Admin cũng bị chặn.
+     * Cache trên Redis: DB cache trùng DB của queue/phiên thì "Xoá cache" trong Admin bị chặn (FLUSHDB xoá cả job và phiên).
      *
      * @return list<array{0: 'error'|'warning', 1: string, 2: bool}>
      */
@@ -154,8 +153,7 @@ final class SecurityCheckCommand extends Command
         $connection = (string) ($store['connection'] ?? 'default');
 
         return [
-            ['warning', 'Cache Redis không có store dự phòng (CACHE_REDIS_FALLBACK trống) — Redis lỗi thì mọi trang lỗi theo', (string) ($store['fallback'] ?? '') === ''],
-            ['warning', "Cache Redis [{$connection}] trùng DB với kết nối default (queue/phiên) — đặt REDIS_CACHE_DB khác REDIS_DB để xoá được cache khi Redis hồi phục", ResilientRedisStore::sharesDatabaseWithDefault($connection)],
+            ['warning', "Cache Redis [{$connection}] trùng DB với kết nối default (queue/phiên) — đặt REDIS_CACHE_DB khác REDIS_DB để xoá được cache ở Admin", RedisCacheDatabase::sharesWithDefault($connection)],
         ];
     }
 

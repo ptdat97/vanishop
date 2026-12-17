@@ -23,35 +23,9 @@ final class QueueWait
         return array_values(array_unique($names ?: ['default']));
     }
 
-    /**
-     * Kết nối queue chính: `QUEUE_CONNECTION=failover` (ADR-053) thì là kết nối đầu tiên của chuỗi (redis), các kết nối sau
-     * chỉ nhận job khi kết nối trước lỗi.
-     */
-    public function connection(): string
-    {
-        $default = (string) config('queue.default');
-
-        return config("queue.connections.{$default}.driver") === 'failover'
-            ? (string) (config("queue.connections.{$default}.connections")[0] ?? $default)
-            : $default;
-    }
-
-    /**
-     * @return list<string> kết nối dự phòng của `failover` (rỗng khi không dùng failover)
-     */
-    public function fallbackConnections(): array
-    {
-        $default = (string) config('queue.default');
-        if (config("queue.connections.{$default}.driver") !== 'failover') {
-            return [];
-        }
-
-        return array_values(array_slice((array) config("queue.connections.{$default}.connections"), 1));
-    }
-
     public function driver(): string
     {
-        return (string) config('queue.connections.'.$this->connection().'.driver');
+        return (string) config('queue.connections.'.config('queue.default').'.driver');
     }
 
     /**
@@ -63,7 +37,7 @@ final class QueueWait
             'redis' => class_exists(WaitTimeCalculator::class)
                 ? array_map(fn (mixed $seconds): int => (int) $seconds, app(WaitTimeCalculator::class)->calculate())
                 : [],
-            'database' => $this->databaseWait($this->connection()),
+            'database' => $this->databaseWait((string) config('queue.default')),
             default => [],
         };
     }

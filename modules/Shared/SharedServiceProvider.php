@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Shared;
 
-use Illuminate\Cache\CacheManager;
 use Illuminate\Cache\RateLimiting\Limit;
-use Illuminate\Cache\RedisStore;
 use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Cache\Repository;
@@ -50,7 +48,6 @@ use Modules\Shared\Support\DatabaseSessionHandler;
 use Modules\Shared\Support\ExternalCalls;
 use Modules\Shared\Support\ModuleServiceProvider;
 use Modules\Shared\Support\MoneyFormatter;
-use Modules\Shared\Support\ResilientRedisStore;
 use Modules\Shared\Support\StorefrontOrigin;
 use Psr\Http\Message\RequestInterface;
 use Throwable;
@@ -82,31 +79,6 @@ final class SharedServiceProvider extends ModuleServiceProvider
         $this->app->scoped(StorefrontOrigin::class, fn (): StorefrontOrigin => new StorefrontOrigin(
             fn (string $key, mixed $default): mixed => $this->app->make(Settings::class)->explicit('core')[$key] ?? $default,
         ));
-        $this->app->extend('cache', fn (CacheManager $cache): CacheManager => self::registerResilientRedis($cache));
-    }
-
-    /**
-     * Driver `redis` của cache có dự phòng (ADR-053): `cache.stores.<store>.fallback` là tên store dùng khi Redis lỗi; trống
-     * hoặc trỏ vào một store Redis khác thì giữ store Redis gốc của Laravel.
-     */
-    private static function registerResilientRedis(CacheManager $cache): CacheManager
-    {
-        return $cache->extend('redis', function (Application $app, array $config) use ($cache): Repository {
-            $connection = (string) ($config['connection'] ?? 'default');
-            $prefix = (string) ($config['prefix'] ?? $app['config']['cache.prefix']);
-            $serializable = $app['config']['cache.serializable_classes'] ?? null;
-            $fallback = (string) ($config['fallback'] ?? '');
-
-            $store = $fallback === '' || $app['config']["cache.stores.{$fallback}.driver"] === 'redis'
-                ? new RedisStore($app['redis'], $prefix, $connection, $serializable)
-                : new ResilientRedisStore(
-                    $app['redis'], $prefix, $connection, $serializable,
-                    fn () => $cache->store($fallback)->getStore(),
-                    max(1, (int) ($config['retry_after'] ?? 30)),
-                );
-
-            return $cache->repository($store->setLockConnection($config['lock_connection'] ?? $connection), $config);
-        });
     }
 
     public function boot(Router $router): void

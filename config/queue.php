@@ -82,16 +82,6 @@ return [
             'driver' => 'background',
         ],
 
-        // Nhiều web node (ADR-053): QUEUE_CONNECTION=failover — job vào Redis (Horizon); Redis lỗi thì vào bảng `jobs`, lệnh
-        // vani:queue:fallback-work (scheduler) xử lý.
-        'failover' => [
-            'driver' => 'failover',
-            'connections' => [
-                'redis',
-                'database',
-            ],
-        ],
-
     ],
 
     /*

@@ -11,7 +11,7 @@ use Illuminate\Validation\ValidationException;
 use Modules\Extension\Contracts\SettingPermissions;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Shared\Contracts\PageCacheInvalidator;
-use Modules\Shared\Support\ResilientRedisStore;
+use Modules\Shared\Support\RedisCacheDatabase;
 
 /**
  * Admin → Cài đặt → "Xoá cache": xoá store cache mặc định như `php artisan cache:clear` (cache trang, cài đặt, số đếm,
@@ -48,6 +48,6 @@ final class CacheController
             return false;
         }
 
-        return ResilientRedisStore::sharesDatabaseWithDefault((string) ($store['connection'] ?? 'default'));
+        return RedisCacheDatabase::sharesWithDefault((string) ($store['connection'] ?? 'default'));
     }
 }

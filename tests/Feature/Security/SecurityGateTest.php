@@ -75,7 +75,7 @@ it('vani:security:check: một web node (ADR-052) không khuyên Redis cho queue
 
     config(['queue.default' => 'database', 'cache.default' => 'database', 'session.driver' => 'file', 'vanishop.deployment.web_nodes' => 2]);
     $this->artisan('vani:security:check')
-        ->expectsOutputToContain('QUEUE_CONNECTION nên là failover (Redis + Horizon, dự phòng database — ADR-053) khi chạy nhiều web node')
+        ->expectsOutputToContain('QUEUE_CONNECTION nên là redis (Horizon) khi chạy nhiều web node')
         ->expectsOutputToContain('CACHE_STORE nên là redis khi chạy nhiều web node')
         ->expectsOutputToContain('SESSION_DRIVER nên là redis khi chạy nhiều web node')
         ->assertSuccessful();
@@ -121,7 +121,7 @@ it('vani:security:check: Redis giữ queue/session phải noeviction; không k�
     'không kết nối' => [new RuntimeException('Connection refused'), 'không kết nối được'],
 ]);
 
-it('vani:security:check: cache Redis không có store dự phòng hoặc trùng DB với queue/phiên → cảnh báo (ADR-053)', function () {
+it('vani:security:check: cache Redis trùng DB với queue/phiên → cảnh báo (xoá cache ở Admin bị chặn)', function () {
     app()->detectEnvironment(fn () => 'production');
     config([
         'app.debug' => false, 'app.key' => 'base64:'.base64_encode(random_bytes(32)), 'app.url' => 'https://shop.vn', 'session.secure' => true,
@@ -131,9 +131,8 @@ it('vani:security:check: cache Redis không có store dự phòng hoặc trùng 
     ]);
     $this->artisan('vani:security:check')->doesntExpectOutputToContain('Cache Redis')->assertSuccessful();
 
-    config(['cache.stores.redis.fallback' => '', 'database.redis.cache.database' => '0']);
+    config(['database.redis.cache.database' => '0']);
     $this->artisan('vani:security:check')
-        ->expectsOutputToContain('Cache Redis không có store dự phòng')
         ->expectsOutputToContain('Cache Redis [cache] trùng DB với kết nối default')
         ->assertSuccessful();
 });

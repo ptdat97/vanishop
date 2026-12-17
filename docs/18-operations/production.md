@@ -27,17 +27,13 @@
 
 Khoá của scheduler và `Cache::lock` đi theo store cache: cache trên Redis dùng chung thì khoá mới có hiệu lực giữa các server. CI chạy cả bộ test thêm một lượt với cache + session trên Redis.
 
-**Redis lỗi thì chạy dự phòng** ([ADR-053](../19-adr/ADR-053-redis-with-fallback.md), từ 0.5.138):
+**Redis lỗi thì cửa hàng gián đoạn** ([ADR-056](../19-adr/ADR-056-redis-without-fallback.md)): không có dự phòng.
 
-- **Cache (`CACHE_STORE=redis`)**: tự chuyển sang store `CACHE_REDIS_FALLBACK` (mặc định `database`). Trang vẫn bán được, chỉ chậm hơn.
-  - Mỗi node có một cầu dao: file `storage/framework/cache/redis-down-<kết nối>`.
-  - Sau `CACHE_REDIS_RETRY_AFTER` giây (mặc định 30), node thử Redis lại. Redis trả lời thì node quay về Redis và xoá DB cache trên Redis, vì dữ liệu ở đó đã cũ.
-  - Muốn xoá được, `REDIS_CACHE_DB` phải khác DB của queue/phiên. Nếu trùng, `vani:security:check` cảnh báo.
-- **Phiên (`SESSION_DRIVER=redis`)**: cũng chuyển sang store dự phòng. Khách đăng nhập trong lúc Redis lỗi phải đăng nhập lại khi Redis hồi phục.
-- **Queue (`QUEUE_CONNECTION=failover`)**: job vào Redis (Horizon). Redis lỗi lúc đẩy job thì job vào bảng `jobs`, và `vani:queue:fallback-work` (scheduler, mỗi phút) xử lý.
-  - Lệnh này cũng xử lý job trên Redis khi Horizon không chạy.
-  - Đây chỉ là lưới an toàn. `vani:production:check --runtime` vẫn yêu cầu Horizon.
+- Cache, phiên (`SESSION_DRIVER=redis`) và queue (`QUEUE_CONNECTION=redis`) cần Redis. Redis không trả lời thì request trả lỗi 500, `/health` báo `cache: fail` (HTTP 503), scheduler bỏ lượt chạy, job đẩy lúc đó không vào được queue.
+- Redis chạy lại thì mọi thứ chạy tiếp, không cần dọn dữ liệu.
+- Horizon dừng thì job nằm trên Redis tới khi Horizon chạy lại. `vani:production:check --runtime` báo lỗi khi Horizon không chạy.
 - **Timeout**: `REDIS_TIMEOUT` (mặc định 1 giây) và `REDIS_READ_TIMEOUT` (mặc định 5 giây). Redis treo thì báo lỗi nhanh, không treo request 60 giây.
+- `REDIS_CACHE_DB` nên khác DB của queue/phiên: nút "Xoá cache" ở Admin chạy FLUSHDB trên DB cache và bị chặn khi trùng. `vani:security:check` cảnh báo khi trùng.
 
 ## 2. Biến môi trường production
 
@@ -52,7 +48,7 @@ Bắt đầu từ `.env.example`, đổi/thêm các giá trị sau. **Sau khi `c
 | `LOG_STACK` | `json` | Mỗi dòng log một JSON có `extra.correlation_id` — đẩy vào hệ thu log, lọc theo một luồng đặt hàng |
 | `DB_*` | User riêng, chỉ quyền trên DB của app | MySQL cùng máy với web: đặt `DB_SOCKET` (unix socket) thay `127.0.0.1`. Mỗi request mở một kết nối TCP mới; ở vài trăm request/giây, cổng đã đóng nằm ở TIME_WAIT làm hết cổng tạm (`Can't assign requested address`) — gặp khi đo local 2026-12-03. MySQL ở máy khác: nới `net.ipv4.ip_local_port_range`, bật `net.ipv4.tcp_tw_reuse` Truy vấn ghép tham số ở client (`PDO::ATTR_EMULATE_PREPARES`, `config/database.php`): một vòng mạng mỗi truy vấn — DB ở máy khác càng lợi |
 | `VANI_WEB_NODES` | `1` (mặc định) hoặc số node | [ADR-052](../19-adr/ADR-052-sme-load-targets.md). `vani:security:check` và `vani:production:check` kiểm queue/cache/session theo số này |
-| `CACHE_STORE` / `SESSION_DRIVER` / `QUEUE_CONNECTION` | Một node: `database` / `database` / `database` (`file` cũng được cho cache/session). Nhiều node: `redis` / `redis` (hoặc `database`) / `failover` | Một node: `sync` (job chạy trong request) và `array` (không giữ gì giữa request) bị cảnh báo. Nhiều node cần store dùng chung; `failover` = Redis (Horizon), Redis lỗi thì vào `database` ([ADR-053](../19-adr/ADR-053-redis-with-fallback.md)) |
+| `CACHE_STORE` / `SESSION_DRIVER` / `QUEUE_CONNECTION` | Một node: `database` / `database` / `database` (`file` cũng được cho cache/session). Nhiều node: `redis` / `redis` (hoặc `database`) / `redis` | Một node: `sync` (job chạy trong request) và `array` (không giữ gì giữa request) bị cảnh báo. Nhiều node cần store dùng chung; queue `redis` chạy bằng Horizon, Redis lỗi thì gián đoạn ([ADR-056](../19-adr/ADR-056-redis-without-fallback.md)) |
 | `PULSE_INGEST_DRIVER` | `redis` | Mặc định `storage` ghi Pulse thẳng vào MySQL ở **mỗi request** (cả lượt trúng cache trang): các request chờ khoá dòng `pulse_aggregates` của nhau — thử tải trang chủ trúng cache 97 req/s so với ~650 req/s khi ingest qua Redis (0.5.124). Scheduler chạy `vani:pulse:digest` mỗi phút để đưa số liệu vào DB, không cần thêm tiến trình `pulse:work`; dashboard Pulse chậm tối đa ~1 phút. `vani:production:check` cảnh báo khi chưa đặt |
 | `SESSION_SECURE_COOKIE` | `true` | Cookie chỉ gửi qua HTTPS |
 | `VANI_TRUSTED_PROXIES` | IP/CIDR của load balancer/CDN, hoặc `*` nếu app chỉ nhận traffic qua LB | Thiếu → IP khách là IP của LB (allowlist Admin, giới hạn OTP sai) và app không biết request là HTTPS |
@@ -490,11 +486,7 @@ stdout_logfile=/var/www/vanishop/shared/storage/logs/horizon.log
 
 Horizon cấp worker riêng cho ba nhóm. Production mặc định giữ 6 tiến trình cho `notifications,fulfillment,default` và cho phép `catalog-sync,low` và `bulk` tăng từ 1 lên tối đa 2 tiến trình mỗi nhóm. Số tiến trình từng nhóm chỉnh qua `HORIZON_PRIMARY_PROCESSES`, `HORIZON_BACKGROUND_PROCESSES` và `HORIZON_BULK_PROCESSES`. Các môi trường khác chạy một tiến trình mỗi nhóm. Dashboard nằm tại `/{đường dẫn Admin}/system/horizon` và yêu cầu quyền `system.monitor`.
 
-Khi dùng `QUEUE_CONNECTION=failover`, chạy các worker database cùng Horizon để xử lý ngay job chuyển sang bảng `jobs`. Scheduler chạy `horizon:snapshot` mỗi 5 phút và `vani:queue:fallback-work` mỗi phút. Worker dự phòng dùng ngân sách 50 giây giữa các job và hoàn thành job hiện tại trước khi thoát.
-
-- `vani:queue:fallback-work` xử lý job đã rơi sang bảng `jobs` (Redis lỗi lúc đẩy).
-- Khi Horizon dừng, worker dự phòng lấy cả job Redis hẹn giờ đã đến hạn và job có lượt giữ chỗ đã hết hạn. `horizon:pause` vẫn giữ queue Redis ở chế độ tạm dừng.
-- Lần nào lệnh phải xử lý thay đều ghi log cảnh báo.
+Khi dùng `QUEUE_CONNECTION=redis`, scheduler chạy `horizon:snapshot` mỗi 5 phút. Không có worker thay Horizon: Horizon dừng thì job chờ trên Redis tới khi Horizon chạy lại (supervisor tự khởi động lại).
 
 Queue `database` (một node) không đăng ký lệnh nào của Horizon.
 
@@ -616,7 +608,7 @@ Sự cố thường gặp:
 | Ảnh storefront 404 | Nginx chặn fallback `/cache/`; thư mục `public/cache` không ghi được | Sửa location §7; quyền ghi cho user PHP-FPM |
 | Một plugin làm sập site | Lỗi trong plugin | Tạm đặt `VANI_PLUGINS_SAFE_MODE=true` + `optimize` (không nạp plugin nào — site chạy Core, **không có thanh toán/giao hàng**), xác định plugin, `vani:plugin:disable <id>`, tắt safe mode |
 | `integration_outbox` degraded | Đối tác/ERP lỗi, message dead | Admin → Tích hợp; `vani:integration:replay` sau khi đối tác ổn |
-| `/health` cache `degraded` "Redis lỗi, đang dùng store dự phòng"; cảnh báo `redis.fallback` | Redis chết, đầy bộ nhớ hoặc mất mạng ([ADR-053](../19-adr/ADR-053-redis-with-fallback.md)) | Trang vẫn chạy trên store dự phòng. Sửa Redis: `redis-cli ping`, `INFO memory`, `maxmemory`. Hồi phục thì sau ≤ `CACHE_REDIS_RETRY_AFTER` giây mỗi node tự quay lại và xoá cache cũ trên Redis. Job đã rơi vào bảng `jobs` được `vani:queue:fallback-work` xử lý |
+| Trang lỗi 500, `/health` cache `fail` (503) | Redis chết, đầy bộ nhớ hoặc mất mạng ([ADR-056](../19-adr/ADR-056-redis-without-fallback.md)) | Không có dự phòng: sửa Redis (`redis-cli ping`, `INFO memory`, `maxmemory`). Redis chạy lại thì trang chạy tiếp; job đẩy trong lúc lỗi không vào queue, kiểm tra đơn trong khoảng đó (email, vận đơn) |
 | IP khách trong log/allowlist toàn là IP LB | Thiếu `VANI_TRUSTED_PROXIES` | Đặt biến, `optimize` |
 
 ## 11. Bảo mật tối thiểu
@@ -681,16 +673,12 @@ docker compose -f compose.yaml -f compose.dev.yaml up -d --build
 docker compose -f compose.yaml -f compose.dev.yaml exec -u www-data app php artisan vani:install
 ```
 
-**Redis + Horizon trên staging** (diễn tập cấu hình nhiều node và dự phòng Redis — [ADR-053](../19-adr/ADR-053-redis-with-fallback.md)):
+**Redis + Horizon trên staging** (diễn tập cấu hình nhiều node — [ADR-056](../19-adr/ADR-056-redis-without-fallback.md)):
 
-1. Trong `.env`, đặt `REDIS_HOST=redis`, `CACHE_STORE=redis`, `QUEUE_CONNECTION=failover`, `HORIZON_AUTOSTART=true`.
+1. Trong `.env`, đặt `REDIS_HOST=redis`, `CACHE_STORE=redis`, `QUEUE_CONNECTION=redis`, `HORIZON_AUTOSTART=true`.
 2. Chạy `COMPOSE_PROFILES=redis docker compose up -d`.
 
-Container chạy thêm Horizon. Worker `queue:work database` vẫn chạy để xử lý job rơi sang bảng `jobs`. Thử sự cố như sau:
-
-- `docker compose stop redis`: trang và đặt đơn vẫn chạy, `/health` báo cache `degraded`, cảnh báo `redis.fallback` mở.
-- `docker compose start redis`: sau ≤ 30 giây, các node quay lại Redis.
-- `supervisorctl stop horizon`: `vani:queue:fallback-work` xử lý job trên Redis mỗi phút.
+Container chạy thêm Horizon (worker `queue:work database` vẫn chạy nhưng không có job). Thử sự cố: `docker compose stop redis` thì trang lỗi 500 và `/health` trả 503; `docker compose start redis` thì chạy tiếp ngay.
 
 `public/storage` do Herd tạo là link tuyệt đối tới thư mục trên máy — container không đi theo được (ảnh không hiện trong Docker dev). Chạy một lần `php artisan storage:link --relative --force` trên máy: link tương đối dùng được cả Herd lẫn Docker. Chạy staging và dev cùng lúc trên một máy: đổi `APP_PORT`, `MAILPIT_PORT`, `DOCKER_SUBNET`, `DOCKER_K6_IP` và tên project (`-p`).
 
@@ -712,7 +700,7 @@ Lệnh vận hành (nhóm 14.3–14.7, trừ lệnh cần tham số nhập tay) 
 - **Trang chi tiết:** dòng lệnh, lỗi gần nhất và lịch sử chạy kèm đầu ra của lượt chạy tay. Lịch sử giữ 30 ngày (`vani:operations:prune`), gồm lượt lỗi, lượt chạy tay và mọi lượt của tác vụ chạy từ hằng giờ trở lên. Tác vụ chạy mỗi phút chỉ giữ trạng thái lượt gần nhất.
 - **Quyền:** xem cần `system.monitor` (như Horizon, Pulse). Bấm chạy cần thêm `system.operations.run`.
 - Lượt chạy bằng dòng lệnh trên máy chủ cũng được ghi nhận, với nguồn *Lịch / dòng lệnh*.
-- Lượt chạy tay của tác vụ *Hàng đợi* và *Tiến trình nền* cần worker của queue `bulk` (§6). Một node: chương trình `vanishop-queue-bulk`. Lệnh `php artisan queue:work` không có `--queue` chỉ nhận queue `default`. Nhiều node (Horizon): `supervisor-bulk` trong `config/horizon.php`. Khi lượt chạy tay chờ quá 2 phút, trang hiện cảnh báo theo queue đang dùng. Với queue `database`, cảnh báo kèm lệnh `php artisan queue:work --queue=bulk --timeout=620`. Với Redis (`redis` hoặc `failover`), cảnh báo nhắc kiểm tra `horizon:status`, chương trình `vanishop-horizon`, `horizon:continue` khi Horizon đang tạm dừng, và kèm lệnh `php artisan horizon`. Sau 30 phút ở *Đang chờ*, có thể bấm chạy lại.
+- Lượt chạy tay của tác vụ *Hàng đợi* và *Tiến trình nền* cần worker của queue `bulk` (§6). Một node: chương trình `vanishop-queue-bulk`. Lệnh `php artisan queue:work` không có `--queue` chỉ nhận queue `default`. Nhiều node (Horizon): `supervisor-bulk` trong `config/horizon.php`. Khi lượt chạy tay chờ quá 2 phút, trang hiện cảnh báo theo queue đang dùng. Với queue `database`, cảnh báo kèm lệnh `php artisan queue:work --queue=bulk --timeout=620`. Với `redis`, cảnh báo nhắc kiểm tra `horizon:status`, chương trình `vanishop-horizon`, `horizon:continue` khi Horizon đang tạm dừng, và kèm lệnh `php artisan horizon`. Sau 30 phút ở *Đang chờ*, có thể bấm chạy lại.
 - Trong Horizon, job `RunOperationTaskJob` có tag `operation-task:<mã tác vụ>` và `staff:<id>`. Tag hiện ở chi tiết job. Trang *Failed Jobs* tìm được theo tag. Muốn theo dõi mọi lượt của một tác vụ, thêm tag đó ở *Monitoring*, vì Horizon chỉ lưu danh sách job theo tag cho tag đang theo dõi.
 - Tiến trình nền tự tách khỏi nhóm tiến trình của worker (`posix_setsid`). Vì vậy `horizon:terminate`, Horizon thu nhỏ worker, `supervisorctl stop` hay Ctrl+C ở terminal đều không dừng nó. Nó chạy trên máy của worker đã nhận job, và đầu ra ghi vào `storage` của máy đó. Lịch sử trong Admin vẫn có phần cuối đầu ra.
 - Module và plugin khai tác vụ qua `Shared\Contracts\OperationTasks` hoặc `PluginServiceProvider::operationTasks()` ([plugin-system](../05-plugin/plugin-system.md)).
@@ -806,7 +794,6 @@ Cột **Lịch** ghi lệnh mà scheduler tự chạy, theo giờ cửa hàng (�
 | `vani:alerts:check` | `--dry-run` | Mỗi phút | Đánh giá điều kiện cảnh báo và gửi qua email `VANI_ALERT_EMAILS` hoặc kênh plugin. `--dry-run` chỉ in, không gửi |
 | `vani:metrics:snapshot` | | Mỗi phút | Chụp gauge vận hành vào Pulse (thanh toán chờ, outbox tồn…) và ghi nhịp tim scheduler cho `/health` |
 | `vani:pulse:digest` | `--trim` | Mỗi phút (`--trim` phút 50 mỗi giờ) | Đưa số liệu Pulse từ Redis vào DB. Chỉ đăng ký khi `PULSE_INGEST_DRIVER=redis` |
-| `vani:queue:fallback-work` | `--max-time=50` | Mỗi phút | Xử lý job rơi sang bảng `jobs` khi Redis lỗi, hoặc job Redis khi Horizon không chạy. Chỉ đăng ký khi dùng Horizon ([ADR-053](../19-adr/ADR-053-redis-with-fallback.md)) |
 | `vani:cache:prune-durable` | | Hằng giờ | Xoá dòng hết hạn của store cache `durable` và bảng `cache` |
 | `vani:idempotency:prune` | | Hằng giờ | Xoá `Idempotency-Key` đã hết hạn (24 giờ) |
 | `vani:notification:prune` | | 04:20 | Xoá nhật ký gửi tin cũ hơn số tháng cấu hình |

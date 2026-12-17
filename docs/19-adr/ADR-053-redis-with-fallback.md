@@ -1,6 +1,6 @@
 # ADR-053 — Redis/Horizon có dự phòng
 
-- Trạng thái: **Accepted**. Owner yêu cầu ngày 2026-12-03: "củng cố cache tích hợp sâu với Redis/Horizon, có fallback khi chưa có Redis/Horizon". Đã triển khai ở Core 0.5.138.
+- Trạng thái: **Superseded by [ADR-056](ADR-056-redis-without-fallback.md)** (2026-12-17). Owner yêu cầu ngày 2026-12-03: "củng cố cache tích hợp sâu với Redis/Horizon, có fallback khi chưa có Redis/Horizon". Đã triển khai ở Core 0.5.138.
 - Ngày: 2026-12-03 · Người đề xuất: AI agent · Người quyết định: Owner
 - Liên quan:
   - [ADR-052](ADR-052-sme-load-targets.md): một web node; nhiều node thì dùng Redis và Horizon (Decision 6).

@@ -37,7 +37,7 @@ final class OperationTaskOverview
     /** Lệnh chạy worker cho lượt "Chạy ngay" khi queue là `database` (RunOperationTaskJob ở queue `bulk`, timeout 600 giây). */
     public const string WORKER_COMMAND = 'php artisan queue:work --queue=bulk --timeout=620';
 
-    /** Queue Redis (`redis`, `failover` có Redis đứng đầu): Horizon xử lý queue `bulk` (supervisor-bulk trong config/horizon.php). */
+    /** Queue Redis: Horizon xử lý queue `bulk` (supervisor-bulk trong config/horizon.php). */
     public const string HORIZON_COMMAND = 'php artisan horizon';
 
     /** Lượt theo lịch được phép trễ (phút) trước khi báo trễ lịch: cron chạy lần lượt, lệnh trước có thể chậm. */
@@ -201,15 +201,10 @@ final class OperationTaskOverview
         return ['horizon' => $horizon, 'command' => $horizon ? self::HORIZON_COMMAND : self::WORKER_COMMAND, 'minutes' => self::QUEUE_WAIT_WARNING_MINUTES];
     }
 
-    /** Driver của queue mặc định; `failover` lấy kết nối đứng đầu (nơi job vào khi không có sự cố). */
+    /** Driver của queue mặc định. */
     private static function queueDriver(): string
     {
-        $connection = (array) config('queue.connections.'.config('queue.default'));
-        if (($connection['driver'] ?? null) === 'failover') {
-            $connection = (array) config('queue.connections.'.($connection['connections'][0] ?? ''));
-        }
-
-        return (string) ($connection['driver'] ?? '');
+        return (string) config('queue.connections.'.config('queue.default').'.driver');
     }
 
     /** Đang chờ queue (chưa treo) quá ngưỡng cảnh báo: worker queue `bulk` không chạy. */

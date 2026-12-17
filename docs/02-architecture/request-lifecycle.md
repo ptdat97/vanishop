@@ -102,6 +102,6 @@ Core đăng ký lịch trong provider của module (`withoutOverlapping()->onOne
 
 Bảng chỉ nêu lệnh chính (giờ Việt Nam; code đăng ký theo UTC). Đầy đủ: `php artisan schedule:list`, [operations §4](../18-operations/operations.md#4-scheduler).
 
-Hàng đợi: `notifications` (gửi tin), `fulfillment` (đặt vận đơn), `catalog-sync` (đồng bộ giá niêm yết thấp nhất sang Catalog để lọc/sắp xếp theo giá), `low` (việc nền ưu tiên thấp, chạy sau cùng — vd. luật của `vani.workflow`); còn lại `default`. Driver mặc định là `database`; Redis + Horizon đã cấu hình sẵn cho nhiều web node, có dự phòng về database khi Redis lỗi ([ADR-053](../19-adr/ADR-053-redis-with-fallback.md), [operations](../18-operations/operations.md)). Mọi job/listener phải idempotent (R18).
+Hàng đợi: `notifications` (gửi tin), `fulfillment` (đặt vận đơn), `catalog-sync` (đồng bộ giá niêm yết thấp nhất sang Catalog để lọc/sắp xếp theo giá), `low` (việc nền ưu tiên thấp, chạy sau cùng — vd. luật của `vani.workflow`); còn lại `default`. Driver mặc định là `database`; Redis + Horizon đã cấu hình sẵn cho nhiều web node, không có dự phòng: Redis lỗi thì gián đoạn ([ADR-056](../19-adr/ADR-056-redis-without-fallback.md), [operations](../18-operations/operations.md)). Mọi job/listener phải idempotent (R18).
 
 > Tồn kho **không phụ thuộc** tác vụ nền để đúng: reservation hết hạn chỉ làm ATS thấp hơn thực tế cho tới khi `release-expired` chạy, không bao giờ gây oversell. Đây là điểm VaniShop giữ khác hệ tham chiếu ([reference-comparison §3](reference-comparison.md)).

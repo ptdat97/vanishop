@@ -300,8 +300,8 @@ it('cảnh báo chưa có worker khi lượt chạy tay chờ quá 2 phút, kèm
     $this->get('/admin/operations/cart.prune')->assertInertia(fn (Assert $page) => $page->where('task.waiting_long', true)->where('task.status', 'queued'));
 });
 
-it('queue Redis (failover có Redis đứng đầu): cảnh báo trỏ tới Horizon, job gắn tag tìm được trong Horizon', function () {
-    config(['queue.default' => 'failover']);
+it('queue Redis: cảnh báo trỏ tới Horizon, job gắn tag tìm được trong Horizon', function () {
+    config(['queue.default' => 'redis']);
     ($this->as)(['system.monitor']);
 
     $this->get('/admin/operations')->assertInertia(fn (Assert $page) => $page

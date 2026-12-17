@@ -65,9 +65,9 @@ services:
     networks:
       - vanishop
 
-  # Redis (tuỳ chọn) để diễn tập cấu hình nhiều node (ADR-052 Decision 6, ADR-053): COMPOSE_PROFILES=redis, trong .env đặt
-  # REDIS_HOST=redis, CACHE_STORE=redis, QUEUE_CONNECTION=failover, HORIZON_AUTOSTART=true. Một instance nên giữ noeviction
-  # (production.md §1). Dừng service này để thử dự phòng: trang vẫn chạy, /health báo cache degraded.
+  # Redis (tuỳ chọn) để diễn tập cấu hình nhiều node (ADR-052 Decision 6, ADR-056): COMPOSE_PROFILES=redis, trong .env đặt
+  # REDIS_HOST=redis, CACHE_STORE=redis, QUEUE_CONNECTION=redis, HORIZON_AUTOSTART=true. Một instance nên giữ noeviction
+  # (production.md §1). Không có dự phòng: dừng service này thì trang lỗi 500, /health trả 503.
   redis:
     image: redis:7.4-alpine
     profiles: ["redis"]

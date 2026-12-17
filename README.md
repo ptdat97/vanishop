@@ -421,12 +421,11 @@ composer run dev
 | --- | --- |
 | `database` (mặc định) | `queue:listen` đọc mọi queue (`notifications,fulfillment,default,catalog-sync,low,bulk`) |
 | `redis` | `php artisan horizon` |
-| `failover` | `php artisan horizon` và `queue:listen database` (xử lý job rơi sang bảng `jobs` khi Redis lỗi) |
 
-**Chạy Horizon trên máy dev** (giống production nhiều web node, [ADR-053](docs/19-adr/ADR-053-redis-with-fallback.md)):
+**Chạy Horizon trên máy dev** (giống production nhiều web node, [ADR-056](docs/19-adr/ADR-056-redis-without-fallback.md); không có dự phòng: Redis tắt thì app lỗi):
 
 1. Cần Redis tại `REDIS_HOST:REDIS_PORT` và extension `phpredis`. Kiểm tra bằng `php artisan tinker --execute 'echo Redis::connection()->ping();'`.
-2. Trong `.env`, đặt `QUEUE_CONNECTION=failover`. Nếu đang dùng `php artisan config:cache`, chạy lại `php artisan config:clear`.
+2. Trong `.env`, đặt `QUEUE_CONNECTION=redis`. Nếu đang dùng `php artisan config:cache`, chạy lại `php artisan config:clear`.
 3. Dừng các `queue:work` chạy tay (chúng chỉ đọc bảng `jobs`), rồi chạy `composer run dev`.
 4. Kiểm tra bằng `php artisan horizon:status` và `php artisan horizon:supervisors`. Máy dev có ba supervisor, mỗi supervisor một worker: `supervisor-1` (`notifications,fulfillment,default`), `supervisor-background` (`catalog-sync,low`) và `supervisor-bulk` (`bulk`, timeout 620 giây). Số tiến trình production ở [production §6](docs/18-operations/production.md).
 5. Dashboard ở `/{đường dẫn Admin}/system/horizon`, cần quyền `system.monitor`. Trang Admin → Hệ thống → Tác vụ vận hành đọc `QUEUE_CONNECTION`: khi lượt "Chạy ngay" chờ quá 2 phút, cảnh báo nhắc chạy `php artisan horizon`.
