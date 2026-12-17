@@ -260,6 +260,34 @@ final class CollectionRules
     }
 
     /**
+     * Mã lọc của loại tuỳ chọn đổi (đổi mã/nhóm màu, đổi kiểu hiển thị của loại, xoá giá trị): mã không còn giá trị nào
+     * mang được thay bằng mã mới của các giá trị từng mang nó, hoặc gỡ khi không còn (xem {@see self::release()}).
+     *
+     * @param  array<string, list<string>>  $mapping  mã cũ đã biến mất => mã mới thay thế (rỗng = gỡ)
+     * @return list<int>
+     */
+    public function retokenOption(int $optionTypeId, array $mapping, string $errorKey): array
+    {
+        if ($mapping === []) {
+            return [];
+        }
+
+        return $this->release('option', function (array $condition) use ($optionTypeId, $mapping): array {
+            if (($condition['option_type_id'] ?? null) !== $optionTypeId) {
+                return $condition;
+            }
+            $tokens = [];
+            foreach ($condition['tokens'] ?? [] as $token) {
+                array_push($tokens, ...($mapping[$token] ?? [$token]));
+            }
+            $tokens = array_values(array_unique($tokens));
+            sort($tokens);
+
+            return [...$condition, 'tokens' => $tokens];
+        }, $errorKey);
+    }
+
+    /**
      * Loại tuỳ chọn sắp xoá.
      *
      * @return list<int>

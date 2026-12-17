@@ -29,6 +29,7 @@ final class OptionTypeService
             $type ??= new OptionType;
             $type->fill(['code' => $data['code'], 'display_type' => $data['display_type'], 'is_filterable' => $data['is_filterable'], 'position' => $data['position']]);
             $retoken = $type->exists && $type->isDirty(['code', 'display_type']);
+            $before = $retoken ? $this->filterTokens($type->id) : [];
             $type->save();
             if ($retoken) {
                 // Mã lọc và tên facet (`option:<mã loại>`) đổi theo → ghi lại mã lọc, dựng lại sản phẩm dùng loại này.
@@ -36,6 +37,7 @@ final class OptionTypeService
                     $value->setRelation('type', $type)->save();
                 }
                 $this->listing->projectLater($this->listing->productsUsingOptionType($type->id));
+                $this->retokenCollections($type->id, $before, 'option_type');
             }
             $type->syncTranslations($data['translations']);
             $this->audit->record($type->wasRecentlyCreated ? 'catalog.option_type.created' : 'catalog.option_type.updated', 'option_type', $type->id, ['code' => $type->code]);
@@ -77,6 +79,7 @@ final class OptionTypeService
     public function saveValue(OptionType $type, array $data, ?OptionValue $value = null): OptionValue
     {
         return DB::transaction(function () use ($type, $data, $value): OptionValue {
+            $before = $this->filterTokens($type->id);
             $value ??= new OptionValue(['option_type_id' => $type->id]);
             $value->fill([
                 'code' => $data['code'], 'group' => $data['group'], 'hex' => $data['hex'] === null ? null : strtoupper($data['hex']),
@@ -85,6 +88,7 @@ final class OptionTypeService
             ])->setRelation('type', $type)->save();
             if ($value->wasChanged('filter_token')) {
                 $this->listing->projectLater($this->listing->productsUsingOptionValue($value->id));
+                $this->retokenCollections($type->id, $before, 'option_value');
             }
             $value->syncTranslations($data['translations']);
             $this->audit->record($value->wasRecentlyCreated ? 'catalog.option_value.created' : 'catalog.option_value.updated', 'option_value', $value->id, ['type' => $type->code, 'code' => $value->code]);
@@ -98,7 +102,43 @@ final class OptionTypeService
         if (DB::table('product_option_values')->where('option_value_id', $value->id)->exists()) {
             throw ValidationException::withMessages(['option_value' => __('catalog::messages.option_value_in_use_by_products')]);
         }
-        $value->delete();
+        DB::transaction(function () use ($value): void {
+            $before = $this->filterTokens($value->option_type_id);
+            $value->delete();
+            $this->retokenCollections($value->option_type_id, $before, 'option_value');
+        });
         $this->audit->record('catalog.option_value.deleted', 'option_value', $value->id, ['code' => $value->code]);
+    }
+
+    /**
+     * @return array<int, string> giá trị id => mã lọc (bỏ giá trị không có mã)
+     */
+    private function filterTokens(int $optionTypeId): array
+    {
+        return OptionValue::query()->where('option_type_id', $optionTypeId)->whereNotNull('filter_token')->where('filter_token', '!=', '')
+            ->pluck('filter_token', 'id')->map(fn (mixed $token): string => (string) $token)->all();
+    }
+
+    /**
+     * Điều kiện tuỳ chọn của bộ sưu tập tự động lưu mã lọc: mã không còn giá trị nào mang → thay bằng mã mới của các giá
+     * trị từng mang nó (đổi mã, nhóm màu, kiểu hiển thị) hoặc gỡ (giá trị bị xoá). Điều kiện hết mã thì chặn thao tác.
+     *
+     * @param  array<int, string>  $before  mã lọc trước khi đổi
+     */
+    private function retokenCollections(int $optionTypeId, array $before, string $errorKey): void
+    {
+        $after = $this->filterTokens($optionTypeId);
+        $remaining = array_flip($after);
+        $mapping = [];
+        foreach ($before as $valueId => $token) {
+            if (isset($remaining[$token])) {
+                continue;
+            }
+            $mapping[$token] ??= [];
+            if (isset($after[$valueId])) {
+                $mapping[$token][] = $after[$valueId];
+            }
+        }
+        $this->listing->projectLater(app(CollectionRules::class)->retokenOption($optionTypeId, $mapping, $errorKey));
     }
 }

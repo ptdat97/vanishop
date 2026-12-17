@@ -1,8 +1,10 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Application\Search\ProductListingProjector;
+use Modules\Catalog\Application\Taxonomy\OptionTypeService;
 use Modules\Catalog\Contracts\CollectionDirectory;
 use Modules\Catalog\Persistence\Models\Attribute;
 use Modules\Catalog\Persistence\Models\Brand;
@@ -346,4 +348,38 @@ it('dựng lại sản phẩm chỉ tính lại bộ sưu tập có điều ki�
         ->and($byCategory->products()->pluck('product_code')->all())->toBe(['SCOPE01']);
     expect($refreshed(fn () => DB::table('products')->where('id', $product->id)->update(['status' => 'draft'])))->toHaveCount(9)
         ->and($byCategory->products()->count())->toBe(0);
+});
+
+it('mã lọc tuỳ chọn đổi: điều kiện bộ sưu tập đổi theo; xoá giá trị gỡ mã, chặn khi điều kiện hết mã', function () {
+    $product = T::product($this->brand->id, ['product_code' => 'TOKEN01']);
+    [$variant] = P::variants($product, ['S']);
+    $color = $variant->valueOf('color');
+    $size = $variant->valueOf('size');
+    $spare = T::seed(fn () => OptionValue::factory()->size()->create(['code' => 'XXS']));
+    $base = '/admin/catalog/collections';
+    $this->post($base, [...collectionPayload(''), 'rules' => automaticRules([['type' => 'option', 'option_type_id' => $color->option_type_id, 'tokens' => ['white']]])])->assertSessionHasNoErrors();
+    $this->post($base, [...collectionPayload(''), 'slug' => 'size', 'translations' => ['vi' => ['name' => 'Size']], 'rules' => automaticRules([['type' => 'option', 'option_type_id' => $size->option_type_id, 'tokens' => [$size->filter_token, 'XXS']]])])->assertSessionHasNoErrors();
+    $this->post($base, [...collectionPayload(''), 'slug' => 'xxs', 'translations' => ['vi' => ['name' => 'XXS']], 'rules' => automaticRules([['type' => 'option', 'option_type_id' => $size->option_type_id, 'tokens' => ['XXS']]])])->assertSessionHasNoErrors();
+    [$byColor, $bySize, $onlySpare] = ProductCollection::query()->orderBy('id')->get()->all();
+    $options = app(OptionTypeService::class);
+    $save = fn (OptionValue $value, array $changes) => T::seed(fn () => $options->saveValue($value->type, [
+        'code' => $value->code, 'group' => $value->group, 'hex' => $value->hex, 'family' => $value->family, 'position' => $value->position, 'translations' => [], ...$changes,
+    ], $value));
+    $tokens = fn (ProductCollection $collection): array => $collection->fresh()->rules['conditions'][0]['tokens'];
+
+    $save($color, ['family' => 'black']);
+    $save($size, ['code' => 'SMALL']);
+
+    expect($tokens($byColor))->toBe(['black'])
+        ->and($byColor->products()->pluck('product_code')->all())->toBe(['TOKEN01'])
+        ->and($tokens($bySize))->toBe(['SMALL', 'XXS'])
+        ->and($bySize->products()->pluck('product_code')->all())->toBe(['TOKEN01']);
+
+    expect(fn () => T::seed(fn () => $options->deleteValue($spare)))->toThrow(ValidationException::class);
+    $this->assertDatabaseHas('option_values', ['id' => $spare->id]);
+    $this->assertDatabaseHas('collections', ['id' => $onlySpare->id]);
+
+    $onlySpare->delete();
+    T::seed(fn () => $options->deleteValue(OptionValue::query()->findOrFail($spare->id)));
+    expect($tokens($bySize))->toBe(['SMALL']);
 });
