@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
@@ -74,8 +75,15 @@ it('trang lỗi dựng bằng <x-theme::error-state>: mã, biểu tượng, nút
     $this->get('/khong-co-trang-nay-'.uniqid())->assertNotFound()
         ->assertSee('[&>svg]:size-16', false)
         ->assertSeeInOrder(['404', 'vani-button-primary', 'vani-button-secondary'], false);
+});
 
-    expect(view('errors.500')->render())->toContain('500')->toContain('vani-button-secondary');
+it('lỗi 500 dùng trang mặc định của Laravel, không phụ thuộc theme (app có thể lỗi lúc boot, vd. Redis chết)', function () {
+    config(['app.debug' => false]);
+    Route::get('/_test-loi-500', fn () => throw new RuntimeException('hỏng'));
+
+    $this->get('/_test-loi-500')->assertStatus(500)
+        ->assertSee('Server Error')
+        ->assertDontSee('vani-', false);
 });
 
 describe('theme con', function () {

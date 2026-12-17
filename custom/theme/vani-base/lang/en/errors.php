@@ -22,10 +22,6 @@ return [
         'title' => 'Too many requests',
         'message' => 'You have sent too many requests. Please wait a moment and try again.',
     ],
-    'server' => [
-        'title' => 'Something went wrong',
-        'message' => 'The server is having trouble. Please try again later.',
-    ],
     'maintenance' => [
         'title' => 'Under maintenance',
         'message' => 'We are upgrading the store. Please come back later.',

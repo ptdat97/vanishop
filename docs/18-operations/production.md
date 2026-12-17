@@ -608,7 +608,7 @@ Sự cố thường gặp:
 | Ảnh storefront 404 | Nginx chặn fallback `/cache/`; thư mục `public/cache` không ghi được | Sửa location §7; quyền ghi cho user PHP-FPM |
 | Một plugin làm sập site | Lỗi trong plugin | Tạm đặt `VANI_PLUGINS_SAFE_MODE=true` + `optimize` (không nạp plugin nào — site chạy Core, **không có thanh toán/giao hàng**), xác định plugin, `vani:plugin:disable <id>`, tắt safe mode |
 | `integration_outbox` degraded | Đối tác/ERP lỗi, message dead | Admin → Tích hợp; `vani:integration:replay` sau khi đối tác ổn |
-| Trang lỗi 500, `/health` cache `fail` (503) | Redis chết, đầy bộ nhớ hoặc mất mạng ([ADR-056](../19-adr/ADR-056-redis-without-fallback.md)) | Không có dự phòng: sửa Redis (`redis-cli ping`, `INFO memory`, `maxmemory`). Redis chạy lại thì trang chạy tiếp; job đẩy trong lúc lỗi không vào queue, kiểm tra đơn trong khoảng đó (email, vận đơn) |
+| Trang lỗi 500 (trang mặc định của Laravel, không theo theme), `/health` cache `fail` (503) | Redis chết, đầy bộ nhớ hoặc mất mạng ([ADR-056](../19-adr/ADR-056-redis-without-fallback.md)) | Không có dự phòng: sửa Redis (`redis-cli ping`, `INFO memory`, `maxmemory`). Redis chạy lại thì trang chạy tiếp; job đẩy trong lúc lỗi không vào queue, kiểm tra đơn trong khoảng đó (email, vận đơn) |
 | IP khách trong log/allowlist toàn là IP LB | Thiếu `VANI_TRUSTED_PROXIES` | Đặt biến, `optimize` |
 
 ## 11. Bảo mật tối thiểu

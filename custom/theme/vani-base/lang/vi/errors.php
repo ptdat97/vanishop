@@ -22,10 +22,6 @@ return [
         'title' => 'Quá nhiều yêu cầu',
         'message' => 'Bạn đã gửi quá nhiều yêu cầu. Vui lòng chờ một lát rồi thử lại.',
     ],
-    'server' => [
-        'title' => 'Đã có lỗi xảy ra',
-        'message' => 'Máy chủ đang gặp sự cố. Vui lòng thử lại sau.',
-    ],
     'maintenance' => [
         'title' => 'Đang bảo trì',
         'message' => 'Chúng tôi đang nâng cấp cửa hàng. Vui lòng quay lại sau.',
