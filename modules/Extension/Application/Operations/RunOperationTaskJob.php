@@ -30,7 +30,7 @@ final class RunOperationTaskJob implements ShouldQueue
     }
 
     /**
-     * Nhãn tìm job trong Horizon (Jobs → tìm theo tag).
+     * Tag của job trong Horizon: hiện ở chi tiết job, tìm được ở Failed Jobs; theo dõi mọi lượt bằng Monitoring (tag).
      *
      * @return list<string>
      */
