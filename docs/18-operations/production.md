@@ -4,7 +4,7 @@
 >
 > Dự án chạy trên **máy chủ thường / VPS** (Nginx + PHP-FPM, supervisor, cron — [ADR-018](../19-adr/ADR-018-infrastructure-vietnam.md)), không dùng container hay Laravel Octane cho production. Staging và dev có thể chạy bằng Docker với cùng cấu hình một node (§13).
 >
-> Tài liệu này dành cho người cài đặt, deploy và trực vận hành website. Mỗi lệnh ở đây đều có trong mã nguồn; mục nào chưa làm được ghi rõ ở §12.
+> Tài liệu này dành cho người cài đặt, deploy và trực vận hành website. Cài từ VPS trắng đến mở bán: §4. Tra cứu mọi lệnh `vani:*`: §14. Mỗi lệnh ở đây đều có trong mã nguồn; mục nào chưa làm được ghi rõ ở §12.
 
 ## 1. Thành phần cần chạy
 
@@ -141,21 +141,268 @@ Deploy theo thư mục release + symlink (Deployer/Envoyer/script tương đươ
 - `public/cache` (ảnh thu nhỏ) nên dùng chung; nếu để riêng từng release thì mỗi lần deploy cache trống và ảnh được resize lại dần (chạy `vani:media:cache --warm` để tạo trước).
 - `bootstrap/cache/` **không** dùng chung: mỗi release tự sinh bằng `php artisan optimize` (§5).
 
-## 4. Cài đặt lần đầu
+## 4. Cài đặt lần đầu: từ VPS trắng đến mở bán
+
+Cấu hình mẫu là **một VPS** chạy web, worker, cron, MySQL và Redis tuỳ chọn (`VANI_WEB_NODES=1`, [ADR-052](../19-adr/ADR-052-sme-load-targets.md)). Các bước viết cho **Ubuntu 24.04 LTS**; distro khác thì đổi lệnh cài gói cho phù hợp. Nếu dùng MySQL managed, bỏ qua §4.4 và đặt `DB_HOST` theo nhà cung cấp.
+
+Gợi ý cấu hình máy: tối thiểu 2 vCPU, 4 GB RAM, 60 GB SSD khi MySQL cùng máy. Đặt `pm.max_children` theo RAM (§12). Chọn nhà cung cấp tại Việt Nam ([ADR-018](../19-adr/ADR-018-infrastructure-vietnam.md)).
+
+Thứ tự thực hiện:
+
+| Bước | Việc | Mục |
+|---|---|---|
+| 1 | Hệ điều hành, user deploy, SSH, tường lửa, swap | §4.1 |
+| 2 | PHP 8.4 + extension, Composer | §4.2 |
+| 3 | Nginx + HTTPS | §4.3 |
+| 4 | MySQL 8.4 | §4.4 |
+| 5 | Redis (tuỳ chọn khi một node) | §4.5 |
+| 6 | Thư mục release, mã nguồn, `.env` | §4.6 |
+| 7 | Cài ứng dụng (`vani:install`, Owner, `optimize`) | §4.7 |
+| 8 | Queue worker (supervisor) + cron | §4.8 |
+| 9 | Kiểm tra, giám sát, backup | §4.9 |
+| 10 | Cấu hình cửa hàng trong Admin, đặt đơn thử | §4.10 |
+
+### 4.1 Hệ điều hành
+
+Đăng nhập bằng root lần đầu:
 
 ```bash
-composer install --no-dev --optimize-autoloader
-php artisan key:generate                # chỉ lần đầu, rồi cất APP_KEY vào kho bí mật
-php artisan vani:install                # migrate + cài/bật plugin hệ thống (COD, chuyển khoản, phí giao, thuế, tỉnh thành) + VANI_INSTALL_PLUGINS
-php artisan vani:staff:create-owner     # tài khoản Owner đầu tiên
-php artisan storage:link                # chỉ khi VANI_MEDIA_DISK=public
-php artisan optimize                    # config/route/view/event cache + cache trạng thái plugin
-php artisan vani:plugin:doctor          # phải sạch lỗi (mã thoát 0)
+apt update && apt -y upgrade
+timedatectl set-timezone Asia/Ho_Chi_Minh        # giờ log hệ thống; ứng dụng lưu UTC, giờ hiển thị theo Admin
+apt -y install unattended-upgrades ufw fail2ban git unzip curl acl
+dpkg-reconfigure -plow unattended-upgrades       # tự cài bản vá bảo mật
+
+adduser deploy                                   # user deploy mã nguồn, không chạy PHP-FPM
+usermod -aG www-data deploy
+mkdir -p /home/deploy/.ssh && cp ~/.ssh/authorized_keys /home/deploy/.ssh/
+chown -R deploy:deploy /home/deploy/.ssh && chmod 700 /home/deploy/.ssh
 ```
 
-Plugin cửa hàng chọn sẵn lúc dựng hệ thống đặt ở `VANI_INSTALL_PLUGINS` (id phân tách dấu phẩy; danh sách mở bán SME ở [go-live-sme §2](../20-roadmap/go-live-sme.md#2-ma-trận-plugin-lúc-mở-bán), có sẵn trong `.env.example`); plugin đã có bản ghi (kể cả đang tắt) giữ nguyên khi chạy lại. Bật thêm về sau bằng `vani:plugin:install <id>` rồi `vani:plugin:enable <id>`, cấu hình ở Admin → Cài đặt.
+Tắt đăng nhập SSH bằng mật khẩu và root trong `/etc/ssh/sshd_config` (`PasswordAuthentication no`, `PermitRootLogin no`), rồi chạy `systemctl reload ssh`. Kiểm tra đăng nhập được bằng `deploy` trước khi đóng phiên root.
 
-**Không chạy ở production:** `migrate:fresh`, `migrate:refresh`, `db:seed` (kể cả `DemoSeeder` — tự từ chối khi `APP_ENV=production`).
+```bash
+ufw allow OpenSSH && ufw allow 80,443/tcp
+ufw enable                                       # chỉ mở 22/80/443; MySQL, Redis không mở ra Internet (§11)
+
+fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+echo '/swapfile none swap sw 0 0' >> /etc/fstab  # tránh OOM kill worker giữa job (§6 "Một lệnh không chạy nữa")
+```
+
+### 4.2 PHP 8.4 và Composer
+
+Ubuntu 24.04 chưa có PHP 8.4 trong kho chính, nên cài từ PPA `ondrej/php`. Bản vá phải là **8.4.28 trở lên** (§1).
+
+```bash
+add-apt-repository -y ppa:ondrej/php && apt update
+apt -y install php8.4-fpm php8.4-cli php8.4-mysql php8.4-redis php8.4-mbstring php8.4-intl \
+  php8.4-bcmath php8.4-zip php8.4-xml php8.4-curl php8.4-gd php8.4-imagick php8.4-opcache
+php -v                                            # phải ≥ 8.4.28
+
+curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+```
+
+Tạo `/etc/php/8.4/fpm/conf.d/99-vanishop.ini`. Cấu hình CLI (cron, worker) không cần OPcache:
+
+```ini
+expose_php = Off
+memory_limit = 512M
+upload_max_filesize = 110M      ; ≥ VANI_MEDIA_MAX_VIDEO_KB (mặc định 100 MB) — §5 lưu ý 11
+post_max_size = 120M
+max_execution_time = 60
+date.timezone = UTC
+
+opcache.enable = 1
+opcache.memory_consumption = 256
+opcache.interned_strings_buffer = 32
+opcache.max_accelerated_files = 50000
+opcache.validate_timestamps = 0  ; deploy phải reload PHP-FPM (§5)
+realpath_cache_size = 4096K
+realpath_cache_ttl = 600
+```
+
+Trong pool `/etc/php/8.4/fpm/pool.d/www.conf`, giữ `user = www-data` và `listen = /run/php/php8.4-fpm.sock`, rồi đặt:
+
+```ini
+listen.backlog = 1024
+pm = dynamic
+pm.max_children = 20            ; ≈ RAM dành cho PHP ÷ 60–100 MB (§12)
+pm.start_servers = 4
+pm.min_spare_servers = 2
+pm.max_spare_servers = 8
+pm.max_requests = 1000
+```
+
+Chạy `systemctl restart php8.4-fpm`. Cấu hình mẫu tương ứng nằm ở `docker/php.ini` và `docker/php-fpm.conf`.
+
+### 4.3 Nginx và HTTPS
+
+```bash
+apt -y install nginx certbot python3-certbot-nginx
+rm /etc/nginx/sites-enabled/default
+```
+
+Tạo `/etc/nginx/sites-available/vanishop` theo mẫu §7, đổi `server_name` và tạm thời dùng `listen 80;`. Sau đó:
+
+```bash
+ln -s /etc/nginx/sites-available/vanishop /etc/nginx/sites-enabled/
+nginx -t && systemctl reload nginx
+certbot --nginx -d ten-mien -d www.ten-mien      # thêm khối 443 + chuyển hướng 80 → 443, tự gia hạn bằng systemd timer
+```
+
+Kiểm tra lại sau certbot: `client_max_body_size` ≥ `post_max_size`, và `location /cache/` vẫn dùng `try_files $uri /index.php?$query_string` (§5 lưu ý 7). Thêm HSTS `add_header Strict-Transport-Security "max-age=31536000" always;` sau khi HTTPS đã chạy ổn.
+
+### 4.4 MySQL 8.4
+
+Ubuntu 24.04 chỉ có MySQL 8.0, nên cài 8.4 LTS từ kho APT chính thức của MySQL: tải gói `mysql-apt-config` ở dev.mysql.com/downloads/repo/apt, chọn `mysql-8.4-lts`.
+
+```bash
+dpkg -i mysql-apt-config_*.deb && apt update
+apt -y install mysql-server mysql-client          # client cùng phiên bản server, cần cho backup và vani:backup:drill (§9)
+mysql_secure_installation
+```
+
+Tạo DB và user riêng. Dùng `utf8mb4`, không dùng root:
+
+```sql
+CREATE DATABASE vanishop CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'vanishop'@'localhost' IDENTIFIED BY '<mật khẩu mạnh>';
+GRANT ALL PRIVILEGES ON vanishop.* TO 'vanishop'@'localhost';
+-- Cho vani:backup:drill tạo/xoá DB tạm vanishop_drill_* (§9), không cấp CREATE/DROP toàn cục:
+GRANT ALL PRIVILEGES ON `vanishop\_drill\_%`.* TO 'vanishop'@'localhost';
+FLUSH PRIVILEGES;
+```
+
+Trong `/etc/mysql/mysql.conf.d/mysqld.cnf`, giữ `bind-address = 127.0.0.1`. Đặt `innodb_buffer_pool_size` khoảng 40–50% RAM khi MySQL dùng chung máy với PHP, rồi chạy `systemctl restart mysql`. Bật binlog row-based nếu cần PITR ([operations §8](operations.md)). Trong `.env`, dùng `DB_SOCKET=/var/run/mysqld/mysqld.sock` thay cho `127.0.0.1` (§2, cột `DB_*`).
+
+### 4.5 Redis (tuỳ chọn)
+
+Một node chạy được không cần Redis (cache, session, queue đều `database`). Redis chỉ nên cài để làm `PULSE_INGEST_DRIVER=redis` (§2). Nhiều node thì Redis là bắt buộc.
+
+```bash
+apt -y install redis-server
+```
+
+Trong `/etc/redis/redis.conf` đặt `bind 127.0.0.1 -::1`, `requirepass <mật khẩu>`, `maxmemory 512mb` và `maxmemory-policy noeviction` vì instance này giữ queue/session (§1 "Bố trí Redis"). Chạy `systemctl restart redis-server`, sau đó đặt `REDIS_PASSWORD` trong `.env`. `vani:security:check` báo lỗi nếu policy sai.
+
+### 4.6 Thư mục release, mã nguồn và `.env`
+
+Bố cục theo §3. Tạo một lần với user root:
+
+```bash
+mkdir -p /var/www/vanishop/{releases,shared/storage,shared/public-cache}
+chown -R deploy:www-data /var/www/vanishop
+chmod -R 2775 /var/www/vanishop/shared
+setfacl -R -m u:www-data:rwX -m d:u:www-data:rwX /var/www/vanishop/shared   # PHP-FPM, worker, cron đều ghi được
+```
+
+Tạo release đầu tiên với user `deploy`. Asset Vite build ở CI hoặc máy dev (`npm ci && npm run build`) rồi chép `public/build` lên. Máy chủ không cần Node.js (§1).
+
+```bash
+REL=/var/www/vanishop/releases/$(date +%Y%m%d-%H%M)
+git clone --depth 1 --branch <tag-phát-hành> <repo> $REL
+cd $REL
+composer install --no-dev --optimize-autoloader --no-interaction
+rsync -a <máy-build>:public/build/ public/build/      # hoặc giải nén artifact CI
+
+cp .env.example ../../shared/.env                     # chỉ lần đầu
+ln -sfn ../../shared/.env .env
+rm -rf storage && ln -s ../../shared/storage storage
+rm -rf public/cache && ln -s ../../../shared/public-cache public/cache
+mkdir -p storage/{app/public,framework/{cache,sessions,views},logs}
+```
+
+Sửa `/var/www/vanishop/shared/.env` theo bảng §2. Tối thiểu cần các biến sau cho một node:
+
+```dotenv
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://ten-mien
+LOG_STACK=json
+LOG_LEVEL=info
+DB_SOCKET=/var/run/mysqld/mysqld.sock
+DB_DATABASE=vanishop
+DB_USERNAME=vanishop
+DB_PASSWORD=...
+VANI_WEB_NODES=1
+CACHE_STORE=database
+SESSION_DRIVER=database
+QUEUE_CONNECTION=database
+SESSION_SECURE_COOKIE=true
+VANI_HEALTH_TOKEN=...                 # openssl rand -hex 32
+VANI_ALERT_EMAILS=truc@ten-mien
+VANI_BACKUP_DISKS=s3_backup           # + VANI_BACKUP_S3_BUCKET, AWS_* (bucket khác vùng)
+BACKUP_ARCHIVE_PASSWORD=...
+MAIL_MAILER=smtp                      # + MAIL_* (hoặc đặt ở Admin → Cài đặt → Email gửi đi)
+PULSE_INGEST_DRIVER=redis             # khi đã cài Redis (§4.5)
+VANI_INSTALL_PLUGINS=...              # danh sách plugin mở bán, xem dưới
+```
+
+Phân quyền file `.env`: `chown deploy:www-data shared/.env && chmod 640 shared/.env`.
+
+### 4.7 Cài ứng dụng
+
+Chạy trong thư mục release, bằng user `deploy`. Cron và worker chạy bằng `www-data` (§4.8).
+
+```bash
+php artisan key:generate                # chỉ lần đầu, rồi cất APP_KEY vào kho bí mật — đổi key là mất secret plugin (§5 lưu ý 11)
+php artisan vani:install                # migrate + cài/bật plugin hệ thống (COD, chuyển khoản, phí giao, thuế, tỉnh thành) + VANI_INSTALL_PLUGINS + tạo "Kho chính"
+php artisan vani:staff:create-owner owner@ten-mien "Tên chủ shop"   # hỏi mật khẩu; tài khoản Owner đầu tiên
+php artisan storage:link                # chỉ khi VANI_MEDIA_DISK=public
+php artisan vani:admin-path quan-tri-xxxx   # đổi đường dẫn Admin khỏi "admin" (ADR-020)
+php artisan optimize                    # config/route/view/event cache + vani:plugin:cache
+php artisan vani:plugin:doctor          # phải sạch lỗi (mã thoát 0)
+php artisan vani:security:check         # phải sạch lỗi
+php artisan vani:production:check       # mã thoát 0 mới chuyển traffic
+
+ln -sfn $REL /var/www/vanishop/current
+sudo systemctl reload php8.4-fpm
+```
+
+`VANI_INSTALL_PLUGINS` chứa các plugin cửa hàng chọn sẵn khi dựng hệ thống. Ghi id plugin, phân tách bằng dấu phẩy. Danh sách mở bán SME có ở [go-live-sme §2](../20-roadmap/go-live-sme.md#2-ma-trận-plugin-lúc-mở-bán) và trong `.env.example`. Khi chạy lại, plugin đã có bản ghi được giữ nguyên, kể cả plugin đang tắt. Muốn bật thêm plugin về sau, chạy `vani:plugin:install <id>` rồi `vani:plugin:enable <id>`, sau đó cấu hình ở Admin → Cài đặt.
+
+**Không chạy ở production:** `migrate:fresh`, `migrate:refresh`, `db:seed`. `DemoSeeder` cũng tự từ chối khi `APP_ENV=production`.
+
+### 4.8 Queue worker và cron
+
+```bash
+apt -y install supervisor
+```
+
+Chép hai chương trình `vanishop-queue` và `vanishop-queue-bulk` ở §6 vào `/etc/supervisor/conf.d/vanishop.conf`. Nhiều node thì dùng `vanishop-horizon`. Sau đó:
+
+```bash
+supervisorctl reread && supervisorctl update && supervisorctl status
+sudo crontab -u www-data -e             # thêm đúng một dòng cron ở §6 (user www-data, không dùng root)
+```
+
+User `deploy` cần chạy được `systemctl reload php8.4-fpm` và `supervisorctl restart vanishop-*` khi deploy. Cấp quyền hẹp trong `/etc/sudoers.d/deploy`, không cấp sudo toàn quyền.
+
+### 4.9 Kiểm tra, giám sát và backup
+
+```bash
+php artisan schedule:list                               # đủ lịch (§6), giờ in theo UTC
+php artisan vani:production:check --runtime             # sau khi worker và cron đã chạy ít nhất 1–2 phút
+curl -fsS -H "X-Health-Token: $TOKEN" https://ten-mien/health
+php artisan backup:run && php artisan vani:backup:drill --fresh --with-files   # backup đầu tiên + diễn tập khôi phục (§9)
+php artisan vani:alerts:check --dry-run                 # xem cảnh báo nào sẽ gửi
+```
+
+- Đăng ký một dịch vụ giám sát ngoài gọi `/health` mỗi 1–5 phút (§12). Khi máy chủ chết, không còn gì trong máy tự gửi cảnh báo.
+- Logrotate cho `/var/www/vanishop/shared/storage/logs/*.log`: `daily`, `rotate 14`, `compress`, `copytruncate`.
+
+### 4.10 Cấu hình cửa hàng và đặt đơn thử
+
+Đăng nhập Admin tại `https://ten-mien/<đường dẫn Admin>` bằng tài khoản Owner rồi làm lần lượt:
+
+1. Admin → Cài đặt → Cửa hàng: tên shop, thông tin pháp lý, múi giờ.
+2. Admin → Cài đặt → Email gửi đi: SMTP, rồi bấm gửi thử.
+3. Thanh toán và giao hàng ở Admin → Plugin: bật cổng (VNPay tắt sandbox, §2), phí giao.
+4. Mời nhân viên theo vai trò ([staff-guide](staff-guide.md)).
+5. Nhập dữ liệu thật: danh mục, sản phẩm, tồn kho.
+6. Chạy `php artisan vani:media:cache --warm` để tạo trước ảnh thu nhỏ.
+7. Đặt một đơn COD với sản phẩm thử, kiểm tra email và trạng thái đơn, rồi huỷ đơn (checklist §10).
+
+Các lần cập nhật sau dùng quy trình deploy §5.
 
 ## 5. Quy trình mỗi lần deploy
 
@@ -446,3 +693,123 @@ Container chạy thêm Horizon. Worker `queue:work database` vẫn chạy để 
 
 `public/storage` do Herd tạo là link tuyệt đối tới thư mục trên máy — container không đi theo được (ảnh không hiện trong Docker dev). Chạy một lần `php artisan storage:link --relative --force` trên máy: link tương đối dùng được cả Herd lẫn Docker. Chạy staging và dev cùng lúc trên một máy: đổi `APP_PORT`, `MAILPIT_PORT`, `DOCKER_SUBNET`, `DOCKER_K6_IP` và tên project (`-p`).
 
+
+## 14. Danh mục lệnh `vani:*`
+
+Danh sách tra cứu đầy đủ tất cả lệnh Artisan riêng của VaniShop. Tham số chép từ `$signature` của từng lệnh. Xem trợ giúp bằng `php artisan <lệnh> --help`. Đếm lại bằng:
+
+```bash
+php artisan list vani --raw | wc -l                    # gồm lệnh của plugin đang bật
+grep -rhoE "signature = 'vani:[a-z:-]+" modules custom app | sort -u | wc -l   # mọi lệnh trong mã nguồn
+```
+
+Cột **Lịch** ghi lệnh mà scheduler tự chạy, theo giờ cửa hàng (§6). Ô trống nghĩa là chỉ chạy tay. Lệnh của plugin chỉ có khi plugin đã bật. Lệnh có ghi *mã thoát 1* dùng được làm cổng chặn trong script deploy.
+
+### 14.1 Cài đặt, deploy, kiểm tra phát hành
+
+| Lệnh | Tham số | Lịch | Việc làm / khi dùng |
+|---|---|---|---|
+| `vani:install` | `--no-migrate` | | Chạy `migrate --force`, cài và bật plugin hệ thống (COD, chuyển khoản, phí giao, thuế, tỉnh thành, SĐT VN), cài plugin trong `VANI_INSTALL_PLUGINS`, tạo "Kho chính". Chạy lại an toàn: lần đầu (§4.7) và mỗi lần deploy (§5) |
+| `vani:production:check` | `--runtime`, `--json` | | Kiểm tra mức sẵn sàng của release: bảo mật, DB/cache, migration, plugin, manifest Vite. `--runtime` kiểm thêm scheduler, outbox, queue worker. *Mã thoát 1* khi lỗi (§10) |
+| `vani:security:check` | | | Kiểm tra cấu hình bảo mật/vận hành theo chuẩn production: `APP_DEBUG`, `APP_URL`, Redis `noeviction`, `VANI_LOAD_TEST_IPS`… *Mã thoát 1* khi lỗi |
+| `vani:admin-path` | `{path?}`, `--reset` | | Không có tham số: in đường dẫn Admin hiện tại (dùng khi quên). Có `path`: đổi đường dẫn, làm đăng xuất mọi nhân viên (§5 lưu ý 9). `--reset`: về `admin` |
+| `vani:staff:create-owner` | `{email} {name}`, `--password=` | | Tạo nhân viên vai trò `owner_admin`. Bỏ trống `--password` thì lệnh hỏi, tránh lộ mật khẩu trong lịch sử shell |
+| `vani:staff:reset-password` | `{email}` | | In link đặt lại mật khẩu cho nhân viên Admin. Tài khoản chưa kích hoạt thì in lời mời mới. Dùng khi email không gửi được |
+
+### 14.2 Plugin
+
+| Lệnh | Tham số | Lịch | Việc làm / khi dùng |
+|---|---|---|---|
+| `vani:plugin:list` | | | Liệt kê plugin: phiên bản, trạng thái, tương thích |
+| `vani:plugin:doctor` | `--json` | | Chẩn đoán tương thích, phụ thuộc, version, migration, provider và báo plugin cần `upgrade`. *Mã thoát 1* khi lỗi. Chạy sau mỗi deploy (§5) |
+| `vani:plugin:install` | `{plugin}` | | Cài plugin: kiểm tra phụ thuộc, chạy migration và seeder. Chưa bật |
+| `vani:plugin:enable` | `{plugin}` | | Bật plugin đã cài |
+| `vani:plugin:disable` | `{plugin}`, `--drain`, `--force`, `--yes` | | Tắt plugin. Lệnh từ chối khi còn giao dịch dở. `--drain` ngừng nhận giao dịch mới và tự tắt khi xong. `--force --yes` tắt ngay, có audit (§8) |
+| `vani:plugin:upgrade` | `{plugin}` | | Nâng plugin đã cài lên version trong code: kiểm tra tương thích, chạy migration mới. Chạy cho từng plugin mà `doctor` báo |
+| `vani:plugin:uninstall` | `{plugin}`, `--purge`, `--drop-retained`, `--yes` | | Gỡ plugin, mặc định giữ dữ liệu. `--purge` rollback migration và xoá bảng `plg_*` (chặn khi còn tham chiếu). `--drop-retained --yes` xoá cả bảng chứng từ |
+| `vani:plugin:seed` | `{plugin}`, `--rerun` | | Chạy seeder chưa chạy của plugin đã cài, dùng sau khi sửa seeder lỗi. `--rerun` chạy lại mọi seeder |
+| `vani:plugin:cache` | | | Dựng lại `bootstrap/cache/vanishop-plugins.php` từ DB và publish tài nguyên tĩnh sang `public/plugins/`. Đã gồm trong `php artisan optimize` (§5 lưu ý 1) |
+| `vani:plugin:health` | | 15 phút | Kiểm tra cấu hình và kết nối của plugin, lưu kết quả cho Admin. *Mã thoát 1* khi lỗi |
+| `vani:plugin:finish-draining` | | 5 phút | Tắt plugin đang `--drain` khi đã hết giao dịch dở |
+| `vani:plugin:hooks` | `{plugin?}` | | Liệt kê hook đã khai báo và listener. Có `plugin` thì chỉ in phần plugin đó đóng góp. Dùng khi chẩn đoán |
+| `vani:flows` | `{flow?}` | | In các bước của luồng nghiệp vụ (vd. `checkout.place_order`): thứ tự, plugin chen vào, trong/ngoài transaction |
+
+### 14.3 Đơn hàng, thanh toán, kho
+
+| Lệnh | Tham số | Lịch | Việc làm / khi dùng |
+|---|---|---|---|
+| `vani:inventory:release-expired` | `--limit=500` | Mỗi phút | Giải phóng hàng giữ đã hết hạn |
+| `vani:inventory:verify` | `--repair-reserved` | 03:30 | Đối soát tồn: reserved ↔ hàng giữ, tồn ↔ sổ biến động, không âm. Kết quả lưu vào bảng đối soát. `--repair-reserved` sửa reserved và ghi biến động reconcile. Chạy sau load test (operations §9) |
+| `vani:inventory:ensure-location` | | | Tạo "Kho chính" khi chưa có kho nào. `vani:install` đã gọi. Chạy lại an toàn |
+| `vani:inventory:sync-stock-grid` | | | Tính lại số bán được của lưới tồn Admin cho mọi SKU. Chạy lại an toàn |
+| `vani:payment:expire` | | Mỗi phút | Huỷ đơn chưa thanh toán quá hạn, nhả hàng, hoàn lượt khuyến mãi |
+| `vani:payment:reconcile` | | Mỗi phút | Hỏi cổng thanh toán trạng thái giao dịch treo (IPN không tới) |
+| `vani:payment:refunds` | `--older-than=10` | 5 phút | Hỏi cổng trạng thái các khoản hoàn đang xử lý quá N phút |
+| `vani:payment:verify` | `--days=7` | 04:00 | Đối soát khoản đã thu với cổng. Chỉ ghi chênh lệch, không tự sửa |
+| `vani:orders:complete-delivered` | | Hằng giờ | Hoàn tất đơn đã giao và đã quá hạn đổi trả |
+| `vani:cart:detect-abandoned` | `--minutes=` | 5 phút | Phát sự kiện giỏ bị bỏ quên cho plugin nhắc giỏ |
+| `vani:cart:prune` | `--days=` | 03:30 | Xoá giỏ không hoạt động quá hạn (mặc định theo Admin → Cài đặt) |
+| `vani:returns:purge-attachments` | `--days=` | 03:45 | Xoá ảnh đổi trả của yêu cầu đã đóng quá hạn lưu (mặc định 90 ngày) |
+
+### 14.4 Catalog, giá, ảnh, cache trang
+
+| Lệnh | Tham số | Lịch | Việc làm / khi dùng |
+|---|---|---|---|
+| `vani:catalog:rebuild-listing` | `--product=` | | Dựng lại read model danh sách sản phẩm và chỉ mục giá. Dùng khi listing/lọc sai lệch dữ liệu gốc. Chạy lại an toàn |
+| `vani:catalog:refresh-collections` | `--all` | 03:20 | Tính lại thành viên bộ sưu tập tự động theo thời gian. `--all` tính lại mọi bộ sưu tập |
+| `vani:pricing:sync-list-prices` | | 03:10 | Ghi giá niêm yết thấp nhất sang Catalog để lọc/sắp xếp theo giá. Chạy lại an toàn |
+| `vani:pricing:sync-sale-prices` | | Mỗi phút | Tính lại giá bán thấp nhất khi đã qua mốc lịch bảng giá |
+| `vani:pricing:explain` | `{sku}`, `--customer=` | | Giải thích giá hiện tại của SKU: bảng giá đã xét, lý do thắng, bảng bị loại, plugin đổi giá. Dùng khi khách hoặc nhân viên hỏi "sao giá này" |
+| `vani:media:cache` | `--clear`, `--warm` | | Xoá và/hoặc tạo trước ảnh thu nhỏ (`public/cache`). Chạy sau khi đổi kích thước, chất lượng, bật/tắt `vani.media-webp` (operations §5). Nhiều máy: chạy trên từng máy |
+| `vani:page-cache:invalidate` | `--all` | Mỗi phút | Xoá cache trang theo tag đang chờ. `--all` xoá ngay toàn bộ, tương đương nút Admin → Giao diện → Xoá cache trang |
+| `vani:page-cache:tags` | `{url}` | | Xem trạng thái cache và tag của một trang công khai. Dùng khi trang không cập nhật |
+
+### 14.5 Tích hợp (ERP, POS, webhook)
+
+| Lệnh | Tham số | Lịch | Việc làm / khi dùng |
+|---|---|---|---|
+| `vani:integration:client` | `{code}`, `--name=`, `--scope=*`, `--ip=*`, `--rate-limit=600`, `--suspend`, `--new-key`, `--revoke=` | | Tạo/sửa Integration Client và key HMAC. Tối đa 2 key còn hiệu lực. Xoay key: `--new-key` rồi `--revoke=<key_id>` cũ |
+| `vani:integration:webhook` | `{client} {url}`, `--event=*` | | Đăng ký webhook cho client. Secret ký chỉ hiện một lần |
+| `vani:integration:dispatch` | `--limit=500`, `--work`, `--max-time=3600`, `--sleep=2` | Mỗi phút | Gửi outbox tới webhook đối tác và connector (retry, backoff, dead letter). `--work` chạy liên tục dưới supervisor khi cần độ trễ thấp |
+| `vani:integration:process-inbox` | `--limit=500`, `--work`, `--max-time=3600`, `--sleep=2` | Mỗi phút | Xử lý inbox bằng handler của plugin |
+| `vani:integration:replay` | `--box=outbox`, `--status=`, `--target=`, `--since=`, `--id=*` | | Phát lại message `failed`/`dead`, giữ nguyên message id, có audit. Dùng sau khi đối tác ổn định lại (§10) |
+| `vani:integration:reconcile-orders` | `--hours=25`, `--grace=5`, `--dry-run` | Hằng giờ | Đối soát đơn ↔ event feed và phát bù event bị thiếu |
+| `vani:integration:prune` | | 04:10 | Xoá event/outbox/inbox đã xong và cũ hơn `integration.retention_months` (mặc định 3) |
+
+### 14.6 Giám sát, queue, cache, backup
+
+| Lệnh | Tham số | Lịch | Việc làm / khi dùng |
+|---|---|---|---|
+| `vani:alerts:check` | `--dry-run` | Mỗi phút | Đánh giá điều kiện cảnh báo và gửi qua email `VANI_ALERT_EMAILS` hoặc kênh plugin. `--dry-run` chỉ in, không gửi |
+| `vani:metrics:snapshot` | | Mỗi phút | Chụp gauge vận hành vào Pulse (thanh toán chờ, outbox tồn…) và ghi nhịp tim scheduler cho `/health` |
+| `vani:pulse:digest` | `--trim` | Mỗi phút (`--trim` phút 50 mỗi giờ) | Đưa số liệu Pulse từ Redis vào DB. Chỉ đăng ký khi `PULSE_INGEST_DRIVER=redis` |
+| `vani:queue:fallback-work` | `--max-time=50` | Mỗi phút | Xử lý job rơi sang bảng `jobs` khi Redis lỗi, hoặc job Redis khi Horizon không chạy. Chỉ đăng ký khi dùng Horizon ([ADR-053](../19-adr/ADR-053-redis-with-fallback.md)) |
+| `vani:cache:prune-durable` | | Hằng giờ | Xoá dòng hết hạn của store cache `durable` và bảng `cache` |
+| `vani:idempotency:prune` | | Hằng giờ | Xoá `Idempotency-Key` đã hết hạn (24 giờ) |
+| `vani:notification:prune` | | 04:20 | Xoá nhật ký gửi tin cũ hơn số tháng cấu hình |
+| `vani:audit:archive` | | 04:30 | Chuyển nhật ký thao tác quá 24 tháng sang `audit_logs_archive` |
+| `vani:backup:drill` | `--fresh`, `--with-files`, `--disk=`, `--keep` | | Diễn tập khôi phục: nạp bản backup mới nhất vào DB tạm, đối chiếu, xoá DB tạm, ghi `backup_drills`. *Mã thoát 1* khi không đạt. Chạy mỗi quý với `--fresh --with-files` (§9) |
+
+Lịch của các lệnh Laravel/gói ngoài không có tiền tố `vani:`: `backup:clean` 01:30, `backup:run` 02:00, `backup:monitor` 09:00, `auth:clear-resets` 04:25, `horizon:snapshot` 5 phút (§6).
+
+### 14.7 Lệnh của plugin
+
+| Lệnh | Plugin | Tham số | Lịch | Việc làm / khi dùng |
+|---|---|---|---|---|
+| `vani:product-views:flush` | `vani.product-views` | `--compact` | Mỗi phút (`--compact` 04:40) | Ghi lượt xem từ cache xuống DB. `--compact` gộp dữ liệu theo giờ quá 30 ngày thành theo ngày |
+| `vani:loyalty:expire` | `vani.loyalty` | | 03:30 | Hết hạn điểm quá hạn, nhắc điểm sắp hết hạn |
+| `vani:loyalty:tiers` | `vani.loyalty` | | 03:40 | Xét lại hạng thành viên, thưởng điểm sinh nhật |
+| `vani:loyalty:verify` | `vani.loyalty` | | | Đối soát số dư điểm với sổ điểm và lô |
+| `vani:einvoice:process` | `vani.einvoice` | `--limit=100` | 5 phút | Phát hành hoá đơn điện tử đến hạn thử lại |
+| `vani:workflow:run-due` | `vani.workflow` | `--limit=100` | Mỗi phút | Chạy lượt tự động hoá đến hạn: hết hạn chờ, thử lại, job bị mất |
+| `vani:workflow:prune` | `vani.workflow` | | 04:40 | Xoá lượt tự động hoá đã kết thúc quá 90 ngày |
+| `vani:warehouse:stock-card` | `vani.warehouse` | `{sku}`, `--location=`, `--limit=100` | | Xem thẻ kho của SKU từ sổ biến động |
+| `vani:warehouse:reconcile` | `vani.warehouse` | `--source=`, `--file=`, `--json=`, `--dry-run` | | Đối soát tồn với nguồn ngoài theo snapshot JSON. `--dry-run` chỉ ghi bảng đối soát, không áp số |
+
+### 14.8 Chỉ dùng cho dev / đo hiệu năng — không chạy ở production
+
+| Lệnh | Tham số | Việc làm |
+|---|---|---|
+| `vani:bench:seed` | `--fresh`, `--continue`, `--products=100000`, `--orders=5000000`, `--customers=500000` | Sinh dữ liệu quy mô lớn vào DB đo hiệu năng `*_bench` (MySQL) |
+| `vani:bench:measure` | `--only=`, `--runs=5`, `--output=` | Đo truy vấn nóng trên DB `*_bench` |
+| `vani:docs:schema` | `--check`, `--path=` | Sinh từ điển dữ liệu [schema.generated.md](../07-database/schema.generated.md). `--check` chỉ so sánh (dùng ở CI) |
