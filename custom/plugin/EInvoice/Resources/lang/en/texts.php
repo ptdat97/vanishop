@@ -97,4 +97,7 @@ return [
         'item' => 'Piece',
         'service' => 'Time',
     ],
+    'operations' => [
+        'process' => ['label' => 'Issue e-invoices', 'description' => 'Retries issuing e-invoices that are due.'],
+    ],
 ];

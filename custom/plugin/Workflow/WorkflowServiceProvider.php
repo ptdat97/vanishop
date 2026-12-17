@@ -9,6 +9,7 @@ use Modules\Customer\Events\CustomerAnonymized;
 use Modules\Customer\Events\CustomerMerged;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Identity\Contracts\PermissionRegistry;
+use Modules\Shared\Contracts\Data\OperationTask;
 use Plugin\Workflow\Application\EventListeners;
 use Plugin\Workflow\Application\NotificationTypes;
 use Plugin\Workflow\Console\PruneRunsCommand;
@@ -57,5 +58,9 @@ final class WorkflowServiceProvider extends PluginServiceProvider
             $schedule->command('vani:workflow:run-due')->everyMinute()->withoutOverlapping(5);
             $schedule->command('vani:workflow:prune')->dailyAt('04:40')->onOneServer();
         });
+        $this->operationTasks([
+            new OperationTask('workflow.run-due', 'vani:workflow:run-due', 'vani-workflow::texts.operations.run_due.label', 'vani-workflow::texts.operations.run_due.description', OperationTask::INTEGRATION),
+            new OperationTask('workflow.prune', 'vani:workflow:prune', 'vani-workflow::texts.operations.prune.label', 'vani-workflow::texts.operations.prune.description', OperationTask::CLEANUP),
+        ]);
     }
 }

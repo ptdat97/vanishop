@@ -52,4 +52,9 @@ your membership tier changed from {{ previous_tier }} to {{ tier }}.',
         'points_expiring_body' => 'Hi {{ customer_name }},
 {{ points }} of your reward points will expire on {{ expires_at }}. Use them on your next order.',
     ],
+    'operations' => [
+        'expire' => ['label' => 'Expire loyalty points', 'description' => 'Expires overdue points and reminds customers about points expiring soon.'],
+        'tiers' => ['label' => 'Review member tiers', 'description' => 'Re-evaluates membership tiers and awards birthday points.'],
+        'verify' => ['label' => 'Verify loyalty points', 'description' => 'Compares customer point balances with the points ledger and lots.'],
+    ],
 ];

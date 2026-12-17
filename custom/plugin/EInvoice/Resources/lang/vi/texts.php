@@ -97,4 +97,7 @@ return [
         'item' => 'Cái',
         'service' => 'Lần',
     ],
+    'operations' => [
+        'process' => ['label' => 'Phát hành hoá đơn điện tử', 'description' => 'Thử phát hành lại các hoá đơn điện tử đến hạn.'],
+    ],
 ];

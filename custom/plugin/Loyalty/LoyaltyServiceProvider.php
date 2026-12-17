@@ -20,6 +20,7 @@ use Modules\Ordering\Events\OrderCompleted;
 use Modules\Ordering\Events\OrderLinesCancelled;
 use Modules\Ordering\Events\OrderPlaced;
 use Modules\Returns\Events\ReturnResolved;
+use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Storefront\Contracts\Data\SlotView;
 use Modules\Storefront\Contracts\StorefrontEnricher;
 use Plugin\Loyalty\Application\AccountSummary;
@@ -114,5 +115,10 @@ final class LoyaltyServiceProvider extends PluginServiceProvider
             $schedule->command('vani:loyalty:expire')->dailyAt('03:30')->onOneServer();
             $schedule->command('vani:loyalty:tiers')->dailyAt('03:40')->onOneServer();
         });
+        $this->operationTasks([
+            new OperationTask('loyalty.expire', 'vani:loyalty:expire', 'vani-loyalty::texts.operations.expire.label', 'vani-loyalty::texts.operations.expire.description', OperationTask::CUSTOMERS),
+            new OperationTask('loyalty.tiers', 'vani:loyalty:tiers', 'vani-loyalty::texts.operations.tiers.label', 'vani-loyalty::texts.operations.tiers.description', OperationTask::CUSTOMERS),
+            new OperationTask('loyalty.verify', 'vani:loyalty:verify', 'vani-loyalty::texts.operations.verify.label', 'vani-loyalty::texts.operations.verify.description', OperationTask::CUSTOMERS),
+        ]);
     }
 }

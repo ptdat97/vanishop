@@ -14,6 +14,7 @@ use Modules\Ordering\Events\OrderCancelled;
 use Modules\Ordering\Events\OrderCompleted;
 use Modules\Ordering\Events\OrderDelivered;
 use Modules\Returns\Events\ReturnResolved;
+use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Storefront\Contracts\StorefrontEnricher;
 use Plugin\EInvoice\Application\BuyerDetails;
 use Plugin\EInvoice\Application\EInvoiceSettings;
@@ -61,6 +62,9 @@ final class EInvoiceServiceProvider extends PluginServiceProvider
         $this->schedule(function (Schedule $schedule): void {
             $schedule->command('vani:einvoice:process')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
         });
+        $this->operationTasks([
+            new OperationTask('einvoice.process', 'vani:einvoice:process', 'vani-einvoice::texts.operations.process.label', 'vani-einvoice::texts.operations.process.description', OperationTask::ORDERS),
+        ]);
         if ($this->app->runningInConsole()) {
             $this->commands([ProcessCommand::class]);
         }

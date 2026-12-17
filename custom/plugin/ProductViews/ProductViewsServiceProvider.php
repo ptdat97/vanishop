@@ -7,6 +7,7 @@ namespace Plugin\ProductViews;
 use Illuminate\Console\Scheduling\Schedule;
 use Modules\Catalog\Events\ProductViewed;
 use Modules\Extension\PluginServiceProvider;
+use Modules\Shared\Contracts\Data\OperationTask;
 use Plugin\ProductViews\Console\FlushViewsCommand;
 use Plugin\ProductViews\Infrastructure\ViewCounter;
 
@@ -33,6 +34,10 @@ final class ProductViewsServiceProvider extends PluginServiceProvider
             $schedule->command('vani:product-views:flush')->everyMinute()->withoutOverlapping()->onOneServer();
             $schedule->command('vani:product-views:flush --compact')->dailyAt('04:40')->withoutOverlapping()->onOneServer();
         });
+        $this->operationTasks([
+            new OperationTask('product-views.flush', 'vani:product-views:flush', 'vani-product-views::texts.operations.flush.label', 'vani-product-views::texts.operations.flush.description', OperationTask::CATALOG),
+            new OperationTask('product-views.compact', 'vani:product-views:flush --compact', 'vani-product-views::texts.operations.compact.label', 'vani-product-views::texts.operations.compact.description', OperationTask::CLEANUP),
+        ]);
         $this->adminColumn('product', 'views', 'vani-product-views::texts.product_views_service_provider.views_30_days',
             resolve: fn (array $productIds): array => $this->app->make(ViewCounter::class)->counts($productIds) + array_fill_keys($productIds, 0));
 
