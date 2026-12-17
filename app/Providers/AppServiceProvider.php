@@ -90,9 +90,9 @@ class AppServiceProvider extends ServiceProvider
             }
         });
         $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
-            $tasks->define(new OperationTask('alerts.check', 'vani:alerts:check', 'shared::texts.operations.alerts.label', 'shared::texts.operations.alerts.description', OperationTask::MONITORING));
-            $tasks->define(new OperationTask('metrics.snapshot', 'vani:metrics:snapshot', 'shared::texts.operations.metrics.label', 'shared::texts.operations.metrics.description', OperationTask::MONITORING));
-            $tasks->define(new OperationTask('cache.prune-durable', 'vani:cache:prune-durable', 'shared::texts.operations.durable_cache.label', 'shared::texts.operations.durable_cache.description', OperationTask::CLEANUP));
+            $tasks->define(new OperationTask('alerts.check', 'vani:alerts:check', 'shared::texts.operations.alerts.label', 'shared::texts.operations.alerts.description', OperationTask::MONITORING, run: OperationTask::RUN_NOW));
+            $tasks->define(new OperationTask('metrics.snapshot', 'vani:metrics:snapshot', 'shared::texts.operations.metrics.label', 'shared::texts.operations.metrics.description', OperationTask::MONITORING, run: OperationTask::RUN_NOW));
+            $tasks->define(new OperationTask('cache.prune-durable', 'vani:cache:prune-durable', 'shared::texts.operations.durable_cache.label', 'shared::texts.operations.durable_cache.description', OperationTask::CLEANUP, run: OperationTask::RUN_NOW));
             $tasks->define(new OperationTask('backup.run', 'backup:run', 'shared::texts.operations.backup.label', 'shared::texts.operations.backup.description', OperationTask::MONITORING));
         });
         // Cảnh báo tự động: kênh email của Core; plugin thêm kênh qua AlertChannel::TAG.

@@ -130,7 +130,8 @@ final class OperationTaskOverview
             'command' => $task->command,
             'manual_command' => $task->manualCommand,
             'runnable' => $task->runnable,
-            'background' => $task->background ? str_replace(base_path().DIRECTORY_SEPARATOR, '', BackgroundArtisan::logPath($task)) : null,
+            'run' => $task->run,
+            'log' => $task->runsInBackground() ? str_replace(base_path().DIRECTORY_SEPARATOR, '', BackgroundArtisan::logPath($task)) : null,
             'plugin' => $this->tasks->pluginOf($task->key),
             'schedule' => $this->scheduleLabel($task),
             'status' => $this->status($task, $state),
@@ -178,11 +179,11 @@ final class OperationTaskOverview
         if ($state->pid !== null && ! OperationProcess::alive($state->pid, $state->host)) {
             return true;
         }
-        if ($state->pid === null && $task->background && $started->lt($now->subMinutes(self::BACKGROUND_START_MINUTES))) {
+        if ($state->pid === null && $task->runsInBackground() && $started->lt($now->subMinutes(self::BACKGROUND_START_MINUTES))) {
             return true;
         }
 
-        return $started->lt($now->subMinutes($task->background ? self::STALE_BACKGROUND_MINUTES : self::STALE_RUNNING_MINUTES));
+        return $started->lt($now->subMinutes($task->runsInBackground() ? self::STALE_BACKGROUND_MINUTES : self::STALE_RUNNING_MINUTES));
     }
 
     /** Đang chờ queue (chưa treo) quá ngưỡng cảnh báo: worker queue `bulk` không chạy. */

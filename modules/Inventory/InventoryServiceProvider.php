@@ -154,7 +154,7 @@ final class InventoryServiceProvider extends ModuleServiceProvider
             $schedule->command('vani:inventory:verify')->dailyAt('03:30')->withoutOverlapping()->onOneServer();
         });
         $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
-            $tasks->define(new OperationTask('inventory.release-expired', 'vani:inventory:release-expired', 'inventory::texts.operations.release_expired.label', 'inventory::texts.operations.release_expired.description', OperationTask::INVENTORY));
+            $tasks->define(new OperationTask('inventory.release-expired', 'vani:inventory:release-expired', 'inventory::texts.operations.release_expired.label', 'inventory::texts.operations.release_expired.description', OperationTask::INVENTORY, run: OperationTask::RUN_NOW));
             $tasks->define(new OperationTask('inventory.verify', 'vani:inventory:verify', 'inventory::texts.operations.verify.label', 'inventory::texts.operations.verify.description', OperationTask::INVENTORY));
             $tasks->define(new OperationTask('inventory.sync-stock-grid', 'vani:inventory:sync-stock-grid', 'inventory::texts.operations.sync_grid.label', 'inventory::texts.operations.sync_grid.description', OperationTask::INVENTORY));
         });

@@ -60,7 +60,7 @@ final class WorkflowServiceProvider extends PluginServiceProvider
         });
         $this->operationTasks([
             new OperationTask('workflow.run-due', 'vani:workflow:run-due', 'vani-workflow::texts.operations.run_due.label', 'vani-workflow::texts.operations.run_due.description', OperationTask::INTEGRATION),
-            new OperationTask('workflow.prune', 'vani:workflow:prune', 'vani-workflow::texts.operations.prune.label', 'vani-workflow::texts.operations.prune.description', OperationTask::CLEANUP),
+            new OperationTask('workflow.prune', 'vani:workflow:prune', 'vani-workflow::texts.operations.prune.label', 'vani-workflow::texts.operations.prune.description', OperationTask::CLEANUP, run: OperationTask::RUN_NOW),
         ]);
     }
 }

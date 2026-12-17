@@ -1186,7 +1186,11 @@ class Modules\Shared\Contracts\Data\OperationTask
   5 => 'cleanup',
   6 => 'monitoring',
 )
-  __construct(string $key, string $command, string $label, string $description, string $group, ?string $manualCommand = NULL, bool $runnable = true, bool $background = false)
+  const RUN_NOW = 'now'
+  const RUN_QUEUE = 'queue'
+  const RUN_BACKGROUND = 'background'
+  __construct(string $key, string $command, string $label, string $description, string $group, ?string $manualCommand = NULL, bool $runnable = true, string $run = 'queue')
+  runsInBackground(): bool
   commandName(): string
   options(): array
 class Modules\Shared\Contracts\Data\SettingDefinition

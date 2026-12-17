@@ -69,7 +69,7 @@ final class NotificationServiceProvider extends ModuleServiceProvider
             $schedule->command('vani:notification:prune')->dailyAt('04:20')->withoutOverlapping()->onOneServer();
         });
         $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
-            $tasks->define(new OperationTask('notification.prune', 'vani:notification:prune', 'notification::texts.operations.prune.label', 'notification::texts.operations.prune.description', OperationTask::CLEANUP));
+            $tasks->define(new OperationTask('notification.prune', 'vani:notification:prune', 'notification::texts.operations.prune.label', 'notification::texts.operations.prune.description', OperationTask::CLEANUP, run: OperationTask::RUN_NOW));
         });
         if ($this->app->runningInConsole()) {
             $this->commands([PruneLogsCommand::class]);

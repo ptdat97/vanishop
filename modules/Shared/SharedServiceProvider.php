@@ -172,8 +172,8 @@ final class SharedServiceProvider extends ModuleServiceProvider
             $schedule->command('vani:page-cache:invalidate')->everyMinute()->withoutOverlapping()->onOneServer();
         });
         $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
-            $tasks->define(new OperationTask('page-cache.invalidate', 'vani:page-cache:invalidate', 'shared::texts.operations.page_cache.label', 'shared::texts.operations.page_cache.description', OperationTask::CATALOG, manualCommand: 'vani:page-cache:invalidate --all'));
-            $tasks->define(new OperationTask('idempotency.prune', 'vani:idempotency:prune', 'shared::texts.operations.idempotency.label', 'shared::texts.operations.idempotency.description', OperationTask::CLEANUP));
+            $tasks->define(new OperationTask('page-cache.invalidate', 'vani:page-cache:invalidate', 'shared::texts.operations.page_cache.label', 'shared::texts.operations.page_cache.description', OperationTask::CATALOG, manualCommand: 'vani:page-cache:invalidate --all', run: OperationTask::RUN_NOW));
+            $tasks->define(new OperationTask('idempotency.prune', 'vani:idempotency:prune', 'shared::texts.operations.idempotency.label', 'shared::texts.operations.idempotency.description', OperationTask::CLEANUP, run: OperationTask::RUN_NOW));
         });
 
         if ($this->app->runningInConsole()) {

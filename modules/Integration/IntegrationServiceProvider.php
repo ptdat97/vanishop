@@ -124,7 +124,7 @@ final class IntegrationServiceProvider extends ModuleServiceProvider
             $tasks->define(new OperationTask('integration.dispatch', 'vani:integration:dispatch', 'integration::texts.operations.dispatch.label', 'integration::texts.operations.dispatch.description', OperationTask::INTEGRATION));
             $tasks->define(new OperationTask('integration.process-inbox', 'vani:integration:process-inbox', 'integration::texts.operations.process_inbox.label', 'integration::texts.operations.process_inbox.description', OperationTask::INTEGRATION));
             $tasks->define(new OperationTask('integration.reconcile-orders', 'vani:integration:reconcile-orders', 'integration::texts.operations.reconcile_orders.label', 'integration::texts.operations.reconcile_orders.description', OperationTask::INTEGRATION));
-            $tasks->define(new OperationTask('integration.prune', 'vani:integration:prune', 'integration::texts.operations.prune.label', 'integration::texts.operations.prune.description', OperationTask::CLEANUP));
+            $tasks->define(new OperationTask('integration.prune', 'vani:integration:prune', 'integration::texts.operations.prune.label', 'integration::texts.operations.prune.description', OperationTask::CLEANUP, run: OperationTask::RUN_NOW));
         });
         $this->app->make(Settings::class)->define(new SettingDefinition(
             'core', PruneCommand::SETTING, 'integration::texts.integration_service_provider.retention_months', 'int', 3,

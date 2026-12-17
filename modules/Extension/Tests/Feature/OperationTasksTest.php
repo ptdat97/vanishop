@@ -149,23 +149,39 @@ it('lệnh ném lỗi: lượt chạy là lỗi và giữ thông điệp lỗi �
         ->and(OperationTaskRun::query()->where('task_key', 'test.boom')->sole()->error)->toContain('hết bộ nhớ giữa chừng');
 });
 
-it('chạy ngay: xếp job vào queue bulk, ghi audit, bấm lại khi đang chờ thì bỏ qua', function () {
+it('chạy ngay: tác vụ ngắn chạy xong trong request, tác vụ dài xếp queue bulk, ghi audit, bấm lại khi đang chờ thì bỏ qua', function () {
     Queue::fake();
-    ($this->as)(['system.monitor', 'system.operations.run']);
+    $staff = StaffUser::factory()->withPermissions(['admin.access', 'system.monitor', 'system.operations.run'])->create();
+    $this->actingAs($staff, 'staff');
 
-    $this->post('/admin/operations/run', ['keys' => ['catalog.rebuild-listing', 'cart.prune']])->assertRedirect()->assertSessionHas('success');
+    $this->post('/admin/operations/run', ['keys' => ['catalog.rebuild-listing', 'cart.prune']])->assertRedirect()
+        ->assertSessionHas('success', __('extension::messages.operations_done', ['tasks' => __('cart::texts.operations.prune.label')]).' '.__('extension::messages.operations_queued', ['count' => 1]));
 
     Queue::assertPushedOn('bulk', RunOperationTaskJob::class);
-    Queue::assertPushed(RunOperationTaskJob::class, 2);
+    Queue::assertPushed(RunOperationTaskJob::class, 1);
     expect(OperationTaskState::query()->find('catalog.rebuild-listing')->queued_at)->not->toBeNull()
-        ->and(AuditLog::query()->where('action', 'operations.task_queued')->count())->toBe(2);
+        ->and(OperationTaskState::query()->find('cart.prune'))->status->toBe(OperationRunRecorder::SUCCEEDED)->trigger->toBe(OperationRunRecorder::TRIGGER_MANUAL)
+        ->and(OperationTaskRun::query()->where('task_key', 'cart.prune')->sole()->staff_id)->toBe($staff->id)
+        ->and(AuditLog::query()->where('action', 'operations.task_run')->count())->toBe(2);
 
     $this->post('/admin/operations/run', ['keys' => ['catalog.rebuild-listing']])->assertSessionHas('error');
-    Queue::assertPushed(RunOperationTaskJob::class, 2);
+    Queue::assertPushed(RunOperationTaskJob::class, 1);
 
     $this->post('/admin/operations/run', ['keys' => []])->assertSessionHasErrors('keys');
     $this->get('/admin/operations')->assertInertia(fn (Assert $page) => $page
         ->where('tasks', fn ($tasks) => collect($tasks)->firstWhere('key', 'catalog.rebuild-listing')['status'] === 'queued'));
+});
+
+it('tác vụ ngắn chạy lỗi: báo lỗi ngay trên trang', function () {
+    Queue::fake();
+    Artisan::command('vani:test:quick-fail', fn () => 2);
+    app(OperationTasks::class)->define(new OperationTask('test.quick-fail', 'vani:test:quick-fail', 'test.label', 'test.description', OperationTask::CLEANUP, run: OperationTask::RUN_NOW));
+    ($this->as)(['system.monitor', 'system.operations.run']);
+
+    $this->post('/admin/operations/run', ['keys' => ['test.quick-fail']])->assertSessionHas('error', __('extension::messages.operations_failed', ['tasks' => 'test.label']));
+
+    Queue::assertNothingPushed();
+    expect(OperationTaskRun::query()->where('task_key', 'test.quick-fail')->sole())->status->toBe(OperationRunRecorder::FAILED)->exit_code->toBe(2);
 });
 
 it('job chạy dòng lệnh khi chạy ngay, ghi lượt chạy tay kèm nhân viên và đầu ra', function () {
@@ -220,7 +236,7 @@ it('lượt đang chạy mà tiến trình đã chết (worker bị kill, tiến
     OperationTaskState::query()->create(['task_key' => 'payment.reconcile', 'status' => OperationRunRecorder::RUNNING, 'started_at' => now()->subMinute(), 'pid' => getmypid(), 'host' => $host]);
     OperationTaskState::query()->create(['task_key' => 'payment.refunds', 'status' => OperationRunRecorder::RUNNING, 'started_at' => now()->subMinute(), 'pid' => $dead, 'host' => 'may-khac']);
     OperationTaskState::query()->create(['task_key' => 'media.warm', 'status' => OperationRunRecorder::RUNNING, 'started_at' => now()->subMinutes(5)]);
-    expect(app(OperationTaskRegistry::class)->find('media.warm')->background)->toBeTrue();
+    expect(app(OperationTaskRegistry::class)->find('media.warm')->runsInBackground())->toBeTrue();
 
     ($this->as)(['system.monitor']);
     $this->get('/admin/operations')->assertInertia(fn (Assert $page) => $page->where('tasks', fn ($tasks) => collect($tasks)->pluck('status', 'key')->only(['payment.expire', 'payment.reconcile', 'payment.refunds', 'media.warm'])->sortKeys()->all() === [
@@ -280,12 +296,12 @@ it('tác vụ chạy nền: job mở tiến trình tách rời không giới h�
         ->and(OperationTaskRun::query()->where('task_key', 'media.warm')->exists())->toBeFalse();
 
     ($this->as)(['system.monitor']);
-    $this->get('/admin/operations/media.warm')->assertInertia(fn (Assert $page) => $page->where('task.background', 'storage/logs/operations/media.warm.log'));
+    $this->get('/admin/operations/media.warm')->assertInertia(fn (Assert $page) => $page->where('task.run', 'background')->where('task.log', 'storage/logs/operations/media.warm.log'));
 });
 
 it('tiến trình nền ghi lượt chạy tay của nhân viên kèm phần cuối file log', function () {
     Artisan::command('vani:test:long', fn () => 0);
-    $task = new OperationTask('test.long', 'vani:test:long', 'test.label', 'test.description', OperationTask::CATALOG, background: true);
+    $task = new OperationTask('test.long', 'vani:test:long', 'test.label', 'test.description', OperationTask::CATALOG, run: OperationTask::RUN_BACKGROUND);
     app(OperationTasks::class)->define($task);
     $log = BackgroundArtisan::logPath($task);
     File::ensureDirectoryExists(dirname($log));

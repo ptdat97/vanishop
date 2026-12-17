@@ -292,7 +292,7 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
     {
         $permissions->register(OperationTaskController::RUN_PERMISSION, 'extension::texts.operations.run_permission');
         $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
-            $tasks->define(new OperationTask('operations.prune', 'vani:operations:prune', 'extension::texts.operations.tasks.prune.label', 'extension::texts.operations.tasks.prune.description', OperationTask::CLEANUP));
+            $tasks->define(new OperationTask('operations.prune', 'vani:operations:prune', 'extension::texts.operations.tasks.prune.label', 'extension::texts.operations.tasks.prune.description', OperationTask::CLEANUP, run: OperationTask::RUN_NOW));
         });
         Event::listen(CommandStarting::class, fn (CommandStarting $event) => $this->app->make(OperationRunRecorder::class)->commandStarting($event));
         Event::listen(CommandFinished::class, fn (CommandFinished $event) => $this->app->make(OperationRunRecorder::class)->commandFinished($event));

@@ -109,7 +109,7 @@ final class PaymentServiceProvider extends ModuleServiceProvider
             $schedule->command('vani:payment:verify')->dailyAt('04:00')->withoutOverlapping()->onOneServer();
         });
         $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
-            $tasks->define(new OperationTask('payment.expire', 'vani:payment:expire', 'payment::texts.operations.expire.label', 'payment::texts.operations.expire.description', OperationTask::ORDERS));
+            $tasks->define(new OperationTask('payment.expire', 'vani:payment:expire', 'payment::texts.operations.expire.label', 'payment::texts.operations.expire.description', OperationTask::ORDERS, run: OperationTask::RUN_NOW));
             $tasks->define(new OperationTask('payment.reconcile', 'vani:payment:reconcile', 'payment::texts.operations.reconcile.label', 'payment::texts.operations.reconcile.description', OperationTask::ORDERS));
             $tasks->define(new OperationTask('payment.refunds', 'vani:payment:refunds', 'payment::texts.operations.refunds.label', 'payment::texts.operations.refunds.description', OperationTask::ORDERS));
             $tasks->define(new OperationTask('payment.verify', 'vani:payment:verify', 'payment::texts.operations.verify.label', 'payment::texts.operations.verify.description', OperationTask::ORDERS));

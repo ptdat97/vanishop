@@ -65,14 +65,18 @@ final class OperationTaskController
             'keys' => ['required', 'array', 'list', 'min:1', 'max:'.OperationTaskRunner::MAX_SELECTION],
             'keys.*' => ['required', 'string', 'max:128', 'distinct'],
         ]);
-        $result = $runner->queue($data['keys'], $staff->id());
+        $result = $runner->run($data['keys'], $staff->id());
 
-        if ($result['queued'] === []) {
-            return back()->with('error', __('extension::messages.operations_nothing_queued', ['tasks' => implode(', ', $result['skipped'])]));
+        if ($result['succeeded'] === [] && $result['failed'] === [] && $result['queued'] === []) {
+            return back()->with('error', __('extension::messages.operations_nothing_run', ['tasks' => implode(', ', $result['skipped'])]));
+        }
+        $sentences = [];
+        foreach (['succeeded' => 'operations_done', 'failed' => 'operations_failed', 'queued' => 'operations_queued', 'skipped' => 'operations_skipped'] as $outcome => $message) {
+            if ($result[$outcome] !== []) {
+                $sentences[] = __('extension::messages.'.$message, ['count' => count($result[$outcome]), 'tasks' => implode(', ', $result[$outcome])]);
+            }
         }
 
-        return back()->with('success', $result['skipped'] === []
-            ? __('extension::messages.operations_queued', ['count' => count($result['queued'])])
-            : __('extension::messages.operations_queued_some_skipped', ['count' => count($result['queued']), 'tasks' => implode(', ', $result['skipped'])]));
+        return back()->with($result['failed'] === [] ? 'success' : 'error', implode(' ', $sentences));
     }
 }

@@ -35,7 +35,7 @@ final class ProductViewsServiceProvider extends PluginServiceProvider
             $schedule->command('vani:product-views:flush --compact')->dailyAt('04:40')->withoutOverlapping()->onOneServer();
         });
         $this->operationTasks([
-            new OperationTask('product-views.flush', 'vani:product-views:flush', 'vani-product-views::texts.operations.flush.label', 'vani-product-views::texts.operations.flush.description', OperationTask::CATALOG),
+            new OperationTask('product-views.flush', 'vani:product-views:flush', 'vani-product-views::texts.operations.flush.label', 'vani-product-views::texts.operations.flush.description', OperationTask::CATALOG, run: OperationTask::RUN_NOW),
             new OperationTask('product-views.compact', 'vani:product-views:flush --compact', 'vani-product-views::texts.operations.compact.label', 'vani-product-views::texts.operations.compact.description', OperationTask::CLEANUP),
         ]);
         $this->adminColumn('product', 'views', 'vani-product-views::texts.product_views_service_provider.views_30_days',

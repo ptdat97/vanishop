@@ -66,8 +66,8 @@ final class CartServiceProvider extends ModuleServiceProvider
             $schedule->command('vani:cart:detect-abandoned')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
         });
         $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
-            $tasks->define(new OperationTask('cart.detect-abandoned', 'vani:cart:detect-abandoned', 'cart::texts.operations.detect_abandoned.label', 'cart::texts.operations.detect_abandoned.description', OperationTask::ORDERS));
-            $tasks->define(new OperationTask('cart.prune', 'vani:cart:prune', 'cart::texts.operations.prune.label', 'cart::texts.operations.prune.description', OperationTask::CLEANUP));
+            $tasks->define(new OperationTask('cart.detect-abandoned', 'vani:cart:detect-abandoned', 'cart::texts.operations.detect_abandoned.label', 'cart::texts.operations.detect_abandoned.description', OperationTask::ORDERS, run: OperationTask::RUN_NOW));
+            $tasks->define(new OperationTask('cart.prune', 'vani:cart:prune', 'cart::texts.operations.prune.label', 'cart::texts.operations.prune.description', OperationTask::CLEANUP, run: OperationTask::RUN_NOW));
         });
 
         if ($this->app->runningInConsole()) {

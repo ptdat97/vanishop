@@ -105,6 +105,10 @@ const columns = [
                     <dt class="text-xs text-slate-500">{{ t('extension::admin.operations_show.schedule') }}</dt>
                     <dd>{{ task.schedule }} · {{ labels.operation_group[task.group] ?? task.group }}</dd>
                 </div>
+                <div v-if="task.runnable">
+                    <dt class="text-xs text-slate-500">{{ t('extension::admin.operations_show.run_mode') }}</dt>
+                    <dd data-operation-run-mode>{{ t(`extension::admin.operations_show.run_modes.${task.run}`) }}</dd>
+                </div>
                 <div v-if="task.plugin">
                     <dt class="text-xs text-slate-500">{{ t('extension::admin.operations_show.plugin') }}</dt>
                     <dd><code class="text-xs">{{ task.plugin }}</code></dd>
@@ -126,7 +130,7 @@ const columns = [
                     <dd>{{ task.last_failed_at ?? '—' }}</dd>
                 </div>
             </dl>
-            <p v-if="task.runnable && task.background" class="mt-3 text-xs text-slate-500" data-operation-background>{{ t('extension::admin.operations_show.background', { log: task.background }) }}</p>
+            <p v-if="task.runnable && task.log" class="mt-3 text-xs text-slate-500" data-operation-background>{{ t('extension::admin.operations_show.background', { log: task.log }) }}</p>
             <p v-if="!task.runnable" class="mt-3 text-xs text-slate-500">{{ t('extension::admin.operations_show.not_runnable') }}</p>
         </AdminPanel>
 
