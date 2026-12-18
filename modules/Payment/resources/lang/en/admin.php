@@ -4,6 +4,7 @@
 
 return [
     'payments_index' => [
+        'status_tabs' => 'Payment statuses',
         'resolve_count' => 'Resolve :count selected entries',
         'common_resolution_hint' => 'This note applies to every selected entry. Confirm only entries you have checked.',
         'reason_return' => 'Customer return',

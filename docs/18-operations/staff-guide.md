@@ -22,6 +22,7 @@ Các quyền **không nằm trong vai trò mẫu nào** — mặc định chỉ 
 ## 2. Việc mỗi ngày
 
 Mở **Tổng quan**: ô "Việc cần làm" đếm các hàng đợi, bấm vào là tới danh sách đã lọc. Mục **Đơn hàng** chia đơn theo giai đoạn: Cần xác nhận · Chờ thanh toán · Chờ đóng gói · Đang giao · Sự cố giao hàng · Đổi/trả · Đã giao · Hoàn tất · Đã huỷ.
+Mục **Giao hàng** chia vận đơn theo việc: Chờ đặt hãng · Chờ bàn giao · Đang giao · Giao không thành · Đang hoàn · Đã giao · Đã hoàn về · Đã huỷ. **Thanh toán** và **Đổi/trả** có tab theo trạng thái. Tab nào có việc chờ xử lý (chờ đặt hãng, chờ bàn giao, giao không thành, đổi/trả chờ duyệt hoặc đã nhận hàng) thì số đếm được tô vàng. Bấm **Xoá bộ lọc** vẫn ở tab đang xem.
 
 | Thời điểm | Vận hành đơn | Owner / quản lý |
 |---|---|---|

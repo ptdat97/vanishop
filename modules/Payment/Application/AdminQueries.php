@@ -34,6 +34,22 @@ final class AdminQueries
     }
 
     /**
+     * Số khoản thanh toán theo trạng thái cho tab trạng thái — cùng bộ lọc đơn/plugin của danh sách, không theo trạng thái
+     * đang chọn. Một truy vấn gom nhóm trên chỉ mục `status`.
+     *
+     * @param  list<int>|null  $ids
+     * @return array<string, int>
+     */
+    public function statusCounts(?int $orderId, ?array $ids): array
+    {
+        return Payment::query()
+            ->when($orderId !== null, fn (Builder $query) => $query->where('order_id', $orderId))
+            ->when($ids !== null, fn (Builder $query) => $query->whereIn('id', $ids))
+            ->toBase()->groupBy('status')->selectRaw('status, count(*) as aggregate')
+            ->pluck('aggregate', 'status')->map(fn (mixed $count): int => (int) $count)->all();
+    }
+
+    /**
      * Khoản hoàn chờ chuyển trả hoặc đang chuyển trả (khu "Hoàn tiền chờ xử lý").
      *
      * @return Collection<int, Refund>

@@ -61,6 +61,7 @@ final class ReturnController
             'search' => $search,
             'sort' => $sort?->toArray(),
             'statuses' => array_column(ReturnStatus::cases(), 'value'),
+            'needsAction' => array_values(array_map(fn (ReturnStatus $status): string => $status->value, array_filter(ReturnStatus::cases(), fn (ReturnStatus $status): bool => $status->needsStaffAction()))),
             // Số yêu cầu theo trạng thái trên các thẻ lọc (0.3.101).
             // Thao tác hàng loạt (0.3.102): duyệt; nhận hàng còn bán được hoặc hàng hỏng — yêu cầu không đúng trạng thái được bỏ qua.
             'actions' => Gate::allows('returns.manage') ? [

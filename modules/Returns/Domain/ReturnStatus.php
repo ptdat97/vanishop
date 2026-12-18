@@ -28,6 +28,12 @@ enum ReturnStatus: string
         'cancelled' => [],
     ];
 
+    /** Chờ nhân viên xử lý: duyệt yêu cầu mới, hoàn tất yêu cầu đã nhận hàng (số đếm tô nổi trên tab danh sách, L116). */
+    public function needsStaffAction(): bool
+    {
+        return in_array($this, [self::Requested, self::Received], true);
+    }
+
     public function canMoveTo(self $to): bool
     {
         return in_array($to->value, self::TRANSITIONS[$this->value], true);

@@ -32,3 +32,25 @@ it('quay lại từ trang chi tiết: về danh sách kèm bộ lọc vừa xem'
         ->assertNoJavaScriptErrors();
     expect($page->script('() => location.pathname + location.search'))->toBe('/admin/promotion/promotions?q=tet');
 });
+
+it('tab trạng thái (L116): bấm tab lọc theo hàng đợi, bỏ trạng thái chi tiết; "Xoá bộ lọc" giữ tab', function () {
+    $page = visit('/admin/fulfillment/shipments?status=cancelled')
+        ->assertPresent('[data-status-tab="all"][aria-current="page"]')
+        ->click('[data-status-tab="in_transit"]')
+        ->assertPresent('[data-status-tab="in_transit"][aria-current="page"]')
+        ->assertMissing('[data-filter-chip="status"]');
+    expect($page->script('() => location.search'))->toContain('queue=in_transit')->not->toContain('status=');
+
+    $page->navigate('/admin/fulfillment/shipments?queue=to_book&order=VN0000')
+        ->assertPresent('[data-filter-chip="order"]')
+        ->click('[data-filter-clear]')
+        ->assertMissing('[data-filter-chip="order"]')
+        ->assertPresent('[data-status-tab="to_book"][aria-current="page"]')
+        ->assertNoJavaScriptErrors();
+    expect($page->script('() => location.search'))->toContain('queue=to_book')->not->toContain('order=');
+
+    visit('/admin/payment/payments')->click('[data-status-tab="paid"]')
+        ->assertPresent('[data-status-tab="paid"][aria-current="page"]')->assertNoJavaScriptErrors();
+    visit('/admin/returns/returns')->click('[data-status-tab="requested"]')
+        ->assertPresent('[data-status-tab="requested"][aria-current="page"]')->assertNoJavaScriptErrors();
+});

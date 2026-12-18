@@ -57,6 +57,7 @@ return [
         'still_returnable' => 'Còn trả được',
     ],
     'returns_index' => [
+        'status_tabs' => 'Trạng thái yêu cầu',
         'all' => 'Tất cả',
         'created_staff' => 'nhân viên tạo',
         'no_requests_yet' => 'Chưa có yêu cầu nào.',

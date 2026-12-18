@@ -14,6 +14,7 @@ import PageHeader from '@admin/Components/PageHeader.vue';
 import Pagination from '@admin/Components/Pagination.vue';
 import Select from '@admin/Components/Select.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
+import StatusTabs, { type StatusTab } from '@admin/Components/StatusTabs.vue';
 import { confirmAction, promptFields } from '@admin/confirm';
 import { codeOptions } from '@admin/options';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
@@ -23,8 +24,10 @@ import { computed, reactive, ref } from 'vue';
 
 const props = defineProps<{
     baseUrl: string;
-    labels: { shipment_status: Record<string, string> };
-    filters: { status: string; order: string };
+    labels: { shipment_status: Record<string, string>; shipment_queue: Record<string, string> };
+    filters: { status: string; order: string; queue: string };
+    /** Tab hàng đợi (L116): số đếm theo bộ lọc đơn/plugin, không theo tab hay trạng thái đang chọn. */
+    queues: Array<{ key: string; count: number; needs_action: boolean }>;
     statuses: string[];
     /** Trạng thái được cập nhật hàng loạt (G1). */
     bulkStatuses: string[];
@@ -128,7 +131,19 @@ function statusTone(status: string): 'neutral' | 'info' | 'success' | 'warning' 
     return 'info';
 }
 
-const list = useListQuery(() => props.baseUrl);
+const list = useListQuery(() => props.baseUrl, { keep: ['queue'] });
+const queueTabs = computed<StatusTab[]>(() => [
+    { key: '', label: t('fulfillment::admin.shipments_index.all'), count: props.queues.reduce((sum, queue) => sum + queue.count, 0) },
+    ...props.queues.map((queue) => ({ key: queue.key, label: props.labels.shipment_queue[queue.key] ?? queue.key, count: queue.count, needsAction: queue.needs_action })),
+]);
+
+/** Đổi tab: bỏ trạng thái chi tiết đang lọc để không ra giao rỗng (vd. tab "Đang giao" + trạng thái "Đã huỷ"). */
+function openQueue(queue: string): void {
+    filters.queue = queue;
+    filters.status = '';
+    search();
+}
+
 function search(page?: number, perPage = props.pagination.per_page, sort = props.sort): void {
     list.visit({ ...filters, ext: { ...ext }, ...list.sortQuery(sort), page, per_page: perPage });
 }
@@ -145,7 +160,7 @@ function removeFilter(key: string): void {
     if (key.startsWith('ext.')) {
         ext[key.slice(4)] = '';
     } else {
-        filters[key as 'order' | 'status'] = '';
+        filters[key as 'order' | 'status' | 'queue'] = '';
     }
     search();
 }
@@ -228,6 +243,8 @@ async function cancel(id: number): Promise<void> {
     </Offcanvas>
 
     <ExtensionTools :tools="extensions.tools ?? []" />
+
+    <StatusTabs :tabs="queueTabs" :active="props.filters.queue" :label="t('fulfillment::admin.shipments_index.queues')" @select="openQueue" />
 
     <ListFilterBar :list="list" :chips="chips" @submit="search()" @remove="removeFilter">
         <input v-model="filters.order" :class="[inputClass, 'w-full sm:w-64']" :placeholder="t('fulfillment::admin.shipments_index.orders')" :aria-label="t('fulfillment::admin.shipments_index.orders')" />

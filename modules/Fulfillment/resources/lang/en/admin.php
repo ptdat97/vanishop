@@ -32,6 +32,8 @@ return [
         'tracking_number' => 'Tracking number',
     ],
     'shipments_index' => [
+        'all' => 'All',
+        'queues' => 'Shipment queues',
         'bulk_status' => 'Update status',
         'bulk_status_confirm' => 'Move :count shipments to ":status"?',
         'bulk_status_effect' => 'Delivered records COD collection. Returned restocks the items. Shipments that cannot move are skipped.',

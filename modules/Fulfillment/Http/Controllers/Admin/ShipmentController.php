@@ -19,6 +19,7 @@ use Modules\Fulfillment\Application\CarrierHandoff;
 use Modules\Fulfillment\Application\CarrierRegistry;
 use Modules\Fulfillment\Application\FulfillmentService;
 use Modules\Fulfillment\Contracts\FulfillmentRejected;
+use Modules\Fulfillment\Domain\ShipmentQueue;
 use Modules\Fulfillment\Domain\ShipmentStatus;
 use Modules\Fulfillment\Persistence\Models\Shipment;
 use Modules\Ordering\Contracts\Data\OrderStatus;
@@ -54,19 +55,25 @@ final class ShipmentController
         $extensionFilters = array_filter((array) $request->query('ext', []), 'is_string');
         $extensionIds = $screen->filterIds('shipment', $extensionFilters);
         $status = (string) $request->query('status', '');
+        $queue = (string) $request->query('queue', '');
+        $queue = array_key_exists($queue, ShipmentQueue::QUEUES) ? $queue : '';
         $number = strtoupper(trim((string) $request->query('order', '')));
         $order = $number === '' ? null : $orders->findByNumber($number);
 
         $perPage = ListPage::perPage($request);
         $sort = ListSort::fromRequest($request, ['cod_amount' => 'shipments.cod_amount', 'created_at' => 'shipments.created_at']);
-        $page = $this->queries->shipments($status, $number === '' ? null : ($order->id ?? 0), $extensionIds, $perPage, $sort);
+        $orderId = $number === '' ? null : ($order->id ?? 0);
+        $page = $this->queries->shipments($status, $orderId, $extensionIds, $perPage, $sort, $queue);
+        $queueCounts = ShipmentQueue::counts($this->queries->statusCounts($orderId, $extensionIds));
         $shipments = collect($page->items());
         $numbers = $orders->numbers($shipments->pluck('order_id')->map(fn (mixed $id): int => (int) $id)->all());
 
         return Inertia::render('Fulfillment::Shipments/Index', [
             'baseUrl' => route('admin.fulfillment.shipments.index'),
             'labels' => __('fulfillment::labels'),
-            'filters' => ['status' => $status, 'order' => $number],
+            'filters' => ['status' => $status, 'order' => $number, 'queue' => $queue],
+            // Tab hàng đợi (L116): số đếm theo bộ lọc đơn/plugin, không theo tab hay trạng thái đang chọn.
+            'queues' => array_map(fn (string $key): array => ['key' => $key, 'count' => $queueCounts[$key], 'needs_action' => in_array($key, ShipmentQueue::NEEDS_ACTION, true)], array_keys(ShipmentQueue::QUEUES)),
             'sort' => $sort?->toArray(),
             'statuses' => array_column(ShipmentStatus::cases(), 'value'),
             'bulkStatuses' => array_map(fn (ShipmentStatus $status): string => $status->value, BulkShipmentStatus::STATUSES),

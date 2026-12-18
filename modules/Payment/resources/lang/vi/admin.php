@@ -4,6 +4,7 @@
 
 return [
     'payments_index' => [
+        'status_tabs' => 'Trạng thái thanh toán',
         'resolve_count' => 'Xử lý :count dòng đã chọn',
         'common_resolution_hint' => 'Ghi chú này áp dụng cho tất cả dòng đã chọn. Chỉ xác nhận các dòng đã kiểm tra.',
         'reason_return' => 'Khách trả hàng',

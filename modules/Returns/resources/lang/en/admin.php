@@ -57,6 +57,7 @@ return [
         'still_returnable' => 'Still returnable',
     ],
     'returns_index' => [
+        'status_tabs' => 'Request statuses',
         'all' => 'All',
         'created_staff' => 'created by staff',
         'no_requests_yet' => 'No requests yet.',

@@ -65,6 +65,8 @@ final class PaymentController
             'search' => $search,
             'sort' => $sort?->toArray(),
             'statuses' => array_column(PaymentStatus::cases(), 'value'),
+            // Tab trạng thái (L116): số đếm theo bộ lọc đơn/plugin, không theo trạng thái đang chọn.
+            'counts' => $this->queries->statusCounts($orderId, $extensionIds),
             'payments' => $payments->map(fn (Payment $payment): array => [
                 'id' => $payment->id,
                 'order_number' => $numbers[$payment->order_id] ?? null,

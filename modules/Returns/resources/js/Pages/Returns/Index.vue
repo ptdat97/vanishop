@@ -4,6 +4,7 @@ import { HttpError, postJson } from '@admin/http';
 import { useListQuery, type ListSortState } from '@admin/list';
 import { labelOptions } from '@admin/options';
 import DataTable from '@admin/Components/DataTable.vue';
+import StatusTabs, { type StatusTab } from '@admin/Components/StatusTabs.vue';
 import Offcanvas from '@admin/Components/Offcanvas.vue';
 import ExtensionActions from '@admin/Components/Extensions/ExtensionActions.vue';
 import ExtensionFilters from '@admin/Components/Extensions/ExtensionFilters.vue';
@@ -31,6 +32,8 @@ const props = defineProps<{
     search: string;
     statuses: string[];
     counts: Record<string, number>;
+    /** Trạng thái chờ nhân viên xử lý: số đếm tô nổi trên tab. */
+    needsAction: string[];
     /** Thao tác hàng loạt (0.3.102): Duyệt, Đã nhận hàng. */
     actions: ExtensionAction[];
     /** Cột/lọc/thao tác hàng loạt/công cụ của plugin (EP v3 X1). */
@@ -95,7 +98,11 @@ const columns = [
     { key: 'status', label: t('returns::admin.returns_index.status') },
 ];
 
-const list = useListQuery(() => props.baseUrl);
+const list = useListQuery(() => props.baseUrl, { keep: ['status'] });
+const statusTabs = computed<StatusTab[]>(() => [
+    { key: '', label: t('returns::admin.returns_index.all'), count: Object.values(props.counts).reduce((sum, count) => sum + count, 0) },
+    ...props.statuses.map((value) => ({ key: value, label: props.labels.return_status[value] ?? value, count: props.counts[value] ?? 0, needsAction: props.needsAction.includes(value) })),
+]);
 function filter(status: string, page?: number, perPage = props.pagination.per_page, sort = props.sort): void {
     list.visit({ status, q: search.value.trim(), ext: { ...ext }, ...list.sortQuery(sort), page, per_page: perPage });
 }
@@ -115,19 +122,13 @@ function changePageSize(perPage: number): void {
         <PageHeader :title="t('returns::admin.returns_index.return_exchange_requests')" :subtitle="t('returns::admin.returns_index.refunds_calculated_from_line_totals')">
         </PageHeader>
 
+        <StatusTabs :tabs="statusTabs" :active="status" :label="t('returns::admin.returns_index.status_tabs')" @select="filter" />
+
         <form class="mb-3 flex max-w-md gap-2" @submit.prevent="filter(status)">
             <input v-model="search" :class="inputClass" type="search" :placeholder="t('returns::admin.returns_index.request_number_order_number')" :aria-label="t('returns::admin.returns_index.search_return_exchange_requests')" />
             <ExtensionFilters v-model="ext" :filters="extensions.filters" />
             <button type="submit" :class="secondaryButton">{{ t('returns::admin.returns_index.search') }}</button>
         </form>
-
-        <div class="mb-4 flex flex-wrap gap-2">
-            <button type="button" :class="status ? secondaryButton : primaryButton" @click="filter('')">{{ t('returns::admin.returns_index.all') }}</button>
-            <button v-for="value in statuses" :key="value" type="button" :class="status === value ? primaryButton : secondaryButton" @click="filter(value)">
-                {{ labels.return_status[value] ?? value }}
-                <span class="ml-1 text-xs opacity-70">{{ counts[value] ?? 0 }}</span>
-            </button>
-        </div>
 
         <ExtensionTools :tools="extensions.tools ?? []" />
         <Offcanvas v-model:open="receiveOpen" :title="t('returns::admin.bulk_receive.title')">

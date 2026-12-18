@@ -11,6 +11,7 @@ import MoneyText from '@admin/Components/MoneyText.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Pagination from '@admin/Components/Pagination.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
+import StatusTabs, { type StatusTab } from '@admin/Components/StatusTabs.vue';
 import { confirmAction } from '@admin/confirm';
 import { useMoney } from '@admin/money';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
@@ -24,6 +25,8 @@ type Props = {
     status: string | null;
     search: string;
     statuses: string[];
+    /** Số khoản theo trạng thái (L116): theo bộ lọc đơn/plugin, không theo trạng thái đang chọn. */
+    counts: Record<string, number>;
     payments: Array<{
         id: number;
         order_number: string | null;
@@ -85,7 +88,11 @@ watch(() => props.reconciliation, (entries) => {
     checkedMismatches.value = checkedMismatches.value.filter((id) => visibleIds.has(id));
 });
 
-const list = useListQuery(() => props.baseUrl);
+const list = useListQuery(() => props.baseUrl, { keep: ['status'] });
+const statusTabs = computed<StatusTab[]>(() => [
+    { key: '', label: t('payment::admin.payments_index.all'), count: Object.values(props.counts).reduce((sum, count) => sum + count, 0) },
+    ...props.statuses.map((value) => ({ key: value, label: label(value), count: props.counts[value] ?? 0 })),
+]);
 function filter(status: string, page?: number, perPage = props.pagination.per_page, sort = props.sort): void {
     list.visit({ status, q: search.value.trim(), ext: { ...ext }, ...list.sortQuery(sort), page, per_page: perPage });
 }
@@ -194,16 +201,13 @@ async function completeRefund(id: number): Promise<void> {
     <PageHeader :title="t('payment::admin.payments_index.payment')" :subtitle="t('payment::admin.payments_index.confirm_bank_transfers_record_cod')" />
     <ExtensionTools :tools="extensions.tools ?? []" />
 
+    <StatusTabs :tabs="statusTabs" :active="status ?? ''" :label="t('payment::admin.payments_index.status_tabs')" @select="filter" />
+
     <form class="mb-3 flex max-w-md gap-2" @submit.prevent="filter(status ?? '')">
         <input v-model="search" :class="inputClass" type="search" :aria-label="t('payment::admin.payments_index.search')" :placeholder="t('payment::admin.payments_index.search_order_number_vn2611_000006')" />
         <ExtensionFilters v-model="ext" :filters="extensions.filters" />
         <button type="submit" :class="secondaryButton">{{ t('payment::admin.payments_index.search') }}</button>
     </form>
-
-    <div class="mb-4 flex flex-wrap gap-2">
-        <button type="button" :class="status ? secondaryButton : primaryButton" @click="filter('')">{{ t('payment::admin.payments_index.all') }}</button>
-        <button v-for="value in statuses" :key="value" type="button" :class="status === value ? primaryButton : secondaryButton" @click="filter(value)">{{ label(value) }}</button>
-    </div>
 
     <section v-if="reconciliation.length" class="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4" data-reconciliation>
         <div class="mb-2 flex flex-wrap items-center justify-between gap-2">

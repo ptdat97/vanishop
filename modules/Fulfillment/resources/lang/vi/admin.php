@@ -32,6 +32,8 @@ return [
         'tracking_number' => 'Mã vận đơn',
     ],
     'shipments_index' => [
+        'all' => 'Tất cả',
+        'queues' => 'Hàng đợi vận đơn',
         'bulk_status' => 'Cập nhật trạng thái',
         'bulk_status_confirm' => 'Chuyển :count vận đơn sang ":status"?',
         'bulk_status_effect' => 'Đã giao: ghi nhận thu COD. Đã hoàn về: nhập lại kho. Vận đơn không chuyển được sẽ bị bỏ qua.',
