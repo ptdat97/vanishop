@@ -155,3 +155,27 @@ it('chọn / bỏ chọn dòng ở trang giỏ tính lại tạm tính tại ch�
         ->assertScript('window.cartNotReloaded', true)
         ->assertNoJavaScriptErrors();
 });
+
+it('ở trang giỏ: nút giỏ và cart.open() không mở giỏ mini; thêm hàng cập nhật ngay trang giỏ', function () {
+    ['s' => $variant] = C::store();
+    $miniCart = '[data-vani-offcanvas-cart][open]';
+    $page = visit("/san-pham/{$variant->product->slug}?sku={$variant->sku}")->on()->mobile()
+        ->click('[data-pdp-purchase]')
+        ->assertVisible($miniCart)
+        ->navigate('/gio-hang');
+
+    $page->click('[data-vani-header="mobile"] [data-vani-cart-open]')
+        ->wait(0.3)
+        ->assertMissing($miniCart)
+        ->click('[data-vani-bottom-nav] [data-vani-cart-open]')
+        ->wait(0.3)
+        ->assertMissing($miniCart)
+        ->assertPathIs('/gio-hang')
+        ->assertNotPresent('[data-vani-cart-open][aria-haspopup]');
+
+    $page->script("() => window.vani.cart.add({$variant->id}, 1).then((state) => window.vani.cart.open(state))");
+    $page->assertMissing($miniCart)
+        ->assertVisible('[data-vani-toast="success"]')
+        ->assertValue('[data-vani-cart-page] [data-autosubmit]', '2')
+        ->assertNoJavaScriptErrors();
+});

@@ -97,8 +97,17 @@ export function createCart({ urls, request, cartPage, firstError, toast }) {
         applyVoucher: (code, replace = null) => request('POST', urls.cart_voucher, replace ? { code, replace } : { code }).then(applyCart),
         /** Bỏ một mã; không truyền mã = bỏ hết. */
         removeVoucher: (code = null) => request('POST', urls.cart_voucher, code ? { remove: code } : { code: '' }).then(applyCart),
-        /** Mở giỏ mini; `state` (kết quả add…) có sẵn thì không tải lại. */
+        /**
+         * Mở giỏ mini; `state` (kết quả add…) có sẵn thì không tải lại. Ở trang giỏ không mở vì trùng nội dung trang: có
+         * `state` thì cập nhật trang và báo kết quả, không thì cuộn lên đầu giỏ.
+         */
         open(state = null) {
+            if (cartPage) {
+                notifyCart(state?.message);
+                if (state) return Promise.resolve(state === appliedState ? state : applyCart(state));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return Promise.resolve(appliedState);
+            }
             if (!offcanvas) {
                 window.location.href = urls.cart;
                 return Promise.resolve(null);
@@ -205,12 +214,13 @@ export function createCart({ urls, request, cartPage, firstError, toast }) {
     function mountMiniCart() {
         // ── Giỏ mini offcanvas (0.3.93) ─────────────────────────────────────────────────────────────────────────────────────
         if (offcanvas) {
-            document.querySelectorAll('[data-vani-cart-open]').forEach((link) =>
+            document.querySelectorAll('[data-vani-cart-open]').forEach((link) => {
+                if (cartPage) link.removeAttribute('aria-haspopup');
                 link.addEventListener('click', (event) => {
                     event.preventDefault();
                     cart.open();
-                }),
-            );
+                });
+            });
             offcanvas.addEventListener('close', () => {
                 cartOpener?.focus?.();
             });
