@@ -1482,6 +1482,7 @@
             "post": {
                 "tags": ["Checkout"],
                 "summary": "Tính tổng",
+                "description": "Không ghi gì. Gửi cùng `extra` sẽ gửi khi đặt hàng: trường của plugin có thể đổi tổng tiền (vd. dùng điểm thưởng), nên tính lại mỗi khi khách đổi trường trong `extra_fields`; thiếu thì đặt hàng trả 409 `checkout.totals_changed`. `extra_fields` có thể khác nhau giữa các lần tính.",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/Locale"
@@ -4549,7 +4550,7 @@
                     "extra": {
                         "type": ["object", "null"],
                         "maxProperties": 10,
-                        "description": "Trường bổ sung của plugin: `{\"<plugin id>\": {\"<trường>\": giá trị vô hướng}}`, tối đa 20 trường mỗi plugin.",
+                        "description": "Trường bổ sung của plugin: `{\"<plugin id>\": {\"<trường>\": giá trị vô hướng}}`, tối đa 20 trường mỗi plugin. Có thể đổi tổng tiền: gửi giống nhau ở `quote` và khi đặt hàng.",
                         "additionalProperties": {
                             "type": "object",
                             "maxProperties": 20

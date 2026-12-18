@@ -14,6 +14,7 @@ return [
     'variant_usage' => ['ordering' => 'đơn hàng', 'returns' => 'đổi trả', 'cart' => 'trong giỏ hàng', 'inventory' => 'tồn kho / giữ hàng', 'pricing' => 'bảng giá'],
     'visibility' => ['active' => 'Hiển thị', 'hidden' => 'Ẩn'],
     'attribute_kind' => ['spec' => 'Hiển thị & lọc (spec)', 'internal' => 'Chỉ nội bộ (internal)'],
+    'attribute_boolean' => ['yes' => 'Có', 'no' => 'Không'],
     // Bộ lọc storefront (§3.5-1): tên facet + nhóm màu, theo ngôn ngữ trang.
     'facet' => ['brand' => 'Thương hiệu', 'price' => 'Giá'],
     'facet_display' => ['list' => 'Danh sách', 'swatch' => 'Ô màu', 'range' => 'Khoảng giá (từ – đến)'],

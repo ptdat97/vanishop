@@ -5387,6 +5387,9 @@ GET /products/{slug} security[none,customerBearer,firstPartySession]
     $.data.attributes[]: object
     $.data.attributes[].code: string
     $.data.attributes[].name: string|null optional
+    $.data.attributes[].value: string|boolean|array|null
+    $.data.attributes[].value[]: string|null
+    $.data.attributes[].value_label: string|null
     $.data.brand: object|null
     $.data.brand.id: integer
     $.data.brand.name: string
@@ -5410,9 +5413,50 @@ GET /products/{slug} security[none,customerBearer,firstPartySession]
     $.data.links: array optional
     $.data.links[]: object
     $.data.links[].code: string
-    $.data.links[].name: string|null optional
-    $.data.links[].product_ids: array
-    $.data.links[].product_ids[]: integer
+    $.data.links[].name: string|null
+    $.data.links[].products: array
+    $.data.links[].products[]: object
+    $.data.links[].products[].brand: object|null
+    $.data.links[].products[].brand.id: integer
+    $.data.links[].products[].brand.name: string
+    $.data.links[].products[].brand.slug: string
+    $.data.links[].products[].colors: array
+    $.data.links[].products[].colors[]: object
+    $.data.links[].products[].colors[].code: string
+    $.data.links[].products[].colors[].family: string
+    $.data.links[].products[].colors[].hex: string|null optional
+    $.data.links[].products[].colors[].image_url: string|null optional
+    $.data.links[].products[].colors[].name: string|null optional
+    $.data.links[].products[].extensions: object optional
+    $.data.links[].products[].hover_image: object optional closed
+    $.data.links[].products[].hover_image.srcset: string|null optional
+    $.data.links[].products[].hover_image.url: string
+    $.data.links[].products[].id: integer
+    $.data.links[].products[].image_srcset: string|null optional
+    $.data.links[].products[].image_url: string|null
+    $.data.links[].products[].in_stock: boolean
+    $.data.links[].products[].locales: array optional
+    $.data.links[].products[].locales[]: string
+    $.data.links[].products[].name: string|null
+    $.data.links[].products[].price: object|null
+    $.data.links[].products[].price.compare_at: object|null
+    $.data.links[].products[].price.compare_at.amount: integer
+    $.data.links[].products[].price.compare_at.currency: string
+    $.data.links[].products[].price.compare_at.formatted: string
+    $.data.links[].products[].price.discount_percent: integer|null
+    $.data.links[].products[].price.max: object
+    $.data.links[].products[].price.max.amount: integer
+    $.data.links[].products[].price.max.currency: string
+    $.data.links[].products[].price.max.formatted: string
+    $.data.links[].products[].price.min: object
+    $.data.links[].products[].price.min.amount: integer
+    $.data.links[].products[].price.min.currency: string
+    $.data.links[].products[].price.min.formatted: string
+    $.data.links[].products[].price.price_list_codes: array optional
+    $.data.links[].products[].price.price_list_codes[]: string
+    $.data.links[].products[].price_hidden: boolean
+    $.data.links[].products[].product_code: string
+    $.data.links[].products[].slug: string
     $.data.locales: array optional
     $.data.locales[]: string
     $.data.media: object

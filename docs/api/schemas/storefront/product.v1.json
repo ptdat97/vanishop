@@ -583,16 +583,41 @@
         },
         "attributes": {
             "type": "array",
+            "description": "Thuộc tính hiển thị (spec) theo thứ tự ở Admin.",
             "items": {
                 "type": "object",
                 "required": [
-                    "code"
+                    "code",
+                    "value",
+                    "value_label"
                 ],
                 "properties": {
                     "code": {
                         "type": "string"
                     },
                     "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "value": {
+                        "description": "Dữ liệu gốc theo kiểu thuộc tính: chữ hoặc nhãn lựa chọn, đúng/sai, danh sách nhãn (chọn nhiều).",
+                        "type": [
+                            "string",
+                            "boolean",
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    "value_label": {
+                        "description": "Câu để in theo ngôn ngữ của request: danh sách nối bằng dấu phẩy, đúng/sai thành Có/Không; null khi không có giá trị.",
                         "type": [
                             "string",
                             "null"
@@ -648,11 +673,13 @@
         },
         "links": {
             "type": "array",
+            "description": "Sản phẩm liên kết theo loại (phối cùng, tương tự…): thẻ sản phẩm đang hiển thị theo thứ tự biên tập; loại không còn sản phẩm nào thì không có mặt.",
             "items": {
                 "type": "object",
                 "required": [
                     "code",
-                    "product_ids"
+                    "name",
+                    "products"
                 ],
                 "properties": {
                     "code": {
@@ -664,10 +691,10 @@
                             "null"
                         ]
                     },
-                    "product_ids": {
+                    "products": {
                         "type": "array",
                         "items": {
-                            "type": "integer"
+                            "$ref": "product-card.v1.json"
                         }
                     }
                 }

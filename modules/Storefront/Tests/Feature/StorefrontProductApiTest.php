@@ -125,6 +125,7 @@ it('PDP có thuộc tính spec, breadcrumb, màu; ẩn thuộc tính internal', 
     $response->assertJsonPath('data.name', 'Đầm lụa đen')
         ->assertJsonPath('data.attributes.0.code', 'material')
         ->assertJsonPath('data.attributes.0.value', 'Lụa')
+        ->assertJsonPath('data.attributes.0.value_label', 'Lụa')
         ->assertJsonPath('data.breadcrumb.0.slug', 'nu')
         ->assertJsonPath('data.breadcrumb.1.slug', 'dam')
         ->assertJsonPath('data.breadcrumb.1.id', $this->dresses->id)
@@ -133,6 +134,35 @@ it('PDP có thuộc tính spec, breadcrumb, màu; ẩn thuộc tính internal', 
         ->assertJsonPath('data.options.0.values', []);
     $this->getJson("/api/storefront/v1/products?ids={$this->silkDress->id}", $this->headers)->assertJsonPath('data.0.colors.0.code', 'BLK');
     expect(collect($response->json('data.attributes'))->pluck('code')->all())->not->toContain('supplier');
+});
+
+it('thuộc tính có câu để in: đúng/sai thành Có/Không, chọn nhiều nối phẩy; trang Blade in cùng câu (G45)', function () {
+    $attributes = T::seed(function () {
+        $lined = Attribute::factory()->create(['code' => 'lined', 'input_type' => 'boolean', 'position' => 10]);
+        $lined->syncTranslations(['vi' => ['name' => 'Có lớp lót']]);
+        $stretch = Attribute::factory()->create(['code' => 'stretch', 'input_type' => 'boolean', 'position' => 11]);
+        $stretch->syncTranslations(['vi' => ['name' => 'Co giãn']]);
+        $season = Attribute::factory()->create(['code' => 'season', 'input_type' => 'multiselect', 'position' => 12]);
+        $season->syncTranslations(['vi' => ['name' => 'Mùa']]);
+        $values = collect(['spring' => 'Xuân', 'summer' => 'Hè'])->map(function (string $label, string $code) use ($season): int {
+            $value = $season->values()->create(['code' => $code]);
+            $value->syncTranslations(['vi' => ['label' => $label]]);
+
+            return $value->id;
+        })->values()->all();
+
+        return [$lined->id => false, $stretch->id => true, $season->id => $values];
+    });
+    T::product($this->lumiere->id, ['name' => 'Quần culottes', 'slug' => 'quan-culottes', 'attributes' => $attributes]);
+
+    $spec = fn (string $locale) => collect($this->getJson('/api/storefront/v1/products/quan-culottes', ['X-Vani-Locale' => $locale])->assertOk()->json('data.attributes'))->keyBy('code');
+    expect($spec('vi')['lined'])->toBe(['code' => 'lined', 'name' => 'Có lớp lót', 'value' => false, 'value_label' => 'Không'])
+        ->and($spec('vi')['stretch']['value_label'])->toBe('Có')
+        ->and($spec('vi')['season']['value'])->toBe(['Xuân', 'Hè'])
+        ->and($spec('vi')['season']['value_label'])->toBe('Xuân, Hè')
+        ->and($spec('en')['lined']['value_label'])->toBe('No');
+
+    $this->get('/san-pham/quan-culottes')->assertOk()->assertSeeInOrder(['Có lớp lót</dt>', '>Không</dd>', 'Co giãn</dt>', '>Có</dd>', 'Mùa</dt>', '>Xuân, Hè</dd>'], false);
 });
 
 it('PDP trả 404 cho sản phẩm không tồn tại', function () {

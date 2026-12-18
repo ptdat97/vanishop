@@ -5,7 +5,9 @@ use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Testing\TestResponse;
+use Modules\Catalog\Persistence\Models\Attribute;
 use Modules\Catalog\Persistence\Models\Category;
+use Modules\Catalog\Persistence\Models\LinkType;
 use Modules\Catalog\Persistence\Models\ProductCollection;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
@@ -329,6 +331,15 @@ it('khách vãng lai: vỏ trang, catalog, địa chỉ, giỏ, checkout, đơn,
     $productId = $product['id'];
     expect($product['seo']['json_ld'])->toHaveCount(2)->and(end($product['seo']['breadcrumb']))->toBe(['label' => $product['name'], 'url' => null]);
     $get("/products?ids={$productId}", '/products');
+    // Thuộc tính và sản phẩm liên kết (G44, G45): mảng rỗng không kiểm được gì nên dựng dữ liệu thật.
+    $lined = T::seed(fn () => Attribute::factory()->create(['code' => 'lined', 'input_type' => 'boolean']));
+    $linked = T::product($this->brand->id, ['slug' => 'co-lien-ket', 'attributes' => [$lined->id => false]]);
+    $other = T::product($this->brand->id, ['slug' => 'goi-y']);
+    $linkType = T::seed(fn () => LinkType::factory()->create(['code' => 'similar']));
+    $this->actingAs(T::staff(), 'staff')->post("/admin/catalog/products/{$linked->id}/links", ['link_type_id' => $linkType->id, 'product_codes' => [$other->product_code]])->assertSessionHasNoErrors();
+    $linkedDetail = $get('/products/co-lien-ket', '/products/{slug}')->json('data');
+    expect($linkedDetail['links'][0]['products'][0]['slug'])->toBe('goi-y')
+        ->and($linkedDetail['attributes'][0]['value'])->toBeFalse();
     $get('/search/suggestions?q=đầm', '/search/suggestions');
     $get('/address/provinces', '/address/provinces');
     $get('/address/provinces/29/wards', '/address/provinces/{province}/wards');

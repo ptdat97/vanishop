@@ -511,8 +511,10 @@ final class StorefrontProductQuery
     }
 
     /**
+     * Thuộc tính spec: `value` là dữ liệu gốc, `value_label` là câu để in (danh sách nối phẩy, đúng/sai → Có/Không; null khi trống).
+     *
      * @param  Collection<int, ProductAttributeValue>  $rows
-     * @return list<array{code: string, name: string|null, value: string|bool|list<string|null>|null}>
+     * @return list<array{code: string, name: string|null, value: string|bool|list<string|null>|null, value_label: string|null}>
      */
     private function attributes(Collection $rows, string $locale): array
     {
@@ -529,12 +531,24 @@ final class StorefrontProductQuery
                     AttributeInputType::Text => $group->first()->value_text,
                 };
 
-                return ['code' => $attribute->code, 'name' => $attribute->translate('name', $locale), 'value' => $value, 'position' => $attribute->position];
+                return ['code' => $attribute->code, 'name' => $attribute->translate('name', $locale), 'value' => $value, 'value_label' => self::attributeLabel($value, $locale), 'position' => $attribute->position];
             })
             ->sortBy('position')
-            ->map(fn (array $item): array => ['code' => $item['code'], 'name' => $item['name'], 'value' => $item['value']])
+            ->map(fn (array $item): array => ['code' => $item['code'], 'name' => $item['name'], 'value' => $item['value'], 'value_label' => $item['value_label']])
             ->values()
             ->all();
+    }
+
+    /** @param  string|bool|list<string|null>|null  $value */
+    private static function attributeLabel(string|bool|array|null $value, string $locale): ?string
+    {
+        $label = match (true) {
+            is_bool($value) => (string) __('catalog::labels.attribute_boolean.'.($value ? 'yes' : 'no'), [], $locale),
+            is_array($value) => implode(', ', array_filter($value, fn (?string $item): bool => $item !== null && $item !== '')),
+            default => (string) $value,
+        };
+
+        return $label === '' ? null : $label;
     }
 
     /**

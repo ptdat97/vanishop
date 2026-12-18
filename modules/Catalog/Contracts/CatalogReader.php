@@ -99,7 +99,8 @@ interface CatalogReader
 
     /**
      * Chi tiết sản phẩm đang hiển thị; có "variants" (list<VariantView>) các variant đang bán, "videos" (video của driver
-     * đang bật) và "links" (0.3.46: list<{code, name, product_ids}> — id có thể gồm sản phẩm không hiển thị, lọc bằng
+     * đang bật), "attributes" (spec: list<{code, name, value, value_label}> — `value_label` là câu để in, null khi trống)
+     * và "links" (0.3.46: list<{code, name, product_ids}> — id có thể gồm sản phẩm không hiển thị, lọc bằng
      * `productsByIds`).
      *
      * @return array<string, mixed>|null

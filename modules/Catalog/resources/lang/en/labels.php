@@ -13,6 +13,7 @@ return [
     'variant_usage' => ['ordering' => 'orders', 'returns' => 'returns', 'cart' => 'cart lines', 'inventory' => 'stock / reservations', 'pricing' => 'price lists'],
     'visibility' => ['active' => 'Visible', 'hidden' => 'Hidden'],
     'attribute_kind' => ['spec' => 'Shown & filterable (spec)', 'internal' => 'Internal only'],
+    'attribute_boolean' => ['yes' => 'Yes', 'no' => 'No'],
     'facet' => ['brand' => 'Brand', 'price' => 'Price'],
     'facet_display' => ['list' => 'List', 'swatch' => 'Swatches', 'range' => 'Price range (from – to)'],
     'color_family' => [
