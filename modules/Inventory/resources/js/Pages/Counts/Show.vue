@@ -8,13 +8,15 @@ import { confirmAction } from '@admin/confirm';
 import { HttpError, postJson } from '@admin/http';
 import { inputClass, primaryButton, secondaryButton, dangerButton } from '@admin/styles';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { useIntersectionObserver } from '@vueuse/core';
+import { computed, ref, watch } from 'vue';
 
 type Line = { variant_id: number; sku: string; name: string; counted: number; on_hand_at_count: number; on_hand: number; delta: number; new_on_hand: number; applied_delta: number | null };
 
 /**
  * Phiên kiểm kê (A7): quét hoặc gõ SKU rồi Enter (mỗi lần +1, "SKU 12" = +12) — lưu ngay, nhiều người cùng đếm được; sửa số
- * đếm trong bảng. "Áp dụng" ghi phần chênh `số đếm − tồn lúc đếm` cho mọi SKU đã đếm.
+ * đếm trong bảng. "Áp dụng" ghi phần chênh `số đếm − tồn lúc đếm` cho mọi SKU đã đếm. Phiên lớn (vài nghìn SKU): bảng vẽ
+ * dần từng `RENDER_STEP` dòng khi cuộn tới cuối và có ô tìm SKU/tên — mỗi lần quét tải lại danh sách chỉ vẽ lại phần đang hiện (L110).
  */
 const props = defineProps<{
     count: { id: number; number: string; location: string | null; note: string | null; status: string; created_at: string; applied_at: string | null };
@@ -28,7 +30,22 @@ const scan = ref('');
 const file = ref<File | null>(null);
 const errors = ref<string[]>([]);
 const onlyDiff = ref(false);
-const shown = computed(() => (onlyDiff.value ? props.lines.filter((line) => line.delta !== 0) : props.lines));
+const find = ref('');
+const shown = computed(() => {
+    const term = find.value.trim().toLowerCase();
+
+    return props.lines.filter((line) => (!onlyDiff.value || line.delta !== 0) && (term === '' || line.sku.toLowerCase().includes(term) || line.name.toLowerCase().includes(term)));
+});
+const RENDER_STEP = 200;
+const renderLimit = ref(RENDER_STEP);
+const rendered = computed(() => shown.value.slice(0, renderLimit.value));
+const hiddenCount = computed(() => Math.max(0, shown.value.length - renderLimit.value));
+const showMore = (): void => {
+    renderLimit.value += RENDER_STEP;
+};
+watch([onlyDiff, find], () => (renderLimit.value = RENDER_STEP));
+const moreSentinel = ref<HTMLElement | null>(null);
+useIntersectionObserver(moreSentinel, ([entry]) => entry?.isIntersecting && showMore(), { rootMargin: '400px' });
 const summary = computed(() => ({
     skus: props.lines.length,
     diff: props.lines.filter((line) => line.delta !== 0).length,
@@ -124,8 +141,9 @@ async function cancel(): Promise<void> {
         <span>{{ t('inventory::admin.counts_show.skus_skus_counted', { skus: summary.skus }) }}</span>
         <span :class="summary.diff ? 'font-medium text-amber-700' : 'text-slate-500'">{{ t('inventory::admin.counts_show.diff_skus_differ_plus_minus', { diff: summary.diff, plus: summary.plus, minus: summary.minus }) }}</span>
         <label class="flex items-center gap-2"><input v-model="onlyDiff" type="checkbox" /> {{ t('inventory::admin.counts_show.show_only_skus_differ') }}</label>
+        <input v-if="lines.length > RENDER_STEP" v-model="find" type="search" :class="inputClass" class="w-full sm:ml-auto sm:w-64" :placeholder="t('inventory::admin.counts_show.find_sku')" :aria-label="t('inventory::admin.counts_show.find_sku')" data-count-find />
     </div>
-    <DataTable :columns="columns" :rows="shown" :row-key="(line) => line.variant_id" :row-label="(line) => line.sku" :empty-text="t('inventory::admin.counts_show.no_skus_counted_yet')">
+    <DataTable :columns="columns" :rows="rendered" :row-key="(line) => line.variant_id" :row-label="(line) => line.sku" :empty-text="t('inventory::admin.counts_show.no_skus_counted_yet')">
         <template #cell-counted="{ row }">
             <input v-if="canManage" :value="row.counted" :class="inputClass" class="w-24 text-right tabular-nums" type="number" min="0" max="1000000" :aria-label="t('inventory::admin.counts_show.count_sku', { sku: row.sku })" @change="setCounted(row, ($event.target as HTMLInputElement).value)" />
             <span v-else class="tabular-nums">{{ row.counted }}</span>
@@ -136,4 +154,7 @@ async function cancel(): Promise<void> {
             </span>
         </template>
     </DataTable>
+    <div v-if="hiddenCount" ref="moreSentinel" class="mt-3 text-center" data-count-more>
+        <button type="button" :class="secondaryButton" @click="showMore">{{ t('inventory::admin.counts_show.show_more', { count: hiddenCount }) }}</button>
+    </div>
 </template>

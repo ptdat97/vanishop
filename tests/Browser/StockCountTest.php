@@ -34,3 +34,20 @@ it('mở phiên → quét 3 lần liên tiếp → số đếm 3, lệch −2 �
     $page->assertNoJavaScriptErrors();
     expect((int) DB::table('stock_levels')->where('variant_id', $this->s->id)->value('on_hand'))->toBe(3);
 });
+
+it('phiên lớn: bảng vẽ 200 dòng đầu, cuộn tới cuối thì vẽ thêm; ô tìm SKU lọc ngay (L110)', function () {
+    $countId = DB::table('stock_counts')->insertGetId(['number' => 'KK-LON', 'location_id' => $this->location->id, 'status' => 'counting', 'created_at' => now(), 'updated_at' => now()]);
+    DB::table('stock_count_lines')->insert(array_map(fn (int $i): array => [
+        'stock_count_id' => $countId, 'variant_id' => 900_000 + $i, 'counted' => 1, 'on_hand_at_count' => 1, 'counted_at' => now(),
+    ], range(1, 450)));
+
+    $page = visit("/admin/inventory/counts/{$countId}")->assertSeeIn('[data-count-more]', '250');
+    expect($page->script('() => document.querySelectorAll("tbody tr").length'))->toBe(200);
+
+    $page->script('() => document.querySelector("[data-count-more]").scrollIntoView()');
+    expect($page->script('() => new Promise((r) => setTimeout(() => r(document.querySelectorAll("tbody tr").length), 300))'))->toBeGreaterThan(200);
+
+    $page->type('[data-count-find]', '#900450');
+    expect($page->script('() => new Promise((r) => setTimeout(() => r(document.querySelectorAll("tbody tr").length), 200))'))->toBe(1);
+    $page->assertMissing('[data-count-more]')->assertNoJavaScriptErrors();
+});
