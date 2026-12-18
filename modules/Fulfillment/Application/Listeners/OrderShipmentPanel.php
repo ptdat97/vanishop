@@ -39,6 +39,7 @@ final class OrderShipmentPanel
         $labels = (array) __('fulfillment::labels.shipment_status');
         $manage = Gate::allows('fulfillment.manage');
         $viewFees = Gate::any(['payments.view', 'payments.confirm']);
+        $editFees = Gate::allows('payments.confirm');
         $base = route('admin.fulfillment.shipments.index');
         $shipments = Shipment::query()->where('order_id', $order->id)->orderBy('id')->get();
         $active = $shipments->filter(fn (Shipment $shipment): bool => $shipment->status !== ShipmentStatus::Cancelled);
@@ -61,6 +62,14 @@ final class OrderShipmentPanel
             }
             if ($manage) {
                 array_push($actions, ...$this->actions($shipment, $base, $prefix, ! ($carrier?->capabilities()->autoBooking ?? false)));
+            }
+            // Phí hãng (L42): sửa tay cho kiện đã có mã vận đơn — người đối soát bảng kê COD.
+            if ($editFees && $shipment->tracking_number !== null) {
+                $actions[] = ['key' => "{$shipment->id}-carrier-fee", 'label' => $prefix.__('fulfillment::texts.order_shipment_panel.edit_carrier_fee'), 'url' => "{$base}/{$shipment->id}/carrier-fee", 'tone' => 'secondary',
+                    'fields' => [
+                        ['key' => 'fee', 'label' => __('fulfillment::texts.order_shipment_panel.actual_carrier_fee'), 'required' => true, 'value' => $shipment->actual_carrier_fee === null ? '' : (string) $shipment->actual_carrier_fee],
+                        ['key' => 'reason', 'label' => __('fulfillment::texts.order_shipment_panel.carrier_fee_reason'), 'required' => true],
+                    ]];
             }
         }
 

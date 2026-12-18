@@ -205,7 +205,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | Đẩy lên hãng | Đặt chỗ, đẩy từng vận đơn/hàng loạt, tạo hàng loạt, bàn giao shipper hàng loạt (mặc định thủ công — ADR-046) | `shipments/{id}/book|push`, `shipments/bulk-create|bulk-push|bulk-hand-over` |
 | Mã vận đơn | Nhập mã theo file cho hãng không có API, xuất danh sách | `shipments/import-tracking`, `shipments/export` |
 | Webhook hãng | Nhận trạng thái, chỉ đi tiến (webhook cũ không làm lùi) | `api/shipping/{carrier}/webhook` |
-| Đối soát COD | Đọc bảng kê COD của hãng, xem trước, áp vào sổ đối soát của Payment | `cod-statements/preview`, `cod-statements/{token}/apply` |
+| Đối soát COD | Đọc bảng kê COD của hãng (chọn cột, nhớ theo mẫu file), xem trước, áp vào sổ đối soát của Payment; ghi/điều chỉnh phí hãng theo kiện (cả kiện hoàn), sửa tay trên trang đơn | `cod-statements/preview`, `cod-statements/{token}/columns`, `cod-statements/{token}/apply`, `shipments/{id}/carrier-fee` |
 | Lấy hàng trả | Gọi hãng lấy hàng trả (`ReturnPickup`) cho Returns | — |
 | Lịch | Hoàn tất đơn đã giao hết và hết hạn đổi trả (mỗi giờ) | `vani:orders:complete-delivered` |
 | Phản ứng event | `OrderConfirmed` → tạo vận đơn nháp; `OrderCancelled` → huỷ vận đơn; `OrderLinesCancelled` → dựng lại vận đơn; `OrderStatusOverridden` → tất toán | — |

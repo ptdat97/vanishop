@@ -90,6 +90,16 @@ sequenceDiagram
 - **Ba bước, không giữ khoá khi chờ hãng (0.5.27, backlog L31):** (1) transaction ngắn khoá dòng vận đơn, ghi lease (`booking_started_at`, `booking_lease`) rồi commit; (2) gọi `createShipment` **ngoài transaction** (`ExternalCalls::guard`); (3) transaction ngắn ghi mã vận đơn và chuyển `created` chỉ khi lease vẫn là của lần này và vận đơn còn chờ đặt. Lần đặt khác (bấm trùng, worker khác) trong lúc lease còn hạn (120 giây — dài hơn timeout HTTP của plugin) bị từ chối `shipment.booking_in_progress` (409); job gặp lỗi này không tính là lần thử hỏng. Hãng lỗi → trả lease ngay. Vận đơn bị huỷ trong lúc gọi hãng → kết quả không ghi đè, log cảnh báo để nhân viên kiểm tra đơn ở hãng. Worker chết sau khi hãng đã tạo đơn: lease hết hạn thì lần sau đặt lại — dựa vào mã shipment làm mã đơn phía hãng để không tạo trùng.
 - `fulfillment_status` của đơn được **tính lại** từ các shipment sau mỗi thay đổi.
 
+### 3.2 Bảng kê COD và phí hãng (`CodStatement`, L42)
+
+Giao hàng → **Nhập bảng kê COD** (.xlsx/.csv, quyền `payments.confirm`) → xem trước (chưa ghi gì) → áp dụng.
+
+- **Cột**: nhận theo tên tiêu đề (mã vận đơn, tiền thu hộ, phí — bỏ dấu, chữ thường). Tiêu đề riêng của hãng không nhận ra hoặc nhận sai → chọn cột ngay ở trang xem trước (`cod-statements/{token}/columns`, dùng lại file đã tải trong 30 phút). Khi áp dụng, cột khác cách nhận theo tên được nhớ theo **bộ tiêu đề** của file (`core` / `fulfillment.cod_statement_columns`, tối đa 50 mẫu) — file cùng mẫu của hãng lần sau tự đúng. Core không ghi cứng tên hãng.
+- **Phân loại dòng**: khớp (đã giao, đúng tiền → sổ đối soát `matched` + ghi đã thu nếu chưa); lệch tiền / không có vận đơn / chưa giao → hàng đợi "Đối soát lệch"; **kiện hoàn** (vận đơn đang hoàn/đã hoàn, thu hộ 0đ) → chỉ ghi phí, không vào hàng lệch (`returned`; không có phí → bỏ qua); mã trùng giữa các hãng, lặp trong file, số tiền không đọc được, đã đối soát → bỏ qua.
+- **Phí hãng** (`shipments.actual_carrier_fee`, `CarrierFees`): ghi lần đầu cho kiện khớp và kiện hoàn (cả kiện đã khớp ở lần nhập trước — `fee_only`). Phí khác số đã ghi: xem trước hiện cả hai, chỉ ghi đè khi nhân viên tích "ghi đè phí theo bảng kê" lúc áp dụng; phần thu hộ của dòng vẫn được đối soát. Kiện lệch/không có vận đơn: phí chỉ nằm trong ghi chú của dòng lệch.
+- **Sửa tay**: trang đơn → thẻ Giao hàng → "Sửa phí hãng" (kiện có mã vận đơn, `payments.confirm`; `shipments/{id}/carrier-fee`) — hãng báo lại, phụ phí vùng xa, bảng kê thiếu.
+- Mọi lần ghi đè/sửa phí ghi nhật ký `fulfillment.carrier_fee_adjusted` (cũ → mới, lý do, nguồn `staff` / `cod_statement`). Báo cáo lợi nhuận (`DeliveryStatistics`) đọc phí theo kiện.
+
 ## 4. Chế độ external (Designed — khi có ODO hoặc WMS)
 
 Đối tác nhận `order.confirmed` (webhook hoặc pull), rồi gửi `acknowledgements`, `fulfillments` qua Integration API ([integration-platform §4](../11-integration/integration-platform.md)). Core vẫn giữ invariant: shipment tham chiếu dòng đơn có thật, số lượng giao ≤ số lượng đặt.

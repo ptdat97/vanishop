@@ -43,7 +43,7 @@ Mở **Tổng quan**: ô "Việc cần làm" đếm các hàng đợi, bấm và
    - "Đã giao" ghi nhận tiền COD đã thu trên đơn.
    - "Đã hoàn về" nhập lại hàng vào kho.
    - Mã không tìm thấy được báo lại để xử lý từng vận đơn.
-7. **Đối soát COD** — khi hãng gửi bảng kê: Giao hàng → **Nhập bảng kê COD** (file .xlsx/.csv có cột mã vận đơn, số tiền, phí) → xem trước → áp dụng. Dòng lệch số tiền vào mục đối soát ở **Thanh toán**. Vận đơn chưa ở "Đã giao" sẽ báo chưa giao — cập nhật bước 6 trước.
+7. **Đối soát COD** — khi hãng gửi bảng kê: Giao hàng → **Nhập bảng kê COD** (file .xlsx/.csv có cột mã vận đơn, số tiền, phí) → xem trước → áp dụng. Dòng lệch số tiền vào mục đối soát ở **Thanh toán**. Vận đơn chưa ở "Đã giao" sẽ báo chưa giao — cập nhật bước 6 trước. Kiện hoàn (thu hộ 0đ) chỉ ghi phí hãng. File của hãng có tiêu đề lạ: chọn cột ngay ở trang xem trước rồi **Xem lại** — lần sau cùng mẫu tự nhận. Phí khác số đã ghi: tích **Ghi đè phí theo bảng kê** khi áp dụng, hoặc sửa từng kiện ở thẻ Giao hàng của trang đơn (**Sửa phí hãng**).
 
 Đơn tự sang **Hoàn tất** khi mọi kiện đã giao và hết hạn đổi trả.
 

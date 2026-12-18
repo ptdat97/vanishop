@@ -15,6 +15,7 @@ return [
         'status_status_not_standard' => 'Trạng thái [:status] không chuẩn.',
     ],
     'cod_statement' => [
+        'fee_from_statement' => 'Phí theo bảng kê :file',
         'carrier_fee_fee' => ' · phí hãng :fee',
         'carrier_recorded_cod_amount_shipment' => 'Hãng ghi thu hộ :amount, vận đơn :expected',
         'matched_cod_statement' => 'Khớp bảng kê COD',
@@ -56,6 +57,8 @@ return [
         'shipments' => 'Vận đơn',
     ],
     'order_shipment_panel' => [
+        'edit_carrier_fee' => 'Sửa phí hãng',
+        'carrier_fee_reason' => 'Lý do sửa phí',
         'actual_carrier_fee' => 'Phí hãng thực tế',
         'cancel_shipment' => 'Huỷ vận đơn',
         'carrier' => 'Hãng vận chuyển',

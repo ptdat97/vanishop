@@ -15,6 +15,7 @@ return [
         'status_status_not_standard' => 'Status [:status] is not standard.',
     ],
     'cod_statement' => [
+        'fee_from_statement' => 'Fee from statement :file',
         'carrier_fee_fee' => ' · carrier fee :fee',
         'carrier_recorded_cod_amount_shipment' => 'Carrier recorded COD :amount, shipment :expected',
         'matched_cod_statement' => 'Matched COD statement',
@@ -56,6 +57,8 @@ return [
         'shipments' => 'Shipments',
     ],
     'order_shipment_panel' => [
+        'edit_carrier_fee' => 'Edit carrier fee',
+        'carrier_fee_reason' => 'Reason for the change',
         'actual_carrier_fee' => 'Actual carrier fee',
         'cancel_shipment' => 'Cancel shipment',
         'carrier' => 'Carrier',

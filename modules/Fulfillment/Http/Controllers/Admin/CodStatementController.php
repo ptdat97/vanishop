@@ -16,7 +16,7 @@ use Modules\Shared\Support\SpreadsheetRows;
 use RuntimeException;
 
 /**
- * Nhập bảng kê COD của hãng vận chuyển (stabilization A9): tải file → xem trước (chưa ghi gì) → áp dụng.
+ * Nhập bảng kê COD của hãng vận chuyển (stabilization A9): tải file → xem trước (chưa ghi gì, chọn lại cột được) → áp dụng.
  */
 final class CodStatementController
 {
@@ -29,7 +29,48 @@ final class CodStatementController
         } catch (RuntimeException $exception) {
             throw ValidationException::withMessages(['file' => $exception->getMessage()]);
         }
-        $preview = $statement->preview($rows, $request->file('file')->getClientOriginalName());
+
+        return $this->page($statement->preview($rows, $request->file('file')->getClientOriginalName()), $orders);
+    }
+
+    /**
+     * Chọn lại cột (mã vận đơn, thu hộ, phí) cho file vừa tải rồi xem lại — không phải tải lại file (L42).
+     */
+    public function columns(string $token, Request $request, CodStatement $statement, OrderReader $orders): Response|RedirectResponse
+    {
+        Gate::authorize('payments.confirm');
+        $data = $request->validate([
+            'tracking' => ['nullable', 'integer', 'min:0', 'max:200'],
+            'amount' => ['nullable', 'integer', 'min:0', 'max:200'],
+            'fee' => ['nullable', 'integer', 'min:0', 'max:200'],
+        ]);
+        $preview = $statement->remap($token, [
+            'tracking' => isset($data['tracking']) ? (int) $data['tracking'] : null,
+            'amount' => isset($data['amount']) ? (int) $data['amount'] : null,
+            'fee' => isset($data['fee']) ? (int) $data['fee'] : null,
+        ]);
+
+        return $preview === null
+            ? redirect()->route('admin.fulfillment.shipments.index')->withErrors(['file' => __('fulfillment::messages.cod_statement_expired')])
+            : $this->page($preview, $orders);
+    }
+
+    public function apply(string $token, Request $request, CodStatement $statement): RedirectResponse
+    {
+        Gate::authorize('payments.confirm');
+        $result = $statement->apply($token, $request->boolean('overwrite_fees'));
+        $back = redirect()->route('admin.payment.payments.index');
+
+        return $result === null
+            ? $back->withErrors(['file' => __('fulfillment::messages.cod_statement_expired')])
+            : $back->with('success', __('fulfillment::messages.cod_statement_imported', ['matched' => $result['matched'], 'mismatched' => $result['mismatched'], 'fees' => $result['fees']]));
+    }
+
+    /**
+     * @param  array<string, mixed>  $preview
+     */
+    private function page(array $preview, OrderReader $orders): Response
+    {
         $numbers = $orders->numbers(array_values(array_filter(array_column($preview['lines'], 'order_id'))));
         $preview['lines'] = array_map(fn (array $line): array => [
             ...$line,
@@ -42,19 +83,9 @@ final class CodStatementController
             'statusLabels' => __('fulfillment::labels.cod_statement_status'),
             'urls' => [
                 'back' => route('admin.fulfillment.shipments.index'),
-                'apply' => $preview['token'] === null ? null : route('admin.fulfillment.cod-statements.apply', $preview['token']),
+                'apply' => $preview['token'] === null || ! $preview['writable'] ? null : route('admin.fulfillment.cod-statements.apply', $preview['token']),
+                'columns' => $preview['token'] === null ? null : route('admin.fulfillment.cod-statements.columns', $preview['token']),
             ],
         ]);
-    }
-
-    public function apply(string $token, CodStatement $statement): RedirectResponse
-    {
-        Gate::authorize('payments.confirm');
-        $result = $statement->apply($token);
-        $back = redirect()->route('admin.payment.payments.index');
-
-        return $result === null
-            ? $back->withErrors(['file' => __('fulfillment::messages.cod_statement_expired')])
-            : $back->with('success', __('fulfillment::messages.cod_statement_imported', ['matched' => $result['matched'], 'mismatched' => $result['mismatched'], 'fees' => $result['fees']]));
     }
 }

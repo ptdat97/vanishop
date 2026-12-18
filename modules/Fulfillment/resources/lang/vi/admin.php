@@ -4,6 +4,16 @@
 
 return [
     'cod_statements_preview' => [
+        'columns' => 'Cột trong file',
+        'columns_help' => 'Chọn cột khi tiêu đề của hãng không được nhận ra. Lựa chọn được nhớ cho các file cùng mẫu.',
+        'column_tracking' => 'Cột mã vận đơn',
+        'column_amount' => 'Cột tiền thu hộ',
+        'column_fee' => 'Cột phí hãng',
+        'column_none' => 'Không có',
+        'columns_remembered' => 'Đang dùng cột đã nhớ cho mẫu file này.',
+        'apply_columns' => 'Xem lại với cột này',
+        'overwrite_fees' => 'Ghi đè phí theo bảng kê cho :count kiện có phí khác số đã ghi',
+        'fee_was' => 'đã ghi :fee',
         'apply_matched_matched_mismatched_mismatched' => 'Áp dụng: :matched khớp, :mismatched lệch',
         'carrier_fee' => 'Phí hãng',
         'carrier_recorded_cod' => 'Hãng ghi thu hộ',

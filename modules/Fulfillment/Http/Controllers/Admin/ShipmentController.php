@@ -14,6 +14,7 @@ use Inertia\Response;
 use Modules\Extension\Contracts\AdminScreen;
 use Modules\Fulfillment\Application\AdminQueries;
 use Modules\Fulfillment\Application\BulkShipmentStatus;
+use Modules\Fulfillment\Application\CarrierFees;
 use Modules\Fulfillment\Application\CarrierHandoff;
 use Modules\Fulfillment\Application\CarrierRegistry;
 use Modules\Fulfillment\Application\FulfillmentService;
@@ -345,5 +346,21 @@ final class ShipmentController
         $fulfillment->cancel($shipment->id, $data['reason']);
 
         return back()->with('success', __('fulfillment::messages.cancelled'));
+    }
+
+    /**
+     * Sửa tay phí hãng thực tế của kiện (L42) — hãng báo lại, kiện hoàn hoặc bảng kê thiếu. Ghi nhật ký cũ → mới, lý do.
+     */
+    public function carrierFee(Shipment $shipment, Request $request, CarrierFees $fees): RedirectResponse
+    {
+        Gate::authorize('payments.confirm');
+        $request->merge(['fee' => preg_replace('/[\s.,]|đ|₫/iu', '', (string) $request->input('fee'))]);
+        $data = $request->validate([
+            'fee' => ['required', 'integer', 'min:0', 'max:100000000'],
+            'reason' => ['required', 'string', 'max:255'],
+        ]);
+        $fees->adjust($shipment->id, (int) $data['fee'], $data['reason']);
+
+        return back()->with('success', __('fulfillment::messages.carrier_fee_updated'));
     }
 }

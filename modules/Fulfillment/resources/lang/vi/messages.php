@@ -26,4 +26,5 @@ return [
     'return_pickup_unavailable' => 'Hãng đã giao đơn này không hỗ trợ đến lấy hàng trả.',
     'cod_statement_imported' => 'Đã đối soát bảng kê COD: :matched dòng khớp, :mismatched dòng lệch chuyển vào "Đối soát lệch". Đã lưu phí hãng cho :fees kiện.',
     'cod_statement_expired' => 'Bản xem trước đã hết hạn — tải file lên lại.',
+    'carrier_fee_updated' => 'Đã lưu phí hãng.',
 ];

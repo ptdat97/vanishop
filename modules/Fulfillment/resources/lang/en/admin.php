@@ -4,6 +4,16 @@
 
 return [
     'cod_statements_preview' => [
+        'columns' => 'File columns',
+        'columns_help' => 'Pick the columns when the carrier\'s headers are not recognised. The choice is remembered for files with the same layout.',
+        'column_tracking' => 'Tracking number column',
+        'column_amount' => 'COD amount column',
+        'column_fee' => 'Carrier fee column',
+        'column_none' => 'None',
+        'columns_remembered' => 'Using the columns remembered for this file layout.',
+        'apply_columns' => 'Preview again with these columns',
+        'overwrite_fees' => 'Overwrite the fee from the statement for :count parcels whose fee differs from the recorded one',
+        'fee_was' => 'recorded :fee',
         'apply_matched_matched_mismatched_mismatched' => 'Apply: :matched matched, :mismatched mismatched',
         'carrier_fee' => 'Carrier fee',
         'carrier_recorded_cod' => 'Carrier-recorded COD',

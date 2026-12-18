@@ -17,6 +17,8 @@ Route::get('shipments/export', [ShipmentController::class, 'export'])->name('shi
 Route::post('shipments/import-tracking', [ShipmentController::class, 'importTracking'])->name('shipments.import-tracking');
 Route::post('shipments/{shipment}/book', [ShipmentController::class, 'book'])->name('shipments.book');
 Route::post('shipments/{shipment}/status', [ShipmentController::class, 'status'])->name('shipments.status');
+Route::post('shipments/{shipment}/carrier-fee', [ShipmentController::class, 'carrierFee'])->name('shipments.carrier-fee');
 Route::post('shipments/{shipment}/cancel', [ShipmentController::class, 'cancel'])->name('shipments.cancel');
 Route::post('cod-statements/preview', [CodStatementController::class, 'preview'])->name('cod-statements.preview');
 Route::post('cod-statements/{token}/apply', [CodStatementController::class, 'apply'])->where('token', '[A-Za-z0-9]{40}')->name('cod-statements.apply');
+Route::post('cod-statements/{token}/columns', [CodStatementController::class, 'columns'])->where('token', '[A-Za-z0-9]{40}')->name('cod-statements.columns');

@@ -55,7 +55,7 @@ it('giao hàng ngay trên trang đơn: nhập mã → đã bàn giao → đã gi
     $props = ($this->page)($order);
     $primary = collect(collect($props['panels'])->firstWhere('title', 'Giao hàng')['actions'])->firstWhere('primary', true);
     expect($props['stage'])->toBe('shipping')->and($primary['label'])->toBe('Đã giao')
-        ->and(collect(collect($props['panels'])->firstWhere('title', 'Giao hàng')['actions'])->pluck('label')->all())->toBe(['Đã giao', 'Giao không thành công', 'Đang hoàn về']);
+        ->and(collect(collect($props['panels'])->firstWhere('title', 'Giao hàng')['actions'])->pluck('label')->all())->toBe(['Đã giao', 'Giao không thành công', 'Đang hoàn về', 'Sửa phí hãng']);
 
     $this->post($primary['url'], $primary['data'])->assertRedirect();
     $props = ($this->page)($order);

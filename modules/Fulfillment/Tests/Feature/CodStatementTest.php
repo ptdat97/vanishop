@@ -181,3 +181,68 @@ it('file thiếu cột mã vận đơn / tiền thu hộ: báo, không cho áp d
     $this->post('/admin/fulfillment/cod-statements/preview', ['file' => ($this->file)()])->assertForbidden();
     $this->get('/admin/fulfillment/shipments')->assertInertia(fn (Assert $page) => $page->where('codStatementUrl', null));
 });
+
+it('kiện hoàn thu hộ 0đ: chỉ ghi phí hãng, không vào hàng đợi lệch; không có phí thì bỏ qua (L42)', function () {
+    DB::table('shipments')->where('order_id', $this->transit)->update(['status' => 'returned']);
+    DB::table('shipments')->where('order_id', $this->short)->update(['status' => 'returning']);
+    $file = UploadedFile::fake()->createWithContent('bang-ke.csv', "Mã vận đơn;Tiền thu hộ;Phí\nGHN003;0;45.000\nGHN002;0;");
+    $preview = $this->post('/admin/fulfillment/cod-statements/preview', ['file' => $file])->assertOk()->viewData('page')['props'];
+    expect($preview['preview']['summary'])->toBe(['returned' => 1, 'returned_no_fee' => 1]);
+
+    $this->post($preview['urls']['apply'])->assertSessionHas('success');
+
+    expect(DB::table('shipments')->where('tracking_number', 'GHN003')->value('actual_carrier_fee'))->toBe(45_000)
+        ->and(DB::table('reconciliation_entries')->count())->toBe(0);
+});
+
+it('phí khác số đã ghi: xem trước hiện cả hai, chỉ ghi đè khi chọn, có nhật ký (L42)', function () {
+    DB::table('shipments')->where('tracking_number', 'GHN001')->update(['actual_carrier_fee' => 20_000]);
+    $preview = fn () => $this->post('/admin/fulfillment/cod-statements/preview', ['file' => UploadedFile::fake()->createWithContent(
+        'bang-ke.csv', "Mã vận đơn;Tiền thu hộ;Phí\nGHN001;330000;25000",
+    )])->assertOk()->viewData('page')['props'];
+
+    $first = $preview();
+    expect($first['preview']['lines'][0])->toMatchArray(['status' => 'matched', 'fee_state' => 'conflict', 'existing_fee' => 20_000, 'fee' => 25_000])
+        ->and($first['preview']['fee_conflicts'])->toBe(1);
+    $this->post($first['urls']['apply'])->assertSessionHas('success');
+    expect(DB::table('shipments')->where('tracking_number', 'GHN001')->value('actual_carrier_fee'))->toBe(20_000)
+        ->and(DB::table('reconciliation_entries')->where('reference', 'GHN001')->value('status'))->toBe('matched');
+
+    $again = $preview();
+    expect($again['preview']['summary'])->toBe(['fee_conflict' => 1]);
+    $this->post($again['urls']['apply'], ['overwrite_fees' => true])->assertSessionHas('success');
+    expect(DB::table('shipments')->where('tracking_number', 'GHN001')->value('actual_carrier_fee'))->toBe(25_000)
+        ->and(DB::table('audit_logs')->where('action', 'fulfillment.carrier_fee_adjusted')->exists())->toBeTrue();
+});
+
+it('chọn cột khi tiêu đề không nhận ra, không phải tải lại; cột được nhớ cho file cùng mẫu (L42)', function () {
+    $file = fn () => UploadedFile::fake()->createWithContent('ghtk.csv', "Mã ĐH;Label GHTK;Tiền COD thực thu;Tổng cước\nX1;GHN001;330000;21000");
+    $first = $this->post('/admin/fulfillment/cod-statements/preview', ['file' => $file()])->assertOk()->viewData('page')['props'];
+    expect($first['preview']['summary'])->toBe(['header_missing' => 1])
+        ->and($first['urls']['apply'])->toBeNull()
+        ->and($first['preview']['columns']['headers'])->toBe(['Mã ĐH', 'Label GHTK', 'Tiền COD thực thu', 'Tổng cước']);
+
+    $remapped = $this->post($first['urls']['columns'], ['tracking' => 1, 'amount' => 2, 'fee' => 3])->assertOk()->viewData('page')['props'];
+    expect($remapped['preview']['summary'])->toBe(['matched' => 1])
+        ->and($remapped['preview']['lines'][0]['fee'])->toBe(21_000);
+    $this->post($remapped['urls']['apply'])->assertSessionHas('success');
+
+    $next = $this->post('/admin/fulfillment/cod-statements/preview', ['file' => $file()])->assertOk()->viewData('page')['props'];
+    expect($next['preview']['columns'])->toMatchArray(['tracking' => 1, 'amount' => 2, 'fee' => 3, 'remembered' => true])
+        ->and($next['preview']['summary'])->toBe(['already' => 1]);
+});
+
+it('sửa tay phí hãng trên thẻ Giao hàng của trang đơn: cần quyền xác nhận thanh toán, ghi nhật ký (L42)', function () {
+    $shipment = DB::table('shipments')->where('tracking_number', 'GHN001')->first();
+    $this->actingAs(T::staff(['admin.access', 'orders.view', 'fulfillment.view', 'payments.confirm']), 'staff');
+    $this->get("/admin/orders/orders/{$this->delivered}")->assertInertia(fn (Assert $page) => $page
+        ->where('panels', fn (mixed $panels) => collect($panels)->pluck('actions')->flatten(1)->contains('key', "{$shipment->id}-carrier-fee")));
+
+    $this->post("/admin/fulfillment/shipments/{$shipment->id}/carrier-fee", ['fee' => '32.000', 'reason' => 'hãng tính thêm phí vùng xa'])->assertSessionHas('success');
+    expect(DB::table('shipments')->where('id', $shipment->id)->value('actual_carrier_fee'))->toBe(32_000)
+        ->and(json_decode((string) DB::table('audit_logs')->where('action', 'fulfillment.carrier_fee_adjusted')->value('changes'), true))->toMatchArray(['from' => null, 'to' => 32_000]);
+
+    $this->post("/admin/fulfillment/shipments/{$shipment->id}/carrier-fee", ['fee' => 'abc', 'reason' => 'x'])->assertSessionHasErrors('fee');
+    $this->actingAs(T::staff(['admin.access', 'fulfillment.view', 'fulfillment.manage']), 'staff');
+    $this->post("/admin/fulfillment/shipments/{$shipment->id}/carrier-fee", ['fee' => '1000', 'reason' => 'x'])->assertForbidden();
+});
