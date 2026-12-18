@@ -59,7 +59,7 @@ it('Ctrl/⌘ + S khi đang mở hộp thoại: không lưu form, chặn "Lưu tr
 it('danh sách đơn: thanh thao tác hàng loạt chỉ hiện khi đã chọn, dính đáy màn hình; "Bỏ chọn" ẩn lại', function () {
     $page = visit('/admin/orders/orders')->assertMissing('[data-bulk-bar]');
     $page->click('input[aria-label="Chọn '.$this->order->number.'"]')
-        ->assertSeeIn('[data-bulk-bar]', 'Đã chọn 1 đơn trên trang hiện tại')
+        ->assertSeeIn('[data-bulk-bar]', 'Đã chọn 1')
         ->assertPresent('[data-bulk-bar] [data-extension-action="status"]');
     expect($page->script('() => getComputedStyle(document.querySelector("[data-bulk-bar]")).position'))->toBe('sticky');
     $page->click('[data-bulk-clear]')->assertMissing('[data-bulk-bar]')->assertNoJavaScriptErrors();
@@ -77,4 +77,26 @@ it('trang đơn trên điện thoại: thẻ Trạng thái đơn và Khách hàn
     $page->refresh();
     expect($top('[data-status-card]'))->toBeLessThan($top('[data-order-history]'))
         ->and($page->script('() => document.querySelector("[data-status-card]").getBoundingClientRect().left > document.querySelector("[data-order-history]").getBoundingClientRect().right'))->toBeTrue();
+});
+
+it('trang đơn: đầu trang một nhãn giai đoạn (không lặp "Chờ xác nhận"); thẻ trạng thái không lặp nút bước tiếp theo', function () {
+    $page = visit("/admin/orders/orders/{$this->order->id}")
+        ->assertSeeIn('[data-page-badges]', 'Cần xác nhận')
+        ->assertDontSeeIn('[data-page-badges]', 'Chờ xác nhận')
+        ->assertPresent('[data-next-action]');
+    $next = $page->script('() => document.querySelector("[data-next-action]").textContent.trim()');
+    expect($page->script('() => [...document.querySelectorAll("[data-status-card] [data-status-action]")].map((b) => b.textContent.trim())'))->not->toContain($next);
+    $page->assertNoJavaScriptErrors();
+});
+
+it('bộ chọn kỳ trên điện thoại: một ô chọn kỳ, ô ngày chỉ hiện khi chọn "Tuỳ chọn"; máy tính giữ hàng nút', function () {
+    $page = visit('/admin')->resize(390, 844);
+    $page->refresh();
+    $page->assertVisible('[data-period-select]')->assertMissing('[data-period-custom]');
+    $page->click('[data-period-select] button')->click('[role="option"]:has-text("Tuỳ chọn")')->assertVisible('[data-period-custom]');
+    expect($page->script('() => document.documentElement.scrollWidth'))->toBeLessThanOrEqual(390);
+
+    $page->resize(1440, 900);
+    $page->refresh();
+    $page->assertMissing('[data-period-select]')->assertVisible('[data-period-custom]')->assertNoJavaScriptErrors();
 });

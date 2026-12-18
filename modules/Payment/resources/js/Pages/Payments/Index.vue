@@ -235,11 +235,10 @@ async function completeRefund(id: number): Promise<void> {
         </div>
     </section>
 
-    <div v-if="extensions.actions.length" class="mb-2 flex flex-wrap items-center gap-2 text-sm">
-        <span class="text-slate-500">{{ t('payment::admin.payments_index.count_selected', { count: selected.length }) }}</span>
-        <ExtensionActions :actions="extensions.actions" :ids="selected" :selection-description="t('payment::admin.payments_index.payments')" />
-    </div>
     <DataTable v-model:selected="selected" :sort="sort" :list="list" @sort="(next) => filter(props.status ?? '', 1, pagination.per_page, next)" :extensions="extensions" :row-label="(row) => row.order_number ?? String(row.id)" :columns="columns" :rows="payments" :empty-text="t('payment::admin.payments_index.no_payments_yet')">
+        <template v-if="extensions.actions.length" #bulk>
+            <ExtensionActions :actions="extensions.actions" :ids="selected" :selection-description="t('payment::admin.payments_index.payments')" />
+        </template>
         <template #cell-order_number="{ row }">
             <Link :href="row.order_url" class="text-indigo-600 hover:underline">{{ row.order_number ?? '—' }}</Link>
         </template>

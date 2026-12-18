@@ -23,7 +23,6 @@ return [
         'confirm_money_was_received' => 'Xác nhận đã nhận tiền?',
         'confirmation_note' => 'Ghi chú xác nhận',
         'confirmed' => 'Xác nhận',
-        'count_selected' => 'Đã chọn :count',
         'created' => 'Tạo lúc',
         'customer_returned_items_short_delivery' => 'vd. khách trả hàng, giao thiếu',
         'customer_underpaid_called_top_up' => 'vd. khách chuyển thiếu, đã gọi bổ sung',

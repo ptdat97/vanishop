@@ -375,7 +375,7 @@ const columns = [
 
                 <p
                     v-if="selected.length > bulkLimit"
-                    class="text-sm text-white"
+                    class="text-sm text-amber-700"
                 >
                     {{
                         t('extension::admin.plugins_index.bulk_limit', {

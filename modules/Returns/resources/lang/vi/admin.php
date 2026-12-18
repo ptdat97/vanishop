@@ -58,7 +58,6 @@ return [
     ],
     'returns_index' => [
         'all' => 'Tất cả',
-        'count_selected' => 'Đã chọn :count',
         'created_staff' => 'nhân viên tạo',
         'no_requests_yet' => 'Chưa có yêu cầu nào.',
         'order' => 'Đơn',

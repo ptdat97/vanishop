@@ -33,7 +33,6 @@ return [
         'all_payment_statuses' => 'Mọi trạng thái thanh toán',
         'clear_all_filters' => 'Bỏ tất cả bộ lọc',
         'clear_filter' => 'Bỏ lọc',
-        'clear_selection' => 'Bỏ chọn',
         'count_orders_current_page_selected' => 'Đã chọn :count đơn trên trang hiện tại',
         'create_order' => 'Tạo đơn',
         'customer' => 'Khách',

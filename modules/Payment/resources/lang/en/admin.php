@@ -23,7 +23,6 @@ return [
         'confirm_money_was_received' => 'Confirm the money was received?',
         'confirmation_note' => 'Confirmation note',
         'confirmed' => 'Confirmed',
-        'count_selected' => ':count selected',
         'created' => 'Created at',
         'customer_returned_items_short_delivery' => 'e.g. customer returned items, short delivery',
         'customer_underpaid_called_top_up' => 'e.g. customer underpaid, called to top up',

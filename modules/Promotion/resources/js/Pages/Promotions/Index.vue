@@ -91,14 +91,13 @@ function promotionUrl(promotion: { managed: boolean; edit_url: string }): string
         </div>
         <button type="submit" :class="secondaryButton">{{ t('promotion::admin.promotions_index.search') }}</button>
     </form>
-    <div v-if="extensions.filters.length || extensions.actions.length" class="mb-2 flex flex-wrap items-center gap-2 text-sm">
+    <div v-if="extensions.filters.length" class="mb-2 flex flex-wrap items-center gap-2 text-sm">
         <ExtensionFilters v-model="ext" :filters="extensions.filters" />
-        <template v-if="extensions.actions.length">
-            <span class="text-slate-500">{{ t('promotion::admin.promotions_index.count_selected', { count: selected.length }) }}</span>
-            <ExtensionActions :actions="extensions.actions" :ids="selected" :selection-description="t('promotion::admin.promotions_index.promotions')" />
-        </template>
     </div>
     <DataTable v-model:selected="selected" :sort="sort" :list="list" @sort="(next) => reload(1, pagination.per_page, next)" :extensions="extensions" :columns="columns" :rows="promotions" :row-label="(promotion) => promotion.name" :row-url="promotionUrl" :empty-text="t('promotion::admin.promotions_index.no_promotions_yet')">
+        <template v-if="extensions.actions.length" #bulk>
+            <ExtensionActions :actions="extensions.actions" :ids="selected" :selection-description="t('promotion::admin.promotions_index.promotions')" />
+        </template>
         <template #cell-name="{ row }">
             <div class="font-medium">{{ row.name }}</div>
             <div class="mt-1 flex flex-wrap items-center gap-1 text-xs text-slate-400">

@@ -130,16 +130,6 @@ function changePageSize(perPage: number): void {
         </div>
 
         <ExtensionTools :tools="extensions.tools ?? []" />
-        <div v-if="allActions.length" class="mb-2 flex flex-wrap items-center gap-2 text-sm">
-            <span class="text-slate-500">{{ t('returns::admin.returns_index.count_selected', { count: selected.length }) }}</span>
-            <ExtensionActions :actions="allActions" :ids="selected">
-                <template #action-receive_mixed="{ action }">
-                    <button type="button" :class="secondaryButton" :disabled="selected.length === 0 || receiveLoading || receiveForm.processing" data-extension-action="receive_mixed" @click="openReceive(action)">
-                        {{ action.label }}
-                    </button>
-                </template>
-            </ExtensionActions>
-        </div>
         <Offcanvas v-model:open="receiveOpen" :title="t('returns::admin.bulk_receive.title')">
             <p v-if="receiveLoading" role="status" class="text-sm text-slate-500">{{ t('returns::admin.bulk_receive.loading') }}</p>
             <p v-else-if="receiveError" role="alert" class="text-sm text-red-600">{{ receiveError }}</p>
@@ -165,6 +155,15 @@ function changePageSize(perPage: number): void {
             </template>
         </Offcanvas>
         <DataTable v-model:selected="selected" :columns="columns" :rows="returns" :sort="sort" :list="list" @sort="(next) => filter(props.status, 1, pagination.per_page, next)" :extensions="bulk" :row-label="(item) => item.number" :row-url="(item) => `${baseUrl}/${item.id}`" :empty-text="t('returns::admin.returns_index.no_requests_yet')">
+            <template v-if="allActions.length" #bulk>
+                <ExtensionActions :actions="allActions" :ids="selected">
+                    <template #action-receive_mixed="{ action }">
+                        <button type="button" :class="secondaryButton" :disabled="selected.length === 0 || receiveLoading || receiveForm.processing" data-extension-action="receive_mixed" @click="openReceive(action)">
+                            {{ action.label }}
+                        </button>
+                    </template>
+                </ExtensionActions>
+            </template>
             <template #cell-number="{ row }">
                 <span class="font-mono">{{ row.number }}</span>
                 <div class="text-xs text-slate-400">{{ row.created_at }} · {{ row.source === 'customer' ? t('returns::admin.returns_index.sent_customer') : t('returns::admin.returns_index.created_staff') }}</div>

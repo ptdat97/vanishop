@@ -370,23 +370,6 @@ onBeforeUnmount(() => runTimer && clearTimeout(runTimer));
         <span v-if="query.product" class="text-sm text-slate-600">{{ t('inventory::admin.stock_index.viewing_code_product', { product: query.product }) }}</span>
     </form>
 
-    <div v-if="canAdjust && (selected.length || allMatching)" class="sticky top-0 z-10 mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 p-3 text-sm shadow" data-stock-bulkbar>
-        <span class="font-medium" aria-live="polite">
-            {{ allMatching ? t('inventory::admin.stock_index.all_selected_count_skus_matching', { selected_count: selectedCount }) : t('inventory::admin.stock_index.selected_count_skus_current_page', { selected_count: selectedCount }) }}
-        </span>
-        <button v-if="pageAllSelected && !allMatching && variantTotal > pageIds.length" type="button" class="text-indigo-700 underline" @click="allMatching = true">
-            {{ t('inventory::admin.stock_index.select_all_variants_skus_matching', { variants: variantTotal }) }}
-        </button>
-        <Select v-model="bulk.action" :options="bulkActions" class="w-52" :aria-label="t('inventory::admin.stock_index.bulk_actions')" />
-        <input v-if="bulk.action !== 'zero'" v-model.number="bulk.quantity" type="number" :class="[inputClass, 'w-24']" :placeholder="bulk.action === 'adjust' ? '+10 / -2' : t('inventory::admin.stock_index.quantity')" :aria-label="t('inventory::admin.stock_index.quantity')" />
-        <span>{{ t('inventory::admin.stock_index.text') }}</span>
-        <Select v-model="bulk.location_id" :options="bulkLocationOptions" class="w-56" :aria-label="t('inventory::admin.stock_index.warehouse')" />
-        <input v-model="bulk.reason" :class="[inputClass, 'w-56']" :placeholder="bulk.action === 'adjust' ? t('inventory::admin.stock_index.reason_required') : t('inventory::admin.stock_index.reason_optional')" maxlength="255" :aria-label="t('inventory::admin.stock_index.reason')" />
-        <button type="button" :class="primaryButton" :disabled="bulkProcessing || !bulk.location_id || (bulk.action === 'adjust' && !bulk.reason.trim())" @click="applyBulk">{{ t('inventory::admin.stock_index.apply') }}</button>
-        <ExtensionActions v-if="!allMatching" :actions="extensions.actions" :ids="selected" selection-description="SKU" />
-        <button type="button" :class="secondaryButton" @click="clearSelection">{{ t('inventory::admin.stock_index.deselect') }}</button>
-    </div>
-
     <div v-if="locations.length" data-stock-grid>
         <DataTable :columns="columns" :rows="rows" :list="list" :row-class="(row) => (row.first ? 'align-top border-t-2 border-slate-200' : 'align-top')" :row-label="(row) => row.sku" :empty-text="t('inventory::admin.stock_index.no_matching_products')">
             <template #head-select>
@@ -445,11 +428,31 @@ onBeforeUnmount(() => runTimer && clearTimeout(runTimer));
     <p class="mt-2 text-xs text-slate-500">{{ t('inventory::admin.stock_index.total_products_variants_skus', { total: pagination.total, variants: variantTotal }) }}</p>
     <Pagination :page="pagination" @change="(target) => visit(params({ page: target }))" @per-page-change="changePageSize" />
 
-    <div v-if="dirty" class="sticky bottom-0 mt-4 flex flex-wrap items-center gap-2 rounded-lg border border-indigo-200 bg-white p-3 shadow-lg" data-stock-savebar>
-        <span class="text-sm font-medium">{{ t('inventory::admin.stock_index.dirty_cells_edited', { dirty }) }}</span>
-        <input v-model="reason" :class="[inputClass, 'max-w-xs']" :placeholder="t('inventory::admin.stock_index.reason_optional_november_stock_count')" maxlength="255" />
-        <button type="button" :class="primaryButton" :disabled="saving" @click="save">{{ t('inventory::admin.stock_index.save') }}</button>
-        <button type="button" :class="secondaryButton" @click="discard">{{ t('inventory::admin.stock_index.cancel') }}</button>
+    <!-- Thanh dính đáy: thao tác hàng loạt (chỉ khi đã chọn, L111) và lưu ô đã sửa — chung một khối để không chồng nhau. -->
+    <div class="sticky bottom-0 z-20 mt-3 space-y-2 empty:hidden">
+        <div v-if="canAdjust && (selected.length || allMatching)" class="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-white/95 px-4 py-3 text-sm shadow-lg backdrop-blur" data-stock-bulkbar>
+            <span class="font-medium" aria-live="polite">
+                {{ allMatching ? t('inventory::admin.stock_index.all_selected_count_skus_matching', { selected_count: selectedCount }) : t('inventory::admin.stock_index.selected_count_skus_current_page', { selected_count: selectedCount }) }}
+            </span>
+            <button type="button" class="text-slate-500 underline-offset-2 hover:text-slate-900 hover:underline" data-bulk-clear @click="clearSelection">{{ t('inventory::admin.stock_index.deselect') }}</button>
+            <button v-if="pageAllSelected && !allMatching && variantTotal > pageIds.length" type="button" class="text-indigo-700 underline" @click="allMatching = true">
+                {{ t('inventory::admin.stock_index.select_all_variants_skus_matching', { variants: variantTotal }) }}
+            </button>
+            <Select v-model="bulk.action" :options="bulkActions" class="w-52" :aria-label="t('inventory::admin.stock_index.bulk_actions')" />
+            <input v-if="bulk.action !== 'zero'" v-model.number="bulk.quantity" type="number" :class="[inputClass, 'w-24']" :placeholder="bulk.action === 'adjust' ? '+10 / -2' : t('inventory::admin.stock_index.quantity')" :aria-label="t('inventory::admin.stock_index.quantity')" />
+            <span>{{ t('inventory::admin.stock_index.text') }}</span>
+            <Select v-model="bulk.location_id" :options="bulkLocationOptions" class="w-56" :aria-label="t('inventory::admin.stock_index.warehouse')" />
+            <input v-model="bulk.reason" :class="[inputClass, 'w-56']" :placeholder="bulk.action === 'adjust' ? t('inventory::admin.stock_index.reason_required') : t('inventory::admin.stock_index.reason_optional')" maxlength="255" :aria-label="t('inventory::admin.stock_index.reason')" />
+            <button type="button" :class="primaryButton" :disabled="bulkProcessing || !bulk.location_id || (bulk.action === 'adjust' && !bulk.reason.trim())" @click="applyBulk">{{ t('inventory::admin.stock_index.apply') }}</button>
+            <ExtensionActions v-if="!allMatching" :actions="extensions.actions" :ids="selected" selection-description="SKU" />
+        </div>
+
+        <div v-if="dirty" class="flex flex-wrap items-center gap-2 rounded-lg border border-indigo-200 bg-white p-3 shadow-lg" data-stock-savebar>
+            <span class="text-sm font-medium">{{ t('inventory::admin.stock_index.dirty_cells_edited', { dirty }) }}</span>
+            <input v-model="reason" :class="[inputClass, 'max-w-xs']" :placeholder="t('inventory::admin.stock_index.reason_optional_november_stock_count')" maxlength="255" />
+            <button type="button" :class="primaryButton" :disabled="saving" @click="save">{{ t('inventory::admin.stock_index.save') }}</button>
+            <button type="button" :class="secondaryButton" @click="discard">{{ t('inventory::admin.stock_index.cancel') }}</button>
+        </div>
     </div>
 
     <Offcanvas

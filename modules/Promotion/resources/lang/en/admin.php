@@ -107,7 +107,6 @@ return [
         'amount_off' => ':amount off',
         'automatic' => 'Automatic',
         'basis_points_off' => ':basis_points% off',
-        'count_selected' => ':count selected',
         'exclusive' => 'exclusive',
         'higher_priority_evaluated_first_exclusive' => 'Higher priority is evaluated first. Exclusive promotions apply only when no other promotion applies; the total discount per line never goes below the floor price.',
         'name_or_voucher_code' => 'Name or voucher code',

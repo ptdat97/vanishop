@@ -396,6 +396,9 @@ const nextAction = computed(
         ].find((action) => action.primary) ?? null,
 );
 
+/** Thao tác của thẻ trạng thái, trừ bước tiếp theo đã có nút chính ở đầu trang (L112). */
+const statusCardActions = computed(() => props.statusCard.actions.filter((action) => action !== nextAction.value));
+
 function actionClass(action: PanelAction): string {
     switch (action.tone) {
         case 'primary':
@@ -1064,7 +1067,6 @@ function addNote(): void {
         :subtitle="`${order.placedAt} · ${order.customerStatus.label}`">
         <template #badges>
             <StatusBadge :label="labels.stage[stage] ?? stage" :tone="stageTone(stage)" />
-            <StatusBadge :label="labels.order_status[order.orderStatus] ?? order.orderStatus" :tone="orderStatusTone(order.orderStatus)" />
             <StatusBadge :label="labels.payment_status[order.paymentStatus] ?? order.paymentStatus" :tone="paymentStatusTone(order.paymentStatus)" />
             <span v-if="stage === 'to_confirm' && customerFlag" data-confirm-risk>
                 <StatusBadge :label="customerFlag.label" :tone="customerFlag.tone" />
@@ -1552,8 +1554,8 @@ function addNote(): void {
                     </div>
                 </dl>
 
-                <div v-if="statusCard.actions.length" class="mt-3 flex flex-wrap gap-2 border-t border-slate-100 pt-3">
-                    <button v-for="action in statusCard.actions" :key="action.key" type="button" :class="[
+                <div v-if="statusCardActions.length" class="mt-3 flex flex-wrap gap-2 border-t border-slate-100 pt-3">
+                    <button v-for="action in statusCardActions" :key="action.key" type="button" :class="[
                         actionClass(action),
                         '!px-2.5 !py-1 text-xs',
                     ]" :disabled="actionPending" :data-status-action="action.key" @click="runAction(action)">

@@ -58,7 +58,6 @@ return [
     ],
     'returns_index' => [
         'all' => 'All',
-        'count_selected' => ':count selected',
         'created_staff' => 'created by staff',
         'no_requests_yet' => 'No requests yet.',
         'order' => 'Order',

@@ -107,7 +107,6 @@ return [
         'amount_off' => 'Giảm :amount',
         'automatic' => 'Tự động',
         'basis_points_off' => 'Giảm :basis_points%',
-        'count_selected' => 'Đã chọn :count',
         'exclusive' => 'độc quyền',
         'higher_priority_evaluated_first_exclusive' => 'Priority cao đánh giá trước. Loại độc quyền chỉ áp khi chưa có khuyến mãi nào khác; tổng giảm mỗi dòng không vượt giá sàn.',
         'name_or_voucher_code' => 'Tên hoặc mã giảm giá',

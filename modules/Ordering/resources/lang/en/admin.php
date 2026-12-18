@@ -33,7 +33,6 @@ return [
         'all_payment_statuses' => 'All payment statuses',
         'clear_all_filters' => 'Clear all filters',
         'clear_filter' => 'Clear filter',
-        'clear_selection' => 'Clear selection',
         'count_orders_current_page_selected' => ':count orders on the current page are selected',
         'create_order' => 'Create order',
         'customer' => 'Customer',

@@ -44,7 +44,6 @@ return [
         'clear_filters' => 'Clear filters',
         'cod_amount' => 'COD amount',
         'column' => '; column',
-        'count_selected' => ':count selected',
         'create_shipment' => 'Create shipment',
         'enter_tracking_number' => 'Enter tracking number',
         'excel_xlsx_csv_file_carrier' => 'Excel (.xlsx) or CSV file the carrier sends when remitting COD. Requires columns',

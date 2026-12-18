@@ -25,7 +25,8 @@ export interface DataTableColumn {
 /**
  * Bảng danh sách Admin. Lọc, sắp xếp, phân trang ở server. Nội dung ô: slot `cell-<key>` (mặc định in `row[key]`).
  * `extensions` thêm cột của plugin và ô chọn dòng khi có thao tác hàng loạt (ADR-030 §4.A); `selectable` bật ô chọn cho
- * thao tác hàng loạt của chính trang (slot `bulk` hiện khi đã chọn, nhận `selected` và `clear`). Lựa chọn chỉ giữ các dòng
+ * thao tác hàng loạt (slot `bulk`: thanh dính đáy dưới bảng, chỉ hiện khi đã chọn, nhận `selected` và `clear`; nút plugin
+ * `ExtensionActions` cũng đặt trong slot này). Lựa chọn chỉ giữ các dòng
  * đang hiển thị (đổi trang/lọc → bỏ dòng không còn thấy). Khoá dòng mặc định là `row.id`; bảng không có id truyền `rowKey`.
  * Sắp xếp: cột `sortable` + `:sort` (trạng thái hiện tại) + `@sort` (trạng thái mới; `null` = thứ tự mặc định) —
  * thường qua `useListQuery` (@admin/list). `loading` làm mờ bảng khi đang tải. Trạng thái trống: slot `empty` (mặc định
@@ -203,11 +204,6 @@ function handleRowMouseDown(event: MouseEvent, row: Row): void {
 
 <template>
     <div>
-    <div v-if="$slots.bulk && selected.length" class="mb-2 flex flex-wrap items-center gap-2 rounded-md border border-slate-900 bg-slate-900 px-3 py-2 text-sm text-white" data-bulk-bar>
-        <span class="font-medium text-white">{{ t('shared::admin.data_table.count_selected', { count: selected.length }) }}</span>
-        <button type="button" class="text-indigo-200 underline-offset-2 hover:underline" @click="clearSelection">{{ t('shared::admin.data_table.deselect') }}</button>
-        <slot name="bulk" :selected="selected" :clear="clearSelection" />
-    </div>
     <div
         class="overflow-x-auto transition-opacity"
         role="region"
@@ -302,6 +298,13 @@ function handleRowMouseDown(event: MouseEvent, row: Row): void {
                 <slot name="footer" :span="span" />
             </tfoot>
         </table>
+    </div>
+    <p v-if="$slots.bulk" class="sr-only" aria-live="polite">{{ selected.length ? t('shared::admin.data_table.count_selected', { count: selected.length }) : '' }}</p>
+    <!-- Thao tác hàng loạt: chỉ khi đã chọn; dính đáy màn hình như thanh Lưu, không xô bảng khi tick chọn (L111). -->
+    <div v-if="$slots.bulk && selected.length" class="sticky bottom-0 z-20 mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-white/95 px-4 py-3 text-sm shadow-lg backdrop-blur" data-bulk-bar>
+        <span class="font-medium">{{ t('shared::admin.data_table.count_selected', { count: selected.length }) }}</span>
+        <button type="button" class="text-slate-500 underline-offset-2 hover:text-slate-900 hover:underline" data-bulk-clear @click="clearSelection">{{ t('shared::admin.data_table.deselect') }}</button>
+        <slot name="bulk" :selected="selected" :clear="clearSelection" />
     </div>
     </div>
 </template>

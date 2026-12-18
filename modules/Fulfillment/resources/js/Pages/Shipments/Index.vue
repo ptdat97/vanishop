@@ -233,16 +233,15 @@ async function cancel(id: number): Promise<void> {
         <button v-if="order.can_create && canManage" type="button" :class="primaryButton" @click="create">{{ t('fulfillment::admin.shipments_index.create_shipment') }}</button>
     </div>
 
-    <div v-if="extensions.actions.length || selected.length" class="mb-2 flex flex-wrap items-center gap-2 text-sm">
-        <span class="text-slate-500">{{ t('fulfillment::admin.shipments_index.count_selected', { count: selected.length }) }}</span>
-        <ExtensionActions :actions="extensions.actions" :ids="selected" :selection-description="t('fulfillment::admin.shipments_index.shipments_2')" />
-        <button v-if="canManage && readySelected.length" type="button" :class="secondaryButton" :disabled="handover.processing" data-bulk-handover @click="handOverSelected">{{ t('fulfillment::admin.shipments_index.handover_count', { count: readySelected.length }) }}</button>
-        <template v-if="canManage && bulkTargets.length">
-            <span class="text-slate-500">{{ t('fulfillment::admin.shipments_index.bulk_status') }}:</span>
-            <button v-for="target in bulkTargets" :key="target.status" type="button" :class="secondaryButton" :disabled="bulkStatus.processing" :data-bulk-status="target.status" @click="moveSelected(target.status, target.ids)">{{ label(target.status) }} ({{ target.ids.length }})</button>
-        </template>
-    </div>
     <DataTable v-model:selected="selected" :selectable="canSelectShipments" :columns="columns" :rows="shipments" :sort="sort" :list="list" @sort="(next) => search(1, pagination.per_page, next)" :extensions="extensions" :row-label="(row) => row.tracking_number ?? row.order_number ?? String(row.id)" :row-class="() => 'align-top'" :empty-text="t('fulfillment::admin.shipments_index.no_shipments_yet')">
+        <template #bulk>
+            <ExtensionActions :actions="extensions.actions" :ids="selected" :selection-description="t('fulfillment::admin.shipments_index.shipments_2')" />
+            <button v-if="canManage && readySelected.length" type="button" :class="secondaryButton" :disabled="handover.processing" data-bulk-handover @click="handOverSelected">{{ t('fulfillment::admin.shipments_index.handover_count', { count: readySelected.length }) }}</button>
+            <template v-if="canManage && bulkTargets.length">
+                <span class="text-slate-500">{{ t('fulfillment::admin.shipments_index.bulk_status') }}:</span>
+                <button v-for="target in bulkTargets" :key="target.status" type="button" :class="secondaryButton" :disabled="bulkStatus.processing" :data-bulk-status="target.status" @click="moveSelected(target.status, target.ids)">{{ label(target.status) }} ({{ target.ids.length }})</button>
+            </template>
+        </template>
         <template #cell-order_number="{ row }">
             <Link :href="row.order_url" class="text-indigo-600 hover:underline">{{ row.order_number ?? '—' }}</Link>
             <div class="font-sans text-xs text-slate-400">{{ t('fulfillment::admin.shipments_index.items_products', { items: row.items }) }}</div>

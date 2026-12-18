@@ -44,7 +44,6 @@ return [
         'clear_filters' => 'Bỏ bộ lọc',
         'cod_amount' => 'Tiền thu hộ',
         'column' => '; cột',
-        'count_selected' => 'Đã chọn :count',
         'create_shipment' => 'Tạo vận đơn',
         'enter_tracking_number' => 'Nhập mã vận đơn',
         'excel_xlsx_csv_file_carrier' => 'File Excel (.xlsx) hoặc CSV hãng gửi khi chuyển tiền thu hộ. Cần cột',
