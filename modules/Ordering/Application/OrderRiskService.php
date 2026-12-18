@@ -30,10 +30,13 @@ final class OrderRiskService implements OrderRisks
             $source = $this->extensions->ownerOf($assessor) ?? 'core';
             $found = $this->extensions->call($assessor, fn (): array => $assessor->assess($orderIds), [], 'risk.assess');
             foreach ((array) $found as $orderId => $signals) {
+                // Plugin có thể trả sai kiểu khai báo: bỏ phần không đúng.
+                // @phpstan-ignore function.alreadyNarrowedType
                 if (! in_array((int) $orderId, $orderIds, true) || ! is_array($signals)) {
                     continue;
                 }
                 foreach ($signals as $signal) {
+                    // @phpstan-ignore instanceof.alwaysTrue
                     if ($signal instanceof RiskSignal) {
                         $result[(int) $orderId][] = $signal->withSource($source);
                     }

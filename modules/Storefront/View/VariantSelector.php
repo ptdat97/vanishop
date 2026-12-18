@@ -12,7 +12,7 @@ final class VariantSelector
 {
     /**
      * @param  array<string, mixed>  $product
-     * @param  Closure(array): ?string  $priceHtml
+     * @param  Closure(array<string, mixed>): ?string  $priceHtml
      * @return array<string, mixed>
      */
     public static function for(array $product, ?string $requestedSku, Closure $priceHtml): array
@@ -107,7 +107,10 @@ final class VariantSelector
         return $picked === [] || count($picked) === count($union($variants)) ? $commonImages : $picked;
     }
 
-    /** @param  list<array<string, mixed>>  $variants */
+    /**
+     * @param  list<array<string, mixed>>  $variants
+     * @param  array<string, mixed>  $selection
+     */
     private static function valueStatus(array $variants, array $selection, string $code, int $id): ?string
     {
         $status = null;

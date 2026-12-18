@@ -39,7 +39,7 @@ final class TotalsPipeline
         }
 
         $sum = fn (callable $pick): Money => array_reduce($context->lines, fn (Money $carry, TotalsLine $line): Money => $carry->add($pick($line)), $context->money(0));
-        $shipping = $context->shipping?->fee ?? $context->money(0);
+        $shipping = $context->shipping->fee ?? $context->money(0);
 
         $selected = $context->shipping;
         $options = array_map(

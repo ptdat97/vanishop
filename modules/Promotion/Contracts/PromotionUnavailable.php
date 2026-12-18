@@ -11,6 +11,9 @@ use Modules\Shared\Domain\BusinessRuleViolation;
  */
 final class PromotionUnavailable extends BusinessRuleViolation
 {
+    /**
+     * @param  array<string, mixed>  $details_
+     */
     private function __construct(private readonly string $code_, string $message, private readonly array $details_)
     {
         parent::__construct($message);

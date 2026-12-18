@@ -19,6 +19,7 @@ final readonly class TotalsContext
      * @param  list<TotalsLine>  $lines
      * @param  list<Adjustment>  $adjustments
      * @param  list<string>  $voucherCodes
+     * @param  array<string, mixed>|null  $shippingAddress
      * @param  array<string, mixed>  $attributes
      * @param  list<ShippingOption>  $shippingOptions
      * @param  list<Fee>  $fees  phí cộng vào tổng đơn (bước `fees`, FeeProvider)

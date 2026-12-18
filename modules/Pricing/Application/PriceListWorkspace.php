@@ -107,6 +107,7 @@ final class PriceListWorkspace
     }
 
     /**
+     * @param  list<int>|null  $only
      * @return LengthAwarePaginator<int, array<string, mixed>>
      */
     public function rows(PriceList $list, string $text, int $page, int $perPage, string $path, ?array $only = null): LengthAwarePaginator

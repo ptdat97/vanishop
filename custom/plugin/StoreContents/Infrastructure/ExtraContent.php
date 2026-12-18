@@ -197,7 +197,7 @@ final class ExtraContent
      * Banner đang bật của một đối tượng catalog, đã trình bày cho storefront.
      *
      * @param  'category'|'brand'|'collection'  $subjectType
-     * @return array{title: ?string, html: ?string, button_text: ?string, button_url: ?string, desktop: ?string, desktop_srcset: string, mobile: ?string, responsive_image: ?array}|null
+     * @return array{title: ?string, html: ?string, button_text: ?string, button_url: ?string, desktop: ?string, desktop_srcset: string, mobile: ?string, responsive_image: ?array<string, mixed>}|null
      */
     public function banner(string $subjectType, int $subjectId, string $locale): ?array
     {
@@ -212,7 +212,7 @@ final class ExtraContent
      *
      * @param  'category'|'brand'|'collection'  $subjectType
      * @param  list<array<string, mixed>>  $items
-     * @return array<int, array{banner: array{title: ?string, html: ?string, button_text: ?string, button_url: ?string, desktop: ?string, desktop_srcset: string, mobile: ?string, responsive_image: ?array}}>
+     * @return array<int, array{banner: array{title: ?string, html: ?string, button_text: ?string, button_url: ?string, desktop: ?string, desktop_srcset: string, mobile: ?string, responsive_image: ?array<string, mixed>}}>
      */
     public function banners(string $subjectType, array $items, string $locale): array
     {
@@ -232,7 +232,10 @@ final class ExtraContent
         return $result;
     }
 
-    /** @param iterable<int, Banner> $banners */
+    /**
+     * @param  iterable<int, Banner>  $banners
+     * @return array<int|string, array<string, mixed>>
+     */
     private function bannerImages(iterable $banners): array
     {
         $pairs = [];
@@ -244,7 +247,8 @@ final class ExtraContent
     }
 
     /**
-     * @return array{title: ?string, html: ?string, button_text: ?string, button_url: ?string, desktop: ?string, desktop_srcset: string, mobile: ?string, responsive_image: ?array}|null
+     * @param  array<string, mixed>|null  $responsive
+     * @return array{title: ?string, html: ?string, button_text: ?string, button_url: ?string, desktop: ?string, desktop_srcset: string, mobile: ?string, responsive_image: ?array<string, mixed>}|null
      */
     private function present(Banner $banner, string $locale, ?array $responsive): ?array
     {

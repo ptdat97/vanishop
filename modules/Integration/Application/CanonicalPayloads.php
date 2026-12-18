@@ -53,10 +53,8 @@ final class CanonicalPayloads
     }
 
     /**
-     * @return array<string, mixed>
-     */
-    /**
      * @param  list<OrderLineData>  $lines
+     * @return array<string, mixed>
      */
     private function canonical(OrderData $order, array $lines, ?PriceBreakdown $pricing, ?string $parentNumber): array
     {

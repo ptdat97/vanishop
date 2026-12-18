@@ -7,6 +7,7 @@ namespace Modules\Extension\Testing;
 use Illuminate\Routing\Route;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Assert;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Tests\Support\JsonSchemaSubset;
 
 /**
@@ -48,7 +49,7 @@ final class StorefrontApiContract
             ->flatMap(fn (Route $route) => collect($route->methods())->reject(fn (string $method): bool => $method === 'HEAD')
                 ->map(fn (string $method): string => $method.' '.(substr($route->uri(), strlen($prefix)) ?: '/')))
             ->sort()->values()->all();
-        $documented = collect(self::openApi($pluginDir)['paths'])->flatMap(fn (array $operations, string $path) => collect(array_keys($operations))
+        $documented = collect((array) self::openApi($pluginDir)['paths'])->flatMap(fn (array $operations, string $path) => collect(array_keys($operations))
             ->map(fn (string $method): string => strtoupper($method).' '.$path))->sort()->values()->all();
 
         Assert::assertNotEmpty($routes, "Không thấy route api.storefront.x.{$slug}.* — plugin đã được bật và đăng ký chưa?");
@@ -134,6 +135,9 @@ final class StorefrontApiContract
     /**
      * Response thật khớp hợp đồng: 2xx theo schema mà openapi.json khai cho path + method + status; 4xx/5xx theo
      * `error.v1` của Core (và status đó phải được khai trong openapi.json).
+     *
+     * @param  TestResponse<SymfonyResponse>  $response
+     * @return TestResponse<SymfonyResponse>
      */
     public static function assertResponse(TestResponse $response, string $pluginDir, string $path, string $method): TestResponse
     {

@@ -7,11 +7,13 @@ namespace Modules\Inventory\Http\Controllers\Admin;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use InvalidArgumentException;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Extension\Contracts\AdminScreen;
 use Modules\Extension\Contracts\Extensions;
@@ -206,7 +208,7 @@ final class StockController
             'province_code' => ['nullable', 'string', 'max:16'],
             'lock_version' => ['required', 'integer', 'min:0'],
         ]);
-        $locations->save(collect($data)->except('lock_version')->all(), $record, (int) $data['lock_version']);
+        $locations->save(Arr::except($data, 'lock_version'), $record, (int) $data['lock_version']);
 
         return back()->with('success', __('inventory::messages.saved'));
     }
@@ -291,6 +293,8 @@ final class StockController
             'adjust' => $stock->adjust($location, $variantId, $quantity, $reason),
             'count' => $stock->count($location, $variantId, $quantity, $reason),
             'safety' => $stock->setSafetyStock($location, $variantId, max(0, $quantity)),
+            // Không tới được: StockChangeRequest chỉ nhận ba thao tác trên.
+            default => throw new InvalidArgumentException('Thao tác tồn kho không hỗ trợ.'),
         };
 
         return back()->with('success', __('inventory::messages.adjusted'));

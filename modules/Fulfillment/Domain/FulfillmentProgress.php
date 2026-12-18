@@ -20,13 +20,13 @@ final class FulfillmentProgress
         }
 
         $all = fn (ShipmentStatus ...$wanted): bool => array_filter($active, fn (ShipmentStatus $status): bool => ! in_array($status, $wanted, true)) === [];
-        $left = array_filter($active, fn (ShipmentStatus $status): bool => $status->hasLeftWarehouse());
+        $left = count(array_filter($active, fn (ShipmentStatus $status): bool => $status->hasLeftWarehouse()));
 
         return match (true) {
             $all(ShipmentStatus::Delivered) => 'delivered',
             $all(ShipmentStatus::Returned) => 'returned_to_sender',
-            count($left) === count($active) => 'shipped',
-            $left !== [] => 'partially_shipped',
+            $left === count($active) => 'shipped',
+            $left > 0 => 'partially_shipped',
             default => 'allocated',
         };
     }

@@ -61,7 +61,7 @@ final class TransferController
         $to = $locations->find((int) $data['to_location_id']);
         abort_if($from === null || $to === null, 404);
 
-        $lines = collect($data['lines']);
+        $lines = collect((array) $data['lines']);
         $found = $variants->findBySkus($lines->pluck('sku')->map(fn (mixed $sku): string => trim((string) $sku))->all());
 
         $quantities = [];

@@ -562,6 +562,8 @@ final class CartService implements CartLineRemover, CartLineUpdater, Carts
                 throw CartRejected::optionInvalid((string) $plugin, $exception->getMessage());
             }
             if ($result !== []) {
+                // Plugin có thể trả sai kiểu khai báo: giá trị không phải scalar/null bị bỏ.
+                // @phpstan-ignore booleanOr.alwaysTrue, identical.alwaysTrue
                 $normalized[(string) $plugin] = array_map(fn (mixed $value): mixed => is_scalar($value) || $value === null ? $value : null, $result);
             }
         }

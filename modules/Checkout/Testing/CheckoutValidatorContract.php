@@ -42,7 +42,7 @@ final class CheckoutValidatorContract
                 it('yêu cầu vi phạm bị chặn bằng CheckoutIssue có mã và thông điệp', function () use ($validator, $invalid, $totals): void {
                     $issues = $validator()->validate($invalid(), $totals(), true);
 
-                    expect($issues)->not->toBe([])->each->toBeInstanceOf(CheckoutIssue::class);
+                    expect($issues)->not->toBe([])->toContainOnlyInstancesOf(CheckoutIssue::class);
                     foreach ($issues as $issue) {
                         expect($issue->code)->not->toBe('')->and($issue->message)->not->toBe('');
                     }

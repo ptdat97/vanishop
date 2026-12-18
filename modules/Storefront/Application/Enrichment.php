@@ -37,6 +37,8 @@ final class Enrichment
             $result = $this->extensions->call($enricher, fn (): array => $enricher->enrich($items, App::getLocale()), [], "storefront.enrich.{$resource}");
 
             foreach ($result as $id => $data) {
+                // Plugin có thể trả sai kiểu khai báo.
+                // @phpstan-ignore function.alreadyNarrowedType
                 if (! isset($ids[(string) $id]) || ! is_array($data)) {
                     Log::warning('StorefrontEnricher trả dữ liệu cho phần tử không có trong danh sách, bỏ qua.', ['plugin' => $owner, 'resource' => $resource, 'id' => $id]);
 

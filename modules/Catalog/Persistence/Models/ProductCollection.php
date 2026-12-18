@@ -42,7 +42,7 @@ final class ProductCollection extends Model
         return ProductCollectionTranslation::class;
     }
 
-    protected function translationForeignKey(): ?string
+    protected function translationForeignKey(): string
     {
         return 'collection_id';
     }

@@ -329,7 +329,11 @@ final class Ledger
         return [$customerId, max(0, $byCustomer[$customerId] ?? 0)];
     }
 
-    /** Lô sắp hết hạn của khách (spec §7). @return list<array{points: int, expires_at: Carbon}> */
+    /**
+     * Lô sắp hết hạn của khách (spec §7).
+     *
+     * @return list<array{points: int, expires_at: Carbon}>
+     */
     public function expiring(int $customerId, int $days): array
     {
         return LoyaltyLot::query()->where('customer_id', $customerId)->where('remaining', '>', 0)->where('expires_at', '<=', now()->addDays($days))

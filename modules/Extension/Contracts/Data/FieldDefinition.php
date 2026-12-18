@@ -132,6 +132,8 @@ final readonly class FieldDefinition
             'date' => [$presence, 'date_format:Y-m-d'],
             'media', 'video' => [$presence, 'integer', 'min:1'],
             'repeater' => [$presence, 'array', 'list', "max:{$this->max}"],
+            // Không tới được: constructor đã chặn kiểu ngoài TYPES.
+            default => throw new \InvalidArgumentException("Kiểu trường [{$this->type}] không hỗ trợ."),
         };
     }
 

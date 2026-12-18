@@ -234,6 +234,7 @@ final class CartController
      * kiện `vani:cart-updated`), `message`, `redirect` (Mua ngay → checkout). Trang giỏ gửi `X-Vani-Cart-View: page` (0.3.94)
      * → thêm `page_html` (partial `theme::partials.cart-page`). Thêm nhiều SKU trả đủ từng dòng trong `changes`.
      *
+     * @param  array<string, mixed>|null  $change
      * @param  list<array<string, mixed>>  $changes
      */
     private function payload(

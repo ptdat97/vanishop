@@ -454,6 +454,7 @@ final class PromotionEvaluator implements PromotionEngine
      *
      * @param  list<array{type: string, config: array<string, mixed>}>  $records  rule đã lưu của khuyến mãi
      * @param  array<string, PromotionRule>  $rules  rule đang đăng ký, theo type
+     * @param  array<string, mixed>|null  $failure
      *
      * @param-out array{type: string, config: array<string, mixed>, candidates: Eligibility, context?: PromotionContext}|null  $failure
      */

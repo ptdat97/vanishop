@@ -302,7 +302,7 @@ final class ProductViews implements CustomerProductPrices, ProductCards
         $selected = [];
         foreach ($product['options'] as $axis) {
             $code = $codes[$axis['code']] ?? null;
-            $value = collect($axis['values'])->first(fn (array $value): bool => $value['code'] === $code);
+            $value = collect((array) $axis['values'])->first(fn (array $value): bool => $value['code'] === $code);
             if ($value === null) {
                 return null;
             }
@@ -318,6 +318,10 @@ final class ProductViews implements CustomerProductPrices, ProductCards
         return null;
     }
 
+    /**
+     * @param  array<string, mixed>  $product
+     * @return list<int>
+     */
     public static function variantIds(array $product): array
     {
         return array_map('intval', array_column((array) ($product['variants'] ?? []), 'id'));

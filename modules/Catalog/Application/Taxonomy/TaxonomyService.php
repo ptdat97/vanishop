@@ -153,7 +153,7 @@ final class TaxonomyService
     /**
      * Đồng bộ giá trị theo code: giữ id của giá trị còn tồn tại (để dữ liệu sản phẩm tham chiếu không bị mất).
      *
-     * @param  list<array{code: string, translations: array<string, array{label: string}>}>  $values
+     * @param  array<int, array{code: string, translations: array<string, array{label: string}>}>  $values
      */
     private function syncValues(Attribute $attribute, array $values): void
     {

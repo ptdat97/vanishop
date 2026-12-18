@@ -28,6 +28,9 @@ trait HasTranslations
      */
     abstract public function translatableFields(): array;
 
+    /**
+     * @return HasMany<Model, $this>
+     */
     public function translations(): HasMany
     {
         return $this->hasMany($this->translationModel(), $this->translationForeignKey());

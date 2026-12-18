@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\ZaloZns\Infrastructure;
 
+use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
@@ -120,7 +121,10 @@ final class ZnsClient
             }
         }
 
-        return $this->cache->lock('vani.zalo-zns.refresh.'.$this->cacheNamespace, 10)->block(5, function () use ($forceRefresh): ?string {
+        /** @var LockProvider $store Store cấu hình cho ZNS phải hỗ trợ khoá (redis, database…). */
+        $store = $this->cache->getStore();
+
+        return $store->lock('vani.zalo-zns.refresh.'.$this->cacheNamespace, 10)->block(5, function () use ($forceRefresh): ?string {
             // Worker khác vừa làm mới trong lúc chờ khoá → dùng luôn.
             $cached = $this->cache->get($this->accessCacheKey);
             if (! $forceRefresh && is_string($cached) && $cached !== '') {

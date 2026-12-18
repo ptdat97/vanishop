@@ -78,6 +78,10 @@ final class Products
         return $productIds === [] ? [] : $this->withResizedImages($this->cards->forIds($productIds, $locale));
     }
 
+    /**
+     * @param  list<array<string, mixed>>  $cards
+     * @return list<array<string, mixed>>
+     */
     private function withResizedImages(array $cards): array
     {
         $urls = [];

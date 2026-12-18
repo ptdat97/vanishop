@@ -350,6 +350,9 @@ final class StorefrontProductQuery
         }
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function summary(Product $product, string $locale, bool $includeHover = true, bool $includeColors = true): array
     {
         // Ảnh chung đứng trước ảnh SKU; gallery SKU chỉ có video thì lấy poster đầu tiên có sẵn.

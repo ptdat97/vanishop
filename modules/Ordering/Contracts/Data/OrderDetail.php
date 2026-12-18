@@ -45,7 +45,7 @@ final readonly class OrderDetail
         public bool $cancellableByCustomer,
         public int $lockVersion,
         public string $source = 'web',
-        /** Tầng giá (0.3.37): PriceBreakdown::toArray(). */
+        /** @var array<string, mixed> Tầng giá (0.3.37): PriceBreakdown::toArray(). */
         public array $pricing = [],
         /**
          * Khách xác nhận đã nhận hàng (0.3.78): `confirmed_at`, `returns_waived`, `can_confirm`.

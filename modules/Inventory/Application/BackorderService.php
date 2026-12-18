@@ -50,6 +50,8 @@ final class BackorderService implements Backorders
                 continue;
             }
             foreach ($allowances as $variantId => $allowance) {
+                // Plugin có thể trả sai kiểu khai báo.
+                // @phpstan-ignore instanceof.alwaysTrue
                 if ($allowance instanceof BackorderAllowance && $allowance->limit > 0 && in_array((int) $variantId, $variantIds, true)
                     && ($allowance->limit > ($result[(int) $variantId]->limit ?? 0))) {
                     $result[(int) $variantId] = $allowance;
