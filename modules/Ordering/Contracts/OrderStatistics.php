@@ -30,6 +30,23 @@ interface OrderStatistics
     public function daily(DateTimeImmutable $from, DateTimeImmutable $to, string $timezone): array;
 
     /**
+     * Một sản phẩm theo ngày (2026-12-18 — thẻ "Đã bán" trên trang sản phẩm Admin): như `topProducts` (đơn không huỷ, số
+     * lượng sau huỷ một phần, không tính đơn thay thế khi đổi hàng); `ordersCount` = số đơn có sản phẩm, `revenue` =
+     * `order_lines.total_amount`. Mỗi ngày một phần tử (kể cả ngày không bán), `key` = Y-m-d theo `$timezone`.
+     *
+     * @return list<SalesBucket>
+     */
+    public function productDaily(int $productId, DateTimeImmutable $from, DateTimeImmutable $to, string $timezone): array;
+
+    /**
+     * Đơn của một khách theo tháng (2026-12-18 — biểu đồ trên trang khách Admin): đơn không huỷ theo `placed_at`, doanh
+     * thu = `total_amount`. Mỗi tháng một phần tử (kể cả tháng không mua), `key` = Y-m theo `$timezone`.
+     *
+     * @return list<SalesBucket>
+     */
+    public function customerMonthly(int $customerId, DateTimeImmutable $from, DateTimeImmutable $to, string $timezone): array;
+
+    /**
      * Nhóm theo một chiều (phương thức thanh toán, kênh, sản phẩm, thương hiệu), doanh thu giảm dần.
      * Chiều theo dòng đơn (`Product`, `Brand`) dùng `order_lines.total_amount` và `quantity`.
      *

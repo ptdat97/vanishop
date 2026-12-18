@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Modules\Extension\Contracts;
 
 use Closure;
+use Modules\Extension\Contracts\Data\Metric;
+use Modules\Extension\Contracts\Data\Series;
 
 /**
  * Service contract: màn hình Admin của Core lấy phần mở rộng do plugin khai báo (ADR-030) và phần trang danh sách do
@@ -80,6 +82,22 @@ interface AdminScreen
      * @param  Closure(): list<array<string, mixed>>  $tools
      */
     public function moduleTools(string $resource, string $module, Closure $tools, int $order = 100): void;
+
+    /**
+     * Thẻ số liệu của module Core trên trang chi tiết (2026-12-18, vd. Ordering góp "Đã bán 30 ngày" cho trang sản phẩm —
+     * Catalog đứng trước Ordering nên không tự đọc được đơn). `resolve` tự kiểm quyền, trả [] khi không áp dụng; trang tải
+     * sau khung (deferred).
+     *
+     * @param  Closure(int): list<Metric|Series>  $resolve
+     */
+    public function moduleInsights(string $resource, string $module, Closure $resolve, int $order = 100): void;
+
+    /**
+     * Thẻ số liệu của module Core cho một bản ghi, theo thứ tự khai báo; hình dạng như `Metric/Series::toArray()`.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function insights(string $resource, int $id): array;
 
     /**
      * Cột của module Core rồi của plugin cho một trang danh sách.

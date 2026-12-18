@@ -97,6 +97,7 @@ return [
         'goods_treated_delivered_outside_system' => 'Goods are treated as delivered outside the system — open shipments are cancelled, reserved stock is deducted.',
         'handed_carrier' => 'Handed to carrier',
         'history' => 'History',
+        'history_kinds' => ['note' => 'Notes', 'other' => 'Other', 'payment' => 'Payment', 'shipping' => 'Shipping', 'status' => 'Status'],
         'house_number_street' => 'House number, street',
         'internal_note' => 'Internal note',
         'label_out_sequence' => ':label (out of sequence)',

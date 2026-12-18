@@ -96,6 +96,7 @@ return [
     ],
     'insights' => [
         'chart_loading' => 'Đang tải biểu đồ…',
+        'loading' => 'Đang tải số liệu…',
         'new_this_period' => 'Mới trong kỳ',
         'no_data' => 'Chưa có số liệu trong kỳ này.',
         'previous_value' => 'Kỳ trước: :value',
@@ -246,6 +247,11 @@ return [
         'level' => ', cấp :level',
         'moved_to_position' => ':name: đã chuyển tới vị trí :position:level.',
         'sortlabel_drag_use_arrow_keys' => 'Sắp xếp:label: kéo, hoặc dùng phím mũi tên',
+    ],
+    'timeline' => [
+        'all' => 'Tất cả',
+        'empty' => 'Chưa có mục nào.',
+        'filter' => 'Lọc :label',
     ],
     'toast' => [
         'connection_failed' => 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.',

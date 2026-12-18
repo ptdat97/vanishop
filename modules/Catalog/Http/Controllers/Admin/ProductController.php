@@ -558,6 +558,8 @@ final class ProductController
             'linkTypes' => $linkTypes->map(fn (LinkType $type): array => ['id' => $type->id, 'label' => $type->translate('name') ?? $type->code, 'is_active' => $type->is_active])->all(),
             'videoDrivers' => array_values(array_map(fn (mixed $driver): array => ['code' => $driver->code(), 'label' => $driver->label(), 'hint' => $driver->inputHint()], $videoDrivers->all())),
             'extensionSections' => app(AdminScreen::class)->formSections('product', $product?->id),
+            // Thẻ số liệu của module khác (vd. Ordering: đã bán 30 ngày) — tải sau khung trang.
+            'insights' => $product === null ? [] : Inertia::defer(fn (): array => app(AdminScreen::class)->insights('product', $product->id)),
             // Lưới tồn kho lọc theo sản phẩm (module Inventory — link theo tên route, Catalog không phụ thuộc Inventory).
             'stockUrl' => $product !== null && Route::has('admin.inventory.stock.index') && Gate::allows('inventory.view') ? route('admin.inventory.stock.index', ['product' => $product->product_code]) : null,
             'categories' => $tree->options(),

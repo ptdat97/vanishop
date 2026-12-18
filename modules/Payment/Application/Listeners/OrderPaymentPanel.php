@@ -93,6 +93,7 @@ final class OrderPaymentPanel
             ->map(fn (object $row): array => [
                 'ts' => strtotime((string) $row->created_at.' UTC') ?: 0,
                 'at' => (string) StoreClock::format((string) $row->created_at),
+                'kind' => 'payment',
                 'title' => __('payment::texts.order_payment_panel.payment_2').$types[$row->type],
                 'detail' => trim(($row->amount !== null ? $this->money->formatAmount((int) $row->amount, $order->currencyCode) : '').' '.$row->status) ?: null,
                 'source' => 'payment',

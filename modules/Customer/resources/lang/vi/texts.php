@@ -21,6 +21,14 @@ return [
         'otp_delivery_channel' => 'Kênh gửi OTP',
         'view_customers_owner_level' => 'Xem khách hàng (cấp Owner)',
     ],
+    'insights' => [
+        'average_order' => 'Giá trị TB mỗi đơn',
+        'last_order' => 'Gần nhất: :date',
+        'monthly_spend' => 'Chi tiêu theo tháng (:months tháng gần nhất)',
+        'orders' => 'Số đơn',
+        'since' => 'Từ :date',
+        'total_spent' => 'Tổng chi tiêu',
+    ],
     'order_customer_notes_panel' => [
         'add_customer_service_note' => 'Thêm ghi chú CSKH',
         'customer_profile' => 'Hồ sơ khách',

@@ -97,6 +97,7 @@ return [
         'goods_treated_delivered_outside_system' => 'Hàng coi như đã giao ngoài hệ thống — vận đơn còn mở bị huỷ, hàng đang giữ được trừ khỏi tồn kho.',
         'handed_carrier' => 'Giao hãng',
         'history' => 'Lịch sử',
+        'history_kinds' => ['note' => 'Ghi chú', 'other' => 'Khác', 'payment' => 'Thanh toán', 'shipping' => 'Giao hàng', 'status' => 'Trạng thái'],
         'house_number_street' => 'Số nhà, đường',
         'internal_note' => 'Ghi chú nội bộ',
         'label_out_sequence' => ':label (ngoài trình tự)',

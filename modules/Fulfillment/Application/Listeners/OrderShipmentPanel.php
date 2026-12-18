@@ -90,6 +90,7 @@ final class OrderShipmentPanel
             ->map(fn (object $event): array => [
                 'ts' => strtotime((string) $event->occurred_at.' UTC') ?: 0,
                 'at' => (string) StoreClock::format((string) $event->occurred_at),
+                'kind' => 'shipping',
                 'title' => __('fulfillment::texts.order_shipment_panel.shipment_2').($labels[$event->status] ?? $event->status),
                 'detail' => trim(($event->tracking_number ?? '').' '.($event->description ?? '')) ?: null,
                 'source' => (string) $event->source,

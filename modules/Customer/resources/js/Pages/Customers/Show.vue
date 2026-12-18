@@ -2,6 +2,8 @@
 import { t } from '@admin/i18n';
 import ExtensionActions from '@admin/Components/Extensions/ExtensionActions.vue';
 import ExtensionTabs from '@admin/Components/Extensions/ExtensionTabs.vue';
+import InsightCards from '@admin/Components/Insights/InsightCards.vue';
+import type { InsightData } from '@admin/Components/Insights/types';
 import DataTable from '@admin/Components/DataTable.vue';
 import MoneyText from '@admin/Components/MoneyText.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
@@ -48,12 +50,8 @@ const props = defineProps<{
         revoked_at: string | null;
         source: string;
     }>;
-    stats: {
-        orders_count: number;
-        total_spent: number;
-        first_order_at: string | null;
-        last_order_at: string | null;
-    };
+    /** Tổng chi tiêu, số đơn, giá trị TB, chi tiêu theo tháng — tải sau. */
+    insights?: InsightData[];
     orders: Array<{
         number: string;
         status: string;
@@ -122,6 +120,8 @@ async function anonymize(): Promise<void> {
         <ExtensionActions :actions="extensions.actions" :ids="[extensions.id]" />
     </PageHeader>
 
+    <InsightCards :items="insights" :placeholders="3" />
+
     <div class="grid gap-6 lg:grid-cols-3">
         <div class="space-y-6 lg:col-span-2">
             <ExtensionTabs :tabs="extensions.tabs" />
@@ -143,18 +143,6 @@ async function anonymize(): Promise<void> {
                     <template #cell-status="{ row }"><StatusBadge :label="row.status" /></template>
                     <template #cell-total="{ row }"><MoneyText :amount="row.total" /></template>
                 </DataTable>
-            </section>
-
-            <section class="rounded-lg border border-slate-200 bg-white p-4">
-                <h2 class="mb-3 font-semibold">{{ t('customer::admin.customers_show.purchase_stats') }}</h2>
-                <dl class="grid grid-cols-2 gap-2 text-sm">
-                    <dt class="text-slate-500">{{ t('customer::admin.customers_show.orders') }}</dt>
-                    <dd>{{ stats.orders_count }}</dd>
-                    <dt class="text-slate-500">{{ t('customer::admin.customers_show.total_spent') }}</dt>
-                    <dd><MoneyText :amount="stats.total_spent" /></dd>
-                    <dt class="text-slate-500">{{ t('customer::admin.customers_show.first_latest_purchase') }}</dt>
-                    <dd class="text-xs">{{ stats.first_order_at ?? '—' }} / {{ stats.last_order_at ?? '—' }}</dd>
-                </dl>
             </section>
 
             <section class="rounded-lg border border-slate-200 bg-white p-4">

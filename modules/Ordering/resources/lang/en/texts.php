@@ -110,6 +110,11 @@ return [
         'paid_no_collect' => 'Paid — do not collect',
         'customer_note' => 'Customer note: :note',
     ],
+    'product_insights' => [
+        'orders' => '{0} No orders yet|{1} :count order|[2,*] :count orders',
+        'revenue' => 'Revenue, last :days days',
+        'sold' => 'Units sold, last :days days',
+    ],
     'settings' => [
         'cancellation_reasons' => 'Additional cancellation reasons',
         'cancellation_reasons_help' => 'Enter one code|label pair per line, for example bad_address|Incorrect address. Keep codes stable for reporting.',

@@ -46,6 +46,10 @@ Mọi trang Admin của module và plugin đã dùng bộ component. `tests/Arch
 - Phím tắt (`@admin/useShortcut`, hàm thuần trong `@admin/shortcuts.ts`): `mod` là ⌘ trên Mac, Ctrl nơi khác; phím đơn không chạy khi đang gõ trong ô nhập; phím của trang không chạy khi có hộp thoại mở. Chung: Ctrl/⌘ + K, `?` (danh sách phím tắt — `ShortcutHelp`), Ctrl/⌘ + S (Lưu của `FormSaveBar`, mọi form tạo/sửa). Trang đơn: Ctrl/⌘ + Enter chạy bước tiếp theo (luôn hỏi lại), N tới ô ghi chú nội bộ, P in đơn.
 - Tổng quan tải ô báo cáo sau khung trang (`Inertia::defer`, prop `widgets`), hiện khung xám nhấp nháy trong lúc chờ.
 
+### Bổ sung 2026-12-18 — Trang chi tiết: lịch sử đơn, số liệu khách và sản phẩm
+- Lịch sử đơn dùng `ActivityTimeline`: mới nhất trước, nhóm theo ngày (giờ cửa hàng, server gửi `day`/`time`), nút lọc Trạng thái / Thanh toán / Giao hàng / Ghi chú / Khác (chỉ hiện loại có mục). Ô ghi chú nội bộ đứng đầu lịch sử.
+- Thẻ số liệu trên trang chi tiết dùng `InsightCards` (cùng `InsightView` với Tổng quan), prop tải sau `insights`. Trang khách: tổng chi tiêu, số đơn, giá trị TB mỗi đơn, chi tiêu theo tháng 12 tháng (biểu đồ cột). Trang sửa sản phẩm: đã bán và doanh thu 30 ngày so với 30 ngày trước, sparkline theo ngày — do Ordering góp qua `AdminScreen::moduleInsights` vì Catalog đứng trước Ordering; chỉ nhân viên có `orders.view`.
+
 ### Component và style dùng chung
 
 | Thành phần | Cách dùng |

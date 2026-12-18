@@ -110,6 +110,11 @@ return [
         'paid_no_collect' => 'Đã thanh toán — không thu tiền',
         'customer_note' => 'Ghi chú của khách: :note',
     ],
+    'product_insights' => [
+        'orders' => '{0} Chưa có đơn|{1} :count đơn|[2,*] :count đơn',
+        'revenue' => 'Doanh thu :days ngày',
+        'sold' => 'Đã bán :days ngày',
+    ],
     'settings' => [
         'cancellation_reasons' => 'Lý do huỷ đơn bổ sung',
         'cancellation_reasons_help' => 'Mỗi dòng theo dạng mã|nhãn. Ví dụ: loi_dia_chi|Sai địa chỉ. Giữ mã ổn định để báo cáo theo kỳ.',

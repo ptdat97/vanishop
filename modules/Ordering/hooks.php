@@ -17,7 +17,7 @@ return [
         'visibility' => 'public',
         'since' => '0.3.96',
         'args' => ['order' => 'Modules\\Ordering\\Contracts\\Data\\OrderDetail'],
-        'description' => 'Sự kiện gộp vào lịch sử trang đơn Admin (vận đơn, thanh toán…). Listener trả list<array{ts: int, at: string, title: string, detail?: string|null, source?: string|null}> (ts: giây UTC) hoặc [] khi không có quyền.',
+        'description' => 'Sự kiện gộp vào lịch sử trang đơn Admin (vận đơn, thanh toán…). Listener trả list<array{ts: int, at: string, title: string, detail?: string|null, source?: string|null, kind?: \'status\'|\'payment\'|\'shipping\'|\'note\'|\'other\'}> (ts: giây UTC; kind — bộ lọc của lịch sử, thiếu/lạ → other) hoặc [] khi không có quyền.',
     ],
     'vani.admin.order.payment_methods' => [
         'type' => 'slot',

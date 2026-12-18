@@ -14,13 +14,15 @@ use Modules\Customer\Application\AccountLifecycle;
 use Modules\Customer\Application\AddressBook;
 use Modules\Customer\Application\AdminQueries;
 use Modules\Customer\Application\ConsentService;
+use Modules\Customer\Application\CustomerInsights;
 use Modules\Customer\Application\CustomerQueries;
 use Modules\Customer\Application\CustomerSegmentService;
-use Modules\Customer\Application\CustomerStats;
 use Modules\Customer\Contracts\CustomerNotes;
 use Modules\Customer\Domain\CustomerStatus;
 use Modules\Customer\Persistence\Models\Customer;
 use Modules\Extension\Contracts\AdminScreen;
+use Modules\Extension\Contracts\Data\Metric;
+use Modules\Extension\Contracts\Data\Series;
 use Modules\Ordering\Contracts\CustomerOrders;
 use Modules\Ordering\Contracts\Data\OrderDetail;
 use Modules\Ordering\Contracts\Data\OrderPermissions;
@@ -82,7 +84,7 @@ final class CustomerController
         return back()->with('success', __('customer::messages.note_added'));
     }
 
-    public function show(string $customer, Request $request, CustomerQueries $queries, AddressBook $addresses, ConsentService $consents, CustomerStats $stats, CustomerOrders $orders, AdminScreen $screen, CustomerSegmentService $segments): Response
+    public function show(string $customer, Request $request, CustomerQueries $queries, AddressBook $addresses, ConsentService $consents, CustomerInsights $insights, CustomerOrders $orders, AdminScreen $screen, CustomerSegmentService $segments): Response
     {
         Gate::authorize('customers.view');
         $model = $queries->byPublicId($customer) ?? abort(404);
@@ -106,7 +108,8 @@ final class CustomerController
                 ...$address, 'full_name' => ContactMask::name($address['full_name']), 'phone' => ContactMask::phone($address['phone']), 'street_line' => ContactMask::HIDDEN,
             ], $addresses->all($model->id)),
             'consents' => $consents->all($model->id),
-            'stats' => $stats->of($model),
+            // Tổng chi tiêu, số đơn, giá trị TB, chi tiêu theo tháng — tải sau khung trang.
+            'insights' => Inertia::defer(fn (): array => array_map(fn (Metric|Series $insight): array => $insight->toArray(), $insights($model))),
             'orders' => array_map(fn (OrderDetail $order): array => [
                 'number' => $order->number, 'status' => $order->customerStatus['label'], 'total' => $order->amounts['total'],
                 'placed_at' => StoreClock::format($order->placedAt),

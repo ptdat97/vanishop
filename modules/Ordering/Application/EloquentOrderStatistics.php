@@ -117,6 +117,65 @@ final class EloquentOrderStatistics implements OrderStatistics
         return $buckets;
     }
 
+    public function productDaily(int $productId, DateTimeImmutable $from, DateTimeImmutable $to, string $timezone): array
+    {
+        $this->guardRange($from, $to);
+        $zone = new DateTimeZone($timezone);
+
+        /** @var array<string, array{orders: array<int, true>, quantity: int, revenue: int}> $days */
+        $days = [];
+        for ($day = $from->setTimezone($zone)->setTime(0, 0); $day < $to; $day = $day->modify('+1 day')) {
+            $days[$day->format('Y-m-d')] = ['orders' => [], 'quantity' => 0, 'revenue' => 0];
+        }
+
+        $rows = $this->lines($from, $to)
+            ->where('order_lines.product_id', $productId)
+            ->where('orders.source', '!=', 'exchange')
+            ->orderBy('orders.placed_at')
+            ->select(['orders.id', 'orders.placed_at', 'order_lines.quantity', 'order_lines.total_amount'])
+            ->cursor();
+        foreach ($rows as $row) {
+            $key = (new DateTimeImmutable((string) $row->placed_at, new DateTimeZone('UTC')))->setTimezone($zone)->format('Y-m-d');
+            $days[$key] ??= ['orders' => [], 'quantity' => 0, 'revenue' => 0];
+            $days[$key]['orders'][(int) $row->id] = true;
+            $days[$key]['quantity'] += (int) $row->quantity;
+            $days[$key]['revenue'] += (int) $row->total_amount;
+        }
+
+        $buckets = [];
+        foreach ($days as $key => $day) {
+            $buckets[] = new SalesBucket($key, (new DateTimeImmutable($key))->format('d/m'), count($day['orders']), $day['quantity'], $day['revenue']);
+        }
+
+        return $buckets;
+    }
+
+    public function customerMonthly(int $customerId, DateTimeImmutable $from, DateTimeImmutable $to, string $timezone): array
+    {
+        $this->guardRange($from, $to);
+        $zone = new DateTimeZone($timezone);
+
+        /** @var array<string, array{0: int, 1: int}> $months */
+        $months = [];
+        for ($month = $from->setTimezone($zone)->modify('first day of this month')->setTime(0, 0); $month < $to; $month = $month->modify('+1 month')) {
+            $months[$month->format('Y-m')] = [0, 0];
+        }
+
+        foreach ($this->orders($from, $to)->where('customer_id', $customerId)->orderBy('placed_at')->get(['placed_at', 'total_amount']) as $order) {
+            $key = (new DateTimeImmutable((string) $order->placed_at, new DateTimeZone('UTC')))->setTimezone($zone)->format('Y-m');
+            $months[$key] ??= [0, 0];
+            $months[$key][0]++;
+            $months[$key][1] += (int) $order->total_amount;
+        }
+
+        $buckets = [];
+        foreach ($months as $key => [$count, $revenue]) {
+            $buckets[] = new SalesBucket($key, (new DateTimeImmutable("{$key}-01"))->format('m/Y'), $count, 0, $revenue);
+        }
+
+        return $buckets;
+    }
+
     public function breakdown(SalesDimension $dimension, DateTimeImmutable $from, DateTimeImmutable $to, int $limit = 20): array
     {
         $this->guardRange($from, $to);

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { t } from '@admin/i18n';
 import Combobox from '@admin/Components/Combobox.vue';
+import ActivityTimeline from '@admin/Components/ActivityTimeline.vue';
 import DataTable from '@admin/Components/DataTable.vue';
 import MoneyText from '@admin/Components/MoneyText.vue';
 import ExtensionActions from '@admin/Components/Extensions/ExtensionActions.vue';
@@ -88,6 +89,9 @@ type OrderLine = {
 
 type OrderEvent = {
     type: string;
+    kind: string;
+    day: string;
+    time: string;
     from: string | null;
     to: string | null;
     reason: string | null;
@@ -101,6 +105,9 @@ type OrderEvent = {
 type TimelineEntry = {
     ts: number;
     at: string;
+    day: string;
+    time: string;
+    kind: string;
     title: string;
     detail: string | null;
     source: string | null;
@@ -979,43 +986,27 @@ function eventReasonLabel(
     );
 }
 
-const history = computed(() =>
-    [
-        ...props.order.events.map((event, index) => {
-            const reasonLabel = eventReasonLabel(event);
+/** Lịch sử đơn: sự kiện của đơn + mục do module khác góp (thanh toán, vận đơn…), lọc theo loại trên ActivityTimeline. */
+const history = computed(() => [
+    ...props.order.events.map((event, index) => {
+        const reasonLabel = eventReasonLabel(event);
+        const note = reasonLabel ? event.reason?.replace(/^(staff_changed|staff_completed|override): /, '') : event.reason;
 
-            const note = reasonLabel
-                ? event.reason?.replace(
-                    /^(staff_changed|staff_completed|override): /,
-                    '',
-                )
-                : event.reason;
+        return {
+            key: `order-${index}`, source: 'order' as const, kind: event.kind, ts: event.ts ?? 0, day: event.day, time: event.time,
+            event, reasonLabel, note: note === reasonLabel ? null : note,
+        };
+    }),
+    ...props.timeline.map((entry, index) => ({ key: `module-${index}`, source: 'module' as const, kind: entry.kind, ts: entry.ts, day: entry.day, time: entry.time, entry })),
+]);
 
-            return {
-                kind: 'order' as const,
-                ts: event.ts ?? 0,
-                order: index,
-                event,
-                reasonLabel,
-                note:
-                    note === reasonLabel
-                        ? null
-                        : note,
-            };
-        }),
-
-        ...props.timeline.map((entry, index) => ({
-            kind: 'module' as const,
-            ts: entry.ts,
-            order: index,
-            entry,
-        })),
-    ].sort(
-        (a, b) =>
-            a.ts - b.ts ||
-            a.order - b.order,
-    ),
-);
+const historyKinds = [
+    { key: 'status', label: t('ordering::admin.orders_show.history_kinds.status'), tone: 'indigo' as const },
+    { key: 'payment', label: t('ordering::admin.orders_show.history_kinds.payment'), tone: 'emerald' as const },
+    { key: 'shipping', label: t('ordering::admin.orders_show.history_kinds.shipping'), tone: 'amber' as const },
+    { key: 'note', label: t('ordering::admin.orders_show.history_kinds.note'), tone: 'sky' as const },
+    { key: 'other', label: t('ordering::admin.orders_show.history_kinds.other'), tone: 'slate' as const },
+];
 
 function statusLabel(status: string): string {
     return (
@@ -1505,115 +1496,33 @@ function addNote(): void {
             <ExtensionTabs :tabs="extensions.tabs" />
 
             <!-- Timeline -->
-            <section class="rounded-lg border border-slate-200 bg-white p-4">
-                <h2 class="mb-3 font-semibold">
-                    {{
-                        t(
-                            'ordering::admin.orders_show.history',
-                        )
-                    }}
-                </h2>
-
-                <ol class="space-y-2 text-sm">
-                    <li v-for="item in history" :key="`${item.kind}-${item.order}`
-                        " class="border-l-2 pl-3" :class="item.kind === 'order'
-                                ? 'border-slate-200'
-                                : 'border-indigo-200'
-                            ">
-                        <template v-if="item.kind === 'order'">
-                            <span class="text-xs text-slate-400">
-                                {{ item.event.at }}
-                            </span>
-
-                            ·
-
-                            <span class="font-medium">
-                                {{
-                                    labels.event_type[
-                                    item.event.type
-                                    ] ??
-                                    item.event.type
-                                }}
-                            </span>
-
-                            <span v-if="item.event.to">
-                                →
-                                {{
-                                    statusLabel(
-                                        item.event.to,
-                                    )
-                                }}
-                            </span>
-
-                            <span v-if="item.reasonLabel" class="text-slate-700">
-                                · {{ item.reasonLabel }}
-                            </span>
-
-                            <span v-if="item.note" class="text-slate-500">
-                                ({{ item.note }})
-                            </span>
-
-                            <span v-if="
-                                item.event.actor ||
-                                item.event.source
-                            " class="text-xs text-slate-400">
-                                ·
-                                {{
-                                    item.event.actor ??
-                                    item.event.source
-                                }}
-                            </span>
-
-                            <p v-if="
-                                item.event.type ===
-                                'note' &&
-                                item.event.data
-                            " class="text-slate-700">
-                                {{ item.event.data.note }}
-                            </p>
-                        </template>
-
-                        <template v-else>
-                            <span class="text-xs text-slate-400">
-                                {{ item.entry.at }}
-                            </span>
-
-                            ·
-
-                            <span class="font-medium">
-                                {{ item.entry.title }}
-                            </span>
-
-                            <span v-if="item.entry.detail" class="text-slate-500">
-                                ({{ item.entry.detail }})
-                            </span>
-
-                            <span v-if="item.entry.source" class="text-xs text-slate-400">
-                                · {{ item.entry.source }}
-                            </span>
-                        </template>
-                    </li>
-                </ol>
+            <section class="rounded-lg border border-slate-200 bg-white p-4" data-order-history>
+                <h2 class="mb-3 font-semibold">{{ t('ordering::admin.orders_show.history') }}</h2>
 
                 <!-- Internal note -->
-                <form v-if="can.note" class="mt-3 flex gap-2" @submit.prevent="addNote">
-                    <input ref="noteInput" v-model="noteForm.note" :class="inputClass" :placeholder="t(
-                        'ordering::admin.orders_show.internal_note',
-                    )
-                        " maxlength="2000" />
-
-                    <button type="submit" :class="secondaryButton" :disabled="!canSubmitNote">
-                        {{
-                            t(
-                                'ordering::admin.orders_show.add',
-                            )
-                        }}
-                    </button>
+                <form v-if="can.note" class="mb-4 flex gap-2" @submit.prevent="addNote">
+                    <input ref="noteInput" v-model="noteForm.note" :class="inputClass" :placeholder="t('ordering::admin.orders_show.internal_note')" :aria-label="t('ordering::admin.orders_show.internal_note')" maxlength="2000" />
+                    <button type="submit" :class="secondaryButton" :disabled="!canSubmitNote">{{ t('ordering::admin.orders_show.add') }}</button>
                 </form>
+                <p v-if="noteForm.errors.note" class="-mt-3 mb-4 text-xs text-red-600">{{ noteForm.errors.note }}</p>
 
-                <p v-if="noteForm.errors.note" class="mt-1 text-xs text-red-600">
-                    {{ noteForm.errors.note }}
-                </p>
+                <ActivityTimeline :items="history" :kinds="historyKinds" :label="t('ordering::admin.orders_show.history')">
+                    <template #item="{ item }">
+                        <template v-if="item.source === 'order'">
+                            <span class="font-medium">{{ labels.event_type[item.event.type] ?? item.event.type }}</span>
+                            <span v-if="item.event.to"> → {{ statusLabel(item.event.to) }}</span>
+                            <span v-if="item.reasonLabel" class="text-slate-700"> · {{ item.reasonLabel }}</span>
+                            <span v-if="item.note" class="text-slate-500"> ({{ item.note }})</span>
+                            <span v-if="item.event.actor || item.event.source" class="text-xs text-slate-400"> · {{ item.event.actor ?? item.event.source }}</span>
+                            <p v-if="item.event.type === 'note' && item.event.data" class="mt-0.5 whitespace-pre-line text-slate-700">{{ item.event.data.note }}</p>
+                        </template>
+                        <template v-else>
+                            <span class="font-medium">{{ item.entry.title }}</span>
+                            <span v-if="item.entry.detail" class="text-slate-500"> ({{ item.entry.detail }})</span>
+                            <span v-if="item.entry.source" class="text-xs text-slate-400"> · {{ item.entry.source }}</span>
+                        </template>
+                    </template>
+                </ActivityTimeline>
             </section>
         </div>
 

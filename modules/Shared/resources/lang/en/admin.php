@@ -96,6 +96,7 @@ return [
     ],
     'insights' => [
         'chart_loading' => 'Loading chart…',
+        'loading' => 'Loading figures…',
         'new_this_period' => 'New this period',
         'no_data' => 'No data for this period.',
         'previous_value' => 'Previous period: :value',
@@ -246,6 +247,11 @@ return [
         'level' => ', level :level',
         'moved_to_position' => ':name: moved to position :position:level.',
         'sortlabel_drag_use_arrow_keys' => 'Sort:label: drag, or use the arrow keys',
+    ],
+    'timeline' => [
+        'all' => 'All',
+        'empty' => 'Nothing here yet.',
+        'filter' => 'Filter :label',
     ],
     'toast' => [
         'connection_failed' => 'Could not connect to the server. Check the network and try again.',

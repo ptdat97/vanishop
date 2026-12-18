@@ -26,6 +26,7 @@ use Modules\Ordering\Application\OrderingFlows;
 use Modules\Ordering\Application\OrderReceipt;
 use Modules\Ordering\Application\OrderRiskService;
 use Modules\Ordering\Application\OrderTransitionService;
+use Modules\Ordering\Application\ProductSalesInsights;
 use Modules\Ordering\Contracts\CustomerOrders;
 use Modules\Ordering\Contracts\Data\OrderPermissions;
 use Modules\Ordering\Contracts\Data\OrderSettings;
@@ -70,6 +71,8 @@ final class OrderingServiceProvider extends ModuleServiceProvider
     public function boot(PermissionRegistry $permissions, AdminNavigation $navigation): void
     {
         $this->app->make(Extensions::class)->tag([OrderAdminSearch::class], AdminSearchProvider::TAG);
+        // Thẻ "Đã bán / Doanh thu 30 ngày" trên trang sửa sản phẩm (Catalog đứng trước Ordering).
+        $this->app->make(AdminScreen::class)->moduleInsights('product', 'ordering', fn (int $productId): array => $this->app->make(ProductSalesInsights::class)($productId));
         // `vani:flows`: chốt vận hành (ADR-046), bước dựng lúc xem (plugin đang bật).
         $this->app->make(Flows::class)->describe(OrderingFlows::CONFIRM, 'ordering::texts.flows.confirm', fn (): array => $this->app->make(OrderingFlows::class)->confirm());
         Hook::onSlot('vani.admin.dashboard.tasks', fn (): array => $this->app->make(OrderDashboardTasks::class)());

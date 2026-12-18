@@ -32,7 +32,7 @@ final class AdminExtensions implements AdminScreen
     private array $resources = [];
 
     /** @var array<string, list<array{resource: string, module: string, resolve: Closure, order: int}>> loại => phần của module Core */
-    private array $moduleItems = ['column' => [], 'action' => [], 'tool' => []];
+    private array $moduleItems = ['column' => [], 'action' => [], 'tool' => [], 'insight' => []];
 
     /**
      * @param  Closure(): PluginActivation  $activation
@@ -125,6 +125,23 @@ final class AdminExtensions implements AdminScreen
     public function moduleTools(string $resource, string $module, Closure $tools, int $order = 100): void
     {
         $this->putModule('tool', $resource, $module, $tools, $order);
+    }
+
+    public function moduleInsights(string $resource, string $module, Closure $resolve, int $order = 100): void
+    {
+        $this->putModule('insight', $resource, $module, $resolve, $order);
+    }
+
+    public function insights(string $resource, int $id): array
+    {
+        $insights = [];
+        foreach ($this->moduleParts('insight', $resource) as $item) {
+            foreach (($item['resolve'])($id) as $insight) {
+                $insights[] = $insight->toArray();
+            }
+        }
+
+        return $insights;
     }
 
     public function tools(string $resource): array

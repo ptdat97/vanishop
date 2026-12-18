@@ -348,6 +348,7 @@ return [
             'datetime' => 'd/m/Y H:i',
             'datetime_seconds' => 'd/m/Y H:i:s',
             'short_datetime' => 'd/m H:i',
+            'time' => 'H:i',
         ],
         // Định dạng tiền: 1.250.000 ₫. Ký hiệu theo mã tiền tệ (thiếu → in mã).
         'money' => [

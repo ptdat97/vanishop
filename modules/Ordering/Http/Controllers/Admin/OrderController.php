@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Ordering\Http\Controllers\Admin;
 
+use DateTimeImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -63,6 +64,15 @@ use Throwable;
 
 final class OrderController
 {
+    /** Loại mục của lịch sử đơn (bộ lọc trên trang đơn); slot `vani.admin.order.timeline` góp mục với `kind` thuộc danh sách này. */
+    private const array TIMELINE_KINDS = ['status', 'payment', 'shipping', 'note', 'other'];
+
+    /** Loại của sự kiện đơn theo `order_events.type`; loại khác → `other`. */
+    private const array EVENT_KINDS = [
+        'placed' => 'status', 'status_changed' => 'status', 'status_overridden' => 'status', 'payment_status_changed' => 'payment',
+        'delivery_issue_changed' => 'shipping', 'note' => 'note',
+    ];
+
     private const array LIST_FILTER_KEYS = ['stage', 'aged', 'actionable', 'status', 'payment_status', 'payment_method', 'source', 'from', 'to', 'q', 'work_label', 'assignee'];
 
     public function __construct(private readonly Extensions $extensions, private readonly AdminQueries $queries) {}
@@ -246,7 +256,10 @@ final class OrderController
             'listUrl' => $this->ordersListUrl($request),
             // SĐT dạng trong nước (0912345678) — bản che đã ở dạng này; OrderDetail (hợp đồng) giữ E.164.
             'order' => [...(array) $detail, 'placedAt' => StoreClock::format($detail->placedAt), 'customer' => [...$detail->customer, 'phone' => $contacts ? Phones::display($detail->customer['phone']) : $detail->customer['phone']],
-                'events' => array_map(fn (array $event): array => [...$event, 'at' => StoreClock::format($event['at'])], $detail->events)],
+                'events' => array_map(fn (array $event): array => [
+                    ...$event, 'at' => StoreClock::format($event['at']), 'day' => StoreClock::format($event['at'], 'date'), 'time' => StoreClock::format($event['at'], 'time'),
+                    'kind' => self::EVENT_KINDS[$event['type']] ?? 'other',
+                ], $detail->events)],
             'labels' => [...__('ordering::labels'), 'cancellation_reasons' => app(CancellationReasons::class)->options()],
             'panels' => array_values(array_filter(Hook::slot('vani.admin.order.sidebar', $detail))),
             // Thẻ "Trạng thái đơn" (0.3.98): 4 chiều trạng thái + thao tác của Core và của plugin (OrderStatusAction).
@@ -412,16 +425,22 @@ final class OrderController
     }
 
     /**
-     * Sự kiện do module khác góp (slot vani.admin.order.timeline), sắp theo thời gian; Vue gộp với lịch sử của đơn.
+     * Sự kiện do module khác góp (slot vani.admin.order.timeline), sắp theo thời gian; Vue gộp với lịch sử của đơn. `kind`
+     * lạ hoặc thiếu → `other`; ngày/giờ hiển thị theo giờ cửa hàng (nhóm theo ngày).
      *
-     * @return list<array{ts: int, at: string, title: string, detail: string|null, source: string|null}>
+     * @return list<array{ts: int, at: string, day: string, time: string, kind: string, title: string, detail: string|null, source: string|null}>
      */
     private function timeline(OrderDetail $detail): array
     {
         $entries = [];
         foreach (array_filter(Hook::slot('vani.admin.order.timeline', $detail), 'is_array') as $contributed) {
             foreach ($contributed as $entry) {
-                $entries[] = ['ts' => (int) $entry['ts'], 'at' => (string) $entry['at'], 'title' => (string) $entry['title'], 'detail' => $entry['detail'] ?? null, 'source' => $entry['source'] ?? null];
+                $at = new DateTimeImmutable('@'.(int) $entry['ts']);
+                $entries[] = [
+                    'ts' => (int) $entry['ts'], 'at' => (string) $entry['at'], 'day' => (string) StoreClock::format($at, 'date'), 'time' => (string) StoreClock::format($at, 'time'),
+                    'kind' => in_array($entry['kind'] ?? null, self::TIMELINE_KINDS, true) ? $entry['kind'] : 'other',
+                    'title' => (string) $entry['title'], 'detail' => $entry['detail'] ?? null, 'source' => $entry['source'] ?? null,
+                ];
             }
         }
         usort($entries, fn (array $a, array $b): int => $a['ts'] <=> $b['ts']);

@@ -32,7 +32,9 @@ it('Owner tìm, xem, hợp nhất khách trùng (chuyển đơn, phát CustomerM
     $this->get("/admin/customers/{$this->main->public_id}?q=0987654321&status=active&group=4&tag=vip&page=2&per_page=50&return_to=https%3A%2F%2Fevil.test")
         ->assertInertia(fn (Assert $page) => $page->component('Customer::Customers/Show')
             ->where('listUrl', route('admin.customers.index', ['q' => '0987654321', 'status' => 'active', 'group' => 4, 'tag' => 'vip', 'page' => 2, 'per_page' => 50]))
-            ->has('orders', 1)->where('stats.orders_count', 1)->where('can.merge', true));
+            ->has('orders', 1)->where('can.merge', true)->missing('insights')
+            ->loadDeferredProps(fn (Assert $reload) => $reload->where('insights.1.label', 'Số đơn')->where('insights.1.value', 1)
+                ->where('insights.3.kind', 'series')->has('insights.3.values', 12)));
     $this->get("/admin/customers/{$this->main->public_id}")->assertInertia(fn (Assert $page) => $page->where('listUrl', route('admin.customers.index')));
     $this->get('/admin/customers?per_page=500')->assertOk()->assertInertia(fn (Assert $page) => $page->where('pagination.per_page', 30));
 

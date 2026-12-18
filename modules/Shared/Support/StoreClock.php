@@ -62,7 +62,7 @@ final class StoreClock
     }
 
     /**
-     * Hiển thị theo định dạng cấu hình `formats.<kind>` (`date`, `datetime`, `datetime_seconds`, `short_datetime`).
+     * Hiển thị theo định dạng cấu hình `formats.<kind>` (`date`, `datetime`, `datetime_seconds`, `short_datetime`, `time`).
      * Nhận chuỗi thời điểm (UTC, như cột DB đọc qua query builder). null → null.
      */
     public static function format(DateTimeInterface|string|null $at, string $kind = 'datetime'): ?string

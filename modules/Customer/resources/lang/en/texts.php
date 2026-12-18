@@ -21,6 +21,14 @@ return [
         'otp_delivery_channel' => 'OTP delivery channel',
         'view_customers_owner_level' => 'View customers (Owner level)',
     ],
+    'insights' => [
+        'average_order' => 'Average order value',
+        'last_order' => 'Latest: :date',
+        'monthly_spend' => 'Spend by month (last :months months)',
+        'orders' => 'Orders',
+        'since' => 'Since :date',
+        'total_spent' => 'Total spent',
+    ],
     'order_customer_notes_panel' => [
         'add_customer_service_note' => 'Add customer service note',
         'customer_profile' => 'Customer profile',

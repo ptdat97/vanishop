@@ -63,7 +63,12 @@ it('giao hàng ngay trên trang đơn: nhập mã → đã bàn giao → đã gi
         ->and(Shipment::query()->sole()->status->value)->toBe('delivered')
         ->and(collect($props['timeline'])->pluck('title')->all())->toContain('Vận đơn: Đã bàn giao hãng', 'Vận đơn: Đã giao')
         // COD thu hộ → thanh toán ghi nhận đã thu, hiện trong lịch sử.
-        ->and(collect($props['timeline'])->pluck('title')->all())->toContain('Thanh toán: Đã thu COD');
+        ->and(collect($props['timeline'])->pluck('title')->all())->toContain('Thanh toán: Đã thu COD')
+        // Loại mục cho bộ lọc lịch sử; ngày/giờ theo giờ cửa hàng để nhóm theo ngày.
+        ->and(collect($props['timeline'])->firstWhere('title', 'Vận đơn: Đã giao')['kind'])->toBe('shipping')
+        ->and(collect($props['timeline'])->firstWhere('title', 'Thanh toán: Đã thu COD')['kind'])->toBe('payment')
+        ->and(collect($props['order']['events'])->firstWhere('type', 'placed'))->toMatchArray(['kind' => 'status', 'day' => now('Asia/Ho_Chi_Minh')->format('d/m/Y')])
+        ->and(collect($props['order']['events'])->firstWhere('type', 'placed')['time'])->toMatch('/^\d{2}:\d{2}$/');
 });
 
 it('đơn chuyển khoản: "Xác nhận đã nhận tiền" là bước tiếp theo trên thẻ Thanh toán → đơn sang chờ giao hãng', function () {

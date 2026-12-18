@@ -26,17 +26,4 @@ final class CustomerStats
 
         Customer::query()->whereKey($customerId)->update($stats);
     }
-
-    /**
-     * @return array{orders_count: int, total_spent: int, first_order_at: ?string, last_order_at: ?string}
-     */
-    public function of(Customer $customer): array
-    {
-        return [
-            'orders_count' => (int) $customer->orders_count,
-            'total_spent' => (int) $customer->total_spent,
-            'first_order_at' => $customer->first_order_at?->toIso8601String(),
-            'last_order_at' => $customer->last_order_at?->toIso8601String(),
-        ];
-    }
 }

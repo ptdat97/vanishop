@@ -9,6 +9,8 @@ import FullscreenDialog from '@admin/Components/FullscreenDialog.vue';
 import MediaField from '@admin/Components/Media/MediaField.vue';
 import MultiSelect from '@admin/Components/MultiSelect.vue';
 import FormSaveBar from '@admin/Components/FormSaveBar.vue';
+import InsightCards from '@admin/Components/Insights/InsightCards.vue';
+import type { InsightData } from '@admin/Components/Insights/types';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Select from '@admin/Components/Select.vue';
 import { confirmAction, promptFields } from '@admin/confirm';
@@ -65,6 +67,8 @@ const props = defineProps<{
     linkTypes: Array<{ id: number; label: string; is_active: boolean }>;
     videoDrivers: Array<{ code: string; label: string; hint: string }>;
     extensionSections: ExtensionSection[];
+    /** Thẻ số liệu của module khác (đã bán, doanh thu) — tải sau, chỉ khi sửa. */
+    insights?: InsightData[];
     variantMatrix: {
         urls: { option_types: string; option_type_store: string; option_value_store: string };
         axes: Array<{ option_type_id: number; value_ids: number[]; labels?: Record<number, number> }>;
@@ -280,6 +284,8 @@ async function destroy(): Promise<void> {
             <Link v-if="stockUrl" :href="stockUrl" :class="secondaryButton" data-stock-link>{{ t('catalog::admin.products_form.inventory') }}</Link>
             <button v-if="product" type="button" :class="secondaryButton" data-duplicate @click="duplicate">{{ t('catalog::admin.products_form.duplicate') }}</button>
         </PageHeader>
+
+        <InsightCards v-if="product" :items="insights" />
 
         <div v-if="missing.length" role="status" class="mb-4 flex gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" data-missing-details>
             <svg viewBox="0 0 24 24" class="mt-0.5 size-5 shrink-0 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg>
