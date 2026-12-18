@@ -144,3 +144,72 @@ function adjustmentTasks(int $count, int $locationId, int $variantId): array
 
     return $tasks;
 }
+
+/**
+ * Số deadlock InnoDB đã phát hiện (toàn server). Transaction tự thử lại (`attempts: 3`) nên deadlock không hiện thành lỗi
+ * — đếm trực tiếp để thấy thứ tự khoá ngược nhau.
+ */
+function innodbDeadlocks(): int
+{
+    return (int) DB::table('information_schema.INNODB_METRICS')->where('name', 'lock_deadlocks')->value('count');
+}
+
+it('L98: nhả hàng (huỷ đơn, hết hạn, giao đi) cùng lúc đơn mới giữ cùng SKU → không deadlock, số giữ đúng', function () {
+    I::stock($this->location, $this->a->id, 500);
+    I::stock($this->location, $this->b->id, 500);
+    $reservations = app(InventoryReservation::class);
+    // Đơn cũ đang giữ hàng; khoá đơn mới lớn hơn mọi khoá hiện có (như `order:<id>` tăng dần) → chèn vào khoảng sau khoá cũ.
+    for ($i = 100; $i < 130; $i++) {
+        $reservations->reserve(new ReservationRequest("order:{$i}", [new ReservationLine($this->a->id, 1), new ReservationLine($this->b->id, 1)]));
+    }
+    $variants = [$this->a->id, $this->b->id];
+
+    $tasks = releaseAndReserveTasks(30, $variants);
+
+    $before = innodbDeadlocks();
+    $results = Concurrency::driver('process')->run($tasks);
+
+    expect(array_count_values($results))->toBe(['ok' => 60])
+        ->and(innodbDeadlocks() - $before)->toBe(0)
+        ->and((int) DB::table('stock_reservations')->where('status', 'active')->sum('quantity'))->toBe(60)
+        ->and((int) DB::table('stock_levels')->where('variant_id', $this->a->id)->value('reserved'))->toBe(30)
+        ->and((int) DB::table('stock_levels')->where('variant_id', $this->b->id)->value('reserved'))->toBe(30);
+});
+
+/**
+ * `$count` cặp tác vụ: đơn cũ `order:<100+i>` nhả hàng (huỷ / giao đi / huỷ một phần, luân phiên) và đơn mới
+ * `order:<200+i>` giữ cùng hai SKU theo thứ tự ngược lại. Mỗi tác vụ một tiến trình, trả "ok". Chạy ở REPEATABLE READ
+ * (khoá cả khoảng trống của chỉ mục): thứ tự khoá phải tự đúng, không dựa vào READ COMMITTED của cấu hình (ADR-016) —
+ * trước L98 phép thử này gặp hàng trăm deadlock.
+ *
+ * @param  array{0: int, 1: int}  $variants
+ * @return list<Closure>
+ */
+function releaseAndReserveTasks(int $count, array $variants): array
+{
+    $tasks = [];
+    for ($i = 0; $i < $count; $i++) {
+        $old = 100 + $i;
+        $new = 200 + $i;
+        $tasks[] = static function () use ($old, $i, $variants): string {
+            DB::statement('SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+            app(CurrentContext::class)->set(new ContextScope(Actor::guest()));
+            match ($i % 3) {
+                0 => app(InventoryReservation::class)->release("order:{$old}", 'cancelled'),
+                1 => app(InventoryReservation::class)->commit("order:{$old}"),
+                default => app(InventoryReservation::class)->releaseQuantities("order:{$old}", [$variants[0] => 1, $variants[1] => 1], 'line_cancelled'),
+            };
+
+            return 'ok';
+        };
+        $tasks[] = static function () use ($new, $variants): string {
+            DB::statement('SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+            app(CurrentContext::class)->set(new ContextScope(Actor::guest()));
+            app(InventoryReservation::class)->reserve(new ReservationRequest("order:{$new}", [new ReservationLine($variants[1], 1), new ReservationLine($variants[0], 1)]));
+
+            return 'ok';
+        };
+    }
+
+    return $tasks;
+}

@@ -117,6 +117,7 @@ public function reserve(ReservationRequest $req): Reservation   // gọi trong t
 
 - Mức cô lập `READ COMMITTED` + `FOR UPDATE` trên đúng các dòng cần dùng. **Đã cấu hình** ở connection `mysql` (`DB_ISOLATION_LEVEL`, mặc định `READ COMMITTED`): concurrency test cho thấy `REPEATABLE READ` mặc định của MySQL sinh deadlock 1213 do gap lock.
 - **Hiện thực** (`ReservationService`): gộp số lượng theo variant → khoá `stock_levels` theo `(location_id, variant_id)` tăng dần (tạo dòng thiếu trước khi khoá) → **sau khi đã giữ khoá tồn** mới kiểm tra `reservation_key` đã có reservation `active` chưa (đọc thường, không `FOR UPDATE` — khoá dòng không tồn tại chính là nguồn gap lock) → phân bổ theo priority location giảm dần, tách sang location kế tiếp khi thiếu → ghi `stock_movements` + `stock_reservations` → event sau commit. Transaction thử lại tối đa 3 lần.
+- **Nhả/dọn hàng giữ** (`finish`, `releaseQuantities`) cùng thứ tự khoá: đọc id hàng giữ (không khoá) → khoá dòng tồn `(location_id, variant_id)` tăng dần → khoá `stock_reservations` theo khoá chính rồi kiểm lại trạng thái. Không khoá qua chỉ mục `reservation_key` trước dòng tồn — thứ tự ngược với giữ hàng, deadlock khi mức cô lập là `REPEATABLE READ` (L98).
 - **Flash sale** (*Planned*, chưa có code): counter Redis `DECRBY` chặn trước; hết counter thì trả hết hàng ngay, không vào DB. Hiện chỉ dùng khoá dòng MySQL; DB luôn là nguồn đúng cuối cùng.
 - Lệnh `vani:inventory:release-expired` chạy mỗi phút, idempotent (chỉ xử lý `active` + `expires_at < now`).
 

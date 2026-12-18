@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\Inventory\Application;
 
+use Closure;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Inventory\Contracts\Data\ReservationRequest;
@@ -20,6 +23,7 @@ use Modules\Inventory\Events\StockCommitted;
 use Modules\Inventory\Events\StockReleased;
 use Modules\Inventory\Events\StockReserved;
 use Modules\Inventory\Persistence\Models\Location;
+use Modules\Inventory\Persistence\Models\StockLevelRecord;
 use Modules\Inventory\Persistence\Models\StockReservation;
 use Modules\Shared\Contracts\Metrics;
 
@@ -174,22 +178,22 @@ final class ReservationService implements InventoryReservation
         }
 
         DB::transaction(function () use ($key, $quantities, $reason): void {
-            $rows = StockReservation::query()->where('reservation_key', $key)->where('status', ReservationStatus::Active)
-                ->whereIn('variant_id', array_keys($quantities))->orderByDesc('id')->lockForUpdate()->get();
-            if ($rows->isEmpty()) {
+            $base = fn () => StockReservation::query()->where('reservation_key', $key)->where('status', ReservationStatus::Active)
+                ->whereIn('variant_id', array_keys($quantities));
+            $rows = $this->lockReservations($base(), fn (StockReservation $row): bool => $row->status === ReservationStatus::Active);
+            if ($rows === null) {
                 return;
             }
-
-            $records = $this->ledger->lock($rows->map(fn (StockReservation $row): array => [$row->location_id, $row->variant_id])->unique()->values()->all());
+            $rows['rows'] = $rows['rows']->sortByDesc('id')->values();
             $remaining = $quantities;
-            foreach ($rows as $row) {
+            foreach ($rows['rows'] as $row) {
                 $take = min($row->quantity, $remaining[$row->variant_id] ?? 0);
                 if ($take <= 0) {
                     continue;
                 }
                 $remaining[$row->variant_id] -= $take;
 
-                $record = $records["{$row->location_id}:{$row->variant_id}"];
+                $record = $rows['records']["{$row->location_id}:{$row->variant_id}"];
                 // save() cập nhật $record trong bộ nhớ → dòng giữ kế tiếp cùng kho/variant tính từ số mới.
                 $this->ledger->save($record, $record->toDomain()->release($take), MovementType::Release, $reason, $key);
                 $take === $row->quantity
@@ -210,16 +214,18 @@ final class ReservationService implements InventoryReservation
     private function finish(string $key, ReservationStatus $to, ?string $reason, bool $onlyExpired = false): void
     {
         DB::transaction(function () use ($key, $to, $reason, $onlyExpired): void {
-            $query = StockReservation::query()->where('reservation_key', $key)->where('status', ReservationStatus::Active);
-            if ($onlyExpired) {
-                $query->whereNotNull('expires_at')->where('expires_at', '<', now());
-            }
-            $rows = $query->orderBy('location_id')->orderBy('variant_id')->lockForUpdate()->get();
-            if ($rows->isEmpty()) {
+            $base = function () use ($key, $onlyExpired) {
+                $query = StockReservation::query()->where('reservation_key', $key)->where('status', ReservationStatus::Active);
+
+                return $onlyExpired ? $query->whereNotNull('expires_at')->where('expires_at', '<', now()) : $query;
+            };
+            $locked = $this->lockReservations($base(), fn (StockReservation $row): bool => $row->status === ReservationStatus::Active
+                && (! $onlyExpired || ($row->expires_at !== null && $row->expires_at->isPast())));
+            if ($locked === null) {
                 return;
             }
-
-            $records = $this->ledger->lock($rows->map(fn (StockReservation $row): array => [$row->location_id, $row->variant_id])->all());
+            ['records' => $records] = $locked;
+            $rows = $locked['rows']->sortBy(fn (StockReservation $row): array => [$row->location_id, $row->variant_id])->values();
             $managesOnHand = Location::query()->whereIn('id', $rows->pluck('location_id'))->get()->mapWithKeys(fn (Location $location): array => [$location->id => $location->managesOnHand()]);
 
             foreach ($rows as $row) {
@@ -237,5 +243,28 @@ final class ReservationService implements InventoryReservation
             event($to === ReservationStatus::Committed ? new StockCommitted($key, $variantIds) : new StockReleased($key, $variantIds));
             event(new AvailabilityChanged($variantIds));
         }, attempts: 3);
+    }
+
+    /**
+     * Khoá theo cùng thứ tự với `reserve()` (L98): dòng tồn trước, dòng giữ hàng sau — khoá dòng giữ **chỉ theo khoá chính**
+     * (khoá theo chỉ mục `reservation_key` ở REPEATABLE READ khoá cả khoảng trống, chặn đơn mới chèn dòng giữ → deadlock với
+     * `reserve()` đang giữ dòng tồn). Đọc thường để biết dòng cần khoá; khoá xong lọc lại bằng `$stillApplies` — dòng lượt
+     * khác đã xử lý trong lúc chờ bị bỏ.
+     *
+     * @param  Builder<StockReservation>  $candidates
+     * @param  Closure(StockReservation): bool  $stillApplies
+     * @return array{rows: Collection<int, StockReservation>, records: array<string, StockLevelRecord>}|null null = không còn dòng nào
+     */
+    private function lockReservations(Builder $candidates, Closure $stillApplies): ?array
+    {
+        $found = $candidates->get(['id', 'location_id', 'variant_id']);
+        if ($found->isEmpty()) {
+            return null;
+        }
+
+        $records = $this->ledger->lock($found->map(fn (StockReservation $row): array => [(int) $row->location_id, (int) $row->variant_id])->unique()->values()->all());
+        $rows = StockReservation::query()->whereKey($found->pluck('id')->all())->orderBy('id')->lockForUpdate()->get()->filter($stillApplies)->values();
+
+        return $rows->isEmpty() ? null : ['rows' => $rows, 'records' => $records];
     }
 }
