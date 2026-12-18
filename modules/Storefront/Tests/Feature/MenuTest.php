@@ -60,7 +60,7 @@ beforeEach(function () {
 it('Admin: vị trí theo theme; lưu nháp không đổi cửa hàng; xuất bản thì header đọc menu, link theo slug hiện tại', function () {
     $this->get($this->url)->assertInertia(fn (Assert $page) => $page->component('Storefront::Design/Menus')
         ->where('location', 'header')
-        ->where('locations', fn (mixed $locations) => collect($locations)->pluck('code')->all() === ['header', 'mobile', 'footer_1', 'footer_2', 'footer_3', 'footer_4'])
+        ->where('locations', fn (mixed $locations) => collect($locations)->pluck('code')->all() === ['header', 'mobile', 'footer_1', 'footer_2', 'footer_3', 'footer_4', 'checkout'])
         ->where('linkTypes', fn (mixed $types) => collect($types)->pluck('type')->contains('category')));
 
     $this->put("{$this->url}/header", ['items' => [

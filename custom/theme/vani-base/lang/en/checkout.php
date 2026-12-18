@@ -33,5 +33,6 @@ return [
     'show_summary' => 'Show order summary',
     'hide_summary' => 'Hide order summary',
     'return_to_cart' => 'Return to cart',
+    'store_policies' => 'Store policies',
     'quantity_badge' => 'Quantity :quantity',
 ];

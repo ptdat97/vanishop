@@ -1,9 +1,16 @@
-{{-- Đầu trang tối giản của trang thanh toán: tên cửa hàng + giỏ, không menu/tìm kiếm — khách tập trung đặt hàng. --}}
-<header class="vani-checkout-header border-b border-border bg-background">
-    <div class="container flex items-center justify-between gap-4 py-4">
-        <a href="{{ vani_route('storefront.home') }}" class="min-w-0 wrap-anywhere font-serif text-xl font-normal tracking-[0.04em] text-primary sm:text-2xl">{{ config('app.name') }}</a>
-        <a href="{{ vani_route('storefront.cart') }}" class="vani-header-action text-primary" aria-label="{{ __('theme::checkout.return_to_cart') }}" title="{{ __('theme::checkout.return_to_cart') }}">
-            <i data-lucide="shopping-bag" class="size-5 stroke-[1.5]" aria-hidden="true"></i>
-        </a>
+{{--
+    Đầu trang tối giản của trang thanh toán (kiểu Shopify): tên cửa hàng + link về giỏ, không menu/tìm kiếm. Từ lg chia hai cột
+    như form ở pages/checkout: tên thẳng mép trái cột thông tin, giỏ thẳng mép phải cột tóm tắt đơn.
+--}}
+<header class="border-b border-border bg-surface" data-checkout-header>
+    <div class="flex items-center justify-between lg:grid lg:grid-cols-2 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <div class="min-w-0 px-5 py-4 sm:px-8 lg:ml-auto lg:w-full lg:max-w-[36rem] lg:px-12 xl:pr-16">
+            <a href="{{ vani_route('storefront.home') }}" class="inline-flex min-h-11 items-center wrap-anywhere font-serif text-xl font-normal tracking-[0.04em] text-primary sm:text-2xl">{{ config('app.name') }}</a>
+        </div>
+        <div class="flex shrink-0 justify-end px-3 sm:px-6 lg:w-full lg:max-w-[34rem] lg:px-10">
+            <a href="{{ vani_route('storefront.cart') }}" class="vani-header-action text-primary" aria-label="{{ __('theme::checkout.return_to_cart') }}" title="{{ __('theme::checkout.return_to_cart') }}">
+                <i data-lucide="shopping-bag" class="size-5 stroke-[1.5]" aria-hidden="true"></i>
+            </a>
+        </div>
     </div>
 </header>

@@ -4,6 +4,7 @@ use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Persistence\Models\Customer;
 use Modules\Customer\Persistence\Models\CustomerAddress;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
+use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Ordering\Persistence\Models\Order;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
@@ -93,4 +94,34 @@ it('lỗi chung (tổng đã đổi) hiện trong tóm tắt lỗi ngay trong HT
         ->assertSeeInOrder(['id="checkout-errors" role="alert"', 'Tổng tiền đơn hàng đã thay đổi'], false)
         ->assertDontSee('hidden data-checkout-errors', false);
     expect(Order::query()->count())->toBe(0);
+});
+
+it('đầu/chân trang tối giản: tên cửa hàng, giỏ, link chính sách theo menu "checkout", liên hệ; không menu, chân trang cửa hàng', function () {
+    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'storefront.manage'])->create(), 'staff');
+    $this->put('/admin/storefront/theme-settings', ['settings' => ['footer' => ['contact_phone' => '0901 234 567', 'copyright' => ['vi' => '© Cửa hàng Lan']]]])->assertSessionHasNoErrors();
+    $this->put('/admin/storefront/menus/checkout', ['items' => [
+        ['link' => ['type' => 'url', 'value' => '/chinh-sach-doi-tra'], 'label' => ['vi' => 'Chính sách đổi trả'], 'badge' => null, 'enabled' => true, 'children' => []],
+    ]])->assertSessionHasNoErrors();
+    $this->post('/gio-hang', ['variant_id' => $this->s->id, 'quantity' => 1]);
+
+    // Chưa xuất bản: không có link chính sách, phần còn lại vẫn đủ.
+    $this->get('/thanh-toan')->assertOk()
+        ->assertSee('data-checkout-footer', false)
+        ->assertSee('href="tel:0901234567"', false)
+        ->assertSee('© Cửa hàng Lan')
+        ->assertDontSee('Chính sách đổi trả');
+
+    $this->post('/admin/storefront/menus/checkout/publish')->assertSessionHasNoErrors();
+    $this->get('/thanh-toan')->assertOk()
+        ->assertSee('data-checkout-header', false)
+        ->assertSee('Chính sách đổi trả')
+        ->assertSee('/chinh-sach-doi-tra"', false)
+        ->assertDontSee('vani-site-header', false)
+        ->assertDontSee('vani-site-footer', false)
+        ->assertDontSee('data-vani-bottom-nav', false);
+
+    $this->get('/gio-hang')->assertOk()
+        ->assertSee('vani-site-footer', false)
+        ->assertDontSee('data-checkout-footer', false)
+        ->assertDontSee('Chính sách đổi trả');
 });

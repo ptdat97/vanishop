@@ -140,12 +140,15 @@ final class StorefrontSeeder extends Seeder
             $item(['type' => 'route', 'value' => 'storefront.brands'], 'Thương hiệu'),
         ]));
 
+        $policies = array_values(array_filter([$page('returns', 'Đổi trả'), $page('privacy', 'Bảo mật')]));
+
         return [
             'header' => $header,
             'mobile' => $this->mobileMenu(),
             // Cột chân trang một cấp: tiêu đề cột là tên vị trí trong theme.
             'footer_1' => $support,
             'footer_2' => $about,
+            ...($policies === [] ? [] : ['checkout' => $policies]),
         ];
     }
 

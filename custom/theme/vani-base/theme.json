@@ -36,6 +36,10 @@
         "footer_4": {
             "label": "Chân trang — cột 4",
             "depth": 1
+        },
+        "checkout": {
+            "label": "Chân trang thanh toán (chính sách)",
+            "depth": 1
         }
     },
     "settings": {

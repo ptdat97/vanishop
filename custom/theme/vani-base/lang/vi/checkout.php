@@ -33,5 +33,6 @@ return [
     'show_summary' => 'Hiện tóm tắt đơn hàng',
     'hide_summary' => 'Ẩn tóm tắt đơn hàng',
     'return_to_cart' => 'Quay lại giỏ hàng',
+    'store_policies' => 'Chính sách cửa hàng',
     'quantity_badge' => 'Số lượng :quantity',
 ];
