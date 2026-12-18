@@ -100,6 +100,9 @@ it('Admin: tạo lookbook (slug tự sinh từ tên, trùng thì báo lỗi), da
     $edit('Ghi đè', null)->assertSessionHasErrors('lock_version');
     expect($lookbook->fresh())->lock_version->toBe(1)
         ->and($lookbook->fresh()->text('name', 'vi'))->toBe('Hè 2026');
+    // L101: tìm theo tên có dấu sau khi sửa; tên khoá JSON không khớp nhầm.
+    $this->get("{$this->admin}?q=Hè 2026")->assertInertia(fn (Assert $page) => $page->has('lookbooks', 1));
+    $this->get("{$this->admin}?q=name")->assertInertia(fn (Assert $page) => $page->has('lookbooks', 0));
 
     $this->delete("{$this->admin}/{$lookbook->id}")->assertRedirect();
     expect(Lookbook::query()->count())->toBe(0)

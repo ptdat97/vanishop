@@ -12,6 +12,7 @@ use Modules\Shared\Support\StoreLocale;
 /**
  * @property int $id
  * @property string $slug
+ * @property string $search_name
  * @property array<string, array{name?: string|null, description?: string|null, meta_title?: string|null, meta_description?: string|null}> $translations
  * @property int|null $cover_mobile_media_id
  * @property int|null $cover_media_id
@@ -25,6 +26,15 @@ final class Lookbook extends Model
     protected $table = 'plg_lookbooks';
 
     protected $guarded = ['id'];
+
+    /** L101: tên mọi ngôn ngữ ghi vào `search_name` (văn bản thường) để Admin tìm theo tên. */
+    protected static function booted(): void
+    {
+        self::saving(function (self $model): void {
+            $names = array_map(fn (array $fields): string => trim((string) ($fields['name'] ?? '')), $model->translations ?? []);
+            $model->search_name = mb_substr(implode(' ', array_unique(array_filter($names))), 0, 1000);
+        });
+    }
 
     protected function casts(): array
     {

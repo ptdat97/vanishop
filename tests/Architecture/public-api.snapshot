@@ -1771,6 +1771,7 @@ interface Modules\Promotion\Contracts\Vouchers
   ofPromotion(int $promotionId): array
   issuedCustomerIds(int $promotionId, array $customerIds): array
   forCustomer(int $customerId): array
+  promotionIdsByCode(string $code, int $limit = 100): array
   setActive(int $voucherId, bool $active): void
   remove(int $voucherId): void
 class Modules\Returns\Contracts\Data\ReturnContext

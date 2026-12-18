@@ -45,15 +45,18 @@ final class CouponController
         private readonly CustomerSegments $segments,
     ) {}
 
-    public function index(Request $request, ManagedPromotions $promotions): Response
+    public function index(Request $request, ManagedPromotions $promotions, Vouchers $vouchers): Response
     {
         Gate::authorize('coupon_code.view');
         $now = now()->getTimestamp();
         $usage = $promotions->usage(CouponCodeServiceProvider::ID);
         $search = trim((string) $request->query('q', ''));
         $like = '%'.addcslashes($search, '%_\\').'%';
+        // Mã riêng/mã sinh hàng loạt đã phát nằm ở bảng voucher của Core (L101).
+        $issued = $search === '' ? [] : $vouchers->promotionIdsByCode($search);
         $page = Coupon::query()
-            ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner->where('code', 'like', $like)->orWhere('prefix', 'like', $like)->orWhere('name', 'like', $like)))
+            ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner->where('code', 'like', $like)->orWhere('prefix', 'like', $like)->orWhere('name', 'like', $like)
+                ->when($issued !== [], fn ($match) => $match->orWhereIn('promotion_id', $issued))))
             ->orderByDesc('id')->paginate(ListPage::perPage($request))->withQueryString();
 
         return Inertia::render('CouponCode::Index', [

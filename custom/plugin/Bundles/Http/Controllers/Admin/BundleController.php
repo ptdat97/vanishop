@@ -49,7 +49,7 @@ final class BundleController
         $search = trim((string) $request->query('q', ''));
         $like = '%'.addcslashes($search, '%_\\').'%';
         $page = Bundle::query()->withCount('items')
-            ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner->where('slug', 'like', $like)->orWhere('translations', 'like', $like)))
+            ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner->where('slug', 'like', $like)->orWhere('search_name', 'like', $like)))
             ->orderBy('position')->orderByDesc('id')->paginate(ListPage::perPage($request))->withQueryString();
 
         return Inertia::render('Bundles::Index', [

@@ -360,3 +360,13 @@ it('danh sách mã: phân trang server 30 dòng, tìm theo mã hoặc tên, gi�
     $this->get("{$this->base}?q=tri ân")->assertInertia(fn (Assert $page) => $page->has('coupons', 1)->where('coupons.0.name', 'Tri ân khách VIP'));
     $this->get("{$this->base}?q=vip")->assertInertia(fn (Assert $page) => $page->where('pagination.total', 1));
 });
+
+it('tìm theo mã riêng đã phát (bảng voucher của Core): khớp đầu mã, không phân biệt hoa thường (L101)', function () {
+    manageCoupons($this);
+    $this->post($this->base, couponPayload())->assertSessionHasNoErrors();
+    $coupon = Coupon::query()->sole();
+    app(Vouchers::class)->create((int) $coupon->promotion_id, 'TRIAN-7KQ2X');
+
+    $this->get("{$this->base}?q=trian-7k")->assertInertia(fn (Assert $page) => $page->has('coupons', 1)->where('coupons.0.id', $coupon->id));
+    $this->get("{$this->base}?q=7KQ2X")->assertInertia(fn (Assert $page) => $page->has('coupons', 0));
+});

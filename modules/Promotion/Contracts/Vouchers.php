@@ -45,6 +45,14 @@ interface Vouchers
      */
     public function forCustomer(int $customerId): array;
 
+    /**
+     * Khuyến mãi có mã bắt đầu bằng `$code` (chuẩn hoá như khi tạo; dùng chỉ mục mã) — danh sách của plugin tìm được cả mã
+     * riêng/mã sinh hàng loạt đã phát (L101). Mã rỗng → [].
+     *
+     * @return list<int>
+     */
+    public function promotionIdsByCode(string $code, int $limit = 100): array;
+
     public function setActive(int $voucherId, bool $active): void;
 
     /** Xoá khi chưa dùng; đã dùng thì chuyển sang tắt (giữ lịch sử đơn). */

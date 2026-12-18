@@ -39,7 +39,7 @@ final class LookbookController
         $perPage = ListPage::perPage($request);
         $search = trim((string) $request->query('q', ''));
         $paginator = Lookbook::query()->withCount('images')
-            ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $inner) => $inner->where('slug', 'like', '%'.addcslashes($search, '%_\\').'%')->orWhere('translations', 'like', '%'.addcslashes($search, '%_\\').'%')))
+            ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $inner) => $inner->where('slug', 'like', '%'.addcslashes($search, '%_\\').'%')->orWhere('search_name', 'like', '%'.addcslashes($search, '%_\\').'%')))
             ->orderBy('position')->orderByDesc('id')->paginate($perPage)->withQueryString();
         $covers = $this->media->find(array_values(array_filter($paginator->getCollection()->pluck('cover_media_id')->all())));
 

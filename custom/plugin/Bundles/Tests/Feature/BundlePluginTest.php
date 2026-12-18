@@ -355,4 +355,7 @@ it('danh sách combo: phân trang server, tìm theo tên hoặc đường dẫn'
     $this->get($url)->assertInertia(fn (Assert $page) => $page->has('bundles', 30)->where('pagination.total', fn (int $total): bool => $total >= 32));
     $this->get("{$url}?q=set-dam")->assertInertia(fn (Assert $page) => $page->has('bundles', 1)->where('bundles.0.slug', 'set-dam-he'));
     $this->get("{$url}?q=combo-&per_page=50")->assertInertia(fn (Assert $page) => $page->has('bundles', 31)->where('pagination.per_page', 50));
+    // L101: tên có dấu tìm được (JSON lưu \uXXXX); tên khoá JSON không khớp nhầm mọi combo.
+    $this->get("{$url}?q=".rawurlencode('đầm mùa'))->assertOk()->assertInertia(fn (Assert $page) => $page->has('bundles', 1)->where('bundles.0.slug', 'set-dam-he'));
+    $this->get("{$url}?q=name")->assertInertia(fn (Assert $page) => $page->has('bundles', 0));
 });

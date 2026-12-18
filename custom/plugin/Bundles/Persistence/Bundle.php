@@ -12,6 +12,7 @@ use Modules\Shared\Support\StoreLocale;
 /**
  * @property int $id
  * @property string $slug
+ * @property string $search_name
  * @property array<string, array{name?: string, description?: string}> $translations
  * @property int|null $image_media_id
  * @property int $discount_basis_points
@@ -25,6 +26,15 @@ final class Bundle extends Model
     protected $table = 'plg_bundles';
 
     protected $fillable = ['slug', 'translations', 'image_media_id', 'discount_basis_points', 'active', 'starts_at', 'ends_at', 'position'];
+
+    /** L101: tên mọi ngôn ngữ ghi vào `search_name` (văn bản thường) để Admin tìm theo tên. */
+    protected static function booted(): void
+    {
+        self::saving(function (self $model): void {
+            $names = array_map(fn (array $fields): string => trim((string) ($fields['name'] ?? '')), $model->translations ?? []);
+            $model->search_name = mb_substr(implode(' ', array_unique(array_filter($names))), 0, 1000);
+        });
+    }
 
     protected function casts(): array
     {
