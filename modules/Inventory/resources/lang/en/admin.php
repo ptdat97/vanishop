@@ -103,6 +103,8 @@ return [
         'total_goods_receipts' => ':total goods receipts',
     ],
     'reconciliations_index' => [
+        'all_sources' => 'All sources',
+        'only_open' => 'Only runs with open differences',
         'checked' => 'Checked',
         'differences' => 'Differences',
         'no_reconciliation_sessions_yet' => 'No reconciliation sessions yet.',

@@ -12,6 +12,8 @@ if (! defined('PLUGIN_PUBLIC_SUPPORT')) {
         'Modules\\Extension\\Facades\\Hook',
         // Phân trang chung của danh sách Admin (số dòng/trang, props cho Pagination.vue).
         'Modules\\Shared\\Http\\ListPage',
+        // Sắp xếp theo cột của danh sách Admin (DataTable `sortable`, L100).
+        'Modules\\Shared\\Http\\ListSort',
         'Modules\\Shared\\Support\\LocalizedUrls',
         'Modules\\Shared\\Support\\MoneyFormatter',
         // EP v3 X1: plugin đọc file tải lên qua adminTool (nhập sao kê, nhập tồn…).

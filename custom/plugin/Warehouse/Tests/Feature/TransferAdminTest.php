@@ -82,3 +82,21 @@ it('danh sách phiếu chuyển: phân trang server (không còn cắt 100 phi�
     $this->get("{$this->url}?q=PN-2026")->assertInertia(fn (Assert $page) => $page->has('transfers', 1)->where('transfers.0.reference', 'PN-2026-007'));
     $this->get("{$this->url}?q=0000000000000042")->assertInertia(fn (Assert $page) => $page->where('pagination.total', 1));
 });
+
+it('danh sách phiếu chuyển: lọc theo trạng thái, theo kho (đi hoặc đến) và sắp xếp theo mã phiếu (L100)', function () {
+    $now = now();
+    $da = I::location(['code' => 'WH-DN', 'priority' => 1]);
+    DB::table('plg_warehouse_transfers')->insert([
+        ['public_id' => '01TRANSFERA', 'from_location_id' => $this->hn->id, 'to_location_id' => $this->hcm->id, 'status' => 'pending', 'created_at' => $now, 'updated_at' => $now],
+        ['public_id' => '01TRANSFERB', 'from_location_id' => $this->hcm->id, 'to_location_id' => $da->id, 'status' => 'shipped', 'created_at' => $now, 'updated_at' => $now],
+        ['public_id' => '01TRANSFERC', 'from_location_id' => $da->id, 'to_location_id' => $this->hn->id, 'status' => 'shipped', 'created_at' => $now, 'updated_at' => $now],
+    ]);
+    ($this->manager)();
+
+    $this->get("{$this->url}?status=shipped")->assertInertia(fn (Assert $page) => $page->where('pagination.total', 2)->where('filters.status', 'shipped'));
+    $this->get("{$this->url}?location={$da->id}")->assertInertia(fn (Assert $page) => $page->where('pagination.total', 2));
+    $this->get("{$this->url}?status=shipped&location={$this->hn->id}")->assertInertia(fn (Assert $page) => $page->has('transfers', 1)->where('transfers.0.public_id', '01TRANSFERC'));
+    $this->get("{$this->url}?status=bogus&location=999999")->assertInertia(fn (Assert $page) => $page->where('pagination.total', 3)->where('filters.status', '')->where('filters.location', null));
+    $this->get("{$this->url}?sort=public_id&direction=asc")->assertInertia(fn (Assert $page) => $page->where('transfers.0.public_id', '01TRANSFERA')->where('sort.key', 'public_id'));
+    $this->get("{$this->url}?sort=public_id&direction=desc")->assertInertia(fn (Assert $page) => $page->where('transfers.0.public_id', '01TRANSFERC'));
+});

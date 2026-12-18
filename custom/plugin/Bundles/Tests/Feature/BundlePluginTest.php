@@ -359,3 +359,16 @@ it('danh sách combo: phân trang server, tìm theo tên hoặc đường dẫn'
     $this->get("{$url}?q=".rawurlencode('đầm mùa'))->assertOk()->assertInertia(fn (Assert $page) => $page->has('bundles', 1)->where('bundles.0.slug', 'set-dam-he'));
     $this->get("{$url}?q=name")->assertInertia(fn (Assert $page) => $page->has('bundles', 0));
 });
+
+it('danh sách combo: lọc đang chạy / ngoài thời gian / tắt, sắp xếp theo mức giảm (L100)', function () {
+    Bundle::query()->create(['slug' => 'chay', 'translations' => ['vi' => ['name' => 'Chạy']], 'discount_basis_points' => 1500, 'active' => true, 'position' => 1]);
+    Bundle::query()->create(['slug' => 'sap', 'translations' => ['vi' => ['name' => 'Sắp']], 'discount_basis_points' => 500, 'active' => true, 'starts_at' => now()->addDay(), 'position' => 2]);
+    Bundle::query()->create(['slug' => 'tat', 'translations' => ['vi' => ['name' => 'Tắt']], 'discount_basis_points' => 1000, 'active' => false, 'position' => 3]);
+    manageBundles($this);
+    $url = route('admin.plugins.vani-bundles.index');
+
+    foreach (['running' => 'chay', 'outside_period' => 'sap', 'off' => 'tat'] as $state => $slug) {
+        $this->get("{$url}?state={$state}")->assertInertia(fn (Assert $page) => $page->where('bundles', fn ($rows) => collect($rows)->pluck('slug')->contains($slug) && ! collect($rows)->pluck('slug')->intersect(array_diff(['chay', 'sap', 'tat'], [$slug]))->count()));
+    }
+    $this->get("{$url}?sort=discount_percent&direction=asc&q=a")->assertInertia(fn (Assert $page) => $page->where('bundles.0.slug', 'sap')->where('sort.key', 'discount_percent'));
+});

@@ -11,6 +11,7 @@ use Inertia\Response;
 use Modules\Inventory\Application\ReconciliationQueries;
 use Modules\Inventory\Persistence\Models\InventoryReconciliation;
 use Modules\Shared\Http\ListPage;
+use Modules\Shared\Http\ListSort;
 
 /**
  * Màn hình "Đối soát tồn kho" — chỉ đọc, dữ liệu do `vani:inventory:verify`
@@ -21,10 +22,18 @@ final class ReconciliationController
     public function index(Request $request, ReconciliationQueries $queries): Response
     {
         Gate::authorize('inventory.view');
-        $page = $queries->page(ListPage::perPage($request));
+        $sources = $queries->sources();
+        $source = $request->query('source');
+        $source = is_string($source) && array_key_exists($source, $sources) ? $source : null;
+        $onlyOpen = $request->boolean('open');
+        $sort = ListSort::fromRequest($request, ['started_at' => 'started_at', 'checked' => 'checked', 'discrepancies' => 'discrepancies']);
+        $page = $queries->page(ListPage::perPage($request), $source, $onlyOpen, $sort);
 
         return Inertia::render('Inventory::Reconciliations/Index', [
             'baseUrl' => route('admin.inventory.reconciliations.index'),
+            'filters' => ['source' => $source ?? '', 'open' => $onlyOpen],
+            'sources' => $sources,
+            'sort' => $sort?->toArray(),
             'runs' => $page->items(),
             'pagination' => ListPage::props($page),
         ]);

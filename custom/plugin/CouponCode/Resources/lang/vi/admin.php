@@ -4,6 +4,7 @@
 
 return [
     'index' => [
+        'all_states' => 'Mọi trạng thái',
         'title' => 'Mã giảm giá',
         'subtitle' => 'Mã nhập ở giỏ/checkout. Mỗi mã tự tạo một khuyến mãi ở Khuyến mãi (chỉ xem ở đó).',
         'search' => 'Tìm theo mã hoặc tên…',

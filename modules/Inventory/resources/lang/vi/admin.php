@@ -103,6 +103,8 @@ return [
         'total_goods_receipts' => ':total phiếu nhập',
     ],
     'reconciliations_index' => [
+        'all_sources' => 'Mọi nguồn',
+        'only_open' => 'Chỉ phiên còn chênh lệch',
         'checked' => 'Đã kiểm',
         'differences' => 'Chênh lệch',
         'no_reconciliation_sessions_yet' => 'Chưa có phiên đối soát nào.',

@@ -6,12 +6,14 @@ import Pagination from '@admin/Components/Pagination.vue';
 import Select from '@admin/Components/Select.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { confirmAction } from '@admin/confirm';
-import { useListQuery } from '@admin/list';
+import { useListQuery, type ListSortState } from '@admin/list';
+import { filterChips } from '@admin/listFilters';
+import ListFilterBar from '@admin/Components/ListFilterBar.vue';
 import { recordOptions } from '@admin/options';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import type { ListPageProps } from '@admin/types';
 import { Head, router, useForm, usePage } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import type { WarehouseLabels } from '../../labels';
 
 type TransferLine = { variant_id: number; quantity: number; received_quantity: number | null };
@@ -33,21 +35,36 @@ const props = defineProps<{
     baseUrl: string;
     labels: WarehouseLabels;
     locations: Array<{ id: number; code: string; name: string; external: boolean }>;
-    filters: { q: string };
+    filters: { q: string; status: string; location: number | null };
+    sort: ListSortState | null;
     transfers: Transfer[];
     pagination: ListPageProps;
     canManage: boolean;
 }>();
 
-const q = ref(props.filters.q);
+const filters = reactive({ ...props.filters });
 const list = useListQuery(() => props.baseUrl);
-const search = (page = 1, perPage = props.pagination.per_page): void => list.visit({ q: q.value.trim(), page, per_page: perPage });
+const search = (page = 1, perPage = props.pagination.per_page, sort = props.sort): void =>
+    list.visit({ q: filters.q.trim(), status: filters.status, location: filters.location, ...list.sortQuery(sort), page, per_page: perPage });
+const statusOptions = computed(() => Object.entries(props.labels.transfer_status).map(([value, label]) => ({ value, label })));
+const filterLocationOptions = computed(() => recordOptions(props.locations, (location) => `${location.code} — ${location.name}`));
+const chips = computed(() =>
+    filterChips([
+        { key: 'q', label: t('shared::admin.list_filter_bar.search'), value: props.filters.q },
+        { key: 'status', label: t('vani-warehouse::admin.transfers_index.status'), value: props.filters.status, options: props.labels.transfer_status },
+        { key: 'location', label: t('vani-warehouse::admin.transfers_index.location'), value: props.filters.location, options: filterLocationOptions.value },
+    ]),
+);
+function removeFilter(key: string): void {
+    Object.assign(filters, { [key]: key === 'location' ? null : '' });
+    search();
+}
 
 const errors = computed(() => usePage().props.errors as Record<string, string>);
 const internal = computed(() => props.locations.filter((location) => !location.external));
 const locationOptions = computed(() => recordOptions(internal.value, (location) => `${location.code} — ${location.name}`));
 const columns = [
-    { key: 'public_id', label: t('vani-warehouse::admin.transfers_index.code') },
+    { key: 'public_id', label: t('vani-warehouse::admin.transfers_index.code'), sortable: true },
     { key: 'route', label: t('vani-warehouse::admin.transfers_index.route'), class: 'font-mono' },
     { key: 'status', label: t('vani-warehouse::admin.transfers_index.status') },
     { key: 'items', label: t('vani-warehouse::admin.transfers_index.lines'), class: 'text-xs' },
@@ -126,10 +143,12 @@ async function cancel(id: number): Promise<void> {
         </div>
     </form>
 
-    <form class="mb-4 max-w-sm" role="search" @submit.prevent="search()">
-        <input v-model="q" type="search" :class="inputClass" :placeholder="t('vani-warehouse::admin.transfers_index.search')" :aria-label="t('vani-warehouse::admin.transfers_index.search')" />
-    </form>
-    <DataTable :columns="columns" :rows="transfers" :list="list" :row-class="() => 'align-top'" :row-label="(transfer) => transfer.public_id" :empty-text="t('vani-warehouse::admin.transfers_index.no_stock_transfers_yet')">
+    <ListFilterBar :list="list" :chips="chips" role="search" @submit="search()" @remove="removeFilter">
+        <input v-model="filters.q" type="search" :class="[inputClass, 'w-full sm:w-64']" :placeholder="t('vani-warehouse::admin.transfers_index.search')" :aria-label="t('vani-warehouse::admin.transfers_index.search')" />
+        <div class="w-full sm:w-44"><Select v-model="filters.status" :options="statusOptions" :empty-label="t('vani-warehouse::admin.transfers_index.all_statuses')" :aria-label="t('vani-warehouse::admin.transfers_index.status')" @change="search()" /></div>
+        <div class="w-full sm:w-56"><Select v-model="filters.location" :options="filterLocationOptions" :empty-label="t('vani-warehouse::admin.transfers_index.all_locations')" :empty-value="null" :aria-label="t('vani-warehouse::admin.transfers_index.location')" @change="search()" /></div>
+    </ListFilterBar>
+    <DataTable :columns="columns" :rows="transfers" :list="list" :sort="sort" @sort="(next) => search(1, pagination.per_page, next)" :row-class="() => 'align-top'" :row-label="(transfer) => transfer.public_id" :empty-text="t('vani-warehouse::admin.transfers_index.no_stock_transfers_yet')">
         <template #cell-public_id="{ row }">
             <div class="font-mono text-xs">{{ row.public_id }}</div>
             <div class="text-xs text-slate-400">{{ row.at }}</div>

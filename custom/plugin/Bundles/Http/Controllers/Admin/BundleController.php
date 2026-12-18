@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\Bundles\Http\Controllers\Admin;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,6 +20,7 @@ use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Promotion\Contracts\ManagedPromotions;
 use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Http\ListPage;
+use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\StoreClock;
 use Modules\Shared\Support\StoreLocale;
@@ -33,6 +35,9 @@ use Plugin\Bundles\Persistence\BundleItem;
  */
 final class BundleController
 {
+    /** Bộ lọc trạng thái (L100): đang chạy, bật nhưng ngoài thời gian, tắt — như cột Trạng thái. */
+    private const array STATES = ['running', 'outside_period', 'off'];
+
     public function __construct(
         private readonly Bundles $bundles,
         private readonly CatalogLookup $catalog,
@@ -48,12 +53,16 @@ final class BundleController
         $locale = StoreLocale::default();
         $search = trim((string) $request->query('q', ''));
         $like = '%'.addcslashes($search, '%_\\').'%';
-        $page = Bundle::query()->withCount('items')
+        $state = in_array($request->query('state'), self::STATES, true) ? (string) $request->query('state') : '';
+        $sort = ListSort::fromRequest($request, ['name' => 'search_name', 'discount_percent' => 'discount_basis_points']);
+        $query = Bundle::query()->withCount('items')
             ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner->where('slug', 'like', $like)->orWhere('search_name', 'like', $like)))
-            ->orderBy('position')->orderByDesc('id')->paginate(ListPage::perPage($request))->withQueryString();
+            ->when($state !== '', fn ($query) => $this->whereState($query, $state, now()));
+        $page = ($sort === null ? $query->orderBy('position')->orderByDesc('id') : $sort->apply($query))->paginate(ListPage::perPage($request))->withQueryString();
 
         return Inertia::render('Bundles::Index', [
-            'filters' => ['q' => $search],
+            'filters' => ['q' => $search, 'state' => $state],
+            'sort' => $sort?->toArray(),
             'pagination' => ListPage::props($page),
             'bundles' => $page->getCollection()->map(fn (Bundle $bundle): array => [
                 'id' => $bundle->id,
@@ -73,6 +82,23 @@ final class BundleController
             ],
             'can' => ['manage' => Gate::allows('bundles.manage')],
         ]);
+    }
+
+    /**
+     * Cùng điều kiện với `Bundle::isRunningAt()`.
+     *
+     * @param  Builder<Bundle>  $query
+     */
+    private function whereState(Builder $query, string $state, Carbon $now): void
+    {
+        $running = fn (Builder $inner) => $inner->where('active', true)
+            ->where(fn (Builder $starts) => $starts->whereNull('starts_at')->orWhere('starts_at', '<=', $now))
+            ->where(fn (Builder $ends) => $ends->whereNull('ends_at')->orWhere('ends_at', '>', $now));
+        match ($state) {
+            'off' => $query->where('active', false),
+            'outside_period' => $query->where('active', true)->whereNot($running),
+            default => $query->where($running),
+        };
     }
 
     public function create(): Response

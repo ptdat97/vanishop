@@ -101,3 +101,20 @@ it('danh sách phiên đối soát: phân trang server, không còn cắt 100 ph
     $this->get('/admin/inventory/reconciliations')->assertInertia(fn (Assert $page) => $page->has('runs', 30)->where('pagination.total', fn (int $total): bool => $total >= 101));
     $this->get('/admin/inventory/reconciliations?per_page=100&page=2')->assertInertia(fn (Assert $page) => $page->where('pagination.current', 2)->where('pagination.per_page', 100)->has('runs'));
 });
+
+it('danh sách đối soát: lọc theo nguồn, chỉ phiên còn chênh lệch, sắp xếp theo cột; nguồn lạ bị bỏ qua (L100)', function () {
+    $this->actingAs(T::staff(['admin.access', 'inventory.view']), 'staff');
+    $insert = fn (string $source, int $discrepancies, int $repaired, string $started) => DB::table('inventory_reconciliations')->insertGetId([
+        'source' => $source, 'checked' => 10, 'discrepancies' => $discrepancies, 'repaired' => $repaired, 'started_at' => $started,
+    ]);
+    $clean = $insert(InventoryReconciliation::SOURCE_INTERNAL_VERIFY, 0, 0, '2026-12-01 01:00:00');
+    $open = $insert(InventoryReconciliation::SOURCE_INTERNAL_VERIFY, 3, 1, '2026-12-02 01:00:00');
+    $external = $insert('kiotviet', 5, 5, '2026-12-03 01:00:00');
+
+    $ids = fn (string $query) => $this->get("/admin/inventory/reconciliations{$query}")->assertOk()->viewData('page')['props']['runs'];
+    expect(array_column($ids('?source=internal_verify'), 'id'))->toBe([$open, $clean])
+        ->and(array_column($ids('?open=1'), 'id'))->toBe([$open])
+        ->and(array_column($ids('?sort=discrepancies&direction=asc'), 'id'))->toBe([$clean, $open, $external])
+        ->and(array_column($ids('?source=khong-co'), 'id'))->toBe([$external, $open, $clean]);
+    $this->get('/admin/inventory/reconciliations')->assertInertia(fn (Assert $page) => $page->where('sources.kiotviet', fn ($label) => str_contains((string) $label, 'kiotviet')));
+});

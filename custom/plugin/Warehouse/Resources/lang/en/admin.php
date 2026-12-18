@@ -36,6 +36,9 @@ return [
         'yes' => 'Yes',
     ],
     'transfers_index' => [
+        'all_statuses' => 'All statuses',
+        'all_locations' => 'All locations',
+        'location' => 'Location (from or to)',
         'search' => 'Search by transfer code or reference…',
         'sku_placeholder' => 'SKU, e.g. LM-DR01-M',
         'cancel' => 'Cancel',

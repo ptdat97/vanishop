@@ -9,6 +9,7 @@ use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Inventory\Persistence\Models\InventoryReconciliation;
 use Modules\Inventory\Persistence\Models\InventoryReconciliationLine;
 use Modules\Inventory\Persistence\Models\Location;
+use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\StoreClock;
 
 /**
@@ -21,10 +22,32 @@ final class ReconciliationQueries
     /**
      * @return LengthAwarePaginator<int, array<string, mixed>>
      */
-    public function page(int $perPage): LengthAwarePaginator
+    public function page(int $perPage, ?string $source = null, bool $onlyOpen = false, ?ListSort $sort = null): LengthAwarePaginator
     {
-        return InventoryReconciliation::query()->orderByDesc('id')->paginate($perPage)->withQueryString()
+        $query = InventoryReconciliation::query()
+            ->when($source !== null, fn ($query) => $query->where('source', $source))
+            ->when($onlyOpen, fn ($query) => $query->whereColumn('repaired', '<', 'discrepancies'));
+
+        return ($sort === null ? $query->orderByDesc('id') : $sort->apply($query))->paginate($perPage)->withQueryString()
             ->through(fn (InventoryReconciliation $run): array => $this->run($run));
+    }
+
+    /**
+     * Nguồn đã có phiên đối soát (bộ lọc Nguồn): mã → nhãn.
+     *
+     * @return array<string, string>
+     */
+    public function sources(): array
+    {
+        return InventoryReconciliation::query()->distinct()->orderBy('source')->pluck('source')
+            ->mapWithKeys(fn (string $source): array => [$source => $this->sourceLabel($source)])->all();
+    }
+
+    private function sourceLabel(string $source): string
+    {
+        return $source === InventoryReconciliation::SOURCE_INTERNAL_VERIFY
+            ? __('inventory::texts.reconciliation_queries.internal_reconciliation_vaniinventoryverify')
+            : __('inventory::texts.reconciliation_queries.external_source_source', ['source' => $source]);
     }
 
     /**
@@ -35,9 +58,7 @@ final class ReconciliationQueries
         return [
             'id' => $run->id,
             'source' => $run->source,
-            'source_label' => $run->source === InventoryReconciliation::SOURCE_INTERNAL_VERIFY
-                ? __('inventory::texts.reconciliation_queries.internal_reconciliation_vaniinventoryverify')
-                : __('inventory::texts.reconciliation_queries.external_source_source', ['source' => $run->source]),
+            'source_label' => $this->sourceLabel($run->source),
             'checked' => $run->checked,
             'discrepancies' => $run->discrepancies,
             'repaired' => $run->repaired,

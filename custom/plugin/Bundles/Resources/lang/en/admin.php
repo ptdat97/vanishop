@@ -2,6 +2,7 @@
 
 return [
     'index' => [
+        'all_states' => 'All statuses',
         'search' => 'Search by name or slug…',
         'title' => 'Product bundles',
         'subtitle' => 'Sell products as a set with a discount for the full set. Each bundle creates a promotion under Promotions.',

@@ -370,3 +370,24 @@ it('tìm theo mã riêng đã phát (bảng voucher của Core): khớp đầu m
     $this->get("{$this->base}?q=trian-7k")->assertInertia(fn (Assert $page) => $page->has('coupons', 1)->where('coupons.0.id', $coupon->id));
     $this->get("{$this->base}?q=7KQ2X")->assertInertia(fn (Assert $page) => $page->has('coupons', 0));
 });
+
+it('danh sách mã: lọc theo trạng thái (đang chạy, sắp chạy, đã kết thúc, tắt) và sắp xếp theo tên (L100)', function () {
+    $now = now();
+    $row = fn (string $code, bool $active, ?string $starts, ?string $ends): array => [
+        'kind' => 'shared', 'code' => $code, 'name' => "Mã {$code}", 'translations' => '{}', 'discount_type' => 'amount', 'discount_value' => 10_000,
+        'scope_values' => '[]', 'scope_slugs' => '[]', 'customer_groups' => '[]', 'active' => $active, 'starts_at' => $starts, 'ends_at' => $ends, 'created_at' => $now, 'updated_at' => $now,
+    ];
+    DB::table('plg_coupons')->insert([
+        $row('CHAY', true, null, null),
+        $row('SAP', true, $now->copy()->addDay()->toDateTimeString(), null),
+        $row('HET', true, null, $now->copy()->subDay()->toDateTimeString()),
+        $row('TAT', false, null, null),
+    ]);
+    manageCoupons($this);
+
+    foreach (['running' => 'CHAY', 'scheduled' => 'SAP', 'ended' => 'HET', 'off' => 'TAT'] as $state => $code) {
+        $this->get("{$this->base}?state={$state}")->assertInertia(fn (Assert $page) => $page->has('coupons', 1)->where('coupons.0.code', $code)->where('coupons.0.state', $state)->where('filters.state', $state));
+    }
+    $this->get("{$this->base}?state=khac")->assertInertia(fn (Assert $page) => $page->has('coupons', 4)->where('filters.state', ''));
+    $this->get("{$this->base}?sort=name&direction=asc")->assertInertia(fn (Assert $page) => $page->where('coupons.0.code', 'CHAY')->where('coupons.3.code', 'TAT')->where('sort.key', 'name'));
+});

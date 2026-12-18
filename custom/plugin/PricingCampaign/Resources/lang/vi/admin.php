@@ -4,6 +4,7 @@
 
 return [
     'index' => [
+        'all_states' => 'Mọi trạng thái',
         'search' => 'Tìm theo tên chiến dịch…',
         'title' => 'Chiến dịch giá',
         'subtitle' => 'Flash sale, hot deal, giá thành viên, sale cuối tuần, khung giờ vàng. Mỗi chiến dịch tạo một bảng giá và một Campaign (chỉ xem ở đó).',

@@ -14,8 +14,10 @@ use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Inventory\Contracts\Data\LocationData;
 use Modules\Inventory\Contracts\LocationRegistry;
 use Modules\Shared\Http\ListPage;
+use Modules\Shared\Http\ListSort;
 use Plugin\Warehouse\Application\TransferQueries;
 use Plugin\Warehouse\Application\TransferService;
+use Plugin\Warehouse\Domain\TransferStatus;
 use Plugin\Warehouse\Http\Requests\TransferRequest;
 use Plugin\Warehouse\Persistence\Transfer;
 
@@ -28,7 +30,12 @@ final class TransferController
     {
         Gate::authorize('inventory.view');
         $search = trim((string) $request->query('q', ''));
-        $page = $queries->page($search, ListPage::perPage($request));
+        // L100: lọc theo trạng thái và kho (đi hoặc đến); sắp xếp theo mã (thứ tự tạo).
+        $status = TransferStatus::tryFrom((string) $request->query('status', ''))?->value;
+        $location = $request->integer('location') ?: null;
+        $location = $location !== null && $locations->find($location) !== null ? $location : null;
+        $sort = ListSort::fromRequest($request, ['public_id' => 'id']);
+        $page = $queries->page($search, ListPage::perPage($request), $status, $location, $sort);
 
         return Inertia::render('Warehouse::Transfers/Index', [
             'labels' => __('vani-warehouse::labels'),
@@ -39,7 +46,8 @@ final class TransferController
                 'name' => $location->name,
                 'external' => ! $location->managesOnHand(),
             ], $locations->all()),
-            'filters' => ['q' => $search],
+            'filters' => ['q' => $search, 'status' => $status ?? '', 'location' => $location],
+            'sort' => $sort?->toArray(),
             'transfers' => $page->items(),
             'pagination' => ListPage::props($page),
             'canManage' => Gate::allows('warehouse.transfer'),

@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { t } from '@admin/i18n';
-import { useListQuery } from '@admin/list';
+import { useListQuery, type ListSortState } from '@admin/list';
+import { filterChips } from '@admin/listFilters';
+import ListFilterBar from '@admin/Components/ListFilterBar.vue';
+import Select from '@admin/Components/Select.vue';
 import DataTable from '@admin/Components/DataTable.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Pagination from '@admin/Components/Pagination.vue';
@@ -8,7 +11,7 @@ import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import type { ListPageProps } from '@admin/types';
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, reactive } from 'vue';
 
 interface Row {
     id: number;
@@ -25,22 +28,39 @@ interface Row {
 
 /** Admin → Sản phẩm → Combo (vani.bundles): mỗi combo là một khuyến mãi tự đồng bộ ở Khuyến mãi. */
 const props = defineProps<{
-    filters: { q: string };
+    filters: { q: string; state: string };
+    sort: ListSortState | null;
     pagination: ListPageProps;
     bundles: Row[];
     bundleUrls: { create: string; storefront: string };
     can: { manage: boolean };
 }>();
 
-const q = ref(props.filters.q);
+const filters = reactive({ ...props.filters });
 const page = usePage();
 const list = useListQuery(() => page.url.split('?')[0]);
-const search = (target = 1, perPage = props.pagination.per_page): void => list.visit({ q: q.value.trim(), page: target, per_page: perPage });
+const search = (target = 1, perPage = props.pagination.per_page, sort = props.sort): void =>
+    list.visit({ q: filters.q.trim(), state: filters.state, ...list.sortQuery(sort), page: target, per_page: perPage });
+const stateOptions = computed(() => [
+    { value: 'running', label: t('vani-bundles::admin.index.running') },
+    { value: 'outside_period', label: t('vani-bundles::admin.index.outside_period') },
+    { value: 'off', label: t('vani-bundles::admin.index.off') },
+]);
+const chips = computed(() =>
+    filterChips([
+        { key: 'q', label: t('shared::admin.list_filter_bar.search'), value: props.filters.q },
+        { key: 'state', label: t('vani-bundles::admin.index.status'), value: props.filters.state, options: stateOptions.value },
+    ]),
+);
+function removeFilter(key: string): void {
+    filters[key as 'q' | 'state'] = '';
+    search();
+}
 
 const columns = computed(() => [
-    { key: 'name', label: t('vani-bundles::admin.index.bundle'), class: 'font-medium' },
+    { key: 'name', label: t('vani-bundles::admin.index.bundle'), class: 'font-medium', sortable: true },
     { key: 'items_count', label: t('vani-bundles::admin.index.products'), align: 'right' as const },
-    { key: 'discount_percent', label: t('vani-bundles::admin.index.discount'), align: 'right' as const },
+    { key: 'discount_percent', label: t('vani-bundles::admin.index.discount'), align: 'right' as const, sortable: true },
     { key: 'status', label: t('vani-bundles::admin.index.status') },
 ]);
 </script>
@@ -52,10 +72,11 @@ const columns = computed(() => [
             <a :href="bundleUrls.storefront" :class="secondaryButton">{{ t('vani-bundles::admin.index.view_page') }}</a>
             <Link v-if="can.manage" :href="bundleUrls.create" :class="primaryButton">{{ t('vani-bundles::admin.index.add') }}</Link>
         </PageHeader>
-        <form class="mb-4 max-w-sm" role="search" @submit.prevent="search()">
-            <input v-model="q" type="search" :class="inputClass" :placeholder="t('vani-bundles::admin.index.search')" :aria-label="t('vani-bundles::admin.index.search')" />
-        </form>
-        <DataTable :list="list" :columns="columns" :rows="bundles" :row-label="(row) => row.name" :row-url="(row) => row.edit_url" :empty-text="t('vani-bundles::admin.index.empty')">
+        <ListFilterBar :list="list" :chips="chips" role="search" @submit="search()" @remove="removeFilter">
+            <input v-model="filters.q" type="search" :class="[inputClass, 'w-full sm:w-72']" :placeholder="t('vani-bundles::admin.index.search')" :aria-label="t('vani-bundles::admin.index.search')" />
+            <div class="w-full sm:w-48"><Select v-model="filters.state" :options="stateOptions" :empty-label="t('vani-bundles::admin.index.all_states')" :aria-label="t('vani-bundles::admin.index.status')" @change="search()" /></div>
+        </ListFilterBar>
+        <DataTable :list="list" :sort="sort" @sort="(next) => search(1, pagination.per_page, next)" :columns="columns" :rows="bundles" :row-label="(row) => row.name" :row-url="(row) => row.edit_url" :empty-text="t('vani-bundles::admin.index.empty')">
             <template #cell-name="{ row }">
                 <span class="font-medium">{{ row.name }}</span>
                 <div class="text-xs text-slate-400">{{ row.period.join(' → ') }}</div>

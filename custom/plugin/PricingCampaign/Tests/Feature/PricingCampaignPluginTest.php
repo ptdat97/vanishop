@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -313,4 +314,23 @@ it('danh sách chiến dịch tra suất của cả trang trong một truy vấn
         ->where('campaigns.0.name', 'Flash sale B')->where('campaigns.0.quota', 20)->where('campaigns.0.sold', 0)
         ->where('campaigns.1.quota', 50));
     expect(array_filter(QueryLog::queries(), fn (string $sql): bool => str_contains($sql, 'from "price_quotas"')))->toHaveCount(1);
+});
+
+it('danh sách chiến dịch: lọc theo trạng thái và sắp xếp theo tên (L100)', function () {
+    $now = now();
+    $row = fn (string $name, string $status, Carbon $starts, Carbon $ends): array => [
+        'name' => $name, 'translations' => '{}', 'status' => $status, 'starts_at' => $starts, 'ends_at' => $ends, 'created_at' => $now, 'updated_at' => $now,
+    ];
+    DB::table('plg_pricing_campaigns')->insert([
+        $row('Chạy', 'active', $now->copy()->subHour(), $now->copy()->addDay()),
+        $row('Sắp', 'active', $now->copy()->addDay(), $now->copy()->addDays(2)),
+        $row('Hết', 'active', $now->copy()->subDays(2), $now->copy()->subDay()),
+        $row('Nháp', 'draft', $now->copy()->subHour(), $now->copy()->addDay()),
+        $row('Dừng', 'stopped', $now->copy()->subHour(), $now->copy()->addDay()),
+    ]);
+
+    foreach (['running' => 'Chạy', 'scheduled' => 'Sắp', 'ended' => 'Hết', 'draft' => 'Nháp', 'stopped' => 'Dừng'] as $state => $name) {
+        $this->get("{$this->base}?state={$state}")->assertInertia(fn (Assert $page) => $page->has('campaigns', 1)->where('campaigns.0.name', $name)->where('campaigns.0.state', $state));
+    }
+    $this->get("{$this->base}?sort=name&direction=asc")->assertInertia(fn (Assert $page) => $page->where('campaigns.0.name', 'Chạy')->where('campaigns.4.name', 'Sắp'));
 });

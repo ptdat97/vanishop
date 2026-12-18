@@ -6,6 +6,7 @@ namespace Plugin\Warehouse\Application;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Modules\Inventory\Contracts\LocationRegistry;
+use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\StoreClock;
 use Plugin\Warehouse\Persistence\Transfer;
 
@@ -21,7 +22,7 @@ final class TransferQueries
      *
      * @return LengthAwarePaginator<int, array<string, mixed>>
      */
-    public function page(string $search, int $perPage): LengthAwarePaginator
+    public function page(string $search, int $perPage, ?string $status = null, ?int $locationId = null, ?ListSort $sort = null): LengthAwarePaginator
     {
         $codes = [];
         foreach ($this->locations->all() as $location) {
@@ -30,9 +31,12 @@ final class TransferQueries
 
         $like = '%'.addcslashes($search, '%_\\').'%';
 
-        return Transfer::query()->with('lines')
+        $query = Transfer::query()->with('lines')
             ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner->where('public_id', 'like', $like)->orWhere('reference', 'like', $like)))
-            ->orderByDesc('id')->paginate($perPage)->withQueryString()
+            ->when($status !== null, fn ($query) => $query->where('status', $status))
+            ->when($locationId !== null, fn ($query) => $query->where(fn ($inner) => $inner->where('from_location_id', $locationId)->orWhere('to_location_id', $locationId)));
+
+        return ($sort === null ? $query->orderByDesc('id') : $sort->apply($query))->paginate($perPage)->withQueryString()
             ->through(fn (Transfer $transfer): array => $this->row($transfer, $codes));
     }
 

@@ -36,6 +36,9 @@ return [
         'yes' => 'Có',
     ],
     'transfers_index' => [
+        'all_statuses' => 'Mọi trạng thái',
+        'all_locations' => 'Mọi kho',
+        'location' => 'Kho (đi hoặc đến)',
         'search' => 'Tìm theo mã phiếu hoặc tham chiếu…',
         'sku_placeholder' => 'SKU, vd. LM-DR01-M',
         'cancel' => 'Huỷ',

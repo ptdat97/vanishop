@@ -6,9 +6,11 @@ namespace Plugin\PricingCampaign\Http\Controllers\Admin;
 
 use Closure;
 use Illuminate\Contracts\Database\Query\Builder;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -28,6 +30,7 @@ use Modules\Pricing\Contracts\PriceQuotas;
 use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Domain\Schedule\WeeklySchedule;
 use Modules\Shared\Http\ListPage;
+use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\StoreClock;
 use Modules\Shared\Support\StoreLocale;
@@ -40,6 +43,9 @@ use Plugin\PricingCampaign\Persistence\PricingCampaignItem;
  */
 final class CampaignController
 {
+    /** Bộ lọc trạng thái (L100): `running` = trong thời gian chạy, gồm cả "Ngoài khung giờ" của lịch lặp (không lọc được bằng SQL). */
+    private const array STATES = ['running', 'scheduled', 'ended', 'draft', 'stopped'];
+
     private const int MAX_ITEMS = 500;
 
     public function __construct(
@@ -53,14 +59,18 @@ final class CampaignController
         Gate::authorize('pricing_campaign.view');
         $now = now()->getTimestamp();
         $search = trim((string) $request->query('q', ''));
-        $page = PricingCampaign::query()->withCount('items')
+        $state = in_array($request->query('state'), self::STATES, true) ? (string) $request->query('state') : '';
+        $sort = ListSort::fromRequest($request, ['name' => 'name', 'period' => 'starts_at']);
+        $query = PricingCampaign::query()->withCount('items')
             ->when($search !== '', fn ($query) => $query->where('name', 'like', '%'.addcslashes($search, '%_\\').'%'))
-            ->orderByDesc('id')->paginate(ListPage::perPage($request))->withQueryString();
+            ->when($state !== '', fn ($query) => $this->whereState($query, $state, now()));
+        $page = ($sort === null ? $query->orderByDesc('id') : $sort->apply($query))->paginate(ListPage::perPage($request))->withQueryString();
 
         $listQuotas = $quotas->statuses($page->getCollection()->pluck('price_list_id')->filter()->map(fn ($id): int => (int) $id)->values()->all());
 
         return Inertia::render('PricingCampaign::Index', [
-            'filters' => ['q' => $search],
+            'filters' => ['q' => $search, 'state' => $state],
+            'sort' => $sort?->toArray(),
             'pagination' => ListPage::props($page),
             'campaigns' => $page->getCollection()->map(function (PricingCampaign $campaign) use ($now, $listQuotas): array {
                 $list = $campaign->price_list_id === null ? null : collect($listQuotas[$campaign->price_list_id] ?? [])->firstWhere('scope', PriceQuotaRule::SCOPE_LIST);
@@ -81,6 +91,22 @@ final class CampaignController
             'urls' => ['create' => route('admin.plugins.vani-pricing-campaign.create'), 'storefront' => LocalizedUrls::route('storefront.p.vani-pricing-campaign.index')],
             'can' => ['manage' => Gate::allows('pricing_campaign.manage')],
         ]);
+    }
+
+    /**
+     * Cùng điều kiện với `PricingCampaign::state()` (trừ khung giờ của lịch lặp).
+     *
+     * @param  EloquentBuilder<PricingCampaign>  $query
+     */
+    private function whereState(EloquentBuilder $query, string $state, Carbon $now): void
+    {
+        $live = fn () => $query->whereNotIn('status', ['draft', 'stopped']);
+        match ($state) {
+            'draft', 'stopped' => $query->where('status', $state),
+            'ended' => $live()->where('ends_at', '<=', $now),
+            'scheduled' => $live()->where('starts_at', '>', $now)->where('ends_at', '>', $now),
+            default => $live()->where('starts_at', '<=', $now)->where('ends_at', '>', $now),
+        };
     }
 
     public function create(): Response

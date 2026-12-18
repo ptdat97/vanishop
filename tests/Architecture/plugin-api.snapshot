@@ -1318,6 +1318,10 @@ class Modules\Shared\Http\ListPage
   1 => 50,
   2 => 100,
 )): array
+class Modules\Shared\Http\ListSort
+  static fromRequest(Illuminate\Http\Request $request, array $columns): ?self
+  apply(Illuminate\Contracts\Database\Query\Builder $query, string $idColumn = 'id'): Illuminate\Contracts\Database\Query\Builder
+  toArray(): array
 class Modules\Shared\Support\LocalizedUrls
   static route(string $name, mixed $parameters = array (
 ), ?string $locale = NULL, bool $absolute = true): string
