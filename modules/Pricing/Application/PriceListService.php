@@ -10,6 +10,8 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Identity\Contracts\AuditLogger;
+use Modules\Pricing\Contracts\Data\PriceQuotaRule;
+use Modules\Pricing\Contracts\PriceQuotas;
 use Modules\Pricing\Events\PriceChanged;
 use Modules\Pricing\Persistence\Models\Price;
 use Modules\Pricing\Persistence\Models\PriceHistory;
@@ -27,7 +29,24 @@ final class PriceListService
         private readonly AuditLogger $audit,
         private readonly VariantDirectory $variants,
         private readonly CurrentContext $context,
+        private readonly PriceQuotas $quotas,
     ) {}
+
+    /**
+     * Suất cả bảng giá sửa ở form bảng giá Core (L79): tổng suất và tối đa mỗi khách; cả hai trống = gỡ suất cả bảng. Suất theo
+     * sản phẩm/variant giữ nguyên.
+     */
+    public function saveListQuota(PriceList $list, ?int $limit, ?int $perCustomer): void
+    {
+        $rules = array_values(array_map(
+            fn ($status): PriceQuotaRule => new PriceQuotaRule($status->scope, $status->scopeId, $status->limit, $status->perCustomerLimit),
+            array_filter($this->quotas->status($list->id), fn ($status): bool => $status->scope !== PriceQuotaRule::SCOPE_LIST),
+        ));
+        if ($limit !== null || $perCustomer !== null) {
+            $rules[] = new PriceQuotaRule(PriceQuotaRule::SCOPE_LIST, 0, $limit, $perCustomer);
+        }
+        $this->quotas->define($list->id, $rules);
+    }
 
     /**
      * @param  array{code: string, name: string, type: string, customer_group_id?: ?int, priority: int, starts_at: ?string, ends_at: ?string, recurrence?: list<array{days: list<int>, from: string, to: string}>|null, status: string, managed_by?: string, managed_key?: string, managed_route?: ?string}  $data

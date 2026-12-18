@@ -52,7 +52,20 @@ final class PriceListRequest extends FormRequest
             'recurrence' => ['nullable', 'array', new WeeklyScheduleRule],
             'status' => ['required', Rule::in(['active', 'inactive'])],
             'lock_version' => [$list instanceof PriceList ? 'required' : 'nullable', 'integer', 'min:0'],
+            // Suất cả bảng giá (L79) — bảng niêm yết không có suất.
+            'quota_limit' => ['nullable', 'integer', 'min:1', 'max:1000000', Rule::prohibitedIf($this->input('type') === PriceListType::Base->value)],
+            'quota_per_customer' => ['nullable', 'integer', 'min:1', 'max:1000000', Rule::prohibitedIf($this->input('type') === PriceListType::Base->value)],
         ];
+    }
+
+    /**
+     * @return array{limit: ?int, per_customer: ?int}
+     */
+    public function quota(): array
+    {
+        $value = fn (string $key): ?int => $this->validated($key) === null ? null : (int) $this->validated($key);
+
+        return ['limit' => $value('quota_limit'), 'per_customer' => $value('quota_per_customer')];
     }
 
     /**

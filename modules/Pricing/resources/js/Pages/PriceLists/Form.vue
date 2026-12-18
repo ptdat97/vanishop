@@ -32,6 +32,9 @@ const props = defineProps<{
         recurrence: WeeklyWindow[] | null;
         status: string;
         lock_version: number;
+        quota_limit: number | null;
+        quota_per_customer: number | null;
+        quota_sold: number | null;
     };
     types: string[];
     defaultPriorities: Record<string, number>;
@@ -57,6 +60,8 @@ const { form, save } = useAdminForm(
         recurrence: (props.priceList?.recurrence ?? null) as WeeklyWindow[] | null,
         status: props.priceList?.status ?? 'active',
         lock_version: props.priceList?.lock_version ?? null,
+        quota_limit: props.priceList?.quota_limit ?? (null as number | null),
+        quota_per_customer: props.priceList?.quota_per_customer ?? (null as number | null),
     },
     { lockVersion: () => props.priceList?.lock_version },
 );
@@ -102,6 +107,21 @@ async function destroy(): Promise<void> {
         <FormField v-if="priceList" :label="t('pricing::admin.price_lists_form.use')" :error="form.errors.status">
             <label class="flex items-center gap-2 text-sm"><input v-model="form.status" type="checkbox" true-value="active" false-value="inactive" /> {{ form.status === 'active' ? t('pricing::admin.price_lists_form.enable') : t('pricing::admin.price_lists_form.off_customers_do_not_see') }}</label>
         </FormField>
+
+        <fieldset v-if="form.type !== 'base'" class="grid gap-4 border-t border-slate-100 pt-4 sm:col-span-2 sm:grid-cols-2" data-price-list-quota>
+            <legend class="sr-only">{{ t('pricing::admin.price_lists_form.quota') }}</legend>
+            <div class="sm:col-span-2">
+                <h2 class="text-sm font-semibold">{{ t('pricing::admin.price_lists_form.quota') }}</h2>
+                <p class="text-xs text-slate-500">{{ t('pricing::admin.price_lists_form.quota_hint') }}</p>
+            </div>
+            <FormField for="price-list-quota-limit" :label="t('pricing::admin.price_lists_form.quota_limit')" :hint="t('pricing::admin.price_lists_form.quota_limit_hint')" :error="form.errors.quota_limit">
+                <input id="price-list-quota-limit" v-model.number="form.quota_limit" :class="inputClass" type="number" min="1" />
+                <p v-if="priceList?.quota_limit" class="mt-1 text-xs text-slate-600" data-quota-sold>{{ t('pricing::admin.price_lists_form.quota_sold', { sold: priceList.quota_sold ?? 0, limit: priceList.quota_limit }) }}</p>
+            </FormField>
+            <FormField for="price-list-quota-per-customer" :label="t('pricing::admin.price_lists_form.quota_per_customer')" :hint="t('pricing::admin.price_lists_form.quota_per_customer_hint')" :error="form.errors.quota_per_customer">
+                <input id="price-list-quota-per-customer" v-model.number="form.quota_per_customer" :class="inputClass" type="number" min="1" />
+            </FormField>
+        </fieldset>
 
         <details class="sm:col-span-2 text-sm" :open="advanced">
             <summary class="cursor-pointer text-slate-500">{{ t('pricing::admin.price_lists_form.advanced_code_priority') }}</summary>

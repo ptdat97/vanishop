@@ -20,6 +20,13 @@ return [
         'total_price_changes' => ':total lần đổi giá',
     ],
     'price_lists_form' => [
+        'quota' => 'Suất bán',
+        'quota_hint' => 'Giới hạn số lượng bán theo giá của bảng này (flash sale). Hết suất hoặc khách dùng hết lượt → giá về giá thường.',
+        'quota_limit' => 'Tổng suất',
+        'quota_limit_hint' => 'Tổng số lượng bán theo giá này, cộng mọi sản phẩm. Để trống = không giới hạn.',
+        'quota_per_customer' => 'Tối đa mỗi khách',
+        'quota_per_customer_hint' => 'Để trống = không giới hạn.',
+        'quota_sold' => 'Đã bán :sold / :limit',
         'add_price_list' => 'Thêm bảng giá',
         'advanced_code_priority' => 'Nâng cao (mã, độ ưu tiên)',
         'all_prices_list_deleted_too' => 'Toàn bộ giá trong bảng cũng bị xoá.',

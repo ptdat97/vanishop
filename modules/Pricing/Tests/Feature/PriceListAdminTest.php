@@ -9,6 +9,8 @@ use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Identity\Persistence\Models\AuditLog;
 use Modules\Pricing\Application\PriceListFile;
 use Modules\Pricing\Application\PriceListWorkspace;
+use Modules\Pricing\Contracts\Data\PriceQuotaRule;
+use Modules\Pricing\Contracts\PriceQuotas;
 use Modules\Pricing\Events\PriceChanged;
 use Modules\Pricing\Persistence\Models\Price;
 use Modules\Pricing\Persistence\Models\PriceHistory;
@@ -443,4 +445,27 @@ it('nhập file: thiếu cột SKU/Giá bị từ chối; bảng niêm yết kh�
     $this->post("{$this->base}/{$sale->id}/import", ['file' => UploadedFile::fake()->createWithContent('gia.csv', "Mã;Tiền\nA;1")])->assertSessionHasErrors('file');
     $this->post("{$this->base}/{$main->id}/import", ['file' => UploadedFile::fake()->createWithContent('gia.csv', "SKU;Giá\n{$this->s->sku};1")])->assertSessionHasErrors('business');
     expect(Price::query()->count())->toBe(0);
+});
+
+it('suất cả bảng giá sửa ở form bảng giá Core: lưu, hiện số đã bán, để trống thì gỡ, giữ suất theo sản phẩm (L79)', function () {
+    $this->post($this->base, listPayload(['code' => '', 'name' => 'Flash sale', 'type' => 'sale', 'quota_limit' => 100, 'quota_per_customer' => 2]))->assertSessionHasNoErrors();
+    $list = T::seed(fn () => PriceList::query()->sole());
+    $quotas = app(PriceQuotas::class);
+    expect($quotas->status($list->id))->toHaveCount(1)
+        ->and($quotas->status($list->id)[0])->scope->toBe('list')->limit->toBe(100)->perCustomerLimit->toBe(2);
+
+    $quotas->define($list->id, [...array_map(fn ($status) => new PriceQuotaRule($status->scope, $status->scopeId, $status->limit, $status->perCustomerLimit), $quotas->status($list->id)),
+        new PriceQuotaRule(PriceQuotaRule::SCOPE_PRODUCT, $this->product->id, 10)]);
+    DB::table('price_quotas')->where('price_list_id', $list->id)->where('scope', 'list')->update(['sold' => 7]);
+    $this->get("{$this->base}/{$list->id}/edit")->assertInertia(fn (Assert $page) => $page
+        ->where('priceList.quota_limit', 100)->where('priceList.quota_per_customer', 2)->where('priceList.quota_sold', 7));
+
+    $list->refresh();
+    $this->put("{$this->base}/{$list->id}", listPayload(['code' => $list->code, 'name' => 'Flash sale', 'type' => 'sale', 'lock_version' => $list->lock_version, 'quota_limit' => null, 'quota_per_customer' => null]))->assertSessionHasNoErrors();
+    expect($quotas->status($list->id))->toHaveCount(1)
+        ->and($quotas->status($list->id)[0])->scope->toBe('product')->limit->toBe(10);
+});
+
+it('bảng giá niêm yết không có suất', function () {
+    $this->post($this->base, listPayload(['quota_limit' => 5]))->assertSessionHasErrors('quota_limit');
 });

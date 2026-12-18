@@ -23,6 +23,8 @@ use Modules\Pricing\Application\PriceListService;
 use Modules\Pricing\Application\PriceListWorkspace;
 use Modules\Pricing\Application\PriceOverview;
 use Modules\Pricing\Contracts\CustomerGroupDirectory;
+use Modules\Pricing\Contracts\Data\PriceQuotaRule;
+use Modules\Pricing\Contracts\PriceQuotas;
 use Modules\Pricing\Domain\PriceListType;
 use Modules\Pricing\Http\Requests\BulkPricesRequest;
 use Modules\Pricing\Http\Requests\PriceListRequest;
@@ -99,6 +101,7 @@ final class PriceListController
     public function store(PriceListRequest $request, PriceListService $service): RedirectResponse
     {
         $list = $service->save($request->toData());
+        $this->saveQuota($list, $request, $service);
 
         // Tạo xong vào thẳng trang làm việc để thêm sản phẩm.
         return redirect()->route('admin.pricing.price-lists.prices', ['priceList' => $list->id])->with('success', __('pricing::messages.created'));
@@ -119,6 +122,7 @@ final class PriceListController
     {
         $this->ensureNotManaged($priceList);
         $service->save($request->toData(), $priceList, (int) $request->validated('lock_version'));
+        $this->saveQuota($priceList, $request, $service);
 
         return back()->with('success', __('pricing::messages.saved'));
     }
@@ -358,6 +362,14 @@ final class PriceListController
         $this->ensureNotManaged($list);
     }
 
+    private function saveQuota(PriceList $list, PriceListRequest $request, PriceListService $service): void
+    {
+        if ($list->type !== PriceListType::Base) {
+            ['limit' => $limit, 'per_customer' => $perCustomer] = $request->quota();
+            $service->saveListQuota($list, $limit, $perCustomer);
+        }
+    }
+
     /** Bảng giá do plugin quản lý (ManagedPriceLists): Admin chỉ xem. */
     private function ensureNotManaged(PriceList $list): void
     {
@@ -368,6 +380,8 @@ final class PriceListController
 
     private function form(?PriceList $list): Response
     {
+        $quota = $list === null ? null : collect(app(PriceQuotas::class)->status($list->id))->firstWhere('scope', PriceQuotaRule::SCOPE_LIST);
+
         return Inertia::render('Pricing::PriceLists/Form', [
             'baseUrl' => route('admin.pricing.price-lists.index'),
             'labels' => __('pricing::labels'),
@@ -383,6 +397,9 @@ final class PriceListController
                 'ends_at' => StoreClock::toInput($list->ends_at),
                 'status' => $list->status,
                 'lock_version' => $list->lock_version,
+                'quota_limit' => $quota?->limit,
+                'quota_per_customer' => $quota?->perCustomerLimit,
+                'quota_sold' => $quota?->sold,
             ],
             // Chỉ bảng niêm yết chính là `base`; bảng khác chọn Sale hoặc Thành viên.
             'types' => $list?->code === ListPriceSync::BASE_CODE ? [PriceListType::Base->value] : [PriceListType::Sale->value, PriceListType::Member->value],

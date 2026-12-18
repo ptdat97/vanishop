@@ -20,6 +20,13 @@ return [
         'total_price_changes' => ':total price changes',
     ],
     'price_lists_form' => [
+        'quota' => 'Sales quota',
+        'quota_hint' => 'Limit how many units sell at this price list\'s prices (flash sale). When the quota runs out or a customer reaches their limit, the regular price applies.',
+        'quota_limit' => 'Total quota',
+        'quota_limit_hint' => 'Total units sold at this price, across all products. Leave empty for no limit.',
+        'quota_per_customer' => 'Maximum per customer',
+        'quota_per_customer_hint' => 'Leave empty for no limit.',
+        'quota_sold' => 'Sold :sold / :limit',
         'add_price_list' => 'Add price list',
         'advanced_code_priority' => 'Advanced (code, priority)',
         'all_prices_list_deleted_too' => 'All prices in the list are deleted too.',
