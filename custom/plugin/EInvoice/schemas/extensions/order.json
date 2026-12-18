@@ -1,0 +1,77 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "description": "Hoá đơn đã phát hành của đơn.",
+    "required": [
+        "invoices"
+    ],
+    "properties": {
+        "invoices": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "kind",
+                    "number",
+                    "template_code",
+                    "series",
+                    "issued_at",
+                    "total",
+                    "lookup_code",
+                    "lookup_url"
+                ],
+                "properties": {
+                    "kind": {
+                        "type": "string",
+                        "enum": [
+                            "original",
+                            "adjustment",
+                            "replacement"
+                        ]
+                    },
+                    "number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "template_code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "series": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "issued_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "total": {
+                        "type": "integer",
+                        "description": "Tổng tiền hoá đơn theo đơn vị nhỏ nhất; âm với hoá đơn điều chỉnh."
+                    },
+                    "lookup_code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "lookup_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                }
+            }
+        }
+    }
+}

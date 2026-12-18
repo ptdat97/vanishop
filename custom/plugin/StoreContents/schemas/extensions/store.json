@@ -1,0 +1,57 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "description": "Thanh thông báo đang hiệu lực.",
+    "required": [
+        "announcement"
+    ],
+    "properties": {
+        "announcement": {
+            "type": "object",
+            "required": [
+                "lines",
+                "pause_ms",
+                "fade_ms",
+                "bg",
+                "fg",
+                "until"
+            ],
+            "properties": {
+                "lines": {
+                    "type": "array",
+                    "description": "Các dòng HTML nội dòng đã làm sạch.",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "pause_ms": {
+                    "type": "integer"
+                },
+                "fade_ms": {
+                    "type": "integer"
+                },
+                "bg": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "Màu nền `#rrggbb`; null dùng màu của theme."
+                },
+                "fg": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "Màu chữ `#rrggbb`; null dùng màu của theme."
+                },
+                "until": {
+                    "type": [
+                        "integer",
+                        "null"
+                    ],
+                    "description": "Thời điểm ngừng hiện, Unix timestamp (giây); null khi không hẹn."
+                }
+            }
+        }
+    }
+}

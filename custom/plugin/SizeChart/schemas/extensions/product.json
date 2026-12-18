@@ -1,0 +1,156 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [
+        "id",
+        "name",
+        "unit",
+        "display_unit",
+        "blocks",
+        "advisor"
+    ],
+    "properties": {
+        "id": {
+            "type": "integer"
+        },
+        "name": {
+            "type": "string"
+        },
+        "unit": {
+            "type": "string",
+            "description": "Đơn vị của số trong bảng (`cm`, `inch`…)."
+        },
+        "display_unit": {
+            "type": [
+                "string",
+                "null"
+            ],
+            "description": "Đơn vị thứ hai khách chọn xem; null khi chỉ có một đơn vị."
+        },
+        "blocks": {
+            "type": "array",
+            "description": "Nội dung bảng size theo thứ tự biên tập.",
+            "items": {
+                "oneOf": [
+                    {
+                        "type": "object",
+                        "required": [
+                            "type",
+                            "url",
+                            "alt"
+                        ],
+                        "properties": {
+                            "type": {
+                                "const": "image"
+                            },
+                            "url": {
+                                "type": "string"
+                            },
+                            "alt": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "type",
+                            "html"
+                        ],
+                        "properties": {
+                            "type": {
+                                "const": "text"
+                            },
+                            "html": {
+                                "type": "string",
+                                "description": "HTML đã làm sạch."
+                            }
+                        }
+                    },
+                    {
+                        "type": "object",
+                        "required": [
+                            "type",
+                            "rows",
+                            "converted"
+                        ],
+                        "properties": {
+                            "type": {
+                                "const": "table"
+                            },
+                            "rows": {
+                                "type": "array",
+                                "items": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                "description": "Hàng đầu và cột đầu là tiêu đề."
+                            },
+                            "converted": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                "description": "Cùng bảng theo `display_unit`; null khi chỉ có một đơn vị."
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "advisor": {
+            "type": [
+                "object",
+                "null"
+            ],
+            "description": "Luật gợi ý size theo chiều cao (cm) và cân nặng (kg); null khi tắt.",
+            "required": [
+                "rules"
+            ],
+            "properties": {
+                "rules": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "size",
+                            "height_min",
+                            "height_max",
+                            "weight_min",
+                            "weight_max",
+                            "note"
+                        ],
+                        "properties": {
+                            "size": {
+                                "type": "string"
+                            },
+                            "height_min": {
+                                "type": "number"
+                            },
+                            "height_max": {
+                                "type": "number"
+                            },
+                            "weight_min": {
+                                "type": "number"
+                            },
+                            "weight_max": {
+                                "type": "number"
+                            },
+                            "note": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

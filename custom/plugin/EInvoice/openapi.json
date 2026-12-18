@@ -1,0 +1,16 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "vani.einvoice — Storefront API",
+        "version": "1.0.1",
+        "description": "Plugin không có route Storefront API riêng; tệp này công bố schema dữ liệu `extensions[\"vani.einvoice\"]` trong phản hồi của Core — `components.schemas[\"extension.<resource>\"]`, kiểm bằng Modules\\Storefront\\Testing\\StorefrontEnricherContract (G47)."
+    },
+    "paths": {},
+    "components": {
+        "schemas": {
+            "extension.order": {
+                "$ref": "schemas/extensions/order.json"
+            }
+        }
+    }
+}

@@ -1,0 +1,13 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "description": "Thêm `index` và `item_list_name` để gửi `view_item_list`.",
+    "required": [
+        "item"
+    ],
+    "properties": {
+        "item": {
+            "$ref": "item.json"
+        }
+    }
+}

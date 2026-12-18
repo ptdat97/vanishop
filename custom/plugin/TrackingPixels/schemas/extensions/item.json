@@ -1,0 +1,32 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "description": "Một sản phẩm theo dạng `items[]` của GA4.",
+    "required": [
+        "item_id",
+        "item_name",
+        "price",
+        "quantity"
+    ],
+    "properties": {
+        "item_id": {
+            "type": "string"
+        },
+        "item_name": {
+            "type": "string"
+        },
+        "item_brand": {
+            "type": "string"
+        },
+        "item_variant": {
+            "type": "string"
+        },
+        "price": {
+            "type": "number",
+            "description": "Đơn vị tiền chính (vd. 199000, 12.5)."
+        },
+        "quantity": {
+            "type": "integer"
+        }
+    }
+}

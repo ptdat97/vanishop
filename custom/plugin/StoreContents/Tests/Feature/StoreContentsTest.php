@@ -58,11 +58,25 @@ beforeEach(function () {
 });
 
 // R26: implementation của plugin chạy bộ contract test của Core.
-StorefrontEnricherContract::define('vani.store-contents announcement', fn () => app(AnnouncementEnricher::class), items: fn (): array => [['id' => 'store']]);
-StorefrontEnricherContract::define('vani.store-contents product extras', fn () => app(ProductExtrasEnricher::class), items: fn (): array => [['id' => 1], ['id' => 2]]);
-StorefrontEnricherContract::define('vani.store-contents category banner', fn () => app(CategoryBannerEnricher::class), items: fn (): array => [['id' => 1]]);
-StorefrontEnricherContract::define('vani.store-contents brand banner', fn () => app(BrandBannerEnricher::class), items: fn (): array => [['id' => 1]]);
-StorefrontEnricherContract::define('vani.store-contents collection banner', fn () => app(CollectionBannerEnricher::class), items: fn (): array => [['id' => 1]]);
+StorefrontEnricherContract::define('vani.store-contents announcement', fn () => app(AnnouncementEnricher::class), items: function (): array {
+    (test()->set)(['announcement_enabled' => true, 'announcement_lines.vi' => 'Miễn phí giao từ **500k**', 'announcement_bg' => '#111111', 'announcement_to' => '2099-01-01 00:00']);
+
+    return [['id' => 'store']];
+});
+StorefrontEnricherContract::define('vani.store-contents product extras', fn () => app(ProductExtrasEnricher::class), items: function (): array {
+    (test()->set)(['promo_box_enabled' => true, 'promo_box_markdown.vi' => 'Tặng **túi vải**']);
+    T::seed(fn () => app(ExtraContent::class)->saveProduct(test()->product->id, [ExtraContent::highlightKey('vi') => 'Lụa tơ tằm']));
+
+    return [['id' => test()->product->id], ['id' => test()->product->id + 1]];
+});
+$bannerItems = fn (string $subject): Closure => function () use ($subject): array {
+    T::seed(fn () => app(ExtraContent::class)->saveBanner(null, $subject, 1, ['desktop_media_id' => scBannerMedia('mau.jpg')->id, 'content' => ['vi' => ['title' => 'Mẫu', 'markdown' => 'Nội dung', 'button_text' => 'Xem']], 'button_url' => '/khuyen-mai']));
+
+    return [['id' => 1]];
+};
+StorefrontEnricherContract::define('vani.store-contents category banner', fn () => app(CategoryBannerEnricher::class), items: $bannerItems('category'));
+StorefrontEnricherContract::define('vani.store-contents brand banner', fn () => app(BrandBannerEnricher::class), items: $bannerItems('brand'));
+StorefrontEnricherContract::define('vani.store-contents collection banner', fn () => app(CollectionBannerEnricher::class), items: $bannerItems('collection'));
 ImageSizeProviderContract::define('vani.store-contents', fn () => app(StoreContentImageSizes::class));
 
 it('thanh thông báo: tắt → không hiện; bật → có HTML và Markdown an toàn, cùng dữ liệu trong GET /store (headless)', function () {

@@ -217,7 +217,11 @@ it('mã mẫu: phát mã riêng cho khách chọn (không phát trùng), cả nh
     Customers::webLogin($this, '0912000001');
     $this->get('/tai-khoan/ma-giam-gia')->assertOk()->assertSee($lanCode->code);
     StorefrontApiContract::assertResponse($this->getJson('/api/storefront/v1/x/vani-coupon-code/mine', ['Sec-Fetch-Site' => 'same-origin']), dirname(__DIR__, 2), '/mine', 'GET')
-        ->assertOk()->assertJsonPath('data.usable.0.code', $lanCode->code);
+        ->assertOk()->assertJsonPath('data.usable.0.code', $lanCode->code)
+        // G43: `expires_at` là thời điểm ISO-8601 giờ cửa hàng, `expires_label` là câu để in (trang Blade in cùng câu).
+        ->assertJsonPath('data.usable.0.expires_at', StoreClock::iso(now()->setTimestamp($lanCode->expiresAt)))
+        ->assertJsonPath('data.usable.0.expires_label', $label = StoreClock::format(now()->setTimestamp($lanCode->expiresAt)));
+    $this->get('/tai-khoan/ma-giam-gia')->assertSee('HSD: '.$label);
     $this->post(route('storefront.cart.add'), ['variant_id' => $this->s->id, 'quantity' => 1])->assertRedirect();
     $this->get(route('storefront.cart'))->assertSee('data-vani-coupon-use="'.$lanCode->code.'"', false);
 });

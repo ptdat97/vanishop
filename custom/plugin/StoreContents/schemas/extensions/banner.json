@@ -1,0 +1,69 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "description": "Banner đầu trang; không có khoá plugin khi đối tượng không có banner đang bật.",
+    "required": [
+        "banner"
+    ],
+    "properties": {
+        "banner": {
+            "type": "object",
+            "required": [
+                "title",
+                "html",
+                "button_text",
+                "button_url",
+                "responsive_image",
+                "desktop",
+                "desktop_srcset",
+                "mobile"
+            ],
+            "properties": {
+                "title": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "html": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "HTML đã làm sạch."
+                },
+                "button_text": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "button_url": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "responsive_image": {
+                    "$ref": "../../../../../docs/api/schemas/storefront/responsive-image.v1.json"
+                },
+                "desktop": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "desktop_srcset": {
+                    "type": "string"
+                },
+                "mobile": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "Không có ảnh mobile riêng thì là ảnh desktop."
+                }
+            }
+        }
+    }
+}

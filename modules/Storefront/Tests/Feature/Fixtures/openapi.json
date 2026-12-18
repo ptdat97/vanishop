@@ -1,0 +1,15 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Fixture enricher",
+        "version": "1.0.0"
+    },
+    "paths": {},
+    "components": {
+        "schemas": {
+            "extension.product_card": {
+                "$ref": "schemas/extensions/product_card.json"
+            }
+        }
+    }
+}

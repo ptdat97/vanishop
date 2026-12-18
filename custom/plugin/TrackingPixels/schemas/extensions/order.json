@@ -1,0 +1,60 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [
+        "purchase"
+    ],
+    "properties": {
+        "purchase": {
+            "type": "object",
+            "required": [
+                "transaction_id",
+                "event_id",
+                "tax",
+                "shipping",
+                "coupon",
+                "payment_type",
+                "currency",
+                "value",
+                "items"
+            ],
+            "properties": {
+                "transaction_id": {
+                    "type": "string"
+                },
+                "event_id": {
+                    "type": "string",
+                    "description": "`purchase-<order id>`, khớp sự kiện gửi từ máy chủ để khử trùng."
+                },
+                "tax": {
+                    "type": "number"
+                },
+                "shipping": {
+                    "type": "number"
+                },
+                "coupon": {
+                    "type": "string",
+                    "description": "Các mã đã dùng, nối bằng dấu phẩy; rỗng khi không có."
+                },
+                "payment_type": {
+                    "type": "string"
+                },
+                "currency": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "value": {
+                    "type": "number"
+                },
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "item.json"
+                    }
+                }
+            }
+        }
+    }
+}

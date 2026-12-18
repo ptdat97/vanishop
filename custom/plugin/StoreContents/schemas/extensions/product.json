@@ -1,0 +1,24 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [
+        "highlights",
+        "promo_box"
+    ],
+    "properties": {
+        "highlights": {
+            "type": "array",
+            "description": "Điểm nổi bật theo ngôn ngữ.",
+            "items": {
+                "type": "string"
+            }
+        },
+        "promo_box": {
+            "type": [
+                "string",
+                "null"
+            ],
+            "description": "HTML hộp ưu đãi dùng chung; null khi tắt hoặc sản phẩm chọn ẩn."
+        }
+    }
+}

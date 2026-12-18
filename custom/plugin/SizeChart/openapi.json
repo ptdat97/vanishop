@@ -1,0 +1,16 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "vani.size-chart — Storefront API",
+        "version": "1.2.10",
+        "description": "Plugin không có route Storefront API riêng; tệp này công bố schema dữ liệu `extensions[\"vani.size-chart\"]` trong phản hồi của Core — `components.schemas[\"extension.<resource>\"]`, kiểm bằng Modules\\Storefront\\Testing\\StorefrontEnricherContract (G47)."
+    },
+    "paths": {},
+    "components": {
+        "schemas": {
+            "extension.product": {
+                "$ref": "schemas/extensions/product.json"
+            }
+        }
+    }
+}

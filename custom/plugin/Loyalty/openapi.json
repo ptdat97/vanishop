@@ -122,5 +122,12 @@
                 ]
             }
         }
+    },
+    "components": {
+        "schemas": {
+            "extension.product": {
+                "$ref": "schemas/extensions/product.json"
+            }
+        }
     }
 }

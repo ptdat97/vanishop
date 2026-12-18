@@ -27,7 +27,7 @@ use Plugin\CouponCode\Persistence\Coupon;
  * Dữ liệu storefront của mã giảm giá (Blade và Storefront API dùng chung): ví voucher trên giỏ, mã cho một sản phẩm,
  * mã riêng của khách. Ưu đãi/điều kiện viết sẵn thành câu cho khách.
  *
- * @phpstan-type Offer array{code: string, title: string, description: string, conditions: list<string>, expires_at: ?string, remaining: ?int, personal: bool}
+ * @phpstan-type Offer array{code: string, title: string, description: string, conditions: list<string>, expires_at: ?string, expires_label: ?string, remaining: ?int, personal: bool}
  */
 final class CouponPresenter
 {
@@ -237,13 +237,15 @@ final class CouponPresenter
     {
         $used = $usage[$coupon->id] ?? null;
         $endsAt = $expiresAt ?? $coupon->ends_at?->getTimestamp();
+        $endsAt = $endsAt === null ? null : Carbon::createFromTimestamp($endsAt);
 
         return [
             'code' => $code,
             'title' => $this->title($coupon),
             ...RichText::description($coupon->description($locale)),
             'conditions' => $this->conditions($coupon),
-            'expires_at' => $endsAt === null ? null : StoreClock::format(Carbon::createFromTimestamp($endsAt)),
+            'expires_at' => StoreClock::iso($endsAt),
+            'expires_label' => StoreClock::format($endsAt),
             'remaining' => $coupon->usage_limit === null || $personal ? null : max(0, $coupon->usage_limit - ($used->usageCount ?? 0)),
             'personal' => $personal,
         ];

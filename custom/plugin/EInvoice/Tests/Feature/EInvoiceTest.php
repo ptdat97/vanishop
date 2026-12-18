@@ -15,12 +15,14 @@ use Modules\Returns\Persistence\Models\ReturnRequest;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Contracts\Settings;
+use Modules\Storefront\Testing\StorefrontEnricherContract;
 use Plugin\EInvoice\Application\Invoices;
 use Plugin\EInvoice\Console\ProcessCommand;
 use Plugin\EInvoice\Contracts\EInvoiceProvider;
 use Plugin\EInvoice\Contracts\EInvoiceRejected;
 use Plugin\EInvoice\Domain\InvoiceStatus;
 use Plugin\EInvoice\EInvoiceServiceProvider;
+use Plugin\EInvoice\Infrastructure\OrderInvoiceEnricher;
 use Plugin\EInvoice\Persistence\Invoice;
 use Plugin\EInvoice\Tests\Feature\FakeEInvoiceProvider;
 
@@ -66,6 +68,15 @@ beforeEach(function () {
         });
     };
     $this->manager = fn () => $this->actingAs(T::staff(['admin.access', 'orders.view', 'einvoice.view', 'einvoice.manage']), 'staff');
+});
+
+// R26: enricher chạy bộ contract test của Core trên đơn đã giao có hoá đơn đã phát hành.
+StorefrontEnricherContract::define('vani.einvoice order', fn () => app(OrderInvoiceEnricher::class), items: function (): array {
+    (test()->setting)('provider', 'fake');
+    $placed = (test()->place)()->assertCreated();
+    (test()->deliver)();
+
+    return [['id' => $placed->json('data.id')], ['id' => '01JORDERB']];
 });
 
 it('khách xuất hoá đơn công ty: lưu vào đơn, giao thành công thì phát hành qua nhà cung cấp', function () {

@@ -25,7 +25,12 @@ beforeEach(function () {
     app()->register(PreorderServiceProvider::class);
 });
 
-StorefrontEnricherContract::define('vani.preorder product', fn () => app(PreorderProductEnricher::class), items: fn (): array => [['id' => 1, 'variants' => [['id' => 1], ['id' => 2]]], ['id' => 2, 'variants' => []]]);
+StorefrontEnricherContract::define('vani.preorder product', fn () => app(PreorderProductEnricher::class), items: function (): array {
+    ['s' => $s, 'm' => $m] = C::store(stock: 0);
+    app(IncomingStock::class)->set($s->id, 10, '2026-12-01', 'staff');
+
+    return [['id' => 1, 'variants' => [['id' => $s->id], ['id' => $m->id]]], ['id' => 2, 'variants' => []]];
+});
 
 BackorderPolicyContract::define('vani.preorder', fn () => app(IncomingBackorderPolicy::class), function (): array {
     ['s' => $s, 'm' => $m] = C::store(stock: 0);

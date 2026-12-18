@@ -44,8 +44,13 @@ beforeEach(function () {
 });
 
 // R26: implementation của plugin chạy bộ contract test của Core.
-StorefrontEnricherContract::define('vani.scarcity-signals product', fn () => app(ProductSignalsEnricher::class), items: fn (): array => [['id' => 1, 'variants' => [['id' => 1]], 'breadcrumb' => []]]);
-StorefrontEnricherContract::define('vani.scarcity-signals card', fn () => app(CardSignalsEnricher::class), items: fn (): array => [['id' => 1, 'variant_ids' => [1, 2]]]);
+StorefrontEnricherContract::define('vani.scarcity-signals product', fn () => app(ProductSignalsEnricher::class), items: function (): array {
+    $test = test();
+    $test->sold = [$test->product->id => 12];
+
+    return [['id' => $test->product->id, 'variants' => [['id' => $test->s->id]], 'breadcrumb' => []]];
+});
+StorefrontEnricherContract::define('vani.scarcity-signals card', fn () => app(CardSignalsEnricher::class), items: fn (): array => [['id' => 1, 'variant_ids' => [test()->s->id, test()->m->id]]]);
 
 it('"Chỉ còn N" theo từng size khi 0 < còn lại ≤ ngưỡng; ngưỡng riêng theo danh mục lấy nhỏ nhất; tắt được', function () {
     expect(($this->extension)())->toBe(['low_stock' => [(string) $this->s->id => 2, (string) $this->m->id => 2], 'threshold' => 5, 'sold' => null]);

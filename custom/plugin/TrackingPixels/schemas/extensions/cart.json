@@ -1,0 +1,35 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "description": "Không có khoá plugin khi giỏ không có dòng nào được chọn.",
+    "required": [
+        "begin_checkout"
+    ],
+    "properties": {
+        "begin_checkout": {
+            "type": "object",
+            "required": [
+                "currency",
+                "value",
+                "items"
+            ],
+            "properties": {
+                "currency": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "value": {
+                    "type": "number"
+                },
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "item.json"
+                    }
+                }
+            }
+        }
+    }
+}

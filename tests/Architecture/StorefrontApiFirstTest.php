@@ -15,6 +15,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Routing\Route;
 use Modules\Extension\Testing\StorefrontApiContract;
 use Modules\Shared\Support\StoreLocale;
+use Modules\Storefront\Contracts\StorefrontEnricher;
 
 /**
  * Route ghi của Blade → endpoint Storefront API làm cùng việc.
@@ -826,4 +827,39 @@ it('R37: mã lỗi trong openapi.json của plugin khai thân theo error.v1 củ
     }
 
     expect($problems)->toBe([], 'Khai `content.application/json.schema.$ref` tới '.StorefrontApiContract::ERROR_SCHEMA.' (đường dẫn tương đối từ thư mục plugin)');
+});
+
+it('R37: StorefrontEnricher của plugin công bố schema `extension.<resource>` trong openapi.json và chạy bộ contract test (G47)', function () {
+    $problems = [];
+    foreach (glob(base_path('custom/plugin/*/vanishop.json')) as $manifest) {
+        $dir = dirname($manifest);
+        $plugin = basename($dir);
+        $resources = [];
+        $tests = implode("\n", array_map('file_get_contents', glob("{$dir}/Tests/Feature/*.php") ?: []));
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS)) as $file) {
+            $relative = substr((string) $file, strlen($dir) + 1);
+            if (! str_ends_with($relative, 'Enricher.php') || str_starts_with($relative, 'Tests/')) {
+                continue;
+            }
+            $class = "Plugin\\{$plugin}\\".str_replace('/', '\\', substr($relative, 0, -4));
+            $reflection = new ReflectionClass($class);
+            if (! $reflection->implementsInterface(StorefrontEnricher::class) || ! $reflection->isInstantiable()) {
+                continue;
+            }
+            $resources[] = 'extension.'.$reflection->newInstanceWithoutConstructor()->resource();
+            if (preg_match('/StorefrontEnricherContract::define\([^;]*'.$reflection->getShortName().'::class/', $tests) !== 1) {
+                $problems[] = "{$plugin}: {$reflection->getShortName()} chưa chạy StorefrontEnricherContract";
+            }
+        }
+        $spec = is_file("{$dir}/openapi.json") ? json_decode((string) file_get_contents("{$dir}/openapi.json"), true, flags: JSON_THROW_ON_ERROR) : [];
+        $declared = array_values(array_filter(array_keys($spec['components']['schemas'] ?? []), fn (string $key): bool => str_starts_with($key, 'extension.')));
+        foreach (array_diff($resources, $declared) as $key) {
+            $problems[] = "{$plugin}: openapi.json thiếu {$key}";
+        }
+        foreach (array_diff($declared, $resources) as $key) {
+            $problems[] = "{$plugin}: openapi.json khai {$key} nhưng không có enricher";
+        }
+    }
+
+    expect($problems)->toBe([], 'Xem plugin-system §10b: components.schemas["extension.<resource>"] + StorefrontEnricherContract');
 });

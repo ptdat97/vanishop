@@ -22,6 +22,7 @@
                             "description",
                             "conditions",
                             "expires_at",
+                            "expires_label",
                             "remaining",
                             "personal"
                         ],
@@ -42,6 +43,15 @@
                                 }
                             },
                             "expires_at": {
+                                "description": "Thời điểm hết hạn, ISO-8601 theo giờ cửa hàng; null khi không giới hạn.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date-time"
+                            },
+                            "expires_label": {
+                                "description": "Thời điểm hết hạn viết sẵn theo định dạng của cửa hàng; null khi không giới hạn.",
                                 "type": [
                                     "string",
                                     "null"
@@ -73,6 +83,7 @@
                             "description",
                             "conditions",
                             "expires_at",
+                            "expires_label",
                             "remaining",
                             "personal"
                         ],
@@ -93,6 +104,15 @@
                                 }
                             },
                             "expires_at": {
+                                "description": "Thời điểm hết hạn, ISO-8601 theo giờ cửa hàng; null khi không giới hạn.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date-time"
+                            },
+                            "expires_label": {
+                                "description": "Thời điểm hết hạn viết sẵn theo định dạng của cửa hàng; null khi không giới hạn.",
                                 "type": [
                                     "string",
                                     "null"
@@ -124,6 +144,7 @@
                             "description",
                             "conditions",
                             "expires_at",
+                            "expires_label",
                             "remaining",
                             "personal"
                         ],
@@ -144,6 +165,15 @@
                                 }
                             },
                             "expires_at": {
+                                "description": "Thời điểm hết hạn, ISO-8601 theo giờ cửa hàng; null khi không giới hạn.",
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date-time"
+                            },
+                            "expires_label": {
+                                "description": "Thời điểm hết hạn viết sẵn theo định dạng của cửa hàng; null khi không giới hạn.",
                                 "type": [
                                     "string",
                                     "null"

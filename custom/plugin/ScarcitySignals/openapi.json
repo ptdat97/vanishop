@@ -1,0 +1,19 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "vani.scarcity-signals — Storefront API",
+        "version": "2.0.1",
+        "description": "Plugin không có route Storefront API riêng; tệp này công bố schema dữ liệu `extensions[\"vani.scarcity-signals\"]` trong phản hồi của Core — `components.schemas[\"extension.<resource>\"]`, kiểm bằng Modules\\Storefront\\Testing\\StorefrontEnricherContract (G47)."
+    },
+    "paths": {},
+    "components": {
+        "schemas": {
+            "extension.product": {
+                "$ref": "schemas/extensions/product.json"
+            },
+            "extension.product_card": {
+                "$ref": "schemas/extensions/product_card.json"
+            }
+        }
+    }
+}

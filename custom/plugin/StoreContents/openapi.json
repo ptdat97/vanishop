@@ -1,0 +1,28 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "vani.store-contents — Storefront API",
+        "version": "1.2.4",
+        "description": "Plugin không có route Storefront API riêng; tệp này công bố schema dữ liệu `extensions[\"vani.store-contents\"]` trong phản hồi của Core — `components.schemas[\"extension.<resource>\"]`, kiểm bằng Modules\\Storefront\\Testing\\StorefrontEnricherContract (G47)."
+    },
+    "paths": {},
+    "components": {
+        "schemas": {
+            "extension.store": {
+                "$ref": "schemas/extensions/store.json"
+            },
+            "extension.product": {
+                "$ref": "schemas/extensions/product.json"
+            },
+            "extension.category": {
+                "$ref": "schemas/extensions/banner.json"
+            },
+            "extension.brand": {
+                "$ref": "schemas/extensions/banner.json"
+            },
+            "extension.collection": {
+                "$ref": "schemas/extensions/banner.json"
+            }
+        }
+    }
+}

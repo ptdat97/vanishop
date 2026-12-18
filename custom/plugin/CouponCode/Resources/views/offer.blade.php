@@ -9,7 +9,7 @@
     @elseif ($offer['description'] !== '')<p class="text-muted">{{ $offer['description'] }}</p>@endif
     @if ($offer['conditions'] !== [])<p class="text-xs text-muted">{{ implode(' · ', $offer['conditions']) }}</p>@endif
     <p class="text-xs tabular-nums text-muted">
-        {{ $offer['expires_at'] === null ? __('vani-coupon-code::texts.offer.no_expiry') : __('vani-coupon-code::texts.offer.expires', ['date' => $offer['expires_at']]) }}
+        {{ $offer['expires_label'] === null ? __('vani-coupon-code::texts.offer.no_expiry') : __('vani-coupon-code::texts.offer.expires', ['date' => $offer['expires_label']]) }}
         @if ($offer['remaining'] !== null) · {{ __('vani-coupon-code::texts.offer.remaining', ['count' => $offer['remaining']]) }}@endif
     </p>
     @if (($offer['message'] ?? null) !== null)<p class="text-xs text-gold" data-vani-coupon-message>{{ $offer['message'] }}</p>@endif

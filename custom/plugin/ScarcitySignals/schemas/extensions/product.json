@@ -1,0 +1,41 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [
+        "low_stock",
+        "threshold",
+        "sold"
+    ],
+    "properties": {
+        "low_stock": {
+            "type": "object",
+            "description": "SKU sắp hết: `<variant id>` → số còn bán được (chỉ SKU có 0 < còn lại ≤ ngưỡng).",
+            "additionalProperties": {
+                "type": "integer"
+            }
+        },
+        "threshold": {
+            "type": "integer",
+            "description": "Ngưỡng \"sắp hết\" áp cho sản phẩm."
+        },
+        "sold": {
+            "type": [
+                "object",
+                "null"
+            ],
+            "required": [
+                "count",
+                "days"
+            ],
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "days": {
+                    "type": "integer"
+                }
+            },
+            "description": "Đã bán `count` trong `days` ngày; null khi tắt hoặc chưa đạt mức tối thiểu."
+        }
+    }
+}

@@ -36,7 +36,13 @@ beforeEach(function () {
 });
 
 // R26: implementation của plugin chạy bộ contract test của Core.
-StorefrontEnricherContract::define('vani.size-chart', fn () => app(SizeChartEnricher::class), items: fn (): array => [['id' => 1, 'breadcrumb' => [], 'brand' => null]]);
+StorefrontEnricherContract::define('vani.size-chart', fn () => app(SizeChartEnricher::class), items: function (): array {
+    (test()->chart)('Mẫu', ['is_default' => true, 'display_unit' => 'inch', 'advisor_enabled' => true,
+        'blocks' => [['type' => 'text', 'markdown' => 'Đo **sát người**'], ['type' => 'table', 'rows' => [['Size', 'Ngực'], ['S', '80']]]],
+        'advisor_rules' => [['size' => 'S', 'height_min' => 150, 'height_max' => 160, 'weight_min' => 40, 'weight_max' => 50.5, 'note' => '']]]);
+
+    return [['id' => 1, 'breadcrumb' => [], 'brand' => null]];
+});
 
 it('chọn bảng theo ưu tiên: sản phẩm → danh mục chính (kế thừa danh mục cha) → thương hiệu → mặc định; bảng tắt bị bỏ qua', function () {
     [$women, $dresses] = T::seed(function () {

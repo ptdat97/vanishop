@@ -1,0 +1,22 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "description": "Không có khoá plugin khi sản phẩm không tích được điểm.",
+    "required": [
+        "estimated_points",
+        "tier"
+    ],
+    "properties": {
+        "estimated_points": {
+            "type": "integer",
+            "description": "Điểm dự kiến tích được khi mua, tính theo giá thấp nhất và hạng thấp nhất (giống nhau với mọi khách)."
+        },
+        "tier": {
+            "type": [
+                "string",
+                "null"
+            ],
+            "description": "Mã hạng dùng để tính; null khi cửa hàng chưa có hạng."
+        }
+    }
+}

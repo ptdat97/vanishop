@@ -38,5 +38,21 @@
                 }
             }
         }
+    },
+    "components": {
+        "schemas": {
+            "extension.product": {
+                "$ref": "schemas/extensions/product.json"
+            },
+            "extension.product_card": {
+                "$ref": "schemas/extensions/product_card.json"
+            },
+            "extension.cart": {
+                "$ref": "schemas/extensions/cart.json"
+            },
+            "extension.order": {
+                "$ref": "schemas/extensions/order.json"
+            }
+        }
     }
 }

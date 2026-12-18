@@ -1,0 +1,20 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [
+        "variants"
+    ],
+    "properties": {
+        "variants": {
+            "type": "object",
+            "description": "SKU đã hết hàng thật và còn suất đặt trước: `<variant id>` → ngày dự kiến có hàng `Y-m-d`, null khi chưa có ngày.",
+            "additionalProperties": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+        }
+    }
+}

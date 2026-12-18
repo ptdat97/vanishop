@@ -1,0 +1,13 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [
+        "low_stock"
+    ],
+    "properties": {
+        "low_stock": {
+            "type": "boolean",
+            "description": "Tổng số bán được của sản phẩm còn ít (hiện nhãn \"Sắp hết\")."
+        }
+    }
+}
