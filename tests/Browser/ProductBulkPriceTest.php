@@ -100,7 +100,7 @@ it('tự lọc, chọn toàn bộ kết quả một lần và giữ bộ lọc k
         ->click('[data-page-back]')
         ->assertQueryStringHas('q', 'OPS31')
         ->assertValue($search, 'OPS31')
-        ->click('button >> text=Xóa bộ lọc')
+        ->click('[data-filter-clear]')
         ->waitForText('Chọn tất cả 32 sản phẩm khớp bộ lọc')
         ->assertQueryStringMissing('q')
         ->assertNoJavaScriptErrors();

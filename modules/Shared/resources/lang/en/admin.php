@@ -209,6 +209,12 @@ return [
         'rows_per_page' => 'Rows per page',
         'showing_from_total_results' => 'Showing :from–:to of :total results',
     ],
+    'list_filter_bar' => [
+        'active' => 'Filtered by:',
+        'remove' => 'Remove filter :label',
+        'clear' => 'Clear filters',
+        'search' => 'Search',
+    ],
     'period_picker' => [
         'apply' => 'View',
         'from' => 'From',

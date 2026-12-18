@@ -5,6 +5,8 @@ import DataTable from '@admin/Components/DataTable.vue';
 import ExtensionActions from '@admin/Components/Extensions/ExtensionActions.vue';
 import ExtensionFilters from '@admin/Components/Extensions/ExtensionFilters.vue';
 import ExtensionTools from '@admin/Components/Extensions/ExtensionTools.vue';
+import ListFilterBar from '@admin/Components/ListFilterBar.vue';
+import { extensionChips, filterChips } from '@admin/listFilters';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Pagination from '@admin/Components/Pagination.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
@@ -12,7 +14,7 @@ import { useMoney } from '@admin/money';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import type { ExtensionList, ListPageProps } from '@admin/types';
 import { Head, Link } from '@inertiajs/vue3';
-import { reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import type { PromotionLabels } from '../../labels';
 
 const props = defineProps<{
@@ -51,6 +53,18 @@ const q = ref(props.filters.q);
 const reload = (page = 1, pageSize = props.pagination.per_page, sort = props.sort): void =>
     list.visit({ q: q.value, ext: { ...ext }, ...list.sortQuery(sort), page, per_page: pageSize });
 watch(ext, () => reload());
+const chips = computed(() => [
+    ...filterChips([{ key: 'q', label: t('shared::admin.list_filter_bar.search'), value: props.filters.q }]),
+    ...extensionChips(props.extensions.filters, props.extensions.filterValues),
+]);
+function removeFilter(key: string): void {
+    if (key.startsWith('ext.')) {
+        ext[key.slice(4)] = ''; // watch(ext) tải lại
+    } else {
+        q.value = '';
+        reload();
+    }
+}
 
 const money = useMoney();
 const columns = [
@@ -85,15 +99,13 @@ function promotionUrl(promotion: { managed: boolean; edit_url: string }): string
         <Link v-if="canManage" :href="`${baseUrl}/create`" :class="primaryButton">{{ t('promotion::admin.promotions_index.add_promotion') }}</Link>
     </PageHeader>
     <ExtensionTools :tools="extensions.tools ?? []" />
-    <form class="mb-3 flex flex-wrap items-center gap-2" @submit.prevent="reload()">
+    <ListFilterBar :list="list" :chips="chips" @submit="reload()" @remove="removeFilter">
         <div class="w-72">
             <input v-model="q" type="search" :class="inputClass" :placeholder="t('promotion::admin.promotions_index.name_or_voucher_code')" :aria-label="t('promotion::admin.promotions_index.search_promotions')" />
         </div>
         <button type="submit" :class="secondaryButton">{{ t('promotion::admin.promotions_index.search') }}</button>
-    </form>
-    <div v-if="extensions.filters.length" class="mb-2 flex flex-wrap items-center gap-2 text-sm">
         <ExtensionFilters v-model="ext" :filters="extensions.filters" />
-    </div>
+    </ListFilterBar>
     <DataTable v-model:selected="selected" :sort="sort" :list="list" @sort="(next) => reload(1, pagination.per_page, next)" :extensions="extensions" :columns="columns" :rows="promotions" :row-label="(promotion) => promotion.name" :row-url="promotionUrl" :empty-text="t('promotion::admin.promotions_index.no_promotions_yet')">
         <template v-if="extensions.actions.length" #bulk>
             <ExtensionActions :actions="extensions.actions" :ids="selected" :selection-description="t('promotion::admin.promotions_index.promotions')" />

@@ -145,6 +145,7 @@ return [
         'stock_import_preview' => 'Stock import preview',
     ],
     'stock_index' => [
+        'product_code' => 'Product code',
         'finished' => 'Done —',
         'warehouse' => 'Warehouse',
         'action_selected_count_skus_selection' => ':action for :selected_count SKUs :selection_scope at :code?',
@@ -162,7 +163,6 @@ return [
         'bulk_actions' => 'Bulk actions',
         'cancel' => 'Cancel',
         'choose_csv_file' => 'Choose CSV file',
-        'clear_filter' => 'Clear filter',
         'conflicts_conflicts_stock_changed_after' => ', conflicts :conflicts (stock changed after the preview)',
         'create_main_warehouse' => 'Create main warehouse',
         'create_main_warehouse_ships_online' => 'Create a "Main warehouse" (ships online orders, stock managed in VaniShop), then enter stock.',
@@ -232,7 +232,6 @@ return [
         'type_stock_into_cells_enter' => 'Type stock into the cells (Enter: next row) and Save, or select several SKUs to bulk edit. Sellable = stock − reserved − safety stock.',
         'unchanged_unchanged' => ', unchanged :unchanged',
         'unlimited' => 'Unlimited',
-        'viewing_code_product' => 'Viewing code :product',
         'warehouse_code_export_csv_file' => '— the warehouse code. An "Export CSV" file can be edited and imported back. The next step is a preview; nothing is written yet.',
         'warehouse_name' => 'Warehouse name',
         'warehouse_operations' => 'Warehouse operations',

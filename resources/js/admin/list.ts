@@ -1,6 +1,6 @@
 import { router, usePage } from '@inertiajs/vue3';
-import { computed, ref, type ComputedRef, type Ref } from 'vue';
-import { hasFilters, NOT_FILTERS } from './listFilters';
+import { computed, ref, watch, type ComputedRef, type Ref } from 'vue';
+import { hasFilters, NOT_FILTERS, restoreListUrl } from './listFilters';
 
 export { hasFilters } from './listFilters';
 
@@ -35,6 +35,28 @@ export function cleanQuery(query: Record<string, QueryValue>): Record<string, Qu
     return result;
 }
 
+const LIST_URL_KEY = 'vani.admin.list:';
+const pathOf = (url: string): string => new URL(url, window.location.origin).pathname;
+
+/** Lưu URL (kèm bộ lọc) của danh sách đang xem, trong phiên của tab — mũi tên quay lại ở trang chi tiết dùng lại (L99). */
+function rememberListUrl(url: string): void {
+    try {
+        window.sessionStorage.setItem(LIST_URL_KEY + pathOf(url), url);
+    } catch {
+        // sessionStorage bị chặn: quay lại về danh sách không bộ lọc.
+    }
+}
+
+/** `PageHeader :back-url`: URL danh sách kèm bộ lọc nhân viên vừa xem (nếu `backUrl` chưa có query). */
+export function rememberedListUrl(backUrl: string): string {
+    if (typeof window === 'undefined') return backUrl;
+    try {
+        return restoreListUrl(backUrl, window.sessionStorage.getItem(LIST_URL_KEY + pathOf(backUrl)));
+    } catch {
+        return backUrl;
+    }
+}
+
 export interface ListQueryOptions {
     /** Khoá query giữ nguyên khi xoá bộ lọc và không tính là bộ lọc (vd. tab trạng thái của màn hình). */
     keep?: string[];
@@ -62,6 +84,9 @@ export function useListQuery(url: () => string, options: ListQueryOptions = {}):
     const loading = ref(false);
     const page = usePage();
     const search = computed(() => (page.url.includes('?') ? page.url.slice(page.url.indexOf('?')) : ''));
+    if (typeof window !== 'undefined') {
+        watch(() => page.url, rememberListUrl, { immediate: true });
+    }
 
     return {
         loading,

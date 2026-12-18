@@ -19,6 +19,8 @@ import Select from '@admin/Components/Select.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import ExtensionActions from '@admin/Components/Extensions/ExtensionActions.vue';
 import ExtensionFilters from '@admin/Components/Extensions/ExtensionFilters.vue';
+import ListFilterBar from '@admin/Components/ListFilterBar.vue';
+import { extensionChips, filterChips } from '@admin/listFilters';
 import OrderWorkDialog from '../../Components/OrderWorkDialog.vue';
 
 import {
@@ -248,12 +250,6 @@ const workAssigneeOptions = computed(() => [
     ...makeOptions(props.work.filterAssignees, props.work.filterAssignees),
 ]);
 
-const hasActiveFilters = computed(
-    () =>
-        Object.values(form).some((value) => value !== '') ||
-        Object.values(ext).some((value) => value !== ''),
-);
-
 /* --------------------------------------------------------------------------
  * Queue tabs
  * -------------------------------------------------------------------------- */
@@ -352,6 +348,31 @@ function search(
 
 function changePageSize(pageSize: number): void {
     search(1, pageSize);
+}
+
+/** Chip bộ lọc đang áp — trừ tab hàng đợi (giai đoạn, quá 24 giờ, cần xử lý) đã hiện ở thanh tab. */
+const chips = computed(() => [
+    ...filterChips([
+        { key: 'q', label: t('shared::admin.list_filter_bar.search'), value: props.filters.q },
+        { key: 'payment_method', label: t('ordering::admin.orders_index.payment_method'), value: props.filters.payment_method, options: paymentMethodOptions.value },
+        { key: 'payment_status', label: t('ordering::admin.orders_index.payment_status'), value: props.filters.payment_status, options: paymentStatusOptions.value },
+        { key: 'source', label: t('ordering::admin.orders_index.order_source'), value: props.filters.source, options: sourceOptions.value },
+        { key: 'status', label: t('ordering::admin.orders_index.order_status'), value: props.filters.status, options: statusOptions.value },
+        { key: 'from', label: t('ordering::admin.orders_index.placed_from'), value: props.filters.from },
+        { key: 'to', label: t('ordering::admin.orders_index.placed'), value: props.filters.to },
+        { key: 'work_label', label: t('ordering::admin.order_work.label'), value: props.filters.work_label },
+        { key: 'assignee', label: t('ordering::admin.order_work.assignee'), value: props.filters.assignee, options: workAssigneeOptions.value },
+    ]),
+    ...extensionChips(props.extensions.filters, props.extensions.filterValues),
+]);
+
+function removeFilter(key: string): void {
+    if (key.startsWith('ext.')) {
+        ext[key.slice(4)] = '';
+    } else {
+        form[key as keyof Filters] = '';
+    }
+    search();
 }
 
 function clearFilters(): void {
@@ -770,66 +791,60 @@ function submitBulkStatus(): void {
     </p>
 
     <!-- Filters -->
-    <form class="mb-4 space-y-2" @submit.prevent="search()">
-        <div class="grid gap-2 sm:grid-cols-[1fr_auto_auto]">
-            <input v-model="form.q" :class="inputClass" :placeholder="t('ordering::admin.orders_index.order_number_phone')
-                " :aria-label="t('ordering::admin.orders_index.search_orders')
+    <ListFilterBar :list="list" :chips="chips" class="mb-4" @submit="search()" @remove="removeFilter" @clear="clearFilters">
+        <div class="w-full space-y-2">
+            <div class="grid gap-2 sm:grid-cols-[1fr_auto_auto]">
+                <input v-model="form.q" :class="inputClass" :placeholder="t('ordering::admin.orders_index.order_number_phone')
+                    " :aria-label="t('ordering::admin.orders_index.search_orders')
+                        " />
+
+                <button type="button" :class="secondaryButton" :aria-expanded="moreFilters"
+                    @click="moreFilters = !moreFilters">
+                    {{ t('ordering::admin.orders_index.filters') }}
+                </button>
+
+                <button type="submit" :class="primaryButton" :disabled="list.loading.value">
+                    {{ t('ordering::admin.orders_index.filter') }}
+                </button>
+            </div>
+
+            <div v-if="moreFilters" class="grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
+                <ExtensionFilters v-model="ext" :filters="extensions.filters" />
+
+                <Select v-model="form.payment_method" :options="paymentMethodOptions" :empty-label="t(
+                    'ordering::admin.orders_index.all_payment_methods',
+                )
+                    " :aria-label="t('ordering::admin.orders_index.payment_method')
+                        " />
+
+                <Select v-model="form.payment_status" :options="paymentStatusOptions" :empty-label="t(
+                    'ordering::admin.orders_index.all_payment_statuses',
+                )
+                    " :aria-label="t('ordering::admin.orders_index.payment_status')
+                        " />
+
+                <Select v-model="form.source" :options="sourceOptions" :empty-label="t(
+                    'ordering::admin.orders_index.all_order_sources',
+                )
+                    " :aria-label="t('ordering::admin.orders_index.order_source')
+                        " />
+
+                <Select v-model="form.status" :options="statusOptions" :empty-label="t(
+                    'ordering::admin.orders_index.all_order_statuses',
+                )
+                    " :aria-label="t('ordering::admin.orders_index.order_status')
+                        " />
+
+                <DateInput v-model="form.from" :aria-label="t('ordering::admin.orders_index.placed_from')
                     " />
 
-            <button type="button" :class="secondaryButton" :aria-expanded="moreFilters"
-                @click="moreFilters = !moreFilters">
-                {{ t('ordering::admin.orders_index.filters') }}
-            </button>
-
-            <button type="submit" :class="primaryButton" :disabled="list.loading.value">
-                {{ t('ordering::admin.orders_index.filter') }}
-            </button>
-
-            <button v-if="hasActiveFilters" type="button" :class="secondaryButton" @click="clearFilters">
-                {{
-                    t(
-                        'ordering::admin.orders_index.clear_all_filters',
-                    )
-                }}
-            </button>
+                <DateInput v-model="form.to" :aria-label="t('ordering::admin.orders_index.placed')
+                    " />
+                <Select v-model="form.work_label" :options="workLabelOptions" :empty-label="t('ordering::admin.order_work.all_labels')" :aria-label="t('ordering::admin.order_work.label')" />
+                <Select v-model="form.assignee" :options="workAssigneeOptions" :empty-label="t('ordering::admin.order_work.all_assignees')" :aria-label="t('ordering::admin.order_work.assignee')" />
+            </div>
         </div>
-
-        <div v-if="moreFilters" class="grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
-            <ExtensionFilters v-model="ext" :filters="extensions.filters" />
-
-            <Select v-model="form.payment_method" :options="paymentMethodOptions" :empty-label="t(
-                'ordering::admin.orders_index.all_payment_methods',
-            )
-                " :aria-label="t('ordering::admin.orders_index.payment_method')
-                    " />
-
-            <Select v-model="form.payment_status" :options="paymentStatusOptions" :empty-label="t(
-                'ordering::admin.orders_index.all_payment_statuses',
-            )
-                " :aria-label="t('ordering::admin.orders_index.payment_status')
-                    " />
-
-            <Select v-model="form.source" :options="sourceOptions" :empty-label="t(
-                'ordering::admin.orders_index.all_order_sources',
-            )
-                " :aria-label="t('ordering::admin.orders_index.order_source')
-                    " />
-
-            <Select v-model="form.status" :options="statusOptions" :empty-label="t(
-                'ordering::admin.orders_index.all_order_statuses',
-            )
-                " :aria-label="t('ordering::admin.orders_index.order_status')
-                    " />
-
-            <DateInput v-model="form.from" :aria-label="t('ordering::admin.orders_index.placed_from')
-                " />
-
-            <DateInput v-model="form.to" :aria-label="t('ordering::admin.orders_index.placed')
-                " />
-            <Select v-model="form.work_label" :options="workLabelOptions" :empty-label="t('ordering::admin.order_work.all_labels')" :aria-label="t('ordering::admin.order_work.label')" />
-            <Select v-model="form.assignee" :options="workAssigneeOptions" :empty-label="t('ordering::admin.order_work.all_assignees')" :aria-label="t('ordering::admin.order_work.assignee')" />
-        </div>
-    </form>
+    </ListFilterBar>
 
     <!-- Số đơn đang chọn cho trình đọc màn hình (thanh thao tác chỉ hiện khi đã chọn). -->
 

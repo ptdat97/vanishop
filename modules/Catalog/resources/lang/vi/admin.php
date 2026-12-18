@@ -307,7 +307,6 @@ return [
         'conflict' => 'Một danh mục hoặc bộ sưu tập chỉ có thể được thêm hoặc gỡ trong cùng một lần lưu.',
     ],
     'products_index' => [
-        'clear_filters' => 'Xóa bộ lọc',
         'clear_selection' => 'Bỏ chọn tất cả',
         'select_results_failed' => 'Không thể chọn kết quả. Hãy thử lại.',
         'actual_stock_warehouse_before_subtracting' => 'Số tồn thực tế trong kho (chưa trừ hàng đang giữ cho đơn).',

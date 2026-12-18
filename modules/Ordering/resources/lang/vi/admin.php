@@ -31,7 +31,6 @@ return [
         'all_order_statuses' => 'Mọi trạng thái đơn',
         'all_payment_methods' => 'Mọi cách thanh toán',
         'all_payment_statuses' => 'Mọi trạng thái thanh toán',
-        'clear_all_filters' => 'Bỏ tất cả bộ lọc',
         'clear_filter' => 'Bỏ lọc',
         'count_orders_current_page_selected' => 'Đã chọn :count đơn trên trang hiện tại',
         'create_order' => 'Tạo đơn',

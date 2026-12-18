@@ -307,7 +307,6 @@ return [
         'conflict' => 'Choose either add or remove for each category or collection in the same update.',
     ],
     'products_index' => [
-        'clear_filters' => 'Clear filters',
         'clear_selection' => 'Clear selection',
         'select_results_failed' => 'Could not select results. Try again.',
         'actual_stock_warehouse_before_subtracting' => 'Actual stock in the warehouse (before subtracting stock reserved for orders).',

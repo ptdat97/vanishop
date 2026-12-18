@@ -3,6 +3,8 @@ import { t } from '@admin/i18n';
 import { useListQuery, type ListSortState } from '@admin/list';
 import DataTable from '@admin/Components/DataTable.vue';
 import ExtensionFilters from '@admin/Components/Extensions/ExtensionFilters.vue';
+import ListFilterBar from '@admin/Components/ListFilterBar.vue';
+import { extensionChips, filterChips } from '@admin/listFilters';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Pagination from '@admin/Components/Pagination.vue';
 import Select from '@admin/Components/Select.vue';
@@ -51,18 +53,25 @@ const filters = reactive<CustomerFilters>({
     tag: props.filters.tag ?? '',
 });
 const ext = reactive<Record<string, string>>({ ...props.extensions.filterValues });
-const hasActiveFilters = computed(() =>
-    Object.values(filters).some((value) => value !== '' && value !== null) || Object.values(ext).some((value) => value !== ''),
-);
+const chips = computed(() => [
+    ...filterChips([
+        { key: 'q', label: t('shared::admin.list_filter_bar.search'), value: props.filters.q },
+        { key: 'status', label: t('customer::admin.customers_index.status'), value: props.filters.status, options: props.labels.customer_status },
+        { key: 'group', label: t('customer::admin.customers_index.customer_groups'), value: props.filters.group, options: recordOptions(props.groups, (group) => group.name) },
+        { key: 'tag', label: 'Tag', value: props.filters.tag },
+    ]),
+    ...extensionChips(props.extensions.filters, props.extensions.filterValues),
+]);
 
 function search(page?: number, pageSize = props.pagination.per_page, sort = props.sort): void {
     list.visit({ ...filters, ext: { ...ext }, ...list.sortQuery(sort), page, per_page: pageSize });
 }
 
-function clearFilters(): void {
-    Object.assign(filters, { q: '', status: '', group: null, tag: '' });
-    for (const key of Object.keys(ext)) {
-        ext[key] = '';
+function removeFilter(key: string): void {
+    if (key.startsWith('ext.')) {
+        ext[key.slice(4)] = '';
+    } else {
+        Object.assign(filters, { [key]: key === 'group' ? null : '' });
     }
     search();
 }
@@ -81,7 +90,7 @@ function changePageSize(pageSize: number): void {
     <PageHeader :title="t('customer::admin.customers_index.customers')" :subtitle="t('customer::admin.customers_index.total_customers', { total: pagination.total })">
     </PageHeader>
 
-    <form class="mb-3 flex flex-wrap items-center gap-2" @submit.prevent="search()">
+    <ListFilterBar :list="list" :chips="chips" @submit="search()" @remove="removeFilter">
         <input v-model="filters.q" :class="[inputClass, 'w-72']" :placeholder="t('customer::admin.customers_index.phone_email_name_customer_id')" :aria-label="t('customer::admin.customers_index.search_customers')" />
         <div class="w-48">
             <Select v-model="filters.status" :options="codeOptions(statuses, labels.customer_status)" :empty-label="t('customer::admin.customers_index.all_statuses')" :aria-label="t('customer::admin.customers_index.status')" />
@@ -92,9 +101,7 @@ function changePageSize(pageSize: number): void {
         <input v-model="filters.tag" :class="[inputClass, 'w-36']" placeholder="Tag" :aria-label="t('customer::admin.customers_index.customer_tag')" />
         <ExtensionFilters v-model="ext" :filters="extensions.filters" />
         <button type="submit" :class="secondaryButton">{{ t('customer::admin.customers_index.apply') }}</button>
-        <button v-if="hasActiveFilters" type="button" :class="secondaryButton" @click="clearFilters">{{ t('customer::admin.customers_index.clear_all_filters') }}</button>
-        <span v-if="hasActiveFilters" class="text-xs text-indigo-700" aria-live="polite">{{ t('customer::admin.customers_index.filtering') }}</span>
-    </form>
+    </ListFilterBar>
 
     <DataTable :columns="columns" :rows="customers" :sort="sort" :list="list" @sort="(next) => search(1, pagination.per_page, next)" :extensions="{ ...extensions, actions: [] }" :extension-id="(customer) => customer.ref" :row-label="(customer) => customer.id" :row-url="customerUrl" :empty-text="t('customer::admin.customers_index.no_customers')">
         <template #cell-full_name="{ row }">

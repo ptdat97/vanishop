@@ -13,6 +13,8 @@ import Select from '@admin/Components/Select.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { getJson } from '@admin/http';
 import { labelOptions, recordOptions } from '@admin/options';
+import ListFilterBar from '@admin/Components/ListFilterBar.vue';
+import { extensionChips, filterChips } from '@admin/listFilters';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import { toast } from '@admin/toast';
 import type { ExtensionList, ListPageProps } from '@admin/types';
@@ -57,6 +59,17 @@ const appliedKey = computed(() => filterKey(cleanQuery(appliedFilters.value)));
 const list = useListQuery(() => baseUrl.value);
 const resultsReady = computed(() => draftKey.value === appliedKey.value && !list.loading.value);
 const brandOptions = computed(() => [{ value: 'none', label: t('catalog::admin.products_index.no_brand') }, ...props.filterOptions.brands.map((item) => ({ value: String(item.id), label: item.label }))]);
+const chips = computed(() => [
+    ...filterChips([
+        { key: 'q', label: t('shared::admin.list_filter_bar.search'), value: props.filters.q },
+        { key: 'status', label: t('catalog::admin.products_index.status'), value: props.filters.status, options: props.labels.product_status },
+        { key: 'category', label: t('catalog::admin.products_form.category'), value: props.filters.category, options: recordOptions(props.filterOptions.categories) },
+        { key: 'brand', label: t('catalog::admin.products_index.brand'), value: props.filters.brand, options: brandOptions.value },
+        { key: 'collection', label: t('catalog::admin.products_index.collections'), value: props.filters.collection, options: recordOptions(props.filterOptions.collections) },
+        { key: 'missing', label: t('catalog::admin.products_index.missing_data'), value: props.filters.missing, options: props.filterOptions.missing },
+    ]),
+    ...extensionChips(props.extensions.filters, props.extensions.filterValues),
+]);
 const classificationOptions = computed(() => ({ ...props.filterOptions, collections: props.filterOptions.collections.filter((collection) => !collection.automatic) }));
 const selected = ref<number[]>([]);
 // "Chọn tất cả kết quả lọc" (A5): id mọi sản phẩm khớp bộ lọc đang áp dụng (tối đa 2000) — thao tác hàng loạt nhận danh sách này.
@@ -159,8 +172,13 @@ function search(pageNumber = 1, pageSize = props.pagination.per_page, sort = pro
     list.visit({ ...filterQuery.value, ...list.sortQuery(sort), page: pageNumber, per_page: pageSize });
 }
 
-function clearFilters(): void {
-    Object.assign(filters, { q: '', status: '', category: '', brand: '', collection: '', missing: '', ext: {} });
+/** Bỏ một chip: đổi ô lọc → bộ lọc tự áp (như khi chọn). */
+function removeFilter(key: string): void {
+    if (key.startsWith('ext.')) {
+        filters.ext = { ...filters.ext, [key.slice(4)]: '' };
+    } else {
+        Object.assign(filters, { [key]: '' });
+    }
 }
 
 function changePageSize(pageSize: number): void {
@@ -305,20 +323,21 @@ onBeforeUnmount(() => {
             </template>
         </Offcanvas>
 
-        <form class="@container mb-3 space-y-2" data-product-filters @submit.prevent="search()">
-            <div class="flex flex-wrap gap-2">
-                <div class="min-w-0 basis-full @5xl:flex-[2_1_15rem]"><input v-model="filters.q" :class="inputClass" type="search" :placeholder="t('catalog::admin.products_index.search_name_code_accents_optional')" :aria-label="t('catalog::admin.products_index.search_products')" /></div>
-                <div class="min-w-0 flex-[1_1_8.5rem]"><Select v-model="filters.status" :options="labelOptions(labels.product_status)" :empty-label="t('catalog::admin.products_index.all_statuses')" :aria-label="t('catalog::admin.products_index.status')" /></div>
-                <div v-if="filterOptions.categories.length" class="min-w-0 flex-[1_1_8.5rem]"><Select v-model="filters.category" :options="recordOptions(filterOptions.categories)" :empty-label="t('catalog::admin.products_index.all_categories')" :aria-label="t('catalog::admin.products_index.category_including_subcategories')" /></div>
-                <div class="min-w-0 flex-[1_1_8.5rem]"><Select v-model="filters.brand" :options="brandOptions" :empty-label="t('catalog::admin.products_index.all_brands')" :aria-label="t('catalog::admin.products_index.brand')" /></div>
-                <div v-if="filterOptions.collections.length" class="min-w-0 flex-[1_1_8.5rem]"><Select v-model="filters.collection" :options="recordOptions(filterOptions.collections)" :empty-label="t('catalog::admin.products_index.all_collections')" :aria-label="t('catalog::admin.products_index.collections')" /></div>
-                <div class="min-w-0 flex-[1_1_8.5rem]"><Select v-model="filters.missing" :options="labelOptions(filterOptions.missing)" :empty-label="t('catalog::admin.products_index.complete_missing_data')" :aria-label="t('catalog::admin.products_index.missing_data')" /></div>
+        <ListFilterBar :list="list" :chips="chips" data-product-filters @submit="search()" @remove="removeFilter">
+            <div class="@container w-full space-y-2">
+                <div class="flex flex-wrap gap-2">
+                    <div class="min-w-0 basis-full @5xl:flex-[2_1_15rem]"><input v-model="filters.q" :class="inputClass" type="search" :placeholder="t('catalog::admin.products_index.search_name_code_accents_optional')" :aria-label="t('catalog::admin.products_index.search_products')" /></div>
+                    <div class="min-w-0 flex-[1_1_8.5rem]"><Select v-model="filters.status" :options="labelOptions(labels.product_status)" :empty-label="t('catalog::admin.products_index.all_statuses')" :aria-label="t('catalog::admin.products_index.status')" /></div>
+                    <div v-if="filterOptions.categories.length" class="min-w-0 flex-[1_1_8.5rem]"><Select v-model="filters.category" :options="recordOptions(filterOptions.categories)" :empty-label="t('catalog::admin.products_index.all_categories')" :aria-label="t('catalog::admin.products_index.category_including_subcategories')" /></div>
+                    <div class="min-w-0 flex-[1_1_8.5rem]"><Select v-model="filters.brand" :options="brandOptions" :empty-label="t('catalog::admin.products_index.all_brands')" :aria-label="t('catalog::admin.products_index.brand')" /></div>
+                    <div v-if="filterOptions.collections.length" class="min-w-0 flex-[1_1_8.5rem]"><Select v-model="filters.collection" :options="recordOptions(filterOptions.collections)" :empty-label="t('catalog::admin.products_index.all_collections')" :aria-label="t('catalog::admin.products_index.collections')" /></div>
+                    <div class="min-w-0 flex-[1_1_8.5rem]"><Select v-model="filters.missing" :options="labelOptions(filterOptions.missing)" :empty-label="t('catalog::admin.products_index.complete_missing_data')" :aria-label="t('catalog::admin.products_index.missing_data')" /></div>
+                </div>
+                <div v-if="extensions.filters.length" class="flex flex-wrap items-center gap-2 [&>button[role=combobox]]:w-auto">
+                    <ExtensionFilters v-model="filters.ext" :filters="extensions.filters" />
+                </div>
             </div>
-            <div v-if="extensions.filters.length || Object.keys(filterQuery).length" class="flex flex-wrap items-center gap-2 [&>button[role=combobox]]:w-auto">
-                <ExtensionFilters v-model="filters.ext" :filters="extensions.filters" />
-                <button v-if="Object.keys(filterQuery).length" type="button" :class="secondaryButton" @click="clearFilters">{{ t('catalog::admin.products_index.clear_filters') }}</button>
-            </div>
-        </form>
+        </ListFilterBar>
 
         <div v-show="actionIds.length" class="mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-white p-2 text-sm" data-product-bulk-bar>
             <span v-if="!matching" class="px-2 font-medium text-slate-700">{{ t('catalog::admin.products_index.count_selected', { count: actionIds.length }) }}</span>

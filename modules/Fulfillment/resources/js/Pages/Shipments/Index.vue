@@ -5,6 +5,8 @@ import DataTable from '@admin/Components/DataTable.vue';
 import ExtensionActions from '@admin/Components/Extensions/ExtensionActions.vue';
 import ExtensionFilters from '@admin/Components/Extensions/ExtensionFilters.vue';
 import ExtensionTools from '@admin/Components/Extensions/ExtensionTools.vue';
+import ListFilterBar from '@admin/Components/ListFilterBar.vue';
+import { extensionChips, filterChips } from '@admin/listFilters';
 import FileInput from '@admin/Components/FileInput.vue';
 import MoneyText from '@admin/Components/MoneyText.vue';
 import Offcanvas from '@admin/Components/Offcanvas.vue';
@@ -101,7 +103,13 @@ function submitTrackingStatus(): void {
         },
     });
 }
-const hasActiveFilters = computed(() => Boolean(filters.order || filters.status || Object.values(ext).some(Boolean)));
+const chips = computed(() => [
+    ...filterChips([
+        { key: 'order', label: t('fulfillment::admin.shipments_index.orders'), value: props.filters.order },
+        { key: 'status', label: t('fulfillment::admin.shipments_index.status'), value: props.filters.status, options: props.labels.shipment_status },
+    ]),
+    ...extensionChips(props.extensions.filters, props.extensions.filterValues),
+]);
 const errors = computed(() => usePage().props.errors as Record<string, string>);
 const columns = [
     { key: 'order_number', label: t('fulfillment::admin.shipments_index.order'), class: 'font-mono' },
@@ -133,10 +141,12 @@ function changePageSize(perPage: number): void {
     search(undefined, perPage);
 }
 
-function clearFilters(): void {
-    filters.order = '';
-    filters.status = '';
-    Object.keys(ext).forEach((key) => (ext[key] = ''));
+function removeFilter(key: string): void {
+    if (key.startsWith('ext.')) {
+        ext[key.slice(4)] = '';
+    } else {
+        filters[key as 'order' | 'status'] = '';
+    }
     search();
 }
 
@@ -219,14 +229,12 @@ async function cancel(id: number): Promise<void> {
 
     <ExtensionTools :tools="extensions.tools ?? []" />
 
-    <form class="mb-4 grid gap-2 sm:grid-cols-3" @submit.prevent="search()">
-        <input v-model="filters.order" :class="inputClass" :placeholder="t('fulfillment::admin.shipments_index.orders')" :aria-label="t('fulfillment::admin.shipments_index.orders')" />
-        <Select v-model="filters.status" :options="codeOptions(statuses, labels.shipment_status)" :empty-label="t('fulfillment::admin.shipments_index.all_statuses')" :aria-label="t('fulfillment::admin.shipments_index.status')" />
+    <ListFilterBar :list="list" :chips="chips" @submit="search()" @remove="removeFilter">
+        <input v-model="filters.order" :class="[inputClass, 'w-full sm:w-64']" :placeholder="t('fulfillment::admin.shipments_index.orders')" :aria-label="t('fulfillment::admin.shipments_index.orders')" />
+        <div class="w-full sm:w-48"><Select v-model="filters.status" :options="codeOptions(statuses, labels.shipment_status)" :empty-label="t('fulfillment::admin.shipments_index.all_statuses')" :aria-label="t('fulfillment::admin.shipments_index.status')" /></div>
         <ExtensionFilters v-model="ext" :filters="extensions.filters" />
         <button type="submit" :class="primaryButton">{{ t('fulfillment::admin.shipments_index.apply') }}</button>
-        <button v-if="hasActiveFilters" type="button" :class="secondaryButton" @click="clearFilters">{{ t('fulfillment::admin.shipments_index.clear_filters') }}</button>
-        <span v-if="hasActiveFilters" class="self-center text-xs text-indigo-700" aria-live="polite">{{ t('fulfillment::admin.shipments_index.filtering') }}</span>
-    </form>
+    </ListFilterBar>
 
     <div v-if="order" class="mb-4 flex items-center justify-between rounded-lg border border-slate-200 bg-white p-4 text-sm">
         <span>{{ t('fulfillment::admin.shipments_index.order') }} <span class="font-mono">{{ order.number }}</span> · {{ order.status_label }}</span>

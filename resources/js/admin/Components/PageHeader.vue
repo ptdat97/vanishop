@@ -1,17 +1,21 @@
 <script setup lang="ts">
 import { t } from '@admin/i18n';
+import { rememberedListUrl } from '@admin/list';
 import { actionFocusClass } from '@admin/styles';
 import { Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
 
 /**
  * Đầu trang Admin. Trang chi tiết/tạo/sửa truyền `backUrl` (mũi tên quay lại danh sách cạnh tiêu đề) và đặt badge trạng thái
- * ở slot `badges`; slot mặc định chỉ chứa thao tác (Lưu, In, Huỷ phiếu…), không chứa nút điều hướng.
+ * ở slot `badges`; slot mặc định chỉ chứa thao tác (Lưu, In, Huỷ phiếu…), không chứa nút điều hướng. `backUrl` không kèm query
+ * → quay về danh sách với bộ lọc nhân viên vừa xem trong tab này (`useListQuery` ghi nhớ).
  */
-defineProps<{
+const props = defineProps<{
     title: string;
     subtitle?: string;
     backUrl?: string;
 }>();
+const backHref = computed(() => (props.backUrl ? rememberedListUrl(props.backUrl) : undefined));
 </script>
 
 <template>
@@ -22,7 +26,7 @@ defineProps<{
         <header class="flex min-w-0 flex-[1_1_12rem] items-start gap-3" data-page-info>
             <Link
                 v-if="backUrl"
-                :href="backUrl"
+                :href="backHref"
                 :class="actionFocusClass"
                 class="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-700 hover:border-slate-900 hover:text-slate-900"
                 :aria-label="t('shared::admin.layout.back')"

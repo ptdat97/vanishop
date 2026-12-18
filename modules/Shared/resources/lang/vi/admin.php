@@ -209,6 +209,12 @@ return [
         'rows_per_page' => 'Số dòng mỗi trang',
         'showing_from_total_results' => 'Đang xem :from–:to trên :total kết quả',
     ],
+    'list_filter_bar' => [
+        'active' => 'Đang lọc:',
+        'remove' => 'Bỏ lọc :label',
+        'clear' => 'Xoá bộ lọc',
+        'search' => 'Tìm',
+    ],
     'period_picker' => [
         'apply' => 'Xem',
         'from' => 'Từ ngày',

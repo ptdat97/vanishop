@@ -4,6 +4,8 @@ import { useAdminForm } from '@admin/forms';
 import DataTable from '@admin/Components/DataTable.vue';
 import ExtensionActions from '@admin/Components/Extensions/ExtensionActions.vue';
 import ExtensionFilters from '@admin/Components/Extensions/ExtensionFilters.vue';
+import ListFilterBar from '@admin/Components/ListFilterBar.vue';
+import { extensionChips, filterChips } from '@admin/listFilters';
 import ExtensionTools from '@admin/Components/Extensions/ExtensionTools.vue';
 import FileInput from '@admin/Components/FileInput.vue';
 import Offcanvas from '@admin/Components/Offcanvas.vue';
@@ -62,7 +64,16 @@ const filterOptions = computed(() => [
     { value: 'low', label: t('inventory::admin.stock_index.low_stock_threshold', { threshold: props.threshold }) },
 ]);
 const valueOptions = (filter: OptionFilter) => filter.values.map((code) => ({ value: code, label: code }));
-const hasOptionFilter = computed(() => Object.values(props.query.options ?? {}).some((code) => code !== ''));
+const appliedOptions = computed<Record<string, string>>(() => (Array.isArray(props.query.options) ? {} : (props.query.options ?? {})));
+const chips = computed(() => [
+    ...filterChips([
+        { key: 'q', label: t('shared::admin.list_filter_bar.search'), value: props.query.q },
+        { key: 'product', label: t('inventory::admin.stock_index.product_code'), value: props.query.product },
+        { key: 'filter', label: t('inventory::admin.stock_index.availability'), value: props.query.filter === 'all' ? '' : props.query.filter, options: filterOptions.value },
+        ...props.optionFilters.map((filter) => ({ key: `opt.${filter.code}`, label: filter.name, value: appliedOptions.value[filter.code] })),
+    ]),
+    ...extensionChips(props.extensions.filters, Array.isArray(props.query.ext) ? {} : (props.query.ext ?? {})),
+]);
 const rows = computed<Row[]>(() => {
     let index = 0;
     return props.products.flatMap((product) => product.variants.map((variant, position) => ({ ...variant, first: position === 0, product, index: index++ })));
@@ -145,6 +156,17 @@ function find(): void {
 
 function changePageSize(perPage: number): void {
     void visit(params({ page: 1, per_page: perPage }));
+}
+
+function removeFilter(key: string): void {
+    if (key.startsWith('ext.')) {
+        ext[key.slice(4)] = '';
+    } else if (key.startsWith('opt.')) {
+        criteria.options[key.slice(4)] = '';
+    } else {
+        Object.assign(criteria, { [key]: key === 'filter' ? 'all' : '' });
+    }
+    void visit(params());
 }
 
 function clearFilters(): void {
@@ -350,7 +372,7 @@ onBeforeUnmount(() => runTimer && clearTimeout(runTimer));
         </template>
     </Offcanvas>
 
-    <form class="mb-4 flex flex-wrap items-center gap-2" @submit.prevent="find">
+    <ListFilterBar :list="list" :chips="chips" @submit="find" @remove="removeFilter" @clear="clearFilters">
         <input v-model="criteria.q" :class="[inputClass, 'max-w-sm']" :placeholder="t('inventory::admin.stock_index.product_name_silk_dress_code')" :aria-label="t('inventory::admin.stock_index.search')" />
         <Select v-model="criteria.filter" :options="filterOptions" class="w-44" :aria-label="t('inventory::admin.stock_index.availability')" />
         <Select
@@ -366,9 +388,7 @@ onBeforeUnmount(() => runTimer && clearTimeout(runTimer));
         />
         <ExtensionFilters v-model="ext" :filters="extensions.filters" />
         <button type="submit" :class="primaryButton">{{ t('inventory::admin.stock_index.filter') }}</button>
-        <button v-if="query.q || query.product || query.filter !== 'all' || hasOptionFilter" type="button" :class="secondaryButton" @click="clearFilters">{{ t('inventory::admin.stock_index.clear_filter') }}</button>
-        <span v-if="query.product" class="text-sm text-slate-600">{{ t('inventory::admin.stock_index.viewing_code_product', { product: query.product }) }}</span>
-    </form>
+    </ListFilterBar>
 
     <div v-if="locations.length" data-stock-grid>
         <DataTable :columns="columns" :rows="rows" :list="list" :row-class="(row) => (row.first ? 'align-top border-t-2 border-slate-200' : 'align-top')" :row-label="(row) => row.sku" :empty-text="t('inventory::admin.stock_index.no_matching_products')">

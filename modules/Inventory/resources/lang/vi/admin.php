@@ -145,6 +145,7 @@ return [
         'stock_import_preview' => 'Xem trước nhập tồn',
     ],
     'stock_index' => [
+        'product_code' => 'Mã sản phẩm',
         'finished' => 'Xong —',
         'warehouse' => 'Kho',
         'action_selected_count_skus_selection' => ':action cho :selected_count SKU :selection_scope tại :code?',
@@ -162,7 +163,6 @@ return [
         'bulk_actions' => 'Thao tác hàng loạt',
         'cancel' => 'Huỷ',
         'choose_csv_file' => 'Chọn file CSV',
-        'clear_filter' => 'Bỏ lọc',
         'conflicts_conflicts_stock_changed_after' => ', xung đột :conflicts (tồn đã đổi sau khi xem trước)',
         'create_main_warehouse' => 'Tạo Kho chính',
         'create_main_warehouse_ships_online' => 'Tạo "Kho chính" (giao đơn online, quản lý tồn tại VaniShop) rồi nhập số tồn.',
@@ -232,7 +232,6 @@ return [
         'type_stock_into_cells_enter' => 'Gõ số tồn vào ô (Enter: xuống dòng) rồi Lưu, hoặc chọn nhiều SKU để sửa hàng loạt. Bán được = tồn − đang giữ − tồn an toàn.',
         'unchanged_unchanged' => ', không đổi :unchanged',
         'unlimited' => 'Không giới hạn',
-        'viewing_code_product' => 'Đang xem mã :product',
         'warehouse_code_export_csv_file' => '— mã kho. File "Xuất CSV" sửa xong nhập lại được. Bước sau là xem trước, chưa ghi gì.',
         'warehouse_name' => 'Tên kho',
         'warehouse_operations' => 'Vận hành kho',

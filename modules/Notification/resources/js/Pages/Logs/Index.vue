@@ -2,6 +2,8 @@
 import { t } from '@admin/i18n';
 import { useListQuery, type ListSortState } from '@admin/list';
 import DataTable from '@admin/Components/DataTable.vue';
+import ListFilterBar from '@admin/Components/ListFilterBar.vue';
+import { filterChips } from '@admin/listFilters';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Pagination from '@admin/Components/Pagination.vue';
 import type { ListPageProps } from '@admin/types';
@@ -45,15 +47,19 @@ const tone = (status: string): 'neutral' | 'info' | 'success' | 'warning' | 'dan
     (({ queued: 'info', sent: 'success', failed: 'danger' }) as const)[status as 'queued'] ?? 'neutral';
 const filters = reactive({ q: props.filters.q, status: props.filters.status ?? '' });
 const list = useListQuery(() => props.baseUrl);
-const hasActiveFilters = computed(() => Boolean(filters.q || filters.status));
+const chips = computed(() =>
+    filterChips([
+        { key: 'q', label: t('shared::admin.list_filter_bar.search'), value: props.filters.q },
+        { key: 'status', label: t('notification::admin.logs_index.status'), value: props.filters.status, options: props.labels.log_status },
+    ]),
+);
 
 function search(page?: number, pageSize = props.pagination.per_page, sort = props.sort): void {
     list.visit({ ...filters, ...list.sortQuery(sort), page, per_page: pageSize });
 }
 
-function clearFilters(): void {
-    filters.q = '';
-    filters.status = '';
+function removeFilter(key: string): void {
+    filters[key as keyof typeof filters] = '';
     search();
 }
 
@@ -67,15 +73,13 @@ function changePageSize(pageSize: number): void {
     <PageHeader :title="t('notification::admin.logs_index.notification_log')" :subtitle="t('notification::admin.logs_index.total_messages_recipients_masked', { total: pagination.total })">
     </PageHeader>
 
-    <form class="mb-3 flex flex-wrap items-center gap-2" @submit.prevent="search()">
+    <ListFilterBar :list="list" :chips="chips" @submit="search()" @remove="removeFilter">
         <input v-model="filters.q" :class="[inputClass, 'w-72']" :placeholder="t('notification::admin.logs_index.recipient_key_order_placed12')" :aria-label="t('notification::admin.logs_index.search_notification_log')" />
         <div class="w-40">
             <Select v-model="filters.status" :options="codeOptions(statuses, labels.log_status)" :empty-label="t('notification::admin.logs_index.all_statuses')" :aria-label="t('notification::admin.logs_index.status')" />
         </div>
         <button type="submit" :class="secondaryButton">{{ t('notification::admin.logs_index.apply') }}</button>
-        <button v-if="hasActiveFilters" type="button" :class="secondaryButton" @click="clearFilters">{{ t('notification::admin.logs_index.clear_filters') }}</button>
-        <span v-if="hasActiveFilters" class="text-xs text-indigo-700" aria-live="polite">{{ t('notification::admin.logs_index.filtering') }}</span>
-    </form>
+    </ListFilterBar>
 
     <DataTable :columns="columns" :rows="logs" :sort="sort" :list="list" @sort="(next) => search(1, pagination.per_page, next)" :row-class="() => 'align-top'" :empty-text="t('notification::admin.logs_index.no_messages_yet')">
         <template #cell-created_at="{ row }">
