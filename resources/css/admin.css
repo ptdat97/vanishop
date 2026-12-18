@@ -104,6 +104,14 @@
         accent-color: var(--color-slate-900);
     }
 
+    /*
+     * Ô của lưới trong trang co được nhỏ hơn nội dung (mặc định `min-width: auto` của grid item): bảng rộng cuộn ngang trong
+     * khung của nó thay vì kéo cả trang rộng hơn màn hình điện thoại. `min-w-*` đặt riêng vẫn thắng (lớp utilities).
+     */
+    main .grid > * {
+        min-width: 0;
+    }
+
     /* Liên kết màu nhấn: gạch chân mảnh để nhận ra mà không cần màu (dễ nhìn, không lệ thuộc màu). */
     a.text-indigo-600,
     a.text-indigo-700 {

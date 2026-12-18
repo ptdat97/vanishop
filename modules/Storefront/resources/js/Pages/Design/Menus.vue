@@ -111,11 +111,11 @@ async function restore(version: number): Promise<void> {
 
         <section v-if="current && menu" class="space-y-4">
             <div class="flex flex-wrap items-center gap-2 text-sm">
-                <StatusBadge v-if="!menu.published_at" :label="t('storefront::admin.design_menus.not_published_store_uses_theme')" tone="warning" />
+                <StatusBadge v-if="!menu.published_at" :label="t('storefront::admin.design_menus.not_published_store_uses_theme')" tone="warning" class="max-w-full whitespace-normal!" />
                 <template v-else>
                     <StatusBadge :label="t('storefront::admin.design_menus.published')" tone="success" />
                     <span class="text-slate-500">{{ formatDate(menu.published_at) }}</span>
-                    <StatusBadge v-if="menu.has_changes || dirty" :label="t('storefront::admin.design_menus.has_unpublished_changes')" tone="warning" />
+                    <StatusBadge v-if="menu.has_changes || dirty" :label="t('storefront::admin.design_menus.has_unpublished_changes')" tone="warning" class="max-w-full whitespace-normal!" />
                 </template>
             </div>
             <p v-if="errors.items" class="text-sm text-red-600">{{ errors.items }}</p>

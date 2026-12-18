@@ -139,7 +139,8 @@ useShortcut('mod+k', () => (open.value = !open.value), { label: t('shared::admin
                 <input
                     ref="input"
                     v-model="term"
-                    type="search"
+                    type="text"
+                    enterkeyhint="search"
                     role="combobox"
                     aria-autocomplete="list"
                     :aria-expanded="items.length > 0"
@@ -177,7 +178,8 @@ useShortcut('mod+k', () => (open.value = !open.value), { label: t('shared::admin
                         {{ loading ? t('shared::admin.command_palette.searching') : failed ? t('shared::admin.command_palette.failed') : t('shared::admin.command_palette.no_results') }}
                     </p>
                 </div>
-                <div class="flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-200 bg-slate-50 px-4 py-2 text-xs text-slate-500" aria-hidden="true">
+                <!-- Gợi ý phím: bỏ trên màn hình nhỏ/cảm ứng (không có bàn phím vật lý). -->
+                <div class="flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-200 bg-slate-50 px-4 py-2 text-xs text-slate-500 max-md:hidden pointer-coarse:hidden" aria-hidden="true" data-command-palette-hints>
                     <span>↑↓ {{ t('shared::admin.command_palette.hint_select') }}</span>
                     <span>↵ {{ t('shared::admin.command_palette.hint_open') }}</span>
                     <span>{{ comboLabel('mod+enter', mac) }} {{ t('shared::admin.command_palette.hint_new_tab') }}</span>

@@ -50,6 +50,13 @@ Mọi trang Admin của module và plugin đã dùng bộ component. `tests/Arch
 - Lịch sử đơn dùng `ActivityTimeline`: mới nhất trước, nhóm theo ngày (giờ cửa hàng, server gửi `day`/`time`), nút lọc Trạng thái / Thanh toán / Giao hàng / Ghi chú / Khác (chỉ hiện loại có mục). Ô ghi chú nội bộ đứng đầu lịch sử.
 - Thẻ số liệu trên trang chi tiết dùng `InsightCards` (cùng `InsightView` với Tổng quan), prop tải sau `insights`. Trang khách: tổng chi tiêu, số đơn, giá trị TB mỗi đơn, chi tiêu theo tháng 12 tháng (biểu đồ cột). Trang sửa sản phẩm: đã bán và doanh thu 30 ngày so với 30 ngày trước, sparkline theo ngày — do Ordering góp qua `AdminScreen::moduleInsights` vì Catalog đứng trước Ordering; chỉ nhân viên có `orders.view`.
 
+### Bổ sung 2026-12-18 — Rà soát trên điện thoại
+- Ô của lưới trong trang (`main .grid > *`) co được nhỏ hơn nội dung (`min-width: 0`, `resources/css/admin.css`): bảng rộng cuộn ngang trong khung, không kéo cả trang rộng hơn màn hình. Nhãn dài kiểu câu không đặt trong `StatusBadge` (không xuống dòng); nếu buộc phải dùng thì cho xuống dòng tại chỗ.
+- Dưới `md`: thanh đầu một dòng ("Mở menu", "Tìm nhanh"); ngôn ngữ, xem cửa hàng, hồ sơ và đăng xuất ở cuối menu trượt. Bảng lệnh không hiện gợi ý phím trên màn hình nhỏ/cảm ứng.
+- `DataTable` trên điện thoại cố định nút "Cài đặt bảng" ở mép phải; cột thao tác đứng ngay trước nó.
+- Phím tắt có Ctrl/⌘ không chạy khi có hộp thoại mở nhưng vẫn chặn việc mặc định của trình duyệt (Ctrl/⌘ + S không mở "Lưu trang").
+- Test: `tests/Browser/AdminMobileLayoutTest.php` (390px).
+
 ### Component và style dùng chung
 
 | Thành phần | Cách dùng |

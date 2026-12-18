@@ -240,9 +240,16 @@ function logout(): void {
                     </div>
                 </template>
             </nav>
+            <div class="space-y-3 border-t border-white/10 px-5 py-4 text-sm md:hidden" data-mobile-account>
+                <LocaleSwitcher />
+                <a href="/" target="_blank" rel="noopener noreferrer" class="block text-slate-300 hover:text-white">{{ t('shared::admin.layout.view_store') }}</a>
+                <Link v-if="page.props.urls.profile" :href="page.props.urls.profile" class="block text-slate-300 hover:text-white" @click="closeMobileNavigation">{{ staff?.name }}</Link>
+                <span v-else class="block text-slate-400">{{ staff?.name }}</span>
+                <button type="button" class="text-slate-300 hover:text-white" @click="logout">{{ t('shared::admin.layout.sign_out') }}</button>
+            </div>
         </aside>
         <div class="flex min-w-0 flex-1 flex-col">
-            <header ref="topbar" class="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 py-3 text-sm backdrop-blur max-md:flex-wrap max-md:gap-2 sm:px-8 md:justify-end" data-admin-topbar>
+            <header ref="topbar" class="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 py-3 text-sm backdrop-blur max-md:gap-2 sm:px-8 md:justify-end" data-admin-topbar>
                 <button
                     ref="mobileNavigationButton"
                     type="button"
@@ -255,14 +262,15 @@ function logout(): void {
                 </button>
                 <button
                     type="button"
-                    class="flex items-center gap-3 rounded-md border border-slate-300 px-3 py-1.5 text-slate-500 hover:border-slate-900 hover:text-slate-900 md:mr-auto md:min-w-64"
+                    class="flex items-center gap-3 rounded-md border border-slate-300 px-3 py-1.5 text-slate-500 hover:border-slate-900 hover:text-slate-900 max-md:flex-1 max-md:py-2 md:mr-auto md:min-w-64"
                     data-open-command-palette
                     @click="paletteOpen = true"
                 >
                     <span>{{ t('shared::admin.command_palette.open') }}</span>
-                    <kbd class="ml-auto rounded border border-slate-200 bg-slate-50 px-1.5 font-sans text-xs" aria-hidden="true">{{ paletteKeys }}</kbd>
+                    <kbd class="ml-auto rounded border border-slate-200 bg-slate-50 px-1.5 font-sans text-xs max-md:hidden" aria-hidden="true">{{ paletteKeys }}</kbd>
                 </button>
-                <div class="flex min-w-0 items-center justify-end gap-4 max-md:flex-wrap max-md:gap-2">
+                <!-- Điện thoại: ngôn ngữ, cửa hàng, tài khoản nằm cuối menu trượt (thanh đầu chỉ còn một dòng). -->
+                <div class="flex min-w-0 items-center justify-end gap-4 max-md:hidden">
                     <LocaleSwitcher />
                     <a href="/" target="_blank" rel="noopener noreferrer" class="text-slate-600 hover:text-slate-900">{{ t('shared::admin.layout.view_store') }}</a>
                     <Link v-if="page.props.urls.profile" :href="page.props.urls.profile" class="text-slate-600 hover:text-slate-900">{{ staff?.name }}</Link>

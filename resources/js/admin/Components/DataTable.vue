@@ -144,7 +144,8 @@ function isSelected(row: Row): boolean {
 function stickyColumnClass(column: DataTableColumn, index: number, header = false): string[] {
     const background = header ? 'bg-slate-50' : 'bg-inherit';
     if (index === 0) return ['sticky', canSelect.value ? 'left-8' : 'left-0', 'z-10', background];
-    if (column.key === 'actions') return ['max-sm:sticky', 'max-sm:right-0', 'max-sm:z-10', header ? 'max-sm:bg-slate-50' : 'max-sm:bg-inherit'];
+    // Cột thao tác cố định phải trên điện thoại; có cột cài đặt bảng (w-8, cũng cố định phải) thì đứng ngay trước nó.
+    if (column.key === 'actions') return ['max-sm:sticky', settingsId.value ? 'max-sm:right-8' : 'max-sm:right-0', 'max-sm:z-10', header ? 'max-sm:bg-slate-50' : 'max-sm:bg-inherit'];
 
     return [];
 }
@@ -236,7 +237,7 @@ function handleRowMouseDown(event: MouseEvent, row: Row): void {
                         <slot v-else :name="`head-${column.key}`" :column="column">{{ column.label }}</slot>
                     </th>
                     <th v-for="column in extensionColumns" :key="`ext-${column.key}`" scope="col" class="px-4 font-medium" :class="pad">{{ column.label }}</th>
-                    <th v-if="settingsId" class="w-8 px-1 py-0.5 text-right">
+                    <th v-if="settingsId" class="w-8 px-1 py-0.5 text-right max-sm:sticky max-sm:right-0 max-sm:z-20 max-sm:bg-slate-50">
                         <TableSettingsMenu
                             :columns="settingsColumns.filter((column) => settings.hideable.value.some((hideable) => hideable.key === column.key))"
                             :hidden="settings.hidden.value"
@@ -281,7 +282,7 @@ function handleRowMouseDown(event: MouseEvent, row: Row): void {
                             {{ extensions?.values[extensionId(row)]?.[column.key] ?? '—' }}
                         </slot>
                     </td>
-                    <td v-if="settingsId" />
+                    <td v-if="settingsId" class="max-sm:sticky max-sm:right-0 max-sm:z-10 max-sm:bg-inherit" />
                 </tr>
                 <tr v-if="expanded?.(row)" class="border-t border-slate-100 bg-slate-50">
                     <td :colspan="span" class="px-4 py-2"><slot name="expanded" :row="row" /></td>

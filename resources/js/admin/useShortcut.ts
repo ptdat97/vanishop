@@ -43,7 +43,11 @@ function install(): void {
         if (event.defaultPrevented || event.isComposing || event.repeat) return;
         for (const shortcut of [...shortcuts].reverse()) {
             if (!matchesCombo(event, shortcut.parsed, mac) || !allowedInTarget(event, shortcut.parsed)) continue;
-            if (!shortcut.inDialogs && dialogOpen()) continue;
+            if (!shortcut.inDialogs && dialogOpen()) {
+                // Phím của trang không chạy khi có hộp thoại, nhưng vẫn chặn việc mặc định của trình duyệt (Ctrl/⌘ + S "Lưu trang").
+                if (shortcut.parsed.mod) event.preventDefault();
+                continue;
+            }
             event.preventDefault();
             shortcut.handler(event);
             return;
