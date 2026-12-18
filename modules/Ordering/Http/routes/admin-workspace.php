@@ -21,4 +21,5 @@ Route::post('orders/{order}/status', [OrderStatusController::class, 'changeStatu
 Route::post('orders/{order}/status-actions/{code}', [OrderController::class, 'statusAction'])->where('code', '[a-z0-9._-]+')->name('orders.status-action');
 Route::post('orders/{order}/cancel-lines', [OrderController::class, 'cancelLines'])->name('orders.cancel-lines');
 Route::put('orders/{order}/shipping-address', [OrderController::class, 'updateAddress'])->name('orders.shipping-address');
+Route::post('orders/{order}/change-variant', [OrderController::class, 'changeVariant'])->name('orders.change-variant');
 Route::post('orders/{order}/notes', [OrderController::class, 'addNote'])->name('orders.notes');

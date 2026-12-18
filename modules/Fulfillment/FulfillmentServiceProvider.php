@@ -26,7 +26,7 @@ use Modules\Fulfillment\Application\Listeners\CancelShipmentsOnOrderCancel;
 use Modules\Fulfillment\Application\Listeners\CreateShipmentsOnConfirm;
 use Modules\Fulfillment\Application\Listeners\OrderListShipments;
 use Modules\Fulfillment\Application\Listeners\OrderShipmentPanel;
-use Modules\Fulfillment\Application\Listeners\RebuildShipmentsOnLinesCancelled;
+use Modules\Fulfillment\Application\Listeners\RebuildShipmentsOnLinesChanged;
 use Modules\Fulfillment\Application\Listeners\SettleOrderOnStatusOverride;
 use Modules\Fulfillment\Application\Listeners\ShipmentDashboardTasks;
 use Modules\Fulfillment\Application\ReservedLocationSourcing;
@@ -46,6 +46,7 @@ use Modules\Ordering\Contracts\Data\OrderDetail;
 use Modules\Ordering\Events\OrderCancelled;
 use Modules\Ordering\Events\OrderConfirmed;
 use Modules\Ordering\Events\OrderLinesCancelled;
+use Modules\Ordering\Events\OrderLineVariantChanged;
 use Modules\Ordering\Events\OrderStatusOverridden;
 use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Data\SettingDefinition;
@@ -97,7 +98,8 @@ final class FulfillmentServiceProvider extends ModuleServiceProvider
         Event::listen(OrderConfirmed::class, CreateShipmentsOnConfirm::class);
         Event::listen(OrderCancelled::class, CancelShipmentsOnOrderCancel::class);
         Event::listen(OrderStatusOverridden::class, SettleOrderOnStatusOverride::class);
-        Event::listen(OrderLinesCancelled::class, RebuildShipmentsOnLinesCancelled::class);
+        Event::listen(OrderLinesCancelled::class, RebuildShipmentsOnLinesChanged::class);
+        Event::listen(OrderLineVariantChanged::class, RebuildShipmentsOnLinesChanged::class);
         Hook::onSlot('vani.admin.order.sidebar', fn (OrderDetail $order) => $this->app->make(OrderShipmentPanel::class)($order), priority: 95);
         Hook::onSlot('vani.admin.order.timeline', fn (OrderDetail $order) => $this->app->make(OrderShipmentPanel::class)->timeline($order));
         // Danh sách đơn Admin: cột "Vận đơn", thao tác hàng loạt giao hàng, công cụ nhập mã vận đơn từ file.

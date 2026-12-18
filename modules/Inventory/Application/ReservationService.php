@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Modules\Inventory\Application;
 
+use Carbon\CarbonInterface;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Inventory\Contracts\Data\ReservationRequest;
 use Modules\Inventory\Contracts\Data\ReservedLine;
@@ -48,105 +50,148 @@ final class ReservationService implements InventoryReservation
 
     public function reserve(ReservationRequest $request): array
     {
-        return DB::transaction(function () use ($request): array {
-            $quantities = [];
-            foreach ($request->lines as $line) {
-                $quantities[$line->variantId] = ($quantities[$line->variantId] ?? 0) + $line->quantity;
+        $quantities = [];
+        foreach ($request->lines as $line) {
+            $quantities[$line->variantId] = ($quantities[$line->variantId] ?? 0) + $line->quantity;
+        }
+        $expiresAt = $request->ttlSeconds === null ? null : now()->addSeconds($request->ttlSeconds);
+
+        return DB::transaction(fn (): array => $this->hold($request->key, $quantities, $expiresAt, idempotent: true), attempts: 3);
+    }
+
+    public function swapQuantities(string $key, array $release, array $reserve, string $reason): void
+    {
+        $release = array_filter($release, fn (int $quantity): bool => $quantity > 0);
+        $reserve = array_filter($reserve, fn (int $quantity): bool => $quantity > 0);
+        if (array_intersect_key($release, $reserve) !== []) {
+            throw new InvalidArgumentException('Không nhả và giữ cùng một variant trong một lần đổi.');
+        }
+        if ($reserve === []) {
+            $this->releaseQuantities($key, $release, $reason);
+
+            return;
+        }
+
+        DB::transaction(function () use ($key, $release, $reserve, $reason): void {
+            $active = StockReservation::query()->where('reservation_key', $key)->where('status', ReservationStatus::Active)->get(['location_id', 'variant_id', 'expires_at']);
+            // Giữ thêm cùng hạn với hàng đang giữ của key: có dòng không hạn (đơn đã xác nhận/đã trả) → không hạn.
+            $expiresAt = $active->isEmpty() || $active->contains(fn (StockReservation $row): bool => $row->expires_at === null) ? null : $active->max('expires_at');
+            $releasePairs = $active->filter(fn (StockReservation $row): bool => isset($release[$row->variant_id]))
+                ->map(fn (StockReservation $row): array => [(int) $row->location_id, (int) $row->variant_id])->values()->all();
+
+            $this->hold($key, $reserve, $expiresAt, idempotent: false, extraPairs: $releasePairs,
+                beforeAllocate: fn () => $this->releaseQuantities($key, $release, $reason));
+            event(new AvailabilityChanged(array_keys($release)));
+        }, attempts: 3);
+    }
+
+    /**
+     * Khoá dòng tồn (cả `$extraPairs`) theo một lượt, kiểm ATS và ghi dòng giữ cho `$quantities`. `$idempotent`: key đã có
+     * hàng giữ active → trả lại các dòng đó (reserve). `$beforeAllocate` chạy sau khi khoá, trước khi giữ (swap: nhả trước).
+     *
+     * @param  array<int, int>  $quantities  variant_id => số lượng
+     * @param  list<array{0: int, 1: int}>  $extraPairs
+     * @return list<ReservedLine>
+     */
+    private function hold(string $key, array $quantities, ?CarbonInterface $expiresAt, bool $idempotent, array $extraPairs = [], ?Closure $beforeAllocate = null): array
+    {
+        ksort($quantities);
+
+        $variants = $this->variants->find(array_keys($quantities));
+        $online = $this->locations->ids();
+        $candidates = [];
+        $pairs = [];
+        foreach ($quantities as $variantId => $quantity) {
+            $variant = $variants[$variantId] ?? null;
+            if ($variant === null || $variant->status !== 'active' || $quantity <= 0) {
+                $this->metrics->increment('inventory.reservation_failed', 1, 'no_stock_record');
+
+                throw new StockUnavailable($variantId, $quantity, 0);
             }
-            ksort($quantities);
-
-            $variants = $this->variants->find(array_keys($quantities));
-            $online = $this->locations->ids();
-            $candidates = [];
-            $pairs = [];
-            foreach ($quantities as $variantId => $quantity) {
-                $variant = $variants[$variantId] ?? null;
-                if ($variant === null || $variant->status !== 'active' || $quantity <= 0) {
-                    $this->metrics->increment('inventory.reservation_failed', 1, 'no_stock_record');
-
-                    throw new StockUnavailable($variantId, $quantity, 0);
-                }
-                $candidates[$variantId] = $online;
-                foreach ($candidates[$variantId] as $locationId) {
-                    $pairs[] = [$locationId, $variantId];
-                }
+            $candidates[$variantId] = $online;
+            foreach ($candidates[$variantId] as $locationId) {
+                $pairs[] = [$locationId, $variantId];
             }
+        }
 
-            // Sản phẩm không theo dõi tồn: bù tồn ở location giao online đầu tiên do VaniShop quản lý tồn (tạo dòng tồn nếu chưa có).
-            // Không có location như vậy (mọi kho online do hệ thống ngoài quản lý) → giữ hàng như sản phẩm thường.
-            $topUpLocation = $this->locations->topUpLocation();
-            $untracked = $topUpLocation === null ? [] : array_keys(array_filter($variants, fn (mixed $variant): bool => ! $variant->tracksInventory));
-            $untracked = array_values(array_intersect($untracked, array_keys($quantities)));
-            // Hạn mức đặt trước (ADR-047) ở kho bù tồn; dòng tồn ở đó phải có để khoá và giữ vượt tồn thật.
-            $backorders = $topUpLocation === null ? [] : array_map(fn (mixed $allowance): int => $allowance->limit, $this->backorders->allowances(array_keys($quantities)));
-            foreach (array_keys($backorders) as $variantId) {
-                if (! in_array($topUpLocation, $candidates[$variantId], true)) {
-                    unset($backorders[$variantId]);
-                }
+        // Sản phẩm không theo dõi tồn: bù tồn ở location giao online đầu tiên do VaniShop quản lý tồn (tạo dòng tồn nếu chưa có).
+        // Không có location như vậy (mọi kho online do hệ thống ngoài quản lý) → giữ hàng như sản phẩm thường.
+        $topUpLocation = $this->locations->topUpLocation();
+        $untracked = $topUpLocation === null ? [] : array_keys(array_filter($variants, fn (mixed $variant): bool => ! $variant->tracksInventory));
+        $untracked = array_values(array_intersect($untracked, array_keys($quantities)));
+        // Hạn mức đặt trước (ADR-047) ở kho bù tồn; dòng tồn ở đó phải có để khoá và giữ vượt tồn thật.
+        $backorders = $topUpLocation === null ? [] : array_map(fn (mixed $allowance): int => $allowance->limit, $this->backorders->allowances(array_keys($quantities)));
+        foreach (array_keys($backorders) as $variantId) {
+            if (! in_array($topUpLocation, $candidates[$variantId], true)) {
+                unset($backorders[$variantId]);
             }
-            $this->ledger->ensure(array_map(fn (int $variantId): array => [(int) $topUpLocation, $variantId], array_keys($backorders)));
+        }
+        $this->ledger->ensure(array_map(fn (int $variantId): array => [(int) $topUpLocation, $variantId], array_keys($backorders)));
 
-            // Dòng tồn là điểm tuần tự hoá: khoá xong mới kiểm tra idempotency (đọc thường, không khoá —
-            // khoá dòng chưa tồn tại sẽ lấy gap lock và gây deadlock khi nhiều đơn cùng chèn reservation).
-            $this->ledger->ensure(array_map(fn (int $variantId): array => [(int) $topUpLocation, $variantId], $untracked));
-            $records = $this->ledger->lock($pairs);
+        // Dòng tồn là điểm tuần tự hoá: khoá xong mới kiểm tra idempotency (đọc thường, không khoá —
+        // khoá dòng chưa tồn tại sẽ lấy gap lock và gây deadlock khi nhiều đơn cùng chèn reservation).
+        $this->ledger->ensure(array_map(fn (int $variantId): array => [(int) $topUpLocation, $variantId], $untracked));
+        $records = $this->ledger->lock(array_values(array_unique([...$pairs, ...$extraPairs], SORT_REGULAR)));
 
-            $existing = StockReservation::query()->where('reservation_key', $request->key)->where('status', ReservationStatus::Active)->get();
+        if ($idempotent) {
+            $existing = StockReservation::query()->where('reservation_key', $key)->where('status', ReservationStatus::Active)->get();
             if ($existing->isNotEmpty()) {
                 return $existing->map(fn (StockReservation $row): ReservedLine => new ReservedLine($row->variant_id, $row->location_id, $row->quantity))->values()->all();
             }
+        }
+        if ($beforeAllocate !== null) {
+            $beforeAllocate();
+        }
 
-            $expiresAt = $request->ttlSeconds === null ? null : now()->addSeconds($request->ttlSeconds);
-            $reserved = [];
+        $reserved = [];
 
-            // Không theo dõi tồn → bù đúng phần thiếu vào location bù tồn (biến động `adjust` có lý do) rồi giữ hàng như thường:
-            // vận đơn, trừ tồn khi rời kho, sổ biến động vẫn khớp; phần bù chưa dùng (đơn huỷ) được dùng lại cho đơn sau.
-            foreach ($untracked as $variantId) {
-                $available = 0;
-                foreach ($candidates[$variantId] as $locationId) {
-                    $available += ($records["{$locationId}:{$variantId}"] ?? null)?->toDomain()->available() ?? 0;
-                }
-                $shortfall = $quantities[$variantId] - $available;
-                $record = $records["{$topUpLocation}:{$variantId}"] ?? null;
-                if ($shortfall > 0 && $record !== null) {
-                    $this->ledger->save($record, $record->toDomain()->adjust($shortfall), MovementType::Adjust, self::UNTRACKED_TOP_UP, $request->key);
-                }
+        // Không theo dõi tồn → bù đúng phần thiếu vào location bù tồn (biến động `adjust` có lý do) rồi giữ hàng như thường:
+        // vận đơn, trừ tồn khi rời kho, sổ biến động vẫn khớp; phần bù chưa dùng (đơn huỷ) được dùng lại cho đơn sau.
+        foreach ($untracked as $variantId) {
+            $available = 0;
+            foreach ($candidates[$variantId] as $locationId) {
+                $available += ($records["{$locationId}:{$variantId}"] ?? null)?->toDomain()->available() ?? 0;
+            }
+            $shortfall = $quantities[$variantId] - $available;
+            $record = $records["{$topUpLocation}:{$variantId}"] ?? null;
+            if ($shortfall > 0 && $record !== null) {
+                $this->ledger->save($record, $record->toDomain()->adjust($shortfall), MovementType::Adjust, self::UNTRACKED_TOP_UP, $key);
+            }
+        }
+
+        foreach ($quantities as $variantId => $quantity) {
+            $levels = array_values(array_filter(array_map(
+                fn (int $locationId): ?StockLevel => ($records["{$locationId}:{$variantId}"] ?? null)?->toDomain(),
+                $candidates[$variantId],
+            )));
+
+            try {
+                $plan = Allocation::allocate($variantId, $quantity, $levels, isset($backorders[$variantId]) ? [$topUpLocation => $backorders[$variantId]] : []);
+            } catch (InsufficientStock $exception) {
+                $this->metrics->increment('inventory.reservation_failed', 1, 'insufficient');
+
+                throw new StockUnavailable($exception->variantId, $exception->requested, $exception->available);
             }
 
-            foreach ($quantities as $variantId => $quantity) {
-                $levels = array_values(array_filter(array_map(
-                    fn (int $locationId): ?StockLevel => ($records["{$locationId}:{$variantId}"] ?? null)?->toDomain(),
-                    $candidates[$variantId],
-                )));
-
-                try {
-                    $plan = Allocation::allocate($variantId, $quantity, $levels, isset($backorders[$variantId]) ? [$topUpLocation => $backorders[$variantId]] : []);
-                } catch (InsufficientStock $exception) {
-                    $this->metrics->increment('inventory.reservation_failed', 1, 'insufficient');
-
-                    throw new StockUnavailable($exception->variantId, $exception->requested, $exception->available);
-                }
-
-                foreach ($plan as $locationId => $take) {
-                    $record = $records["{$locationId}:{$variantId}"];
-                    $this->ledger->save($record, $record->toDomain()->reserve($take, $locationId === $topUpLocation ? ($backorders[$variantId] ?? 0) : 0), MovementType::Reserve, null, $request->key);
-                    StockReservation::query()->create([
-                        'reservation_key' => $request->key,
-                        'location_id' => $locationId,
-                        'variant_id' => $variantId,
-                        'quantity' => $take,
-                        'status' => ReservationStatus::Active,
-                        'expires_at' => $expiresAt,
-                    ]);
-                    $reserved[] = new ReservedLine($variantId, $locationId, $take);
-                }
+            foreach ($plan as $locationId => $take) {
+                $record = $records["{$locationId}:{$variantId}"];
+                $this->ledger->save($record, $record->toDomain()->reserve($take, $locationId === $topUpLocation ? ($backorders[$variantId] ?? 0) : 0), MovementType::Reserve, null, $key);
+                StockReservation::query()->create([
+                    'reservation_key' => $key,
+                    'location_id' => $locationId,
+                    'variant_id' => $variantId,
+                    'quantity' => $take,
+                    'status' => ReservationStatus::Active,
+                    'expires_at' => $expiresAt,
+                ]);
+                $reserved[] = new ReservedLine($variantId, $locationId, $take);
             }
+        }
 
-            event(new StockReserved($request->key, array_keys($quantities)));
-            event(new AvailabilityChanged(array_keys($quantities)));
+        event(new StockReserved($key, array_keys($quantities)));
+        event(new AvailabilityChanged(array_keys($quantities)));
 
-            return $reserved;
-        }, attempts: 3);
+        return $reserved;
     }
 
     public function release(string $key, string $reason): void

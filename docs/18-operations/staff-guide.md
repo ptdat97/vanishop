@@ -57,6 +57,7 @@ Mở **Tổng quan**: ô "Việc cần làm" đếm các hàng đợi, bấm và
 ## 5. Huỷ đơn
 
 - Huỷ được khi hàng **chưa rời kho** (chưa bàn giao). Trang đơn → huỷ, ghi lý do. Có thể huỷ một phần dòng hàng.
+- Khách nhắn **đổi size/màu** trước khi nhận hàng: trang đơn → **Đổi size/màu** dưới tên sản phẩm → chọn size/màu (hiện số còn), số lượng đổi, lý do. Giá và tổng đơn giữ nguyên; vận đơn chưa bàn giao tự tạo lại. Đổi sang mẫu khác: huỷ dòng rồi tạo đơn mới.
 - Huỷ đơn tự: nhả hàng đang giữ, huỷ vận đơn chưa bàn giao, trả lượt dùng mã giảm giá.
 - Đơn đã trả tiền rồi huỷ: hệ thống tự tạo khoản hoàn tiền **chờ xử lý** (không có cổng online nên không tự chuyển tiền) → chuyển khoản tay cho khách và bấm **Đã chuyển trả** (mục 7).
 

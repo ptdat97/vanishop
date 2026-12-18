@@ -9,15 +9,16 @@ use Modules\Fulfillment\Application\FulfillmentService;
 use Modules\Fulfillment\Application\FulfillmentSettings;
 use Modules\Fulfillment\Contracts\FulfillmentRejected;
 use Modules\Ordering\Events\OrderLinesCancelled;
+use Modules\Ordering\Events\OrderLineVariantChanged;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Throwable;
 
 /**
- * Huỷ một phần: vận đơn chưa rời kho được huỷ (cả ở hãng) và tạo lại theo số lượng + hàng giữ còn lại, thu hộ theo tổng
- * mới. Lỗi → log, nhân viên tạo vận đơn thủ công (đơn đã commit).
+ * Huỷ một phần, đổi size/màu (L41): vận đơn chưa rời kho được huỷ (cả ở hãng) và tạo lại theo dòng + hàng giữ hiện tại,
+ * thu hộ theo tổng mới. Lỗi → log, nhân viên tạo vận đơn thủ công (đơn đã commit).
  */
-final class RebuildShipmentsOnLinesCancelled
+final class RebuildShipmentsOnLinesChanged
 {
     public function __construct(
         private readonly FulfillmentService $fulfillment,
@@ -25,25 +26,25 @@ final class RebuildShipmentsOnLinesCancelled
         private readonly FulfillmentSettings $fulfillmentSettings,
     ) {}
 
-    public function handle(OrderLinesCancelled $event): void
+    public function handle(OrderLinesCancelled|OrderLineVariantChanged $event): void
     {
         try {
             $this->context->runAs(ContextScope::system('rebuild shipments'), function () use ($event): void {
-                $this->fulfillment->cancelOpenShipments($event->orderId, 'lines_cancelled');
+                $this->fulfillment->cancelOpenShipments($event->orderId, $event instanceof OrderLinesCancelled ? 'lines_cancelled' : 'line_variant_changed');
                 if ($this->fulfillmentSettings->autoCreate()) {
                     $this->fulfillment->createForOrder($event->orderId);
                 }
             });
         } catch (FulfillmentRejected $exception) {
-            // Cả đơn bị huỷ ngay sau huỷ một phần (listener chạy sau commit): vận đơn mở đã huỷ, không cần dựng lại.
+            // Cả đơn bị huỷ ngay sau khi sửa dòng (listener chạy sau commit): vận đơn mở đã huỷ, không cần dựng lại.
             if ($exception->errorCode() === 'shipment.order_not_ready' && ($exception->details()['status'] ?? null) === 'cancelled') {
                 Log::info('Đơn đã huỷ trước khi dựng lại vận đơn — bỏ qua.', ['order_id' => $event->orderId]);
 
                 return;
             }
-            Log::error('Không dựng lại được vận đơn sau huỷ một phần — nhân viên xử lý thủ công.', ['order_id' => $event->orderId, 'exception' => $exception]);
+            Log::error('Không dựng lại được vận đơn sau khi sửa dòng đơn — nhân viên xử lý thủ công.', ['order_id' => $event->orderId, 'exception' => $exception]);
         } catch (Throwable $exception) {
-            Log::error('Không dựng lại được vận đơn sau huỷ một phần — nhân viên xử lý thủ công.', ['order_id' => $event->orderId, 'exception' => $exception]);
+            Log::error('Không dựng lại được vận đơn sau khi sửa dòng đơn — nhân viên xử lý thủ công.', ['order_id' => $event->orderId, 'exception' => $exception]);
         }
     }
 }

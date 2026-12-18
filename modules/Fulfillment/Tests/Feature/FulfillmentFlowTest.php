@@ -15,7 +15,7 @@ use Modules\Extension\Facades\Hook;
 use Modules\Fulfillment\Application\CarrierRegistry;
 use Modules\Fulfillment\Application\FulfillmentService;
 use Modules\Fulfillment\Application\Listeners\CreateShipmentsOnConfirm;
-use Modules\Fulfillment\Application\Listeners\RebuildShipmentsOnLinesCancelled;
+use Modules\Fulfillment\Application\Listeners\RebuildShipmentsOnLinesChanged;
 use Modules\Fulfillment\Contracts\FulfillmentRejected;
 use Modules\Fulfillment\Contracts\ShipmentBooking;
 use Modules\Fulfillment\Persistence\Models\Shipment;
@@ -181,7 +181,7 @@ it('khách huỷ cả đơn ngay sau khi shop huỷ một phần, listener dựn
     $this->postJson("{$this->api}/orders/{$order->public_id}/cancel", ['reason' => 'Đổi ý'], [...$this->headers, 'X-Vani-Order-Token' => $token])->assertOk();
     Log::spy();
 
-    app(RebuildShipmentsOnLinesCancelled::class)->handle(new OrderLinesCancelled($order->id, $order->public_id, 'cancel-1', [], 0, 'hết size', 'staff'));
+    app(RebuildShipmentsOnLinesChanged::class)->handle(new OrderLinesCancelled($order->id, $order->public_id, 'cancel-1', [], 0, 'hết size', 'staff'));
 
     Log::shouldNotHaveReceived('error');
     expect(Shipment::query()->withoutGlobalScopes()->where('status', '!=', 'cancelled')->count())->toBe(0);

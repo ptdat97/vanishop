@@ -747,6 +747,8 @@ class Modules\Ordering\Contracts\OrderActionRejected extends Modules\Shared\Doma
   static statusActionFailed(): self
   static cannotCancelLines(): self
   static invalidCancelQuantities(): self
+  static cannotChangeVariant(): self
+  static invalidVariantChange(string $why): self
   static stale(): self
   static cannotConfirmReceipt(): self
   static notFound(): self
@@ -823,6 +825,12 @@ class Modules\Ordering\Events\OrderConfirmed
   static broadcast(...$arguments)
 class Modules\Ordering\Events\OrderDelivered
   __construct(int $orderId, string $publicId, string $number, string $source)
+  static dispatch(...$arguments)
+  static dispatchIf($boolean, ...$arguments)
+  static dispatchUnless($boolean, ...$arguments)
+  static broadcast(...$arguments)
+class Modules\Ordering\Events\OrderLineVariantChanged
+  __construct(int $orderId, string $publicId, int $lineId, int $newLineId, int $fromVariantId, int $toVariantId, int $quantity, string $reason, string $source)
   static dispatch(...$arguments)
   static dispatchIf($boolean, ...$arguments)
   static dispatchUnless($boolean, ...$arguments)

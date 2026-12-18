@@ -24,6 +24,7 @@ use Modules\Identity\Contracts\StaffNames;
 use Modules\Ordering\Application\AdminQueries;
 use Modules\Ordering\Application\CancellationReasons;
 use Modules\Ordering\Application\CustomerStatusLabel;
+use Modules\Ordering\Application\LineVariantChoices;
 use Modules\Ordering\Application\OrderCommands;
 use Modules\Ordering\Application\OrderQueries;
 use Modules\Ordering\Application\OrderStatusChanger;
@@ -288,9 +289,12 @@ final class OrderController
                 'cancel' => Gate::allows('orders.cancel') && OrderPolicy::staffCanCancel($order->order_status, (string) $order->fulfillment_status),
                 'cancel_lines' => Gate::allows('orders.cancel') && OrderPolicy::staffCanCancelLines($order->order_status, (string) $order->fulfillment_status, (string) $order->payment_status),
                 'change_address' => $canManage && OrderPolicy::canChangeAddress($order->order_status, (string) $order->fulfillment_status),
+                'change_variant' => $canManage && OrderPolicy::staffCanChangeVariant($order->order_status, (string) $order->fulfillment_status),
                 'note' => $canManage,
             ],
             'extensions' => ['actions' => $screen->actions('order', 'detail'), 'tabs' => $screen->tabs('order', $order->id)],
+            // Đổi size/màu (L41): tải khi mở hộp đổi (`only: ['variantChoices']`).
+            'variantChoices' => Inertia::optional(fn (): array => app(LineVariantChoices::class)->forOrder($order->id)),
             // Có danh mục địa giới: form đổi địa chỉ chọn tỉnh/phường (phường tải qua Storefront API).
             'addressDirectory' => ($directory = $addresses->directory()) === null ? null : [
                 'provinces' => $directory->provinces(),
@@ -638,6 +642,21 @@ final class OrderController
         $commands->cancelLines($order->id, $quantities, $data['reason'], (int) $data['lock_version'], LineCancellationCause::from($data['cause'] ?? 'shop'));
 
         return back()->with('success', __('ordering::messages.lines_cancelled'));
+    }
+
+    public function changeVariant(Order $order, Request $request, OrderCommands $commands): RedirectResponse
+    {
+        Gate::authorize('orders.manage');
+        $data = $request->validate([
+            'line_id' => ['required', 'integer'],
+            'variant_id' => ['required', 'integer'],
+            'quantity' => ['required', 'integer', 'min:1', 'max:100000'],
+            'reason' => ['required', 'string', 'max:255'],
+            'lock_version' => ['required', 'integer', 'min:0'],
+        ]);
+        $commands->changeLineVariant($order->id, (int) $data['line_id'], (int) $data['variant_id'], (int) $data['quantity'], $data['reason'], (int) $data['lock_version']);
+
+        return back()->with('success', __('ordering::messages.variant_changed'));
     }
 
     public function updateAddress(Order $order, ShippingAddressRequest $request, OrderCommands $commands): RedirectResponse

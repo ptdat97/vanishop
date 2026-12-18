@@ -3,6 +3,7 @@ import { t } from '@admin/i18n';
 import Combobox from '@admin/Components/Combobox.vue';
 import ActivityTimeline from '@admin/Components/ActivityTimeline.vue';
 import DataTable from '@admin/Components/DataTable.vue';
+import Dialog from '@admin/Components/Dialog.vue';
 import MoneyText from '@admin/Components/MoneyText.vue';
 import ExtensionActions from '@admin/Components/Extensions/ExtensionActions.vue';
 import ExtensionTabs from '@admin/Components/Extensions/ExtensionTabs.vue';
@@ -268,8 +269,12 @@ const props = defineProps<{
         cancel: boolean;
         cancel_lines: boolean;
         change_address: boolean;
+        change_variant: boolean;
         note: boolean;
     };
+
+    /** Tải khi mở hộp đổi size/màu: order_line_id → variant cùng sản phẩm đang bán (`available` null = không theo dõi tồn). */
+    variantChoices?: Record<number, Array<{ variant_id: number; sku: string; label: string; available: number | null }>>;
 
     extensions: ExtensionDetail;
 
@@ -940,6 +945,85 @@ const lineColumns = computed(() => [
 ]);
 
 /* --------------------------------------------------------------------------
+ * Change size/colour (L41)
+ * -------------------------------------------------------------------------- */
+
+const variantLine = ref<OrderLine | null>(null);
+const variantDialogOpen = ref(false);
+const loadingVariantChoices = ref(false);
+
+const {
+    form: variantForm,
+    save: submitVariantChange,
+} = useAdminForm({ line_id: 0, variant_id: 0, quantity: 1, reason: '', lock_version: props.order.lockVersion }, {
+    leaveGuard: false,
+    lockVersion: () => props.order.lockVersion,
+});
+
+const lineVariantChoices = computed(() =>
+    variantLine.value ? (props.variantChoices?.[variantLine.value.id] ?? []) : [],
+);
+
+const variantOptions = computed(() =>
+    lineVariantChoices.value.map((choice) => ({
+        value: choice.variant_id,
+        label: `${choice.label || choice.sku} · ${choice.sku} · ${choice.available === null
+            ? t('ordering::admin.orders_show.change_variant_in_stock')
+            : choice.available > 0
+                ? t('ordering::admin.orders_show.change_variant_available', { count: choice.available })
+                : t('ordering::admin.orders_show.change_variant_out_of_stock')}`,
+        disabled: choice.available !== null && choice.available < variantForm.quantity,
+    })),
+);
+
+const canSubmitVariantChange = computed(
+    () =>
+        !variantForm.processing &&
+        variantForm.variant_id > 0 &&
+        Number.isInteger(variantForm.quantity) &&
+        variantForm.quantity >= 1 &&
+        variantForm.quantity <= (variantLine.value?.quantity ?? 0) &&
+        !!variantForm.reason.trim(),
+);
+
+function openVariantChange(line: OrderLine): void {
+    variantLine.value = line;
+    variantForm.defaults({ line_id: line.id, variant_id: 0, quantity: line.quantity, reason: '', lock_version: props.order.lockVersion });
+    variantForm.reset();
+    variantForm.clearErrors();
+    variantDialogOpen.value = true;
+    loadingVariantChoices.value = true;
+    router.reload({
+        only: ['variantChoices'],
+        onFinish: () => {
+            loadingVariantChoices.value = false;
+        },
+    });
+}
+
+/** Lịch sử: "SKU cũ (nhãn) → SKU mới (nhãn) × số lượng". */
+function variantChangeText(data: Record<string, unknown>): string {
+    const side = (value: unknown): string => {
+        const variant = (value ?? {}) as { sku?: string; label?: string };
+
+        return variant.label ? `${variant.sku} (${variant.label})` : String(variant.sku ?? '');
+    };
+
+    return `${side(data.from)} → ${side(data.to)} × ${String(data.quantity ?? '')}`;
+}
+
+function changeVariant(): void {
+    if (!canSubmitVariantChange.value) return;
+
+    submitVariantChange('post', `${url.value}/change-variant`, {
+        preserveScroll: true,
+        onSuccess: () => {
+            variantDialogOpen.value = false;
+        },
+    });
+}
+
+/* --------------------------------------------------------------------------
  * Leave guard
  * -------------------------------------------------------------------------- */
 
@@ -1147,6 +1231,12 @@ function addNote(): void {
                                 {{ field }}: {{ value }}
                             </div>
                         </template>
+
+                        <button v-if="can.change_variant && row.quantity > 0" type="button"
+                            class="mt-1 text-xs text-indigo-600 hover:underline" :data-change-variant="row.id"
+                            @click="openVariantChange(row)">
+                            {{ t('ordering::admin.orders_show.change_variant') }}
+                        </button>
                     </template>
 
                     <template #cell-quantity="{ row }">
@@ -1518,6 +1608,9 @@ function addNote(): void {
                             <span v-if="item.note" class="text-slate-500"> ({{ item.note }})</span>
                             <span v-if="item.event.actor || item.event.source" class="text-xs text-slate-400"> · {{ item.event.actor ?? item.event.source }}</span>
                             <p v-if="item.event.type === 'note' && item.event.data" class="mt-0.5 whitespace-pre-line text-slate-700">{{ item.event.data.note }}</p>
+                            <p v-if="item.event.type === 'line_variant_changed' && item.event.data" class="mt-0.5 font-mono text-xs text-slate-600" data-variant-change-history>
+                                {{ variantChangeText(item.event.data) }}
+                            </p>
                         </template>
                         <template v-else>
                             <span class="font-medium">{{ item.entry.title }}</span>
@@ -1954,4 +2047,37 @@ function addNote(): void {
             </section>
         </aside>
     </div>
+    <!-- Change size/colour -->
+    <Dialog v-model:open="variantDialogOpen" :title="t('ordering::admin.orders_show.change_variant_title')"
+        :subtitle="variantLine ? `${variantLine.name} · ${variantLine.variant_label || variantLine.sku}` : undefined"
+        :dirty="variantForm.isDirty">
+        <form id="change-variant-form" class="space-y-4" data-change-variant-form @submit.prevent="changeVariant">
+            <FormField :label="t('ordering::admin.orders_show.change_variant_to')" :error="variantForm.errors.variant_id" for="change-variant-to" required>
+                <Select id="change-variant-to" v-model="variantForm.variant_id" :options="variantOptions" :disabled="loadingVariantChoices"
+                    :empty-label="t('ordering::admin.orders_show.change_variant_choose')" :empty-value="0" />
+            </FormField>
+            <p v-if="loadingVariantChoices || !lineVariantChoices.length" class="text-sm text-slate-500" aria-live="polite">
+                {{ loadingVariantChoices ? t('ordering::admin.orders_show.change_variant_loading') : t('ordering::admin.orders_show.change_variant_none') }}
+            </p>
+
+            <FormField :label="t('ordering::admin.orders_show.change_variant_quantity')" :error="variantForm.errors.quantity" required
+                :hint="t('ordering::admin.orders_show.change_variant_quantity_hint', { count: variantLine?.quantity ?? 0 })">
+                <input v-model.number="variantForm.quantity" type="number" min="1" step="1" :max="variantLine?.quantity ?? 1"
+                    :class="[inputClass, 'w-24']" required data-variant-quantity />
+            </FormField>
+
+            <FormField :label="t('ordering::admin.orders_show.change_variant_reason')" :error="variantForm.errors.reason" required>
+                <input v-model="variantForm.reason" :class="inputClass" maxlength="255" required
+                    :placeholder="t('ordering::admin.orders_show.change_variant_reason_placeholder')" data-variant-reason />
+            </FormField>
+
+            <p class="text-xs text-slate-500">{{ t('ordering::admin.orders_show.change_variant_help') }}</p>
+        </form>
+
+        <template #footer>
+            <button type="submit" form="change-variant-form" :class="primaryButton" :disabled="!canSubmitVariantChange" data-variant-submit>
+                {{ t('ordering::admin.orders_show.change_variant_submit') }}
+            </button>
+        </template>
+    </Dialog>
 </template>

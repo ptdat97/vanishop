@@ -1,5 +1,6 @@
 <?php
 
+use Modules\Catalog\Persistence\Models\Variant;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Ordering\Application\OrderStatusChanger;
@@ -138,4 +139,25 @@ it('khối "Vì sao ra giá này" (0.5.198): lý do chọn giá, bảng đã xé
         ->assertSeeIn('[data-pricing-trace]', 'Đề xuất giảm 72.000')
         ->assertSeeIn('[data-pricing-trace]', 'Tự động 10% (−24.000')
         ->assertNoJavaScriptErrors();
+});
+
+it('đổi size/màu một dòng: chọn size còn hàng, nhập lý do, dòng đơn hiện SKU mới (L41)', function () {
+    $order = ($this->place)();
+    $line = $order->lines()->sole();
+    $m = Variant::query()->where('product_id', $this->s->product_id)->whereKeyNot($this->s->id)->sole();
+    $this->actingAs(T::staff(['admin.access', 'orders.view', 'orders.manage']), 'staff');
+
+    visit("/admin/orders/orders/{$order->id}")
+        ->click("[data-change-variant=\"{$line->id}\"]")
+        ->assertSee('Đổi sang')
+        ->click('#change-variant-to')
+        ->click("[role=\"option\"]:has-text(\"{$m->sku}\")")
+        ->type('[data-variant-reason]', 'khách đổi size')
+        ->click('[data-variant-submit]')
+        ->assertSee('Đã đổi size/màu.')
+        ->assertSeeIn('[data-variant-change-history]', "{$this->s->sku}")
+        ->assertSeeIn('[data-variant-change-history]', "{$m->sku}")
+        ->assertNoJavaScriptErrors();
+
+    expect($line->fresh()->variant_id)->toBe($m->id);
 });

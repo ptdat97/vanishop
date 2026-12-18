@@ -51,4 +51,13 @@ final class OrderPolicy
         return in_array($status, [OrderStatus::Pending, OrderStatus::Confirmed, OrderStatus::Processing], true)
             && in_array($fulfillmentStatus, ['unfulfilled', 'allocated'], true);
     }
+
+    /**
+     * Đổi size/màu cùng mẫu (L41): như đổi địa chỉ — đơn còn mở, hàng chưa rời kho. Tổng tiền không đổi nên không phụ
+     * thuộc trạng thái thanh toán. Vận đơn nháp/đã đặt ở hãng được huỷ và tạo lại.
+     */
+    public static function staffCanChangeVariant(OrderStatus $status, string $fulfillmentStatus): bool
+    {
+        return self::canChangeAddress($status, $fulfillmentStatus);
+    }
 }

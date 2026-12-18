@@ -8,9 +8,13 @@ use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Modules\Catalog\Contracts\CatalogReader;
+use Modules\Catalog\Contracts\Data\VariantOptionsText;
+use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Extension\Facades\Hook;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Inventory\Contracts\InventoryReservation;
+use Modules\Inventory\Contracts\StockUnavailable;
 use Modules\Ordering\Contracts\Data\LineCancellationCause;
 use Modules\Ordering\Contracts\Data\OrderSettings;
 use Modules\Ordering\Contracts\Data\OrderStatus;
@@ -19,8 +23,10 @@ use Modules\Ordering\Contracts\OrderActions;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Contracts\OrderTransitionRejected;
 use Modules\Ordering\Contracts\OrderTransitions;
+use Modules\Ordering\Domain\LinePromotions;
 use Modules\Ordering\Domain\OrderPolicy;
 use Modules\Ordering\Events\OrderLinesCancelled;
+use Modules\Ordering\Events\OrderLineVariantChanged;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Ordering\Persistence\Models\OrderFee;
 use Modules\Ordering\Persistence\Models\OrderLine;
@@ -31,7 +37,7 @@ use Modules\Shared\Contracts\ShippingAddresses;
 use Modules\Shared\Domain\Money\Money;
 
 /**
- * Thao tác trên đơn ngoài luồng đặt hàng: xác nhận, huỷ, đổi địa chỉ, ghi chú. Mọi thao tác ghi order_events.
+ * Thao tác trên đơn ngoài luồng đặt hàng: xác nhận, huỷ, đổi địa chỉ, đổi size/màu, ghi chú. Mọi thao tác ghi order_events.
  */
 final class OrderCommands implements OrderActions
 {
@@ -46,6 +52,8 @@ final class OrderCommands implements OrderActions
         private readonly Settings $settings,
         private readonly OrderReader $orders,
         private readonly CancellationReasons $cancellationReasons,
+        private readonly CatalogReader $catalog,
+        private readonly VariantDirectory $variants,
     ) {}
 
     /**
@@ -264,6 +272,114 @@ final class OrderCommands implements OrderActions
 
             event(new OrderLinesCancelled($order->id, $order->public_id, $cancellationId, $cancelled, $net, $reason, 'staff', $cause->value, $clawback['total']));
         });
+    }
+
+    /**
+     * Đổi size/màu cùng mẫu trước khi hàng rời kho (L41): `$quantity` đơn vị của dòng chuyển sang variant khác **cùng sản
+     * phẩm**, đang bán và đủ hàng. Đơn giá, giảm giá, thuế, tổng đơn giữ nguyên (như đổi hàng cùng mẫu — không tính chênh);
+     * snapshot SKU/tuỳ chọn/ảnh theo variant mới. Đổi một phần → tách dòng: tiền và khuyến mãi theo dòng chia theo tỷ lệ
+     * (như huỷ một phần). Hàng giữ chuyển sang variant mới trong cùng transaction; sau commit: OrderLineVariantChanged
+     * (dựng lại vận đơn).
+     *
+     * @return int id dòng mang variant mới
+     */
+    public function changeLineVariant(int $orderId, int $lineId, int $variantId, int $quantity, string $reason, int $expectedLockVersion): int
+    {
+        return DB::transaction(function () use ($orderId, $lineId, $variantId, $quantity, $reason, $expectedLockVersion): int {
+            $order = Order::query()->whereKey($orderId)->lockForUpdate()->firstOrFail();
+            if ($order->lock_version !== $expectedLockVersion) {
+                throw OrderActionRejected::stale();
+            }
+            if (! OrderPolicy::staffCanChangeVariant($order->order_status, (string) $order->fulfillment_status)) {
+                throw OrderActionRejected::cannotChangeVariant();
+            }
+
+            $line = OrderLine::query()->where('order_id', $orderId)->whereKey($lineId)->lockForUpdate()->first();
+            if ($line === null || $quantity < 1 || $quantity > $line->quantity) {
+                throw OrderActionRejected::invalidVariantChange('quantity');
+            }
+            if ($line->variant_id === $variantId) {
+                throw OrderActionRejected::invalidVariantChange('same_variant');
+            }
+            $target = $this->catalog->sellableVariants([$variantId], app()->getLocale(), now()->getTimestamp())[$variantId]
+                ?? throw OrderActionRejected::invalidVariantChange('unavailable');
+            $productId = $line->product_id ?? ($this->variants->find([(int) $line->variant_id])[(int) $line->variant_id] ?? null)?->productId;
+            if ($productId === null || $target->productId !== $productId) {
+                throw OrderActionRejected::invalidVariantChange('other_product');
+            }
+            $partial = $quantity < $line->quantity;
+            if ($partial && OrderFee::query()->where('order_line_id', $line->id)->exists()) {
+                throw OrderActionRejected::invalidVariantChange('line_fees');
+            }
+
+            $changeId = (string) Str::ulid();
+            try {
+                $this->inventory->swapQuantities((string) $order->reservation_key, [(int) $line->variant_id => $quantity], [$variantId => $quantity], "order_line_variant_changed:{$changeId}");
+            } catch (StockUnavailable) {
+                throw OrderActionRejected::invalidVariantChange('out_of_stock');
+            }
+
+            $from = ['variant_id' => (int) $line->variant_id, 'sku' => $line->sku, 'label' => VariantOptionsText::label((array) $line->variant_options)];
+            $snapshot = [
+                'variant_id' => $variantId, 'product_id' => $productId, 'sku' => $target->sku,
+                'variant_options' => $target->options === [] ? null : $target->options, 'image_url' => $target->imageUrl ?? $line->image_url,
+            ];
+            if (! $partial) {
+                $line->update($snapshot);
+                $changed = $line;
+            } else {
+                // Phần chuyển sang dòng mới: q/Q đơn vị, làm tròn xuống (cùng quy tắc huỷ một phần); dòng gốc giữ phần còn lại.
+                $share = fn (int $amount): int => intdiv($amount * $quantity, $line->quantity);
+                $part = ['subtotal_amount' => $share($line->subtotal_amount), 'discount_amount' => $share($line->discount_amount), 'tax_amount' => $share($line->tax_amount)];
+                $part['total_amount'] = $line->total_amount === $line->subtotal_amount - $line->discount_amount
+                    ? $part['subtotal_amount'] - $part['discount_amount']
+                    : $share($line->total_amount);
+                [$keptMeta, $movedMeta] = $this->splitLineMeta($line, $quantity);
+
+                $changed = $line->replicate();
+                $changed->fill([...$snapshot, ...$part, 'quantity' => $quantity, 'cancelled_quantity' => 0, 'meta' => $movedMeta])->save();
+                $line->update([
+                    'quantity' => $line->quantity - $quantity, 'meta' => $keptMeta,
+                    'subtotal_amount' => $line->subtotal_amount - $part['subtotal_amount'], 'discount_amount' => $line->discount_amount - $part['discount_amount'],
+                    'tax_amount' => $line->tax_amount - $part['tax_amount'], 'total_amount' => $line->total_amount - $part['total_amount'],
+                ]);
+            }
+
+            $order->update(['lock_version' => $order->lock_version + 1]);
+            $to = ['variant_id' => $variantId, 'sku' => $target->sku, 'label' => VariantOptionsText::label($target->options)];
+            $this->event($order->id, 'line_variant_changed', $reason, [
+                'change_id' => $changeId, 'line_id' => $line->id, 'new_line_id' => $changed->id, 'quantity' => $quantity, 'from' => $from, 'to' => $to,
+            ]);
+            $this->audit->record('order.line_variant_changed', 'order', $order->id, ['reason' => $reason, 'line_id' => $line->id, 'new_line_id' => $changed->id, 'quantity' => $quantity, 'from' => $from['sku'], 'to' => $to['sku']]);
+
+            event(new OrderLineVariantChanged($order->id, $order->public_id, $line->id, $changed->id, $from['variant_id'], $variantId, $quantity, $reason, 'staff'));
+
+            return $changed->id;
+        });
+    }
+
+    /**
+     * Tách `meta` của dòng khi `$quantity` đơn vị sang dòng mới: khuyến mãi theo dòng (`promotions`, `promotions_requested`)
+     * tính theo mốc `promotions_basis_qty` — dòng gốc giữ mốc cũ (số lượng giảm thì phần của nó tự giảm theo tỷ lệ), dòng
+     * mới mang phần của `$quantity` đơn vị với mốc `$quantity`.
+     *
+     * @return array{0: array<string, mixed>|null, 1: array<string, mixed>|null} [meta dòng gốc, meta dòng mới]
+     */
+    private function splitLineMeta(OrderLine $line, int $quantity): array
+    {
+        $meta = $line->meta;
+        if (! LinePromotions::known($meta)) {
+            return [$meta, $meta];
+        }
+        $basis = (int) ($meta['promotions_basis_qty'] ?? ($line->quantity + $line->cancelled_quantity));
+        $moved = ['promotions_basis_qty' => $quantity];
+        foreach (['promotions', 'promotions_requested'] as $key) {
+            if (isset($meta[$key]) && is_array($meta[$key])) {
+                $moved[$key] = array_map(fn (mixed $amount): int => intdiv((int) $amount * $quantity, max(1, $basis)), $meta[$key]);
+            }
+        }
+
+        return [[...$meta, 'promotions_basis_qty' => $basis], [...$meta, ...$moved]];
     }
 
     /**

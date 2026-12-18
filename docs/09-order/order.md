@@ -45,9 +45,9 @@ Sau khi tạo, đơn giữ **snapshot** và không phụ thuộc dữ liệu cat
 | Brand của sản phẩm | `order_lines.brand_id` + `brand_name` (snapshot; brand là thuộc tính Catalog, [ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)) |
 | Nguồn đơn, tiền tệ | `orders.source` (`web`/`app`/`zalo`/`admin`/`pos`; `exchange` cho đơn thay thế), `currency_code`. Đơn không có scope brand/channel/legal entity |
 
-**Được thay đổi sau khi tạo** (luôn có `order_events`): trạng thái (qua state machine); địa chỉ giao **trước khi** fulfillment bắt đầu (`OrderCommands::changeShippingAddress`, snapshot cũ lưu trong event); ghi chú; `meta` của plugin.
+**Được thay đổi sau khi tạo** (luôn có `order_events`): trạng thái (qua state machine); địa chỉ giao **trước khi** fulfillment bắt đầu (`OrderCommands::changeShippingAddress`, snapshot cũ lưu trong event); size/màu của dòng trước khi hàng rời kho (§2.3); ghi chú; `meta` của plugin.
 
-**Không bao giờ thay đổi**: dòng hàng, giá, giảm giá, thuế. Muốn thay đổi thì dùng huỷ một phần (`OrderCommands::cancelLines`), đổi hàng (đơn mới liên kết `parent_order_id`), hoặc hoàn tiền.
+**Không bao giờ thay đổi**: giá, giảm giá, thuế của đơn; không thêm sản phẩm mới. Muốn thay đổi thì dùng huỷ một phần (`OrderCommands::cancelLines`), đổi size/màu cùng mẫu trước khi giao (§2.3), đổi hàng sau giao (đơn mới liên kết `parent_order_id`), hoặc hoàn tiền.
 
 ### 2.1 Huỷ một phần (Implemented, 0.3.18)
 
@@ -81,6 +81,18 @@ Nhân viên huỷ bớt số lượng một số dòng (vd. hết hàng một si
 | Phí giao, thuế | `shipping_amount`, `tax_amount` (VAT đã gồm trong tổng) |
 
 Bất biến (I7, `tests/Feature/Invariants`): niêm yết − giảm giá bán = tạm tính; tạm tính − khuyến mãi − mã giảm giá − giảm khác + phí giao = tổng; tổng các khoản giảm = `discount_amount`. Đúng cả sau huỷ một phần/thu hồi khuyến mãi (phần lẻ do làm tròn dồn vào khuyến mãi lớn nhất của dòng). Admin và trang đơn storefront hiển thị từng tầng; `order_adjustments` vẫn giữ làm lịch sử điều chỉnh.
+
+### 2.3 Đổi size/màu trước khi giao (Implemented, L41)
+
+Khách nhắn đổi size/màu trước khi nhận hàng: Admin → đơn → "Đổi size/màu" trên dòng (`orders.manage`), `OrderCommands::changeLineVariant()`. Không phải huỷ đơn rồi tạo lại ([vision §2.1 "Sửa được tại chốt"](../00-overview/vision.md)).
+
+- **Điều kiện** (`OrderPolicy::staffCanChangeVariant`, như đổi địa chỉ): đơn chờ xác nhận/đã xác nhận/đang xử lý, hàng chưa rời kho (`unfulfilled`/`allocated`). Không phụ thuộc thanh toán vì tổng tiền không đổi.
+- **Variant đích**: cùng sản phẩm, đang bán (`CatalogReader::sellableVariants`), đủ hàng. Admin tải lựa chọn khi mở hộp (prop tải sau `variantChoices`: size/màu khác đang bán, số có thể bán).
+- **Giá**: giữ nguyên đơn giá, giảm giá, thuế, tổng đơn (như đổi hàng cùng mẫu §7.1 — không tính chênh, kể cả khi size mới có giá niêm yết khác). Snapshot `variant_id`, `sku`, `variant_options`, `image_url` theo variant mới; tên sản phẩm giữ nguyên.
+- **Đổi một phần số lượng** → tách dòng: dòng mới mang q đơn vị, tiền chia theo tỷ lệ q/Q (làm tròn như huỷ một phần), khuyến mãi theo dòng (`meta.promotions`, `promotions_requested`) chia theo mốc `promotions_basis_qty` — tầng giá (§2.2) vẫn khớp tổng. Dòng có phí gắn dòng (khắc tên…) chỉ đổi được toàn bộ số lượng.
+- **Cùng transaction**: hàng giữ chuyển sang variant mới (`InventoryReservation::swapQuantities` — nhả và giữ trong một lượt khoá dòng tồn, [inventory §4](../08-inventory/inventory.md)); thiếu hàng → từ chối, không nhả gì. `order_events` `line_variant_changed` (từ/sang SKU, số lượng, dòng mới) + audit, `lock_version` tăng.
+- **Sau commit** (`OrderLineVariantChanged`, `#[PluginApi]`): Fulfillment huỷ vận đơn chưa rời kho (cả ở hãng) và tạo lại theo dòng hiện tại.
+- **Chưa có**: đổi sang mẫu khác, thêm sản phẩm/tăng số lượng, sửa phí giao (backlog §6b).
 
 ## 3. Trạng thái: 4 chiều độc lập
 

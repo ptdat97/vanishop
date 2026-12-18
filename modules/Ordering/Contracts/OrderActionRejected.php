@@ -70,6 +70,19 @@ final class OrderActionRejected extends BusinessRuleViolation
         return new self('order.invalid_cancel_quantities', 422, __('ordering::messages.invalid_cancel_quantities'));
     }
 
+    public static function cannotChangeVariant(): self
+    {
+        return new self('order.cannot_change_variant', 409, __('ordering::messages.cannot_change_variant'));
+    }
+
+    /**
+     * @param  string  $why  `quantity` | `same_variant` | `other_product` | `unavailable` | `line_fees`
+     */
+    public static function invalidVariantChange(string $why): self
+    {
+        return new self('order.invalid_variant_change', 422, __("ordering::messages.invalid_variant_change.{$why}"));
+    }
+
     public static function stale(): self
     {
         return new self('order.stale', 409, __('ordering::messages.stale'));

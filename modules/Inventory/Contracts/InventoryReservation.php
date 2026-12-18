@@ -49,6 +49,18 @@ interface InventoryReservation
     public function releaseQuantities(string $key, array $quantities, string $reason): void;
 
     /**
+     * Đổi hàng giữ trong cùng key (đổi size/màu trên đơn chưa rời kho, L41): nhả `$release` như {@see self::releaseQuantities()}
+     * rồi giữ thêm `$reserve` (cùng hạn tự nhả với dòng đang giữ của key) — một transaction, khoá dòng tồn của cả hai phía
+     * cùng lúc theo thứ tự cố định. Không đủ hàng cho `$reserve` → StockUnavailable, không nhả gì.
+     *
+     * @param  array<int, int>  $release  variant_id => số lượng nhả
+     * @param  array<int, int>  $reserve  variant_id => số lượng giữ thêm
+     *
+     * @throws StockUnavailable
+     */
+    public function swapQuantities(string $key, array $release, array $reserve, string $reason): void;
+
+    /**
      * Các dòng đang giữ (active) của key: location nào giữ bao nhiêu — Fulfillment dùng để tạo shipment theo kho.
      *
      * @return list<ReservedLine>
