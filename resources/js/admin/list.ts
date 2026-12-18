@@ -60,6 +60,11 @@ export function rememberedListUrl(backUrl: string): string {
 export interface ListQueryOptions {
     /** Khoá query giữ nguyên khi xoá bộ lọc và không tính là bộ lọc (vd. tab trạng thái của màn hình). */
     keep?: string[];
+    /**
+     * Chỉ tải lại các prop này khi lọc/xoá bộ lọc (trang có phần khác không đổi, vd. sổ điểm dưới bảng cấu hình — L102). Lúc
+     * này trạng thái trang được giữ cả khi xoá bộ lọc: trang tự đồng bộ ô lọc theo prop `filters` mới (watch).
+     */
+    only?: string[];
 }
 
 export interface ListQuery {
@@ -99,6 +104,7 @@ export function useListQuery(url: () => string, options: ListQueryOptions = {}):
                 }
             }
             router.get(url(), kept, {
+                ...(options.only ? { only: options.only, preserveState: true } : {}),
                 preserveScroll: true,
                 replace: true,
                 onStart: () => (loading.value = true),
@@ -107,6 +113,7 @@ export function useListQuery(url: () => string, options: ListQueryOptions = {}):
         },
         visit(query) {
             router.get(url(), cleanQuery(query) as Record<string, string>, {
+                ...(options.only ? { only: options.only } : {}),
                 preserveState: true,
                 preserveScroll: true,
                 replace: true,

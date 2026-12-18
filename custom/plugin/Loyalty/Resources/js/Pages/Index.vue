@@ -3,13 +3,16 @@ import MoneyInput from '@admin/Components/MoneyInput.vue';
 import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
 import DateInput from '@admin/Components/DateInput.vue';
+import ListFilterBar from '@admin/Components/ListFilterBar.vue';
+import { useListQuery } from '@admin/list';
+import { filterChips } from '@admin/listFilters';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Pagination from '@admin/Components/Pagination.vue';
 import type { ListPageProps } from '@admin/types';
 import Select from '@admin/Components/Select.vue';
 import { inputClass, panelClass, primaryButton, secondaryButton } from '@admin/styles';
-import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { computed, reactive } from 'vue';
+import { Head, Link, useForm } from '@inertiajs/vue3';
+import { computed, reactive, watch } from 'vue';
 
 interface Tier {
     id: number;
@@ -52,6 +55,20 @@ const form = useForm({
     tiers: props.tiers.map(({ id, name, threshold_amount, earn_multiplier, customer_group_id, birthday_points }) => ({ id, name, threshold_amount, earn_multiplier, customer_group_id, birthday_points })),
 });
 const filters = reactive({ ...props.filters });
+// Sổ điểm tải lại một phần (bảng hạng đang sửa không mất): ô lọc theo bộ lọc server vừa áp, kể cả khi Xoá bộ lọc.
+const list = useListQuery(() => props.urls.index, { only: ['entries', 'pagination', 'filters'] });
+watch(
+    () => props.filters,
+    (next) => Object.assign(filters, next),
+);
+const chips = computed(() =>
+    filterChips([
+        { key: 'phone', label: t('vani-loyalty::admin.page.phone'), value: props.filters.phone },
+        { key: 'type', label: t('vani-loyalty::admin.page.type'), value: props.filters.type, options: props.types },
+        { key: 'from', label: t('vani-loyalty::admin.page.from'), value: props.filters.from },
+        { key: 'to', label: t('vani-loyalty::admin.page.to'), value: props.filters.to },
+    ]),
+);
 const columns = computed(() => [
     { key: 'at', label: t('vani-loyalty::admin.page.time') },
     { key: 'customer', label: t('vani-loyalty::admin.page.customer') },
@@ -75,7 +92,11 @@ function save(): void {
     form.put(props.urls.tiers, { preserveScroll: true });
 }
 function search(page = 1, perPage = props.pagination.per_page): void {
-    router.get(props.urls.index, { phone: filters.phone || undefined, type: filters.type || undefined, from: filters.from || undefined, to: filters.to || undefined, page: page > 1 ? page : undefined, per_page: perPage === props.pagination.per_page_options[0] ? undefined : perPage }, { preserveState: true, preserveScroll: true, only: ['entries', 'pagination', 'filters'] });
+    list.visit({ ...filters, page, per_page: perPage === props.pagination.per_page_options[0] ? undefined : perPage });
+}
+function removeFilter(key: string): void {
+    filters[key as keyof typeof filters] = '';
+    search();
 }
 </script>
 
@@ -108,7 +129,7 @@ function search(page = 1, perPage = props.pagination.per_page): void {
 
         <section class="space-y-3" data-loyalty-ledger>
             <h2 class="font-semibold">{{ t('vani-loyalty::admin.page.ledger') }}</h2>
-            <form class="flex flex-wrap items-end gap-3" @submit.prevent="search()">
+            <ListFilterBar :list="list" :chips="chips" @submit="search()" @remove="removeFilter">
                 <label class="text-sm">
                     <span class="mb-1 block text-slate-600">{{ t('vani-loyalty::admin.page.phone') }}</span>
                     <input v-model="filters.phone" type="tel" maxlength="20" :class="inputClass" />
@@ -125,9 +146,9 @@ function search(page = 1, perPage = props.pagination.per_page): void {
                     <span class="mb-1 block text-slate-600">{{ t('vani-loyalty::admin.page.to') }}</span>
                     <DateInput v-model="filters.to" :aria-label="t('vani-loyalty::admin.page.to')" />
                 </label>
-                <button type="submit" :class="secondaryButton">{{ t('vani-loyalty::admin.page.filter') }}</button>
-            </form>
-            <DataTable :columns="columns" :rows="entries" :row-label="(row) => `${row.customer} ${row.type_label}`" :empty-text="t('vani-loyalty::admin.page.empty')">
+                <button type="submit" :class="secondaryButton" class="self-end">{{ t('vani-loyalty::admin.page.filter') }}</button>
+            </ListFilterBar>
+            <DataTable :columns="columns" :rows="entries" :list="list" :row-label="(row) => `${row.customer} ${row.type_label}`" :empty-text="t('vani-loyalty::admin.page.empty')">
                 <template #cell-customer="{ row }">
                     <Link v-if="row.customer_url" :href="row.customer_url" class="hover:underline">{{ row.customer }}</Link>
                     <span v-else>{{ row.customer }}</span>
