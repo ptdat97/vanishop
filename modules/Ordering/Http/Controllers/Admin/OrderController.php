@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Ordering\Http\Controllers\Admin;
 
-use DateTimeImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,9 +26,9 @@ use Modules\Ordering\Application\CustomerStatusLabel;
 use Modules\Ordering\Application\LineVariantChoices;
 use Modules\Ordering\Application\OrderCommands;
 use Modules\Ordering\Application\OrderQueries;
+use Modules\Ordering\Application\OrderShowData;
 use Modules\Ordering\Application\OrderStatusChanger;
 use Modules\Ordering\Application\OrderWork;
-use Modules\Ordering\Contracts\ConfirmationChannel;
 use Modules\Ordering\Contracts\Data\LineCancellationCause;
 use Modules\Ordering\Contracts\Data\OrderDetail;
 use Modules\Ordering\Contracts\Data\OrderPermissions;
@@ -65,18 +64,9 @@ use Throwable;
 
 final class OrderController
 {
-    /** Loại mục của lịch sử đơn (bộ lọc trên trang đơn); slot `vani.admin.order.timeline` góp mục với `kind` thuộc danh sách này. */
-    private const array TIMELINE_KINDS = ['status', 'payment', 'shipping', 'note', 'other'];
-
-    /** Loại của sự kiện đơn theo `order_events.type`; loại khác → `other`. */
-    private const array EVENT_KINDS = [
-        'placed' => 'status', 'status_changed' => 'status', 'status_overridden' => 'status', 'payment_status_changed' => 'payment',
-        'delivery_issue_changed' => 'shipping', 'note' => 'note',
-    ];
-
     private const array LIST_FILTER_KEYS = ['stage', 'aged', 'actionable', 'status', 'payment_status', 'payment_method', 'source', 'from', 'to', 'q', 'work_label', 'assignee'];
 
-    public function __construct(private readonly Extensions $extensions, private readonly AdminQueries $queries) {}
+    public function __construct(private readonly Extensions $extensions, private readonly AdminQueries $queries, private readonly OrderShowData $showData) {}
 
     public function home(): RedirectResponse
     {
@@ -137,7 +127,7 @@ final class OrderController
         ];
         if ($canManage) {
             // Gửi yêu cầu xác nhận qua kênh của plugin (EP v3 X2): chỉ đơn đang "Cần xác nhận" được gửi, đơn khác bỏ qua.
-            foreach ($this->confirmationChannels() as $channel) {
+            foreach ($this->showData->confirmationChannels() as $channel) {
                 $actions[] = ['key' => "confirmation_{$channel->code()}", 'label' => __('ordering::texts.order_controller.send_confirmation_via_label', ['label' => $channel->label()]), 'url' => route('admin.orders.orders.bulk-confirmation', ['channel' => $channel->code()]), 'confirm' => true];
             }
             $actions[] = ['key' => 'status', 'label' => __('ordering::texts.order_controller.change_status'), 'url' => route('admin.orders.orders.bulk-status'), 'confirm' => true, 'fields' => [
@@ -245,7 +235,7 @@ final class OrderController
         return back()->with('success', __('ordering::messages.work_updated', $work->apply($ids, $data)));
     }
 
-    public function show(Order $order, Request $request, OrderQueries $queries, AdminScreen $screen, ShippingAddresses $addresses, OrderReader $reader, OrderStatusChanger $changer): Response
+    public function show(Order $order, Request $request, OrderQueries $queries, AdminScreen $screen, ShippingAddresses $addresses, OrderReader $reader): Response
     {
         Gate::authorize('orders.view');
         $contacts = Gate::allows(OrderPermissions::CUSTOMER_CONTACTS);
@@ -257,26 +247,15 @@ final class OrderController
             'listUrl' => $this->ordersListUrl($request),
             // SĐT dạng trong nước (0912345678) — bản che đã ở dạng này; OrderDetail (hợp đồng) giữ E.164.
             'order' => [...(array) $detail, 'placedAt' => StoreClock::format($detail->placedAt), 'customer' => [...$detail->customer, 'phone' => $contacts ? Phones::display($detail->customer['phone']) : $detail->customer['phone']],
-                'events' => array_map(fn (array $event): array => [
-                    ...$event, 'at' => StoreClock::format($event['at']), 'day' => StoreClock::format($event['at'], 'date'), 'time' => StoreClock::format($event['at'], 'time'),
-                    'kind' => self::EVENT_KINDS[$event['type']] ?? 'other',
-                ], $detail->events)],
+                'events' => $this->showData->events($detail->events)],
             'labels' => [...__('ordering::labels'), 'cancellation_reasons' => app(CancellationReasons::class)->options()],
             'panels' => array_values(array_filter(Hook::slot('vani.admin.order.sidebar', $detail))),
-            // Thẻ "Trạng thái đơn" (0.3.98): 4 chiều trạng thái + thao tác của Core và của plugin (OrderStatusAction).
-            'statusCard' => [...$this->statusCard($order, $reader, $changer), 'change' => [
-                'url' => route('admin.orders.orders.status', $order->id),
-                // Ô chọn trạng thái (0.3.99): mọi trạng thái, kèm chế độ (theo trình tự / ngoài trình tự), lý do bị chặn, quyền.
-                'options' => array_map(function (array $option) use ($changer): array {
-                    $allowed = $option['mode'] !== null && Gate::allows((string) $option['permission']);
-
-                    return [...$option, 'allowed' => $allowed, 'reasons' => $allowed ? $changer->reasonOptions(OrderStatus::from($option['value'])) : []];
-                }, $changer->options($order)),
-            ]],
+            // Thẻ "Trạng thái đơn" (0.3.98): 4 chiều trạng thái + thao tác của Core và của plugin (OrderStatusAction) + ô đổi trạng thái (0.3.99).
+            'statusCard' => $this->showData->statusCard($order),
             // Giai đoạn vận hành (thanh tiến trình) + sự kiện vận đơn/thanh toán gộp vào lịch sử (0.3.96).
             'stage' => $this->queries->stage($order->id),
             'deliveryIssue' => $this->deliveryIssue($order),
-            'timeline' => $this->timeline($detail),
+            'timeline' => $this->showData->timeline($detail),
             // Thẻ Khách (0.3.97): lịch sử nhận hàng theo SĐT — đánh giá rủi ro trước khi xác nhận đơn COD.
             // Tín hiệu rủi ro của plugin (EP v3 X2) khi đơn còn chờ xác nhận.
             'risks' => OrderStateMachine::can($order->order_status, OrderStatus::Confirmed)
@@ -305,85 +284,12 @@ final class OrderController
     }
 
     /**
-     * Thẻ "Trạng thái đơn": trạng thái đơn / thanh toán / giao hàng / đổi trả (mã + nhãn) và các nút đổi trạng thái — của Core
-     * (xác nhận, hoàn tất, huỷ) và của plugin qua extension point `OrderStatusAction` (thanh toán, vận chuyển…).
-     *
-     * @return array{rows: list<array{key: string, label: string, code: string, text: string}>, actions: list<array<string, mixed>>}
-     */
-    private function statusCard(Order $order, OrderReader $reader, OrderStatusChanger $changer): array
-    {
-        $url = route('admin.orders.orders.show', $order->id);
-        $actions = [];
-        if (Gate::allows('orders.manage') && OrderStateMachine::can($order->order_status, OrderStatus::Confirmed)) {
-            $actions[] = ['key' => 'confirm', 'label' => __('ordering::texts.order_controller.confirm_order'), 'url' => "{$url}/confirm", 'primary' => true, 'tone' => 'primary'];
-            foreach ($this->confirmationChannels() as $channel) {
-                $actions[] = ['key' => "confirmation-{$channel->code()}", 'label' => __('ordering::texts.order_controller.send_confirmation_via_label', ['label' => $channel->label()]), 'url' => "{$url}/confirmation/{$channel->code()}", 'tone' => 'secondary',
-                    'confirm' => __('ordering::texts.order_controller.send_order_confirmation_request_customer', ['label' => $channel->label()])];
-            }
-        }
-        if (Gate::allows('orders.manage') && OrderPolicy::staffCanComplete($order->order_status, (string) $order->fulfillment_status, (string) $order->return_status)) {
-            $actions[] = ['key' => 'complete', 'label' => __('ordering::texts.order_controller.complete_order'), 'url' => "{$url}/complete", 'tone' => 'secondary',
-                'fields' => [
-                    ['key' => 'reason_code', 'label' => __('ordering::admin.status_change.reason'), 'required' => true, 'options' => $changer->reasonOptions(OrderStatus::Completed)],
-                    ['key' => 'reason', 'label' => __('ordering::admin.status_change.note')],
-                ]];
-        }
-
-        $data = $reader->find($order->id);
-        foreach ($data === null ? [] : $this->statusActions() as $code => $implementation) {
-            $view = $this->extensions->call($implementation, fn (): ?OrderStatusActionView => $implementation->describe($data), null, 'order_status_action.describe');
-            if (! $view instanceof OrderStatusActionView || ! Gate::allows($view->permission)) {
-                continue;
-            }
-            $actions[] = [
-                'key' => "ext-{$code}", 'label' => $view->label, 'url' => route('admin.orders.orders.status-action', [$order->id, $code]),
-                'fields' => array_map(fn (FieldDefinition $field): array => ['key' => $field->key, 'label' => $field->label, 'required' => $field->required, 'placeholder' => $field->help ?? ''], $view->fields),
-                'confirm' => $view->confirm, 'tone' => $view->tone, 'primary' => $view->primary,
-            ];
-        }
-
-        if (Gate::allows('orders.cancel') && OrderPolicy::staffCanCancel($order->order_status, (string) $order->fulfillment_status)) {
-            $reasons = app(CancellationReasons::class)->options();
-            $actions[] = ['key' => 'cancel', 'label' => __('ordering::texts.order_controller.cancel_order'), 'url' => "{$url}/cancel", 'tone' => 'danger',
-                'fields' => [
-                    ['key' => 'reason_code', 'label' => __('ordering::texts.order_controller.cancellation_reason_code'), 'required' => true,
-                        'options' => array_map(fn (string $value, string $label): array => ['value' => $value, 'label' => $label], array_keys($reasons), array_values($reasons))],
-                    ['key' => 'reason', 'label' => __('ordering::texts.order_controller.cancellation_note')],
-                ]];
-        }
-
-        $row = function (string $key, string $label, string $code, string $labels): array {
-            $text = __("ordering::labels.{$labels}.{$code}");
-
-            return ['key' => $key, 'label' => $label, 'code' => $code, 'text' => $text === "ordering::labels.{$labels}.{$code}" ? $code : $text];
-        };
-
-        return [
-            'rows' => [
-                $row('order', __('ordering::texts.order_controller.orders'), $order->order_status->value, 'order_status'),
-                $row('payment', __('ordering::texts.order_controller.payment'), (string) $order->payment_status, 'payment_status'),
-                $row('fulfillment', __('ordering::texts.order_controller.fulfilment'), (string) $order->fulfillment_status, 'fulfillment_status'),
-                $row('return', __('ordering::texts.order_controller.return_exchange'), (string) $order->return_status, 'return_status'),
-            ],
-            'actions' => $actions,
-        ];
-    }
-
-    /**
-     * @return array<string, OrderStatusAction>
-     */
-    private function statusActions(): array
-    {
-        return $this->extensions->implementations(OrderStatusAction::TAG, OrderStatusAction::class);
-    }
-
-    /**
      * Chạy thao tác đổi trạng thái của plugin (OrderStatusAction): còn áp dụng cho đơn → quyền → validate trường → perform
      * → audit. Lỗi nghiệp vụ hiện cho nhân viên; lỗi khác ghi log, báo chung.
      */
     public function statusAction(Order $order, string $code, Request $request, OrderReader $reader, AuditLogger $audit): RedirectResponse
     {
-        $implementation = $this->statusActions()[$code] ?? abort(404);
+        $implementation = $this->showData->statusActions()[$code] ?? abort(404);
         $data = $reader->find($order->id) ?? abort(404);
         $view = $this->extensions->call($implementation, fn (): ?OrderStatusActionView => $implementation->describe($data), null, 'order_status_action.describe');
         if (! $view instanceof OrderStatusActionView) {
@@ -426,30 +332,6 @@ final class OrderController
     private function maskRow(bool $contacts, array $row): array
     {
         return $contacts ? $row : [...$row, 'customer' => ContactMask::name((string) $row['customer']), 'phone' => ContactMask::phone((string) $row['phone'])];
-    }
-
-    /**
-     * Sự kiện do module khác góp (slot vani.admin.order.timeline), sắp theo thời gian; Vue gộp với lịch sử của đơn. `kind`
-     * lạ hoặc thiếu → `other`; ngày/giờ hiển thị theo giờ cửa hàng (nhóm theo ngày).
-     *
-     * @return list<array{ts: int, at: string, day: string, time: string, kind: string, title: string, detail: string|null, source: string|null}>
-     */
-    private function timeline(OrderDetail $detail): array
-    {
-        $entries = [];
-        foreach (array_filter(Hook::slot('vani.admin.order.timeline', $detail), 'is_array') as $contributed) {
-            foreach ($contributed as $entry) {
-                $at = new DateTimeImmutable('@'.(int) $entry['ts']);
-                $entries[] = [
-                    'ts' => (int) $entry['ts'], 'at' => (string) $entry['at'], 'day' => (string) StoreClock::format($at, 'date'), 'time' => (string) StoreClock::format($at, 'time'),
-                    'kind' => in_array($entry['kind'] ?? null, self::TIMELINE_KINDS, true) ? $entry['kind'] : 'other',
-                    'title' => (string) $entry['title'], 'detail' => $entry['detail'] ?? null, 'source' => $entry['source'] ?? null,
-                ];
-            }
-        }
-        usort($entries, fn (array $a, array $b): int => $a['ts'] <=> $b['ts']);
-
-        return $entries;
     }
 
     /**
@@ -563,7 +445,7 @@ final class OrderController
     public function requestConfirmation(Order $order, string $channel, OrderCommands $commands, OrderReader $reader): RedirectResponse
     {
         Gate::authorize('orders.manage');
-        $found = $this->confirmationChannels()[$channel] ?? abort(404);
+        $found = $this->showData->confirmationChannels()[$channel] ?? abort(404);
         if (! OrderStateMachine::can($order->order_status, OrderStatus::Confirmed)) {
             throw OrderActionRejected::statusChangeBlocked(__('ordering::messages.confirmation_not_pending'));
         }
@@ -577,7 +459,7 @@ final class OrderController
     public function bulkRequestConfirmation(Request $request, string $channel, OrderCommands $commands, OrderReader $reader): RedirectResponse
     {
         Gate::authorize('orders.manage');
-        $found = $this->confirmationChannels()[$channel] ?? abort(404);
+        $found = $this->showData->confirmationChannels()[$channel] ?? abort(404);
         $data = $request->validate(['ids' => ['required', 'array', 'min:1', 'max:200'], 'ids.*' => ['integer', 'min:1']]);
         ExternalCalls::guard("ordering.confirmation:{$channel}");
         $sent = 0;
@@ -594,14 +476,6 @@ final class OrderController
         }
 
         return back()->with('success', __('ordering::messages.bulk_confirmation_sent', ['count' => $sent, 'channel' => $found->label(), 'skipped' => count($data['ids']) - $sent]));
-    }
-
-    /**
-     * @return array<string, ConfirmationChannel>
-     */
-    private function confirmationChannels(): array
-    {
-        return app(Extensions::class)->implementations(ConfirmationChannel::TAG, ConfirmationChannel::class);
     }
 
     public function confirm(Order $order, Request $request, OrderCommands $commands): RedirectResponse

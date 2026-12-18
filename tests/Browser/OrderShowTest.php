@@ -20,7 +20,7 @@ require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.
 */
 
 beforeEach(function () {
-    ['s' => $this->s] = C::store();
+    ['s' => $this->s, 'm' => $this->m] = C::store();
     $this->place = function (): Order {
         $s = $this->s;
         $created = $this->postJson('/api/storefront/v1/carts')->assertCreated();
@@ -139,6 +139,38 @@ it('khối "Vì sao ra giá này" (0.5.198): lý do chọn giá, bảng đã xé
         ->assertSeeIn('[data-pricing-trace]', 'Đề xuất giảm 72.000')
         ->assertSeeIn('[data-pricing-trace]', 'Tự động 10% (−24.000')
         ->assertNoJavaScriptErrors();
+});
+
+it('phím "n" vào ô ghi chú nội bộ và thêm ghi chú; huỷ một phần: cảnh báo khi rời, huỷ được một sản phẩm', function () {
+    C::freeShipping();
+    C::autoConfirmCod();
+    $created = $this->postJson('/api/storefront/v1/carts')->assertCreated();
+    $headers = ['X-Vani-Cart-Token' => $created->json('meta.token')];
+    $cart = $created->json('data.id');
+    foreach ([$this->s, $this->m] as $variant) {
+        $this->postJson("/api/storefront/v1/carts/{$cart}/lines", ['variant_id' => $variant->id, 'quantity' => 1], $headers)->assertOk();
+    }
+    $this->postJson("/api/storefront/v1/checkout/{$cart}/orders", C::orderPayload(['expected_total' => 500_000]), [...$headers, 'Idempotency-Key' => "k-{$cart}"])->assertCreated();
+    $order = Order::query()->withoutGlobalScopes()->latest('id')->firstOrFail();
+    $line = $order->lines()->where('variant_id', $this->s->id)->sole();
+    $this->actingAs(T::staff(['admin.access', 'orders.view', 'orders.manage', 'orders.cancel']), 'staff');
+    $url = "/admin/orders/orders/{$order->id}";
+    $quantity = "[aria-label=\"Số lượng huỷ {$this->s->sku}\"]";
+    $reason = 'input[placeholder="Vd. hết hàng size M"]';
+
+    visit($url)->keys('[data-status-card]', 'n')
+        ->assertScript("document.activeElement?.getAttribute('aria-label')", 'Ghi chú nội bộ')
+        ->type('[aria-label="Ghi chú nội bộ"]', 'khách hẹn giao sau 18h')->press('Thêm')
+        ->assertSee('Đã thêm ghi chú.')->assertSeeIn('[data-order-history]', 'khách hẹn giao sau 18h')
+        ->press('Huỷ một phần')->type($quantity, '1')->type($reason, 'hết hàng size S')
+        ->click('[data-page-back]')->assertSee('Rời trang khi còn thay đổi chưa lưu?')
+        ->assertNoJavaScriptErrors();
+
+    visit($url)->press('Huỷ một phần')->type($quantity, '1')->type($reason, 'hết hàng size S')
+        ->press('Huỷ 1 sản phẩm')->assertSee('Đã huỷ một phần đơn.')->assertSee('đã huỷ 1')
+        ->assertNoJavaScriptErrors();
+
+    expect($line->fresh()->cancelled_quantity)->toBe(1);
 });
 
 it('đổi size/màu một dòng: chọn size còn hàng, nhập lý do, dòng đơn hiện SKU mới (L41)', function () {
