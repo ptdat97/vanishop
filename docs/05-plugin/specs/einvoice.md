@@ -69,7 +69,7 @@ Cài đặt `consumer_invoices` (mặc định bật): lập cả cho khách kh�
 
 ### 3.5 Hiển thị
 
-- Admin → trang đơn: panel `vani.admin.order.sidebar` (trạng thái, số hoá đơn, link tra cứu, nút lập/thử lại/nhập số/huỷ/thay thế), mục lịch sử `vani.admin.order.timeline`.
+- Admin → trang đơn: panel `vani.admin.order.sidebar` (trạng thái, số hoá đơn, link tra cứu, nút lập/thử lại/nhập số/huỷ/thay thế), mục lịch sử `vani.admin.order.timeline` (loại `payment` — lọc chung nhóm Thanh toán).
 - Admin → Hoá đơn điện tử: danh sách lọc theo trạng thái/ngày, thử lại hàng loạt; Cài đặt: người bán (tên, MST, địa chỉ), ký hiệu mẫu/hoá đơn, `issue_on`, `consumer_invoices`, nhà cung cấp, thuế suất phí giao (§6).
 - Storefront: trang đơn (Blade và `GET /orders/{id}` qua `StorefrontEnricher` `order`) hiện số hoá đơn + link tra cứu khi đã phát hành.
 

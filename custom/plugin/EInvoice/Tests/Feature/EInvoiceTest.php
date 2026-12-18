@@ -216,5 +216,7 @@ it('thẻ trên trang đơn và danh sách theo quyền', function () {
     $this->get('/admin/plugins/vani-einvoice/invoices')->assertOk()->assertInertia(fn ($page) => $page->component('EInvoice::Invoices/Index')->where('pagination.total', 1)->has('invoices', 1));
     $this->post('/admin/plugins/vani-einvoice/invoices/'.Invoice::query()->value('id').'/retry')->assertForbidden();
     $this->get("/admin/orders/orders/{$order->id}")->assertOk()->assertInertia(fn ($page) => $page->where('panels', fn ($panels) => collect($panels)
-        ->contains(fn ($panel) => $panel['title'] === __('vani-einvoice::texts.panel.title') && $panel['actions'] === [])));
+        ->contains(fn ($panel) => $panel['title'] === __('vani-einvoice::texts.panel.title') && $panel['actions'] === []))
+        ->where('timeline', fn ($timeline) => collect($timeline)->where('source', 'einvoice')->isNotEmpty()
+            && collect($timeline)->where('source', 'einvoice')->every(fn ($entry) => $entry['kind'] === 'payment')));
 });
