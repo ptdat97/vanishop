@@ -10,6 +10,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Contracts\Data\ProductSearchQuery;
 use Modules\Catalog\Contracts\Data\ProductSearchResult;
+use Modules\Catalog\Contracts\PublicationSchedule;
 use Modules\Catalog\Domain\ProductStatus;
 use Modules\Shared\Domain\Text\VietnameseText;
 
@@ -24,7 +25,11 @@ final class ProductSearch
     /** Số đếm + facet giống nhau giữa các trang/cách sắp xếp của cùng bộ lọc — cache theo phiên bản read model (L56). */
     private const int COUNTS_TTL = 600;
 
-    public function __construct(private readonly Cache $cache, private readonly ListingCacheVersion $version) {}
+    public function __construct(
+        private readonly Cache $cache,
+        private readonly ListingCacheVersion $version,
+        private readonly PublicationSchedule $publication,
+    ) {}
 
     public function search(ProductSearchQuery $query): ProductSearchResult
     {
@@ -32,10 +37,30 @@ final class ProductSearch
 
         $filtered = $this->scoped($base, $query);
 
-        // Khung giờ hiển thị phụ thuộc `now`: khoá theo phút — sản phẩm hẹn giờ vào/ra trong số đếm trễ tối đa một phút.
+        ['total' => $total, 'facets' => $facets] = $this->counts($base, $filtered, $query);
+
+        return new ProductSearchResult(
+            productIds: $this->orderedIds($filtered, $query),
+            total: $total,
+            facets: $facets,
+        );
+    }
+
+    /**
+     * Nhớ theo phiên bản read model, tới mốc hiện/ẩn kế tiếp của sản phẩm hẹn giờ (đổi theo giờ, không đổi phiên bản).
+     *
+     * @return array{total: int, facets: array<string, mixed>}
+     */
+    private function counts(Builder $base, Builder $filtered, ProductSearchQuery $query): array
+    {
         $key = 'catalog:search:'.$this->version->current().':'.md5(serialize([$query->text, $query->categoryId, $query->collectionId, $query->attributeValueIds,
-            $query->brandIds, $query->priceMin, $query->priceMax, $query->options, intdiv($query->now, 60)]));
-        ['total' => $total, 'facets' => $facets] = $this->cache->remember($key, self::COUNTS_TTL, fn (): array => [
+            $query->brandIds, $query->priceMin, $query->priceMax, $query->options]));
+        $cached = $this->cache->get($key);
+        if (is_array($cached) && $cached['from'] <= $query->now && $cached['until'] > $query->now) {
+            return $cached['counts'];
+        }
+
+        $counts = [
             'total' => (clone $filtered)->count(),
             'facets' => [
                 'attribute_values' => $this->attributeFacet($base, $query),
@@ -43,13 +68,11 @@ final class ProductSearch
                 'options' => $this->optionFacets($base, $query),
                 'price' => $this->priceFacet($base, $query),
             ],
-        ]);
+        ];
+        $until = min($query->now + self::COUNTS_TTL, $this->publication->nextChangeAfter($query->now) ?? PHP_INT_MAX);
+        $this->cache->put($key, ['from' => $query->now, 'until' => $until, 'counts' => $counts], self::COUNTS_TTL);
 
-        return new ProductSearchResult(
-            productIds: $this->orderedIds($filtered, $query),
-            total: $total,
-            facets: $facets,
-        );
+        return $counts;
     }
 
     /**

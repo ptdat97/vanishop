@@ -133,6 +133,10 @@ export function createCart({ urls, request, cartPage, firstError, toast }) {
         // Trang giỏ đầy đủ (0.3.94): sửa số lượng, xoá dòng, chọn dòng, mã giảm giá qua window.vani.cart — server trả `page_html`,
         // thay vùng [data-vani-cart-page] (không tải lại trang). Gắn sự kiện ở vùng bao ngoài vì nội dung bên trong được thay.
         if (cartPage) {
+            // Nút Back khôi phục trang giỏ từ bộ nhớ trình duyệt: lấy lại giỏ (khách vừa thêm/xoá món ở trang khác).
+            window.addEventListener('pageshow', (event) => {
+                if (event.persisted) cart.get().catch(() => {});
+            });
             let pending = false;
             const run = async (action, quiet = false) => {
                 if (pending) return;

@@ -13,7 +13,7 @@ use Plugin\Cms\Persistence\Post;
  */
 final class LatestPostsBlock implements StorefrontBlock
 {
-    public function __construct(private readonly ContentPresenter $presenter) {}
+    public function __construct(private readonly ContentPresenter $presenter, private readonly PublishSchedule $schedule) {}
 
     public function type(): string
     {
@@ -36,6 +36,7 @@ final class LatestPostsBlock implements StorefrontBlock
     public function resolve(array $config, string $locale): array
     {
         $limit = max(1, min(12, (int) ($config['limit'] ?? 3)));
+        $this->schedule->limitPageCache(Post::class);
         $posts = Post::query()->published()->with('category')->orderByDesc('published_at')->limit($limit)->get();
 
         return [

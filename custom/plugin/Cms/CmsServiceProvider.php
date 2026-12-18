@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Plugin\Cms;
 
-use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Contracts\ImageSizeProvider;
 use Modules\Extension\Contracts\DemoContent;
 use Modules\Extension\PluginServiceProvider;
@@ -23,6 +22,7 @@ use Plugin\Cms\Infrastructure\LatestPostsBlock;
 use Plugin\Cms\Infrastructure\Markdown;
 use Plugin\Cms\Infrastructure\Navigation;
 use Plugin\Cms\Infrastructure\PageLinkType;
+use Plugin\Cms\Infrastructure\PublishSchedule;
 use Plugin\Cms\Persistence\Category;
 use Plugin\Cms\Persistence\Page;
 use Plugin\Cms\Persistence\Post;
@@ -56,6 +56,7 @@ final class CmsServiceProvider extends PluginServiceProvider
         $this->app->singleton(Markdown::class);
         // Menu header/footer đọc nhiều lần mỗi trang — một lần đọc cache mỗi request.
         $this->app->scoped(Navigation::class);
+        $this->app->scoped(PublishSchedule::class);
     }
 
     public function boot(): void
@@ -73,7 +74,6 @@ final class CmsServiceProvider extends PluginServiceProvider
             $tags = [self::TAG_PAGE.$page->id];
             if (! $page->exists || $page->wasChanged(['title', 'slug', 'status', 'published_at', 'show_in_header', 'show_in_footer', 'sort_order'])) {
                 $tags[] = self::TAG_NAVIGATION;
-                DB::afterCommit(static fn () => Navigation::forget());
             }
             if (! $page->exists || $page->wasChanged(['slug', 'status', 'published_at'])) {
                 $tags[] = PageCacheTags::SITEMAP;

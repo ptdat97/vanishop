@@ -47,7 +47,13 @@ abstract class ContentLinkType implements LinkType
     {
         $ids = array_map('intval', array_filter($values, $this->accepts(...)));
 
-        return $ids === [] ? [] : $this->query()->published()->whereIn('id', $ids)->get()
+        if ($ids === []) {
+            return [];
+        }
+        // Menu trỏ tới nội dung hẹn giờ: mục hiện đúng lúc đăng.
+        app(PublishSchedule::class)->limitPageCache($this->query()->getModel()::class);
+
+        return $this->query()->published()->whereIn('id', $ids)->get()
             ->mapWithKeys(fn (Content $content): array => [(string) $content->id => ['url' => $this->url($content->slug, $locale), 'label' => $content->title]])
             ->all();
     }

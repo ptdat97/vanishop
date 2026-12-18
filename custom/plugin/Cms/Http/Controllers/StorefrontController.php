@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Contracts\PageSeo;
 use Plugin\Cms\Infrastructure\ContentPresenter;
+use Plugin\Cms\Infrastructure\PublishSchedule;
 use Plugin\Cms\Persistence\Category;
 use Plugin\Cms\Persistence\Content;
 use Plugin\Cms\Persistence\Page;
@@ -24,7 +25,7 @@ final class StorefrontController
 {
     private const int PER_PAGE = 12;
 
-    public function __construct(private readonly ContentPresenter $presenter, private readonly PageSeo $seo) {}
+    public function __construct(private readonly ContentPresenter $presenter, private readonly PageSeo $seo, private readonly PublishSchedule $schedule) {}
 
     public function page(Request $request, string $slug): View
     {
@@ -90,6 +91,7 @@ final class StorefrontController
 
     private function listing(?Category $category): View
     {
+        $this->schedule->limitPageCache(Post::class);
         $posts = Post::query()->published()->with('category')->when($category !== null, fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->where('category_id', $category->id))
             ->orderByDesc('published_at')->orderByDesc('id')->paginate(self::PER_PAGE)->withQueryString();
 

@@ -106,7 +106,7 @@ return [
             'mode' => env('VANI_PAGE_CACHE', 'app'),
             // Hạn tối đa của bản trong ứng dụng (lưới an toàn khi sót tag).
             'ttl' => (int) env('VANI_PAGE_CACHE_APP_TTL', 3600),
-            // Trang ghi quá số tag sản phẩm này thì dùng tag thô `catalog:listing`.
+            // Trang ghi quá số tag sản phẩm này thì dùng tag thô `catalog:products`.
             'max_product_tags' => 200,
             // Quá số giá trị lọc trong query thì không lưu (tổ hợp quá nhiều so với lượt trúng).
             'max_filter_values' => 4,

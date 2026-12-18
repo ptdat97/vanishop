@@ -27,7 +27,9 @@ use Throwable;
  * Khác nhau giữa hai loại (`$api`):
  * - HTML: bỏ mọi `Set-Cookie` (trang không phiên); `Vary: Accept-Encoding` (ngôn ngữ trong URL).
  * - API: giữ cookie phiên cùng nguồn trừ khi cho CDN cache; `Vary` thêm `X-Vani-Locale`; `ETag` + 304; chế độ `cdn` chỉ
- *   cho CDN cache khi giá công khai (ẩn giá thì khách đã đăng nhập qua phiên cùng nguồn nhận nội dung khác).
+ *   cho CDN cache khi giá công khai (ẩn giá thì khách đã đăng nhập qua phiên cùng nguồn nhận nội dung khác). Giá công khai:
+ *   trình duyệt được giữ bản chung nhưng hỏi lại mỗi lần (`private, no-cache`) — `no-store` thì không có gì để so `ETag`.
+ *   HTML vẫn `no-store`: bấm Back trình duyệt hiện lại bản `no-cache` mà không hỏi server (giá, tồn cũ).
  */
 final class CachedResponses
 {
@@ -240,7 +242,7 @@ final class CachedResponses
         }
 
         if (! $shareable || ! $this->allowsCdn($api)) {
-            $response->headers->set('Cache-Control', 'private, no-store');
+            $response->headers->set('Cache-Control', $api && $shareable && ! $this->prices->membersOnly() ? 'private, no-cache' : 'private, no-store');
 
             return $response;
         }

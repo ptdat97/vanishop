@@ -103,6 +103,40 @@ it('trang khôi phục từ back/forward cache lấy lại phiên: số món m�
         ->assertNoJavaScriptErrors();
 });
 
+it('trang giỏ khôi phục từ back/forward cache hiện món vừa thêm ở trang khác', function () {
+    config(['vanishop.storefront.page_cache.mode' => 'app']);
+    ['s' => $variant] = C::store();
+
+    $page = visit('/gio-hang')->assertMissing('[data-vani-cart-page] input[id^="qty-"]')->assertNoJavaScriptErrors();
+    $page->script(<<<JS
+        async () => {
+            await fetch('/gio-hang', { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, body: JSON.stringify({ variant_id: {$variant->id}, quantity: 2 }) });
+            window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+        }
+    JS);
+    $page->assertPresent('[data-vani-cart-page] input[id^="qty-"]')->assertNoJavaScriptErrors();
+});
+
+it('trang công khai khôi phục từ back/forward cache: dưới 5 phút giữ nguyên, quá hạn thì tải lại để có giá mới', function () {
+    config(['vanishop.storefront.page_cache.mode' => 'app']);
+    ['s' => $variant] = C::store();
+
+    $page = visit("/san-pham/{$variant->product->slug}")->assertNoJavaScriptErrors();
+    $restore = fn (int $minutes) => $page->script(<<<JS
+        () => {
+            window.restoredPage = true;
+            const now = Date.now();
+            Date.now = () => now + {$minutes} * 60 * 1000;
+            window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+        }
+    JS);
+
+    $restore(1);
+    $page->wait(1)->assertScript('window.restoredPage === true', true);
+    $restore(6);
+    $page->wait(1)->assertScript('window.restoredPage === undefined', true)->assertNoJavaScriptErrors();
+});
+
 it('Escape giữ hộp gợi ý ẩn khi phản hồi đến chậm, đóng modal trả focus về nút tìm kiếm', function () {
     C::store();
     $opener = '[data-vani-bottom-nav] [data-vani-modal-open="vani-search-modal"]';

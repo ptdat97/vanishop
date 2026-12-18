@@ -7,6 +7,7 @@ namespace Modules\Catalog\Application\Taxonomy;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Application\Collections\CollectionRules;
+use Modules\Catalog\Application\Search\ListingCacheVersion;
 use Modules\Catalog\Application\Search\ProductListingProjector;
 use Modules\Catalog\Domain\ColorFamily;
 use Modules\Catalog\Persistence\Models\OptionType;
@@ -31,6 +32,9 @@ final class OptionTypeService
             $retoken = $type->exists && $type->isDirty(['code', 'display_type']);
             $before = $retoken ? $this->filterTokens($type->id) : [];
             $type->save();
+            if ($type->wasChanged('is_filterable')) {
+                app(ListingCacheVersion::class)->bump(); // số đếm đã nhớ không có (hoặc thừa) facet của loại này
+            }
             if ($retoken) {
                 // Mã lọc và tên facet (`option:<mã loại>`) đổi theo → ghi lại mã lọc, dựng lại sản phẩm dùng loại này.
                 foreach (OptionValue::query()->where('option_type_id', $type->id)->get() as $value) {

@@ -14,6 +14,12 @@ use Illuminate\Support\Str;
  */
 final class PageCacheTagVersions
 {
+    /**
+     * Thế hệ cache trang: đổi trong **cùng lượt ghi** với phiên bản tag. Render bắt đầu trước lượt xoá mà lưu sau thì thấy
+     * thế hệ khác và bỏ — không có khoảng hở để bản đọc dữ liệu cũ được lưu kèm phiên bản tag mới.
+     */
+    public const string GENERATION_KEY = 'vani:page-cache:generation';
+
     private const string PREFIX = 'vani:page-cache:tag:';
 
     /** Khoá phiên bản sống lâu hơn nhiều so với hạn của bản cache trang. */
@@ -60,7 +66,8 @@ final class PageCacheTagVersions
         if ($tags === []) {
             return;
         }
-        $this->cache->putMany(array_combine(
+        // Thế hệ đứng đầu: store không ghi nhiều khoá nguyên tử (file) vẫn đổi thế hệ trước phiên bản tag.
+        $this->cache->putMany([self::GENERATION_KEY => Str::random(12)] + array_combine(
             array_map(fn (string $tag): string => self::PREFIX.$tag, $tags),
             array_map(fn (): string => Str::random(12), $tags),
         ), self::TTL_SECONDS);

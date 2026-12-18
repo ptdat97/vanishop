@@ -28,9 +28,6 @@ use Throwable;
  */
 final class PageCacheStore
 {
-    /** Đổi mỗi lần lô xoá chạy: render bắt đầu trước lô mà lưu sau lô thì bỏ (có thể đã đọc dữ liệu cũ). */
-    private const string GENERATION_KEY = 'vani:page-cache:generation';
-
     /** Mốc đổi nội dung theo lịch, nhớ theo generation (`nextScheduledChange`). */
     private const string SCHEDULE_KEY = 'vani:page-cache:schedule:';
 
@@ -42,6 +39,11 @@ final class PageCacheStore
     private const int COMPRESSION_LEVEL = 6;
 
     private bool $failed = false;
+
+    /** Thế hệ đọc lúc bắt đầu render (`generation()`), dùng lại cho mọi dữ liệu dùng chung của lượt đó. */
+    private mixed $generation = null;
+
+    private bool $generationRead = false;
 
     public function __construct(private readonly Cache $cache, private readonly PageCacheTagVersions $versions) {}
 
@@ -90,9 +92,31 @@ final class PageCacheStore
         return $content === null ? null : ['content' => $content] + $entry;
     }
 
+    /**
+     * Thế hệ hiện tại ở store (đọc mới) — gọi ngay trước khi render.
+     */
     public function generation(): mixed
     {
-        return $this->guard(fn (): mixed => $this->cache->get(self::GENERATION_KEY), null);
+        $this->generationRead = true;
+
+        return $this->generation = $this->guard(fn (): mixed => $this->cache->get(PageCacheTagVersions::GENERATION_KEY), null);
+    }
+
+    /**
+     * Thế hệ của lượt render đang chạy: đọc store một lần. Có lượt xoá giữa chừng thì thế hệ này cũ đi — dữ liệu lưu theo nó
+     * không còn ai đọc, và `put()` (luôn đọc mới) từ chối lưu trang.
+     */
+    public function renderGeneration(): mixed
+    {
+        return $this->generationRead ? $this->generation : $this->generation();
+    }
+
+    /**
+     * Chính tiến trình này vừa xoá cache (event PageCacheTagsInvalidated): lần dùng sau đọc lại thế hệ.
+     */
+    public function forgetGeneration(): void
+    {
+        [$this->generation, $this->generationRead] = [null, false];
     }
 
     /**
@@ -109,7 +133,7 @@ final class PageCacheStore
             }
 
             [$versions] = $this->versions->current($tags);
-            if ($this->cache->get(self::GENERATION_KEY) !== $generation) {
+            if ($this->cache->get(PageCacheTagVersions::GENERATION_KEY) !== $generation) {
                 return false;
             }
 
@@ -135,7 +159,7 @@ final class PageCacheStore
      */
     public function nextScheduledChange(int $now, int $maxTtl, Closure $compute): ?int
     {
-        $key = self::SCHEDULE_KEY.md5(serialize($this->generation()));
+        $key = self::SCHEDULE_KEY.md5(serialize($this->renderGeneration()));
         $cached = $this->guard(fn (): mixed => $this->cache->get($key), null);
         if (is_array($cached) && array_key_exists('at', $cached) && ($cached['from'] ?? PHP_INT_MAX) <= $now && ($cached['until'] ?? 0) > $now) {
             return $cached['at'] === null ? null : (int) $cached['at'];
@@ -156,7 +180,7 @@ final class PageCacheStore
      */
     public function shared(string $key): ?array
     {
-        $entry = $this->guard(fn (): mixed => $this->cache->get(self::sharedKey($key, $this->generation())), null);
+        $entry = $this->guard(fn (): mixed => $this->cache->get(self::sharedKey($key, $this->renderGeneration())), null);
 
         return is_array($entry) && array_key_exists('value', $entry) && is_array($entry['tags'] ?? null) && array_key_exists('expires_at', $entry) ? $entry : null;
     }
@@ -174,14 +198,6 @@ final class PageCacheStore
     private static function sharedKey(string $key, mixed $generation): string
     {
         return self::SHARED_KEY.md5($key.'|'.serialize($generation));
-    }
-
-    /**
-     * Gọi khi lô xoá chạy (event PageCacheTagsInvalidated).
-     */
-    public function advanceGeneration(): void
-    {
-        $this->guard(fn () => $this->cache->put(self::GENERATION_KEY, bin2hex(random_bytes(6)), 86400), null);
     }
 
     /**

@@ -38,6 +38,14 @@ it('khách vãng lai: MISS rồi HIT cùng nội dung; ETag khớp → 304 khôn
     $this->getJson($this->api, ['If-None-Match' => '"old"'])->assertOk()->assertContent($first->getContent());
 });
 
+it('bản chung cho trình duyệt giữ nhưng phải hỏi lại (no-cache) — If-None-Match mới hoạt động; phản hồi không dùng chung vẫn no-store', function () {
+    $this->getJson($this->api)->assertHeader('X-Vani-Cache', 'MISS')->assertHeader('Cache-Control', 'no-cache, private');
+    $etag = $this->getJson($this->api)->assertHeader('X-Vani-Cache', 'HIT')->assertHeader('Cache-Control', 'no-cache, private')->headers->get('ETag');
+    $this->getJson($this->api, ['If-None-Match' => $etag])->assertStatus(304)->assertHeader('Cache-Control', 'no-cache, private');
+
+    $this->getJson('/api/storefront/v1/products/khong-co')->assertNotFound()->assertHeader('Cache-Control', 'no-store, private');
+});
+
 it('danh sách, danh mục, thương hiệu, vỏ trang dùng cache; gợi ý tìm kiếm thì không', function (string $path) {
     $this->getJson($path)->assertOk()->assertHeader('X-Vani-Cache', 'MISS');
     $this->getJson($path)->assertOk()->assertHeader('X-Vani-Cache', 'HIT');

@@ -21,6 +21,13 @@ function anySignal(signals) {
     }
     return controller.signal;
 }
+
+/**
+ * Trang công khai khôi phục từ bộ nhớ trình duyệt đã mở quá lâu thì tải lại: giá, tồn, sale trong HTML có thể đã đổi. Trong
+ * hạn này giữ nguyên để nút Back hiện tức thì.
+ */
+const RESTORED_PAGE_MAX_AGE_MS = 5 * 60 * 1000;
+
 export function createSession({ urls, cartPage, t }) {
     let csrfToken = null;
     /** Phiên đã áp dụng gần nhất: vùng DOM thay sau (`vani:content-updated`) dùng lại để điền phần riêng của khách. */
@@ -225,10 +232,15 @@ export function createSession({ urls, cartPage, t }) {
         document.addEventListener('vani:content-updated', (event) => fillCustomerPrices(event.detail?.element));
         const apply = (session) => applySession(session, updateCartCount, dispatchCartChange, notify);
         applyLoaded = apply;
+        const openedAt = Date.now();
         // Back/forward cache: trang hiện lại nguyên trạng cũ (số món, tài khoản) → lấy lại phiên; đăng nhập/đăng xuất ở nơi
         // khác thì tải lại trang (giá, nội dung theo khách đã điền không còn đúng).
         window.addEventListener('pageshow', (event) => {
             if (!event.persisted) return;
+            if (document.documentElement.dataset.vaniSession && Date.now() - openedAt > RESTORED_PAGE_MAX_AGE_MS) {
+                window.location.reload();
+                return;
+            }
             const signedIn = current?.signed_in ?? null;
             loadSession().then((session) => {
                 if (session && signedIn !== null && session.signed_in !== signedIn) window.location.reload();

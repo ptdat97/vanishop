@@ -21,6 +21,9 @@ use Modules\Shared\Contracts\PageCacheTags;
  * | `ProductListingProjected`, `ProductUpdated`, `ProductArchived`, `PriceChanged` | `product:{id}`, `category:{id}` (gồm cha), `collection:{id}`, `brand:{id}` chứa sản phẩm, `catalog:listing` |
  * | `AvailabilityChanged` | `product:{id}` (trang sản phẩm và mọi thẻ của sản phẩm) |
  *
+ * Có `product:{id}` thì kèm `catalog:products` (trang quá nhiều sản phẩm dùng tag này thay cho từng sản phẩm). Nhóm sản
+ * phẩm **vừa rời** (danh mục, bộ sưu tập, thương hiệu cũ): ProductListingProjector xoá, vì read model ở đây đã là nhóm mới.
+ *
  * Danh mục, thương hiệu, bộ sưu tập, thuộc tính, tuỳ chọn đổi → `catalog:taxonomy` (model event, CatalogServiceProvider).
  */
 final class QueuePageCacheInvalidation
@@ -68,6 +71,6 @@ final class QueuePageCacheInvalidation
      */
     private function productTags(array $productIds): array
     {
-        return array_map(fn (int $id): string => 'product:'.$id, $productIds);
+        return $productIds === [] ? [] : [PageCacheTags::CATALOG_PRODUCTS, ...array_map(fn (int $id): string => 'product:'.$id, $productIds)];
     }
 }

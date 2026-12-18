@@ -328,7 +328,6 @@ it('tag cache CMS theo trang, bài viết, chuyên mục và các trang phụ th
         $load($path)->assertOk()->assertHeader('X-Vani-Cache', 'MISS');
         $load($path)->assertOk()->assertHeader('X-Vani-Cache', 'HIT');
     }
-    expect(Cache::has('plg:cms:navigation'))->toBeTrue();
 
     $page->update(['body' => 'Nội dung trang đã sửa.']);
     $runBatch();
@@ -345,8 +344,8 @@ it('tag cache CMS theo trang, bài viết, chuyên mục và các trang phụ th
     $runBatch();
 
     $this->assertDatabaseHas('plg_cms_pages', ['id' => $page->id, 'show_in_header' => true]);
-    expect(Cache::has('plg:cms:navigation'))->toBeFalse();
-    $load('/')->assertHeader('X-Vani-Cache', 'MISS');
+    app()->forgetScopedInstances(); // request mới
+    $load('/')->assertHeader('X-Vani-Cache', 'MISS')->assertSee('>Giới thiệu cửa hàng<', false);
     $load('/tin-tuc')->assertHeader('X-Vani-Cache', 'MISS');
     $load('/trang/gioi-thieu')->assertHeader('X-Vani-Cache', 'MISS');
 
@@ -464,3 +463,26 @@ SitemapProviderContract::define('vani.cms', fn () => app(CmsSitemap::class), fun
 });
 
 DemoContentContract::define('vani.cms', fn () => app(CmsDemoContent::class), fn () => new FakeDemoStore);
+
+it('nội dung hẹn giờ đăng: trang đã cache (khối bài viết, danh sách tin, menu, link menu) hết hạn đúng lúc đăng', function () {
+    config(['vanishop.storefront.page_cache.mode' => 'app']);
+    cmsPost(['slug' => 'da-dang', 'title' => 'Bài đã đăng']);
+    cmsPost(['slug' => 'hen-gio', 'title' => 'Bài hẹn giờ', 'published_at' => now()->addMinutes(10)]);
+    cmsPage(['slug' => 'khuyen-mai', 'title' => 'Trang hẹn giờ', 'show_in_header' => true, 'published_at' => now()->addMinutes(20)]);
+    $later = function (int $minutes): void {
+        $this->travel($minutes)->minutes();
+        Cache::put(BatchedPageCacheInvalidator::PROCESSED_AT_KEY, now()->getTimestamp(), 3600);
+        app()->forgetScopedInstances(); // request mới
+    };
+    $this->artisan('vani:page-cache:invalidate')->assertSuccessful();
+
+    foreach (['MISS', 'HIT'] as $state) {
+        $this->get('/tin-tuc')->assertHeader('X-Vani-Cache', $state)->assertDontSee('Bài hẹn giờ')->assertDontSee('Trang hẹn giờ');
+    }
+
+    $later(11);
+    $this->get('/tin-tuc')->assertHeader('X-Vani-Cache', 'MISS')->assertSee('Bài hẹn giờ')->assertDontSee('Trang hẹn giờ');
+
+    $later(10);
+    $this->get('/tin-tuc')->assertHeader('X-Vani-Cache', 'MISS')->assertSee('Trang hẹn giờ');
+});

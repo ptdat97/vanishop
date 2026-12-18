@@ -1927,6 +1927,7 @@ interface Modules\Shared\Contracts\PageCacheInvalidator
   flush(): void
 interface Modules\Shared\Contracts\PageCacheTags
   const CATALOG_LISTING = 'catalog:listing'
+  const CATALOG_PRODUCTS = 'catalog:products'
   const CATALOG_TAXONOMY = 'catalog:taxonomy'
   const EVERYTHING = '*'
   const SITEMAP = 'storefront:sitemap'

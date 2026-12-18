@@ -10,7 +10,7 @@ namespace Modules\Shared\Contracts;
  *
  * Quy ước tên tag: `product:{id}`, `category:{id}`, `collection:{id}`, `brand:{id}`, `catalog:listing` (danh sách không cố
  * định theo danh mục — mới nhất, tìm kiếm, tất cả sản phẩm), `catalog:taxonomy` (cây danh mục, danh sách thương hiệu, thuộc
- * tính lọc), `builder:{vùng}`, `menu:{vị trí}`, `settings:{namespace}`. Plugin dùng tiền tố mã plugin (`vani.cms:page:12`).
+ * tính lọc), `catalog:products` (trang có quá nhiều sản phẩm: bất kỳ sản phẩm nào đổi), `builder:{vùng}`, `menu:{vị trí}`, `settings:{namespace}`. Plugin dùng tiền tố mã plugin (`vani.cms:page:12`).
  *
  * Khối hoặc slot có nội dung phụ thuộc request (vị trí khách, A/B, giờ thực, cookie) gọi `uncacheable()`: trang đó không
  * được lưu. Ngoài request trang công khai (Admin, job, API), ghi tag không có tác dụng.
@@ -18,8 +18,11 @@ namespace Modules\Shared\Contracts;
 #[PluginApi(PluginApi::EXPERIMENTAL)]
 interface PageCacheTags
 {
-    /** Danh sách không cố định theo danh mục/bộ sưu tập/thương hiệu (mới nhất, tìm kiếm, trang có quá nhiều sản phẩm). */
+    /** Danh sách không cố định theo danh mục/bộ sưu tập/thương hiệu (mới nhất, tìm kiếm). */
     public const string CATALOG_LISTING = 'catalog:listing';
+
+    /** Thay cho từng `product:{id}` ở trang có quá nhiều sản phẩm; xoá cùng mọi `product:{id}` (kể cả khi chỉ tồn đổi). */
+    public const string CATALOG_PRODUCTS = 'catalog:products';
 
     /** Cây danh mục, danh sách thương hiệu, bộ sưu tập, thuộc tính lọc. */
     public const string CATALOG_TAXONOMY = 'catalog:taxonomy';

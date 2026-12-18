@@ -5,6 +5,7 @@ use Modules\Catalog\Application\Categories\CategoryInput;
 use Modules\Catalog\Application\Categories\CategoryService;
 use Modules\Catalog\Application\Collections\CollectionService;
 use Modules\Catalog\Application\Products\ProductService;
+use Modules\Catalog\Application\Search\ListingCacheVersion;
 use Modules\Catalog\Application\Search\ProductListingProjector;
 use Modules\Catalog\Application\Search\ProductSearch;
 use Modules\Catalog\Application\Taxonomy\OptionTypeService;
@@ -123,4 +124,47 @@ it('số đếm và facet của trang danh sách được cache, hết hiệu l�
     ($this->as)(fn () => app(ProductService::class)->changeStatus($this->product->id, ProductStatus::Archived));
 
     expect($search()->total)->toBe(0);
+});
+
+it('phiên bản cache số đếm chỉ đổi sau commit: request khác không nhớ số đếm cũ dưới phiên bản mới', function () {
+    $version = fn (): mixed => app(ListingCacheVersion::class)->current();
+    $before = $version();
+
+    DB::transaction(function () use ($version, $before): void {
+        app(ProductListingProjector::class)->project($this->product->id);
+        expect($version())->toBe($before);
+    });
+
+    expect($version())->not->toBe($before);
+});
+
+it('số đếm dùng lại qua nhiều phút, hết hiệu lực đúng lúc sản phẩm hẹn giờ hiện', function () {
+    T::product(null, ['product_code' => 'DL02', 'category_ids' => [$this->dresses->id], 'published_from' => now()->addMinutes(5)->toDateTimeImmutable()]);
+    $search = fn (): ProductSearchResult => app(ProductSearch::class)->search(new ProductSearchQuery(brandIds: [], now: now()->getTimestamp(), categoryId: $this->women->id));
+    expect($search()->total)->toBe(1);
+
+    $this->travel(3)->minutes();
+    $queries = 0;
+    DB::listen(function () use (&$queries): void {
+        $queries++;
+    });
+    expect($search()->total)->toBe(1)->and($queries)->toBeLessThanOrEqual(2);
+
+    $this->travel(125)->seconds();
+    expect($search()->total)->toBe(2);
+});
+
+it('bật/tắt lọc của loại tuỳ chọn: facet có hiệu lực ngay, không dùng số đếm cũ', function () {
+    P::variants($this->product, ['S']);
+    $type = OptionType::query()->where('code', 'size')->sole();
+    $save = fn (bool $filterable) => ($this->as)(fn () => app(OptionTypeService::class)->saveType(
+        ['code' => 'size', 'display_type' => $type->fresh()->display_type->value, 'is_filterable' => $filterable, 'position' => 0, 'translations' => ['vi' => ['name' => 'Size']]], $type->fresh(),
+    ));
+    $facets = fn (): array => app(ProductSearch::class)->search(new ProductSearchQuery(brandIds: [], now: now()->getTimestamp()))->facets['options'];
+    $save(false);
+    expect($facets())->not->toHaveKey('size');
+
+    $save(true);
+
+    expect($facets())->toHaveKey('size');
 });

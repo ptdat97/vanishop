@@ -40,7 +40,7 @@ final class SharedPageDataCache implements SharedPageData
             return $entry['value'];
         }
 
-        $generation = $this->store->generation();
+        $generation = $this->store->renderGeneration();
         $before = $this->tags->tags();
         $uncacheable = $this->tags->uncacheableReason();
         [$value, $expiresAt] = PublicPageExpiry::capture(request(), $compute);

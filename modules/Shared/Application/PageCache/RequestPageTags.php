@@ -46,7 +46,7 @@ final class RequestPageTags implements PageCacheTags
     }
 
     /**
-     * Tag đã ghi; quá `$maxProducts` tag sản phẩm thì thay bằng `catalog:listing` (giữ chi phí kiểm tra phiên bản nhỏ).
+     * Tag đã ghi; quá `$maxProducts` tag sản phẩm thì thay bằng `catalog:products` (giữ chi phí kiểm tra phiên bản nhỏ).
      *
      * @return list<string>
      */
@@ -55,7 +55,7 @@ final class RequestPageTags implements PageCacheTags
         $tags = array_keys($this->tags);
         $products = array_filter($tags, fn (string $tag): bool => str_starts_with($tag, 'product:'));
         if (count($products) > $maxProducts) {
-            $tags = [...array_diff($tags, $products), self::CATALOG_LISTING];
+            $tags = [...array_diff($tags, $products), self::CATALOG_PRODUCTS];
         }
         $tags = array_values(array_unique($tags));
         sort($tags);

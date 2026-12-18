@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Application\Collections\CollectionRules;
 use Modules\Catalog\Domain\VariantStatus;
 use Modules\Catalog\Events\ProductListingProjected;
+use Modules\Shared\Contracts\PageCacheInvalidator;
 
 /**
  * Ghi read model của trang danh sách (db-refactor §4.3): `product_listing` (một dòng mỗi sản phẩm — trạng thái, khung giờ,
@@ -42,10 +43,13 @@ final class ProductListingProjector
 
             return;
         }
+        $scopes = [];
         foreach (array_chunk($ids, self::CHUNK) as $chunk) {
-            DB::transaction(fn () => $this->rebuild($chunk), 3);
+            $scopes += array_fill_keys(DB::transaction(fn (): array => $this->rebuild($chunk), 3), true);
         }
         app(ListingCacheVersion::class)->bump();
+        // Trang của nhóm sản phẩm vừa rời (phân trang, số đếm, bộ lọc đổi); nhóm mới do listener của event bên dưới xoá.
+        app(PageCacheInvalidator::class)->invalidate(...array_map('strval', array_keys($scopes)));
         event(new ProductListingProjected($ids));
     }
 
@@ -124,10 +128,10 @@ final class ProductListingProjector
     }
 
     /**
-     * Dữ liệu điều kiện bộ sưu tập đọc của các sản phẩm trước khi dựng lại.
+     * Read model của các sản phẩm trước khi dựng lại: trường mà điều kiện bộ sưu tập đọc, và bộ sưu tập đang chứa.
      *
      * @param  list<int>  $productIds
-     * @return array<int, array{listing: array{status: string, brand_id: int|null, created_at: string|null}, facets: array<string, list<string>>}>
+     * @return array<int, array{listing: array{status: string, brand_id: int|null, created_at: string|null}, facets: array<string, list<string>>, collections: list<string>}>
      */
     private function snapshot(array $productIds): array
     {
@@ -136,10 +140,15 @@ final class ProductListingProjector
         }
         $snapshot = [];
         foreach (DB::table('product_listing')->whereIn('product_id', $productIds)->get(['product_id', 'status', 'brand_id', 'created_at']) as $row) {
-            $snapshot[(int) $row->product_id] = ['listing' => $this->listingFields($row), 'facets' => []];
+            $snapshot[(int) $row->product_id] = ['listing' => $this->listingFields($row), 'facets' => [], 'collections' => []];
         }
-        foreach (DB::table('product_facet_values')->whereIn('product_id', $productIds)->where('facet', '!=', 'collection')->get(['product_id', 'facet', 'token']) as $row) {
-            if (isset($snapshot[(int) $row->product_id])) {
+        foreach (DB::table('product_facet_values')->whereIn('product_id', $productIds)->get(['product_id', 'facet', 'token']) as $row) {
+            if (! isset($snapshot[(int) $row->product_id])) {
+                continue;
+            }
+            if ($row->facet === 'collection') {
+                $snapshot[(int) $row->product_id]['collections'][] = (string) $row->token;
+            } else {
                 $snapshot[(int) $row->product_id]['facets'][(string) $row->facet][] = (string) $row->token;
             }
         }
@@ -148,10 +157,34 @@ final class ProductListingProjector
     }
 
     /**
+     * Tag cache trang của danh mục (gồm cha), bộ sưu tập, thương hiệu đang chứa sản phẩm trước khi dựng lại.
+     *
+     * @param  array<int, array{listing: array{status: string, brand_id: int|null, created_at: string|null}, facets: array<string, list<string>>, collections: list<string>}>  $before
+     * @return list<string>
+     */
+    private function pageScopes(array $before): array
+    {
+        $tags = [];
+        foreach ($before as $product) {
+            if ($product['listing']['brand_id'] !== null) {
+                $tags['brand:'.$product['listing']['brand_id']] = true;
+            }
+            foreach ($product['facets']['category'] ?? [] as $id) {
+                $tags['category:'.$id] = true;
+            }
+            foreach ($product['collections'] as $id) {
+                $tags['collection:'.$id] = true;
+            }
+        }
+
+        return array_keys($tags);
+    }
+
+    /**
      * Trường đổi theo sản phẩm, theo cách gọi của {@see CollectionRules::fields()}: sản phẩm chưa có dòng hoặc đổi trạng thái
      * → mọi bộ sưu tập xét lại; còn lại so thương hiệu, ngày tạo và từng nhóm facet.
      *
-     * @param  array<int, array{listing: array{status: string, brand_id: int|null, created_at: string|null}, facets: array<string, list<string>>}>  $before
+     * @param  array<int, array{listing: array{status: string, brand_id: int|null, created_at: string|null}, facets: array<string, list<string>>, collections: list<string>}>  $before
      * @param  Collection<int, \stdClass>  $products
      * @param  array<string, array{facet: string, token: string, product_id: int}>  $rows
      * @return array<int, list<string>>
@@ -209,19 +242,21 @@ final class ProductListingProjector
 
     /**
      * @param  list<int>  $ids
+     * @return list<string> tag cache trang của nhóm chứa sản phẩm trước khi dựng lại
      */
-    private function rebuild(array $ids): void
+    private function rebuild(array $ids): array
     {
         $products = DB::table('products')->whereIn('id', $ids)->get(['id', 'status', 'published_from', 'published_to', 'brand_id', 'created_at']);
         $found = $products->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
-        $before = $this->snapshot($found);
+        $before = $this->snapshot($ids);
+        $scopes = $this->pageScopes($before);
 
         DB::table('product_facet_values')->whereIn('product_id', $ids)->delete();
         if (($gone = array_diff($ids, $found)) !== []) {
             DB::table('product_listing')->whereIn('product_id', $gone)->delete();
         }
         if ($found === []) {
-            return;
+            return $scopes;
         }
 
         $now = now();
@@ -271,5 +306,7 @@ final class ProductListingProjector
         foreach (array_chunk($collections, 1000) as $chunk) {
             DB::table('product_facet_values')->insert($chunk);
         }
+
+        return $scopes;
     }
 }

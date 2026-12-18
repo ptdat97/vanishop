@@ -98,6 +98,8 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
     {
         $this->app->scoped(BuilderEngine::class);
         $this->app->scoped(ProductCardBatch::class);
+        // Một instance mỗi request: thế hệ cache đọc một lần cho cả lượt render.
+        $this->app->scoped(PageCacheStore::class);
         $this->app->scoped(SharedPageData::class, SharedPageDataCache::class);
         $this->app->singleton(StorefrontRouteMiddleware::class, fn (): StorefrontRouteMiddleware => new StorefrontRouteMiddleware(
             api: ['api', 'vani.first-party-session', 'throttle:storefront-api', 'vani.storefront-context', 'vani.maintenance'],
@@ -265,11 +267,12 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
         $this->loadWebRoutes($this->modulePath('Http/routes/storefront-web.php'));
         $this->loadAdminRoutes($this->modulePath('Http/routes/admin-home.php'));
         $this->loadAdminSectionRoutes('storefront', $this->modulePath('Http/routes/admin-workspace.php'));
-        // Cache trang (ADR-051): cấu hình đổi → tag; lô xoá chạy → bỏ bản đang render dở (có thể đã đọc dữ liệu cũ).
+        // Cache trang (ADR-051): cấu hình đổi → tag; tag đã xoá → sitemap, storefront headless.
         Event::listen(SettingChanged::class, InvalidatePageCacheOnSettingChange::class);
         Event::listen(PageCacheTagsInvalidated::class, function (PageCacheTagsInvalidated $event): void {
-            $this->app->make(PageCacheStore::class)->advanceGeneration();
-
+            if ($this->app->resolved(PageCacheStore::class)) {
+                $this->app->make(PageCacheStore::class)->forgetGeneration();
+            }
             if ($event->everything() || in_array(PageCacheTags::SITEMAP, $event->tags, true)) {
                 $this->app->make(SitemapFilesCache::class)->forget();
             }
