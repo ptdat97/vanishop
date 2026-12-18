@@ -107,8 +107,10 @@
     /*
      * Ô của lưới trong trang co được nhỏ hơn nội dung (mặc định `min-width: auto` của grid item): bảng rộng cuộn ngang trong
      * khung của nó thay vì kéo cả trang rộng hơn màn hình điện thoại. `min-w-*` đặt riêng vẫn thắng (lớp utilities).
+     * Khung `display: contents` (đánh dấu `data-grid-contents`) thì áp cho con của nó — chúng mới là ô lưới.
      */
-    main .grid > * {
+    main .grid > *,
+    main .grid > [data-grid-contents] > * {
         min-width: 0;
     }
 

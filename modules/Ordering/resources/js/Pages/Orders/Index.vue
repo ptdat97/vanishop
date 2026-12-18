@@ -831,31 +831,8 @@ function submitBulkStatus(): void {
         </div>
     </form>
 
-    <!-- Bulk actions -->
-    <div v-if="extensions.actions.length" class="mb-2 flex flex-wrap items-center gap-2 text-sm" aria-live="polite">
-        <span class="text-slate-500">
-            {{
-                t(
-                    'ordering::admin.orders_index.count_orders_current_page_selected',
-                    { count: selected.length },
-                )
-            }}
-        </span>
-
-        <OrderWorkDialog v-if="work.url" :url="work.url" :ids="selected" :labels="work.labels" :assignees="work.assignees" @saved="selected = []" />
-        <ExtensionActions :actions="extensions.actions" :ids="selected" :selection-description="t(
-            'ordering::admin.orders_index.orders_current_page',
-        )
-            ">
-            <template #action-status="{ action }">
-                <button v-if="bulkStatus" type="button" :class="secondaryButton" :disabled="selected.length === 0 ||
-                    bulkStatusForm.processing
-                    " data-extension-action="status" @click="openBulkStatus">
-                    {{ action.label }}
-                </button>
-            </template>
-        </ExtensionActions>
-    </div>
+    <!-- Số đơn đang chọn cho trình đọc màn hình (thanh thao tác chỉ hiện khi đã chọn). -->
+    <p v-if="extensions.actions.length" class="sr-only" aria-live="polite">{{ t('ordering::admin.orders_index.count_orders_current_page_selected', { count: selected.length }) }}</p>
 
     <!-- Bulk status -->
     <Offcanvas v-if="bulkStatus" v-model:open="bulkStatusOpen" :title="t('ordering::admin.status_change.submit')
@@ -1010,4 +987,18 @@ function submitBulkStatus(): void {
 
     <!-- Pagination -->
     <Pagination :page="pagination" @change="search" @per-page-change="changePageSize" />
+
+    <!-- Bulk actions: chỉ khi đã chọn đơn; dính đáy màn hình như thanh Lưu, không xô bảng khi tick chọn. -->
+    <div v-if="extensions.actions.length && selected.length" class="sticky bottom-0 z-20 -mx-4 mt-6 flex flex-wrap items-center gap-2 border-t border-slate-200 bg-white/95 px-4 py-3 text-sm backdrop-blur sm:-mx-8 sm:px-8" data-bulk-bar>
+        <span class="font-medium">{{ t('ordering::admin.orders_index.count_orders_current_page_selected', { count: selected.length }) }}</span>
+        <button type="button" class="text-slate-500 underline-offset-2 hover:text-slate-900 hover:underline" data-bulk-clear @click="selected = []">{{ t('ordering::admin.orders_index.clear_selection') }}</button>
+        <OrderWorkDialog v-if="work.url" :url="work.url" :ids="selected" :labels="work.labels" :assignees="work.assignees" @saved="selected = []" />
+        <ExtensionActions :actions="extensions.actions" :ids="selected" :selection-description="t('ordering::admin.orders_index.orders_current_page')">
+            <template #action-status="{ action }">
+                <button v-if="bulkStatus" type="button" :class="secondaryButton" :disabled="bulkStatusForm.processing" data-extension-action="status" @click="openBulkStatus">
+                    {{ action.label }}
+                </button>
+            </template>
+        </ExtensionActions>
+    </div>
 </template>

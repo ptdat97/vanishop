@@ -1122,9 +1122,10 @@ function addNote(): void {
         </li>
     </ol>
 
-    <div class="grid gap-6 lg:grid-cols-3">
+    <!-- Điện thoại: hai cột thành một dòng thẻ phẳng (`contents`), thẻ Trạng thái đơn và Khách hàng lên đầu. -->
+    <div class="grid gap-4 lg:grid-cols-3 lg:gap-6">
         <!-- Main content -->
-        <div class="space-y-6 lg:col-span-2">
+        <div class="max-lg:contents lg:col-span-2 lg:space-y-6" data-grid-contents>
             <!-- Order lines -->
             <section class="rounded-lg border border-slate-200 bg-white">
                 <DataTable :columns="lineColumns" :rows="order.lines" :row-key="(line) => line.id" bare>
@@ -1527,9 +1528,9 @@ function addNote(): void {
         </div>
 
         <!-- Sidebar -->
-        <aside class="space-y-4">
+        <aside class="max-lg:contents lg:space-y-4" data-grid-contents>
             <!-- Status card -->
-            <section class="rounded-lg border border-slate-200 bg-white p-4 text-sm" data-status-card>
+            <section class="rounded-lg border border-slate-200 bg-white p-4 text-sm max-lg:order-first" data-status-card>
                 <h2 class="mb-2 font-semibold">
                     {{
                         t(
@@ -1646,7 +1647,7 @@ function addNote(): void {
             </section>
 
             <!-- Customer -->
-            <section class="rounded-lg border border-slate-200 bg-white p-4 text-sm">
+            <section class="rounded-lg border border-slate-200 bg-white p-4 text-sm max-lg:order-first" data-customer-card>
                 <div class="mb-2 flex items-center justify-between gap-2">
                     <h2 class="font-semibold">
                         {{

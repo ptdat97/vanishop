@@ -55,6 +55,7 @@ Mọi trang Admin của module và plugin đã dùng bộ component. `tests/Arch
 - Dưới `md`: thanh đầu một dòng ("Mở menu", "Tìm nhanh"); ngôn ngữ, xem cửa hàng, hồ sơ và đăng xuất ở cuối menu trượt. Bảng lệnh không hiện gợi ý phím trên màn hình nhỏ/cảm ứng.
 - `DataTable` trên điện thoại cố định nút "Cài đặt bảng" ở mép phải; cột thao tác đứng ngay trước nó.
 - Phím tắt có Ctrl/⌘ không chạy khi có hộp thoại mở nhưng vẫn chặn việc mặc định của trình duyệt (Ctrl/⌘ + S không mở "Lưu trang").
+- Danh sách đơn: thanh thao tác hàng loạt chỉ hiện khi đã chọn, dính đáy như `FormSaveBar`. Trang đơn trên điện thoại: thẻ Trạng thái đơn và Khách hàng lên đầu (hai cột thành `display: contents`, đánh dấu `data-grid-contents` để quy tắc co ô lưới áp cho thẻ con).
 - Test: `tests/Browser/AdminMobileLayoutTest.php` (390px).
 
 ### Component và style dùng chung

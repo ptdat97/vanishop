@@ -55,3 +55,26 @@ it('Ctrl/⌘ + S khi đang mở hộp thoại: không lưu form, chặn "Lưu tr
     expect($prevented)->toBeTrue();
     $page->assertPathIs("/admin/catalog/products/{$this->productId}/edit")->assertNoJavaScriptErrors();
 });
+
+it('danh sách đơn: thanh thao tác hàng loạt chỉ hiện khi đã chọn, dính đáy màn hình; "Bỏ chọn" ẩn lại', function () {
+    $page = visit('/admin/orders/orders')->assertMissing('[data-bulk-bar]');
+    $page->click('input[aria-label="Chọn '.$this->order->number.'"]')
+        ->assertSeeIn('[data-bulk-bar]', 'Đã chọn 1 đơn trên trang hiện tại')
+        ->assertPresent('[data-bulk-bar] [data-extension-action="status"]');
+    expect($page->script('() => getComputedStyle(document.querySelector("[data-bulk-bar]")).position'))->toBe('sticky');
+    $page->click('[data-bulk-clear]')->assertMissing('[data-bulk-bar]')->assertNoJavaScriptErrors();
+});
+
+it('trang đơn trên điện thoại: thẻ Trạng thái đơn và Khách hàng đứng trước sản phẩm và lịch sử; máy tính giữ hai cột', function () {
+    $page = visit("/admin/orders/orders/{$this->order->id}")->resize(390, 844);
+    $page->refresh();
+    $top = fn (string $selector): float => (float) $page->script("() => document.querySelector('{$selector}').getBoundingClientRect().top");
+    expect($top('[data-status-card]'))->toBeLessThan($top('[data-customer-card]'))
+        ->and($top('[data-customer-card]'))->toBeLessThan($top('[data-order-history]'))
+        ->and($page->script('() => document.documentElement.scrollWidth'))->toBeLessThanOrEqual(390);
+
+    $page->resize(1440, 900);
+    $page->refresh();
+    expect($top('[data-status-card]'))->toBeLessThan($top('[data-order-history]'))
+        ->and($page->script('() => document.querySelector("[data-status-card]").getBoundingClientRect().left > document.querySelector("[data-order-history]").getBoundingClientRect().right'))->toBeTrue();
+});
