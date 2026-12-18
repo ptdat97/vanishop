@@ -37,6 +37,7 @@
 | Connector | Bộ kết nối | Plugin trong `custom/plugin/` chuyển đổi và gửi/nhận với một dịch vụ ngoài |
 | Microkernel | Nhân nền tảng | Vòng 0: Extension, Identity, Shared — nạp plugin, registry, hook/event, cấu hình, quyền; không biết thương mại ([commerce-kernel](../02-architecture/commerce-kernel.md)) |
 | Plugin hệ thống | Bundled plugin | Plugin đóng gói sẵn, tự bật khi cài, chứa mặc định mang chính sách/đặc thù thị trường (COD, chuyển khoản, phí ship cố định, VAT VN) |
+| Set (một SKU) | Set SKU | SKU khách mua, gồm các SKU thành phần nằm trong kho ([ADR-059](../19-adr/ADR-059-set-sku-components.md)). Khác **combo** của `vani.bundles`: mua đủ món thì giảm giá |
 | Extension point bắt buộc | Required extension point | Extension point phải luôn có ≥ 1 (hoặc đúng 1) implementation đang bật; Core chặn tắt implementation cuối |
 | Core / Commerce Kernel | Lõi | Phần trong `modules/`: commerce primitives, invariants, extension points ([commerce-kernel](../02-architecture/commerce-kernel.md)) |
 | Invariant | Bất biến | Quy tắc nghiệp vụ luôn đúng mà plugin không được phá (không oversell, chuyển trạng thái hợp lệ, tổng không âm…) |

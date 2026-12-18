@@ -14,6 +14,8 @@ use Modules\Inventory\Contracts\Data\ReservationRequest;
 use Modules\Inventory\Contracts\InventoryReservation;
 use Modules\Inventory\Contracts\StockUnavailable;
 use Modules\Ordering\Contracts\Data\OrderData;
+use Modules\Ordering\Contracts\Data\OrderLineComponent;
+use Modules\Ordering\Contracts\Data\OrderLineData;
 use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Contracts\OrderTransitions;
@@ -410,20 +412,15 @@ final class PaymentSettlement
             return true;
         }
 
-        $quantities = [];
-        foreach ($this->orders->lines($order->id) as $line) {
-            if ($line->quantity > 0) {
-                $quantities[$line->variantId] = ($quantities[$line->variantId] ?? 0) + $line->quantity;
-            }
-        }
-        if ($quantities === []) {
+        $lines = array_values(array_filter($this->orders->lines($order->id), fn (OrderLineData $line): bool => $line->quantity > 0));
+        if ($lines === []) {
             return true;
         }
 
         try {
             $this->inventory->reserve(new ReservationRequest(
                 $order->reservationKey,
-                array_map(fn (int $variantId, int $quantity): ReservationLine => new ReservationLine($variantId, $quantity), array_keys($quantities), $quantities),
+                array_map(fn (OrderLineData $line): ReservationLine => new ReservationLine($line->variantId, $line->quantity, OrderLineComponent::quantities($line->components)), $lines),
             ));
         } catch (StockUnavailable) {
             return false;

@@ -25,6 +25,7 @@ use Modules\Catalog\Application\Media\ImageCache;
 use Modules\Catalog\Application\Media\ImageSizes;
 use Modules\Catalog\Application\Media\MediaLibrary;
 use Modules\Catalog\Application\Media\MediaModels;
+use Modules\Catalog\Application\Products\EloquentVariantComponents;
 use Modules\Catalog\Application\Products\EloquentVariantDirectory;
 use Modules\Catalog\Application\Products\ListingPublicationSchedule;
 use Modules\Catalog\Application\Products\ProductAdminSearch;
@@ -53,7 +54,9 @@ use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Catalog\Contracts\ProductViewRecorder;
 use Modules\Catalog\Contracts\PublicationSchedule;
+use Modules\Catalog\Contracts\VariantComponents;
 use Modules\Catalog\Contracts\VariantDirectory;
+use Modules\Catalog\Contracts\VariantUsage;
 use Modules\Catalog\Contracts\VideoDriver;
 use Modules\Catalog\Events\ProductArchived;
 use Modules\Catalog\Events\ProductListingProjected;
@@ -133,6 +136,9 @@ final class CatalogServiceProvider extends ModuleServiceProvider
         $this->app->bind(ProductViewRecorder::class, ProductViewBeacon::class);
         $this->app->bind(CatalogImporter::class, ProductImporter::class);
         $this->app->bind(VariantDirectory::class, EloquentVariantDirectory::class);
+        // Set bán một SKU (ADR-059): SKU đang là thành phần của set thì chỉ ngừng bán, không xoá.
+        $this->app->bind(VariantComponents::class, EloquentVariantComponents::class);
+        $this->app->make(Extensions::class)->tag([EloquentVariantComponents::class], VariantUsage::TAG);
         $this->app->bind(ListPrices::class, ProductListPrices::class);
         $this->app->bind(ListingAvailability::class, ProductListPrices::class);
         // Có trạng thái (deferring) — một instance cho cả request/job.

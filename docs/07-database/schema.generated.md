@@ -74,6 +74,7 @@
 | [`order_events`](#order_events) | 12 |
 | [`order_fees`](#order_fees) | 14 |
 | [`order_labels`](#order_labels) | 2 |
+| [`order_line_components`](#order_line_components) | 11 |
 | [`order_lines`](#order_lines) | 23 |
 | [`orders`](#orders) | 35 |
 | [`password_reset_tokens`](#password_reset_tokens) | 3 |
@@ -135,8 +136,9 @@
 | [`stock_movements`](#stock_movements) | 14 |
 | [`stock_receipt_lines`](#stock_receipt_lines) | 4 |
 | [`stock_receipts`](#stock_receipts) | 12 |
-| [`stock_reservations`](#stock_reservations) | 10 |
+| [`stock_reservations`](#stock_reservations) | 11 |
 | [`users`](#users) | 8 |
+| [`variant_components`](#variant_components) | 7 |
 | [`variant_option_values`](#variant_option_values) | 3 |
 | [`variants`](#variants) | 11 |
 | [`videos`](#videos) | 7 |
@@ -1305,6 +1307,26 @@ Index: index (label, order_id); PK (order_id, label)
 
 Khoá ngoại: order_id → orders(id) on delete cascade
 
+## order_line_components
+
+| Cột | Kiểu | Null | Mặc định |
+|---|---|---|---|
+| `id` | bigint unsigned |  |  |
+| `order_line_id` | bigint unsigned |  |  |
+| `variant_id` | bigint unsigned |  |  |
+| `product_id` | bigint unsigned |  |  |
+| `sku` | varchar(64) |  |  |
+| `product_name` | varchar(255) |  |  |
+| `variant_options` | json | có |  |
+| `quantity` | smallint unsigned |  |  |
+| `list_amount` | bigint | có |  |
+| `created_at` | timestamp | có |  |
+| `updated_at` | timestamp | có |  |
+
+Index: index (order_line_id); index (variant_id); PK (id)
+
+Khoá ngoại: order_line_id → order_lines(id) on delete cascade
+
 ## order_lines
 
 | Cột | Kiểu | Null | Mặc định |
@@ -2367,6 +2389,7 @@ Index: PK (id); unique (number); index (status, created_at)
 | `reservation_key` | varchar(128) |  |  |
 | `location_id` | bigint unsigned |  |  |
 | `variant_id` | bigint unsigned |  |  |
+| `set_variant_id` | bigint unsigned | có |  |
 | `quantity` | int unsigned |  |  |
 | `status` | varchar(16) |  | `active` |
 | `expires_at` | datetime | có |  |
@@ -2392,6 +2415,22 @@ Khoá ngoại: location_id → locations(id); variant_id → variants(id)
 | `updated_at` | timestamp | có |  |
 
 Index: PK (id); unique (email)
+
+## variant_components
+
+| Cột | Kiểu | Null | Mặc định |
+|---|---|---|---|
+| `id` | bigint unsigned |  |  |
+| `variant_id` | bigint unsigned |  |  |
+| `component_variant_id` | bigint unsigned |  |  |
+| `quantity` | smallint unsigned |  |  |
+| `position` | smallint unsigned |  | `0` |
+| `created_at` | timestamp | có |  |
+| `updated_at` | timestamp | có |  |
+
+Index: PK (id); index (component_variant_id); unique (variant_id, component_variant_id)
+
+Khoá ngoại: component_variant_id → variants(id); variant_id → variants(id) on delete cascade
 
 ## variant_option_values
 

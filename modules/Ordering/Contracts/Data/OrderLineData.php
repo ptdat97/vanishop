@@ -34,5 +34,7 @@ final readonly class OrderLineData
         public int $discountAmount = 0,
         public int $taxRateBp = 0,
         public int $taxAmount = 0,
+        /** @var list<OrderLineComponent> món của set (ADR-059); rỗng = SKU thường */
+        public array $components = [],
     ) {}
 }

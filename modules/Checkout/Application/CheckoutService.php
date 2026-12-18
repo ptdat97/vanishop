@@ -36,8 +36,10 @@ use Modules\Inventory\Contracts\InventoryReservation;
 use Modules\Ordering\Contracts\Data\OrderAdjustmentDraft;
 use Modules\Ordering\Contracts\Data\OrderDraft;
 use Modules\Ordering\Contracts\Data\OrderFeeDraft;
+use Modules\Ordering\Contracts\Data\OrderLineComponent;
 use Modules\Ordering\Contracts\Data\OrderLineDraft;
 use Modules\Ordering\Contracts\Data\PlacedOrder;
+use Modules\Ordering\Contracts\LineComponents;
 use Modules\Ordering\Contracts\OrderWriter;
 use Modules\Payment\Contracts\Data\PaymentView;
 use Modules\Payment\Contracts\Payments;
@@ -84,6 +86,7 @@ final class CheckoutService implements Checkout, VoucherPreview
         private readonly Metrics $metrics,
         private readonly Settings $settings,
         private readonly PriceQuotas $quotas,
+        private readonly LineComponents $components,
     ) {}
 
     public function quote(CheckoutRequest $request): CheckoutQuote
@@ -216,13 +219,15 @@ final class CheckoutService implements Checkout, VoucherPreview
                 // Giữ hàng TRƯỚC khi tạo đơn: yêu cầu hết hàng thoát sớm, không chạm khoá số đơn.
                 // Giữ tới khi hết hạn thanh toán (+10 phút dự phòng); job hết hạn thanh toán huỷ đơn và nhả hàng trước.
                 $ttl = $this->paymentService->paymentTtl((string) $request->paymentMethod);
+                // Thành phần của set (ADR-059) đọc một lần: hàng giữ và dòng đơn luôn cùng một bản chụp.
+                $components = $this->components->snapshot(array_values(array_unique(array_map(fn (TotalsLine $line): int => $line->variantId, $totals->lines))));
                 $this->inventory->reserve(new ReservationRequest(
                     $reservationKey,
-                    $this->reservationLines($totals),
+                    array_map(fn (TotalsLine $line): ReservationLine => new ReservationLine($line->variantId, $line->quantity, OrderLineComponent::quantities($components[$line->variantId] ?? [])), $totals->lines),
                     $ttl === null ? null : $ttl + 600,
                 ));
 
-                $placed = $this->orders->create($this->draft($publicId, $reservationKey, $cart, $request, $totals, $customerId, $this->orderMeta($request, $totals)));
+                $placed = $this->orders->create($this->draft($publicId, $reservationKey, $cart, $request, $totals, $customerId, $this->orderMeta($request, $totals), $components));
                 $payment = $this->paymentService->createForOrder($placed, (string) $request->paymentMethod, $request->clientIp);
                 $this->promotions->recordUsage($placed->id, $customerId, $totals->currencyCode, $totals->promotions ?? new PromotionResult([], []));
                 // Suất giá (0.5.117): trừ bằng UPDATE có điều kiện; vừa hết suất → PriceQuotaExceeded, đơn rollback.
@@ -333,21 +338,6 @@ final class CheckoutService implements Checkout, VoucherPreview
     }
 
     /**
-     * Giữ hàng theo variant: các dòng cùng variant (khác tuỳ chọn) cộng lại.
-     *
-     * @return list<ReservationLine>
-     */
-    private function reservationLines(Totals $totals): array
-    {
-        $quantities = [];
-        foreach ($totals->lines as $line) {
-            $quantities[$line->variantId] = ($quantities[$line->variantId] ?? 0) + $line->quantity;
-        }
-
-        return array_map(fn (int $variantId, int $quantity): ReservationLine => new ReservationLine($variantId, $quantity), array_keys($quantities), $quantities);
-    }
-
-    /**
      * @param  list<CheckoutIssue>  $extraIssues
      */
     private function validate(CheckoutRequest $request, Totals $totals, bool $cartReady, array $extraIssues = []): void
@@ -400,8 +390,9 @@ final class CheckoutService implements Checkout, VoucherPreview
 
     /**
      * @param  array<string, mixed>  $meta
+     * @param  array<int, list<OrderLineComponent>>  $components
      */
-    private function draft(string $publicId, string $reservationKey, CartView $cart, CheckoutRequest $request, Totals $totals, ?int $customerId, array $meta = []): OrderDraft
+    private function draft(string $publicId, string $reservationKey, CartView $cart, CheckoutRequest $request, Totals $totals, ?int $customerId, array $meta = [], array $components = []): OrderDraft
     {
         $contact = (array) $request->contact;
         $email = trim((string) ($contact['email'] ?? ''));
@@ -441,6 +432,7 @@ final class CheckoutService implements Checkout, VoucherPreview
                     'guard' => $line->requestedDiscount === null ? null : ['requested' => $line->requestedDiscount->amount, 'allowed' => $line->discount->amount],
                 ]),
                 $requestedByLine[$line->key] ?? [],
+                $components[$line->variantId] ?? [],
             ), $totals->lines),
             adjustments: array_map(fn (Adjustment $adjustment): OrderAdjustmentDraft => new OrderAdjustmentDraft(
                 $adjustment->type, $adjustment->source, $adjustment->code, $adjustment->label, $adjustment->amount->amount, $adjustment->meta,

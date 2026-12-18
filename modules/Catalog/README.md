@@ -11,6 +11,7 @@ Sản phẩm, SKU (variant) theo 1–3 trục tuỳ chọn, danh mục, bộ sư
 - SKU duy nhất toàn hệ thống; SKU đã phát sinh dữ liệu (đơn, tồn, giá…) không xoá được (`VariantUsage`).
 - Chuyển sản phẩm đơn ⇄ có biến thể giữ id SKU và lịch sử thương mại.
 - Tìm kiếm chỉ bằng SQL (provider `database`).
+- Set bán một SKU (ADR-059): món thuộc sản phẩm khác, không bao giờ là set khác; SKU đang là món của set không xoá được.
 
 ## Bảng sở hữu
 
@@ -45,6 +46,7 @@ Sản phẩm, SKU (variant) theo 1–3 trục tuỳ chọn, danh mục, bộ sư
 - `product_options`
 - `product_option_values`
 - `variant_option_values`
+- `variant_components`
 - `slug_redirects`
 - `product_listing`
 - `product_facet_values`
@@ -69,6 +71,7 @@ Bảng đã xoá (migration cũ vẫn tạo, migration sau xoá): `product_view_
 | `MediaUrls` | interface | plugin |
 | `ProductViewRecorder` | interface | giữa module |
 | `PublicationSchedule` | interface | giữa module |
+| `VariantComponents` | interface | giữa module (ADR-059) |
 | `VariantDirectory` | interface | plugin |
 | `VariantFieldProvider` | interface | tag `vani.catalog.variant_fields`, plugin |
 | `VariantUsage` | interface | tag `vani.catalog.variant_usage`, plugin |

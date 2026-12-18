@@ -77,9 +77,9 @@ final class EloquentOrderReader implements OrderReader
         $result = array_fill_keys(Order::query()->whereIn('id', $ids)->pluck('id')->map(fn (mixed $id): int => (int) $id)->all(), []);
         $refundableFees = OrderFee::query()->whereIn('order_id', array_keys($result))->whereNotNull('order_line_id')->where('refundable', true)
             ->groupBy('order_line_id')->selectRaw('order_line_id, sum(amount) as amount')->pluck('amount', 'order_line_id');
-        foreach (OrderLine::query()->whereIn('order_id', array_keys($result))->orderBy('id')->get() as $line) {
+        foreach (OrderLine::query()->with('components')->whereIn('order_id', array_keys($result))->orderBy('id')->get() as $line) {
             $result[(int) $line->order_id][] = new OrderLineData($line->id, $line->variant_id, $line->sku, $line->product_name, $line->quantity, $line->total_amount, (array) ($line->variant_options ?? []), $line->brand_name, (array) ($line->meta['options'] ?? []), $line->unit_amount, (int) ($refundableFees[$line->id] ?? 0),
-                $line->subtotal_amount, $line->discount_amount, $line->tax_rate_bp, $line->tax_amount);
+                $line->subtotal_amount, $line->discount_amount, $line->tax_rate_bp, $line->tax_amount, $line->componentData());
         }
 
         return $result;

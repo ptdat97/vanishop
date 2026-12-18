@@ -184,6 +184,8 @@ class Modules\Catalog\Contracts\Data\ProductSearchResult
 class Modules\Catalog\Contracts\Data\SellableVariant
   __construct(int $id, ?int $brandId, int $productId, string $sku, string $slug, string $name, ?string $imageUrl, ?string $brandName = NULL, ?int $weightGram = NULL, array $options = array (
 ))
+class Modules\Catalog\Contracts\Data\VariantComponent
+  __construct(int $variantId, int $quantity, bool $active)
 class Modules\Catalog\Contracts\Data\VariantData
   __construct(int $id, ?int $brandId, int $productId, string $productCode, string $productName, string $sku, string $status, array $options = array (
 ), bool $tracksInventory = true)
@@ -225,6 +227,9 @@ interface Modules\Catalog\Contracts\ProductViewRecorder
   record(int $productId, string $viewer, ?int $customerId): bool
 interface Modules\Catalog\Contracts\PublicationSchedule
   nextChangeAfter(int $now): ?int
+interface Modules\Catalog\Contracts\VariantComponents
+  of(array $variantIds): array
+  setsContaining(array $componentVariantIds): array
 interface Modules\Catalog\Contracts\VariantDirectory
   ofProductCode(string $productCode): array
   find(array $variantIds): array
@@ -1004,11 +1009,12 @@ class Modules\Inventory\Contracts\Data\LocationData
   managesOnHand(): bool
   toArray(): array
 class Modules\Inventory\Contracts\Data\ReservationLine
-  __construct(int $variantId, int $quantity)
+  __construct(int $variantId, int $quantity, array $components = array (
+))
 class Modules\Inventory\Contracts\Data\ReservationRequest
   __construct(string $key, array $lines, ?int $ttlSeconds = NULL)
 class Modules\Inventory\Contracts\Data\ReservedLine
-  __construct(int $variantId, int $locationId, int $quantity)
+  __construct(int $variantId, int $locationId, int $quantity, ?int $setVariantId = NULL)
 enum Modules\Inventory\Contracts\Data\SyncOutcome
   const Applied = \Modules\Inventory\Contracts\Data\SyncOutcome::Applied
   const Unchanged = \Modules\Inventory\Contracts\Data\SyncOutcome::Unchanged
@@ -1029,7 +1035,7 @@ interface Modules\Inventory\Contracts\InventoryReservation
   retain(string $key): void
   releaseExpired(string $key): void
   commit(string $key): void
-  releaseQuantities(string $key, array $quantities, string $reason): void
+  releaseQuantities(string $key, array $lines, string $reason): void
   swapQuantities(string $key, array $release, array $reserve, string $reason): void
   reservedLines(string $key): array
 interface Modules\Inventory\Contracts\InventoryReturns
@@ -1200,15 +1206,21 @@ class Modules\Ordering\Contracts\Data\OrderDraft
 class Modules\Ordering\Contracts\Data\OrderFeeDraft
   __construct(string $source, string $code, string $label, int $amount, int $taxRateBp, int $taxAmount, ?int $lineIndex = NULL, bool $refundable = false, array $meta = array (
 ))
+class Modules\Ordering\Contracts\Data\OrderLineComponent
+  __construct(int $variantId, int $productId, string $sku, string $productName, int $quantity, array $variantOptions = array (
+), ?int $listAmount = NULL)
+  static quantities(array $components): array
 class Modules\Ordering\Contracts\Data\OrderLineData
   __construct(int $id, int $variantId, string $sku, string $productName, int $quantity, int $totalAmount = 0, array $variantOptions = array (
 ), ?string $brandName = NULL, array $options = array (
-), int $unitAmount = 0, int $refundableFeeAmount = 0, int $subtotalAmount = 0, int $discountAmount = 0, int $taxRateBp = 0, int $taxAmount = 0)
+), int $unitAmount = 0, int $refundableFeeAmount = 0, int $subtotalAmount = 0, int $discountAmount = 0, int $taxRateBp = 0, int $taxAmount = 0, array $components = array (
+))
 class Modules\Ordering\Contracts\Data\OrderLineDraft
   __construct(int $variantId, string $sku, string $productName, array $variantOptions, ?string $imageUrl, int $quantity, int $unitAmount, ?int $compareAtAmount, int $subtotalAmount, int $discountAmount, int $totalAmount, int $taxRateBp, int $taxAmount, ?int $brandId = NULL, ?string $brandName = NULL, array $options = array (
 ), ?int $productId = NULL, array $promotions = array (
 ), ?string $priceListCode = NULL, array $pricingTrace = array (
 ), array $promotionsRequested = array (
+), array $components = array (
 ))
 class Modules\Ordering\Contracts\Data\OrderPermissions
   const EXPORT = 'orders.export'
@@ -1260,6 +1272,8 @@ enum Modules\Ordering\Contracts\Data\SalesDimension
 class Modules\Ordering\Contracts\Data\SalesTotals
   __construct(int $ordersCount, int $revenue, int $discount, int $shipping, int $cancelledCount, int $customersCount)
   averageOrderValue(): int
+interface Modules\Ordering\Contracts\LineComponents
+  snapshot(array $variantIds): array
 class Modules\Ordering\Contracts\OrderActionRejected extends Modules\Shared\Domain\BusinessRuleViolation
   static confirmBlocked(array $reasons): self
   static cannotCancel(): self

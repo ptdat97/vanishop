@@ -16,6 +16,7 @@
 
 - `orders`
 - `order_lines`
+- `order_line_components`
 - `order_adjustments`
 - `order_fees`
 - `order_events`
@@ -27,6 +28,7 @@
 |---|---|---|
 | `ConfirmationChannel` | interface | tag `vani.ordering.confirmation_channels`, plugin (experimental) |
 | `CustomerOrders` | interface | giữa module |
+| `LineComponents` | interface | giữa module (ADR-059) |
 | `OrderActionRejected` | class | plugin |
 | `OrderActions` | interface | plugin (experimental) |
 | `OrderReader` | interface | plugin |

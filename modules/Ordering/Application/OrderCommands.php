@@ -13,11 +13,14 @@ use Modules\Catalog\Contracts\Data\VariantOptionsText;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Extension\Facades\Hook;
 use Modules\Identity\Contracts\AuditLogger;
+use Modules\Inventory\Contracts\Data\ReservationLine;
 use Modules\Inventory\Contracts\InventoryReservation;
 use Modules\Inventory\Contracts\StockUnavailable;
 use Modules\Ordering\Contracts\Data\LineCancellationCause;
+use Modules\Ordering\Contracts\Data\OrderLineComponent;
 use Modules\Ordering\Contracts\Data\OrderSettings;
 use Modules\Ordering\Contracts\Data\OrderStatus;
+use Modules\Ordering\Contracts\LineComponents;
 use Modules\Ordering\Contracts\OrderActionRejected;
 use Modules\Ordering\Contracts\OrderActions;
 use Modules\Ordering\Contracts\OrderReader;
@@ -54,6 +57,7 @@ final class OrderCommands implements OrderActions
         private readonly CancellationReasons $cancellationReasons,
         private readonly CatalogReader $catalog,
         private readonly VariantDirectory $variants,
+        private readonly LineComponents $components,
     ) {}
 
     /**
@@ -172,7 +176,7 @@ final class OrderCommands implements OrderActions
                 throw OrderActionRejected::cannotCancelLines();
             }
 
-            $lines = OrderLine::query()->where('order_id', $orderId)->lockForUpdate()->get()->keyBy('id');
+            $lines = OrderLine::query()->with('components')->where('order_id', $orderId)->lockForUpdate()->get()->keyBy('id');
             $lineFees = OrderFee::query()->where('order_id', $orderId)->whereNotNull('order_line_id')->lockForUpdate()->get()->groupBy('order_line_id');
             $remainingUnits = $lines->sum('quantity');
             foreach ($quantities as $lineId => $quantity) {
@@ -217,7 +221,7 @@ final class OrderCommands implements OrderActions
                 foreach ($totals as $key => $value) {
                     $totals[$key] = $value + $part[$key];
                 }
-                $release[$line->variant_id] = ($release[$line->variant_id] ?? 0) + $quantity;
+                $release[] = new ReservationLine($line->variant_id, $quantity, OrderLineComponent::quantities($line->componentData()));
                 $cancelled[] = ['order_line_id' => $line->id, 'variant_id' => $line->variant_id, 'quantity' => $quantity, 'amount' => $part['total'] + $feePart['amount']];
                 // Đủ để lập chứng từ điều chỉnh (hoá đơn/VAT): tạm tính, giảm giá, thuế của phần huỷ theo dòng.
                 $breakdown[] = ['order_line_id' => $line->id, 'quantity' => $quantity, 'subtotal' => $part['subtotal'], 'discount' => $part['discount'], 'tax' => $part['tax'], 'total' => $part['total'], 'unit_amount' => $line->unit_amount, 'tax_rate_bp' => $line->tax_rate_bp, 'fee' => $feePart['amount'], 'fee_tax' => $feePart['tax']];
@@ -313,8 +317,12 @@ final class OrderCommands implements OrderActions
             }
 
             $changeId = (string) Str::ulid();
+            $components = $this->components->snapshot([$variantId])[$variantId] ?? [];
             try {
-                $this->inventory->swapQuantities((string) $order->reservation_key, [(int) $line->variant_id => $quantity], [$variantId => $quantity], "order_line_variant_changed:{$changeId}");
+                $this->inventory->swapQuantities((string) $order->reservation_key,
+                    [new ReservationLine((int) $line->variant_id, $quantity, OrderLineComponent::quantities($line->componentData()))],
+                    [new ReservationLine($variantId, $quantity, OrderLineComponent::quantities($components))],
+                    "order_line_variant_changed:{$changeId}");
             } catch (StockUnavailable) {
                 throw OrderActionRejected::invalidVariantChange('out_of_stock');
             }
@@ -343,6 +351,10 @@ final class OrderCommands implements OrderActions
                     'subtotal_amount' => $line->subtotal_amount - $part['subtotal_amount'], 'discount_amount' => $line->discount_amount - $part['discount_amount'],
                     'tax_amount' => $line->tax_amount - $part['tax_amount'], 'total_amount' => $line->total_amount - $part['total_amount'],
                 ]);
+            }
+
+            if ($components !== [] || $changed->components()->exists()) {
+                $changed->replaceComponents($components);
             }
 
             $order->update(['lock_version' => $order->lock_version + 1]);

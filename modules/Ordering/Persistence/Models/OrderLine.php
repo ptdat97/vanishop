@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\Ordering\Persistence\Models;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Modules\Ordering\Contracts\Data\OrderLineComponent;
 
 /**
  * @property int $id
@@ -28,6 +31,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $tax_rate_bp
  * @property int $tax_amount
  * @property array<string, mixed>|null $meta
+ * @property Collection<int, OrderLineComponentRecord> $components món của set (ADR-059), rỗng = dòng SKU thường
  */
 final class OrderLine extends Model
 {
@@ -40,6 +44,37 @@ final class OrderLine extends Model
         'image_url', 'quantity', 'cancelled_quantity', 'unit_amount', 'compare_at_amount', 'price_list_code',
         'subtotal_amount', 'discount_amount', 'total_amount', 'tax_rate_bp', 'tax_amount', 'meta',
     ];
+
+    /**
+     * @return HasMany<OrderLineComponentRecord, $this>
+     */
+    public function components(): HasMany
+    {
+        return $this->hasMany(OrderLineComponentRecord::class)->orderBy('id');
+    }
+
+    /**
+     * @return list<OrderLineComponent>
+     */
+    public function componentData(): array
+    {
+        return $this->components->map(fn (OrderLineComponentRecord $component): OrderLineComponent => $component->toData())->values()->all();
+    }
+
+    /**
+     * @param  list<OrderLineComponent>  $components
+     */
+    public function replaceComponents(array $components): void
+    {
+        $this->components()->delete();
+        foreach ($components as $component) {
+            $this->components()->create([
+                'variant_id' => $component->variantId, 'product_id' => $component->productId, 'sku' => $component->sku, 'product_name' => $component->productName,
+                'variant_options' => $component->variantOptions === [] ? null : $component->variantOptions, 'quantity' => $component->quantity, 'list_amount' => $component->listAmount,
+            ]);
+        }
+        $this->unsetRelation('components');
+    }
 
     protected function casts(): array
     {

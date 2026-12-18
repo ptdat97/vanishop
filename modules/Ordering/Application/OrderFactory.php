@@ -19,6 +19,7 @@ use Modules\Ordering\Contracts\OrderWriter;
 use Modules\Ordering\Domain\OrderNumber;
 use Modules\Ordering\Events\OrderPlaced;
 use Modules\Ordering\Persistence\Models\Order;
+use Modules\Ordering\Persistence\Models\OrderLine;
 use Modules\Shared\Application\NumberSequences;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Contracts\Settings;
@@ -36,7 +37,7 @@ final class OrderFactory implements OrderWriter
     public function create(OrderDraft $draft): PlacedOrder
     {
         $this->assertBalanced($draft);
-        $variantIds = array_values(array_unique(array_map(fn (OrderLineDraft $line): int => $line->variantId, $draft->lines)));
+        $variantIds = array_values(array_unique(array_merge(...array_map(fn (OrderLineDraft $line): array => [$line->variantId, ...array_column($line->components, 'variantId')], $draft->lines))));
         $unitCosts = (array) Hook::filter('vani.pricing.unit_costs', [], $variantIds);
         $now = StoreClock::now();
         $period = OrderNumber::period($now);
@@ -58,18 +59,23 @@ final class OrderFactory implements OrderWriter
         $lineIds = [];
         foreach ($draft->lines as $line) {
             $meta = array_filter(['options' => $line->options, 'promotions' => $line->promotions, 'pricing_trace' => $line->pricingTrace, 'promotions_requested' => $line->promotionsRequested]);
-            $unitCost = $unitCosts[$line->variantId] ?? null;
-            if (is_int($unitCost) && $unitCost >= 0) {
+            $unitCost = self::unitCost($line, $unitCosts);
+            if ($unitCost !== null) {
                 $meta['unit_cost_at_sale'] = $unitCost;
             }
-            $lineIds[] = $order->lines()->create([
+            /** @var OrderLine $created */
+            $created = $order->lines()->create([
                 'variant_id' => $line->variantId, 'product_id' => $line->productId, 'sku' => $line->sku, 'product_name' => $line->productName, 'brand_id' => $line->brandId, 'brand_name' => $line->brandName,
                 'variant_options' => $line->variantOptions === [] ? null : $line->variantOptions, 'image_url' => $line->imageUrl, 'quantity' => $line->quantity, 'unit_amount' => $line->unitAmount,
                 'compare_at_amount' => $line->compareAtAmount, 'subtotal_amount' => $line->subtotalAmount, 'discount_amount' => $line->discountAmount,
                 'total_amount' => $line->totalAmount, 'tax_rate_bp' => $line->taxRateBp, 'tax_amount' => $line->taxAmount,
                 'meta' => $meta === [] ? null : $meta,
                 'price_list_code' => $line->priceListCode,
-            ])->id;
+            ]);
+            if ($line->components !== []) {
+                $created->replaceComponents($line->components);
+            }
+            $lineIds[] = $created->id;
         }
         foreach ($draft->fees as $fee) {
             $order->fees()->create([
@@ -95,6 +101,31 @@ final class OrderFactory implements OrderWriter
         event(new OrderPlaced($order->id, $order->public_id, $number, $draft->customerId, $draft->totalAmount, $draft->currencyCode, $order->locale));
 
         return new PlacedOrder($order->id, $order->public_id, $number, OrderStatus::Pending->value, $draft->paymentStatus, $draft->totalAmount, $draft->currencyCode, $accessToken);
+    }
+
+    /**
+     * Giá vốn một đơn vị lúc đặt. Set (ADR-059) chưa nhập giá vốn riêng → tổng giá vốn các món; thiếu giá vốn của một món thì
+     * coi như chưa biết (báo cáo xếp vào doanh thu thiếu giá vốn, không báo lãi khống).
+     *
+     * @param  array<int, mixed>  $unitCosts
+     */
+    private static function unitCost(OrderLineDraft $line, array $unitCosts): ?int
+    {
+        $known = fn (int $variantId): ?int => is_int($unitCosts[$variantId] ?? null) && $unitCosts[$variantId] >= 0 ? $unitCosts[$variantId] : null;
+        $own = $known($line->variantId);
+        if ($own !== null || $line->components === []) {
+            return $own;
+        }
+        $total = 0;
+        foreach ($line->components as $component) {
+            $cost = $known($component->variantId);
+            if ($cost === null) {
+                return null;
+            }
+            $total += $cost * $component->quantity;
+        }
+
+        return $total;
     }
 
     /**

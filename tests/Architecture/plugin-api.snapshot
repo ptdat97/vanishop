@@ -690,10 +690,15 @@ class Modules\Ordering\Contracts\Data\OrderDetail
 ), array $receipt = array (
 ), array $fees = array (
 ))
+class Modules\Ordering\Contracts\Data\OrderLineComponent
+  __construct(int $variantId, int $productId, string $sku, string $productName, int $quantity, array $variantOptions = array (
+), ?int $listAmount = NULL)
+  static quantities(array $components): array
 class Modules\Ordering\Contracts\Data\OrderLineData
   __construct(int $id, int $variantId, string $sku, string $productName, int $quantity, int $totalAmount = 0, array $variantOptions = array (
 ), ?string $brandName = NULL, array $options = array (
-), int $unitAmount = 0, int $refundableFeeAmount = 0, int $subtotalAmount = 0, int $discountAmount = 0, int $taxRateBp = 0, int $taxAmount = 0)
+), int $unitAmount = 0, int $refundableFeeAmount = 0, int $subtotalAmount = 0, int $discountAmount = 0, int $taxRateBp = 0, int $taxAmount = 0, array $components = array (
+))
 enum Modules\Ordering\Contracts\Data\OrderStatus
   const Pending = \Modules\Ordering\Contracts\Data\OrderStatus::Pending
   const Confirmed = \Modules\Ordering\Contracts\Data\OrderStatus::Confirmed

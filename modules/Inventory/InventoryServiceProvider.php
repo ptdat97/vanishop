@@ -7,6 +7,7 @@ namespace Modules\Inventory;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Event;
+use Modules\Catalog\Contracts\VariantComponents;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Catalog\Contracts\VariantFieldProvider;
 use Modules\Catalog\Contracts\VariantUsage;
@@ -24,6 +25,7 @@ use Modules\Inventory\Application\EloquentLocationRegistry;
 use Modules\Inventory\Application\IncomingStockService;
 use Modules\Inventory\Application\InventoryReconciler;
 use Modules\Inventory\Application\Listeners\ProductListStock;
+use Modules\Inventory\Application\Listeners\SpreadAvailabilityToSets;
 use Modules\Inventory\Application\Listeners\StockDashboardTasks;
 use Modules\Inventory\Application\Listeners\SyncListingAvailability;
 use Modules\Inventory\Application\Listeners\SyncStockGridIndex;
@@ -104,6 +106,7 @@ final class InventoryServiceProvider extends ModuleServiceProvider
             $app->make(OnlineLocations::class),
             $app->make(BackorderService::class),
             $app->make(AvailabilitySnapshot::class),
+            $app->make(VariantComponents::class),
         ));
         // Đặt trước có giới hạn và hàng đang về (ADR-047, EP v3 X7).
         $this->app->bind(Backorders::class, BackorderService::class);
@@ -117,6 +120,8 @@ final class InventoryServiceProvider extends ModuleServiceProvider
         $forgetLocations = fn () => $this->app->resolved(OnlineLocations::class) ? $this->app->make(OnlineLocations::class)->forget() : null;
         Location::saved($forgetLocations);
         Location::deleted($forgetLocations);
+        // Tồn của một món đổi → mọi set chứa món đó cũng đổi (ADR-059).
+        Event::listen([AvailabilityChanged::class, ProductListingProjected::class], SpreadAvailabilityToSets::class);
         // Read model trang danh sách của Catalog: "còn hàng" (db-refactor §4.3).
         Event::listen([AvailabilityChanged::class, ProductListingProjected::class], SyncListingAvailability::class);
         Event::listen([AvailabilityChanged::class, ProductListingProjected::class], SyncStockGridIndex::class);

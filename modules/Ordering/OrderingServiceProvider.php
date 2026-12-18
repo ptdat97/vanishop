@@ -13,6 +13,7 @@ use Modules\Extension\Facades\Hook;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Ordering\Application\CancellationReasons;
+use Modules\Ordering\Application\CatalogLineComponents;
 use Modules\Ordering\Application\CustomerDeletionGuard;
 use Modules\Ordering\Application\CustomerOrderService;
 use Modules\Ordering\Application\EloquentOrderReader;
@@ -30,6 +31,7 @@ use Modules\Ordering\Application\ProductSalesInsights;
 use Modules\Ordering\Contracts\CustomerOrders;
 use Modules\Ordering\Contracts\Data\OrderPermissions;
 use Modules\Ordering\Contracts\Data\OrderSettings;
+use Modules\Ordering\Contracts\LineComponents;
 use Modules\Ordering\Contracts\OrderActions;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Contracts\OrderRisks;
@@ -57,6 +59,7 @@ final class OrderingServiceProvider extends ModuleServiceProvider
         // Ma trận biến thể: SKU đã có ở Ordering chỉ ngừng bán, không xoá (variant-matrix §3.2).
         $this->app->make(Extensions::class)->tag([OrderedVariants::class], VariantUsage::TAG);
         $this->app->bind(OrderWriter::class, OrderFactory::class);
+        $this->app->bind(LineComponents::class, CatalogLineComponents::class);
         // Màn hình Admin của module mở cho plugin thêm form/cột/lọc/thao tác/tab (ADR-030).
         $this->app->make(AdminScreen::class)->declareResource('order');
         $this->app->bind(OrderReader::class, EloquentOrderReader::class);

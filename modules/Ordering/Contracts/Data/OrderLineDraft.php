@@ -36,5 +36,7 @@ final readonly class OrderLineDraft
         public array $pricingTrace = [],
         /** @var array<int, int> khuyến mãi bị kẹp trần trên dòng: promotion id => số đề xuất trước khi kẹp (0.5.199) → `meta.promotions_requested`, cùng mốc số lượng với `promotions` */
         public array $promotionsRequested = [],
+        /** @var list<OrderLineComponent> món của set (`LineComponents::snapshot`, ADR-059); rỗng = SKU thường */
+        public array $components = [],
     ) {}
 }

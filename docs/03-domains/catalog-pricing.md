@@ -52,7 +52,8 @@ erDiagram
 | **Size Chart** | Bảng size theo loại hàng, có thể riêng theo brand (plugin `vani.size-chart`) | Bảng size áo nữ Lumière |
 
 - Sản phẩm **không có biến thể** (túi, phụ kiện) có 0 trục và 1 SKU.
-- **Bundle / set** (set áo + quần): plugin `vani.bundles` (combo = danh sách sản phẩm + số lượng).
+- **Set bán một SKU** ([ADR-059](../19-adr/ADR-059-set-sku-components.md), *Partially Implemented*): biến thể có `variant_components` là set; tồn tính theo món. Đã có Catalog, tồn, giữ hàng, snapshot đơn; chưa có màn hình Admin, vận đơn và đổi trả ([§6b L118](../20-roadmap/reference-parity-refactor.md)).
+- **Combo giảm giá** (mua đủ áo + quần thì giảm): plugin `vani.bundles` — đơn vẫn có từng món, khách chọn cỡ từng món.
 - Trạng thái sản phẩm: `draft` → `active` → `archived`; lịch hiển thị `published_from/to`.
 - **Xoá sản phẩm** (Admin, một hoặc hàng loạt; quyền `catalog.manage`): mọi trạng thái, nhưng **chỉ khi chưa SKU nào đã phát sinh** ở
   bất kỳ nhà cung cấp `VariantUsage` nào — đơn hàng, đổi trả, giỏ, tồn/giữ hàng, bảng giá ngoài niêm yết, dữ liệu plugin (cùng luật

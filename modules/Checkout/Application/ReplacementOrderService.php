@@ -20,9 +20,11 @@ use Modules\Inventory\Contracts\InventoryReservation;
 use Modules\Inventory\Contracts\StockUnavailable;
 use Modules\Ordering\Contracts\Data\OrderAdjustmentDraft;
 use Modules\Ordering\Contracts\Data\OrderDraft;
+use Modules\Ordering\Contracts\Data\OrderLineComponent;
 use Modules\Ordering\Contracts\Data\OrderLineDraft;
 use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Ordering\Contracts\Data\PlacedOrder;
+use Modules\Ordering\Contracts\LineComponents;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Contracts\OrderTransitions;
 use Modules\Ordering\Contracts\OrderWriter;
@@ -51,6 +53,7 @@ final class ReplacementOrderService implements ReplacementOrders
         private readonly Payments $payments,
         private readonly PaymentMethods $paymentMethods,
         private readonly OrderTransitions $transitions,
+        private readonly LineComponents $components,
     ) {}
 
     public function place(ReplacementOrderRequest $request): PlacedOrder
@@ -85,12 +88,9 @@ final class ReplacementOrderService implements ReplacementOrders
 
         $publicId = (string) Str::ulid();
         $reservationKey = "order:{$publicId}";
-        $quantities = [];
-        foreach ($lines as $line) {
-            $quantities[$line->variantId] = ($quantities[$line->variantId] ?? 0) + $line->quantity;
-        }
+        $components = $this->components->snapshot($variantIds);
         try {
-            $this->inventory->reserve(new ReservationRequest($reservationKey, array_map(fn (int $variantId, int $quantity): ReservationLine => new ReservationLine($variantId, $quantity), array_keys($quantities), $quantities)));
+            $this->inventory->reserve(new ReservationRequest($reservationKey, array_map(fn (TotalsLine $line): ReservationLine => new ReservationLine($line->variantId, $line->quantity, OrderLineComponent::quantities($components[$line->variantId] ?? [])), $lines)));
         } catch (StockUnavailable $exception) {
             throw new ReplacementUnavailable([$exception->variantId], 'insufficient_stock');
         }
@@ -114,6 +114,7 @@ final class ReplacementOrderService implements ReplacementOrders
                 $line->variantId, $line->sku, $line->name, $line->variantOptions, $line->imageUrl, $line->quantity,
                 $line->unitPrice->amount, null, $line->subtotal->amount, $line->discount->amount, $line->total()->amount,
                 $line->taxRateBp, $line->tax->amount ?? 0, $line->brandId, $line->brandName, [], $line->productId,
+                components: $components[$line->variantId] ?? [],
             ), $lines),
             adjustments: $credit > 0 ? [new OrderAdjustmentDraft('exchange_credit', 'core', $request->reference, __('checkout::texts.replacement_order_service.compensation_returned_goods_reference', ['reference' => $request->reference]), -$credit, ['parent_order_id' => $parent->id])] : [],
             subtotalAmount: $sum(fn (TotalsLine $line): int => $line->subtotal->amount),

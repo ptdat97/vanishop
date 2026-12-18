@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Inventory\Contracts;
 
+use Modules\Inventory\Contracts\Data\ReservationLine;
 use Modules\Inventory\Contracts\Data\ReservationRequest;
 use Modules\Inventory\Contracts\Data\ReservedLine;
 
@@ -14,7 +15,8 @@ use Modules\Inventory\Contracts\Data\ReservedLine;
 interface InventoryReservation
 {
     /**
-     * Idempotent theo key: key đã có reservation active → trả lại các dòng đã giữ.
+     * Idempotent theo key: key đã có reservation active → trả lại các dòng đã giữ. Dòng set (có `components`): mỗi bộ được giữ
+     * trọn ở một kho; thiếu hàng → `StockUnavailable` mang id SKU set.
      *
      * @return list<ReservedLine>
      */
@@ -41,20 +43,20 @@ interface InventoryReservation
     public function commit(string $key): void;
 
     /**
-     * Nhả MỘT PHẦN hàng giữ còn active của `$key` (huỷ một phần đơn, 0.3.18): theo variant, nhả từ dòng giữ mới nhất.
-     * Số nhả vượt số đang giữ → nhả hết phần đang giữ của variant đó. Idempotent theo gọi lại: không.
+     * Nhả MỘT PHẦN hàng giữ còn active của `$key` (huỷ một phần đơn, 0.3.18): theo SKU, nhả từ dòng giữ mới nhất;
+     * dòng set nhả trọn bộ theo kho. Số nhả vượt số đang giữ → nhả hết phần đang giữ của SKU đó. Idempotent theo gọi lại: không.
      *
-     * @param  array<int, int>  $quantities  variant_id => số lượng
+     * @param  list<ReservationLine>  $lines
      */
-    public function releaseQuantities(string $key, array $quantities, string $reason): void;
+    public function releaseQuantities(string $key, array $lines, string $reason): void;
 
     /**
      * Đổi hàng giữ trong cùng key (đổi size/màu trên đơn chưa rời kho, L41): nhả `$release` như {@see self::releaseQuantities()}
      * rồi giữ thêm `$reserve` (cùng hạn tự nhả với dòng đang giữ của key) — một transaction, khoá dòng tồn của cả hai phía
-     * cùng lúc theo thứ tự cố định. Không đủ hàng cho `$reserve` → StockUnavailable, không nhả gì.
+     * cùng lúc theo thứ tự cố định; hai set dùng chung một món đổi cho nhau được cả khi món đó vừa hết. Không đủ hàng cho `$reserve` → StockUnavailable, không nhả gì.
      *
-     * @param  array<int, int>  $release  variant_id => số lượng nhả
-     * @param  array<int, int>  $reserve  variant_id => số lượng giữ thêm
+     * @param  list<ReservationLine>  $release
+     * @param  list<ReservationLine>  $reserve
      *
      * @throws StockUnavailable
      */

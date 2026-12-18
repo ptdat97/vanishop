@@ -196,6 +196,48 @@ it('L41: đổi size trên đơn cũ (nhả A, giữ B trong một lần khoá) 
         ->and(DB::table('stock_reservations')->where('status', 'active')->where('reservation_key', 'like', 'order:1%')->pluck('variant_id')->unique()->values()->all())->toBe([$b]);
 });
 
+it('set và món lẻ tranh nhau món cuối (ADR-059) → không vượt tồn, không deadlock, set luôn giữ trọn bộ', function () {
+    [$set] = P::variants(T::product($this->brand->id), ['F']);
+    I::stock($this->location, $this->a->id, 5);
+    I::stock($this->location, $this->b->id, 20);
+    [$setId, $a, $b] = [$set->id, $this->a->id, $this->b->id];
+
+    $counts = array_count_values(Concurrency::driver('process')->run(setAndSingleTasks(14, $setId, $a, $b)));
+    ksort($counts);
+
+    $held = fn (int $variantId): int => (int) DB::table('stock_reservations')->where('set_variant_id', $setId)->where('variant_id', $variantId)->sum('quantity');
+    expect($counts)->toBe(['ok' => 5, 'unavailable' => 9])
+        ->and((int) DB::table('stock_levels')->where('variant_id', $a)->value('reserved'))->toBe(5)
+        ->and($held($b))->toBe(2 * $held($a))
+        ->and((int) DB::table('stock_levels')->where('variant_id', $b)->value('reserved'))->toBe($held($b));
+});
+
+/**
+ * `$count` đơn xen kẽ: một set (1 A + 2 B, ADR-059) và một món A bán lẻ.
+ *
+ * @return list<Closure>
+ */
+function setAndSingleTasks(int $count, int $setId, int $a, int $b): array
+{
+    $tasks = [];
+    for ($i = 0; $i < $count; $i++) {
+        $tasks[] = static function () use ($i, $setId, $a, $b): string {
+            DB::statement('SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+            app(CurrentContext::class)->set(new ContextScope(Actor::guest()));
+            $line = $i % 2 === 0 ? new ReservationLine($setId, 1, [$b => 2, $a => 1]) : new ReservationLine($a, 1);
+            try {
+                app(InventoryReservation::class)->reserve(new ReservationRequest("order:{$i}", [$line]));
+
+                return 'ok';
+            } catch (StockUnavailable) {
+                return 'unavailable';
+            }
+        };
+    }
+
+    return $tasks;
+}
+
 /**
  * `$count` cặp tác vụ: đơn cũ `order:<100+i>` đổi A → B (`swapQuantities`) và đơn mới `order:<200+i>` giữ B, A — thứ tự
  * khoá ngược nhau, REPEATABLE READ như {@see releaseAndReserveTasks()}.
@@ -209,7 +251,7 @@ function swapAndReserveTasks(int $count, int $a, int $b): array
         $tasks[] = static function () use ($i, $a, $b): string {
             DB::statement('SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ');
             app(CurrentContext::class)->set(new ContextScope(Actor::guest()));
-            app(InventoryReservation::class)->swapQuantities('order:'.(100 + $i), [$a => 1], [$b => 1], 'line_variant_changed');
+            app(InventoryReservation::class)->swapQuantities('order:'.(100 + $i), [new ReservationLine($a, 1)], [new ReservationLine($b, 1)], 'line_variant_changed');
 
             return 'ok';
         };
@@ -246,7 +288,7 @@ function releaseAndReserveTasks(int $count, array $variants): array
             match ($i % 3) {
                 0 => app(InventoryReservation::class)->release("order:{$old}", 'cancelled'),
                 1 => app(InventoryReservation::class)->commit("order:{$old}"),
-                default => app(InventoryReservation::class)->releaseQuantities("order:{$old}", [$variants[0] => 1, $variants[1] => 1], 'line_cancelled'),
+                default => app(InventoryReservation::class)->releaseQuantities("order:{$old}", [new ReservationLine($variants[0], 1), new ReservationLine($variants[1], 1)], 'line_cancelled'),
             };
 
             return 'ok';

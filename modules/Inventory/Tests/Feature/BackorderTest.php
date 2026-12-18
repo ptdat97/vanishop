@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Modules\Catalog\Application\Products\VariantComponentEditor;
 use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Extension\Contracts\Extensions;
@@ -126,4 +127,19 @@ it('đọc hàng đang về một lần trong phạm vi chỉ đọc dù dịch 
     ));
 
     expect($reads)->toBe(1);
+});
+
+it('set (ADR-059): hàng thật trước, bộ thiếu món lấy suất đặt trước của món ở kho bù tồn', function () {
+    [$set] = P::variants(T::product($this->brand->id), ['M']);
+    $recipe = [$this->s->id => 1, $this->m->id => 1];
+    T::seed(fn () => app(VariantComponentEditor::class)->replace($set->id, $recipe));
+    I::stock($this->hn, $this->s->id, 1);
+    I::stock($this->hn, $this->m->id, 3); // s: 1 thật + 3 đặt trước; m: 3 → 3 bộ
+    $ats = fn (): int => app(AvailabilityReader::class)->forVariants([$set->id])[$set->id];
+    expect($ats())->toBe(3);
+
+    app(InventoryReservation::class)->reserve(new ReservationRequest('order:1', [new ReservationLine($set->id, 2, $recipe)]));
+
+    expect(($this->level)($this->hn))->reserved->toBe(2)->on_hand->toBe(1)
+        ->and($ats())->toBe(1);
 });

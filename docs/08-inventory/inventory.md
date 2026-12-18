@@ -48,6 +48,13 @@ Reservation (authority: VaniShop)  ──►  ATS  ──►  Checkout
 | **StockTransfer** | Chuyển hàng giữa location | `stock_transfers`, `stock_transfer_lines` |
 | **ReconciliationRun** | Một lần đối chiếu với nguồn ngoài | `inventory_reconciliations`, `inventory_reconciliation_lines` |
 
+### Set bán một SKU ([ADR-059](../19-adr/ADR-059-set-sku-components.md))
+
+- SKU set không có dòng tồn. ATS = Σ theo kho của số bộ đóng được **trọn** ở kho đó, không vượt ATS từng món; món ngừng bán → 0; món không theo dõi tồn không giới hạn.
+- Giữ hàng ghi theo món: `stock_reservations.variant_id` = món, `set_variant_id` = set khách mua. Trong một đơn, set giữ trước SKU lẻ. Thiếu hàng → `StockUnavailable` mang id set.
+- Nhả một phần nhả trọn bộ theo từng kho, theo thành phần đã chụp trên dòng đơn.
+- Tồn của món đổi → `SpreadAvailabilityToSets` phát thêm `AvailabilityChanged` cho các set chứa món đó.
+
 ### Location
 
 | Trường | Ý nghĩa |

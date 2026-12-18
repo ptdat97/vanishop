@@ -36,6 +36,7 @@ Sau khi tạo, đơn giữ **snapshot** và không phụ thuộc dữ liệu cat
 |---|---|
 | Tên sản phẩm, SKU, tổ hợp tuỳ chọn (màu, size…), ảnh chính | `order_lines` (`product_name`, `sku`, `variant_options` = [{type, name, code, value}] theo thứ tự trục — ADR-045, `image_url`) |
 | Giá niêm yết, giá bán, số lượng | `order_lines.compare_at_amount`, `unit_amount`, `quantity` |
+| Món của set (ADR-059) | `order_line_components`: SKU, tên, tuỳ chọn, số lượng trong một set, giá niêm yết (`list_amount`, trọng số chia tiền). Tiền chỉ nằm ở dòng set; huỷ một phần và đổi cỡ nhả/giữ hàng theo bản chụp này |
 | Giảm giá (phân bổ) và khuyến mãi đã áp dụng | `order_lines.discount_amount` + `order_adjustments` (mã, tên, nguồn) |
 | Thuế | `order_lines.tax_rate_bp`, `tax_amount` |
 | Địa chỉ, người nhận | `orders.shipping_address` (JSON) |
