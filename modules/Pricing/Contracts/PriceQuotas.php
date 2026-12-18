@@ -31,6 +31,14 @@ interface PriceQuotas
     public function status(int $priceListId): array;
 
     /**
+     * Suất của nhiều bảng giá trong một truy vấn (danh sách Admin). Bảng giá không có suất vẫn có khoá, giá trị rỗng.
+     *
+     * @param  list<int>  $priceListIds
+     * @return array<int, list<PriceQuotaStatus>>
+     */
+    public function statuses(array $priceListIds): array;
+
+    /**
      * Số lượng trong giỏ vượt suất còn lại / giới hạn mỗi khách (khách null = chưa biết, bỏ qua giới hạn mỗi khách).
      *
      * @param  list<QuotaLine>  $lines

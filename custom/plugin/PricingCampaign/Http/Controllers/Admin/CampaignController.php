@@ -57,11 +57,13 @@ final class CampaignController
             ->when($search !== '', fn ($query) => $query->where('name', 'like', '%'.addcslashes($search, '%_\\').'%'))
             ->orderByDesc('id')->paginate(ListPage::perPage($request))->withQueryString();
 
+        $listQuotas = $quotas->statuses($page->getCollection()->pluck('price_list_id')->filter()->map(fn ($id): int => (int) $id)->values()->all());
+
         return Inertia::render('PricingCampaign::Index', [
             'filters' => ['q' => $search],
             'pagination' => ListPage::props($page),
-            'campaigns' => $page->getCollection()->map(function (PricingCampaign $campaign) use ($now, $quotas): array {
-                $list = $campaign->price_list_id === null ? null : collect($quotas->status($campaign->price_list_id))->firstWhere('scope', PriceQuotaRule::SCOPE_LIST);
+            'campaigns' => $page->getCollection()->map(function (PricingCampaign $campaign) use ($now, $listQuotas): array {
+                $list = $campaign->price_list_id === null ? null : collect($listQuotas[$campaign->price_list_id] ?? [])->firstWhere('scope', PriceQuotaRule::SCOPE_LIST);
 
                 return [
                     'id' => $campaign->id,

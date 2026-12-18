@@ -302,3 +302,15 @@ it('danh sách chiến dịch: phân trang server, tìm theo tên', function () 
     $this->get("{$this->base}?page=2")->assertInertia(fn (Assert $page) => $page->has('campaigns', 2)->where('pagination.current', 2));
     $this->get("{$this->base}?q=tri ân")->assertInertia(fn (Assert $page) => $page->has('campaigns', 1)->where('campaigns.0.name', 'Tri ân thành viên'));
 });
+
+it('danh sách chiến dịch tra suất của cả trang trong một truy vấn (L103)', function () {
+    $this->post($this->base, ($this->payload)(['name' => 'Flash sale A', 'quota_total' => 50]))->assertSessionHasNoErrors();
+    $this->post($this->base, ($this->payload)(['name' => 'Flash sale B', 'quota_total' => 20]))->assertSessionHasNoErrors();
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+
+    $this->get($this->base)->assertInertia(fn (Assert $page) => $page->has('campaigns', 2)
+        ->where('campaigns.0.name', 'Flash sale B')->where('campaigns.0.quota', 20)->where('campaigns.0.sold', 0)
+        ->where('campaigns.1.quota', 50));
+    expect(array_filter(QueryLog::queries(), fn (string $sql): bool => str_contains($sql, 'from "price_quotas"')))->toHaveCount(1);
+});

@@ -64,10 +64,21 @@ final class PriceQuotaService implements PriceQuotas
 
     public function status(int $priceListId): array
     {
-        return DB::table('price_quotas')->where('price_list_id', $priceListId)->orderBy('id')->get()
-            ->map(fn (object $row): PriceQuotaStatus => new PriceQuotaStatus((string) $row->scope, (int) $row->scope_id,
-                $row->quota_limit === null ? null : (int) $row->quota_limit, (int) $row->sold, $row->per_customer_limit === null ? null : (int) $row->per_customer_limit))
-            ->all();
+        return $this->statuses([$priceListId])[$priceListId];
+    }
+
+    public function statuses(array $priceListIds): array
+    {
+        $statuses = array_fill_keys($priceListIds, []);
+        if ($priceListIds === []) {
+            return $statuses;
+        }
+        foreach (DB::table('price_quotas')->whereIn('price_list_id', array_unique($priceListIds))->orderBy('id')->get() as $row) {
+            $statuses[(int) $row->price_list_id][] = new PriceQuotaStatus((string) $row->scope, (int) $row->scope_id,
+                $row->quota_limit === null ? null : (int) $row->quota_limit, (int) $row->sold, $row->per_customer_limit === null ? null : (int) $row->per_customer_limit);
+        }
+
+        return $statuses;
     }
 
     public function check(array $lines, ?int $customerId): array

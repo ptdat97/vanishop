@@ -1632,6 +1632,7 @@ class Modules\Pricing\Contracts\PriceQuotaExceeded extends Modules\Shared\Domain
 interface Modules\Pricing\Contracts\PriceQuotas
   define(int $priceListId, array $rules): void
   status(int $priceListId): array
+  statuses(array $priceListIds): array
   check(array $lines, ?int $customerId): array
   consume(int $orderId, ?int $customerId, array $lines): void
   revert(int $orderId): void
