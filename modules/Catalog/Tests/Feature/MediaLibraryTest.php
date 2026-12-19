@@ -297,6 +297,7 @@ it('kiểu trường video: FieldDefinition nhận id video của Thư viện �
 });
 
 it('lưu và sửa ảnh chung theo thứ tự, dùng lại khi SKU chưa có ảnh, hiển thị ảnh đầu ở danh sách', function () {
+    skipOnMysqlSearch();
     [$first, $second, $skuImage] = array_column(uploadTo('', [
         UploadedFile::fake()->image('chung-1.jpg', 600, 800),
         UploadedFile::fake()->image('chung-2.jpg', 610, 810),

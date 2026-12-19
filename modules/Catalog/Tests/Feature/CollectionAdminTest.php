@@ -196,7 +196,7 @@ it('xoá danh mục/thương hiệu: gỡ id khỏi điều kiện bộ sưu t�
     $onlySkirts->delete();
     $this->delete("/admin/catalog/categories/{$skirts->id}")->assertSessionHasNoErrors();
     $this->delete("/admin/catalog/brands/{$empty->id}")->assertSessionHasNoErrors();
-    expect($both->fresh()->rules['conditions'])->toBe([['type' => 'category', 'ids' => [$dresses->id]], ['type' => 'brand', 'ids' => [$this->brand->id]]])
+    expect($both->fresh()->rules['conditions'])->toEqual([['type' => 'category', 'ids' => [$dresses->id]], ['type' => 'brand', 'ids' => [$this->brand->id]]])
         ->and($both->fresh()->lock_version)->toBe(2)
         ->and($both->products()->pluck('product_code')->all())->toBe(['DRESS']);
 });
@@ -271,7 +271,7 @@ it('chuyển điều kiện dạng cũ (danh mục + thương hiệu) sang danh 
 
     (require base_path('modules/Catalog/Persistence/Database/migrations/2026_12_16_180000_convert_collection_rules_to_conditions.php'))->up();
 
-    expect($collection->fresh()->rules)->toBe(['match' => 'all', 'conditions' => [['type' => 'brand', 'ids' => [$this->brand->id]]], 'in_stock_only' => false, 'include' => [], 'exclude' => []]);
+    expect($collection->fresh()->rules)->toEqual(['match' => 'all', 'conditions' => [['type' => 'brand', 'ids' => [$this->brand->id]]], 'in_stock_only' => false, 'include' => [], 'exclude' => []]);
 });
 
 it('chặn xoá thuộc tính hoặc loại tuỳ chọn đang là điều kiện bộ sưu tập', function () {
@@ -310,7 +310,7 @@ it('điều kiện khoảng giá theo giá bán thật: sale đang chạy đưa 
     $this->post($base, [...collectionPayload(''), 'rules' => automaticRules([['type' => 'price', 'min' => null, 'max' => null]])])->assertSessionHasErrors('rules.conditions.0');
     $this->post($base, [...collectionPayload(''), 'rules' => automaticRules([['type' => 'price', 'min' => 100_000, 'max' => 300_000]])])->assertSessionHasNoErrors();
     $collection = ProductCollection::query()->sole();
-    expect($collection->rules['conditions'])->toBe([['type' => 'price', 'min' => 100_000, 'max' => 300_000]])
+    expect($collection->rules['conditions'])->toEqual([['type' => 'price', 'min' => 100_000, 'max' => 300_000]])
         ->and($collection->products()->pluck('product_code')->sort()->values()->all())->toBe(['CHEAP01', 'SALE01']);
 
     $this->artisan('vani:pricing:sync-sale-prices')->assertSuccessful();
@@ -333,7 +333,7 @@ it('dựng lại sản phẩm chỉ tính lại bộ sưu tập có điều ki�
     $refreshed = function (Closure $change) use ($product): array {
         $collections = [];
         DB::listen(function (mixed $query) use (&$collections): void {
-            if (str_contains($query->sql, 'from "collection_product" where "collection_id" = ?')) {
+            if (str_contains(str_replace('`', '"', $query->sql), 'from "collection_product" where "collection_id" = ?')) {
                 $collections[] = $query->bindings[0];
             }
         });

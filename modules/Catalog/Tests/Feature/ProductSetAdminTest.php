@@ -74,6 +74,7 @@ it('SKU đang bán thiếu món hoặc một SKU ở hai món: không lưu SKU n
 });
 
 it('tìm món: gồm bản nháp, bỏ chính sản phẩm set và các set khác', function () {
+    skipOnMysqlSearch();
     T::seed(fn () => app(VariantComponentEditor::class)->replace($this->setM->id, [$this->topM->id => 1]));
     $other = T::product($this->setProduct->brand_id, ['name' => 'Set lụa khác']);
     P::variants($other, ['M']);

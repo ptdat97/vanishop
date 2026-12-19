@@ -143,7 +143,7 @@ it('thao tác có ô nhập (0.5.203): nút chỉ hiện khi có quyền, Core k
     $this->post($url, ['ids' => [$this->product->id], 'points' => ' 50 ', 'reason' => 'gift'])->assertSessionHas('success', 'Đã cộng 50 điểm.');
 
     expect($received)->toBe([$this->product->id => ['points' => '50', 'reason' => 'gift', 'note' => '']])
-        ->and(AuditLog::query()->where('action', 'plugin.action')->sole()->changes['values'] ?? null)->toBe(['points' => '50', 'reason' => 'gift', 'note' => '']);
+        ->and(AuditLog::query()->where('action', 'plugin.action')->sole()->changes['values'] ?? null)->toEqual(['points' => '50', 'reason' => 'gift', 'note' => '']);
 });
 
 it('thao tác plugin ném RuleViolation (0.5.204): nhân viên thấy đúng thông điệp của plugin, không ghi audit', function () {

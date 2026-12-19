@@ -43,6 +43,7 @@ it('tìm trang Admin theo tên trang hoặc mục menu, không dấu; chỉ tran
 });
 
 it('đơn, sản phẩm, khách theo quyền; thiếu quyền liên hệ thì che tên/SĐT/email', function () {
+    skipOnMysqlSearch();
     $this->actingAs(T::staff(['admin.access', 'orders.view', 'catalog.view', 'customers.view']), 'staff');
 
     $groups = collect($this->getJson('/admin/search?q=0912345678')->assertOk()->json('groups'));

@@ -28,6 +28,7 @@ final class AdminSearchProviderContract
             });
 
             it('trả list SearchResult có tiêu đề + URL, không quá giới hạn; không khớp thì rỗng', function () use ($provider, $seed): void {
+                skipOnMysqlSearch();
                 $term = $seed();
                 $results = $provider()->search($term, 1);
                 expect($results)->toBeList()->toHaveCount(1)

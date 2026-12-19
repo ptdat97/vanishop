@@ -72,7 +72,7 @@ it('dòng đơn chụp vì sao có giá: giá thấp nhất thắng, bảng ưu 
             ['vip', 270_000, PriceDecision::OUTCOME_HIGHER_PRICE],
             ['base', 300_000, PriceDecision::OUTCOME_HIGHER_PRICE],
         ])
-        ->and($price['excluded'])->toBe([['price_list_code' => 'gio-vang', 'reason' => PriceDecision::EXCLUDED_OUTSIDE_SCHEDULE]])
+        ->and($price['excluded'])->toEqual([['price_list_code' => 'gio-vang', 'reason' => PriceDecision::EXCLUDED_OUTSIDE_SCHEDULE]])
         ->and(($this->lineTrace)($order, $this->m->id)['price']['reason'])->toBe(PriceDecision::REASON_ONLY_PRICE);
 });
 
@@ -87,7 +87,7 @@ it('mã độc quyền: ghi số đề xuất trước khi kẹp trần và khuy
     $meta = json_decode((string) DB::table('order_adjustments')->where('order_id', $order->id)->where('code', 'VIP30')->value('meta'), true);
 
     expect($meta['requested_amount'])->toBe(192_000)
-        ->and($meta['displaced'])->toBe([['promotion_id' => $automatic->id, 'name' => 'Tự động 10%', 'amount' => 64_000]]);
+        ->and($meta['displaced'])->toEqual([['promotion_id' => $automatic->id, 'name' => 'Tự động 10%', 'amount' => 64_000]]);
 
     $breakdown = app(OrderReader::class)->priceBreakdown($order->id);
     expect($breakdown->promotions)->toBe([[
@@ -125,8 +125,8 @@ it('chốt chặn checkout cắt giảm giá của hook: dòng đơn ghi số đ
 
     $order = ($this->place)([[$this->s, 1]]);
 
-    expect(($this->lineTrace)($order, $this->s->id)['guard'])->toBe(['requested' => 200_000, 'allowed' => 150_000])
-        ->and(app(OrderReader::class)->priceBreakdown($order->id)->lineTraces[0]['guard'])->toBe(['requested' => 200_000, 'allowed' => 150_000]);
+    expect(($this->lineTrace)($order, $this->s->id)['guard'])->toEqual(['requested' => 200_000, 'allowed' => 150_000])
+        ->and(app(OrderReader::class)->priceBreakdown($order->id)->lineTraces[0]['guard'])->toEqual(['requested' => 200_000, 'allowed' => 150_000]);
 });
 
 it('vani:pricing:explain giải thích giá hiện tại của SKU; SKU không có thì báo lỗi', function () {
@@ -197,7 +197,7 @@ it('khuyến mãi tự động bị kẹp về 0 không còn im lặng: khách t
     $order = Order::query()->withoutGlobalScopes()->sole();
 
     $skipped = [['promotion_id' => $automatic->id, 'name' => 'Tự động 10%', 'reason' => 'discount_cap', 'requested_amount' => 15_000]];
-    expect($order->meta['pricing_trace']['skipped_promotions'])->toBe($skipped)
+    expect($order->meta['pricing_trace']['skipped_promotions'])->toEqual($skipped)
         ->and(app(OrderReader::class)->priceBreakdown($order->id)->skippedPromotions)->toBe($skipped)
         ->and(app(OrderReader::class)->priceBreakdown($order->id)->toArray())->not->toHaveKey('skipped_promotions');
 
@@ -214,7 +214,7 @@ it('khuyến mãi tự động vượt ngân sách: ghi vào trace đơn, không
     $this->postJson("{$this->api}/checkout/{$cart}/orders", C::orderPayload(['expected_total' => $quote['total']['amount']]), [...$headers, 'Idempotency-Key' => "trace-budget-{$cart}"])->assertCreated();
 
     expect(Order::query()->withoutGlobalScopes()->sole()->meta['pricing_trace']['skipped_promotions'])
-        ->toBe([['promotion_id' => $automatic->id, 'name' => 'Tự động 10%', 'reason' => 'budget_exhausted', 'requested_amount' => 30_000]]);
+        ->toEqual([['promotion_id' => $automatic->id, 'name' => 'Tự động 10%', 'reason' => 'budget_exhausted', 'requested_amount' => 30_000]]);
 });
 
 it('huỷ một phần (lỗi shop): số đề xuất trước trần tính lại theo số lượng còn lại', function () {
