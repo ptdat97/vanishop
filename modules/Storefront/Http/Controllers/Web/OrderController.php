@@ -73,7 +73,7 @@ final class OrderController
             ?? ($customer === null ? null : $orders->showForCustomer((int) $customer->id, $order));
         abort_if($detail === null, 404);
 
-        $payment = $payments->retry($detail->id);
+        $payment = $payments->retry($detail->id, $request->validated('gateway'));
         if ($payment->action?->type === PaymentInitiation::REDIRECT && $payment->action->url !== null) {
             return redirect()->away($payment->action->url);
         }

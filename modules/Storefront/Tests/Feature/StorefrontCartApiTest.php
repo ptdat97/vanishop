@@ -89,6 +89,11 @@ it('thiếu hoặc sai token thì như giỏ không tồn tại', function () {
     $this->getJson('/api/storefront/v1/carts/01JABCDEFGHJKMNPQRSTVWXYZ0', [...$this->headers, 'X-Vani-Cart-Token' => 'x'])->assertNotFound();
 });
 
+it('từ chối cart id không phải ULID ngay ở tầng route (404)', function () {
+    $this->getJson('/api/storefront/v1/carts/not-a-ulid', $this->headers)->assertNotFound()->assertJsonPath('error.code', 'http.404');
+    $this->postJson('/api/storefront/v1/checkout/not-a-ulid/quote', [], $this->headers)->assertNotFound()->assertJsonPath('error.code', 'http.404');
+});
+
 it('giới hạn tần suất tạo giỏ theo IP', function () {
     foreach (range(1, 30) as $ignored) {
         $this->postJson('/api/storefront/v1/carts', [], $this->headers)->assertCreated();

@@ -270,6 +270,18 @@ it('không chọn size → lỗi form ở PDP; biến thể hết hàng không t
     $this->post('/gio-hang', ['variant_id' => $this->s->id, 'quantity' => 999])->assertSessionHasErrors('business');
 });
 
+it('thanh toán lại trên Blade truyền gateway từ RetryPaymentRequest sang Payments::retry như Storefront API', function () {
+    config(['vani.bank-transfer.account' => ['bank' => 'Vietcombank', 'account_number' => '0123456789', 'account_name' => 'CONG TY VANI']]);
+    $this->post('/gio-hang', ['variant_id' => $this->s->id]);
+    $this->post('/thanh-toan', ($this->checkout)(['payment_method' => 'manual_bank_transfer']));
+    $order = Order::query()->withoutGlobalScopes()->sole();
+
+    $this->from("/don-hang/{$order->public_id}")
+        ->post(route('storefront.order.pay', $order->public_id), ['gateway' => 'khong_ton_tai'])
+        ->assertRedirect("/don-hang/{$order->public_id}")
+        ->assertSessionHasErrors('business');
+});
+
 describe('theme', function () {
     beforeEach(function () {
         $this->themes = storage_path('framework/testing/themes-'.uniqid());
