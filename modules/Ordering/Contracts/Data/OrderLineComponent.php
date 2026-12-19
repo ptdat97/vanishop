@@ -44,6 +44,21 @@ final readonly class OrderLineComponent
     }
 
     /**
+     * Trọng số chia tiền dòng set cho **một đơn vị** của từng món: giá niêm yết lúc đặt; có món chưa có giá (hoặc mọi giá bằng
+     * 0) thì mọi món ngang nhau.
+     *
+     * @param  list<self>  $components
+     * @return array<int, int> SKU thành phần => trọng số một đơn vị
+     */
+    public static function unitWeights(array $components): array
+    {
+        $prices = array_map(fn (self $component): ?int => $component->listAmount, $components);
+        $priced = ! in_array(null, $prices, true) && array_sum($prices) > 0;
+
+        return array_combine(array_column($components, 'variantId'), array_map(fn (?int $price): int => $priced ? (int) $price : 1, $prices));
+    }
+
+    /**
      * Danh sách món để hiển thị (trang đơn, phiếu đóng gói, yêu cầu trả): `quantity` = tổng số món của `$sets` set.
      *
      * @param  list<self>  $components

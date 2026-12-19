@@ -31,7 +31,7 @@ const props = defineProps<{
         customerNote: string | null;
         refundAmount: number;
         refundedAmount: number | null;
-        lines: Array<{ id: number; sku: string; name: string; quantity: number; refund_amount: number; condition: string | null; exchange_sku: string | null; components: Array<{ variant_id: number; sku: string; name: string; variant: string; quantity: number }> }>;
+        lines: Array<{ id: number; sku: string; name: string; quantity: number; refund_amount: number; condition: string | null; exchange_sku: string | null; components: Array<{ variant_id: number; sku: string; name: string; variant: string; quantity: number; damaged_quantity: number }> }>;
         events: Array<{ from: string | null; to: string; note: string | null; source: string; at: string }>;
         lockVersion: number;
         resolution: 'refund' | 'exchange';
@@ -69,6 +69,10 @@ const columns = computed(() => [
 const url = computed(() => `${props.baseUrl}/${props.return.id}`);
 const errors = computed(() => usePage().props.errors as Record<string, string>);
 const conditions = reactive<Record<number, string>>(Object.fromEntries(props.return.lines.map((line) => [line.id, 'sellable'])));
+// Set hỏng một phần (ADR-059): số hỏng theo dòng → SKU món; phần còn lại nhập kho.
+const damaged = reactive<Record<number, Record<number, number>>>(Object.fromEntries(props.return.lines.filter((line) => line.components.length).map((line) => [line.id, Object.fromEntries(line.components.map((item) => [item.variant_id, 0]))])));
+const partialIncomplete = computed(() => Object.entries(damaged).some(([id, items]) => conditions[Number(id)] === 'partial' && !Object.values(items).some((quantity) => quantity > 0)));
+const conditionOptions = (isSet: boolean) => labelOptions(props.labels.condition).filter((option) => isSet || option.value !== 'partial');
 // Phí ship trả hàng (L10): lý do "lỗi do cửa hàng" → mặc định cửa hàng chịu (không trừ tiền hoàn); CSKH đổi được.
 const { form: resolveForm, save: saveResolution } = useAdminForm({
     amount: props.return.refundAmount,
@@ -93,9 +97,9 @@ async function transition(to: string): Promise<void> {
 
 const receiving = ref(false);
 function receive(): void {
-    if (receiving.value) return;
+    if (receiving.value || partialIncomplete.value) return;
     receiving.value = true;
-    router.post(`${url.value}/receive`, { conditions }, { preserveScroll: true, onFinish: () => (receiving.value = false) });
+    router.post(`${url.value}/receive`, { conditions, damaged: Object.fromEntries(Object.entries(damaged).filter(([id]) => conditions[Number(id)] === 'partial')) }, { preserveScroll: true, onFinish: () => (receiving.value = false) });
 }
 
 function resolve(): void {
@@ -128,15 +132,23 @@ function resolve(): void {
                 <ul v-if="row.components.length" class="mt-1 space-y-0.5 border-l-2 border-slate-200 pl-2 text-xs text-slate-600" data-set-components>
                     <li v-for="item in row.components" :key="item.variant_id">
                         {{ item.quantity }} × {{ item.name }} <span class="font-mono text-slate-400">{{ item.sku }}<template v-if="item.variant"> · {{ item.variant }}</template></span>
+                        <span v-if="item.damaged_quantity && row.condition === 'partial'" class="ml-1 text-red-600">{{ t('returns::admin.returns_show.damaged_count', { count: item.damaged_quantity }) }}</span>
                     </li>
                 </ul>
             </template>
             <template #cell-refund_amount="{ row }"><MoneyText :amount="row.refund_amount" /></template>
             <template #cell-exchange_sku="{ row }">{{ row.exchange_sku ?? '—' }}</template>
             <template #cell-condition="{ row }">
-                <Select v-if="can.receive" v-model="conditions[row.id]" :options="labelOptions(labels.condition)" :aria-label="t('returns::admin.returns_show.availability')" />
-                <StatusBadge v-else-if="row.condition" :label="labels.condition[row.condition] ?? row.condition" :tone="row.condition === 'damaged' ? 'danger' : 'success'" />
-                <span v-else>—</span>
+                <Select v-if="can.receive" v-model="conditions[row.id]" :options="conditionOptions(row.components.length > 0)" :aria-label="t('returns::admin.returns_show.availability')" />
+                <div v-if="can.receive && conditions[row.id] === 'partial'" class="mt-2 space-y-1 text-xs" data-damaged-items>
+                    <p class="text-slate-600">{{ t('returns::admin.returns_show.damaged_items') }}</p>
+                    <label v-for="item in row.components" :key="item.variant_id" class="flex items-center gap-2">
+                        <input v-model.number="damaged[row.id][item.variant_id]" type="number" min="0" :max="item.quantity" :class="inputClass" class="!w-16 !py-1" :aria-label="t('returns::admin.returns_show.damaged_quantity', { sku: item.sku })" />
+                        <span>/ {{ item.quantity }} {{ item.name }}</span>
+                    </label>
+                </div>
+                <StatusBadge v-if="!can.receive && row.condition" :label="labels.condition[row.condition] ?? row.condition" :tone="row.condition === 'damaged' ? 'danger' : row.condition === 'partial' ? 'warning' : 'success'" />
+                <span v-else-if="!can.receive">—</span>
             </template>
         </DataTable>
         <div class="flex items-center justify-between rounded-lg border border-slate-200 bg-white p-4 text-sm">
@@ -144,7 +156,7 @@ function resolve(): void {
                 {{ t('returns::admin.returns_show.calculated_refund_total') }} <strong><MoneyText :amount="props.return.refundAmount" /></strong><span v-if="props.return.refundedAmount !== null"> {{ t('returns::admin.returns_show.refunded') }} <MoneyText :amount="props.return.refundedAmount" /></span>
                 <span v-if="returnShipping.fee > 0"> {{ t('returns::admin.returns_show.return_shipping_fee') }} <MoneyText :amount="returnShipping.fee" /> ({{ returnShipping.payer === 'store' ? t('returns::admin.returns_show.paid_store') : t('returns::admin.returns_show.paid_customer') }})</span>
             </span>
-            <button v-if="can.receive" type="button" :class="primaryButton" :disabled="receiving" @click="receive">{{ t('returns::admin.returns_show.confirm_goods_received') }}</button>
+            <button v-if="can.receive" type="button" :class="primaryButton" :disabled="receiving || partialIncomplete" data-receive @click="receive">{{ t('returns::admin.returns_show.confirm_goods_received') }}</button>
         </div>
     </section>
 

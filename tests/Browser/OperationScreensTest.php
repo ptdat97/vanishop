@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Application\Admin\AdminExtensions;
@@ -10,8 +11,11 @@ use Modules\Extension\Persistence\Models\PluginRecord;
 use Modules\Fulfillment\Application\FulfillmentService;
 use Modules\Fulfillment\Domain\ShipmentStatus;
 use Modules\Fulfillment\Persistence\Models\Shipment;
+use Modules\Inventory\Persistence\Models\Location;
+use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Payment\Application\ReconciliationLedger;
+use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Returns\Domain\ReturnStatus;
 use Modules\Returns\Persistence\Models\ReturnRequest;
 use Modules\Shared\Context\ContextScope;
@@ -134,4 +138,41 @@ it('thao tác nâng cao một ô tồn kho mở trong bảng trượt, lưu xong
         ->assertNoJavaScriptErrors();
 
     expect((int) DB::table('stock_levels')->whereIn('variant_id', [$this->s->id, $this->m->id])->sum('on_hand'))->toBe(12);
+});
+
+it('nhận set trả về hỏng một phần: nhập số hỏng từng món, món còn tốt về kho', function () {
+    C::autoConfirmCod();
+    C::freeShipping();
+    $brand = Brand::query()->sole();
+    [$sock] = P::variants(T::product($brand->id, ['name' => 'Tất']), ['F']);
+    I::stock(Location::query()->sole(), $sock->id, 5);
+    ['S' => $set] = C::sets($brand, ['S' => [$this->s->id => 1, $sock->id => 2]]);
+    $this->actingAs(T::staff(['admin.access', 'orders.view', 'returns.view', 'returns.manage']), 'staff');
+    $cart = $this->postJson('/api/storefront/v1/carts')->assertCreated();
+    $id = $cart->json('data.id');
+    $headers = ['X-Vani-Cart-Token' => $cart->json('meta.token')];
+    $this->postJson("/api/storefront/v1/carts/{$id}/lines", ['variant_id' => $set->id, 'quantity' => 1], $headers)->assertOk();
+    $this->postJson("/api/storefront/v1/checkout/{$id}/orders", C::orderPayload(['expected_total' => 400_000]), [...$headers, 'Idempotency-Key' => "k-{$id}"])->assertCreated();
+    $order = Order::query()->sole();
+    app(CurrentContext::class)->runAs(ContextScope::system('test'), function () use ($order): void {
+        $shipment = Shipment::query()->where('order_id', $order->id)->sole();
+        $service = app(FulfillmentService::class);
+        $service->book($shipment->id, 'RS-123');
+        $service->updateStatus($shipment->id, ShipmentStatus::PickedUp, 'RS-picked', 'staff');
+        $service->updateStatus($shipment->id, ShipmentStatus::Delivered, 'RS-delivered', 'staff');
+    });
+    $this->post('/admin/returns/returns', ['order_id' => $order->id, 'lines' => [$order->lines()->sole()->id => 1], 'reason_code' => 'wrong_size'])->assertRedirect();
+    $return = ReturnRequest::query()->sole();
+    $this->post('/admin/returns/returns/bulk-approve', ['ids' => [$return->id]])->assertSessionHasNoErrors();
+
+    visit("/admin/returns/returns/{$return->id}")
+        ->click('button[role=combobox][aria-label="Tình trạng"]')->click('[role="option"] >> text=Hỏng một phần')
+        ->assertVisible('[data-receive]:disabled')
+        ->clear('input[aria-label="Số lượng hỏng '.$sock->sku.'"]')->type('input[aria-label="Số lượng hỏng '.$sock->sku.'"]', '1')
+        ->click('[data-receive]:not([disabled])')
+        ->assertSee('hỏng 1')
+        ->assertNoJavaScriptErrors();
+
+    expect($return->lines()->sole())->condition->toBe('partial')->damaged_components->toBe([$sock->id => 1])
+        ->and((int) DB::table('stock_levels')->where('variant_id', $sock->id)->value('on_hand'))->toBe(4);
 });

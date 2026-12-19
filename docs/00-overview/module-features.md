@@ -93,7 +93,7 @@ Cửa hàng và cấu hình (gộp từ Tenancy):
 | Liên kết sản phẩm | Loại liên kết (mua kèm, tương tự…), nhóm sản phẩm liên kết | `link-types`, `products/{product}/links` |
 | Phân loại | Danh mục (cây, đa ngôn ngữ), thương hiệu, thuộc tính + giá trị, bộ sưu tập thủ công/theo luật (xem trước) | `categories`, `brands`, `attributes`, `collections`, `collections/preview` |
 | Bộ lọc storefront | Chọn thuộc tính/tuỳ chọn làm facet | `filters` |
-| Nhập/xuất | Xuất file sản phẩm; nhập file lớn chạy nền theo lô, xem tiến độ lần chạy | `products/export`, `products/import`, `products/import/runs/{run}` |
+| Nhập/xuất | Xuất file sản phẩm (gồm các món của set); nhập file lớn chạy nền theo lô, xem tiến độ lần chạy | `products/export`, `products/import`, `products/import/runs/{run}` |
 | Thư viện media | Thư mục, tải lên, đổi tên, di chuyển, xoá, điểm lấy nét, ảnh poster video, kích thước ảnh + xoá cache | `media`, `media/folders*`, `media/items*`, `media/sizes*` |
 | Storefront | Danh sách có facet (màu, thuộc tính, thương hiệu), PDP, danh mục, thương hiệu, bộ sưu tập, gợi ý tìm kiếm (SQL), ghi lượt xem | `GET /products`, `/products/{slug}`, `/categories*`, `/brands*`, `/collections/{slug}`, `/search/suggestions`, `POST /products/views` |
 | Ảnh động | Sinh ảnh theo kích thước khi được gọi, cache trên đĩa | `GET cache/media/{shard}/{checksum}-{size}.{ext}`, `vani:media:cache` |

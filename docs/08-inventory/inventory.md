@@ -51,6 +51,7 @@ Reservation (authority: VaniShop)  ──►  ATS  ──►  Checkout
 ### Set bán một SKU ([ADR-059](../19-adr/ADR-059-set-sku-components.md))
 
 - SKU set không có dòng tồn. ATS = Σ theo kho của số bộ đóng được **trọn** ở kho đó, không vượt ATS từng món; món ngừng bán → 0; món không theo dõi tồn không giới hạn.
+- Huỷ một phần, đổi size/màu phát `AvailabilityChanged` như huỷ cả đơn.
 - Giữ hàng ghi theo món: `stock_reservations.variant_id` = món, `set_variant_id` = set khách mua. Trong một đơn, set giữ trước SKU lẻ. Thiếu hàng → `StockUnavailable` mang id set.
 - Nhả một phần nhả trọn bộ theo từng kho, theo thành phần đã chụp trên dòng đơn.
 - Tồn của món đổi → `SpreadAvailabilityToSets` phát thêm `AvailabilityChanged` cho các set chứa món đó.

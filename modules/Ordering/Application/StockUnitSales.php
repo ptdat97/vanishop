@@ -9,6 +9,7 @@ use DateTimeZone;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use Modules\Ordering\Contracts\Data\OrderLineComponent;
 use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Shared\Domain\Money\Money;
 
@@ -73,10 +74,9 @@ final class StockUnitSales
      */
     private function addSet(array &$sales, array $parts, ?array $productIds): void
     {
-        $weights = array_map(fn (object $part): int => (int) $part->list_amount * (int) $part->quantity, $parts);
-        if (in_array(null, array_column($parts, 'list_amount'), true) || array_sum($weights) === 0) {
-            $weights = array_map(fn (object $part): int => (int) $part->quantity, $parts);
-        }
+        $units = OrderLineComponent::unitWeights(array_map(fn (object $part): OrderLineComponent => new OrderLineComponent((int) $part->variant_id, (int) $part->product_id, (string) $part->sku,
+            (string) $part->product_name, (int) $part->quantity, listAmount: $part->list_amount === null ? null : (int) $part->list_amount), $parts));
+        $weights = array_map(fn (object $part): int => $units[(int) $part->variant_id] * (int) $part->quantity, $parts);
         $shares = Money::of((int) $parts[0]->total_amount, (string) config('vanishop.currency'))->allocate($weights);
         foreach ($parts as $index => $part) {
             if ($productIds === null || in_array((int) $part->product_id, $productIds, true)) {

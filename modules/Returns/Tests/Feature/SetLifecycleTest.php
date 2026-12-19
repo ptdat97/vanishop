@@ -10,6 +10,7 @@ use Modules\Fulfillment\Persistence\Models\Shipment;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
+use Modules\Returns\Contracts\ReturnStatistics;
 use Modules\Returns\Persistence\Models\ReturnRequest;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
@@ -123,6 +124,47 @@ it('trả nguyên set: hoàn theo tiền dòng set, nhận hàng bán được n
     'còn bán được' => ['sellable', [4, 8]],
     'hàng hỏng' => ['damaged', [3, 6]],
 ]);
+
+it('set hỏng một phần: chỉ món còn tốt nhập kho, ghi lại số hỏng; số hỏng sai thì không nhận gì', function () {
+    $order = ($this->place)([[$this->setS, 2]], 800_000);
+    ($this->move)(Shipment::query()->where('order_id', $order->id)->sole(), ShipmentStatus::PickedUp, ShipmentStatus::Delivered);
+    $orderLineId = $order->lines()->sole()->id;
+    // Áo 300.000; tất chưa có giá → giá trị chia đều theo món.
+    $this->post('/admin/returns/returns', ['order_id' => $order->id, 'lines' => [$orderLineId => 2], 'reason_code' => 'wrong_size'])->assertSessionHasNoErrors();
+    $return = ReturnRequest::query()->sole();
+    $url = "/admin/returns/returns/{$return->id}";
+    $lineId = $return->lines()->sole()->id;
+    $this->post("{$url}/transition", ['to' => 'approved', 'lock_version' => $return->lock_version])->assertSessionHasNoErrors();
+
+    foreach ([[], [$this->sock->id => 5], [$this->topM->id => 1]] as $damaged) {
+        $this->post("{$url}/receive", ['conditions' => [$lineId => 'partial'], 'damaged' => [$lineId => $damaged]])->assertSessionHasErrors('business');
+    }
+    $this->post("{$url}/receive", ['conditions' => [$lineId => 'sellable'], 'damaged' => [$lineId => [$this->sock->id => 1]]])->assertSessionHasErrors('business');
+    $this->post('/admin/returns/returns/bulk-receive?condition=mixed', ['ids' => [$return->id], 'conditions' => [$lineId => 'partial']])->assertSessionHasErrors("conditions.{$lineId}");
+    expect(($this->levels)())->toMatchArray([$this->topS->id => [3, 0], $this->sock->id => [6, 0]]);
+
+    $this->post("{$url}/receive", ['conditions' => [$lineId => 'partial'], 'damaged' => [$lineId => [$this->topS->id => 0, $this->sock->id => 3]]])->assertSessionHasNoErrors();
+
+    $line = $this->get($url)->viewData('page')['props']['return']['lines'][0];
+    expect(($this->levels)())->toMatchArray([$this->topS->id => [5, 0], $this->sock->id => [7, 0]])
+        ->and($line['condition'])->toBe('partial')
+        ->and(array_column($line['components'], 'damaged_quantity', 'sku'))->toBe([$this->topS->sku => 0, $this->sock->sku => 3])
+        // 3 trong 6 món về kho.
+        ->and(app(ReturnStatistics::class)->byOrders([$order->id])[$order->id]['lines'][0])->toMatchArray(['restocked' => true, 'restocked_bp' => 5_000]);
+});
+
+it('báo hỏng hết mọi món của set thì ghi là hư hỏng, không nhập kho', function () {
+    $order = ($this->place)([[$this->setS, 1]], 400_000);
+    ($this->move)(Shipment::query()->where('order_id', $order->id)->sole(), ShipmentStatus::PickedUp, ShipmentStatus::Delivered);
+    $this->post('/admin/returns/returns', ['order_id' => $order->id, 'lines' => [$order->lines()->sole()->id => 1], 'reason_code' => 'wrong_size'])->assertSessionHasNoErrors();
+    $return = ReturnRequest::query()->sole();
+    $line = $return->lines()->sole();
+    $this->post("/admin/returns/returns/{$return->id}/transition", ['to' => 'approved', 'lock_version' => $return->lock_version]);
+    $this->post("/admin/returns/returns/{$return->id}/receive", ['conditions' => [$line->id => 'partial'], 'damaged' => [$line->id => [$this->topS->id => 1, $this->sock->id => 2]]])->assertSessionHasNoErrors();
+
+    expect($line->fresh())->condition->toBe('damaged')->restock_location_id->toBeNull()->restocked_bp->toBe(0)
+        ->and(($this->levels)())->toMatchArray([$this->topS->id => [4, 0], $this->sock->id => [8, 0]]);
+});
 
 it('đổi cỡ cả set: đơn thay thế 0đ giữ đúng món của cỡ mới và tạo được vận đơn', function () {
     $order = ($this->place)([[$this->setS, 1]], 400_000);

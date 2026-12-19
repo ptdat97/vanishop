@@ -79,7 +79,6 @@ final class ReservationService implements InventoryReservation
             $this->hold($key, $reserve, $expiresAt, idempotent: false,
                 extraPairs: $releaseRows->map(fn (StockReservation $row): array => [(int) $row->location_id, (int) $row->variant_id])->values()->all(),
                 beforeAllocate: fn () => $this->releaseQuantities($key, $release, $reason));
-            event(new AvailabilityChanged($releaseRows->map(fn (StockReservation $row): int => (int) $row->variant_id)->unique()->values()->all()));
         }, attempts: 3);
     }
 
@@ -354,6 +353,7 @@ final class ReservationService implements InventoryReservation
                     $remaining -= $count;
                 }
             }
+            event(new AvailabilityChanged($rows->pluck('variant_id')->map(fn (mixed $id): int => (int) $id)->unique()->values()->all()));
         });
     }
 

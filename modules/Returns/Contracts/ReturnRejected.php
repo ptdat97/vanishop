@@ -65,6 +65,14 @@ final class ReturnRejected extends BusinessRuleViolation
     }
 
     /**
+     * Số món hỏng của set không khớp các món trong dòng trả (ADR-059).
+     */
+    public static function damagedItemsInvalid(int $returnLineId): self
+    {
+        return new self('return.damaged_items_invalid', 422, __('returns::messages.damaged_items_invalid'), ['return_line_id' => $returnLineId]);
+    }
+
+    /**
      * @param  'lines'|'variant'  $reason
      */
     public static function exchangeInvalid(string $reason): self

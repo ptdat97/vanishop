@@ -182,6 +182,19 @@ it('phát AvailabilityChanged sau commit transaction', function () {
     Event::assertDispatched(AvailabilityChanged::class, fn (mixed $event) => $event->variantIds === [$this->s->id]);
 });
 
+it('nhả một phần hàng giữ cũng phát AvailabilityChanged; không có gì để nhả thì không phát (L119)', function () {
+    I::stock($this->hn, $this->s->id, 5);
+    $this->reservations->reserve(($this->request)('order:1', [[$this->s->id, 3]]));
+    Event::fake([AvailabilityChanged::class]);
+
+    $this->reservations->releaseQuantities('order:1', [new ReservationLine($this->s->id, 1)], 'line_cancelled');
+    Event::assertDispatchedTimes(AvailabilityChanged::class, 1);
+    Event::assertDispatched(AvailabilityChanged::class, fn (mixed $event) => $event->variantIds === [$this->s->id]);
+
+    $this->reservations->releaseQuantities('order:khac', [new ReservationLine($this->s->id, 1)], 'line_cancelled');
+    Event::assertDispatchedTimes(AvailabilityChanged::class, 1);
+});
+
 it('phạm vi chỉ đọc: mỗi SKU tra tồn một lần; ngoài phạm vi luôn đọc mới', function () {
     I::stock($this->hn, $this->s->id, 5);
     I::stock($this->hn, $this->m->id, 3);

@@ -36,7 +36,7 @@ use Modules\Shared\Support\StoreLocale;
  * mẫu để nhập lại. Nhập: xem trước (chưa ghi gì, file giữ 30 phút theo token) → áp dụng; ô trống = giữ nguyên. Sản phẩm mới
  * là bản nháp nếu không ghi trạng thái. Thương hiệu, giá trị tuỳ chọn chưa có thì tạo; danh mục, loại tuỳ chọn phải có sẵn.
  * Cột theo SKU của module/plugin khác (giá niêm yết, giá gạch, giá vốn…) lấy từ `VariantFieldProvider` — mỗi trường một cột,
- * chỉ khi người dùng có quyền sửa trường đó. Mọi ghi đi qua ProductService/ProductOptions (audit, event, hook như form).
+ * chỉ khi người dùng có quyền sửa trường đó. Món của set (ADR-059) ghi sau cùng, khi mọi SKU trong file đã có ({@see ProductFileSets}). Mọi ghi đi qua ProductService/ProductOptions (audit, event, hook như form).
  */
 final class ProductFile
 {
@@ -73,9 +73,18 @@ final class ProductFile
         'sku' => ['SKU', ['sku', 'ma sku']],
         'barcode' => ['Barcode', ['barcode', 'ma vach']],
         'weight' => ['Khối lượng (g)', ['khoi luong (g)', 'khoi luong', 'weight', 'weight (g)']], // i18n-ignore: tiêu đề cột file (định dạng file)
+        'set' => ['Món trong set (SKU x số lượng, cách nhau bằng |)', ['mon trong set (sku x so luong, cach nhau bang |)', 'mon trong set', 'set items']], // i18n-ignore: tiêu đề cột file (định dạng file)
+        'set_discount' => ['Giảm giá set (%)', ['giam gia set (%)', 'giam gia set', 'set discount (%)', 'set discount']], // i18n-ignore: tiêu đề cột file (định dạng file)
     ];
 
-    /** @var array{products?: array<string, Product>, sku_owners?: array<string, int>, barcodes?: array<string, list<int>>, lookups?: array<string, mixed>} */
+    /** Tra SKU món của set khi lập kế hoạch: có trong DB hoặc trong file · chưa kiểm (lô chạy nền, món có thể ở lô khác) · chỉ trong DB. */
+    private const string SETS_IN_FILE = 'file';
+
+    private const string SETS_LATER = 'later';
+
+    private const string SETS_IN_DATABASE = 'database';
+
+    /** @var array{products?: array<string, Product>, sku_owners?: array<string, int>, barcodes?: array<string, list<int>>, set_items?: array<string, array{id: int, product_id: int}>, field_values?: array<int, array<string, array<string, scalar|null>>>, lookups?: array<string, mixed>} */
     private array $memo = [];
 
     public function __construct(
@@ -86,6 +95,7 @@ final class ProductFile
         private readonly Extensions $extensions,
         private readonly AuditLogger $audit,
         private readonly ProductListingProjector $listing,
+        private readonly ProductFileSets $sets,
     ) {}
 
     /**
@@ -106,7 +116,9 @@ final class ProductFile
             ->chunk(200, function (Collection $products) use (&$rows, $fields, $statusLabels): void {
                 $types = OptionType::query()->with('translations')->get()->keyBy('id');
                 // Cột của module/plugin: một lần cho cả lô (không N+1 theo sản phẩm).
-                $values = $this->fieldValues($fields, 0, $products->flatMap(fn (Product $product) => $product->variants->pluck('id'))->map(fn (mixed $id): int => (int) $id)->all());
+                $variantIds = $products->flatMap(fn (Product $product) => $product->variants->pluck('id'))->map(fn (mixed $id): int => (int) $id)->all();
+                $values = $this->fieldValues($fields, 0, $variantIds);
+                $sets = $this->sets->export($variantIds);
                 foreach ($products as $product) {
                     /** @var Product $product */
                     $variants = $product->variants->sortBy(fn (Variant $variant): string => VariantOptions::sortKey($variant))->values();
@@ -123,7 +135,7 @@ final class ProductFile
                             $options[] = $value?->label();
                         }
                         $extra = array_map(fn (array $field): mixed => $variant === null ? null : ($values[$variant->id][$field['provider']][$field['field']->key] ?? null), $fields);
-                        $rows[] = [...$base, ...$options, $variant?->sku, $variant?->barcode, $variant?->weight_gram, ...$extra];
+                        $rows[] = [...$base, ...$options, $variant?->sku, $variant?->barcode, $variant?->weight_gram, ...($sets[$variant->id ?? 0] ?? [null, null]), ...$extra];
                     }
                 }
             });
@@ -181,21 +193,32 @@ final class ProductFile
         $valid = count(array_filter($plans, fn (array $plan): bool => $plan['errors'] === []));
         if ($valid <= self::SYNC_PRODUCTS) {
             $result = $this->applyPlans($plans);
+            $result['errors'] = [...$result['errors'], ...$this->applySets($this->setRows($rows, $plans))];
             $this->audit->record('catalog.products.imported', 'product_file', null, ['file' => $file, 'created' => $result['created'], 'updated' => $result['updated'], 'errors' => count($result['errors'])]);
 
             return $result;
         }
 
         // Lô = các dòng của CHUNK_PRODUCTS sản phẩm liền nhau (giữ dòng tiêu đề); mỗi lô lập lại kế hoạch khi chạy.
+        // Sản phẩm sai ô set: chỉ kiểm được khi nhìn cả file, nên loại khỏi các lô và báo lỗi ngay.
+        $setErrors = array_column(array_filter($plans, fn (array $plan): bool => $plan['set_errors'] !== []), null, 'code');
         $byCode = [];
         foreach (array_slice($rows, 1) as $row) {
-            $byCode[$this->rowCode($rows[0], $row)][] = $row;
+            $code = $this->rowCode($rows[0], $row);
+            if (! isset($setErrors[$code])) {
+                $byCode[$code][] = $row;
+            }
         }
         $jobs = [];
         foreach (array_chunk($byCode, self::CHUNK_PRODUCTS, true) as $chunk) {
             $jobs[] = new ApplyProductImportChunkJob([$rows[0], ...array_merge(...array_values($chunk))], app(CurrentContext::class)->scope());
         }
+        $setRows = $this->setRows($rows, $plans);
+        if ($setRows !== []) {
+            $jobs[] = new ApplyProductImportSetsJob($setRows, app(CurrentContext::class)->scope());
+        }
         $runId = BulkRun::dispatch(__('catalog::messages.import_run_label', ['file' => $file, 'products' => $valid]), $jobs);
+        BulkRun::record($runId, [], array_values(array_map(fn (array $plan): string => "{$plan['code']}: ".implode(' ', $plan['errors']), $setErrors)));
         $this->audit->record('catalog.products.imported', 'product_file', null, ['file' => $file, 'queued' => $runId, 'products' => $valid]);
 
         return ['queued' => $runId, 'products' => $valid];
@@ -209,7 +232,52 @@ final class ProductFile
      */
     public function applyRows(array $rows): array
     {
-        return $this->applyPlans($this->plan($rows));
+        return $this->applyPlans($this->plan($rows, self::SETS_LATER));
+    }
+
+    /**
+     * Ghi món của các set sau khi mọi sản phẩm trong file đã ghi: đọc lại file trên dữ liệu hiện tại để có id SKU.
+     *
+     * @param  list<list<string>>  $rows  dòng tiêu đề + các dòng có ô của set ({@see self::setRows()})
+     * @return list<string> lỗi theo sản phẩm
+     */
+    public function applySets(array $rows): array
+    {
+        $errors = [];
+        foreach ($rows === [] ? [] : $this->plan($rows, self::SETS_IN_DATABASE) as $plan) {
+            if ($plan['errors'] !== $plan['set_errors']) {
+                continue; // sản phẩm không ghi được: lỗi đã báo ở bước trước
+            }
+            $cells = array_column(array_filter($plan['variants'], fn (array $variant): bool => $variant['variant_id'] !== null && $variant['set'] !== null), 'set', 'variant_id');
+            $error = $plan['set_errors'] !== [] ? implode(' ', $plan['set_errors'])
+                : ($cells === [] ? null : $this->sets->apply((int) $plan['product_id'], $cells, $plan['set_items']));
+            if ($error !== null) {
+                $errors[] = "{$plan['code']}: {$error}";
+            }
+        }
+
+        return $errors;
+    }
+
+    /**
+     * Dòng có ô của set, thuộc sản phẩm ghi được — kèm dòng tiêu đề; không có dòng nào → [].
+     *
+     * @param  list<list<string>>  $rows
+     * @param  list<array<string, mixed>>  $plans
+     * @return list<list<string>>
+     */
+    private function setRows(array $rows, array $plans): array
+    {
+        $lines = [];
+        foreach ($plans as $plan) {
+            foreach ($plan['errors'] === [] ? $plan['variants'] : [] as $variant) {
+                if ($variant['set'] !== null) {
+                    $lines[] = $rows[$variant['line'] - 1];
+                }
+            }
+        }
+
+        return $lines === [] ? [] : [$rows[0], ...$lines];
     }
 
     /**
@@ -238,9 +306,10 @@ final class ProductFile
 
     /**
      * @param  list<list<string>>  $rows
+     * @param  self::SETS_*  $sets
      * @return list<array<string, mixed>>
      */
-    private function plan(array $rows): array
+    private function plan(array $rows, string $sets = self::SETS_IN_FILE): array
     {
         $header = array_map(fn (string $cell): string => trim(Str::lower(Str::ascii($cell))), $rows[0] ?? []);
         $columns = [];
@@ -258,7 +327,7 @@ final class ProductFile
             }
         }
         if (! isset($columns['code'])) {
-            return [['code' => '—', 'lines' => [1], 'action' => 'error', 'name' => null, 'new_skus' => 0, 'updated_skus' => 0, 'notes' => [], 'errors' => [__('catalog::messages.import_header')]]];
+            return [['code' => '—', 'lines' => [1], 'action' => 'error', 'name' => null, 'new_skus' => 0, 'updated_skus' => 0, 'notes' => [], 'variants' => [], 'set_items' => [], 'set_errors' => [], 'errors' => [__('catalog::messages.import_header')]]];
         }
 
         $groups = [];
@@ -275,11 +344,16 @@ final class ProductFile
         // Nạp sẵn và lập kế hoạch theo nhóm 1.000 sản phẩm: bộ nhớ không tăng theo cỡ file (file 50.000 dòng).
         $this->memo = ['lookups' => []];
         $skusInFile = [];
+        $fileSkus = match ($sets) {
+            self::SETS_LATER => null,
+            self::SETS_IN_DATABASE => [],
+            default => ! isset($columns['set'], $columns['sku']) ? [] : array_fill_keys(array_map(fn (array $row): string => Str::upper(trim((string) ($row[$columns['sku']] ?? ''))), array_slice($rows, 1)), true),
+        };
         $plans = [];
         foreach (array_chunk($groups, 1000, true) as $chunk) {
-            $this->preload(array_map('strval', array_keys($chunk)), array_merge(...array_map(fn (array $group): array => array_column($group['rows'], 'cell'), array_values($chunk))));
+            $this->preload(array_map('strval', array_keys($chunk)), array_merge(...array_map(fn (array $group): array => array_column($group['rows'], 'cell'), array_values($chunk))), $fields);
             foreach ($chunk as $group) {
-                $plans[] = $this->planProduct($group, $skusInFile);
+                $plans[] = $this->planProduct($group, $skusInFile, $fileSkus);
             }
         }
         $this->memo['products'] = [];
@@ -290,13 +364,14 @@ final class ProductFile
     /**
      * @param  array{code: string, rows: list<array{line: int, cell: Closure(string): string, fields: list<array<string, mixed>>}>}  $group
      * @param  array<string, string>  $skusInFile  SKU => mã sản phẩm (phát hiện SKU trùng giữa các sản phẩm trong file)
+     * @param  array<string, true>|null  $fileSkus  SKU có trong file, dùng được làm món của set; null = chưa kiểm món có tồn tại không
      * @return array<string, mixed>
      */
-    private function planProduct(array $group, array &$skusInFile): array
+    private function planProduct(array $group, array &$skusInFile, ?array $fileSkus): array
     {
         $code = $group['code'];
         $first = $group['rows'][0]['cell'];
-        $errors = $notes = [];
+        $errors = $notes = $setErrors = [];
         $product = $this->memo['products'][$code] ?? null;
         $plan = [
             'code' => $code, 'lines' => array_column($group['rows'], 'line'), 'action' => $product === null ? 'create' : 'update', 'product_id' => $product?->id,
@@ -349,6 +424,7 @@ final class ProductFile
 
         $existingByKey = $product?->variants->keyBy('option_key') ?? collect();
         $existingBySku = $product?->variants->keyBy('sku') ?? collect();
+        $groupSkus = array_filter(array_map(fn (array $row): string => Str::upper($row['cell']('sku')), $group['rows']));
         foreach ($group['rows'] as $row) {
             $cell = $row['cell'];
             $line = $row['line'];
@@ -403,14 +479,38 @@ final class ProductFile
 
                     continue;
                 }
-                $fieldValues[$field['provider']][$field['field']->key] = $value;
+                // Không đổi so với đang có thì bỏ qua: file xuất rồi nhập lại không sửa giá tự tính của set khi giá món vừa đổi.
+                $current = $existing === null ? null : $this->memo['field_values'][$existing->id][$field['provider']][$field['field']->key] ?? null;
+                if ($current === null || (string) $current !== (string) $value) {
+                    $fieldValues[$field['provider']][$field['field']->key] = $value;
+                }
             }
 
-            $plan['variants'][] = ['line' => $line, 'values' => $values, 'variant_id' => $existing?->id, 'sku' => $sku, 'barcode' => $cell('barcode'), 'weight' => $weight, 'fields' => $fieldValues];
+            $set = $this->sets->read($line, $cell('set'), $cell('set_discount'), $setErrors);
+            foreach (array_keys($set['components'] ?? []) as $itemSku) {
+                $item = $this->memo['set_items'][$itemSku] ?? null;
+                if (($product !== null && $item !== null && $item['product_id'] === $product->id) || in_array((string) $itemSku, $groupSkus, true)) {
+                    $setErrors[] = __('catalog::messages.import_line', ['line' => $line, 'message' => __('catalog::messages.set_component_same_product', ['sku' => $itemSku])]);
+                } elseif ($item === null && $fileSkus !== null && ! isset($fileSkus[$itemSku])) {
+                    $setErrors[] = __('catalog::messages.import_set_item_missing', ['line' => $line, 'sku' => $itemSku]);
+                }
+            }
+
+            $plan['variants'][] = ['set' => $set, 'line' => $line, 'values' => $values, 'variant_id' => $existing?->id, 'sku' => $sku, 'barcode' => $cell('barcode'), 'weight' => $weight, 'fields' => $fieldValues];
             $existing === null ? $plan['new_skus']++ : $plan['updated_skus']++;
         }
 
-        return [...$plan, 'errors' => array_values(array_unique($errors)), 'notes' => array_values(array_unique($notes))];
+        $setErrors = array_values(array_unique($setErrors));
+
+        $itemIds = [];
+        foreach ($plan['variants'] as $variant) {
+            foreach (array_keys($variant['set']['components'] ?? []) as $itemSku) {
+                $itemIds[$itemSku] = $this->memo['set_items'][$itemSku]['id'] ?? 0;
+            }
+        }
+
+        return [...$plan, 'set_errors' => $setErrors, 'set_items' => $itemIds,
+            'errors' => array_values(array_unique([...$errors, ...$setErrors])), 'notes' => array_values(array_unique($notes))];
     }
 
     /**
@@ -613,10 +713,11 @@ final class ProductFile
      *
      * @param  list<string>  $codes
      * @param  list<Closure(string): string>  $cells
+     * @param  list<array{provider: string, field: FieldDefinition, header: string}>  $fields
      */
-    private function preload(array $codes, array $cells): void
+    private function preload(array $codes, array $cells, array $fields): void
     {
-        $this->memo = ['products' => [], 'sku_owners' => [], 'barcodes' => [], 'lookups' => $this->memo['lookups'] ?? []];
+        $this->memo = ['products' => [], 'sku_owners' => [], 'barcodes' => [], 'set_items' => [], 'field_values' => [], 'lookups' => $this->memo['lookups'] ?? []];
         foreach (array_chunk($codes, 1000) as $chunk) {
             foreach (Product::query()->withoutGlobalScopes()->with(['options', 'variants.optionValues'])->whereIn('product_code', $chunk)->get() as $product) {
                 $this->memo['products'][$product->product_code] = $product;
@@ -631,6 +732,16 @@ final class ProductFile
             foreach (Variant::query()->whereIn('barcode', $chunk)->get(['id', 'barcode']) as $variant) {
                 $this->memo['barcodes'][(string) $variant->barcode][] = (int) $variant->id;
             }
+        }
+        $items = array_values(array_unique(array_merge([], ...array_map(fn (Closure $cell): array => ProductFileSets::skus($cell('set')), $cells))));
+        foreach (array_chunk($items, 1000) as $chunk) {
+            foreach (Variant::query()->whereIn('sku', $chunk)->get(['id', 'sku', 'product_id']) as $variant) {
+                $this->memo['set_items'][Str::upper($variant->sku)] = ['id' => (int) $variant->id, 'product_id' => (int) $variant->product_id];
+            }
+        }
+        $variantIds = $fields === [] ? [] : array_merge([], ...array_map(fn (Product $product): array => $product->variants->modelKeys(), array_values($this->memo['products'])));
+        foreach (array_chunk($variantIds, 1000) as $chunk) {
+            $this->memo['field_values'] += $this->fieldValues($fields, 0, $chunk);
         }
     }
 

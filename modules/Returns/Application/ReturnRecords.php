@@ -16,6 +16,7 @@ use Modules\Ordering\Contracts\OrderTransitions;
 use Modules\Returns\Contracts\Data\ReturnView;
 use Modules\Returns\Contracts\ReturnRejected;
 use Modules\Returns\Contracts\Returns;
+use Modules\Returns\Domain\ReturnCondition;
 use Modules\Returns\Domain\ReturnProgress;
 use Modules\Returns\Domain\ReturnStatus;
 use Modules\Returns\Persistence\Models\ReturnAttachment;
@@ -62,7 +63,9 @@ final class ReturnRecords
                 'name' => $orderLines[$line->order_line_id]->productName ?? '', 'quantity' => $line->quantity,
                 'refund_amount' => $line->refund_amount, 'condition' => $line->condition,
                 'exchange_variant_id' => $line->exchange_variant_id, 'exchange_sku' => $exchangeVariants[$line->exchange_variant_id ?? 0]->sku ?? null,
-                'components' => OrderLineComponent::items($orderLines[$line->order_line_id]->components ?? [], $line->quantity),
+                'components' => array_map(fn (array $item): array => [...$item, 'damaged_quantity' => match ($line->condition) {
+                    ReturnCondition::Damaged->value => $item['quantity'], ReturnCondition::Partial->value => $line->damaged_components[$item['variant_id']] ?? 0, default => 0,
+                }], OrderLineComponent::items($orderLines[$line->order_line_id]->components ?? [], $line->quantity)),
             ])->all(),
             events: DB::table('return_events')->where('return_request_id', $return->id)->orderBy('id')->get()->map(fn (object $event): array => [
                 'from' => $event->from_status, 'to' => $event->to_status, 'note' => $event->note, 'source' => $event->source,

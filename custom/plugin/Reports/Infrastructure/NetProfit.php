@@ -13,7 +13,7 @@ use Modules\Returns\Contracts\ReturnStatistics;
  * Lợi nhuận sau trả hàng và phí giao theo kỳ bán của đơn gốc (reference-parity L43): đơn đặt trong kỳ — hàng trả, tiền hoàn,
  * phí hãng của các đơn đó tính về ngày đặt, bất kể xảy ra lúc nào. Chỉ dòng có giá vốn lúc bán vào lợi nhuận (như lợi nhuận
  * gộp); tiền hoàn của dòng thiếu giá vốn báo riêng. Hàng trả đã nhập lại kho trả lại giá vốn; hàng trả không nhập kho mất giá
- * vốn.
+ * vốn; set hỏng một phần trả lại phần của các món đã nhập kho.
  */
 final class NetProfit
 {
@@ -62,7 +62,7 @@ final class NetProfit
                         continue;
                     }
                     $days[$day]['refunds'] += $line['refund_amount'];
-                    $days[$day]['returned_cost'] += $line['restocked'] ? $unitCost * $line['quantity'] : 0;
+                    $days[$day]['returned_cost'] += intdiv($unitCost * $line['quantity'] * $line['restocked_bp'], 10_000);
                 }
             }
             foreach ($this->deliveries->carrierFees(array_keys($batch)) as $orderId => $fee) {

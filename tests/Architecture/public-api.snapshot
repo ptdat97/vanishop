@@ -1211,6 +1211,7 @@ class Modules\Ordering\Contracts\Data\OrderLineComponent
   __construct(int $variantId, int $productId, string $sku, string $productName, int $quantity, array $variantOptions = array (
 ), ?int $listAmount = NULL)
   static quantities(array $components): array
+  static unitWeights(array $components): array
   static items(array $components, int $sets): array
 class Modules\Ordering\Contracts\Data\OrderLineData
   __construct(int $id, int $variantId, string $sku, string $productName, int $quantity, int $totalAmount = 0, array $variantOptions = array (
@@ -1822,6 +1823,7 @@ class Modules\Returns\Contracts\ReturnRejected extends Modules\Shared\Domain\Bus
   static invalidTransition(string $from, string $to): self
   static refundExceeds(int $max): self
   static unknownLines(array $lineIds): self
+  static damagedItemsInvalid(int $returnLineId): self
   static exchangeInvalid(string $reason): self
   static exchangeUnavailable(string $reason): self
   static stale(): self

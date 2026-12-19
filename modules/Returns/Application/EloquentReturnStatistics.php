@@ -60,12 +60,13 @@ final class EloquentReturnStatistics implements ReturnStatistics
                 ->whereNotIn('return_requests.status', [ReturnStatus::Rejected->value, ReturnStatus::Cancelled->value])
                 ->whereIn('return_requests.order_id', $chunk)
                 ->orderBy('return_lines.id')
-                ->get(['return_requests.order_id', 'return_lines.order_line_id', 'return_lines.quantity', 'return_lines.refund_amount', 'return_lines.restock_location_id']);
+                ->get(['return_requests.order_id', 'return_lines.order_line_id', 'return_lines.quantity', 'return_lines.refund_amount', 'return_lines.restock_location_id', 'return_lines.restocked_bp']);
             foreach ($lines as $line) {
                 $result[(int) $line->order_id] ??= ['store_shipping_fee' => 0, 'lines' => []];
                 $result[(int) $line->order_id]['lines'][] = [
                     'order_line_id' => (int) $line->order_line_id, 'quantity' => (int) $line->quantity,
                     'refund_amount' => (int) $line->refund_amount, 'restocked' => $line->restock_location_id !== null,
+                    'restocked_bp' => $line->restock_location_id === null ? 0 : (int) ($line->restocked_bp ?? 10_000),
                 ];
             }
             $fees = DB::table('return_requests')->whereIn('order_id', $chunk)

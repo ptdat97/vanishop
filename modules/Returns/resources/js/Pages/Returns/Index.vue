@@ -146,7 +146,7 @@ function changePageSize(perPage: number): void {
                             <span v-if="line.name" class="block font-medium">{{ line.name }}</span>
                             {{ line.sku ?? t('returns::admin.bulk_receive.line', { id: line.id }) }} × {{ line.quantity }}
                         </label>
-                        <Select :id="`return-condition-${line.id}`" v-model="receiveForm.conditions[line.id]" :options="labelOptions(labels.condition)" :placeholder="t('returns::admin.bulk_receive.choose_condition')" :disabled="receiveForm.processing" />
+                        <Select :id="`return-condition-${line.id}`" v-model="receiveForm.conditions[line.id]" :options="labelOptions(labels.condition).filter((option) => option.value !== 'partial')" :placeholder="t('returns::admin.bulk_receive.choose_condition')" :disabled="receiveForm.processing" />
                     </div>
                 </fieldset>
                 <p v-for="(error, field) in receiveForm.errors" :key="field" role="alert" class="text-sm text-red-600">{{ error }}</p>

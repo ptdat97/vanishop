@@ -11,6 +11,7 @@ use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Inventory\Contracts\InventoryReturns;
+use Modules\Ordering\Contracts\Data\OrderLineComponent;
 use Modules\Ordering\Contracts\Data\OrderLineData;
 use Modules\Ordering\Contracts\Data\OrderSettings;
 use Modules\Ordering\Contracts\OrderReader;
@@ -272,20 +273,22 @@ final class ReturnService implements Returns
     }
 
     /**
-     * Nhận hàng trả: ghi tình trạng từng dòng; dòng bán được thì nhập lại kho (location của vận đơn đã giao).
+     * Nhận hàng trả: ghi tình trạng từng dòng; dòng bán được thì nhập lại kho (location của vận đơn đã giao). Set hỏng một
+     * phần (`partial`, ADR-059): món hỏng ghi ở `$damaged`, phần còn lại nhập kho.
      *
-     * @param  array<int, string>  $conditions  return_line_id => sellable|damaged
+     * @param  array<int, string>  $conditions  return_line_id => sellable|damaged|partial
+     * @param  array<int, array<int, int>>  $damaged  return_line_id => (SKU món => số lượng hỏng), chỉ cho dòng `partial`
      */
-    public function receive(int $returnId, array $conditions, ?string $note, bool $requireAllConditions = false): void
+    public function receive(int $returnId, array $conditions, ?string $note, bool $requireAllConditions = false, array $damaged = []): void
     {
-        DB::transaction(function () use ($returnId, $conditions, $note, $requireAllConditions): void {
+        DB::transaction(function () use ($returnId, $conditions, $note, $requireAllConditions, $damaged): void {
             $return = ReturnRequest::query()->with('lines')->whereKey($returnId)->lockForUpdate()->firstOrFail();
             if (! $return->status->canMoveTo(ReturnStatus::Received)) {
                 throw ReturnRejected::invalidTransition($return->status->value, ReturnStatus::Received->value);
             }
 
             // Khoá tình trạng = id dòng trả hàng. Khoá lạ bị từ chối: không âm thầm coi là "bán được" và nhập kho hàng hỏng.
-            $unknown = array_diff(array_keys($conditions), $return->lines->pluck('id')->all());
+            $unknown = array_diff([...array_keys($conditions), ...array_keys($damaged)], $return->lines->pluck('id')->all());
             if ($unknown !== []) {
                 throw ReturnRejected::unknownLines(array_values($unknown));
             }
@@ -296,22 +299,69 @@ final class ReturnService implements Returns
             $locations = $this->records->shipmentLocations($return->order_id);
             $orderLines = collect($this->orders->lines($return->order_id))->keyBy('id');
             foreach ($return->lines as $line) {
-                $condition = ReturnCondition::fromInput($conditions[$line->id] ?? null);
-                $location = $locations[$line->order_line_id] ?? null;
-                $line->update(['condition' => $condition->value, 'restock_location_id' => $condition->restocks() ? $location : null]);
+                $orderLine = $orderLines->get($line->order_line_id);
+                // Set trả nguyên bộ (ADR-059): nhận từng món theo bản chụp của dòng đơn.
+                $received = $orderLine?->stockQuantities($line->quantity) ?? [$line->variant_id => $line->quantity];
+                [$condition, $broken] = $this->inspect($line, ReturnCondition::fromInput($conditions[$line->id] ?? null), ($orderLine->components ?? []) === [] ? [] : $received, $damaged[$line->id] ?? []);
+                $restock = [];
+                foreach ($condition->restocks() ? $received : [] as $variantId => $quantity) {
+                    $restock[$variantId] = $quantity - ($broken[$variantId] ?? 0);
+                }
+                $restock = array_filter($restock);
+                $location = $restock === [] ? null : $locations[$line->order_line_id] ?? null;
+                $line->update([
+                    'condition' => $condition->value, 'damaged_components' => $broken === [] ? null : $broken, 'restock_location_id' => $location,
+                    'restocked_bp' => $location === null ? 0 : $this->restockedShare($orderLine->components ?? [], $received, $restock),
+                ]);
 
-                if ($condition->restocks() && $location !== null) {
-                    // Set trả nguyên bộ (ADR-059): nhập lại từng món theo bản chụp của dòng đơn.
-                    foreach ($orderLines->get($line->order_line_id)?->stockQuantities($line->quantity) ?? [$line->variant_id => $line->quantity] as $variantId => $quantity) {
-                        $this->inventory->restock($location, $variantId, $quantity, 'customer_return', "return:{$return->public_id}:{$line->id}");
-                    }
+                foreach ($location === null ? [] : $restock as $variantId => $quantity) {
+                    $this->inventory->restock($location, $variantId, $quantity, 'customer_return', "return:{$return->public_id}:{$line->id}");
                 }
             }
 
             $this->records->move($return, ReturnStatus::Received, $note, 'staff');
             $this->records->syncOrder($return->order_id);
-            $this->audit->record('return.received', 'return_request', $return->id, ['conditions' => $conditions]);
+            $this->audit->record('return.received', 'return_request', $return->id, ['conditions' => $conditions] + ($damaged === [] ? [] : ['damaged' => $damaged]));
         });
+    }
+
+    /**
+     * @param  array<int, int>  $items  món của set => số lượng nhận lại; rỗng với dòng thường
+     * @param  array<int, int>  $damaged  món => số lượng hỏng
+     * @return array{0: ReturnCondition, 1: array<int, int>} tình trạng sau khi kiểm (hỏng hết mọi món → damaged), món hỏng của dòng `partial`
+     */
+    private function inspect(ReturnLine $line, ReturnCondition $condition, array $items, array $damaged): array
+    {
+        $damaged = array_filter($damaged);
+        if ($condition !== ReturnCondition::Partial && $damaged === []) {
+            return [$condition, []];
+        }
+        // Món lạ, vượt số nhận, quên nhập số hỏng: báo lại thay vì âm thầm nhập kho hàng hỏng.
+        if ($condition !== ReturnCondition::Partial || $damaged === [] || array_any($damaged, fn (int $quantity, int $variantId): bool => $quantity < 0 || $quantity > ($items[$variantId] ?? 0))) {
+            throw ReturnRejected::damagedItemsInvalid($line->id);
+        }
+        ksort($damaged);
+        ksort($items);
+
+        return $damaged === $items ? [ReturnCondition::Damaged, []] : [ReturnCondition::Partial, $damaged];
+    }
+
+    /**
+     * Phần giá trị của dòng đã về kho, theo giá niêm yết các món lúc đặt — báo cáo lợi nhuận hoàn lại đúng phần giá vốn đó.
+     *
+     * @param  list<OrderLineComponent>  $components
+     * @param  array<int, int>  $received
+     * @param  array<int, int>  $restocked
+     */
+    private function restockedShare(array $components, array $received, array $restocked): int
+    {
+        if ($received === $restocked) {
+            return 10_000;
+        }
+        $weights = OrderLineComponent::unitWeights($components);
+        $value = fn (array $quantities): int => array_sum(array_map(fn (int $variantId, int $quantity): int => $weights[$variantId] * $quantity, array_keys($quantities), $quantities));
+
+        return intdiv($value($restocked) * 10_000, $value($received));
     }
 
     /**

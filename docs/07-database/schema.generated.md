@@ -113,7 +113,7 @@
 | [`refunds`](#refunds) | 12 |
 | [`return_attachments`](#return_attachments) | 8 |
 | [`return_events`](#return_events) | 9 |
-| [`return_lines`](#return_lines) | 11 |
+| [`return_lines`](#return_lines) | 13 |
 | [`return_reasons`](#return_reasons) | 8 |
 | [`return_requests`](#return_requests) | 20 |
 | [`role_permissions`](#role_permissions) | 2 |
@@ -2018,7 +2018,9 @@ Khoá ngoại: return_request_id → return_requests(id) on delete cascade
 | `quantity` | int unsigned |  |  |
 | `refund_amount` | bigint |  |  |
 | `condition` | varchar(16) | có |  |
+| `damaged_components` | json | có |  |
 | `restock_location_id` | bigint unsigned | có |  |
+| `restocked_bp` | smallint unsigned | có |  |
 | `created_at` | timestamp | có |  |
 | `updated_at` | timestamp | có |  |
 

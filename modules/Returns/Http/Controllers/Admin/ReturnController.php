@@ -243,7 +243,8 @@ final class ReturnController
         $data = $request->validate([
             'condition' => ['nullable', Rule::in(['sellable', 'damaged', 'mixed'])],
             'conditions' => ['exclude_unless:condition,mixed', 'required', 'array'],
-            'conditions.*' => ['required', Rule::enum(ReturnCondition::class)],
+            // Set hỏng một phần cần số hỏng từng món: nhận ở trang chi tiết.
+            'conditions.*' => ['required', Rule::enum(ReturnCondition::class)->except(ReturnCondition::Partial)],
         ]);
         $mode = $data['condition'] ?? 'sellable';
         $conditions = $data['conditions'] ?? [];
@@ -310,10 +311,14 @@ final class ReturnController
         Gate::authorize('returns.manage');
         $data = $request->validate([
             'conditions' => ['array'],
-            'conditions.*' => [Rule::in(['sellable', 'damaged'])],
+            'conditions.*' => [Rule::enum(ReturnCondition::class)],
+            'damaged' => ['array'],
+            'damaged.*' => ['array'],
+            'damaged.*.*' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'note' => ['nullable', 'string', 'max:255'],
         ]);
-        $returns->receive($return->id, array_map('strval', $data['conditions'] ?? []), $data['note'] ?? null);
+        $returns->receive($return->id, array_map('strval', $data['conditions'] ?? []), $data['note'] ?? null,
+            damaged: array_map(fn (array $items): array => array_map('intval', $items), $data['damaged'] ?? []));
 
         return back()->with('success', __('returns::messages.received'));
     }

@@ -70,6 +70,11 @@ it('tính lợi nhuận ròng theo ngày đặt: hoàn tiền, giá vốn hàng 
     netProfitShipment($restocked, 25_000, $warehouse);
     netProfitShipment($damaged, null, $warehouse); // chưa khớp bảng kê
 
+    // Set hỏng một phần: chỉ phần đã về kho (40%) trả lại giá vốn 50k.
+    $partial = netProfitLine('2026-10-02 03:00:00', 1, 100_000, 50_000);
+    netProfitReturn($partial, 1, 100_000, $warehouse, '2026-10-05 03:00:00');
+    DB::table('return_lines')->where('order_line_id', $partial)->update(['restocked_bp' => 4_000]);
+
     $result = app(NetProfitDailyReport::class)->run(new ReportPeriod(new DateTimeImmutable('2026-10-01 00:00:00', new DateTimeZone('Asia/Ho_Chi_Minh')), new DateTimeImmutable('2026-10-02 00:00:00', new DateTimeZone('Asia/Ho_Chi_Minh')), 'Asia/Ho_Chi_Minh'));
     $row = $result->table->rows[0];
 
@@ -79,4 +84,7 @@ it('tính lợi nhuận ròng theo ngày đặt: hoàn tiền, giá vốn hàng 
         ->and($row['return_rate'])->toBe(75.0) // 3 trả / 4 bán
         ->and($result->summary[0]->hint)->toContain('1')
         ->and($result->summary[3]->value)->toBe(200_000);
+
+    $period = new ReportPeriod(new DateTimeImmutable('2026-10-02 00:00:00', new DateTimeZone('Asia/Ho_Chi_Minh')), new DateTimeImmutable('2026-10-03 00:00:00', new DateTimeZone('Asia/Ho_Chi_Minh')), 'Asia/Ho_Chi_Minh');
+    expect(app(NetProfitDailyReport::class)->run($period)->table->rows[0])->toMatchArray(['cost' => 50_000, 'restocked_cost' => 20_000]);
 });

@@ -16,6 +16,7 @@ return [
     'transition_invalid' => 'Không thể chuyển yêu cầu đổi/trả từ :from sang :to.',
     'refund_exceeds' => 'Số tiền hoàn vượt số tiền tính được cho yêu cầu này.',
     'unknown_lines' => 'Tình trạng hàng gửi kèm dòng không thuộc yêu cầu đổi/trả này.',
+    'damaged_items_invalid' => 'Số món hỏng chưa đúng: nhập ít nhất một món hỏng, không vượt số nhận lại.',
     'stale' => 'Yêu cầu đã được người khác cập nhật. Vui lòng tải lại trang.',
     'created' => 'Đã tạo yêu cầu đổi/trả.',
     'updated' => 'Đã cập nhật yêu cầu đổi/trả.',
