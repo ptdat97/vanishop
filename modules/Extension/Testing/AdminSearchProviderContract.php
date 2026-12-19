@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Extension\Testing;
 
 use Closure;
+use Illuminate\Support\Facades\DB;
 use Modules\Extension\Contracts\AdminSearchProvider;
 use Modules\Extension\Contracts\Data\SearchResult;
 
@@ -28,7 +29,6 @@ final class AdminSearchProviderContract
             });
 
             it('trả list SearchResult có tiêu đề + URL, không quá giới hạn; không khớp thì rỗng', function () use ($provider, $seed): void {
-                skipOnMysqlSearch();
                 $term = $seed();
                 $results = $provider()->search($term, 1);
                 expect($results)->toBeList()->toHaveCount(1)
@@ -37,7 +37,10 @@ final class AdminSearchProviderContract
                     ->and($results[0]->url)->not->toBe('');
 
                 expect($provider()->search('zzqx khong khop', 5))->toBe([]);
-            });
+            })->skip(
+                fn (): bool => DB::getDriverName() === 'mysql',
+                'Tìm FULLTEXT trên MySQL không thấy dữ liệu chưa commit — xem tests/Mysql.',
+            );
         });
     }
 }
