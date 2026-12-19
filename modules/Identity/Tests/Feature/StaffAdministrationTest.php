@@ -39,7 +39,7 @@ function makeOwner(array $attributes = []): StaffUser
 
 beforeEach(function () {
     Event::fake([MessageSending::class]);
-    $this->owner = makeOwner(['name' => 'Chủ shop']);
+    $this->owner = makeOwner(['name' => 'Chủ shop', 'email' => 'owner@example.com']);
     $this->clerk = Role::query()->create(['code' => 'ban_hang', 'name' => 'Bán hàng']);
     $this->clerk->syncPermissions(['admin.access', 'orders.view']);
 });
