@@ -114,6 +114,8 @@ return [
         'orders' => '{0} No orders yet|{1} :count order|[2,*] :count orders',
         'revenue' => 'Revenue, last :days days',
         'sold' => 'Units sold, last :days days',
+        'sold_in_sets' => 'Sold in sets, last :days days',
+        'sold_in_sets_hint' => 'Units sold as part of a set, not included in Units sold',
     ],
     'settings' => [
         'cancellation_reasons' => 'Additional cancellation reasons',

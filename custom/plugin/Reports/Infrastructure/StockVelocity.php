@@ -11,7 +11,7 @@ use Modules\Ordering\Contracts\OrderStatistics;
 
 /**
  * Tốc độ bán theo SKU trong kỳ báo cáo (reference-parity L41 — gợi ý nhập lại, hàng bán chậm): số lượng bán của đơn không
- * huỷ (sau huỷ một phần), chia đều cho số ngày của kỳ.
+ * huỷ (sau huỷ một phần), chia đều cho số ngày của kỳ. Hàng bán trong set tính cho từng món (ADR-059).
  */
 final class StockVelocity
 {
@@ -22,12 +22,7 @@ final class StockVelocity
      */
     public function sold(ReportPeriod $period): array
     {
-        $sold = [];
-        foreach ($this->orders->variantSales($period->from, $period->to, $period->timezone) as $line) {
-            $sold[$line['variant_id']] = ($sold[$line['variant_id']] ?? 0) + $line['quantity'];
-        }
-
-        return $sold;
+        return array_column($this->orders->stockUnitSales($period->from, $period->to), 'quantity', 'variant_id');
     }
 
     public static function days(ReportPeriod $period): int

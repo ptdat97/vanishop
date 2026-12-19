@@ -12,6 +12,7 @@ use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Plugin\Reports\Infrastructure\Reports\ReorderSuggestionsReport;
 use Plugin\Reports\Infrastructure\Reports\SlowMoversReport;
+use Plugin\Reports\Infrastructure\Reports\StockUnitSalesReport;
 use Plugin\Reports\ReportsServiceProvider;
 
 require_once __DIR__.'/../../../../../modules/Inventory/Tests/Feature/InventoryTestHelpers.php';
@@ -61,4 +62,19 @@ it('hàng bán chậm: không bán được xếp đầu, rồi số ngày đủ
     expect(array_column($rows, 'sku'))->toBe([$this->c->sku, $this->b->sku])
         ->and($rows[0]['cover'])->toBe('Không bán được')
         ->and($rows[1])->toMatchArray(['sellable' => 50, 'sold' => 2, 'cover' => '250']);
+});
+
+it('hàng bán trong set tính cho món: báo cáo bán theo món, gợi ý nhập lại và hàng bán chậm', function () {
+    // Đơn của B thành 2 set, mỗi set 20 C; SKU B là SKU set.
+    $line = DB::table('order_lines')->where('variant_id', $this->b->id)->value('id');
+    DB::table('order_line_components')->insert(['order_line_id' => $line, 'variant_id' => $this->c->id, 'product_id' => $this->c->product_id, 'sku' => $this->c->sku, 'product_name' => 'Váy', 'quantity' => 20, 'list_amount' => 100]);
+
+    $sales = app(StockUnitSalesReport::class)->run($this->period);
+    $reorder = app(ReorderSuggestionsReport::class)->run($this->period)->table->rows;
+
+    expect($sales->table->rows[0])->toMatchArray(['sku' => $this->c->sku, 'single' => 0, 'in_sets' => 40, 'total' => 40, 'revenue' => 100])
+        ->and(array_column($sales->table->rows, 'sku'))->not->toContain($this->b->sku)
+        ->and(array_map(fn ($metric) => $metric->value, $sales->summary))->toBe([60, 40, 3])
+        ->and($reorder[0])->toMatchArray(['sku' => $this->c->sku, 'sold' => 40, 'sellable' => 7, 'suggested' => 33])
+        ->and(array_column(app(SlowMoversReport::class)->run($this->period)->table->rows, 'sku'))->not->toContain($this->c->sku);
 });

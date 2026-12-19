@@ -65,6 +65,17 @@ interface OrderStatistics
      */
     public function variantSales(DateTimeImmutable $from, DateTimeImmutable $to, string $timezone): array;
 
+    /**
+     * Lượng bán theo **hàng trong kho** (ADR-059 — báo cáo bán theo món, gợi ý nhập lại, hàng bán chậm): như `variantSales`
+     * nhưng dòng set được tách ra từng món đã chụp lúc đặt, SKU set không có mặt. `quantity`/`revenue` là tổng; `set_quantity`/
+     * `set_revenue` là phần bán trong set. Doanh thu dòng set chia theo giá niêm yết các món lúc đặt, tổng không đổi. Số lượng
+     * giảm dần. `$productIds` (null = mọi sản phẩm) lọc theo sản phẩm của món.
+     *
+     * @param  list<int>|null  $productIds
+     * @return list<array{variant_id: int, product_id: int|null, sku: string, product_name: string, quantity: int, set_quantity: int, revenue: int, set_revenue: int}>
+     */
+    public function stockUnitSales(DateTimeImmutable $from, DateTimeImmutable $to, ?array $productIds = null): array;
+
     /** @return list<array{code: string|null, label: string, count: int}> Tổng theo mốc huỷ trong [from, to). */
     public function cancellations(DateTimeImmutable $from, DateTimeImmutable $to): array;
 

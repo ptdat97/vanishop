@@ -24,6 +24,7 @@ use Plugin\Reports\Infrastructure\Reports\ReorderSuggestionsReport;
 use Plugin\Reports\Infrastructure\Reports\ReturnReasonsReport;
 use Plugin\Reports\Infrastructure\Reports\ReturnsByProductReport;
 use Plugin\Reports\Infrastructure\Reports\SlowMoversReport;
+use Plugin\Reports\Infrastructure\Reports\StockUnitSalesReport;
 use Plugin\Reports\Infrastructure\Widgets\AverageOrderWidget;
 use Plugin\Reports\Infrastructure\Widgets\OrdersCountWidget;
 use Plugin\Reports\Infrastructure\Widgets\OrdersToProcessWidget;
@@ -74,7 +75,7 @@ final class ReportsServiceProvider extends PluginServiceProvider
         $this->adminTab('campaign', 'results', 'vani-reports::texts.reports_service_provider.result',
             rows: fn (int $campaignId): array => $this->app->make(CampaignResults::class)->rows($campaignId), permission: self::PERMISSION);
 
-        foreach ([DailySalesReport::class, ProductSalesReport::class, BrandSalesReport::class, PaymentMethodSalesReport::class, ChannelSalesReport::class,
+        foreach ([DailySalesReport::class, ProductSalesReport::class, StockUnitSalesReport::class, BrandSalesReport::class, PaymentMethodSalesReport::class, ChannelSalesReport::class,
             GrossProfitDailyReport::class, NetProfitDailyReport::class, ReorderSuggestionsReport::class, SlowMoversReport::class, GrossProfitByProductReport::class, ReturnsByProductReport::class, ReturnReasonsReport::class, OrderCancellationReport::class, CodAgingReport::class] as $report) {
             $this->contribute(ReportProvider::TAG, $report);
         }

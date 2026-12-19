@@ -196,6 +196,18 @@ return [
         'slow_units' => 'Tồn của hàng bán chậm',
         'sold' => 'Đã bán trong kỳ',
     ],
+    'stock_unit_sales_report' => [
+        'description' => 'Số lượng bán của từng SKU trong kho, gồm cả khi bán trong set. Doanh thu của set chia cho các món theo giá niêm yết lúc đặt.',
+        'in_sets' => 'Bán trong set',
+        'label' => 'Bán theo món',
+        'product' => 'Sản phẩm',
+        'share' => 'Chiếm :percent% số món đã bán',
+        'showing_top' => 'Hiện :count SKU bán nhiều nhất',
+        'single' => 'Bán lẻ',
+        'sku' => 'SKU',
+        'skus' => 'SKU có bán',
+        'total' => 'Tổng đã bán',
+    ],
     'top_products_widget' => [
         'products' => 'Sản phẩm',
         'top_products' => 'Sản phẩm doanh thu cao',

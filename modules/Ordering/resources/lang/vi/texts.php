@@ -114,6 +114,8 @@ return [
         'orders' => '{0} Chưa có đơn|{1} :count đơn|[2,*] :count đơn',
         'revenue' => 'Doanh thu :days ngày',
         'sold' => 'Đã bán :days ngày',
+        'sold_in_sets' => 'Bán trong set :days ngày',
+        'sold_in_sets_hint' => 'Số món đi theo set, chưa gồm trong thẻ Đã bán',
     ],
     'settings' => [
         'cancellation_reasons' => 'Lý do huỷ đơn bổ sung',

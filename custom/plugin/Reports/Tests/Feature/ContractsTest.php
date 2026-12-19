@@ -14,6 +14,7 @@ use Plugin\Reports\Infrastructure\Reports\PaymentMethodSalesReport;
 use Plugin\Reports\Infrastructure\Reports\ProductSalesReport;
 use Plugin\Reports\Infrastructure\Reports\ReturnReasonsReport;
 use Plugin\Reports\Infrastructure\Reports\ReturnsByProductReport;
+use Plugin\Reports\Infrastructure\Reports\StockUnitSalesReport;
 use Plugin\Reports\ReportsServiceProvider;
 
 /*
@@ -28,7 +29,7 @@ beforeEach(function () {
     app()->register(ReportsServiceProvider::class);
 });
 
-foreach ([DailySalesReport::class, ProductSalesReport::class, BrandSalesReport::class, PaymentMethodSalesReport::class, ChannelSalesReport::class, GrossProfitDailyReport::class, GrossProfitByProductReport::class, ReturnsByProductReport::class, ReturnReasonsReport::class] as $report) {
+foreach ([DailySalesReport::class, ProductSalesReport::class, StockUnitSalesReport::class, BrandSalesReport::class, PaymentMethodSalesReport::class, ChannelSalesReport::class, GrossProfitDailyReport::class, GrossProfitByProductReport::class, ReturnsByProductReport::class, ReturnReasonsReport::class] as $report) {
     ReportProviderContract::define('vani.reports '.class_basename($report), fn () => app($report));
 }
 foreach (ReportsServiceProvider::WIDGETS as $widget) {

@@ -196,6 +196,18 @@ return [
         'slow_units' => 'Stock in slow movers',
         'sold' => 'Sold in period',
     ],
+    'stock_unit_sales_report' => [
+        'description' => 'Units sold for every SKU in stock, including units sold as part of a set. Set revenue is split between its items by their list price at order time.',
+        'in_sets' => 'Sold in sets',
+        'label' => 'Sales by stock item',
+        'product' => 'Product',
+        'share' => ':percent% of units sold',
+        'showing_top' => 'Showing the :count best-selling SKUs',
+        'single' => 'Sold individually',
+        'sku' => 'SKU',
+        'skus' => 'SKUs sold',
+        'total' => 'Total sold',
+    ],
     'top_products_widget' => [
         'products' => 'Products',
         'top_products' => 'Top products by revenue',

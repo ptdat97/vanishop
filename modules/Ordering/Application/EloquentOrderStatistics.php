@@ -24,7 +24,7 @@ final class EloquentOrderStatistics implements OrderStatistics
     /** …hoặc hàng đã rời kho (COD đang giao). */
     private const array CONFIRMED_FULFILLMENT = ['partially_shipped', 'shipped', 'delivered'];
 
-    public function __construct(private readonly CancellationReasons $cancellationReasons) {}
+    public function __construct(private readonly CancellationReasons $cancellationReasons, private readonly StockUnitSales $stockUnits) {}
 
     public function cancellations(DateTimeImmutable $from, DateTimeImmutable $to): array
     {
@@ -229,6 +229,13 @@ final class EloquentOrderStatistics implements OrderStatistics
         uasort($rows, fn (array $a, array $b): int => [$a['day'], $a['sku']] <=> [$b['day'], $b['sku']]);
 
         return array_values($rows);
+    }
+
+    public function stockUnitSales(DateTimeImmutable $from, DateTimeImmutable $to, ?array $productIds = null): array
+    {
+        $this->guardRange($from, $to);
+
+        return $this->stockUnits->between($from, $to, $productIds);
     }
 
     public function countByStatus(): array
