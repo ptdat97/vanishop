@@ -237,4 +237,4 @@ it('chi tiết: breadcrumb dựng ở controller (Lookbook → tên, JSON-LD), �
         ->and($images[1][1])->toContain('loading="lazy"');
 });
 
-DemoContentContract::define('vani.lookbook', fn () => app(LookbookDemoContent::class), fn () => new FakeDemoStore(images: ['VS-1' => [lookbookMedia('a.jpg')->id, lookbookMedia('b.jpg')->id]]));
+DemoContentContract::define('vani.lookbook', fn () => app(LookbookDemoContent::class), fn () => new FakeDemoStore(images: ['VS-D03' => [lookbookMedia('a.jpg')->id, lookbookMedia('b.jpg')->id]]));

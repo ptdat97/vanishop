@@ -150,7 +150,7 @@ sequenceDiagram
 Đo trên máy dev (`php artisan serve`, PHP 8.4, MySQL local, dữ liệu `DemoSeeder`: 4 sản phẩm / 18 variant / 30 giá), ApacheBench, header `X-Vani-Channel: web-lumiere` (lần đo trước slice 12; từ slice 12 không cần header kênh). Chạy lại bằng:
 
 ```bash
-php artisan migrate:fresh --force && php artisan vani:install --no-migrate && php artisan db:seed --class=DemoSeeder   # DemoSeeder từ 2026-11-05: 25 sản phẩm có ảnh
+php artisan migrate:fresh --force && php artisan vani:install --no-migrate && php artisan db:seed --class=DemoSeeder   # DemoSeeder từ 2026-12-19: 22 mẫu và 5 set, khoảng 70 đơn
 php artisan serve --port=8899 &
 ./scripts/bench/storefront-nfr.sh          # exit 0 = đạt, exit 1 = không đạt
 ```

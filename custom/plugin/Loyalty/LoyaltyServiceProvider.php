@@ -10,6 +10,7 @@ use Modules\Checkout\Contracts\Data\CheckoutFieldContext;
 use Modules\Checkout\Events\OrderPlacing;
 use Modules\Customer\Events\CustomerAnonymized;
 use Modules\Customer\Events\CustomerMerged;
+use Modules\Extension\Contracts\DemoContent;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Notification\Contracts\Data\NotificationRequest;
@@ -35,6 +36,7 @@ use Plugin\Loyalty\Application\Tiers;
 use Plugin\Loyalty\Console\ExpirePointsCommand;
 use Plugin\Loyalty\Console\ReviewTiersCommand;
 use Plugin\Loyalty\Console\VerifyLedgerCommand;
+use Plugin\Loyalty\Database\LoyaltyDemoContent;
 use Plugin\Loyalty\Infrastructure\LoyaltyProductEnricher;
 
 /**
@@ -53,6 +55,9 @@ final class LoyaltyServiceProvider extends PluginServiceProvider
     public function boot(): void
     {
         $this->translations($this->pluginPath('Resources/lang'), 'vani-loyalty');
+        if ($this->app->runningInConsole() && ! $this->app->isProduction()) {
+            $this->contribute(DemoContent::TAG, LoyaltyDemoContent::class);
+        }
         $this->permissions([
             'loyalty.view' => 'vani-loyalty::admin.permissions.view',
             'loyalty.manage' => 'vani-loyalty::admin.permissions.manage',

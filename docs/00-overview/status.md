@@ -112,7 +112,7 @@
 
 Danh sách bảng và cột thật của Core: [schema.generated](../07-database/schema.generated.md) (sinh bằng `php artisan vani:docs:schema`, CI chạy `--check`); bảng theo context và bất biến: [database](../07-database/database.md). Bảng plugin (`plg_*`) ở README từng plugin.
 
-Dựng mới: `php artisan vani:install` (migrate + cài/bật 8 plugin hệ thống). Dữ liệu demo: `php artisan db:seed --class=DemoSeeder` — chạy lại chỉ bổ sung phần thiếu; minh hoạ catalog (thuộc tính, bộ lọc, liên kết, bộ sưu tập theo luật), khách (nhóm, tài khoản, giá thành viên), khuyến mãi và chiến dịch lên lịch, đơn và đổi trả đủ trạng thái, sao kê COD, phiếu nhập, kiểm kê, vai trò và nhân viên. Tài khoản demo ghi ở `database/seeders/Demo/StaffSeeder.php` và `CustomerSeeder.php`; mật khẩu biết trước chỉ ở môi trường `local`/`testing` (`DemoPassword`). Không tạo chủ cửa hàng: dùng `vani:staff:create-owner`.
+Dựng mới: `php artisan vani:install` (migrate + cài/bật 8 plugin hệ thống). Dữ liệu demo: `php artisan db:seed --class=DemoSeeder` (hoặc `migrate:fresh --seed`) — dựng 45 ngày bán hàng để nhìn thấy từng tính năng, rồi in danh sách "tính năng → trang" và tài khoản đăng nhập (`DemoTour`). Gồm: 18 mẫu đang bán với ảnh khớp tên, mẫu nháp / hẹn ngày / ngừng bán, 5 set bán một SKU; đơn, vận đơn, đổi trả, hoàn tiền đủ trạng thái; hàng đợi hôm nay (set, combo, flash sale, mã, đặt trước, hoá đơn công ty, chuyển khoản, SĐT đen); kho, chuyển kho, khách, điểm, nhân viên, nội dung, giao diện. Danh sách mẫu và SKU minh hoạ: `database/seeders/Demo/DemoProducts.php`. Chạy lại chỉ bổ sung phần thiếu. Mật khẩu biết trước và chủ cửa hàng demo chỉ có ở môi trường `local`/`testing`; môi trường khác tạo chủ cửa hàng bằng `vani:staff:create-owner`.
 
 ## Plugin
 

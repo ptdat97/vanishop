@@ -40,6 +40,7 @@ final class CustomerSeeder extends Seeder
         '+84987654321' => ['demo-than-thiet', ['size-m'], 'Làm văn phòng, hỏi nhiều về chân váy và áo sơ mi.', true, [true, false]],
         '+84966888999' => [null, ['khach-moi'], null, true, [false, false]],
         '+84938555666' => ['demo-than-thiet', ['hay-doi-size'], 'Tư vấn kỹ số đo trước khi chốt đơn.', false, [true, null]],
+        '+84909222333' => [null, ['thich-set'], 'Hay mua set phối sẵn, từng trả một set vì khăn bị rút sợi.', false, [true, null]],
         '+84977123123' => [null, ['can-goi-xac-nhan'], 'Từng không nghe máy khi giao — gọi trước khi gửi hàng.', false, [null, null]],
     ];
 
@@ -74,7 +75,7 @@ final class CustomerSeeder extends Seeder
                 }
                 // Đăng ký thật đòi xác minh vì hồ sơ đã có đơn; demo đặt thẳng trạng thái "đã xác minh".
                 if (! $customer->isRegistered()) {
-                    $customer->forceFill(['password' => DemoPassword::value(), 'registered_at' => now(), 'email_verified_at' => now(), 'phone_verified_at' => now()])->save();
+                    $customer->forceFill(['password' => DemoPassword::value(), 'registered_at' => $customer->created_at, 'email_verified_at' => $customer->created_at, 'phone_verified_at' => $customer->created_at])->save();
                 }
                 if ($address !== null && $addressBook->all($customer->id) === []) {
                     $contact = ['full_name' => $customer->full_name, 'phone' => $customer->phone, ...$address];
@@ -85,7 +86,7 @@ final class CustomerSeeder extends Seeder
         }
     }
 
-    /** Giá thành viên giảm 10% so với giá niêm yết cho một số mẫu (khách VIP đăng nhập mới thấy). */
+    /** Giá thành viên giảm 10% so với giá niêm yết cho đầm và áo (khách VIP đăng nhập mới thấy). */
     private function seedMemberPrices(PriceListService $priceLists, int $groupId): void
     {
         if (PriceList::query()->where('code', 'demo-gia-vip')->exists()) {
@@ -93,7 +94,7 @@ final class CustomerSeeder extends Seeder
         }
         $list = $priceLists->save(['code' => 'demo-gia-vip', 'name' => 'Giá VIP demo', 'type' => 'member', 'customer_group_id' => $groupId,
             'priority' => 5, 'starts_at' => null, 'ends_at' => null, 'status' => 'active']);
-        $rows = DemoPrices::discounted(0.9, fn (string $productCode): bool => crc32($productCode) % 3 !== 0);
+        $rows = DemoPrices::discounted(0.9, fn (string $productCode): bool => str_starts_with($productCode, 'VS-D') || str_starts_with($productCode, 'VS-A'));
         if ($rows !== []) {
             $priceLists->setPrices($list, $rows);
         }

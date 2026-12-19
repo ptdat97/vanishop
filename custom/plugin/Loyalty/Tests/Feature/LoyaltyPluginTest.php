@@ -13,6 +13,8 @@ use Modules\Customer\Tests\Feature\CustomerTestHelpers as Customers;
 use Modules\Extension\Application\Admin\AdminExtensions;
 use Modules\Extension\Application\Plugins\PluginActivation;
 use Modules\Extension\Application\Plugins\PluginManager;
+use Modules\Extension\Testing\DemoContentContract;
+use Modules\Extension\Testing\FakeDemoStore;
 use Modules\Extension\Testing\StorefrontApiContract;
 use Modules\Identity\Persistence\Models\AuditLog;
 use Modules\Identity\Persistence\Models\StaffUser;
@@ -31,6 +33,7 @@ use Plugin\Loyalty\Application\Ledger;
 use Plugin\Loyalty\Console\ExpirePointsCommand;
 use Plugin\Loyalty\Console\ReviewTiersCommand;
 use Plugin\Loyalty\Console\VerifyLedgerCommand;
+use Plugin\Loyalty\Database\LoyaltyDemoContent;
 use Plugin\Loyalty\LoyaltyServiceProvider;
 use Plugin\Loyalty\Persistence\LoyaltyAccount;
 use Plugin\Loyalty\Persistence\LoyaltyLedgerEntry as Entry;
@@ -409,3 +412,5 @@ it('Admin: trang tích điểm (hạng + sổ điểm), sửa hạng theo khoá 
     expect($panel['rows'][0]['value'] ?? null)->toBe('30 điểm')
         ->and(collect($panels([]))->firstWhere('title', 'Tích điểm'))->toBeNull();
 });
+
+DemoContentContract::define('vani.loyalty', fn () => app(LoyaltyDemoContent::class), fn () => new FakeDemoStore(customers: ['lan.nguyen@example.com' => test()->customer->id]));

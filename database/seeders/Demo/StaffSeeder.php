@@ -4,23 +4,28 @@ declare(strict_types=1);
 
 namespace Database\Seeders\Demo;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Modules\Identity\Application\RolePresets;
+use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Identity\Persistence\Models\Role;
 use Modules\Identity\Persistence\Models\StaffUser;
 
 /**
  * Bốn vai trò mẫu theo team (Vận hành đơn, Marketing, Nội dung, Phân tích) và nhân viên demo: mỗi team một người, thêm một
- * người mới được mời và một người đã khoá. Không tạo chủ cửa hàng — dùng `vani:staff:create-owner`.
+ * người mới được mời và một người đã khoá. Máy dev (mật khẩu biết trước) có thêm chủ cửa hàng `chu-shop@example.com`; môi trường
+ * khác tạo bằng `vani:staff:create-owner`.
  *
- * Đăng nhập Admin: `don-hang@example.com`, `marketing@example.com`, `noi-dung@example.com`, `phan-tich@example.com`; mật khẩu
+ * Đăng nhập Admin: `chu-shop@example.com`, `don-hang@example.com`, `marketing@example.com`, `noi-dung@example.com`, `phan-tich@example.com`; mật khẩu
  * {@see DemoPassword::LOCAL} ở máy dev, ngẫu nhiên ở môi trường khác.
  */
 final class StaffSeeder extends Seeder
 {
     public const ORDER_OPS = 'don-hang@example.com';
+
+    public const OWNER = 'chu-shop@example.com';
 
     /** email => [tên, mã vai trò mẫu, trạng thái]. */
     private const STAFF = [
@@ -53,6 +58,19 @@ final class StaffSeeder extends Seeder
                     'password' => $status === StaffUser::STATUS_ACTIVE ? DemoPassword::value() : Str::random(64)]);
                 $staff->roleAssignments()->create(['role_id' => $roles[$preset]->id]);
             }
+            $this->seedOwner();
         });
+    }
+
+    /** Chỉ khi chưa có chủ cửa hàng nào và mật khẩu demo không phải chuỗi ngẫu nhiên. */
+    private function seedOwner(): void
+    {
+        if (! DemoPassword::isKnown() || StaffUser::query()->whereHas('roleAssignments.role', fn (Builder $query) => $query->where('is_system', true))->exists()) {
+            return;
+        }
+        $role = Role::query()->firstOrCreate(['code' => 'owner_admin'], ['name' => 'Owner Admin', 'is_system' => true]);
+        $role->syncPermissions([PermissionRegistry::WILDCARD]);
+        $owner = StaffUser::query()->create(['name' => 'Trần Vani (demo)', 'email' => self::OWNER, 'status' => StaffUser::STATUS_ACTIVE, 'password' => DemoPassword::value()]);
+        $owner->roleAssignments()->create(['role_id' => $role->id]);
     }
 }

@@ -6,9 +6,11 @@ namespace Plugin\ProductViews;
 
 use Illuminate\Console\Scheduling\Schedule;
 use Modules\Catalog\Events\ProductViewed;
+use Modules\Extension\Contracts\DemoContent;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Shared\Contracts\Data\OperationTask;
 use Plugin\ProductViews\Console\FlushViewsCommand;
+use Plugin\ProductViews\Database\ProductViewsDemoContent;
 use Plugin\ProductViews\Infrastructure\ViewCounter;
 
 /**
@@ -27,6 +29,9 @@ final class ProductViewsServiceProvider extends PluginServiceProvider
     public function boot(): void
     {
         $this->translations($this->pluginPath('Resources/lang'), 'vani-product-views');
+        if ($this->app->runningInConsole() && ! $this->app->isProduction()) {
+            $this->contribute(DemoContent::TAG, ProductViewsDemoContent::class);
+        }
         $this->migrations($this->pluginPath('Database/migrations'));
 
         $this->onEvent(ProductViewed::class, fn (ProductViewed $event) => $this->app->make(ViewCounter::class)->add($event->productId));

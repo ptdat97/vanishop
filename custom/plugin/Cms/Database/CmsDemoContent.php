@@ -19,8 +19,7 @@ final class CmsDemoContent implements DemoContent
     public function seed(DemoStore $store): void
     {
         $this->pages();
-        $productIds = $store->productIds();
-        $this->posts($this->media, $productIds, $store->covers(4, 2));
+        $this->posts($this->media, $store);
     }
 
     public function links(): array
@@ -43,7 +42,7 @@ final class CmsDemoContent implements DemoContent
     private function pages(): void
     {
         $pages = [
-            'gioi-thieu' => ['Giới thiệu Vani Studio', "Vani Studio là thương hiệu thời trang nữ thiết kế tại Việt Nam.\n\n## Chúng tôi làm gì\n\n- Thiết kế **tối giản, dễ phối**, mặc được nhiều mùa.\n- Chất liệu chọn kỹ: lụa, linen, len mỏng.\n- May tại xưởng ở TP. Hồ Chí Minh.", false],
+            'gioi-thieu' => ['Giới thiệu Vani Studio', "Vani Studio là thương hiệu thời trang nữ thiết kế tại Việt Nam.\n\n## Chúng tôi làm gì\n\n- Thiết kế **tối giản, dễ phối**, mặc được nhiều mùa.\n- Chất liệu chọn kỹ: lụa, linen, cotton, dệt kim.\n- May tại xưởng ở TP. Hồ Chí Minh.", false],
             'chinh-sach-doi-tra' => ['Chính sách đổi trả', "## Đổi trả trong 7 ngày\n\n1. Sản phẩm còn tem mác, chưa giặt.\n2. Yêu cầu đổi trả trong **Tài khoản → Đơn hàng**, kèm ảnh nếu hàng lỗi.\n3. Hàng lỗi do sản xuất: Vani chịu phí vận chuyển hai chiều.", true],
             'huong-dan-chon-size' => ['Hướng dẫn chọn size', "Xem **Bảng size** ở trang từng sản phẩm, hoặc nhập chiều cao/cân nặng để được gợi ý size.\n\n| Size | Ngực | Eo |\n|---|---|---|\n| S | 80–84 | 62–66 |\n| M | 84–88 | 66–70 |\n| L | 88–92 | 70–74 |", true],
             'chinh-sach-bao-mat' => ['Chính sách bảo mật', 'Vani chỉ dùng số điện thoại, email, địa chỉ của bạn để giao hàng và hỗ trợ đơn. Bạn có thể xoá tài khoản bất cứ lúc nào trong **Tài khoản → Cài đặt**.', true],
@@ -57,29 +56,27 @@ final class CmsDemoContent implements DemoContent
         }
     }
 
-    /**
-     * @param  list<int>  $products
-     * @param  list<int>  $covers
-     */
-    private function posts(MediaDirectory $media, array $products, array $covers): void
+    private function posts(MediaDirectory $media, DemoStore $store): void
     {
         $categories = [];
         foreach (['xu-huong' => 'Xu hướng', 'phoi-do' => 'Phối đồ'] as $slug => $name) {
             $categories[$slug] = NewsCategory::query()->firstOrCreate(['slug' => $slug], ['name' => $name, 'sort_order' => count($categories)])->id;
         }
+        // [slug, tiêu đề, chuyên mục, tóm tắt, nội dung, mã sản phẩm trong bài (ảnh bìa lấy từ mã đầu)].
         $posts = [
-            ['5-cach-phoi-dam-lua-di-lam', '5 cách phối đầm lụa đi làm', 'phoi-do', 'Đầm lụa không chỉ để đi tiệc: thêm blazer, giày bệt là sẵn sàng cho văn phòng.', "## 1. Thêm blazer dáng dài\n\nBlazer trung tính giúp đầm lụa **đứng dáng** hơn.\n\n## 2. Giày bệt mũi nhọn\n\nThoải mái cả ngày mà vẫn thanh lịch."],
-            ['xu-huong-thu-dong-2026', 'Xu hướng Thu Đông 2026', 'xu-huong', 'Gam be, navy và chất liệu len mỏng lên ngôi mùa này.', "Mùa Thu Đông 2026 ưu tiên **tông trung tính** và chất liệu mềm.\n\n- Len dệt kim mỏng\n- Dạ dáng ngắn\n- Lụa satin màu trầm"],
-            ['bi-quyet-chon-chan-vay', 'Bí quyết chọn chân váy theo dáng người', 'phoi-do', 'Chữ A, bút chì hay xếp ly — chọn đúng dáng giúp bạn cao và thon hơn.', 'Người thấp nên chọn **chân váy chữ A ngang gối**; dáng cao mặc midi xếp ly rất hợp.'],
+            ['mua-ca-set-hay-mua-le', 'Mua cả set hay mua lẻ từng món?', 'phoi-do', 'Set bán một giá, đến tay trong một kiện. Khi nào nên mua lẻ?', "## Mua cả set khi\n\nBạn mặc **cùng một size** cho áo và quần hoặc chân váy. Set rẻ hơn mua lẻ 10–15%.\n\n## Mua lẻ khi\n\nBạn cần hai size khác nhau, hoặc đã có sẵn một món. Mỗi món trong set đều có trang riêng.", ['VS-S01', 'VS-S02', 'VS-S04']],
+            ['3-cach-that-khan-lua-vuong', '3 cách thắt khăn lụa vuông', 'phoi-do', 'Một chiếc khăn, ba kiểu: thắt cổ, buộc cạp quần, quấn quai túi.', "## 1. Thắt cổ\n\nGấp chéo, vòng qua cổ, thắt nút lệch một bên.\n\n## 2. Buộc cạp quần\n\nLuồn qua hai đai bên hông để làm điểm nhấn cho quần short hoặc váy jean.\n\n## 3. Quấn quai túi\n\nQuấn từ một đầu quai, thắt nơ ở đầu kia.", ['VS-K01', 'VS-Q01', 'VS-V03']],
+            ['bi-quyet-chon-chan-vay', 'Chọn chân váy theo dáng người', 'xu-huong', 'Bút chì, xoè hay chữ A dài: chọn đúng dáng giúp bạn cao và gọn hơn.', "- **Bút chì**: tôn eo và hông, hợp đi làm.\n- **Xoè nhiều mảnh**: che hông, hợp dự tiệc.\n- **Chữ A dài**: kéo dài chân khi phối áo lửng.", ['VS-V02', 'VS-V01', 'VS-V03']],
         ];
-        foreach ($posts as $index => [$slug, $title, $category, $excerpt, $body]) {
+        $images = $store->productImages();
+        foreach ($posts as $index => [$slug, $title, $category, $excerpt, $body, $codes]) {
             if (Post::query()->where('slug', $slug)->exists()) {
                 continue;
             }
             $post = Post::query()->create([
                 'slug' => $slug, 'title' => $title, 'excerpt' => $excerpt, 'body' => $body, 'status' => 'published',
                 'published_at' => now()->subDays(10 - $index * 3), 'category_id' => $categories[$category],
-                'cover_media_id' => $covers[$index] ?? null, 'product_ids' => array_slice($products, $index * 3, 3),
+                'cover_media_id' => $images[$codes[0]][0] ?? null, 'product_ids' => array_values($store->activeProductIds($codes)),
             ]);
             if ($post->cover_media_id !== null) {
                 $media->syncUsages(CmsMedia::POST, $post->id, 'cover', [$post->cover_media_id]);

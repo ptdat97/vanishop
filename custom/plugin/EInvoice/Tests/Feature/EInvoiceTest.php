@@ -6,6 +6,8 @@ use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Contracts\Extensions;
+use Modules\Extension\Testing\DemoContentContract;
+use Modules\Extension\Testing\FakeDemoStore;
 use Modules\Fulfillment\Application\FulfillmentService;
 use Modules\Fulfillment\Domain\ShipmentStatus;
 use Modules\Fulfillment\Persistence\Models\Shipment;
@@ -20,6 +22,7 @@ use Plugin\EInvoice\Application\Invoices;
 use Plugin\EInvoice\Console\ProcessCommand;
 use Plugin\EInvoice\Contracts\EInvoiceProvider;
 use Plugin\EInvoice\Contracts\EInvoiceRejected;
+use Plugin\EInvoice\Database\EInvoiceDemoContent;
 use Plugin\EInvoice\Domain\InvoiceStatus;
 use Plugin\EInvoice\EInvoiceServiceProvider;
 use Plugin\EInvoice\Infrastructure\OrderInvoiceEnricher;
@@ -230,4 +233,11 @@ it('thẻ trên trang đơn và danh sách theo quyền', function () {
         ->contains(fn ($panel) => $panel['title'] === __('vani-einvoice::texts.panel.title') && $panel['actions'] === []))
         ->where('timeline', fn ($timeline) => collect($timeline)->where('source', 'einvoice')->isNotEmpty()
             && collect($timeline)->where('source', 'einvoice')->every(fn ($entry) => $entry['kind'] === 'payment')));
+});
+
+DemoContentContract::define('vani.einvoice', fn () => app(EInvoiceDemoContent::class), function (): FakeDemoStore {
+    (test()->place)()->assertCreated();
+    (test()->deliver)();
+
+    return new FakeDemoStore;
 });

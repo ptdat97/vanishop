@@ -66,21 +66,21 @@ function manageBundles(TestCase $test): void
 }
 
 it('seed từng combo mẫu đủ sản phẩm và tạo khuyến mãi đúng một lần', function () {
-    $shirt = Catalog::product(null, ['product_code' => 'VS-DSC6826']);
-    $skirt = Catalog::product(null, ['product_code' => 'VS-DSC7406']);
-    $blouse = Catalog::product(null, ['product_code' => 'VS-DTT9540']);
-    $trousers = Catalog::product(null, ['product_code' => 'VS-VNQ9889']);
-    $products = ['VS-DSC6826' => $shirt->id, 'VS-DSC7406' => $skirt->id, 'VS-DTT9540' => $blouse->id, 'VS-VNQ9889' => $trousers->id];
+    $shirt = Catalog::product(null, ['product_code' => 'VS-A03']);
+    $skirt = Catalog::product(null, ['product_code' => 'VS-V02']);
+    $polo = Catalog::product(null, ['product_code' => 'VS-A02']);
+    $jeans = Catalog::product(null, ['product_code' => 'VS-V03']);
+    $products = ['VS-A03' => $shirt->id, 'VS-V02' => $skirt->id, 'VS-A02' => $polo->id, 'VS-V03' => $jeans->id];
 
     app(BundlesDemoContent::class)->seed(new FakeDemoStore($products));
-    $office = Bundle::query()->sole();
-    expect($office->slug)->toBe('set-cong-so');
-    expect($office->requirement())->toBe([$shirt->id => 1, $skirt->id => 1]);
+    $pair = Bundle::query()->sole();
+    expect($pair->slug)->toBe('combo-ao-thun-vay-xoe');
+    expect($pair->requirement())->toBe([$shirt->id => 1, $skirt->id => 1]);
 
-    $cardigan = Catalog::product(null, ['product_code' => 'VS-VNQ7102']);
-    app(BundlesDemoContent::class)->seed(new FakeDemoStore([...$products, 'VS-VNQ7102' => $cardigan->id]));
+    $scarf = Catalog::product(null, ['product_code' => 'VS-K01']);
+    app(BundlesDemoContent::class)->seed(new FakeDemoStore([...$products, 'VS-K01' => $scarf->id]));
     $this->assertDatabaseCount('plg_bundles', 2);
-    $this->assertModelExists($office);
+    $this->assertModelExists($pair);
     expect(app(ManagedPromotions::class)->ids(BundlesServiceProvider::ID))->toHaveCount(2);
 });
 
@@ -342,7 +342,7 @@ it('Builder trang chủ xếp loại block của plugin sau thành phần hệ t
     });
 });
 
-DemoContentContract::define('vani.bundles', fn () => app(BundlesDemoContent::class), fn () => new FakeDemoStore(array_map(fn (string $code): int => Catalog::product(null, ['product_code' => $code])->id, array_combine($codes = ['VS-DSC6826', 'VS-DSC7406', 'VS-DTT9540', 'VS-VNQ9889', 'VS-VNQ7102'], $codes))));
+DemoContentContract::define('vani.bundles', fn () => app(BundlesDemoContent::class), fn () => new FakeDemoStore(array_map(fn (string $code): int => Catalog::product(null, ['product_code' => $code])->id, array_combine($codes = ['VS-A03', 'VS-V02', 'VS-A02', 'VS-V03', 'VS-K01'], $codes))));
 
 it('danh sách combo: phân trang server, tìm theo tên hoặc đường dẫn', function () {
     foreach (range(1, 31) as $i) {

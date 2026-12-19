@@ -7,8 +7,8 @@ namespace Modules\Extension\Contracts;
 use Modules\Shared\Contracts\PluginApi;
 
 /**
- * Extension point (tag `vani.demo.content`): dữ liệu demo của plugin, chạy trong `DemoSeeder` sau khi dữ liệu demo của
- * Core (catalog, khách, đơn, kho) đã có. Plugin chỉ đăng ký khi chạy console ngoài production
+ * Extension point (tag `vani.demo.content`): dữ liệu demo của plugin, `DemoSeeder` gọi hai lượt: sau khi có catalog
+ * (chưa có khách, đơn) và sau khi có khách, đơn, kho — thiếu dữ liệu ở lượt đầu thì bỏ qua, lượt sau làm tiếp. Plugin chỉ đăng ký khi chạy console ngoài production
  * (`runningInConsole() && ! isProduction()`). `seed()` chạy lại được: chỉ thêm phần còn thiếu, không ghi đè nội dung
  * cửa hàng đã tự sửa. Core không có dữ liệu demo nên không tự gọi tag này.
  */

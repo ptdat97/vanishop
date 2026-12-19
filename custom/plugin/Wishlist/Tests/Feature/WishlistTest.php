@@ -12,6 +12,8 @@ use Modules\Customer\Persistence\Models\CustomerGroup;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
 use Modules\Extension\Application\Plugins\PluginAssets;
 use Modules\Extension\Application\Plugins\PluginManager;
+use Modules\Extension\Testing\DemoContentContract;
+use Modules\Extension\Testing\FakeDemoStore;
 use Modules\Extension\Testing\StorefrontApiContract as Api;
 use Modules\Inventory\Events\AvailabilityChanged;
 use Modules\Notification\Contracts\Data\NotificationRequest;
@@ -24,6 +26,7 @@ use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\MoneyFormatter;
 use Modules\Shared\Support\Phones;
+use Plugin\Wishlist\Database\WishlistDemoContent;
 use Plugin\Wishlist\Infrastructure\Wishlists;
 use Plugin\Wishlist\Persistence\WishlistItem;
 use Plugin\Wishlist\WishlistServiceProvider;
@@ -262,3 +265,5 @@ it('bấm tim hai lần cùng lúc: request đến sau thấy mẫu đã có th�
     expect(app(Wishlists::class)->add($customerId, [$this->product->id]))->toBe(0)
         ->and(WishlistItem::query()->where('customer_id', $customerId)->count())->toBe(1);
 });
+
+DemoContentContract::define('vani.wishlist', fn () => app(WishlistDemoContent::class), fn () => new FakeDemoStore(products: ['VS-D02' => test()->product->id], customers: ['lan.nguyen@example.com' => (test()->signIn)()]));

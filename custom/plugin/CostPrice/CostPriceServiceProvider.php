@@ -8,11 +8,13 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Catalog\Contracts\VariantUsage;
+use Modules\Extension\Contracts\DemoContent;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Pricing\Contracts\BulkPriceMode;
 use Modules\Pricing\Contracts\PriceRounding;
 use Modules\Shared\Support\MoneyFormatter;
 use Modules\Shared\Support\SpreadsheetRows;
+use Plugin\CostPrice\Database\CostPriceDemoContent;
 use Plugin\CostPrice\Infrastructure\CostMarkupMode;
 use Plugin\CostPrice\Infrastructure\CostPrices;
 use Plugin\CostPrice\Infrastructure\CostPriceUsage;
@@ -34,6 +36,9 @@ final class CostPriceServiceProvider extends PluginServiceProvider
     public function boot(): void
     {
         $this->translations($this->pluginPath('Resources/lang'), 'vani-cost-price');
+        if ($this->app->runningInConsole() && ! $this->app->isProduction()) {
+            $this->contribute(DemoContent::TAG, CostPriceDemoContent::class);
+        }
         $this->permissions(['cost-price.manage' => 'vani-cost-price::texts.cost_price_service_provider.import_cost_prices']);
         $this->contribute(BulkPriceMode::TAG, CostMarkupMode::class);
         $this->contribute(PriceRounding::TAG, NineThousandRounding::class);

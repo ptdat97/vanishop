@@ -7,12 +7,15 @@ use Modules\Catalog\Contracts\VariantUsage;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Contracts\Extensions;
+use Modules\Extension\Testing\DemoContentContract;
+use Modules\Extension\Testing\FakeDemoStore;
 use Modules\Pricing\Persistence\Models\Price;
 use Modules\Pricing\Persistence\Models\PriceList;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Plugin\CostPrice\CostPriceServiceProvider;
+use Plugin\CostPrice\Database\CostPriceDemoContent;
 use Plugin\CostPrice\Infrastructure\NineThousandRounding;
 
 require_once __DIR__.'/../../../../../modules/Pricing/Tests/Feature/PricingTestHelpers.php';
@@ -116,4 +119,12 @@ it('nhập giá vốn: phần thập phân .00/,00 đọc đúng; số âm bị 
 
     expect(DB::table('plg_cost_prices')->pluck('amount', 'variant_id')->map(fn (mixed $amount): int => (int) $amount)->all())
         ->toBe([$this->s->id => 125_000, $this->m->id => 150_000]);
+});
+
+DemoContentContract::define('vani.cost-price', fn () => app(CostPriceDemoContent::class), function (): FakeDemoStore {
+    $product = T::product();
+    [$variant] = P::variants($product, ['S']);
+    T::seed(fn () => PriceList::query()->where('code', 'base')->firstOrFail()->prices()->create(['variant_id' => $variant->id, 'amount' => 390_000, 'min_qty' => 1]));
+
+    return new FakeDemoStore(products: ['VS-A03' => $product->id]);
 });

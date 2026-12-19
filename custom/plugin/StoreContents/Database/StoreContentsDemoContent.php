@@ -14,7 +14,7 @@ use Plugin\StoreContents\StoreContentsServiceProvider;
 
 /**
  * Dữ liệu demo (DemoSeeder, không chạy ở production): thanh thông báo, hộp ưu đãi, điểm nổi bật của 8 sản phẩm đầu,
- * banner đầu trang danh mục "dam", "ao". Chạy lại không ghi đè nội dung cửa hàng đã tự cấu hình.
+ * banner đầu trang danh mục "dam", "set-do", "ao". Chạy lại không ghi đè nội dung cửa hàng đã tự cấu hình.
  */
 final class StoreContentsDemoContent implements DemoContent
 {
@@ -34,19 +34,24 @@ final class StoreContentsDemoContent implements DemoContent
 
         foreach (array_slice($store->productIds(), 0, 8) as $productId) {
             if ($this->content->productForm($productId)[ExtraContent::highlightKey($locale)] === '') {
-                $this->content->saveProduct($productId, [ExtraContent::highlightKey($locale) => "Chất liệu mềm, thoáng mát\nĐường may tỉ mỉ, không xù\nĐổi size miễn phí trong 7 ngày"]);
+                $this->content->saveProduct($productId, [ExtraContent::highlightKey($locale) => "May tại xưởng ở TP. Hồ Chí Minh\nĐường may kỹ, có tem mác chính hãng\nĐổi size miễn phí trong 7 ngày"]);
             }
         }
 
-        $banners = ['dam' => ['Đầm cho mọi dịp', 'Từ công sở tới dạo phố — **giảm 20%** nhiều mẫu.', 0], 'ao' => ['Áo dễ phối', 'Sơ mi lụa, len mỏng, blazer dáng dài.', 3]];
-        foreach ($banners as $slug => [$title, $markdown, $offset]) {
+        $banners = [
+            'dam' => ['Đầm cho mọi dịp', 'Từ bàn làm việc tới buổi hẹn, **may tại xưởng** ở TP. Hồ Chí Minh.', 'VS-D04', '/bo-suu-tap/mac-dep-mot-mon'],
+            'set-do' => ['Set phối sẵn', 'Mua cả set **rẻ hơn 10–15%** so với mua lẻ từng món.', 'VS-S02', '/bo-suu-tap/mac-dep-mot-mon'],
+            'ao' => ['Áo dễ phối', 'Sơ mi lụa, polo dệt kim, áo thun cotton.', 'VS-A02', '/bo-suu-tap/cong-so-thanh-lich'],
+        ];
+        $images = $store->productImages();
+        foreach ($banners as $slug => [$title, $markdown, $code, $link]) {
             $category = $store->categoryId($slug);
             if ($category === null || Banner::query()->where('subject_type', 'category')->where('subject_id', $category)->exists()) {
                 continue;
             }
             $this->content->saveBanner(null, 'category', (int) $category, [
                 'content' => [$locale => ['title' => $title, 'markdown' => $markdown, 'button_text' => 'Xem bộ sưu tập']],
-                'button_url' => '/bo-suu-tap/thu-dong-2026', 'desktop_media_id' => $store->covers(1, $offset)[0] ?? null, 'active' => true,
+                'button_url' => $link, 'desktop_media_id' => $images[$code][1] ?? $images[$code][0] ?? null, 'active' => true,
             ]);
         }
     }

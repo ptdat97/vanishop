@@ -9,7 +9,7 @@ use Modules\Extension\Contracts\DemoStore;
 use Plugin\Bundles\Application\Bundles;
 use Plugin\Bundles\Persistence\Bundle;
 
-/** Combo demo dùng sản phẩm và ảnh có sẵn của Vani Studio. */
+/** Combo demo: khách chọn biến thể từng món, mua đủ bộ thì giảm (khác set bán một SKU của Core). */
 final class BundlesDemoContent implements DemoContent
 {
     public function __construct(private readonly Bundles $bundles) {}
@@ -17,8 +17,8 @@ final class BundlesDemoContent implements DemoContent
     public function seed(DemoStore $store): void
     {
         $sets = [
-            ['set-cong-so', 'Set công sở', 'Sơ mi lụa cổ đức phối chân váy chữ A.', 10, ['VS-DSC6826', 'VS-DSC7406']],
-            ['set-dao-pho-3-mon', 'Set dạo phố 3 món', 'Áo tay bồng, quần culottes và cardigan cho cuối tuần.', 15, ['VS-DTT9540', 'VS-VNQ9889', 'VS-VNQ7102']],
+            ['combo-ao-thun-vay-xoe', 'Áo thun và váy xoè', 'Tự chọn màu, size, chất liệu từng món, mua đủ đôi giảm 10%.', 10, ['VS-A03', 'VS-V02']],
+            ['combo-cuoi-tuan-3-mon', 'Cuối tuần 3 món', 'Áo polo, chân váy jean và khăn lụa, mua đủ bộ giảm 15%.', 15, ['VS-A02', 'VS-V03', 'VS-K01']],
         ];
         $covers = $store->productImages();
         foreach ($sets as $position => [$slug, $name, $description, $percent, $codes]) {

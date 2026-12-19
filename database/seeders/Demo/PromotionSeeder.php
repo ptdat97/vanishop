@@ -76,12 +76,12 @@ final class PromotionSeeder extends Seeder
         $endsAt = now()->addDays(44)->startOfDay()->toDateTimeString();
         $list = PriceList::query()->where('code', 'demo-sale-tet')->first()
             ?? $priceLists->save(['code' => 'demo-sale-tet', 'name' => 'Sale Tết demo', 'type' => 'sale', 'priority' => 20, 'starts_at' => $startsAt, 'ends_at' => $endsAt, 'status' => 'inactive']);
-        $rows = DemoPrices::discounted(0.7, fn (string $productCode): bool => crc32($productCode) % 2 === 0);
+        $rows = DemoPrices::discounted(0.7, fn (string $productCode): bool => str_starts_with($productCode, 'VS-D') || str_starts_with($productCode, 'VS-V'));
         if ($rows !== []) {
             $priceLists->setPrices($list, $rows);
         }
         $promotion = $promotions->save([...self::DEFAULTS, 'name' => 'Sale Tết — giảm thêm 30.000 ₫', 'status' => 'inactive', 'action_type' => 'amount_off_order', 'action_config' => ['amount' => 30_000]]);
-        $campaign = $campaigns->save(['code' => self::CAMPAIGN, 'name' => 'Sale Tết (demo)', 'description' => 'Giảm giá 30% nửa số mẫu và giảm thêm 30.000 ₫ mỗi đơn.', 'starts_at' => $startsAt, 'ends_at' => $endsAt],
+        $campaign = $campaigns->save(['code' => self::CAMPAIGN, 'name' => 'Sale Tết (demo)', 'description' => 'Giảm 30% đầm và chân váy, giảm thêm 30.000 ₫ mỗi đơn.', 'starts_at' => $startsAt, 'ends_at' => $endsAt],
             [$promotion->id], [$list->id]);
         $campaigns->activate($campaign);
     }

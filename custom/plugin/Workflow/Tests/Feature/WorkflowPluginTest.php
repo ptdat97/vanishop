@@ -13,6 +13,8 @@ use Modules\Customer\Events\CustomerRegistered;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
 use Modules\Extension\Application\Plugins\PluginActivation;
 use Modules\Extension\Application\Plugins\PluginManager;
+use Modules\Extension\Testing\DemoContentContract;
+use Modules\Extension\Testing\FakeDemoStore;
 use Modules\Fulfillment\Events\ShipmentStatusChanged;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Notification\Contracts\NotificationCatalog;
@@ -22,6 +24,7 @@ use Modules\Ordering\Events\OrderDelivered;
 use Modules\Promotion\Contracts\Vouchers;
 use Plugin\Workflow\Application\RuleService;
 use Plugin\Workflow\Console\RunDueCommand;
+use Plugin\Workflow\Database\WorkflowDemoContent;
 use Plugin\Workflow\Domain\Steps;
 use Plugin\Workflow\Persistence\WorkflowRule;
 use Plugin\Workflow\Persistence\WorkflowRun;
@@ -446,3 +449,5 @@ it('Admin: gợi ý tag lấy tag đang dùng của khách (CustomerSegments::ta
     $this->getJson('/admin/plugins/vani-workflow/lookup/tag?q=khách')->assertOk()
         ->assertExactJson(['data' => [['value' => 'khach-than', 'label' => '1 khách']]]);
 });
+
+DemoContentContract::define('vani.workflow', fn () => app(WorkflowDemoContent::class), fn () => new FakeDemoStore);

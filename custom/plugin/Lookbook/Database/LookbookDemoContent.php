@@ -17,14 +17,14 @@ final class LookbookDemoContent implements DemoContent
 
     public function seed(DemoStore $store): void
     {
-        $all = array_merge(...array_values($store->productImages() ?: [[]]));
+        $images = $store->productImages();
         $looks = [
-            'thu-dong-2026' => ['Thu Đông 2026', 'Bộ ảnh mùa se lạnh: **len, dạ và lụa** trong tông be — navy.', 'ao', 0],
-            'he-ruc-ro' => ['Hè rực rỡ', 'Đầm maxi, chân váy midi và những gam màu tươi sáng.', 'dam', 8],
+            'he-ruc-ro' => ['Hè rực rỡ', 'Linen, voan hoa và những khoảng trời **xanh**.', 'dam', ['VS-D03', 'VS-S01', 'VS-S02']],
+            'cong-so-thanh-lich' => ['Công sở thanh lịch', 'Những bộ đồ mặc từ sáng thứ Hai tới chiều thứ Sáu.', 'set-do', ['VS-S04', 'VS-D02', 'VS-D01', 'VS-S03']],
         ];
         $position = 0;
-        foreach ($looks as $slug => [$name, $description, $category, $offset]) {
-            $pictures = array_slice($all, $offset, 8);
+        foreach ($looks as $slug => [$name, $description, $category, $codes]) {
+            $pictures = array_slice(array_merge(...array_map(fn (string $code): array => $images[$code] ?? [], $codes)), 0, 10);
             if ($pictures === [] || Lookbook::query()->where('slug', $slug)->exists()) {
                 continue;
             }

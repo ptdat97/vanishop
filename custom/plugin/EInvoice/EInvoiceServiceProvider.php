@@ -7,6 +7,7 @@ namespace Plugin\EInvoice;
 use Illuminate\Console\Scheduling\Schedule;
 use Modules\Checkout\Contracts\Data\CheckoutRequest;
 use Modules\Extension\Contracts\Data\FieldDefinition;
+use Modules\Extension\Contracts\DemoContent;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Ordering\Contracts\Data\OrderDetail;
@@ -21,6 +22,7 @@ use Plugin\EInvoice\Application\EInvoiceSettings;
 use Plugin\EInvoice\Application\Invoices;
 use Plugin\EInvoice\Console\ProcessCommand;
 use Plugin\EInvoice\Contracts\EInvoiceProvider;
+use Plugin\EInvoice\Database\EInvoiceDemoContent;
 use Plugin\EInvoice\Infrastructure\ManualProvider;
 use Plugin\EInvoice\Infrastructure\OrderInvoiceEnricher;
 use Plugin\EInvoice\Infrastructure\OrderInvoicePanel;
@@ -42,6 +44,9 @@ final class EInvoiceServiceProvider extends PluginServiceProvider
     public function boot(): void
     {
         $this->translations($this->pluginPath('Resources/lang'), 'vani-einvoice');
+        if ($this->app->runningInConsole() && ! $this->app->isProduction()) {
+            $this->contribute(DemoContent::TAG, EInvoiceDemoContent::class);
+        }
         $this->permissions([
             'einvoice.view' => 'vani-einvoice::texts.permissions.view',
             'einvoice.manage' => 'vani-einvoice::texts.permissions.manage',

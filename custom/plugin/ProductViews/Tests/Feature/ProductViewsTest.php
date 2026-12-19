@@ -6,9 +6,12 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Application\Plugins\PluginManager;
+use Modules\Extension\Testing\DemoContentContract;
+use Modules\Extension\Testing\FakeDemoStore;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Plugin\ProductViews\Console\FlushViewsCommand;
+use Plugin\ProductViews\Database\ProductViewsDemoContent;
 use Plugin\ProductViews\Infrastructure\ViewCounter;
 use Plugin\ProductViews\ProductViewsServiceProvider;
 
@@ -92,3 +95,5 @@ it('Admin: cột "Lượt xem 30 ngày" ở danh sách sản phẩm', function (
             ->where('extensions.columns', fn (mixed $columns): bool => collect($columns)->contains('key', 'vani.product-views:views'))
             ->where("extensions.values.{$this->product->id}", fn (mixed $values): bool => collect($values)->get('vani.product-views:views') === 7));
 });
+
+DemoContentContract::define('vani.product-views', fn () => app(ProductViewsDemoContent::class), fn () => new FakeDemoStore(products: ['VS-D01' => test()->product->id]));

@@ -16,6 +16,11 @@ final class DemoPassword
 
     public static function value(): string
     {
-        return app()->environment('local', 'testing') ? self::LOCAL : Str::random(64);
+        return self::isKnown() ? self::LOCAL : Str::random(64);
+    }
+
+    public static function isKnown(): bool
+    {
+        return app()->environment('local', 'testing');
     }
 }

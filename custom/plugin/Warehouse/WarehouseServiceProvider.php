@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Plugin\Warehouse;
 
 use Modules\Catalog\Contracts\VariantUsage;
+use Modules\Extension\Contracts\DemoContent;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Identity\Contracts\PermissionRegistry;
@@ -12,6 +13,7 @@ use Modules\Inventory\Contracts\StockPageLink;
 use Plugin\Warehouse\Application\TransferGuard;
 use Plugin\Warehouse\Console\ReconcileCommand;
 use Plugin\Warehouse\Console\StockCardCommand;
+use Plugin\Warehouse\Database\WarehouseDemoContent;
 use Plugin\Warehouse\Infrastructure\LocationsLink;
 use Plugin\Warehouse\Infrastructure\TransferredVariants;
 
@@ -32,6 +34,9 @@ final class WarehouseServiceProvider extends PluginServiceProvider
     public function boot(): void
     {
         $this->translations($this->pluginPath('Resources/lang'), 'vani-warehouse');
+        if ($this->app->runningInConsole() && ! $this->app->isProduction()) {
+            $this->contribute(DemoContent::TAG, WarehouseDemoContent::class);
+        }
         $this->permissions([
             'warehouse.locations.manage' => 'vani-warehouse::texts.warehouse_service_provider.manage_warehouses_stores_add_warehouses',
         ]);

@@ -6,6 +6,7 @@ namespace Plugin\Wishlist;
 
 use Modules\Customer\Events\CustomerAnonymized;
 use Modules\Customer\Events\CustomerMerged;
+use Modules\Extension\Contracts\DemoContent;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Inventory\Events\AvailabilityChanged;
@@ -13,6 +14,7 @@ use Modules\Notification\Contracts\Data\NotificationType;
 use Modules\Notification\Contracts\NotificationCatalog;
 use Modules\Pricing\Events\PriceChanged;
 use Modules\Storefront\Contracts\Data\SlotView;
+use Plugin\Wishlist\Database\WishlistDemoContent;
 use Plugin\Wishlist\Infrastructure\WishlistAlerts;
 use Plugin\Wishlist\Infrastructure\Wishlists;
 
@@ -32,6 +34,9 @@ final class WishlistServiceProvider extends PluginServiceProvider
     public function boot(): void
     {
         $this->translations($this->pluginPath('Resources/lang'), 'vani-wishlist');
+        if ($this->app->runningInConsole() && ! $this->app->isProduction()) {
+            $this->contribute(DemoContent::TAG, WishlistDemoContent::class);
+        }
         $this->settings([
             ['key' => 'notify_back_in_stock', 'label' => 'vani-wishlist::texts.wishlist_service_provider.notify_customers_when_wishlisted_product', 'type' => 'bool', 'default' => false, 'help' => 'vani-wishlist::texts.wishlist_service_provider.marketing_message_only_sent_customers'],
             ['key' => 'notify_price_drop', 'label' => 'vani-wishlist::texts.wishlist_service_provider.notify_customers_when_wishlisted_product_2', 'type' => 'bool', 'default' => false, 'help' => 'vani-wishlist::texts.wishlist_service_provider.compared_price_when_added_last'],

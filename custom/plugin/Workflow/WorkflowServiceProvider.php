@@ -7,12 +7,14 @@ namespace Plugin\Workflow;
 use Illuminate\Console\Scheduling\Schedule;
 use Modules\Customer\Events\CustomerAnonymized;
 use Modules\Customer\Events\CustomerMerged;
+use Modules\Extension\Contracts\DemoContent;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Shared\Contracts\Data\OperationTask;
 use Plugin\Workflow\Application\EventListeners;
 use Plugin\Workflow\Application\NotificationTypes;
 use Plugin\Workflow\Console\RunDueCommand;
+use Plugin\Workflow\Database\WorkflowDemoContent;
 use Plugin\Workflow\Persistence\WorkflowRun;
 
 /**
@@ -31,6 +33,9 @@ final class WorkflowServiceProvider extends PluginServiceProvider
     public function boot(): void
     {
         $this->translations($this->pluginPath('Resources/lang'), 'vani-workflow');
+        if ($this->app->runningInConsole() && ! $this->app->isProduction()) {
+            $this->contribute(DemoContent::TAG, WorkflowDemoContent::class);
+        }
         $this->permissions([
             'workflow.view' => 'vani-workflow::texts.permission_view',
             'workflow.manage' => 'vani-workflow::texts.permission_manage',

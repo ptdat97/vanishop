@@ -1,9 +1,9 @@
 <?php
 
+use Database\Seeders\Demo\CatalogSeeder;
+use Database\Seeders\Demo\DemoProducts;
 use Database\Seeders\Demo\StoreSeeder;
-use Database\Seeders\Demo\VariantShowcaseSeeder;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Modules\Catalog\Application\Media\MediaLibrary;
 use Modules\Catalog\Application\Products\VariantImages;
@@ -187,32 +187,23 @@ it('PDP mở với ảnh chung, chọn SKU có ảnh riêng thì đổi ảnh v�
 
 it('ba trục (sản phẩm demo): trục chỉ còn một giá trị thì tự chọn; chọn chất liệu không có tổ hợp thì bỏ size, chờ chọn lại', function () {
     Storage::fake('public');
-    $photos = storage_path('framework/testing/variant-picker-'.uniqid());
-    File::ensureDirectoryExists($photos);
-    foreach (['_DSC6767.jpg', 'IMG_5804.jpg', 'VNQ06582.jpg', 'DTT_9009.jpg'] as $seed => $name) {
-        $image = imagecreatetruecolor(60, 90);
-        imagefill($image, 0, 0, imagecolorallocate($image, 40 * $seed, 90, 160));
-        imagejpeg($image, "{$photos}/{$name}");
-    }
-    config(['vanishop.demo.images' => $photos]);
-    $this->seed(StoreSeeder::class);
-    $this->seed(VariantShowcaseSeeder::class);
-    File::deleteDirectory($photos);
-    $sku = fn (string $combination): string => VariantShowcaseSeeder::THREE_AXIS_CODE.'-'.$combination;
+    $this->seed([StoreSeeder::class, CatalogSeeder::class]);
+    $code = DemoProducts::THREE_AXIS;
+    $sku = fn (string $combination): string => "{$code}-{$combination}";
 
-    $page = visit('/san-pham/'.VariantShowcaseSeeder::THREE_AXIS_SLUG)->on()->mobile()
-        ->click('fieldset[data-option-axis="color"] label:has(input[value="ROS"])')
+    $page = visit('/san-pham/'.DemoProducts::slug($code, DemoProducts::all()[$code]['name']))->on()->mobile()
+        ->click('fieldset[data-option-axis="color"] label:has(input[value="BLK"])')
         ->assertPresent('select[name="axis[material]"]')
         ->click('fieldset[data-option-axis="size"] label:has(input[value="L"])')
-        // Hồng phấn / L chỉ có Cotton → tự chọn Cotton, ra SKU.
-        ->assertSeeIn('[data-variant-status]', $sku('ROS-L-COTTON'))
-        ->assertSeeIn('[data-product-price]', '590.000');
+        // Đen / L chỉ có Cotton → tự chọn Cotton, ra SKU.
+        ->assertSeeIn('[data-variant-status]', $sku('BLK-L-COT'))
+        ->assertSeeIn('[data-product-price]', '390.000');
 
-    $page->select('select[name="axis[material]"]', 'SILK')
+    $page->select('select[name="axis[material]"]', 'SLK')
         ->assertPresent('fieldset[data-option-axis="size"][data-missing]')
         ->assertMissing('[data-variant-status]')
         ->click('fieldset[data-option-axis="size"] label:has(input[value="S"])')
-        ->assertSeeIn('[data-variant-status]', $sku('ROS-S-SILK'))
-        ->assertSeeIn('[data-product-price]', '890.000')
+        ->assertSeeIn('[data-variant-status]', $sku('BLK-S-SLK'))
+        ->assertSeeIn('[data-product-price]', '490.000')
         ->assertNoJavaScriptErrors();
 });

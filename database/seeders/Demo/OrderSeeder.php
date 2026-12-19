@@ -6,27 +6,27 @@ namespace Database\Seeders\Demo;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Modules\Ordering\Contracts\Data\OrderStatus;
-use Modules\Ordering\Contracts\OrderTransitions;
-use Throwable;
 
 /**
- * Khách + đơn hàng đi đúng luồng thật (giỏ → checkout → giữ hàng → vận đơn → giao/huỷ) ở nhiều trạng thái: đang xử lý
- * (COD tự xác nhận khi đặt), đang giao, đã giao (COD đã thu), hoàn tất, đã huỷ. Ngày đặt rải trong 20 ngày để báo cáo, "Bán chạy", "Đã bán N" có số.
- * Chỉ chạy khi chưa có đơn demo (ghi chú "[demo]").
+ * Lịch sử bán 45 ngày, theo thứ tự thời gian: đơn lẻ, đơn nhiều món, đơn có set; COD và chuyển khoản; đơn cũ đã hoàn tất, đơn mới
+ * đang giao, xen đơn huỷ và đơn hoàn về. Báo cáo, "Bán chạy", "Đã bán N", hồ sơ khách, điểm thưởng và hoá đơn lấy số từ đây.
+ * Chỉ chạy khi chưa có đơn demo (ghi chú "[demo] Đơn mẫu").
  */
 final class OrderSeeder extends Seeder
 {
-    private const NOTE = '[demo] Đơn mẫu';
+    public const NOTE = '[demo] Đơn mẫu';
 
-    /** [khách, số dòng, phương thức, trạng thái, số ngày trước]. */
-    private const ORDERS = [
-        [0, 2, 'cod', 'delivered', 18], [1, 1, 'cod', 'delivered', 15], [2, 3, 'cod', 'delivered', 12], [3, 1, 'cod', 'delivered', 9],
-        [4, 2, 'cod', 'delivered', 6], [5, 1, 'cod', 'shipping', 4], [0, 1, 'cod', 'shipping', 3], [1, 2, 'cod', 'confirmed', 2],
-        [2, 1, 'manual_bank_transfer', 'pending', 1], [3, 2, 'cod', 'pending', 0], [4, 1, 'cod', 'cancelled', 5], [5, 2, 'cod', 'delivered', 2],
+    /** Giỏ xoay vòng; mẫu đứng nhiều lần là mẫu bán chạy. Không dùng SKU đang giữ số tồn minh hoạ (DemoProducts). */
+    private const BASKETS = [
+        ['VS-A02-BRK-M' => 1], ['VS-S01-M' => 1], ['VS-A06-STR-S' => 1, 'VS-V03-WHT-S' => 1], ['VS-D03-FLR-M' => 1], ['VS-S04-S' => 1, 'VS-K01' => 1],
+        ['VS-A01-SKY-M' => 1, 'VS-Q01-CRM-M' => 1], ['VS-S02-M' => 1], ['VS-A04-NUD-L' => 1], ['VS-A02-BRK-S' => 1, 'VS-K01' => 2], ['VS-S05-M' => 1],
+        ['VS-D03-FLR-S' => 1, 'VS-K01' => 1], ['VS-V02-CRM-M' => 1, 'VS-A05-CRM-M' => 1], ['VS-S01-S' => 1], ['VS-A02-BRK-L' => 2], ['VS-V01-CRM-M' => 1], ['VS-S03-M' => 1, 'VS-K01' => 1],
     ];
 
-    public function run(DemoOrders $demo, OrderTransitions $transitions): void
+    /** Số ngày trước => trạng thái, khi khác mặc định (≥ 12 ngày: hoàn tất, còn lại: đã giao). */
+    private const STAGES = [40 => 'cancelled', 33 => 'returned', 27 => 'cancelled', 16 => 'cancelled', 4 => 'shipping', 3 => 'shipping', 2 => 'shipping', 1 => 'confirmed'];
+
+    public function run(DemoOrders $demo): void
     {
         if (DB::table('orders')->where('note', self::NOTE)->exists()) {
             return;
@@ -37,29 +37,31 @@ final class OrderSeeder extends Seeder
             return;
         }
 
-        foreach (self::ORDERS as $index => [$customer, $lines, $payment, $stage, $daysAgo]) {
-            // Đọc lại tồn trước mỗi đơn: chỉ chọn SKU còn bán được (đơn trước đã giữ / trừ hàng).
-            $sellable = $demo->sellable();
-            if ($sellable === []) {
-                $this->command?->warn('Dừng tạo đơn demo: hết SKU còn hàng ở kho giao online.');
+        foreach ($this->schedule() as $index => [$daysAgo, $hour, $stage]) {
+            $orderId = $demo->place($index % 10, self::BASKETS[$index % count(self::BASKETS)], "demo-order-{$index}", self::NOTE,
+                DemoClock::daysAgo($daysAgo, $hour, $index * 17 % 60), $index % 4 === 1 && $stage !== 'cancelled' ? DemoOrders::BANK_TRANSFER : 'cod');
+            $demo->advance($orderId, $stage);
+        }
+    }
 
-                break;
+    /**
+     * Cứ bốn ngày có ba ngày có đơn; cuối tuần thêm một đơn buổi tối.
+     *
+     * @return list<array{int, int, string}> [số ngày trước, giờ, trạng thái]
+     */
+    private function schedule(): array
+    {
+        $rows = [];
+        for ($daysAgo = 44; $daysAgo >= 1; $daysAgo--) {
+            $default = $daysAgo >= 12 ? 'completed' : 'delivered';
+            if ($daysAgo % 4 !== 0 || isset(self::STAGES[$daysAgo])) {
+                $rows[] = [$daysAgo, 9 + $daysAgo % 9, self::STAGES[$daysAgo] ?? $default];
             }
-            try {
-                $variantIds = array_values(array_unique(array_map(fn (int $line): int => $sellable[($index * 3 + $line * 7) % count($sellable)], range(0, $lines - 1))));
-                $orderId = $demo->place($customer, $variantIds, "demo-order-{$index}", self::NOTE, $payment);
-                if ($orderId === null) {
-                    continue;
-                }
-                $demo->advance($orderId, $stage);
-                // Đơn đã giao lâu (quá hạn đổi trả) → hoàn tất.
-                if ($stage === 'delivered' && $daysAgo >= 9 && $transitions->can($orderId, OrderStatus::Completed)) {
-                    $transitions->transition($orderId, OrderStatus::Completed, 'Hoàn tất (demo)', 'staff');
-                }
-                $demo->backdate($orderId, $daysAgo, $index);
-            } catch (Throwable $exception) {
-                $this->command?->warn("Đơn demo #{$index} bỏ qua: {$exception->getMessage()}");
+            if ($daysAgo > 4 && DemoClock::daysAgo($daysAgo, 12)->isWeekend()) {
+                $rows[] = [$daysAgo, 20, $default];
             }
         }
+
+        return $rows;
     }
 }

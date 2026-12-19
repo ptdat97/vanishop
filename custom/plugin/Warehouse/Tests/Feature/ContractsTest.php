@@ -3,9 +3,13 @@
 use Modules\Catalog\Testing\VariantUsageContract;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Application\Plugins\PluginManager;
+use Modules\Extension\Testing\DemoContentContract;
+use Modules\Extension\Testing\FakeDemoStore;
 use Modules\Inventory\Testing\StockPageLinkContract;
+use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
+use Plugin\Warehouse\Database\WarehouseDemoContent;
 use Plugin\Warehouse\Infrastructure\LocationsLink;
 use Plugin\Warehouse\Infrastructure\TransferredVariants;
 use Plugin\Warehouse\WarehouseServiceProvider;
@@ -29,4 +33,11 @@ VariantUsageContract::define('vani.warehouse transferred', fn () => app(Transfer
     ['s' => $s, 'm' => $m] = C::store();
 
     return [$s->id, $m->id];
+});
+
+DemoContentContract::define('vani.warehouse', fn () => app(WarehouseDemoContent::class), function (): FakeDemoStore {
+    ['s' => $s] = C::store();
+    I::location(['code' => 'CH-DEMO', 'type' => 'store', 'ships_online_orders' => false]);
+
+    return new FakeDemoStore(products: ['VS-A02' => $s->product_id]);
 });

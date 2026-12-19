@@ -400,12 +400,6 @@ return [
         'calculator' => 'vn_vat_inclusive',
     ],
 
-    // Dữ liệu demo (`php artisan db:seed --class=DemoSeeder`, chỉ dev): thư mục ảnh sản phẩm (trống = bộ ảnh đi kèm
-    // database/seeders/Demo/photos). Seed lưu file nguồn vào Thư viện ảnh.
-    'demo' => [
-        'images' => env('VANI_DEMO_IMAGES'),
-    ],
-
     'customer' => [
         // Token Bearer của Storefront API (ADR-024).
         'token_ttl_days' => (int) env('VANI_CUSTOMER_TOKEN_TTL_DAYS', 90),
