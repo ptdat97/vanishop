@@ -1,6 +1,7 @@
 <?php
 
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
@@ -90,10 +91,12 @@ it('mã độc quyền: ghi số đề xuất trước khi kẹp trần và khuy
         ->and($meta['displaced'])->toEqual([['promotion_id' => $automatic->id, 'name' => 'Tự động 10%', 'amount' => 64_000]]);
 
     $breakdown = app(OrderReader::class)->priceBreakdown($order->id);
-    expect($breakdown->promotions)->toBe([[
+    // MySQL có thể đổi thứ tự khóa trong JSON của khuyến mãi bị thay thế.
+    $expectedPromotions = [[
         'promotion_id' => $vip->id, 'name' => 'VIP 30%', 'code' => 'VIP30', 'voucher' => true, 'requested_amount' => 192_000,
         'displaced' => [['promotion_id' => $automatic->id, 'name' => 'Tự động 10%', 'amount' => 64_000]], 'amount' => 150_000,
-    ]])
+    ]];
+    expect(Arr::sortRecursive($breakdown->promotions))->toBe(Arr::sortRecursive($expectedPromotions))
         ->and($breakdown->toArray())->not->toHaveKey('line_traces')
         ->and($breakdown->toArray()['promotions'][0])->toBe(['promotion_id' => $vip->id, 'name' => 'VIP 30%', 'code' => 'VIP30', 'voucher' => true, 'amount' => 150_000]);
 
@@ -197,9 +200,10 @@ it('khuyến mãi tự động bị kẹp về 0 không còn im lặng: khách t
     $order = Order::query()->withoutGlobalScopes()->sole();
 
     $skipped = [['promotion_id' => $automatic->id, 'name' => 'Tự động 10%', 'reason' => 'discount_cap', 'requested_amount' => 15_000]];
+    $breakdown = app(OrderReader::class)->priceBreakdown($order->id);
     expect($order->meta['pricing_trace']['skipped_promotions'])->toEqual($skipped)
-        ->and(app(OrderReader::class)->priceBreakdown($order->id)->skippedPromotions)->toBe($skipped)
-        ->and(app(OrderReader::class)->priceBreakdown($order->id)->toArray())->not->toHaveKey('skipped_promotions');
+        ->and(Arr::sortRecursive($breakdown->skippedPromotions))->toBe(Arr::sortRecursive($skipped))
+        ->and($breakdown->toArray())->not->toHaveKey('skipped_promotions');
 
     $this->actingAs(T::staff(['admin.access', 'orders.view']), 'staff');
     $this->get("/admin/orders/orders/{$order->id}")->assertInertia(fn (AssertableInertia $page) => $page
