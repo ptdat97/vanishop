@@ -8,10 +8,10 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
-use Modules\Shared\Support\StoreClock;
 use Modules\Shared\Contracts\Data\SettingDefinition;
 use Modules\Shared\Contracts\Data\SettingGroup;
 use Modules\Shared\Contracts\Settings;
+use Modules\Shared\Support\StoreClock;
 use Throwable;
 
 /**

@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
  * link nút, ảnh desktop/mobile từ Thư viện ảnh. Mỗi đối tượng catalog một banner.
  *
  * @property int $id
- * @property string $subject_type  `category` | `brand` | `collection`
+ * @property string $subject_type `category` | `brand` | `collection`
  * @property int $subject_id
  * @property array<string, array{title?: ?string, markdown?: ?string, button_text?: ?string}>|null $content
  * @property string|null $button_url
