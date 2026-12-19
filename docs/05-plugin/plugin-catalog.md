@@ -1,6 +1,6 @@
 # Danh mục plugin
 
-> Trạng thái: **Partially Implemented** — đối chiếu 2026-12-12 (Core 0.5.241, Extension API 1.104.0): 38 plugin có trong `custom/plugin/`. Dòng đánh dấu ✅ / **Implemented** có code + test; dòng chỉ ghi đợt (P1–P3, Later) là **Planned** ([status](../00-overview/status.md)). Phiên bản hiện tại của từng plugin: `php artisan vani:plugin:list` hoặc `vanishop.json`; số bản trong bảng là bản ghi nhận mốc tính năng. Tài liệu này chốt **phạm vi** và **extension point** mỗi plugin dùng; cách dùng ở README của từng plugin.
+> Trạng thái: **Partially Implemented** — đối chiếu 2026-12-19 (Core 0.5.248, Extension API 1.110.0): 38 plugin có trong `custom/plugin/`. Dòng đánh dấu ✅ / **Implemented** có code + test; dòng chỉ ghi đợt (P1–P3, Later) là **Planned** ([status](../00-overview/status.md)). Phiên bản hiện tại của từng plugin: `php artisan vani:plugin:list` hoặc `vanishop.json`; số bản trong bảng là bản ghi nhận mốc tính năng. Tài liệu này chốt **phạm vi** và **extension point** mỗi plugin dùng; cách dùng ở README của từng plugin.
 
 > Plugin chuyển từ `VaniCommerce/plugins/` (43 plugin của Owner): phân loại, đợt M1–M3 và quy trình đặc tả → viết lại ở [vanicommerce-plugin-migration](vanicommerce-plugin-migration.md). Plugin mới phát sinh từ đó được thêm vào bảng dưới khi bắt đầu đặc tả.
 

@@ -1,6 +1,6 @@
 # Tính năng theo module
 
-> Trạng thái: **Implemented** — tài liệu mô tả code, đối chiếu ngày 2026-12-12, Core `0.5.246`. Liệt kê **tính năng người dùng thấy được** của 17 module trong `modules/`: màn hình Admin, trang/endpoint storefront, lệnh Artisan, job theo lịch và phản ứng với event của module khác. Contract, bảng sở hữu và bất biến nằm ở `modules/<Tên>/README.md`; nghiệp vụ chi tiết ở tài liệu domain được dẫn link trong từng mục. Mức hoàn thiện tổng hợp: [status](status.md).
+> Trạng thái: **Implemented** — tài liệu mô tả code, đối chiếu ngày 2026-12-19, Core `0.5.248`. Liệt kê **tính năng người dùng thấy được** của 17 module trong `modules/`: màn hình Admin, trang/endpoint storefront, lệnh Artisan, job theo lịch và phản ứng với event của module khác. Contract, bảng sở hữu và bất biến nằm ở `modules/<Tên>/README.md`; nghiệp vụ chi tiết ở tài liệu domain được dẫn link trong từng mục. Mức hoàn thiện tổng hợp: [status](status.md).
 
 ## Cách đọc và đếm lại
 
@@ -78,6 +78,7 @@ Cửa hàng và cấu hình (gộp từ Tenancy):
 | Cài đặt | "Cài đặt hệ thống" theo nhóm (nơi duy nhất đặt cấu hình kinh doanh, vận hành), khoá storefront ngoài, xoá cache (cấu hình plugin ở trang plugin `plugins/{plugin}/settings`) | `settings`, `settings/system/{group}`, `settings/{group}`, `settings/cache/clear`, `settings/storefront-keys/{id}` |
 | Báo cáo | Khung báo cáo do plugin cung cấp (`ReportProvider`), xem + xuất file | `reports`, `reports/{key}`, `reports/{key}/export` |
 | Mở rộng Admin | Nút hành động/công cụ của plugin trên tài nguyên Core, widget dashboard, menu Admin, trang tài khoản khách của plugin | `extensions/{resource}/actions|tools/{plugin}/{key}` |
+| Tác vụ vận hành | Danh sách tác vụ do Core/plugin khai báo (dựng lại chỉ mục, làm nóng ảnh…), chạy tay, xem lần chạy, cảnh báo khi hàng đợi bận | `operations`, `operations/run`, `operations/{task}` |
 | An toàn | Circuit breaker khi plugin lỗi, plugin không tương thích `requires.*` không được nạp, xả dần plugin bị tắt | `vani:plugin:health` (15 phút), `vani:plugin:finish-draining` (5 phút) |
 
 ## Vòng 1 — Commerce Core
@@ -91,7 +92,7 @@ Cửa hàng và cấu hình (gộp từ Tenancy):
 | Ảnh & video | Ảnh theo biến thể (tải lên, chọn từ thư viện, sao chép, sắp xếp), gán ảnh, video sản phẩm (driver plugin, ví dụ YouTube) | `products/{product}/variants/{variant}/images*`, `products/{product}/videos*` |
 | Set bán một SKU | Thẻ "Set gồm các món": tìm món, gợi ý SKU theo cỡ/màu, giá tự tính theo món ([ADR-059](../19-adr/ADR-059-set-sku-components.md)) | `products/{product}/set`, `products/{product}/set/candidates` |
 | Liên kết sản phẩm | Loại liên kết (mua kèm, tương tự…), nhóm sản phẩm liên kết | `link-types`, `products/{product}/links` |
-| Phân loại | Danh mục (cây, đa ngôn ngữ), thương hiệu, thuộc tính + giá trị, bộ sưu tập thủ công/theo luật (xem trước) | `categories`, `brands`, `attributes`, `collections`, `collections/preview` |
+| Phân loại | Danh mục (cây, đa ngôn ngữ), thương hiệu, thuộc tính + giá trị, bộ sưu tập thủ công/tự động theo điều kiện (xem trước) | `categories`, `brands`, `attributes`, `collections`, `collections/preview` |
 | Bộ lọc storefront | Chọn thuộc tính/tuỳ chọn làm facet | `filters` |
 | Nhập/xuất | Xuất file sản phẩm (gồm các món của set); nhập file lớn chạy nền theo lô, xem tiến độ lần chạy | `products/export`, `products/import`, `products/import/runs/{run}` |
 | Thư viện media | Thư mục, tải lên, đổi tên, di chuyển, xoá, điểm lấy nét, ảnh poster video, kích thước ảnh + xoá cache | `media`, `media/folders*`, `media/items*`, `media/sizes*` |
@@ -180,7 +181,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | Nhóm | Tính năng | Route Admin (`orders/…`) |
 |---|---|---|
 | Danh sách đơn | Lọc theo trạng thái/thanh toán, tìm số đơn hoặc SĐT, hàng đợi công việc ("Cần xác nhận"…), nhãn rủi ro | `orders` |
-| Lệnh từng đơn | Xác nhận, huỷ có lý do, huỷ một phần dòng, hoàn tất, ghi chú, đổi địa chỉ trước khi giao, đổi trạng thái (ghi đè có kiểm soát), hành động trạng thái của plugin, gửi xác nhận qua kênh | `orders/{order}/confirm|cancel|cancel-lines|complete|notes|shipping-address|status|status-actions/{code}|confirmation/{channel}` |
+| Lệnh từng đơn | Xác nhận, huỷ có lý do, huỷ một phần dòng, hoàn tất, ghi chú, đổi địa chỉ trước khi giao, đổi size/màu dòng trước khi giao (L41), đổi trạng thái (ghi đè có kiểm soát), hành động trạng thái của plugin, gửi xác nhận qua kênh | `orders/{order}/confirm|cancel|cancel-lines|complete|notes|shipping-address|change-variant|status|status-actions/{code}|confirmation/{channel}` |
 | Hàng loạt | Xác nhận, đổi trạng thái, gửi xác nhận, nhận việc | `orders/bulk-confirm|bulk-status|bulk-confirmation/{channel}|bulk-work` |
 | In & xuất | In phiếu giao (mẫu do plugin thay được), xuất file đơn (quyền `orders.export`) | `orders/print`, `orders/export` |
 | Storefront | Xem đơn bằng token, tra cứu số đơn + SĐT (thông tin bị che), huỷ đơn, xác nhận đã nhận hàng, lịch sử đơn của tài khoản | `/orders/{order}`, `/orders/track`, `/orders/{order}/cancel|received`, `/me/orders*`; Blade `don-hang/{order}`, `tra-cuu-don`, `tai-khoan/don-hang*` |
