@@ -7,6 +7,7 @@ namespace Modules\Storefront\Http\Controllers\Api;
 use Illuminate\Http\JsonResponse;
 use Modules\Cart\Contracts\Data\CartKey;
 use Modules\Checkout\Contracts\Checkout;
+use Modules\Shared\Context\ReadOnlyRequest;
 use Modules\Storefront\Application\CheckoutPresenter;
 use Modules\Storefront\Http\Requests\CheckoutRequestForm;
 
@@ -18,9 +19,10 @@ final class CheckoutController
 {
     public const string IDEMPOTENCY_HEADER = 'Idempotency-Key';
 
-    public function quote(CheckoutRequestForm $request, string $cart, Checkout $checkout, CheckoutPresenter $presenter): JsonResponse
+    public function quote(CheckoutRequestForm $request, string $cart, Checkout $checkout, CheckoutPresenter $presenter, ReadOnlyRequest $readOnly): JsonResponse
     {
-        return response()->json(['data' => $presenter->quote($checkout->quote($request->toCheckoutRequest($this->key($request, $cart))))]);
+        // POST nhưng không ghi dữ liệu nghiệp vụ: đọc một lần trong phạm vi chỉ đọc, như nút "Áp dụng" của trang thanh toán.
+        return $readOnly->run(fn (): JsonResponse => response()->json(['data' => $presenter->quote($checkout->quote($request->toCheckoutRequest($this->key($request, $cart))))]));
     }
 
     public function placeOrder(CheckoutRequestForm $request, string $cart, Checkout $checkout, CheckoutPresenter $presenter): JsonResponse

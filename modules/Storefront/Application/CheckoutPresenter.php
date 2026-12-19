@@ -29,6 +29,7 @@ final class CheckoutPresenter
         private readonly PaymentPresenter $payments,
         private readonly CheckoutFields $fields,
         private readonly Settings $settings,
+        private readonly SetLineItems $setItems,
     ) {}
 
     /**
@@ -54,6 +55,7 @@ final class CheckoutPresenter
     public function quote(CheckoutQuote $quote): array
     {
         $totals = $quote->totals;
+        $components = $this->setItems->forLines(array_column(array_map(fn (TotalsLine $line): array => ['key' => $line->key, 'variant_id' => $line->variantId, 'quantity' => $line->quantity], $totals->lines), null, 'key'));
 
         return [
             'currency' => $totals->currencyCode,
@@ -72,6 +74,7 @@ final class CheckoutPresenter
                 'discount' => $this->money->toArray($line->discount),
                 'total' => $this->money->toArray($line->total()),
                 'options' => $line->options,
+                'components' => $components[$line->key] ?? [],
             ], $totals->lines),
             'adjustments' => array_map(fn (Adjustment $adjustment): array => [
                 'type' => $adjustment->type,

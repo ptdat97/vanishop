@@ -2,9 +2,10 @@
 <ul class="divide-y divide-border border-b border-border text-sm">
     @foreach ($order['lines'] as $line)
         <li class="flex justify-between gap-4 py-3.5">
-            <span>{{ $line['name'] }}@if (($line['variant_label'] ?? '') !== '') <span class="text-muted">({{ $line['variant_label'] }})</span>@endif <span class="tabular-nums text-muted">× {{ $line['quantity'] }}</span>
+            <div>{{ $line['name'] }}@if (($line['variant_label'] ?? '') !== '') <span class="text-muted">({{ $line['variant_label'] }})</span>@endif <span class="tabular-nums text-muted">× {{ $line['quantity'] }}</span>
                 @include('theme::partials.line-options', ['options' => $line['options']])
-            </span>
+                @include('theme::partials.line-components', ['components' => $line['components']])
+            </div>
             <span class="shrink-0 tabular-nums text-foreground">{{ $line['total']['formatted'] ?? '' }}</span>
         </li>
     @endforeach

@@ -18,6 +18,7 @@ final class CartPresenter
     public function __construct(
         private readonly MoneyFormatter $money,
         private readonly Enrichment $enrichment,
+        private readonly SetLineItems $setItems,
     ) {}
 
     /**
@@ -25,6 +26,8 @@ final class CartPresenter
      */
     public function present(CartView $cart): array
     {
+        $components = $this->setItems->forLines(array_column(array_map(fn (CartLineView $line): array => ['id' => $line->id, 'variant_id' => $line->variantId, 'quantity' => $line->quantity], $cart->lines), null, 'id'));
+
         return $this->enrichment->applyOne('cart', [
             'id' => $cart->id,
             'status' => $cart->status,
@@ -60,6 +63,8 @@ final class CartPresenter
                 'line_total' => $this->optional($line->lineTotal),
                 'issues' => $line->issues,
                 'options' => $line->options,
+                // Món của set (ADR-059), số lượng của cả dòng; rỗng với SKU thường.
+                'components' => $components[$line->id] ?? [],
             ], $cart->lines),
         ]);
     }

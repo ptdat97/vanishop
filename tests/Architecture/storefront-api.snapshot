@@ -503,6 +503,13 @@ POST /carts security[none,customerBearer,firstPartySession]
     $.data.lines[].compare_at.amount: integer
     $.data.lines[].compare_at.currency: string
     $.data.lines[].compare_at.formatted: string
+    $.data.lines[].components: array optional
+    $.data.lines[].components[]: object
+    $.data.lines[].components[].name: string
+    $.data.lines[].components[].quantity: integer
+    $.data.lines[].components[].sku: string
+    $.data.lines[].components[].variant: string
+    $.data.lines[].components[].variant_id: integer
     $.data.lines[].id: integer
     $.data.lines[].issues: array
     $.data.lines[].issues[]: string enum[unavailable,insufficient_stock,price_changed]
@@ -603,6 +610,13 @@ GET /carts/{cart} security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].compare_at.amount: integer
     $.data.lines[].compare_at.currency: string
     $.data.lines[].compare_at.formatted: string
+    $.data.lines[].components: array optional
+    $.data.lines[].components[]: object
+    $.data.lines[].components[].name: string
+    $.data.lines[].components[].quantity: integer
+    $.data.lines[].components[].sku: string
+    $.data.lines[].components[].variant: string
+    $.data.lines[].components[].variant_id: integer
     $.data.lines[].id: integer
     $.data.lines[].issues: array
     $.data.lines[].issues[]: string enum[unavailable,insufficient_stock,price_changed]
@@ -715,6 +729,13 @@ POST /carts/{cart}/lines security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].compare_at.amount: integer
     $.data.lines[].compare_at.currency: string
     $.data.lines[].compare_at.formatted: string
+    $.data.lines[].components: array optional
+    $.data.lines[].components[]: object
+    $.data.lines[].components[].name: string
+    $.data.lines[].components[].quantity: integer
+    $.data.lines[].components[].sku: string
+    $.data.lines[].components[].variant: string
+    $.data.lines[].components[].variant_id: integer
     $.data.lines[].id: integer
     $.data.lines[].issues: array
     $.data.lines[].issues[]: string enum[unavailable,insufficient_stock,price_changed]
@@ -841,6 +862,13 @@ DELETE /carts/{cart}/lines/{line} security[cartToken,customerBearer,firstPartySe
     $.data.lines[].compare_at.amount: integer
     $.data.lines[].compare_at.currency: string
     $.data.lines[].compare_at.formatted: string
+    $.data.lines[].components: array optional
+    $.data.lines[].components[]: object
+    $.data.lines[].components[].name: string
+    $.data.lines[].components[].quantity: integer
+    $.data.lines[].components[].sku: string
+    $.data.lines[].components[].variant: string
+    $.data.lines[].components[].variant_id: integer
     $.data.lines[].id: integer
     $.data.lines[].issues: array
     $.data.lines[].issues[]: string enum[unavailable,insufficient_stock,price_changed]
@@ -953,6 +981,13 @@ PATCH /carts/{cart}/lines/{line} security[cartToken,customerBearer,firstPartySes
     $.data.lines[].compare_at.amount: integer
     $.data.lines[].compare_at.currency: string
     $.data.lines[].compare_at.formatted: string
+    $.data.lines[].components: array optional
+    $.data.lines[].components[]: object
+    $.data.lines[].components[].name: string
+    $.data.lines[].components[].quantity: integer
+    $.data.lines[].components[].sku: string
+    $.data.lines[].components[].variant: string
+    $.data.lines[].components[].variant_id: integer
     $.data.lines[].id: integer
     $.data.lines[].issues: array
     $.data.lines[].issues[]: string enum[unavailable,insufficient_stock,price_changed]
@@ -1079,6 +1114,13 @@ PUT /carts/{cart}/selection security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].compare_at.amount: integer
     $.data.lines[].compare_at.currency: string
     $.data.lines[].compare_at.formatted: string
+    $.data.lines[].components: array optional
+    $.data.lines[].components[]: object
+    $.data.lines[].components[].name: string
+    $.data.lines[].components[].quantity: integer
+    $.data.lines[].components[].sku: string
+    $.data.lines[].components[].variant: string
+    $.data.lines[].components[].variant_id: integer
     $.data.lines[].id: integer
     $.data.lines[].issues: array
     $.data.lines[].issues[]: string enum[unavailable,insufficient_stock,price_changed]
@@ -1198,6 +1240,13 @@ PUT /carts/{cart}/vouchers security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].compare_at.amount: integer
     $.data.lines[].compare_at.currency: string
     $.data.lines[].compare_at.formatted: string
+    $.data.lines[].components: array optional
+    $.data.lines[].components[]: object
+    $.data.lines[].components[].name: string
+    $.data.lines[].components[].quantity: integer
+    $.data.lines[].components[].sku: string
+    $.data.lines[].components[].variant: string
+    $.data.lines[].components[].variant_id: integer
     $.data.lines[].id: integer
     $.data.lines[].issues: array
     $.data.lines[].issues[]: string enum[unavailable,insufficient_stock,price_changed]
@@ -1545,6 +1594,13 @@ POST /checkout/{cart}/quote security[cartToken,customerBearer,firstPartySession]
     $.data.lines: array
     $.data.lines[]: object
     $.data.lines[].cart_line_id: integer optional
+    $.data.lines[].components: array optional
+    $.data.lines[].components[]: object
+    $.data.lines[].components[].name: string
+    $.data.lines[].components[].quantity: integer
+    $.data.lines[].components[].sku: string
+    $.data.lines[].components[].variant: string
+    $.data.lines[].components[].variant_id: integer
     $.data.lines[].discount: object optional
     $.data.lines[].discount.amount: integer
     $.data.lines[].discount.currency: string
@@ -1952,6 +2008,13 @@ GET /me/cart security[customerBearer,firstPartySession]
     $.data.lines[].compare_at.amount: integer
     $.data.lines[].compare_at.currency: string
     $.data.lines[].compare_at.formatted: string
+    $.data.lines[].components: array optional
+    $.data.lines[].components[]: object
+    $.data.lines[].components[].name: string
+    $.data.lines[].components[].quantity: integer
+    $.data.lines[].components[].sku: string
+    $.data.lines[].components[].variant: string
+    $.data.lines[].components[].variant_id: integer
     $.data.lines[].id: integer
     $.data.lines[].issues: array
     $.data.lines[].issues[]: string enum[unavailable,insufficient_stock,price_changed]
@@ -2358,6 +2421,13 @@ GET /me/orders security[customerBearer,firstPartySession]
     $.data[].lines[].compare_at.amount: integer
     $.data[].lines[].compare_at.currency: string
     $.data[].lines[].compare_at.formatted: string
+    $.data[].lines[].components: array optional
+    $.data[].lines[].components[]: object
+    $.data[].lines[].components[].name: string
+    $.data[].lines[].components[].quantity: integer
+    $.data[].lines[].components[].sku: string
+    $.data[].lines[].components[].variant: string
+    $.data[].lines[].components[].variant_id: integer
     $.data[].lines[].discount: object optional
     $.data[].lines[].discount.amount: integer
     $.data[].lines[].discount.currency: string
@@ -2592,6 +2662,13 @@ GET /me/orders/{order} security[customerBearer,firstPartySession]
     $.data.lines[].compare_at.amount: integer
     $.data.lines[].compare_at.currency: string
     $.data.lines[].compare_at.formatted: string
+    $.data.lines[].components: array optional
+    $.data.lines[].components[]: object
+    $.data.lines[].components[].name: string
+    $.data.lines[].components[].quantity: integer
+    $.data.lines[].components[].sku: string
+    $.data.lines[].components[].variant: string
+    $.data.lines[].components[].variant_id: integer
     $.data.lines[].discount: object optional
     $.data.lines[].discount.amount: integer
     $.data.lines[].discount.currency: string
@@ -2822,6 +2899,13 @@ POST /me/orders/{order}/cancel security[customerBearer,firstPartySession]
     $.data.lines[].compare_at.amount: integer
     $.data.lines[].compare_at.currency: string
     $.data.lines[].compare_at.formatted: string
+    $.data.lines[].components: array optional
+    $.data.lines[].components[]: object
+    $.data.lines[].components[].name: string
+    $.data.lines[].components[].quantity: integer
+    $.data.lines[].components[].sku: string
+    $.data.lines[].components[].variant: string
+    $.data.lines[].components[].variant_id: integer
     $.data.lines[].discount: object optional
     $.data.lines[].discount.amount: integer
     $.data.lines[].discount.currency: string
@@ -3166,6 +3250,13 @@ GET /orders/track security[]
     $.data.lines[].compare_at.amount: integer
     $.data.lines[].compare_at.currency: string
     $.data.lines[].compare_at.formatted: string
+    $.data.lines[].components: array optional
+    $.data.lines[].components[]: object
+    $.data.lines[].components[].name: string
+    $.data.lines[].components[].quantity: integer
+    $.data.lines[].components[].sku: string
+    $.data.lines[].components[].variant: string
+    $.data.lines[].components[].variant_id: integer
     $.data.lines[].discount: object optional
     $.data.lines[].discount.amount: integer
     $.data.lines[].discount.currency: string
@@ -3396,6 +3487,13 @@ GET /orders/{order} security[orderToken,customerBearer,firstPartySession]
     $.data.lines[].compare_at.amount: integer
     $.data.lines[].compare_at.currency: string
     $.data.lines[].compare_at.formatted: string
+    $.data.lines[].components: array optional
+    $.data.lines[].components[]: object
+    $.data.lines[].components[].name: string
+    $.data.lines[].components[].quantity: integer
+    $.data.lines[].components[].sku: string
+    $.data.lines[].components[].variant: string
+    $.data.lines[].components[].variant_id: integer
     $.data.lines[].discount: object optional
     $.data.lines[].discount.amount: integer
     $.data.lines[].discount.currency: string
@@ -3626,6 +3724,13 @@ POST /orders/{order}/cancel security[orderToken,customerBearer,firstPartySession
     $.data.lines[].compare_at.amount: integer
     $.data.lines[].compare_at.currency: string
     $.data.lines[].compare_at.formatted: string
+    $.data.lines[].components: array optional
+    $.data.lines[].components[]: object
+    $.data.lines[].components[].name: string
+    $.data.lines[].components[].quantity: integer
+    $.data.lines[].components[].sku: string
+    $.data.lines[].components[].variant: string
+    $.data.lines[].components[].variant_id: integer
     $.data.lines[].discount: object optional
     $.data.lines[].discount.amount: integer
     $.data.lines[].discount.currency: string
@@ -3930,6 +4035,13 @@ POST /orders/{order}/received security[orderToken,customerBearer,firstPartySessi
     $.data.lines[].compare_at.amount: integer
     $.data.lines[].compare_at.currency: string
     $.data.lines[].compare_at.formatted: string
+    $.data.lines[].components: array optional
+    $.data.lines[].components[]: object
+    $.data.lines[].components[].name: string
+    $.data.lines[].components[].quantity: integer
+    $.data.lines[].components[].sku: string
+    $.data.lines[].components[].variant: string
+    $.data.lines[].components[].variant_id: integer
     $.data.lines[].discount: object optional
     $.data.lines[].discount.amount: integer
     $.data.lines[].discount.currency: string
@@ -4174,6 +4286,13 @@ POST /orders/{order}/returns security[orderToken,customerBearer,firstPartySessio
     $.data.lines[].compare_at.amount: integer
     $.data.lines[].compare_at.currency: string
     $.data.lines[].compare_at.formatted: string
+    $.data.lines[].components: array optional
+    $.data.lines[].components[]: object
+    $.data.lines[].components[].name: string
+    $.data.lines[].components[].quantity: integer
+    $.data.lines[].components[].sku: string
+    $.data.lines[].components[].variant: string
+    $.data.lines[].components[].variant_id: integer
     $.data.lines[].discount: object optional
     $.data.lines[].discount.amount: integer
     $.data.lines[].discount.currency: string
@@ -4460,6 +4579,13 @@ POST /orders/{order}/returns/{return}/cancel security[orderToken,customerBearer,
     $.data.lines[].compare_at.amount: integer
     $.data.lines[].compare_at.currency: string
     $.data.lines[].compare_at.formatted: string
+    $.data.lines[].components: array optional
+    $.data.lines[].components[]: object
+    $.data.lines[].components[].name: string
+    $.data.lines[].components[].quantity: integer
+    $.data.lines[].components[].sku: string
+    $.data.lines[].components[].variant: string
+    $.data.lines[].components[].variant_id: integer
     $.data.lines[].discount: object optional
     $.data.lines[].discount.amount: integer
     $.data.lines[].discount.currency: string
@@ -4697,6 +4823,13 @@ POST /orders/{order}/returns/{return}/photos security[orderToken,customerBearer,
     $.data.lines[].compare_at.amount: integer
     $.data.lines[].compare_at.currency: string
     $.data.lines[].compare_at.formatted: string
+    $.data.lines[].components: array optional
+    $.data.lines[].components[]: object
+    $.data.lines[].components[].name: string
+    $.data.lines[].components[].quantity: integer
+    $.data.lines[].components[].sku: string
+    $.data.lines[].components[].variant: string
+    $.data.lines[].components[].variant_id: integer
     $.data.lines[].discount: object optional
     $.data.lines[].discount.amount: integer
     $.data.lines[].discount.currency: string
@@ -4941,6 +5074,13 @@ POST /orders/{order}/returns/{return}/shipped security[orderToken,customerBearer
     $.data.lines[].compare_at.amount: integer
     $.data.lines[].compare_at.currency: string
     $.data.lines[].compare_at.formatted: string
+    $.data.lines[].components: array optional
+    $.data.lines[].components[]: object
+    $.data.lines[].components[].name: string
+    $.data.lines[].components[].quantity: integer
+    $.data.lines[].components[].sku: string
+    $.data.lines[].components[].variant: string
+    $.data.lines[].components[].variant_id: integer
     $.data.lines[].discount: object optional
     $.data.lines[].discount.amount: integer
     $.data.lines[].discount.currency: string

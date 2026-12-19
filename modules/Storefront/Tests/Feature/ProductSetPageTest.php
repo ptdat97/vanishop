@@ -1,15 +1,20 @@
 <?php
 
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Application\Products\ProductInput;
 use Modules\Catalog\Application\Products\ProductService;
+use Modules\Catalog\Contracts\Data\VariantOptionsText;
+use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Catalog\Domain\ProductStatus;
 use Modules\Catalog\Persistence\Models\Product;
+use Modules\Catalog\Persistence\Models\Variant;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
+use Tests\Support\QueryLog;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
@@ -69,4 +74,45 @@ it('cache trang set làm mới khi món đổi tên', function () {
     $this->artisan('vani:page-cache:invalidate')->assertSuccessful();
 
     $this->get($this->page)->assertHeader('X-Vani-Cache', 'MISS')->assertSee('Chân váy chữ A');
+});
+
+it('giỏ, báo giá và đơn liệt kê các món của set theo số lượng của dòng; SKU thường rỗng; Blade in cùng danh sách', function () {
+    $api = '/api/storefront/v1';
+    $this->post('/gio-hang', ['variant_id' => $this->setM->id, 'quantity' => 2]);
+    $this->post('/gio-hang', ['variant_id' => $this->topS->id, 'quantity' => 1]);
+    ['id' => $cartId, 'token' => $token] = session('vani.cart');
+    $headers = ['X-Vani-Cart-Token' => $token];
+    $label = fn (Variant $variant): string => VariantOptionsText::label(app(VariantDirectory::class)->find([$variant->id])[$variant->id]->options);
+    $items = [
+        ['variant_id' => $this->topM->id, 'sku' => $this->topM->sku, 'name' => 'Đầm lụa', 'variant' => $label($this->topM), 'quantity' => 2],
+        ['variant_id' => $this->skirt->id, 'sku' => $this->skirt->sku, 'name' => 'Chân váy xoè', 'variant' => $label($this->skirt), 'quantity' => 4],
+    ];
+    $printed = ['data-line-components', 'Chân váy xoè', '× 4'];
+
+    expect(collect($this->getJson("{$api}/carts/{$cartId}", $headers)->assertOk()->json('data.lines'))->pluck('components', 'variant_id')->all())
+        ->toBe([$this->setM->id => $items, $this->topS->id => []]);
+    $quote = $this->postJson("{$api}/checkout/{$cartId}/quote", [], $headers)->assertOk()->json('data');
+    expect(collect($quote['lines'])->pluck('components', 'variant_id')->all())->toBe([$this->setM->id => $items, $this->topS->id => []]);
+    $this->get('/gio-hang')->assertOk()->assertSeeInOrder($printed, false);
+    $this->get('/thanh-toan')->assertOk()->assertSeeInOrder($printed, false);
+
+    $placed = $this->post('/thanh-toan', C::orderPayload(['expected_total' => $quote['total']['amount'], 'idempotency_key' => 'set-order-0001']))->assertRedirectContains('/don-hang/');
+    $orderId = basename((string) parse_url((string) $placed->headers->get('Location'), PHP_URL_PATH));
+    // Đơn giữ món chụp lúc đặt dù set đổi món sau đó.
+    DB::table('variant_components')->where('variant_id', $this->setM->id)->update(['quantity' => 9]);
+    $this->get("/don-hang/{$orderId}")->assertOk()->assertSeeInOrder($printed, false);
+    $lines = $this->getJson("{$api}/orders/{$orderId}", ['X-Vani-Order-Token' => session("vani.orders.{$orderId}.token")])->assertOk()->json('data.lines');
+    expect(collect($lines)->pluck('components', 'variant_id')->all())->toBe([$this->setM->id => $items, $this->topS->id => []]);
+});
+
+it('giỏ có set: các món đọc gộp một lần dù nhiều dòng set', function () {
+    $this->post('/gio-hang', ['variant_id' => $this->setS->id, 'quantity' => 1]);
+    $this->post('/gio-hang', ['variant_id' => $this->setM->id, 'quantity' => 1]);
+    app()->forgetScopedInstances();
+
+    DB::enableQueryLog();
+    $this->get('/gio-hang')->assertOk()->assertSee('data-line-components', false);
+    $repeated = collect(QueryLog::entries())->countBy(fn (array $query): string => serialize([$query['query'], $query['bindings']]))->filter(fn (int $count): bool => $count > 1);
+
+    expect($repeated->all())->toBe([]);
 });

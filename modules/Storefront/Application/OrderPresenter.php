@@ -85,6 +85,8 @@ final class OrderPresenter
                 'quantity' => $line['quantity'], 'unit_price' => $money($line['unit_amount']), 'compare_at' => $money($line['compare_at_amount']),
                 'discount' => $money($line['discount_amount']), 'total' => $money($line['total_amount']),
                 'options' => $line['options'] ?? [],
+                // Món của set chụp lúc đặt (ADR-059), số lượng của cả dòng; rỗng với SKU thường.
+                'components' => $line['components'] ?? [],
             ], $order->lines),
             'adjustments' => array_map(fn (array $adjustment): array => ['type' => $adjustment['type'], 'code' => $adjustment['code'], 'label' => $adjustment['label'], 'amount' => $money($adjustment['amount'])], $order->adjustments),
             'subtotal' => $money($order->amounts['subtotal']),

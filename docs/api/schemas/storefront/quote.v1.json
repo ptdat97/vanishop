@@ -165,6 +165,38 @@
                                 ]
                             }
                         }
+                    },
+                    "components": {
+                        "type": "array",
+                        "description": "Món của set theo khai báo hiện tại (ADR-059), số lượng đã nhân số set của dòng; rỗng với SKU thường. Tiền chỉ nằm ở dòng set.",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "variant_id",
+                                "sku",
+                                "name",
+                                "variant",
+                                "quantity"
+                            ],
+                            "properties": {
+                                "variant_id": {
+                                    "type": "integer"
+                                },
+                                "sku": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "variant": {
+                                    "type": "string",
+                                    "description": "Phân loại của món, vd. \"Trắng / M\"; rỗng khi món không có tuỳ chọn."
+                                },
+                                "quantity": {
+                                    "type": "integer"
+                                }
+                            }
+                        }
                     }
                 }
             }

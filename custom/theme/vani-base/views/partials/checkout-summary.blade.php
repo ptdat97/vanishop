@@ -11,10 +11,11 @@
                     @endif
                     <span class="vani-badge absolute -right-2 -top-2 bg-primary font-medium" aria-label="{{ __('theme::checkout.quantity_badge', ['quantity' => $line['quantity']]) }}">{{ $line['quantity'] }}</span>
                 </span>
-                <span class="min-w-0 flex-1">
+                <div class="min-w-0 flex-1">
                     <span class="block break-words font-normal text-foreground">{{ $line['name'] }}</span>
                     @if (($line['variant_label'] ?? '') !== '')<span class="block text-xs text-muted">{{ $line['variant_label'] }}</span>@endif
-                </span>
+                    @include('theme::partials.line-components', ['components' => $line['components']])
+                </div>
                 <span class="shrink-0 tabular-nums text-foreground">{{ $line['total']['formatted'] }}</span>
             </li>
         @endforeach

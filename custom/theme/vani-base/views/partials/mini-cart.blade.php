@@ -23,6 +23,7 @@
                         <a href="{{ vani_route('storefront.product', $line['product']['slug']) }}" class="line-clamp-2 wrap-anywhere font-normal text-foreground"><span class="vani-hover-underline">{{ $line['product']['name'] }}</span></a>
                         @if ($line['product']['variant_label'] !== '')<p class="mt-0.5 text-xs text-muted">{{ $line['product']['variant_label'] }}</p>@endif
                         @include('theme::partials.line-options', ['options' => $line['options']])
+                        @include('theme::partials.line-components', ['components' => $line['components']])
                     @else
                         <p class="font-medium text-muted">{{ __('theme::cart.product_no_longer_available') }}</p>
                     @endif
