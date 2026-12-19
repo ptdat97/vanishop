@@ -52,13 +52,13 @@ function checkoutCarts(int $count, int $variantId): array
 /**
  * @param  list<array{0: string, 1: string, 2: string}>  $orders  [publicId, token, idempotencyKey]
  * @param  list<string>  $vouchers
- * @return list<Closure>
+ * @return list<Closure(): array{code: string, details: array<string, mixed>}>
  */
 function placeOrderTasks(array $orders, int $expectedTotal, array $vouchers = []): array
 {
     $tasks = [];
     foreach ($orders as [$publicId, $token, $idempotencyKey]) {
-        $tasks[] = static function () use ($publicId, $token, $idempotencyKey, $expectedTotal, $vouchers): string {
+        $tasks[] = static function () use ($publicId, $token, $idempotencyKey, $expectedTotal, $vouchers): array {
             app(CurrentContext::class)->set(new ContextScope(Actor::guest(), 'vi'));
             $payload = C::orderPayload();
 
@@ -67,9 +67,9 @@ function placeOrderTasks(array $orders, int $expectedTotal, array $vouchers = []
                     new CartKey($publicId, $token), $payload['contact'], $payload['shipping_address'], 'standard', 'cod', $vouchers, null, $expectedTotal,
                 ), $idempotencyKey);
 
-                return 'ok';
+                return ['code' => 'ok', 'details' => []];
             } catch (BusinessRuleViolation $exception) {
-                return $exception->errorCode();
+                return ['code' => $exception->errorCode(), 'details' => $exception->details()];
             }
         };
     }
@@ -82,7 +82,7 @@ it('8 khách cùng đặt SKU chỉ còn 3 → đúng 3 đơn, tồn giữ đún
     $orders = array_map(fn (array $cart, int $i): array => [...$cart, "key-{$i}-abcdef"], $carts, array_keys($carts));
 
     $results = Concurrency::driver('process')->run(placeOrderTasks($orders, 330_000));
-    $counts = array_count_values($results);
+    $counts = array_count_values(array_column($results, 'code'));
 
     expect($counts['ok'] ?? 0)->toBe(3)
         ->and(array_diff(array_keys($counts), ['ok', 'inventory.insufficient_stock', 'checkout.invalid']))->toBe([])
@@ -100,13 +100,20 @@ it('voucher còn 2 lượt, 6 khách cùng dùng → đúng 2 đơn có giảm g
     $orders = array_map(fn (array $cart, int $i): array => [...$cart, "key-{$i}-voucher"], $carts, array_keys($carts));
 
     $results = Concurrency::driver('process')->run(placeOrderTasks($orders, 300_000, ['FLASH']));
-    $counts = array_count_values($results);
+    $counts = array_count_values(array_column($results, 'code'));
 
     expect($counts['ok'] ?? 0)->toBe(2)
-        ->and(array_diff(array_keys($counts), ['ok', 'promotion.voucher_exhausted', 'checkout.totals_changed']))->toBe([])
+        ->and(($counts['promotion.voucher_exhausted'] ?? 0) + ($counts['checkout.voucher_rejected'] ?? 0))->toBe(4)
         ->and((int) DB::table('vouchers')->where('code', 'FLASH')->value('used_count'))->toBe(2)
+        ->and((int) DB::table('orders')->count())->toBe(2)
         ->and((int) DB::table('orders')->where('discount_amount', 30_000)->count())->toBe(2)
         ->and((int) DB::table('stock_levels')->where('variant_id', $this->s->id)->value('reserved'))->toBe(2);
+
+    foreach ($results as $result) {
+        if ($result['code'] === 'checkout.voucher_rejected') {
+            expect($result['details']['vouchers'])->toBe([['code' => 'FLASH', 'reason' => 'exhausted', 'hint' => null]]);
+        }
+    }
 });
 
 it('một giỏ gửi đặt hàng 5 lần song song (khác key) → một đơn', function () {
@@ -115,6 +122,6 @@ it('một giỏ gửi đặt hàng 5 lần song song (khác key) → một đơn
 
     $results = Concurrency::driver('process')->run(placeOrderTasks($orders, 330_000));
 
-    expect(array_count_values($results))->toEqualCanonicalizing(['cart.closed' => 4, 'ok' => 1])
+    expect(array_count_values(array_column($results, 'code')))->toEqualCanonicalizing(['cart.closed' => 4, 'ok' => 1])
         ->and((int) DB::table('orders')->count())->toBe(1);
 });
