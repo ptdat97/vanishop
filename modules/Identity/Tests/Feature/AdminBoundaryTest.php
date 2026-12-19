@@ -44,6 +44,7 @@ it('khởi động dùng đường dẫn Admin đã lưu: route Admin, Horizon, 
     Cache::store('file')->forever('vani:admin-path', 'quan-tri-7f3k');
     $this->refreshApplication();
     $this->withoutVite(); // app mới: tắt Vite lại như TestCase::setUp (không phụ thuộc public/build)
+    $this->artisan('migrate', ['--force' => true])->assertSuccessful(); // DB in-memory của app mới trống; trang 404 đọc bảng settings
 
     $this->get('/quan-tri-7f3k/login')->assertOk();
     $this->get('/admin/login')->assertNotFound();

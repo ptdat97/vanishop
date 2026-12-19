@@ -99,7 +99,7 @@ it('calculator của plugin hiện đúng chỗ trong luồng; ngoài dải 300�
     // Chốt chặn chạy trước thuế (0.5.190): hook totals → guard → tax.
     expect($position('TotalsCalculator guard'))->toBe($position('TotalsCalculator fees') + 2)
         ->and($position('TotalsCalculator tax'))->toBe($position('TotalsCalculator guard') + 1)
-        ->and(app(TotalsPipeline::class)->steps()[array_search('guard', array_map(fn ($step) => is_string($step) ? $step : $step->code(), app(TotalsPipeline::class)->steps()), true) - 1])
+        ->and(app(TotalsPipeline::class)->steps()[array_search('guard', array_map(fn (mixed $step) => is_string($step) ? $step : $step->code(), app(TotalsPipeline::class)->steps()), true) - 1])
         ->toBe(TotalsPipeline::TOTALS_HOOK);
 
     FlowTestCalculator::$priority = 950;

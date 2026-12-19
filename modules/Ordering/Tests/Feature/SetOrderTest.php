@@ -55,7 +55,7 @@ it('checkout một SKU set: một dòng đơn theo giá set, chụp món kèm gi
     // Sửa set sau khi đặt: đơn cũ giữ bản chụp.
     T::seed(fn () => app(VariantComponentEditor::class)->replace($this->setS->id, [$this->bag->id => 3]));
     $components = app(OrderReader::class)->lines($order->id)[0]->components;
-    expect(array_map(fn ($component) => [$component->variantId, $component->sku, $component->quantity, $component->listAmount], $components))
+    expect(array_map(fn (mixed $component) => [$component->variantId, $component->sku, $component->quantity, $component->listAmount], $components))
         ->toBe([[$this->topS->id, $this->topS->sku, 1, 300_000], [$this->bag->id, $this->bag->sku, 1, 100_000]]);
 });
 
@@ -92,7 +92,7 @@ it('đổi cỡ một phần set dùng chung túi: tách dòng, mỗi dòng có 
         'line_id' => $order->lines()->sole()->id, 'variant_id' => $this->setM->id, 'quantity' => 1, 'reason' => 'khách đổi size', 'lock_version' => $order->fresh()->lock_version,
     ])->assertSessionHasNoErrors();
 
-    $components = array_map(fn ($line) => [$line->variantId, $line->quantity, array_column($line->components, 'quantity', 'variantId')], app(OrderReader::class)->lines($order->id));
+    $components = array_map(fn (mixed $line) => [$line->variantId, $line->quantity, array_column($line->components, 'quantity', 'variantId')], app(OrderReader::class)->lines($order->id));
     expect($components)->toBe([
         [$this->setS->id, 1, [$this->topS->id => 1, $this->bag->id => 1]],
         [$this->setM->id, 1, [$this->topM->id => 1, $this->bag->id => 1]],

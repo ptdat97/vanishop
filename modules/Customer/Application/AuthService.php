@@ -427,7 +427,7 @@ final class AuthService
 
         DB::transaction(function () use ($customer, $new, $kept): void {
             $customer->update(['password' => $new]);
-            $this->tokensOf($customer->id)->when($kept instanceof CustomerAccessToken, fn ($query) => $query->whereKeyNot($kept->getKey()))->delete();
+            $this->tokensOf($customer->id)->when($kept instanceof CustomerAccessToken, fn (Builder $query) => $query->whereKeyNot($kept->getKey()))->delete();
         });
     }
 

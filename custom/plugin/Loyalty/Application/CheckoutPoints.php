@@ -11,6 +11,7 @@ use Modules\Checkout\Contracts\Data\Totals;
 use Modules\Checkout\Contracts\Data\TotalsContext;
 use Modules\Checkout\Contracts\Data\TotalsLine;
 use Modules\Extension\Contracts\Data\FieldDefinition;
+use Modules\Ordering\Contracts\Data\OrderLineData;
 use Modules\Ordering\Contracts\Data\PlacedOrder;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Shared\Domain\Money\Money;
@@ -151,7 +152,7 @@ final class CheckoutPoints
         if ($order === null || $order->customerId === null || ! is_array($redeem) || (int) ($redeem['redeem_points'] ?? 0) <= 0) {
             return;
         }
-        $base = array_sum(array_map(fn ($line): int => max(0, $line->totalAmount), $this->orders->lines($order->id)));
+        $base = array_sum(array_map(fn (OrderLineData $line): int => max(0, $line->totalAmount), $this->orders->lines($order->id)));
         $this->ledger->redeem($order->customerId, $order->id, (int) $redeem['redeem_points'], (int) $redeem['redeem_amount'], $base);
     }
 

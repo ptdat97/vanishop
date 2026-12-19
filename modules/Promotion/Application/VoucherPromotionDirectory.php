@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Promotion\Application;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Modules\Promotion\Contracts\Data\VoucherPromotion;
 use Modules\Promotion\Contracts\VoucherPromotions;
@@ -16,7 +17,7 @@ final class VoucherPromotionDirectory implements VoucherPromotions
         return Promotion::query()
             ->where('requires_voucher', true)
             ->where('status', 'active')
-            ->where(fn ($query) => $query->whereNull('ends_at')->orWhere('ends_at', '>', Carbon::createFromTimestamp($now)))
+            ->where(fn (Builder $query) => $query->whereNull('ends_at')->orWhere('ends_at', '>', Carbon::createFromTimestamp($now)))
             ->orderByDesc('id')
             ->get()
             ->map(fn (Promotion $promotion): VoucherPromotion => $this->present($promotion, $now))

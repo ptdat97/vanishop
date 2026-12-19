@@ -232,7 +232,7 @@ it('gộp giỏ: kẹp theo số có thể bán của cả variant khi variant n
     $view = $this->carts->merge($guest, $member);
 
     // Còn 2 chiếc M: dòng thường cộng dồn lên 2, dòng khắc tên không còn hàng để nhận.
-    expect(array_sum(array_map(fn ($line): int => $line->quantity, $view->lines)))->toBe(2)
+    expect(array_sum(array_map(fn (mixed $line): int => $line->quantity, $view->lines)))->toBe(2)
         ->and($view->lines)->toHaveCount(1)
         ->and($view->isCheckoutReady())->toBeTrue();
 });

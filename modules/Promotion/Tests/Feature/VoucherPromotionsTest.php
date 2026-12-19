@@ -26,7 +26,7 @@ it('liệt kê khuyến mãi cần mã đang bật, chưa kết thúc (kể cả
 
     $list = app(VoucherPromotions::class)->available(now()->getTimestamp());
 
-    expect(array_map(fn ($p) => $p->name, $list))->toBe(['Sắp tới', 'Chào mừng'])
+    expect(array_map(fn (mixed $p) => $p->name, $list))->toBe(['Sắp tới', 'Chào mừng'])
         ->and($list[0]->id)->toBe($upcoming->id)
         ->and($list[0]->running)->toBeFalse()->and($list[0]->usable)->toBeTrue()
         ->and($list[0]->startsAt)->toBe(now()->addDay()->getTimestamp())

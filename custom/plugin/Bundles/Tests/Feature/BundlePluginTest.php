@@ -368,7 +368,7 @@ it('danh sách combo: lọc đang chạy / ngoài thời gian / tắt, sắp x�
     $url = route('admin.plugins.vani-bundles.index');
 
     foreach (['running' => 'chay', 'outside_period' => 'sap', 'off' => 'tat'] as $state => $slug) {
-        $this->get("{$url}?state={$state}")->assertInertia(fn (Assert $page) => $page->where('bundles', fn ($rows) => collect($rows)->pluck('slug')->contains($slug) && ! collect($rows)->pluck('slug')->intersect(array_diff(['chay', 'sap', 'tat'], [$slug]))->count()));
+        $this->get("{$url}?state={$state}")->assertInertia(fn (Assert $page) => $page->where('bundles', fn (mixed $rows) => collect($rows)->pluck('slug')->contains($slug) && ! collect($rows)->pluck('slug')->intersect(array_diff(['chay', 'sap', 'tat'], [$slug]))->count()));
     }
     $this->get("{$url}?sort=discount_percent&direction=asc&q=a")->assertInertia(fn (Assert $page) => $page->where('bundles.0.slug', 'sap')->where('sort.key', 'discount_percent'));
 });

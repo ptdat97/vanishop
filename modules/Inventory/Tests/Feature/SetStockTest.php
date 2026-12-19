@@ -124,7 +124,7 @@ it('nhả một phần chỉ động tới hàng của set, trọn bộ theo kho
 
     $this->reservations->releaseQuantities('order:1', [($this->line)(1)], 'bớt 1 set');
     $held = $this->reservations->reservedLines('order:1');
-    expect(collect($held)->where('setVariantId', $this->set->id)->groupBy('locationId')->map(fn ($rows) => $rows->pluck('quantity', 'variantId')->all())->values()->all())->toBe([$this->recipe])
+    expect(collect($held)->where('setVariantId', $this->set->id)->groupBy('locationId')->map(fn (mixed $rows) => $rows->pluck('quantity', 'variantId')->all())->values()->all())->toBe([$this->recipe])
         ->and(collect($held)->whereNull('setVariantId')->pluck('quantity', 'variantId')->all())->toBe([$this->top->id => 1]);
 
     $this->reservations->commit('order:1');

@@ -266,7 +266,7 @@ it('lên lịch dọn token hết hạn theo từng broker Admin và giữ token
     Password::broker($broker)->createToken($this->owner);
     DB::table($table)->where('email', $oldStaff->email)->update(['created_at' => now()->subMinutes($expiredMinutes)]);
 
-    $scheduled = collect(app(Schedule::class)->events())->first(fn ($event): bool => str_ends_with((string) $event->command, "auth:clear-resets '{$broker}'"));
+    $scheduled = collect(app(Schedule::class)->events())->first(fn (mixed $event): bool => str_ends_with((string) $event->command, "auth:clear-resets '{$broker}'"));
     expect($scheduled)->not->toBeNull();
     $this->artisan('auth:clear-resets', ['name' => $broker])->assertSuccessful();
 

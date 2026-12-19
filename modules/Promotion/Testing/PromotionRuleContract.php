@@ -37,7 +37,7 @@ final class PromotionRuleContract
             it('cấu hình hợp lệ không có lỗi; cấu hình sai có lỗi dạng chuỗi', function () use ($rule, $valid, $invalid): void {
                 expect($rule()->validateConfig($valid))->toBe([]);
                 if ($invalid !== null) {
-                    expect($rule()->validateConfig($invalid))->not->toBe([])->each(fn ($message) => $message->toBeString());
+                    expect($rule()->validateConfig($invalid))->not->toBe([])->each(fn (mixed $message) => $message->toBeString());
                 }
             });
 

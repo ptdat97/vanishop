@@ -99,7 +99,7 @@ it('khuyến mãi do plugin quản lý: Admin không chọn/gắn được vào 
     $managed = C::promotion(['name' => 'Combo của plugin']);
     T::seed(fn () => $managed->update(['managed_by' => 'vani.bundles', 'managed_key' => '7', 'status' => 'active']));
 
-    $this->get("{$this->base}/create")->assertInertia(fn (Assert $page) => $page->where('promotions', fn ($promotions): bool => collect($promotions)->pluck('id')->doesntContain($managed->id)));
+    $this->get("{$this->base}/create")->assertInertia(fn (Assert $page) => $page->where('promotions', fn (mixed $promotions): bool => collect($promotions)->pluck('id')->doesntContain($managed->id)));
     $this->post($this->base, ($this->payload)(['promotion_ids' => [$managed->id]]))->assertSessionHasErrors('promotion_ids');
     expect(Campaign::query()->count())->toBe(0)->and($managed->fresh()->status)->toBe('active');
 
@@ -187,5 +187,5 @@ it('danh sách campaign đếm bảng giá theo từng campaign, số truy vấn
 
     expect($queries())->toBe($one);
     $this->get($this->base)->assertInertia(fn (Assert $page) => $page->has('campaigns', 6)
-        ->where('campaigns', fn ($campaigns): bool => collect($campaigns)->pluck('price_lists_count', 'code')->filter()->all() === ['sale-1111' => 1]));
+        ->where('campaigns', fn (mixed $campaigns): bool => collect($campaigns)->pluck('price_lists_count', 'code')->filter()->all() === ['sale-1111' => 1]));
 });

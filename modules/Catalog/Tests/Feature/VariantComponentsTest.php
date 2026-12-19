@@ -31,7 +31,7 @@ it('lưu món của set theo thứ tự, thay cả danh sách, ghi nhật ký v�
 
     $components = app(VariantComponents::class)->of([$this->set->id, $this->top->id]);
     expect(array_keys($components))->toBe([$this->set->id])
-        ->and(array_map(fn ($component) => [$component->variantId, $component->quantity, $component->active], $components[$this->set->id]))
+        ->and(array_map(fn (mixed $component) => [$component->variantId, $component->quantity, $component->active], $components[$this->set->id]))
         ->toBe([[$this->skirt->id, 1, true], [$this->top->id, 2, true]])
         ->and(app(VariantComponents::class)->setsContaining([$this->top->id]))->toBe([$this->set->id])
         ->and(DB::table('audit_logs')->where('action', 'catalog.variant.components_changed')->count())->toBe(1);

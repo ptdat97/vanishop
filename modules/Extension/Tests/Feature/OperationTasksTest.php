@@ -91,7 +91,7 @@ it('chỉ nhân viên có system.monitor xem được; nút chạy theo system.o
     $this->get('/admin/operations')->assertInertia(fn (Assert $page) => $page
         ->component('Extension::Operations/Index')
         ->where('canRun', false)
-        ->where('tasks', fn ($tasks) => collect($tasks)->firstWhere('key', 'payment.expire')['schedule'] === __('extension::texts.operations.schedule.every_minute')));
+        ->where('tasks', fn (mixed $tasks) => collect($tasks)->firstWhere('key', 'payment.expire')['schedule'] === __('extension::texts.operations.schedule.every_minute')));
     $this->get('/admin/operations/payment.expire')->assertInertia(fn (Assert $page) => $page->component('Extension::Operations/Show')->where('task.key', 'payment.expire'));
     $this->get('/admin/operations/khong-co')->assertNotFound();
     $this->post('/admin/operations/run', ['keys' => ['payment.expire']])->assertForbidden();
@@ -105,7 +105,7 @@ it('ẩn tác vụ của plugin không bật', function () {
 
     ($this->as)(['system.monitor']);
     $this->get('/admin/operations')->assertInertia(fn (Assert $page) => $page
-        ->where('tasks', fn ($tasks) => collect($tasks)->pluck('key')->doesntContain('ghost.task')));
+        ->where('tasks', fn (mixed $tasks) => collect($tasks)->pluck('key')->doesntContain('ghost.task')));
     $this->get('/admin/operations/ghost.task')->assertNotFound();
 });
 
@@ -180,7 +180,7 @@ it('chạy ngay: tác vụ ngắn chạy xong trong request, tác vụ dài xế
 
     $this->post('/admin/operations/run', ['keys' => []])->assertSessionHasErrors('keys');
     $this->get('/admin/operations')->assertInertia(fn (Assert $page) => $page
-        ->where('tasks', fn ($tasks) => collect($tasks)->firstWhere('key', 'catalog.rebuild-listing')['status'] === 'queued'));
+        ->where('tasks', fn (mixed $tasks) => collect($tasks)->firstWhere('key', 'catalog.rebuild-listing')['status'] === 'queued'));
 });
 
 it('tác vụ ngắn chạy lỗi: báo lỗi ngay trên trang', function () {
@@ -246,7 +246,7 @@ it('báo trễ lịch khi tác vụ theo lịch lâu không chạy, bị ngắt 
     OperationTaskState::query()->create(['task_key' => 'payment.refunds', 'status' => OperationRunRecorder::SUCCEEDED, 'started_at' => now()]);
 
     ($this->as)(['system.monitor']);
-    $this->get('/admin/operations')->assertInertia(fn (Assert $page) => $page->where('tasks', fn ($tasks) => collect($tasks)->pluck('status', 'key')->only(['payment.expire', 'payment.reconcile', 'payment.refunds', 'payment.verify'])->sortKeys()->all() === [
+    $this->get('/admin/operations')->assertInertia(fn (Assert $page) => $page->where('tasks', fn (mixed $tasks) => collect($tasks)->pluck('status', 'key')->only(['payment.expire', 'payment.reconcile', 'payment.refunds', 'payment.verify'])->sortKeys()->all() === [
         'payment.expire' => 'overdue',
         'payment.reconcile' => 'interrupted',
         'payment.refunds' => 'ok',
@@ -264,7 +264,7 @@ it('lượt đang chạy mà tiến trình đã chết (worker bị kill, tiến
     expect(app(OperationTaskRegistry::class)->find('media.warm')->runsInBackground())->toBeTrue();
 
     ($this->as)(['system.monitor']);
-    $this->get('/admin/operations')->assertInertia(fn (Assert $page) => $page->where('tasks', fn ($tasks) => collect($tasks)->pluck('status', 'key')->only(['payment.expire', 'payment.reconcile', 'payment.refunds', 'media.warm'])->sortKeys()->all() === [
+    $this->get('/admin/operations')->assertInertia(fn (Assert $page) => $page->where('tasks', fn (mixed $tasks) => collect($tasks)->pluck('status', 'key')->only(['payment.expire', 'payment.reconcile', 'payment.refunds', 'media.warm'])->sortKeys()->all() === [
         'media.warm' => 'interrupted',
         'payment.expire' => 'interrupted',
         'payment.reconcile' => 'running',
@@ -293,7 +293,7 @@ it('cảnh báo chưa có worker khi lượt chạy tay chờ quá 2 phút, kèm
     $this->get('/admin/operations')->assertInertia(fn (Assert $page) => $page
         ->where('worker.horizon', false)
         ->where('worker.command', 'php artisan queue:work --queue=bulk --timeout=620')
-        ->where('tasks', fn ($tasks) => collect($tasks)->pluck('waiting_long', 'key')->only(['models.prune', 'catalog.rebuild-listing', 'payment.expire'])->sortKeys()->all() === [
+        ->where('tasks', fn (mixed $tasks) => collect($tasks)->pluck('waiting_long', 'key')->only(['models.prune', 'catalog.rebuild-listing', 'payment.expire'])->sortKeys()->all() === [
             'catalog.rebuild-listing' => false,
             'models.prune' => true,
             'payment.expire' => false,

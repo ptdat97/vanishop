@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\EInvoice\Application;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\Extension\Contracts\Extensions;
@@ -242,7 +243,7 @@ final readonly class Invoices
     {
         $this->reclaimInterrupted();
         $ids = Invoice::query()->where('status', InvoiceStatus::Pending->value)
-            ->where(fn ($query) => $query->whereNull('next_attempt_at')->orWhere('next_attempt_at', '<=', now()))
+            ->where(fn (Builder $query) => $query->whereNull('next_attempt_at')->orWhere('next_attempt_at', '<=', now()))
             ->orderBy('id')->limit($limit)->pluck('id');
         foreach ($ids as $id) {
             $this->process((int) $id);

@@ -98,7 +98,7 @@ it('khách xuất hoá đơn công ty: lưu vào đơn, giao thành công thì p
         ->and($draft->buyer->taxCode)->toBe('0312345678')
         ->and($draft->buyer->email)->toBe('ketoan@lananh.vn')
         ->and($draft->issuer->taxCode)->toBe('0100109106')
-        ->and(array_column(array_map(fn ($line) => $line->toArray(), $draft->lines), 'kind'))->toContain('goods')
+        ->and(array_column(array_map(fn (mixed $line) => $line->toArray(), $draft->lines), 'kind'))->toContain('goods')
         ->and($draft->total->amount)->toBe($order->total_amount)
         ->and($draft->lines[0]->quantity)->toBe(2);
 });
@@ -227,12 +227,12 @@ it('thẻ trên trang đơn và danh sách theo quyền', function () {
     $this->get('/admin/plugins/vani-einvoice/invoices')->assertForbidden();
 
     $this->actingAs(T::staff(['admin.access', 'orders.view', 'einvoice.view']), 'staff');
-    $this->get('/admin/plugins/vani-einvoice/invoices')->assertOk()->assertInertia(fn ($page) => $page->component('EInvoice::Invoices/Index')->where('pagination.total', 1)->has('invoices', 1));
+    $this->get('/admin/plugins/vani-einvoice/invoices')->assertOk()->assertInertia(fn (mixed $page) => $page->component('EInvoice::Invoices/Index')->where('pagination.total', 1)->has('invoices', 1));
     $this->post('/admin/plugins/vani-einvoice/invoices/'.Invoice::query()->value('id').'/retry')->assertForbidden();
-    $this->get("/admin/orders/orders/{$order->id}")->assertOk()->assertInertia(fn ($page) => $page->where('panels', fn ($panels) => collect($panels)
-        ->contains(fn ($panel) => $panel['title'] === __('vani-einvoice::texts.panel.title') && $panel['actions'] === []))
-        ->where('timeline', fn ($timeline) => collect($timeline)->where('source', 'einvoice')->isNotEmpty()
-            && collect($timeline)->where('source', 'einvoice')->every(fn ($entry) => $entry['kind'] === 'payment')));
+    $this->get("/admin/orders/orders/{$order->id}")->assertOk()->assertInertia(fn (mixed $page) => $page->where('panels', fn (mixed $panels) => collect($panels)
+        ->contains(fn (mixed $panel) => $panel['title'] === __('vani-einvoice::texts.panel.title') && $panel['actions'] === []))
+        ->where('timeline', fn (mixed $timeline) => collect($timeline)->where('source', 'einvoice')->isNotEmpty()
+            && collect($timeline)->where('source', 'einvoice')->every(fn (mixed $entry) => $entry['kind'] === 'payment')));
 });
 
 DemoContentContract::define('vani.einvoice', fn () => app(EInvoiceDemoContent::class), function (): FakeDemoStore {

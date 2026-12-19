@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Catalog\Application\Products;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
@@ -306,7 +307,7 @@ final class ProductService
         unset($fields);
         $product->syncTranslations($translations);
         $contents = $product->translations()->get(['description', 'care_instructions']);
-        $ids = $contents->flatMap(fn ($content): array => [
+        $ids = $contents->flatMap(fn (Model $content): array => [
             ...RichText::mediaIds((string) $content->getAttribute('description')), ...RichText::mediaIds((string) $content->getAttribute('care_instructions')),
         ])->unique()->values()->all();
         $this->media->syncUsages('catalog.product', $product->id, 'rich-text', $ids);

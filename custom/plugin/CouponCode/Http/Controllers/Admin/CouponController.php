@@ -63,9 +63,9 @@ final class CouponController
         $state = in_array($request->query('state'), self::STATES, true) ? (string) $request->query('state') : '';
         $sort = ListSort::fromRequest($request, ['name' => 'name', 'period' => 'starts_at']);
         $query = Coupon::query()
-            ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner->where('code', 'like', $like)->orWhere('prefix', 'like', $like)->orWhere('name', 'like', $like)
-                ->when($issued !== [], fn ($match) => $match->orWhereIn('promotion_id', $issued))))
-            ->when($state !== '', fn ($query) => $this->whereState($query, $state, now()));
+            ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $inner) => $inner->where('code', 'like', $like)->orWhere('prefix', 'like', $like)->orWhere('name', 'like', $like)
+                ->when($issued !== [], fn (Builder $match) => $match->orWhereIn('promotion_id', $issued))))
+            ->when($state !== '', fn (Builder $query) => $this->whereState($query, $state, now()));
         $page = ($sort === null ? $query->orderByDesc('id') : $sort->apply($query))->paginate(ListPage::perPage($request))->withQueryString();
 
         return Inertia::render('CouponCode::Index', [

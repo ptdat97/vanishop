@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Catalog\Http\Requests\Admin;
 
+use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Modules\Catalog\Application\Collections\CollectionRules;
@@ -32,8 +33,8 @@ final class CollectionRequest extends FormRequest
             'status' => ['required', Rule::in(['active', 'hidden'])],
             'position' => ['required', 'integer', 'min:0'],
             'image_media_id' => ['nullable', 'integer', 'required_with:image_mobile_media_id', Rule::exists('media', 'id')
-                ->where(fn ($query) => $query->when($this->filled('image_mobile_media_id'), fn ($query) => $query->where('mime_type', 'like', 'image/%')))],
-            'image_mobile_media_id' => ['nullable', 'integer', Rule::exists('media', 'id')->where(fn ($query) => $query->where('mime_type', 'like', 'image/%'))],
+                ->where(fn (Builder $query) => $query->when($this->filled('image_mobile_media_id'), fn (Builder $query) => $query->where('mime_type', 'like', 'image/%')))],
+            'image_mobile_media_id' => ['nullable', 'integer', Rule::exists('media', 'id')->where(fn (Builder $query) => $query->where('mime_type', 'like', 'image/%'))],
             // Khoá lạc quan khi sửa: hai người sửa cùng bộ sưu tập → người lưu sau được báo, không ghi đè im lặng.
             'lock_version' => [$collection instanceof ProductCollection ? 'required' : 'nullable', 'integer', 'min:0'],
             'translations.'.StoreLocale::default().'.name' => ['required', 'string', 'max:255'],

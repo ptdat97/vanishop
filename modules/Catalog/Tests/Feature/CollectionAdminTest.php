@@ -218,7 +218,7 @@ it('điều kiện thuộc tính và tuỳ chọn (theo nhóm màu), khớp bấ
     $base = '/admin/catalog/collections';
     $this->get($base.'/create')->assertInertia(fn (Assert $page) => $page
         ->where('ruleOptions.attributes.0.values', [['id' => $silk->id, 'label' => 'silk'], ['id' => $linen->id, 'label' => 'linen']])
-        ->where('ruleOptions.options', fn ($options) => collect($options)->firstWhere('id', $colorTypeId)['values'] === [['id' => 'white', 'label' => __('catalog::labels.color_family.white')]]));
+        ->where('ruleOptions.options', fn (mixed $options) => collect($options)->firstWhere('id', $colorTypeId)['values'] === [['id' => 'white', 'label' => __('catalog::labels.color_family.white')]]));
 
     $this->post($base, [...collectionPayload(''), 'rules' => automaticRules($conditions, ['match' => 'any', 'include' => 'LM01', 'exclude' => 'SILK'])])->assertSessionHasNoErrors();
     $collection = ProductCollection::query()->sole();
@@ -332,7 +332,7 @@ it('dựng lại sản phẩm chỉ tính lại bộ sưu tập có điều ki�
     $byCategory = ProductCollection::query()->where('slug', 'dam')->sole();
     $refreshed = function (Closure $change) use ($product): array {
         $collections = [];
-        DB::listen(function ($query) use (&$collections): void {
+        DB::listen(function (mixed $query) use (&$collections): void {
             if (str_contains($query->sql, 'from "collection_product" where "collection_id" = ?')) {
                 $collections[] = $query->bindings[0];
             }

@@ -202,7 +202,7 @@ it('link đặt lại hết hạn sau 60 phút; token hết hạn được dọn
 
     $this->postJson(H::API.'/auth/password/reset', ['email' => $customer->email, 'token' => H::mailedToken($customer->email), 'password' => 'moi-12345', 'password_confirmation' => 'moi-12345'])
         ->assertUnprocessable()->assertJsonPath('error.code', 'customer.password_reset_invalid');
-    $commands = collect(app(Schedule::class)->events())->map(fn ($event): string => (string) $event->command);
+    $commands = collect(app(Schedule::class)->events())->map(fn (mixed $event): string => (string) $event->command);
     expect($commands->contains(fn (string $command): bool => str_ends_with($command, "auth:clear-resets 'customers'")))->toBeTrue()
         ->and($commands->contains(fn (string $command): bool => str_ends_with($command, "auth:clear-resets 'customer_email_verifications'")))->toBeTrue()
         ->and($commands->contains(fn (string $command): bool => str_ends_with($command, 'sanctum:prune-expired --hours=24')))->toBeTrue();

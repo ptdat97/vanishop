@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Plugin\Loyalty\Console;
 
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Plugin\Loyalty\Persistence\LoyaltyAccount;
 use Plugin\Loyalty\Persistence\LoyaltyLedgerEntry as Entry;
@@ -21,7 +22,7 @@ final class VerifyLedgerCommand extends Command
     public function handle(): int
     {
         $available = Entry::query()->where('bucket', Entry::AVAILABLE)->groupBy('customer_id')->selectRaw('customer_id, sum(points) as total')->pluck('total', 'customer_id');
-        $pendingRows = Entry::query()->where(fn ($query) => $query->where('bucket', Entry::PENDING)->orWhere('type', Entry::RELEASE))
+        $pendingRows = Entry::query()->where(fn (Builder $query) => $query->where('bucket', Entry::PENDING)->orWhere('type', Entry::RELEASE))
             ->groupBy('customer_id')->selectRaw("customer_id, sum(case when type = 'release' then -points else points end) as total")->pluck('total', 'customer_id');
         $lots = DB::table('plg_loyalty_lots')->groupBy('customer_id')->selectRaw('customer_id, sum(remaining) as total')->pluck('total', 'customer_id');
 

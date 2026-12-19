@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Plugin\Workflow\Application;
 
 use Modules\Catalog\Contracts\CategoryDirectory;
+use Modules\Catalog\Contracts\Data\VariantData;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Customer\Contracts\CustomerSegments;
 use Modules\Customer\Contracts\Data\CustomerSegment;
 use Modules\Ordering\Contracts\Data\OrderData;
+use Modules\Ordering\Contracts\Data\OrderLineData;
 use Modules\Ordering\Contracts\OrderReader;
 
 /**
@@ -52,7 +54,7 @@ final class SubjectReader
     public function variantIds(): array
     {
         return $this->variantIds ??= $this->subject->orderId === null ? [] : array_values(array_unique(array_map(
-            fn ($line): int => $line->variantId, $this->orders->lines($this->subject->orderId))));
+            fn (OrderLineData $line): int => $line->variantId, $this->orders->lines($this->subject->orderId))));
     }
 
     /**
@@ -70,7 +72,7 @@ final class SubjectReader
      */
     public function brandIds(): array
     {
-        return array_values(array_unique(array_filter(array_map(fn ($variant): ?int => $variant->brandId, $this->variants->find($this->variantIds())))));
+        return array_values(array_unique(array_filter(array_map(fn (VariantData $variant): ?int => $variant->brandId, $this->variants->find($this->variantIds())))));
     }
 
     /**

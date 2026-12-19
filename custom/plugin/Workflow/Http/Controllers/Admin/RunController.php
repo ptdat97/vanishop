@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\Workflow\Http\Controllers\Admin;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -43,12 +44,12 @@ final class RunController
         $customerId = filled($filters['phone'] ?? null) ? ($phone === null ? 0 : ($customers->idByPhone($phone) ?? 0)) : null;
 
         $runs = WorkflowRun::query()->with('rule:id,name')
-            ->when($filters['rule'] ?? null, fn ($query, $rule) => $query->where('rule_id', (int) $rule))
-            ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
-            ->when($filters['from'] ?? null, fn ($query, $from) => $query->where('created_at', '>=', StoreClock::fromInput($from.'T00:00')))
-            ->when($filters['to'] ?? null, fn ($query, $to) => $query->where('created_at', '<', StoreClock::fromInput($to.'T00:00')->addDay()))
-            ->when($orderId !== null, fn ($query) => $query->where('order_id', $orderId))
-            ->when($customerId !== null, fn ($query) => $query->where('customer_id', $customerId))
+            ->when($filters['rule'] ?? null, fn (Builder $query, mixed $rule) => $query->where('rule_id', (int) $rule))
+            ->when($filters['status'] ?? null, fn (Builder $query, mixed $status) => $query->where('status', $status))
+            ->when($filters['from'] ?? null, fn (Builder $query, mixed $from) => $query->where('created_at', '>=', StoreClock::fromInput($from.'T00:00')))
+            ->when($filters['to'] ?? null, fn (Builder $query, mixed $to) => $query->where('created_at', '<', StoreClock::fromInput($to.'T00:00')->addDay()))
+            ->when($orderId !== null, fn (Builder $query) => $query->where('order_id', $orderId))
+            ->when($customerId !== null, fn (Builder $query) => $query->where('customer_id', $customerId))
             ->orderByDesc('id')->paginate(ListPage::perPage($request))->withQueryString();
         $numbers = $orders->numbers(array_values(array_unique(array_filter($runs->getCollection()->pluck('order_id')->all()))));
 

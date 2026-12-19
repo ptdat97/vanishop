@@ -59,7 +59,7 @@ it('cùng priority thì giá thấp hơn thắng', function () {
 it('trong phạm vi chỉ đọc mỗi SKU tra giá một lần theo ngữ cảnh; ngoài phạm vi luôn đọc giá mới', function () {
     P::priceList(['code' => 'base'], [$this->s->id => [590_000]]); // SKU m chưa có giá
     $now = now()->getTimestamp();
-    $read = fn (array $ids, int $at): array => array_map(fn ($price): int => $price->amount->amount, app(PriceResolver::class)->forVariants($ids, new PricingContext($at)));
+    $read = fn (array $ids, int $at): array => array_map(fn (mixed $price): int => $price->amount->amount, app(PriceResolver::class)->forVariants($ids, new PricingContext($at)));
     $setPrice = fn (int $amount) => DB::table('prices')->where('variant_id', $this->s->id)->update(['amount' => $amount]);
 
     app(ReadOnlyRequest::class)->run(function () use ($read, $setPrice, $now): void {

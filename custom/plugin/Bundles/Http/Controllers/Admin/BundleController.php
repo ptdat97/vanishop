@@ -56,8 +56,8 @@ final class BundleController
         $state = in_array($request->query('state'), self::STATES, true) ? (string) $request->query('state') : '';
         $sort = ListSort::fromRequest($request, ['name' => 'search_name', 'discount_percent' => 'discount_basis_points']);
         $query = Bundle::query()->withCount('items')
-            ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner->where('slug', 'like', $like)->orWhere('search_name', 'like', $like)))
-            ->when($state !== '', fn ($query) => $this->whereState($query, $state, now()));
+            ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $inner) => $inner->where('slug', 'like', $like)->orWhere('search_name', 'like', $like)))
+            ->when($state !== '', fn (Builder $query) => $this->whereState($query, $state, now()));
         $page = ($sort === null ? $query->orderBy('position')->orderByDesc('id') : $sort->apply($query))->paginate(ListPage::perPage($request))->withQueryString();
 
         return Inertia::render('Bundles::Index', [

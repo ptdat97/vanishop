@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Customer\Application;
 
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -57,7 +58,7 @@ final class CustomerSegmentService implements CustomerGroupDirectory, CustomerSe
         $needle = Str::slug($search); // slug chỉ gồm a-z, 0-9, "-" — không có ký tự đặc biệt của LIKE
 
         return DB::table('customer_tags')
-            ->when($needle !== '', fn ($query) => $query->where('tag', 'like', "%{$needle}%"))
+            ->when($needle !== '', fn (Builder $query) => $query->where('tag', 'like', "%{$needle}%"))
             ->selectRaw('tag, count(*) as customers')->groupBy('tag')
             ->orderByDesc('customers')->orderBy('tag')
             ->limit(max(1, min($limit, 200)))

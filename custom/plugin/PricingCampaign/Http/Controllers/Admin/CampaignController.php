@@ -62,11 +62,11 @@ final class CampaignController
         $state = in_array($request->query('state'), self::STATES, true) ? (string) $request->query('state') : '';
         $sort = ListSort::fromRequest($request, ['name' => 'name', 'period' => 'starts_at']);
         $query = PricingCampaign::query()->withCount('items')
-            ->when($search !== '', fn ($query) => $query->where('name', 'like', '%'.addcslashes($search, '%_\\').'%'))
-            ->when($state !== '', fn ($query) => $this->whereState($query, $state, now()));
+            ->when($search !== '', fn (EloquentBuilder $query) => $query->where('name', 'like', '%'.addcslashes($search, '%_\\').'%'))
+            ->when($state !== '', fn (EloquentBuilder $query) => $this->whereState($query, $state, now()));
         $page = ($sort === null ? $query->orderByDesc('id') : $sort->apply($query))->paginate(ListPage::perPage($request))->withQueryString();
 
-        $listQuotas = $quotas->statuses($page->getCollection()->pluck('price_list_id')->filter()->map(fn ($id): int => (int) $id)->values()->all());
+        $listQuotas = $quotas->statuses($page->getCollection()->pluck('price_list_id')->filter()->map(fn (mixed $id): int => (int) $id)->values()->all());
 
         return Inertia::render('PricingCampaign::Index', [
             'filters' => ['q' => $search, 'state' => $state],

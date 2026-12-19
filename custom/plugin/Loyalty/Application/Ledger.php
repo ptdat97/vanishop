@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\Loyalty\Application;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -317,7 +318,7 @@ final class Ledger
      */
     public function pendingOf(int $orderId): array
     {
-        $rows = Entry::query()->where('order_id', $orderId)->where(fn ($query) => $query->where('bucket', Entry::PENDING)->orWhere('type', Entry::RELEASE))
+        $rows = Entry::query()->where('order_id', $orderId)->where(fn (Builder $query) => $query->where('bucket', Entry::PENDING)->orWhere('type', Entry::RELEASE))
             ->get(['customer_id', 'type', 'points']);
         $byCustomer = [];
         foreach ($rows as $row) {

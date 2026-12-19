@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Plugin\Warehouse\Application;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Modules\Inventory\Contracts\LocationRegistry;
 use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\StoreClock;
@@ -32,9 +33,9 @@ final class TransferQueries
         $like = '%'.addcslashes($search, '%_\\').'%';
 
         $query = Transfer::query()->with('lines')
-            ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner->where('public_id', 'like', $like)->orWhere('reference', 'like', $like)))
-            ->when($status !== null, fn ($query) => $query->where('status', $status))
-            ->when($locationId !== null, fn ($query) => $query->where(fn ($inner) => $inner->where('from_location_id', $locationId)->orWhere('to_location_id', $locationId)));
+            ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $inner) => $inner->where('public_id', 'like', $like)->orWhere('reference', 'like', $like)))
+            ->when($status !== null, fn (Builder $query) => $query->where('status', $status))
+            ->when($locationId !== null, fn (Builder $query) => $query->where(fn (Builder $inner) => $inner->where('from_location_id', $locationId)->orWhere('to_location_id', $locationId)));
 
         return ($sort === null ? $query->orderByDesc('id') : $sort->apply($query))->paginate($perPage)->withQueryString()
             ->through(fn (Transfer $transfer): array => $this->row($transfer, $codes));

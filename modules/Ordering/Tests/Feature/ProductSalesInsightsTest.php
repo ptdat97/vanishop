@@ -34,8 +34,8 @@ it('nhân viên xem được đơn thấy đã bán và doanh thu 30 ngày, so v
 
     $this->get("/admin/catalog/products/{$this->product->id}/edit")->assertOk()->assertInertia(fn (Assert $page) => $page->missing('insights')
         ->loadDeferredProps(fn (Assert $reload) => $reload->has('insights', 2)
-            ->where('insights.0', fn ($sold) => $sold['label'] === 'Đã bán 30 ngày' && $sold['value'] === 3 && $sold['previous'] === 1 && $sold['hint'] === '1 đơn' && count($sold['trend']) === 30 && array_sum($sold['trend']) === 3)
-            ->where('insights.1', fn ($revenue) => $revenue['format'] === 'money' && $revenue['value'] === 600_000 && $revenue['previous'] === 200_000)));
+            ->where('insights.0', fn (mixed $sold) => $sold['label'] === 'Đã bán 30 ngày' && $sold['value'] === 3 && $sold['previous'] === 1 && $sold['hint'] === '1 đơn' && count($sold['trend']) === 30 && array_sum($sold['trend']) === 3)
+            ->where('insights.1', fn (mixed $revenue) => $revenue['format'] === 'money' && $revenue['value'] === 600_000 && $revenue['previous'] === 200_000)));
 });
 
 it('thiếu quyền xem đơn thì không có thẻ', function () {

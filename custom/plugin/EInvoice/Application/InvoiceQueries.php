@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Plugin\EInvoice\Application;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Modules\Shared\Support\StoreClock;
 use Plugin\EInvoice\Domain\InvoiceStatus;
 use Plugin\EInvoice\Persistence\Invoice;
@@ -24,7 +25,7 @@ final class InvoiceQueries
             $query->where('status', $status);
         }
         if ($search !== '') {
-            $query->where(fn ($inner) => $inner->where('order_number', strtoupper($search))->orWhere('number', $search)->orWhere('buyer->tax_code', $search));
+            $query->where(fn (Builder $inner) => $inner->where('order_number', strtoupper($search))->orWhere('number', $search)->orWhere('buyer->tax_code', $search));
         }
 
         return $query->paginate($perPage)->withQueryString()->through(fn (Invoice $invoice): array => $this->row($invoice));

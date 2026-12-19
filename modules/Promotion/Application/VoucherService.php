@@ -44,7 +44,7 @@ final class VoucherService implements Vouchers
         }
 
         return Voucher::query()->where('code', 'like', addcslashes($code, '%_\\').'%')
-            ->distinct()->limit(max(1, min($limit, 500)))->pluck('promotion_id')->map(fn ($id): int => (int) $id)->values()->all();
+            ->distinct()->limit(max(1, min($limit, 500)))->pluck('promotion_id')->map(fn (mixed $id): int => (int) $id)->values()->all();
     }
 
     public function issuedCustomerIds(int $promotionId, array $customerIds): array

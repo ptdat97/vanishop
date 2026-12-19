@@ -11,6 +11,7 @@ use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Pricing\Contracts\Data\PriceQuotaRule;
+use Modules\Pricing\Contracts\Data\PriceQuotaStatus;
 use Modules\Pricing\Contracts\PriceQuotas;
 use Modules\Pricing\Events\PriceChanged;
 use Modules\Pricing\Persistence\Models\Price;
@@ -39,8 +40,8 @@ final class PriceListService
     public function saveListQuota(PriceList $list, ?int $limit, ?int $perCustomer): void
     {
         $rules = array_values(array_map(
-            fn ($status): PriceQuotaRule => new PriceQuotaRule($status->scope, $status->scopeId, $status->limit, $status->perCustomerLimit),
-            array_filter($this->quotas->status($list->id), fn ($status): bool => $status->scope !== PriceQuotaRule::SCOPE_LIST),
+            fn (PriceQuotaStatus $status): PriceQuotaRule => new PriceQuotaRule($status->scope, $status->scopeId, $status->limit, $status->perCustomerLimit),
+            array_filter($this->quotas->status($list->id), fn (PriceQuotaStatus $status): bool => $status->scope !== PriceQuotaRule::SCOPE_LIST),
         ));
         if ($limit !== null || $perCustomer !== null) {
             $rules[] = new PriceQuotaRule(PriceQuotaRule::SCOPE_LIST, 0, $limit, $perCustomer);

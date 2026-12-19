@@ -27,7 +27,7 @@ final class PromotionActionContract
             it('cấu hình hợp lệ không có lỗi; cấu hình sai có lỗi', function () use ($action, $valid, $invalid): void {
                 expect($action()->validateConfig($valid))->toBe([]);
                 if ($invalid !== null) {
-                    expect($action()->validateConfig($invalid))->not->toBe([])->each(fn ($message) => $message->toBeString());
+                    expect($action()->validateConfig($invalid))->not->toBe([])->each(fn (mixed $message) => $message->toBeString());
                 }
             });
 

@@ -20,7 +20,7 @@ final class PruneModelsCommand extends PruneCommand
     /**
      * @return Collection<int, class-string>
      */
-    protected function models()
+    protected function models(): Collection
     {
         if ($this->option('model') !== [] || $this->option('path') !== []) {
             return parent::models();

@@ -454,7 +454,7 @@ it('suất cả bảng giá sửa ở form bảng giá Core: lưu, hiện số �
     expect($quotas->status($list->id))->toHaveCount(1)
         ->and($quotas->status($list->id)[0])->scope->toBe('list')->limit->toBe(100)->perCustomerLimit->toBe(2);
 
-    $quotas->define($list->id, [...array_map(fn ($status) => new PriceQuotaRule($status->scope, $status->scopeId, $status->limit, $status->perCustomerLimit), $quotas->status($list->id)),
+    $quotas->define($list->id, [...array_map(fn (mixed $status) => new PriceQuotaRule($status->scope, $status->scopeId, $status->limit, $status->perCustomerLimit), $quotas->status($list->id)),
         new PriceQuotaRule(PriceQuotaRule::SCOPE_PRODUCT, $this->product->id, 10)]);
     DB::table('price_quotas')->where('price_list_id', $list->id)->where('scope', 'list')->update(['sold' => 7]);
     $this->get("{$this->base}/{$list->id}/edit")->assertInertia(fn (Assert $page) => $page

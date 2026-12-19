@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\Workflow\Application;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -78,9 +79,9 @@ final class RunProcessor
     {
         return DB::transaction(function () use ($limit): Collection {
             $ids = WorkflowRun::query()
-                ->where(fn ($query) => $query
-                    ->where(fn ($due) => $due->whereIn('status', WorkflowRun::OPEN)->where('due_at', '<=', now()))
-                    ->orWhere(fn ($stale) => $stale->where('status', WorkflowRun::RUNNING)->where('locked_at', '<', now()->subMinutes(self::STALE_RUNNING_MINUTES))))
+                ->where(fn (Builder $query) => $query
+                    ->where(fn (Builder $due) => $due->whereIn('status', WorkflowRun::OPEN)->where('due_at', '<=', now()))
+                    ->orWhere(fn (Builder $stale) => $stale->where('status', WorkflowRun::RUNNING)->where('locked_at', '<', now()->subMinutes(self::STALE_RUNNING_MINUTES))))
                 ->orderBy('due_at')->orderBy('id')
                 ->limit($limit)
                 ->lock('for update skip locked')

@@ -245,7 +245,7 @@ it('huỷ một phần (khách bớt, thu hồi): dòng bị thu hồi bỏ số
 
     app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(OrderCommands::class)->cancelLines($order->id, [$mLine->id => 1], 'khách bớt', $order->fresh()->lock_version, LineCancellationCause::Customer));
 
-    $metas = $order->lines()->get()->mapWithKeys(fn ($line): array => [$line->variant_id => $line->meta]);
+    $metas = $order->lines()->get()->mapWithKeys(fn (mixed $line): array => [$line->variant_id => $line->meta]);
     expect($metas[$this->s->id]['promotions_requested'])->not->toHaveKey($vip->id)
         ->and(collect(app(OrderReader::class)->priceBreakdown($order->id)->promotions)->firstWhere('promotion_id', $vip->id)['requested_amount'] ?? null)->toBeNull();
 });

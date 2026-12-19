@@ -70,5 +70,5 @@ it('trang sản phẩm món có thẻ "Bán trong set", không tính đơn đổ
 
     $this->get("/admin/catalog/products/{$this->top->id}/edit")->assertOk()->assertInertia(fn (Assert $page) => $page
         ->loadDeferredProps(fn (Assert $reload) => $reload->has('insights', 3)->where('insights.0.value', 0)
-            ->where('insights.2', fn ($card) => $card['label'] === 'Bán trong set 30 ngày' && $card['value'] === 4 && $card['previous'] === 0)));
+            ->where('insights.2', fn (mixed $card) => $card['label'] === 'Bán trong set 30 ngày' && $card['value'] === 4 && $card['previous'] === 0)));
 });

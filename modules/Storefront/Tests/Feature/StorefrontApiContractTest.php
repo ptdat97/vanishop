@@ -182,7 +182,7 @@ beforeEach(function () {
     $category->syncTranslations(['vi' => ['name' => 'Đầm váy']]);
     $this->api = Cu::API;
 
-    Validator::resolver(function ($translator, array $data, array $rules, array $messages, array $attributes) {
+    Validator::resolver(function (mixed $translator, array $data, array $rules, array $messages, array $attributes) {
         $route = request()->route();
         if ($route instanceof Route && str_starts_with((string) $route->getName(), 'api.storefront.v1.')) {
             storefrontValidatedInputs(request()->method().' '.preg_replace('#^api/storefront/v1#', '', $route->uri()), $rules);

@@ -116,5 +116,5 @@ it('danh sách đối soát: lọc theo nguồn, chỉ phiên còn chênh lệch
         ->and(array_column($ids('?open=1'), 'id'))->toBe([$open])
         ->and(array_column($ids('?sort=discrepancies&direction=asc'), 'id'))->toBe([$clean, $open, $external])
         ->and(array_column($ids('?source=khong-co'), 'id'))->toBe([$external, $open, $clean]);
-    $this->get('/admin/inventory/reconciliations')->assertInertia(fn (Assert $page) => $page->where('sources.kiotviet', fn ($label) => str_contains((string) $label, 'kiotviet')));
+    $this->get('/admin/inventory/reconciliations')->assertInertia(fn (Assert $page) => $page->where('sources.kiotviet', fn (mixed $label) => str_contains((string) $label, 'kiotviet')));
 });

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Plugin\Loyalty\Console;
 
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Collection;
 use Modules\Customer\Contracts\Customers;
 use Plugin\Loyalty\Application\Ledger;
 use Plugin\Loyalty\Application\Tiers;
@@ -25,7 +26,7 @@ final class ReviewTiersCommand extends Command
     {
         $changed = 0;
         LoyaltyAccount::query()->whereNotNull('tier_id')->where('tier_since', '<=', now()->subMonths(12))->orderBy('customer_id')
-            ->chunkById(500, function ($accounts) use ($tiers, &$changed): void {
+            ->chunkById(500, function (Collection $accounts) use ($tiers, &$changed): void {
                 foreach ($accounts as $account) {
                     $changed += $tiers->evaluate($account->customer_id, allowDowngrade: true) === null ? 0 : 1;
                 }
@@ -35,7 +36,7 @@ final class ReviewTiersCommand extends Command
         $month = now()->format('m');
         $rewarded = 0;
         LoyaltyAccount::query()->whereIn('tier_id', $bonusTiers->keys())->orderBy('customer_id')
-            ->chunkById(500, function ($accounts) use ($bonusTiers, $customers, $ledger, $month, &$rewarded): void {
+            ->chunkById(500, function (Collection $accounts) use ($bonusTiers, $customers, $ledger, $month, &$rewarded): void {
                 foreach ($accounts as $account) {
                     $birthDate = $customers->find($account->customer_id)?->birthDate;
                     $tier = $bonusTiers[$account->tier_id];

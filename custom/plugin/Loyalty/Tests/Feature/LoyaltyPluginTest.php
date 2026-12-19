@@ -153,7 +153,7 @@ it('dùng điểm: quote và đơn cùng số tiền giảm, giới hạn % ti�
 
     expect($order->totalAmount)->toBe(180_000)
         ->and($order->meta[LoyaltyServiceProvider::ID])->toBe(['redeem_points' => 1_500, 'redeem_amount' => 150_000])
-        ->and(array_sum(array_map(fn ($line) => $line->totalAmount, $lines)))->toBe(150_000)
+        ->and(array_sum(array_map(fn (mixed $line) => $line->totalAmount, $lines)))->toBe(150_000)
         ->and(loyaltyAccount($this->customer->id)->available)->toBe(3_500)
         ->and(Entry::query()->where('type', Entry::REDEEM)->sole()->points)->toBe(-1_500)
         // Tích trên tiền đã trả: 150.000 → 15 điểm.

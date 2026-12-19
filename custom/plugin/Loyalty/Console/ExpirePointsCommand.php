@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Plugin\Loyalty\Console;
 
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Collection;
 use Plugin\Loyalty\Application\Ledger;
 use Plugin\Loyalty\Application\LoyaltyAlerts;
 use Plugin\Loyalty\Application\LoyaltySettings;
@@ -27,7 +28,7 @@ final class ExpirePointsCommand extends Command
         $days = $settings->reminderDays();
         if ($days > 0) {
             LoyaltyLot::query()->where('remaining', '>', 0)->whereNull('reminded_at')->where('expires_at', '<=', now()->addDays($days))->where('expires_at', '>', now())
-                ->orderBy('id')->chunkById(500, function ($lots) use ($alerts, &$reminded): void {
+                ->orderBy('id')->chunkById(500, function (Collection $lots) use ($alerts, &$reminded): void {
                     foreach ($lots as $lot) {
                         $alerts->pointsExpiring($lot->customer_id, $lot->remaining, $lot->expires_at, $lot->id);
                         $lot->forceFill(['reminded_at' => now()])->save();

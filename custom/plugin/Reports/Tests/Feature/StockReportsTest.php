@@ -74,7 +74,7 @@ it('hàng bán trong set tính cho món: báo cáo bán theo món, gợi ý nh�
 
     expect($sales->table->rows[0])->toMatchArray(['sku' => $this->c->sku, 'single' => 0, 'in_sets' => 40, 'total' => 40, 'revenue' => 100])
         ->and(array_column($sales->table->rows, 'sku'))->not->toContain($this->b->sku)
-        ->and(array_map(fn ($metric) => $metric->value, $sales->summary))->toBe([60, 40, 3])
+        ->and(array_map(fn (mixed $metric) => $metric->value, $sales->summary))->toBe([60, 40, 3])
         ->and($reorder[0])->toMatchArray(['sku' => $this->c->sku, 'sold' => 40, 'sellable' => 7, 'suggested' => 33])
         ->and(array_column(app(SlowMoversReport::class)->run($this->period)->table->rows, 'sku'))->not->toContain($this->c->sku);
 });

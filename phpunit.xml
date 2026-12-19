@@ -82,6 +82,8 @@
         <env name="VANI_STOREFRONT_MODE" value="native"/>
         <env name="VANI_STOREFRONT_URL" value=""/>
         <env name="VANI_CUSTOMER_UNSUBSCRIBE_URL" value=""/>
+        <!-- Plugin cài sẵn chọn ở .env dev/.env.example không được lẫn vào test `vani:install`. -->
+        <env name="VANI_INSTALL_PLUGINS" value=""/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
     </php>
 </phpunit>

@@ -62,10 +62,10 @@ beforeEach(function () {
     ['s' => $this->s] = C::store(stock: 50);
     $this->freezeTime();
     $this->promotion = C::promotion(['name' => 'Chào mừng 50k', 'requires_voucher' => true, 'action_type' => 'amount_off', 'action_config' => ['amount' => 50_000]]);
-    $this->runs = fn (?WorkflowRule $rule = null) => WorkflowRun::query()->when($rule, fn ($query) => $query->where('rule_id', $rule->id))->orderBy('id')->get();
-    $this->notes = fn (int $orderId) => DB::table('order_events')->where('order_id', $orderId)->where('type', 'note')->pluck('data')->map(fn ($data) => json_decode((string) $data, true)['note'] ?? null)->all();
+    $this->runs = fn (?WorkflowRule $rule = null) => WorkflowRun::query()->when($rule, fn (mixed $query) => $query->where('rule_id', $rule->id))->orderBy('id')->get();
+    $this->notes = fn (int $orderId) => DB::table('order_events')->where('order_id', $orderId)->where('type', 'note')->pluck('data')->map(fn (mixed $data) => json_decode((string) $data, true)['note'] ?? null)->all();
     $this->logs = fn (string $type) => DB::table('notification_logs')->where('type', $type)->orderBy('id')->get();
-    $this->registered = fn ($customer) => event(new CustomerRegistered($customer->id, $customer->public_id, false));
+    $this->registered = fn (mixed $customer) => event(new CustomerRegistered($customer->id, $customer->public_id, false));
 });
 
 it('1. "Khách đăng ký → phát mã + gửi tin": đúng một mã mỗi khách; event phát lại hay gộp hồ sơ không tạo mã thứ hai', function () {
@@ -112,7 +112,7 @@ it('loại tin của bước "Gửi tin" có trong danh mục của Core (màn M
 
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'notifications.view'])->create(), 'staff')
         ->get('/admin/notifications/templates')->assertOk()
-        ->assertInertia(fn ($page) => $page->has("types.{$type}"));
+        ->assertInertia(fn (mixed $page) => $page->has("types.{$type}"));
 });
 
 it('2. bước Chờ 7 ngày: hết hạn chờ kiểm lại điều kiện — đơn đã trả hết thì "Bỏ qua", đơn còn nguyên thì chạy tiếp', function () {
@@ -343,13 +343,13 @@ it('Admin: luật mẫu tạo ở trạng thái tắt, một lần; luật thi�
         ->and($rules->pluck('active')->unique()->all())->toBe([false])
         ->and($rules->pluck('template')->all())->toBe(['welcome_voucher', 'first_order_thanks', 'returned_shipment', 'vip_group', 'high_value_cod']);
 
-    $this->get('/admin/plugins/vani-workflow')->assertOk()->assertInertia(fn ($page) => $page->component('Workflow::Index')->has('rules', 5)
+    $this->get('/admin/plugins/vani-workflow')->assertOk()->assertInertia(fn (mixed $page) => $page->component('Workflow::Index')->has('rules', 5)
         ->where('rules.4.warnings.0', 'Bước "Phát mã" chưa chọn khuyến mãi, hoặc khuyến mãi đã tắt/kết thúc.'));
     $welcome = $rules[0];
     $this->post("/admin/plugins/vani-workflow/{$welcome->id}/active", ['active' => true])->assertSessionHasErrors('actions.0.config.promotion_id');
     expect($welcome->refresh()->active)->toBeFalse();
 
-    $this->get("/admin/plugins/vani-workflow/{$welcome->id}")->assertOk()->assertInertia(fn ($page) => $page->component('Workflow::Form')
+    $this->get("/admin/plugins/vani-workflow/{$welcome->id}")->assertOk()->assertInertia(fn (mixed $page) => $page->component('Workflow::Form')
         ->where('catalog.promotions.0.value', $this->promotion->id)
         ->where('rule.actions.1.notification_type', Steps::notificationType($welcome->actions[1]['id'])));
     $payload = [...$welcome->only(['name', 'trigger', 'conditions', 'run_limit']), 'active' => true, 'lock_version' => $welcome->lock_version,
@@ -358,7 +358,7 @@ it('Admin: luật mẫu tạo ở trạng thái tắt, một lần; luật thi�
     expect($welcome->refresh()->active)->toBeTrue()->and($welcome->actions[0]['id'])->toBe($rules[0]->actions[0]['id']);
     $this->put("/admin/plugins/vani-workflow/{$welcome->id}", $payload)->assertSessionHasErrors('lock_version');
 
-    $this->get('/admin/plugins/vani-workflow/runs')->assertOk()->assertInertia(fn ($page) => $page->component('Workflow::Runs'));
+    $this->get('/admin/plugins/vani-workflow/runs')->assertOk()->assertInertia(fn (mixed $page) => $page->component('Workflow::Runs'));
 });
 
 it('quyền: không có workflow.manage thì không sửa được, không có workflow.view thì không xem được', function () {

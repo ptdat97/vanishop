@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Inventory\Application;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Inventory\Persistence\Models\InventoryReconciliation;
 use Modules\Inventory\Persistence\Models\InventoryReconciliationLine;
@@ -25,8 +26,8 @@ final class ReconciliationQueries
     public function page(int $perPage, ?string $source = null, bool $onlyOpen = false, ?ListSort $sort = null): LengthAwarePaginator
     {
         $query = InventoryReconciliation::query()
-            ->when($source !== null, fn ($query) => $query->where('source', $source))
-            ->when($onlyOpen, fn ($query) => $query->whereColumn('repaired', '<', 'discrepancies'));
+            ->when($source !== null, fn (Builder $query) => $query->where('source', $source))
+            ->when($onlyOpen, fn (Builder $query) => $query->whereColumn('repaired', '<', 'discrepancies'));
 
         return ($sort === null ? $query->orderByDesc('id') : $sort->apply($query))->paginate($perPage)->withQueryString()
             ->through(fn (InventoryReconciliation $run): array => $this->run($run));

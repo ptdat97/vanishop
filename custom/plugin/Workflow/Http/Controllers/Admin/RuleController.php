@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Plugin\Workflow\Http\Controllers\Admin;
 
 use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,7 +40,7 @@ final class RuleController
         $warnings = $this->inspector->warnings($rules);
         $since = now()->subDays(30);
         $counts = WorkflowRun::query()->selectRaw('rule_id, status, count(*) as total')
-            ->where(fn ($query) => $query->whereIn('status', [WorkflowRun::FAILED, ...WorkflowRun::OPEN])->orWhere('created_at', '>=', $since))
+            ->where(fn (Builder $query) => $query->whereIn('status', [WorkflowRun::FAILED, ...WorkflowRun::OPEN])->orWhere('created_at', '>=', $since))
             ->groupBy('rule_id', 'status')->get();
         $count = fn (int $ruleId, array $statuses): int => (int) $counts->where('rule_id', $ruleId)->whereIn('status', $statuses)->sum('total');
         $recent = WorkflowRun::query()->selectRaw('rule_id, count(*) as total')->where('created_at', '>=', $since)->groupBy('rule_id')->pluck('total', 'rule_id');

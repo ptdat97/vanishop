@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\Loyalty\Http\Controllers\Admin;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -44,10 +45,10 @@ final class LoyaltyController
         $customerId = filled($filters['phone'] ?? null) ? ($phone === null ? 0 : ($customers->idByPhone($phone) ?? 0)) : null;
 
         $entries = Entry::query()
-            ->when($customerId !== null, fn ($query) => $query->where('customer_id', $customerId))
-            ->when($filters['type'] ?? null, fn ($query, $type) => $query->where('type', $type))
-            ->when($filters['from'] ?? null, fn ($query, $from) => $query->where('created_at', '>=', StoreClock::fromInput($from.'T00:00')))
-            ->when($filters['to'] ?? null, fn ($query, $to) => $query->where('created_at', '<', StoreClock::fromInput($to.'T00:00')->addDay()))
+            ->when($customerId !== null, fn (Builder $query) => $query->where('customer_id', $customerId))
+            ->when($filters['type'] ?? null, fn (Builder $query, mixed $type) => $query->where('type', $type))
+            ->when($filters['from'] ?? null, fn (Builder $query, mixed $from) => $query->where('created_at', '>=', StoreClock::fromInput($from.'T00:00')))
+            ->when($filters['to'] ?? null, fn (Builder $query, mixed $to) => $query->where('created_at', '<', StoreClock::fromInput($to.'T00:00')->addDay()))
             ->orderByDesc('id')->paginate(ListPage::perPage($request))->withQueryString();
         $people = $directory->summaries(array_values(array_unique($entries->getCollection()->pluck('customer_id')->all())));
         // Tối đa một trang khách; CustomerSummary không có public id nên tra một lần mỗi khách.
