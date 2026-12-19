@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'set_has_no_stock' => ':sku là set nên không có tồn riêng — nhập tồn cho SKU của từng món.',
     'count_closed' => 'Phiên :number đã áp dụng hoặc đã huỷ.',
     'count_reason' => 'Kiểm kê :number',
     'count_started' => 'Đã mở phiên kiểm kê :number.',

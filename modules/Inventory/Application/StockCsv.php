@@ -38,6 +38,7 @@ final class StockCsv
         private readonly StockAdjustmentService $stock,
         private readonly StockBulkRun $runs,
         private readonly CurrentContext $context,
+        private readonly SetStockGuard $sets,
     ) {}
 
     /**
@@ -91,6 +92,8 @@ final class StockCsv
         $variants = $this->variants->findBySkus(array_values(array_unique(array_map(fn (array $row): string => $row['sku'], $rows))));
         $levels = $variants === [] ? [] : $this->queries->levels(array_values(array_map(fn (VariantData $variant): int => $variant->id, $variants)));
 
+        $sets = array_fill_keys($this->sets->sets(array_values(array_map(fn (VariantData $variant): int => $variant->id, $variants))), true);
+
         $lines = [];
         $changes = [];
         $seen = [];
@@ -101,6 +104,7 @@ final class StockCsv
             $status = match (true) {
                 $row['on_hand'] === null => 'invalid',
                 $variant === null => 'unknown_sku',
+                isset($sets[$variant->id]) => 'set',
                 $location === null => 'unknown_location',
                 ! $location->managesOnHand() => 'external',
                 isset($seen[$location->id.':'.$variant->id]) => 'duplicate',
@@ -123,7 +127,7 @@ final class StockCsv
         }
 
         // File lớn: trang xem trước chỉ hiện dòng cần chú ý trước (lỗi, đổi), tối đa PREVIEW_LINES; tổng vẫn đủ.
-        $rank = ['invalid' => 0, 'unknown_sku' => 0, 'unknown_location' => 0, 'external' => 0, 'duplicate' => 0, 'change' => 1, 'same' => 2];
+        $rank = ['invalid' => 0, 'unknown_sku' => 0, 'set' => 0, 'unknown_location' => 0, 'external' => 0, 'duplicate' => 0, 'change' => 1, 'same' => 2];
         $shown = $lines;
         if (count($shown) > self::PREVIEW_LINES) {
             usort($shown, fn (array $a, array $b): int => [$rank[$a['status']], $a['line']] <=> [$rank[$b['status']], $b['line']]);

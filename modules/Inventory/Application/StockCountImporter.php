@@ -13,6 +13,7 @@ final class StockCountImporter implements StockImporter
     public function __construct(
         private readonly StockAdjustmentService $stock,
         private readonly VariantDirectory $variants,
+        private readonly SetStockGuard $sets,
     ) {}
 
     public function setOnHand(array $quantities, ?string $locationCode, string $reason): array
@@ -26,6 +27,7 @@ final class StockCountImporter implements StockImporter
         }
 
         $variants = $this->variants->findBySkus(array_map('strval', array_keys($quantities)));
+        $sets = array_fill_keys($this->sets->sets(array_values(array_map(fn (mixed $variant): int => $variant->id, $variants))), true);
         $updated = 0;
         $unknown = [];
         foreach ($quantities as $sku => $onHand) {
@@ -34,6 +36,9 @@ final class StockCountImporter implements StockImporter
                 $unknown[] = (string) $sku;
 
                 continue;
+            }
+            if (isset($sets[$variant->id])) {
+                continue; // set không có tồn riêng — tồn nhập theo từng món
             }
             $this->stock->count($location, $variant->id, max(0, $onHand), $reason); // chặn kho authority ngoài
             $updated++;

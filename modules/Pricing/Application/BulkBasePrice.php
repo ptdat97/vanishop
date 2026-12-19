@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Pricing\Application;
 
 use Illuminate\Validation\ValidationException;
+use Modules\Catalog\Contracts\VariantComponents;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Pricing\Persistence\Models\Price;
 use Modules\Pricing\Persistence\Models\PriceList;
@@ -24,6 +25,7 @@ final class BulkBasePrice
         private readonly PriceListService $lists,
         private readonly VariantDirectory $variants,
         private readonly PluginPriceWarnings $pluginWarnings,
+        private readonly VariantComponents $components,
     ) {}
 
     public function baseList(): PriceList
@@ -34,7 +36,7 @@ final class BulkBasePrice
 
     /**
      * @param  list<int>  $productIds
-     * @return array{products: int, variants: int, skipped: int} skipped: biến thể chưa có giá (giảm/tăng % cần giá cũ)
+     * @return array{products: int, variants: int, skipped: int} skipped: biến thể chưa có giá (giảm/tăng % cần giá cũ) hoặc set có giá tự tính
      */
     public function apply(array $productIds, string $mode, int $value, bool $strike): array
     {
@@ -98,13 +100,14 @@ final class BulkBasePrice
         }
         $current = Price::query()->where('price_list_id', $list->id)->where('min_qty', 1)->whereIn('variant_id', $variantIds)->get()->keyBy('variant_id');
 
+        $automatic = $this->components->discounts($variantIds);
         $rows = [];
         $skipped = 0;
         foreach ($variantIds as $variantId) {
             $old = $current->get($variantId);
             $oldAmount = $old?->amount;
             $oldCompare = $old?->compare_at_amount;
-            if ($mode !== 'set' && $oldAmount === null) {
+            if (isset($automatic[$variantId]) || ($mode !== 'set' && $oldAmount === null)) {
                 $skipped++;
 
                 continue;

@@ -1,3 +1,5 @@
+import type { SetVariant } from '@admin/setMatching';
+
 export interface CategoryNode {
     id: number;
     slug: string;
@@ -46,4 +48,24 @@ export interface CatalogLabels {
     variant_status: Record<string, string>;
     visibility: Record<string, string>;
     attribute_kind: Record<string, string>;
+}
+
+/** Sản phẩm chọn làm món của set, kèm mọi SKU. */
+export interface SetCandidate {
+    product_id: number;
+    code: string;
+    name: string;
+    variants: SetVariant[];
+}
+
+/** Một món của set: số lượng và SKU đi cùng từng SKU của set (id SKU set → id SKU món). */
+export interface SetItem extends SetCandidate {
+    quantity: number;
+    picks: Record<string, number | null>;
+}
+
+export interface ProductSet {
+    rows: SetVariant[];
+    items: SetItem[];
+    discount_percent: number | null;
 }

@@ -55,6 +55,8 @@ Reservation (authority: VaniShop)  ──►  ATS  ──►  Checkout
 - Nhả một phần nhả trọn bộ theo từng kho, theo thành phần đã chụp trên dòng đơn.
 - Tồn của món đổi → `SpreadAvailabilityToSets` phát thêm `AvailabilityChanged` cho các set chứa món đó.
 
+Mọi đường nhập tồn (điều chỉnh, kiểm kê, phiếu nhập, chuyển kho, tồn an toàn, ô tồn ở ma trận) từ chối SKU set; nhập file báo dòng "Set không có tồn riêng"; hệ thống ngoài gửi tồn cho SKU set thì bỏ qua, không hỏng lô. Lưới tồn chỉ liệt kê SKU nằm trong kho; cột tồn ở danh sách sản phẩm hiện số bộ bán được.
+
 ### Location
 
 | Trường | Ý nghĩa |

@@ -18,6 +18,7 @@ final class VariantPriceFields implements VariantFieldProvider
     public function __construct(
         private readonly BulkBasePrice $base,
         private readonly PriceListService $lists,
+        private readonly SetPrices $sets,
     ) {}
 
     public function code(): string
@@ -53,12 +54,18 @@ final class VariantPriceFields implements VariantFieldProvider
     public function save(int $productId, array $values): array
     {
         $current = $this->values($productId, array_keys($values));
+        $automatic = array_fill_keys($this->sets->automatic(array_keys($values)), true);
         $rows = [];
         $errors = [];
         foreach ($values as $variantId => $changes) {
             $amount = array_key_exists('price', $changes) ? $this->amount($changes['price']) : ($current[$variantId]['price'] ?? null);
             $compareAt = array_key_exists('compare_at', $changes) ? $this->amount($changes['compare_at']) : ($current[$variantId]['compare_at'] ?? null);
-            if (($amount !== null && $amount < 0) || ($compareAt !== null && $compareAt < 0)) {
+            if (isset($automatic[$variantId])) {
+                // Giá set tính từ các món: form gửi lại giá cũ thì bỏ qua, sửa khác đi thì báo để không bị ghi đè âm thầm.
+                if ($amount !== ($current[$variantId]['price'] ?? null) || $compareAt !== ($current[$variantId]['compare_at'] ?? null)) {
+                    $errors[$variantId] = __('pricing::messages.set_price_automatic');
+                }
+            } elseif (($amount !== null && $amount < 0) || ($compareAt !== null && $compareAt < 0)) {
                 $errors[$variantId] = __('pricing::messages.amount_negative');
             } elseif ($amount !== null && $compareAt !== null && $compareAt <= $amount) {
                 $errors[$variantId] = __('pricing::messages.compare_at_invalid');

@@ -11,6 +11,7 @@ use Modules\Catalog\Contracts\VariantFieldProvider;
 use Modules\Catalog\Contracts\VariantUsage;
 use Modules\Catalog\Events\ProductDuplicated;
 use Modules\Catalog\Events\ProductListingProjected;
+use Modules\Catalog\Events\ProductUpdated;
 use Modules\Extension\Contracts\AdminScreen;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\Requirement;
@@ -22,6 +23,7 @@ use Modules\Pricing\Application\BaseListPriceReader;
 use Modules\Pricing\Application\BasePriceImporter;
 use Modules\Pricing\Application\Listeners\CopyDuplicatedPrices;
 use Modules\Pricing\Application\Listeners\ProductListPrices;
+use Modules\Pricing\Application\Listeners\RefreshSetPrices;
 use Modules\Pricing\Application\Listeners\ReturnPriceQuotas;
 use Modules\Pricing\Application\Listeners\SyncListPrices;
 use Modules\Pricing\Application\Listeners\SyncPriceVariantIndex;
@@ -111,6 +113,7 @@ final class PricingServiceProvider extends ModuleServiceProvider
         // Giá niêm yết thấp nhất của sản phẩm cho bộ lọc/sắp xếp theo giá (Catalog `ListPrices`): theo event + tự sửa lệch hằng ngày.
         Event::listen([PriceChanged::class, ProductListingProjected::class], SyncListPrices::class);
         Event::listen(ProductDuplicated::class, CopyDuplicatedPrices::class);
+        Event::listen([PriceChanged::class, ProductUpdated::class], RefreshSetPrices::class);
         Event::listen(ProductListingProjected::class, SyncPriceVariantIndex::class);
         Event::listen(OrderCancelled::class, [ReturnPriceQuotas::class, 'cancelled']);
         Event::listen(OrderLinesCancelled::class, [ReturnPriceQuotas::class, 'linesCancelled']);

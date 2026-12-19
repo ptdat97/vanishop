@@ -34,6 +34,7 @@ final class StockReceiptService
         private readonly NumberSequences $sequences,
         private readonly CurrentContext $context,
         private readonly AuditLogger $audit,
+        private readonly SetStockGuard $sets,
     ) {}
 
     /**
@@ -58,6 +59,8 @@ final class StockReceiptService
         if ($unknown !== []) {
             throw ValidationException::withMessages(['lines' => __('inventory::messages.receipt_unknown_variant')]);
         }
+
+        $this->sets->reject(array_keys($lines), 'lines');
 
         return DB::transaction(function () use ($receipt, $location, $supplier, $note, $lines, $expectedLockVersion): StockReceipt {
             if ($receipt === null) {

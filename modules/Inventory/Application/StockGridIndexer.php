@@ -6,6 +6,7 @@ namespace Modules\Inventory\Application;
 
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Modules\Catalog\Contracts\Data\VariantData;
 use Modules\Catalog\Contracts\Data\VariantIndexRows;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Inventory\Persistence\Models\Location;
@@ -23,6 +24,7 @@ final class StockGridIndexer
     public function __construct(
         private readonly VariantDirectory $variants,
         private readonly StockQueries $queries,
+        private readonly SetStockGuard $sets,
     ) {}
 
     /**
@@ -32,10 +34,15 @@ final class StockGridIndexer
     {
         foreach (array_chunk(array_values(array_unique($productIds)), self::CHUNK) as $chunk) {
             $byProduct = $this->variants->ofProducts($chunk);
+            // Set không có tồn riêng (ADR-059): lưới tồn chỉ liệt kê SKU nằm trong kho.
+            $sets = array_fill_keys($this->sets->sets(array_map(fn (VariantData $variant): int => $variant->id, array_merge([], ...array_values($byProduct)))), true);
             $old = DB::table('stock_grid_index')->whereIn('product_id', $chunk)->pluck('variant_id')->map(fn (mixed $id): int => (int) $id)->all();
             $rows = [];
             $options = [];
             foreach (VariantIndexRows::from($byProduct) as $row) {
+                if (isset($sets[$row['variant_id']])) {
+                    continue;
+                }
                 foreach ($row['options'] as $option) {
                     $options[] = ['type_code' => $option['type'], 'value_code' => $option['code'], 'variant_id' => $row['variant_id']];
                 }

@@ -104,10 +104,12 @@ return [
     'import_run_label' => 'Nhập file :file (:products sản phẩm)',
     'import_queued' => 'File có :products sản phẩm — đang nhập nền theo lô, xem tiến độ ở đầu trang.',
     'set_too_many' => 'Một set có tối đa :max món.',
+    'set_component_duplicate' => ':sku: một SKU đang được chọn ở hai món — gộp lại và tăng số lượng.',
     'set_component_missing' => 'SKU thành phần không tồn tại.',
     'set_component_quantity' => 'Số lượng của :sku trong set phải từ 1 đến :max.',
     'set_component_same_product' => ':sku thuộc chính sản phẩm set này — chọn SKU của sản phẩm khác.',
     'set_component_is_set' => ':sku đang là một set — set không thể chứa set khác.',
+    'set_incomplete' => ':sku: chọn đủ SKU cho mọi món của set.',
     'set_is_component' => ':sku đang là món trong một set khác nên không thể trở thành set.',
     'set_has_stock' => ':sku đã có tồn kho hoặc lịch sử kho. Set không có tồn riêng — hãy tạo SKU mới cho set.',
 ];

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Inventory\Application;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 use Modules\Inventory\Contracts\StockMovementRejected;
 use Modules\Inventory\Contracts\StockMovements;
@@ -48,7 +49,11 @@ final class StockMovementService implements StockMovements
         ksort($quantities);
 
         DB::transaction(function () use ($location, $quantities, $type, $reason, $reference): void {
-            $records = $this->ledger->lock(array_map(fn (int $variantId): array => [$location->id, $variantId], array_keys($quantities)), createMissing: true);
+            try {
+                $records = $this->ledger->lock(array_map(fn (int $variantId): array => [$location->id, $variantId], array_keys($quantities)), createMissing: true);
+            } catch (ValidationException $exception) {
+                throw new StockMovementRejected($exception->getMessage(), previous: $exception);
+            }
             foreach ($quantities as $variantId => $quantity) {
                 $record = $records["{$location->id}:{$variantId}"];
                 try {

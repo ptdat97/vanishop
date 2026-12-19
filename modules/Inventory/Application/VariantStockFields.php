@@ -20,6 +20,7 @@ final class VariantStockFields implements VariantFieldProvider
     public function __construct(
         private readonly StockQueries $queries,
         private readonly StockAdjustmentService $stock,
+        private readonly SetStockGuard $sets,
     ) {}
 
     public function code(): string
@@ -51,7 +52,7 @@ final class VariantStockFields implements VariantFieldProvider
             return [];
         }
 
-        return DB::table('stock_levels')->where('location_id', $location->id)->whereIn('variant_id', $variantIds)->pluck('on_hand', 'variant_id')
+        return DB::table('stock_levels')->where('location_id', $location->id)->whereIn('variant_id', array_diff($variantIds, $this->sets->sets($variantIds)))->pluck('on_hand', 'variant_id')
             ->map(fn (mixed $onHand): array => ['on_hand' => (int) $onHand])->all();
     }
 
@@ -62,8 +63,9 @@ final class VariantStockFields implements VariantFieldProvider
             return [];
         }
         $errors = [];
+        $sets = array_fill_keys($this->sets->sets(array_keys($values)), true);
         foreach ($values as $variantId => $changes) {
-            if (! array_key_exists('on_hand', $changes) || $changes['on_hand'] === null || $changes['on_hand'] === '') {
+            if (! array_key_exists('on_hand', $changes) || $changes['on_hand'] === null || $changes['on_hand'] === '' || (isset($sets[$variantId]) && (int) $changes['on_hand'] === 0)) {
                 continue;
             }
             try {

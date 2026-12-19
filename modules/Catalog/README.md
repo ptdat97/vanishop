@@ -11,7 +11,7 @@ Sản phẩm, SKU (variant) theo 1–3 trục tuỳ chọn, danh mục, bộ sư
 - SKU duy nhất toàn hệ thống; SKU đã phát sinh dữ liệu (đơn, tồn, giá…) không xoá được (`VariantUsage`).
 - Chuyển sản phẩm đơn ⇄ có biến thể giữ id SKU và lịch sử thương mại.
 - Tìm kiếm chỉ bằng SQL (provider `database`).
-- Set bán một SKU (ADR-059): món thuộc sản phẩm khác, không bao giờ là set khác; SKU đang là món của set không xoá được.
+- Set bán một SKU (ADR-059): món thuộc sản phẩm khác, không bao giờ là set khác; SKU đang là món của set không xoá được. `variants.set_discount_percent` khác null: Pricing tự tính giá set.
 
 ## Bảng sở hữu
 

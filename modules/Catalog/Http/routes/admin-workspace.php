@@ -10,6 +10,7 @@ use Modules\Catalog\Http\Controllers\Admin\LinkTypeController;
 use Modules\Catalog\Http\Controllers\Admin\OptionTypeController;
 use Modules\Catalog\Http\Controllers\Admin\ProductController;
 use Modules\Catalog\Http\Controllers\Admin\ProductLinkController;
+use Modules\Catalog\Http\Controllers\Admin\ProductSetController;
 use Modules\Catalog\Http\Controllers\Admin\ProductVariantImageController;
 use Modules\Catalog\Http\Controllers\Admin\ProductVideoController;
 
@@ -39,6 +40,8 @@ Route::post('products/import/{token}', [ProductController::class, 'applyImport']
 Route::post('products/{product}/duplicate', [ProductController::class, 'duplicate'])->name('products.duplicate');
 Route::resource('products', ProductController::class)->except('show');
 
+Route::get('products/{product}/set/candidates', [ProductSetController::class, 'candidates'])->name('products.set.candidates');
+Route::put('products/{product}/set', [ProductSetController::class, 'update'])->name('products.set.update');
 Route::post('products/{product}/links', [ProductLinkController::class, 'store'])->name('products.links.store');
 Route::delete('products/{product}/links/{linkType}/{linked}', [ProductLinkController::class, 'destroy'])->name('products.links.destroy');
 

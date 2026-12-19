@@ -230,6 +230,7 @@ interface Modules\Catalog\Contracts\PublicationSchedule
 interface Modules\Catalog\Contracts\VariantComponents
   of(array $variantIds): array
   setsContaining(array $componentVariantIds): array
+  discounts(array $variantIds): array
 interface Modules\Catalog\Contracts\VariantDirectory
   ofProductCode(string $productCode): array
   find(array $variantIds): array

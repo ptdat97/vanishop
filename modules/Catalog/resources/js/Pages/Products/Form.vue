@@ -23,9 +23,10 @@ import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { computed, onMounted, reactive, ref } from 'vue';
 import DefaultVariantEditor from '../../Components/DefaultVariantEditor.vue';
 import ProductLinks from '../../Components/ProductLinks.vue';
+import ProductSetItems from '../../Components/ProductSetItems.vue';
 import ProductVideos from '../../Components/ProductVideos.vue';
 import VariantMatrixEditor from '../../Components/VariantMatrixEditor.vue';
-import type { CatalogLabels, LinkGroupRow, Translations, VideoRow } from '../../types';
+import type { CatalogLabels, LinkGroupRow, ProductSet, Translations, VideoRow } from '../../types';
 
 type Fields = 'name' | 'slug' | 'description' | 'care_instructions' | 'meta_title' | 'meta_description';
 type AttributeValue = number | number[] | string | boolean | null;
@@ -57,6 +58,7 @@ const props = defineProps<{
         attributes: Record<number, AttributeValue>;
         variants: Array<{ id: number; sku: string; barcode: string | null; status: string; weight_gram: number | null; values: number[]; label: string; images: Array<{ id: number; url: string }> }>;
         links: LinkGroupRow[];
+        set: ProductSet;
         videos: VideoRow[];
     };
     categories: Array<{ id: number; label: string }>;
@@ -64,6 +66,7 @@ const props = defineProps<{
     attributeDefinitions: Array<{ id: number; code: string; name: string | null; kind: string; input_type: string; values: Array<{ id: number; label: string | null }> }>;
     attributeUrls: { index: string; store: string };
     statuses: string[];
+    canManagePrices: boolean;
     linkTypes: Array<{ id: number; label: string; is_active: boolean }>;
     videoDrivers: Array<{ code: string; label: string; hint: string }>;
     extensionSections: ExtensionSection[];
@@ -507,6 +510,7 @@ async function destroy(): Promise<void> {
                         <button type="button" :class="primaryButton" :disabled="form.processing" data-save-variants @click="submit">{{ product ? t('catalog::admin.products_form.save') : t('catalog::admin.products_form.save_product') }}</button>
                     </template>
                 </FullscreenDialog>
+                <ProductSetItems v-if="product" :product-url="productUrl" :set="product.set" :can-manage-prices="canManagePrices" />
                 <ProductVideos v-if="product" :product-url="productUrl" :videos="product.videos" :drivers="videoDrivers" />
                 <ProductLinks v-if="product" :product-url="productUrl" :links="product.links" :link-types="linkTypes" :link-types-url="linkTypesUrl" />
                 <p v-if="!product" class="text-sm text-slate-500">{{ t('catalog::admin.products_form.videos_linked_products_added_after') }}</p>

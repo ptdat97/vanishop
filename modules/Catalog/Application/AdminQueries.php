@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Modules\Catalog\Application\Products\VariantOptions;
 use Modules\Catalog\Application\Search\SearchTextMatch;
 use Modules\Catalog\Domain\OptionDisplayType;
 use Modules\Catalog\Domain\ProductStatus;
@@ -196,7 +197,9 @@ final class AdminQueries
             'variants' => $query->whereNotExists($variants()),
             'image' => $query->doesntHave('commonImages'),
             'category' => $query->whereNotExists(DB::table('category_product')->whereColumn('category_product.product_id', 'products.id')),
-            'weight' => $query->whereExists($variants()->where('variants.status', 'active')->where(fn (\Illuminate\Contracts\Database\Query\Builder $weight) => $weight->whereNull('variants.weight_gram')->orWhere('variants.weight_gram', '<=', 0))),
+            'weight' => $query->whereExists($variants()->where('variants.status', 'active')->where(fn (\Illuminate\Contracts\Database\Query\Builder $weight) => $weight->whereNull('variants.weight_gram')->orWhere('variants.weight_gram', '<=', 0))
+                // Set không nhập khối lượng: cộng từ các món.
+                ->whereNotExists(DB::table('variant_components')->whereColumn('variant_components.variant_id', 'variants.id'))),
             'description' => $query->whereNotExists(DB::table('product_translations')->whereColumn('product_translations.product_id', 'products.id')
                 ->where('product_translations.locale', StoreLocale::default())->whereNotNull('description')->where('description', '!=', '')),
             default => $query,
@@ -216,6 +219,53 @@ final class AdminQueries
         }
 
         return $ids;
+    }
+
+    /**
+     * Sản phẩm chọn được làm món của set: khớp từ khoá (tên, mã, SKU), còn SKU đang bán, không phải chính sản phẩm set, không
+     * phải set khác, chưa ngừng bán. Gồm cả bản nháp — món chỉ bán trong set.
+     *
+     * @return Collection<int, Product>
+     */
+    public function setCandidates(Product $product, string $search, int $limit): Collection
+    {
+        return $this->withVariantOptions($this->productQuery($search, null, [], null)
+            ->whereKeyNot($product->id)->where('status', '!=', ProductStatus::Archived)
+            ->whereExists(DB::table('variants')->whereColumn('variants.product_id', 'products.id')->where('variants.status', 'active'))
+            ->whereNotExists(DB::table('variant_components as vc')->join('variants as v', 'v.id', '=', 'vc.variant_id')->whereColumn('v.product_id', 'products.id'))
+            ->orderByDesc('updated_at')->orderByDesc('id')->limit($limit)->get());
+    }
+
+    /**
+     * @param  list<int>  $variantIds
+     * @return array<int, int> SKU => sản phẩm
+     */
+    public function productIdsOfVariants(array $variantIds): array
+    {
+        return DB::table('variants')->whereIn('id', $variantIds)->pluck('product_id', 'id')->map(fn (mixed $id): int => (int) $id)->all();
+    }
+
+    /**
+     * Sản phẩm kèm SKU và tuỳ chọn của SKU (thẻ "Set gồm các món").
+     *
+     * @param  list<int>  $ids
+     * @return Collection<int, Product> id => sản phẩm
+     */
+    public function productsWithVariants(array $ids): Collection
+    {
+        return $ids === [] ? new Collection : $this->withVariantOptions(Product::query()->whereKey($ids)->get())->keyBy('id');
+    }
+
+    /**
+     * @param  Collection<int, Product>  $products
+     * @return Collection<int, Product>
+     */
+    private function withVariantOptions(Collection $products): Collection
+    {
+        $products->load(['translations', 'variants']);
+        VariantOptions::load(new Collection($products->flatMap(fn (Product $product) => $product->variants)->all()));
+
+        return $products;
     }
 
     public function productExists(int $id): bool

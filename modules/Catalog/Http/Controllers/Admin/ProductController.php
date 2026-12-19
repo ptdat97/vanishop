@@ -22,6 +22,7 @@ use Modules\Catalog\Application\Products\ProductFile;
 use Modules\Catalog\Application\Products\ProductIdentifiers;
 use Modules\Catalog\Application\Products\ProductLinkService;
 use Modules\Catalog\Application\Products\ProductService;
+use Modules\Catalog\Application\Products\ProductSetForm;
 use Modules\Catalog\Application\Products\VariantImages;
 use Modules\Catalog\Application\Products\VariantMatrix;
 use Modules\Catalog\Application\Products\VariantOptions;
@@ -544,6 +545,8 @@ final class ProductController
                         'images' => $variant->gallery->map(fn (mixed $image): array => ['id' => $image->id, 'url' => $image->media->isVideo() ? ($image->media->posterUrl(400) ?? $image->media->url()) : $image->media->url(400), 'kind' => $image->media->kind()])->all(),
                     ])->values()->all(),
                 'links' => $this->linkFormValues($product, $linkTypes),
+                // Thẻ "Set gồm các món" (ADR-059): dòng = SKU, cột = món.
+                'set' => app(ProductSetForm::class)->present($product),
                 // Driver đã tắt/gỡ: vẫn liệt kê để gỡ được, storefront không hiện.
                 'videos' => $product->videos->map(fn (Video $video): array => [
                     'id' => $video->id,
@@ -555,6 +558,7 @@ final class ProductController
                     'thumbnail_url' => $view['thumbnail_url'] ?? null,
                 ])->all(),
             ],
+            'canManagePrices' => Gate::allows('pricing.manage'),
             'linkTypes' => $linkTypes->map(fn (LinkType $type): array => ['id' => $type->id, 'label' => $type->translate('name') ?? $type->code, 'is_active' => $type->is_active])->all(),
             'videoDrivers' => array_values(array_map(fn (mixed $driver): array => ['code' => $driver->code(), 'label' => $driver->label(), 'hint' => $driver->inputHint()], $videoDrivers->all())),
             'extensionSections' => app(AdminScreen::class)->formSections('product', $product?->id),

@@ -101,6 +101,8 @@
             <x-vani::hook-slot name="vani.storefront.pdp.after_price" :args="[$product]" />
             <x-vani::hook-slot name="vani.storefront.pdp.before_add_to_cart" :args="[$product]" />
 
+            @include('theme::partials.set-contents', ['variants' => $product['variants'], 'selected' => $selected, 'choosable' => $picker['options'] !== []])
+
             {{-- Không @csrf/old() để HTML như nhau ở cả chế độ cache CDN (không phiên); POST /gio-hang miễn CSRF (cookie phiên SameSite=Lax). --}}
             <form id="vani-purchase" tabindex="-1" action="{{ vani_route('storefront.cart.add') }}" method="post" class="mt-7 scroll-mt-24 space-y-6 border-t border-border pt-6" data-variant-form>
                 @if ($picker['options'] !== [])

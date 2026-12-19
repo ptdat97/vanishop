@@ -140,7 +140,7 @@
 | [`users`](#users) | 8 |
 | [`variant_components`](#variant_components) | 7 |
 | [`variant_option_values`](#variant_option_values) | 3 |
-| [`variants`](#variants) | 11 |
+| [`variants`](#variants) | 12 |
 | [`videos`](#videos) | 7 |
 | [`vouchers`](#vouchers) | 10 |
 
@@ -2459,6 +2459,7 @@ Khoá ngoại: option_type_id → option_types(id); option_value_id → option_v
 | `lock_version` | int unsigned |  | `0` |
 | `created_at` | timestamp | có |  |
 | `updated_at` | timestamp | có |  |
+| `set_discount_percent` | tinyint unsigned | có |  |
 
 Index: PK (id); unique (barcode); unique (product_id, option_key); index (product_id, status); unique (sku)
 

@@ -273,7 +273,8 @@
                     "price",
                     "availability",
                     "media",
-                    "extensions"
+                    "extensions",
+                    "components"
                 ],
                 "properties": {
                     "id": {
@@ -409,6 +410,81 @@
                         "type": "object",
                         "description": "Dữ liệu theo SKU do module/plugin công bố: `<khoá nhà cung cấp>` → dữ liệu (VariantFieldProvider::storefront). Rỗng là `{}`.",
                         "additionalProperties": true
+                    },
+                    "components": {
+                        "type": "array",
+                        "description": "Các món của SKU bán theo set, theo thứ tự hiển thị; rỗng với SKU thường. Khách vẫn thêm vào giỏ bằng `variants[].id` của set, giá và tồn của set nằm ở `price` và `availability`.",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "variant_id",
+                                "product_id",
+                                "sku",
+                                "slug",
+                                "name",
+                                "options",
+                                "quantity",
+                                "image_url"
+                            ],
+                            "properties": {
+                                "variant_id": {
+                                    "type": "integer"
+                                },
+                                "product_id": {
+                                    "type": "integer"
+                                },
+                                "sku": {
+                                    "type": "string"
+                                },
+                                "slug": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "description": "Đường dẫn sản phẩm của món; null khi sản phẩm đang ẩn (món chỉ bán trong set) — in tên, không gắn link."
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "options": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "required": [
+                                            "type",
+                                            "name",
+                                            "code",
+                                            "value"
+                                        ],
+                                        "properties": {
+                                            "type": {
+                                                "type": "string"
+                                            },
+                                            "name": {
+                                                "type": "string"
+                                            },
+                                            "code": {
+                                                "type": "string"
+                                            },
+                                            "value": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                },
+                                "quantity": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "description": "Số lượng trong một set."
+                                },
+                                "image_url": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            }
+                        }
                     }
                 }
             },

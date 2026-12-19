@@ -12,6 +12,7 @@ return [
     'bulk_too_many' => 'Phạm vi có :count SKU, vượt mức :max SKU mỗi lần áp giá. Thu hẹp ô tìm (theo mã, tên sản phẩm) rồi áp từng phần.',
     'window_invalid' => 'Thời điểm kết thúc phải sau thời điểm bắt đầu.',
     'variant_not_found' => 'Biến thể không tồn tại.',
+    'set_price_automatic' => 'Giá set đang tự tính theo các món. Sửa giá món, đổi phần trăm giảm, hoặc bỏ chọn tự tính giá ở phần "Set gồm các món".',
     'compare_at_invalid' => 'Giá gốc phải lớn hơn giá bán.',
     'stale' => 'Bảng giá đã được người khác cập nhật. Vui lòng tải lại trang.',
     'saved' => 'Đã lưu.',

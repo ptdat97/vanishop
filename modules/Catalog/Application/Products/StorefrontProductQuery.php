@@ -14,6 +14,7 @@ use Modules\Catalog\Application\Search\ProductSearch;
 use Modules\Catalog\Contracts\Data\DefaultWeight;
 use Modules\Catalog\Contracts\Data\ProductSearchQuery;
 use Modules\Catalog\Contracts\Data\SellableVariant;
+use Modules\Catalog\Contracts\Data\VariantComponent;
 use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Catalog\Domain\AttributeInputType;
 use Modules\Catalog\Domain\AttributeKind;
@@ -61,6 +62,7 @@ final class StorefrontProductQuery
         private readonly Settings $settings,
         private readonly MediaModels $mediaModels,
         private readonly MediaUrls $mediaUrls,
+        private readonly EloquentVariantComponents $components,
     ) {}
 
     /**
@@ -213,6 +215,9 @@ final class StorefrontProductQuery
             ]);
         }
 
+        // Set không nhập khối lượng riêng: cộng từ các món.
+        $setWeights = $this->components->weights($variants->filter(fn (Variant $variant): bool => ! ($variant->weight_gram > 0))->modelKeys(), $defaultWeight);
+
         return $variants
             ->filter(fn (Variant $variant): bool => $variant->status === VariantStatus::Active
                 && PublishWindow::isVisible($variant->product->status, $variant->product->publishWindow(), $at))
@@ -226,7 +231,7 @@ final class StorefrontProductQuery
                 imageUrl: ($variant->gallery->first() ?? $variant->product->commonImages->first())?->media->url(400, ImageSizes::PRODUCT),
                 brandName: $variant->product->brand?->name,
                 // SKU chưa nhập khối lượng → khối lượng mặc định của cửa hàng (tính phí giao, file gửi hãng).
-                weightGram: $variant->weight_gram > 0 ? $variant->weight_gram : $defaultWeight,
+                weightGram: $variant->weight_gram > 0 ? $variant->weight_gram : $setWeights[$variant->id] ?? $defaultWeight,
                 options: VariantOptions::present($variant, $locale),
             )])
             ->all();
@@ -469,6 +474,8 @@ final class StorefrontProductQuery
         $labelIds = $product->optionValues->mapWithKeys(fn (ProductOptionValue $row): array => [$row->option_value_id => $row->image_media_id])->filter()->map(fn (mixed $id): int => (int) $id);
         $labelUrls = $this->mediaUrls->urls($labelIds->unique()->values()->all(), 160, ImageSizes::PRODUCT);
 
+        $components = $this->setComponents($variants->modelKeys(), $locale);
+
         return [
             'options' => $axes->map(fn (ProductOption $axis): array => [
                 'code' => $axis->type->code, 'name' => $axis->type->translate('name', $locale) ?? $axis->type->code, 'display_type' => $axis->type->display_type->value,
@@ -480,17 +487,50 @@ final class StorefrontProductQuery
                     'label_image_url' => isset($labelIds[$value->id]) ? $labelUrls[$labelIds[$value->id]] ?? null : null,
                 ])->all(),
             ])->values()->all(),
-            'variants' => $variants->map(function (Variant $variant) use ($types, $ordered, $commonIds): array {
+            'variants' => $variants->map(function (Variant $variant) use ($types, $ordered, $commonIds, $components): array {
                 $imageIds = $variant->gallery->pluck('media_id')->map(fn (mixed $id): int => (int) $id)->values()->all() ?: $commonIds;
 
                 return [
                     'id' => $variant->id, 'sku' => $variant->sku, 'is_active' => $variant->status === VariantStatus::Active,
                     'option_values' => array_map(fn (OptionValue $value): array => ['option' => $types[$value->option_type_id], 'value_id' => $value->id], $ordered($variant)),
                     'media' => ['primary_image_id' => $imageIds[0] ?? null, 'image_ids' => $imageIds],
+                    'components' => $components[$variant->id] ?? [],
                 ];
             })->all(),
             'media' => ['gallery' => array_values($gallery)] + ($commonIds === [] ? [] : ['common_image_ids' => $commonIds]),
         ];
+    }
+
+    /**
+     * Các món của SKU bán theo set (ADR-059), theo thứ tự hiển thị. `slug` null: sản phẩm của món đang ẩn (chỉ bán trong set) —
+     * vẫn in tên, không gắn link.
+     *
+     * @param  list<int>  $variantIds
+     * @return array<int, list<array{variant_id: int, product_id: int, sku: string, slug: string|null, name: string, options: list<array{type: string, name: string, code: string, value: string}>, quantity: int, image_url: string|null}>>
+     */
+    private function setComponents(array $variantIds, string $locale): array
+    {
+        $sets = $this->components->of($variantIds);
+        if ($sets === []) {
+            return [];
+        }
+        $ids = array_values(array_unique(array_map(fn (VariantComponent $component): int => $component->variantId, array_merge(...array_values($sets)))));
+        $variants = Variant::query()->with(['product.commonImages.media', 'gallery.media.poster'])->whereKey($ids)->get()->keyBy('id');
+        VariantOptions::load($variants);
+        $now = new \DateTimeImmutable('@'.now()->getTimestamp());
+
+        return array_map(fn (array $components): array => array_map(function (VariantComponent $component) use ($variants, $locale, $now): array {
+            $variant = $variants->get($component->variantId) ?? throw new \LogicException("Không có SKU thành phần {$component->variantId}.");
+            $product = $variant->product;
+
+            return [
+                'variant_id' => $variant->id, 'product_id' => $product->id, 'sku' => $variant->sku,
+                'slug' => PublishWindow::isVisible($product->status, $product->publishWindow(), $now) ? $product->slugFor($locale) : null,
+                'name' => (string) $product->translate('name', $locale),
+                'options' => VariantOptions::present($variant, $locale), 'quantity' => $component->quantity,
+                'image_url' => self::imageUrl($variant->gallery, 160) ?? self::imageUrl($product->commonImages, 160),
+            ];
+        }, $components), $sets);
     }
 
     /**

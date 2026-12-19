@@ -9,8 +9,10 @@ use Modules\Catalog\Contracts\Data\VariantData;
 use Modules\Catalog\Contracts\Data\VariantOptionsText;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Inventory\Application\LowStockThreshold;
+use Modules\Inventory\Application\SetStockGuard;
 use Modules\Inventory\Application\StockGrid;
 use Modules\Inventory\Application\StockQueries;
+use Modules\Inventory\Contracts\AvailabilityReader;
 use Modules\Inventory\Persistence\Models\Location;
 
 /**
@@ -28,6 +30,8 @@ final class ProductListStock
         private readonly StockGrid $grid,
         private readonly LowStockThreshold $lowStock,
         private readonly StockQueries $queries,
+        private readonly SetStockGuard $sets,
+        private readonly AvailabilityReader $availability,
     ) {}
 
     /**
@@ -45,22 +49,33 @@ final class ProductListStock
         $locations = $this->queries->locations();
         $allVariantIds = array_merge([], ...array_values($byProduct));
         $levels = $allVariantIds === [] ? [] : $this->queries->levels($allVariantIds);
+        $sets = array_fill_keys($this->sets->sets($allVariantIds), true);
+        $setStock = $sets === [] ? [] : $this->availability->forVariants(array_keys($sets));
         $threshold = $this->lowStock->value();
         $urls = [];
         foreach ($variantsByProduct as $productId => $variants) {
-            if ($variants !== []) {
+            // Sản phẩm chỉ gồm set không có dòng nào ở lưới tồn.
+            if (array_filter($variants, fn (VariantData $variant): bool => ! isset($sets[$variant->id])) !== []) {
                 $urls[$productId] = route('admin.inventory.stock.index', ['product' => $variants[0]->productCode]);
             }
         }
 
-        // Sản phẩm không theo dõi tồn (luôn bán được): nhãn riêng, không sửa tồn trong ô.
-        $untracked = array_keys(array_filter($variantsByProduct, fn (array $variants): bool => $variants !== [] && ! $variants[0]->tracksInventory));
+        // Sản phẩm không theo dõi tồn (luôn bán được), set chỉ gồm món như vậy: nhãn riêng, không sửa tồn trong ô.
+        $untracked = array_keys(array_filter($variantsByProduct, fn (array $variants): bool => $variants !== [] && (isset($sets[$variants[0]->id])
+            ? $setStock[$variants[0]->id] >= AvailabilityReader::UNLIMITED
+            : ! $variants[0]->tracksInventory)));
+        $sellable = $this->grid->sellableByProduct($byProduct, $locations, $levels);
+        foreach ($byProduct as $productId => $variantIds) {
+            // Set: số bộ ghép được từ tồn của các món.
+            $sellable[$productId] += array_sum(array_intersect_key($setStock, array_flip($variantIds)));
+        }
         $values = array_map(fn (int $sellable): string => match (true) {
             $sellable === 0 => __('inventory::texts.product_list_stock.out_stock'),
             $sellable <= $threshold => __('inventory::texts.product_list_stock.sellable_low_stock', ['sellable' => $sellable]),
             default => (string) $sellable,
-        }, $this->grid->sellableByProduct($byProduct, $locations, $levels));
-        $editValues = $this->editValues($variantsByProduct, $locations, $levels);
+        }, $sellable);
+        $stocked = array_map(fn (array $variants): array => array_values(array_filter($variants, fn (VariantData $variant): bool => ! isset($sets[$variant->id]))), $variantsByProduct);
+        $editValues = $this->editValues($stocked, $locations, $levels);
         foreach ($untracked as $productId) {
             $values[$productId] = __('inventory::texts.product_list_stock.stock_not_tracked');
             $editValues[$productId] = null;

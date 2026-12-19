@@ -36,6 +36,7 @@ final class InventoryReconciler implements InventoryReconciliationContract
         private readonly VariantDirectory $variants,
         private readonly CurrentContext $context,
         private readonly Metrics $metrics,
+        private readonly SetStockGuard $sets,
     ) {}
 
     /**
@@ -108,7 +109,13 @@ final class InventoryReconciler implements InventoryReconciliationContract
             $details = [];
             $lines = [];
 
+            $sets = array_fill_keys($this->sets->sets(array_values(array_unique(array_column($best, 'variant_id')))), true);
             foreach ($best as $row) {
+                if (isset($sets[$row['variant_id']])) {
+                    $skipped++; // set không có tồn riêng
+
+                    continue;
+                }
                 $current = DB::table('stock_levels')->where(['location_id' => $row['location_id'], 'variant_id' => $row['variant_id']])->first();
                 $actual = $current === null ? 0 : (int) $current->on_hand;
                 // Snapshot cũ hơn bản đã nhận từ nguồn này → bỏ qua, không tạo nhiễu.

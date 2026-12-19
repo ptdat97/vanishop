@@ -29,6 +29,7 @@ final class StockCountService
         private readonly NumberSequences $sequences,
         private readonly CurrentContext $context,
         private readonly AuditLogger $audit,
+        private readonly SetStockGuard $sets,
     ) {}
 
     public function start(Location $location, ?string $note): StockCount
@@ -60,6 +61,7 @@ final class StockCountService
     {
         DB::transaction(function () use ($count, $quantities, $add): void {
             $count = $this->locked($count);
+            $this->sets->reject(array_keys($quantities), 'lines');
             $this->ledger->ensure(array_map(fn (int $variantId): array => [$count->location_id, $variantId], array_keys($quantities)));
             $onHand = DB::table('stock_levels')->where('location_id', $count->location_id)->whereIn('variant_id', array_keys($quantities))->pluck('on_hand', 'variant_id');
             foreach ($quantities as $variantId => $quantity) {

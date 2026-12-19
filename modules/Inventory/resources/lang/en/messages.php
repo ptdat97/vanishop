@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'set_has_no_stock' => ':sku is a set and has no stock of its own. Enter stock for the SKU of each item.',
     'count_closed' => 'Count :number was already applied or cancelled.',
     'count_reason' => 'Stock count :number',
     'count_started' => 'Started stock count :number.',

@@ -24,6 +24,7 @@ export function mountVariantIsland(form, picker, { options, variants, common_ima
     const skuLabel = status.querySelector('[data-variant-sku]');
     const availability = status.querySelector('[data-variant-availability]');
     const reset = picker.querySelector('[data-variant-reset]');
+    const setContents = document.querySelector('[data-set-contents]');
 
     const selectedVariant = (values) => options.every(({ code }) => Object.hasOwn(values, code))
         ? variants.find((variant) => matches(variant, values))
@@ -89,6 +90,13 @@ export function mountVariantIsland(form, picker, { options, variants, common_ima
         skuLabel.textContent = variant ? labels.sku.replace(':sku', variant.sku) : '';
         availability.textContent = variant?.availability ? ` · ${labels[variant.availability]}` : '';
         availability.classList.toggle('text-red-600', variant?.availability === 'out_of_stock');
+        // Chưa chọn đủ: giữ danh sách món đang hiện, ẩn cỡ/màu của món. Biến thể bán thường không có danh sách.
+        setContents?.toggleAttribute('data-unselected', !variant);
+        if (variant && setContents) {
+            const lists = [...setContents.querySelectorAll('[data-set-variant]')];
+            for (const list of lists) list.hidden = Number(list.dataset.setVariant) !== variant.id;
+            setContents.hidden = lists.every((list) => list.hidden);
+        }
         if (previousId !== variantId.value) variantId.dispatchEvent(new Event('change', { bubbles: true }));
 
         const url = new URL(window.location.href);

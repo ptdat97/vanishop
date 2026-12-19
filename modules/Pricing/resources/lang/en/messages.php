@@ -12,6 +12,7 @@ return [
     'bulk_too_many' => 'The selection has :count SKUs, over the limit of :max SKUs per bulk update. Narrow the search (code, product name) and apply in parts.',
     'window_invalid' => 'The end time must be after the start time.',
     'variant_not_found' => 'The variant does not exist.',
+    'set_price_automatic' => 'This set price is calculated from its items. Change an item price or the discount, or turn off the automatic price under "Items in this set".',
     'compare_at_invalid' => 'The compare-at price must be greater than the price.',
     'stale' => 'This price list was changed by someone else. Reload the page.',
     'saved' => 'Saved.',

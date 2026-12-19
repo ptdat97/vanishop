@@ -104,10 +104,12 @@ return [
     'import_run_label' => 'Import :file (:products products)',
     'import_queued' => 'The file has :products products — importing in the background, see progress at the top.',
     'set_too_many' => 'A set can contain at most :max items.',
+    'set_component_duplicate' => ':sku: the same SKU is picked for two items. Keep one item and raise its quantity.',
     'set_component_missing' => 'The component SKU does not exist.',
     'set_component_quantity' => 'The quantity of :sku in the set must be between 1 and :max.',
     'set_component_same_product' => ':sku belongs to this set product — choose a SKU from another product.',
     'set_component_is_set' => ':sku is already a set — a set cannot contain another set.',
+    'set_incomplete' => ':sku: pick a SKU for every item in the set.',
     'set_is_component' => ':sku is part of another set, so it cannot become a set.',
     'set_has_stock' => ':sku already has stock or stock history. A set has no stock of its own — create a new SKU for the set.',
 ];

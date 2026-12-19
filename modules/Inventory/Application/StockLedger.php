@@ -20,12 +20,18 @@ final class StockLedger
 {
     public const string DEFAULT_SAFETY_STOCK = 'inventory.default_safety_stock';
 
-    public function __construct(private readonly CurrentContext $context, private readonly Settings $settings) {}
+    public function __construct(
+        private readonly CurrentContext $context,
+        private readonly Settings $settings,
+        private readonly SetStockGuard $sets,
+    ) {}
 
     /**
      * Khoá (FOR UPDATE) các dòng tồn theo thứ tự (location_id, variant_id) cố định để tránh deadlock.
      * Dòng chưa tồn tại được tạo với tồn thực tế và số giữ bằng 0 rồi khoá. Chỉ INSERT dòng còn thiếu: `INSERT IGNORE` trúng
      * dòng đã có vẫn lấy khoá chia sẻ trên dòng đó, hai giao dịch cùng giữ khoá chia sẻ rồi cùng xin khoá ghi → deadlock.
+     *
+     * `createMissing` là đường nhập/sửa tồn: SKU set bị từ chối.
      *
      * @param  list<array{0: int, 1: int}>  $pairs  [location_id, variant_id]
      * @return array<string, StockLevelRecord> "loc:variant" => record
@@ -36,6 +42,9 @@ final class StockLedger
             return [];
         }
 
+        if ($createMissing) {
+            $this->sets->reject(array_values(array_unique(array_column($pairs, 1))), 'quantity');
+        }
         $records = $this->lockExisting($pairs);
         if ($createMissing) {
             $missing = array_values(array_filter($pairs, fn (array $pair): bool => ! isset($records[$pair[0].':'.$pair[1]])));

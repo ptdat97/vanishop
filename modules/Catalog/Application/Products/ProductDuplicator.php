@@ -17,7 +17,7 @@ use Modules\Shared\Support\StoreLocale;
 /**
  * Nhân bản sản phẩm thành **bản nháp** (stabilization A4) — ra mẫu tương tự nhanh: chép bản dịch (tên mới cho ngôn ngữ mặc
  * định, bỏ slug theo ngôn ngữ), thương hiệu, danh mục, thuộc tính, trục tuỳ chọn, SKU (mã sinh theo mã sản phẩm mới, barcode
- * để trống, giữ trạng thái và khối lượng), ảnh và video (dùng lại media trong Thư viện). Không chép tồn kho, bộ sưu tập, liên
+ * để trống, giữ trạng thái, khối lượng và các món của set), ảnh và video (dùng lại media trong Thư viện). Không chép tồn kho, bộ sưu tập, liên
  * kết sản phẩm, lượt xem. Giá niêm yết do Pricing chép qua event `ProductDuplicated`.
  */
 final class ProductDuplicator
@@ -28,6 +28,7 @@ final class ProductDuplicator
         private readonly VariantImages $images,
         private readonly AuditLogger $audit,
         private readonly ProductListingProjector $listing,
+        private readonly VariantComponentEditor $sets,
     ) {}
 
     public function duplicate(Product $source, string $productCode, string $name): Product
@@ -80,6 +81,7 @@ final class ProductDuplicator
                 }
                 $variantIds[$variant->id] = $copy->id;
             }
+            $this->sets->copy($variantIds);
             foreach ($source->videos as $position => $video) {
                 $product->videos()->attach($video->id, ['position' => $position]);
             }

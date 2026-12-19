@@ -1,17 +1,27 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Application\Products\VariantComponentEditor;
 use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Persistence\Models\Product;
 use Modules\Catalog\Persistence\Models\Variant;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
+use Modules\Inventory\Application\InventoryReconciler;
+use Modules\Inventory\Application\Listeners\ProductListStock;
 use Modules\Inventory\Application\StockAdjustmentService;
+use Modules\Inventory\Application\StockCountService;
+use Modules\Inventory\Application\StockReceiptService;
 use Modules\Inventory\Contracts\AvailabilityReader;
 use Modules\Inventory\Contracts\Data\ReservationLine;
 use Modules\Inventory\Contracts\Data\ReservationRequest;
 use Modules\Inventory\Contracts\Data\ReservedLine;
+use Modules\Inventory\Contracts\Data\SyncOutcome;
 use Modules\Inventory\Contracts\InventoryReservation;
+use Modules\Inventory\Contracts\InventorySync;
+use Modules\Inventory\Contracts\StockImporter;
+use Modules\Inventory\Contracts\StockMovementRejected;
+use Modules\Inventory\Contracts\StockMovements;
 use Modules\Inventory\Contracts\StockUnavailable;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
@@ -156,4 +166,48 @@ it('tồn của món đổi → cờ còn hàng của sản phẩm set đổi th
 
     T::seed(fn () => app(StockAdjustmentService::class)->adjust($this->hn, $this->skirt->id, 2, 'nhập hàng'));
     expect($inStock())->toBeTrue();
+});
+
+it('mọi đường nhập tồn từ chối SKU set, món vẫn nhập bình thường', function () {
+    $set = [$this->set->id => 5];
+    $message = __('inventory::messages.set_has_no_stock', ['sku' => $this->set->sku]);
+    T::seed(function () use ($set, $message): void {
+        $stock = app(StockAdjustmentService::class);
+        $counts = app(StockCountService::class);
+        $count = $counts->start($this->hn, null);
+
+        expect(fn () => $stock->adjust($this->hn, $this->set->id, 5, 'nhập'))->toThrow(ValidationException::class, $message)
+            ->and(fn () => $stock->count($this->hn, $this->set->id, 5, 'kiểm kê'))->toThrow(ValidationException::class, $message)
+            ->and(fn () => $stock->setSafetyStock($this->hn, $this->set->id, 1))->toThrow(ValidationException::class, $message)
+            ->and(fn () => $counts->record($count, $set, add: true))->toThrow(ValidationException::class, $message)
+            ->and(fn () => app(StockReceiptService::class)->saveDraft(null, $this->hn, null, null, $set))->toThrow(ValidationException::class, $message)
+            ->and(fn () => app(StockMovements::class)->transferIn($this->hn->id, $set, 'chuyển kho', 'CK-1'))->toThrow(StockMovementRejected::class, $message)
+            ->and(app(StockImporter::class)->setOnHand([$this->set->sku => 5, $this->top->sku => 7], 'WH-HN', 'nhập file')['updated'])->toBe(1);
+        $stock->adjust($this->hn, $this->skirt->id, 4, 'nhập');
+    });
+
+    expect(DB::table('stock_levels')->where('variant_id', $this->set->id)->exists())->toBeFalse()
+        ->and(DB::table('stock_levels')->where('variant_id', $this->top->id)->value('on_hand'))->toBe(7);
+});
+
+it('hệ thống ngoài gửi tồn cho SKU set: bỏ qua, không ghi và không làm hỏng lô', function () {
+    $erp = I::location(['code' => 'ERP', 'stock_authority' => 'client_erp']);
+    expect(app(InventorySync::class)->syncOnHand('client_erp', $erp->code, $this->set->id, 9, 1, 'sync'))->toBe(SyncOutcome::Unchanged)
+        ->and(app(InventoryReconciler::class)->reconcileExternal('client_erp', [['location' => 'ERP', 'variant_id' => $this->set->id, 'on_hand' => 9, 'version' => 1]]))
+        ->toMatchArray(['discrepancies' => 0, 'skipped' => 1])
+        ->and(DB::table('stock_levels')->where('variant_id', $this->set->id)->exists())->toBeFalse();
+});
+
+it('lưới tồn chỉ liệt kê món; cột tồn ở danh sách sản phẩm hiện số bộ bán được và không cho sửa tồn set', function () {
+    expect(DB::table('stock_grid_index')->whereIn('variant_id', [$this->set->id, $this->setL->id, $this->top->id])->orderBy('variant_id')->pluck('variant_id')->all())
+        ->toBe([$this->top->id, $this->setL->id]);
+
+    DB::table('locations')->where('id', $this->hcm->id)->delete();
+    I::stock($this->hn, $this->top->id, 500);
+    I::stock($this->hn, $this->skirt->id, 500);
+    $this->actingAs(T::staff(['admin.access', 'catalog.view', 'inventory.view', 'inventory.adjust']), 'staff');
+    $column = app(ProductListStock::class)->column([$this->set->product_id]);
+
+    expect($column['values'][$this->set->product_id])->toBe('250')
+        ->and(array_column($column['edit_values'][$this->set->product_id]['rows'], 'variant_id'))->toBe([$this->setL->id]);
 });

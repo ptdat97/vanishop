@@ -5535,6 +5535,21 @@ GET /products/{slug} security[none,customerBearer,firstPartySession]
     $.data.variants: array
     $.data.variants[]: object
     $.data.variants[].availability: string|null enum[in_stock,low_stock,out_of_stock,]
+    $.data.variants[].components: array
+    $.data.variants[].components[]: object
+    $.data.variants[].components[].image_url: string|null
+    $.data.variants[].components[].name: string
+    $.data.variants[].components[].options: array
+    $.data.variants[].components[].options[]: object
+    $.data.variants[].components[].options[].code: string
+    $.data.variants[].components[].options[].name: string
+    $.data.variants[].components[].options[].type: string
+    $.data.variants[].components[].options[].value: string
+    $.data.variants[].components[].product_id: integer
+    $.data.variants[].components[].quantity: integer
+    $.data.variants[].components[].sku: string
+    $.data.variants[].components[].slug: string|null
+    $.data.variants[].components[].variant_id: integer
     $.data.variants[].extensions: object
     $.data.variants[].id: integer
     $.data.variants[].is_active: boolean

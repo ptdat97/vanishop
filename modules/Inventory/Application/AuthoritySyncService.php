@@ -18,7 +18,10 @@ use Modules\Inventory\Persistence\Models\Location;
  */
 final class AuthoritySyncService implements InventorySync
 {
-    public function __construct(private readonly StockLedger $ledger) {}
+    public function __construct(
+        private readonly StockLedger $ledger,
+        private readonly SetStockGuard $sets,
+    ) {}
 
     public function assertAuthority(string $authority, array $locationCodes): void
     {
@@ -35,6 +38,11 @@ final class AuthoritySyncService implements InventorySync
         $location = Location::query()->where('code', $locationCode)->first();
         if ($location === null || $location->managesOnHand() || $location->stock_authority !== $authority) {
             throw new NotStockAuthority($locationCode);
+        }
+
+        // Hệ thống ngoài có thể gửi cả mã set: set không có tồn riêng nên bỏ qua, không làm hỏng cả lô.
+        if ($this->sets->sets([$variantId]) !== []) {
+            return SyncOutcome::Unchanged;
         }
 
         return DB::transaction(function () use ($location, $variantId, $onHand, $version, $reason): SyncOutcome {

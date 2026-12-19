@@ -89,6 +89,7 @@ Cửa hàng và cấu hình (gộp từ Tenancy):
 | Sản phẩm | CRUD, nhân bản, sửa hàng loạt (trạng thái, phân loại, trường), xoá hàng loạt, lấy danh sách id theo bộ lọc | `products`, `products/bulk-*`, `products/{product}/duplicate`, `products/ids` |
 | Biến thể | 1–3 trục tuỳ chọn (option type/value), đổi sản phẩm đơn ⇄ có biến thể giữ id SKU; SKU đã có dữ liệu không xoá được | `option-types`, `option-types/{id}/values` |
 | Ảnh & video | Ảnh theo biến thể (tải lên, chọn từ thư viện, sao chép, sắp xếp), gán ảnh, video sản phẩm (driver plugin, ví dụ YouTube) | `products/{product}/variants/{variant}/images*`, `products/{product}/videos*` |
+| Set bán một SKU | Thẻ "Set gồm các món": tìm món, gợi ý SKU theo cỡ/màu, giá tự tính theo món ([ADR-059](../19-adr/ADR-059-set-sku-components.md)) | `products/{product}/set`, `products/{product}/set/candidates` |
 | Liên kết sản phẩm | Loại liên kết (mua kèm, tương tự…), nhóm sản phẩm liên kết | `link-types`, `products/{product}/links` |
 | Phân loại | Danh mục (cây, đa ngôn ngữ), thương hiệu, thuộc tính + giá trị, bộ sưu tập thủ công/theo luật (xem trước) | `categories`, `brands`, `attributes`, `collections`, `collections/preview` |
 | Bộ lọc storefront | Chọn thuộc tính/tuỳ chọn làm facet | `filters` |
