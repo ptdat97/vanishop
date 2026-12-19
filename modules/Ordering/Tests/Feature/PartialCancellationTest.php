@@ -73,3 +73,16 @@ it('từ chối: huỷ hết (phải huỷ cả đơn), vượt số lượng, d
     $this->actingAs(T::staff(['admin.access', 'orders.view']), 'staff');
     $post([$mLine->id => 1])->assertForbidden();
 });
+
+it('phiếu giao và danh sách đơn ghi đúng số còn lại sau khi huỷ một phần cùng dòng', function () {
+    $order = ($this->place)();
+    // `quantity` là số còn lại (đã trừ phần huỷ): đặt 3, huỷ 1 → còn 2.
+    $line = $order->lines()->where('variant_id', $this->s->id)->sole();
+    $line->update(['quantity' => 2, 'cancelled_quantity' => 1]);
+    $this->actingAs(T::staff(['admin.access', 'orders.view', 'customers.pii']), 'staff');
+
+    $this->get("/admin/orders/orders/print?ids[]={$order->id}")->assertOk()
+        ->assertViewHas('orders', fn (mixed $orders) => collect($orders[0]['lines'])->firstWhere('sku', $line->sku)['quantity'] === 2 && $orders[0]['item_count'] === 3);
+    $this->get('/admin/orders/orders')->assertInertia(fn (Assert $page) => $page
+        ->where('orders.0.items', fn (mixed $items) => collect($items)->firstWhere('sku', $line->sku)['quantity'] === 2));
+});

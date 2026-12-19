@@ -187,7 +187,7 @@ final class OrderController
                 'customer' => (string) ($order->customer_snapshot['full_name'] ?? ''),
                 'phone' => Phones::display($order->customer_phone),
                 'province' => (string) ($order->shipping_address['province_name'] ?? ''),
-                'items' => $order->lines->map(fn (OrderLine $line): array => ['sku' => $line->sku, 'quantity' => $line->quantity - $line->cancelled_quantity])->filter(fn (array $line): bool => $line['quantity'] > 0)->values()->all(),
+                'items' => $order->lines->map(fn (OrderLine $line): array => ['sku' => $line->sku, 'quantity' => $line->quantity])->filter(fn (array $line): bool => $line['quantity'] > 0)->values()->all(),
                 'total' => $order->total_amount,
                 'stage' => (string) $order->getAttribute('stage'),
                 'delivery_issue' => $this->deliveryIssue($order),
@@ -388,7 +388,7 @@ final class OrderController
                 $address = (array) $order->shipping_address;
                 $lines = $order->lines->map(fn (OrderLine $line): array => [
                     'name' => $line->product_name, 'sku' => $line->sku, 'variant' => VariantOptionsText::label((array) ($line->variant_options ?? [])),
-                    'quantity' => $line->quantity - $line->cancelled_quantity,
+                    'quantity' => $line->quantity,
                 ])->filter(fn (array $line): bool => $line['quantity'] > 0)->values();
 
                 return [

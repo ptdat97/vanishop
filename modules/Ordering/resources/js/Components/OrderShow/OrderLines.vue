@@ -75,10 +75,7 @@ const remainingQuantities = computed(() =>
     new Map(
         props.order.lines.map((line) => [
             line.id,
-            Math.max(
-                0,
-                line.quantity - line.cancelled_quantity,
-            ),
+            line.quantity, // đã trừ phần huỷ
         ]),
     ),
 );
