@@ -11,6 +11,8 @@ use Modules\Shared\Contracts\PluginApi;
 /**
  * Extension point (tag `vani.fulfillment.sourcing`): chọn kho giao cho từng dòng.
  * Mặc định `reserved_locations`: giao từ đúng location đã giữ hàng lúc đặt (một shipment mỗi location).
+ * Dòng bán theo set (`OrderLineData::$components` khác rỗng, ADR-059): hàng giữ là từng món mang `ReservedLine::$setVariantId`;
+ * chỉ phân bổ set cho kho đang giữ đủ mọi món của nó.
  * Hiện Core chỉ chấp nhận đề xuất khớp với hàng đang giữ (chưa có chuyển giữ hàng giữa kho).
  */
 #[PluginApi]

@@ -31,6 +31,7 @@ use Modules\Ordering\Application\OrderStatusChanger;
 use Modules\Ordering\Application\OrderWork;
 use Modules\Ordering\Contracts\Data\LineCancellationCause;
 use Modules\Ordering\Contracts\Data\OrderDetail;
+use Modules\Ordering\Contracts\Data\OrderLineComponent;
 use Modules\Ordering\Contracts\Data\OrderPermissions;
 use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Ordering\Contracts\Data\OrderStatusActionView;
@@ -239,7 +240,7 @@ final class OrderController
     {
         Gate::authorize('orders.view');
         $contacts = Gate::allows(OrderPermissions::CUSTOMER_CONTACTS);
-        $detail = $queries->detail($order->loadMissing(['lines', 'adjustments', 'fees']), maskContacts: ! $contacts, includeWorkHistory: true);
+        $detail = $queries->detail($order->loadMissing(['lines.components', 'adjustments', 'fees']), maskContacts: ! $contacts, includeWorkHistory: true);
         $canManage = Gate::allows('orders.manage');
 
         return Inertia::render('Ordering::Orders/Show', [
@@ -389,6 +390,7 @@ final class OrderController
                 $lines = $order->lines->map(fn (OrderLine $line): array => [
                     'name' => $line->product_name, 'sku' => $line->sku, 'variant' => VariantOptionsText::label((array) ($line->variant_options ?? [])),
                     'quantity' => $line->quantity,
+                    'components' => OrderLineComponent::items($line->componentData(), $line->quantity),
                 ])->filter(fn (array $line): bool => $line['quantity'] > 0)->values();
 
                 return [
@@ -401,7 +403,8 @@ final class OrderController
                     'address' => implode(', ', array_filter([$address['street_line'] ?? '', $address['ward_name'] ?? '', $address['province_name'] ?? ''])),
                     'shipping_method' => (string) ($order->shipping_method['label'] ?? ''),
                     'lines' => $lines->all(),
-                    'item_count' => $lines->sum('quantity'),
+                    // Số món phải bỏ vào kiện: set tính theo từng món của nó.
+                    'item_count' => $lines->sum(fn (array $line): int => $line['components'] === [] ? $line['quantity'] : array_sum(array_column($line['components'], 'quantity'))),
                     // Thu hộ khi đơn trả khi nhận hàng và chưa thu.
                     'collect_on_delivery' => $order->payment_status === 'cod_pending' ? $money->formatAmount($order->total_amount, $order->currency_code) : null,
                     'total' => $money->formatAmount($order->total_amount, $order->currency_code),

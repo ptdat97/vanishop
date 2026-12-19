@@ -7,7 +7,7 @@ namespace Modules\Returns\Contracts\Data;
 final readonly class ReturnView
 {
     /**
-     * @param  list<array{order_line_id: int, sku: string, name: string, quantity: int, refund_amount: int, condition: ?string}>  $lines
+     * @param  list<array{order_line_id: int, sku: string, name: string, quantity: int, refund_amount: int, condition: ?string, components: list<array{variant_id: int, sku: string, name: string, variant: string, quantity: int}>}>  $lines  `components`: món của set phải nhận lại (ADR-059)
      * @param  list<array{from: ?string, to: string, note: ?string, source: string, at: string}>  $events
      */
     public function __construct(

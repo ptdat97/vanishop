@@ -207,6 +207,37 @@
                                         "variant_label": {
                                             "type": "string"
                                         },
+                                        "components": {
+                                            "type": "array",
+                                            "description": "Món của set (ADR-059), số lượng đã nhân số set; rỗng với SKU thường",
+                                            "items": {
+                                                "type": "object",
+                                                "required": [
+                                                    "variant_id",
+                                                    "sku",
+                                                    "name",
+                                                    "variant",
+                                                    "quantity"
+                                                ],
+                                                "properties": {
+                                                    "variant_id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "sku": {
+                                                        "type": "string"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "variant": {
+                                                        "type": "string"
+                                                    },
+                                                    "quantity": {
+                                                        "type": "integer"
+                                                    }
+                                                }
+                                            }
+                                        },
                                         "image_url": {
                                             "type": [
                                                 "string",

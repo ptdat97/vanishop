@@ -294,13 +294,17 @@ final class ReturnService implements Returns
             }
 
             $locations = $this->records->shipmentLocations($return->order_id);
+            $orderLines = collect($this->orders->lines($return->order_id))->keyBy('id');
             foreach ($return->lines as $line) {
                 $condition = ReturnCondition::fromInput($conditions[$line->id] ?? null);
                 $location = $locations[$line->order_line_id] ?? null;
                 $line->update(['condition' => $condition->value, 'restock_location_id' => $condition->restocks() ? $location : null]);
 
                 if ($condition->restocks() && $location !== null) {
-                    $this->inventory->restock($location, $line->variant_id, $line->quantity, 'customer_return', "return:{$return->public_id}:{$line->id}");
+                    // Set trả nguyên bộ (ADR-059): nhập lại từng món theo bản chụp của dòng đơn.
+                    foreach ($orderLines->get($line->order_line_id)?->stockQuantities($line->quantity) ?? [$line->variant_id => $line->quantity] as $variantId => $quantity) {
+                        $this->inventory->restock($location, $variantId, $quantity, 'customer_return', "return:{$return->public_id}:{$line->id}");
+                    }
                 }
             }
 

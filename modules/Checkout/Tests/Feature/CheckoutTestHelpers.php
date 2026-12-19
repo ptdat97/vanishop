@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Modules\Checkout\Tests\Feature;
 
+use Modules\Catalog\Application\Products\VariantComponentEditor;
 use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Persistence\Models\Variant;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Inventory\Persistence\Models\Location;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
+use Modules\Pricing\Persistence\Models\Price;
+use Modules\Pricing\Persistence\Models\PriceList;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Promotion\Persistence\Models\Promotion;
 use Modules\Shared\Contracts\Settings;
@@ -32,6 +35,26 @@ final class CheckoutTestHelpers
         I::stock($location, $m->id, $stock);
 
         return ['brand' => $brand, 's' => $s, 'm' => $m, 'location' => $location];
+    }
+
+    /**
+     * Set bán một SKU 400.000 (ADR-059), mỗi phần tử một cỡ của cùng sản phẩm set.
+     *
+     * @param  array<string, array<int, int>>  $sizes  cỡ => (SKU món => số lượng trong một set)
+     * @return array<string, Variant>
+     */
+    public static function sets(Brand $brand, array $sizes): array
+    {
+        $variants = array_combine(array_keys($sizes), P::variants(T::product($brand->id, ['name' => 'Set công sở']), array_keys($sizes)));
+        T::seed(function () use ($variants, $sizes): void {
+            $base = PriceList::query()->where('code', 'base')->sole();
+            foreach ($variants as $size => $variant) {
+                Price::query()->create(['price_list_id' => $base->id, 'variant_id' => $variant->id, 'amount' => 400_000]);
+                app(VariantComponentEditor::class)->replace($variant->id, $sizes[$size]);
+            }
+        });
+
+        return $variants;
     }
 
     /**

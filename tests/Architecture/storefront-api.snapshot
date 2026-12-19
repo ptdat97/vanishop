@@ -2247,6 +2247,13 @@ GET /me/export security[customerBearer,firstPartySession]
     $.data.orders[].lines[].brand_name: string|null optional
     $.data.orders[].lines[].cancelled_quantity: integer optional
     $.data.orders[].lines[].compare_at_amount: integer|null optional
+    $.data.orders[].lines[].components: array optional
+    $.data.orders[].lines[].components[]: object
+    $.data.orders[].lines[].components[].name: string
+    $.data.orders[].lines[].components[].quantity: integer
+    $.data.orders[].lines[].components[].sku: string
+    $.data.orders[].lines[].components[].variant: string
+    $.data.orders[].lines[].components[].variant_id: integer
     $.data.orders[].lines[].discount_amount: integer optional
     $.data.orders[].lines[].id: integer
     $.data.orders[].lines[].image_url: string|null optional

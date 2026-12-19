@@ -21,6 +21,19 @@ it('phân bổ phải khớp đúng dòng đơn và không vượt hàng đang g
         ->and(AllocationCheck::matches([['location' => 5, 'lines' => [1 => 2, 2 => 0]], ['location' => 6, 'lines' => [2 => 1]]], $lines, $reserved))->toBeFalse(); // số lượng 0
 });
 
+it('set: kho giao phải đang giữ đủ mọi món của set, không lấy hàng giữ cho SKU lẻ', function () {
+    $lines = [1 => ['variant' => 100, 'quantity' => 2, 'components' => [10 => 1, 11 => 2]], 2 => ['variant' => 10, 'quantity' => 1]];
+    $reserved = [
+        ['location' => 5, 'variant' => 10, 'quantity' => 1, 'set' => 100], ['location' => 5, 'variant' => 11, 'quantity' => 2, 'set' => 100],
+        ['location' => 6, 'variant' => 10, 'quantity' => 1, 'set' => 100], ['location' => 6, 'variant' => 11, 'quantity' => 2, 'set' => 100],
+        ['location' => 5, 'variant' => 10, 'quantity' => 1, 'set' => null],
+    ];
+
+    expect(AllocationCheck::matches([['location' => 5, 'lines' => [1 => 1, 2 => 1]], ['location' => 6, 'lines' => [1 => 1]]], $lines, $reserved))->toBeTrue()
+        ->and(AllocationCheck::matches([['location' => 5, 'lines' => [1 => 2, 2 => 1]]], $lines, $reserved))->toBeFalse()                                       // kho 5 chỉ giữ một bộ
+        ->and(AllocationCheck::matches([['location' => 5, 'lines' => [1 => 1]], ['location' => 6, 'lines' => [1 => 1, 2 => 1]]], $lines, $reserved))->toBeFalse(); // áo ở kho 6 giữ cho set
+});
+
 it('COD thu ở vận đơn đầu; đơn trả trước không thu', function () {
     expect(ShipmentCod::amounts(2, true, 330_000))->toBe([330_000, 0])
         ->and(ShipmentCod::amounts(2, false, 330_000))->toBe([0, 0])

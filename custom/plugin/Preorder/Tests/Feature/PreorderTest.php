@@ -2,6 +2,7 @@
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Application\Plugins\PluginManager;
@@ -176,4 +177,23 @@ it('L37: đơn COD có món có hàng + món đặt trước → "Giao trước 
     $deliver($second);
     expect(Payment::query()->withoutGlobalScopes()->where('order_id', $order->id)->value('status')->value)->toBe('paid')
         ->and((int) DB::table('payment_transactions')->where('type', 'cod_collected')->sum('amount'))->toBe(500_000);
+});
+
+it('set có món đặt trước: vận đơn bị chặn đẩy theo món còn thiếu, hàng về thì mở', function () {
+    C::freeShipping();
+    C::autoConfirmCod();
+    ['F' => $set] = C::sets(Brand::query()->firstOrFail(), ['F' => [$this->s->id => 1, $this->m->id => 1]]);
+    T::seed(fn () => app(IncomingStock::class)->set($this->s->id, 3, now()->addDays(5)->format('Y-m-d'), 'staff'));
+    $receive = fn (int $variantId, int $quantity) => app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(StockAdjustmentService::class)->adjust($this->location, $variantId, $quantity, 'receive'));
+    $receive($this->m->id, 2);
+    $created = $this->postJson('/api/storefront/v1/carts')->assertCreated();
+    $headers = ['X-Vani-Cart-Token' => $created->json('meta.token')];
+    $this->postJson("/api/storefront/v1/carts/{$created->json('data.id')}/lines", ['variant_id' => $set->id, 'quantity' => 1], $headers)->assertOk();
+    $this->postJson("/api/storefront/v1/checkout/{$created->json('data.id')}/orders", C::orderPayload(['expected_total' => 400_000]), [...$headers, 'Idempotency-Key' => 'set-'.$created->json('data.id')])->assertCreated();
+    $shipment = Shipment::query()->latest('id')->firstOrFail();
+
+    expect(app(FulfillmentService::class)->pushBlockers($shipment)[0] ?? '')->toContain("{$this->s->sku} × 1")->not->toContain($this->m->sku);
+
+    $receive($this->s->id, 1);
+    expect(app(FulfillmentService::class)->pushBlockers($shipment->fresh()))->toBe([]);
 });

@@ -202,6 +202,12 @@ useLeaveGuard(() => cancellingLines.value && cancelLinesForm.isDirty);
                     </template>
                 </div>
 
+                <ul v-if="row.components.length" class="mt-1 space-y-0.5 border-l-2 border-slate-200 pl-2 text-xs text-slate-600" data-set-components>
+                    <li v-for="item in row.components" :key="item.variant_id">
+                        {{ item.quantity }} × {{ item.name }} <span class="font-mono text-slate-400">{{ item.sku }}<template v-if="item.variant"> · {{ item.variant }}</template></span>
+                    </li>
+                </ul>
+
                 <template v-for="(values, plugin) in row.options" :key="plugin">
                     <div v-for="(value, field) in values" :key="field" class="text-xs text-amber-700">
                         {{ field }}: {{ value }}

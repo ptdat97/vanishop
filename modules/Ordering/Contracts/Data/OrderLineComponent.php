@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Ordering\Contracts\Data;
 
+use Modules\Catalog\Contracts\Data\VariantOptionsText;
 use Modules\Shared\Contracts\PluginApi;
 
 /**
@@ -40,5 +41,19 @@ final readonly class OrderLineComponent
         }
 
         return $quantities;
+    }
+
+    /**
+     * Danh sách món để hiển thị (trang đơn, phiếu đóng gói, yêu cầu trả): `quantity` = tổng số món của `$sets` set.
+     *
+     * @param  list<self>  $components
+     * @return list<array{variant_id: int, sku: string, name: string, variant: string, quantity: int}>
+     */
+    public static function items(array $components, int $sets): array
+    {
+        return array_map(fn (self $component): array => [
+            'variant_id' => $component->variantId, 'sku' => $component->sku, 'name' => $component->productName,
+            'variant' => VariantOptionsText::label($component->variantOptions), 'quantity' => $component->quantity * $sets,
+        ], $components);
     }
 }

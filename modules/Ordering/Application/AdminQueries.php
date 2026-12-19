@@ -35,6 +35,6 @@ final class AdminQueries
      */
     public function ordersWithLinesInOrder(array $ids): \Illuminate\Support\Collection
     {
-        return Order::query()->with('lines')->whereIn('id', $ids)->get()->sortBy(fn (Order $order): int => (int) array_search($order->id, $ids, true));
+        return Order::query()->with('lines.components')->whereIn('id', $ids)->get()->sortBy(fn (Order $order): int => (int) array_search($order->id, $ids, true));
     }
 }

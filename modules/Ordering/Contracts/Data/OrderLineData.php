@@ -37,4 +37,16 @@ final readonly class OrderLineData
         /** @var list<OrderLineComponent> món của set (ADR-059); rỗng = SKU thường */
         public array $components = [],
     ) {}
+
+    /**
+     * Hàng trong kho ứng với `$quantity` đơn vị của dòng: set → từng món, SKU thường → chính nó (ADR-059).
+     *
+     * @return array<int, int> variant_id => số lượng
+     */
+    public function stockQuantities(int $quantity): array
+    {
+        $perUnit = $this->components === [] ? [$this->variantId => 1] : OrderLineComponent::quantities($this->components);
+
+        return array_map(fn (int $count): int => $count * $quantity, $perUnit);
+    }
 }

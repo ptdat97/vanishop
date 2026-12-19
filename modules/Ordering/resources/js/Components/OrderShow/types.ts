@@ -40,6 +40,8 @@ export type OrderLine = {
         string,
         Record<string, string | number | boolean | null>
     >;
+    /** Món của set (ADR-059), số lượng đã nhân số set; rỗng = SKU thường. */
+    components: Array<{ variant_id: number; sku: string; name: string; variant: string; quantity: number }>;
 };
 
 export type OrderEvent = {

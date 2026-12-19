@@ -29,6 +29,7 @@ use Modules\Identity\Contracts\AuditLogger;
 use Modules\Inventory\Contracts\Data\ReservedLine;
 use Modules\Inventory\Contracts\InventoryReservation;
 use Modules\Inventory\Contracts\InventoryReturns;
+use Modules\Ordering\Contracts\Data\OrderLineComponent;
 use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Contracts\OrderTransitions;
@@ -94,12 +95,12 @@ final class FulfillmentService implements ShipmentBooking
             $proposals = $strategy->allocate(new SourcingRequest($orderId, $lines, $reserved, $order->shippingAddress));
             $orderLines = [];
             foreach ($lines as $line) {
-                $orderLines[$line->id] = ['variant' => $line->variantId, 'quantity' => $line->quantity];
+                $orderLines[$line->id] = ['variant' => $line->variantId, 'quantity' => $line->quantity, 'components' => OrderLineComponent::quantities($line->components)];
             }
             if (! AllocationCheck::matches(
                 array_map(fn (AllocationProposal $proposal): array => ['location' => $proposal->locationId, 'lines' => $proposal->lines], $proposals),
                 $orderLines,
-                array_map(fn (ReservedLine $row): array => ['location' => $row->locationId, 'variant' => $row->variantId, 'quantity' => $row->quantity], $reserved),
+                array_map(fn (ReservedLine $row): array => ['location' => $row->locationId, 'variant' => $row->variantId, 'quantity' => $row->quantity, 'set' => $row->setVariantId], $reserved),
             )) {
                 throw FulfillmentRejected::allocationMismatch();
             }
@@ -425,10 +426,14 @@ final class FulfillmentService implements ShipmentBooking
         ]);
 
         if ($to === ShipmentStatus::Returned) {
-            // Gộp theo SKU: cùng SKU có thể nằm ở nhiều dòng đơn (khác tuỳ chọn) mà reference chống trùng tính theo vận đơn + SKU.
+            // Gộp theo SKU trong kho: cùng SKU có thể nằm ở nhiều dòng đơn (khác tuỳ chọn, món của set) mà reference chống trùng
+            // tính theo vận đơn + SKU.
+            $orderLines = collect($this->orders->lines($shipment->order_id))->keyBy('id');
             $quantities = [];
             foreach ($shipment->lines()->get() as $line) {
-                $quantities[$line->variant_id] = ($quantities[$line->variant_id] ?? 0) + $line->quantity;
+                foreach ($orderLines->get($line->order_line_id)?->stockQuantities($line->quantity) ?? [$line->variant_id => $line->quantity] as $variantId => $quantity) {
+                    $quantities[$variantId] = ($quantities[$variantId] ?? 0) + $quantity;
+                }
             }
             foreach ($quantities as $variantId => $quantity) {
                 $this->returns->restock($shipment->location_id, $variantId, $quantity, 'returned_to_sender', "shipment:{$shipment->public_id}:returned");

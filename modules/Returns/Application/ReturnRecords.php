@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\URL;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Extension\Facades\Hook;
 use Modules\Fulfillment\Contracts\ShipmentReader;
+use Modules\Ordering\Contracts\Data\OrderLineComponent;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Contracts\OrderTransitions;
 use Modules\Returns\Contracts\Data\ReturnView;
@@ -61,6 +62,7 @@ final class ReturnRecords
                 'name' => $orderLines[$line->order_line_id]->productName ?? '', 'quantity' => $line->quantity,
                 'refund_amount' => $line->refund_amount, 'condition' => $line->condition,
                 'exchange_variant_id' => $line->exchange_variant_id, 'exchange_sku' => $exchangeVariants[$line->exchange_variant_id ?? 0]->sku ?? null,
+                'components' => OrderLineComponent::items($orderLines[$line->order_line_id]->components ?? [], $line->quantity),
             ])->all(),
             events: DB::table('return_events')->where('return_request_id', $return->id)->orderBy('id')->get()->map(fn (object $event): array => [
                 'from' => $event->from_status, 'to' => $event->to_status, 'note' => $event->note, 'source' => $event->source,

@@ -31,7 +31,7 @@ const props = defineProps<{
         customerNote: string | null;
         refundAmount: number;
         refundedAmount: number | null;
-        lines: Array<{ id: number; sku: string; name: string; quantity: number; refund_amount: number; condition: string | null; exchange_sku: string | null }>;
+        lines: Array<{ id: number; sku: string; name: string; quantity: number; refund_amount: number; condition: string | null; exchange_sku: string | null; components: Array<{ variant_id: number; sku: string; name: string; variant: string; quantity: number }> }>;
         events: Array<{ from: string | null; to: string; note: string | null; source: string; at: string }>;
         lockVersion: number;
         resolution: 'refund' | 'exchange';
@@ -123,7 +123,14 @@ function resolve(): void {
 
     <section class="mb-6 space-y-2">
         <DataTable :columns="columns" :rows="props.return.lines" :row-label="(line) => line.sku">
-            <template #cell-name="{ row }">{{ row.name }}<div class="font-mono text-xs text-slate-400">{{ row.sku }}</div></template>
+            <template #cell-name="{ row }">
+                {{ row.name }}<div class="font-mono text-xs text-slate-400">{{ row.sku }}</div>
+                <ul v-if="row.components.length" class="mt-1 space-y-0.5 border-l-2 border-slate-200 pl-2 text-xs text-slate-600" data-set-components>
+                    <li v-for="item in row.components" :key="item.variant_id">
+                        {{ item.quantity }} × {{ item.name }} <span class="font-mono text-slate-400">{{ item.sku }}<template v-if="item.variant"> · {{ item.variant }}</template></span>
+                    </li>
+                </ul>
+            </template>
             <template #cell-refund_amount="{ row }"><MoneyText :amount="row.refund_amount" /></template>
             <template #cell-exchange_sku="{ row }">{{ row.exchange_sku ?? '—' }}</template>
             <template #cell-condition="{ row }">

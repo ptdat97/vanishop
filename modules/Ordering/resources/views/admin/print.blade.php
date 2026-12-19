@@ -31,6 +31,8 @@
         th, td { padding: 4px 6px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; }
         th { font-size: 11px; color: #475569; }
         td.qty, th.qty { text-align: right; width: 40px; font-weight: 600; }
+        .part td:first-child { padding-left: 18px; }
+        .part td { border-bottom-style: dashed; }
         .collect { margin-top: 10px; padding: 8px; border: 2px solid #0f172a; display: flex; justify-content: space-between; font-size: 16px; font-weight: 700; }
         .collect.paid { border-style: dashed; font-weight: 600; font-size: 13px; }
         .note { margin-top: 8px; padding: 6px 8px; background: #fef3c7; }
@@ -78,6 +80,12 @@
                             <td>{{ $line['name'] }}<div class="muted">{{ $line['sku'] }} · {{ $line['variant'] }}</div></td>
                             <td class="qty">{{ $line['quantity'] }}</td>
                         </tr>
+                        @foreach ($line['components'] as $component)
+                            <tr class="part" data-component="{{ $component['sku'] }}">
+                                <td>{{ $component['name'] }}<div class="muted">{{ $component['sku'] }}{{ $component['variant'] === '' ? '' : ' · '.$component['variant'] }}</div></td>
+                                <td class="qty">{{ $component['quantity'] }}</td>
+                            </tr>
+                        @endforeach
                     @endforeach
                 </tbody>
             </table>

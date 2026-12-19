@@ -189,10 +189,23 @@ final class PreorderServiceProvider extends PluginServiceProvider
         }
         $shipments = array_values(array_filter($this->app->make(ShipmentReader::class)->forOrder($orderId), fn (ShipmentView $view): bool => $view->status !== 'cancelled'));
         usort($shipments, fn (ShipmentView $a, ShipmentView $b): int => $a->id <=> $b->id);
+        // Hàng trong kho của từng vận đơn: set tính theo món (ADR-059) vì hàng chờ được ghi theo món.
+        $orderLines = array_column($this->app->make(OrderReader::class)->lines($orderId), null, 'id');
+        $stockOf = function (ShipmentView $view) use ($orderLines): array {
+            $items = [];
+            foreach ($view->lines as $line) {
+                $orderLine = $orderLines[$line['order_line_id']] ?? null;
+                foreach ($orderLine === null ? [$line['variant_id'] => $line['quantity']] : $orderLine->stockQuantities($line['quantity']) as $variantId => $quantity) {
+                    $items[$variantId] = ($items[$variantId] ?? 0) + $quantity;
+                }
+            }
+
+            return $items;
+        };
         $ordered = [];
         foreach ($shipments as $view) {
-            foreach ($view->lines as $line) {
-                $ordered[$line['variant_id']] = ($ordered[$line['variant_id']] ?? 0) + $line['quantity'];
+            foreach ($stockOf($view) as $variantId => $quantity) {
+                $ordered[$variantId] = ($ordered[$variantId] ?? 0) + $quantity;
             }
         }
         $available = [];
@@ -202,11 +215,11 @@ final class PreorderServiceProvider extends PluginServiceProvider
         $variants = $this->app->make(VariantDirectory::class)->find(array_keys($waiting));
         foreach ($shipments as $view) {
             $short = [];
-            foreach ($view->lines as $line) {
-                $given = min($line['quantity'], $available[$line['variant_id']] ?? 0);
-                $available[$line['variant_id']] = ($available[$line['variant_id']] ?? 0) - $given;
-                if ($line['quantity'] > $given) {
-                    $short[] = ($variants[$line['variant_id']]->sku ?? "#{$line['variant_id']}").' × '.($line['quantity'] - $given);
+            foreach ($stockOf($view) as $variantId => $quantity) {
+                $given = min($quantity, $available[$variantId] ?? 0);
+                $available[$variantId] = ($available[$variantId] ?? 0) - $given;
+                if ($quantity > $given) {
+                    $short[] = ($variants[$variantId]->sku ?? "#{$variantId}").' × '.($quantity - $given);
                 }
             }
             if ($view->publicId === $shipmentPublicId) {

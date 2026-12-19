@@ -13,7 +13,8 @@ use Modules\Shared\Contracts\PluginApi;
  *
  * View (Blade, namespace của plugin) nhận cùng dữ liệu với mẫu Core: `$shopName`, `$orders` (mỗi phần tử: `number`,
  * `barcode` (SVG), `placed_at`, `recipient`, `phone`, `address`, `shipping_method`, `lines` [`name`, `sku`, `variant`,
- * `quantity`], `item_count`, `collect_on_delivery`, `total`, `note`), `$templates` + `$current` (bộ chọn mẫu, đặt trong
+ * `quantity`, `components` — món của set phải đóng, cùng các khoá với dòng, số lượng đã nhân số set; rỗng = SKU thường],
+ * `item_count` (số món trong kiện, set tính theo món), `collect_on_delivery`, `total`, `note`), `$templates` + `$current` (bộ chọn mẫu, đặt trong
  * phần tử có class `toolbar` để không in ra).
  */
 #[PluginApi(PluginApi::EXPERIMENTAL)]
