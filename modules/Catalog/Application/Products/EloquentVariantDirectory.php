@@ -73,7 +73,7 @@ final class EloquentVariantDirectory implements VariantDirectory
         $variants = collect();
         foreach (array_chunk(array_values(array_unique($keys)), 1000) as $chunk) {
             $variants = $variants->concat(DB::table('variants as v')->join('products as s', 's.id', '=', 'v.product_id')->whereIn("v.{$column}", $chunk)
-                ->get(['v.id', 'v.product_id', 'v.sku', 'v.status', 's.brand_id', 's.product_code', 's.track_inventory']));
+                ->get(['v.id', 'v.product_id', 'v.sku', 'v.status', 's.brand_id', 's.product_code', 's.track_inventory', 's.status as product_status']));
         }
         if ($variants->isEmpty()) {
             return [];
@@ -148,6 +148,7 @@ final class EloquentVariantDirectory implements VariantDirectory
                     status: (string) $row->status,
                     options: $options,
                     tracksInventory: (bool) ($row->track_inventory ?? true),
+                    productStatus: (string) $row->product_status,
                 ),
                 'sort' => sprintf('%010d-', $productId).implode('-', $sort),
             ];
@@ -228,6 +229,7 @@ final class EloquentVariantDirectory implements VariantDirectory
             status: $variant->status->value,
             options: VariantOptions::present($variant),
             tracksInventory: (bool) ($variant->product->track_inventory ?? true),
+            productStatus: $variant->product->status->value,
         );
     }
 }

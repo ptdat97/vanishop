@@ -14,7 +14,7 @@
     @if ($banner['title'] || $banner['html'] || $banner['button_url'])
         <div @class(['p-6 md:p-10', 'absolute inset-0 flex flex-col justify-center bg-primary/35 text-surface' => $banner['desktop']])>
             @if ($banner['title'])<h2 class="vani-editorial-title">{{ $banner['title'] }}</h2>@endif
-            @if ($banner['html'])<div class="vani-prose mt-3 max-w-xl text-inherit">{!! $banner['html'] !!}</div>@endif
+            @if ($banner['html'])<div @class(['vani-prose mt-3 max-w-xl', 'vani-prose-inverse' => $banner['desktop']])>{!! $banner['html'] !!}</div>@endif
             @if ($banner['button_url'])
                 <a href="{{ $banner['button_url'] }}" class="vani-button-primary mt-5 w-fit">{{ $banner['button_text'] }}</a>
             @endif

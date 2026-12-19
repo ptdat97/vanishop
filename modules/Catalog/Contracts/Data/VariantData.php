@@ -27,5 +27,7 @@ final readonly class VariantData
         public array $options = [],
         /** false = sản phẩm không theo dõi tồn: luôn bán được, Inventory tự bù tồn khi giữ hàng (0.4.48). */
         public bool $tracksInventory = true,
+        /** Trạng thái của sản phẩm: draft | active | archived (`status` là của riêng SKU). */
+        public string $productStatus = 'active',
     ) {}
 }

@@ -4,7 +4,9 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
+use Modules\Catalog\Domain\ProductStatus;
 use Modules\Catalog\Persistence\Models\Brand;
+use Modules\Catalog\Persistence\Models\Product;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Identity\Persistence\Models\AuditLog;
 use Modules\Identity\Persistence\Models\StaffUser;
@@ -226,6 +228,36 @@ it('sửa hàng loạt tại một kho: SKU đã chọn, cả sản phẩm hoặ
 
     $this->actingAs(T::staff(['admin.access', 'inventory.view']), 'staff');
     $bulk(['action' => 'set', 'quantity' => 1, 'variant_ids' => [$this->s->id]])->assertForbidden();
+});
+
+it('hết hàng / sắp hết chỉ tính SKU đang bán của sản phẩm đang bán; ô "Việc cần làm" khớp bộ lọc lưới, SKU khác vẫn có trong lưới', function () {
+    I::stock($this->hn, $this->s->id, 5);
+    $hidden = [];
+    foreach (['LM-NHAP' => ProductStatus::Draft, 'LM-NGUNG' => ProductStatus::Archived] as $code => $status) {
+        $product = T::product($this->brand->id, ['product_code' => $code]);
+        [$out, $low] = P::variants($product, ['S', 'M']);
+        I::stock($this->hn, $low->id, 1);
+        $product->update(['status' => $status]);
+        $hidden = [...$hidden, $out->sku, $low->sku];
+    }
+    $active = T::product($this->brand->id, ['product_code' => 'LM-BAN']);
+    [$stopped, $selling] = P::variants($active, ['S', 'M']);
+    $stopped->update(['status' => 'inactive']);
+    I::stock($this->hn, $selling->id, 1);
+    T::project();
+    $this->actingAs(T::staff(['admin.access', 'inventory.view']), 'staff');
+    $skus = fn (string $query): array => collect($this->get("{$this->stockUrl}{$query}")->assertOk()->viewData('page')['props']['products'])->flatMap(fn (array $product) => $product['variants'])->pluck('sku')->all();
+
+    expect(app(StockGrid::class)->attentionCounts())->toBe(['out' => 1, 'low' => 1])
+        ->and($skus('?filter=out'))->toBe([$this->m->sku])
+        ->and($skus('?filter=low'))->toBe([$selling->sku])
+        ->and($skus(''))->toContain($stopped->sku, ...$hidden);
+
+    // Mở bán lại → tính ngay.
+    $product = Product::query()->where('product_code', 'LM-NHAP')->firstOrFail();
+    T::seed(fn () => $product->update(['status' => ProductStatus::Active]));
+    T::project();
+    expect(app(StockGrid::class)->attentionCounts())->toBe(['out' => 2, 'low' => 2]);
 });
 
 it('ngưỡng "sắp hết hàng" đổi ở Admin → Cài đặt: lưới tồn và Tổng quan theo ngưỡng mới; chỉ nhận 0–1000', function () {

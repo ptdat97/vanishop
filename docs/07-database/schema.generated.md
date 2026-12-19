@@ -130,7 +130,7 @@
 | [`staff_users`](#staff_users) | 10 |
 | [`stock_count_lines`](#stock_count_lines) | 7 |
 | [`stock_counts`](#stock_counts) | 10 |
-| [`stock_grid_index`](#stock_grid_index) | 9 |
+| [`stock_grid_index`](#stock_grid_index) | 10 |
 | [`stock_grid_options`](#stock_grid_options) | 3 |
 | [`stock_levels`](#stock_levels) | 9 |
 | [`stock_movements`](#stock_movements) | 14 |
@@ -2296,11 +2296,12 @@ Index: PK (id); unique (number); index (status, created_at)
 | `name_sort` | varchar(191) |  |  |
 | `variant_rank` | int unsigned |  |  |
 | `status` | varchar(16) |  |  |
+| `product_status` | varchar(16) |  | `active` |
 | `tracked` | tinyint(1) |  | `1` |
 | `search_text` | varchar(512) |  |  |
 | `sellable` | int unsigned |  | `0` |
 
-Index: PK (variant_id); index (status, tracked, sellable); index (product_id); index (name_sort, product_code, product_id, variant_rank)
+Index: PK (variant_id); index (product_status, status, tracked, sellable); index (product_id); index (name_sort, product_code, product_id, variant_rank)
 
 ## stock_grid_options
 

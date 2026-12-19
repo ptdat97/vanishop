@@ -109,15 +109,15 @@ final class StockGrid
     }
 
     /**
-     * Số biến thể đang bán (status active) hết hàng / sắp hết ở kho giao online — ô "Việc cần làm" (0.3.101). Sản phẩm không
-     * theo dõi tồn luôn bán được nên không tính.
+     * Số biến thể đang bán (SKU và sản phẩm đều đang bán) hết hàng / sắp hết ở kho giao online — ô "Việc cần làm"
+     * (0.3.101). Sản phẩm không theo dõi tồn luôn bán được nên không tính. Cùng điều kiện với bộ lọc `out` / `low` của lưới mà ô đó mở ra.
      *
      * @return array{out: int, low: int}
      */
     public function attentionCounts(): array
     {
         $threshold = $this->lowStock->value();
-        $row = DB::table('stock_grid_index')->where('status', 'active')->where('tracked', true)
+        $row = $this->onSale(DB::table('stock_grid_index as g'))
             ->selectRaw('sum(case when sellable = 0 then 1 else 0 end) as out_count, sum(case when sellable > 0 and sellable <= ? then 1 else 0 end) as low_count', [$threshold])
             ->first();
 
@@ -140,9 +140,8 @@ final class StockGrid
             ->when($product !== '', fn (Builder $q) => $q->where('g.product_code', $product))
             ->when($product === '' && $text !== '', fn (Builder $q) => $q->where('g.search_text', 'like', '%'.addcslashes($text, '%_\\').'%'))
             ->when(isset($criteria['ids']), fn (Builder $q) => $q->whereIn('g.variant_id', array_map('intval', (array) $criteria['ids'])))
-            // Sản phẩm không theo dõi tồn: luôn bán được — không thuộc bộ lọc hết hàng/sắp hết.
-            ->when($filter === 'out', fn (Builder $q) => $q->where('g.tracked', true)->where('g.sellable', 0))
-            ->when($filter === 'low', fn (Builder $q) => $q->where('g.tracked', true)->where('g.sellable', '>', 0)->where('g.sellable', '<=', $threshold));
+            ->when($filter === 'out', fn (Builder $q) => $this->onSale($q)->where('g.sellable', 0))
+            ->when($filter === 'low', fn (Builder $q) => $this->onSale($q)->where('g.sellable', '>', 0)->where('g.sellable', '<=', $threshold));
         if ($withOptions) {
             foreach (array_filter(array_map(fn (mixed $code): string => trim((string) $code), (array) ($criteria['options'] ?? [])), fn (string $code): bool => $code !== '') as $type => $code) {
                 $query->whereExists(fn (Builder $q) => $q->select(DB::raw(1))->from('stock_grid_options as o')
@@ -151,6 +150,12 @@ final class StockGrid
         }
 
         return $query;
+    }
+
+    /** SKU cần lo tồn: đang bán, sản phẩm đang bán và có theo dõi tồn (không theo dõi thì luôn bán được). */
+    private function onSale(Builder $query): Builder
+    {
+        return $query->where('g.product_status', 'active')->where('g.status', 'active')->where('g.tracked', true);
     }
 
     /**

@@ -37,6 +37,7 @@ final class StockGridIndexer
             // Set không có tồn riêng (ADR-059): lưới tồn chỉ liệt kê SKU nằm trong kho.
             $sets = array_fill_keys($this->sets->sets(array_map(fn (VariantData $variant): int => $variant->id, array_merge([], ...array_values($byProduct)))), true);
             $old = DB::table('stock_grid_index')->whereIn('product_id', $chunk)->pluck('variant_id')->map(fn (mixed $id): int => (int) $id)->all();
+            $statuses = array_map(fn (array $variants): string => $variants[0]->productStatus, $byProduct);
             $rows = [];
             $options = [];
             foreach (VariantIndexRows::from($byProduct) as $row) {
@@ -47,7 +48,7 @@ final class StockGridIndexer
                     $options[] = ['type_code' => $option['type'], 'value_code' => $option['code'], 'variant_id' => $row['variant_id']];
                 }
                 unset($row['options']);
-                $rows[] = [...$row, 'sellable' => 0];
+                $rows[] = [...$row, 'product_status' => $statuses[$row['product_id']], 'sellable' => 0];
             }
             $ids = array_column($rows, 'variant_id');
             DB::transaction(function () use ($old, $ids, $rows, $options): void {

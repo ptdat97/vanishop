@@ -188,7 +188,7 @@ class Modules\Catalog\Contracts\Data\VariantComponent
   __construct(int $variantId, int $quantity, bool $active)
 class Modules\Catalog\Contracts\Data\VariantData
   __construct(int $id, ?int $brandId, int $productId, string $productCode, string $productName, string $sku, string $status, array $options = array (
-), bool $tracksInventory = true)
+), bool $tracksInventory = true, string $productStatus = 'active')
 class Modules\Catalog\Contracts\Data\VariantIndexRows
   static from(array $byProduct): array
 class Modules\Catalog\Contracts\Data\VariantOptionsText

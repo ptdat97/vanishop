@@ -79,7 +79,7 @@ class Modules\Catalog\Contracts\Data\ProductSearchQuery
   limit(): int
 class Modules\Catalog\Contracts\Data\VariantData
   __construct(int $id, ?int $brandId, int $productId, string $productCode, string $productName, string $sku, string $status, array $options = array (
-), bool $tracksInventory = true)
+), bool $tracksInventory = true, string $productStatus = 'active')
 class Modules\Catalog\Contracts\Data\VideoThumbnail
   __construct(string $url, ?int $width = NULL, ?int $height = NULL)
 interface Modules\Catalog\Contracts\ImageFormat

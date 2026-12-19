@@ -754,6 +754,16 @@ html:has(.vani-modal[open]) {
     font-size: 0.875em;
 }
 
+/* Thêm vào .vani-prose khi nằm trên ảnh hoặc nền tối: mọi chữ theo màu của khối bao ngoài. */
+.vani-prose-inverse,
+.vani-prose-inverse :is(a, blockquote) {
+    color: inherit;
+}
+
+.vani-prose-inverse :is(th, code) {
+    background: transparent;
+}
+
 /* =========================================================
    12. JS-ONLY CONTROLS
    Hidden until app.js marks <html class="js"> (no dead buttons before JS loads).
