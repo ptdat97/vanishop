@@ -1,10 +1,12 @@
 <?php
 
+use Illuminate\Foundation\Vite;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Vite as ViteFacade;
 use Illuminate\Support\HtmlString;
 use Modules\Catalog\Application\Products\VariantImages;
 use Modules\Catalog\Persistence\Models\Brand;
@@ -312,6 +314,16 @@ describe('theme', function () {
     });
 
     it('in nguyên dấu nháy trong token font và nạp đúng font theo cấu hình theme', function () {
+        // withoutVite() của framework tắt cả `@fonts`; test này cần `@fonts` thật, chỉ tắt `@vite`.
+        ViteFacade::clearResolvedInstance();
+        $this->swap(Vite::class, new class extends Vite
+        {
+            public function __invoke($entrypoints, $buildDirectory = null)
+            {
+                return new HtmlString('');
+            }
+        });
+
         $this->get('/thuong-hieu')->assertOk()
             ->assertSee("--vani-font-sans:'Anivele', ui-sans-serif", false)
             ->assertSee('anivele-400-normal', false)
