@@ -101,10 +101,12 @@ vendor/bin/pest --compact --group=concurrency tests/Concurrency
 Chạy k6 trên staging có đủ tồn, COD bật và IP máy chạy nằm trong `VANI_LOAD_TEST_IPS` của staging.
 
 ```bash
-k6 run -e BASE="$STAGING_BASE_URL" -e ORDERS_PER_MIN=500 -e PAGE_RPS=200 -e DURATION=10m scripts/load/storefront.js
+k6 run -e BASE="$STAGING_BASE_URL" -e ORDERS_PER_MIN=500 -e PAGE_RPS=200 -e API_RPS=50 -e DURATION=10m scripts/load/storefront.js
 ```
 
-Kịch bản yêu cầu `BASE` rõ ràng. Chỉ bật lượt xem và đặt đơn khi `ORDERS_PER_MIN` lớn hơn 0. Lưu `orders_created`, tỷ lệ checkout thành công, số lượt bị bỏ bởi bộ phát tải, p95 theo nhóm request và đối soát tồn sau test. Kết quả ApacheBench local chỉ dùng đo nhanh độ trễ. Nghiệm thu k6 có ghi đơn trên staging vẫn ở L47. [NFR](../02-architecture/overview.md#7-thuộc-tính-chất-lượng-nfr) · [Kịch bản k6](../../scripts/load/storefront.js)
+Kịch bản lấy mẫu tối đa năm trang trải dọc catalog và kiểm thử đọc listing theo danh mục, sắp xếp giá, tìm kiếm và PDP. `API_RPS` tính lượt đọc Storefront API, ngoài lượt tải phiên từ mỗi trang HTML. Beacon lượt xem có giới hạn riêng và được kiểm riêng.
+
+Lưu `orders_created`, `checkout_duration` tính từ tạo giỏ đến phản hồi đặt đơn, tỷ lệ thành công, lượt bị bỏ ở mọi kịch bản và p95 của HTML/API. Với 500 lượt/phút trong 10 phút, ngưỡng trên bộ phát tải là ít nhất 4.951 đơn thành công. Dùng tiền tố email mà k6 in ở đầu lượt chạy để đối chiếu số đơn trong DB với `orders_created`. Đối chiếu tồn, tiền và hàng đợi sau mỗi lượt. Lặp trên catalog 3.000, 10.000 và 30.000 SKU, giữ bản kết quả từng cỡ. [NFR](../02-architecture/overview.md#7-thuộc-tính-chất-lượng-nfr) · [Kịch bản k6](../../scripts/load/storefront.js)
 
 Phiếu phát hành cần có commit, phiên bản plugin, chế độ cache, kết quả từng gate, người xác nhận và thời điểm thử. Kiểm `vani:plugin:doctor` sau khi nâng các plugin có migration riêng. Với Wishlist 1.4.0, plugin upgrade thêm nhóm giá vào mốc so sánh. Lưu health, hàng đợi, scheduler và bằng chứng khôi phục cùng phiếu phát hành. [Runbook production](../18-operations/production.md)
 
