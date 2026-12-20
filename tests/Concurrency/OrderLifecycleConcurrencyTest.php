@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Support\Facades\Concurrency;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Modules\Cart\Contracts\Carts;
 use Modules\Cart\Contracts\Data\CartKey;
 use Modules\Checkout\Contracts\Checkout;
@@ -16,6 +17,7 @@ use Modules\Inventory\Application\StockAdjustmentService;
 use Modules\Inventory\Application\StockVerifier;
 use Modules\Inventory\Persistence\Models\Location;
 use Modules\Ordering\Application\OrderCommands;
+use Modules\Ordering\Events\OrderCancellationRecorded;
 use Modules\Payment\Application\GatewayRegistry;
 use Modules\Payment\Application\PaymentService;
 use Modules\Payment\Contracts\Data\GatewayCallback;
@@ -92,6 +94,17 @@ function lifecycleTasks(int $count, string $operation, int $id, int $extra = 0):
     return $tasks;
 }
 
+function lifecycleCancelAndExitAfterCommit(int $orderId): Closure
+{
+    return static function () use ($orderId): void {
+        Event::listen(OrderCancellationRecorded::class, static function (): void {
+            DB::afterCommit(static fn () => exit(73));
+        });
+        app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(OrderCommands::class)
+            ->cancel($orderId, 'Khách gọi huỷ', 'staff'));
+    };
+}
+
 /**
  * Khách đặt hàng từ các giỏ đã tạo + một nhân viên kiểm kê đặt tồn về `$countTo` — chạy cùng lúc.
  *
@@ -156,6 +169,20 @@ it('nhân viên huỷ một đơn từ 4 nơi cùng lúc → huỷ đúng một 
         ->and(DB::table('orders')->value('order_status'))->toBe('cancelled')
         ->and((int) DB::table('order_events')->where('order_id', $orderId)->where('to_status', 'cancelled')->count())->toBe(1)
         ->and(lifecycleStock($this->variant->id))->toBe(['on_hand' => 10, 'reserved' => 0]);
+});
+
+it('process chết sau commit huỷ đơn trước thông báo vẫn nhả tồn, huỷ COD và huỷ vận đơn', function () {
+    $orderId = lifecycleOrder($this->variant->id, 'cod', 'lifecycle-cancel-crash');
+    $number = DB::table('orders')->where('id', $orderId)->value('number');
+
+    expect(fn () => Concurrency::driver('process')->run(lifecycleCancelAndExitAfterCommit($orderId)))
+        ->toThrow(Exception::class, 'exit code [73]');
+
+    expect(DB::table('orders')->where('id', $orderId)->value('order_status'))->toBe('cancelled')
+        ->and(DB::table('payments')->where('order_id', $orderId)->value('status'))->toBe('cancelled')
+        ->and(Shipment::query()->where('order_id', $orderId)->sole()->status)->toBe(ShipmentStatus::Cancelled)
+        ->and(lifecycleStock($this->variant->id))->toBe(['on_hand' => 10, 'reserved' => 0])
+        ->and(DB::table('integration_events')->where('aggregate_id', $number)->where('event_type', 'order.cancelled')->exists())->toBeFalse();
 });
 
 it('tạo vận đơn cho một đơn từ 4 nơi cùng lúc (listener xác nhận, nút, hàng loạt) → một bộ vận đơn, các lần khác bị từ chối gọn', function () {

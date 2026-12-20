@@ -91,7 +91,7 @@ final class PaymentSettlement
             };
 
             return CallbackOutcome::Applied;
-        });
+        }, attempts: 3);
     }
 
     /**
@@ -140,7 +140,7 @@ final class PaymentSettlement
             $this->records->recordTransaction($payment, 'confirm', "manual:{$payment->public_id}", $payment->amount, GatewayPaymentStatus::Paid->value, ['note' => $note]);
             $this->capture($payment, Money::of($payment->amount, $payment->currency_code), 'staff');
             $this->audit->record('payment.confirmed_manually', 'payment', $payment->id, ['amount' => $payment->amount, 'note' => $note]);
-        });
+        }, attempts: 3);
     }
 
     /**
@@ -209,7 +209,7 @@ final class PaymentSettlement
     }
 
     /**
-     * Hết hạn thanh toán → payment expired + huỷ đơn (OrderCancelled nhả hàng, hoàn lượt khuyến mãi).
+     * Hết hạn thanh toán → payment expired + huỷ đơn, nhả hàng và hoàn lượt khuyến mãi cùng transaction.
      */
     public function expire(int $paymentId): bool
     {
@@ -226,7 +226,7 @@ final class PaymentSettlement
             }
 
             return true;
-        });
+        }, attempts: 3);
     }
 
     /**
@@ -234,28 +234,25 @@ final class PaymentSettlement
      */
     public function settleCancelledOrder(int $orderId, string $reason): void
     {
-        foreach (Payment::query()->where('order_id', $orderId)->pluck('id') as $paymentId) {
-            // Quyết định theo trạng thái đọc trong khoá: IPN có thể vừa ghi nhận tiền giữa lúc đơn huỷ và lúc này.
-            $payment = DB::transaction(function () use ($paymentId): Payment {
-                $payment = Payment::query()->whereKey($paymentId)->lockForUpdate()->firstOrFail();
+        DB::transaction(function () use ($orderId, $reason): void {
+            // Locking read thấy cả lượt mới mà retry vừa chèn sau khi transaction huỷ đã đọc snapshot.
+            $payments = Payment::query()->where('order_id', $orderId)->orderBy('id')->lockForUpdate()->get();
+            foreach ($payments as $payment) {
                 if ($payment->status->closesWithoutCollection()) {
                     $this->move($payment, PaymentStatus::Cancelled);
                 }
-
-                return $payment;
-            });
-            if ($payment->status === PaymentStatus::Authorized) {
-                $this->voidAuthorization($payment->id, $reason);
-            } elseif ($payment->status->hasCollected()) {
-                $this->refunds->refundRemaining($payment->id, "order_cancelled:{$reason}", "order-cancel:{$orderId}:{$payment->id}");
+                if ($payment->status === PaymentStatus::Authorized) {
+                    DB::afterCommit(fn () => $this->voidAuthorization($payment->id, $reason));
+                } elseif ($payment->status->hasCollected()) {
+                    $this->refunds->refundRemaining($payment->id, "order_cancelled:{$reason}", "order-cancel:{$orderId}:{$payment->id}");
+                }
             }
-        }
 
-        // Không khoản nào đã thu/đang giữ → đơn không còn gì để thu: bỏ "COD chờ thu"/"Chưa thanh toán" trên đơn huỷ.
-        $open = Payment::query()->where('order_id', $orderId)->get()->contains(fn (Payment $payment): bool => $payment->status->everCollected() || $payment->status === PaymentStatus::Authorized);
-        if (! $open && Payment::query()->where('order_id', $orderId)->exists()) {
-            $this->transitions->setPaymentStatus($orderId, 'voided', 'order_cancelled', 'system');
-        }
+            $collectedOrAuthorized = $payments->contains(fn (Payment $payment): bool => $payment->status->everCollected() || $payment->status === PaymentStatus::Authorized);
+            if ($payments->isNotEmpty() && ! $collectedOrAuthorized) {
+                $this->transitions->setPaymentStatus($orderId, 'voided', 'order_cancelled', 'system');
+            }
+        }, attempts: 3);
     }
 
     /**

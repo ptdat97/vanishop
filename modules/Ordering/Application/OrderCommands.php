@@ -28,11 +28,13 @@ use Modules\Ordering\Contracts\OrderTransitionRejected;
 use Modules\Ordering\Contracts\OrderTransitions;
 use Modules\Ordering\Domain\LinePromotions;
 use Modules\Ordering\Domain\OrderPolicy;
+use Modules\Ordering\Events\OrderCancellationRecorded;
 use Modules\Ordering\Events\OrderLinesCancelled;
 use Modules\Ordering\Events\OrderLineVariantChanged;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Ordering\Persistence\Models\OrderFee;
 use Modules\Ordering\Persistence\Models\OrderLine;
+use Modules\Pricing\Contracts\PriceQuotas;
 use Modules\Promotion\Contracts\PromotionEngine;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Contracts\Settings;
@@ -58,6 +60,7 @@ final class OrderCommands implements OrderActions
         private readonly CatalogReader $catalog,
         private readonly VariantDirectory $variants,
         private readonly LineComponents $components,
+        private readonly PriceQuotas $quotas,
     ) {}
 
     /**
@@ -114,11 +117,10 @@ final class OrderCommands implements OrderActions
             }
 
             $this->transitions->transition($order->id, OrderStatus::Cancelled, $reason, $source, $reasonCode);
-        });
-
-        if ($source !== 'customer') {
-            $this->audit->record('order.cancelled', 'order', $orderId, ['reason' => $reason, 'source' => $source, 'reason_code' => $reasonCode]);
-        }
+            if ($source !== 'customer') {
+                $this->audit->record('order.cancelled', 'order', $orderId, ['reason' => $reason, 'source' => $source, 'reason_code' => $reasonCode]);
+            }
+        }, attempts: 3);
     }
 
     /**
@@ -152,8 +154,8 @@ final class OrderCommands implements OrderActions
 
     /**
      * Huỷ một phần (nhân viên): giảm số lượng + tiền của dòng theo tỷ lệ (giảm giá, thuế phân bổ), giảm tổng đơn, nhả hàng
-     * giữ của phần huỷ, ghi adjustment `cancellation` + order_events. Sau commit: OrderLinesCancelled (dựng lại vận đơn,
-     * hoàn tiền/giảm thu hộ). Phí giao và phí cả đơn giữ nguyên; phí gắn dòng (khắc tên…) giảm theo cùng tỷ lệ (0.5.185).
+     * giữ của phần huỷ, giảm thu hộ hoặc lập khoản hoàn và cập nhật vận đơn thủ công. OrderLinesCancelled báo sau commit.
+     * Phí giao và phí cả đơn giữ nguyên; phí gắn dòng (khắc tên…) giảm theo cùng tỷ lệ (0.5.185).
      *
      * Khách yêu cầu bớt hàng (`$cause = Customer`): phần khuyến mãi mà hàng còn lại không còn đủ điều kiện được thu hồi
      * (adjustment `promotion_clawback`), tối đa bằng số tiền phần huỷ — tiền hoàn/giảm thu hộ là phần chênh ròng.
@@ -268,14 +270,21 @@ final class OrderCommands implements OrderActions
             // Ngân sách/lượt dùng khuyến mãi phản ánh giảm giá còn thực sự trên đơn (cả phần của hàng đã huỷ).
             $this->promotions->adjustUsage($order->id, $this->clawback->currentByPromotion($lines));
             $this->inventory->releaseQuantities((string) $order->reservation_key, $release, "order_lines_cancelled:{$cancellationId}");
+            $releasedQuotas = [];
+            foreach ($cancelled as $line) {
+                $releasedQuotas[$line['variant_id']] = ($releasedQuotas[$line['variant_id']] ?? 0) + $line['quantity'];
+            }
+            $this->quotas->release($order->id, $releasedQuotas);
             $this->event($order->id, 'lines_cancelled', $reason, [
                 'cancellation_id' => $cancellationId, 'cause' => $cause->value, 'lines' => $breakdown,
                 'totals' => [...$totals, 'fee' => $fees['amount'], 'fee_tax' => $fees['tax'], 'promotion_clawback' => $clawback['total'], 'net' => $net],
             ]);
             $this->audit->record('order.lines_cancelled', 'order', $order->id, ['reason' => $reason, 'cause' => $cause->value, 'lines' => $cancelled, 'amount' => $net, 'promotion_clawback' => $clawback['total']]);
 
-            event(new OrderLinesCancelled($order->id, $order->public_id, $cancellationId, $cancelled, $net, $reason, 'staff', $cause->value, $clawback['total']));
-        });
+            $cancellation = new OrderLinesCancelled($order->id, $order->public_id, $cancellationId, $cancelled, $net, $reason, 'staff', $cause->value, $clawback['total']);
+            event(new OrderCancellationRecorded($cancellation));
+            event($cancellation);
+        }, attempts: 3);
     }
 
     /**

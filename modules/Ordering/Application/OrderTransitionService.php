@@ -7,6 +7,7 @@ namespace Modules\Ordering\Application;
 use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
+use Modules\Inventory\Contracts\InventoryReservation;
 use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Ordering\Contracts\OrderTransitionRejected;
 use Modules\Ordering\Contracts\OrderTransitions;
@@ -14,17 +15,25 @@ use Modules\Ordering\Domain\DeliveryIssue;
 use Modules\Ordering\Domain\FulfillmentStatus;
 use Modules\Ordering\Domain\OrderStateMachine;
 use Modules\Ordering\Domain\PaymentStatus;
+use Modules\Ordering\Events\OrderCancellationRecorded;
 use Modules\Ordering\Events\OrderCancelled;
 use Modules\Ordering\Events\OrderCompleted;
 use Modules\Ordering\Events\OrderConfirmed;
 use Modules\Ordering\Events\OrderDelivered;
 use Modules\Ordering\Events\OrderStatusOverridden;
 use Modules\Ordering\Persistence\Models\Order;
+use Modules\Pricing\Contracts\PriceQuotas;
+use Modules\Promotion\Contracts\PromotionEngine;
 use Modules\Shared\Context\CurrentContext;
 
 final class OrderTransitionService implements OrderTransitions
 {
-    public function __construct(private readonly CurrentContext $context) {}
+    public function __construct(
+        private readonly CurrentContext $context,
+        private readonly InventoryReservation $inventory,
+        private readonly PromotionEngine $promotions,
+        private readonly PriceQuotas $quotas,
+    ) {}
 
     public function transition(int $orderId, OrderStatus $to, string $reason, string $source, ?string $reasonCode = null): bool
     {
@@ -44,13 +53,23 @@ final class OrderTransitionService implements OrderTransitions
 
             match ($to) {
                 OrderStatus::Confirmed => event(new OrderConfirmed($order->id, $order->public_id, $reason)),
-                OrderStatus::Cancelled => event(new OrderCancelled($order->id, $order->public_id, (string) $order->reservation_key, $reason, $source)),
+                OrderStatus::Cancelled => $this->recordCancellation($order, $reason, $source),
                 OrderStatus::Completed => event(new OrderCompleted($order->id, $order->public_id, $order->number, $order->customer_id === null ? null : (int) $order->customer_id, (int) $order->total_amount, (string) $order->currency_code)),
                 default => null,
             };
 
             return true;
-        });
+        }, attempts: 3);
+    }
+
+    private function recordCancellation(Order $order, string $reason, string $source): void
+    {
+        $cancellation = new OrderCancelled($order->id, $order->public_id, (string) $order->reservation_key, $reason, $source);
+        $this->inventory->release($cancellation->reservationKey, "order_cancelled:{$reason}");
+        $this->promotions->revertUsage($order->id);
+        $this->quotas->revert($order->id);
+        event(new OrderCancellationRecorded($cancellation));
+        event($cancellation);
     }
 
     /**

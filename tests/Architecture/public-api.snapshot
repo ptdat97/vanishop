@@ -1363,6 +1363,8 @@ interface Modules\Ordering\Contracts\PackingSlipTemplate
   code(): string
   label(): string
   view(): string
+class Modules\Ordering\Events\OrderCancellationRecorded
+  __construct(Modules\Ordering\Events\OrderCancelled|Modules\Ordering\Events\OrderLinesCancelled $cancellation)
 class Modules\Ordering\Events\OrderCancelled
   __construct(int $orderId, string $publicId, string $reservationKey, string $reason, string $source)
   static dispatch(...$arguments)

@@ -39,6 +39,7 @@ beforeEach(function () {
     FakeApiCarrier::$failBooking = false;
     FakeApiCarrier::$duringBooking = null;
     FakeApiCarrier::$booked = [];
+    FakeApiCarrier::$cancelled = [];
     FakeApiCarrier::$returnPickups = [];
 
     ['brand' => $this->brand, 's' => $this->s, 'm' => $this->m, 'location' => $this->location] = C::store();
@@ -161,6 +162,23 @@ it('huỷ đơn khi vận đơn chưa lấy hàng → huỷ vận đơn, nhả h
     expect(Shipment::query()->withoutGlobalScopes()->sole()->status->value)->toBe('cancelled')
         ->and(($this->level)($this->s)->reserved)->toEqual(0)
         ->and(($this->order)()->fulfillment_status)->toBe('unfulfilled');
+});
+
+it('huỷ đơn đã đặt vận đơn qua API gọi hãng sau commit', function () {
+    app(Settings::class)->set('core', 'fulfillment.default_carrier', 'fake_api');
+    app(Settings::class)->set('core', 'fulfillment.booking', 'on_create');
+    $token = ($this->place)()->json('data.access_token');
+    $order = ($this->order)();
+    $shipment = Shipment::query()->sole();
+    expect($shipment->tracking_number)->not->toBeNull();
+
+    $this->postJson("{$this->api}/orders/{$order->public_id}/cancel", ['reason' => 'Đổi ý'], [
+        ...$this->headers, 'X-Vani-Order-Token' => $token,
+    ])->assertOk();
+
+    expect(FakeApiCarrier::$cancelled)->toBe([$shipment->public_id])
+        ->and($shipment->fresh()->status->value)->toBe('cancelled')
+        ->and(($this->level)($this->s)->reserved)->toEqual(0);
 });
 
 it('khách huỷ ngay sau xác nhận, listener tạo vận đơn chạy sau → bỏ qua, không cảnh báo "nhân viên xử lý thủ công"', function () {

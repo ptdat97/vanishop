@@ -9,7 +9,7 @@ use Illuminate\Foundation\Events\Dispatchable;
 use Modules\Shared\Contracts\PluginApi;
 
 /**
- * Listener tiêu biểu: nhả giữ hàng + hoàn lượt khuyến mãi (Checkout), hoàn tiền (Payment).
+ * Thông báo sau khi huỷ đơn đã commit, gồm nhả tồn và ghi nhận tất toán cục bộ.
  */
 #[PluginApi]
 final readonly class OrderCancelled implements ShouldDispatchAfterCommit

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\Checkout;
 
 use Illuminate\Contracts\Foundation\Application;
-use Illuminate\Support\Facades\Event;
 use Modules\Checkout\Application\Calculators\FeeStage;
 use Modules\Checkout\Application\Calculators\GuardCalculator;
 use Modules\Checkout\Application\Calculators\PromotionCalculator;
@@ -15,7 +14,6 @@ use Modules\Checkout\Application\Calculators\TaxStage;
 use Modules\Checkout\Application\CheckoutFieldResolver;
 use Modules\Checkout\Application\CheckoutFlows;
 use Modules\Checkout\Application\CheckoutService;
-use Modules\Checkout\Application\Listeners\UndoCancelledOrder;
 use Modules\Checkout\Application\ReplacementOrderService;
 use Modules\Checkout\Application\Tax\ConfiguredTaxCalculator;
 use Modules\Checkout\Application\Tax\NoTax;
@@ -33,7 +31,6 @@ use Modules\Checkout\Contracts\VoucherPreview;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\Flows;
 use Modules\Extension\Contracts\Requirement;
-use Modules\Ordering\Events\OrderCancelled;
 use Modules\Shared\Contracts\Data\SettingDefinition;
 use Modules\Shared\Contracts\Data\SettingGroup;
 use Modules\Shared\Contracts\Settings;
@@ -85,7 +82,6 @@ final class CheckoutServiceProvider extends ModuleServiceProvider
             help: 'checkout::texts.checkout_service_provider.off_customers_must_sign_place',
             group: SettingGroup::Sales,
         ));
-        Event::listen(OrderCancelled::class, UndoCancelledOrder::class);
         // `vani:flows`: bước dựng lúc xem (plugin đang bật).
         $flows = $this->app->make(Flows::class);
         $flows->describe(CheckoutFlows::QUOTE, 'checkout::texts.flows.quote', fn (): array => $this->app->make(CheckoutFlows::class)->quote());

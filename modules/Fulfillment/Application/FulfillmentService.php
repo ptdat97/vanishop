@@ -340,7 +340,7 @@ final class FulfillmentService implements ShipmentBooking
             $shipment = Shipment::query()->whereKey($shipmentId)->lockForUpdate()->firstOrFail();
 
             return $this->apply($shipment, $to, $eventId, $source, $description, $payload, $strict, $occurredAt);
-        });
+        }, attempts: 3);
     }
 
     public function cancel(int $shipmentId, string $reason): void
@@ -360,12 +360,31 @@ final class FulfillmentService implements ShipmentBooking
     }
 
     /**
-     * Đơn bị huỷ → huỷ các shipment chưa rời kho (bỏ qua lỗi phía hãng, ghi log).
+     * Khoá các vận đơn trước khi quyết định luồng huỷ, để mã vận đơn không đổi giữa lúc kiểm tra và cập nhật cục bộ.
      */
-    public function cancelOpenShipments(int $orderId, string $reason): void
+    public function requiresCarrierCancellation(int $orderId): bool
     {
-        foreach (Shipment::query()->where('order_id', $orderId)->get() as $shipment) {
+        $ids = Shipment::query()->where('order_id', $orderId)->pluck('id');
+
+        return Shipment::query()->whereKey($ids->all())->orderBy('id')->lockForUpdate()->get()
+            ->contains(fn (Shipment $shipment): bool => $shipment->status->canMoveTo(ShipmentStatus::Cancelled)
+                && $shipment->tracking_number !== null
+                && ($this->registry->carrier($shipment->carrier_code)?->capabilities()->cancel ?? false));
+    }
+
+    /**
+     * Đơn bị huỷ → huỷ các shipment chưa rời kho. Luồng cục bộ để lỗi rollback cùng đơn.
+     */
+    public function cancelOpenShipments(int $orderId, string $reason, bool $atomic = false): void
+    {
+        $shipments = Shipment::query()->where('order_id', $orderId)->orderBy('id')->get();
+        foreach ($shipments as $shipment) {
             if (! $shipment->status->canMoveTo(ShipmentStatus::Cancelled)) {
+                continue;
+            }
+            if ($atomic) {
+                $this->updateStatus($shipment->id, ShipmentStatus::Cancelled, "cancelled:{$shipment->public_id}", 'staff', "order_cancelled:{$reason}", strict: true);
+
                 continue;
             }
             try {

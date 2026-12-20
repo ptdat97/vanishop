@@ -18,15 +18,13 @@ use Modules\Fulfillment\Events\ShipmentStatusChanged;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Ordering\Contracts\Data\OrderDetail;
-use Modules\Ordering\Events\OrderCancelled;
-use Modules\Ordering\Events\OrderLinesCancelled;
+use Modules\Ordering\Events\OrderCancellationRecorded;
 use Modules\Payment\Application\GatewayRegistry;
 use Modules\Payment\Application\Listeners\CaptureAuthorizedOnShipment;
 use Modules\Payment\Application\Listeners\CollectCodOnDelivery;
 use Modules\Payment\Application\Listeners\OrderPaymentPanel;
 use Modules\Payment\Application\Listeners\PaymentDashboardTasks;
-use Modules\Payment\Application\Listeners\SettleCancelledOrderPayments;
-use Modules\Payment\Application\Listeners\SettlePartialCancellation;
+use Modules\Payment\Application\Listeners\SettleOrderCancellation;
 use Modules\Payment\Application\PaymentService;
 use Modules\Payment\Application\ReconciliationLedger;
 use Modules\Payment\Console\ExpirePaymentsCommand;
@@ -82,8 +80,7 @@ final class PaymentServiceProvider extends ModuleServiceProvider
 
         $navigation->add('payment', 'payment::texts.payment_service_provider.payment', 'admin.payment.home', 'payments.view', 90, group: 'sales');
 
-        Event::listen(OrderCancelled::class, SettleCancelledOrderPayments::class);
-        Event::listen(OrderLinesCancelled::class, SettlePartialCancellation::class);
+        Event::listen(OrderCancellationRecorded::class, SettleOrderCancellation::class);
         Event::listen(ShipmentStatusChanged::class, CollectCodOnDelivery::class);
         Event::listen(ShipmentStatusChanged::class, CaptureAuthorizedOnShipment::class);
         Hook::onSlot('vani.admin.order.sidebar', fn (OrderDetail $order) => $this->app->make(OrderPaymentPanel::class)($order));

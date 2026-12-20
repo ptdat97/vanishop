@@ -29,12 +29,7 @@ final class RebuildShipmentsOnLinesChanged
     public function handle(OrderLinesCancelled|OrderLineVariantChanged $event): void
     {
         try {
-            $this->context->runAs(ContextScope::system('rebuild shipments'), function () use ($event): void {
-                $this->fulfillment->cancelOpenShipments($event->orderId, $event instanceof OrderLinesCancelled ? 'lines_cancelled' : 'line_variant_changed');
-                if ($this->fulfillmentSettings->autoCreate()) {
-                    $this->fulfillment->createForOrder($event->orderId);
-                }
-            });
+            $this->rebuild($event->orderId, $event instanceof OrderLinesCancelled ? 'lines_cancelled' : 'line_variant_changed');
         } catch (FulfillmentRejected $exception) {
             // Cả đơn bị huỷ ngay sau khi sửa dòng (listener chạy sau commit): vận đơn mở đã huỷ, không cần dựng lại.
             if ($exception->errorCode() === 'shipment.order_not_ready' && ($exception->details()['status'] ?? null) === 'cancelled') {
@@ -46,5 +41,15 @@ final class RebuildShipmentsOnLinesChanged
         } catch (Throwable $exception) {
             Log::error('Không dựng lại được vận đơn sau khi sửa dòng đơn — nhân viên xử lý thủ công.', ['order_id' => $event->orderId, 'exception' => $exception]);
         }
+    }
+
+    public function rebuild(int $orderId, string $reason, bool $atomic = false): void
+    {
+        $this->context->runAs(ContextScope::system('rebuild shipments'), function () use ($orderId, $reason, $atomic): void {
+            $this->fulfillment->cancelOpenShipments($orderId, $reason, $atomic);
+            if ($this->fulfillmentSettings->autoCreate()) {
+                $this->fulfillment->createForOrder($orderId);
+            }
+        });
     }
 }

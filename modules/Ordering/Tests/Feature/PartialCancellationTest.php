@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
@@ -8,6 +9,7 @@ use Modules\Extension\Contracts\Extensions;
 use Modules\Fulfillment\Application\FulfillmentService;
 use Modules\Fulfillment\Domain\ShipmentStatus;
 use Modules\Fulfillment\Persistence\Models\Shipment;
+use Modules\Ordering\Events\OrderLinesCancelled;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Payment\Application\GatewayRegistry;
 use Modules\Payment\Tests\Feature\Fixtures\FakeOnlineGateway;
@@ -48,6 +50,26 @@ it('Admin: nút huỷ một phần, giảm dòng + tổng, ghi lịch sử; kho�
         ->and(Shipment::query()->where('status', '!=', 'cancelled')->sole()->lines()->pluck('quantity', 'variant_id')->all())->toEqual([$this->m->id => 1])
         ->and(DB::table('order_events')->where('order_id', $order->id)->where('type', 'lines_cancelled')->exists())->toBeTrue();
     $this->get(($this->admin)($order))->assertInertia(fn (Assert $page) => $page->where('order.lines', fn (mixed $lines) => collect($lines)->firstWhere('id', $sLine->id)['cancelled_quantity'] === 1));
+});
+
+it('huỷ một phần COD vẫn cập nhật số phải thu và vận đơn thủ công khi thông báo sau commit bị mất', function () {
+    $order = ($this->place)();
+    $originalShipment = Shipment::query()->where('order_id', $order->id)->sole();
+    $line = $order->lines()->where('variant_id', $this->s->id)->firstOrFail();
+    Event::fake([OrderLinesCancelled::class]);
+
+    $this->post(($this->admin)($order).'/cancel-lines', [
+        'lines' => [$line->id => 1], 'reason' => 'hết hàng', 'lock_version' => $order->lock_version,
+    ])->assertSessionHasNoErrors();
+
+    $replacement = Shipment::query()->where('order_id', $order->id)->where('status', '!=', 'cancelled')->sole();
+    expect($order->fresh()->total_amount)->toBe(200_000)
+        ->and($originalShipment->fresh()->status)->toBe(ShipmentStatus::Cancelled)
+        ->and($replacement->cod_amount)->toBe(200_000)
+        ->and($replacement->lines()->pluck('quantity', 'variant_id')->all())->toEqual([$this->m->id => 1])
+        ->and((int) DB::table('payments')->where('order_id', $order->id)->value('amount'))->toBe(200_000)
+        ->and((int) DB::table('stock_levels')->where('variant_id', $this->s->id)->value('reserved'))->toBe(0);
+    Event::assertDispatchedOnce(OrderLinesCancelled::class);
 });
 
 it('từ chối: huỷ hết (phải huỷ cả đơn), vượt số lượng, dòng lạ, online chưa trả, hàng đã rời kho, thiếu quyền', function () {

@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
@@ -11,6 +12,8 @@ use Modules\Ordering\Application\OrderCommands;
 use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Ordering\Contracts\OrderTransitionRejected;
 use Modules\Ordering\Contracts\OrderTransitions;
+use Modules\Ordering\Events\OrderCancellationRecorded;
+use Modules\Ordering\Events\OrderCancelled;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Payment\Application\GatewayRegistry;
 use Modules\Payment\Application\PaymentService;
@@ -236,6 +239,49 @@ it('online: không nhận IPN → job truy vấn cổng ghi nhận thanh toán',
     $this->artisan('vani:payment:reconcile')->assertSuccessful();
     expect(Payment::query()->withoutGlobalScopes()->where('public_id', $paymentId)->sole()->status->value)->toBe('paid')
         ->and(($this->orderRow)()->order_status->value)->toBe('processing');
+});
+
+it('huỷ đơn chuyển khoản đã thu vẫn lập khoản hoàn và nhả hàng khi thông báo sau commit bị mất', function () {
+    C::promotion([], ['GIAM10' => 1]);
+    ($this->order)('manual_bank_transfer', ['GIAM10'], 300_000)->assertCreated();
+    $payment = Payment::query()->sole();
+    $this->actingAs(T::staff(['admin.access', 'payments.confirm', 'orders.cancel']), 'staff');
+    $this->post("/admin/payment/payments/{$payment->id}/confirm", ['note' => 'VCB 123'])->assertSessionHasNoErrors();
+    $order = ($this->orderRow)();
+    Event::fake([OrderCancelled::class]);
+
+    $this->post("/admin/orders/orders/{$order->id}/cancel", ['reason' => 'Khách yêu cầu huỷ'])->assertSessionHasNoErrors();
+
+    $refund = Refund::query()->where('payment_id', $payment->id)->sole();
+    expect($order->fresh()->order_status)->toBe(OrderStatus::Cancelled)
+        ->and($payment->fresh()->refunded_amount)->toBe(300_000)
+        ->and($refund->amount)->toBe(300_000)
+        ->and($refund->status)->toBe('requested')
+        ->and(($this->reserved)())->toBe(0)
+        ->and((int) DB::table('vouchers')->value('used_count'))->toBe(0)
+        ->and(DB::table('shipments')->where('order_id', $order->id)->value('status'))->toBe('cancelled');
+    Event::assertDispatchedOnce(OrderCancelled::class);
+});
+
+it('lỗi trong lúc tất toán huỷ đơn rollback đơn, thanh toán, vận đơn, tồn giữ và lượt voucher', function () {
+    C::autoConfirmCod();
+    C::promotion([], ['GIAM10' => 1]);
+    ($this->order)('cod', ['GIAM10'], 300_000)->assertCreated();
+    $order = ($this->orderRow)();
+    Event::listen(OrderCancellationRecorded::class, static function (): never {
+        throw new RuntimeException('lỗi tất toán');
+    });
+    Event::fake([OrderCancelled::class]);
+
+    expect(fn () => app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(OrderCommands::class)
+        ->cancel($order->id, 'Khách yêu cầu huỷ', 'staff')))->toThrow(RuntimeException::class, 'lỗi tất toán');
+
+    expect($order->fresh()->order_status)->toBe(OrderStatus::Processing)
+        ->and(DB::table('payments')->where('order_id', $order->id)->value('status'))->toBe('pending')
+        ->and(DB::table('shipments')->where('order_id', $order->id)->value('status'))->toBe('pending_booking')
+        ->and(($this->reserved)())->toBe(1)
+        ->and((int) DB::table('vouchers')->value('used_count'))->toBe(1);
+    Event::assertNotDispatched(OrderCancelled::class);
 });
 
 it('chuyển khoản thủ công: hướng dẫn chuyển khoản, nhân viên xác nhận, hoàn tiền một phần chờ chuyển trả', function () {

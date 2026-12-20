@@ -32,6 +32,9 @@ final class FakeApiCarrier implements ReturnPickup, ShippingCarrier
     /** @var array<string, string> */
     public static array $booked = [];
 
+    /** @var list<string> */
+    public static array $cancelled = [];
+
     /** @var list<ReturnPickupData> lấy hàng trả đã đặt (EP v3 X3) */
     public static array $returnPickups = [];
 
@@ -64,7 +67,10 @@ final class FakeApiCarrier implements ReturnPickup, ShippingCarrier
         return new CarrierShipment(self::$booked[$shipment->publicId], "https://carrier.example/label/{$shipment->publicId}", $shipment->serviceCode ?? 'standard');
     }
 
-    public function cancel(ShipmentData $shipment): void {}
+    public function cancel(ShipmentData $shipment): void
+    {
+        self::$cancelled[] = $shipment->publicId;
+    }
 
     public function parseWebhook(Request $request): CarrierEvent
     {

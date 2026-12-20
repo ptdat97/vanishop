@@ -17,14 +17,11 @@ use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\Requirement;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\PermissionRegistry;
-use Modules\Ordering\Events\OrderCancelled;
-use Modules\Ordering\Events\OrderLinesCancelled;
 use Modules\Pricing\Application\BaseListPriceReader;
 use Modules\Pricing\Application\BasePriceImporter;
 use Modules\Pricing\Application\Listeners\CopyDuplicatedPrices;
 use Modules\Pricing\Application\Listeners\ProductListPrices;
 use Modules\Pricing\Application\Listeners\RefreshSetPrices;
-use Modules\Pricing\Application\Listeners\ReturnPriceQuotas;
 use Modules\Pricing\Application\Listeners\SyncListPrices;
 use Modules\Pricing\Application\Listeners\SyncPriceVariantIndex;
 use Modules\Pricing\Application\ManagedPriceListService;
@@ -115,8 +112,6 @@ final class PricingServiceProvider extends ModuleServiceProvider
         Event::listen(ProductDuplicated::class, CopyDuplicatedPrices::class);
         Event::listen([PriceChanged::class, ProductUpdated::class], RefreshSetPrices::class);
         Event::listen(ProductListingProjected::class, SyncPriceVariantIndex::class);
-        Event::listen(OrderCancelled::class, [ReturnPriceQuotas::class, 'cancelled']);
-        Event::listen(OrderLinesCancelled::class, [ReturnPriceQuotas::class, 'linesCancelled']);
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('vani:pricing:sync-list-prices')->dailyAt('03:10')->withoutOverlapping()->onOneServer();
             $schedule->command('vani:pricing:sync-sale-prices')->everyMinute()->withoutOverlapping()->onOneServer();
