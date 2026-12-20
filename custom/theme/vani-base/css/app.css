@@ -582,7 +582,6 @@ html:has(.vani-modal[open]) {
     max-height: calc(100dvh - 2rem);
     padding: 2rem 2.5rem;
     overflow: auto;
-    border: 1px solid var(--color-border);
     border-radius: var(--radius-theme);
     background: var(--color-surface);
     color: var(--color-foreground);
