@@ -53,14 +53,14 @@ beforeEach(function () {
 });
 
 /**
- * Đặt một đơn 1 × S (300.000 + phí giao 30.000); trả id đơn.
+ * Đặt một đơn SKU giá 300.000 với phí giao 30.000. Trả id đơn.
  */
-function lifecycleOrder(int $variantId, string $paymentMethod, string $key): int
+function lifecycleOrder(int $variantId, string $paymentMethod, string $key, int $quantity = 1): int
 {
     $cart = app(Carts::class)->create('VND')->key;
-    app(Carts::class)->addLine($cart, $variantId, 1);
+    app(Carts::class)->addLine($cart, $variantId, $quantity);
     $payload = C::orderPayload();
-    app(Checkout::class)->placeOrder(new CheckoutRequest($cart, $payload['contact'], $payload['shipping_address'], 'standard', $paymentMethod, [], null, 330_000), $key);
+    app(Checkout::class)->placeOrder(new CheckoutRequest($cart, $payload['contact'], $payload['shipping_address'], 'standard', $paymentMethod, [], null, $quantity * 300_000 + 30_000), $key);
 
     return (int) DB::table('orders')->latest('id')->value('id');
 }
@@ -210,6 +210,36 @@ it('hãng gửi 4 webhook "đã giao" (khác mã sự kiện) cùng lúc → chu
         ->and((int) DB::table('order_events')->where('order_id', $orderId)->where('type', 'fulfillment_status_changed')->where('to_status', 'delivered')->count())->toBe(1)
         ->and(lifecycleStock($this->variant->id))->toBe($afterPickup)
         ->and(lifecycleStock($this->variant->id))->toBe(['on_hand' => 9, 'reserved' => 0]);
+});
+
+it('hai kiện COD của cùng đơn giao đồng thời → đủ hai khoản thu và đơn đã giao, không lệch tồn', function () {
+    $orderId = lifecycleOrder($this->variant->id, 'cod', 'lifecycle-deliver-two', quantity: 2);
+    $first = Shipment::query()->where('order_id', $orderId)->sole();
+    $lineId = $first->lines()->sole()->order_line_id;
+    $secondId = app(CurrentContext::class)->runAs(ContextScope::system('test'), function () use ($first, $lineId): int {
+        $service = app(FulfillmentService::class);
+        $secondId = $service->split($first->id, [$lineId => 1]);
+        foreach ([$first->id, $secondId] as $shipmentId) {
+            $service->book($shipmentId, 'T'.$shipmentId);
+            $service->updateStatus($shipmentId, ShipmentStatus::PickedUp, "pickup-{$shipmentId}", 'staff');
+        }
+
+        return $secondId;
+    });
+
+    $results = Concurrency::driver('process')->run([
+        ...lifecycleTasks(1, 'delivered', $first->id),
+        ...lifecycleTasks(1, 'delivered', $secondId),
+    ]);
+
+    $order = DB::table('orders')->where('id', $orderId)->first();
+    $entries = DB::table('payment_transactions')->where('type', 'cod_collected');
+    expect($results)->toBe(['ok', 'ok'])
+        ->and($order->fulfillment_status)->toBe('delivered')
+        ->and($order->payment_status)->toBe('cod_collected')
+        ->and($entries->count())->toBe(2)
+        ->and((int) $entries->sum('amount'))->toBe(630_000)
+        ->and(lifecycleStock($this->variant->id))->toBe(['on_hand' => 8, 'reserved' => 0]);
 });
 
 it('nhận hàng trả và hoàn tiền đổi trả bị bấm 4 lần cùng lúc → nhập kho một lần, hoàn tiền một lần', function () {

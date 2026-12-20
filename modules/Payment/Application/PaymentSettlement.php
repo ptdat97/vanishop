@@ -6,6 +6,7 @@ namespace Modules\Payment\Application;
 
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Modules\Identity\Contracts\AuditLogger;
@@ -157,10 +158,14 @@ final class PaymentSettlement
             if ($payment === null || $payment->status->everCollected()) {
                 return;
             }
-            $collected = (int) DB::table('payment_transactions')->where('payment_id', $payment->id)
-                ->where('type', 'cod_collected')->where('status', GatewayPaymentStatus::Paid->value)->sum('amount');
-            $expected ??= (int) $payment->amount - $collected;
-            if ($amount !== $expected) {
+            $transactions = $this->codTransactions($payment);
+            if ($transactions->contains(fn (\stdClass $transaction): bool => $transaction->gateway_transaction_id === $shipmentReference)) {
+                return;
+            }
+            $remaining = max(0, $payment->amount - (int) $transactions->sum('amount'));
+            $expected ??= $remaining;
+            if ($amount !== $expected || $amount > $remaining) {
+                $expected = $amount === $expected ? $remaining : $expected;
                 // Hãng thu thiếu/thừa so với kiện (hoặc so với phần còn phải thu): không ghi nhận, vào "Đối soát lệch".
                 Log::warning('Số tiền thu hộ không khớp — không ghi nhận, cần kiểm tra.', ['payment' => $payment->public_id, 'expected' => $expected, 'received' => $amount]);
                 $this->records->amountMismatch($payment, Money::of($amount, $payment->currency_code), __('payment::texts.payment_settlement.captured_amount_does_not_match'), $expected);
@@ -170,13 +175,13 @@ final class PaymentSettlement
             if (! $this->records->recordTransaction($payment, 'cod_collected', $shipmentReference, $amount, GatewayPaymentStatus::Paid->value, [])) {
                 return;
             }
-            if ($collected + $amount < (int) $payment->amount) {
+            if ($amount < $remaining) {
                 // Còn kiện chưa giao: chờ đủ tiền mới ghi nhận đã thu.
                 return;
             }
 
-            $this->capture($payment, Money::of($collected + $amount, $payment->currency_code), 'carrier', 'cod_collected');
-        });
+            $this->capture($payment, Money::of($payment->amount, $payment->currency_code), 'carrier', 'cod_collected');
+        }, attempts: 3);
     }
 
     /**
@@ -194,10 +199,25 @@ final class PaymentSettlement
                 throw PaymentRejected::invalidState($payment->status->value);
             }
 
-            $this->records->recordTransaction($payment, 'cod_collected', "manual:{$payment->public_id}", $payment->amount, GatewayPaymentStatus::Paid->value, ['note' => $note]);
+            $remaining = $payment->amount - (int) $this->codTransactions($payment)->sum('amount');
+            if ($remaining < 0) {
+                throw PaymentRejected::invalidState($payment->status->value);
+            }
+            if ($remaining > 0) {
+                $this->records->recordTransaction($payment, 'cod_collected', "manual:{$payment->public_id}", $remaining, GatewayPaymentStatus::Paid->value, ['note' => $note]);
+            }
             $this->capture($payment, Money::of($payment->amount, $payment->currency_code), 'staff', 'cod_collected');
-            $this->audit->record('payment.cod_collected_manually', 'payment', $payment->id, ['amount' => $payment->amount, 'note' => $note]);
-        });
+            $this->audit->record('payment.cod_collected_manually', 'payment', $payment->id, ['amount' => $remaining, 'note' => $note]);
+        }, attempts: 3);
+    }
+
+    /** @return SupportCollection<int, \stdClass> */
+    private function codTransactions(Payment $payment): SupportCollection
+    {
+        // Locking read tránh dùng snapshot trước khi khoản thu của kiện trước commit.
+        return DB::table('payment_transactions')->where('payment_id', $payment->id)
+            ->where('type', 'cod_collected')->where('status', GatewayPaymentStatus::Paid->value)
+            ->lockForUpdate()->get(['gateway_transaction_id', 'amount']);
     }
 
     /**

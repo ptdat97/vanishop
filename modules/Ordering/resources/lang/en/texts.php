@@ -44,7 +44,9 @@ return [
     ],
     'order_dashboard_tasks' => [
         'bank_transfer_not_received_yet' => 'Bank transfer not received yet',
+        'check_cod_statement_before_collecting' => 'Verify the carrier statement and receipts before recording collection',
         'completed_orders_cod_not_collected' => 'Completed orders with COD not collected',
+        'delivered_orders_cod_not_collected' => 'Delivered orders missing COD collection',
         'hours' => ' hours',
         'not_yet_confirmed_not_yet' => 'Not yet confirmed or not yet handed to the carrier',
         'open_order_payment_tab_cash' => 'Open the order → Payment tab → Cash collected',

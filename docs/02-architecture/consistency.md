@@ -14,6 +14,7 @@
 | `PaymentSettlement::processCallback` (IPN) | Payment | Payment + `OrderTransitions` + Inventory retain reservation | Idempotent theo mã giao dịch cổng; retain xoá hạn tự nhả hàng sau khi thu/ủy quyền thành công (hàng đã tự nhả → giữ lại; hết hàng → huỷ đơn, hoàn tiền), còn commit diễn ra khi mọi vận đơn rời kho |
 | `OrderCommands::cancel` / `cancelLines` | Ordering | Đơn, tồn giữ, voucher, suất giá, tất toán thanh toán cục bộ và vận đơn thủ công | `OrderCancellationRecorded` điều phối các ghi nhận bắt buộc trong transaction. `OrderCancelled` và `OrderLinesCancelled` phát sau commit cho các bên nhận thông báo. Lời gọi cổng và hãng vận chuyển thực hiện sau commit. |
 | `FulfillmentService::createForOrder` | Fulfillment | Fulfillment + `OrderTransitions` | Tạo vận đơn ở hãng thực hiện **sau commit** bằng job |
+| `FulfillmentService::updateStatus` | Fulfillment | Vận đơn, `OrderTransitions`, tồn kho và COD theo kiện | Khóa đơn trước khi đổi trạng thái kiện. Khi giao thành công, `Payments::collectCod` ghi theo tham chiếu vận đơn trong cùng transaction. `ShipmentStatusChanged` phát sau commit. |
 | `StockAdjustmentService::adjust`/`count` | Inventory | Inventory (stock level + movement) | |
 | `InventorySync::syncOnHand` | Inventory | Inventory | Kiểm tra `version` để chặn bản cũ |
 

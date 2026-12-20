@@ -386,6 +386,27 @@ it('COD: nhân viên ghi nhận đã thu tiền (shop tự giao) — cần quy�
     $this->get("{$base}/payments")->assertInertia(fn (mixed $page) => $page->where('payments.0.can_collect', false)->where('payments.0.can_refund', true));
 });
 
+it('COD nhiều kiện: bỏ qua báo trùng, đưa thu vượt vào đối soát và ghi tay phần tiền còn thiếu', function () {
+    ($this->order)('cod')->assertCreated();
+    $payment = Payment::query()->sole();
+    $payments = app(Payments::class);
+
+    $payments->collectCod($payment->order_id, 200_000, 'shipment:1', 200_000);
+    $payments->collectCod($payment->order_id, 200_000, 'shipment:1', 200_000);
+    $payments->collectCod($payment->order_id, 140_000, 'shipment:2', 140_000);
+    $payments->collectCod($payment->order_id, 130_000, 'shipment:3', 140_000);
+
+    expect($payment->fresh()->status->value)->toBe('pending')
+        ->and(DB::table('payment_transactions')->where('type', 'cod_collected')->count())->toBe(1)
+        ->and(DB::table('reconciliation_entries')->where('source', 'payment')->where('status', 'mismatch')->count())->toBe(2);
+
+    $this->actingAs(T::staff(['admin.access', 'payments.view', 'payments.confirm']), 'staff');
+    $this->post("/admin/payment/payments/{$payment->id}/collect", ['note' => 'Thu phần còn lại'])->assertSessionHasNoErrors();
+
+    expect($payment->fresh()->status->value)->toBe('paid')
+        ->and(DB::table('payment_transactions')->where('type', 'cod_collected')->orderBy('id')->pluck('amount')->map(fn (mixed $amount): int => (int) $amount)->all())->toBe([200_000, 130_000]);
+});
+
 it('COD: đơn đã huỷ thì không ghi nhận đã thu được; danh sách tìm theo số đơn', function () {
     ($this->order)('cod')->assertCreated();
     $order = ($this->orderRow)();

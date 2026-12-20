@@ -18,6 +18,7 @@ use Modules\Fulfillment\Application\Listeners\CreateShipmentsOnConfirm;
 use Modules\Fulfillment\Application\Listeners\RebuildShipmentsOnLinesChanged;
 use Modules\Fulfillment\Contracts\FulfillmentRejected;
 use Modules\Fulfillment\Contracts\ShipmentBooking;
+use Modules\Fulfillment\Events\ShipmentStatusChanged;
 use Modules\Fulfillment\Persistence\Models\Shipment;
 use Modules\Fulfillment\Tests\Feature\Fixtures\FakeApiCarrier;
 use Modules\Fulfillment\Tests\Feature\Fixtures\FakeApiRates;
@@ -110,6 +111,25 @@ it('E2E: xem sản phẩm → giỏ → COD → xác nhận → vận đơn → 
         ->and($completed)->toHaveCount(1)
         ->and($completed[0]->number)->toBe($order->number)
         ->and($completed[0]->total)->toBe(330_000);
+});
+
+it('giao thành công vẫn ghi nhận COD đúng một lần khi thông báo sau commit bị mất', function () {
+    ($this->place)();
+    $shipment = Shipment::query()->sole();
+    ($this->asStaff)();
+    $this->post("{$this->ship}/{$shipment->id}/book", ['tracking_number' => 'COD-ATOMIC'])->assertSessionHasNoErrors();
+    $this->post("{$this->ship}/{$shipment->id}/status", ['status' => 'picked_up'])->assertSessionHasNoErrors();
+    Event::fake([ShipmentStatusChanged::class]);
+
+    $this->post("{$this->ship}/{$shipment->id}/status", ['status' => 'delivered'])->assertSessionHasNoErrors();
+    $this->post("{$this->ship}/{$shipment->id}/status", ['status' => 'delivered'])->assertSessionHasErrors('business');
+
+    $transaction = DB::table('payment_transactions')->where('type', 'cod_collected')->sole();
+    expect($shipment->fresh()->status->value)->toBe('delivered')
+        ->and(($this->order)()->payment_status)->toBe('cod_collected')
+        ->and($transaction->gateway_transaction_id)->toBe("shipment:{$shipment->id}")
+        ->and((int) $transaction->amount)->toBe(330_000);
+    Event::assertDispatchedOnce(ShipmentStatusChanged::class);
 });
 
 it('hàng hoàn về: nhập lại kho, đơn "hoàn về", nhân viên huỷ đơn → huỷ COD', function () {

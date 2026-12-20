@@ -44,7 +44,9 @@ return [
     ],
     'order_dashboard_tasks' => [
         'bank_transfer_not_received_yet' => 'Chuyển khoản chưa về',
+        'check_cod_statement_before_collecting' => 'Kiểm tra bảng kê và chứng từ trước khi ghi nhận thu hộ',
         'completed_orders_cod_not_collected' => 'Đơn hoàn tất chưa thu COD',
+        'delivered_orders_cod_not_collected' => 'Đơn đã giao còn thiếu ghi nhận COD',
         'hours' => ' giờ',
         'not_yet_confirmed_not_yet' => 'Chưa xác nhận hoặc chưa giao hãng',
         'open_order_payment_tab_cash' => 'Mở đơn → thẻ Thanh toán → Đã thu tiền',

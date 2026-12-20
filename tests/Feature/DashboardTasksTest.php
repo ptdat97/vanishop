@@ -79,6 +79,21 @@ it('đơn hoàn tất ngoài trình tự còn COD chưa thu: hiện ô, mở ra 
     expect(($this->tasks)())->not->toHaveKey('orders.completed_cod_pending');
 });
 
+it('hiện đơn cũ đã giao nhưng COD còn chờ ghi nhận trong danh sách cần đối soát', function () {
+    $delivered = ($this->place)();
+    ($this->place)();
+    DB::table('orders')->where('id', $delivered->id)->update(['order_status' => 'processing', 'fulfillment_status' => 'delivered']);
+    $this->actingAs(T::staff(['admin.access', 'orders.view']), 'staff');
+
+    $task = ($this->tasks)()['orders.delivered_cod_pending'];
+
+    expect($task['count'])->toBe(1);
+    $this->get($task['url'])->assertInertia(fn ($page) => $page->has('orders', 1)
+        ->where('orders.0.id', $delivered->id)
+        ->where('filters.stage', 'delivered')
+        ->where('filters.payment_status', 'cod_pending'));
+});
+
 it('chỉ ô thuộc quyền; không có ô nào thì trang vẫn mở', function () {
     ($this->place)();
     $this->actingAs(T::staff(['admin.access', 'orders.view']), 'staff');

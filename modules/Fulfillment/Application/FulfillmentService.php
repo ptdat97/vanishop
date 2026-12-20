@@ -33,6 +33,9 @@ use Modules\Ordering\Contracts\Data\OrderLineComponent;
 use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Contracts\OrderTransitions;
+use Modules\Payment\Contracts\Payments;
+use Modules\Shared\Context\ContextScope;
+use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\ExternalCalls;
 use Throwable;
@@ -56,6 +59,8 @@ final class FulfillmentService implements ShipmentBooking
         private readonly AuditLogger $audit,
         private readonly CarrierSelection $carriers,
         private readonly FulfillmentSettings $fulfillmentSettings,
+        private readonly Payments $payments,
+        private readonly CurrentContext $context,
     ) {}
 
     /**
@@ -336,7 +341,11 @@ final class FulfillmentService implements ShipmentBooking
      */
     public function updateStatus(int $shipmentId, ShipmentStatus $to, string $eventId, string $source, ?string $description = null, array $payload = [], bool $strict = false, ?DateTimeImmutable $occurredAt = null): bool
     {
-        return DB::transaction(function () use ($shipmentId, $to, $eventId, $source, $description, $payload, $strict, $occurredAt): bool {
+        $orderId = Shipment::query()->findOrFail($shipmentId, ['order_id'])->order_id;
+
+        return DB::transaction(function () use ($orderId, $shipmentId, $to, $eventId, $source, $description, $payload, $strict, $occurredAt): bool {
+            // Xếp tuần tự các cập nhật theo đơn để đọc được trạng thái của kiện vừa commit.
+            $this->transitions->lock($orderId);
             $shipment = Shipment::query()->whereKey($shipmentId)->lockForUpdate()->firstOrFail();
 
             return $this->apply($shipment, $to, $eventId, $source, $description, $payload, $strict, $occurredAt);
@@ -460,6 +469,10 @@ final class FulfillmentService implements ShipmentBooking
         }
 
         $this->syncOrder($shipment->order_id);
+        if ($to === ShipmentStatus::Delivered && $shipment->cod_amount > 0) {
+            $this->context->runAs(ContextScope::system('cod collected'), fn () => $this->payments
+                ->collectCod($shipment->order_id, $shipment->cod_amount, "shipment:{$shipment->id}", $shipment->cod_amount));
+        }
         event(new ShipmentStatusChanged($shipment->id, $shipment->order_id, $from->value, $to->value, $shipment->cod_amount, $shipment->public_id, $shipment->tracking_number, $shipment->carrier_code));
 
         return true;

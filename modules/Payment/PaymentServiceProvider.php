@@ -21,7 +21,6 @@ use Modules\Ordering\Contracts\Data\OrderDetail;
 use Modules\Ordering\Events\OrderCancellationRecorded;
 use Modules\Payment\Application\GatewayRegistry;
 use Modules\Payment\Application\Listeners\CaptureAuthorizedOnShipment;
-use Modules\Payment\Application\Listeners\CollectCodOnDelivery;
 use Modules\Payment\Application\Listeners\OrderPaymentPanel;
 use Modules\Payment\Application\Listeners\PaymentDashboardTasks;
 use Modules\Payment\Application\Listeners\SettleOrderCancellation;
@@ -81,7 +80,6 @@ final class PaymentServiceProvider extends ModuleServiceProvider
         $navigation->add('payment', 'payment::texts.payment_service_provider.payment', 'admin.payment.home', 'payments.view', 90, group: 'sales');
 
         Event::listen(OrderCancellationRecorded::class, SettleOrderCancellation::class);
-        Event::listen(ShipmentStatusChanged::class, CollectCodOnDelivery::class);
         Event::listen(ShipmentStatusChanged::class, CaptureAuthorizedOnShipment::class);
         Hook::onSlot('vani.admin.order.sidebar', fn (OrderDetail $order) => $this->app->make(OrderPaymentPanel::class)($order));
         Hook::onSlot('vani.admin.order.timeline', fn (OrderDetail $order) => $this->app->make(OrderPaymentPanel::class)->timeline($order));
