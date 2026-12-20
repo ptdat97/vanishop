@@ -579,15 +579,22 @@ Mặc định `VANI_PAGE_CACHE=app`: trang công khai chạy không phiên, HTML
 ## 9. Sao lưu & khôi phục
 
 - `backup:run` (02:00) sao lưu **DB + `storage/app`** (mã nguồn không backup — triển khai lại từ git). Ảnh trên S3 dùng versioning của nhà cung cấp. Giữ: mọi bản 7 ngày, hằng ngày 16 ngày, hằng tuần 8 tuần, hằng tháng 4 tháng.
+- Cấu hình mở bán dùng bucket backup ngoài VPS. `vani:production:check` chặn release nếu danh sách đích backup thiếu disk S3 có tên bucket. Xác nhận quyền ghi/đọc, vị trí thực của bucket và log lần sao lưu thành công khi nghiệm thu hạ tầng.
 - `backup:monitor` (09:00) gửi email cảnh báo nếu backup cũ/thiếu (`MAIL_*` phải đúng).
 - Khôi phục: tải file zip từ bucket backup → giải nén (mật khẩu `BACKUP_ARCHIVE_PASSWORD`) → import dump SQL vào DB mới → chép `storage/app` → `php artisan optimize` → `vani:plugin:doctor`.
 - Diễn tập khôi phục mỗi quý và sau mỗi lần đổi cấu hình backup bằng `php artisan vani:backup:drill --fresh`. Lệnh nạp đúng bản vừa tạo vào DB tạm, đối chiếu, xoá DB tạm và ghi `backup_drills`. Tài khoản DB cần quyền `CREATE`/`DROP` database (hoặc chạy lệnh trên staging trỏ tới cùng bucket backup). Cần `mysql`/`mysqldump` cùng phiên bản server trên PATH (hoặc `DB_DUMP_BINARY_PATH`). Mục tiêu RPO/RTO ở [operations §8](operations.md).
 - `--fresh --with-files` chạy backup đầy đủ (DB + `storage/app`) rồi diễn tập cả phần file: giải nén toàn bộ file (kiểm CRC — file hỏng/sai mật khẩu → không đạt) và đối chiếu số file với `storage/app` hiện tại. Bản chỉ có DB → cảnh báo "phần file chưa được diễn tập". Diễn tập quý nên dùng `--with-files`.
-- Lệnh không thay được diễn tập trên staging: chép `storage/app`, `optimize`, `vani:plugin:doctor` và đặt thử một đơn vẫn làm tay (checklist §10).
+
+### Diễn tập mất VPS trước khi mở bán
+
+1. Chọn backup đã tải được từ nơi lưu ngoài VPS. Ghi SHA release và mốc bắt đầu của chuỗi binlog hoặc mốc PITR do dịch vụ MySQL quản lý cấp. Đo độ trễ bản sao binlog ngoài máy bằng giao dịch đánh dấu có thời gian commit.
+2. Trên VPS và MySQL độc lập, dựng cùng release từ artifact, phục hồi secret từ nơi lưu riêng, import bản gốc và replay đến điểm cắt đã chọn. Giữ mail và các tích hợp ở chế độ thử trong toàn bộ diễn tập. Khôi phục `storage/app` và kiểm các phiên bản object của media nếu dùng S3. [MySQL 8.4 PITR](https://dev.mysql.com/doc/refman/8.4/en/point-in-time-recovery.html)
+3. Chạy `optimize`, `vani:plugin:doctor`, health và kiểm tra checkout. Đối chiếu đơn, tiền, voucher, tồn giữ, ledger và các job đang chờ với mốc cắt. Kiểm tra giao dịch chỉ có ở hãng/ngân hàng nếu xảy ra trong khoảng mất dữ liệu. Nghiệm thu queue và scheduler trước khi mở lại cửa hàng.
+4. Lưu giờ mất hệ thống, giờ commit mới nhất đã khôi phục và giờ hoàn tất đơn thử trên hệ thay thế. Từ đó tính RPO và RTO toàn cửa hàng theo [operations §8](operations.md#8-sao-lưu--khôi-phục). Lưu cùng manifest backup, điểm cắt binlog và kết quả đối soát.
 
 ## 10. Kiểm tra sau deploy & khi có sự cố
 
-Chạy `vani:production:check` trên candidate trước khi chuyển traffic. Lệnh kiểm tra cấu hình bảo mật, kết nối DB/cache, migration, plugin và file trong manifest Vite. Thêm `--runtime` trên release đang phục vụ để kiểm tra scheduler, outbox và Horizon. Lỗi trả mã thoát 1. Outbox đang tồn đọng hoặc có lỗi trả cảnh báo để đối chiếu. Dùng `--json` để lưu kết quả vào hồ sơ phát hành. Kết quả này dùng cùng bằng chứng sandbox, thử tải staging và diễn tập khôi phục ở [go-live gate](../20-roadmap/roadmap.md#5-go-live-gate).
+Chạy `vani:production:check` trên candidate trước khi chuyển traffic. Lệnh kiểm tra cấu hình bảo mật, đích backup ngoài VPS, kết nối DB/cache, migration, plugin và file trong manifest Vite. Thêm `--runtime` trên release đang phục vụ để kiểm tra scheduler, outbox và Horizon. Lỗi trả mã thoát 1. Outbox đang tồn đọng hoặc có lỗi trả cảnh báo để đối chiếu. Dùng `--json` để lưu kết quả vào hồ sơ phát hành. Kết quả này dùng cùng bằng chứng sandbox, thử tải staging và diễn tập khôi phục ở [go-live gate](../20-roadmap/roadmap.md#5-go-live-gate).
 
 | Kiểm tra | Cách |
 |---|---|

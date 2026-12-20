@@ -100,7 +100,7 @@ Mỗi kịch bản lưu mã đơn và đối chiếu sổ (ma trận nghiệm th
 - [ ] Giai đoạn 0–4 xong; G1–G4 ✅ (còn G2 — nhập dữ liệu).
 - [ ] Bảy kịch bản giai đoạn 3 đạt trên staging, có mã đơn và đối chiếu sổ.
 - [ ] Nếu mở bán bằng Next.js, nghiệm thu làm mới cache sau khi sửa nội dung, sitemap/robots trên origin chính thức và đích link email đã cấu hình. Xem [runbook storefront headless](../18-operations/production.md#cache-và-seo-của-storefront-headless).
-- [ ] Backup khôi phục được trên môi trường tách biệt; có người nhận cảnh báo.
+- [ ] Có bằng chứng khôi phục backup, binlog và media trên môi trường độc lập, đạt RPO ≤ 5 phút và RTO ≤ 2 giờ. Có người nhận cảnh báo. [Quy trình diễn tập](../18-operations/production.md#diễn-tập-mất-vps-trước-khi-mở-bán)
 - [ ] Pháp lý và nội dung chính sách đã duyệt.
 
 ## 5. Sau go-live (bật dần, mỗi mục thử trên staging trước)

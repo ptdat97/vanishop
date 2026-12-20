@@ -31,6 +31,7 @@ final class ProductionCheckCommand extends Command
                 : ['status' => 'fail', 'detail' => 'Chạy vani:security:check để xem lỗi cấu hình.']),
             'plugins' => $this->probe(fn (): array => $this->plugins($doctor)),
             'assets' => $this->probe($this->assets(...)),
+            'backup_destination' => $this->backupDestination(),
             'page_cache' => $this->probe($this->pageCache(...)),
             'pulse' => $this->probe($this->pulse(...)),
         ];
@@ -66,6 +67,19 @@ final class ProductionCheckCommand extends Command
         }
 
         return $status === 'fail' ? self::FAILURE : self::SUCCESS;
+    }
+
+    /** @return array{status: string, detail: string} */
+    private function backupDestination(): array
+    {
+        foreach ((array) config('backup.backup.destination.disks') as $disk) {
+            $target = (array) config("filesystems.disks.{$disk}");
+            if (($target['driver'] ?? null) === 's3' && trim((string) ($target['bucket'] ?? '')) !== '') {
+                return $this->passed();
+            }
+        }
+
+        return ['status' => 'fail', 'detail' => 'Cần đích backup ngoài VPS. Đặt VANI_BACKUP_DISKS=s3_backup và VANI_BACKUP_S3_BUCKET.'];
     }
 
     /** @return array{status: string, detail: string} */

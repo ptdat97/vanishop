@@ -19,6 +19,7 @@ beforeEach(function () {
         'session.driver' => 'array', 'session.secure' => true, 'queue.default' => 'sync',
         'vanishop.admin.path' => 'quan-tri-x9', 'vanishop.plugins.safe_mode' => false, 'vanishop.customer.otp.log_sender' => false,
         'vanishop.load_test.bypass_ips' => [], 'mail.mailers.vani.fallback' => 'smtp',
+        'backup.backup.destination.disks' => ['s3_backup'], 'filesystems.disks.s3_backup.bucket' => 'shop-backup-fixture',
     ]);
     app()->usePublicPath(Storage::fake('local')->path('release'));
     File::ensureDirectoryExists(public_path('build/assets'));
@@ -34,11 +35,28 @@ it('kiểm tra release trước cutover và xuất JSON không cần worker đan
     $report = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
 
     expect($report['checks']['security']['status'])->toBe('ok')
+        ->and($report['checks']['backup_destination']['status'])->toBe('ok')
         ->and($report['checks']['assets']['status'])->toBe('ok')
         ->and($report['checks']['database']['status'])->toBe('ok')
         ->and($report['checks'])->not->toHaveKey('queue_worker')
         ->and($report['checks'])->not->toHaveKey('scheduler');
 });
+
+it('chặn production khi backup chỉ có disk cục bộ hoặc bucket ngoài VPS chưa được cấu hình', function (array $disks, string $bucket) {
+    config([
+        'backup.backup.destination.disks' => $disks,
+        'filesystems.disks.s3_backup.bucket' => $bucket,
+    ]);
+
+    expect(Artisan::call('vani:production:check', ['--json' => true]))->toBe(1);
+    $report = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
+
+    expect($report['checks']['backup_destination']['status'])->toBe('fail')
+        ->and($report['checks']['backup_destination']['detail'])->toContain('VANI_BACKUP_S3_BUCKET');
+})->with([
+    'chỉ lưu cục bộ' => [['local'], 'shop-backup-fixture'],
+    'chưa có tên bucket' => [['local', 's3_backup'], ''],
+]);
 
 it('chặn release thiếu asset, bật debug hoặc có plugin chưa nâng', function () {
     File::delete(public_path('build/assets/entry.js'));
