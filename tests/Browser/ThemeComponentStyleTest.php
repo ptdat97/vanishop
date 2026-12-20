@@ -54,7 +54,7 @@ it('trang sản phẩm: nút − / + đổi số lượng trong khoảng cho ph�
         ->assertNoJavaScriptErrors();
 });
 
-it('nút đặc gọn và nút viền theo giao diện Flat Luxury', function (string $url, string $selector, array $expected) {
+it('nút đặc gọn và nút viền theo giao diện Flat Luxury', function (string $url, string $selector, array $expected, ?float $width = null) {
     C::store();
     $page = visit($url)->resize(1280, 800);
     $page->script('async () => { await document.fonts.ready; }');
@@ -63,6 +63,13 @@ it('nút đặc gọn và nút viền theo giao diện Flat Luxury', function (s
         .map((property) => [property, getComputedStyle(document.querySelector('{$selector}')).getPropertyValue(property)])))"), true);
 
     expect($actual)->toBe($expected);
+    if ($width !== null) {
+        $actualWidth = $page->script("getComputedStyle(document.querySelector('{$selector}')).width");
+        $fieldWidth = $page->script("getComputedStyle(document.querySelector('{$selector}').parentElement).width");
+        expect($actualWidth)->toBe($fieldWidth)
+            ->and(abs((float) $actualWidth - $width))->toBeLessThan(1);
+    }
+
     $page->assertNoJavaScriptErrors();
 })->with([
     'nút đặc gọn, cả dòng (đăng nhập)' => ['/tai-khoan/dang-nhap', 'form[data-vani-login] button[type="submit"]', [
@@ -85,9 +92,9 @@ it('nút đặc gọn và nút viền theo giao diện Flat Luxury', function (s
         'border-top-color' => 'rgb(229, 227, 220)', 'border-radius' => '0px', 'padding-top' => '8px', 'padding-left' => '14px', 'font-size' => '16px', 'height' => '44px',
     ]],
     'ô nhập (mã đơn, tra cứu)' => ['/tra-cuu-don', '#number', [
-        'display' => 'inline-block', 'width' => '541.391px', 'margin-top' => '4px', 'background-color' => 'rgb(255, 255, 255)', 'border-top-width' => '1px',
+        'display' => 'inline-block', 'margin-top' => '4px', 'background-color' => 'rgb(255, 255, 255)', 'border-top-width' => '1px',
         'border-top-color' => 'rgb(229, 227, 220)', 'border-radius' => '0px', 'padding-top' => '8px', 'padding-left' => '14px', 'font-size' => '16px', 'height' => '44px',
-    ]],
+    ], 541.391],
 ]);
 
 it('bo tròn badge đếm trong header, thanh điều hướng dưới và tóm tắt checkout', function () {
