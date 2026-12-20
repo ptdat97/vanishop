@@ -110,8 +110,8 @@ final class LoyaltyServiceProvider extends PluginServiceProvider
         $this->accountRoutes($this->pluginPath('Http/routes/account.php'), ['vi' => 'diem-thuong', 'en' => 'rewards']);
         $this->accountPage('loyalty', 'vani-loyalty::storefront.menu', 'storefront.p.vani-loyalty.account.index', 250);
         // Trang sản phẩm: điểm dự kiến từ enricher (cùng dữ liệu với Storefront API).
-        $this->onSlot('vani.storefront.pdp.after_price', fn (array $product): ?SlotView => ($points = (int) ($product['extensions'][self::ID]['estimated_points'] ?? 0)) > 0
-            ? new SlotView('vani-loyalty::pdp', ['points' => $points]) : null);
+        $this->onSlot('vani.storefront.pdp.add_to_cart_fields', fn (array $product): ?SlotView => ($points = (int) ($product['extensions'][self::ID]['estimated_points'] ?? 0)) > 0
+            ? new SlotView('vani-loyalty::pdp', ['points' => $points]) : null, priority: 120);
 
         if ($this->app->runningInConsole()) {
             $this->commands([ExpirePointsCommand::class, ReviewTiersCommand::class, VerifyLedgerCommand::class]);

@@ -1456,3 +1456,43 @@ html:has(.vani-modal[open]) {
     }
 }
 
+.vani-slot{
+   gap: calc(var(--spacing) * 3);
+    display: flex;
+    flex-direction: column; 
+}
+@layer components {
+    .vani-site-footer .vani-footer-heading,
+    .vani-site-footer .vani-panel-title {
+        @apply mb-4 text-xs font-medium leading-5
+               uppercase tracking-heading text-primary;
+    }
+
+    .vani-site-footer .vani-footer-column {
+        @apply min-w-0 text-sm leading-6;
+    }
+
+    .vani-site-footer nav ul {
+        @apply flex flex-col gap-2;
+    }
+
+    .vani-site-footer nav li {
+        @apply m-0 p-0;
+    }
+
+    .vani-site-footer address {
+        @apply m-0 gap-2 text-sm leading-6 not-italic;
+    }
+
+    .vani-site-footer address p {
+        @apply m-0;
+    }
+
+    .vani-site-footer address ul {
+        @apply m-0;
+    }
+
+    .vani-site-footer a {
+        @apply transition-colors duration-150 hover:text-primary;
+    }
+}

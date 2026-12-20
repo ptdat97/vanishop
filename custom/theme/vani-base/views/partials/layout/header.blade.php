@@ -1,5 +1,5 @@
 {{-- Đầu trang cửa hàng, kèm popup tìm kiếm và menu di động mà nút ở đầu trang mở. --}}
-<header class="vani-site-header sticky top-0 z-50 border-b border-border bg-background">
+<header class="vani-site-header sticky top-0 z-50 bg-background">
     {{-- Hai bản theo màn hình: desktop giữ bố cục đầy đủ, mobile gọn (menu · logo · giỏ). Slot header chỉ render ở bản desktop. --}}
     @include('theme::partials.header.desktop')
     @include('theme::partials.header.mobile')

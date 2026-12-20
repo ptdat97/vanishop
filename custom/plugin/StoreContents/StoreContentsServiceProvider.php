@@ -78,7 +78,7 @@ final class StoreContentsServiceProvider extends PluginServiceProvider
                 'product' => trim(($announcement['bg'] ? "background-color:{$announcement['bg']};" : '').($announcement['fg'] ? "color:{$announcement['fg']};" : '')),
                 'scriptSrc' => (count($announcement['lines']) > 1 || $announcement['until'] !== null) ? $this->asset('announcement.js') : '',
             ]));
-        $this->onSlot('vani.storefront.pdp.after_title', fn (array $product): ?SlotView => ($product['extensions'][self::ID]['highlights'] ?? []) === []
+        $this->onSlot('vani.storefront.pdp.after_price', fn (array $product): ?SlotView => ($product['extensions'][self::ID]['highlights'] ?? []) === []
             ? null
             : new SlotView('vani-store-contents::highlights', ['highlights' => $product['extensions'][self::ID]['highlights']]));
         foreach (array_keys(ExtraContent::POSITIONS) as $position) {
