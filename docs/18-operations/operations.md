@@ -116,9 +116,9 @@ Xem [observability](../16-observability/observability.md) (log, metric, tracing,
 
 1. PR → CI theo [testing §8](../17-testing/testing.md), build asset.
 2. Merge `main` → deploy staging tự động → smoke test.
-3. Release tag → deploy production **zero-downtime** — quy trình và lưu ý chi tiết: [production §5](production.md#5-quy-trình-mỗi-lần-deploy).
+3. Release tag → deploy production **zero-downtime** khi hai release tương thích cả schema và định dạng dữ liệu. Migration không tương thích cần [cửa sổ bảo trì và mốc rollback](production.md#nâng-qua-migration-đổi-định-dạng-bộ-sưu-tập).
 4. Feature flag (Laravel Pennant) cho tính năng lớn, bật theo nhóm khách/phần trăm lưu lượng.
-5. Rollback: giữ artifact 5 bản gần nhất; migration theo expand/contract để rollback code không cần rollback DB.
+5. Rollback: giữ artifact 5 bản gần nhất và đối chiếu dữ liệu với release đích trước khi chuyển lại. [Quy trình rollback](production.md#8-rollback)
 
 ## 8. Sao lưu & khôi phục
 
@@ -130,7 +130,7 @@ Xem [observability](../16-observability/observability.md) (log, metric, tracing,
 
 ## 9. Chuẩn bị mùa cao điểm (11.11, 12.12, Tết)
 
-- Load test (k6, `scripts/load/storefront.js`, overview §7) kịch bản flash sale trước 2 tuần: 3× tải dự kiến; nhớ xoá `VANI_LOAD_TEST_IPS` khỏi staging sau khi chạy. Kịch bản gồm: duyệt trang HTML + `/_vani/phien`; Storefront API (danh sách, chi tiết, gợi ý tìm kiếm, `/store`, beacon lượt xem cùng nguồn); đặt đơn COD (giỏ → thêm hàng → báo giá → đặt). Sau khi chạy: `vani:inventory:verify` (0 oversell, sổ tồn khớp).
+- Load test (k6, `scripts/load/storefront.js`, overview §7) kịch bản flash sale trước 2 tuần với 3× tải dự kiến. Xoá `VANI_LOAD_TEST_IPS` khỏi staging sau khi chạy. Kịch bản gồm trang HTML và `/_vani/phien`, Storefront API đọc danh sách, chi tiết, tìm kiếm, `/store` và checkout COD. Đối chiếu số đơn theo tiền tố email của lượt chạy và chạy `vani:inventory:verify` sau bài đo.
 - Số đo tham chiếu (2026-11-12, máy dev Herd, `APP_ENV=local`, dữ liệu demo, ApacheBench 5 kết nối song song, chỉ GET): `GET /products?per_page=24` p95 98 ms; `GET /products/{slug}` p95 70 ms; `GET /store` p95 30 ms; `GET /search/suggestions` p95 58 ms; trang chủ HTML p95 239 ms; trang sản phẩm HTML p95 44 ms; 0 lỗi. Trong NFR (API p95 < 200 ms, trang p95 < 300 ms) nhưng **chưa phải số liệu production**: một máy, không có tải ghi đồng thời, chưa đo luồng đặt đơn — đo lại bằng k6 trên staging cấu hình như production (Redis, opcache, `APP_DEBUG=false`).
 - Pre-warm cache, tăng worker, tạm dừng job `bulk`.
 - Flash sale: hàng đợi phòng chờ (waiting room) ở CDN nếu cần; counter tồn Redis.

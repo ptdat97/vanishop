@@ -22,8 +22,8 @@ final class InstallCommand extends Command
 
     public function handle(PluginManager $plugins, PluginDoctor $doctor, ManifestRepository $manifests): int
     {
-        if (! $this->option('no-migrate')) {
-            $this->call('migrate', ['--force' => true]);
+        if (! $this->option('no-migrate') && $this->call('migrate', ['--force' => true]) !== self::SUCCESS) {
+            return self::FAILURE;
         }
 
         try {

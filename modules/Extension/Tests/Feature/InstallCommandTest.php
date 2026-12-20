@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Console\Command;
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 use Modules\Extension\Application\Plugins\PluginActivation;
 use Modules\Extension\Application\Plugins\PluginDoctor;
@@ -25,6 +27,22 @@ it('doctor báo extension point bắt buộc thiếu implementation khi chưa c�
         ->and($missing->pluck('message')->implode(' '))->toContain('vani.payment.gateways')->toContain('vani.checkout.shipping_providers')
         // Hệ thống đang chạy được nâng Core có plugin hệ thống mới: doctor nhắc chạy vani:install.
         ->and(collect(app(PluginDoctor::class)->diagnose())->where('code', 'bundled_not_installed')->pluck('plugin')->sort()->values()->all())->toBe(BUNDLED);
+});
+
+it('vani:install dừng trước khi cài plugin nếu migrate trả lỗi', function () {
+    app(Kernel::class)->registerCommand(new class extends Command
+    {
+        protected $signature = 'migrate {--force}';
+
+        public function handle(): int
+        {
+            return self::FAILURE;
+        }
+    });
+
+    $this->artisan('vani:install')->assertFailed();
+
+    expect(PluginRecord::query()->count())->toBe(0);
 });
 
 it('vani:install cài + bật plugin hệ thống, chạy lại không đổi gì; plugin đã tắt có chủ đích giữ nguyên', function () {

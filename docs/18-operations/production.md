@@ -402,7 +402,7 @@ Các lần cập nhật sau dùng quy trình deploy §5.
 
 ## 5. Quy trình mỗi lần deploy
 
-Thứ tự quan trọng. CI đã chạy test, pint, phpstan và build asset ([testing §8](../17-testing/testing.md)).
+Thứ tự quan trọng. CI chạy test, pint, phpstan và build asset ([testing §8](../17-testing/testing.md)). Trên candidate, xem `php artisan migrate:status` trước khi chạy `vani:install`. Chỉ dùng trình tự dưới đây nếu release đang phục vụ và worker cũ đọc được dữ liệu sau tất cả migration Core và plugin. Khi nâng qua bước đổi định dạng collection, thực hiện [deploy bảo trì](#nâng-qua-migration-đổi-định-dạng-bộ-sưu-tập).
 
 ```bash
 # Trong thư mục release mới (chưa trỏ current vào)
@@ -412,7 +412,7 @@ ln -sfn ../../shared/.env .env
 rm -rf storage && ln -s ../../shared/storage storage
 rm -rf public/cache && ln -s ../../../shared/public-cache public/cache
 
-php artisan vani:install                # migrate (Core: chỉ expand/contract, §8) + cài plugin hệ thống mới ra ở bản này; plugin đã tắt có chủ đích giữ nguyên
+php artisan vani:install                # dừng nếu migrate trả lỗi, sau đó mới cài plugin hệ thống còn thiếu
 php artisan vani:plugin:doctor          # báo plugin cần nâng version / lỗi tương thích
 php artisan vani:plugin:upgrade <id>    # cho từng plugin doctor báo cần nâng (chạy migration của plugin)
 php artisan optimize                    # BẮT BUỘC — gồm vani:plugin:cache (xem lưu ý 1)
@@ -433,7 +433,7 @@ curl -fsS -H "X-Health-Token: $TOKEN" https://ten-mien/health
 1. **Plugin chỉ được nạp từ `bootstrap/cache/vanishop-plugins.php`.** File này ghi khi install/enable/disable, nên một release mới (thư mục release mới) chưa có nó → **không plugin nào được nạp**: mất COD, cổng thanh toán, phí giao, thuế… mà không báo lỗi lúc boot. `php artisan optimize` đã gồm `vani:plugin:cache` (dựng lại từ DB, và publish tài nguyên tĩnh của plugin sang `public/plugins/` — thư mục này không nằm trong git, mỗi release tự sinh); có thể chạy riêng `php artisan vani:plugin:cache`. `optimize:clear` **không** xoá file này. Không xoá thủ công `bootstrap/cache/vanishop-plugins.php` trên server đang chạy. Từ 0.5.137 `optimize` dựng file này **trước** khi cache config/route: bản cũ hơn dựng route cache thiếu route plugin ở release mới (trang chủ lỗi 500 vì thiếu route `vani.cms`, config plugin không gộp) cho tới lần `optimize` thứ hai.
 2. **Đổi `.env` phải chạy lại `php artisan optimize`** (config đã cache); sau đó reload PHP-FPM và `horizon:terminate` (một node: `queue:restart`).
 3. **Queue worker giữ mã cũ trong bộ nhớ**: luôn `php artisan horizon:terminate` (một node: `php artisan queue:restart`) sau khi chuyển `current`, nếu không job sẽ chạy code cũ với schema mới.
-4. **Migration chạy TRƯỚC khi chuyển traffic** nên bản cũ phải chạy được với schema mới: thêm cột nullable/bảng mới trước, xoá cột ở release sau (expand/contract). Không đổi tên cột trong một bước.
+4. **Migration chạy trước khi chuyển traffic** trên luồng deploy tương thích. Cả schema lẫn định dạng dữ liệu phải đọc/ghi được ở hai release. Thêm cột nullable/bảng mới trước, chuyển code, rồi xoá cột cũ ở release sau.
 5. **Plugin có migration riêng**: `migrate` không chạy migration plugin. Nâng code plugin xong phải `vani:plugin:upgrade <id>`; `vani:plugin:doctor` liệt kê plugin cần nâng và trả mã thoát 1 khi có lỗi — dùng làm cổng chặn deploy.
 6. **Scheduler chỉ chạy trên một server** (`onOneServer`, cần cache dùng chung `CACHE_STORE=redis` hoặc `database`). Cron có thể đặt trên mọi node nhưng cache phải chung, không thì lệnh chạy trùng. Deploy không cần khởi động lại cron (§6).
 7. **Nginx phải chuyển request `/cache/` chưa có file về Laravel** (§7). Cấu hình kiểu `location ~* \.(jpg|png|webp)$ { try_files $uri =404; }` áp lên `/cache/` làm ảnh thu nhỏ không bao giờ được tạo (storefront mất ảnh). Sau khi bật/tắt `vani.media-webp` hoặc đổi chất lượng: `php artisan vani:media:cache --clear`.
@@ -443,6 +443,15 @@ curl -fsS -H "X-Health-Token: $TOKEN" https://ten-mien/health
 11. **Không đổi `APP_KEY`** trên hệ thống đang chạy: secret plugin lưu mã hoá trong Cấu hình sẽ không đọc được.
 11. **Upload ảnh tối đa 10 MB/ảnh**: đặt `client_max_body_size` (Nginx) và `upload_max_filesize`/`post_max_size` (PHP) ≥ 12M nếu upload nhiều ảnh một lần thì lớn hơn. **Video** (Thư viện ảnh, 0.3.91) giới hạn riêng `VANI_MEDIA_MAX_VIDEO_KB` (mặc định 100 MB): Nginx/PHP phải ≥ giới hạn này, nếu không request bị chặn trước khi tới ứng dụng.
 12. **Đóng băng deploy** 48 giờ trước và trong các đợt sale lớn ([operations §9](operations.md)).
+
+### Nâng qua migration đổi định dạng bộ sưu tập
+
+Migration `2026_12_16_180000_convert_collection_rules_to_conditions` thay nội dung cột `collections.rules` từ `category_ids` và `brand_ids` sang `conditions`. Release trước migration có thể dựng bộ sưu tập thành rỗng nếu đọc cấu trúc mới. Phương thức `down()` không đảo chuyển đổi dữ liệu. Cài mới hoặc nâng từ release đã đọc `conditions` có thể đi theo luồng tương thích nếu các migration còn lại đạt điều kiện. [Migration collection](../../modules/Catalog/Persistence/Database/migrations/2026_12_16_180000_convert_collection_rules_to_conditions.php)
+
+1. Diễn tập trên clone từ SHA đang phục vụ. Chọn bộ sưu tập tự động theo danh mục, theo thương hiệu và theo cả hai, ghi lại ID sản phẩm thành viên. Ghi mã một đơn thử và số dư tiền/tồn của đơn trước nâng cấp.
+2. Trước cutover production, thông báo cửa sổ bảo trì, bật bảo trì trên tất cả node, chờ request dở kết thúc rồi dừng scheduler, worker và các nguồn ghi khác. Ghi SHA cũ, bản backup đã kiểm tra có thể đọc và mốc PITR **sau khi ngừng ghi**. Lưu số đơn cuối cùng và đối chiếu các tiền/giao vận đang chờ trước khi chạy migration.
+3. Giữ bảo trì khi chạy `vani:install`, upgrade plugin, `optimize` và preflight. Đổi `current`, reload PHP-FPM và smoke release mới với quyền truy cập bảo trì. Kiểm bộ sưu tập sau khi dựng lại và đọc các đơn đã có trước cutover. Dùng clone staging để thử checkout ghi dữ liệu trong diễn tập. Trên production, giữ đích rollback trước khi bắt đầu nhận ghi nghiệp vụ trở lại.
+4. Nếu thất bại trước khi nhận ghi trở lại, phục hồi bản sao tại mốc đã ghi vào DB riêng, đối chiếu đơn và tồn, rồi khởi động SHA cũ trên DB đã phục hồi. Sau khi đã nhận giao dịch trên release mới, xử lý bằng bản vá tiến tới. Nếu buộc phải phục hồi, bảo toàn DB hiện tại và đối chiếu các đơn, tiền, tồn phát sinh sau mốc trước khi mở lại. Khởi động worker và scheduler với release đã chọn.
 
 ## 6. Tiến trình nền
 
@@ -573,7 +582,7 @@ Mặc định `VANI_PAGE_CACHE=app`: trang công khai chạy không phiên, HTML
 ## 8. Rollback
 
 - Giữ 5 release gần nhất. Rollback = trỏ `current` về release trước, `php artisan optimize` trong release đó, reload PHP-FPM, `horizon:terminate`.
-- Không rollback DB: migration theo expand/contract nên mã cũ chạy được với schema mới. Chỉ khôi phục DB (§9) khi dữ liệu hỏng.
+- Chỉ rollback binary khi release đích đã được kiểm với schema và dữ liệu đang có. Release đi qua chuyển đổi dữ liệu không tương thích dùng mốc cutover và phương án phục hồi ở [quy trình bảo trì](#nâng-qua-migration-đổi-định-dạng-bộ-sưu-tập).
 - Plugin vừa bật gây lỗi: `vani:plugin:disable <id>`. Còn giao dịch dở (thanh toán chờ, vận đơn đang giao) thì lệnh từ chối: dùng `--drain` (ngừng nhận giao dịch mới, tự tắt khi xong) hoặc `--force --yes` (tắt ngay, có audit).
 
 ## 9. Sao lưu & khôi phục
@@ -588,9 +597,10 @@ Mặc định `VANI_PAGE_CACHE=app`: trang công khai chạy không phiên, HTML
 ### Diễn tập mất VPS trước khi mở bán
 
 1. Chọn backup đã tải được từ nơi lưu ngoài VPS. Ghi SHA release và mốc bắt đầu của chuỗi binlog hoặc mốc PITR do dịch vụ MySQL quản lý cấp. Đo độ trễ bản sao binlog ngoài máy bằng giao dịch đánh dấu có thời gian commit.
-2. Trên VPS và MySQL độc lập, dựng cùng release từ artifact, phục hồi secret từ nơi lưu riêng, import bản gốc và replay đến điểm cắt đã chọn. Giữ mail và các tích hợp ở chế độ thử trong toàn bộ diễn tập. Khôi phục `storage/app` và kiểm các phiên bản object của media nếu dùng S3. [MySQL 8.4 PITR](https://dev.mysql.com/doc/refman/8.4/en/point-in-time-recovery.html)
-3. Chạy `optimize`, `vani:plugin:doctor`, health và kiểm tra checkout. Đối chiếu đơn, tiền, voucher, tồn giữ, ledger và các job đang chờ với mốc cắt. Kiểm tra giao dịch chỉ có ở hãng/ngân hàng nếu xảy ra trong khoảng mất dữ liệu. Nghiệm thu queue và scheduler trước khi mở lại cửa hàng.
-4. Lưu giờ mất hệ thống, giờ commit mới nhất đã khôi phục và giờ hoàn tất đơn thử trên hệ thay thế. Từ đó tính RPO và RTO toàn cửa hàng theo [operations §8](operations.md#8-sao-lưu--khôi-phục). Lưu cùng manifest backup, điểm cắt binlog và kết quả đối soát.
+2. Trên VPS và MySQL độc lập, dựng cùng release từ artifact, phục hồi secret từ nơi lưu riêng, import bản gốc và replay đến điểm cắt đã chọn. Với MySQL tự quản, chuẩn bị sẵn `mysqlbinlog` tương thích trên máy dùng để khôi phục. Giữ mail và các tích hợp ở chế độ thử trong toàn bộ diễn tập. Khôi phục `storage/app` và kiểm các phiên bản object của media nếu dùng S3. [MySQL 8.4 PITR](https://dev.mysql.com/doc/refman/8.4/en/point-in-time-recovery.html)
+3. Trong cửa sổ chưa mở ghi, đối chiếu đơn, tiền, voucher, tồn giữ, ledger và các job đang chờ với mốc cắt. Đối chiếu số đơn đã xuất hiện trong email, chứng từ và dữ liệu của hãng/ngân hàng, kể cả đơn phát sinh sau điểm cắt. Nếu số đơn đã phát hành cao hơn `number_sequences.last_value` đã khôi phục, quản trị DB nâng bộ đếm phạm vi `order`, đúng kỳ `YYMM`, lên ít nhất hậu tố cao nhất đã xác minh. Lưu nguồn đối chiếu và giá trị trước/sau. Giữ cửa hàng ở chế độ bảo trì nếu chưa xác định được số đã cấp. Kiểm đơn thử mới có số lớn hơn mốc này.
+4. Chạy `optimize`, `vani:plugin:doctor`, health và kiểm tra checkout. Nghiệm thu queue và scheduler trước khi mở lại cửa hàng.
+5. Lưu giờ mất hệ thống, giờ commit mới nhất đã khôi phục và giờ hoàn tất đơn thử trên hệ thay thế. Từ đó tính RPO và RTO toàn cửa hàng theo [operations §8](operations.md#8-sao-lưu--khôi-phục). Lưu cùng manifest backup, điểm cắt binlog và kết quả đối soát.
 
 ## 10. Kiểm tra sau deploy & khi có sự cố
 
