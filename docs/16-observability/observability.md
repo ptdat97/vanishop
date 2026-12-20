@@ -63,6 +63,8 @@ Production đặt `PULSE_INGEST_DRIVER=redis`: request chỉ ghi vào Redis, sch
 
 ### 4.2 Health check
 
+`GET /health` chạy ngoài middleware phiên và giới hạn theo IP bằng cache file trên từng node. Khi MySQL hoặc Redis mất kết nối, request vẫn đến được bộ kiểm tra để trả JSON 503.
+
 `GET /health` (throttle 60/phút) gồm các kiểm tra: `database`, `cache`, `required_extensions`, `integration_outbox` (tồn > 1.000 hoặc có lỗi/dead thì `degraded`), `scheduler` (nhịp do `vani:metrics:snapshot` ghi, quá 5 phút thì `degraded`). Kết quả tổng hợp: `ok` / `degraded` → HTTP 200, `fail` → 503 để LB rút node. Chi tiết từng kiểm tra chỉ trả khi header `X-Health-Token` khớp `VANI_HEALTH_TOKEN`. `/up` của Laravel vẫn giữ, chỉ kiểm tra ứng dụng boot được.
 
 ### 4.3 Metric mục tiêu (chưa có)

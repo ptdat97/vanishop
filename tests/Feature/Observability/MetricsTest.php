@@ -115,6 +115,34 @@ it('GET /health: status tổng hợp; chi tiết chỉ khi đúng token; thiếu
         ->assertJsonPath('status', 'fail')->assertJsonPath('checks.required_extensions.status', 'fail');
 });
 
+it('GET /health vẫn trả JSON 503 có giới hạn tần suất khi DB của phiên và cache không khả dụng', function () {
+    $connection = DB::getDefaultConnection();
+    config([
+        'database.connections.health-offline' => [
+            'driver' => 'sqlite',
+            'database' => sys_get_temp_dir().'/health-offline-'.uniqid().'.sqlite',
+        ],
+        'session.driver' => 'database',
+        'session.connection' => 'health-offline',
+        'cache.default' => 'database',
+        'cache.stores.database.connection' => 'health-offline',
+        'cache.stores.file' => ['driver' => 'array'],
+        'vanishop.health.token' => 'health-probe-test-token',
+    ]);
+
+    DB::setDefaultConnection('health-offline');
+    try {
+        $this->getJson('/health', ['X-Health-Token' => 'health-probe-test-token'])
+            ->assertServiceUnavailable()
+            ->assertHeader('X-RateLimit-Limit', '60')
+            ->assertJsonPath('status', 'fail')
+            ->assertJsonPath('checks.database.status', 'fail')
+            ->assertJsonPath('checks.cache.status', 'fail');
+    } finally {
+        DB::setDefaultConnection($connection);
+    }
+});
+
 it('hai lần kiểm tra cache đồng thời không ghi đè kết quả của nhau', function () {
     $cache = Cache::store('array');
     $health = app(HealthCheck::class);
