@@ -2,6 +2,12 @@
 
 Combo sản phẩm: bán theo bộ (vd. áo + chân váy + túi) và giảm theo % khi khách mua đủ bộ. Plugin tham chiếu cho `ContextualPromotionAction`, `ManagedPromotions` và `Carts::addLines` ([promotion §5.0](../../../docs/03-domains/promotion.md), [extension-point-catalog](../../../docs/04-extension/extension-point-catalog.md)).
 
+## Khi nào dùng Combo, khi nào dùng Set
+
+- **Combo (plugin này)**: khuyến mãi cộng dồn trên nhiều SKU đã bán riêng lẻ — giỏ và đơn vẫn có từng món, từng giá; khách bớt món nào thì giảm tính lại theo món còn lại. Chọn Combo khi muốn khuyến khích mua kèm nhưng vẫn để khách tách lẻ.
+- **Set** (Catalog Core, tab "Set gồm các món" trong form sản phẩm): một SKU bán với một giá cố định, có trang sản phẩm riêng, không cho khách tách món; tồn kho tính theo tồn của từng món thành phần. Chọn Set khi muốn bán nguyên bộ như một sản phẩm độc lập, không tách lẻ được.
+- Hai tính năng không thay thế nhau ([ADR-059](../../../docs/19-adr/ADR-059-set-sku-components.md)): Set giải quyết bài toán "một SKU một giá" mà khuyến mãi không làm được, nên nằm trong Core chứ không gộp vào plugin này.
+
 ## Quản trị
 
 - Admin → Catalog → **Combo**: tên, đường dẫn, mô tả, ảnh, 2–6 sản phẩm kèm số lượng mỗi món (1–10), mức giảm 1–90%, thứ tự, lịch chạy, bật/tắt. Quyền `bundles.view`, `bundles.manage` (nhóm Marketing).
