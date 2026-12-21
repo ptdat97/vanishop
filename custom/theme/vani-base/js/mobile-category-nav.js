@@ -236,6 +236,7 @@ export function mountMobileCategoryNav(root) {
         // Chỉ có mục không con → bỏ vùng chia đôi, danh sách chiếm cả drawer.
         const listOnly = tabs.length === 0 && leaves.length > 0;
         if (split) split.hidden = listOnly;
+        if (sidebar) sidebar.hidden = tabs.length === 0;
         rowsBox?.toggleAttribute('data-full', listOnly);
         if (emptyStore) emptyStore.hidden = nodes.length > 0;
         if (tabs[0]) select(tabs[0], { behavior: 'instant' });
