@@ -106,6 +106,8 @@ k6 run -e BASE="$STAGING_BASE_URL" -e ORDERS_PER_MIN=500 -e PAGE_RPS=200 -e API_
 
 Kịch bản lấy mẫu tối đa năm trang trải dọc catalog và kiểm thử đọc listing theo danh mục, sắp xếp giá, tìm kiếm và PDP. `API_RPS` tính lượt đọc Storefront API, ngoài lượt tải phiên từ mỗi trang HTML. Beacon lượt xem có giới hạn riêng và được kiểm riêng.
 
+k6 cấp sẵn VU theo tốc độ đặt vào. Ở 500 checkout/phút, 200 SSR/s và 50 API/s, bộ phát tải chuẩn bị 34 VU checkout, 200 VU duyệt trang và 50 VU đọc API. Lưu cả số VU và số lượt bị bỏ trong hồ sơ chạy.
+
 Lưu `orders_created`, `checkout_duration` tính từ tạo giỏ đến phản hồi đặt đơn, tỷ lệ thành công, lượt bị bỏ ở mọi kịch bản và p95 của HTML/API. Với 500 lượt/phút trong 10 phút, ngưỡng trên bộ phát tải là ít nhất 4.951 đơn thành công. Dùng tiền tố email mà k6 in ở đầu lượt chạy để đối chiếu số đơn trong DB với `orders_created`. Đối chiếu tồn, tiền và hàng đợi sau mỗi lượt. Lặp trên catalog 3.000, 10.000 và 30.000 SKU, giữ bản kết quả từng cỡ. [NFR](../02-architecture/overview.md#7-thuộc-tính-chất-lượng-nfr) · [Kịch bản k6](../../scripts/load/storefront.js)
 
 Phiếu phát hành cần có commit, phiên bản plugin, chế độ cache, kết quả từng gate, người xác nhận và thời điểm thử. Kiểm `vani:plugin:doctor` sau khi nâng các plugin có migration riêng. Với Wishlist 1.4.0, plugin upgrade thêm nhóm giá vào mốc so sánh. Lưu health, hàng đợi, scheduler và bằng chứng khôi phục cùng phiếu phát hành. [Runbook production](../18-operations/production.md)

@@ -40,12 +40,12 @@ const searchTerms = ['đầm', 'áo', 'quần', 'váy'];
 export const options = {
     scenarios: {
         // Khách xem trang (HTML có page cache + gọi /_vani/phien như trình duyệt).
-        browse: { executor: 'constant-arrival-rate', exec: 'browse', rate: PAGE_RPS, timeUnit: '1s', duration: DURATION, preAllocatedVUs: 50, maxVUs: 500 },
+        browse: { executor: 'constant-arrival-rate', exec: 'browse', rate: PAGE_RPS, timeUnit: '1s', duration: DURATION, preAllocatedVUs: Math.min(500, Math.max(50, PAGE_RPS)), maxVUs: 500 },
         // Ứng dụng/headless gọi Storefront API.
-        api: { executor: 'constant-arrival-rate', exec: 'api', rate: API_RPS, timeUnit: '1s', duration: DURATION, preAllocatedVUs: 30, maxVUs: 300 },
-        // Đặt đơn COD: tạo giỏ → thêm hàng → báo giá → đặt đơn. NFR: 500 đơn/phút giờ cao điểm.
+        api: { executor: 'constant-arrival-rate', exec: 'api', rate: API_RPS, timeUnit: '1s', duration: DURATION, preAllocatedVUs: Math.min(300, Math.max(30, API_RPS)), maxVUs: 300 },
+        // Đặt đơn COD: tạo giỏ → thêm hàng → báo giá → đặt đơn. Cấp sẵn VU cho bốn giây lượt đến để hấp thụ đợt chậm ngắn.
         ...(ORDERS_PER_MIN > 0 ? {
-            checkout: { executor: 'constant-arrival-rate', exec: 'checkout', rate: ORDERS_PER_MIN, timeUnit: '1m', duration: DURATION, preAllocatedVUs: 20, maxVUs: 400 },
+            checkout: { executor: 'constant-arrival-rate', exec: 'checkout', rate: ORDERS_PER_MIN, timeUnit: '1m', duration: DURATION, preAllocatedVUs: Math.min(400, Math.max(20, Math.ceil(ORDERS_PER_MIN * 4 / 60))), maxVUs: 400 },
         } : {}),
     },
     thresholds: {
