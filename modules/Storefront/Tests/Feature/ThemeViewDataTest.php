@@ -97,7 +97,7 @@ it('layout: chân trang (liên hệ, mạng xã hội, phương thức thanh to�
     $html = $this->get('/')->assertOk()->getContent();
     expect($html)->toContain('href="tel:0901234567"')
         ->toContain('https://facebook.com/vani')
-        ->toContain('>Chuyển khoản</li>')
+        ->toContain('<li>Chuyển khoản</li>')
         ->toContain('© '.date('Y').' Vani')
         ->toContain('href="'.url('/tai-khoan/dang-nhap').'"');
 });
