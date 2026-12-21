@@ -44,7 +44,8 @@ foreach (StoreLocale::supported() as $locale) {
                 Route::get($p('product'), [ProductController::class, 'show'])->name('product');
             });
             if ($locale === StoreLocale::default()) {
-                Route::get('/_vani/phien', SessionController::class)->middleware('vani.read-only')->name('session');
+                Route::get('/_vani/phien', SessionController::class)->withoutMiddleware('vani.theme')
+                    ->middleware('vani.read-only')->name('session');
                 // Return URL chung của cổng thanh toán (`HandlesReturn`): chỉ đưa khách về trang đơn, không ghi nhận thanh toán.
                 Route::get('/_vani/payments/{gateway}/return', PaymentReturnController::class)->where('gateway', '[a-z0-9_.-]+')->name('payment.return');
             }

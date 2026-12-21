@@ -46,6 +46,8 @@ final class StorefrontMaintenance
             ])], 503, $headers);
         }
 
-        return response()->view('theme::pages.maintenance', ['message' => $message], 503, $headers);
+        return app(UseActiveTheme::class)->handle($request, fn (): Response => response()->view(
+            'theme::pages.maintenance', ['message' => $message], 503, $headers,
+        ));
     }
 }

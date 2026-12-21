@@ -5,8 +5,10 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\View;
+use Mockery\MockInterface;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
+use Modules\Extension\Contracts\PluginViews;
 use Modules\Identity\Persistence\Models\AuditLog;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Pricing\Contracts\PriceListSchedule;
@@ -48,6 +50,15 @@ it('lượt đầu MISS, lượt sau HIT cùng HTML, không truy vấn DB; khôn
         ->and($second->getContent())->toBe($first->getContent())
         ->and($second->headers->getCookies())->toBe([])
         ->and($first->getContent())->not->toContain('name="_token"');
+});
+
+it('cache HIT và JSON phiên bỏ qua khởi tạo view của theme và plugin', function () {
+    $html = $this->get($this->product)->assertHeader('X-Vani-Cache', 'MISS')->getContent();
+    $this->mock(PluginViews::class, fn (MockInterface $views) => $views->shouldNotReceive('all'));
+
+    $this->get($this->product)->assertOk()->assertHeader('X-Vani-Cache', 'HIT')->assertContent($html);
+    $session = $this->getJson('/_vani/phien')->assertOk()->assertHeader('Cache-Control', 'no-store, private');
+    expect($session->json('csrf_token'))->toBeString()->not->toBeEmpty();
 });
 
 it('bản lưu nén (store nhỏ chứa được nhiều trang); bản hỏng = render lại, không lỗi', function () {

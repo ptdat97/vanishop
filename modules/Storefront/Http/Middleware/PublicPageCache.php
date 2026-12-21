@@ -39,8 +39,8 @@ final class PublicPageCache
     /** Có mặt trên mọi trang công khai, ở mọi chế độ (SEO: canonical, hreflang). */
     public const string PUBLIC_PAGE = 'vani.public_page';
 
-    /** Middleware bỏ khỏi route trang công khai. */
-    public const array SESSIONLESS = [...SessionlessRoutes::MIDDLEWARE, 'vani.customer-session'];
+    /** Middleware do cache trang điều phối thay cho nhóm route công khai. */
+    public const array SESSIONLESS = [...SessionlessRoutes::MIDDLEWARE, 'vani.customer-session', 'vani.theme'];
 
     public const string MODE_APP = 'app';
 
@@ -58,6 +58,7 @@ final class PublicPageCache
         private readonly CachedResponses $responses,
         private readonly AvailabilityReader $availability,
         private readonly ReadOnlyRequest $readOnly,
+        private readonly UseActiveTheme $theme,
     ) {}
 
     public static function mode(): string
@@ -77,13 +78,16 @@ final class PublicPageCache
     {
         $request->attributes->set(self::PUBLIC_PAGE, true);
         if (! self::sessionless()) {
-            return $this->withSession($request, $next);
+            return $this->theme->handle($request, fn (Request $request): Response => $this->withSession($request, $next));
         }
 
         $request->attributes->set(self::ATTRIBUTE, true);
-        View::share('errors', new ViewErrorBag);
 
-        return $this->responses->respond($request, $next);
+        return $this->responses->respond($request, function (Request $request) use ($next): Response {
+            View::share('errors', new ViewErrorBag);
+
+            return $this->theme->handle($request, $next);
+        });
     }
 
     /**
