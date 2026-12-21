@@ -1,5 +1,5 @@
 {{-- CategorySidebar — danh mục cấp 1 (tablist dọc), cuộn độc lập. Skeleton hiện tới khi dữ liệu về. --}}
-<div class="relative w-[72px] shrink-0 overflow-y-auto overscroll-contain border-r border-border bg-surface [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-cnav-sidebar>
+<div class="relative w-[72px] shrink-0 overflow-y-auto overscroll-contain bg-surface [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-cnav-sidebar>
     <div role="tablist" aria-orientation="vertical" aria-label="{{ __('theme::common.categories') }}" data-cnav-tabs>
         <div data-cnav-skeleton aria-hidden="true">
             @foreach (range(1, 9) as $index)

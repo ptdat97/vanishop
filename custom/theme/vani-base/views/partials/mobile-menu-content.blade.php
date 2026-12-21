@@ -17,10 +17,10 @@
         <script type="application/json" data-cnav-items>@json($items)</script>
     @endif
     @include('theme::partials.mobile-category-nav.header')
-
+    @include('theme::partials.mobile-category-nav.rows')
     <div class="flex min-h-0 flex-1 border-t border-border" data-cnav-split>
         @include('theme::partials.mobile-category-nav.sidebar')
         @include('theme::partials.mobile-category-nav.content')
     </div>
-    @include('theme::partials.mobile-category-nav.rows')
+
 </div>

@@ -1,5 +1,5 @@
 {{-- Storefront footer --}}
-<footer class="vani-site-footer mt-16 border-t border-border bg-background md:mt-24">
+<footer class="vani-site-footer mt-16 border-t border-border bg-background md:mt-12">
 
     {{-- Main footer --}}
     <div class="container py-10 md:py-12 lg:py-16">
