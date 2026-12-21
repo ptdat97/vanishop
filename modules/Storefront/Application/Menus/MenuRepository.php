@@ -10,6 +10,7 @@ use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\StoreClock;
+use Modules\Shared\Support\StoreLocale;
 use Modules\Storefront\Application\Theme\Themes;
 use Modules\Storefront\Contracts\Data\LinkTarget;
 use Modules\Storefront\Contracts\LinkResolver;
@@ -51,7 +52,7 @@ final class MenuRepository
     }
 
     /**
-     * @return array{draft: list<array<string, mixed>>, published: list<array<string, mixed>>|null, published_at: ?string, versions: list<array{items: list<array<string, mixed>>, published_at: ?string}>, updated_at: ?string}
+     * @return array{draft: list<array<string, mixed>>, published: list<array<string, mixed>>|null, draft_title: array<string, string>, published_title: array<string, string>, published_at: ?string, versions: list<array{items: list<array<string, mixed>>, title?: array<string, string>, published_at: ?string}>, updated_at: ?string}
      */
     public function state(string $location): array
     {
@@ -62,10 +63,17 @@ final class MenuRepository
         return [
             'draft' => array_values((array) ($stored['draft'] ?? ($stored['published'] ?? []))),
             'published' => isset($stored['published']) && is_array($stored['published']) ? array_values($stored['published']) : null,
+            'draft_title' => $stored['draft_title'] ?? $stored['published_title'] ?? [],
+            'published_title' => $stored['published_title'] ?? [],
             'published_at' => $stored['published_at'] ?? null,
             'versions' => array_values(array_filter((array) ($stored['versions'] ?? []), 'is_array')),
             'updated_at' => $stored['updated_at'] ?? null,
         ];
+    }
+
+    public static function supportsTitle(string $location): bool
+    {
+        return preg_match('/^footer_[1-4]$/D', $location) === 1;
     }
 
     /**
@@ -82,14 +90,20 @@ final class MenuRepository
      * Kiểm tra + chuẩn hoá rồi lưu nháp.
      *
      * @param  list<mixed>  $items
+     * @param  array<string, string|null>|null  $title
      */
-    public function saveDraft(string $location, array $items): void
+    public function saveDraft(string $location, array $items, ?array $title = null): void
     {
         ['depth' => $depth, 'image_depth' => $imageDepth] = $this->location($location);
         $count = 0;
         $clean = $this->normalize($items, 1, $depth, $imageDepth, 'items', $count);
 
-        $this->write($location, ['draft' => $clean, 'updated_at' => now()->toIso8601String()]);
+        $changes = ['draft' => $clean, 'updated_at' => now()->toIso8601String()];
+        if ($title !== null && self::supportsTitle($location)) {
+            $title = array_intersect_key($title, array_flip(StoreLocale::supported()));
+            $changes['draft_title'] = array_filter(array_map(fn (?string $text): string => trim($text ?? ''), $title), fn (string $text): bool => $text !== '');
+        }
+        $this->write($location, $changes);
     }
 
     /** Xuất bản bản nháp; bản đang xuất bản vào lịch sử (giữ 10 bản gần nhất). */
@@ -98,11 +112,12 @@ final class MenuRepository
         $state = $this->state($location);
         $versions = $state['versions'];
         if ($state['published'] !== null) {
-            array_unshift($versions, ['items' => $state['published'], 'published_at' => $state['published_at']]);
+            array_unshift($versions, ['items' => $state['published'], 'title' => $state['published_title'], 'published_at' => $state['published_at']]);
         }
 
         $this->write($location, [
             'published' => $state['draft'],
+            'published_title' => $state['draft_title'],
             'published_at' => now()->toIso8601String(),
             'versions' => array_slice($versions, 0, self::MAX_VERSIONS),
         ]);
@@ -111,7 +126,8 @@ final class MenuRepository
     /** Bỏ thay đổi chưa xuất bản. */
     public function discardDraft(string $location): void
     {
-        $this->write($location, ['draft' => $this->state($location)['published'] ?? [], 'updated_at' => now()->toIso8601String()]);
+        $state = $this->state($location);
+        $this->write($location, ['draft' => $state['published'] ?? [], 'draft_title' => $state['published_title'], 'updated_at' => now()->toIso8601String()]);
     }
 
     /** Đưa một bản xuất bản trước vào nháp (xuất bản lại để áp dụng). */
@@ -120,7 +136,7 @@ final class MenuRepository
         $versions = $this->state($location)['versions'];
         $items = $versions[$version]['items'] ?? throw ValidationException::withMessages(['business' => __('storefront::texts.menu_repository.version_does_not_exist')]);
 
-        $this->write($location, ['draft' => $items, 'updated_at' => now()->toIso8601String()]);
+        $this->write($location, ['draft' => $items, 'draft_title' => $versions[$version]['title'] ?? [], 'updated_at' => now()->toIso8601String()]);
     }
 
     /**

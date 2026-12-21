@@ -10,6 +10,8 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Storefront API** thêm `meta.title` tùy chọn cho menu chân trang đã xuất bản tại `GET /menus/{location}`.
+
 - **Mới — event Core `Ordering\Events\OrderCancellationRecorded`** bọc `OrderCancelled|OrderLinesCancelled` và chạy trong transaction. Hủy đơn hoặc hủy dòng ghi tồn, lượt ưu đãi, tất toán cục bộ và vận đơn thủ công cùng commit. Plugin tiếp tục dùng `OrderCancelled` và `OrderLinesCancelled` sau commit với payload hiện tại.
 
 - **Mới — trạng thái sản phẩm trong `VariantData`:** `Catalog\Contracts\Data\VariantData::$productStatus` (`draft`, `active`, `archived`; `$status` vẫn là của riêng SKU). Ô "Hết hàng" / "Sắp hết" ở Tổng quan và bộ lọc cùng tên của trang Tồn kho chỉ tính SKU đang bán của sản phẩm đang bán. Không phá vỡ. Nâng cấp: chạy `php artisan vani:catalog:rebuild-listing` sau `migrate` để điền `stock_grid_index.product_status`.

@@ -86,6 +86,37 @@ it('Admin: vị trí theo theme; lưu nháp không đổi cửa hàng; xuất b�
         ->and(AuditLog::query()->where('action', 'storefront.menu_published')->exists())->toBeTrue();
 });
 
+it('tiêu đề mỗi cột footer được dịch, xuất bản và khôi phục cùng cây menu', function () {
+    $footer = "{$this->url}/footer_1";
+    $title = ['vi' => 'Chăm sóc khách hàng', 'en' => 'Customer care'];
+    $items = [($this->item)(['label' => ['vi' => 'Tra cứu'], 'link' => ['type' => 'route', 'value' => 'storefront.track']])];
+    $api = '/api/storefront/v1/menus/footer_1';
+
+    $this->get("{$this->url}?location=footer")->assertInertia(fn (Assert $page) => $page->where('location', 'footer_1')->has('menu.title', 0));
+    $this->put($footer, ['items' => $items, 'title' => ['vi' => str_repeat('a', 121)]])->assertSessionHasErrors('title.vi');
+    $this->put($footer, ['items' => $items, 'title' => $title])->assertSessionHasNoErrors();
+    $this->put($footer, ['items' => $items])->assertSessionHasNoErrors();
+    $this->getJson($api)->assertJsonMissingPath('meta.title');
+    $this->get('/')->assertDontSeeText($title['vi']);
+
+    $this->post("{$footer}/publish")->assertSessionHasNoErrors();
+    $this->get('/')->assertSeeTextInOrder([$title['vi'], 'Tra cứu']);
+    $this->get('/en')->assertSeeText($title['en']);
+    $this->getJson($api)->assertJsonPath('meta.title', $title['vi']);
+    $this->getJson('/api/storefront/v1/menus/footer_2')->assertJsonMissingPath('meta.title');
+
+    $this->put($footer, ['items' => $items, 'title' => ['vi' => 'Nháp mới']])->assertSessionHasNoErrors();
+    $this->get("{$this->url}?location=footer_1")->assertInertia(fn (Assert $page) => $page->where('menu.has_changes', true));
+    $this->post("{$footer}/discard")->assertSessionHasNoErrors();
+    $this->get("{$this->url}?location=footer_1")->assertInertia(fn (Assert $page) => $page->where('menu.title.vi', $title['vi']));
+
+    $this->put($footer, ['items' => $items, 'title' => ['vi' => '']])->assertSessionHasNoErrors();
+    $this->post("{$footer}/publish")->assertSessionHasNoErrors();
+    $this->getJson($api)->assertJsonMissingPath('meta.title');
+    $this->post("{$footer}/restore/0")->assertSessionHasNoErrors();
+    $this->get("{$this->url}?location=footer_1")->assertInertia(fn (Assert $page) => $page->where('menu.title.en', $title['en']));
+});
+
 it('menu mobile toàn màn hình: danh mục chia đôi dựng từ menu "Di động" đã phân giải (nhúng JSON)', function () {
     $this->put("{$this->url}/mobile", ['items' => [
         ($this->item)([

@@ -50,6 +50,17 @@ final class MenuPresenter
         return $this->memo[$key] = $this->shared->remember("storefront:menu:{$location}:{$locale}", fn (): ?array => $this->build($location, $locale));
     }
 
+    public function title(string $location, string $locale): ?string
+    {
+        if (! MenuRepository::supportsTitle($location)) {
+            return null;
+        }
+
+        $titles = $this->menus->state($location)['published_title'];
+
+        return $titles[$locale] ?? array_values($titles)[0] ?? null;
+    }
+
     /**
      * @return list<array{label: string, url: ?string, badge: ?string, image_url: ?string, children: list<mixed>}>|null
      */

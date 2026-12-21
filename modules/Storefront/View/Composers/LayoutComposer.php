@@ -69,6 +69,15 @@ final class LayoutComposer
     {
         $footer = $themeSettings['footer'] ?? [];
         $headerMenu = $this->menus->items('header', $locale);
+        $footerMenus = [];
+        $footerTitles = [];
+        foreach (self::FOOTER_MENUS as $location) {
+            $items = $this->menus->items($location, $locale);
+            if ($items !== null) {
+                $footerMenus[$location] = $items;
+                $footerTitles[$location] = $this->menus->title($location, $locale);
+            }
+        }
         $signedIn = $this->request->attributes->has('customer');
         $socials = [];
         foreach (self::SOCIALS as $network => $key) {
@@ -88,7 +97,8 @@ final class LayoutComposer
                 'header' => $headerMenu,
                 'mobile' => $this->menus->items('mobile', $locale) ?? $headerMenu,
                 // Vị trí chưa xuất bản bị bỏ; không vị trí nào → theme hiện link mặc định.
-                'footer' => array_filter(array_combine(self::FOOTER_MENUS, array_map(fn (string $location): ?array => $this->menus->items($location, $locale), self::FOOTER_MENUS)), fn (?array $items): bool => $items !== null),
+                'footer' => $footerMenus,
+                'footer_titles' => $footerTitles,
                 // Link chính sách ở chân trang thanh toán; chỉ trang đó dùng nên trang khác không tra.
                 'checkout' => $this->request->routeIs('storefront.checkout*', 'storefront.*.checkout*') ? $this->menus->items('checkout', $locale) ?? [] : [],
             ],

@@ -3188,6 +3188,7 @@ GET /menus/{location} security[]
     $.meta: object
     $.meta.location: string
     $.meta.published: boolean
+    $.meta.title: string optional
   404
     $: object closed
     $.error: object closed

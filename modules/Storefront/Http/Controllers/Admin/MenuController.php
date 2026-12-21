@@ -27,6 +27,9 @@ final class MenuController
         Gate::authorize('storefront.manage');
         $locations = $menus->locations();
         $location = (string) $request->query('location', (string) array_key_first($locations));
+        if ($location === 'footer' && ! isset($locations[$location]) && isset($locations['footer_1'])) {
+            $location = 'footer_1';
+        }
         $state = isset($locations[$location]) ? $menus->state($location) : null;
 
         $targets = [];
@@ -52,8 +55,9 @@ final class MenuController
             'location' => isset($locations[$location]) ? $location : null,
             'menu' => $state === null ? null : [
                 'items' => $state['draft'],
+                'title' => MenuRepository::supportsTitle($location) ? (object) $state['draft_title'] : null,
                 'published_at' => $state['published_at'],
-                'has_changes' => $state['published'] === null || $state['draft'] !== $state['published'],
+                'has_changes' => $state['published'] === null || $state['draft'] !== $state['published'] || $state['draft_title'] !== $state['published_title'],
                 'versions' => array_map(fn (array $version): array => ['published_at' => $version['published_at'] ?? null, 'count' => count($version['items'])], $state['versions']),
             ],
             'linkTypes' => $links->types(),
@@ -66,8 +70,12 @@ final class MenuController
     public function update(Request $request, string $location, MenuRepository $menus): RedirectResponse
     {
         Gate::authorize('storefront.manage');
-        $data = $request->validate(['items' => ['present', 'array']]);
-        $menus->saveDraft($location, $data['items']);
+        $data = $request->validate([
+            'items' => ['present', 'array'],
+            'title' => ['sometimes', 'array'],
+            'title.*' => ['nullable', 'string', 'max:120'],
+        ]);
+        $menus->saveDraft($location, $data['items'], $data['title'] ?? null);
 
         return back()->with('success', __('storefront::messages.menu_saved'));
     }

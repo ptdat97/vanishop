@@ -58,6 +58,7 @@ return [
         'draft_goes_back_version_shown' => 'The draft goes back to the version shown in the store.',
         'has_unpublished_changes' => 'Has unpublished changes',
         'menu_location' => 'Menu location',
+        'footer_title' => 'Footer menu heading (:locale)',
         'menus_locations_theme_declares_save' => 'Menus by the locations the theme declares. Save a draft, then publish to show it in the store (cached pages update after a few minutes).',
         'no_items_yet' => 'No items yet.',
         'not_published_store_uses_theme' => 'Not published — the store uses the theme\'s default menu',

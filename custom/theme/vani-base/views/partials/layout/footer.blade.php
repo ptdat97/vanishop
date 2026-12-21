@@ -9,9 +9,16 @@
             @forelse ($shell['menus']['footer'] as $location => $items)
                 <nav
                     class="vani-footer-column min-w-0"
-                    aria-label="{{ $location }}"
+                    @if (($title = $shell['menus']['footer_titles'][$location] ?? null) !== null)
+                        aria-labelledby="{{ $location }}-heading"
+                    @else
+                        aria-label="{{ $location }}"
+                    @endif
                     data-menu="{{ $location }}"
                 >
+                    @if ($title !== null)
+                        <h2 id="{{ $location }}-heading" class="vani-footer-heading">{{ $title }}</h2>
+                    @endif
                     @include('theme::partials.menu-list', [
                         'items' => $items,
                     ])

@@ -41,9 +41,15 @@ final class StoreController
     public function menu(string $location, MenuPresenter $menus, Themes $themes): JsonResponse
     {
         abort_unless(array_key_exists($location, $themes->menuLocations()), 404, __('storefront::messages.menu_location_unknown'));
-        $items = $menus->items($location, App::getLocale());
+        $locale = App::getLocale();
+        $items = $menus->items($location, $locale);
+        $title = $items === null ? null : $menus->title($location, $locale);
 
-        return response()->json(['data' => $items ?? [], 'meta' => ['location' => $location, 'published' => $items !== null]]);
+        return response()->json(['data' => $items ?? [], 'meta' => [
+            'location' => $location,
+            'published' => $items !== null,
+            ...($title === null ? [] : ['title' => $title]),
+        ]]);
     }
 
     /**

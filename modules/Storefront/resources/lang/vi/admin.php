@@ -58,6 +58,7 @@ return [
         'draft_goes_back_version_shown' => 'Nháp quay về bản đang hiển thị trên cửa hàng.',
         'has_unpublished_changes' => 'Có thay đổi chưa xuất bản',
         'menu_location' => 'Vị trí menu',
+        'footer_title' => 'Tiêu đề menu chân trang (:locale)',
         'menus_locations_theme_declares_save' => 'Menu theo vị trí theme khai báo. Lưu nháp, xuất bản để hiện trên cửa hàng (trang có cache đổi sau vài phút).',
         'no_items_yet' => 'Chưa có mục nào.',
         'not_published_store_uses_theme' => 'Chưa xuất bản — cửa hàng dùng menu mặc định của theme',

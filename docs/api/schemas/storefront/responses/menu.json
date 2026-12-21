@@ -25,6 +25,10 @@
                 },
                 "published": {
                     "type": "boolean"
+                },
+                "title": {
+                    "type": "string",
+                    "description": "Tiêu đề đã xuất bản của cột chân trang theo ngôn ngữ yêu cầu."
                 }
             }
         }

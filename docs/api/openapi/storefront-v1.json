@@ -208,7 +208,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Mục menu; chưa xuất bản → data rỗng.",
+                        "description": "Các mục menu và meta.title tùy chọn của cột chân trang đã xuất bản. Menu chưa xuất bản trả data rỗng.",
                         "content": {
                             "application/json": {
                                 "schema": {
