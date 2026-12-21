@@ -40,6 +40,7 @@
     <x-theme::drawer id="vani-cart-drawer" :title="__('theme::common.cart')" :close-attributes="['data-cart-close' => true]" class="vani-offcanvas" data-vani-offcanvas-cart>
         @include('theme::partials.cart-drawer-content')
     </x-theme::drawer>
+    @include('theme::partials.account-login-drawer')
     @include('theme::partials.layout.client-data')
     <x-vani::hook-slot name="vani.storefront.layout.body_end" />
     <x-theme::toast />

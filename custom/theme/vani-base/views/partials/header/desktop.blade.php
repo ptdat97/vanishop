@@ -27,6 +27,7 @@
         {{-- Không CDN: render sẵn theo khách. Trang cache CDN: render như khách vãng lai; JS (/_vani/phien) cập nhật nhãn + số món. --}}
         <a href="{{ $shell['account']['url'] }}"
             class="vani-header-action"
+            data-vani-account-login-open data-vani-drawer-open="vani-account-login" aria-haspopup="dialog" aria-controls="vani-account-login"
             data-vani-account aria-label="{{ $shell['account']['label'] }}" title="{{ $shell['account']['label'] }}">
             <i data-lucide="user-round" class="size-5 stroke-[1.5]" aria-hidden="true"></i>
         </a>

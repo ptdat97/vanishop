@@ -12,7 +12,7 @@
         'attributes' => ['data-vani-modal-open' => 'vani-search-modal', 'aria-haspopup' => 'dialog', 'aria-controls' => 'vani-search-modal']],
     ['key' => 'cart', 'label' => __('theme::common.cart'), 'icon' => 'shopping-bag', 'url' => vani_route('storefront.cart'),
         'attributes' => ['data-vani-cart-open' => true, 'aria-haspopup' => 'dialog']],
-    ['key' => 'account', 'label' => __('theme::common.account'), 'icon' => 'user-round', 'url' => $shell['account']['url'], 'attributes' => ['data-vani-account' => true]],
+    ['key' => 'account', 'label' => __('theme::common.account'), 'icon' => 'user-round', 'url' => $shell['account']['url'], 'attributes' => ['data-vani-account' => true, 'data-vani-account-login-open' => true, 'data-vani-drawer-open' => 'vani-account-login', 'aria-haspopup' => 'dialog', 'aria-controls' => 'vani-account-login']],
 ])
 @php($cartCount = $customerState['cart']['count'] ?? 0)
 <nav aria-label="{{ __('theme::catalog.navigation_bar') }}" class="vani-bottom-nav border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden" data-vani-bottom-nav>

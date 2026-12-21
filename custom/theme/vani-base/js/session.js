@@ -156,6 +156,17 @@ export function createSession({ urls, cartPage, t }) {
             account.setAttribute('aria-label', session.account.label);
             account.setAttribute('title', session.account.label);
             account.setAttribute('href', session.account.url);
+            if (session.signed_in) {
+                account.removeAttribute('data-vani-account-login-open');
+                account.removeAttribute('data-vani-drawer-open');
+                account.removeAttribute('aria-haspopup');
+                account.removeAttribute('aria-controls');
+            } else {
+                account.setAttribute('data-vani-account-login-open', '');
+                account.setAttribute('data-vani-drawer-open', 'vani-account-login');
+                account.setAttribute('aria-haspopup', 'dialog');
+                account.setAttribute('aria-controls', 'vani-account-login');
+            }
         });
         // Luôn áp dụng (kể cả 0): trang khôi phục từ bộ nhớ trình duyệt có thể đang hiện số món cũ.
         updateCartCount(session.cart?.count ?? 0);
@@ -260,8 +271,7 @@ export function createSession({ urls, cartPage, t }) {
 
     function mountLoginForm(firstError) {
         // Đăng nhập email + mật khẩu không tải lại trang: thành công → về trang trước đó (hoặc tài khoản).
-        const loginForm = document.querySelector('form[data-vani-login]');
-        if (loginForm) {
+        document.querySelectorAll('form[data-vani-login]').forEach((loginForm) => {
             const errorBox = loginForm.querySelector('[data-vani-form-error]');
             loginForm.addEventListener('submit', async (event) => {
                 event.preventDefault();
@@ -277,7 +287,7 @@ export function createSession({ urls, cartPage, t }) {
                     }
                 }
             });
-        }
+        });
     }
 
     return { request, auth, mount, mountLoginForm };
