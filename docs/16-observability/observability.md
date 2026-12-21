@@ -108,6 +108,7 @@ Trạng thái lưu ở `alert_states`: sự cố mới → báo ngay; còn → n
 | `payments.failure_rate` | Khẩn | > 30% khoản thanh toán online thất bại trong 60 phút (tối thiểu 10 khoản; bỏ `cod`, `manual_bank_transfer`) |
 | `checkout.error_rate` | Khẩn | > 2% lượt đặt hàng lỗi **hệ thống** trong 5 phút (tối thiểu 20 lượt; từ chối nghiệp vụ như hết hàng, tổng đổi, dữ liệu sai không tính). Đếm `checkout.attempts`/`checkout.errors` theo phút trên cache (`App\Observability\RecentCounters`) — Redis ở production nên dùng chung giữa server (0.4.18) |
 | `queue.wait` | Khẩn | Queue chờ > 120s (`VANI_ALERT_QUEUE_WAIT`): Redis theo ước tính của Horizon; `database` (một web node) theo job sẵn sàng lâu nhất chưa worker nhận (`App\Observability\QueueWait`) |
+| `queue.reservation_overdue` | Cao | Queue database có job đã được nhận quá hạn. Ngưỡng là giá trị lớn hơn giữa `VANI_ALERT_QUEUE_WAIT` và timeout của job cộng 30 giây. Khi job thiếu timeout, dùng 80 giây cho worker thường và 620 giây cho `bulk`. Không thay đổi `retry_after`. |
 | `integration.outbox_backlog` | Cao | Outbox tồn > 500 hoặc message chờ gửi quá 5 phút |
 | `integration.dead` | Cao | Message outbox (không phải `order.*`) hoặc inbox ở `dead` |
 | `plugins.failed` | Cao | Plugin ở trạng thái `failed` |

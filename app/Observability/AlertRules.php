@@ -108,6 +108,16 @@ final class AlertRules
 
                 return $this->incident(Alert::CRITICAL, 'Queue chờ quá lâu', "{$list}. {$hint}");
             },
+            'queue.reservation_overdue' => function () use ($config): ?array {
+                $overdue = $this->queueWait->overdueReservations((int) $config['queue_wait_seconds']);
+                if ($overdue === []) {
+                    return null;
+                }
+
+                $list = implode(', ', array_map(fn (string $queue, int $seconds): string => "{$queue} ~{$seconds}s", array_keys($overdue), $overdue));
+
+                return $this->incident(Alert::HIGH, 'Job đã nhận chạy quá hạn', "{$list}. Kiểm tra log supervisor, lần thử của job và cấu hình retry_after.");
+            },
             'integration.outbox_backlog' => function () use ($config): ?array {
                 $backlog = DB::table('integration_outbox')->whereIn('status', ['pending', 'processing'])->count();
                 $oldest = DB::table('integration_outbox')->where('status', 'pending')

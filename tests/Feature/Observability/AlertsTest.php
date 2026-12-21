@@ -186,6 +186,31 @@ it('queue database (một web node): job sẵn sàng chờ quá ngưỡng → kh
         ->and($rule()['detail'])->toContain('notifications ~300s')->toContain('queue:work')->not->toContain('default');
 });
 
+it('cảnh báo job database bị giữ quá hạn và bỏ qua job dài còn trong thời gian xử lý', function () {
+    $this->freezeSecond();
+    config(['queue.default' => 'database', 'vanishop.alerts.queue_wait_seconds' => 120]);
+    $job = function (string $queue, int $age, ?int $timeout = null): void {
+        $reservedAt = now()->getTimestamp() - $age;
+        DB::table('jobs')->insert([
+            'queue' => $queue, 'payload' => json_encode(['timeout' => $timeout], JSON_THROW_ON_ERROR),
+            'attempts' => 1, 'reserved_at' => $reservedAt, 'available_at' => $reservedAt, 'created_at' => $reservedAt,
+        ]);
+    };
+    $job('notifications', 120);
+    $job('bulk', 640);
+    $job('default', 500, 600);
+    $rule = fn () => app(AlertRules::class)->evaluate()['queue.reservation_overdue'];
+    expect($rule())->toBeNull();
+
+    $job('notifications', 127);
+    $job('notifications', 124);
+    $result = $rule();
+
+    expect($result)->toMatchArray(['severity' => Alert::HIGH, 'title' => 'Job đã nhận chạy quá hạn']);
+    expect($result['detail'])->toContain('notifications ~127s')
+        ->not->toContain('bulk')->not->toContain('default')->not->toContain('~124s');
+});
+
 it('ô "Cảnh báo vận hành" liệt kê cảnh báo đang mở, mức nặng trước', function () {
     deadOrderMessage();
     app(AlertManager::class)->run();

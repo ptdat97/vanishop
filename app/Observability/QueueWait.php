@@ -14,6 +14,12 @@ use Laravel\Horizon\WaitTimeCalculator;
  */
 final class QueueWait
 {
+    private const int WORKER_TIMEOUT = 80;
+
+    private const int BULK_WORKER_TIMEOUT = 620;
+
+    private const int TIMEOUT_GRACE = 30;
+
     /** @return list<string> */
     public function names(): array
     {
@@ -59,5 +65,33 @@ final class QueueWait
             ->pluck('oldest', 'queue')
             ->map(fn (mixed $oldest): int => $now - (int) $oldest)
             ->all();
+    }
+
+    /** @return array<string, int> queue => tuổi lớn nhất của job được giữ quá hạn, tính bằng giây */
+    public function overdueReservations(int $minimumAge): array
+    {
+        if ($this->driver() !== 'database') {
+            return [];
+        }
+
+        $connection = 'queue.connections.'.config('queue.default');
+        $now = now()->getTimestamp();
+        $jobs = DB::connection(config("{$connection}.connection"))
+            ->table((string) config("{$connection}.table", 'jobs'))
+            ->select('id', 'queue', 'reserved_at', 'payload->timeout as job_timeout')
+            ->where('reserved_at', '<', $now - $minimumAge)
+            ->lazyById();
+
+        $overdue = [];
+        foreach ($jobs as $job) {
+            $workerTimeout = $job->queue === 'bulk' ? self::BULK_WORKER_TIMEOUT : self::WORKER_TIMEOUT;
+            $jobTimeout = is_numeric($job->job_timeout) ? (int) $job->job_timeout : $workerTimeout;
+            $age = $now - (int) $job->reserved_at;
+            if ($age > max($minimumAge, $jobTimeout + self::TIMEOUT_GRACE)) {
+                $overdue[$job->queue] = max($age, $overdue[$job->queue] ?? 0);
+            }
+        }
+
+        return $overdue;
     }
 }
