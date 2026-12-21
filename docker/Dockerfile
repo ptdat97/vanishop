@@ -30,6 +30,7 @@ COPY --from=mysql:8.4 /usr/bin/mysql /usr/bin/mysqldump /usr/local/bin/
 
 ENV QUEUE_WORKERS=2 \
     HORIZON_AUTOSTART=false \
+    PHP_FPM_PROCESS_MANAGER=dynamic \
     PHP_FPM_MAX_CHILDREN=20 \
     PHP_OPCACHE_VALIDATE=0
 

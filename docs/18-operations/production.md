@@ -33,6 +33,7 @@ Khoá của scheduler và `Cache::lock` đi theo store cache: cache trên Redis 
 - Redis chạy lại thì mọi thứ chạy tiếp, không cần dọn dữ liệu.
 - Horizon dừng thì job nằm trên Redis tới khi Horizon chạy lại. `vani:production:check --runtime` báo lỗi khi Horizon không chạy.
 - **Timeout**: `REDIS_TIMEOUT` (mặc định 1 giây) và `REDIS_READ_TIMEOUT` (mặc định 5 giây). Redis treo thì báo lỗi nhanh, không treo request 60 giây.
+- Khi chịu tải đỉnh với PHP-FPM và PhpRedis, dùng `REDIS_PERSISTENT=true` để tái sử dụng socket. Dựng lại config cache và reload PHP-FPM. Đo `total_connections_received`, `connected_clients` và lỗi kết nối khi chạy tải. Compose staging bật giá trị này mặc định và vẫn nhận cấu hình ghi đè.
 - `REDIS_CACHE_DB` nên khác DB của queue/phiên: nút "Xoá cache" ở Admin chạy FLUSHDB trên DB cache và bị chặn khi trùng. `vani:security:check` cảnh báo khi trùng.
 
 ## 2. Biến môi trường production
@@ -681,7 +682,7 @@ docker compose run --rm k6 run -e BASE=http://app -e ORDERS_PER_MIN=500 -e PAGE_
 docker compose exec -u www-data app php artisan vani:inventory:verify
 ```
 
-k6 chạy cùng máy thì tranh CPU với app: số nghiệm thu nên lấy khi chạy k6 từ máy khác (`BASE` là URL công khai của staging, IP máy đó trong `VANI_LOAD_TEST_IPS`). Đặt `PHP_FPM_MAX_CHILDREN` theo RAM của máy staging (mặc định 20, §12).
+k6 chạy cùng máy thì tranh CPU với app: số nghiệm thu nên lấy khi chạy k6 từ máy khác (`BASE` là URL công khai của staging, IP máy đó trong `VANI_LOAD_TEST_IPS`). Đặt `PHP_FPM_MAX_CHILDREN` theo RAM của máy staging (mặc định 20, §12). Dùng `PHP_FPM_PROCESS_MANAGER=static` để diễn tập cấu hình khởi động sẵn toàn bộ worker. Ghi riêng kết quả tải khi cache lạnh và sau khi làm ấm để phát hiện độ trễ lúc vừa mở traffic.
 
 **Dev bằng Docker** (thay Herd khi cần): mã nguồn bind-mount từ máy, `vendor` và asset lấy từ máy (`composer install`, `npm run build` hoặc `npm run dev`), DB riêng trong container (không đụng DB của Herd), cache plugin/route riêng (volume `bootstrap-cache`, không ghi đè `bootstrap/cache` của Herd), opcache đọc lại code mỗi request.
 

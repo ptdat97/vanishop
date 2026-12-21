@@ -31,6 +31,8 @@ services:
       MAIL_PASSWORD: ""
       QUEUE_WORKERS: "${QUEUE_WORKERS:-2}"
       HORIZON_AUTOSTART: "${HORIZON_AUTOSTART:-false}"
+      REDIS_PERSISTENT: "${REDIS_PERSISTENT:-true}"
+      PHP_FPM_PROCESS_MANAGER: "${PHP_FPM_PROCESS_MANAGER:-dynamic}"
       PHP_FPM_MAX_CHILDREN: "${PHP_FPM_MAX_CHILDREN:-20}"
     volumes:
       - ./.env:/var/www/html/.env:ro
