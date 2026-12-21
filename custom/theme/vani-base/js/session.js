@@ -229,7 +229,11 @@ export function createSession({ urls, cartPage, t }) {
                     const prices = Object.values(data?.prices || {});
                     if (!prices.length) return;
                     const lowest = prices.reduce((min, price) => (price.amount < min.amount ? price : min));
-                    memberPrice.textContent = t(prices.length < memberVariantIds.length ? 'member_price_from' : 'member_price', { group: data.group ?? t('member'), price: lowest.formatted });
+                    const label = t(prices.length < memberVariantIds.length ? 'member_price_from' : 'member_price', { group: data.group ?? t('member'), price: '' }).trim();
+                    const price = document.createElement('span');
+                    price.className = 'font-semibold text-primary';
+                    price.textContent = lowest.formatted;
+                    memberPrice.replaceChildren(document.createTextNode(`${label} `), price);
                     memberPrice.hidden = false;
                 }
             })

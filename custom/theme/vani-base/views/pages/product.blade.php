@@ -97,7 +97,7 @@
                 <template data-variant-range-price>@include('theme::partials.price', ['price' => $product['price'], 'product' => $product])</template>
             @endif
             {{-- Giá thành viên (Phase 8): trang cache được hiện giá chung; JS điền giá theo nhóm của khách đăng nhập. --}}
-            <p class="mt-1 text-xs font-medium tabular-nums text-muted" data-vani-member-price data-route="{{ route('api.storefront.v1.me.prices') }}" hidden></p>
+            <p class="mt-1 text-lg font-medium tabular-nums text-muted" data-vani-member-price data-route="{{ route('api.storefront.v1.me.prices') }}" hidden></p>
             <x-vani::hook-slot name="vani.storefront.pdp.after_price" :args="[$product]" />
             <x-vani::hook-slot name="vani.storefront.pdp.before_add_to_cart" :args="[$product]" />
 
