@@ -12,7 +12,7 @@ use Plugin\TrackingPixels\TrackingPixelsServiceProvider;
  */
 final class TrackingSettings
 {
-    /** Cookie ghi lựa chọn đồng ý của khách (thanh đồng ý hoặc biểu thức tuỳ chỉnh): `granted` / `denied`. */
+    /** Cookie ghi lựa chọn đồng ý của khách (thanh đồng ý, hoặc chép từ cookie của công cụ khác): `granted` / `denied`. */
     public const string CONSENT_COOKIE = 'vani_consent';
 
     public function __construct(private readonly Settings $settings) {}
@@ -45,6 +45,19 @@ final class TrackingSettings
     public function consentMode(): string
     {
         return (string) ($this->get('consent_mode') ?? 'banner');
+    }
+
+    /**
+     * Cookie của công cụ đồng ý khác và đoạn giá trị nghĩa là khách đồng ý; thiếu một trong hai → null (coi như chưa đồng ý).
+     *
+     * @return array{name: string, value: string}|null
+     */
+    public function externalConsentCookie(): ?array
+    {
+        $name = $this->filled('consent_cookie_name');
+        $value = $this->filled('consent_cookie_value');
+
+        return $name === null || $value === null ? null : ['name' => $name, 'value' => $value];
     }
 
     public function metaServerEnabled(): bool

@@ -21,7 +21,7 @@ final class ClientConfig
     ) {}
 
     /**
-     * @return array{meta: string|null, ga4: string|null, gtm: string|null, consent: string, consent_expression: string|null, cookie: string, currency_exponent: int, debug: bool}|null null khi chưa cấu hình mã nào
+     * @return array{meta: string|null, ga4: string|null, gtm: string|null, consent: string, consent_cookie: array{name: string, value: string}|null, cookie: string, currency_exponent: int, debug: bool}|null null khi chưa cấu hình mã nào
      */
     public function config(): ?array
     {
@@ -34,7 +34,7 @@ final class ClientConfig
             'ga4' => $this->tracking->ga4Id(),
             'gtm' => $this->tracking->gtmId(),
             'consent' => $this->tracking->consentMode(),
-            'consent_expression' => $this->tracking->consentMode() === 'custom' ? $this->tracking->filled('consent_expression') : null,
+            'consent_cookie' => $this->tracking->consentMode() === 'custom' ? $this->tracking->externalConsentCookie() : null,
             'cookie' => TrackingSettings::CONSENT_COOKIE,
             // Dữ liệu giỏ (`vani:cart-updated`) có tiền ở đơn vị nhỏ nhất; nền tảng nhận đơn vị chính.
             'currency_exponent' => Currency::of((string) config('vanishop.currency'))->exponent,

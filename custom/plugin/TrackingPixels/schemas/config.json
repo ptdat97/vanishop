@@ -25,7 +25,7 @@
                         "ga4",
                         "gtm",
                         "consent",
-                        "consent_expression",
+                        "consent_cookie",
                         "cookie",
                         "currency_exponent",
                         "debug"
@@ -57,11 +57,24 @@
                                 "none"
                             ]
                         },
-                        "consent_expression": {
+                        "consent_cookie": {
                             "type": [
-                                "string",
+                                "object",
                                 "null"
-                            ]
+                            ],
+                            "description": "Khi consent = custom: cookie của công cụ đồng ý khác và mục trong giá trị nghĩa là khách đồng ý; null = coi như chưa đồng ý.",
+                            "required": [
+                                "name",
+                                "value"
+                            ],
+                            "properties": {
+                                "name": {
+                                    "type": "string"
+                                },
+                                "value": {
+                                    "type": "string"
+                                }
+                            }
                         },
                         "cookie": {
                             "type": "string"

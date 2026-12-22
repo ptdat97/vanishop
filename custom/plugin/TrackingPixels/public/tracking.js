@@ -13,8 +13,22 @@
     var metaNames = { view_item: 'ViewContent', search: 'Search', add_to_cart: 'AddToCart', begin_checkout: 'InitiateCheckout', add_payment_info: 'AddPaymentInfo', purchase: 'Purchase' };
 
     function readCookie(name) {
-        var match = document.cookie.match('(?:^|; )' + name + '=([^;]*)');
-        return match ? decodeURIComponent(match[1]) : null;
+        var entry = document.cookie.split('; ').find(function (item) { return item.indexOf(name + '=') === 0; });
+        if (entry === undefined) return null;
+        var value = entry.slice(name.length + 1);
+        try { return decodeURIComponent(value); } catch (error) { return value; }
+    }
+    // Cookie của công cụ khác thường gộp nhiều mục ("marketing:yes,analytics:no"): tìm đúng mục, không khớp giữa một từ.
+    function externalConsent() {
+        var rule = cfg.consent_cookie;
+        var value = rule ? readCookie(rule.name) : null;
+        if (value === null) return false;
+        var part = /[\w-]/;
+        for (var at = value.indexOf(rule.value); at !== -1; at = value.indexOf(rule.value, at + 1)) {
+            var next = at + rule.value.length;
+            if (!part.test(value.charAt(at - 1)) && !part.test(value.charAt(next))) return true;
+        }
+        return false;
     }
     function rememberConsent(value) {
         document.cookie = cfg.cookie + '=' + value + '; path=/; max-age=' + 180 * 86400 + '; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
@@ -22,15 +36,10 @@
     function granted() {
         if (cfg.consent === 'none') return true;
         if (cfg.consent === 'custom') {
-            try {
-                if (cfg.consent_expression && Function('return (' + cfg.consent_expression + ')')()) {
-                    if (readCookie(cfg.cookie) !== 'granted') rememberConsent('granted');
-                    return true;
-                }
-            } catch (error) {
-                // biểu thức lỗi: coi như chưa đồng ý
-            }
-            return false;
+            // Chép sang cookie của cửa hàng để sự kiện mua từ server theo đúng lựa chọn, kể cả khi khách rút đồng ý.
+            var state = externalConsent() ? 'granted' : 'denied';
+            if (readCookie(cfg.cookie) !== state) rememberConsent(state);
+            return state === 'granted';
         }
         return readCookie(cfg.cookie) === 'granted';
     }

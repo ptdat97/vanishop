@@ -38,6 +38,11 @@ final class TrackingPixelsServiceProvider extends PluginServiceProvider
         $this->translations($this->pluginPath('Resources/lang'), 'vani-tracking-pixels');
         $this->settings($this->definitions(), [PermissionRegistry::PRESET_MARKETING]);
         $this->storefrontViews($this->pluginPath('Resources/views'), 'vani-tracking-pixels');
+        // Nguồn của gtm.js/gtag.js, fbevents.js và nơi chúng gửi số liệu (CSP storefront, security §5.1).
+        $this->contentSources(
+            script: ['https://*.googletagmanager.com', 'https://connect.facebook.net'],
+            connect: ['https://*.googletagmanager.com', 'https://*.google-analytics.com', 'https://*.google.com', 'https://*.google.com.vn', 'https://*.g.doubleclick.net', 'https://*.facebook.com', 'https://connect.facebook.net'],
+        );
         // Một nguồn cho Blade và storefront ngoài (G41): dữ liệu sự kiện qua enricher (`extensions.vani.tracking-pixels`),
         // script `tracking.js` dùng chung, cấu hình qua `GET /x/vani-tracking-pixels/config`.
         $this->contribute(StorefrontEnricher::TAG, ProductEventsEnricher::class);
@@ -96,9 +101,10 @@ final class TrackingPixelsServiceProvider extends PluginServiceProvider
             ['key' => 'ga4_measurement_id', 'label' => 'GA4 Measurement ID', 'help' => 'vani-tracking-pixels::texts.tracking_pixels_service_provider.example_xxxxxxxxxx_empty_ga4_off', 'rules' => ['regex:/^G-[A-Z0-9]{4,20}$/']],
             ['key' => 'gtm_container_id', 'label' => 'Google Tag Manager ID', 'help' => 'vani-tracking-pixels::texts.tracking_pixels_service_provider.example_gtm_xxxxxxx_empty_gtm', 'rules' => ['regex:/^GTM-[A-Z0-9]{4,12}$/']],
             ['key' => 'consent_mode', 'label' => 'vani-tracking-pixels::texts.tracking_pixels_service_provider.cookie_consent', 'type' => 'select', 'default' => 'banner',
-                'options' => ['banner' => 'vani-tracking-pixels::texts.tracking_pixels_service_provider.show_plugin_s_consent_bar', 'custom' => 'vani-tracking-pixels::texts.tracking_pixels_service_provider.js_expression_another_consent_tool', 'none' => 'vani-tracking-pixels::texts.tracking_pixels_service_provider.do_not_ask_always_run'],
+                'options' => ['banner' => 'vani-tracking-pixels::texts.tracking_pixels_service_provider.show_plugin_s_consent_bar', 'custom' => 'vani-tracking-pixels::texts.tracking_pixels_service_provider.cookie_another_consent_tool', 'none' => 'vani-tracking-pixels::texts.tracking_pixels_service_provider.do_not_ask_always_run'],
                 'help' => 'vani-tracking-pixels::texts.tracking_pixels_service_provider.without_consent_ad_scripts_not'],
-            ['key' => 'consent_expression', 'label' => 'vani-tracking-pixels::texts.tracking_pixels_service_provider.consent_js_expression', 'type' => 'text', 'help' => 'vani-tracking-pixels::texts.tracking_pixels_service_provider.when_js_expression_chosen_example'],
+            ['key' => 'consent_cookie_name', 'label' => 'vani-tracking-pixels::texts.tracking_pixels_service_provider.consent_cookie_name', 'help' => 'vani-tracking-pixels::texts.tracking_pixels_service_provider.consent_cookie_name_help', 'rules' => ['max:100', 'regex:/^[A-Za-z0-9_.-]+$/']],
+            ['key' => 'consent_cookie_value', 'label' => 'vani-tracking-pixels::texts.tracking_pixels_service_provider.consent_cookie_value', 'help' => 'vani-tracking-pixels::texts.tracking_pixels_service_provider.consent_cookie_value_help', 'rules' => ['max:200']],
             ['key' => 'meta_capi_enabled', 'label' => 'vani-tracking-pixels::texts.tracking_pixels_service_provider.send_purchase_events_from_server', 'type' => 'bool'],
             ['key' => 'meta_access_token', 'label' => 'Meta Conversions API access token', 'type' => 'secret'],
             ['key' => 'meta_test_event_code', 'label' => 'vani-tracking-pixels::texts.tracking_pixels_service_provider.meta_test_event_code', 'help' => 'vani-tracking-pixels::texts.tracking_pixels_service_provider.only_when_testing_events_manager'],

@@ -111,6 +111,23 @@ it('có mã: trang sản phẩm có cấu hình + view_item đúng giá; danh s�
         ->toBe(trackedEvents($html)['view_item']);
 });
 
+it('CSP của storefront cho phép script Google và Meta', function () {
+    expect($this->get('/')->assertOk()->headers->get('Content-Security-Policy-Report-Only'))
+        ->toContain("script-src 'self' https://*.googletagmanager.com https://connect.facebook.net;")->not->toContain('unsafe-eval');
+});
+
+it('đồng ý theo cookie của công cụ khác: đủ tên và giá trị mới có quy tắc', function () {
+    $rule = fn (): mixed => $this->getJson('/api/storefront/v1/x/vani-tracking-pixels/config')->assertOk()->json('data.config.consent_cookie');
+    ($this->configure)(['ga4_measurement_id' => 'G-TEST1234', 'consent_mode' => 'custom', 'consent_cookie_name' => 'CookieConsent']);
+    expect($rule())->toBeNull();
+
+    ($this->configure)(['consent_cookie_value' => 'marketing:true']);
+    expect($rule())->toBe(['name' => 'CookieConsent', 'value' => 'marketing:true']);
+
+    ($this->configure)(['consent_mode' => 'banner']);
+    expect($rule())->toBeNull();
+});
+
 it('trang thanh toán có begin_checkout; trang đơn có purchase với mã sự kiện, không lộ email/SĐT trong dữ liệu sự kiện', function () {
     ($this->configure)(['ga4_measurement_id' => 'G-TEST1234', 'consent_mode' => 'none']);
     $this->post('/gio-hang', ['variant_id' => $this->s->id]);

@@ -156,7 +156,7 @@ Bắt đầu bằng P0-1 và P0-4 vì không phải chờ hạ tầng. P0-3, P0-
 - **Xong khi:** một vòng mua hàng và các trang Admin chính không có báo cáo sai.
 - **Test:** `tests/Feature/Security/ContentSecurityPolicyTest.php`, `tests/Browser/ContentSecurityPolicyTest.php`, `tests/Architecture/InlineScriptTest.php`.
 
-> ✅ Chế độ báo cáo xong 2026-12-22. Còn trước khi chuyển sang chặn: L130 (Meta/GA4/GTM) và theo dõi log `csp.violation` trên staging.
+> ✅ Chế độ báo cáo xong 2026-12-22. Còn trước khi chuyển sang chặn: rà thẻ GTM (L130) và theo dõi log `csp.violation` trên staging.
 
 ### P1-5. Diễn tập nâng cấp và rollback
 

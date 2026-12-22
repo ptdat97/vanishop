@@ -43,7 +43,7 @@ Gửi sự kiện thương mại điện tử chuẩn tới Meta Pixel, Google A
 
 - Nghe `OrderPlaced`: dựng sự kiện mua (cùng mã sự kiện với trình duyệt, suy ra từ id công khai của đơn), đẩy job gửi Meta và/hoặc GA4. Job có timeout ngắn, thử lại có giới hạn, lỗi chỉ ghi log khi bật debug; không bao giờ ảnh hưởng đặt hàng.
 - Dữ liệu định danh gửi đi: email, SĐT (E.164), mã khách — **băm SHA-256** ngay khi dựng job (hàng đợi và `failed_jobs` không giữ giá trị gốc); IP, user agent, cookie định danh của nền tảng (đọc lúc đặt hàng, lưu trong job, không lưu DB).
-- Gửi server-side chỉ khi khách đã đồng ý cookie: đọc cookie `vani_consent` (do thanh đồng ý hoặc biểu thức tuỳ chỉnh ghi) trong request đặt hàng; không đồng ý thì không gửi.
+- Gửi server-side chỉ khi khách đã đồng ý cookie: đọc cookie `vani_consent` (do thanh đồng ý hoặc chép từ cookie của công cụ khác) trong request đặt hàng; không đồng ý thì không gửi.
 
 ## 4. Dữ liệu
 
@@ -58,8 +58,8 @@ Không có bảng. Cấu hình ở settings của plugin; secret (token Meta, AP
 | `gtm_container_id` | chuỗi | `GTM-…`; trống = tắt GTM |
 | `meta_capi_enabled`, `meta_access_token` (secret), `meta_test_event_code` | bool, chuỗi | Server-side Meta |
 | `ga4_mp_enabled`, `ga4_api_secret` (secret) | bool, chuỗi | Server-side GA4 |
-| `consent_mode` | chọn: `none` (luôn chạy), `banner` (khối đồng ý cookie của plugin), `custom` (biểu thức JS) | Mặc định `banner` |
-| `consent_expression` | chuỗi | Khi `custom` |
+| `consent_mode` | chọn: `none` (luôn chạy), `banner` (khối đồng ý cookie của plugin), `custom` (cookie của công cụ khác) | Mặc định `banner` |
+| `consent_cookie_name`, `consent_cookie_value` | chuỗi | Khi `custom`: tên cookie và mục trong giá trị nghĩa là đồng ý; thiếu một ô thì coi như chưa đồng ý |
 | `debug` | bool | Log lỗi gửi, dùng endpoint debug GA4 |
 
 Khi `banner`: plugin hiện thanh đồng ý cookie đơn giản (Đồng ý / Từ chối), lưu lựa chọn ở cookie của trình duyệt 180 ngày. Nội dung thanh lấy từ cấu hình, mặc định tiếng Việt.
@@ -74,6 +74,7 @@ Khi `banner`: plugin hiện thanh đồng ý cookie đơn giản (Đồng ý / T
 | Trang đơn vừa đặt | Slot `vani.storefront.order.after_summary` | ✅ |
 | Sự kiện mua phía server | Event `OrderPlaced` qua `onEvent()`; `OrderReader` | ✅ |
 | Cờ đồng ý cookie lúc đặt hàng | Cookie `vani_consent` đọc trong listener `OrderPlaced` (chạy sau commit, trong request) | ✅ |
+| Cho phép script Google/Meta trong CSP | `contentSources()` | ✅ |
 | Cấu hình | `settings()` (có secret) | ✅ |
 
 ## 7. Quyền
