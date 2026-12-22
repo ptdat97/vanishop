@@ -33,8 +33,9 @@ Quyền `loyalty.view`, `loyalty.manage`, `loyalty.adjust` (preset Marketing).
 - `plg_loyalty_accounts` giữ số dư (`available`, `pending`, `spend_12m`, hạng). Mọi thay đổi khoá dòng tài khoản (`FOR UPDATE`) trong transaction; đặt hàng khoá tài khoản trong transaction đặt đơn nên hai đơn song song không tiêu chung một số điểm (`tests/Concurrency/LoyaltyRedeemConcurrencyTest.php`).
 - `plg_loyalty_lots`: lô điểm khả dụng (còn lại, hạn, đã nhắc). `plg_loyalty_tiers`: hạng.
 - `vani:loyalty:verify`: đối chiếu số dư với tổng sổ và tổng lô (exit ≠ 0 khi lệch).
+- `vani:loyalty:replay`: bù điểm khi listener không chạy (tiến trình chết sau commit, plugin tạm tắt). So đơn huỷ, huỷ một phần, trả hàng, hoàn tất với sổ rồi chạy lại thao tác của listener; chạy lại không bù trùng. Plugin tắt quá 7 ngày thì chạy tay với `--days`. Đơn không có dòng `earn` không được tự tích (có thể đặt trước khi bật plugin): nhân viên cộng tay.
 - Gộp hồ sơ khách: lô (giữ hạn), điểm chờ theo đơn và chi tiêu chuyển sang hồ sơ được giữ. Ẩn danh: điểm về 0, sổ giữ nguyên.
 
 ## Lịch
 
-`vani:loyalty:expire` 03:30 (hết hạn + nhắc), `vani:loyalty:tiers` 03:40 (xuống hạng, thưởng sinh nhật).
+`vani:loyalty:replay` 03:15 (bù điểm bị sót), `vani:loyalty:expire` 03:30 (hết hạn + nhắc), `vani:loyalty:tiers` 03:40 (xuống hạng, thưởng sinh nhật).

@@ -54,6 +54,7 @@ your membership tier changed from {{ previous_tier }} to {{ tier }}.',
     ],
     'operations' => [
         'expire' => ['label' => 'Expire loyalty points', 'description' => 'Expires overdue points and reminds customers about points expiring soon.'],
+        'replay' => ['label' => 'Replay missed points', 'description' => 'Finds orders cancelled, returned or completed in the last 7 days that the points ledger missed and records them. Safe to run again.'],
         'tiers' => ['label' => 'Review member tiers', 'description' => 'Re-evaluates membership tiers and awards birthday points.'],
         'verify' => ['label' => 'Verify loyalty points', 'description' => 'Compares customer point balances with the points ledger and lots.'],
     ],

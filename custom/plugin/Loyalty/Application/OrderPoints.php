@@ -57,33 +57,66 @@ final class OrderPoints
 
     public function completed(OrderCompleted $event): void
     {
-        $released = $this->ledger->release($event->orderId);
-        if ($released !== null) {
-            $this->tiers->evaluate($released['customer_id']);
-        }
+        $this->complete($event->orderId);
     }
 
     public function cancelled(OrderCancelled $event): void
     {
-        $this->ledger->revert($event->orderId, 'cancel', null);
-        $this->ledger->refundRedeemed($event->orderId, 'cancel', null);
+        $this->cancel($event->orderId);
     }
 
     public function linesCancelled(OrderLinesCancelled $event): void
     {
-        $amount = array_sum(array_map(fn (array $line): int => (int) $line['amount'], $event->lines));
-        $this->ledger->revert($event->orderId, "cancellation:{$event->cancellationId}", $amount);
-        $this->ledger->refundRedeemed($event->orderId, "cancellation:{$event->cancellationId}", $amount);
+        $this->takeBackLines($event->orderId, $event->cancellationId, array_sum(array_map(fn (array $line): int => (int) $line['amount'], $event->lines)));
     }
 
     public function returnResolved(ReturnResolved $event): void
     {
-        $lines = array_sum(array_map(fn (array $line): int => (int) $line['refund_amount'], $event->lines));
-        $amount = $event->lines === [] ? $event->refundedAmount : min($lines, max($event->refundedAmount, 0));
-        if ($amount <= 0) {
-            return;
+        $this->takeBackReturn($event->orderId, $event->returnId, $event->refundedAmount, $event->lines);
+    }
+
+    /*
+    | Thao tác dùng chung cho listener và `MissedEvents` (bù khi mất event): chạy lại không ghi lần hai, trả true khi sổ có dòng mới.
+    */
+
+    public function complete(int $orderId): bool
+    {
+        $released = $this->ledger->release($orderId);
+        if ($released === null) {
+            return false;
         }
-        $this->ledger->revert($event->orderId, "return:{$event->returnId}", $amount);
-        $this->ledger->refundRedeemed($event->orderId, "return:{$event->returnId}", $amount);
+        $this->tiers->evaluate($released['customer_id']);
+
+        return true;
+    }
+
+    public function cancel(int $orderId): bool
+    {
+        return $this->takeBack($orderId, 'cancel', null);
+    }
+
+    public function takeBackLines(int $orderId, string $cancellationId, int $amount): bool
+    {
+        return $this->takeBack($orderId, "cancellation:{$cancellationId}", $amount);
+    }
+
+    /**
+     * @param  list<array{order_line_id: int, quantity: int, refund_amount: int}>  $lines
+     */
+    public function takeBackReturn(int $orderId, int $returnId, int $refundedAmount, array $lines): bool
+    {
+        $total = array_sum(array_map(fn (array $line): int => (int) $line['refund_amount'], $lines));
+        $amount = $lines === [] ? $refundedAmount : min($total, max($refundedAmount, 0));
+
+        return $amount > 0 && $this->takeBack($orderId, "return:{$returnId}", $amount);
+    }
+
+    /** Thu hồi điểm tích và trả lại điểm đã dùng của phần đơn bị huỷ/trả (`amount` null = cả đơn). */
+    private function takeBack(int $orderId, string $reference, ?int $amount): bool
+    {
+        $reverted = $this->ledger->revert($orderId, $reference, $amount);
+        $refunded = $this->ledger->refundRedeemed($orderId, $reference, $amount);
+
+        return $reverted > 0 || $refunded > 0;
     }
 }

@@ -34,6 +34,7 @@ use Plugin\Loyalty\Application\OrderNotificationVariables;
 use Plugin\Loyalty\Application\OrderPoints;
 use Plugin\Loyalty\Application\Tiers;
 use Plugin\Loyalty\Console\ExpirePointsCommand;
+use Plugin\Loyalty\Console\ReplayMissedEventsCommand;
 use Plugin\Loyalty\Console\ReviewTiersCommand;
 use Plugin\Loyalty\Console\VerifyLedgerCommand;
 use Plugin\Loyalty\Database\LoyaltyDemoContent;
@@ -114,14 +115,16 @@ final class LoyaltyServiceProvider extends PluginServiceProvider
             ? new SlotView('vani-loyalty::pdp', ['points' => $points]) : null, priority: 120);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([ExpirePointsCommand::class, ReviewTiersCommand::class, VerifyLedgerCommand::class]);
+            $this->commands([ExpirePointsCommand::class, ReplayMissedEventsCommand::class, ReviewTiersCommand::class, VerifyLedgerCommand::class]);
         }
         $this->schedule(function (Schedule $schedule): void {
+            $schedule->command('vani:loyalty:replay')->dailyAt('03:15')->withoutOverlapping()->onOneServer();
             $schedule->command('vani:loyalty:expire')->dailyAt('03:30')->onOneServer();
             $schedule->command('vani:loyalty:tiers')->dailyAt('03:40')->onOneServer();
         });
         $this->operationTasks([
             new OperationTask('loyalty.expire', 'vani:loyalty:expire', 'vani-loyalty::texts.operations.expire.label', 'vani-loyalty::texts.operations.expire.description', OperationTask::CUSTOMERS, run: OperationTask::RUN_NOW),
+            new OperationTask('loyalty.replay', 'vani:loyalty:replay', 'vani-loyalty::texts.operations.replay.label', 'vani-loyalty::texts.operations.replay.description', OperationTask::CUSTOMERS),
             new OperationTask('loyalty.tiers', 'vani:loyalty:tiers', 'vani-loyalty::texts.operations.tiers.label', 'vani-loyalty::texts.operations.tiers.description', OperationTask::CUSTOMERS),
             new OperationTask('loyalty.verify', 'vani:loyalty:verify', 'vani-loyalty::texts.operations.verify.label', 'vani-loyalty::texts.operations.verify.description', OperationTask::CUSTOMERS),
         ]);

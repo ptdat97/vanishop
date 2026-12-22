@@ -112,6 +112,8 @@ Bắt đầu bằng P0-1 và P0-4 vì không phải chờ hạ tầng. P0-3, P0-
 
 ### P1-1. Đối chiếu và bù điểm Loyalty
 
+> ✅ Xong 2026-12-22: `vani:loyalty:replay` hằng ngày, thêm `ReturnStatistics::resolvedByOrders` ở Core (`custom/plugin/Loyalty/Tests/Feature/MissedEventsTest.php`).
+
 - **Loại:** Must Have trước cổng D.
 - **Vấn đề:** mất sự kiện huỷ đơn thì điểm đã dùng không được trả, và `vani:loyalty:verify` vẫn báo đạt.
 - **Giải pháp:** lệnh kiểm tra so đơn đã huỷ, hoàn tất và hoàn tiền với sổ điểm, rồi bù bằng thao tác idempotent sẵn có.

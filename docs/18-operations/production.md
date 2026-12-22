@@ -826,6 +826,7 @@ Lịch của các lệnh Laravel/gói ngoài không có tiền tố `vani:`: `ba
 |---|---|---|---|---|
 | `vani:product-views:flush` | `vani.product-views` | `--compact` | Mỗi phút (`--compact` 04:40) | Ghi lượt xem từ cache xuống DB. `--compact` gộp dữ liệu theo giờ quá 30 ngày thành theo ngày |
 | `vani:loyalty:expire` | `vani.loyalty` | | 03:30 | Hết hạn điểm quá hạn, nhắc điểm sắp hết hạn |
+| `vani:loyalty:replay` | `vani.loyalty` | `--days=7` | 03:15 | Bù điểm cho đơn huỷ, trả hàng, hoàn tất mà sổ điểm chưa ghi. Chạy lại an toàn. Tăng `--days` khi plugin đã tắt lâu hơn 7 ngày |
 | `vani:loyalty:tiers` | `vani.loyalty` | | 03:40 | Xét lại hạng thành viên, thưởng điểm sinh nhật |
 | `vani:loyalty:verify` | `vani.loyalty` | | | Đối soát số dư điểm với sổ điểm và lô |
 | `vani:einvoice:process` | `vani.einvoice` | `--limit=100` | 5 phút | Phát hành hoá đơn điện tử đến hạn thử lại |

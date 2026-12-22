@@ -54,6 +54,7 @@ hạng thành viên của bạn đã đổi từ {{ previous_tier }} sang {{ tie
     ],
     'operations' => [
         'expire' => ['label' => 'Hết hạn điểm thưởng', 'description' => 'Trừ điểm đã quá hạn và nhắc khách có điểm sắp hết hạn.'],
+        'replay' => ['label' => 'Bù điểm bị sót', 'description' => 'Tìm đơn đã huỷ, trả hàng hoặc hoàn tất trong 7 ngày qua mà sổ điểm chưa ghi rồi bù. Chạy lại không bù trùng.'],
         'tiers' => ['label' => 'Xét hạng thành viên', 'description' => 'Xét lại hạng thành viên và thưởng điểm sinh nhật.'],
         'verify' => ['label' => 'Đối soát điểm thưởng', 'description' => 'So số dư điểm của khách với sổ điểm và lô điểm.'],
     ],
