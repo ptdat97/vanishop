@@ -10,6 +10,8 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Mới — `Customer\Contracts\CustomerDirectory::registeredBetween()` và `Ordering\Contracts\OrderReader::milestones()` (L128):** khách đăng ký trong một khoảng thời gian; lần gần nhất đơn được xác nhận, giao, hoàn tất, huỷ kèm lý do. Dùng để bù khi mất event. Plugin chỉ gọi hai contract này không phải sửa; class tự implement thì thêm hàm mới. Plugin đi kèm sẽ dùng: `vani.workflow`.
+
 - **Đổi — `CustomerMerged` và `CustomerAnonymized` có thể được phát lại (L125):** `vani:customers:replay` hằng ngày phát lại cho hồ sơ đổi trong 7 ngày qua, `movedOrders` = 0. **Plugin cần cập nhật:** listener phải chạy lại được mà không cộng trùng. Plugin đi kèm đã rà: `vani.loyalty`, `vani.workflow`, `vani.wishlist`.
 
 - **Mới — `PluginServiceProvider::contentSources(array $script, array $connect = [])` (L130):** plugin khai origin HTTPS ngoài cho CSP của storefront; contract giữa module `Extension\Contracts\ContentSources`. Không phá vỡ. Plugin đi kèm đã dùng: `vani.tracking-pixels`.

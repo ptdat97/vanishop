@@ -88,12 +88,12 @@ Extension contract không có abstract base: mở rộng bằng field tuỳ ch�
 | `VoucherPromotions` | Chỉ đọc: khuyến mãi **cần mã** đang bật, chưa kết thúc (`available`), hoặc theo id mọi trạng thái (`find`) — để nhân viên chọn khuyến mãi ở màn hình plugin (phát mã tự động, đổi điểm lấy mã). Gồm khuyến mãi do plugin quản lý (`managedBy`). **Implemented** (0.5.200, tham chiếu `vani.workflow`) | Promotion |
 | `VoucherPreview` | Tính thử từng mã một mình trên giỏ (giảm của mã, tổng giảm, lý do từ chối) — ví voucher, chọn mã tốt nhất; không đổi mã của giỏ. **Implemented** (0.5.109) | Checkout |
 | `CategoryDirectory` | Danh mục của product kèm danh mục cha (`idsForProducts`). **Implemented** (0.5.110) | Catalog |
-| `CustomerDirectory` | Tìm khách đang hoạt động, thông tin ngắn theo id, id khách theo nhóm/tag theo lô. **Implemented** (0.5.110) | Customer |
+| `CustomerDirectory` | Tìm khách đang hoạt động, thông tin ngắn theo id, id khách theo nhóm/tag theo lô, khách đăng ký trong một khoảng thời gian (`registeredBetween`). **Implemented** (0.5.110) | Customer |
 | `CurrentCart` | Khoá giỏ của người đang mua trong request web (phiên/khách đăng nhập), không tạo giỏ; khách đang đăng nhập (`customerId`, 0.5.113). **Implemented** (0.5.111) | Storefront |
 | `Checkout` | `quote`, `placeOrder` (idempotent). **Implemented** | Checkout |
 | `ShippingAddresses` | Địa chỉ giao hàng theo danh mục địa giới đang dùng (`directory()`, `normalize()`): cùng quy tắc cho checkout, sổ địa chỉ khách, Admin sửa địa chỉ đơn. **Implemented** (0.3.13) | Checkout |
 | `OrderWriter` | Tạo đơn từ bản nháp đã tính (trong transaction PlaceOrder). **Implemented** | Ordering |
-| `OrderReader` | Đọc đơn (DTO snapshot). **Implemented** | Ordering |
+| `OrderReader` | Đọc đơn (DTO snapshot), mốc xác nhận / giao / hoàn tất / huỷ theo lô (`milestones`). **Implemented** | Ordering |
 | `OrderStatistics` | Số liệu bán hàng tổng hợp: tổng, theo ngày (múi giờ), theo phương thức thanh toán/nguồn đơn/sản phẩm/thương hiệu, đếm theo trạng thái, lượng bán theo món trong kho (`stockUnitSales`, ADR-059). **Implemented** (0.3.12) | Ordering |
 | `CustomerOrders` | Tra cứu/xem/huỷ đơn cho khách vãng lai. **Implemented** | Ordering |
 | `OrderActions` | Lệnh nhân viên cho plugin: xác nhận/huỷ theo chính sách, ghi chú — hook chặn + lịch sử nguồn `system:<plugin>`. **Implemented** (0.4.60, EP v3 X2) | Ordering |

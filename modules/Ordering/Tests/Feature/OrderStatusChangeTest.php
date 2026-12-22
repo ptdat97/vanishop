@@ -6,7 +6,9 @@ use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Fulfillment\Persistence\Models\Shipment;
 use Modules\Ordering\Application\OrderStatusChanger;
+use Modules\Ordering\Application\OrderTransitionService;
 use Modules\Ordering\Contracts\Data\OrderStatus;
+use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Shared\Contracts\Settings;
 
@@ -183,4 +185,27 @@ it('ngoài trình tự cần ghi chú ngay tại service, không chỉ ở contr
         ->and($order->fresh()->order_status->value)->toBe('pending')
         ->and($changer->change($order, OrderStatus::Completed, 'Khách lấy tại cửa hàng'))->toBe('forced')
         ->and($order->fresh()->order_status->value)->toBe('completed');
+});
+
+it('mốc của đơn khớp event đã phát: lần gần nhất, gồm cả đổi ngoài trình tự; đơn chưa có mốc thì vắng', function () {
+    $this->freezeSecond();
+    [$normal, $forced, $cancelled, $untouched] = [($this->place)(), ($this->place)(), ($this->place)(), ($this->place)()];
+    $transitions = app(OrderTransitionService::class);
+    $transitions->transition($normal->id, OrderStatus::Confirmed, 'khách đã nghe máy', 'test');
+    $confirmedAt = now()->toIso8601String();
+    $transitions->setFulfillmentStatus($normal->id, 'delivered', 'lần 1', 'test');
+    $this->travel(2)->hours();
+    $transitions->setFulfillmentStatus($normal->id, 'returned_to_sender', 'hãng sửa', 'test');
+    $transitions->setFulfillmentStatus($normal->id, 'delivered', 'lần 2', 'test');
+    $transitions->force($forced->id, OrderStatus::Processing, 'bỏ qua xác nhận', 'test');
+    $transitions->transition($cancelled->id, OrderStatus::Cancelled, 'khách đổi ý', 'test');
+    $now = now()->toIso8601String();
+
+    $milestones = app(OrderReader::class)->milestones([$normal->id, $forced->id, $cancelled->id, $untouched->id, 999_999]);
+
+    expect($milestones[$normal->id]['confirmed'])->toBe(['at' => $confirmedAt, 'reason' => 'khách đã nghe máy'])
+        ->and($milestones[$normal->id]['delivered'])->toBe(['at' => $now, 'reason' => 'lần 2'])
+        ->and($milestones[$forced->id])->toBe(['confirmed' => ['at' => $now, 'reason' => 'bỏ qua xác nhận']])
+        ->and($milestones[$cancelled->id])->toBe(['cancelled' => ['at' => $now, 'reason' => 'khách đổi ý']])
+        ->and($milestones)->toHaveCount(3);
 });

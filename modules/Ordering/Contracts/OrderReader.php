@@ -100,4 +100,14 @@ interface OrderReader
      * @return list<OrderData>
      */
     public function changedSince(?DateTimeInterface $since, ?int $afterId, int $limit): array;
+
+    /**
+     * Lần gần nhất đơn được xác nhận, giao thành công, hoàn tất, huỷ — cùng thời điểm Core phát `OrderConfirmed`,
+     * `OrderDelivered`, `OrderCompleted`, `OrderCancelled`, cho plugin đối chiếu khi mất event. `at`: ISO-8601; mốc chưa xảy
+     * ra thì không có mặt. Một truy vấn cho cả lô.
+     *
+     * @param  list<int>  $orderIds
+     * @return array<int, array{confirmed?: array{at: string, reason: string}, delivered?: array{at: string, reason: string}, completed?: array{at: string, reason: string}, cancelled?: array{at: string, reason: string}}> order id => mốc (đơn chưa có mốc nào thì không có mặt)
+     */
+    public function milestones(array $orderIds): array;
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Customer\Application;
 
+use DateTimeInterface;
 use Illuminate\Contracts\Database\Query\Builder;
 use Modules\Customer\Contracts\CustomerDirectory;
 use Modules\Customer\Contracts\Data\CustomerSummary;
@@ -38,6 +39,17 @@ final class CustomerDirectoryService implements CustomerDirectory
             ->when($tag !== null && $tag !== '', fn (Builder $query) => $query->whereIn('id', fn (Builder $sub) => $sub->select('customer_id')->from('customer_tags')->where('tag', $tag)))
             ->orderBy('id')->limit(max(1, min(CustomerDirectory::MAX_BATCH, $limit)))
             ->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
+    }
+
+    public function registeredBetween(DateTimeInterface $from, DateTimeInterface $to, int $afterId = 0, int $limit = 500): array
+    {
+        return Customer::query()
+            ->where('status', CustomerStatus::Active)
+            ->where('registered_at', '>=', $from)->where('registered_at', '<', $to)
+            ->where('id', '>', $afterId)
+            ->orderBy('id')->limit(max(1, min(CustomerDirectory::MAX_BATCH, $limit)))
+            ->get(['id', 'registered_at'])
+            ->map(fn (Customer $customer): array => ['customer_id' => $customer->id, 'registered_at' => (string) $customer->registered_at?->toIso8601String()])->all();
     }
 
     private function summary(Customer $customer): CustomerSummary

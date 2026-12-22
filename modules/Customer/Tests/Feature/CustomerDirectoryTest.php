@@ -40,3 +40,23 @@ it('liệt kê id khách theo nhóm và tag theo lô tăng dần', function () {
         ->and($this->directory->customerIds(null, 'sinh-nhat'))->toBe([$b->id, $c->id])
         ->and($this->directory->customerIds($vip->id, 'sinh-nhat'))->toBe([$c->id]);
 });
+
+it('liệt kê khách đăng ký trong khoảng thời gian theo lô; bỏ hồ sơ vãng lai và hồ sơ đã gộp', function () {
+    $this->freezeSecond();
+    $accounts = array_map(fn (string $phone) => H::account($phone), ['0912000001', '0912000002', '0912000003', '0912000004', '0912000005']);
+    [$early, $a, $b, $late, $merged] = $accounts;
+    foreach ([[$early, 121], [$a, 120], [$b, 61], [$late, 60], [$merged, 90]] as [$customer, $minutes]) {
+        $customer->update(['registered_at' => now()->subMinutes($minutes)]);
+    }
+    $merged->update(['status' => CustomerStatus::Merged]);
+    $guest = H::account('0912000006');
+    $guest->update(['registered_at' => null]);
+    [$from, $to] = [now()->subMinutes(120), now()->subMinutes(60)];
+
+    expect($this->directory->registeredBetween($from, $to))->toBe([
+        ['customer_id' => $a->id, 'registered_at' => $from->toIso8601String()],
+        ['customer_id' => $b->id, 'registered_at' => now()->subMinutes(61)->toIso8601String()],
+    ])
+        ->and(array_column($this->directory->registeredBetween($from, $to, limit: 1), 'customer_id'))->toBe([$a->id])
+        ->and(array_column($this->directory->registeredBetween($from, $to, afterId: $a->id), 'customer_id'))->toBe([$b->id]);
+});

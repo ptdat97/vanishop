@@ -6,6 +6,7 @@ namespace Modules\Ordering\Application;
 
 use DateTimeInterface;
 use Illuminate\Contracts\Database\Query\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Modules\Ordering\Contracts\Data\OrderData;
 use Modules\Ordering\Contracts\Data\OrderLineData;
@@ -167,6 +168,31 @@ final class EloquentOrderReader implements OrderReader
             ->get()
             ->map(fn (Order $order): OrderData => $this->toData($order))
             ->all();
+    }
+
+    public function milestones(array $orderIds): array
+    {
+        if ($orderIds === []) {
+            return [];
+        }
+        $events = DB::table('order_events')->whereIn('order_id', array_values(array_unique(array_map('intval', $orderIds))))
+            ->whereIn('type', ['status_changed', 'status_overridden', 'fulfillment_status_changed'])
+            ->orderBy('id')->get(['order_id', 'type', 'to_status', 'reason', 'created_at']);
+        $result = [];
+        foreach ($events as $event) {
+            $milestone = match ([(string) $event->type, (string) $event->to_status]) {
+                ['status_changed', 'confirmed'], ['status_overridden', 'confirmed'], ['status_overridden', 'processing'] => 'confirmed',
+                ['fulfillment_status_changed', 'delivered'] => 'delivered',
+                ['status_changed', 'completed'], ['status_overridden', 'completed'] => 'completed',
+                ['status_changed', 'cancelled'] => 'cancelled',
+                default => null,
+            };
+            if ($milestone !== null) {
+                $result[(int) $event->order_id][$milestone] = ['at' => Carbon::parse((string) $event->created_at)->toIso8601String(), 'reason' => (string) $event->reason];
+            }
+        }
+
+        return $result;
     }
 
     private function toData(Order $order): OrderData
