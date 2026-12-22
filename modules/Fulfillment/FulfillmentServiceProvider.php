@@ -32,6 +32,7 @@ use Modules\Fulfillment\Application\Listeners\ShipmentDashboardTasks;
 use Modules\Fulfillment\Application\ReservedLocationSourcing;
 use Modules\Fulfillment\Application\ReturnPickupService;
 use Modules\Fulfillment\Console\CompleteDeliveredOrdersCommand;
+use Modules\Fulfillment\Console\VerifyShipmentsCommand;
 use Modules\Fulfillment\Contracts\DeliveryStatistics;
 use Modules\Fulfillment\Contracts\ReturnPickups;
 use Modules\Fulfillment\Contracts\ShipmentBooking;
@@ -121,13 +122,15 @@ final class FulfillmentServiceProvider extends ModuleServiceProvider
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('vani:orders:complete-delivered')->hourly()->withoutOverlapping()->onOneServer();
+            $schedule->command('vani:fulfillment:verify-shipments')->dailyAt('03:55')->withoutOverlapping()->onOneServer();
         });
         $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
             $tasks->define(new OperationTask('orders.complete-delivered', 'vani:orders:complete-delivered', 'fulfillment::texts.operations.complete_delivered.label', 'fulfillment::texts.operations.complete_delivered.description', OperationTask::ORDERS));
+            $tasks->define(new OperationTask('fulfillment.verify-shipments', 'vani:fulfillment:verify-shipments', 'fulfillment::texts.operations.verify_shipments.label', 'fulfillment::texts.operations.verify_shipments.description', OperationTask::ORDERS));
         });
 
         if ($this->app->runningInConsole()) {
-            $this->commands([CompleteDeliveredOrdersCommand::class]);
+            $this->commands([CompleteDeliveredOrdersCommand::class, VerifyShipmentsCommand::class]);
         }
 
         if (! $this->app->routesAreCached()) {

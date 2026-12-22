@@ -177,6 +177,8 @@ Bắt đầu bằng P0-1 và P0-4 vì không phải chờ hạ tầng. P0-3, P0-
 
 ### P1-7. Luật cho tác vụ sau commit
 
+> Đang làm (2026-12-22): đã có luật R40, danh sách đóng 73 chỗ (`tests/Architecture/AfterCommitRecoveryTest.php`) và `vani:fulfillment:verify-shipments` cho vận đơn cũ của đơn đã huỷ hoặc đổi size. Còn chỗ chưa có cơ chế bù: huỷ và thu khoản giữ tiền (P1-8), gộp hồ sơ khách (L125), giá set, giá chiến dịch và hàng đang về (L126), hoá đơn điện tử (L127), voucher do Workflow phát (L128), tích điểm khi mất sự kiện đặt đơn (L123).
+
 - **Loại:** Should Have.
 - **Vấn đề:** mỗi nơi tự xử lý tác vụ bị mất theo một cách.
 - **Giải pháp:** thêm luật: tác vụ sau commit ảnh hưởng tiền, hàng hoặc điểm phải để lại bản ghi hoặc có lệnh quét bù. Lập danh sách `DB::afterCommit` và listener thuộc nhóm này.

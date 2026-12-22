@@ -102,5 +102,6 @@ return [
     ],
     'operations' => [
         'complete_delivered' => ['label' => 'Complete delivered orders', 'description' => 'Marks delivered orders past the return window as completed.'],
+        'verify_shipments' => ['label' => 'Check shipments that no longer match their order', 'description' => 'Finds shipments still in the warehouse whose order was cancelled, or whose items or cash on delivery differ from the order. Nothing is changed automatically: cancel the shipment and create it again on the order page.'],
     ],
 ];

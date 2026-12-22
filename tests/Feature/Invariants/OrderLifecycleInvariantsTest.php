@@ -120,6 +120,7 @@ beforeEach(function () {
         // Công cụ đối soát chạy trên production cũng phải thấy sạch sau mọi vòng đời.
         $this->artisan('vani:inventory:verify')->assertSuccessful();
         $this->artisan('vani:orders:verify-holds', ['--grace' => 0])->assertSuccessful();
+        $this->artisan('vani:fulfillment:verify-shipments', ['--grace' => 0])->assertSuccessful();
 
         foreach (DB::table('payments')->get() as $payment) {
             $captured = in_array($payment->status, ['paid', 'partially_refunded', 'refunded'], true) ? (int) $payment->amount : 0;

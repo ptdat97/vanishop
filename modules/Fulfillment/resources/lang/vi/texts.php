@@ -102,5 +102,6 @@ return [
     ],
     'operations' => [
         'complete_delivered' => ['label' => 'Hoàn tất đơn đã giao', 'description' => 'Chuyển đơn đã giao và hết hạn đổi trả sang Hoàn tất.'],
+        'verify_shipments' => ['label' => 'Rà vận đơn không khớp đơn', 'description' => 'Tìm vận đơn chưa rời kho của đơn đã huỷ, hoặc sai hàng, sai tiền thu hộ so với đơn. Chỉ báo, không tự sửa: huỷ vận đơn rồi tạo lại ở trang đơn.'],
     ],
 ];

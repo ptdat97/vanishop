@@ -44,6 +44,7 @@
 | R18 | Mỗi Job/Listener phải **idempotent** và chịu được chạy lại. | Review |
 | R30 | **Trạng thái thương mại quan trọng** (tồn, hàng giữ, trạng thái/tiền của đơn, thanh toán, hoàn tiền, đổi trả, vận đơn) chỉ được đổi qua Application/Domain service của module sở hữu — không `UPDATE` trực tiếp từ controller, listener module khác, command hay plugin. Sửa dữ liệu vận hành cũng đi qua service (vd. `vani:inventory:verify --repair-reserved` ghi movement `reconcile`). | Arch test (controller/plugin không dùng `Persistence` của module khác) + review |
 | R31 | **Mọi thao tác đổi trạng thái có đường truy vết**: ledger/event của module (`stock_movements`, `order_events`, `return_events`, `shipment_events`, `payment_transactions`) hoặc `audit_logs` (thao tác nhân viên/operator, `--force`). | Review + feature test kiểm tra bản ghi truy vết |
+| R40 | **Tác vụ sau commit ảnh hưởng tiền, hàng hoặc điểm phải để lại bản ghi hoặc có lệnh quét thấy được phần bị mất** (`DB::afterCommit`, job `->afterCommit()`, listener của event phát sau commit): tiến trình dừng ngay sau commit thì tác vụ mất, không ai báo. Việc bắt buộc đi cùng thao tác thì làm trong transaction (`InTransactionEvent`). Chỗ mới phải được phân loại; chỗ chưa có cơ chế phải có mục backlog. | `AfterCommitRecoveryTest` (danh sách đóng `AFTER_COMMIT_POINTS`) |
 
 ## D. Kiến trúc hệ thống
 

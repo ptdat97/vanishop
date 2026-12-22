@@ -30,6 +30,7 @@ DB::transaction(function () use ($command) {
 - Event là **DTO bất biến**, không phải Eloquent model.
 - `OrderPlaced` cùng các domain event tương tự implements `ShouldDispatchAfterCommit`; listener không chạy trước khi transaction nghiệp vụ commit.
 - Listener Integration sau commit dựng payload, rồi ghi event feed và fan-out outbox trong **transaction riêng**. Có khe hở nếu tiến trình dừng sau commit nghiệp vụ nhưng trước khi listener ghi feed; `vani:integration:reconcile-orders` bù các event thuộc phạm vi hỗ trợ. Đây là giới hạn đã biết, không phải outbox nguyên tử với PlaceOrder.
+- Listener và callback sau commit có thể mất khi tiến trình dừng ngay sau commit. Việc đụng tiền, hàng, điểm phải có bản ghi hoặc lệnh quét (R40); danh sách từng chỗ và cơ chế bù ở `tests/Architecture/AfterCommitRecoveryTest.php`.
 - Việc gửi webhook/đối tác chạy từ outbox; không gọi I/O bên ngoài trong transaction nghiệp vụ.
 
 ## 3. Idempotency
