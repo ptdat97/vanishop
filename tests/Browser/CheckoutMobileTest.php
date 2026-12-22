@@ -104,22 +104,10 @@ it('chỉ áp dụng báo giá mới nhất và giữ nút đặt hàng chờ b�
 
 it('cho phép tải lại phường khi mạng lỗi và giữ mã đang nhập khi cập nhật báo giá', function () {
     $page = ($this->buyNow)();
-    $page->script(<<<'JS'
-        () => {
-            const fetch = window.fetch.bind(window);
-            let first = true;
-            window.fetch = (url, options) => {
-                if (first && String(url).endsWith('/29/wards')) {
-                    first = false;
-                    return Promise.resolve(new Response('', { status: 503 }));
-                }
-                return fetch(url, options);
-            };
-        }
-    JS);
-
-    $page->select('#province_code', '29')
+    $page->offline()
+        ->select('#province_code', '29')
         ->assertVisible('[data-ward-retry]')
+        ->online()
         ->click('[data-ward-retry]')
         ->assertVisible('[data-ward-filter]')
         ->click('[data-checkout-bar] a')
