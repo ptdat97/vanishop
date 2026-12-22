@@ -61,6 +61,8 @@ Cài đặt `consumer_invoices` (mặc định bật): lập cả cho khách kh�
 
 `pending` → `issuing` → `issued` | `failed`. `failed` có lý do; lỗi tạm thử lại tự động (lùi dần, tối đa 5 lần/24 giờ), sau đó chờ nhân viên. Kẹt `issuing` quá 15 phút (tiến trình bị ngắt sau khi giành quyền) → lệnh `vani:einvoice:process` gửi lại theo cùng `reference` (nhà cung cấp idempotent), hết lượt thử thì `failed`. Nhà cung cấp `manual`: `pending` đến khi nhân viên nhập số hoá đơn. Không có nhà cung cấp đang bật → `pending`, panel đơn báo "Chưa cấu hình nhà cung cấp".
 
+Mất sự kiện (R40): `vani:einvoice:verify` hằng ngày lập bù hoá đơn điều chỉnh của đơn đã có hoá đơn gốc, và báo đơn đến lúc lập mà chưa có hoá đơn gốc. Không tự lập hoá đơn gốc, vì đơn giao trước khi bật plugin trông giống hệt đơn mất sự kiện. Trước khi phát hành luôn kiểm đơn đã huỷ chưa.
+
 ### 3.4 Đổi trả, huỷ, thay thế
 
 - Đổi trả có hoàn tiền sau khi đã phát hành → yêu cầu hoá đơn **điều chỉnh giảm** theo dòng và số lượng trả (cùng hàng đợi).

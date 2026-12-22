@@ -20,6 +20,7 @@ use Modules\Shared\Contracts\Settings;
 use Modules\Storefront\Testing\StorefrontEnricherContract;
 use Plugin\EInvoice\Application\Invoices;
 use Plugin\EInvoice\Console\ProcessCommand;
+use Plugin\EInvoice\Console\VerifyInvoicesCommand;
 use Plugin\EInvoice\Contracts\EInvoiceProvider;
 use Plugin\EInvoice\Contracts\EInvoiceRejected;
 use Plugin\EInvoice\Database\EInvoiceDemoContent;
@@ -41,6 +42,7 @@ beforeEach(function () {
     app()->register(EInvoiceServiceProvider::class);
     // Provider đăng ký giữa chừng: Artisan có thể đã dựng nên commands() của provider không tới — đăng ký trực tiếp.
     app(Kernel::class)->registerCommand(app(ProcessCommand::class));
+    app(Kernel::class)->registerCommand(app(VerifyInvoicesCommand::class));
     FakeEInvoiceProvider::reset();
     app(Extensions::class)->contribute(EInvoiceProvider::TAG, FakeEInvoiceProvider::class, EInvoiceServiceProvider::ID);
     $this->setting = fn (string $key, mixed $value) => app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(Settings::class)->set(EInvoiceServiceProvider::ID, $key, $value));
@@ -69,6 +71,20 @@ beforeEach(function () {
                 $service->updateStatus($shipment->id, $status, "test:{$shipment->id}:{$status->value}", 'staff');
             }
         });
+    };
+    $this->returnOne = function (string $token): ReturnRequest {
+        $order = Order::query()->withoutGlobalScopes()->latest('id')->firstOrFail();
+        $lineId = $order->lines()->value('id');
+        $this->postJson("{$this->api}/orders/{$order->public_id}/returns", ['lines' => [['order_line_id' => $lineId, 'quantity' => 1]], 'reason_code' => 'wrong_size'],
+            ['X-Vani-Order-Token' => $token, 'Idempotency-Key' => 'einvoice-return-01'])->assertCreated();
+        $return = ReturnRequest::query()->latest('id')->firstOrFail();
+        $this->actingAs(T::staff(['admin.access', 'returns.view', 'returns.manage', 'returns.refund']), 'staff');
+        $admin = "/admin/returns/returns/{$return->id}";
+        $this->post("{$admin}/transition", ['to' => 'approved', 'lock_version' => $return->fresh()->lock_version])->assertSessionHasNoErrors();
+        $this->post("{$admin}/receive", ['conditions' => []])->assertSessionHasNoErrors();
+        $this->post("{$admin}/resolve", ['amount' => 300_000])->assertSessionHasNoErrors();
+
+        return $return;
     };
     $this->manager = fn () => $this->actingAs(T::staff(['admin.access', 'orders.view', 'einvoice.view', 'einvoice.manage']), 'staff');
 });
@@ -200,22 +216,73 @@ it('trả hàng sau khi đã xuất hoá đơn → hoá đơn điều chỉnh gi
     ($this->setting)('provider', 'fake');
     $placed = ($this->place)()->assertCreated();
     ($this->deliver)();
-    $order = Order::query()->withoutGlobalScopes()->latest('id')->firstOrFail();
-    $lineId = $order->lines()->value('id');
-    $this->postJson("{$this->api}/orders/{$order->public_id}/returns", ['lines' => [['order_line_id' => $lineId, 'quantity' => 1]], 'reason_code' => 'wrong_size'],
-        ['X-Vani-Order-Token' => $placed->json('data.access_token'), 'Idempotency-Key' => 'einvoice-return-01'])->assertCreated();
-    $return = ReturnRequest::query()->latest('id')->firstOrFail();
-    $this->actingAs(T::staff(['admin.access', 'returns.view', 'returns.manage', 'returns.refund']), 'staff');
-    $admin = "/admin/returns/returns/{$return->id}";
-    $this->post("{$admin}/transition", ['to' => 'approved', 'lock_version' => $return->fresh()->lock_version])->assertSessionHasNoErrors();
-    $this->post("{$admin}/receive", ['conditions' => []])->assertSessionHasNoErrors();
-    $this->post("{$admin}/resolve", ['amount' => 300_000])->assertSessionHasNoErrors();
+    $return = ($this->returnOne)($placed->json('data.access_token'));
 
     $adjustment = Invoice::query()->where('kind', 'adjustment')->sole();
     expect($adjustment->status)->toBe(InvoiceStatus::Issued)
         ->and($adjustment->return_id)->toBe($return->id)
         ->and($adjustment->total_amount)->toBe(300_000)
         ->and(FakeEInvoiceProvider::$drafts[1]->lines[0]->quantity)->toBe(1);
+});
+
+it('mất sự kiện giao hàng: vani:einvoice:verify báo đơn chưa có hoá đơn, không tự lập; lập xong thì hết báo (L127)', function () {
+    ($this->setting)('issue_on', 'manual');
+    ($this->place)()->assertCreated();
+    ($this->deliver)();
+    ($this->setting)('issue_on', 'delivered');
+    $order = Order::query()->withoutGlobalScopes()->latest('id')->firstOrFail();
+    $this->artisan('vani:einvoice:verify')->assertSuccessful(); // vừa giao: listener có thể còn đang chạy
+    $this->travel(11)->minutes();
+
+    $this->artisan('vani:einvoice:verify')->expectsOutputToContain("{$order->number}: chưa có hoá đơn")->assertFailed();
+    expect(Invoice::query()->count())->toBe(0);
+
+    app(Invoices::class)->requestFor($order->id);
+    $this->artisan('vani:einvoice:verify')->assertSuccessful();
+});
+
+it('đơn chưa có hoá đơn đúng theo cài đặt thì vani:einvoice:verify không báo', function (string $setting, mixed $value) {
+    ($this->setting)('issue_on', 'manual');
+    ($this->place)()->assertCreated();
+    ($this->deliver)();
+    ($this->setting)('issue_on', 'delivered');
+    ($this->setting)($setting, $value);
+    $this->travel(11)->minutes();
+
+    $this->artisan('vani:einvoice:verify')->assertSuccessful();
+})->with(['lập tay' => ['issue_on', 'manual'], 'chờ hoàn tất' => ['issue_on', 'completed'], 'khách lẻ không cần' => ['consumer_invoices', false]]);
+
+it('mất sự kiện trả hàng: vani:einvoice:verify lập bù đúng một hoá đơn điều chỉnh (L127)', function () {
+    ($this->setting)('provider', 'fake');
+    $placed = ($this->place)()->assertCreated();
+    ($this->deliver)();
+    $return = ($this->returnOne)($placed->json('data.access_token'));
+    // Sự kiện mất = hoá đơn điều chỉnh chưa từng được lập.
+    Invoice::query()->where('kind', 'adjustment')->delete();
+    $this->travel(11)->minutes();
+
+    $this->artisan('vani:einvoice:verify')->assertSuccessful();
+    $this->artisan('vani:einvoice:verify')->assertSuccessful();
+
+    $adjustment = Invoice::query()->where('kind', 'adjustment')->sole();
+    expect($adjustment->return_id)->toBe($return->id)
+        ->and($adjustment->status)->toBe(InvoiceStatus::Issued)
+        ->and($adjustment->total_amount)->toBe(300_000);
+});
+
+it('mất sự kiện huỷ đơn: vani:einvoice:process huỷ hoá đơn còn chờ, không gửi nhà cung cấp (L127)', function () {
+    ($this->setting)('issue_on', 'manual');
+    ($this->place)()->assertCreated();
+    $order = Order::query()->withoutGlobalScopes()->latest('id')->firstOrFail();
+    app(Invoices::class)->requestFor($order->id);
+    ($this->setting)('provider', 'fake');
+    $order->update(['order_status' => 'cancelled']);
+    $this->travel(2)->days();
+
+    $this->artisan('vani:einvoice:process')->assertSuccessful();
+
+    expect(Invoice::query()->sole()->status)->toBe(InvoiceStatus::Cancelled)
+        ->and(FakeEInvoiceProvider::$drafts)->toBe([]);
 });
 
 it('thẻ trên trang đơn và danh sách theo quyền', function () {

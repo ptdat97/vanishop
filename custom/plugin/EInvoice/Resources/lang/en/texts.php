@@ -99,5 +99,6 @@ return [
     ],
     'operations' => [
         'process' => ['label' => 'Issue e-invoices', 'description' => 'Retries issuing e-invoices that are due.'],
+        'verify' => ['label' => 'Check for missing e-invoices', 'description' => 'Creates missing adjustment invoices for returns and lists delivered orders without an invoice for staff to issue from the order page. Never issues original invoices by itself.'],
     ],
 ];

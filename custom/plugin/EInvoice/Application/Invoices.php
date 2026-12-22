@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Ordering\Contracts\Data\OrderData;
+use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Ordering\Contracts\OrderReader;
 use Plugin\EInvoice\Contracts\Data\InvoiceDraft;
 use Plugin\EInvoice\Contracts\Data\InvoiceParty;
@@ -109,6 +110,12 @@ final readonly class Invoices
     {
         $invoice = Invoice::query()->find($invoiceId);
         if ($invoice === null || $invoice->status !== InvoiceStatus::Pending) {
+            return;
+        }
+        // Sự kiện huỷ đơn có thể mất (R40): không phát hành hoá đơn của đơn đã huỷ.
+        if ($this->orders->find($invoice->order_id)?->status === OrderStatus::Cancelled) {
+            $this->orderCancelled($invoice->order_id);
+
             return;
         }
         $provider = $this->provider();

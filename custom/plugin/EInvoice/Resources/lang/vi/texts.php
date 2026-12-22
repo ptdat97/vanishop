@@ -99,5 +99,6 @@ return [
     ],
     'operations' => [
         'process' => ['label' => 'Phát hành hoá đơn điện tử', 'description' => 'Thử phát hành lại các hoá đơn điện tử đến hạn.'],
+        'verify' => ['label' => 'Rà hoá đơn bị thiếu', 'description' => 'Lập bù hoá đơn điều chỉnh khi trả hàng, và liệt kê đơn đã giao chưa có hoá đơn để nhân viên lập ở trang đơn. Không tự lập hoá đơn gốc.'],
     ],
 ];

@@ -21,6 +21,7 @@ use Plugin\EInvoice\Application\BuyerDetails;
 use Plugin\EInvoice\Application\EInvoiceSettings;
 use Plugin\EInvoice\Application\Invoices;
 use Plugin\EInvoice\Console\ProcessCommand;
+use Plugin\EInvoice\Console\VerifyInvoicesCommand;
 use Plugin\EInvoice\Contracts\EInvoiceProvider;
 use Plugin\EInvoice\Database\EInvoiceDemoContent;
 use Plugin\EInvoice\Infrastructure\ManualProvider;
@@ -66,12 +67,14 @@ final class EInvoiceServiceProvider extends PluginServiceProvider
 
         $this->schedule(function (Schedule $schedule): void {
             $schedule->command('vani:einvoice:process')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+            $schedule->command('vani:einvoice:verify')->dailyAt('04:15')->withoutOverlapping()->onOneServer();
         });
         $this->operationTasks([
             new OperationTask('einvoice.process', 'vani:einvoice:process', 'vani-einvoice::texts.operations.process.label', 'vani-einvoice::texts.operations.process.description', OperationTask::ORDERS),
+            new OperationTask('einvoice.verify', 'vani:einvoice:verify', 'vani-einvoice::texts.operations.verify.label', 'vani-einvoice::texts.operations.verify.description', OperationTask::ORDERS),
         ]);
         if ($this->app->runningInConsole()) {
-            $this->commands([ProcessCommand::class]);
+            $this->commands([ProcessCommand::class, VerifyInvoicesCommand::class]);
         }
     }
 

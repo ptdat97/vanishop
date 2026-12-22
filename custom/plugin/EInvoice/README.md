@@ -6,6 +6,7 @@ Khung hoá đơn điện tử — [đặc tả](../../../docs/05-plugin/specs/ei
 - **Lập hoá đơn** theo cài đặt `issue_on`: khi giao thành công (`OrderDelivered`, mặc định), khi hoàn tất (`OrderCompleted`) hoặc nhân viên bấm. `consumer_invoices` (mặc định bật): lập cả cho khách lẻ.
 - **Dữ liệu hoá đơn** từ `OrderReader` (số liệu đã chốt trên đơn): dòng hàng theo số lượng hiện tại, phí dịch vụ (`feeLines`), phí giao (thuế suất `shipping_tax_rate_bp`, mặc định 10%). Tổng dòng phải khớp tổng đơn.
 - **Hàng đợi**: job `ProcessInvoice` + lệnh `vani:einvoice:process` mỗi 5 phút. Lỗi tạm (`EInvoiceRejected::temporary`) thử lại sau 1/5/30/120/480 phút (tối đa 5 lần); lỗi dữ liệu → "Lỗi", nhân viên sửa người mua rồi phát hành lại.
+- **Rà hằng ngày**: `vani:einvoice:verify` lập bù hoá đơn điều chỉnh bị thiếu, báo đơn chưa có hoá đơn gốc (không tự lập).
 - **Nhà cung cấp `manual`** (mặc định): hoá đơn chờ nhân viên nhập số đã xuất ở phần mềm khác.
 - **Trả hàng** (`ReturnResolved`): hoá đơn điều chỉnh giảm theo dòng trả. **Đơn huỷ**: hoá đơn chưa xuất bị huỷ. Nhân viên huỷ / lập hoá đơn thay thế cho hoá đơn đã xuất.
 - **Admin**: thẻ "Hoá đơn điện tử" + lịch sử trên trang đơn, trang Bán hàng → Hoá đơn điện tử. Quyền `einvoice.view`, `einvoice.manage`.
