@@ -1,0 +1,27 @@
+# Quét khoá lộ (R21, docs/15-security/security.md §9). Chạy: scripts/ci/secret-scan.sh
+# Chỉ bỏ qua đúng giá trị giả đã rà; không bỏ qua cả thư mục hay cả loại tệp (kể cả test).
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Giá trị giả trong test và tên khoá cài đặt, đã rà 2026-12-22"
+condition = "AND"
+regexTarget = "secret"
+regexes = [
+    '''^TESTSECRETVNPAY0123456789ABCDEF$''',
+    '''^6f1c1d4e-1a2b-4c3d-9e8f-0011223344(55|66)$''',
+    '''^parity-blade-01$''',
+    '''^mat-khau-cu-12345$''',
+    '''^ga4_measurement_id$''',
+]
+paths = [
+    '''/Tests/Feature/[A-Za-z]+Test\.php$''',
+    '''^custom/plugin/TrackingPixels/TrackingPixelsServiceProvider\.php$''',
+]
+
+[[allowlists]]
+description = "Cache PHPStan lỡ commit 2026-10-02 (đã gỡ ở 14288ca9): hash và token phiên cục bộ đã hết hiệu lực"
+condition = "AND"
+commits = ["6210e8bee1f12a15a6b003ed33b85010cfd9f7ed"]
+paths = ['''^storage/framework/phpstan/cache/''']

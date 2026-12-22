@@ -52,7 +52,7 @@
 | R19 | **Không biến Modular Monolith thành distributed monolith.** Không tách service chỉ vì "đẹp"; muốn tách phải có ADR kèm số liệu vận hành. Module trong cùng process không gọi nhau bằng HTTP. | ADR |
 | R20 | API công khai (Storefront/Admin/Integration) có version; không thay đổi phá vỡ trong cùng version. | Contract test |
 | R32 | **Schema event tích hợp là API công khai** ([docs/api/schemas](../api/schemas/README.md)): thêm trường tuỳ chọn → giữ v1; xoá/đổi kiểu/đổi nghĩa → v2 + `schema_version` mới, phát song song v1 trong thời gian chuyển đổi. Payload không lộ id tự tăng nội bộ. | `PayloadSchemaTest` (luồng thật khớp schema) |
-| R21 | Không để secret/API key trong source code hay trong log. | CI secret scan |
+| R21 | Không để secret/API key trong source code hay trong log. | CI secret scan (`scripts/ci/secret-scan.sh`) cho source; log do review |
 | R22 | Mọi request, command, event, message tích hợp đều mang **correlation id**. | Test middleware + review |
 | R23 | Mã VaniShop không được chứa mã BeikeShop ([clean-room](clean-room-license.md)). | CI grep + audit |
 

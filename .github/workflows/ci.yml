@@ -15,6 +15,18 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  secrets:
+    name: secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Secret scan (gitleaks, toàn bộ lịch sử)
+        run: ./scripts/ci/secret-scan.sh
+
   quality:
     runs-on: ubuntu-latest
     timeout-minutes: 20

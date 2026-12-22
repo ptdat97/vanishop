@@ -90,6 +90,8 @@ Bắt đầu bằng P0-1 và P0-4 vì không phải chờ hạ tầng. P0-3, P0-
 
 ### P0-6. Tự rà bảo mật
 
+> 🟡 Secret scan trong CI xong 2026-12-22: đã quét toàn bộ lịch sử, không có khoá còn hiệu lực; khoá giả bị chặn khi thử trên bản clone. Còn hai lệnh kiểm tra và rà quyền, HTTPS, cookie trên staging.
+
 - **Vấn đề:** mở bán mềm chưa có pentest, và tài liệu ghi CI có secret scan nhưng CI chưa có.
 - **Giải pháp:** thêm secret scan vào CI; chạy `vani:security:check` và `vani:production:check`; rà quyền từng vai trò, HTTPS, cookie và đường dẫn Admin trên staging.
 - **Phạm vi:** CI, [security](../15-security/security.md), staging. Công cụ quét là dependency mới của CI, cần duyệt khi làm.

@@ -1,6 +1,6 @@
 # Security
 
-> Trạng thái: **Partially Implemented**. Đã có: guard `staff`, đăng nhập Admin + rate limit, RBAC theo vai trò (toàn cửa hàng), audit log append-only và các kiểm soát ADR-020 (đường dẫn Admin cấu hình được, cookie phiên riêng, IP allowlist, noindex, chính sách mật khẩu, audit IP mới). Brand không phải phạm vi quyền và không có global scope `BelongsToBrand` ([ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)). Chưa có: SSO, maker-checker, secret scan trong CI. **Không dùng 2FA** ([ADR-020](../19-adr/ADR-020-admin-path-no-2fa.md)).
+> Trạng thái: **Partially Implemented**. Đã có: guard `staff`, đăng nhập Admin + rate limit, RBAC theo vai trò (toàn cửa hàng), audit log append-only và các kiểm soát ADR-020 (đường dẫn Admin cấu hình được, cookie phiên riêng, IP allowlist, noindex, chính sách mật khẩu, audit IP mới). Brand không phải phạm vi quyền và không có global scope `BelongsToBrand` ([ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)). Secret scan chạy trong CI (§9). Chưa có: SSO, maker-checker. **Không dùng 2FA** ([ADR-020](../19-adr/ADR-020-admin-path-no-2fa.md)).
 
 ## 1. Tách biệt người dùng
 
@@ -145,6 +145,8 @@ Test: `tests/Feature/Security/SafeHostAndClientIpTest.php`, `tests/Feature/Trust
 
 ## 9. Secret
 
-- Không để secret trong source code, fixture hay log (rule R21). CI chạy secret scan (gitleaks).
+- Không để secret trong source code, fixture hay log (rule R21). CI quét toàn bộ lịch sử git bằng gitleaks ở mỗi lần push và PR (job `secret scan`, `scripts/ci/secret-scan.sh`); xoá khoá ở commit sau vẫn bị báo.
+- Khi bị báo: khoá thật thì **thu hồi và cấp lại trước**, rồi mới sửa code; repo công khai nên coi như đã lộ. Giá trị giả thì thêm đúng giá trị đó vào `.gitleaks.toml`, không bỏ qua cả thư mục.
+- Giới hạn: gitleaks nhận theo dạng khoá và tên biến, nên khoá không có dạng riêng vẫn có thể lọt. Việc quét không thay cho rà soát khi review.
 - Secret hạ tầng nằm trong `.env`/secret manager của môi trường; credential của plugin nằm trong settings đã mã hoá, key mã hoá tách khỏi DB.
 - Xoay vòng `APP_KEY` theo quy trình có `APP_PREVIOUS_KEYS` (Laravel hỗ trợ), không làm mất dữ liệu đã mã hoá.
