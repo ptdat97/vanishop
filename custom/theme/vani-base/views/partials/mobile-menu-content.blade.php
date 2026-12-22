@@ -22,4 +22,6 @@
         @include('theme::partials.mobile-category-nav.sidebar')
         @include('theme::partials.mobile-category-nav.content')
     </div>
+
+    @include('theme::partials.mobile-category-nav.rows')
 </div>

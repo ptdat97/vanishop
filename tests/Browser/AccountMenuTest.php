@@ -22,7 +22,7 @@ function accountMenuPage(bool $mobile): mixed
     }
 
     return $page->fill('email', $customer->email)->fill('password', H::PASSWORD)
-        ->click('form[data-vani-login] button[type="submit"]')
+        ->click('form[data-vani-login]:has(#vani-page-login-email) button[type="submit"]')
         ->assertPathIs('/tai-khoan')
         ->wait(0.5);
 }

@@ -83,7 +83,7 @@ it('khách đăng nhập trên điện thoại: hai size vào giỏ, bỏ chọn
     C::promotion(['name' => 'Giảm 10%'], ['GIAM10' => null]);
     $customer = H::account('0912345678');
     $page = visit('/tai-khoan/dang-nhap')->on()->mobile()
-        ->fill('email', $customer->email)->fill('password', H::PASSWORD)->click('form[data-vani-login] button[type="submit"]')->wait(1)
+        ->fill('email', $customer->email)->fill('password', H::PASSWORD)->click('form[data-vani-login]:has(#vani-page-login-email) button[type="submit"]')->wait(1)
         ->assertPathIs('/tai-khoan');
 
     // Thêm size S rồi size M từ cùng trang sản phẩm.

@@ -69,6 +69,9 @@ export function mountMobileCategoryNav(root) {
     if (!root || root.dataset.state === 'ready' || root.dataset.state === 'loading') return;
 
     const tabList = root.querySelector('[data-cnav-tabs]');
+    const split = root.querySelector('[data-cnav-split]');
+    const rowsBox = root.querySelector('[data-cnav-rows-box]');
+    const rows = root.querySelector('[data-cnav-rows]');
     const sidebar = root.querySelector('[data-cnav-sidebar]');
     const content = root.querySelector('[data-cnav-content]');
     const panelsBox = root.querySelector('[data-cnav-panels]');
@@ -207,7 +210,9 @@ export function mountMobileCategoryNav(root) {
         tabList.replaceChildren();
         panelsBox.replaceChildren();
         panels.clear();
-        tabs = nodes.map((node) => {
+        const branchNodes = nodes.filter((node) => node.children.length > 0);
+        const rowNodes = nodes.filter((node) => node.children.length === 0);
+        tabs = branchNodes.map((node) => {
             const tab = template('tab');
             tab.id = `vani-cnav-tab-${node.key}`;
             tab.dataset.key = node.key;
@@ -218,6 +223,17 @@ export function mountMobileCategoryNav(root) {
             tabList.append(tab);
             return tab;
         });
+        rows?.replaceChildren();
+        rowNodes.forEach((node) => {
+            const row = template('row');
+            if (!row) return;
+            setLink(row.querySelector('[data-cnav-link]'), node.url);
+            setText(row, '[data-cnav-name]', node.name);
+            showBadge(row, node.badge);
+            rows?.append(row);
+        });
+        if (split) split.hidden = branchNodes.length === 0;
+        if (rowsBox) rowsBox.hidden = rowNodes.length === 0;
         if (emptyStore) emptyStore.hidden = nodes.length > 0;
         if (tabs[0]) select(tabs[0], { behavior: 'instant' });
         root.dataset.state = 'ready';

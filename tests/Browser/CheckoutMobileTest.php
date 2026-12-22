@@ -210,7 +210,7 @@ it('khách đăng nhập chọn địa chỉ đã lưu: điền người nhận,
     }
     // Cùng một trang trình duyệt (cùng phiên): đăng nhập rồi mua ngay.
     $page = visit('/tai-khoan/dang-nhap')->on()->mobile()
-        ->fill('email', $customer->email)->fill('password', H::PASSWORD)->click('form[data-vani-login] button[type="submit"]')->wait(1)
+        ->fill('email', $customer->email)->fill('password', H::PASSWORD)->click('form[data-vani-login]:has(#vani-page-login-email) button[type="submit"]')->wait(1)
         ->assertPathIs('/tai-khoan')
         ->navigate("/san-pham/{$this->s->product->slug}?sku={$this->s->sku}")
         ->click('Mua ngay')

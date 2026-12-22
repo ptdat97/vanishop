@@ -24,7 +24,7 @@ it('cập nhật giá, tài khoản và số món sau khi khách đăng nhập',
 
     $page->navigate('/tai-khoan/dang-nhap')
         ->fill('email', $customer->email)->fill('password', H::PASSWORD)
-        ->click('form[data-vani-login] button[type="submit"]')
+        ->click('form[data-vani-login]:has(#vani-page-login-email) button[type="submit"]')
         ->assertPathIs('/tai-khoan')
         ->navigate("/san-pham/{$variant->product->slug}?sku={$variant->sku}")
         ->waitForEvent('networkidle')
@@ -56,7 +56,7 @@ it('ẩn giá với khách chưa đăng nhập: vùng DOM thay sau (lọc danh s
 
     $page = visit('/tai-khoan/dang-nhap')
         ->fill('email', $customer->email)->fill('password', H::PASSWORD)
-        ->click('form[data-vani-login] button[type="submit"]')
+        ->click('form[data-vani-login]:has(#vani-page-login-email) button[type="submit"]')
         ->assertPathIs('/tai-khoan')
         ->navigate('/')
         ->assertScript('window.vaniSession.signed_in', true);
