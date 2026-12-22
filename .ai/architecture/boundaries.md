@@ -43,7 +43,7 @@ Domain ─✗─► Illuminate\Database, Illuminate\Support\Facades, Illuminate\
 | R9/D4 | Controller không query | `ModuleBoundaryTest` |
 | R11, ADR-042 | Chỉ chủ bảng query bảng; plugin không chạm bảng tồn | `ModuleBoundaryTest`, `MicrokernelTest` |
 | R12 | Checkout không gọi HTTP; gọi ngoài sau `ExternalCalls::guard()` | `ArchitectureTest`, `TransactionBoundaryTest` |
-| R26 | Extension point có TAG có contract test + implementation | `ModuleBoundaryTest` |
+| R26 | Extension point có TAG có contract test + implementation; hook có listener trong repo (ngoại lệ: `HOOKS_WITHOUT_LISTENER`, chỉ được ngắn lại) | `ModuleBoundaryTest` |
 | Quy ước backend | File class có `strict_types`; class cụ thể `final` (trừ lớp cha); action Admin kiểm tra quyền (trực tiếp, FormRequest/trait, helper, service phân quyền cài đặt) | `ModuleConventionsTest` |
 | Quy ước plugin | Plugin có README (§10.5); implement contract Core có bộ kit `Modules\*\Testing\<Interface>Contract` thì gọi `define()` trong Tests (§10.4); `strict_types`/`final`; action route Admin kiểm tra quyền | `PluginConventionsTest` |
 | R16, R17 | Không cột FLOAT/DOUBLE/DECIMAL (migration module/plugin); không UPDATE/DELETE hàng loạt trên bảng sổ (trừ chuyển sang `*_archive`) | `MoneyLedgerTest` |

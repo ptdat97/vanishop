@@ -168,6 +168,37 @@ it('P4/R26: mỗi điểm mở rộng có TAG có bộ contract test trong Testi
     expect($missing)->toBe([]);
 });
 
+/**
+ * Hook `filter`/`validate`/slot Admin chưa có listener trong repo, Owner cho giữ (ADR-055 §4) — chỉ được ngắn lại. Thêm hook
+ * mới thì kèm Core hoặc plugin dùng nó, không thêm vào đây.
+ */
+const HOOKS_WITHOUT_LISTENER = [
+    'vani.cart.validate_line', 'vani.catalog.listing.query', 'vani.checkout.payment_methods', 'vani.checkout.shipping_options',
+    'vani.integration.order_payload', 'vani.payment.before_refund', 'vani.product.before_save', 'vani.returns.before_approve',
+    'vani.service.customer.profile_attributes', 'vani.service.fulfillment.shipment_data',
+];
+
+it('R26: mỗi hook của Core có ít nhất một listener thật trong Core hoặc plugin (slot storefront: StorefrontTest kiểm theme có vẽ)', function () {
+    $listeners = '';
+    foreach ([base_path('modules'), base_path('custom/plugin')] as $root) {
+        foreach (boundaryFiles($root) as $path) {
+            $listeners .= file_get_contents($path);
+        }
+    }
+    $unused = [];
+    foreach (glob(base_path('modules/*/hooks.php')) ?: [] as $file) {
+        foreach (require $file as $name => $hook) {
+            $storefrontSlot = $hook['type'] === 'slot' && str_starts_with($name, 'vani.storefront.');
+            if (! $storefrontSlot && preg_match('/\bon(Filter|Validate|Slot)\(\s*\''.preg_quote($name, '/').'\'/', $listeners) !== 1) {
+                $unused[] = $name;
+            }
+        }
+    }
+    sort($unused);
+
+    expect($unused)->toBe(HOOKS_WITHOUT_LISTENER);
+});
+
 it('C1: module thương mại chỉ dùng API khai báo của Identity/Extension (Contracts, Events, Facades, Domain value type), không dùng Model của Shared (settings, pháp nhân)', function () {
     $modules = require base_path('config/modules.php');
     $offenders = [];

@@ -134,6 +134,8 @@ Bắt đầu bằng P0-1 và P0-4 vì không phải chờ hạ tầng. P0-3, P0-
 
 ### P1-3. Test người dùng của hook và sửa tài liệu lệch
 
+> ✅ Xong 2026-12-22 (`tests/Architecture/ModuleBoundaryTest.php`): 10 hook chưa ai dùng nằm trong danh sách đóng.
+
 - **Loại:** Should Have.
 - **Vấn đề:** luật R26 đòi mỗi điểm mở rộng có người dùng, nhưng test chỉ kiểm contract gắn tag. R39 lệch code (tên bước Larastan trong CI đã sửa cùng P0-4).
 - **Giải pháp:** mở rộng test sang hook, kèm danh sách ngoại lệ dẫn ADR-055. Không gỡ hook nào. Sửa chỗ tài liệu lệch.
