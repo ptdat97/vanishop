@@ -18,5 +18,9 @@
     "conflicts": [],
     "permissions": [],
     "author": "VaniShop Team",
-    "assets": "public"
+    "assets": "public",
+    "data": {
+        "owned": ["plg_preorder_movements"],
+        "references": {}
+    }
 }
