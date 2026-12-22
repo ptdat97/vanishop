@@ -1,6 +1,6 @@
 {{--
-    Header điện thoại (< md): nút menu trái, logo giữa, giỏ phải. Tìm kiếm, tài khoản nằm trong menu di động (ô tìm kiếm +
-    thanh điều hướng dưới). Nút menu cần JS (mở <dialog>): chưa có JS thì ẩn, cột trái để trống cho logo vẫn ở giữa.
+    Header điện thoại (< md): nút menu trái, logo giữa, giỏ phải. Tìm kiếm, tài khoản có trong menu di động và
+    thanh điều hướng dưới. Nút menu cần JS (mở <dialog>): chưa có JS thì ẩn, cột trái để trống cho logo vẫn ở giữa.
 --}}
 <div class="container grid min-h-14 grid-cols-[1fr_auto_1fr] items-center gap-x-2 md:hidden" data-vani-header="mobile">
     <button type="button" class="vani-header-action hidden justify-self-start"

@@ -118,7 +118,7 @@ it('tiêu đề mỗi cột footer được dịch, xuất bản và khôi phụ
     $this->get("{$this->url}?location=footer_1")->assertInertia(fn (Assert $page) => $page->where('menu.title.en', $title['en']));
 });
 
-it('menu mobile toàn màn hình: danh mục chia đôi dựng từ menu "Di động" đã phân giải (nhúng JSON)', function () {
+it('menu mobile toàn màn hình: tab danh mục dựng từ menu "Di động" đã phân giải (nhúng JSON)', function () {
     $this->put("{$this->url}/mobile", ['items' => [
         ($this->item)([
             'link' => ['type' => 'route', 'value' => 'storefront.brands'],

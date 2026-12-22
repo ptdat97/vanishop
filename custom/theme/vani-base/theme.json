@@ -18,7 +18,7 @@
             "mega": true
         },
         "mobile": {
-            "label": "Menu di động (danh mục chia đôi)",
+            "label": "Menu di động",
             "depth": 3,
             "image_depth": 3
         },

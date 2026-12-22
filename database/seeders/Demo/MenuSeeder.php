@@ -64,7 +64,7 @@ final class MenuSeeder extends Seeder
     }
 
     /**
-     * Menu di động (danh mục chia đôi của vani-base, 3 cấp, ảnh mọi cấp): cấp 1 = cột trái (ảnh = banner), cấp 2 có con =
+     * Menu di động (tab danh mục của vani-base, 3 cấp, ảnh mọi cấp): cấp 1 = tab (ảnh = banner), cấp 2 có con =
      * tiêu đề nhóm, mục lá = ô lưới có ảnh; cấp 1 không con (Lookbook, Tin tức) = link thẳng. Ảnh lấy từ sản phẩm demo.
      * "Nữ" có ảnh riêng cho điện thoại.
      *

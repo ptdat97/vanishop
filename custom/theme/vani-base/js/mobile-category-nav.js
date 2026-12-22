@@ -1,33 +1,35 @@
 /*
- * Split Category Navigation trong menu di động (theme::partials.mobile-menu-content).
+ * Danh mục trong menu di động (theme::partials.mobile-menu-content).
  *
  * Hai nguồn, chuẩn hoá về cùng một node `{key, name, url, badge, image_url, banner, children}`:
  * - Menu "Di động" của Admin (đã phân giải ở server, nhúng ở `script[data-cnav-items]`): ảnh cấp 1 = banner, ảnh cấp sâu
  *   hơn = ô lưới.
  * - Chưa có menu → cây danh mục Catalog qua Storefront API (`data-source`, X-Vani-Locale), tải lần đầu mở drawer;
  *   không có banner (muốn có banner thì tạo menu "Di động").
- * Mỗi mục cấp 1 là một tab ở cột trái của vùng chia đôi; mục lá có URL mở liên kết trực tiếp.
- * Markup lấy từ <template data-cnav-template="…"> do Blade render (theme con override được); JS chỉ điền chữ bằng
+ * Mục cấp 1 có con là một tab ở dải ngang; mục cấp 1 không con là link sau các tab.
+ * Markup lấy từ <template data-cnav-template="…"> do Blade render; JS chỉ điền chữ bằng
  * textContent, link và ảnh.
  *
  * Nhóm nội dung chỉ dựa vào cấu trúc cây (dùng chung mọi ngành hàng):
- * - Cấp 2 có con → mỗi mục cấp 2 là một nhóm, lưới là các con; cấp 2 không con gom vào nhóm đầu mang tên mục cấp 1.
+ * - Cấp 2 có con → mỗi mục cấp 2 là một nhóm, lưới là các con; cấp 2 không con gom vào nhóm đầu, không
+ *   tiêu đề (tên mục cấp 1 đã ở tab và "Xem tất cả").
  * - Không mục cấp 2 nào có con → một nhóm là lưới cấp 2.
+ * - Cả nhóm không mục nào có ảnh → danh sách chữ thay cho lưới ô trống.
  */
 
 const SLUG_PLACEHOLDER = '__vani_slug__';
 
-/** Chia nội dung cột phải của một mục cấp 1 thành các nhóm {title, node|null, items}. */
+/** Chia nội dung của một mục cấp 1 thành các nhóm {node|null, items}; node null = nhóm không tiêu đề. */
 export function sectionsFor(node) {
     const children = node.children ?? [];
     const grouped = children.filter((child) => (child.children ?? []).length > 0);
     if (grouped.length === 0) {
-        return children.length === 0 ? [] : [{ title: node.name, node: null, items: children }];
+        return children.length === 0 ? [] : [{ node: null, items: children }];
     }
     const leaves = children.filter((child) => (child.children ?? []).length === 0);
-    const sections = leaves.length === 0 ? [] : [{ title: node.name, node: null, items: leaves }];
+    const sections = leaves.length === 0 ? [] : [{ node: null, items: leaves }];
 
-    return [...sections, ...grouped.map((child) => ({ title: child.name, node: child, items: child.children }))];
+    return [...sections, ...grouped.map((child) => ({ node: child, items: child.children }))];
 }
 
 /** Menu Admin (`{label, url, badge, image_url, children}`) → node. */
@@ -69,11 +71,10 @@ export function mountMobileCategoryNav(root) {
     if (!root || root.dataset.state === 'ready' || root.dataset.state === 'loading') return;
 
     const tabList = root.querySelector('[data-cnav-tabs]');
-    const split = root.querySelector('[data-cnav-split]');
     const rowsBox = root.querySelector('[data-cnav-rows-box]');
     const rows = root.querySelector('[data-cnav-rows]');
-    const sidebar = root.querySelector('[data-cnav-sidebar]');
-    const content = root.querySelector('[data-cnav-content]');
+    const tabStrip = root.querySelector('[data-cnav-tab-strip]');
+    const scroller = root.querySelector('[data-cnav-scroll]');
     const panelsBox = root.querySelector('[data-cnav-panels]');
     const skeletons = [...root.querySelectorAll('[data-cnav-skeleton]')];
     const errorBox = root.querySelector('[data-cnav-error]');
@@ -118,8 +119,8 @@ export function mountMobileCategoryNav(root) {
         image.src = url;
     }
 
-    function buildItem(node) {
-        const item = template('item');
+    function buildItem(node, type) {
+        const item = template(type);
         if (!item) return null;
         setLink(item.querySelector('[data-cnav-link]'), node.url);
         setText(item, '[data-cnav-name]', node.name);
@@ -134,14 +135,9 @@ export function mountMobileCategoryNav(root) {
         const element = template('banner');
         const image = element?.querySelector('[data-cnav-image]');
         if (!element || !image) return null;
-        setLink(element, banner.url ?? node.url);
-        image.alt = banner.alt ?? banner.title ?? node.name ?? '';
+        setLink(element, node.url);
+        image.alt = node.name ?? '';
         image.src = banner.image_url;
-        if (banner.title || banner.subtitle) {
-            setText(element, '[data-cnav-banner-title]', banner.title);
-            setText(element, '[data-cnav-banner-subtitle]', banner.subtitle);
-            element.querySelector('[data-cnav-banner-text]')?.removeAttribute('hidden');
-        }
         return element;
     }
 
@@ -154,35 +150,42 @@ export function mountMobileCategoryNav(root) {
             const banner = buildBanner(node.banner, node);
             if (banner) panel.append(banner);
         }
+        const all = safeUrl(node.url) ? template('all') : null;
+        if (all) {
+            setLink(all, node.url);
+            setText(all, '[data-cnav-name]', node.name);
+            panel.append(all);
+        }
 
         sectionsFor(node).forEach((section) => {
             const element = template('section');
             if (!element) return;
             const title = element.querySelector('[data-cnav-section-title]');
-            if (title) {
-                title.textContent = section.title ?? '';
-                setLink(title, section.node?.url);
+            if (section.node) {
+                setText(title, '[data-cnav-name]', section.node.name);
+                setLink(title.querySelector('[data-cnav-link]'), section.node.url);
+            } else {
+                title.remove();
             }
             const grid = element.querySelector('[data-cnav-grid]');
+            const list = element.querySelector('[data-cnav-list]');
+            const illustrated = section.items.some((child) => safeUrl(child.image_url));
+            grid.hidden = !illustrated;
+            list.hidden = illustrated;
+            grid.toggleAttribute('data-few', section.items.length <= 2);
             section.items.forEach((child) => {
-                const item = buildItem(child);
-                if (item && grid) grid.append(item);
+                const item = buildItem(child, illustrated ? 'item' : 'text-item');
+                if (item) (illustrated ? grid : list).append(item);
             });
             panel.append(element);
         });
 
-        const all = safeUrl(node.url) ? template('all') : null;
-        if (all) {
-            setLink(all.querySelector('[data-cnav-link]'), node.url);
-            setText(all, '[data-cnav-name]', node.name);
-            panel.append(all);
-        }
         return panel;
     }
 
     function centerTab(tab, behavior = 'smooth') {
-        if (!sidebar || !tab) return;
-        sidebar.scrollTo({ top: tab.offsetTop - (sidebar.clientHeight - tab.offsetHeight) / 2, behavior });
+        if (!tabStrip || !tab) return;
+        tabStrip.scrollTo({ left: tab.offsetLeft - (tabStrip.clientWidth - tab.offsetWidth) / 2, behavior });
     }
 
     function select(tab, { focus = false, behavior = 'smooth' } = {}) {
@@ -200,7 +203,7 @@ export function mountMobileCategoryNav(root) {
         panels.forEach((panel, panelKey) => {
             panel.hidden = panelKey !== key;
         });
-        if (content) content.scrollTop = 0;
+        if (scroller) scroller.scrollTop = 0;
         centerTab(tab, behavior);
         if (focus) tab.focus();
     }
@@ -232,7 +235,10 @@ export function mountMobileCategoryNav(root) {
             showBadge(row, node.badge);
             rows?.append(row);
         });
-        if (split) split.hidden = branchNodes.length === 0;
+        if (tabStrip) {
+            tabStrip.hidden = nodes.length === 0;
+            tabStrip.toggleAttribute('data-links-only', branchNodes.length === 0);
+        }
         if (rowsBox) rowsBox.hidden = rowNodes.length === 0;
         if (emptyStore) emptyStore.hidden = nodes.length > 0;
         if (tabs[0]) select(tabs[0], { behavior: 'instant' });
@@ -275,11 +281,11 @@ export function mountMobileCategoryNav(root) {
             }
             if (event.target.closest('[data-cnav-retry]')) load();
         });
-        // Bàn phím cho tablist dọc: ↑ ↓ Home End (Enter/Space = bấm).
+        // Bàn phím cho tablist ngang: ← → Home End (Enter/Space = bấm).
         root.addEventListener('keydown', (event) => {
             const index = tabs.indexOf(event.target);
             if (index < 0) return;
-            const next = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: tabs.length - 1 }[event.key];
+            const next = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1 }[event.key];
             if (next === undefined) return;
             event.preventDefault();
             const tab = tabs[(next + tabs.length) % tabs.length];

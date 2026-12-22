@@ -7,8 +7,8 @@ use Modules\Storefront\Application\Menus\MenuRepository;
 require_once __DIR__.'/../../modules/Catalog/Tests/Feature/CatalogTestHelpers.php';
 
 /*
-| Menu di động (Split Category Navigation): mở drawer → tải cây danh mục từ Storefront API, nhóm theo cấu trúc cây, bấm
-| danh mục cấp 1 đổi nội dung bên phải; màn 375px không tràn ngang, không lỗi JS.
+| Menu di động (tab danh mục): mở drawer → tải cây danh mục từ Storefront API, nhóm theo cấu trúc cây, bấm
+| danh mục cấp 1 đổi nội dung bên dưới; màn 375px không tràn ngang, không lỗi JS.
 */
 
 beforeEach(function () {
@@ -33,14 +33,20 @@ it('mở menu di động, nhóm danh mục theo cây và đổi danh mục cấp
     $page->click('[data-vani-mobile-menu-open]')
         ->assertVisible('#vani-cnav-tab-'.mobileNavCategoryId('my-pham'))
         ->assertAttribute('#vani-cnav-tab-'.mobileNavCategoryId('my-pham'), 'aria-selected', 'true')
-        // Nhóm đầu: cấp 2 không con (Nước hoa) dưới tên cấp 1; nhóm sau: Chăm sóc da → Serum.
+        // Mở menu không nhảy vào ô tìm kiếm (bàn phím điện thoại che danh mục).
+        ->assertScript("document.activeElement.matches('[data-vani-drawer-close]')", true)
+        // Danh mục chưa có ảnh → danh sách chữ, không phải lưới ô trống. Nhóm đầu: cấp 2 không con (Nước hoa) dưới tên cấp 1; nhóm sau: Chăm sóc da → Serum.
         ->assertSeeIn('#vani-cnav-tab-'.mobileNavCategoryId('my-pham').'-panel', 'Nước hoa')
         ->assertSeeIn('#vani-cnav-tab-'.mobileNavCategoryId('my-pham').'-panel', 'Chăm sóc da')
-        ->assertSeeIn('#vani-cnav-tab-'.mobileNavCategoryId('my-pham').'-panel', 'Serum');
+        ->assertSeeIn('#vani-cnav-tab-'.mobileNavCategoryId('my-pham').'-panel', 'Serum')
+        ->assertScript("[...document.querySelectorAll('[data-cnav-panels] [data-cnav-grid]')].every((grid) => grid.getClientRects().length === 0)", true)
+        ->keys('#vani-cnav-tab-'.mobileNavCategoryId('my-pham'), 'ArrowRight')
+        ->assertAttribute('#vani-cnav-tab-'.mobileNavCategoryId('gia-dung'), 'aria-selected', 'true')
+        ->click('#vani-cnav-tab-'.mobileNavCategoryId('my-pham'));
 
-    // Quà tặng không có con → dòng link full ngang dưới vùng chia đôi, không phải tab.
+    // Quà tặng không có con → link trong dải tab, không phải tab.
     $page->assertMissing('#vani-cnav-tab-'.mobileNavCategoryId('qua-tang'))
-        ->assertSeeIn('[data-cnav-rows]', 'Quà tặng')
+        ->assertSeeIn('[data-cnav-tab-strip] [data-cnav-rows]', 'Quà tặng')
         ->assertAttributeContains('[data-cnav-rows] a', 'href', '/danh-muc/qua-tang');
 
     $page->click('#vani-cnav-tab-'.mobileNavCategoryId('gia-dung'))
@@ -52,7 +58,7 @@ it('mở menu di động, nhóm danh mục theo cây và đổi danh mục cấp
         ->assertNoJavaScriptErrors();
 });
 
-it('menu "Di động": mục có con là tab (mở sẵn tab đầu), mục không con là dòng full ngang theo thứ tự', function () {
+it('menu "Di động": mục có con là tab (mở sẵn tab đầu), mục không con là link sau các tab, theo thứ tự', function () {
     $item = fn (array $overrides): array => ['link' => null, 'label' => [], 'badge' => null, 'enabled' => true, 'children' => [], ...$overrides];
     $menus = app(MenuRepository::class);
     $menus->saveDraft('mobile', [
@@ -74,18 +80,20 @@ it('menu "Di động": mục có con là tab (mở sẵn tab đầu), mục khô
         ->assertNoJavaScriptErrors();
 });
 
-it('menu "Di động" không mục nào có con: bỏ vùng chia đôi, chỉ còn danh sách dòng', function () {
+it('menu "Di động" không mục nào có con: không có tab, link xếp thành danh sách dọc', function () {
     $item = fn (array $overrides): array => ['link' => null, 'label' => [], 'badge' => null, 'enabled' => true, 'children' => [], ...$overrides];
     $menus = app(MenuRepository::class);
     $menus->saveDraft('mobile', [
         $item(['link' => ['type' => 'route', 'value' => 'storefront.brands'], 'label' => ['vi' => 'Thương hiệu']]),
+        $item(['link' => ['type' => 'route', 'value' => 'storefront.track'], 'label' => ['vi' => 'Tra cứu đơn']]),
     ]);
     $menus->publish('mobile');
 
     visit('/')->resize(375, 812)
         ->click('[data-vani-mobile-menu-open]')
         ->assertVisible('[data-cnav-rows]')
-        ->assertMissing('[data-cnav-split]')
+        ->assertScript("document.querySelectorAll('[data-cnav-tabs] [role=tab]').length", 0)
+        ->assertScript("(() => { const [first, second] = [...document.querySelectorAll('[data-cnav-rows] a')].map((link) => link.getBoundingClientRect()); return first.left === second.left && second.top >= first.bottom; })()", true)
         ->assertNoJavaScriptErrors();
 });
 

@@ -1,12 +1,11 @@
-<div class="border-t border-border" data-cnav-rows-box hidden>
-    <ul data-cnav-rows>
-    </ul>
+{{-- Mục cấp 1 không có mục con: link trong dải tab (cạnh tablist, không phải tab), mở trang ngay. --}}
+<div class="group-data-links-only:w-full" data-cnav-rows-box hidden>
+    <ul class="flex gap-6 group-data-links-only:flex-col group-data-links-only:gap-0" data-cnav-rows></ul>
     <template data-cnav-template="row">
-        <li>
-            <a class="flex min-h-12 items-center justify-between border-b border-border px-4 text-sm text-foreground" data-cnav-link>
+        <li class="group-data-links-only:border-b group-data-links-only:border-border">
+            <a class="flex h-13 items-center gap-1.5 text-base whitespace-nowrap text-muted active:text-primary group-data-links-only:text-foreground" data-cnav-link>
                 <span data-cnav-name></span>
-                <span class="rounded-[var(--radius-theme)] bg-subtle px-1.5 text-[9px] font-medium uppercase text-muted" data-cnav-badge="new" hidden>{{ __('theme::catalog.new') }}</span>
-                <span class="rounded-[var(--radius-theme)] bg-subtle px-1.5 text-[9px] font-medium uppercase text-muted" data-cnav-badge="sale" hidden>{{ __('theme::catalog.sale') }}</span>
+                @include('theme::partials.mobile-category-nav.badge')
             </a>
         </li>
     </template>
