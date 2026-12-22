@@ -13,6 +13,7 @@ use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Shared\Contracts\Data\OperationTask;
 use Plugin\Workflow\Application\EventListeners;
 use Plugin\Workflow\Application\NotificationTypes;
+use Plugin\Workflow\Console\CatchUpCommand;
 use Plugin\Workflow\Console\RunDueCommand;
 use Plugin\Workflow\Database\WorkflowDemoContent;
 use Plugin\Workflow\Persistence\WorkflowRun;
@@ -57,14 +58,16 @@ final class WorkflowServiceProvider extends PluginServiceProvider
         $this->app->make(NotificationTypes::class)->defineAll();
 
         if ($this->app->runningInConsole()) {
-            $this->commands([RunDueCommand::class]);
+            $this->commands([RunDueCommand::class, CatchUpCommand::class]);
         }
         $this->schedule(function (Schedule $schedule): void {
             $schedule->command('vani:workflow:run-due')->everyMinute()->withoutOverlapping(5);
+            $schedule->command('vani:workflow:catch-up')->hourlyAt(25)->withoutOverlapping()->onOneServer();
         });
         $this->prunableModels([WorkflowRun::class]);
         $this->operationTasks([
             new OperationTask('workflow.run-due', 'vani:workflow:run-due', 'vani-workflow::texts.operations.run_due.label', 'vani-workflow::texts.operations.run_due.description', OperationTask::INTEGRATION),
+            new OperationTask('workflow.catch-up', 'vani:workflow:catch-up', 'vani-workflow::texts.operations.catch_up.label', 'vani-workflow::texts.operations.catch_up.description', OperationTask::INTEGRATION),
         ]);
     }
 }

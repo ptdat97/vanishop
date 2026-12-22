@@ -836,6 +836,7 @@ Lịch của các lệnh Laravel/gói ngoài không có tiền tố `vani:`: `ba
 | `vani:einvoice:process` | `vani.einvoice` | `--limit=100` | 5 phút | Phát hành hoá đơn điện tử đến hạn thử lại |
 | `vani:einvoice:verify` | `vani.einvoice` | `--days=7` | 04:15 | Lập bù hoá đơn điều chỉnh khi trả hàng. In số đơn đã giao (hoặc hoàn tất) chưa có hoá đơn: nhân viên lập ở trang đơn. Tuần đầu sau khi bật plugin có thể gồm đơn giao trước đó |
 | `vani:workflow:run-due` | `vani.workflow` | `--limit=100` | Mỗi phút | Chạy lượt tự động hoá đến hạn: hết hạn chờ, thử lại, job bị mất |
+| `vani:workflow:catch-up` | `vani.workflow` | | Hằng giờ (phút 25) | Tạo lượt cho việc trong 24 giờ qua mà luật chưa nhận được sự kiện, gồm cả phát mã và gửi tin. Chạy lại không phát trùng. Log cảnh báo khi có lượt bù |
 | `vani:warehouse:stock-card` | `vani.warehouse` | `{sku}`, `--location=`, `--limit=100` | | Xem thẻ kho của SKU từ sổ biến động |
 | `vani:warehouse:reconcile` | `vani.warehouse` | `--source=`, `--file=`, `--json=`, `--dry-run` | | Đối soát tồn với nguồn ngoài theo snapshot JSON. `--dry-run` chỉ ghi bảng đối soát, không áp số |
 

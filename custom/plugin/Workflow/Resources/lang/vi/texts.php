@@ -120,5 +120,6 @@ return [
     ],
     'operations' => [
         'run_due' => ['label' => 'Chạy tự động hoá đến hạn', 'description' => 'Chạy các bước tự động hoá đến giờ: hết thời gian chờ, thử lại, việc bị mất.'],
+        'catch_up' => ['label' => 'Chạy bù tự động hoá bị lỡ', 'description' => 'Tìm việc trong 24 giờ qua mà luật đang bật chưa xử lý (vd. máy chủ khởi động lại giữa chừng) rồi chạy luật, gồm cả phát mã và gửi tin. Chạy lại không phát trùng.'],
     ],
 ];

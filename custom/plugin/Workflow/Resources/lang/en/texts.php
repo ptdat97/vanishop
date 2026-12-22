@@ -120,5 +120,6 @@ return [
     ],
     'operations' => [
         'run_due' => ['label' => 'Run due automations', 'description' => 'Runs automation steps that are due: wait timeouts, retries, lost jobs.'],
+        'catch_up' => ['label' => 'Catch up missed automations', 'description' => 'Finds events from the last 24 hours that active rules did not process (e.g. a server restart), then runs those rules, including vouchers and messages. Safe to run again.'],
     ],
 ];

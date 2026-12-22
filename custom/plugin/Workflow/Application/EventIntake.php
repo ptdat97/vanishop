@@ -27,31 +27,43 @@ final class EventIntake
         $rules = WorkflowRule::query()->where('trigger', $trigger)->where('active', true)->orderBy('id')->get();
         $created = [];
         foreach ($rules as $rule) {
-            $key = self::dedupeKey($rule, $subject, $subjectKey, $eventKey);
-            $inserted = DB::table('plg_workflow_runs')->insertOrIgnore([
-                'rule_id' => $rule->id,
-                'rule_version' => $rule->lock_version,
-                'trigger' => $trigger,
-                'order_id' => $subject->orderId,
-                'customer_id' => $subject->customerId,
-                'shipment_id' => $subject->shipmentId,
-                'subject' => $subject->data === [] ? null : json_encode($subject->data),
-                'dedupe_key' => $key,
-                'status' => WorkflowRun::PENDING,
-                'attempts' => 0,
-                'due_at' => now()->addMinutes(self::FALLBACK_MINUTES),
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-            if ($inserted === 1) {
-                $created[] = (int) DB::table('plg_workflow_runs')->where('dedupe_key', $key)->value('id');
+            $runId = $this->start($rule, $subject, $subjectKey, $eventKey);
+            if ($runId !== null) {
+                $created[] = $runId;
             }
-        }
-        foreach ($created as $runId) {
-            ProcessRun::dispatch($runId)->afterCommit();
         }
 
         return $created;
+    }
+
+    /**
+     * Ghi một lượt của luật rồi đẩy job; khoá chống trùng đã có thì không làm gì.
+     */
+    public function start(WorkflowRule $rule, RunSubject $subject, string $subjectKey, string $eventKey): ?int
+    {
+        $key = self::dedupeKey($rule, $subject, $subjectKey, $eventKey);
+        $inserted = DB::table('plg_workflow_runs')->insertOrIgnore([
+            'rule_id' => $rule->id,
+            'rule_version' => $rule->lock_version,
+            'trigger' => $rule->trigger,
+            'order_id' => $subject->orderId,
+            'customer_id' => $subject->customerId,
+            'shipment_id' => $subject->shipmentId,
+            'subject' => $subject->data === [] ? null : json_encode($subject->data),
+            'dedupe_key' => $key,
+            'status' => WorkflowRun::PENDING,
+            'attempts' => 0,
+            'due_at' => now()->addMinutes(self::FALLBACK_MINUTES),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        if ($inserted !== 1) {
+            return null;
+        }
+        $runId = (int) DB::table('plg_workflow_runs')->where('dedupe_key', $key)->value('id');
+        ProcessRun::dispatch($runId)->afterCommit();
+
+        return $runId;
     }
 
     /**
