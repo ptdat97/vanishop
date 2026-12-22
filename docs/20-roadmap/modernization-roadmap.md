@@ -49,7 +49,7 @@ Bắt đầu bằng P0-1 và P0-4 vì không phải chờ hạ tầng. P0-3, P0-
 
 ### P0-2. MySQL managed và diễn tập khôi phục
 
-> 🟡 Đã chọn Viettel Cloud 2026-12-22, có hướng dẫn dựng và kiểm instance ([production §4.4a](../18-operations/production.md#44a-mysql-managed-viettel-cloud)). Còn dựng staging và diễn tập.
+> 🟡 Đã chọn Viettel Cloud 2026-12-22, có hướng dẫn dựng và kiểm instance ([production §4.4a](../18-operations/production.md#44a-mysql-managed-viettel-cloud)). Đã thử 2026-12-22 trên staging Docker (MySQL 8.4.13, `90cdfe6e`): `vani:backup:drill --fresh --with-files` đạt; tắt nóng ứng dụng rồi MySQL khi đang nhận 240 đơn/phút, 161 đơn báo thành công đều có trong DB, tồn và hàng giữ không lệch. Còn PITR và RPO, RTO: phải đo trên instance Viettel.
 
 - **Vấn đề:** backup mỗi ngày một lần không đạt RPO ≤ 5 phút.
 - **Giải pháp:** thuê MySQL 8.4 managed có PITR; giữ `backup:run` làm bản sao độc lập; diễn tập theo [quy trình mất VPS](../18-operations/production.md#diễn-tập-mất-vps-trước-khi-mở-bán).
@@ -60,6 +60,8 @@ Bắt đầu bằng P0-1 và P0-4 vì không phải chờ hạ tầng. P0-3, P0-
 - **Test:** khôi phục tới một giao dịch đánh dấu; ngắt kết nối DB trước, trong và sau commit của đơn thử, rồi đối chiếu đơn, tồn và tiền.
 
 ### P0-3. Đo tải mức mở bán mềm
+
+> 🟡 Chạy thử 1 phút trên staging Docker 2026-12-22: 30 đơn/phút, 50 trang/giây, 20 API/giây đạt mọi ngưỡng (p95 đặt đơn 143 ms). Chưa tính là nghiệm thu: cần 10 phút trên hạ tầng Viettel.
 
 - **Vấn đề:** chưa biết sức chịu tải trên cấu hình thật.
 - **Giải pháp:** chạy `scripts/load/storefront.js` với `ORDERS_PER_MIN=30 PAGE_RPS=50 API_RPS=20 DURATION=10m` trên staging nối MySQL managed.

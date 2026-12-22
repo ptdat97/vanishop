@@ -275,7 +275,7 @@ Trong `/etc/mysql/mysql.conf.d/mysqld.cnf`, giữ `bind-address = 127.0.0.1`. Đ
 
 ### 4.4a MySQL managed (Viettel Cloud)
 
-Máy chủ ứng dụng và DB ở **Viettel Cloud** ([ADR-018](../19-adr/ADR-018-infrastructure-vietnam.md#nhà-cung-cấp-đã-chọn)). Dựng **staging trước**, cùng loại dịch vụ và cùng cách nối mạng với production; hai môi trường dùng instance DB, bucket và mật khẩu riêng.
+Máy chủ ứng dụng và DB ở **Viettel Cloud** ([ADR-018](../19-adr/ADR-018-infrastructure-vietnam.md#nhà-cung-cấp-đã-chọn)). Staging chạy bằng Docker ([§13](#13-staging-và-dev-bằng-docker), Owner 2026-12-22), nên PITR, mạng riêng và độ trễ tới DB chỉ kiểm được trên chính hạ tầng Viettel: nghiệm thu ở cuối mục này làm **sau khi dựng production và trước khi nhận đơn thật**.
 
 **Tạo ở trang quản trị của nhà cung cấp**
 
@@ -319,12 +319,12 @@ VANI_BACKUP_S3_BUCKET=<bucket backup>
 VANI_BACKUP_S3_ENDPOINT=https://...   # khi khác endpoint của bucket ảnh; kèm _REGION, _KEY, _SECRET, _PATH_STYLE
 ```
 
-Sau đó làm tiếp từ §4.5. **Staging xong khi:**
+Sau đó làm tiếp từ §4.5. **Nghiệm thu trước khi nhận đơn thật:**
 
 1. `vani:production:check --runtime` và `vani:security:check` không có lỗi.
 2. `backup:run` rồi `vani:backup:drill --fresh --with-files` đạt. Khi thiếu quyền `PROCESS`, `mysqldump` in lỗi "dump tablespaces" nhưng bản dump vẫn đủ.
 3. PITR: đặt một đơn đánh dấu, ghi giờ, đợi 5 phút rồi khôi phục ra **instance mới** tới ngay sau giờ đó và thấy đơn. Ghi RPO, RTO theo [diễn tập mất VPS](#diễn-tập-mất-vps-trước-khi-mở-bán).
-4. Đo tải mức mở bán mềm ([P0-3](../20-roadmap/modernization-roadmap.md#p0-3-đo-tải-mức-mở-bán-mềm)).
+4. Đo tải mức mở bán mềm ([P0-3](../20-roadmap/modernization-roadmap.md#p0-3-đo-tải-mức-mở-bán-mềm)) với DB nháp, rồi tạo lại DB trống và để trống `VANI_LOAD_TEST_IPS`.
 
 ### 4.5 Redis (tuỳ chọn)
 
@@ -717,6 +717,7 @@ docker compose restart app                                            # dựng l
 docker compose exec -u www-data app php artisan vani:production:check --runtime
 ```
 
+- Máy đang có `.env` của dev: clone repo ra thư mục riêng (vd. `../vanishop-staging`) và đặt `COMPOSE_PROJECT_NAME`, vì compose đọc `.env` cùng thư mục. `APP_PORT=127.0.0.1:8080` để máy khác trong mạng không vào được.
 - Cổng: web `APP_PORT` (mặc định 8080), Mailpit `MAILPIT_PORT` (8025). Tên miền + HTTPS: đặt reverse proxy (Caddy, Nginx) trước cổng web và `VANI_TRUSTED_PROXIES`.
 - `vani:security:check` trên staging báo lỗi `APP_ENV`/`APP_URL`/`VANI_LOAD_TEST_IPS` là đúng (staging không phải production); các kiểm tra còn lại phải sạch.
 - Email: compose ép `MAIL_MAILER=smtp` tới Mailpit. Không đặt SMTP thật ở Admin → Cài đặt → Email gửi đi trên staging — cấu hình Admin thắng `.env`.
