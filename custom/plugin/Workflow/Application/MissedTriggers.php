@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Plugin\Workflow\Application;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Log;
 use Modules\Customer\Contracts\CustomerDirectory;
@@ -152,7 +153,7 @@ final readonly class MissedTriggers
             return 0;
         }
         $received = [];
-        $runs = WorkflowRun::query()->whereIn('rule_id', $rules->modelKeys())->where(fn ($query) => $query
+        $runs = WorkflowRun::query()->whereIn('rule_id', $rules->modelKeys())->where(fn (Builder $query): Builder => $query
             ->whereIn('order_id', array_values(array_unique(array_filter(array_map(fn (Occurrence $occurrence): ?int => $occurrence->subject->orderId, $occurrences)))))
             ->orWhereIn('customer_id', array_values(array_unique(array_filter(array_map(fn (Occurrence $occurrence): ?int => $occurrence->subject->orderId === null ? $occurrence->subject->customerId : null, $occurrences)))))
         )->get(['rule_id', 'trigger', 'order_id', 'customer_id', 'subject']);
