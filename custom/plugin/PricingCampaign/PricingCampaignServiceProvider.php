@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace Plugin\PricingCampaign;
 
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\App;
 use Modules\Extension\Contracts\DemoContent;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Pricing\Contracts\ListPriceReader;
 use Modules\Pricing\Events\PriceChanged;
+use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Storefront\Contracts\Data\SlotView;
 use Modules\Storefront\Contracts\StorefrontBlock;
 use Plugin\PricingCampaign\Application\PricingCampaigns;
+use Plugin\PricingCampaign\Console\SyncCampaignPricesCommand;
 use Plugin\PricingCampaign\Database\PricingCampaignDemoContent;
 use Plugin\PricingCampaign\Infrastructure\CampaignBlock;
 use Plugin\PricingCampaign\Infrastructure\CampaignPresenter;
@@ -53,6 +56,17 @@ final class PricingCampaignServiceProvider extends PluginServiceProvider
                 $this->app->make(PricingCampaigns::class)->listPricesChanged($event->variantIds);
             }
         });
+
+        // Sự kiện trên chạy sau commit nên có thể mất: rà lại mỗi đêm, sau khi Core tính lại giá set (03:10).
+        if ($this->app->runningInConsole()) {
+            $this->commands([SyncCampaignPricesCommand::class]);
+        }
+        $this->schedule(function (Schedule $schedule): void {
+            $schedule->command('vani:pricing-campaign:sync')->dailyAt('03:15')->withoutOverlapping()->onOneServer();
+        });
+        $this->operationTasks([
+            new OperationTask('pricing-campaign.sync', 'vani:pricing-campaign:sync', 'vani-pricing-campaign::texts.operations.sync.label', 'vani-pricing-campaign::texts.operations.sync.description', OperationTask::CATALOG),
+        ]);
 
         $this->contribute(StorefrontBlock::TAG, CampaignBlock::class);
         $this->storefrontViews($this->pluginPath('Resources/views'), 'vani-pricing-campaign');

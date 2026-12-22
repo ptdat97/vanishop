@@ -27,6 +27,9 @@ return [
         'limit' => 'Số sản phẩm',
         'limit_help' => '1–24, mặc định 8.',
     ],
+    'operations' => [
+        'sync' => ['label' => 'Rà giá chiến dịch', 'description' => 'Tính lại giá chiến dịch chưa kết thúc khi giá niêm yết đã đổi mà giá chiến dịch chưa theo. Chiến dịch khớp thì không ghi gì.'],
+    ],
     'storefront' => [
         'page_title' => 'Ưu đãi',
         'page_empty' => 'Hiện chưa có chương trình ưu đãi nào.',

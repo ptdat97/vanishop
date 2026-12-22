@@ -27,6 +27,9 @@ return [
         'limit' => 'Number of products',
         'limit_help' => '1–24, default 8.',
     ],
+    'operations' => [
+        'sync' => ['label' => 'Check campaign prices', 'description' => 'Recalculates prices of campaigns that have not ended when the list price changed but the campaign price did not. Campaigns that already match are left alone.'],
+    ],
     'storefront' => [
         'page_title' => 'Deals',
         'page_empty' => 'There are no deals right now.',

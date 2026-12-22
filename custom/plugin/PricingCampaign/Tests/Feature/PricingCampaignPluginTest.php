@@ -1,8 +1,10 @@
 <?php
 
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as Catalog;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as Checkout;
@@ -18,10 +20,12 @@ use Modules\Pricing\Contracts\Data\PricingContext;
 use Modules\Pricing\Contracts\Data\QuotaLine;
 use Modules\Pricing\Contracts\PriceQuotas;
 use Modules\Pricing\Contracts\PriceResolver;
+use Modules\Pricing\Events\PriceChanged;
 use Modules\Pricing\Persistence\Models\PriceList;
 use Modules\Promotion\Persistence\Models\Campaign;
 use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
 use Modules\Storefront\Testing\StorefrontBlockContract;
+use Plugin\PricingCampaign\Console\SyncCampaignPricesCommand;
 use Plugin\PricingCampaign\Database\PricingCampaignDemoContent;
 use Plugin\PricingCampaign\Infrastructure\CampaignBlock;
 use Plugin\PricingCampaign\Infrastructure\CampaignPresenter;
@@ -39,6 +43,7 @@ beforeEach(function () {
     });
     app()->register(PricingCampaignServiceProvider::class);
     app(PluginActivation::class)->flush();
+    app(Kernel::class)->registerCommand(app(SyncCampaignPricesCommand::class));
     $this->freezeTime();
 
     ['s' => $this->s, 'm' => $this->m] = Checkout::store(); // Đầm lụa: S 300.000, M 200.000
@@ -97,6 +102,38 @@ it('giá niêm yết đổi → giá chiến dịch tính lại; xoá chiến d�
     expect(Catalog::seed(fn () => PriceList::query()->whereKey($campaign->price_list_id)->exists()))->toBeFalse()
         ->and(Campaign::query()->whereKey($campaign->campaign_id)->exists())->toBeFalse()
         ->and(($this->price)($this->s))->toBe(500_000);
+});
+
+it('mất sự kiện đổi giá niêm yết: vani:pricing-campaign:sync tính lại giá chiến dịch lệch, chiến dịch khớp thì không ghi', function () {
+    $this->post($this->base, ($this->payload)())->assertSessionHasNoErrors();
+    $lockVersion = fn (): int => (int) DB::table('price_lists')->where('managed_by', PricingCampaignServiceProvider::ID)->value('lock_version');
+    $before = $lockVersion();
+    $this->artisan('vani:pricing-campaign:sync')->expectsOutputToContain('Đã tính lại giá 0 chiến dịch')->assertSuccessful();
+    expect($lockVersion())->toBe($before);
+
+    Event::forget(PriceChanged::class);
+    Catalog::seed(fn () => app(PriceListService::class)->setPrices(PriceList::query()->where('code', 'base')->firstOrFail(), [
+        ['variant_id' => $this->s->id, 'amount' => 500_000, 'compare_at_amount' => null],
+    ]));
+    expect(($this->price)($this->s))->toBe(240_000);
+
+    $this->artisan('vani:pricing-campaign:sync')->expectsOutputToContain('Đã tính lại giá 1 chiến dịch')->assertSuccessful();
+    expect(($this->price)($this->s))->toBe(400_000);
+});
+
+it('vani:pricing-campaign:sync: chiến dịch không tính được giữ giá cũ và báo lý do; chiến dịch đã dừng thì bỏ qua', function () {
+    $this->post($this->base, ($this->payload)([], ['strategy' => 'amount', 'value' => 100_000]))->assertSessionHasNoErrors();
+    Event::forget(PriceChanged::class);
+    Catalog::seed(fn () => app(PriceListService::class)->setPrices(PriceList::query()->where('code', 'base')->firstOrFail(), [
+        ['variant_id' => $this->s->id, 'amount' => 150_000, 'compare_at_amount' => null],
+    ]));
+
+    $this->artisan('vani:pricing-campaign:sync')->expectsOutputToContain('Flash sale 12.12')->assertFailed();
+    // 150.000 − 100.000 vượt trần giảm 50%: bảng giá chiến dịch giữ 200.000, khách mua theo giá niêm yết thấp hơn.
+    expect((int) DB::table('prices')->where('price_list_id', PricingCampaign::query()->sole()->price_list_id)->where('variant_id', $this->s->id)->value('amount'))->toBe(200_000);
+
+    PricingCampaign::query()->update(['status' => 'stopped']);
+    $this->artisan('vani:pricing-campaign:sync')->assertSuccessful();
 });
 
 it('storefront: trang sản phẩm có đếm ngược và suất còn lại, trang Ưu đãi + API + block liệt kê chiến dịch; ngoài khung giờ thì giá về giá thường', function () {

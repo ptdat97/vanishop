@@ -32,6 +32,7 @@ use Modules\Shared\Support\StoreLocale;
  * @property string $status draft | active | stopped
  * @property int|null $price_list_id
  * @property int|null $campaign_id
+ * @property string|null $prices_hash bộ giá đã ghi sang Core
  * @property int $lock_version
  */
 final class PricingCampaign extends Model

@@ -13,7 +13,7 @@ Admin → Marketing → **Chiến dịch giá** (quyền `pricing_campaign.view`
 - Sản phẩm: thêm theo tên hoặc cả danh mục; mỗi sản phẩm chọn đồng giá / giảm % / giảm tiền, suất và giới hạn mỗi khách riêng; "Áp cho ô trống / tất cả". Bảng hiện giá niêm yết và giá chiến dịch xem trước.
 - Cảnh báo không chặn: suất lớn hơn tồn bán được, sản phẩm ở chiến dịch khác chạy cùng lúc. Chặn: giá không thấp hơn giá niêm yết, giảm vượt mức tối đa của cửa hàng.
 
-Mỗi chiến dịch đồng bộ thành bảng giá do plugin quản lý (`ManagedPriceLists`, kèm suất `PriceQuotas`) và một Campaign của Core (`Campaigns::sync`, báo cáo dùng chung) — hai nơi đó chỉ xem. Giá tính cho mọi size/màu từ giá niêm yết (`ListPriceReader`), làm tròn lên tới 1.000đ; giá niêm yết đổi thì giá chiến dịch tự tính lại.
+Mỗi chiến dịch đồng bộ thành bảng giá do plugin quản lý (`ManagedPriceLists`, kèm suất `PriceQuotas`) và một Campaign của Core (`Campaigns::sync`, báo cáo dùng chung) — hai nơi đó chỉ xem. Giá tính cho mọi size/màu từ giá niêm yết (`ListPriceReader`), làm tròn lên tới 1.000đ; giá niêm yết đổi thì giá chiến dịch tự tính lại. `vani:pricing-campaign:sync` (03:15 hằng ngày) tính lại chiến dịch bị lệch khi sự kiện đổi giá bị mất; chiến dịch không tính được giữ giá cũ và được báo kèm lý do.
 
 ## Storefront
 

@@ -100,23 +100,11 @@ final class PricingCampaigns
     public function sync(PricingCampaign $campaign): void
     {
         $campaign->loadMissing('items');
-        $byProduct = $this->variants->ofProducts($campaign->items->pluck('product_id')->all());
-        $listPrices = $this->listPrices->forVariants(array_map(fn (VariantData $variant): int => $variant->id, array_merge(...array_values($byProduct ?: [[]]))));
+        ['prices' => $prices, 'owner' => $owner, 'priced' => $priced] = $this->prices($campaign);
 
-        $prices = [];
-        $owner = [];
         $quotas = [];
         foreach ($campaign->items as $index => $item) {
-            $priced = 0;
-            foreach ($byProduct[$item->product_id] ?? [] as $variant) {
-                $price = isset($listPrices[$variant->id]) ? CampaignPricing::price($item->strategy, $item->value, $listPrices[$variant->id]) : null;
-                if ($price !== null) {
-                    $prices[$variant->id] = $price;
-                    $owner[$variant->id] = $index;
-                    $priced++;
-                }
-            }
-            if ($priced === 0) {
+            if (! isset($priced[$index])) {
                 throw ValidationException::withMessages(["items.{$index}.value" => __('vani-pricing-campaign::texts.not_below_list_price')]);
             }
             if ($item->quota !== null || $item->per_customer !== null) {
@@ -159,7 +147,7 @@ final class PricingCampaigns
             recurrence: $recurrence,
             editRoute: self::EDIT_ROUTE,
         ));
-        $campaign->forceFill(['price_list_id' => $listId, 'campaign_id' => $campaignId])->saveQuietly();
+        $campaign->forceFill(['price_list_id' => $listId, 'campaign_id' => $campaignId, 'prices_hash' => $this->hash($prices)])->saveQuietly();
     }
 
     /**
@@ -183,5 +171,70 @@ final class PricingCampaigns
                 report($invalid);
             }
         }
+    }
+
+    /**
+     * Chiến dịch chưa kết thúc có giá đã ghi khác giá tính từ giá niêm yết lúc này (sự kiện đổi giá bị mất, R40) → ghi lại.
+     * Chiến dịch khớp thì không ghi gì. Không tính được (vd. vượt trần giảm) thì giữ giá cũ và trả lý do cho người chạy lệnh.
+     *
+     * @return array{synced: int, failed: array<string, string>} tên chiến dịch => lý do
+     */
+    public function syncStale(): array
+    {
+        $result = ['synced' => 0, 'failed' => []];
+        foreach (PricingCampaign::query()->where('status', '!=', 'stopped')->where('ends_at', '>', now())->orderBy('id')->pluck('id') as $id) {
+            try {
+                $result['synced'] += (int) DB::transaction(function () use ($id): bool {
+                    // Khoá: nhân viên đang lưu cùng chiến dịch thì chờ, không ghi đè bằng dòng sản phẩm cũ.
+                    $campaign = PricingCampaign::query()->with('items')->lockForUpdate()->find($id);
+                    if ($campaign === null || $campaign->prices_hash === $this->hash($this->prices($campaign)['prices'])) {
+                        return false;
+                    }
+                    $this->sync($campaign);
+
+                    return true;
+                });
+            } catch (ValidationException $invalid) {
+                $result['failed'][(string) PricingCampaign::query()->whereKey($id)->value('name')." (#{$id})"] = $invalid->getMessage();
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Giá chiến dịch của từng SKU theo giá niêm yết lúc này; SKU không rẻ hơn giá niêm yết thì không có mặt.
+     *
+     * @return array{prices: array<int, int>, owner: array<int, int>, priced: array<int, true>} SKU => giá, SKU => vị trí dòng sản phẩm, vị trí các dòng có giá
+     */
+    private function prices(PricingCampaign $campaign): array
+    {
+        $byProduct = $this->variants->ofProducts($campaign->items->pluck('product_id')->all());
+        $listPrices = $this->listPrices->forVariants(array_map(fn (VariantData $variant): int => $variant->id, array_merge(...array_values($byProduct ?: [[]]))));
+        $prices = [];
+        $owner = [];
+        $priced = [];
+        foreach ($campaign->items as $index => $item) {
+            foreach ($byProduct[$item->product_id] ?? [] as $variant) {
+                $price = isset($listPrices[$variant->id]) ? CampaignPricing::price($item->strategy, $item->value, $listPrices[$variant->id]) : null;
+                if ($price !== null) {
+                    $prices[$variant->id] = $price;
+                    $owner[$variant->id] = $index;
+                    $priced[$index] = true;
+                }
+            }
+        }
+
+        return ['prices' => $prices, 'owner' => $owner, 'priced' => $priced];
+    }
+
+    /**
+     * @param  array<int, int>  $prices
+     */
+    private function hash(array $prices): string
+    {
+        ksort($prices);
+
+        return hash('sha256', (string) json_encode($prices));
     }
 }

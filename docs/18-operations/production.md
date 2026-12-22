@@ -524,7 +524,7 @@ Lịch của Core (giờ VN; plugin đang bật có thêm lệnh riêng — xem 
 | 5 phút | `vani:cart:detect-abandoned`, `vani:payment:refunds`, `vani:plugin:finish-draining`, `horizon:snapshot` |
 | 15 phút | `vani:plugin:health` |
 | Hằng giờ | `vani:integration:reconcile-orders`, `vani:orders:complete-delivered`, `vani:cache:prune-durable` (dọn dòng hết hạn của bảng `cache_durable` và `cache`) |
-| Hằng ngày | 01:30 `backup:clean` · 02:00 `backup:run` · 03:10 `vani:pricing:sync-list-prices` · 03:20 `vani:catalog:refresh-collections` · 03:30 `vani:inventory:verify`, `model:prune` · 03:45 `vani:returns:purge-attachments` · 03:50 `vani:orders:verify-holds` · 03:55 `vani:fulfillment:verify-shipments` · 04:00 `vani:payment:verify` · 04:10 `vani:integration:prune` · 04:25 `auth:clear-resets` (staff, staff_invites, customers, customer_email_verifications), `sanctum:prune-expired` · 04:30 `vani:audit:archive` · 04:40 `vani:product-views:flush --compact` (plugin `vani.product-views`) · 09:00 `backup:monitor` |
+| Hằng ngày | 01:30 `backup:clean` · 02:00 `backup:run` · 03:10 `vani:pricing:sync-list-prices` · 03:15 `vani:pricing-campaign:sync` · 03:20 `vani:catalog:refresh-collections` · 03:30 `vani:inventory:verify`, `model:prune` · 03:45 `vani:returns:purge-attachments` · 03:50 `vani:orders:verify-holds` · 03:55 `vani:fulfillment:verify-shipments` · 04:00 `vani:payment:verify` · 04:10 `vani:integration:prune` · 04:25 `auth:clear-resets` (staff, staff_invites, customers, customer_email_verifications), `sanctum:prune-expired` · 04:30 `vani:audit:archive` · 04:40 `vani:product-views:flush --compact` (plugin `vani.product-views`) · 09:00 `backup:monitor` |
 
 Kiểm tra sau khi cài:
 
@@ -789,7 +789,7 @@ Cột **Lịch** ghi lệnh mà scheduler tự chạy, theo giờ cửa hàng (�
 |---|---|---|---|
 | `vani:catalog:rebuild-listing` | `--product=` | | Dựng lại read model danh sách sản phẩm và chỉ mục giá. Dùng khi listing/lọc sai lệch dữ liệu gốc. Chạy lại an toàn |
 | `vani:catalog:refresh-collections` | `--all` | 03:20 | Tính lại thành viên bộ sưu tập tự động theo thời gian. `--all` tính lại mọi bộ sưu tập |
-| `vani:pricing:sync-list-prices` | | 03:10 | Ghi giá niêm yết thấp nhất sang Catalog để lọc/sắp xếp theo giá. Chạy lại an toàn |
+| `vani:pricing:sync-list-prices` | | 03:10 | Tính lại giá set theo giá các món, rồi ghi giá niêm yết thấp nhất sang Catalog để lọc/sắp xếp theo giá. Chạy lại an toàn |
 | `vani:pricing:sync-sale-prices` | | Mỗi phút | Tính lại giá bán thấp nhất khi đã qua mốc lịch bảng giá |
 | `vani:pricing:explain` | `{sku}`, `--customer=` | | Giải thích giá hiện tại của SKU: bảng giá đã xét, lý do thắng, bảng bị loại, plugin đổi giá. Dùng khi khách hoặc nhân viên hỏi "sao giá này" |
 | `vani:media:cache` | `--clear`, `--warm` | | Xoá và/hoặc tạo trước ảnh thu nhỏ (`public/cache`). Chạy sau khi đổi kích thước, chất lượng, bật/tắt `vani.media-webp` (operations §5). Nhiều máy: chạy trên từng máy |
@@ -830,6 +830,7 @@ Lịch của các lệnh Laravel/gói ngoài không có tiền tố `vani:`: `ba
 | `vani:loyalty:replay` | `vani.loyalty` | `--days=7` | 03:15 | Bù điểm cho đơn huỷ, trả hàng, hoàn tất mà sổ điểm chưa ghi. Chạy lại an toàn. Tăng `--days` khi plugin đã tắt lâu hơn 7 ngày |
 | `vani:loyalty:tiers` | `vani.loyalty` | | 03:40 | Xét lại hạng thành viên, thưởng điểm sinh nhật |
 | `vani:loyalty:verify` | `vani.loyalty` | | | Đối soát số dư điểm với sổ điểm và lô |
+| `vani:pricing-campaign:sync` | `vani.pricing-campaign` | | 03:15 | Tính lại giá chiến dịch chưa kết thúc bị lệch với giá niêm yết. Chiến dịch không tính được (vd. vượt trần giảm) giữ giá cũ, in lý do và báo lỗi |
 | `vani:einvoice:process` | `vani.einvoice` | `--limit=100` | 5 phút | Phát hành hoá đơn điện tử đến hạn thử lại |
 | `vani:workflow:run-due` | `vani.workflow` | `--limit=100` | Mỗi phút | Chạy lượt tự động hoá đến hạn: hết hạn chờ, thử lại, job bị mất |
 | `vani:warehouse:stock-card` | `vani.warehouse` | `{sku}`, `--location=`, `--limit=100` | | Xem thẻ kho của SKU từ sổ biến động |
