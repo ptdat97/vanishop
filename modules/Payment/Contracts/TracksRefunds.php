@@ -10,7 +10,8 @@ use Modules\Shared\Contracts\PluginApi;
 
 /**
  * Interface tuỳ chọn cho cổng hoàn bất đồng bộ: tra trạng thái lệnh hoàn đã gửi. `vani:payment:refunds` gọi cho các khoản
- * hoàn còn "đang hoàn"; không có interface này thì Core gọi lại `refund()` cùng khoá idempotency.
+ * hoàn còn "đang hoàn" mà cổng đã trả lời; lệnh chưa kịp gửi, hoặc cổng không có interface này, thì Core gọi `refund()` cùng
+ * khoá idempotency.
  */
 #[PluginApi]
 interface TracksRefunds extends RefundsPayments

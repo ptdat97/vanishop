@@ -236,8 +236,8 @@ final class RefundService
 
     /**
      * Chốt các khoản hoàn còn "đang hoàn" quá `$olderThanMinutes` phút (`vani:payment:refunds`): cổng hoàn bất đồng bộ báo
-     * `Pending`, hoặc tiến trình chết trước khi gọi cổng. Cổng `TracksRefunds` → tra trạng thái; cổng khác → gọi lại
-     * `refund()` cùng khoá idempotency. Trả số khoản hoàn đã chốt (xong hoặc chuyển sang hoàn tay).
+     * `Pending`, hoặc tiến trình chết trước khi gọi cổng. Cổng `TracksRefunds` đã trả lời lệnh hoàn → tra trạng thái;
+     * cổng khác, hoặc lệnh chưa từng gửi tới cổng → gọi `refund()` cùng khoá idempotency. Trả số khoản hoàn đã chốt (xong hoặc chuyển sang hoàn tay).
      */
     public function syncProcessing(int $olderThanMinutes = 10): int
     {
@@ -247,11 +247,20 @@ final class RefundService
                 foreach ($batch as $refund) {
                     $payment = Payment::query()->whereKey($refund->payment_id)->firstOrFail();
                     $gateway = $this->gateways->get($payment->gateway_code);
-                    $settled += $this->executeGatewayRefund($refund, $payment, $gateway instanceof TracksRefunds) === RefundOutcome::Pending ? 0 : 1;
+                    $settled += $this->executeGatewayRefund($refund, $payment, $gateway instanceof TracksRefunds && $this->answered($refund)) === RefundOutcome::Pending ? 0 : 1;
                 }
             });
 
         return $settled;
+    }
+
+    /**
+     * Cổng đã trả lời lệnh hoàn này (có tham chiếu, hoặc dòng đã được chạm sau khi tạo). Chưa → tra trạng thái là vô nghĩa,
+     * khoản hoàn sẽ treo mãi "đang hoàn".
+     */
+    private function answered(Refund $refund): bool
+    {
+        return $refund->gateway_reference !== null || $refund->updated_at?->gt($refund->created_at) === true;
     }
 
     /**

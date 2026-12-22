@@ -42,6 +42,10 @@ return [
         'authorised_amount_does_not_match' => 'Authorised amount does not match the payment',
         'captured_amount_does_not_match' => 'Captured amount does not match the payment',
     ],
+    'unrefunded_payments' => [
+        'collected_twice' => 'The order was paid by another payment and this duplicate has no refund',
+        'order_cancelled' => 'The order was cancelled but its payment is still held without a refund',
+    ],
     'refund_service' => [
         'pay_out_via_label' => 'Pay out via :label',
     ],
@@ -55,6 +59,6 @@ return [
         'expire' => ['label' => 'Expire unpaid orders', 'description' => 'Cancels online-payment orders past their payment deadline, releases stock and restores promotion usage.'],
         'reconcile' => ['label' => 'Query pending payments', 'description' => 'Asks the payment gateway for the status of payments without a result (missing IPN).'],
         'refunds' => ['label' => 'Sync refunds', 'description' => 'Asks the payment gateway for the status of refunds in progress.'],
-        'verify' => ['label' => 'Verify payments', 'description' => 'Compares payments captured in the last 7 days with the gateway. Records differences without fixing them.'],
+        'verify' => ['label' => 'Verify payments', 'description' => 'Compares payments captured in the last 7 days with the gateway and finds money owed to customers without a refund. Records differences without fixing them.'],
     ],
 ];

@@ -37,9 +37,11 @@ Bắt đầu bằng P0-1 và P0-4 vì không phải chờ hạ tầng. P0-3, P0-
 
 ### P0-1. Ghi bền lệnh hoàn tiền
 
+> ✅ Code và test xong 2026-12-22 (`modules/Payment/Tests/Feature/RefundDurabilityTest.php`). Còn thử tắt tiến trình thật trên staging cùng P0-2.
+
 - **Vấn đề:** lệnh hoàn cho khoản thu trùng hoặc về muộn chỉ nằm trong callback sau commit, có thể mất ([đánh giá §5](architecture-assessment.md#5-lỗ-hổng-hoàn-tiền-sau-commit)).
-- **Giải pháp:** trong `PaymentSettlement::capture()`, gọi `refundRemaining` ngay trong transaction, như `settleCancelledOrder` đang làm. Hàm này đã tự hoãn lệnh gọi cổng tới sau commit, và `vani:payment:refunds` nhặt lại lệnh dở. Thêm luật kiểm tra "đơn đã huỷ mà còn giữ tiền" và "đơn thu trùng chưa hoàn" vào hàng đợi đối soát.
-- **Phạm vi:** `modules/Payment` (`PaymentSettlement`, `RefundService`, `PaymentVerifier`). Không đổi hợp đồng plugin.
+- **Giải pháp:** trong `PaymentSettlement::capture()`, gọi `refundRemaining` ngay trong transaction, như `settleCancelledOrder` đang làm. Hàm này đã tự hoãn lệnh gọi cổng tới sau commit, và `vani:payment:refunds` nhặt lại lệnh dở. Thêm luật kiểm tra "đơn đã huỷ mà còn giữ tiền" và "đơn thu trùng chưa hoàn" vào hàng đợi đối soát (`UnrefundedPayments`, chạy trong `vani:payment:verify`). Lệnh hoàn chưa kịp gửi tới cổng `TracksRefunds` thì gửi lại thay vì hỏi trạng thái.
+- **Phạm vi:** `modules/Payment` (`PaymentSettlement`, `RefundService`, `UnrefundedPayments`). Không đổi hợp đồng plugin.
 - **Độ phức tạp:** Medium · **Giá trị:** không giữ nhầm tiền của khách.
 - **Rủi ro:** lỗi khi tạo lệnh hoàn sẽ rollback luôn việc ghi nhận tiền; thứ tự ghi trạng thái thanh toán của đơn thay đổi.
 - **Xong khi:** tiến trình chết ngay sau commit vẫn còn đúng một lệnh hoàn, và khoản lệch luôn hiện trong hàng đợi đối soát.

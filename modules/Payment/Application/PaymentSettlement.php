@@ -323,9 +323,10 @@ final class PaymentSettlement
 
         if ($siblings->contains(fn (Payment $sibling): bool => $sibling->status->everCollected())) {
             // Đơn đã được trả bằng lượt khác (khách thanh toán lại rồi lượt cũ mới báo về): tiền thu trùng → tự hoàn,
-            // trạng thái thanh toán của đơn giữ theo lượt đã thu.
+            // trạng thái thanh toán của đơn giữ theo lượt đã thu. Ghi lệnh hoàn ngay trong transaction này (RefundService chỉ
+            // gọi cổng sau commit): tiến trình chết sau commit vẫn còn lệnh hoàn (L122).
             Log::warning('Đơn đã được thanh toán bằng lượt khác — tự hoàn khoản thu trùng.', ['payment' => $payment->public_id, 'order_id' => $payment->order_id]);
-            DB::afterCommit(fn () => $this->refunds->refundRemaining($payment->id, 'duplicate_payment', "duplicate-payment:{$payment->id}"));
+            $this->refunds->refundRemaining($payment->id, 'duplicate_payment', "duplicate-payment:{$payment->id}");
 
             return;
         }
@@ -339,9 +340,9 @@ final class PaymentSettlement
         $this->transitions->setPaymentStatus($order->id, $orderPaymentStatus, "payment:{$payment->public_id}", $source);
         if ($this->confirmOrder($order, 'payment_captured', $source)) {
             // Đơn đã huỷ (trước đó, đúng lúc IPN đến, hoặc vì hết hàng): đã thu tiền → hoàn phần còn lại (huỷ đơn có thể đã
-            // hoàn trước — tính trong khoá payment, không hoàn hai lần), CSKH theo dõi.
+            // hoàn trước — tính trong khoá payment, không hoàn hai lần), CSKH theo dõi. Cùng transaction như trên.
             Log::warning('Thanh toán về sau khi đơn đã huỷ — tạo yêu cầu hoàn tiền.', ['payment' => $payment->public_id, 'order' => $order->number]);
-            DB::afterCommit(fn () => $this->refunds->refundRemaining($payment->id, 'late_payment_after_cancel', "late-payment:{$payment->id}"));
+            $this->refunds->refundRemaining($payment->id, 'late_payment_after_cancel', "late-payment:{$payment->id}");
         }
     }
 

@@ -10,6 +10,7 @@ Khoản thanh toán, cổng (plugin), callback/IPN, thu khi giao, hoàn tiền, 
 
 - Ghi nhận tiền: khoá payment → ghi giao dịch (unique) → so số tiền → đổi trạng thái theo `PaymentStatus::transitionTo()`.
 - Tổng hoàn ≤ số đã thu; chỉ hoàn khoản đang giữ tiền (`RefundRules`).
+- Tiền phải trả lại khách (đơn huỷ, thu trùng): lệnh hoàn ghi cùng transaction với việc thu/huỷ, không để trong callback sau commit.
 - Số tiền lệch không ghi nhận, vào "Đối soát lệch"; gọi cổng ngoài transaction.
 
 ## Bảng sở hữu

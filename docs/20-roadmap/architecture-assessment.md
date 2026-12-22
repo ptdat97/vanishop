@@ -1,6 +1,6 @@
 # Đánh giá kiến trúc và mức sẵn sàng thương mại (2026-12-22)
 
-> Trạng thái: **Partially Implemented** — đây là kết quả khảo sát tại commit `d6e26ef2`; phần khắc phục chưa làm. Kế hoạch: [modernization-roadmap](modernization-roadmap.md). Quyết định đi kèm: [ADR-060](../19-adr/ADR-060-launch-gates.md).
+> Trạng thái: **Partially Implemented** — đây là kết quả khảo sát tại commit `d6e26ef2`; đã khắc phục P0-1 (2026-12-22), các việc khác chưa làm. Kế hoạch: [modernization-roadmap](modernization-roadmap.md). Quyết định đi kèm: [ADR-060](../19-adr/ADR-060-launch-gates.md).
 >
 > Phạm vi: độ tin cậy, vận hành và hướng 2–3 năm. Phần tinh gọn thủ tục và abstraction nằm ở [architecture-simplification](architecture-simplification.md), không lặp lại ở đây.
 
@@ -66,6 +66,8 @@ Module phụ thuộc nhiều module khác nhất là Storefront (13), Returns (1
 
 ## 5. Lỗ hổng hoàn tiền sau commit
 
+> ✅ Đã sửa 2026-12-22 ([P0-1](modernization-roadmap.md#p0-1-ghi-bền-lệnh-hoàn-tiền)). Phần dưới mô tả hiện trạng lúc khảo sát.
+
 **Tình huống:** khách trả tiền sau khi đơn đã hết hạn hoặc bị huỷ. [`PaymentSettlement::capture()`](../../modules/Payment/Application/PaymentSettlement.php) ghi khoản tiền là đã thu, còn lệnh hoàn được đặt trong callback chạy sau commit. Nếu tiến trình chết giữa hai bước, lệnh hoàn biến mất.
 
 **Kết quả thử (2026-12-22):** đơn hết hạn, IPN đến muộn, một listener sau commit ném lỗi.
@@ -77,7 +79,7 @@ Module phụ thuộc nhiều module khác nhất là Storefront (13), Returns (1
 | Lệnh hoàn, dòng đối soát | 0, 0 |
 | Sau khi chạy các lệnh quét và kiểm tra định kỳ | Vẫn 0 |
 
-**Phạm vi:** `confirmManually()` cho xác nhận khoản chuyển khoản đã hết hạn và đi qua cùng `capture()`. Vì vậy cấu hình COD + chuyển khoản lúc mở bán cũng có thể bị (Inference, chưa chạy thử riêng). Khoản thu trùng dùng cùng cách viết.
+**Phạm vi:** `confirmManually()` cho xác nhận khoản chuyển khoản đã hết hạn và đi qua cùng `capture()`. Vì vậy cấu hình COD + chuyển khoản lúc mở bán cũng bị (Verified bằng test khi sửa). Khoản thu trùng bị cùng lỗi.
 
 Huỷ **giữ tiền** (`voidAuthorization`) cũng nằm trong callback sau commit, nhưng chưa plugin nào dùng cơ chế giữ tiền. Phần này là điều kiện của cổng C.
 

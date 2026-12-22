@@ -42,6 +42,10 @@ return [
         'authorised_amount_does_not_match' => 'Số tiền giữ không khớp khoản thanh toán',
         'captured_amount_does_not_match' => 'Số tiền thu không khớp khoản thanh toán',
     ],
+    'unrefunded_payments' => [
+        'collected_twice' => 'Đơn đã được trả bằng lượt khác, khoản thu trùng chưa có lệnh hoàn',
+        'order_cancelled' => 'Đơn đã huỷ nhưng còn giữ tiền của khách, chưa có lệnh hoàn',
+    ],
     'refund_service' => [
         'pay_out_via_label' => 'Chuyển trả qua :label',
     ],
@@ -55,6 +59,6 @@ return [
         'expire' => ['label' => 'Huỷ đơn quá hạn thanh toán', 'description' => 'Huỷ đơn thanh toán online quá hạn chưa trả, trả hàng về kho và hoàn lượt khuyến mãi.'],
         'reconcile' => ['label' => 'Hỏi cổng giao dịch treo', 'description' => 'Hỏi cổng thanh toán trạng thái các giao dịch chưa nhận được kết quả (IPN không tới).'],
         'refunds' => ['label' => 'Cập nhật khoản hoàn tiền', 'description' => 'Hỏi cổng thanh toán trạng thái các khoản hoàn đang xử lý.'],
-        'verify' => ['label' => 'Đối soát thanh toán', 'description' => 'Đối chiếu khoản đã thu 7 ngày qua với cổng thanh toán. Chỉ ghi chênh lệch, không tự sửa.'],
+        'verify' => ['label' => 'Đối soát thanh toán', 'description' => 'Đối chiếu khoản đã thu 7 ngày qua với cổng thanh toán, tìm tiền phải trả lại khách mà chưa có lệnh hoàn. Chỉ ghi chênh lệch, không tự sửa.'],
     ],
 ];
