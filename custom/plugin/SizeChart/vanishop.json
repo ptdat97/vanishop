@@ -14,6 +14,7 @@
     "conflicts": [],
     "permissions": ["size_chart.view", "size_chart.manage"],
     "author": "VaniShop Team",
+    "assets": "public",
     "data": {
         "owned": ["plg_size_charts", "plg_size_chart_assignments"]
     }

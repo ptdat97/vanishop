@@ -45,7 +45,7 @@ final class SizeChartServiceProvider extends PluginServiceProvider
         $this->contribute(StorefrontEnricher::TAG, SizeChartEnricher::class);
         $this->storefrontViews($this->pluginPath('Resources/views'), 'vani-size-chart');
         $this->onSlot('vani.storefront.pdp.add_to_cart_fields', fn (array $product): ?SlotView => isset($product['extensions'][self::ID])
-            ? new SlotView('vani-size-chart::dialog', ['chart' => $product['extensions'][self::ID]])
+            ? new SlotView('vani-size-chart::dialog', ['chart' => $product['extensions'][self::ID], 'scriptSrc' => $this->asset('size-chart.js')])
             : null);
 
         $this->assignmentSection('product', 'vani-size-chart::texts.size_chart_service_provider.leave_empty_use_category_brand');

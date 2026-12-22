@@ -1,6 +1,6 @@
 /*
  * vani.pricing-campaign: đếm ngược ([data-vani-countdown] = mốc ISO) và số suất còn lại ở trang sản phẩm (đọc API không cache,
- * vì HTML trang có thể nằm trong cache trang). Gắn một lần cho cả trang.
+ * vì HTML trang có thể nằm trong cache trang); trang khuyến mãi: đổi cách sắp xếp thì gửi form. Gắn một lần cho cả trang.
  */
 (() => {
     if (window.vaniPricingCampaign) {
@@ -29,6 +29,7 @@
             }
         });
     };
+    document.querySelector('[data-vani-campaign-sort]')?.addEventListener('change', (event) => event.target.form.submit());
     tick();
     setInterval(tick, 1000);
 
