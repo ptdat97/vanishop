@@ -145,6 +145,22 @@ it('storefrontToast(): trang in toast của plugin đang bật, câu đã dịch
     $this->get('/')->assertOk()->assertDontSee('data-vani-toasts', false);
 });
 
+it('contentSources(): CSP của storefront cho phép nguồn của plugin đang bật, Admin thì không; tắt plugin thì hết', function () {
+    FixturePlugins::install(['Storefront' => ['id' => 'fixture.storefront', 'provider' => StorefrontFeaturePluginProvider::class]]);
+    app(CurrentContext::class)->set(ContextScope::system('test'));
+    app(PluginManager::class)->install('fixture.storefront');
+    app(PluginManager::class)->enable('fixture.storefront');
+    app()->forgetInstance(PluginLoader::class);
+    app(PluginLoader::class)->load();
+    $policy = fn (string $path): string => (string) $this->get($path)->assertOk()->headers->get('Content-Security-Policy-Report-Only');
+
+    expect($policy('/'))->toContain("script-src 'self' https://*.tags.example.com;")->toContain("connect-src 'self' https://collect.example.com;")
+        ->and($policy('/admin/login'))->toContain("script-src 'self';")->toContain("connect-src 'self';");
+
+    app(PluginManager::class)->disable('fixture.storefront');
+    expect($policy('/'))->toContain("script-src 'self';")->toContain("connect-src 'self';");
+});
+
 it('storefrontToast(): khai báo sai bị từ chối lúc boot', function (array $toast) {
     expect(fn () => app(StorefrontToasts::class)->add('acme.x', ...$toast))->toThrow(InvalidArgumentException::class);
 })->with([

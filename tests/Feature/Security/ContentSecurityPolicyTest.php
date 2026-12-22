@@ -4,6 +4,7 @@ use App\Http\ContentSecurityPolicy;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Testing\TestResponse;
+use Modules\Extension\Contracts\ContentSources;
 
 /*
 | CSP chỉ báo cáo (P1-4, security §5.1): trang HTML có header, trình duyệt gửi vi phạm về /_vani/csp-report và được ghi log
@@ -27,8 +28,12 @@ it('trang HTML của storefront và Admin có CSP chỉ báo cáo, script chỉ 
 it('ASSET_URL trỏ CDN: origin đó được nạp script, style, font', function () {
     config(['app.asset_url' => 'https://cdn.shop.vn/static']);
 
-    expect((new ContentSecurityPolicy)->value())->toContain("script-src 'self' https://cdn.shop.vn;")->toContain("style-src 'self' https://cdn.shop.vn 'unsafe-inline'")->toContain("font-src 'self' https://cdn.shop.vn data:");
+    expect($this->get('/')->headers->get('Content-Security-Policy-Report-Only'))->toContain("script-src 'self' https://cdn.shop.vn;")->toContain("style-src 'self' https://cdn.shop.vn 'unsafe-inline'")->toContain("font-src 'self' https://cdn.shop.vn data:");
 });
+
+it('contentSources() từ chối nguồn không phải origin HTTPS', function (string $source) {
+    expect(fn () => app(ContentSources::class)->add('acme.x', [$source]))->toThrow(InvalidArgumentException::class);
+})->with(["'unsafe-eval'", "'unsafe-inline'", '*', 'https:', 'https://*', 'https://*.com', 'http://cdn.example.com', 'https://cdn.example.com/x.js', 'https://a.com; script-src *', "https://a.com\n"]);
 
 it('báo cáo: ghi log một lần cho mỗi vi phạm, chỉ tên route và origin — không lộ URL của khách', function () {
     Log::spy();

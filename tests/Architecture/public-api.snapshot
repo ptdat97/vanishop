@@ -623,6 +623,10 @@ interface Modules\Extension\Contracts\AdminSearchProvider
   permission(): ?string
   order(): int
   search(string $term, int $limit): array
+interface Modules\Extension\Contracts\ContentSources
+  add(string $plugin, array $script, array $connect = array (
+)): void
+  active(): array
 interface Modules\Extension\Contracts\DashboardWidget
   const TAG = 'vani.admin.dashboard.widgets'
   key(): string

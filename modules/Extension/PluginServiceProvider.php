@@ -22,6 +22,7 @@ use Modules\Extension\Application\Plugins\PluginEventListeners;
 use Modules\Extension\Application\Storefront\StorefrontFeatureRegistry;
 use Modules\Extension\Application\Storefront\StorefrontPrefixes;
 use Modules\Extension\Contracts\AccountPages;
+use Modules\Extension\Contracts\ContentSources;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\PluginDirectory;
@@ -536,6 +537,20 @@ abstract class PluginServiceProvider extends ServiceProvider
     protected function storefrontToast(string $key, string $message, string $type = 'success', ?int $duration = null): void
     {
         $this->app->make(StorefrontToasts::class)->add($this->pluginId(), $key, $message, $type, $duration);
+    }
+
+    /**
+     * Khai nguồn ngoài mà JS của plugin dùng ở storefront để CSP cho phép (security §5.1): `$script` = origin nạp script,
+     * `$connect` = origin nhận dữ liệu (fetch, sendBeacon). Origin HTTPS, vd. `https://*.googletagmanager.com`. Chỉ có hiệu
+     * lực khi plugin đang bật và không áp cho Admin. Ảnh, video và iframe HTTPS đã được phép sẵn. Script inline và `eval`
+     * không khai được.
+     *
+     * @param  list<string>  $script
+     * @param  list<string>  $connect
+     */
+    protected function contentSources(array $script, array $connect = []): void
+    {
+        $this->app->make(ContentSources::class)->add($this->pluginId(), $script, $connect);
     }
 
     private function pluginSlug(): string

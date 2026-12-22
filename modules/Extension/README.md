@@ -36,6 +36,7 @@ Vòng đời plugin, registry implementation theo tag, hook có khai báo, phầ
 | `RichTextEditor` | interface | tag `vani.admin.rich_text.editors`, plugin |
 | `SettingActions` | interface | giữa module |
 | `SettingPermissions` | class | giữa module |
+| `ContentSources` | interface | giữa module |
 | `StorefrontToasts` | interface | giữa module |
 
 ---

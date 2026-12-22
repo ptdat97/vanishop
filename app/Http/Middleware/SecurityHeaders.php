@@ -35,7 +35,7 @@ final class SecurityHeaders
             $defaults['Strict-Transport-Security'] = 'max-age='.(int) config('vanishop.security.hsts_max_age', 31536000).'; includeSubDomains';
         }
         if ($this->csp->appliesTo($request, $response)) {
-            $defaults['Content-Security-Policy-Report-Only'] = $this->csp->value();
+            $defaults['Content-Security-Policy-Report-Only'] = $this->csp->value($request);
         }
         foreach ($defaults as $name => $value) {
             if (! $headers->has($name)) {
