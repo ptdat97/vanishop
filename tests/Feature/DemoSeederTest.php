@@ -6,6 +6,7 @@ use Database\Seeders\Demo\DemoClock;
 use Database\Seeders\Demo\DemoPassword;
 use Database\Seeders\Demo\DemoProducts;
 use Database\Seeders\Demo\HomeBlocksSeeder;
+use Database\Seeders\Demo\MenuSeeder;
 use Database\Seeders\Demo\OrderSeeder;
 use Database\Seeders\Demo\PhotoLibrary;
 use Database\Seeders\Demo\StaffSeeder;
@@ -20,6 +21,7 @@ use Illuminate\Support\Str;
 use Modules\Catalog\Persistence\Models\Product;
 use Modules\Extension\Testing\DemoContentContract;
 use Modules\Storefront\Application\Builder\BuilderEngine;
+use Modules\Storefront\Application\Menus\MenuPresenter;
 use Modules\Storefront\Application\Menus\MenuRepository;
 
 /*
@@ -181,6 +183,32 @@ it('DemoSeeder dựng cả cửa hàng, in danh sách xem ở đâu; chạy lạ
     $this->seed(HomeBlocksSeeder::class);
     expect(collect(app(BuilderEngine::class)->blocks())->keyBy('type')->all())->toBe($home->all())
         ->and(app(MenuRepository::class)->published('header'))->toBe($header);
+
+    // Menu minh hoạ đủ tính năng; DemoSeeder chạy lại giữ nguyên (ở trên), MenuSeeder dựng lại và đẩy bản cũ vào lịch sử.
+    $menus = app(MenuRepository::class);
+    $shown = collect(app(MenuPresenter::class)->items('header', 'vi'));
+    $mega = $shown->where('display', 'mega')->values();
+    $types = [];
+    array_walk_recursive($header, function (mixed $value, string|int $key) use (&$types): void {
+        if ($key === 'type') {
+            $types[$value] = true;
+        }
+    });
+    expect($shown->pluck('label')->all())->toBe(['Hàng mới về', 'Nữ', 'Bộ sưu tập', 'Thương hiệu', 'Khám phá'])
+        ->and($shown[0]['image_url'])->not->toBeNull()
+        ->and($mega->map(fn (array $item): int => count($item['banners']))->all())->toBe([2, 3])
+        ->and($shown[3]['children'][0]['children'])->not->toBeEmpty()
+        ->and(collect($header)->where('enabled', false))->toHaveCount(1)
+        ->and(collect($header)->whereNotNull('visible_from'))->toHaveCount(1)
+        ->and(array_keys($types))->toEqualCanonicalizing(['category', 'collection', 'brand', 'product', 'route', 'url', 'page', 'article'])
+        ->and($menus->state('header')['versions'])->toHaveCount(1)
+        ->and(collect($menus->published('mobile'))->contains(fn (array $item): bool => isset($item['image_mobile_media_id'])))->toBeTrue()
+        ->and($menus->state('footer_4')['draft'])->not->toBe($menus->published('footer_4'));
+    foreach (['footer_1', 'footer_2', 'footer_3', 'footer_4'] as $location) {
+        expect($menus->published($location))->not->toBeEmpty()->and($menus->state($location)['published_title'])->toHaveKey('vi');
+    }
+    $this->seed(MenuSeeder::class);
+    expect($menus->state('header')['versions'])->toHaveCount(2)->and($menus->state('header')['versions'][0]['items'])->toBe($header);
 
     // Lịch sử bán: rải nhiều tuần, đủ trạng thái, COD và chuyển khoản, có giá vốn cho báo cáo lợi nhuận (cả set). Tồn khớp sổ.
     $history = DB::table('orders')->where('note', OrderSeeder::NOTE)->get();
