@@ -10,6 +10,8 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Mới — contract giữa module `Inventory\Contracts\HeldReservations` (L124):** `active()` liệt kê khoá còn hàng giữ, `reportOrphans()` ghi phiên đối soát `orphan_holds`. Ordering dùng trong `vani:orders:verify-holds`. Không mở cho plugin, không phá vỡ.
+
 - **Hoàn tiền không mất khi tiến trình chết sau commit (L122):** lệnh hoàn khoản thu trùng/về muộn được ghi cùng transaction với việc ghi nhận tiền, nên listener của `PaymentCaptured` có thể thấy khoản đã ở trạng thái `refunded`. `TracksRefunds`: `vani:payment:refunds` gọi `refund()` cùng khoá idempotency khi cổng chưa từng trả lời lệnh hoàn, chỉ gọi `refundStatus()` sau đó. Chữ ký không đổi, plugin trong repo không phải sửa.
 
 - **Storefront API — mega-menu:** mục cấp 1 ở `GET /menus/{location}` có thêm `display: "mega"` và `banners[]` (`label`, `alt`, `url`, `image{url, srcset, width, height}`) khi cửa hàng chọn kiểu mega-menu; mục kiểu thường không có hai khoá này. `theme.json` nhận `menus.<vị trí>.mega`. Không phá vỡ.

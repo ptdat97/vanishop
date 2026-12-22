@@ -15,6 +15,7 @@ use Illuminate\Support\Carbon;
  * - `reserved_mismatch`: hàng giữ active ≠ reserved;
  * - `reserved_off_ledger`: reserved lệch sổ biến động;
  * - `on_hand_off_ledger`: tồn bị sửa ngoài sổ biến động (cần kiểm kê);
+ * - `orphan_hold`: còn giữ hàng cho đơn đã đóng (`note` = các số đơn);
  * - `negative_on_hand`: tồn âm.
  *
  * @property int $id
@@ -33,6 +34,8 @@ use Illuminate\Support\Carbon;
 final class InventoryReconciliationLine extends Model
 {
     public const string CLASSIFICATION_EXTERNAL_MISMATCH = 'external_mismatch';
+
+    public const string CLASSIFICATION_ORPHAN_HOLD = 'orphan_hold';
 
     public const string RESOLUTION_REPAIRED = 'repaired';
 

@@ -46,9 +46,11 @@ final class ReconciliationQueries
 
     private function sourceLabel(string $source): string
     {
-        return $source === InventoryReconciliation::SOURCE_INTERNAL_VERIFY
-            ? __('inventory::texts.reconciliation_queries.internal_reconciliation_vaniinventoryverify')
-            : __('inventory::texts.reconciliation_queries.external_source_source', ['source' => $source]);
+        return match ($source) {
+            InventoryReconciliation::SOURCE_INTERNAL_VERIFY => __('inventory::texts.reconciliation_queries.internal_reconciliation_vaniinventoryverify'),
+            InventoryReconciliation::SOURCE_ORPHAN_HOLDS => __('inventory::texts.reconciliation_queries.orphan_holds'),
+            default => __('inventory::texts.reconciliation_queries.external_source_source', ['source' => $source]),
+        };
     }
 
     /**

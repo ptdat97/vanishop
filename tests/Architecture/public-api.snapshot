@@ -1023,6 +1023,9 @@ enum Modules\Inventory\Contracts\Data\SyncOutcome
   static cases(): array
   static from(string|int $value): static
   static tryFrom(string|int $value): ?static
+interface Modules\Inventory\Contracts\HeldReservations
+  active(string $afterKey, int $limit): array
+  reportOrphans(int $checked, array $orphans): int
 interface Modules\Inventory\Contracts\IncomingStock
   set(int $variantId, int $quantity, ?string $expectedOn, string $source): void
   reduce(int $variantId, int $quantity): void

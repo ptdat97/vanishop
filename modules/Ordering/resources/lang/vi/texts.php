@@ -112,6 +112,9 @@ return [
         'paid_no_collect' => 'Đã thanh toán — không thu tiền',
         'customer_note' => 'Ghi chú của khách: :note',
     ],
+    'operations' => [
+        'verify_holds' => ['label' => 'Rà hàng giữ của đơn đã đóng', 'description' => 'Tìm hàng còn giữ cho đơn đã huỷ, hoàn tất hoặc đã rời kho. Kết quả ở Đối soát tồn kho; chỉ ghi, không tự nhả.'],
+    ],
     'product_insights' => [
         'orders' => '{0} Chưa có đơn|{1} :count đơn|[2,*] :count đơn',
         'revenue' => 'Doanh thu :days ngày',

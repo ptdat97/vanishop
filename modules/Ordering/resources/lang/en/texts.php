@@ -112,6 +112,9 @@ return [
         'paid_no_collect' => 'Paid — do not collect',
         'customer_note' => 'Customer note: :note',
     ],
+    'operations' => [
+        'verify_holds' => ['label' => 'Check stock held for closed orders', 'description' => 'Finds stock still held for cancelled, completed or shipped orders. Results are listed under stock reconciliation; nothing is released automatically.'],
+    ],
     'product_insights' => [
         'orders' => '{0} No orders yet|{1} :count order|[2,*] :count orders',
         'revenue' => 'Revenue, last :days days',

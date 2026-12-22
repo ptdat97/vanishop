@@ -22,6 +22,7 @@ use Modules\Inventory\Application\AuthoritySyncService;
 use Modules\Inventory\Application\AvailabilitySnapshot;
 use Modules\Inventory\Application\BackorderService;
 use Modules\Inventory\Application\EloquentLocationRegistry;
+use Modules\Inventory\Application\HeldReservationAudit;
 use Modules\Inventory\Application\IncomingStockService;
 use Modules\Inventory\Application\InventoryReconciler;
 use Modules\Inventory\Application\Listeners\ProductListStock;
@@ -48,6 +49,7 @@ use Modules\Inventory\Console\SyncStockGridCommand;
 use Modules\Inventory\Console\VerifyStockCommand;
 use Modules\Inventory\Contracts\AvailabilityReader;
 use Modules\Inventory\Contracts\Backorders;
+use Modules\Inventory\Contracts\HeldReservations;
 use Modules\Inventory\Contracts\IncomingStock;
 use Modules\Inventory\Contracts\InventoryReconciliation;
 use Modules\Inventory\Contracts\InventoryReservation;
@@ -81,6 +83,7 @@ final class InventoryServiceProvider extends ModuleServiceProvider
         // Màn hình Admin của module mở cho plugin thêm cột/lọc/thao tác/công cụ (EP v3 X1).
         $this->app->make(AdminScreen::class)->declareResource('stock');
         $this->app->bind(InventoryReservation::class, ReservationService::class);
+        $this->app->bind(HeldReservations::class, HeldReservationAudit::class);
         $this->app->bind(InventoryReturns::class, ReturnService::class);
         $this->app->bind(InventorySync::class, AuthoritySyncService::class);
         $this->app->bind(StockImporter::class, StockCountImporter::class);

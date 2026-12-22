@@ -110,7 +110,7 @@ return [
         'no_reconciliation_sessions_yet' => 'No reconciliation sessions yet.',
         'open' => 'Open',
         'resolved' => 'Resolved',
-        'results_vaniinventoryverify_daily_vaniwarehousereconcile_external' => 'Results of vani:inventory:verify (daily) and vani:warehouse:reconcile (external sources, Warehouse operations plugin). Open differences must be resolved manually.',
+        'results_vaniinventoryverify_daily_vaniwarehousereconcile_external' => 'Results of vani:inventory:verify and vani:orders:verify-holds (daily), vani:warehouse:reconcile (external sources, Warehouse operations plugin). Open differences must be resolved manually.',
         'source' => 'Source',
         'started' => 'Started',
         'stock_reconciliation' => 'Stock reconciliation',

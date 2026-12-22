@@ -27,6 +27,9 @@ final class InventoryReconciliation extends Model
     /** source của lần đối soát nội bộ (vani:inventory:verify). */
     public const string SOURCE_INTERNAL_VERIFY = 'internal_verify';
 
+    /** source của lần rà hàng giữ mồ côi (vani:orders:verify-holds). */
+    public const string SOURCE_ORPHAN_HOLDS = 'orphan_holds';
+
     protected $guarded = ['id'];
 
     protected function casts(): array

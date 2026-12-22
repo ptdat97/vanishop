@@ -110,7 +110,7 @@ return [
         'no_reconciliation_sessions_yet' => 'Chưa có phiên đối soát nào.',
         'open' => 'Còn mở',
         'resolved' => 'Đã xử lý',
-        'results_vaniinventoryverify_daily_vaniwarehousereconcile_external' => 'Kết quả của vani:inventory:verify (chạy hằng ngày) và vani:warehouse:reconcile (nguồn ngoài, plugin Vận hành kho). Chênh lệch còn mở phải xử lý tay.',
+        'results_vaniinventoryverify_daily_vaniwarehousereconcile_external' => 'Kết quả của vani:inventory:verify và vani:orders:verify-holds (chạy hằng ngày), vani:warehouse:reconcile (nguồn ngoài, plugin Vận hành kho). Chênh lệch còn mở phải xử lý tay.',
         'source' => 'Nguồn',
         'started' => 'Bắt đầu',
         'stock_reconciliation' => 'Đối soát tồn kho',

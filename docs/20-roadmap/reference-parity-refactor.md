@@ -527,7 +527,7 @@ Tổng hợp giới hạn đã biết của các lát R1–R3. Không làm trong
 | L121 ✅ (2026-12-19) | File xuất/nhập sản phẩm chưa có các món của set: khai món từng sản phẩm trong Admin. Xong: cột "Món trong set" và "Giảm giá set (%)" | Catalog (`ProductFile`) | Xuất và nhập lại được các món, số lượng và phần trăm giảm |
 | L122 ✅ (2026-12-22) | Lệnh hoàn khoản thu trùng/về muộn chỉ nằm trong callback sau commit; tiến trình chết đúng lúc đó thì mất, không lệnh quét nào thấy. Xong: ghi lệnh hoàn cùng transaction, `vani:payment:verify` báo tiền còn giữ của đơn huỷ/thu trùng. Huỷ giữ tiền (`voidAuthorization`) còn ở P1-8 | Payment | [modernization-roadmap P0-1](modernization-roadmap.md#p0-1-ghi-bền-lệnh-hoàn-tiền) — trước mở bán mềm |
 | L123 (2026-12-22) | Loyalty mất sự kiện huỷ đơn thì không trả điểm, `vani:loyalty:verify` vẫn báo đạt | plugin `vani.loyalty` | [P1-1](modernization-roadmap.md#p1-1-đối-chiếu-và-bù-điểm-loyalty) — trước khi bật Loyalty |
-| L124 (2026-12-22) | `vani:inventory:verify` không phát hiện hàng còn giữ cho đơn đã đóng | Inventory, Ordering | [P1-2](modernization-roadmap.md#p1-2-phát-hiện-hàng-giữ-mồ-côi) — trước mở chính thức |
+| L124 ✅ (2026-12-22) | `vani:inventory:verify` không phát hiện hàng còn giữ cho đơn đã đóng. Xong: `vani:orders:verify-holds` rà hằng ngày, chỉ báo. Admin chưa có nút nhả/chốt hàng từ dòng lệch, kỹ thuật xử lý tay | Inventory, Ordering | [P1-2](modernization-roadmap.md#p1-2-phát-hiện-hàng-giữ-mồ-côi) — trước mở chính thức |
 
 ## 7. Quyết định của Owner (2026-11-03)
 

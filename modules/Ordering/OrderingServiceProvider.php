@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Ordering;
 
+use Illuminate\Console\Scheduling\Schedule;
 use Modules\Catalog\Contracts\VariantUsage;
 use Modules\Extension\Contracts\AdminScreen;
 use Modules\Extension\Contracts\AdminSearchProvider;
@@ -28,6 +29,7 @@ use Modules\Ordering\Application\OrderReceipt;
 use Modules\Ordering\Application\OrderRiskService;
 use Modules\Ordering\Application\OrderTransitionService;
 use Modules\Ordering\Application\ProductSalesInsights;
+use Modules\Ordering\Console\VerifyHoldsCommand;
 use Modules\Ordering\Contracts\CustomerOrders;
 use Modules\Ordering\Contracts\Data\OrderPermissions;
 use Modules\Ordering\Contracts\Data\OrderSettings;
@@ -38,8 +40,10 @@ use Modules\Ordering\Contracts\OrderRisks;
 use Modules\Ordering\Contracts\OrderStatistics;
 use Modules\Ordering\Contracts\OrderTransitions;
 use Modules\Ordering\Contracts\OrderWriter;
+use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Data\SettingDefinition;
 use Modules\Shared\Contracts\Data\SettingGroup;
+use Modules\Shared\Contracts\OperationTasks;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\ModuleServiceProvider;
 
@@ -105,6 +109,16 @@ final class OrderingServiceProvider extends ModuleServiceProvider
             ], group: SettingGroup::Orders),
         ] as $definition) {
             $this->app->make(Settings::class)->define($definition);
+        }
+
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->command('vani:orders:verify-holds')->dailyAt('03:50')->withoutOverlapping()->onOneServer();
+        });
+        $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
+            $tasks->define(new OperationTask('orders.verify-holds', 'vani:orders:verify-holds', 'ordering::texts.operations.verify_holds.label', 'ordering::texts.operations.verify_holds.description', OperationTask::INVENTORY));
+        });
+        if ($this->app->runningInConsole()) {
+            $this->commands([VerifyHoldsCommand::class]);
         }
 
         $this->loadAdminRoutes($this->modulePath('Http/routes/admin-home.php'));

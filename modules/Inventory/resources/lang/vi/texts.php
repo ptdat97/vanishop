@@ -28,6 +28,7 @@ return [
     'reconciliation_queries' => [
         'external_source_source' => 'Nguồn ngoài: :source',
         'internal_reconciliation_vaniinventoryverify' => 'Đối soát nội bộ (vani:inventory:verify)',
+        'orphan_holds' => 'Hàng giữ cho đơn đã đóng (vani:orders:verify-holds)',
     ],
     'stock_dashboard_tasks' => [
         'low_stock' => 'Sắp hết hàng',

@@ -37,6 +37,7 @@ Tồn theo (kho, SKU), giữ hàng atomic, sổ biến động, đối soát n�
 | `AvailabilityReader` | interface | plugin |
 | `BackorderPolicy` | interface | tag `vani.inventory.backorder_policies`, plugin (experimental) |
 | `Backorders` | interface | plugin (experimental) |
+| `HeldReservations` | interface | giữa module |
 | `IncomingStock` | interface | plugin (experimental) |
 | `InventoryReconciliation` | interface | plugin |
 | `InventoryReservation` | interface | giữa module |

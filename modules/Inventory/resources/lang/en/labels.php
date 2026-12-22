@@ -14,7 +14,7 @@ return [
     'location_status' => ['active' => 'Active', 'inactive' => 'Inactive'],
     'stock_action' => ['adjust' => 'Add/remove stock', 'count' => 'Stock count (set counted)', 'safety' => 'Safety stock'],
     'transfer_status' => ['pending' => 'Pending', 'shipped' => 'In transit', 'received' => 'Received', 'cancelled' => 'Cancelled'],
-    'discrepancy' => ['external_mismatch' => 'External ≠ VaniShop', 'reserved_mismatch' => 'Holds ≠ reserved', 'reserved_off_ledger' => 'Reserved off ledger', 'on_hand_off_ledger' => 'On hand off ledger', 'negative_on_hand' => 'Negative on hand'],
+    'discrepancy' => ['external_mismatch' => 'External ≠ VaniShop', 'reserved_mismatch' => 'Holds ≠ reserved', 'reserved_off_ledger' => 'Reserved off ledger', 'on_hand_off_ledger' => 'On hand off ledger', 'negative_on_hand' => 'Negative on hand', 'orphan_hold' => 'Held for a closed order'],
     'resolution' => ['repaired' => 'Reserved repaired', 'applied' => 'Source applied', 'rejected' => 'Rejected — see note'],
     'matrix' => ['label' => 'Stock', 'on_hand' => 'On hand at :location', 'reason' => 'Stock edited in the variant matrix'],
 ];

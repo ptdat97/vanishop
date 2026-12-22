@@ -122,6 +122,8 @@ Bắt đầu bằng P0-1 và P0-4 vì không phải chờ hạ tầng. P0-3, P0-
 
 ### P1-2. Phát hiện hàng giữ mồ côi
 
+> ✅ Xong 2026-12-22: `vani:orders:verify-holds` hằng ngày, kết quả ở màn Đối soát tồn kho (`modules/Ordering/Tests/Feature/OrphanedHoldsTest.php`).
+
 - **Loại:** Must Have trước cổng B.
 - **Vấn đề:** hàng còn giữ cho đơn đã đóng không bị phát hiện, làm giảm hàng bán được.
 - **Giải pháp:** lệnh kiểm tra đối chiếu reservation đang giữ với trạng thái đơn, đưa dòng lệch vào đối soát, không tự nhả.

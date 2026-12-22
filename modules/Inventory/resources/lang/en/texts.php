@@ -28,6 +28,7 @@ return [
     'reconciliation_queries' => [
         'external_source_source' => 'External source: :source',
         'internal_reconciliation_vaniinventoryverify' => 'Internal reconciliation (vani:inventory:verify)',
+        'orphan_holds' => 'Stock held for closed orders (vani:orders:verify-holds)',
     ],
     'stock_dashboard_tasks' => [
         'low_stock' => 'Low stock',
