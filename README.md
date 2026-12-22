@@ -422,6 +422,14 @@ composer run dev
 | `database` (mặc định) | `queue:listen` đọc mọi queue (`notifications,fulfillment,default,catalog-sync,low,bulk`) |
 | `redis` | `php artisan horizon` |
 
+### Chọn `queue:work` hay Horizon
+
+`queue:work` là worker Laravel trực tiếp: nó lấy và xử lý job từ connection được cấu hình (`database`, `redis` hoặc connection khác). Khi chạy nền trong production, cần process manager như Supervisor để tự khởi động lại worker và quản lý số tiến trình. `queue:listen` cũng chạy worker nhưng khởi động lại framework thường xuyên hơn; `composer run dev` dùng lệnh này với connection `database`.
+
+Horizon là bộ quản lý worker dành riêng cho Redis queue. Horizon cấu hình supervisor, số worker, queue ưu tiên, retry và cung cấp dashboard/metrics; nó không phải connection queue thay thế `redis`, và không chạy với `QUEUE_CONNECTION=database`.
+
+Theo [ADR-056](docs/19-adr/ADR-056-redis-without-fallback.md), VaniShop dùng `database` cùng worker `queue:work` trên một web node để giữ triển khai gọn; khi cần nhiều web node, dùng Redis cùng Horizon để các node chia sẻ queue và quản lý worker tập trung. Chạy production theo cấu hình tại [hướng dẫn vận hành, mục 6](docs/18-operations/production.md).
+
 **Chạy Horizon trên máy dev** (giống production nhiều web node, [ADR-056](docs/19-adr/ADR-056-redis-without-fallback.md); không có dự phòng: Redis tắt thì app lỗi):
 
 1. Cần Redis tại `REDIS_HOST:REDIS_PORT` và extension `phpredis`. Kiểm tra bằng `php artisan tinker --execute 'echo Redis::connection()->ping();'`.
