@@ -831,6 +831,7 @@ Lịch của các lệnh Laravel/gói ngoài không có tiền tố `vani:`: `ba
 | `vani:loyalty:tiers` | `vani.loyalty` | | 03:40 | Xét lại hạng thành viên, thưởng điểm sinh nhật |
 | `vani:loyalty:verify` | `vani.loyalty` | | | Đối soát số dư điểm với sổ điểm và lô |
 | `vani:pricing-campaign:sync` | `vani.pricing-campaign` | | 03:15 | Tính lại giá chiến dịch chưa kết thúc bị lệch với giá niêm yết. Chiến dịch không tính được (vd. vượt trần giảm) giữ giá cũ, in lý do và báo lỗi |
+| `vani:preorder:replay` | `vani.preorder` | | Hằng giờ | Trừ hàng đang về cho lần nhập kho mà sự kiện bị mất. Chạy lại không trừ trùng |
 | `vani:einvoice:process` | `vani.einvoice` | `--limit=100` | 5 phút | Phát hành hoá đơn điện tử đến hạn thử lại |
 | `vani:workflow:run-due` | `vani.workflow` | `--limit=100` | Mỗi phút | Chạy lượt tự động hoá đến hạn: hết hạn chờ, thử lại, job bị mất |
 | `vani:warehouse:stock-card` | `vani.warehouse` | `{sku}`, `--location=`, `--limit=100` | | Xem thẻ kho của SKU từ sổ biến động |

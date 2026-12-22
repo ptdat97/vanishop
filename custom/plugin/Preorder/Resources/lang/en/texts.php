@@ -25,4 +25,7 @@ return [
         'text_50_40_units_incoming_20' => 'E.g. 50: with 40 units incoming, 20 pre-order slots open. 0 = pause pre-orders; "Incoming" still shows in Inventory.',
         'updated_incoming_stock_saved_skus' => 'Updated incoming stock for :saved SKUs.',
     ],
+    'operations' => [
+        'replay' => ['label' => 'Catch up incoming stock', 'description' => 'Subtracts received stock from the incoming quantity when the system missed it. Running it again never subtracts twice.'],
+    ],
 ];

@@ -25,4 +25,7 @@ return [
         'text_50_40_units_incoming_20' => 'Vd. 50: đang về 40 cái thì mở 20 suất đặt trước. 0 = tạm dừng đặt trước, vẫn hiện "Đang về" ở Tồn kho.',
         'updated_incoming_stock_saved_skus' => 'Đã cập nhật hàng đang về cho :saved SKU.',
     ],
+    'operations' => [
+        'replay' => ['label' => 'Bù hàng đang về', 'description' => 'Trừ số hàng đang về cho lần nhập kho mà hệ thống bỏ lỡ. Chạy lại không trừ trùng.'],
+    ],
 ];

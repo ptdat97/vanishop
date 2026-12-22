@@ -1,7 +1,9 @@
 <?php
 
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
@@ -10,13 +12,16 @@ use Modules\Fulfillment\Application\FulfillmentService;
 use Modules\Fulfillment\Domain\ShipmentStatus;
 use Modules\Fulfillment\Persistence\Models\Shipment;
 use Modules\Inventory\Application\StockAdjustmentService;
+use Modules\Inventory\Application\StockReceiptService;
 use Modules\Inventory\Contracts\AvailabilityReader;
 use Modules\Inventory\Contracts\IncomingStock;
+use Modules\Inventory\Events\StockAdjusted;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Payment\Persistence\Models\Payment;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Contracts\Settings;
+use Plugin\Preorder\Console\ReplayReceivedStockCommand;
 use Plugin\Preorder\PreorderServiceProvider;
 
 require_once __DIR__.'/../../../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
@@ -32,6 +37,9 @@ beforeEach(function () {
         app(PluginManager::class)->enable(PreorderServiceProvider::ID);
     });
     app()->register(PreorderServiceProvider::class);
+    app(Kernel::class)->registerCommand(app(ReplayReceivedStockCommand::class));
+    $this->incoming = fn (): int => app(IncomingStock::class)->forVariants([$this->s->id])[$this->s->id]->quantity ?? 0;
+    $this->adjust = fn (int $delta) => T::seed(fn () => app(StockAdjustmentService::class)->adjust($this->location, $this->s->id, $delta, 'nhập'));
     ['s' => $this->s, 'm' => $this->m, 'location' => $this->location] = C::store(stock: 0);
     $this->product = $this->s->product;
     $this->place = function (): Order {
@@ -196,4 +204,64 @@ it('set có món đặt trước: vận đơn bị chặn đẩy theo món còn 
 
     $receive($this->s->id, 1);
     expect(app(FulfillmentService::class)->pushBlockers($shipment->fresh()))->toBe([]);
+});
+
+it('phiếu nhập kho trừ hàng đang về đúng một lần', function () {
+    T::seed(fn () => app(IncomingStock::class)->set($this->s->id, 10, '2026-11-30', 'staff'));
+    T::seed(function (): void {
+        $receipts = app(StockReceiptService::class);
+        $receipts->receive($receipts->saveDraft(null, $this->location, null, null, [$this->s->id => 3]));
+    });
+
+    expect(($this->incoming)())->toBe(7);
+    $this->artisan('vani:preorder:replay')->expectsOutputToContain('Đã bù 0')->assertSuccessful();
+    expect(($this->incoming)())->toBe(7);
+});
+
+it('mất sự kiện nhập kho: vani:preorder:replay trừ nốt đúng một lần; phiếu nhập đã được Core trừ', function () {
+    T::seed(fn () => app(IncomingStock::class)->set($this->s->id, 20, '2026-11-30', 'staff'));
+    ($this->adjust)(1);
+    $listeners = Event::getFacadeRoot()->getRawListeners()[StockAdjusted::class];
+    Event::forget(StockAdjusted::class);
+    ($this->adjust)(4);
+    ($this->adjust)(-2);
+    T::seed(function (): void {
+        $receipts = app(StockReceiptService::class);
+        $receipts->receive($receipts->saveDraft(null, $this->location, null, null, [$this->s->id => 5]));
+    });
+    expect(($this->incoming)())->toBe(14);
+
+    $this->artisan('vani:preorder:replay')->expectsOutputToContain('Đã bù 2')->assertSuccessful();
+    expect(($this->incoming)())->toBe(10);
+    $this->artisan('vani:preorder:replay')->expectsOutputToContain('Đã bù 0')->assertSuccessful();
+
+    // Sự kiện đến muộn sau khi lệnh đã bù: không trừ lần nữa.
+    Event::listen(StockAdjusted::class, $listeners[0]);
+    $movement = DB::table('stock_movements')->where('on_hand_delta', 4)->sole();
+    event(new StockAdjusted($this->location->id, $this->s->id, 4, 'nhập', (int) $movement->id, 'adjust'));
+    expect(($this->incoming)())->toBe(10);
+});
+
+it('nhập lại số đang về từ file sau khi mất sự kiện: số mới giữ nguyên, không bị trừ', function () {
+    ($this->adjust)(1);
+    Event::forget(StockAdjusted::class);
+    ($this->adjust)(4);
+    $this->actingAs(T::staff(['admin.access', 'inventory.view', 'inventory.adjust']), 'staff');
+    $this->post(route('admin.extensions.tool', ['resource' => 'stock', 'plugin' => PreorderServiceProvider::ID, 'key' => 'import_incoming']),
+        ['file' => UploadedFile::fake()->createWithContent('incoming.csv', "{$this->s->sku},6\n")])->assertSessionHasNoErrors();
+
+    $this->artisan('vani:preorder:replay')->expectsOutputToContain('Đã bù 0')->assertSuccessful();
+    expect(($this->incoming)())->toBe(6);
+});
+
+it('không có mốc (chưa xét biến động nào) thì không trừ hàng nhập từ trước khi bật plugin; dọn dòng cũ vẫn giữ mốc', function () {
+    Event::forget(StockAdjusted::class);
+    ($this->adjust)(4);
+    T::seed(fn () => app(IncomingStock::class)->set($this->s->id, 6, null, 'staff'));
+    $this->artisan('vani:preorder:replay')->expectsOutputToContain('Đã bù 0')->assertSuccessful();
+    expect(($this->incoming)())->toBe(6);
+
+    DB::table('plg_preorder_movements')->insert([['movement_id' => 900_001, 'created_at' => now()->subDays(40)], ['movement_id' => 900_002, 'created_at' => now()->subDays(30)]]);
+    $this->artisan('vani:preorder:replay')->assertSuccessful();
+    expect(DB::table('plg_preorder_movements')->pluck('movement_id')->all())->toBe([900_002]);
 });

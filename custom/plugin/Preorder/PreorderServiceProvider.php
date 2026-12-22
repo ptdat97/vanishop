@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Plugin\Preorder;
 
 use DateTimeImmutable;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
+use Modules\Catalog\Contracts\Data\VariantData;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Fulfillment\Contracts\Data\ShipmentData;
@@ -18,11 +20,14 @@ use Modules\Inventory\Contracts\IncomingStock;
 use Modules\Inventory\Events\StockAdjusted;
 use Modules\Ordering\Contracts\Data\OrderDetail;
 use Modules\Ordering\Contracts\OrderReader;
+use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\SpreadsheetRows;
 use Modules\Shared\Support\StoreClock;
 use Modules\Storefront\Contracts\Data\SlotView;
 use Modules\Storefront\Contracts\StorefrontEnricher;
+use Plugin\Preorder\Application\ReceivedStock;
+use Plugin\Preorder\Console\ReplayReceivedStockCommand;
 use Plugin\Preorder\Infrastructure\IncomingBackorderPolicy;
 use Plugin\Preorder\Infrastructure\PreorderProductEnricher;
 
@@ -52,11 +57,17 @@ final class PreorderServiceProvider extends PluginServiceProvider
 
         // Nhập kho (+) → trừ dần số đang về để hạn mức không cộng trùng với hàng đã về.
         $this->onEvent(StockAdjusted::class, function (StockAdjusted $event): void {
-            if ($event->onHandDelta <= 0) {
-                return;
-            }
-            $this->app->make(IncomingStock::class)->reduce($event->variantId, $event->onHandDelta);
+            $this->app->make(ReceivedStock::class)->received($event->movementId, $event->variantId, $event->onHandDelta, $event->type);
         });
+        if ($this->app->runningInConsole()) {
+            $this->commands([ReplayReceivedStockCommand::class]);
+        }
+        $this->schedule(function (Schedule $schedule): void {
+            $schedule->command('vani:preorder:replay')->hourly()->withoutOverlapping()->onOneServer();
+        });
+        $this->operationTasks([
+            new OperationTask('preorder.replay', 'vani:preorder:replay', 'vani-preorder::texts.operations.replay.label', 'vani-preorder::texts.operations.replay.description', OperationTask::INVENTORY),
+        ]);
 
         $this->extendStockScreen();
         $this->guardFulfillment();
@@ -90,6 +101,7 @@ final class PreorderServiceProvider extends PluginServiceProvider
                 $rows = array_values(array_filter(SpreadsheetRows::fromUpload($file), fn (array $row): bool => trim((string) ($row[0] ?? '')) !== ''));
                 $variants = $this->app->make(VariantDirectory::class)->findBySkus(array_map(fn (array $row): string => trim((string) $row[0]), $rows));
                 $incoming = $this->app->make(IncomingStock::class);
+                $this->app->make(ReceivedStock::class)->settled(array_values(array_map(fn (VariantData $variant): int => $variant->id, $variants)));
                 $saved = 0;
                 $unknown = [];
                 foreach ($rows as $index => $row) {
