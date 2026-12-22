@@ -8,6 +8,8 @@ use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as Checkout;
 use Modules\Customer\Application\AccountLifecycle;
 use Modules\Customer\Application\ConsentService;
 use Modules\Customer\Contracts\CustomerSegments;
+use Modules\Customer\Domain\CustomerStatus;
+use Modules\Customer\Persistence\Models\Customer;
 use Modules\Customer\Persistence\Models\CustomerGroup;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as Customers;
 use Modules\Extension\Application\Admin\AdminExtensions;
@@ -307,6 +309,40 @@ it('gộp hồ sơ chuyển điểm và chi tiêu sang hồ sơ đích rồi xé
     expect(loyaltyAccount($this->customer->id)->available)->toBe(0)
         ->and(Entry::query()->where('customer_id', $this->customer->id)->where('type', Entry::EXPIRE)->pluck('reason')->unique()->all())->toBe(['anonymized']);
     $this->artisan('vani:loyalty:verify')->assertSuccessful();
+});
+
+it('mất sự kiện gộp rồi ẩn danh: vani:customers:replay chuyển điểm và chi tiêu sang hồ sơ được giữ, huỷ điểm của hồ sơ ẩn danh (L125)', function () {
+    $guestOrder = loyaltyOrder($this, [[$this->s, 1]], token: null, phone: '0987000111');
+    completeOrder($guestOrder);
+    $guest = $guestOrder->customerId;
+    Customer::query()->whereKey($guest)->update(['status' => CustomerStatus::Merged, 'merged_into_id' => $this->customer->id]);
+    $this->travel(11)->minutes();
+
+    $this->artisan('vani:customers:replay')->assertSuccessful();
+    $this->artisan('vani:customers:replay')->assertSuccessful();
+    expect(loyaltyAccount($this->customer->id)->only(['available', 'spend_12m']))->toBe(['available' => 30, 'spend_12m' => 300_000])
+        ->and(loyaltyAccount($guest)->available)->toBe(0);
+
+    Customer::query()->whereKey($this->customer->id)->update(['status' => CustomerStatus::Anonymized]);
+    $this->travel(11)->minutes();
+    $this->artisan('vani:customers:replay')->assertSuccessful();
+    expect(loyaltyAccount($this->customer->id)->available)->toBe(0);
+    $this->artisan('vani:loyalty:verify')->assertSuccessful();
+});
+
+it('phát lại sự kiện gộp khi chi tiêu cũ vừa ra khỏi 12 tháng: không trừ chi tiêu của hồ sơ được giữ', function () {
+    $guestOrder = loyaltyOrder($this, [[$this->s, 1]], token: null, phone: '0987000111');
+    completeOrder($guestOrder);
+    $this->travel(12)->months();
+    $this->travel(-3)->days();
+    app(AccountLifecycle::class)->merge($guestOrder->customerId, $this->customer->id);
+    $merged = Entry::query()->count();
+    $this->travel(5)->days();
+
+    app(Ledger::class)->merge($guestOrder->customerId, $this->customer->id);
+
+    expect(Entry::query()->count())->toBe($merged)
+        ->and(loyaltyAccount($this->customer->id)->spend_12m)->toBe(300_000);
 });
 
 it('khách tự xoá tài khoản: còn điểm chờ thì bị chặn, thông báo kèm số điểm khả dụng sẽ mất', function () {

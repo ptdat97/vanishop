@@ -7,6 +7,7 @@ use Modules\Catalog\Tests\Feature\CatalogTestHelpers as Catalog;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Contracts\CustomerAccounts;
 use Modules\Customer\Contracts\CustomerSegments;
+use Modules\Customer\Domain\CustomerStatus;
 use Modules\Customer\Events\CustomerAnonymized;
 use Modules\Customer\Events\CustomerMerged;
 use Modules\Customer\Events\CustomerRegistered;
@@ -99,6 +100,21 @@ it('1. "Khách đăng ký → phát mã + gửi tin": đúng một mã mỗi kh�
         ->and(($this->runs)($rule)[0]->customer_id)->toBe($mai->id)
         ->and(($this->runs)($rule)[0]->dedupe_key)->toBe("rule:{$rule->id}|customer:{$mai->id}")
         ->and(DB::table('vouchers')->where('promotion_id', $this->promotion->id)->count())->toBe(1);
+});
+
+it('mất sự kiện gộp hồ sơ: vani:customers:replay chuyển khoá "mỗi khách một lần", khách không nhận mã thứ hai (L125)', function () {
+    $rule = W::rule('customer_registered', [['type' => 'issue_voucher', 'config' => ['promotion_id' => $this->promotion->id, 'prefix' => 'WELCOME', 'valid_days' => 30]]], runLimit: WorkflowRule::PER_CUSTOMER);
+    $lan = H::account('0912345001');
+    $mai = H::account('0912345002');
+    ($this->registered)($lan);
+    $lan->update(['status' => CustomerStatus::Merged, 'merged_into_id' => $mai->id]);
+    $this->travel(11)->minutes();
+
+    $this->artisan('vani:customers:replay')->assertSuccessful();
+    ($this->registered)($mai);
+
+    expect(($this->runs)($rule)->pluck('customer_id')->all())->toBe([$mai->id])
+        ->and(DB::table('vouchers')->where('promotion_id', $this->promotion->id)->pluck('customer_id')->all())->toBe([$mai->id]);
 });
 
 it('loại tin của bước "Gửi tin" có trong danh mục của Core (màn Mẫu tin) với biến của plugin', function () {

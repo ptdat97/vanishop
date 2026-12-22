@@ -300,7 +300,8 @@ final class Ledger
                 $target->pending += $pending;
             }
             $spend = (int) Entry::query()->where('customer_id', $sourceId)->where('created_at', '>=', now()->subMonths(12))->sum('spend_amount');
-            if ($spend !== 0) {
+            // Phát lại sau khi đã chuyển: dòng cũ ra khỏi 12 tháng trước dòng trừ nên tổng khác 0 — không chuyển lần hai.
+            if ($spend !== 0 && ! Entry::query()->where('customer_id', $sourceId)->where('reference', "{$reference}:spend:out")->exists()) {
                 $this->entry($sourceId, Entry::ADJUST, Entry::AVAILABLE, 0, 0, "{$reference}:spend:out", spend: -$spend, reason: $reference);
                 $this->entry($targetId, Entry::ADJUST, Entry::AVAILABLE, 0, 0, "{$reference}:spend:in", spend: $spend, reason: $reference);
                 $source->spend_12m = 0;
