@@ -58,6 +58,8 @@ Bắt đầu từ `.env.example`, đổi/thêm các giá trị sau. **Sau khi `c
 | `VANI_HEALTH_TOKEN` | Chuỗi ngẫu nhiên | `GET /health` chỉ trả chi tiết khi header `X-Health-Token` khớp |
 | `VANI_MEDIA_DISK` + `AWS_*`, `AWS_ENDPOINT` | `s3` + endpoint nhà cung cấp VN | Web node stateless |
 | `VANI_BACKUP_DISKS` / `VANI_BACKUP_S3_BUCKET` | `s3_backup` / bucket riêng, khác vùng | Backup không nằm cùng máy với DB |
+| `VANI_BACKUP_S3_ENDPOINT` / `_REGION` / `_KEY` / `_SECRET` / `_PATH_STYLE` | Khi kho backup khác vùng hoặc khác nhà cung cấp với kho ảnh | Không đặt thì dùng `AWS_*` |
+| `DB_DUMP_GTID_PURGED` | `OFF` khi MySQL bật GTID | Mặc định `AUTO`: `backup:run` lỗi vì tài khoản ứng dụng không có quyền `RELOAD` |
 | `BACKUP_ARCHIVE_PASSWORD` | Chuỗi mạnh | File backup chứa dữ liệu khách |
 | `MAIL_*` | SMTP/dịch vụ email thật — hoặc để chủ shop tự đặt SMTP ở Admin → Cài đặt → Email gửi đi (ưu tiên hơn `.env`, có nút gửi thử) | Email đơn hàng, cảnh báo backup, cảnh báo vận hành |
 | `VANI_ALERT_EMAILS` | Email người trực, phân tách dấu phẩy | Nhận cảnh báo tự động (`vani:alerts:check`); trống = chỉ ghi log và hiện trên Tổng quan Admin |
@@ -140,7 +142,7 @@ Deploy theo thư mục release + symlink (Deployer/Envoyer/script tương đươ
 
 ## 4. Cài đặt lần đầu: từ VPS trắng đến mở bán
 
-Cấu hình mẫu là **một VPS** chạy web, worker, cron, MySQL và Redis tuỳ chọn (`VANI_WEB_NODES=1`, [ADR-052](../19-adr/ADR-052-sme-load-targets.md)). Các bước viết cho **Ubuntu 24.04 LTS**; distro khác thì đổi lệnh cài gói cho phù hợp. Nếu dùng MySQL managed, bỏ qua §4.4 và đặt `DB_HOST` theo nhà cung cấp.
+Cấu hình mẫu là **một VPS** chạy web, worker, cron, MySQL và Redis tuỳ chọn (`VANI_WEB_NODES=1`, [ADR-052](../19-adr/ADR-052-sme-load-targets.md)). Các bước viết cho **Ubuntu 24.04 LTS**; distro khác thì đổi lệnh cài gói cho phù hợp. Production và staging dùng MySQL managed ([ADR-060](../19-adr/ADR-060-launch-gates.md)): thay §4.4 bằng [§4.4a](#44a-mysql-managed-viettel-cloud).
 
 Gợi ý cấu hình máy: tối thiểu 2 vCPU, 4 GB RAM, 60 GB SSD khi MySQL cùng máy. Đặt `pm.max_children` theo RAM (§12). Chọn nhà cung cấp tại Việt Nam ([ADR-018](../19-adr/ADR-018-infrastructure-vietnam.md)).
 
@@ -151,7 +153,7 @@ Thứ tự thực hiện:
 | 1 | Hệ điều hành, user deploy, SSH, tường lửa, swap | §4.1 |
 | 2 | PHP 8.4 + extension, Composer | §4.2 |
 | 3 | Nginx + HTTPS | §4.3 |
-| 4 | MySQL 8.4 | §4.4 |
+| 4 | MySQL 8.4: managed, hoặc tự cài | §4.4a, §4.4 |
 | 5 | Redis (tuỳ chọn khi một node) | §4.5 |
 | 6 | Thư mục release, mã nguồn, `.env` | §4.6 |
 | 7 | Cài ứng dụng (`vani:install`, Owner, `optimize`) | §4.7 |
@@ -270,6 +272,59 @@ FLUSH PRIVILEGES;
 ```
 
 Trong `/etc/mysql/mysql.conf.d/mysqld.cnf`, giữ `bind-address = 127.0.0.1`. Đặt `innodb_buffer_pool_size` khoảng 40–50% RAM khi MySQL dùng chung máy với PHP, rồi chạy `systemctl restart mysql`. Bật binlog row-based nếu cần PITR ([operations §8](operations.md)). Trong `.env`, dùng `DB_SOCKET=/var/run/mysqld/mysqld.sock` thay cho `127.0.0.1` (§2, cột `DB_*`).
+
+### 4.4a MySQL managed (Viettel Cloud)
+
+Máy chủ ứng dụng và DB ở **Viettel Cloud** ([ADR-018](../19-adr/ADR-018-infrastructure-vietnam.md#nhà-cung-cấp-đã-chọn)). Dựng **staging trước**, cùng loại dịch vụ và cùng cách nối mạng với production; hai môi trường dùng instance DB, bucket và mật khẩu riêng.
+
+**Tạo ở trang quản trị của nhà cung cấp**
+
+1. Mạng riêng (VPC) và một subnet. Cloud Server Ubuntu 24.04 và instance MySQL cùng mạng, cùng trung tâm dữ liệu.
+2. Cloud Server: khởi điểm 4 vCPU, 8 GB RAM, SSH bằng khoá. Mở 80 và 443; cổng 22 chỉ cho IP quản trị.
+3. MySQL: bản **8.4**, khởi điểm 4 vCPU, 8 GB RAM, chỉ có địa chỉ mạng riêng. Bật sao lưu tự động và PITR. Tường lửa chỉ nhận cổng DB từ Cloud Server.
+4. Object Storage: một bucket ảnh; một bucket backup **khác vùng** hoặc khác nhà cung cấp, chặn đọc công khai, bật versioning. Mỗi bucket một khoá truy cập riêng.
+
+**Tạo DB và tài khoản ứng dụng** từ Cloud Server, đăng nhập bằng tài khoản quản trị của instance:
+
+```sql
+CREATE DATABASE vanishop CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'vanishop'@'<ip-riêng-của-cloud-server>' IDENTIFIED BY '<mật khẩu mạnh>';
+GRANT ALL PRIVILEGES ON vanishop.* TO 'vanishop'@'<ip-riêng-của-cloud-server>';
+GRANT ALL PRIVILEGES ON `vanishop\_drill\_%`.* TO 'vanishop'@'<ip-riêng-của-cloud-server>';
+```
+
+**Kiểm instance trước khi cài ứng dụng.** Khác cột "Cần" thì dừng và hỏi nhà cung cấp:
+
+```sql
+SELECT VERSION(), @@gtid_mode, @@log_bin, @@binlog_format, @@innodb_flush_log_at_trx_commit, @@sync_binlog, @@max_connections;
+```
+
+| Giá trị | Cần | Vì sao |
+|---|---|---|
+| `VERSION()` | `8.4.x` | CI kiểm trên 8.4 |
+| `log_bin` / `binlog_format` | `1` / `ROW` | Điều kiện của PITR |
+| `innodb_flush_log_at_trx_commit` / `sync_binlog` | `1` / `1` | Đơn đã báo thành công không mất khi máy DB mất điện |
+| `gtid_mode` | `ON` hoặc `OFF` | `ON` thì phải đặt `DB_DUMP_GTID_PURGED=OFF`, không thì `backup:run` lỗi thiếu quyền `RELOAD` |
+| `max_connections` | Lớn hơn `pm.max_children` + số worker + 20 | Không cạn kết nối khi đông khách |
+
+Cài `mysql-client` 8.4 trên Cloud Server từ kho APT ở §4.4 (không cài `mysql-server`). Trong `.env`, bỏ `DB_SOCKET` và đặt:
+
+```dotenv
+DB_HOST=<địa chỉ riêng của instance>
+DB_PORT=<cổng>
+DB_DUMP_GTID_PURGED=OFF               # chỉ khi gtid_mode = ON
+MYSQL_ATTR_SSL_CA=/etc/ssl/<ca>.pem   # khi nhà cung cấp cấp chứng chỉ
+VANI_BACKUP_DISKS=s3_backup
+VANI_BACKUP_S3_BUCKET=<bucket backup>
+VANI_BACKUP_S3_ENDPOINT=https://...   # khi khác endpoint của bucket ảnh; kèm _REGION, _KEY, _SECRET, _PATH_STYLE
+```
+
+Sau đó làm tiếp từ §4.5. **Staging xong khi:**
+
+1. `vani:production:check --runtime` và `vani:security:check` không có lỗi.
+2. `backup:run` rồi `vani:backup:drill --fresh --with-files` đạt. Khi thiếu quyền `PROCESS`, `mysqldump` in lỗi "dump tablespaces" nhưng bản dump vẫn đủ.
+3. PITR: đặt một đơn đánh dấu, ghi giờ, đợi 5 phút rồi khôi phục ra **instance mới** tới ngay sau giờ đó và thấy đơn. Ghi RPO, RTO theo [diễn tập mất VPS](#diễn-tập-mất-vps-trước-khi-mở-bán).
+4. Đo tải mức mở bán mềm ([P0-3](../20-roadmap/modernization-roadmap.md#p0-3-đo-tải-mức-mở-bán-mềm)).
 
 ### 4.5 Redis (tuỳ chọn)
 

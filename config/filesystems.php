@@ -60,15 +60,16 @@ return [
             'report' => false,
         ],
 
-        // Bucket riêng cho backup (spatie/laravel-backup), cùng nhà cung cấp S3-compatible tại VN, khác bucket ảnh.
+        // Bucket riêng cho backup (spatie/laravel-backup), S3-compatible tại VN, khác bucket ảnh. Khác vùng hoặc khác nhà cung cấp với
+        // kho ảnh thì đặt VANI_BACKUP_S3_* riêng; không khai thì dùng AWS_*.
         's3_backup' => [
             'driver' => 's3',
             'key' => env('VANI_BACKUP_S3_KEY', env('AWS_ACCESS_KEY_ID')),
             'secret' => env('VANI_BACKUP_S3_SECRET', env('AWS_SECRET_ACCESS_KEY')),
-            'region' => env('AWS_DEFAULT_REGION'),
+            'region' => env('VANI_BACKUP_S3_REGION', env('AWS_DEFAULT_REGION')),
             'bucket' => env('VANI_BACKUP_S3_BUCKET'),
-            'endpoint' => env('AWS_ENDPOINT'),
-            'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+            'endpoint' => env('VANI_BACKUP_S3_ENDPOINT', env('AWS_ENDPOINT')),
+            'use_path_style_endpoint' => env('VANI_BACKUP_S3_PATH_STYLE', env('AWS_USE_PATH_STYLE_ENDPOINT', false)),
             'visibility' => 'private',
             'throw' => true,
         ],

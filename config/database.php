@@ -69,7 +69,8 @@ return [
             // ADR-016: READ COMMITTED — tránh gap lock gây deadlock khi giữ hàng song song.
             'isolation_level' => env('DB_ISOLATION_LEVEL', 'READ COMMITTED'),
             // Backup (spatie/laravel-backup): snapshot nhất quán InnoDB, KHÔNG LOCK TABLES — không chặn ghi đơn khi dump.
-            'dump' => ['use_single_transaction', 'dump_binary_path' => env('DB_DUMP_BINARY_PATH', '')],
+            // MySQL managed bật GTID: đặt OFF, không thì mysqldump đòi quyền RELOAD mà tài khoản ứng dụng không có.
+            'dump' => ['use_single_transaction', 'dump_binary_path' => env('DB_DUMP_BINARY_PATH', ''), 'set_gtid_purged' => env('DB_DUMP_GTID_PURGED', 'AUTO')],
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 // Ghép tham số ở client: mỗi truy vấn một vòng đi–về tới MySQL thay vì hai (prepare + execute). Escape theo
                 // `charset` của kết nối; số nguyên vẫn trả về kiểu int.

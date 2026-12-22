@@ -26,4 +26,4 @@ Hyperscaler quốc tế: nhiều dịch vụ managed hơn nhưng phải làm h�
 Tự vận hành nhiều hơn để đổi lấy tuân thủ và độ trễ thấp.
 
 ## Nhà cung cấp đã chọn
-_(Owner điền khi chốt.)_
+**Viettel Cloud** cho máy chủ ứng dụng và MySQL managed (Owner, 2026-12-22). Owner xác nhận nhà cung cấp đáp ứng các yêu cầu, gồm MySQL 8.4 và PITR. Nghiệm thu bằng kiểm tra thật trên staging theo [production §4.4a](../18-operations/production.md#44a-mysql-managed-viettel-cloud), trước khi mua cho production.

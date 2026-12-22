@@ -49,6 +49,8 @@ Bắt đầu bằng P0-1 và P0-4 vì không phải chờ hạ tầng. P0-3, P0-
 
 ### P0-2. MySQL managed và diễn tập khôi phục
 
+> 🟡 Đã chọn Viettel Cloud 2026-12-22, có hướng dẫn dựng và kiểm instance ([production §4.4a](../18-operations/production.md#44a-mysql-managed-viettel-cloud)). Còn dựng staging và diễn tập.
+
 - **Vấn đề:** backup mỗi ngày một lần không đạt RPO ≤ 5 phút.
 - **Giải pháp:** thuê MySQL 8.4 managed có PITR; giữ `backup:run` làm bản sao độc lập; diễn tập theo [quy trình mất VPS](../18-operations/production.md#diễn-tập-mất-vps-trước-khi-mở-bán).
 - **Phạm vi:** hạ tầng, [production](../18-operations/production.md), [operations §8](../18-operations/operations.md#8-sao-lưu--khôi-phục).
