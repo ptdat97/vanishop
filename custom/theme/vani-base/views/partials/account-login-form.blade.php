@@ -1,6 +1,8 @@
-@props(['idPrefix' => 'vani-login', 'errorMessage' => null])
+@props(['idPrefix' => 'vani-login', 'errorMessage' => null, 'csrf' => true])
 <form action="{{ vani_route('storefront.account.authenticate') }}" method="post" class="space-y-5" data-vani-login>
-    @csrf
+    @if ($csrf)
+        @csrf
+    @endif
     <x-theme::field :for="$idPrefix . '-email'" label="Email">
         <x-theme::input :id="$idPrefix . '-email'" name="email" type="email" autocomplete="email" value="{{ old('email') }}" required />
     </x-theme::field>

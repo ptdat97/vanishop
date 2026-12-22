@@ -14,7 +14,7 @@
 @php
     $message = null;
     foreach ((array) ($error ?? $for) as $key) {
-        if ($message === null && $key !== null && $errors->has($key)) {
+        if ($message === null && $key !== null && isset($errors) && $errors->has($key)) {
             $message = $errors->first($key);
         }
     }
