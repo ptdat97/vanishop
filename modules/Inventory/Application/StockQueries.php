@@ -7,6 +7,7 @@ namespace Modules\Inventory\Application;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Modules\Inventory\Contracts\StockJournal;
+use Modules\Inventory\Domain\MovementType;
 use Modules\Inventory\Persistence\Models\Location;
 use Modules\Inventory\Persistence\Models\StockMovement;
 use Modules\Shared\Support\StoreClock;
@@ -88,5 +89,16 @@ final class StockQueries implements StockJournal
                 'reference' => $movement->reference,
                 'actor' => $movement->actor_type === null ? null : $movement->actor_type.($movement->actor_id !== null ? '#'.$movement->actor_id : ''),
             ])->all();
+    }
+
+    public function increases(int $afterMovementId, int $limit = self::MAX_ENTRIES): array
+    {
+        return StockMovement::query()->where('id', '>', $afterMovementId)->where('on_hand_delta', '>', 0)
+            ->whereIn('type', [MovementType::Receive, MovementType::Adjust, MovementType::Sync])
+            // Phần bù của sản phẩm không theo dõi tồn không phải hàng về, không phát StockAdjusted.
+            ->where(fn (Builder $query) => $query->whereNull('reason')->orWhere('reason', '!=', ReservationService::UNTRACKED_TOP_UP))
+            ->orderBy('id')->limit(max(1, min($limit, self::MAX_ENTRIES)))->get(['id', 'variant_id', 'type', 'on_hand_delta'])
+            ->map(fn (StockMovement $movement): array => ['id' => $movement->id, 'variant_id' => $movement->variant_id, 'type' => $movement->type->value, 'on_hand_delta' => $movement->on_hand_delta])
+            ->values()->all();
     }
 }

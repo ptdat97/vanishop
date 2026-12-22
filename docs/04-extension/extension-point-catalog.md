@@ -116,7 +116,7 @@ Extension contract không có abstract base: mở rộng bằng field tuỳ ch�
 | `CustomerApiSignIn` | Phản hồi đăng nhập của Storefront API sau khi một phương thức đăng nhập (plugin) đã cấp token: gộp giỏ vãng lai theo `cart_id` + `X-Vani-Cart-Token`, thân theo `customer-session.json`; `assertCart()` kiểm giỏ trước khi tạo phiên (0.5.162). Bản API của `CustomerSignIn`. **Implemented** (0.5.161, experimental; plugin `vani.phone-otp-login`) | Customer |
 | `Settings` | Đọc/ghi cấu hình và khai báo định nghĩa; cấu hình ở một cấp cửa hàng. **Implemented** | Shared |
 | `InventorySync` | Nhận tồn (số tuyệt đối + version) từ authority ngoài của một kho; bản cũ bị bỏ qua. **Implemented** (giữa module: Integration API dùng) | Inventory |
-| `StockOverview`, `StockJournal` | Đọc: duyệt SKU còn tồn bán online theo lô (0.5.97, báo cáo hàng bán chậm); sổ biến động theo SKU. **Implemented** | Inventory |
+| `StockOverview`, `StockJournal` | Đọc: duyệt SKU còn tồn bán online theo lô (0.5.97, báo cáo hàng bán chậm); sổ biến động theo SKU; `increases` đọc biến động tăng tồn theo mã để bù sự kiện mất. **Implemented** | Inventory |
 | `CollectionDirectory` | Bộ sưu tập chứa từng sản phẩm (rule khuyến mãi theo bộ sưu tập). **Implemented** | Catalog |
 | `MediaDirectory` | Dùng ảnh của Thư viện ảnh: tra URL theo id, khai báo nơi đang dùng (`syncUsages`). **Implemented** (0.3.29) | Catalog |
 | `ProductCards` | Thẻ sản phẩm cho storefront theo id hoặc bộ lọc, cùng dạng lưới sản phẩm. Khối có thẻ cài thêm `PrefetchesProductCards` để Core dựng một lần. **Implemented** (0.3.43, 0.5.125) | Storefront |

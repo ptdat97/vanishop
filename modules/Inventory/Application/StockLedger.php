@@ -94,14 +94,14 @@ final class StockLedger
         ], $pairs));
     }
 
-    public function save(StockLevelRecord $record, StockLevel $after, MovementType $type, ?string $reason = null, ?string $reference = null): void
+    public function save(StockLevelRecord $record, StockLevel $after, MovementType $type, ?string $reason = null, ?string $reference = null): StockMovement
     {
         $before = $record->toDomain();
         $record->fillFromDomain($after)->save();
 
         $actor = $this->context->has() ? $this->context->actor() : null;
 
-        StockMovement::query()->create([
+        return StockMovement::query()->create([
             'location_id' => $after->locationId,
             'variant_id' => $after->variantId,
             'type' => $type,

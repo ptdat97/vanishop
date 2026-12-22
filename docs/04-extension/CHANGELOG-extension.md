@@ -10,6 +10,12 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Đổi — event `Inventory\Events\StockAdjusted` có thêm `movementId` và `type` (L129):** `movementId` là mã dòng trong sổ biến động; `type` là `receive` (phiếu nhập, Core đã trừ hàng đang về), `adjust` hoặc `sync`. Listener nhận event không phải sửa; chỗ tự tạo event phải truyền hai tham số mới.
+
+- **Mới — `Inventory\Contracts\StockJournal::increases(int $afterMovementId, int $limit)` (L129):** biến động làm tăng tồn có phát `StockAdjusted`, cũ nhất trước, để bù khi sự kiện bị mất.
+
+- **Sửa — phiếu nhập kho trừ hàng đang về trong cùng transaction (L129):** trước đây trừ sau commit, và khi bật `vani.preorder` thì bị trừ hai lần. **Plugin cần cập nhật:** plugin tự trừ `IncomingStock` theo `StockAdjusted` phải bỏ qua `type = receive`. Plugin đi kèm đã sửa: `vani.preorder`.
+
 - **Mới — `Returns\Contracts\ReturnStatistics::resolvedByOrders(array $orderIds)` (L123):** yêu cầu trả đã hoàn tất theo đơn gốc, cùng dữ liệu với event `ReturnResolved` và thêm `resolved_at`. Không phá vỡ. Plugin đi kèm đã dùng: `vani.loyalty` (`vani:loyalty:replay`).
 
 - **Mới — contract giữa module `Inventory\Contracts\HeldReservations` (L124):** `active()` liệt kê khoá còn hàng giữ, `reportOrphans()` ghi phiên đối soát `orphan_holds`. Ordering dùng trong `vani:orders:verify-holds`. Không mở cho plugin, không phá vỡ.

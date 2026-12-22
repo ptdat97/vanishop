@@ -60,8 +60,8 @@ final class AuthoritySyncService implements InventorySync
                 return SyncOutcome::Unchanged;
             }
 
-            $this->ledger->save($record, $after, MovementType::Sync, $reason, "v{$version}");
-            event(new StockAdjusted($location->id, $variantId, $onHand - $before, $reason));
+            $movement = $this->ledger->save($record, $after, MovementType::Sync, $reason, "v{$version}");
+            event(new StockAdjusted($location->id, $variantId, $onHand - $before, $reason, $movement->id, $movement->type->value));
             event(new AvailabilityChanged([$variantId]));
 
             return SyncOutcome::Applied;

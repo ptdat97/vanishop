@@ -97,7 +97,7 @@ final class StockReceiptService
      */
     public function receive(StockReceipt $receipt): void
     {
-        $received = DB::transaction(function () use ($receipt): array {
+        DB::transaction(function () use ($receipt): void {
             $receipt = StockReceipt::query()->with(['lines', 'location'])->whereKey($receipt->id)->lockForUpdate()->firstOrFail();
             $this->guardDraft($receipt);
             $location = $receipt->location;
@@ -110,20 +110,19 @@ final class StockReceiptService
             $reason = __('inventory::messages.receipt_reason', ['number' => $receipt->number]);
             foreach ($quantities as $variantId => $quantity) {
                 $record = $records["{$location->id}:{$variantId}"];
-                $this->ledger->save($record, $record->toDomain()->adjust($quantity), MovementType::Receive, $reason, $receipt->number);
-                event(new StockAdjusted($location->id, $variantId, $quantity, $reason));
+                $movement = $this->ledger->save($record, $record->toDomain()->adjust($quantity), MovementType::Receive, $reason, $receipt->number);
+                event(new StockAdjusted($location->id, $variantId, $quantity, $reason, $movement->id, $movement->type->value));
             }
             $receipt->forceFill(['status' => StockReceipt::RECEIVED, 'received_at' => now(), 'lock_version' => $receipt->lock_version + 1])->save();
             $this->audit->record('inventory.receipt.received', 'stock_receipt', $receipt->id, ['number' => $receipt->number, 'location' => $location->code, 'units' => array_sum($quantities)]);
             event(new AvailabilityChanged(array_keys($quantities)));
-
-            return $quantities;
+            // Hàng đã về: trừ khỏi "hàng đang về" (ADR-047), phần còn lại vẫn đang về. Thứ tự cố định để hai phiếu không khoá chéo.
+            $incoming = $this->incoming->forVariants(array_keys($quantities));
+            ksort($incoming);
+            foreach (array_keys($incoming) as $variantId) {
+                $this->incoming->reduce($variantId, $quantities[$variantId]);
+            }
         }, attempts: 3);
-
-        // Hàng đã về: trừ khỏi "hàng đang về" (ADR-047) — phần còn lại vẫn đang về.
-        foreach ($this->incoming->forVariants(array_keys($received)) as $variantId => $incoming) {
-            $this->incoming->set($variantId, max(0, $incoming->quantity - $received[$variantId]), $incoming->expectedOn, $incoming->source);
-        }
     }
 
     public function cancel(StockReceipt $receipt): void

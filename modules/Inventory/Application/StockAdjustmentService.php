@@ -36,9 +36,9 @@ final class StockAdjustmentService
                 throw ValidationException::withMessages(['quantity' => $exception->getMessage()]);
             }
 
-            $this->ledger->save($record, $after, MovementType::Adjust, $reason);
+            $movement = $this->ledger->save($record, $after, MovementType::Adjust, $reason);
             $this->audit->record('inventory.stock.adjusted', 'stock_level', $record->id, ['location' => $location->code, 'variant_id' => $variantId, 'delta' => $delta, 'reason' => $reason]);
-            event(new StockAdjusted($location->id, $variantId, $delta, $reason));
+            event(new StockAdjusted($location->id, $variantId, $delta, $reason, $movement->id, $movement->type->value));
             event(new AvailabilityChanged([$variantId]));
         }, attempts: 3);
     }
@@ -76,9 +76,9 @@ final class StockAdjustmentService
                 return self::UNCHANGED;
             }
 
-            $this->ledger->save($record, $after, MovementType::Sync, $reason);
+            $movement = $this->ledger->save($record, $after, MovementType::Sync, $reason);
             $this->audit->record('inventory.stock.counted', 'stock_level', $record->id, ['location' => $location->code, 'variant_id' => $variantId, 'from' => $before, 'to' => $onHand]);
-            event(new StockAdjusted($location->id, $variantId, $onHand - $before, $reason));
+            event(new StockAdjusted($location->id, $variantId, $onHand - $before, $reason, $movement->id, $movement->type->value));
             event(new AvailabilityChanged([$variantId]));
 
             return self::UPDATED;

@@ -18,5 +18,9 @@ final readonly class StockAdjusted implements ShouldDispatchAfterCommit
         public int $variantId,
         public int $onHandDelta,
         public string $reason,
+        /** Mã dòng trong sổ biến động (`StockJournal`): listener ghi lại để biết đã xử lý, lệnh quét so với sổ khi sự kiện bị mất. */
+        public int $movementId,
+        /** `receive` phiếu nhập (Core đã trừ hàng đang về) | `adjust` chỉnh tay, kiểm kê phiên | `sync` đặt lại số tồn */
+        public string $type,
     ) {}
 }

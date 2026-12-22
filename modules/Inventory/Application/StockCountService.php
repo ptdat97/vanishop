@@ -121,8 +121,8 @@ final class StockCountService
                 if ($delta === 0) {
                     continue;
                 }
-                $this->ledger->save($record, $record->toDomain()->adjust($delta), MovementType::Adjust, $reason, $count->number);
-                event(new StockAdjusted($count->location_id, $line->variant_id, $delta, $reason));
+                $movement = $this->ledger->save($record, $record->toDomain()->adjust($delta), MovementType::Adjust, $reason, $count->number);
+                event(new StockAdjusted($count->location_id, $line->variant_id, $delta, $reason, $movement->id, $movement->type->value));
                 $changed[] = $line->variant_id;
             }
             $count->forceFill(['status' => StockCount::APPLIED, 'applied_at' => now()])->save();

@@ -1069,6 +1069,7 @@ interface Modules\Inventory\Contracts\StockImporter
 interface Modules\Inventory\Contracts\StockJournal
   const MAX_ENTRIES = 1000
   movements(int $variantId, int $limit = 100, ?int $locationId = NULL): array
+  increases(int $afterMovementId, int $limit = 1000): array
 class Modules\Inventory\Contracts\StockMovementRejected extends RuntimeException
 interface Modules\Inventory\Contracts\StockMovements
   transferOut(int $locationId, array $quantities, string $reason, string $reference): void
@@ -1090,7 +1091,7 @@ class Modules\Inventory\Events\AvailabilityChanged
   static dispatchUnless($boolean, ...$arguments)
   static broadcast(...$arguments)
 class Modules\Inventory\Events\StockAdjusted
-  __construct(int $locationId, int $variantId, int $onHandDelta, string $reason)
+  __construct(int $locationId, int $variantId, int $onHandDelta, string $reason, int $movementId, string $type)
   static dispatch(...$arguments)
   static dispatchIf($boolean, ...$arguments)
   static dispatchUnless($boolean, ...$arguments)
