@@ -32,6 +32,7 @@ use Modules\Customer\Application\OtpSenders\EmailOtpSender;
 use Modules\Customer\Application\OtpSenders\LogOtpSender;
 use Modules\Customer\Application\OtpService;
 use Modules\Customer\Application\PhoneOtpLoginService;
+use Modules\Customer\Console\ReplayProfileEventsCommand;
 use Modules\Customer\Contracts\CustomerAccounts;
 use Modules\Customer\Contracts\CustomerApiSignIn;
 use Modules\Customer\Contracts\CustomerDirectory;
@@ -57,8 +58,10 @@ use Modules\Ordering\Events\OrderCancelled;
 use Modules\Ordering\Events\OrderLinesCancelled;
 use Modules\Ordering\Events\OrderPlaced;
 use Modules\Pricing\Contracts\CustomerGroupDirectory;
+use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Data\SettingDefinition;
 use Modules\Shared\Contracts\Data\SettingGroup;
+use Modules\Shared\Contracts\OperationTasks;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Http\RateLimits;
 use Modules\Shared\Support\ModuleServiceProvider;
@@ -152,10 +155,18 @@ final class CustomerServiceProvider extends ModuleServiceProvider
         Event::listen(OrderLinesCancelled::class, RefreshCustomerStats::class);
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->command('vani:customers:replay')->dailyAt('04:05')->withoutOverlapping()->onOneServer();
             $schedule->command('auth:clear-resets', [AuthService::PASSWORD_BROKER])->dailyAt('04:25')->onOneServer();
             $schedule->command('auth:clear-resets', [AuthService::EMAIL_VERIFICATION_BROKER])->dailyAt('04:25')->onOneServer();
             $schedule->command('sanctum:prune-expired', ['--hours' => 24])->dailyAt('04:25')->onOneServer();
         });
+
+        $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
+            $tasks->define(new OperationTask('customers.replay', 'vani:customers:replay', 'customer::texts.operations.replay.label', 'customer::texts.operations.replay.description', OperationTask::CUSTOMERS));
+        });
+        if ($this->app->runningInConsole()) {
+            $this->commands([ReplayProfileEventsCommand::class]);
+        }
 
         RateLimiter::for('vani-customer-auth', fn (Request $request): Limit => RateLimits::perMinuteByIp($request, (int) config('vanishop.rate_limits.customer_auth', 20), 'customer-auth:'));
 

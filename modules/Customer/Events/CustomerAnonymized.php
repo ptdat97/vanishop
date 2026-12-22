@@ -9,7 +9,8 @@ use Illuminate\Foundation\Events\Dispatchable;
 use Modules\Shared\Contracts\PluginApi;
 
 /**
- * Plugin giữ dữ liệu khách (loyalty, wishlist…) phải xoá/ẩn danh phần của mình khi nhận event này.
+ * Plugin giữ dữ liệu khách (loyalty, wishlist…) phải xoá/ẩn danh phần của mình khi nhận event này. Có thể được phát lại
+ * (`vani:customers:replay`).
  */
 #[PluginApi]
 final readonly class CustomerAnonymized implements ShouldDispatchAfterCommit

@@ -34,7 +34,7 @@ php artisan vani:docs:schema --check        # schema.generated.md khớp migrati
 | Việc | Lệnh |
 |---|---|
 | Plugin | `vani:plugin:list`, `vani:plugin:doctor`, `vani:plugin:hooks`, `vani:plugin:enable` / `disable` / `upgrade` + id |
-| Đối soát | `vani:inventory:verify`, `vani:orders:verify-holds`, `vani:fulfillment:verify-shipments`, `vani:payment:reconcile`, `vani:integration:reconcile-orders` |
+| Đối soát | `vani:inventory:verify`, `vani:orders:verify-holds`, `vani:fulfillment:verify-shipments`, `vani:payment:reconcile`, `vani:customers:replay`, `vani:integration:reconcile-orders` |
 | Cache trang | `vani:page-cache:tags`, `vani:page-cache:invalidate` |
 | Kiểm production | `vani:production:check`, `vani:security:check`, `vani:backup:drill` |
 | Route | `php artisan route:list --path=admin/<khu>` · `--name=` |

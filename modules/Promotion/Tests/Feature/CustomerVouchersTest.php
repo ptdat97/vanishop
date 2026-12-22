@@ -2,7 +2,9 @@
 
 use Illuminate\Support\Facades\DB;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
+use Modules\Customer\Domain\CustomerStatus;
 use Modules\Customer\Events\CustomerMerged;
+use Modules\Customer\Persistence\Models\Customer;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Promotion\Contracts\Data\ManagedPromotion;
 use Modules\Promotion\Contracts\Data\PromotionContext;
@@ -137,6 +139,21 @@ it('CustomerMerged: chuyển voucher riêng và cộng lượt đã dùng mỗi 
         ->and(DB::table('promotion_customer_usages')->where(['promotion_id' => $promotion->id, 'customer_id' => 202])->value('used_count'))->toEqual(2)
         ->and(DB::table('promotion_customer_usages')->where('customer_id', 101)->exists())->toBeFalse()
         ->and($this->engine->evaluate(($this->context)(['CHUNG'], 202))->rejectedVouchers[0]->reason)->toBe('customer_limit');
+});
+
+it('mất sự kiện gộp hồ sơ: vani:customers:replay chuyển voucher và lượt đã dùng, chạy lại không cộng thêm (L125)', function () {
+    $promotion = C::promotion(['usage_limit_per_customer' => 2], ['CHUNG' => null]);
+    $target = Customer::query()->create(['public_id' => (string) str()->ulid(), 'status' => CustomerStatus::Active])->id;
+    $source = Customer::query()->create(['public_id' => (string) str()->ulid(), 'status' => CustomerStatus::Merged, 'merged_into_id' => $target])->id;
+    app(Vouchers::class)->create($promotion->id, 'RIENG-SRC', 1, null, $source);
+    DB::transaction(fn () => $this->engine->recordUsage(3001, $source, 'VND', $this->engine->evaluate(($this->context)(['CHUNG'], $source))));
+    $this->travel(11)->minutes();
+
+    $this->artisan('vani:customers:replay')->assertSuccessful();
+    $this->artisan('vani:customers:replay')->assertSuccessful();
+
+    expect(collect(app(Vouchers::class)->forCustomer($target))->pluck('code')->all())->toBe(['RIENG-SRC'])
+        ->and(DB::table('promotion_customer_usages')->pluck('used_count', 'customer_id')->map(fn (mixed $count): int => (int) $count)->all())->toBe([$target => 1]);
 });
 
 it('trần giảm tính theo giá gốc: dòng đã giảm 50% bằng bảng giá không được giảm thêm, dòng giảm ít hơn chỉ giảm tới trần', function () {

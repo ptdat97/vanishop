@@ -43,6 +43,9 @@ return [
         'otp' => 'OTP — gửi mã tới số điện thoại (cần plugin SMS/Zalo ZNS)',
         'help' => 'Khách điền họ tên, email, SĐT, mật khẩu. Email hoặc SĐT trùng khách đã đặt hàng thì luôn phải xác minh trước khi nhận lịch sử đơn. Chọn OTP mà chưa có plugin gửi mã tới SĐT thì dùng link email.',
     ],
+    'operations' => [
+        'replay' => ['label' => 'Chuyển nốt dữ liệu hồ sơ đã gộp', 'description' => 'Chuyển điểm, voucher, lượt dùng mã còn kẹt ở hồ sơ khách đã gộp sang hồ sơ được giữ, và huỷ phần của khách đã ẩn danh.'],
+    ],
     'tabs' => [
         'customers_customers' => 'Khách hàng',
         'customers_groups' => 'Nhóm khách hàng',
