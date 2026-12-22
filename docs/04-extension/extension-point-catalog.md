@@ -125,7 +125,7 @@ Extension contract không có abstract base: mở rộng bằng field tuỳ ch�
 | `Campaigns` | Đọc chiến dịch, `sync` chiến dịch của plugin (experimental). **Implemented** | Promotion |
 | `Customers`, `PhoneOtpLogin` | Tra/tạo hồ sơ khách; khung đăng nhập OTP theo SĐT cho plugin (0.5.12, experimental). **Implemented** | Customer |
 | `Notifier` | Gửi một tin theo loại trên mọi kênh đang bật; idempotent theo khoá, tin marketing cần consent. **Implemented** | Notification |
-| `DeliveryStatistics`, `ReturnStatistics` | Số liệu giao hàng, đổi trả cho báo cáo (0.5.19). **Implemented** | Fulfillment, Returns |
+| `DeliveryStatistics`, `ReturnStatistics` | Số liệu giao hàng, đổi trả cho báo cáo (0.5.19). `ReturnStatistics::resolvedByOrders()`: yêu cầu trả đã hoàn tất theo đơn, để plugin bù khi mất `ReturnResolved`. **Implemented** | Fulfillment, Returns |
 | `PageCacheTags`, `PageCacheInvalidator` | Ghi tag dữ liệu đã dùng khi dựng trang; xoá cache trang theo tag, gom lô mỗi phút ([ADR-051](../19-adr/ADR-051-tagged-page-cache.md), experimental). **Implemented** | Shared |
 | `Extensions` | Lấy implementation đang có hiệu lực của một tag; khai số lượng bắt buộc (`Requirement`). **Implemented** | Extension |
 | `PermissionRegistry`, `AuditLogger` | Khai báo quyền (kèm vai trò mẫu); ghi audit. **Implemented** | Identity |

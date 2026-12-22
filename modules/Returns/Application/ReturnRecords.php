@@ -114,7 +114,7 @@ final class ReturnRecords
      */
     public function resolvedLines(ReturnRequest $return): array
     {
-        return $return->lines()->get(['order_line_id', 'quantity', 'refund_amount'])
+        return $return->loadMissing('lines')->lines
             ->map(fn (ReturnLine $line): array => ['order_line_id' => (int) $line->order_line_id, 'quantity' => (int) $line->quantity, 'refund_amount' => (int) $line->refund_amount])
             ->values()->all();
     }

@@ -38,4 +38,13 @@ interface ReturnStatistics
      * @return array<int, array{store_shipping_fee: int, lines: list<array{order_line_id: int, quantity: int, refund_amount: int, restocked: bool, restocked_bp: int}>}> order id => số liệu (đơn không có yêu cầu thì không có mặt)
      */
     public function byOrders(array $orderIds): array;
+
+    /**
+     * Yêu cầu đã hoàn tất theo đơn gốc, cùng dữ liệu với event `ReturnResolved` — cho plugin đối chiếu khi event bị mất
+     * (điểm thưởng, chứng từ điều chỉnh). Thứ tự theo id yêu cầu. `resolved_at`: ISO-8601.
+     *
+     * @param  list<int>  $orderIds
+     * @return array<int, list<array{return_id: int, refunded_amount: int, replacement_order_id: ?int, resolved_at: ?string, lines: list<array{order_line_id: int, quantity: int, refund_amount: int}>}>> order id => yêu cầu (đơn không có thì không có mặt)
+     */
+    public function resolvedByOrders(array $orderIds): array;
 }

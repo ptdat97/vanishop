@@ -1839,6 +1839,7 @@ interface Modules\Returns\Contracts\ReturnStatistics
   byVariant(DateTimeImmutable $from, DateTimeImmutable $to): array
   byReason(DateTimeImmutable $from, DateTimeImmutable $to): array
   byOrders(array $orderIds): array
+  resolvedByOrders(array $orderIds): array
 interface Modules\Returns\Contracts\Returns
   const MAX_ATTACHMENTS = 5
   request(int $orderId, array $lines, string $reasonCode, ?string $note, string $source, array $exchanges = array (

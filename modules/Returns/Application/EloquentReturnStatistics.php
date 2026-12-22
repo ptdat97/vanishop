@@ -11,10 +11,14 @@ use Illuminate\Support\Facades\DB;
 use Modules\Returns\Contracts\Returns;
 use Modules\Returns\Contracts\ReturnStatistics;
 use Modules\Returns\Domain\ReturnStatus;
+use Modules\Returns\Persistence\Models\ReturnRequest;
 
 final class EloquentReturnStatistics implements ReturnStatistics
 {
-    public function __construct(private readonly Returns $returns) {}
+    public function __construct(
+        private readonly Returns $returns,
+        private readonly ReturnRecords $records,
+    ) {}
 
     public function byVariant(DateTimeImmutable $from, DateTimeImmutable $to): array
     {
@@ -75,6 +79,23 @@ final class EloquentReturnStatistics implements ReturnStatistics
             foreach ($fees as $orderId => $fee) {
                 $result[(int) $orderId] ??= ['store_shipping_fee' => 0, 'lines' => []];
                 $result[(int) $orderId]['store_shipping_fee'] = (int) $fee;
+            }
+        }
+
+        return $result;
+    }
+
+    public function resolvedByOrders(array $orderIds): array
+    {
+        $result = [];
+        foreach (array_chunk(array_values(array_unique($orderIds)), 1000) as $chunk) {
+            $returns = ReturnRequest::query()->with('lines')->where('status', ReturnStatus::Resolved)->whereIn('order_id', $chunk)->orderBy('id')->get();
+            foreach ($returns as $return) {
+                $result[$return->order_id][] = [
+                    'return_id' => $return->id, 'refunded_amount' => (int) $return->refunded_amount,
+                    'replacement_order_id' => $return->replacement_order_id === null ? null : (int) $return->replacement_order_id,
+                    'resolved_at' => $return->resolved_at?->toIso8601String(), 'lines' => $this->records->resolvedLines($return),
+                ];
             }
         }
 

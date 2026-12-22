@@ -1184,6 +1184,7 @@ interface Modules\Returns\Contracts\ReturnStatistics
   byVariant(DateTimeImmutable $from, DateTimeImmutable $to): array
   byReason(DateTimeImmutable $from, DateTimeImmutable $to): array
   byOrders(array $orderIds): array
+  resolvedByOrders(array $orderIds): array
 class Modules\Returns\Events\ReturnRequested
   __construct(int $returnId, int $orderId, string $number, string $source, ?string $publicId = NULL)
   static dispatch(...$arguments)
