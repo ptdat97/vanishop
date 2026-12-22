@@ -25,6 +25,7 @@ return [
     'menu_repository' => [
         'end_time_must_after_start' => 'Thời điểm kết thúc phải sau thời điểm bắt đầu.',
         'invalid_badge' => 'Huy hiệu không hợp lệ.',
+        'invalid_display' => 'Kiểu hiển thị không hợp lệ.',
         'invalid_link_link_type_no' => 'Link không hợp lệ hoặc loại link không còn.',
         'invalid_time' => 'Thời điểm không hợp lệ.',
         'items_per_menu' => ' mục mỗi menu.',
@@ -32,6 +33,7 @@ return [
         'location_allows_most_max_depth' => 'Vị trí này tối đa :max_depth cấp.',
         'most' => 'Tối đa ',
         'theme_has_no_such_menu' => 'Theme không có vị trí menu này.',
+        'too_many_banners' => 'Tối đa :max banner mỗi mega-menu.',
         'version_does_not_exist' => 'Không có phiên bản này.',
     ],
     'page_blocks' => [

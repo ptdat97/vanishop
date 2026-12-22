@@ -16,9 +16,10 @@ import { type LinkTypeOption, type MenuItem, menuEditorKey, newMenuItem } from '
 const props = defineProps<{
     baseUrl: string;
     searchUrl: string;
-    locations: Array<{ code: string; label: string; depth: number; image_depth: number }>;
+    locations: Array<{ code: string; label: string; depth: number; image_depth: number; mega: boolean }>;
     location: string | null;
     menu: null | { items: MenuItem[]; title: Record<string, string> | null; published_at: string | null; has_changes: boolean; versions: Array<{ published_at: string | null; count: number }> };
+    maxBanners: number;
     linkTypes: LinkTypeOption[];
     linkLabels: Record<string, { label: string; exists: boolean }>;
     images: Record<number, string>;
@@ -39,7 +40,7 @@ const processing = ref(false);
 const errors = computed(() => usePage().props.errors as Record<string, string | undefined>);
 const locationUrl = (action = ''): string => `${props.baseUrl}/${props.location}${action}`;
 
-provide(menuEditorKey, reactive({ linkTypes: props.linkTypes, searchUrl: props.searchUrl, linkLabels: { ...props.linkLabels }, images: { ...props.images } }));
+provide(menuEditorKey, reactive({ maxBanners: props.maxBanners, linkTypes: props.linkTypes, searchUrl: props.searchUrl, linkLabels: { ...props.linkLabels }, images: { ...props.images } }));
 
 function reload(): void {
     items.value = cloneItems();
@@ -137,7 +138,7 @@ async function restore(version: number): Promise<void> {
                 </FormField>
             </div>
 
-            <MenuItems v-model:items="items" :max-depth="current.depth" :image-depth="current.image_depth" :errors="errors" path="items" />
+            <MenuItems v-model:items="items" :max-depth="current.depth" :image-depth="current.image_depth" :mega="current.mega" :errors="errors" path="items" />
             <p v-if="!items.length" class="rounded-lg border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">{{ t('storefront::admin.design_menus.no_items_yet') }}</p>
             <button type="button" :class="secondaryButton" @click="add">{{ t('storefront::admin.design_menus.add_item') }}</button>
 

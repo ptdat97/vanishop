@@ -24,6 +24,7 @@ use Modules\Storefront\Application\Links\UrlLinkType;
 use Modules\Storefront\Application\Menus\MenuPresenter;
 use Modules\Storefront\Application\Menus\MenuRepository;
 use Modules\Storefront\Testing\LinkTypeContract;
+use Tests\Support\JsonSchemaSubset;
 use Tests\Support\QueryLog;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
@@ -185,6 +186,74 @@ it('ảnh mục menu header (cấp 1) tải lười, có kích thước: header 
 
     $html = $this->get('/')->assertOk()->getContent();
     expect($html)->toMatch('/<img src="[^"]*'.$image->checksum.'[^"]*" alt="" width="24" height="24" loading="lazy" decoding="async"/');
+});
+
+describe('mega-menu', function () {
+    beforeEach(function () {
+        Storage::fake('public');
+        $this->banner = app(MediaLibrary::class)->store(UploadedFile::fake()->image('banner.jpg', 800, 480));
+        $this->mega = fn (array $overrides = []): array => ($this->item)([
+            'label' => ['vi' => 'Thời trang nữ'], 'display' => 'mega',
+            'children' => [($this->item)(['label' => ['vi' => 'Trang phục'], 'children' => [($this->item)(['link' => ['type' => 'category', 'value' => (string) $this->category->id]])]])],
+            'banners' => [['id' => 'b1', 'image_media_id' => $this->banner->id, 'link' => ['type' => 'category', 'value' => (string) $this->category->id], 'label' => ['vi' => 'Ưu đãi hè']]],
+            ...$overrides,
+        ]);
+    });
+
+    it('mục cấp 1 chọn mega-menu: trang hiện panel có cột mục con và banner, API trả cùng dữ liệu, ảnh được ghi nhận đang dùng', function () {
+        $this->put("{$this->url}/header", ['items' => [($this->mega)(), ($this->item)(['label' => ['vi' => 'Thường'], 'children' => [($this->item)(['label' => ['vi' => 'Con']])]])]])->assertSessionHasNoErrors();
+        $this->post("{$this->url}/header/publish")->assertSessionHasNoErrors();
+
+        $response = $this->getJson('/api/storefront/v1/menus/header')->assertOk()->json();
+        $menu = $response['data'];
+        expect(JsonSchemaSubset::validate($response, base_path('docs/api/schemas/storefront/responses/menu.json'), closed: true))->toBe([])
+            ->and($menu[0]['display'])->toBe('mega')
+            ->and($menu[0]['banners'][0])->toMatchArray(['label' => 'Ưu đãi hè', 'alt' => 'Ưu đãi hè', 'url' => route('storefront.category', 'dam-vay')])
+            ->and($menu[0]['banners'][0]['image']['url'])->toContain($this->banner->checksum)
+            ->and($menu[1])->not->toHaveKeys(['display', 'banners']);
+
+        $html = $this->get('/')->assertOk()->assertSeeInOrder(['data-vani-mega-menu', 'Trang phục', 'Đầm váy', $this->banner->checksum, 'Ưu đãi hè'], false)->getContent();
+        expect(substr_count($html, 'data-vani-mega-menu'))->toBe(1);
+        $this->assertDatabaseHas('mediables', ['mediable_type' => 'storefront.menu', 'role' => 'header', 'media_id' => $this->banner->id]);
+        $this->get("{$this->url}?location=header")->assertInertia(fn (Assert $page) => $page->where('locations.0.mega', true)->where('locations.1.mega', false)
+            ->where('menu.items.0.banners.0.id', 'b1')
+            ->where('linkLabels', fn (mixed $labels) => collect($labels)->contains('label', 'Đầm váy')));
+    });
+
+    it('bỏ banner trỏ tới danh mục đã ẩn; banner không link vẫn hiện', function () {
+        $hidden = T::seed(fn () => Category::factory()->hidden()->create());
+        $this->put("{$this->url}/header", ['items' => [($this->mega)(['children' => [], 'banners' => [
+            ['image_media_id' => $this->banner->id, 'link' => ['type' => 'category', 'value' => (string) $hidden->id], 'label' => ['vi' => 'Đã ẩn']],
+            ['image_media_id' => $this->banner->id, 'link' => null, 'label' => []],
+        ]])]])->assertSessionHasNoErrors();
+        $this->post("{$this->url}/header/publish");
+
+        expect(app(MenuPresenter::class)->items('header', 'vi')[0]['banners'])->toHaveCount(1)->{0}->toMatchArray(['label' => null, 'alt' => '', 'url' => null]);
+        $this->get('/')->assertOk()->assertSee('data-vani-mega-menu', false);
+    });
+
+    it('chỉ giữ kiểu mega ở cấp 1 của vị trí hỗ trợ; đổi về kiểu thường thì bỏ banner', function () {
+        $draft = fn (string $location): array => app(MenuRepository::class)->state($location)['draft'][0];
+        $this->put("{$this->url}/mobile", ['items' => [($this->mega)()]])->assertSessionHasNoErrors();
+        expect($draft('mobile'))->not->toHaveKeys(['display', 'banners']);
+
+        $this->put("{$this->url}/header", ['items' => [($this->item)(['label' => ['vi' => 'Cha'], 'children' => [($this->mega)(['children' => []])]])]])->assertSessionHasNoErrors();
+        expect($draft('header')['children'][0])->not->toHaveKeys(['display', 'banners']);
+
+        $this->put("{$this->url}/header", ['items' => [($this->mega)(['display' => 'dropdown'])]])->assertSessionHasNoErrors();
+        expect($draft('header'))->not->toHaveKeys(['display', 'banners']);
+    });
+
+    it('từ chối kiểu lạ, banner thiếu ảnh, link nguy hiểm, quá số banner', function (array $overrides, string $error) {
+        $overrides = array_map(fn (mixed $value): mixed => is_array($value) ? array_map(fn (array $banner): array => ['image_media_id' => $this->banner->id, ...$banner], $value) : $value, $overrides);
+        $this->put("{$this->url}/header", ['items' => [($this->mega)($overrides)]])->assertSessionHasErrors($error);
+    })->with([
+        'kiểu lạ' => [['display' => 'popup'], 'items.0.display'],
+        'thiếu ảnh' => [['banners' => [['image_media_id' => null]]], 'items.0.banners.0.image_media_id'],
+        'ảnh không có' => [['banners' => [['image_media_id' => 999999]]], 'items.0.banners.0.image_media_id'],
+        'link nguy hiểm' => [['banners' => [['link' => ['type' => 'url', 'value' => 'javascript:alert(1)']]]], 'items.0.banners.0.link'],
+        'quá số banner' => [['banners' => [[], [], [], []]], 'items.0.banners'],
+    ]);
 });
 
 it('storefront bỏ mục tắt, ngoài khung giờ, hoặc trỏ tới đối tượng đã ẩn (kèm nhánh con)', function () {

@@ -41,6 +41,47 @@
         },
         "image_mobile_url": {
             "type": "string"
+        },
+        "display": {
+            "type": "string",
+            "enum": [
+                "mega"
+            ],
+            "description": "Mục cấp 1 hiển thị kiểu mega-menu. Không có khoá này = kiểu thường."
+        },
+        "banners": {
+            "type": "array",
+            "description": "Banner ảnh của mega-menu, chỉ có khi `display` là `mega`.",
+            "items": {
+                "type": "object",
+                "required": [
+                    "label",
+                    "alt",
+                    "url",
+                    "image"
+                ],
+                "properties": {
+                    "label": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Chữ in dưới ảnh; null = không in."
+                    },
+                    "alt": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "image": {
+                        "$ref": "image-source.v1.json"
+                    }
+                }
+            }
         }
     }
 }

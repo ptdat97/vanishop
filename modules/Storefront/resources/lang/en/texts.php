@@ -25,6 +25,7 @@ return [
     'menu_repository' => [
         'end_time_must_after_start' => 'The end time must be after the start time.',
         'invalid_badge' => 'Invalid badge.',
+        'invalid_display' => 'Invalid display style.',
         'invalid_link_link_type_no' => 'Invalid link, or the link type no longer exists.',
         'invalid_time' => 'Invalid time.',
         'items_per_menu' => ' items per menu.',
@@ -32,6 +33,7 @@ return [
         'location_allows_most_max_depth' => 'This location allows at most :max_depth levels.',
         'most' => 'At most',
         'theme_has_no_such_menu' => 'The theme has no such menu location.',
+        'too_many_banners' => 'At most :max banners per mega menu.',
         'version_does_not_exist' => 'This version does not exist.',
     ],
     'page_blocks' => [

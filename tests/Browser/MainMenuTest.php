@@ -1,6 +1,10 @@
 <?php
 
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Modules\Catalog\Application\Media\MediaLibrary;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
+use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Storefront\Application\Menus\MenuRepository;
 
 require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
@@ -74,4 +78,55 @@ it('không JS: panel mở khi focus vào nút (group-focus-within), link mục c
         ->assertScript("(() => { const root = document.querySelector('{$this->nav} .navigation-menu'); root._destroy(); root.querySelectorAll('[data-popover]').forEach((panel) => { panel.removeAttribute('aria-hidden'); panel.inert = false; }); document.querySelector('{$this->trigger}').focus(); return true; })()", true)
         ->assertVisible($this->panel)
         ->assertSeeIn($this->panel, 'Xem tất cả Danh mục');
+});
+
+it('mega-menu: panel rộng hết màn hình, có banner; rê chuột từ nút qua khe xuống panel không làm đóng', function () {
+    Storage::fake('public');
+    $media = app(MediaLibrary::class)->store(UploadedFile::fake()->image('banner.jpg', 800, 480));
+    $link = fn (string $label, array $children = []): array => ['link' => ['type' => 'route', 'value' => 'storefront.track'], 'label' => ['vi' => $label], 'children' => $children];
+    $menus = app(MenuRepository::class);
+    $menus->saveDraft('header', [
+        [...$link('Nữ', [$link('Trang phục', [$link('Đầm')]), $link('Mới về')]), 'display' => 'mega', 'banners' => [['image_media_id' => $media->id, 'link' => ['type' => 'route', 'value' => 'storefront.brands'], 'label' => ['vi' => 'Ưu đãi hè']]]],
+        $link('Nam', [$link('Áo')]),
+    ]);
+    $menus->publish('header');
+    $panel = '[data-vani-mega-menu]';
+    $trigger = "{$this->nav} li:first-child > button";
+    $box = "document.querySelector('{$panel}').getBoundingClientRect()";
+
+    visit('/')->resize(1280, 800)
+        ->assertMissing($panel)
+        ->hover($trigger)->wait(0.2)
+        ->assertVisible($panel)
+        ->assertScript("{$box}.left === 0 && {$box}.right === document.documentElement.clientWidth", true)
+        ->assertScript("(() => { const box = document.querySelector('{$trigger}').getBoundingClientRect(); const hit = document.elementFromPoint(box.left + box.width / 2, {$box}.top - 3); return hit.closest('{$panel}') !== null; })()", true)
+        ->assertSeeIn($panel, 'Xem tất cả Nữ')->assertSeeIn($panel, 'Đầm')
+        ->hover("{$panel} a[href$='/thuong-hieu']")->wait(0.3)
+        ->assertVisible($panel)
+        ->assertSeeIn($panel, 'Ưu đãi hè')
+        ->hover("{$this->nav} li:nth-child(2) > button")->wait(0.5)
+        ->assertMissing($panel)
+        ->assertNoJavaScriptErrors();
+});
+
+it('Admin: chọn kiểu mega-menu cho mục, thêm banner từ Thư viện ảnh, lưu nháp', function () {
+    Storage::fake('public');
+    $media = app(MediaLibrary::class)->store(UploadedFile::fake()->image('banner-he.jpg', 800, 480));
+    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'storefront.manage', 'catalog.view', 'catalog.manage', 'media.view', 'media.manage'])->create(), 'staff');
+    $item = '[data-menu-item]';
+
+    visit('/admin/storefront/menus?location=header')->resize(1280, 900)
+        ->click("{$item} button[aria-expanded] >> text=Danh mục")
+        ->click("{$item} [role=\"combobox\"]:has-text(\"Thường\")")
+        ->click('[role="option"]:has-text("Mega-menu")')
+        ->click('[data-menu-banners] button:has-text("+ Banner")')
+        ->click('[data-menu-banners] [data-media-field] button')
+        ->click('[role="dialog"] img[alt*="banner-he"]')
+        ->press('Chọn 1 ảnh')
+        ->press('Lưu nháp')
+        ->assertSee('Đã lưu')
+        ->assertNoJavaScriptErrors();
+
+    $draft = app(MenuRepository::class)->state('header')['draft'][0];
+    expect($draft['display'])->toBe('mega')->and($draft['banners'][0]['image_media_id'])->toBe($media->id);
 });

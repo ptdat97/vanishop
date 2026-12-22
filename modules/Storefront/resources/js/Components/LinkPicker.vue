@@ -8,7 +8,7 @@ import { computed, inject } from 'vue';
 import { type LinkValue, menuEditorKey } from '../menu';
 
 /** Chọn link có kiểu: loại → giá trị (tìm đối tượng, chọn trang cố định, hoặc nhập URL). */
-const props = defineProps<{ itemId: string }>();
+const props = defineProps<{ itemId: string; emptyLabel?: string }>();
 const link = defineModel<LinkValue | null>({ required: true });
 const context = inject(menuEditorKey)!;
 
@@ -43,7 +43,7 @@ function pickOption(value: string): void {
 
 <template>
     <div class="space-y-2">
-        <Select :model-value="link?.type ?? ''" :options="typeOptions" :empty-label="t('storefront::admin.link_picker.no_link_group_heading')" :aria-label="t('storefront::admin.link_picker.link_type')" @change="setType" />
+        <Select :model-value="link?.type ?? ''" :options="typeOptions" :empty-label="emptyLabel ?? t('storefront::admin.link_picker.no_link_group_heading')" :aria-label="t('storefront::admin.link_picker.link_type')" @change="setType" />
         <template v-if="link && type">
             <Select v-if="type.options.length" :model-value="link.value" :options="type.options" :placeholder="t('storefront::admin.link_picker.choose_page')" :aria-label="t('storefront::admin.link_picker.page')" @change="pickOption" />
             <template v-else-if="type.searchable">

@@ -18,7 +18,8 @@ use Modules\Storefront\Contracts\SharedPageData;
  * Menu đã xuất bản để theme render: phân giải mọi link của menu một lần (một truy vấn mỗi loại), bỏ mục tắt, ngoài
  * khung giờ hiển thị, hoặc trỏ tới đối tượng đã xoá/ẩn (kèm cả nhánh con của nó). Ghi nhớ trong request.
  *
- * Mục trả về: `{label, url (null = tiêu đề nhóm), badge, image_url, children}`. Cache trang (ADR-051): tag `menu:{vị trí}`,
+ * Mục trả về: `{label, url (null = tiêu đề nhóm), badge, image_url, children}`; mục cấp 1 kiểu mega-menu có thêm
+ * `display: 'mega'` và `banners: list<{label, alt, url, image: {url, srcset, width, height}}>`. Cache trang (ADR-051): tag `menu:{vị trí}`,
  * hạn bản cache tới mốc hiện/ẩn sớm nhất của mục có khung giờ.
  */
 final class MenuPresenter
@@ -35,7 +36,7 @@ final class MenuPresenter
     ) {}
 
     /**
-     * @return list<array{label: string, url: ?string, badge: ?string, image_url: ?string, children: list<mixed>}>|null null = vị trí chưa có menu xuất bản
+     * @return list<array{label: string, url: ?string, badge: ?string, image_url: ?string, display?: string, banners?: list<array<string, mixed>>, children: list<mixed>}>|null null = vị trí chưa có menu xuất bản
      */
     public function items(string $location, string $locale): ?array
     {
@@ -62,7 +63,7 @@ final class MenuPresenter
     }
 
     /**
-     * @return list<array{label: string, url: ?string, badge: ?string, image_url: ?string, children: list<mixed>}>|null
+     * @return list<array{label: string, url: ?string, badge: ?string, image_url: ?string, display?: string, banners?: list<array<string, mixed>>, children: list<mixed>}>|null
      */
     private function build(string $location, string $locale): ?array
     {
@@ -125,6 +126,12 @@ final class MenuPresenter
             if (is_int($item['image_mobile_media_id'] ?? null)) {
                 $mediaIds[] = $item['image_mobile_media_id'];
             }
+            foreach ((array) ($item['banners'] ?? []) as $banner) {
+                $mediaIds[] = (int) $banner['image_media_id'];
+                if (is_array($banner['link'] ?? null) && ($target = LinkTarget::fromArray($banner['link'])) !== null) {
+                    $targets["{$item['id']}.{$banner['id']}"] = $target;
+                }
+            }
             $this->collect((array) ($item['children'] ?? []), $targets, $mediaIds);
         }
     }
@@ -133,7 +140,7 @@ final class MenuPresenter
      * @param  list<array<string, mixed>>  $items
      * @param  array<string, ResolvedLink>  $resolved
      * @param  array<int, MediaData>  $images
-     * @return list<array{label: string, url: ?string, badge: ?string, image_url: ?string, children: list<mixed>}>
+     * @return list<array{label: string, url: ?string, badge: ?string, image_url: ?string, display?: string, banners?: list<array<string, mixed>>, children: list<mixed>}>
      */
     private function present(array $items, array $resolved, array $images, string $locale, string $now): array
     {
@@ -167,7 +174,38 @@ final class MenuPresenter
                 'badge' => $item['badge'] ?? null,
                 'image_url' => $image?->urlFor(480),
                 ...($image !== null && $mobile !== null ? ['image_mobile_url' => $mobile->urlFor(480)] : []),
+                ...(($item['display'] ?? null) === MenuRepository::DISPLAY_MEGA ? ['display' => MenuRepository::DISPLAY_MEGA, 'banners' => $this->banners($item, $resolved, $images, $locale)] : []),
                 'children' => $this->present((array) ($item['children'] ?? []), $resolved, $images, $locale, $now),
+            ];
+        }
+
+        return $shown;
+    }
+
+    /**
+     * Banner của mega-menu; bỏ banner có ảnh đã xoá hoặc trỏ tới đối tượng đã ẩn. `label` = chữ in dưới ảnh (null = không in),
+     * `alt` = chữ thay ảnh (không nhập thì lấy tên đối tượng của link).
+     *
+     * @param  array<string, mixed>  $item
+     * @param  array<string, ResolvedLink>  $resolved
+     * @param  array<int, MediaData>  $images
+     * @return list<array{label: ?string, alt: string, url: ?string, image: array{url: string, srcset: string, width: ?int, height: ?int}}>
+     */
+    private function banners(array $item, array $resolved, array $images, string $locale): array
+    {
+        $shown = [];
+        foreach ((array) ($item['banners'] ?? []) as $banner) {
+            $image = $images[$banner['image_media_id']] ?? null;
+            $link = $resolved["{$item['id']}.{$banner['id']}"] ?? null;
+            if ($image === null || ($banner['link'] !== null && ($link === null || ! $link->exists))) {
+                continue;
+            }
+            $label = $banner['label'][$locale] ?? null;
+            $shown[] = [
+                'label' => $label,
+                'alt' => $label ?? $link->label ?? '',
+                'url' => $link?->url,
+                'image' => ['url' => $image->url, 'srcset' => $image->srcset(), 'width' => $image->width, 'height' => $image->height],
             ];
         }
 

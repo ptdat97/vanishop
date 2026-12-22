@@ -1,6 +1,7 @@
 {{--
     Menu đã xuất bản (MenuPresenter): $items = list<{label, url|null, badge, image_url, children}>, $level (1 = cấp trên cùng).
     Desktop: cấp 1 nằm ngang. Mục cấp 1 có con là nút mở panel cấp 2–3 ([data-popover]); link của mục đó nằm đầu panel ("Xem tất cả …").
+    Mục cấp 1 kiểu mega-menu (`display` = mega, có mục con hoặc `banners`): panel rộng hết đầu trang — partial menu-mega.
     Có JS: Basecoat navigation-menu (lớp móc .navigation-menu) điều khiển panel qua aria-hidden — rê chuột, Enter / mũi tên, Escape trả focus.
     Không JS: panel mở khi rê chuột hoặc focus (group-hover / group-focus-within).
 --}}
@@ -11,8 +12,9 @@
         <li><a href="{{ $parent['url'] }}" class="flex min-h-11 items-center rounded-[var(--radius-theme)] px-3 py-1.5 font-medium text-primary hover:bg-subtle">{{ __('theme::catalog.view_all_name', ['name' => $parent['label']]) }}</a></li>
     @endif
     @foreach ($items as $item)
-        @php($opensPanel = $level === 1 && $item['children'] !== [])
-        <li @class(['group relative' => $opensPanel])>
+        @php($mega = $level === 1 && ($item['display'] ?? null) === 'mega' && ($item['children'] !== [] || $item['banners'] !== []))
+        @php($opensPanel = $mega || ($level === 1 && $item['children'] !== []))
+        <li @class(['group' => $opensPanel, 'relative' => $opensPanel && ! $mega])>
             @if ($opensPanel)
                 <button type="button" @class(['inline-flex min-h-11 cursor-pointer items-center gap-1.5 tracking-heading uppercase', 'font-medium' => $item['url'] === null])>
             @elseif ($item['url'] !== null)
@@ -26,7 +28,9 @@
                     <span class="rounded-[var(--radius-theme)] bg-subtle px-1.5 text-[10px] tracking-[0.12em] uppercase text-muted">{{ $item['badge'] === 'new' ? __('theme::catalog.new') : __('theme::catalog.sale') }}</span>
                 @endif
             @if ($opensPanel)</button>@elseif ($item['url'] !== null)</a>@else</span>@endif
-            @if ($item['children'] !== [])
+            @if ($mega)
+                @include('theme::partials.menu-mega', ['item' => $item])
+            @elseif ($item['children'] !== [])
                 @include('theme::partials.menu', ['items' => $item['children'], 'level' => $level + 1, 'parent' => $item])
             @endif
         </li>

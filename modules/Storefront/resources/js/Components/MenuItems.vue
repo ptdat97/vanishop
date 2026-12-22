@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { t } from '@admin/i18n';
 import DateInput from '@admin/Components/DateInput.vue';
+import FormField from '@admin/Components/FormField.vue';
 import MediaField from '@admin/Components/Media/MediaField.vue';
 import MediaPicker from '@admin/Components/Media/MediaPicker.vue';
 import Select from '@admin/Components/Select.vue';
@@ -14,6 +15,7 @@ import type { MediaItem } from '@admin/types';
 import { inject, ref } from 'vue';
 import { type MenuItem, menuEditorKey, newMenuItem } from '../menu';
 import LinkPicker from './LinkPicker.vue';
+import MenuBanners from './MenuBanners.vue';
 
 /**
  * Cây menu của trình sửa. Sắp xếp bằng kéo-thả dùng chung (`Sortable`, dạng cây): kéo tay nắm để đổi chỗ, kéo lệch phải
@@ -23,6 +25,8 @@ const props = defineProps<{
     maxDepth: number;
     /** Mục tới cấp này được gắn ảnh (theme.json `menus.<vị trí>.image_depth`, mặc định 1). */
     imageDepth?: number;
+    /** Mục cấp 1 được chọn kiểu mega-menu (theme.json `menus.<vị trí>.mega`). */
+    mega?: boolean;
     errors: Record<string, string | undefined>;
     /** Tiền tố khoá lỗi validate của cây, vd. `items` → `items.0.children.1.link`. */
     path: string;
@@ -36,6 +40,10 @@ const picking = ref<MenuItem | null>(null);
 const badgeOptions = [
     { value: 'new' as const, label: t('storefront::admin.menu_items.new') },
     { value: 'sale' as const, label: t('storefront::admin.menu_items.sale') },
+];
+const displayOptions = [
+    { value: 'dropdown' as const, label: t('storefront::admin.menu_items.display_dropdown') },
+    { value: 'mega' as const, label: t('storefront::admin.menu_items.display_mega') },
 ];
 
 function title(item: MenuItem): string {
@@ -57,6 +65,11 @@ function addChild(item: MenuItem): void {
     const child = newMenuItem();
     item.children.push(child);
     opened.value = child.id;
+}
+
+function setDisplay(item: MenuItem, display: MenuItem['display']): void {
+    item.display = display;
+    item.banners ??= [];
 }
 
 function pickImage(items: MediaItem[]): void {
@@ -129,6 +142,12 @@ const fieldError = (path: number[], field: string): string | undefined => props.
                     <MediaField v-if="item.image_media_id" :model-value="item.image_mobile_media_id ?? null"
                         :label="t('storefront::admin.responsive_images.mobile')" @update:model-value="item.image_mobile_media_id = typeof $event === 'number' ? $event : null" />
                     <p v-if="fieldError(itemPath, 'image_mobile_media_id')" class="text-sm text-red-600">{{ fieldError(itemPath, 'image_mobile_media_id') }}</p>
+                </div>
+                <div v-if="mega && level === 1" class="space-y-3 md:col-span-2">
+                    <FormField :label="t('storefront::admin.menu_items.display_style')" :hint="t('storefront::admin.menu_items.display_mega_hint')" :error="fieldError(itemPath, 'display')">
+                        <Select :model-value="item.display ?? 'dropdown'" :options="displayOptions" @update:model-value="setDisplay(item, $event as MenuItem['display'])" />
+                    </FormField>
+                    <MenuBanners v-if="item.display === 'mega'" v-model="item.banners" :item-id="item.id" :errors="errors" :path="`${path}.${itemPath.join('.children.')}.banners`" />
                 </div>
                 <div v-if="level < maxDepth" class="md:col-span-2">
                     <button type="button" :class="secondaryButton" @click="addChild(item)">{{ t('storefront::admin.menu_items.sub_item') }}</button>

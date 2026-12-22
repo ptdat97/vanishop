@@ -42,6 +42,11 @@ final class MenuController
                 if (is_int($item['image_media_id'] ?? null)) {
                     $mediaIds[] = $item['image_media_id'];
                 }
+                foreach ((array) ($item['banners'] ?? []) as $banner) {
+                    if (is_array($banner['link'] ?? null) && ($target = LinkTarget::fromArray($banner['link'])) !== null) {
+                        $targets["{$item['id']}.{$banner['id']}"] = $target;
+                    }
+                }
                 $walk((array) ($item['children'] ?? []));
             }
         };
@@ -60,6 +65,7 @@ final class MenuController
                 'has_changes' => $state['published'] === null || $state['draft'] !== $state['published'] || $state['draft_title'] !== $state['published_title'],
                 'versions' => array_map(fn (array $version): array => ['published_at' => $version['published_at'] ?? null, 'count' => count($version['items'])], $state['versions']),
             ],
+            'maxBanners' => MenuRepository::MAX_BANNERS,
             'linkTypes' => $links->types(),
             // Nhãn hiện tại của link đã chọn (theo ngôn ngữ mặc định) và ảnh — để trình sửa hiển thị đúng đối tượng.
             'linkLabels' => array_map(fn (mixed $resolved): array => ['label' => $resolved->label, 'exists' => $resolved->exists], $links->resolveMany($targets, $locale)),

@@ -14,7 +14,8 @@
     "menus": {
         "header": {
             "label": "Menu chính (đầu trang)",
-            "depth": 3
+            "depth": 3,
+            "mega": true
         },
         "mobile": {
             "label": "Menu di động (danh mục chia đôi)",

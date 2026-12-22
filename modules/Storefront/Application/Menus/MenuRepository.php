@@ -24,7 +24,10 @@ use Throwable;
  * Mục: `{id, link: LinkTarget|null, label: {locale: nhãn}, badge: null|new|sale, image_media_id (tới cấp `image_depth` của vị trí, mặc định chỉ cấp 1), enabled,
  * visible_from, visible_to (giờ cửa hàng, `Y-m-d\TH:i`), children}`. Mục không có link là tiêu đề nhóm (cần nhãn).
  *
- * @phpstan-type MenuItem array{id: string, link: array{type: string, value: string, label: array<string, string>}|null, label: array<string, string>, badge: ?string, image_media_id: ?int, enabled: bool, visible_from: ?string, visible_to: ?string, children: list<mixed>}
+ * Vị trí có `mega` trong theme.json: mục cấp 1 kiểu mega-menu có thêm `display: 'mega'` và `banners: list<{id, image_media_id,
+ * link: LinkTarget|null, label: {locale: chữ}}>`; kiểu thường không có hai khoá này (đổi về kiểu thường thì banner bị bỏ).
+ *
+ * @phpstan-type MenuItem array{id: string, link: array{type: string, value: string, label: array<string, string>}|null, label: array<string, string>, badge: ?string, image_media_id: ?int, enabled: bool, visible_from: ?string, visible_to: ?string, display?: string, banners?: list<array<string, mixed>>, children: list<mixed>}
  */
 final class MenuRepository
 {
@@ -33,6 +36,12 @@ final class MenuRepository
     public const int MAX_VERSIONS = 10;
 
     public const array BADGES = ['new', 'sale'];
+
+    public const string DISPLAY_DROPDOWN = 'dropdown';
+
+    public const string DISPLAY_MEGA = 'mega';
+
+    public const int MAX_BANNERS = 3;
 
     private const string SETTING = 'storefront.menu.';
 
@@ -44,7 +53,7 @@ final class MenuRepository
     ) {}
 
     /**
-     * @return array<string, array{label: string, depth: int, image_depth: int}>
+     * @return array<string, array{label: string, depth: int, image_depth: int, mega: bool}>
      */
     public function locations(): array
     {
@@ -94,9 +103,9 @@ final class MenuRepository
      */
     public function saveDraft(string $location, array $items, ?array $title = null): void
     {
-        ['depth' => $depth, 'image_depth' => $imageDepth] = $this->location($location);
+        ['depth' => $depth, 'image_depth' => $imageDepth, 'mega' => $mega] = $this->location($location);
         $count = 0;
-        $clean = $this->normalize($items, 1, $depth, $imageDepth, 'items', $count);
+        $clean = $this->normalize($items, 1, $depth, $imageDepth, $mega, 'items', $count);
 
         $changes = ['draft' => $clean, 'updated_at' => now()->toIso8601String()];
         if ($title !== null && self::supportsTitle($location)) {
@@ -153,6 +162,9 @@ final class MenuRepository
                     $ids[] = (int) $item['image_media_id'];
                     $ids[] = (int) $item['image_mobile_media_id'];
                 }
+                foreach ($item['banners'] ?? [] as $banner) {
+                    $ids[] = (int) $banner['image_media_id'];
+                }
                 $collect($item['children'] ?? []);
             }
         };
@@ -168,7 +180,7 @@ final class MenuRepository
     }
 
     /**
-     * @return array{label: string, depth: int, image_depth: int}
+     * @return array{label: string, depth: int, image_depth: int, mega: bool}
      */
     private function location(string $location): array
     {
@@ -179,7 +191,7 @@ final class MenuRepository
      * @param  array<array-key, mixed>  $items  dữ liệu gửi lên (JSON object/mảng bất kỳ) — chuẩn hoá về danh sách
      * @return list<array<string, mixed>>
      */
-    private function normalize(array $items, int $level, int $maxDepth, int $imageDepth, string $path, int &$count): array
+    private function normalize(array $items, int $level, int $maxDepth, int $imageDepth, bool $mega, string $path, int &$count): array
     {
         $clean = [];
         foreach (array_values($items) as $index => $item) {
@@ -189,11 +201,8 @@ final class MenuRepository
                 throw ValidationException::withMessages(['items' => __('storefront::texts.menu_repository.most').self::MAX_ITEMS.__('storefront::texts.menu_repository.items_per_menu')]);
             }
 
-            $label = array_filter(array_map(fn (mixed $text): string => mb_substr(trim((string) $text), 0, 80), (array) ($item['label'] ?? [])), fn (string $text): bool => $text !== '');
-            $link = is_array($item['link'] ?? null) ? LinkTarget::fromArray($item['link']) : null;
-            if ($link !== null && ! $this->links->accepts($link)) {
-                throw ValidationException::withMessages(["{$key}.link" => __('storefront::texts.menu_repository.invalid_link_link_type_no')]);
-            }
+            $label = $this->label($item['label'] ?? null);
+            $link = $this->link($item['link'] ?? null, "{$key}.link");
             if ($link === null && $label === []) {
                 throw ValidationException::withMessages(["{$key}.label" => __('storefront::texts.menu_repository.items_without_link_need_label')]);
             }
@@ -227,8 +236,12 @@ final class MenuRepository
                     throw ValidationException::withMessages(["{$key}.image_mobile_media_id" => __('storefront::texts.page_blocks.choose_image')]);
                 }
             }
+            $display = $item['display'] ?? self::DISPLAY_DROPDOWN;
+            if (! in_array($display, [self::DISPLAY_DROPDOWN, self::DISPLAY_MEGA], true)) {
+                throw ValidationException::withMessages(["{$key}.display" => __('storefront::texts.menu_repository.invalid_display')]);
+            }
             $clean[] = [
-                'id' => preg_match('/^[a-z0-9]{1,24}$/', (string) ($item['id'] ?? '')) === 1 ? (string) $item['id'] : bin2hex(random_bytes(6)),
+                'id' => $this->id($item['id'] ?? null),
                 'link' => $link?->toArray(),
                 'label' => $label,
                 'badge' => $badge === '' ? null : $badge,
@@ -237,11 +250,65 @@ final class MenuRepository
                 'enabled' => (bool) ($item['enabled'] ?? true),
                 'visible_from' => $from,
                 'visible_to' => $to,
-                'children' => $this->normalize($children, $level + 1, $maxDepth, $imageDepth, "{$key}.children", $count),
+                ...($mega && $display === self::DISPLAY_MEGA ? ['display' => $display, 'banners' => $this->banners((array) ($item['banners'] ?? []), "{$key}.banners")] : []),
+                'children' => $this->normalize($children, $level + 1, $maxDepth, $imageDepth, false, "{$key}.children", $count),
             ];
         }
 
         return $clean;
+    }
+
+    /**
+     * @param  array<array-key, mixed>  $banners
+     * @return list<array{id: string, image_media_id: int, link: array<string, mixed>|null, label: array<string, string>}>
+     */
+    private function banners(array $banners, string $path): array
+    {
+        if (count($banners) > self::MAX_BANNERS) {
+            throw ValidationException::withMessages([$path => __('storefront::texts.menu_repository.too_many_banners', ['max' => self::MAX_BANNERS])]);
+        }
+
+        $banners = array_map(fn (mixed $banner): array => is_array($banner) ? $banner : [], array_values($banners));
+        $mediaIds = array_map(fn (array $banner): int => is_numeric($banner['image_media_id'] ?? null) ? (int) $banner['image_media_id'] : 0, $banners);
+        $images = $mediaIds === [] ? [] : $this->media->find(array_values(array_unique($mediaIds)));
+
+        $clean = [];
+        foreach ($banners as $index => $banner) {
+            if (! str_starts_with($images[$mediaIds[$index]]->mimeType ?? '', 'image/')) {
+                throw ValidationException::withMessages(["{$path}.{$index}.image_media_id" => __('storefront::texts.page_blocks.choose_image')]);
+            }
+            $clean[] = [
+                'id' => $this->id($banner['id'] ?? null),
+                'image_media_id' => $mediaIds[$index],
+                'link' => $this->link($banner['link'] ?? null, "{$path}.{$index}.link")?->toArray(),
+                'label' => $this->label($banner['label'] ?? null),
+            ];
+        }
+
+        return $clean;
+    }
+
+    private function id(mixed $id): string
+    {
+        return is_string($id) && preg_match('/^[a-z0-9]{1,24}$/D', $id) === 1 ? $id : bin2hex(random_bytes(6));
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function label(mixed $label): array
+    {
+        return array_filter(array_map(fn (mixed $text): string => mb_substr(trim((string) $text), 0, 80), (array) $label), fn (string $text): bool => $text !== '');
+    }
+
+    private function link(mixed $data, string $key): ?LinkTarget
+    {
+        $link = is_array($data) ? LinkTarget::fromArray($data) : null;
+        if ($link !== null && ! $this->links->accepts($link)) {
+            throw ValidationException::withMessages([$key => __('storefront::texts.menu_repository.invalid_link_link_type_no')]);
+        }
+
+        return $link;
     }
 
     private function time(mixed $value, string $key): ?string

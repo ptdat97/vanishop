@@ -3179,8 +3179,19 @@ GET /menus/{location} security[]
     $.data: array
     $.data[]: object
     $.data[].badge: string|null
+    $.data[].banners: array optional
+    $.data[].banners[]: object
+    $.data[].banners[].alt: string
+    $.data[].banners[].image: object
+    $.data[].banners[].image.height: integer|null
+    $.data[].banners[].image.srcset: string
+    $.data[].banners[].image.url: string
+    $.data[].banners[].image.width: integer|null
+    $.data[].banners[].label: string|null
+    $.data[].banners[].url: string|null
     $.data[].children: array
     $.data[].children[]: → menu-item.v1.json (đệ quy)
+    $.data[].display: string optional enum[mega]
     $.data[].image_mobile_url: string optional
     $.data[].image_url: string|null
     $.data[].label: string
