@@ -170,6 +170,7 @@ it('checkout lỗi hệ thống > 2% trong 5 phút → khẩn; từ chối nghi�
 });
 
 it('queue database (một web node): job sẵn sàng chờ quá ngưỡng → khẩn, gợi ý queue:work; job đang chạy hoặc hẹn giờ không tính', function () {
+    $this->freezeSecond();
     config(['queue.default' => 'database']);
     $rule = fn () => app(AlertRules::class)->evaluate()['queue.wait'];
     $job = fn (string $queue, int $availableAt, ?int $reservedAt = null) => DB::table('jobs')->insert([
