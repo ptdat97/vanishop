@@ -121,7 +121,7 @@ return [
         'display_style' => 'Kiểu hiển thị mục con',
         'hide_from' => 'Ẩn từ',
         'image_category_tile' => 'Ảnh (ô danh mục)',
-        'image_mega_menu_banner' => 'Ảnh (biểu tượng nhỏ / banner menu di động)',
+        'image_mega_menu_banner' => 'Ảnh banner menu di động',
         'image_menu_item' => 'Ảnh cho mục menu',
         'label_label' => 'Nhãn (:label)',
         'leave_empty_target_s_name' => 'Để trống = tên của đối tượng',

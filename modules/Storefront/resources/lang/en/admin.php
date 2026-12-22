@@ -121,7 +121,7 @@ return [
         'display_style' => 'Sub-item display style',
         'hide_from' => 'Hide from',
         'image_category_tile' => 'Image (category tile)',
-        'image_mega_menu_banner' => 'Image (small icon / mobile menu banner)',
+        'image_mega_menu_banner' => 'Mobile menu banner image',
         'image_menu_item' => 'Image for the menu item',
         'label_label' => 'Label (:label)',
         'leave_empty_target_s_name' => 'Leave empty = the target\'s name',

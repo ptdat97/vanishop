@@ -195,7 +195,6 @@ it('DemoSeeder dựng cả cửa hàng, in danh sách xem ở đâu; chạy lạ
         }
     });
     expect($shown->pluck('label')->all())->toBe(['Hàng mới về', 'Nữ', 'Bộ sưu tập', 'Thương hiệu', 'Khám phá'])
-        ->and($shown[0]['image_url'])->not->toBeNull()
         ->and($mega->map(fn (array $item): int => count($item['banners']))->all())->toBe([2, 3])
         ->and($shown[3]['children'][0]['children'])->not->toBeEmpty()
         ->and(collect($header)->where('enabled', false))->toHaveCount(1)

@@ -178,14 +178,15 @@ it('ảnh mobile của menu đi theo bản xuất bản và được ghi nhận 
     $this->assertDatabaseHas('mediables', ['mediable_type' => 'storefront.menu', 'role' => 'mobile', 'media_id' => $mobile->id]);
 });
 
-it('ảnh mục menu header (cấp 1) tải lười, có kích thước: header desktop ẩn trên điện thoại thì không tải ảnh', function () {
+it('ảnh mục menu header không hiện ở menu desktop, vẫn có trong dữ liệu menu di động khi chưa có menu riêng', function () {
     Storage::fake('public');
     $image = app(MediaLibrary::class)->store(UploadedFile::fake()->image('menu.jpg', 800, 480));
     $this->put("{$this->url}/header", ['items' => [($this->item)(['label' => ['vi' => 'Nữ'], 'image_media_id' => $image->id])]])->assertSessionHasNoErrors();
     $this->post("{$this->url}/header/publish")->assertSessionHasNoErrors();
 
     $html = $this->get('/')->assertOk()->getContent();
-    expect($html)->toMatch('/<img src="[^"]*'.$image->checksum.'[^"]*" alt="" width="24" height="24" loading="lazy" decoding="async"/');
+    expect($html)->not->toMatch('/<img[^>]*'.$image->checksum.'/')
+        ->toMatch('/data-cnav-items>[^<]*'.$image->checksum.'/');
 });
 
 describe('mega-menu', function () {

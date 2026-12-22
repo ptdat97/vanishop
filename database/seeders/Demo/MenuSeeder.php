@@ -23,7 +23,7 @@ use RuntimeException;
 /**
  * Menu demo cho mọi vị trí của theme, mỗi tính năng menu có ít nhất một mục minh hoạ:
  *
- * - đầu trang: link thẳng có ảnh nhỏ và huy hiệu ("Hàng mới về"), mega-menu có cột và hai banner ("Nữ"), mega-menu ba banner
+ * - đầu trang: link thẳng có huy hiệu ("Hàng mới về"), mega-menu có cột và hai banner ("Nữ"), mega-menu ba banner
  *   ("Bộ sưu tập"), danh sách thả xuống ba cấp ("Thương hiệu"), tiêu đề nhóm không link ("Khám phá"), mục hẹn giờ
  *   ("Ưu đãi sắp mở") và mục đang tắt ("Mục đang tắt") chỉ thấy trong Admin, một bản xuất bản trước để khôi phục;
  * - di động: ảnh mọi cấp, ảnh riêng cho điện thoại;
@@ -168,7 +168,7 @@ final class MenuSeeder extends Seeder
      */
     private function headerMenu(array $content): array
     {
-        $covers = DemoCatalog::covers(8);
+        $covers = DemoCatalog::covers(5);
         $newArrivals = $this->category(CatalogSeeder::NEW_ARRIVALS);
         $women = $this->category('nu');
         $sets = $this->category('set-do');
@@ -207,7 +207,7 @@ final class MenuSeeder extends Seeder
         ]);
 
         return $this->present([
-            $newArrivals === null ? null : [...$this->item($newArrivals, badge: 'new'), 'image_media_id' => $covers[5] ?? null],
+            $newArrivals === null ? null : $this->item($newArrivals, badge: 'new'),
             $womenMenu,
             $collectionMenu,
             $brands === [] ? null : $this->item(['type' => 'route', 'value' => 'storefront.brands'], 'Thương hiệu', $brands),
