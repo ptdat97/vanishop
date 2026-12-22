@@ -31,7 +31,10 @@ it('Admin tìm và gắn sản phẩm vào ảnh, khách mở trang sản phẩm
 
     $admin = visit("/admin/plugins/vani-lookbook/{$lookbook->id}")
         ->type('input[aria-label="Thêm sản phẩm vào ảnh 1"]', $product->product_code)
-        ->click('[role="option"] >> text='.$product->product_code)
+        ->assertPresent('[role="option"]');
+    // Máy chậm: trang cuộn về đầu sau khi test đã gõ; danh sách gợi ý bám theo ô nên ra ngoài màn hình, không bấm được.
+    $admin->script("() => document.querySelector('[role=\"combobox\"][aria-label=\"Thêm sản phẩm vào ảnh 1\"]').scrollIntoView({ block: 'center' })");
+    $admin->click('[role="option"] >> text='.$product->product_code)
         ->press('Lưu')
         ->waitForText('Đã lưu')
         ->assertNoJavaScriptErrors();
