@@ -289,6 +289,8 @@ it('trang giỏ có ví mã: giỏ, khuyến mãi đang bật, voucher mỗi th�
     auth('staff')->logout();
     $this->post(route('storefront.cart.add'), ['variant_id' => $this->s->id, 'quantity' => 1])->assertRedirect();
 
+    // Khuyến mãi được nhớ theo giây: trang chạy vắt qua hai giây thì đọc lại một lần.
+    $this->freezeSecond();
     DB::flushQueryLog();
     DB::enableQueryLog();
     $this->get(route('storefront.cart'))->assertOk()->assertSee('data-vani-coupon-use="GIAM20"', false);
@@ -309,6 +311,7 @@ it('ví mã qua Storefront API (route GET của plugin chạy chỉ đọc): gi�
     auth('staff')->logout();
     [$cart, $headers] = apiCart($this, $this->s->id);
 
+    $this->freezeSecond();
     app()->forgetScopedInstances();
     DB::flushQueryLog();
     DB::enableQueryLog();

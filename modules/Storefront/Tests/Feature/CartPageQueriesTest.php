@@ -30,6 +30,9 @@ function cartQueryCounter(): Closure
     return fn (string $table): int => count(array_filter($queries, fn (string $sql): bool => (bool) preg_match('/^select .* from "'.$table.'"/', $sql)));
 }
 
+// Giá và khuyến mãi được nhớ theo giây: request chạy vắt qua hai giây thì đọc lại, làm sai số truy vấn đếm được.
+beforeEach(fn () => $this->freezeSecond());
+
 it('trang giỏ dựng giỏ một lần: dòng giỏ, giá, tồn mỗi thứ một truy vấn', function () {
     ['s' => $s, 'm' => $m] = C::store();
     $this->post('/gio-hang', ['variant_id' => $s->id, 'quantity' => 1]);
