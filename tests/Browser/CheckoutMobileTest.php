@@ -104,12 +104,14 @@ it('chỉ áp dụng báo giá mới nhất và giữ nút đặt hàng chờ b�
 
 it('cho phép tải lại phường khi mạng lỗi và giữ mã đang nhập khi cập nhật báo giá', function () {
     $page = ($this->buyNow)();
+    $provinceForFailedRequest = $page->value('#province_code') === '29' ? '01' : '29';
     $page->offline()
-        ->select('#province_code', '29')
+        ->select('#province_code', $provinceForFailedRequest)
         ->assertVisible('[data-ward-retry]')
         ->online()
         ->click('[data-ward-retry]')
         ->assertVisible('[data-ward-filter]')
+        ->select('#province_code', '29')
         ->click('[data-checkout-bar] a')
         ->assertScript("document.activeElement?.id === 'checkout-summary'", true)
         // Ô mã nằm trong popup (0.5.196): mở popup, gõ, đóng; báo giá thay khối tóm tắt (cả popup) vẫn phải giữ chữ đang gõ.
