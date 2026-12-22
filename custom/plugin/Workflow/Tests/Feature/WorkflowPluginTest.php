@@ -467,3 +467,25 @@ it('Admin: gợi ý tag lấy tag đang dùng của khách (CustomerSegments::ta
 });
 
 DemoContentContract::define('vani.workflow', fn () => app(WorkflowDemoContent::class), fn () => new FakeDemoStore);
+
+it('dọn lượt cũ: luật "mỗi khách một lần" vẫn không chạy lại sau 90 ngày; lượt theo đơn và lượt đã trả khoá thì bị xoá (L131)', function () {
+    $note = fn (string $limit, array $conditions = []) => W::rule('order_delivered', [['type' => 'order_note', 'config' => ['note' => $limit]]], $conditions, $limit);
+    $once = $note(WorkflowRule::PER_CUSTOMER);
+    $perOrder = $note(WorkflowRule::PER_SUBJECT);
+    $unmatched = $note(WorkflowRule::PER_CUSTOMER, [['type' => 'order_total_gte', 'value' => 5_000_000]]);
+    $deliver = function (): void {
+        $order = W::placeOrder($this, $this->s->id, '0912346401');
+        event(new OrderDelivered($order->id, $order->publicId, $order->number, 'test'));
+    };
+    $deliver();
+    $kept = ($this->runs)($once)->sole()->id;
+
+    $this->travel(91)->days();
+    $this->artisan('model:prune', ['--model' => [WorkflowRun::class]])->assertSuccessful();
+    expect(($this->runs)()->pluck('id')->all())->toBe([$kept]);
+
+    $deliver();
+    expect(($this->runs)($once)->pluck('id')->all())->toBe([$kept])
+        ->and(($this->runs)($perOrder))->toHaveCount(1)
+        ->and(($this->runs)($unmatched))->toHaveCount(1);
+});

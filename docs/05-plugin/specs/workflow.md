@@ -140,7 +140,7 @@ flowchart LR
 - **Phiên bản luật — chạy theo bản mới nhất**: lượt chạy ghi `rule_version` lúc tạo. Sửa luật khi lượt đang chờ (hoặc chờ thử lại) thì lượt đó chạy tiếp theo luật **mới nhất** lúc thực thi: điều kiện, nội dung, bước. Nhật ký lượt ghi `rule_updated` (vN→vM) và `rule_version` cập nhật theo bản đã chạy. Nếu bước đang chờ đã bị xoá, lượt dừng với trạng thái "Bỏ qua". **Đổi sự kiện kích hoạt** thì huỷ lượt đang mở (lượt gắn với đối tượng của sự kiện cũ). Lựa chọn này cho phép sửa lỗi nội dung tin trước khi gửi; form luật nhắc điều này khi luật có lượt đang chờ.
 - **Tắt luật**: lượt đang chờ bị huỷ. **Tắt plugin**: lượt đang chờ giữ nguyên. Khi bật lại, lượt quá hạn hơn 24 giờ chuyển "Hết hạn", không gửi tin muộn.
 - **Ẩn danh khách** (`CustomerAnonymized`): huỷ lượt đang chờ của khách đó. **Gộp hồ sơ** (`CustomerMerged`): chuyển lượt chạy và khoá "mỗi khách một lần" sang hồ sơ được giữ.
-- **Dọn dữ liệu**: lượt chạy xong hoặc bỏ qua giữ 90 ngày rồi xoá theo lịch. Lượt lỗi giữ đến khi xử lý.
+- **Dọn dữ liệu**: lượt chạy xong hoặc bỏ qua giữ 90 ngày rồi xoá theo lịch. Lượt lỗi giữ đến khi xử lý. Lượt mang khoá theo khách không bị xoá, để luật "mỗi khách một lần" không chạy lại.
 
 ## 7. Admin
 

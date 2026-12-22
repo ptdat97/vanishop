@@ -79,12 +79,16 @@ final class WorkflowRun extends Model
     public const int KEEP_DAYS = 90;
 
     /**
+     * Lượt mang khoá theo khách được giữ: xoá đi thì luật "mỗi khách một lần" chạy lại (L131). Lượt đã trả khoá
+     * (`|skipped:`) thì dọn như thường.
+     *
      * @return Builder<self>
      */
     public function prunable(): Builder
     {
         return self::query()
             ->whereIn('status', [self::DONE, self::SKIPPED, self::EXPIRED, self::CANCELLED])
-            ->where('updated_at', '<', now()->subDays(self::KEEP_DAYS));
+            ->where('updated_at', '<', now()->subDays(self::KEEP_DAYS))
+            ->where(fn (Builder $query) => $query->where('dedupe_key', 'not like', 'rule:%|customer:%')->orWhere('dedupe_key', 'like', '%|skipped:%'));
     }
 }
