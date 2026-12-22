@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Modules\Catalog\Application\Products\VariantComponentEditor;
 use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Persistence\Models\Variant;
@@ -8,6 +9,7 @@ use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Pricing\Application\BulkBasePrice;
 use Modules\Pricing\Application\PriceListService;
 use Modules\Pricing\Application\VariantPriceFields;
+use Modules\Pricing\Events\PriceChanged;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 
 require_once __DIR__.'/PricingTestHelpers.php';
@@ -86,4 +88,15 @@ it('sửa tay giá set đang tự tính: báo lỗi ở ô, gửi lại giá cũ
             ->and(app(BulkBasePrice::class)->apply([$this->setProduct->id], 'percent_down', 50, true))->toBe(['products' => 1, 'variants' => 0, 'skipped' => 1]);
     });
     expect(($this->price)())->toBe([$amount, $compare]);
+});
+
+it('mất sự kiện đổi giá món: lệnh đồng bộ hằng đêm tính lại giá set; chạy lại không ghi thêm', function () {
+    ($this->compose)(10);
+    Event::forget(PriceChanged::class);
+    ($this->setPrice)($this->top, 500_000);
+    expect(($this->price)())->toBe([719_000, 799_000]);
+
+    $this->artisan('vani:pricing:sync-list-prices')->expectsOutputToContain('sửa giá 1 set')->assertSuccessful();
+    expect(($this->price)())->toBe([900_000, 1_000_000]);
+    $this->artisan('vani:pricing:sync-list-prices')->expectsOutputToContain('sửa giá 0 set')->assertSuccessful();
 });

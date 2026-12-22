@@ -83,7 +83,7 @@ compare-at',
         'pricing_history' => 'Price history',
     ],
     'operations' => [
-        'list_prices' => ['label' => 'Sync list prices', 'description' => 'Copies each product\'s lowest list price to the catalog for price filters and sorting.'],
+        'list_prices' => ['label' => 'Sync list prices', 'description' => 'Recalculates set prices from their items, then copies each product\'s lowest list price to the catalog for price filters and sorting.'],
         'sale_prices' => ['label' => 'Sync scheduled sale prices', 'description' => 'Recalculates selling prices when a price list starts or ends.'],
     ],
 ];
