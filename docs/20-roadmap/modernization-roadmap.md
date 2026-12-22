@@ -69,7 +69,7 @@ Bắt đầu bằng P0-1 và P0-4 vì không phải chờ hạ tầng. P0-3, P0-
 
 ### P0-4. Chỉ deploy commit có CI xanh
 
-> 🟡 Code xong 2026-12-22: CI tách job song song, `scripts/ci/deploy-gate.sh` đã thử với SHA xanh, đỏ và đang chạy. Còn đo thời gian CI thật (mục tiêu ≤ 20 phút) và gắn cổng vào script deploy khi dựng máy chủ.
+> 🟡 CI xong 2026-12-22: hai lượt đầu trên `main` đạt trong 11 và 8 phút (trước là 49 phút). `scripts/ci/deploy-gate.sh` đã thử với SHA xanh, đỏ và đang chạy. Còn gắn cổng vào script deploy khi dựng máy chủ.
 
 - **Vấn đề:** `main` nhận commit trực tiếp và có lúc đỏ nhiều lượt liền; một job CI mất 49 phút.
 - **Giải pháp:** giữ cách commit thẳng `main`. Tách CI thành các job song song (kiểm tĩnh, SQLite, MySQL + tranh chấp, Redis, trình duyệt). Bước deploy từ chối SHA chưa có CI đạt.
