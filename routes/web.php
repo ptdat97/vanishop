@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\ContentSecurityPolicy;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\CspReportController;
 use App\Http\Controllers\HealthController;
 use App\Http\Middleware\ThrottleHealthRequests;
 use Illuminate\Support\Facades\Route;
@@ -18,3 +20,9 @@ Route::get('/health', HealthController::class)
     ->withoutMiddleware('web')
     ->middleware(ThrottleHealthRequests::using('health'))
     ->name('health');
+
+// Trình duyệt gửi báo cáo CSP (không phiên, không CSRF).
+Route::post(ContentSecurityPolicy::REPORT_PATH, CspReportController::class)
+    ->withoutMiddleware('web')
+    ->middleware('throttle:60,1')
+    ->name('csp-report');

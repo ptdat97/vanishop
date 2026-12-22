@@ -49,7 +49,7 @@
                 @endforeach
             </span>
         @endif
-        <button type="button" onclick="window.print()">{{ __('ordering::texts.print.print') }}</button>
+        <button type="button" data-print>{{ __('ordering::texts.print.print') }}</button>
     </div>
     @foreach ($orders as $order)
         <section class="slip" data-order="{{ $order['number'] }}">
@@ -100,9 +100,6 @@
             @endif
         </section>
     @endforeach
-    <script>
-        // Mở hộp in ngay khi trang tải xong (nút "In" vẫn có để in lại).
-        window.addEventListener('load', () => window.print());
-    </script>
+    @vite(['modules/Ordering/resources/js/print.js'])
 </body>
 </html>

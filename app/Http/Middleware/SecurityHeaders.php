@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Http\ContentSecurityPolicy;
 use Closure;
 use Illuminate\Http\Request;
 use Modules\Shared\Support\AdminPath;
@@ -12,10 +13,12 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Header bảo mật cho mọi response (go-live gate, security §): chống MIME sniffing, nhúng iframe (clickjacking), lộ URL
  * qua Referer, tắt quyền trình duyệt không dùng; HSTS khi chạy HTTPS ở production. Header đã đặt (vd. bởi plugin,
- * CDN) không bị ghi đè. CSP chưa bật: layout có style/JSON-LD inline — xem docs/15-security/security.md.
+ * CDN) không bị ghi đè. CSP ở chế độ chỉ báo cáo (không chặn), chỉ trên trang HTML — xem docs/15-security/security.md.
  */
 final class SecurityHeaders
 {
+    public function __construct(private readonly ContentSecurityPolicy $csp) {}
+
     public function handle(Request $request, Closure $next): Response
     {
         $response = $next($request);
@@ -30,6 +33,9 @@ final class SecurityHeaders
         ];
         if ($request->isSecure() && app()->isProduction()) {
             $defaults['Strict-Transport-Security'] = 'max-age='.(int) config('vanishop.security.hsts_max_age', 31536000).'; includeSubDomains';
+        }
+        if ($this->csp->appliesTo($request, $response)) {
+            $defaults['Content-Security-Policy-Report-Only'] = $this->csp->value();
         }
         foreach ($defaults as $name => $value) {
             if (! $headers->has($name)) {

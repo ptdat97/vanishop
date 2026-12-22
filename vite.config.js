@@ -5,12 +5,23 @@ import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
 import { fileURLToPath, URL } from 'node:url';
 
+// vuedraggable (gói UMD cũ) lấy đối tượng toàn cục bằng `new Function('return this')()` — CSP coi là eval (security §5.1).
+const vuedraggableWithoutEval = {
+    name: 'vuedraggable-without-eval',
+    transform(code, id) {
+        return id.includes('/node_modules/vuedraggable/')
+            ? { code: code.replace(/(?:new )?Function\((['"])return this\1\)\(\)/g, 'globalThis'), map: null }
+            : undefined;
+    },
+};
+
 export default defineConfig({
     // Ngân sách JS đo theo gzip ở tests/Architecture/AdminBundleBudgetTest (ADR-058); chunk ECharts nạp lười ~640 KB chưa nén.
     build: { chunkSizeWarningLimit: 700 },
     plugins: [
+        vuedraggableWithoutEval,
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/admin.ts', 'custom/theme/vani-base/css/app.css', 'custom/theme/vani-base/js/app.js'],
+            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/admin.ts', 'custom/theme/vani-base/css/app.css', 'custom/theme/vani-base/js/app.js', 'modules/Ordering/resources/js/print.js'],
             refresh: ['resources/views/**', 'modules/**/resources/**', 'custom/**'],
             fonts: [
                 bunny('Instrument Sans', {

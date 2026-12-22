@@ -150,11 +150,13 @@ Bắt đầu bằng P0-1 và P0-4 vì không phải chờ hạ tầng. P0-3, P0-
 
 - **Loại:** Should Have, phải xong trước cổng C.
 - **Vấn đề:** chưa có CSP để giảm thiệt hại từ XSS.
-- **Giải pháp:** `Content-Security-Policy-Report-Only` với nonce ([security §5.1](../15-security/security.md)); hết báo cáo sai thì chuyển sang chặn.
+- **Giải pháp:** `Content-Security-Policy-Report-Only`, script chỉ từ file cùng nguồn ([security §5.1](../15-security/security.md)); hết báo cáo sai thì chuyển sang chặn. Không dùng nonce như dự kiến ban đầu: trang công khai được cache nên mọi khách nhận cùng một nonce.
 - **Phạm vi:** middleware `SecurityHeaders`, layout storefront và Admin, plugin có script.
 - **Độ phức tạp:** Medium · **Giá trị:** thêm lớp bảo vệ khi có thanh toán online · **Rủi ro:** chặn nhầm script của plugin.
 - **Xong khi:** một vòng mua hàng và các trang Admin chính không có báo cáo sai.
-- **Test:** header có nonce; test trình duyệt không có vi phạm.
+- **Test:** `tests/Feature/Security/ContentSecurityPolicyTest.php`, `tests/Browser/ContentSecurityPolicyTest.php`, `tests/Architecture/InlineScriptTest.php`.
+
+> ✅ Chế độ báo cáo xong 2026-12-22. Còn trước khi chuyển sang chặn: L130 (Meta/GA4/GTM) và theo dõi log `csp.violation` trên staging.
 
 ### P1-5. Diễn tập nâng cấp và rollback
 
