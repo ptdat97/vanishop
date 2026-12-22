@@ -174,6 +174,8 @@ Phase 9 đóng băng, không nằm trong backlog.
 
 ## 5. Go-live gate
 
+> Từ 2026-12-22 mở bán theo bốn cổng ([ADR-060](../19-adr/ADR-060-launch-gates.md)): thứ tự việc và điều kiện từng cổng ở [modernization-roadmap](modernization-roadmap.md). Danh sách dưới đây là điều kiện chung; tải và pentest áp theo cổng.
+
 - [ ] Slice 0–10 đạt Done (slice 12 và 12d đã xong 2026-10-02); slice 11 ở phần lõi (ERP connector đóng băng, không phải điều kiện go-live).
 - [ ] Plugin P1 hoạt động trên staging với tài khoản sandbox thật.
 - [ ] Load test đạt NFR ([overview §7](../02-architecture/overview.md)); concurrency test pass. Giai đoạn SME: ngưỡng theo [ADR-052](../19-adr/ADR-052-sme-load-targets.md) (Accepted 2026-12-03). → **Một phần** (2026-10-08): latency đạt ở origin không CDN (`scripts/load/smoke-pages.sh`); kịch bản k6 `scripts/load/storefront.js` + bỏ qua rate limit cho IP phát tải (`VANI_LOAD_TEST_IPS`, chặn ở production) — chờ staging để chạy tải 500 đơn/phút.

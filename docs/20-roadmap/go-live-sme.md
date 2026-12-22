@@ -80,7 +80,7 @@ Mỗi kịch bản lưu mã đơn và đối chiếu sổ (ma trận nghiệm th
 - Hosting tại Việt Nam ([ADR-018](../19-adr/ADR-018-infrastructure-vietnam.md)), 1 web node (`VANI_WEB_NODES=1`), MySQL 8.4, scheduler, queue worker `queue:work` (queue `database`). Redis/Horizon khi lên nhiều node ([production §6](../18-operations/production.md#6-tiến-trình-nền)); Redis lỗi thì gián đoạn, không có dự phòng ([ADR-056](../19-adr/ADR-056-redis-without-fallback.md)). **Staging chạy bằng Docker** cùng cấu hình một node (`compose.yaml`, [production §13](../18-operations/production.md#13-staging-và-dev-bằng-docker)): đã kiểm cài đặt, đặt đơn, email vào Mailpit, backup + diễn tập khôi phục, k6 từ container; production vẫn VPS thường (ADR-018).
 - Backup và **diễn tập khôi phục thật** (`vani:backup:drill`), `vani:security:check`, đổi đường dẫn Admin, giám sát `/health` mỗi 1–5 phút, `VANI_ALERT_EMAILS`.
 - Thông báo website bán hàng với Bộ Công Thương, trang chính sách, consent ([vietnam-localization](../03-domains/vietnam-localization.md)).
-- Load test theo ngưỡng O4 ([ADR-052 Decision 5](../19-adr/ADR-052-sme-load-targets.md#decision)): `ORDERS_PER_MIN=500 PAGE_RPS=200 API_RPS=50` trên staging một node. Không đạt → nhiều node + Redis + Horizon (ADR-052 Decision 6) trước khi mở bán; khi đó hạ tầng giai đoạn 4 đổi theo.
+- Load test theo ngưỡng O4 ([ADR-052 Decision 5](../19-adr/ADR-052-sme-load-targets.md#decision)): `ORDERS_PER_MIN=500 PAGE_RPS=200 API_RPS=50` trên staging một node. Mức này áp cho mở chính thức, mở mềm dùng 30/50/20 ([ADR-060](../19-adr/ADR-060-launch-gates.md)). Không đạt → nhiều node + Redis + Horizon (ADR-052 Decision 6) trước khi mở chính thức; khi đó hạ tầng giai đoạn 4 đổi theo.
   - **Đo sớm trên local (2026-12-03, Herd trên Mac, PHP-FPM chỉ 5 tiến trình, MySQL cùng máy, cache trang bật, debug tắt, DB dev):**
 
     | Lần đo | Kết quả |
@@ -96,6 +96,8 @@ Mỗi kịch bản lưu mã đơn và đối chiếu sổ (ma trận nghiệm th
 - Mở bán chính thức khi đã chạy hết một vòng đơn đầy đủ (đặt → giao → thu COD → đối soát → đổi trả) không lệch sổ.
 
 ## 4. Điều kiện mở bán
+
+Áp cho cổng A (mở bán mềm), cùng các việc P0 ở [modernization-roadmap](modernization-roadmap.md#3-p0--trước-mở-bán-mềm-must-have). Ngưỡng tải lúc mở mềm là 30 đơn/phút + 50 trang/giây + 20 API/giây; mức 500/200/50 áp cho mở chính thức ([ADR-060](../19-adr/ADR-060-launch-gates.md)).
 
 - [ ] Giai đoạn 0–4 xong; G1–G4 ✅ (còn G2 — nhập dữ liệu).
 - [ ] Bảy kịch bản giai đoạn 3 đạt trên staging, có mã đơn và đối chiếu sổ.

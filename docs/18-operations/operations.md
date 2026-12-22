@@ -122,6 +122,7 @@ Xem [observability](../16-observability/observability.md) (log, metric, tracing,
 
 ## 8. Sao lưu & khôi phục
 
+- **Production dùng MySQL 8.4 managed có PITR** (Owner chốt 2026-12-22, [ADR-060](../19-adr/ADR-060-launch-gates.md)); chưa chọn nhà cung cấp. `backup:run` hằng ngày vẫn chạy làm bản sao độc lập.
 - MySQL: binlog (row-based) cho PITR giữ 14 ngày + snapshot/backup hằng ngày (Percona XtraBackup hoặc snapshot dịch vụ managed) giữ 35 ngày, lưu khác vùng.
 - Object storage: versioning.
 - **RPO ≤ 5 phút, RTO ≤ 2 giờ**. Diễn tập trên hạ tầng độc lập trước lần mở bán đầu tiên và mỗi quý. RPO đo từ thời điểm sự cố về mốc commit mới nhất khôi phục được. RTO đo từ lúc gián đoạn đến khi hệ thay thế phục vụ lại một giao dịch thử đã đối soát. [Quy trình diễn tập](production.md#diễn-tập-mất-vps-trước-khi-mở-bán)

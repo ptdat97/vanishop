@@ -1,6 +1,6 @@
 # ADR-018 — Hạ tầng và dữ liệu đặt tại Việt Nam
 
-- Trạng thái: Accepted · Ngày: 2026-09-28 · Người quyết định: Owner
+- Trạng thái: Accepted (bổ sung bởi [ADR-060](ADR-060-launch-gates.md): MySQL managed) · Ngày: 2026-09-28 · Người quyết định: Owner
 
 ## Context
 Dữ liệu cá nhân khách hàng VN (Luật BVDLCN 2025, NĐ 13/2023); khách và đối tác chủ yếu trong nước.

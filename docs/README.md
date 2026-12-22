@@ -61,6 +61,7 @@
 | Đổi Style → Product, read model listing/facet, chuẩn bị DB cho quy mô lớn | [db-refactor](20-roadmap/db-refactor.md) (kế hoạch G0–G3) |
 | Tách capability khỏi Core sang plugin, plugin nghiệp vụ kế tiếp | [core-plugin-extraction](20-roadmap/core-plugin-extraction.md) · [architecture-simplification](20-roadmap/architecture-simplification.md) |
 | Đưa cửa hàng SME vào vận hành khi chưa dùng kết nối ngoài: plugin bật/tắt, giai đoạn, điều kiện mở bán | [go-live-sme](20-roadmap/go-live-sme.md) |
+| Đánh giá mức sẵn sàng thương mại, thứ tự việc và điều kiện từng cổng mở bán | [architecture-assessment](20-roadmap/architecture-assessment.md) · [modernization-roadmap](20-roadmap/modernization-roadmap.md) |
 | Đánh giá kiến trúc, đề xuất tinh gọn (chờ duyệt) | [architecture-simplification](20-roadmap/architecture-simplification.md) |
 | Việc đang làm, thứ tự ưu tiên, backlog giới hạn | [status — Đợt 0.5.x](00-overview/status.md), [reference-parity-refactor §6b](20-roadmap/reference-parity-refactor.md) |
 
@@ -86,7 +87,7 @@
 | **17-testing** | [testing](17-testing/testing.md) |
 | **18-operations** | [operations](18-operations/operations.md) · [production](18-operations/production.md) · [staff-guide](18-operations/staff-guide.md) |
 | **19-adr** | [Danh sách ADR](19-adr/README.md) |
-| **20-roadmap** | [roadmap](20-roadmap/roadmap.md) · [go-live-sme](20-roadmap/go-live-sme.md) · [reference-parity-refactor](20-roadmap/reference-parity-refactor.md) · [db-refactor](20-roadmap/db-refactor.md) · [core-plugin-extraction](20-roadmap/core-plugin-extraction.md) |
+| **20-roadmap** | [roadmap](20-roadmap/roadmap.md) · [modernization-roadmap](20-roadmap/modernization-roadmap.md) · [architecture-assessment](20-roadmap/architecture-assessment.md) · [go-live-sme](20-roadmap/go-live-sme.md) · [reference-parity-refactor](20-roadmap/reference-parity-refactor.md) · [db-refactor](20-roadmap/db-refactor.md) · [core-plugin-extraction](20-roadmap/core-plugin-extraction.md) |
 
 ## Quy ước tài liệu
 

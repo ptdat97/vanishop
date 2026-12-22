@@ -1,6 +1,7 @@
 # ADR-052 — Ngưỡng tải và khả dụng cho giai đoạn mở bán SME
 
 - Trạng thái: **Accepted** — Owner duyệt 2026-12-03; chốt 500 đơn/phút cùng ngày (§Số liệu đã chốt). Sửa đổi 2026-12-03 (Owner): ngưỡng lấy từ đỉnh dự kiến do Owner chốt
+- Bổ sung bởi [ADR-060](ADR-060-launch-gates.md) (2026-12-22): 30/50/20 cho mở bán mềm, 500/200/50 cho mở chính thức
 - Ngày: 2026-12-03 · Người đề xuất: AI agent · Người quyết định: Owner
 - Liên quan: [overview §7 NFR](../02-architecture/overview.md#7-thuộc-tính-chất-lượng-nfr), [roadmap §5 go-live gate](../20-roadmap/roadmap.md#5-go-live-gate), [go-live-sme O4](../20-roadmap/go-live-sme.md), [ADR-018](ADR-018-infrastructure-vietnam.md) (hạ tầng VN), [ADR-051](ADR-051-tagged-page-cache.md) (cache trang không cần CDN), [production](../18-operations/production.md), [kế hoạch production storefront](../14-storefront/ke-hoach-production.md), backlog L47.
 

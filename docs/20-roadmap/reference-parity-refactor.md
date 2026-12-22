@@ -525,6 +525,9 @@ Tổng hợp giới hạn đã biết của các lát R1–R3. Không làm trong
 | L119 ✅ (2026-12-19) | Huỷ một phần đơn (`InventoryReservation::releaseQuantities`) không phát `AvailabilityChanged`: nhãn còn hàng ở trang danh sách, lưới tồn và cache trang chưa cập nhật ngay sau khi nhả hàng (huỷ cả đơn thì có). Xong: `releaseQuantities` phát `AvailabilityChanged` | Inventory | Huỷ một phần làm mới tồn hiển thị như huỷ cả đơn |
 | L120 ✅ (2026-12-19) | Nhận hàng trả của set ghi một tình trạng cho cả set: hỏng một món thì cả set không nhập kho, nhân viên cộng lại món còn tốt bằng điều chỉnh tồn. Xong: tình trạng "Hỏng một phần" với số hỏng từng món | Returns | Ghi tình trạng và nhập lại theo từng món của set |
 | L121 ✅ (2026-12-19) | File xuất/nhập sản phẩm chưa có các món của set: khai món từng sản phẩm trong Admin. Xong: cột "Món trong set" và "Giảm giá set (%)" | Catalog (`ProductFile`) | Xuất và nhập lại được các món, số lượng và phần trăm giảm |
+| L122 (2026-12-22) | Lệnh hoàn khoản thu trùng/về muộn chỉ nằm trong callback sau commit; tiến trình chết đúng lúc đó thì mất, không lệnh quét nào thấy | Payment | [modernization-roadmap P0-1](modernization-roadmap.md#p0-1-ghi-bền-lệnh-hoàn-tiền) — trước mở bán mềm |
+| L123 (2026-12-22) | Loyalty mất sự kiện huỷ đơn thì không trả điểm, `vani:loyalty:verify` vẫn báo đạt | plugin `vani.loyalty` | [P1-1](modernization-roadmap.md#p1-1-đối-chiếu-và-bù-điểm-loyalty) — trước khi bật Loyalty |
+| L124 (2026-12-22) | `vani:inventory:verify` không phát hiện hàng còn giữ cho đơn đã đóng | Inventory, Ordering | [P1-2](modernization-roadmap.md#p1-2-phát-hiện-hàng-giữ-mồ-côi) — trước mở chính thức |
 
 ## 7. Quyết định của Owner (2026-11-03)
 
