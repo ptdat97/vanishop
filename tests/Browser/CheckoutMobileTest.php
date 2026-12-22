@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Foundation\Http\Events\RequestHandled;
+use Illuminate\Support\Facades\Event;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Persistence\Models\CustomerAddress;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
@@ -99,6 +101,21 @@ it('chỉ áp dụng báo giá mới nhất và giữ nút đặt hàng chờ b�
         ->script('() => window.completeQuote(0, 340000)');
     $page->assertValue('input[name="expected_total"]', '350000')
         ->assertNotPresent('[data-checkout-submit][aria-disabled="true"]')
+        ->assertNoJavaScriptErrors();
+});
+
+it('khách chọn tỉnh trước khi JS của trang chạy: phường vẫn được tải', function () {
+    // Script thường ở cuối trang chạy trước module của theme: đúng lúc khách mạng chậm chọn tỉnh.
+    Event::listen(RequestHandled::class, function (RequestHandled $handled): void {
+        if ($handled->request->is('thanh-toan') && str_contains((string) $handled->response->getContent(), 'id="province_code"')) {
+            $handled->response->setContent(str_replace('</body>', "<script>document.getElementById('province_code').value = '29'</script></body>", (string) $handled->response->getContent()));
+        }
+    });
+
+    ($this->buyNow)()
+        ->assertValue('#province_code', '29')
+        ->type('[data-ward-filter]', 'ben thanh')
+        ->assertValue('#ward_code', '70101065')
         ->assertNoJavaScriptErrors();
 });
 

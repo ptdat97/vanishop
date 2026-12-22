@@ -343,6 +343,9 @@ document.querySelectorAll('[data-province-select]').forEach((province) => {
         }
     };
     province.addEventListener('change', () => province.vaniLoadWards());
+    // Khách chọn tỉnh trước khi script chạy (mạng chậm): sự kiện `change` đã qua, danh sách phường còn của tỉnh server in ra.
+    const rendered = [...province.options].find((option) => option.defaultSelected)?.value ?? '';
+    if (province.value !== rendered) province.vaniLoadWards();
     retry?.addEventListener('click', async () => {
         await province.vaniLoadWards();
         if (retry.hidden && !ward.disabled) ward.focus();
