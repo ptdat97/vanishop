@@ -1,0 +1,33 @@
+name: Cài môi trường
+description: PHP 8.4, Node, dependency; tuỳ chọn build asset và .env cho test.
+
+inputs:
+  app:
+    description: "'true' để build asset và tạo .env (job chạy test)"
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.4'
+        extensions: mbstring, pdo_mysql, pdo_sqlite, intl, redis
+        coverage: none
+
+    - uses: actions/setup-node@v4
+      with:
+        node-version-file: '.nvmrc'
+        cache: npm
+
+    - run: composer install --no-interaction --prefer-dist --no-progress
+      shell: bash
+    - run: npm ci
+      shell: bash
+
+    - if: inputs.app == 'true'
+      run: |
+        npm run build
+        cp .env.example .env
+        php artisan key:generate
+      shell: bash

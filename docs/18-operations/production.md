@@ -407,6 +407,7 @@ Thứ tự quan trọng. CI chạy test, pint, phpstan và build asset ([testing
 
 ```bash
 # Trong thư mục release mới (chưa trỏ current vào)
+scripts/ci/deploy-gate.sh || exit 1    # chỉ deploy commit trên main có CI xanh (lưu ý 0); script deploy đặt dòng này đầu tiên
 composer install --no-dev --optimize-autoloader --no-interaction
 # public/build lấy từ artifact CI (npm ci && npm run build)
 ln -sfn ../../shared/.env .env
@@ -431,6 +432,7 @@ curl -fsS -H "X-Health-Token: $TOKEN" https://ten-mien/health
 
 > **Bản 0.3.42 thêm plugin hệ thống `vani.phone-vn`** (luật SĐT Việt Nam). Deploy phải chạy `vani:install` (đã có ở bước trên): thiếu plugin này Core chỉ nhận số dạng `+84…` → khách nhập `0912…` bị từ chối ở checkout/OTP. `vani:plugin:doctor` báo `bundled_not_installed` khi còn thiếu.
 
+0. **Cổng CI.** `scripts/ci/deploy-gate.sh [SHA]` hỏi GitHub lượt CI do push lên `main` của đúng commit đó; mã thoát 1 khi CI đỏ, đang chạy, chưa có, không hỏi được GitHub, hoặc mã nguồn có sửa đổi chưa commit. Thư mục release không có `.git` thì truyền SHA đủ 40 ký tự. Repo riêng tư hoặc hết hạn mức API: đặt `GITHUB_TOKEN` chỉ có quyền đọc Actions. Rollback về release cũ (§8) không qua cổng này.
 1. **Plugin chỉ được nạp từ `bootstrap/cache/vanishop-plugins.php`.** File này ghi khi install/enable/disable, nên một release mới (thư mục release mới) chưa có nó → **không plugin nào được nạp**: mất COD, cổng thanh toán, phí giao, thuế… mà không báo lỗi lúc boot. `php artisan optimize` đã gồm `vani:plugin:cache` (dựng lại từ DB, và publish tài nguyên tĩnh của plugin sang `public/plugins/` — thư mục này không nằm trong git, mỗi release tự sinh); có thể chạy riêng `php artisan vani:plugin:cache`. `optimize:clear` **không** xoá file này. Không xoá thủ công `bootstrap/cache/vanishop-plugins.php` trên server đang chạy. Từ 0.5.137 `optimize` dựng file này **trước** khi cache config/route: bản cũ hơn dựng route cache thiếu route plugin ở release mới (trang chủ lỗi 500 vì thiếu route `vani.cms`, config plugin không gộp) cho tới lần `optimize` thứ hai.
 2. **Đổi `.env` phải chạy lại `php artisan optimize`** (config đã cache); sau đó reload PHP-FPM và `horizon:terminate` (một node: `queue:restart`).
 3. **Queue worker giữ mã cũ trong bộ nhớ**: luôn `php artisan horizon:terminate` (một node: `php artisan queue:restart`) sau khi chuyển `current`, nếu không job sẽ chạy code cũ với schema mới.

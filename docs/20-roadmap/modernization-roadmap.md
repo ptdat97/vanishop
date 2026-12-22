@@ -69,6 +69,8 @@ Bắt đầu bằng P0-1 và P0-4 vì không phải chờ hạ tầng. P0-3, P0-
 
 ### P0-4. Chỉ deploy commit có CI xanh
 
+> 🟡 Code xong 2026-12-22: CI tách job song song, `scripts/ci/deploy-gate.sh` đã thử với SHA xanh, đỏ và đang chạy. Còn đo thời gian CI thật (mục tiêu ≤ 20 phút) và gắn cổng vào script deploy khi dựng máy chủ.
+
 - **Vấn đề:** `main` nhận commit trực tiếp và có lúc đỏ nhiều lượt liền; một job CI mất 49 phút.
 - **Giải pháp:** giữ cách commit thẳng `main`. Tách CI thành các job song song (kiểm tĩnh, SQLite, MySQL + tranh chấp, Redis, trình duyệt). Bước deploy từ chối SHA chưa có CI đạt.
 - **Phạm vi:** `.github/workflows/ci.yml`, [quy trình deploy](../18-operations/production.md#5-quy-trình-mỗi-lần-deploy).
@@ -129,9 +131,9 @@ Bắt đầu bằng P0-1 và P0-4 vì không phải chờ hạ tầng. P0-3, P0-
 ### P1-3. Test người dùng của hook và sửa tài liệu lệch
 
 - **Loại:** Should Have.
-- **Vấn đề:** luật R26 đòi mỗi điểm mở rộng có người dùng, nhưng test chỉ kiểm contract gắn tag. R39 và tên bước Larastan trong CI lệch code.
-- **Giải pháp:** mở rộng test sang hook, kèm danh sách ngoại lệ dẫn ADR-055. Không gỡ hook nào. Sửa hai chỗ tài liệu lệch.
-- **Phạm vi:** `tests/Architecture`, `docs/01-principles`, tên bước trong CI.
+- **Vấn đề:** luật R26 đòi mỗi điểm mở rộng có người dùng, nhưng test chỉ kiểm contract gắn tag. R39 lệch code (tên bước Larastan trong CI đã sửa cùng P0-4).
+- **Giải pháp:** mở rộng test sang hook, kèm danh sách ngoại lệ dẫn ADR-055. Không gỡ hook nào. Sửa chỗ tài liệu lệch.
+- **Phạm vi:** `tests/Architecture`, `docs/01-principles`.
 - **Độ phức tạp:** Low · **Giá trị:** bề mặt hợp đồng không phình âm thầm · **Rủi ro:** danh sách ngoại lệ bị bỏ quên.
 - **Xong khi:** hook mới không người dùng làm test đỏ.
 - **Test:** chính arch test.

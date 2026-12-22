@@ -135,6 +135,8 @@ Flow tối thiểu (chạy mỗi PR vào `main`, trên MySQL):
 
 ## 8. CI
 
+Các job chạy song song, độc lập ([ci.yml](../../.github/workflows/ci.yml)): `quality`, `sqlite` (2 phần), `mysql` (3 phần), `redis` (2 phần), `concurrency + migration`, `browser`. Bộ chính chia bằng `pest --shard=i/n`. CI chạy sau khi commit đã lên `main`, nên commit đỏ bị chặn ở bước deploy ([production §5](../18-operations/production.md#5-quy-trình-mỗi-lần-deploy)).
+
 | Bước | Công cụ |
 |---|---|
 | Format | `vendor/bin/pint --test` |
@@ -143,6 +145,6 @@ Flow tối thiểu (chạy mỗi PR vào `main`, trên MySQL):
 | Feature + Integration + Concurrency | Pest với service MySQL 8.4 |
 | Plugin | Test của mọi `custom/plugin/*` + contract test |
 | Clean-room & license | Grep chuỗi cấm, `composer licenses` ([clean-room](../01-principles/clean-room-license.md)) |
-| E2E | Pest Browser (nightly + trước release) |
+| E2E | Pest Browser (mỗi lần push) |
 
 Mục tiêu coverage: ≥ 80% cho `Domain/` và `Application/` của Inventory, Checkout, Ordering, Payment, Promotion, Fulfillment.
