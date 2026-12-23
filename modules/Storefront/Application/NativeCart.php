@@ -5,27 +5,34 @@ declare(strict_types=1);
 namespace Modules\Storefront\Application;
 
 use Illuminate\Contracts\Session\Session;
+use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\Request;
 use Modules\Cart\Contracts\CartRejected;
 use Modules\Cart\Contracts\Carts;
 use Modules\Cart\Contracts\Data\CartKey;
+use Modules\Cart\Contracts\Data\CartSettings;
 use Modules\Cart\Contracts\Data\CartView;
 use Modules\Shared\Context\ActorType;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Contracts\Settings;
 use Modules\Storefront\Contracts\CurrentCart;
 
 /**
  * Giỏ của native storefront. Khách vãng lai: khoá giỏ (id công khai + token) giữ trong phiên web thay cho header
- * X-Vani-Cart-Token. Khách đã đăng nhập: giỏ của khách (`Carts::forCustomer`, truy cập theo actor, không cần token).
+ * X-Vani-Cart-Token; kèm cookie mã hoá sống bằng thời gian giữ giỏ (`CartSettings::TTL_DAYS`) vì phiên hết hạn sau vài giờ. Khách đã đăng nhập: giỏ của khách (`Carts::forCustomer`, truy cập theo actor, không cần token).
  * Cùng contract `Carts` nên hành vi giống hệt Storefront API.
  */
 final class NativeCart implements CurrentCart
 {
     private const string SESSION_KEY = 'vani.cart';
 
+    public const string COOKIE = 'vani_cart';
+
     public function __construct(
         private readonly Carts $carts,
         private readonly Session $session,
         private readonly CurrentContext $context,
+        private readonly Settings $settings,
     ) {}
 
     public function key(): ?CartKey
@@ -35,9 +42,33 @@ final class NativeCart implements CurrentCart
             return $this->carts->customerCartKey($customerId, $this->currency());
         }
 
-        $stored = $this->session->get(self::SESSION_KEY);
+        return $this->guestKey();
+    }
 
-        return is_array($stored) && isset($stored['id'], $stored['token']) ? new CartKey((string) $stored['id'], (string) $stored['token']) : null;
+    /** Khoá giỏ khách vãng lai: trong phiên; phiên đã hết hạn thì lấy lại từ cookie. */
+    private function guestKey(): ?CartKey
+    {
+        $stored = $this->session->get(self::SESSION_KEY);
+        if (is_array($stored) && isset($stored['id'], $stored['token'])) {
+            return new CartKey((string) $stored['id'], (string) $stored['token']);
+        }
+
+        $cookie = Request::cookie(self::COOKIE);
+        if (! is_string($cookie) || preg_match('/^([A-Za-z0-9]{1,64})\.([A-Za-z0-9]{1,128})$/', $cookie, $parts) !== 1) {
+            return null;
+        }
+        $key = new CartKey($parts[1], $parts[2]);
+        $this->remember($key);
+
+        return $key;
+    }
+
+    private function remember(CartKey $key): void
+    {
+        $this->session->put(self::SESSION_KEY, ['id' => $key->publicId, 'token' => $key->token]);
+        Cookie::queue(Cookie::make(
+            self::COOKIE, "{$key->publicId}.{$key->token}", max(1, (int) $this->settings->get('core', CartSettings::TTL_DAYS)) * 1440, httpOnly: true, sameSite: 'lax',
+        ));
     }
 
     public function currentKey(): ?CartKey
@@ -102,12 +133,17 @@ final class NativeCart implements CurrentCart
     public function keyOrCreate(): CartKey
     {
         $key = $this->key();
-        if ($key !== null && ($this->customerId() !== null || $this->carts->revision($key) !== null)) {
+        if ($key !== null && $this->customerId() !== null) {
+            return $key;
+        }
+        if ($key !== null && $this->carts->revision($key) !== null) {
+            $this->remember($key); // khách còn dùng giỏ: gia hạn cookie
+
             return $key;
         }
 
         $created = $this->carts->create($this->currency());
-        $this->session->put(self::SESSION_KEY, ['id' => $created->key->publicId, 'token' => $created->key->token]);
+        $this->remember($created->key);
 
         return $created->key;
     }
@@ -117,10 +153,10 @@ final class NativeCart implements CurrentCart
      */
     public function attachGuestCartTo(int $customerId): void
     {
-        $stored = $this->session->get(self::SESSION_KEY);
-        if (is_array($stored) && isset($stored['id'], $stored['token'])) {
+        $key = $this->guestKey();
+        if ($key !== null) {
             try {
-                $this->carts->attachToCustomer(new CartKey((string) $stored['id'], (string) $stored['token']), $customerId);
+                $this->carts->attachToCustomer($key, $customerId);
             } catch (CartRejected) {
                 // Giỏ cũ đã đóng/hết hạn: bỏ qua.
             }
@@ -131,6 +167,10 @@ final class NativeCart implements CurrentCart
     public function forget(): void
     {
         $this->session->forget(self::SESSION_KEY);
+        if (Request::hasCookie(self::COOKIE)) {
+            Request::instance()->cookies->remove(self::COOKIE); // cùng request không đọc lại khoá vừa bỏ
+            Cookie::expire(self::COOKIE);
+        }
     }
 
     public function customerId(): ?int

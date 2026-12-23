@@ -89,4 +89,5 @@ return [
     'product_discontinued' => 'Sản phẩm đã ngừng bán.',
     'page_cache_cleared' => 'Đã xoá cache trang; trang được dựng lại ở lượt xem kế tiếp.',
     'cross_site_request' => 'Yêu cầu không đến từ trang của cửa hàng.',
+    'checkout_session_expired' => 'Trang đã mở quá lâu nên chưa đặt hàng. Thông tin bạn điền vẫn còn: kiểm tra lại rồi bấm "Đặt hàng" lần nữa.',
 ];

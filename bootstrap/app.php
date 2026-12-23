@@ -20,6 +20,7 @@ use Modules\Shared\Http\WebBusinessRuleRenderer;
 use Modules\Shared\Support\AdminPath;
 use Modules\Shared\Support\StorefrontOrigin;
 use Modules\Storefront\Application\Maintenance;
+use Modules\Storefront\Http\ExpiredCheckoutRenderer;
 use Psr\Log\LogLevel;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -56,4 +57,5 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->level(BusinessRuleViolation::class, LogLevel::INFO);
         $exceptions->render(new ApiErrorRenderer);
         $exceptions->render(new WebBusinessRuleRenderer);
+        $exceptions->render(new ExpiredCheckoutRenderer);
     })->create();

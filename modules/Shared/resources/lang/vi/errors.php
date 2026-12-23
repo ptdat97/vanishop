@@ -8,6 +8,14 @@ return [
     'validation_row' => 'dòng :number',
     'busy' => 'Hệ thống đang bận, vui lòng thử lại.',
     'server' => 'Đã có lỗi xảy ra. Vui lòng thử lại sau.',
+    // Trang lỗi 500 (resources/views/errors/500.blade.php).
+    'page' => [
+        'title' => 'Cửa hàng đang gặp trục trặc',
+        'message' => 'Rất xin lỗi vì sự bất tiện. Vui lòng thử lại sau ít phút. Nếu bạn vừa đặt hàng, hãy kiểm tra email hoặc tra cứu đơn trước khi đặt lại.',
+        'reference' => 'Mã lỗi để gửi cửa hàng: :id',
+        'retry' => 'Thử lại',
+        'home' => 'Về trang chủ',
+    ],
     'http' => [
         400 => 'Yêu cầu không hợp lệ.',
         401 => 'Cần đăng nhập.',

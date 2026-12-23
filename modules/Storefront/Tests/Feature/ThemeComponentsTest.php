@@ -77,12 +77,15 @@ it('trang lỗi dựng bằng <x-theme::error-state>: mã, biểu tượng, nút
         ->assertSeeInOrder(['404', 'vani-button-primary', 'vani-button-secondary'], false);
 });
 
-it('lỗi 500 dùng trang mặc định của Laravel, không phụ thuộc theme (app có thể lỗi lúc boot, vd. Redis chết)', function () {
+it('lỗi 500: trang tĩnh có lối thử lại và mã lỗi, không phụ thuộc theme, không lộ chi tiết lỗi (app có thể lỗi lúc boot, vd. Redis chết)', function () {
     config(['app.debug' => false]);
     Route::get('/_test-loi-500', fn () => throw new RuntimeException('hỏng'));
 
-    $this->get('/_test-loi-500')->assertStatus(500)
-        ->assertSee('Server Error')
+    $response = $this->get('/_test-loi-500')->assertStatus(500);
+    $response->assertSee('Cửa hàng đang gặp trục trặc')
+        ->assertSee($response->headers->get('X-Correlation-Id'))
+        ->assertSee('href="'.url('/_test-loi-500').'"', false)
+        ->assertDontSee('hỏng')
         ->assertDontSee('vani-', false);
 });
 

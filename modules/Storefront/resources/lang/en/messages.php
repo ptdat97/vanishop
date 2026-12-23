@@ -89,4 +89,5 @@ return [
     'product_discontinued' => 'This product has been discontinued.',
     'page_cache_cleared' => 'Page cache cleared; pages are rebuilt on their next view.',
     'cross_site_request' => 'The request did not come from the store website.',
+    'checkout_session_expired' => 'This page was open too long, so the order was not placed. Your details are kept: review them and press "Place order" again.',
 ];
