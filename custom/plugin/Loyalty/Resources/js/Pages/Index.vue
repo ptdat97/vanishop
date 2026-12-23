@@ -112,13 +112,13 @@ function removeFilter(key: string): void {
             <p class="mb-3 text-sm text-slate-500">{{ t('vani-loyalty::admin.page.tiers_help') }}</p>
             <DataTable :columns="tierColumns" :rows="form.tiers" :row-label="(row) => row.name">
                 <template #cell-code="{ index }"><span class="font-mono text-xs">{{ tiers[index].code }}</span></template>
-                <template #cell-name="{ row }"><input v-model="row.name" :class="inputClass" :disabled="!can.manage" maxlength="60" :aria-label="t('vani-loyalty::admin.page.name')" /></template>
-                <template #cell-threshold_amount="{ row }"><MoneyInput v-model="row.threshold_amount" :disabled="!can.manage" :aria-label="t('vani-loyalty::admin.page.threshold')" /></template>
-                <template #cell-earn_multiplier="{ row }"><input v-model.number="row.earn_multiplier" type="number" min="0" max="10" step="0.1" :class="inputClass" :disabled="!can.manage" :aria-label="t('vani-loyalty::admin.page.multiplier')" /></template>
+                <template #cell-name="{ row }"><input v-model="row.name" :class="[inputClass, 'min-w-28']" :disabled="!can.manage" maxlength="60" :aria-label="t('vani-loyalty::admin.page.name')" /></template>
+                <template #cell-threshold_amount="{ row }"><MoneyInput v-model="row.threshold_amount" class="min-w-36" :disabled="!can.manage" :aria-label="t('vani-loyalty::admin.page.threshold')" /></template>
+                <template #cell-earn_multiplier="{ row }"><input v-model.number="row.earn_multiplier" type="number" min="0" max="10" step="0.1" :class="[inputClass, 'min-w-16']" :disabled="!can.manage" :aria-label="t('vani-loyalty::admin.page.multiplier')" /></template>
                 <template #cell-customer_group_id="{ row }">
                     <Select v-model="row.customer_group_id" :options="groups" :empty-label="t('vani-loyalty::admin.page.no_group')" :empty-value="null" :disabled="!can.manage" :aria-label="t('vani-loyalty::admin.page.group')" />
                 </template>
-                <template #cell-birthday_points="{ row }"><input v-model.number="row.birthday_points" type="number" min="0" :class="inputClass" :disabled="!can.manage" :aria-label="t('vani-loyalty::admin.page.birthday_points')" /></template>
+                <template #cell-birthday_points="{ row }"><input v-model.number="row.birthday_points" type="number" min="0" :class="[inputClass, 'min-w-20']" :disabled="!can.manage" :aria-label="t('vani-loyalty::admin.page.birthday_points')" /></template>
                 <template #cell-customers="{ index }">{{ tiers[index].customers }}</template>
             </DataTable>
             <p v-for="message in tierErrors" :key="message" class="mt-2 text-sm text-red-600" role="alert">{{ message }}</p>
