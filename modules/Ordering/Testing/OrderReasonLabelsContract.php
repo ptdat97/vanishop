@@ -18,8 +18,10 @@ final class OrderReasonLabelsContract
                 $all = $labels()->labels();
                 expect($all)->not->toBeEmpty();
                 foreach ($all as $code => $text) {
-                    expect($code)->toMatch('/^[a-z0-9._-]+$/')
-                        ->and(trim($text))->not->toBe('')->not->toBe($code)->not->toContain('::');
+                    expect($code)->toMatch('/^[a-z0-9._-]+$/');
+                    expect(trim($text))->not->toBe('');
+                    expect($text)->not->toBe($code);
+                    expect($text)->not->toContain('::');
                 }
             });
         });
