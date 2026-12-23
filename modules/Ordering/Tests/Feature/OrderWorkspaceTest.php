@@ -73,9 +73,9 @@ it('giao hàng ngay trên trang đơn: nhập mã → đã bàn giao → đã gi
         // Lịch sử là chữ cho nhân viên đọc: trạng thái, lý do, người làm; id khoản thanh toán không hiện.
         ->and(collect($props['order']['events'])->map(fn (array $event): array => [$event['type'], $event['to_label'], $event['reason'], $event['actor']])->all())
         ->toContain(['placed', 'Chờ xác nhận', null, 'Khách'])
-        ->toContain(['status_changed', 'Đang xử lý', 'Đã tạo vận đơn', 'Khách'])
+        ->toContain(['status_changed', 'Đang xử lý', 'Đã tạo vận đơn', 'Hệ thống'])
         ->toContain(['fulfillment_status_changed', 'Đã giao', 'Theo vận đơn', StaffUser::query()->sole()->name])
-        ->toContain(['payment_status_changed', 'COD đã thu', null, StaffUser::query()->sole()->name])
+        ->toContain(['payment_status_changed', 'COD đã thu', null, 'Hệ thống'])
         ->and(collect($props['timeline'])->firstWhere('title', 'Thanh toán: Đã thu COD')['detail'])->toBe('330.000 ₫')
         ->and(collect($props['timeline'])->firstWhere('title', 'Vận đơn: Đã giao')['source'])->toBe('Nhân viên');
 });
