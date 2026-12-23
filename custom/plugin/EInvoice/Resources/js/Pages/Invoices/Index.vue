@@ -7,7 +7,7 @@ import PageHeader from '@admin/Components/PageHeader.vue';
 import Pagination from '@admin/Components/Pagination.vue';
 import type { ListPageProps } from '@admin/types';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
-import { inputClass, secondaryButton } from '@admin/styles';
+import { compactButton, inputClass, secondaryButton } from '@admin/styles';
 import { Head, Link } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
@@ -59,10 +59,10 @@ function load(params: Record<string, string | number | null>): void {
     <PageHeader :title="t('vani-einvoice::admin.invoices_index.title')" :subtitle="t('vani-einvoice::admin.invoices_index.subtitle')" />
 
     <div class="mb-4 flex flex-wrap items-center gap-2">
-        <button type="button" :class="secondaryButton" class="!px-3 !py-1 text-xs" :aria-pressed="!filters.status" @click="load({ status: null, page: 1 })">
+        <button type="button" :class="[secondaryButton, compactButton]" :aria-pressed="!filters.status" @click="load({ status: null, page: 1 })">
             {{ t('vani-einvoice::admin.invoices_index.all') }}
         </button>
-        <button v-for="(label, status) in labels.status" :key="status" type="button" :class="secondaryButton" class="!px-3 !py-1 text-xs" :aria-pressed="filters.status === status" @click="load({ status, page: 1 })">
+        <button v-for="(label, status) in labels.status" :key="status" type="button" :class="[secondaryButton, compactButton]" :aria-pressed="filters.status === status" @click="load({ status, page: 1 })">
             {{ label }} <span class="text-slate-400">({{ counts[status] ?? 0 }})</span>
         </button>
         <form class="ml-auto" @submit.prevent="load({ page: 1 })">

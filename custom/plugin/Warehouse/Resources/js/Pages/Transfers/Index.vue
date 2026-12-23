@@ -10,7 +10,7 @@ import { useListQuery, type ListSortState } from '@admin/list';
 import { filterChips } from '@admin/listFilters';
 import ListFilterBar from '@admin/Components/ListFilterBar.vue';
 import { recordOptions } from '@admin/options';
-import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
+import { compactButton, inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import type { ListPageProps } from '@admin/types';
 import { Head, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, reactive, ref } from 'vue';
@@ -161,8 +161,8 @@ async function cancel(id: number): Promise<void> {
         <template #cell-items="{ row }">{{ t('vani-warehouse::admin.transfers_index.items_products', { items: row.items }) }}</template>
         <template #cell-actions="{ row }">
             <template v-if="canManage">
-                <button v-if="row.status === 'pending'" type="button" :class="secondaryButton" class="!px-2 !py-1 text-xs" @click="ship(row.id)">{{ t('vani-warehouse::admin.transfers_index.ship') }}</button>
-                <button v-if="row.status === 'shipped'" type="button" :class="secondaryButton" class="!px-2 !py-1 text-xs" @click="receive(row.id)">{{ t('vani-warehouse::admin.transfers_index.receive') }}</button>
+                <button v-if="row.status === 'pending'" type="button" :class="[secondaryButton, compactButton]" @click="ship(row.id)">{{ t('vani-warehouse::admin.transfers_index.ship') }}</button>
+                <button v-if="row.status === 'shipped'" type="button" :class="[secondaryButton, compactButton]" @click="receive(row.id)">{{ t('vani-warehouse::admin.transfers_index.receive') }}</button>
                 <button v-if="row.status === 'pending' || row.status === 'shipped'" type="button" class="text-xs text-red-600 hover:underline" @click="cancel(row.id)">{{ t('vani-warehouse::admin.transfers_index.cancel') }}</button>
             </template>
         </template>
