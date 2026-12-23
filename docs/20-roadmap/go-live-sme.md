@@ -75,6 +75,20 @@ Mỗi kịch bản lưu mã đơn và đối chiếu sổ (ma trận nghiệm th
 | 6. Đơn hộ khách, chặn danh sách đen | `modules/Checkout/Tests/Feature/AdminOrderTest.php` (đơn nhân viên tạo chờ xác nhận) + `custom/plugin/CodRiskGuard/Tests/Feature/CodRiskGuardTest.php` (chặn ở lệnh xác nhận, mọi nguồn đơn) |
 | 7. Concurrency | `DB_CONNECTION=mysql DB_DATABASE=vanishop_testing vendor/bin/pest --group=concurrency tests/Concurrency` — 18/18 đạt trên MySQL local; chạy lại trên DB kiểm thử staging theo release |
 
+**Chạy thử trên staging Docker (2026-12-23)** — trình duyệt tự động làm theo [hướng dẫn nhân viên](../18-operations/staff-guide.md) bằng tài khoản "Vận hành đơn", dữ liệu demo. Chưa thay được nhân viên thật thao tác. Staging đã khôi phục về dữ liệu trước buổi chạy, các đơn dưới đây không còn.
+
+| Kịch bản | Kết quả |
+|---|---|
+| 1. COD | Đạt từ xác nhận đến bảng kê COD: VN2612-000050 khớp, VN2612-000051 lệch 100.000 ₫ vào Đối soát lệch; kiện hoàn về và huỷ đơn chạy đúng |
+| 2. Chuyển khoản | VN2612-000053: sao kê ghi `VN2612000053` (không có dấu gạch) không khớp được đơn. Đã sửa, thử lại khớp và đơn sang Chờ đóng gói |
+| 3. Huỷ | Huỷ cả đơn, huỷ một phần, trả lượt dùng mã: đạt |
+| 4. Đổi/trả | VN2612-000057 trả một bộ 1.290.000 ₫, khách chịu ship 30.000 ₫, hoàn 1.260.000 ₫; VN2612-000058 đổi size ra đơn thay thế VN2612-000061 giá 0 ₫ |
+| 5. Kho | Kiểm kê KK2612-0003 ghi đúng sổ (24 → 21). Màn phiên đã áp dụng cộng phần chênh hai lần và chọn sẵn sai kho. Đã sửa cả hai |
+| 6. Đơn hộ khách | VN2612-000062 tạo được; SĐT trong danh sách đen bị chặn lúc xác nhận, có báo lý do |
+| 7. Concurrency | Chạy trên MySQL trong CI, không chạy lại trên staging |
+
+Sau cùng `vani:inventory:verify`, `vani:orders:verify-holds`, `vani:payment:verify` đều 0 chênh lệch. Nhiều chỗ hiện mã kỹ thuật cho nhân viên (lịch sử đơn, đổi/trả, sổ kho, đối soát, hoàn tiền); đã đổi thành chữ.
+
 ### Giai đoạn 4 — Hạ tầng và pháp lý (song song giai đoạn 3)
 
 - Hosting tại Việt Nam ([ADR-018](../19-adr/ADR-018-infrastructure-vietnam.md)), 1 web node (`VANI_WEB_NODES=1`), MySQL 8.4, scheduler, queue worker `queue:work` (queue `database`). Redis/Horizon khi lên nhiều node ([production §6](../18-operations/production.md#6-tiến-trình-nền)); Redis lỗi thì gián đoạn, không có dự phòng ([ADR-056](../19-adr/ADR-056-redis-without-fallback.md)). **Staging chạy bằng Docker** cùng cấu hình một node (`compose.yaml`, [production §13](../18-operations/production.md#13-staging-và-dev-bằng-docker)): đã kiểm cài đặt, đặt đơn, email vào Mailpit, backup + diễn tập khôi phục, k6 từ container; production vẫn VPS thường (ADR-018).

@@ -105,6 +105,8 @@ Bắt đầu bằng P0-1 và P0-4 vì không phải chờ hạ tầng. P0-3, P0-
 
 ### P0-7. Nhân viên chạy đủ vòng đơn
 
+> 🟡 Đã chạy thử bằng trình duyệt tự động trên staging Docker 2026-12-23 với tài khoản vai trò "Vận hành đơn", bước hoàn tiền dùng Owner ([bảng kết quả](go-live-sme.md#3-các-giai-đoạn)). **Chưa có nhân viên thật thao tác**, nên mục này chưa xong.
+
 - **Vấn đề:** test tự động không chứng minh nhân viên thao tác được.
 - **Giải pháp:** làm bảy kịch bản ở [go-live-sme giai đoạn 3](go-live-sme.md#3-các-giai-đoạn) trên staging.
 - **Phạm vi:** nhân viên, staging, dữ liệu thật đã ẩn thông tin khách.

@@ -52,7 +52,7 @@ Mục **Giao hàng** chia vận đơn theo việc: Chờ đặt hãng · Chờ b
 
 - Đơn chưa trả tiền nằm ở **Chờ thanh toán**, không vào Cần xác nhận.
 - Khi tiền về: Thanh toán → khoản của đơn → **Xác nhận đã nhận tiền** (ghi mã giao dịch vào ghi chú). Đơn tự sang xác nhận và Chờ đóng gói.
-- Nhiều giao dịch: trên trang **Thanh toán** dùng công cụ nhập sao kê ngân hàng — hệ thống khớp theo số đơn và số tiền; dòng không khớp vào đối soát để xử lý tay.
+- Nhiều giao dịch: trên trang **Thanh toán** dùng công cụ nhập sao kê ngân hàng — hệ thống khớp theo số đơn và số tiền (nội dung thiếu dấu gạch như `VN2612000053` vẫn nhận); dòng không khớp vào **Đối soát lệch** để xử lý tay, nhập lại file không tự khớp lại dòng đó.
 - Đơn quá hạn thanh toán tự huỷ và trả hàng về kho.
 
 ## 5. Huỷ đơn
@@ -67,7 +67,7 @@ Mục **Giao hàng** chia vận đơn theo việc: Chờ đặt hãng · Chờ b
 1. Khách gửi yêu cầu trên web (trang đơn), hoặc CSKH tạo hộ từ trang đơn khi khách gọi.
 2. **Đổi/trả** → yêu cầu "Chờ duyệt" → **Duyệt** hoặc **Từ chối** (ghi lý do). Duyệt được nhiều yêu cầu một lúc.
 3. Khi hàng về: **Xác nhận đã nhận hàng**, ghi tình trạng từng món — món bán lại được tự nhập kho, món hư hỏng không nhập.
-4. Hoàn tất (quyền hoàn tiền — Owner/quản lý):
+4. Hoàn tất (quyền hoàn tiền — Owner/quản lý). Vai trò Vận hành đơn dừng ở bước 3, trang yêu cầu báo đang chờ người có quyền:
    - **Trả hàng hoàn tiền**: **Hoàn tất và hoàn tiền**. Ghi phí ship hàng gửi về và ai chịu (khách chịu thì trừ vào tiền hoàn). Có thể hoàn ít hơn để trừ phí hư hỏng, không hoàn nhiều hơn số tính được.
    - **Đổi size/màu**: hệ thống tạo đơn thay thế, tự xác nhận và tạo vận đơn. Cùng mẫu không tính chênh; khác mẫu bù trừ theo giá hiện tại.
 5. Đơn COD hoặc chuyển khoản: hoàn tiền là **chuyển khoản tay cho khách**, rồi bấm **Đã chuyển trả** (mục 7).
@@ -84,8 +84,8 @@ Mục **Giao hàng** chia vận đơn theo việc: Chờ đặt hãng · Chờ b
 |---|---|---|
 | Nhập hàng mới | Tồn kho → phiếu nhập → tạo (dán danh sách SKU + số lượng) → **Nhập kho** | Phiếu đã nhập không sửa được; nhập sai thì sửa tồn trên lưới tồn (có ghi sổ biến động) |
 | Sửa tồn một SKU | Tồn kho → lưới tồn | Mỗi lần sửa ghi vào sổ biến động |
-| Kiểm kê | Tồn kho → **Kiểm kê** → tạo phiên → nhập số đếm → **Áp dụng** | Hệ thống chỉ ghi phần chênh, hàng bán trong lúc đếm không bị ghi đè |
-| Xem lịch sử | Tồn kho → sổ biến động | Ai đổi, lúc nào, vì sao |
+| Kiểm kê | Tồn kho → **Kiểm kê** → chọn đúng kho, tạo phiên → nhập số đếm → **Áp dụng** | Hệ thống chỉ ghi phần chênh, hàng bán trong lúc đếm không bị ghi đè |
+| Xem lịch sử | Tồn kho → **Lịch sử** ở dòng SKU | Ai đổi, lúc nào, vì sao |
 | Đối soát | Tồn kho → đối soát | Hệ thống tự kiểm hằng đêm; dòng lệch cần quản lý xem |
 | Đơn đã đóng còn giữ hàng | Tồn kho → đối soát → mở phiên → **Nhả hàng** (đơn đã huỷ) hoặc **Trừ kho** (đơn đã giao, hoàn tất) | Chỉ nhả khi hàng còn trong kho. Đơn không có nút thì đếm hàng thực tế rồi báo quản lý. Mọi lần bấm đều có nhật ký |
 
