@@ -93,11 +93,13 @@ final class StockCountService
         $lines = $count->lines()->get();
         $onHand = DB::table('stock_levels')->where('location_id', $count->location_id)->whereIn('variant_id', $lines->pluck('variant_id'))->pluck('on_hand', 'variant_id');
 
-        return $lines->map(function (StockCountLine $line) use ($onHand): array {
-            $current = (int) ($onHand[$line->variant_id] ?? 0);
-            $delta = max(-$current, $line->variance());
+        $applied = $count->status === StockCount::APPLIED;
 
-            return ['variant_id' => $line->variant_id, 'counted' => $line->counted, 'on_hand_at_count' => $line->on_hand_at_count, 'on_hand' => $current, 'delta' => $delta, 'new_on_hand' => $current + $delta];
+        return $lines->map(function (StockCountLine $line) use ($onHand, $applied): array {
+            $current = (int) ($onHand[$line->variant_id] ?? 0);
+            $delta = $applied ? (int) $line->applied_delta : max(-$current, $line->variance());
+
+            return ['variant_id' => $line->variant_id, 'counted' => $line->counted, 'on_hand_at_count' => $line->on_hand_at_count, 'on_hand' => $current, 'delta' => $delta, 'new_on_hand' => $applied ? $current : $current + $delta];
         })->values()->all();
     }
 

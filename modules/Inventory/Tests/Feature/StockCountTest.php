@@ -54,9 +54,17 @@ it('quét cộng dồn, sửa số đếm; bán trong lúc đếm → áp dụng
         ->and(($this->onHand)($this->l))->toBe(7)
         ->and(DB::table('stock_movements')->where('reference', $this->count->number)->orderBy('on_hand_delta')->pluck('on_hand_delta')->all())->toEqual([-2, 1]);
 
+    // Bán tiếp sau khi áp dụng: phiên vẫn hiện phần chênh đã ghi, không cộng lại lần hai vào tồn.
+    ($this->sell)($this->s, 1);
+    $this->get("/admin/inventory/counts/{$this->count->id}")->assertInertia(fn (Assert $page) => $page
+        ->where('lines', fn (mixed $lines): bool => collect($lines)->keyBy('sku')->map(fn (array $line): array => [$line['delta'], $line['new_on_hand']])->all() === [
+            $this->m->sku => [1, 4],
+            $this->s->sku => [-2, 4],
+        ]));
+
     $this->post("/admin/inventory/counts/{$this->count->id}/apply")->assertSessionHasErrors('count');
     $this->postJson("/admin/inventory/counts/{$this->count->id}/lines", ['text' => $this->s->sku])->assertStatus(422);
-    expect(($this->onHand)($this->s))->toBe(5);
+    expect(($this->onHand)($this->s))->toBe(4);
 });
 
 it('chênh âm lớn hơn tồn hiện tại (đã bán hết phần còn lại) → ghi tới 0, không lỗi', function () {
@@ -86,4 +94,11 @@ it('chỉ xem tồn: xem được phiên, không mở/đếm/áp dụng được
     $this->post('/admin/inventory/counts', ['location_id' => $this->location->id])->assertForbidden();
     $this->postJson("/admin/inventory/counts/{$this->count->id}/lines", ['text' => $this->s->sku])->assertForbidden();
     $this->post("/admin/inventory/counts/{$this->count->id}/apply")->assertForbidden();
+});
+
+it('kho chọn sẵn là kho giao đơn online, không phải chi nhánh đứng trước theo mã', function () {
+    I::location(['code' => 'CH-Q1', 'ships_online_orders' => false]);
+
+    $this->get('/admin/inventory/counts')->assertInertia(fn (Assert $page) => $page
+        ->has('locations', 2)->where('locations.0.id', $this->location->id));
 });

@@ -36,13 +36,14 @@ final class AdminQueries
     }
 
     /**
-     * Kho VaniShop quản lý tồn vật lý (nhập hàng được).
+     * Kho VaniShop quản lý tồn vật lý (nhập hàng được). Kho đầu tiên là kho chọn sẵn ở phiếu nhập và kiểm kê: cùng độ ưu
+     * tiên thì kho giao đơn online đứng trước.
      *
      * @return list<Location>
      */
     public function managedLocations(): array
     {
-        return array_values(array_filter(Location::query()->orderByDesc('priority')->orderBy('code')->get()->all(), fn (Location $location): bool => $location->managesOnHand()));
+        return array_values(array_filter(Location::query()->orderByDesc('priority')->orderByDesc('ships_online_orders')->orderBy('code')->get()->all(), fn (Location $location): bool => $location->managesOnHand()));
     }
 
     /**

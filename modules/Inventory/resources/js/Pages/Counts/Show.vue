@@ -11,7 +11,7 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import { useIntersectionObserver } from '@vueuse/core';
 import { computed, ref, watch } from 'vue';
 
-type Line = { variant_id: number; sku: string; name: string; counted: number; on_hand_at_count: number; on_hand: number; delta: number; new_on_hand: number; applied_delta: number | null };
+type Line = { variant_id: number; sku: string; name: string; counted: number; on_hand_at_count: number; on_hand: number; delta: number; new_on_hand: number };
 
 /**
  * Phiên kiểm kê (A7): quét hoặc gõ SKU rồi Enter (mỗi lần +1, "SKU 12" = +12) — lưu ngay, nhiều người cùng đếm được; sửa số
@@ -58,7 +58,8 @@ const columns = computed(() => [
     { key: 'counted', label: t('inventory::admin.counts_show.counted'), align: 'right' as const },
     { key: 'on_hand_at_count', label: t('inventory::admin.counts_show.stock_count'), align: 'right' as const, class: 'tabular-nums' },
     { key: 'delta', label: props.count.status === 'applied' ? t('inventory::admin.counts_show.recorded') : t('inventory::admin.counts_show.difference'), align: 'right' as const, class: 'tabular-nums' },
-    { key: 'new_on_hand', label: t('inventory::admin.counts_show.stock_after_apply'), align: 'right' as const, class: 'tabular-nums' },
+    // Phiên đã áp dụng: tồn hiện tại đã gồm phần chênh và có thể đã đổi vì bán hàng, không còn là "sau áp dụng".
+    ...(props.count.status === 'counting' ? [{ key: 'new_on_hand', label: t('inventory::admin.counts_show.stock_after_apply'), align: 'right' as const, class: 'tabular-nums' }] : []),
 ]);
 
 // Hàng đợi: mỗi lần quét gửi lần lượt (không huỷ lần trước), danh sách tải lại khi hàng đợi trống.
@@ -149,8 +150,8 @@ async function cancel(): Promise<void> {
             <span v-else class="tabular-nums">{{ row.counted }}</span>
         </template>
         <template #cell-delta="{ row }">
-            <span :class="(row.applied_delta ?? row.delta) > 0 ? 'text-emerald-700' : (row.applied_delta ?? row.delta) < 0 ? 'text-red-700' : 'text-slate-400'">
-                {{ (row.applied_delta ?? row.delta) > 0 ? '+' : '' }}{{ row.applied_delta ?? row.delta }}
+            <span :class="row.delta > 0 ? 'text-emerald-700' : row.delta < 0 ? 'text-red-700' : 'text-slate-400'">
+                {{ row.delta > 0 ? '+' : '' }}{{ row.delta }}
             </span>
         </template>
     </DataTable>

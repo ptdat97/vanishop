@@ -70,20 +70,18 @@ final class StockCountController
         $count->load('location');
         $preview = $counts->preview($count);
         $found = $variants->find(array_column($preview, 'variant_id'));
-        $applied = $count->status === StockCount::APPLIED ? $count->lines()->pluck('applied_delta', 'variant_id') : null;
 
         return Inertia::render('Inventory::Counts/Show', [
             'count' => [
                 'id' => $count->id, 'number' => $count->number, 'location' => $count->location?->name, 'note' => $count->note, 'status' => $count->status,
                 'created_at' => StoreClock::format($count->created_at), 'applied_at' => StoreClock::format($count->applied_at),
             ],
-            'lines' => array_map(function (array $line) use ($found, $applied): array {
+            'lines' => array_map(function (array $line) use ($found): array {
                 $variant = $found[$line['variant_id']] ?? null;
 
                 return [...$line,
                     'sku' => $variant->sku ?? "#{$line['variant_id']}",
                     'name' => $variant === null ? '' : trim($variant->productName.' '.VariantOptionsText::label($variant->options)),
-                    'applied_delta' => $applied === null ? null : (int) ($applied[$line['variant_id']] ?? 0),
                 ];
             }, $preview),
             'statusLabels' => __('inventory::labels.count_status'),
