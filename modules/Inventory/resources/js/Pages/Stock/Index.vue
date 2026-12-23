@@ -80,7 +80,7 @@ const rows = computed<Row[]>(() => {
 });
 const columns = computed(() => [
     ...(props.canAdjust ? [{ key: 'select', label: '' }] : []),
-    { key: 'product', label: t('inventory::admin.stock_index.product_sku') },
+    { key: 'product', label: t('inventory::admin.stock_index.product_sku'), class: 'min-w-44' },
     { key: 'sellable', label: t('inventory::admin.stock_index.sellable_online'), align: 'right' as const },
     ...props.locations.map((location, index) => ({ key: `location-${index}`, label: location.code })),
     { key: 'actions', label: '', align: 'right' as const },
@@ -426,7 +426,7 @@ onBeforeUnmount(() => runTimer && clearTimeout(runTimer));
                     <input
                         v-if="editable(location)"
                         type="number" min="0" :value="edits[cellKey(location, row)] ?? row.levels[index].on_hand" :data-cell="`${row.index}-${index}`"
-                        :class="[inputClass, 'w-20 py-1', edits[cellKey(location, row)] !== undefined ? 'border-indigo-500 bg-indigo-50' : '']"
+                        :class="[inputClass, 'py-1 sm:w-20 sm:shrink-0', edits[cellKey(location, row)] !== undefined ? 'border-indigo-500 bg-indigo-50' : '']"
                         :aria-label="t('inventory::admin.stock_index.stock_sku_code', { sku: row.sku, code: location.code })"
                         @input="onInput(location, row, index, ($event.target as HTMLInputElement).value)"
                         @keydown.enter="moveFocus($event, row.index, index)"
@@ -457,11 +457,11 @@ onBeforeUnmount(() => runTimer && clearTimeout(runTimer));
             <button v-if="pageAllSelected && !allMatching && variantTotal > pageIds.length" type="button" class="text-indigo-700 underline" @click="allMatching = true">
                 {{ t('inventory::admin.stock_index.select_all_variants_skus_matching', { variants: variantTotal }) }}
             </button>
-            <Select v-model="bulk.action" :options="bulkActions" class="w-52" :aria-label="t('inventory::admin.stock_index.bulk_actions')" />
-            <input v-if="bulk.action !== 'zero'" v-model.number="bulk.quantity" type="number" :class="[inputClass, 'w-24']" :placeholder="bulk.action === 'adjust' ? '+10 / -2' : t('inventory::admin.stock_index.quantity')" :aria-label="t('inventory::admin.stock_index.quantity')" />
+            <div class="flex-[1_1_9rem] sm:w-52 sm:flex-none"><Select v-model="bulk.action" :options="bulkActions" :aria-label="t('inventory::admin.stock_index.bulk_actions')" /></div>
+            <input v-if="bulk.action !== 'zero'" v-model.number="bulk.quantity" type="number" :class="[inputClass, 'max-w-24']" :placeholder="bulk.action === 'adjust' ? '+10 / -2' : t('inventory::admin.stock_index.quantity')" :aria-label="t('inventory::admin.stock_index.quantity')" />
             <span>{{ t('inventory::admin.stock_index.text') }}</span>
-            <Select v-model="bulk.location_id" :options="bulkLocationOptions" class="w-56" :aria-label="t('inventory::admin.stock_index.warehouse')" />
-            <input v-model="bulk.reason" :class="[inputClass, 'w-56']" :placeholder="bulk.action === 'adjust' ? t('inventory::admin.stock_index.reason_required') : t('inventory::admin.stock_index.reason_optional')" maxlength="255" :aria-label="t('inventory::admin.stock_index.reason')" />
+            <div class="flex-[1_1_9rem] sm:w-56 sm:flex-none"><Select v-model="bulk.location_id" :options="bulkLocationOptions" :aria-label="t('inventory::admin.stock_index.warehouse')" /></div>
+            <input v-model="bulk.reason" :class="[inputClass, 'sm:w-56']" :placeholder="bulk.action === 'adjust' ? t('inventory::admin.stock_index.reason_required') : t('inventory::admin.stock_index.reason_optional')" maxlength="255" :aria-label="t('inventory::admin.stock_index.reason')" />
             <button type="button" :class="primaryButton" :disabled="bulkProcessing || !bulk.location_id || (bulk.action === 'adjust' && !bulk.reason.trim())" @click="applyBulk">{{ t('inventory::admin.stock_index.apply') }}</button>
             <ExtensionActions v-if="!allMatching" :actions="extensions.actions" :ids="selected" selection-description="SKU" />
         </div>

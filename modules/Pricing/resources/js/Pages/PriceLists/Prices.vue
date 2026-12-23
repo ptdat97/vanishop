@@ -219,7 +219,7 @@ function submitImport(): void {
 }
 
 const columns = computed(() => [
-    { key: 'name', label: t('pricing::admin.price_lists_prices.product_sku') },
+    { key: 'name', label: t('pricing::admin.price_lists_prices.product_sku'), class: 'min-w-44' },
     ...(isBase.value ? [] : [{ key: 'list_amount', label: t('pricing::admin.price_lists_prices.list_price_2'), align: 'right' as const }]),
     { key: 'amount', label: isBase.value ? t('pricing::admin.price_lists_prices.list_price_2') : t('pricing::admin.price_lists_prices.price_list') },
     ...(isBase.value ? [] : [{ key: 'percent', label: t('pricing::admin.price_lists_prices.reduce') }]),
@@ -295,14 +295,14 @@ const warningLabel = (warning: string): string => (warning === 'over_cap' ? t('p
         </template>
         <template #cell-list_amount="{ row }"><MoneyText v-if="row.list_amount !== null" :amount="row.list_amount" /><span v-else class="text-xs text-slate-400">{{ t('pricing::admin.price_lists_prices.not_set') }}</span></template>
         <template #cell-amount="{ row }">
-            <MoneyInput v-model="edits[row.variant_id].amount" class="max-w-36" :disabled="!editable" :aria-label="t('pricing::admin.price_lists_prices.price_sku', { sku: row.sku })" />
+            <MoneyInput v-model="edits[row.variant_id].amount" class="max-w-36 sm:w-36" :disabled="!editable" :aria-label="t('pricing::admin.price_lists_prices.price_sku', { sku: row.sku })" />
         </template>
         <template #cell-percent="{ row }">
             <span v-if="row.percent !== null" class="font-medium text-emerald-700">−{{ row.percent }}%</span>
             <div v-for="warning in row.warnings" :key="warning" class="mt-0.5"><StatusBadge :label="warningLabel(warning)" :tone="warningTone(warning)" /></div>
         </template>
         <template #cell-compare_at_amount="{ row }">
-            <MoneyInput v-model="edits[row.variant_id].compare_at_amount" class="max-w-36" :disabled="!editable" :aria-label="t('pricing::admin.price_lists_prices.compare_price_sku', { sku: row.sku })" />
+            <MoneyInput v-model="edits[row.variant_id].compare_at_amount" class="max-w-36 sm:w-36" :disabled="!editable" :aria-label="t('pricing::admin.price_lists_prices.compare_price_sku', { sku: row.sku })" />
         </template>
     </DataTable>
     <p v-for="(message, key) in saveForm.errors" :key="key" class="mt-2 text-sm text-red-600">{{ message }}</p>
@@ -354,7 +354,7 @@ const warningLabel = (warning: string): string => (warning === 'over_cap' ? t('p
                 <input v-else v-model.number="rule.value" :class="inputClass" class="max-w-44" type="number" min="0" :aria-label="currentMode.label" placeholder="30" />
                 <span class="text-sm text-slate-500">{{ currentMode.hint }}</span>
                 <label v-if="rule.mode !== 'fixed' && !rule.rounding" class="flex items-center gap-2 text-sm"><input v-model="rule.round" type="checkbox" /> {{ t('pricing::admin.price_lists_prices.round_1_000') }}</label>
-                <Select v-if="bulkOptions.roundings.length" v-model="rule.rounding" :options="bulkOptions.roundings.map((option) => ({ value: option.code, label: option.label }))" :empty-label="t('pricing::admin.price_lists_prices.standard_rounding')" empty-value="" class="w-56" :aria-label="t('pricing::admin.price_lists_prices.rounding')" />
+                <div v-if="bulkOptions.roundings.length" class="w-full sm:w-56"><Select v-model="rule.rounding" :options="bulkOptions.roundings.map((option) => ({ value: option.code, label: option.label }))" :empty-label="t('pricing::admin.price_lists_prices.standard_rounding')" empty-value="" :aria-label="t('pricing::admin.price_lists_prices.rounding')" /></div>
             </div>
             <p v-if="ruleError" class="text-sm text-red-600">{{ ruleError }}</p>
             <button type="button" :class="secondaryButton" :disabled="previewing" data-preview @click="loadPreview">{{ t('pricing::admin.price_lists_prices.preview') }}</button>

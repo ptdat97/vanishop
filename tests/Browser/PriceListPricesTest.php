@@ -1,11 +1,13 @@
 <?php
 
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
+use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Pricing\Persistence\Models\Price;
 use Modules\Pricing\Persistence\Models\PriceList;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 
 require_once __DIR__.'/../../modules/Pricing/Tests/Feature/PricingTestHelpers.php';
+require_once __DIR__.'/../../modules/Inventory/Tests/Feature/InventoryTestHelpers.php';
 
 /*
 | Trang làm việc của bảng giá (thao tác gọn, đợt 1) trên trình duyệt thật.
@@ -143,4 +145,18 @@ it('đóng hộp thêm SKU còn thay đổi thì hỏi lại và giữ lựa ch�
         ->assertMissing('[data-continue]')
         ->assertScript("document.activeElement?.matches('[data-add-products]')", true)
         ->assertNoJavaScriptErrors();
+});
+
+it('máy tính bảng dọc (768px): ô nhập giá và ô tồn trong bảng không bị ép hẹp, trang không tràn ngang', function () {
+    I::stock(I::location(), $this->s->id, 5);
+    P::priceList(['code' => 'tablet', 'type' => 'sale'], [$this->s->id => [199_000]]);
+    $list = PriceList::query()->where('code', 'tablet')->sole();
+    $this->actingAs(T::staff(['*']), 'staff');
+    $page = visit('/admin')->resize(768, 1024);
+    foreach (["/admin/pricing/price-lists/{$list->id}/prices" => ['[data-money-input] input', 140], '/admin/inventory/stock' => ['input[data-cell]', 80]] as $path => [$input, $width]) {
+        $page->navigate($path)->assertPresent(".vani-table {$input}");
+        expect($page->script("() => document.querySelector('.vani-table {$input}').getBoundingClientRect().width"))->toBeGreaterThanOrEqual($width, $path)
+            ->and($page->script('() => document.documentElement.scrollWidth'))->toBeLessThanOrEqual(768, $path);
+    }
+    $page->assertNoJavaScriptErrors();
 });
