@@ -797,7 +797,7 @@ Cột **Lịch** ghi lệnh mà scheduler tự chạy, theo giờ cửa hàng (�
 | Lệnh | Tham số | Lịch | Việc làm / khi dùng |
 |---|---|---|---|
 | `vani:install` | `--no-migrate` | | Chạy `migrate --force`, cài và bật plugin hệ thống (COD, chuyển khoản, phí giao, thuế, tỉnh thành, SĐT VN), cài plugin trong `VANI_INSTALL_PLUGINS`, tạo "Kho chính". Chạy lại an toàn: lần đầu (§4.7) và mỗi lần deploy (§5) |
-| `vani:production:check` | `--runtime`, `--json` | | Kiểm tra mức sẵn sàng của release: bảo mật, DB/cache, migration, plugin, manifest Vite. `--runtime` kiểm thêm scheduler, outbox, queue worker. *Mã thoát 1* khi lỗi (§10) |
+| `vani:production:check` | `--runtime`, `--json` | | Kiểm tra mức sẵn sàng của release: bảo mật, DB/cache, migration, plugin, manifest Vite; cảnh báo khi chưa nhập mô tả và ảnh chia sẻ link. `--runtime` kiểm thêm scheduler, outbox, queue worker. *Mã thoát 1* khi lỗi (§10) |
 | `vani:security:check` | | | Kiểm tra cấu hình bảo mật/vận hành theo chuẩn production: `APP_DEBUG`, `APP_URL`, Redis `noeviction`, `VANI_LOAD_TEST_IPS`… *Mã thoát 1* khi lỗi |
 | `vani:admin-path` | `{path?}`, `--reset` | | Không có tham số: in đường dẫn Admin hiện tại (dùng khi quên). Có `path`: đổi đường dẫn, làm đăng xuất mọi nhân viên (§5 lưu ý 9). `--reset`: về `admin` |
 | `vani:staff:create-owner` | `{email} {name}`, `--password=` | | Tạo nhân viên vai trò `owner_admin`. Bỏ trống `--password` thì lệnh hỏi, tránh lộ mật khẩu trong lịch sử shell |

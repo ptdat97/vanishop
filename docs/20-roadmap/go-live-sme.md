@@ -49,6 +49,7 @@ Ký hiệu: ✅ xong · ⬜ chưa làm.
 
 - Nhập sản phẩm, giá, tồn bằng file (nhập nền cho file lớn). Tồn đầu kỳ qua **phiếu nhập**, không sửa tồn tay, để sổ biến động có điểm xuất phát.
 - Ảnh vào thư viện media (điểm lấy nét), danh mục, thương hiệu, bộ lọc storefront.
+- Admin → Cài đặt → SEO & tìm kiếm: mô tả cửa hàng và ảnh chia sẻ link (ngang, ≥ 1200 px). Thiếu thì link trang chủ, danh mục dán vào Zalo/Facebook không có ảnh; `vani:production:check` cảnh báo. Sau khi có tên miền, dán thử link trang chủ và một sản phẩm vào Zalo, Facebook.
 - Menu, trang chủ bằng Builder, trang chính sách bằng CMS, mẫu email.
 
 ### Giai đoạn 3 — Diễn tập end-to-end trên staging với nhân viên thật (1–2 tuần)

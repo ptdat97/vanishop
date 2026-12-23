@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Horizon\Contracts\MasterSupervisorRepository;
 use Modules\Extension\Persistence\Models\PluginRecord;
+use Modules\Shared\Contracts\Settings;
+use Modules\Storefront\Application\Seo\StoreShare;
 
 beforeEach(function () {
     $this->useArrayCache();
@@ -40,6 +42,18 @@ it('kiểm tra release trước cutover và xuất JSON không cần worker đan
         ->and($report['checks']['database']['status'])->toBe('ok')
         ->and($report['checks'])->not->toHaveKey('queue_worker')
         ->and($report['checks'])->not->toHaveKey('scheduler');
+});
+
+it('nhắc nhập mô tả và ảnh chia sẻ link nhưng không chặn release', function () {
+    $check = function (): array {
+        expect(Artisan::call('vani:production:check', ['--json' => true]))->toBe(0);
+
+        return json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR)['checks']['link_sharing'];
+    };
+    expect($check()['status'])->toBe('warning')->and($check()['detail'])->toContain('mô tả cửa hàng và ảnh chia sẻ link');
+
+    app(Settings::class)->set('core', StoreShare::DESCRIPTION_SETTING, 'Thời trang nữ thiết kế.');
+    expect($check()['detail'])->toContain('ảnh chia sẻ link')->not->toContain('mô tả cửa hàng');
 });
 
 it('chặn production khi backup chỉ có disk cục bộ hoặc bucket ngoài VPS chưa được cấu hình', function (array $disks, string $bucket) {

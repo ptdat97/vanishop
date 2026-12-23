@@ -11,6 +11,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Vite;
 use Modules\Extension\Application\Plugins\PluginDoctor;
+use Modules\Storefront\Application\Seo\StoreShare;
 use Modules\Storefront\Http\Middleware\PublicPageCache;
 use Throwable;
 
@@ -34,6 +35,7 @@ final class ProductionCheckCommand extends Command
             'backup_destination' => $this->backupDestination(),
             'page_cache' => $this->probe($this->pageCache(...)),
             'pulse' => $this->probe($this->pulse(...)),
+            'link_sharing' => $this->probe($this->linkSharing(...)),
         ];
 
         foreach ($health->run()['checks'] as $name => $check) {
@@ -158,6 +160,21 @@ final class ProductionCheckCommand extends Command
         }
 
         return ['status' => 'warning', 'detail' => 'Pulse ghi thẳng DB ở mỗi request. Đặt PULSE_INGEST_DRIVER=redis (scheduler chạy vani:pulse:digest mỗi phút).'];
+    }
+
+    /**
+     * Thiếu mô tả hoặc ảnh chung thì link trang chủ, danh mục dán vào Zalo/Facebook chỉ hiện tên cửa hàng.
+     *
+     * @return array{status: string, detail: string}
+     */
+    private function linkSharing(): array
+    {
+        $share = app(StoreShare::class)->defaults();
+        $missing = array_keys(array_filter(['mô tả cửa hàng' => $share['description'] === null, 'ảnh chia sẻ link' => $share['image'] === null]));
+
+        return $missing === []
+            ? $this->passed()
+            : ['status' => 'warning', 'detail' => 'Chưa nhập '.implode(' và ', $missing).'. Vào Admin → Cài đặt → SEO & tìm kiếm.'];
     }
 
     /**
