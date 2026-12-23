@@ -1336,6 +1336,9 @@ interface Modules\Ordering\Contracts\OrderReader
   priceBreakdowns(array $orderIds): array
   changedSince(?DateTimeInterface $since, ?int $afterId, int $limit): array
   milestones(array $orderIds): array
+interface Modules\Ordering\Contracts\OrderReasonLabels
+  const TAG = 'vani.ordering.reason_labels'
+  labels(): array
 interface Modules\Ordering\Contracts\OrderRiskSignal
   const TAG = 'vani.ordering.risk_signals'
   assess(array $orderIds): array

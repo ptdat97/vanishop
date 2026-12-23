@@ -15,6 +15,7 @@ use Modules\Ordering\Contracts\Data\OrderDetail;
 use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Ordering\Contracts\Data\OrderStatusActionView;
 use Modules\Ordering\Contracts\OrderReader;
+use Modules\Ordering\Contracts\OrderReasonLabels;
 use Modules\Ordering\Contracts\OrderStatusAction;
 use Modules\Ordering\Domain\OrderPolicy;
 use Modules\Ordering\Domain\OrderStateMachine;
@@ -131,8 +132,10 @@ final class OrderShowData
     {
         $names = $this->staff->names(ActorLabel::staffIds(array_column($events, 'actor')));
 
+        $labels = $this->reasonLabels();
+
         return array_map(fn (array $event): array => [
-            ...$event, 'to_label' => $this->statusLabel((string) $event['type'], $event['to']), 'reason' => $this->reason($event['reason']),
+            ...$event, 'to_label' => $this->statusLabel((string) $event['type'], $event['to']), 'reason' => $this->reason($event['reason'], $labels),
             'actor' => ActorLabel::of($event['actor'] ?? $event['source'], $names),
             'at' => StoreClock::format($event['at']), 'day' => StoreClock::format($event['at'], 'date'), 'time' => StoreClock::format($event['at'], 'time'),
             'kind' => self::EVENT_KINDS[$event['type']] ?? 'other',
@@ -173,15 +176,34 @@ final class OrderShowData
         return $labels[$status] ?? $status;
     }
 
-    /** `staff_changed: Khách hẹn lại` → "Khách hẹn lại"; mã đứng riêng → nhãn; id khoản thanh toán/hoàn tiền thì bỏ. */
-    private function reason(?string $reason): ?string
+    /**
+     * Nhãn cho mã lý do trong lịch sử đơn: của Core, rồi của plugin (`OrderReasonLabels`); trùng mã thì Core thắng.
+     *
+     * @return array<string, string>
+     */
+    private function reasonLabels(): array
+    {
+        $labels = (array) __('ordering::labels.event_reason');
+        foreach ($this->extensions->implementations(OrderReasonLabels::TAG, OrderReasonLabels::class, fn (OrderReasonLabels $source): string => $source::class) as $source) {
+            $labels += $this->extensions->call($source, fn (): array => $source->labels(), [], 'order_reason_labels.labels');
+        }
+
+        return $labels;
+    }
+
+    /**
+     * `staff_changed: Khách hẹn lại` → "Khách hẹn lại"; mã đứng riêng → nhãn; id khoản thanh toán/hoàn tiền thì bỏ.
+     *
+     * @param  array<string, string>  $labels
+     */
+    private function reason(?string $reason, array $labels): ?string
     {
         $text = preg_replace('/^(staff_changed|staff_confirmed|staff_completed|override): /', '', (string) $reason) ?? '';
         if ($text === '' || preg_match('/^(payment|refund):[0-9A-Z]{26}$/', $text) === 1) {
             return null;
         }
 
-        return ((array) __('ordering::labels.event_reason'))[$text] ?? $text;
+        return $labels[$text] ?? $text;
     }
 
     /**

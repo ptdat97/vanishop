@@ -10,6 +10,8 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Mới — `Ordering\Contracts\OrderReasonLabels` (tag `vani.ordering.reason_labels`, L132):** plugin khai nhãn cho mã lý do nó ghi vào lịch sử đơn; trang đơn Admin hiện chữ, mã lưu và mã gửi ra ngoài giữ nguyên. Không phá vỡ. Plugin đi kèm đã dùng: `vani.cod`.
+
 - **Đổi — `@admin/Components/DataTable.vue` vẽ thẻ trên điện thoại (L104):** dưới 640px mỗi dòng là một thẻ, nhãn lấy từ `label` của cột (kể cả cột plugin); cột không nhãn là ô thao tác. Trang plugin không phải sửa; cột ô chọn tự vẽ đặt khoá `select`. **Mới — `compactButton` (`@admin/styles`):** nút nhỏ trong dòng, tự cao 40px trên điện thoại.
 
 - **Đổi — `source` của slot `vani.admin.order.timeline` hiện bằng chữ:** `staff`, `customer`, `guest`, `system[:…]`, `carrier`, `gateway`, `integration` được đổi thành nhãn ("Nhân viên", "Hệ thống"…); chữ khác giữ nguyên. Đừng ghi mã module vào `source`: tiêu đề đã nói mục thuộc phần nào. Không phá vỡ. Plugin đi kèm đã sửa: `vani.einvoice` (bỏ `source`).
