@@ -298,8 +298,8 @@ it('thẻ trên trang đơn và danh sách theo quyền', function () {
     $this->post('/admin/plugins/vani-einvoice/invoices/'.Invoice::query()->value('id').'/retry')->assertForbidden();
     $this->get("/admin/orders/orders/{$order->id}")->assertOk()->assertInertia(fn (mixed $page) => $page->where('panels', fn (mixed $panels) => collect($panels)
         ->contains(fn (mixed $panel) => $panel['title'] === __('vani-einvoice::texts.panel.title') && $panel['actions'] === []))
-        ->where('timeline', fn (mixed $timeline) => collect($timeline)->where('source', 'einvoice')->isNotEmpty()
-            && collect($timeline)->where('source', 'einvoice')->every(fn (mixed $entry) => $entry['kind'] === 'payment')));
+        ->where('timeline', fn (mixed $timeline) => ($invoices = collect($timeline)->filter(fn (mixed $entry) => str_starts_with($entry['title'], 'Hoá đơn điện tử')))->isNotEmpty()
+            && $invoices->every(fn (mixed $entry) => $entry['kind'] === 'payment')));
 });
 
 DemoContentContract::define('vani.einvoice', fn () => app(EInvoiceDemoContent::class), function (): FakeDemoStore {

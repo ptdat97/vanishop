@@ -41,7 +41,7 @@ it('all: mọi đơn COD được xác nhận ngay lúc đặt; đơn chuyển k
     ($this->mode)('all');
     $cod = ($this->place)();
 
-    expect(($this->confirmReason)($cod))->toBe('cod_auto_confirm')
+    expect(($this->confirmReason)($cod))->toBe('Tự xác nhận đơn COD')
         ->and(($this->place)('manual_bank_transfer')->order_status->value)->toBe('pending');
 });
 
@@ -57,7 +57,7 @@ it('trusted: chỉ SĐT đã có đủ đơn giao thành công và chưa từng 
     $second = Order::query()->withoutGlobalScopes()->latest('id')->first();
     DB::table('orders')->where('id', $second->id)->update(['fulfillment_status' => 'delivered']);
     $trusted = ($this->place)();
-    expect(($this->confirmReason)($trusted))->toBe('cod_auto_confirm_trusted')
+    expect(($this->confirmReason)($trusted))->toBe('Tự xác nhận đơn COD của khách quen')
         // SĐT khác: khách mới, chờ gọi.
         ->and(($this->place)('cod', '0987 000 111')->order_status->value)->toBe('pending');
 

@@ -3,6 +3,7 @@
 // Chuỗi hiển thị từ server (ADR-049): nhãn định nghĩa, thông báo, lỗi — đọc bằng __('<namespace>::texts.<mục>.<khoá>').
 
 return [
+    'auto_confirm_reason' => ['all' => 'COD order auto-confirmed', 'trusted' => 'COD order auto-confirmed for a returning customer'],
     'cod_gateway' => [
         'cod_has_no_callback' => 'COD has no callback.',
         'cod_refunds_manual' => 'COD refunds are manual.',

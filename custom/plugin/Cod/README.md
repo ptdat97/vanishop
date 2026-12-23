@@ -4,6 +4,6 @@ Plugin hệ thống ([ADR-029](../../../docs/19-adr/ADR-029-commerce-microkernel
 
 Thanh toán khi nhận hàng (mã cổng `cod`). Ngưỡng đơn tối đa và chế độ tự xác nhận cấu hình tại Admin → Cài đặt → Plugin → `vani.cod`.
 
-Tự xác nhận là **điểm mở rộng, mặc định tắt** (1.2.0, [ADR-046](../../../docs/19-adr/ADR-046-staffed-operations-vietnam.md)): đơn COD dừng ở "Cần xác nhận" để nhân viên gọi/nhắn khách. Bật `trusted` (khách quen theo SĐT) hoặc `all` khi cửa hàng muốn; tự xác nhận đi qua `OrderTransitions` như nhân viên, nguồn `system`, lý do `cod_auto_confirm[_trusted]`.
+Tự xác nhận là **điểm mở rộng, mặc định tắt** (1.2.0, [ADR-046](../../../docs/19-adr/ADR-046-staffed-operations-vietnam.md)): đơn COD dừng ở "Cần xác nhận" để nhân viên gọi/nhắn khách. Bật `trusted` (khách quen theo SĐT) hoặc `all` khi cửa hàng muốn; tự xác nhận đi qua `OrderTransitions` như nhân viên, nguồn `system`, lý do ghi bằng chữ ("Tự xác nhận đơn COD").
 
 Tắt được khi đã có plugin khác cùng extension point đang bật; Extension từ chối tắt implementation cuối cùng của extension point bắt buộc.

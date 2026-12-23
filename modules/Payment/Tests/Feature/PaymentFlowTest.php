@@ -6,6 +6,7 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Contracts\Extensions;
+use Modules\Extension\Contracts\PluginDirectory;
 use Modules\Extension\Facades\Hook;
 use Modules\Identity\Persistence\Models\AuditLog;
 use Modules\Ordering\Application\OrderCommands;
@@ -16,6 +17,7 @@ use Modules\Ordering\Events\OrderCancellationRecorded;
 use Modules\Ordering\Events\OrderCancelled;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Payment\Application\GatewayRegistry;
+use Modules\Payment\Application\PaymentLabels;
 use Modules\Payment\Application\PaymentService;
 use Modules\Payment\Application\ReconciliationLedger;
 use Modules\Payment\Application\RefundService;
@@ -99,7 +101,7 @@ it('COD bật tự xác nhận (điểm mở rộng): đơn xác nhận ngay v�
     ($this->order)('cod')->assertCreated();
 
     expect(($this->orderRow)()->order_status->value)->toBe('processing')
-        ->and(DB::table('order_events')->where('type', 'status_changed')->where('to_status', 'confirmed')->first(['reason', 'source']))->toEqual((object) ['reason' => 'cod_auto_confirm', 'source' => 'system'])
+        ->and(DB::table('order_events')->where('type', 'status_changed')->where('to_status', 'confirmed')->first(['reason', 'source']))->toEqual((object) ['reason' => 'Tự xác nhận đơn COD', 'source' => 'system'])
         ->and(DB::table('shipments')->count())->toBe(1);
 });
 
@@ -322,6 +324,26 @@ it('chuyển khoản thủ công: hướng dẫn chuyển khoản, nhân viên x
     $this->get("{$base}/payments?q=KHONG-CO")->assertInertia(fn (Assert $page) => $page->has('refunds', 0));
     $this->post("{$base}/refunds/{$refundId}/complete", ['note' => 'Đã CK trả'])->assertSessionHasNoErrors();
     expect(DB::table('refunds')->value('status'))->toBe('completed');
+});
+
+it('hàng đợi tiền hiện lý do hoàn và nguồn đối soát bằng chữ', function (string $code, string $label) {
+    expect(PaymentLabels::refundReason($code))->toBe($label);
+})->with([
+    ['return:VN2612-000026-R1', 'Đổi/trả VN2612-000026-R1'],
+    ['order_cancelled:Khách đổi ý', 'Huỷ đơn: Khách đổi ý'],
+    ['order_cancelled:payment_timeout', 'Huỷ đơn: Quá hạn thanh toán'],
+    ['duplicate_payment', 'Khách trả tiền hai lần'],
+    'nhân viên tự gõ' => ['Giao thiếu: 1 áo', 'Giao thiếu: 1 áo'],
+]);
+
+it('nguồn đối soát là tên plugin hoặc tên bảng kê, không phải mã', function () {
+    $ledger = app(ReconciliationLedger::class);
+    $ledger->record('cod_statement', 'GHN1', false);
+    $ledger->record('vani.cod', 'TX1', false);
+    $this->actingAs(T::staff(['admin.access', 'payments.view']), 'staff');
+
+    $this->get('/admin/payment/payments')->assertInertia(fn (Assert $page) => $page
+        ->where('reconciliation', fn (mixed $entries): bool => collect($entries)->pluck('source', 'reference')->all() == ['GHN1' => 'Bảng kê COD', 'TX1' => app(PluginDirectory::class)->find('vani.cod')->name]));
 });
 
 it('đánh dấu nhiều dòng đối soát bằng một ghi chú và chỉ ghi audit cho dòng còn mở', function () {

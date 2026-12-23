@@ -71,7 +71,7 @@ final readonly class OrderInvoicePanel
     }
 
     /**
-     * @return list<array{ts: int, at: string, title: string, detail: string|null, source: string}>
+     * @return list<array{ts: int, at: string, title: string, detail: string|null, kind: string}>
      */
     public function timeline(OrderDetail $order): array
     {
@@ -87,7 +87,6 @@ final readonly class OrderInvoicePanel
                 'at' => (string) StoreClock::format($event->created_at),
                 'title' => __('vani-einvoice::texts.panel.timeline_title', ['event' => $types[$event->type] ?? $event->type]),
                 'detail' => $event->message,
-                'source' => 'einvoice',
                 // Hoá đơn là chứng từ tài chính: lọc chung nhóm "Thanh toán" của lịch sử đơn.
                 'kind' => 'payment',
             ])->all();
