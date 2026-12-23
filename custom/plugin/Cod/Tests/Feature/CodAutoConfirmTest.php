@@ -4,7 +4,9 @@ use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Ordering\Persistence\Models\Order;
+use Modules\Ordering\Testing\OrderReasonLabelsContract;
 use Modules\Shared\Contracts\Settings;
+use Plugin\Cod\Infrastructure\CodReasonLabels;
 
 require_once __DIR__.'/../../../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
@@ -64,4 +66,17 @@ it('trusted: chỉ SĐT đã có đủ đơn giao thành công và chưa từng 
     // Từng bị hoàn về → không còn là khách quen.
     DB::table('orders')->where('id', $trusted->id)->update(['fulfillment_status' => 'returned_to_sender']);
     expect(($this->place)()->order_status->value)->toBe('pending');
+});
+
+OrderReasonLabelsContract::define('vani.cod', fn () => app(CodReasonLabels::class));
+
+it('trang đơn hiện chữ cho lý do tự xác nhận; mã lưu trong đơn giữ nguyên', function () {
+    ($this->mode)('all');
+    $order = ($this->place)();
+    $this->actingAs(T::staff(['admin.access', 'orders.view']), 'staff');
+
+    $events = $this->get("/admin/orders/orders/{$order->id}")->assertOk()->viewData('page')['props']['order']['events'];
+
+    expect(array_column($events, 'reason'))->toContain('Tự xác nhận đơn COD')->not->toContain('cod_auto_confirm')
+        ->and(($this->confirmReason)($order))->toBe('cod_auto_confirm');
 });

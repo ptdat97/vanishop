@@ -18,4 +18,8 @@ return [
         'used_returning_customers_only' => 'Used with "Returning customers only".',
         'yes_confirm_every_cod_order' => 'Yes — confirm every COD order immediately',
     ],
+    'reasons' => [
+        'auto_confirm' => 'COD order confirmed automatically',
+        'auto_confirm_trusted' => 'COD order confirmed automatically (returning customer)',
+    ],
 ];

@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Plugin\Cod;
 
 use Modules\Extension\PluginServiceProvider;
+use Modules\Ordering\Contracts\OrderReasonLabels;
 use Modules\Ordering\Events\OrderPlaced;
 use Modules\Payment\Contracts\PaymentGateway;
 use Plugin\Cod\Infrastructure\CodGateway;
+use Plugin\Cod\Infrastructure\CodReasonLabels;
 use Plugin\Cod\Listeners\AutoConfirmCodOrder;
 
 /**
@@ -41,6 +43,7 @@ final class CodServiceProvider extends PluginServiceProvider
         ]);
 
         $this->contribute(PaymentGateway::TAG, CodGateway::class);
+        $this->contribute(OrderReasonLabels::TAG, CodReasonLabels::class);
         $this->onEvent(OrderPlaced::class, AutoConfirmCodOrder::class);
     }
 }

@@ -18,4 +18,8 @@ return [
         'used_returning_customers_only' => 'Dùng khi chọn "Chỉ khách quen".',
         'yes_confirm_every_cod_order' => 'Có — xác nhận ngay mọi đơn COD',
     ],
+    'reasons' => [
+        'auto_confirm' => 'Tự xác nhận đơn COD',
+        'auto_confirm_trusted' => 'Tự xác nhận đơn COD (khách quen)',
+    ],
 ];
