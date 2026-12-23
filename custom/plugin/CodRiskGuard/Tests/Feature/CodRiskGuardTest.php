@@ -52,7 +52,8 @@ it('SĐT trong danh sách đen: tín hiệu cao trên "Cần xác nhận" và tr
         ->and($this->get("/admin/orders/orders/{$order->id}")->viewData('page')['props']['risks'][0]['level'])->toBe('high');
 
     $this->post("/admin/orders/orders/{$order->id}/confirm")->assertSessionHasErrors(['business' => 'Chưa xác nhận được đơn: SĐT trong danh sách đen của cửa hàng — gọi xác nhận với khách rồi gỡ số khỏi danh sách đen (Cấu hình → Chống bom hàng COD)']);
-    $this->post('/admin/orders/orders/bulk-confirm', ['ids' => [$order->id, $clean->id]])->assertSessionHas('success')->assertSessionHasErrors('business');
+    $this->post('/admin/orders/orders/bulk-confirm', ['ids' => [$order->id, $clean->id]])->assertSessionHas('success')->assertSessionHasNoErrors()
+        ->assertSessionHas('bulk_result.skipped', fn (array $skipped): bool => count($skipped) === 1 && $skipped[0]['label'] === $order->number && str_contains($skipped[0]['reason'], 'SĐT trong danh sách đen'));
     expect($order->fresh()->order_status->value)->toBe('pending')->and($clean->fresh()->order_status->value)->not->toBe('pending');
 
     ($this->blacklist)('');
