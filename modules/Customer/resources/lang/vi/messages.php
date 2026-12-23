@@ -2,12 +2,12 @@
 
 return [
     'delete_otp_body' => 'Mã xác nhận xoá tài khoản của bạn là :code (hiệu lực 5 phút). Nếu bạn không yêu cầu xoá tài khoản, hãy bỏ qua thư này và đổi mật khẩu.',
-    'delete_otp_subject' => 'Mã xác nhận xoá tài khoản VaniShop',
+    'delete_otp_subject' => 'Mã xác nhận xoá tài khoản :store',
     'unauthenticated' => 'Vui lòng đăng nhập.',
     'otp_invalid' => 'Mã xác thực không đúng hoặc đã hết hạn.',
     'otp_rate_limited' => 'Bạn yêu cầu mã quá nhiều lần. Vui lòng thử lại sau.',
     'otp_unavailable' => 'Hiện chưa gửi được mã xác thực tới số điện thoại này.',
-    'otp_subject' => 'Mã xác thực VaniShop',
+    'otp_subject' => 'Mã xác thực :store',
     'otp_body' => 'Mã xác thực của bạn là :code (hiệu lực 5 phút). Không chia sẻ mã này với bất kỳ ai.',
     'invalid_credentials' => 'Email hoặc mật khẩu không đúng.',
     'email_taken' => 'Email đã được dùng cho tài khoản khác.',

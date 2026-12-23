@@ -40,7 +40,7 @@ final class EmailOtpSender implements OtpSender
                 ? ['customer::messages.delete_otp_subject', 'customer::messages.delete_otp_body']
                 : ['customer::messages.otp_subject', 'customer::messages.otp_body'];
             Mail::raw(__($body, ['code' => $code]), function (Message $message) use ($contact, $subject): void {
-                $message->to((string) $contact->email, $contact->fullName)->subject(__($subject));
+                $message->to((string) $contact->email, $contact->fullName)->subject(__($subject, ['store' => (string) config('app.name')]));
             });
         } catch (TransportExceptionInterface $exception) {
             // Để Core chuyển sang kênh OTP kế tiếp (SMS/ZNS).
