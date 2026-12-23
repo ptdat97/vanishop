@@ -536,6 +536,8 @@ Tổng hợp giới hạn đã biết của các lát R1–R3. Không làm trong
 | L130 ✅ (2026-12-22) | CSP chưa cho phép script của `vani.tracking-pixels`. Xong: plugin khai nguồn Google/Meta bằng `contentSources()`; ô biểu thức JS đồng ý (cần `eval`) thay bằng tên và giá trị cookie. Còn: thẻ Custom HTML và biến Custom JavaScript của GTM sẽ không chạy khi CSP chuyển sang chặn | Extension, plugin `vani.tracking-pixels` | Rà thẻ GTM của cửa hàng trước khi chuyển sang chặn |
 | L131 ✅ (2026-12-22) | Dọn lượt Workflow sau 90 ngày xoá luôn khoá chống trùng, nên luật "mỗi khách một lần" gửi tin, ghi chú, chuyển nhóm lần nữa cho đơn sau. Xong: lượt mang khoá theo khách không bị dọn | plugin `vani.workflow` | [Đặc tả §6](../05-plugin/specs/workflow.md) |
 | L132 ✅ (2026-12-23) | Lịch sử đơn hiện mã lý do do plugin ghi (`cod_auto_confirm`). Xong: contract `OrderReasonLabels` để plugin khai nhãn, `vani.cod` đã dùng; mã trong payload `order.confirmed` giữ nguyên. Tắt plugin thì đơn cũ lại hiện mã | Ordering, plugin `vani.cod` | [catalog](../04-extension/extension-point-catalog.md) |
+| L133 (P1) | Đơn giao thất bại rồi huỷ biến mất khỏi "Lợi nhuận sau trả hàng và phí giao": `OrderStatistics::placedOrderDays()` bỏ đơn huỷ nên phí hãng của kiện đã rời kho không bị trừ, lợi nhuận ròng cao hơn thật. Cần Core cho đọc đơn huỷ đã giao hàng đi | Ordering, `vani.reports` | Chờ Owner duyệt sửa contract |
+| L134 (P2) | Đơn thay thế khi đổi hàng (0đ) vẫn tính vào "Số đơn" và "Giá trị TB/đơn"; "Lợi nhuận gộp" trừ giá vốn hai lần cho một lần đổi (món gốc và món gửi thay) vì báo cáo này không tính hàng trả. "Lợi nhuận ròng" đúng | Ordering, `vani.reports` | Chờ Owner chốt cách tính |
 
 ## 7. Quyết định của Owner (2026-11-03)
 

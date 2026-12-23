@@ -12,9 +12,15 @@ use Modules\Returns\Contracts\Returns;
 use Modules\Returns\Contracts\ReturnStatistics;
 use Modules\Returns\Domain\ReturnStatus;
 use Modules\Returns\Persistence\Models\ReturnRequest;
+use Modules\Shared\Domain\Money\Money;
 
 final class EloquentReturnStatistics implements ReturnStatistics
 {
+    private const array REFUND_COLUMNS = [
+        'return_lines.id', 'return_lines.return_request_id', 'return_lines.refund_amount', 'return_requests.status', 'return_requests.resolution',
+        'return_requests.refunded_amount', 'return_requests.return_shipping_fee', 'return_requests.return_shipping_payer', 'return_requests.currency_code',
+    ];
+
     public function __construct(
         private readonly Returns $returns,
         private readonly ReturnRecords $records,
@@ -22,11 +28,18 @@ final class EloquentReturnStatistics implements ReturnStatistics
 
     public function byVariant(DateTimeImmutable $from, DateTimeImmutable $to): array
     {
-        return $this->lines($from, $to)
-            ->selectRaw('return_lines.variant_id, sum(return_lines.quantity) as quantity, sum(return_lines.refund_amount) as refund_amount')
-            ->groupBy('return_lines.variant_id')->orderByDesc('quantity')->orderBy('return_lines.variant_id')->get()
-            ->map(fn (object $row): array => ['variant_id' => (int) $row->variant_id, 'quantity' => (int) $row->quantity, 'refund_amount' => (int) $row->refund_amount])
-            ->all();
+        $lines = $this->lines($from, $to)->orderBy('return_lines.id')->get(['return_lines.variant_id', 'return_lines.quantity', ...self::REFUND_COLUMNS])->all();
+        $refunds = $this->actualRefunds($lines);
+        $variants = [];
+        foreach ($lines as $line) {
+            $id = (int) $line->variant_id;
+            $variants[$id] ??= ['variant_id' => $id, 'quantity' => 0, 'refund_amount' => 0];
+            $variants[$id]['quantity'] += (int) $line->quantity;
+            $variants[$id]['refund_amount'] += $refunds[(int) $line->id];
+        }
+        usort($variants, fn (array $a, array $b): int => [$b['quantity'], $a['variant_id']] <=> [$a['quantity'], $b['variant_id']]);
+
+        return $variants;
     }
 
     public function byReason(DateTimeImmutable $from, DateTimeImmutable $to): array
@@ -64,12 +77,13 @@ final class EloquentReturnStatistics implements ReturnStatistics
                 ->whereNotIn('return_requests.status', [ReturnStatus::Rejected->value, ReturnStatus::Cancelled->value])
                 ->whereIn('return_requests.order_id', $chunk)
                 ->orderBy('return_lines.id')
-                ->get(['return_requests.order_id', 'return_lines.order_line_id', 'return_lines.quantity', 'return_lines.refund_amount', 'return_lines.restock_location_id', 'return_lines.restocked_bp']);
+                ->get(['return_requests.order_id', 'return_lines.order_line_id', 'return_lines.quantity', 'return_lines.restock_location_id', 'return_lines.restocked_bp', ...self::REFUND_COLUMNS]);
+            $refunds = $this->actualRefunds($lines->all());
             foreach ($lines as $line) {
                 $result[(int) $line->order_id] ??= ['store_shipping_fee' => 0, 'lines' => []];
                 $result[(int) $line->order_id]['lines'][] = [
                     'order_line_id' => (int) $line->order_line_id, 'quantity' => (int) $line->quantity,
-                    'refund_amount' => (int) $line->refund_amount, 'restocked' => $line->restock_location_id !== null,
+                    'refund_amount' => $refunds[(int) $line->id], 'restocked' => $line->restock_location_id !== null,
                     'restocked_bp' => $line->restock_location_id === null ? 0 : (int) ($line->restocked_bp ?? 10_000),
                 ];
             }
@@ -100,6 +114,36 @@ final class EloquentReturnStatistics implements ReturnStatistics
         }
 
         return $result;
+    }
+
+    /**
+     * Tiền hoàn theo dòng để báo cáo: `return_lines.refund_amount` chỉ là giá trị khách đã trả cho món trả, còn khi hoàn tất
+     * có thể hoàn ít hơn (hư hỏng) hoặc không hoàn (đổi hàng: giá trị bù sang đơn thay thế). Đã hoàn tất → chia số thực hoàn
+     * theo giá trị dòng; phí ship khách chịu cộng lại vì bù khoản cửa hàng ứng cho hãng. Chưa hoàn tất → số dự kiến, đổi hàng 0.
+     *
+     * @param  array<int, object>  $lines  mọi dòng của mỗi yêu cầu, có đủ REFUND_COLUMNS
+     * @return array<int, int> return line id => tiền hoàn
+     */
+    private function actualRefunds(array $lines): array
+    {
+        $refunds = [];
+        foreach (collect($lines)->groupBy('return_request_id') as $requestLines) {
+            $request = $requestLines->first();
+            $weights = $requestLines->map(fn (object $line): int => (int) $line->refund_amount)->values()->all();
+            $expected = array_sum($weights);
+            $refund = match (true) {
+                $request->status === ReturnStatus::Resolved->value && $request->refunded_amount !== null => min($expected, (int) $request->refunded_amount
+                    + ($request->return_shipping_payer === ReturnService::SHIPPING_PAYER_CUSTOMER ? (int) $request->return_shipping_fee : 0)),
+                $request->resolution === 'exchange' => 0,
+                default => $expected,
+            };
+            $shares = $expected === 0 ? [] : Money::of($refund, (string) $request->currency_code)->allocate($weights);
+            foreach ($requestLines->values() as $index => $line) {
+                $refunds[(int) $line->id] = isset($shares[$index]) ? $shares[$index]->amount : 0;
+            }
+        }
+
+        return $refunds;
     }
 
     private function lines(DateTimeImmutable $from, DateTimeImmutable $to): Builder

@@ -10,6 +10,8 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Sửa — `ReturnStatistics::byVariant()`, `byOrders()`:** `refund_amount` là tiền thực hoàn thay cho giá trị hàng trả. Đổi hàng không hoàn tiền thì bằng 0, hoàn ít hơn thì theo số đã hoàn; yêu cầu chưa hoàn tất vẫn là số dự kiến. Trước đây mỗi lần đổi size làm "Lợi nhuận ròng" thấp đi đúng giá bán của món đổi. Chữ ký không đổi; plugin đi kèm hưởng ngay: `vani.reports`.
+
 - **Mới — `Catalog\Contracts\CollectionDirectory::idsForProducts()` (L76):** id các bộ sưu tập đang hiển thị của từng sản phẩm. **Phá vỡ ở `vani.promotion-rules`:** `in_collections` nhận `collection_ids`, `in_brands` nhận `brand_ids`, bỏ `slugs` — đổi slug không còn làm khuyến mãi ngừng áp dụng. **Plugin cần cập nhật:** plugin tạo khuyến mãi với hai rule này gửi id. Đã sửa `vani.coupon-code` (migration tự chuyển mã đã lưu). Khuyến mãi nhập tay ở Admin với `slugs` phải nhập lại bằng id.
 
 - **Mới — `Pricing\Contracts\PriceQuotas::move()` (L117):** chuyển lượt dùng suất giá của đơn sang variant mới khi đổi size/màu; Ordering gọi trong `changeLineVariant`. Plugin tự cài đặt contract này phải thêm hàm (không plugin nào trong repo).

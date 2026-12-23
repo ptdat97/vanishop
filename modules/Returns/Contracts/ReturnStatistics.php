@@ -10,12 +10,15 @@ use Modules\Shared\Contracts\PluginApi;
 /**
  * Service contract (đọc, 0.5.19): số liệu đổi/trả cho báo cáo (plugin `vani.reports`). Tính yêu cầu tạo trong [from, to),
  * trừ yêu cầu bị từ chối hoặc đã huỷ.
+ *
+ * `refund_amount` ở `byVariant`, `byOrders`: đã hoàn tất → số thực hoàn chia theo dòng (không trừ phí ship khách chịu), đổi hàng
+ * chỉ tính phần thừa trả lại khách; chưa hoàn tất → số dự kiến, đổi hàng tính 0.
  */
 #[PluginApi]
 interface ReturnStatistics
 {
     /**
-     * Số lượng trả và tiền hoàn dự kiến theo SKU, số lượng giảm dần.
+     * Số lượng trả và tiền hoàn theo SKU, số lượng giảm dần.
      *
      * @return list<array{variant_id: int, quantity: int, refund_amount: int}>
      */

@@ -13,6 +13,7 @@ use Modules\Ordering\Persistence\Models\Order;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Returns\Contracts\ReturnRejected;
 use Modules\Returns\Contracts\Returns;
+use Modules\Returns\Contracts\ReturnStatistics;
 use Modules\Returns\Persistence\Models\ReturnRequest;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
@@ -145,6 +146,32 @@ it('khác mẫu đắt hơn: khách bù phần chênh qua COD trên đơn thay t
         ->and($cheaper->fresh()->refunded_amount)->toBe(200_000)
         // COD đã thu → hoàn tay (yêu cầu hoàn) 200k trên đơn gốc.
         ->and((int) DB::table('refunds')->join('payments', 'payments.id', '=', 'refunds.payment_id')->where('payments.order_id', $second->id)->sum('refunds.amount'))->toBe(200_000);
+});
+
+it('số liệu báo cáo: tiền hoàn là tiền thực trả khách — đổi hàng không hoàn thì 0, rẻ hơn chỉ tính phần thừa', function (string $variant, int $refund) {
+    [$order, $headers] = ($this->deliveredOrder)();
+    ($this->requestExchange)($order, $headers, $this->{$variant}->id)->assertCreated();
+    $statistics = app(ReturnStatistics::class);
+    $refunds = fn (): array => [$statistics->byOrders([$order->id])[$order->id]['lines'][0]['refund_amount'], $statistics->byVariant(now()->subDay()->toDateTimeImmutable(), now()->addDay()->toDateTimeImmutable())[0]['refund_amount']];
+    expect($refunds())->toBe([0, 0]);
+
+    $return = ReturnRequest::query()->sole();
+    ($this->receive)($return);
+    $this->post("{$this->admin}/{$return->id}/resolve", [])->assertSessionHasNoErrors();
+    expect($refunds())->toBe([$refund, $refund]);
+})->with(['đổi size' => ['m', 0], 'mẫu đắt hơn' => ['premium', 0], 'mẫu rẻ hơn' => ['basic', 200_000]]);
+
+it('số liệu báo cáo: hoàn một phần chia theo dòng, phí ship khách chịu không làm giảm tiền hoàn', function () {
+    [$order, $headers] = ($this->deliveredOrder)();
+    ($this->requestExchange)($order, $headers, null)->assertCreated();
+    $line = DB::table('return_lines')->first();
+    DB::table('return_lines')->insert(['return_request_id' => $line->return_request_id, 'order_line_id' => $line->order_line_id, 'variant_id' => $this->m->id, 'quantity' => 1, 'refund_amount' => 100_000, 'created_at' => now(), 'updated_at' => now()]);
+    $refunds = fn (): array => array_column(app(ReturnStatistics::class)->byOrders([$order->id])[$order->id]['lines'], 'refund_amount');
+    expect($refunds())->toBe([300_000, 100_000]); // chưa hoàn tất: dự kiến
+
+    // Hoàn 200k trên 400k, khách nhận 170k sau khi trừ 30k ship.
+    ReturnRequest::query()->update(['status' => 'resolved', 'refund_amount' => 400_000, 'refunded_amount' => 170_000, 'return_shipping_fee' => 30_000, 'return_shipping_payer' => 'customer']);
+    expect($refunds())->toBe([150_000, 50_000]);
 });
 
 it('hết hàng thay thế → không hoàn tất, yêu cầu giữ nguyên để nhân viên xử lý; variant lạ/thiếu dòng → từ chối khi tạo', function () {
