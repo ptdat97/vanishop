@@ -13,6 +13,8 @@ use Modules\Shared\Contracts\PluginApi;
 /**
  * Service contract (đọc, ADR-030 §4.G): số liệu bán hàng tổng hợp cho báo cáo/dashboard (plugin `vani.reports`).
  * Doanh thu = `total_amount` của đơn **không bị huỷ**, tính theo `placed_at`; khoảng thời gian là [from, to).
+ * Đơn thay thế khi đổi hàng (`source = exchange`) không phải một lần mua mới: `totals`, `daily`, `summarize`, `breakdown` không
+ * đếm nó vào số đơn, số khách, giảm giá; tiền khách bù chênh vẫn là doanh thu. Riêng `breakdown` theo nguồn đơn giữ số đơn đổi.
  * Ngày được nhóm theo `$timezone` của cửa hàng. Khoảng tối đa {@see self::MAX_DAYS} ngày.
  */
 #[PluginApi]
@@ -124,11 +126,20 @@ interface OrderStatistics
 
     /**
      * Đơn không huỷ đặt trong [from, to), theo id tăng dần, từng lô (0.5.95 — báo cáo theo kỳ bán của đơn gốc, reference-parity
-     * L43). Trang sau: truyền id cuối của lô trước.
+     * L43). Trang sau: truyền id cuối của lô trước. `$cancelled` = true: chỉ đơn đã huỷ, vd. để tính phí hãng của đơn giao
+     * thất bại rồi huỷ (L133).
      *
      * @return array<int, string> order id => ngày đặt (Y-m-d theo `$timezone`)
      */
-    public function placedOrderDays(DateTimeImmutable $from, DateTimeImmutable $to, string $timezone, int $afterId = 0, int $limit = 1000): array;
+    public function placedOrderDays(DateTimeImmutable $from, DateTimeImmutable $to, string $timezone, int $afterId = 0, int $limit = 1000, bool $cancelled = false): array;
+
+    /**
+     * Đơn thay thế khi đổi hàng, không huỷ, đặt trong [from, to) (L134): để báo cáo chỉ tính phần giá vốn chênh với món khách
+     * trả lại. `cost_at_sale` = giá vốn cả dòng đã chụp, null = không có.
+     *
+     * @return array<int, array{parent_order_id: int, day: string, lines: list<array{variant_id: int, quantity: int, cost_at_sale: int|null}>}> order id => đơn; `day` = Y-m-d theo `$timezone`
+     */
+    public function exchangeOrders(DateTimeImmutable $from, DateTimeImmutable $to, string $timezone): array;
 
     /**
      * Giá vốn đơn vị đã chụp lúc đặt theo dòng đơn (0.5.95); null = dòng không có giá vốn.
