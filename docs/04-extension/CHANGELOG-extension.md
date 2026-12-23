@@ -12,7 +12,9 @@ Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)):
 
 - **Mới — `Ordering\Contracts\OrderReasonLabels` (tag `vani.ordering.reason_labels`, L132):** plugin khai nhãn cho mã lý do nó ghi vào lịch sử đơn; trang đơn Admin hiện chữ, mã lưu và mã gửi ra ngoài giữ nguyên. Không phá vỡ. Plugin đi kèm đã dùng: `vani.cod`.
 
-- **Mới — biến mẫu tin đơn hàng:** `order_url` (4 loại tin đơn/giao hàng của Core) và `items` (`order_placed`). Kênh của plugin (ZNS, SMS) dùng được trong mẫu. Không phá vỡ.
+- **Đổi — đơn đổi hàng dùng loại tin riêng `exchange_placed`** thay cho `order_placed` (thêm biến `original_order_number`). **Plugin cần cập nhật:** kênh ZNS/SMS muốn báo đơn đổi hàng phải có mẫu cho loại tin này; chưa có mẫu thì kênh đó không gửi.
+
+- **Mới — biến mẫu tin đơn hàng:** `order_url` (mọi loại tin đơn/giao hàng của Core) và `items` (`order_placed`, `exchange_placed`). Kênh của plugin (ZNS, SMS) dùng được trong mẫu. Không phá vỡ.
 
 - **Đổi — `inputClass`/`controlClass` (`@admin/styles`):** rộng 100% chỉ là mặc định; class `w-*` của trang nay có tác dụng từ 640px. **Plugin cần cập nhật:** xem lại ô nhập có khai `w-*` mà trước đây vẫn rộng cả hàng.
 

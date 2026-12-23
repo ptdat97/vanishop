@@ -32,6 +32,7 @@ return [
     ],
     'notification_service_provider' => [
         'edit_message_templates' => 'Edit message templates',
+        'exchange_placed' => 'Exchange order created',
         'notification_channels' => 'Notification channels',
         'notifications' => 'Notifications',
         'order_cancelled' => 'Order cancelled',

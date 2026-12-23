@@ -27,7 +27,7 @@ flowchart LR
 
 - **Chọn mẫu tin**: với mỗi kênh, mẫu đang bật của loại tin; locale của người nhận ghi đè `vi` (tin đơn hàng: `orders.locale` — 0.3.62). Kênh chỉ dùng khi plugin cung cấp kênh đang bật và `canReach()` người nhận (email cho `mail`, SĐT cho `sms`/`zns`).
 - **Render lúc xếp hàng**: `subject`, `body` và mọi chuỗi trong `meta` (tham số riêng của kênh, vd. ZNS `template_id` + `params`) được render rồi lưu vào nhật ký → mọi lần thử gửi cùng một nội dung.
-- **Idempotent (R18)**: `idempotency_key = <key của sự việc>:<kênh>` unique; listener chạy lại không gửi trùng. Key của Core: `order_placed:<order id>`, `order_cancelled:<order id>`, `shipment_shipped:<shipment id>`, `shipment_delivered:<shipment id>`.
+- **Idempotent (R18)**: `idempotency_key = <key của sự việc>:<kênh>` unique; listener chạy lại không gửi trùng. Key của Core: `order_placed:<order id>` (cả đơn đổi hàng), `order_cancelled:<order id>`, `shipment_shipped:<shipment id>`, `shipment_delivered:<shipment id>`.
 - **Retry**: `SendResult::retryable` → thử lại (backoff 1m, 5m, 15m, 1h; tối đa 5 lần), `permanent` → `failed`. Exception bất ngờ coi như retryable.
 - Tin marketing cần consent theo kênh. Email nhận phải khớp email hiện tại đã xác minh của khách. Core kiểm tra khi xếp hàng và trước mỗi lần gửi. Nhật ký ghi `skipped` với `consent.missing` hoặc `email.unverified`. Tin giao dịch dùng thông tin liên hệ trên đơn.
 - **Link huỷ nhận tin (0.5.85):** tin `marketing` gửi qua email có biến `{{ unsubscribe_url }}` (`CustomerAccounts::unsubscribeUrl`). Mẫu không đặt biến này thì Core tự thêm một dòng cuối email (`notification::messages.unsubscribe_footer`), nên tin marketing của Core hay plugin đều không thiếu cách huỷ (Nghị định 91/2020).
@@ -38,11 +38,12 @@ flowchart LR
 | Loại | Khi | Biến |
 |---|---|---|
 | `order_placed` | `OrderPlaced` | `store_name`, `customer_name`, `order_number`, `total`, `order_url` (trang tra cứu điền sẵn mã đơn; khách nhập số điện thoại để xem), `items` (mỗi dòng một món) |
+| `exchange_placed` | `OrderPlaced` của đơn thay thế khi đổi hàng (`source = exchange`), thay cho `order_placed` | như `order_placed` + `original_order_number`; `total` là phần khách bù khi nhận hàng |
 | `order_cancelled` | `OrderCancelled` | như trên, không có `items` |
 | `shipment_shipped` | vận đơn sang `picked_up`/`in_transit` (một lần mỗi vận đơn) | + `carrier`, `tracking_number` |
 | `shipment_delivered` | vận đơn `delivered` | + `carrier`, `tracking_number` |
 
-Loại tin được khai báo qua `NotificationCatalog` (Core: 4 loại dưới; plugin: loại riêng kèm mẫu mặc định theo kênh — dùng khi DB chưa có mẫu). Migration tạo sẵn mẫu **email tiếng Việt** mặc định cho 4 loại; bản mặc định mới (danh sách món, link tra cứu) chỉ thay mẫu nhân viên chưa sửa. Đơn đổi hàng cùng giá cũng gửi `order_placed`, tổng 0 ₫. Mẫu SMS/ZNS tạo trong Admin → Thông báo khi bật plugin (SMS phải khớp mẫu đăng ký với nhà mạng; ZNS cần template Zalo đã duyệt).
+Loại tin được khai báo qua `NotificationCatalog` (Core: 5 loại trên; plugin: loại riêng kèm mẫu mặc định theo kênh — dùng khi DB chưa có mẫu). Migration tạo sẵn mẫu **email tiếng Việt** mặc định cho 5 loại; bản mặc định mới (danh sách món, link tra cứu) chỉ thay mẫu nhân viên chưa sửa. Mẫu SMS/ZNS tạo trong Admin → Thông báo khi bật plugin (SMS phải khớp mẫu đăng ký với nhà mạng; ZNS cần template Zalo đã duyệt).
 
 ## 4. Contract
 

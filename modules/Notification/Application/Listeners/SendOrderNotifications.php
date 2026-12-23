@@ -40,7 +40,10 @@ final class SendOrderNotifications
 
     public function orderPlaced(OrderPlaced $event): void
     {
-        $this->send($event->orderId, 'order_placed', "order_placed:{$event->orderId}", fn (OrderData $order): array => ['items' => $this->items($order->id)]);
+        $this->send($event->orderId, 'order_placed', "order_placed:{$event->orderId}", fn (OrderData $order): array => [
+            'items' => $this->items($order->id),
+            ...($order->source === 'exchange' ? ['original_order_number' => $this->originalNumber($order)] : []),
+        ]);
     }
 
     public function orderCancelled(OrderCancelled $event): void
@@ -70,6 +73,11 @@ final class SendOrderNotifications
         });
     }
 
+    private function originalNumber(OrderData $order): string
+    {
+        return $order->parentOrderId === null ? '' : ($this->orders->numbers([$order->parentOrderId])[$order->parentOrderId] ?? '');
+    }
+
     /** Món trong đơn, mỗi dòng một món: `- 2 × Đầm lụa (Đen / M)`. */
     private function items(int $orderId): string
     {
@@ -90,6 +98,11 @@ final class SendOrderNotifications
                 $order = $this->orders->find($orderId);
                 if ($order === null) {
                     return;
+                }
+
+                // Đơn thay thế khi đổi hàng do hệ thống tạo: tin riêng, cùng khoá idempotency với tin đặt đơn.
+                if ($type === 'order_placed' && $order->source === 'exchange') {
+                    $type = 'exchange_placed';
                 }
 
                 $recipient = new Recipient(

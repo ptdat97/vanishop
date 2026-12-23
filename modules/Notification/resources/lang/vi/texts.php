@@ -32,6 +32,7 @@ return [
     ],
     'notification_service_provider' => [
         'edit_message_templates' => 'Sửa mẫu tin',
+        'exchange_placed' => 'Đã tạo đơn đổi hàng',
         'notification_channels' => 'Kênh gửi thông báo',
         'notifications' => 'Thông báo',
         'order_cancelled' => 'Đơn đã huỷ',

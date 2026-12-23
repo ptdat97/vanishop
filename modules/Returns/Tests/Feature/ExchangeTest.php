@@ -109,6 +109,12 @@ it('cùng mẫu đổi size: chỉ tạo đơn thay thế SAU khi nhận hàng t
     expect($created['data']['order']['parent_order_number'] ?? $created['order']['parent_order_number'] ?? null)->toBe($order->number)
         ->and($resolved['data'] ?? $resolved)->toMatchArray(['resolution' => 'exchange', 'replacement_order_number' => $replacement->number]);
 
+    // Khách nhận thư đổi hàng riêng (đơn gốc + món mới), không phải "đã nhận đơn, tổng 0 ₫".
+    $mail = DB::table('notification_logs')->where('idempotency_key', "order_placed:{$replacement->id}:mail")->sole();
+    expect($mail->type)->toBe('exchange_placed')
+        ->and($mail->subject)->toContain("đơn đổi hàng {$replacement->number} đã được tạo")
+        ->and($mail->body)->toContain("ở đơn {$order->number}")->toContain('- 1 × Đầm lụa (')->toContain('khi nhận hàng: 0 ₫');
+
     // Lịch sử yêu cầu hiện nhãn lý do và số đơn thay thế, không hiện mã.
     $this->get("{$this->admin}/{$return->id}")->assertInertia(fn (mixed $page) => $page->where('return.events', fn (mixed $events): bool => collect($events)
         ->map(fn (array $event): array => [$event['to'], $event['note'], $event['source']])->all() === [
@@ -126,6 +132,7 @@ it('khác mẫu đắt hơn: khách bù phần chênh qua COD trên đơn thay t
     $replacement = Order::query()->where('parent_order_id', $order->id)->sole();
     expect([$replacement->subtotal_amount, $replacement->discount_amount, $replacement->total_amount])->toBe([450_000, 300_000, 150_000])
         ->and((int) DB::table('payments')->where('order_id', $replacement->id)->value('amount'))->toBe(150_000)
+        ->and(DB::table('notification_logs')->where('idempotency_key', "order_placed:{$replacement->id}:mail")->value('body'))->toContain('khi nhận hàng: 150.000 ₫')
         ->and($return->fresh()->refunded_amount)->toBe(0)
         ->and($replacement->total_amount)->toBe((int) $replacement->lines()->sum('total_amount'));
 
