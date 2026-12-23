@@ -60,6 +60,9 @@ return [
         'open_calendar' => 'Open calendar',
         'previous_month' => 'Previous month',
     ],
+    'bulk_result' => [
+        'title' => ':count items skipped',
+    ],
     'dialog' => [
         'close' => 'Close',
         'close_unsaved_changes' => 'Close with unsaved changes?',

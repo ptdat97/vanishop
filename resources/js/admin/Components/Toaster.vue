@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { bulkResultState, type BulkResult } from '@admin/bulkResult';
 import { t } from '@admin/i18n';
 import { firstTime, generalErrorMessages, httpErrorMessage, toast, toastState, type ToastTone } from '@admin/toast';
 import { router, usePage } from '@inertiajs/vue3';
@@ -21,6 +22,8 @@ const page = usePage<{ errors?: Record<string, unknown> }>();
 function showFlash(flash: Record<string, unknown> | undefined): void {
     if (!flash || !firstTime(flash)) return;
     for (const item of (flash.toasts as FlashToast[] | undefined) ?? []) toast(item.message, item.type);
+    // Thao tác hàng loạt có mục bị bỏ qua → BulkResultDialog.
+    if (flash.bulkResult) bulkResultState.current = flash.bulkResult as BulkResult;
 }
 
 function showErrors(errors: Record<string, unknown> | undefined): void {

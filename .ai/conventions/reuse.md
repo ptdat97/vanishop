@@ -14,6 +14,7 @@ Trước khi viết helper, service hay component: tìm trong danh sách dưới
 | Số chứng từ liên tục | `Application\NumberSequences` (gọi trong transaction) |
 | Đọc file nhân viên tải lên (xlsx/csv, Excel VN dùng `;`) | `Support\SpreadsheetRows`; xuất file: `Support\SimpleXlsx` |
 | Việc hàng loạt lớn chạy nền có tiến độ | `Support\BulkRun` |
+| Thao tác hàng loạt trong Admin, báo mục bị bỏ qua kèm lý do | `Http\BulkResult` (`skip()` rồi `flash()`) |
 | Danh sách Admin lớn | `Support\DeferredPage`; sắp xếp theo query: `Http\ListSort`; URL quay lại giữ bộ lọc (`listUrl`): `Http\ListFilters` |
 | Che SĐT/email khách theo quyền | `Support\ContactMask` |
 | Xoá dữ liệu cũ bảng lớn | `Support\ChunkedPrune` |

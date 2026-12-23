@@ -66,22 +66,12 @@ final class AdminQueries
     }
 
     /**
-     * @param  list<int>  $orderIds
-     * @return Collection<int, Shipment>
-     */
-    public function shipmentsOf(array $orderIds, ShipmentStatus $status): Collection
-    {
-        return Shipment::query()->whereIn('order_id', $orderIds)->where('status', $status)->get();
-    }
-
-    /**
      * @param  list<int>  $shipmentIds
      * @return Collection<int, Shipment>
      */
-    public function readyShipments(array $shipmentIds): Collection
+    public function shipmentsByIds(array $shipmentIds): Collection
     {
-        return Shipment::query()->whereKey($shipmentIds)->where('status', ShipmentStatus::Created)
-            ->whereNotNull('tracking_number')->where('tracking_number', '!=', '')->get();
+        return Shipment::query()->whereKey($shipmentIds)->get();
     }
 
     public function byTracking(string $carrier, string $trackingNumber): ?Shipment

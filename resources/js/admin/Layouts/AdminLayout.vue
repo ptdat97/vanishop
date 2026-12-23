@@ -12,6 +12,7 @@ import LocaleSwitcher from '../Components/LocaleSwitcher.vue';
 import ModuleTabs from '../Components/ModuleTabs.vue';
 import ShortcutHelp from '../Components/ShortcutHelp.vue';
 import Toaster from '../Components/Toaster.vue';
+import BulkResultDialog from '../Components/BulkResultDialog.vue';
 import type { NavigationItem, SharedProps } from '../types';
 
 type NavigationEntry = { type: 'link'; item: NavigationItem } | { type: 'group'; key: string; label: string; items: NavigationItem[] };
@@ -284,6 +285,7 @@ function logout(): void {
             </main>
         </div>
         <Toaster />
+        <BulkResultDialog />
         <ConfirmDialog />
         <CommandPalette v-model:open="paletteOpen" />
         <ShortcutHelp />

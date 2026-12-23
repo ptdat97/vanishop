@@ -6,6 +6,7 @@ namespace Modules\Fulfillment\Http\Controllers\Admin;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -25,6 +26,7 @@ use Modules\Fulfillment\Persistence\Models\Shipment;
 use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Shared\Domain\BusinessRuleViolation;
+use Modules\Shared\Http\BulkResult;
 use Modules\Shared\Http\ListPage;
 use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\SimpleXlsx;
@@ -120,50 +122,71 @@ final class ShipmentController
     }
 
     /**
-     * Tạo vận đơn cho các đơn đã chọn ở danh sách đơn (0.3.96): đơn chưa xác nhận hoặc đã có vận đơn được bỏ qua.
+     * Tạo vận đơn cho các đơn đã chọn ở danh sách đơn (0.3.96): đơn chưa xác nhận hoặc đã có vận đơn được bỏ qua
+     * kèm lý do.
      */
     public function bulkCreate(Request $request, OrderReader $orders, FulfillmentService $fulfillment): RedirectResponse
     {
         Gate::authorize('fulfillment.manage');
         $ids = $this->orderIds($request);
         $created = 0;
+        $result = new BulkResult;
         foreach ($ids as $orderId) {
             $order = $orders->find($orderId);
-            if ($order === null || ! in_array($order->status, [OrderStatus::Confirmed, OrderStatus::Processing], true)
-                || $this->queries->hasActiveShipments($orderId)) {
+            if ($order === null) {
+                $result->skip("#{$orderId}", __('fulfillment::messages.bulk_skip_missing'));
+
                 continue;
             }
-            try {
-                $fulfillment->createForOrder($orderId);
-                $created++;
-            } catch (BusinessRuleViolation) {
-                // Đơn đổi trạng thái giữa chừng: bỏ qua.
+            $reason = match (true) {
+                ! in_array($order->status, [OrderStatus::Confirmed, OrderStatus::Processing], true) => __('fulfillment::messages.bulk_skip_order_status', ['status' => __("ordering::labels.order_status.{$order->status->value}")]),
+                $this->queries->hasActiveShipments($orderId) => __('fulfillment::messages.exists'),
+                default => null,
+            };
+            if ($reason === null) {
+                try {
+                    $fulfillment->createForOrder($orderId);
+                    $created++;
+                } catch (BusinessRuleViolation $exception) {
+                    $reason = $exception->getMessage();
+                }
+            }
+            if ($reason !== null) {
+                $result->skip($order->number, $reason, route('admin.orders.orders.show', ['order' => $orderId]));
             }
         }
 
-        return back()->with('success', __('fulfillment::messages.bulk_created', ['count' => $created, 'skipped' => count($ids) - $created]));
+        return $result->flash(back(), __('fulfillment::messages.bulk_created', ['count' => $created, 'skipped' => count($ids) - $created]));
     }
 
     /**
      * "Đẩy lên hãng" hàng loạt từ danh sách đơn (ADR-046 chốt ②): vận đơn chờ đặt/đặt lỗi của hãng có API thuộc các đơn
      * đã chọn. Vận đơn của hãng nhập tay hoặc đã có mã được bỏ qua.
      */
-    public function bulkPush(Request $request, FulfillmentService $fulfillment, OrderReader $orders): RedirectResponse
+    public function bulkPush(Request $request, FulfillmentService $fulfillment, OrderReader $orders, CarrierRegistry $registry): RedirectResponse
     {
         Gate::authorize('fulfillment.manage');
-        $shipments = $this->queries->activeShipmentsOf($this->orderIds($request));
-        $pushed = $fulfillment->pushToCarrier($shipments->pluck('id')->map(fn (mixed $id): int => (int) $id)->all());
-        // Vận đơn bị plugin chặn (vani.fulfillment.before_push): báo lý do theo đơn.
-        $numbers = $orders->numbers($shipments->pluck('order_id')->map(fn (mixed $id): int => (int) $id)->all());
-        $blocked = [];
-        foreach ($shipments->whereIn('status', [ShipmentStatus::PendingBooking, ShipmentStatus::BookingFailed]) as $shipment) {
-            if (($reasons = $fulfillment->pushBlockers($shipment)) !== []) {
-                $blocked[] = ($numbers[$shipment->order_id] ?? "#{$shipment->order_id}").': '.implode('; ', $reasons);
+        $orderIds = $this->orderIds($request);
+        $shipments = $this->queries->activeShipmentsOf($orderIds);
+        // Lý do tính trước khi đẩy: đẩy xong vận đơn đã sang trạng thái khác.
+        $reasons = $shipments->mapWithKeys(fn (Shipment $shipment): array => [$shipment->id => match (true) {
+            ! $shipment->status->awaitsBooking() => $this->skipReason($shipment),
+            ! ($registry->carrier($shipment->carrier_code)?->capabilities()->autoBooking ?? false) => __('fulfillment::messages.bulk_skip_manual_carrier'),
+            // Plugin chặn (vani.fulfillment.before_push).
+            ($blockers = $fulfillment->pushBlockers($shipment)) !== [] => implode('; ', $blockers),
+            default => null,
+        }])->filter();
+        $pushed = $fulfillment->pushToCarrier($shipments->modelKeys());
+        $numbers = $orders->numbers($orderIds);
+        $result = new BulkResult;
+        foreach ($shipments as $shipment) {
+            if ($reasons->has($shipment->id)) {
+                $this->skipShipment($result, $shipment, $numbers, (string) $reasons[$shipment->id]);
             }
         }
-        $redirect = back()->with('success', __('fulfillment::messages.pushed', ['count' => $pushed, 'skipped' => $shipments->count() - $pushed]));
+        $this->skipOrdersWithoutShipment($result, $orderIds, $shipments, $numbers);
 
-        return $blocked === [] ? $redirect : $redirect->withErrors(['business' => implode(' · ', array_slice($blocked, 0, 5))]);
+        return $result->flash(back(), __('fulfillment::messages.pushed', ['count' => $pushed, 'skipped' => $shipments->count() - $pushed]));
     }
 
     /**
@@ -199,9 +222,9 @@ final class ShipmentController
 
     /**
      * Đánh dấu đã bàn giao cho hãng (đã lấy hàng) các vận đơn đã có mã của đơn đã chọn — hàng rời kho, trừ tồn.
-     * Vận đơn chưa có mã được bỏ qua (nhập mã trước).
+     * Vận đơn chưa có mã hoặc không còn chờ bàn giao được bỏ qua kèm lý do.
      */
-    public function bulkHandOver(Request $request, FulfillmentService $fulfillment): RedirectResponse
+    public function bulkHandOver(Request $request, FulfillmentService $fulfillment, OrderReader $orders): RedirectResponse
     {
         Gate::authorize('fulfillment.manage');
         if ($request->has('shipment_ids')) {
@@ -209,18 +232,39 @@ final class ShipmentController
                 'shipment_ids' => ['required', 'array', 'list', 'min:1', 'max:200', 'prohibits:ids'],
                 'shipment_ids.*' => ['required', 'integer', 'min:1', 'distinct'],
             ])['shipment_ids'];
-            $shipments = $this->queries->readyShipments(array_map('intval', $ids));
+            $orderIds = [];
+            $shipments = $this->queries->shipmentsByIds(array_map('intval', $ids));
         } else {
             $ids = null;
-            $shipments = $this->queries->shipmentsOf($this->orderIds($request), ShipmentStatus::Created);
+            $orderIds = $this->orderIds($request);
+            $shipments = $this->queries->activeShipmentsOf($orderIds);
         }
+        $numbers = $orders->numbers([...$orderIds, ...$shipments->map(fn (Shipment $shipment): int => $shipment->order_id)->all()]);
+        $result = new BulkResult;
         $moved = 0;
         foreach ($shipments as $shipment) {
-            try {
-                $moved += (int) $fulfillment->updateStatus($shipment->id, ShipmentStatus::PickedUp, 'staff:'.now()->format('Uu').':handover:'.$shipment->id, 'staff', null, strict: true);
-            } catch (BusinessRuleViolation) {
-                // Vận đơn vừa đổi trạng thái: bỏ qua.
+            // Chọn vận đơn: phải có mã. Chọn đơn: như trước, vận đơn "Đã có mã" là đủ.
+            if ($shipment->status !== ShipmentStatus::Created || ($ids !== null && blank($shipment->tracking_number))) {
+                $reason = $shipment->status === ShipmentStatus::Created || $shipment->status->awaitsBooking()
+                    ? __('fulfillment::messages.bulk_skip_no_tracking') : $this->skipReason($shipment);
+                $this->skipShipment($result, $shipment, $numbers, $reason);
+
+                continue;
             }
+            try {
+                $done = $fulfillment->updateStatus($shipment->id, ShipmentStatus::PickedUp, 'staff:'.now()->format('Uu').':handover:'.$shipment->id, 'staff', null, strict: true);
+            } catch (BusinessRuleViolation) {
+                $done = false; // Vận đơn vừa đổi trạng thái.
+            }
+            if ($done) {
+                $moved++;
+            } else {
+                $this->skipShipment($result, $shipment, $numbers, $this->skipReason($shipment->refresh()));
+            }
+        }
+        $this->skipOrdersWithoutShipment($result, $orderIds, $shipments, $numbers);
+        foreach (array_diff($ids ?? [], $shipments->modelKeys()) as $missing) {
+            $result->skip("#{$missing}", __('fulfillment::messages.bulk_skip_missing'));
         }
 
         $message = __('fulfillment::messages.bulk_handed_over', ['count' => $moved]);
@@ -228,14 +272,41 @@ final class ShipmentController
             $message .= ' '.__('fulfillment::messages.bulk_handed_over_skipped', ['count' => count($ids) - $moved]);
         }
 
-        return back()->with('success', $message);
+        return $result->flash(back(), $message);
+    }
+
+    /** Lý do bỏ qua theo trạng thái hiện tại của vận đơn. */
+    private function skipReason(Shipment $shipment): string
+    {
+        return __('fulfillment::messages.bulk_skip_status', ['status' => __("fulfillment::labels.shipment_status.{$shipment->status->value}")]);
+    }
+
+    /**
+     * @param  array<int, string>  $numbers  id đơn => số đơn
+     */
+    private function skipShipment(BulkResult $result, Shipment $shipment, array $numbers, string $reason): void
+    {
+        $number = $numbers[$shipment->order_id] ?? "#{$shipment->order_id}";
+        $result->skip(filled($shipment->tracking_number) ? "{$number} · {$shipment->tracking_number}" : $number, $reason, route('admin.orders.orders.show', ['order' => $shipment->order_id]));
+    }
+
+    /**
+     * @param  list<int>  $orderIds
+     * @param  Collection<int, Shipment>  $shipments
+     * @param  array<int, string>  $numbers
+     */
+    private function skipOrdersWithoutShipment(BulkResult $result, array $orderIds, Collection $shipments, array $numbers): void
+    {
+        foreach (array_diff($orderIds, $shipments->pluck('order_id')->all()) as $orderId) {
+            $result->skip($numbers[$orderId] ?? "#{$orderId}", __('fulfillment::messages.bulk_skip_no_shipment'), route('admin.orders.orders.show', ['order' => $orderId]));
+        }
     }
 
     /**
      * Cập nhật trạng thái hàng loạt (G1): vận đơn đã chọn (`shipment_ids`) hoặc mã vận đơn dán từ trang của hãng
-     * (`tracking`). Vận đơn không chuyển được sang trạng thái đích bị bỏ qua; mã không tìm thấy được liệt kê.
+     * (`tracking`). Vận đơn không chuyển được sang trạng thái đích bị bỏ qua kèm lý do; mã không tìm thấy được liệt kê.
      */
-    public function bulkStatus(Request $request, BulkShipmentStatus $bulk): RedirectResponse
+    public function bulkStatus(Request $request, BulkShipmentStatus $bulk, OrderReader $orders): RedirectResponse
     {
         Gate::authorize('fulfillment.manage');
         $data = $request->validate([
@@ -260,7 +331,12 @@ final class ShipmentController
             $missing = $result['missing'];
         }
 
-        $redirect = back()->with('success', __('fulfillment::messages.bulk_status_updated', [
+        $skipped = new BulkResult;
+        $numbers = $orders->numbers(array_map(fn (Shipment $shipment): int => $shipment->order_id, $result['rejected']));
+        foreach ($result['rejected'] as $shipment) {
+            $this->skipShipment($skipped, $shipment, $numbers, $this->skipReason($shipment));
+        }
+        $redirect = $skipped->flash(back(), __('fulfillment::messages.bulk_status_updated', [
             'count' => $result['updated'], 'status' => __("fulfillment::labels.shipment_status.{$status->value}"), 'skipped' => $result['skipped'],
         ]));
 

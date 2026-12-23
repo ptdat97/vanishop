@@ -16,7 +16,7 @@ Hai giao diện, hai bộ luật. Skill Boost dùng kèm: `inertia-vue-developme
 | Ô nhập | `FormField.vue` (`required` → dấu *; tự gắn nhãn), `MoneyInput.vue` (số tiền, nhóm nghìn + ký hiệu), `Select.vue`, `Combobox.vue`, `MultiSelect.vue`, `DateInput.vue`, `FileInput.vue`, `SkuPicker.vue` |
 | Form tạo/sửa | `forms.ts` → `useAdminForm` (chống gửi lặp, `lockVersion`, cảnh báo rời trang) |
 | Xác nhận / hỏi lý do | `confirm.ts` → `confirmAction`, `promptFields` (không `window.confirm`) |
-| Thông báo | `toast.ts` → `toast()`; flash từ server tự thành toast — trang không tự vẽ khung lỗi chung |
+| Thông báo | `toast.ts` → `toast()`; flash từ server tự thành toast — trang không tự vẽ khung lỗi chung. Thao tác hàng loạt có mục bị bỏ qua → `BulkResultDialog` tự mở (server: `BulkResult`) |
 | Tiền, ngày | `MoneyText.vue`, `money.ts` (`useMoney`), `datetime.ts` — không ghi cứng `₫`/`vi-VN` |
 | Trạng thái | `StatusBadge.vue`; nhãn do server dịch qua `<module>::labels` (không bảng nhãn trong Vue) |
 | Kéo-thả | `Sortable.vue` (chỉ component này được import thư viện kéo-thả) |

@@ -93,6 +93,22 @@ it('đổi trạng thái riêng lẻ và hàng loạt tải đúng lý do theo t
         ->and($bulk->fresh()->order_status)->toBe(OrderStatus::Cancelled);
 });
 
+it('đổi trạng thái hàng loạt có đơn bị bỏ qua: hộp kết quả nêu số đơn và lý do, không báo thành công chung chung', function () {
+    [$ok, $closed] = [($this->place)(), ($this->place)()];
+    $this->actingAs(T::staff(['admin.access', 'orders.view', 'orders.manage', 'orders.cancel']), 'staff');
+    $this->post("/admin/orders/orders/{$closed->id}/status", ['status' => 'cancelled', 'reason' => 'Khách huỷ'])->assertRedirect();
+
+    visit('/admin/orders/orders')
+        ->click('input[aria-label="Chọn '.$ok->number.'"]')->click('input[aria-label="Chọn '.$closed->number.'"]')
+        ->click('[data-extension-action="confirm"]')->click('[role="alertdialog"] button[type="submit"]')
+        ->assertSee('1 mục bị bỏ qua')->assertSeeIn('[data-bulk-result]', 'Đã xác nhận 1 đơn; bỏ qua 1 đơn')
+        ->assertSeeIn('[data-bulk-result] section', 'không còn chờ xác nhận')->assertSeeIn('[data-bulk-result] section a', $closed->number)
+        ->assertMissing('[data-toast="success"]')
+        ->press('Đóng')->assertMissing('[data-bulk-result]')->assertNoJavaScriptErrors();
+
+    expect($ok->fresh()->order_status)->not->toBe(OrderStatus::Pending);
+});
+
 it('gắn nhãn, phân công và lọc đơn từ danh sách Admin', function () {
     [$first, $second] = [($this->place)(), ($this->place)()];
     $assignee = T::staff(['admin.access', 'orders.view']);

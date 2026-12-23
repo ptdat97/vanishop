@@ -60,6 +60,9 @@ return [
         'open_calendar' => 'Mở lịch',
         'previous_month' => 'Tháng trước',
     ],
+    'bulk_result' => [
+        'title' => ':count mục bị bỏ qua',
+    ],
     'dialog' => [
         'close' => 'Đóng',
         'close_unsaved_changes' => 'Đóng khi còn thay đổi chưa lưu?',

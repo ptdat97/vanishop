@@ -27,7 +27,7 @@ final class BulkShipmentStatus
 
     /**
      * @param  list<int>  $shipmentIds
-     * @return array{updated: int, skipped: int}
+     * @return array{updated: int, skipped: int, rejected: list<Shipment>}
      */
     public function applyToShipments(array $shipmentIds, ShipmentStatus $to, ?string $note = null): array
     {
@@ -40,7 +40,7 @@ final class BulkShipmentStatus
      * Mã vận đơn tách bằng xuống dòng, dấu phẩy, chấm phẩy hoặc khoảng trắng. Mã không có vận đơn, hoặc trùng ở nhiều
      * hãng (mã chỉ duy nhất trong một hãng), được trả về `missing` để nhân viên xử lý từng vận đơn.
      *
-     * @return array{updated: int, skipped: int, missing: list<string>}
+     * @return array{updated: int, skipped: int, rejected: list<Shipment>, missing: list<string>}
      */
     public function applyToTrackingNumbers(string $trackingNumbers, ShipmentStatus $to, ?string $note = null): array
     {
@@ -64,23 +64,31 @@ final class BulkShipmentStatus
 
     /**
      * @param  Collection<int, Shipment>  $shipments
-     * @return array{updated: int, skipped: int}
+     * @return array{updated: int, skipped: int, rejected: list<Shipment>} `rejected`: vận đơn không chuyển được, ở trạng thái hiện tại
      */
     private function apply(Collection $shipments, ShipmentStatus $to, ?string $note, int $requested): array
     {
         $batch = now()->format('Uu');
         $updated = 0;
+        $rejected = [];
         foreach ($shipments as $shipment) {
             if (! $shipment->status->canMoveTo($to)) {
+                $rejected[] = $shipment;
+
                 continue;
             }
             try {
-                $updated += (int) $this->fulfillment->updateStatus($shipment->id, $to, "staff:{$batch}:bulk:{$to->value}:{$shipment->id}", 'staff', $note, strict: true);
+                $moved = $this->fulfillment->updateStatus($shipment->id, $to, "staff:{$batch}:bulk:{$to->value}:{$shipment->id}", 'staff', $note, strict: true);
             } catch (BusinessRuleViolation) {
-                // Vận đơn vừa đổi trạng thái (webhook, nhân viên khác): bỏ qua.
+                $moved = false; // Vận đơn vừa đổi trạng thái (webhook, nhân viên khác).
+            }
+            if ($moved) {
+                $updated++;
+            } else {
+                $rejected[] = $shipment->refresh();
             }
         }
 
-        return ['updated' => $updated, 'skipped' => $requested - $updated];
+        return ['updated' => $updated, 'skipped' => $requested - $updated, 'rejected' => $rejected];
     }
 }

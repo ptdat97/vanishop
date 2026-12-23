@@ -259,7 +259,8 @@ it('hãng có API, mặc định booking = manual (ADR-046 chốt ②): xác nh�
     $this->get("/admin/orders/orders/{$api->order_id}")->assertInertia(fn (Assert $page) => $page->where('panels', fn (mixed $panels) => collect($panels)->flatMap(fn (mixed $panel) => $panel['actions'] ?? [])->contains(fn (mixed $action) => $action['key'] === "{$api->id}-push" && $action['primary'])));
 
     $this->post("{$this->ship}/bulk-push", ['ids' => [$api->order_id, $manual->order_id]])
-        ->assertSessionHas('success', fn (string $message) => str_contains($message, 'Đã đẩy 1 vận đơn') && str_contains($message, 'Bỏ qua 1'));
+        ->assertSessionHas('success', fn (string $message) => str_contains($message, 'Đã đẩy 1 vận đơn') && str_contains($message, 'Bỏ qua 1'))
+        ->assertSessionHas('bulk_result.skipped', fn (array $skipped): bool => array_column($skipped, 'reason') === ['Hãng nhập mã tay: tạo đơn ở hãng rồi nhập mã vận đơn.']);
     $this->post("{$this->ship}/bulk-push", ['ids' => [$api->order_id]])->assertSessionHas('success', fn (string $message) => str_contains($message, 'Đã đẩy 0 vận đơn'));
 
     expect($api->fresh()->status->value)->toBe('created')->and($api->fresh()->tracking_number)->toBe('FK000001')
@@ -321,7 +322,8 @@ it('đơn giữ hàng ở hai kho → hai vận đơn; chỉ trừ tồn khi c�
         ->and((int) DB::table('stock_levels')->sum('reserved'))->toBe(3);
 
     $this->post("{$this->ship}/bulk-hand-over", ['shipment_ids' => [$shipments[0]->id]])
-        ->assertSessionHasNoErrors()->assertSessionHas('success', fn (string $message): bool => str_contains($message, 'Bỏ qua 1 vận đơn'));
+        ->assertSessionHasNoErrors()->assertSessionHas('success', fn (string $message): bool => str_contains($message, 'Bỏ qua 1 vận đơn'))
+        ->assertSessionHas('bulk_result.skipped', fn (array $skipped): bool => array_column($skipped, 'reason') === ['Vận đơn đang ở trạng thái "Đã bàn giao hãng".']);
     $this->post("{$this->ship}/{$shipments[1]->id}/status", ['status' => 'picked_up']);
     expect(($this->order)()->fulfillment_status)->toBe('shipped')
         ->and((int) DB::table('stock_levels')->sum('reserved'))->toBe(0)
@@ -478,7 +480,8 @@ it('hook vani.fulfillment.before_push (EP v3 X2): chặn đẩy lên hãng ở n
     ($this->asStaff)();
 
     $this->post("{$this->ship}/{$api->id}/push")->assertSessionHasErrors(['business' => 'Chưa đẩy lên hãng được: Thiếu khối lượng kiện']);
-    $this->post("{$this->ship}/bulk-push", ['ids' => [$api->order_id]])->assertSessionHas('success', fn (string $m) => str_contains($m, 'Đã đẩy 0'))->assertSessionHasErrors('business');
+    $this->post("{$this->ship}/bulk-push", ['ids' => [$api->order_id]])->assertSessionHas('success', fn (string $m) => str_contains($m, 'Đã đẩy 0'))->assertSessionHasNoErrors()
+        ->assertSessionHas('bulk_result.skipped', fn (array $skipped): bool => array_column($skipped, 'reason') === ['Thiếu khối lượng kiện']);
     $this->post("{$this->ship}/{$manual->id}/book", ['tracking_number' => 'TAY1'])->assertSessionHasErrors('business');
 
     expect($api->fresh()->status->value)->toBe('pending_booking')->and($manual->fresh()->status->value)->toBe('pending_booking')
@@ -518,7 +521,8 @@ it('cập nhật trạng thái hàng loạt (G1): vận đơn đã chọn sang "
 
     $this->post("{$this->ship}/bulk-status", ['status' => 'delivered', 'shipment_ids' => [$first->id, $second->id, $waiting->id]])
         ->assertSessionHasNoErrors()
-        ->assertSessionHas('success', 'Đã chuyển 2 vận đơn sang "Đã giao"; bỏ qua 1 vận đơn không chuyển được.');
+        ->assertSessionHas('success', 'Đã chuyển 2 vận đơn sang "Đã giao"; bỏ qua 1 vận đơn không chuyển được.')
+        ->assertSessionHas('bulk_result.skipped', [['label' => DB::table('orders')->where('id', $waiting->order_id)->value('number'), 'reason' => 'Vận đơn đang ở trạng thái "Chờ đặt vận đơn".', 'url' => route('admin.orders.orders.show', $waiting->order_id)]]);
 
     expect($first->fresh()->status->value)->toBe('delivered')
         ->and($second->fresh()->status->value)->toBe('delivered')

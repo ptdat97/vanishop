@@ -108,14 +108,16 @@ it('hàng loạt: mỗi đơn đi đúng đường; đơn bị chặn hoặc thi
 
     $this->post('/admin/orders/orders/bulk-status', ['ids' => [$a->id, $b->id, $c->id], 'status' => 'confirmed'])->assertSessionHasErrors('reason');
     $this->post('/admin/orders/orders/bulk-status', ['ids' => [$a->id, $b->id, $c->id], 'status' => 'confirmed', 'reason' => 'Gọi xong'])->assertRedirect()
-        ->assertSessionHas('success', 'Đã đổi trạng thái 2 đơn; bỏ qua 1 đơn.');
+        ->assertSessionHas('success', 'Đã đổi trạng thái 2 đơn; bỏ qua 1 đơn.')
+        ->assertSessionHas('bulk_result.skipped', fn (array $skipped): bool => array_column($skipped, 'reason', 'label') === [$c->number => 'Đơn đã hoàn tất hoặc đã huỷ — không mở lại được.']);
 
     // Ngoài trình tự (đang xử lý → hoàn tất khi chưa giao) cần quyền riêng.
     $this->post('/admin/orders/orders/bulk-status', ['ids' => [$a->id, $b->id], 'status' => 'completed', 'reason' => 'Giao tay'])
-        ->assertSessionHas('success', 'Đã đổi trạng thái 0 đơn; bỏ qua 2 đơn.');
+        ->assertSessionHas('success', 'Đã đổi trạng thái 0 đơn; bỏ qua 2 đơn.')
+        ->assertSessionHas('bulk_result.skipped', fn (array $skipped): bool => array_unique(array_column($skipped, 'reason')) === ['Bạn không có quyền đổi đơn này sang trạng thái đã chọn.']);
     ($this->staff)();
     $this->post('/admin/orders/orders/bulk-status', ['ids' => [$a->id, $b->id], 'status' => 'completed', 'reason' => 'Giao tay'])
-        ->assertSessionHas('success', 'Đã đổi trạng thái 2 đơn; bỏ qua 0 đơn.');
+        ->assertSessionHas('success', 'Đã đổi trạng thái 2 đơn; bỏ qua 0 đơn.')->assertSessionMissing('bulk_result');
     expect(Order::query()->whereIn('id', [$a->id, $b->id])->pluck('order_status')->map->value->unique()->all())->toBe(['completed']);
     $this->artisan('vani:inventory:verify')->assertSuccessful();
 });

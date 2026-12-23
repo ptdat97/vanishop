@@ -13,6 +13,7 @@ use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\RichTextEditor;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Persistence\Models\StaffUser;
+use Modules\Shared\Http\BulkResult;
 use Modules\Shared\Support\AdminTranslations;
 use Modules\Shared\Support\MoneyFormatter;
 use Modules\Shared\Support\StoreClock;
@@ -114,8 +115,16 @@ final class HandleInertiaRequests extends Middleware
     public function handle(Request $request, Closure $next): Response
     {
         $toasts = [];
+        $bulkResult = $request->hasSession() ? $request->session()->get(BulkResult::FLASH) : null;
+        if (is_array($bulkResult)) {
+            Inertia::flash('bulkResult', $bulkResult);
+        }
         foreach (self::TOAST_TONES as $tone) {
             $message = $request->hasSession() ? $request->session()->get($tone) : null;
+            // Hộp kết quả hàng loạt đã có câu tóm tắt: không hiện thêm thông báo thành công.
+            if (is_array($bulkResult) && $tone === 'success') {
+                continue;
+            }
             if (is_string($message) && $message !== '') {
                 $toasts[] = ['type' => $tone, 'message' => $message];
             }

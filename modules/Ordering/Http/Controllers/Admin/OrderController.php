@@ -51,6 +51,7 @@ use Modules\Ordering\Persistence\Models\OrderLine;
 use Modules\Pricing\Contracts\PriceListNames;
 use Modules\Shared\Contracts\ShippingAddresses;
 use Modules\Shared\Domain\BusinessRuleViolation;
+use Modules\Shared\Http\BulkResult;
 use Modules\Shared\Http\ListFilters;
 use Modules\Shared\Http\ListPage;
 use Modules\Shared\Http\ListSort;
@@ -418,7 +419,8 @@ final class OrderController
     }
 
     /**
-     * Xác nhận hàng loạt (danh sách đơn): đơn không còn chờ xác nhận được bỏ qua, không làm hỏng cả lô.
+     * Xác nhận hàng loạt (danh sách đơn): đơn không còn chờ xác nhận hoặc bị plugin chặn được bỏ qua kèm lý do, không
+     * làm hỏng cả lô.
      */
     public function bulkConfirm(Request $request, OrderCommands $commands): RedirectResponse
     {
@@ -426,23 +428,29 @@ final class OrderController
         $data = $request->validate(['ids' => ['required', 'array', 'min:1', 'max:200'], 'ids.*' => ['integer', 'min:1']]);
 
         $confirmed = 0;
-        $blocked = [];
+        $result = new BulkResult;
         foreach ($this->queries->ordersByIds($data['ids']) as $order) {
+            $url = route('admin.orders.orders.show', $order);
             if (! OrderStateMachine::can($order->order_status, OrderStatus::Confirmed)) {
+                $result->skip($order->number, $this->notPending($order), $url);
+
                 continue;
             }
             try {
                 $commands->confirm($order->id, 'staff_confirmed_bulk');
                 $confirmed++;
-            } catch (OrderActionRejected $exception) {
-                // Plugin chặn (vani.order.before_confirm) — báo lý do theo đơn; đơn đổi trạng thái ở nơi khác: bỏ qua.
-                $blocked[] = "{$order->number}: {$exception->getMessage()}";
-            } catch (BusinessRuleViolation) {
+            } catch (BusinessRuleViolation $exception) {
+                // Plugin chặn (vani.order.before_confirm) hoặc đơn vừa đổi trạng thái ở nơi khác.
+                $result->skip($order->number, $exception->getMessage(), $url);
             }
         }
-        $message = __('ordering::messages.bulk_confirmed', ['count' => $confirmed, 'skipped' => count($data['ids']) - $confirmed]);
 
-        return $blocked === [] ? back()->with('success', $message) : back()->with('success', $message)->withErrors(['business' => implode(' · ', array_slice($blocked, 0, 5))]);
+        return $result->flash(back(), __('ordering::messages.bulk_confirmed', ['count' => $confirmed, 'skipped' => count($data['ids']) - $confirmed]));
+    }
+
+    private function notPending(Order $order): string
+    {
+        return __('ordering::messages.bulk_skip_not_pending', ['status' => __("ordering::labels.order_status.{$order->order_status->value}")]);
     }
 
     /**
@@ -469,19 +477,28 @@ final class OrderController
         $data = $request->validate(['ids' => ['required', 'array', 'min:1', 'max:200'], 'ids.*' => ['integer', 'min:1']]);
         ExternalCalls::guard("ordering.confirmation:{$channel}");
         $sent = 0;
+        $result = new BulkResult;
         foreach ($this->queries->ordersByIds($data['ids']) as $order) {
+            $url = route('admin.orders.orders.show', $order);
             $view = $reader->find($order->id);
             if ($view === null || ! OrderStateMachine::can($order->order_status, OrderStatus::Confirmed)) {
+                $result->skip($order->number, $this->notPending($order), $url);
+
                 continue;
             }
             try {
                 $commands->addNote($order->id, __('ordering::texts.order_controller.confirmation_request_via_label', ['label' => $found->label()]).$found->request($view));
                 $sent++;
-            } catch (BusinessRuleViolation) {
+            } catch (BusinessRuleViolation $exception) {
+                $result->skip($order->number, $exception->getMessage(), $url);
+            } catch (Throwable $exception) {
+                // Kênh gửi của plugin lỗi ở một đơn: các đơn trước đã gửi, không để cả lô báo lỗi rồi bị gửi lại.
+                report($exception);
+                $result->skip($order->number, __('ordering::messages.bulk_skip_send_failed'), $url);
             }
         }
 
-        return back()->with('success', __('ordering::messages.bulk_confirmation_sent', ['count' => $sent, 'channel' => $found->label(), 'skipped' => count($data['ids']) - $sent]));
+        return $result->flash(back(), __('ordering::messages.bulk_confirmation_sent', ['count' => $sent, 'channel' => $found->label(), 'skipped' => count($data['ids']) - $sent]));
     }
 
     public function confirm(Order $order, Request $request, OrderCommands $commands): RedirectResponse

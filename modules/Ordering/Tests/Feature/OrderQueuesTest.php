@@ -70,7 +70,9 @@ it('thẻ hàng đợi: số đếm và lọc theo giai đoạn vận hành; c�
 
     // Xác nhận hàng loạt: đơn không còn chờ xác nhận (đang giao) bị bỏ qua. Xác nhận → Fulfillment tự tạo vận đơn → Chờ đóng gói.
     $this->post("{$this->url}/bulk-confirm", ['ids' => [$a->id, $b->id, $shipping->id]])->assertRedirect()
-        ->assertSessionHas('success', 'Đã xác nhận 2 đơn; bỏ qua 1 đơn không còn chờ xác nhận.');
+        ->assertSessionHas('success', 'Đã xác nhận 2 đơn; bỏ qua 1 đơn không còn chờ xác nhận.')
+        ->assertSessionHas('bulk_result.skipped', fn (array $skipped): bool => count($skipped) === 1 && $skipped[0]['label'] === $shipping->number
+            && str_contains($skipped[0]['reason'], 'không còn chờ xác nhận') && $skipped[0]['url'] === route('admin.orders.orders.show', $shipping));
     $this->get("{$this->url}?stage=to_ship")->assertInertia(fn (Assert $page) => $page->has('orders', 2)
         ->where("extensions.values.{$a->id}.shipments", 'Chưa có mã — Chờ đặt vận đơn'));
 });
@@ -83,13 +85,17 @@ it('Fulfillment hàng loạt: tạo vận đơn cho đơn đã xác nhận chưa
 
     $pending = ($this->place)();
     $this->post('/admin/fulfillment/shipments/bulk-create', ['ids' => [$a->id, $b->id, $pending->id]])->assertRedirect()
-        ->assertSessionHas('success', 'Đã tạo vận đơn cho 2 đơn; bỏ qua 1 đơn chưa xác nhận hoặc đã có vận đơn.');
+        ->assertSessionHas('success', 'Đã tạo vận đơn cho 2 đơn; bỏ qua 1 đơn chưa xác nhận hoặc đã có vận đơn.')
+        ->assertSessionHas('bulk_result.skipped', fn (array $skipped): bool => array_column($skipped, 'reason', 'label') === [$pending->number => 'Đơn đang ở trạng thái "Chờ xác nhận", chưa tạo vận đơn được.']);
     expect(Shipment::query()->count())->toBe(2);
 
     $shipment = Shipment::query()->where('order_id', $a->id)->sole();
     $this->post("/admin/fulfillment/shipments/{$shipment->id}/book", ['tracking_number' => 'GHN123', 'service_code' => 'GHN'])->assertRedirect();
-    $this->post('/admin/fulfillment/shipments/bulk-hand-over', ['ids' => [$a->id, $b->id]])->assertRedirect()
-        ->assertSessionHas('success', 'Đã ghi nhận bàn giao 1 vận đơn cho hãng.');
+    $this->post('/admin/fulfillment/shipments/bulk-hand-over', ['ids' => [$a->id, $b->id, $pending->id]])->assertRedirect()
+        ->assertSessionHas('success', 'Đã ghi nhận bàn giao 1 vận đơn cho hãng.')
+        ->assertSessionHas('bulk_result.skipped', fn (array $skipped): bool => array_column($skipped, 'reason', 'label') === [
+            $b->number => 'Vận đơn chưa có mã — nhập mã trước.', $pending->number => 'Đơn chưa có vận đơn.',
+        ]);
 
     expect($shipment->fresh()->status->value)->toBe('picked_up');
     $this->get("{$this->url}?stage=shipping")->assertInertia(fn (Assert $page) => $page->has('orders', 1)->where('orders.0.id', $a->id)

@@ -16,6 +16,7 @@ use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Ordering\Contracts\OrderActionRejected;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Shared\Domain\BusinessRuleViolation;
+use Modules\Shared\Http\BulkResult;
 
 /**
  * Admin → Đơn hàng: đổi trạng thái đơn (ô chọn, hàng loạt, hoàn tất sớm). Quy tắc nằm ở OrderStatusChanger; controller
@@ -43,7 +44,7 @@ final class OrderStatusController
     }
 
     /**
-     * Đổi trạng thái hàng loạt: đơn bị chặn, thiếu quyền hoặc lỗi nghiệp vụ được bỏ qua — không hỏng cả lô.
+     * Đổi trạng thái hàng loạt: đơn bị chặn, thiếu quyền hoặc lỗi nghiệp vụ được bỏ qua kèm lý do — không hỏng cả lô.
      */
     public function bulkStatus(Request $request, OrderStatusChanger $changer): RedirectResponse
     {
@@ -56,26 +57,29 @@ final class OrderStatusController
         $note = $data['reason'] ?? null;
         $reasonCode = $data['reason_code'] ?? null;
         $changer->resolveReason($to, $note, $reasonCode); // mã lý do sai → báo lỗi trước khi đổi đơn nào
-        $eligible = $this->queries->ordersByIds($data['ids'])->filter(function (Order $order) use ($changer, $to, $note): bool {
+        $result = new BulkResult;
+        $eligible = [];
+        foreach ($this->queries->ordersByIds($data['ids']) as $order) {
             $plan = $changer->plan($order, $to);
             if ($plan['mode'] === null || ! Gate::allows((string) $plan['permission'])) {
-                return false;
+                $result->skip($order->number, $plan['blocked'] ?? __('ordering::messages.bulk_skip_forbidden'), route('admin.orders.orders.show', $order));
+
+                continue;
             }
             $changer->assertNote($plan, $note);
-
-            return true;
-        });
+            $eligible[] = $order;
+        }
         $changed = 0;
         foreach ($eligible as $order) {
             try {
                 $changer->change($order, $to, $note, $reasonCode);
                 $changed++;
-            } catch (BusinessRuleViolation) {
-                // Đơn đổi trạng thái giữa chừng: bỏ qua.
+            } catch (BusinessRuleViolation $exception) {
+                $result->skip($order->number, $exception->getMessage(), route('admin.orders.orders.show', $order));
             }
         }
 
-        return back()->with('success', __('ordering::messages.bulk_status_changed', ['count' => $changed, 'skipped' => count(array_unique($data['ids'])) - $changed]));
+        return $result->flash(back(), __('ordering::messages.bulk_status_changed', ['count' => $changed, 'skipped' => count(array_unique($data['ids'])) - $changed]));
     }
 
     /** @return array<string, list<Enum|string>> */
