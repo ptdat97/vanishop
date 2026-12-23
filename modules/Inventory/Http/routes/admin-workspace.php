@@ -38,3 +38,4 @@ Route::put('stock/location/{location}', [StockController::class, 'updateLocation
 
 Route::get('reconciliations', [ReconciliationController::class, 'index'])->name('reconciliations.index');
 Route::get('reconciliations/{reconciliation}', [ReconciliationController::class, 'show'])->name('reconciliations.show');
+Route::post('reconciliations/{reconciliation}/holds', [ReconciliationController::class, 'settleHold'])->name('reconciliations.holds');

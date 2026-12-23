@@ -6,7 +6,7 @@ namespace Modules\Inventory\Contracts;
 
 /**
  * Service contract: rà hàng đang giữ. Inventory không biết đơn, nên module sở hữu khoá giữ hàng (Ordering) quyết định khoá
- * nào đã mồ côi rồi báo lại. Chỉ đọc và ghi phiên đối soát, không nhả hay chốt hàng.
+ * nào đã mồ côi rồi báo lại. Chỉ đọc và ghi phiên đối soát; nhả hay trừ kho do nhân viên bấm, qua {@see ReservationOwner}.
  */
 interface HeldReservations
 {

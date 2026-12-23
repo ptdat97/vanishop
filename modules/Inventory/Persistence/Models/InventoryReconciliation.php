@@ -30,6 +30,8 @@ final class InventoryReconciliation extends Model
     /** source của lần rà hàng giữ mồ côi (vani:orders:verify-holds). */
     public const string SOURCE_ORPHAN_HOLDS = 'orphan_holds';
 
+    public $timestamps = false;
+
     protected $guarded = ['id'];
 
     protected function casts(): array
@@ -50,6 +52,6 @@ final class InventoryReconciliation extends Model
      */
     public function lines(): HasMany
     {
-        return $this->hasMany(InventoryReconciliationLine::class);
+        return $this->hasMany(InventoryReconciliationLine::class, 'reconciliation_id');
     }
 }

@@ -13,6 +13,7 @@ use Modules\Extension\Contracts\Flows;
 use Modules\Extension\Facades\Hook;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\PermissionRegistry;
+use Modules\Inventory\Contracts\ReservationOwner;
 use Modules\Ordering\Application\CancellationReasons;
 use Modules\Ordering\Application\CatalogLineComponents;
 use Modules\Ordering\Application\CustomerDeletionGuard;
@@ -26,6 +27,7 @@ use Modules\Ordering\Application\OrderedVariants;
 use Modules\Ordering\Application\OrderFactory;
 use Modules\Ordering\Application\OrderingFlows;
 use Modules\Ordering\Application\OrderReceipt;
+use Modules\Ordering\Application\OrderReservationOwner;
 use Modules\Ordering\Application\OrderRiskService;
 use Modules\Ordering\Application\OrderTransitionService;
 use Modules\Ordering\Application\ProductSalesInsights;
@@ -67,6 +69,8 @@ final class OrderingServiceProvider extends ModuleServiceProvider
         // Màn hình Admin của module mở cho plugin thêm form/cột/lọc/thao tác/tab (ADR-030).
         $this->app->make(AdminScreen::class)->declareResource('order');
         $this->app->bind(OrderReader::class, EloquentOrderReader::class);
+        // Màn Đối soát tồn kho: hàng còn giữ của đơn đã đóng được nhả hay trừ kho (L124).
+        $this->app->bind(ReservationOwner::class, OrderReservationOwner::class);
         $this->app->bind(OrderStatistics::class, EloquentOrderStatistics::class);
         $this->app->bind(OrderTransitions::class, OrderTransitionService::class);
         // EP v3 X2: lệnh của nhân viên cho plugin tự động hoá; tín hiệu rủi ro đã gộp.

@@ -27,6 +27,7 @@ use Illuminate\Support\Carbon;
  * @property int $actual
  * @property int $difference
  * @property string|null $note
+ * @property list<string>|null $reservation_keys khoá giữ hàng của dòng `orphan_hold`
  * @property Carbon $detected_at
  * @property Carbon|null $resolved_at
  * @property string|null $resolution
@@ -43,6 +44,11 @@ final class InventoryReconciliationLine extends Model
 
     public const string RESOLUTION_REJECTED = 'rejected';
 
+    /** Nhân viên đã nhả hoặc trừ kho mọi hàng giữ của dòng `orphan_hold`. */
+    public const string RESOLUTION_SETTLED = 'settled';
+
+    public $timestamps = false;
+
     protected $guarded = ['id'];
 
     protected function casts(): array
@@ -54,6 +60,7 @@ final class InventoryReconciliationLine extends Model
             'expected' => 'integer',
             'actual' => 'integer',
             'difference' => 'integer',
+            'reservation_keys' => 'array',
             'detected_at' => 'immutable_datetime',
             'resolved_at' => 'immutable_datetime',
         ];

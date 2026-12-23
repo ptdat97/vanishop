@@ -32,14 +32,15 @@ final class HeldReservationAudit implements HeldReservations
 
     public function reportOrphans(int $checked, array $orphans): int
     {
-        /** @var array<string, array{location_id: int, variant_id: int, quantity: int, labels: list<string>}> $held */
+        /** @var array<string, array{location_id: int, variant_id: int, quantity: int, keys: list<string>, labels: list<string>}> $held */
         $held = [];
         foreach (array_chunk(array_keys($orphans), self::CHUNK) as $keys) {
             $rows = StockReservation::query()->where('status', ReservationStatus::Active)->whereIn('reservation_key', $keys)->orderBy('id')->get();
             foreach ($rows as $row) {
                 $pair = "{$row->location_id}:{$row->variant_id}";
-                $held[$pair] ??= ['location_id' => $row->location_id, 'variant_id' => $row->variant_id, 'quantity' => 0, 'labels' => []];
+                $held[$pair] ??= ['location_id' => $row->location_id, 'variant_id' => $row->variant_id, 'quantity' => 0, 'keys' => [], 'labels' => []];
                 $held[$pair]['quantity'] += $row->quantity;
+                $held[$pair]['keys'][] = $row->reservation_key;
                 $held[$pair]['labels'][] = $orphans[$row->reservation_key];
             }
         }
@@ -53,7 +54,8 @@ final class HeldReservationAudit implements HeldReservations
                 'reconciliation_id' => $runId, 'location_id' => $line['location_id'], 'variant_id' => $line['variant_id'],
                 'classification' => InventoryReconciliationLine::CLASSIFICATION_ORPHAN_HOLD,
                 'expected' => 0, 'actual' => $line['quantity'], 'difference' => -$line['quantity'],
-                'note' => Str::limit(implode(', ', array_unique($line['labels'])), 250, '…'), 'detected_at' => now(),
+                'note' => Str::limit(implode(', ', array_unique($line['labels'])), 250, '…'),
+                'reservation_keys' => json_encode(array_values(array_unique($line['keys'])), JSON_THROW_ON_ERROR), 'detected_at' => now(),
             ], array_values($held)));
         }, attempts: 3);
         $this->metrics->increment('inventory.reconciliation_mismatch', count($held), InventoryReconciliation::SOURCE_ORPHAN_HOLDS);

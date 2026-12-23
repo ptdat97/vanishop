@@ -52,4 +52,10 @@ return [
     'reconcile_source_required' => '--source is required and must not be "vanishop".',
     'reconcile_input_required' => 'Provide either --file or --json with the snapshot.',
     'reconcile_invalid_json' => 'Invalid snapshot JSON.',
+
+    'hold_released' => 'Stock released, this quantity can be sold again.',
+    'hold_committed' => 'Stock deducted.',
+    'hold_already_settled' => 'This order no longer holds stock; someone has already handled it.',
+    'hold_not_in_run' => 'The order is not part of this reconciliation.',
+    'hold_action_changed' => 'The order status does not allow this action. Reload the page to see the current status.',
 ];

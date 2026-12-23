@@ -1002,6 +1002,14 @@ interface Modules\Inventory\Contracts\Backorders
   waitingFor(string $reservationKey): array
 class Modules\Inventory\Contracts\Data\BackorderAllowance
   __construct(int $limit, ?string $expectedOn = NULL)
+enum Modules\Inventory\Contracts\Data\HeldAction
+  const Release = \Modules\Inventory\Contracts\Data\HeldAction::Release
+  const Commit = \Modules\Inventory\Contracts\Data\HeldAction::Commit
+  static cases(): array
+  static from(string|int $value): static
+  static tryFrom(string|int $value): ?static
+class Modules\Inventory\Contracts\Data\HeldOwnerView
+  __construct(string $label, string $status, ?string $url, ?Modules\Inventory\Contracts\Data\HeldAction $action)
 class Modules\Inventory\Contracts\Data\IncomingStockData
   __construct(int $variantId, int $quantity, ?string $expectedOn, string $source)
 class Modules\Inventory\Contracts\Data\LocationData
@@ -1069,6 +1077,9 @@ class Modules\Inventory\Contracts\NotStockAuthority extends Modules\Shared\Domai
   errorCode(): string
   status(): int
   details(): array
+interface Modules\Inventory\Contracts\ReservationOwner
+  describe(array $keys): array
+  lockAction(string $key): ?Modules\Inventory\Contracts\Data\HeldAction
 interface Modules\Inventory\Contracts\StockImporter
   setOnHand(array $quantities, ?string $locationCode, string $reason): array
 interface Modules\Inventory\Contracts\StockJournal

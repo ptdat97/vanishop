@@ -52,4 +52,10 @@ return [
     'reconcile_source_required' => '--source là bắt buộc và phải khác "vanishop".',
     'reconcile_input_required' => 'Cần --file hoặc --json cho snapshot.',
     'reconcile_invalid_json' => 'JSON snapshot không hợp lệ.',
+
+    'hold_released' => 'Đã nhả hàng, số lượng này bán lại được.',
+    'hold_committed' => 'Đã trừ kho.',
+    'hold_already_settled' => 'Đơn này không còn giữ hàng, có người đã xử lý trước.',
+    'hold_not_in_run' => 'Đơn không thuộc phiên đối soát này.',
+    'hold_action_changed' => 'Trạng thái đơn không cho phép thao tác này. Tải lại trang để xem trạng thái mới.',
 ];

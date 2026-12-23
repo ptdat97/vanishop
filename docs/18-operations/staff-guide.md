@@ -87,6 +87,7 @@ Mục **Giao hàng** chia vận đơn theo việc: Chờ đặt hãng · Chờ b
 | Kiểm kê | Tồn kho → **Kiểm kê** → tạo phiên → nhập số đếm → **Áp dụng** | Hệ thống chỉ ghi phần chênh, hàng bán trong lúc đếm không bị ghi đè |
 | Xem lịch sử | Tồn kho → sổ biến động | Ai đổi, lúc nào, vì sao |
 | Đối soát | Tồn kho → đối soát | Hệ thống tự kiểm hằng đêm; dòng lệch cần quản lý xem |
+| Đơn đã đóng còn giữ hàng | Tồn kho → đối soát → mở phiên → **Nhả hàng** (đơn đã huỷ) hoặc **Trừ kho** (đơn đã giao, hoàn tất) | Chỉ nhả khi hàng còn trong kho. Đơn không có nút thì đếm hàng thực tế rồi báo quản lý. Mọi lần bấm đều có nhật ký |
 
 ## 9. Khi có sự cố
 

@@ -24,6 +24,8 @@ Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)):
 
 - **Mới — `Returns\Contracts\ReturnStatistics::resolvedByOrders(array $orderIds)` (L123):** yêu cầu trả đã hoàn tất theo đơn gốc, cùng dữ liệu với event `ReturnResolved` và thêm `resolved_at`. Không phá vỡ. Plugin đi kèm đã dùng: `vani.loyalty` (`vani:loyalty:replay`).
 
+- **Mới — contract giữa module `Inventory\Contracts\ReservationOwner` (L124):** Ordering cho biết khoá giữ hàng thuộc đơn nào và được nhả hay trừ kho (`HeldOwnerView`, `HeldAction`), dùng cho nút **Nhả hàng** / **Trừ kho** ở màn Đối soát tồn kho. Thêm cột `inventory_reconciliation_lines.reservation_keys` (chạy `migrate`); phiên cũ không có nút, lượt rà kế tiếp mới có. Không mở cho plugin, không phá vỡ.
+
 - **Mới — contract giữa module `Inventory\Contracts\HeldReservations` (L124):** `active()` liệt kê khoá còn hàng giữ, `reportOrphans()` ghi phiên đối soát `orphan_holds`. Ordering dùng trong `vani:orders:verify-holds`. Không mở cho plugin, không phá vỡ.
 
 - **Hoàn tiền không mất khi tiến trình chết sau commit (L122):** lệnh hoàn khoản thu trùng/về muộn được ghi cùng transaction với việc ghi nhận tiền, nên listener của `PaymentCaptured` có thể thấy khoản đã ở trạng thái `refunded`. `TracksRefunds`: `vani:payment:refunds` gọi `refund()` cùng khoá idempotency khi cổng chưa từng trả lời lệnh hoàn, chỉ gọi `refundStatus()` sau đó. Chữ ký không đổi, plugin trong repo không phải sửa.

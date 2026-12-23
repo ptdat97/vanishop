@@ -6,10 +6,14 @@ namespace Modules\Inventory\Application;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Modules\Catalog\Contracts\VariantDirectory;
+use Modules\Inventory\Contracts\ReservationOwner;
+use Modules\Inventory\Domain\ReservationStatus;
 use Modules\Inventory\Persistence\Models\InventoryReconciliation;
 use Modules\Inventory\Persistence\Models\InventoryReconciliationLine;
 use Modules\Inventory\Persistence\Models\Location;
+use Modules\Inventory\Persistence\Models\StockReservation;
 use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\StoreClock;
 
@@ -18,7 +22,7 @@ use Modules\Shared\Support\StoreClock;
  */
 final class ReconciliationQueries
 {
-    public function __construct(private readonly VariantDirectory $variants) {}
+    public function __construct(private readonly VariantDirectory $variants, private readonly ReservationOwner $owner) {}
 
     /**
      * @return LengthAwarePaginator<int, array<string, mixed>>
@@ -93,6 +97,38 @@ final class ReconciliationQueries
             'resolved_at' => $this->formatDate($line->resolved_at),
             'resolution' => $line->resolution,
         ])->all();
+    }
+
+    /**
+     * Đơn còn giữ hàng trong các dòng của phiên, theo hàng giữ lúc này (đơn đã xử lý thì không còn). Khoá không có đơn vẫn
+     * hiện nhưng không có thao tác.
+     *
+     * @return list<array{key: string, label: string, status: string|null, url: string|null, items: string, action: string|null}>
+     */
+    public function holds(int $reconciliationId): array
+    {
+        $keys = InventoryReconciliationLine::query()->where('reconciliation_id', $reconciliationId)->whereNull('resolved_at')->whereNotNull('reservation_keys')
+            ->pluck('reservation_keys')->flatten()->unique()->values()->all();
+        if ($keys === []) {
+            return [];
+        }
+        $held = StockReservation::query()->where('status', ReservationStatus::Active)->whereIn('reservation_key', $keys)->orderBy('id')->get();
+        $variants = $this->variants->find($held->pluck('variant_id')->unique()->values()->all());
+        $owners = $this->owner->describe($held->pluck('reservation_key')->unique()->values()->all());
+        $holds = [];
+        foreach ($held->groupBy('reservation_key') as $key => $rows) {
+            $owner = $owners[$key] ?? null;
+            $holds[] = [
+                'key' => (string) $key,
+                'label' => $owner->label ?? (string) $key,
+                'status' => $owner?->status,
+                'url' => $owner?->url,
+                'items' => $rows->groupBy('variant_id')->map(fn (Collection $of, int|string $id): string => ($variants[(int) $id]->sku ?? '#'.$id).' × '.$of->sum('quantity'))->implode(', '),
+                'action' => $owner?->action?->value,
+            ];
+        }
+
+        return $holds;
     }
 
     private function formatDate(mixed $date): ?string
