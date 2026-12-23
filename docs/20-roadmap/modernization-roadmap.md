@@ -164,6 +164,8 @@ Bắt đầu bằng P0-1 và P0-4 vì không phải chờ hạ tầng. P0-3, P0-
 
 ### P1-5. Diễn tập nâng cấp và rollback
 
+> 🟡 Đã thử trên staging Docker 2026-12-23, dữ liệu demo. Khách giả lập đặt 90 đơn/phút trong lúc nâng `d7481db0` → `027be66e`, quay lui mã (giữ schema mới), rồi nâng lại. 151 đơn được xác nhận đều có trong DB, không trùng, tiền và hàng giữ khớp; các lệnh đối soát và `vani:plugin:doctor` không báo lỗi. Mỗi lần đổi container gián đoạn 1,1–2,2 giây. Tắt rồi bật lại 15 plugin có dữ liệu: bảng `plg_*` không đổi, trang khách và trang Admin chính vẫn mở; `vani.warehouse` từ chối tắt khi còn phiếu chuyển kho đang đi đường (đúng thiết kế, `--force` tắt được). Chưa thử: migration không tương thích ngược. Còn lặp lại trên máy chủ Viettel theo quy trình đổi `current` trước cổng B.
+
 - **Loại:** Must Have trước cổng B.
 - **Vấn đề:** chưa thử nâng cấp với đúng bộ plugin mở bán.
 - **Giải pháp:** nâng cấp staging từ SHA đang chạy, tạo đơn trong lúc chuyển, rollback; tắt rồi bật lại từng plugin có dữ liệu.
