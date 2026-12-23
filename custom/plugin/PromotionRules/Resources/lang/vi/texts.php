@@ -26,13 +26,11 @@ return [
     ],
     'in_brands_rule' => [
         'brand' => 'Thuộc thương hiệu',
-        'every_slug_slugs_must_non' => 'Mỗi slug trong "slugs" phải là chuỗi không rỗng.',
-        'non_empty_slugs_list_required' => 'Cần khai báo danh sách slug "slugs" không rỗng.',
+        'brand_ids_required' => 'Cần khai báo danh sách id thương hiệu "brand_ids" không rỗng.',
     ],
     'in_collections_rule' => [
         'collection' => 'Thuộc bộ sưu tập',
-        'every_slug_slugs_must_non' => 'Mỗi slug trong "slugs" phải là chuỗi không rỗng.',
-        'non_empty_slugs_list_required' => 'Cần khai báo danh sách slug "slugs" không rỗng.',
+        'collection_ids_required' => 'Cần khai báo danh sách id bộ sưu tập "collection_ids" không rỗng.',
     ],
     'in_customer_groups_rule' => [
         'choose_least_one_customer_group' => 'Chọn ít nhất một nhóm khách (groups).',

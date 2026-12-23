@@ -145,17 +145,18 @@ it('MinQuantityRule: kiểm tra ngưỡng tổng số lượng', function () {
 
 it('InCollectionsRule: lọc các dòng thuộc bộ sưu tập', function () {
     $collections = Mockery::mock(CollectionDirectory::class);
-    $collections->shouldReceive('slugsForProducts')
+    $collections->shouldReceive('idsForProducts')
         ->with([10, 20])
         ->andReturn([
-            10 => ['he-2026', 'sale'],
-            20 => ['thu-2026'],
+            10 => [4, 9],
+            20 => [5],
         ]);
 
     $rule = new InCollectionsRule($collections);
     expect($rule->type())->toBe('in_collections')
-        ->and($rule->validateConfig(['slugs' => ['he-2026']]))->toBe([])
-        ->and($rule->validateConfig(['slugs' => []]))->not->toBeEmpty()
+        ->and($rule->validateConfig(['collection_ids' => [4]]))->toBe([])
+        ->and($rule->validateConfig(['collection_ids' => []]))->not->toBeEmpty()
+        ->and($rule->validateConfig(['collection_ids' => ['he-2026']]))->not->toBeEmpty()
         ->and($rule->validateConfig([]))->not->toBeEmpty();
 
     $lines = [
@@ -164,8 +165,8 @@ it('InCollectionsRule: lọc các dòng thuộc bộ sưu tập', function () {
     ];
     $ctx = makeContext($lines);
 
-    expect($rule->evaluate($ctx, ['slugs' => ['sale']], new Eligibility([1, 2]))->keys)->toBe([1])
-        ->and($rule->evaluate($ctx, ['slugs' => ['dong-2026']], new Eligibility([1, 2]))->keys)->toBe([]);
+    expect($rule->evaluate($ctx, ['collection_ids' => [9]], new Eligibility([1, 2]))->keys)->toBe([1])
+        ->and($rule->evaluate($ctx, ['collection_ids' => [6]], new Eligibility([1, 2]))->keys)->toBe([]);
 });
 
 it('FirstOrderOnlyRule: từ chối khách đã từng đặt đơn và khách vãng lai', function () {
@@ -185,12 +186,12 @@ it('FirstOrderOnlyRule: từ chối khách đã từng đặt đơn và khách v
         ->and($rule->evaluate(makeContext($lines, customerId: null), [], new Eligibility([1]))->keys)->toBe([]);
 });
 
-it('InBrandsRule: lọc các dòng thuộc thương hiệu chỉ định (theo slug), bỏ qua brand ẩn và dòng không brand', function () {
+it('InBrandsRule: lọc các dòng thuộc thương hiệu chỉ định (theo id), bỏ qua brand ẩn và dòng không brand', function () {
     $rule = app(InBrandsRule::class);
     expect($rule->type())->toBe('in_brands')
-        ->and($rule->validateConfig(['slugs' => ['brand-promo']]))->toBe([])
-        ->and($rule->validateConfig(['slugs' => []]))->not->toBeEmpty()
-        ->and($rule->validateConfig(['slugs' => ['']]))->not->toBeEmpty();
+        ->and($rule->validateConfig(['brand_ids' => [$this->brand->id]]))->toBe([])
+        ->and($rule->validateConfig(['brand_ids' => []]))->not->toBeEmpty()
+        ->and($rule->validateConfig(['brand_ids' => ['brand-promo']]))->not->toBeEmpty();
 
     $ctx = makeContext([
         makeLine(key: 1, brandId: $this->brand->id, productId: 10, quantity: 1, unitPrice: 100_000),
@@ -198,12 +199,12 @@ it('InBrandsRule: lọc các dòng thuộc thương hiệu chỉ định (theo s
         makeLine(key: 3, brandId: null, productId: 12, quantity: 1, unitPrice: 100_000),
     ]);
 
-    expect($rule->evaluate($ctx, ['slugs' => ['brand-promo']], new Eligibility([1, 2, 3]))->keys)->toBe([1])
-        ->and($rule->evaluate($ctx, ['slugs' => ['brand-promo', 'brand-other']], new Eligibility([2, 3]))->keys)->toBe([2])
-        ->and($rule->evaluate($ctx, ['slugs' => ['khong-co']], new Eligibility([1, 2, 3]))->keys)->toBe([]);
+    expect($rule->evaluate($ctx, ['brand_ids' => [$this->brand->id]], new Eligibility([1, 2, 3]))->keys)->toBe([1])
+        ->and($rule->evaluate($ctx, ['brand_ids' => [$this->brand->id, $this->otherBrand->id]], new Eligibility([2, 3]))->keys)->toBe([2])
+        ->and($rule->evaluate($ctx, ['brand_ids' => [999_999]], new Eligibility([1, 2, 3]))->keys)->toBe([]);
 
     $this->brand->update(['status' => 'hidden']);
-    expect($rule->evaluate($ctx, ['slugs' => ['brand-promo']], new Eligibility([1, 2, 3]))->keys)->toBe([]);
+    expect($rule->evaluate($ctx, ['brand_ids' => [$this->brand->id]], new Eligibility([1, 2, 3]))->keys)->toBe([]);
 });
 
 it('InCustomerGroupsRule / CustomerHasTagsRule: nhắm theo nhóm khách và tag; khách vãng lai không đủ điều kiện', function () {
@@ -308,13 +309,18 @@ it('giảm theo sản phẩm hoặc collection qua rule plugin, còn giảm cấ
     {
         public function slugsForProducts(array $productIds): array
         {
-            return [10 => ['featured'], 11 => ['regular']];
+            return [];
+        }
+
+        public function idsForProducts(array $productIds): array
+        {
+            return [10 => [1], 11 => [2]];
         }
     });
     $promotion = C::promotion(['action_type' => $type, 'action_config' => $config]);
     T::seed(fn () => $promotion->rules()->create([
         'rule_type' => $rule,
-        'config' => $rule === 'in_products' ? ['product_ids' => [10]] : ['slugs' => ['featured']],
+        'config' => $rule === 'in_products' ? ['product_ids' => [10]] : ['collection_ids' => [1]],
     ]));
     $result = app(PromotionEngine::class)->evaluate(makeContext([
         makeLine(1, null, 10, 2, 100_000),

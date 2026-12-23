@@ -53,7 +53,6 @@ final class Coupons
                 'max_discount' => in_array($data['discount_type'], ['percent', CouponTerms::SHIPPING], true) ? ($data['max_discount'] ?? null) : null,
                 'min_subtotal' => $data['min_subtotal'] ?? null, 'min_subtotal_basis' => $data['min_subtotal_basis'] ?? 'after_discount', 'scope_type' => $data['scope_type'],
                 'scope_values' => $data['scope_type'] === 'all' ? [] : array_values($data['scope_values'] ?? []),
-                'scope_slugs' => $data['scope_type'] === 'all' ? [] : array_values($data['scope_slugs'] ?? []),
                 'exclude_on_sale' => (bool) $data['exclude_on_sale'], 'customer_groups' => array_values($data['customer_groups'] ?? []),
                 'usage_limit' => $data['usage_limit'] ?? null, 'usage_per_customer' => $data['usage_per_customer'] ?? null,
                 'valid_days' => $coupon->kind === Coupon::KIND_TEMPLATE ? ($data['valid_days'] ?? null) : null,
@@ -124,7 +123,8 @@ final class Coupons
         }, 3);
     }
 
-    private function sync(Coupon $coupon): int
+    /** Đẩy điều kiện của mã sang khuyến mãi của Core; trả id khuyến mãi. */
+    public function sync(Coupon $coupon): int
     {
         try {
             return $this->promotions->sync(CouponCodeServiceProvider::ID, (string) $coupon->id, new ManagedPromotion(

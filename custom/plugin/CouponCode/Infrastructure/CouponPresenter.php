@@ -92,7 +92,7 @@ final class CouponPresenter
     public function forProduct(array $product, string $locale, int $now): array
     {
         $productId = (int) ($product['id'] ?? 0);
-        $brandSlug = isset($product['brand']['slug']) ? (string) $product['brand']['slug'] : null;
+        $brandId = isset($product['brand']['id']) ? (int) $product['brand']['id'] : null;
         $this->limitPageCache($now);
         $coupons = $this->runningPublic($now);
         if ($productId === 0 || $coupons === []) {
@@ -101,7 +101,7 @@ final class CouponPresenter
         // Danh mục/bộ sưu tập của sản phẩm chỉ tra khi có mã theo phạm vi đó.
         $scopes = array_map(fn (Coupon $coupon): string => (string) $coupon->scope_type, $coupons);
         $categoryIds = in_array('categories', $scopes, true) ? ($this->categories->idsForProducts([$productId])[$productId] ?? []) : [];
-        $collectionSlugs = in_array('collections', $scopes, true) ? ($this->collections->slugsForProducts([$productId])[$productId] ?? []) : [];
+        $collectionIds = in_array('collections', $scopes, true) ? ($this->collections->idsForProducts([$productId])[$productId] ?? []) : [];
         // Số lượt còn lại trên trang sản phẩm: như trang đã cache, cập nhật khi cache trang đổi (không xoá cache mỗi đơn).
         $usage = array_map(fn (array $row): ManagedPromotionUsage => new ManagedPromotionUsage(...$row), $this->shared->remember(
             CouponCodeServiceProvider::ID.':usage',
@@ -109,7 +109,7 @@ final class CouponPresenter
         ));
 
         return array_values(array_map(fn (Coupon $coupon): array => $this->offer($coupon, (string) $coupon->code, $locale, $usage, null),
-            array_filter($coupons, fn (Coupon $coupon): bool => CouponTerms::coversProduct($coupon, $productId, $brandSlug, $categoryIds, $collectionSlugs))));
+            array_filter($coupons, fn (Coupon $coupon): bool => CouponTerms::coversProduct($coupon, $productId, $brandId, $categoryIds, $collectionIds))));
     }
 
     /**

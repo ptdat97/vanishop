@@ -135,7 +135,7 @@ Rule tham chiếu: [InBrandsRule](../../custom/plugin/PromotionRules/Domain/Rule
 
 ### 6.1 Rule "thuộc brand"
 
-Rule `in_brands` (plugin `vani.promotion-rules`, Implemented) nhận danh sách slug thương hiệu, trả `Eligibility` gồm các dòng thuộc thương hiệu được chọn. Ví dụ "giảm 20% toàn bộ Urbanx" = promotion tự động + rule `in_brands` + action `percent_off_product`. Không cần phạm vi brand trong Core.
+Rule `in_brands` (plugin `vani.promotion-rules`, Implemented) nhận danh sách id thương hiệu (`brand_ids`; slug đổi được nên không dùng), trả `Eligibility` gồm các dòng thuộc thương hiệu được chọn. Ví dụ "giảm 20% toàn bộ Urbanx" = promotion tự động + rule `in_brands` + action `percent_off_product`. Không cần phạm vi brand trong Core.
 
 ## 7. Kiểm thử
 

@@ -23,8 +23,8 @@ final class CouponTerms
     private const array SCOPE_RULES = [
         'products' => ['in_products', 'product_ids'],
         'categories' => ['in_categories', 'category_ids'],
-        'collections' => ['in_collections', 'slugs'],
-        'brands' => ['in_brands', 'slugs'],
+        'collections' => ['in_collections', 'collection_ids'],
+        'brands' => ['in_brands', 'brand_ids'],
     ];
 
     public static function actionType(Coupon $coupon): string
@@ -59,8 +59,7 @@ final class CouponTerms
         $rules = [];
         if (isset(self::SCOPE_RULES[$coupon->scope_type])) {
             [$type, $key] = self::SCOPE_RULES[$coupon->scope_type];
-            $values = self::bySlug($coupon) ? array_map('strval', $coupon->scope_slugs) : array_map('intval', $coupon->scope_values);
-            $rules[] = ['type' => $type, 'config' => [$key => $values]];
+            $rules[] = ['type' => $type, 'config' => [$key => array_map('intval', $coupon->scope_values)]];
         }
         if ($coupon->exclude_on_sale) {
             $rules[] = ['type' => 'exclude_on_sale', 'config' => []];
@@ -79,25 +78,18 @@ final class CouponTerms
      * Mã có áp cho sản phẩm này không (chỉ xét phạm vi; giá sale, đơn tối thiểu, nhóm khách xét ở giỏ).
      *
      * @param  list<int>  $categoryIds  danh mục của sản phẩm kèm danh mục cha
-     * @param  list<string>  $collectionSlugs
+     * @param  list<int>  $collectionIds
      */
-    public static function coversProduct(Coupon $coupon, int $productId, ?string $brandSlug, array $categoryIds, array $collectionSlugs): bool
+    public static function coversProduct(Coupon $coupon, int $productId, ?int $brandId, array $categoryIds, array $collectionIds): bool
     {
         $ids = array_map('intval', $coupon->scope_values);
-        $slugs = array_map('strval', $coupon->scope_slugs);
 
         return match ($coupon->scope_type) {
             'products' => in_array($productId, $ids, true),
             'categories' => array_intersect($categoryIds, $ids) !== [],
-            'collections' => array_intersect($collectionSlugs, $slugs) !== [],
-            'brands' => $brandSlug !== null && in_array($brandSlug, $slugs, true),
+            'collections' => array_intersect($collectionIds, $ids) !== [],
+            'brands' => $brandId !== null && in_array($brandId, $ids, true),
             default => true,
         };
-    }
-
-    /** Bộ sưu tập/thương hiệu: rule của `vani.promotion-rules` nhận slug; sản phẩm/danh mục nhận id. */
-    public static function bySlug(Coupon $coupon): bool
-    {
-        return in_array($coupon->scope_type, ['collections', 'brands'], true);
     }
 }

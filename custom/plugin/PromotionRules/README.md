@@ -8,7 +8,8 @@ Plugin cung cấp điều kiện và cách tính giảm giá qua `vani.promotion
 |---|---|---|---|
 | `min_order_subtotal` | Giá trị đơn tối thiểu | `{"min_subtotal": 500000, "basis": "after_discount"}` | Tổng giá trị các dòng ứng viên phải đạt mức tối thiểu. `basis` (0.5.4): `after_discount` (mặc định) trừ phần đã giảm trước khuyến mãi này — khuyến mãi xét trước (priority cao hơn), và ở ưu đãi phí giao là toàn bộ giảm tiền hàng; `before_discount` tính trên thành tiền theo giá bán |
 | `min_quantity` | Số lượng sản phẩm tối thiểu | `{"min_quantity": 3}` | Tổng số lượng sản phẩm ứng viên phải đạt mức tối thiểu |
-| `in_collections` | Thuộc bộ sưu tập | `{"slugs": ["he-2026", "sale"]}` | Chỉ giảm cho sản phẩm thuộc ít nhất một bộ sưu tập chỉ định |
+| `in_collections` | Thuộc bộ sưu tập | `{"collection_ids": [4, 9]}` | Chỉ giảm cho sản phẩm thuộc ít nhất một bộ sưu tập chỉ định (đang hiển thị). So theo id: đổi slug không ảnh hưởng |
+| `in_brands` | Thuộc thương hiệu | `{"brand_ids": [2]}` | Chỉ giảm cho sản phẩm của thương hiệu chỉ định (đang hiển thị) |
 | `in_products` | Thuộc sản phẩm | `{"product_ids": [12, 15]}` | Chỉ giảm cho các sản phẩm chỉ định (mọi size/màu) |
 | `in_categories` | Thuộc danh mục | `{"category_ids": [3]}` | Chỉ giảm cho sản phẩm thuộc danh mục chỉ định, kể cả danh mục con |
 | `exclude_on_sale` | Không áp cho hàng đang giảm giá | `{}` | Bỏ dòng có giá sale/thành viên hoặc giá gạch |

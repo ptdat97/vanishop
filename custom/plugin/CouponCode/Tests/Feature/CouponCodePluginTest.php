@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia as Assert;
+use Modules\Catalog\Persistence\Models\Brand;
+use Modules\Catalog\Persistence\Models\ProductCollection;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as Catalog;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as Checkout;
 use Modules\Customer\Contracts\CustomerSegments;
@@ -356,10 +358,10 @@ it('danh sách mã: phân trang server 30 dòng, tìm theo mã hoặc tên, gi�
     $now = now();
     DB::table('plg_coupons')->insert(array_map(fn (int $i): array => [
         'kind' => 'shared', 'code' => sprintf('SALE%02d', $i), 'name' => "Mã số {$i}", 'translations' => '{}', 'discount_type' => 'amount', 'discount_value' => 10_000,
-        'scope_values' => '[]', 'scope_slugs' => '[]', 'customer_groups' => '[]', 'created_at' => $now, 'updated_at' => $now,
+        'scope_values' => '[]', 'customer_groups' => '[]', 'created_at' => $now, 'updated_at' => $now,
     ], range(1, 31)));
     DB::table('plg_coupons')->insert(['kind' => 'template', 'prefix' => 'VIP', 'name' => 'Tri ân khách VIP', 'translations' => '{}', 'discount_type' => 'percent', 'discount_value' => 5,
-        'scope_values' => '[]', 'scope_slugs' => '[]', 'customer_groups' => '[]', 'created_at' => $now, 'updated_at' => $now]);
+        'scope_values' => '[]', 'customer_groups' => '[]', 'created_at' => $now, 'updated_at' => $now]);
     manageCoupons($this);
 
     $this->get($this->base)->assertInertia(fn (Assert $page) => $page->has('coupons', 30)->where('pagination.total', 32)->where('pagination.last', 2));
@@ -382,7 +384,7 @@ it('danh sách mã: lọc theo trạng thái (đang chạy, sắp chạy, đã k
     $now = now();
     $row = fn (string $code, bool $active, ?string $starts, ?string $ends): array => [
         'kind' => 'shared', 'code' => $code, 'name' => "Mã {$code}", 'translations' => '{}', 'discount_type' => 'amount', 'discount_value' => 10_000,
-        'scope_values' => '[]', 'scope_slugs' => '[]', 'customer_groups' => '[]', 'active' => $active, 'starts_at' => $starts, 'ends_at' => $ends, 'created_at' => $now, 'updated_at' => $now,
+        'scope_values' => '[]', 'customer_groups' => '[]', 'active' => $active, 'starts_at' => $starts, 'ends_at' => $ends, 'created_at' => $now, 'updated_at' => $now,
     ];
     DB::table('plg_coupons')->insert([
         $row('CHAY', true, null, null),
@@ -397,4 +399,48 @@ it('danh sách mã: lọc theo trạng thái (đang chạy, sắp chạy, đã k
     }
     $this->get("{$this->base}?state=khac")->assertInertia(fn (Assert $page) => $page->has('coupons', 4)->where('filters.state', ''));
     $this->get("{$this->base}?sort=name&direction=asc")->assertInertia(fn (Assert $page) => $page->where('coupons.0.code', 'CHAY')->where('coupons.3.code', 'TAT')->where('sort.key', 'name'));
+});
+
+it('mã theo bộ sưu tập, thương hiệu: đổi slug vẫn áp ở giỏ và vẫn hiện trên trang sản phẩm; ẩn thì ngừng (L76)', function (string $scope) {
+    $target = Catalog::seed(function () use ($scope) {
+        if ($scope === 'brands') {
+            return Brand::query()->findOrFail($this->s->product->brand_id);
+        }
+        $collection = ProductCollection::query()->create(['slug' => 'he-2026', 'status' => 'active']);
+        $collection->products()->attach($this->s->product_id);
+
+        return $collection;
+    });
+    manageCoupons($this);
+    $this->post($this->base, couponPayload(['scope_type' => $scope, 'scope_values' => [$target->id]]))->assertSessionHasNoErrors();
+    auth('staff')->logout();
+    $offers = fn (): array => $this->getJson('/api/storefront/v1/x/vani-coupon-code/products/'.$this->s->product_id)->assertOk()->json('data.*.code');
+    $discount = function (): int {
+        [$cart, $headers] = apiCart($this, $this->s->id);
+
+        $this->putJson("/api/storefront/v1/carts/{$cart}/vouchers", ['voucher_codes' => ['GIAM10']], $headers);
+
+        return (int) $this->postJson("/api/storefront/v1/checkout/{$cart}/quote", Checkout::orderPayload(), $headers)->assertOk()->json('data.discount.amount');
+    };
+    expect($offers())->toBe(['GIAM10'])->and($discount())->toBe(20_000);
+
+    Catalog::seed(fn () => $target->update(['slug' => 'duong-dan-moi']));
+    expect($offers())->toBe(['GIAM10'])->and($discount())->toBe(20_000);
+
+    Catalog::seed(fn () => $target->update(['status' => 'hidden']));
+    expect($discount())->toBe(0);
+})->with(['collections', 'brands']);
+
+it('nâng cấp: mã đã lưu theo slug được chuyển điều kiện sang id (L76)', function () {
+    manageCoupons($this);
+    $brandId = (int) $this->s->product->brand_id;
+    $this->post($this->base, couponPayload(['scope_type' => 'brands', 'scope_values' => [$brandId]]))->assertSessionHasNoErrors();
+    $rule = DB::table('promotion_rules')->where('rule_type', 'in_brands');
+    $migration = require dirname(__DIR__, 2).'/Database/migrations/2026_12_23_000300_scope_coupons_by_id.php';
+    $migration->down();
+    $rule->update(['config' => json_encode(['slugs' => ['slug-cu']])]);
+
+    $migration->up();
+
+    expect(json_decode((string) DB::table('promotion_rules')->where('rule_type', 'in_brands')->value('config'), true))->toBe(['brand_ids' => [$brandId]]);
 });

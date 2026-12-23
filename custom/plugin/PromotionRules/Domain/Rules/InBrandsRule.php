@@ -11,7 +11,7 @@ use Modules\Promotion\Contracts\Data\PromotionContext;
 
 /**
  * Rule: chỉ áp dụng cho sản phẩm thuộc một trong các thương hiệu chỉ định (brand là thuộc tính catalog, ADR-028).
- * Cấu hình: {"slugs": ["urbanx", "lumiere"]}
+ * Cấu hình: {"brand_ids": [2, 5]} — id chứ không slug: slug đổi được. Thương hiệu đang ẩn không được giảm
  */
 final class InBrandsRule implements CartContentRule
 {
@@ -31,41 +31,13 @@ final class InBrandsRule implements CartContentRule
 
     public function validateConfig(array $config): array
     {
-        $slugs = $config['slugs'] ?? null;
-        if (! is_array($slugs) || $slugs === []) {
-            return [__('vani-promotion-rules::texts.in_brands_rule.non_empty_slugs_list_required')];
-        }
-
-        foreach ($slugs as $slug) {
-            if (! is_string($slug) || trim($slug) === '') {
-                return [__('vani-promotion-rules::texts.in_brands_rule.every_slug_slugs_must_non')];
-            }
-        }
-
-        return [];
+        return InProductsRule::validIds($config['brand_ids'] ?? null) ? [] : [__('vani-promotion-rules::texts.in_brands_rule.brand_ids_required')];
     }
 
     public function evaluate(PromotionContext $context, array $config, Eligibility $candidates): Eligibility
     {
-        $slugs = array_fill_keys(array_map('strval', (array) ($config['slugs'] ?? [])), true);
-        $brandIds = [];
-        foreach ($this->catalog->brands() as $brand) {
-            if (isset($slugs[$brand['slug']])) {
-                $brandIds[$brand['id']] = true;
-            }
-        }
-        if ($brandIds === []) {
-            return Eligibility::none();
-        }
+        $brandIds = array_intersect(array_column($this->catalog->brands(), 'id'), array_map('intval', (array) ($config['brand_ids'] ?? [])));
 
-        $matching = [];
-        foreach ($candidates->keys as $key) {
-            $brandId = $context->line($key)?->brandId;
-            if ($brandId !== null && isset($brandIds[$brandId])) {
-                $matching[] = $key;
-            }
-        }
-
-        return new Eligibility($matching);
+        return new Eligibility(array_values(array_filter($candidates->keys, fn (int $key): bool => in_array($context->line($key)?->brandId, $brandIds, true))));
     }
 }

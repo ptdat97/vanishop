@@ -10,8 +10,8 @@ use Modules\Promotion\Contracts\Data\Eligibility;
 use Modules\Promotion\Contracts\Data\PromotionContext;
 
 /**
- * Rule: chỉ áp dụng cho các sản phẩm thuộc một trong các bộ sưu tập chỉ định.
- * Cấu hình: {"slugs": ["he-2026", "giam-gia"]}
+ * Rule: chỉ áp dụng cho các sản phẩm thuộc một trong các bộ sưu tập chỉ định (đang hiển thị).
+ * Cấu hình: {"collection_ids": [4, 9]} — id chứ không slug: slug đổi được
  */
 final class InCollectionsRule implements CartContentRule
 {
@@ -31,53 +31,22 @@ final class InCollectionsRule implements CartContentRule
 
     public function validateConfig(array $config): array
     {
-        $slugs = $config['slugs'] ?? null;
-        if (! is_array($slugs) || $slugs === []) {
-            return [__('vani-promotion-rules::texts.in_collections_rule.non_empty_slugs_list_required')];
-        }
-
-        foreach ($slugs as $slug) {
-            if (! is_string($slug) || trim($slug) === '') {
-                return [__('vani-promotion-rules::texts.in_collections_rule.every_slug_slugs_must_non')];
-            }
-        }
-
-        return [];
+        return InProductsRule::validIds($config['collection_ids'] ?? null) ? [] : [__('vani-promotion-rules::texts.in_collections_rule.collection_ids_required')];
     }
 
     public function evaluate(PromotionContext $context, array $config, Eligibility $candidates): Eligibility
     {
-        $allowedSlugs = array_fill_keys((array) ($config['slugs'] ?? []), true);
-        if ($allowedSlugs === []) {
-            return Eligibility::none();
-        }
-
+        $wanted = array_map('intval', (array) ($config['collection_ids'] ?? []));
         $productIds = [];
         foreach ($candidates->keys as $key) {
-            $line = $context->line($key);
-            if ($line !== null) {
-                $productIds[] = $line->productId;
+            $productId = $context->line($key)?->productId;
+            if ($productId !== null) {
+                $productIds[] = $productId;
             }
         }
+        $byProduct = $this->collections->idsForProducts($productIds);
 
-        $productCollections = $this->collections->slugsForProducts($productIds);
-
-        $matchingKeys = [];
-        foreach ($candidates->keys as $key) {
-            $line = $context->line($key);
-            if ($line === null) {
-                continue;
-            }
-
-            $lineSlugs = $productCollections[$line->productId] ?? [];
-            foreach ($lineSlugs as $slug) {
-                if (isset($allowedSlugs[$slug])) {
-                    $matchingKeys[] = $key;
-                    break;
-                }
-            }
-        }
-
-        return new Eligibility($matchingKeys);
+        return new Eligibility(array_values(array_filter($candidates->keys,
+            fn (int $key): bool => array_intersect($byProduct[$context->line($key)->productId ?? 0] ?? [], $wanted) !== [])));
     }
 }

@@ -26,13 +26,11 @@ return [
     ],
     'in_brands_rule' => [
         'brand' => 'In brand',
-        'every_slug_slugs_must_non' => 'Every slug in "slugs" must be a non-empty string.',
-        'non_empty_slugs_list_required' => 'A non-empty "slugs" list is required.',
+        'brand_ids_required' => 'A non-empty list of brand ids "brand_ids" is required.',
     ],
     'in_collections_rule' => [
         'collection' => 'In collection',
-        'every_slug_slugs_must_non' => 'Every slug in "slugs" must be a non-empty string.',
-        'non_empty_slugs_list_required' => 'A non-empty "slugs" list is required.',
+        'collection_ids_required' => 'A non-empty list of collection ids "collection_ids" is required.',
     ],
     'in_customer_groups_rule' => [
         'choose_least_one_customer_group' => 'Choose at least one customer group (groups).',

@@ -353,27 +353,20 @@ final class CouponController
         }
         $data['public'] = (bool) ($data['public'] ?? false);
         $data['scope_values'] = array_map('intval', $data['scope_values'] ?? []);
-        $data['scope_slugs'] = $this->scopeSlugs((string) $data['scope_type'], $data['scope_values']);
+        $this->assertScopeVisible((string) $data['scope_type'], $data['scope_values']);
 
         return $data;
     }
 
     /**
-     * Bộ sưu tập/thương hiệu: rule nhận slug — chỉ lấy được của đối tượng đang hiển thị.
+     * Bộ sưu tập/thương hiệu đang ẩn không được giảm (rule chỉ xét đối tượng đang hiển thị): báo ngay khi lưu.
      *
      * @param  list<int>  $ids
-     * @return list<string>
      */
-    private function scopeSlugs(string $scope, array $ids): array
+    private function assertScopeVisible(string $scope, array $ids): void
     {
-        if (! in_array($scope, ['collections', 'brands'], true)) {
-            return [];
-        }
-        $visible = $this->catalog->visible(self::LOOKUP_KINDS[$scope], $ids, StoreLocale::default());
-        if (count($visible) !== count($ids)) {
+        if (in_array($scope, ['collections', 'brands'], true) && count($this->catalog->visible(self::LOOKUP_KINDS[$scope], $ids, StoreLocale::default())) !== count($ids)) {
             throw ValidationException::withMessages(['scope_values' => __('vani-coupon-code::texts.scope_hidden')]);
         }
-
-        return array_values(array_map(fn (array $row): string => $row['slug'], $visible));
     }
 }
