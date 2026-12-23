@@ -63,7 +63,7 @@ it('gán/gỡ danh mục hàng loạt: danh mục chính tự đặt khi chưa c
     Event::assertDispatchedTimes(ProductUpdated::class, 2);
 
     // Đã có rồi: không tính.
-    $this->post('/admin/catalog/products/bulk-edit', ['ids' => $ids, 'action' => 'category_add', 'target_id' => $this->women->id])->assertSessionHas('success', 'Đã cập nhật 0 sản phẩm.');
+    $this->post('/admin/catalog/products/bulk-edit', ['ids' => $ids, 'action' => 'category_add', 'target_id' => $this->women->id])->assertSessionHas('success', 'Đã cập nhật 0 sản phẩm. 2 sản phẩm đã đúng như vậy từ trước nên giữ nguyên.')->assertSessionMissing('bulk_result');
 
     $this->post('/admin/catalog/products/bulk-edit', ['ids' => [$this->dress->id], 'action' => 'category_remove', 'target_id' => $this->dresses->id]);
     expect($this->dress->fresh()->primary_category_id)->toBe($this->women->id);
@@ -128,7 +128,7 @@ it('lưu nhiều thay đổi phân loại và phát một lần cập nhật cho
     }
     expect($this->plain->fresh()->lock_version)->toBe(0);
 
-    $this->post('/admin/catalog/products/bulk-classify', $payload)->assertSessionHas('success', 'Đã cập nhật 0 sản phẩm.');
+    $this->post('/admin/catalog/products/bulk-classify', $payload)->assertSessionHas('success', 'Đã cập nhật 0 sản phẩm. 2 sản phẩm đã đúng như vậy từ trước nên giữ nguyên.')->assertSessionMissing('bulk_result');
     Event::assertDispatchedTimes(ProductUpdated::class, 2);
     expect($this->dress->fresh()->lock_version)->toBe(1);
 });
@@ -171,6 +171,16 @@ it('xoá hàng loạt sản phẩm chưa có đơn hàng, mọi trạng thái (l
     $this->post('/admin/catalog/products/bulk-delete', ['ids' => [$this->plain->id, $this->shirt->id]])
         ->assertSessionHas('success', 'Đã xoá 2 sản phẩm.');
     expect(Product::query()->whereKey([$this->plain->id, $this->shirt->id])->exists())->toBeFalse();
+});
+
+it('sản phẩm vừa bị xoá ở nơi khác được báo trong hộp kết quả, các sản phẩm còn lại vẫn đổi', function () {
+    $gone = [['label' => '#999999', 'reason' => 'Sản phẩm không còn tồn tại.', 'url' => null]];
+    $ids = [$this->shirt->id, 999_999];
+
+    $this->post('/admin/catalog/products/bulk-edit', ['ids' => $ids, 'action' => 'brand', 'target_id' => $this->lumiere->id])
+        ->assertSessionHas('success', 'Đã cập nhật 1 sản phẩm.')->assertSessionHas('bulk_result.skipped', $gone);
+    $this->post('/admin/catalog/products/bulk-status', ['ids' => $ids, 'status' => 'archived'])
+        ->assertSessionHas('success', 'Đã chuyển 1 sản phẩm sang "Lưu trữ".')->assertSessionHas('bulk_result.skipped', $gone);
 });
 
 it('chỉ xem catalog: không có thao tác hàng loạt, gọi trực tiếp bị 403', function () {

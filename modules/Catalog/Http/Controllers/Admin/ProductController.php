@@ -45,6 +45,7 @@ use Modules\Catalog\Persistence\Models\Variant;
 use Modules\Catalog\Persistence\Models\Video;
 use Modules\Extension\Contracts\AdminScreen;
 use Modules\Shared\Contracts\Settings;
+use Modules\Shared\Http\BulkResult;
 use Modules\Shared\Http\ListPage;
 use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\BulkRun;
@@ -186,9 +187,9 @@ final class ProductController
             'action' => ['required', Rule::in(ProductBulkEditor::ACTIONS)],
             'target_id' => [Rule::requiredIf($request->input('action') !== 'brand'), 'nullable', 'integer', 'min:1'],
         ]);
-        $changed = $editor->apply(array_map('intval', $data['ids']), $data['action'], isset($data['target_id']) ? (int) $data['target_id'] : null);
+        $result = $editor->apply(array_map('intval', $data['ids']), $data['action'], isset($data['target_id']) ? (int) $data['target_id'] : null);
 
-        return back()->with('success', __('catalog::messages.bulk_edited', ['count' => $changed]));
+        return $this->bulkChanged(__('catalog::messages.bulk_edited', ['count' => $result['changed']]), $result['unchanged'], $result['missing']);
     }
 
     public function bulkClassify(Request $request, ProductBulkEditor $editor): RedirectResponse
@@ -222,23 +223,43 @@ final class ProductController
             }
         }
 
-        $changed = $editor->classify(array_map('intval', $data['ids']), $changes);
+        $result = $editor->classify(array_map('intval', $data['ids']), $changes);
 
-        return back()->with('success', __('catalog::messages.bulk_edited', ['count' => $changed]));
+        return $this->bulkChanged(__('catalog::messages.bulk_edited', ['count' => $result['changed']]), $result['unchanged'], $result['missing']);
     }
 
     /**
-     * Xoá nhiều bản nháp; sản phẩm đã mở bán/ngừng bán được bỏ qua và báo lại.
+     * Sản phẩm đã đúng như yêu cầu từ trước không phải bị bỏ qua (chọn "tất cả kết quả lọc" thường gồm nhiều sản phẩm
+     * như vậy): chỉ đếm trong câu thông báo. Sản phẩm vừa bị xoá ở nơi khác thì vào hộp kết quả.
+     *
+     * @param  list<int>  $missing
+     */
+    private function bulkChanged(string $message, int $unchanged, array $missing): RedirectResponse
+    {
+        $result = new BulkResult;
+        foreach ($missing as $id) {
+            $result->skip("#{$id}", __('catalog::messages.bulk_skip_missing'));
+        }
+
+        return $result->flash(back(), $unchanged === 0 ? $message : $message.' '.__('catalog::messages.bulk_unchanged', ['count' => $unchanged]));
+    }
+
+    /**
+     * Xoá nhiều sản phẩm (mọi trạng thái); sản phẩm đã có đơn hàng hoặc lịch sử khác được bỏ qua kèm lý do.
      */
     public function bulkDelete(Request $request, ProductBulkEditor $editor): RedirectResponse
     {
         Gate::authorize('catalog.manage');
         $data = $request->validate(['ids' => ['required', 'array', 'min:1', 'max:'.self::BULK_MAX], 'ids.*' => ['integer', 'min:1']]);
-        $result = $editor->delete(array_map('intval', $data['ids']));
+        ['deleted' => $deleted, 'skipped' => $skipped] = $editor->delete(array_map('intval', $data['ids']));
+        $result = new BulkResult;
+        foreach ($skipped as ['product' => $product, 'usages' => $usages]) {
+            $result->skip($product->product_code, __('catalog::messages.bulk_skip_has_history', ['reasons' => ProductService::usageLabels($usages)]), route('admin.catalog.products.edit', $product));
+        }
 
-        return back()->with('success', $result['skipped'] === 0
-            ? __('catalog::messages.bulk_deleted', ['count' => $result['deleted']])
-            : __('catalog::messages.bulk_deleted_skipped', ['count' => $result['deleted'], 'skipped' => $result['skipped']]));
+        return $result->flash(back(), $skipped === []
+            ? __('catalog::messages.bulk_deleted', ['count' => $deleted])
+            : __('catalog::messages.bulk_deleted_skipped', ['count' => $deleted, 'skipped' => count($skipped)]));
     }
 
     /**
@@ -253,11 +274,19 @@ final class ProductController
         ]);
         $status = ProductStatus::from($data['status']);
         $changed = 0;
+        $unchanged = 0;
+        $missing = [];
         foreach (array_unique(array_map('intval', $data['ids'])) as $id) {
-            $changed += $this->queries->productExists($id) && $products->changeStatus($id, $status) ? 1 : 0;
+            if (! $this->queries->productExists($id)) {
+                $missing[] = $id;
+            } elseif ($products->changeStatus($id, $status)) {
+                $changed++;
+            } else {
+                $unchanged++;
+            }
         }
 
-        return back()->with('success', __('catalog::messages.bulk_status_changed', ['count' => $changed, 'status' => __("catalog::labels.product_status.{$status->value}")]));
+        return $this->bulkChanged(__('catalog::messages.bulk_status_changed', ['count' => $changed, 'status' => __("catalog::labels.product_status.{$status->value}")]), $unchanged, $missing);
     }
 
     /**

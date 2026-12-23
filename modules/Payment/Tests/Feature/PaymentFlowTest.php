@@ -359,8 +359,13 @@ it('đánh dấu nhiều dòng đối soát bằng một ghi chú và chỉ ghi 
     $this->post($url, ['ids' => $ids, 'note' => ''])->assertSessionHasErrors('note');
 
     $this->post($url, $payload)->assertSessionHasNoErrors()
-        ->assertSessionHas('success', 'Đã xử lý 2 dòng đối soát, bỏ qua 1 dòng không còn mở.');
-    $this->post($url, $payload)->assertSessionHas('success', 'Đã xử lý 0 dòng đối soát, bỏ qua 3 dòng không còn mở.');
+        ->assertSessionHas('success', 'Đã xử lý 2 dòng đối soát, bỏ qua 1 dòng không còn mở.')
+        ->assertSessionHas('bulk_result.skipped', [['label' => 'TX-3', 'reason' => 'Dòng đã khớp với đơn hàng, không cần xử lý.', 'url' => null]]);
+    $this->post($url, $payload)->assertSessionHas('success', 'Đã xử lý 0 dòng đối soát, bỏ qua 3 dòng không còn mở.')
+        ->assertSessionHas('bulk_result.skipped', fn (array $skipped): bool => array_column($skipped, 'reason', 'label') === [
+            'TX-1' => 'Dòng đã được đánh dấu xử lý từ trước.', 'TX-2' => 'Dòng đã được đánh dấu xử lý từ trước.', 'TX-3' => 'Dòng đã khớp với đơn hàng, không cần xử lý.',
+        ]);
+    $this->post($url, ['ids' => [999_999], 'note' => 'x'])->assertSessionHas('bulk_result.skipped', [['label' => '#999999', 'reason' => 'Dòng đối soát không còn tồn tại.', 'url' => null]]);
 
     expect(DB::table('reconciliation_entries')->where('resolution', $payload['note'])->where('status', 'resolved')->count())->toBe(2)
         ->and(AuditLog::query()->where('action', 'payment.reconciliation_resolved')->count())->toBe(2);

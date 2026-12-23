@@ -6,6 +6,8 @@ return [
     'bulk_approved' => 'Đã duyệt :count yêu cầu; bỏ qua :skipped yêu cầu không còn chờ duyệt.',
     'bulk_received_damaged' => 'Đã nhận hàng :count yêu cầu (hàng hỏng, không nhập kho); bỏ qua :skipped yêu cầu chưa duyệt hoặc đã nhận.',
     'bulk_received' => 'Đã nhận hàng :count yêu cầu (nhập lại kho); bỏ qua :skipped yêu cầu chưa duyệt hoặc đã nhận.',
+    'bulk_skip_status' => 'Yêu cầu đang ở trạng thái ":status", không làm được thao tác này.',
+    'bulk_skip_missing' => 'Yêu cầu không còn tồn tại.',
     'policy' => [
         'waived' => 'Khách đã xác nhận nhận hàng và không đổi trả đơn này.',
         'not_delivered' => 'Đơn hàng chưa được giao, chưa thể đổi/trả.',

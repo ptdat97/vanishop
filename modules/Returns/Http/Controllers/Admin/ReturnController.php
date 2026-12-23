@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Returns\Http\Controllers\Admin;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,6 +28,7 @@ use Modules\Returns\Domain\ReturnStatus;
 use Modules\Returns\Persistence\Models\ReturnLine;
 use Modules\Returns\Persistence\Models\ReturnRequest;
 use Modules\Shared\Domain\BusinessRuleViolation;
+use Modules\Shared\Http\BulkResult;
 use Modules\Shared\Http\ListPage;
 use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\ActorLabel;
@@ -193,34 +195,65 @@ final class ReturnController
     }
 
     /**
-     * Duyệt hàng loạt các yêu cầu đang chờ duyệt (0.3.102).
+     * Duyệt hàng loạt các yêu cầu đang chờ duyệt (0.3.102); yêu cầu không duyệt được bị bỏ qua kèm lý do.
      */
     public function bulkApprove(Request $request, ReturnService $returns): RedirectResponse
     {
         Gate::authorize('returns.manage');
         $done = 0;
         $ids = $this->bulkIds($request);
-        foreach ($this->queries->returnsByIds($ids) as $return) {
+        $selected = $this->queries->returnsByIds($ids);
+        $result = new BulkResult;
+        foreach ($selected as $return) {
             if (! $return->status->canMoveTo(ReturnStatus::Approved)) {
+                $this->skipReturn($result, $return);
+
                 continue;
             }
             try {
                 $returns->transition($return->id, ReturnStatus::Approved, null, 'staff', $return->lock_version);
                 $done++;
-            } catch (BusinessRuleViolation) {
-                // Yêu cầu vừa đổi ở nơi khác: bỏ qua.
+            } catch (BusinessRuleViolation $exception) {
+                // Plugin chặn (vani.returns.before_approve) hoặc yêu cầu vừa đổi ở nơi khác.
+                $this->skipReturn($result, $return, $exception);
             }
         }
+        $this->skipMissing($result, $ids, $selected);
 
-        return back()->with('success', __('returns::messages.bulk_approved', ['count' => $done, 'skipped' => count($ids) - $done]));
+        return $result->flash(back(), __('returns::messages.bulk_approved', ['count' => $done, 'skipped' => count($ids) - $done]));
+    }
+
+    private function skipReturn(BulkResult $result, ReturnRequest $return, ?BusinessRuleViolation $exception = null): void
+    {
+        // Lỗi chuyển trạng thái chỉ nêu mã trạng thái: nói bằng nhãn của trạng thái hiện tại.
+        $reason = $exception === null || $exception->errorCode() === 'return.transition_invalid'
+            ? __('returns::messages.bulk_skip_status', ['status' => __("returns::labels.return_status.{$return->refresh()->status->value}")])
+            : $exception->getMessage();
+        $result->skip($return->number, $reason, route('admin.returns.returns.show', $return));
+    }
+
+    /**
+     * @param  list<int>  $ids
+     * @param  Collection<int, ReturnRequest>  $found
+     */
+    private function skipMissing(BulkResult $result, array $ids, Collection $found): void
+    {
+        foreach (array_diff($ids, $found->modelKeys()) as $id) {
+            $result->skip("#{$id}", __('returns::messages.bulk_skip_missing'));
+        }
     }
 
     public function previewBulkReceive(Request $request, VariantDirectory $variants): JsonResponse
     {
         Gate::authorize('returns.manage');
         $ids = $this->bulkIds($request);
-        $eligible = $this->queries->returnsByIds($ids, withLines: true)
-            ->filter(fn (ReturnRequest $return): bool => $return->status->canMoveTo(ReturnStatus::Received));
+        $selected = $this->queries->returnsByIds($ids, withLines: true);
+        $eligible = $selected->filter(fn (ReturnRequest $return): bool => $return->status->canMoveTo(ReturnStatus::Received));
+        $result = new BulkResult;
+        foreach ($selected->diff($eligible) as $return) {
+            $this->skipReturn($result, $return);
+        }
+        $this->skipMissing($result, $ids, $selected);
         $skus = $variants->find($eligible->flatMap(fn (ReturnRequest $return) => $return->lines->pluck('variant_id'))->unique()->values()->all());
 
         return response()->json([
@@ -236,6 +269,7 @@ final class ReturnController
                 ])->all(),
             ])->values()->all(),
             'skipped' => count($ids) - $eligible->count(),
+            'skipped_items' => $result->skipped(),
         ]);
     }
 
@@ -262,6 +296,10 @@ final class ReturnController
         }
 
         $done = 0;
+        $result = new BulkResult;
+        foreach ($selected->diff($eligible) as $return) {
+            $this->skipReturn($result, $return);
+        }
         foreach ($eligible as $return) {
             $lineConditions = match ($mode) {
                 'mixed' => array_intersect_key($conditions, array_flip($return->lines->modelKeys())),
@@ -271,10 +309,11 @@ final class ReturnController
             try {
                 $returns->receive($return->id, $lineConditions, null, requireAllConditions: $mode === 'mixed');
                 $done++;
-            } catch (BusinessRuleViolation) {
-                // bỏ qua
+            } catch (BusinessRuleViolation $exception) {
+                $this->skipReturn($result, $return, $exception);
             }
         }
+        $this->skipMissing($result, $ids, $selected);
 
         $message = match ($mode) {
             'mixed' => 'returns::messages.bulk_received_mixed',
@@ -282,7 +321,7 @@ final class ReturnController
             default => 'returns::messages.bulk_received',
         };
 
-        return back()->with('success', __($message, ['count' => $done, 'skipped' => count($ids) - $done]));
+        return $result->flash(back(), __($message, ['count' => $done, 'skipped' => count($ids) - $done]));
     }
 
     /**

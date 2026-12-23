@@ -24,6 +24,16 @@ final class BulkResult
         $this->skipped[] = ['label' => $label, 'reason' => $reason, 'url' => $url];
     }
 
+    /**
+     * Dữ liệu cho `SkippedItems` khi báo ngay trong hộp thoại, vd. xem trước.
+     *
+     * @return list<array{label: string, reason: string, url: string|null}>
+     */
+    public function skipped(): array
+    {
+        return $this->skipped;
+    }
+
     public function flash(RedirectResponse $redirect, string $message): RedirectResponse
     {
         $redirect->with('success', $message);

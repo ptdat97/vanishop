@@ -84,7 +84,8 @@ it('xoá hàng loạt: xoá sản phẩm chưa có đơn (mọi trạng thái), 
     $ids = [$sold->id, $active->id, $draft->id];
 
     $this->post("{$this->base}/bulk-delete", ['ids' => $ids])
-        ->assertSessionHas('success', 'Đã xoá 2 sản phẩm; bỏ qua 1 sản phẩm đã có đơn hàng hoặc lịch sử khác (dùng "Ngừng bán" để ẩn).');
+        ->assertSessionHas('success', 'Đã xoá 2 sản phẩm; bỏ qua 1 sản phẩm đã có đơn hàng hoặc lịch sử khác (dùng "Ngừng bán" để ẩn).')
+        ->assertSessionHas('bulk_result.skipped', [['label' => 'AO-BAN', 'reason' => 'Đã có đơn hàng.', 'url' => route('admin.catalog.products.edit', $sold)]]);
     expect(($this->exists)($sold))->toBeTrue()->and(($this->exists)($active))->toBeFalse()->and(($this->exists)($draft))->toBeFalse();
 
     $this->post("{$this->base}/bulk-delete", ['ids' => $ids])

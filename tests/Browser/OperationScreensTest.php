@@ -126,6 +126,49 @@ it('chọn tình trạng từng dòng trong hộp thoại nhận hàng trả', f
         ->assertNoJavaScriptErrors();
 });
 
+it('hộp kết quả nêu lý do: sản phẩm đã có đơn không xoá được; yêu cầu trả hàng người khác vừa nhận khi khung nhận hàng còn mở', function () {
+    C::autoConfirmCod();
+    $this->actingAs(T::staff(['admin.access', 'catalog.view', 'catalog.manage', 'orders.view', 'returns.view', 'returns.manage']), 'staff');
+    $cart = $this->postJson('/api/storefront/v1/carts')->assertCreated();
+    $id = $cart->json('data.id');
+    $headers = ['X-Vani-Cart-Token' => $cart->json('meta.token')];
+    $this->postJson("/api/storefront/v1/carts/{$id}/lines", ['variant_id' => $this->s->id, 'quantity' => 1], $headers)->assertOk();
+    $this->postJson("/api/storefront/v1/checkout/{$id}/orders", C::orderPayload(['expected_total' => 330_000]), [...$headers, 'Idempotency-Key' => "k-{$id}"])->assertCreated();
+    $order = Order::query()->sole();
+    app(CurrentContext::class)->runAs(ContextScope::system('test'), function () use ($order): void {
+        $shipment = Shipment::query()->where('order_id', $order->id)->sole();
+        $service = app(FulfillmentService::class);
+        $service->book($shipment->id, 'RT-124');
+        $service->updateStatus($shipment->id, ShipmentStatus::PickedUp, 'RT-picked', 'staff');
+        $service->updateStatus($shipment->id, ShipmentStatus::Delivered, 'RT-delivered', 'staff');
+    });
+    $this->post('/admin/returns/returns', ['order_id' => $order->id, 'lines' => [$order->lines()->sole()->id => 1], 'reason_code' => 'wrong_size'])->assertRedirect();
+    $return = ReturnRequest::query()->sole();
+    $this->post('/admin/returns/returns/bulk-approve', ['ids' => [$return->id]])->assertSessionHasNoErrors();
+    $product = $this->s->product;
+    $line = $return->lines()->sole();
+
+    visit('/admin/catalog/products')
+        ->click('input[aria-label="Chọn '.$product->product_code.'"]')
+        ->click('[data-extension-action="delete"]')->click('[role="alertdialog"] button[type="submit"]')
+        ->assertSee('1 mục bị bỏ qua')->assertSeeIn('[data-bulk-result] section', 'đơn hàng')->assertSeeIn('[data-bulk-result] section a', $product->product_code)
+        ->press('Đóng')->assertMissing('[data-bulk-result]')->assertNoJavaScriptErrors();
+
+    $page = visit('/admin/returns/returns')
+        ->click('input[aria-label="Chọn '.$return->number.'"]')->click('[data-extension-action="receive_mixed"]')
+        ->click("#return-condition-{$line->id}")->click('[role="option"] >> text=Bán lại được');
+    $this->post("/admin/returns/returns/{$return->id}/receive", ['conditions' => [$line->id => 'damaged']])->assertSessionHasNoErrors();
+    $page->click('button[form="mixed-return-receive-form"]')
+        ->assertSee('1 mục bị bỏ qua')->assertSeeIn('[data-bulk-result] section', 'Yêu cầu đang ở trạng thái "Đã nhận hàng"')
+        ->assertMissing('[data-mixed-return-receive]')
+        ->press('Đóng')->assertMissing('[data-bulk-result]')
+        ->click('input[aria-label="Chọn '.$return->number.'"]')->click('[data-extension-action="receive_mixed"]')
+        ->assertSeeIn('[data-mixed-return-receive] section a', $return->number)
+        ->assertNoJavaScriptErrors();
+
+    expect($line->fresh()->condition)->toBe('damaged');
+});
+
 it('thao tác nâng cao một ô tồn kho mở trong bảng trượt, lưu xong thì đóng', function () {
     visit('/admin/inventory/stock')
         ->click('button[title="Cộng/trừ, tồn an toàn"] >> nth=0')

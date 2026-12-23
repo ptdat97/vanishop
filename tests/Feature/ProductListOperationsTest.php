@@ -45,7 +45,7 @@ it('Ngừng bán / Mở bán hàng loạt: đổi trạng thái, ghi audit', fun
 
     $this->post('/admin/catalog/products/bulk-status', ['ids' => [$this->product], 'status' => 'active'])->assertRedirect();
     expect(DB::table('products')->where('id', $this->product)->value('status'))->toBe('active');
-    $this->post('/admin/catalog/products/bulk-status', ['ids' => [$this->product], 'status' => 'active'])->assertSessionHas('success', 'Đã chuyển 0 sản phẩm sang "Đang bán".');
+    $this->post('/admin/catalog/products/bulk-status', ['ids' => [$this->product], 'status' => 'active'])->assertSessionHas('success', 'Đã chuyển 0 sản phẩm sang "Đang bán". 1 sản phẩm đã đúng như vậy từ trước nên giữ nguyên.');
 });
 
 it('Đổi giá hàng loạt: giảm % có giá gạch, bỏ giá gạch, đặt giá mới; giảm quá giá bị từ chối', function () {

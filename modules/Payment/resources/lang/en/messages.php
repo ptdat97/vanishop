@@ -2,6 +2,9 @@
 
 return [
     'reconciliations_resolved' => 'Resolved :count reconciliation entries and skipped :skipped that were no longer open.',
+    'reconciliation_skip_matched' => 'The entry already matches an order; nothing to resolve.',
+    'reconciliation_skip_resolved' => 'The entry was already marked as resolved.',
+    'reconciliation_skip_missing' => 'The reconciliation entry no longer exists.',
     'gateway_unavailable' => 'This payment method is not available.',
     'not_found' => 'Payment not found.',
     'invalid_state' => 'The payment is :status; this action is not allowed.',

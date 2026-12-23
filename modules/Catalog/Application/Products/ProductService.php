@@ -189,9 +189,18 @@ final class ProductService
         $skus = Variant::query()->whereKey($variantIds)->orderBy('id')->limit(5)->pluck('sku')->implode(', ').(count($variantIds) > 5 ? '…' : '');
         $codes = array_keys($usedBy);
         usort($codes, fn (string $a, string $b): int => ($a !== 'ordering') <=> ($b !== 'ordering'));
-        $reasons = implode(', ', array_map(fn (string $code): string => trans()->has("catalog::labels.variant_usage.{$code}") ? __("catalog::labels.variant_usage.{$code}") : $code, $codes));
 
-        return RuleViolation::of('catalog.product_has_history', __('catalog::messages.product_has_history', ['skus' => $skus, 'reasons' => $reasons]), 409, ['usages' => $codes]);
+        return RuleViolation::of('catalog.product_has_history', __('catalog::messages.product_has_history', ['skus' => $skus, 'reasons' => self::usageLabels($codes)]), 409, ['usages' => $codes]);
+    }
+
+    /**
+     * Tên các loại dữ liệu đã phát sinh, vd. "đơn hàng, tồn kho".
+     *
+     * @param  list<string>  $codes
+     */
+    public static function usageLabels(array $codes): string
+    {
+        return implode(', ', array_map(fn (string $code): string => trans()->has("catalog::labels.variant_usage.{$code}") ? __("catalog::labels.variant_usage.{$code}") : $code, $codes));
     }
 
     /**

@@ -35,9 +35,9 @@ final class ProductBulkEditor
 
     /**
      * @param  list<int>  $productIds
-     * @return int số sản phẩm đã đổi
+     * @return array{changed: int, unchanged: int, missing: list<int>}
      */
-    public function apply(array $productIds, string $action, ?int $targetId): int
+    public function apply(array $productIds, string $action, ?int $targetId): array
     {
         return $this->applyChanges($productIds, [$this->change($action, $targetId)], ['action' => $action, 'target_id' => $targetId]);
     }
@@ -45,8 +45,9 @@ final class ProductBulkEditor
     /**
      * @param  list<int>  $productIds
      * @param  array{brand_id?: ?int, category_add?: list<int>, category_remove?: list<int>, collection_add?: list<int>, collection_remove?: list<int>}  $classification
+     * @return array{changed: int, unchanged: int, missing: list<int>}
      */
-    public function classify(array $productIds, array $classification): int
+    public function classify(array $productIds, array $classification): array
     {
         $changes = [];
         if (array_key_exists('brand_id', $classification)) {
@@ -78,15 +79,16 @@ final class ProductBulkEditor
      * @param  list<int>  $productIds
      * @param  list<Closure(Product): bool>  $changes
      * @param  array<string, mixed>  $auditContext
+     * @return array{changed: int, unchanged: int, missing: list<int>} `unchanged`: đã đúng như yêu cầu từ trước
      */
-    private function applyChanges(array $productIds, array $changes, array $auditContext): int
+    private function applyChanges(array $productIds, array $changes, array $auditContext): array
     {
-        $changed = 0;
+        $result = ['changed' => 0, 'unchanged' => 0, 'missing' => []];
         foreach (array_unique($productIds) as $productId) {
-            $changed += DB::transaction(function () use ($productId, $changes, $auditContext): int {
+            $changed = DB::transaction(function () use ($productId, $changes, $auditContext): ?bool {
                 $product = Product::query()->whereKey($productId)->lockForUpdate()->first();
                 if ($product === null) {
-                    return 0;
+                    return null;
                 }
 
                 $changed = false;
@@ -96,7 +98,7 @@ final class ProductBulkEditor
                     }
                 }
                 if (! $changed) {
-                    return 0;
+                    return false;
                 }
                 $product->lock_version++;
                 $product->save();
@@ -105,11 +107,16 @@ final class ProductBulkEditor
                 event(new ProductUpdated($product->id, $product->product_code));
                 $this->listing->project($product->id);
 
-                return 1;
+                return true;
             });
+            if ($changed === null) {
+                $result['missing'][] = $productId;
+            } else {
+                $result[$changed ? 'changed' : 'unchanged']++;
+            }
         }
 
-        return $changed;
+        return $result;
     }
 
     /**
@@ -117,12 +124,12 @@ final class ProductBulkEditor
      * (`VariantUsage`) bị bỏ qua — giữ lịch sử, dùng "Ngừng bán". Id không tồn tại (đã xoá ở lần bấm trước) không tính.
      *
      * @param  list<int>  $productIds
-     * @return array{deleted: int, skipped: int}
+     * @return array{deleted: int, skipped: list<array{product: Product, usages: list<string>}>} `usages`: loại dữ liệu đã phát sinh
      */
     public function delete(array $productIds): array
     {
         $deleted = 0;
-        $skipped = 0;
+        $skipped = [];
         foreach (Product::query()->whereKey(array_values(array_unique($productIds)))->get() as $product) {
             try {
                 $this->products->delete($product);
@@ -131,7 +138,7 @@ final class ProductBulkEditor
                 if ($violation->errorCode() !== 'catalog.product_has_history') {
                     throw $violation;
                 }
-                $skipped++;
+                $skipped[] = ['product' => $product, 'usages' => array_values($violation->details()['usages'])];
             }
         }
 

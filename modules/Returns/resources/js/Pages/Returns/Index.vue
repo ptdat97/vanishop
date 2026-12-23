@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { SkippedItem } from '@admin/bulkResult';
 import { t } from '@admin/i18n';
 import { HttpError, postJson } from '@admin/http';
 import { useListQuery, type ListSortState } from '@admin/list';
@@ -13,6 +14,7 @@ import MoneyText from '@admin/Components/MoneyText.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Pagination from '@admin/Components/Pagination.vue';
 import Select from '@admin/Components/Select.vue';
+import SkippedItems from '@admin/Components/SkippedItems.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import type { ExtensionAction, ExtensionList, ListPageProps } from '@admin/types';
@@ -23,6 +25,7 @@ import { type ReturnLabels, returnStatusTone } from '../../labels';
 type ReceivePreview = {
     returns: Array<{ id: number; number: string; url: string; lines: Array<{ id: number; sku: string | null; name: string | null; quantity: number }> }>;
     skipped: number;
+    skipped_items: SkippedItem[];
 };
 
 const props = defineProps<{
@@ -135,7 +138,10 @@ function changePageSize(perPage: number): void {
             <p v-if="receiveLoading" role="status" class="text-sm text-slate-500">{{ t('returns::admin.bulk_receive.loading') }}</p>
             <p v-else-if="receiveError" role="alert" class="text-sm text-red-600">{{ receiveError }}</p>
             <form v-else-if="receivePreview" id="mixed-return-receive-form" class="space-y-4" data-mixed-return-receive @submit.prevent="receiveBatch">
-                <p v-if="receivePreview.skipped" class="text-sm text-slate-600">{{ t('returns::admin.bulk_receive.skipped', { count: receivePreview.skipped }) }}</p>
+                <template v-if="receivePreview.skipped">
+                    <p class="text-sm text-slate-600">{{ t('returns::admin.bulk_receive.skipped', { count: receivePreview.skipped }) }}</p>
+                    <SkippedItems :items="receivePreview.skipped_items" />
+                </template>
                 <p v-if="!receivePreview.returns.length" class="text-sm text-slate-600">{{ t('returns::admin.bulk_receive.no_eligible') }}</p>
                 <fieldset v-for="item in receivePreview.returns" :key="item.id" class="space-y-3 rounded-md border border-slate-200 p-3" :disabled="receiveForm.processing">
                     <legend class="px-1 text-sm font-semibold text-slate-700">

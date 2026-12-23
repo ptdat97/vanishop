@@ -2,6 +2,9 @@
 
 return [
     'reconciliations_resolved' => 'Đã xử lý :count dòng đối soát, bỏ qua :skipped dòng không còn mở.',
+    'reconciliation_skip_matched' => 'Dòng đã khớp với đơn hàng, không cần xử lý.',
+    'reconciliation_skip_resolved' => 'Dòng đã được đánh dấu xử lý từ trước.',
+    'reconciliation_skip_missing' => 'Dòng đối soát không còn tồn tại.',
     'gateway_unavailable' => 'Phương thức thanh toán không khả dụng.',
     'not_found' => 'Không tìm thấy thanh toán.',
     'invalid_state' => 'Thanh toán đang ở trạng thái :status, không thực hiện được thao tác này.',

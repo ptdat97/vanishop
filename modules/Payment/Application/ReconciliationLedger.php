@@ -100,18 +100,35 @@ final class ReconciliationLedger implements Reconciliations
         return $updated > 0;
     }
 
-    /** @param list<int> $entryIds */
-    public function resolveMany(array $entryIds, string $resolution): int
+    /**
+     * @param  list<int>  $entryIds
+     * @return list<int> id các dòng vừa xử lý; dòng không còn mở thì không có trong danh sách
+     */
+    public function resolveMany(array $entryIds, string $resolution): array
     {
         sort($entryIds);
 
-        return DB::transaction(function () use ($entryIds, $resolution): int {
-            $count = 0;
+        return DB::transaction(function () use ($entryIds, $resolution): array {
+            $resolved = [];
             foreach ($entryIds as $entryId) {
-                $count += (int) $this->resolve($entryId, $resolution);
+                if ($this->resolve($entryId, $resolution)) {
+                    $resolved[] = $entryId;
+                }
             }
 
-            return $count;
+            return $resolved;
         }, 3);
+    }
+
+    /**
+     * @param  list<int>  $entryIds
+     * @return array<int, array{reference: string, status: string, order_id: int|null}> id => dòng đối soát
+     */
+    public function entries(array $entryIds): array
+    {
+        return DB::table('reconciliation_entries')->whereIn('id', $entryIds)->get(['id', 'reference', 'status', 'order_id'])
+            ->mapWithKeys(fn (object $row): array => [(int) $row->id => [
+                'reference' => (string) $row->reference, 'status' => (string) $row->status, 'order_id' => $row->order_id === null ? null : (int) $row->order_id,
+            ]])->all();
     }
 }

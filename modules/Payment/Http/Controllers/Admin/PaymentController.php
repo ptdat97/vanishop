@@ -24,6 +24,7 @@ use Modules\Payment\Domain\PaymentStatus;
 use Modules\Payment\Persistence\Models\Payment;
 use Modules\Payment\Persistence\Models\Refund;
 use Modules\Shared\Domain\Money\Money;
+use Modules\Shared\Http\BulkResult;
 use Modules\Shared\Http\ListPage;
 use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\StoreClock;
@@ -184,9 +185,22 @@ final class PaymentController
             'ids.*' => ['required', 'integer', 'min:1', 'distinct'],
             'note' => ['required', 'string', 'max:255'],
         ]);
-        $count = $ledger->resolveMany(array_map('intval', $data['ids']), $data['note']);
+        $ids = array_map('intval', $data['ids']);
+        $resolved = $ledger->resolveMany($ids, $data['note']);
+        $skipped = array_values(array_diff($ids, $resolved));
+        $entries = $ledger->entries($skipped);
+        $result = new BulkResult;
+        foreach ($skipped as $id) {
+            $entry = $entries[$id] ?? null;
+            $orderId = $entry['order_id'] ?? null;
+            $result->skip($entry['reference'] ?? "#{$id}", match ($entry['status'] ?? null) {
+                'matched' => __('payment::messages.reconciliation_skip_matched'),
+                null => __('payment::messages.reconciliation_skip_missing'),
+                default => __('payment::messages.reconciliation_skip_resolved'),
+            }, $orderId === null ? null : route('admin.orders.orders.show', ['order' => $orderId]));
+        }
 
-        return back()->with('success', __('payment::messages.reconciliations_resolved', ['count' => $count, 'skipped' => count($data['ids']) - $count]));
+        return $result->flash(back(), __('payment::messages.reconciliations_resolved', ['count' => count($resolved), 'skipped' => count($skipped)]));
     }
 
     public function completeRefund(Refund $refund, Request $request, PaymentService $payments): RedirectResponse

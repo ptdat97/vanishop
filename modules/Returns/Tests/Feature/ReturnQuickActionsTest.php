@@ -97,8 +97,14 @@ it('hàng loạt ở danh sách: Duyệt rồi Đã nhận hàng; yêu cầu kh�
     $actions = collect($this->get('/admin/returns/returns')->viewData('page')['props']['actions'])->pluck('key')->all();
     expect($actions)->toBe(['approve', 'receive', 'receive_damaged', 'receive_mixed']);
 
-    $this->post('/admin/returns/returns/bulk-receive', ['ids' => [$a->id, $b->id]])->assertSessionHas('success', 'Đã nhận hàng 0 yêu cầu (nhập lại kho); bỏ qua 2 yêu cầu chưa duyệt hoặc đã nhận.');
-    $this->post('/admin/returns/returns/bulk-approve', ['ids' => [$a->id, $b->id]])->assertSessionHas('success', 'Đã duyệt 2 yêu cầu; bỏ qua 0 yêu cầu không còn chờ duyệt.');
+    $this->post('/admin/returns/returns/bulk-receive', ['ids' => [$a->id, $b->id]])->assertSessionHas('success', 'Đã nhận hàng 0 yêu cầu (nhập lại kho); bỏ qua 2 yêu cầu chưa duyệt hoặc đã nhận.')
+        ->assertSessionHas('bulk_result.skipped', array_map(fn (ReturnRequest $return): array => [
+            'label' => $return->number, 'reason' => 'Yêu cầu đang ở trạng thái "Chờ duyệt", không làm được thao tác này.', 'url' => route('admin.returns.returns.show', $return),
+        ], [$a, $b]));
+    $this->post('/admin/returns/returns/bulk-approve', ['ids' => [$a->id, $b->id]])->assertSessionHas('success', 'Đã duyệt 2 yêu cầu; bỏ qua 0 yêu cầu không còn chờ duyệt.')->assertSessionMissing('bulk_result');
+    $this->post('/admin/returns/returns/bulk-approve', ['ids' => [$a->id, 999_999]])->assertSessionHas('bulk_result.skipped', fn (array $skipped): bool => array_column($skipped, 'reason', 'label') === [
+        $a->number => 'Yêu cầu đang ở trạng thái "Đã duyệt", không làm được thao tác này.', '#999999' => 'Yêu cầu không còn tồn tại.',
+    ]);
     $this->post('/admin/returns/returns/bulk-receive', ['ids' => [$a->id, $b->id]])->assertSessionHas('success', 'Đã nhận hàng 2 yêu cầu (nhập lại kho); bỏ qua 0 yêu cầu chưa duyệt hoặc đã nhận.');
     expect(ReturnRequest::query()->pluck('status')->map->value->unique()->all())->toBe(['received'])
         ->and(($this->onHand)())->toBe($stock + 2);
@@ -153,9 +159,11 @@ it('nhận hàng theo từng dòng: chỉ nhập kho hàng còn bán được v�
 
     $this->postJson("{$base}/preview", ['ids' => $ids])->assertOk()
         ->assertJsonCount(2, 'returns')->assertJsonPath('skipped', 1)
+        ->assertJsonPath('skipped_items', [['label' => $pending->number, 'reason' => 'Yêu cầu đang ở trạng thái "Chờ duyệt", không làm được thao tác này.', 'url' => route('admin.returns.returns.show', $pending)]])
         ->assertJsonFragment(['id' => $damaged->id, 'sku' => $this->m->sku, 'quantity' => 1]);
     $payload = ['ids' => $ids, 'conditions' => [$sellable->id => 'sellable', $damaged->id => 'damaged', $otherLine->id => 'damaged']];
-    $this->post("{$base}?condition=mixed", $payload)->assertSessionHas('success', 'Đã nhận hàng 2 yêu cầu theo tình trạng từng dòng; bỏ qua 1 yêu cầu.');
+    $this->post("{$base}?condition=mixed", $payload)->assertSessionHas('success', 'Đã nhận hàng 2 yêu cầu theo tình trạng từng dòng; bỏ qua 1 yêu cầu.')
+        ->assertSessionHas('bulk_result.skipped', fn (array $skipped): bool => array_column($skipped, 'label') === [$pending->number]);
     expect($sellable->fresh()->condition)->toBe('sellable')
         ->and($sellable->fresh()->restock_location_id)->not->toBeNull()
         ->and($damaged->fresh()->condition)->toBe('damaged')
