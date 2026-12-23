@@ -36,6 +36,10 @@ it('Admin mở danh sách và form tạo chiến dịch giá không lỗi JS', f
         ->click('[role="option"] >> text='.$variant->product->product_code)
         ->assertSee('Đầm lụa')
         ->assertNoJavaScriptErrors();
+    // Máy tính bảng dọc: bảng sản phẩm cuộn trong khung, không kéo cả trang tràn ngang.
+    $page->resize(768, 1024);
+    expect($page->script('() => new Promise((r) => setTimeout(() => r(document.documentElement.scrollWidth), 300))'))->toBeLessThanOrEqual(768);
+    $page->resize(1440, 900);
 
     // Tạo chiến dịch qua POST rồi mở trang sửa + lưu lại + xoá trên trình duyệt.
     $this->post('/admin/plugins/vani-pricing-campaign', [

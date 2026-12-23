@@ -144,12 +144,12 @@ const option = (prefix: string, values: string[]) => values.map((value) => ({ va
         <PageHeader :back-url="urls.index" :title="campaign ? campaign.name : t('vani-pricing-campaign::admin.form.add')" :subtitle="campaign ? t(`vani-pricing-campaign::admin.state.${campaign.state}`) : undefined">
         </PageHeader>
 
-        <ul v-if="campaign?.warnings.length" class="mb-4 max-w-4xl space-y-1 rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" data-campaign-warnings>
+        <ul v-if="campaign?.warnings.length" class="mb-4 max-w-6xl space-y-1 rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" data-campaign-warnings>
             <li v-for="warning in campaign.warnings" :key="warning">{{ warning }}</li>
         </ul>
 
-        <form id="pricing-campaign-form" class="grid max-w-4xl gap-4" @submit.prevent="submit">
-            <fieldset :disabled="!can.manage" class="contents">
+        <form id="pricing-campaign-form" class="grid max-w-6xl gap-4" @submit.prevent="submit">
+            <fieldset :disabled="!can.manage" class="contents" data-grid-contents>
                 <section class="grid gap-4 rounded-lg border border-slate-200 bg-white p-5 sm:grid-cols-2">
                     <h2 class="font-medium sm:col-span-2">{{ t('vani-pricing-campaign::admin.form.display') }}</h2>
                     <FormField :label="t('vani-pricing-campaign::admin.form.template')" :hint="t('vani-pricing-campaign::admin.form.template_hint')">
@@ -214,21 +214,21 @@ const option = (prefix: string, values: string[]) => values.map((value) => ({ va
                     <div v-if="can.manage" class="mb-3 flex flex-wrap items-end gap-2 rounded bg-slate-50 p-2 text-sm">
                         <span class="text-slate-500">{{ t('vani-pricing-campaign::admin.form.defaults') }}</span>
                         <div class="w-40"><Select v-model="defaults.strategy" :options="option('strategy', options.strategies)" /></div>
-                        <input v-if="defaults.strategy === 'percent'" v-model.number="defaults.value" type="number" min="1" max="100" :class="[inputClass, 'w-28']" :aria-label="t('vani-pricing-campaign::admin.form.value')" />
+                        <input v-if="defaults.strategy === 'percent'" v-model.number="defaults.value" type="number" min="1" max="100" :class="[inputClass, 'sm:w-28']" :aria-label="t('vani-pricing-campaign::admin.form.value')" />
                         <MoneyInput v-else v-model="defaults.value" :min="1" class="w-36" :aria-label="t('vani-pricing-campaign::admin.form.value')" />
-                        <input v-model.number="defaults.quota" type="number" min="1" :class="[inputClass, 'w-24']" :placeholder="t('vani-pricing-campaign::admin.form.quota')" :aria-label="t('vani-pricing-campaign::admin.form.quota')" />
-                        <input v-model.number="defaults.per_customer" type="number" min="1" :class="[inputClass, 'w-24']" :placeholder="t('vani-pricing-campaign::admin.form.per_customer')" :aria-label="t('vani-pricing-campaign::admin.form.per_customer')" />
+                        <input v-model.number="defaults.quota" type="number" min="1" :class="[inputClass, 'sm:w-24']" :placeholder="t('vani-pricing-campaign::admin.form.quota')" :aria-label="t('vani-pricing-campaign::admin.form.quota')" />
+                        <input v-model.number="defaults.per_customer" type="number" min="1" :class="[inputClass, 'sm:w-24']" :placeholder="t('vani-pricing-campaign::admin.form.per_customer')" :aria-label="t('vani-pricing-campaign::admin.form.per_customer')" />
                         <button type="button" :class="secondaryButton" @click="applyDefaults(true)">{{ t('vani-pricing-campaign::admin.form.apply_empty') }}</button>
                         <button type="button" :class="secondaryButton" @click="applyDefaults(false)">{{ t('vani-pricing-campaign::admin.form.apply_all') }}</button>
                     </div>
                     <DataTable bare :columns="itemColumns" :rows="form.items" :row-key="(row) => row.product_id" :row-label="(row) => row.label" :expanded="(row) => itemError(row) !== undefined" :empty-text="t('vani-pricing-campaign::admin.form.no_products')">
                         <template #cell-label="{ row }"><span class="block max-w-56 truncate">{{ row.label }}</span></template>
                         <template #cell-list="{ row }"><template v-if="row.list_min !== null"><MoneyText :amount="row.list_min" /><template v-if="row.list_max !== row.list_min"> – <MoneyText :amount="row.list_max ?? 0" /></template></template><span v-else class="text-red-600">—</span></template>
-                        <template #cell-strategy="{ row }"><div class="w-36"><Select v-model="row.strategy" :options="option('strategy', options.strategies)" :aria-label="t('vani-pricing-campaign::admin.form.strategy')" /></div></template>
-                        <template #cell-value="{ row }"><input v-if="row.strategy === 'percent'" v-model.number="row.value" type="number" min="1" max="100" :class="[inputClass, 'w-28']" :aria-label="t('vani-pricing-campaign::admin.form.value_for', { name: row.label })" /><MoneyInput v-else v-model="row.value" :min="1" class="w-36" :aria-label="t('vani-pricing-campaign::admin.form.value_for', { name: row.label })" /></template>
+                        <template #cell-strategy="{ row }"><div class="w-32"><Select v-model="row.strategy" :options="option('strategy', options.strategies)" :aria-label="t('vani-pricing-campaign::admin.form.strategy')" /></div></template>
+                        <template #cell-value="{ row }"><input v-if="row.strategy === 'percent'" v-model.number="row.value" type="number" min="1" max="100" :class="[inputClass, 'sm:w-20']" :aria-label="t('vani-pricing-campaign::admin.form.value_for', { name: row.label })" /><MoneyInput v-else v-model="row.value" :min="1" class="w-36" :aria-label="t('vani-pricing-campaign::admin.form.value_for', { name: row.label })" /></template>
                         <template #cell-sale="{ row }"><template v-if="salePrice(row, row.list_min) !== null"><MoneyText :amount="salePrice(row, row.list_min) ?? 0" /><template v-if="row.list_max !== row.list_min && salePrice(row, row.list_max) !== null && salePrice(row, row.list_max) !== salePrice(row, row.list_min)"> – <MoneyText :amount="salePrice(row, row.list_max) ?? 0" /></template></template><span v-else class="text-red-600">{{ t('vani-pricing-campaign::admin.form.no_discount') }}</span></template>
-                        <template #cell-quota="{ row }"><input v-model.number="row.quota" type="number" min="1" :class="[inputClass, 'w-20']" :aria-label="t('vani-pricing-campaign::admin.form.quota')" /></template>
-                        <template #cell-per_customer="{ row }"><input v-model.number="row.per_customer" type="number" min="1" :class="[inputClass, 'w-20']" :aria-label="t('vani-pricing-campaign::admin.form.per_customer')" /></template>
+                        <template #cell-quota="{ row }"><input v-model.number="row.quota" type="number" min="1" :class="[inputClass, 'sm:w-16']" :aria-label="t('vani-pricing-campaign::admin.form.quota')" /></template>
+                        <template #cell-per_customer="{ row }"><input v-model.number="row.per_customer" type="number" min="1" :class="[inputClass, 'sm:w-16']" :aria-label="t('vani-pricing-campaign::admin.form.per_customer')" /></template>
                         <template #cell-actions="{ row, index }"><button v-if="can.manage" type="button" class="text-red-600" :aria-label="t('vani-pricing-campaign::admin.form.remove')" @click="form.items.splice(index, 1)">×</button><span v-else class="sr-only">{{ row.product_id }}</span></template>
                         <template #expanded="{ row }"><p class="text-sm text-red-600">{{ itemError(row) }}</p></template>
                     </DataTable>
