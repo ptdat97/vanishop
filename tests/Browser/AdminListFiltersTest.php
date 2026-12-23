@@ -54,3 +54,11 @@ it('tab trạng thái (L116): bấm tab lọc theo hàng đợi, bỏ trạng th
     visit('/admin/returns/returns')->click('[data-status-tab="requested"]')
         ->assertPresent('[data-status-tab="requested"][aria-current="page"]')->assertNoJavaScriptErrors();
 });
+
+it('thanh lọc Tồn kho trên máy tính: ô tìm, ô chọn và nút Lọc nằm chung một hàng', function () {
+    $page = visit('/admin/inventory/stock')->resize(1440, 900);
+    $page->refresh();
+    $page->assertPresent('[data-list-filters] [role="combobox"]');
+    $centers = $page->script('() => [...document.querySelectorAll("[data-list-filters] > div:first-child > *")].map((e) => { const box = e.getBoundingClientRect(); return Math.round(box.top + box.height / 2); })');
+    expect(max($centers) - min($centers))->toBeLessThanOrEqual(2);
+});

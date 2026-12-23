@@ -374,18 +374,17 @@ onBeforeUnmount(() => runTimer && clearTimeout(runTimer));
 
     <ListFilterBar :list="list" :chips="chips" @submit="find" @remove="removeFilter" @clear="clearFilters">
         <input v-model="criteria.q" :class="[inputClass, 'max-w-sm']" :placeholder="t('inventory::admin.stock_index.product_name_silk_dress_code')" :aria-label="t('inventory::admin.stock_index.search')" />
-        <Select v-model="criteria.filter" :options="filterOptions" class="w-44" :aria-label="t('inventory::admin.stock_index.availability')" />
-        <Select
-            v-for="filter in optionFilters"
-            :key="filter.code"
-            :model-value="criteria.options[filter.code] ?? ''"
-            :options="valueOptions(filter)"
-            :empty-label="t('inventory::admin.stock_index.all_name', { name: filter.name.toLowerCase() })"
-            empty-value=""
-            class="w-32"
-            :aria-label="filter.name"
-            @update:model-value="(code) => (criteria.options[filter.code] = String(code ?? ''))"
-        />
+        <div class="flex-[1_1_9rem] sm:w-44 sm:flex-none"><Select v-model="criteria.filter" :options="filterOptions" :aria-label="t('inventory::admin.stock_index.availability')" /></div>
+        <div v-for="filter in optionFilters" :key="filter.code" class="flex-[1_1_9rem] sm:w-36 sm:flex-none">
+            <Select
+                :model-value="criteria.options[filter.code] ?? ''"
+                :options="valueOptions(filter)"
+                :empty-label="t('inventory::admin.stock_index.all_name', { name: filter.name.toLowerCase() })"
+                empty-value=""
+                :aria-label="filter.name"
+                @update:model-value="(code) => (criteria.options[filter.code] = String(code ?? ''))"
+            />
+        </div>
         <ExtensionFilters v-model="ext" :filters="extensions.filters" />
         <button type="submit" :class="primaryButton">{{ t('inventory::admin.stock_index.filter') }}</button>
     </ListFilterBar>
