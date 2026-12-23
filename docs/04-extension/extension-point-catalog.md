@@ -118,7 +118,7 @@ Extension contract không có abstract base: mở rộng bằng field tuỳ ch�
 | `Settings` | Đọc/ghi cấu hình và khai báo định nghĩa; cấu hình ở một cấp cửa hàng. **Implemented** | Shared |
 | `InventorySync` | Nhận tồn (số tuyệt đối + version) từ authority ngoài của một kho; bản cũ bị bỏ qua. **Implemented** (giữa module: Integration API dùng) | Inventory |
 | `StockOverview`, `StockJournal` | Đọc: duyệt SKU còn tồn bán online theo lô (0.5.97, báo cáo hàng bán chậm); sổ biến động theo SKU; `increases` đọc biến động tăng tồn theo mã để bù sự kiện mất. **Implemented** | Inventory |
-| `CollectionDirectory` | Bộ sưu tập chứa từng sản phẩm (rule khuyến mãi theo bộ sưu tập). **Implemented** | Catalog |
+| `CollectionDirectory` | Bộ sưu tập chứa từng sản phẩm: `idsForProducts` (lưu lựa chọn, rule khuyến mãi), `slugsForProducts`. **Implemented** | Catalog |
 | `MediaDirectory` | Dùng ảnh của Thư viện ảnh: tra URL theo id, khai báo nơi đang dùng (`syncUsages`). **Implemented** (0.3.29) | Catalog |
 | `ProductCards` | Thẻ sản phẩm cho storefront theo id hoặc bộ lọc, cùng dạng lưới sản phẩm. Khối có thẻ cài thêm `PrefetchesProductCards` để Core dựng một lần. **Implemented** (0.3.43, 0.5.125) | Storefront |
 | `CustomerProductPrices` | Giá theo khách đang đăng nhập cho danh sách sản phẩm. **Implemented** | Storefront |

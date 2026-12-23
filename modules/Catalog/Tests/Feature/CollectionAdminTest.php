@@ -72,6 +72,7 @@ it('CollectionDirectory trả slug bộ sưu tập đang hiển thị theo produ
     $lm01 = T::seed(fn () => Product::where('product_code', 'LM01')->value('id'));
     $ux01 = T::seed(fn () => Product::where('product_code', 'UX01')->value('id'));
     expect(app(CollectionDirectory::class)->slugsForProducts([$lm01, $ux01]))->toBe([$lm01 => ['he-2026']])
+        ->and(app(CollectionDirectory::class)->idsForProducts([$lm01, $ux01]))->toBe([$lm01 => [ProductCollection::query()->where('slug', 'he-2026')->sole()->id]])
         ->and(app(CollectionDirectory::class)->slugsForProducts([]))->toBe([]);
 });
 

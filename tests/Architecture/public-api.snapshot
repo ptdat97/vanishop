@@ -118,6 +118,7 @@ interface Modules\Catalog\Contracts\CategoryDirectory
   idsForProducts(array $productIds): array
 interface Modules\Catalog\Contracts\CollectionDirectory
   slugsForProducts(array $productIds): array
+  idsForProducts(array $productIds): array
 interface Modules\Catalog\Contracts\CollectionPages
   const LISTED_LIMIT = 200
   published(string $slug, string $locale): ?array
