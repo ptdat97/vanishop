@@ -59,6 +59,24 @@ it('khoá tạm sau 5 lần sai', function () {
     $this->assertGuest('staff');
 });
 
+it('khoá tạm theo IP khi thử một mật khẩu trên nhiều tài khoản; IP khác và đăng nhập đúng vài lần sai trước đó không bị ảnh hưởng', function () {
+    $this->freezeTime();
+    $staff = StaffUser::factory()->withPermissions(['admin.access'])->create(['password' => 'secret-password']);
+    $login = fn (string $email, string $password, string $ip = '203.0.113.7') => $this->withServerVariables(['REMOTE_ADDR' => $ip])->post('/admin/login', ['email' => $email, 'password' => $password]);
+
+    foreach (range(1, 19) as $attempt) {
+        $login("nhan-vien-{$attempt}@example.com", 'wrong')->assertSessionHasErrors(['email' => __('identity::auth.failed')]);
+    }
+    $login($staff->email, 'secret-password')->assertRedirect(route('admin.dashboard'));
+    $this->post('/admin/logout');
+
+    $login('nhan-vien-20@example.com', 'wrong');
+    $login($staff->email, 'secret-password')->assertSessionHasErrors(['email' => __('identity::auth.throttle', ['seconds' => 600])]);
+    $this->assertGuest('staff');
+
+    $login($staff->email, 'secret-password', '203.0.113.8')->assertRedirect(route('admin.dashboard'));
+});
+
 it('validate dữ liệu đăng nhập', function (array $payload, string $field) {
     $this->post('/admin/login', $payload)->assertSessionHasErrors($field);
 })->with([

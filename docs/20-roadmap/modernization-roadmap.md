@@ -94,7 +94,7 @@ Bắt đầu bằng P0-1 và P0-4 vì không phải chờ hạ tầng. P0-3, P0-
 
 ### P0-6. Tự rà bảo mật
 
-> 🟡 Secret scan trong CI xong 2026-12-22: đã quét toàn bộ lịch sử, không có khoá còn hiệu lực; khoá giả bị chặn khi thử trên bản clone. Còn hai lệnh kiểm tra và rà quyền, HTTPS, cookie trên staging.
+> 🟡 Secret scan trong CI xong 2026-12-22: đã quét toàn bộ lịch sử, không có khoá còn hiệu lực; khoá giả bị chặn khi thử trên bản clone. Rà trên staging Docker 2026-12-23: quyền từng vai trò, cookie, header, tệp nhạy cảm và đơn của người khác đều đạt; đã bổ sung giới hạn đăng nhập Admin theo IP ([security §5.1](../15-security/security.md#51-rà-soát-trước-go-live-2026-10-08)). Còn hai lệnh kiểm tra và HTTPS, HSTS trên máy chủ production.
 
 - **Vấn đề:** mở bán mềm chưa có pentest, và tài liệu ghi CI có secret scan nhưng CI chưa có.
 - **Giải pháp:** thêm secret scan vào CI; chạy `vani:security:check` và `vani:production:check`; rà quyền từng vai trò, HTTPS, cookie và đường dẫn Admin trên staging.
