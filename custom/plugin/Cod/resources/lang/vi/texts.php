@@ -3,7 +3,6 @@
 // Chuỗi hiển thị từ server (ADR-049): nhãn định nghĩa, thông báo, lỗi — đọc bằng __('<namespace>::texts.<mục>.<khoá>').
 
 return [
-    'auto_confirm_reason' => ['all' => 'Tự xác nhận đơn COD', 'trusted' => 'Tự xác nhận đơn COD của khách quen'],
     'cod_gateway' => [
         'cod_has_no_callback' => 'COD không có callback.',
         'cod_refunds_manual' => 'COD hoàn tiền thủ công.',

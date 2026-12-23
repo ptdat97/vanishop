@@ -21,7 +21,7 @@ use Plugin\Cod\CodServiceProvider;
  *   `all`     — xác nhận ngay mọi đơn COD.
  * Chưa chọn hoặc giá trị lạ → `off`.
  * Tự xác nhận đi qua `OrderActions::confirm` như nhân viên (hook chặn áp dụng), nguồn `system`, lý do
- * ghi bằng chữ; đơn có tín hiệu rủi ro `high` (OrderRiskSignal) hoặc bị hook chặn → chờ nhân viên.
+ * `cod_auto_confirm[_trusted]`; đơn có tín hiệu rủi ro `high` (OrderRiskSignal) hoặc bị hook chặn → chờ nhân viên.
  */
 final class AutoConfirmCodOrder
 {
@@ -55,7 +55,7 @@ final class AutoConfirmCodOrder
 
         try {
             // Cùng lệnh với nhân viên (ADR-046): hook chặn vani.order.before_confirm áp dụng; bị chặn → đơn chờ nhân viên.
-            $this->actions->confirm($order->id, __('vani-cod::texts.auto_confirm_reason.'.($mode === 'all' ? 'all' : 'trusted')), 'system');
+            $this->actions->confirm($order->id, $mode === 'all' ? 'cod_auto_confirm' : 'cod_auto_confirm_trusted', 'system');
         } catch (OrderActionRejected) {
         }
     }

@@ -101,7 +101,7 @@ it('COD bật tự xác nhận (điểm mở rộng): đơn xác nhận ngay v�
     ($this->order)('cod')->assertCreated();
 
     expect(($this->orderRow)()->order_status->value)->toBe('processing')
-        ->and(DB::table('order_events')->where('type', 'status_changed')->where('to_status', 'confirmed')->first(['reason', 'source']))->toEqual((object) ['reason' => 'Tự xác nhận đơn COD', 'source' => 'system'])
+        ->and(DB::table('order_events')->where('type', 'status_changed')->where('to_status', 'confirmed')->first(['reason', 'source']))->toEqual((object) ['reason' => 'cod_auto_confirm', 'source' => 'system'])
         ->and(DB::table('shipments')->count())->toBe(1);
 });
 
