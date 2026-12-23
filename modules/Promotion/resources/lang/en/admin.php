@@ -35,7 +35,6 @@ return [
         'member' => 'Member',
         'no_campaigns_yet' => 'No campaigns yet.',
         'period_store_time' => 'Period (store time)',
-        'promotion' => 'Promotion',
         'promotions_count_promotions_price_lists' => ':promotions_count promotions · :price_lists_count price lists',
         'status' => 'Status',
     ],
@@ -100,7 +99,6 @@ return [
     ],
     'promotions_index' => [
         'priority_value' => 'priority :priority',
-        'campaigns' => 'Campaigns',
         'managed' => 'Plugin',
         'active_period' => 'Active period',
         'add_promotion' => 'Add promotion',

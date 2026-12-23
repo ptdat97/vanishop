@@ -206,18 +206,6 @@ final class CartVoucher
     }
 
     /**
-     * Lý do từ chối mã trong một báo giá checkout (null = áp dụng được / không có mã đó).
-     *
-     * @param  list<VoucherRejection>  $rejections
-     */
-    public static function rejectionFor(array $rejections, string $code): ?string
-    {
-        $rejection = self::find($rejections, $code);
-
-        return $rejection === null ? null : self::describe($rejection);
-    }
-
-    /**
      * Câu cho khách: gợi ý của rule nếu có ("Mua thêm 120.000đ để dùng mã", 0.5.109), không thì theo lý do.
      */
     public static function describe(VoucherRejection $rejection): string

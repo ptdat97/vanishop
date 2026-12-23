@@ -78,7 +78,6 @@ return [
         'clear_page_cache' => 'Clear page cache',
         'clear_page_cache_confirm' => 'Clear the public page cache?',
         'clear_page_cache_message' => 'Every public page is rebuilt on its next view. Changes normally show within about a minute; use this only when a page still shows old content.',
-        'home_page' => 'Home page',
     ],
     'design_theme_settings' => [
         'current_theme_declares_no_header' => 'The current theme declares no header/footer settings.',
@@ -133,16 +132,5 @@ return [
         'show_from_store_time' => 'Show from (store time)',
         'sub_item' => '+ Sub-item',
         'unnamed' => '(unnamed)',
-    ],
-    'rich_text_editor' => [
-        'bold' => 'Bold',
-        'code' => 'Code',
-        'content_formatting' => 'Content formatting',
-        'italic' => 'Italic',
-        'list' => 'List',
-        'numbered_list' => 'Numbered list',
-        'quote' => 'Quote',
-        'strikethrough' => 'Strikethrough',
-        'title' => 'Title',
     ],
 ];

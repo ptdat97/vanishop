@@ -35,7 +35,6 @@ return [
         'member' => 'Thành viên',
         'no_campaigns_yet' => 'Chưa có campaign.',
         'period_store_time' => 'Thời gian (giờ cửa hàng)',
-        'promotion' => 'Khuyến mãi',
         'promotions_count_promotions_price_lists' => ':promotions_count khuyến mãi · :price_lists_count bảng giá',
         'status' => 'Trạng thái',
     ],
@@ -100,7 +99,6 @@ return [
     ],
     'promotions_index' => [
         'priority_value' => 'ưu tiên :priority',
-        'campaigns' => 'Campaign',
         'managed' => 'Plugin',
         'active_period' => 'Hiệu lực',
         'add_promotion' => 'Thêm khuyến mãi',

@@ -69,7 +69,7 @@ Mỗi hook khai báo đúng tên (không có khai báo theo mẫu — bỏ 0.5.1
 | Loại | Ví dụ | Trả về |
 |---|---|---|
 | filter | `vani.catalog.listing.query`, `vani.integration.order_payload` | Giá trị đã sửa (cùng kiểu) |
-| validate | `vani.checkout.before_validate` | Danh sách lỗi (`ValidationIssue[]`) |
+| validate | `vani.checkout.before_validate` | Danh sách câu báo lỗi (chuỗi); Core đổi thành `CheckoutIssue` mã `rule` |
 | slot | `vani.storefront.pdp.after_price` | **Một** phần tử: dữ liệu có cấu trúc (Admin) hoặc view component (storefront); chỉ nối thêm ([ADR-025](../19-adr/ADR-025-native-storefront-ssr-slots.md)) |
 
 ### 4.2 API

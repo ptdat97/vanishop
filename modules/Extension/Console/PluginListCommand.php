@@ -37,7 +37,7 @@ final class PluginListCommand extends Command
 
         $this->table(['Plugin', 'Version', 'Status', 'Compat', 'Error'], $rows);
 
-        foreach ($manifests->invalid() as $file => $error) {
+        foreach ($manifests->invalid() as $error) {
             $this->warn("Manifest lỗi: {$error}");
         }
 

@@ -13,16 +13,6 @@ return [
     'admin_search' => [
         'products' => 'Products',
     ],
-    'catalog_navigation' => [
-        'attributes' => 'Attributes',
-        'brand' => 'Brand',
-        'category' => 'Category',
-        'collections' => 'Collections',
-        'filters' => 'Filters',
-        'link_type' => 'Link type',
-        'products' => 'Products',
-        'variant_options' => 'Variant options',
-    ],
     'catalog_service_provider' => [
         'default_weight_gram' => 'Default weight per item (grams)',
         'default_weight_gram_help' => 'Used when a SKU has no weight: shipping rates at checkout and carrier files. Enter real weights per SKU if shipping is charged by weight.',
@@ -54,17 +44,9 @@ return [
         'widths' => ' widths.',
     ],
     'product_controller' => [
-        'add_category' => 'Add to category',
-        'add_collection' => 'Add to collection',
-        'brand_leave_empty_remove_brand' => 'Brand (leave empty = remove the brand)',
-        'category' => 'Category',
-        'change_brand' => 'Change brand',
-        'collections' => 'Collections',
         'delete' => 'Delete (no orders yet)',
         'export_file' => 'Export file',
         'put_sale' => 'Put on sale',
-        'remove_from_category' => 'Remove from category',
-        'remove_from_collection' => 'Remove from collection',
         'stop_selling_hide_from_store' => 'Stop selling (hide from the store)',
     ],
     'stale_record' => [

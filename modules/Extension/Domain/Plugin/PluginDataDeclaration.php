@@ -58,14 +58,4 @@ final readonly class PluginDataDeclaration
 
         return new self($owned, $references, $retained);
     }
-
-    /**
-     * Bảng (của người khác) mà plugin này trỏ tới.
-     *
-     * @return list<string>
-     */
-    public function referencedTables(): array
-    {
-        return array_values(array_unique(array_map(fn (string $to): string => explode('.', $to)[0], array_values($this->references))));
-    }
 }

@@ -30,7 +30,7 @@ final class CartController
         private readonly CartPresenter $presenter,
     ) {}
 
-    public function store(Request $request): JsonResponse
+    public function store(): JsonResponse
     {
         $created = $this->carts->create((string) config('vanishop.currency'));
 

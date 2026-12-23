@@ -70,7 +70,6 @@ return [
         'permission_sets_assigned_staff' => 'Nhóm quyền gán cho nhân viên.',
         'permissions' => 'Số quyền',
         'roles' => 'Vai trò',
-        'staff' => 'Nhân viên',
         'system' => '· hệ thống',
     ],
     'staff_form' => [

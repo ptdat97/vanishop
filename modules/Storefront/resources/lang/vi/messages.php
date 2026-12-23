@@ -6,7 +6,6 @@ return [
     'marketing_subscribed' => 'Đã bật nhận ưu đãi qua email.',
     'marketing_unsubscribed' => 'Đã tắt nhận ưu đãi qua email.',
     'added_items_to_cart' => 'Đã thêm :count sản phẩm vào giỏ.',
-    'collection_page_saved' => 'Đã lưu trang bộ sưu tập.',
     'menu_location_unknown' => 'Vị trí menu không có trong giao diện.',
     'sign_in_to_view_prices' => 'Vui lòng đăng nhập để xem giá và đặt hàng.',
     'sign_in_for_price' => 'Đăng nhập để xem giá',

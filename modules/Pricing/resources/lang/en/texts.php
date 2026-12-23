@@ -55,7 +55,6 @@ return [
         'list_rule_value' => 'Value (percentage or amount)',
         'no_rounding' => 'Do not round',
         'plugin_rounding' => 'Plugin rounding (overrides standard rounding)',
-        'add_price_list' => 'Add to price list…',
         'change_price' => 'Change price',
         'compare' => '
 compare-at',

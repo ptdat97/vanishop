@@ -12,7 +12,7 @@ Hợp đồng được khoá bằng snapshot trong `tests/Architecture/`. Test �
 | File trong `custom/plugin/<P>` (trừ `Tests/`, `*.md`, `vanishop.json`) | `PluginVersionTest` (`plugin-versions.snapshot`) | *(stable)* tăng `version` trong `vanishop.json` của plugin; `dev`: test bỏ qua |
 | `requires` của plugin | `PluginDependencyTest` | Chỉ dùng Contracts/Events/Testing của plugin đã khai trong `requires.plugins`; `requires.extension_api` theo major hiện tại |
 | Payload event tích hợp / Integration API | `PayloadSchemaTest`, `IntegrationApiContractTest` | Sửa `docs/api/schemas/`, `docs/api/openapi/integration-v1.json`; đổi phá vỡ → tăng `schema_version` |
-| Khoá dịch | `TranslationKeysTest` | Đủ `vi`/`en`, cùng tham số `:name`; baseline chỉ cập nhật khi giảm nợ cũ (`VANI_UPDATE_TRANSLATION_BASELINE=1`) |
+| Khoá dịch | `TranslationKeysTest` | Đủ `vi`/`en`, cùng tham số `:name`; khoá không ai dùng phải xoá; baseline chỉ cập nhật khi giảm nợ cũ (`VANI_UPDATE_TRANSLATION_BASELINE=1`) |
 | Migration | CI `vani:docs:schema --check`, migrate rollback | `php artisan vani:docs:schema` để sinh lại `docs/07-database/schema.generated.md`; bảng mới liệt kê trong `modules/<M>/README.md` (D5); plugin dùng bảng `plg_<plugin>_*` |
 
 ## Trình tự

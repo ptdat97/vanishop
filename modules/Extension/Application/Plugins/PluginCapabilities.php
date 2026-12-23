@@ -90,7 +90,7 @@ final class PluginCapabilities
      */
     private function allProviders(array $manifests): array
     {
-        $tags = array_unique(array_merge(...array_values(array_map(fn (PluginManifest $manifest): array => $manifest->requiresCapabilities, $manifests ?: []) ?: [[]])));
+        $tags = array_unique(array_merge(...array_values(array_map(fn (PluginManifest $manifest): array => $manifest->requiresCapabilities, $manifests))));
         $providers = [];
         foreach ($tags as $tag) {
             array_push($providers, ...array_filter($this->extensions->providers($tag)));

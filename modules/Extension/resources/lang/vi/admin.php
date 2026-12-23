@@ -105,7 +105,6 @@ return [
         'no' => 'Không',
         'no_settings' => 'Không có cấu hình nào.',
         'not_set' => 'Chưa đặt',
-        'save' => 'Lưu',
         'secret_needs_permission' => 'Chỉ người có toàn quyền cài đặt đổi được ô này.',
         'storefront_key_add' => 'Thêm khóa máy chủ',
         'storefront_key_generate' => 'Tạo khóa',

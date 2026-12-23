@@ -6,7 +6,6 @@ return [
     'marketing_subscribed' => 'You will receive promotional emails.',
     'marketing_unsubscribed' => 'Promotional emails turned off.',
     'added_items_to_cart' => 'Added :count items to your cart.',
-    'collection_page_saved' => 'Collection page saved.',
     'menu_location_unknown' => 'This menu location is not part of the theme.',
     'sign_in_to_view_prices' => 'Please sign in to see prices and order.',
     'sign_in_for_price' => 'Sign in to see prices',

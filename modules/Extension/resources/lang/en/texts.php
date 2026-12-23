@@ -11,9 +11,6 @@ return [
     'admin_menu_registry' => [
         'extensions' => 'Extensions',
     ],
-    'admin_screen' => [
-        'read_adminscreen_resources_removed_extension' => 'read AdminScreen::resources(); removed in Extension API 2.0',
-    ],
     'deprecation_scanner' => [
         'since_since' => ' (since :since)',
     ],
@@ -144,7 +141,6 @@ return [
         'previous_month' => 'Previous month',
         'text_30_days' => '30 days',
         'text_7_days' => '7 days',
-        'timezone_comes_from_store_settings' => 'the timezone comes from the store settings (vanishop.locale.timezone); removed in Extension API 2.0',
         'today' => 'Today',
     ],
     'setting_groups' => [

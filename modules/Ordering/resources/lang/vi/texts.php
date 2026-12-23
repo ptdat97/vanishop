@@ -34,8 +34,6 @@ return [
         'orders' => 'Đơn hàng',
         'payment' => 'Thanh toán',
         'print_packing_slip' => 'In phiếu giao',
-        'reason_cancelling_reserved_stock_goes' => 'Lý do huỷ đơn (hàng đang giữ được trả lại kho; đơn đã thanh toán được hoàn tiền)',
-        'reason_completing_early_without_waiting' => 'Lý do hoàn tất sớm (không chờ hết hạn đổi trả)',
         'reason_recorded_each_order_s' => 'Lý do (ghi vào lịch sử từng đơn)',
         'return_exchange' => 'Đổi/trả',
         'send_confirmation_via_label' => 'Gửi xác nhận qua :label',

@@ -70,7 +70,6 @@ return [
         'permission_sets_assigned_staff' => 'Permission sets assigned to staff.',
         'permissions' => 'Permissions',
         'roles' => 'Roles',
-        'staff' => 'Staff',
         'system' => '· system',
     ],
     'staff_form' => [

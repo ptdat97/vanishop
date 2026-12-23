@@ -153,7 +153,7 @@ final class OperationRunRecorder
     }
 
     /** Job đã mở tiến trình nền cho lượt chạy tay: tác vụ thành "đang chạy" ngay, tiến trình con ghi nhận phần còn lại. */
-    public function startedInBackground(OperationTask $task, ?int $staffId): void
+    public function startedInBackground(OperationTask $task): void
     {
         $this->write(fn () => OperationTaskState::query()->updateOrCreate(['task_key' => $task->key], [
             'status' => self::RUNNING, 'trigger' => self::TRIGGER_MANUAL, 'started_at' => CarbonImmutable::now(), 'finished_at' => null,

@@ -2,7 +2,7 @@
 
 > **Mục tiêu hiện tại (2026-12-01): một cửa hàng, một người bán; ưu tiên trải nghiệm vận hành SME.** ERP connector vẫn đóng băng ([roadmap](../20-roadmap/roadmap.md)); hạng mục ngoài phạm vi: [ADR-033](../19-adr/ADR-033-out-of-scope.md).
 >
-> **Đối chiếu source ngày 2026-12-19, Core `0.5.248`, Extension API `1.110.0`**: 17 module, 38 plugin — giai đoạn `dev`, chưa cam kết tương thích ngược ([ADR-048](../19-adr/ADR-048-extension-api-version.md)). Đây là snapshot code, không phải xác nhận đã triển khai production. Thay đổi theo từng bản chỉ ghi ở [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md), không chép lại ở đây; backlog: [reference-parity-refactor §6b](../20-roadmap/reference-parity-refactor.md); tách Core/plugin: [core-plugin-extraction](../20-roadmap/core-plugin-extraction.md).
+> **Đối chiếu source ngày 2026-12-23, Core `0.5.248`, Extension API `1.110.0`**: 17 module, 38 plugin — giai đoạn `dev`, chưa cam kết tương thích ngược ([ADR-048](../19-adr/ADR-048-extension-api-version.md)). Đây là snapshot code, không phải xác nhận đã triển khai production. Thay đổi theo từng bản chỉ ghi ở [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md), không chép lại ở đây; backlog: [reference-parity-refactor §6b](../20-roadmap/reference-parity-refactor.md); tách Core/plugin: [core-plugin-extraction](../20-roadmap/core-plugin-extraction.md).
 >
 > Đếm lại: phiên bản `config/vanishop.php`; module `config/modules.php`; plugin `ls -d custom/plugin/*/ | wc -l`; trạng thái plugin `php artisan vani:plugin:list`.
 
@@ -10,7 +10,7 @@
 
 Đánh giá mới nhất (2026-12-22): [architecture-assessment](../20-roadmap/architecture-assessment.md); việc tiếp theo: [modernization-roadmap](../20-roadmap/modernization-roadmap.md).
 
-- **Modular Monolith:** 17 module chạy trong một ứng dụng Laravel, theo thứ tự ở `config/modules.php`. Ranh giới namespace, chiều phụ thuộc và quyền sở hữu bảng được kiểm tra bởi `tests/Architecture/ModuleBoundaryTest.php`; bộ `tests/Architecture` có 131 test, 130 pass và 1 skip (2026-12-19). Đây là bằng chứng tĩnh, không chứng minh mọi luồng runtime hay triển khai production.
+- **Modular Monolith:** 17 module chạy trong một ứng dụng Laravel, theo thứ tự ở `config/modules.php`. Ranh giới namespace, chiều phụ thuộc và quyền sở hữu bảng được kiểm tra bởi `tests/Architecture/ModuleBoundaryTest.php`; bộ `tests/Architecture` có 136 test, 135 pass và 1 skip (2026-12-23). Đây là bằng chứng tĩnh, không chứng minh mọi luồng runtime hay triển khai production.
 - **DDD thực dụng:** bounded context và contract tách theo nghiệp vụ; `PlaceOrder` là điều phối đồng bộ qua nhiều module trên cùng database. Không có căn cứ từ bộ architecture test hiện tại để kết luận cần viết lại ranh giới module.
 - **Microkernel và plugin:** 38 plugin trong `custom/plugin/` đăng ký implementation qua manifest, contract và extension point. Plugin chạy trong cùng process PHP và có quyền của ứng dụng; đây **không phải sandbox** hay hệ thống tải plugin của bên thứ ba an toàn. Extension API còn ở giai đoạn `dev`.
 - **API-first có giới hạn rõ:** Storefront API v1 được dùng chung với storefront native; Integration API v1 có một phần endpoint đọc/ghi; Admin API v1 còn ở mức Designed. Vì vậy không mô tả toàn bộ sản phẩm là API-first.
@@ -45,7 +45,7 @@
 | Set bán một SKU ([ADR-059](../19-adr/ADR-059-set-sku-components.md), 2026-12-19) | Set có món theo biến thể, tồn/giữ hàng/vận đơn/đổi trả theo món, giá và trang sản phẩm, báo cáo bán theo món, giỏ/thanh toán/đơn liệt kê món, file sản phẩm (L118–L121) | Chưa phát hành |
 | Dữ liệu demo (2026-12-19) | Dựng lại: mọi tính năng có dữ liệu nhìn thấy; plugin có `Database/<Tên>DemoContent.php` | Chưa phát hành |
 
-**Chưa xong** (backlog [§6b](../20-roadmap/reference-parity-refactor.md)): L1 (CMS đa ngôn ngữ), L4 (purge CDN), L11 (khối lượng gửi hãng), L24, L25, L27, L37, L41, L42, L47 (chạy đủ tải staging), L51 (phần còn lại của rà soát kiến trúc), L68, L76, L77, L79. Kết nối ngoài (GHTK, OAuth, OTP, Zalo ZNS thật — L48, dịch máy, Admin API) đóng băng theo Owner.
+**Chưa xong** (backlog [§6b](../20-roadmap/reference-parity-refactor.md)): L1 (CMS đa ngôn ngữ), L4 (purge CDN), L11 (khối lượng gửi hãng), L24, L25, L27, L37, L41, L47 (chạy đủ tải staging), L51 (phần còn lại của rà soát kiến trúc), L68, L77, L104, L108, L110, L116, L117 (thêm hàng vào đơn, sau mở bán mềm). Kết nối ngoài (GHTK, OAuth, OTP, Zalo ZNS thật — L48, dịch máy, Admin API) đóng băng theo Owner.
 
 ## Thang trạng thái
 
@@ -68,17 +68,17 @@
 
 | Hạng mục | Trạng thái | Bằng chứng / Ghi chú |
 |---|---|---|
-| Laravel 13, PHP 8.4 | Implemented | `laravel/framework` 13.44; `composer.json` yêu cầu `php ^8.4`, lock giải theo 8.4.28 |
+| Laravel 13, PHP 8.4 | Implemented | `laravel/framework` 13.48; `composer.json` yêu cầu `php ^8.4`, lock giải theo 8.4.28 |
 | `modules/` + autoload `Modules\`, `ModuleServiceProvider`, `config/modules.php` | Implemented | `app/Providers/ModuleServiceProvider.php` |
 | `custom/plugin/` + autoload `Plugin\`; theme `custom/theme/vani-base` | Implemented | |
 | MySQL | Implemented (dev) | `.env` dùng database `vanishop`; mức cô lập `READ COMMITTED` (ADR-016). **Máy dev đang chạy MySQL 9.7.2** (DBngin); CI dùng MySQL 8.4 theo ADR-016 |
 | Locale `vi` (chỉ tiếng Việt — `VANI_LOCALES=vi`; thêm `en` khi cần, test chạy `vi,en`), tiền `VND`, `APP_NAME=VaniShop` | Implemented | `.env`, `.env.example` |
 | Inertia v3 + Vue 3 + TypeScript 5.9 (Admin) | Implemented | `resources/js/admin.ts`; build + `vue-tsc` pass |
 | Bộ component Admin trên Reka UI ([ADR-039](../19-adr/ADR-039-admin-ui-reka.md)) | Implemented | `AdminButton`, `AdminPanel`, `ProgressBar`, `PageHeader`, bảng, phân trang, ô nhập và hộp thoại dùng chung. `AdminUiTest` kiểm tra quy ước của trang module và plugin. |
-| CI | Implemented (chưa chạy trên GitHub) | `.github/workflows/ci.yml`: clean-room, license, Pint, vue-tsc, build, Pest (SQLite + MySQL 8.4), concurrency group trên MySQL 8.4 |
+| CI | Implemented (chạy trên GitHub từ 2026-12-22, khoảng 10 phút mỗi lượt) | `.github/workflows/ci.yml`: clean-room, license, Pint, vue-tsc, build, Pest (SQLite + MySQL 8.4), concurrency group trên MySQL 8.4 |
 | Larastan | Implemented | Level 6, không còn baseline (2026-12-18, L51; chỗ cố ý kiểm dữ liệu plugin trả sai kiểu dùng `@phpstan-ignore` có lý do), CI chặn lỗi mới; type coverage 100% (CI `--min=100` từ 2026-12-03); `composer audit` trong CI (ADR-032) |
 | Redis, Horizon | Implemented (tuỳ chọn) | Horizon đã cài + cấu hình (hàng đợi ưu tiên, dashboard dưới Admin, quyền `system.monitor`); Redis lỗi thì gián đoạn, không chuyển về database ([ADR-056](../19-adr/ADR-056-redis-without-fallback.md)). Mặc định vẫn là `database`; một web node không cần Redis ([ADR-052](../19-adr/ADR-052-sme-load-targets.md)) |
-| Lưu trữ S3 tại VN, backup, metric | Partially Implemented | S3 (`VANI_MEDIA_DISK=s3`, disk `s3_backup`), backup hằng đêm + monitor, Pulse tự host, cảnh báo tự động qua email/plugin (0.3.30); chưa diễn tập restore (ADR-032) |
+| Lưu trữ S3 tại VN, backup, metric | Partially Implemented | S3 (`VANI_MEDIA_DISK=s3`, disk `s3_backup`), backup hằng đêm + monitor, Pulse tự host, cảnh báo tự động qua email/plugin (0.3.30); đã diễn tập khôi phục trên staging Docker (2026-12-22), chưa trên hạ tầng thật (ADR-032) |
 
 ## Theo bounded context
 
@@ -101,7 +101,7 @@
 | **Storefront** (tầng ghép, ADR-021) | Partial | Storefront API và native SSR qua theme `vani-base`; catalog, giá/tồn, cart/checkout, tài khoản khách, đa ngôn ngữ, SEO, menu, Builder trang chủ (trang khác chèn nội dung bằng slot, 0.5.87), cache trang trong ứng dụng theo tag và CDN tuỳ chọn. Cart mini và trang giỏ native dùng chung hành vi (0.3.93–0.94). | Purge CDN theo event; xem [storefront](../14-storefront/storefront.md) |
 | **Customer** | Partial | Hồ sơ theo SĐT, đăng nhập email + mật khẩu (OTP SĐT: plugin), Customer Bearer token (Sanctum, [ADR-057](../19-adr/ADR-057-customer-sessions-sanctum.md)), địa chỉ, consent, merge/ẩn danh/xuất dữ liệu, nhóm/tag, giá thành viên, gộp giỏ, tự xoá có kiểm tra và tài khoản native. Có flow `AuthProvider` nhưng chưa có provider sản xuất đóng gói. | Tab hồ sơ plugin, `/me/returns`, dọn token/OTP hết hạn; xem [customer](../03-domains/customer.md) |
 | **Notification** | Partial (2026-10-13) | `notification_templates` (loại × kênh × locale, mẫu email mặc định tiếng Việt), `notification_logs` (idempotency key unique, trạng thái, lượt thử), contract `Notifier` + extension point `NotificationChannel` (Core: `mail`), `SendNotificationJob` (queue `notifications`, retry), tin giao dịch `order_placed`/`order_cancelled`/`shipment_shipped`/`shipment_delivered`, consent cho tin marketing, Admin mẫu tin + nhật ký; email gửi đi qua SMTP của cửa hàng đặt ở Admin → Cài đặt → Email gửi đi, nút gửi thử (0.5.52) | Email HTML theo theme, chiến dịch marketing + huỷ đăng ký, kênh dự phòng cho tin giao dịch, gửi lại từ Admin ([notification §7](../03-domains/notification.md)) |
-| **Reporting** | Partial (plugin) | Extension point `DashboardWidget` (Tổng quan) + `ReportProvider` (Admin → Báo cáo, chọn khoảng thời gian, CSV), service contract `OrderStatistics` (đọc); Tổng quan chọn kỳ, biểu đồ ECharts (ADR-058); plugin `vani.reports`: 8 widget (so kỳ trước, sparkline, vòng, lưới nhiệt), báo cáo bán hàng | Lợi nhuận/giá vốn, báo cáo tồn kho/khách hàng, `vani.advanced-reports` |
+| **Reporting** | Partial (plugin) | Extension point `DashboardWidget` (Tổng quan) + `ReportProvider` (Admin → Báo cáo, chọn khoảng thời gian, CSV), service contract `OrderStatistics` (đọc); Tổng quan chọn kỳ, biểu đồ ECharts (ADR-058); plugin `vani.reports`: 8 widget (so kỳ trước, sparkline, vòng, lưới nhiệt) và 12 báo cáo: bán hàng, lợi nhuận gộp và lợi nhuận ròng, đổi trả, huỷ đơn, tuổi COD, hàng bán chậm, gợi ý nhập lại, bán theo món của set | Báo cáo khách hàng, `vani.advanced-reports` |
 | **Content** | Partial (plugin) | Page builder trang chủ (Storefront); plugin `vani.cms`: trang + tin tức (Markdown an toàn, hẹn giờ, xem trước ký, SEO, link header/footer, khối trang chủ, sitemap, Storefront API); cache SSR theo tag trang/bài/chuyên mục và bộ sưu tập bài viết (ADR-051 L67) | Trình soạn thảo WYSIWYG (hoãn, cần duyệt dependency R25), thẻ bài viết, đa ngôn ngữ nội dung. URL `/trang/*`, `/tin-tuc/*` đã chốt cố định |
 | Storefront native | Partial | Theme `vani-base`: trang SSR mua hàng, tài khoản/đơn, đổi trả; Builder trang chủ, menu có nháp/xuất bản/version, URL `/en` + canonical/hreflang, cache trang và JS tăng cường giỏ. | Purge CDN theo event; xem [storefront](../14-storefront/storefront.md) |
 
@@ -124,7 +124,7 @@ Dựng mới: `php artisan vani:install` (migrate + cài/bật 8 plugin hệ th�
 
 ## Plugin
 
-> 38 plugin trong `custom/plugin/` (2026-12-19). Phân loại dưới đây đánh giá implementation trong source, không khẳng định plugin đã cấu hình hoặc kiểm thử với nhà cung cấp production. Phạm vi, extension point và plugin dự kiến: [plugin-catalog](../05-plugin/plugin-catalog.md).
+> 38 plugin trong `custom/plugin/` (2026-12-23). Phân loại dưới đây đánh giá implementation trong source, không khẳng định plugin đã cấu hình hoặc kiểm thử với nhà cung cấp production. Phạm vi, extension point và plugin dự kiến: [plugin-catalog](../05-plugin/plugin-catalog.md).
 
 | Phân loại | Plugin |
 |---|---|
@@ -137,11 +137,11 @@ Mọi plugin có manifest, provider, README và test; tám plugin hệ thống (
 
 | Hạng mục | Trạng thái |
 |---|---|
-| Unit + feature test | Implemented: 273 file test trong module, 65 trong plugin, 120 trong `tests/` (2026-12-19; đếm: `find modules -name '*Test.php' \| wc -l`); không phải tỷ lệ coverage. Chạy theo hướng dẫn tại [testing](../17-testing/testing.md). |
+| Unit + feature test | Implemented: 281 file test trong module, 67 trong plugin, 129 trong `tests/` (2026-12-23; đếm: `find modules -name '*Test.php' \| wc -l`); không phải tỷ lệ coverage. Chạy theo hướng dẫn tại [testing](../17-testing/testing.md). |
 | Architecture test (R4, R5, R8, R9, R28, R29, strict types, không dùng hàm debug) | Implemented: `tests/Architecture/ArchitectureTest.php`, `MicrokernelTest.php` (R28: không implementation/mã/id plugin trong `modules/`), R29 vòng 0 không dùng module thương mại (0.3.39) |
-| Test trình duyệt (Pest Browser + Playwright) cho Admin và storefront | Implemented: `tests/Browser` (45 file); cần cài Playwright để chạy (`npx playwright install`) |
+| Test trình duyệt (Pest Browser + Playwright) cho Admin và storefront | Implemented: `tests/Browser` (49 file); cần cài Playwright để chạy (`npx playwright install`) |
 | Concurrency test | Implemented: `tests/Concurrency/ReservationConcurrencyTest.php` (12 tiến trình, tồn 5 → đúng 5 thành công; nhiều SKU đảo thứ tự không deadlock), `CartConcurrencyTest.php` (8 tiến trình cùng thêm vào một giỏ → cộng dồn đủ, một dòng), `CheckoutConcurrencyTest.php` (8 khách/tồn 3 → 3 đơn, cùng SĐT → đúng một hồ sơ khách; voucher 2 lượt/6 khách → 2 đơn; một giỏ đặt 5 lần song song → 1 đơn), `PaymentCallbackConcurrencyTest.php` (6 IPN trùng cùng lúc → 1 lần ghi nhận), `ReturnConcurrencyTest.php` (4 yêu cầu trả toàn bộ cùng lúc → 1), `OutboxConcurrencyTest.php` (4 worker, 40 message/10 đơn → mỗi message gửi đúng một lần, đúng thứ tự trong từng đơn) |
-| Observability | Partially: correlation id (header + `Context` + **ghi vào mọi dòng log** qua `App\Logging\ContextProcessor`); metric tối thiểu qua `Shared\Contracts\Metrics` → Pulse (counter nghiệp vụ/đối soát, gauge mỗi phút, thẻ "Thương mại"); `GET /health` tổng hợp (0.3.25); cảnh báo tự động `vani:alerts:check` (11 điều kiện, `alert_states`, kênh `mail` + `AlertChannel` cho plugin, ô Tổng quan — 0.3.30). Chưa có: tracing |
+| Observability | Partially: correlation id (header + `Context` + **ghi vào mọi dòng log** qua `App\Logging\ContextProcessor`); metric tối thiểu qua `Shared\Contracts\Metrics` → Pulse (counter nghiệp vụ/đối soát, gauge mỗi phút, thẻ "Thương mại"); `GET /health` tổng hợp (0.3.25); cảnh báo tự động `vani:alerts:check` (13 điều kiện, `alert_states`, kênh `mail` + `AlertChannel` cho plugin, ô Tổng quan — 0.3.30). Chưa có: tracing |
 
 ## Production readiness
 
@@ -153,7 +153,7 @@ Mọi plugin có manifest, provider, README và test; tám plugin hệ thống (
 
 | Mức | Phát hiện / công việc | Bằng chứng và hành động |
 |---|---|---|
-| **P0** | Không có P0 được xác nhận trong lần đối chiếu source này. | Đây không phải pentest hay xác nhận an toàn production; không suy rộng từ architecture test. |
+| **P0** | Phần code xong; còn phần cần hạ tầng và người thật: MySQL managed có PITR (P0-2), đo tải 10 phút (P0-3), gắn cổng deploy (P0-4), giám sát từ bên ngoài (P0-5), nhân viên thật chạy đủ vòng đơn (P0-7). | Trạng thái từng mục: [modernization-roadmap](../20-roadmap/modernization-roadmap.md). |
 | **P1** | Chưa có bằng chứng về load test staging, pentest/CSP, restore drill trên bucket/hạ tầng thật, pháp lý và hosting Việt Nam. | Go-live gates ở [roadmap §5](../20-roadmap/roadmap.md#5-go-live-gate); chỉ đánh dấu đạt sau khi lưu kết quả trên môi trường đích. |
 | **P1** | Cổng và thông báo bên thứ ba chưa được xác nhận ngoài test doubles. VietQR chưa có query/refund qua cổng; hoàn tiền cần xử lý thủ công. Gateway từ chối khả dụng nếu thiếu tài khoản nhận tiền hoặc khoá ký. | `custom/plugin/VietQr/Infrastructure/VietQrGateway.php`, plugin `VnPay` và `ZaloZns`; chạy sandbox/OA thật cho plugin được chọn và thống nhất quy trình tiền thủ công. |
 | **P2** | API Admin chưa có implementation; một số endpoint ghi Integration API còn thiếu. | Chỉ xây Admin/Integration API khi có client và yêu cầu vận hành cụ thể. |

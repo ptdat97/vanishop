@@ -161,7 +161,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | Tạo đơn hộ (Admin) | Nhân viên chọn SKU, báo giá và tạo đơn cho khách gọi điện/nhắn tin | `orders/new`, `orders/new/quote`, `orders/new/variants` |
 | Đơn thay thế | Tạo đơn đổi hàng từ yêu cầu đổi/trả (`ReplacementOrders`) | gọi từ Returns |
 | Điểm mở rộng | `CheckoutValidator`, `ShippingRateProvider`, `TaxCalculator`, `TotalsCalculator` (plugin phí giao, VAT…) | — |
-| Phản ứng event | `OrderCancelled` → nhả hàng, hoàn lượt mã (`UndoCancelledOrder`) | — |
+| Phản ứng event | Không có: nhả hàng, trả lượt mã và suất giá do Ordering làm ngay trong transaction huỷ đơn | — |
 
 ### Customer
 

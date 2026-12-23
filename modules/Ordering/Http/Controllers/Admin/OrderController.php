@@ -103,7 +103,7 @@ final class OrderController
     public function index(Request $request, OrderQueries $queries, AdminScreen $screen, OrderStatusChanger $changer, OrderWork $work, StaffNames $staff): Response
     {
         Gate::authorize('orders.view');
-        $validated = $request->validate([
+        $request->validate([
             'actionable' => ['sometimes', 'boolean'],
         ]);
         $perPage = ListPage::perPage($request);

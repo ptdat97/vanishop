@@ -55,7 +55,6 @@ return [
         'list_rule_value' => 'Giá trị (% hoặc số tiền)',
         'no_rounding' => 'Không làm tròn',
         'plugin_rounding' => 'Làm tròn theo tiện ích (ưu tiên)',
-        'add_price_list' => 'Đưa vào bảng giá…',
         'change_price' => 'Đổi giá',
         'compare' => '
 gạch ',

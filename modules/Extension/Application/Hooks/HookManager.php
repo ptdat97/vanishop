@@ -170,11 +170,6 @@ final class HookManager
         return array_values($this->timings);
     }
 
-    public function resetTimings(): void
-    {
-        $this->timings = [];
-    }
-
     /**
      * Có listener cho hook không — điểm tự động dùng để bỏ qua việc chuẩn bị dữ liệu khi không ai nghe.
      */

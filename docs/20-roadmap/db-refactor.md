@@ -131,7 +131,7 @@ DB_DATABASE=vanishop_bench php -d memory_limit=2G artisan vani:bench:measure [--
 
 ### 4.2 Lọc theo tuỳ chọn: cột `filter_token`
 
-- Hiện tại: `CASE WHEN ot.display_type = 'swatch' THEN ov.family ELSE ov.code END` trong WHERE và GROUP BY ([OptionFilterToken.php:19](../../modules/Catalog/Application/Search/OptionFilterToken.php#L19)) — không dùng index.
+- Trước khi đổi: `CASE WHEN ot.display_type = 'swatch' THEN ov.family ELSE ov.code END` trong WHERE và GROUP BY (class `OptionFilterToken`, đã gỡ) — không dùng index.
 - Đổi: cột `option_values.filter_token VARCHAR(32)` do ứng dụng ghi khi lưu giá trị (không dùng generated column vì phụ thuộc `option_types.display_type` ở bảng khác). Đổi `display_type` của một loại → ghi lại `filter_token` cho mọi giá trị của loại đó. Index `(option_type_id, filter_token)`.
 - Sau khi có §4.3, truy vấn lọc đọc từ `product_facet_values`, nên cột này chủ yếu phục vụ việc dựng read model.
 

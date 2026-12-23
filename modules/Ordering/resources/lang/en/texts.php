@@ -34,8 +34,6 @@ return [
         'orders' => 'Orders',
         'payment' => 'Payment',
         'print_packing_slip' => 'Print packing slip',
-        'reason_cancelling_reserved_stock_goes' => 'Reason for cancelling (reserved stock goes back to the warehouse; paid orders are refunded)',
-        'reason_completing_early_without_waiting' => 'Reason for completing early (without waiting for the return period to end)',
         'reason_recorded_each_order_s' => 'Reason (recorded in each order\'s history)',
         'return_exchange' => 'Return/exchange',
         'send_confirmation_via_label' => 'Send confirmation via :label',

@@ -7,7 +7,6 @@ namespace Modules\Catalog\Application\Products;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Persistence\Models\OptionValue;
-use Modules\Catalog\Persistence\Models\Product;
 use Modules\Catalog\Persistence\Models\ProductOption;
 use Modules\Catalog\Persistence\Models\ProductOptionValue;
 use Modules\Catalog\Persistence\Models\Variant;
@@ -95,15 +94,5 @@ final class VariantOptions
     public static function code(Variant $variant, string $typeCode): string
     {
         return $variant->valueOf($typeCode)->code ?? '';
-    }
-
-    /**
-     * Trục và giá trị của một sản phẩm cho màn hình/hợp đồng (đã nạp `options.type`, `optionValues.value`).
-     *
-     * @return list<int> id loại tuỳ chọn theo thứ tự trục
-     */
-    public static function axisTypeIds(Product $product): array
-    {
-        return $product->options->map(fn (ProductOption $axis): int => $axis->option_type_id)->values()->all();
     }
 }

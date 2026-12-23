@@ -105,7 +105,6 @@ return [
         'no' => 'No',
         'no_settings' => 'No settings.',
         'not_set' => 'Not set',
-        'save' => 'Save',
         'secret_needs_permission' => 'Only staff with full settings access can change this.',
         'storefront_key_add' => 'Add a server key',
         'storefront_key_generate' => 'Generate key',

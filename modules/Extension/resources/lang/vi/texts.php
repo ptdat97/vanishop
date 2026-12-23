@@ -11,9 +11,6 @@ return [
     'admin_menu_registry' => [
         'extensions' => 'Mở rộng',
     ],
-    'admin_screen' => [
-        'read_adminscreen_resources_removed_extension' => 'đọc AdminScreen::resources(); gỡ ở Extension API 2.0',
-    ],
     'deprecation_scanner' => [
         'since_since' => ' (từ :since)',
     ],
@@ -144,7 +141,6 @@ return [
         'previous_month' => 'Tháng trước',
         'text_30_days' => '30 ngày',
         'text_7_days' => '7 ngày',
-        'timezone_comes_from_store_settings' => 'múi giờ lấy từ cấu hình cửa hàng (vanishop.locale.timezone); gỡ ở Extension API 2.0',
         'today' => 'Hôm nay',
     ],
     'setting_groups' => [

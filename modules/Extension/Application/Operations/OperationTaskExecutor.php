@@ -46,7 +46,7 @@ final class OperationTaskExecutor
             if ($locked) {
                 $event->mutex->forget($event);
             }
-            $this->recorder->startedInBackground($task, $staffId);
+            $this->recorder->startedInBackground($task);
             $this->process->start($task, $staffId);
 
             return OperationRunRecorder::RUNNING;

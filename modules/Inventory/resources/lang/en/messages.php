@@ -34,7 +34,6 @@ return [
     'import_reason' => 'CSV import :file',
     'import_applied' => 'Imported stock: :updated rows.',
     'import_conflicts' => ':count rows skipped because stock changed after the preview.',
-    'import_nothing' => 'The file has no rows to change.',
     'import_expired' => 'The import session expired (30 minutes). Please upload the file again.',
     'import_unreadable' => 'Could not read the file.',
     'import_header' => 'The first row must have the sku and on_hand columns (location optional).',
@@ -48,10 +47,6 @@ return [
 
     'location_missing' => 'The location does not exist.',
     'transfer_external_authority' => 'Transfers are only allowed between locations whose physical stock VaniShop manages.',
-
-    'reconcile_source_required' => '--source is required and must not be "vanishop".',
-    'reconcile_input_required' => 'Provide either --file or --json with the snapshot.',
-    'reconcile_invalid_json' => 'Invalid snapshot JSON.',
 
     'hold_released' => 'Stock released, this quantity can be sold again.',
     'hold_committed' => 'Stock deducted.',

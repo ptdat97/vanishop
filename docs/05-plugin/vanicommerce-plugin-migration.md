@@ -75,7 +75,7 @@ Mỗi plugin là một lát độc lập; không gộp nhiều plugin vào một
 | M2 | ProductQna | `vani.product-qna` | `storefrontRoutes`, slot PDP, `adminPages` |
 | M2 | ReviewsPro | `vani.reviews` → `vani.product-reviews` ([đặc tả](specs/product-reviews.md)) | `storefrontRoutes`, slot PDP, `OrderCompleted` (xác minh mua), Thư viện ảnh |
 | M2 | ProductCompare | `vani.product-compare` | `storefrontPages`, slot thẻ sản phẩm |
-| M2 | ScarcitySignals | `vani.scarcity-signals` ✅ 2026-11-05 ([đặc tả](specs/scarcity-signals.md)) | `StorefrontEnricher` (product, product_card), `AvailabilityReader`, `OrderStatistics::confirmedQuantitiesByStyle` (0.3.85) |
+| M2 | ScarcitySignals | `vani.scarcity-signals` ✅ 2026-11-05 ([đặc tả](specs/scarcity-signals.md)) | `StorefrontEnricher` (product, product_card), `AvailabilityReader`, `OrderStatistics::confirmedQuantitiesByProduct` (0.3.85) |
 
 > ❄️ **Đóng băng (Owner, 2026-11-05):** tính năng cần kết nối dịch vụ bên ngoài (hãng vận chuyển, đăng nhập mạng xã hội, OTP, dịch máy — [ADR-041](../19-adr/ADR-041-translation-provider.md)…) tạm dừng; plugin kết nối đã có (`vani.ghn`, `vani.vnpay`, `vani.vietqr`, `vani.zalo-zns`, `vani.sms-brandname`, `vani.search-meilisearch`) chỉ sửa lỗi, không thêm tính năng. Tập trung Storefront; M2 còn làm: ProductQna, ReviewsPro, ProductCompare.
 
@@ -130,7 +130,7 @@ Tổng hợp từ các đặc tả; làm theo [commerce-kernel §9](../02-archit
 |---|---|---|---|
 | G1 ✅ 0.3.43 | Service contract thẻ sản phẩm (`ProductCards`) theo danh sách id công khai (giống lưới Core) | storefront-extras (bán chạy, đã xem); lookbook M3 | Storefront |
 | G2 ✅ 0.3.43 | `GET /api/storefront/v1/products?ids=…` (tối đa 30, giữ thứ tự, chỉ hàng còn bán) | storefront-extras (đã xem) | Storefront |
-| G3 ✅ 0.3.43 | `OrderStatistics::topStyles`: top style theo số lượng bán trong khoảng thời gian (trừ dòng huỷ) | storefront-extras (bán chạy) | Ordering |
+| G3 ✅ 0.3.43 | `OrderStatistics::topProducts`: top sản phẩm theo số lượng bán trong khoảng thời gian (trừ dòng huỷ) | storefront-extras (bán chạy) | Ordering |
 | G4 ✅ 0.3.43 | Tài nguyên Admin `category`, `brand` (`declareResource`) + form danh mục/thương hiệu render phần mở rộng | size-chart, store-content | Catalog + Admin Vue |
 | G5 ✅ 0.3.43 | Slot `vani.storefront.layout.body_start`, `vani.storefront.plp.before_listing` | store-content | Storefront `hooks.php` + theme `vani-base` |
 | G6 ✅ 0.3.43 | Theme phát sự kiện trình duyệt khi giỏ đổi (`vani:cart-updated`) | tracking-pixels | Theme `vani-base` |

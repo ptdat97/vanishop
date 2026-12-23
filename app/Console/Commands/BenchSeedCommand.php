@@ -92,7 +92,7 @@ final class BenchSeedCommand extends Command
         $this->step('bảng số thứ tự', fn () => $this->sequence(max($products, $orders, $customers, 1_000_000)));
         $this->step('thương hiệu, danh mục, bộ sưu tập', fn () => $this->taxonomy($now));
         [$colorType, $sizeType] = $this->step('tuỳ chọn, thuộc tính', fn (): array => $this->optionCatalog($now));
-        $this->step("{$products} sản phẩm", fn () => $this->products($products, $now));
+        $this->step("{$products} sản phẩm", fn () => $this->products($products));
         $this->step('SKU (×10), giá, tồn', fn () => $this->variants($products, $colorType, $sizeType, $now));
         $this->step('read model trang danh sách', fn () => $this->listing());
         $this->step("{$customers} khách", fn () => $this->customers($customers, $now));
@@ -181,7 +181,7 @@ final class BenchSeedCommand extends Command
         return [$colorType, $sizeType];
     }
 
-    private function products(int $count, string $now): void
+    private function products(int $count): void
     {
         $kind = fn (int $column): string => "ELT(n % 12 + 1, '".implode("', '", array_column(self::KINDS, $column))."')";
         $trait = fn (int $column): string => "ELT((n DIV 12) % 10 + 1, '".implode("', '", array_column(self::TRAITS, $column))."')";

@@ -33,14 +33,4 @@ final class AdminPath
 
         return $request->is($prefix, $prefix.'/*');
     }
-
-    /**
-     * Mọi đường dẫn gốc dành riêng, gồm cả đường dẫn Admin.
-     *
-     * @return list<string>
-     */
-    public static function reservedPaths(): array
-    {
-        return array_values(array_unique([...(array) config('vanishop.reserved_paths', []), self::prefix()]));
-    }
 }

@@ -43,17 +43,4 @@ final class ProductLinkGroup extends Model
     {
         return $this->hasMany(ProductLinkGroupItem::class)->orderBy('position')->orderBy('id');
     }
-
-    public function isOneWay(): bool
-    {
-        return $this->root_product_id !== null;
-    }
-
-    /**
-     * Product này có thấy các thành viên khác của nhóm không.
-     */
-    public function isVisibleFrom(int $productId): bool
-    {
-        return $this->root_product_id === null || $this->root_product_id === $productId;
-    }
 }

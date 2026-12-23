@@ -13,16 +13,6 @@ return [
     'admin_search' => [
         'products' => 'Sản phẩm',
     ],
-    'catalog_navigation' => [
-        'attributes' => 'Thuộc tính',
-        'brand' => 'Thương hiệu',
-        'category' => 'Danh mục',
-        'collections' => 'Bộ sưu tập',
-        'filters' => 'Bộ lọc',
-        'link_type' => 'Loại liên kết',
-        'products' => 'Sản phẩm',
-        'variant_options' => 'Tuỳ chọn biến thể',
-    ],
     'catalog_service_provider' => [
         'default_weight_gram' => 'Khối lượng mặc định mỗi sản phẩm (gram)',
         'default_weight_gram_help' => 'Dùng khi SKU chưa nhập khối lượng: tính phí giao lúc thanh toán và file gửi hãng. Nên nhập khối lượng thật cho từng SKU nếu phí giao tính theo cân.',
@@ -54,17 +44,9 @@ return [
         'widths' => ' bề rộng.',
     ],
     'product_controller' => [
-        'add_category' => 'Thêm vào danh mục',
-        'add_collection' => 'Thêm vào bộ sưu tập',
-        'brand_leave_empty_remove_brand' => 'Thương hiệu (để trống = bỏ thương hiệu)',
-        'category' => 'Danh mục',
-        'change_brand' => 'Đổi thương hiệu',
-        'collections' => 'Bộ sưu tập',
         'delete' => 'Xoá (chưa có đơn hàng)',
         'export_file' => 'Xuất file',
         'put_sale' => 'Mở bán',
-        'remove_from_category' => 'Gỡ khỏi danh mục',
-        'remove_from_collection' => 'Gỡ khỏi bộ sưu tập',
         'stop_selling_hide_from_store' => 'Ngừng bán (ẩn khỏi cửa hàng)',
     ],
     'stale_record' => [
