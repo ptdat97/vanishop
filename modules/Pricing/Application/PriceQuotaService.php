@@ -154,6 +154,27 @@ final class PriceQuotaService implements PriceQuotas
         });
     }
 
+    public function move(int $orderId, int $fromVariantId, int $toVariantId, int $quantity): void
+    {
+        DB::transaction(function () use ($orderId, $fromVariantId, $toVariantId, $quantity): void {
+            $usages = DB::table('price_quota_usages')->where('order_id', $orderId)->whereIn('variant_id', [$fromVariantId, $toVariantId])->lockForUpdate()->get();
+            foreach ($usages->where('variant_id', $fromVariantId)->where('quantity', '>', 0) as $usage) {
+                $moved = min((int) $usage->quantity, $quantity);
+                DB::table('price_quota_usages')->where('id', $usage->id)->update(['quantity' => (int) $usage->quantity - $moved, 'updated_at' => now()]);
+                // Mỗi (suất, đơn, variant) một dòng: `release` hoàn theo từng dòng, hai dòng sẽ hoàn gấp đôi.
+                $target = $usages->where('variant_id', $toVariantId)->firstWhere('price_quota_id', $usage->price_quota_id);
+                if ($target !== null) {
+                    DB::table('price_quota_usages')->where('id', $target->id)->update(['quantity' => (int) $target->quantity + $moved, 'updated_at' => now()]);
+                } else {
+                    DB::table('price_quota_usages')->insert([
+                        'price_quota_id' => $usage->price_quota_id, 'order_id' => $orderId, 'variant_id' => $toVariantId, 'customer_id' => $usage->customer_id,
+                        'quantity' => $moved, 'created_at' => now(), 'updated_at' => now(),
+                    ]);
+                }
+            }
+        });
+    }
+
     /**
      * Mức giá (bảng giá, variant) không còn bán được theo giá này: hết suất ở một suất phủ variant, hoặc khách đã dùng hết lượt.
      *

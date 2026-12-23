@@ -62,4 +62,10 @@ interface PriceQuotas
      * @param  array<int, int>  $quantities  variant id => số lượng huỷ
      */
     public function release(int $orderId, array $quantities): void;
+
+    /**
+     * Đổi size/màu giữ nguyên giá: lượt đã dùng đi theo variant mới để huỷ sau đó vẫn hoàn được. Số đã bán không đổi — đơn vẫn
+     * hưởng giá của suất cũ, kể cả suất đặt riêng cho variant cũ.
+     */
+    public function move(int $orderId, int $fromVariantId, int $toVariantId, int $quantity): void;
 }

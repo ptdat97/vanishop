@@ -10,6 +10,10 @@ use Modules\Fulfillment\Persistence\Models\Shipment;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Persistence\Models\Order;
+use Modules\Pricing\Contracts\Data\ManagedPriceList;
+use Modules\Pricing\Contracts\Data\PriceQuotaRule;
+use Modules\Pricing\Contracts\ManagedPriceLists;
+use Modules\Pricing\Contracts\PriceQuotas;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
@@ -109,4 +113,29 @@ it('từ chối: cùng size, mẫu khác, vượt số lượng, hết hàng (kh
 
     $this->actingAs(T::staff(['admin.access', 'orders.view']), 'staff');
     ($this->change)($order, $line->id, $this->m->id, 1)->assertForbidden();
+});
+
+it('đơn giá flash sale đổi size nhiều lần rồi huỷ một phần, huỷ cả đơn: suất giá hoàn đúng số đã huỷ (L117)', function () {
+    $listId = app(ManagedPriceLists::class)->sync('vani.pricing-campaign', '1', new ManagedPriceList(
+        'Flash sale', ManagedPriceList::TYPE_SALE, true, [$this->s->id => 200_000], priority: 30,
+        quotas: [new PriceQuotaRule(PriceQuotaRule::SCOPE_PRODUCT, $this->s->product_id, 10, 5)],
+    ));
+    $used = fn (): array => [app(PriceQuotas::class)->status($listId)[0]->sold, (int) DB::table('price_quota_customers')->value('used')];
+    $order = ($this->place)(4, 800_000);
+    $line = $order->lines()->sole();
+
+    $this->actingAs(T::staff(['admin.access', 'orders.view', 'orders.manage', 'orders.cancel']), 'staff');
+
+    // Hai lần đổi sang cùng size: lượt dùng phải gộp, không thì lần huỷ sau hoàn gấp đôi.
+    ($this->change)($order, $line->id, $this->m->id, 1)->assertSessionHasNoErrors();
+    ($this->change)($order, $line->id, $this->m->id, 2)->assertSessionHasNoErrors();
+    expect($used())->toBe([4, 4]);
+
+    $moved = $order->lines()->where('variant_id', $this->m->id)->orderByDesc('quantity')->first();
+    $this->post(($this->url)($order).'/cancel-lines', ['lines' => [$moved->id => 1], 'reason' => 'khách bớt', 'cause' => 'customer', 'lock_version' => $order->fresh()->lock_version])
+        ->assertRedirect()->assertSessionHasNoErrors();
+    expect($used())->toBe([3, 3]);
+
+    $this->post(($this->url)($order).'/cancel', ['reason' => 'khách huỷ'])->assertRedirect()->assertSessionHasNoErrors();
+    expect($used())->toBe([0, 0]);
 });

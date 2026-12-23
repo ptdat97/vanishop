@@ -1058,6 +1058,7 @@ interface Modules\Pricing\Contracts\PriceQuotas
   consume(int $orderId, ?int $customerId, array $lines): void
   revert(int $orderId): void
   release(int $orderId, array $quantities): void
+  move(int $orderId, int $fromVariantId, int $toVariantId, int $quantity): void
 interface Modules\Pricing\Contracts\PriceResolver
   forVariants(array $variantIds, Modules\Pricing\Contracts\Data\PricingContext $context): array
 interface Modules\Pricing\Contracts\PriceRounding [experimental]

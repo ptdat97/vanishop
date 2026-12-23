@@ -10,6 +10,8 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Mới — `Pricing\Contracts\PriceQuotas::move()` (L117):** chuyển lượt dùng suất giá của đơn sang variant mới khi đổi size/màu; Ordering gọi trong `changeLineVariant`. Plugin tự cài đặt contract này phải thêm hàm (không plugin nào trong repo).
+
 - **Mới — ghi nhớ đăng nhập trên website:** `window.vani.auth.login(email, password, remember = false)`; hằng `CustomerSessions::REMEMBER_COOKIE`, `REMEMBER_DAYS`. `CustomerSignIn::signIn()` không đổi chữ ký; plugin đăng nhập (OTP, mạng xã hội) giữ hành vi cũ, không ghi nhớ. Không phá vỡ.
 
 - **Mới — `Ordering\Contracts\OrderReasonLabels` (tag `vani.ordering.reason_labels`, L132):** plugin khai nhãn cho mã lý do nó ghi vào lịch sử đơn; trang đơn Admin hiện chữ, mã lưu và mã gửi ra ngoài giữ nguyên. Không phá vỡ. Plugin đi kèm đã dùng: `vani.cod`.

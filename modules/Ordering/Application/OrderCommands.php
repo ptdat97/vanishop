@@ -336,6 +336,8 @@ final class OrderCommands implements OrderActions
                 throw OrderActionRejected::invalidVariantChange('out_of_stock');
             }
 
+            $this->quotas->move($order->id, (int) $line->variant_id, $variantId, $quantity);
+
             $from = ['variant_id' => (int) $line->variant_id, 'sku' => $line->sku, 'label' => VariantOptionsText::label((array) $line->variant_options)];
             $snapshot = [
                 'variant_id' => $variantId, 'product_id' => $productId, 'sku' => $target->sku,
