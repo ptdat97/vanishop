@@ -10,7 +10,6 @@ return [
     'retry_wards' => 'Tải lại danh sách phường/xã',
     'checkout' => 'Thanh toán',
     'choose_saved_address' => '— Chọn địa chỉ đã lưu —',
-    'delivery' => 'Giao hàng',
     'email_optional' => 'Email (không bắt buộc)',
     'list_price' => 'Giá niêm yết',
     'no_delivery_method' => 'Chưa có phương thức giao hàng.',

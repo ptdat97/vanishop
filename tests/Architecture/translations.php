@@ -268,6 +268,62 @@ function translationParityProblems(): array
 }
 
 /**
+ * Khoá và phần đầu khoá xuất hiện trong mã nguồn, ở **mọi** literal (không chỉ trong lời gọi dịch): khoá còn được truyền qua
+ * hằng, mảng, enum rồi dịch lúc hiển thị. Literal kết thúc bằng `.` hoặc bị ghép/nội suy ngay sau đó = phần đầu của khoá động.
+ *
+ * @return array{keys: array<string, true>, prefixes: list<string>}
+ */
+function translationReferences(): array
+{
+    $keys = [];
+    $prefixes = [];
+    foreach ([...translationSourceFiles(), ...array_map(translationRelative(...), glob(translationRoot().'/custom/plugin/*/vanishop.json') ?: [])] as $file) {
+        $source = (string) file_get_contents(translationRoot().'/'.$file);
+        preg_match_all('/([\'"`])([a-z0-9-]+::[A-Za-z0-9_.\-]*)(.)\s*([.+]?)/su', $source, $matches, PREG_SET_ORDER);
+        foreach ($matches as [, $quote, $literal, $next, $operator]) {
+            if ($next !== $quote || $operator !== '' || str_ends_with($literal, '.')) {
+                $prefixes[$literal] = true;
+            } else {
+                $keys[$literal] = true;
+            }
+        }
+    }
+
+    return ['keys' => $keys, 'prefixes' => array_keys($prefixes)];
+}
+
+/**
+ * Luật 6: khoá có trong lang nhưng không chỗ nào trong mã nguồn dùng — dịch thừa.
+ *
+ * @return list<string>
+ */
+function translationUnusedKeys(): array
+{
+    ['keys' => $used, 'prefixes' => $prefixes] = translationReferences();
+    $unused = [];
+    foreach (translationNamespaces() as $namespace => $dirs) {
+        foreach ($dirs as $dir) {
+            foreach (glob("{$dir}/vi/*.php") ?: [] as $path) {
+                $group = basename($path, '.php');
+                foreach (array_keys(translationFlatten(translationGroup($dir, 'vi', $group) ?? [])) as $key) {
+                    $full = "{$namespace}::{$group}.{$key}";
+                    // Dùng cả nhóm (`namespace::nhóm`, `namespace::nhóm.nhánh`) là dùng mọi khoá bên trong.
+                    for ($name = $full, $found = false; ! $found && $name !== ''; $name = str_contains($name, '.') ? substr($name, 0, (int) strrpos($name, '.')) : '') {
+                        $found = isset($used[$name]);
+                    }
+                    if (! $found && ! array_any($prefixes, fn (string $prefix): bool => str_starts_with($full, $prefix))) {
+                        $unused[] = $full;
+                    }
+                }
+            }
+        }
+    }
+    sort($unused);
+
+    return array_values(array_unique($unused));
+}
+
+/**
  * Luật 4: bản dịch JSON (khoá = câu) — file `lang/*.json` và lời gọi nạp JSON.
  *
  * @return list<string>

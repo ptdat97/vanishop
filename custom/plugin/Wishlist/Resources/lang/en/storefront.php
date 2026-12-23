@@ -7,7 +7,6 @@ return [
     'no_longer_available' => 'No longer available',
     'remove_from_wishlist' => 'Remove from wishlist',
     'removed' => 'Removed from your wishlist.',
-    'sign_in_to_save' => 'Sign in to save your wishlist.',
     'wishlist' => 'Wishlist',
     'wishlist_products' => 'Wishlist',
 ];

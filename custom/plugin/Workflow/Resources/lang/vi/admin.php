@@ -6,7 +6,6 @@ return [
         'subtitle' => 'Luật "Khi … · Nếu … · Thì …" cho việc lặp lại: phát mã, gắn tag, chuyển nhóm, ghi chú, gửi tin.',
         'add' => 'Thêm luật',
         'from_templates' => 'Tạo từ mẫu',
-        'runs' => 'Lượt chạy',
         'empty' => 'Chưa có luật. Bấm "Tạo từ mẫu" để có 5 luật mẫu ở trạng thái tắt.',
         'name' => 'Luật',
         'when' => 'Khi: :trigger',
@@ -72,7 +71,6 @@ return [
     'runs' => [
         'title' => 'Lượt chạy tự động hoá',
         'subtitle' => 'Bấm một dòng để xem từng bước. Lượt lỗi chạy lại tiếp từ bước lỗi; tin đã gửi không gửi lại.',
-        'back' => 'Danh sách luật',
         'rule' => 'Luật',
         'subject' => 'Đơn / khách',
         'status' => 'Trạng thái',

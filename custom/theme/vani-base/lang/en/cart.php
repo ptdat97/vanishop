@@ -24,5 +24,4 @@ return [
     'voucher_choose' => 'Select or enter a code',
     'voucher_full' => 'This order already has the maximum codes (one product discount and one shipping discount). Remove a code to use another.',
     'voucher_placeholder' => 'Enter discount code',
-    'voucher_code' => 'Code :code',
 ];

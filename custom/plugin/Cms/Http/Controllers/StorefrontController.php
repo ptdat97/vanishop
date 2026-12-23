@@ -35,7 +35,7 @@ final class StorefrontController
         return view('vani-cms::pages.page', ['page' => $this->presenter->page($page), 'preview' => ! $page->isPublic()]);
     }
 
-    public function blog(Request $request): View
+    public function blog(): View
     {
         return $this->listing(null);
     }

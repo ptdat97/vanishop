@@ -3,10 +3,6 @@
 // Chuỗi hiển thị từ server (ADR-049): nhãn định nghĩa, thông báo, lỗi — đọc bằng __('<namespace>::texts.<mục>.<khoá>').
 
 return [
-    'cod_gateway' => [
-        'cod_has_no_callback' => 'COD không có callback.',
-        'cod_refunds_manual' => 'COD hoàn tiền thủ công.',
-    ],
     'cod_service_provider' => [
         'auto_confirm_cod_orders' => 'Tự xác nhận đơn COD',
         'leave_empty_use_vani_cod' => 'Mặc định giới hạn đơn COD là 20.000.000 ₫.',

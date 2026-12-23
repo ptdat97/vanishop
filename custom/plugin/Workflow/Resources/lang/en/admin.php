@@ -6,7 +6,6 @@ return [
         'subtitle' => '"When … · If … · Then …" rules for repetitive work: codes, tags, groups, notes, messages.',
         'add' => 'Add rule',
         'from_templates' => 'Create from templates',
-        'runs' => 'Runs',
         'empty' => 'No rules yet. Click "Create from templates" to get 5 disabled template rules.',
         'name' => 'Rule',
         'when' => 'When: :trigger',
@@ -72,7 +71,6 @@ return [
     'runs' => [
         'title' => 'Automation runs',
         'subtitle' => 'Click a row to see each step. Failed runs resume from the failed step; messages already sent are not resent.',
-        'back' => 'All rules',
         'rule' => 'Rule',
         'subject' => 'Order / customer',
         'status' => 'Status',

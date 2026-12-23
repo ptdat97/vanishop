@@ -14,7 +14,6 @@ return [
     'full_name' => 'Full name',
     'loading' => 'Loading…',
     'next_image' => 'Next image',
-    'notifications' => 'Notifications',
     'order_title' => 'Order :number',
     'orders' => 'Orders',
     'pagination' => 'Pagination',

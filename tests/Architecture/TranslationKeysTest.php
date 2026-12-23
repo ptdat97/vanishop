@@ -1,7 +1,7 @@
 <?php
 
 /*
-| Chuỗi dịch bằng khoá có namespace (ADR-049, docs/20-roadmap/i18n-keyed-translations.md §3).
+| Chuỗi dịch bằng khoá có namespace (ADR-049).
 |
 | Luật 1, 4, 5 có mốc ngoại lệ `translation-baseline.php` (theo file) trong lúc chuyển đổi — mốc chỉ được GIẢM:
 |   - file không có trong mốc, hoặc số vi phạm vượt mốc → đỏ;
@@ -96,6 +96,10 @@ it('luật 5: không còn chữ tiếng Việt ngoài hàm dịch (trừ CLI, lo
 
     expect($result['over'])->toBe([], 'Chuyển chữ hiển thị sang khoá dịch (ADR-049)')
         ->and($result['stale'])->toBe([], 'Đã bớt vi phạm — hạ mốc: VANI_UPDATE_TRANSLATION_BASELINE=1');
+});
+
+it('luật 6: không có khoá dịch thừa (khoá trong lang mà mã nguồn không dùng)', function () {
+    expect(translationUnusedKeys())->toBe([], 'Xoá khoá ở cả vi và en, hoặc dùng khoá đó');
 });
 
 it('không nạp bản dịch lúc boot (đăng ký lúc boot truyền khoá, dịch lúc hiển thị)', function () {

@@ -3,10 +3,6 @@
 // Chuỗi hiển thị từ server (ADR-049): nhãn định nghĩa, thông báo, lỗi — đọc bằng __('<namespace>::texts.<mục>.<khoá>').
 
 return [
-    'cod_gateway' => [
-        'cod_has_no_callback' => 'COD has no callback.',
-        'cod_refunds_manual' => 'COD refunds are manual.',
-    ],
     'cod_service_provider' => [
         'auto_confirm_cod_orders' => 'Auto-confirm COD orders',
         'leave_empty_use_vani_cod' => 'The default maximum COD order is VND 20,000,000.',

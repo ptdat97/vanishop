@@ -15,7 +15,6 @@ return [
         'cover_image_2' => 'cover image',
         'delete' => 'Delete',
         'delete_lookbook' => 'Delete this lookbook?',
-        'description_markdown' => 'Description (Markdown)',
         'edit_lookbook' => 'Edit lookbook',
         'leave_empty_generated_from_name' => 'Leave empty: generated from the name',
         'name' => 'Name',

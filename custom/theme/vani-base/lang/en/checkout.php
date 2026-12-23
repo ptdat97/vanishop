@@ -10,7 +10,6 @@ return [
     'retry_wards' => 'Reload ward list',
     'checkout' => 'Checkout',
     'choose_saved_address' => '— Choose a saved address —',
-    'delivery' => 'Delivery',
     'email_optional' => 'Email (optional)',
     'list_price' => 'List price',
     'no_delivery_method' => 'No delivery method available.',

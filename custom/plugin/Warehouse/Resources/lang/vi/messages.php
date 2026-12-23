@@ -2,7 +2,6 @@
 
 // Chuỗi Admin của vani.warehouse (ADR-042).
 return [
-    'stale' => 'Dữ liệu đã được người khác cập nhật. Vui lòng tải lại trang.',
     'saved' => 'Đã lưu.',
     'transfer_created' => 'Đã tạo phiếu chuyển kho.',
     'transfer_shipped' => 'Đã gửi hàng; tồn kho đi đã được trừ.',

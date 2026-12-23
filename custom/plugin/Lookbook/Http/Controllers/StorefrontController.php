@@ -28,7 +28,7 @@ final class StorefrontController
         private readonly Settings $settings,
     ) {}
 
-    public function index(Request $request): View
+    public function index(): View
     {
         $paginator = $this->query()->paginate($this->perPage())->withQueryString();
 

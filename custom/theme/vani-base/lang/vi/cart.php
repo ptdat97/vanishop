@@ -24,5 +24,4 @@ return [
     'voucher_choose' => 'Chọn hoặc nhập mã',
     'voucher_full' => 'Đơn đã dùng đủ mã (một mã giảm giá sản phẩm và một mã giảm phí giao). Bỏ một mã để dùng mã khác.',
     'voucher_placeholder' => 'Nhập mã giảm giá',
-    'voucher_code' => 'Mã :code',
 ];

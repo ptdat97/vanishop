@@ -2,7 +2,6 @@
 
 // Chuỗi Admin của vani.warehouse (ADR-042).
 return [
-    'stale' => 'This record was changed by someone else. Reload the page.',
     'saved' => 'Saved.',
     'transfer_created' => 'Stock transfer created.',
     'transfer_shipped' => 'Goods shipped; stock at the source location has been deducted.',

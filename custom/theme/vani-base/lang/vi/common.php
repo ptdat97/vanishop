@@ -14,7 +14,6 @@ return [
     'full_name' => 'Họ tên',
     'loading' => 'Đang tải…',
     'next_image' => 'Ảnh sau',
-    'notifications' => 'Thông báo',
     'order_title' => 'Đơn :number',
     'orders' => 'Đơn hàng',
     'pagination' => 'Phân trang',

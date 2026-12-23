@@ -15,7 +15,6 @@ return [
         'cover_image_2' => 'ảnh bìa',
         'delete' => 'Xoá',
         'delete_lookbook' => 'Xoá lookbook này?',
-        'description_markdown' => 'Mô tả (Markdown)',
         'edit_lookbook' => 'Sửa lookbook',
         'leave_empty_generated_from_name' => 'Để trống: tạo từ tên',
         'name' => 'Tên',
