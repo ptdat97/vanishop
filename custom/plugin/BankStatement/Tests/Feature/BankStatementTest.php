@@ -5,10 +5,12 @@ use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Application\Plugins\PluginManager;
+use Modules\Ordering\Contracts\Data\OrderSettings;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Payment\Persistence\Models\Payment;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Contracts\Settings;
 use Plugin\BankStatement\BankStatementServiceProvider;
 
 require_once __DIR__.'/../../../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
@@ -85,3 +87,23 @@ it('khoản chờ của cổng không cho xác nhận tay → dòng lệch có g
     expect(DB::table('reconciliation_entries')->where('reference', 'FT201')->value('status'))->toBe('mismatch')
         ->and(Payment::query()->withoutGlobalScopes()->where('order_id', $b->id)->value('status')->value)->toBe('paid');
 });
+
+it('nhận số đơn khi ngân hàng đổi dấu gạch; số đơn không có thật hoặc sai tiền vẫn không xác nhận', function (string $prefix, Closure $content, string $status, int $paid = 330_000) {
+    app(Settings::class)->set('core', OrderSettings::NUMBER_PREFIX, $prefix);
+    $order = ($this->place)();
+    expect(str_starts_with($order->number, $prefix))->toBeTrue();
+    $csv = "Mã GD;Số tiền;Nội dung\nFT201;{$paid};{$content($order->number)}\n";
+
+    $this->post($this->tool, ['file' => UploadedFile::fake()->createWithContent('saoke.csv', $csv)])->assertSessionHasNoErrors();
+
+    expect(Payment::query()->withoutGlobalScopes()->where('order_id', $order->id)->value('status')->value)->toBe($status);
+})->with([
+    'bỏ gạch' => ['VN', fn (string $number): string => 'MBVCB.123456.'.str_replace('-', '', $number).'.CT tu 0123456789012 NGUYEN VAN A', 'paid'],
+    'gạch thành khoảng trắng, chữ thường' => ['VN', fn (string $number): string => 'thanh toan '.strtolower(str_replace('-', ' ', $number)).' cam on', 'paid'],
+    'tiền tố có gạch, giữ nguyên' => ['VS-', fn (string $number): string => "CK {$number}", 'paid'],
+    'tiền tố có gạch, bỏ hết gạch' => ['VS-', fn (string $number): string => str_replace('-', '', $number), 'paid'],
+    'không tiền tố, bỏ gạch' => ['', fn (string $number): string => 'mua hang '.str_replace('-', '', $number), 'paid'],
+    'số đơn khác' => ['VN', fn (string $number): string => substr(str_replace('-', '', $number), 0, -6).'999999', 'pending'],
+    'dãy số dài hơn chứa số đơn' => ['VN', fn (string $number): string => str_replace('-', '', $number).'7', 'pending'],
+    'đúng số đơn, sai tiền' => ['VN', fn (string $number): string => str_replace('-', '', $number), 'pending', 329_000],
+]);

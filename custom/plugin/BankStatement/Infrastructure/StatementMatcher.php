@@ -62,9 +62,8 @@ final class StatementMatcher
     private function match(string $reference, int $paid, string $content): string
     {
         $order = null;
-        preg_match_all('/[A-Z0-9]+-\d{4,}/i', $content, $tokens);
-        foreach ($tokens[0] as $token) {
-            $order ??= $this->orders->findByNumber($token);
+        foreach (self::orderNumbers($content) as $number) {
+            $order ??= $this->orders->findByNumber($number);
         }
         $payment = $order === null ? null : $this->payments->latestForOrder($order->id);
         $paymentId = $payment === null ? null : $this->payments->paymentId($payment->publicId);
@@ -95,6 +94,26 @@ final class StatementMatcher
         }
 
         return $confirmed ? 'confirmed' : 'duplicate';
+    }
+
+    /**
+     * Số đơn có thể có trong nội dung. Ngân hàng hay bỏ dấu gạch hoặc thay bằng khoảng trắng: "VN2612-000053" thành
+     * "VN2612000053", "VN2612 000053"; tiền tố cửa hàng cũng có thể có gạch ("VS-2612-000053").
+     *
+     * @return list<string>
+     */
+    private static function orderNumbers(string $content): array
+    {
+        preg_match_all('/[A-Z0-9]+-\d{4,}/i', $content, $exact);
+        $numbers = $exact[0];
+        preg_match_all('/(?<![A-Z0-9])([A-Z0-9-]{0,10}?)[-._ ]?(\d{4})[-._ ]?(\d{6})(?!\d)/i', $content, $loose, PREG_SET_ORDER);
+        foreach ($loose as [, $prefix, $period, $sequence]) {
+            $prefix = rtrim($prefix, '-');
+            $number = "{$period}-{$sequence}";
+            array_push($numbers, $prefix.$number, "{$prefix}-{$number}", $number);
+        }
+
+        return array_values(array_unique($numbers));
     }
 
     /**
