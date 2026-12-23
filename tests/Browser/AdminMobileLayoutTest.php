@@ -10,7 +10,8 @@ require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.
 /*
 | Admin trên điện thoại (390px, rà soát 2026-12-18): không trang nào rộng hơn màn hình (ô lưới co được, bảng cuộn trong
 | khung); thanh đầu một dòng, ngôn ngữ/tài khoản ở cuối menu trượt; nút cài đặt bảng luôn trong màn hình; bảng lệnh không
-| hiện gợi ý phím. Ctrl/⌘ + S khi đang mở hộp thoại không mở "Lưu trang" của trình duyệt.
+| hiện gợi ý phím. Bảng danh sách (L104, 2026-12-23): mỗi dòng một thẻ, không cuộn ngang, ô chọn và nút thao tác đủ to để bấm,
+| ô nhập 16px (iPhone không tự phóng to); máy tính vẫn là bảng. Ctrl/⌘ + S khi đang mở hộp thoại không mở "Lưu trang" của trình duyệt.
 */
 
 beforeEach(function () {
@@ -99,4 +100,37 @@ it('bộ chọn kỳ trên điện thoại: một ô chọn kỳ, ô ngày chỉ
     $page->resize(1440, 900);
     $page->refresh();
     $page->assertMissing('[data-period-select]')->assertVisible('[data-period-custom]')->assertNoJavaScriptErrors();
+});
+
+it('bảng trên điện thoại: mỗi dòng một thẻ có nhãn cột, không cuộn ngang; máy tính vẫn là bảng', function () {
+    $page = visit('/admin/orders/orders')->resize(390, 844);
+    foreach (['/admin/orders/orders', '/admin/payment', '/admin/inventory/stock', "/admin/orders/orders/{$this->order->id}"] as $path) {
+        $page->navigate($path)->assertPresent('.vani-table td[data-cell="title"]');
+        expect($page->script('() => [...document.querySelectorAll(".vani-table")].every((table) => table.parentElement.scrollWidth <= table.parentElement.clientWidth)'))->toBeTrue($path);
+    }
+
+    $page->navigate('/admin/orders/orders')->assertPresent('.vani-table td[data-cell="field"]');
+    $label = '() => { const cell = document.querySelector(".vani-table td[data-cell=field]"); return getComputedStyle(cell, "::before").content.includes(cell.dataset.label); }';
+    expect($page->script($label))->toBeTrue();
+
+    $page->resize(1440, 900);
+    $page->refresh();
+    expect($page->script('() => getComputedStyle(document.querySelector(".vani-table tbody tr")).display'))->toBe('table-row')
+        ->and($page->script($label))->toBeFalse();
+    $page->assertNoJavaScriptErrors();
+});
+
+it('chạm trên điện thoại: ô chọn dòng rộng ít nhất 44px và không mở đơn; nút thao tác cao ít nhất 40px; ô nhập 16px', function () {
+    $page = visit('/admin/orders/orders')->resize(390, 844);
+    $page->refresh();
+    $size = $page->script('() => { const box = document.querySelector("tbody td[data-cell=select] label").getBoundingClientRect(); return Math.min(box.width, box.height); }');
+    expect($size)->toBeGreaterThanOrEqual(44);
+    $page->click('tbody td[data-cell="select"] label')->assertSeeIn('[data-bulk-bar]', 'Đã chọn 1')->assertPathIs('/admin/orders/orders');
+
+    $page->navigate('/admin/payment')->assertPresent('td[data-cell="actions"] button');
+    expect($page->script('() => document.querySelector("td[data-cell=actions] button").getBoundingClientRect().height'))->toBeGreaterThanOrEqual(40);
+
+    $page->navigate('/admin/inventory/stock')->assertPresent('[data-cell="0-0"]');
+    expect($page->script('() => getComputedStyle(document.querySelector("input[type=number]")).fontSize'))->toBe('16px');
+    $page->assertNoJavaScriptErrors();
 });

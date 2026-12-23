@@ -38,7 +38,9 @@ Mọi trang Admin của module và plugin đã dùng bộ component. `tests/Arch
 
 ### Bổ sung 2026-12-17 — Cài đặt bảng của `DataTable`
 - Nút "Cài đặt bảng" cuối dòng tiêu đề (`TableSettingsMenu`, Reka `DropdownMenu`): ẩn/hiện cột (cột đầu và cột `actions` luôn hiện; cột khai `hidden` ẩn mặc định, `hideable: false` luôn hiện; cột plugin cũng chọn được) và mật độ dòng Thoáng/Gọn (dùng chung mọi bảng). Lưu theo nhân viên trên trình duyệt (`@admin/tableSettings`, localStorage). Tự bật cho bảng danh sách có `list` (khoá = tên trang Inertia); bảng khác truyền `tableId`, `:table-id="false"` để tắt.
-- Cột đầu (và ô chọn dòng) cố định khi cuộn ngang trên mọi màn hình; cột thao tác cố định bên phải trên điện thoại như trước.
+- Cột đầu (và ô chọn dòng) cố định khi cuộn ngang.
+- Điện thoại (< 640px, 2026-12-23, L104): `DataTable` vẽ mỗi dòng thành một thẻ, không cuộn ngang — cột đầu là tiêu đề thẻ (cột đầu không nhãn là ảnh, đứng cạnh tiêu đề), các cột có nhãn xếp hai cột, cột không nhãn thành hàng nút cuối thẻ, ô trống tự ẩn; tiêu đề bảng còn ô chọn tất cả, nút sắp xếp và cài đặt bảng. Thuần CSS (`.vani-table` trong `resources/css/admin.css`), trang không khai báo gì; cột ô chọn tự vẽ của trang đặt khoá `select` và bọc ô trong `<label>`. Trước đó cột thao tác cố định bên phải che số đơn, số tiền và ô nhập tồn.
+- Chạm: ô chọn dòng 48×44px, nút thao tác trong bảng cao 40px, ô nhập 16px trên màn hình nhỏ/cảm ứng (dưới 16px iPhone tự phóng to trang); nút nhỏ trong thẻ dùng `compactButton` (`@admin/styles`).
 - Vẫn không dùng TanStack Table: lọc, sắp xếp, phân trang ở server nên thư viện bảng phía client không thêm được gì; đủ bằng `DataTable` + Reka (không dependency mới).
 
 ### Bổ sung 2026-12-18 — Bảng lệnh Ctrl/⌘ + K, phím tắt, tải sau

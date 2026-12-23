@@ -29,7 +29,7 @@ const emit = defineEmits<{ submit: []; remove: [key: string] }>();
                 <span class="min-w-0 truncate">{{ chip.label }}: <strong class="font-medium">{{ chip.value }}</strong></span>
                 <button
                     type="button"
-                    class="inline-flex size-5 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"
+                    class="inline-flex size-5 max-sm:size-9 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"
                     :disabled="list.loading.value"
                     :aria-label="t('shared::admin.list_filter_bar.remove', { label: chip.label })"
                     @click="emit('remove', chip.key)"

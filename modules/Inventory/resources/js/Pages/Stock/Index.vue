@@ -393,10 +393,10 @@ onBeforeUnmount(() => runTimer && clearTimeout(runTimer));
     <div v-if="locations.length" data-stock-grid>
         <DataTable :columns="columns" :rows="rows" :list="list" :row-class="(row) => (row.first ? 'align-top border-t-2 border-slate-200' : 'align-top')" :row-label="(row) => row.sku" :empty-text="t('inventory::admin.stock_index.no_matching_products')">
             <template #head-select>
-                <input type="checkbox" :checked="pageAllSelected" :aria-label="t('inventory::admin.stock_index.select_whole_page')" @change="toggle(pageIds, ($event.target as HTMLInputElement).checked)" />
+                <label><input type="checkbox" :checked="pageAllSelected" :aria-label="t('inventory::admin.stock_index.select_whole_page')" @change="toggle(pageIds, ($event.target as HTMLInputElement).checked)" /></label>
             </template>
             <template #cell-select="{ row }">
-                <input v-model="selected" type="checkbox" :value="row.id" :aria-label="t('inventory::admin.stock_index.select_sku', { sku: row.sku })" />
+                <label><input v-model="selected" type="checkbox" :value="row.id" :aria-label="t('inventory::admin.stock_index.select_sku', { sku: row.sku })" /></label>
             </template>
             <template v-for="(location, index) in locations" :key="location.id" #[`head-location-${index}`]>
                 {{ location.code }}
@@ -404,7 +404,7 @@ onBeforeUnmount(() => runTimer && clearTimeout(runTimer));
                 <span v-else-if="!location.online" class="ml-1 text-slate-400">{{ t('inventory::admin.stock_index.not_sold_online') }}</span>
             </template>
             <template #cell-product="{ row }">
-                <div v-if="row.first" class="mb-1 flex items-center gap-2">
+                <div v-if="row.first" class="mb-1 flex flex-wrap items-center gap-x-2">
                     <input
                         v-if="canAdjust" type="checkbox" :checked="productSelected(row.product)" :aria-label="t('inventory::admin.stock_index.select_all_product_name', { product_name: row.product.product_name })"
                         @change="toggle(productIds(row.product), ($event.target as HTMLInputElement).checked)"
@@ -434,7 +434,7 @@ onBeforeUnmount(() => runTimer && clearTimeout(runTimer));
                         @focus="($event.target as HTMLInputElement).select()"
                     />
                     <span v-else class="w-20 font-semibold">{{ row.levels[index].on_hand }}</span>
-                    <button v-if="editable(location)" type="button" class="px-1 text-slate-400 hover:text-slate-700" :title="t('inventory::admin.stock_index.add_subtract_safety_stock')" @click="openAdvanced(row, location)">⋯</button>
+                    <button v-if="editable(location)" type="button" class="px-1 text-slate-400 hover:text-slate-700 max-sm:min-h-11 max-sm:min-w-11" :title="t('inventory::admin.stock_index.add_subtract_safety_stock')" @click="openAdvanced(row, location)">⋯</button>
                 </div>
                 <div v-if="row.levels[index].reserved || row.levels[index].safety_stock" class="mt-1 text-xs text-slate-500">
                     {{ t('inventory::admin.stock_index.reserved_reserved_safety_safety_stock', { reserved: row.levels[index].reserved, safety_stock: row.levels[index].safety_stock }) }}

@@ -69,7 +69,7 @@ function onOpen(open: boolean): void {
                 class="w-full rounded-md bg-transparent px-3 py-2 focus:outline-hidden"
                 @update:model-value="onSearch"
             />
-            <ComboboxTrigger class="px-2 text-slate-400" :aria-label="t('shared::admin.combobox.open_list')">▾</ComboboxTrigger>
+            <ComboboxTrigger class="self-stretch px-2 text-slate-400 max-sm:px-4" :aria-label="t('shared::admin.combobox.open_list')">▾</ComboboxTrigger>
         </ComboboxAnchor>
         <ComboboxPortal>
             <ComboboxContent position="popper" :side-offset="4" :class="popupClass" class="max-h-72 w-(--reka-combobox-trigger-width) overflow-y-auto">

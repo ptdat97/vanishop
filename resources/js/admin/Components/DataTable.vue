@@ -36,6 +36,9 @@ export interface DataTableColumn {
  * `hideable: false` luôn hiện) và chọn mật độ dòng; lưu theo nhân viên trên trình duyệt. Bật tự động cho bảng danh sách có
  * `list` (khoá = tên trang Inertia); bảng khác truyền `tableId`, `:table-id="false"` để tắt. Cột đầu (và ô chọn) cố định
  * khi cuộn ngang.
+ * Điện thoại (< 640px, L104): mỗi dòng thành một thẻ — cột đầu là tiêu đề thẻ, các cột sau xếp hai cột (nhãn trên giá trị), cột không
+ * nhãn (thao tác) thành hàng nút cuối thẻ, ô trống tự ẩn; tiêu đề bảng chỉ còn ô chọn tất cả, nút sắp xếp và cài đặt bảng.
+ * Chỉ bằng CSS (`.vani-table` trong admin.css), trang không phải khai báo gì. Cột ô chọn tự vẽ của trang đặt khoá `select`.
  * Mở dòng: dòng có một trang đích chính → `rowUrl` (cả dòng bấm được; Ctrl/⌘/Shift + bấm hoặc nút giữa chuột mở tab mới;
  * `null` = dòng không bấm được). Thao tác tại chỗ không đổi trang (mở hộp sửa, chọn dòng) → `rowClick`. Liên kết tới trang
  * khác trang đích chính, hoặc dòng không có trang đích rõ ràng → thẻ `Link`/`a` trong ô; bấm vào đó không kích hoạt dòng.
@@ -138,18 +141,29 @@ function isSelected(row: Row): boolean {
     return canSelect.value && selected.value.includes(idOf(row));
 }
 
-/**
- * Cột đầu cố định khi cuộn ngang (mọi màn hình); cột thao tác cố định bên phải trên điện thoại. Ô cố định lấy nền của dòng
- * (`bg-inherit`) để chữ cuộn bên dưới không lộ ra.
- */
-function stickyColumnClass(column: DataTableColumn, index: number, header = false): string[] {
-    const background = header ? 'bg-slate-50' : 'bg-inherit';
-    if (index === 0) return ['sticky', canSelect.value ? 'left-8' : 'left-0', 'z-10', background];
-    // Cột thao tác cố định phải trên điện thoại; có cột cài đặt bảng (w-8, cũng cố định phải) thì đứng ngay trước nó.
-    if (column.key === 'actions') return ['max-sm:sticky', settingsId.value ? 'max-sm:right-8' : 'max-sm:right-0', 'max-sm:z-10', header ? 'max-sm:bg-slate-50' : 'max-sm:bg-inherit'];
-
-    return [];
+/** Cột đầu cố định khi cuộn ngang. Ô cố định lấy nền của dòng (`bg-inherit`) để chữ cuộn bên dưới không lộ ra. */
+function stickyColumnClass(index: number, header = false): string[] {
+    return index === 0 ? ['sticky', canSelect.value ? 'left-8' : 'left-0', 'z-10', header ? 'bg-slate-50' : 'bg-inherit'] : [];
 }
+
+/** Cột ô chọn: của bảng, hoặc của trang (khoá `select`). */
+const isSelectColumn = (column: DataTableColumn): boolean => column.key === 'select';
+const cardColumns = computed(() => visibleColumns.value.filter((column) => !isSelectColumn(column)));
+/** Thẻ điện thoại: cột đầu không nhãn là ảnh, đứng cạnh tiêu đề; tiêu đề là cột đầu tiên còn lại. */
+const mediaKey = computed(() => (cardColumns.value[0]?.label === '' && cardColumns.value.length > 1 ? cardColumns.value[0].key : undefined));
+const titleKey = computed(() => cardColumns.value.find((column) => column.key !== mediaKey.value)?.key);
+
+/** Vai trò của ô trong thẻ điện thoại (`data-cell`): ô chọn, ảnh, tiêu đề, hàng nút, hoặc cặp nhãn–giá trị. */
+function cellRole(column: DataTableColumn): 'select' | 'media' | 'title' | 'actions' | 'field' {
+    if (isSelectColumn(column)) return 'select';
+    if (column.key === mediaKey.value) return 'media';
+    if (column.key === titleKey.value) return 'title';
+
+    return column.label === '' ? 'actions' : 'field';
+}
+
+/** Tiêu đề bảng còn việc để làm trên điện thoại (chọn tất cả, sắp xếp, cài đặt); không thì ẩn cả hàng. */
+const headUseful = computed(() => canSelect.value || settingsId.value !== null || visibleColumns.value.some((column) => column.sortable || isSelectColumn(column)));
 
 /** Nền của dòng (ô cố định thừa hưởng): dòng chọn, `rowClass` có nền riêng, hoặc trắng. */
 function rowBackground(row: Row): string {
@@ -212,13 +226,13 @@ function handleRowMouseDown(event: MouseEvent, row: Row): void {
         :aria-busy="busy || undefined"
         :class="[bare ? '' : panelClass, busy ? 'pointer-events-none opacity-60' : '']"
     >
-        <table class="w-full max-sm:min-w-max text-sm">
-            <thead class="border-b border-slate-200 bg-slate-50 text-left text-[11px] tracking-[0.08em] text-slate-500 uppercase">
+        <table class="vani-table w-full text-sm">
+            <thead :data-phone-head="headUseful" class="border-b border-slate-200 bg-slate-50 text-left text-[11px] tracking-[0.08em] text-slate-500 uppercase">
                 <tr>
-                    <th v-if="canSelect" class="sticky left-0 z-20 w-8 bg-slate-50 px-2" :class="pad">
-                        <input type="checkbox" :checked="allSelected" :aria-label="t('shared::admin.data_table.select_all_current_page')" @change="toggleAll" />
+                    <th v-if="canSelect" data-cell="select" class="sticky left-0 z-20 w-8 bg-slate-50 px-2" :class="pad">
+                        <label><input type="checkbox" :checked="allSelected" :aria-label="t('shared::admin.data_table.select_all_current_page')" @change="toggleAll" /></label>
                     </th>
-                    <th v-for="(column, index) in visibleColumns" :key="column.key" scope="col" class="px-4 font-medium" :class="[pad, column.align === 'right' ? 'text-right' : '', column.class, ...stickyColumnClass(column, index, true)]" :aria-sort="ariaSort(column)">
+                    <th v-for="(column, index) in visibleColumns" :key="column.key" scope="col" class="px-4 font-medium" :class="[pad, column.align === 'right' ? 'text-right' : '', column.class, ...stickyColumnClass(index, true)]" :data-cell="isSelectColumn(column) ? 'select' : column.sortable ? 'sort' : undefined" :aria-sort="ariaSort(column)">
                         <button
                             v-if="column.sortable"
                             type="button"
@@ -233,7 +247,7 @@ function handleRowMouseDown(event: MouseEvent, row: Row): void {
                         <slot v-else :name="`head-${column.key}`" :column="column">{{ column.label }}</slot>
                     </th>
                     <th v-for="column in extensionColumns" :key="`ext-${column.key}`" scope="col" class="px-4 font-medium" :class="pad">{{ column.label }}</th>
-                    <th v-if="settingsId" class="w-8 px-1 py-0.5 text-right max-sm:sticky max-sm:right-0 max-sm:z-20 max-sm:bg-slate-50">
+                    <th v-if="settingsId" data-cell="settings" class="w-8 px-1 py-0.5 text-right">
                         <TableSettingsMenu
                             :columns="settingsColumns.filter((column) => settings.hideable.value.some((hideable) => hideable.key === column.key))"
                             :hidden="settings.hidden.value"
@@ -260,13 +274,13 @@ function handleRowMouseDown(event: MouseEvent, row: Row): void {
                     @keydown.enter.self="openRow(row, $event.ctrlKey || $event.metaKey)"
                     @keydown.space.self.prevent="openRow(row, false)"
                 >
-                    <td v-if="canSelect" class="sticky left-0 z-10 bg-inherit px-2" :class="pad">
-                        <input v-model="selected" class="focus-visible:outline-2 focus-visible:outline-indigo-600" type="checkbox" :value="idOf(row)" :aria-label="t('shared::admin.data_table.select_row_label', { row_label: rowLabel(row) })" />
+                    <td v-if="canSelect" data-cell="select" class="sticky left-0 z-10 bg-inherit px-2" :class="pad">
+                        <label><input v-model="selected" class="focus-visible:outline-2 focus-visible:outline-indigo-600" type="checkbox" :value="idOf(row)" :aria-label="t('shared::admin.data_table.select_row_label', { row_label: rowLabel(row) })" /></label>
                     </td>
-                    <td v-for="(column, columnIndex) in visibleColumns" :key="column.key" class="px-4" :class="[pad, column.align === 'right' ? 'text-right' : '', column.class, ...stickyColumnClass(column, columnIndex)]">
+                    <td v-for="(column, columnIndex) in visibleColumns" :key="column.key" class="px-4" :class="[pad, column.align === 'right' ? 'text-right' : '', column.class, ...stickyColumnClass(columnIndex)]" :data-cell="cellRole(column)" :data-label="column.label || undefined">
                         <slot :name="`cell-${column.key}`" :row="row" :index="index">{{ cell(row, column.key) }}</slot>
                     </td>
-                    <td v-for="column in extensionColumns" :key="`ext-${column.key}`" class="px-4 whitespace-pre-line" :class="pad">
+                    <td v-for="column in extensionColumns" :key="`ext-${column.key}`" class="px-4 whitespace-pre-line" :class="pad" data-cell="field" :data-label="column.label">
                         <slot
                             :name="`cell-${column.key}`"
                             :row="row"
@@ -278,7 +292,7 @@ function handleRowMouseDown(event: MouseEvent, row: Row): void {
                             {{ extensions?.values[extensionId(row)]?.[column.key] ?? '—' }}
                         </slot>
                     </td>
-                    <td v-if="settingsId" class="max-sm:sticky max-sm:right-0 max-sm:z-10 max-sm:bg-inherit" />
+                    <td v-if="settingsId" />
                 </tr>
                 <tr v-if="expanded?.(row)" class="border-t border-slate-100 bg-slate-50">
                     <td :colspan="span" class="px-4 py-2"><slot name="expanded" :row="row" /></td>

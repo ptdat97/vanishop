@@ -3,7 +3,7 @@ import { t } from '@admin/i18n';
 import FormField from '@admin/Components/FormField.vue';
 import Select from '@admin/Components/Select.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
-import { inputClass, primaryButton } from '@admin/styles';
+import { compactButton, inputClass, primaryButton } from '@admin/styles';
 import { useForm } from '@inertiajs/vue3';
 import { computed, watch } from 'vue';
 import { orderStatusTone, paymentStatusTone } from '../../statusTones';
@@ -182,7 +182,7 @@ function changeStatus(): void {
         <div v-if="actions.length" class="mt-3 flex flex-wrap gap-2 border-t border-slate-100 pt-3">
             <button v-for="action in actions" :key="action.key" type="button" :class="[
                 actionClass(action),
-                '!px-2.5 !py-1 text-xs',
+                compactButton,
             ]" :disabled="pending" :data-status-action="action.key" @click="emit('run', action)">
                 {{ action.label }}
             </button>

@@ -57,14 +57,14 @@ function chipClass(active: boolean): string {
 <template>
     <div data-activity-timeline>
         <div v-if="filters.length > 1" class="mb-4 flex flex-wrap gap-1.5" role="group" :aria-label="t('shared::admin.timeline.filter', { label })">
-            <button type="button" class="rounded-full border px-2.5 py-0.5 text-xs font-medium" :class="chipClass(filter === 'all')" :aria-pressed="filter === 'all'" @click="filter = 'all'">
+            <button type="button" class="rounded-full border px-2.5 py-0.5 text-xs font-medium max-sm:px-3 max-sm:py-2" :class="chipClass(filter === 'all')" :aria-pressed="filter === 'all'" @click="filter = 'all'">
                 {{ t('shared::admin.timeline.all') }} <span class="tabular-nums opacity-70">{{ items.length }}</span>
             </button>
             <button
                 v-for="kind in filters"
                 :key="kind.key"
                 type="button"
-                class="rounded-full border px-2.5 py-0.5 text-xs font-medium"
+                class="rounded-full border px-2.5 py-0.5 text-xs font-medium max-sm:px-3 max-sm:py-2"
                 :class="chipClass(filter === kind.key)"
                 :aria-pressed="filter === kind.key"
                 :data-timeline-filter="kind.key"

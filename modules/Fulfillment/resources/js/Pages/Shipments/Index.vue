@@ -17,7 +17,7 @@ import StatusBadge from '@admin/Components/StatusBadge.vue';
 import StatusTabs, { type StatusTab } from '@admin/Components/StatusTabs.vue';
 import { confirmAction, promptFields } from '@admin/confirm';
 import { codeOptions } from '@admin/options';
-import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
+import { compactButton, inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import type { ExtensionList, ListPageProps } from '@admin/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, reactive, ref } from 'vue';
@@ -283,7 +283,7 @@ async function cancel(id: number): Promise<void> {
         <template #cell-actions="{ row }">
             <template v-if="canManage">
                 <button v-if="row.can_book && row.manual" type="button" class="text-indigo-600 hover:underline" @click="book(row.id)">{{ t('fulfillment::admin.shipments_index.enter_tracking_number') }}</button>
-                <button v-for="next in row.next" :key="next" type="button" :class="secondaryButton" class="!px-2 !py-1 text-xs" @click="move(row.id, next)">{{ label(next) }}</button>
+                <button v-for="next in row.next" :key="next" type="button" :class="[secondaryButton, compactButton]" @click="move(row.id, next)">{{ label(next) }}</button>
                 <button v-if="row.can_cancel" type="button" class="text-xs text-red-600 hover:underline" @click="cancel(row.id)">{{ t('fulfillment::admin.shipments_index.cancel') }}</button>
             </template>
         </template>

@@ -224,7 +224,7 @@ async function completeRefund(id: number): Promise<void> {
                 <template v-if="entry.actual !== null"> {{ t('payment::admin.payments_index.received') }} <MoneyText :amount="entry.actual" /></template>
                 <span class="text-xs text-slate-500"> · {{ entry.source }}</span>
             </span>
-            <button v-if="can.confirm" type="button" class="shrink-0 text-indigo-600 hover:underline" :disabled="reconciliationForm.processing" @click="resolveEntry(entry.id)">{{ t('payment::admin.payments_index.resolved') }}</button>
+            <button v-if="can.confirm" type="button" class="shrink-0 text-indigo-600 hover:underline max-sm:min-h-11 max-sm:px-2" :disabled="reconciliationForm.processing" @click="resolveEntry(entry.id)">{{ t('payment::admin.payments_index.resolved') }}</button>
         </div>
     </section>
 
@@ -233,8 +233,8 @@ async function completeRefund(id: number): Promise<void> {
         <div v-for="refund in refunds" :key="refund.id" class="flex flex-wrap items-center justify-between gap-2 border-t border-amber-100 py-2 text-sm">
             <span class="min-w-0 wrap-anywhere"><Link v-if="refund.order_url && refund.order_number" :href="refund.order_url" class="mr-2 font-mono text-xs text-indigo-600 hover:underline">{{ refund.order_number }}</Link><MoneyText :amount="refund.amount" /> · {{ refund.reason }} · {{ refund.created_at }}<template v-if="refund.paying_out"> · <strong data-paying-out>{{ t('payment::admin.payments_index.paying_out_check_bank_before') }}</strong></template></span>
             <span v-if="can.refund" class="flex flex-wrap gap-3">
-                <button v-for="channel in refund.paying_out ? [] : payouts" :key="channel.code" type="button" class="text-indigo-600 hover:underline" :data-payout="channel.code" @click="payout(refund.id, channel)">{{ t('payment::admin.payments_index.pay_out_via_label', { label: channel.label }) }}</button>
-                <button type="button" class="text-indigo-600 hover:underline" @click="completeRefund(refund.id)">{{ t('payment::admin.payments_index.refund_paid') }}</button>
+                <button v-for="channel in refund.paying_out ? [] : payouts" :key="channel.code" type="button" class="text-indigo-600 hover:underline max-sm:min-h-11" :data-payout="channel.code" @click="payout(refund.id, channel)">{{ t('payment::admin.payments_index.pay_out_via_label', { label: channel.label }) }}</button>
+                <button type="button" class="text-indigo-600 hover:underline max-sm:min-h-11" @click="completeRefund(refund.id)">{{ t('payment::admin.payments_index.refund_paid') }}</button>
             </span>
         </div>
     </section>

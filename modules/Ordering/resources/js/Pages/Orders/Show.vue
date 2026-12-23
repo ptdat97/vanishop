@@ -7,7 +7,7 @@ import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { toast } from '@admin/toast';
 import { useShortcut } from '@admin/useShortcut';
 import { confirmAction, promptFields } from '@admin/confirm';
-import { primaryButton, secondaryButton } from '@admin/styles';
+import { compactButton, primaryButton, secondaryButton } from '@admin/styles';
 import type { ExtensionDetail } from '@admin/types';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
@@ -414,7 +414,7 @@ useShortcut('p', () => window.open(props.printUrl, '_blank', 'noopener'), { labe
                 <div v-if="panel.actions?.length" class="mt-3 flex flex-wrap gap-2">
                     <button v-for="action in panel.actions" :key="action.key" type="button" :class="[
                         actionClass(action),
-                        '!px-2.5 !py-1 text-xs',
+                        compactButton,
                     ]" :disabled="actionPending" :data-panel-action="action.key
                             " @click="runAction(action)">
                         {{ action.label }}

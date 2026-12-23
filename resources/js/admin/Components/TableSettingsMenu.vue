@@ -29,7 +29,7 @@ const labelClass = 'px-2 pt-2 pb-1 text-[11px] font-medium tracking-[0.08em] tex
 <template>
     <DropdownMenuRoot :modal="false">
         <DropdownMenuTrigger
-            class="inline-flex size-7 items-center justify-center rounded text-slate-500 hover:bg-slate-200 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-600"
+            class="inline-flex size-7 max-sm:size-11 items-center justify-center rounded text-slate-500 hover:bg-slate-200 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-600"
             :aria-label="t('shared::admin.data_table.table_settings')"
             :title="t('shared::admin.data_table.table_settings')"
             data-table-settings
@@ -56,9 +56,10 @@ const labelClass = 'px-2 pt-2 pb-1 text-[11px] font-medium tracking-[0.08em] tex
                     <DropdownMenuItemIndicator class="absolute left-2 text-indigo-700">✓</DropdownMenuItemIndicator>
                     {{ column.label }}
                 </DropdownMenuCheckboxItem>
-                <DropdownMenuSeparator v-if="columns.length" class="my-1 h-px bg-slate-200" />
-                <DropdownMenuLabel :class="labelClass">{{ t('shared::admin.data_table.row_density') }}</DropdownMenuLabel>
-                <DropdownMenuRadioGroup :model-value="density" @update:model-value="(value) => emit('density', value === 'compact' ? 'compact' : 'comfortable')">
+                <!-- Điện thoại vẽ dòng thành thẻ: mật độ dòng không có tác dụng. -->
+                <DropdownMenuSeparator v-if="columns.length" class="my-1 h-px bg-slate-200 max-sm:hidden" />
+                <DropdownMenuLabel :class="labelClass" class="max-sm:hidden">{{ t('shared::admin.data_table.row_density') }}</DropdownMenuLabel>
+                <DropdownMenuRadioGroup class="max-sm:hidden" :model-value="density" @update:model-value="(value) => emit('density', value === 'compact' ? 'compact' : 'comfortable')">
                     <DropdownMenuRadioItem v-for="option in ['comfortable', 'compact']" :key="option" :value="option" :class="optionClass" :data-density="option" @select.prevent>
                         <DropdownMenuItemIndicator class="absolute left-2 text-indigo-700">●</DropdownMenuItemIndicator>
                         {{ t(`shared::admin.data_table.density_${option}`) }}
