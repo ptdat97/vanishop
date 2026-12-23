@@ -53,8 +53,8 @@ const summary = computed(() => ({
     minus: props.lines.reduce((sum, line) => sum + Math.min(0, line.delta), 0),
 }));
 const columns = computed(() => [
-    { key: 'sku', label: 'SKU', class: 'font-mono text-xs' },
-    { key: 'name', label: t('inventory::admin.counts_show.products') },
+    { key: 'sku', label: 'SKU', class: 'font-mono text-xs whitespace-nowrap' },
+    { key: 'name', label: t('inventory::admin.counts_show.products'), class: 'min-w-44' },
     { key: 'counted', label: t('inventory::admin.counts_show.counted'), align: 'right' as const },
     { key: 'on_hand_at_count', label: t('inventory::admin.counts_show.stock_count'), align: 'right' as const, class: 'tabular-nums' },
     { key: 'delta', label: props.count.status === 'applied' ? t('inventory::admin.counts_show.recorded') : t('inventory::admin.counts_show.difference'), align: 'right' as const, class: 'tabular-nums' },

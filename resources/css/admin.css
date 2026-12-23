@@ -129,6 +129,13 @@
     }
 }
 
+/* Ô nhập dùng chung (`controlClass`): ở lớp components để `w-*` của trang thắng, không phụ thuộc thứ tự class. */
+@layer components {
+    .vani-control {
+        width: 100%;
+    }
+}
+
 /* Offcanvas (Dialog `size="offcanvas"`): bảng trượt vào từ cạnh phải mỗi lần hiện; tắt khi người dùng chọn giảm chuyển động. */
 @keyframes vani-offcanvas-in {
     from {
@@ -167,6 +174,10 @@
 }
 
 @media (width < 40rem) {
+    .vani-control {
+        width: 100%;
+    }
+
     /* Bộ lọc: hai ô chọn một hàng thay vì mỗi ô một hàng. */
     [data-list-filters] > div:first-child > [role='combobox'] {
         flex: 1 1 9rem;

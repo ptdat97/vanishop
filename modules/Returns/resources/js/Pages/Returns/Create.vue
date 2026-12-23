@@ -30,7 +30,7 @@ const props = defineProps<{
 
 const formatDate = useDateTime();
 const columns = computed(() => [
-    { key: 'name', label: t('returns::admin.returns_create.products') },
+    { key: 'name', label: t('returns::admin.returns_create.products'), class: 'min-w-44' },
     { key: 'ordered', label: t('returns::admin.returns_create.purchased'), align: 'right' as const },
     { key: 'returnable', label: t('returns::admin.returns_create.still_returnable'), align: 'right' as const },
     { key: 'quantity', label: t('returns::admin.returns_create.quantity_return'), align: 'right' as const },

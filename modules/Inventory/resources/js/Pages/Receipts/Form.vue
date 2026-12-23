@@ -40,8 +40,8 @@ const { form, save: submit } = useAdminForm(
     { lockVersion: () => props.receipt?.lock_version },
 );
 const lineColumns = computed(() => [
-    { key: 'sku', label: 'SKU', class: 'font-mono text-xs' },
-    { key: 'name', label: t('inventory::admin.receipts_form.products') },
+    { key: 'sku', label: 'SKU', class: 'font-mono text-xs whitespace-nowrap' },
+    { key: 'name', label: t('inventory::admin.receipts_form.products'), class: 'min-w-44' },
     { key: 'quantity', label: t('inventory::admin.receipts_form.quantity'), align: 'right' as const },
     ...(editable.value ? [{ key: 'remove', label: '' }] : []),
 ]);

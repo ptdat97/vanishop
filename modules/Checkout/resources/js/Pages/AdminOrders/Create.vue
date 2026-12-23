@@ -127,8 +127,8 @@ async function pasteVariants(): Promise<void> {
 
 const priceOf = (variantId: number) => quote.value?.lines.find((line) => line.variant_id === variantId);
 const lineColumns = [
-    { key: 'sku', label: 'SKU', class: 'font-mono text-xs' },
-    { key: 'name', label: t('checkout::admin.admin_orders_create.products') },
+    { key: 'sku', label: 'SKU', class: 'font-mono text-xs whitespace-nowrap' },
+    { key: 'name', label: t('checkout::admin.admin_orders_create.products'), class: 'min-w-44' },
     { key: 'quantity', label: t('checkout::admin.admin_orders_create.quantity'), align: 'right' as const },
     { key: 'price', label: t('checkout::admin.admin_orders_create.unit_price'), align: 'right' as const, class: 'tabular-nums' },
     { key: 'subtotal', label: t('checkout::admin.admin_orders_create.amount'), align: 'right' as const, class: 'tabular-nums' },

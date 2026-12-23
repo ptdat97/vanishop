@@ -4,7 +4,8 @@
  */
 export const panelClass = 'rounded-lg border border-slate-200 bg-white';
 export const actionFocusClass = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600';
-export const controlClass = 'w-full rounded-md border border-slate-300 bg-white text-sm text-slate-900 transition-colors focus-within:border-slate-900';
+/** Rộng 100% theo mặc định (`.vani-control` trong admin.css); trang đặt `w-*`/`sm:w-*` cạnh `inputClass` thì thắng, trên điện thoại luôn 100%. */
+export const controlClass = 'vani-control rounded-md border border-slate-300 bg-white text-sm text-slate-900 transition-colors focus-within:border-slate-900';
 export const inputClass =
     `${controlClass} px-3 py-2 placeholder:text-slate-400 hover:border-slate-400 focus:border-slate-900 focus:outline-hidden disabled:bg-slate-50 disabled:text-slate-500`;
 

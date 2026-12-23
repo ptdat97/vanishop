@@ -51,3 +51,19 @@ it('phiên lớn: bảng vẽ 200 dòng đầu, cuộn tới cuối thì vẽ th
     expect($page->script('() => new Promise((r) => setTimeout(() => r(document.querySelectorAll("tbody tr").length), 200))'))->toBe(1);
     $page->assertMissing('[data-count-more]')->assertNoJavaScriptErrors();
 });
+
+it('kiểm kê trên máy tính bảng dọc: ô số đếm đủ rộng để gõ; điện thoại ô rộng hết nửa thẻ', function () {
+    $countId = DB::table('stock_counts')->insertGetId(['number' => 'KK-TABLET', 'location_id' => $this->location->id, 'status' => 'counting', 'created_at' => now(), 'updated_at' => now()]);
+    DB::table('stock_count_lines')->insert(['stock_count_id' => $countId, 'variant_id' => $this->s->id, 'counted' => 4, 'on_hand_at_count' => 5, 'counted_at' => now()]);
+    $width = '() => document.querySelector(".vani-table input[type=number]").getBoundingClientRect().width';
+
+    $page = visit("/admin/inventory/counts/{$countId}")->resize(768, 1024);
+    $page->refresh()->assertPresent('.vani-table input[type=number]');
+    expect($page->script($width))->toBeGreaterThanOrEqual(96);
+
+    $page->resize(390, 844);
+    $page->refresh()->assertPresent('.vani-table input[type=number]');
+    expect($page->script($width))->toBeGreaterThan(120)
+        ->and($page->script('() => document.documentElement.scrollWidth'))->toBeLessThanOrEqual(390);
+    $page->assertNoJavaScriptErrors();
+});
