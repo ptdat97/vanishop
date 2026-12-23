@@ -49,7 +49,7 @@
 | [`integration_outbox`](#integration_outbox) | 19 |
 | [`integration_reconciliations`](#integration_reconciliations) | 10 |
 | [`integration_webhook_subscriptions`](#integration_webhook_subscriptions) | 9 |
-| [`inventory_reconciliation_lines`](#inventory_reconciliation_lines) | 12 |
+| [`inventory_reconciliation_lines`](#inventory_reconciliation_lines) | 13 |
 | [`inventory_reconciliations`](#inventory_reconciliations) | 10 |
 | [`job_batches`](#job_batches) | 10 |
 | [`jobs`](#jobs) | 7 |
@@ -896,6 +896,7 @@ Khoá ngoại: client_id → integration_clients(id) on delete cascade
 | `actual` | int |  |  |
 | `difference` | int |  |  |
 | `note` | varchar(255) | có |  |
+| `reservation_keys` | json | có |  |
 | `detected_at` | timestamp |  |  |
 | `resolved_at` | timestamp | có |  |
 | `resolution` | varchar(32) | có |  |
