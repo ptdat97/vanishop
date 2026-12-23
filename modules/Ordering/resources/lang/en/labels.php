@@ -22,6 +22,7 @@ return [
         'delivery_timing' => 'Delivery timing unsuitable',
         'unreachable' => 'Customer unreachable',
         'out_of_stock' => 'Out of stock',
+        'recreated' => 'Order recreated to add or swap items',
         'other' => 'Other',
     ],
     'cancellation_unclassified' => 'Unclassified',

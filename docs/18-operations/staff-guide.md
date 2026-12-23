@@ -61,6 +61,7 @@ Mục **Giao hàng** chia vận đơn theo việc: Chờ đặt hãng · Chờ b
 
 - Huỷ được khi hàng **chưa rời kho** (chưa bàn giao). Trang đơn → huỷ, ghi lý do. Có thể huỷ một phần dòng hàng.
 - Khách nhắn **đổi size/màu** trước khi nhận hàng: trang đơn → **Đổi size/màu** dưới tên sản phẩm → chọn size/màu (hiện số còn), số lượng đổi, lý do. Giá và tổng đơn giữ nguyên; vận đơn chưa bàn giao tự tạo lại. Đổi sang mẫu khác: huỷ dòng rồi tạo đơn mới.
+- Khách muốn **thêm hàng** hoặc đổi nhiều món: huỷ cả đơn với lý do **Tạo lại đơn để thêm/đổi hàng** rồi tạo đơn mới. Luôn chọn đúng lý do này: cửa hàng đếm số lần ở **Báo cáo** → **Huỷ đơn theo lý do** để quyết có làm tính năng sửa đơn không.
 - Huỷ đơn tự: nhả hàng đang giữ, huỷ vận đơn chưa bàn giao, trả lượt dùng mã giảm giá.
 - Đơn đã trả tiền rồi huỷ: hệ thống tự tạo khoản hoàn tiền **chờ xử lý** (không có cổng online nên không tự chuyển tiền) → chuyển khoản tay cho khách và bấm **Đã chuyển trả** (mục 7).
 

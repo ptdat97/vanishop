@@ -63,6 +63,17 @@ it('chọn lý do huỷ khai báo ở Admin, lưu mã riêng và báo cáo cả 
         );
 });
 
+it('huỷ để tạo lại đơn có lý do riêng và được đếm riêng trong thống kê; khách không thấy lý do này', function () {
+    $order = ($this->place)();
+    ($this->staff)(['orders.cancel']);
+
+    $this->post(($this->action)($order, 'cancel')['url'], ['reason_code' => 'recreated'])->assertSessionHasNoErrors();
+
+    expect(app(OrderStatistics::class)->cancellations(now()->subHour()->toDateTimeImmutable(), now()->addHour()->toDateTimeImmutable()))
+        ->toBe([['code' => 'recreated', 'label' => 'Tạo lại đơn để thêm/đổi hàng', 'count' => 1]])
+        ->and(app(CancellationReasons::class)->customerOptions())->not->toHaveKey('recreated');
+});
+
 it('Core: 4 chiều trạng thái; Xác nhận (bước tiếp theo) và Huỷ khi chờ xác nhận; Hoàn tất chỉ khi đã giao hết, không có đổi/trả đang mở', function () {
     $order = ($this->place)();
     ($this->staff)();

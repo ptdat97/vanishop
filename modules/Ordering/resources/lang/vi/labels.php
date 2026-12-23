@@ -22,6 +22,7 @@ return [
         'delivery_timing' => 'Thời gian giao hàng không phù hợp',
         'unreachable' => 'Không liên hệ được khách',
         'out_of_stock' => 'Hết hàng',
+        'recreated' => 'Tạo lại đơn để thêm/đổi hàng',
         'other' => 'Khác',
     ],
     'cancellation_unclassified' => 'Chưa phân loại',
