@@ -16,6 +16,7 @@ use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Pricing\Contracts\Data\DiscountCap;
 use Modules\Pricing\Contracts\Data\PriceDecision;
+use Modules\Pricing\Persistence\Models\PriceList;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Promotion\Contracts\PromotionRule;
 use Modules\Promotion\Tests\Fixtures\MinSubtotalFixtureRule;
@@ -106,6 +107,7 @@ it('mã độc quyền: ghi số đề xuất trước khi kẹp trần và khuy
         ->where('order.pricing.promotions.0.displaced.0.name', 'Tự động 10%')
         ->where('order.pricing.line_traces.0.sku', $this->s->sku)
         ->where('order.pricing.line_traces.0.price.reason', PriceDecision::REASON_LOWEST_PRICE)
+        ->where('priceListNames', fn (mixed $names): bool => collect($names)->all() == PriceList::query()->whereIn('code', ['base', 'sale-he'])->pluck('name', 'code')->all())
         ->etc());
 });
 

@@ -108,6 +108,12 @@ it('cùng mẫu đổi size: chỉ tạo đơn thay thế SAU khi nhận hàng t
     $resolved = json_decode((string) DB::table('integration_events')->where('aggregate_id', $order->number)->where('event_type', 'return.resolved')->value('payload'), true);
     expect($created['data']['order']['parent_order_number'] ?? $created['order']['parent_order_number'] ?? null)->toBe($order->number)
         ->and($resolved['data'] ?? $resolved)->toMatchArray(['resolution' => 'exchange', 'replacement_order_number' => $replacement->number]);
+
+    // Lịch sử yêu cầu hiện nhãn lý do và số đơn thay thế, không hiện mã.
+    $this->get("{$this->admin}/{$return->id}")->assertInertia(fn (mixed $page) => $page->where('return.events', fn (mixed $events): bool => collect($events)
+        ->map(fn (array $event): array => [$event['to'], $event['note'], $event['source']])->all() === [
+            ['requested', 'Sai size', 'Khách'], ['approved', null, 'Nhân viên'], ['received', null, 'Nhân viên'], ['resolved', "Đơn thay thế: {$replacement->number}", 'Nhân viên'],
+        ]));
 });
 
 it('khác mẫu đắt hơn: khách bù phần chênh qua COD trên đơn thay thế; rẻ hơn: hoàn phần thừa trên đơn gốc', function () {

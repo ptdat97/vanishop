@@ -80,6 +80,7 @@ it('áp dụng: dòng khớp ghi nhận đã thu và vào sổ là khớp; dòng
         ['reference' => 'GHN003', 'status' => 'mismatch', 'order_id' => $this->transit, 'expected' => 330_000, 'actual' => 330_000],
         ['reference' => 'KHONGCO', 'status' => 'mismatch', 'order_id' => null, 'expected' => null, 'actual' => 100_000],
     ])
+        ->and(DB::table('reconciliation_entries')->where('reference', 'GHN002')->value('note'))->toBe('Hãng ghi thu hộ 300.000 ₫, vận đơn 330.000 ₫ · phí hãng 22.000 ₫')
         ->and(Payment::query()->withoutGlobalScopes()->where('order_id', $this->delivered)->value('status')->value)->toBe('paid')
         ->and(Payment::query()->withoutGlobalScopes()->where('order_id', $this->short)->value('status')->value)->toBe('pending')
         ->and(DB::table('shipments')->whereNotNull('actual_carrier_fee')->pluck('actual_carrier_fee', 'tracking_number')->all())->toBe(['GHN001' => 22_000])

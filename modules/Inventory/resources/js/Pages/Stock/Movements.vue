@@ -2,7 +2,7 @@
 import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
-import { Head } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 
 defineProps<{
     backUrl: string;
@@ -18,13 +18,14 @@ defineProps<{
         reserved_after: number;
         reason: string | null;
         reference: string | null;
+        reference_url: string | null;
         actor: string | null;
     }>;
 }>();
 
 const columns = [
     { key: 'at', label: t('inventory::admin.stock_movements.time'), class: 'text-xs' },
-    { key: 'location', label: 'Location', class: 'font-mono text-xs' },
+    { key: 'location', label: t('inventory::admin.stock_movements.warehouse'), class: 'font-mono text-xs' },
     { key: 'type', label: t('inventory::admin.stock_movements.type') },
     { key: 'on_hand', label: t('inventory::admin.stock_movements.stock') },
     { key: 'reserved', label: t('inventory::admin.stock_movements.reserved') },
@@ -41,7 +42,11 @@ const signed = (value: number): string => (value > 0 ? `+${value}` : value === 0
     <DataTable :columns="columns" :rows="movements" :empty-text="t('inventory::admin.stock_movements.no_movements_yet')">
         <template #cell-on_hand="{ row }">{{ signed(row.on_hand_delta) }} → {{ row.on_hand_after }}</template>
         <template #cell-reserved="{ row }">{{ signed(row.reserved_delta) }} → {{ row.reserved_after }}</template>
-        <template #cell-reason="{ row }">{{ row.reason ?? '' }} <span class="font-mono text-slate-400">{{ row.reference ?? '' }}</span></template>
+        <template #cell-reason="{ row }">
+            {{ row.reason ?? '' }}
+            <Link v-if="row.reference_url" :href="row.reference_url" class="font-mono text-indigo-600 hover:underline">{{ row.reference }}</Link>
+            <span v-else class="font-mono text-slate-400">{{ row.reference ?? '' }}</span>
+        </template>
         <template #cell-actor="{ row }">{{ row.actor ?? '—' }}</template>
     </DataTable>
 </template>

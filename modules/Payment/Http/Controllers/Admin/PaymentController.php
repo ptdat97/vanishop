@@ -12,9 +12,11 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Extension\Contracts\AdminScreen;
+use Modules\Extension\Contracts\PluginDirectory;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Payment\Application\AdminQueries;
 use Modules\Payment\Application\GatewayRegistry;
+use Modules\Payment\Application\PaymentLabels;
 use Modules\Payment\Application\PaymentService;
 use Modules\Payment\Application\ReconciliationLedger;
 use Modules\Payment\Contracts\CapturesLater;
@@ -37,7 +39,7 @@ final class PaymentController
         return redirect()->route('admin.payment.payments.index');
     }
 
-    public function index(Request $request, OrderReader $orders, GatewayRegistry $gateways, PaymentService $service, AdminScreen $screen): Response
+    public function index(Request $request, OrderReader $orders, GatewayRegistry $gateways, PaymentService $service, AdminScreen $screen, PluginDirectory $plugins): Response
     {
         Gate::authorize('payments.view');
         $extensionFilters = array_filter((array) $request->query('ext', []), 'is_string');
@@ -87,12 +89,14 @@ final class PaymentController
             // EP v3 X5: kênh chuyển trả của plugin; dòng đối soát lệch chờ xử lý.
             'payouts' => array_values(array_map(fn (mixed $payout): array => ['code' => $payout->code(), 'label' => $payout->label()], $service->payouts())),
             'reconciliationUrl' => route('admin.payment.reconciliation.bulk-resolve'),
-            'reconciliation' => array_map(fn (array $entry): array => $entry + [
+            'reconciliation' => array_map(fn (array $entry): array => [...$entry,
+                // Nguồn do plugin ghi là id plugin.
+                'source' => $plugins->find($entry['source'])->name ?? PaymentLabels::reconciliationSource($entry['source']),
                 'order_number' => $numbers[$entry['order_id']] ?? null,
                 'order_url' => $entry['order_id'] === null ? null : route('admin.orders.orders.show', ['order' => $entry['order_id']]),
             ], $reconciliation),
             'refunds' => $refunds->map(fn (Refund $refund): array => [
-                'id' => $refund->id, 'payment_id' => $refund->payment_id, 'amount' => $refund->amount, 'reason' => $refund->reason, 'paying_out' => $refund->status === 'paying_out',
+                'id' => $refund->id, 'payment_id' => $refund->payment_id, 'amount' => $refund->amount, 'reason' => PaymentLabels::refundReason($refund->reason), 'paying_out' => $refund->status === 'paying_out',
                 'created_at' => StoreClock::format($refund->created_at),
                 'order_number' => $numbers[$refundOrders[$refund->payment_id] ?? 0] ?? null,
                 'order_url' => isset($refundOrders[$refund->payment_id]) ? route('admin.orders.orders.show', ['order' => $refundOrders[$refund->payment_id]]) : null,

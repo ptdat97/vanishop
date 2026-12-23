@@ -29,6 +29,7 @@ use Modules\Returns\Persistence\Models\ReturnRequest;
 use Modules\Shared\Domain\BusinessRuleViolation;
 use Modules\Shared\Http\ListPage;
 use Modules\Shared\Http\ListSort;
+use Modules\Shared\Support\ActorLabel;
 use Modules\Shared\Support\StoreClock;
 
 final class ReturnController
@@ -143,6 +144,7 @@ final class ReturnController
     {
         Gate::authorize('returns.view');
         $canManage = Gate::allows('returns.manage');
+        $view = $returns->view($return);
 
         return Inertia::render('Returns::Returns/Show', [
             // Thao tác + tab của plugin trên trang chi tiết (EP v3 X1) — vd. tab "Ảnh kiểm hàng".
@@ -151,7 +153,7 @@ final class ReturnController
             'baseUrl' => route('admin.returns.returns.index'),
             'orderUrl' => route('admin.orders.orders.show', ['order' => $return->order_id]),
             'orderNumber' => $orders->find($return->order_id)?->number,
-            'return' => (array) $returns->view($return),
+            'return' => ['events' => $this->events($view->events), ...array_diff_key((array) $view, ['events' => true])],
             'exchangeQuote' => $return->resolution === 'exchange' && $return->status->canMoveTo(ReturnStatus::Resolved) ? $returns->exchangeQuote($return->id) : null,
             'replacementOrder' => $return->replacement_order_id === null ? null : [
                 'number' => $orders->find($return->replacement_order_id)?->number,
@@ -344,6 +346,24 @@ final class ReturnController
         }
 
         return back()->with('success', __('returns::messages.resolved'));
+    }
+
+    /**
+     * Lịch sử yêu cầu cho người đọc: mã lý do và ghi chú do hệ thống ghi → nhãn, nguồn → tên.
+     *
+     * @param  list<array{from: ?string, to: string, note: ?string, source: string, at: string}>  $events
+     * @return list<array{from: ?string, to: string, note: ?string, source: ?string, at: string}>
+     */
+    private function events(array $events): array
+    {
+        $labels = [...$this->labels()['reason'], ...(array) __('returns::labels.event_note')];
+
+        return array_map(function (array $event) use ($labels): array {
+            [$code, $detail] = [...explode(':', (string) $event['note'], 2), ''];
+            $note = isset($labels[$code]) ? implode(': ', array_filter([$labels[$code], trim($detail)])) : $event['note'];
+
+            return [...$event, 'note' => $note, 'source' => ActorLabel::of($event['source'])];
+        }, $events);
     }
 
     /**

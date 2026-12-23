@@ -20,6 +20,7 @@ use Modules\Extension\Contracts\Extensions;
 use Modules\Inventory\Application\AdminQueries;
 use Modules\Inventory\Application\LocationService;
 use Modules\Inventory\Application\LowStockThreshold;
+use Modules\Inventory\Application\MovementHistory;
 use Modules\Inventory\Application\StockAdjustmentService;
 use Modules\Inventory\Application\StockBulkEditor;
 use Modules\Inventory\Application\StockBulkRun;
@@ -300,7 +301,7 @@ final class StockController
         return back()->with('success', __('inventory::messages.adjusted'));
     }
 
-    public function movements(Request $request, VariantDirectory $variants, StockQueries $queries): Response
+    public function movements(Request $request, VariantDirectory $variants, MovementHistory $history): Response
     {
         Gate::authorize('inventory.view');
 
@@ -311,7 +312,7 @@ final class StockController
         return Inertia::render('Inventory::Stock/Movements', [
             'backUrl' => route('admin.inventory.stock.index', ['product' => $variant->productCode]),
             'variant' => ['sku' => $variant->sku, 'product_code' => $variant->productCode],
-            'movements' => $queries->movements($variantId),
+            'movements' => $history->forVariant($variantId),
         ]);
     }
 }

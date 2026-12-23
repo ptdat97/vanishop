@@ -57,6 +57,8 @@ return [
         'shipments' => 'Shipments',
     ],
     'order_shipment_panel' => [
+        'rebuilt_after_lines_changed' => 'Recreated because the order items changed',
+        'order_cancelled' => 'Order cancelled: :reason',
         'edit_carrier_fee' => 'Edit carrier fee',
         'carrier_fee_reason' => 'Reason for the change',
         'actual_carrier_fee' => 'Actual carrier fee',

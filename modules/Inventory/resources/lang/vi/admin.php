@@ -254,6 +254,7 @@ return [
         'warehouses_stores_warehouse_operations_plugin' => 'Kho & cửa hàng (plugin Vận hành kho)',
     ],
     'stock_movements' => [
+        'warehouse' => 'Kho',
         'append_only_ledger_latest_100' => 'Sổ cái chỉ ghi thêm; 100 dòng gần nhất.',
         'no_movements_yet' => 'Chưa có biến động nào.',
         'performed' => 'Người thực hiện',

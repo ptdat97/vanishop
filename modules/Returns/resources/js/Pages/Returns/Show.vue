@@ -32,7 +32,7 @@ const props = defineProps<{
         refundAmount: number;
         refundedAmount: number | null;
         lines: Array<{ id: number; sku: string; name: string; quantity: number; refund_amount: number; condition: string | null; exchange_sku: string | null; components: Array<{ variant_id: number; sku: string; name: string; variant: string; quantity: number; damaged_quantity: number }> }>;
-        events: Array<{ from: string | null; to: string; note: string | null; source: string; at: string }>;
+        events: Array<{ from: string | null; to: string; note: string | null; source: string | null; at: string }>;
         lockVersion: number;
         resolution: 'refund' | 'exchange';
         returnTrackingNumber: string | null;
@@ -196,13 +196,15 @@ function resolve(): void {
         <button type="submit" :class="primaryButton" :disabled="resolveForm.processing">{{ t('returns::admin.returns_show.completed') }}</button>
     </form>
 
+    <p v-if="props.return.status === 'received' && !can.resolve" class="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm" data-awaiting-refund-permission>{{ t('returns::admin.returns_show.awaiting_refund_permission') }}</p>
+
     <section class="rounded-lg border border-slate-200 bg-white p-4 text-sm">
         <h2 class="mb-2 font-semibold">{{ t('returns::admin.returns_show.history') }}</h2>
         <ol class="space-y-1">
             <li v-for="(event, index) in props.return.events" :key="index">
                 <span class="text-xs text-slate-400">{{ event.at }}</span> · {{ labels.return_status[event.to] ?? event.to }}
                 <span v-if="event.note" class="text-slate-500">({{ event.note }})</span>
-                <span class="text-xs text-slate-400"> · {{ event.source }}</span>
+                <span v-if="event.source" class="text-xs text-slate-400"> · {{ event.source }}</span>
             </li>
         </ol>
     </section>

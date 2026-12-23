@@ -51,6 +51,7 @@ export type OrderEvent = {
     time: string;
     from: string | null;
     to: string | null;
+    to_label: string | null;
     reason: string | null;
     source: string | null;
     actor: string | null;

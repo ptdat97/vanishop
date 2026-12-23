@@ -57,6 +57,8 @@ return [
         'shipments' => 'Vận đơn',
     ],
     'order_shipment_panel' => [
+        'rebuilt_after_lines_changed' => 'Tạo lại vì đơn đổi sản phẩm',
+        'order_cancelled' => 'Huỷ đơn: :reason',
         'edit_carrier_fee' => 'Sửa phí hãng',
         'carrier_fee_reason' => 'Lý do sửa phí',
         'actual_carrier_fee' => 'Phí hãng thực tế',

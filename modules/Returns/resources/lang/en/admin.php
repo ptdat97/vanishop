@@ -76,6 +76,7 @@ return [
         'status' => 'Status',
     ],
     'returns_show' => [
+        'awaiting_refund_permission' => 'Goods received. Waiting for someone with refund permission (owner, manager) to complete it.',
         'approve' => 'Approve',
         'ask_pickup_carrier_collect_return' => 'Ask :pickup_carrier to collect the return?',
         'ask_pickup_carrier_collect_return_2' => 'Ask :pickup_carrier to collect the return',

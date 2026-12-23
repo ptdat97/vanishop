@@ -32,12 +32,14 @@ type Promotion = {
 
 type Skipped = { promotion_id: number; name: string; reason: string; requested_amount: number };
 
-const props = withDefaults(defineProps<{ lines: LineTrace[]; promotions: Promotion[]; skipped?: Skipped[] }>(), { skipped: () => [] });
+const props = withDefaults(defineProps<{ lines: LineTrace[]; promotions: Promotion[]; skipped?: Skipped[]; priceListNames?: Record<string, string> }>(), { skipped: () => [], priceListNames: () => ({}) });
+/** Tên bảng giá; bảng giá đã xoá thì còn mã. */
+const listName = (code: string): string => props.priceListNames[code] ?? code;
 const money = useMoney();
 
 const explainedPromotions = computed(() => props.promotions.filter((promotion) => promotion.requested_amount != null || (promotion.displaced ?? []).length > 0));
 const candidateColumns: DataTableColumn[] = [
-    { key: 'price_list_code', label: t('ordering::admin.pricing_trace.price_list'), class: 'font-mono' },
+    { key: 'price_list_code', label: t('ordering::admin.pricing_trace.price_list') },
     { key: 'priority', label: t('ordering::admin.pricing_trace.priority'), align: 'right' },
     { key: 'amount', label: t('ordering::admin.pricing_trace.price'), align: 'right' },
     { key: 'outcome', label: t('ordering::admin.pricing_trace.result'), align: 'right' },
@@ -54,18 +56,19 @@ const winner = (line: LineTrace): Candidate | undefined => line.price?.candidate
                 <p class="font-mono font-medium text-slate-800">{{ line.sku }}</p>
 
                 <p v-if="line.price" data-pricing-trace-reason>
-                    {{ t(`ordering::admin.pricing_trace.reason.${line.price.reason}`, { list: winner(line)?.price_list_code ?? line.price.strategy }) }}
+                    {{ t(`ordering::admin.pricing_trace.reason.${line.price.reason}`, { list: listName(winner(line)?.price_list_code ?? line.price.strategy) }) }}
                 </p>
 
                 <DataTable v-if="line.price && line.price.candidates.length > 1" bare :columns="candidateColumns" :rows="line.price.candidates"
                     :row-key="(candidate) => candidate.price_list_code" :row-label="(candidate) => candidate.price_list_code"
                     :row-class="(candidate) => (candidate.outcome === 'selected' ? 'font-medium text-slate-800' : undefined)">
+                    <template #cell-price_list_code="{ row }">{{ listName(row.price_list_code) }}</template>
                     <template #cell-amount="{ row }">{{ money(row.amount) }}</template>
                     <template #cell-outcome="{ row }">{{ t(`ordering::admin.pricing_trace.outcome.${row.outcome}`) }}</template>
                 </DataTable>
 
                 <p v-for="excluded in line.price?.excluded ?? []" :key="excluded.price_list_code">
-                    {{ t(`ordering::admin.pricing_trace.excluded.${excluded.reason}`, { list: excluded.price_list_code }) }}
+                    {{ t(`ordering::admin.pricing_trace.excluded.${excluded.reason}`, { list: listName(excluded.price_list_code) }) }}
                 </p>
 
                 <p v-if="line.guard" data-pricing-trace-guard>

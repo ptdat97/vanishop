@@ -48,6 +48,7 @@ use Modules\Ordering\Domain\PaymentStatus;
 use Modules\Ordering\Http\Requests\ShippingAddressRequest;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Ordering\Persistence\Models\OrderLine;
+use Modules\Pricing\Contracts\PriceListNames;
 use Modules\Shared\Contracts\ShippingAddresses;
 use Modules\Shared\Domain\BusinessRuleViolation;
 use Modules\Shared\Http\ListFilters;
@@ -236,7 +237,7 @@ final class OrderController
         return back()->with('success', __('ordering::messages.work_updated', $work->apply($ids, $data)));
     }
 
-    public function show(Order $order, Request $request, OrderQueries $queries, AdminScreen $screen, ShippingAddresses $addresses, OrderReader $reader): Response
+    public function show(Order $order, Request $request, OrderQueries $queries, AdminScreen $screen, ShippingAddresses $addresses, OrderReader $reader, PriceListNames $priceLists): Response
     {
         Gate::authorize('orders.view');
         $contacts = Gate::allows(OrderPermissions::CUSTOMER_CONTACTS);
@@ -250,6 +251,7 @@ final class OrderController
             'order' => [...(array) $detail, 'placedAt' => StoreClock::format($detail->placedAt), 'customer' => [...$detail->customer, 'phone' => $contacts ? Phones::display($detail->customer['phone']) : $detail->customer['phone']],
                 'events' => $this->showData->events($detail->events)],
             'labels' => [...__('ordering::labels'), 'cancellation_reasons' => app(CancellationReasons::class)->options()],
+            'priceListNames' => $priceLists->names($this->showData->priceListCodes($detail->pricing)),
             'panels' => array_values(array_filter(Hook::slot('vani.admin.order.sidebar', $detail))),
             // Thẻ "Trạng thái đơn" (0.3.98): 4 chiều trạng thái + thao tác của Core và của plugin (OrderStatusAction) + ô đổi trạng thái (0.3.99).
             'statusCard' => $this->showData->statusCard($order),
@@ -355,7 +357,8 @@ final class OrderController
     {
         $labels = [];
         foreach (array_filter(array_map('strval', $seenCodes)) as $code) {
-            $labels[$code] = $code;
+            // Đơn đổi hàng không qua cổng thanh toán nào: `payment_method` = nguồn đơn `exchange`.
+            $labels[$code] = $code === 'exchange' ? __('ordering::labels.source.exchange') : $code;
         }
         foreach (array_filter(Hook::slot('vani.admin.order.payment_methods'), 'is_array') as $contributed) {
             $labels = array_replace($labels, $contributed);

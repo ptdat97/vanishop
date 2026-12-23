@@ -17,4 +17,7 @@ return [
     'discrepancy' => ['external_mismatch' => 'Nguồn ngoài ≠ VaniShop', 'reserved_mismatch' => 'Hàng giữ ≠ reserved', 'reserved_off_ledger' => 'reserved lệch sổ biến động', 'on_hand_off_ledger' => 'Tồn lệch sổ biến động', 'negative_on_hand' => 'Tồn âm', 'orphan_hold' => 'Giữ hàng cho đơn đã đóng'],
     'resolution' => ['repaired' => 'Đã sửa reserved', 'applied' => 'Đã áp số nguồn', 'rejected' => 'Bị từ chối — xem ghi chú', 'settled' => 'Đã nhả / trừ kho'],
     'matrix' => ['label' => 'Tồn kho', 'on_hand' => 'Tồn ở :location', 'reason' => 'Sửa tồn trong ma trận biến thể'],
+    'movement_type' => ['sync' => 'Đồng bộ', 'reserve' => 'Giữ hàng', 'release' => 'Nhả hàng', 'commit' => 'Xuất giao', 'return' => 'Hàng về kho', 'adjust' => 'Điều chỉnh', 'receive' => 'Nhập hàng', 'transfer_out' => 'Chuyển đi', 'transfer_in' => 'Chuyển đến', 'safety_stock' => 'Tồn an toàn', 'reconcile' => 'Sửa số đang giữ'],
+    // Lý do dạng mã do hệ thống ghi trong sổ biến động (MovementHistory).
+    'movement_reason' => ['order_cancelled' => 'Huỷ đơn', 'order_lines_cancelled' => 'Huỷ bớt sản phẩm', 'order_line_variant_changed' => 'Đổi size/màu', 'orphan_hold_released' => 'Nhả từ màn Đối soát', 'customer_return' => 'Khách trả hàng', 'returned_to_sender' => 'Hãng hoàn về', 'transfer' => 'Chuyển kho', 'safety_stock' => 'Đặt tồn an toàn', 'untracked_top_up' => 'Sản phẩm không theo dõi tồn', 'payment_timeout' => 'Quá hạn thanh toán', 'stock_unavailable_after_payment' => 'Hết hàng sau khi thanh toán'],
 ];

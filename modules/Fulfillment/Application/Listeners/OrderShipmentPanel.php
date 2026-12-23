@@ -101,9 +101,22 @@ final class OrderShipmentPanel
                 'at' => (string) StoreClock::format((string) $event->occurred_at),
                 'kind' => 'shipping',
                 'title' => __('fulfillment::texts.order_shipment_panel.shipment_2').($labels[$event->status] ?? $event->status),
-                'detail' => trim(($event->tracking_number ?? '').' '.($event->description ?? '')) ?: null,
+                'detail' => implode(' · ', array_filter([$event->tracking_number, $this->reason($event->description)])) ?: null,
                 'source' => (string) $event->source,
             ])->all();
+    }
+
+    /** `order_cancelled:<lý do>` do hệ thống ghi khi đơn huỷ hoặc đổi dòng hàng → chữ cho người đọc. */
+    private function reason(?string $description): ?string
+    {
+        if ($description === null || ! str_starts_with($description, 'order_cancelled:')) {
+            return $description;
+        }
+        $reason = substr($description, strlen('order_cancelled:'));
+
+        return in_array($reason, ['lines_cancelled', 'line_variant_changed'], true)
+            ? __('fulfillment::texts.order_shipment_panel.rebuilt_after_lines_changed')
+            : __('fulfillment::texts.order_shipment_panel.order_cancelled', ['reason' => $reason]);
     }
 
     /**

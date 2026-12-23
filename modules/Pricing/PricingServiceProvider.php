@@ -19,6 +19,7 @@ use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Pricing\Application\BaseListPriceReader;
 use Modules\Pricing\Application\BasePriceImporter;
+use Modules\Pricing\Application\EloquentPriceListNames;
 use Modules\Pricing\Application\Listeners\CopyDuplicatedPrices;
 use Modules\Pricing\Application\Listeners\ProductListPrices;
 use Modules\Pricing\Application\Listeners\RefreshSetPrices;
@@ -40,6 +41,7 @@ use Modules\Pricing\Contracts\Data\DiscountCap;
 use Modules\Pricing\Contracts\ListPriceReader;
 use Modules\Pricing\Contracts\ManagedPriceLists;
 use Modules\Pricing\Contracts\PriceImporter;
+use Modules\Pricing\Contracts\PriceListNames;
 use Modules\Pricing\Contracts\PriceListSchedule;
 use Modules\Pricing\Contracts\PriceQuotas;
 use Modules\Pricing\Contracts\PriceResolver;
@@ -73,6 +75,7 @@ final class PricingServiceProvider extends ModuleServiceProvider
         $this->app->bind(PriceImporter::class, BasePriceImporter::class);
         $this->app->bind(PriceListSchedule::class, PriceListScheduler::class);
         $this->app->bind(ManagedPriceLists::class, ManagedPriceListService::class);
+        $this->app->bind(PriceListNames::class, EloquentPriceListNames::class);
         $this->app->bind(PriceQuotas::class, PriceQuotaService::class);
         $this->app->bind(ListPriceReader::class, BaseListPriceReader::class);
         $this->app->bindIf(CustomerGroupDirectory::class, NoCustomerGroups::class); // module Customer ghi đè

@@ -16,6 +16,8 @@ const props = defineProps<{
     /** URL của đơn (`…/orders/{id}`). */
     url: string;
     order: OrderView;
+    /** Tên bảng giá theo mã. */
+    priceListNames: Record<string, string>;
     can: {
         change_variant: boolean;
     };
@@ -24,6 +26,13 @@ const props = defineProps<{
 const emit = defineEmits<{
     changeVariant: [line: OrderLine];
 }>();
+
+/** "Mã giảm giá: Giảm 50k"; tên khuyến mãi đã tự mở đầu bằng nhãn (mã tạo từ plugin) thì không lặp nhãn. */
+function promotionTitle(promotion: { voucher: boolean; name: string }): string {
+    const label = t(promotion.voucher ? 'ordering::admin.orders_show.discount_code' : 'ordering::admin.orders_show.promotion');
+
+    return promotion.name.startsWith(`${label}:`) ? promotion.name : `${label}: ${promotion.name}`;
+}
 
 /** Đang huỷ một phần: nút mở ở đầu trang, form ở cuối bảng dòng hàng. */
 const cancellingLines = defineModel<boolean>('cancelling', { required: true });
@@ -376,12 +385,12 @@ useLeaveGuard(() => cancellingLines.value && cancelLinesForm.isDirty);
                     <span v-if="
                         order.pricing.price_lists
                             .length
-                    " class="font-mono text-xs">
+                    " class="text-xs">
                         ({{
                             order.pricing.price_lists
                                 .map(
                                     (list) =>
-                                        list.code,
+                                        priceListNames[list.code] ?? list.code,
                                 )
                                 .join(', ')
                         }})
@@ -417,16 +426,7 @@ useLeaveGuard(() => cancellingLines.value && cancelLinesForm.isDirty);
             <div v-for="promotion in order.pricing.promotions" :key="promotion.promotion_id"
                 class="flex justify-between gap-3 text-slate-600">
                 <dt>
-                    {{
-                        promotion.voucher
-                            ? t(
-                                'ordering::admin.orders_show.discount_code',
-                            )
-                            : t(
-                                'ordering::admin.orders_show.promotion',
-                            )
-                    }}:
-                    {{ promotion.name }}
+                    {{ promotionTitle(promotion) }}
 
                     <span v-if="promotion.code" class="font-mono">
                         ({{ promotion.code }})
@@ -529,7 +529,7 @@ useLeaveGuard(() => cancellingLines.value && cancelLinesForm.isDirty);
             </div>
         </dl>
 
-        <PricingTrace :lines="order.pricing.line_traces ?? []" :promotions="order.pricing.promotions" :skipped="order.pricing.skipped_promotions ?? []" />
+        <PricingTrace :lines="order.pricing.line_traces ?? []" :promotions="order.pricing.promotions" :skipped="order.pricing.skipped_promotions ?? []" :price-list-names="priceListNames" />
 
         <!-- Adjustments -->
         <details v-if="order.adjustments.length"

@@ -79,10 +79,11 @@ final class OrderPaymentPanel
     /**
      * Giao dịch xác nhận/thu/hoàn của đơn cho lịch sử trang đơn (bỏ bước khởi tạo/truy vấn kỹ thuật).
      *
-     * @return list<array{ts: int, at: string, title: string, detail: string|null, source: string}>
+     * @return list<array{ts: int, at: string, kind: string, title: string, detail: string|null}>
      */
     public function timeline(OrderDetail $order): array
     {
+        $statuses = (array) __('payment::labels.payment_status');
         $types = ['callback' => __('payment::texts.order_payment_panel.gateway_reported_result'), 'confirm' => __('payment::texts.order_payment_panel.confirm_payment'), 'capture' => __('payment::texts.order_payment_panel.capture'), 'refund' => __('payment::texts.order_payment_panel.refund'), 'cod_collected' => __('payment::texts.order_payment_panel.cod_collected')];
 
         return DB::table('payment_transactions')->join('payments', 'payments.id', '=', 'payment_transactions.payment_id')
@@ -95,8 +96,11 @@ final class OrderPaymentPanel
                 'at' => (string) StoreClock::format((string) $row->created_at),
                 'kind' => 'payment',
                 'title' => __('payment::texts.order_payment_panel.payment_2').$types[$row->type],
-                'detail' => trim(($row->amount !== null ? $this->money->formatAmount((int) $row->amount, $order->currencyCode) : '').' '.$row->status) ?: null,
-                'source' => 'payment',
+                // Kết quả cổng báo cần biết đậu hay rớt; các bước còn lại chỉ ghi khi đã xong.
+                'detail' => implode(' · ', array_filter([
+                    $row->amount === null ? null : $this->money->formatAmount((int) $row->amount, $order->currencyCode),
+                    $row->type === 'callback' ? ($statuses[$row->status] ?? $row->status) : null,
+                ])) ?: null,
             ])->all();
     }
 }

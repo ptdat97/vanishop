@@ -15,6 +15,9 @@ use Modules\Inventory\Application\LowStockThreshold;
 use Modules\Inventory\Application\StockGrid;
 use Modules\Inventory\Application\StockLedger;
 use Modules\Inventory\Application\StockQueries;
+use Modules\Inventory\Contracts\Data\HeldAction;
+use Modules\Inventory\Contracts\Data\HeldOwnerView;
+use Modules\Inventory\Contracts\ReservationOwner;
 use Modules\Inventory\Persistence\Models\Location;
 use Modules\Inventory\Persistence\Models\StockMovement;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
@@ -74,8 +77,43 @@ it('điều chỉnh, kiểm kê, tồn an toàn — ghi sổ và xem lịch sử
 
     $this->get("/admin/inventory/movements?variant={$this->s->id}")->assertInertia(fn (Assert $page) => $page->component('Inventory::Stock/Movements')
         ->has('movements', 3)
-        ->where('movements.0.type', 'safety_stock')
-        ->where('movements.2.reason', 'Nhập hàng'));
+        ->where('movements.0.type', 'Tồn an toàn')
+        ->where('movements.0.reason', 'Đặt tồn an toàn: 1')
+        ->where('movements.2.type', 'Điều chỉnh')
+        ->where('movements.2.reason', 'Nhập hàng')
+        ->where('movements.2.actor', StaffUser::query()->sole()->name));
+});
+
+it('lịch sử tồn hiện số đơn và lý do bằng chữ, không hiện mã nội bộ', function () {
+    I::stock($this->hn, $this->s->id, 5);
+    $order = 'order:01MAF7TMNN24AJMEX5QCRSYB2C';
+    app()->instance(ReservationOwner::class, new class($order) implements ReservationOwner
+    {
+        public function __construct(private readonly string $key) {}
+
+        public function describe(array $keys): array
+        {
+            return in_array($this->key, $keys, true) ? [$this->key => new HeldOwnerView('VN2612-000001', '', '/don', null)] : [];
+        }
+
+        public function lockAction(string $key): ?HeldAction
+        {
+            return null;
+        }
+    });
+    $write = fn (string $type, ?string $reason, string $reference) => StockMovement::query()->create(['location_id' => $this->hn->id, 'variant_id' => $this->s->id, 'type' => $type,
+        'on_hand_delta' => 0, 'reserved_delta' => 0, 'on_hand_after' => 5, 'reserved_after' => 0, 'reason' => $reason, 'reference' => $reference, 'actor_type' => 'guest']);
+    $write('release', 'order_cancelled:Khách đổi ý', $order);
+    $write('return', 'customer_return', 'return:01MAF7TCADQ855E3PBREE3VGWD:7');
+    $write('adjust', 'Kiểm kê KK2612-0001', 'KK2612-0001');
+    $this->actingAs(T::staff(['admin.access', 'inventory.view']), 'staff');
+
+    $this->get("/admin/inventory/movements?variant={$this->s->id}")->assertInertia(fn (Assert $page) => $page->where('movements', fn (mixed $movements): bool => collect($movements)->take(3)
+        ->map(fn (array $row): array => [$row['type'], $row['reason'], $row['reference'], $row['reference_url'], $row['actor']])->all() === [
+            ['Điều chỉnh', 'Kiểm kê KK2612-0001', null, null, 'Khách'],
+            ['Hàng về kho', 'Khách trả hàng', null, null, 'Khách'],
+            ['Nhả hàng', 'Huỷ đơn: Khách đổi ý', 'VN2612-000001', '/don', 'Khách'],
+        ]));
 });
 
 it('không điều chỉnh tay location do hệ thống ngoài quản lý', function () {

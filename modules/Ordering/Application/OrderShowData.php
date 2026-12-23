@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Gate;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Facades\Hook;
+use Modules\Identity\Contracts\StaffNames;
 use Modules\Ordering\Contracts\ConfirmationChannel;
 use Modules\Ordering\Contracts\Data\OrderDetail;
 use Modules\Ordering\Contracts\Data\OrderStatus;
@@ -18,6 +19,7 @@ use Modules\Ordering\Contracts\OrderStatusAction;
 use Modules\Ordering\Domain\OrderPolicy;
 use Modules\Ordering\Domain\OrderStateMachine;
 use Modules\Ordering\Persistence\Models\Order;
+use Modules\Shared\Support\ActorLabel;
 use Modules\Shared\Support\StoreClock;
 
 /**
@@ -41,6 +43,7 @@ final class OrderShowData
         private readonly OrderReader $reader,
         private readonly OrderStatusChanger $changer,
         private readonly CancellationReasons $cancellationReasons,
+        private readonly StaffNames $staff,
     ) {}
 
     /**
@@ -118,17 +121,67 @@ final class OrderShowData
     }
 
     /**
-     * Sự kiện của đơn kèm ngày/giờ theo giờ cửa hàng và loại (bộ lọc lịch sử).
+     * Sự kiện của đơn kèm ngày/giờ theo giờ cửa hàng và loại (bộ lọc lịch sử); trạng thái đích, lý do và người làm là chữ
+     * cho người đọc, không phải mã.
      *
      * @param  list<array<string, mixed>>  $events
      * @return list<array<string, mixed>>
      */
     public function events(array $events): array
     {
+        $names = $this->staff->names(ActorLabel::staffIds(array_column($events, 'actor')));
+
         return array_map(fn (array $event): array => [
-            ...$event, 'at' => StoreClock::format($event['at']), 'day' => StoreClock::format($event['at'], 'date'), 'time' => StoreClock::format($event['at'], 'time'),
+            ...$event, 'to_label' => $this->statusLabel((string) $event['type'], $event['to']), 'reason' => $this->reason($event['reason']),
+            'actor' => ActorLabel::of($event['actor'] ?? $event['source'], $names),
+            'at' => StoreClock::format($event['at']), 'day' => StoreClock::format($event['at'], 'date'), 'time' => StoreClock::format($event['at'], 'time'),
             'kind' => self::EVENT_KINDS[$event['type']] ?? 'other',
         ], $events);
+    }
+
+    /**
+     * Mã bảng giá xuất hiện trong phần giá của đơn, để tra tên hiển thị.
+     *
+     * @param  array<string, mixed>  $pricing  PriceBreakdown::toArray(withTrace: true)
+     * @return list<string>
+     */
+    public function priceListCodes(array $pricing): array
+    {
+        $codes = array_column($pricing['price_lists'] ?? [], 'code');
+        foreach ($pricing['line_traces'] ?? [] as $trace) {
+            foreach (['candidates', 'excluded'] as $list) {
+                array_push($codes, ...array_column($trace['price'][$list] ?? [], 'price_list_code'));
+            }
+        }
+
+        return array_values(array_unique(array_map('strval', $codes)));
+    }
+
+    private function statusLabel(string $eventType, ?string $status): ?string
+    {
+        if ($status === null) {
+            return null;
+        }
+        $labels = (array) __('ordering::labels.'.match ($eventType) {
+            'payment_status_changed' => 'payment_status',
+            'fulfillment_status_changed' => 'fulfillment_status',
+            'return_status_changed' => 'return_status',
+            'delivery_issue_changed' => 'delivery_issue',
+            default => 'order_status',
+        });
+
+        return $labels[$status] ?? $status;
+    }
+
+    /** `staff_changed: Khách hẹn lại` → "Khách hẹn lại"; mã đứng riêng → nhãn; id khoản thanh toán/hoàn tiền thì bỏ. */
+    private function reason(?string $reason): ?string
+    {
+        $text = preg_replace('/^(staff_changed|staff_confirmed|staff_completed|override): /', '', (string) $reason) ?? '';
+        if ($text === '' || preg_match('/^(payment|refund):[0-9A-Z]{26}$/', $text) === 1) {
+            return null;
+        }
+
+        return ((array) __('ordering::labels.event_reason'))[$text] ?? $text;
     }
 
     /**
@@ -146,7 +199,7 @@ final class OrderShowData
                 $entries[] = [
                     'ts' => (int) $entry['ts'], 'at' => (string) $entry['at'], 'day' => (string) StoreClock::format($at, 'date'), 'time' => (string) StoreClock::format($at, 'time'),
                     'kind' => in_array($entry['kind'] ?? null, self::TIMELINE_KINDS, true) ? $entry['kind'] : 'other',
-                    'title' => (string) $entry['title'], 'detail' => $entry['detail'] ?? null, 'source' => $entry['source'] ?? null,
+                    'title' => (string) $entry['title'], 'detail' => $entry['detail'] ?? null, 'source' => ActorLabel::of($entry['source'] ?? null),
                 ];
             }
         }

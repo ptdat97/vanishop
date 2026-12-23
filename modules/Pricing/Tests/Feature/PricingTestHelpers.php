@@ -44,7 +44,7 @@ final class PricingTestHelpers
     {
         return T::seed(function () use ($attributes, $prices) {
             $list = PriceList::query()->create([
-                'code' => $attributes['code'] ?? fake()->unique()->lexify('list-????'), 'name' => 'Bảng giá',
+                'code' => $attributes['code'] ?? fake()->unique()->lexify('list-????'), 'name' => $attributes['name'] ?? 'Bảng giá',
                 'currency_code' => 'VND', 'type' => $attributes['type'] ?? 'base', 'priority' => $attributes['priority'] ?? 0,
                 'starts_at' => $attributes['starts_at'] ?? null, 'ends_at' => $attributes['ends_at'] ?? null, 'status' => $attributes['status'] ?? 'active',
             ]);

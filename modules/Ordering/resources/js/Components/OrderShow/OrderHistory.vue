@@ -14,8 +14,6 @@ const props = defineProps<{
     timeline: TimelineEntry[];
     canNote: boolean;
     labels: {
-        order_status: Record<string, string>;
-        payment_status: Record<string, string>;
         event_type: Record<string, string>;
         cancellation_reasons: Record<string, string>;
         customer_cancellation_reasons: Record<string, string>;
@@ -69,11 +67,10 @@ function eventReasonLabel(
 const history = computed(() => [
     ...props.events.map((event, index) => {
         const reasonLabel = eventReasonLabel(event);
-        const note = reasonLabel ? event.reason?.replace(/^(staff_changed|staff_completed|override): /, '') : event.reason;
 
         return {
             key: `order-${index}`, source: 'order' as const, kind: event.kind, ts: event.ts ?? 0, day: event.day, time: event.time,
-            event, reasonLabel, note: note === reasonLabel ? null : note,
+            event, reasonLabel, note: event.reason === reasonLabel ? null : event.reason,
         };
     }),
     ...props.timeline.map((entry, index) => ({ key: `module-${index}`, source: 'module' as const, kind: entry.kind, ts: entry.ts, day: entry.day, time: entry.time, entry })),
@@ -86,14 +83,6 @@ const historyKinds = [
     { key: 'note', label: t('ordering::admin.orders_show.history_kinds.note'), tone: 'sky' as const },
     { key: 'other', label: t('ordering::admin.orders_show.history_kinds.other'), tone: 'slate' as const },
 ];
-
-function statusLabel(status: string): string {
-    return (
-        props.labels.order_status[status] ??
-        props.labels.payment_status[status] ??
-        status
-    );
-}
 
 const noteInput = ref<HTMLInputElement | null>(null);
 
@@ -141,10 +130,10 @@ defineExpose({ focusNote });
             <template #item="{ item }">
                 <template v-if="item.source === 'order'">
                     <span class="font-medium">{{ labels.event_type[item.event.type] ?? item.event.type }}</span>
-                    <span v-if="item.event.to"> → {{ statusLabel(item.event.to) }}</span>
+                    <span v-if="item.event.to_label"> → {{ item.event.to_label }}</span>
                     <span v-if="item.reasonLabel" class="text-slate-700"> · {{ item.reasonLabel }}</span>
                     <span v-if="item.note" class="text-slate-500"> ({{ item.note }})</span>
-                    <span v-if="item.event.actor || item.event.source" class="text-xs text-slate-400"> · {{ item.event.actor ?? item.event.source }}</span>
+                    <span v-if="item.event.actor" class="text-xs text-slate-400"> · {{ item.event.actor }}</span>
                     <p v-if="item.event.type === 'note' && item.event.data" class="mt-0.5 whitespace-pre-line text-slate-700">{{ item.event.data.note }}</p>
                     <p v-if="item.event.type === 'line_variant_changed' && item.event.data" class="mt-0.5 font-mono text-xs text-slate-600" data-variant-change-history>
                         {{ variantChangeText(item.event.data) }}

@@ -10,6 +10,10 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Đổi — `source` của slot `vani.admin.order.timeline` hiện bằng chữ:** `staff`, `customer`, `guest`, `system[:…]`, `carrier`, `gateway`, `integration` được đổi thành nhãn ("Nhân viên", "Hệ thống"…); chữ khác giữ nguyên. Đừng ghi mã module vào `source`: tiêu đề đã nói mục thuộc phần nào. Không phá vỡ. Plugin đi kèm đã sửa: `vani.einvoice` (bỏ `source`), `vani.cod` (lý do tự xác nhận ghi bằng chữ thay cho `cod_auto_confirm`).
+
+- **Mới — contract giữa module `Pricing\Contracts\PriceListNames`:** tên bảng giá theo mã, để trang đơn hiện tên thay cho mã. Không mở cho plugin, không phá vỡ.
+
 - **Mới — `Customer\Contracts\CustomerDirectory::registeredBetween()` và `Ordering\Contracts\OrderReader::milestones()` (L128):** khách đăng ký trong một khoảng thời gian; lần gần nhất đơn được xác nhận, giao, hoàn tất, huỷ kèm lý do. Dùng để bù khi mất event. Plugin chỉ gọi hai contract này không phải sửa; class tự implement thì thêm hàm mới. Plugin đi kèm đã dùng: `vani.workflow` (`vani:workflow:catch-up`).
 
 - **Đổi — `CustomerMerged` và `CustomerAnonymized` có thể được phát lại (L125):** `vani:customers:replay` hằng ngày phát lại cho hồ sơ đổi trong 7 ngày qua, `movedOrders` = 0. **Plugin cần cập nhật:** listener phải chạy lại được mà không cộng trùng. Plugin đi kèm đã rà: `vani.loyalty`, `vani.workflow`, `vani.wishlist`.

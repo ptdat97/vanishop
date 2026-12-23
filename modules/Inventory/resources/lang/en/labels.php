@@ -17,4 +17,7 @@ return [
     'discrepancy' => ['external_mismatch' => 'External ≠ VaniShop', 'reserved_mismatch' => 'Holds ≠ reserved', 'reserved_off_ledger' => 'Reserved off ledger', 'on_hand_off_ledger' => 'On hand off ledger', 'negative_on_hand' => 'Negative on hand', 'orphan_hold' => 'Held for a closed order'],
     'resolution' => ['repaired' => 'Reserved repaired', 'applied' => 'Source applied', 'rejected' => 'Rejected — see note', 'settled' => 'Released / deducted'],
     'matrix' => ['label' => 'Stock', 'on_hand' => 'On hand at :location', 'reason' => 'Stock edited in the variant matrix'],
+    'movement_type' => ['sync' => 'Sync', 'reserve' => 'Reserved', 'release' => 'Released', 'commit' => 'Shipped', 'return' => 'Returned to stock', 'adjust' => 'Adjustment', 'receive' => 'Received', 'transfer_out' => 'Transfer out', 'transfer_in' => 'Transfer in', 'safety_stock' => 'Safety stock', 'reconcile' => 'Reserved corrected'],
+    // Lý do dạng mã do hệ thống ghi trong sổ biến động (MovementHistory).
+    'movement_reason' => ['order_cancelled' => 'Order cancelled', 'order_lines_cancelled' => 'Items cancelled', 'order_line_variant_changed' => 'Size/colour changed', 'orphan_hold_released' => 'Released from reconciliation', 'customer_return' => 'Customer return', 'returned_to_sender' => 'Returned by carrier', 'transfer' => 'Transfer', 'safety_stock' => 'Safety stock set', 'untracked_top_up' => 'Stock not tracked', 'payment_timeout' => 'Payment expired', 'stock_unavailable_after_payment' => 'Out of stock after payment'],
 ];

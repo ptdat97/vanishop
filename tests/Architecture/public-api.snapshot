@@ -1671,6 +1671,8 @@ interface Modules\Pricing\Contracts\ManagedPriceLists
   lists(string $owner): array
 interface Modules\Pricing\Contracts\PriceImporter
   setBasePrices(array $prices): array
+interface Modules\Pricing\Contracts\PriceListNames
+  names(array $codes): array
 interface Modules\Pricing\Contracts\PriceListSchedule
   schedulable(): array
   describe(array $ids): array

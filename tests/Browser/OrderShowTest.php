@@ -119,7 +119,7 @@ it('gắn nhãn, phân công và lọc đơn từ danh sách Admin', function ()
 
 it('khối "Vì sao ra giá này" (0.5.198): lý do chọn giá, bảng đã xét, khuyến mãi bị kẹp trần và bị thay thế', function () {
     T::seed(fn () => app(Settings::class)->set('core', DiscountCap::SETTING, 30));
-    PricingTestHelpers::priceList(['code' => 'sale-he', 'type' => 'sale', 'priority' => 10], [$this->s->id => [240_000]]);
+    PricingTestHelpers::priceList(['code' => 'sale-he', 'name' => 'Sale hè', 'type' => 'sale', 'priority' => 10], [$this->s->id => [240_000]]);
     C::promotion(['name' => 'Tự động 10%', 'requires_voucher' => false]);
     C::promotion(['name' => 'VIP 30%', 'stacking' => 'exclusive', 'action_config' => ['basis_points' => 3000]], ['VIP30' => null]);
     $created = $this->postJson('/api/storefront/v1/carts')->assertCreated();
@@ -134,7 +134,7 @@ it('khối "Vì sao ra giá này" (0.5.198): lý do chọn giá, bảng đã xé
 
     visit("/admin/orders/orders/{$order->id}")
         ->click('[data-pricing-trace] summary')
-        ->assertSeeIn('[data-pricing-trace-reason]', 'Giá theo bảng sale-he — thấp nhất trong các bảng giá khách được hưởng')
+        ->assertSeeIn('[data-pricing-trace-reason]', 'Giá theo bảng Sale hè — thấp nhất trong các bảng giá khách được hưởng')
         ->assertSeeIn('[data-pricing-trace]', 'Đắt hơn')
         ->assertSeeIn('[data-pricing-trace]', 'Đề xuất giảm 72.000')
         ->assertSeeIn('[data-pricing-trace]', 'Tự động 10% (−24.000')

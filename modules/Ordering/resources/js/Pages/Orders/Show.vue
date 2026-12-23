@@ -43,6 +43,8 @@ const props = defineProps<{
     listUrl: string;
 
     order: OrderView;
+    /** Tên bảng giá theo mã (phần giá của đơn). */
+    priceListNames: Record<string, string>;
 
     panels: Array<{
         title: string;
@@ -365,7 +367,7 @@ useShortcut('p', () => window.open(props.printUrl, '_blank', 'noopener'), { labe
         <!-- Main content -->
         <div class="max-lg:contents lg:col-span-2 lg:space-y-6" data-grid-contents>
             <!-- Order lines -->
-            <OrderLines v-model:cancelling="cancellingLines" :url="url" :order="order" :can="can"
+            <OrderLines v-model:cancelling="cancellingLines" :url="url" :order="order" :price-list-names="priceListNames" :can="can"
                 @change-variant="variantDialog?.open($event)" />
 
             <!-- Plugin tabs -->

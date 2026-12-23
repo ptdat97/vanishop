@@ -254,6 +254,7 @@ return [
         'warehouses_stores_warehouse_operations_plugin' => 'Warehouses & stores (Warehouse operations plugin)',
     ],
     'stock_movements' => [
+        'warehouse' => 'Warehouse',
         'append_only_ledger_latest_100' => 'Append-only ledger; latest 100 lines.',
         'no_movements_yet' => 'No movements yet.',
         'performed' => 'Performed by',

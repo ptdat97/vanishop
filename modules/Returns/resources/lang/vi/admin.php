@@ -76,6 +76,7 @@ return [
         'status' => 'Trạng thái',
     ],
     'returns_show' => [
+        'awaiting_refund_permission' => 'Đã nhận hàng. Chờ người có quyền hoàn tiền (chủ shop, quản lý) bấm hoàn tất.',
         'approve' => 'Duyệt',
         'ask_pickup_carrier_collect_return' => 'Gọi :pickup_carrier đến lấy hàng trả?',
         'ask_pickup_carrier_collect_return_2' => 'Gọi :pickup_carrier lấy hàng trả',

@@ -12,7 +12,9 @@ use Modules\Identity\Contracts\AuditLogger;
 use Modules\Payment\Contracts\Payments;
 use Modules\Payment\Contracts\Reconciliations;
 use Modules\Shared\Contracts\Settings;
+use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\DurableCache;
+use Modules\Shared\Support\MoneyFormatter;
 
 /**
  * Đối soát bảng kê COD của hãng vận chuyển (stabilization A9): mỗi dòng (mã vận đơn, tiền thu hộ, phí) → tìm vận đơn, so số
@@ -53,6 +55,7 @@ final class CodStatement
         private readonly AuditLogger $audit,
         private readonly CarrierFees $fees,
         private readonly Settings $settings,
+        private readonly MoneyFormatter $money,
     ) {}
 
     /**
@@ -177,7 +180,7 @@ final class CodStatement
         foreach (array_slice($rows, 1) as $index => $row) {
             $code = mb_strtoupper(trim((string) ($row[$tracking] ?? '')));
             if ($code !== '') {
-                $parsed[] = ['line' => $index + 2, 'tracking' => $code, 'amount' => self::money((string) ($row[$amount] ?? '')), 'fee' => $fee === null ? null : self::money((string) ($row[$fee] ?? ''))];
+                $parsed[] = ['line' => $index + 2, 'tracking' => $code, 'amount' => self::parseMoney((string) ($row[$amount] ?? '')), 'fee' => $fee === null ? null : self::parseMoney((string) ($row[$fee] ?? ''))];
             }
         }
         $shipments = $this->shipments(array_column($parsed, 'tracking'));
@@ -249,11 +252,11 @@ final class CodStatement
      */
     private function note(array $line): string
     {
-        $fee = $line['fee'] === null ? '' : __('fulfillment::texts.cod_statement.carrier_fee_fee', ['fee' => $line['fee']]);
+        $fee = $line['fee'] === null ? '' : __('fulfillment::texts.cod_statement.carrier_fee_fee', ['fee' => $this->money->format(Money::vnd($line['fee']))]);
 
         return match ($line['status']) {
             'matched' => __('fulfillment::texts.cod_statement.matched_cod_statement').$fee,
-            'amount_mismatch' => __('fulfillment::texts.cod_statement.carrier_recorded_cod_amount_shipment', ['amount' => $line['amount'], 'expected' => $line['expected']]).$fee,
+            'amount_mismatch' => __('fulfillment::texts.cod_statement.carrier_recorded_cod_amount_shipment', ['amount' => $this->money->format(Money::vnd((int) $line['amount'])), 'expected' => $this->money->format(Money::vnd((int) $line['expected']))]).$fee,
             'not_delivered' => __('fulfillment::texts.cod_statement.statement_but_shipment_not_delivered').$fee,
             'not_found' => __('fulfillment::texts.cod_statement.shipment_does_not_exist_system').$fee,
             default => $line['status'],
@@ -263,7 +266,7 @@ final class CodStatement
     /**
      * "199.000", "199,000 đ", "199000", "0" → số nguyên VND; chữ/số âm → null.
      */
-    private static function money(string $cell): ?int
+    private static function parseMoney(string $cell): ?int
     {
         $value = preg_replace('/\s|đ|₫|vnd/iu', '', $cell) ?? '';
         if (preg_match('/^\d{1,3}([.,]\d{3})+$/', $value) === 1) {

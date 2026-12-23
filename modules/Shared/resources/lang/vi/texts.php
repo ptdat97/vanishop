@@ -3,6 +3,8 @@
 // Chuỗi hiển thị từ server (ADR-049): nhãn định nghĩa, thông báo, lỗi — đọc bằng __('<namespace>::texts.<mục>.<khoá>').
 
 return [
+    // Người/nguồn làm việc trong lịch sử (ActorLabel).
+    'actors' => ['staff' => 'Nhân viên', 'customer' => 'Khách', 'guest' => 'Khách', 'system' => 'Hệ thống', 'carrier' => 'Hãng vận chuyển', 'gateway' => 'Cổng thanh toán', 'integration' => 'Hệ thống kết nối'],
     'alert' => [
         'high' => 'CAO',
         'mail_details' => 'Mức độ: :severity · Mã: :key',
