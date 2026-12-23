@@ -22,6 +22,7 @@ const props = defineProps<{
         author: string | null;
         version: string;
         installed_version: string | null;
+        pending_migrations: number;
         installed_at: string | null;
         kind: string;
         bundled: boolean;
@@ -190,7 +191,7 @@ const formatDate = useDateTime();
             <div class="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
                 <h2 class="font-semibold">{{ t('extension::admin.plugins_show.actions') }}</h2>
                 <button v-if="can('install')" :class="[primaryButton, 'w-full']" :disabled="busy || plugin.problems.length > 0" @click="post('install')">{{ t('extension::admin.plugins_show.install') }}</button>
-                <button v-if="can('upgrade')" :class="[primaryButton, 'w-full']" :disabled="busy" @click="post('upgrade')">{{ t('extension::admin.plugins_show.upgrade_version', { version: plugin.version }) }}</button>
+                <button v-if="can('upgrade')" :class="[primaryButton, 'w-full']" :disabled="busy" @click="post('upgrade')">{{ plugin.version === plugin.installed_version ? t('extension::admin.plugins_show.run_pending_migrations', { count: plugin.pending_migrations }) : t('extension::admin.plugins_show.upgrade_version', { version: plugin.version }) }}</button>
                 <button v-if="can('enable')" :class="[primaryButton, 'w-full']" :disabled="busy" @click="post('enable')">{{ plugin.status === 'draining' ? t('extension::admin.plugins_show.cancel_stopping_enable_again') : t('extension::admin.plugins_show.enable') }}</button>
 
                 <template v-if="can('disable')">

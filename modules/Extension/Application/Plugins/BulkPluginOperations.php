@@ -37,8 +37,8 @@ final class BulkPluginOperations
             if ($manifest === null) {
                 $failed[$id] = __('extension::texts.plugin_manager.plugin_plugin_id_not_found', ['plugin_id' => $id]);
             } elseif (! $action->supports($records->get($id)?->status)
-                || ($action === PluginBulkAction::Upgrade && Comparator::equalTo($manifest->version, (string) $records->get($id)?->version))) {
-                // Upgrade: đã ở version trong code → không có gì để nâng. Manifest cũ hơn bản đã cài để PluginManager báo lỗi.
+                || ($action === PluginBulkAction::Upgrade && Comparator::equalTo($manifest->version, (string) $records->get($id)?->version) && PluginMigrations::pending($manifest) === [])) {
+                // Upgrade: đã ở version trong code và hết migration chờ → không có gì để nâng. Manifest cũ hơn bản đã cài để PluginManager báo lỗi.
                 $skipped[] = $id;
             } else {
                 $selected[$id] = $manifest;

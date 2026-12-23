@@ -45,9 +45,12 @@ final class PluginOverview
         $failures = $this->loader->failures();
         $health = $this->health->last();
         $withSettings = $this->namespacesWithSettings();
+        $ranMigrations = PluginMigrations::ran();
 
-        return array_values(array_map(function (PluginManifest $manifest) use ($records, $failures, $health, $withSettings, $locale): array {
+        return array_values(array_map(function (PluginManifest $manifest) use ($records, $failures, $health, $withSettings, $ranMigrations, $locale): array {
             $record = $records->get($manifest->id);
+            $pendingMigrations = $record === null ? [] : PluginMigrations::pending($manifest, $ranMigrations);
+            $upgradeAvailable = $this->upgradeAvailable($manifest, $record, $pendingMigrations);
 
             return [
                 'id' => $manifest->id,
@@ -62,9 +65,10 @@ final class PluginOverview
                 'error' => $failures[$manifest->id] ?? $record?->last_error,
                 'health' => $health[$manifest->id] ?? null,
                 'has_icon' => $manifest->iconPath() !== null,
-                'upgrade_available' => $this->upgradeAvailable($manifest, $record),
+                'upgrade_available' => $upgradeAvailable,
+                'pending_migrations' => count($pendingMigrations),
                 'has_settings' => isset($withSettings[$manifest->id]),
-                'actions' => $this->actions($manifest, $record),
+                'actions' => $this->actions($record, $upgradeAvailable),
             ];
         }, $this->manifests->all()));
     }
@@ -118,11 +122,11 @@ final class PluginOverview
      *
      * @return list<string>
      */
-    private function actions(PluginManifest $manifest, ?PluginRecord $record): array
+    private function actions(?PluginRecord $record, bool $upgradeAvailable): array
     {
         $actions = [];
         foreach (PluginBulkAction::cases() as $action) {
-            if ($action === PluginBulkAction::Upgrade ? $this->upgradeAvailable($manifest, $record) : $action->supports($record?->status)) {
+            if ($action === PluginBulkAction::Upgrade ? $upgradeAvailable : $action->supports($record?->status)) {
                 $actions[] = $action->value;
             }
         }
@@ -130,9 +134,15 @@ final class PluginOverview
         return $actions;
     }
 
-    private function upgradeAvailable(PluginManifest $manifest, ?PluginRecord $record): bool
+    /**
+     * Cùng điều kiện với PluginManager::upgrade(): version mới hơn, hoặc cùng version mà còn migration chưa chạy.
+     *
+     * @param  list<string>  $pendingMigrations
+     */
+    private function upgradeAvailable(PluginManifest $manifest, ?PluginRecord $record, array $pendingMigrations): bool
     {
-        return $record !== null && Comparator::greaterThan($manifest->version, $record->version);
+        return $record !== null && (Comparator::greaterThan($manifest->version, $record->version)
+            || ($pendingMigrations !== [] && Comparator::equalTo($manifest->version, $record->version)));
     }
 
     private function status(?PluginRecord $record): string

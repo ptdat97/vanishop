@@ -254,6 +254,22 @@ describe('quản lý plugin trên Admin', function () {
         expect(PluginRecord::query()->find('fixture.base')->version)->toBe('1.1.0');
     });
 
+    it('cùng version nhưng còn migration chưa chạy: hiện nút nâng cấp, nâng ở trang chi tiết và hàng loạt đều chạy migration', function (string $url, array $data) {
+        app(PluginManager::class)->install('fixture.greeting');
+        $this->get('/admin/plugins/fixture.greeting')->assertInertia(fn (Assert $page) => $page->where('plugin.upgrade_available', false)->where('plugin.pending_migrations', 0));
+
+        FixturePlugins::withMigration($this->root, 'Greeting');
+        $this->get('/admin/plugins/fixture.greeting')->assertInertia(fn (Assert $page) => $page
+            ->where('plugin.upgrade_available', true)->where('plugin.pending_migrations', 1)->where('plugin.actions', ['enable', 'uninstall', 'upgrade']));
+
+        $this->post($url, $data)->assertRedirect()->assertSessionHasNoErrors();
+        expect(Schema::hasTable('plg_fixture_items'))->toBeTrue();
+        $this->get('/admin/plugins/fixture.greeting')->assertInertia(fn (Assert $page) => $page->where('plugin.upgrade_available', false)->where('plugin.actions', ['enable', 'uninstall']));
+    })->with([
+        'trang chi tiết' => ['/admin/plugins/fixture.greeting/upgrade', []],
+        'hàng loạt' => ['/admin/plugins/bulk', ['action' => 'upgrade', 'ids' => ['fixture.greeting']]],
+    ]);
+
     it('chỉ có quyền xem: không thấy/không chạy được thao tác', function () {
         $viewer = StaffUser::factory()->withPermissions(['admin.access', 'extension.plugins.view'])->create();
 

@@ -42,6 +42,7 @@ type Plugin = {
     } | null;
     has_icon: boolean;
     upgrade_available: boolean;
+    pending_migrations: number;
     has_settings: boolean;
     actions: BulkAction[];
 };
@@ -80,7 +81,7 @@ const actions = computed<Record<BulkAction, string>>(() => ({
     upgrade: t('extension::admin.plugins_index.bulk_upgrade'),
 }));
 
-/** Plugin có bản mới trong code (manifest > bản đã cài): chọn nhanh để nâng cấp hàng loạt. */
+/** Plugin có bản mới trong code (manifest > bản đã cài) hoặc còn migration chưa chạy: chọn nhanh để nâng cấp hàng loạt. */
 const upgradable = computed(() =>
     props.plugins.filter((plugin) => plugin.actions.includes('upgrade')),
 );
@@ -471,10 +472,15 @@ const columns = [
                     class="text-xs text-indigo-600"
                 >
                     {{
-                        t(
-                            'extension::admin.plugins_index.version_version_available',
-                            { version: row.version },
-                        )
+                        row.version === row.installed_version
+                            ? t(
+                                  'extension::admin.plugins_index.pending_migrations',
+                                  { count: row.pending_migrations },
+                              )
+                            : t(
+                                  'extension::admin.plugins_index.version_version_available',
+                                  { version: row.version },
+                              )
                     }}
                 </div>
             </template>
