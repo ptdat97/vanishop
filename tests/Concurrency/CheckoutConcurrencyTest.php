@@ -8,6 +8,9 @@ use Modules\Cart\Contracts\Data\CartKey;
 use Modules\Checkout\Contracts\Checkout;
 use Modules\Checkout\Contracts\Data\CheckoutRequest;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
+use Modules\Pricing\Contracts\Data\ManagedPriceList;
+use Modules\Pricing\Contracts\Data\PriceQuotaRule;
+use Modules\Pricing\Contracts\ManagedPriceLists;
 use Modules\Shared\Context\Actor;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
@@ -15,7 +18,7 @@ use Modules\Shared\Domain\BusinessRuleViolation;
 use Tests\Support\KeepsReferenceData;
 
 /*
-| PlaceOrder dưới tải thật (nhiều tiến trình, MySQL): không bán vượt tồn, không vượt lượt voucher,
+| PlaceOrder dưới tải thật (nhiều tiến trình, MySQL): không bán vượt tồn, không vượt lượt voucher và suất giá,
 | một giỏ chỉ thành một đơn.
 */
 
@@ -114,6 +117,27 @@ it('voucher còn 2 lượt, 6 khách cùng dùng → đúng 2 đơn có giảm g
             expect($result['details']['vouchers'])->toBe([['code' => 'FLASH', 'reason' => 'exhausted', 'hint' => null]]);
         }
     }
+});
+
+it('flash sale còn 2 suất, 6 khách cùng đặt → đúng 2 đơn giá sale, không bán vượt suất', function () {
+    DB::table('stock_levels')->update(['on_hand' => 100]);
+    app(ManagedPriceLists::class)->sync('vani.pricing-campaign', '1', new ManagedPriceList(
+        'Flash sale', ManagedPriceList::TYPE_SALE, true, [$this->s->id => 200_000], priority: 30,
+        quotas: [new PriceQuotaRule(PriceQuotaRule::SCOPE_PRODUCT, $this->s->product_id, 2, null)],
+    ));
+    $carts = checkoutCarts(6, $this->s->id);
+    $orders = array_map(fn (array $cart, int $i): array => [...$cart, "key-{$i}-quota"], $carts, array_keys($carts));
+
+    $results = Concurrency::driver('process')->run(placeOrderTasks($orders, 230_000));
+    $counts = array_count_values(array_column($results, 'code'));
+
+    // Khách đến sau: bị từ chối lúc trừ suất, lúc kiểm suất, hoặc thấy tổng đã về giá thường.
+    expect($counts['ok'] ?? 0)->toBe(2)
+        ->and(array_diff(array_keys($counts), ['ok', 'pricing.quota_exceeded', 'checkout.invalid', 'checkout.totals_changed']))->toBe([])
+        ->and((int) DB::table('price_quotas')->value('sold'))->toBe(2)
+        ->and((int) DB::table('price_quota_usages')->sum('quantity'))->toBe(2)
+        ->and(DB::table('orders')->pluck('total_amount')->all())->toEqual([230_000, 230_000])
+        ->and((int) DB::table('stock_levels')->where('variant_id', $this->s->id)->value('reserved'))->toBe(2);
 });
 
 it('một giỏ gửi đặt hàng 5 lần song song (khác key) → một đơn', function () {

@@ -105,15 +105,15 @@ Giao hàng → **Nhập bảng kê COD** (.xlsx/.csv, quyền `payments.confirm`
 
 ## 4. Chế độ external (Designed — khi có ODO hoặc WMS)
 
-Đối tác nhận `order.confirmed` (webhook hoặc pull), rồi gửi `acknowledgements`, `fulfillments` qua Integration API ([integration-platform §4](../11-integration/integration-platform.md)). Core vẫn giữ invariant: shipment tham chiếu dòng đơn có thật, số lượng giao ≤ số lượng đặt.
+Đối tác nhận `order.confirmed` (webhook hoặc pull), rồi gửi `acknowledgements`, `fulfillments` qua Integration API ([integration-platform §4](../11-integration/integration-platform.md)). Core vẫn giữ [BB20](../07-database/database.md#2-danh-mục-bất-biến); shipment tham chiếu dòng đơn có thật.
 
 ## 5. Dữ liệu và invariant
 
-| Bảng | Invariant (DB / App) |
+| Bảng | Ràng buộc |
 |---|---|
-| `shipments(order_id, location_id, carrier_code, service_code, tracking_number, cod_amount, status, lock_version)` | DB: unique `(carrier_code, tracking_number)` khi không null; FK `order_id` |
-| `shipment_lines(shipment_id, order_line_id, quantity)` | DB: `quantity > 0`; App: Σ số lượng mọi shipment của một dòng ≤ `order_lines.quantity` (khoá dòng đơn) |
-| `shipment_events` | Append-only; unique `(shipment_id, carrier_event_id)` để khử webhook trùng |
+| `shipments(order_id, location_id, carrier_code, service_code, tracking_number, cod_amount, status, lock_version)` | FK `order_id`; [BB24](../07-database/database.md#2-danh-mục-bất-biến) |
+| `shipment_lines(shipment_id, order_line_id, quantity)` | [BB20](../07-database/database.md#2-danh-mục-bất-biến) |
+| `shipment_events` | [BB23, BB24](../07-database/database.md#2-danh-mục-bất-biến) |
 
 ## 6. Kiểm thử
 

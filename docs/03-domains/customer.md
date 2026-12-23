@@ -16,14 +16,9 @@
 | Hợp nhất trùng lặp (merge) có audit | |
 | Quyền của chủ thể dữ liệu (xuất, rút consent, xoá/ẩn danh) | |
 
-## 2. Invariant
+## 2. Bất biến
 
-| Invariant | Enforce |
-|---|---|
-| Một SĐT (E.164) ứng với tối đa một customer đang hoạt động | DB: `UNIQUE(phone)` trên bản ghi chưa merge/ẩn danh (cột `phone_active` generated = `IF(status='active', phone, NULL)` + unique) |
-| Email (nếu có) duy nhất, không phân biệt hoa thường | DB: unique trên `email_normalized` |
-| Consent marketing phải có nguồn và thời điểm; rút consent có hiệu lực ngay | App: `ConsentService`; ledger `customer_consent_events` append-only |
-| Merge không mất đơn: đơn của khách bị merge được chuyển sang khách đích | App: transaction `AccountLifecycle::merge` + event `CustomerMerged`; mất event thì `vani:customers:replay` (04:05) phát lại |
+BB25–BB27 trong [danh mục bất biến](../07-database/database.md#2-danh-mục-bất-biến).
 
 ## 3. Khách hàng hợp nhất
 

@@ -162,17 +162,9 @@ public function reserve(ReservationRequest $req): Reservation   // gọi trong t
 
 Chi tiết: [integration-platform](../11-integration/integration-platform.md), [erp-integration](../11-integration/erp-integration.md). Việc ghi của client không phải authority của location sẽ bị từ chối (`403 not_data_owner`).
 
-## 8. Invariant: DB và App
+## 8. Bất biến
 
-| Invariant | Enforce |
-|---|---|
-| Một dòng tồn cho mỗi `(location, variant)` | DB unique |
-| `reserved >= 0`, `safety_stock >= 0` | DB `CHECK` (MySQL 8.0.16+) |
-| `reserved` = Σ reservation active | App (trong cùng transaction) + job kiểm tra định kỳ phát hiện lệch |
-| Không reserve vượt `available` | App (khoá dòng) |
-| Ledger không bị sửa/xoá | App (không có API) + quyền DB user ứng dụng không có `DELETE` trên `stock_movements` (khuyến nghị) |
-| Reservation release/commit đúng một lần | DB: trạng thái + `UPDATE … WHERE status = 'active'` |
-| Phiên đối soát phản ánh đúng kết quả: `discrepancies` = số dòng, `repaired` = số dòng có `resolution` | App (`InventoryReconciler`) + `tests/Feature/Invariants/ReconciliationInvariantsTest` |
+BB02–BB07 trong [danh mục bất biến](../07-database/database.md#2-danh-mục-bất-biến).
 
 ## 9. Omnichannel
 

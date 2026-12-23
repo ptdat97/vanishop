@@ -27,7 +27,7 @@
 | Giữ giỏ khách vãng lai | Khoá giỏ ở phiên web, kèm cookie mã hoá `vani_cart` (HttpOnly, `SameSite=Lax`) sống bằng `cart.ttl_days` (Admin → Cài đặt, mặc định 30 ngày) và gia hạn khi khách thêm hàng. Phiên hết hạn (`SESSION_LIFETIME`, 120 phút) thì giỏ lấy lại từ cookie; đăng nhập hoặc đặt hàng xong thì xoá cookie |
 | Giỏ bỏ quên | Event `CartAbandoned` (ngưỡng ở Admin → Cài đặt → Bán hàng, mặc định 60 phút; một lần mỗi đợt không hoạt động), plugin `vani.abandoned-cart` gửi email nhắc |
 
-Invariant: `quantity > 0` (DB `CHECK`), unique `(cart_id, variant_id)` (DB), variant phải đang bán (App).
+Bất biến: [BB08](../07-database/database.md#2-danh-mục-bất-biến). Chỉ thêm được biến thể đang bán.
 
 ## 2. Totals pipeline
 

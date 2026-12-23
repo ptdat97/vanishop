@@ -4,6 +4,8 @@
 
 Đây là **luật bắt buộc**. PR vi phạm rule chỉ được merge khi có ADR cho phép ngoại lệ.
 
+**Tính đúng của tiền, hàng và lịch sử giao dịch đứng trên sự tiện lợi và tốc độ phát triển.** Thay đổi đụng tới chúng phải nêu mã bất biến bị ảnh hưởng trong [danh mục bất biến](../07-database/database.md#2-danh-mục-bất-biến) (nơi duy nhất liệt kê), và khi review trả lời được: hai người làm cùng lúc, gửi lại, hoặc tiến trình dừng giữa chừng thì có mất tiền, mất hàng hay ghi trùng không?
+
 ## A. Core và Plugin
 
 | # | Rule | Kiểm tra |

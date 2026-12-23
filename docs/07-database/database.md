@@ -21,29 +21,43 @@
 | Optimistic lock | Cột `lock_version INT` trên aggregate được sửa qua Admin: `products`, `price_lists`, `promotions`, `orders`, `shipments`, `payments`, `locations` |
 | Pessimistic lock | `SELECT … FOR UPDATE` cho `stock_levels`, `vouchers`, `number_sequences`, `carts` (khi checkout), `payments` (khi IPN/refund) |
 | Phạm vi | Không có cột phạm vi brand/kênh: mọi dữ liệu thuộc một cửa hàng. `brand_id` chỉ xuất hiện như **thuộc tính catalog** (`products.brand_id`) và snapshot (`order_lines.brand_id`) |
-| Append-only | `stock_movements`, `order_events`, `payment_transactions`, `audit_logs`, `price_history`, `customer_consent_events`, `shipment_events`, `return_events`, `integration_events` |
+| Append-only | `stock_movements`, `order_events`, `payment_transactions`, `audit_logs`, `price_history`, `customer_consent_events`, `shipment_events`, `return_events`, `plg_loyalty_ledger`. `integration_events` cũng không sửa, nhưng được dọn theo hạn lưu (`vani:integration:prune`) |
 
-## 2. Invariant: DB enforce hay App enforce
+## 2. Danh mục bất biến
 
-| Invariant | DB | App |
-|---|---|---|
-| SKU duy nhất | `UNIQUE(variants.sku)` | |
-| Một dòng tồn / (location, variant) | `UNIQUE(stock_levels.location_id, variant_id)` | |
-| `reserved ≥ 0`, `safety_stock ≥ 0` | `CHECK` | |
-| Không reserve vượt available | | Khoá dòng + domain `StockLevel::reserve` |
-| Số đơn duy nhất | `UNIQUE(orders.number)` | Sinh từ `number_sequences` |
-| Trạng thái đơn chuyển hợp lệ | | `OrderStateMachine` (+ `lock_version`) |
-| Order line bất biến | | Không có API sửa; review |
-| Σ shipment qty ≤ order qty | | Khoá `order_lines` khi tạo shipment |
-| Σ refund ≤ số đã thu | | Khoá `payments` khi tạo refund |
-| IPN cùng trạng thái không xử lý hai lần | `UNIQUE(payment_transactions.gateway_code, gateway_transaction_id, type, status)` | Trạng thái mới của cùng giao dịch được ghi riêng; sai số tiền không tiêu thụ khóa dedupe |
-| Idempotency request | `UNIQUE(idempotency_keys.scope, key)` | So `request_hash` |
-| Inbox không trùng | `UNIQUE(integration_inbox.system, external_event_id)` | |
-| Voucher không vượt lượt | `CHECK(used_count >= 0)` | `UPDATE … WHERE used_count < usage_limit` |
-| Số lượng dòng giỏ/đơn > 0 | `CHECK(quantity > 0)` | |
-| Tiền đơn không âm | `CHECK(total_amount >= 0)` | Guard totals pipeline |
-| Tổng thuế/giảm giá khớp các dòng | | Domain totals + test |
-| Ledger không sửa | (khuyến nghị) DB user ứng dụng không có quyền `UPDATE/DELETE` trên bảng ledger | Không có API |
+Nơi duy nhất liệt kê bất biến thương mại; tài liệu khác dẫn về mã `BB`, không chép lại. Thêm hoặc đổi bất biến thì sửa bảng này cùng commit với code và test. `tests/Architecture/InvariantCatalogTest.php` kiểm mã không trùng, module sở hữu, tên CHECK và file test có thật.
+
+| Mã | Bất biến | Sở hữu | DB chặn | App chặn | Test |
+|---|---|---|---|---|---|
+| BB01 | SKU duy nhất | Catalog | `UNIQUE(variants.sku)` | Kiểm khi lưu ma trận biến thể | [VariantAdminTest](../../modules/Catalog/Tests/Feature/VariantAdminTest.php) |
+| BB02 | Một dòng tồn cho mỗi (location, variant) | Inventory | `UNIQUE(stock_levels.location_id, variant_id)` | — | [ReservationConcurrencyTest](../../tests/Concurrency/ReservationConcurrencyTest.php) |
+| BB03 | `reserved ≥ 0`, `safety_stock ≥ 0`; tồn vật lý không bị trừ xuống âm | Inventory | Cột unsigned cho `reserved`, `safety_stock` | `StockLevel` (tồn vật lý) | [StockLevelTest](../../modules/Inventory/Tests/Unit/StockLevelTest.php) · [OrderLifecycleInvariantsTest](../../tests/Feature/Invariants/OrderLifecycleInvariantsTest.php) |
+| BB04 | Không giữ hàng vượt ATS | Inventory | — | Khoá dòng `stock_levels` + `StockLevel::reserve` | [ReservationConcurrencyTest](../../tests/Concurrency/ReservationConcurrencyTest.php) · [CheckoutConcurrencyTest](../../tests/Concurrency/CheckoutConcurrencyTest.php) |
+| BB05 | `reserved` = Σ hàng giữ active; tồn = trạng thái sau của biến động cuối | Inventory | — | Cùng transaction; `vani:inventory:verify` hằng ngày phát hiện lệch | [OrderLifecycleInvariantsTest](../../tests/Feature/Invariants/OrderLifecycleInvariantsTest.php) · [StockVerifyTest](../../modules/Inventory/Tests/Feature/StockVerifyTest.php) |
+| BB06 | Hàng giữ chỉ nhả hoặc xuất kho một lần | Inventory | — | Khoá dòng, chỉ xử lý hàng giữ còn `active` | [ReservationTest](../../modules/Inventory/Tests/Feature/ReservationTest.php) · [OrderLifecycleConcurrencyTest](../../tests/Concurrency/OrderLifecycleConcurrencyTest.php) |
+| BB07 | Phiên đối soát tồn phản ánh đúng kết quả: `discrepancies` = số dòng, `repaired` = số dòng có `resolution` | Inventory | — | `InventoryReconciler` | [ReconciliationInvariantsTest](../../tests/Feature/Invariants/ReconciliationInvariantsTest.php) |
+| BB08 | Số lượng dòng giỏ > 0; một dòng cho mỗi (giỏ, SKU, tuỳ chọn) | Cart | CHECK `cart_lines_quantity_positive`; UNIQUE (cart_id, variant_id, options_hash) | Khoá dòng `carts` | [CartServiceTest](../../modules/Cart/Tests/Feature/CartServiceTest.php) · [CartConcurrencyTest](../../tests/Concurrency/CartConcurrencyTest.php) |
+| BB09 | Voucher, khuyến mãi không vượt lượt; chiến dịch không vượt ngân sách | Promotion | CHECK `vouchers_usage_within_limit`, `promotions_usage_within_limit`, `promotions_budget_within_limit` | `UPDATE … WHERE used_count < usage_limit` | [CheckoutConcurrencyTest](../../tests/Concurrency/CheckoutConcurrencyTest.php) · [PromotionEngineTest](../../modules/Promotion/Tests/Feature/PromotionEngineTest.php) |
+| BB10 | Suất giá không bán vượt giới hạn | Pricing | CHECK `price_quotas_sold_within_limit` | `UPDATE … WHERE sold + n <= quota_limit` | [CheckoutConcurrencyTest](../../tests/Concurrency/CheckoutConcurrencyTest.php) · [PriceQuotaCheckoutTest](../../modules/Checkout/Tests/Feature/PriceQuotaCheckoutTest.php) |
+| BB11 | Một yêu cầu đặt hàng (cùng khoá) hoặc một giỏ chỉ tạo một đơn | Checkout | `UNIQUE(idempotency_keys.scope, key)` | So `request_hash`; khoá giỏ | [StorefrontCheckoutApiTest](../../modules/Storefront/Tests/Feature/StorefrontCheckoutApiTest.php) · [CheckoutConcurrencyTest](../../tests/Concurrency/CheckoutConcurrencyTest.php) |
+| BB12 | Đặt hàng lỗi giữa chừng thì không để lại đơn, thanh toán hay hàng giữ | Checkout | — | Một transaction ([consistency §1](../02-architecture/consistency.md#1-transaction-boundary)) | [StorefrontCheckoutApiTest](../../modules/Storefront/Tests/Feature/StorefrontCheckoutApiTest.php) |
+| BB13 | Số đơn duy nhất | Ordering | `UNIQUE(orders.number)` | Sinh từ `number_sequences` (khoá dòng) | [CheckoutConcurrencyTest](../../tests/Concurrency/CheckoutConcurrencyTest.php) |
+| BB14 | Trạng thái đơn chuyển hợp lệ | Ordering | — | `OrderStateMachine`, khoá dòng `orders` | [OrderStateMachineTest](../../modules/Ordering/Tests/Unit/OrderStateMachineTest.php) · [OrderLifecycleConcurrencyTest](../../tests/Concurrency/OrderLifecycleConcurrencyTest.php) |
+| BB15 | Snapshot của đơn không đổi theo catalog; dòng đơn chỉ đổi qua lệnh của Ordering, có `order_events` ([order §2](../09-order/order.md#2-order-là-bản-ghi-nghiệp-vụ-bất-biến)) | Ordering | CHECK `order_lines_quantity_positive` (còn hiệu lực ≥ 0, cộng phần đã huỷ > 0) | `OrderCommands` khoá `orders` và dòng đơn | [OrderManagementTest](../../modules/Ordering/Tests/Feature/OrderManagementTest.php) · [LineVariantChangeTest](../../modules/Ordering/Tests/Feature/LineVariantChangeTest.php) · [PartialCancellationTest](../../modules/Ordering/Tests/Feature/PartialCancellationTest.php) |
+| BB16 | Tiền đơn không âm; tổng, giảm giá, thuế khớp các dòng | Ordering | CHECK `orders_total_not_negative` | Totals pipeline | [PricingStackInvariantsTest](../../tests/Feature/Invariants/PricingStackInvariantsTest.php) · [OrderLifecycleInvariantsTest](../../tests/Feature/Invariants/OrderLifecycleInvariantsTest.php) |
+| BB17 | Σ hoàn ≤ số đã thu của khoản thanh toán | Payment | CHECK `payments_refund_within_amount` | `RefundRules`, khoá dòng `payments` | [PaymentDomainTest](../../modules/Payment/Tests/Unit/PaymentDomainTest.php) · [PaymentCallbackConcurrencyTest](../../tests/Concurrency/PaymentCallbackConcurrencyTest.php) · [OrderLifecycleInvariantsTest](../../tests/Feature/Invariants/OrderLifecycleInvariantsTest.php) |
+| BB18 | IPN cùng trạng thái chỉ ghi nhận một lần | Payment | `UNIQUE(payment_transactions.gateway_code, gateway_transaction_id, type, status)` | Trạng thái mới của cùng giao dịch ghi riêng; sai số tiền không tiêu thụ khoá dedupe | [PaymentCallbackConcurrencyTest](../../tests/Concurrency/PaymentCallbackConcurrencyTest.php) |
+| BB19 | Một đơn chỉ giữ lại một lượt thu | Payment | — | Khoá mọi `payments` của đơn theo id tăng dần; lượt về sau tự hoàn hoặc huỷ giữ tiền | [PaymentCallbackConcurrencyTest](../../tests/Concurrency/PaymentCallbackConcurrencyTest.php) · [CancelPaymentRaceConcurrencyTest](../../tests/Concurrency/CancelPaymentRaceConcurrencyTest.php) |
+| BB20 | Σ số lượng vận đơn = số lượng còn hiệu lực của đơn; một đơn một bộ vận đơn | Fulfillment | CHECK `shipment_lines_quantity_positive` | `AllocationCheck`, khoá dòng `orders` | [FulfillmentDomainTest](../../modules/Fulfillment/Tests/Unit/FulfillmentDomainTest.php) · [OrderLifecycleConcurrencyTest](../../tests/Concurrency/OrderLifecycleConcurrencyTest.php) |
+| BB21 | Σ số lượng trả của một dòng ≤ số đã giao | Returns | CHECK `return_lines_quantity_positive` | `ReturnLimits`, khoá dòng `orders` | [ReturnFlowTest](../../modules/Returns/Tests/Feature/ReturnFlowTest.php) · [ReturnConcurrencyTest](../../tests/Concurrency/ReturnConcurrencyTest.php) |
+| BB22 | Message vào không xử lý trùng | Integration | `UNIQUE(integration_inbox.system, external_event_id)` | — | [InboxTest](../../modules/Integration/Tests/Feature/InboxTest.php) |
+| BB23 | Sổ không bị sửa, xoá (danh sách bảng: dòng *Append-only* ở §1) | Module có sổ | (khuyến nghị) DB user của ứng dụng không có quyền `UPDATE/DELETE` trên bảng sổ | R17 | [MoneyLedgerTest](../../tests/Architecture/MoneyLedgerTest.php) |
+| BB24 | Webhook hãng trùng không ghi nhận hai lần; một mã vận đơn chỉ thuộc một vận đơn của hãng | Fulfillment | `UNIQUE(shipment_events.shipment_id, event_id)`, `UNIQUE(shipments.carrier_code, tracking_number)` | Khoá dòng vận đơn | [FulfillmentFlowTest](../../modules/Fulfillment/Tests/Feature/FulfillmentFlowTest.php) · [OrderLifecycleConcurrencyTest](../../tests/Concurrency/OrderLifecycleConcurrencyTest.php) |
+| BB25 | Một SĐT, một email chỉ thuộc tối đa một khách đang hoạt động | Customer | `UNIQUE(customers.phone_active)`, `UNIQUE(customers.email_normalized)` (cột sinh, NULL khi khách không còn hoạt động) | — | [CustomerAccountTest](../../modules/Customer/Tests/Feature/CustomerAccountTest.php) · [CheckoutConcurrencyTest](../../tests/Concurrency/CheckoutConcurrencyTest.php) |
+| BB26 | Đồng ý nhận tin phải có nguồn và thời điểm; rút là có hiệu lực ngay | Customer | — | `ConsentService`, sổ `customer_consent_events` | [CustomerAccountTest](../../modules/Customer/Tests/Feature/CustomerAccountTest.php) · [MarketingConsentTest](../../modules/Storefront/Tests/Feature/MarketingConsentTest.php) |
+| BB27 | Gộp hồ sơ không mất đơn: đơn chuyển sang khách đích | Customer | — | Transaction `AccountLifecycle::merge`; mất sự kiện thì `vani:customers:replay` phát lại | [CustomerAdminTest](../../modules/Customer/Tests/Feature/CustomerAdminTest.php) · [MissedProfileEventsTest](../../modules/Customer/Tests/Feature/MissedProfileEventsTest.php) |
+
+CHECK chỉ có trên MySQL; SQLite (test nhanh) dựa vào lớp App.
 
 Nguyên tắc: invariant **đơn bản ghi** (unique, not null, check) do DB enforce; invariant **đa bản ghi/quy trình** do App enforce trong transaction có khoá, và phải có test.
 

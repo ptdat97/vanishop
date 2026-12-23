@@ -36,11 +36,11 @@ Callback, query và refund không phải phương thức bắt buộc của `Pay
 
 ## 3. Dữ liệu và invariant
 
-| Bảng | Invariant |
+| Bảng | Ràng buộc |
 |---|---|
-| `payments(order_id, gateway_code, amount, currency_code, status, expires_at, lock_version)` | DB: `amount > 0`; App: Σ payment `paid` của đơn ≤ tổng đơn — một đơn chỉ có một lượt thu/giữ tiền được giữ lại: ghi nhận tiền khoá mọi payment của đơn theo id tăng dần; lượt về sau tự hoàn/huỷ giữ tiền |
-| `payment_transactions(payment_id, type[initiate|callback|query|capture|refund], gateway_transaction_id, amount, status, raw_payload_masked, correlation_id)` | DB: unique `(gateway_code, gateway_transaction_id, type, status)` → khử callback cùng trạng thái, lưu riêng chuyển trạng thái; sai tiền được đưa vào đối soát trước khi ghi giao dịch; append-only |
-| `refunds(payment_id, amount, status, reason, idempotency_key, requested_by)` | DB: unique `idempotency_key`; App: Σ refund ≤ số đã thu (khoá `payments` khi tạo refund) |
+| `payments(order_id, gateway_code, amount, currency_code, status, expires_at, lock_version)` | DB: `amount > 0`; [BB19](../07-database/database.md#2-danh-mục-bất-biến) |
+| `payment_transactions(payment_id, type[initiate|callback|query|capture|refund], gateway_transaction_id, amount, status, raw_payload_masked, correlation_id)` | [BB18, BB23](../07-database/database.md#2-danh-mục-bất-biến); sai tiền được đưa vào đối soát trước khi ghi giao dịch |
+| `refunds(payment_id, amount, status, reason, idempotency_key, requested_by)` | DB: unique `idempotency_key`; tổng hoàn: [BB17](../07-database/database.md#2-danh-mục-bất-biến) |
 
 ## 4. Flow thanh toán online
 

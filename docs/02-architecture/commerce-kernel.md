@@ -178,16 +178,13 @@ Plugin có thể là "lõi" cho plugin khác (ví dụ `vani.einvoice` công b�
 
 ## 8. Bất biến Core bảo vệ (không có extension point)
 
-| Invariant | Cơ chế bảo vệ |
+Core không mở điểm cho plugin thay hay tắt các bất biến trong [danh mục](../07-database/database.md#2-danh-mục-bất-biến). Ngoài danh mục đó, các bảo đảm sau cũng không có điểm mở rộng:
+
+| Bảo đảm | Nguồn |
 |---|---|
-| Đơn chỉ đổi trạng thái theo bảng chuyển hợp lệ | `OrderTransitions` là cổng duy nhất; model `Order` không public setter trạng thái |
-| Không bán vượt ATS | `InventoryReservation::reserve()` khoá dòng + kiểm tra trong transaction; strategy chỉ thu hẹp ATS |
-| Tổng tiền không âm; adjustment truy vết được | Totals pipeline + guard cuối |
-| Order line là snapshot bất biến | Không có API sửa line |
-| Thao tác đúng quyền | Policy + `Authorizer` |
-| Message ra ngoài có idempotency, đi qua outbox | Outbox của Integration (`IntegrationEvents::publish`) là con đường duy nhất |
-| Tiền là `Money` | Contract chỉ nhận/trả `Money` |
-| Extension point bắt buộc luôn có implementation | Extension chặn tắt implementation cuối (§5) |
+| Thao tác đúng quyền; tiền là `Money` | [R6](../01-principles/architecture-rules.md) |
+| Message ra ngoài có idempotency, đi qua outbox (`IntegrationEvents::publish`) | [consistency §3](consistency.md#3-idempotency) |
+| Extension point bắt buộc luôn có implementation | §5 |
 
 ## 9. Khi Core thiếu extension point
 
