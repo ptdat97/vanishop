@@ -14,6 +14,8 @@ use Modules\Returns\Contracts\ReturnStatistics;
  * phí hãng của các đơn đó tính về ngày đặt, bất kể xảy ra lúc nào. Chỉ dòng có giá vốn lúc bán vào lợi nhuận (như lợi nhuận
  * gộp); tiền hoàn của dòng thiếu giá vốn báo riêng. Hàng trả đã nhập lại kho trả lại giá vốn; hàng trả không nhập kho mất giá
  * vốn; set hỏng một phần trả lại phần của các món đã nhập kho.
+ *
+ * @phpstan-type DayFigures array{revenue: int, cost: int, quantity: int, uncosted_revenue: int, refunds: int, uncosted_refunds: int, returned_cost: int, returned_quantity: int, carrier_fees: int, missing_fees: int, return_shipping: int}
  */
 final class NetProfit
 {
@@ -23,17 +25,16 @@ final class NetProfit
         private readonly OrderStatistics $orders,
         private readonly ReturnStatistics $returns,
         private readonly DeliveryStatistics $deliveries,
-        private readonly GrossProfit $grossProfit,
     ) {}
 
     /**
-     * @return array<string, array{revenue: int, cost: int, quantity: int, uncosted_revenue: int, refunds: int, uncosted_refunds: int, returned_cost: int, returned_quantity: int, carrier_fees: int, missing_fees: int, return_shipping: int}> ngày => số liệu
+     * @return array<string, DayFigures> ngày => số liệu
      */
     public function byDay(ReportPeriod $period): array
     {
         $days = [];
         $blank = ['revenue' => 0, 'cost' => 0, 'quantity' => 0, 'uncosted_revenue' => 0, 'refunds' => 0, 'uncosted_refunds' => 0, 'returned_cost' => 0, 'returned_quantity' => 0, 'carrier_fees' => 0, 'missing_fees' => 0, 'return_shipping' => 0];
-        foreach ($this->grossProfit->lines($period) as $line) {
+        foreach ($this->orders->variantSales($period->from, $period->to, $period->timezone) as $line) {
             $days[$line['day']] ??= $blank;
             $days[$line['day']]['revenue'] += $line['costed_revenue'];
             $days[$line['day']]['uncosted_revenue'] += $line['revenue'] - $line['costed_revenue'];
@@ -65,16 +66,31 @@ final class NetProfit
                     $days[$day]['returned_cost'] += intdiv($unitCost * $line['quantity'] * $line['restocked_bp'], 10_000);
                 }
             }
-            foreach ($this->deliveries->carrierFees(array_keys($batch)) as $orderId => $fee) {
-                $day = $batch[$orderId];
-                $days[$day] ??= $blank;
-                $days[$day]['carrier_fees'] += $fee['fee'];
-                $days[$day]['missing_fees'] += $fee['missing'];
-            }
+            $this->addCarrierFees($days, $batch, $blank);
+        }
+        // Đơn giao thất bại rồi huỷ (L133): không có doanh thu, giá vốn, nhưng cửa hàng vẫn trả phí hãng cho kiện đã rời kho.
+        $afterId = 0;
+        while (($batch = $this->orders->placedOrderDays($period->from, $period->to, $period->timezone, $afterId, self::BATCH, cancelled: true)) !== []) {
+            $afterId = (int) array_key_last($batch);
+            $this->addCarrierFees($days, $batch, $blank);
         }
         ksort($days);
 
         return $days;
+    }
+
+    /**
+     * @param  array<string, DayFigures>  $days
+     * @param  array<int, string>  $batch  order id => ngày đặt
+     * @param  DayFigures  $blank
+     */
+    private function addCarrierFees(array &$days, array $batch, array $blank): void
+    {
+        foreach ($this->deliveries->carrierFees(array_keys($batch)) as $orderId => $fee) {
+            $days[$batch[$orderId]] ??= $blank;
+            $days[$batch[$orderId]]['carrier_fees'] += $fee['fee'];
+            $days[$batch[$orderId]]['missing_fees'] += $fee['missing'];
+        }
     }
 
     /**

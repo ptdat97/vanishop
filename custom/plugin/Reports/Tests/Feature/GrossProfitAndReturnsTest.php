@@ -176,3 +176,27 @@ it('đổi trả: theo SKU (tỷ lệ so với số bán trong kỳ), theo lý d
             'Tiền COD không thu được' => [350_000, null],
         ]);
 });
+
+it('đổi hàng: lợi nhuận gộp chỉ tính phần giá vốn chênh, không trừ giá vốn hai lần (L134)', function (?int $originalCost, int $extraPaid, ?int $replacementCost, int $cost, int $profit) {
+    $set = fn (int $lineId, ?int $unitCost) => DB::table('order_lines')->where('id', $lineId)->update(['meta' => $unitCost === null ? null : json_encode(['unit_cost_at_sale' => $unitCost])]);
+    [$original] = grossProfitOrder('2026-10-05 03:00:00', [[$this->a, 1, 300_000]]);
+    [$replacement] = grossProfitOrder('2026-10-06 03:00:00', [[$this->b, 1, $extraPaid]]);
+    $set($original, $originalCost);
+    $set($replacement, $replacementCost);
+    $orderId = fn (int $lineId): int => (int) DB::table('order_lines')->where('id', $lineId)->value('order_id');
+    DB::table('orders')->where('id', $orderId($replacement))->update(['source' => 'exchange', 'parent_order_id' => $orderId($original)]);
+    grossProfitReturn($original, $this->a, 1, 'wrong_size', status: 'resolved', at: '2026-10-06 03:00:00');
+    DB::table('return_requests')->where('order_id', $orderId($original))->update(['resolution' => 'exchange', 'refunded_amount' => 0, 'replacement_order_id' => $orderId($replacement)]);
+
+    $period = new ReportPeriod(new DateTimeImmutable('2026-10-05T00:00:00+07:00'), new DateTimeImmutable('2026-10-07T00:00:00+07:00'));
+    foreach ([GrossProfitDailyReport::class, GrossProfitByProductReport::class] as $report) {
+        $summary = ($this->summary)(app($report)->run($period));
+        expect([$summary['Giá vốn'][0], $summary['Lợi nhuận gộp'][0]])->toBe([$cost, $profit]);
+    }
+})->with([
+    'đổi size' => [100_000, 0, 100_000, 100_000, 200_000],
+    'mẫu đắt hơn, khách bù 150k' => [100_000, 150_000, 180_000, 180_000, 270_000],
+    'mẫu giá vốn thấp hơn' => [100_000, 0, 60_000, 60_000, 240_000],
+    'món gốc thiếu giá vốn' => [null, 0, 100_000, 0, 0],
+    'món gửi thay thiếu giá vốn' => [100_000, 0, null, 100_000, 200_000],
+]);

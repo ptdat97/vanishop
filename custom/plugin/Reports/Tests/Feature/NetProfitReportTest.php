@@ -88,3 +88,23 @@ it('tính lợi nhuận ròng theo ngày đặt: hoàn tiền, giá vốn hàng 
     $period = new ReportPeriod(new DateTimeImmutable('2026-10-02 00:00:00', new DateTimeZone('Asia/Ho_Chi_Minh')), new DateTimeImmutable('2026-10-03 00:00:00', new DateTimeZone('Asia/Ho_Chi_Minh')), 'Asia/Ho_Chi_Minh');
     expect(app(NetProfitDailyReport::class)->run($period)->table->rows[0])->toMatchArray(['cost' => 50_000, 'restocked_cost' => 20_000]);
 });
+
+it('đơn giao thất bại rồi huỷ: không có doanh thu và giá vốn nhưng vẫn trừ phí hãng của kiện đã rời kho (L133)', function () {
+    app(CurrentContext::class)->runAs(ContextScope::system('test'), function (): void {
+        app(PluginManager::class)->install(ReportsServiceProvider::ID);
+        app(PluginManager::class)->enable(ReportsServiceProvider::ID);
+    });
+    app()->register(ReportsServiceProvider::class);
+    $warehouse = DB::table('locations')->insertGetId(['code' => 'K1', 'name' => 'Kho', 'type' => 'warehouse', 'created_at' => now(), 'updated_at' => now()]);
+    $sold = netProfitLine('2026-10-01 03:00:00', 1, 300_000, 100_000);
+    $failed = netProfitLine('2026-10-01 04:00:00', 1, 500_000, 200_000);
+    $neverShipped = netProfitLine('2026-10-01 05:00:00', 1, 500_000, 200_000);
+    DB::table('orders')->whereIn('id', DB::table('order_lines')->whereIn('id', [$failed, $neverShipped])->pluck('order_id'))->update(['order_status' => 'cancelled']);
+    netProfitShipment($sold, 25_000, $warehouse);
+    netProfitShipment($failed, 40_000, $warehouse);
+    netProfitShipment($neverShipped, 99_000, $warehouse);
+    DB::table('shipments')->where('actual_carrier_fee', 99_000)->update(['shipped_at' => null]);
+
+    $period = new ReportPeriod(new DateTimeImmutable('2026-10-01T00:00:00+07:00'), new DateTimeImmutable('2026-10-02T00:00:00+07:00'), 'Asia/Ho_Chi_Minh');
+    expect(app(NetProfitDailyReport::class)->run($period)->table->rows[0])->toMatchArray(['revenue' => 300_000, 'cost' => 100_000, 'carrier_fees' => 65_000, 'profit' => 135_000]);
+});

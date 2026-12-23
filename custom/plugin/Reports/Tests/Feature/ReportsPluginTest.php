@@ -91,6 +91,24 @@ it('OrderStatistics: tổng, theo ngày giờ VN, theo chiều; bỏ đơn huỷ
         ->and(fn () => $stats->daily($from->modify('-400 days'), $to, 'UTC'))->toThrow(InvalidArgumentException::class);
 });
 
+it('đơn thay thế khi đổi hàng không đếm là đơn mới; tiền khách bù chênh vẫn là doanh thu (L134)', function () {
+    $free = reportOrder('2026-10-02 02:10:00', 0, [['Áo thun', 'Lumière', 1, 0]], payment: 'exchange', source: 'exchange', customerId: 3);
+    $paid = reportOrder('2026-10-02 02:20:00', 60_000, [['Quần jean', null, 1, 60_000]], source: 'exchange', customerId: 3);
+    reportOrder('2026-10-02 02:25:00', 0, status: 'cancelled', source: 'exchange');
+    $stats = app(OrderStatistics::class);
+    $range = [new DateTimeImmutable('2026-10-01T00:00:00+07:00'), new DateTimeImmutable('2026-10-03T00:00:00+07:00')];
+
+    $totals = $stats->totals(...$range);
+    expect([$totals->ordersCount, $totals->revenue, $totals->cancelledCount, $totals->customersCount, $totals->discount, $totals->averageOrderValue()])->toBe([3, 660_000, 1, 2, 30, 220_000])
+        ->and(array_map(fn (SalesBucket $day) => [$day->ordersCount, $day->revenue], $stats->daily(...[...$range, 'Asia/Ho_Chi_Minh'])))->toBe([[1, 100_000], [2, 560_000]])
+        ->and(array_map(fn (SalesBucket $b) => [$b->key, $b->ordersCount, $b->revenue], $stats->breakdown(SalesDimension::PaymentMethod, ...$range)))->toBe([['cod', 2, 360_000], ['bank_transfer', 1, 300_000]])
+        ->and(array_map(fn (SalesBucket $b) => [$b->key, $b->ordersCount, $b->revenue], $stats->breakdown(SalesDimension::Product, ...$range)))->toBe([['Quần jean', 2, 510_000], ['Áo thun', 2, 150_000]])
+        ->and(collect($stats->breakdown(SalesDimension::Source, ...$range))->firstWhere('key', 'exchange'))->ordersCount->toBe(2);
+
+    $summary = $stats->summarize([$free, $paid]);
+    expect([$summary->ordersCount, $summary->revenue, $summary->discount, $summary->customersCount])->toBe([0, 60_000, 0, 0]);
+});
+
 it('widget Tổng quan + báo cáo của plugin; nhân viên thiếu quyền chỉ thấy widget đơn cần xử lý', function () {
     installReports();
     $manager = StaffUser::factory()->withPermissions(['admin.access', 'orders.view', 'reports.view'])->create();
