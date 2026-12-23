@@ -25,6 +25,7 @@ use Modules\Notification\Persistence\Models\NotificationTemplate;
 use Modules\Notification\Tests\Feature\Fixtures\FakeSmsChannel;
 use Modules\Ordering\Events\OrderPlaced;
 use Modules\Ordering\Persistence\Models\Order;
+use Modules\Shared\Support\LocalizedUrls;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
@@ -58,7 +59,7 @@ it('L2: khách đặt đơn bằng tiếng Anh nhận mail theo mẫu en mặc �
 
     $email = ($this->mails)()[0]->getOriginalMessage();
     expect($email->getSubject())->toBe(config('app.name').": order {$number} received")
-        ->and($email->getTextBody())->toContain('Hi Nguyễn Thị Lan');
+        ->and($email->getTextBody())->toContain('Hi Nguyễn Thị Lan')->toContain(LocalizedUrls::route('storefront.track', ['number' => $number], 'en'));
 });
 
 it('đặt đơn → email "đã nhận đơn" theo mẫu mặc định, có nhật ký; event chạy lại không gửi trùng', function () {
@@ -69,7 +70,10 @@ it('đặt đơn → email "đã nhận đơn" theo mẫu mặc định, có nh�
     $email = $mails[0]->getOriginalMessage();
     expect($email->getTo()[0]->getAddress())->toBe('lan@example.com')
         ->and($email->getSubject())->toBe(config('app.name').": đã nhận đơn {$order->number}")
-        ->and($email->getTextBody())->toContain('Chào Nguyễn Thị Lan')->toContain('330.000');
+        ->and($email->getTextBody())->toContain('Chào Nguyễn Thị Lan')->toContain('330.000')
+        ->toContain('- 1 × Đầm lụa (')->toContain("/tra-cuu-don?number={$order->number}");
+    // Link trong thư điền sẵn mã đơn; khách nhập số điện thoại mới xem được.
+    $this->get(route('storefront.track', ['number' => $order->number]))->assertOk()->assertSee('value="'.$order->number.'"', false)->assertDontSee('330.000');
 
     $log = NotificationLog::query()->sole();
     expect($log->status)->toBe('sent')->and($log->channel)->toBe('mail')->and($log->idempotency_key)->toBe("order_placed:{$order->id}:mail");
@@ -162,7 +166,21 @@ it('giao hàng: tin "đang giao" và "đã giao" kèm hãng + mã vận đơn, m
     expect($subjects)->toHaveCount(3)
         ->and($subjects[1])->toContain('đang được giao')
         ->and($subjects[2])->toContain('đã giao thành công')
-        ->and(($this->mails)()[1]->getOriginalMessage()->getTextBody())->toContain('VN123');
+        ->and(($this->mails)()[1]->getOriginalMessage()->getTextBody())->toContain('VN123')->toContain($order->number);
+});
+
+it('cập nhật mẫu mặc định: mẫu còn nguyên được thay, mẫu nhân viên đã sửa giữ nguyên', function () {
+    $migration = require __DIR__.'/../../Persistence/Database/migrations/2026_12_23_000100_add_items_and_order_link_to_mail_templates.php';
+    $body = fn (string $type): string => (string) NotificationTemplate::query()->where(['type' => $type, 'channel' => 'mail', 'locale' => 'vi'])->value('body');
+    $new = $body('order_placed');
+
+    $migration->down();
+    expect($body('order_placed'))->not->toContain('{{ items }}');
+    NotificationTemplate::query()->where(['type' => 'shipment_shipped', 'locale' => 'vi'])->update(['body' => 'Cửa hàng tự viết']);
+    $migration->up();
+
+    expect($body('order_placed'))->toBe($new)->toContain('{{ items }}')->toContain('{{ order_url }}')
+        ->and($body('shipment_shipped'))->toBe('Cửa hàng tự viết');
 });
 
 it('Admin: xem/sửa mẫu tin (khoá lạc quan, chống trùng), xem nhật ký đã che người nhận', function () {

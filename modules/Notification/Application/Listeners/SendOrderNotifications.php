@@ -5,19 +5,23 @@ declare(strict_types=1);
 namespace Modules\Notification\Application\Listeners;
 
 use Illuminate\Support\Facades\Log;
+use Modules\Catalog\Contracts\Data\VariantOptionsText;
 use Modules\Fulfillment\Contracts\ShipmentReader;
 use Modules\Fulfillment\Events\ShipmentStatusChanged;
 use Modules\Notification\Contracts\Data\NotificationRequest;
 use Modules\Notification\Contracts\Data\Recipient;
 use Modules\Notification\Contracts\Notifier;
 use Modules\Ordering\Contracts\Data\OrderData;
+use Modules\Ordering\Contracts\Data\OrderLineData;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Events\OrderCancelled;
 use Modules\Ordering\Events\OrderPlaced;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Domain\Money\Money;
+use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\MoneyFormatter;
+use Modules\Shared\Support\StoreLocale;
 use Throwable;
 
 /**
@@ -36,7 +40,7 @@ final class SendOrderNotifications
 
     public function orderPlaced(OrderPlaced $event): void
     {
-        $this->send($event->orderId, 'order_placed', "order_placed:{$event->orderId}");
+        $this->send($event->orderId, 'order_placed', "order_placed:{$event->orderId}", fn (OrderData $order): array => ['items' => $this->items($order->id)]);
     }
 
     public function orderCancelled(OrderCancelled $event): void
@@ -66,6 +70,16 @@ final class SendOrderNotifications
         });
     }
 
+    /** Món trong đơn, mỗi dòng một món: `- 2 × Đầm lụa (Đen / M)`. */
+    private function items(int $orderId): string
+    {
+        return implode("\n", array_map(function (OrderLineData $line): string {
+            $variant = VariantOptionsText::label($line->variantOptions);
+
+            return "- {$line->quantity} × {$line->productName}".($variant === '' ? '' : " ({$variant})");
+        }, $this->orders->lines($orderId)));
+    }
+
     /**
      * @param  (callable(OrderData): array<string, string>)|null  $extra
      */
@@ -90,6 +104,7 @@ final class SendOrderNotifications
                     'customer_name' => $order->recipient['full_name'],
                     'order_number' => $order->number,
                     'total' => $this->money->format(Money::of($order->totalAmount, $order->currencyCode)),
+                    'order_url' => LocalizedUrls::route('storefront.track', ['number' => $order->number], $order->locale ?? StoreLocale::default()),
                     ...($extra === null ? [] : $extra($order)),
                 ];
 

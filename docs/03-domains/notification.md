@@ -37,12 +37,12 @@ flowchart LR
 
 | Loại | Khi | Biến |
 |---|---|---|
-| `order_placed` | `OrderPlaced` | `store_name`, `customer_name`, `order_number`, `total` |
-| `order_cancelled` | `OrderCancelled` | như trên |
+| `order_placed` | `OrderPlaced` | `store_name`, `customer_name`, `order_number`, `total`, `order_url` (trang tra cứu điền sẵn mã đơn; khách nhập số điện thoại để xem), `items` (mỗi dòng một món) |
+| `order_cancelled` | `OrderCancelled` | như trên, không có `items` |
 | `shipment_shipped` | vận đơn sang `picked_up`/`in_transit` (một lần mỗi vận đơn) | + `carrier`, `tracking_number` |
 | `shipment_delivered` | vận đơn `delivered` | + `carrier`, `tracking_number` |
 
-Loại tin được khai báo qua `NotificationCatalog` (Core: 4 loại dưới; plugin: loại riêng kèm mẫu mặc định theo kênh — dùng khi DB chưa có mẫu). Migration tạo sẵn mẫu **email tiếng Việt** mặc định cho 4 loại. Mẫu SMS/ZNS tạo trong Admin → Thông báo khi bật plugin (SMS phải khớp mẫu đăng ký với nhà mạng; ZNS cần template Zalo đã duyệt).
+Loại tin được khai báo qua `NotificationCatalog` (Core: 4 loại dưới; plugin: loại riêng kèm mẫu mặc định theo kênh — dùng khi DB chưa có mẫu). Migration tạo sẵn mẫu **email tiếng Việt** mặc định cho 4 loại; bản mặc định mới (danh sách món, link tra cứu) chỉ thay mẫu nhân viên chưa sửa. Đơn đổi hàng cùng giá cũng gửi `order_placed`, tổng 0 ₫. Mẫu SMS/ZNS tạo trong Admin → Thông báo khi bật plugin (SMS phải khớp mẫu đăng ký với nhà mạng; ZNS cần template Zalo đã duyệt).
 
 ## 4. Contract
 

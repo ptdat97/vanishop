@@ -12,6 +12,8 @@ Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)):
 
 - **Mới — `Ordering\Contracts\OrderReasonLabels` (tag `vani.ordering.reason_labels`, L132):** plugin khai nhãn cho mã lý do nó ghi vào lịch sử đơn; trang đơn Admin hiện chữ, mã lưu và mã gửi ra ngoài giữ nguyên. Không phá vỡ. Plugin đi kèm đã dùng: `vani.cod`.
 
+- **Mới — biến mẫu tin đơn hàng:** `order_url` (4 loại tin đơn/giao hàng của Core) và `items` (`order_placed`). Kênh của plugin (ZNS, SMS) dùng được trong mẫu. Không phá vỡ.
+
 - **Đổi — `inputClass`/`controlClass` (`@admin/styles`):** rộng 100% chỉ là mặc định; class `w-*` của trang nay có tác dụng từ 640px. **Plugin cần cập nhật:** xem lại ô nhập có khai `w-*` mà trước đây vẫn rộng cả hàng.
 
 - **Đổi — `@admin/Components/DataTable.vue` vẽ thẻ trên điện thoại (L104):** dưới 640px mỗi dòng là một thẻ, nhãn lấy từ `label` của cột (kể cả cột plugin); cột không nhãn là ô thao tác. Trang plugin không phải sửa; cột ô chọn tự vẽ đặt khoá `select`. **Mới — `compactButton` (`@admin/styles`):** nút nhỏ trong dòng, tự cao 40px trên điện thoại.
