@@ -2,6 +2,7 @@
 
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Support\Facades\DB;
+use Modules\Catalog\Application\Search\SearchTextIndex;
 use Modules\Catalog\Application\Search\SearchTextMatch;
 use Modules\Catalog\Persistence\Models\Product;
 use Modules\Shared\Domain\Text\VietnameseText;
@@ -41,3 +42,28 @@ it('khớp như LIKE: từ ngắn, chuỗi con của mã, bigram stopword, token
     'token 1 ký tự' => ['áo y', []],
     'xếp ly' => ['xếp ly', ['dam xep ly bp000200']],
 ]);
+
+it('nạp bản sao lưu bằng client mysql làm tìm kiếm thiếu sản phẩm: lệnh báo lỗi, --repair dựng lại đúng', function () {
+    $this->artisan('vani:catalog:search-index')->assertSuccessful();
+
+    // Client `mysql` nạp dump với stopword mặc định của server.
+    DB::statement('SET SESSION innodb_ft_enable_stopword = ON');
+    DB::statement('ALTER TABLE products DROP INDEX ft_products_search');
+    DB::statement('ALTER TABLE products ADD FULLTEXT INDEX ft_products_search (search_text) WITH PARSER ngram');
+    DB::statement('SET SESSION innodb_ft_enable_stopword = OFF');
+    $dam = function (): int {
+        $query = Product::query();
+        SearchTextMatch::apply($query, ['dam'], 'search_text');
+
+        return $query->count();
+    };
+    expect($dam())->toBe(0);
+
+    try {
+        $this->artisan('vani:catalog:search-index')->expectsOutputToContain('--repair')->assertFailed();
+        $this->artisan('vani:catalog:search-index', ['--repair' => true])->assertSuccessful();
+        expect($dam())->toBe(1);
+    } finally {
+        app(SearchTextIndex::class)->rebuild();
+    }
+});

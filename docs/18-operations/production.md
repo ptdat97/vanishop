@@ -579,7 +579,7 @@ Lịch của Core (giờ VN; plugin đang bật có thêm lệnh riêng — xem 
 | 5 phút | `vani:cart:detect-abandoned`, `vani:payment:refunds`, `vani:plugin:finish-draining`, `horizon:snapshot` |
 | 15 phút | `vani:plugin:health` |
 | Hằng giờ | `vani:integration:reconcile-orders`, `vani:orders:complete-delivered`, `vani:cache:prune-durable` (dọn dòng hết hạn của bảng `cache_durable` và `cache`) |
-| Hằng ngày | 01:30 `backup:clean` · 02:00 `backup:run` · 03:10 `vani:pricing:sync-list-prices` · 03:15 `vani:pricing-campaign:sync` · 03:20 `vani:catalog:refresh-collections` · 03:30 `vani:inventory:verify`, `model:prune` · 03:45 `vani:returns:purge-attachments` · 03:50 `vani:orders:verify-holds` · 03:55 `vani:fulfillment:verify-shipments` · 04:00 `vani:payment:verify` · 04:05 `vani:customers:replay` · 04:10 `vani:integration:prune` · 04:25 `auth:clear-resets` (staff, staff_invites, customers, customer_email_verifications), `sanctum:prune-expired` · 04:30 `vani:audit:archive` · 04:40 `vani:product-views:flush --compact` (plugin `vani.product-views`) · 09:00 `backup:monitor` |
+| Hằng ngày | 01:30 `backup:clean` · 02:00 `backup:run` · 03:10 `vani:pricing:sync-list-prices` · 03:15 `vani:pricing-campaign:sync` · 03:20 `vani:catalog:refresh-collections` · 03:25 `vani:catalog:search-index --repair` · 03:30 `vani:inventory:verify`, `model:prune` · 03:45 `vani:returns:purge-attachments` · 03:50 `vani:orders:verify-holds` · 03:55 `vani:fulfillment:verify-shipments` · 04:00 `vani:payment:verify` · 04:05 `vani:customers:replay` · 04:10 `vani:integration:prune` · 04:25 `auth:clear-resets` (staff, staff_invites, customers, customer_email_verifications), `sanctum:prune-expired` · 04:30 `vani:audit:archive` · 04:40 `vani:product-views:flush --compact` (plugin `vani.product-views`) · 09:00 `backup:monitor` |
 
 Kiểm tra sau khi cài:
 
@@ -648,7 +648,8 @@ Mặc định `VANI_PAGE_CACHE=app`: trang công khai chạy không phiên, HTML
 - `backup:run` (02:00) sao lưu **DB + `storage/app`** (mã nguồn không backup — triển khai lại từ git). Ảnh trên S3 dùng versioning của nhà cung cấp. Giữ: mọi bản 7 ngày, hằng ngày 16 ngày, hằng tuần 8 tuần, hằng tháng 4 tháng.
 - Cấu hình mở bán dùng bucket backup ngoài VPS. `vani:production:check` chặn release nếu danh sách đích backup thiếu disk S3 có tên bucket. Xác nhận quyền ghi/đọc, vị trí thực của bucket và log lần sao lưu thành công khi nghiệm thu hạ tầng.
 - `backup:monitor` (09:00) gửi email cảnh báo nếu backup cũ/thiếu (`MAIL_*` phải đúng).
-- Khôi phục: tải file zip từ bucket backup → giải nén (mật khẩu `BACKUP_ARCHIVE_PASSWORD`) → import dump SQL vào DB mới → chép `storage/app` → `php artisan optimize` → `vani:plugin:doctor`.
+- Khôi phục: tải file zip từ bucket backup → giải nén (mật khẩu `BACKUP_ARCHIVE_PASSWORD`) → import dump SQL vào DB mới → **`php artisan vani:catalog:search-index --repair`** → chép `storage/app` → `php artisan optimize` → `vani:plugin:doctor`.
+- **Vì sao phải chạy `vani:catalog:search-index --repair` sau khi import:** client `mysql` dựng lại chỉ mục tìm kiếm với danh sách từ bỏ qua mặc định của MySQL, nên khách tìm "đầm", "áo", "váy" ra 0 kết quả mà không có lỗi. Gặp thật trên staging 2026-12-23. PITR hoặc snapshot của MySQL managed giữ nguyên chỉ mục, nhưng vẫn chạy lệnh để kiểm. MySQL cho đổi tham số server thì đặt `innodb_ft_enable_stopword=OFF`.
 - Diễn tập khôi phục mỗi quý và sau mỗi lần đổi cấu hình backup bằng `php artisan vani:backup:drill --fresh`. Lệnh nạp đúng bản vừa tạo vào DB tạm, đối chiếu, xoá DB tạm và ghi `backup_drills`. Tài khoản DB cần quyền `CREATE`/`DROP` database (hoặc chạy lệnh trên staging trỏ tới cùng bucket backup). Cần `mysql`/`mysqldump` cùng phiên bản server trên PATH (hoặc `DB_DUMP_BINARY_PATH`). Mục tiêu RPO/RTO ở [operations §8](operations.md).
 - `--fresh --with-files` chạy backup đầy đủ (DB + `storage/app`) rồi diễn tập cả phần file: giải nén toàn bộ file (kiểm CRC — file hỏng/sai mật khẩu → không đạt) và đối chiếu số file với `storage/app` hiện tại. Bản chỉ có DB → cảnh báo "phần file chưa được diễn tập". Diễn tập quý nên dùng `--with-files`.
 
@@ -662,7 +663,7 @@ Mặc định `VANI_PAGE_CACHE=app`: trang công khai chạy không phiên, HTML
 
 ## 10. Kiểm tra sau deploy & khi có sự cố
 
-Chạy `vani:production:check` trên candidate trước khi chuyển traffic. Lệnh kiểm tra cấu hình bảo mật, đích backup ngoài VPS, kết nối DB/cache, migration, plugin và file trong manifest Vite. Thêm `--runtime` trên release đang phục vụ để kiểm tra scheduler, outbox và Horizon. Lỗi trả mã thoát 1. Outbox đang tồn đọng hoặc có lỗi trả cảnh báo để đối chiếu. Dùng `--json` để lưu kết quả vào hồ sơ phát hành. Kết quả này dùng cùng bằng chứng sandbox, thử tải staging và diễn tập khôi phục ở [go-live gate](../20-roadmap/roadmap.md#5-go-live-gate).
+Chạy `vani:production:check` trên candidate trước khi chuyển traffic. Lệnh kiểm tra cấu hình bảo mật, đích backup ngoài VPS, kết nối DB/cache, migration, plugin, chỉ mục tìm kiếm và file trong manifest Vite. Thêm `--runtime` trên release đang phục vụ để kiểm tra scheduler, outbox và Horizon. Lỗi trả mã thoát 1. Outbox đang tồn đọng hoặc có lỗi trả cảnh báo để đối chiếu. Dùng `--json` để lưu kết quả vào hồ sơ phát hành. Kết quả này dùng cùng bằng chứng sandbox, thử tải staging và diễn tập khôi phục ở [go-live gate](../20-roadmap/roadmap.md#5-go-live-gate).
 
 | Kiểm tra | Cách |
 |---|---|
@@ -846,6 +847,7 @@ Cột **Lịch** ghi lệnh mà scheduler tự chạy, theo giờ cửa hàng (�
 |---|---|---|---|
 | `vani:catalog:rebuild-listing` | `--product=` | | Dựng lại read model danh sách sản phẩm và chỉ mục giá. Dùng khi listing/lọc sai lệch dữ liệu gốc. Chạy lại an toàn |
 | `vani:catalog:refresh-collections` | `--all` | 03:20 | Tính lại thành viên bộ sưu tập tự động theo thời gian. `--all` tính lại mọi bộ sưu tập |
+| `vani:catalog:search-index` | `--repair` | 03:25 | So kết quả tìm kiếm với dữ liệu sản phẩm. `--repair` dựng lại khi sai (vài giây, lưu sản phẩm phải chờ). *Mã thoát 1* khi còn sai. Bắt buộc chạy sau khi nạp bản sao lưu (§9) |
 | `vani:pricing:sync-list-prices` | | 03:10 | Tính lại giá set theo giá các món, rồi ghi giá niêm yết thấp nhất sang Catalog để lọc/sắp xếp theo giá. Chạy lại an toàn |
 | `vani:pricing:sync-sale-prices` | | Mỗi phút | Tính lại giá bán thấp nhất khi đã qua mốc lịch bảng giá |
 | `vani:pricing:explain` | `{sku}`, `--customer=` | | Giải thích giá hiện tại của SKU: bảng giá đã xét, lý do thắng, bảng bị loại, plugin đổi giá. Dùng khi khách hoặc nhân viên hỏi "sao giá này" |

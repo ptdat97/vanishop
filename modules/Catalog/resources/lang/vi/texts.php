@@ -85,6 +85,7 @@ return [
     'operations' => [
         'rebuild_listing' => ['label' => 'Dựng lại danh sách sản phẩm', 'description' => 'Dựng lại dữ liệu trang danh sách, bộ lọc và chỉ mục giá từ dữ liệu gốc. Dùng khi danh sách hiển thị sai.'],
         'refresh_collections' => ['label' => 'Tính lại bộ sưu tập tự động', 'description' => 'Cập nhật sản phẩm thuộc bộ sưu tập tự động có điều kiện theo thời gian. Chạy ngay: tính lại mọi bộ sưu tập.'],
+        'search_index' => ['label' => 'Kiểm tra tìm kiếm sản phẩm', 'description' => 'So kết quả tìm kiếm với dữ liệu sản phẩm, sai thì dựng lại chỉ mục. Chạy ngay sau khi khôi phục dữ liệu từ bản sao lưu.'],
         'warm_media' => ['label' => 'Tạo trước ảnh thu nhỏ', 'description' => 'Tạo sẵn mọi kích thước ảnh để khách không phải chờ ở lần xem đầu. Chạy nền, không giới hạn thời gian. Nhiều máy chủ: chạy trên từng máy.'],
     ],
 ];

@@ -35,6 +35,9 @@ final class ProductionCheckCommand extends Command
             'backup_destination' => $this->backupDestination(),
             'page_cache' => $this->probe($this->pageCache(...)),
             'pulse' => $this->probe($this->pulse(...)),
+            'search_index' => $this->probe(fn (): array => $this->callSilently('vani:catalog:search-index') === self::SUCCESS
+                ? $this->passed()
+                : ['status' => 'fail', 'detail' => 'Tìm kiếm trả thiếu sản phẩm. Chạy vani:catalog:search-index --repair.']),
             'link_sharing' => $this->probe($this->linkSharing(...)),
         ];
 

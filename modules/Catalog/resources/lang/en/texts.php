@@ -85,6 +85,7 @@ return [
     'operations' => [
         'rebuild_listing' => ['label' => 'Rebuild product listing', 'description' => 'Rebuilds listing, filter and price index data from source data. Use when listings look wrong.'],
         'refresh_collections' => ['label' => 'Refresh automatic collections', 'description' => 'Updates automatic collections with time-based conditions. Run now recalculates every collection.'],
+        'search_index' => ['label' => 'Check product search', 'description' => 'Compares search results with product data and rebuilds the index if they differ. Run right after restoring data from a backup.'],
         'warm_media' => ['label' => 'Warm image thumbnails', 'description' => 'Generates every image size ahead so shoppers do not wait on first view. Runs in the background with no time limit. Several servers: run on each one.'],
     ],
 ];

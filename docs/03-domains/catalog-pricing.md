@@ -171,7 +171,7 @@ Core dùng strategy được cấu hình cho cửa hàng; giá trả về vẫn 
 ## 7. Tìm kiếm & lọc
 
 - Truy vấn SQL trong Core (`ProductSearch`) trên read model `product_listing` + `product_facet_values`; không có máy chủ tìm kiếm hay extension point thay thế (gỡ ở 0.5.63). Cần chỉ mục ngoài thì Owner quyết định lại và thêm extension point khi đó.
-- Trường tìm: cột `products.search_text` đã bỏ dấu (FULLTEXT ngram trên MySQL).
+- Trường tìm: cột `products.search_text` đã bỏ dấu (FULLTEXT ngram trên MySQL). `vani:catalog:search-index` kiểm chỉ mục hằng ngày và sau khi khôi phục bản sao lưu.
 - Facet: thương hiệu, loại tuỳ chọn lọc được (màu theo nhóm màu, size…), thuộc tính, khoảng giá.
 - Đồng bộ: projector cập nhật read model theo event của Catalog, Pricing, Inventory (queue `catalog-sync`); dựng lại toàn bộ bằng `vani:catalog:rebuild-listing`.
 - Từ đồng nghĩa tiếng Việt ("đầm = váy liền", "sơ mi = shirt"): *Planned*, chưa có.

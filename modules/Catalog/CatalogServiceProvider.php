@@ -39,6 +39,7 @@ use Modules\Catalog\Application\StorefrontCatalog;
 use Modules\Catalog\Console\MediaCacheCommand;
 use Modules\Catalog\Console\RebuildListingCommand;
 use Modules\Catalog\Console\RefreshCollectionsCommand;
+use Modules\Catalog\Console\SearchIndexCommand;
 use Modules\Catalog\Contracts\CatalogImporter;
 use Modules\Catalog\Contracts\CatalogLookup;
 use Modules\Catalog\Contracts\CatalogReader;
@@ -171,14 +172,16 @@ final class CatalogServiceProvider extends ModuleServiceProvider
         Media::deleted($forgetMedia);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([MediaCacheCommand::class, RebuildListingCommand::class, RefreshCollectionsCommand::class]);
+            $this->commands([MediaCacheCommand::class, RebuildListingCommand::class, RefreshCollectionsCommand::class, SearchIndexCommand::class]);
         }
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('vani:catalog:refresh-collections')->dailyAt('03:20')->withoutOverlapping()->onOneServer();
+            $schedule->command('vani:catalog:search-index --repair')->dailyAt('03:25')->withoutOverlapping()->onOneServer();
         });
         $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
             $tasks->define(new OperationTask('catalog.rebuild-listing', 'vani:catalog:rebuild-listing', 'catalog::texts.operations.rebuild_listing.label', 'catalog::texts.operations.rebuild_listing.description', OperationTask::CATALOG));
             $tasks->define(new OperationTask('catalog.refresh-collections', 'vani:catalog:refresh-collections', 'catalog::texts.operations.refresh_collections.label', 'catalog::texts.operations.refresh_collections.description', OperationTask::CATALOG, manualCommand: 'vani:catalog:refresh-collections --all'));
+            $tasks->define(new OperationTask('catalog.search-index', 'vani:catalog:search-index --repair', 'catalog::texts.operations.search_index.label', 'catalog::texts.operations.search_index.description', OperationTask::CATALOG));
             $tasks->define(new OperationTask('media.warm', 'vani:media:cache --warm', 'catalog::texts.operations.warm_media.label', 'catalog::texts.operations.warm_media.description', OperationTask::CATALOG, run: OperationTask::RUN_BACKGROUND));
         });
 
