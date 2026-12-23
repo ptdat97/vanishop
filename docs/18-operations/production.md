@@ -886,7 +886,7 @@ Lịch của các lệnh Laravel/gói ngoài không có tiền tố `vani:`: `ba
 | `vani:loyalty:expire` | `vani.loyalty` | | 03:30 | Hết hạn điểm quá hạn, nhắc điểm sắp hết hạn |
 | `vani:loyalty:replay` | `vani.loyalty` | `--days=7` | 03:15 | Bù điểm cho đơn huỷ, trả hàng, hoàn tất mà sổ điểm chưa ghi. Chạy lại an toàn. Tăng `--days` khi plugin đã tắt lâu hơn 7 ngày |
 | `vani:loyalty:tiers` | `vani.loyalty` | | 03:40 | Xét lại hạng thành viên, thưởng điểm sinh nhật |
-| `vani:loyalty:verify` | `vani.loyalty` | | | Đối soát số dư điểm với sổ điểm và lô |
+| `vani:loyalty:verify` | `vani.loyalty` | | 03:55 | Đối soát số dư điểm với sổ điểm và lô. Chỉ báo chênh lệch, không tự sửa; lệch thì tác vụ báo lỗi ở Admin → Hệ thống → Tác vụ vận hành |
 | `vani:pricing-campaign:sync` | `vani.pricing-campaign` | | 03:15 | Tính lại giá chiến dịch chưa kết thúc bị lệch với giá niêm yết. Chiến dịch không tính được (vd. vượt trần giảm) giữ giá cũ, in lý do và báo lỗi |
 | `vani:preorder:replay` | `vani.preorder` | | Hằng giờ | Trừ hàng đang về cho lần nhập kho mà sự kiện bị mất. Chạy lại không trừ trùng |
 | `vani:einvoice:process` | `vani.einvoice` | `--limit=100` | 5 phút | Phát hành hoá đơn điện tử đến hạn thử lại |

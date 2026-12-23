@@ -121,6 +121,7 @@ final class LoyaltyServiceProvider extends PluginServiceProvider
             $schedule->command('vani:loyalty:replay')->dailyAt('03:15')->withoutOverlapping()->onOneServer();
             $schedule->command('vani:loyalty:expire')->dailyAt('03:30')->onOneServer();
             $schedule->command('vani:loyalty:tiers')->dailyAt('03:40')->onOneServer();
+            $schedule->command('vani:loyalty:verify')->dailyAt('03:55')->onOneServer(); // sau bù, hết hạn và xét hạng
         });
         $this->operationTasks([
             new OperationTask('loyalty.expire', 'vani:loyalty:expire', 'vani-loyalty::texts.operations.expire.label', 'vani-loyalty::texts.operations.expire.description', OperationTask::CUSTOMERS, run: OperationTask::RUN_NOW),
