@@ -237,7 +237,7 @@ final class PluginManager
     }
 
     /**
-     * Nâng plugin đã cài lên version trong manifest hiện tại: chỉ nâng (không hạ), kiểm tra tương thích Core và
+     * Đưa plugin đã cài về đúng version và migration trong mã nguồn hiện tại: chỉ nâng (không hạ), kiểm tra tương thích Core và
      * phụ thuộc, chạy migration chưa chạy (phải expand/contract — tương thích ngược). Plugin `failed` nâng thành công
      * chuyển về `installed` (bật lại bằng enable).
      */
@@ -247,7 +247,9 @@ final class PluginManager
         $manifest = $this->manifestOrFail($pluginId);
         $from = $record->version;
 
-        if (Comparator::equalTo($manifest->version, $from)) {
+        // Cùng version vẫn có thể còn migration: giai đoạn dev không tăng version plugin (ADR-055), hoặc lần chạy trước bị lỗi.
+        $pending = PluginMigrations::pending($manifest);
+        if (Comparator::equalTo($manifest->version, $from) && $pending === []) {
             throw new PluginAlreadyCurrent(__('extension::texts.plugin_manager.plugin_plugin_id_already_version', ['plugin_id' => $pluginId, 'from' => $from]));
         }
         if (Comparator::lessThan($manifest->version, $from)) {
@@ -288,7 +290,7 @@ final class PluginManager
         if (in_array($record->status, [PluginStatus::Enabled, PluginStatus::Draining], true)) {
             $this->assets?->publish($manifest);
         }
-        $this->audit->record('extension.plugin.upgraded', 'plugin', $pluginId, ['from' => $from, 'to' => $manifest->version] + ($seeded === [] ? [] : ['seeded' => $seeded]));
+        $this->audit->record('extension.plugin.upgraded', 'plugin', $pluginId, ['from' => $from, 'to' => $manifest->version] + ($pending === [] ? [] : ['migrations' => $pending]) + ($seeded === [] ? [] : ['seeded' => $seeded]));
         $this->afterStateChange();
 
         return $record->refresh();

@@ -13,7 +13,7 @@ final class PluginUpgradeCommand extends Command
 {
     protected $signature = 'vani:plugin:upgrade {plugin : Id plugin, ví dụ vani.vietqr}';
 
-    protected $description = 'Nâng plugin đã cài lên version trong code: kiểm tra tương thích và chạy migration mới';
+    protected $description = 'Nâng plugin đã cài lên version trong code: kiểm tra tương thích và chạy migration chưa chạy (cả khi version không đổi)';
 
     public function handle(PluginManager $plugins): int
     {
@@ -29,7 +29,7 @@ final class PluginUpgradeCommand extends Command
             return self::FAILURE;
         }
 
-        $this->info("Đã nâng {$record->id} lên {$record->version} ({$record->status->value}).");
+        $this->info("{$record->id} đã ở version {$record->version}, chạy hết migration ({$record->status->value}).");
 
         return self::SUCCESS;
     }

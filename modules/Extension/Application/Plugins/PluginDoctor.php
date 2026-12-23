@@ -6,7 +6,6 @@ namespace Modules\Extension\Application\Plugins;
 
 use Composer\Semver\Comparator;
 use Composer\Semver\Semver;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Domain\Plugin\DependencyResolver;
@@ -53,7 +52,7 @@ final class PluginDoctor
         // Đang chạy = bật hoặc đang ngừng (draining vẫn nạp provider, vẫn xử lý giao dịch dở).
         $running = fn (PluginRecord $record): bool => in_array($record->status, [PluginStatus::Enabled, PluginStatus::Draining], true);
         $enabled = $records->filter($running)->keys()->all();
-        $ranMigrations = DB::table('migrations')->pluck('migration')->all();
+        $ranMigrations = PluginMigrations::ran();
 
         foreach ($records as $id => $record) {
             $manifest = $manifests[$id] ?? null;
@@ -91,10 +90,9 @@ final class PluginDoctor
                 $add($id, $problem->code === 'inactive_dependency' && ! $running($record) ? self::WARNING : self::ERROR, $problem->code, $problem->message);
             }
 
-            $migrations = is_dir($manifest->path.'/Database/migrations') ? glob($manifest->path.'/Database/migrations/*.php') ?: [] : [];
-            $pending = array_diff(array_map(fn (string $file): string => basename($file, '.php'), $migrations), $ranMigrations);
+            $pending = PluginMigrations::pending($manifest, $ranMigrations);
             if ($pending !== []) {
-                $add($id, self::WARNING, 'migrations_pending', count($pending).__('extension::texts.plugin_doctor.migrations_not_run').implode(', ', $pending));
+                $add($id, self::WARNING, 'migrations_pending', count($pending).__('extension::texts.plugin_doctor.migrations_not_run').implode(', ', $pending).__('extension::texts.plugin_doctor.migrations_run', ['id' => $id]));
             }
 
             $pendingSeeders = $pending === [] ? $this->seeders->pending($manifest) : [];
@@ -103,7 +101,7 @@ final class PluginDoctor
             }
 
             // Khai báo dữ liệu (0.3.24): plugin có migration phải khai data.owned; bảng/cột khai báo phải tồn tại.
-            if ($migrations !== [] && $manifest->data->owned === []) {
+            if ($manifest->data->owned === [] && PluginMigrations::pending($manifest, []) !== []) {
                 $add($id, self::WARNING, 'data_undeclared', __('extension::texts.plugin_doctor.has_migrations_but_manifest_does'));
             }
             if ($pending === []) {

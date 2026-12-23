@@ -79,6 +79,7 @@ return [
         'has_migrations_but_manifest_does' => 'Có migration nhưng manifest chưa khai báo data.owned — uninstall --purge không kiểm tra được tham chiếu.',
         'installed_but_directory_manifest_no' => 'Đã cài nhưng không còn thư mục/manifest trong custom/plugin.',
         'migrations_not_run' => ' migration chưa chạy: ',
+        'migrations_run' => '. Chạy vani:plugin:upgrade :id.',
         'missing_capability' => 'Thiếu capability ',
         'no_enabled_implementation' => ': không có implementation nào đang bật.',
         'not_installed_message' => 'Chưa cài; :message',

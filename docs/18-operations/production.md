@@ -471,7 +471,7 @@ rm -rf public/cache && ln -s ../../../shared/public-cache public/cache
 
 php artisan vani:install                # dừng nếu migrate trả lỗi, sau đó mới cài plugin hệ thống còn thiếu
 php artisan vani:plugin:doctor          # báo plugin cần nâng version / lỗi tương thích
-php artisan vani:plugin:upgrade <id>    # cho từng plugin doctor báo cần nâng (chạy migration của plugin)
+php artisan vani:plugin:upgrade <id>    # cho từng plugin doctor báo upgrade_pending hoặc migrations_pending
 php artisan optimize                    # BẮT BUỘC — gồm vani:plugin:cache (xem lưu ý 1)
 php artisan vani:production:check       # mã thoát 1 → dừng deploy và xem kiểm tra bị lỗi
 
@@ -492,7 +492,7 @@ curl -fsS -H "X-Health-Token: $TOKEN" https://ten-mien/health
 2. **Đổi `.env` phải chạy lại `php artisan optimize`** (config đã cache); sau đó reload PHP-FPM và `horizon:terminate` (một node: `queue:restart`).
 3. **Queue worker giữ mã cũ trong bộ nhớ**: luôn `php artisan horizon:terminate` (một node: `php artisan queue:restart`) sau khi chuyển `current`, nếu không job sẽ chạy code cũ với schema mới.
 4. **Migration chạy trước khi chuyển traffic** trên luồng deploy tương thích. Cả schema lẫn định dạng dữ liệu phải đọc/ghi được ở hai release. Thêm cột nullable/bảng mới trước, chuyển code, rồi xoá cột cũ ở release sau.
-5. **Plugin có migration riêng**: `migrate` không chạy migration plugin. Nâng code plugin xong phải `vani:plugin:upgrade <id>`; `vani:plugin:doctor` liệt kê plugin cần nâng và trả mã thoát 1 khi có lỗi — dùng làm cổng chặn deploy.
+5. **Plugin có migration riêng**: `migrate` không chạy migration plugin. Nâng code plugin xong phải `vani:plugin:upgrade <id>` (chạy cả migration thêm mới khi version không đổi); `vani:production:check` không đạt khi còn migration plugin chưa chạy; `vani:plugin:doctor` liệt kê plugin cần nâng và trả mã thoát 1 khi có lỗi — dùng làm cổng chặn deploy.
 6. **Scheduler chỉ chạy trên một server** (`onOneServer`, cần cache dùng chung `CACHE_STORE=redis` hoặc `database`). Cron có thể đặt trên mọi node nhưng cache phải chung, không thì lệnh chạy trùng. Deploy không cần khởi động lại cron (§6).
 7. **Nginx phải chuyển request `/cache/` chưa có file về Laravel** (§7). Cấu hình kiểu `location ~* \.(jpg|png|webp)$ { try_files $uri =404; }` áp lên `/cache/` làm ảnh thu nhỏ không bao giờ được tạo (storefront mất ảnh). Sau khi bật/tắt `vani.media-webp` hoặc đổi chất lượng: `php artisan vani:media:cache --clear`.
 8. **Callback/webhook phải vào được từ Internet**, không bị allowlist Admin hay WAF chặn: `/api/payments/{gateway}/callback` (IPN cổng thanh toán, GET+POST), `/api/shipping/{carrier}/webhook`, `/api/integration/v1/*` (ERP/POS, xác thực HMAC). URL đăng ký với VNPay/GHN phải là `https://` theo `APP_URL`.
@@ -813,7 +813,7 @@ Cột **Lịch** ghi lệnh mà scheduler tự chạy, theo giờ cửa hàng (�
 | `vani:plugin:install` | `{plugin}` | | Cài plugin: kiểm tra phụ thuộc, chạy migration và seeder. Chưa bật |
 | `vani:plugin:enable` | `{plugin}` | | Bật plugin đã cài |
 | `vani:plugin:disable` | `{plugin}`, `--drain`, `--force`, `--yes` | | Tắt plugin. Lệnh từ chối khi còn giao dịch dở. `--drain` ngừng nhận giao dịch mới và tự tắt khi xong. `--force --yes` tắt ngay, có audit (§8) |
-| `vani:plugin:upgrade` | `{plugin}` | | Nâng plugin đã cài lên version trong code: kiểm tra tương thích, chạy migration mới. Chạy cho từng plugin mà `doctor` báo |
+| `vani:plugin:upgrade` | `{plugin}` | | Nâng plugin đã cài lên version trong code: kiểm tra tương thích, chạy migration chưa chạy kể cả khi version không đổi. Chạy cho từng plugin mà `doctor` báo |
 | `vani:plugin:uninstall` | `{plugin}`, `--purge`, `--drop-retained`, `--yes` | | Gỡ plugin, mặc định giữ dữ liệu. `--purge` rollback migration và xoá bảng `plg_*` (chặn khi còn tham chiếu). `--drop-retained --yes` xoá cả bảng chứng từ |
 | `vani:plugin:seed` | `{plugin}`, `--rerun` | | Chạy seeder chưa chạy của plugin đã cài, dùng sau khi sửa seeder lỗi. `--rerun` chạy lại mọi seeder |
 | `vani:plugin:cache` | | | Dựng lại `bootstrap/cache/vanishop-plugins.php` từ DB và publish tài nguyên tĩnh sang `public/plugins/`. Đã gồm trong `php artisan optimize` (§5 lưu ý 1) |

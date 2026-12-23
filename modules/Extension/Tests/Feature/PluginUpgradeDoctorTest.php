@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
@@ -52,6 +53,24 @@ it('upgrade: chạy migration mới, cập nhật version, có audit; cùng vers
     ($this->deploy)('Greeting', ['version' => '1.0.5']);
     expect(fn () => ($this->plugins)()->upgrade('fixture.greeting'))->toThrow(PluginOperationFailed::class, 'Không hạ version');
     $this->artisan('vani:plugin:upgrade', ['plugin' => 'fixture.greeting'])->assertFailed();
+});
+
+it('upgrade: cùng version nhưng còn migration chưa chạy thì vẫn chạy, doctor chỉ cách; migration lỗi thì plugin failed, sửa xong chạy lại được', function () {
+    FixturePlugins::withMigration($this->root, 'Greeting');
+    expect(collect(app(PluginDoctor::class)->diagnose())->firstWhere('code', 'migrations_pending')['message'])->toContain('vani:plugin:upgrade fixture.greeting');
+
+    // Bảng có sẵn → migration lỗi: lệnh không được báo thành công.
+    Schema::create('plg_fixture_items', fn (Blueprint $table) => $table->id());
+    $this->artisan('vani:plugin:upgrade', ['plugin' => 'fixture.greeting'])->assertFailed();
+    expect(PluginRecord::query()->find('fixture.greeting')->status)->toBe(PluginStatus::Failed);
+
+    Schema::drop('plg_fixture_items');
+    $this->artisan('vani:plugin:upgrade', ['plugin' => 'fixture.greeting'])->expectsOutputToContain('chạy hết migration')->assertSuccessful();
+    expect(Schema::hasTable('plg_fixture_items'))->toBeTrue()
+        ->and(PluginRecord::query()->find('fixture.greeting'))->version->toBe('1.0.0')->status->toBe(PluginStatus::Installed)
+        ->and(AuditLog::query()->where('action', 'extension.plugin.upgraded')->value('changes'))->toMatchArray(['from' => '1.0.0', 'to' => '1.0.0', 'migrations' => ['2026_01_01_000000_create_plg_fixture_items']]);
+
+    $this->artisan('vani:plugin:upgrade', ['plugin' => 'fixture.greeting'])->expectsOutputToContain('đã ở version 1.0.0')->assertSuccessful();
 });
 
 it('upgrade: bản mới không tương thích Core bị từ chối; plugin failed nâng thành công về installed', function () {

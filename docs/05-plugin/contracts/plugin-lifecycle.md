@@ -56,7 +56,7 @@ custom/plugin/<Name>/                 # namespace Plugin\<Name>\
 | `vani:plugin:install <id>` | Chưa cài; deps/conflict/`requires.extension_api` (và `requires.vanishop` nếu khai) đạt | Chạy migration trong `Database/migrations` → `installed`. Migration lỗi → `failed` + `last_error` |
 | `vani:plugin:enable <id>` | Không `failed`; deps đã bật | → `enabled` toàn cửa hàng, audit |
 | `vani:plugin:disable <id>` | Không còn plugin phụ thuộc đang bật | → `disabled`. **Không đụng dữ liệu** |
-| `vani:plugin:upgrade <id>` | Version manifest > version đã cài; tương thích Core/deps | Chạy migration mới, cập nhật version; `failed` → `installed` nếu thành công; audit |
+| `vani:plugin:upgrade <id>` | Version manifest > version đã cài, hoặc cùng version mà còn migration chưa chạy; tương thích Core/deps | Chạy migration mới, cập nhật version; `failed` → `installed` nếu thành công; audit |
 | `vani:plugin:doctor [--json]` | — | Báo version chờ nâng, migration chờ, plugin lỗi, thiếu manifest/provider, không tương thích; exit 1 khi có lỗi |
 | `vani:plugin:uninstall <id> [--purge]` | Đã tắt; không còn plugin phụ thuộc đã cài | Mặc định **giữ bảng**. `--purge`: chạy `down()` theo thứ tự ngược |
 
