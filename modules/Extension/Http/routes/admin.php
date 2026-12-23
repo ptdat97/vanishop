@@ -26,7 +26,6 @@ Route::prefix('plugins/{plugin}')->where(['plugin' => '[a-z0-9-]+\\.[a-z0-9-]+']
 });
 Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
 Route::get('settings/{group}', [SettingsController::class, 'system'])->where('group', '[a-z]+')->name('settings.system');
-Route::get('settings/system/{group}', [SettingsController::class, 'legacySystem'])->where('group', '[a-z]+')->name('settings.system.legacy');
 Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
 Route::delete('settings/storefront-keys/{id}', [SettingsController::class, 'revokeStorefrontKey'])->where('id', '[a-f0-9]{24}')->name('settings.storefront-key.revoke');
 Route::post('settings/cache/clear', CacheController::class)->name('settings.cache.clear');

@@ -59,11 +59,6 @@ final class SettingsController
         ]);
     }
 
-    public function legacySystem(string $group): RedirectResponse
-    {
-        return redirect()->route('admin.settings.system', $this->authorizedGroup($group)->value);
-    }
-
     public function update(Request $request): RedirectResponse
     {
         $data = $request->validate([

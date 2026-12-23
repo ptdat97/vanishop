@@ -136,7 +136,7 @@ it('Admin → Cài đặt: form (lựa chọn lấy từ extension point), lưu/
         ->where('fields', fn (mixed $fields) => collect($fields)->pluck('key')->sort()->values()->all() === ['cart.abandoned_after_minutes', 'cart.max_line_quantity', 'cart.max_lines', 'cart.ttl_days', 'customer.registration_verification', 'payment.capture_on', 'pricing.max_discount_percent', 'pricing.strategy', 'storefront.guest_checkout', 'tax.calculator']
             && collect($fields)->firstWhere('key', 'tax.calculator')['options'] === ['none' => 'none', 'vn_vat_inclusive' => 'vn_vat_inclusive', 'zero_tax' => 'zero_tax']));
     $this->get('/admin/settings/khong-co')->assertNotFound();
-    $this->get('/admin/settings/system/store')->assertRedirect(route('admin.settings.system', 'store'));
+    $this->get('/admin/settings/system/store')->assertNotFound(); // đường dẫn cũ đã gỡ (R39)
     $this->get('/admin/settings/other')->assertOk(); // lưu giữ dữ liệu (db-refactor G3) nằm ở nhóm Khác
 
     $this->put('/admin/settings', ['namespace' => 'core', 'values' => ['tax.calculator' => 'zero_tax', 'returns.policy' => '']])->assertSessionHasNoErrors();

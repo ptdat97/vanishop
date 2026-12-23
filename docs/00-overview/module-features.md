@@ -75,7 +75,7 @@ Cửa hàng và cấu hình (gộp từ Tenancy):
 |---|---|---|
 | Quản lý plugin | Danh sách, chi tiết, cài/bật/tắt/nâng cấp/gỡ, thao tác hàng loạt (cả nâng cấp), trang cài đặt plugin (secret mã hoá), icon | `plugins`, `plugins/{plugin}/install|enable|disable|upgrade|uninstall|settings`, `plugins/bulk` |
 | CLI plugin | Cài, bật, tắt, gỡ, nâng cấp, seed, cache manifest, chẩn đoán, liệt kê hook, kiểm tra sức khoẻ | `vani:plugin:*`, `vani:flows`, `vani:install` |
-| Cài đặt | "Cài đặt hệ thống" theo nhóm (nơi duy nhất đặt cấu hình kinh doanh, vận hành), khoá storefront ngoài, xoá cache (cấu hình plugin ở trang plugin `plugins/{plugin}/settings`) | `settings`, `settings/system/{group}`, `settings/{group}`, `settings/cache/clear`, `settings/storefront-keys/{id}` |
+| Cài đặt | "Cài đặt hệ thống" theo nhóm (nơi duy nhất đặt cấu hình kinh doanh, vận hành), khoá storefront ngoài, xoá cache (cấu hình plugin ở trang plugin `plugins/{plugin}/settings`) | `settings`, `settings/{group}`, `settings/cache/clear`, `settings/storefront-keys/{id}` |
 | Báo cáo | Khung báo cáo do plugin cung cấp (`ReportProvider`), xem + xuất file | `reports`, `reports/{key}`, `reports/{key}/export` |
 | Mở rộng Admin | Nút hành động/công cụ của plugin trên tài nguyên Core, widget dashboard, menu Admin, trang tài khoản khách của plugin | `extensions/{resource}/actions|tools/{plugin}/{key}` |
 | Tác vụ vận hành | Danh sách tác vụ do Core/plugin khai báo (dựng lại chỉ mục, làm nóng ảnh…), chạy tay, xem lần chạy, cảnh báo khi hàng đợi bận | `operations`, `operations/run`, `operations/{task}` |

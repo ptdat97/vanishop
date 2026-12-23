@@ -27,7 +27,6 @@ it('chỉ settings.seo: thấy và sửa đúng nhóm SEO; nhóm khác, plugin, 
         ->where('system', fn (mixed $groups) => collect($groups)->pluck('code')->all() === ['system:seo'])->missing('plugins'));
     $this->get('/admin/settings/seo')->assertOk()->assertInertia(fn (Assert $page) => $page->missing('nav'));
     $this->get('/admin/settings/sales')->assertForbidden();
-    $this->get('/admin/settings/system/sales')->assertForbidden();
 
     $this->put('/admin/settings', ['namespace' => 'core', 'values' => ['storefront.popular_searches' => "đầm\náo"]])->assertSessionHasNoErrors();
     // Gửi kèm một khoá của nhóm khác → cả lượt bị từ chối, không lưu gì.
