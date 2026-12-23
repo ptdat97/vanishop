@@ -1405,10 +1405,6 @@ html:has(.vani-modal[open]) {
     }
 
     @media (width < 1024px) {
-        [data-checkout-form] :is(input:not([type]), input[type="text"], input[type="email"], input[type="tel"], input[type="search"], select, textarea) {
-            font-size: 1rem;
-        }
-
         [data-checkout-form] :is(input, select, textarea, button):focus {
             scroll-margin-bottom: calc(6rem + env(safe-area-inset-bottom));
         }
@@ -1422,6 +1418,13 @@ html:has(.vani-modal[open]) {
     [data-checkout-summary-panel][open] [data-show],
     [data-checkout-summary-panel]:not([open]) [data-hide] {
         display: none;
+    }
+}
+
+/* iPhone tự phóng to trang khi chạm ô có chữ dưới 16px. Ngoài layer để thắng utility cỡ chữ (text-xs, text-sm) của từng ô. */
+@media (width < 1024px), (pointer: coarse) {
+    :is(input, select, textarea):not([type="checkbox"], [type="radio"]) {
+        font-size: 1rem;
     }
 }
 

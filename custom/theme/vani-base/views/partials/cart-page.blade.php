@@ -50,7 +50,7 @@
                         <p class="col-start-3 row-start-2 text-right text-sm font-medium tabular-nums text-foreground sm:col-start-4 sm:row-start-1 sm:min-w-24" data-vani-value="line.total" data-vani-line="{{ $line['id'] }}" data-vani-amount="{{ $line['line_total']['amount'] ?? '' }}">{{ $line['line_total']['formatted'] ?? '—' }}</p>
                         <form action="{{ vani_route('storefront.cart.remove', $line['id']) }}" method="post" class="col-span-2 col-start-2 row-start-3 justify-self-end sm:col-span-1 sm:col-start-5 sm:row-start-1" data-cart-remove-form data-line="{{ $line['id'] }}">
                             @csrf
-                            <button type="submit" class="vani-text-link min-h-11 text-xs text-muted">{{ __('theme::common.remove') }}</button>
+                            <button type="submit" class="vani-text-link min-w-11 justify-end text-xs text-muted">{{ __('theme::common.remove') }}</button>
                         </form>
                     </li>
                 @endforeach

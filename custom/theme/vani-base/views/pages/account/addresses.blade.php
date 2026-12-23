@@ -17,18 +17,18 @@
                     {{ $address['full_name'] ?? '' }} · {{ vani_phone($address['phone'] ?? null) }}@if (! empty($address['is_default'])) <span class="ms-1 text-[11px] tracking-[0.1em] uppercase text-gold">{{ __('theme::account.default') }}</span>@endif
                 </p>
                 <p class="mt-1 text-muted">{{ $address['street_line'] ?? '' }}, {{ $address['ward_name'] ?? '' }}, {{ $address['province_name'] ?? '' }}</p>
-                <div class="mt-3 flex flex-wrap gap-4 text-xs tracking-[0.08em] uppercase">
-                    <a href="{{ vani_route('storefront.account.addresses.edit', $address['id']) }}" class="underline decoration-gold underline-offset-4">{{ __('theme::account.edit') }}</a>
+                <div class="mt-1 flex flex-wrap gap-x-4 text-xs md:mt-3 md:gap-y-4 tracking-[0.08em] uppercase">
+                    <a href="{{ vani_route('storefront.account.addresses.edit', $address['id']) }}" class="inline-flex min-h-11 items-center underline decoration-gold underline-offset-4 md:min-h-0">{{ __('theme::account.edit') }}</a>
                     @if (empty($address['is_default']))
                         <form action="{{ vani_route('storefront.account.addresses.default', $address['id']) }}" method="post">
                             @csrf
-                            <button type="submit" class="underline decoration-gold underline-offset-4">{{ __('theme::account.make_default') }}</button>
+                            <button type="submit" class="inline-flex min-h-11 items-center uppercase underline decoration-gold underline-offset-4 md:min-h-0">{{ __('theme::account.make_default') }}</button>
                         </form>
                     @endif
                     <form action="{{ vani_route('storefront.account.addresses.destroy', $address['id']) }}" method="post" data-confirm="{{ __('theme::account.delete_address') }}">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="text-danger underline underline-offset-4">{{ __('theme::common.remove') }}</button>
+                        <button type="submit" class="inline-flex min-h-11 items-center uppercase text-danger underline underline-offset-4 md:min-h-0">{{ __('theme::common.remove') }}</button>
                     </form>
                 </div>
             </div>

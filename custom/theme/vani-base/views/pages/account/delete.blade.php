@@ -33,7 +33,7 @@
                     </x-theme::field>
                     <div class="flex flex-wrap items-center gap-3">
                         <x-theme::button type="submit" variant="danger">{{ __('theme::account.permanently_delete_my_account') }}</x-theme::button>
-                        <a href="{{ vani_route('storefront.account.profile') }}" class="text-sm underline">{{ __('theme::account.no_keep_my_account') }}</a>
+                        <a href="{{ vani_route('storefront.account.profile') }}" class="inline-flex min-h-11 items-center text-sm underline">{{ __('theme::account.no_keep_my_account') }}</a>
                     </div>
                 </form>
             @endif
@@ -41,7 +41,7 @@
                 @csrf
                 @unless ($codeSent)<p class="mb-3 text-sm">{{ __('theme::account.deletion_code_intro') }}</p>@endunless
                 @if ($codeSent)
-                    <button type="submit" class="text-sm underline">{{ __('theme::account.resend_deletion_code') }}</button>
+                    <button type="submit" class="inline-flex min-h-11 items-center text-sm underline">{{ __('theme::account.resend_deletion_code') }}</button>
                 @else
                     <x-theme::button type="submit" variant="outline">{{ __('theme::account.send_deletion_code') }}</x-theme::button>
                 @endif
@@ -55,7 +55,7 @@
                 </x-theme::field>
                 <div class="flex flex-wrap items-center gap-3">
                     <x-theme::button type="submit" variant="danger">{{ __('theme::account.permanently_delete_my_account') }}</x-theme::button>
-                    <a href="{{ vani_route('storefront.account.profile') }}" class="text-sm underline">{{ __('theme::account.no_keep_my_account') }}</a>
+                    <a href="{{ vani_route('storefront.account.profile') }}" class="inline-flex min-h-11 items-center text-sm underline">{{ __('theme::account.no_keep_my_account') }}</a>
                 </div>
             </form>
         @endif

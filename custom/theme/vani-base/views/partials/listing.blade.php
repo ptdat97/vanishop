@@ -26,7 +26,7 @@
                     <input type="hidden" name="{{ $name }}" value="{{ $value }}">
                 @endforeach
                 <label for="vani-listing-sort" class="vani-overline text-muted">{{ __('theme::catalog.sort_by') }}</label>
-                <x-theme::select bare id="vani-listing-sort" name="sort" class="min-h-11 max-w-full rounded-[var(--radius-theme)] border border-border bg-surface px-3 text-xs tracking-[0.14em] uppercase text-primary shadow-none focus:border-primary">
+                <x-theme::select bare id="vani-listing-sort" name="sort" class="min-h-11 max-w-full rounded-[var(--radius-theme)] border border-border bg-surface px-3 text-primary shadow-none lg:text-xs lg:tracking-[0.14em] lg:uppercase focus:border-primary">
                     <option value="newest" @selected($listingView['sort']['current'] === 'newest')>{{ __('theme::catalog.newest') }}</option>
                     @if ($listingView['sort']['by_price'])
                         <option value="price_asc" @selected($listingView['sort']['current'] === 'price_asc')>{{ __('theme::catalog.price_low_high') }}</option>

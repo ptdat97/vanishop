@@ -43,9 +43,9 @@ beforeEach(function () {
 
 /**
  * Số đo của trang đang mở: cuộn ngang (px), JS/CSS đã tải (KB, chưa nén), ảnh thiếu width/height, ảnh chính lazy và phần tử
- * đang chờ hiệu ứng nằm trong màn hình đầu.
+ * đang chờ hiệu ứng nằm trong màn hình đầu, ô nhập có chữ dưới 16px (iPhone tự phóng to trang khi chạm vào).
  *
- * @return array{overflow: int, js_kb: int, css_kb: int, unsized: list<string>, lazy_first_screen: list<string>, hidden_first_screen: int}
+ * @return array{overflow: int, js_kb: int, css_kb: int, unsized: list<string>, lazy_first_screen: list<string>, hidden_first_screen: int, zoom_on_tap: list<string>}
  */
 function mobilePageMetrics(mixed $page): array
 {
@@ -68,12 +68,14 @@ function mobilePageMetrics(mixed $page): array
                 unsized: images.filter((img) => !(img.getAttribute('width') && img.getAttribute('height'))).map((img) => img.src),
                 lazy_first_screen: images.filter((img) => img.loading === 'lazy' && !img.closest('[data-gallery-thumbs], [data-vani-card-hover]') && inFirstScreen(img)).map((img) => img.src),
                 hidden_first_screen: [...document.querySelectorAll('[data-vani-motion-pending]')].filter(inFirstScreen).length,
+                zoom_on_tap: [...document.querySelectorAll('input:not([type="hidden"], [type="checkbox"], [type="radio"]), select, textarea')]
+                    .filter((el) => parseFloat(getComputedStyle(el).fontSize) < 16).map((el) => el.id || el.name),
             };
         }
     JS);
 }
 
-it('trang chính ở màn 375px: không cuộn ngang, ảnh có kích thước, JS/CSS trong ngân sách, màn hình đầu không bị ẩn', function (string $path, bool $mainImagesFirst) {
+it('trang chính ở màn 375px: không cuộn ngang, ảnh có kích thước, JS/CSS trong ngân sách, màn hình đầu không bị ẩn, ô nhập không làm phóng to trang', function (string $path, bool $mainImagesFirst) {
     $path = str_replace('{product}', $this->product->slug, $path);
     $page = visit($path)->on()->mobile();
     $metrics = mobilePageMetrics($page);
@@ -82,7 +84,8 @@ it('trang chính ở màn 375px: không cuộn ngang, ảnh có kích thước, 
         ->and($metrics['unsized'])->toBe([], "{$path}: ảnh thiếu width/height")
         ->and($metrics['js_kb'])->toBeLessThanOrEqual(MOBILE_JS_BUDGET_KB, "{$path}: JS {$metrics['js_kb']} KB")
         ->and($metrics['css_kb'])->toBeLessThanOrEqual(MOBILE_CSS_BUDGET_KB, "{$path}: CSS {$metrics['css_kb']} KB")
-        ->and($metrics['hidden_first_screen'])->toBe(0, "{$path}: nội dung màn hình đầu bị ẩn chờ hiệu ứng");
+        ->and($metrics['hidden_first_screen'])->toBe(0, "{$path}: nội dung màn hình đầu bị ẩn chờ hiệu ứng")
+        ->and($metrics['zoom_on_tap'])->toBe([], "{$path}: ô nhập chữ dưới 16px");
     if ($mainImagesFirst) {
         expect($metrics['lazy_first_screen'])->toBe([], "{$path}: ảnh màn hình đầu bị lazy");
     }
