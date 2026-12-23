@@ -68,7 +68,7 @@ final class ConditionChecker
             'order_source_in' => ['passed' => $order !== null && in_array($order->source, $list, true), 'actual' => $order?->source],
             'order_has_category' => $this->intersects($order === null ? [] : $reader->categoryIds(), $ids),
             'order_has_brand' => $this->intersects($order === null ? [] : $reader->brandIds(), $ids),
-            'first_order' => ['passed' => $order !== null && $stats !== null && $stats['orders_count'] <= 1, 'actual' => $stats === null ? null : (string) $stats['orders_count']],
+            'first_order' => ['passed' => $order !== null && $order->parentOrderId === null && $stats !== null && $stats['orders_count'] <= 1, 'actual' => $stats === null ? null : (string) $stats['orders_count']],
             'cancel_reason_in' => $this->mentions((string) ($reader->subject->data['reason'] ?? ''), $list),
             'shipment_status_in' => $this->inList((string) ($reader->subject->data['shipment_to'] ?? ''), $list),
             'customer_in_group' => ['passed' => $segment !== null && $segment->groupId === (int) $value, 'actual' => $segment?->groupName],

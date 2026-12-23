@@ -85,13 +85,13 @@ Mỗi điều kiện khai báo nó cần đối tượng nào (đơn / khách / 
 | Đơn | Phương thức thanh toán là … | `OrderData::$paymentMethod` |
 | Đơn | Nguồn đơn là … (web, admin, app, zalo) | `OrderData::$source` |
 | Đơn | Có sản phẩm thuộc danh mục / thương hiệu … | `OrderReader::lines` (`variantId`) → `VariantDirectory::find` (`brandId`) / `productIdsOf` → `CategoryDirectory::idsForProducts`; form chọn bằng `CatalogLookup` |
-| Đơn | Là đơn đầu tiên của khách | `OrderReader::customerStats` (`orders_count`) |
+| Đơn | Là đơn đầu tiên của khách (đơn đổi hàng không bao giờ là đơn đầu tiên) | `OrderReader::customerStats` (`orders_count`), `OrderData::$parentOrderId` |
 | Đơn | Lý do huỷ là … (chỉ sự kiện "Đơn bị huỷ") | `OrderCancelled::$reason` |
 | Vận đơn | Trạng thái mới là … (chỉ sự kiện vận đơn) | `ShipmentStatusChanged::$to` |
 | Khách | Thuộc nhóm … / không thuộc nhóm … | `CustomerSegments::segmentOf` |
 | Khách | Có tag … / không có tag … | `CustomerSegments::segmentOf` |
 | Khách | Tổng chi tiêu ≥ số tiền | `OrderReader::customerStats` (`total_spent`) |
-| Khách | Số đơn ≥ N | `OrderReader::customerStats` (`orders_count`) |
+| Khách | Số đơn ≥ N (không đếm đơn đổi hàng) | `OrderReader::customerStats` (`orders_count`) |
 
 - Luật không có điều kiện thì chạy với mọi sự kiện cùng loại.
 - Điều kiện tham chiếu dữ liệu đã bị xoá (nhóm, tag, danh mục) thì tính là **không khớp**, và Admin báo luật cần sửa.

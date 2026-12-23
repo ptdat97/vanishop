@@ -157,6 +157,19 @@ it('2. bước Chờ 7 ngày: hết hạn chờ kiểm lại điều kiện — 
         ->and(($this->notes)($kept->id))->toBe(["Cảm ơn đơn {$kept->number}"]);
 });
 
+it('điều kiện "đơn đầu tiên": đổi hàng không làm khách thành mua lần hai, đơn thay thế không phải đơn đầu tiên (L134)', function () {
+    $rule = W::rule('order_delivered', [['type' => 'order_note', 'config' => ['note' => 'Cảm ơn']]], [['type' => 'first_order']]);
+    $first = W::placeOrder($this, $this->s->id, '0912345103');
+    $replacement = W::placeOrder($this, $this->s->id, '0912345103');
+    DB::table('orders')->where('id', $replacement->id)->update(['source' => 'exchange', 'parent_order_id' => $first->id]);
+
+    foreach ([$first, $replacement] as $order) {
+        event(new OrderDelivered($order->id, $order->publicId, $order->number, 'test'));
+    }
+
+    expect(($this->notes)($first->id))->toBe(['Cảm ơn'])->and(($this->notes)($replacement->id))->toBe([]);
+});
+
 it('3. tin tiếp thị không gửi cho khách chưa đồng ý; tin giao dịch vẫn gửi', function () {
     $rule = W::rule('customer_registered', [
         ['type' => 'notify', 'config' => ['category' => 'marketing']],
