@@ -33,6 +33,16 @@ it('metadata: meta_title/meta_description, thiếu thì dùng tên và đoạn �
         ->and(app(ProductPage::class)->for(($this->product)(['description' => '  ']))['meta']['description'])->toBeNull();
 });
 
+it('JSON-LD: mọi SKU cùng giá → Offer một giá; khác giá → khoảng giá', function () {
+    $offers = fn (int $min, int $max): array => json_decode(app(ProductPage::class)->for(($this->product)([
+        'slug' => 'dam-lua', 'price' => ['min' => ['amount' => $min, 'currency' => 'VND'], 'max' => ['amount' => $max, 'currency' => 'VND']],
+    ]))['meta']['json_ld'][0], true)['offers'];
+
+    expect($offers(300_000, 300_000))->toBe(['@type' => 'Offer', 'price' => 300_000, 'priceCurrency' => 'VND',
+        'availability' => 'https://schema.org/InStock', 'url' => route('storefront.product', 'dam-lua')])
+        ->and($offers(200_000, 300_000))->toMatchArray(['@type' => 'AggregateOffer', 'lowPrice' => 200_000, 'highPrice' => 300_000]);
+});
+
 it('gallery: ảnh phóng to chưa có metadata gốc dùng srcset; thiếu ảnh chung chỉ hiện khung ảnh thay thế', function () {
     [$ratioW, $ratioH] = app(MediaUrls::class)->productRatio() ?? [3, 4];
     $gallery = app(ProductPage::class)->for(($this->product)())['gallery'];

@@ -159,7 +159,7 @@ StorefrontExtras có block `extras_featured_collection` tại Admin → Giao di�
 > **Implemented** (Core 0.5.20).
 
 - `theme::pages.product` nhận `$product` (chi tiết sản phẩm) và `$page` do Core dựng (`Storefront\View\ProductPage`) — theme chỉ in ra, không gọi lớp Core hay tự tính:
-  - `meta`: `title` (`meta_title` → tên), `description` (`meta_description` → đoạn đầu mô tả ≤ 160 ký tự, bỏ thẻ → `null`), `json_ld` (list chuỗi JSON in trong `<script type="application/ld+json">`; `Product` dùng ảnh gallery đầu).
+  - `meta`: `title` (`meta_title` → tên), `description` (`meta_description` → đoạn đầu mô tả ≤ 160 ký tự, bỏ thẻ → `null`), `json_ld` (list chuỗi JSON in trong `<script type="application/ld+json">`; `Product` dùng ảnh gallery đầu; mọi SKU cùng giá khai `Offer` một giá, khác giá khai `AggregateOffer`).
   - `crumbs`: đường danh mục chính → tên sản phẩm, truyền cho partial breadcrumb.
   - `gallery`: `aspect` (tỉ lệ khung ảnh sản phẩm), `label`, `slides[]` (`url`, `srcset`, `sizes`, `alt`, `width`/`height`, `main` — ảnh LCP, `zoom {url, width, height}` = URL và kích thước của bản ảnh gốc trong cache, giữ tỉ lệ gốc. Mục gallery thiếu metadata gốc dùng bản lớn nhất trong srcset hoặc ảnh chính, `zoom_label`), `thumbs[]` (chỉ khi > 1 ảnh), `navigation`. Gallery dùng ảnh thay thế của cửa hàng khi nhóm ảnh đang hiển thị rỗng. Nếu cửa hàng chưa đặt ảnh thay thế, gallery giữ khung trống.
   - `variant_state`: các trục và trạng thái ban đầu của giá trị (`available`, `sold_out`, `unavailable`), SKU đang bán (`id`, `sku`, giá trị theo trục, mức tồn, `purchasable`, giá HTML từ partial `theme::partials.variant-price`, chỉ số ảnh trong gallery) và SKU đã chọn nếu có.

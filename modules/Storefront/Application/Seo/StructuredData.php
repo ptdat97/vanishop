@@ -22,14 +22,29 @@ final class StructuredData
             'image' => $product['image_url'],
             'description' => $product['description'],
             'brand' => $product['brand'] === null ? null : ['@type' => 'Brand', 'name' => $product['brand']['name']],
-            'offers' => $product['price'] === null ? null : [
-                '@type' => 'AggregateOffer',
-                'priceCurrency' => $product['price']['min']['currency'],
-                'lowPrice' => $product['price']['min']['amount'],
-                'highPrice' => $product['price']['max']['amount'],
-                'availability' => $product['in_stock'] ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-            ],
+            'url' => $product['url'] ?? null,
+            'offers' => $product['price'] === null ? null : self::offer($product),
         ], fn (mixed $value): bool => $value !== null));
+    }
+
+    /**
+     * Mọi SKU cùng giá → `Offer` một giá (Google chỉ nhận dạng này cho kết quả mua sắm); khác giá → `AggregateOffer`.
+     *
+     * @param  array<string, mixed>  $product
+     * @return array<string, mixed>
+     */
+    private static function offer(array $product): array
+    {
+        ['min' => $min, 'max' => $max] = $product['price'];
+
+        return array_filter([
+            ...($min['amount'] === $max['amount']
+                ? ['@type' => 'Offer', 'price' => $min['amount']]
+                : ['@type' => 'AggregateOffer', 'lowPrice' => $min['amount'], 'highPrice' => $max['amount']]),
+            'priceCurrency' => $min['currency'],
+            'availability' => $product['in_stock'] ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            'url' => $product['url'] ?? null,
+        ], fn (mixed $value): bool => $value !== null);
     }
 
     /**

@@ -32,7 +32,10 @@ final class SeoPresenter
             'title' => PageMeta::title($product['meta_title'] ?? null, (string) $product['name']),
             'description' => PageMeta::description($product['meta_description'] ?? null, $product['description'] ?? null),
             'image' => $image,
-            'json_ld' => [StructuredData::product([...$product, 'image_url' => $image])],
+            'json_ld' => [StructuredData::product([
+                ...$product, 'image_url' => $image,
+                'url' => ($product['slug'] ?? null) === null ? null : LocalizedUrls::route('storefront.product', (string) $product['slug']),
+            ])],
         ];
     }
 
