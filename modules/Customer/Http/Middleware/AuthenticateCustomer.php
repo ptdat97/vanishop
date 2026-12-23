@@ -10,6 +10,7 @@ use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Http\Request;
 use Modules\Customer\Contracts\CustomerRejected;
 use Modules\Customer\Contracts\CustomerSessions;
+use Modules\Customer\Http\RememberedSignIn;
 use Modules\Customer\Persistence\Models\Customer;
 use Modules\Shared\Context\Actor;
 use Modules\Shared\Context\ActorType;
@@ -29,6 +30,7 @@ final class AuthenticateCustomer
     public function __construct(
         private readonly AuthFactory $auth,
         private readonly CurrentContext $context,
+        private readonly RememberedSignIn $remembered,
     ) {}
 
     public function handle(Request $request, Closure $next, string $mode = 'required'): Response
@@ -64,6 +66,9 @@ final class AuthenticateCustomer
         $identified = $request->attributes->get(self::ATTRIBUTE);
         if ($identified instanceof Customer) {
             return $identified;
+        }
+        if ($request->bearerToken() === null && $request->hasSession()) {
+            $this->remembered->restore($request);
         }
         $guard = $this->auth->guard('sanctum');
         if ($guard instanceof RequestGuard) {

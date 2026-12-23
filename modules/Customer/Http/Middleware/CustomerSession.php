@@ -7,6 +7,7 @@ namespace Modules\Customer\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Modules\Customer\Application\AuthService;
+use Modules\Customer\Http\RememberedSignIn;
 use Modules\Customer\Persistence\Models\Customer;
 use Modules\Shared\Context\Actor;
 use Modules\Shared\Context\ActorType;
@@ -29,10 +30,12 @@ final class CustomerSession
     public function __construct(
         private readonly AuthService $auth,
         private readonly CurrentContext $context,
+        private readonly RememberedSignIn $remembered,
     ) {}
 
     public function handle(Request $request, Closure $next, string $mode = 'optional'): Response
     {
+        $this->remembered->restore($request);
         $token = (string) $request->session()->get(self::SESSION_KEY, '');
         $customer = $token === '' ? null : ($this->resolved($request, $token) ?? $this->auth->authenticate($token));
 

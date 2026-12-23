@@ -147,6 +147,7 @@ final class AccountSettingsController
         $this->accounts->deleteAccount($customer->id, $data['password'] ?? null, $data['code'] ?? null);
 
         // Ẩn danh hoá đã thu hồi mọi token; bỏ phiên web để không còn dấu vết đăng nhập.
+        NativeCustomerSignIn::forget($request);
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

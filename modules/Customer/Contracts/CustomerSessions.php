@@ -18,6 +18,11 @@ interface CustomerSessions
     /** Khách đã nhận diện của request (middleware `vani.customer` / `vani.customer-session`): `$request->attributes->get(...)` → model khách (đọc `id`; cần dữ liệu khách thì `Customers::find($id)` → `CustomerData`), null = chưa đăng nhập. */
     public const string REQUEST_ATTRIBUTE = 'customer';
 
+    /** Cookie "Ghi nhớ đăng nhập" của storefront native (mã hoá, HttpOnly): giữ token khách để mở lại phiên web đã hết hạn. */
+    public const string REMEMBER_COOKIE = 'vani_remember';
+
+    public const int REMEMBER_DAYS = 30;
+
     /** Lý do phải xác minh khi đăng ký (0.5.197): cài đặt cửa hàng yêu cầu. */
     public const string REGISTRATION_REASON_SETTING = 'setting';
 

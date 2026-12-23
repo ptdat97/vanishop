@@ -44,7 +44,7 @@ const t = (key, replace = {}) => Object.entries(replace).reduce((text, [name, va
  * `code`. Theme con / plugin dùng lại:
  *   vani.cart.get() · add(variantId, quantity, options) · addItems([{variant_id, quantity}]) · update(lineId, quantity) · remove(lineId) · select(lineIds)
  *   vani.cart.applyVoucher(code, replace?) · removeVoucher(code?) · open(state?) · close()   (0.5.194: tối đa một mã mỗi loại)
- *   vani.auth.login(email, password) · logout()
+ *   vani.auth.login(email, password, remember = false) · logout()
  *   vani.search.suggest(q) · listing(url)        vani.request(method, url, data, { as, signal, timeout, headers, keepalive, redirect, csrf })
  *   vani.toast.show(message, type, duration) · queue(…) · dismiss()   (0.5.241: giữa màn hình, message là chữ thuần — toast.js)
  *     Toast plugin khai báo bằng storefrontToast(): phát sự kiện `vani:toast` { id, params }.

@@ -59,14 +59,19 @@ final class AccountController
 
     /**
      * Email + mật khẩu → đăng nhập, gộp giỏ vãng lai. JSON (`window.vani.auth.login`): `{signed_in, message, redirect,
-     * csrf_token}` — phiên được cấp lại nên JS phải dùng `csrf_token` mới cho request sau.
+     * csrf_token}` — phiên được cấp lại nên JS phải dùng `csrf_token` mới cho request sau. `remember` = 1: giữ đăng nhập 30 ngày.
      */
     public function authenticate(LoginRequest $request): RedirectResponse|JsonResponse
     {
         $data = $request->validated();
         $session = $this->sessions->loginWithPassword($data['email'], $data['password'], (string) $request->ip(), 'web');
 
-        return $this->signedIn($request, $session['token'], $session['customer']->id);
+        $response = $this->signedIn($request, $session['token'], $session['customer']->id);
+        if ($request->boolean('remember')) {
+            NativeCustomerSignIn::remember($session['token']);
+        }
+
+        return $response;
     }
 
     public function register(Request $request): View|RedirectResponse
@@ -181,6 +186,7 @@ final class AccountController
     public function logout(Request $request): RedirectResponse|JsonResponse
     {
         $this->sessions->logout((string) $request->session()->get(self::TOKEN, ''));
+        NativeCustomerSignIn::forget($request);
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

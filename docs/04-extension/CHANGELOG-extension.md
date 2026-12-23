@@ -10,6 +10,8 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Mới — ghi nhớ đăng nhập trên website:** `window.vani.auth.login(email, password, remember = false)`; hằng `CustomerSessions::REMEMBER_COOKIE`, `REMEMBER_DAYS`. `CustomerSignIn::signIn()` không đổi chữ ký; plugin đăng nhập (OTP, mạng xã hội) giữ hành vi cũ, không ghi nhớ. Không phá vỡ.
+
 - **Mới — `Ordering\Contracts\OrderReasonLabels` (tag `vani.ordering.reason_labels`, L132):** plugin khai nhãn cho mã lý do nó ghi vào lịch sử đơn; trang đơn Admin hiện chữ, mã lưu và mã gửi ra ngoài giữ nguyên. Không phá vỡ. Plugin đi kèm đã dùng: `vani.cod`.
 
 - **Đổi — đơn đổi hàng dùng loại tin riêng `exchange_placed`** thay cho `order_placed` (thêm biến `original_order_number`). **Plugin cần cập nhật:** kênh ZNS/SMS muốn báo đơn đổi hàng phải có mẫu cho loại tin này; chưa có mẫu thì kênh đó không gửi.

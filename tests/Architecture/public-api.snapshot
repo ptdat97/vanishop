@@ -500,6 +500,8 @@ interface Modules\Customer\Contracts\CustomerSegments
   assignGroup(int $customerId, ?int $groupId, string $source): void
 interface Modules\Customer\Contracts\CustomerSessions
   const REQUEST_ATTRIBUTE = 'customer'
+  const REMEMBER_COOKIE = 'vani_remember'
+  const REMEMBER_DAYS = 30
   const REGISTRATION_REASON_SETTING = 'setting'
   const REGISTRATION_REASON_EXISTING_CUSTOMER = 'existing_customer'
   register(string $email, string $password, string $fullName, string $phone, bool $marketingEmail = false, string $ip = '', ?string $device = NULL): array

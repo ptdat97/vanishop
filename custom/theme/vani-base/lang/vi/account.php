@@ -5,6 +5,7 @@ return [
     'enter_deletion_code' => 'Nhập mã xác nhận đã gửi cho bạn',
     'marketing_title' => 'Nhận tin',
     'marketing_email_label' => 'Nhận ưu đãi và tin mới qua email. Bạn có thể huỷ bất cứ lúc nào.',
+    'remember_me' => 'Ghi nhớ đăng nhập',
     'resend_deletion_code' => 'Gửi lại mã',
     'save_preferences' => 'Lưu lựa chọn',
     'send_deletion_code' => 'Gửi mã xác nhận',

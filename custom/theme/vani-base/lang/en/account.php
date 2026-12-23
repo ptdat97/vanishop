@@ -5,6 +5,7 @@ return [
     'enter_deletion_code' => 'Enter the confirmation code we sent you',
     'marketing_title' => 'Newsletter',
     'marketing_email_label' => 'Email me offers and news. You can unsubscribe at any time.',
+    'remember_me' => 'Remember me',
     'resend_deletion_code' => 'Resend code',
     'save_preferences' => 'Save preferences',
     'send_deletion_code' => 'Send confirmation code',

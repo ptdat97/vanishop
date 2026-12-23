@@ -136,7 +136,7 @@ export function createSession({ urls, cartPage, t }) {
     }
 
     const auth = {
-        login: (email, password) => request('POST', urls.login_authenticate, { email, password }),
+        login: (email, password, remember = false) => request('POST', urls.login_authenticate, { email, password, remember }),
         logout: () => request('POST', urls.logout),
     };
 
@@ -282,7 +282,7 @@ export function createSession({ urls, cartPage, t }) {
                 if (errorBox) errorBox.hidden = true;
                 const data = new FormData(loginForm);
                 try {
-                    const result = await auth.login(String(data.get('email') ?? ''), String(data.get('password') ?? ''));
+                    const result = await auth.login(String(data.get('email') ?? ''), String(data.get('password') ?? ''), data.has('remember'));
                     window.location.href = result.redirect;
                 } catch (error) {
                     if (errorBox) {

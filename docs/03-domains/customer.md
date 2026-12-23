@@ -29,6 +29,7 @@
 
 - **Một tài khoản cho cả cửa hàng** (một website). Trang tài khoản ở `/tai-khoan`; lịch sử đơn gồm sản phẩm mọi brand.
 - **Đăng nhập mặc định bằng email + mật khẩu** (0.5.12). Hành vi đăng ký tuỳ cấu hình ở đoạn dưới; khi cần xác minh, thông tin chờ nằm trong cache, chưa ghi tài khoản. Hoàn tất xác minh mới tạo tài khoản — hoặc biến hồ sơ khách vãng lai đã đặt hàng thành tài khoản — nên không ai nhận lịch sử đơn khi chưa chứng minh email/SĐT tương ứng. `customers.email_verified_at`: đổi email trong hồ sơ thì bỏ dấu xác minh (link đặt lại mật khẩu xác minh lại).
+- **Ghi nhớ đăng nhập:** form email + mật khẩu của website có ô "Ghi nhớ đăng nhập", không tích sẵn. Tích → giữ đăng nhập 30 ngày kể từ lần đăng nhập đó; không tích → hết phiên web (mặc định 2 giờ không thao tác) phải đăng nhập lại. Đăng xuất, đặt lại mật khẩu, khoá hoặc xoá tài khoản là hết hiệu lực; đổi mật khẩu thì thiết bị khác bị đăng xuất. Đăng ký, OTP và mạng xã hội chưa có ô này. Cơ chế: [security §5](../15-security/security.md#5-bảo-mật-ứng-dụng).
 - **Xác minh khi đăng ký (0.5.114)** — Admin → Cài đặt → Bán hàng & thuế → "Xác minh khi khách đăng ký" (`core.customer.registration_verification`): form đăng ký gồm họ tên, email, **SĐT** (bắt buộc), mật khẩu.
   - **Không** — tạo tài khoản và đăng nhập ngay khi điền đủ thông tin (email, SĐT chưa xác minh; khách xác minh email sau ở Hồ sơ).
   - **Email** (mặc định) — link xác minh như trên.

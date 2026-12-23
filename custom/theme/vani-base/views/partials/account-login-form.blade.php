@@ -12,6 +12,7 @@
         </x-slot:aside>
         <x-theme::input :id="$idPrefix . '-password'" name="password" type="password" autocomplete="current-password" required />
     </x-theme::field>
+    <x-theme::checkbox name="remember" value="1" label-class="py-3">{{ __('theme::account.remember_me') }}</x-theme::checkbox>
     <p role="alert" class="text-xs text-danger" data-vani-form-error @if (! $errorMessage) hidden @endif>{{ $errorMessage }}</p>
     <x-theme::button type="submit" block>{{ __('theme::account.sign_in') }}</x-theme::button>
 </form>

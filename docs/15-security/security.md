@@ -83,6 +83,7 @@ Phân quyền theo team ở **mức module** (Owner 2026-11-19): team không là
 - Chuẩn tham chiếu: **OWASP ASVS Level 2**, OWASP Top 10.
 - Validation bằng Form Request; không `$request->all()` vào mass assignment.
 - CSRF cho web, CORS chặt cho API; header bảo mật (CSP, HSTS, X-Frame-Options).
+- "Ghi nhớ đăng nhập" của khách: cookie `vani_remember` (mã hoá, HttpOnly, `SameSite=Lax`, `Secure` theo `SESSION_SECURE_COOKIE`, 30 ngày) chứa token khách; chỉ đặt khi khách tích ô. `Customer\Http\RememberedSignIn` kiểm token trong DB rồi mới mở lại phiên và cấp ID phiên mới; token đã thu hồi thì cookie bị xoá. Test: `RememberSignInTest`.
 - Rate limit: đăng nhập, OTP (theo SĐT + IP, chống SMS pumping), áp voucher (chống dò mã), tra cứu đơn.
 - Upload: kiểm tra MIME, giới hạn dung lượng, lưu S3 private, quét virus cho file import.
 - Secret: `.env`/secret manager, không commit; xoay vòng key tích hợp định kỳ.
