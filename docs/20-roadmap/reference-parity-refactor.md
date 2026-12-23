@@ -537,7 +537,7 @@ Tổng hợp giới hạn đã biết của các lát R1–R3. Không làm trong
 | L131 ✅ (2026-12-22) | Dọn lượt Workflow sau 90 ngày xoá luôn khoá chống trùng, nên luật "mỗi khách một lần" gửi tin, ghi chú, chuyển nhóm lần nữa cho đơn sau. Xong: lượt mang khoá theo khách không bị dọn | plugin `vani.workflow` | [Đặc tả §6](../05-plugin/specs/workflow.md) |
 | L132 ✅ (2026-12-23) | Lịch sử đơn hiện mã lý do do plugin ghi (`cod_auto_confirm`). Xong: contract `OrderReasonLabels` để plugin khai nhãn, `vani.cod` đã dùng; mã trong payload `order.confirmed` giữ nguyên. Tắt plugin thì đơn cũ lại hiện mã | Ordering, plugin `vani.cod` | [catalog](../04-extension/extension-point-catalog.md) |
 | L133 ✅ (2026-12-23) | Đơn giao thất bại rồi huỷ biến mất khỏi "Lợi nhuận sau trả hàng và phí giao", lợi nhuận ròng cao hơn thật. Xong: báo cáo trừ phí hãng của mọi kiện đã rời kho, kể cả của đơn đã huỷ | Ordering, `vani.reports` | `OrderStatistics::placedOrderDays(…, cancelled: true)` |
-| L134 ✅ (2026-12-23) | Đơn thay thế khi đổi hàng làm lệch "Số đơn", "Giá trị TB/đơn", "Giảm giá"; "Lợi nhuận gộp" trừ giá vốn hai lần cho một lần đổi. Xong: không đếm đơn thay thế, giá vốn chỉ tính phần chênh. Số đơn ở hồ sơ khách và điều kiện Workflow vẫn đếm đơn thay thế | Ordering, `vani.reports` | `OrderStatistics::exchangeOrders()` |
+| L134 ✅ (2026-12-23) | Đơn thay thế khi đổi hàng làm lệch "Số đơn", "Giá trị TB/đơn", "Giảm giá"; "Lợi nhuận gộp" trừ giá vốn hai lần cho một lần đổi. Xong: không đếm đơn thay thế, giá vốn chỉ tính phần chênh. Số đơn ở hồ sơ khách và điều kiện Workflow cũng không đếm đơn thay thế; hồ sơ đã lưu từ trước tự đúng lại ở lần đặt hoặc huỷ đơn kế tiếp của khách | Ordering, `vani.reports` | `OrderStatistics::exchangeOrders()` |
 
 ## 7. Quyết định của Owner (2026-11-03)
 

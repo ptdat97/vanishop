@@ -104,7 +104,12 @@ final class EloquentOrderReader implements OrderReader
         $row = Order::query()
             ->where('customer_id', $customerId)
             ->where('order_status', '!=', OrderStatus::Cancelled->value)
-            ->selectRaw('count(*) as orders_count, coalesce(sum(total_amount), 0) as total_spent, min(placed_at) as first_order_at, max(placed_at) as last_order_at')
+            // Đơn thay thế khi đổi hàng không phải một lần mua; tiền khách bù chênh vẫn là chi tiêu.
+            ->selectRaw(
+                'coalesce(sum(case when source <> ? then 1 else 0 end), 0) as orders_count, coalesce(sum(total_amount), 0) as total_spent, '
+                .'min(case when source <> ? then placed_at end) as first_order_at, max(case when source <> ? then placed_at end) as last_order_at',
+                ['exchange', 'exchange', 'exchange'],
+            )
             ->toBase()
             ->first();
 

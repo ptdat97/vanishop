@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Modules\Ordering\Contracts\Data\SalesBucket;
+use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Contracts\OrderStatistics;
 
 /*
@@ -60,4 +61,15 @@ it('customerMonthly: mỗi tháng số đơn và tổng tiền đơn của khác
         ['2026-09', '09/2026', 2, 500_000],
         ['2026-10', '10/2026', 0, 0],
     ]);
+});
+
+it('customerStats: đơn đổi hàng không phải một lần mua, tiền bù chênh vẫn là chi tiêu (L134)', function () {
+    detailStatsOrder('2026-09-01 03:00:00', total: 300_000, customerId: 5);
+    detailStatsOrder('2026-09-05 03:00:00', total: 200_000, customerId: 5);
+    detailStatsOrder('2026-09-09 03:00:00', total: 50_000, customerId: 5, source: 'exchange');
+    detailStatsOrder('2026-09-10 03:00:00', total: 900_000, customerId: 5, status: 'cancelled');
+
+    $reader = app(OrderReader::class);
+    expect($reader->customerStats(5))->toBe(['orders_count' => 2, 'total_spent' => 550_000, 'first_order_at' => '2026-09-01 03:00:00', 'last_order_at' => '2026-09-05 03:00:00'])
+        ->and($reader->customerStats(6))->toBe(['orders_count' => 0, 'total_spent' => 0, 'first_order_at' => null, 'last_order_at' => null]);
 });

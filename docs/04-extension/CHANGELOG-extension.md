@@ -10,6 +10,8 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Đổi — `OrderReader::customerStats()` (L134):** `orders_count`, `first_order_at`, `last_order_at` không tính đơn thay thế khi đổi hàng; `total_spent` vẫn cộng tiền khách bù chênh. Muốn biết một đơn có phải đơn đầu tiên thì kiểm thêm `OrderData::$parentOrderId === null`.
+
 - **Mới — `OrderStatistics::exchangeOrders()`, `placedOrderDays(…, cancelled: true)` (L133, L134):** đơn thay thế khi đổi hàng kèm giá vốn; đơn đã huỷ trong kỳ (tính phí hãng của đơn giao thất bại). **Đổi — `totals`, `daily`, `summarize`, `breakdown`:** đơn thay thế khi đổi hàng không còn đếm vào số đơn, số khách, giảm giá; tiền bù chênh vẫn là doanh thu; `breakdown` theo nguồn đơn giữ nguyên. Class tự implement contract phải thêm hàm (không plugin nào trong repo). Plugin đi kèm đã dùng: `vani.reports`.
 
 - **Sửa — `ReturnStatistics::byVariant()`, `byOrders()`:** `refund_amount` là tiền thực hoàn thay cho giá trị hàng trả. Đổi hàng không hoàn tiền thì bằng 0, hoàn ít hơn thì theo số đã hoàn; yêu cầu chưa hoàn tất vẫn là số dự kiến. Trước đây mỗi lần đổi size làm "Lợi nhuận ròng" thấp đi đúng giá bán của món đổi. Chữ ký không đổi; plugin đi kèm hưởng ngay: `vani.reports`.

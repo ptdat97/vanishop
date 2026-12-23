@@ -57,7 +57,8 @@ interface OrderReader
     public function customerOrderIds(int $customerId): array;
 
     /**
-     * Thống kê đơn (không tính đơn đã huỷ) của một khách.
+     * Thống kê đơn (không tính đơn đã huỷ) của một khách. Đơn thay thế khi đổi hàng không tính vào số đơn và ngày mua
+     * đầu/cuối; tiền khách bù chênh vẫn cộng vào `total_spent`.
      *
      * @return array{orders_count: int, total_spent: int, first_order_at: ?string, last_order_at: ?string}
      */
