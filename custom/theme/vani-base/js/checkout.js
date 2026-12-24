@@ -1,5 +1,8 @@
+// Entry riêng của trang thanh toán (nạp sau app.js): trang khác không tải.
+mountCheckout(window.vani);
+
 /** `toast`: báo đã áp / đổi / bỏ mã giảm giá (câu do server trả kèm vùng tóm tắt); mã bị từ chối nhắc tại chỗ. */
-export function mountCheckout({ toast }) {
+function mountCheckout({ toast }) {
     const form = document.querySelector('form[data-checkout-form]');
     if (!form) return;
 
@@ -139,8 +142,17 @@ export function mountCheckout({ toast }) {
         syncBusyState();
     });
     ward?.addEventListener('vani:wards-state', syncBusyState);
+    // Đổi nước giao: gửi form như nút "Áp dụng" để trang dựng lại theo thị trường của nước đó, giữ thông tin liên hệ đã gõ.
+    form.querySelector('[data-checkout-country]')?.addEventListener('change', async (event) => {
+        const { rememberCountry } = await import('./ship-to.js');
+        rememberCountry(event.target.dataset.checkoutCountry, event.target.value);
+        const action = Object.assign(document.createElement('input'), { type: 'hidden', name: 'action', value: 'quote' });
+        form.append(action);
+        form.submit();
+        action.remove(); // khách bấm Quay lại thì form không còn ở chế độ tính lại
+    });
     form.addEventListener('change', (event) => {
-        if (event.target.matches('[data-ward-select], input[name="contact[phone]"], input[name="shipping_method"], input[name="payment_method"]')) {
+        if (event.target.matches('[data-ward-select], input[name="shipping_address[postal_code]"], input[name="contact[phone]"], input[name="shipping_method"], input[name="payment_method"]')) {
             void requote();
         } else if (event.target.matches('[data-province-select]') && pending) {
             pending.abort();
@@ -159,9 +171,10 @@ export function mountCheckout({ toast }) {
         if (!option?.dataset.fields) return;
         void requote(async () => {
             const fields = JSON.parse(option.dataset.fields);
-            ['contact.full_name', 'contact.phone', 'shipping_address.street_line', 'shipping_address.province_name', 'shipping_address.ward_name'].forEach((key) => {
+            ['contact.full_name', 'contact.phone', 'shipping_address.street_line', 'shipping_address.province_name', 'shipping_address.ward_name', 'shipping_address.city', 'shipping_address.region', 'shipping_address.postal_code'].forEach((key) => {
                 const input = form.elements.namedItem(key.replace(/^(\w+)\.(\w+)$/, '$1[$2]'));
-                if (input && fields[key] !== undefined) input.value = fields[key];
+                // Bang, mã bưu chính không phải địa chỉ nào cũng có: xoá giá trị của địa chỉ trước.
+                if (input && (fields[key] !== undefined || /region|postal_code/.test(key))) input.value = fields[key] ?? '';
             });
             const province = form.querySelector('[data-province-select]');
             if (province && fields['shipping_address.province_code']) {

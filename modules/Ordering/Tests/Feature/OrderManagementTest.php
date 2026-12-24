@@ -162,6 +162,21 @@ it('Admin: đổi địa chỉ trước khi giao (lưu địa chỉ cũ trong l�
     $this->put("{$this->admin}/{$order->id}/shipping-address", [...$address, 'lock_version' => $order->fresh()->lock_version])->assertSessionHasErrors('business');
 });
 
+it('Admin: đổi địa chỉ của đơn giao nước ngoài giữ nguyên nước, bắt buộc trường theo nước đó', function () {
+    ($this->place)();
+    $order = ($this->order)();
+    $order->update(['shipping_address' => ['country_code' => 'US', 'street_line' => '1 Main St', 'city' => 'Austin', 'region' => 'TX', 'postal_code' => '78701',
+        'province_code' => '', 'province_name' => '', 'ward_code' => '', 'ward_name' => '']]);
+    ($this->staff)();
+    $change = fn (array $address) => $this->put("{$this->admin}/{$order->id}/shipping-address", ['street_line' => '9 Oak St', 'reason' => 'Khách đổi', 'lock_version' => $order->fresh()->lock_version, ...$address]);
+
+    $change(['region' => 'TX', 'postal_code' => '75001'])->assertSessionHasErrors('city');
+    $change(['city' => 'Dallas', 'postal_code' => '75001'])->assertSessionHasErrors('business'); // Mỹ cần bang
+    $change(['city' => 'Dallas', 'region' => 'TX', 'postal_code' => '75001'])->assertSessionHasNoErrors();
+
+    expect($order->fresh()->shipping_address)->toMatchArray(['country_code' => 'US', 'city' => 'Dallas', 'postal_code' => '75001', 'street_line' => '9 Oak St', 'province_name' => '']);
+});
+
 it('lưu nguồn đơn từ X-Vani-Source và snapshot thương hiệu trên dòng đơn', function () {
     $this->headers = ['X-Vani-Source' => 'app'];
     ($this->place)();

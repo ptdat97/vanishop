@@ -231,7 +231,7 @@ function toggleVoucher(voucher: { id: number; status: string }): void {
         <FormField :label="t('promotion::admin.promotions_form.discount_type')" :error="form.errors.action_type">
             <Select v-model="form.action_type" :options="actionOptions" />
         </FormField>
-        <FormField v-if="currencies.length > 1 || (promotion?.currency_code ?? currencies[0].code) !== currencies[0].code" :label="t('promotion::admin.promotions_form.currency')" :hint="t('promotion::admin.promotions_form.currency_hint', { currency: currencies[0].code })" :error="form.errors.currency_code">
+        <FormField data-promotion-currency v-if="currencies.length > 1 || (promotion?.currency_code ?? currencies[0].code) !== currencies[0].code" :label="t('promotion::admin.promotions_form.currency')" :hint="t('promotion::admin.promotions_form.currency_hint', { currency: currencies[0].code })" :error="form.errors.currency_code">
             <Select v-model="form.currency_code" :options="currencyOptions" />
         </FormField>
         <FormField v-if="percentageAction" :label="t('promotion::admin.promotions_form.discount_percentage')" :error="form.errors.action_config">

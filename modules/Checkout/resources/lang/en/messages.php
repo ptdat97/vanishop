@@ -9,7 +9,7 @@ return [
     'name_required' => 'Please enter the recipient name.',
     'phone_invalid' => 'The phone number is not valid.',
     'country_unavailable' => 'We do not ship to this country yet.',
-    'country_currency_mismatch' => 'Your cart is priced in :currency and cannot be shipped to this country. Please change "Ship to" and start a new cart.',
+    'country_currency_mismatch' => 'Your cart is priced in :currency and cannot be shipped to this country. Please change "Ship to" to this country so the cart can be repriced.',
     'address_invalid' => 'Invalid province or ward.',
     'address_required' => 'Please enter the full shipping address.',
     'shipping_unavailable' => 'The shipping method is not available.',

@@ -21,7 +21,7 @@ export default defineConfig({
     plugins: [
         vuedraggableWithoutEval,
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/admin.ts', 'custom/theme/vani-base/css/app.css', 'custom/theme/vani-base/js/app.js', 'modules/Ordering/resources/js/print.js'],
+            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/admin.ts', 'custom/theme/vani-base/css/app.css', 'custom/theme/vani-base/js/app.js', 'custom/theme/vani-base/js/checkout.js', 'modules/Ordering/resources/js/print.js'],
             refresh: ['resources/views/**', 'modules/**/resources/**', 'custom/**'],
             fonts: [
                 bunny('Instrument Sans', {

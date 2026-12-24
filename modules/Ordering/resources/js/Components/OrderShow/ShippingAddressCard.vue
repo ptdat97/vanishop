@@ -15,6 +15,8 @@ const props = defineProps<{
     addressLines: string[];
     lockVersion: number;
     canEdit: boolean;
+    /** Nước không dùng tỉnh/phường: nhập thành phố, bang, mã bưu chính. */
+    international: boolean;
     addressDirectory: AddressDirectory | null;
 }>();
 
@@ -32,6 +34,9 @@ function addressData() {
             props.address.province_name ?? '',
         province_code:
             props.address.province_code ?? '',
+        city: props.address.city ?? '',
+        region: props.address.region ?? '',
+        postal_code: props.address.postal_code ?? '',
         reason: '',
         lock_version: props.lockVersion,
     };
@@ -234,7 +239,19 @@ onBeforeUnmount(() => {
                     " :class="inputClass" />
             </FormField>
 
-            <template v-if="addressDirectory">
+            <template v-if="international">
+                <FormField :label="t('ordering::admin.orders_show.city')" :error="addressForm.errors.city" required>
+                    <input v-model="addressForm.city" :class="inputClass" />
+                </FormField>
+                <FormField :label="t('ordering::admin.orders_show.region')" :error="addressForm.errors.region">
+                    <input v-model="addressForm.region" :class="inputClass" />
+                </FormField>
+                <FormField :label="t('ordering::admin.orders_show.postal_code')" :error="addressForm.errors.postal_code">
+                    <input v-model="addressForm.postal_code" :class="inputClass" />
+                </FormField>
+            </template>
+
+            <template v-else-if="addressDirectory">
                 <FormField for="order-province" :label="t(
                     'ordering::admin.orders_show.province_city',
                 )

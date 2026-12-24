@@ -7,6 +7,7 @@ namespace Modules\Storefront\Http\Controllers\Web;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
 use Modules\Customer\Contracts\CustomerAccounts;
 use Modules\Customer\Contracts\CustomerRejected;
 use Modules\Customer\Contracts\CustomerSessions;
@@ -19,6 +20,7 @@ use Modules\Customer\Contracts\Requests\ProfileRequest;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Application\AddressOptions;
 use Modules\Storefront\Application\NativeCustomerSignIn;
+use Modules\Storefront\Application\ShipTo;
 use Modules\Storefront\Application\SignedInCustomer;
 
 /**
@@ -33,6 +35,7 @@ final class AccountSettingsController
         private readonly CustomerAccounts $accounts,
         private readonly AddressOptions $addressOptions,
         private readonly SignedInCustomer $signedIn,
+        private readonly ShipTo $shipTo,
     ) {}
 
     public function profile(Request $request): View
@@ -206,13 +209,11 @@ final class AccountSettingsController
      */
     private function addressForm(Request $request, ?array $address): View
     {
-        $directory = $this->addressOptions->directory();
-        $province = (string) $request->old('province_code', $address['province_code'] ?? '');
+        $country = (string) $request->old('country_code', $address['country_code'] ?? $this->shipTo->country($request));
 
         return view('theme::pages.account.address-form', [
             'address' => $address,
-            'provinces' => $directory?->provinces(),
-            'wards' => $directory === null || $province === '' ? [] : $directory->wards($province),
+            'format' => $this->addressOptions->form($country, (string) $request->old('province_code', $address['province_code'] ?? ''), App::getLocale()),
         ]);
     }
 

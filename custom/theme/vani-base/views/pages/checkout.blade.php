@@ -4,6 +4,10 @@
 
 @section('chrome', 'checkout')
 
+@push('head')
+    @vite('custom/theme/vani-base/js/checkout.js')
+@endpush
+
 @section('content')
     {{-- $form (CheckoutForm): values = giá trị từng ô (lần gửi trước hoặc điền sẵn từ tài khoản), saved_addresses, errors = tóm tắt lỗi. --}}
     @php
@@ -62,8 +66,8 @@
                             <x-theme::field for="checkout-saved-address" :label="__('theme::checkout.saved_address')" variant="checkout">
                                 <x-theme::select id="checkout-saved-address" data-checkout-saved-address>
                                     <option value="">{{ __('theme::checkout.choose_saved_address') }}</option>
-                                    @foreach ($form['saved_addresses'] as $address)
-                                        <option value="{{ $address['id'] }}" data-fields="{{ json_encode($address['fields'], JSON_UNESCAPED_UNICODE) }}">{{ $address['label'] }}</option>
+                                    @foreach ($form['saved_addresses'] as $saved)
+                                        <option value="{{ $saved['id'] }}" data-fields="{{ json_encode($saved['fields'], JSON_UNESCAPED_UNICODE) }}">{{ $saved['label'] }}</option>
                                     @endforeach
                                 </x-theme::select>
                             </x-theme::field>
@@ -74,7 +78,7 @@
                         ['contact.phone', 'contact[phone]', __('theme::common.phone_number'), 'tel', 'tel', 'tel', ''],
                         ['contact.email', 'contact[email]', __('theme::checkout.email_optional'), 'email', 'email', 'email', 'sm:col-span-2'],
                     ] as [$key, $name, $label, $type, $autocomplete, $inputmode, $span])
-                        <x-theme::field :for="$key" :label="$label" variant="checkout" @class(['min-w-0', $span])>
+                        <x-theme::field :for="$key" :label="$label" :hint="$key === 'contact.phone' && $address['international'] ? __('theme::common.international_phone_hint') : null" variant="checkout" @class(['min-w-0', $span])>
                             <x-theme::input :id="$key" :name="$name" :type="$type" :autocomplete="$autocomplete" :inputmode="$inputmode" :value="$values[$key] ?? ''" />
                         </x-theme::field>
                     @endforeach
@@ -88,11 +92,28 @@
                 {{-- Địa chỉ giao hàng --}}
                 <fieldset class="{{ $groupClass }}">
                     <legend class="vani-checkout-heading">{{ __('theme::common.delivery_address') }}</legend>
-                    @if ($provinces !== null)
+                    @if (count($address['countries']) > 1)
+                        {{-- Đổi nước: checkout.js ghi "Giao đến" rồi gửi form tính lại, vì tiền tệ, phí giao và các ô địa chỉ đều đổi theo. --}}
+                        <x-theme::field for="country_code" error="shipping_address.country_code" :label="__('theme::common.country')" variant="checkout" class="min-w-0 sm:col-span-2">
+                            <x-theme::select id="country_code" name="shipping_address[country_code]" autocomplete="country" data-checkout-country="{{ $address['cookie'] }}">
+                                @foreach ($address['countries'] as $option)
+                                    <option value="{{ $option['country'] }}" @selected($option['country'] === $address['country'])>{{ $option['label'] }} ({{ $option['currency'] }})</option>
+                                @endforeach
+                            </x-theme::select>
+                        </x-theme::field>
+                    @elseif ($address['international'])
+                        <input type="hidden" name="shipping_address[country_code]" value="{{ $address['country'] }}">
+                    @endif
+                    @if ($address['international'])
+                        <x-theme::field for="shipping_address.street_line" :label="__('theme::common.street_address')" variant="checkout" class="min-w-0 sm:col-span-2">
+                            <x-theme::input id="shipping_address.street_line" name="shipping_address[street_line]" autocomplete="address-line1" :value="$values['shipping_address.street_line'] ?? ''" />
+                        </x-theme::field>
+                        @include('theme::partials.international-address', ['prefix' => 'shipping_address', 'format' => $address, 'variant' => 'checkout'])
+                    @elseif ($address['provinces'] !== null)
                         <x-theme::field for="province_code" error="shipping_address.province_code" :label="__('theme::common.province_city')" variant="checkout" class="min-w-0">
                             <x-theme::select id="province_code" name="shipping_address[province_code]" autocomplete="address-level1" data-province-select data-wards-url="{{ url('/api/storefront/v1/address/provinces') }}">
                                 <option value="">{{ __('theme::common.select_province') }}</option>
-                                @foreach ($provinces as $province)
+                                @foreach ($address['provinces'] as $province)
                                     <option value="{{ $province['code'] }}" @selected(($values['shipping_address.province_code'] ?? '') === $province['code'])>{{ $province['name'] }}</option>
                                 @endforeach
                             </x-theme::select>
@@ -101,8 +122,8 @@
                             {{-- Lọc danh sách phường/xã gõ không dấu (app.js hiện ô khi danh sách dài). --}}
                             <input type="search" hidden placeholder="{{ __('theme::common.search_ward_hint') }}" aria-label="{{ __('theme::common.search_ward') }}" aria-controls="ward_code" autocomplete="off" class="vani-checkout-input mt-2" data-ward-filter>
                             <x-theme::select id="ward_code" name="shipping_address[ward_code]" autocomplete="address-level2" data-ward-select>
-                                <option value="">{{ $wards === [] ? __('theme::common.select_province_first') : __('theme::common.select_ward') }}</option>
-                                @foreach ($wards as $ward)
+                                <option value="">{{ $address['wards'] === [] ? __('theme::common.select_province_first') : __('theme::common.select_ward') }}</option>
+                                @foreach ($address['wards'] as $ward)
                                     <option value="{{ $ward['code'] }}" @selected(($values['shipping_address.ward_code'] ?? '') === $ward['code'])>{{ $ward['name'] }}</option>
                                 @endforeach
                             </x-theme::select>

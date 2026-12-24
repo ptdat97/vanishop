@@ -6,7 +6,6 @@ import { createSession } from './session.js';
 import { mountProduct } from './product.js';
 import { mountVariantPickers } from './product-variants.js';
 import { mountQuantitySteppers } from './quantity.js';
-import { mountCheckout } from './checkout.js';
 import { createToast, mountDeclaredToasts, mountPageToasts, pageToast, removeWithAnimation } from './toast.js';
 /* Basecoat (chỉ JS, không CSS): lõi trước rồi tới component; tự gắn vào phần tử có lớp móc, kể cả HTML dựng lại sau. */
 import 'basecoat-css/basecoat';
@@ -23,6 +22,7 @@ mountMainMenu();
 mountFooterSections();
 // Chỉ cửa hàng có hơn một thị trường mới có ô "Giao đến".
 if (document.querySelector('[data-vani-ship-to]')) import('./ship-to.js').then(({ mountShipTo }) => mountShipTo());
+if (document.querySelector('[data-address-country]')) import('./address-form.js').then(({ mountAddressForm }) => mountAddressForm());
 
 /*
  * Đảo tương tác của vani-base (ADR-025): HTML render sẵn ở server (SEO, hiển thị nhanh), JS gắn tương tác.
@@ -356,7 +356,6 @@ document.querySelectorAll('[data-province-select]').forEach((province) => {
     });
 });
 
-mountCheckout({ toast });
 
 // Form cần xác nhận (xoá địa chỉ…).
 document.querySelectorAll('form[data-confirm]').forEach((form) => {

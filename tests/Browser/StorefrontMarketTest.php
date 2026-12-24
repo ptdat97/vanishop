@@ -2,6 +2,7 @@
 
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
+use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
 use Modules\Pricing\Application\ListPriceSync;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Shared\Contracts\MarketSetup;
@@ -9,6 +10,7 @@ use Modules\Shared\Domain\Money\ExchangeRate;
 use Modules\Shared\Domain\Money\Money;
 
 require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
+require_once __DIR__.'/../../modules/Customer/Tests/Feature/CustomerTestHelpers.php';
 
 beforeEach(function () {
     config(['vanishop.storefront.page_cache.mode' => 'app']);
@@ -48,4 +50,37 @@ it('điện thoại: đổi ngôn ngữ và "Giao đến" ở chân trang; lọc
         ->assertDontSee('Áo rẻ')
         ->assertNoJavaScriptErrors();
     expect($page->script('document.documentElement.scrollWidth <= innerWidth'))->toBeTrue();
+});
+
+it('checkout: đổi nước thì tổng và ô địa chỉ đổi theo, giữ thông tin liên hệ đã gõ', function () {
+    visit("/san-pham/{$this->s->product->slug}?sku={$this->s->sku}")->on()->mobile()
+        ->click('Mua ngay')
+        ->assertPathIs('/thanh-toan')
+        ->assertVisible('#province_code')
+        ->fill('#contact\\.full_name', 'Lan Trần')
+        ->select('#country_code', 'US')
+        ->assertVisible('#shipping_address\\.city')
+        ->assertMissing('#province_code')
+        ->assertValue('#country_code', 'US')
+        ->assertValue('#contact\\.full_name', 'Lan Trần')
+        ->assertSee('19,99 $')
+        ->assertScript('document.documentElement.scrollWidth <= innerWidth', true)
+        ->assertNoJavaScriptErrors();
+});
+
+it('sổ địa chỉ: đổi nước thì đổi bộ ô, lưu được địa chỉ nước ngoài', function () {
+    $customer = H::account('0912345678');
+    visit('/tai-khoan/dang-nhap')->on()->mobile()
+        ->fill('email', $customer->email)->fill('password', H::PASSWORD)
+        ->click('form[data-vani-login]:has(#vani-page-login-email) button[type="submit"]')->assertPathIs('/tai-khoan')
+        ->navigate('/tai-khoan/dia-chi/them')
+        ->assertVisible('#province_code')->assertMissing('#city')
+        ->fill('#full_name', 'Lan')->fill('#phone', '+14155550100')
+        ->select('#country_code', 'US')
+        ->assertMissing('#province_code')->assertVisible('#city')->assertMissing('#region-hint')
+        ->fill('#city', 'Austin')->fill('#region', 'TX')->fill('#postal_code', '78701')->fill('#street_line', '1 Congress Ave')
+        ->click('form:has(#street_line) button[type="submit"]')
+        ->assertPathIs('/tai-khoan/dia-chi')
+        ->assertSee('Austin, TX 78701')
+        ->assertNoJavaScriptErrors();
 });

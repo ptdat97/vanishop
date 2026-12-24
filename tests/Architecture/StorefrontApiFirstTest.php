@@ -525,8 +525,7 @@ const STOREFRONT_VIEW_DATA = [
         'vouchers' => 'CartVoucher',
         'voucherNotice' => 'view-only: nhắc mã bị từ chối lúc gửi form (flash) — API trả `rejected_vouchers` trong quote',
         'idempotencyKey' => 'view-only: khoá chống gửi trùng sinh cho form; client API tự sinh `Idempotency-Key`',
-        'provinces' => 'AddressOptions',
-        'wards' => 'AddressOptions',
+        'address' => 'AddressOptions',
     ],
     'storefront.order' => [
         'order' => 'OrderPresenter',
@@ -555,13 +554,11 @@ const STOREFRONT_VIEW_DATA = [
     'storefront.account.addresses' => ['addresses' => 'CustomerSessions'],
     'storefront.account.addresses.create' => [
         'address' => 'view-only: địa chỉ đang sửa (null khi thêm) — GET /me/addresses',
-        'provinces' => 'AddressOptions',
-        'wards' => 'AddressOptions',
+        'format' => 'AddressOptions',
     ],
     'storefront.account.addresses.edit' => [
         'address' => 'view-only: địa chỉ đang sửa — một phần tử của GET /me/addresses',
-        'provinces' => 'AddressOptions',
-        'wards' => 'AddressOptions',
+        'format' => 'AddressOptions',
     ],
     'storefront.account.delete' => [
         'customer' => 'CustomerSessions',

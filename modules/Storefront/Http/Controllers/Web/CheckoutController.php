@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Str;
 use Illuminate\Support\ViewErrorBag;
 use Modules\Cart\Contracts\Data\CartKey;
@@ -52,21 +53,17 @@ final class CheckoutController
             return redirect()->to(LocalizedUrls::route('storefront.cart'));
         }
 
-        $old = (array) $request->old();
         // Mã của giỏ (ADR-044): mã khách vừa gõ đã được thêm vào giỏ khi gửi form (store); bị từ chối thì một dòng nhắc kèm lý do
         // (flash `voucher_notice`). Mã đã gắn mà báo giá không nhận **không** tự bỏ (0.5.194): ô mã hiện lý do, khách tự bỏ.
         $customer = $request->attributes->get(CustomerSessions::REQUEST_ATTRIBUTE);
         $errors = $request->session()->get('errors');
-        $form = $this->form->for($old, $customer === null ? null : (int) $customer->id, $errors instanceof ViewErrorBag ? $errors->getBag('default') : null);
+        $form = $this->form->for($request, $customer === null ? null : (int) $customer->id, $errors instanceof ViewErrorBag ? $errors->getBag('default') : null);
         // Báo giá theo đúng giá trị đang hiện trên form (cả địa chỉ điền sẵn): phí giao của hãng có thể theo địa chỉ.
         $checkoutQuote = $this->checkout->quote(CheckoutRequestForm::build(Arr::undot($form['values']), $key, (string) $request->attributes->get(ResolveStorefrontContext::SOURCE_ATTRIBUTE, 'web')));
         $quote = $this->presenter->quote($checkoutQuote);
         $voucherNotice = $request->session()->get('voucher_notice');
         $vouchers = $this->voucherBox($key, $checkoutQuote->totals, $quote['rejected_vouchers']);
         $quote['rejected_vouchers'] = [];
-
-        $directory = $this->addresses->directory();
-        $province = $form['values']['shipping_address.province_code'] ?? '';
 
         return view('theme::pages.checkout', [
             'quote' => $quote,
@@ -75,9 +72,8 @@ final class CheckoutController
             'vouchers' => $vouchers,
             'voucherNotice' => $voucherNotice,
             'idempotencyKey' => (string) Str::ulid(),
-            // Có danh mục địa giới (plugin): chọn tỉnh/phường; không có: nhập tự do.
-            'provinces' => $directory?->provinces(),
-            'wards' => $directory === null || $province === '' ? [] : $directory->wards($province),
+            // Ô địa chỉ theo nước giao — AddressOptions::form().
+            'address' => $this->addresses->form($form['country'], $form['values']['shipping_address.province_code'] ?? '', App::getLocale()),
         ]);
     }
 

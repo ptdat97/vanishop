@@ -282,8 +282,8 @@ final class OrderController
             'variantChoices' => Inertia::optional(fn (): array => app(LineVariantChoices::class)->forOrder($order->id)),
             // Có danh mục địa giới: form đổi địa chỉ chọn tỉnh/phường (phường tải qua Storefront API).
             'addressLines' => AddressLines::of($detail->shippingAddress),
-            // Form đổi địa chỉ chỉ có ô tỉnh/phường của nước cửa hàng (ADR-061: form nước khác ở đợt 3).
-            'addressEditable' => $addresses->country($detail->shippingAddress) === Countries::store(),
+            // Nước không dùng tỉnh/phường (ADR-061): form đổi địa chỉ nhập thành phố, bang, mã bưu chính.
+            'addressInternational' => $addresses->country($detail->shippingAddress) !== Countries::store(),
             'addressDirectory' => ($directory = $addresses->directory()) === null ? null : [
                 'provinces' => $directory->provinces(),
                 'wards' => ($code = (string) ($detail->shippingAddress['province_code'] ?? '')) === '' ? [] : $directory->wards($code),
@@ -562,7 +562,7 @@ final class OrderController
 
     public function updateAddress(Order $order, ShippingAddressRequest $request, OrderCommands $commands): RedirectResponse
     {
-        $address = $request->safe()->only(['province_code', 'province_name', 'ward_code', 'ward_name', 'street_line']);
+        $address = $request->safe()->only(['province_code', 'province_name', 'ward_code', 'ward_name', 'city', 'region', 'postal_code', 'street_line']);
         $commands->changeShippingAddress($order->id, $address, (string) $request->validated('reason'), (int) $request->validated('lock_version'));
 
         return back()->with('success', __('ordering::messages.address_changed'));

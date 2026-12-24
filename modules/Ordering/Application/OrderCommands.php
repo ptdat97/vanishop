@@ -126,7 +126,7 @@ final class OrderCommands implements OrderActions
     /**
      * Có danh mục địa giới: mã tỉnh/phường phải hợp lệ, tên lấy theo danh mục (cùng quy tắc checkout).
      *
-     * @param  array{province_code: string, province_name?: string|null, ward_code: string, ward_name?: string|null, street_line: string}  $address
+     * @param  array{province_code?: string|null, province_name?: string|null, ward_code?: string|null, ward_name?: string|null, city?: string|null, region?: string|null, postal_code?: string|null, street_line: string}  $address
      */
     public function changeShippingAddress(int $orderId, array $address, string $reason, int $expectedLockVersion): void
     {

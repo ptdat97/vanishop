@@ -64,6 +64,7 @@ custom/theme/vani-base/
 ├── theme.json            # tên, parent, blocks hỗ trợ, token mặc định, menus, settings (đầu/chân trang)
 ├── views/                # layouts, components, pages (pdp, plp, cart, checkout, account)
 ├── css/app.css           # @theme dùng CSS variables từ token
+├── js/checkout.js        # Entry riêng, chỉ trang thanh toán nạp
 └── js/app.js             # JS tăng cường (gallery Swiper/PhotoSwipe, giỏ mini, gợi ý tìm kiếm…)
 ```
 
@@ -133,12 +134,14 @@ StorefrontExtras có block `extras_featured_collection` tại Admin → Giao di�
 
 ## 3b. Thị trường và "Giao đến"
 
-> **Implemented** ([ADR-061](../19-adr/ADR-061-cross-border-markets.md) đợt 2). Chỉ bật thị trường mặc định thì không có gì ở mục này hiện ra.
+> **Implemented** ([ADR-061](../19-adr/ADR-061-cross-border-markets.md) đợt 2, 3). Chỉ bật thị trường mặc định thì không có gì ở mục này hiện ra.
 
 - Thị trường của request (`Shared\Http\RequestMarket`), theo thứ tự: header `X-Vani-Market` (chỉ Storefront API) → nước trong cookie `vani_ship_to` → thị trường mặc định của ngôn ngữ. Mã lạ hoặc thị trường đang tắt bị bỏ qua. Trang HTML không đọc header.
 - Thị trường quyết định tiền tệ của giá, lọc và sắp xếp theo giá, giỏ. Giỏ trên website chuyển theo thị trường đang xem ở lần đọc kế tiếp, tính lại giá và báo món chưa bán ở đó; giỏ qua API giữ tiền tệ tới khi gọi `PUT /carts/{id}/market`.
 - Cache trang, cache API và `SharedPageData` tách theo thị trường. Ở chế độ `cdn`, trang chỉ được CDN giữ khi khách xem đúng thị trường mặc định của URL; quy tắc cần đặt ở CDN: [operations](../18-operations/operations.md).
 - Theme: `$shell['ship_to']` (`null` khi chỉ có một thị trường) và `$seo['switcher']`, in ở `partials/layout/preferences`. `js/ship-to.js` ghi cookie rồi tải lại trang; đổi tiền tệ thì bỏ khoảng giá đang lọc.
+- Checkout có ô quốc gia khi cửa hàng giao hơn một nước. Đổi nước thì `js/checkout.js` ghi cookie rồi gửi form với `action=quote`: trang dựng lại theo thị trường mới, giữ thông tin liên hệ, bỏ địa chỉ của nước cũ. Địa chỉ đã lưu chỉ gợi ý địa chỉ của nước đang giao.
+- Ô địa chỉ của checkout và sổ địa chỉ lấy từ `AddressOptions::form()`: nước cửa hàng dùng tỉnh/phường, nước khác dùng `partials/international-address`. Sổ địa chỉ nhận mọi nước đang giao, `js/address-form.js` đổi bộ ô tại chỗ.
 - `price_min`, `price_max` trong URL và API theo đơn vị nhỏ nhất của tiền tệ. Ô nhập trên trang theo đơn vị chính, `listing.js` nhân `data-price-scale` khi gửi.
 - `GET /store` trả `market.current`, `market.options[]` để storefront ngoài tự làm ô chọn.
 

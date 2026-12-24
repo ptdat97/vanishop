@@ -34,4 +34,10 @@ return [
     'street_address' => 'Số nhà, đường',
     'track_order' => 'Tra cứu đơn hàng',
     'ward' => 'Phường/Xã',
+    'city' => 'Thành phố',
+    'country' => 'Quốc gia',
+    'international_phone_hint' => 'Nhập kèm mã nước, ví dụ +1 415 555 0100.',
+    'optional' => 'Không bắt buộc.',
+    'postal_code' => 'Mã bưu chính',
+    'region' => 'Bang/Vùng',
 ];

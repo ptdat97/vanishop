@@ -34,4 +34,10 @@ return [
     'street_address' => 'Street address',
     'track_order' => 'Track order',
     'ward' => 'Ward',
+    'city' => 'City',
+    'country' => 'Country',
+    'international_phone_hint' => 'Include the country code, for example +1 415 555 0100.',
+    'optional' => 'Optional.',
+    'postal_code' => 'Postal code',
+    'region' => 'State/Region',
 ];
