@@ -2,18 +2,21 @@
 import { t } from '@admin/i18n';
 import type { ListQuery } from '@admin/list';
 import type { FilterChip } from '@admin/listFilters';
+import SavedFilters from './SavedFilters.vue';
 
 /**
  * Thanh lọc danh sách Admin dùng chung (L99): slot mặc định chứa ô tìm (đặt đầu tiên) và các bộ lọc của trang; Enter trong ô
  * hoặc nút submit của trang → `submit`. Dưới thanh: chip các bộ lọc đang áp (`filterChips`/`extensionChips` từ
  * `@admin/listFilters`, lấy theo giá trị server đã áp) — bấm × → `remove(key)`, trang xoá bộ lọc đó rồi tải lại — và một nút
  * "Xoá bộ lọc" (`list.clear()`, giữ sắp xếp/số dòng/`keep`; trang cần hỏi trước — vd. còn ô chưa lưu — truyền `@clear`).
+ * Dưới cùng là bộ lọc nhân viên tự lưu (`SavedFilters`, L116); trang có dữ liệu chưa lưu truyền `canLeave` để hỏi trước.
  * Không đặt nút xoá bộ lọc riêng trên trang.
  */
 const props = defineProps<{
     list: Pick<ListQuery, 'clear' | 'loading'>;
     chips: FilterChip[];
     onClear?: () => void;
+    canLeave?: () => Promise<boolean>;
 }>();
 const emit = defineEmits<{ submit: []; remove: [key: string] }>();
 </script>
@@ -41,5 +44,6 @@ const emit = defineEmits<{ submit: []; remove: [key: string] }>();
                 {{ t('shared::admin.list_filter_bar.clear') }}
             </button>
         </div>
+        <SavedFilters :disabled="list.loading.value" :can-leave="canLeave" />
     </form>
 </template>

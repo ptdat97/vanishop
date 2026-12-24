@@ -143,8 +143,13 @@ function params(overrides: Partial<Criteria> & { page?: number; per_page?: numbe
     };
 }
 
+/** Còn ô chưa lưu thì hỏi trước khi rời kết quả đang xem. */
+async function canLeave(): Promise<boolean> {
+    return !dirty.value || (await confirmAction({ title: t('inventory::admin.stock_index.discard_dirty_unsaved_cells', { dirty: dirty.value }), confirmLabel: t('inventory::admin.stock_index.discard_changes'), tone: 'danger' })) !== false;
+}
+
 async function visit(query: Record<string, string | number | Record<string, string> | undefined>): Promise<void> {
-    if (dirty.value && (await confirmAction({ title: t('inventory::admin.stock_index.discard_dirty_unsaved_cells', { dirty: dirty.value }), confirmLabel: t('inventory::admin.stock_index.discard_changes'), tone: 'danger' })) === false) return;
+    if (!(await canLeave())) return;
     discard();
     clearSelection();
     list.visit(query);
@@ -372,7 +377,7 @@ onBeforeUnmount(() => runTimer && clearTimeout(runTimer));
         </template>
     </Offcanvas>
 
-    <ListFilterBar :list="list" :chips="chips" @submit="find" @remove="removeFilter" @clear="clearFilters">
+    <ListFilterBar :list="list" :chips="chips" :can-leave="canLeave" @submit="find" @remove="removeFilter" @clear="clearFilters">
         <input v-model="criteria.q" :class="[inputClass, 'max-w-sm']" :placeholder="t('inventory::admin.stock_index.product_name_silk_dress_code')" :aria-label="t('inventory::admin.stock_index.search')" />
         <div class="flex-[1_1_9rem] sm:w-44 sm:flex-none"><Select v-model="criteria.filter" :options="filterOptions" :aria-label="t('inventory::admin.stock_index.availability')" /></div>
         <div v-for="filter in optionFilters" :key="filter.code" class="flex-[1_1_9rem] sm:w-36 sm:flex-none">

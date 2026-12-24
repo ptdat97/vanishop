@@ -11,6 +11,7 @@ use Inertia\Inertia;
 use Inertia\Middleware;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\RichTextEditor;
+use Modules\Identity\Application\SavedFilters;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Shared\Domain\Money\Currency;
@@ -94,6 +95,7 @@ final class HandleInertiaRequests extends Middleware
             'navigationGroups' => fn (): array => $staff instanceof StaffUser ? app(AdminNavigation::class)->visibleGroups($visibleNavigation()) : [],
             // Trang con của mục menu đang mở: layout vẽ thanh tab (≥ 2 tab) và sáng mục `menu` trên sidebar.
             'navigationTabs' => fn (): array => $staff instanceof StaffUser ? app(AdminNavigation::class)->tabsFor($request->route()?->getName()) : ['menu' => null, 'tabs' => []],
+            'savedFilters' => fn (): ?array => $staff instanceof StaffUser ? $this->savedFilters($request, $staff) : null,
             // media: Thư viện ảnh cho modal chọn ảnh (MediaPicker); null khi nhân viên không có quyền media.view.
             'urls' => fn (): array => $staff instanceof StaffUser ? [
                 'logout' => route('admin.logout'),
@@ -102,6 +104,21 @@ final class HandleInertiaRequests extends Middleware
                 'media' => Gate::forUser($staff)->allows('media.view') ? route('admin.media.index') : null,
             ] : [],
         ];
+    }
+
+    /**
+     * Bộ lọc nhân viên đã lưu cho danh sách đang mở (`SavedFilters.vue`); trang có tham số trên đường dẫn (chi tiết, sửa) → null.
+     *
+     * @return array{url: string, screen: string, items: list<array{id: int, name: string, query: string}>}|null
+     */
+    private function savedFilters(Request $request, StaffUser $staff): ?array
+    {
+        $screen = $request->route()?->getName();
+        if ($screen === null || $request->route()->parameterNames() !== []) {
+            return null;
+        }
+
+        return ['url' => route('admin.saved-filters.store'), 'screen' => $screen, 'items' => app(SavedFilters::class)->forScreen($staff->id, $screen)];
     }
 
     private function richTextEditor(): ?string

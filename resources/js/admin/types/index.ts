@@ -72,6 +72,13 @@ export interface NavigationTab {
     current: boolean;
 }
 
+/** Bộ lọc nhân viên tự lưu cho danh sách đang mở (L116); `query` không có "?" và số trang. */
+export interface SavedFilter {
+    id: number;
+    name: string;
+    query: string;
+}
+
 export interface SharedProps {
     app: { name: string; locale: string; locales: StoreLocaleOption[]; defaultLocale: string; money: MoneyRules; currencies: CurrencyDifferences; clock: StoreClockRules; localeUrl: string };
     /** Chuỗi giao diện Vue theo `namespace::admin` (ADR-049) — đọc qua `t()`/`tc()` của `@admin/i18n`. */
@@ -82,6 +89,7 @@ export interface SharedProps {
     navigationGroups: NavigationGroup[];
     /** Mục menu chứa trang đang mở + tab trang con của mục đó (`AdminNavigation::tabsFor`). */
     navigationTabs?: { menu: string | null; tabs: NavigationTab[] };
+    savedFilters?: { url: string; screen: string; items: SavedFilter[] } | null;
     urls: { logout?: string; profile?: string; media?: string | null; search?: string };
     [key: string]: unknown;
 }

@@ -15,6 +15,19 @@ export function hasFilters(search: string, keep: string[] = []): boolean {
     return found;
 }
 
+/** Khoá query không thuộc bộ lọc lưu sẵn: phân trang và trạng thái nhất thời của trang (hộp nhập file, lượt nhập đang chạy). */
+const NOT_SAVED = ['page', 'per_page', 'import', 'import_run'];
+
+/** Query string để lưu hoặc so bộ lọc: bỏ giá trị rỗng và `NOT_SAVED`, xếp theo khoá nên hai URL cùng bộ lọc cho cùng chuỗi. */
+export function savedQuery(search: string): string {
+    const entries: string[][] = [];
+    new URLSearchParams(search).forEach((value, key) => {
+        if (value !== '' && !NOT_SAVED.includes(key)) entries.push([key, value]);
+    });
+
+    return new URLSearchParams(entries.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))).toString();
+}
+
 /** Một bộ lọc đang áp, hiện dạng chip "Nhãn: giá trị" trên `ListFilterBar` (bấm × để bỏ). */
 export interface FilterChip {
     key: string;

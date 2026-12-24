@@ -218,6 +218,15 @@ return [
         'clear' => 'Clear filters',
         'search' => 'Search',
     ],
+    'saved_filters' => [
+        'mine' => 'My filters:',
+        'save' => 'Save this filter',
+        'save_hint' => 'The current tab and sorting are saved too. Using the name of an existing filter replaces it. Only you can see this filter.',
+        'name' => 'Filter name',
+        'name_placeholder' => 'e.g. My COD orders to ship',
+        'delete' => 'Delete filter :name',
+        'delete_confirm' => 'Delete the filter ":name"?',
+    ],
     'period_picker' => [
         'apply' => 'View',
         'from' => 'From',

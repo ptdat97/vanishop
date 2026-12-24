@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
+use Modules\Identity\Application\SavedFilters;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 
@@ -66,4 +67,20 @@ it('kiểm kê trên máy tính bảng dọc: ô số đếm đủ rộng để 
     expect($page->script($width))->toBeGreaterThan(120)
         ->and($page->script('() => document.documentElement.scrollWidth'))->toBeLessThanOrEqual(390);
     $page->assertNoJavaScriptErrors();
+});
+
+it('lưới tồn: còn ô chưa lưu thì hỏi trước khi mở bộ lọc lưu sẵn, huỷ thì giữ số đang nhập (L116)', function () {
+    app(SavedFilters::class)->save((int) auth('staff')->id(), 'admin.inventory.stock.index', 'Đầm', 'q=DAM01');
+    $dialog = '[role="alertdialog"]';
+
+    $page = visit('/admin/inventory/stock')->fill('[data-cell="0-0"]', '9')
+        ->click('[data-saved-filter-open]')->assertVisible($dialog)
+        ->click($dialog.' button[type="button"]')->assertNotPresent($dialog)
+        ->assertValue('[data-cell="0-0"]', '9');
+    expect($page->script('() => location.search'))->not->toContain('q=');
+
+    $page->click('[data-saved-filter-open]')->click($dialog.' button[type="submit"]')
+        ->assertPresent('[data-filter-chip="q"]')
+        ->assertValue('[data-cell="0-0"]', '5')
+        ->assertNoJavaScriptErrors();
 });

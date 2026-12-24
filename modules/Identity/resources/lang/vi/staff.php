@@ -25,4 +25,8 @@ return [
     'profile_saved' => 'Đã lưu hồ sơ.',
     'password_changed' => 'Đã đổi mật khẩu.',
     'current_password_wrong' => 'Mật khẩu hiện tại không đúng.',
+    'saved_filter_created' => 'Đã lưu bộ lọc ":name".',
+    'saved_filter_replaced' => 'Đã thay bộ lọc ":name".',
+    'saved_filter_deleted' => 'Đã xoá bộ lọc.',
+    'saved_filter_limit' => 'Mỗi danh sách lưu tối đa :max bộ lọc. Xoá bớt rồi lưu lại.',
 ];

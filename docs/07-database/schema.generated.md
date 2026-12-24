@@ -132,6 +132,7 @@
 | [`staff_invite_tokens`](#staff_invite_tokens) | 3 |
 | [`staff_password_reset_tokens`](#staff_password_reset_tokens) | 3 |
 | [`staff_role_assignments`](#staff_role_assignments) | 5 |
+| [`staff_saved_filters`](#staff_saved_filters) | 7 |
 | [`staff_users`](#staff_users) | 10 |
 | [`stock_count_lines`](#stock_count_lines) | 7 |
 | [`stock_counts`](#stock_counts) | 10 |
@@ -2320,6 +2321,22 @@ Index: PK (email)
 Index: PK (id); index (role_id); unique (staff_user_id, role_id)
 
 Khoá ngoại: role_id → roles(id); staff_user_id → staff_users(id) on delete cascade
+
+## staff_saved_filters
+
+| Cột | Kiểu | Null | Mặc định |
+|---|---|---|---|
+| `id` | bigint unsigned |  |  |
+| `staff_user_id` | bigint unsigned |  |  |
+| `screen` | varchar(120) |  |  |
+| `name` | varchar(60) |  |  |
+| `query` | text |  |  |
+| `created_at` | timestamp | có |  |
+| `updated_at` | timestamp | có |  |
+
+Index: PK (id); index (staff_user_id, screen)
+
+Khoá ngoại: staff_user_id → staff_users(id) on delete cascade
 
 ## staff_users
 

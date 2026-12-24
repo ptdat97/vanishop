@@ -218,6 +218,15 @@ return [
         'clear' => 'Xoá bộ lọc',
         'search' => 'Tìm',
     ],
+    'saved_filters' => [
+        'mine' => 'Bộ lọc của tôi:',
+        'save' => 'Lưu bộ lọc này',
+        'save_hint' => 'Lưu cả tab và cách sắp xếp đang xem. Trùng tên với bộ lọc đã có thì thay bộ lọc cũ. Chỉ bạn thấy bộ lọc này.',
+        'name' => 'Tên bộ lọc',
+        'name_placeholder' => 'vd. Đơn COD chờ giao của tôi',
+        'delete' => 'Xoá bộ lọc :name',
+        'delete_confirm' => 'Xoá bộ lọc ":name"?',
+    ],
     'period_picker' => [
         'apply' => 'Xem',
         'from' => 'Từ ngày',

@@ -62,3 +62,27 @@ it('thanh lọc Tồn kho trên máy tính: ô tìm, ô chọn và nút Lọc n�
     $centers = $page->script('() => [...document.querySelectorAll("[data-list-filters] > div:first-child > *")].map((e) => { const box = e.getBoundingClientRect(); return Math.round(box.top + box.height / 2); })');
     expect(max($centers) - min($centers))->toBeLessThanOrEqual(2);
 });
+
+it('bộ lọc lưu sẵn (L116): lưu kèm tab, mở lại đúng ô lọc, xoá; tải lại trang vẫn còn', function () {
+    $page = visit('/admin/fulfillment/shipments')->assertMissing('[data-saved-filters]');
+    $page->navigate('/admin/fulfillment/shipments?queue=to_book&order=VN01&page=1')
+        ->click('[data-saved-filter-save]')
+        ->fill('[role="alertdialog"] input, [role="dialog"] input', 'Chờ gửi hàng')
+        ->click('[role="alertdialog"] button[type="submit"], [role="dialog"] button[type="submit"]')
+        ->assertSee('Đã lưu bộ lọc "Chờ gửi hàng".')
+        ->assertPresent('[data-saved-filter="Chờ gửi hàng"] [aria-current="page"]')
+        ->assertMissing('[data-saved-filter-save]');
+
+    $page->navigate('/admin/fulfillment/shipments')
+        ->assertMissing('[data-filter-chip="order"]')
+        ->click('[data-saved-filter="Chờ gửi hàng"] [data-saved-filter-open]')
+        ->assertPresent('[data-status-tab="to_book"][aria-current="page"]')
+        ->assertSeeIn('[data-filter-chip="order"]', 'VN01');
+    expect($page->script('() => [...document.querySelectorAll("[data-list-filters] input")].some((input) => input.value === "VN01")'))->toBeTrue();
+
+    $page->click('[data-saved-filter-delete]')
+        ->click('[role="alertdialog"] button[type="submit"], [role="dialog"] button[type="submit"]')
+        ->assertMissing('[data-saved-filter]')
+        ->assertPresent('[data-saved-filter-save]')
+        ->assertNoJavaScriptErrors();
+});

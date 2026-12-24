@@ -18,6 +18,7 @@ Nhân viên, vai trò theo phạm vi (Owner/location), đăng nhập Admin, nh�
 - `roles`
 - `role_permissions`
 - `staff_role_assignments`
+- `staff_saved_filters`
 - `audit_logs`
 - `audit_logs_archive`
 

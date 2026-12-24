@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 // Chạy bằng `npm run test:admin` (tsc biên dịch listFilters.ts ra node_modules/.cache/vani-admin).
-import { extensionChips, filterChips, hasFilters, restoreListUrl } from '../../../../node_modules/.cache/vani-admin/listFilters.js';
+import { extensionChips, filterChips, hasFilters, restoreListUrl, savedQuery } from '../../../../node_modules/.cache/vani-admin/listFilters.js';
 
 test('phân trang, số dòng, sắp xếp không phải bộ lọc', () => {
     assert.equal(hasFilters(''), false);
@@ -44,4 +44,10 @@ test('quay lại danh sách: lấy bộ lọc đã xem của đúng danh sách �
     assert.equal(restoreListUrl('/admin/orders?stage=to_ship', '/admin/orders?q=1'), '/admin/orders?stage=to_ship');
     assert.equal(restoreListUrl('/admin/shipments', null), '/admin/shipments');
     assert.equal(restoreListUrl('http://shop.test/admin/shipments', '/admin/shipments?q=GHN'), 'http://shop.test/admin/shipments?q=GHN');
+});
+
+test('query để lưu bộ lọc: bỏ số trang, giá trị rỗng, trạng thái nhất thời; giữ tab và sắp xếp; không phụ thuộc thứ tự', () => {
+    assert.equal(savedQuery('?status=paid&page=3&per_page=50&q=&import_run=abc&sort=total&direction=desc'), 'direction=desc&sort=total&status=paid');
+    assert.equal(savedQuery('ext[vani-x]=vip&q=đầm'), savedQuery('?q=%C4%91%E1%BA%A7m&ext%5Bvani-x%5D=vip'));
+    assert.equal(savedQuery('page=2'), '');
 });

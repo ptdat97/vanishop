@@ -25,4 +25,8 @@ return [
     'profile_saved' => 'Profile saved.',
     'password_changed' => 'Password changed.',
     'current_password_wrong' => 'The current password is incorrect.',
+    'saved_filter_created' => 'Filter ":name" saved.',
+    'saved_filter_replaced' => 'Filter ":name" replaced.',
+    'saved_filter_deleted' => 'Filter deleted.',
+    'saved_filter_limit' => 'Each list keeps at most :max filters. Delete one, then save again.',
 ];
