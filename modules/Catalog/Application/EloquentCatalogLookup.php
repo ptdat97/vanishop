@@ -13,11 +13,15 @@ use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Persistence\Models\Category;
 use Modules\Catalog\Persistence\Models\Product;
 use Modules\Catalog\Persistence\Models\ProductCollection;
+use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Shared\Domain\Text\VietnameseText;
 
 final class EloquentCatalogLookup implements CatalogLookup
 {
-    public function __construct(private readonly CategoryTreeQuery $categories) {}
+    public function __construct(
+        private readonly CategoryTreeQuery $categories,
+        private readonly PageCacheTags $pageTags,
+    ) {}
 
     public function visible(string $kind, array $ids, string $locale): array
     {
@@ -36,6 +40,22 @@ final class EloquentCatalogLookup implements CatalogLookup
         };
 
         return array_column($found, null, 'id');
+    }
+
+    public function collectionCovers(array $ids): array
+    {
+        // Đổi ảnh bìa hoặc ẩn bộ sưu tập thì trang đang hiện ảnh này phải dựng lại.
+        $this->pageTags->add(PageCacheTags::CATALOG_TAXONOMY);
+        if ($ids === []) {
+            return [];
+        }
+
+        return ProductCollection::query()->whereIn('id', $ids)->where('status', 'active')->whereNotNull('image_media_id')
+            ->get(['id', 'image_media_id', 'image_mobile_media_id'])
+            ->mapWithKeys(fn (ProductCollection $collection): array => [$collection->id => [
+                'desktop' => (int) $collection->image_media_id,
+                ...($collection->image_mobile_media_id === null ? [] : ['mobile' => $collection->image_mobile_media_id]),
+            ]])->all();
     }
 
     public function adminCategories(array $ids, string $locale): array

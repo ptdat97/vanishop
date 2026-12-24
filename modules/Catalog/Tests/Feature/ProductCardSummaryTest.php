@@ -29,7 +29,7 @@ function cardMedia(string $name): Media
 /**
  * Sản phẩm có `$colors` màu × 2 size; SKU size thứ hai của màu thứ hai có ảnh; thêm một màu chưa có SKU.
  *
- * @return array{product: int, colors: list<string>, image: string} `image` = checksum của ảnh (URL ảnh dựng theo checksum)
+ * @return array{product: int, colors: list<string>, image: string, second_color_variant: int} `image` = checksum của ảnh (URL ảnh dựng theo checksum)
  */
 function cardProduct(int $colors): array
 {
@@ -47,7 +47,7 @@ function cardProduct(int $colors): array
     $media = cardMedia("p{$product->id}");
     T::seed(fn () => $variants[1][1]->gallery()->create(['media_id' => $media->id, 'role' => 'gallery', 'position' => 1]));
 
-    return ['product' => $product->id, 'colors' => $codes, 'image' => $media->checksum];
+    return ['product' => $product->id, 'colors' => $codes, 'image' => $media->checksum, 'second_color_variant' => $variants[1][0]->id];
 }
 
 it('swatch thẻ sản phẩm theo thứ tự màu của sản phẩm, ảnh của SKU đầu tiên mang màu; số truy vấn không tăng theo số sản phẩm', function () {
@@ -62,7 +62,9 @@ it('swatch thẻ sản phẩm theo thứ tự màu của sản phẩm, ảnh c�
         expect(array_column($colors, 'code'))->toBe($expected['colors'])
             ->and($colors[0]['image_url'])->toBeNull()
             ->and($colors[1]['image_url'])->toContain($expected['image'])
-            ->and(end($colors)['image_url'])->toBeNull();
+            ->and(end($colors)['image_url'])->toBeNull()
+            ->and($colors[1]['sku'])->toBe(Variant::query()->findOrFail($expected['second_color_variant'])->sku)
+            ->and(end($colors)['sku'])->toBeNull();
     }
     expect($cards->keys()->all())->toBe([$second['product'], $first['product']])
         ->and($cards[$first['product']]['variant_ids'])->toHaveCount(6)

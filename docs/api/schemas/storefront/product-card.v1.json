@@ -117,6 +117,13 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "sku": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "SKU đang bán đầu tiên của màu, để mở trang chi tiết đúng màu; null khi màu chưa có SKU đang bán."
                     }
                 }
             }

@@ -10,6 +10,10 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Mới — `sku` trong ô màu của thẻ sản phẩm:** `colors[]` (`product-card.v1`, `ProductCards`) thêm `sku`: SKU đang bán đầu tiên của màu, null khi màu chưa có SKU đang bán. Client nối `?sku=` để mở trang chi tiết đúng màu.
+
+- **Mới — `CatalogLookup::collectionCovers()`:** ảnh bìa của bộ sưu tập đang hiển thị theo id, là cặp id media (máy tính, điện thoại) đưa vào `ContentImages::resolve()`.
+
 - **Đổi — SKU chưa bán ở thị trường đang xem (G49):** Storefront API `variants[].availability` và `inventory.availability_status` thêm `not_in_market`: khách xem bằng tiền tệ khác tiền tệ cửa hàng và SKU chưa có giá ở tiền tệ đó (trước: `out_of_stock`). Theme ghi "Chưa bán ở nơi giao đang chọn" thay cho "Hết hàng". Plugin chỉ xét `out_of_stock` (vd. `vani.back-in-stock`) không cần sửa; client coi mọi giá trị khác `out_of_stock` là mua được thì phải thêm giá trị này.
 
 - **Mới — trạng thái trên thẻ sản phẩm (G51):** thẻ (`product-card.v1`, `ProductCards`) thêm `availability_status`: `in_stock`, `out_of_stock`, `not_in_market` hoặc null. `not_in_market` = chưa SKU nào có giá ở thị trường đang xem; theme ghi "Chưa bán ở nơi giao đang chọn" thay cho "Hết hàng". `in_stock` giữ nguyên. Không có mức `low_stock` (chỉ ở trang chi tiết).

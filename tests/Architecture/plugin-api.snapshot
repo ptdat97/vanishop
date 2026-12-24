@@ -19,6 +19,7 @@ interface Modules\Catalog\Contracts\CatalogLookup
   3 => 'product',
 )
   visible(string $kind, array $ids, string $locale): array
+  collectionCovers(array $ids): array
   adminCategories(array $ids, string $locale): array
   search(string $kind, string $query, string $locale, int $limit = 20): array
 interface Modules\Catalog\Contracts\CatalogReader

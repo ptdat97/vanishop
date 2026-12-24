@@ -5,6 +5,7 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Application\Search\ProductListingProjector;
 use Modules\Catalog\Application\Taxonomy\OptionTypeService;
+use Modules\Catalog\Contracts\CatalogLookup;
 use Modules\Catalog\Contracts\CollectionDirectory;
 use Modules\Catalog\Persistence\Models\Attribute;
 use Modules\Catalog\Persistence\Models\Brand;
@@ -18,6 +19,7 @@ use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Inventory\Events\AvailabilityChanged;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
+use Modules\Shared\Contracts\PageCacheTags;
 
 require_once __DIR__.'/CatalogTestHelpers.php';
 require_once __DIR__.'/../../../Inventory/Tests/Feature/InventoryTestHelpers.php';
@@ -383,4 +385,19 @@ it('mã lọc tuỳ chọn đổi: điều kiện bộ sưu tập đổi theo; x
     $onlySpare->delete();
     T::seed(fn () => $options->deleteValue(OptionValue::query()->findOrFail($spare->id)));
     expect($tokens($bySize))->toBe(['SMALL']);
+});
+
+it('CatalogLookup trả cặp ảnh bìa của bộ sưu tập đang hiển thị; ẩn hoặc chưa có ảnh thì không có mặt; trang dùng ảnh làm mới khi catalog đổi', function () {
+    $media = fn (string $name): int => Media::query()->create(['disk' => 'public', 'path' => "media/{$name}.jpg", 'folder' => '', 'original_name' => "{$name}.jpg", 'mime_type' => 'image/jpeg', 'size_bytes' => 1, 'width' => 1, 'height' => 1, 'checksum' => hash('sha256', $name)])->id;
+    [$wide, $tall] = [$media('wide'), $media('tall')];
+    $create = fn (string $slug, array $attributes): int => T::seed(fn () => ProductCollection::query()->create(['slug' => $slug, 'status' => 'active', 'position' => 0, ...$attributes])->id);
+    $both = $create('both', ['image_media_id' => $wide, 'image_mobile_media_id' => $tall]);
+    $desktop = $create('desktop', ['image_media_id' => $wide]);
+    $hidden = $create('hidden', ['image_media_id' => $wide, 'status' => 'hidden']);
+    $plain = $create('plain', []);
+
+    expect(app(CatalogLookup::class)->collectionCovers([$both, $desktop, $hidden, $plain]))
+        ->toBe([$both => ['desktop' => $wide, 'mobile' => $tall], $desktop => ['desktop' => $wide]])
+        ->and(app(CatalogLookup::class)->collectionCovers([]))->toBe([])
+        ->and(app(PageCacheTags::class)->tags(50))->toContain(PageCacheTags::CATALOG_TAXONOMY);
 });

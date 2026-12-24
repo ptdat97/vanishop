@@ -456,9 +456,9 @@ final class StorefrontProductQuery
 
     /**
      * Swatch của thẻ sản phẩm: giá trị của trục đầu tiên kiểu ô màu mà SKU (đã nạp) dùng, theo thứ tự của sản phẩm; ảnh của
-     * swatch là ảnh đầu tiên của SKU đầu tiên mang giá trị đó.
+     * swatch là ảnh đầu tiên của SKU đầu tiên mang giá trị đó. `sku` = SKU đang bán đầu tiên của màu (`?sku=` ở trang chi tiết).
      *
-     * @return list<array{code: string, name: string|null, hex: string|null, family: string, image_url: string|null}>
+     * @return list<array{code: string, name: string|null, hex: string|null, family: string, image_url: string|null, sku: string|null}>
      */
     private function swatches(Product $product, string $locale): array
     {
@@ -478,6 +478,7 @@ final class StorefrontProductQuery
         return $this->axisValues($product, $axis, onlyUsed: false)->map(fn (OptionValue $value): array => [
             'code' => $value->code, 'name' => $value->translate('name', $locale), 'hex' => $value->hex, 'family' => (string) ($value->family ?? 'multi'),
             'image_url' => self::imageUrl(collect($variantsByValue[$value->id] ?? [])->flatMap(fn (Variant $variant) => $variant->gallery), 400),
+            'sku' => ($variantsByValue[$value->id][0] ?? null)?->sku,
         ])->values()->all();
     }
 

@@ -112,7 +112,7 @@ Extension contract không có abstract base: mở rộng bằng field tuỳ ch�
 | `CustomerNotes` | Ghi chú CSKH theo khách (nhân viên + plugin), hiện ở trang khách và trang đơn. **Implemented** (0.4.64, EP v3 X6) | Customer |
 | `PageSeo` | Trang storefront khai báo URL tương ứng theo ngôn ngữ + ngôn ngữ đã dịch (`alternates`), hoặc `noindex()`; layout sinh canonical/hreflang/robots/nút chuyển ngôn ngữ. **Implemented** (0.3.61, ADR-038) | Storefront |
 | `LinkResolver` | Phân giải `LinkTarget` → `ResolvedLink {url, label, exists}` theo ngôn ngữ, theo lô; loại đang có, tìm đối tượng. **Implemented** (0.3.58) | Storefront |
-| `CatalogLookup` | Đối tượng catalog đang hiển thị theo id (`category`, `collection`, `brand`, `product`), một truy vấn mỗi loại; tìm cho Admin. **Implemented** (0.3.58) | Catalog |
+| `CatalogLookup` | Đối tượng catalog đang hiển thị theo id (`category`, `collection`, `brand`, `product`), một truy vấn mỗi loại; ảnh bìa bộ sưu tập theo id (`collectionCovers`); tìm cho Admin. **Implemented** (0.3.58) | Catalog |
 | `CustomerAccounts` | Khách tự quản lý hồ sơ, mật khẩu, sổ địa chỉ, xoá tài khoản (`deletionBlockers`, `requestDeletionOtp`, `deleteAccount` — 0.3.57) (bề mặt ngoài Storefront API, vd. native storefront). **Implemented** (0.3.13) | Customer |
 | `CustomerApiSignIn` | Phản hồi đăng nhập của Storefront API sau khi một phương thức đăng nhập (plugin) đã cấp token: gộp giỏ vãng lai theo `cart_id` + `X-Vani-Cart-Token`, thân theo `customer-session.json`; `assertCart()` kiểm giỏ trước khi tạo phiên (0.5.162). Bản API của `CustomerSignIn`. **Implemented** (0.5.161, experimental; plugin `vani.phone-otp-login`) | Customer |
 | `Settings` | Đọc/ghi cấu hình và khai báo định nghĩa; cấu hình ở một cấp cửa hàng. **Implemented** | Shared |

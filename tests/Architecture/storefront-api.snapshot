@@ -5513,6 +5513,7 @@ GET /pages/home security[none,customerBearer,firstPartySession]
     $.data[]^0.data.products[].colors[].hex: string|null optional
     $.data[]^0.data.products[].colors[].image_url: string|null optional
     $.data[]^0.data.products[].colors[].name: string|null optional
+    $.data[]^0.data.products[].colors[].sku: string|null optional
     $.data[]^0.data.products[].extensions: object optional
     $.data[]^0.data.products[].hover_image: object optional closed
     $.data[]^0.data.products[].hover_image.srcset: string|null optional
@@ -5642,6 +5643,7 @@ GET /products security[none,customerBearer,firstPartySession]
     $.data[].colors[].hex: string|null optional
     $.data[].colors[].image_url: string|null optional
     $.data[].colors[].name: string|null optional
+    $.data[].colors[].sku: string|null optional
     $.data[].extensions: object optional
     $.data[].hover_image: object optional closed
     $.data[].hover_image.srcset: string|null optional
@@ -5792,6 +5794,7 @@ GET /products/{slug} security[none,customerBearer,firstPartySession]
     $.data.links[].products[].colors[].hex: string|null optional
     $.data.links[].products[].colors[].image_url: string|null optional
     $.data.links[].products[].colors[].name: string|null optional
+    $.data.links[].products[].colors[].sku: string|null optional
     $.data.links[].products[].extensions: object optional
     $.data.links[].products[].hover_image: object optional closed
     $.data.links[].products[].hover_image.srcset: string|null optional

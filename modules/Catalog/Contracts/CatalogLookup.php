@@ -28,6 +28,15 @@ interface CatalogLookup
     public function visible(string $kind, array $ids, string $locale): array;
 
     /**
+     * Ảnh bìa của bộ sưu tập đang hiển thị, là cặp id media đưa thẳng vào {@see ContentImages::resolve()} với cỡ ảnh của khối.
+     * Bộ sưu tập ẩn hoặc chưa có ảnh bìa thì không có mặt.
+     *
+     * @param  list<int>  $ids
+     * @return array<int, array{desktop: int, mobile?: int}>
+     */
+    public function collectionCovers(array $ids): array;
+
+    /**
      * Danh mục theo ID cho form Admin, gồm danh mục đang ẩn.
      *
      * @param  list<int>  $ids
