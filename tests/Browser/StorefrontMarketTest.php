@@ -57,6 +57,7 @@ it('checkout: đổi nước thì tổng và ô địa chỉ đổi theo, giữ 
         ->click('Mua ngay')
         ->assertPathIs('/thanh-toan')
         ->assertVisible('#province_code')
+        ->assertMissing('[data-import-duties]')
         ->fill('#contact\\.full_name', 'Lan Trần')
         ->select('#country_code', 'US')
         ->assertVisible('#shipping_address\\.city')
@@ -64,6 +65,7 @@ it('checkout: đổi nước thì tổng và ô địa chỉ đổi theo, giữ 
         ->assertValue('#country_code', 'US')
         ->assertValue('#contact\\.full_name', 'Lan Trần')
         ->assertSee('19,99 $')
+        ->assertScript('document.querySelector("[data-import-duties]") !== null', true)
         ->assertScript('document.documentElement.scrollWidth <= innerWidth', true)
         ->assertNoJavaScriptErrors();
 });

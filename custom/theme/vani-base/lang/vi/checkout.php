@@ -23,6 +23,7 @@ return [
     'saved_address' => 'Địa chỉ đã lưu',
     'shipping' => 'Phí giao',
     'subtotal' => 'Tạm tính',
+    'import_duties_excluded' => 'Tổng tiền chưa gồm thuế nhập khẩu, thuế nội địa và phí hải quan tại nước nhận. Người nhận trả các khoản này.',
     'tax_included_amount' => 'Đã gồm thuế :amount',
     'total' => 'Tổng',
     'contact' => 'Liên hệ',

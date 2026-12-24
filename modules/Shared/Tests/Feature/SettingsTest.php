@@ -124,7 +124,7 @@ it('Admin → Cài đặt: form (lựa chọn lấy từ extension point), lưu/
     $this->get('/admin/settings')->assertInertia(fn (Assert $page) => $page->component('Extension::Settings/Index')
         ->where('system', fn (mixed $groups) => collect($groups)->pluck('code')->all() === ['system:store', 'system:appearance', 'system:seo', 'system:sales', 'system:inventory', 'system:orders', 'system:mail', 'markets', 'system:other']
             && collect($groups)->firstWhere('code', 'system:sales')['url'] === route('admin.settings.system', 'sales')
-            && collect($groups)->firstWhere('code', 'system:sales')['count'] === 10
+            && collect($groups)->firstWhere('code', 'system:sales')['count'] === 11
             && ! array_key_exists('fields', collect($groups)->first()))
         ->missing('plugins'));
 
@@ -133,7 +133,7 @@ it('Admin → Cài đặt: form (lựa chọn lấy từ extension point), lưu/
         ->where('namespace', 'core')
         ->where('title', 'Bán hàng & thuế')
         ->missing('nav')
-        ->where('fields', fn (mixed $fields) => collect($fields)->pluck('key')->sort()->values()->all() === ['cart.abandoned_after_minutes', 'cart.max_line_quantity', 'cart.max_lines', 'cart.ttl_days', 'customer.registration_verification', 'payment.capture_on', 'pricing.max_discount_percent', 'pricing.strategy', 'storefront.guest_checkout', 'tax.calculator']
+        ->where('fields', fn (mixed $fields) => collect($fields)->pluck('key')->sort()->values()->all() === ['cart.abandoned_after_minutes', 'cart.max_line_quantity', 'cart.max_lines', 'cart.ttl_days', 'customer.registration_verification', 'payment.capture_on', 'pricing.max_discount_percent', 'pricing.strategy', 'storefront.guest_checkout', 'tax.calculator', 'tax.international_calculator']
             && collect($fields)->firstWhere('key', 'tax.calculator')['options'] === ['none' => 'none', 'vn_vat_inclusive' => 'vn_vat_inclusive', 'zero_tax' => 'zero_tax']));
     $this->get('/admin/settings/khong-co')->assertNotFound();
     $this->get('/admin/settings/system/store')->assertNotFound(); // đường dẫn cũ đã gỡ (R39)

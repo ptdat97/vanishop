@@ -8,15 +8,22 @@ use Modules\Checkout\Contracts\Data\TotalsContext;
 use Modules\Checkout\Contracts\TaxCalculator;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Shared\Contracts\Settings;
+use Modules\Shared\Support\StoreCurrency;
 use RuntimeException;
 
 /**
  * TaxCalculator theo cấu hình `core.tax.calculator` của cửa hàng (mặc định `vanishop.tax.calculator`). Không có hiệu lực
  * (plugin thuế tắt) → mặc định → `none` của Core.
+ * Đơn ở tiền tệ khác tiền tệ cửa hàng là hàng xuất khẩu (ADR-061 §8): dùng cấu hình riêng `core.tax.international_calculator`,
+ * mặc định và dự phòng đều là `none`, không bao giờ rơi về cách tính thuế trong nước.
  * Không đăng ký vào tag — chỉ là điểm chọn.
  */
 final class ConfiguredTaxCalculator implements TaxCalculator
 {
+    public const string DOMESTIC = 'tax.calculator';
+
+    public const string INTERNATIONAL = 'tax.international_calculator';
+
     public function __construct(
         private readonly Extensions $extensions,
         private readonly Settings $settings,
@@ -30,8 +37,9 @@ final class ConfiguredTaxCalculator implements TaxCalculator
 
     public function calculate(TotalsContext $context): array
     {
-        $code = (string) $this->settings->get('core', 'tax.calculator', $this->defaultCode);
-        $calculator = $this->extensions->select(TaxCalculator::TAG, $code, $this->defaultCode)
+        [$setting, $default] = $context->currencyCode === StoreCurrency::code() ? [self::DOMESTIC, $this->defaultCode] : [self::INTERNATIONAL, NoTax::CODE];
+        $code = (string) $this->settings->get('core', $setting, $default);
+        $calculator = $this->extensions->select(TaxCalculator::TAG, $code, $default)
             ?? $this->extensions->select(TaxCalculator::TAG, NoTax::CODE);
 
         return $calculator instanceof TaxCalculator

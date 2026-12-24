@@ -21,6 +21,8 @@ return [
     ],
     'checkout_service_provider' => [
         'allow_guest_checkout' => 'Cho phép khách vãng lai đặt hàng',
+        'international_tax_calculation' => 'Cách tính thuế đơn quốc tế',
+        'international_tax_calculation_help' => 'Áp cho đơn ở tiền tệ khác tiền tệ của cửa hàng. Mặc định không tính thuế. Thuế nhập khẩu ở nước nhận không nằm trong số này: khách tự trả và được báo ở trang thanh toán.',
         'misplaced_calculators' => 'TotalsCalculator của plugin đặt sai chỗ: :calculators — plugin dùng priority 300–399 (sau khuyến mãi, trước phí giao) và mã không trùng.',
         'off_customers_must_sign_place' => 'Tắt: phải đăng nhập mới đặt được hàng — trang thanh toán chuyển sang đăng nhập, Storefront API trả 403 `checkout.sign_in_required`. Xem giá và thêm giỏ vẫn không cần đăng nhập.',
         'shipping_fee' => 'Phí giao hàng',

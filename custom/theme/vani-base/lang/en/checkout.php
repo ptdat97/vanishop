@@ -23,6 +23,7 @@ return [
     'saved_address' => 'Saved address',
     'shipping' => 'Shipping',
     'subtotal' => 'Subtotal',
+    'import_duties_excluded' => 'The total does not include import duties, taxes or customs fees charged in the destination country. The recipient pays these.',
     'tax_included_amount' => 'Tax included: :amount',
     'total' => 'Total',
     'contact' => 'Contact',

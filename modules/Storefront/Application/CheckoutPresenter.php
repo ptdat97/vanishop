@@ -21,6 +21,7 @@ use Modules\Promotion\Contracts\Data\VoucherRejection;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\MoneyFormatter;
+use Modules\Shared\Support\StoreCurrency;
 
 final class CheckoutPresenter
 {
@@ -100,6 +101,8 @@ final class CheckoutPresenter
             ], $totals->fees),
             'fees_total' => $this->money->toArray($totals->feeTotal()),
             'tax_included' => $this->money->toArray($totals->tax),
+            // Đơn giao ra nước ngoài (ADR-061 §8): người nhận trả thuế nhập khẩu và phí hải quan, chưa nằm trong `total`.
+            'import_duties_excluded' => $totals->currencyCode !== StoreCurrency::code(),
             'total' => $this->money->toArray($totals->grandTotal),
             'extra_fields' => $this->extraFields($totals),
         ];

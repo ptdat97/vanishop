@@ -15,6 +15,7 @@ use Modules\Returns\Contracts\Returns;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\MoneyFormatter;
 use Modules\Shared\Support\StoreClock;
+use Modules\Shared\Support\StoreCurrency;
 
 final class OrderPresenter
 {
@@ -96,6 +97,8 @@ final class OrderPresenter
             'fees' => array_map(fn (array $fee): array => ['code' => $fee['code'], 'label' => $fee['label'], 'order_line_id' => $fee['order_line_id'], 'amount' => $money($fee['amount'])], $order->fees),
             'fees_total' => $money($order->amounts['fees'] ?? 0),
             'tax_included' => $money($order->amounts['tax']),
+            // Đơn giao ra nước ngoài (ADR-061 §8): người nhận trả thuế nhập khẩu và phí hải quan, chưa nằm trong `total`.
+            'import_duties_excluded' => $order->currencyCode !== StoreCurrency::code(),
             'total' => $money($order->amounts['total']),
             // Tầng giá (Phase 8): niêm yết, giảm giá bán, khuyến mãi tự động, mã giảm giá, giảm khác (đã trừ vào tổng).
             'pricing' => $order->pricing === [] ? null : [

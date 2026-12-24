@@ -60,6 +60,9 @@
         @if ($quote['tax_included']['amount'] > 0)
             <p class="text-xs tabular-nums text-muted">{{ __('theme::checkout.tax_included_amount', ['amount' => $quote['tax_included']['formatted']]) }}</p>
         @endif
+        @if ($quote['import_duties_excluded'])
+            <p class="text-xs text-foreground" data-import-duties>{{ __('theme::checkout.import_duties_excluded') }}</p>
+        @endif
     </dl>
 
     <x-vani::hook-slot name="vani.storefront.checkout.after_summary" :args="[$quote]" />

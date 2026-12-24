@@ -24,6 +24,7 @@
         "fees",
         "fees_total",
         "tax_included",
+        "import_duties_excluded",
         "total",
         "pricing",
         "timeline",
@@ -586,6 +587,10 @@
                     "type": "string"
                 }
             }
+        },
+        "import_duties_excluded": {
+            "type": "boolean",
+            "description": "true: đơn giao ra nước ngoài, total chưa gồm thuế nhập khẩu và phí hải quan ở nước nhận; người nhận trả (ADR-061 §8). Phải hiện cho khách trước khi đặt hàng."
         },
         "total": {
             "type": "object",

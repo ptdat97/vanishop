@@ -10,6 +10,8 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Mới — thuế đơn quốc tế ([ADR-061](../19-adr/ADR-061-cross-border-markets.md) đợt 4):** cài đặt `core.tax.international_calculator` (mặc định `none`) chọn `TaxCalculator` cho đơn ở tiền tệ khác tiền tệ cửa hàng; `core.tax.calculator` chỉ còn áp cho đơn ở tiền tệ cửa hàng. Storefront API `quote.v1`, `order.v1` thêm `import_duties_excluded`: `true` thì giao diện phải báo khách trả thuế nhập khẩu.
+
 - **Mới — dữ liệu hải quan ([ADR-061](../19-adr/ADR-061-cross-border-markets.md) đợt 4):** contract giữa module `Catalog\Contracts\CustomsDirectory`. **Đổi:** `PriceResolver` không trả giá ở tiền tệ khác tiền tệ cửa hàng cho SKU thiếu mã HS, xuất xứ, mô tả hải quan hoặc khối lượng. Dòng đơn quốc tế có `meta.customs` (`hs_code`, `origin_country`, `description`, `weight_gram`).
 
 - **Mới — plugin đọc tiền tệ ([ADR-061](../19-adr/ADR-061-cross-border-markets.md)):** `Shared\Contracts\StoreCurrencies` (experimental): `current()` là tiền tệ khách đang xem, `all()` là các tiền tệ cửa hàng bán. **Đổi (plugin dùng contract này):** `vani.coupon-code` có tiền tệ cho từng mã (`plg_coupons.currency_code`, mã đang có nhận tiền tệ cửa hàng) và chỉ hiện mã dùng được cho tiền tệ khách đang mua; `vani.pricing-campaign` không hiện chiến dịch khi khách xem bằng tiền tệ khác tiền tệ cửa hàng.

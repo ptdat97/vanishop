@@ -73,8 +73,13 @@ final class CheckoutServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         $this->app->make(Settings::class)->define(new SettingDefinition(
-            'core', 'tax.calculator', 'checkout::texts.checkout_service_provider.tax_calculation', 'select', (string) config('vanishop.tax.calculator', NoTax::CODE),
+            'core', ConfiguredTaxCalculator::DOMESTIC, 'checkout::texts.checkout_service_provider.tax_calculation', 'select', (string) config('vanishop.tax.calculator', NoTax::CODE),
             optionsFromTag: TaxCalculator::TAG, help: 'checkout::texts.checkout_service_provider.store_s_taxcalculator_if_chosen',
+            group: SettingGroup::Sales,
+        ));
+        $this->app->make(Settings::class)->define(new SettingDefinition(
+            'core', ConfiguredTaxCalculator::INTERNATIONAL, 'checkout::texts.checkout_service_provider.international_tax_calculation', 'select', NoTax::CODE,
+            optionsFromTag: TaxCalculator::TAG, help: 'checkout::texts.checkout_service_provider.international_tax_calculation_help',
             group: SettingGroup::Sales,
         ));
         $this->app->make(Settings::class)->define(new SettingDefinition(

@@ -21,6 +21,8 @@ return [
     ],
     'checkout_service_provider' => [
         'allow_guest_checkout' => 'Allow guest checkout',
+        'international_tax_calculation' => 'Tax calculation for international orders',
+        'international_tax_calculation_help' => 'Applies to orders in a currency other than the store currency. No tax by default. Import duties in the destination country are not part of this: the customer pays them and is told so at checkout.',
         'misplaced_calculators' => 'Plugin TotalsCalculator in the wrong place: :calculators — plugins use priority 300–399 (after promotions, before shipping) and a unique code.',
         'off_customers_must_sign_place' => 'Off: customers must sign in to place an order — the checkout page redirects to sign-in, the Storefront API returns 403 `checkout.sign_in_required`. Viewing prices and adding to cart still need no sign-in.',
         'shipping_fee' => 'Shipping fee',

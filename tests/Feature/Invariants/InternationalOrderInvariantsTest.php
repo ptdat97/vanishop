@@ -23,6 +23,7 @@ use Modules\Returns\Persistence\Models\ReturnRequest;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Contracts\MarketSetup;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Domain\Money\ExchangeRate;
 use Modules\Shared\Domain\Money\Money;
 
@@ -130,6 +131,21 @@ it('đơn USD: đặt, trả tiền, giao, trả một phần, hoàn tiền; m�
     $this->get("/admin/orders/orders/{$order->id}")->assertInertia(fn (Assert $page) => $page->where('order.currencyCode', 'USD'));
     $this->get('/admin/payment/payments')->assertInertia(fn (Assert $page) => $page->where('payments.0.currency', 'USD'));
     $this->get('/admin/returns/returns')->assertInertia(fn (Assert $page) => $page->where('returns.0.currency', 'USD'));
+});
+
+it('đơn quốc tế không tính VAT trong nước, có bộ tính thuế riêng và báo khách trả thuế nhập khẩu; đơn trong nước giữ nguyên', function () {
+    $abroad = ($this->cart)('US', 1)('quote', $this->us)->assertOk();
+    $domestic = ($this->cart)(null, 1)('quote', [])->assertOk();
+    expect([$abroad->json('data.tax_included.amount'), $abroad->json('data.import_duties_excluded')])->toBe([0, true])
+        ->and([$domestic->json('data.tax_included.amount'), $domestic->json('data.import_duties_excluded')])->toBe([27_273, false]);
+
+    T::seed(fn () => app(Settings::class)->set('core', 'tax.international_calculator', 'vn_vat_inclusive'));
+    expect(($this->cart)('US', 1)('quote', $this->us)->json('data.tax_included.amount'))->toBe(232); // 25,50 × 10/110
+
+    // Cách tính đã chọn không còn thì không tính thuế, không rơi về VAT trong nước.
+    T::seed(fn () => app(Settings::class)->set('core', 'tax.international_calculator', 'none'));
+    $order = ($this->paidOrder)(1);
+    expect($order->tax_amount)->toBe(0);
 });
 
 it('đơn quốc tế chỉ trả hàng hoàn tiền: không nhận đổi hàng, form khách không có lựa chọn đổi', function () {
