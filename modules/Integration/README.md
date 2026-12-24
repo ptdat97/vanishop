@@ -8,6 +8,8 @@ Outbox/inbox, event feed, webhook HMAC, Integration API v1, connector là plugin
 
 ## Bất biến
 
+Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-danh-mục-bất-biến), cột *Sở hữu* = Integration. Dưới đây chỉ ghi luật riêng của module.
+
 - Mọi tác vụ ra ngoài qua outbox sau commit (R12); idempotent theo event id (R13).
 - Payload không lộ id tự tăng nội bộ; schema event có version (R32).
 

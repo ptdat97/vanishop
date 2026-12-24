@@ -8,7 +8,8 @@ Tài khoản khách hợp nhất (email là cách đăng nhập mặc định: �
 
 ## Bất biến
 
-- Một SĐT một tài khoản, một email một tài khoản; hợp nhất chuyển lịch sử đơn về tài khoản đích.
+Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-danh-mục-bất-biến), cột *Sở hữu* = Customer. Dưới đây chỉ ghi luật riêng của module.
+
 - Tài khoản email chỉ tạo khi bấm link xác minh; chỉ email đã xác minh mới dùng để gộp đơn khách vãng lai.
 - Tin marketing chỉ gửi khi có consent đúng kênh × mục đích.
 - Nhãn/nhóm/ghi chú do plugin ghi luôn kèm nguồn (`system:<plugin>`) và audit.

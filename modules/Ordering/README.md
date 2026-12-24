@@ -8,8 +8,9 @@
 
 ## Bất biến
 
-- Trạng thái đơn chỉ đổi qua `OrderTransitions`/`OrderActions` theo máy trạng thái (R6).
-- Đơn giữ snapshot tên, SKU, giá, giảm giá, địa chỉ (R15); `order_events` chỉ thêm.
+Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-danh-mục-bất-biến), cột *Sở hữu* = Ordering. Dưới đây chỉ ghi luật riêng của module.
+
+- Trạng thái đơn chỉ đổi qua `OrderTransitions`/`OrderActions` (R6).
 - Đơn COD chờ nhân viên xác nhận (ADR-046); tự động hoá là điểm mở rộng gọi cùng lệnh.
 
 ## Bảng sở hữu

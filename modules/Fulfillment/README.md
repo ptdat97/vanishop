@@ -8,8 +8,10 @@ Vận đơn theo kho, chọn hãng, đẩy lên hãng, webhook trạng thái, th
 
 ## Bất biến
 
+Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-danh-mục-bất-biến), cột *Sở hữu* = Fulfillment. Dưới đây chỉ ghi luật riêng của module.
+
 - Trạng thái vận đơn chỉ đi tiến (`ShipmentStatus::canMoveTo`); webhook cũ không làm lùi.
-- Phân bổ vận đơn khớp đúng hàng đang giữ (`AllocationCheck`); COD thu ở vận đơn đầu.
+- COD thu ở vận đơn đầu.
 - Nhân viên đóng gói rồi mới đẩy lên hãng (ADR-046); chốt tồn khi mọi vận đơn đã rời kho.
 
 ## Bảng sở hữu

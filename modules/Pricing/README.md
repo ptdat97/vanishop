@@ -8,6 +8,8 @@ Bảng giá niêm yết/sale/thành viên theo lịch và ưu tiên, áp giá h�
 
 ## Bất biến
 
+Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-danh-mục-bất-biến), cột *Sở hữu* = Pricing. Dưới đây chỉ ghi luật riêng của module.
+
 - Giá là số nguyên ≥ 0; giá sale 0đ được phép nhưng cảnh báo, không chặn.
 - `PricingStrategy` của plugin chỉ thu hẹp lựa chọn giá, không tạo giá ngoài bảng giá.
 - Một bảng niêm yết `base` cho mọi SKU.

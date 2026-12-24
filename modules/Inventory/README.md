@@ -8,9 +8,10 @@ Tồn theo (kho, SKU), giữ hàng atomic, sổ biến động, đối soát n�
 
 ## Bất biến
 
-- Giữ hàng atomic: khoá dòng tồn, kiểm ATS, ghi reservation trong một transaction (R14).
+Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-danh-mục-bất-biến), cột *Sở hữu* = Inventory. Dưới đây chỉ ghi luật riêng của module.
+
 - ATS = Σ max(0, on_hand − reserved − safety); `InventoryStrategy` chỉ giảm; hạn mức đặt trước chỉ ở kho bù tồn.
-- `stock_movements` chỉ thêm (R17); mọi thay đổi tồn qua service của module (R30).
+- Mọi thay đổi tồn qua service của module (R30).
 - Kiểm kê ghi phần chênh `số đếm − tồn lúc đếm` (hàng bán trong lúc đếm không bị ghi đè), một lần mỗi phiên.
 - Phiếu nhập cộng tồn đúng một lần (khoá phiếu, trạng thái `draft` → `received`); phiếu đã nhập không sửa.
 

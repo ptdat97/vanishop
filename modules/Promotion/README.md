@@ -8,8 +8,10 @@ Khuyến mãi, mã giảm giá, chiến dịch (khuyến mãi + bảng giá ch�
 
 ## Bất biến
 
+Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-danh-mục-bất-biến), cột *Sở hữu* = Promotion. Dưới đây chỉ ghi luật riêng của module.
+
 - Tổng giảm không vượt mức trần cấu hình (VN: 50%) và không làm giá âm.
-- Lượt dùng mã (tổng, theo voucher, theo khách) đếm trong transaction đặt hàng; huỷ đơn trả lượt.
+- Lượt dùng mã theo khách cũng đếm trong transaction đặt hàng; huỷ đơn trả lại mọi lượt.
 - Trần giảm tính theo giá gốc của dòng: phần đã giảm bằng bảng giá sale/thành viên dùng chung trần với khuyến mãi.
 - Chiến dịch sở hữu lịch; kết quả chiến dịch do plugin báo cáo dựng (M3).
 

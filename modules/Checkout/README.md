@@ -8,7 +8,8 @@ Ghép giỏ, giá, khuyến mãi, phí giao, thuế, phương thức thanh toán
 
 ## Bất biến
 
-- Đặt hàng idempotent theo key; giữ hàng + tạo đơn + ghi lượt mã trong một transaction.
+Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-danh-mục-bất-biến), cột *Sở hữu* = Checkout. Dưới đây chỉ ghi luật riêng của module.
+
 - Không gọi HTTP ra ngoài trong transaction đặt hàng (R12).
 - Tổng tiền tính bằng `Money` qua pipeline `TotalsCalculator`; khách xác nhận lại khi tổng đổi.
 

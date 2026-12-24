@@ -8,7 +8,8 @@ Yêu cầu đổi/trả, CSKH duyệt, nhận hàng, nhập kho lại, hoàn ti�
 
 ## Bất biến
 
-- Số lượng trả mỗi dòng ≤ đã giao − đang/đã trả (`ReturnLimits`), khoá dòng đơn khi tạo.
+Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-danh-mục-bất-biến), cột *Sở hữu* = Returns. Dưới đây chỉ ghi luật riêng của module.
+
 - Tiền hoàn từ thành tiền dòng đã phân bổ giảm giá, không vượt số tính được; hoàn qua Payment.
 - CSKH duyệt mọi yêu cầu (ADR-046); tự duyệt là điểm mở rộng.
 

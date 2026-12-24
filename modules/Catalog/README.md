@@ -8,7 +8,9 @@ Sản phẩm, SKU (variant) theo 1–3 trục tuỳ chọn, danh mục, bộ sư
 
 ## Bất biến
 
-- SKU duy nhất toàn hệ thống; SKU đã phát sinh dữ liệu (đơn, tồn, giá…) không xoá được (`VariantUsage`).
+Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-danh-mục-bất-biến), cột *Sở hữu* = Catalog. Dưới đây chỉ ghi luật riêng của module.
+
+- SKU đã phát sinh dữ liệu (đơn, tồn, giá…) không xoá được (`VariantUsage`).
 - Chuyển sản phẩm đơn ⇄ có biến thể giữ id SKU và lịch sử thương mại.
 - Tìm kiếm chỉ bằng SQL (provider `database`).
 - Set bán một SKU (ADR-059): món thuộc sản phẩm khác, không bao giờ là set khác; SKU đang là món của set không xoá được. `variants.set_discount_percent` khác null: Pricing tự tính giá set.
