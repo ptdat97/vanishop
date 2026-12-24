@@ -36,10 +36,21 @@ final class FacetSettings
     }
 
     /**
+     * Thuộc tính thông số lọc được (kèm bản dịch), theo thứ tự hiển thị.
+     *
+     * @return Collection<int, Attribute>
+     */
+    public function attributes(): Collection
+    {
+        return Attribute::query()->with('translations')->where('kind', AttributeKind::Spec)->where('is_filterable', true)->orderBy('position')->orderBy('code')->get();
+    }
+
+    /**
      * @param  Collection<int, OptionType>|null  $optionTypes  {@see self::optionTypes()} đã đọc; null = tự đọc
+     * @param  Collection<int, Attribute>|null  $attributes  {@see self::attributes()} đã đọc; null = tự đọc
      * @return array<string, array{key: string, type: 'brand'|'price'|'option'|'attribute', code: string|null, label: string, displays: list<string>}>
      */
-    public function available(string $locale, ?Collection $optionTypes = null): array
+    public function available(string $locale, ?Collection $optionTypes = null, ?Collection $attributes = null): array
     {
         $facets = [
             'brand' => ['key' => 'brand', 'type' => 'brand', 'code' => null, 'label' => __('catalog::labels.facet.brand', [], $locale), 'displays' => ['list']],
@@ -52,8 +63,7 @@ final class FacetSettings
                 'displays' => $type->display_type === OptionDisplayType::Swatch ? ['swatch', 'list'] : ['list'],
             ];
         }
-        $attributes = Attribute::query()->with('translations')->where('kind', AttributeKind::Spec)->where('is_filterable', true)->orderBy('position')->orderBy('code')->get();
-        foreach ($attributes as $attribute) {
+        foreach ($attributes ?? $this->attributes() as $attribute) {
             $facets["attr:{$attribute->code}"] = ['key' => "attr:{$attribute->code}", 'type' => 'attribute', 'code' => $attribute->code, 'label' => (string) ($attribute->translate('name', $locale) ?? $attribute->code), 'displays' => ['list']];
         }
 
@@ -64,11 +74,12 @@ final class FacetSettings
      * Cấu hình đã lưu ghép với facet hiện có: theo thứ tự đã lưu, bỏ facet không còn, thêm facet mới ở cuối.
      *
      * @param  Collection<int, OptionType>|null  $optionTypes  {@see self::optionTypes()} đã đọc; null = tự đọc
+     * @param  Collection<int, Attribute>|null  $attributes  {@see self::attributes()} đã đọc; null = tự đọc
      * @return list<array{key: string, type: string, code: string|null, label: string, displays: list<string>, enabled: bool, display: string}>
      */
-    public function configured(string $locale, ?Collection $optionTypes = null): array
+    public function configured(string $locale, ?Collection $optionTypes = null, ?Collection $attributes = null): array
     {
-        $available = $this->available($locale, $optionTypes);
+        $available = $this->available($locale, $optionTypes, $attributes);
         $stored = $this->settings->get('core', self::SETTING);
         $result = [];
         foreach (is_array($stored) ? $stored : [] as $entry) {

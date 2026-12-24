@@ -10,6 +10,7 @@ use Modules\Pricing\Contracts\ManagedPriceLists;
 use Modules\Pricing\Contracts\PriceQuotaExceeded;
 use Modules\Pricing\Contracts\PriceQuotas;
 use Modules\Pricing\Contracts\PriceResolver;
+use Tests\Support\QueryLog;
 
 require_once __DIR__.'/CheckoutTestHelpers.php';
 
@@ -96,4 +97,21 @@ it('huỷ một phần hoàn suất theo số lượng huỷ; huỷ cả đơn h
     $quotas->revert(9101);
     expect($quotas->status($listId)[0]->sold)->toBe(0)
         ->and(DB::table('price_quota_customers')->where('customer_id', 7)->value('used'))->toEqual(0);
+});
+
+it('tính giá chỉ tra SKU của sản phẩm khi suất theo sản phẩm đã hết', function () {
+    $listId = ($this->flash)(2, null);
+    $read = function (): array {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $price = ($this->price)();
+        $queries = QueryLog::queries();
+        DB::disableQueryLog();
+
+        return [$price, count(array_filter($queries, fn (string $sql): bool => (bool) preg_match('/from "(variants|products|product_translations|variant_option_values)"/', $sql)))];
+    };
+
+    expect($read())->toBe([200_000, 0]);
+    DB::table('price_quotas')->where('price_list_id', $listId)->update(['sold' => 2]);
+    expect($read())->toBe([300_000, 1]);
 });

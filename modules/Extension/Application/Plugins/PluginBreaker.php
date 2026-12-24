@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Extension\Application\Plugins;
 
+use Closure;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Modules\Shared\Contracts\PageCacheTags;
@@ -24,7 +25,10 @@ final class PluginBreaker
     /** @var array<string, array{0: bool, 1: int}> plugin => [đang mở, hết hạn (timestamp)] */
     private array $memo = [];
 
-    public function __construct(private readonly int $threshold = 5, private readonly int $cooldownSeconds = 300) {}
+    /**
+     * @param  (Closure(): list<string>)|null  $plugins  plugin đang bật: hỏi cache một lượt cho tất cả thay vì từng plugin
+     */
+    public function __construct(private readonly int $threshold = 5, private readonly int $cooldownSeconds = 300, private readonly ?Closure $plugins = null) {}
 
     public function isOpen(?string $plugin): bool
     {
@@ -39,13 +43,26 @@ final class PluginBreaker
 
             return $this->memo[$plugin][0];
         }
-        $open = Cache::has(self::key($plugin).':open');
-        $this->memo[$plugin] = [$open, $now + self::MEMO_SECONDS];
+        $this->load($plugin, $now);
+        $open = $this->memo[$plugin][0];
         if ($open) {
             self::skipPageCache('plugin_breaker_open');
         }
 
         return $open;
+    }
+
+    private function load(string $plugin, int $now): void
+    {
+        $stale = array_filter($this->plugins === null ? [] : ($this->plugins)(), fn (string $id): bool => ($this->memo[$id][1] ?? 0) <= $now);
+        $keys = [];
+        foreach ([$plugin, ...$stale] as $id) {
+            $keys[$id] = self::key($id).':open';
+        }
+        $states = Cache::many(array_values($keys));
+        foreach ($keys as $id => $key) {
+            $this->memo[$id] = [($states[$key] ?? null) !== null, $now + self::MEMO_SECONDS];
+        }
     }
 
     public function recordFailure(?string $plugin, string $where): void

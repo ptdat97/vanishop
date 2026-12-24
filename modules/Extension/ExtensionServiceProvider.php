@@ -132,7 +132,7 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
             (bool) config('vanishop.hooks.trace', false),
             $app->make(PluginBreaker::class),
         ));
-        $this->app->singleton(PluginBreaker::class, fn (): PluginBreaker => new PluginBreaker((int) config('vanishop.plugins.breaker.threshold', 5), (int) config('vanishop.plugins.breaker.cooldown', 300)));
+        $this->app->singleton(PluginBreaker::class, fn (Application $app): PluginBreaker => new PluginBreaker((int) config('vanishop.plugins.breaker.threshold', 5), (int) config('vanishop.plugins.breaker.cooldown', 300), fn (): array => $app->make(PluginActivation::class)->ids()));
         $this->app->alias('eventy', Events::class);
 
         $this->app->scoped(PluginActivation::class);

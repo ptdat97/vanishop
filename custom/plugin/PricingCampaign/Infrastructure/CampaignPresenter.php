@@ -42,8 +42,8 @@ final class CampaignPresenter
     /** @var array<int, list<PriceQuotaStatus>> */
     private array $quotas = [];
 
-    /** @var array<int, string>|null */
-    private ?array $listCodes = null;
+    /** @var array<int, string> bảng giá id => mã, nạp cùng chiến dịch */
+    private array $listCodes = [];
 
     public function __construct(
         private readonly PriceQuotas $priceQuotas,
@@ -107,13 +107,6 @@ final class CampaignPresenter
 
     private function listCode(PricingCampaign $campaign): ?string
     {
-        if ($this->listCodes === null) {
-            $this->listCodes = [];
-            foreach ($this->managedPriceLists->lists(PricingCampaignServiceProvider::ID) as $info) {
-                $this->listCodes[$info['id']] = $info['code'];
-            }
-        }
-
         return $campaign->price_list_id === null ? null : ($this->listCodes[$campaign->price_list_id] ?? null);
     }
 
@@ -132,7 +125,11 @@ final class CampaignPresenter
             $campaigns = array_values(array_filter($campaigns, fn (PricingCampaign $c): bool => ! $c->isRunningAt($now)));
         }
 
-        $items = array_map(fn (PricingCampaign $campaign): array => $this->campaign($campaign, $locale, $now), $campaigns);
+        // Suất và thẻ sản phẩm của mọi chiến dịch nạp một lượt, không lặp theo từng chiến dịch.
+        $listIds = array_values(array_filter(array_map(fn (PricingCampaign $campaign): ?int => $campaign->price_list_id, $campaigns)));
+        $this->quotas += $this->priceQuotas->statuses($listIds);
+        $cards = $this->cardsFor($campaigns, $locale);
+        $items = array_map(fn (PricingCampaign $campaign): array => $this->campaign($campaign, $locale, $now, cards: $cards), $campaigns);
 
         if ($sort === 'ending_soon') {
             usort($items, fn (array $a, array $b): int => strcmp((string) $a['ends_at'], (string) $b['ends_at']));
@@ -190,9 +187,27 @@ final class CampaignPresenter
     }
 
     /**
+     * @param  list<PricingCampaign>  $campaigns
+     * @return array<int, array<string, mixed>> id sản phẩm => thẻ (sản phẩm không hiển thị thì không có mặt)
+     */
+    private function cardsFor(array $campaigns, string $locale): array
+    {
+        $ids = array_values(array_unique(array_merge(...array_map(fn (PricingCampaign $campaign): array => $this->campaignProductIds($campaign, ProductCards::MAX_IDS), $campaigns))));
+        $cards = [];
+        foreach (array_chunk($ids, ProductCards::MAX_IDS) as $chunk) {
+            foreach ($this->cards->forIds($chunk, $locale) as $card) {
+                $cards[(int) $card['id']] = $card;
+            }
+        }
+
+        return $cards;
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>|null  $cards  thẻ đã dựng sẵn theo id (trang danh sách)
      * @return array<string, mixed>
      */
-    private function campaign(PricingCampaign $campaign, string $locale, int $now, int $limit = ProductCards::MAX_IDS): array
+    private function campaign(PricingCampaign $campaign, string $locale, int $now, int $limit = ProductCards::MAX_IDS, ?array $cards = null): array
     {
         $running = $campaign->isRunningAt($now);
         $start = $running ? null : $campaign->nextStartAt($now);
@@ -200,6 +215,7 @@ final class CampaignPresenter
         $status = $this->listQuota($campaign);
 
         $content = (string) $campaign->text('content', $locale);
+        $productIds = $this->campaignProductIds($campaign, $limit);
 
         return [
             'id' => $campaign->id,
@@ -222,7 +238,8 @@ final class CampaignPresenter
             'limit' => $status?->limit,
             'sold' => $status === null ? 0 : $status->sold,
             'remaining' => $status?->remaining(),
-            'products' => $this->cards->forIds($this->campaignProductIds($campaign, $limit), $locale),
+            'products' => $cards === null ? $this->cards->forIds($productIds, $locale)
+                : array_values(array_filter(array_map(fn (int $id): ?array => $cards[$id] ?? null, $productIds))),
         ];
     }
 
@@ -347,16 +364,24 @@ final class CampaignPresenter
      */
     private function publicCampaigns(): array
     {
-        $rows = $this->shared->remember(PricingCampaignServiceProvider::ID.':public', fn (): array => PricingCampaign::query()
-            ->where('status', 'active')->where('ends_at', '>', now())->whereNull('customer_group_id')
-            ->with('items')->orderByDesc('priority')->orderBy('starts_at')->get()
-            ->map(fn (PricingCampaign $campaign): array => [
+        $rows = $this->shared->remember(PricingCampaignServiceProvider::ID.':campaigns', function (): array {
+            $campaigns = PricingCampaign::query()
+                ->where('status', 'active')->where('ends_at', '>', now())->whereNull('customer_group_id')
+                ->with('items')->orderByDesc('priority')->orderBy('starts_at')->get();
+            $codes = $campaigns->isEmpty() ? [] : array_column($this->managedPriceLists->lists(PricingCampaignServiceProvider::ID), 'code', 'id');
+
+            return $campaigns->map(fn (PricingCampaign $campaign): array => [
                 'campaign' => $campaign->getAttributes(),
+                'list_code' => $codes[$campaign->price_list_id ?? 0] ?? null,
                 'items' => $campaign->items->map(fn (PricingCampaignItem $item): array => $item->getAttributes())->all(),
-            ])->all());
+            ])->all();
+        });
 
         return array_map(function (array $row): PricingCampaign {
             $campaign = (new PricingCampaign)->newFromBuilder($row['campaign']);
+            if ($campaign->price_list_id !== null && $row['list_code'] !== null) {
+                $this->listCodes[$campaign->price_list_id] = $row['list_code'];
+            }
 
             return $campaign->setRelation('items', PricingCampaignItem::hydrate($row['items']));
         }, $rows);

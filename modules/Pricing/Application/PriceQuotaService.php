@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Modules\Pricing\Application;
 
 use Illuminate\Contracts\Database\Query\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use Modules\Catalog\Contracts\Data\VariantData;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Pricing\Contracts\Data\PriceQuotaRule;
 use Modules\Pricing\Contracts\Data\PriceQuotaStatus;
@@ -15,6 +15,7 @@ use Modules\Pricing\Contracts\Data\QuotaLine;
 use Modules\Pricing\Contracts\Data\QuotaViolation;
 use Modules\Pricing\Contracts\PriceQuotaExceeded;
 use Modules\Pricing\Contracts\PriceQuotas;
+use Modules\Shared\Context\ReadOnlyRequest;
 
 /**
  * Suất giá ({@see PriceQuotas}). Một dòng hàng có thể thuộc nhiều suất của cùng bảng giá (cả bảng + theo sản phẩm + theo
@@ -25,7 +26,7 @@ use Modules\Pricing\Contracts\PriceQuotas;
  */
 final class PriceQuotaService implements PriceQuotas
 {
-    public function __construct(private readonly VariantDirectory $variants) {}
+    public function __construct(private readonly VariantDirectory $variants, private readonly ReadOnlyRequest $readOnly) {}
 
     public function define(int $priceListId, array $rules): void
     {
@@ -73,7 +74,7 @@ final class PriceQuotaService implements PriceQuotas
         if ($priceListIds === []) {
             return $statuses;
         }
-        foreach (DB::table('price_quotas')->whereIn('price_list_id', array_unique($priceListIds))->orderBy('id')->get() as $row) {
+        foreach ($this->rows($priceListIds) as $row) {
             $statuses[(int) $row->price_list_id][] = new PriceQuotaStatus((string) $row->scope, (int) $row->scope_id,
                 $row->quota_limit === null ? null : (int) $row->quota_limit, (int) $row->sold, $row->per_customer_limit === null ? null : (int) $row->per_customer_limit);
         }
@@ -186,20 +187,17 @@ final class PriceQuotaService implements PriceQuotas
         if ($variantsByList === []) {
             return [];
         }
-        $quotas = DB::table('price_quotas')->whereIn('price_list_id', array_keys($variantsByList))->get();
-        if ($quotas->isEmpty()) {
+        $quotas = $this->rows(array_keys($variantsByList));
+        if ($quotas === []) {
             return [];
         }
-        $used = $customerId === null ? [] : $this->customerUsed($quotas->pluck('id')->map(fn (mixed $id): int => (int) $id)->all(), $customerId);
-        $products = $this->productsOf(array_merge(...array_values($variantsByList)));
+        $used = $customerId === null ? [] : $this->customerUsed(array_map(fn (object $quota): int => (int) $quota->id, $quotas), $customerId);
+        $closed = array_filter($quotas, fn (object $quota): bool => ($quota->quota_limit !== null && (int) $quota->sold >= (int) $quota->quota_limit)
+            || ($quota->per_customer_limit !== null && ($used[(int) $quota->id] ?? 0) >= (int) $quota->per_customer_limit));
+        $products = $this->productsCovered($closed);
 
         $excluded = [];
-        foreach ($quotas as $quota) {
-            $soldOut = $quota->quota_limit !== null && (int) $quota->sold >= (int) $quota->quota_limit;
-            $limitReached = $quota->per_customer_limit !== null && ($used[(int) $quota->id] ?? 0) >= (int) $quota->per_customer_limit;
-            if (! $soldOut && ! $limitReached) {
-                continue;
-            }
+        foreach ($closed as $quota) {
             foreach ($variantsByList[(int) $quota->price_list_id] as $variantId) {
                 if ($this->covers($quota, $variantId, $products[$variantId] ?? 0)) {
                     $excluded[$quota->price_list_id.':'.$variantId] = true;
@@ -262,12 +260,40 @@ final class PriceQuotaService implements PriceQuotas
     }
 
     /**
-     * @param  list<int>  $variantIds
-     * @return array<int, int>
+     * Suất của các bảng giá. Trang chỉ đọc: tính giá và chiến dịch cùng cần, đọc một lần.
+     *
+     * @param  list<int>  $priceListIds
+     * @return list<object>
      */
-    private function productsOf(array $variantIds): array
+    private function rows(array $priceListIds): array
     {
-        return array_map(fn (VariantData $variant): int => $variant->productId, $this->variants->find(array_values(array_unique($variantIds))));
+        $byList = $this->readOnly->rememberMany('pricing:quotas:', array_values(array_unique($priceListIds)), fn (array $ids): array => DB::table('price_quotas')
+            ->whereIn('price_list_id', $ids)->orderBy('id')->get()->groupBy('price_list_id')->map(fn (Collection $rows): array => $rows->all())->all());
+
+        return array_merge(...array_map(fn (?array $rows): array => array_values($rows ?? []), array_values($byList)));
+    }
+
+    /**
+     * SKU của các sản phẩm có suất riêng; suất cả bảng hoặc theo SKU không cần tra catalog.
+     *
+     * @param  array<int, object>  $quotas
+     * @return array<int, int> variant id => product id
+     */
+    private function productsCovered(array $quotas): array
+    {
+        $productIds = [];
+        foreach ($quotas as $quota) {
+            if ((string) $quota->scope === PriceQuotaRule::SCOPE_PRODUCT) {
+                $productIds[] = (int) $quota->scope_id;
+            }
+        }
+
+        $products = [];
+        foreach ($this->variants->variantIdsOf(array_values(array_unique($productIds))) as $productId => $variantIds) {
+            $products += array_fill_keys($variantIds, $productId);
+        }
+
+        return $products;
     }
 
     /**
@@ -280,7 +306,7 @@ final class PriceQuotaService implements PriceQuotas
         $variantIds = [];
         foreach ($quotas as $quota) {
             $priced = DB::table('prices')->where('price_list_id', $quota->price_list_id)->distinct()->pluck('variant_id')->map(fn (mixed $id): int => (int) $id)->all();
-            $products = (string) $quota->scope === PriceQuotaRule::SCOPE_PRODUCT ? $this->productsOf($priced) : [];
+            $products = $this->productsCovered([$quota]);
             foreach ($priced as $variantId) {
                 if ($this->covers($quota, $variantId, $products[$variantId] ?? 0)) {
                     $variantIds[] = $variantId;

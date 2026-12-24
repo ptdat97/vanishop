@@ -1,5 +1,8 @@
 <?php
 
+use Illuminate\Cache\Events\RetrievingKey;
+use Illuminate\Cache\Events\RetrievingManyKeys;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Modules\Extension\Application\Hooks\HookManager;
 use Modules\Extension\Application\Hooks\HookRegistry;
@@ -64,4 +67,26 @@ it('hook giao dịch (validate) không bị bỏ qua khi mạch mở', function 
     $this->hooks->onValidate('test.breaker.validate', fn (): array => ['chặn'], pluginId: 'fixture.greeting');
 
     expect($this->hooks->collect('test.breaker.validate'))->toBe(['chặn']);
+});
+
+it('trạng thái ngắt mạch của mọi plugin đang bật đọc trong một lượt cache', function () {
+    $reads = 0;
+    $count = function (RetrievingKey|RetrievingManyKeys $event) use (&$reads): void {
+        $keys = $event instanceof RetrievingManyKeys ? $event->keys : [$event->key];
+        $reads += array_filter($keys, fn (string $key): bool => str_starts_with($key, 'vani:plugin-breaker:')) === [] ? 0 : 1;
+    };
+    Event::listen(RetrievingKey::class, $count);
+    Event::listen(RetrievingManyKeys::class, $count);
+    $breaker = new PluginBreaker(plugins: fn (): array => ['fixture.greeting', 'fixture.a', 'fixture.b']);
+    app(PluginBreaker::class)->reset('fixture.b');
+    foreach (range(1, 5) as $ignored) {
+        app(PluginBreaker::class)->recordFailure('fixture.b', 'test');
+    }
+    $reads = 0;
+
+    expect($breaker->isOpen('fixture.a'))->toBeFalse()
+        ->and($breaker->isOpen('fixture.greeting'))->toBeFalse()
+        ->and($breaker->isOpen('fixture.b'))->toBeTrue()
+        ->and($reads)->toBe(1)
+        ->and($breaker->isOpen('fixture.ngoai-danh-sach'))->toBeFalse();
 });

@@ -35,6 +35,14 @@ final class PluginActivation
         return ($this->enabledIds()[$pluginId] ?? null) === PluginStatus::Draining->value;
     }
 
+    /**
+     * @return list<string> plugin đang bật hoặc đang ngừng
+     */
+    public function ids(): array
+    {
+        return array_keys($this->enabledIds());
+    }
+
     public function flush(): void
     {
         $this->enabled = null;

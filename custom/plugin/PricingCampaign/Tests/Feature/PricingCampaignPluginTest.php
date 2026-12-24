@@ -331,6 +331,36 @@ it('cache trang: chiến dịch đang bật tra một lần cho các trang; sử
     $this->get($page)->assertHeader('X-Vani-Cache', 'MISS')->assertSee('Giờ vàng · còn 10');
 });
 
+it('/uu-dai: thẻ, suất và giá của mọi chiến dịch nạp một lượt, thêm chiến dịch không thêm truy vấn', function () {
+    $add = function (string $name, int $priority) {
+        $product = Catalog::product($this->s->product->brand_id, ['name' => "Đầm {$name}"]);
+        [$variant] = Pricing::variants($product, ['S']);
+        Catalog::seed(fn () => app(PriceListService::class)->setPrices(PriceList::query()->where('code', 'base')->sole(), [['variant_id' => $variant->id, 'amount' => 500_000, 'compare_at_amount' => null]]));
+        $this->post($this->base, ($this->payload)(['name' => $name, 'label' => $name, 'priority' => $priority], ['product_id' => $product->id]))->assertSessionHasNoErrors();
+    };
+    $products = function (): array {
+        app()->forgetInstance(CampaignPresenter::class); // production: mỗi request một instance
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $data = $this->getJson('/api/storefront/v1/x/vani-pricing-campaign/campaigns')->assertOk()->json('data');
+        $this->queries = QueryLog::queries();
+
+        return array_column(array_map(fn (array $campaign): array => [$campaign['label'], array_column($campaign['products'], 'name')], $data), 1, 0);
+    };
+    $add('Một', 30);
+    $add('Hai', 20);
+    $products();
+    expect($products())->toBe(['Một' => ['Đầm Một'], 'Hai' => ['Đầm Hai']]);
+    $before = count($this->queries);
+    $add('Ba', 10);
+    $products();
+
+    expect($products())->toBe(['Một' => ['Đầm Một'], 'Hai' => ['Đầm Hai'], 'Ba' => ['Đầm Ba']])
+        ->and(count($this->queries))->toBeLessThanOrEqual($before)
+        ->and(array_filter($this->queries, fn (string $sql): bool => str_contains($sql, 'from "price_quotas"')))->toHaveCount(1)
+        ->and(array_filter($this->queries, fn (string $sql): bool => str_contains($sql, '"managed_by" = ?')))->toHaveCount(count(array_filter($this->queries, fn (string $sql): bool => str_contains($sql, 'from "plg_pricing_campaigns"'))));
+});
+
 DemoContentContract::define('vani.pricing-campaign', fn () => app(PricingCampaignDemoContent::class), fn () => new FakeDemoStore(products: ['VS-1' => test()->s->product_id]));
 
 it('danh sách chiến dịch: phân trang server, tìm theo tên', function () {

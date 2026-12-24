@@ -66,10 +66,11 @@ final class StorefrontCatalog implements CatalogReader
         $query = $this->toSearchQuery($filters, $locale);
         $result = $this->products->list($query, $locale);
         $this->pageTags->products(array_column($result['items'], 'id'));
-        // Loại tuỳ chọn lọc được: một lần đọc cho cả số đếm (`facets`) và cấu hình bộ lọc (`filters`).
+        // Loại tuỳ chọn và thuộc tính lọc được: một lần đọc cho cả số đếm (`facets`) và cấu hình bộ lọc (`filters`).
         $optionTypes = $this->facetSettings->optionTypes();
+        $attributes = $this->facetSettings->attributes();
         $facets = [
-            'attributes' => $this->attributeFacets($result['facets']['attribute_values'], $locale),
+            'attributes' => $this->attributeFacets($attributes, $result['facets']['attribute_values'], $locale),
             'brands' => $this->brandFacets($result['facets']['brands'] ?? []),
             'options' => $this->optionFacets($optionTypes, $result['facets']['options'] ?? [], $locale),
             'price' => $result['facets']['price'] ?? null,
@@ -81,7 +82,7 @@ final class StorefrontCatalog implements CatalogReader
             'page' => $query->page,
             'per_page' => $query->limit(),
             'facets' => $facets,
-            'filters' => $this->filters($facets, $optionTypes, $locale),
+            'filters' => $this->filters($facets, $optionTypes, $attributes, $locale),
         ];
     }
 
@@ -255,14 +256,15 @@ final class StorefrontCatalog implements CatalogReader
      *
      * @param  array{attributes: list<array<string, mixed>>, brands: list<array<string, mixed>>, options: list<array{code: string, name: string, display_type: string, values: list<array{value: string, label: string, count: int, swatch?: string}>}>, price: array{min: int, max: int}|null}  $facets
      * @param  Collection<int, OptionType>  $types
+     * @param  Collection<int, Attribute>  $specs
      * @return list<array{key: string, param: string, label: string, display: string, options: list<array{value: string, label: string, count: int, swatch?: string}>, range?: array{min: int, max: int}}>
      */
-    private function filters(array $facets, Collection $types, string $locale): array
+    private function filters(array $facets, Collection $types, Collection $specs, string $locale): array
     {
         $attributes = collect($facets['attributes'])->keyBy('code');
         $optionTypes = collect($facets['options'])->keyBy('code');
         $filters = [];
-        foreach ($this->facetSettings->configured($locale, $types) as $facet) {
+        foreach ($this->facetSettings->configured($locale, $types, $specs) as $facet) {
             if (! $facet['enabled']) {
                 continue;
             }
@@ -345,20 +347,25 @@ final class StorefrontCatalog implements CatalogReader
     }
 
     /**
+     * @param  Collection<int, Attribute>  $attributes  thuộc tính lọc được đã đọc ({@see FacetSettings::attributes()})
      * @param  array<int, int>  $counts
      * @return list<array<string, mixed>>
      */
-    private function attributeFacets(array $counts, string $locale): array
+    private function attributeFacets(Collection $attributes, array $counts, string $locale): array
     {
         if ($counts === []) {
             return [];
         }
 
-        return AttributeValue::query()
-            ->with(['translations', 'attribute.translations'])
-            ->whereIn('id', array_keys($counts))
-            ->orderBy('position')
-            ->get()
+        $known = $attributes->keyBy('id');
+        $values = AttributeValue::query()->with('translations')->whereIn('id', array_keys($counts))->orderBy('position')->get();
+        foreach ($values as $value) {
+            if ($known->has($value->attribute_id)) {
+                $value->setRelation('attribute', $known->get($value->attribute_id));
+            }
+        }
+
+        return $values->loadMissing('attribute.translations')
             ->groupBy('attribute_id')
             ->map(fn (mixed $values): array => [
                 'code' => $values->first()->attribute->code,
