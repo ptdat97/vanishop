@@ -51,8 +51,8 @@ final class ArticleCategoryLinkType implements LinkType
     {
         $ids = array_map('intval', array_filter($values, $this->accepts(...)));
 
-        return $ids === [] ? [] : Category::query()->whereIn('id', $ids)->get()
-            ->mapWithKeys(fn (Category $category): array => [(string) $category->id => ['url' => LocalizedUrls::route('storefront.p.vani-cms.post', $category->slug, $locale), 'label' => $category->name]])
+        return $ids === [] ? [] : Category::query()->withTexts($locale)->whereIn('id', $ids)->get()
+            ->mapWithKeys(fn (Category $category): array => [(string) $category->id => ['url' => LocalizedUrls::route('storefront.p.vani-cms.post', $category->slugIn($locale), $locale), 'label' => (string) $category->text('name', $locale)]])
             ->all();
     }
 }

@@ -37,11 +37,11 @@ final class LatestPostsBlock implements StorefrontBlock
     {
         $limit = max(1, min(12, (int) ($config['limit'] ?? 3)));
         $this->schedule->limitPageCache(Post::class);
-        $posts = Post::query()->published()->with('category')->orderByDesc('published_at')->limit($limit)->get();
+        $posts = Post::query()->published()->withTexts($locale)->orderByDesc('published_at')->limit($limit)->get();
 
         return [
             'title' => (string) ($config['title'] ?? ''),
-            'posts' => $this->presenter->postSummaries($posts->all()),
+            'posts' => $this->presenter->postSummaries($posts->all(), $locale),
         ];
     }
 

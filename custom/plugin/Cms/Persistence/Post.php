@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Plugin\Cms\Persistence;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Modules\Shared\Support\StoreLocale;
 
 /**
  * @property string|null $excerpt
@@ -18,6 +20,21 @@ final class Post extends Content
     public const int MAX_PRODUCTS = 12;
 
     protected $table = 'plg_cms_posts';
+
+    public static function contentType(): string
+    {
+        return 'post';
+    }
+
+    /**
+     * Bài kèm chuyên mục, đủ chữ của ngôn ngữ cần hiển thị.
+     *
+     * @param  Builder<static>  $query
+     */
+    public function scopeWithTexts(Builder $query, string $locale): void
+    {
+        $query->with($locale === StoreLocale::default() ? ['category'] : ['translations', 'category.translations']);
+    }
 
     protected function casts(): array
     {

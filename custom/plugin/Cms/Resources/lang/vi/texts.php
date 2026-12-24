@@ -46,4 +46,9 @@ return [
         'posts' => 'Bài viết',
         'categories' => 'Chuyên mục',
     ],
+    'translations' => [
+        'title_required' => 'Nhập tiêu đề, hoặc xoá hết các ô của ngôn ngữ này nếu không dịch.',
+        'body_required' => 'Nhập nội dung, hoặc xoá hết các ô của ngôn ngữ này nếu không dịch.',
+        'slug_taken' => 'Đường dẫn đã được dùng.',
+    ],
 ];

@@ -20,9 +20,21 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 final class Category extends Model
 {
+    use HasTranslations;
+
     public const int MAX = 50;
 
     protected $table = 'plg_cms_categories';
+
+    public static function contentType(): string
+    {
+        return 'category';
+    }
+
+    protected static function translatedColumn(string $field): string
+    {
+        return ['name' => 'title', 'description' => 'body'][$field] ?? $field;
+    }
 
     protected $guarded = ['id'];
 

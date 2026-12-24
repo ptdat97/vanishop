@@ -112,7 +112,7 @@ erDiagram
 | Notification | `notification_templates`, `notification_logs` (unique `idempotency_key`, index `created_at` cho tác vụ dọn nhật ký quá hạn theo lô) |
 | Integration | `integration_clients`, `integration_client_keys`, `integration_webhook_subscriptions`, `integration_events` (event feed, append-only), `integration_outbox`, `integration_inbox`, `integration_mappings`, `external_references`, `integration_reconciliations` |
 
-Bảng CMS do plugin `vani.cms` sở hữu: `plg_cms_pages`, `plg_cms_posts`, `plg_cms_categories`; nội dung bán hàng (điểm nổi bật, banner) của `vani.store-contents`: `plg_store_contents_product_extras`, `plg_store_contents_banners`. Bảng của plugin khác: xem README của từng plugin; ví dụ trong [loyalty spec](../05-plugin/specs/loyalty.md).
+Bảng CMS do plugin `vani.cms` sở hữu: `plg_cms_pages`, `plg_cms_posts`, `plg_cms_categories`, `plg_cms_translations`; nội dung bán hàng (điểm nổi bật, banner) của `vani.store-contents`: `plg_store_contents_product_extras`, `plg_store_contents_banners`. Bảng của plugin khác: xem README của từng plugin; ví dụ trong [loyalty spec](../05-plugin/specs/loyalty.md).
 
 ## 5. Index quan trọng
 

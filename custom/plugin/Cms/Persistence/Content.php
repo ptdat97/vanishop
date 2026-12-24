@@ -23,6 +23,8 @@ use Illuminate\Support\Carbon;
  */
 abstract class Content extends Model
 {
+    use HasTranslations;
+
     public const string DRAFT = 'draft';
 
     public const string PUBLISHED = 'published';

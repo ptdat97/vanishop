@@ -10,6 +10,8 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Mới — bản dịch của `vani.cms` (L1):** trang, bài viết, chuyên mục có bản dịch và đường dẫn theo ngôn ngữ (bảng `plg_cms_translations`). Storefront API `x/vani-cms` trả chữ, `slug`, `url` theo `X-Vani-Locale`; mở được bằng cả đường dẫn gốc lẫn đường dẫn bản dịch.
+
 - **Mới — tiền trong tin gửi khách ([ADR-061](../19-adr/ADR-061-cross-border-markets.md) đợt 4):** `MoneyFormatter::format()` nhận thêm `$locale`; tin gửi từ job truyền ngôn ngữ người nhận để có `$66.00` thay cho `66,00 $` (đã sửa `vani.abandoned-cart`). Biến mẫu tin `import_duties_note` cho `order_placed`, `shipment_shipped`, rỗng với đơn trong nước. Trong mẫu tin, dòng chỉ có một biến rỗng thì bỏ cả dòng.
 
 - **Mới — thuế đơn quốc tế ([ADR-061](../19-adr/ADR-061-cross-border-markets.md) đợt 4):** cài đặt `core.tax.international_calculator` (mặc định `none`) chọn `TaxCalculator` cho đơn ở tiền tệ khác tiền tệ cửa hàng; `core.tax.calculator` chỉ còn áp cho đơn ở tiền tệ cửa hàng. Storefront API `quote.v1`, `order.v1` thêm `import_duties_excluded`: `true` thì giao diện phải báo khách trả thuế nhập khẩu.

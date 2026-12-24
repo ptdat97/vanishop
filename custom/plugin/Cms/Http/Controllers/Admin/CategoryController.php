@@ -15,6 +15,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Shared\Contracts\RichText;
+use Plugin\Cms\Infrastructure\ContentTranslations;
 use Plugin\Cms\Persistence\Category;
 use Plugin\Cms\Persistence\Post;
 
@@ -24,18 +25,20 @@ use Plugin\Cms\Persistence\Post;
  */
 final class CategoryController
 {
-    public function __construct(private readonly MediaDirectory $media) {}
+    public function __construct(private readonly MediaDirectory $media, private readonly ContentTranslations $translations) {}
 
     public function index(): Response
     {
         Gate::authorize('cms.view');
 
         return Inertia::render('Cms::Categories/Index', [
-            'categories' => Category::query()->withCount('posts')->orderBy('sort_order')->orderBy('name')->get()->map(fn (Category $category): array => [
+            'categories' => Category::query()->with('translations')->withCount('posts')->orderBy('sort_order')->orderBy('name')->get()->map(fn (Category $category): array => [
                 'id' => $category->id, 'slug' => $category->slug, 'name' => $category->name, 'description' => $category->description,
                 'meta_title' => $category->meta_title, 'meta_description' => $category->meta_description,
                 'sort_order' => $category->sort_order, 'posts_count' => $category->posts_count,
+                'translations' => $this->translations->forForm($category),
             ])->all(),
+            'translations' => $this->translations->forForm(null),
             'urls' => [
                 'index' => route('admin.plugins.vani-cms.categories.index'),
             ],
@@ -79,8 +82,11 @@ final class CategoryController
     /** @param array<string, mixed> $data */
     private function save(Category $category, array $data): void
     {
+        $translations = $data['translations'];
+        unset($data['translations']);
         $category->fill($data)->save();
-        $this->media->syncUsages('vani.cms.category', $category->id, 'rich-text', RichText::mediaIds($category->description ?? ''));
+        $bodies = [$category->description ?? '', ...$this->translations->save($category, $translations)];
+        $this->media->syncUsages('vani.cms.category', $category->id, 'rich-text', array_values(array_unique(array_merge(...array_map(RichText::mediaIds(...), $bodies)))));
     }
 
     /**
@@ -96,6 +102,7 @@ final class CategoryController
             'meta_title' => ['nullable', 'string', 'max:200'],
             'meta_description' => ['nullable', 'string', 'max:300'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
+            ...$this->translations->rules($category ?? new Category),
         ]);
         if (Post::query()->where('slug', $data['slug'])->exists()) {
             throw ValidationException::withMessages(['slug' => __('vani-cms::texts.category_controller.path_already_belongs_post')]);
@@ -106,6 +113,6 @@ final class CategoryController
             validator($data, ['description' => RichText::rules(500)])->validate();
         }
 
-        return [...$data, 'sort_order' => (int) ($data['sort_order'] ?? 0)];
+        return [...$data, 'translations' => $this->translations->validated($category ?? new Category, $data), 'sort_order' => (int) ($data['sort_order'] ?? 0)];
     }
 }

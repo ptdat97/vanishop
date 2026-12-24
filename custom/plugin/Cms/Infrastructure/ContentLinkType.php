@@ -53,8 +53,8 @@ abstract class ContentLinkType implements LinkType
         // Menu trỏ tới nội dung hẹn giờ: mục hiện đúng lúc đăng.
         app(PublishSchedule::class)->limitPageCache($this->query()->getModel()::class);
 
-        return $this->query()->published()->whereIn('id', $ids)->get()
-            ->mapWithKeys(fn (Content $content): array => [(string) $content->id => ['url' => $this->url($content->slug, $locale), 'label' => $content->title]])
+        return $this->query()->published()->withTexts($locale)->whereIn('id', $ids)->get()
+            ->mapWithKeys(fn (Content $content): array => [(string) $content->id => ['url' => $this->url($content->slugIn($locale), $locale), 'label' => (string) $content->text('title', $locale)]])
             ->all();
     }
 }

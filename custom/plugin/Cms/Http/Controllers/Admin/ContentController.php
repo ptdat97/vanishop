@@ -24,6 +24,7 @@ use Modules\Shared\Http\ListPage;
 use Modules\Shared\Support\StoreClock;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\Cms\Infrastructure\CmsMedia;
+use Plugin\Cms\Infrastructure\ContentTranslations;
 use Plugin\Cms\Infrastructure\Markdown;
 use Plugin\Cms\Persistence\Category;
 use Plugin\Cms\Persistence\Content;
@@ -42,6 +43,7 @@ final class ContentController
         private readonly MediaDirectory $media,
         private readonly Markdown $markdown,
         private readonly CatalogReader $catalog,
+        private readonly ContentTranslations $translations,
     ) {}
 
     public function index(Request $request, string $kind): Response
@@ -121,10 +123,11 @@ final class ContentController
         return response()->json(['html' => $this->markdown->html((string) ($data['body'] ?? ''))]);
     }
 
-    private function form(string $kind, ?Content $item): Response
+    private function form(string $kind, Page|Post|null $item): Response
     {
         return Inertia::render('Cms::Content/Form', [
             'kind' => $kind,
+            'translations' => $this->translations->forForm($item),
             'item' => $item === null ? null : [
                 'id' => $item->id, 'title' => $item->title, 'slug' => $item->slug, 'body' => $item->body,
                 'body_html' => RichText::sanitize($this->markdown->html($item->body)),
@@ -191,7 +194,7 @@ final class ContentController
         ];
     }
 
-    private function fill(Content $item, Request $request, string $kind): void
+    private function fill(Page|Post $item, Request $request, string $kind): void
     {
         $table = $item->getTable();
         $request->merge(['slug' => Str::slug((string) ($request->input('slug') ?: $request->input('title')))]);
@@ -203,6 +206,7 @@ final class ContentController
             'meta_description' => ['nullable', 'string', 'max:300'],
             'status' => ['required', Rule::in([Content::DRAFT, Content::PUBLISHED])],
             'published_at' => ['nullable', 'date'],
+            ...$this->translations->rules($item),
             ...($kind === 'posts'
                 ? [
                     'excerpt' => ['nullable', 'string', 'max:500'], 'cover_media_id' => ['nullable', 'integer', 'required_with:cover_mobile_media_id'],
@@ -217,6 +221,8 @@ final class ContentController
         if ($kind === 'posts' && Category::query()->where('slug', $data['slug'])->exists()) {
             throw ValidationException::withMessages(['slug' => __('vani-cms::texts.content_controller.path_already_belongs_category')]);
         }
+        $translations = $this->translations->validated($item, $data);
+        unset($data['translations']);
         if ($kind === 'posts') {
             $data['product_ids'] = array_values(array_map('intval', $data['product_ids'] ?? [])) ?: null;
         }
@@ -252,10 +258,11 @@ final class ContentController
             'show_in_header' => $request->boolean('show_in_header'), 'show_in_footer' => $request->boolean('show_in_footer'),
             'sort_order' => (int) ($data['sort_order'] ?? 0),
         ] : [])]);
-        DB::transaction(function () use ($item, $kind): void {
+        DB::transaction(function () use ($item, $kind, $translations): void {
             $item->save();
+            $bodies = [$item->body, ...$this->translations->save($item, $translations)];
             // Ảnh đang dùng (bìa + chèn trong bài) → Thư viện ảnh không cho xoá.
-            $this->media->syncUsages($this->ownerType($kind), $item->id, 'body', Markdown::mediaIds($item->body));
+            $this->media->syncUsages($this->ownerType($kind), $item->id, 'body', array_values(array_unique(array_merge(...array_map(Markdown::mediaIds(...), $bodies)))));
             if ($item instanceof Post) {
                 $this->media->syncUsages(CmsMedia::POST, $item->id, 'cover', array_values(array_filter([$item->cover_media_id, $item->cover_mobile_media_id])));
             }
@@ -281,12 +288,12 @@ final class ContentController
         return route($kind === 'pages' ? 'storefront.p.vani-cms.page' : 'storefront.p.vani-cms.post', $slug);
     }
 
-    private function model(string $kind): Content
+    private function model(string $kind): Page|Post
     {
         return $kind === 'pages' ? new Page : new Post;
     }
 
-    private function find(string $kind, int $id): Content
+    private function find(string $kind, int $id): Page|Post
     {
         return $this->model($kind)->newQuery()->findOrFail($id);
     }

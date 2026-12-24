@@ -46,4 +46,9 @@ return [
         'posts' => 'Posts',
         'categories' => 'Categories',
     ],
+    'translations' => [
+        'title_required' => 'Enter the title, or clear every field of this language if it is not translated.',
+        'body_required' => 'Enter the content, or clear every field of this language if it is not translated.',
+        'slug_taken' => 'This path is already in use.',
+    ],
 ];

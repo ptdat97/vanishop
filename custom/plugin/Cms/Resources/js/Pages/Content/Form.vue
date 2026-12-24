@@ -18,6 +18,8 @@ import { inputClass, secondaryButton } from '@admin/styles';
 import type { MediaItem } from '@admin/types';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import TranslationFields from '../../Components/TranslationFields.vue';
+import { cloneTranslations, type ContentTranslations } from '../../translations';
 import { kindLabels as kindLabelsOf, type Kind } from './labels';
 const kindLabels = kindLabelsOf();
 
@@ -47,6 +49,7 @@ type Item = {
 const props = defineProps<{
     kind: Kind;
     item: Item | null;
+    translations: ContentTranslations;
     can: { manage: boolean };
     urls: {
         index: string;
@@ -78,6 +81,7 @@ const { form, save } = useAdminForm({
     show_in_header: props.item?.show_in_header ?? false,
     show_in_footer: props.item?.show_in_footer ?? false,
     sort_order: props.item?.sort_order ?? 0,
+    translations: cloneTranslations(props.translations),
 });
 const coverUrl = ref<string | null>(props.item?.cover_url ?? null);
 // Sản phẩm gắn cuối bài (1.4.0): tối đa 12, giữ thứ tự.
@@ -180,6 +184,7 @@ function removeCover(): void {
     </PageHeader>
 
     <form id="cms-content-form" class="grid gap-6 lg:grid-cols-[1fr_20rem]" @submit.prevent="submit">
+        <div class="space-y-4">
         <div class="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
             <FormField :label="t('vani-cms::admin.content_form.title')" :error="form.errors.title" required>
                 <input v-model="form.title" :class="inputClass" maxlength="200" required :disabled="!can.manage" />
@@ -211,6 +216,8 @@ function removeCover(): void {
                 <RichTextField v-else v-model="form.body" :label="t('vani-cms::admin.content_form.rich_content')" :disabled="!can.manage" :rows="12" />
                 <p v-if="form.errors.body" class="mt-1 text-sm text-red-600">{{ form.errors.body }}</p>
             </div>
+        </div>
+        <TranslationFields v-model="form.translations" :kind="kind" :base-slug="form.slug" :errors="form.errors as Record<string, string | undefined>" :disabled="!can.manage" />
         </div>
 
         <aside class="space-y-4">

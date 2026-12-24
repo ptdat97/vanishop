@@ -8,6 +8,8 @@ import { confirmAction } from '@admin/confirm';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
+import TranslationFields from '../../Components/TranslationFields.vue';
+import { cloneTranslations, type ContentTranslations } from '../../translations';
 
 interface Category {
     id: number;
@@ -18,10 +20,11 @@ interface Category {
     meta_description: string | null;
     sort_order: number;
     posts_count: number;
+    translations: ContentTranslations;
 }
 
 /** Chuyên mục tin tức (vani.cms 1.4.0): một cấp, URL /tin-tuc/{đường dẫn} — không trùng đường dẫn bài viết. */
-const props = defineProps<{ categories: Category[]; urls: { index: string }; can: { manage: boolean } }>();
+const props = defineProps<{ categories: Category[]; translations: ContentTranslations; urls: { index: string }; can: { manage: boolean } }>();
 
 const editing = ref<Category | null>(null);
 const columns = [
@@ -30,13 +33,13 @@ const columns = [
     { key: 'posts_count', label: t('vani-cms::admin.categories_index.posts'), align: 'right' as const },
     { key: 'actions', label: '', align: 'right' as const },
 ];
-const blank = () => ({ name: '', slug: '', description: '', meta_title: '', meta_description: '', sort_order: props.categories.length });
+const blank = () => ({ name: '', slug: '', description: '', meta_title: '', meta_description: '', sort_order: props.categories.length, translations: cloneTranslations(props.translations) });
 const form = useForm(blank());
 const errors = computed(() => form.errors as Record<string, string | undefined>);
 
 function edit(category: Category): void {
     editing.value = category;
-    form.defaults({ name: category.name, slug: category.slug, description: category.description ?? '', meta_title: category.meta_title ?? '', meta_description: category.meta_description ?? '', sort_order: category.sort_order });
+    form.defaults({ name: category.name, slug: category.slug, description: category.description ?? '', meta_title: category.meta_title ?? '', meta_description: category.meta_description ?? '', sort_order: category.sort_order, translations: cloneTranslations(category.translations) });
     form.reset();
 }
 
@@ -90,6 +93,7 @@ async function destroy(category: Category): Promise<void> {
             <FormField :label="t('vani-cms::admin.categories_index.seo_title')" :error="errors.meta_title"><input v-model="form.meta_title" :class="inputClass" maxlength="200" /></FormField>
             <FormField :label="t('vani-cms::admin.categories_index.seo_description')" :error="errors.meta_description"><textarea v-model="form.meta_description" :class="inputClass" rows="2" maxlength="300" /></FormField>
             <FormField :label="t('vani-cms::admin.categories_index.order')" :error="errors.sort_order"><input v-model.number="form.sort_order" :class="inputClass" type="number" min="0" /></FormField>
+            <TranslationFields :key="editing?.id ?? 'new'" v-model="form.translations" kind="categories" :base-slug="form.slug" :errors="errors" />
             <div class="flex gap-2">
                 <button type="submit" :class="primaryButton" :disabled="form.processing">{{ t('vani-cms::admin.categories_index.save') }}</button>
                 <button v-if="editing" type="button" :class="secondaryButton" @click="cancel">{{ t('vani-cms::admin.categories_index.cancel') }}</button>

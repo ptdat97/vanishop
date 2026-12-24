@@ -26,6 +26,7 @@ use Plugin\Cms\Infrastructure\PublishSchedule;
 use Plugin\Cms\Persistence\Category;
 use Plugin\Cms\Persistence\Page;
 use Plugin\Cms\Persistence\Post;
+use Plugin\Cms\Persistence\Translation;
 
 /**
  * Plugin nội dung: trang (/trang/{slug}: giới thiệu, chính sách…) và tin tức (/tin-tuc), soạn bằng Markdown trong
@@ -88,6 +89,22 @@ final class CmsServiceProvider extends PluginServiceProvider
                 ...$this->postCategoryTags($post),
             ];
             if (! $post->exists || $post->wasChanged(['slug', 'status', 'published_at', 'category_id'])) {
+                $tags[] = PageCacheTags::SITEMAP;
+            }
+
+            return $tags;
+        });
+        $this->pageCacheModels([Translation::class], function (Translation $translation): array {
+            $tags = match ($translation->content_type) {
+                Page::contentType() => [self::TAG_PAGE.$translation->content_id],
+                Post::contentType() => [self::TAG_POSTS, self::TAG_POST.$translation->content_id],
+                default => [self::TAG_CATEGORY.$translation->content_id],
+            };
+            $created = ! $translation->exists || $translation->wasRecentlyCreated;
+            if ($translation->content_type === Page::contentType() && ($created || $translation->wasChanged(['title', 'slug']))) {
+                $tags[] = self::TAG_NAVIGATION;
+            }
+            if ($created || $translation->wasChanged('slug')) {
                 $tags[] = PageCacheTags::SITEMAP;
             }
 

@@ -21,7 +21,11 @@ Plugin nội dung (`kind: content`). Đây là implementation tham chiếu cho `
 - **Chuyên mục tin tức** (từ 1.4.0): Admin → Nội dung → Bài viết → Chuyên mục. Một cấp, URL `/tin-tuc/{chuyên-mục}` dùng chung không gian đường dẫn với bài viết (lưu bị từ chối nếu trùng). Trang tin tức có thanh chuyên mục (chỉ chuyên mục có bài công khai); xoá chuyên mục thì bài của nó thành "không chuyên mục". Link menu `article_category`; chuyên mục vào sitemap.
 - **Sản phẩm trong bài** (từ 1.4.0): gắn tối đa 12 mẫu (tìm theo tên/mã, sắp thứ tự), hiện bằng thẻ sản phẩm của theme ở cuối bài; mẫu bị ẩn/ngừng bán tự bỏ khi hiển thị. Nâng từ bản trước: `php artisan vani:plugin:upgrade vani.cms`.
 - **Storefront API** (headless): `GET /api/storefront/v1/x/vani-cms/pages/{slug}`, `GET …/categories`, `GET …/posts?per_page=&category=`, `GET …/posts/{slug}` (có `category`, `products`).
-- **Dữ liệu:** bảng `plg_cms_pages`, `plg_cms_posts`, `plg_cms_categories`. Tắt plugin thì URL, menu, khối và API đều biến mất; dữ liệu vẫn giữ.
+- **Bản dịch:** cửa hàng chạy nhiều ngôn ngữ thì form trang, bài viết, chuyên mục có thêm một khối cho mỗi ngôn ngữ khác ngôn ngữ mặc định ([ADR-038 §4–6](../../../docs/19-adr/ADR-038-localized-storefront-urls.md)):
+  - Đường dẫn riêng để trống thì dùng đường dẫn gốc; có đường dẫn riêng thì URL gốc dưới `/en` chuyển hướng 301.
+  - Đã dịch thì phải có tiêu đề và nội dung. Tóm tắt, SEO để trống thì lấy từ nội dung bản dịch, không lấy chữ của ngôn ngữ mặc định.
+  - Chưa dịch thì khách thấy bản gốc, trang `noindex`, không vào sitemap. Trạng thái đăng, giờ đăng, ảnh bìa, sản phẩm dùng chung mọi ngôn ngữ.
+- **Dữ liệu:** bảng `plg_cms_pages`, `plg_cms_posts`, `plg_cms_categories`, `plg_cms_translations`. Tắt plugin thì URL, menu, khối và API đều biến mất; dữ liệu vẫn giữ.
 
 > Tính năng "Nội dung thêm" (thanh thông báo, hộp ưu đãi, điểm nổi bật sản phẩm, banner đầu trang danh mục) đã chuyển sang plugin `vani.store-contents` từ 1.10.0.
 
@@ -32,4 +36,4 @@ Plugin nội dung (`kind: content`). Đây là implementation tham chiếu cho `
 ## Chưa làm
 
 - **Trình soạn thảo WYSIWYG** (hoãn, Owner 2026-10-03): hiện soạn bằng Markdown. Khi làm cần trình soạn thảo trực quan ở Admin (gói npm) và bộ làm sạch HTML theo allowlist ở server (gói PHP), nên phải duyệt dependency theo R25 + ghi ADR. Giữ Markdown làm định dạng lưu, hoặc chuyển sang HTML đã làm sạch: quyết định khi làm.
-- Đa ngôn ngữ, thẻ (tag) cho bài viết, lịch sử phiên bản, lượt xem bài.
+- Thẻ (tag) cho bài viết, lịch sử phiên bản, lượt xem bài.

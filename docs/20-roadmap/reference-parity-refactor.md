@@ -435,9 +435,10 @@ Tổng hợp giới hạn đã biết của các lát R1–R3. Không làm trong
 
 Đã đóng L23. Banner CMS và ảnh bìa bài viết có kích thước theo tên. Thư viện ảnh cho chọn điểm lấy nét theo từng ảnh. Các bản cắt sản phẩm dùng điểm này và có URL riêng cho từng vị trí.
 
+Đã đóng L1 với bản dịch của `vani.cms` ([ADR-061](../19-adr/ADR-061-cross-border-markets.md) đợt 4): trang, bài viết, chuyên mục có bản dịch và đường dẫn theo ngôn ngữ.
+
 | # | Giới hạn | Nơi | Hướng xử lý |
 |---|---|---|---|
-| L1 | Nội dung `vani.cms` (trang, bài viết) chỉ một ngôn ngữ; bản `/en` là `noindex` | `vani.cms` | Bản dịch + slug theo ngôn ngữ như Catalog (ADR-038 mục 4) |
 | L4 | Có CDN (`VANI_PAGE_CACHE=cdn`): bản ở edge thấy thay đổi sau tối đa `s-maxage`; Core đã phát `PageCacheTagsInvalidated` và gửi header tag (`Cache-Tag`) nhưng chưa có plugin xoá CDN | Storefront | Plugin xoá CDN theo nhà cung cấp, nghe `PageCacheTagsInvalidated` ([ADR-051](../19-adr/ADR-051-tagged-page-cache.md)); làm khi mở lại kết nối ngoài |
 | L11 🟡 | Checkout và file gửi hãng dùng khối lượng mặc định của cửa hàng cho SKU để trống hoặc nhập 0 g. Danh sách sản phẩm lọc được các sản phẩm có SKU thiếu khối lượng. Form sản phẩm đơn và ma trận biến thể hiển thị số gram mặc định ngay tại ô nhập. | Catalog, Checkout, Fulfillment | Gửi `weight` khi đặt vận đơn qua plugin sau khi chốt hãng và mở lại kết nối ngoài. |
 | L24 🟡 | Page builder kiểm loại và sự tồn tại của tệp; Core đọc kích thước khung MP4/WebM. Poster tự động: trình duyệt chụp khung hình khi tải video lên Thư viện (0.5.98); video Thư viện dùng được trong gallery sản phẩm, PDP hiện video có poster | Catalog, `vani.storefront-extras`, theme | Còn chuyển mã video (cần ffmpeg — Owner chưa duyệt phụ thuộc) và poster cho video tải qua API/nhập file |
@@ -539,6 +540,7 @@ Tổng hợp giới hạn đã biết của các lát R1–R3. Không làm trong
 | L133 ✅ (2026-12-23) | Đơn giao thất bại rồi huỷ biến mất khỏi "Lợi nhuận sau trả hàng và phí giao", lợi nhuận ròng cao hơn thật. Xong: báo cáo trừ phí hãng của mọi kiện đã rời kho, kể cả của đơn đã huỷ | Ordering, `vani.reports` | `OrderStatistics::placedOrderDays(…, cancelled: true)` |
 | L134 ✅ (2026-12-23) | Đơn thay thế khi đổi hàng làm lệch "Số đơn", "Giá trị TB/đơn", "Giảm giá"; "Lợi nhuận gộp" trừ giá vốn hai lần cho một lần đổi. Xong: không đếm đơn thay thế, giá vốn chỉ tính phần chênh. Số đơn ở hồ sơ khách và điều kiện Workflow cũng không đếm đơn thay thế; hồ sơ đã lưu từ trước tự đúng lại ở lần đặt hoặc huỷ đơn kế tiếp của khách | Ordering, `vani.reports` | `OrderStatistics::exchangeOrders()` |
 | L135 | Dữ liệu hải quan (ADR-061 §8) nhập từng sản phẩm; chưa nhập hàng loạt ở danh sách và chưa có cột trong file sản phẩm. Danh sách đã lọc được sản phẩm còn thiếu | Catalog | `ProductBulkEditor`, `ProductFile` |
+| L136 | Hộp báo ở góc phải dưới che nút Lưu của `FormSaveBar`; báo lỗi không tự tắt nên phải đóng trước khi bấm Lưu lại (Ctrl/⌘ + S vẫn dùng được) | Admin (Shared) | Đặt vùng hộp báo cao hơn thanh lưu khi trang có `FormSaveBar` |
 
 ## 7. Quyết định của Owner (2026-11-03)
 
