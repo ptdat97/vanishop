@@ -64,6 +64,8 @@ final class LookbookPresenter
 
         return [
             'slug' => $lookbook->slug, 'name' => $name,
+            // Một đường dẫn cho mọi ngôn ngữ; `locales` = ngôn ngữ đã dịch, để storefront ngoài dựng hreflang (G53).
+            'slugs' => array_fill_keys(StoreLocale::supported(), $lookbook->slug), 'locales' => $lookbook->translatedLocales(),
             'description_html' => $description === null ? null : self::descriptionHtml($description),
             'meta_title' => $lookbook->text('meta_title', $locale) ?? $name,
             'meta_description' => $lookbook->text('meta_description', $locale) ?? ($description === null ? null : Str::limit(strip_tags($description), 160)),

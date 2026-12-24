@@ -11,7 +11,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Modules\Shared\Support\LocalizedUrls;
-use Modules\Shared\Support\StoreLocale;
 use Modules\Storefront\Contracts\PageSeo;
 use Plugin\Cms\Infrastructure\ContentPresenter;
 use Plugin\Cms\Infrastructure\PublishSchedule;
@@ -84,7 +83,7 @@ final class StorefrontController
 
     public function apiCategories(): JsonResponse
     {
-        return response()->json(['data' => Category::query()->withTexts(App::getLocale())->orderBy('sort_order')->orderBy('name')->get()->map(fn (Category $category): array => $this->presenter->category($category))->all()]);
+        return response()->json(['data' => Category::query()->with('translations')->orderBy('sort_order')->orderBy('name')->get()->map(fn (Category $category): array => $this->presenter->apiCategory($category))->all()]);
     }
 
     public function apiPost(string $slug): JsonResponse
@@ -134,8 +133,8 @@ final class StorefrontController
             return redirect()->to(LocalizedUrls::route($route, ['slug' => $item->slugIn($locale)] + $request->query(), $locale), 301);
         }
         $urls = [];
-        foreach (StoreLocale::supported() as $supported) {
-            $urls[$supported] = LocalizedUrls::route($route, $item->slugIn($supported), $supported);
+        foreach ($item->slugs() as $supported => $translatedSlug) {
+            $urls[$supported] = LocalizedUrls::route($route, $translatedSlug, $supported);
         }
         $this->seo->alternates($urls, $item->translatedLocales());
 

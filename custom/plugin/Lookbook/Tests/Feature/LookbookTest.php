@@ -125,7 +125,8 @@ it('storefront: danh sách + chi tiết (ảnh theo thứ tự, Markdown an toà
     $this->get('/sitemap.xml')->assertSee(url('/lookbook/'.$lookbook->slug), false)->assertDontSee('/lookbook/nhap', false);
     Api::assertRoutesDocumented(dirname(__DIR__, 2));
     Api::assertResponse($this->getJson('/api/storefront/v1/x/vani-lookbook/lookbooks'), dirname(__DIR__, 2), '/lookbooks', 'GET')->assertOk()->assertJsonCount(1, 'data');
-    Api::assertResponse($this->getJson('/api/storefront/v1/x/vani-lookbook/lookbooks/'.$lookbook->slug), dirname(__DIR__, 2), '/lookbooks/{slug}', 'GET')->assertOk()->assertJsonCount(2, 'data.images');
+    Api::assertResponse($this->getJson('/api/storefront/v1/x/vani-lookbook/lookbooks/'.$lookbook->slug), dirname(__DIR__, 2), '/lookbooks/{slug}', 'GET')->assertOk()->assertJsonCount(2, 'data.images')
+        ->assertJsonPath('data.slugs', ['vi' => $lookbook->slug, 'en' => $lookbook->slug])->assertJsonPath('data.locales', $lookbook->translatedLocales());
     Api::assertResponse($this->getJson('/api/storefront/v1/x/vani-lookbook/lookbooks/'.$hidden->slug), dirname(__DIR__, 2), '/lookbooks/{slug}', 'GET')->assertNotFound();
 });
 

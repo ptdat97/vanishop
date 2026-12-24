@@ -74,6 +74,21 @@ trait HasTranslations
     }
 
     /**
+     * Đường dẫn ở mọi ngôn ngữ đang bật; chưa dịch thì là đường dẫn gốc.
+     *
+     * @return array<string, string>
+     */
+    public function slugs(): array
+    {
+        $slugs = [];
+        foreach (StoreLocale::supported() as $locale) {
+            $slugs[$locale] = $this->slugIn($locale);
+        }
+
+        return $slugs;
+    }
+
+    /**
      * Ngôn ngữ có bản dịch, gồm ngôn ngữ mặc định.
      *
      * @return list<string>

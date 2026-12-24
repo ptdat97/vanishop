@@ -114,8 +114,8 @@ Webhook hãng vận chuyển: `POST /api/shipping/{carrier}/webhook` (hãng xác
 | POST | `/orders/{id}/returns/{returnId}/photos` | Khách gửi thêm ảnh (0.5.30): multipart `photos[]` (jpg/png/webp, ≤ 5 MB/ảnh, tổng ≤ 5 ảnh mỗi yêu cầu), chỉ khi `returns[].can_add_photos` (chờ duyệt/đã duyệt). Trả đơn |
 | — | (không có `/me/returns`) | Khách đăng nhập gửi đổi trả qua `/orders/{id}/returns` bằng Bearer của chủ đơn thay cho `X-Vani-Order-Token` (0.5.165, G38). |
 | GET | `/address/provinces`, `/address/provinces/{code}/wards` | Địa giới hành chính (khi có `AddressDirectory`, vd. `vani.provinces-vn`). **Implemented** (0.3.11) |
-| GET | `/x/vani-cms/categories`, `/x/vani-cms/pages/{slug}`, `/x/vani-cms/posts`, `/x/vani-cms/posts/{slug}` | Nội dung (plugin `vani.cms`, OpenAPI của plugin). **Implemented** (0.3.14); menu tuỳ biến: chưa |
-| GET | `/x/vani-lookbook/lookbooks`, `/x/vani-lookbook/lookbooks/{slug}` | Bộ ảnh phối đồ kèm sản phẩm gắn thẻ (plugin `vani.lookbook`, OpenAPI của plugin). **Implemented** |
+| GET | `/x/vani-cms/categories`, `/x/vani-cms/pages/{slug}`, `/x/vani-cms/posts`, `/x/vani-cms/posts/{slug}` | Nội dung (plugin `vani.cms`, OpenAPI của plugin). Trang, chuyên mục, chi tiết bài viết có `slugs`, `locales` như sản phẩm (G53). **Implemented** (0.3.14); menu tuỳ biến: chưa |
+| GET | `/x/vani-lookbook/lookbooks`, `/x/vani-lookbook/lookbooks/{slug}` | Bộ ảnh phối đồ kèm sản phẩm gắn thẻ (plugin `vani.lookbook`, OpenAPI của plugin). Chi tiết có `slugs`, `locales` (G53). **Implemented** |
 | GET | `/x/vani-coupon-code/carts/{cart}/wallet`, `/x/vani-coupon-code/mine`, `/x/vani-coupon-code/products/{product}` | Ví mã giảm giá của giỏ, mã của khách và mã áp dụng cho sản phẩm (plugin `vani.coupon-code`, OpenAPI của plugin). **Implemented** |
 | GET | `/x/vani-pricing-campaign/campaigns`, `/x/vani-pricing-campaign/products/{product}` | Chiến dịch ưu đãi giá và ưu đãi theo sản phẩm (plugin `vani.pricing-campaign`, OpenAPI của plugin). **Implemented** |
 | GET | `/x/vani-bundles/bundles?product=` | Combo đang chạy chứa sản phẩm (tối đa 3), như khung "Mua trọn bộ" ở PDP (vani.bundles 1.5.4, G20). **Implemented** |

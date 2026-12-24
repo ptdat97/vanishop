@@ -18,6 +18,8 @@ Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)):
 
 - **Mới — bộ ô địa chỉ theo nước trong `GET /store` (G48):** `market.options[]` thêm `international`, `region_required`, `postal_code_required`, cùng nguồn `Countries::addressFormat()` với form Blade.
 
+- **Mới — ngôn ngữ của nội dung trên API (G53):** `x/vani-cms` (trang, chuyên mục, chi tiết bài viết) và `x/vani-lookbook` (chi tiết) thêm `slugs` (ngôn ngữ → slug) và `locales` (ngôn ngữ đã dịch), cùng nghĩa với sản phẩm và danh mục, để storefront ngoài dựng hreflang và `noindex` bản chưa dịch.
+
 - **Sửa — hạn mức dùng chung (G50):** `throttle:<số>,<số>` không tiền tố đếm chung theo IP cho mọi route, nên xem sản phẩm hoặc mở ví voucher làm khách bị 429 khi huỷ đơn, thanh toán lại. Route công khai của Core, `vani.coupon-code`, `vani.wishlist` nay có tiền tố riêng, số lần cho phép không đổi. **Plugin cần cập nhật:** route viết `throttle:10,1,<tên>`; arch test bắt trường hợp thiếu. Route Admin của Core cũng có tiền tố riêng (trước: tìm kiếm nhiều có thể chặn đổi mật khẩu); arch test kiểm cả route Admin của plugin.
 
 - **Đổi hành vi — mẫu tin mặc định theo ngôn ngữ người nhận (L137):** `NotificationType::$defaults` là khoá dịch thì dịch theo `Recipient::$locale` khi tiêu đề và nội dung đều có bản dịch, thiếu thì cả tin theo ngôn ngữ mặc định của cửa hàng (trước: luôn ngôn ngữ mặc định). Mẫu trong Admin → Thông báo vẫn thắng. Plugin không cần sửa.

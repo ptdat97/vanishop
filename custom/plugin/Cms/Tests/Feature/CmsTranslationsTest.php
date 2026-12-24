@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Extension\Application\Plugins\PluginManager;
+use Modules\Extension\Testing\StorefrontApiContract as Api;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
@@ -90,6 +91,19 @@ it('bài viết và chuyên mục: danh sách, chi tiết và Storefront API the
     $this->getJson("{$api}/posts?category=trends", ['X-Vani-Locale' => 'en'])->assertOk()->assertJsonPath('data.0.title', 'Ao dai today')
         ->assertJsonPath('data.0.excerpt', 'English article.')->assertJsonPath('data.0.category.slug', 'trends')->assertJsonPath('data.0.url', url('/en/news/ao-dai'));
     $this->getJson("{$api}/posts/ao-dai")->assertOk()->assertJsonPath('data.title', 'Áo dài hôm nay')->assertJsonPath('data.category.name', 'Xu hướng');
+    // G53: slug từng ngôn ngữ và ngôn ngữ đã dịch, cho hreflang của storefront ngoài.
+    $root = dirname(__DIR__, 2);
+    foreach (['vi', 'en'] as $locale) {
+        $headers = ['X-Vani-Locale' => $locale];
+        Api::assertResponse($this->getJson("{$api}/categories", $headers), $root, '/categories', 'GET')
+            ->assertJsonPath('data.0.slugs', ['vi' => 'xu-huong', 'en' => 'trends'])->assertJsonPath('data.0.locales', ['vi', 'en']);
+        Api::assertResponse($this->getJson("{$api}/posts/ao-dai", $headers), $root, '/posts/{slug}', 'GET')
+            ->assertJsonPath('data.slugs', ['vi' => 'ao-dai', 'en' => 'ao-dai'])->assertJsonPath('data.locales', ['vi', 'en']);
+        Api::assertResponse($this->getJson("{$api}/pages/chinh-sach-doi-tra", $headers), $root, '/pages/{slug}', 'GET')
+            ->assertJsonPath('data.slugs', ['vi' => 'chinh-sach-doi-tra', 'en' => 'chinh-sach-doi-tra'])->assertJsonPath('data.locales', ['vi']);
+    }
+    ($this->savePage)(['title' => 'Returns policy', 'slug' => 'returns-policy', 'body' => 'Return within seven days.'])->assertSessionHasNoErrors();
+    $this->getJson("{$api}/pages/chinh-sach-doi-tra")->assertJsonPath('data.slugs.en', 'returns-policy')->assertJsonPath('data.locales', ['vi', 'en']);
     expect(app(ArticleCategoryLinkType::class)->resolve([(string) $this->category->id], 'en')[$this->category->id])->toBe(['url' => url('/en/news/trends'), 'label' => 'Trends']);
 });
 

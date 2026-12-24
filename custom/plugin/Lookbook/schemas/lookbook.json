@@ -10,6 +10,8 @@
             "type": "object",
             "required": [
                 "slug",
+                "slugs",
+                "locales",
                 "name",
                 "images",
                 "category",
@@ -18,6 +20,20 @@
             "properties": {
                 "slug": {
                     "type": "string"
+                },
+                "slugs": {
+                    "type": "object",
+                    "description": "Slug theo ngôn ngữ: mã ngôn ngữ → slug (để dựng hreflang); chưa dịch thì là slug gốc.",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "locales": {
+                    "type": "array",
+                    "description": "Ngôn ngữ đã có nội dung. Ngôn ngữ đang xem không nằm trong danh sách → response đang trả bản mặc định.",
+                    "items": {
+                        "type": "string"
+                    }
                 },
                 "name": {
                     "type": "string"

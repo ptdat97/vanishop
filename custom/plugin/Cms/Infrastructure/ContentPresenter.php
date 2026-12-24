@@ -48,6 +48,17 @@ final class ContentPresenter
     }
 
     /**
+     * Chuyên mục cho Storefront API: thêm đường dẫn từng ngôn ngữ và ngôn ngữ đã dịch (G53). Blade không cần nên tách riêng —
+     * trang ngôn ngữ mặc định không đọc bảng bản dịch.
+     *
+     * @return array<string, mixed>
+     */
+    public function apiCategory(Category $category): array
+    {
+        return [...$this->category($category), 'slugs' => $category->slugs(), 'locales' => $category->translatedLocales()];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function page(Page $page): array
@@ -58,7 +69,7 @@ final class ContentPresenter
         $body = (string) $page->text('body', $locale);
 
         return [
-            'slug' => $page->slugIn($locale), 'title' => $title, 'html' => $this->markdown->html($body),
+            'slug' => $page->slugIn($locale), 'slugs' => $page->slugs(), 'locales' => $page->translatedLocales(), 'title' => $title, 'html' => $this->markdown->html($body),
             'meta_title' => $page->text('meta_title', $locale) ?: $title,
             'meta_description' => $page->text('meta_description', $locale) ?: $this->markdown->plain($body),
             'url' => LocalizedUrls::route('storefront.p.vani-cms.page', $page->slugIn($locale), $locale),
@@ -123,6 +134,7 @@ final class ContentPresenter
 
         return [
             ...$this->postSummary($post),
+            'slugs' => $post->slugs(), 'locales' => $post->translatedLocales(),
             'cover_url' => $this->media->coverUrl($post, CmsImageSizes::POST_COVER),
             'responsive_image' => $this->contentImages->resolve([[
                 'desktop' => (int) $post->cover_media_id, 'mobile' => (int) $post->cover_mobile_media_id,
