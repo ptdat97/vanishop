@@ -2209,11 +2209,12 @@ interface Modules\Storefront\Contracts\StorefrontEnricher
   0 => 'product_card',
   1 => 'product',
   2 => 'cart',
-  3 => 'order',
-  4 => 'brand',
-  5 => 'category',
-  6 => 'collection',
-  7 => 'store',
+  3 => 'quote',
+  4 => 'order',
+  5 => 'brand',
+  6 => 'category',
+  7 => 'collection',
+  8 => 'store',
 )
   resource(): string
   enrich(array $items, string $locale): array

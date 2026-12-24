@@ -9,4 +9,4 @@ Route::post('notifications/templates', [NotificationController::class, 'store'])
 Route::put('notifications/templates/{template}', [NotificationController::class, 'update'])->name('notifications.templates.update');
 Route::delete('notifications/templates/{template}', [NotificationController::class, 'destroy'])->name('notifications.templates.destroy');
 Route::get('notifications/logs', [NotificationController::class, 'logs'])->name('notifications.logs');
-Route::post('notifications/mail/test', MailTestController::class)->middleware('throttle:6,1')->name('notifications.mail.test');
+Route::post('notifications/mail/test', MailTestController::class)->middleware('throttle:6,1,admin-mail-test')->name('notifications.mail.test');

@@ -1,0 +1,60 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "description": "Thanh tiến độ miễn phí giao. Không có khoá plugin khi không có gì để hiện: Admin tắt thanh ở trang này, giỏ trống, hoặc không có khuyến mãi phí giao tự động. Ở giỏ chỉ có trong lệnh xem (`GET /carts/{id}`, `GET /me/cart`).",
+    "required": [
+        "free_shipping_progress"
+    ],
+    "properties": {
+        "free_shipping_progress": {
+            "type": "object",
+            "required": [
+                "remaining",
+                "percent",
+                "achieved",
+                "message",
+                "color"
+            ],
+            "properties": {
+                "remaining": {
+                    "type": "object",
+                    "required": [
+                        "amount",
+                        "currency",
+                        "formatted"
+                    ],
+                    "properties": {
+                        "amount": {
+                            "type": "integer"
+                        },
+                        "currency": {
+                            "type": "string"
+                        },
+                        "formatted": {
+                            "type": "string"
+                        }
+                    },
+                    "description": "Tiền còn thiếu, 0 khi đã đạt."
+                },
+                "percent": {
+                    "type": "integer",
+                    "description": "0–99 khi chưa đạt, 100 khi đã đạt."
+                },
+                "achieved": {
+                    "type": "boolean"
+                },
+                "message": {
+                    "type": "string",
+                    "description": "Câu để in, theo ngôn ngữ của request; Admin đổi được."
+                },
+                "color": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "Màu thanh `#rrggbb`; null = màu nhấn của giao diện."
+                }
+            }
+        }
+    }
+}

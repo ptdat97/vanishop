@@ -52,9 +52,8 @@ final class CartController
         $viewed = $voucher->withSummary($key, $this->carts->view($key));
 
         return response()->json(['data' => [
-            ...$this->presenter->present($viewed['cart']),
+            ...$this->presenter->present($viewed['cart'], $checkout->promotionProgress($viewed['totals']?->promotions, $viewed['cart']->currencyCode)),
             'discount_summary' => $viewed['summary'],
-            ...$checkout->promotionProgress($viewed['totals']?->promotions, $viewed['cart']->currencyCode),
         ]]);
     }
 

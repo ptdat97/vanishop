@@ -1689,6 +1689,7 @@ POST /checkout/{cart}/quote security[cartToken,customerBearer,firstPartySession]
     $.data.discount.amount: integer
     $.data.discount.currency: string
     $.data.discount.formatted: string
+    $.data.extensions: object optional
     $.data.extra_fields: array
     $.data.extra_fields[]: object
     $.data.extra_fields[].help: string|null
@@ -5500,6 +5501,7 @@ GET /pages/home security[none,customerBearer,firstPartySession]
     $.data[]^0.data: object
     $.data[]^0.data.products: array
     $.data[]^0.data.products[]: object
+    $.data[]^0.data.products[].availability_status: string|null enum[in_stock,out_of_stock,not_in_market,]
     $.data[]^0.data.products[].brand: object|null
     $.data[]^0.data.products[].brand.id: integer
     $.data[]^0.data.products[].brand.name: string
@@ -5628,6 +5630,7 @@ GET /products security[none,customerBearer,firstPartySession]
     $: object
     $.data: array
     $.data[]: object
+    $.data[].availability_status: string|null enum[in_stock,out_of_stock,not_in_market,]
     $.data[].brand: object|null
     $.data[].brand.id: integer
     $.data[].brand.name: string
@@ -5777,6 +5780,7 @@ GET /products/{slug} security[none,customerBearer,firstPartySession]
     $.data.links[].name: string|null
     $.data.links[].products: array
     $.data.links[].products[]: object
+    $.data.links[].products[].availability_status: string|null enum[in_stock,out_of_stock,not_in_market,]
     $.data.links[].products[].brand: object|null
     $.data.links[].products[].brand.id: integer
     $.data.links[].products[].brand.name: string

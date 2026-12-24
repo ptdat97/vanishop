@@ -167,11 +167,20 @@ final class ProductViews implements CustomerProductPrices, ProductCards
         $hidden = $this->visibility->hidden();
         // Sản phẩm thiếu ảnh → ảnh thay thế của cửa hàng (`storefront.placeholder_image`), tra một lần cho cả danh sách.
         $placeholder = in_array(null, array_column($items, 'image_url'), true) ? $this->media->image(null, 400) : null;
-        $items = array_map(function (array $item) use ($resolved, $stock, $hidden, $placeholder): array {
+        $foreign = $this->foreignCurrency();
+        $items = array_map(function (array $item) use ($resolved, $stock, $hidden, $placeholder, $foreign): array {
+            $priced = array_intersect_key($resolved, array_flip($item['variant_ids']));
             $item['image_url'] ??= $placeholder;
-            $item['price'] = $hidden ? null : $this->range(array_values(array_intersect_key($resolved, array_flip($item['variant_ids']))));
+            $item['price'] = $hidden ? null : $this->range(array_values($priced));
             $item['price_hidden'] = $hidden;
             $item['in_stock'] = array_sum(array_intersect_key($stock, array_flip($item['variant_ids']))) > 0;
+            // Cùng quy tắc với `inventory.availability_status` của trang chi tiết, trừ mức "sắp hết" (ngưỡng tính theo từng sản phẩm).
+            $item['availability_status'] = match (true) {
+                $item['variant_ids'] === [] => null,
+                $item['in_stock'] => 'in_stock',
+                $foreign && $priced === [] => 'not_in_market',
+                default => 'out_of_stock',
+            };
 
             return $item;
         }, $items);
@@ -200,8 +209,7 @@ final class ProductViews implements CustomerProductPrices, ProductCards
         $lowStock = $this->lowStock->forProduct((int) $product['id'], array_values(array_filter((array) ($product['breadcrumb'] ?? []), 'is_array')));
         $hidden = $this->visibility->hidden();
 
-        // Khách xem bằng tiền tệ khác tiền tệ cửa hàng: SKU chưa có giá là chưa bán ở đó, không phải hết hàng (như dòng giỏ).
-        $foreign = $this->context->currencyCode() !== StoreCurrency::code();
+        $foreign = $this->foreignCurrency();
 
         // SKU ngừng bán: giá và trạng thái hàng không áp dụng → null (không dùng 0). Trạng thái theo mức, không lộ số tồn.
         $product['variants'] = array_map(fn (array $variant): array => [
@@ -290,6 +298,12 @@ final class ProductViews implements CustomerProductPrices, ProductCards
         }
 
         return $result;
+    }
+
+    /** Khách xem bằng tiền tệ khác tiền tệ cửa hàng: SKU chưa có giá là chưa bán ở đó, không phải hết hàng (như dòng giỏ). */
+    private function foreignCurrency(): bool
+    {
+        return $this->context->currencyCode() !== StoreCurrency::code();
     }
 
     /** @param  array<string, mixed>  $variant */

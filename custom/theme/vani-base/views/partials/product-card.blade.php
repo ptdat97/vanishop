@@ -13,7 +13,7 @@
             <div @class(['pointer-events-none absolute inset-x-1 top-1 z-10 flex items-start gap-1.5 sm:inset-x-2 sm:top-2', 'flex-col-reverse' => $isList])>
                 <div class="hidden min-w-0 max-w-full flex-wrap items-start gap-1.5 has-[>*]:flex">
                     @unless ($product['in_stock'])
-                        <x-vani::product-card-label :text="__('theme::product.out_of_stock')" data-vani-stock-label="out-of-stock" />
+                        <x-vani::product-card-label :text="($product['availability_status'] ?? null) === 'not_in_market' ? __('theme::product.not_in_market') : __('theme::product.out_of_stock')" data-vani-stock-label="out-of-stock" />
                     @endunless
                     <x-vani::hook-slot name="vani.storefront.plp.card_badges" :args="[$product]" class="contents" />
                 </div>

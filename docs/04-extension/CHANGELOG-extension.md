@@ -12,9 +12,13 @@ Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)):
 
 - **Đổi — SKU chưa bán ở thị trường đang xem (G49):** Storefront API `variants[].availability` và `inventory.availability_status` thêm `not_in_market`: khách xem bằng tiền tệ khác tiền tệ cửa hàng và SKU chưa có giá ở tiền tệ đó (trước: `out_of_stock`). Theme ghi "Chưa bán ở nơi giao đang chọn" thay cho "Hết hàng". Plugin chỉ xét `out_of_stock` (vd. `vani.back-in-stock`) không cần sửa; client coi mọi giá trị khác `out_of_stock` là mua được thì phải thêm giá trị này.
 
+- **Mới — trạng thái trên thẻ sản phẩm (G51):** thẻ (`product-card.v1`, `ProductCards`) thêm `availability_status`: `in_stock`, `out_of_stock`, `not_in_market` hoặc null. `not_in_market` = chưa SKU nào có giá ở thị trường đang xem; theme ghi "Chưa bán ở nơi giao đang chọn" thay cho "Hết hàng". `in_stock` giữ nguyên. Không có mức `low_stock` (chỉ ở trang chi tiết).
+
+- **Mới — `StorefrontEnricher` resource `quote`, thanh tiến độ miễn phí giao trên API (G52):** báo giá thanh toán nhận `extensions.<plugin id>` như giỏ; ở lệnh xem giỏ, enricher `cart` đọc được `promotion_hints`, `shipping_discount`. `vani.promotion-rules` công bố `free_shipping_progress{remaining, percent, achieved, message, color}` cho giỏ và báo giá, theo cài đặt Admin; slot Blade in cùng dữ liệu. Plugin không cần sửa.
+
 - **Mới — bộ ô địa chỉ theo nước trong `GET /store` (G48):** `market.options[]` thêm `international`, `region_required`, `postal_code_required`, cùng nguồn `Countries::addressFormat()` với form Blade.
 
-- **Sửa — hạn mức dùng chung (G50):** `throttle:<số>,<số>` không tiền tố đếm chung theo IP cho mọi route, nên xem sản phẩm hoặc mở ví voucher làm khách bị 429 khi huỷ đơn, thanh toán lại. Route công khai của Core, `vani.coupon-code`, `vani.wishlist` nay có tiền tố riêng, số lần cho phép không đổi. **Plugin cần cập nhật:** route công khai viết `throttle:10,1,<tên>`; arch test bắt trường hợp thiếu.
+- **Sửa — hạn mức dùng chung (G50):** `throttle:<số>,<số>` không tiền tố đếm chung theo IP cho mọi route, nên xem sản phẩm hoặc mở ví voucher làm khách bị 429 khi huỷ đơn, thanh toán lại. Route công khai của Core, `vani.coupon-code`, `vani.wishlist` nay có tiền tố riêng, số lần cho phép không đổi. **Plugin cần cập nhật:** route viết `throttle:10,1,<tên>`; arch test bắt trường hợp thiếu. Route Admin của Core cũng có tiền tố riêng (trước: tìm kiếm nhiều có thể chặn đổi mật khẩu); arch test kiểm cả route Admin của plugin.
 
 - **Đổi hành vi — mẫu tin mặc định theo ngôn ngữ người nhận (L137):** `NotificationType::$defaults` là khoá dịch thì dịch theo `Recipient::$locale` khi tiêu đề và nội dung đều có bản dịch, thiếu thì cả tin theo ngôn ngữ mặc định của cửa hàng (trước: luôn ngôn ngữ mặc định). Mẫu trong Admin → Thông báo vẫn thắng. Plugin không cần sửa.
 

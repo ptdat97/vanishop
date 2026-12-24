@@ -12,7 +12,8 @@
         "colors",
         "price",
         "price_hidden",
-        "in_stock"
+        "in_stock",
+        "availability_status"
     ],
     "properties": {
         "id": {
@@ -216,6 +217,19 @@
         },
         "in_stock": {
             "type": "boolean"
+        },
+        "availability_status": {
+            "type": [
+                "string",
+                "null"
+            ],
+            "enum": [
+                "in_stock",
+                "out_of_stock",
+                "not_in_market",
+                null
+            ],
+            "description": "Trạng thái để ghi nhãn thẻ; null khi không có SKU đang bán. `not_in_market` = sản phẩm chưa bán ở thị trường đang xem (chưa SKU nào có giá ở tiền tệ đó): không ghi hết hàng. Mức `low_stock` chỉ có ở trang chi tiết."
         },
         "extensions": {
             "type": "object",

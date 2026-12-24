@@ -79,6 +79,23 @@ it('SKU còn hàng nhưng chưa bán ở thị trường đang xem: `not_in_mark
     expect($show('intl'))->inventory->toBe(['availability_status' => 'not_in_market'])->purchase->is_purchasable->toBeFalse();
 });
 
+it('thẻ sản phẩm chưa bán ở thị trường đang xem: `not_in_market`, theme không ghi hết hàng (G51)', function () {
+    ($this->open)();
+    $card = fn (?string $market): array => collect($this->withHeaders($market === null ? [] : ['X-Vani-Market' => $market])->getJson('/api/storefront/v1/products')->assertOk()->json('data'))->firstWhere('id', $this->s->product_id);
+    $home = app(Markets::class)->default()->code;
+    expect($card('intl'))->in_stock->toBeTrue()->availability_status->toBe('in_stock');
+
+    DB::table('prices')->where('variant_id', $this->s->id)->whereIn('price_list_id', DB::table('price_lists')->where('currency_code', 'USD')->select('id'))->delete();
+    Cache::flush();
+    expect($card('intl'))->price->toBeNull()->in_stock->toBeFalse()->availability_status->toBe('not_in_market')
+        ->and($card($home))->availability_status->toBe('in_stock');
+    ($this->visit)('/tim-kiem?q='.urlencode($this->s->product->product_code), 'US')->assertSee('Chưa bán ở nơi giao đang chọn')->assertDontSee('Hết hàng');
+
+    DB::table('prices')->delete();
+    Cache::flush();
+    expect($card($home))->availability_status->toBe('out_of_stock');
+});
+
 it('SKU chưa có giá ở tiền tệ cửa hàng vẫn là hết hàng, như dòng giỏ', function () {
     DB::table('prices')->where('variant_id', $this->m->id)->delete();
     $variants = $this->getJson('/api/storefront/v1/products/'.$this->s->product->slug)->assertOk()->json('data.variants');

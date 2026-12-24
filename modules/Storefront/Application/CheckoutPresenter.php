@@ -31,6 +31,7 @@ final class CheckoutPresenter
         private readonly CheckoutFields $fields,
         private readonly Settings $settings,
         private readonly SetLineItems $setItems,
+        private readonly Enrichment $enrichment,
     ) {}
 
     /**
@@ -58,7 +59,7 @@ final class CheckoutPresenter
         $totals = $quote->totals;
         $components = $this->setItems->forLines(array_column(array_map(fn (TotalsLine $line): array => ['key' => $line->key, 'variant_id' => $line->variantId, 'quantity' => $line->quantity], $totals->lines), null, 'key'));
 
-        return [
+        $presented = [
             'currency' => $totals->currencyCode,
             'cart_ready' => $quote->cartReady,
             'lines' => array_map(fn (TotalsLine $line): array => [
@@ -106,6 +107,10 @@ final class CheckoutPresenter
             'total' => $this->money->toArray($totals->grandTotal),
             'extra_fields' => $this->extraFields($totals),
         ];
+        // Báo giá không có id riêng: `id` chỉ để ghép dữ liệu enricher, không trả ra.
+        $extensions = $this->enrichment->applyOne('quote', ['id' => 'quote', ...$presented])['extensions'] ?? [];
+
+        return $extensions === [] ? $presented : [...$presented, 'extensions' => $extensions];
     }
 
     /**

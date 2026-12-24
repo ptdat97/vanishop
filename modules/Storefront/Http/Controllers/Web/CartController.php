@@ -222,7 +222,7 @@ final class CartController
         ['cart' => $view, 'summary' => $summary, 'totals' => $totals] = $this->voucher->withSummary($key, $view);
 
         return [
-            'cart' => [...$this->presenter->present($view), ...$this->checkout->promotionProgress($totals?->promotions, $view->currencyCode)],
+            'cart' => $this->presenter->present($view, $this->checkout->promotionProgress($totals?->promotions, $view->currencyCode)),
             'summary' => $summary,
             'voucher' => self::voucherBox($summary, $this->voucher->attached($view->voucherCodes, $totals)),
         ];

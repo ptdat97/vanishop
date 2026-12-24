@@ -524,3 +524,27 @@ it('free_shipping giảm tối đa max_discount (0.5.6); max_discount sai bị t
         ->and($action->validateConfig(['max_discount' => 0]))->not->toBe([])
         ->and($action->validateConfig(['max_discount' => 15_000]))->toBe([]);
 });
+
+it('tiến độ freeship trên API (G52): giỏ và báo giá cùng dữ liệu với Blade, theo công tắc và câu chữ Admin', function () {
+    ['s' => $variant] = C::store();
+    installPromotionRules();
+    freeShippingOver(500_000);
+    $set = fn (string $key, mixed $value) => T::seed(fn () => app(Settings::class)->set('vani.promotion-rules', $key, $value));
+    $set('progress_message_pending.vi', 'Còn {amount} là freeship');
+    $set('progress_color', '#fd560f');
+    $created = $this->postJson('/api/storefront/v1/carts')->assertCreated();
+    $headers = ['X-Vani-Cart-Token' => $created->json('meta.token')];
+    $url = '/api/storefront/v1/carts/'.$created->json('data.id');
+    $this->postJson("{$url}/lines", ['variant_id' => $variant->id, 'quantity' => 1], $headers)->assertOk();
+    $cart = fn () => $this->getJson($url, $headers)->assertOk()->json('data')['extensions']['vani.promotion-rules']['free_shipping_progress'] ?? null;
+    $quote = fn () => $this->postJson(str_replace('carts', 'checkout', $url).'/quote', C::orderPayload(), $headers)->assertOk()->assertJsonMissingPath('data.id')->json('data')['extensions']['vani.promotion-rules']['free_shipping_progress'] ?? null;
+
+    expect($cart())->toMatchArray(['percent' => 60, 'achieved' => false, 'message' => 'Còn 200.000 ₫ là freeship', 'color' => '#fd560f'])
+        ->and($cart()['remaining']['amount'])->toBe(200_000)
+        ->and($quote())->toBe($cart());
+
+    $set('progress_on_cart', false);
+    expect($cart())->toBeNull()->and($quote())->not->toBeNull();
+    $set('progress_enabled', false);
+    expect($quote())->toBeNull();
+});

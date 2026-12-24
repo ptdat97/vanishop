@@ -1,0 +1,19 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "vani.promotion-rules — Storefront API",
+        "version": "0.5.7",
+        "description": "Plugin không có route Storefront API riêng; tệp này công bố schema dữ liệu `extensions[\"vani.promotion-rules\"]` trong giỏ và báo giá của Core — `components.schemas[\"extension.<resource>\"]`, kiểm bằng Modules\\Storefront\\Testing\\StorefrontEnricherContract (G47, G52)."
+    },
+    "paths": {},
+    "components": {
+        "schemas": {
+            "extension.cart": {
+                "$ref": "schemas/extensions/progress.json"
+            },
+            "extension.quote": {
+                "$ref": "schemas/extensions/progress.json"
+            }
+        }
+    }
+}

@@ -72,3 +72,12 @@ it('vani:staff:reset-password in link đặt lại (đang hoạt động) hoặc
 
     expect(AuditLog::query()->where('action', 'identity.staff.password_link_issued')->count())->toBe(2);
 });
+
+it('tìm kiếm trong Admin không trừ vào hạn mức đổi mật khẩu (cùng nguyên nhân với G50)', function () {
+    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access'])->create(), 'staff');
+    foreach (range(1, 12) as $ignored) {
+        $this->getJson('/admin/search?q=ao')->assertOk();
+    }
+
+    expect($this->put('/admin/ho-so/mat-khau', [])->headers->get('X-RateLimit-Remaining'))->toBe('9');
+});

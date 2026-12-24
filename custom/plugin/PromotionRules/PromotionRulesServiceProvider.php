@@ -9,6 +9,7 @@ use Modules\Promotion\Contracts\PromotionAction;
 use Modules\Promotion\Contracts\PromotionRule;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Storefront\Contracts\Data\SlotView;
+use Modules\Storefront\Contracts\StorefrontEnricher;
 use Plugin\PromotionRules\Domain\Actions\BuyXGetYAction;
 use Plugin\PromotionRules\Domain\Actions\FreeShippingAction;
 use Plugin\PromotionRules\Domain\Rules\CustomerHasTagsRule;
@@ -21,7 +22,9 @@ use Plugin\PromotionRules\Domain\Rules\InCustomerGroupsRule;
 use Plugin\PromotionRules\Domain\Rules\InProductsRule;
 use Plugin\PromotionRules\Domain\Rules\MinOrderSubtotalRule;
 use Plugin\PromotionRules\Domain\Rules\MinQuantityRule;
-use Plugin\PromotionRules\Infrastructure\FreeShippingProgress;
+use Plugin\PromotionRules\Infrastructure\CartProgressEnricher;
+use Plugin\PromotionRules\Infrastructure\ProgressEnricher;
+use Plugin\PromotionRules\Infrastructure\QuoteProgressEnricher;
 
 final class PromotionRulesServiceProvider extends PluginServiceProvider
 {
@@ -70,27 +73,17 @@ final class PromotionRulesServiceProvider extends PluginServiceProvider
         $this->contribute(PromotionRule::TAG, InCategoriesRule::class);
         $this->contribute(PromotionRule::TAG, ExcludeOnSaleRule::class);
 
-        // Thanh tiến độ miễn phí giao (0.5.5): đọc `promotion_hints` + `shipping_discount` của giỏ/báo giá (Core 0.5.193).
+        // Thanh tiến độ miễn phí giao (0.5.5): enricher `cart`/`quote` tính từ `promotion_hints` + `shipping_discount` (Core 0.5.193), slot in lại (G52).
         $this->settings($this->progressSettings());
         $this->storefrontViews($this->pluginPath('Resources/views'), 'vani-promotion-rules');
-        $progress = fn (): FreeShippingProgress => $this->app->make(FreeShippingProgress::class);
-        $this->onSlot('vani.storefront.cart.before_lines', function (array $cart) use ($progress): ?SlotView {
-            if (! $progress()->shownOn('cart') || ! isset($cart['subtotal'])) {
-                return null;
-            }
-            $data = $progress()->forPresented($cart, (int) $cart['subtotal']['amount'], (string) $cart['subtotal']['currency']);
+        $this->contribute(StorefrontEnricher::TAG, CartProgressEnricher::class);
+        $this->contribute(StorefrontEnricher::TAG, QuoteProgressEnricher::class);
+        $bar = function (array $presented): ?SlotView {
+            $progress = $presented['extensions'][self::ID][ProgressEnricher::KEY] ?? null;
 
-            return $data === null ? null : new SlotView('vani-promotion-rules::free-shipping-progress', ['progress' => $data]);
-        });
-        $this->onSlot('vani.storefront.checkout.contact_before', function (array $quote) use ($progress): ?SlotView {
-            if (! $progress()->shownOn('checkout') || ($quote['lines'] ?? []) === []) {
-                return null;
-            }
-            // Tiền hàng sau giảm giá, không gồm phí giao.
-            $merchandise = array_sum(array_map(fn (array $line): int => (int) $line['total']['amount'], $quote['lines']));
-            $data = $progress()->forPresented($quote, $merchandise, (string) $quote['currency']);
-
-            return $data === null ? null : new SlotView('vani-promotion-rules::free-shipping-progress', ['progress' => $data]);
-        });
+            return $progress === null ? null : new SlotView('vani-promotion-rules::free-shipping-progress', ['progress' => $progress]);
+        };
+        $this->onSlot('vani.storefront.cart.before_lines', $bar);
+        $this->onSlot('vani.storefront.checkout.contact_before', $bar);
     }
 }

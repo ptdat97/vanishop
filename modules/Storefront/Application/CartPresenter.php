@@ -22,9 +22,10 @@ final class CartPresenter
     ) {}
 
     /**
+     * @param  array<string, mixed>  $progress  `CheckoutPresenter::promotionProgress()` ở lệnh xem giỏ, để enricher `cart` đọc được
      * @return array<string, mixed>
      */
-    public function present(CartView $cart): array
+    public function present(CartView $cart, array $progress = []): array
     {
         $components = $this->setItems->forLines(array_column(array_map(fn (CartLineView $line): array => ['id' => $line->id, 'variant_id' => $line->variantId, 'quantity' => $line->quantity], $cart->lines), null, 'id'));
 
@@ -66,6 +67,7 @@ final class CartPresenter
                 // Món của set (ADR-059), số lượng của cả dòng; rỗng với SKU thường.
                 'components' => $components[$line->id] ?? [],
             ], $cart->lines),
+            ...$progress,
         ]);
     }
 

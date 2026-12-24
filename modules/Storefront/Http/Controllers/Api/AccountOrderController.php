@@ -74,9 +74,8 @@ final class AccountOrderController
         $viewed = $voucher->withSummary(new CartKey($view->id, ''), $view);
 
         return response()->json(['data' => [
-            ...$cartPresenter->present($viewed['cart']),
+            ...$cartPresenter->present($viewed['cart'], $checkout->promotionProgress($viewed['totals']?->promotions, $viewed['cart']->currencyCode)),
             'discount_summary' => $viewed['summary'],
-            ...$checkout->promotionProgress($viewed['totals']?->promotions, $viewed['cart']->currencyCode),
         ]]);
     }
 
