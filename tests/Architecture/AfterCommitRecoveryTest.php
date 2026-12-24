@@ -81,6 +81,7 @@ const AFTER_COMMIT_POINTS = [
     'modules/Promotion/PromotionServiceProvider.php: CustomerMerged → MergeCustomerPromotions' => ['swept', 'vani:customers:replay', 'modules/Promotion/Tests/Feature/CustomerVouchersTest.php'],
     'modules/Returns/ReturnsServiceProvider.php: CustomerAnonymized → PurgeAnonymizedCustomerAttachments' => ['none', 'ảnh đổi trả của khách đã ẩn danh'],
     'modules/Shared/Application/DatabaseSettings.php: afterCommit ×1' => ['none', 'cache, hết hạn tự làm mới'],
+    'modules/Shared/Application/MarketDirectory.php: afterCommit ×1' => ['none', 'cache, hết hạn tự làm mới'],
     'modules/Shared/Application/PageCache/BatchedPageCacheInvalidator.php: afterCommit ×2' => ['none', 'cache, hết hạn tự làm mới'],
     'modules/Storefront/StorefrontServiceProvider.php: PageCacheTagsInvalidated → closure' => ['none', 'cache, hết hạn tự làm mới'],
     'modules/Storefront/StorefrontServiceProvider.php: SettingChanged → InvalidatePageCacheOnSettingChange' => ['none', 'cache, hết hạn tự làm mới'],

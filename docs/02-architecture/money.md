@@ -60,20 +60,26 @@ voucher 10.001 ₫ → 2.500,25 / 5.000,5 / 2.500,25 → sàn 2.500 / 5.000 / 2.
 dư 1 ₫ cho phần có phần thập phân lớn nhất (dòng 2) → 2.500 / 5.001 / 2.500
 ```
 
-## 4. Đa tiền tệ (Planned)
+## 4. Đa tiền tệ (Partially Implemented)
 
 Quyết định và thứ tự làm: [ADR-061](../19-adr/ADR-061-cross-border-markets.md).
 
-Schema đã sẵn sàng, tính năng chưa bật:
+Nguyên tắc:
 
-- Hiện cửa hàng có một `currency_code` (VND); bảng giá theo tiền tệ (không quy đổi động khi hiển thị giá bán).
-- Nếu cần quy đổi (báo cáo hợp nhất): bảng `exchange_rates(base, quote, rate_micros BIGINT, effective_at)`, tỷ giá **snapshot** vào đơn (`fx_rate_micros`) tại thời điểm đặt.
+- Bảng giá theo từng tiền tệ, không quy đổi động khi hiển thị giá bán.
+- Tỷ giá chỉ dùng cho báo cáo và gợi ý giá; đơn chụp tỷ giá tại thời điểm đặt.
 - Thuế, giảm giá, làm tròn luôn tính theo tiền tệ của đơn; chỉ quy đổi khi báo cáo.
 
 Đã có (ADR-061 đợt 1):
 
 - `PricingContext::$currencyCode`: engine giá chỉ xét bảng giá đúng tiền tệ; không nêu thì dùng tiền tệ cửa hàng. Giỏ hỏi giá theo tiền tệ của giỏ.
 - Báo cáo gộp nhiều đơn chỉ cộng tiền của đơn dùng tiền tệ cửa hàng (`Shared\Support\StoreCurrency::amountSql()`); số đơn và số lượng đếm mọi đơn. Quy đổi làm ở đợt sau.
+
+Đã có (ADR-061 đợt 2):
+
+- Bảng `exchange_rates(base_code, quote_code, rate_micros BIGINT, effective_at)`: 1 đơn vị `base` = `rate_micros` / 1.000.000 đơn vị `quote`. Chỉ thêm dòng, nhập tay ở Admin → Cài đặt → Thị trường & tỷ giá. `quote` luôn là tiền tệ cửa hàng.
+- `ExchangeRate::convert()` quy đổi hai chiều, làm tròn nửa lên, tính bằng số nguyên lớn để không tràn 64 bit.
+- `orders.fx_rate_micros`: tỷ giá lúc đặt; trống khi đơn dùng tiền tệ cửa hàng.
 
 ## 5. Kiểm thử
 

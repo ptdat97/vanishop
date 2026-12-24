@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Extension\Http\Controllers\Admin\AdminActionController;
 use Modules\Extension\Http\Controllers\Admin\AdminToolController;
 use Modules\Extension\Http\Controllers\Admin\CacheController;
+use Modules\Extension\Http\Controllers\Admin\MarketController;
 use Modules\Extension\Http\Controllers\Admin\OperationTaskController;
 use Modules\Extension\Http\Controllers\Admin\PluginController;
 use Modules\Extension\Http\Controllers\Admin\ReportController;
@@ -25,6 +26,10 @@ Route::prefix('plugins/{plugin}')->where(['plugin' => '[a-z0-9-]+\\.[a-z0-9-]+']
     Route::post('upgrade', [PluginController::class, 'upgrade'])->name('upgrade');
 });
 Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
+// Trước `settings/{group}`: nhóm cài đặt nhận mọi chữ thường.
+Route::get('settings/markets', [MarketController::class, 'index'])->name('settings.markets');
+Route::put('settings/markets/{market}', [MarketController::class, 'update'])->where('market', '[a-z0-9-]{1,16}')->name('settings.markets.update');
+Route::post('settings/markets/{market}/rates', [MarketController::class, 'addRate'])->where('market', '[a-z0-9-]{1,16}')->name('settings.markets.rates');
 Route::get('settings/{group}', [SettingsController::class, 'system'])->where('group', '[a-z]+')->name('settings.system');
 Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
 Route::delete('settings/storefront-keys/{id}', [SettingsController::class, 'revokeStorefrontKey'])->where('id', '[a-f0-9]{24}')->name('settings.storefront-key.revoke');

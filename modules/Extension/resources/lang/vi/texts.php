@@ -35,6 +35,7 @@ return [
         'settings_appearance' => 'Sửa Cài đặt hệ thống: Giao diện',
         'settings_inventory' => 'Sửa Cài đặt hệ thống: Kho & giao hàng',
         'settings_mail' => 'Sửa Cài đặt hệ thống: Email gửi đi',
+        'settings_markets' => 'Sửa thị trường và tỷ giá',
         'settings_orders' => 'Sửa Cài đặt hệ thống: Đơn hàng & đổi trả',
         'settings_other' => 'Sửa Cài đặt hệ thống: Khác',
         'settings_sales' => 'Sửa Cài đặt hệ thống: Bán hàng & thuế',
@@ -152,6 +153,13 @@ return [
         'orders' => ['title' => 'Đơn hàng & đổi trả', 'description' => 'Hoàn tất đơn khi khách xác nhận đã nhận, chính sách đổi trả.'],
         'mail' => ['title' => 'Email gửi đi', 'description' => 'Máy chủ SMTP của cửa hàng, email và tên người gửi; gửi thử để kiểm tra.'],
         'other' => ['title' => 'Khác', 'description' => 'Cấu hình hệ thống chưa xếp nhóm.'],
+    ],
+    'markets' => [
+        'title' => 'Thị trường & tỷ giá',
+        'description' => 'Các nước giao tới, tiền tệ của từng thị trường và tỷ giá dùng cho báo cáo.',
+        'countries' => 'Nước giao tới',
+        'rate' => 'Tỷ giá',
+        'rate_saved' => 'Đã lưu tỷ giá mới.',
     ],
     'settings_admin' => [
         'storefront_url_required' => 'Nhập URL storefront ngoài để bật chế độ Headless.',

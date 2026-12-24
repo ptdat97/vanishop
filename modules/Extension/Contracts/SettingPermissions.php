@@ -8,11 +8,14 @@ use Modules\Shared\Contracts\Data\SettingGroup;
 
 /**
  * Quyền của Admin → Cài đặt: `settings.manage` = toàn bộ; từng nhóm của Cài đặt hệ thống `settings.<nhóm>` (vd.
- * `settings.seo`); từng plugin `settings.plugin.<plugin id>`. Ô `secret` (mật khẩu, khoá API) chỉ `settings.manage` sửa.
+ * `settings.seo`); thị trường và tỷ giá `settings.markets`; từng plugin `settings.plugin.<plugin id>`. Ô `secret` (mật khẩu, khoá API) chỉ `settings.manage` sửa.
  */
 final class SettingPermissions
 {
     public const string ALL = 'settings.manage';
+
+    /** Thị trường và tỷ giá (ADR-061). */
+    public const string MARKETS = 'settings.markets';
 
     public static function forGroup(SettingGroup $group): string
     {

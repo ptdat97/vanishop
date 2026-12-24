@@ -12,7 +12,7 @@ runs:
     - uses: shivammathur/setup-php@v2
       with:
         php-version: '8.4'
-        extensions: mbstring, pdo_mysql, pdo_sqlite, intl, redis
+        extensions: bcmath, mbstring, pdo_mysql, pdo_sqlite, intl, redis
         coverage: none
 
     - uses: actions/setup-node@v4

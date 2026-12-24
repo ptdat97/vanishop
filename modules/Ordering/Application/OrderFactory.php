@@ -22,8 +22,10 @@ use Modules\Ordering\Persistence\Models\Order;
 use Modules\Ordering\Persistence\Models\OrderLine;
 use Modules\Shared\Application\NumberSequences;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Contracts\ExchangeRates;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\StoreClock;
+use Modules\Shared\Support\StoreCurrency;
 use Modules\Shared\Support\StoreLocale;
 
 final class OrderFactory implements OrderWriter
@@ -32,6 +34,7 @@ final class OrderFactory implements OrderWriter
         private readonly NumberSequences $sequences,
         private readonly CurrentContext $context,
         private readonly Settings $settings,
+        private readonly ExchangeRates $rates,
     ) {}
 
     public function create(OrderDraft $draft): PlacedOrder
@@ -48,6 +51,7 @@ final class OrderFactory implements OrderWriter
             'customer_phone' => $draft->customer['phone'], 'access_token_hash' => hash('sha256', $accessToken),
             'public_id' => $draft->publicId, 'number' => $number, 'source' => $draft->source, 'locale' => $this->locale(),
             'customer_id' => $draft->customerId, 'currency_code' => $draft->currencyCode,
+            'fx_rate_micros' => $draft->currencyCode === StoreCurrency::code() ? null : $this->rates->current($draft->currencyCode)?->rateMicros,
             'order_status' => OrderStatus::Pending, 'payment_status' => $draft->paymentStatus, 'fulfillment_status' => 'unfulfilled', 'return_status' => 'none',
             'payment_method' => $draft->paymentMethod,
             'subtotal_amount' => $draft->subtotalAmount, 'discount_amount' => $draft->discountAmount, 'shipping_amount' => $draft->shippingAmount,

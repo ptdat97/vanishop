@@ -76,7 +76,7 @@ const preview = (labels: string[]): string => labels.slice(0, 3).join(' · ') + 
                         <span class="mt-1 block text-slate-600">{{ group.description }}</span>
                         <span class="mt-2 block truncate text-xs text-slate-400">{{ preview(group.labels) }}</span>
                         <span class="mt-3 flex flex-wrap gap-2 text-xs">
-                            <span class="rounded-full bg-slate-100 px-2 py-0.5 text-slate-600">{{ tc('extension::admin.settings_index.count_settings', group.count, { count: group.count }) }}</span>
+                            <span v-if="group.count" class="rounded-full bg-slate-100 px-2 py-0.5 text-slate-600">{{ tc('extension::admin.settings_index.count_settings', group.count, { count: group.count }) }}</span>
                             <span v-if="group.customized" class="rounded-full bg-amber-50 px-2 py-0.5 text-amber-700">{{ tc('extension::admin.settings_index.count_customized', group.customized, { count: group.customized }) }}</span>
                         </span>
                     </span>

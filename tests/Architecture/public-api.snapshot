@@ -810,6 +810,7 @@ interface Modules\Extension\Contracts\SettingActions
   for(Modules\Shared\Contracts\Data\SettingGroup $group): array
 class Modules\Extension\Contracts\SettingPermissions
   const ALL = 'settings.manage'
+  const MARKETS = 'settings.markets'
   static forGroup(Modules\Shared\Contracts\Data\SettingGroup $group): string
   static forPlugin(string $pluginId): string
 interface Modules\Extension\Contracts\StorefrontToasts
@@ -1923,6 +1924,8 @@ class Modules\Shared\Contracts\Data\Alert
   const RESOLVED = 'resolved'
   __construct(string $key, string $severity, string $state, string $title, string $detail, DateTimeImmutable $since)
   subject(): string
+class Modules\Shared\Contracts\Data\Market
+  __construct(string $code, string $currencyCode, string $defaultLocale, array $countries, bool $isDefault, bool $isActive)
 class Modules\Shared\Contracts\Data\OperationTask
   const ORDERS = 'orders'
   const INVENTORY = 'inventory'
@@ -1974,9 +1977,22 @@ enum Modules\Shared\Contracts\Data\SettingGroup
   static cases(): array
   static from(string|int $value): static
   static tryFrom(string|int $value): ?static
+interface Modules\Shared\Contracts\ExchangeRates
+  current(string $currencyCode): ?Modules\Shared\Domain\Money\ExchangeRate
 interface Modules\Shared\Contracts\InTransactionEvent
 interface Modules\Shared\Contracts\LegalEntityDirectory
   all(): array
+interface Modules\Shared\Contracts\MarketSetup
+  save(string $code, array $countries, bool $active): void
+  addRate(Modules\Shared\Domain\Money\ExchangeRate $rate): void
+  rateHistory(string $currencyCode, int $limit = 10): array
+interface Modules\Shared\Contracts\Markets
+  all(): array
+  active(): array
+  default(): Modules\Shared\Contracts\Data\Market
+  find(string $code): ?Modules\Shared\Contracts\Data\Market
+  forLocale(string $locale): Modules\Shared\Contracts\Data\Market
+  forCountry(string $countryCode): ?Modules\Shared\Contracts\Data\Market
 interface Modules\Shared\Contracts\Metrics
   increment(string $name, int $by = 1, string $key = 'all'): void
   gauge(string $name, int $value, string $key = 'all'): void

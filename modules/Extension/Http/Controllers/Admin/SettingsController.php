@@ -30,13 +30,13 @@ final class SettingsController
         abort_unless($this->admin->canOpenAny(), 403);
 
         return Inertia::render('Extension::Settings/Index', [
-            'system' => array_map(fn (array $group): array => [
+            'system' => $this->withMarkets(array_map(fn (array $group): array => [
                 ...$this->groupLink($group['group']),
                 'description' => __("extension::texts.setting_groups.{$group['group']->value}.description"),
                 'labels' => $group['labels'],
                 'count' => $group['count'],
                 'customized' => $group['customized'],
-            ], $this->manageableGroups()),
+            ], $this->manageableGroups())),
             // Nút "Xoá cache" (CacheController) — chỉ quyền cài đặt cao nhất.
             'clearCacheUrl' => Gate::allows(SettingPermissions::ALL) ? route('admin.settings.cache.clear') : null,
         ]);
@@ -95,6 +95,27 @@ final class SettingsController
     private function manageableGroups(): array
     {
         return array_values(array_filter($this->admin->systemGroups(), fn (array $group): bool => $this->admin->canManage('core', $group['group'])));
+    }
+
+    /**
+     * Thị trường và tỷ giá có trang riêng (MarketController), không phải nhóm cấu hình khoá–giá trị. Đứng trước nhóm "Khác".
+     *
+     * @param  list<array<string, mixed>>  $groups
+     * @return list<array<string, mixed>>
+     */
+    private function withMarkets(array $groups): array
+    {
+        if (! $this->admin->canManageMarkets()) {
+            return $groups;
+        }
+        $other = array_search('system:'.SettingGroup::Other->value, array_column($groups, 'code'), true);
+        array_splice($groups, $other === false ? count($groups) : $other, 0, [[
+            'code' => 'markets', 'icon' => 'markets', 'title' => __('extension::texts.markets.title'), 'url' => route('admin.settings.markets'),
+            'description' => __('extension::texts.markets.description'), 'labels' => [__('extension::texts.markets.countries'), __('extension::texts.markets.rate')],
+            'count' => 0, 'customized' => 0,
+        ]]);
+
+        return $groups;
     }
 
     /**

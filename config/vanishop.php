@@ -340,6 +340,8 @@ return [
         // Luật số điện thoại (PhoneNumberPolicy): `vn` — plugin hệ thống vani.phone-vn (0912…, 84…, +84…); Core chỉ có
         // `international` (chỉ nhận số dạng +…). Implementation không có hiệu lực → `international`.
         'phone_policy' => env('VANI_PHONE_POLICY', 'vn'),
+        // Nước của thị trường mặc định khi cài mới (ISO 3166-1); sau đó dữ liệu nằm ở bảng `markets`.
+        'country' => 'VN',
         // Múi giờ hiển thị và nhập liệu khi Admin → Cài đặt → Cửa hàng chưa đặt. DB lưu UTC.
         'timezone' => 'Asia/Ho_Chi_Minh',
         // Định dạng ngày giờ hiển thị (PHP date()).
@@ -364,7 +366,7 @@ return [
     ],
 
     /*
-    | Tiền tệ của cửa hàng (một cửa hàng — một tiền tệ, ADR-028).
+    | Tiền tệ của cửa hàng: tiền tệ của thị trường mặc định và của báo cáo. Thị trường khác khai tiền tệ riêng (ADR-061).
     */
     'currency' => env('VANI_CURRENCY', 'VND'),
 

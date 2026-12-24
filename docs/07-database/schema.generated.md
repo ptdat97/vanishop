@@ -78,7 +78,6 @@
 | [`order_lines`](#order_lines) | 23 |
 | [`orders`](#orders) | 35 |
 | [`password_reset_tokens`](#password_reset_tokens) | 3 |
-| [`payment_authorization_commands`](#payment_authorization_commands) | 10 |
 | [`payment_reconciliation_lines`](#payment_reconciliation_lines) | 10 |
 | [`payment_reconciliations`](#payment_reconciliations) | 7 |
 | [`payment_transactions`](#payment_transactions) | 10 |
@@ -1414,25 +1413,6 @@ Khoá ngoại: assignee_id → staff_users(id) on delete set null; parent_order_
 | `created_at` | timestamp | có |  |
 
 Index: PK (email)
-
-## payment_authorization_commands
-
-| Cột | Kiểu | Null | Mặc định |
-|---|---|---|---|
-| `id` | bigint unsigned |  |  |
-| `payment_id` | bigint unsigned |  |  |
-| `action` | varchar(16) |  |  |
-| `status` | varchar(16) |  |  |
-| `reason` | varchar(255) |  |  |
-| `attempts` | smallint unsigned |  | `0` |
-| `next_attempt_at` | datetime |  |  |
-| `last_error` | varchar(255) | có |  |
-| `created_at` | timestamp | có |  |
-| `updated_at` | timestamp | có |  |
-
-Index: unique (payment_id, action); index (status, next_attempt_at); PK (id)
-
-Khoá ngoại: payment_id → payments(id)
 
 ## payment_reconciliation_lines
 

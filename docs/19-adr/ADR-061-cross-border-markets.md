@@ -157,11 +157,10 @@ Thêm một chiều dữ liệu vào Core và việc nhập liệu cho nhân vi�
 
 ## Còn chờ Owner
 
-Cần trước đợt 2: tiền tệ thứ hai. Cần trước đợt 4: ba câu còn lại.
+Đã chốt 2026-12-24: tiền tệ thứ hai là **USD**. Ba câu dưới đây cần trước đợt 4.
 
 | Câu hỏi | Ảnh hưởng |
 |---|---|
 | Nước đầu tiên là nước nào? | Cổng, hãng, thuế, mẫu địa chỉ |
-| Tiền tệ thứ hai là USD hay tiền của nước đó? | ADR này giả định USD vì `Money` đã hỗ trợ |
 | Hàng gửi từ Việt Nam hay từ kho nước ngoài? | ADR này giả định gửi từ Việt Nam |
 | Thuế nhập khẩu do shop trả trước hay khách trả khi nhận? | Giá, phí, nội dung trang thanh toán |

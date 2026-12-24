@@ -25,6 +25,8 @@ use Illuminate\Support\Facades\Session;
 use Illuminate\Validation\Factory as ValidationFactory;
 use Modules\Shared\Application\DatabaseSettings;
 use Modules\Shared\Application\EloquentLegalEntityDirectory;
+use Modules\Shared\Application\MarketConfiguration;
+use Modules\Shared\Application\MarketDirectory;
 use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
 use Modules\Shared\Application\PageCache\RequestPageTags;
 use Modules\Shared\Application\SettingDefinitions;
@@ -35,7 +37,10 @@ use Modules\Shared\Context\ActorType;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Context\ReadOnlyRequest;
 use Modules\Shared\Contracts\Data\OperationTask;
+use Modules\Shared\Contracts\ExchangeRates;
 use Modules\Shared\Contracts\LegalEntityDirectory;
+use Modules\Shared\Contracts\Markets;
+use Modules\Shared\Contracts\MarketSetup;
 use Modules\Shared\Contracts\OperationTasks;
 use Modules\Shared\Contracts\PageCacheInvalidator;
 use Modules\Shared\Contracts\PageCacheTags;
@@ -78,6 +83,11 @@ final class SharedServiceProvider extends ModuleServiceProvider
         $this->app->alias(BatchedPageCacheInvalidator::class, PageCacheInvalidator::class);
         $this->app->singleton(MoneyFormatter::class, fn (): MoneyFormatter => MoneyFormatter::fromConfig());
         $this->app->bind(LegalEntityDirectory::class, EloquentLegalEntityDirectory::class);
+        // Thị trường và tỷ giá (ADR-061): nạp một lần mỗi request/job.
+        $this->app->scoped(MarketDirectory::class);
+        $this->app->alias(MarketDirectory::class, Markets::class);
+        $this->app->bind(MarketSetup::class, MarketConfiguration::class);
+        $this->app->bind(ExchangeRates::class, MarketConfiguration::class);
         // Định nghĩa cài đặt sống suốt tiến trình; giá trị nạp một lần mỗi request/job (scoped).
         $this->app->singleton(SettingDefinitions::class);
         $this->app->scoped(Settings::class, DatabaseSettings::class);
@@ -159,8 +169,11 @@ final class SharedServiceProvider extends ModuleServiceProvider
         }
 
         $this->bootModuleResources();
-        // Migration có thể sửa thẳng bảng `settings` — bỏ cache cài đặt.
-        Event::listen(MigrationsEnded::class, fn () => DatabaseSettings::invalidate($this->app->make(Repository::class)));
+        // Migration có thể sửa thẳng bảng `settings`, `markets` — bỏ cache của chúng.
+        Event::listen(MigrationsEnded::class, function (): void {
+            DatabaseSettings::invalidate($this->app->make(Repository::class));
+            MarketDirectory::invalidate($this->app->make(Repository::class));
+        });
         StoreTimezone::register($this->app, $this->app->make(Settings::class));
     }
 }

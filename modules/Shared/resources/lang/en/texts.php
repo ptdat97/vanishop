@@ -31,6 +31,15 @@ return [
         'label' => 'Store timezone',
         'help' => 'Times shown and entered in the Admin, emails, monthly order numbers, report periods and the time nightly jobs run. Saved data does not change (stored in UTC). Leave empty to use the default time zone.',
     ],
+    'markets' => [
+        'unknown_country' => 'Invalid country codes: :countries.',
+        'not_editable' => 'This market cannot be edited.',
+        'country_taken' => 'Already in another market: :countries.',
+        'country_required' => 'Choose at least one country before turning this market on.',
+        'locale_unsupported' => 'This market\'s default language (:locale) is not enabled for the store.',
+        'rate_required' => 'Enter a :currency exchange rate before turning this market on.',
+        'rate_currency' => 'Exchange rates must convert to :currency.',
+    ],
     'operations' => [
         'page_cache' => ['label' => 'Refresh page cache', 'description' => 'Applies pending data changes to the public page cache. Run now clears the whole page cache.'],
         'prune_models' => ['label' => 'Prune old data', 'description' => 'Deletes data past its retention period for every module and enabled plugin (model:prune): abandoned carts, notification logs, operation task history, expired Idempotency-Keys, automation history…'],

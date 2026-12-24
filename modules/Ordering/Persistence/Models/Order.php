@@ -17,6 +17,7 @@ use Modules\Ordering\Contracts\Data\OrderStatus;
  * @property string $source
  * @property int|null $customer_id
  * @property string $currency_code
+ * @property int|null $fx_rate_micros
  * @property OrderStatus $order_status
  * @property string $payment_status
  * @property string $fulfillment_status
@@ -53,7 +54,7 @@ final class Order extends Model
      * tiến trình — mỗi request đặt hàng thêm một truy vấn information_schema (§6b L95).
      */
     protected $fillable = [
-        'public_id', 'number', 'source', 'locale', 'customer_id', 'currency_code', 'order_status', 'payment_status',
+        'public_id', 'number', 'source', 'locale', 'customer_id', 'currency_code', 'fx_rate_micros', 'order_status', 'payment_status',
         'fulfillment_status', 'delivery_issue', 'return_status', 'payment_method', 'subtotal_amount',
         'discount_amount', 'shipping_amount', 'fee_amount', 'tax_amount', 'total_amount', 'customer_snapshot', 'customer_phone',
         'access_token_hash', 'shipping_address', 'shipping_method', 'note', 'reservation_key', 'source_cart_id',
@@ -66,7 +67,7 @@ final class Order extends Model
             'order_status' => OrderStatus::class,
             'subtotal_amount' => 'integer', 'discount_amount' => 'integer', 'shipping_amount' => 'integer', 'fee_amount' => 'integer', 'tax_amount' => 'integer', 'total_amount' => 'integer',
             'customer_snapshot' => 'array', 'shipping_address' => 'array', 'shipping_method' => 'array', 'meta' => 'array',
-            'lock_version' => 'integer', 'placed_at' => 'immutable_datetime',
+            'fx_rate_micros' => 'integer', 'lock_version' => 'integer', 'placed_at' => 'immutable_datetime',
         ];
     }
 

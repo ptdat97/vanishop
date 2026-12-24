@@ -35,6 +35,7 @@ return [
         'settings_appearance' => 'Edit system settings: Appearance',
         'settings_inventory' => 'Edit system settings: Inventory & shipping',
         'settings_mail' => 'Edit system settings: Outgoing email',
+        'settings_markets' => 'Edit markets and exchange rates',
         'settings_orders' => 'Edit system settings: Orders & returns',
         'settings_other' => 'Edit system settings: Other',
         'settings_sales' => 'Edit system settings: Sales & tax',
@@ -152,6 +153,13 @@ return [
         'orders' => ['title' => 'Orders & returns', 'description' => 'Complete orders when the customer confirms receipt, return policy.'],
         'mail' => ['title' => 'Outgoing email', 'description' => 'Store SMTP server, sender email and name; send a test to check.'],
         'other' => ['title' => 'Other', 'description' => 'System settings without a group.'],
+    ],
+    'markets' => [
+        'title' => 'Markets & exchange rates',
+        'description' => 'Countries you ship to, the currency of each market and the exchange rate used in reports.',
+        'countries' => 'Ships to',
+        'rate' => 'Exchange rate',
+        'rate_saved' => 'New exchange rate saved.',
     ],
     'settings_admin' => [
         'storefront_url_required' => 'Enter the external storefront URL to enable Headless mode.',

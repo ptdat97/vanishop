@@ -169,6 +169,9 @@ final class SettingsAdmin
     /** Có ít nhất một nhóm Cài đặt hệ thống sửa được (menu Cài đặt). Cấu hình plugin mở từ trang plugin. */
     public function canOpenAny(): bool
     {
+        if ($this->canManageMarkets()) {
+            return true;
+        }
         foreach ($this->systemGroups() as $group) {
             if ($this->canManage('core', $group['group'])) {
                 return true;
@@ -176,6 +179,11 @@ final class SettingsAdmin
         }
 
         return false;
+    }
+
+    public function canManageMarkets(): bool
+    {
+        return Gate::any([SettingPermissions::ALL, SettingPermissions::MARKETS]);
     }
 
     private function canViewField(SettingDefinition $definition): bool

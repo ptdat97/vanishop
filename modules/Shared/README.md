@@ -4,7 +4,7 @@
 
 ## Trách nhiệm
 
-Kiểu tiền, ngữ cảnh request/actor, idempotency, số thứ tự, tiện ích giờ/ngôn ngữ/tiền của cửa hàng; cấu hình theo namespace (core + plugin), pháp nhân và múi giờ của cửa hàng (gộp từ module Tenancy, [ADR-055](../../docs/19-adr/ADR-055-laravel-first-simplification.md)); điểm mở rộng trung lập thị trường (số điện thoại, địa giới, kênh cảnh báo).
+Kiểu tiền, ngữ cảnh request/actor, idempotency, số thứ tự, tiện ích giờ/ngôn ngữ/tiền của cửa hàng; cấu hình theo namespace (core + plugin), pháp nhân và múi giờ của cửa hàng (gộp từ module Tenancy, [ADR-055](../../docs/19-adr/ADR-055-laravel-first-simplification.md)); thị trường và tỷ giá ([ADR-061](../../docs/19-adr/ADR-061-cross-border-markets.md)); điểm mở rộng trung lập thị trường (số điện thoại, địa giới, kênh cảnh báo).
 
 ## Bất biến
 
@@ -15,8 +15,11 @@ Kiểu tiền, ngữ cảnh request/actor, idempotency, số thứ tự, tiện 
 
 ## Bảng sở hữu
 
+- `exchange_rates`
 - `idempotency_keys`
 - `legal_entities`
+- `market_countries`
+- `markets`
 - `number_sequences`
 - `settings`
 
@@ -26,8 +29,11 @@ Kiểu tiền, ngữ cảnh request/actor, idempotency, số thứ tự, tiện 
 |---|---|---|
 | `AddressDirectory` | interface | tag `vani.address.directories`, plugin |
 | `AlertChannel` | interface | tag `vani.alert-channels`, plugin |
+| `ExchangeRates` | interface | giữa module |
 | `InTransactionEvent` | interface | plugin |
 | `LegalEntityDirectory` | interface | giữa module |
+| `Markets` | interface | giữa module |
+| `MarketSetup` | interface | giữa module (Extension: màn hình cài đặt) |
 | `Metrics` | interface | giữa module |
 | `OperationTasks` | interface | giữa module (plugin khai qua `PluginServiceProvider::operationTasks()`) |
 | `PageCacheInvalidator` | interface | plugin (experimental) |

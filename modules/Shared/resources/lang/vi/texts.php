@@ -31,6 +31,15 @@ return [
         'label' => 'Múi giờ cửa hàng',
         'help' => 'Giờ hiển thị và nhập trong Admin, email, số đơn theo tháng, kỳ báo cáo và giờ chạy tác vụ hằng đêm. Dữ liệu đã lưu không đổi (lưu theo UTC). Để trống: dùng múi giờ mặc định.',
     ],
+    'markets' => [
+        'unknown_country' => 'Mã nước không hợp lệ: :countries.',
+        'not_editable' => 'Không sửa được thị trường này.',
+        'country_taken' => 'Đã thuộc thị trường khác: :countries.',
+        'country_required' => 'Chọn ít nhất một nước trước khi bật.',
+        'locale_unsupported' => 'Cửa hàng chưa bật ngôn ngữ mặc định của thị trường này (:locale).',
+        'rate_required' => 'Nhập tỷ giá :currency trước khi bật.',
+        'rate_currency' => 'Tỷ giá phải quy về :currency.',
+    ],
     'operations' => [
         'page_cache' => ['label' => 'Làm mới cache trang', 'description' => 'Áp dụng các thay đổi dữ liệu đang chờ lên cache trang công khai. Chạy ngay: xoá toàn bộ cache trang.'],
         'prune_models' => ['label' => 'Dọn dữ liệu cũ', 'description' => 'Xoá dữ liệu quá hạn giữ của mọi module và plugin đang bật (model:prune): giỏ hàng bỏ quên, nhật ký gửi tin, lịch sử tác vụ vận hành, Idempotency-Key hết hạn, lịch sử tự động hoá…'],
