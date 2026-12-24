@@ -106,7 +106,7 @@
 | [`product_options`](#product_options) | 6 |
 | [`product_translations`](#product_translations) | 9 |
 | [`product_video`](#product_video) | 3 |
-| [`products`](#products) | 14 |
+| [`products`](#products) | 17 |
 | [`promotion_customer_usages`](#promotion_customer_usages) | 5 |
 | [`promotion_rules`](#promotion_rules) | 6 |
 | [`promotion_usages`](#promotion_usages) | 11 |
@@ -1884,6 +1884,9 @@ Khoá ngoại: product_id → products(id) on delete cascade; video_id → video
 | `lock_version` | int unsigned |  | `0` |
 | `created_at` | timestamp | có |  |
 | `updated_at` | timestamp | có |  |
+| `hs_code` | varchar(10) | có |  |
+| `origin_country` | char(2) | có |  |
+| `customs_description` | varchar(255) | có |  |
 
 Index: index (search_text); PK (id); index (brand_id); index (primary_category_id); unique (product_code); unique (slug); index (status, published_from)
 
