@@ -51,6 +51,8 @@ it('thư viện ảnh: chặn tệp sai loại ngay trên trình duyệt, nhận
         ->click('Chọn Ảnh')
         ->attach('[role="dialog"] input[type="file"]', $fixtures->path('sai.txt'))
         ->assertSee('sai.txt: loại tệp không được hỗ trợ.')
+        // Hộp báo lỗi không tự tắt nên phải nằm trên hàng nút của hộp thư viện.
+        ->assertScript("document.querySelector('[data-toast=\"error\"]').getBoundingClientRect().bottom <= [...document.querySelectorAll('[role=\"dialog\"] button')].at(-1).getBoundingClientRect().top", true)
         ->attach('[role="dialog"] input[type="file"]', $fixtures->path('banner.png'))
         ->assertSeeIn('[data-upload-queue]', 'banner.png')
         ->click('[role="dialog"] [title="anh-co-san.jpg"]')

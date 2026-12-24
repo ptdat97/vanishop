@@ -346,3 +346,19 @@
         display: none;
     }
 }
+
+/* Hộp báo (Toaster) nằm trên hàng nút ở chân trang; hộp đang mở quyết định sau cùng vì nó phủ lên thanh lưu của trang. */
+[data-toaster] {
+    bottom: 1rem;
+}
+body:has([data-form-save-bar]) [data-toaster],
+body:has([data-dialog='offcanvas']) [data-toaster] {
+    bottom: 5rem;
+}
+body:has([data-dialog='fullscreen']) [data-toaster] {
+    bottom: 6rem;
+}
+/* `large` cao 90vh, nằm giữa màn hình: hàng nút cách đáy 5vh. */
+body:has([data-dialog='large']) [data-toaster] {
+    bottom: calc(5vh + 5rem);
+}

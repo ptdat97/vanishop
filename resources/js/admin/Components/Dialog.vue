@@ -111,6 +111,7 @@ defineExpose({ close });
                 tabindex="-1"
                 role="dialog"
                 aria-modal="true"
+                :data-dialog="open ? size : undefined"
                 :aria-labelledby="titleId"
                 class="flex flex-col overflow-hidden bg-slate-50 shadow-2xl focus:outline-none"
                 :class="sizeClass[size]"

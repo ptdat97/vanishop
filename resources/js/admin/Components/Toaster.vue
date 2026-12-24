@@ -14,6 +14,7 @@ import { onBeforeUnmount, onMounted } from 'vue';
  * - lỗi chung (hợp đồng lỗi ở @admin/toast) qua sự kiện `error` của mỗi lần gửi;
  * - lỗi HTTP ngoài luồng Inertia (`httpException`: 419, 403, 404, 413, 429, 5xx) và mất mạng (`networkError`) → toast thay cho
  *   hộp lỗi mặc định của Inertia (khi chạy dev, lỗi 5xx vẫn mở hộp lỗi để xem chi tiết).
+ * Trang có thanh lưu (`FormSaveBar`) hoặc hộp có nút ở chân: hộp báo nằm cao hơn để không che nút (`[data-toaster]` ở admin.css).
  * Thành công tự ẩn sau 4 giây; lỗi/cảnh báo giữ tới khi đóng (`role=alert`).
  */
 type FlashToast = { type: ToastTone; message: string };
@@ -80,6 +81,6 @@ const iconClass: Record<ToastTone, string> = { success: 'text-emerald-700', erro
             <ToastDescription class="flex-1 whitespace-pre-line">{{ item.message }}</ToastDescription>
             <ToastClose class="opacity-70 hover:opacity-100" :aria-label="t('shared::admin.toaster.close')">✕</ToastClose>
         </ToastRoot>
-        <ToastViewport class="fixed right-4 bottom-4 z-[60] flex w-96 max-w-[calc(100vw-2rem)] flex-col gap-2 outline-none" />
+        <ToastViewport data-toaster class="fixed right-4 z-[60] flex w-96 max-w-[calc(100vw-2rem)] flex-col gap-2 outline-none" />
     </ToastProvider>
 </template>
