@@ -1,7 +1,7 @@
 import { createCart, dispatchCartChange, dispatchInlineCartChange, updateCartCount } from './cart.js';
 import { ChevronLeft, createIcons, Heart, House, LayoutGrid, Menu, Search, ShoppingBag, Sparkles, UserRound } from 'lucide';
 import { listing, mountListingNavigation } from './listing.js';
-import { mountAccountMenu, mountDialogs, mountSearchSuggestions } from './header.js';
+import { mountAccountMenu, mountDialogs, mountMainMenu, mountSearchSuggestions } from './header.js';
 import { createSession } from './session.js';
 import { mountProduct } from './product.js';
 import { mountVariantPickers } from './product-variants.js';
@@ -19,6 +19,7 @@ if (document.readyState !== 'loading') {
 }
 
 mountAccountMenu();
+mountMainMenu();
 
 /*
  * Đảo tương tác của vani-base (ADR-025): HTML render sẵn ở server (SEO, hiển thị nhanh), JS gắn tương tác.

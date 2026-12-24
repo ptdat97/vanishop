@@ -25,6 +25,39 @@ export function mountAccountMenu() {
     }
 }
 
+/**
+ * Menu chính máy tính, chỉnh trên Basecoat navigation-menu:
+ * - Đổi panel thay nội dung ngay: bỏ hiệu ứng kéo giãn từ panel cũ sang panel mới (Basecoat chỉ chạy khi `panel.animate` là hàm),
+ *   vì panel mega rộng hết màn hình còn panel thường rộng ~200px nên nội dung bị giật.
+ * - Panel đang mở mà chuột lướt qua mục khác (rê chéo xuống panel): chỉ đổi khi chuột dừng ở mục đó.
+ * - Ảnh banner tải khi chuột vào menu, trước lúc panel mở.
+ */
+export function mountMainMenu() {
+    const root = document.querySelector('[data-vani-header="desktop"] .navigation-menu');
+    if (!root) return;
+    root.querySelectorAll('[data-popover]').forEach((panel) => {
+        panel.animate = undefined;
+    });
+    root.addEventListener('pointerenter', () => {
+        root.querySelectorAll('[data-vani-mega-menu] img[loading="lazy"]').forEach((image) => {
+            image.loading = 'eager';
+        });
+    }, { once: true });
+
+    let switchTimer;
+    root.addEventListener('pointerenter', (event) => {
+        const item = event.target;
+        if (!event.isTrusted || event.pointerType !== 'mouse' || !item.matches('.navigation-menu > ul > li > :is(button, a)')) return;
+        clearTimeout(switchTimer);
+        const opened = root.querySelector('button[aria-expanded="true"]');
+        if (!opened || opened === item) return;
+        event.stopPropagation();
+        switchTimer = setTimeout(() => {
+            if (item.matches(':hover')) item.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+        }, 120);
+    }, { capture: true });
+}
+
 export function mountDialogs() {
     const dialogOpeners = new WeakMap();
     // Popup cần mở ngay khi tải trang (vd. lỗi mã giảm giá sau khi gửi form không qua JS).

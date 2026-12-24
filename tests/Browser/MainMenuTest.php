@@ -109,6 +109,46 @@ it('mega-menu: panel rộng hết màn hình, có banner; rê chuột từ nút 
         ->assertNoJavaScriptErrors();
 });
 
+it('đổi từ mega-menu sang mục khác: panel hiện ngay đúng cỡ, không hiệu ứng; lướt qua mục khác không đổi panel', function () {
+    $link = fn (string $label, array $children = []): array => ['link' => ['type' => 'route', 'value' => 'storefront.track'], 'label' => ['vi' => $label], 'children' => $children];
+    $menus = app(MenuRepository::class);
+    $menus->saveDraft('header', [[...$link('Nữ', [$link('Đầm')]), 'display' => 'mega'], $link('Nam', [$link('Áo')]), $link('Tra đơn')]);
+    $menus->publish('header');
+    $mega = '[data-vani-mega-menu]';
+    $second = "{$this->nav} li:nth-child(2)";
+
+    $page = visit('/')->resize(1280, 800)
+        ->hover("{$this->nav} li:first-child > button")->wait(0.2)
+        ->assertVisible($mega);
+    $page->script(<<<JS
+        () => {
+            window.menuFrames = [];
+            const panel = document.querySelector('{$second} > ul');
+            const sample = () => {
+                if (panel.checkVisibility()) window.menuFrames.push(panel.offsetWidth + ':' + panel.getAnimations({ subtree: true }).length);
+                if (window.menuFrames.length < 10) requestAnimationFrame(sample);
+            };
+            sample();
+        }
+    JS);
+    $page->hover("{$second} > button")->wait(0.5)
+        ->assertMissing($mega)
+        ->assertVisible("{$second} > ul")
+        ->assertScript('new Set(window.menuFrames).size === 1 && window.menuFrames[0].endsWith(":0")', true)
+        ->hover("{$this->nav} li:first-child > button")->wait(0.3)
+        ->assertVisible($mega)
+        // Lướt qua hai mục bên cạnh rồi vào panel.
+        ->hover("{$second} > button")
+        ->hover("{$this->nav} li:nth-child(3) > a")
+        ->hover("{$mega} .grid a")->wait(0.3)
+        ->assertVisible($mega)
+        ->assertMissing("{$second} > ul")
+        // Dừng ở mục không có con: panel đóng.
+        ->hover("{$this->nav} li:nth-child(3) > a")->wait(0.4)
+        ->assertMissing($mega)
+        ->assertNoJavaScriptErrors();
+});
+
 it('Admin: chọn kiểu mega-menu cho mục, thêm banner từ Thư viện ảnh, lưu nháp', function () {
     Storage::fake('public');
     $media = app(MediaLibrary::class)->store(UploadedFile::fake()->image('banner-he.jpg', 800, 480));
