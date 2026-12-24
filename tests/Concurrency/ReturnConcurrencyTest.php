@@ -85,14 +85,16 @@ it('4 yêu cầu trả toàn bộ gửi cùng lúc → chỉ một được tạ
 });
 
 /**
+ * Đĩa giả do tiến trình cha dựng một lần: `Storage::fake` dọn thư mục dùng chung, gọi ở nhiều tiến trình cùng lúc thì lỗi.
+ *
  * @return list<Closure>
  */
-function returnPhotoTasks(int $count, int $orderId, string $returnPublicId): array
+function returnPhotoTasks(int $count, int $orderId, string $returnPublicId, string $diskRoot): array
 {
     $tasks = [];
     for ($i = 0; $i < $count; $i++) {
-        $tasks[] = static function () use ($orderId, $returnPublicId): string {
-            Storage::fake('local');
+        $tasks[] = static function () use ($orderId, $returnPublicId, $diskRoot): string {
+            config(['filesystems.disks.local.root' => $diskRoot]);
             $photos = [];
             foreach ([1, 2] as $n) {
                 $path = tempnam(sys_get_temp_dir(), 'vani-photo');
@@ -113,13 +115,16 @@ function returnPhotoTasks(int $count, int $orderId, string $returnPublicId): arr
 }
 
 it('4 thiết bị cùng gửi thêm 2 ảnh cho một yêu cầu → tổng ảnh không vượt tối đa (L81)', function () {
+    $disk = Storage::fake('local');
     deliveredOrderForReturn();
     $orderId = (int) DB::table('orders')->value('id');
     $return = app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(Returns::class)->request($orderId, [(int) DB::table('order_lines')->value('id') => 1], 'wrong_size', null, 'customer'));
 
-    $results = Concurrency::driver('process')->run(returnPhotoTasks(4, $orderId, $return->publicId));
+    $results = Concurrency::driver('process')->run(returnPhotoTasks(4, $orderId, $return->publicId, $disk->path('')));
 
     expect(array_count_values($results)['ok'] ?? 0)->toBe(2)
         ->and((int) DB::table('return_attachments')->count())->toBe(4)
-        ->and((int) DB::table('return_attachments')->count())->toBeLessThanOrEqual(Returns::MAX_ATTACHMENTS);
+        ->and((int) DB::table('return_attachments')->count())->toBeLessThanOrEqual(Returns::MAX_ATTACHMENTS)
+        // Ảnh của lượt bị từ chối không nằm lại trên đĩa.
+        ->and($disk->allFiles('returns'))->toHaveCount(4);
 });
